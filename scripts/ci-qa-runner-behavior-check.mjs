@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -182,6 +182,43 @@ try {
   if (spacedFiles.status !== 2 || !/comma-separated/.test(spacedFiles.stderr)) fail('P2113 runner accepted space-separated --files paths and silently dropped all but the first', spacedFiles);
   const sessionStart = run('session-start', '--session', 'behavior-fixture');
   if (sessionStart.status !== 0 || !existsSync(join(cacheDir, 'sessions', 'behavior-fixture.json'))) fail('runner did not create a task-session baseline', sessionStart);
+
+  // P2113: the automatic selectors must also keep each path intact. The real CLI in a disposable repo sees the
+  // same Git quoting and checkout as a working session, without editing a developer's tracked files.
+  const pathRepo = join(temp, 'path-repo');
+  for (const file of ['scripts/qa-runner.mjs', 'scripts/lib/browser-evidence.mjs', 'scripts/lib/qa-failure-cause.mjs', 'scripts/lib/qa-live-data.mjs', 'src/ui/navigation/route-hubs.js', 'src/data/stock-subject-store.js']) {
+    const target = join(pathRepo, file);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(join(root, file), target);
+  }
+  const pathGit = (...args) => {
+    const result = spawnSync('git', args, { cwd: pathRepo, encoding: 'utf8' });
+    if (result.status !== 0) fail(`path fixture git ${args[0]} failed`, result);
+  };
+  const trackedPath = '한글 자료.md';
+  const untrackedPath = '한글 초안.md';
+  pathGit('init');
+  pathGit('config', 'core.quotePath', 'true');
+  writeFileSync(join(pathRepo, trackedPath), 'before');
+  pathGit('add', '.');
+  pathGit('-c', 'user.name=AIO fixture', '-c', 'user.email=fixture@aio.test', '-c', 'commit.gpgSign=false', 'commit', '-m', 'path fixture');
+  writeFileSync(join(pathRepo, untrackedPath), 'before');
+  const runPathFixture = (...args) => spawnSync(process.execPath, ['scripts/qa-runner.mjs', ...args], { cwd: pathRepo, encoding: 'utf8', env: runnerEnv });
+  const pathBaseline = runPathFixture('session-start', '--session', 'quoted-paths');
+  if (pathBaseline.status !== 0) fail('P2113 path fixture did not capture its baseline', pathBaseline);
+  const pathFiles = JSON.parse(readFileSync(join(cacheDir, 'sessions', 'quoted-paths.json'), 'utf8')).files;
+  const beforeDigest = createHash('sha256').update('before').digest('hex');
+  if (pathFiles[trackedPath] !== beforeDigest || pathFiles[untrackedPath] !== beforeDigest) fail('P2113 session baseline did not hash the actual Unicode paths', pathBaseline);
+  writeFileSync(join(pathRepo, trackedPath), 'after');
+  writeFileSync(join(pathRepo, untrackedPath), 'after');
+  pathGit('add', trackedPath);
+  const expectedPaths = [trackedPath, untrackedPath].sort().join('\0');
+  for (const flags of [['--session', 'quoted-paths'], ['--since', 'HEAD'], []]) {
+    const selection = runPathFixture('affected', ...flags, '--list');
+    if (selection.status !== 0 || JSON.parse(selection.stdout).changedFiles.join('\0') !== expectedPaths) {
+      fail(`P2113 runner did not select both Unicode paths via ${flags[0] || 'working tree'}`, selection);
+    }
+  }
 
   writeFileSync(manifestPath, JSON.stringify({
     ...base,

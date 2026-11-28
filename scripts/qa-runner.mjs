@@ -143,21 +143,25 @@ function globRegex(pattern) {
 
 const matches = (file, patterns = []) => patterns.some((pattern) => globRegex(pattern).test(file));
 
-function gitList(args) {
-  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  if (result.status !== 0) return [];
-  return String(result.stdout || '').split(/\r?\n/).map((value) => value.trim()).filter(Boolean).map((value) => value.replaceAll('\\', '/'));
+function gitOutput(args) {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  return result.status === 0 ? result.stdout : '';
+}
+
+// Git emits raw, repository-relative paths in NUL mode even when core.quotePath is enabled.
+function gitPaths(command, ...args) {
+  return gitOutput([command, '-z', ...args]).split('\0').filter(Boolean);
 }
 
 function changedFiles() {
   return [...new Set([
-    ...gitList(['diff', '--name-only', 'HEAD']),
-    ...gitList(['ls-files', '--others', '--exclude-standard'])
+    ...gitPaths('diff', '--name-only', 'HEAD'),
+    ...gitPaths('ls-files', '--others', '--exclude-standard')
   ])].sort();
 }
 
 function repositoryFiles() {
-  return gitList(['ls-files', '--cached', '--others', '--exclude-standard']);
+  return gitPaths('ls-files', '--cached', '--others', '--exclude-standard');
 }
 
 function readJson(path, fallback) {
@@ -190,7 +194,7 @@ const outputStagingDir = join(runsDir, '.failure-output-staging', runId);
 
 if (profile === 'session-start') {
   const baseline = Object.fromEntries(allFiles.map((file) => [file, fileDigest(file)]));
-  writeJsonAtomic(sessionPath, { schemaVersion: 'aio-qa-session.v1', sessionId, createdAt: new Date().toISOString(), gitHead: gitList(['rev-parse', 'HEAD'])[0] || null, files: baseline });
+  writeJsonAtomic(sessionPath, { schemaVersion: 'aio-qa-session.v1', sessionId, createdAt: new Date().toISOString(), gitHead: gitOutput(['rev-parse', 'HEAD']).trim() || null, files: baseline });
   console.log(`[qa] SESSION ${sessionId} captured ${Object.keys(baseline).length} files at ${sessionPath}`);
   process.exit(0);
 }
@@ -346,7 +350,7 @@ if (explicitFilesOption != null) {
     console.error(`Invalid --since git reference: ${sinceRef}`);
     process.exit(2);
   }
-  changed = [...new Set([...gitList(['diff', '--name-only', sinceRef, '--']), ...gitList(['ls-files', '--others', '--exclude-standard'])])].sort();
+  changed = [...new Set([...gitPaths('diff', '--name-only', sinceRef, '--'), ...gitPaths('ls-files', '--others', '--exclude-standard')])].sort();
   changeSource = `git-since:${sinceRef}`;
 } else if (sessionName) {
   changed = changedFromSession(sessionPath);

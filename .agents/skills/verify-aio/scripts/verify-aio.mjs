@@ -12,6 +12,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseRouteDeepLink } from '../../../../src/app/router.js';
 import { instance, root, evidenceRoot, repoVersion } from './lib/instance.mjs';
 import { driveOne, bootPage, VIEWPORTS } from './lib/drive.mjs';
 
@@ -99,29 +100,58 @@ async function registry() {
     const context = await browser.newContext({ viewport: VIEWPORTS.desktop, locale: 'ko-KR', serviceWorkers: 'block' });
     const page = await bootPage(context, inst.baseUrl, 'desktop');
     for (const [route, o] of Object.entries(owners)) {
-      if (route === 'theme-detail' || route === 'ticker') {
-        await page.evaluate((r) => (r === 'ticker' ? window.showTicker('NVDA') : window.showPage(r)), route);
-      } else {
-        await page.evaluate((r) => window.showPage(r), route);
+      const destination = parseRouteDeepLink(`#${route}`)?.routeId;
+      if (!destination) throw new Error(`Unknown route in route-owners.json: ${route}`);
+      const expectedPage = `page-${destination}`;
+      const surfaces = [
+        ...(o.nativePrimarySurface || []).map((selector) => ({ selector, tier: 'primary' })),
+        ...(o.nativeSecondarySurface || []).map((selector) => ({ selector, tier: 'secondary' }))
+      ];
+      const activePageBefore = () => page.locator('.page.active').getAttribute('id');
+      if (await activePageBefore() === expectedPage) {
+        // Some aliases share their page with the preceding route. Start away from the destination to prove a transition.
+        const resetRoute = destination === 'home' ? 'signal' : 'home';
+        await page.evaluate((r) => window.showPage(r), resetRoute);
+        await page.locator(`#page-${resetRoute}.active`).waitFor({ state: 'visible', timeout: 15000 });
       }
-      await page.waitForFunction((r) => document.querySelector('.page.active')?.id === `page-${r}`, route, { timeout: 20000 }).catch(() => {});
-      await page.waitForTimeout(2500);
-      const check = async (list) => page.evaluate((sels) => sels.map((s) => ({ selector: s, present: !!document.querySelector(s) })), list || []);
-      const primary = await check(o.nativePrimarySurface);
-      const secondary = await check(o.nativeSecondarySurface);
-      const missing = [...primary.filter((x) => !x.present).map((x) => ({ ...x, tier: 'primary' })), ...secondary.filter((x) => !x.present).map((x) => ({ ...x, tier: 'secondary' }))];
-      results.push({ route, activePage: await page.evaluate(() => document.querySelector('.page.active')?.id), declared: primary.length + secondary.length, missing });
-      console.log(`${missing.length ? 'DRIFT' : 'OK   '}  ${route.padEnd(12)} ${primary.length + secondary.length - missing.length}/${primary.length + secondary.length} declared surfaces present${missing.length ? ' — missing ' + missing.map((m) => `${m.selector} (${m.tier})`).join(', ') : ''}`);
+      const fromPage = await activePageBefore();
+      await page.evaluate((r) => (r === 'ticker' ? window.showTicker('NVDA') : window.showPage(r)), route);
+      try {
+        await page.waitForFunction(({ expectedPage, surfaces }) => document.querySelector('.page.active')?.id === expectedPage
+          && surfaces.every(({ selector }) => document.querySelector(selector)), { expectedPage, surfaces }, { timeout: 15000 });
+      } catch (error) {
+        if (error.name !== 'TimeoutError') throw error;
+      }
+      const { activePage, missing } = await page.evaluate((surfaces) => ({
+        activePage: document.querySelector('.page.active')?.id ?? null,
+        missing: surfaces.filter(({ selector }) => !document.querySelector(selector))
+      }), surfaces);
+      const entered = activePage === expectedPage;
+      const status = !entered || missing.length ? 'drift' : surfaces.length ? 'matched' : 'undeclared';
+      results.push({ route, fromPage, expectedPage, activePage, entered, declared: surfaces.length, missing, status });
+      const label = { drift: 'DRIFT', matched: 'OK', undeclared: 'NO DECLARATIONS' }[status];
+      const details = [
+        ...(!entered ? [`expected ${expectedPage}, reached ${activePage ?? 'none'}`] : []),
+        ...(surfaces.length ? [`${surfaces.length - missing.length}/${surfaces.length} declared selectors present`] : []),
+        ...missing.map(({ selector, tier }) => `missing ${selector} (${tier})`)
+      ];
+      console.log(`${label}  ${route.padEnd(12)} ${details.join(' · ')}`.trimEnd());
     }
     await context.close();
   } finally {
     await browser.close();
   }
   mkdirSync(join(evidenceRoot, run), { recursive: true });
-  writeFileSync(join(evidenceRoot, run, 'registry.json'), JSON.stringify({ run, version: repoVersion(), results }, null, 2));
-  const drift = results.filter((r) => r.missing.length);
-  console.log(`${results.length - drift.length}/${results.length} routes match route-owners.json. Evidence: ${join(evidenceRoot, run, 'registry.json')}`);
-  return !drift.length;
+  const summary = {
+    entered: results.filter((result) => result.entered).length,
+    routes: results.length,
+    matched: results.filter((result) => result.status === 'matched').length,
+    undeclared: results.filter((result) => result.status === 'undeclared').length,
+    drift: results.filter((result) => result.status === 'drift').length
+  };
+  writeFileSync(join(evidenceRoot, run, 'registry.json'), JSON.stringify({ run, version: repoVersion(), summary, results }, null, 2));
+  console.log(`${summary.entered}/${summary.routes} route entrances; ${summary.matched} with matching declarations, ${summary.undeclared} undeclared, ${summary.drift} drift. Evidence: ${join(evidenceRoot, run)}`);
+  return summary.drift === 0;
 }
 
 let ok = true;

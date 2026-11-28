@@ -36,7 +36,7 @@ Follow `.claude/skills/_shared/operating-contract.md`; reuse it if already read.
 
 ## Registry
 
-`registry [--run <id>]` opens every route in `architecture/route-owners.json` and reports declared `nativePrimarySurface`/`nativeSecondarySurface` selectors missing from the live DOM. The static twin is the surface-exists block in `scripts/ci-architecture-contract-check.mjs` (R704).
+`registry [--run <id>]` checks each route's active destination, including aliases, and looks for declared `nativePrimarySurface`/`nativeSecondarySurface` selectors in the DOM. The summary gives route entrances, matching declarations, undeclared routes and drift. Feature drives prove visibility and interaction. The static twin is the surface-exists block in `scripts/ci-architecture-contract-check.mjs` (R704).
 
 ## Evidence
 

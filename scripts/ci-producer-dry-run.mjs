@@ -64,18 +64,29 @@ try {
     const receipts = meta.domainReceipts || {};
     for (const domain of ['market-quotes', 'news', 'macro-fred', 'macro-bls', 'macro-bea', 'treasury-curve', 'surveys-aaii']) check(`P1256 domain receipt ${domain} is published`, !!receipts[domain]);
     check('P1950 the pinned producer clock stays inside the stored news cycle', !Number.isFinite(cycleEnd) || data.meta?.newsCycleEnd === before.meta.newsCycleEnd, `${data.meta?.newsCycleEnd} vs ${before.meta?.newsCycleEnd} (pinned ${new Date(pinned).toISOString()})`);
-    // The carried rows are re-selected under the current rules (fetchNews: a tightened filter or cap still drops them), so
-    // the bundle is the previous one or a subset of it, never empty and never a row the previous run did not publish.
-    const beforeLinks = new Set((before.news || []).map((row) => row.link));
+    // Reselection can promote an already published alternate outlet to the representative for its event.
+    const beforeLinks = new Set((before.news || []).flatMap((row) => [row.link, ...(Array.isArray(row.also) ? row.also.map((outlet) => outlet.link) : [])]));
     check('P1256 a failed news plane keeps the previous bundle', Array.isArray(data.news) && (data.news.length > 0 || !before.news?.length) && data.news.every((row) => beforeLinks.has(row.link)), `${data.news?.length} vs ${before.news?.length}`);
     // Once the cycle has rolled over, the previous cycle's articles are not carried into the new cycle's bundle
     // (the receipt keeps their last date; meta would otherwise label them as the current cycle).
+    const { carriedNewsCandidates, getKst0800NewsCycle } = await import(pathToFileURL(path.join(scratch, 'scripts/lib/news-selection.mjs')).href);
     if (Number.isFinite(nextRefresh) && Array.isArray(before.news)) {
-      const { carriedNewsCandidates, getKst0800NewsCycle } = await import(pathToFileURL(path.join(scratch, 'scripts/lib/news-selection.mjs')).href);
-      const kept = carriedNewsCandidates(before.news, getKst0800NewsCycle(pinned)).length;
+      const keptLinks = new Set(carriedNewsCandidates(before.news, getKst0800NewsCycle(pinned)).map((row) => row.link));
+      const missing = before.news.filter((row) => !keptLinks.has(row.link));
+      const unknown = [...keptLinks].filter((link) => !beforeLinks.has(link));
       const expired = carriedNewsCandidates(before.news, getKst0800NewsCycle(nextRefresh + 60000)).length;
-      check('P1950 previous articles are candidates inside their cycle and dropped after it', kept === before.news.length && expired === 0, `in-cycle ${kept}/${before.news.length}, expired ${expired}`);
+      check('P1950 previous representative articles are candidates inside their cycle and dropped after it', missing.length === 0 && unknown.length === 0 && expired === 0,
+        `missing representatives ${missing.length}, unknown links ${unknown.length}, expired ${expired}`);
     }
+    const sampleCycle = getKst0800NewsCycle(Date.parse('2026-01-07T02:00:00Z'));
+    const publishedAt = new Date(sampleCycle.endMs - 60000).toISOString();
+    const primary = { title: 'Policy announcement', source: 'Primary', link: 'https://primary.example/article', pubDate: publishedAt, newsCycleEnd: sampleCycle.end };
+    const alternate = { title: 'Coverage of the announcement', source: 'Alternate', link: 'https://alternate.example/article', publishedAt };
+    const sample = [{ ...primary, also: [alternate] }];
+    const sampleLinks = carriedNewsCandidates(sample, sampleCycle).map((row) => row.link);
+    const rolledCycle = getKst0800NewsCycle(sampleCycle.endMs + 86400000);
+    check('P1950 both outlets of one event carry as distinct articles until their cycle ends',
+      sampleLinks.length === 2 && sampleLinks.includes(primary.link) && sampleLinks.includes(alternate.link) && carriedNewsCandidates(sample, rolledCycle).length === 0);
     // The Cboe put/call block is retired — a dry run publishes no putCall, no meta.putCall* and no
     // options-put-call receipt even when the previous data.json still carries them.
     check('v59.70 data.json publishes no Cboe put/call', !('putCall' in data) && !('putCallOk' in meta) && !('putCallAsOf' in meta) && !receipts['options-put-call'], JSON.stringify({ putCall: 'putCall' in data, meta: Object.keys(meta).filter((key) => /putCall/.test(key)) }));

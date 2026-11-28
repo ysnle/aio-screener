@@ -1,7 +1,7 @@
 // Map: features/charts.md
 import { openFromNav, expectText, expectCount, activePage } from '../lib/drive.mjs';
 
-// Owner 2026-11-19: one 기술적 분석 page — search, 시장 지수 cards, 대표 종목 rows, and one analysis slot below them.
+// The 기술적 분석 page has one analysis slot, loaded on demand in its 종목 분석 view.
 const slotOn = (p, symbol) => p.waitForFunction((s) => document.getElementById('stock-chart-section')?.dataset.aioStockChartEntity === s
   && new RegExp(`^${s.replace('.', '\\.')}\\b`).test(document.getElementById('stock-chart-title')?.textContent || ''), symbol, { timeout: 25000 });
 
@@ -23,7 +23,14 @@ export default {
       await p.locator('#charts-index-grid [data-index] details > summary').first().click();
       return expectText(p, '#charts-index-grid [data-index] details[open]');
     }],
-    ['분석 자리 기본 SPY', async (p) => { await slotOn(p, 'SPY'); return expectText(p, '#stock-chart-title', { pattern: /^SPY\b/ }); }],
+    ['종목 분석 탭 → 분석 자리 기본 SPY', async (p) => {
+      const slot = p.locator('#stock-chart-section');
+      const before = { visible: await slot.isVisible(), symbol: await slot.getAttribute('data-aio-stock-chart-entity') };
+      if (before.visible || before.symbol) throw new Error(`analysis slot was already shown or assigned a symbol: ${JSON.stringify(before)}`);
+      await p.getByRole('tab', { name: '종목 분석', exact: true }).click();
+      await slotOn(p, 'SPY');
+      return { before, ...(await expectText(p, '#stock-chart-title', { pattern: /^SPY\b/ })) };
+    }],
     ['검색 NVDA → 같은 화면 분석 자리', async (p) => {
       await p.click('#charts-search-open');
       await p.waitForSelector('#aio-command-search[open]', { timeout: 5000 });
