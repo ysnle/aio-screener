@@ -11,6 +11,7 @@ import { renderMarketGuideContext } from '../../domain/guide/market-guide.js';
 import { latestCompletedUsSession } from '../../domain/market/session/market-calendar.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { renderMacroCrossroadsContext } from '../../domain/market/regime/macro-crossroads.js';
+import { buildCrossAssetRelations, relationContextLines } from '../../domain/macro/cross-asset-breaks.js';
 import { renderThemePlaybookContext } from '../../domain/scenarios/theme-playbook-context.js';
 import { branchDecisionFrame, decisionFrameContext } from '../../domain/scenarios/decision-frame.js';
 import { conditionLabel, parseConditionValue } from '../../domain/screener/custom-conditions.js';
@@ -63,7 +64,8 @@ export function buildQuestionDomainContext({ ctxId, query = '', root = {}, readD
       // With the automated record (what changed since the last refreshes, how the latest releases scored).
       // The lead and alternative branches carry the decision frame (likelihood, payoff, cash, cost of being wrong, ground).
       const model = marketInterpretation(root).crossroads;
-      const crossroads = renderMacroCrossroadsContext(model, { state: root._aioScenarioState || null, frameText: (item) => decisionFrameContext(branchDecisionFrame(item, { cash: model?.cash })) });
+      const crossroads = renderMacroCrossroadsContext(model, { state: root._aioScenarioState || null, frameText: (item) => decisionFrameContext(branchDecisionFrame(item, { cash: model?.cash })),
+        relationLines: relationContextLines(buildCrossAssetRelations(root._aioHistory)) });
       if (crossroads) parts.push(crossroads);
     } catch (_) {}
   }

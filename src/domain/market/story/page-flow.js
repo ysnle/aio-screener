@@ -247,9 +247,9 @@ export function themeDetailFlow({ themeId, themeName = null, groups = [], etf = 
   // I09: the theme read continues to the stocks (screener) and to whether the move is broad (시장 폭).
   const sector = etf ? SECTOR_ETF_SCREENER_SECTOR[String(etf).toUpperCase()] || null : null;
   const next = [
-    // v58.75 (persona review, D-6): the screener search takes a theme name and lists that theme's curated members
-    // (mergeThemeAliases); the sector start stays only when the theme name is not known.
-    { route: 'screener', label: themeName ? `스크리너에서 ${themeName} 종목 보기` : '스크리너', why: `${strongest ? `${strongest.name} 등 ` : ''}세부 테마 종목을 모멘텀·추세 순위로 비교${themeName ? '' : sector ? '(같은 섹터부터)' : ''}`, ...(themeName ? { ctx: { q: themeName } } : sector ? { ctx: { sector } } : {}) },
+    // The screener opens scoped to this theme's member list (a typed handoff); the sector start stays only when the
+    // theme is not known.
+    { route: 'screener', label: themeName ? `스크리너에서 ${themeName} 종목 보기` : '스크리너', why: `${strongest ? `${strongest.name} 등 ` : ''}세부 테마 종목을 모멘텀·추세 순위로 비교${themeName ? '' : sector ? '(같은 섹터부터)' : ''}`, ...(themeName && themeId ? { ctx: { themeId, themeMarket: 'US', themeLabel: themeName } } : sector ? { ctx: { sector } } : {}) },
     { route: 'breadth', label: '시장 폭', why: '이 테마 흐름이 시장 전체 참여 폭과 같은 방향인지' }
   ];
   // D15: small groups stay in the table as reference rows, after the ranked ones.

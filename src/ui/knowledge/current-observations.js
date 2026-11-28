@@ -28,8 +28,8 @@ function unitLabel(value) {
     index: '지수',
     percent: '%',
     'percent-yoy': '% 전년동월비',
-    'percent-of-revenue': '매출 대비 %',
-    'approximately-percent-of-revenue': '매출 대비 약 %',
+    'percent-of-bits': '비트 대비 %',
+    'approximately-percent-of-bits': '비트 대비 약 %',
     'approximately-percent-non-gaap': '비GAAP 약 %'
   };
   return labels[value] || value || '단위 미상';

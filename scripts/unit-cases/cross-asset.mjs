@@ -1,4 +1,4 @@
-// Cross-asset verdicts: one module (src/domain/macro/cross-asset-relations.js) judges every relation between assets —
+// Cross-asset verdicts: src/domain/macro/cross-asset-relations.js (and its breaks, cross-asset-breaks.js) judge every relation between assets —
 // cash dash vs real-rate market, rates × dollar, the kind of fall in the 10-year, the yen crosses and the bond response
 // after a release. Facts in, fixed state word out; the sentences are the AI reading's.
 import path from 'node:path';
@@ -24,7 +24,8 @@ export default async function run({ load, fail }) {
     return row;
   });
   const fred = (spec) => ({ schemaVersion: 'macro-history.v1', series: Object.fromEntries(Object.entries(spec).map(([key, [a, b]]) => [key, { observations: days.map((date, i) => [date, at(a, b, i)]) }])) });
-  const { crossAssetVerdicts, buildCrossAssetRelations, eventRateResponse } = await load('src/domain/macro/cross-asset-relations.js');
+  const { crossAssetVerdicts, eventRateResponse } = await load('src/domain/macro/cross-asset-relations.js');
+  const { buildCrossAssetRelations } = await load('src/domain/macro/cross-asset-breaks.js');
 
   // Stocks, gold, long bonds down and only the dollar up: the real-yield leg decides cash dash vs real-rate market.
   const dash = { spx: [100, 95], gold: [100, 95], tlt: [100, 97], dxy: [100, 102], tnx: [4, 4.2] };
@@ -33,9 +34,9 @@ export default async function run({ load, fail }) {
   ok(crossAssetVerdicts(history({ ...dash, gold: [100, 103] }), fred({ realYield10: [2, 2.02] })).cashOrRealRate.state === null, 'gold rising with rates is not the cash dash');
   const noReal = crossAssetVerdicts(history(dash), null).cashOrRealRate;
   ok(noReal.bundle === true && noReal.state === null, 'without the real yield the bundle is named, the verdict is not');
-  // The pair sentence no longer asserts which shock it was — that is the verdict's.
+  // The pair is a verdict with its legs; which shock it was is cashOrRealRate's.
   const pair = buildCrossAssetRelations(history(dash)).breaks.find((item) => item.id === 'stocks-bonds-down');
-  ok(pair && !/물가·금리 충격/.test(pair.text), 'stocks-bonds-down carries the fact, not the real-rate interpretation');
+  ok(pair && pair.label === '주식·장기채 동반 하락' && pair.legs.spx && pair.legs.tlt && !('text' in pair), 'v60.70 stocks-bonds-down is a fixed state word with the S&P 500 and TLT legs');
 
   // Rates × dollar.
   const rd = (tnx, dxy) => crossAssetVerdicts(history({ spx: [100, 100], tnx, dxy }), null).ratesDollar.state;

@@ -146,6 +146,37 @@ export function describeBackupCounts(counts) {
   ].join(' · ');
 }
 
+const NAMED_SYMBOLS = 5;
+const tickerCount = (rows) => new Set((Array.isArray(rows) ? rows : []).map((row) => String(row?.ticker || '').trim().toUpperCase()).filter(Boolean)).size;
+
+/**
+ * The import confirmation: what comes in (the first symbols by name, then 외 N종목; a bundle adds its section counts),
+ * how many held symbols it replaces, and what the file changed on the way in. `held` is the current book (read here,
+ * never kept); `mergedText` is the duplicate-row note from the holding-merge owner.
+ */
+export function describeImportConfirm(parsed, { held = [], mergedText = '' } = {}) {
+  const symbols = (parsed?.contents?.positions || []).map((row) => row.ticker);
+  const named = symbols.length
+    ? `${symbols.slice(0, NAMED_SYMBOLS).join(', ')}${symbols.length > NAMED_SYMBOLS ? ` 외 ${symbols.length - NAMED_SYMBOLS}종목` : ''}`
+    : '';
+  const bundle = parsed?.kind === 'bundle';
+  const heldCount = tickerCount(held);
+  const adj = parsed?.adjustments || {};
+  const changed = [
+    adj.positionsDropped > 0 ? `읽을 수 없는 포지션 ${adj.positionsDropped}개 제외` : '',
+    adj.positionsCostUnknown > 0 ? `매수 단가 없는 포지션 ${adj.positionsCostUnknown}개는 단가 미확인` : '',
+    adj.ledgerDropped > 0 ? `읽을 수 없는 원장 항목 ${adj.ledgerDropped}개 제외(포함 범위 선언 해제)` : '',
+    mergedText || ''
+  ].filter(Boolean).join(', ');
+  return [
+    bundle ? `전체 백업(${describeBackupCounts(parsed.counts || countBackupContents(parsed.contents))})을 가져옵니다.` : `${named}을 가져옵니다.`,
+    bundle ? (named ? `들어올 종목: ${named}.` : '들어올 종목은 없습니다.') : '',
+    heldCount > 0 ? `지금 보유 ${heldCount}종목이 대체됩니다${bundle ? ', 다른 기록도 파일 내용으로 바뀝니다' : ''}.` : (bundle ? '기록은 파일 내용으로 바뀝니다.' : ''),
+    changed ? `파일에서 바뀐 점: ${changed}.` : '',
+    '가져오시겠습니까?'
+  ].filter(Boolean).join(' ');
+}
+
 // Remind once there is something to lose and no backup within 30 days; an unreadable time counts as never.
 export const BACKUP_REMINDER_DAYS = 30;
 export function backupReminder({ lastBackupAt, holdingCount, now = Date.now() } = {}) {

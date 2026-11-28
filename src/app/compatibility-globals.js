@@ -277,7 +277,9 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
   };
   window._aioWLToggle = (sym) => {
     const result = toggleWatchlistSymbol(window.localStorage, sym);
-    if (result.added && result.listName) window.showToast?.(`${sym}: "${result.listName}" 목록에 추가했습니다.`);
+    if (result.kept) window.showToast?.(`${sym}: ${result.heldIn.length > 1 ? `목록 ${result.heldIn.length}곳(${result.heldIn.join(', ')})에 있어` : `"${result.heldIn[0]}" 목록에 메모와 함께 있어`} 별표로 빼지 않았습니다. 포트폴리오의 관심 종목에서 목록별로 뺄 수 있습니다.`);
+    else if (result.added && result.listName) window.showToast?.(`${sym}: "${result.listName}" 목록에 추가했습니다.`);
+    else if (result.removed && result.ok) window.showToast?.(`${sym}: "${result.listName}" 목록에서 뺐습니다.`);
     try { window.dispatchEvent(new CustomEvent('aio:screener:watchlist', { detail: { symbol: sym, watchlist: result.watchlist } })); } catch (_) {}
     return result;
   };

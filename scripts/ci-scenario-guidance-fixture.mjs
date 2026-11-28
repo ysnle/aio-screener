@@ -1142,7 +1142,7 @@ console.log('scenario guidance fixture (basis card): PASS');
     assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map((sym) => roles.get(sym).role), ['leader', 'leader', 'laggard', 'dropout', null], 'v58.75 member roles (E sits at the 3개월 median: middle)');
     assert.equal(roles.get('D').thin, true, 'v58.75 thin liquidity flag');
     const linked = themeDetailFlow({ themeId: 't', themeName: '반도체', groups: [{ ...sub('x', '장비', 1, 'steady'), themeId: 't', ret3m: 5 }] });
-    assert.deepEqual(linked.next[0].ctx, { q: '반도체' }, 'v58.75 theme detail opens the screener searched by the theme name');
+    assert.deepEqual(linked.next[0].ctx, { themeId: 't', themeMarket: 'US', themeLabel: '반도체' }, 'v60.70 theme detail opens the screener scoped to the theme itself (market and member list), not a search word');
   }
   const detail = themeDetailFlow({ themeId: 't', groups: [{ ...sub('x', '장비/소재', -12.9, 'improving'), themeId: 't', ret3m: -14.6 },{ ...sub('y', '테스트', 1, 'steady'), themeId: 't', ret3m: 11.6 }] });
   assert.ok(/1개월 순위는 장비\/소재가 올랐지만 최근 5거래일 -12\.9%로 크게 밀렸습니다/.test(detail.read) && !/옮겨 가는 중/.test(detail.read), `v57.81 theme detail (${detail.read})`);
@@ -1237,19 +1237,21 @@ console.log('scenario guidance fixture (basis card): PASS');
 
 // The 거시 asset card reads cross-asset relations on the same 20 sessions. On the 10/23 close
 // (10Y −19bp, S&P 500 −1.5%, SMH −13.1%, TLT +2.5%, WTI up, gold down) the reading names the semiconductor lead, the bond
-// flight, gold falling, falling rates not lifting stocks and rising oil with falling rates — in story order, at most three.
+// flight, gold falling, falling rates not lifting stocks and rising oil with falling rates — verdicts in story order.
 {
-  const { buildCrossAssetRelations } = await import('../src/domain/macro/cross-asset-relations.js');
+  const { buildCrossAssetRelations, relationFactLines } = await import('../src/domain/macro/cross-asset-breaks.js');
+  const { CROSS_ASSET_STATES } = await import('../src/domain/macro/cross-asset-relations.js');
   const oct = buildCrossAssetRelations(rows, { through: '2026-10-23' });
   assert.equal(oct.asOf, '2026-10-23', 'v58.80 relations read on the asked close');
-  assert.deepEqual(oct.breaks.map((item) => item.id).sort(), ['oil-up-rates-down', 'rates-down-stocks-down', 'risk-off-gold-down'], 'v58.80 10/23 relations against the usual direction');
-  assert.ok(oct.driver?.startsWith('하락은 반도체가 이끌었습니다') && /장기채는 2\.5% 올라/.test(oct.flow || ''), 'v58.80 driver and bond flow named');
-  assert.ok(/미국 국채만 올랐습니다/.test(oct.reading) && !/돈은|갔습니다/.test(oct.reading), 'v60.66 prices moving apart are told as prices, not as where money went');
-  assert.ok(oct.reading.indexOf('금은') < oct.reading.indexOf('금리가 내렸는데도') && oct.reading.indexOf('금리가 내렸는데도') < oct.reading.indexOf('유가가'), 'v58.80 story order: havens, rates→stocks, oil→rates');
-  assert.ok(!/[+-]\d[\d.]*%\s*(올|내)/.test(oct.reading), 'v58.80 a size beside a verb carries no sign');
+  assert.deepEqual(oct.breaks.map((item) => item.id), ['risk-off-gold-down', 'rates-down-stocks-down', 'oil-up-rates-down'], 'v60.70 10/23 relations against the usual direction, in story order: havens, rates→stocks, oil→rates');
+  assert.ok(oct.breaks.every((item) => item.state === item.id && item.label === CROSS_ASSET_STATES[item.id] && Object.values(item.legs).some(Boolean)), 'v60.70 each break is a verdict: id, fixed state word, legs');
+  assert.deepEqual(Object.keys(oct.breaks.find((item) => item.id === 'oil-up-rates-down').legs), ['wti', 'tnx'], 'v60.70 oil-up-rates-down reads the WTI and 10-year legs');
+  assert.ok(oct.driver.state === 'semis-lead-down' && oct.driver.legs.soxx && oct.flow.state === 'bond-cushion' && Math.abs(oct.flow.legs.tlt.value - 2.5) < 0.05, 'v60.70 semiconductor lead and long-bond cushion are verdicts with their legs');
+  assert.ok(!('reading' in oct) && oct.breaks.every((item) => !('text' in item)), 'v60.70 no sentence is assembled in code');
+  assert.ok(relationFactLines(oct).length === 5 && relationFactLines(oct).every((line) => /\(\d+\/\d+→\d+\/\d+\)/.test(line)), 'v60.70 one fact line per named verdict, each with its leg dates');
   const sep = buildCrossAssetRelations(rows, { through: '2026-09-30' });
   assert.deepEqual(sep.breaks, [], 'v58.80 a month that kept the usual relations names none');
-  assert.match(sep.reading, /평소 관계에서 크게 벗어나지 않았습니다/, 'v58.80 a quiet month says so');
+  assert.ok(sep.checked.includes('spx') && sep.checked.includes('tnx') && relationFactLines(sep).at(-1).startsWith('어긋난 관계 없음'), 'v60.70 a quiet month lists the assets checked');
   const board = readFileSync(new URL('../src/ui/components/macro-board.js', import.meta.url), 'utf8');
   assert.match(board, /buildCrossAssetRelations\(root\._aioHistory \|\| \[\], \{ through: model\.basis \|\| null \}\)/, 'v58.80 the asset card reading uses the card basis');
   console.log('scenario guidance fixture (v58.80 cross-asset relations on the asset card): PASS');

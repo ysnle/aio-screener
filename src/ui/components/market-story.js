@@ -14,12 +14,11 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { el } from './dom.js';
 import { reboundTrackBlock } from './rebound-track.js';
-import { readNumber } from '../../domain/shared/number.js';
 import { askRow } from './ask-row.js';
 import { foldSummary, markFold } from './indicator-face.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
-import { interpretationStore, latestMarketInterpretation, screenerRowsForRoot } from '../../data/selectors/interpretation.js';
+import { afterHoursRegularMoves, interpretationStore, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { KOREA_BIG_MOVE_PCT } from '../../domain/market/korea/korea-session-link.js';
@@ -151,13 +150,6 @@ export function readMarketStory(root, interpretation, rerender) {
 // weekly) join when published; without them the sentences fall back to the record history.json holds.
 let openingMemo = null;
 let awaitingRows = false;
-// The after-close reporters' regular-session moves, from the screener rows when they are of that same session.
-function regularMovesOf(root, afterHours) {
-  const screener = interpretationStore(root)?.getState?.()?.screener;
-  if (!afterHours?.sessionDate || screener?.metadata?.factorSessionDateByMarket?.US !== afterHours.sessionDate) return null;
-  const wanted = new Set((afterHours.rows || []).map((row) => row?.symbol));
-  return Object.fromEntries(screenerRowsForRoot(root).filter((row) => wanted.has(row?.sym) && readNumber(row.ret1d) != null).map((row) => [row.sym, readNumber(row.ret1d)]));
-}
 export function readMarketOpening(root, interpretation, rerender) {
   const longrun = ensure(root, INDEX_LONGRUN, rerender);
   // A caller without the interpretation (기술적 분석's standings) reads the last one built, so the memo stays one opening.
@@ -170,7 +162,7 @@ export function readMarketOpening(root, interpretation, rerender) {
   const day = ensure(root, MARKET_DAY, rerender);
   const briefs = ensure(root, EVENT_BRIEFS, rerender);
   const afterHours = root?._aioAfterHours || null;
-  const regularMoves = regularMovesOf(root, afterHours);
+  const regularMoves = afterHoursRegularMoves(root, afterHours);
   // The earnings line reads the interpretation's index-earnings stage, which needs the consensus file (asked once, lazily).
   if (!root?.[CONSENSUS_KEY]) requestConsensusEstimates(root, rerender);
   const earnings = shared?.indexEarnings || null;
@@ -178,7 +170,7 @@ export function readMarketOpening(root, interpretation, rerender) {
   const store = interpretationStore(root);
   if (afterHours?.rows?.length && !Object.keys(regularMoves || {}).length && !awaitingRows && typeof store?.subscribe === 'function') {
     awaitingRows = true;
-    const stop = store.subscribe(() => { if (Object.keys(regularMovesOf(root, afterHours) || {}).length) { stop(); awaitingRows = false; rerender(); } });
+    const stop = store.subscribe(() => { if (Object.keys(afterHoursRegularMoves(root, afterHours) || {}).length) { stop(); awaitingRows = false; rerender(); } });
   }
   // The KOSPI investor flows join the 한국 line only on a large KOSPI session, so they are asked for only then (below).
   const flows = krInvestorFlowView(root);

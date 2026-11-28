@@ -2,7 +2,8 @@
 // release, a linked headline, the sector that carried the index, a theme, a stock's pull — with the checks it was held
 // to and one result: attributed (귀속), held (보류) or excluded (제외). The checks are rules on figures of the same
 // session: a release is attributed only when the 2- and 10-year yields went the way its surprise points; a headline is
-// held when it is an opinion, an unconfirmed report or rides a held release, and excluded when the same variable is
+// held when it is an opinion, an unconfirmed report, a question or explainer (no event of its own) or rides a held
+// release, and excluded when the same variable is
 // cited both ways for moves of one direction; a theme whose median barely moved while one sub-theme alone went the other
 // way is that sub-theme's move. The cross-asset divergences are the session-level check rows. The model states figures,
 // fixed state words and results; what the move meant is the AI reading's.
@@ -12,6 +13,7 @@ import { DAY_READ_WORDS } from '../../content/day-read-words.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sectorLabel } from '../../screener/sector-label.js';
 import { reportVerification } from '../../news/report-verification.js';
+import { isExplainerHeadline } from '../../news/headline-form.js';
 import { UP_WORDS, DOWN_WORDS } from '../../news/direction-words.js';
 import { WORD_TOPICS } from './word-topics.js';
 
@@ -35,7 +37,7 @@ export const CAUSE_WORDS = Object.freeze({
   result: Object.freeze({ attributed: '귀속', held: '보류', excluded: '제외' }),
   reason: Object.freeze({
     'rates-with': '금리 같은 방향', 'rates-against': '금리 반대', 'rates-flat': '금리 변화 작음', 'rates-missing': '금리 자료 대기', 'no-forecast': '예상치 없음', 'in-line': '예상 부합',
-    opinion: '발언', unconfirmed: '미확인 보도', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
+    opinion: '발언', unconfirmed: '미확인 보도', explainer: '해설·요약', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
     'part-only': '하위 테마만', whole: '테마 전반', contribution: '지수 기여'
   })
 });
@@ -146,6 +148,7 @@ const titleOf = (fact) => `${fact.title || ''} ${fact.titleKo || ''}`;
 function statementOf(fact) {
   const text = titleOf(fact);
   if (reportVerification(text) !== 'reported' || fact.verification === 'unconfirmed') return 'unconfirmed';
+  if (isExplainerHeadline(fact)) return 'explainer';
   return OPINION_EN.test(fact.title || '') || OPINION_KO.test(fact.titleKo || '') ? 'opinion' : 'reported';
 }
 // A headline's clauses ("Stocks fall | as oil prices rise"): its English joints and punctuation.

@@ -7,25 +7,12 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { auctionLine, latestByTenor, AUCTION_METHOD } from '../../domain/macro/treasury-auctions.js';
 import { crossAssetVerdicts } from '../../domain/macro/cross-asset-relations.js';
-import { signedText } from '../../domain/shared/number.js';
+import { crossAssetLegsText as legsText } from '../../domain/macro/cross-asset-breaks.js';
 import { TREASURY_AUCTIONS } from '../../data/artifact-registry.js';
 import { el } from './dom.js';
 
 // Rates against the other assets on the same 20 sessions: one row per cross-asset verdict, its fixed state word and the
 // legs it read with their dates. The verdicts are cross-asset-relations'; this only draws them.
-const LEG_NAMES = { spx: 'S&P 500', gold: '금', tlt: '장기채(TLT)', dxy: '달러 지수', realYield10: '10년 실질금리', tnx: '10년물', rut: '러셀 2000', rsp: '동일가중 S&P 500', vix: 'VIX', hyOas: '하이일드 스프레드', usdjpy: '엔/달러', eurusd: '유로/달러', eurjpy: '유로/엔', audjpy: '호주달러/엔', audusd: '호주달러/달러' };
-const BP_LEGS = new Set(['realYield10', 'hyOas']);
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
-function legsText(legs) {
-  const groups = new Map();
-  for (const [key, leg] of Object.entries(legs)) {
-    if (!leg) continue;
-    const span = `${md(leg.from)}→${md(leg.to)}`;
-    const figure = key === 'tnx' ? signedText(Math.round(leg.value * 100), 0, 'bp') : BP_LEGS.has(key) ? signedText(leg.value, 0, 'bp') : signedText(leg.value, 1, '%');
-    groups.set(span, [...(groups.get(span) || []), `${LEG_NAMES[key]} ${figure}`]);
-  }
-  return [...groups].map(([span, figures]) => `${figures.join(', ')} (${span})`).join('; ');
-}
 /** The four rows as data: { id, label, state, named, evidence }. */
 export function crossAssetRows(v) {
   if (!v?.asOf) return [];

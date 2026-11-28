@@ -18,7 +18,7 @@ import { BRANCH_ANALOGS, analogOutcome, frequencyText, BASE_RATE_SE, pastEvidenc
 import { EXPOSURE_TAGS } from '../../scenarios/exposures.js';
 import { currentScenarioOutcomes } from '../../scenarios/outcome-fingerprints.js';
 import { signedText, finiteNumber as finite } from '../../shared/number.js';
-import { buildCrossAssetRelations, crossAssetVerdicts } from '../../macro/cross-asset-relations.js';
+import { crossAssetVerdicts } from '../../macro/cross-asset-relations.js';
 import { isoDay } from '../../shared/session-date.js';
 
 export const MACRO_CROSSROADS_VERSION = 'macro-crossroads.v2';
@@ -558,9 +558,8 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
     caveat: '고용·경기 둔화로 금리가 내려가는 시나리오는 이익 둔화가 함께 오기 때문에 주식에 늘 좋은 것은 아닙니다 — 물가 둔화로 내려가는 시나리오와 구분해서 봅니다.'
   };
   // When the conditions for lower rates and the actual move in long rates disagree, that gap is the story.
-  const relations = buildCrossAssetRelations(history);
   const verdicts = crossAssetVerdicts(history, macroHistory);
-  rateHub.rateFall = { state: verdicts.rateFall.state, label: verdicts.rateFall.label };
+  rateHub.rateFall = { state: verdicts.rateFall.state, label: verdicts.rateFall.label, asOf: verdicts.asOf };
   const downPaths = rateHub.pathsDown.filter((path) => path.ok).length;
   if (downPaths >= 2 && s.tnx20 != null && s.tnx20 >= RATES_RISE) {
     rateHub.tension = `금리를 낮출 조건 ${downPaths}개가 보이는데도${p?.change > 0 ? ` 연준은 ${md(p.changeDate)}에 올렸고` : ''} 10년물은 20거래일 ${bpChange(s.tnx20)} 올랐습니다${s.termPremium20 != null ? ` (10년 기간 프리미엄 ${bpChange(s.termPremium20)}, ${md(last(s.termPremium).date)})` : ''}. 물가·경기 밖의 요인(국채 공급, 기간 프리미엄, 해외 금리)이 금리를 올리고 있을 수 있어, ${nextEvent ? `${nextEvent.when} ${nextEvent.name} 발표가` : '다음 물가 발표가'} 이 괴리를 어느 쪽으로 푸는지가 핵심입니다.`;
@@ -583,7 +582,7 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
   // A screen that drew the branch frames before the long record arrived repaints when this changes.
   const pastRecord = `${[...new Set(items.map((item) => item.past.source || 'none'))].sort().join('+')}${outcomes?.branches ? `@${outcomes.generatedAt || ''}` : ''}`;
   return { available: items.some((item) => item.known >= 2), version: MACRO_CROSSROADS_VERSION, asOf: s.asOf, pastRecord, held, headline,
-    leadId: held ? null : lead.id, altId: alt?.id || null, altTag, tiedIds: tied.length >= 2 ? tied.map((item) => item.id) : [], items, rateHub, relations, events, nextEvent, decidingEvent, cash: s.cash ? { value: s.cash.value, date: s.cash.date } : null };
+    leadId: held ? null : lead.id, altId: alt?.id || null, altTag, tiedIds: tied.length >= 2 ? tied.map((item) => item.id) : [], items, rateHub, events, nextEvent, decidingEvent, cash: s.cash ? { value: s.cash.value, date: s.cash.date } : null };
 }
 
 // MERGED #13 (run-6): the next release had three answers on one day (11/6 고용 on 시장 상태, 11/10 CPI on the lead's
@@ -622,16 +621,17 @@ export function scoreRelease(eventId, actual) {
 /**
  * The AI context: the same branches the screens show, in a compact block. `frameText(item)` (the lazy AI context
  * builder passes src/domain/scenarios/decision-frame.js) replaces the lead and alternative lines' past frequency and
- * favoured side with the decision frame; this boot module does not import the frame.
+ * favoured side with the decision frame; this boot module does not import the frame. `relationLines` (relationContextLines
+ * of src/domain/macro/cross-asset-breaks.js, built by the same callers) are the cross-asset verdicts, one line each.
  */
-export function renderMacroCrossroadsContext(model, { state = null, frameText = null } = {}) {
+export function renderMacroCrossroadsContext(model, { state = null, frameText = null, relationLines = [] } = {}) {
   if (!model?.available) return '';
   const lines = [`【향후 시나리오 — 매크로 시나리오(${model.asOf || '기준일 미확인'} 관측 기준, 예측 아님)】`, model.headline,
     `금리 허브: ${model.rateHub.now || '금리 기록 대기'}. ${model.rateHub.whyHigherHurts}${model.rateHub.pricingNote ? ` ${model.rateHub.pricingNote}` : ''}`];
   if (model.rateHub.tension) lines.push(`괴리: ${model.rateHub.tension}`);
   const fallLabel = model.rateHub.rateFall?.label;
-  if (fallLabel && !model.rateHub.tension?.includes(fallLabel)) lines.push(`10년물 하락 유형(${model.relations?.asOf || '기준일 미확인'} 종가, 20거래일): ${fallLabel}`);
-  if (model.relations?.reading) lines.push(`평소 관계와 어긋난 곳(${model.relations.asOf || '기준일 미확인'} 종가): ${model.relations.reading}`);
+  if (fallLabel && !model.rateHub.tension?.includes(fallLabel)) lines.push(`10년물 하락 유형(${model.rateHub.rateFall.asOf || '기준일 미확인'} 종가, 20거래일): ${fallLabel}`);
+  lines.push(...relationLines);
   lines.push(`금리가 내려가려면: ${model.rateHub.pathsDown.map((p) => `${p.label} ${p.stateText || (p.ok == null ? '확인 불가' : p.ok ? '진행 중' : '아직 아님')} (${p.evidence}${p.next ? `; 확인: ${p.next}` : ''})`).join(' / ')}. ${model.rateHub.caveat}`);
   const rank = (item) => (item.id === model.leadId ? 2 : item.id === model.altId ? 1 : 0);
   const ordered = [...model.items].sort((a, b) => rank(b) - rank(a) || b.met / b.total - a.met / a.total);

@@ -616,7 +616,7 @@ if (typeof document !== 'undefined') document.addEventListener('input', function
 // Enter submits the add form (not while composing Korean).
 if (typeof document !== 'undefined') document.addEventListener('keydown', function(event) {
   var id = event && event.target && event.target.id;
-  if (event.key !== 'Enter' || event.isComposing || !/^pf-add-(ticker|qty|cost|target|cost-currency|memo)$/.test(id || '')) return;
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || !/^pf-add-(ticker|qty|cost|target|cost-currency|memo)$/.test(id || '')) return;
   event.preventDefault();
   addPortfolioPosition();
 });
@@ -727,7 +727,7 @@ function showPromptModal(title, label, defaultValue, onSubmit, opts) {
     if (previousFocus && document.contains(previousFocus) && !previousFocus.disabled) { try { previousFocus.focus(); } catch (_) {} }
     try { if (typeof onSubmit === 'function') onSubmit(val); } catch(e) { if (typeof _aioLog === 'function') _aioLog('error', 'modal', 'prompt onSubmit failed: ' + e.message); }
   }
-  input.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); _close(input.value); } }); // Stop the Enter from reopening the prompt
+  input.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); _close(input.value); } }); // Stop the Enter from reopening the prompt
   document.getElementById('aio-prompt-cancel').addEventListener('click', function() { _close(null); });
   document.getElementById('aio-prompt-ok').addEventListener('click', function() { _close(input.value); });
   modal.addEventListener('click', function(e) { if (e.target === modal) _close(null); });

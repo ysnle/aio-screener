@@ -9,6 +9,7 @@ import { refreshSharedArtifact } from '../../../data/shared-artifacts.js';
 import { readUniverseScope } from '../../../data/screener-extended.js';
 import { SCREENER_COLUMN_REGISTRY } from './model.js';
 import { mergeThemeAliases } from '../../../domain/screener/theme-aliases.js';
+import { themeMembersFor } from '../../../data/selectors/theme-flow.js';
 import { syncRankFilterLabels, installCustomConditions, createFiltersController } from './filters.js';
 import { render, createQuoteRequester } from './table.js';
 import { createValidationController } from './validation-tab.js';
@@ -58,12 +59,12 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       ctx.watchlistReader = readWatchlist || (() => root?._aioWatchlistGet?.() || []);
       // The hand-written keyword aliases plus every THEME_MAP theme's constituents (union, aliases kept).
       let themeAliasCache = { themes: null, aliases: null, merged: {} };
-      ctx.aliasReader = readAliases || (() => {
-        const aliases = root?.SCR_KEYWORD_ALIASES || {};
+      ctx.aliasReader = () => {
+        const aliases = readAliases?.() || root?.SCR_KEYWORD_ALIASES || {};
         const themes = Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [];
         if (themeAliasCache.themes !== themes || themeAliasCache.aliases !== aliases) themeAliasCache = { themes, aliases, merged: mergeThemeAliases(aliases, themes) };
         return themeAliasCache.merged;
-      });
+      };
       ctx.profileReader = () => root?._aioGetActiveProfile?.() || 'balanced';
       createFiltersController(ctx);
       // P1449 (검토판 9): a link that came here with its own 조사 맥락 (e.g. 같은 섹터에서 비교)
@@ -72,6 +73,13 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       const handoff = consumeResearchHandoff({ root, routeId: 'screener' });
       // A KRX ticker's sector is a Korean-market sector — compare it inside the KR listing.
       if (/\.K[SQ]$/i.test(String(handoff?.context?.ticker || '')) && handoff?.context?.sector) root._aioScreenerListingMarket = 'KR';
+      // A theme link carries the theme itself: its market is selected and the table is scoped to its member list
+      // (the same list the 테마 screens count), shown as a removable chip.
+      const themeId = handoff?.context?.themeId || null;
+      const themeMarket = handoff?.context?.themeMarket === 'KR' ? 'KR' : 'US';
+      const themeSymbols = themeId ? new Set(themeMembersFor(root, store, themeMarket, themeId).map((member) => member.sym)) : null;
+      ctx.themeScope = themeSymbols?.size ? { id: themeId, market: themeMarket, label: handoff.context.themeLabel || themeId, symbols: themeSymbols } : null;
+      if (ctx.themeScope) root._aioScreenerListingMarket = themeMarket;
       documentRef.getElementById('scr-listing-market').value = root._aioScreenerListingMarket === 'KR' ? 'KR' : 'US';
       // The sector arrives as the artifact's own value (Technology) or a sector ETF code (XLK); it is
       // applied to the 섹터 select once that select has been filled with this market's sectors (fillControls).
@@ -85,7 +93,7 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
         if (search) search.value = '';
         // v58.75 (persona review): '이 테마 종목을 스크리너에서 보기' asks for the theme's members — with 실행 통과만 on, 3 of 33
         // semiconductor rows showed. A search handoff opens on every matching row; the status line says how many passed.
-        const passedOnly = handoff.context.q ? documentRef.getElementById('scr-passed-only') : null;
+        const passedOnly = handoff.context.q || ctx.themeScope ? documentRef.getElementById('scr-passed-only') : null;
         if (passedOnly) passedOnly.checked = false;
       }
       // What a research document sent the reader here to check, and the way back.
@@ -117,7 +125,7 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
         const whyFocus = ctx.whyDrawerNode?.contains(documentRef.activeElement) ? documentRef.activeElement : null;
         const preview = ctx.ensurePreview();
         ctx.syncColumnControls();
-        const renderArgs = { documentRef, root, store, readLiveData: ctx.liveReader, readWatchlist: ctx.watchlistReader, readAliases: ctx.aliasReader, sortState: ctx.sortState, visibleLimit: ctx.visibleLimit, onExplain: ctx.explainRow, onCompare: (row) => ctx.toggleCompare(row?.sym || row?.symbol), onVisibleSymbols: ctx.requestVisibleQuotes, quoteRequestState: ctx.quoteRequestState, selectedSymbols: ctx.selectedSymbols, compareSymbols: ctx.compareSymbols, columnPreset: ctx.columnState.preset, customColumns: ctx.columnState.custom, onWatchlistToggle: (symbol) => { (onWatchlistToggle || root?._aioWLToggle)?.(symbol); ctx.rerender(); ctx.syncWhyWatchlist(ctx.activeRow?.sym || ctx.activeRow?.symbol || ''); }, rowsOverride: ctx.activeRows || preview?.rows || null, workbenchResult: ctx.activeResult, previewResult: preview, onDataChange: () => ctx.renderNow(), onRetry: () => { Promise.resolve(onUniverseScopeChange?.(readUniverseScope(root))).catch(() => {}); } };
+        const renderArgs = { documentRef, root, store, readLiveData: ctx.liveReader, readWatchlist: ctx.watchlistReader, readAliases: ctx.aliasReader, themeScope: ctx.themeScope, sortState: ctx.sortState, visibleLimit: ctx.visibleLimit, onExplain: ctx.explainRow, onCompare: (row) => ctx.toggleCompare(row?.sym || row?.symbol), onVisibleSymbols: ctx.requestVisibleQuotes, quoteRequestState: ctx.quoteRequestState, selectedSymbols: ctx.selectedSymbols, compareSymbols: ctx.compareSymbols, columnPreset: ctx.columnState.preset, customColumns: ctx.columnState.custom, onWatchlistToggle: (symbol) => { (onWatchlistToggle || root?._aioWLToggle)?.(symbol); ctx.rerender(); ctx.syncWhyWatchlist(ctx.activeRow?.sym || ctx.activeRow?.symbol || ''); }, rowsOverride: ctx.activeRows || preview?.rows || null, workbenchResult: ctx.activeResult, previewResult: preview, onDataChange: () => ctx.renderNow(), onRetry: () => { Promise.resolve(onUniverseScopeChange?.(readUniverseScope(root))).catch(() => {}); } };
         render(renderArgs);
         const released = ctx.refreshInspector();
         // 개편 v2 (3c): the first wide render selects the first row for the inspector, then marks it in the table once.

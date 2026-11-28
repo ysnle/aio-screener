@@ -211,9 +211,11 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   const title = el(doc, 'h2', '주제별로 보기', 'briefing-h2');
   title.id = 'macro-chapters-title';
   const reopen = keepOpenFolds(section);
+  // A repaint (data arrival, the lazy chunk landing) replaces the tabs; a reader who was inside the section keeps focus on the chosen tab.
+  const hadFocus = section.contains?.(doc.activeElement) || false;
   section.replaceChildren(title, picker, grid);
   reopen();
-  pick(model.chapters.some((chapter) => chapter.id === root.__aioMacroTopic) ? root.__aioMacroTopic : model.chapters[0].id);
+  pick(model.chapters.some((chapter) => chapter.id === root.__aioMacroTopic) ? root.__aioMacroTopic : model.chapters[0].id, { focus: hadFocus });
   markFrame(section, 'macro.chapters');
   section.dataset.signature = key;
   return section;

@@ -214,6 +214,10 @@ details > summary { cursor: pointer; }
 .page input:focus, .page select:focus, .page textarea:focus, #ai-panel-inp:focus {
   outline: none; box-shadow: 0 0 0 3px rgba(var(--ink-rgb), 0.12) !important; background: var(--color-background-card) !important;
 }
+/* Keyboard focus keeps the full-contrast ring; the soft halo alone is too faint to find a field by. */
+.page input:focus-visible, .page select:focus-visible, .page textarea:focus-visible, #ai-panel-inp:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: 2px;
+}
 
 /* Verdict colours (README): 부담 is amber, never red — red is reserved for a falling price. Legacy is-burden rules
    in index.html and screen stylesheets drew it red; one override keeps every surface on the same meaning. */

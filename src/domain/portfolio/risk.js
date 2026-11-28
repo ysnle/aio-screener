@@ -524,7 +524,9 @@ export function assessAccountPerformance(input) {
   var blocked = function(code, message) {
     return { status: 'blocked', code: code, twr: null, mwr: null, irr: null, requiredInputs: requiredInputs, message: message };
   };
-  if (!ledger || !Array.isArray(ledger.transactions) || !ledger.transactions.length) {
+  // An account with no deposits or withdrawals in the period is a ledger too: its valuations and the checked coverage
+  // (입출금 included) say so. Only a ledger holding neither a transaction nor a valuation is "not available".
+  if (!ledger || !Array.isArray(ledger.transactions) || (!ledger.transactions.length && !(Array.isArray(ledger.valuations) && ledger.valuations.length))) {
     return blocked('ledger-not-available', '거래·입출금 원장이 없어 계산하지 않았습니다 — 계좌 원장에 입출금과 기간 평가액을 넣으면 계산합니다.');
   }
   var coverage = ledger.coverage && typeof ledger.coverage === 'object' ? ledger.coverage : {};

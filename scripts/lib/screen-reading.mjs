@@ -28,6 +28,7 @@ import { crossConfirmation } from '../../src/domain/technical/index-read.js';
 import { aiFundingChain } from '../../src/domain/themes/ai-funding-chain.js';
 import { rallyAttemptRead } from '../../src/domain/market/regime/rally-attempt.js';
 import { buildRatesFx } from '../../src/domain/macro/rates-fx.js';
+import { buildCrossAssetRelations, relationContextLines } from '../../src/domain/macro/cross-asset-breaks.js';
 import { channelClaimLines } from '../../src/domain/news/channel-claims.js';
 import { FEED_TOPICS } from '../../src/domain/news/feed-filter.js';
 import { say } from '../../src/domain/shared/claim.js';
@@ -233,6 +234,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
           levels.length ? `실질금리·기대물가·신용: ${levels.join('; ')}` : '', fx.length ? `환율: ${fx.join('; ')}` : '',
           model.carry?.available ? `엔 캐리 규칙: 엔/달러 20거래일 ${pct(-model.carry.yenStrength)} — ${model.carry.burden ? '엔 급강세 기준 넘음(부담)' : '엔 급강세 기준 아래'}` : '',
           model.carry?.decomposition?.label ? `엔/달러 하락의 출처(규칙으로 정함): ${model.carry.decomposition.label}${model.carry.decomposition.asOf ? ` (${md(model.carry.decomposition.asOf)} 종가)` : ''}` : '',
+          ...relationContextLines(buildCrossAssetRelations(historyOf(interpretation), { through: regime.asOf })),
           ...axes.map((axis) => axisLine(axis, regime.asOf))].filter(Boolean)
       };
     }

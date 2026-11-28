@@ -8,7 +8,7 @@ import { valueScaleReviewsOf, withholdSuspectValues, withholdManagerValues, mana
 import { applySafeExternalLink } from '../knowledge/safe-external-link.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { consumeResearchHandoff } from '../../app/research-handoff.js';
-import { MASTER_REGISTRY, buildManagerRegistry, resolveManagerSelection, deriveCoverageSummary, formatReportedValue, formatCompactUsd, formatScale, formatPercent, summarizeLatestChange, formatQuarterLabel } from '../../domain/masters/holdings-format.js';
+import { MASTER_REGISTRY, buildManagerRegistry, managerListView, deriveCoverageSummary, formatReportedValue, formatCompactUsd, formatScale, formatPercent, summarizeLatestChange, formatQuarterLabel } from '../../domain/masters/holdings-format.js';
 export { displayActionOf, isPartialAmendmentPeriod } from '../../domain/masters/holdings-format.js'; // Same page exports as before
 import { VIEW_LABELS, viewOf, element, button, createMetric, ensureMastersExtraStyle, createSecurityLookup, PLAIN_LOOKUP, tickerChip, createChangeSummary, createOwnershipEvents, fullManagersLabel, createTopHoldingTable, createChangeLedger, createFullHoldingsView, createRowPreviewView, createSectorView, createReferenceSectorView, createQuarterView, createIssuerAggregateView, createFilingArtifact, createPrinciplesView, createInvestorCompareView, createTopWeightBars } from './masters-views.js';
 export { createSecurityLookup, shareClassTag } from './masters-views.js'; // Moved with the view builders
@@ -42,11 +42,6 @@ function statusLabel(status) {
     UNVERIFIED_DISCOVERY: '발견 단서·미검증',
     PENDING: '준비 중'
   })[status] || status || '확인 필요';
-}
-
-function matches(manager, query) {
-  if (!query) return true;
-  return [manager.name, manager.filer, manager.style, manager.type, manager.status, manager.cik, manager.managerCategory, manager.scaleTier, manager.operator?.names?.join(' '), manager.strategyProfile?.approach, manager.strategyProfile?.horizon].join(' ').toLowerCase().includes(query);
 }
 
 function formatOperator(manager) {
@@ -563,8 +558,7 @@ export function createMastersPage({ root = globalThis, documentRef = root.docume
         });
         searchLabel.appendChild(input);
         toolbar.append(filters, searchLabel, button(documentRef, 'masters-filter-tab masters-ticker-jump', '종목으로 찾기', 'goto-ticker-lookup', 'tickerIndex'));
-         const matchesList = registry.filter((manager) => (state.filter === 'ALL' || manager.type === state.filter) && matches(manager, state.query));
-         const selection = resolveManagerSelection(registry, state.selectedId, { visible: matchesList, catalogSettled: state.catalog != null || state.catalogError });
+         const { listed: matchesList, selection } = managerListView(registry, { filter: state.filter, query: state.query, requestedId: state.selectedId, catalogSettled: state.catalog != null || state.catalogError });
          const selected = selection.manager;
          if (selected) state.selectedId = selected.id;
          page.dataset.aioMastersSelection = selection.status;

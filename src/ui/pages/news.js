@@ -702,7 +702,13 @@ function renderMineChannelPosts(documentRef, card, root, symbols, active) {
 // The scored articles published after the 08:00 cut: they join the 중요 뉴스 pool (rollingNewsPool), and the ones it
 // does not pick stay in this provisional list.
 const laterNews = (root, canonicalItems, nowMs) => selectIntradayNews(root?._serverNewsIntraday, { cycleEndMs: Date.parse(root?._serverDataMeta?.newsCycleEnd || ''), canonical: canonicalItems, nowMs });
-function renderIntradayNews(documentRef, root, later, important = new Set(), nowMs = Date.now()) {
+/** The articles that pass the panel's choices, by the same rows the chips count (all of them when nothing is chosen). */
+export function keepFeedFiltered(items, filter, { read, mine = new Set() } = {}) {
+  const list = Array.isArray(items) ? items : [];
+  if (!isFeedFiltered(filter)) return list;
+  return applyFeedFilter(describeFeedRows(list, { read, mine, keyOf: newsKey }), filter).map((row) => row.item);
+}
+function renderIntradayNews(documentRef, root, later, important = new Set(), nowMs = Date.now(), { filtered = false } = {}) {
   const anchor = documentRef?.getElementById('news-important');
   let section = documentRef?.getElementById('news-intraday');
   const cycleEndMs = Date.parse(root?._serverDataMeta?.newsCycleEnd || '');
@@ -727,7 +733,7 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
   heading.append('08:00 이후 속보, 잠정 ');
   const note = documentRef.createElement('span');
   note.className = 'briefing-h2-note';
-  note.textContent = `${end ? `${end.date} ${end.time}` : '08:00'} 이후`;
+  note.textContent = `${end ? `${end.date} ${end.time}` : '08:00'} 이후 ${picked.length}건${filtered ? ', 필터 적용' : ''}`;
   note.title = '다음 08:00 수집본 전까지의 헤드라인'; note.classList.add('aio-asof'); // Chip
   heading.append(note);
   const list = documentRef.createElement('ul');
@@ -865,17 +871,18 @@ function render({ documentRef, root, store, route }) {
   renderNewsSummary(documentRef, root, baseModel, selectNewsStatus(state));
   // After the Korean close (15:30 KST) until the next 08:00 bundle, the header says where the session's articles are.
   const importantModel = narrow(build('score'));
-  const later = laterNews(root, items, nowMs);
+  // The after-08:00 articles pass the same choices once, so the important pool and the breaking list read one cut.
+  const later = keepFeedFiltered(laterNews(root, items, nowMs), filter, { read: readArticle, mine });
   // Importance rolls to the newest article and puts the stories the day's lead moves are
-  // tied to first (the same pool and pick as 오늘's 주요 뉴스). A filtered view keeps to the articles the panel counted.
-  const pool = rollingNewsPool(importantModel?.eligibleItems || importantModel?.items || [], filtered ? [] : later);
+  // tied to first (the same pool and pick as 오늘's 주요 뉴스).
+  const pool = rollingNewsPool(importantModel?.eligibleItems || importantModel?.items || [], later);
   const important = pickImportantNews(groupNewsStories(pool), 5, { linked: day ? leadLinkedNews(day) : null });
   const importantKeys = new Set(important.flatMap((story) => (story.storyArticles || [story]).map(newsKey)));
   // The pool's own end: the newest article it ranked over, not the 08:00 cut.
   const importantNote = documentRef?.querySelector('#news-important-title .briefing-h2-note');
   const poolEnd = compactKstTime(new Date(Math.max(0, ...pool.map((row) => Date.parse(row.pubDate || row.publishedAt || '')).filter(Number.isFinite))).toISOString());
   if (importantNote && important.length && poolEnd) Object.assign(importantNote, { textContent: `최근 24시간, ${poolEnd.date} ${poolEnd.time}까지`, title: '주제별 핵심, 가장 새 기사까지 24시간' });
-  const intraday = renderIntradayNews(documentRef, root, later, importantKeys, nowMs);
+  const intraday = renderIntradayNews(documentRef, root, later, importantKeys, nowMs, { filtered });
   const intradayCount = intraday.length;
   const kstMinutes = ((new Date(nowMs).getUTCHours() + 9) % 24) * 60 + new Date(nowMs).getUTCMinutes();
   const windowLabel = documentRef?.getElementById('news-window-label');

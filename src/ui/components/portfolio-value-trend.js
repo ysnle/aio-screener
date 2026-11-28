@@ -10,6 +10,7 @@ import { signedText } from '../../domain/shared/number.js';
 import { createTrendChart } from './trend-chart.js';
 import { renderDataState } from './data-state.js';
 import { artifactFreshnessBadge, freshnessBadge } from './freshness-badge.js';
+import { shortDate } from '../../domain/content/date-labels.js';
 import { el } from './dom.js';
 
 const signed = (value, unit = '%') => signedText(value, 1, unit);
@@ -51,9 +52,18 @@ export function portfolioValueTrend({ surface, rowOf, history = [] } = {}) {
     const fx = fxReturnInto('USD', bookUnit, usdkrwPct(key));
     return fx == null ? null : fx * 100;
   };
+  // A holding's returns end on its own row's close. One that ends on another date than the index (a row the feed left
+  // behind, or a market that was shut that day) is not on the same span: it is left out and named, never drawn at asOf.
+  const offDate = new Map();
+  const onIndexDate = (symbol) => {
+    const date = rowOf(symbol)?.factorSessionDate || null;
+    if (!date || date === asOf) return true;
+    offDate.set(symbol, date);
+    return false;
+  };
   const model = buildBenchmarkTrend({
     holdings: rows,
-    returnOf: (symbol, key) => readRowNumber(rowOf(symbol), key, 'calculation'),
+    returnOf: (symbol, key) => (onIndexDate(symbol) ? readRowNumber(rowOf(symbol), key, 'calculation') : null),
     indexReturnOf: (key) => readRowNumber(spy, key, 'calculation'),
     dateOf: spx.length ? dateOf : null,
     asOf: spx.length ? asOf : null,
@@ -63,10 +73,11 @@ export function portfolioValueTrend({ surface, rowOf, history = [] } = {}) {
   const needsFx = indexFx || convertedFrom.size > 0;
   const fxAsOf = needsFx && asOf ? buildCloseSeries(history, 'usdkrw', { through: asOf }).at(-1)?.date || null : null;
   const fxBehind = needsFx && !!asOf && fxAsOf !== asOf;
-  if (!model.available) return fxBehind && model.reason === 'coverage' ? { available: false, reason: 'fx-date', asOf, fxAsOf } : model;
-  return { ...model, fxIncluded: [...convertedFrom.keys()].some((symbol) => !model.missing.includes(symbol)), indexFxIncluded: indexFx, fxBehind, fxAsOf };
+  if (!model.available) return fxBehind && model.reason === 'coverage' ? { available: false, reason: 'fx-date', asOf, fxAsOf } : model.reason === 'coverage' && offDate.size ? { ...model, reason: 'session-date', asOf, offDate: [...offDate] } : model;
+  return { ...model, offDate: [...offDate].filter(([symbol]) => model.missing.includes(symbol)), fxIncluded: [...convertedFrom.keys()].some((symbol) => !model.missing.includes(symbol)), indexFxIncluded: indexFx, fxBehind, fxAsOf };
 }
 
+const offDateText = (pairs) => `${pairs.slice(0, 3).map(([symbol, date]) => `${symbol}(${shortDate(date)})`).join(', ')}${pairs.length > 3 ? ` 외 ${pairs.length - 3}종목` : ''}`;
 const HOLD_TEXT = Object.freeze({
   currency: '통화가 다른 종목이 섞여 있고 환율이 없어 한 통화로 합치지 못했습니다. 설정에서 기준 통화와 환율을 넣으면 그립니다.',
   'currency-base': '원화와 달러 종목이 섞여 있어 아직 한 통화로 합치지 않았습니다. 설정에서 기준 통화를 고르면 원/달러 종가로 환산해 그립니다.',
@@ -85,7 +96,8 @@ export function renderPortfolioValueTrend({ documentRef: doc, root, surface, row
   if (!model.available) {
     if (model.reason === 'empty') { host.hidden = true; return model; }
     host.hidden = false;
-    if (model.reason === 'fx-date') renderDataState(body, { state: 'empty', text: `원/달러 ${model.asOf} 종가가 아직 없어(마지막 ${model.fxAsOf || '없음'}) 환율을 포함한 비교를 보류합니다.` });
+    if (model.reason === 'session-date') renderDataState(body, { state: 'empty', text: `${offDateText(model.offDate)}의 종가가 S&P 500 기준일(${shortDate(model.asOf)})과 달라 같은 기간으로 비교하지 못했습니다.` });
+    else if (model.reason === 'fx-date') renderDataState(body, { state: 'empty', text: `원/달러 ${model.asOf} 종가가 아직 없어(마지막 ${model.fxAsOf || '없음'}) 환율을 포함한 비교를 보류합니다.` });
     else if (model.reason === 'loading') renderDataState(body, { state: 'loading', lines: 4, timeoutText: '종가 기록을 받지 못해 비교를 그리지 못했습니다.' });
     else renderDataState(body, { state: 'empty', text: HOLD_TEXT[model.reason] || HOLD_TEXT.coverage });
     return model;
@@ -108,7 +120,10 @@ export function renderPortfolioValueTrend({ documentRef: doc, root, surface, row
   });
   const parts = [lead, chart];
   const notes = [`${model.points.slice(0, -1).map((point) => point.label).join('·')} 전 수정 종가(배당 포함)를 이은 선, 지금 비중을 그대로 들고 있었다고 본 값이라 계좌 수익률과 다릅니다.${model.fxIncluded ? ' 기준 통화와 다른 종목은 원/달러 종가 변화를 더한 환율 포함 수익률입니다.' : ''}${model.indexFxIncluded ? ' S&P 500도 같은 원/달러 변화를 더해 계좌 통화로 맞췄습니다.' : ''}`];
-  if (model.missing.length) notes.unshift(`${model.fxBehind ? `원/달러 ${model.asOf} 종가가 없어 환산하지 못했거나 ` : ''}가격 기록이 ${model.window}에 못 미치는 ${model.missing.slice(0, 3).join(', ')}${model.missing.length > 3 ? ` 외 ${model.missing.length - 3}종목` : ''} 제외(평가액의 ${Math.max(1, Math.round((1 - model.coveredShare) * 100))}%).`);
+  const dated = new Set(model.offDate.map(([symbol]) => symbol));
+  const short = model.missing.filter((symbol) => !dated.has(symbol));
+  if (dated.size) notes.unshift(`종가 날짜가 ${shortDate(model.asOf)}와 다른 ${offDateText(model.offDate)} 제외.`);
+  if (short.length) notes.unshift(`${model.fxBehind ? `원/달러 ${model.asOf} 종가가 없어 환산하지 못했거나 ` : ''}가격 기록이 ${model.window}에 못 미치는 ${short.slice(0, 3).join(', ')}${short.length > 3 ? ` 외 ${short.length - 3}종목` : ''} 제외(제외 합계 평가액의 ${Math.max(1, Math.round((1 - model.coveredShare) * 100))}%).`);
   parts.push(el(doc, 'p', notes.join(' '), 'pf-trend-note'));
   body.replaceChildren(...parts);
   // The chart is drawn at the body's width (labels keep their size); a width change of more than 40px draws it again.

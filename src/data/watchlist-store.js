@@ -1,7 +1,9 @@
 // One watchlist store. The screener star wrote its own 'aio_watchlist' array while 포트폴리오
 // 관심 종목 kept named lists in 'aio_watchlists', so a starred stock never showed in the lists ("리스트 0개"). The star now
 // reads every named list and adds to the chosen list (the first one, or a new "관심 종목" list); un-starring removes the
-// symbol from every list. The old array is folded into the lists once and removed.
+// symbol when one list holds it without a memo. A symbol kept in several lists, or with a memo, is not removed by the
+// star (that would delete the other lists' entries and their memos in one click): the result names the lists instead.
+// The old array is folded into the lists once and removed.
 export const WATCHLISTS_KEY = 'aio_watchlists';
 export const ACTIVE_WATCHLIST_KEY = 'aio_watchlist_active';
 export const LEGACY_STAR_KEY = 'aio_watchlist';
@@ -93,18 +95,17 @@ export function toggleWatchlistSymbol(storage, sym, now = Date.now()) {
   if (!sym) return { ok: false, watchlist: readWatchlistSymbols(storage, now) };
   foldLegacyStars(storage, now);
   const lists = readLists(storage);
-  let removed = false;
-  lists.forEach((list) => {
-    const before = (list.tickers || []).length;
-    list.tickers = (list.tickers || []).filter((t) => t?.sym !== sym);
-    removed = removed || list.tickers.length < before;
-  });
-  let listName = null;
+  const holders = lists.filter((list) => list.tickers.some((t) => t?.sym === sym));
+  const withMemo = holders.some((list) => list.tickers.some((t) => t?.sym === sym && String(t.note || '').trim()));
+  if (holders.length > 1 || withMemo) return { ok: false, added: false, kept: true, heldIn: holders.map((list) => list.name || '관심 종목'), withMemo, watchlist: readWatchlistSymbols(storage, now) };
+  const removed = holders.length === 1;
+  if (removed) holders[0].tickers = holders[0].tickers.filter((t) => t?.sym !== sym);
+  let listName = removed ? holders[0].name || '관심 종목' : null;
   if (!removed) {
     const list = targetList(storage, lists, now);
     list.tickers.push({ sym, note: '', addedAt: now });
     listName = list.name || '관심 종목';
   }
   const ok = writeLists(storage, lists);
-  return { ok, added: !removed, listName, watchlist: readWatchlistSymbols(storage, now) };
+  return { ok, added: !removed, removed, listName, watchlist: readWatchlistSymbols(storage, now) };
 }

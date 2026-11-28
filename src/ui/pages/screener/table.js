@@ -549,16 +549,16 @@ const FILTER_CONTROL_IDS = ['scr-listing-market', 'scr-market', 'scr-sector', 's
 const LIVE_SORT_COLUMNS = new Set(['price', 'mcap', 'fwdPe']);
 let filterCache = null;
 let sortCache = null;
-function filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData }) {
+function filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData, themeScope = null }) {
   const values = FILTER_CONTROL_IDS.map((id) => selectedValue(documentRef, id));
   const watchlistOnly = !!documentRef.getElementById('scr-watchlist-only')?.checked;
   const passedOnly = passedOnlyApplied(documentRef);
   const trackedFilter = !values[4].trim() && !parseConditionValue(values[10]).some((item) => item.id === 'fwdpe-max');
-  const filterKey = [...values, watchlistOnly, passedOnly, watchlistOnly ? (readWatchlist?.() || []).join(',') : ''].join('\u0001');
+  const filterKey = [...values, watchlistOnly, passedOnly, watchlistOnly ? (readWatchlist?.() || []).join(',') : '', themeScope ? `${themeScope.market}:${themeScope.id}:${themeScope.symbols.size}` : ''].join('\u0001');
   let filtered;
   if (trackedFilter && filterCache?.rows === rows && filterCache.key === filterKey) filtered = filterCache.result;
   else {
-    filtered = filterRows(rows, documentRef, { readWatchlist, readAliases });
+    filtered = filterRows(rows, documentRef, { readWatchlist, readAliases, themeScope });
     filterCache = trackedFilter ? { rows, key: filterKey, result: filtered } : null;
   }
   const { column, ascending } = sortState;
@@ -792,7 +792,7 @@ function renderTableStatus(documentRef, { status, scopeRows, filtered, condition
   note.replaceChildren(documentRef.createTextNode(`이 시장 시총 상위 ${DROPPED_CAP_POOL}개 중 지금 조건 화면을 통과하지 못한 종목입니다. `), showAll);
 }
 
-export function render({ documentRef, root = globalThis, store, readLiveData, readWatchlist, readAliases, sortState, visibleLimit, onWatchlistToggle, onExplain, onCompare, onVisibleSymbols, quoteRequestState, selectedSymbols, compareSymbols, columnPreset = 'discovery', customColumns = [], rowsOverride = null, workbenchResult = null, previewResult = null, onDataChange = null, onRetry = null }) {
+export function render({ documentRef, root = globalThis, store, readLiveData, readWatchlist, readAliases, sortState, visibleLimit, onWatchlistToggle, onExplain, onCompare, onVisibleSymbols, quoteRequestState, selectedSymbols, compareSymbols, columnPreset = 'discovery', customColumns = [], rowsOverride = null, workbenchResult = null, previewResult = null, onDataChange = null, onRetry = null, themeScope = null }) {
   const rawState = selectScreenerState(store?.getState?.() || {});
   const listingMarket = selectedValue(documentRef, 'scr-listing-market') || 'US';
   const currentState = { ...rawState, metadata: { ...rawState?.metadata, populationRanking: rawState?.metadata?.ranking || null, ranking: marketRankingMetadata(rawState?.metadata, listingMarket) } };
@@ -808,7 +808,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   screenerRuntime.currentRsPercentiles = marketReturnPercentiles(rows);
   screenerRuntime.themeStageRoot = root;
   screenerRuntime.themeStageRows = currentState.rows || rows;
-  const filtered = filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData });
+  const filtered = filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData, themeScope });
   const chosenDefinition = workbenchResult?.definition || preview?.definition || state?.screenDefinition;
   const presetOrder = documentRef.getElementById('scr-order')?.querySelector('option[value="screenRank"]');
   if (presetOrder && chosenDefinition?.ranking) {
@@ -1118,7 +1118,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     origin: runOrigin,
     passedOnly: passedOnlyApplied(documentRef)
   });
-  renderFilterChips(documentRef, { definition: chosenDefinition });
+  renderFilterChips(documentRef, { definition: chosenDefinition, themeScope });
   syncUniverseScopeControl(documentRef, root, rawState, listingMarket);
   const coverage = documentRef.getElementById('screener-factor-coverage');
   const holdEl = documentRef.getElementById('screener-rank-hold');

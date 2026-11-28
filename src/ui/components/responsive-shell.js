@@ -1,6 +1,6 @@
 // UI-only responsive lifecycle; preferences stay in the app boundary.
 import { attachScrollCue } from './scroll-cue.js';
-import { openLayer } from '../behaviors/layers.js';
+import { focusOrigin, openLayer } from '../behaviors/layers.js';
 const CARD_GRIDS = '#fund-rpt-fin-grid,#pf-hero-stats,#fund-valuation-cards'; // #home-kpi-strip left with the home quote row merge
 const LAYOUTS = '#fund-qual-grid,#fund-qual-charts,#rrg-quadrant-cards';
 const SCROLL_CUE_BOXES = '.page .aio-table-scroll,#screener-results-table .scr-registry-header';
@@ -47,7 +47,7 @@ export function installResponsiveShell(root, doc) {
       sidebar.inert = !opened; main.inert = opened || previous.mainInert;
       sidebar.setAttribute('aria-hidden', String(!opened));
       if (opened) {
-        focusReturn = doc.activeElement; sidebar.setAttribute('role', 'dialog');
+        focusReturn = focusOrigin(doc); sidebar.setAttribute('role', 'dialog');
         sidebar.setAttribute('aria-modal', 'true'); close.focus();
       } else {
         sidebar.removeAttribute('aria-modal');
@@ -77,7 +77,9 @@ export function installResponsiveShell(root, doc) {
     if (event.target === backdrop || event.target === close) { setOpen(false); return; }
     // First-users run 4: tapping the current tab scrolls to the top (the floating ↑ is hidden on phones).
     if (event.target.closest?.('#aio-tabbar [data-tab][aria-current="page"]')) { event.preventDefault(); event.stopImmediatePropagation(); root._aioScrollContentTop?.(); return; }
-    if (opened && event.target.closest?.('.sidebar [data-action="showPage"],.sidebar [data-action="openGlossary"],.sidebar [data-action="openKbdHelp"],.sidebar a[href^="#"]')) { setOpen(false, false); if (!event.target.closest?.('[data-action="openKbdHelp"]')) toggle.focus(); } // v58.80 (first-users bundle 5): the menu stayed over the shortcut sheet and its 닫기 tap hit 용어 사전
+    // A menu item closes the drawer before its action (the menu stayed over the shortcut sheet and its 닫기 tap hit 용어
+    // 사전), and focus goes to the control that opened the drawer, so a dialog the item opens returns there.
+    if (opened && event.target.closest?.('.sidebar [data-action="showPage"],.sidebar [data-action="openGlossary"],.sidebar [data-action="openKbdHelp"],.sidebar a[href^="#"]')) { const back = focusReturn; setOpen(false, false); (back?.isConnected ? back : toggle).focus(); }
   };
   const onKey = (event) => {
     if (event.key === 'Escape' && event.defaultPrevented) return; // a layer above took it (behaviors/layers.js)

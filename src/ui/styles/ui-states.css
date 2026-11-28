@@ -97,6 +97,8 @@ dialog[open]::backdrop { animation: aio-fade-in var(--dur-base) var(--ease-out);
   dialog[open], dialog[open]::backdrop, .aio-feedback[open], #aio-confirm-modal .sh-shell-confirm-modal-panel, #aio-prompt-modal > *, [role="menu"], [role="listbox"]:not(select), .page.active, details[open] > :not(summary) { animation: none; }
   .aio-state.is-loading { animation: none; opacity: 1; }
   button[aria-busy="true"]::after { animation: none; }
+  /* Looping indicators stand still: the shell's 0.01ms duration would otherwise restart them every frame. */
+  .chat-dots span, .chat-cursor, #ai-panel-msgs .lch-caret, .aio-spinner { animation: none; }
 }
 
 /* The shell's one line when a core file did not arrive (data-state.js installLoadFailureNotice). */

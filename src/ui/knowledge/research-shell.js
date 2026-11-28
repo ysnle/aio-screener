@@ -753,7 +753,16 @@ function renderShelf(doc, root, { shelfTitle, shelfBody, prefs, entries, current
       const hiddenCount = tiers.slice(limit).reduce((sum, tier) => sum + tier.filter((node) => node.dataset?.entry).length, 0);
       const more = el(doc, 'button', 'rl-shelf-more', `${hiddenCount}편 더 보기`);
       more.type = 'button';
-      more.addEventListener('click', () => { expanded = true; drawShelf(); });
+      // The redraw replaces this button, so focus moves to the first spine it showed (the shelf's one tab stop).
+      more.addEventListener('click', () => {
+        const before = spines().length;
+        expanded = true; drawShelf();
+        const all = spines();
+        if (!all[before]) return;
+        all.forEach((spine) => { spine.tabIndex = -1; });
+        all[before].tabIndex = 0;
+        all[before].focus();
+      });
       nodes.push(more);
     }
     stage.replaceChildren(...nodes, tip);

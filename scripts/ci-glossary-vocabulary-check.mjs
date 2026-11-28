@@ -92,7 +92,75 @@ export async function checkGlossaryVocabulary() {
   for (const label of [...Object.keys(COLUMN_TERMS), ...PLAIN_COLUMN_LABELS]) if (!labels.has(label)) failures.push(`stale classification: no screener column is labelled "${label}"`);
   const { TERM_MARKS } = await load('src/ui/components/term-marks.js');
   for (const [text, term] of TERM_MARKS) if (!terms.has(term)) failures.push(`term mark "${text}" names missing entry "${term}"`);
+  failures.push(...await checkGlossaryEntries());
   return { entries: entries.length, required: REQUIRED_UI_TERMS.length, columns: SCREENER_COLUMN_REGISTRY.length, failures };
+}
+
+// A screen name written in a definition → the route the entry must offer as "이 개념이 쓰이는 화면".
+export const SCREEN_NAMES_IN_DEFS = Object.freeze({
+  '포트폴리오 화면': 'portfolio', '대가 보유 종목 화면': 'masters', '시장 상태 화면': 'signal', '투자 심리 화면': 'sentiment',
+  '투자심리 화면': 'sentiment', '시장 폭 화면': 'breadth', '차트 화면': 'charts', '기술적 분석 화면': 'charts', '재무 화면': 'fundamental',
+  '테마 화면': 'themes', '스크리너 화면': 'screener', '매크로 화면': 'macro', '금리와 환율 화면': 'fxbond'
+});
+
+// v60.70: the glossary as the page assembles it (glossary-bridge.js order), checked entry by entry.
+//  1. Screen links: every route is a real route (architecture/route-owners.json); a link comes from the entry's concept id or
+//     a whole name equal to a declared name (substring matching sent 프리미엄 to 금리와 환율 through 기간 프리미엄, and
+//     풋/콜 패리티 to 투자 심리, which no longer shows put/call); a definition that names a screen links to it.
+//  2. The popover shows the first sentence only (term-marks.js firstSentence): it must carry a Korean meaning.
+//  3. The HY credit-judgement sentence states creditState's rule with the RULES.credit numbers and the screen words.
+async function checkGlossaryEntries() {
+  const failures = [];
+  const context = {};
+  vm.runInNewContext(`${fs.readFileSync(path.join(ROOT, 'js/aio-glossary.js'), 'utf8')}\n;this.__glossary = GLOSSARY;`, context);
+  const glossary = context.__glossary;
+  const { appendScreenTerms } = await load('src/domain/knowledge/screen-term-additions.js');
+  const { DEFERRED_SCREEN_TERMS } = await load('src/domain/knowledge/deferred-screen-terms.js');
+  const { mergeConceptCore, screensForEntry, normalize } = await load('src/ui/knowledge/glossary-bridge.js');
+  const { CONCEPT_SURFACES, SCREEN_TERMS, screenRoutesFor } = await load('src/domain/knowledge/concept-surfaces.js');
+  const { CONCEPT_CORE } = await load('src/domain/knowledge/concept-core.js');
+  // Declared names → the routes they may link (independent of the bridge's lookup, so a looser lookup fails here).
+  const declared = new Map();
+  for (const id of Object.keys(CONCEPT_SURFACES)) {
+    const concept = CONCEPT_CORE.find((row) => row.id === id);
+    for (const name of SCREEN_TERMS[id] || (concept ? [concept.term, ...concept.aliases] : [])) declared.set(normalize(name), [...(declared.get(normalize(name)) || []), ...screenRoutesFor(id)]);
+  }
+  const ownNames = (term) => {
+    const head = String(term || '').replace(/\s*\(.*$/, '');
+    return [head, ...head.split('/'), ...[...String(term || '').matchAll(/\(([^)]*)\)/g)].flatMap((match) => match[1].split(/[·,/]/))].map(normalize).filter(Boolean);
+  };
+  const { firstSentence } = await load('src/ui/components/term-marks.js');
+  const { RULES } = await load('src/domain/rules/thresholds.js');
+  appendScreenTerms(glossary);
+  mergeConceptCore(glossary);
+  appendScreenTerms(glossary, DEFERRED_SCREEN_TERMS);
+  const routes = JSON.parse(fs.readFileSync(path.join(ROOT, 'architecture/route-owners.json'), 'utf8')).routes;
+  for (const entry of glossary) {
+    const linked = screensForEntry(entry).map((screen) => screen.route);
+    for (const route of linked) if (!Object.hasOwn(routes, route)) failures.push(`v60.70 glossary "${entry.term}" links to unknown route "${route}"`);
+    const allowed = new Set(entry.conceptId ? screenRoutesFor(entry.conceptId) : ownNames(entry.term).flatMap((name) => declared.get(name) || []));
+    const undeclared = linked.filter((route) => !allowed.has(route));
+    if (undeclared.length) failures.push(`v60.70 glossary "${entry.term}" links ${undeclared.join(',')} without a declared name match`);
+    for (const [name, route] of Object.entries(SCREEN_NAMES_IN_DEFS)) {
+      if (String(entry.def || '').includes(name) && !linked.includes(route)) failures.push(`v60.70 glossary "${entry.term}" names "${name}" but has no link to route ${route}`);
+    }
+    const first = firstSentence(entry.def);
+    if (first && !/[가-힣]/.test(first)) failures.push(`v60.70 glossary "${entry.term}" first sentence is Latin-only: "${first}"`);
+  }
+  const byTerm = new Map(glossary.map((entry) => [entry.term, entry]));
+  for (const [term, wrong] of [['프리미엄', ['fxbond']], ['풋/콜 패리티', ['sentiment']]]) {
+    const linked = screensForEntry(byTerm.get(term)).map((screen) => screen.route);
+    if (!byTerm.has(term) || wrong.some((route) => linked.includes(route))) failures.push(`v60.70 glossary "${term}" must not link to ${wrong.join(',')} (got ${linked.join(',') || 'none'})`);
+  }
+  const C = RULES.credit;
+  const rule = `AIO 신용 판정은 ${C.tightBelowBp}bp 미만이고 5거래일 변화가 +${C.calm5dBp}bp 이하, 20거래일 확대가 +${C.widen20dBp}bp 미만이며 60관측 동안 CCC가 하이일드보다 ${C.cccGap60dBp}bp 이상 더 벌어지지 않으면 양호, ${C.stressAtBp}bp 이상이거나 5거래일 +${C.widen5dBp}bp 이상 확대, 또는 20거래일 확대가 자체 기록 상위 ${100 - C.stress20dPct}%면 부담, 그 밖은 중립입니다.`;
+  if (C.dispersionSessions !== 60) failures.push(`v60.70 RULES.credit.dispersionSessions is ${C.dispersionSessions}: update the 60관측 in the glossary credit rule`);
+  for (const term of ['OAS / HY 스프레드', 'HY 스프레드']) {
+    const def = String(byTerm.get(term)?.def || '');
+    const said = def.match(/AIO 신용 판정은[^.]*\./)?.[0] || null;
+    if (said !== rule) failures.push(`v60.70 glossary "${term}" credit rule must read RULES.credit: expected "${rule}", got "${said}"`);
+  }
+  return failures;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

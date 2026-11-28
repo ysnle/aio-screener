@@ -120,15 +120,18 @@ export function installChatSessions(root = globalThis, doc = root.document, { st
     card.setAttribute('role', 'group');
     card.setAttribute('aria-label', '대화 저장 여부');
     card.append(el(doc, 'p', '이 대화를 이 기기에 저장할까요?', 'ai-session-consent-title'),
-      el(doc, 'p', '저장하면 대화 목록에서 다시 열어 이어서 물을 수 있습니다. 대화 원문은 이 브라우저에만 보관되고(PIN 암호화 대상 아님), 지울 때까지 남습니다. 저장한 대화를 이어서 물으면 답을 만들기 위해 최근 대화가 질문과 함께 AI 서버로 전송됩니다. 언제든 목록에서 지우거나 저장을 끌 수 있습니다.', 'ai-session-consent-body'));
+      el(doc, 'p', '저장하면 대화 목록에서 다시 열어 이어서 물을 수 있습니다. 대화 원문은 이 브라우저에만 보관되고(PIN 암호화 대상 아님), 지울 때까지 남습니다. 저장한 대화를 이어서 물으면 최근 대화가, 같은 종목·테마를 다시 물으면 예전 대화의 관련 질문과 답 앞부분(최대 3개)이 질문과 함께 AI 서버로 전송됩니다. 언제든 목록에서 지우거나 저장을 끌 수 있습니다.', 'ai-session-consent-body'));
     const row = el(doc, 'div', null, 'ai-session-actions');
     const yes = el(doc, 'button', '저장', 'ai-session-btn is-primary'); yes.type = 'button';
     const no = el(doc, 'button', '저장하지 않음', 'ai-session-btn'); no.type = 'button';
     yes.addEventListener('click', () => {
       setConsent(storage, true);
+      // The choice and each waiting turn are read back: a browser that refused either is told so, not "저장을 켰습니다".
+      const kept = consentState(storage) === 'granted';
       setActive(newSessionId());
-      for (const turn of pending.splice(0)) { appendTurn(storage, { sessionId: api.sessionId, ...turn }); if (typeof originalSave === 'function') originalSave(turn.ctx, turn.question, turn.answer); }
-      card.replaceChildren(el(doc, 'p', '저장을 켰습니다. 위쪽 "대화 목록"에서 다시 열 수 있습니다.', 'ai-session-consent-body'));
+      let lost = !kept;
+      for (const turn of pending.splice(0)) { if (kept && appendTurn(storage, { sessionId: api.sessionId, ...turn }).saved === false) lost = true; if (typeof originalSave === 'function') originalSave(turn.ctx, turn.question, turn.answer); }
+      card.replaceChildren(el(doc, 'p', lost ? (kept ? '저장을 켰지만 방금 대화는 이 브라우저의 저장 공간이 부족해 저장하지 못했습니다. 대화 목록에서 오래된 대화를 지우면 다음 대화부터 저장됩니다.' : '이 브라우저가 저장을 막고 있어 저장을 켜지 못했습니다. 사생활 보호 모드나 저장 공간 설정을 확인해 주세요.') : '저장을 켰습니다. 위쪽 "대화 목록"에서 다시 열 수 있습니다.', 'ai-session-consent-body'));
       refreshHeader();
     });
     no.addEventListener('click', () => { setConsent(storage, false); pending.length = 0; card.remove(); refreshHeader(); });

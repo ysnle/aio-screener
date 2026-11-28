@@ -1,10 +1,29 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-11-28
+last_verified: 2026-11-29
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.70 문장을 상태어로, 해설 제목 보류 (2026-11-29)
+
+- [x] QA-SW-6070-01: v60.70 자산 간 관계는 문장이 아니라 판정으로 나온다: 어긋난 관계 일곱 가지, 반도체 주도, 장기채 완충이 각각 id·고정 상태어·읽은 다리(수치와 기간)를 갖는다. 어긋난 곳이 없으면 확인한 자산과 같은 기간 기록이 없는 자산을 한 줄로 적는다. 화면(금리와 환율 자산군)과 AI 문맥 세 곳(채팅, 시장 읽기 생산기, 화면 읽기)이 같은 줄을 쓴다. verify_by: node scripts/ci-scenario-guidance-fixture.mjs; node scripts/ci-esm-core-unit-check.mjs (scripts/unit-cases/cross-asset.mjs); node scripts/ci-pipeline-semantics-check.mjs --only market
+- [x] QA-SW-6070-02: v60.70 질문형·해설형·장중 점검·매수 목록 제목은 하루 원인 판정에서 보류(해설·요약)되어 촉매 줄에 오르지 않는다. 사실 보도와 Markets Wrap은 귀속으로 남는다. 판단은 src/domain/news/headline-form.js 한 곳이고 뉴스 순위 점수는 바뀌지 않는다. verify_by: node scripts/ci-esm-core-unit-check.mjs (scripts/unit-cases/day-cause.mjs); node scripts/ci-day-cause-check.mjs; node scripts/ci-news-ranking-check.mjs
+- [x] QA-SW-6070-03: v60.70 매크로 주제별 장을 다시 그릴 때 포커스가 섹션 안에 있었으면 선택된 탭으로 스크롤 없이 돌려주고, 밖에 있었으면 건드리지 않는다. verify_by: node scripts/ci-esm-core-unit-check.mjs (scripts/unit-cases/macro-chapters.mjs)
+- [x] QA-MWG-6070-01: v60.70 data-on-enter 입력(AI 채팅, 관심종목 티커·메모, PIN)은 한글 조합 중 Enter(isComposing 또는 keyCode 229)에서 전송하지 않는다. 실화면: 조합 중 Enter 0회 호출, 일반 Enter 1회 호출. verify_by: 실화면 확인(#ai-panel-inp에 isComposing Enter와 일반 Enter를 보내 호출 수를 센다); node scripts/ci-contrast-focus-browser-check.mjs
+- [x] QA-MWG-6070-02: v60.70 모션 감소 설정에서 반복 표시(채팅 점·커서·캐럿, 스피너)는 멈춰 선다. 입력란의 키보드 포커스는 전체 대비 윤곽선을 유지한다(옅은 후광만 남지 않는다). verify_by: node scripts/ci-design-token-ratchet-check.mjs; node scripts/ci-contrast-focus-browser-check.mjs
+- [x] QA-HOR-6070-01: v60.70 테마 화면의 스크리너 링크는 테마 id·시장·이름을 넘기고, 스크리너는 그 시장에서 테마 구성 종목만 보여 주며 '테마 <이름> N종목' 칩으로 범위를 지울 수 있다. 시장을 바꾸거나 전체 초기화하면 범위가 풀린다. verify_by: node scripts/ci-screener-market-fixture.mjs; node scripts/ci-scenario-guidance-fixture.mjs
+- [x] QA-HOR-6070-02: v60.70 상장 시장을 바꿔 비교에 담은 종목이 비워지면 그 사실과 종목 수를 알린다. verify_by: node scripts/ci-screener-market-fixture.mjs
+- [x] QA-HOR-6070-03: v60.70 리서치 메모는 다른 탭이 저장한 메모를 덮어쓰지 않고, 다른 탭이 지운 메모를 되살리지 않는다. verify_by: node scripts/ci-reference-adoption-contract-check.mjs
+- [x] QA-HOR-6070-04: v60.70 AI 대화 저장을 켤 때 동의 기록이나 첫 저장이 실패하면 실패 문구를 보이고, 동의 문구는 예전 대화의 관련 질문·답 앞부분(최대 3개)도 전송됨을 밝힌다. verify_by: 실화면 확인(localStorage.setItem을 막고 저장 켜기)
+- [x] QA-HOR-6070-05: v60.70 관심종목 별표는 두 개 이상 목록에 들었거나 메모가 있는 종목을 지우지 않고 어디에 들어 있는지 알린다. verify_by: node scripts/ci-esm-core-unit-check.mjs
+- [x] QA-HOR-6070-06: v60.70 입출금이 없다고 밝힌 계좌 원장도 기간 수익률을 계산하고, 평가액 추세는 지수와 기준일이 다른 보유 종목을 빼고 그 이름과 날짜를 적는다. verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-portfolio-native-chart-check.mjs
+- [x] QA-HOR-6070-07: v60.70 AI 대화의 장 시작 맥락과 화면의 장 시작 읽기는 장 마감 뒤 실적 발표 종목의 정규장 등락과 한국 수급을 같은 선택자에서 읽는다. verify_by: node scripts/ci-esm-core-unit-check.mjs
+- [x] QA-HOR-6070-08: v60.70 뉴스 속보 목록은 고른 필터를 따르고, 차트 비교는 한도를 넘는 종목을 받지 않고 이유를 말하며, 빈 계좌의 포트폴리오 머리 숫자는 0이 아니라 빈 표시다. verify_by: node scripts/ci-esm-core-unit-check.mjs; 실화면 확인(#news 한국 필터, 빈 계좌 #portfolio)
+- [x] QA-HOR-6070-09: v60.70 용어 사전·단축키 창은 뒤로 가기로 닫힐 때 이전 화면으로 초점을 되돌리지 않고, 휴대폰 메뉴는 닫힐 때 연 단추로 초점이 돌아가며, 대가 검색은 카드만 좁힌다. verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-masters-contract-check.mjs
+- [x] QA-HOR-6070-10: v60.70 용어 사전의 화면 링크는 선언한 이름과 정확히 같을 때만 붙고(낱말 일부 일치 없음), 화면 이름을 든 정의는 그 화면으로 이어지며, 첫 문장은 한국어 설명으로 시작한다. HY 스프레드 정의의 상태 구간은 신용 규칙에서 만든 문장과 같다. verify_by: node scripts/ci-glossary-vocabulary-check.mjs
+- [x] QA-HOR-6070-11: v60.70 스크리너 문장 조건과 포트폴리오 입력은 한글 조합 중 Enter에서 실행하지 않는다. verify_by: 실화면 확인(#scr-custom 입력과 포트폴리오 종목 입력에 조합 중 Enter를 보내 실행되지 않는지 본다)
 
 ## v60.69 X 북마크 전수 재독 반영 (2026-11-28)
 

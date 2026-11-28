@@ -37,7 +37,7 @@ import { el } from './dom.js';
 import { frameHead } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
 import { peopleText, signedText } from '../../domain/shared/number.js';
-import { buildCrossAssetRelations } from '../../domain/macro/cross-asset-relations.js';
+import { buildCrossAssetRelations, crossAssetLegsText, namedRelations, relationFactLines } from '../../domain/macro/cross-asset-breaks.js';
 import { correlationFlatBand, stockBondCorrelationWord } from '../../domain/market/regime/depth-readouts.js';
 import { dodgeSvgLabels } from './svg-label-dodge.js';
 import { MARKET_WINDOWS } from '../../domain/market/session/market-windows.js';
@@ -1175,6 +1175,27 @@ export function buildAssetPerformance(history = [], basis = closeBasis(history))
   return { basis, rows, corr, corrFrom: joint[0]?.date || null, jointSessions: joint.length };
 }
 
+// The cross-asset relations as verdicts: each named one is a card with its state word and the legs it read; when no relation
+// broke, one muted line names the assets checked and those with no record over the same sessions.
+function relationsBlock(doc, relations) {
+  const title = el(doc, 'h3', `평소 관계와 어긋난 곳 — ${relations.window}거래일`, 'xr-h4');
+  title.title = '종가 변화 기준 — 평소 관계의 정의는 계산 방법에 있습니다.';
+  if (!relations.available) return [title, el(doc, 'p', '자산별 종가 기록 대기', 'xr-path-evidence')];
+  const named = namedRelations(relations);
+  const list = el(doc, 'ul', null, 'xr-paths');
+  for (const item of named) {
+    const row = el(doc, 'li', null, 'xr-path');
+    row.dataset.crossRelation = item.id;
+    row.append(el(doc, 'b', item.label, 'xr-path-label'));
+    const legs = crossAssetLegsText(item.legs);
+    if (legs) row.append(el(doc, 'p', legs, 'xr-path-evidence'));
+    list.append(row);
+  }
+  const quiet = relations.breaks.length ? null : el(doc, 'p', relationFactLines(relations).at(-1), 'xr-path-evidence');
+  if (quiet) quiet.dataset.crossRelationIdle = String(relations.unchecked.length);
+  return [title, ...(named.length ? [list] : []), ...(quiet ? [quiet] : [])];
+}
+
 function renderAssetPerformance(doc, root, basis) {
   let host = doc.getElementById('rates-assets');
   if (!host) {
@@ -1252,13 +1273,8 @@ function renderAssetPerformance(doc, root, basis) {
     const cardWidth = (doc.getElementById('rates-assets')?.clientWidth || 0) - 44;
     parts.push(corrTitle, createTrendChart(doc, { series: model.corr, refLines: [0], domain: [-1, 1], format: (value) => value.toFixed(2), label: `S&P 500과 TLT의 ${CORR_WINDOW}거래일 일간 수익률 상관`, width: cardWidth > 360 ? Math.min(cardWidth, 1100) : undefined }));
   } else parts.push(el(doc, 'p', `S&P 500과 TLT가 함께 기록된 날이 ${model.jointSessions}거래일이라 ${CORR_WINDOW}거래일 상관은 아직 그리지 않습니다.`, 'briefing-empty'));
-  // The fixed paragraph on the correlation sign (kept in the allocation fold below) gave way to
-  // what the same assets did against their usual relations over 20 sessions — the reading the chart above leads into.
-  const relations = buildCrossAssetRelations(root._aioHistory || [], { through: model.basis || null });
-  const reading = el(doc, 'p', null, 'briefing-read-reading');
-  reading.title = `${relations.window}거래일 종가 변화 기준 — 평소 관계의 정의는 계산 방법에 있습니다.`;
-  reading.append(el(doc, 'span', '평소 관계', 'briefing-hypothesis-tag'), doc.createTextNode(` ${relations.reading || '자산별 종가 기록이 쌓이면 평소 관계와 어긋난 곳을 적습니다.'}`));
-  parts.push(reading);
+  // What the same assets did against their usual relations over 20 sessions — the chart above leads into it.
+  parts.push(...relationsBlock(doc, buildCrossAssetRelations(root._aioHistory || [], { through: model.basis || null })));
   // v58.75 (persona review, spec F3): the cash-like rate the allocation principles weigh waiting against (SOFR, the rate the
   // scenarios quote) — a figure; the principles themselves are in #rates-method.
   let cash = null;

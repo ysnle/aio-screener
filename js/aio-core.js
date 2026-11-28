@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.69';
+const APP_VERSION = 'v60.70';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -1741,7 +1741,7 @@ window._aioLRU = function(name, cap) {
   // data-on-enter — input 엔터 키 전용 디스패처 (onkeydown 인라인 대체)
   // data-on-enter="funcName" 또는 data-on-enter="funcName:arg"
   document.addEventListener('keydown', function(e) {
-    if (e.key !== 'Enter' || e.shiftKey) return;
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return; // 229: WebKit's Enter that ends a Korean composition
     var el = e.target;
     if (!el || !el.hasAttribute || !el.hasAttribute('data-on-enter')) return;
     var spec = el.getAttribute('data-on-enter');

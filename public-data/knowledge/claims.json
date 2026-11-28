@@ -282,7 +282,7 @@
       "surface": "principles",
       "entityId": "D5",
       "claimType": "EDUCATIONAL_REFERENCE",
-      "statement": "중앙은행의 딜레마는 물가 안정·고용·금융 안정처럼 서로 다른 목표가 한 정책 수단에 동시에 걸리는 상황이다. 수요를 식히는 금리 인상은 물가 기대를 안정시킬 수 있지만 취약 차주의 상환과 금융기관 건전성을 압박한다. 반대로 완화는 경기와 자산가격을 돕지만 물가를 자극할 수 있다.",
+      "statement": "중앙은행의 딜레마는 물가 안정과 고용이라는 두 목표가 금리 하나에 함께 걸리는 상황이다. 금융 안정은 연준의 법정 통화정책 목표가 아니지만, 금리를 정할 때 함께 따지는 제약이다. 수요를 식히는 금리 인상은 물가 기대를 안정시킬 수 있지만 취약 차주의 상환과 금융기관 건전성을 압박한다. 반대로 완화는 경기와 자산가격을 돕지만 물가를 자극할 수 있다.",
       "status": "REFERENCE",
       "directness": "CONTEXT",
       "sourceIds": [
@@ -2212,7 +2212,7 @@
       "surface": "atlas",
       "entityId": "kv-cache",
       "claimType": "EDUCATIONAL_REFERENCE",
-      "statement": "KV cache는 autoregressive 생성에서 이미 계산한 각 attention layer의 key·value를 token·요청별로 저장해 반복 계산을 줄이는 동적 메모리 구조다. 새 token의 K/V만 계산하고 이전 문맥을 재사용한다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다.",
+      "statement": "KV cache는 autoregressive 생성에서 이미 계산한 각 attention layer의 key·value를 token·요청별로 저장해 반복 계산을 줄이는 동적 메모리 구조다. 새 token의 Q·K·V를 계산하고, 그중 K·V만 캐시에 더하며 이전 문맥의 K·V는 다시 쓴다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다.",
       "status": "REFERENCE",
       "directness": "CONTEXT",
       "sourceIds": [

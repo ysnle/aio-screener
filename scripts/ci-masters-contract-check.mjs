@@ -422,6 +422,16 @@ if (rowPreviews.managers.some((manager) => ['berkshire-hathaway', 'duquesne-fami
   const after = resolveManagerSelection(buildRegistry(managerCatalog), catalogOnly.id, { catalogSettled: true });
   const unknown = resolveManagerSelection(buildRegistry(managerCatalog), 'no-such-manager', { catalogSettled: true });
   if (before.status !== 'loading' || before.manager || after.status !== 'selected' || after.manager?.id !== catalogOnly.id || unknown.status !== 'not-found' || unknown.manager) fail(`v60.46 a requested manager waits for the catalog and is never replaced by another: ${JSON.stringify([before.status, after.manager?.id, unknown.status])}`);
+  // A search word that hides the open manager narrows the cards only: the page writes selection.manager back into
+  // state.selectedId (and the address), so a fallback here switched the manager and clearing the search did not return.
+  const { managerListView } = await import('../src/domain/masters/holdings-format.js');
+  const fullRegistry = buildRegistry(managerCatalog);
+  const [openManager, other] = fullRegistry;
+  const searched = managerListView?.(fullRegistry, { query: String(other.name).toLowerCase(), requestedId: openManager.id, catalogSettled: true });
+  if (!searched || searched.selection.manager?.id !== openManager.id || searched.listed.some((manager) => manager.id === openManager.id) || !searched.listed.some((manager) => manager.id === other.id)) fail(`v60.70 a search word filters the manager list only and keeps the open manager selected: ${JSON.stringify([searched?.selection?.manager?.id, openManager.id])}`);
+  const methodOnly = fullRegistry.find((manager) => manager.type === 'METHOD_ONLY');
+  const kindSwitch = managerListView?.(fullRegistry, { filter: 'METHOD_ONLY', requestedId: openManager.type === 'METHOD_ONLY' ? other.id : openManager.id, catalogSettled: true });
+  if (methodOnly && kindSwitch?.selection.manager?.type !== 'METHOD_ONLY') fail('v60.70 the kind tab still picks a manager of that kind');
 }
 
 // Pershing and Oaktree filed a 13F-NT for 2026-09-30 after their older holdings; the stale chip named it only after

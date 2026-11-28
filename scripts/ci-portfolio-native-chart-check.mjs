@@ -117,6 +117,18 @@ check('v59.97 ① a KRW-base book of one USD holding reads its 3-month return wi
       && alignedEnd.available && Math.abs(alignedEnd.bookPct - 10) < 1e-9 && Math.abs(alignedEnd.indexPct - 10) < 1e-9 && alignedEnd.coveredShare === 1,
     JSON.stringify({ missingEnd, aligned: { book: alignedEnd.bookPct, index: alignedEnd.indexPct } }));
 }
+{ // v60.70: a holding whose row ends on another close than the index is left out and named, not drawn at the index date.
+  const days = ['2026-11-06', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13'];
+  const history = days.map((date) => ({ date, spx: 6000 }));
+  const rowsOn = { SPY: { factorSessionDate: '2026-11-13', ret1d: 1 }, KR1: { factorSessionDate: '2026-11-12', ret1d: 10 }, US1: { factorSessionDate: '2026-11-13', ret1d: 2 } };
+  const surfaceOf = (rows) => ({ currencyState: 'declared-single', baseCurrency: 'USD', rows });
+  const alone = portfolioValueTrend({ surface: surfaceOf([{ symbol: 'KR1', value: 1000 }]), rowOf: (symbol) => rowsOn[symbol] || null, history });
+  const mixed = portfolioValueTrend({ surface: surfaceOf([{ symbol: 'KR1', value: 100 }, { symbol: 'US1', value: 900 }]), rowOf: (symbol) => rowsOn[symbol] || null, history });
+  check('v60.70 ① a holding on another close date than the index is not compared at the index date',
+    alone.available === false && alone.reason === 'session-date' && alone.offDate?.[0]?.join() === 'KR1,2026-11-12'
+      && mixed.available && Math.abs(mixed.bookPct - 2) < 1e-9 && mixed.missing.join() === 'KR1' && mixed.offDate[0][0] === 'KR1',
+    JSON.stringify({ alone, mixed: { book: mixed.bookPct, missing: mixed.missing, offDate: mixed.offDate } }));
+}
 const spyRows = { SPY: { factorSessionDate: '2026-11-03', ...index } };
 const spyWon = portfolioValueTrend({ surface: { currencyState: 'converted-with-declared-rates', baseCurrency: 'KRW', rows: [{ symbol: 'SPY', value: 1000, convertedFrom: 'USD' }] }, rowOf: (symbol) => spyRows[symbol] || null, history: fxHistory });
 const spyUsd = portfolioValueTrend({ surface: { currencyState: 'declared-single', baseCurrency: 'USD', rows: [{ symbol: 'SPY', value: 1000 }] }, rowOf: (symbol) => spyRows[symbol] || null, history: fxHistory });

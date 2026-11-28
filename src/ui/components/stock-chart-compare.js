@@ -23,6 +23,17 @@ async function barsFor(root, sym, latest = null) {
   return out;
 }
 
+/**
+ * What a press on `pick` does: 'remove' a drawn pick, 'add' while under the cap, 'full' at the cap (the line the
+ * reader chose stays; the status says to take one out), 'none' for an empty pick or the stock itself.
+ */
+export function comparePickAction(picks, pick, sym) {
+  if (!pick || pick === sym) return 'none';
+  if (picks.includes(pick)) return 'remove';
+  return picks.length >= COMPARE_MAX ? 'full' : 'add';
+}
+export const compareFullText = () => `비교는 ${COMPARE_MAX}개까지입니다, 하나를 빼고 다시 넣으세요`;
+
 export function attachChartCompare({ doc, root, sym, instance, analysis }) {
   doc.getElementById('stock-chart-compare')?.remove();
   const anchor = doc.querySelector('.stock-chart-draw-read') || doc.getElementById('stock-chart-draw') || doc.getElementById('stock-chart-intervals');
@@ -96,9 +107,10 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
     picks.splice(picks.indexOf(pick), 1);
   };
   const toggle = async (pick) => {
-    if (!pick || pick === sym) return;
-    if (picks.includes(pick)) { remove(pick); syncChips(); renderTable(); return; }
-    if (picks.length >= COMPARE_MAX) remove(picks[0]);
+    const action = comparePickAction(picks, pick, sym);
+    if (action === 'none') return;
+    if (action === 'remove') { remove(pick); status.hidden = true; syncChips(); renderTable(); return; }
+    if (action === 'full') { status.hidden = false; status.textContent = compareFullText(); return; }
     picks.push(pick);
     syncChips();
     status.hidden = false; status.textContent = `${pick} 일봉을 불러오는 중…`;

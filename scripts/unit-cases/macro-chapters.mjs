@@ -92,6 +92,33 @@ export default async function run({ load, fail }) {
   ok(chapter?.verdicts?.[0]?.label === '확인 불가' && !buildLiquidityGrowthGroups(mh).some((group) => group.id === 'liquidity'), 'structure: 자금 배관 chapter with a verdict replaces the liquidity card group');
   const { BRANCH_NOTES } = await load('src/domain/market/regime/macro-crossroads.js');
   ok(!BRANCH_NOTES.slowdown.checks.some((text) => /노동 둔화 단계|재진입자/.test(text)), 'structure: the ladder is a rule, not a scenario reference note');
+
+  // ── Topic tabs keep keyboard focus across a repaint ──
+  const { createFakeDocument } = await load('scripts/lib/fake-dom.mjs');
+  const { renderMacroChapters } = await load('src/ui/components/macro-chapters.js');
+  const doc = createFakeDocument();
+  const make = doc.createElement;
+  const focusCalls = [];
+  doc.createElement = (tag) => { const node = make(tag); node.focus = (options) => { focusCalls.push(options); doc.activeElement = node; }; return node; };
+  const top = doc.createElement('div'); top.className = 'mk-macro-top';
+  doc.getElementById('page-macro').append(top);
+  const chapterRoot = { _aioMacroHistory: { ...mh, generatedAt: 'a' }, _aioMarketDay: null, fetch: () => Promise.reject(new Error('offline')) };
+  renderMacroChapters({ documentRef: doc, root: chapterRoot });
+  const tabs = () => doc.getElementById('macro-chapters').querySelectorAll('[role="tab"]');
+  const chosen = tabs().at(-1);
+  chosen.dispatchEvent({ type: 'click' });
+  chosen.focus();
+  focusCalls.length = 0;
+  chapterRoot._aioMacroHistory = { ...mh, generatedAt: 'b' };
+  renderMacroChapters({ documentRef: doc, root: chapterRoot });
+  const after = tabs().find((tab) => tab.getAttribute('aria-selected') === 'true');
+  ok(after && after !== chosen && after.dataset.chapter === chosen.dataset.chapter && doc.activeElement === after && focusCalls.at(-1)?.preventScroll === true, 'v60.70 a repaint returns focus that was on a topic tab to the chosen tab without scrolling');
+  doc.activeElement = doc.body;
+  focusCalls.length = 0;
+  chapterRoot._aioMacroHistory = { ...mh, generatedAt: 'c' };
+  renderMacroChapters({ documentRef: doc, root: chapterRoot });
+  ok(doc.activeElement === doc.body && !focusCalls.length, 'v60.70 a repaint leaves focus alone when it was outside the topic section');
+  await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

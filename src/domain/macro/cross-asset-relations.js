@@ -1,18 +1,12 @@
-// "평소 관계와 어긋난 곳" and the rule verdicts between assets. Oil, rates, stocks, long bonds, gold, credit, the dollar and
-// the yen crosses are tied together; this module is the one place a relation between them is judged. Each relation is
-// tested on the same 20 sessions as the S&P 500 (a FRED leg on its own last observation, with its own dates); a verdict is
-// a fixed state word plus the legs it read — the sentence that explains it is the AI reading's. Tendencies, not forecasts.
+// The rule verdicts between assets. Oil, rates, stocks, long bonds, gold, credit, the dollar and the yen crosses are tied
+// together; this module and cross-asset-breaks.js (the "평소 관계와 어긋난 곳" breaks, read on the same moves and state
+// words) are where a relation between them is judged. Each relation is tested on the same 20 sessions as the S&P 500 (a
+// FRED leg on its own last observation, with its own dates); a verdict is a fixed state word plus the legs it read — the
+// sentence that explains it is the AI reading's. Tendencies, not forecasts.
 import { buildCloseSeries, sessionPointBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
-import { signedText } from '../shared/number.js';
 
 const C = RULES.crossAsset;
-// Story order: where the money went (havens), then what rates did for stocks, then what drove rates.
-const ORDER = ['stocks-bonds-down', 'risk-off-gold-down', 'risk-off-dollar-down', 'rates-down-stocks-down', 'rates-up-stocks-up', 'oil-up-rates-down', 'oil-down-rates-up'];
-const pct = (value) => signedText(value, 1, '%');
-// A size beside a verb (올랐다·내렸다) carries no sign.
-const size = (value) => `${Math.abs(value).toFixed(1)}%`;
-const bpSize = (value) => `${Math.abs(Math.round(value * 100))}bp`;
 
 // The fixed state words of every verdict below.
 export const CROSS_ASSET_STATES = Object.freeze({
@@ -22,6 +16,10 @@ export const CROSS_ASSET_STATES = Object.freeze({
   'dollar-weak': '달러 약세', 'yen-strong': '엔 강세', 'carry-unwind': '캐리 청산 진행',
   'easing-accepted': '완화 수용', 'trust-steepening': '신뢰 훼손 스티프닝', 'tightening-cycle': '긴축 사이클 시작',
   mixed: '가르지 않음',
+  'oil-up-rates-down': '유가 상승 속 금리 하락', 'oil-down-rates-up': '유가 하락 속 금리 상승',
+  'rates-down-stocks-down': '금리 하락 속 주가 하락', 'rates-up-stocks-up': '금리 상승 속 주가 상승',
+  'stocks-bonds-down': '주식·장기채 동반 하락', 'risk-off-gold-down': '위험 회피 속 금 하락', 'risk-off-dollar-down': '위험 회피 속 달러 약세',
+  'semis-lead-down': '반도체 주도 하락', 'semis-lead-up': '반도체 주도 상승', 'bond-cushion': '장기채 완충',
 });
 
 const CLOSE_FIELDS = ['spx', 'soxx', 'tlt', 'wti', 'gold', 'dxy', 'vix', 'rut', 'rsp'];
@@ -48,55 +46,10 @@ function fredMove(macroHistory, key, { through = null, after = null, window = C.
 
 // The moves on the S&P 500's window: a move whose window ends on another session (an asset whose record stopped
 // earlier) is left out, not compared with it.
-function anchoredMoves(history, options) {
+export function anchoredMoves(history, options) {
   const raw = crossAssetMoves(history, options);
   const anchor = raw.spx?.to || null;
   return Object.fromEntries(Object.entries(raw).map(([key, move]) => [key, key === 'window' || move == null || move.to === anchor ? move : null]));
-}
-
-// The CLEAR sentence names the assets in this order.
-const CLEAR_NAMES = [['wti', '유가'], ['tnx', '금리'], ['spx', '주식'], ['tlt', '장기채'], ['gold', '금'], ['dxy', '달러']];
-
-export function buildCrossAssetRelations(history = [], options = {}) {
-  const m = anchoredMoves(history, options);
-  const v = (key) => m[key]?.value ?? null;
-  const spx = v('spx'), soxx = v('soxx'), tnx = v('tnx'), tlt = v('tlt'), wti = v('wti'), gold = v('gold'), dxy = v('dxy'), vix = v('vix');
-  const known = (...values) => values.every((value) => value != null);
-  const breaks = [];
-  const add = (id, text) => breaks.push({ id, text });
-  // Oil feeds inflation expectations, so oil and yields usually move together.
-  if (known(wti, tnx) && wti >= C.oil20dPct && tnx * 100 <= -C.rate20dBp) add('oil-up-rates-down', `유가가 ${size(wti)} 올랐는데 10년물 금리는 ${bpSize(tnx)} 내렸습니다 — 물가보다 성장 걱정이 금리를 이끕니다.`);
-  else if (known(wti, tnx) && wti <= -C.oil20dPct && tnx * 100 >= C.rate20dBp) add('oil-down-rates-up', `유가가 ${size(wti)} 내렸는데 10년물 금리는 ${bpSize(tnx)} 올랐습니다 — 국채 공급·기간 프리미엄 같은 물가 밖 요인 쪽입니다.`);
-  // Lower yields usually support stock valuations; higher yields weigh on them. Which kind of fall it was is rateFallKind's.
-  if (known(tnx, spx) && tnx * 100 <= -C.rate20dBp && spx <= -C.stock20dPct) add('rates-down-stocks-down', `금리가 내렸는데도 S&P 500은 ${size(spx)} 내렸습니다.`);
-  else if (known(tnx, spx) && tnx * 100 >= C.rate20dBp && spx >= C.stock20dPct) add('rates-up-stocks-up', `금리가 ${bpSize(tnx)} 올랐는데도 S&P 500은 ${size(spx)} 올랐습니다 — 금리 부담보다 성장 기대가 큽니다.`);
-  // Long bonds usually cushion a stock fall; falling together means the cushion failed. Cash dash or real-rate move is
-  // cashOrRealRate's verdict.
-  const stocksDown = known(spx) && spx <= -C.stock20dPct;
-  const riskOff = stocksDown || (known(vix) && vix >= C.vixRise20dPct);
-  if (stocksDown && known(tlt) && tlt <= -C.bond20dPct) add('stocks-bonds-down', `주식과 장기채가 함께 내렸습니다(장기채 ${pct(tlt)}).`);
-  // Risk-off usually lifts the havens; a falling haven narrows where the money went.
-  const bondHaven = stocksDown && known(tlt) && tlt >= C.bond20dPct;
-  if (riskOff && known(gold) && gold <= -C.gold20dPct) add('risk-off-gold-down', `그런데 금은 ${size(gold)} 내렸습니다 — ${bondHaven ? '안전자산 가운데 미국 국채만 올랐습니다' : '안전자산 가격이 함께 오르지는 않았습니다'}.`);
-  if (riskOff && known(dxy) && dxy <= -C.dollar20dPct) add('risk-off-dollar-down', `위험 회피인데 달러는 ${size(dxy)} 약해졌습니다 — 미국 안의 걱정이 더 큰 쪽일 수 있습니다.`);
-
-  const driver = known(soxx, spx) && spx < 0 && soxx - spx <= -C.semisLeadPp ? `하락은 반도체가 이끌었습니다(반도체 ETF ${pct(soxx)}, S&P 500 ${pct(spx)})`
-    : known(soxx, spx) && spx > 0 && soxx - spx >= C.semisLeadPp ? `상승은 반도체가 이끌었습니다(반도체 ETF ${pct(soxx)}, S&P 500 ${pct(spx)})` : null;
-  const flow = bondHaven ? `주식이 내리는 동안 장기채는 ${size(tlt)} 올라 분산 투자에서 완충 역할을 했습니다` : null;
-  const lead = [driver, flow].filter(Boolean).join('. ');
-  const asOf = m.spx?.to || m.tnx?.to || null;
-  const available = known(spx, tnx);
-  const reading = !available ? null
-    : breaks.length ? `최근 ${m.window}거래일 ${lead ? `${lead}. ` : ''}${[...breaks].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).slice(0, 3).map((item) => item.text).join(' ')}`
-      : `최근 ${m.window}거래일 ${lead ? `${lead}. ` : ''}${clearSentence(m)}`;
-  return { available, asOf, window: m.window, moves: m, driver, flow, breaks, reading };
-}
-
-// Only the assets actually checked are said to be within their usual relations; the unchecked are named as such.
-function clearSentence(m) {
-  const checked = CLEAR_NAMES.filter(([key]) => m[key]?.value != null).map(([, name]) => name);
-  const missing = CLEAR_NAMES.filter(([key]) => m[key]?.value == null).map(([, name]) => name);
-  return `${checked.join('·')}${missing.length ? '' : '는'}${missing.length ? ` 사이에서는 평소 관계에서 크게 벗어난 곳이 없습니다(${missing.join('·')}는 같은 기간 기록이 없어 확인하지 못함).` : ' 평소 관계에서 크게 벗어나지 않았습니다.'}`;
 }
 
 const verdict = (id, state, legs) => ({ id, state, label: state ? CROSS_ASSET_STATES[state] : null, legs });

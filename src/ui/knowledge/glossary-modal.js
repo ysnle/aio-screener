@@ -141,13 +141,14 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
     }
   }
 
-  function close() {
+  // A screen change closes the glossary with { navigated: true }: the new screen's heading takes focus, not the opener.
+  function close(how) {
     const modal = documentRef.getElementById('glossary-modal');
     if (modal) {
       modal.style.display = 'none';
       if (modal._aioTrapCleanup) { modal._aioTrapCleanup(); modal._aioTrapCleanup = null; }
     }
-    const focusTarget = previousFocus;
+    const focusTarget = how?.navigated === true ? null : previousFocus;
     previousFocus = null;
     if (focusTarget && documentRef.contains(focusTarget) && !focusTarget.disabled) { try { focusTarget.focus(); } catch (_) { /* detached */ } }
   }

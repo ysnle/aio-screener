@@ -4115,6 +4115,13 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     || emptyLedger.status !== 'blocked' || emptyLedger.code !== 'ledger-not-available') {
     fail(`P1182/account-performance without a ledger must hold TWR/MWR, got ${JSON.stringify({ noLedger, emptyLedger })}`);
   }
+  { // An account that declared its coverage and had no external flow is computed from its valuations (100 → 110 = +10%).
+    const coverage = Object.fromEntries(['trades', 'deposits-withdrawals', 'dividends-splits', 'fees-taxes', 'fx', 'valuation-cuts'].map((id) => [id, true]));
+    const base = { currency: 'USD', dayCount: 'actual-365', flowTiming: 'end-of-period', transactions: [], valuations: [{ date: '2026-01-02', amount: 100 }, { date: '2026-07-02', amount: 110 }] };
+    const noFlow = assessAccountPerformance({ ledger: { ...base, coverage } });
+    const undeclared = assessAccountPerformance({ ledger: { ...base, coverage: {} } });
+    if (noFlow.status === 'blocked' || Math.abs(noFlow.twr - 0.1) > 1e-9 || undeclared.code !== 'account-input-incomplete') fail(`v60.70 a declared ledger with no external flow computes from its valuations; an undeclared one names the missing coverage: ${JSON.stringify({ noFlow, undeclared })}`);
+  }
 
   // 소스 계약 — 패널의 선언·표시가 코드에 실제로 존재한다.
   // 위험 입력 조립(스냅샷·returnsMap·estimate 호출)이 src/ui/panels/portfolio-risk-input.js로
@@ -8064,6 +8071,14 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const empty = new Map();
   const bare = { getItem: (k) => (empty.has(k) ? empty.get(k) : null), setItem: (k, v) => empty.set(k, String(v)), removeItem: (k) => empty.delete(k) };
   if (toggleWatchlistSymbol(bare, 'MSFT', 4).listName !== '관심 종목') fail('v58.80 star with no list makes "관심 종목"');
+  { // A symbol in two lists, or with a memo, is not removed by the star: both lists and both memos stay.
+    const two = new Map([[WATCHLISTS_KEY, JSON.stringify([{ id: 'a', name: '반도체', tickers: [{ sym: 'NVDA', note: '실적 뒤 재확인' }, { sym: 'MU', note: '메모' }] }, { id: 'b', name: 'AI', tickers: [{ sym: 'NVDA', note: '수주 확인' }] }])]]);
+    const twoStore = { getItem: (k) => (two.has(k) ? two.get(k) : null), setItem: (k, v) => two.set(k, String(v)), removeItem: (k) => two.delete(k) };
+    const before = two.get(WATCHLISTS_KEY);
+    const held = toggleWatchlistSymbol(twoStore, 'NVDA', 5);
+    const memo = toggleWatchlistSymbol(twoStore, 'MU', 6);
+    if (!held.kept || held.heldIn.join() !== '반도체,AI' || !memo.kept || memo.withMemo !== true || two.get(WATCHLISTS_KEY) !== before) fail(`v60.70 the star keeps a symbol held in several lists or with a memo: ${JSON.stringify([held, memo])}`);
+  }
   // The portfolio list CRUD shares this store; a list with no tickers array is repaired, not dropped (and so deleted).
   const { readWatchlists, writeWatchlists } = await load('src/data/watchlist-store.js');
   const kept = new Map([[WATCHLISTS_KEY, JSON.stringify([{ id: 'a', name: 'x', tickers: [{ sym: 'MU' }] }, { id: 'b', name: 'old' }, null])], [LEGACY_STAR_KEY, JSON.stringify(['NVDA'])]]);

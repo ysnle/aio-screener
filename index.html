@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v60.69 — 올인원 투자 터미널</title>
+  <title>AIO Screener v60.70 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -3864,8 +3864,8 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
     <p id="pf-hero-empty" class="pf-hero-empty" hidden>보유 종목이나 현금을 넣으면 계산합니다.</p>
     <div class="sh-portfolio-hero-noshrink">
       <div class="sh-portfolio-hero-text">총 자산 가치</div>
-      <div id="pf-total-value" class="sh-portfolio-total-value-stat">$0</div>
-      <div class="sh-portfolio-hero-body"><span id="pf-holding-count">0 종목</span><span id="pf-daily-line">, 오늘 <b id="pf-daily-chg" class="sh-portfolio-daily-move-figure">$0</b> (<span id="pf-daily-pct" class="sh-portfolio-daily-move-figure">0%</span>)</span></div>
+      <div id="pf-total-value" class="sh-portfolio-total-value-stat">—</div>
+      <div class="sh-portfolio-hero-body"><span id="pf-holding-count">—</span><span id="pf-daily-line" hidden>, 오늘 <b id="pf-daily-chg" class="sh-portfolio-daily-move-figure">—</b> (<span id="pf-daily-pct" class="sh-portfolio-daily-move-figure">—</span>)</span></div>
       <!-- v57.77: the valuation status line moved here from the retired 리스크 분석 shell (its four cards had no writer). -->
       <div id="pf-analysis-status" class="sh-portfolio-analysis-status-text">포트폴리오 등록 후 자동 계산됩니다.</div>
     </div>
@@ -3954,7 +3954,7 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
         <div class="widget-title sh-flush">보유 종목</div>
         <div class="sh-row">
           <button class="aio-btn-table sh-btn-fs11" data-action="refreshPortfolioPrices">⟳ 시세 갱신</button>
-          <button class="aio-btn-table sh-red-note" data-action="clearAllPositions">전체 삭제</button>
+          <button class="aio-btn-table sh-red-note" data-action="clearAllPositions" disabled>전체 삭제</button>
         </div>
       </div>
       <!-- v48.3: 테이블 헤더 폰트 8px→11px, 본문 10px→12px 상향 (P37/R17 준수 · 가독성 확보) -->
@@ -5087,12 +5087,12 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=60.69" defer></script>
-  <script src="./js/aio-kr-data.js?v=60.69" defer></script>
-  <script src="./js/aio-pages.js?v=60.69" defer></script>
-  <script src="./js/aio-core.js?v=60.69" defer></script>
-  <script src="./js/aio-data.js?v=60.69" defer></script>
-  <script src="./js/aio-ui.js?v=60.69" defer></script>
+  <script src="./js/aio-workspace.js?v=60.70" defer></script>
+  <script src="./js/aio-kr-data.js?v=60.70" defer></script>
+  <script src="./js/aio-pages.js?v=60.70" defer></script>
+  <script src="./js/aio-core.js?v=60.70" defer></script>
+  <script src="./js/aio-data.js?v=60.70" defer></script>
+  <script src="./js/aio-ui.js?v=60.70" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -5150,7 +5150,7 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot">모든 수치는 참고용이며 투자 권유가 아닙니다, 등락 색은 오르면 <span style="color:var(--color-data-up)">빨강</span>·내리면 <span style="color:var(--color-data-down)">파랑</span>, <button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v60.69</span></p>
+<p class="sx-page-foot">모든 수치는 참고용이며 투자 권유가 아닙니다, 등락 색은 오르면 <span style="color:var(--color-data-up)">빨강</span>·내리면 <span style="color:var(--color-data-down)">파랑</span>, <button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v60.70</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

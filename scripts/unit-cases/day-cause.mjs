@@ -18,7 +18,7 @@ function ledger({ tnx = -5, dgs2 = -4, dgs2Date = D, extra = [], links = [] } = 
 const toSpx = (id) => ({ from: id, to: `price:spx:${D}`, basis: 'topic' });
 
 export default async function run({ load, fail }) {
-  const { dayCause, sessionCatalysts, sessionDivergences } = await load('src/domain/market/day/day-cause.js');
+  const { dayCause, sessionCatalysts, sessionDivergences, unattributedHeadlines, CAUSE_WORDS } = await load('src/domain/market/day/day-cause.js');
   const { buildDayAccount } = await load('src/domain/briefing/day-account.js');
 
   // 1. A hot CPI with the 2- and 10-year both lower: held, and the sector that carried the fall is the other candidate.
@@ -66,6 +66,35 @@ export default async function run({ load, fail }) {
   const story = buildDayAccount(face).stories.find((row) => row.id === `story:stock:NVDA:${D}`);
   if (!story) fail('the NVDA move is told as a story');
   if (story.report) fail(`an unconfirmed report is not the move's face report, got "${story.report.title}"`);
+
+  // 7. A question, an explainer or a session check-in tells no event: held as 해설·요약, never a catalyst; a plain report
+  //    of the same day (an English statement with a Korean translation) stays attributed.
+  const explain = [
+    head('h-why', 'Why is Coherent stock surging today?', ['ai-semis'], { titleKo: '코어런트 주가가 오늘 급등하고 있는 이유는 무엇일까' }),
+    head('h-midday', 'Stock Market Midday, Nov. 27: Tech Stocks Recover and Amazon Posts Black Friday Gains', ['ai-semis'], { titleKo: '주식시장 중간 점검, 11월 27일: 기술 주가 회복, 아마존 블랙 프라이데이 실적 상승' }),
+    head('h-can', 'Can Record Black Friday Spending Lift Amazon Stock?', ['consumer'], { titleKo: '블랙 프라이데이 역대 최고 매출이 아마존 주가를 끌어올릴 수 있을까' }),
+    head('h-ko-why', 'Seagate Technology stock surges', ['ai-semis'], { titleKo: '시게이트테크놀로지 주가가 오늘 왜 급등하고 있는가' }),
+    head('h-fed', 'Fed raises rates by 25bp', ['rates'], { titleKo: '연준, 기준금리 0.25%p 인상' }),
+    head('h-curbs', 'Nvidia shares fall after export curbs', ['ai-semis'], { subjects: ['NVDA'], titleKo: '엔비디아 주가, 수출 규제 뒤 하락' }),
+    head('h-statement', 'China’s Cabinet Stresses Market Support in Rare Midday Statement', ['china'], { titleKo: '중국 내각, 드문 낮 시간에 시장 지원 강조' }),
+    head('h-distort', 'Amazon shares rise 2.96% as online shopping hits $7.1 billion', ['consumer'], { titleKo: '아마존 주가, 온라인 쇼핑이 71억 달러에 달해 2.96% 상승, 왜곡 없다' })
+  ];
+  const explainDay = ledger({ tnx: 6, extra: explain, links: explain.map((row) => (row.id === 'h-curbs' ? { from: row.id, to: `stock:NVDA:${D}`, basis: 'subject' } : toSpx(row.id))) });
+  const explained = new Map(dayCause(explainDay, D).candidates.filter((row) => row.kind === 'headline').map((row) => [row.id, row]));
+  for (const id of ['h-why', 'h-midday', 'h-can', 'h-ko-why']) {
+    const row = explained.get(id);
+    if (row?.result !== 'held' || row.reason !== 'explainer') fail(`v60.70 a question or session check-in is held as explainer: ${id} got ${row?.result}/${row?.reason}`);
+  }
+  for (const id of ['h-fed', 'h-curbs', 'h-statement', 'h-distort']) {
+    const row = explained.get(id);
+    if (row?.result !== 'attributed' || row.reason !== 'reported') fail(`v60.70 a plain report stays attributed: ${id} got ${row?.result}/${row?.reason}`);
+  }
+  if (CAUSE_WORDS.reason.explainer !== '해설·요약') fail('v60.70 the explainer hold has its one fixed word');
+  const caught = sessionCatalysts(explainDay, D, { max: 9 }).items.map((item) => item.id);
+  if (caught.some((id) => ['h-why', 'h-midday', 'h-can', 'h-ko-why'].includes(id))) fail(`v60.70 the catalyst line carries no held explainer, got ${caught.join()}`);
+  if (!caught.includes('h-fed') || !caught.includes('h-curbs')) fail(`v60.70 the plain reports stay on the catalyst line, got ${caught.join()}`);
+  const hidden = unattributedHeadlines(explainDay);
+  if (!hidden.has('h-why') || hidden.has('h-fed')) fail('v60.70 an explainer is never a move\'s face report; a plain report can be');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

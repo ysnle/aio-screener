@@ -72,10 +72,10 @@ function navigated(stack, documentRef) {
   if (!closing.length) return;
   for (const layer of closing) layer.onNavigate();
   // The route's own popstate listener may run after this one and focus the heading itself; only focus that fell to BODY,
-  // or stayed inside something now hidden or inert, is moved.
+  // or stayed inside something now hidden, inert or not drawn (a closed dialog), is moved.
   const settle = () => {
     const active = documentRef.activeElement;
-    if (!active || active === documentRef.body || active.closest?.('[hidden],[inert]')) focusRouteHeading(documentRef);
+    if (!active || active === documentRef.body || active.closest?.('[hidden],[inert]') || !active.getClientRects?.().length) focusRouteHeading(documentRef);
   };
   const view = documentRef.defaultView;
   if (view?.setTimeout) view.setTimeout(settle, 0); else settle();
@@ -159,6 +159,8 @@ export function openLayerCount(documentRef) { return stacks.get(documentRef)?.le
 export function installLayers({ root = globalThis } = {}) {
   if (!root) return;
   if (root.document) { stackFor(root.document); root._aioFocusOrigin = () => focusOrigin(root.document); }
-  root._aioModalTrap = (rootEl, onDismiss) => openLayer({ root: rootEl, onDismiss });
+  // A modal trap is a dialog over one screen, so a screen change closes it too; { navigated: true } tells its close not
+  // to return focus to the old screen.
+  root._aioModalTrap = (rootEl, onDismiss) => openLayer({ root: rootEl, onDismiss, onNavigate: () => onDismiss({ navigated: true }) });
   root._aioOpenLayer = openLayer;
 }

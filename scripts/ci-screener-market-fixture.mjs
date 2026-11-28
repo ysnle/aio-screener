@@ -44,6 +44,12 @@ const doc = { getElementById: id => controls[id] || null };
 assert.equal(filterRows([...us, ...kr], doc).length, kr.length, 'P1625: selected market filters the actual UI result');
 controls['scr-listing-market'].value = 'US';
 assert.equal(filterRows([...us, ...kr], doc).length, us.length, 'P1625: switching market uses the same filter boundary');
+{ // v60.70: a theme scope keeps exactly the theme's members in the selected market; the conditions count ignores it.
+  const members = new Set([us[0].sym, us[1].sym, 'NOT-LISTED']);
+  const scope = { id: 't', market: 'US', label: '테마', symbols: members };
+  assert.deepEqual(filterRows([...us, ...kr], doc, { themeScope: scope }).map(row => row.sym), [us[0].sym, us[1].sym], 'v60.70: theme scope shows the member rows only');
+  assert.equal(filterRows([...us, ...kr], doc, { themeScope: scope, conditionsOnly: true }).length, us.length, 'v60.70: the conditions count is not narrowed by the table scope');
+}
 assert.deepEqual(sortRows([{ sym:'A',rank:100,screenRank:2 },{ sym:'B',rank:20,screenRank:1 }], 'screenRank', true).map(row => row.sym), ['B','A'], 'P1625: declared preset order must not be overwritten by composite rank');
 assert.deepEqual(sortRows([{ sym:'A',ret3m:null },{ sym:'B',ret3m:0 },{ sym:'C',ret3m:20 }], 'ret3m', false).map(row => row.sym), ['C','B','A'], 'P1625: missing returns sort last and zero stays a real observation');
 const normal = normalizeScreener({ rows:[{ sym:'005930.KS', market:'KR', currency:'KRW' }] });

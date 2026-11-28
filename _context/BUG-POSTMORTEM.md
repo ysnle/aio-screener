@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-28
+last_verified: 2026-11-29
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2776 - v60.70 - AI 대화 저장을 켤 때 저장에 실패해도 '저장을 켰습니다'로 표시했다 (2026-11-29)
+
+- symptom/reproduction: 저장 공간이 막혀 있거나 가득 찬 기기에서 대화 저장을 켜면 성공 문구가 나왔지만 대화는 남지 않았다. 동의 문구는 최근 대화만 전송된다고 했는데, 같은 종목·테마를 물으면 예전 대화 일부도 함께 전송됐다.
+- root_cause: 동의 저장 경로가 동의 기록과 첫 대화 저장의 결과를 확인하지 않았다. 동의 문구는 예전 대화 회상 기능이 붙기 전 범위로 남아 있었다.
+- fix: 동의와 첫 저장 결과를 읽어 실패하면 실패 문구를 보인다. 동의 문구에 예전 대화의 관련 질문과 답 앞부분(최대 3개)이 전송된다는 것을 적었다.
+- violated_rule: 실패를 성공으로 표시하지 않는다; 서버로 나가는 범위는 동의 문구와 같아야 한다
+- prevention: 소스 수준 검사는 추가하지 않았다(실화면 확인 항목).
+- verification/residual: 실화면 확인: 저장 공간을 막은 상태에서 저장 켜기 → 실패 문구
+- files: src/ui/components/chat-sessions.js
+
+## P2775 - v60.70 - 리서치 메모가 탭 두 개에서 서로를 덮어썼다 (2026-11-29)
+
+- symptom/reproduction: 탭 두 개를 열어 두고 한쪽에서 메모를 저장한 뒤 다른 쪽에서 저장하거나 지우면, 먼저 저장한 메모가 사라지거나 지운 메모가 되살아났다.
+- root_cause: 저장소가 처음 읽은 목록을 메모리에 들고 있다가 그 목록 전체를 다시 썼다. 다른 탭이 그 사이에 쓴 내용을 읽지 않았다.
+- fix: 목록 조회·저장·삭제·삭제 취소 직전에 저장된 목록을 다시 읽는다.
+- violated_rule: 사용자 기기 저장 데이터는 쓰기 전에 현재 저장 상태를 기준으로 한다
+- prevention: ci-reference-adoption-contract-check가 같은 저장소를 공유하는 두 스토어로 저장·삭제를 번갈아 실행해 양쪽 메모가 남는지 본다.
+- verification/residual: node scripts/ci-reference-adoption-contract-check.mjs
+- files: src/data/research-snapshots.js
+
+## P2774 - v60.70 - 테마 화면의 스크리너 링크가 다른 시장을 열거나 테마 종목 일부만 보여 줬다 (2026-11-29)
+
+- symptom/reproduction: 스크리너가 한국 시장에 있을 때 미국 테마의 '스크리너에서 종목 보기'를 누르면 한국 시장 그대로 0건이 나왔고, 미국 시장에서도 헬스케어 테마 52종목 중 4종목만 나왔다. 한국 테마는 업종 필터로만 넘어갔다.
+- root_cause: 링크가 테마 이름을 검색어 문자열로만 넘겼다. 스크리너는 그 문자열을 테마 별칭으로 풀어야 했는데, 부트스트랩이 항상 readAliases를 넘겨 테마 별칭을 합치는 분기가 실행되지 않았고, 시장도 전달되지 않았다.
+- fix: 테마 링크가 테마 id·시장·이름을 형식 있는 맥락으로 넘긴다. 스크리너는 그 시장을 고르고 테마 화면이 세는 것과 같은 구성 종목 목록으로 표를 좁히며, 지울 수 있는 칩으로 표시한다. 별칭 읽기는 항상 테마 별칭을 합친다.
+- violated_rule: 화면 사이 이동은 같은 대상을 같은 정의로 보여 준다 (PRODUCT.md 화면 연결)
+- prevention: ci-screener-market-fixture가 테마 범위로 넘어왔을 때 시장 선택과 구성 종목 수를 고정한다.
+- verification/residual: node scripts/ci-screener-market-fixture.mjs; 실화면: 스크리너 한국 시장 상태에서 미국 헬스케어 테마 링크 → 미국 시장, 칩 '테마 헬스케어 52종목', 52행
+- files: src/ui/pages/screener/page.js, src/ui/pages/screener/filters.js, src/ui/pages/screener/table.js, src/ui/components/theme-playbook-view.js, src/domain/market/story/page-flow.js
 
 ## P2773 - v60.68 - 조기 마감일(11/27) 뒤 화면마다 다른 날 값이 같은 종가인 것처럼 나감: 종목 일봉 11/25 정지, VIX 등락 -11.2%, 6개월 저점 오기, 기준일 섞인 금리 문장 (2026-11-28)
 

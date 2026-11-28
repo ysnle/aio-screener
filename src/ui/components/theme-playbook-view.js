@@ -432,13 +432,13 @@ function themeCardTail(doc, root, row, card, screenerSector) {
     if (row.market !== 'KR') detail.dataset.themeId = row.id; // the 테마 page places the US detail panel right after this section (themes.js trigger rule)
     explore.append(detail);
   }
-  // The screener opens on the theme's dominant sector (the same typed handoff the sector rotation uses).
-  // v58.75 (persona review, D-6): a US theme opens the screener searched by its name, which lists the theme's curated
-  // members (screener mergeThemeAliases); a KR theme keeps the sector start (the alias list holds US themes only).
-  const themeName = row.market === 'US' ? (root?.THEME_MAP || []).find((item) => item?.id === row.id)?.nameKr || row.label : null;
-  const sector = themeName ? null : screenerSector?.(row) || null;
-  const screener = link(themeName ? `스크리너에서 ${themeName} 종목 보기` : '스크리너', () => {
-    if (themeName) setResearchHandoff({ root, routeId: 'screener', context: { q: themeName }, label: `${mkt(row)} ${row.label}` });
+  // The screener opens on the theme's own member list in the theme's market (a typed handoff the screener turns into a
+  // removable scope chip); a theme without a member list falls back to its dominant sector.
+  const themeName = row.market === 'KR' ? row.label : (root?.THEME_MAP || []).find((item) => item?.id === row.id)?.nameKr || row.label;
+  const hasMembers = row.market === 'KR' ? (root?.KR_THEME_MAP?.[row.id] || []).length > 0 : (root?.THEME_MAP || []).some((item) => item?.id === row.id);
+  const sector = hasMembers ? null : screenerSector?.(row) || null;
+  const screener = link(hasMembers ? `스크리너에서 ${themeName} 종목 보기` : '스크리너', () => {
+    if (hasMembers) setResearchHandoff({ root, routeId: 'screener', context: { themeId: row.id, themeMarket: row.market === 'KR' ? 'KR' : 'US', themeLabel: themeName }, label: `${mkt(row)} ${row.label}` });
     else if (sector) setResearchHandoff({ root, routeId: 'screener', context: sector, label: `${mkt(row)} ${row.label}` });
     root?.showPage?.('screener');
   });

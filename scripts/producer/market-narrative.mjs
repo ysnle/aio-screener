@@ -21,6 +21,7 @@ import { investigationFactLines, investigationSignature } from '../lib/investiga
 import { renderMarketScenarioModel } from '../../src/domain/market/regime/regime-scenarios.js';
 import { renderScenarioOutlookContext } from '../../src/domain/market/regime/scenario-outlook.js';
 import { renderMacroCrossroadsContext } from '../../src/domain/market/regime/macro-crossroads.js';
+import { buildCrossAssetRelations, relationContextLines } from '../../src/domain/macro/cross-asset-breaks.js';
 import { branchDecisionFrame, decisionFrameContext } from '../../src/domain/scenarios/decision-frame.js';
 import { renderMarketGuideContext } from '../../src/domain/guide/market-guide.js';
 import { POLITICAL_EVENTS } from '../../src/domain/briefing/schedule.js';
@@ -276,7 +277,8 @@ export function marketAnalysisCrossroadsContext(interpretation, state = null) {
     if (!crossroads) return '';
     // The same decision-frame line chat gets (src/ai/context/market-content.js), not a second wording.
     const frameText = (item) => decisionFrameContext(branchDecisionFrame(item, { cash: crossroads?.cash }));
-    return [renderMacroCrossroadsContext(crossroads, { state, frameText }), scenarioStateThemeLines(state), guide ? renderMarketGuideContext(guide) : ''].filter(Boolean).join('\n');
+    const relationLines = relationContextLines(buildCrossAssetRelations(interpretation.inputs?.history || []));
+    return [renderMacroCrossroadsContext(crossroads, { state, frameText, relationLines }), scenarioStateThemeLines(state), guide ? renderMarketGuideContext(guide) : ''].filter(Boolean).join('\n');
   } catch (_) { return ''; }
 }
 

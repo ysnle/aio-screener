@@ -9,7 +9,7 @@
   "reviewedAt": "2026-08-18",
   "summary": {
     "definition": "KV cache는 autoregressive 생성에서 이미 계산한 각 attention layer의 key·value를 token·요청별로 저장해 반복 계산을 줄이는 동적 메모리 구조다.",
-    "mechanism": "새 token의 K/V만 계산하고 이전 문맥을 재사용한다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다.",
+    "mechanism": "새 token의 Q·K·V를 계산하고, 그중 K·V만 캐시에 더하며 이전 문맥의 K·V는 다시 쓴다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다.",
     "example": "동시 사용자·긴 문맥·batch가 함께 커지면 cache residency와 메모리 대역폭이 병목이 된다. 일부 read-heavy inference에서는 staging·fast data lake·persistent cache가 enterprise SSD 수요와 연결될 수 있다.",
     "counterScenario": "모든 KV cache가 NAND에 저장되는 것은 아니다. GQA·MQA·quantization·압축·sparse attention·재계산·cache hit·SSD tail latency가 식과 수요를 바꾸며, 회사의 AI 저장 수요 전망은 별도 검증이 필요한 시점 주장이다.",
     "visualization": "KV bytes 식 → context·동시성 → block residency → HBM/DRAM ↔ 조건부 SSD offload → latency·비용 검증"
@@ -18,7 +18,7 @@
     "intuition": "KV cache는 autoregressive 생성에서 이미 계산한 각 attention layer의 key·value를 token·요청별로 저장해 반복 계산을 줄이는 동적 메모리 구조다.",
     "formalModelOrRationale": {
       "kind": "SOURCE_MECHANISM",
-      "text": "새 token의 K/V만 계산하고 이전 문맥을 재사용한다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다."
+      "text": "새 token의 Q·K·V를 계산하고, 그중 K·V만 캐시에 더하며 이전 문맥의 K·V는 다시 쓴다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다."
     },
     "workedExampleOrRationale": {
       "kind": "SOURCE_EXAMPLE",
@@ -88,7 +88,7 @@
     "researchCoverage": "DIRECT_FACTS_ATTACHED_REVIEW_REQUIRED"
   },
   "quality": {
-    "coreTextCharacters": 901,
+    "coreTextCharacters": 925,
     "contentForm": "SOURCE_SUMMARY",
     "semanticReview": "REQUIRED",
     "sourceDirectnessReview": "REQUIRED",
@@ -103,7 +103,7 @@
     ],
     "uniqueDraftSeed": {
       "definition": "KV cache는 autoregressive 생성에서 이미 계산한 각 attention layer의 key·value를 token·요청별로 저장해 반복 계산을 줄이는 동적 메모리 구조다.",
-      "mechanism": "새 token의 K/V만 계산하고 이전 문맥을 재사용한다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다.",
+      "mechanism": "새 token의 Q·K·V를 계산하고, 그중 K·V만 캐시에 더하며 이전 문맥의 K·V는 다시 쓴다. 전통적 구조의 1차 용량식은 대략 2 × layer 수 × KV head 수 × head dimension × element bytes × 활성 token 수이며, batch·동시 요청은 활성 token을 늘린다. PagedAttention류 런타임은 cache block을 paging해 fragmentation과 공유를 다루며, latency budget과 reuse가 맞을 때 HBM·DRAM·SSD 사이의 계층형 offload를 검토할 수 있다.",
       "example": "동시 사용자·긴 문맥·batch가 함께 커지면 cache residency와 메모리 대역폭이 병목이 된다. 일부 read-heavy inference에서는 staging·fast data lake·persistent cache가 enterprise SSD 수요와 연결될 수 있다.",
       "counterScenario": "모든 KV cache가 NAND에 저장되는 것은 아니다. GQA·MQA·quantization·압축·sparse attention·재계산·cache hit·SSD tail latency가 식과 수요를 바꾸며, 회사의 AI 저장 수요 전망은 별도 검증이 필요한 시점 주장이다.",
       "verificationQuestion": "layer·KV head·head dimension·element bytes·활성 token을 분해했을 때 무엇이 cache 용량을 키우며, 어떤 조건에서 HBM·DRAM·SSD 배치가 달라지는가?",

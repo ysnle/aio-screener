@@ -105,7 +105,7 @@ including a real 873-row screener capture.
 `src/data/providers/screener.js` now joins `public-data/screener.json` with
 `public-data/screener-universe.json`; normalization and orchestration feed the
 canonical `computeFactorRanks` model into `data/screener` state. The native
-`src/ui/pages/screener.js` owns the 22-column table, readiness/KPIs, filters,
+`src/ui/pages/screener.js` is the entry file; its modules under `src/ui/pages/screener/` (page, filters, table, inspector, workbench, views, validation-tab, model) own the 22-column table, readiness/KPIs, filters,
 tabs, factor/backtest panels, profile, watchlist, and position controls.
 `js/aio-data.js` and `js/aio-core.js` retain only documented compatibility
 storage/projection boundaries for non-cut-over consumers. Route ownership is
@@ -233,6 +233,7 @@ Find all 20 with `grep -n 'id="page-' index.html`. Route order: `page-home`, `pa
 | Day cause (release vs. sector candidates, catalysts, divergences) | `src/domain/market/day/day-cause.js` — `grep -n 'export function dayCause\|export function sessionCatalysts\|export function sessionDivergences' src/domain/market/day/day-cause.js`; words `src/domain/content/day-read-words.js` |
 | 매크로 주제별 판정 (자금 배관·고용 단계·기대인플레) | `grep -n 'export function plumbingRead' src/domain/macro/funding-plumbing.js`; `grep -n 'export function laborLadder\|export function unemploymentSplit' src/domain/macro/labor-ladder.js`; `grep -n 'export function expectationsAnchor' src/domain/macro/expectations-anchor.js`; chapters `src/domain/macro/macro-chapters.js` |
 | 자산 간 관계 판정 (금리와 환율·발표 뒤 반응) | `grep -n 'export function crossAssetVerdicts\|export function eventRateResponse\|export function yenDecomposition' src/domain/macro/cross-asset-relations.js`; paint `src/ui/components/rate-hub.js` `crossAssetRows` |
+| 평소 관계와 어긋난 곳 (금리와 환율 자산군 카드·AI 사실 줄, 부팅 밖) | `grep -n 'export function buildCrossAssetRelations\|export function relationFactLines\|export function crossAssetLegsText' src/domain/macro/cross-asset-breaks.js`; paint `src/ui/components/macro-board.js` `relationsBlock` |
 | 변동성 상태·급등락 비율 (투자 심리·시장 폭·오늘) | `grep -n 'export function volatilityState\|export function rangeStateOf' src/domain/market/sentiment/volatility-state.js`; `grep -n 'export function moverRatios' src/domain/market/breadth/movers.js` |
 | 지수 카드 판정 (기술적 분석 시장 지수) | `grep -n 'export function indexBoundary\|export function crossConfirmation\|export function bounceRead' src/domain/technical/index-read.js` |
 | 테마 근거 탭·AI 공급망 층 | `grep -n 'export function buildSectorEvidence' src/domain/themes/sector-evidence.js`; `grep -n 'export function aiLayerRead' src/domain/themes/ai-layer-read.js`; `grep -n 'export function capexPace' src/domain/themes/ai-capex-quarters.js`; paint `src/ui/components/ai-chain-flow.js` |

@@ -2,6 +2,7 @@
 // It gathers every input from the loaded runtime artifacts once and keeps the result until one of them changes, so
 // 오늘, 시장 상태, 거시, 테마, 브리핑, the AI chat and each screen's lessons read the same regime, branches and guide.
 import { collectMarketInputs } from './market-inputs.js';
+import { readNumber } from '../../domain/shared/number.js';
 import { buildMarketInterpretation } from '../../domain/market/interpretation/market-interpretation.js';
 import { CONSENSUS_KEY } from '../consensus-estimates.js';
 import { indexEarningsInput, interpretationInput } from '../../domain/market/interpretation/inputs.js';
@@ -27,6 +28,15 @@ export function screenerRowsForRoot(root, store = null) {
     const nativeRows = source?.getState?.()?.screener?.rows;
     return (Array.isArray(nativeRows) && nativeRows.length ? nativeRows : root?._aioGetCanonicalScreenerRows?.()) || [];
   } catch (_) { return []; }
+}
+
+/** The after-close reporters' regular-session moves ({ SYM: ret1d % }), from the screener rows when they are of that same
+ *  session; null otherwise. One reader for the opening on the faces and the chat's market context. */
+export function afterHoursRegularMoves(root, afterHours) {
+  const screener = interpretationStore(root)?.getState?.()?.screener;
+  if (!afterHours?.sessionDate || screener?.metadata?.factorSessionDateByMarket?.US !== afterHours.sessionDate) return null;
+  const wanted = new Set((afterHours.rows || []).map((row) => row?.symbol));
+  return Object.fromEntries(screenerRowsForRoot(root).filter((row) => wanted.has(row?.sym) && readNumber(row.ret1d) != null).map((row) => [row.sym, readNumber(row.ret1d)]));
 }
 
 export function themeMapsForRoot(root) {

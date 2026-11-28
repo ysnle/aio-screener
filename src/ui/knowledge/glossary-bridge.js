@@ -35,22 +35,29 @@ export function mergeConceptCore(glossary, concepts = CONCEPT_CORE) {
   return { replaced, added };
 }
 
-// A term that a screen measures (HY 스프레드 → 투자 심리, RSI → 차트, 시장 폭 → 시장 폭) also offers
-// that screen, not only library notes. Keys: SCREEN_TERMS for market indicators, term + aliases for canonical concepts.
-const CONCEPT_BY_ID = new Map(CONCEPT_CORE.map((concept) => [concept.id, concept]));
-export function screenLinksForQuery(query) {
-  const q = normalize(query);
-  if (!q || q.length < 2) return [];
-  const routes = new Map();
-  for (const conceptId of Object.keys(CONCEPT_SURFACES)) {
-    const screens = screenRoutesFor(conceptId).filter((route) => SCREEN_ROUTE_LABELS[route]);
-    if (!screens.length) continue;
-    const concept = CONCEPT_BY_ID.get(conceptId);
-    const keys = (SCREEN_TERMS[conceptId] || (concept ? [concept.term, ...(concept.aliases || [])] : [])).map(normalize).filter(Boolean);
-    if (!keys.some((key) => key === q || key.includes(q) || (key.length >= 3 && q.includes(key)))) continue;
-    for (const route of screens) if (!routes.has(route)) routes.set(route, { route, label: SCREEN_ROUTE_LABELS[route], conceptId });
+// A term that a screen measures (HY 스프레드 → 투자 심리, RSI → 기술적 분석) also offers that screen. An entry
+// resolves by its concept id, else by one of its own whole names (the term before its bracket, its parts around '/',
+// the names inside the bracket) equal to a declared name: SCREEN_TERMS, or a canonical concept's term and aliases.
+// Never by part of a word: 프리미엄 is not 기간 프리미엄.
+const screens = (conceptId) => screenRoutesFor(conceptId).filter((route) => SCREEN_ROUTE_LABELS[route]).map((route) => ({ route, label: SCREEN_ROUTE_LABELS[route] }));
+let screenConceptByName = null;
+export function screenConceptForName(name) {
+  if (!screenConceptByName) {
+    screenConceptByName = new Map();
+    const concepts = new Map(CONCEPT_CORE.map((concept) => [concept.id, concept]));
+    for (const id of Object.keys(CONCEPT_SURFACES)) {
+      if (!screens(id).length) continue;
+      const concept = concepts.get(id);
+      for (const key of SCREEN_TERMS[id] || (concept ? [concept.term, ...concept.aliases] : [])) screenConceptByName.set(normalize(key), id);
+    }
   }
-  return [...routes.values()];
+  return screenConceptByName.get(normalize(name)) || null;
+}
+
+export function entryNames(term) {
+  const text = String(term || '');
+  const head = text.replace(/\s*\(.*$/, '');
+  return [head, ...head.split('/'), ...[...text.matchAll(/\(([^)]*)\)/g)].flatMap((match) => match[1].split(/[·,/]/))].map(normalize).filter(Boolean);
 }
 
 // 개편 v2 (3h): a glossary entry reads as definition → formula → limits → "이 개념이 쓰이는 화면". The parts are
@@ -72,8 +79,10 @@ export function splitDefinition(def) {
 
 export function screensForEntry(entry) {
   if (!entry) return [];
-  const own = entry.conceptId ? screenRoutesFor(entry.conceptId).filter((route) => SCREEN_ROUTE_LABELS[route]).map((route) => ({ route, label: SCREEN_ROUTE_LABELS[route] })) : [];
-  return own.length ? own : screenLinksForQuery(String(entry.term || '').replace(/\s*\(.*$/, '')).map(({ route, label }) => ({ route, label }));
+  const own = entry.conceptId ? screens(entry.conceptId) : [];
+  if (own.length) return own;
+  const id = entryNames(entry.term).map(screenConceptForName).find(Boolean);
+  return id ? screens(id) : [];
 }
 
 export function glossaryEntryParts(entry, figureSources = null) {

@@ -52,12 +52,13 @@ export function renderScreenShortcutRows(documentRef) {
 // The other keys are ignored while typing in an input, textarea, select or contenteditable.
 export function createKeyboardHelp({ root = globalThis, documentRef = root?.document } = {}) {
   const modal = () => documentRef.getElementById('kbd-shortcuts-modal');
-  function close() {
+  // A screen change closes the sheet with { navigated: true }: the new screen's heading takes focus, not the opener.
+  function close(how) {
     const m = modal();
     if (!m) return;
     m.classList.remove('active');
     if (m._aioTrapCleanup) { m._aioTrapCleanup(); m._aioTrapCleanup = null; }
-    const previousFocus = m._aioPreviousFocus;
+    const previousFocus = how?.navigated === true ? null : m._aioPreviousFocus;
     m._aioPreviousFocus = null;
     if (previousFocus && documentRef.contains(previousFocus) && !previousFocus.disabled) { try { previousFocus.focus(); } catch (_) { /* detached */ } }
   }

@@ -35,17 +35,27 @@ export function createResearchSnapshots({ storage, now = () => new Date().toISOS
   return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 } } = {}) {
   let records = [], deleted = null, state = storage ? 'persistent' : 'memory';
-  try {
-    const raw = storage?.getItem(RESEARCH_SNAPSHOT_KEY);
-    if (raw) {
+  // The stored list as it is now, or null when it cannot be read.
+  const load = () => {
+    try {
+      const raw = storage?.getItem(RESEARCH_SNAPSHOT_KEY);
+      if (!raw) return [];
       const parsed = JSON.parse(raw);
       if (parsed?.schemaVersion !== 'aio-research-snapshots.v1' || !Array.isArray(parsed.records) || parsed.records.length > 60) throw Error('invalid');
-      records = parsed.records.map((row) => {
+      return parsed.records.map((row) => {
         if (!/^[a-f0-9]{64}$/.test(row?.id || '') || !Number.isFinite(Date.parse(row.savedAt))) throw Error('invalid');
         return freeze({ id: row.id, savedAt: row.savedAt, publishedAt: text(row.publishedAt), sourceRevision: text(row.sourceRevision), content: projectResearchSnapshot(row.content) });
       });
-    }
-  } catch (_) { state = 'unreadable'; }
+    } catch (_) { return null; }
+  };
+  // Every read and change starts from the stored list, so a save or delete made in another tab is neither overwritten
+  // nor brought back by this tab's older copy. A list kept only in memory (a refused write) has nothing newer to read.
+  const sync = () => {
+    if (state !== 'persistent') return;
+    const stored = load();
+    if (stored) records = stored; else state = 'unreadable';
+  };
+  sync();
   const persist = () => {
     try {
       if (!storage) state = 'memory';
@@ -54,19 +64,23 @@ export function createResearchSnapshots({ storage, now = () => new Date().toISOS
   };
   return {
     status: () => state,
-    list: (kind) => records.filter((row) => !kind || row.content.kind === kind).map((row) => freeze(clone(row))),
+    list: (kind) => (sync(), records).filter((row) => !kind || row.content.kind === kind).map((row) => freeze(clone(row))),
     remove(id) {
+      sync();
       if (state === 'unreadable') throw Error('기존 자료를 읽지 못해 삭제를 보류합니다.');
       const record = records.find((row) => row.id === id);
       if (!record) return false;
       deleted = record; records = records.filter((row) => row.id !== id); persist(); return true;
     },
     undoRemove() {
+      sync();
+      if (state === 'unreadable') return false;
       if (!deleted || records.length >= 60) return false;
       if (!records.some((row) => row.id === deleted.id)) records = [deleted, ...records];
       deleted = null; persist(); return true;
     },
     async capture(raw) {
+      sync();
       if (state === 'unreadable') throw Error('기존 저장본을 읽지 못했습니다. 기존 자료를 보존하기 위해 새 저장을 보류합니다.');
       const content = projectResearchSnapshot(raw);
       const id = await digest(JSON.stringify(content)); // save/build/review clocks do not affect content identity.

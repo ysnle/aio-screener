@@ -195,6 +195,35 @@ function busyOverlap() {
   return bad;
 }
 
+// v60.70: the AI question box, measured with the panel open and this run's reduced-motion setting. A text field needs the
+// outline itself (the soft halo alone is too faint to find it by), an Enter that ends a Korean syllable must not send, and
+// the looping indicators must stand still instead of restarting every frame.
+function panelInputProbe() {
+  const input = document.getElementById('ai-panel-inp');
+  if (!input) return ['the AI question box is missing'];
+  const out = [];
+  input.focus({ preventScroll: true });
+  const s = getComputedStyle(input);
+  if (!(s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2)) out.push(`the AI question box has no focus outline (outline ${s.outlineStyle} ${s.outlineWidth})`);
+  const action = (input.getAttribute('data-on-enter') || '').split(':')[0];
+  const original = window[action];
+  let sent = 0;
+  window[action] = () => { sent += 1; };
+  const press = (init) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }));
+  press({ isComposing: true });
+  if (sent !== 0) out.push('Enter during Korean composition sent the question');
+  press({});
+  if (sent !== 1) out.push(`a plain Enter sent the question ${sent} times, expected once`);
+  window[action] = original;
+  for (const cls of ['aio-spinner', 'chat-cursor']) {
+    const probe = document.body.appendChild(Object.assign(document.createElement('span'), { className: cls }));
+    if (getComputedStyle(probe).animationName !== 'none') out.push(`.${cls} still animates under reduced motion`);
+    probe.remove();
+  }
+  input.blur();
+  return out;
+}
+
 async function main() {
   mkdirSync(dirname(outPath), { recursive: true });
   const server = await startLocalServer(port, { label: 'contrast-focus/server' });
@@ -231,6 +260,9 @@ async function main() {
           await page.evaluate(() => document.querySelector('#topbar-ai-btn')?.click());
           await page.waitForTimeout(600);
           for (const b of await page.evaluate(busyOverlap)) if (!busy.some((x) => x.sig === b.sig)) busy.push(b);
+          await page.keyboard.press('Shift');
+          await page.waitForFunction(() => typeof window.chatSendUnified === 'function', null, { timeout: 15000 }).catch(() => {});
+          for (const problem of await page.evaluate(panelInputProbe)) failures.push(`${scheme}/${route}: v60.70 ${problem}`);
           await page.evaluate(() => document.querySelector('#topbar-ai-btn')?.click());
           await page.waitForTimeout(300);
         }

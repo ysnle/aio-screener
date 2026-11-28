@@ -92,6 +92,19 @@ await assert.rejects(unreadable.capture(first.content), /기존 자료/, 'P1602:
 const memory = createResearchSnapshots({ storage: { getItem: () => null, setItem: () => { throw Error('quota'); } }, digest });
 await memory.capture(first.content);
 assert.equal(memory.status(), 'memory', 'P1602: quota failure is not persistent success');
+{ // v60.70: two tabs share one stored list — a save in one is kept by the other, and a delete is not brought back.
+  let shared = null;
+  const sharedStorage = { getItem: () => shared, setItem: (_key, value) => { shared = value; } };
+  const tabA = createResearchSnapshots({ storage: sharedStorage, digest });
+  const tabB = createResearchSnapshots({ storage: sharedStorage, digest });
+  const stock = (symbol) => ({ kind: 'stock', symbol, name: symbol, note: 'n', quote: { value: 1 } });
+  const fromA = await tabA.capture(stock('AAA'));
+  await tabB.capture(stock('BBB'));
+  assert.deepEqual(tabA.list().map((r) => r.content.symbol).sort(), ['AAA', 'BBB'], 'v60.70: a save in another tab is not overwritten');
+  assert.ok(tabB.remove(fromA.id), 'v60.70: the other tab can delete a record it did not hold at start');
+  await tabA.capture(stock('CCC'));
+  assert.deepEqual(tabB.list().map((r) => r.content.symbol).sort(), ['BBB', 'CCC'], 'v60.70: a record deleted in another tab does not come back');
+}
 assert.throws(() => projectResearchSnapshot({ kind: 'briefing', sessionDate: null }), /기준일/, 'P1602: missing US basis cannot be archived');
 const read = buildMarketRead({ history: [{ date: '2026-10-08', spx: 100, tnx: 4, fg: 35, fieldMeta: { tnx: { observedAt: '2026-10-08', source: 'valid-source' } } },
   { date: '2026-10-09', spx: 101, tnx: 9, fieldMeta: { tnx: { observedAt: '2026-10-10', source: 'future-source' } } }], credit: { fg: 99, fgAsOf: '2026-10-10', fgSource: 'future-source' } });

@@ -3,6 +3,7 @@
 // Scoring and selection are pure (unit-testable without the producer); fetchNews/fetchTickerNewsItems do the RSS I/O.
 // fetch-data.mjs imports and re-exports them.
 import { reportIsUnconfirmed } from '../../src/domain/news/report-verification.js';
+import { isQuestionHeadline, isListicleHeadline } from '../../src/domain/news/headline-form.js';
 import { UP_WORDS, DOWN_WORDS } from '../../src/domain/news/direction-words.js';
 import { round } from './producer-math.mjs';
 import { _fetchRss, _fetchRssWithRetry } from './producer-http.mjs';
@@ -419,11 +420,11 @@ export function scoreServerNewsItem(item) {
     reasons.push('low-quality-source-8');
   }
   // Coverage pass: question headlines (17 of 476 published rows) and buy-list listicles (5) rank below news.
-  if (/\?(?:\s|$)/.test(headline)) { // anywhere since v60.65: "Buyer beware? Nvidia's volatile swings…" led the 11/27 list
+  if (isQuestionHeadline(headline)) { // anywhere since v60.65: "Buyer beware? Nvidia's volatile swings…" led the 11/27 list
     score -= 6;
     reasons.push('question-headline-6');
   }
-  if (/^\d+\s+.*\b(?:stocks?|picks?|etfs?)\b.*\bto (?:buy|own|hold|avoid)\b|\bshould you buy\b|\bis it (?:a good )?time to buy\b/i.test(headline)) {
+  if (isListicleHeadline(headline)) {
     score -= 10;
     reasons.push('listicle-10');
   }

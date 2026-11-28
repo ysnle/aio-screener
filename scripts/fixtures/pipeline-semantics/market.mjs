@@ -180,12 +180,12 @@ export const cases = [
     assert.equal(buildRatesFx({ macro: { ...noFive, dgs5: 4.1 } }).treasury.sameCut, false);
   } },
   { id: 'P18-RELATIONS-01', name: '관측하지 않은 자산·다른 기간 자산을 평소 관계라고 쓰지 않는다', run: async ({ load }) => {
-    const { buildCrossAssetRelations } = await load('src/domain/macro/cross-asset-relations.js');
+    const { buildCrossAssetRelations, relationFactLines } = await load('src/domain/macro/cross-asset-breaks.js');
     const history = KR_DAYS('2026-07-01', 60).map((date, i) => ({ date, spx: 100, tnx: 4, ...(i < 40 ? { gold: 100 } : {}) }));
     const out = buildCrossAssetRelations(history);
     assert.equal(out.moves.gold, null);
-    assert.doesNotMatch(out.reading, /유가·금리·주식·장기채·금·달러는/);
-    assert.match(out.reading, /확인하지 못함/);
+    assert.ok(out.unchecked.includes('gold') && !out.checked.includes('gold'));
+    assert.match(relationFactLines(out).at(-1), /기록 없음: .*금/);
   } },
   { id: 'P18-LONG-01', name: '보존된 오래된 시리즈의 미완성 월을 완성 월평균으로 읽지 않는다', run: async ({ load }) => {
     const { longHistoryRows } = await load('src/domain/macro/long-history.js');

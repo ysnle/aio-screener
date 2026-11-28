@@ -27,7 +27,9 @@ function renderRangeValidity(documentRef) {
 }
 // conditionsOnly: the conditions block's pass count — the applied conditions inside the listing market, before the table's
 // own scope (섹터, 표에서 찾기, 조건 통과만).
-export function filterRows(rows, documentRef, { readWatchlist, readAliases, conditionsOnly = false } = {}) {
+export function filterRows(rows, documentRef, { readWatchlist, readAliases, conditionsOnly = false, themeScope = null } = {}) {
+  // A theme's own member list (the 테마 screens' link): the table shows those symbols, in that theme's market.
+  const themeMembers = !conditionsOnly && themeScope?.symbols?.size ? themeScope.symbols : null;
   const listingMarket = selectedValue(documentRef, 'scr-listing-market') || 'US';
   const market = selectedValue(documentRef, 'scr-market');
   const sector = conditionsOnly ? '' : selectedValue(documentRef, 'scr-sector');
@@ -59,6 +61,7 @@ export function filterRows(rows, documentRef, { readWatchlist, readAliases, cond
 
   return rows.filter((row) => {
     if (screenerMarket(row) !== listingMarket) return false;
+    if (themeMembers && !themeMembers.has(String(row.sym || '').toUpperCase())) return false;
     // In the 확장 view a stock can belong to several lists (S&P 500 and Nasdaq, Russell 2000 and Nasdaq).
     if (market && row.index !== market && !(Array.isArray(row.membership) && row.membership.includes(market))) return false;
     if (sector && row.sector !== sector) return false;
@@ -224,12 +227,13 @@ function chipButton(documentRef, textValue, action, argument) {
   return chip;
 }
 /** definition: the screen the table shows (its own conditions lead the row, each removable by its position). */
-export function renderFilterChips(documentRef, { definition = null } = {}) {
+export function renderFilterChips(documentRef, { definition = null, themeScope = null } = {}) {
   renderRangeValidity(documentRef);
   const container = documentRef.getElementById('scr-active-filter-chips');
   if (!container) return;
   const chips = screenConditions(definition).filter((item) => item.own)
     .map((item, index) => chipButton(documentRef, item.text, 'remove-screen-condition', String(index)));
+  if (themeScope?.symbols?.size) chips.push(chipButton(documentRef, `테마 ${themeScope.label} ${themeScope.symbols.size}종목`, 'clear-theme-scope', themeScope.id));
   for (const id of CHIP_FILTER_IDS) {
     const control = documentRef.getElementById(id);
     const textValue = control ? chipText(control) : '';
@@ -545,7 +549,8 @@ export function installCustomConditions(documentRef) {
     event.stopPropagation();
     commit(current.map((condition) => (condition.id === id ? { ...condition, value: event.target.value } : condition)));
   };
-  const onKey = (event) => { if (event.key === 'Enter' && event.target === text) { event.preventDefault(); apply.click(); } };
+  // An Enter that only confirms a Korean syllable (composition) is not a submit.
+  const onKey = (event) => { if (event.key === 'Enter' && event.target === text && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); apply.click(); } };
   for (const node of [host, list]) { node.addEventListener('click', onClick); node.addEventListener('change', onChange); }
   host.addEventListener('keydown', onKey);
   input.value = JSON.stringify(current);
@@ -698,7 +703,13 @@ export function createFiltersController(ctx) {
       ctx.renderNow();
       // The chip that was pressed is gone: focus moves to the next chip, else to 조건 추가.
       (documentRef.querySelector('#scr-active-filter-chips .scr-filter-chip') || documentRef.getElementById('scr-add-condition'))?.focus?.({ preventScroll: true });
+    } else if (action === 'clear-theme-scope') {
+      ctx.themeScope = null;
+      visibleLimit.value = 12;
+      ctx.renderNow();
+      (documentRef.querySelector('#scr-active-filter-chips .scr-filter-chip') || documentRef.getElementById('scr-add-condition'))?.focus?.({ preventScroll: true });
     } else if (action === 'reset-all-filters') {
+      ctx.themeScope = null;
       ['scr-market', 'scr-sector', 'scr-cap', 'scr-text-search', 'scr-setup', 'scr-rsi-min', 'scr-rsi-max', 'scr-min-mom'].forEach((id) => { const field = documentRef.getElementById(id); if (field) field.value = ''; });
       const rank = documentRef.getElementById('scr-min-rank'); if (rank) rank.value = '0';
       const watchlist = documentRef.getElementById('scr-watchlist-only'); if (watchlist) watchlist.checked = false;
@@ -712,12 +723,16 @@ export function createFiltersController(ctx) {
   ctx.inputs.push((event) => {
     if (event.target.matches?.('#scr-listing-market')) {
       root._aioScreenerListingMarket = event.target.value;
+      ctx.themeScope = null; // a theme's members are of one market
       ctx.activeRow = null; ctx.autoInspected = false; // 개편 v2: the inspector restarts on the new market's first row
       if (ctx.whyDrawerNode) ctx.whyDrawerNode.hidden = true;
       ++ctx.runGeneration; ctx.activeResult = null; ctx.activeRows = null; ctx.activePreview = null; ctx.activePreviewKey = null;
+      // The compare set holds one market's rows: switching empties it, and says so when it held something.
+      const dropped = compareSymbols.size;
       selectedSymbols.clear(); compareSymbols.clear(); visibleLimit.value = 12; ctx.readSignature = '';
       for (const id of ['scr-market', 'scr-sector']) { const field = documentRef.getElementById(id); if (field) { field.value = ''; delete field.dataset.aioValues; } }
       ctx.fillControls(); ctx.rerender(); ctx.renderRead();
+      if (dropped) ctx.showCompareNotice?.(`상장 시장을 바꿔 비교에 담은 ${dropped}종목을 비웠습니다. 비교는 한 시장 안에서만 합니다.`);
     } else if (event.target.matches?.('#scr-universe-scope')) {
       if (event.type !== 'change') return true;
       writeUniverseScope(root, event.target.value);
