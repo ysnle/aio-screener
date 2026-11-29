@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2786 - v60.74 - 생산자가 js 표를 정규식으로 읽어 이름 6개가 잘리고 한국어 이름 3개가 앱과 달랐다 (2026-11-30)
+
+- symptom/reproduction: 텔레그램 요약 생산자가 McDonald's, Lowe's, O'Reilly Automotive, Moody's, Casey's, BJ's Wholesale Club의 이름을 아포스트로피에서 잘라 읽어 그 이름으로는 게시글과 종목이 연결되지 않았다. 실적 브리프 생산자는 종목 이름 등록부에 두 번 적힌 키의 첫 값을 써서 NEE·SMR·TLN의 한국어 이름이 앱 화면(마지막 값)과 달랐다.
+- root_cause: 두 생산자가 js/aio-data.js와 js/aio-core.js의 표를 각자 정규식으로 잘라 읽었다. 정규식은 이스케이프된 아포스트로피에서 멈추고, 같은 키가 두 번 있으면 자바스크립트와 반대로 첫 값을 골랐다. 등록부에는 25개 키가 두 번 적혀 있었다.
+- fix: 두 생산자가 scripts/lib/classic-registries.mjs로 표를 평가해서 읽는다. 등록부의 중복 키 25개는 앞쪽 사본을 지웠다(평가한 등록부 553개 항목은 이전과 같다). 등록부를 읽지 못하면 영어 이름으로 조용히 넘어가지 않고 실패한다.
+- violated_rule: 한 사실은 한 곳에서 읽는다
+- prevention: 파이프라인 의미 픽스처가 아포스트로피 이름이 온전히 읽히는지, 중복 키가 마지막 값으로 읽히는지, 등록부에 같은 키가 두 번 적히지 않았는지 확인한다(v60.74).
+- verification/residual: node scripts/ci-pipeline-semantics-check.mjs
+- files: scripts/fetch-telegram-digest.mjs, scripts/fetch-event-briefs.mjs, scripts/lib/classic-registries.mjs, js/aio-core.js, scripts/fixtures/pipeline-semantics/producers.mjs, scripts/ci-event-briefs-check.mjs
+
+## P2785 - v60.74 - 한국·미국 밖 시간대의 브라우저에서 한국 장 상태가 한 시간 어긋남 (2026-11-30)
+
+- symptom/reproduction: 서머타임 전환 주간에 한국·미국이 아닌 시간대(예: 예루살렘)의 브라우저에서, 고전 스크립트의 한국 장 상태 판정이 3월 말 사흘 동안 한 시간 일찍 열리고 닫혔다.
+- root_cause: js/aio-core.js의 DATE_ENGINE과 _getKrxSession이 브라우저 현지 시각에서 한국 시각을 다시 계산했고, 모듈 쪽 시장 달력과 다른 휴장일 표를 따로 들고 있었다.
+- fix: 고전 쪽 달력 엔진과 세션 판정을 지우고, 시장 달력 모듈을 읽는 session-phase.js 한 곳이 미국·한국 장 상태를 정한다. 고전 스크립트는 같은 함수를 전역 이름으로 읽는다.
+- violated_rule: 세션 날짜와 마감은 시장 달력 한 곳이 정한다
+- prevention: ci-market-session-contract-check가 조기 폐장·수능일·서머타임 경계·등록되지 않은 해의 장 상태를 확인하고, ci-architecture-contract-check가 달력 표와 세션 시계의 두 번째 구현을 막는다(v60.74).
+- verification/residual: node scripts/ci-market-session-contract-check.mjs
+- files: src/domain/market/session/session-phase.js, src/app/market-session-globals.js, js/aio-core.js, js/aio-data.js, scripts/ci-market-session-contract-check.mjs, scripts/ci-architecture-contract-check.mjs
+
+## P2784 - v60.74 - 동일가중 격차의 '20거래일'이 행 20개였다 (2026-11-30)
+
+- symptom/reproduction: RSP와 S&P 500 종가 계열에 빠진 날이 있으면, 대형주 대 동일가중 격차가 20거래일이 아닌 더 긴 구간의 수익률 차이를 '20거래일'로 표기했다.
+- root_cause: equalWeightGap(src/domain/market/breadth/equal-weight-gap.js)이 짝지은 행의 순번으로 20개를 세고, 그 사이의 거래소 세션 수를 확인하지 않았다.
+- fix: 시작 행과 끝 행 사이의 미국 세션 수가 요청한 세션 수와 같을 때만 값을 내고, 다르면 값을 내지 않는다.
+- violated_rule: n거래일 수익률은 거래소 세션으로 센다
+- prevention: ci-esm-core-unit-check가 한 세션이 빠진 계열에서 값이 나오지 않는지 확인한다(v60.74).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/breadth/equal-weight-gap.js, scripts/ci-esm-core-unit-check.mjs
 
 ## P2783 - v60.73 - 이미 끊긴 신호로도 유료 AI 분석 요청이 나가고 abort 대기가 남음 (2026-11-29)
 

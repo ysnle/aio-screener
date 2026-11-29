@@ -1,8 +1,8 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-11-29T23:47:00+09:00
+generated_from_build: 2026-11-30T01:16:00+09:00
 auto_refresh: true
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 ---
 
 # AIO Current State
@@ -11,19 +11,19 @@ last_verified: 2026-11-29
 
 ## Application
 
-- Version: `v60.73`
+- Version: `v60.74`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 5,021 lines / 385,729 bytes
+- App shell: 4,959 lines / 380,815 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 5,021 | 385,729 |
-| `js/aio-core.js` | 13,834 | 848,383 |
-| `js/aio-data.js` | 6,219 | 408,093 |
-| `js/aio-ui.js` | 1,053 | 58,974 |
+| `index.html` | 4,959 | 380,815 |
+| `js/aio-core.js` | 10,042 | 615,264 |
+| `js/aio-data.js` | 5,958 | 392,938 |
+| `js/aio-ui.js` | 1,052 | 58,961 |
 | `src/ui/chat/panel.js` | 2,550 | 181,146 |
-| `js/aio-tests.js` | 7,925 | 632,032 |
+| `js/aio-tests.js` | 7,564 | 605,219 |
 | `js/aio-glossary.js` | 424 | 123,796 |
 
 ## Workspace
@@ -31,7 +31,7 @@ last_verified: 2026-11-29
 - Context documents: 84; preflight reads current state once; governance and INDEX are targeted references.
 - Skills: 11; command wrappers: 21; agent profiles: 4.
 - Workflows: 20; CI scripts: 230.
-- Ledgers: latest rule R754; latest postmortem P2783; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
+- Ledgers: latest rule R754; latest postmortem P2786; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

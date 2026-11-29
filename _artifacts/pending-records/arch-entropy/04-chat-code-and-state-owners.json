@@ -1,8 +1,0 @@
-{
-  "note": "채팅 전용 AI 코드는 채팅과 함께 로드, 차트 요청·열린 테마는 쓰는 곳 하나",
-  "changelog": [
-    "구조: 채팅만 쓰는 AI 코드 약 940줄(실패 형식, 시세 근거 행, 요청 기록, 가져온 리서치 검색, 신뢰하지 않는 텍스트 블록, 대화 기록 정책, 행동 권한)을 js/aio-core.js에서 src/ai와 src/app 모듈로 옮겼다. 채팅 패널을 열 때 함께 로드되어 첫 화면 부팅에는 들어가지 않는다. 채팅이 로드되기 전에는 시세 근거가 '사용 불가'로, 대화 기록이 '꺼짐'으로 읽힌다.",
-    "구조: 다른 화면이 기술적 분석에 넘기는 종목(src/ui/components/chart-request.js)과 열린 테마(src/ui/navigation/theme-detail.js selectThemeDetail)는 쓰는 함수가 하나다. 직접 쓰던 7곳을 지웠고 ci-architecture-contract-check가 두 번째 쓰는 곳을 막는다.",
-    "구조: js/의 데이터 표(스크리너 종목, 미국·한국 테마, 한국 종목, 종목 이름 등록부)를 읽는 스크립트는 scripts/lib/classic-registries.mjs 한 곳을 쓴다. 표가 없거나 비면 표 이름과 함께 실패한다."
-  ]
-}
