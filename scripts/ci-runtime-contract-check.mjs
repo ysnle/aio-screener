@@ -422,14 +422,6 @@ const newsControlsProbe = await (async () => {
   return { set, reset, dead: ['filterNewsByCountry', 'filterNewsByTopic', 'filterNewsByTelegramOnly', 'setNewsSortMode'].filter((name) => name in m || bridges.includes(name)) };
 })();
 check('v60.59 the news filter panel owns one state (region, topic, sort) and the old chip/sort handlers and their window names stay removed', newsControlsProbe.set.countryFilter === 'us' && newsControlsProbe.set.topicFilter === 'macro' && newsControlsProbe.set.sortMode === 'score' && newsControlsProbe.reset.countryFilter === 'all' && newsControlsProbe.reset.sortMode === 'score' && newsControlsProbe.dead.length === 0);
-const sectorViewProbe = await (async () => {
-  const { setSectorPerfView } = await import('../src/ui/components/sector-perf-view.js');
-  const cls = () => { const set = new Set(['active']); return { classList: { remove: (c) => set.delete(c), add: (c) => set.add(c) }, on: () => set.has('active') }; };
-  const [a, b] = [cls(), cls()]; const events = []; const root = {};
-  setSectorPerfView('all', b, { root, documentRef: { querySelectorAll: () => [a, b], dispatchEvent: (e) => events.push(e.type) } });
-  return root._sectorPerfView === 'all' && !a.on() && b.on() && events.join() === 'aio:sectorPerfChanged';
-})();
-check('v58.95 the sector bars view toggle sets the shared view, marks one button and asks themes.js to repaint', sectorViewProbe);
 const rrgViewProbe = await (async () => {
   const { setRRGView } = await import('../src/ui/components/rrg-view.js');
   const events = []; const root = {}; const pill = { classList: { add: () => events.push('active') } };

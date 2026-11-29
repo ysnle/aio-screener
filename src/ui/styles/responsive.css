@@ -60,7 +60,7 @@
   background: var(--color-text-primary); border-color: var(--color-text-primary); color: var(--color-background-card); font-weight: 600;
 }
 .page :is(.news-sort-btn, .sector-map-tab, .stock-chart-intervals button, .regime-chart-selectors button):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-#rrg-view-tabs, #sector-perf-view-tabs, #sector-perf-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+#rrg-view-tabs, #sector-perf-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 /* The quadrant count beside those toggles is a reading, not a control: plain text, so it is not mistaken for a fourth button. */
 .regime-kr-participation { margin:24px 0; padding:24px; border:0.5px solid var(--color-border); border-radius:var(--radius-element); font-size:14px; line-height:1.7; background:var(--color-background-surface); color:var(--color-text-primary); }
 /* v57.55 cleanup: one type scale — page 27 · section 18 (.briefing-h2) · card 16 · sub 14. This block used browser h2/h3 sizes (21px). */

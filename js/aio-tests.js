@@ -5871,14 +5871,12 @@
       var audit842 = window.AIO && typeof window.AIO.getUserResearchPipelineAudit === 'function' ? window.AIO.getUserResearchPipelineAudit() : null;
       var ctx842 = window.AIO && typeof window.AIO.buildAIRetrievalContext === 'function' ? String(window.AIO.buildAIRetrievalContext('framework', 'screener', { topK: 2, budgetTokens: 600 }) || '') : '';
       var noFakeUi842 = !document.querySelector('.aio-premium-board') && !document.querySelector('.aio-research-bridge');
-      var report842 = typeof window._aioCreateVisualReport === 'function' && window._aioCreateVisualReport('screener');
-      var canvas842 = document.querySelector('.aio-visual-report[data-report-page="screener"] canvas');
       t842ok = !!(applied842 && audit842 && audit842.sourceKind === 'REFERENCE' && audit842.canPromoteToLive === false &&
         ctx842.indexOf('User supplied research digest') >= 0 && ctx842.indexOf('REFERENCE') >= 0 &&
-        noFakeUi842 && report842 && canvas842 && canvas842.width === 1080);
-      t842detail = JSON.stringify({ applied:!!applied842, audit:audit842, ctx:ctx842.slice(0, 60), noFakeUi:noFakeUi842, report:!!report842, canvas:!!canvas842 });
+        noFakeUi842);
+      t842detail = JSON.stringify({ applied:!!applied842, audit:audit842, ctx:ctx842.slice(0, 60), noFakeUi:noFakeUi842 });
     } catch(e) { t842detail = 'ERR:' + e.message; }
-    _assert('T842 v60.42 user_research_digest_visual_report: data-only digest feeds the reference reader and in-browser PNG report exists', t842ok, t842detail);
+    _assert('T842 v60.42 user_research_digest_visual_report: data-only digest feeds the reference reader', t842ok, t842detail);
 
     // T843: v50.77 Minervini-style UI additions are wired to DOM/render paths.
     var t843ok = false, t843detail = '';
@@ -5886,8 +5884,8 @@
       var signalStrip843 = document.getElementById('signal-mv-strip') || !document.getElementById('score-gauge-val'); // Signal strip retired with the score
       var tickerStrip843 = !document.getElementById('ticker-mv-strip'); // The hidden ticker strip retired
       var ind843 = ['ind-pressure-fill','ind-buyrisk-fill','ind-trend-fill'].every(function(id) { return !document.getElementById(id); }); // SPY indicator strips retired
-      var css843 = Array.from(document.querySelectorAll('style')).some(function(s) {
-        return (s.textContent || '').indexOf('.mv-metric-strip') < 0 && (s.textContent || '').indexOf('.aio-visual-report') >= 0;
+      var css843 = !Array.from(document.querySelectorAll('style')).some(function(s) {
+        return (s.textContent || '').indexOf('.mv-metric-strip') >= 0;
       });
       var screenerHead843 = Array.from(document.querySelectorAll('#page-screener thead th')).some(function(th) {
         return /등급|grade/i.test(th.textContent || '');
@@ -5895,7 +5893,7 @@
       t843ok = !!(signalStrip843 && tickerStrip843 && ind843 && css843 && screenerHead843);
       t843detail = JSON.stringify({ signal:!!signalStrip843, ticker:!!tickerStrip843, indicators:ind843, css:css843, grade:screenerHead843 });
     } catch(e) { t843detail = 'ERR:' + e.message; }
-    _assert('T843 v5077_minervini_ui_contract: signal strip, visual CSS and screener grade column are present; the SPY indicator strips (v57.76) and the ticker strip (v59.01) stay retired', t843ok, t843detail);
+    _assert('T843 v5077_minervini_ui_contract: signal strip and screener grade column are present; the metric-strip CSS, the SPY indicator strips (v57.76) and the ticker strip (v59.01) stay retired', t843ok, t843detail);
 
     // T844: v50.79 runtime/share gate — prompts, digest artifacts, cachebusters, and public-share status share one contract.
     var t844ok = false, t844detail = '';
@@ -5910,7 +5908,6 @@
         share844 && typeof share844.shareable === 'boolean' &&
         deploy844 && deploy844.runtimeContract &&
         !oldCache844 &&
-        typeof window._aioCreateVisualReport === 'function' &&
         typeof (window.AIO && window.AIO.buildAIRetrievalContext) === 'function');
       t844detail = JSON.stringify({ runtime:runtime844 && runtime844.status, share:share844 && share844.status, deploy:deploy844 && deploy844.status, oldCache:oldCache844, scripts:scripts844.length });
     } catch(e) { t844detail = 'ERR:' + e.message; }

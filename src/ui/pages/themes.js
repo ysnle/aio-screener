@@ -193,7 +193,7 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         const unsubscribe = store && subscribeToSlices(store, ['themes', 'screener'], renderNow);
         if (unsubscribe) bag.add(unsubscribe);
         const eventTarget = documentRef || root;
-        ['aio:themesViewChanged', 'aio:rotationDetailLoaded', 'aio:historyLoaded', 'aio:refresh:done', 'aio:liveQuotes', 'aio:sectorPerfChanged', 'aio:colorThemeChanged'].forEach((eventName) => {
+        ['aio:themesViewChanged', 'aio:rotationDetailLoaded', 'aio:historyLoaded', 'aio:refresh:done', 'aio:liveQuotes', 'aio:colorThemeChanged'].forEach((eventName) => {
           eventTarget?.addEventListener?.(eventName, scheduleRender);
           bag.add(() => eventTarget?.removeEventListener?.(eventName, scheduleRender));
         });

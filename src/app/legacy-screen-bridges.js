@@ -1,7 +1,6 @@
 import { renderHomeVix } from '../ui/components/home-vix.js';
 import { renderNewsProgress } from '../ui/components/news-progress.js';
 import { getNewsSurfaceControls } from '../ui/components/news-controls.js';
-import { setSectorPerfView } from '../ui/components/sector-perf-view.js';
 import { setRRGView } from '../ui/components/rrg-view.js';
 import { ensureKrThemeProgressive } from '../ui/components/kr-theme-progressive.js';
 import { renderScreenerFmpStatus } from '../ui/components/screener-fmp-status.js';
@@ -24,8 +23,6 @@ export function installLegacyScreenBridges(root, documentRef) {
   // 뉴스: the filter panel's state, read by the news selection entry points (news.js sets it).
   root.AIO = root.AIO || {};
   root.AIO.getNewsSurfaceControls = getNewsSurfaceControls;
-  // 테마 · 섹터: the 11섹터 / +세부 업종 toggle (themes.js draws the bars).
-  root.setSectorPerfView = (view, el) => setSectorPerfView(view, el, at);
   // 테마 · 섹터: the RRG view pills (themes.js draws the scatter).
   root.setRRGView = (mode, el) => setRRGView(mode, el, at);
   // 테마 · 섹터: the 한국 테마 '테마 더 보기' toggle (initKoreaThemes calls it; idempotent).

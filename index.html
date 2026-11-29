@@ -2432,14 +2432,7 @@ body {
 .aio-public-page-source.is-delayed em { color: var(--color-text-success); }
 .aio-public-page-source.is-reference em,
 .aio-public-page-source.is-unavailable em { color: var(--color-text-warning); }
-/* v50.85: page body redesign — decision -> action -> data -> AI, with dense legacy controls folded */
-.aio-action-hub {
-  margin:0 0 14px;
-  padding:12px;
-  border:0.5px solid rgba(var(--ink-rgb),0.20);
-  border-radius:var(--radius-inner);
-  background:var(--color-background-card);
-}
+/* v50.85: page body redesign — dense legacy controls folded */
 .aio-page-advanced-toggle {
   margin:0 0 12px;
   border:0.5px solid rgba(var(--ink-rgb),0.09);
@@ -2573,10 +2566,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
 
 /* v53.6: ticker 종목 개요 행 (v57.76: the unused .ticker-ov-grid two-column layout rule is removed) */
 /* Buy phase label (Buy Alert / Buy Ready / SEPA style) */
-.aio-visual-report { margin:12px 0 14px; padding:12px; border:0.5px solid var(--color-border); border-radius:var(--radius-inner); background:var(--color-background-card); }
-.aio-visual-report-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
-.aio-visual-report-title { font-size:12px; font-weight:600; color:var(--color-text-primary); }
-.aio-visual-report canvas { width:100%; max-width:540px; border-radius:var(--radius-inner); border:0.5px solid var(--black-a2); background:var(--gold-2); display:block; }
 
 /* ═══════════════════════════════════════════════════════════════════
    v51.27 구조 개편 — 반응형 강화 · 스켈레톤 로더 · 신선도 배지 통일

@@ -7,7 +7,7 @@ import { deriveSignalDecisionFromTradingScore } from '../src/domain/market/signa
 // Execute the production legacy builder against the native presentation.
 const core = readFileSync(new URL('../js/aio-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('window._aioBuildPageDecision = function(pageId) {');
-const end = core.indexOf('\nwindow.AIO_PAGE_ACTION_HUBS', start);
+const end = core.indexOf('\nfunction _aioFoldDensePageControls', start);
 assert.ok(start >= 0 && end > start, 'P1357 production decision builder exists');
 let signal = deriveSignalDecisionFromTradingScore({ score: {
   total: 58, decisionEligible: false, predictiveValidation: 'not-established',

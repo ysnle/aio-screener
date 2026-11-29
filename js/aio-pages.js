@@ -433,9 +433,6 @@ var ALL_RRG_ETFS = RRG_SECTORS.concat(RRG_SUBSECTORS);
 // RRG (rrg.v3, src/domain/themes/rrg.js): RS_Ratio = 100 × (Sector/SPY) / MA(Sector/SPY, 50 sessions)
 //      RS_Momentum = 100 × RS_Ratio / (RS_Ratio 10 sessions earlier, same window)
 
-// 히스토리컬 가격 데이터 저장소 (심볼별)
-var _priceHistory = {};
-
 // calcLiveRS (a wrapper over AIO_ARCH.computeRelativeRotation) is deleted; nothing called it. The themes route
 // reads src/domain/themes/rrg.js through bootstrap (RM-03 item 2).
 
@@ -523,12 +520,10 @@ function calcSectorUpShare(tickers) { // Was calcSectorBreadth — leaders up to
   return total >= Math.max(2, Math.ceil(tickers.length * 0.6)) ? Math.round(above / total * 100) : null;
 }
 
-var _rrgViewMode = 'sectors'; // 'sectors' or 'subsectors' or 'all'
-
 // ═══════════════════════════════════════════════════════════════
 //  SECTOR PERFORMANCE BARS (확장: 11 섹터 + 서브섹터)
 // ═══════════════════════════════════════════════════════════════
-// The 11섹터/+세부 업종 toggle lives in src/ui/components/sector-perf-view.js, the bars in src/ui/pages/themes.js.
+// The RRG view pills (src/ui/components/rrg-view.js) set the bars' scope; the bars are drawn in src/ui/pages/themes.js.
 var _sectorPerfView = 'sectors'; // 'sectors' or 'all'
 
 // 1주 모드 weekly 캐시 (Yahoo Finance range=5d 사용)
@@ -705,21 +700,6 @@ function closeThemeDetail() {
 // The developer-only 세분화 테마 grid and its detail panel (showSubThemeDetail / renderSubThemesGrid) are retired.
 
 // ═══════════════════════════════════════════════════════════════
-//  누적 히스토리 수집 (RS 정밀도 향상)
-// ═══════════════════════════════════════════════════════════════
-function collectPriceHistory() {
-  let ld = window._liveData || {};
-  Object.keys(ld).forEach(function(sym) {
-    var d = ld[sym];
-    if (!d || !d.price) return;
-    if (!_priceHistory[sym]) _priceHistory[sym] = [];
-    _priceHistory[sym].push(d.price);
-    // 최대 100개 유지
-    if (_priceHistory[sym].length > 100) _priceHistory[sym].shift();
-  });
-}
-
-// ═══════════════════════════════════════════════════════════════
 //  세분화 테마 (Sub-Themes) — 시장 핵심 트렌드 & 대장주
 // ═══════════════════════════════════════════════════════════════
 // 각 세분화 테마: 고유 색상, 대장주(리더), 관련 종목, 커스텀 합산
@@ -868,7 +848,6 @@ _aioPageBus.register('html-themes-shown', 'aio:pageShown', function(e) {
 });
 
 _aioPageBus.register('html-themes-live', 'aio:liveQuotes', function() {
-  collectPriceHistory();
   var tp = document.getElementById('page-themes');
   if (tp && tp.classList.contains('active')) {
     document.dispatchEvent(new CustomEvent('aio:themesViewChanged'));

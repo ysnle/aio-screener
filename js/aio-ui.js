@@ -247,20 +247,6 @@ function saveQuota(quota) {
   try { localStorage.setItem('llm_quota', JSON.stringify(quota)); } catch(e) {}
 }
 
-// 실제 usage 토큰 기반 쿼터 정산 refinement.
-//   기존 consumeLLMQuery()는 avgInputTokens/avgOutputTokens 고정 추정치로 미리 차감.
-//   실응답 수신 후 이 함수가 (실제 비용) - (추정 비용) 차이를 quota.costUSD에 가감.
-//   cache_read_input_tokens는 input 단가의 10%로 과금되므로 cache hit 시 큰 절감.
-function _refineQuotaByUsage(modelCfg, totalInputTokens, outputTokens, cacheReadTokens) {
-  if (!modelCfg || typeof modelCfg !== 'object') return;
-  var q = getQuota();
-  q._realInputTokens = (q._realInputTokens || 0) + totalInputTokens;
-  q._realOutputTokens = (q._realOutputTokens || 0) + outputTokens;
-  q._realCacheRead = (q._realCacheRead || 0) + (cacheReadTokens || 0);
-  saveQuota(q);
-  if (typeof updateQuotaBadge === 'function') updateQuotaBadge();
-}
-
 // v20: DOM element cache for performance
 const _domCache = {};
 function cachedEl(id) {

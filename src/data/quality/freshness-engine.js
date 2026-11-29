@@ -1,5 +1,5 @@
 // v59.19 (roadmap 11, layer 2 quality/evidence): the freshness helpers moved out of js/aio-core.js unchanged —
-// FRESHNESS_ENGINE (date normalising, stale checks and the relative-age badge), AIO_Cache (the TTL localStorage cache),
+// FRESHNESS_ENGINE (date normalising, stale checks and the relative-age badge),
 // _aioFeedHealth (RSS/API feed dead-endpoint tracking) and the _lastFetch/_markFetch registry. The classic scripts read
 // them as window globals; src/app/compatibility-globals.js installs them at boot.
 export function installFreshnessEngine(window = globalThis) {
@@ -128,108 +128,6 @@ export function installFreshnessEngine(window = globalThis) {
       oldest: oldest,
       THRESHOLDS: STALE_THRESHOLDS
     };
-  })();
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // 통일된 캐시 레이어 — localStorage 기반, 명시적 TTL + 만료 감지
-  // ─────────────────────────────────────────────────────────────────────────
-  // 철학:
-  //   - 모든 localStorage 캐시는 이 API 경유 (난립 방지)
-  //   - TTL 초과 시 자동 만료 (get 반환 null)
-  //   - 용량 초과 시 LRU-like 정리 (오래된 항목 자동 삭제)
-  // ═══════════════════════════════════════════════════════════════════════════
-  window.AIO_Cache = (function() {
-    var PREFIX = '_aioCache:';
-    var DEFAULT_TTL = 60 * 60 * 1000; // 1시간
-
-    function _key(k) { return PREFIX + k; }
-
-    function get(k) {
-      try {
-        var raw = localStorage.getItem(_key(k));
-        if (!raw) return null;
-        var obj = JSON.parse(raw);
-        if (!obj || !obj.v) return null;
-        if (obj.exp && Date.now() > obj.exp) {
-          localStorage.removeItem(_key(k));
-          return null;
-        }
-        return obj.v;
-      } catch(_) { return null; }
-    }
-
-    function set(k, v, ttlMs) {
-      try {
-        var ttl = typeof ttlMs === 'number' ? ttlMs : DEFAULT_TTL;
-        var obj = { v: v, exp: Date.now() + ttl, set: Date.now() };
-        localStorage.setItem(_key(k), JSON.stringify(obj));
-        return true;
-      } catch(e) {
-        // QuotaExceededError — LRU-like 정리 후 재시도
-        if (e && e.name && e.name.indexOf('Quota') !== -1) {
-          _prune();
-          try {
-            localStorage.setItem(_key(k), JSON.stringify({ v: v, exp: Date.now() + (ttlMs || DEFAULT_TTL), set: Date.now() }));
-            return true;
-          } catch(_) { return false; }
-        }
-        return false;
-      }
-    }
-
-    function del(k) { try { localStorage.removeItem(_key(k)); } catch(_){} }
-
-    function _prune() {
-      // 만료된 항목 먼저 정리 → 여전히 꽉 차면 오래된 20% 제거
-      var now = Date.now();
-      var entries = [];
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (!key || key.indexOf(PREFIX) !== 0) continue;
-        try {
-          var obj = JSON.parse(localStorage.getItem(key));
-          if (obj && obj.exp && now > obj.exp) {
-            localStorage.removeItem(key); i--;
-          } else if (obj) {
-            entries.push({ key: key, set: obj.set || 0 });
-          }
-        } catch(_) { localStorage.removeItem(key); i--; }
-      }
-      if (entries.length > 10) {
-        entries.sort(function(a, b) { return a.set - b.set; });
-        var toRemove = Math.ceil(entries.length * 0.2);
-        for (var j = 0; j < toRemove; j++) localStorage.removeItem(entries[j].key);
-      }
-    }
-
-    function stats() {
-      var count = 0, totalBytes = 0, expired = 0;
-      var now = Date.now();
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (!key || key.indexOf(PREFIX) !== 0) continue;
-        count++;
-        var val = localStorage.getItem(key);
-        totalBytes += (val || '').length + key.length;
-        try {
-          var obj = JSON.parse(val);
-          if (obj && obj.exp && now > obj.exp) expired++;
-        } catch(_){}
-      }
-      return { count: count, bytes: totalBytes, kb: Math.round(totalBytes / 1024), expired: expired };
-    }
-
-    function clear() {
-      var keys = [];
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf(PREFIX) === 0) keys.push(k);
-      }
-      keys.forEach(function(k) { localStorage.removeItem(k); });
-      return keys.length;
-    }
-
-    return { get: get, set: set, del: del, stats: stats, clear: clear, prune: _prune };
   })();
 
   // ═══════════════════════════════════════════════════════════════════════════

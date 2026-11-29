@@ -943,10 +943,6 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
         var _totalInput = _inp;
         var _hitRate = _totalInput > 0 ? Math.round(_cacheR / _totalInput * 100) : 0;
         console.log('[AIO] usage: input=' + _inp + ' / cache_read=' + _cacheR + ' / cache_create=' + _cacheC + ' / output=' + _out + ' / cache-hit=' + _hitRate + '%');
-        // 실제 토큰 기반 비용 계산 (modelCfg.inputCostPer1M / outputCostPer1M 필드 존재 시)
-        if (typeof _refineQuotaByUsage === 'function') {
-          try { _refineQuotaByUsage(modelCfg, _totalInput, _out, _cacheR); } catch(e) {}
-        }
         // 누적 비용 추적 (AIO.getApiUsage() 조회 가능)
         try {
           if (typeof window._aioTrackApiUsage === 'function') {

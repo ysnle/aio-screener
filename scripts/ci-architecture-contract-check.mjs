@@ -67,6 +67,13 @@ const forbiddenByLayer = {
     'src/domain/a.js': "import './b.js';", 'src/domain/b.js': "import './c.js';", 'src/domain/c.js': "import './a.js';\nconst lazy = () => import('./b.js');"
   }));
   if (loop.length !== 1 || loop[0].length !== 3) fail(`v60.73 cycle rule negative control: ${JSON.stringify(loop)}`);
+  // v60.73: one median. Sixteen files each sorted and halved a list themselves and disagreed on an empty one (null or
+  // NaN); the body now lives only in src/domain/shared/number.js (theme-medians.js adds the finite filter and floor).
+  const MEDIAN_BODY = /\.length % 2 \? \w+\[\w+\] : \(/;
+  const MEDIAN_OWNER = 'src/domain/shared/number.js';
+  const copies = graph.files.filter((file) => file !== MEDIAN_OWNER && MEDIAN_BODY.test(read(file)));
+  if (copies.length) fail(`v60.73 local median body — import median from ${MEDIAN_OWNER}: ${copies.join(', ')}`);
+  if (!MEDIAN_BODY.test(read(MEDIAN_OWNER)) || !MEDIAN_BODY.test('return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;')) fail('v60.73 median rule no longer matches the owner or its negative control');
 }
 for (const [layer, patterns] of Object.entries(forbiddenByLayer)) {
   const dir = path.join(root, 'src', layer);
@@ -371,7 +378,7 @@ const indexHtmlSource = read('index.html');
 // and quietly weaken the assertions below).
 // P1133/R620: showThemeDetail/closeThemeDetail/showSubThemeDetail moved with block D to js/aio-pages.js.
 const showThemeDetailSource = pagesSource.slice(pagesSource.indexOf('function showThemeDetail'), pagesSource.indexOf('function closeThemeDetail'));
-const closeThemeDetailSource = pagesSource.slice(pagesSource.indexOf('function closeThemeDetail'), pagesSource.indexOf('function collectPriceHistory')); // v58.76: showSubThemeDetail retired
+const closeThemeDetailSource = pagesSource.slice(pagesSource.indexOf('function closeThemeDetail'), pagesSource.indexOf('var SUB_THEMES')); // v58.76: showSubThemeDetail retired
 if (showThemeDetailSource.includes("container.style.display = 'block'") || showThemeDetailSource.includes("container.dataset.currentTheme = themeId") || closeThemeDetailSource.includes("p.style.display = 'none'")) fail('legacy theme detail panel writer returned after P818 cutover');
 if (!showThemeDetailSource.includes('themesPageActive') || !showThemeDetailSource.includes("window.showPage('theme-detail')")) fail('ticker-to-theme detail bridge does not route when the owning themes page is inactive');
 if (!coreSource.includes('nativeThemeDetailMounted') || !themesPageSource.includes('pendingThemeId') || !themesPageSource.includes('queueMicrotask(() => requestThemeDetail(pendingThemeId))')) fail('theme-detail lazy-mount pending handoff contract missing');

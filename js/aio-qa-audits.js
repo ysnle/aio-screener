@@ -3397,7 +3397,6 @@ window.AIO.getDataPipelineAudit = function() {
         fetchViaProxy: exists('fetchViaProxy'),
         proxyRegistrySize: (typeof _PROXY_REGISTRY !== 'undefined' && _PROXY_REGISTRY.list) ? _PROXY_REGISTRY.list.length : null,
         proxyActiveCount: (typeof _PROXY_REGISTRY !== 'undefined' && typeof _PROXY_REGISTRY.getActive === 'function') ? _PROXY_REGISTRY.getActive().length : null,
-        cache: window.AIO_Cache && typeof window.AIO_Cache.stats === 'function' ? window.AIO_Cache.stats() : null,
         feedHealth: window._aioFeedHealth && typeof window._aioFeedHealth.stats === 'function' ? window._aioFeedHealth.stats() : null
       },
       scheduler: schedulerSummary(),

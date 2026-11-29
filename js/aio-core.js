@@ -2964,7 +2964,6 @@ window._aioCloseThemeDetailPanel = function() {
 // The 대화 기록 overlay handlers (_aioChatHistoryClear/_aioChatHistoryClose/_aioChatHistoryToggle,
 // _aioToggleWhiteSpace) left with the unreachable overlay (js/aio-workspace.js).
 window._aioFetchAllNewsForce = function() {
-  if (typeof window.isFetching !== 'undefined') window.isFetching = false;
   if (typeof window.fetchAllNews === 'function') window.fetchAllNews(true);
 };
 window._aioReload = function() { window.location.reload(); };
@@ -3199,13 +3198,6 @@ window.AIO.getEventClaimState = function(eventId, nowTs) {
     reason: expired ? 'historical context only; refresh event and market reaction before current action' : aging ? 'aging context; confirm with current market reaction' : 'within claim window'
   };
 };
-
-function _aioDecisionEsc(v) {
-  return String(v == null ? '' : v)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function _aioDecisionNum(v, digits) {
   var n = Number(v);
@@ -3782,163 +3774,13 @@ window._aioBuildPageDecision = function(pageId) {
   };
 };
 
-window.AIO_PAGE_ACTION_HUBS = {
-  home: {
-    title:'시장 Cockpit',
-    subtitle:'시장 국면, 리스크, 주도 흐름을 한 화면에서 교차 확인합니다.',
-    cards:[['핵심 지표','SPX·VIX·F&G·금리·주도 섹터'],['운용 포인트','포지션 크기와 신규 매수 가능 여부 확인'],['AI 분석','시장 요약과 리스크 3가지를 분석']],
-    links:[['시장 환경','signal'],['브리핑','briefing'],['뉴스','market-news']]
-  },
-  signal: {
-    title:'시장 환경 참고',
-    subtitle:'직전 미국장 종가의 환경 점수와 구성 지표·결측을 함께 확인합니다.',
-    cards:[['핵심 지표','환경 점수, VIX, breadth, 추세'],['확인 항목','입력별 기준일과 근거 범위 비교'],['상세 도구','이벤트·위험 지표를 별도로 확인']],
-    links:[['스크리너','screener'],['기술적 분석','charts'],['AI 분석','ai']]
-  },
-  breadth: {
-    title:'시장 폭 판단',
-    subtitle:'5/20/50일선 참여율로 지수 상승의 폭과 지속성을 검증합니다.',
-    cards:[['핵심 지표','5일·20일·50일선 위 종목 비율'],['운용 포인트','상승 확산인지 대형주 편중인지 확인'],['신뢰도','SNAPSHOT이면 결론 강도를 낮춤']],
-    links:[['시그널','signal'],['투자 심리','sentiment'],['AI 분석','ai']]
-  },
-  sentiment: {
-    title:'심리 결론',
-    subtitle:'F&G, VIX, AAII, Put/Call을 하나의 위험 온도로 읽습니다.',
-    cards:[['핵심 지표','F&G, VIX, AAII, Put/Call'],['운용 포인트','과열/공포 신호를 진입 강도와 헤지에 반영'],['신뢰도','정적 심리 지표는 참고 라벨을 확인']],
-    links:[['시장 폭','breadth'],['시그널','signal'],['AI 분석','ai']]
-  },
-  briefing: {
-    title:'오늘 브리핑',
-    subtitle:'시장 요약, 운용 포인트, 핵심 뉴스, 확인 필요 이벤트를 분리합니다.',
-    cards:[['핵심 지표','시장 국면, 핵심 뉴스, 확인 필요 이벤트'],['운용 포인트','포지션 영향이 큰 이슈만 추적'],['AI 분석','내 포트폴리오 영향 분석']],
-    links:[['시장 뉴스','market-news'],['홈','home'],['AI 분석','ai']]
-  },
-  'market-news': {
-    title:'뉴스 인텔리전스',
-    subtitle:'Top 뉴스와 시장 영향은 상단, 필터는 분석 목적에 맞게 직접 조정합니다.',
-    cards:[['핵심 지표','Top 5 뉴스, 24h 건수, 리스크 뉴스'],['운용 포인트','시장/섹터/보유 종목 영향만 선별'],['상세 도구','소스 상태와 원문 목록은 상세에서 확인']],
-    links:[['브리핑','briefing'],['매크로','macro'],['AI 분석','ai']]
-  },
-  technical: {
-    title:'차트 거래 계획',
-    subtitle:'차트 설명보다 진입, 무효화, 손절, 기간, 신뢰도를 먼저 봅니다.',
-    cards:[['핵심 지표','가격 위치, RSI/MACD, 거래량, 주요 이평선'],['운용 포인트','진입 가능/대기/축소 조건 정리'],['AI 분석','현재 차트로 매매 계획 생성']],
-    links:[['티커 상세','ticker'],['스크리너','screener'],['AI 분석','ai']]
-  },
-  screener: {
-    title:'후보 발굴 화면',
-    subtitle:'랭크, 팩터, 결측, 후속 분석 경로를 같은 화면에서 연결합니다.',
-    cards:[['핵심 지표','랭크, 강한 팩터, 약한 팩터, 결측'],['운용 포인트','후보 선택 -> 티커 분석 -> 포트폴리오 반영'],['AI 분석','후보군 분산 재랭킹']],
-    links:[['티커 분석','ticker'],['포트폴리오','portfolio'],['AI 분석','ai']]
-  },
-  ticker: {
-    title:'종목 Cockpit',
-    subtitle:'기술, 재무, 뉴스, 포트 보유 여부, AI 분석을 한 흐름으로 연결합니다.',
-    cards:[['핵심 지표','시세, 추세, 재무, 뉴스, 보유 여부'],['운용 포인트','매수/관망/축소 판단 전 결측 데이터 확인'],['AI 분석','현재 종목 17관점 분석']],
-    links:[['기업 분석','fundamental'],['기술적 분석','charts'],['AI 분석','ai']]
-  },
-  portfolio: {
-    title:'포트폴리오 위험 관리',
-    subtitle:'추가/수정 후 가격, 집중도, 손실 위험, 보유 추세를 함께 확인합니다.',
-    cards:[['핵심 지표','비중, P/L, VaR, 집중도, 보유 추세'],['운용 포인트','미확인 티커와 가격 fallback 정리'],['AI 분석','리밸런싱 후보와 헤지 전략']],
-    links:[['스크리너','screener'],['티커 상세','ticker'],['AI 분석','ai']]
-  },
-  themes: {
-    title:'테마 회전 지도',
-    subtitle:'강한 테마, 약한 테마, 리더 후보, 리스크를 분리해서 봅니다.',
-    cards:[['핵심 지표','상대강도, 모멘텀, 리더 종목'],['운용 포인트','테마 강도와 후보/리스크 동시 확인'],['AI 분석','테마별 대장주와 후발주 비교']],
-    links:[['테마 상세','theme-detail'],['스크리너','screener'],['AI 분석','ai']]
-  },
-  'theme-detail': {
-    title:'테마 상세',
-    subtitle:'리더, 후보, 리스크, 스크리너 진입점을 한 화면에서 확인합니다.',
-    cards:[['핵심 지표','리더/후보/리스크/촉매'],['운용 포인트','대장주와 후발주를 나눠 검토'],['AI 분석','이 테마가 꺾이는 조건']],
-    links:[['테마','themes'],['스크리너','screener'],['AI 분석','ai']]
-  },
-  macro: {
-    title:'거시 판단',
-    subtitle:'정책, 물가, 고용, 이벤트가 오늘 시장에 주는 압력을 먼저 봅니다.',
-    cards:[['핵심 지표','FOMC 결과, 금리, 달러, 유가, 고용/물가'],['운용 포인트','다음 체크포인트와 시장 반응 분리'],['AI 분석','FOMC/이란/유가 포지션 영향']],
-    links:[['금리와 환율','fxbond'],['브리핑','briefing'],['AI 분석','ai']]
-  },
-  fxbond: {
-    title:'FX·Rates·Credit',
-    subtitle:'달러, 금리곡선, 크레딧, 원유를 설명문보다 지표 중심으로 읽습니다.',
-    cards:[['핵심 지표','DXY, 2Y/10Y, HYG, WTI, USD/KRW'],['운용 포인트','달러·금리·유가가 동시에 위험선호인지 확인'],['상세 도구','인과 설명은 상세에서 확인']],
-    links:[['매크로','macro'],['시장 뉴스','market-news'],['AI 분석','ai']]
-  },
-  fundamental: {
-    title:'기업 분석 17관점',
-    subtitle:'검색 전 데이터 가용성을 확인하고, 수집된 정보만 분석합니다.',
-    cards:[['핵심 지표','프로필, 재무, 경영진, 제품, 뉴스, 밸류'],['운용 포인트','티커 검색 후 결측 매트릭스 확인'],['AI 분석','수집 데이터 기준 17관점 보고서 생성']],
-    links:[['티커 상세','ticker'],['포트폴리오','portfolio'],['AI 분석','ai']]
-  },
-  principles: {
-    title:'시장 원리 학습',
-    subtitle:'구조적 참고 콘텐츠를 Tree·Graph·Path로 탐색합니다.',
-    cards:[['핵심 축','금리, AI workload, 메모리, 전력'],['운용 포인트','출처와 검토일을 먼저 확인'],['주의','현재 가격·목표가·매매 신호를 제공하지 않음']],
-    links:[['금리와 환율','fxbond'],['테마와 섹터','themes'],['도움말','guide']]
-  },
-  // KR 전용 5페이지 액션 허브 제거 — 통합 섹션은 themes/macro/technical 허브를 따름
-  guide: {
-    title:'설정/레퍼런스',
-    subtitle:'기본 화면이 아니라 필요할 때 찾아보는 참고/아카이브입니다.',
-    cards:[['핵심 지표','설정, API, 사용법'],['운용 포인트','막힌 기능만 검색해서 확인'],['주의','투자 판단 화면과 분리']],
-    links:[['홈','home'],['AI 분석','ai']]
-  }
-};
-
-// MF-05: masters is a reference-only route until verified SEC artifacts exist.
-window.AIO_PAGE_ACTION_HUBS.masters = {
-  title:'대가의 공개 포트폴리오',
-  subtitle:'SEC 13F 신고주체·원본·분기 비교를 먼저 확인하고, 검증 전에는 holdings를 비워 둡니다.',
-  cards:[['핵심 범위','분기 말 보고 보유, 신고주체, 원본 filing'],['데이터 경계','13F는 전체 자산·현재 보유·공매도·현금을 뜻하지 않음'],['검증 순서','SEC 원본 → CIK → XML → shares 비교 → action 분류']],
-  links:[['개념·분석','principles'],['도움말','guide']]
-};
-// 산업 지도는 교육용 reference-connected 화면이다. 내부 research
-// packet의 DESIGN_ONLY 상태는 evidence review 전 current claim 승격을 막는다.
-window.AIO_PAGE_ACTION_HUBS.atlas = {
-  title:'산업 지도',
-  subtitle:'기초 원리·산업 가치사슬·근거 자료를 순서대로 탐색합니다.',
-  cards:[['현재 범위','교육용 reference-connected 지식 지도'],['Telegram','키워드·프레임워크·출처 발견용'],['현재 주장 승격','1차 출처 + evidence ledger + review gate 필요']],
-  links:[['개념·분석','principles'],['대가 보유 종목','masters']]
-};
-
-function _aioRenderPageActionHub(pageId) {
-  // 과도한 설명 카드 제거 — action hub 미렌더
-  var page = document.getElementById('page-' + pageId);
-  if (!page) return null;
-  var old = page.querySelector('.aio-action-hub[data-aio-hub-page="' + pageId + '"]');
-  if (old) old.remove();
-  return null;
-}
-
 function _aioFoldDensePageControls(pageId) {
   var page = document.getElementById('page-' + pageId);
   if (!page || page.querySelector('.aio-page-advanced-toggle[data-fold-page="' + pageId + '"]')) return;
   // ID 기반 직접 지정 — 텍스트/인라인 스타일 의존 제거
   var selectors = [];
+  // Only 뉴스 folds anything; primary panels may declare data-aio-fold="never" and are skipped.
   if (pageId === 'market-news') selectors = ['#news-source-guide', '#news-progress-wrap'];
-  // The screener backtest panel is the primary native IC view inside its own named tab
-  // . Folding it into a closed <details> was the pre-P1443 legacy text-log policy — the
-  // legacy text log no longer exists, so the screener folds nothing. New primary panels may
-  // also declare data-aio-fold="never"; this fold skips such nodes defensively.
-  if (pageId === 'screener') selectors = [];
-  // Restore a screen state where a previous-fold contract already tucked the panel into
-  // a closed <details> — the panel goes back to its document position and the stale toggle goes.
-  var legacyFold = page.querySelector('.aio-page-advanced-toggle[data-fold-page="screener"]');
-  if (legacyFold) {
-    var foldedPanel = page.querySelector('#screener-backtest-panel');
-    if (foldedPanel && legacyFold.parentNode) {
-      foldedPanel.classList.remove('aio-page-dense-folded');
-      legacyFold.parentNode.insertBefore(foldedPanel, legacyFold);
-    }
-    legacyFold.remove();
-  }
-  // Signal lockout is a hidden legacy sink, not a collapsible default-route section.
-  if (pageId === 'signal') selectors = [];
-  if (pageId === 'fxbond') selectors = ['.insight-box.box-collapsed'];
-  if (pageId === 'guide') selectors = ['.insight-box.box-collapsed'];
   var nodes = [];
   selectors.forEach(function(sel) {
     try {
@@ -3953,9 +3795,7 @@ function _aioFoldDensePageControls(pageId) {
   var details = document.createElement('details');
   details.className = 'aio-page-advanced-toggle';
   details.setAttribute('data-fold-page', pageId);
-  var label = pageId === 'market-news' ? '소스 안내·상태'
-    : pageId === 'screener' ? '팩터 검증 텍스트 로그'
-    : '참고/상세 내용';
+  var label = pageId === 'market-news' ? '소스 안내·상태' : '참고/상세 내용';
   details.innerHTML = '<summary>' + label + '</summary><div class="aio-page-advanced-body"></div>';
   var body = details.querySelector('.aio-page-advanced-body');
   // 접힌 섹션의 anchor: 첫 번째 노드의 다음 형제 앞에 삽입
@@ -3963,7 +3803,7 @@ function _aioFoldDensePageControls(pageId) {
   if (firstNode && firstNode.parentNode) {
     firstNode.parentNode.insertBefore(details, firstNode);
   } else {
-    var anchor = page.querySelector('.aio-action-hub') || page.firstElementChild;
+    var anchor = page.firstElementChild;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(details, anchor.nextSibling);
   }
   nodes.forEach(function(node) {
@@ -3975,7 +3815,6 @@ function _aioFoldDensePageControls(pageId) {
 window._aioApplyPageBodyRedesign = function(pageId) {
   pageId = String(pageId || '').replace(/^page-/, '');
   if (!pageId) return;
-  try { _aioRenderPageActionHub(pageId); } catch(_) {}
   try { _aioFoldDensePageControls(pageId); } catch(_) {}
 };
 
@@ -4963,155 +4802,6 @@ window.AIO.getPageEvidenceCurrentnessAudit = function() {
     marketRevisionCount: Object.keys(marketRevisionSet).length,
     rows: rows
   };
-};
-
-function _aioVisualReportModel(pageId) {
-  pageId = String(pageId || 'home').replace(/^page-/, '');
-  var d = (typeof window._aioBuildPageDecision === 'function') ? window._aioBuildPageDecision(pageId) : null;
-  var modules = window.AIO_USER_RESEARCH_PAGE_MODULES || {};
-  var mod = modules[pageId] || {};
-  var cards = Array.isArray(mod.cards) ? mod.cards.slice(0, 2) : [];
-  return {
-    pageId: pageId,
-    title: d ? d.title : 'AIO Report',
-    decision: d ? d.decision : '현재 판단 확인',
-    action: d ? d.action : '상단 판단을 먼저 확인',
-    reasons: d && Array.isArray(d.reasons) ? d.reasons.slice(0, 3) : [],
-    sourceKind: d ? d.sourceKind : 'SNAPSHOT',
-    asOf: d ? d.asOf : '',
-    confidence: d ? d.confidence : '',
-    references: cards.map(function(c) { return c.title || c.id || ''; }).filter(Boolean)
-  };
-}
-
-function _aioWrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-  var words = String(text || '').split(/\s+/);
-  var line = '';
-  var lines = 0;
-  for (var i = 0; i < words.length; i++) {
-    var test = line ? line + ' ' + words[i] : words[i];
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, y);
-      y += lineHeight;
-      lines++;
-      line = words[i];
-      if (maxLines && lines >= maxLines) return y;
-    } else {
-      line = test;
-    }
-  }
-  if (line && (!maxLines || lines < maxLines)) {
-    ctx.fillText(line, x, y);
-    y += lineHeight;
-  }
-  return y;
-}
-
-function _aioDrawVisualReportCanvas(canvas, model) {
-  if (!canvas || !canvas.getContext) return false;
-  var ctx = canvas.getContext('2d');
-  canvas.width = 1080;
-  canvas.height = 1350;
-  ctx.fillStyle = '#0d1520';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#111927';
-  ctx.fillRect(48, 48, 984, 1254);
-  ctx.strokeStyle = 'rgba(76,204,230,0.35)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, 984, 1254);
-
-  ctx.fillStyle = '#4ccce6';
-  ctx.font = '700 30px Inter, Arial, sans-serif';
-  ctx.fillText('AIO SCREENER', 86, 112);
-  ctx.fillStyle = '#5eb1ef';
-  ctx.font = '22px Inter, Arial, sans-serif';
-  ctx.fillText(model.pageId + ', ' + model.sourceKind + ', ' + model.asOf, 86, 152);
-
-  ctx.fillStyle = '#f4faff';
-  ctx.font = '900 54px Inter, Arial, sans-serif';
-  _aioWrapCanvasText(ctx, model.decision, 86, 255, 900, 66, 3);
-
-  ctx.fillStyle = '#111927';
-  ctx.fillRect(86, 356, 908, 120);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.strokeRect(86, 356, 908, 120);
-  ctx.fillStyle = '#3dd68c';
-  ctx.font = '800 24px Inter, Arial, sans-serif';
-  ctx.fillText('TODAY ACTION', 112, 398);
-  ctx.fillStyle = '#d5efff';
-  ctx.font = '28px Inter, Arial, sans-serif';
-  _aioWrapCanvasText(ctx, model.action, 112, 440, 850, 36, 2);
-
-  ctx.fillStyle = '#4ccce6';
-  ctx.font = '800 26px Inter, Arial, sans-serif';
-  ctx.fillText('WHY IT MATTERS', 86, 550);
-  ctx.font = '25px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#d5efff';
-  var y = 600;
-  (model.reasons || []).forEach(function(r, idx) {
-    ctx.fillStyle = idx === 0 ? '#3dd68c' : '#d5efff';
-    ctx.fillText(String(idx + 1) + '.', 100, y);
-    ctx.fillStyle = '#d5efff';
-    y = _aioWrapCanvasText(ctx, r, 145, y, 820, 34, 2) + 18;
-  });
-
-  if (model.references && model.references.length) {
-    ctx.fillStyle = '#ffa057';
-    ctx.font = '800 24px Inter, Arial, sans-serif';
-    ctx.fillText('REFERENCE FRAMEWORKS', 86, 895);
-    ctx.fillStyle = '#acd8fc';
-    ctx.font = '22px Inter, Arial, sans-serif';
-    var ry = 935;
-    model.references.forEach(function(r) {
-      ry = _aioWrapCanvasText(ctx, '- ' + r, 110, ry, 840, 30, 1) + 10;
-    });
-  }
-
-  ctx.fillStyle = '#111927';
-  ctx.fillRect(86, 1160, 908, 82);
-  ctx.fillStyle = '#5eb1ef';
-  ctx.font = '22px Inter, Arial, sans-serif';
-  ctx.fillText('sourceKind: ' + model.sourceKind + '   confidence: ' + model.confidence, 112, 1208);
-  ctx.fillText('Investment aid only. Verify live data before trading.', 112, 1238);
-  return true;
-}
-
-window._aioCreateVisualReport = function(pageId) {
-  pageId = String(pageId || ((document.querySelector('.page.active') || {}).id || 'home')).replace(/^page-/, '');
-  var page = document.getElementById('page-' + pageId) || document.querySelector('.page.active');
-  if (!page) return false;
-  var old = page.querySelector('.aio-visual-report[data-report-page="' + pageId + '"]');
-  if (old) old.remove();
-  var id = 'aio-visual-report-' + pageId;
-  var html = '<section class="aio-visual-report" data-report-page="' + _aioDecisionEsc(pageId) + '">'
-    + '<div class="aio-visual-report-head"><div class="aio-visual-report-title">AI 시각 리포트 카드</div>'
-    + '<div><button type="button" class="aio-ai-context-btn" data-action="_aioDownloadVisualReport" data-arg="' + _aioDecisionEsc(pageId) + '">PNG 다운로드</button></div></div>'
-    + '<canvas id="' + _aioDecisionEsc(id) + '" aria-label="AIO visual report"></canvas>'
-    + '</section>';
-  var anchor = page.firstElementChild;
-  if (anchor) anchor.insertAdjacentHTML('afterend', html);
-  else page.insertAdjacentHTML('afterbegin', html);
-  var canvas = document.getElementById(id);
-  var ok = _aioDrawVisualReportCanvas(canvas, _aioVisualReportModel(pageId));
-  try { if (canvas && canvas.scrollIntoView) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(_) {}
-  return ok;
-};
-
-window._aioDownloadVisualReport = function(pageId) {
-  pageId = String(pageId || 'home').replace(/^page-/, '');
-  var canvas = document.getElementById('aio-visual-report-' + pageId);
-  if (!canvas) {
-    window._aioCreateVisualReport(pageId);
-    canvas = document.getElementById('aio-visual-report-' + pageId);
-  }
-  if (!canvas || !canvas.toDataURL) return false;
-  var a = document.createElement('a');
-  a.href = canvas.toDataURL('image/png');
-  a.download = 'aio-report-' + pageId + '-' + new Date().toISOString().slice(0, 10) + '.png';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  return true;
 };
 
 window._aioRefreshAllPageSurfaces = function() {
@@ -8370,11 +8060,6 @@ window.AIO.getRuntimeContractAudit = function() {
       .filter(Boolean);
   } catch(_) {}
 
-  function requireFn(name, owner) {
-    var ok = typeof window[name] === 'function';
-    if (!ok) failures.push((owner || 'runtime') + ' callable missing: ' + name);
-    return ok;
-  }
   function requireAioFn(name, owner) {
     var ok = !!(window.AIO && typeof window.AIO[name] === 'function');
     if (!ok) failures.push((owner || 'AIO') + ' method missing: AIO.' + name + '()');
@@ -8393,8 +8078,6 @@ window.AIO.getRuntimeContractAudit = function() {
     warnings.push('expected five versioned aio JS scripts; found ' + jsScripts.length);
   }
 
-  requireFn('_aioCreateVisualReport', 'AI visual report');
-  requireFn('_aioDownloadVisualReport', 'AI visual report');
   requireAioFn('buildAIRetrievalContext', 'AI imported research');
   requireAioFn('applyUserResearchDigestPayload', 'research digest');
   requireAioFn('loadUserResearchDigest', 'research digest');

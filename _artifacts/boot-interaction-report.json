@@ -1,8 +1,8 @@
 {
   "schemaVersion": "aio-boot-performance-evidence.v1",
-  "observedAt": "2026-11-29T11:54:04.089Z",
+  "observedAt": "2026-11-29T12:27:47.717Z",
   "appRevision": "v60.72",
-  "gitHead": "106c2677634e050e1e42d83deac03bdc187996f9",
+  "gitHead": "bdc892b34a914637d4ac82f93f651e38e0f6c895",
   "gitClean": false,
   "environment": {
     "browser": "chromium",
@@ -16,91 +16,92 @@
   "targetStatus": "TARGET_MISS",
   "targetPolicy": "report-not-blocking",
   "targetFailures": [
-    "max long task 289 > 200",
-    "decoded same-origin JS 2.65MB > 1.5MB"
+    "max long task 509 > 200",
+    "total long task 1223 > 1000",
+    "decoded same-origin JS 2.64MB > 1.5MB"
   ],
   "metrics": {
-    "fcpMs": 896,
-    "dclMs": 351,
-    "loadMs": 358,
-    "maxLongTaskMs": 289,
-    "totalLongTaskMs": 889,
-    "longTaskCount": 6,
+    "fcpMs": 912,
+    "dclMs": 348,
+    "loadMs": 355,
+    "maxLongTaskMs": 509,
+    "totalLongTaskMs": 1223,
+    "longTaskCount": 7,
     "longTaskObservationWindowMs": 2000,
-    "domNodes": 3995,
+    "domNodes": 4001,
     "activeRouteDomNodes": 1769,
     "scenarioDepthDeferred": true,
     "scenarioStateLoaded": true,
     "activePage": "page-signal",
     "bootStatusPresent": false,
-    "decodedJsBytes": 2782367,
+    "decodedJsBytes": 2766135,
     "sameOriginScripts": 171,
     "crossOriginScripts": 1,
     "resourceEntries": 234,
     "jsByKind": {
-      "esmBoot": 1354415,
-      "classicBoot": 959406,
+      "esmBoot": 1352406,
+      "classicBoot": 945681,
       "aiPanelBeforeUse": 0,
-      "postBootLazy": 468546
+      "postBootLazy": 468048
     },
     "aiPanelRequestsBeforeUse": [],
     "largestLazyFiles": [
       {
-        "path": "src/chunks/chunk-72U7GWB4.js",
+        "path": "src/chunks/chunk-CB5EKO3X.js",
         "bytes": 74935,
-        "startMs": 553
+        "startMs": 856
       },
       {
-        "path": "src/chunks/market-regime-M662PIQY.js",
+        "path": "src/chunks/market-regime-ZH5JL5PN.js",
         "bytes": 42541,
-        "startMs": 2432
+        "startMs": 2969
       },
       {
-        "path": "src/chunks/legacy-screen-bridges-7KZI2LWB.js",
-        "bytes": 26054,
-        "startMs": 233
+        "path": "src/chunks/legacy-screen-bridges-QTVSAQIE.js",
+        "bytes": 25702,
+        "startMs": 237
       },
       {
-        "path": "src/chunks/analysis-JLOT2VCY.js",
+        "path": "src/chunks/analysis-ZH35RX6W.js",
         "bytes": 20383,
-        "startMs": 339
+        "startMs": 336
       },
       {
-        "path": "src/chunks/chunk-7PGBR6UM.js",
+        "path": "src/chunks/chunk-3GMPM77O.js",
         "bytes": 20294,
-        "startMs": 553
+        "startMs": 856
       },
       {
-        "path": "src/chunks/session-lean-5TTA3Y3I.js",
+        "path": "src/chunks/session-lean-DSZECJVW.js",
         "bytes": 18574,
-        "startMs": 484
+        "startMs": 480
       },
       {
-        "path": "src/chunks/chunk-KYYFSYFN.js",
+        "path": "src/chunks/chunk-U7ME3ACH.js",
         "bytes": 15984,
-        "startMs": 554
+        "startMs": 857
       },
       {
-        "path": "src/chunks/chunk-3ST3WHXU.js",
+        "path": "src/chunks/chunk-S63VMWGM.js",
         "bytes": 14944,
-        "startMs": 553
+        "startMs": 856
       }
     ],
     "measuredBundle": "deploy",
     "aiPanelOnHover": [
       "src/chunks/ai-profile-3BLE2GDM.js",
-      "src/chunks/panel-OAVMUKTH.js",
+      "src/chunks/panel-V6BW77QX.js",
       "src/chunks/request-pipeline-3HGKXAVM.js",
       "src/chunks/supplied-materials-IDFFOHN4.js"
     ],
     "glossaryBeforeUse": false,
     "termMarksBeforeGlossary": 16,
     "glossaryOnTermHover": true,
-    "routeMs": 109,
-    "wallMs": 9616,
+    "routeMs": 136,
+    "wallMs": 10112,
     "totalExternalRequests": 33,
     "quoteRequests": 24,
-    "initialExternalRequests": 7,
+    "initialExternalRequests": 8,
     "initialQuoteRequests": 3,
     "bootObservationWindowMs": 2000,
     "onDemandChartLibrary": {
@@ -127,6 +128,6 @@
         "name": "고용 급랭"
       }
     },
-    "decodedJsMb": 2.65
+    "decodedJsMb": 2.64
   }
 }
