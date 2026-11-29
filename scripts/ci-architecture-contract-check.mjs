@@ -75,6 +75,22 @@ const forbiddenByLayer = {
   if (copies.length) fail(`v60.73 local median body — import median from ${MEDIAN_OWNER}: ${copies.join(', ')}`);
   if (!MEDIAN_BODY.test(read(MEDIAN_OWNER)) || !MEDIAN_BODY.test('return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;')) fail('v60.73 median rule no longer matches the owner or its negative control');
 }
+// v60.73: one atomic write. Seven scripts wrote a temp file and renamed it by hand, some without the Windows rename
+// retry or the temp cleanup; they use scripts/lib/atomic-write.mjs. The three listed files move what another step
+// produced (the esbuild stylesheet, record-fix's several ledgers at once, the manager store's staged directory).
+{
+  const RENAME = /\b(?:renameSync|rename)\(/;
+  const MOVES = new Set(['scripts/lib/atomic-write.mjs', 'scripts/build-pages-bundle.mjs', 'scripts/record-fix.mjs', 'scripts/masters-managers-store.mjs']);
+  const scriptFiles = ['scripts', 'worker'].flatMap((dir) => fs.existsSync(path.join(root, dir))
+    ? fs.readdirSync(path.join(root, dir), { recursive: true }).map((rel) => `${dir}/${String(rel).split(path.sep).join('/')}`).filter((rel) => /\.m?js$/.test(rel) && !rel.includes('node_modules'))
+    : []);
+  const self = 'scripts/ci-architecture-contract-check.mjs'; // its negative control spells the pattern
+  const copies = scriptFiles.filter((rel) => rel !== self && !MOVES.has(rel) && RENAME.test(read(rel)));
+  if (copies.length) fail(`v60.73 hand-written temp+rename — use atomicWriteFile/atomicWriteFileSync from scripts/lib/atomic-write.mjs: ${copies.join(', ')}`);
+  const goneMoves = [...MOVES].filter((rel) => !fs.existsSync(path.join(root, rel)) || !RENAME.test(read(rel)));
+  if (goneMoves.length) fail(`v60.73 atomic-write exception no longer renames — remove it from the list: ${goneMoves.join(', ')}`);
+  if (!RENAME.test("await rename(tmp, OUT);") || RENAME.test('atomicWriteFile(OUT, text)')) fail('v60.73 atomic-write rule negative control');
+}
 for (const [layer, patterns] of Object.entries(forbiddenByLayer)) {
   const dir = path.join(root, 'src', layer);
   if (!fs.existsSync(dir)) continue;

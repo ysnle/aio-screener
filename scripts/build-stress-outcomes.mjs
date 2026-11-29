@@ -4,7 +4,8 @@
 // (refresh-data daily lane; weekly by design — skipped while the artifact is under 7 days old AND its definition stamp
 // matches the live code, src/domain/scenarios/outcome-fingerprints.js). On any fetch failure it exits 0 and leaves
 // the previous artifact untouched.
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildStressOutcomes, STRESS_HORIZONS } from '../src/domain/market/signal/stress-outcomes.js';
@@ -60,9 +61,7 @@ async function main() {
   const payload = { schemaVersion: STRESS_OUTCOMES_SCHEMA, status: 'current', generatedAt: new Date().toISOString(), fingerprint: stressOutcomesFingerprint(),
     source: 'Yahoo Finance 일봉 종가 (^GSPC, ^VIX)', sourceKind: 'T3_PUBLIC_DELAYED', horizons: STRESS_HORIZONS,
     returnBasis: 'S&P 500 가격 수익률(배당 제외), 거래일 기준', ...table };
-  const tmp = `${OUT}.tmp`;
-  await writeFile(tmp, JSON.stringify(payload));
-  await rename(tmp, OUT);
+  await atomicWriteFile(OUT, JSON.stringify(payload));
   console.log(`[stress-outcomes] ${table.from}~${table.to} · ${table.days} days`);
 }
 

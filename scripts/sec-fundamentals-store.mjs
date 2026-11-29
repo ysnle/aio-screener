@@ -22,7 +22,8 @@
 //       unless the branch already holds the identical tree. Run it BEFORE pushing main: main's manifest must never name a
 //       digest the store never held.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { atomicWriteFileSync } from './lib/atomic-write.mjs';
 import {
   SEC_LEDGER_PATH, SEC_LEDGER_MANIFEST_PATH, SEC_STORE_BRANCH, SEC_STORE_FILE, canonicalSha256, repoPath
 } from './lib/sec-ledger.mjs';
@@ -49,8 +50,7 @@ const manifestDigest = () => {
 
 function writeLedger(buffer) {
   const target = repoPath(SEC_LEDGER_PATH);
-  writeFileSync(`${target}.restore.tmp`, buffer);
-  renameSync(`${target}.restore.tmp`, target);
+  atomicWriteFileSync(target, buffer);
 }
 
 function blobAt(spec) {

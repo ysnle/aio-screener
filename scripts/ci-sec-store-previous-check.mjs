@@ -35,7 +35,7 @@ try {
   const seed = join(base, 'seed');
   mkdirSync(join(seed, 'scripts', 'lib'), { recursive: true });
   mkdirSync(join(seed, 'public-data'), { recursive: true });
-  for (const file of ['scripts/sec-fundamentals-store.mjs', 'scripts/lib/sec-ledger.mjs', 'scripts/lib/sec-ledger-store.mjs']) cpSync(join(ROOT, file), join(seed, file));
+  for (const file of ['scripts/sec-fundamentals-store.mjs', 'scripts/lib/sec-ledger.mjs', 'scripts/lib/sec-ledger-store.mjs', 'scripts/lib/atomic-write.mjs']) cpSync(join(ROOT, file), join(seed, file));
   writeFileSync(join(seed, '.gitignore'), 'public-data/sec-fundamentals.json\n');
   git(seed, 'init', '-q', '-b', 'main');
   git(seed, 'remote', 'add', 'origin', join(base, 'origin.git'));

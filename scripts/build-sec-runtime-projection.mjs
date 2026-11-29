@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { reconcileSecRecord } from '../src/domain/fundamental/sec-report.js';
 // The pure fiscal-year and quarterly series live in a module a gate can import; this script reads
 // the producer-only ledger and writes public-data at top level.
@@ -23,9 +24,7 @@ async function writeAtomic(url, value) {
   const serial = hasData ? { ...value, data: '@@DATA@@' } : value;
   const header = JSON.stringify(serial, null, 2).replace('"@@DATA@@"', () => JSON.stringify(value.data));
   const text = `${header}\n`;
-  const temporary = new URL(`${url.pathname}.tmp`, url);
-  await writeFile(temporary, text, 'utf8');
-  await rename(temporary, url);
+  await atomicWriteFile(url, text);
   return text;
 }
 
@@ -125,9 +124,8 @@ const fiscal = {
   issuerSicFormat: ISSUER_SIC_FORMAT,
   issuerSic: issuerSicMap(source.issuerSic, source.data)
 };
-await writeFile(new URL(`${FISCAL.pathname}.tmp`, FISCAL), `${JSON.stringify(fiscal)}
-`, 'utf8');
-await rename(new URL(`${FISCAL.pathname}.tmp`, FISCAL), FISCAL);
+await atomicWriteFile(FISCAL, `${JSON.stringify(fiscal)}
+`);
 const manifest = {
   schemaVersion: 'runtime-projection-manifest.v1',
   logicalArtifact: 'public-data/sec-fundamentals.json',

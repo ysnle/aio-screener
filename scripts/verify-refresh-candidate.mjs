@@ -19,7 +19,8 @@
 // Exit codes: 0 ok, 1 candidate mismatch (explicit cause), 2 usage/state error.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -101,19 +102,12 @@ function digestGitTree(cwd, files, revision, deleted = []) {
   return { digest: hash.digest('hex'), missing };
 }
 
-function atomicWrite(path, value) {
-  mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.tmp-${process.pid}`;
-  writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
-  renameSync(tmp, path);
-}
-
 function record(cwd, outPath, explicitPaths) {
   const files = candidateFiles(cwd, explicitPaths);
   const deleted = deletedFiles(cwd, files);
   const { digest, missing } = digestCandidate(cwd, files, deleted);
   const payload = { schemaVersion: 'aio-refresh-candidate.v1', recordedAt: new Date().toISOString(), cwd, files, deleted, digest, missing };
-  atomicWrite(outPath, payload);
+  atomicWriteJsonSync(outPath, payload);
   console.log(`[refresh-candidate] recorded ${files.length} file(s) (${deleted.length} deleted) digest=${digest.slice(0, 12)} at ${outPath}`);
   if (missing.length) {
     console.error(`[refresh-candidate] WARN unreadable file(s) recorded as MISSING: ${missing.join(', ')}`);

@@ -186,7 +186,7 @@ try {
   // P2113: the automatic selectors must also keep each path intact. The real CLI in a disposable repo sees the
   // same Git quoting and checkout as a working session, without editing a developer's tracked files.
   const pathRepo = join(temp, 'path-repo');
-  for (const file of ['scripts/qa-runner.mjs', 'scripts/lib/browser-evidence.mjs', 'scripts/lib/qa-failure-cause.mjs', 'scripts/lib/qa-live-data.mjs', 'src/ui/navigation/route-hubs.js', 'src/data/stock-subject-store.js']) {
+  for (const file of ['scripts/qa-runner.mjs', 'scripts/lib/atomic-write.mjs', 'scripts/lib/browser-evidence.mjs', 'scripts/lib/qa-failure-cause.mjs', 'scripts/lib/qa-live-data.mjs', 'src/ui/navigation/route-hubs.js', 'src/data/stock-subject-store.js']) {
     const target = join(pathRepo, file);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(root, file), target);

@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { atomicWriteFileSync } from './lib/atomic-write.mjs';
 import { availableParallelism } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,13 +75,9 @@ if (useCache) {
   // Only passing digests are recorded, so a failing file is re-checked on every run until fixed.
   const failed = new Set(failures.map(({ file }) => file));
   const passed = Object.fromEntries(allFiles.filter((file) => digests.has(file) && !failed.has(file)).map((file) => [file, digests.get(file)]));
-  const tmp = `${cachePath}.${process.pid}.tmp`;
   try {
-    mkdirSync(cacheDir, { recursive: true });
-    writeFileSync(tmp, `${JSON.stringify({ schemaVersion: 'aio-syntax-cache.v1', context, files: passed })}\n`);
-    renameSync(tmp, cachePath);
+    atomicWriteFileSync(cachePath, `${JSON.stringify({ schemaVersion: 'aio-syntax-cache.v1', context, files: passed })}\n`);
   } catch (error) {
-    try { unlinkSync(tmp); } catch { /* nothing to clean up */ }
     console.warn(`[syntax] cache not written (${error.code || error.message}); the next run checks every file`);
   }
 }

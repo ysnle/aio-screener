@@ -2,11 +2,12 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { freemem } from 'node:os';
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, renameSync, unlinkSync, rmSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkSync, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
 import { dirname, join, relative, resolve } from 'node:path';
+import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
 import { fileURLToPath } from 'node:url';
 import { validateBrowserEvidence, evidenceDigest } from './lib/browser-evidence.mjs';
 import { failureCauseLines } from './lib/qa-failure-cause.mjs';
@@ -44,31 +45,12 @@ mkdirSync(runsDir, { recursive: true });
 
 // P1265/E2-C6 P0: every cache/report write goes through tmp+rename so a reader can
 // never observe a half-written file and a concurrent writer cannot interleave JSON.
+// The tmp+rename and the Windows rename retry are scripts/lib/atomic-write.mjs; a persistent failure is reported with
+// its cause instead of being swallowed.
 function writeJsonAtomic(path, value) {
-  const tmp = `${path}.${process.pid}.${Date.now().toString(36)}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
-  let lastError = null;
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      renameSync(tmp, path);
-      lastError = null;
-      break;
-    } catch (error) {
-      lastError = error;
-      // Windows can hold the destination briefly (AV/indexer/concurrent reader).
-      // The observed EPERM class is retried here; a persistent failure is reported
-      // with its cause instead of being swallowed.
-      if ((error.code === 'EPERM' || error.code === 'EACCES' || error.code === 'EBUSY') && attempt < 3) {
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
-        continue;
-      }
-      break;
-    }
-  }
-  if (lastError) {
-    try { unlinkSync(tmp); } catch { /* keep the original rename error */ }
-    console.error(`[qa] WARN atomic write failed for ${path}: ${lastError.code || ''} ${lastError.message}`);
-    throw lastError;
+  try { atomicWriteJsonSync(path, value); } catch (error) {
+    console.error(`[qa] WARN atomic write failed for ${path}: ${error.code || ""} ${error.message}`);
+    throw error;
   }
 }
 

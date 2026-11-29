@@ -26,6 +26,7 @@ import {
   MANAGER_STORE_BRANCH, MANAGER_STORE_DIR, MANAGER_STORE_MANIFEST_PATH,
   buildManagerStoreManifest, compareManagerStoreFiles, isManagerStoreFile, readManagerRows
 } from './lib/masters-manager-store.mjs';
+import { atomicWriteFileSync } from './lib/atomic-write.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, MANAGER_STORE_DIR);
@@ -73,7 +74,7 @@ async function writeManifest() {
   const target = path.join(root, MANAGER_STORE_MANIFEST_PATH);
   const text = `${JSON.stringify(manifest, null, 2)}\n`;
   const changed = !existsSync(target) || readFileSync(target, 'utf8') !== text;
-  if (changed) { writeFileSync(`${target}.tmp`, text); renameSync(`${target}.tmp`, target); }
+  if (changed) atomicWriteFileSync(target, text);
   return { written: changed, treeId: manifest.treeId, files: manifest.files.length, managers: Object.keys(manifest.managers).length, bytes: manifest.bytes };
 }
 
