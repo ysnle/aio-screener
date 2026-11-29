@@ -4,7 +4,7 @@ import { buildCloseSeries, closeBasis, closeSessionMarket, isCloseSessionDate, s
 import { sessionStep, spanStepSd } from '../../src/domain/market/session/move-size.js';
 import { priceMoveSize } from '../../src/domain/market/day/facts.js';
 import { priceFamilyOf } from '../../src/domain/briefing/day-account.js';
-import { readNumber } from '../../src/domain/shared/number.js';
+import { readNumber, median } from '../../src/domain/shared/number.js';
 import { RULES } from '../../src/domain/rules/thresholds.js';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
 import { isQuarterGap } from '../../src/domain/fundamental/period.js';
@@ -306,9 +306,8 @@ export function addPeerFacts(own, symbol, { peers = [], minPeers = 5, ownHeld = 
     const values = others.filter((peer) => id !== 'fcfMargin' || !peer.held).map((peer) => peer.latest[basis]).filter((value) => Number.isFinite(value)).sort((a, b) => a - b);
     const value = mine[basis];
     if (!Number.isFinite(value) || values.length < minPeers) continue;
-    const mid = Math.floor(values.length / 2);
     const at = (values.filter((v) => v < value).length + values.filter((v) => v === value).length * 0.5) / values.length * 100;
-    Object.assign(target, { [`${id}PeerMedian`]: values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2,
+    Object.assign(target, { [`${id}PeerMedian`]: median(values),
       ...(at >= 50 ? { [`${id}PeerTop`]: Math.max(1, 100 - at) } : { [`${id}PeerBottom`]: Math.max(1, at) }) });
   }
   return own;

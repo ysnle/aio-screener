@@ -31,6 +31,7 @@ import { buildMarketRegime } from '../src/domain/briefing/market-read.js';
 import { buildMarketLean, MARKET_LEAN_VERSION, LEAN_RULES } from '../src/domain/market/regime/market-lean.js';
 import { evidenceStrength } from '../src/domain/shared/evidence-strength.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
+import { mean, median } from '../src/domain/shared/number.js';
 import { nonOverlappingCount } from './lib/rank-statistics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -132,8 +133,6 @@ function mulberry32(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-const mean = (values) => values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
-const median = (values) => { if (!values.length) return null; const s = [...values].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const quantile = (sorted, q) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))] : null;
 const r2 = (value) => (value == null || !Number.isFinite(value) ? null : Math.round(value * 100) / 100);
 

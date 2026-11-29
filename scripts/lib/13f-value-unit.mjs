@@ -11,7 +11,7 @@
 // The floor keeps a broken or principal-only table from being scaled; the ceiling of $1 means a dollar filing flips only
 // when more than half its share rows are sub-dollar stocks. After scaling the median is at least $1, so the rule is
 // idempotent: applying it to rows it already scaled leaves them unchanged.
-import { readNumber } from '../../src/domain/shared/number.js';
+import { readNumber, median as sharedMedian } from '../../src/domain/shared/number.js';
 
 export const MIN_SAMPLE_ROWS = 3;
 export const THOUSANDS_MEDIAN_FLOOR = 0.001;
@@ -23,12 +23,7 @@ const isShareRow = (row) => String(row?.shareType || '').trim().toUpperCase() ==
   && Number(row?.shares) > 0
   && Number(row?.value) > 0;
 
-function median(values) {
-  const sorted = values.filter(Number.isFinite).sort((left, right) => left - right);
-  if (!sorted.length) return null;
-  const middle = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
+const median = (values) => sharedMedian(values.filter(Number.isFinite));
 
 /** Which unit a filing's rows were reported in, with the evidence the decision rests on. */
 export function detectValueUnit(rows) {

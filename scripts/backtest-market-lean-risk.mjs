@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { replayLean, fetchInputs, nonOverlapping, blockBootstrap, loadCriteria, US_AXES, HISTORY_WINDOW } from './backtest-market-lean.mjs';
 import { evidenceStrength } from '../src/domain/shared/evidence-strength.js';
+import { mean, median } from '../src/domain/shared/number.js';
 import { MARKET_LEAN_VERSION, LEAN_RULES } from '../src/domain/market/regime/market-lean.js';
 
 export const LEAN_RISK_VERSION = 'market-lean-risk.v1';
@@ -23,8 +24,6 @@ const GROUPS = Object.freeze({ low: (b) => b === 0, mid: (b) => b === 1, high: (
 const NET_GROUPS = Object.freeze({ 'net>=+1': (n) => n >= 1, 'net0': (n) => n === 0, 'net<=-1': (n) => n <= -1 });
 const VIX_BANDS = Object.freeze([['<15', 0, 15], ['15-20', 15, 20], ['20-25', 20, 25], ['25-30', 25, 30], ['30+', 30, Infinity]]);
 
-const mean = (v) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : null);
-const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const pctile = (v, q) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))]; };
 const r2 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 100) / 100);
 
