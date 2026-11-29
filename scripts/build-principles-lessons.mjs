@@ -16,7 +16,7 @@ const sourceIdsByChapter = {
   D: ['MP-FED-MP', 'MP-TREASURY'], E: ['MP-TREASURY', 'MP-IMF'], F: ['MP-IMF'],
   G: ['MP-SEC'], H: ['MP-SEC'], I: ['MP-IMF'], J: ['MP-SEC'], K: ['SRC-OECD-SUPPLY-CHAIN-2025'],
   L: ['PS-01', 'PS-02'], M: ['MP-DOE', 'MP-IEA'],
-  N: ['PS-16', 'PS-18'], O: ['MP-BOK', 'MP-KRX', 'MP-SEC']
+  N: ['PS-16', 'PS-18'], O: ['MP-SEC']
 };
 
 // P1475 (knowledge review 2026-10-04, 2차): a chapter-wide source list (e.g. NIST AI · Tesla AI · Rocket
@@ -25,10 +25,10 @@ const sourceIdsByChapter = {
 // and every lesson declares sourceScope so the page can say whether its sources are lesson-specific.
 const lessonSourceIds = {
   L1: ['SRC-MSFT-10Q-2026Q1'], L2: ['SRC-TPU-PAPER'], L3: ['SRC-CRS-SEMI', 'PS-01'], L4: ['SRC-CRS-SEMI', 'PS-01'], L5: ['SRC-CRS-SEMI'], L6: ['SRC-ASML-LITHO', 'PS-01'], L7: ['SRC-CRS-SEMI'], L8: ['PS-01'],
-  L9: ['PS-02', 'SRC-MICRON-HBM'], L10: ['PS-01', 'SRC-MICRON-HBM'], L11: ['SRC-CRS-SEMI', 'PS-01'], L12: ['SRC-NVIDIA-NETWORKING'], L13: ['PS-02'], L14: ['MP-DOE', 'SRC-DOE-DATACENTER'], L15: ['PS-01', 'PS-02'], L16: ['SRC-MICRON-10K-FY2026'],
+  L9: ['PS-02', 'SRC-MICRON-HBM'], L10: ['PS-01', 'SRC-MICRON-HBM'], L11: ['SRC-CRS-SEMI', 'PS-01'], L12: ['SRC-NVIDIA-NETWORKING'], L13: ['PS-02'], L14: ['MP-DOE', 'SRC-DOE-DATACENTER'], L15: ['SRC-CRS-SEMI', 'PS-01', 'PS-02'], L16: ['SRC-MICRON-10K-FY2026'],
   N1: ['SRC-EIA-ENERGY', 'MP-IEA'], N2: ['SRC-USGS-MCS'], N3: ['SRC-IFR', 'PS-16'], N4: ['SRC-NHTSA-AV'], N5: ['SRC-DOD-BUDGET', 'SRC-GAO-F35-2025'], N6: ['PS-18', 'SRC-NASA'],
   G8: ['SRC-FINRA-OPTIONS', 'MP-SEC'], N7: ['SRC-FDA-DRUG-DEV'], N8: ['SRC-FDA-DEVICE'], N9: ['SRC-BIS-BASEL3', 'SRC-FRED-USNIM'], N10: ['SRC-CRM-10K-FY2026'], N11: ['SRC-BEA-CONSUMER'], N12: ['SRC-BTS'],
-  N13: ['SRC-CENSUS-CONSTRUCTION', 'SRC-NAREIT', 'SRC-NAREIT-FFO'], N14: ['SRC-FCC-CMR-2024'], N15: ['SRC-USDA-WASDE'],
+  N13: ['SRC-CENSUS-CONSTRUCTION', 'SRC-NAREIT', 'SRC-NAREIT-FFO'], N14: ['SRC-FCC-CMR-2024'], N15: ['SRC-USDA-ERS-FOOD-DOLLAR', 'SRC-USDA-WASDE'],
   // F86/F87: lessons that tell a dated event point at the record of that event, not only a topic page.
   B2: ['SRC-IMF-B2B-INFLATION', 'SRC-BLS-CPI-2022'], C4: ['SRC-FED-STEIN-FIRESALES', 'SRC-FRH-GREAT-RECESSION'], D2: ['SRC-STLFED-REAL-RATE', 'SRC-FRED-DFII10'],
   D4: ['SRC-FRED-WALCL', 'MP-FED-MP'], E2: ['SRC-STLFED-YIELD-CURVE', 'SRC-FRED-T10Y2Y'], E7: ['SRC-BIS-BULL90', 'MP-IMF'],
@@ -42,12 +42,13 @@ const lessonSourceIds = {
   D1: ['SRC-STLFED-TIME-VALUE'],
   E1: ['SRC-STLFED-BOND-PRICE'], E3: ['SRC-FED-POWELL-TREASURY'], E4: ['SRC-FED-EBP'], E5: ['SRC-FED-DOLLAR-ROLE'], E6: ['SRC-IMF-B2B-REAL-FX'],
   F1: ['SRC-TREASURY-FINANCE-GUIDE'], F2: ['SRC-IMF-B2B-FISCAL'], F3: ['SRC-IMF-DEBT-GROWTH'], F4: ['SRC-IMF-FRAGMENTATION'],
-  G2: ['SRC-SEC-STOCKS'], G3: ['SRC-SEC-STARTUP-SECURITIES'], G4: ['SRC-SEC-IPO-BULLETIN'], G5: ['SRC-FED-RETURN-DECOMP'], G7: ['SRC-SEC-INDEX-FUNDS'],
+  G1: ['SRC-OPENSTAX-ECON-PROFIT'], G2: ['SRC-SEC-STOCKS'], G3: ['SRC-SEC-STARTUP-SECURITIES'], G4: ['SRC-SEC-IPO-BULLETIN'], G5: ['SRC-FED-RETURN-DECOMP'],
+  G6: ['SRC-NYU-VALUATION-SURVEY'], G7: ['SRC-SEC-INDEX-FUNDS'],
   H1: ['SRC-SEC-ORDER-TYPES'], H2: ['SRC-FED-POLICY-SURPRISE'], H3: ['SRC-NOBEL-2013'], H5: ['SRC-BIS-BULL90'],
-  I1: ['SRC-NBER-CYCLE'], I3: ['SRC-BIS-AR2014-CYCLE'], I4: ['SRC-BOSFED-NETWORKS'], I5: ['SRC-IMF-STOCK-BOND'],
-  J2: ['SRC-SEC-INDEX-FUNDS'], J3: ['SRC-FINRA-CONCENTRATION'], J5: ['SRC-SEC-RESEARCHING'],
+  I1: ['SRC-NBER-CYCLE'], I2: ['SRC-OPENSTAX-OPERATING-LEVERAGE'], I3: ['SRC-BIS-AR2014-CYCLE'], I4: ['SRC-BOSFED-NETWORKS'], I5: ['SRC-IMF-STOCK-BOND'],
+  J1: ['SRC-SEC-SAVE-INVEST'], J2: ['SRC-SEC-INDEX-FUNDS'], J3: ['SRC-FINRA-CONCENTRATION'], J5: ['SRC-SEC-RESEARCHING'],
   K1: ['SRC-OECD-SUPPLY-CHAIN-2025'], K3: ['SRC-BEA-INDUSTRIES'], K4: ['SRC-OECD-SUPPLY-CHAIN-2025'], K5: ['SRC-OECD-SUPPLY-CHAIN-2025'],
-  K6: ['SRC-DOJ-MERGER-2023'], K8: ['SRC-OECD-SUPPLY-CHAIN-2025'], K11: ['SRC-DOJ-MERGER-2023'],
+  K6: ['SRC-DOJ-MERGER-2023'], K8: ['SRC-OECD-SUPPLY-CHAIN-2025'], K9: ['SRC-CRM-10K-FY2026'], K11: ['SRC-DOJ-MERGER-2023'],
   M3: ['SRC-FERC-PRIMER'], M5: ['SRC-EIA-DELIVERY'], M6: ['SRC-NETL-POWER-QUALITY'], M11: ['SRC-FERC-PRIMER'],
   O1: ['SRC-IMF-KOREA-2025'], O2: ['SRC-SEC-INTL-INVESTING'], O3: ['SRC-MOTIR-EXPORTS-2026-10'], O4: ['SRC-MOTIR-GRID-ACT']
 };
@@ -76,14 +77,18 @@ const lessonSourceNotes = {
   E6: { 'SRC-IMF-B2B-REAL-FX': '명목 환율과 실질 환율의 정의(환율을 움직이는 요인은 다루지 않음)' },
   F1: { 'SRC-TREASURY-FINANCE-GUIDE': '세입·지출·적자와 차입으로 메우는 구조(의무·재량 지출 구분은 다루지 않음)' },
   F3: { 'SRC-IMF-DEBT-GROWTH': '기초수지·성장률·실질금리·부채 수준이 부채 지속 가능성을 정한다는 설명' },
+  G1: { 'SRC-OPENSTAX-ECON-PROFIT': '회계 이익(명시 비용만 차감)과 경제적 이익(소유 자원의 기회비용까지 차감)의 구분(지배구조·자본배분은 다루지 않음)' },
   G3: { 'SRC-SEC-STARTUP-SECURITIES': '부채·보통주·우선주·전환사채의 종류(조달 비용 비교는 다루지 않음)' },
   G5: { 'SRC-FED-RETURN-DECOMP': '주가 변화를 기대 배당·실질금리·주식 위험 프리미엄으로 나눈 연구, 2022년 하락은 실질금리 상승' },
+  G6: { 'SRC-NYU-VALUATION-SURVEY': '현금흐름 할인과 배수 비교의 차이, 성장률 가정에 대한 민감도, 비교 기업 간 성장·위험 차이를 조정해야 한다는 정리' },
   G7: { 'SRC-SEC-INDEX-FUNDS': '지수를 따라가는 펀드의 구조와 가중 방식(자금 흐름·정기 변경은 다루지 않음)' },
   H1: { 'SRC-SEC-ORDER-TYPES': '지정가·시장가 주문이 체결되는 가격' },
   H2: { 'SRC-FED-POLICY-SURPRISE': '예상하지 못한 정책금리 변화에 주가가 반응한다는 연구(실적 발표가 아니라 통화정책 기준)' },
   H5: { 'SRC-BIS-BULL90': '2024년 8월 레버리지 포지션 청산이 약한 지표의 충격을 키운 경과' },
   I1: { 'SRC-NBER-CYCLE': '여러 월간 지표로 경기 정점과 저점을 정하는 기준(미국 경기순환 판정 기관, 민간 연구소)' },
+  I2: { 'SRC-OPENSTAX-OPERATING-LEVERAGE': '고정비가 클수록 매출 변화보다 영업이익 변화가 커지는 영업 레버리지(재고·원재료 가격 시차는 다루지 않음)' },
   I4: { 'SRC-BOSFED-NETWORKS': '같은 통화정책 충격에 산업별 주가 반응이 다르다는 연구' },
+  J1: { 'SRC-SEC-SAVE-INVEST': '저축(안전하고 언제든 찾을 수 있지만 수익이 낮음)과 투자(원금 손실 위험과 더 높은 기대 수익)의 구분(투기는 다루지 않음)' },
   J2: { 'SRC-SEC-INDEX-FUNDS': '패시브와 액티브의 차이, 비용과 추적 오차' },
   J3: { 'SRC-FINRA-CONCENTRATION': '한 종목·한 분야에 몰린 비중이 손실을 키우는 집중 위험' },
   J5: { 'SRC-SEC-RESEARCHING': '공시로 투자 대상을 조사하는 절차(기록·수정 순환은 다루지 않음)' },
@@ -93,18 +98,21 @@ const lessonSourceNotes = {
   K5: { 'SRC-OECD-SUPPLY-CHAIN-2025': '대체 공급자를 두기 어려운 특수 투입재와 재고 완충' },
   K6: { 'SRC-DOJ-MERGER-2023': '전환 비용이 경쟁을 막는 장벽이 된다는 경쟁 당국의 기준' },
   K8: { 'SRC-OECD-SUPPLY-CHAIN-2025': '생산능력 제약과 항만 폐쇄 같은 물류 병목' },
+  K9: { 'SRC-CRM-10K-FY2026': '구독 매출을 계약 기간에 나눠 인식하고 해지·갱신이 매출을 좌우하며, 별도 전문 서비스 매출은 원가가 매출보다 클 수 있다는 회사 공시(장비 판매 사례는 다루지 않음)' },
   K11: { 'SRC-DOJ-MERGER-2023': '대체재가 가격 인상을 막는지 따지는 시장 획정 기준' },
   L1: { 'SRC-MSFT-10Q-2026Q1': 'AI 서비스 수요가 데이터센터·서버 증설로 이어지고 부지·전력·네트워크·서버 조달에 달려 있다는 회사 공시' },
   L2: { 'SRC-TPU-PAPER': '메모리 대역폭이 처리량을 제한하고 전력당 성능과 지연이 칩마다 다르다는 측정' },
   L5: { 'SRC-CRS-SEMI': '라이선스한 IP 블록 재사용과 설계 도구 의존(검증은 다루지 않음)' },
   L7: { 'SRC-CRS-SEMI': '네온 같은 특수 소재·가스의 공급 위험(순도와 결함의 관계는 다루지 않음)' },
   L11: { 'SRC-CRS-SEMI': '칩 검사와 수율의 정의(검사 범위·재작업은 다루지 않음)' },
+  L15: { 'SRC-CRS-SEMI': '후공정은 웨이퍼 제조보다 부가가치·수익성이 낮고 범용 메모리는 마진이 얇다는 단계별 차이(최종 고객 지출의 단계별 배분은 다루지 않음)' },
   L16: { 'SRC-MICRON-10K-FY2026': '판매 단가 위험, 가동률 하락 시 단위 원가 상승, 수율, 상위 10개 고객이 매출의 절반가량이라는 회사 공시' },
   M5: { 'SRC-EIA-DELIVERY': '발전소에서 변전소·변압기·배전선을 거쳐 소비자로 가는 구조(신규 부하 수용 용량은 다루지 않음)' },
   M6: { 'SRC-NETL-POWER-QUALITY': '전압 강하·고조파·순간 과전압과 전력전자 장치의 보정(2009년 자료)' },
   M11: { 'SRC-FERC-PRIMER': '원가 기준 요금과 자본 보수, 시장 기준 요금의 구분(수수료·장비 마진은 다루지 않음)' },
   N5: { 'SRC-GAO-F35-2025': '계약업체가 납품 일정을 맞추지 못한 사례와 생산능력 점검' },
   N10: { 'SRC-CRM-10K-FY2026': '데이터센터·지원 비용이 매출원가에 들어가고 해지·갱신과 선청구가 현금 흐름을 정한다는 회사 공시' },
+  N15: { 'SRC-USDA-ERS-FOOD-DOLLAR': '소비자 식품 지출이 농가 몫과 가공·운송·판매 몫으로 나뉘는 구조(가격 전가·재고 완충은 다루지 않음)', 'SRC-USDA-WASDE': '곡물·유지종자·면화의 국내외 공급과 사용 전망을 매달 갱신하는 공식 수급표' },
   N14: { 'SRC-FCC-CMR-2024': '가입자당 매출과 매출 대비 설비투자 비율' },
   O1: { 'SRC-IMF-KOREA-2025': '미국 관세와 반도체 경기가 한국에 미치는 영향 평가(미국·한국 시장 비교 자체는 다루지 않음)' },
   O2: { 'SRC-SEC-INTL-INVESTING': '환율 변화가 해외 자산의 환산 수익을 늘리거나 줄인다는 설명(미국 투자자 기준)' },
@@ -271,11 +279,9 @@ const sources = [
   { id: 'MP-IMF', publisher: 'IMF', title: 'Topics', url: 'https://www.imf.org/en/Topics' },
   { id: 'MP-DOE', publisher: 'U.S. Department of Energy', title: 'Grid modernization', url: 'https://www.energy.gov/oe/grid-modernization-and-smart-grid' },
   { id: 'MP-IEA', publisher: 'IEA', title: 'Electricity', url: 'https://www.iea.org/reports/electricity-2025' },
-  { id: 'MP-BOK', publisher: 'Bank of Korea', title: 'Bank of Korea', url: 'https://www.bok.or.kr/eng/main/main.do' },
-  { id: 'MP-KRX', publisher: 'Korea Exchange', title: 'Korea Exchange', url: 'https://global.krx.co.kr/main/main.jsp' },
   { id: 'PS-01', publisher: 'TSMC', title: '2026 AGM minutes / business report', url: 'https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn.pdf' },
-  { id: 'PS-02', publisher: 'Micron', title: 'HBM4 and data-center memory/storage announcement', url: 'https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin' },
-  { id: 'PS-16', publisher: 'Tesla', title: 'AI and robotics overview', url: 'https://www.tesla.com/AI' },
+  { id: 'PS-02', publisher: 'Micron', title: 'HBM4 and data-center memory/storage announcement', url: 'https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx' },
+  { id: 'PS-16', publisher: 'Tesla', title: 'SI and robotics overview', url: 'https://www.tesla.com/SI' },
   { id: 'PS-18', publisher: 'Rocket Lab', title: 'Space systems and spacecraft portfolio', url: 'https://rocketlabcorp.com/space-systems/spacecraft/' },
   { id: 'SRC-ASML-LITHO', publisher: 'ASML', title: 'Lithography principles', url: 'https://www.asml.com/en/technology/lithography-principles' },
   { id: 'SRC-MICRON-HBM', publisher: 'Micron', title: 'High bandwidth memory', url: 'https://www.micron.com/products/memory/hbm' },
@@ -358,7 +364,12 @@ const sources = [
   { id: 'SRC-IMF-KOREA-2025', publisher: 'IMF', title: 'Republic of Korea: 2025 Article IV Consultation press release', url: 'https://www.imf.org/en/news/articles/2025/11/21/pr-25385-republic-of-korea-imf-executive-board-concludes-2025-article-iv-consultation' },
   { id: 'SRC-SEC-INTL-INVESTING', publisher: 'SEC Investor.gov', title: 'Investor Bulletin: International Investing', url: 'https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/international-investing' },
   { id: 'SRC-MOTIR-EXPORTS-2026-10', publisher: '산업통상부', title: '2026년 10월 수출입 동향', url: 'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172360/view' },
-  { id: 'SRC-MOTIR-GRID-ACT', publisher: '산업통상부', title: '국가기간 전력망 확충 특별법 제정안 국무회의 의결(2025)', url: 'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view' }
+  { id: 'SRC-MOTIR-GRID-ACT', publisher: '산업통상부', title: '국가기간 전력망 확충 특별법 제정안 국무회의 의결(2025)', url: 'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view' },
+  { id: 'SRC-OPENSTAX-ECON-PROFIT', publisher: 'OpenStax (Rice University)', title: 'Principles of Economics 7.1: Explicit and Implicit Costs, and Accounting and Economic Profit', url: 'https://openstax.org/books/principles-economics-3e/pages/7-1-explicit-and-implicit-costs-and-accounting-and-economic-profit' },
+  { id: 'SRC-NYU-VALUATION-SURVEY', publisher: 'NYU Stern (Aswath Damodaran)', title: 'Valuation Approaches and Metrics: A Survey of the Theory and Evidence (2006)', url: 'https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/valuesurvey.pdf' },
+  { id: 'SRC-OPENSTAX-OPERATING-LEVERAGE', publisher: 'OpenStax (Rice University)', title: 'Principles of Managerial Accounting 3.5: Margin of Safety and Operating Leverage', url: 'https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage' },
+  { id: 'SRC-SEC-SAVE-INVEST', publisher: 'U.S. SEC', title: 'Differences Between Saving and Investing', url: 'https://www.sec.gov/rss/ask_investor_ed/saveinvest.htm' },
+  { id: 'SRC-USDA-ERS-FOOD-DOLLAR', publisher: 'USDA Economic Research Service', title: 'Food Dollar Series', url: 'https://www.ers.usda.gov/data-products/food-dollar-series' }
 ];
 
 // F87: the basis panel showed English page titles ('Education', 'Topics') under Korean prose, so
@@ -375,8 +386,6 @@ const SOURCE_READING = {
   'MP-IMF': ['IMF 주제별 자료', '환율·국가부채·국제 자본 흐름의 개념'],
   'MP-DOE': ['미 에너지부 전력망 현대화', '송배전망 투자와 전력망 구조'],
   'MP-IEA': ['IEA 전력 보고서', '전력 수요·공급 전망과 데이터센터 전력'],
-  'MP-BOK': ['한국은행', '원/달러 환율·외환보유액·국내 금리'],
-  'MP-KRX': ['한국거래소', '국내 시장 제도와 거래 통계'],
   'PS-01': ['TSMC 주주총회 사업보고', '파운드리 공정·생산능력에 대한 회사 설명'],
   'PS-02': ['마이크론 HBM4 양산 발표', 'HBM·데이터센터 메모리에 대한 회사 발표'],
   'PS-16': ['테슬라 로봇·자율주행 소개', '회사가 밝힌 로봇·자율주행 개발 방향'],
@@ -462,7 +471,12 @@ const SOURCE_READING = {
   'SRC-IMF-KOREA-2025': ['IMF 한국 연례협의 결과(2025)', '한국 경제의 대외 위험 평가'],
   'SRC-SEC-INTL-INVESTING': ['SEC 해외 투자 안내', '환율 위험과 해외 투자 비용'],
   'SRC-MOTIR-EXPORTS-2026-10': ['산업통상부 2026년 10월 수출입 동향', '품목별 수출액과 증감률'],
-  'SRC-MOTIR-GRID-ACT': ['산업통상부 전력망 특별법 보도자료(2025)', '전력망 확충과 인허가 특례']
+  'SRC-MOTIR-GRID-ACT': ['산업통상부 전력망 특별법 보도자료(2025)', '전력망 확충과 인허가 특례'],
+  'SRC-OPENSTAX-ECON-PROFIT': ['OpenStax 경제학 원론: 회계 이익과 경제적 이익', '명시 비용·암묵 비용과 두 이익의 차이'],
+  'SRC-NYU-VALUATION-SURVEY': ['NYU 스턴 연구: 가치평가 방법 정리(2006)', '현금흐름 할인과 배수 비교의 이론과 실증'],
+  'SRC-OPENSTAX-OPERATING-LEVERAGE': ['OpenStax 관리회계: 영업 레버리지', '고정비와 매출 변화에 대한 영업이익 민감도'],
+  'SRC-SEC-SAVE-INVEST': ['SEC 저축과 투자의 차이', '안전·유동성과 위험·기대 수익의 맞바꿈'],
+  'SRC-USDA-ERS-FOOD-DOLLAR': ['미 농무부 경제연구소 식품 달러 통계', '식품 지출의 농가 몫과 유통·가공 몫']
 };
 for (const source of sources) {
   const reading = SOURCE_READING[source.id];

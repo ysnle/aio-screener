@@ -11,7 +11,7 @@ import { kindFold } from './indicator-face.js';
 import { el } from './dom.js';
 import { signedBar, signedScale } from './signed-bar.js';
 import { signedText } from '../../domain/shared/number.js';
-import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, finiteOrNull, meanTStat, summarizeValidation } from '../../domain/screener/validation-summary.js';
+import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, finiteOrNull, meanTStat, summarizeValidation, costStressRead } from '../../domain/screener/validation-summary.js';
 
 export { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation };
 const pct = (value, digits = 2) => (value == null || !Number.isFinite(Number(value)) ? '—' : signedText(Number(value), digits, '%'));
@@ -53,6 +53,9 @@ const GATE_BLOCKER_WORDS = Object.freeze({
   liveBacktestParity: '실제 순위와 검증 정의의 일치'
 });
 const signedPp = (value, digits = 2) => signedText(value, digits, '%p');
+const costWords = (stress) => `비용 두 배${stress.costBps != null ? `(편도 ${stress.costBps}bp)` : ''}`;
+// The doubled-cost line: its own sample and period, and a lead or a loss only when that series passes the same |t| rule.
+const costStressText = (stress) => `${costWords(stress)}면 ${stress.from}~${stress.to} ${stress.samples}회 시점 평균 ${signedPp(stress.mean)}, 상위가 앞선 것 ${stress.wins}회${stress.distinguishable ? (stress.leads ? ' — 앞섬 유지' : ' — 앞서지 못함') : ', 판단 불가'}`;
 
 export function readValidationState({ metadata = null, root = null, listingMarket = 'US' } = {}) {
   const gate = root?._aioScreenerValidationGate || null;
@@ -103,9 +106,11 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   const spreadNets = spreadPoints.map((point) => point.net).filter((value) => value != null);
   const tStat = meanTStat(spreadNets);
   const distinguishable = spreadNets.length >= VALIDATION_MIN_REBALANCES && tStat != null && Math.abs(tStat) >= VALIDATION_MIN_ABS_T;
+  const costStress = costStressRead(spreadPoints, { costBps: backtest.executionModel?.transactionCostBps });
   const sentence = [
     modelMatch ? null : '지금 가중치와 다른 모델로 계산된 기록입니다.',
     `과거 ${samples}회 시점 중 상위 20%가 하위 20%보다 앞선 것은 ${wins == null ? '—' : `${wins}회`}, 두 묶음의 평균 수익 차이는 ${signedPp(net)}(비용 반영)입니다.`,
+    costStress ? `${costStressText(costStress)}.` : null,
     distinguishable ? null : `표본 ${samples}회로는 우연과 구별되지 않아 판단 불가입니다.`
   ].filter(Boolean).join(' ');
   return {
@@ -113,7 +118,7 @@ export function readValidationState({ metadata = null, root = null, listingMarke
     state: distinguishable ? (net > 0 ? 'favorable' : 'burden') : 'undecided',
     chips: [gateChip, distinguishable ? null : '판단 불가'].filter(Boolean),
     sentence,
-    samples, net, wins, winsBasis: netRate != null ? '비용 후' : '비용 전', tStat, icT, distinguishable, modelMatch,
+    samples, net, wins, winsBasis: netRate != null ? '비용 후' : '비용 전', tStat, icT, distinguishable, modelMatch, costStress,
     fwdDays: finiteOrNull(backtest.fwdDays) ?? 21,
     asOf: backtest.asOf ? String(backtest.asOf).slice(0, 10) : null,
     icScope: marketIc ? '미국 종목만' : '미국·한국 합산',
@@ -139,6 +144,11 @@ export function renderValidationHero({ documentRef: doc, read }) {
       tile('상위가 앞선 횟수', read.wins == null ? '—' : `${read.wins} / ${read.samples}`, read.wins == null ? '기록 없음' : `${read.winsBasis}, 동전 던지기 기댓값 ${Number.isInteger(half) ? half : half.toFixed(1)}회${read.wins < half ? '보다 적음' : read.wins > half ? '보다 많음' : '와 같음'}`),
       tile('표본 판단', read.distinguishable ? '판단 가능' : '판단 불가', `시점 ${read.samples}회, ${read.tStat != null ? `차이의 t ${read.tStat.toFixed(2)}` : '차이의 t 미계산'}, ${VALIDATION_MIN_REBALANCES}회·|t| ${VALIDATION_MIN_ABS_T} 이상에서 판단`)
     );
+    // The principles article's cost test on the same per-rebalance record; without per-date costs there is no tile.
+    const stress = read.costStress;
+    if (stress) kpis.append(tile(costWords(stress), signedPp(stress.mean),
+      `${stress.from}~${stress.to} ${stress.samples}회 중 상위가 앞선 것 ${stress.wins}회, ${stress.distinguishable ? (stress.leads ? '앞섬 유지' : '앞서지 못함') : '판단 불가'}`,
+      stress.distinguishable ? `is-${stress.leads ? 'favorable' : 'burden'}` : ''));
     parts.push(kpis);
   } else {
     const card = el(doc, 'div', null, 'sx-card scr-vh-empty');

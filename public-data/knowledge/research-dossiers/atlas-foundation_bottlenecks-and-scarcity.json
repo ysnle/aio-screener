@@ -18,6 +18,13 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
+      "sourceId": "FND-ARXIV-MEMORY-WALL",
+      "url": "https://arxiv.org/abs/2403.14123",
+      "publisher": "arXiv (Gholami et al., IEEE Micro)",
+      "title": "AI and Memory Wall (2024)",
+      "sourceTier": null
+    },
+    {
       "sourceId": "PS-01",
       "url": "https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn.pdf",
       "publisher": "TSMC",
@@ -26,7 +33,7 @@
     },
     {
       "sourceId": "PS-02",
-      "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
       "publisher": "Micron",
       "title": "HBM4 and data-center memory/storage announcement",
       "sourceTier": null
@@ -51,6 +58,20 @@
       "publisher": "Micron",
       "title": "Integrating and Operating HBM2E Memory",
       "sourceTier": "COMPANY_TECHNICAL_DOCUMENT"
+    },
+    {
+      "sourceId": "WEB-NVIDIA-CUDA-PROGRAMMING-GUIDE-2026",
+      "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+      "publisher": "NVIDIA",
+      "title": "CUDA Programming Guide",
+      "sourceTier": "COMPANY_TECHNICAL_DOCUMENT"
+    },
+    {
+      "sourceId": "WEB-GOOGLE-TPU-ARCHITECTURE-2026",
+      "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+      "publisher": "Google Cloud",
+      "title": "Tensor Processing Units and TPU architecture",
+      "sourceTier": "COMPANY_TECHNICAL_DOCUMENT"
     }
   ],
   "selectedSources": [
@@ -71,6 +92,24 @@
       "sourceTier": "COMPANY_TECHNICAL_DOCUMENT",
       "directness": "DIRECT",
       "selectionReason": "dated fact attached to the structured lesson article; directness remains limited to the stated scope"
+    },
+    {
+      "sourceId": "WEB-NVIDIA-CUDA-PROGRAMMING-GUIDE-2026",
+      "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+      "publisher": "NVIDIA",
+      "title": "CUDA Programming Guide",
+      "sourceTier": "COMPANY_TECHNICAL_DOCUMENT",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-GOOGLE-TPU-ARCHITECTURE-2026",
+      "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+      "publisher": "Google Cloud",
+      "title": "Tensor Processing Units and TPU architecture",
+      "sourceTier": "COMPANY_TECHNICAL_DOCUMENT",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
     }
   ],
   "rejectedSources": [],
@@ -86,7 +125,9 @@
   ],
   "researchFactIds": [
     "fact:tsmc:3dfabric",
-    "fact:micron:hbm2e"
+    "fact:micron:hbm2e",
+    "fact:nvidia:cuda-parallel",
+    "fact:google:tpu"
   ],
   "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
   "disagreement": "Not assessed until independent source comparison is complete.",

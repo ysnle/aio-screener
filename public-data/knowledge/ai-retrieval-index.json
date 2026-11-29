@@ -11,7 +11,7 @@
     "integratedFrameworks": 29,
     "withConcepts": 105,
     "unmappedConcepts": 112,
-    "withSources": 35,
+    "withSources": 36,
     "withRouteTargets": 217
   },
   "articles": [
@@ -6925,7 +6925,7 @@
           "id": "PS-02",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "allowedUse": "REFERENCE_ONLY",
           "directness": "CANDIDATE_REVIEW_REQUIRED"
         }
@@ -7300,7 +7300,16 @@
         "metric": "가동률·CAPEX·FCF·ROIC",
         "timeframe": "분기~다년"
       },
-      "sources": [],
+      "sources": [
+        {
+          "id": "FND-OPENSTAX-CONTRIBUTION-MARGIN",
+          "publisher": "OpenStax (Rice University)",
+          "title": "Principles of Managerial Accounting 3.1: Contribution Margin",
+          "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+          "allowedUse": "REFERENCE_ONLY",
+          "directness": "CANDIDATE_REVIEW_REQUIRED"
+        }
+      ],
       "summary": {
         "definition": "단위경제성은 한 고객·요청·GPU시간·제품 단위가 만드는 수익과 변동비를 비교하는 틀이다.",
         "mechanism": "가격·사용량·원가·지원·인프라 부담이 단위당 contribution과 확장 가능성을 만든다.",
@@ -7550,18 +7559,18 @@
       },
       "sources": [
         {
-          "id": "PS-07",
-          "publisher": "Meta / SEC EDGAR",
-          "title": "2026 Q1 Form 10-Q",
-          "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/meta-20260331.htm",
+          "id": "FND-NYU-ROIC",
+          "publisher": "NYU Stern (Aswath Damodaran)",
+          "title": "Return on Capital (ROC), Return on Invested Capital (ROIC) and Return on Equity (ROE): Measurement and Implications (2007)",
+          "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf",
           "allowedUse": "REFERENCE_ONLY",
           "directness": "CANDIDATE_REVIEW_REQUIRED"
         },
         {
-          "id": "PS-08",
-          "publisher": "Oracle / SEC EDGAR",
-          "title": "2026 Q3 Form 10-Q",
-          "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526101045/orcl-20260228.htm",
+          "id": "PS-07",
+          "publisher": "Meta / SEC EDGAR",
+          "title": "2026 Q1 Form 10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/meta-20260331.htm",
           "allowedUse": "REFERENCE_ONLY",
           "directness": "CANDIDATE_REVIEW_REQUIRED"
         }

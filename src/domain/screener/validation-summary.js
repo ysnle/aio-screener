@@ -22,6 +22,29 @@ export function meanTStat(values) {
   return sd > 0 ? mean(xs) / (sd / Math.sqrt(n)) : null;
 }
 
+// The principles article's rejection step (research/packet-20261014.js backtest-rejection): an edge that disappears
+// when the cost is doubled is unlikely to survive. The modelled cost is one-way bps × that rebalance's turnover
+// (scripts/lib/factors.mjs executionModel.costBasis), linear in the bps, so k × the cost is gross − k × that date's cost.
+export const COST_STRESS_MULTIPLIER = 2;
+
+/** Per-rebalance { date, gross, cost } (percent) → the spread under k × the modelled cost, or null without both. */
+export function costStressRead(points = [], { multiplier = COST_STRESS_MULTIPLIER, costBps = null } = {}) {
+  const rows = (Array.isArray(points) ? points : [])
+    .filter((point) => isIsoDay(String(point?.date || '')) && finiteOrNull(point.gross) != null && finiteOrNull(point.cost) != null)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (!rows.length) return null;
+  const nets = rows.map((point) => Number(point.gross) - multiplier * Number(point.cost));
+  const tStat = meanTStat(nets);
+  const distinguishable = nets.length >= VALIDATION_MIN_REBALANCES && tStat != null && Math.abs(tStat) >= VALIDATION_MIN_ABS_T;
+  const meanNet = mean(nets);
+  return {
+    multiplier, costBps: finiteOrNull(costBps) != null ? Number(costBps) * multiplier : null,
+    samples: nets.length, from: rows[0].date, to: rows[rows.length - 1].date,
+    mean: meanNet, wins: nets.filter((value) => value > 0).length, tStat, distinguishable,
+    leads: distinguishable ? meanNet > 0 : null
+  };
+}
+
 const pct = (value, digits = 2) => (readNumber(value) == null ? '—' : signedText(readNumber(value), digits, '%'));
 
 export function summarizeValidation(history = [], status = null, liveWeights = null) {

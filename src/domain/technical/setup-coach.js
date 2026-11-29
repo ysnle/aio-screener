@@ -29,7 +29,8 @@ export function setupFacts(analysis) {
   return Object.freeze({
     template: Object.freeze({ met: checks.filter(([, ok]) => ok === true).length, failed: checks.filter(([, ok]) => ok === false).map(([label]) => label), unknown: checks.filter(([, ok]) => ok == null).length, total: checks.length }),
     dryUp: Object.freeze({ ratio: dry, dry: dry == null ? null : dry < DRY_UP_RATIO }),
-    extension: Object.freeze({ multiple, extended: multiple == null ? null : multiple >= TECH.extension.extended }),
+    // 과열 is the one overextension rule's (overextension.js), at the line its subject reads.
+    extension: Object.freeze({ multiple, extended: analysis.overextension ? analysis.overextension.hot : null, hotAt: analysis.overextension?.hotAt ?? TECH.extension.extended }),
     rs: Object.freeze({ fromHigh: rsFromHigh, atHigh: rsFromHigh == null ? null : !!analysis.rsAtHigh, leadsPrice: !!analysis.rsLeadsPrice }),
     pivot: Object.freeze({ price: pivot, boundary: pivot ? boundaryState((analysis.bars || []).map((bar) => bar.close), pivot) : null })
   });
@@ -108,7 +109,7 @@ export function breakoutChecklist(analysis, { regime = null, earnings = null, fa
     sessions != null ? `${earnings.text} (10거래일 넘게 남으면 충족)` : windowDays != null && windowDays >= 0 ? `실적 일정 목록(${earnings.windowEnd}까지)에 날짜 없음 — 발표 일정 미확인` : earnings?.text || '실적 일정 미확인');
   add('extension', '50일선 대비 과열 아님', '50일선에서 멀리 오른 뒤의 돌파는 되돌림 폭이 커서, 기준선 가까이에서 나온 돌파를 더 낫게 봅니다.',
     extension.extended == null ? null : !extension.extended,
-    extension.multiple != null ? `50일선 대비 일평균 변동폭의 ${signedText(extension.multiple, 1)}배 (${TECH.extension.extended}배 미만이면 충족)` : '기록 부족');
+    extension.multiple != null ? `50일선 대비 일평균 변동폭의 ${signedText(extension.multiple, 1)}배 (${extension.hotAt}배 미만이면 충족)` : '기록 부족');
   const met = items.filter((item) => item.met === true).length;
   const known = items.filter((item) => item.met != null).length;
   const pivot = analysis.pivot;

@@ -6,6 +6,24 @@ confidence: medium
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
 
+## v60.72 학습 출처 연결 (2026-11-29)
+
+- [x] QA-LESSON-SRC-02: v60.72 학습 출처: 레슨 출처 변경(G1·G6·I2·J1·K9·L15·N15, 기초 레슨 병목·단위경제·ROIC)이 지식 생성물 전체에 반영돼 생성물이 빌더 출력과 같다. verify_by: node scripts/ci-knowledge-generated-parity-check.mjs
+- [x] QA-LESSON-SRC-03: v60.72 옮겨 간 원문: PS-02·PS-16은 한 주소로만 등록되고(근거 등록부 충돌 0), 연구 카탈로그 기준선은 주소 변경을 기록한다. verify_by: node scripts/ci-knowledge-corpus-check.mjs
+- [x] QA-GLOSSARY-ONE-01: v60.72 용어 사전: 하이일드 스프레드·HY 스프레드·OAS, 수익률 곡선·Yield Curve, 와인스타인 스테이지·Weinstein Stage Analysis, 신용잔고·신용융자·개인 신용융자, 공포·탐욕 지수·Fear & Greed Index는 각 묶음이 조립된 사전의 한 항목에만 속한다. verify_by: node scripts/ci-glossary-vocabulary-check.mjs
+- [x] QA-MACRO-LIQ-01: v60.72 자금 배관: 역레포 바닥이 두 관측 이어질 때만 완충 없음, TGA 급증은 완충 유무로 갈리고 달력은 3번째 금요일 만기와 분기말을 날짜순으로 낸다. verify_by: node scripts/unit-cases/macro-chapters.mjs
+- [x] QA-MACRO-LIQ-02: v60.72 유가 지속: 완결 월 둘이 100/140달러 위면 성장 감속/침체 위험, 한 달이 내려오면 풀리고 진행 중인 달은 세지 않는다. verify_by: node scripts/unit-cases/macro-chapters.mjs
+- [x] QA-BREADTH-MARKERS-01: v60.72 시장 폭 머리 줄은 표지 개수 판정이고, 확인된 표지만 패널에 서며, 표지를 받치는 카드가 그 상태를 칩으로 쓴다; 러셀2000·동일가중 선은 history.json 종가로 그린다. verify_by: node scripts/unit-cases/breadth-markers.mjs
+- [x] QA-SENTIMENT-CONTRIB-01: v60.72 투자 심리 구성 요소 카드는 판정과 같은 읽기에서 공포 쪽·과열 쪽 개수와 요소별 쪽을 내고, 평균 점수나 가중치를 만들지 않는다. verify_by: node scripts/unit-cases/sentiment-contributions.mjs
+- [x] QA-RALLY-STAGES-01: v60.72 반등 단계는 제안 순서대로 서고, 변동성은 1.5배 이탈·1.0배 복귀, 10개월 평균은 두 달 이탈·한 달 복귀로 갈리며, 기준을 넘은 적 없는 규칙은 상태가 없다. verify_by: node scripts/unit-cases/rally-stages.mjs
+- [x] QA-SCREENER-COST-STRESS-01: v60.72 스크리너 사후 검증의 타일과 검증 문장은 원리 글(백테스트를 기각하는 순서)의 비용 두 배 기준을 같은 시점별 기록(screener.json backtest의 quantileSpreadByDate·transactionCostByDate)에서 계산해 보인다: 시점마다 비용 전 차이 − 2 × 그 시점 거래비용, 평균·상위가 앞선 횟수·첫 시점~마지막 시점·표본 수, 편도 bp는 기록의 transactionCostBps × 2. 앞섬 유지/앞서지 못함은 기본 줄과 같은 12회·|t| 2 규칙을 넘을 때만 말하고 그 아래는 판단 불가; 시점별 비용이 없는 기록이면 타일도 문장도 없다. verify_by: node scripts/ci-esm-core-unit-check.mjs
+- [x] QA-PORTFOLIO-TREND-ONE-01: v60.72 포트폴리오에는 옛 '차트로 본 보유 종목 위험'(기술 리스크 버튼, #pf-technical-risk 표, 부담 수준 배지)이 없고, 보유 종목의 추세는 보유 상태 표와 장부 읽기가 함께 쓰는 holding-state.js holdingTrendState(technical/bands.js bufferedTrend) 하나다; 기술 엔진(technical-engine-globals.js)은 calcSellPressure·calcPositionTechnicalRisk·calcPortfolioTechnicalRisk를 더 설치하지 않는다. verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-portfolio-native-chart-check.mjs; node scripts/ci-domain-parity-check.mjs
+- [x] QA-THEMES-HEAD-6072-01: v60.72 테마와 섹터 요약 탭은 가격과 이익 추정이 같은 쪽 / 엇갈리는 섹터 판정(#rrg-rotation-read)으로 연다; '주도 대 나머지' 테마 종목 고점 대비 막대(paintThemesLeaderFalls·leaderFalls)는 지웠고, 주도 대 넓은 시장 읽기는 시장 상태 머리(OPENING_INDEXES leaders·broad)가, 종목 고점 대비 깊이는 시장 폭이 맡는다. verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-market-story-check.mjs
+- [x] QA-FOLD-SUMMARY-SPACE-01: v60.72 공용 접힘 제목(indicator-face.js foldSummary)은 종류와 내용 사이에 공백을 둬 '계산 방법 하락 판정…'으로 읽힌다(글자 붙음 '계산 방법두 묶음…' 없음, .ind-fold 밖에서도). verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-fold-kind-check.mjs
+- [x] QA-CASH-COMMITMENT-01: v60.72 현금 사슬 카드는 최근 회계연도가 약정 항목으로 수집된 US-GAAP 발행사에 '약정 층' 행을 붙인다(cash-chain.js commitmentRead): 남은 수행 의무와 연매출 대비 배수(직전 회계연도 값이 있으면 전년 대비), 감가상각 ÷ 설비투자, 이자비용과 영업이익 ÷ 이자비용(보험사 제외, 영업손실이면 배율 없음), 영업권 ÷ 총자산; 출처가 준 임계값이 없어 상태어는 붙이지 않는다. 수집 전이면 계산 방법 접힘에 '수집 대기' 한 줄, 태그가 없는 항목은 0이 아니라 이름만 적는다. verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-sentence-claim-replay-check.mjs
+- [x] QA-CASH-COMMITMENT-AI-01: v60.72 채팅 fundamentals 도구의 현금 사슬 줄(cashChainFactLines)은 같은 행 빌더에서 약정 층 행과 '수집 대기'/태그 없음 한 줄을 받는다; 은행은 줄이 없고 보험사는 이자보상 줄이 없다. verify_by: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-ai-evidence-contract-check.mjs
+- [x] QA-AI-PROFIT-SHARE-01: v60.72 AI 공급망 카드는 층 표 아래에 총이익 몫 기준선 한 줄과 막대를 보인다(ai-profit-share.js: 반도체 79%(2년 전 87%) · 인프라 14% · 앱 7%, 2026년 4월 외부 분석 추정, 북마크 2039409644431663147 재독); 계산(층 매출 × 총이익률)과 출처 종류는 계산 방법 접힘에, 상태어 없음; aiProfitShareFactLine이 같은 글을 낸다. verify_by: node scripts/ci-esm-core-unit-check.mjs
+
 ## v60.71 Codex 인계 자료 잔여 항목 (2026-11-29)
 
 - [x] QA-HOR-6071-01: v60.71 포트폴리오 가져오기 확인 창은 들어올 종목(앞 5개와 나머지 수)과 대체될 보유 종목 수를 말한다. 빈 계좌에는 대체 문구가 없다. verify_by: node scripts/ci-esm-core-unit-check.mjs; 실화면 확인(7종목 배열 파일 가져오기 → 확인 창 문구, 취소)

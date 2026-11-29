@@ -58,4 +58,9 @@ export default async function run({ load, fail }) {
   const chain = cashChainFactLines(read);
   ok(chain.some((row) => row.startsWith('잉여현금흐름 변화: ') && row.endsWith('주로 투자 삭감으로 개선')), `v60.71 the free-cash bridge reaches the AI with the screen's state word (${chain.join(' | ')})`);
   ok(cashChainFactLines({ ...read, points: [{ id: 'bank' }] }).length === 0, 'v60.71 a bank has no cash-chain lines, as on the screen');
+  ok(chain.at(-1)?.endsWith('수집 대기'), `v60.72 a filer not yet read with the commitment items tells the AI so in one line (${chain.at(-1)})`);
+  const latestCommitted = { ...read.history[1], commitmentChain: true, operatingIncome: 3e9, interestExpense: 0.5e9, remainingPerformanceObligation: null, goodwill: null, depreciationAmortization: null };
+  const layerLines = cashChainFactLines({ ...read, history: [read.history[0], latestCommitted] });
+  ok(layerLines.some((row) => row.startsWith('이자비용: ') && row.includes('이자보상 6.0배')) && !layerLines.some((row) => row.endsWith('수집 대기')), `v60.72 the commitment rows reach the AI from the card's builder (${layerLines.slice(-2).join(' | ')})`);
+  ok(!cashChainFactLines({ ...read, points: [{ id: 'insurer' }], history: [read.history[0], latestCommitted] }).some((row) => row.startsWith('이자비용: ')), 'v60.72 an insurer has no interest-coverage line, as on the screen');
 }

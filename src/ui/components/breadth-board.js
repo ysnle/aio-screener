@@ -1,11 +1,13 @@
-// 시장 폭 shows each participation measure as a row and a trend, with the same breadth judgement as the 시장 상태 board.
-// Every card runs through the S&P 500 close basis and shares one date range, so the same horizontal position is the same
-// date; a measure whose record starts later says so. Three groups — participation (moving-average ratios), leadership
-// (52-week highs vs lows, 4% movers, with the stocks behind each count) and index confirmation (S&P 500 distribution
-// days). The face never folds: the verdict, its counter line, then each group's rows (value, the band of its reference
-// lines, the distance to the nearest line, the 5/20-day change) and its charts. The axis observations are the raw-table
+// 시장 폭 answers "is the index's move carried by most stocks": the head is the warning-marker count (breadth-markers.js —
+// how many of the source's markers are lit, on three axes: participation, quality, risk appetite) beside the 시장 상태
+// breadth verdict it shares with that board; the measures below are its evidence, each card that backs a marker carrying
+// that marker's state. Every card runs through the S&P 500 close basis and shares one date range, so the same horizontal
+// position is the same date; a measure whose record starts later says so. Three groups — participation (moving-average
+// ratios, the A/D line, with the stocks' falls from their highs), leadership (52-week highs vs lows, 4% movers, with the
+// stocks behind each count) and risk appetite with index confirmation (small caps and the equal weight against the S&P
+// 500, distribution days). The face never folds; the axis observations and the markers waiting on data are the raw-table
 // fold #breadth-raw, the stocks behind a count a raw-table fold on its chart, the definitions and the principle the method
-// fold #breadth-method. Definitions live in src/domain/market/breadth/breadth-signals.js; this module only presents them.
+// fold #breadth-method. Definitions live in src/domain/market/breadth/; this module only presents them.
 import { principleLink } from './principle-link.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
@@ -17,7 +19,9 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
-import { BREADTH_SPEED_METHOD, breadthCounter, measureFace } from '../../domain/market/breadth/breadth-face.js';
+import { BREADTH_SPEED_METHOD, measureFace } from '../../domain/market/breadth/breadth-face.js';
+import { BREADTH_AXES, BREADTH_MARKER_RULES, BREADTH_MARKER_WORDS, breadthMarkerCount, breadthMarkers } from '../../domain/market/breadth/breadth-markers.js';
+import { waitingRows } from '../../domain/shared/verdict.js';
 import { indicatorRow, kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { historyWaitText } from './data-state.js';
 import { renderMarketStructure } from './market-structure.js';
@@ -50,15 +54,24 @@ function difference(a, b) {
   return a.filter((point) => other.has(point.date)).map((point) => ({ date: point.date, value: point.value - other.get(point.date) }));
 }
 
+// a ÷ b on the sessions both closed, the window's first common session set to 100 (above 100: a has gained on b).
+function relative(a, b, n) {
+  const other = new Map(b.map((point) => [point.date, point.value]));
+  const pairs = a.filter((point) => other.get(point.date) > 0).map((point) => ({ date: point.date, value: point.value / other.get(point.date) })).slice(-n);
+  const base = pairs[0]?.value;
+  return base > 0 ? pairs.map((point) => ({ date: point.date, value: point.value / base * 100 })) : [];
+}
+
 const count = (value) => Math.round(value).toLocaleString('en-US');
 const signedCount = (value) => `${{ up: '+', down: '-' }[directionOf(value, 0)] || ''}${Math.abs(Math.round(value)).toLocaleString('en-US')}`;
 
 // Each group: its rows, then its charts in this order (the lead first; participation keeps its three horizons side by side).
 export const BREADTH_GROUPS = Object.freeze([
-  { id: 'participation', title: '참여도 — 이동평균 위 종목 비율', lead: 'b50', order: ['b20', 'b50', 'b200', 'b40', 'adv', 'ad'] },
+  { id: 'participation', title: `${BREADTH_AXES.participation} — 이동평균 위 종목 비율, 상승-하락 종목 수`, lead: 'b50', order: ['b20', 'b50', 'b200', 'b40', 'adv', 'ad'] },
   { id: 'leadership', title: '강한 종목 수 — 신고가·신저가, 급등락', lead: 'hl', order: ['hl', 'mv'] },
-  // The S&P 500 itself is the 시장 상태 trend axis chart; its series only sets the shared date range here.
-  { id: 'index', title: '지수 확인 — 분배일', lead: 'dd', order: ['dd'] }
+  // The S&P 500 itself is the 시장 상태 trend axis chart; its series only sets the shared date range here. The quality axis
+  // (MTUM ÷ SPY) has no collected series, so it has no group: its marker is a 수집 대기 row of the raw table.
+  { id: 'index', title: `${BREADTH_AXES.risk}와 지수 확인 — 소형주·동일가중, 분배일`, lead: 'dd', order: ['rut', 'rsp', 'dd'] }
 ]);
 
 export function buildBreadthCards(history = []) {
@@ -86,6 +99,12 @@ export function buildBreadthCards(history = []) {
     { id: 'mv', group: 'leadership', title: '4% 이상 상승 ÷ 하락 종목 수 (5일 합 비율)', note: `거래량이 늘며 하루 4% 넘게 움직인 종목 — 최근 5·10거래일 상승 합을 하락 합으로 나눈 비율(하락 합이 0이면 비율 없음). 하루 하락이 상승의 ${MOVER_RULES.extremeDayMultiple}배를 넘고 5일 비율이 ${MOVER_RULES.extremeRatioBelow} 미만이면 '${MOVER_WORDS.extreme}', 하루 상승이 하락의 ${RULES.bottomWatch.thrustRatio}배 이상이면 '${MOVER_WORDS.thrust}' — 추력은 바닥 확인이 아닌 조건 하나`,
       series: ratio5.slice(-WINDOW), refLines: [...MOVER_RULES.refLines], format: (value) => value.toFixed(2), changeUnit: '', changeDigits: 2, stateWord: movers?.word || null,
       latest: movers ? `${shortDate(movers.day.date)} 상승 ${count(movers.day.up)}, 하락 ${count(movers.day.down)}${ratio10 != null ? `, 10일 비율 ${ratio10.toFixed(2)}` : ''}` : null, drill: ['up4', 'down4'] },
+    // Risk appetite (2118506055659573530): the Russell 2000 and the equal-weight S&P 500 against the cap-weight index, on
+    // the closes history.json already carries; the marker compares their 20-session returns (breadth-markers.js).
+    { id: 'rut', group: 'index', title: '러셀2000 ÷ S&P 500 (기간 첫날 = 100)', note: `소형주가 대형주보다 강하면 오르고 약하면 내림 — 시장 폭 약화 신호는 두 지수의 ${BREADTH_MARKER_RULES.window}거래일 수익률을 비교`,
+      series: relative(series('rut'), series('spx'), WINDOW), refLines: [100], format: (value) => value.toFixed(1), changeUnit: '', changeDigits: 1 },
+    { id: 'rsp', group: 'index', title: '동일가중 ÷ 시총가중 S&P 500 (기간 첫날 = 100)', note: `보통 종목이 큰 종목보다 강하면 오름 — ${BREADTH_MARKER_RULES.window}거래일 수익률 비교, 켜져도 약화 신호 개수에는 넣지 않고 옆에 둠`,
+      series: relative(series('rsp'), series('spx'), WINDOW), refLines: [100], format: (value) => value.toFixed(1), changeUnit: '', changeDigits: 1 },
     { id: 'dd', group: 'index', title: 'S&P 500 매도 우위일(분배일, 최근 25거래일)', note: `지수가 0.2% 이상 내리면서 거래량이 늘어난 날의 수 — 흔히 25거래일 중 5~6회 이상이면 추세 약화 경고로 보고, 시장 상태는 ${RULES.leadership.distributionDaysAt}회 이상을 주도 영역 확인 신호로 셈`, series: pctSeries('distributionDays'), refLines: [RULES.leadership.distributionDaysAt] /* v58.75 (persona review): same line as 시장 상태 */, format: count, changeUnit: '', changeDigits: 0, domain: [0, 12] },
     // Not drawn (no group): the S&P 500 window sets the shared date range and feeds the index group's sentence.
     { id: 'spx', group: null, title: 'S&P 500', series: spx }
@@ -192,7 +211,9 @@ function fallsNodes(doc, falls) {
 }
 
 function methodBody(doc, root, cards) {
+  const M = BREADTH_MARKER_RULES;
   const nodes = [el(doc, 'p', `숫자는 모두 직전 미국장 종가 기준입니다. 행의 구간은 각 차트에 그린 기준선이고, 50일선·200일선 위 비율의 ${RULES.breadth.weakBelow}%·${RULES.breadth.broadAtLeast}%는 시장 상태 '시장 폭' 판정의 기준과 같습니다. ${BREADTH_SPEED_METHOD}`, 'ind-method__lead'),
+    el(doc, 'p', `약화 신호: 지수가 ${M.window}거래일 동안 올랐는데 상승-하락 종목 수 합이 마이너스, 같은 동안 52주 신고가 수가 줄어듦, 러셀2000의 ${M.window}거래일 수익률이 S&P 500보다 낮음, 1~2개 섹터 집중의 넷을 셉니다. 확인된 약화 신호 중 ${M.litAtLeast}개 이상 켜지면 '${BREADTH_MARKER_WORDS.weakInside}'. 동일가중 대 시총가중은 같은 축에 두되 개수에 넣지 않습니다. 200일선 위 비율 ${M.b200BroadAt}% 이상은 '${BREADTH_MARKER_WORDS.broad}', ${M.b200NarrowBelow}% 미만은 '${BREADTH_MARKER_WORDS.narrow}'. 좁은 시장 폭은 매도 신호가 아니라 위험 관리를 더 엄격히 할 이유로 읽습니다.`, 'ind-method__lead'),
     el(doc, 'p', STOCK_FALLS_METHOD, 'ind-method__lead')];
   for (const card of cards.filter((row) => row.group && row.note)) {
     const box = el(doc, 'section', null, 'ind-method');
@@ -202,6 +223,40 @@ function methodBody(doc, root, cards) {
   }
   nodes.push(principleLink(doc, root, 'breadth', '시장 폭'));
   return nodes;
+}
+
+// The head panel: each axis with a known marker, its markers (state chip, name, the numbers that decided it) and, on
+// participation, the 200-day share's band; then the condition that changes the count's word. Markers waiting on their
+// series are the raw table's 수집 대기 rows, so an axis without a known marker is not drawn.
+function paintMarkers(doc, read) {
+  const host = doc.getElementById('breadth-markers');
+  if (!host) return;
+  const axes = (read?.word ? read.axes : []).map((axis) => ({ ...axis, shown: axis.markers.filter((row) => row.known) })).filter((axis) => axis.shown.length);
+  host.replaceChildren(...axes.map((axis) => {
+    const box = el(doc, 'section', null, 'bb-markers__axis');
+    box.dataset.axis = axis.key;
+    const lit = axis.shown.filter((row) => row.lit).length;
+    const title = el(doc, 'h3', axis.name, 'bb-markers__title');
+    title.append(el(doc, 'span', `${lit}/${axis.shown.length} 켜짐`, 'bb-markers__tally'));
+    const list = el(doc, 'ul', null, 'bb-markers__list');
+    for (const row of axis.shown) {
+      const item = el(doc, 'li', null, 'bb-markers__item');
+      item.dataset.marker = row.id;
+      item.dataset.lit = String(row.lit);
+      item.append(el(doc, 'span', row.label, `sx-chip sx-chip--sm sx-chip--${row.lit ? 'warn' : 'neutral'} bb-markers__state`), el(doc, 'span', `${row.name}${row.counted ? '' : ' (참고)'}`, 'bb-markers__name'));
+      if (row.value) item.append(el(doc, 'span', row.value, 'bb-markers__value'));
+      list.append(item);
+    }
+    if (axis.key === 'participation' && read.b200) {
+      const item = el(doc, 'li', null, 'bb-markers__item');
+      item.dataset.marker = 'b200';
+      item.append(el(doc, 'span', read.b200.word, 'sx-chip sx-chip--sm sx-chip--neutral bb-markers__state'), el(doc, 'span', `200일선 위 종목 비율 ${read.b200.value.toFixed(0)}%`, 'bb-markers__name'));
+      list.append(item);
+    }
+    box.append(title, list);
+    return box;
+  }), ...(axes.length && read.flip ? [el(doc, 'p', `약화 신호가 바뀌는 조건: ${read.flip}`, 'bb-markers__flip')] : []));
+  host.hidden = !axes.length;
 }
 
 export function renderBreadthBoard({ documentRef: doc, root }) {
@@ -231,18 +286,15 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   const state = doc.getElementById('breadth-state');
   const tone = { favorable: 'good', burden: 'warn' }[axis?.state] || 'neutral';
   if (state) { state.textContent = axis?.verdictLabel || '판정 대기'; state.className = `regime-state is-${axis?.state || 'unknown'} sx-chip sx-chip--sm sx-chip--${tone}`; }
-  // The hero line says how many stocks are in the fall and how deep (stock-falls.js, the
-  // screener rows on the verdict's close) and the bars set the median stock beside the S&P 500 and equal weight. The
-  // axis's 판정 사유 row, the label-only line it replaces, moved to the raw table.
+  // The head line is the marker count (breadth-markers.js, on the verdict's close): its word and how many markers are lit;
+  // the panel under it is each axis's markers with the numbers that lit them, then the condition that changes the word.
+  const markers = regime.available ? breadthMarkers(inputs.history, { through: regime.asOf }) : null;
+  set('breadth-read', markers?.word ? `${markers.word} — ${breadthMarkerCount(markers)}` : '');
+  paintMarkers(doc, markers);
+  // How many stocks are in the fall and how deep (stock-falls.js, the screener rows on the verdict's close) is participation
+  // evidence: the first thing of that group below.
   const members = indexMembers(root?.AIO_ARCH?.getScreenerState?.('metadata.indexWeights') || null);
   const falls = regime.available ? stockFalls({ rows: screenerRows(root), members, history: inputs.history, session: regime.asOf }) : null;
-  set('breadth-read', falls?.said.text || '');
-  let fallsHost = doc.getElementById('breadth-falls');
-  if (!fallsHost && state) { fallsHost = el(doc, 'div', null, 'mk-sub-hero__falls'); fallsHost.id = 'breadth-falls'; state.closest('.mk-sub-hero__row')?.after(fallsHost); }
-  if (fallsHost) {
-    fallsHost.replaceChildren(...(falls ? fallsNodes(doc, falls) : []));
-    fallsHost.hidden = !falls;
-  }
   // The condition that changes the verdict: the nearest threshold of the rule (flipDistance, the rule's own numbers) and its
   // distance; without a measured lever the rule's first sentence. The whole rule is in the raw table.
   const d = axis?.flipDistance;
@@ -267,9 +319,14 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
       const change20 = points.length > 20 ? last.value - points[points.length - 21].value : null;
       return { last, text: last ? card.format(last.value) : '', changes: `${changes || '변화 기록 수집 중'}${lateStart}`, latest: card.latest ? `${card.latest}${highLowBasis}` : '', face: measureFace(card.id, last?.value, { change20 }) };
     };
+    // A card that backs a marker carries the marker's state as its chip (the evidence names the verdict it serves).
+    const markerOf = new Map((markers?.markers || []).filter((row) => row.known && row.card).map((row) => [row.card, row]));
     const renderRow = (card) => {
       const f = faceOf(card);
-      const row = indicatorRow(doc, { title: card.title, stateLabel: card.stateWord || f.face.band || '기록 없음', tone: 'neutral', value: f.text, distance: f.face.distance, lines: [['change', f.changes], ['latest', f.latest]] });
+      const marker = markerOf.get(card.id);
+      const row = indicatorRow(doc, { title: card.title, stateLabel: marker ? `약화 신호 ${marker.label}` : card.stateWord || f.face.band || '기록 없음', tone: marker?.lit ? 'warn' : 'neutral',
+        value: f.text, distance: f.face.distance, lines: [['change', f.changes], ['latest', f.latest]] });
+      if (marker) row.dataset.marker = marker.id;
       row.dataset.metric = card.id;
       return row;
     };
@@ -289,31 +346,33 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
     const sections = BREADTH_GROUPS.map((group) => {
       const members = group.order.map((id) => cards.find((card) => card.id === id && card.group === group.id)).filter(Boolean);
       if (!members.length) return null;
-      const section = el(doc, 'section', null, `bb-group bb-group--${group.id}${members.length > 2 ? ' bb-group--trio' : ''}`);
+      const section = el(doc, 'section', null, `bb-group bb-group--${group.id}${group.id === 'participation' ? ' bb-group--trio' : ''}`);
       section.dataset.group = group.id;
       const faceGrid = el(doc, 'div', null, 'bb-face');
       faceGrid.append(...members.map((card) => { const box = renderChart(card); if (card.id === group.lead) box.classList.add('breadth-lead'); return box; }));
-      section.append(el(doc, 'h2', group.title, 'breadth-group-title'), faceGrid);
+      section.append(el(doc, 'h2', group.title, 'breadth-group-title'));
+      // Participation opens with how many members are in the fall and how deep (one bar each, the index's own falls beside).
+      if (group.id === 'participation' && falls) {
+        const fallsBox = el(doc, 'div', null, 'bb-falls');
+        fallsBox.id = 'breadth-falls';
+        fallsBox.append(el(doc, 'p', falls.said.text, 'bb-falls__read'), ...fallsNodes(doc, falls));
+        section.append(fallsBox);
+      }
+      section.append(faceGrid);
       return section;
     }).filter(Boolean);
     const pair = el(doc, 'div', null, 'bb-pair');
     pair.append(...sections.filter((node) => node.dataset.group !== 'participation'));
     grid.replaceChildren(...sections.filter((node) => node.dataset.group === 'participation'), pair);
-    // The counter line: the measures on the other side of where the verdict stands (breadth-face.js), as title and value.
-    const counter = breadthCounter(axis, cards.filter((card) => card.group).map((card) => { const f = faceOf(card); return { id: card.id, title: card.title, value: f.last?.value, text: f.text }; }));
-    const counterNode = doc.getElementById('breadth-counter');
-    if (counterNode) {
-      counterNode.replaceChildren(...(counter ? [el(doc, 'span', counter.kind === 'opposite' ? '반대 근거' : `${counter.toward === 'favorable' ? '양호' : '부담'} 쪽과 반대인 지표`, 'mk-hero__counter-label'), el(doc, 'span', counter.items.join(' · '), 'mk-hero__counter-text')] : []));
-      counterNode.hidden = !counter;
-    }
     // The raw table: every evidence row of the breadth axis but the 판정 사유 on the face, the thresholds toward each other
-    // state, the whole rule, the observation date and the S&P 500 member figures.
+    // state, the whole rule, the observation date, the S&P 500 member figures and the markers waiting on their series.
     let raw = doc.getElementById('breadth-raw');
     if (!raw) { raw = kindFold(doc, 'raw-table', '시장 폭 판정의 관측값 전체'); raw.id = 'breadth-raw'; grid.insertAdjacentElement('afterend', raw); }
     const rawRows = [...(axis?.evidence || [])];
     for (const item of axis?.flipDistances || []) rawRows.push([`${item.towardLabel}까지 ${item.text}`, `${item.condition}${(item.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('')}`]);
     rawRows.push(['판정 규칙', axis?.flip || ''], ['관측일', axis?.basis || '']);
     if (sp500Row) rawRows.push(sp500Row);
+    rawRows.push(...waitingRows((markers?.markers || []).map((row) => ({ ...row, name: `${BREADTH_AXES[row.axis]} · ${row.name}` }))));
     setFoldBody(raw, rawTable(doc, rawRows, '시장 폭 관측값'));
     raw.hidden = !axis;
     // The method at the foot of the page: each measure's definition and reference lines, then the link to the breadth

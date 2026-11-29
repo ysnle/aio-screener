@@ -265,7 +265,7 @@ const REPORT_RECENCY_MAX_DAYS = FUNDAMENTAL_MAX_PERIOD_AGE_DAYS;
 // 2026-11-29: the commitment layer — remaining performance obligations, interest expense, goodwill, D&A (US-GAAP).
 // The fiscal year anchors on the newest annual period end across revenue and net income, and a full-year
 // revenue tagged on a quarter span is annual, never a quarter row.
-export const SEC_NORMALIZER_VERSION = 'sec-normalizer.2026-11-29';
+export const SEC_NORMALIZER_VERSION = 'sec-normalizer.2026-11-30';
 
 // The earliest instant a single operand could have been known: its accession acceptance time
 // when available, otherwise the filing date (which is a date, not an intraday time).

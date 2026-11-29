@@ -25,6 +25,23 @@ export default async function run({ load, fail }) {
   ok(one?.state === 'some' && one.lit === 1 && one.b200.level === 'narrow', 'v60.71 one marker lit is under the two-marker line; under 50% over the 200-day is narrow');
   const lines = breadthMarkerFactLines(narrow);
   ok(lines.length && !lines.some((line) => /1~2개 섹터|MTUM/.test(line)), 'v60.71 the AI fact lines leave the waiting markers out');
+  // v60.72: the 시장 폭 tab's head reads this function — its word, the count, each axis's markers with the numbers that
+  // decided them, the condition that changes the word — and each evidence card carries its marker's state.
+  ok(/1개 이하로 줄면/.test(narrow.flip) && /2개 이상이면/.test(broad.flip), `v60.72 the flip is the count's own line: ${narrow.flip} / ${broad.flip}`);
+  ok(narrow.markers.find((row) => row.id === 'small-lag').card === 'rut' && /러셀2000 20거래일/.test(narrow.markers.find((row) => row.id === 'small-lag').value), 'v60.72 a marker names its evidence card and its numbers');
+  const cut = rows({ adNet: -40, highs: (i) => 120 - i, rutStep: 0.001, rspStep: 0.001 });
+  ok(breadthMarkers(cut, { through: days[30] })?.asOf === days[30], 'v60.72 the read stands on the close it is given');
+  const { createFakeDocument } = await load('scripts/lib/fake-dom.mjs');
+  const { renderBreadthBoard, buildBreadthCards } = await load('src/ui/components/breadth-board.js');
+  const doc = createFakeDocument();
+  renderBreadthBoard({ documentRef: doc, root: { _aioHistory: cut } });
+  ok(doc.getElementById('breadth-read').textContent.startsWith('겉은 건강, 안은 약화'), `v60.72 the head line is the marker count: ${doc.getElementById('breadth-read').textContent}`);
+  const items = [];
+  const walk = (node) => { if (!node) return; if (node.dataset?.marker) items.push(node.dataset.marker); (node.children || []).forEach(walk); };
+  walk(doc.getElementById('breadth-markers'));
+  ok(items.includes('ad-divergence') && items.includes('small-lag') && !items.includes('quality') && !items.includes('sector-concentration'), `v60.72 the head shows the known markers only: ${items.join(',')}`);
+  const cards = buildBreadthCards(cut);
+  ok(['rut', 'rsp'].every((id) => cards.find((card) => card.id === id)?.series.length > 20), 'v60.72 the small-cap and equal-weight lines are drawn from the closes history.json carries');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

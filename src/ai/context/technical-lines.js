@@ -10,6 +10,7 @@ import { buildCloseSeries } from '../../domain/briefing/market-read.js';
 import { buildChartLayers, BASE_MA } from '../../domain/technical/chart-layers.js';
 import { chartFactSheet, bandedRsi } from '../../domain/technical/chart-read.js';
 import { rsiWilder } from '../../domain/technical/definitions.js';
+import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
 import { signedText, readNumber } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
@@ -61,7 +62,7 @@ function dayChangeText({ symbol, analysis, krDayChange }) {
 export function technicalBlock({ symbol, bars, droppedLive = false, payload = null, row = null, krDayChange = null, history = [] }) {
   // The chart's comparison index (S&P 500, KOSPI or KOSDAQ closes from the app's history), so relative strength matches.
   const field = benchmarkFieldFor(symbol);
-  const analysis = analyzeChart(bars || [], { benchmark: field ? buildCloseSeries(history || [], field) : [], benchmarkLabel: field === 'kosdaq' ? 'KOSDAQ' : field === 'kospi' ? 'KOSPI' : 'S&P 500' });
+  const analysis = analyzeChart(bars || [], { benchmark: field ? buildCloseSeries(history || [], field) : [], benchmarkLabel: field === 'kosdaq' ? 'KOSDAQ' : field === 'kospi' ? 'KOSPI' : 'S&P 500', subject: isIndexSymbol(symbol) ? 'index' : 'stock' });
   if (!analysis.available) return heldBlock(symbol);
   const currency = isKrSymbol(symbol) ? 'KRW' : payload?.meta?.currency || null;
   const price = (value) => formatScreenerPrice(value, currency);

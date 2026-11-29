@@ -34,7 +34,8 @@ export const SEC_CAPITAL_CONCEPTS = Object.freeze({
 // filers are not read for these (no IFRS list here), so their records carry no such arrays (absent = not collected).
 export const SEC_COMMITMENT_CONCEPTS = Object.freeze({
   remainingPerformanceObligation: ['RevenueRemainingPerformanceObligation'],
-  interestExpense: ['InterestExpense'],
+  // Filers tag interest under several concepts; the first one a filer reports is read (few filers use the plain tag).
+  interestExpense: ['InterestExpense', 'InterestExpenseNonoperating', 'InterestExpenseDebt', 'InterestAndDebtExpense'],
   goodwill: ['Goodwill'],
   depreciationAmortization: ['DepreciationDepletionAndAmortization', 'DepreciationAndAmortization']
 });

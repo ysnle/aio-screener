@@ -166,6 +166,27 @@
       "publisher": "W3C",
       "url": "https://www.w3.org/TR/prov-o/",
       "scope": "recording what a statement was derived from, its primary source and when it was generated"
+    },
+    {
+      "id": "FND-ARXIV-MEMORY-WALL",
+      "title": "AI and Memory Wall (2024)",
+      "publisher": "arXiv (Gholami et al., IEEE Micro)",
+      "url": "https://arxiv.org/abs/2403.14123",
+      "scope": "server compute grew faster than memory and interconnect bandwidth, so memory rather than compute became the main limit on AI workloads (one case of the limit moving; power and packaging are not covered)"
+    },
+    {
+      "id": "FND-OPENSTAX-CONTRIBUTION-MARGIN",
+      "title": "Principles of Managerial Accounting 3.1: Contribution Margin",
+      "publisher": "OpenStax (Rice University)",
+      "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+      "scope": "contribution margin per unit as selling price minus variable cost per unit, which first covers fixed costs and then becomes profit (customer retention and cash timing are not covered)"
+    },
+    {
+      "id": "FND-NYU-ROIC",
+      "title": "Return on Capital (ROC), Return on Invested Capital (ROIC) and Return on Equity (ROE): Measurement and Implications (2007)",
+      "publisher": "NYU Stern (Aswath Damodaran)",
+      "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf",
+      "scope": "after-tax operating income over invested capital, comparison with the cost of capital, and how depreciation and expensed R&D distort the measure (counter-scenario testing is not covered)"
     }
   ],
   "sourceCoverage": {
@@ -424,6 +445,7 @@
         "resources-industrial-equipment"
       ],
       "sourceIds": [
+        "FND-ARXIV-MEMORY-WALL",
         "PS-01",
         "PS-02",
         "PS-14"
@@ -1705,6 +1727,7 @@
         "physical-ai-unit-economics"
       ],
       "sourceIds": [
+        "FND-OPENSTAX-CONTRIBUTION-MARGIN",
         "PS-06",
         "PS-07",
         "PS-08"
@@ -1851,6 +1874,7 @@
         "future-uncertainty-gate"
       ],
       "sourceIds": [
+        "FND-NYU-ROIC",
         "PS-06",
         "PS-07",
         "PS-08"

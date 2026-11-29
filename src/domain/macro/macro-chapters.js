@@ -16,7 +16,9 @@ import { dollarRiseBurden } from '../briefing/market-read.js';
 import { coreInflationRead, monthChangeAt, monthIndex, monthOverMonth, policyLean, yoySeries } from './macro-read.js';
 import { changeOverDays, MACRO_SIGNAL_RULES } from './macro-signals.js';
 import { NET_LIQUIDITY_FLAT_BN, netLiquiditySeries } from './liquidity-growth.js';
-import { PLUMBING_RULES, plumbingRead } from './funding-plumbing.js';
+import { PLUMBING_RULES, fundingCalendar, plumbingRead } from './funding-plumbing.js';
+import { OIL_SUSTAIN_RULES, oilSustain } from './oil-sustain.js';
+import { policyPathOf } from '../market/story/cross-market.js';
 import { laborLadder, unemploymentSplit } from './labor-ladder.js';
 import { ANCHOR_RULES, expectationsAnchor } from './expectations-anchor.js';
 import { policyCycle } from './macro-signals.js';
@@ -228,9 +230,13 @@ function rates(macroHistory, events, history = [], earnings = null) {
   const latest = (id) => series(macroHistory, id).at(-1) || null;
   const upper = latest('fedTargetUpper'); const lower = latest('fedTargetLower');
   const mid = fedTargetRange(lower?.value, upper?.value, lower?.date, upper?.date)?.mid ?? null; // both bounds of one date
-  const legs = mid == null ? [] : [['6개월', latest('dgs6mo')], ['1년', latest('dgs1')], ['2년', latest('dgs2')]].filter(([, row]) => row).map(([name, row]) => [name, (row.value - mid) * 100]);
-  const gap2 = legs.find(([name]) => name === '2년')?.[1] ?? null;
-  const lean = policyLean(gap2 == null ? null : gap2 / 100);
+  // The 2-year leg is the one policy-path gap the 매크로 header and 시장 상태 story read (cross-market.js policyPathOf: the
+  // 2-year against both bounds of its own date), so the chapter never prints a second 2-year gap beside them.
+  const path2 = policyPathOf(macroHistory, latest('dgs2')?.date || null)?.now || null;
+  const legs = mid == null ? [] : [['6개월', latest('dgs6mo')], ['1년', latest('dgs1')]].filter(([, row]) => row).map(([name, row]) => [name, (row.value - mid) * 100])
+    .concat(path2 ? [['2년', path2.gapBp]] : []);
+  const gap2 = path2?.gapBp ?? null;
+  const lean = path2?.lean || policyLean(null);
   const path = legs.length < 2 || gap2 == null ? null
     : `${legs.map(([name, gap]) => `${name} ${bp(gap)}`).join(' · ')} — ${lean === 'hike' ? '추가 인상을 반영한 쪽' : lean === 'cut' ? '인하를 반영한 쪽' : '동결 부근'}`;
   // How much of the 10-year move was term premium: both cut on the term premium's own (older) dates.
@@ -292,6 +298,10 @@ function oil(history, macroHistory) {
     coreUp: coreInflationRead({ mh: macroHistory }).direction?.state === 'up', laborStage: laborLadder(macroHistory).stage });
   // Brent carries the seaborne/Middle East premium WTI does not; the two drifting apart says which supply story moved.
   // Both legs on the common close; when that is older than WTI's own last close, the comparison says which day it is.
+  // The level that matters is Brent's monthly average and how long it held (oil-sustain.js), not one day's price.
+  const sustain = oilSustain(history, { through: closeBasis(history) });
+  const S = OIL_SUSTAIN_RULES;
+  const usd = (value) => `$${value.toFixed(1)}`;
   const gap = brent ? brent.pct - brent.wtiPct : null;
   const asOf = brent && wtiDate && brent.date !== wtiDate ? `${Number(brent.date.slice(5, 7))}/${Number(brent.date.slice(8, 10))} 종가 기준 ` : '';
   const spread = !lead || gap == null || Math.abs(gap) < C.oil20dPct ? ''
@@ -299,13 +309,15 @@ function oil(history, macroHistory) {
       : ` ${asOf}브렌트(${signed(brent.pct, 1)})가 WTI(${signed(brent.wtiPct, 1)})보다 더 올라, 중동·해상 운송 같은 해외 공급 위험의 값이 붙었습니다.`;
   return {
     id: 'oil', title: '유가 — 물가와 경기 사이', question: '유가가 보내는 물가 신호와 경기 신호',
-    verdicts: shock ? [{ id: 'oil-shock', name: '유가·금리 동반 상승', label: OIL_SHOCK_WORDS[shock], tone: shock === 'spread' ? 'warn' : 'neutral' }] : [],
+    verdicts: [sustain ? { id: 'oil-sustain', name: `브렌트 ${monthName(sustain.last.month)} 평균 ${usd(sustain.last.avg)}`, label: sustain.line ? `${sustain.label} · ${sustain.line}달러 위 ${sustain.held}개월` : sustain.label, tone: sustain.state === 'below' ? 'neutral' : 'warn' } : null,
+      shock ? { id: 'oil-shock', name: '유가·금리 동반 상승', label: OIL_SHOCK_WORDS[shock], tone: shock === 'spread' ? 'warn' : 'neutral' } : null].filter(Boolean),
     viz: { caption: '20거래일 등락 (%)', unit: '%', points: [{ x: 'WTI', value: wti.pct, hot: !lead || lead.name === 'WTI' }, brent ? { x: '브렌트', value: brent.pct, hot: lead?.name === '브렌트' } : null].filter(Boolean) },
     now: `WTI $${wti.to.toFixed(1)} (${signed(wti.pct, 1)})${brent ? ` · 브렌트 $${brent.to.toFixed(1)} (${signed(brent.pct, 1)}${asOf ? `, ${asOf.trim()}` : ''})` : ''}`,
     mean: spread.trim(),
     next: '매일 · 산유국 회의, 중동 정세, 미국 원유 재고(매주 수요일)',
-    flip: `유가(20거래일 +${C.oil20dPct}% 이상)와 10년 금리(+${C.rate20dBp}bp 이상)가 함께 오를 때 근원 물가가 다시 빨라지거나 10년 기대인플레가 +${C.rate20dBp}bp 이상 오르면 물가 확산, 둘 다 아니고 고용 둔화 단계가 1단계 이상이면 공급 충격입니다.`,
-    detail: [['WTI 20거래일 전', `$${wti.from.toFixed(1)}`], ['브렌트', brent ? `$${brent.to.toFixed(1)}` : '—'], ['브렌트 − WTI (같은 날)', brent ? `$${brent.spread.toFixed(1)}${asOf ? ` (${asOf.replace(' 종가 기준 ', '')})` : ''}` : '—'], ['10년 기대인플레', be ? `${be.to.toFixed(2)}% (${shortDay(be.date)}, 20거래일 ${bp(be.bp)})` : '—'],
+    flip: `브렌트 월평균이 ${S.lines.map((line) => `${line.usd}달러`).reverse().join('·')} 위에 ${S.months}개월 이어지면 각각 성장 감속·침체 위험입니다(진행 중인 달은 세지 않음). 유가(20거래일 +${C.oil20dPct}% 이상)와 10년 금리(+${C.rate20dBp}bp 이상)가 함께 오를 때 근원 물가가 다시 빨라지거나 10년 기대인플레가 +${C.rate20dBp}bp 이상 오르면 물가 확산, 둘 다 아니고 고용 둔화 단계가 1단계 이상이면 공급 충격입니다.`,
+    detail: [...(sustain ? [['브렌트 월평균', `${sustain.months.map((row) => `${monthName(row.month)} ${usd(row.avg)}`).join(' · ')}${sustain.current ? ` · ${monthName(sustain.current.month)} 지금까지 ${usd(sustain.current.avg)} (${sustain.current.n}거래일)` : ''}`]] : []),
+      ['WTI 20거래일 전', `$${wti.from.toFixed(1)}`], ['브렌트', brent ? `$${brent.to.toFixed(1)}` : '—'], ['브렌트 − WTI (같은 날)', brent ? `$${brent.spread.toFixed(1)}${asOf ? ` (${asOf.replace(' 종가 기준 ', '')})` : ''}` : '—'], ['10년 기대인플레', be ? `${be.to.toFixed(2)}% (${shortDay(be.date)}, 20거래일 ${bp(be.bp)})` : '—'],
       ['10년 금리 20거래일', tnx ? `${bp((tnx.to.value - tnx.from.value) * 100)} (${shortDay(tnx.from.date)}→${shortDay(tnx.to.date)})` : '—']]
   };
 }
@@ -523,11 +535,12 @@ function credit(macroHistory) {
 const BN = (value) => (Math.abs(value) >= 1000 ? `${(value / 1000).toFixed(2)}조 달러`
   : `${(value * 10).toLocaleString('en-US', { maximumFractionDigits: Math.abs(value) < 10 ? 1 : 0 })}억 달러`);
 const signedBn = (value) => `${value > 0 ? '+' : value < 0 ? '-' : ''}${BN(Math.abs(value))}`;
-function plumbing(macroHistory) {
+function plumbing(macroHistory, nowMs = null) {
   const read = plumbingRead(macroHistory);
   if (!read) return null;
   const R = PLUMBING_RULES;
   const { spread, rrp, tga, tgaWeek, reserves, source, sofr } = read;
+  const calendar = fundingCalendar(nowMs);
   // The target range on SOFR's own date (both bounds of one date), beside the IORB gauge.
   const upper = sofr ? series(macroHistory, 'fedTargetUpper').filter((row) => row.date <= sofr.date).at(-1) : null;
   const lower = sofr ? series(macroHistory, 'fedTargetLower').filter((row) => row.date <= sofr.date).at(-1) : null;
@@ -538,26 +551,30 @@ function plumbing(macroHistory) {
   const netStart = netEnd ? net.filter((row) => row.date <= new Date(Date.parse(netEnd.date) - R.sourceDays * 86400000).toISOString().slice(0, 10)).at(-1) : null;
   const tone = { calm: 'good', tension: 'warn', stress: 'warn', unknown: 'neutral' }[read.state];
   // The three tanks side by side: each level on its own date and its four-week change (the Treasury-account split's legs).
-  // The reverse repo under the risk-week line is the empty buffer (PLUMBING_RULES.rrpDepletedBn).
+  // The reverse repo held at its floor is the empty buffer (plumbingRead buffer).
   const tanks = [['reserves', '준비금', reserves, source?.reservesBn], ['tga', 'TGA', tga, source?.tgaBn], ['rrp', '역레포', rrp, source?.rrpBn]]
     .map(([id, label, row, change]) => ({ id, label, value: row?.value ?? null, text: row ? `${BN(row.value)} (${shortDay(row.date)})` : '수집 대기',
-      change: change == null ? null : `4주 ${signedBn(change)}`, low: id === 'rrp' && row ? row.value < R.rrpDepletedBn : false }));
+      change: change == null ? null : `4주 ${signedBn(change)}`, low: id === 'rrp' && read.buffer === 'empty' }));
   return {
     id: 'plumbing', title: '자금 배관 — 단기자금 압력', question: '단기자금 시장이 막히는지',
     tanks: tanks.some((tank) => tank.value != null) ? tanks : null,
+    // Position (the gauge), then what the same shock weighs now (the buffer, a surge week weighed by it), then the source.
     verdicts: [verdict({ id: 'plumbing', name: 'SOFR − IORB', label: read.label, tone, known: read.state !== 'unknown', waiting: 'IORB 자료 없음' }),
-      read.riskWeek ? { id: 'risk-week', name: `${shortDay(tgaWeek.date)} 주`, label: '역레포 고갈 중 TGA 급증', tone: 'warn' } : null,
+      read.buffer ? { id: 'rrp-buffer', name: '역레포', label: read.bufferLabel, tone: read.buffer === 'empty' ? 'warn' : 'good' } : null,
+      read.surge ? { id: 'tga-surge', name: `${shortDay(tgaWeek.date)} 주 TGA ${signedBn(tgaWeek.changeBn)}`, label: read.surgeLabel, tone: read.surge === 'bare' ? 'warn' : 'neutral' } : null,
       source?.label ? { id: 'tga-source', name: `TGA 4주 ${signedBn(source.tgaBn)}`, label: source.label, tone: source.kind === 'absorb' ? 'warn' : 'neutral' } : null].filter(Boolean),
-    // The gauge itself when IORB is published (0bp is the line); the four-week Treasury-account split otherwise.
+    // Quarter-ends and US monthly options expiries in the coming weeks (funding-plumbing.js fundingCalendar).
+    calendar: calendar.length ? calendar.map((row) => `${dayLabel(row.date)} ${row.label}`).join(' · ') : null,
+    // The gauge itself when IORB is published (0bp is the baseline, the stress line is drawn); the four-week split otherwise.
     viz: read.recent.length
-      ? { caption: 'SOFR − IORB (bp)', unit: 'bp', points: read.recent.map((row) => ({ x: shortDay(row.date), value: row.bp, hot: row.bp > R.tensionAboveBp })) }
+      ? { caption: `SOFR − IORB (bp), 점선 ${R.stressAtBp}bp 스트레스 선`, unit: 'bp', lines: [R.stressAtBp], points: read.recent.map((row) => ({ x: shortDay(row.date), value: row.bp, hot: row.bp > R.tensionAboveBp })) }
       : { caption: source ? `${shortDay(source.from)}→${shortDay(source.to)} 4주 변화 (억 달러)` : '4주 변화 (억 달러)', unit: '',
         points: source ? [{ x: 'TGA', value: source.tgaBn * 10, hot: true }, source.rrpBn != null ? { x: '역레포', value: source.rrpBn * 10 } : null, source.reservesBn != null ? { x: '준비금', value: source.reservesBn * 10 } : null].filter(Boolean) : [] },
     now: [spread ? `SOFR − IORB ${signedText(spread.bp, 0, 'bp')} (${shortDay(spread.date)})` : sofr ? `SOFR ${sofr.value.toFixed(2)}% (${shortDay(sofr.date)})` : null,
       rrp ? `역레포 ${BN(rrp.value)} (${shortDay(rrp.date)})` : null, tgaWeek ? `TGA 1주 ${signedBn(tgaWeek.changeBn)} (${shortDay(tgaWeek.date)})` : null,
       reserves ? `준비금 ${BN(reserves.value)} (${shortDay(reserves.date)})` : null].filter(Boolean).join(' · '),
     next: '매일 SOFR · 매주 목요일 연준 대차대조표(TGA·준비금)',
-    flip: `SOFR − IORB가 ${R.tensionAboveBp}bp를 넘는 날이 ${R.heldObservations}관측 이어지면 긴장, ${R.stressAtBp}bp 이상이 ${R.heldObservations}관측 이어지면 스트레스입니다. 역레포가 ${BN(R.rrpDepletedBn)} 아래인 주에 TGA가 ${BN(R.tgaWeekSurgeBn)} 넘게 늘면 위험이 겹친 주입니다. TGA가 4주 ${BN(NET_LIQUIDITY_FLAT_BN)} 넘게 늘 때 준비금이 역레포보다 더 줄면 흡수, 역레포가 더 줄면 자리바꿈입니다.`,
+    flip: `SOFR − IORB가 ${R.tensionAboveBp}bp를 넘는 날이 ${R.heldObservations}관측 이어지면 긴장, ${R.stressAtBp}bp 이상이 ${R.heldObservations}관측 이어지면 스트레스입니다. 역레포가 ${BN(R.rrpDepletedBn)} 이하로 ${R.heldObservations}관측 이어지면 완충 없음이고, 그때는 같은 TGA 증가가 SOFR − IORB를 평소의 ${R.bufferlessImpact} 밀어 올려(연구 추정) 한 주 ${BN(R.tgaWeekSurgeBn)} 넘는 증가를 위험으로 봅니다. TGA가 4주 ${BN(NET_LIQUIDITY_FLAT_BN)} 넘게 늘 때 준비금이 역레포보다 더 줄면 흡수, 역레포가 더 줄면 자리바꿈입니다.`,
     detail: [['SOFR', sofr ? `${sofr.value.toFixed(2)}% (${shortDay(sofr.date)})` : '—'], ['IORB', spread ? `${spread.iorb.toFixed(2)}% (${shortDay(spread.date)})` : '자료 없음'],
       ['SOFR − IORB 0bp 초과 연속', spread ? `${read.heldAbove}관측` : '—'],
       ...(where && range ? [[`목표 범위 ${range.lower.toFixed(2)}–${range.upper.toFixed(2)}% 대비 SOFR`, where]] : []),
@@ -628,11 +645,12 @@ const CHAPTER_ORDER = CHAPTER_GROUPS.flatMap((group) => group.chapters.map((id) 
 /**
  * The chapters; a chapter whose series are missing is left out. `day` is market-day.json, when loaded. `axes` are the axis
  * rows the heads read (macro read axes and the 시장 상태 volatility axis); without them a chapter has no head.
- * `earnings` is the index revision tilt the rate-fall verdict reads (cross-asset-breaks.js earningsTiltOf).
+ * `earnings` is the index revision tilt the rate-fall verdict reads (cross-asset-breaks.js earningsTiltOf). `nowMs` dates the
+ * funding calendar (quarter-ends, options expiries); without it the chapter has no calendar.
  */
-export function buildMacroChapters({ macroHistory = null, history = [], events = [], day = null, axes = null, earnings = null } = {}) {
+export function buildMacroChapters({ macroHistory = null, history = [], events = [], day = null, axes = null, earnings = null, nowMs = null } = {}) {
   const byAxis = new Map((axes || []).map((axis) => [axis.id, axis]));
-  const built = new Map([inflation(macroHistory, events), labor(macroHistory, events), rates(macroHistory, events, history, earnings), credit(macroHistory), plumbing(macroHistory), oil(history, macroHistory),
+  const built = new Map([inflation(macroHistory, events), labor(macroHistory, events), rates(macroHistory, events, history, earnings), credit(macroHistory), plumbing(macroHistory, nowMs), oil(history, macroHistory),
     metals(history, macroHistory), dollarChapter(history, macroHistory), volatilityChapter(history, events), growthKorea(macroHistory, history, events)].filter(Boolean).map((chapter) => [chapter.id, chapter]));
   const chapters = CHAPTER_ORDER.filter(([id]) => built.has(id)).map(([id, group]) => {
     const chapter = built.get(id);

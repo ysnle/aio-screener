@@ -79,6 +79,14 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .rebound-track__head { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-primary); }
 .rebound-track__state { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 .rebound-track__state[data-state="failed"] { color: var(--color-text-warning); }
+/* v60.72: the stage ladder under the head — one line per known stage, the reached ones in full ink. */
+.rebound-track__ladder { display: flex; flex-direction: column; gap: 4px; }
+.rebound-track__ladder[hidden] { display: none; }
+.rebound-track__stage-head { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-primary); }
+.rebound-track__stages { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.rebound-track__stage > b { margin-right: 6px; font-weight: 600; }
+.rebound-track__stage[data-met="true"] { color: var(--color-text-primary); }
+.rebound-track__stage-state { margin-right: 4px; font-weight: 600; }
 .rebound-track__scroll { overflow-x: auto; }
 .rebound-track__table { border-collapse: collapse; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .rebound-track__caption { caption-side: top; text-align: left; color: var(--color-text-secondary); }
@@ -196,6 +204,19 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .bb-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; } /* v59.56: a short card no longer stretches to its tall neighbour */
 .bb-pair > .bb-group { background: var(--color-background-card); border-radius: var(--radius-container); box-shadow:none; padding: 20px 22px; }
 #page-breadth .bb-pair .trend-card { box-shadow: none; background: var(--sx-ink-a03) !important; }
+/* v60.72: the head's marker panel — one column per axis with a known marker, then the condition that changes the word. */
+.bb-markers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; margin: 12px 0 0; }
+.bb-markers[hidden] { display: none; }
+.bb-markers__axis { min-width: 0; }
+.bb-markers__title { display: flex; gap: 8px; align-items: baseline; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.bb-markers__tally { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.bb-markers__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bb-markers__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; font-size: 14px; line-height: 1.5; }
+.bb-markers__name { color: var(--color-text-primary); overflow-wrap: anywhere; }
+.bb-markers__value { grid-column: 2; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bb-markers__flip { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+.bb-falls { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.bb-falls__read { margin: 0; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
 
 /* ═══ 3. 투자 심리 (5d) ═══════════════════════════════════════════════════ */
 .mk-senti-hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px 40px; align-items: center; }

@@ -60,6 +60,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2780 - v60.72 - 과열 판정이 네 규칙으로 갈렸고, 지수 카드는 50일선 아래 먼 종가를 '기준선 부근'이라 읽음 (2026-11-29)
+
+- symptom/reproduction: 기술적 분석 지수 카드의 '50일선 대비 변동폭 배수'가 -3배처럼 50일선 아래로 멀리 있는 종가에도 '(기준선 부근)'이라 적었다. 같은 종목에서 차트 표식의 '과열'은 8일 EMA +10%·4 ADR 선, 차트 근거 줄은 50일선 4/7배 띠, 체크리스트는 4배, 지수 카드는 종목 띠를 그대로 써 지수와 종목이 한 기준이 아니었다.
+- root_cause: market-charts.js cardVerdict가 extensionStateFor를 직접 불렀는데, 이 함수는 2배 이하를 모두 near-base로 돌려 음수 배수도 '기준선 부근'이 됐다(bands.js extensionBand만 음수를 below로 나눴다). 과열 판정은 한 함수가 없어 chart-analysis 8일 EMA 선, 체크리스트, 카드가 각자 정했다.
+- fix: technical/overextension.js overextension(multiple, { subject })가 하나의 과열 규칙이다: 배수(extensionMultiple), 띠(선 아래는 below), 과열(종목 4배 = RULES.technical.extension.extended, 지수 6배 = indexHot, 출처 1996636957129281701). 지수 카드, 대표 종목 카드, 종목 분석 차트의 근거 줄과 과열 표식, 셋업 체크리스트, bands.extensionBand(종목 화면), AI 기술 블록이 모두 이 함수를 읽는다. 8일 EMA의 과열 선(ema8.overheatPct·overheatAdr)은 지웠다.
+- violated_rule: 한 사실, 한 규칙: 화면과 AI는 같은 판정 함수를 읽는다
+- prevention: scripts/unit-cases/technical.mjs 9절: 종목 4배·지수 6배 과열, 음수 배수 below, 차트 표식·체크리스트·지수 카드가 같은 overextension을 읽음
+- verification/residual: node scripts/unit-cases/technical.mjs; node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/technical/overextension.js, src/domain/technical/definitions.js, src/domain/technical/chart-analysis.js, src/domain/technical/market-charts.js, src/domain/technical/bands.js, src/domain/technical/setup-coach.js, src/domain/rules/thresholds.js, src/ui/components/stock-chart.js, src/ai/context/technical-lines.js, scripts/unit-cases/technical.mjs
+
+## P2779 - v60.72 - history.json의 BTC 열이 11/27부터 다른 열보다 하루 늦음: UTC 하루 종가가 다음 날 행에 실림 (2026-11-29)
+
+- symptom/reproduction: history.json 11/27 행의 BTC는 11/26 종가(60,494.71)를 보관 복사로 들고 있었고, 11/27 UTC 하루 종가(59,866.37)는 11/28 행에, 11/28 종가는 11/29 행에 있었다. 같은 행의 다른 열(S&P 500, 원/달러, 코스피)은 그 날짜 세션이라 BTC만 한 행 밀렸다. 11/26 이전 행은 일봉 백필로 자기 날짜에 있었다.
+- root_cause: BTC 일봉은 00:00Z에 닫혀 그 UTC 하루의 어떤 실행보다 늦다. 시장 레인은 그 종가를 다음 날 실행의 '이전 완료 종가'로만 읽고 실행 날짜(UTC) 행에 넣었고, keepDisplacedSessions는 오늘 행의 값이 다른 세션으로 바뀔 때만 자기 세션 행으로 옮겼다. 그래서 세션 D가 D+1 행의 주인이 됐고, BTC는 미국 세션 열이 아니라 보관 복사 백필(heldUsSessionFields)도 걸리지 않았다.
+- fix: history.mjs keepEarlierSessionReads: 업서트 전에 이번 실행의 이전 완료 종가가 오늘보다 이른 세션이고 어느 행도 그 세션을 갖지 않으면 keepInSessionRow로 그 세션 날짜 행에 쓴다(그 행의 다른 세션 보관 복사는 대체). holdRepeatedSessions가 오늘 행 값을 보관 복사로 표시한다. 이미 주인이 있는 세션(주말 행의 미국 종가)은 건드리지 않는다.
+- violated_rule: 한 사실은 한 기준일과 한 계산으로 말한다(P2773과 같은 계열).
+- prevention: scripts/unit-cases/producer-dates.mjs: 'v60.72 the BTC close of 11/27 is filed on the 11/27 row, replacing the held 11/26 copy', 'v60.72 the 11/28 row holds that close as a copy of 11/27', 'v60.72 a session another row already owns (S&P 500 11/27) is left where it is', 키퍼 없는 대조군은 11/27 행이 11/26 값.
+- verification/residual: node scripts/unit-cases/producer-dates.mjs PASS; ci-history-session-model-check, ci-history-field-time-contract-check PASS; 현재 history.json에 두 실행(11/28, 11/29)을 재연한 결과(11/27=59,866.37, 11/28=59,321.42, 11/29 보관 복사)로 ci-history-field-time-contract-check, ci-artifact-semantics-check, ci-lookahead-check, ci-history-access-check PASS(검사 뒤 public-data 되돌림). 다음 refresh-data 실행 뒤 BTC 행 세션 날짜가 행 날짜와 같은지 확인.
+- files: scripts/producer/history.mjs, scripts/unit-cases/producer-dates.mjs
+
+## P2778 - v60.72 - 2년물 − 기준금리 중간값이 시장 상태에서는 11/25(+74bp), 매크로·금리와 환율에서는 11/27(+0.82%p)로 서로 다른 날 값 (2026-11-29)
+
+- symptom/reproduction: 11/27 마감 뒤 시장 상태의 금리 경로 줄은 macro-history.json의 FRED DGS2(마지막 관측 11/25, 4.61%)로 '2년물 − 기준금리 중간값 +74bp(11/25)'를 썼고, 매크로와 금리와 환율의 정책 금리 판정은 data.json macro.dgs2(미 재무부 11/27, 4.69%)로 +0.82%p를 썼다. 같은 사실이 화면마다 다른 날짜와 값이었다.
+- root_cause: macro-merge.mjs는 미 재무부 par curve가 FRED보다 새 날짜면 data.json의 dgs2·dgs5·dgs10·dgs20·dgs30을 재무부 값으로 올리지만, macro-history.json 레인(producer/macro-history.mjs)은 FRED H.15 관측만 실었다. FRED는 같은 재무부 par yield를 하루이틀 늦게 올리므로(11/17~11/25 값이 소수 둘째 자리까지 같음) 이력의 마지막 날짜가 data.json보다 늦었다.
+- fix: macro-history.mjs withTreasuryTail: 일별 만기(1개월~30년) 시리즈마다 마지막 FRED 관측 뒤 날짜의 재무부 행을 붙이고 officialTail(출처·시작·끝)로 표시한다. fetch-data.mjs는 macro-merge와 같은 planeFresh('treasury') 판정을 거친 재무부 면을 이력 레인에 넘긴다. 꼬리는 이전 꼬리와 새 재무부 면에서 매번 다시 만들고(월초 면에 없는 날도 유지), FRED가 그 날짜를 올리면 FRED 값으로 바뀐다.
+- violated_rule: 한 사실은 한 기준일과 한 계산으로 말한다(P2773·P2772와 같은 계열).
+- prevention: scripts/unit-cases/producer-dates.mjs: 'v60.72 the 2-year history ends on the Treasury date', 'v60.72 the policy-path gap on 시장 상태 is the 매크로 gap on the same date'(policyPathOf와 policyPricing 대조, 꼬리 없는 대조군은 11/25), 월초 면·FRED 따라잡음·면 없음 경우.
+- verification/residual: node scripts/unit-cases/producer-dates.mjs PASS; 현재 data.json 재무부 면으로 만든 macro-history.json에서 ci-lookahead-check, ci-metric-consistency-check, ci-market-story-check, ci-artifact-semantics-check, ci-screen-reading-check, ci-sentence-claim-replay-check, ci-crash-replay-check PASS(검사 뒤 public-data 되돌림). 다음 refresh-data 실행 뒤 시장 상태 금리 경로 줄 날짜가 매크로 정책 금리 판정 날짜와 같은지 확인.
+- files: scripts/producer/macro-history.mjs, scripts/fetch-data.mjs, scripts/unit-cases/producer-dates.mjs
+
 ## P2777 - v60.71 - 30주 단계가 끝나지 않은 주의 종가를 주봉 종가로 읽음 (2026-11-29)
 
 - symptom/reproduction: 지수 카드와 종목 차트의 30주 단계가 월~목 사이 그날 종가를 그 주의 주봉 종가로 써, 주가 끝나기 전에 단계가 바뀔 수 있었다.

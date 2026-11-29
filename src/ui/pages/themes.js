@@ -140,10 +140,9 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
            renderThemeStrength({ documentRef, root, store }); // P1417
           // The sector template bars and the theme 200-day tiles (a lazy chunk, technical/setup-board.js).
           // The AI supply chain card (a lazy chunk) paints into its static #themes-ai-chain slot; creating the host here
-          // raced aio-core's verdict-after-header reorder. The same chunk puts the leaders-against-the-rest line and its
-          // bars at the top of the 요약 tab, just before #rrg-rotation-read (paintThemesLeaderFalls).
+          // raced aio-core's verdict-after-header reorder. The 요약 tab opens on the evidence head (sectors.js writeSectorHero).
           if (route === 'themes') import('../components/setup-board-view.js').then(({ renderThemesSetup }) => renderThemesSetup({ documentRef, root, rows: store?.getState?.()?.screener?.rows || [] })).catch(() => {});
-          if (route === 'themes') import('../components/ai-chain-flow.js').then(({ paintThemesAiChain, paintThemesLeaderFalls }) => { paintThemesAiChain(documentRef, root); paintThemesLeaderFalls(documentRef, root); }).catch(() => {});
+          if (route === 'themes') import('../components/ai-chain-flow.js').then(({ paintThemesAiChain }) => paintThemesAiChain(documentRef, root)).catch(() => {});
            try { renderThemePlaybook({ documentRef, root, store }); renderThemeDetailPlaybook({ documentRef, root }); if (detailPanel?.style.display === 'block') renderThemeDetailTeach({ documentRef, root, store }); } catch (_) { /* the forward read never takes the themes route down */ } // P1743; v58.75 the teach block reads the playbook just built
            try { paintScreenReadings(); } catch (_) { /* a reading never takes the themes route down */ }
            try { renderSectorMap({ documentRef, root, store }); renderThemeDaySplits({ documentRef, root, store }); } catch (_) { /* the map never takes the themes route down */ } // 2026-10-13 S&P 500 map; v59.51 day splits

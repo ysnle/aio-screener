@@ -20,7 +20,7 @@ export const placeTermPopover = placePopover;
 export const TERM_MARKS = Object.freeze([
   ['경기순환주의 PER 역설', '경기순환주의 PER 역설'], // 종목 개요 이 주가가 반영하는 것 (priced-in.js)
   ['Forward PER', 'Forward PER'],
-  ['하이일드 스프레드', '하이일드 스프레드'],
+  ['하이일드 스프레드', '하이일드 스프레드 (HY 스프레드 · OAS)'],
   // First-users run-6 (#5): four targets named a glossary term that had been renamed ('·' for ','), so 근원 물가, PCE and
   // 50·200일선 were never marked. markTerms skips a target with no entry, silently; these now match the entry names.
   ['근원 물가', '근원 물가 (근원 CPI · 근원 PCE)'],
@@ -30,8 +30,8 @@ export const TERM_MARKS = Object.freeze([
   // v57.79 (UI review): the abbreviations 시장 상태 · 거시 print without a plain-Korean name.
   ['CCC', 'CCC − B 등급 격차'],
   ['RRG', 'RRG (상대회전그래프)'],
-  ['OAS', 'OAS / HY 스프레드'],
-  ['HY', 'HY 스프레드'],
+  ['OAS', '하이일드 스프레드 (HY 스프레드 · OAS)'],
+  ['HY', '하이일드 스프레드 (HY 스프레드 · OAS)'],
   ['TIPS', 'TIPS (물가연동국채)'],
   ['TGA', 'TGA (재무부 일반계정)'],
   ['JOLTS', 'JOLTS (구인·이직 조사)'],

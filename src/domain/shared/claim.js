@@ -59,7 +59,13 @@ export const CLAIM_WORDS = Object.freeze({
 // How a figure prints, by unit: a signed change (pct, bp), a size multiple (x), a share or a yield level (share, rate),
 // a plain level (level), a count (count), a dollar amount (usd), a signed 억원 amount (eok), dollars per share (perShare), an unscaled ratio (ratio: a PEG), a change in percentage
 // points (pp, its size: the word carries the direction), a duration (years, months).
-const grouped = (value, digits) => value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+// One formatter per digit count: toLocaleString builds a new one on every call, and a page prints thousands of figures.
+const GROUPED = new Map();
+const grouped = (value, digits) => {
+  let format = GROUPED.get(digits);
+  if (!format) GROUPED.set(digits, format = new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }));
+  return format.format(value);
+};
 const UNITS = Object.freeze({
   pct: { digits: 1, text: (value, digits) => signedText(value, digits, '%') },
   bp: { digits: 0, text: (value, digits) => signedText(value, digits, 'bp') },

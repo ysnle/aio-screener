@@ -485,6 +485,14 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .ai-chain__members { margin-top: 6px; }
 .ai-chain__members summary { cursor: pointer; font-size: 12px; color: var(--color-text-secondary); min-height: 24px; }
 .ai-chain__member-list { margin: 0 0 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+/* v60.72: the stack's profit-share baseline under the live columns — one line, one stacked bar in the layers' order. */
+.ai-chain__share { margin: 12px 0 0; }
+.page .ai-chain__share-line { margin: 0 0 6px; font-size: 12px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.ai-chain__share-title { font-weight: 600; }
+.ai-chain__share-bar { display: flex; height: 8px; border-radius: var(--radius-full); overflow: hidden; background: rgba(var(--ink-rgb), 0.06); }
+.ai-chain__share-part.is-semis { background: var(--color-text-primary); }
+.ai-chain__share-part.is-infra { background: var(--color-text-secondary); }
+.ai-chain__share-part.is-apps { background: rgba(var(--ink-rgb), 0.25); }
 .event-briefs__all summary { cursor: pointer; font-size: 12px; color: var(--color-text-secondary); min-height: 24px; }
 .event-brief__source a { color: var(--color-text-primary); text-decoration: underline; }
 /* v59.70 (X bookmarks #1): the 추세 row's correction base rate (correction-base-rate.js). */

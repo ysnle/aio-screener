@@ -27,7 +27,7 @@ import { CLAIM_WORDS } from '../src/domain/shared/claim.js';
 import { saidIssues, isClaimError, unclaimedFigures } from './lib/claim-validate.mjs';
 import { stockFalls, oneInWord } from '../src/domain/market/breadth/stock-falls.js';
 import { vixBandRecord, vixBandLedeSaid, vixBandLedeMethod } from '../src/domain/market/signal/vix-band-record.js';
-import { leaderFalls } from '../src/domain/briefing/ai-chain-flow.js';
+import * as aiChainDomain from '../src/domain/briefing/ai-chain-flow.js';
 import { indexSaid } from '../src/domain/briefing/day-account.js';
 import { openingFacts } from './lib/claim-facts.mjs';
 import { todayVerdictFrom } from './build-scenario-state.mjs';
@@ -375,15 +375,11 @@ await runSections('market-story', [
     assert.match(vixBandLedeMethod(today), /표본 오차의 2배/, 'v60.50 story-screens');
     clean(vixBandLedeSaid(today));
   });
-  // 테마와 섹터: the leaders' members against every other theme's.
-  const themes = [{ id: 'semiconductor', subThemes: [{ name: 'a', tickers: Array.from({ length: 12 }, (_, i) => `L${i}`) }] }, { id: 'staples', subThemes: [{ name: 'b', tickers: [...Array.from({ length: 12 }, (_, i) => `R${i}`), 'L0'] }] }];
-  const themeRows = [...Array.from({ length: 12 }, (_, i) => ({ sym: `L${i}`, factorSessionDate: '2026-11-20', pctFromCloseHigh52w: -48 })), ...Array.from({ length: 12 }, (_, i) => ({ sym: `R${i}`, factorSessionDate: '2026-11-20', pctFromCloseHigh52w: -12 }))];
-  check('v60.50 테마와 섹터: the leaders (LEADER_THEMES) against the rest, a leader listed in another theme counted once as a leader', () => {
-    const falls = leaderFalls({ themes, rows: themeRows, session: '2026-11-20' });
-    assert.equal(falls.said.text, '주도 테마(AI·반도체) 종목은 1년 고점에서 평균 48% 내렸고, 나머지 테마 종목은 평균 12%입니다.', 'v60.50 story-screens');
-    assert.deepEqual([falls.leaders.measured, falls.rest.measured, falls.rest.listed], [12, 12, 12], 'v60.50 story-screens');
-    assert.equal(leaderFalls({ themes, rows: themeRows.slice(0, 15), session: '2026-11-20' }), null, 'v60.50 a side under the evidence floor has no line');
-    clean(falls.said);
+  // 테마와 섹터: the leaders-against-the-rest bars left the screen (v60.72); the leaders against the broad market is the
+  // opening's (OPENING_INDEXES parts), so the 테마 head is the evidence verdict alone.
+  check('v60.72 테마와 섹터 has no second leaders-against-the-rest reading; the opening keeps leaders against the broad market', () => {
+    assert.equal(typeof aiChainDomain.leaderFalls, 'undefined', 'v60.72 the theme-member leaders reading is gone');
+    assert.ok(OPENING_INDEXES.some((index) => index.part === 'leaders') && OPENING_INDEXES.some((index) => index.part === 'broad'), 'v60.72 the opening still sets the leaders against the broad market');
   });
   // 브리핑: the leading index's move ranked within the record (a full year) or, with the tables, since the last as large.
   const spxDay = (change) => ({ kind: 'price', asset: 'spx', label: 'S&P 500', change, date: '2026-11-20', rank: 'lead', materiality: 90 });

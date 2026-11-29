@@ -218,7 +218,7 @@ Find all 20 with `grep -n 'id="page-' index.html`. Route order: `page-home`, `pa
 | `_aioApplyNativeScreenerState` | `js/aio-data.js` — `grep -n 'function _aioApplyNativeScreenerState' js/aio-data.js` (`_aioComputeFactorRanks` 퇴역 2026-10-17 — native orchestrator가 유일한 랭킹) |
 | native sentiment page (legacy `initBreadthPage` 삭제 v57.60) | `src/ui/pages/sentiment.js` — `grep -n 'export function createSentimentPage' src/ui/pages/sentiment.js` |
 | 투자 심리 안 A face (v60.31: rows `#sentiment-card-grid`, `#sentiment-raw`, `#sentiment-method`) | `src/ui/components/sentiment-board.js` — `grep -n 'export function renderSentimentBoard' src/ui/components/sentiment-board.js`; cards/tally/counter in `src/domain/market/sentiment/sentiment-model.js` — `grep -n 'export function buildSentimentModel\|export function sentimentCounter' src/domain/market/sentiment/sentiment-model.js` |
-| 시장 폭 안 A face (v60.31: `.bb-rows`, `#breadth-counter`, `#breadth-raw`, `#breadth-method`) | `src/ui/components/breadth-board.js` — `grep -n 'export function renderBreadthBoard' src/ui/components/breadth-board.js`; row bands/counter in `src/domain/market/breadth/breadth-face.js` — `grep -n 'export function measureFace\|export function breadthCounter' src/domain/market/breadth/breadth-face.js` |
+| 시장 폭 안 A face (v60.31: `.bb-rows`, `#breadth-markers`, `#breadth-raw`, `#breadth-method`) | `src/ui/components/breadth-board.js` — `grep -n 'export function renderBreadthBoard' src/ui/components/breadth-board.js`; row bands/counter in `src/domain/market/breadth/breadth-face.js` — `grep -n 'export function measureFace\|export function breadthCounter' src/domain/market/breadth/breadth-face.js` |
 | `CHAT_CONTEXTS` / `chatSendUnified` (per-page `chatSend` 삭제 v57.62) | `src/ui/chat/panel.js` — `grep -n 'const CHAT_CONTEXTS\|function chatSendUnified' src/ui/chat/panel.js` |
 
 ### Report, setup, research and move-cause modules (2026-11-26)
@@ -234,7 +234,7 @@ Find all 20 with `grep -n 'id="page-' index.html`. Route order: `page-home`, `pa
 | 매크로 주제별 판정 (자금 배관·고용 단계·기대인플레) | `grep -n 'export function plumbingRead' src/domain/macro/funding-plumbing.js`; `grep -n 'export function laborLadder\|export function unemploymentSplit' src/domain/macro/labor-ladder.js`; `grep -n 'export function expectationsAnchor' src/domain/macro/expectations-anchor.js`; chapters `src/domain/macro/macro-chapters.js` |
 | 자산 간 관계 판정 (금리와 환율·발표 뒤 반응) | `grep -n 'export function crossAssetVerdicts\|export function eventRateResponse\|export function yenDecomposition' src/domain/macro/cross-asset-relations.js`; paint `src/ui/components/rate-hub.js` `crossAssetRows` |
 | 판정 한 모양 (화면 칩과 AI 사실 줄이 같은 목록; 자료 없는 판정은 '수집 대기' 행) | `grep -n 'export const' src/domain/shared/verdict.js`; AI 줄: `grep -rn 'export function macroVerdictLines\|export function sectorEvidenceFactLine\|export function cashChainFactLines' src/domain` |
-| 기저율 한 모양 (표본 수·기간·결과 정의; 판정에 쓰지 않음) · 원인 판정 머리 · 가격 × 추정 근거 표 · 시장 폭 표지(화면 미연결) | `grep -n 'export' src/domain/shared/base-rate.js`; `grep -n 'export function causeBoard' src/domain/market/day/day-cause.js`; `grep -n 'export function build\|FactLine' src/domain/themes/sector-evidence.js`; `grep -n 'export' src/domain/market/breadth/breadth-markers.js` |
+| 기저율 한 모양 (표본 수·기간·결과 정의; 판정에 쓰지 않음) · 원인 판정 머리 · 가격 × 추정 근거 표 · 시장 폭 약화 신호(v60.72: 시장 폭 머리) | `grep -n 'export' src/domain/shared/base-rate.js`; `grep -n 'export function causeBoard' src/domain/market/day/day-cause.js`; `grep -n 'export function build\|FactLine' src/domain/themes/sector-evidence.js`; `grep -n 'export' src/domain/market/breadth/breadth-markers.js` |
 | 평소 관계와 어긋난 곳 (금리와 환율 자산군 카드·AI 사실 줄, 부팅 밖) | `grep -n 'export function buildCrossAssetRelations\|export function relationFactLines\|export function crossAssetLegsText' src/domain/macro/cross-asset-breaks.js`; paint `src/ui/components/macro-board.js` `relationsBlock` |
 | 변동성 상태·급등락 비율 (투자 심리·시장 폭·오늘) | `grep -n 'export function volatilityState\|export function rangeStateOf' src/domain/market/sentiment/volatility-state.js`; `grep -n 'export function moverRatios' src/domain/market/breadth/movers.js` |
 | 지수 카드 판정 (기술적 분석 시장 지수) | `grep -n 'export function indexBoundary\|export function crossConfirmation\|export function bounceRead' src/domain/technical/index-read.js` |
@@ -398,7 +398,7 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 | `_calcRSILast`(Wilder) / `_calcRSISeries` / `_calcRSIDivergence` | 16586 / 16798 / 16822 | **Wilder식 RSI** — v51.91(P584/R265)에서 서버 `_rsi14`(fetch-data.mjs:695)도 Cutler식→Wilder식으로 단일화 완료(진단 C1 해소, 2026-07-06 재확인) |
 | `_calcVCP` | 16716 | 클라이언트 VCP — 서버 `_calcVCPServer`(fetch-data.mjs:847)와 병렬 구현 |
 | `AIO_EVENT_RISK_CONTEXT` / `calcBlowoffTopChecklist` | 17193 / 17350 | event risk + blow-off top checklist |
-| `calcSellPressure` / `calcDataQuality` / `calcAIInfraHeat` / `calcPositionTechnicalRisk` | 17387 / 17513 / 17566 / 17596 | 매도압력·데이터품질·AI인프라열·포지션리스크 |
+| `calcDataQuality` / `calcAIInfraHeat` | 17513 / 17566 | 데이터품질·AI인프라열 (매도압력·포지션리스크는 v60.72 삭제) |
 | `APP_VERSION` | 17670 | R1 버전 단일 소스 (`v51.90`) |
 | `getDataPipelineAudit` | 18237 | source→transport→scheduler→store→analysis→render audit |
 | `getOperationalHealth` | 18440 | 운영/SW/API/cache/freshness/pipeline 자체 진단 |
@@ -486,8 +486,6 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 | `updateQuotaBadge` | 290 | AI 쿼터 배지 |
 | `ghPollOnce` | 458 | GitHub version polling (운영자 설정) |
 | `_aioParseRouteHash` | 585 | 해시 라우트 해석·지식 라우트 문맥 |
-| `renderPortfolioTechnicalRisk` | 916 | 포트폴리오 기술 위험 배지 |
-| `calculateRR` / `updateBenchmarkChart` | 1143 / 1189 | 손익비 계산기·벤치마크 차트 |
 | `toggleTheme` | 1357 | 테마 전환 |
 
 > 2026-11-02 (roadmap 11, v59.59): 용어 사전 모달은 `src/ui/knowledge/glossary-modal.js`, 새로고침 진행 패널과 `globalRefresh`는 `src/ui/components/refresh-progress.js`로 옮겼다(둘 다 `src/app/legacy-screen-bridges.js`가 설치). 키보드 단축키와 ? 도움말 모달은 `src/ui/navigation/screen-shortcuts.js`(bootstrap 설치). 기존 표의 `LLM_BUDGET`·Institutional Technical Brief·`_renderFund*`·`AIO_PAGE_FUNDAMENTALS` 행은 이미 삭제된 코드였다. 줄 번호는 이 날짜 기준이며 다음 ±500줄 변화 때 재스캔한다.

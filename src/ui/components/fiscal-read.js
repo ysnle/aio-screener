@@ -1,8 +1,8 @@
 // 재무 공시's lead block — annual revenue and net income as bars, the margin under each year,
 // and the connected reading (growth → profitability → earnings vs price → price vs results).
 import { buildFiscalRead, reconcileFiscalHistory, shareSplitBreaks, financialKind, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
-import { buildEarningsQuality } from '../../domain/fundamental/earnings-quality.js';
-import { cashChainMethod } from '../../domain/fundamental/cash-chain.js';
+import { buildEarningsQuality, commitmentNote } from '../../domain/fundamental/earnings-quality.js';
+import { cashChainMethod, COMMITMENT_METHOD } from '../../domain/fundamental/cash-chain.js';
 import { figureText } from '../../domain/shared/claim.js';
 import { buildPeerRead } from '../../domain/fundamental/peer-read.js';
 import { buildQuarterRead, buildWorkingCapitalRead, parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
@@ -249,7 +249,8 @@ function chainBars(doc, label, parts) {
 function earningsQualityCard(doc, read, analysis) {
   if (read.points.some((point) => point.id === 'bank')) return null;
   // The analysis module loads on first use (fundamental-analysis-lazy.js); until it arrives the accrual row waits for the repaint.
-  const quality = buildEarningsQuality({ symbol: read.symbol, history: read.history, accrual: analysis ? analysis.buildAccrualRead(read.history) : { state: 'loading' } });
+  const quality = buildEarningsQuality({ symbol: read.symbol, history: read.history, accrual: analysis ? analysis.buildAccrualRead(read.history) : { state: 'loading' },
+    insurer: read.points.some((point) => point.id === 'insurer') });
   if (!quality) return null;
   const { latest } = quality;
   const card = el(doc, 'div', null, 'sx-card v2-fiscal-quality');
@@ -285,6 +286,8 @@ function earningsQualityCard(doc, read, analysis) {
   // The Sloan (1996) accrual ratio on its original denominator (average total assets), now that assets are collected.
   // The free-cash change carries its two parts as bars, the dilution row the share pace beside revenue per share's.
   for (const item of quality.rows) {
+    // The commitment layer (RPO, depreciation, interest, goodwill) after the chain, under its own small heading.
+    if (item.layer === 'commitment' && item === quality.rows.find((other) => other.layer === 'commitment')) rows.append(el(doc, 'p', '약정 층', 'v2-fiscal-rows__layer'));
     const extra = item.id === 'cash-ratio' ? trend
       : item.bridge ? chainBars(doc, `${item.name}, 전년 대비 막대`, [['영업현금흐름', item.bridge.ocfChange, 'verdict'], ['설비투자 몫', -item.bridge.capexChange, 'verdict'], ['잉여현금흐름', item.bridge.fcfChange, 'verdict']])
         : item.dilution ? chainBars(doc, `${item.name}, 연 변화 막대`, [['주식 수', item.dilution.sharesCagr, 'flat'], ['주당 매출', item.dilution.perShareCagr, 'verdict']]) : null;
@@ -292,7 +295,7 @@ function earningsQualityCard(doc, read, analysis) {
     if (item.hover) line.title = item.hover.text;
     if (item.burden || item.tone === 'burden') line.classList.add('is-burden');
     // The cash-chain rows print several figures: the value takes its own line under the state word.
-    if (['fcf-bridge', 'shares', 'runway'].includes(item.id)) line.classList.add('v2-fiscal-row--stack');
+    if (['fcf-bridge', 'shares', 'runway', 'rpo'].includes(item.id)) line.classList.add('v2-fiscal-row--stack');
   }
   card.append(rows);
   // v58.74 (text audit 종목 C4): the two signals can disagree; the expert says how both are true and what to check next.
@@ -304,6 +307,7 @@ function earningsQualityCard(doc, read, analysis) {
     box('원리', '회계 이익은 발생주의라 현금보다 먼저 잡힐 수 있습니다. 영업현금흐름 ÷ 순이익이 1 근처면 이익이 현금으로 뒷받침되고, 발생액(순이익 − 영업현금흐름)이 큰 기업은 이후 수익률이 낮은 경향이 관측됐습니다.'),
     box('지금 읽기', quality.reading.text),
     box('현금 사슬의 상태어', cashChainMethod().join(' ')),
+    box('약정 층', [COMMITMENT_METHOD, commitmentNote(quality.commitment)].filter(Boolean).join(' ')),
     box('한계, 함께 볼 것', `${quality.accrualState === 'pending' ? '발생액을 평균 총자산으로 나눈 비율(원 연구의 정의)은 총자산 수집이 끝나면 표시됩니다. ' : '발생액 비율의 5% 구간은 이 화면의 읽기 기준이며 원 연구의 분위 경계가 아닙니다. '}운전자본이 크게 변한 해나 대규모 일회성 항목은 10-K 현금흐름표에서 확인합니다.`));
   body.append(el(doc, 'p', '근거, Sloan(1996) 발생액 이상 현상, 데이터, 미국 증권거래위원회 연간 공시(10-K)', 'sx-evidence'));
   card.append(kindFold(doc, 'method', '현금 사슬의 원리와 한계', [body]));

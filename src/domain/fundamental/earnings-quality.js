@@ -1,13 +1,14 @@
 // 현금 사슬 (재무 공시 ② 카드): the filed years read in the chain's order — net income → operating cash (operating cash
 // flow ÷ net income for each filed year, the Sloan (1996) accrual ratio from analysis-read buildAccrualRead, passed in) →
 // capital spending → free cash (its change split into operating cash and capital spending, then its margin) → dilution
-// against growth → the cash runway of a filer burning cash (cash-chain.js). Every printed figure is a claim on the filer
+// against growth → the cash runway of a filer burning cash → the commitment layer (cash-chain.js commitmentRead: RPO,
+// depreciation, interest, goodwill, facts only). Every printed figure is a claim on the filer
 // (src/domain/shared/claim.js); the card renders these texts only, in the order of `rows`.
 import { say, sayJoin, NOTHING, periodId } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
 import { fiscalYearLabel } from './period.js';
 import { filerClaim } from './fiscal-read.js';
-import { fcfBridge, dilutionRead, runwayRead } from './cash-chain.js';
+import { fcfBridge, dilutionRead, runwayRead, commitmentRead, COMMITMENT_NAMES } from './cash-chain.js';
 
 const fig = (value, unit, basis, label, period, more = {}) => ({ value, unit, basis, label, period, ...more });
 /** Operating cash flow ÷ net income when both are positive; otherwise the ratio does not read as earnings quality. */
@@ -17,9 +18,10 @@ export const CASH_RATIO_LOW = 0.8;
 
 /**
  * history: the reconciled fiscal series (fiscal-read buildFiscalRead `history`); accrual: buildAccrualRead(history), or
- * { state: 'loading' } until the analysis chunk arrives. Null when the latest year has no operating cash flow.
+ * { state: 'loading' } until the analysis chunk arrives; insurer: no interest-coverage row. Null when the latest year has no
+ * operating cash flow. `commitment` is { state: 'pending'|'collected', unreported } for the fold's one line.
  */
-export function buildEarningsQuality({ symbol, history = [], accrual = { state: 'loading' } } = {}) {
+export function buildEarningsQuality({ symbol, history = [], accrual = { state: 'loading' }, insurer = false } = {}) {
   const latest = history.at(-1);
   if (!latest || readNumber(latest.operatingCashFlow) == null) return null;
   const filed = filerClaim(symbol);
@@ -67,6 +69,8 @@ export function buildEarningsQuality({ symbol, history = [], accrual = { state: 
   const runway = runwayRead(history, symbol);
   if (runway) rows.push({ id: 'runway', name: '현금이 버티는 기간', detail: runway.label, tone: 'burden', runway,
     value: say('{r.label} {r} ÷ {r.1.label} {r.1} = {r.2.label} {r.2}', { r: runway.claim }) });
+  const commitment = commitmentRead(history, symbol, { insurer });
+  if (commitment?.rows.length) rows.push(...commitment.rows.map((row) => ({ ...row, layer: 'commitment' })));
   // The two signals can disagree (cash 0.86 of income, yet accruals +10.9% of assets): both are said, with what to check.
   const reconcile = ratio != null && ratio >= CASH_RATIO_LOW && accrualLatest && accrualLatest.ratio >= 0.05 && latest.netIncome > latest.operatingCashFlow
     ? say('이익의 {cash}는 현금으로 들어왔지만, 현금이 아닌 이익({cash.1})이 자산 대비 큽니다(발생액 비율 {accrual}). 매출이 빠르게 늘 때는 매출채권·재고가 함께 느는 경우가 많아, 다음 분기 현금 전환을 확인합니다.', {
@@ -77,7 +81,8 @@ export function buildEarningsQuality({ symbol, history = [], accrual = { state: 
     : say('{end} 회계연도 영업현금흐름은 순이익의 {cash}입니다{bars}.', { end: latest.periodEnd, cash: filed('cashConversion', [fig(ratio * 100, 'share', 'cashConversion', '순이익의', fy(latest))]),
       bars: plotted.length >= 2 ? say(' — 위 막대는 공시된 {n}개 회계연도의 같은 비율입니다', { n: String(plotted.length) }) : '' }),
   accrualLatest ? say(' 발생액 비율은 {label} {accrual}로, 마이너스일수록 현금이 이익보다 많이 들어왔다는 뜻입니다.', { label: accrualLatest.label, accrual: accrualClaim(accrualLatest) }) : NOTHING], '');
-  return { latest, ratio, trend: plotted, trendLabel, rows, reconcile, reading, accrualState: accrual.state };
+  return { latest, ratio, trend: plotted, trendLabel, rows, reconcile, reading, accrualState: accrual.state,
+    commitment: commitment ? { state: commitment.state, unreported: commitment.unreported } : null };
 }
 
 /**
@@ -86,6 +91,17 @@ export function buildEarningsQuality({ symbol, history = [], accrual = { state: 
  */
 export function cashChainFactLines(read) {
   if (!read?.available || read.points.some((point) => point.id === 'bank')) return [];
-  const quality = buildEarningsQuality({ symbol: read.symbol, history: read.history });
-  return (quality?.rows || []).filter((row) => !row.pending).map((row) => `${row.name}: ${row.value.text}${row.detail ? ` — ${row.detail}` : ''}`);
+  const quality = buildEarningsQuality({ symbol: read.symbol, history: read.history, insurer: read.points.some((point) => point.id === 'insurer') });
+  const note = commitmentNote(quality?.commitment);
+  return [...(quality?.rows || []).filter((row) => !row.pending).map((row) => `${row.name}: ${row.value.text}${row.detail ? ` — ${row.detail}` : ''}`), ...(note ? [note] : [])];
+}
+
+/**
+ * The commitment layer's one line, for the card's fold and the AI lines alike: '수집 대기' before the filer's latest year
+ * was read with the four items, the items it did not tag after; '' when every item is on file.
+ */
+export function commitmentNote(commitment) {
+  if (!commitment) return '';
+  if (commitment.state === 'pending') return `약정 층(${Object.values(COMMITMENT_NAMES).join('·')}): 수집 대기`;
+  return commitment.unreported.length ? `약정 층 해당 태그 없음(다른 이름으로 공시했을 수 있음): ${commitment.unreported.join('·')}` : '';
 }

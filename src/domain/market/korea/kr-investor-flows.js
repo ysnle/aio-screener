@@ -13,7 +13,8 @@ const MARKETS = Object.freeze([['kospi', '코스피'], ['kosdaq', '코스닥']])
 const INVESTOR_ORDER = Object.freeze([['individual', '개인'], ['foreign', '외국인'], ['institution', '기관']]);
 
 const sum = (points) => points.reduce((s, p) => s + p.value, 0);
-const kstToday = (nowMs) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs));
+const KST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
+const kstToday = (nowMs) => KST_DAY.format(new Date(nowMs));
 
 // States: loading (no file yet, request in flight) · unavailable (fetch failed, unknown schema, or no matching source item)
 // · pending (the producer's 수집 전 marker, status not-collected) · ok. v58.55 review: only the marker reads as 수집 전.

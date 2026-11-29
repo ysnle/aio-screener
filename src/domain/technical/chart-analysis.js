@@ -4,13 +4,13 @@
 // Methods are the published ones: Minervini's volatility contraction pattern and trend template,
 // O'Neil's pivot/breakout-on-volume, Wilder's ADX, relative strength versus the S&P 500, and
 // Raschke's prior-day high/low pivots. Nothing here is a buy or sell instruction.
-import { EXTENSION_BANDS } from '../screener/setup-profile.js';
 import { RULES } from '../rules/thresholds.js';
 import { signalHistory, signalHistoryText } from './signal-history.js';
 import { trendTemplateChecks } from './trend-template.js';
 // Moving averages, ATR, ADR, the 52-week range, the 50-day extension and the Weinstein stage come from the one
 // definitions module the screener producer and the summary also use.
-import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, fromYearHigh, extensionMultiple, extensionStateFor, weeklyCloses, weinsteinStage, detectContractions, isBreakoutDay, priorVolumeAverage } from './definitions.js';
+import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, fromYearHigh, extensionMultiple, weeklyCloses, weinsteinStage, detectContractions, isBreakoutDay, priorVolumeAverage } from './definitions.js';
+import { overextension } from './overextension.js';
 import { signedText, readNumber as finite } from '../shared/number.js';
 import { INDEX_READ_RULES } from './index-read.js';
 import { shortDate } from '../content/date-labels.js';
@@ -59,7 +59,11 @@ export { detectContractions };
 
 // The 8th check differs from the published RS-rating rule, so the name says 변형.
 export const TEMPLATE_LABEL = '미너비니 템플릿(변형: 6개월 S&P 초과)';
-const EXTENSION_NOTE = Object.freeze({ extended: `, 50일선에서 확장된 구간(${EXTENSION_BANDS.extended}배 이상)`, stretched: `, 50일선에서 크게 확장된 구간(${EXTENSION_BANDS.stretched}배 이상)` });
+// The note beside the 50-day multiple (overextension.js): 과열 at the subject's line, else the band past 4×.
+const extensionNote = (over) => (!over ? ''
+  : over.hot ? `, ${over.word}(${over.subject === 'index' ? '지수' : '종목'} ${over.hotAt}배 이상)`
+    : over.state === 'extended' || over.state === 'stretched' ? `, 50일선에서 ${over.word}된 구간(${TECH.extension[over.state]}배 이상)`
+      : over.multiple <= -TECH.nearLineAdr ? ', 50일선 아래(부근 범위 밖)' : '');
 
 const STATE_LABELS = Object.freeze({
   breakout: '돌파 — 기준 고점(피벗) 위, 거래량 동반', failed: '돌파 실패 — 기준 고점 아래로 복귀', setup: '패턴 형성 중 — 변동폭 축소',
@@ -78,7 +82,7 @@ export function benchmarkFieldFor(symbol) {
   return /\.KQ$/.test(sym) ? 'kosdaq' : /\.KS$/.test(sym) ? 'kospi' : 'spx';
 }
 
-export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P 500' } = {}) {
+export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P 500', subject = 'stock' } = {}) {
   const bars = input.filter((bar) => [bar?.open, bar?.high, bar?.low, bar?.close].every((v) => finite(v) != null && v > 0));
   if (bars.length < 60) return { available: false, reason: 'bars-insufficient', bars };
   const closes = bars.map((bar) => bar.close);
@@ -138,14 +142,16 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     if (isLow && !squeezeOn) events.push({ index: i, kind: 'squeeze', text: '변동성 압축', position: 'belowBar', tone: 'neutral' });
     squeezeOn = isLow;
   }
-  // (d) extension above the 8-day EMA (overheating) — the latest stretch of >= RULES.technical.ema8.overheatPct, or of
-  // >= overheatAdr average daily ranges (expertise review 2026-10-19: +10% is routine for a 7%-ADR stock and extreme for a 2% one).
+  // (d) 과열: the latest session whose 50-day distance in its own average daily ranges reached the subject's line — the
+  // one overextension rule (overextension.js). This marker once read the 8-day EMA's own +10% / 4-ADR line,
+  // a second 과열 the cards, the screener and the checklist did not share.
   const extension = ema8[n] ? (closes[n] / ema8[n] - 1) * 100 : null;
-  const adrNow = adrPctOf(bars.map((bar) => bar.high), bars.map((bar) => bar.low), closes);
-  // Past markers use today's ADR too — an approximation for older bars; the latest bar, which the reading uses, is exact.
-  const overheated = (pct) => pct >= TECH.ema8.overheatPct || (adrNow > 0 && pct / adrNow >= TECH.ema8.overheatAdr);
+  const highs = bars.map((bar) => bar.high), lows = bars.map((bar) => bar.low);
+  const adrNow = adrPctOf(highs, lows, closes);
+  const overAt = (i) => (sma50[i] ? overextension(extensionMultiple((closes[i] / sma50[i] - 1) * 100, adrPctOf(highs.slice(0, i + 1), lows.slice(0, i + 1), closes.slice(0, i + 1))), { subject }) : null);
   for (let i = n; i >= from; i--) {
-    if (ema8[i] && overheated((closes[i] / ema8[i] - 1) * 100)) { events.push({ index: i, kind: 'extended', text: `과열 +${((closes[i] / ema8[i] - 1) * 100).toFixed(0)}%`, position: 'aboveBar', tone: 'burden' }); break; }
+    const over = overAt(i);
+    if (over?.hot) { events.push({ index: i, kind: 'extended', text: `${over.word} ${over.multiple.toFixed(1)}배`, position: 'aboveBar', tone: 'burden' }); break; }
   }
   // Keep the chart legible: the latest two of each kind within ~4 months.
   const byKind = new Map();
@@ -239,6 +245,7 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   const adrPct = adrNow;
   const pctFrom50 = sma50[n] ? (last.close / sma50[n] - 1) * 100 : null;
   const adrFrom50 = extensionMultiple(pctFrom50, adrPct);
+  const over = overextension(adrFrom50, { subject });
   const fromLow = (last.close / low52 - 1) * 100;
   const ema5 = ema(closes, 5), ema20 = ema(closes, 20);
   let crossAgo = null;
@@ -259,11 +266,11 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     ['거래량 (직전 50일 평균 대비)', volRatio == null ? '—' : `${fmt(volRatio * 100, 0)}%${dryUp != null ? `, 10일 평균 ${fmt(dryUp * 100, 0)}%${dryUp < 0.8 ? ' (거래 감소)' : ''}` : ''}`],
     [`${rangeLabel} 고점 대비`, signed(fromHigh)],
     [TEMPLATE_LABEL, `${templatePass}/8 충족${templateChecks.some(([, ok]) => ok === false) ? `, 미충족: ${templateChecks.filter(([, ok]) => ok === false).map(([label]) => label).join(', ')}` : ''}${templateChecks.some(([, ok]) => ok == null) ? `, 확인 불가 ${templateChecks.filter(([, ok]) => ok == null).length}개(기록 부족)` : ''}`],
-    // One set of bands (setup-profile EXTENSION_BANDS 2/4/7) for the chart, the screener and the summary.
-    ['50일선 대비 일평균 변동폭 배수', adrFrom50 == null ? '—' : `${signedText(adrFrom50, 1)}배 (ADR${TECH.adrPeriod} ${fmt(adrPct)}%)${EXTENSION_NOTE[extensionStateFor(adrFrom50)] || (adrFrom50 <= -TECH.nearLineAdr ? ', 50일선 아래(부근 범위 밖)' : '')}`],
+    // One overextension rule (overextension.js) for the chart, the cards, the screener bands and the summary.
+    ['50일선 대비 일평균 변동폭 배수', adrFrom50 == null ? '—' : `${signedText(adrFrom50, 1)}배 (ADR${TECH.adrPeriod} ${fmt(adrPct)}%)${extensionNote(over)}`],
     [`${rangeLabel} 저점 대비`, `${signed(fromLow)}${fromLow < 5 ? ' (저점 5% 이내 — 바닥 다지기 전)' : ''}`],
     ['5일·20일 EMA', fiveAbove == null ? '기록 부족' : `5일 EMA가 20일 EMA ${fiveAbove ? '위' : '아래'}${crossAgo != null ? `, ${crossAgo}거래일 전 ${fiveAbove ? '상향' : '하향'} 교차` : ''}`],
-    ['8일 EMA 대비 거리', extension == null ? '—' : `${signed(extension)}${adrNow > 0 ? `, 일평균 변동폭 ${(extension / adrNow).toFixed(1)}배` : ''}${overheated(extension) ? ' (과열권)' : extension <= -TECH.ema8.breakBelowPct ? ' (8일선 아래 이탈)' : ''}`],
+    ['8일 EMA 대비 거리', extension == null ? '—' : `${signed(extension)}${adrNow > 0 ? `, 일평균 변동폭 ${(extension / adrNow).toFixed(1)}배` : ''}${extension <= -TECH.ema8.breakBelowPct ? ' (8일선 아래 이탈)' : ''}`],
     ['상승일·하락일 거래량 (20일)', pressure == null ? '—' : `상승일/하락일 거래량 ${pressure.toFixed(2)}배 ${pressure >= PRESSURE.upAt ? '(상승일 거래량 우위)' : pressure <= PRESSURE.downAt ? '(하락일 거래량 우위)' : '(비슷함)'}`],
     ['변동성 수축 (VCP)', vcp.contractions.length ? `${vcp.contractions.map((row) => `-${row.depth.toFixed(1)}%`).join(' → ')}${vcp.valid ? '' : ' (수축 순서 불충분)'}` : '수축 구간 없음'],
     ['기준 고점(피벗, 마지막 조정의 고점)', pivot == null ? '—' : `${fmt(pivot)} (현재가 대비 ${signed((pivot / last.close - 1) * 100)})`],
@@ -305,6 +312,7 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     atr14,
     adrPct,
     adrFrom50,
+    overextension: over,
     fiveAbove,
     crossAgo,
     extension,

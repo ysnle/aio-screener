@@ -28,7 +28,7 @@ export const PAGE_SOURCES = Object.freeze({
     '변동성 구조: Cboe VIX·VIX3M 일별 종가 (Yahoo Finance)',
     '고위험 회사채 금리차: ICE BofA 하이일드 OAS (FRED)',
     'AAII 개인 설문: 미국 개인투자자협회(AAII) 주간 설문, 장기 평균은 AAII 공표값(1987년 이후)',
-    '공포·탐욕 구성 요소 순위: 위 공개 자료로 자체 계산'
+    '심리 판정 구성 요소: 위 공개 자료로 자체 계산'
   ],
   // the per-axis provider lines of the old opened rows (market-regime.js AXIS_SOURCES) are listed here only.
   signal: ['추세: S&P 500·나스닥 100·나스닥 종합·러셀 2000 일봉 종가 (Yahoo Finance)', '시장 폭: 스크리너 유니버스 구성 종목의 수정 종가로 자체 계산', '변동성: VIX·VIX3M (Cboe, Yahoo Finance 경유)', '금리: 미 재무부 국채 수익률 (FRED DGS2·DGS10)', '신용: ICE BofA 하이일드 OAS (FRED), CNN Fear & Greed', `${AXIS_LABELS.commodities}·${AXIS_LABELS.korea}: 달러 지수·WTI·금 선물, 원/달러·엔/달러·코스피 (Yahoo Finance)`, '심리: 자체 종합 심리 지표 구성 요소 (S&P 500·VIX·TLT·스크리너 등락 종목·FRED OAS)', 'AI·반도체 집중: SOXX·동일가중 S&P 500 RSP 일봉 종가 (Yahoo Finance)'],

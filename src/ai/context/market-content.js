@@ -1,6 +1,8 @@
 // Bounded, question-selected facts from the same native models used by the screens.
 import { buildBreadthSnapshot } from '../../domain/market/breadth/breadth-snapshot.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
+import { breadthMarkers, breadthMarkerFactLines } from '../../domain/market/breadth/breadth-markers.js';
+import { rallyStages, rallyStageFactLines } from '../../domain/market/regime/rally-stages.js';
 import { buildGroupStrength } from '../../domain/themes/group-strength.js';
 import { buildChartScenarios, buildVolumeByPrice } from '../../domain/technical/chart-scenarios.js';
 import { koreaParticipationContext } from '../../domain/market/korea/korea-participation.js';
@@ -153,6 +155,14 @@ export function buildMarketContentContext({ query = '', history = [], themes = [
   if (/시장|상승.*하락|신고가|신저가|시장\s*폭|breadth|SMA\s*(50|200)|50일|200일/i.test(query)) {
     const snapshot = buildBreadthSnapshot(history);
     if (snapshot.cards.length) parts.push(`${breadthScopeOf(history).sp500 ? 'S&P 500 구성 종목' : 'AIO 미국 수집 표본'}의 시장 폭 · ${snapshot.asOf} 종가 기준\n` + snapshot.cards.map((card) => `${card.title}: ${card.first} / ${card.second}. ${card.detail} 판정 ${card.eligible ?? '미확인'}개 / 대상 ${card.universe ?? '미확인'}개.`).join('\n'));
+    // The 시장 폭 tab's head: the marker count on the same closes (breadth-markers.js, the function the tab draws).
+    const markerLines = breadthMarkerFactLines(breadthMarkers(history));
+    if (markerLines.length) parts.push(markerLines.join('\n'));
+  }
+  // The rebound's stage ladder 시장 상태 draws under its tracker (rally-stages.js, the same function).
+  if (/반등|바닥|랠리|\bFTD\b|재진입|저점/i.test(query)) {
+    const stageLines = rallyStageFactLines(rallyStages(history));
+    if (stageLines.length) parts.push(stageLines.join('\n'));
   }
   if (/테마|섹터|업종|구성\s*종목|상대강도/i.test(query)) {
     const model = buildGroupStrength({ themes, rows });

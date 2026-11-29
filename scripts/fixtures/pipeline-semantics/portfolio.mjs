@@ -439,17 +439,6 @@ export const cases = [
     const foreign = duplicateHoldingDialog({ ticker: 'NVDA', qty: 1, cost: 200000, costCurrency: 'KRW' }, { ticker: 'NVDA', qty: 1, cost: 210000, costCurrency: 'KRW' });
     assert.match(foreign.message, /매수 단가 200,000원/, `v60.30 a won price on a US listing names the currency: ${foreign.message}`);
   } },
-  { id: 'v60.28', name: 'a close inside the near-line band is not a moving-average break on 기술 리스크; past it, it is', run: async ({ load }) => {
-    const { sellPressure } = await load('src/domain/portfolio/technical-risk.js');
-    const snap = (price) => ({ ok: true, price, adr20Pct: 1.5, sma50: 100, ema10: 100.2, ema21: 100.1, dist50Pct: (price / 100 - 1) * 100, above10EMA: price >= 100.2, above21EMA: price >= 100.1, above50SMA: price >= 100, rsi14: 50, dayGainPct: 0, dist21Atr: 0 });
-    const near = sellPressure(snap(99.74));
-    assert.ok(!near.flags.some((flag) => flag.startsWith('CLOSE_BELOW')), `-0.26% under the 50-day line with a 1.5% daily range is 선 근처: ${near.flags.join(',')}`);
-    assert.equal(near.score, 0);
-    const broken = sellPressure(snap(97));
-    assert.deepEqual(broken.flags.filter((flag) => flag.startsWith('CLOSE_BELOW')).length, 3, '-3% is past one daily range under every line');
-    const noRange = sellPressure({ ...snap(99.74), adr20Pct: null });
-    assert.ok(noRange.flags.includes('CLOSE_BELOW_50SMA_SWING_THESIS_DAMAGED'), 'without a daily range the line alone decides');
-  } },
   { id: 'v60.28', name: 'the backtest result is in Korean, fills the benchmark column and states the start weights', run: async ({ load }) => {
     const { renderPortfolioBacktestLab } = await load('src/ui/components/portfolio-backtest-lab.js');
     const out = {};

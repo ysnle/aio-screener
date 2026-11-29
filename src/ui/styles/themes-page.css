@@ -10,8 +10,6 @@
 #page-themes[data-theme-detail="open"] > :not(#theme-detail-panel) { display: none !important; }
 /* v59.51: the verdict card shows the scatter or the sector period bars (#themes-verdict-tabs). */
 #themes-verdict-tabs { display: flex; gap: 4px; margin-left: auto; }
-/* The leaders line is the card's headline; the sector rotation sentence under it reads one step smaller. */
-#themes-leader-falls:not([hidden]) ~ #rrg-rotation-read { font-size: 14px; }
 .v2-themes-rrg[data-view="rrg"] #sector-perf-panel,
 .v2-themes-rrg[data-view="bars"] #rrg-chart-block,
 .v2-themes-rrg[data-view="bars"] #rrg-quadrant-fold { display: none; }
@@ -316,6 +314,7 @@
   .tsr-member-bar { min-width: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { .tsr-row { transition: none; } .tsr-members { animation: none; } }
+#rrg-rotation-read[data-sector-moves="evidence"] { white-space: pre-line; }
 .v2-themes-rrg .sh-themes-rrg-rotation-detail { margin: 4px 0 10px; font-size: var(--fs-sm); line-height: 1.6; color: var(--color-text-secondary); }
 
 /* AI 공급망 layer table: the PER pair cell, a dot pair on the table's shared log axis (ai-chain-flow.js perCell). */

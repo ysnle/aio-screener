@@ -1137,8 +1137,12 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   // The engine loads on demand (포트폴리오 risk runs); ci-boot-interaction-check keeps it off the post-boot budget.
   const { installTechnicalEngine } = await import('../src/app/technical-engine-globals.js');
   const engineRoot = installTechnicalEngine({});
-  for (const name of ['calcTechnicalSnapshot', 'calcExtensionHeat', 'calcSellPressure', 'calcPositionTechnicalRisk', 'calcPortfolioTechnicalRisk', '_calcPortfolioVaR', '_statMean', '_calcCorrelationMatrix']) {
+  for (const name of ['calcTechnicalSnapshot', 'calcExtensionHeat', '_calcPortfolioVaR', '_statMean', '_calcCorrelationMatrix']) {
     if (typeof engineRoot[name] !== 'function') fail(`v59.88 S6: technical-engine-globals.js must install ${name}`);
+  }
+  // v60.72: the holding sell-pressure score is gone with its panel; a holding's trend is holding-state.js holdingTrendState only.
+  for (const name of ['calcSellPressure', 'calcPositionTechnicalRisk', 'calcPortfolioTechnicalRisk']) {
+    if (name in engineRoot) fail(`v60.72 the retired holding technical risk score must not be installed again: ${name}`);
   }
 }
 

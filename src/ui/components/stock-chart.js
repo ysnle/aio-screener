@@ -20,12 +20,13 @@ import { strategySection } from './stock-chart-strategies.js';
 import { chartReadCards, chartStructureRows } from '../../domain/technical/chart-read.js';
 import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
 import { rsiWilder, smaLast } from '../../domain/technical/definitions.js';
+import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { signedText } from '../../domain/shared/number.js';
 // The bar helpers live in chart-bars.js so boot-time readers (AI visuals, compatibility globals) can import
 // them without pulling the chart module into the boot set; re-exported here for existing importers.
 import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
+import { completedPeriodBars } from '../../data/chart-period-bars.js';
 import { requestDailyChartPayload, completedDailyBars } from '../../data/daily-chart-bars.js';
-const INDEX_FUNDS = new Set(['SPY', 'QQQ', 'SOXX', 'IWM', 'DIA']);
 export { barsFromYahoo, completedBars };
 // v57.91 (visual audit): the loading card spans the whole evidence grid instead of sitting in its last column.
 const fullRow = (node) => { if (node?.style) node.style.gridColumn = '1 / -1'; return node; };
@@ -200,7 +201,7 @@ async function loadIntervalBars(root, sym, id) {
   const spec = intervalSpec(id);
   const payload = await Promise.resolve().then(() => root._aioFetchYahooChartData?.(sym, spec.range, spec.interval)).catch(() => null);
   if (!payload) return [];
-  return spec.id === '1d' ? completedBars(barsFromYahoo(payload), payload).bars : intervalBars(payload, spec);
+  return spec.id === '1d' ? completedBars(barsFromYahoo(payload), payload).bars : completedPeriodBars(intervalBars(payload, spec), payload, spec.id);
 }
 // The weekly · daily · hourly trend chips under the interval buttons (stock-chart-mtf.js).
 function mountTrendStrip(doc, root, sym, active, bars) {
@@ -237,7 +238,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   // The slot lives on 기술적 분석; a company's own screen is one step away, an index fund has none.
   const title = doc.getElementById('stock-chart-title');
   doc.getElementById('stock-chart-context')?.remove();
-  if (title && !INDEX_FUNDS.has(sym) && !/^\^/.test(sym)) {
+  if (title && !isIndexSymbol(sym)) {
     const toStock = el(doc, 'button', `${sym} 종목 개요`, 'aio-btn-table stock-chart-context');
     toStock.id = 'stock-chart-context';
     toStock.type = 'button';
@@ -280,7 +281,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const kr = /\.(KS|KQ)$/.test(sym);
   const benchmarkField = benchmarkFieldFor(sym);
   const benchmark = benchmarkField ? buildCloseSeries(root._aioHistory || [], benchmarkField) : [];
-  const analysis = analyzeChart(bars, { benchmark, benchmarkLabel: kr ? (/\.KQ$/.test(sym) ? 'KOSDAQ' : 'KOSPI') : 'S&P 500' });
+  const analysis = analyzeChart(bars, { benchmark, benchmarkLabel: kr ? (/\.KQ$/.test(sym) ? 'KOSDAQ' : 'KOSPI') : 'S&P 500', subject: isIndexSymbol(sym) ? 'index' : 'stock' });
   if (!analysis.available) {
     set('stock-chart-status', '');
     // Say which failure it is — no connection, an unknown ticker, or too little history.
@@ -293,7 +294,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     const state = payload == null
       // With the quote server down the slot was empty while the index cards draw the published closes; an
       // index fund points at them.
-      ? emptyState(doc, { title: `${sym} 시세를 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버가 응답하지 않았습니다.', next: `${heldText}${INDEX_FUNDS.has(sym) ? '발행된 종가로 그린 지수 카드는 시장 지수 보기에 있습니다.' : ''}`.trim(), action: retry })
+      ? emptyState(doc, { title: `${sym} 시세를 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버가 응답하지 않았습니다.', next: `${heldText}${isIndexSymbol(sym) ? '발행된 종가로 그린 지수 카드는 시장 지수 보기에 있습니다.' : ''}`.trim(), action: retry })
       : bars.length === 0
         ? emptyState(doc, { title: `${sym}의 일봉이 없습니다`, reason: '시세 제공처에 이 코드의 일봉 기록이 없습니다. 한국 종목은 6자리 코드(예: 005930)로 찾습니다.' })
         : emptyState(doc, { title: `${sym}의 일봉이 ${bars.length}개뿐입니다`, reason: '추세·셋업 분석에는 최소 60거래일이 필요합니다.', next: '상장 직후 종목은 기록이 쌓인 뒤 분석됩니다.' });
@@ -589,17 +590,19 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   root.__aioStockChartInstance = instance;
   const chartLayers = buildChartLayers(bars);
   attachChartLayers({ doc, root, instance, layers: chartLayers, price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
-  mountTrendStrip(doc, root, sym, spec.id, bars);
+  // The weekly or monthly reading uses finished periods only; the open bar is drawn, not read.
+  const readBars = completedPeriodBars(bars, payload, spec.id);
+  mountTrendStrip(doc, root, sym, spec.id, readBars);
   const lastBar = bars.at(-1), prevBar = bars.at(-2);
   const change = (lastBar.close / prevBar.close - 1) * 100;
   const stamp = spec.intraday ? new Date(lastBar.time * 1000).toISOString().slice(0, 16).replace('T', ' ') : lastBar.time;
   set('stock-chart-status', `${stamp}${spec.intraday ? ' 거래소 현지 시각' : ''} ${formatScreenerPrice(lastBar.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(change, 2)}%, 직전 봉 대비)`);
-  const structure = intervalStructure(bars);
-  const align = chartLayers.alignment;
+  const structure = intervalStructure(readBars);
+  const align = readBars === bars ? chartLayers.alignment : buildChartLayers(readBars).alignment;
   const read = el(doc, 'div', null, 'chart-read');
   read.append(el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.closeAbove5 == null ? '' : `(종가 5선 ${align.closeAbove5 ? '위' : '아래'})`}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline'));
   // One line of facts; what an intraday or weekly bar means is the hover.
-  const note = el(doc, 'p', `${bars.length}봉 · 이평 5·10·20·50·100·200${spec.intraday ? ' · 마지막 봉 진행 중' : ''}`, 'stock-chart-interval-note');
+  const note = el(doc, 'p', `${bars.length}봉 · 이평 5·10·20·50·100·200${spec.intraday ? ' · 마지막 봉 진행 중' : readBars !== bars ? ' · 진행 중인 마지막 봉은 판정에서 뺌' : ''}`, 'stock-chart-interval-note');
   note.title = `${spec.intraday ? '분·시간봉은 정규장 기준, 짧은 주기는 일봉 추세와 같은 방향인지 함께 봅니다.' : '주·월봉의 마지막 봉은 기간이 끝나기 전까지 바뀝니다.'} 피벗·변동성 수축·추세 템플릿·신호·상대강도·가격 레벨은 일봉 기준입니다.`;
   read.append(note);
   const toDaily = el(doc, 'button', '일봉 셋업 분석 보기', 'aio-btn-table');

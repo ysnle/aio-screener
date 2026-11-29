@@ -39,6 +39,22 @@ export default async function run({ load, fail }) {
   ok(tgaSource(tank(850, 590, 2950)).kind === null, 'TGA source: a build inside the net-liquidity flat band has no source word');
   const risk = (rrpLevel) => plumbingRead(mhOf({ treasuryAccount: obs(weeks, (i, last) => (i === last ? 950 : 800) * 1000, 'usd-millions'), reverseRepo: obs(sessions('2026-09-01', 40), () => rrpLevel, 'usd-billions') })).riskWeek;
   ok(risk(5) === true && risk(50) === false, 'plumbing: a $150bn Treasury-account week is a risk week only with the reverse repo under $10bn');
+  // State-dependent: the same surge is 완충 없이 급증 with the reverse repo held at its floor, 역레포가 받친 급증 above it.
+  const rrpDays = sessions('2026-09-01', 40);
+  const bufferOf = (level, lastLevel = level) => plumbingRead(mhOf({ treasuryAccount: obs(weeks, (i, last) => (i === last ? 950 : 800) * 1000, 'usd-millions'), reverseRepo: obs(rrpDays, (i, last) => (i === last ? lastLevel : level), 'usd-billions') }));
+  ok(bufferOf(5).buffer === 'empty' && bufferOf(5).surge === 'bare' && bufferOf(50).buffer === 'present' && bufferOf(50).surge === 'cushioned', 'v60.72 plumbing: a $150bn TGA week weighs as 완충 없이 급증 only with the reverse repo held at or under $10bn');
+  ok(bufferOf(50, 5).buffer === 'present' && bufferOf(10).buffer === 'empty', 'v60.72 plumbing: one print at the floor is not a held empty buffer; $10bn itself is the floor');
+  const { fundingCalendar } = await load('src/domain/macro/funding-plumbing.js');
+  const cal = fundingCalendar(Date.parse('2026-11-29T03:00:00Z'));
+  ok(cal.map((row) => `${row.kind}:${row.date}`).join() === 'expiry:2026-12-18,quarter-end:2026-12-31', 'v60.72 funding calendar: the third-Friday expiry and the quarter-end within the coming weeks, in date order');
+  ok(fundingCalendar(NaN).length === 0, 'v60.72 funding calendar: no clock, no calendar');
+
+  // ── Oil: monthly average × months held ──
+  const { oilSustain } = await load('src/domain/macro/oil-sustain.js');
+  const oilDays = sessions('2026-08-01', 80); // August to mid-November: November is the month in progress
+  const oilOf = (byMonth) => oilSustain(oilDays.map((date) => ({ date, brent: byMonth[date.slice(5, 7)] ?? 80 })));
+  ok(oilOf({ '08': 105, '09': 105, 10: 90 }).state === 'below' && oilOf({ '09': 105, 10: 110 }).state === 'drag' && oilOf({ '09': 105, 10: 110 }).held === 2, 'v60.72 oil: Brent averaging $100 or more two completed months in a row is 성장 감속; a month back under it resets');
+  ok(oilOf({ '09': 150, 10: 150 }).state === 'recession' && oilOf({ '09': 90, 10: 90, 11: 150 }).state === 'below', 'v60.72 oil: $140 held two months is 침체 위험; the month in progress is never counted');
 
   // ── Labour ladder and unemployment split ──
   const { laborLadder, unemploymentSplit } = await load('src/domain/macro/labor-ladder.js');

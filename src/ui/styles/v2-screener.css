@@ -235,6 +235,7 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
 
 /* ═══ 7. 사후 검증 (5h) ═══ */
 #page-screener .scr-validation-hero { display: flex; flex-direction: column; gap: 16px; margin: 0 0 16px; }
+#page-screener .scr-vh-kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } /* four tiles with the doubled-cost one */
 #page-screener .scr-vh-tile { display: flex; flex-direction: column; gap: 6px; }
 #page-screener .scr-vh-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 #page-screener .scr-vh-value { font-size: 28px; line-height: 1.1; }

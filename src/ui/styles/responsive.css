@@ -596,7 +596,8 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 #page-macro .mx-ch__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
 #page-macro .mx-ch__val { font-size: 11px; text-align: center; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #page-macro .mx-ch__half { flex: 1 1 0; display: flex; }
-#page-macro .mx-ch__half.is-up { align-items: flex-end; border-bottom: 1px solid rgba(var(--ink-rgb), 0.3); }
+#page-macro .mx-ch__half.is-up { position: relative; align-items: flex-end; border-bottom: 1px solid rgba(var(--ink-rgb), 0.3); }
+#page-macro .mx-ch__mark { position: absolute; inset-inline: 0; border-top: 1px dashed var(--color-text-error); pointer-events: none; }
 #page-macro .mx-ch__half.is-down { align-items: flex-start; }
 #page-macro .mx-ch__plot:not(.has-negative) .mx-ch__half.is-down { display: none; }
 #page-macro .mx-ch__bar { width: 100%; border-radius: 2px; background: rgba(var(--ink-rgb), 0.28); }

@@ -11,22 +11,20 @@ export const SCREEN_TERM_ADDITIONS = Object.freeze([
   { term: '팩터', alias: 'factor 팩터 모멘텀 저변동', cat: '전략', def: '주가 움직임을 설명하는 공통 특성(모멘텀·추세·저변동·규모·밸류·퀄리티 등)입니다. 스크리너는 각 특성의 상대 위치를 따로 보여 줍니다.' },
   SCREEN_TERM_MARKED[2], // 정배열 / 역배열
   SCREEN_TERM_MARKED[3], // 분배일
-  SCREEN_TERM_MARKED[4], // 공포·탐욕 지수 (F&G)
-  SCREEN_TERM_MARKED[5], // SOFR
-  SCREEN_TERM_MARKED[6], // 근원 물가 (근원 CPI · 근원 PCE)
+  SCREEN_TERM_MARKED[4], // SOFR
+  SCREEN_TERM_MARKED[5], // 근원 물가 (근원 CPI · 근원 PCE)
   { term: '선물 / 현물', alias: '선물 현물 futures spot', cat: '기초', def: '현물 가격은 지금 바로 사고팔 때의 가격, 선물 가격은 미래의 정해진 날에 거래하기로 오늘 맺는 계약의 가격입니다. 지수 선물처럼 만기에 차액만 현금으로 정산하는 계약도 많습니다. 유가·지수는 선물 가격으로 많이 봅니다.' },
-  SCREEN_TERM_MARKED[7], // 단기채
-  SCREEN_TERM_MARKED[8], // 분할 접근
+  SCREEN_TERM_MARKED[6], // 단기채
+  SCREEN_TERM_MARKED[7], // 분할 접근
   { term: '기준금리 목표 범위', alias: '기준금리 상단 하단 연방기금금리', cat: '경제', def: '연준이 정하는 하루짜리 금리의 목표 구간입니다(예: 3.75~4.00%). 2년물이 이 범위보다 높으면 추가 인상 기대가 섞여 있다는 신호일 수 있지만, 국채 금리에는 기간 프리미엄과 수급도 들어 있어 그것만으로 확정하지 않고 연방기금 선물이 가리키는 경로로 확인합니다.' },
-  SCREEN_TERM_MARKED[9], // 3개월물 (국채)
-  SCREEN_TERM_MARKED[10], // 이동평균 (50일선 · 200일선)
+  SCREEN_TERM_MARKED[8], // 3개월물 (국채)
+  SCREEN_TERM_MARKED[9], // 이동평균 (50일선 · 200일선)
   // A crash morning sent readers to the glossary with 하락장·반대매매·MDD and found nothing.
   { term: '반대매매', alias: '반대매매 강제청산 담보부족 마진콜 margin call', cat: '한국시장', def: '빚을 내 산 주식의 담보 가치가 약정한 비율 아래로 떨어지고 추가 담보를 넣지 못하면, 증권사가 그 주식을 강제로 파는 것입니다. 급락 때 이 매도가 몰리면 하락이 더 깊어질 수 있습니다.' },
-  { term: '신용융자 (신용거래융자)', alias: '신용융자 신용거래 빚투 신용잔고', cat: '한국시장', def: '증권사에서 돈을 빌려 주식을 사는 것입니다. 잔고가 많을수록 하락장에서 반대매매로 이어질 수 있는 물량이 많다는 뜻으로 읽습니다.' },
   { term: '최대 낙폭 (MDD)', alias: 'MDD maximum drawdown 최대낙폭 고점 대비 하락', cat: '기초', def: '어느 기간 안에서 앞선 고점 대비 가장 크게 떨어졌던 비율입니다. 기간 최고점 이후만 보는 것이 아니라, 모든 고점과 그 뒤 저점의 쌍 가운데 가장 큰 낙폭입니다. 같은 수익률이라도 이 값이 클수록 버티기 어려운 길이었다는 뜻입니다.' },
   { term: '약세장 (하락장)', alias: '약세장 하락장 bear market 베어마켓', cat: '기초', def: '주가가 넓게, 오래 내리는 국면을 가리키는 말입니다. 흔히 고점 대비 하락 폭으로 부르지만 기준은 관례일 뿐이고, 이 사이트는 하락 폭과 함께 시장 폭·신용·변동성을 나란히 봅니다.' },
   // v57.73 (owner 2026-10-15 wording review): the scenario cards keep '기회비용' because no shorter word carries it; the term mark explains it.
-  SCREEN_TERM_MARKED[11], // 기회비용
+  SCREEN_TERM_MARKED[10], // 기회비용
   { term: '관망', alias: '관망 기다림 현금 대기', cat: '기초', def: '새로 사거나 팔지 않고 상황을 지켜보는 것입니다. 가진 종목은 그대로 두고, 새 돈은 현금이나 단기채에 두는 경우가 많습니다. 기다리는 동안의 이자가 놓친 상승을 일부 메워 줍니다.' },
   // v57.74 (owner 2026-10-15 crash-day note): the policy-floor and AI-cloud financing lessons use these words.
   { term: '정책 바닥 (정책 풋)', alias: '정책 바닥 정책 풋 policy put 연준 풋 Fed put', cat: '거시', def: '급락이 금융 불안으로 번질 때 정부·중앙은행이 대응해 하락의 연쇄를 막아 줄 것이라는 기대이고, 실제 주가의 바닥과는 다릅니다. 물가가 높으면 중앙은행의 여력이 줄어 이 바닥이 더 낮은 곳에 생기고, 바닥이 생겨도 주가 회복은 이익과 금리에 달려 있습니다.' },
@@ -36,9 +34,9 @@ export const SCREEN_TERM_ADDITIONS = Object.freeze([
   { term: '셰이크아웃', alias: '셰이크아웃 shakeout 흔들기 저점 이탈 후 회복', cat: '기술적분석', def: '주가가 직전 저점을 잠깐 깼다가 같은 날이나 며칠 안에 다시 위로 올라서는 움직임입니다. 약한 보유자를 털어낸다고 해석하지만, 누가 의도했는지는 가격만으로 확인할 수 없습니다.' },
   { term: '건전한 조정 / 추세 전환', alias: '건전한 조정 추세 전환 조정 하락 전환', cat: '기술적분석', def: '상승 중 하락이 이동평균선 위에서 거래량이 줄며 멈추고 저점이 높아지면 건전한 조정으로, 이동평균선을 거래량이 늘며 깨고 저점이 낮아지면 추세 전환 쪽으로 읽습니다. 둘 다 사후에 확인되는 구분입니다.' },
   // v57.79 (UI review): 시장 상태 · 거시 labels print these abbreviations; the term marks and the glossary search explain them.
-  SCREEN_TERM_MARKED[12], // TGA (재무부 일반계정)
-  SCREEN_TERM_MARKED[13], // JOLTS (구인·이직 조사)
-  SCREEN_TERM_MARKED[14], // CCC − B 등급 격차
+  SCREEN_TERM_MARKED[11], // TGA (재무부 일반계정)
+  SCREEN_TERM_MARKED[12], // JOLTS (구인·이직 조사)
+  SCREEN_TERM_MARKED[13], // CCC − B 등급 격차
   { term: '네오클라우드', alias: '네오클라우드 neocloud AI 클라우드 GPU 클라우드', cat: '배경지식', def: 'GPU를 사들여 AI 기업에 연산 능력을 빌려주는 신생 클라우드 기업입니다. 장비를 빚으로 사는 경우가 많아 금리와 회사채 시장에 민감하고, 이들의 조달이 막히면 데이터센터 투자와 그 아래 메모리 주문이 늦어질 수 있습니다.' },
   // v57.91 (X bookmarks, knowledge items): terms the bookmarks used repeatedly that neither glossary defined.
   { term: '국채 입찰 (스톱스루 · 테일)', alias: '국채 입찰 스톱스루 테일 낙찰금리 응찰률 응찰 배율 auction stop-through tail', cat: '채권', def: '재무부가 새 국채를 파는 경매입니다. 낙찰금리가 입찰 직전 시장금리보다 낮으면 스톱스루(수요가 강함), 높으면 테일(더 높은 금리를 요구함)이라고 부릅니다. 응찰 배율, 간접 낙찰(해외 중앙은행 등 대리 응찰이 포함된 몫)과 딜러가 가져간 몫을 함께 보면 금리 변화가 수급에서 왔는지 가늠할 수 있습니다.' },

@@ -100,22 +100,6 @@
       "checks": "전력 수요·공급 전망과 데이터센터 전력"
     },
     {
-      "id": "MP-BOK",
-      "publisher": "Bank of Korea",
-      "title": "Bank of Korea",
-      "url": "https://www.bok.or.kr/eng/main/main.do",
-      "label": "한국은행",
-      "checks": "원/달러 환율·외환보유액·국내 금리"
-    },
-    {
-      "id": "MP-KRX",
-      "publisher": "Korea Exchange",
-      "title": "Korea Exchange",
-      "url": "https://global.krx.co.kr/main/main.jsp",
-      "label": "한국거래소",
-      "checks": "국내 시장 제도와 거래 통계"
-    },
-    {
       "id": "PS-01",
       "publisher": "TSMC",
       "title": "2026 AGM minutes / business report",
@@ -127,15 +111,15 @@
       "id": "PS-02",
       "publisher": "Micron",
       "title": "HBM4 and data-center memory/storage announcement",
-      "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
       "label": "마이크론 HBM4 양산 발표",
       "checks": "HBM·데이터센터 메모리에 대한 회사 발표"
     },
     {
       "id": "PS-16",
       "publisher": "Tesla",
-      "title": "AI and robotics overview",
-      "url": "https://www.tesla.com/AI",
+      "title": "SI and robotics overview",
+      "url": "https://www.tesla.com/SI",
       "label": "테슬라 로봇·자율주행 소개",
       "checks": "회사가 밝힌 로봇·자율주행 개발 방향"
     },
@@ -802,6 +786,46 @@
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view",
       "label": "산업통상부 전력망 특별법 보도자료(2025)",
       "checks": "전력망 확충과 인허가 특례"
+    },
+    {
+      "id": "SRC-OPENSTAX-ECON-PROFIT",
+      "publisher": "OpenStax (Rice University)",
+      "title": "Principles of Economics 7.1: Explicit and Implicit Costs, and Accounting and Economic Profit",
+      "url": "https://openstax.org/books/principles-economics-3e/pages/7-1-explicit-and-implicit-costs-and-accounting-and-economic-profit",
+      "label": "OpenStax 경제학 원론: 회계 이익과 경제적 이익",
+      "checks": "명시 비용·암묵 비용과 두 이익의 차이"
+    },
+    {
+      "id": "SRC-NYU-VALUATION-SURVEY",
+      "publisher": "NYU Stern (Aswath Damodaran)",
+      "title": "Valuation Approaches and Metrics: A Survey of the Theory and Evidence (2006)",
+      "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/valuesurvey.pdf",
+      "label": "NYU 스턴 연구: 가치평가 방법 정리(2006)",
+      "checks": "현금흐름 할인과 배수 비교의 이론과 실증"
+    },
+    {
+      "id": "SRC-OPENSTAX-OPERATING-LEVERAGE",
+      "publisher": "OpenStax (Rice University)",
+      "title": "Principles of Managerial Accounting 3.5: Margin of Safety and Operating Leverage",
+      "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage",
+      "label": "OpenStax 관리회계: 영업 레버리지",
+      "checks": "고정비와 매출 변화에 대한 영업이익 민감도"
+    },
+    {
+      "id": "SRC-SEC-SAVE-INVEST",
+      "publisher": "U.S. SEC",
+      "title": "Differences Between Saving and Investing",
+      "url": "https://www.sec.gov/rss/ask_investor_ed/saveinvest.htm",
+      "label": "SEC 저축과 투자의 차이",
+      "checks": "안전·유동성과 위험·기대 수익의 맞바꿈"
+    },
+    {
+      "id": "SRC-USDA-ERS-FOOD-DOLLAR",
+      "publisher": "USDA Economic Research Service",
+      "title": "Food Dollar Series",
+      "url": "https://www.ers.usda.gov/data-products/food-dollar-series",
+      "label": "미 농무부 경제연구소 식품 달러 통계",
+      "checks": "식품 지출의 농가 몫과 유통·가공 몫"
     }
   ],
   "lessons": [
@@ -2574,9 +2598,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-OPENSTAX-ECON-PROFIT"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-OPENSTAX-ECON-PROFIT": "회계 이익(명시 비용만 차감)과 경제적 이익(소유 자원의 기회비용까지 차감)의 구분(지배구조·자본배분은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2867,9 +2894,12 @@
         "G5에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-NYU-VALUATION-SURVEY"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-NYU-VALUATION-SURVEY": "현금흐름 할인과 배수 비교의 차이, 성장률 가정에 대한 민감도, 비교 기업 간 성장·위험 차이를 조정해야 한다는 정리"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3406,9 +3436,12 @@
         "I1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-IMF"
+        "SRC-OPENSTAX-OPERATING-LEVERAGE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-OPENSTAX-OPERATING-LEVERAGE": "고정비가 클수록 매출 변화보다 영업이익 변화가 커지는 영업 레버리지(재고·원재료 가격 시차는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3638,9 +3671,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-SAVE-INVEST"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-SAVE-INVEST": "저축(안전하고 언제든 찾을 수 있지만 수익이 낮음)과 투자(원금 손실 위험과 더 높은 기대 수익)의 구분(투기는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -4414,9 +4450,12 @@
         "K8에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-OECD-SUPPLY-CHAIN-2025"
+        "SRC-CRM-10K-FY2026"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-CRM-10K-FY2026": "구독 매출을 계약 기간에 나눠 인식하고 해지·갱신이 매출을 좌우하며, 별도 전문 서비스 매출은 원가가 매출보다 클 수 있다는 회사 공시(장비 판매 사례는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -5474,10 +5513,14 @@
         "L14에서 앞선 개념"
       ],
       "sourceIds": [
+        "SRC-CRS-SEMI",
         "PS-01",
         "PS-02"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-CRS-SEMI": "후공정은 웨이퍼 제조보다 부가가치·수익성이 낮고 범용 메모리는 마진이 얇다는 단계별 차이(최종 고객 지출의 단계별 배분은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -7128,9 +7171,14 @@
         "N14에서 앞선 개념"
       ],
       "sourceIds": [
+        "SRC-USDA-ERS-FOOD-DOLLAR",
         "SRC-USDA-WASDE"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-USDA-ERS-FOOD-DOLLAR": "소비자 식품 지출이 농가 몫과 가공·운송·판매 몫으로 나뉘는 구조(가격 전가·재고 완충은 다루지 않음)",
+        "SRC-USDA-WASDE": "곡물·유지종자·면화의 국내외 공급과 사용 전망을 매달 갱신하는 공식 수급표"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",

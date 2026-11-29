@@ -11,10 +11,13 @@
 
 const MAP_KEY_LIMIT = 40;
 export const SCHEMA_DEPTH = 3;
+// Hyphenated upper-case ids (source ids such as SRC-USDA-ERS-FOOD-DOLLAR) are never field names, so an object keyed only
+// by them is a map at any size: a lesson's one- or two-entry sourceNotes read as a new structure with every source added.
+const ID_KEY = /^[A-Z]{2,4}(?:-[A-Z0-9]+)+$/;
 const DATA_KEY = /^(?:[A-Z0-9][A-Z0-9.^=_-]{0,14}|\d{4}-\d{2}(?:-\d{2})?(?:T.*)?|-?\d+(?:\.\d+)?|[A-Z]{2}:[\w.-]+|[\w-]+\.[a-z]{2,}(?:\.[a-z]{2})?)$/;
 
 function isMapLike(keys) {
-  return keys.length > MAP_KEY_LIMIT || (keys.length >= 3 && keys.every((key) => DATA_KEY.test(key)));
+  return keys.length > MAP_KEY_LIMIT || (keys.length >= 3 && keys.every((key) => DATA_KEY.test(key))) || keys.every((key) => ID_KEY.test(key));
 }
 
 const own = (object, key) => (Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);

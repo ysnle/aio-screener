@@ -1,5 +1,5 @@
 {
-  "version": "v60.71",
+  "version": "v60.72",
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -31,7 +31,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:06.552Z"
+          "generatedAt": "2026-11-29T09:55:33.768Z"
         },
         "accessibility": {
           "status": "ok",
@@ -54,11 +54,35 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:06.576Z"
+          "generatedAt": "2026-11-29T09:55:33.788Z"
         },
-        "generatedAt": "2026-11-29T06:44:06.576Z"
+        "generatedAt": "2026-11-29T09:55:33.788Z"
       },
       "tabSequence": [
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "주도주",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "%p",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "시장 폭",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "CPI",
+          "tabindex": "0"
+        },
         {
           "tag": "SUMMARY",
           "id": "",
@@ -69,6 +93,12 @@
           "tag": "BUTTON",
           "id": "",
           "name": "6개 지표와 시나리오 → 시장 상태",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "조사한 단서와 출처",
           "tabindex": ""
         },
         {
@@ -172,43 +202,13 @@
           "id": "",
           "name": "관심·보유 종목 추가 → 포트폴리오",
           "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "데이터 출처와 읽는 범위",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "scroll-top-btn",
-          "name": "맨 위로 스크롤",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "면책 고지",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "오류 신고",
-          "tabindex": ""
-        },
-        {
-          "tag": "A",
-          "id": "",
-          "name": "메인 콘텐츠로 건너뛰기",
-          "tabindex": ""
         }
       ]
     },
     {
       "routeId": "signal",
       "status": "ok",
-      "focusableCount": 31,
+      "focusableCount": 9,
       "pageTitle": "시장 상태",
       "audit": {
         "status": "ok",
@@ -231,7 +231,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:08.286Z"
+          "generatedAt": "2026-11-29T09:55:37.155Z"
         },
         "accessibility": {
           "status": "ok",
@@ -254,9 +254,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:08.293Z"
+          "generatedAt": "2026-11-29T09:55:37.165Z"
         },
-        "generatedAt": "2026-11-29T06:44:08.293Z"
+        "generatedAt": "2026-11-29T09:55:37.165Z"
       },
       "tabSequence": [
         {
@@ -266,257 +266,9 @@
           "tabindex": "0"
         },
         {
-          "tag": "DIV",
-          "id": "",
-          "name": "11/20 종가 대비 등락 가로 스크롤",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표지수별 하루·2거래일·5거래일 등락과 고점 대비",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법단계·진단·반등·다른 시장을 정하는 규칙",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표주도 영역과 자금 흐름의 근거 수치",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표기울기의 근거와 바뀌는 조건",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "왜 그런지 → 오늘",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표지표별 관측값 전체",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표과거 빈도 — VIX가 비슷했던 날, 그 뒤 한 달",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "추세",
-          "tabindex": "0"
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "S&P 500 종가",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "7, 5일 +7, 20일 -2",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "76, 5일 +51, 20일 -9",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "12, 5일 +11, 20일 -36",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "18, 5일 +8, 20일 +7",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "0, 5일 0, 20일 -5",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "30, 5일 +1, 20일 +24",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표1년 기록에서의 위치 4개",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표엇갈리는 조합의 근거 수치",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "다음 발표 12/4(금) 22:30 KST 고용보고서 — 결과별 시나리오와 7일 일정 → 브리핑",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법지표별 학술 근거",
-          "tabindex": ""
-        },
-        {
           "tag": "SUMMARY",
           "id": "",
           "name": "데이터 출처와 읽는 범위",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "scroll-top-btn",
-          "name": "맨 위로 스크롤",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "면책 고지",
-          "tabindex": ""
-        }
-      ]
-    },
-    {
-      "routeId": "breadth",
-      "status": "ok",
-      "focusableCount": 3,
-      "pageTitle": "시장 폭",
-      "audit": {
-        "status": "ok",
-        "hierarchy": {
-          "status": "ok",
-          "pagesChecked": 1,
-          "issueCount": 0,
-          "warningCount": 0,
-          "blockers": [],
-          "warnings": [],
-          "pages": [
-            {
-              "pageId": "breadth",
-              "active": true,
-              "pageExists": true,
-              "firstVisibleSelector": "#page-breadth header.page-head",
-              "openFundamentals": 0,
-              "developerSurfaceVisible": 0,
-              "blockers": [],
-              "warnings": []
-            }
-          ],
-          "generatedAt": "2026-11-29T06:44:09.011Z"
-        },
-        "accessibility": {
-          "status": "ok",
-          "pagesChecked": 1,
-          "issueCount": 0,
-          "warningCount": 0,
-          "blockers": [],
-          "warnings": [],
-          "pages": [
-            {
-              "pageId": "breadth",
-              "pageExists": true,
-              "active": true,
-              "blockers": [],
-              "warnings": [],
-              "nameless": [],
-              "unfocusable": [],
-              "positiveTabindex": [],
-              "smallTargets": [],
-              "chartIssues": []
-            }
-          ],
-          "generatedAt": "2026-11-29T06:44:09.013Z"
-        },
-        "generatedAt": "2026-11-29T06:44:09.013Z"
-      },
-      "tabSequence": [
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표업종별 하락 비율",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "필수소비재",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "유틸리티",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법세 흐름의 조건과 근거",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표52주 신고가·52주 신저가 종목",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표4% 이상 상승·4% 이상 하락 종목",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표시장 폭 판정의 관측값 전체",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법지표별 정의와 기준선",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "데이터 출처와 읽는 범위",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "scroll-top-btn",
-          "name": "맨 위로 스크롤",
           "tabindex": ""
         },
         {
@@ -602,6 +354,254 @@
           "id": "sidebar-kbd-btn",
           "name": "단축키 보기 (?)",
           "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "topbar-search-btn",
+          "name": "검색",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "topbar-help-btn",
+          "name": "도움말, 화면 안내와 판정 기준",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "topbar-ai-btn",
+          "name": "AI 도우미 열기/닫기",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "확인했습니다",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "시장 상태",
+          "tabindex": "0"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "지금",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "원자료 표 반등 단계 관측값",
+          "tabindex": ""
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "11/20 종가 대비 등락 가로 스크롤",
+          "tabindex": "0"
+        }
+      ]
+    },
+    {
+      "routeId": "breadth",
+      "status": "ok",
+      "focusableCount": 3,
+      "pageTitle": "시장 폭",
+      "audit": {
+        "status": "ok",
+        "hierarchy": {
+          "status": "ok",
+          "pagesChecked": 1,
+          "issueCount": 0,
+          "warningCount": 0,
+          "blockers": [],
+          "warnings": [],
+          "pages": [
+            {
+              "pageId": "breadth",
+              "active": true,
+              "pageExists": true,
+              "firstVisibleSelector": "#page-breadth header.page-head",
+              "openFundamentals": 0,
+              "developerSurfaceVisible": 0,
+              "blockers": [],
+              "warnings": []
+            }
+          ],
+          "generatedAt": "2026-11-29T09:55:38.583Z"
+        },
+        "accessibility": {
+          "status": "ok",
+          "pagesChecked": 1,
+          "issueCount": 0,
+          "warningCount": 0,
+          "blockers": [],
+          "warnings": [],
+          "pages": [
+            {
+              "pageId": "breadth",
+              "pageExists": true,
+              "active": true,
+              "blockers": [],
+              "warnings": [],
+              "nameless": [],
+              "unfocusable": [],
+              "positiveTabindex": [],
+              "smallTargets": [],
+              "chartIssues": []
+            }
+          ],
+          "generatedAt": "2026-11-29T09:55:38.587Z"
+        },
+        "generatedAt": "2026-11-29T09:55:38.588Z"
+      },
+      "tabSequence": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "필수소비재",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "유틸리티",
+          "tabindex": ""
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "하이일드 스프레드",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "VIX",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "HY",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "계산 방법 세 흐름의 조건과 근거",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "원자료 표 업종별 하락 비율",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "원자료 표 52주 신고가·52주 신저가 종목",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "원자료 표 4% 이상 상승·4% 이상 하락 종목",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "원자료 표 시장 폭 판정의 관측값 전체",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "계산 방법 지표별 정의와 기준선",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "데이터 출처와 읽는 범위",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "scroll-top-btn",
+          "name": "맨 위로 스크롤",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "면책 고지",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "오류 신고",
+          "tabindex": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "name": "메인 콘텐츠로 건너뛰기",
+          "tabindex": ""
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "오늘 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "테마와 섹터 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "스크리너 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "종목 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "포트폴리오 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "리서치 라이브러리 페이지",
+          "tabindex": "0"
         }
       ]
     },
@@ -631,7 +631,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:09.454Z"
+          "generatedAt": "2026-11-29T09:55:39.269Z"
         },
         "accessibility": {
           "status": "ok",
@@ -654,15 +654,15 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:09.456Z"
+          "generatedAt": "2026-11-29T09:55:39.272Z"
         },
-        "generatedAt": "2026-11-29T06:44:09.456Z"
+        "generatedAt": "2026-11-29T09:55:39.272Z"
       },
       "tabSequence": [
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표지표별 관측값 전체",
+          "name": "원자료 표 지표별 관측값 전체",
           "tabindex": ""
         },
         {
@@ -674,19 +674,19 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표S&P 500 상태와 과거 결과",
+          "name": "원자료 표 S&P 500 상태와 과거 결과",
           "tabindex": ""
         },
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "데이터 출처조사 출처",
+          "name": "데이터 출처 조사 출처",
           "tabindex": ""
         },
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "계산 방법지표별 정의와 판정 기준",
+          "name": "계산 방법 지표별 정의와 판정 기준",
           "tabindex": ""
         },
         {
@@ -831,7 +831,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:10.140Z"
+          "generatedAt": "2026-11-29T09:55:40.512Z"
         },
         "accessibility": {
           "status": "ok",
@@ -854,9 +854,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:10.142Z"
+          "generatedAt": "2026-11-29T09:55:40.515Z"
         },
-        "generatedAt": "2026-11-29T06:44:10.142Z"
+        "generatedAt": "2026-11-29T09:55:40.515Z"
       },
       "tabSequence": [
         {
@@ -881,6 +881,12 @@
           "tag": "SUMMARY",
           "id": "",
           "name": "데이터 출처와 읽는 범위",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "scroll-top-btn",
+          "name": "맨 위로 스크롤",
           "tabindex": ""
         },
         {
@@ -996,19 +1002,13 @@
           "id": "",
           "name": "브리핑",
           "tabindex": "0"
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "해설 범위",
-          "tabindex": ""
         }
       ]
     },
     {
       "routeId": "charts",
       "status": "ok",
-      "focusableCount": 10,
+      "focusableCount": 12,
       "pageTitle": "기술적 분석",
       "audit": {
         "status": "ok",
@@ -1031,7 +1031,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:11.484Z"
+          "generatedAt": "2026-11-29T09:55:41.480Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1054,9 +1054,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:11.490Z"
+          "generatedAt": "2026-11-29T09:55:41.484Z"
         },
-        "generatedAt": "2026-11-29T06:44:11.490Z"
+        "generatedAt": "2026-11-29T09:55:41.484Z"
       },
       "tabSequence": [
         {
@@ -1072,33 +1072,9 @@
           "tabindex": "0"
         },
         {
-          "tag": "SPAN",
-          "id": "",
-          "name": "200일선",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "50일선",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "분배일",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "주도 영역",
-          "tabindex": "0"
-        },
-        {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표이 카드의 수치",
+          "name": "원자료 표 이 카드의 수치",
           "tabindex": ""
         },
         {
@@ -1110,7 +1086,7 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표이 카드의 수치",
+          "name": "원자료 표 이 카드의 수치",
           "tabindex": ""
         },
         {
@@ -1122,7 +1098,7 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표이 카드의 수치",
+          "name": "원자료 표 이 카드의 수치",
           "tabindex": ""
         },
         {
@@ -1134,7 +1110,7 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표이 카드의 수치",
+          "name": "원자료 표 이 카드의 수치",
           "tabindex": ""
         },
         {
@@ -1146,13 +1122,13 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표이 카드의 수치",
+          "name": "원자료 표 이 카드의 수치",
           "tabindex": ""
         },
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표이 카드의 수치",
+          "name": "원자료 표 이 카드의 수치",
           "tabindex": ""
         },
         {
@@ -1164,13 +1140,13 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표지수별 과거 하락 구간",
+          "name": "원자료 표 지수별 과거 하락 구간",
           "tabindex": ""
         },
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "계산 방법하락 구간을 세는 방법",
+          "name": "계산 방법 하락 구간을 세는 방법",
           "tabindex": ""
         },
         {
@@ -1202,6 +1178,30 @@
           "id": "",
           "name": "메인 콘텐츠로 건너뛰기",
           "tabindex": ""
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "오늘 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "테마와 섹터 페이지",
+          "tabindex": "0"
         }
       ]
     },
@@ -1231,7 +1231,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:11.857Z"
+          "generatedAt": "2026-11-29T09:55:43.217Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1254,9 +1254,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:11.867Z"
+          "generatedAt": "2026-11-29T09:55:43.229Z"
         },
-        "generatedAt": "2026-11-29T06:44:11.867Z"
+        "generatedAt": "2026-11-29T09:55:43.229Z"
       },
       "tabSequence": [
         {
@@ -1268,7 +1268,7 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표사분면 입력",
+          "name": "원자료 표 사분면 입력",
           "tabindex": ""
         },
         {
@@ -1346,7 +1346,7 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표선행 PER, 위험프리미엄, 섹터별 수정",
+          "name": "원자료 표 선행 PER, 위험프리미엄, 섹터별 수정",
           "tabindex": ""
         },
         {
@@ -1407,11 +1407,11 @@
     },
     {
       "routeId": "fxbond",
-      "status": "warn",
-      "focusableCount": 26,
+      "status": "ok",
+      "focusableCount": 14,
       "pageTitle": "금리와 환율",
       "audit": {
-        "status": "warn",
+        "status": "ok",
         "hierarchy": {
           "status": "ok",
           "pagesChecked": 1,
@@ -1431,139 +1431,38 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:12.230Z"
+          "generatedAt": "2026-11-29T09:55:43.793Z"
         },
         "accessibility": {
-          "status": "warn",
+          "status": "ok",
           "pagesChecked": 1,
           "issueCount": 0,
-          "warningCount": 1,
+          "warningCount": 0,
           "blockers": [],
-          "warnings": [
-            "small-targets:7"
-          ],
+          "warnings": [],
           "pages": [
             {
               "pageId": "fxbond",
               "pageExists": true,
               "active": true,
               "blockers": [],
-              "warnings": [
-                "small-targets:7"
-              ],
+              "warnings": [],
               "nameless": [],
               "unfocusable": [],
               "positiveTabindex": [],
-              "smallTargets": [
-                {
-                  "id": "",
-                  "selector": "#page-fxbond section.story-tie > p.opening-line > span.aio-term",
-                  "width": 17,
-                  "height": 28
-                },
-                {
-                  "id": "",
-                  "selector": "#page-fxbond section.screen-reading > p.screen-reading__text > span.aio-term",
-                  "width": 20,
-                  "height": 28
-                },
-                {
-                  "id": "",
-                  "selector": "#page-fxbond section.briefing-block.rates-block > p.rates-curve-fact.rates-lead > span.aio-term",
-                  "width": 20,
-                  "height": 28
-                },
-                {
-                  "id": "",
-                  "selector": "#page-fxbond ul.xr-paths > li.xr-path.is-unmet > p.xr-path-evidence > span.aio-term",
-                  "width": 24,
-                  "height": 28
-                },
-                {
-                  "id": "",
-                  "selector": "#page-fxbond ul.xr-paths > li.xr-path.is-unmet > p.xr-path-evidence > span.aio-term",
-                  "width": 23,
-                  "height": 28
-                },
-                {
-                  "id": "",
-                  "selector": "#page-fxbond section.briefing-block.rates-block > div.macro-stat-grid > article.macro-stat > button.aio-basis-btn",
-                  "width": 1,
-                  "height": 1
-                },
-                {
-                  "id": "",
-                  "selector": "#page-fxbond section.briefing-block.rates-block > div.macro-stat-grid > article.macro-stat > button.aio-basis-btn",
-                  "width": 1,
-                  "height": 1
-                }
-              ],
+              "smallTargets": [],
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:12.232Z"
+          "generatedAt": "2026-11-29T09:55:43.800Z"
         },
-        "generatedAt": "2026-11-29T06:44:12.232Z"
+        "generatedAt": "2026-11-29T09:55:43.800Z"
       },
       "tabSequence": [
         {
           "tag": "BUTTON",
           "id": "",
           "name": "금리",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "bp",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "달러 지수",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "CPI",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "%p",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "3개월물",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "PCE",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "KST",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "WTI",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "Sahm",
           "tabindex": "0"
         },
         {
@@ -1575,13 +1474,13 @@
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표만기별 최근 입찰 결과",
+          "name": "원자료 표 만기별 최근 입찰 결과",
           "tabindex": ""
         },
         {
           "tag": "SUMMARY",
           "id": "",
-          "name": "계산 방법금리가 주가에 닿는 경로와 이 수치의 한계",
+          "name": "계산 방법 금리가 주가에 닿는 경로와 이 수치의 한계",
           "tabindex": ""
         },
         {
@@ -1649,6 +1548,60 @@
           "id": "",
           "name": "오늘 페이지",
           "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "테마와 섹터 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "스크리너 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "종목 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "포트폴리오 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "리서치 라이브러리 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "용어 사전 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "sidebar-theme-btn",
+          "name": "다크 모드로 전환",
+          "tabindex": ""
         }
       ]
     },
@@ -1678,7 +1631,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:12.589Z"
+          "generatedAt": "2026-11-29T09:55:44.230Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1701,9 +1654,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:12.594Z"
+          "generatedAt": "2026-11-29T09:55:44.239Z"
         },
-        "generatedAt": "2026-11-29T06:44:12.594Z"
+        "generatedAt": "2026-11-29T09:55:44.239Z"
       },
       "tabSequence": [
         {
@@ -1878,7 +1831,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:13.181Z"
+          "generatedAt": "2026-11-29T09:55:44.766Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1901,9 +1854,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-29T06:44:13.200Z"
+          "generatedAt": "2026-11-29T09:55:44.796Z"
         },
-        "generatedAt": "2026-11-29T06:44:13.200Z"
+        "generatedAt": "2026-11-29T09:55:44.796Z"
       },
       "tabSequence": [
         {
@@ -1911,12 +1864,6 @@
           "id": "",
           "name": "요약",
           "tabindex": "0"
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법두 묶음에 든 종목",
-          "tabindex": ""
         },
         {
           "tag": "BUTTON",
@@ -1959,6 +1906,18 @@
           "id": "",
           "name": "한국 2차전지",
           "tabindex": ""
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "PER",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "주도주",
+          "tabindex": "0"
         },
         {
           "tag": "BUTTON",
@@ -2043,17 +2002,11 @@
           "id": "",
           "name": "기술적 분석 페이지",
           "tabindex": "0"
-        },
-        {
-          "tag": "DIV",
-          "id": "",
-          "name": "테마와 섹터 페이지",
-          "tabindex": "0"
         }
       ]
     }
   ],
   "consoleErrors": [],
-  "generatedAt": "2026-11-29T06:44:05.300Z",
+  "generatedAt": "2026-11-29T09:55:31.915Z",
   "status": "pass"
 }

@@ -152,10 +152,17 @@ async function checkGlossaryEntries() {
     const linked = screensForEntry(byTerm.get(term)).map((screen) => screen.route);
     if (!byTerm.has(term) || wrong.some((route) => linked.includes(route))) failures.push(`v60.70 glossary "${term}" must not link to ${wrong.join(',')} (got ${linked.join(',') || 'none'})`);
   }
+  // v60.72: one concept, one entry. These names had two to three entries each (HY three, credit balance three); the
+  // copies merged into one entry whose term or aliases carry every name, so search and term marks reach the same entry.
+  for (const names of [['하이일드 스프레드', 'HY 스프레드', 'OAS'], ['수익률 곡선', 'Yield Curve'], ['와인스타인 스테이지', 'Weinstein Stage Analysis'],
+    ['신용잔고', '신용융자', '개인 신용융자'], ['공포·탐욕 지수', 'Fear & Greed Index']]) {
+    const holders = glossary.filter((entry) => { const own = glossaryNames([entry]); return names.some((name) => own.has(norm(name))); }).map((entry) => entry.term);
+    if (holders.length !== 1 || !names.every((name) => glossaryNames(glossary.filter((entry) => entry.term === holders[0])).has(norm(name)))) failures.push(`v60.72 glossary names ${names.join(' / ')} must belong to one entry, got ${holders.length}: ${holders.join(' | ')}`);
+  }
   const C = RULES.credit;
   const rule = `AIO 신용 판정은 ${C.tightBelowBp}bp 미만이고 5거래일 변화가 +${C.calm5dBp}bp 이하, 20거래일 확대가 +${C.widen20dBp}bp 미만이며 60관측 동안 CCC가 하이일드보다 ${C.cccGap60dBp}bp 이상 더 벌어지지 않으면 양호, ${C.stressAtBp}bp 이상이거나 5거래일 +${C.widen5dBp}bp 이상 확대, 또는 20거래일 확대가 자체 기록 상위 ${100 - C.stress20dPct}%면 부담, 그 밖은 중립입니다.`;
   if (C.dispersionSessions !== 60) failures.push(`v60.70 RULES.credit.dispersionSessions is ${C.dispersionSessions}: update the 60관측 in the glossary credit rule`);
-  for (const term of ['OAS / HY 스프레드', 'HY 스프레드']) {
+  for (const term of ['하이일드 스프레드 (HY 스프레드 · OAS)']) {
     const def = String(byTerm.get(term)?.def || '');
     const said = def.match(/AIO 신용 판정은[^.]*\./)?.[0] || null;
     if (said !== rule) failures.push(`v60.70 glossary "${term}" credit rule must read RULES.credit: expected "${rule}", got "${said}"`);

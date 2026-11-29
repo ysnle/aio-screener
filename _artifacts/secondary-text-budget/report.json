@@ -28,7 +28,7 @@
   "failures": [],
   "routes": {
     "home": {
-      "total": 995,
+      "total": 1001,
       "secondary": 157,
       "lines": [
         {
@@ -77,7 +77,7 @@
       ]
     },
     "signal": {
-      "total": 3221,
+      "total": 3219,
       "secondary": 140,
       "lines": [
         {
@@ -134,7 +134,7 @@
       "frames": []
     },
     "breadth": {
-      "total": 1902,
+      "total": 2351,
       "secondary": 51,
       "lines": [
         {
@@ -144,12 +144,12 @@
         },
         {
           "chars": 15,
-          "classes": "fall-bars__caption fall-bars mk-sub-hero__falls",
+          "classes": "fall-bars__caption fall-bars bb-falls",
           "text": "52주 고점 대비 종목 비율"
         },
         {
           "chars": 5,
-          "classes": "fall-bars__caption fall-bars mk-sub-hero__falls",
+          "classes": "fall-bars__caption fall-bars bb-falls",
           "text": "지수 하락"
         }
       ],
@@ -165,7 +165,7 @@
       ]
     },
     "sentiment": {
-      "total": 1299,
+      "total": 1368,
       "secondary": 179,
       "lines": [
         {
@@ -232,7 +232,7 @@
       "frames": []
     },
     "briefing": {
-      "total": 3715,
+      "total": 3714,
       "secondary": 132,
       "lines": [
         {
@@ -316,7 +316,7 @@
       "frames": []
     },
     "macro": {
-      "total": 1468,
+      "total": 1469,
       "secondary": 226,
       "lines": [
         {
@@ -401,14 +401,9 @@
       "frames": []
     },
     "themes": {
-      "total": 1705,
-      "secondary": 72,
+      "total": 1559,
+      "secondary": 44,
       "lines": [
-        {
-          "chars": 28,
-          "classes": "fall-bars__caption fall-bars themes-leader-falls",
-          "text": "52주 종가 고점 대비 평균 하락, 10/30 종가"
-        },
         {
           "chars": 28,
           "classes": "thp-perf-basis sh-themes-sector-perf-stack",
@@ -584,7 +579,7 @@
       "frames": []
     },
     "masters": {
-      "total": 1652,
+      "total": 1653,
       "secondary": 217,
       "lines": [
         {
@@ -593,9 +588,9 @@
           "text": "비교 행 30개(이번 분기 보유 29개, 전량 매도 1개) 중 가치 상위 10개, 변화 있는 행 먼저 30행 모두 보기"
         },
         {
-          "chars": 61,
+          "chars": 64,
           "classes": "masters-holdings-meta masters-filing-dates masters-detail-card rl-main",
-          "text": "보고분기 2026 Q2(2026-06-30), -HR 제출 2026-08-14, 자료 검토 2026-10-26"
+          "text": "보고분기 2026 Q2(2026-06-30), 13F-HR 제출 2026-08-14, 자료 검토 2026-10-26"
         },
         {
           "chars": 54,
@@ -616,11 +611,6 @@
           "chars": 5,
           "classes": "aio-note-fold masters-method-fold masters-holdings-section masters-change-ledger",
           "text": "분류 방법"
-        },
-        {
-          "chars": 3,
-          "classes": "aio-term masters-holdings-meta masters-filing-dates masters-detail-card",
-          "text": "13F"
         }
       ],
       "frames": []

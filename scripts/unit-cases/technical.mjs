@@ -58,8 +58,8 @@ export default async function run({ load, fail }) {
   const lineOf = (reading, key) => reading?.lines?.find((line) => line.key === key) || null;
   const rowOf = (reading, key, label) => lineOf(reading, key)?.rows.find(([name]) => name === label)?.[1] ?? null;
   ok(card.lines.map((line) => line.key).join() === 'place,confirm,invalid', `v60.71 the card reads in three lines, 자리 → 확인 → 무효: ${card.lines.map((line) => line.key)}`);
-  ok(rowOf(card, 'place', '50일선 대비 변동폭 배수') && rowOf(card, 'confirm', '30주 단계') && lineOf(card, 'invalid')?.head === card.cells.find(([label]) => label === '무효')?.[1],
-    'v60.71 the extension is a note of 자리, the stage a row of 확인, and the lower price the one 무효 head (cells flatten the lines)');
+  ok(rowOf(card, 'place', '50일선 대비 변동폭 배수') && rowOf(card, 'confirm', '30주 단계') && lineOf(card, 'invalid')?.head && !lineOf(card, 'invalid').rows.some(([label]) => label !== '기준'),
+    'v60.71 the extension is a note of 자리, the stage a row of 확인, and the lower price the one 무효 head');
   ok(lineOf(card, 'place').head === (card.boundary?.word || card.trendWord) && (!card.boundary || rowOf(card, 'place', '이동평균') === card.trendWord), 'v60.71 the boundary state is the 자리 head word and the trend word its note');
   ok(!card.numbers.some(([label]) => /스윙|약화 가격/.test(label)) && card.numbers.some(([label]) => label === '위 확인 가격'), 'v60.71 the raw table does not repeat the levels the lines name; the upper price stays raw');
   const closesCard = barsChartReading({ bars: bars.map(({ time, close }) => ({ time, close })), field: 'kospi', label: '코스피', positionOnly: true, history: [] });
@@ -82,7 +82,7 @@ export default async function run({ load, fail }) {
   const heavyBars = bars.map((bar, i) => (i < bars.length - 25 ? bar : { ...bar, close: bars[bars.length - 26].close * (1 - 0.003 * (i - bars.length + 26)) * (i % 2 ? 1.001 : 1), volume: 1e6 * (1 + (i - bars.length + 26) * 0.05) }));
   const tagged = barsChartReading({ bars: heavyBars, field: 'ndx', label: '나스닥100', symbol: 'QQQ', history: rallyRows(true) });
   const ftdRow = (reading) => lineOf(reading, 'confirm')?.rows.find(([name]) => /^FTD \(/.test(name))?.[1] || '';
-  ok(tagged.volume?.heavy === true && /분배 우세 중 FTD/.test(ftdRow(tagged)) && !tagged.tags.length, `v60.71 a follow-through with distribution days at the warning line says 분배 우세 중 FTD on its 확인 row, not as a tag: ${tagged.volume?.distribution?.count} ${ftdRow(tagged)}`);
+  ok(tagged.volume?.heavy === true && /분배 우세 중 FTD/.test(ftdRow(tagged)) && !('tags' in tagged), `v60.71 a follow-through with distribution days at the warning line says 분배 우세 중 FTD on its 확인 row, not as a tag: ${tagged.volume?.distribution?.count} ${ftdRow(tagged)}`);
   const noFtd = barsChartReading({ bars: heavyBars, field: 'ndx', label: '나스닥100', symbol: 'QQQ', history: rallyRows(false) });
   ok(!/분배 우세 중 FTD/.test(ftdRow(noFtd)), 'without a follow-through there is no follow-through note');
 
@@ -115,6 +115,40 @@ export default async function run({ load, fail }) {
   const accepted = setupLifecycle({ available: true, state: 'none', brokeOut: true, pivot: 100, last: { close: 102 }, bars: pivotBars, breakoutIndex: null, vcp: { contractions: [], valid: true } },
     { ...setupFacts({ available: true, pivot: 100, vcp: { valid: true }, bars: pivotBars, templateChecks: [] }) });
   ok(accepted?.stage === 'follow' && accepted.boundary?.state === 'accepted', `a pullback held over the pivot is the follow-through stage, read off the same line state: ${accepted?.stage}`);
+
+  // 9. One overextension rule (definitions.js overextension): 과열 at 4× for a stock and 6× for an index (source
+  // 1996636957129281701), a band under the line that is not 기준선 부근, and every surface reading the same object.
+  const { overextension, isIndexSymbol } = await load('src/domain/technical/overextension.js');
+  const { extensionBand } = await load('src/domain/technical/bands.js');
+  ok(overextension(4, { subject: 'stock' }).hot && !overextension(3.9).hot && overextension(4).word === '과열', 'v60.72 a stock is 과열 from 4× its daily range over the 50-day line');
+  ok(!overextension(5, { subject: 'index' }).hot && overextension(5, { subject: 'index' }).word === '확장' && overextension(6, { subject: 'index' }).hot, 'v60.72 an index is 과열 from 6×; at 5× it is only 확장');
+  ok(overextension(-3).state === 'below' && overextension(-3).word === '50일선 아래' && extensionBand(-3) === 'below' && overextension(null) === null,
+    'v60.72 a close three ranges under the line is 50일선 아래, not 기준선 부근 (the index card said 부근)');
+  ok(isIndexSymbol('SPY') && isIndexSymbol('^GSPC') && !isIndexSymbol('NVDA'), 'v60.72 the index funds and ^ tickers read the index line');
+  const hotBars = Array.from({ length: 260 }, (_, i) => {
+    const close = i < 230 ? 100 : 100 * 1.012 ** (i - 229);
+    return { time: new Date(Date.parse('2025-06-02T12:00:00Z') + i * 86400000).toISOString().slice(0, 10), open: close * 0.997, high: close * 1.004, low: close * 0.996, close, volume: 1e6 };
+  });
+  const hotChart = analyzeChart(hotBars);
+  const hotIndex = analyzeChart(hotBars, { subject: 'index' });
+  ok(hotChart.overextension?.hot === true && hotChart.events.some((event) => event.kind === 'extended' && /^과열 \d/.test(event.text)),
+    `v60.72 the chart's 과열 marker is the 50-day rule, not the 8-day EMA's own line: ${hotChart.overextension?.multiple} ${hotChart.events.filter((event) => event.kind === 'extended').map((event) => event.text)}`);
+  ok(!hotChart.evidence.some(([label, value]) => label === '8일 EMA 대비 거리' && /과열/.test(value)), 'v60.72 the 8-day EMA row states the distance, not a second 과열');
+  ok(hotIndex.overextension?.subject === 'index' && hotIndex.overextension.hotAt === 6, 'v60.72 the slot opened on an index fund reads the index line');
+  const hotFacts = setupFacts(hotChart);
+  ok(hotFacts.extension.extended === hotChart.overextension.hot && breakoutChecklist(hotChart, { facts: hotFacts }).items.find((item) => item.id === 'extension').met === false, 'v60.72 the checklist reads the same 과열');
+  const hotCard = barsChartReading({ bars: hotBars, field: 'spx', label: 'S&P 500', symbol: 'SPY', history: [] });
+  ok(hotCard.overextension?.subject === 'index' && rowOf(hotCard, 'place', '50일선 대비 변동폭 배수')?.includes(hotCard.overextension.word), `v60.72 the index card's 자리 note is the same word: ${rowOf(hotCard, 'place', '50일선 대비 변동폭 배수')}`);
+
+  // 10. Weekly and monthly chart bars: the open period is drawn, not read (P2777's class beyond weeklyCloses).
+  const { completedPeriodBars } = await load('src/data/chart-period-bars.js');
+  const ny = { meta: { exchangeTimezoneName: 'America/New_York' } };
+  const weeks = [{ time: '2026-11-16', close: 1 }, { time: '2026-11-23', close: 2 }];
+  const at = (iso) => Date.parse(iso);
+  ok(completedPeriodBars(weeks, ny, '1wk', at('2026-11-25T18:00:00Z')).length === 1, 'v60.72 a week still open on Wednesday is left out of the weekly reading');
+  ok(completedPeriodBars(weeks, ny, '1wk', at('2026-11-27T17:00:00Z')).length === 1 && completedPeriodBars(weeks, ny, '1wk', at('2026-11-27T22:00:00Z')).length === 2, 'v60.72 the week counts once its Friday session has closed');
+  ok(completedPeriodBars(weeks, ny, '1wk', at('2026-11-28T15:00:00Z')).length === 2 && completedPeriodBars(weeks, ny, '1d', at('2026-11-25T18:00:00Z')) === weeks, 'v60.72 a finished week stays; other intervals pass through');
+  ok(completedPeriodBars([{ time: '2026-10-01', close: 1 }, { time: '2026-11-01', close: 2 }], ny, '1mo', at('2026-11-25T18:00:00Z')).length === 1, 'v60.72 the month in progress is left out of the monthly reading');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

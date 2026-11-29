@@ -9,7 +9,8 @@ import { vixBandRecord, vixBandLedeSaid, vixBandLedeMethod } from '../../domain/
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { STRESS_OUTCOMES } from '../../data/artifact-registry.js';
 import { AXIS_LABELS } from '../../domain/market/interpretation/concepts.js';
-import { buildSentimentModel, sentimentCounter } from '../../domain/market/sentiment/sentiment-model.js';
+import { buildSentimentModel, sentimentCounter, SENTIMENT_SIDE_WORDS } from '../../domain/market/sentiment/sentiment-model.js';
+import { signedBar } from './signed-bar.js';
 import { fearGreedBand as publishedFearGreedBand } from '../../domain/market/sentiment/metrics.js';
 import { createTrendChart } from './trend-chart.js';
 import { RULES } from '../../domain/rules/thresholds.js';
@@ -31,12 +32,33 @@ const shortTitle = (card) => card.title.replace(/ \(.*\)$/, '');
 
 function cardRow(doc, card) {
   const row = indicatorRow(doc, { title: card.title, stateLabel: card.state?.label || (card.value === '—' ? '관측 없음' : '참고'), tone: CHIP_TONE[card.state?.tone] || 'neutral',
-    value: card.value === '—' ? '' : card.value, distance: card.distance || '', lines: [['change', card.change], ['flip', card.flip]] });
+    // The contributions card draws its components as bars, so its component list is not repeated as a line.
+    value: card.value === '—' ? '' : card.value, distance: card.distance || '', lines: card.contributions ? [] : [['change', card.change], ['flip', card.flip]] });
   row.dataset.metric = card.id;
   if (card.value !== '—' && card.basis) row.children[0].append(el(doc, 'span', card.basis, `basis-chip${card.basisStatus === 'aligned' ? '' : ' is-off'}`));
   const parts = card.parts ? partsBar(doc, card.parts, { title: '응답 비율', share: false, ends: true }) : null;
   if (parts) row.children[1].append(parts);
+  const bars = card.contributions ? contributionBars(doc, card.contributions) : null;
+  if (bars) row.children[1].append(bars);
   return row;
+}
+
+// The 심리 verdict's contributions (sentiment-model.js sentimentContributions): one bar per component from the middle of
+// its one-year rank (50) — left toward 공포 쪽, right toward 과열 쪽 — with the rank and the side it adds to the count.
+function contributionBars(doc, c) {
+  const rows = c.rows.filter((row) => Number.isFinite(row.score));
+  if (!rows.length) return null;
+  const node = el(doc, 'figure', null, 'fig fig-bars senti-parts');
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', `심리 판정 구성 요소: ${rows.map((row) => `${row.label} ${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`).join(', ')}`);
+  node.append(el(doc, 'figcaption', `${c.sample != null ? `최근 ${c.sample}거래일` : '1년'} 백분위, 가운데 50 ·${RULES.sentiment.fearRankAtOrBelow} 이하 ${SENTIMENT_SIDE_WORDS.fear}, ${RULES.sentiment.greedRankAtOrAbove} 이상 ${SENTIMENT_SIDE_WORDS.greed}`, 'fig__title'));
+  for (const row of rows) {
+    const line = el(doc, 'div', null, 'fig-bars__row');
+    line.dataset.side = row.side;
+    line.append(el(doc, 'span', row.label, 'fig-bars__label'), signedBar(doc, row.score - 50, 50, { tone: 'flat', digits: 0 }), el(doc, 'span', `${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`, 'fig-bars__value'));
+    node.append(line);
+  }
+  return node;
 }
 
 // The raw table: each card's observation date and the numbers its row does not print, the 심리 verdict's components,

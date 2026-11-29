@@ -28,24 +28,24 @@ const legacy = (() => {
   try { vm.runInNewContext(ui, sandbox, { filename: 'js/aio-ui.js' }); } catch { /* top-level wiring past the definitions may throw in the sandbox */ }
   return sandbox;
 })();
-check('v59.70 js/aio-ui.js loads in the sandbox', typeof legacy.renderPortfolioTechnicalRisk === 'function');
+check('v59.70 js/aio-ui.js loads in the sandbox', typeof legacy.getSelectedModel === 'function');
 check('v59.70 js/aio-ui.js no longer defines updateBenchmarkChart (Yahoo per holding behind 새로고침)', typeof legacy.updateBenchmarkChart === 'undefined');
 check('v59.70 js/aio-ui.js no longer defines calculateRR', typeof legacy.calculateRR === 'undefined');
 check('v59.70 the page has no 새로고침 benchmark button or calculateRR action', !/data-action="(updateBenchmarkChart|calculateRR)"/.test(block));
 
 // 2. js/aio-ui.js writes no portfolio id except the two listed in route-owners legacyWriterEvidence.
 const ids = new Set([...block.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
-const ALLOWED = new Set(['pf-technical-risk', 'pf-total-value', 'pf-total-pnl']);
+const ALLOWED = new Set(['pf-total-value', 'pf-total-pnl']);
 const touched = [...new Set([...ui.matchAll(/getElementById\('([^']+)'\)|querySelector(?:All)?\('#([\w-]+)/g)].map((match) => match[1] || match[2]))]
   .filter((id) => ids.has(id) || /^(rr-|pf-benchmark)/.test(id));
 const extra = touched.filter((id) => !ALLOWED.has(id));
-check('v59.70 js/aio-ui.js writes no portfolio id beyond pf-technical-risk and the hero aria-live hook', extra.length === 0, extra.join(', '));
+check('v60.72 js/aio-ui.js writes no portfolio id beyond the hero aria-live hook (the 기술 리스크 table is gone)', extra.length === 0, extra.join(', '));
 // 'pf-total-value'/'pf-total-pnl' are read from an array literal, not getElementById('…'); list them in the evidence.
 const owners = JSON.parse(read('architecture/route-owners.json'));
 const portfolio = owners.routes?.portfolio || {};
 check('v59.70 route-owners: portfolio chartOwner is native', portfolio.chartOwner === 'native');
 check('v59.70 route-owners: chartNativeRoutes include portfolio', (owners.counts?.chartNativeRoutes || []).includes('portfolio') && owners.counts?.chartNative === (owners.counts?.chartNativeRoutes || []).length);
-check('v59.70 route-owners: the remaining aio-ui portfolio writers are named', (portfolio.legacyWriterEvidence || []).some((line) => /renderPortfolioTechnicalRisk/.test(line)));
+check('v60.72 route-owners: the remaining aio-ui portfolio writer is named', (portfolio.legacyWriterEvidence || []).some((line) => /js\/aio-ui\.js .*aria-live hook on #pf-total-value/.test(line)));
 
 // 3. Three first-screen sections, each with its visual; the chart and the bar are native components.
 const firstIds = ['pf-value-trend', 'pf-holdings-table-section', 'pf-exposure-bar'];

@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.71';
+const APP_VERSION = 'v60.72';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -3622,7 +3622,7 @@ function _aioDefaultDecision(pageId) {
     portfolio: {
       title: '포트폴리오 판단',
       decision: '추가/수정 후 리스크 재계산이 우선',
-      reasons: ['가격 fallback 티커는 매매 판단에서 제외', 'VaR/Sharpe/MDD와 기술 리스크를 함께 확인', '단일 종목·단일 테마 집중도를 함께 확인'],
+      reasons: ['가격 fallback 티커는 매매 판단에서 제외', 'VaR/Sharpe/MDD와 보유 추세를 함께 확인', '단일 종목·단일 테마 집중도를 함께 확인'],
       action: '포지션을 바꾸면 미확인 티커와 손실 한도, 헤지 필요 여부를 다시 계산해 확인할 항목입니다.'
     },
     themes: {
@@ -3839,8 +3839,8 @@ window.AIO_PAGE_ACTION_HUBS = {
   },
   portfolio: {
     title:'포트폴리오 위험 관리',
-    subtitle:'추가/수정 후 가격, 집중도, 손실 위험, 기술 리스크를 함께 확인합니다.',
-    cards:[['핵심 지표','비중, P/L, VaR, 집중도, 기술 리스크'],['운용 포인트','미확인 티커와 가격 fallback 정리'],['AI 분석','리밸런싱 후보와 헤지 전략']],
+    subtitle:'추가/수정 후 가격, 집중도, 손실 위험, 보유 추세를 함께 확인합니다.',
+    cards:[['핵심 지표','비중, P/L, VaR, 집중도, 보유 추세'],['운용 포인트','미확인 티커와 가격 fallback 정리'],['AI 분석','리밸런싱 후보와 헤지 전략']],
     links:[['스크리너','screener'],['티커 상세','ticker'],['AI 분석','ai']]
   },
   themes: {
@@ -10182,8 +10182,8 @@ try { window.AIO.stores.price = window.PriceStore || null; window.AIO.stores.new
 // APP_VERSION — 버전 단일 진실 원천 (이 값만 바꾸면 title + 배지 자동 반영)
 // ─────────────────────────────────────────────────────────────────
 // v59.88 (ADR-0003 S6): the technical engine (calcTechnicalSnapshot and its _calc* helpers, calcExtensionHeat) is
-// src/domain/technical/snapshot.js and the holding risk (calcSellPressure, calcPositionTechnicalRisk, calcPortfolioTechnicalRisk)
-// src/domain/portfolio/technical-risk.js; src/app/legacy-screen-bridges.js installs the window names.
+// src/domain/technical/snapshot.js (src/app/technical-engine-globals.js installs the window names); the holding
+// sell-pressure score was deleted — a holding's trend is src/domain/portfolio/holding-state.js only.
 
 var AIO_EVENT_RISK_CONTEXT = {
   available: false,

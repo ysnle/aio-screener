@@ -337,7 +337,8 @@ export function writeSectorHero(documentRef, root, evidence) {
     if (detail) detail.hidden = true;
     return;
   }
-  read.textContent = `${evidence.session ? `${shortSession(evidence.session)}까지 ` : ''}1개월 지수 대비 × 4주 이익 추정, ${head}`;
+  // One side a line, the basis last (white-space: pre-line on the evidence head): the verdict reads before its window.
+  read.textContent = [...head.split(' · '), `${evidence.session ? `${shortSession(evidence.session)}까지 ` : ''}1개월 지수 대비 × 4주 이익 추정 기준`].join('\n');
   read.dataset.sectorMoves = 'evidence';
   if (detail) detail.hidden = !detail.textContent;
 }

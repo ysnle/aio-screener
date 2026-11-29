@@ -13,8 +13,9 @@ export const RULES = Object.freeze({
   rates: Object.freeze({ move20dBp: 25, rangeHighAt: 0.9, rangeExitAt: 0.8, exit20dBp: 10, latchSessions: 60, shock5dPct: 95, shock5dMinBp: 15, shock5dExitBp: 10, recordMin: 120, levelHighThird: 2 / 3, growthScareSpx20dPct: -3, splitMoveMinBp: 5, splitLeadRatio: 1.5 }),
   technical: Object.freeze({ rsi: Object.freeze({ overbought: 70, oversold: 30, climax: 80 }),
     atrPeriod: 14, adrPeriod: 20, rangeSessions: 252, fullYearSessions: 240, nearHighPct: 3,
-    extension: Object.freeze({ nearBase: 2, extended: 4, stretched: 7 }), nearLineAdr: 1, recentDropAdr: 2,
-    ema8: Object.freeze({ overheatPct: 10, overheatAdr: 4, breakBelowPct: 5 }),
+    // indexHot: an index's 과열 line (overextension.js; source 1996636957129281701, 6–7× from the 50-day line).
+    extension: Object.freeze({ nearBase: 2, extended: 4, stretched: 7, indexHot: 6 }), nearLineAdr: 1, recentDropAdr: 2,
+    ema8: Object.freeze({ breakBelowPct: 5 }),
     weinstein: Object.freeze({ maWeeks: 30, slopeWeeks: 4, flatSlopePct: 1, priorWeeks: 26 }),
     template: Object.freeze({ nearHighPct: 25, aboveLowPct: 30 }), stage2Gate: Object.freeze({ nearHighPct: 30 }),
     breakout: Object.freeze({ volumeMultiple: 1.4, volumeSessions: 50, maxAbovePct: 5, crossSessions: 5 }),

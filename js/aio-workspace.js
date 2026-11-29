@@ -1008,57 +1008,9 @@ async function refreshPortfolioRisk() {
     referenceValued: assembled.referenceValued, fxExcluded: assembled.fxIncluded === false }); // P1445
   try { window._aioRenderPortfolioExposure(positions, returnsMap, readout && readout.corr); } catch(_) {}   // v50.54 3D · v59.59 the matrix's own cells
   try { window._aioRenderPortfolioStress(positions, historyMap, commonDates); } catch(_) {} // v50.54 3E
-  try { refreshPortfolioTechnicalRisk(); } catch(_) {}
 }
 
 function _escHtmlSafe(s){ return (typeof escHtml==='function') ? escHtml(String(s)) : String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-
-async function refreshPortfolioTechnicalRisk() {
-  var el = document.getElementById('pf-technical-risk');
-  if (!el) return;
-  if (typeof calcPositionTechnicalRisk !== 'function') { try { await window._aioLoadTechnicalEngine?.(); } catch (_) {} } // the holding technical engine loads on demand
-  var positions = getPortfolioData();
-  if (!positions.length) {
-    if (typeof renderPortfolioTechnicalRisk === 'function') renderPortfolioTechnicalRisk({ items: [] });
-    return;
-  }
-  var _sf = window._aioPortfolioSurface, _sr = {}, _costOk = !!_sf && !(_sf.conversion && _sf.conversion.costHeld && _sf.conversion.costHeld.length); if (_sf && _sf.currencyState !== 'mixed-without-conversion') (_sf.rows || []).forEach(function(r) { _sr[r.symbol] = r; }); // #2: weights from the surface's base-currency values, not price × qty in each listing currency
-  var enriched = positions.map(function(p) {
-    var evidence = typeof _aioDecisionMetric === 'function' ? _aioDecisionMetric(p.ticker, 'price', null) : null;
-    var live = !!(evidence && evidence.allowedUse === true);
-    // The weight is the valuation screen's value: a live quote, else its completed close or delayed quote (valueSource).
-    var row = _sr[String(p.ticker || '').toUpperCase()], q = Number(p.qty), price = row && row.value > 0 && q > 0 && (live || /^(completed-close|delayed-reference-quote)$/.test(row.sourceKind)) ? row.value / q : null; // per-share base value; calcPositionTechnicalRisk multiplies it back by qty
-    return Object.assign({}, p, {
-      price: price, cost: price != null && _costOk && row.cost != null ? row.cost / q : null,
-      value: price != null ? row.value : null,
-      currentQuoteAllowedUse: live,
-      valueSource: price == null ? 'unavailable' : live ? 'live-quote' : row.sourceKind,
-      quoteSourceKind: live ? 'live-quote' : 'unavailable',
-      quoteObservedAt: live ? evidence.ts : null
-    });
-  });
-  var totalValue = enriched.every(function(p) { return p.value != null && isFinite(p.value) && p.value >= 0; })
-    ? enriched.reduce(function(s, p) { return s + p.value; }, 0) : null;
-  var tickers = enriched; // every position is scored; the book-level read weights each by value and states its coverage
-  el.innerHTML = '<div class="wsl-msg">포지션별 OHLCV와 기술 리스크를 산출하는 중입니다...</div>';
-  var settled = await Promise.allSettled(tickers.map(async function(p) {
-    var data = [];
-    try {
-      data = (typeof fetchOHLCVWithFallback === 'function') ? await fetchOHLCVWithFallback(p.ticker, '1day', 260) : [];
-    } catch(_) { data = []; }
-    var item = (typeof calcPositionTechnicalRisk === 'function')
-      ? calcPositionTechnicalRisk(Object.assign({}, p, { dataQuality: data && data.dataQuality }), data, { totalValue: totalValue })
-      : { ticker: p.ticker, score: null, action: 'WAIT', state: 'DATA_INSUFFICIENT', weightPct: null };
-    return item;
-  }));
-  var items = settled.map(function(r) { return r.status === 'fulfilled' ? r.value : null; }).filter(Boolean);
-  var result = (typeof calcPortfolioTechnicalRisk === 'function')
-    ? calcPortfolioTechnicalRisk(enriched, items, { totalValue: totalValue })
-    : { state: 'PORTFOLIO_HEAT_UNKNOWN', heatScore: null, action: 'WAIT', items: items, totalValue: totalValue };
-  window._lastPortfolioTechnicalRisk = { result: result, ts: Date.now() };
-  if (typeof renderPortfolioTechnicalRisk === 'function') renderPortfolioTechnicalRisk(result);
-}
-window.refreshPortfolioTechnicalRisk = refreshPortfolioTechnicalRisk;
 
 async function runPortfolioBacktestLab() {
   var status = function(text, warn) { if (typeof window._aioRenderPortfolioBacktestStatus === 'function') window._aioRenderPortfolioBacktestStatus(text, warn); };

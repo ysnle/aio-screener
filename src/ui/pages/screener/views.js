@@ -13,7 +13,7 @@ export const VIEW_PRESETS = Object.freeze({
 
 /** The 순위 / 사후 검증 views and the 보기 (weights + columns) choice. */
 export function createViewsController(ctx) {
-  const { documentRef, root, page, bag, visibleLimit, columnState, profileReader, onProfileChange } = ctx;
+  const { documentRef, root, page, visibleLimit, columnState, profileReader, onProfileChange } = ctx;
   // One route, two views (순위 · 사후 검증) on #page-screener[data-scr-view]. The tab panels keep their ids and hidden
   // state, so a link to 과거 검증 or 조건별 과거 통계 still lands on its panel.
   const VIEW_PANELS = Object.freeze({ rank: ['ranking'], validation: ['factors', 'backtest', 'evidence'] });
@@ -37,17 +37,8 @@ export function createViewsController(ctx) {
     if (next !== 'rank') ctx.setPanel?.(null, false, { returnFocus: false });
     ctx.syncWhyMode();
   };
-  const onViewKeydown = (event) => {
-    const current = event.target.closest?.('.scr-view-seg [role="tab"]');
-    if (!current || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const ids = VIEW_TABS.map(([id]) => id);
-    const index = ids.indexOf(current.id);
-    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? ids.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length;
-    ctx.setView(VIEW_TABS[nextIndex][1], { focusTab: true });
-  };
-  page.addEventListener('keydown', onViewKeydown);
-  bag.add(() => page.removeEventListener('keydown', onViewKeydown));
+  // Arrow keys, Home and End on the 순위 · 사후 검증 tab list are the shared roving behaviour (ui/behaviors/roving.js):
+  // a tab list activates the tab an arrow lands on by clicking it, which reaches the 'tab' action below.
   ctx.scrollToTop = () => {
     const content = documentRef.querySelector('.content');
     if (content && typeof content.scrollTo === 'function') content.scrollTo({ top: 0 });

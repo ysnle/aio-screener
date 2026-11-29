@@ -4,20 +4,27 @@
 import { seriesOf } from './macro-read.js';
 import { NET_LIQUIDITY_FLAT_BN } from './liquidity-growth.js';
 import { STATE_LABELS } from '../market/interpretation/concepts.js';
+import { marketStructureEvents } from '../briefing/schedule.js';
 
 export const PLUMBING_RULES = Object.freeze({
   // 2032065889739448796: SOFR − IORB above 0bp held for days is 긴장, 5bp or more in a row is 스트레스. The post gives no day
   // count; two observations in a row is the least that is "held", and it keeps a one-day month-end print out
   // (1987829668813099258: a print that normalises at once is friction, not shortage).
   tensionAboveBp: 0, stressAtBp: 5, heldObservations: 2,
-  // Same post: ON RRP under $10bn while the Treasury account rises more than $100bn in one week is a week of dense risk.
-  rrpDepletedBn: 10, tgaWeekSurgeBn: 100,
+  // Same post: ON RRP at or under $10bn held is no buffer, and a Treasury-account rise of more than $100bn in one week is
+  // the shock to check. State-dependent (the post's IMF 2025 citation): the same build moves SOFR − IORB 2~3 times as far
+  // when the reverse repo is at its floor, so a surge weighs as 위험 only without the buffer. "Held" is the gauge's two
+  // observations; the post gives no day count.
+  rrpDepletedBn: 10, tgaWeekSurgeBn: 100, bufferlessImpact: '2~3배',
   // 2042175804541718760: a four-week Treasury-account rise past the net-liquidity flat band is 흡수 when reserves fell more
   // than the reverse repo, 자리바꿈 when the reverse repo paid more of it (2023: TGA +501, RRP −505, reserves −39 $bn).
   sourceDays: 28, legLagDays: 7
 });
 export const PLUMBING_WORDS = Object.freeze({ calm: '안정', tension: '긴장', stress: '스트레스', unknown: STATE_LABELS.unknown });
 export const TGA_SOURCE_WORDS = Object.freeze({ absorb: '준비금 흡수', swap: '역레포 자리바꿈' });
+export const BUFFER_WORDS = Object.freeze({ empty: '완충 없음', present: '완충 있음' });
+// A Treasury-account week past the surge line, weighed by the buffer under it.
+export const TGA_SURGE_WORDS = Object.freeze({ bare: '완충 없이 급증', cushioned: '역레포가 받친 급증' });
 
 const DAY_MS = 86400000;
 const BN_PER_UNIT = Object.freeze({ 'usd-millions': 1 / 1000, 'usd-billions': 1 });
@@ -72,10 +79,35 @@ export function plumbingRead(macroHistory) {
   const heldAbove = trailing(spreads, (row) => row.bp > R.tensionAboveBp);
   const heldStress = trailing(spreads, (row) => row.bp >= R.stressAtBp);
   const state = !spreads.length ? 'unknown' : heldStress >= R.heldObservations ? 'stress' : heldAbove >= R.heldObservations ? 'tension' : 'calm';
+  const depleted = (row) => row.value <= R.rrpDepletedBn;
+  const heldLow = trailing(rrpRows, depleted);
+  const buffer = rrpRows.length ? (heldLow >= R.heldObservations ? 'empty' : 'present') : null;
   const [before, last] = tga.slice(-2);
   const tgaWeek = before && last && daysBetween(before.date, last.date) <= R.legLagDays ? { from: before.date, date: last.date, level: last.value, changeBn: last.value - before.value } : null;
   const weekRrp = tgaWeek ? rrpRows.filter((row) => row.date > tgaWeek.from && row.date <= tgaWeek.date) : [];
-  const riskWeek = !!tgaWeek && tgaWeek.changeBn > R.tgaWeekSurgeBn && weekRrp.length > 0 && weekRrp.every((row) => row.value < R.rrpDepletedBn);
+  // The surge week is weighed by the buffer under it that week: every reverse-repo print at the floor is 완충 없이 급증 (the
+  // risk week), any print above it is a surge the reverse repo cushioned.
+  const surge = !!tgaWeek && tgaWeek.changeBn > R.tgaWeekSurgeBn && weekRrp.length > 0 ? (weekRrp.every(depleted) ? 'bare' : 'cushioned') : null;
   return { state, label: PLUMBING_WORDS[state], spread: spreads.at(-1) || null, recent: spreads.slice(-10), heldAbove, heldStress, sofr,
-    rrp: rrpRows.at(-1) || null, tga: tga.at(-1) || null, tgaWeek, riskWeek, reserves: reserves.at(-1) || null, source: tgaSource(macroHistory) };
+    rrp: rrpRows.at(-1) || null, buffer, bufferLabel: buffer ? BUFFER_WORDS[buffer] : null, heldLow,
+    tga: tga.at(-1) || null, tgaWeek, surge, surgeLabel: surge ? TGA_SURGE_WORDS[surge] : null, riskWeek: surge === 'bare',
+    reserves: reserves.at(-1) || null, source: tgaSource(macroHistory) };
+}
+
+// The funding calendar (same post: check whether a surge's settlement falls on a quarter-end or a monthly options expiry).
+// Quarter-ends are the last calendar day of March, June, September and December; the US monthly expiry is the schedule's
+// own third-Friday rule (marketStructureEvents). Coupon settlement dates are not collected, so they are not drawn.
+const QUARTER_END_MONTHS = Object.freeze([3, 6, 9, 12]);
+const CALENDAR_DAYS = 45;
+export function fundingCalendar(nowMs, { days = CALENDAR_DAYS } = {}) {
+  if (!Number.isFinite(nowMs)) return [];
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  const until = new Date(nowMs + days * DAY_MS).toISOString().slice(0, 10);
+  const year = Number(today.slice(0, 4));
+  const quarterEnds = [year, year + 1].flatMap((y) => QUARTER_END_MONTHS.map((m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)))
+    .filter((date) => date >= today && date <= until).map((date) => ({ id: `quarter-end-${date}`, kind: 'quarter-end', date, label: '분기말' }));
+  const expiries = marketStructureEvents({ nowMs, days }).filter((event) => event.id.startsWith('us-expiry-'))
+    .map((event) => ({ id: event.id, kind: 'expiry', date: event.id.slice('us-expiry-'.length), label: event.label }))
+    .filter((row) => row.date >= today && row.date <= until);
+  return [...quarterEnds, ...expiries].sort((a, b) => a.date.localeCompare(b.date));
 }

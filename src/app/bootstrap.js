@@ -1247,8 +1247,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     // js/aio-core.js's getUsTreasuryCurveEvidence wrapper calls this instead of keeping its own
     // copy of the multi-source fallback formula (R352/F-03).
     ,deriveTreasuryCurveEvidence
-    // RM-03 continued: concentration-risk slice of the holding technical risk
-    // (src/domain/portfolio/technical-risk.js imports concentrationPenaltyForWeight itself).
+    // RM-03 continued: concentration-risk slice (the holding technical-risk box it fed is gone).
     ,deriveConcentrationRisk
     // RM-03 continued: the legacy screener ranking wrapper resolves its
     // existing profile/regime inputs and projects this pure model back onto SCREENER_DB; native

@@ -89,10 +89,20 @@ export default async function run({ root, load, fail }) {
   const inFold = (node) => { for (let at = node.parentNode; at; at = at.parentNode) if (at.tagName?.toLowerCase?.() === 'details') return true; return false; };
   check(/가격만 하락|조달·할인율 주도 하락/.test(cls('ai-chain__verdict')[0]?.textContent || ''), 'the card opens with which fall it is', cls('ai-chain__verdict')[0]?.textContent);
   check(cls('ai-chain__col').map((col) => col.children[0]?.textContent).join() === '가격,주문,자금', 'the body is three columns: price, orders, funding');
-  check(cls('fall-bars').length === 0, 'the leaders-against-the-rest bars open the summary tab and are not repeated in the AI card');
+  check(cls('fall-bars').length === 0, 'v60.72 the AI card draws no leaders-against-the-rest bars');
   const table = cls('ai-chain__layers')[0];
   check(table && !inFold(table) && /배 → /.test(table.textContent) && /배수 압축/.test(table.textContent), 'the layer table carries the estimate tags and the PER pair, outside any fold', table?.textContent?.slice(0, 200));
-  check(typeof cardModule.paintThemesLeaderFalls === 'function', 'the summary tab opens with the leaders against the rest');
+  check(cardModule.paintThemesLeaderFalls === undefined, 'v60.72 the 요약 tab opens on the evidence head, not a leaders-against-the-rest line');
+  // Every fold summary reads its kind and its contents apart ("계산 방법 하락 판정…", never "계산 방법하락 판정…").
+  const summaries = nodes.filter((node) => node.tagName?.toLowerCase?.() === 'summary').map((node) => node.textContent);
+  // The profit-share baseline: the source's stated shares (2039409644431663147, 2026-04), on the face with its date, the
+  // same text to the AI, the method and source kind in the fold.
+  const { AI_PROFIT_SHARE, aiProfitShareFactLine, aiProfitShareSaid } = await load('src/domain/themes/ai-profit-share.js');
+  const shareLine = cls('ai-chain__share-line')[0];
+  check(AI_PROFIT_SHARE.layers.reduce((sum, layer) => sum + layer.sharePct, 0) === 100 && aiProfitShareSaid().text === '반도체 79%(2년 전 87%) · 인프라 14% · 앱 7%', 'v60.72 the baseline prints the source\'s three shares', aiProfitShareSaid().text);
+  check(shareLine && !inFold(shareLine) && shareLine.textContent.includes('2026년 4월') && shareLine.textContent.includes(aiProfitShareSaid().text) && aiProfitShareFactLine().endsWith(aiProfitShareSaid().text),
+    'v60.72 the profit-share baseline is on the face with its date, and the AI line says the same', shareLine?.textContent);
+  check(summaries.length > 0 && summaries.every((text) => /^(원자료 표|계산 방법|데이터 출처)( \S|$)/.test(text)), 'v60.72 a fold summary keeps a space between its kind and what it holds', summaries);
 
   // ── one owner for the AI capex split ──
   const files = (dir) => readdirSync(dir).flatMap((name) => { const full = path.join(dir, name); return statSync(full).isDirectory() ? files(full) : [full]; });

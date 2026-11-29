@@ -7,6 +7,7 @@ import { buildIsmRuleEvents, buildMacroCalendarPayload, resolveFomcSchedule } fr
 import { fetchJSON, _fetchRss } from '../lib/producer-http.mjs';
 import { REPO_ROOT } from './paths.mjs';
 import { seriesFetchDue } from '../lib/series-fetch-due.mjs';
+import { isIsoDay } from '../../src/domain/shared/session-date.js';
 
 // The 거시 screen needs direction, not just the latest print — the
 // three-month pace of inflation, the Sahm-rule unemployment gap, the payroll trend, weekly claims and
@@ -187,7 +188,36 @@ export function macroSeriesDue(spec, kept, { nowMs = Date.now(), schedules = nul
   return seriesFetchDue(spec, Date.parse(kept.fetchedAt || ''), { nowMs, schedules });
 }
 
-export async function writeMacroHistory(key, { fetchFn = fetchJSON, nowMs = Date.now(), schedules: givenSchedules } = {}) {
+// v60.72 (producer-dates): FRED posts the H.15 tenors a day or two after the Treasury publishes the same par yields, so
+// the 2-year here ended 11/25 while data.json's macro.dgs2 (macro-merge.mjs, Treasury promoted over FRED) was 11/27:
+// the policy-path gap read +74bp(11/25) on 시장 상태 and +0.82%p(11/27) on 매크로 and 금리와 환율. Each daily tenor takes
+// the Treasury rows dated after its last FRED observation (same par yields: 11/17–11/25 match to the hundredth), marked
+// `officialTail`, so every reader of the history sees the date data.json shows. The tail is rebuilt each run from the
+// previous tail and the fresh Treasury plane; a FRED fetch that reaches those dates replaces them.
+export const TREASURY_TAIL_FIELDS = Object.freeze(['dgs1mo', 'dgs3mo', 'dgs6mo', 'dgs1', 'dgs2', 'dgs3', 'dgs5', 'dgs7', 'dgs10', 'dgs20', 'dgs30']);
+const TREASURY_TAIL_SOURCE = 'us-treasury-official-primary';
+const tailRows = (entry) => (entry?.officialTail?.from ? (entry.observations || []).filter(([date]) => date >= entry.officialTail.from) : []);
+
+/**
+ * One series entry with the Treasury rows newer than its last FRED observation appended. `treasury` is the fresh
+ * Treasury plane (caller applies planeFresh) or null; `prior` is the previously published entry.
+ */
+export function withTreasuryTail(entry, prior, field, treasury) {
+  if (!entry?.observations?.length) return entry;
+  const { officialTail: _tail, ...base } = entry;
+  const fred = entry.officialTail?.from ? entry.observations.filter(([date]) => date < entry.officialTail.from) : entry.observations;
+  const last = fred.at(-1)?.[0] || '';
+  const rows = new Map(tailRows(prior).concat(tailRows(entry)));
+  for (const row of Array.isArray(treasury?.series) ? treasury.series : []) {
+    const value = Number(row?.values?.[field]);
+    if (isIsoDay(row?.observedAt) && row?.values?.[field] != null && Number.isFinite(value)) rows.set(row.observedAt, value);
+  }
+  const tail = [...rows].filter(([date]) => date > last).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!tail.length) return { ...base, observations: fred };
+  return { ...base, observations: [...fred, ...tail], officialTail: { source: TREASURY_TAIL_SOURCE, from: tail[0][0], through: tail.at(-1)[0] } };
+}
+
+export async function writeMacroHistory(key, { fetchFn = fetchJSON, nowMs = Date.now(), schedules: givenSchedules, treasury: treasuryPlane = null } = {}) {
   let previous = null;
   try { previous = JSON.parse(await readFile(MACRO_HISTORY_OUT, 'utf8')); } catch { /* first producer run */ }
   if (!key) return { written: false, reason: 'api-key-not-configured' };
@@ -212,6 +242,8 @@ export async function writeMacroHistory(key, { fetchFn = fetchJSON, nowMs = Date
     }
   }
   if (!Object.keys(series).length) return { written: false, reason: 'all-series-failed' };
+  const treasury = await Promise.resolve(treasuryPlane).catch(() => null);
+  for (const field of TREASURY_TAIL_FIELDS) if (series[field]) series[field] = withTreasuryTail(series[field], previous?.series?.[field], field, treasury);
   const payload = {
     schemaVersion: 'macro-history.v1',
     generatedAt: new Date(nowMs).toISOString(),

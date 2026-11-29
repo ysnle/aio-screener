@@ -113,6 +113,8 @@
 .v2-fiscal-rows { display: flex; flex-direction: column; }
 .v2-fiscal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 14px 2px; border-top: 0.5px solid rgba(var(--ink-rgb), 0.06); }
 .v2-fiscal-row:first-child { border-top: 0; padding-top: 4px; }
+.page .v2-fiscal-rows__layer { margin: 12px 0 0; padding: 10px 2px 0; border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+.v2-fiscal-rows__layer + .v2-fiscal-row { border-top: 0; }
 .v2-fiscal-row__label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .v2-fiscal-row__name { font-size: 14px; color: var(--color-text-primary); }
 .v2-fiscal-row__detail { font-size: 12px; color: var(--color-text-secondary); }

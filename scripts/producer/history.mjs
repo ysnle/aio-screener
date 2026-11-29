@@ -483,6 +483,23 @@ export function keepDisplacedSessions(hist, today, rec, { fields = HIST_MARKET_F
   return kept;
 }
 
+// v60.72 (producer-dates): BTC's daily bar closes at 00:00Z, after every run of its own UTC day, so the market lane only
+// ever read it as the next day's previous close and filed session D on row D+1 (11/28 held 11/27, 11/29 held 11/28)
+// while the backfilled rows before it held each session on its own row: the BTC column sat a day behind the other
+// fields from 11/27. A previous close of an earlier session that no row owns is written into its own session's row
+// before the upsert; holdRepeatedSessions then holds today's copy. A session some row already owns is left alone.
+export function keepEarlierSessionReads(hist, today, rec, { fields = HIST_MARKET_FIELDS } = {}) {
+  const rows = Array.isArray(hist) ? hist : [];
+  const kept = [];
+  for (const field of fields) {
+    const meta = rec?.fieldMeta?.[field];
+    if (typeof rec?.[field] !== 'number' || !Number.isFinite(rec[field]) || meta?.observationRelation !== 'previous-completed-close') continue;
+    const entry = keepInSessionRow(rows, field, rec[field], meta, today);
+    if (entry) kept.push(entry);
+  }
+  return kept;
+}
+
 const readSession = (meta, field) => (meta?.observedAt ? historyObservationSession(meta, field) : null);
 /**
  * Writes a read of an earlier session than `fromDate` into the row of that session, unless another row already holds
@@ -870,6 +887,8 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
     if (sessionless.length) console.log(`[fetch-data] history: ${sessionless.length} read(s) stamped on a day without a session kept out of today's row (${sessionless.join(', ')})`);
     const displaced = keepDisplacedSessions(hist, today, rec);
     if (displaced.length) console.log(`[fetch-data] history: kept ${displaced.length} session close(s) in their own rows before the upsert (${displaced.map((row) => `${row.field} ${row.session}`).join(', ')})`);
+    const earlier = keepEarlierSessionReads(hist, today, rec);
+    if (earlier.length) console.log(`[fetch-data] history: filed ${earlier.length} previous close(s) under their own session row (${earlier.map((row) => `${row.field} ${row.session}`).join(', ')})`);
     const idx = hist.findIndex(h => h && h.date === today);
     if (idx >= 0) hist[idx] = { ...hist[idx], ...rec, fieldMeta: { ...(hist[idx].fieldMeta || {}), ...fieldMeta } }; else hist.push(rec); // 같은 날 = upsert
     // A session already recorded on an earlier row is held on this one, never a second observation.

@@ -29,6 +29,8 @@ import { aiFundingChain } from '../../src/domain/themes/ai-funding-chain.js';
 import { buildSectorEvidence, sectorEvidenceFactLine, buildThemeEvidence, themeEvidenceFactLine } from '../../src/domain/themes/sector-evidence.js';
 import { rallyAttemptRead } from '../../src/domain/market/regime/rally-attempt.js';
 import { rallyBaseRateFactLines } from '../../src/domain/market/regime/rally-base-rates.js';
+import { breadthMarkers, breadthMarkerFactLines } from '../../src/domain/market/breadth/breadth-markers.js';
+import { rallyStages, rallyStageFactLines } from '../../src/domain/market/regime/rally-stages.js';
 import { causeBoard, causeBoardFactLines, CAUSE_EVENT_KINDS } from '../../src/domain/market/day/day-cause.js';
 import { buildRatesFx } from '../../src/domain/macro/rates-fx.js';
 import { buildMacroChapters, macroVerdictLines } from '../../src/domain/macro/macro-chapters.js';
@@ -39,6 +41,7 @@ import { say } from '../../src/domain/shared/claim.js';
 import { changeClaim } from '../../src/domain/briefing/day-account.js';
 import { koreaSessionLink } from '../../src/domain/market/korea/korea-session-link.js';
 import { aiChainFlow } from '../../src/domain/briefing/ai-chain-flow.js';
+import { aiProfitShareFactLine } from '../../src/domain/themes/ai-profit-share.js';
 import { aiDemandRead, aiDemandFactLine, drawdownKind } from '../../src/domain/briefing/ai-demand-read.js';
 import { buildTwRevenueView } from '../../src/domain/briefing/tw-monthly-revenue.js';
 import { buildKrInvestorFlowView } from '../../src/domain/market/korea/kr-investor-flows.js';
@@ -145,6 +148,8 @@ export const SCREEN_READING_SCREENS = Object.freeze({
         rebound: opening.available ? opening.rebound?.word || null : null,
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, ...openingFactLines(opening).map((line) => `시장 이야기 ${line}`), `종합 판정: ${regime.overall} (${countsLine(regime.counts, axes.length)})`,
           leadershipLine(regime), ...axes.map((axis) => axisLine(axis, regime.asOf)),
+          // The rebound tracker's stage ladder, from the function the face draws (rally-stages.js).
+          ...rallyStageFactLines(rallyStages(historyOf(interpretation), { through: regime.asOf })),
           // The face's cause block (releases and headlines; the movers are the story lines above): attributed and set aside.
           ...(day ? causeBoardFactLines(causeBoard(day, regime.asOf, { kinds: CAUSE_EVENT_KINDS })) : []),
           // The investigation's conclusion on this close, so the reading names causes as the 오늘 screen's AI 조사 does.
@@ -163,7 +168,8 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       if (!regime?.available || !regime.asOf || !axis?.stateLabel) return null;
       return {
         basis: regime.asOf, axes: [axis],
-        lines: [`기준일: ${md(regime.asOf)} 미국 종가`, axisLine(axis, regime.asOf), `시장 상태 종합 판정: ${regime.overall} (${countsLine(regime.counts, usAxes(regime).length)})`, leadershipLine(regime)].filter(Boolean)
+        lines: [`기준일: ${md(regime.asOf)} 미국 종가`, axisLine(axis, regime.asOf), ...breadthMarkerFactLines(breadthMarkers(historyOf(interpretation), { through: regime.asOf })),
+          `시장 상태 종합 판정: ${regime.overall} (${countsLine(regime.counts, usAxes(regime).length)})`, leadershipLine(regime)].filter(Boolean)
       };
     }
   }),
@@ -256,7 +262,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
     name: '기술적 분석',
     story: SCREEN_STORY.charts,
     storyGuide: '- "시장 이야기" 줄이 있으면 최근 세션이 반등 저점 뒤 오른 폭을 얼마나 되돌렸는지와 반등 뒤 갈린 곳을 차트의 자리(저점 종가, 이동평균)와 이어 씁니다.',
-    guide: '- 차트가 지금 어떤 자리인지로 엽니다: 지수들이 같은 추세 낱말에 모여 있는지 갈라져 있는지, 가장 약한 지수가 무엇을 말하는지. "카드 판정" 줄의 경계선·30주 단계 낱말은 묶음의 것만 씁니다. 거래량(분배일), 반등 확인 신호, 반등의 다른 시장 확인을 이어서 지금 반등을 믿을 근거가 쌓였는지 판단합니다. 추세 낱말과 반등 상태어는 묶음의 것만 씁니다. "기저율" 줄은 과거 집계이지 판정이 아닙니다: 쓰려면 표본 수와 기간을 함께 한 번만 인용합니다.',
+    guide: '- 차트가 지금 어떤 자리인지로 엽니다: 지수들이 같은 추세 낱말에 모여 있는지 갈라져 있는지, 가장 약한 지수가 무엇을 말하는지. "카드 판정" 줄은 자리 → 확인 → 무효 순서이고, 경계선·과열·30주 단계 낱말은 묶음의 것만 씁니다. 거래량(분배일), 반등 확인 신호, 반등의 다른 시장 확인을 이어서 지금 반등을 믿을 근거가 쌓였는지 판단합니다. 추세 낱말과 반등 상태어는 묶음의 것만 씁니다. "기저율" 줄은 과거 집계이지 판정이 아닙니다: 쓰려면 표본 수와 기간을 함께 한 번만 인용합니다.',
     facts(interpretation, { longrun = null } = {}) {
       const regime = interpretation?.regime;
       const history = historyOf(interpretation);
@@ -271,8 +277,8 @@ export const SCREEN_READING_SCREENS = Object.freeze({
         basis: regime.asOf, axes: [], rebound: opening.available ? opening.rebound?.word || null : null,
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `지수 추세 집계: ${chartsConclusion(readings)}`, confirmationLine(crossConfirmation(history)),
           ...readings.map((reading) => `${reading.label}: ${reading.trendWord}${reading.facts ? ` · ${reading.facts}` : ''}${finite(reading.rsi) != null ? ` · RSI ${Math.round(reading.rsi)}` : ''}${reading.asOf && reading.asOf !== regime.asOf ? ` (기준 ${md(reading.asOf)})` : ''}`),
-          // Each card's judgement cells and state tags (market-charts.js cardVerdict), as the card prints them.
-          ...readings.filter((reading) => reading.cells?.length || reading.tags?.length).map((reading) => `${reading.label} 카드 판정(규칙으로 정함): ${[...(reading.cells || []).map(([label, value]) => `${label} ${value}`), ...(reading.tags || []).map((tag) => `꼬리표 ${tag}`)].join('; ')}`),
+          // Each card's three lines (market-charts.js cardVerdict) in the card's order, 자리 → 확인 → 무효, as the card prints them.
+          ...readings.filter((reading) => reading.lines?.length).map((reading) => `${reading.label} 카드 판정(규칙으로 정함): ${reading.lines.map((line) => `${line.label} ${[line.head, ...line.rows.map(([label, value]) => `${label} ${value}`)].filter(Boolean).join(', ')}`).join(' / ')}`),
           distribution ? `S&P 500 ${distribution.text.replace(/^거래량:\s*/, '')}` : '',
           rally ? `나스닥 종합 반등 확인 신호: ${rally.state} · 규칙: ${rally.rule}` : '', ...rallyBaseRateFactLines(rally), ...rebound, leadershipLine(regime)].filter(Boolean)
       };
@@ -379,7 +385,7 @@ function demandLines(interpretation, context, basis) {
   const tw = context.twRevenue ? buildTwRevenueView(context.twRevenue, { nowMs, loadState: 'failed' }) : null;
   const demand = aiDemandRead({ flow, tw, capex: context.bigtech?.hyperscalers || null, session: basis });
   const kind = drawdownKind({ demand, chain: aiFundingChain({ macroHistory: interpretation?.inputs?.macroHistory || null, nowMs, researchLoadState: 'failed' }) });
-  return [aiDemandFactLine(demand), kind ? `AI 공급망 하락 유형(규칙 판정): ${kind.word}` : ''];
+  return [aiDemandFactLine(demand), kind ? `AI 공급망 하락 유형(규칙 판정): ${kind.word}` : '', aiProfitShareFactLine()];
 }
 export function buildScreenPacket(screen, interpretation, context = {}) {
   const spec = SCREEN_READING_SCREENS[screen];

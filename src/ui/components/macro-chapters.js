@@ -40,7 +40,9 @@ function chapterResearch(doc, chapter, research, funding = null) {
 
 function miniBars(doc, viz) {
   const box = el(doc, 'figure', null, 'mx-ch__viz');
-  const max = Math.max(...viz.points.map((point) => Math.abs(point.value)), 0.0001);
+  // A threshold line (viz.lines, positive values) is on the same scale as the bars, drawn across each column's upper half.
+  const lines = (viz.lines || []).filter((value) => value > 0);
+  const max = Math.max(...viz.points.map((point) => Math.abs(point.value)), ...lines, 0.0001);
   const hasNegative = viz.points.some((point) => point.value < 0);
   const plot = el(doc, 'div', null, `mx-ch__plot${hasNegative ? ' has-negative' : ''}`);
   plot.setAttribute('role', 'img');
@@ -53,6 +55,11 @@ function miniBars(doc, viz) {
     const bar = el(doc, 'span', null, `mx-ch__bar${point.hot ? ' is-hot' : ''}${point.value < 0 ? ' is-neg' : ''}`);
     bar.style.height = `${Math.max(3, Math.abs(point.value) / max * 100).toFixed(1)}%`;
     (point.value < 0 ? down : up).append(bar);
+    for (const value of lines) {
+      const mark = el(doc, 'span', null, 'mx-ch__mark');
+      mark.style.bottom = `${(value / max * 100).toFixed(1)}%`;
+      up.append(mark);
+    }
     col.append(value, up, down, el(doc, 'span', point.x, 'mx-ch__x'));
     plot.append(col);
   }
@@ -188,7 +195,9 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
   }
   body.append(miniBars(doc, chapter.viz), text);
   const next = el(doc, 'dl', null, 'mx-ch__next');
-  next.append(el(doc, 'dt', '다음 발표'), el(doc, 'dd', chapter.next), el(doc, 'dt', chapter.heads?.length ? '근거가 바뀌는 조건' : '바뀌는 조건'), el(doc, 'dd', chapter.flip));
+  next.append(el(doc, 'dt', '다음 발표'), el(doc, 'dd', chapter.next));
+  if (chapter.calendar) next.append(el(doc, 'dt', '겹치는 날'), el(doc, 'dd', chapter.calendar));
+  next.append(el(doc, 'dt', chapter.heads?.length ? '근거가 바뀌는 조건' : '바뀌는 조건'), el(doc, 'dd', chapter.flip));
   // One topic shows at a time (the picker above the cards), so its numbers are on the face instead of behind a fold.
   const fold = el(doc, 'div', null, 'mx-ch__more');
   const rows = el(doc, 'dl', null, 'mx-ch__detail');
@@ -246,7 +255,8 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   // revisions); before it exists the chapters show without heads.
   const interpretation = root ? latestMarketInterpretation(root) : null;
   const axes = [...(interpretation?.macroRead?.axes || []), ...(interpretation?.regime?.axes || []).filter((axis) => axis.id === 'volatility')];
-  const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day, axes, earnings: earningsTiltOf(interpretation?.indexEarnings) });
+  const nowMs = Date.now();
+  const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day, axes, earnings: earningsTiltOf(interpretation?.indexEarnings), nowMs });
   if (!model.available) { section?.remove(); return null; }
   // The funding chain's request covers the researched rows too (one joined request per artifact).
   if (root) requestFundingChain(root, () => renderMacroChapters({ documentRef: doc, root, events }));
@@ -254,7 +264,8 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   const research = Object.fromEntries(Object.entries(CHAPTER_RESEARCH).map(([id, groups]) => [id, researchReferenceView(root, { groups })]));
   const key = [root?._aioMacroHistory?.generatedAt, day?.generatedAt, (root?._aioHistory || []).at?.(-1)?.date, events.map((event) => `${event.id}:${event.date}`).join(','),
     ...Object.values(research).map(researchSignature), funding?.said?.text || '', axes.map((axis) => `${axis.id}:${axis.state}:${axis.asOf || ''}`).join(','),
-    interpretation?.indexEarnings?.asOf || '', root?._aioServerMacro?.generatedAt || root?._aioServerMacro?._generatedAt || ''].join('|');
+    interpretation?.indexEarnings?.asOf || '', root?._aioServerMacro?.generatedAt || root?._aioServerMacro?._generatedAt || '',
+    new Date(nowMs).toISOString().slice(0, 10)].join('|');
   const headsHost = doc.getElementById('macro-axes');
   if (section?.dataset.signature === key) return section;
   if (!section) {

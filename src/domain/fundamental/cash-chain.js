@@ -10,7 +10,7 @@
 //               year's free-cash outflow, in years (2016227595788939473). No cash column, no runway.
 // Facts, words and claims only; the sentence reading them is the AI's.
 import { finiteFact as finite, isPriorAnnualPeriod } from './period.js';
-import { periodId } from '../shared/claim.js';
+import { periodId, say } from '../shared/claim.js';
 import { filerClaim, shareSplitBreaks } from './fiscal-read.js';
 
 export const CASH_CHAIN = Object.freeze({
@@ -73,6 +73,60 @@ export function dilutionRead(history = [], symbol = '') {
   const said = filerClaim(symbol)('shares', [fig(span, 'years', 'spanYears', '동안', held), fig((factor - 1) * 100, 'pct', 'sharesSplitAdjusted', '발행 주식 수', held),
     fig(sharesCagr, 'pct', 'sharesCagr', '연', held), fig(perShareCagr, 'pct', 'revenuePerShareCagr', '주당 매출', held)]);
   return { state, label: DILUTION_STATES[state], tone: TONE[state] || 'neutral', span, change: (factor - 1) * 100, sharesCagr, perShareCagr, splitSeen: breaks.size > 0, claim: said };
+}
+
+// The commitment layer (약정 층) of the latest filed year, read by the 2026-11-29 normalizer for US-GAAP filers
+// (fiscal-read.js COMMITMENT_COLUMNS): what is contracted and not yet revenue, what the asset base costs each year, what
+// the debt costs against operating income, and what was paid for acquisitions above their book value. Facts and plain
+// ratios only — the sources give the measures (RPO ÷ annual revenue, 감가상각비 ÷ capex, 영업이익 ÷ 이자비용, 영업권 ÷
+// 총자산) but no threshold this code can cite, so no row carries a state word.
+export const COMMITMENT_NAMES = Object.freeze({ remainingPerformanceObligation: '남은 수행 의무', depreciationAmortization: '감가상각',
+  interestExpense: '이자비용', goodwill: '영업권' });
+/** The layer's method line for the card's fold. */
+export const COMMITMENT_METHOD = '최근 회계연도 공시 그대로입니다. 남은 수행 의무 ÷ 연매출, 감가상각비 ÷ 설비투자, 영업이익 ÷ 이자비용, 영업권 ÷ 총자산을 비율로만 보이고 상태어는 붙이지 않습니다. 미국 회계기준(US-GAAP) 공시만 수집하며, 보험사는 이자보상을 계산하지 않습니다.';
+
+/**
+ * { state: 'pending' } before the filer's latest year was read with the commitment items; else { state: 'collected',
+ * rows: [{ id, name, detail, value }], unreported: [names] } — a row per item the filer tagged, the untagged ones named.
+ * `insurer`: no interest coverage (an insurer's or bank's interest is its business, not a cost of borrowing).
+ */
+export function commitmentRead(history = [], symbol = '', { insurer = false } = {}) {
+  const latest = history.at(-1);
+  if (!latest) return null;
+  if (!latest.commitmentChain) return { state: 'pending', rows: [], unreported: [] };
+  const filed = filerClaim(symbol); const now = fy(latest);
+  const prior = history.at(-2);
+  const rows = []; const unreported = [];
+  const value = (field) => { const v = finite(latest[field]); if (v == null) unreported.push(COMMITMENT_NAMES[field]); return v; };
+  const rpo = value('remainingPerformanceObligation');
+  if (rpo > 0 && latest.revenue > 0) {
+    const before = isPriorAnnualPeriod(latest, prior) && prior.commitmentChain ? finite(prior.remainingPerformanceObligation) : null;
+    const said = filed('rpo', [fig(rpo, 'usd', 'remainingPerformanceObligation', '남은 수행 의무', now), fig(rpo / latest.revenue, 'x', 'rpoToRevenue', '연매출의', now),
+      ...(before > 0 ? [fig((rpo / before - 1) * 100, 'pct', 'remainingPerformanceObligation', '전년 대비', now, { against: fy(prior) })] : [])]);
+    rows.push({ id: 'rpo', name: COMMITMENT_NAMES.remainingPerformanceObligation, detail: '계약했지만 아직 매출로 잡지 않은 금액',
+      value: say(before > 0 ? '{c}, 연매출의 {c.1}, 전년 대비 {c.2}' : '{c}, 연매출의 {c.1}', { c: said }) });
+  }
+  const da = value('depreciationAmortization');
+  const capex = finite(latest.capex);
+  if (da > 0) {
+    const said = filed('depreciation', [fig(da, 'usd', 'depreciationAmortization', '감가상각', now), ...(capex > 0 ? [fig(da / capex, 'x', 'depreciationToCapex', '설비투자의', now, { digits: 2 })] : [])]);
+    rows.push({ id: 'depreciation', name: COMMITMENT_NAMES.depreciationAmortization, detail: capex > 0 ? '감가상각비 ÷ 설비투자' : null, value: say(capex > 0 ? '{c}, 설비투자의 {c.1}' : '{c}', { c: said }) });
+  }
+  if (!insurer) {
+    const interest = value('interestExpense');
+    const operating = finite(latest.operatingIncome);
+    if (interest > 0) {
+      const said = filed('interestCoverage', [fig(interest, 'usd', 'interestExpense', '이자비용', now), ...(operating > 0 ? [fig(operating / interest, 'x', 'interestCoverage', '영업이익 ÷ 이자비용', now)] : [])]);
+      rows.push({ id: 'interest', name: COMMITMENT_NAMES.interestExpense, detail: operating > 0 ? '영업이익 ÷ 이자비용' : operating == null ? '영업이익이 공시 수집본에 없음' : null,
+        value: say(operating > 0 ? '{c}, 이자보상 {c.1}' : operating != null ? '{c}, 영업손실이라 배율 없음' : '{c}', { c: said }) });
+    }
+  }
+  const goodwill = value('goodwill');
+  if (goodwill > 0 && finite(latest.totalAssets) > 0) {
+    const said = filed('goodwill', [fig(goodwill, 'usd', 'goodwill', '영업권', now), fig(goodwill / latest.totalAssets * 100, 'share', 'goodwillToAssets', '총자산의', now)]);
+    rows.push({ id: 'goodwill', name: COMMITMENT_NAMES.goodwill, detail: '인수 대가 중 장부 가치를 넘은 몫(무형자산 제외)', value: say('{c}, 총자산의 {c.1}', { c: said }) });
+  }
+  return { state: 'collected', rows, unreported };
 }
 
 /** { label, years, liquid, burn, claim } for a latest year with a net loss and negative free cash flow and a cash figure; else null. */

@@ -43,12 +43,16 @@ export function markFold(fold, kind) {
  * A permitted fold: the summary names its kind, then what is inside. `body` is a node list, or a function that returns
  * one — then the body is built the first time the fold opens (lazy-fold.js).
  */
-/** The summary of a fold: its kind first ("원자료 표"), then what it holds — so the reader knows what opening it shows. */
+/**
+ * The summary of a fold: its kind first ("원자료 표"), then what it holds — so the reader knows what opening it shows.
+ * A space between the two keeps the summary's text (its accessible name, and what a fold not styled as .ind-fold shows)
+ * "계산 방법 두 묶음…", never glued; inside the .ind-fold flex row a whitespace-only text node does not render.
+ */
 export function foldSummary(doc, kind, what) {
   if (!FOLD_KINDS[kind]) throw new Error(`fold kind '${kind}' is not one of ${Object.keys(FOLD_KINDS).join(', ')}`);
   const summary = el(doc, 'summary', null, 'ind-fold__summary');
   summary.append(el(doc, 'span', FOLD_KINDS[kind], 'ind-fold__kind'));
-  if (what) summary.append(el(doc, 'span', what, 'ind-fold__what'));
+  if (what) summary.append(doc.createTextNode(' '), el(doc, 'span', what, 'ind-fold__what'));
   return summary;
 }
 

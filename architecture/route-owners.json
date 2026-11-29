@@ -384,7 +384,7 @@
         "index.html:12939-12963 (updatePortfolioSummary summary/cash/exposure writers deleted for P831 cutover)",
         "index.html:19592-19741 (legacy sector breakdown writers deleted for P831 cutover)",
                 "js/aio-pages.js: v59.51 (content audit) deleted drawPositionDonut with its #pf-position-donut canvas",
-        "js/aio-ui.js renderPortfolioTechnicalRisk (#pf-technical-risk table inside 점검 › 위험 계산) and the aria-live hook on #pf-total-value/#pf-total-pnl remain; v59.70 deleted updateBenchmarkChart and calculateRR"
+        "js/aio-ui.js the aria-live hook on #pf-total-value/#pf-total-pnl remains; v59.70 deleted updateBenchmarkChart and calculateRR, v60.72 deleted renderPortfolioTechnicalRisk with its #pf-technical-risk table (the holding trend is holding-state.js holdingTrendState)"
       ],
       "p780Boundary": "portfolio.js owns the independent pf-analysis-status readiness text from the native portfolio slice. P830 additionally transfers the encrypted Vault-backed holdings table while prices, risk metrics, AI workbench, and charts remain legacy-owned.",
       "p810Boundary": "portfolio.js owns only the bounded total-value and total-P/L hero projection from normalized portfolio totals/holdings with a fail-closed pending display; the legacy summary writer remains active for the other portfolio cards and its two competing hero writes were deleted for cutover.",

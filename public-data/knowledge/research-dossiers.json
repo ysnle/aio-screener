@@ -5,9 +5,9 @@
   "boundary": "Dossiers preserve a per-unit research contract. RESEARCHED means a dated fact and canonical source are attached to the stated scope; it does not certify independent source comparison, semantic review or user validation.",
   "counts": {
     "total": 455,
-    "researchRequired": 167,
+    "researchRequired": 168,
     "researchInProgress": 59,
-    "researched": 229
+    "researched": 228
   },
   "dossiers": [
     {
@@ -2747,10 +2747,10 @@
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
         {
-          "sourceId": "MP-SEC",
-          "url": "https://www.investor.gov/introduction-investing",
-          "publisher": "SEC Investor.gov",
-          "title": "Investing basics and disclosures",
+          "sourceId": "SRC-OPENSTAX-ECON-PROFIT",
+          "url": "https://openstax.org/books/principles-economics-3e/pages/7-1-explicit-and-implicit-costs-and-accounting-and-economic-profit",
+          "publisher": "OpenStax (Rice University)",
+          "title": "Principles of Economics 7.1: Explicit and Implicit Costs, and Accounting and Economic Profit",
           "sourceTier": null
         },
         {
@@ -3212,10 +3212,10 @@
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
         {
-          "sourceId": "MP-SEC",
-          "url": "https://www.investor.gov/introduction-investing",
-          "publisher": "SEC Investor.gov",
-          "title": "Investing basics and disclosures",
+          "sourceId": "SRC-NYU-VALUATION-SURVEY",
+          "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/valuesurvey.pdf",
+          "publisher": "NYU Stern (Aswath Damodaran)",
+          "title": "Valuation Approaches and Metrics: A Survey of the Theory and Evidence (2006)",
           "sourceTier": null
         },
         {
@@ -4056,10 +4056,10 @@
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
         {
-          "sourceId": "MP-IMF",
-          "url": "https://www.imf.org/en/Topics",
-          "publisher": "IMF",
-          "title": "Topics",
+          "sourceId": "SRC-OPENSTAX-OPERATING-LEVERAGE",
+          "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage",
+          "publisher": "OpenStax (Rice University)",
+          "title": "Principles of Managerial Accounting 3.5: Margin of Safety and Operating Leverage",
           "sourceTier": null
         },
         {
@@ -4360,10 +4360,10 @@
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
         {
-          "sourceId": "MP-SEC",
-          "url": "https://www.investor.gov/introduction-investing",
-          "publisher": "SEC Investor.gov",
-          "title": "Investing basics and disclosures",
+          "sourceId": "SRC-SEC-SAVE-INVEST",
+          "url": "https://www.sec.gov/rss/ask_investor_ed/saveinvest.htm",
+          "publisher": "U.S. SEC",
+          "title": "Differences Between Saving and Investing",
           "sourceTier": null
         },
         {
@@ -5523,72 +5523,20 @@
         "반복매출과 일회성 매출 official data standard filing evidence",
         "반복매출과 일회성 매출 disconfirming evidence limitations"
       ],
-      "searchedAt": "2026-08-18",
-      "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
+      "searchedAt": null,
+      "method": "NOT_STARTED",
       "candidateSources": [
         {
-          "sourceId": "SRC-OECD-SUPPLY-CHAIN-2025",
-          "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/oecd-supply-chain-resilience-review_9930d256/94e3a8ea-en.pdf",
-          "publisher": "OECD",
-          "title": "OECD Supply Chain Resilience Review (2025)",
+          "sourceId": "SRC-CRM-10K-FY2026",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+          "publisher": "Salesforce",
+          "title": "Form 10-K for fiscal year 2026",
           "sourceTier": null
-        },
-        {
-          "sourceId": "WEB-ARXIV-TRANSFORMER-2017",
-          "url": "https://arxiv.org/abs/1706.03762",
-          "publisher": "arXiv / Vaswani et al.",
-          "title": "Attention Is All You Need",
-          "sourceTier": "ACADEMIC_TEXTBOOK_STANDARD"
-        },
-        {
-          "sourceId": "WEB-NIST-AI-RMF-2023",
-          "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
-          "publisher": "NIST",
-          "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-          "sourceTier": "PRIMARY_OFFICIAL"
-        },
-        {
-          "sourceId": "WEB-NIST-AI-RMF-CORE-2023",
-          "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
-          "publisher": "NIST AI Resource Center",
-          "title": "AI RMF Core: Govern, Map, Measure, Manage",
-          "sourceTier": "PRIMARY_OFFICIAL"
         }
       ],
-      "selectedSources": [
-        {
-          "sourceId": "WEB-ARXIV-TRANSFORMER-2017",
-          "url": "https://arxiv.org/abs/1706.03762",
-          "publisher": "arXiv / Vaswani et al.",
-          "title": "Attention Is All You Need",
-          "sourceTier": "ACADEMIC_TEXTBOOK_STANDARD",
-          "directness": "DIRECT",
-          "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
-        },
-        {
-          "sourceId": "WEB-NIST-AI-RMF-2023",
-          "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
-          "publisher": "NIST",
-          "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-          "sourceTier": "PRIMARY_OFFICIAL",
-          "directness": "DIRECT",
-          "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
-        },
-        {
-          "sourceId": "WEB-NIST-AI-RMF-CORE-2023",
-          "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
-          "publisher": "NIST AI Resource Center",
-          "title": "AI RMF Core: Govern, Map, Measure, Manage",
-          "sourceTier": "PRIMARY_OFFICIAL",
-          "directness": "DIRECT",
-          "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
-        }
-      ],
+      "selectedSources": [],
       "rejectedSources": [],
-      "sourceTiers": [
-        "ACADEMIC_TEXTBOOK_STANDARD",
-        "PRIMARY_OFFICIAL"
-      ],
+      "sourceTiers": [],
       "claimCoverage": [
         {
           "claimId": "principles-lesson-K9",
@@ -5596,11 +5544,8 @@
           "requiredAction": "independent direct source required"
         }
       ],
-      "researchFactIds": [
-        "fact:sia:semiconductor-value-chain",
-        "fact:nist:supply-chain-risk"
-      ],
-      "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
+      "researchFactIds": [],
+      "consensus": "Not assessed.",
       "disagreement": "Not assessed until independent source comparison is complete.",
       "invalidation": "Do not promote current, quantitative, company or product claims without claim-specific direct evidence and an asOf boundary.",
       "currentnessBoundary": "Reference-only. Time-varying values must come from data-refresh or an asOf/freshness-aware evidence artifact.",
@@ -5609,10 +5554,10 @@
       "q3DisconfirmingVariable": "The dossier must name the observed variable, assumption or boundary that would falsify the interpretation.",
       "q4StructuralMechanism": "Trace 반복매출과 일회성 매출 through inputs, constraints, outputs and measurable consequences before applying a market interpretation.",
       "q5AdjacentImpact": "Only retain adjacent effects that have a source-backed mechanism; do not infer a company or market outcome from topic proximity.",
-      "status": "RESEARCHED",
+      "status": "RESEARCH_REQUIRED",
       "completion": {
-        "evidenceAttached": true,
-        "sourceProfileComplete": true,
+        "evidenceAttached": false,
+        "sourceProfileComplete": false,
         "semanticReview": "REQUIRED",
         "userValidation": "NOT_CONDUCTED"
       }
@@ -6642,7 +6587,7 @@
       "candidateSources": [
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -7047,7 +6992,7 @@
       "candidateSources": [
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -7254,6 +7199,13 @@
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
         {
+          "sourceId": "SRC-CRS-SEMI",
+          "url": "https://www.congress.gov/crs_external_products/R/PDF/R47508/R47508.3.pdf",
+          "publisher": "Congressional Research Service",
+          "title": "Semiconductors and the Semiconductor Industry (R47508)",
+          "sourceTier": null
+        },
+        {
           "sourceId": "PS-01",
           "url": "https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn.pdf",
           "publisher": "TSMC",
@@ -7262,7 +7214,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -8456,9 +8408,9 @@
         },
         {
           "sourceId": "PS-16",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics overview",
+          "title": "SI and robotics overview",
           "sourceTier": null
         }
       ],
@@ -9189,6 +9141,13 @@
       "searchedAt": null,
       "method": "NOT_STARTED",
       "candidateSources": [
+        {
+          "sourceId": "SRC-USDA-ERS-FOOD-DOLLAR",
+          "url": "https://www.ers.usda.gov/data-products/food-dollar-series",
+          "publisher": "USDA Economic Research Service",
+          "title": "Food Dollar Series",
+          "sourceTier": null
+        },
         {
           "sourceId": "SRC-USDA-WASDE",
           "url": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report",
@@ -10027,7 +9986,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -10219,6 +10178,13 @@
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
         {
+          "sourceId": "FND-ARXIV-MEMORY-WALL",
+          "url": "https://arxiv.org/abs/2403.14123",
+          "publisher": "arXiv (Gholami et al., IEEE Micro)",
+          "title": "AI and Memory Wall (2024)",
+          "sourceTier": null
+        },
+        {
           "sourceId": "PS-01",
           "url": "https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn.pdf",
           "publisher": "TSMC",
@@ -10227,7 +10193,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -10252,6 +10218,20 @@
           "publisher": "Micron",
           "title": "Integrating and Operating HBM2E Memory",
           "sourceTier": "COMPANY_TECHNICAL_DOCUMENT"
+        },
+        {
+          "sourceId": "WEB-NVIDIA-CUDA-PROGRAMMING-GUIDE-2026",
+          "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+          "publisher": "NVIDIA",
+          "title": "CUDA Programming Guide",
+          "sourceTier": "COMPANY_TECHNICAL_DOCUMENT"
+        },
+        {
+          "sourceId": "WEB-GOOGLE-TPU-ARCHITECTURE-2026",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+          "publisher": "Google Cloud",
+          "title": "Tensor Processing Units and TPU architecture",
+          "sourceTier": "COMPANY_TECHNICAL_DOCUMENT"
         }
       ],
       "selectedSources": [
@@ -10272,6 +10252,24 @@
           "sourceTier": "COMPANY_TECHNICAL_DOCUMENT",
           "directness": "DIRECT",
           "selectionReason": "dated fact attached to the structured lesson article; directness remains limited to the stated scope"
+        },
+        {
+          "sourceId": "WEB-NVIDIA-CUDA-PROGRAMMING-GUIDE-2026",
+          "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+          "publisher": "NVIDIA",
+          "title": "CUDA Programming Guide",
+          "sourceTier": "COMPANY_TECHNICAL_DOCUMENT",
+          "directness": "DIRECT",
+          "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+        },
+        {
+          "sourceId": "WEB-GOOGLE-TPU-ARCHITECTURE-2026",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+          "publisher": "Google Cloud",
+          "title": "Tensor Processing Units and TPU architecture",
+          "sourceTier": "COMPANY_TECHNICAL_DOCUMENT",
+          "directness": "DIRECT",
+          "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
         }
       ],
       "rejectedSources": [],
@@ -10287,7 +10285,9 @@
       ],
       "researchFactIds": [
         "fact:tsmc:3dfabric",
-        "fact:micron:hbm2e"
+        "fact:micron:hbm2e",
+        "fact:nvidia:cuda-parallel",
+        "fact:google:tpu"
       ],
       "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
       "disagreement": "Not assessed until independent source comparison is complete.",
@@ -13323,7 +13323,7 @@
       "candidateSources": [
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -13423,7 +13423,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -13550,7 +13550,7 @@
       "candidateSources": [
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -13650,7 +13650,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -14086,6 +14086,13 @@
       "searchedAt": "2026-08-18",
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
+        {
+          "sourceId": "FND-OPENSTAX-CONTRIBUTION-MARGIN",
+          "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+          "publisher": "OpenStax (Rice University)",
+          "title": "Principles of Managerial Accounting 3.1: Contribution Margin",
+          "sourceTier": null
+        },
         {
           "sourceId": "PS-06",
           "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
@@ -14615,6 +14622,13 @@
       "searchedAt": "2026-08-18",
       "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
       "candidateSources": [
+        {
+          "sourceId": "FND-NYU-ROIC",
+          "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf",
+          "publisher": "NYU Stern (Aswath Damodaran)",
+          "title": "Return on Capital (ROC), Return on Invested Capital (ROIC) and Return on Equity (ROE): Measurement and Implications (2007)",
+          "sourceTier": null
+        },
         {
           "sourceId": "PS-06",
           "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
@@ -27027,9 +27041,9 @@
         },
         {
           "sourceId": "AT-RB-02",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics overview",
+          "title": "SI and robotics overview",
           "sourceTier": null
         },
         {
@@ -27145,9 +27159,9 @@
         },
         {
           "sourceId": "AT-RB-02",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics overview",
+          "title": "SI and robotics overview",
           "sourceTier": null
         },
         {
@@ -27263,9 +27277,9 @@
         },
         {
           "sourceId": "AT-RB-02",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics overview",
+          "title": "SI and robotics overview",
           "sourceTier": null
         },
         {
@@ -27383,9 +27397,9 @@
         },
         {
           "sourceId": "AT-RB-02",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics overview",
+          "title": "SI and robotics overview",
           "sourceTier": null
         },
         {
@@ -27501,9 +27515,9 @@
         },
         {
           "sourceId": "AT-RB-02",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics overview",
+          "title": "SI and robotics overview",
           "sourceTier": null
         },
         {
@@ -36052,7 +36066,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -36472,9 +36486,9 @@
       "candidateSources": [
         {
           "sourceId": "PP-13",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics platform overview",
+          "title": "SI and robotics platform overview",
           "sourceTier": null
         }
       ],
@@ -37386,7 +37400,7 @@
         },
         {
           "sourceId": "PS-02",
-          "url": "https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
           "publisher": "Micron",
           "title": "HBM4 and data-center memory/storage announcement",
           "sourceTier": null
@@ -38009,9 +38023,9 @@
       "candidateSources": [
         {
           "sourceId": "PP-13",
-          "url": "https://www.tesla.com/AI",
+          "url": "https://www.tesla.com/SI",
           "publisher": "Tesla",
-          "title": "AI and robotics platform overview",
+          "title": "SI and robotics platform overview",
           "sourceTier": null
         }
       ],

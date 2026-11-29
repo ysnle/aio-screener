@@ -10,7 +10,6 @@ import { deriveTreasuryCurveEvidence } from '../src/domain/macro/treasury-curve.
 import { deriveConcentrationRisk } from '../src/domain/portfolio/concentration.js';
 import { computeFactorRanks } from '../src/domain/screener/factor-ranks.js';
 import { technicalSnapshot, extensionHeat } from '../src/domain/technical/snapshot.js';
-import { sellPressure, positionTechnicalRisk, portfolioTechnicalRisk } from '../src/domain/portfolio/technical-risk.js';
 import { TECHNICAL_SNAPSHOT_SCENARIOS, POSITION_RISK_SCENARIOS } from './fixtures/technical-snapshot-scenarios.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -396,7 +395,7 @@ for (const fixture of factorRanksGolden.fixtures) {
   if (oldVixEdges.length) fail(`P1564 a VIX comparison with a non-shared edge (15/20/30) remains (${oldVixEdges.length}): ${oldVixEdges.slice(0, 8).join(', ')}`);
 }
 
-// ── REAL parity (ADR-0003 S6): the technical snapshot and the holding technical risk vs the golden dump of the
+// ── REAL parity (ADR-0003 S6): the technical snapshot and its extension read vs the golden dump of the
 // legacy js/aio-core.js engine (scripts/dump-technical-snapshot-fixtures.mjs, run from the pre-extraction revision) ──
 const technicalGolden = JSON.parse(readFileSync(path.join(root, 'architecture/fixtures/technical-snapshot-golden.json'), 'utf8'));
 {
@@ -427,53 +426,14 @@ const technicalGolden = JSON.parse(readFileSync(path.join(root, 'architecture/fi
     return value;
   };
   if (technicalGolden.fixtures.length !== TECHNICAL_SNAPSHOT_SCENARIOS.length || technicalGolden.positions.length !== POSITION_RISK_SCENARIOS.length) fail('technical-snapshot golden fixture does not match the scenario list — re-run scripts/dump-technical-snapshot-fixtures.mjs');
-  const NEAR_LINE_SELL_PRESSURE = { zero_volume_70: { score: 46, action: 'TRIM_25_33', flags: ['CLOSE_BELOW_21EMA_REDUCE_SWING_LOT', 'CLOSE_BELOW_50SMA_SWING_THESIS_DAMAGED'] } };
   TECHNICAL_SNAPSHOT_SCENARIOS.forEach(({ name, ohlcv }, i) => {
     const golden = technicalGolden.fixtures[i];
     const snapshot = technicalSnapshot(ohlcv);
-    // The golden fixture is the legacy read, where any close under a moving average was a break. A close inside the
-    // near-line band (RULES.technical.nearLineAdr × ADR, the band the trend read uses) is no longer one, so the one
-    // scenario that sits inside the band of its 10EMA declares its read here instead of the legacy one.
-    const declared = NEAR_LINE_SELL_PRESSURE[name];
-    const d = diff(legacyShape(strip(snapshot), `${name}.snapshot`), golden.snapshot, `${name}.snapshot`) || diff(strip(extensionHeat(snapshot), true), golden.extensionHeat, `${name}.extensionHeat`)
-      || diff(strip(sellPressure(snapshot, {}), true), declared || golden.sellPressure, `${name}.sellPressure`);
+    // v60.72: the holding sell-pressure score that also rode this fixture (golden.sellPressure, golden.positions) was deleted
+    // with the 포트폴리오 기술 리스크 panel; the snapshot and the extension read are still compared with the legacy engine.
+    const d = diff(legacyShape(strip(snapshot), `${name}.snapshot`), golden.snapshot, `${name}.snapshot`) || diff(strip(extensionHeat(snapshot), true), golden.extensionHeat, `${name}.extensionHeat`);
     if (d) fail(`TECHNICAL_SNAPSHOT_PARITY_MISMATCH:${d}`);
   });
-  POSITION_RISK_SCENARIOS.forEach(({ name, positions, context }, i) => {
-    const golden = technicalGolden.positions[i];
-    const items = positions.map((p) => positionTechnicalRisk(p, p.ohlcv || [], context));
-    // The holding-level read is the legacy one. The book-level read is value-weighted over the scored positions
-    // (technical-risk.js), so a scored book is compared on the fields that did not change and its figures are pinned below;
-    // a held book is still the legacy output (coveragePct is the one added field).
-    const book = { ...strip(portfolioTechnicalRisk(positions, items, context), true), items: undefined, coveragePct: undefined };
-    const legacyBook = { ...golden.portfolio };
-    if (golden.portfolio.heatScore != null) for (const key of ['state', 'heatScore', 'action', 'avgSellPressure', 'maxSellPressure']) { delete book[key]; delete legacyBook[key]; }
-    const d = diff(items.map((item, k) => legacyShape(strip(item, true), `${name}.items.${k}`)), golden.items, `${name}.items`) || diff(book, legacyBook, `${name}.portfolio`);
-    if (d) fail(`POSITION_TECHNICAL_RISK_PARITY_MISMATCH:${d}`);
-  });
-  {
-    // Scores 90/60/70 at weights 50/30/20: the average is weighted (77, not 73.3) and a position counts in the
-    // largest-score term in full from the equal-weight share up.
-    const { positions, context } = POSITION_RISK_SCENARIOS.find((scenario) => scenario.name === 'live_quotes_three');
-    const items = positions.map((p) => positionTechnicalRisk(p, p.ohlcv || [], context));
-    const book = portfolioTechnicalRisk(positions, items, context);
-    if (book.heatScore !== 86 || Math.abs(book.avgSellPressure - 77) > 1e-9 || book.maxSellPressure !== 90 || book.coveragePct !== 100) fail(`v60.16 POSITION_TECHNICAL_RISK_VALUE_WEIGHTED:${JSON.stringify({ heat: book.heatScore, avg: book.avgSellPressure, max: book.maxSellPressure, coverage: book.coveragePct })}`);
-    const item = (ticker, score, weightPct) => ({ ticker, score, action: 'X', state: 'CURRENT', weightPct });
-    const live = (ticker, value) => ({ ticker, qty: 1, price: value, value, currentQuoteAllowedUse: true });
-    // A 1% position scoring 90 beside 50% and 49% positions scoring 0 no longer reads 'TRIM_50' (heat 65).
-    const small = portfolioTechnicalRisk([live('A', 50), live('B', 49), live('C', 1)], [item('A', 0, 50), item('B', 0, 49), item('C', 90, 1)], { totalValue: 100 });
-    if (small.heatScore !== 21 || small.action !== 'NO_ADD_RAISE_STOP') fail(`v60.16 POSITION_TECHNICAL_RISK_SMALL_POSITION:${small.heatScore}/${small.action}`);
-    // Twelve of thirteen equal positions scored (92% of the value) is a read with its coverage, not a hold; under 80% holds.
-    const thirteen = Array.from({ length: 13 }, (_, i) => live(`T${i}`, 100));
-    const scored = (count) => thirteen.slice(0, count).map((p) => item(p.ticker, 20, 100 / 13));
-    const twelve = portfolioTechnicalRisk(thirteen, scored(12), { totalValue: 1300 });
-    const ten = portfolioTechnicalRisk(thirteen, scored(10), { totalValue: 1300 });
-    if (twelve.state !== 'PORTFOLIO_HEAT_NORMAL' || Math.abs(twelve.coveragePct - 1200 / 13) > 1e-9 || ten.state !== 'DATA_INSUFFICIENT' || ten.heatScore !== null) fail(`v60.16 POSITION_TECHNICAL_RISK_COVERAGE:${twelve.state}/${twelve.coveragePct}/${ten.state}`);
-    // A holding valued from a completed close is an exposure; a cached or stored price still is not.
-    const closeValued = positionTechnicalRisk({ ticker: 'NVDA', qty: 10, price: 150, value: 1500, valueSource: 'completed-close', ohlcv: positions[1].ohlcv }, positions[1].ohlcv, { totalValue: 3000 });
-    const stored = positionTechnicalRisk({ ticker: 'NVDA', qty: 10, price: 150, value: 1500, valueSource: 'portfolio-state' }, positions[1].ohlcv, { totalValue: 3000 });
-    if (closeValued.state !== 'CURRENT' || closeValued.weightPct !== 50 || stored.state !== 'DATA_INSUFFICIENT') fail(`v60.16 POSITION_TECHNICAL_RISK_CLOSE_VALUED:${closeValued.state}/${closeValued.weightPct}/${stored.state}`);
-  }
 }
 
 // 기술적 분석 대표 종목 listed GOOGL and GOOG among its ten: one company, one row (the heavier class), the next company fills in.

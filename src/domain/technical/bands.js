@@ -9,7 +9,8 @@
 import { EXTENSION_BANDS } from '../screener/setup-profile.js';
 import { peakEarningsPe, peakEarningsNote } from '../screener/peak-earnings.js';
 import { RULES } from '../rules/thresholds.js';
-import { extensionMultiple, extensionStateFor } from './definitions.js';
+import { extensionMultiple } from './definitions.js';
+import { overextension } from './overextension.js';
 import { signedText, readNumber as finite } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 
@@ -28,11 +29,9 @@ const signed = (value, digits = 1, unit = '%') => signedText(value, digits, unit
 /** pct ÷ ADR to one decimal, or null when either is missing or ADR is not positive (technical/definitions.js). */
 export const adrMultiple = extensionMultiple;
 
-/** The screener's extension bands with their own state for a price under the line ('below'). */
+/** The band of the one overextension rule (overextension.js): 'below' under the line, 'unavailable' without one. */
 export function extensionBand(multiple) {
-  const value = finite(multiple);
-  if (value == null) return 'unavailable';
-  return value < 0 ? 'below' : extensionStateFor(value);
+  return overextension(multiple)?.state ?? 'unavailable';
 }
 
 /** Five-session fall measured in the stock's own daily ranges; null when ret5d or ADR is missing. */

@@ -1,15 +1,15 @@
-// The 투자 심리 screen's facts: four indicator cards (공포·탐욕 지수, VIX ÷ 3개월 VIX, AAII 개인 설문, 공포·탐욕 구성 요소
-// 순위), each with its value, state word, observation basis, distance to its next published edge and recent change; the tally
+// The 투자 심리 screen's facts: four indicator cards (공포·탐욕 지수, VIX ÷ 3개월 VIX, AAII 개인 설문, and the 심리 verdict's
+// components with the side each adds to its count — sentimentContributions), each with its value, state word, observation basis, distance to its next published edge and recent change; the tally
 // of their state words; and the facts that sit on the other side of the shared 심리 verdict. Pure: the screen
 // (src/ui/components/sentiment-board.js) and the AI reading's fact packet (scripts/lib/screen-reading.mjs) read the same
 // model. No sentence is assembled here; what the facts mean is the screen's AI reading.
 //
 // Each card keeps its observation basis against the S&P 500 close: an input that is stale or ahead of the basis is shown
 // but excluded from its state, and a missing input never reads as calm or stress.
-import { alignInput, alignMarketInputs, alignmentLabel, buildCloseSeries, isUsable } from '../../briefing/market-read.js';
+import { alignInput, alignMarketInputs, alignmentLabel, buildCloseSeries, isUsable, sentimentReadOf } from '../../briefing/market-read.js';
 import { RULES } from '../../rules/thresholds.js';
 import { fearGreedBand as publishedFearGreedBand } from './metrics.js';
-import { computeCompositeFearGreed, shortRankSample } from './composite-fear-greed.js';
+import { shortRankSample } from './composite-fear-greed.js';
 import { VOLATILITY_STATE_RULES, volatilityState } from './volatility-state.js';
 import { signedText, readNumber as finite } from '../../shared/number.js';
 import { shortDate } from '../../content/date-labels.js';
@@ -72,29 +72,47 @@ function pointChange(series, n, unit, digits) {
 
 // The self-computed components beside CNN's index: no 0-100 average and no 공포~탐욕 band — each component's one-year
 // percentile side by side, a component without an observation reads '자료 부족'.
-const SPREAD_WIDE_AT = 50; // half the percentile scale: the components point in clearly different directions
 export function componentText(row) {
   if (row.status === 'ok') return `${row.label} ${Math.round(row.score)}`;
   if (row.status === 'stale') return `${row.label} 오래됨${row.asOf ? `(${shortDate(row.asOf)} 관측)` : ''}`;
   // What is short is the record the 1-year percentile needs, not today's value.
   return Number.isFinite(row.observations) && row.needed ? `${row.label} 기록 부족(${row.needed}일 중 ${row.observations}일)` : `${row.label} 자료 부족`;
 }
-function compositeCard(composite) {
-  const spread = composite.spread;
-  const shown = composite.status !== 'withheld' && spread;
-  const shortSample = shortRankSample(composite.components);
-  const ready = `요소 ${composite.componentsReady}/${composite.componentsTotal} 반영`;
+// The side each ready component adds to the 심리 verdict, on the verdict's own rank lines (RULES.sentiment).
+export const SENTIMENT_SIDE_WORDS = Object.freeze({ fear: '공포 쪽', greed: '과열 쪽', middle: '가운데' });
+
+/**
+ * The 심리 verdict as its contributions: the same read the verdict is decided on (market-read.js sentimentReadOf — the
+ * composite's one-year ranks, counted, never averaged, D02), one row per component with the side it adds to the count.
+ * No weight and no score beyond the count the verdict already states ("공포 쪽 n/m").
+ */
+export function sentimentContributions(read) {
+  const composite = read?.composite;
+  if (!composite) return null;
+  const S = RULES.sentiment;
+  const sideOf = (row) => (row.status !== 'ok' || !Number.isFinite(row.score) ? null : row.score <= S.fearRankAtOrBelow ? 'fear' : row.score >= S.greedRankAtOrAbove ? 'greed' : 'middle');
+  const rows = composite.components.map((row) => Object.freeze({ id: row.id, label: row.label, score: row.status === 'ok' ? row.score : null, side: sideOf(row), status: row.status, text: componentText(row) }));
+  return Object.freeze({ shown: composite.status !== 'withheld', state: read.state, overheated: !!read.overheated, fear: read.fear.length, greed: read.greed.length, ready: read.ready.length,
+    total: composite.componentsTotal, asOf: composite.asOf, sample: shortRankSample(composite.components), rows: Object.freeze(rows) });
+}
+
+function compositeCard(read) {
+  const c = sentimentContributions(read);
+  const shown = !!c?.shown;
+  const ready = `요소 ${c?.ready ?? 0}/${c?.total ?? 0} 반영`;
+  const S = RULES.sentiment;
   return {
-    id: 'composite', title: '공포·탐욕 구성 요소 순위 (참고)',
-    value: shown ? `최저 ${spread.low.label} ${Math.round(spread.low.score)}, 최고 ${spread.high.label} ${Math.round(spread.high.score)}` : '—',
-    basis: composite.asOf ? `${shortDate(composite.asOf)}, ${ready}` : ready,
+    id: 'composite', title: '심리 판정 구성 요소',
+    value: shown ? `${SENTIMENT_SIDE_WORDS.fear} ${c.fear}/${c.ready} · ${SENTIMENT_SIDE_WORDS.greed} ${c.greed}/${c.ready}` : '—',
+    basis: c?.asOf ? `${shortDate(c.asOf)}, ${ready}` : ready,
     basisStatus: shown ? 'aligned' : 'missing',
-    state: shown && spread.gap >= SPREAD_WIDE_AT ? { label: '요소 간 차이 큼', tone: LEVEL_TONE } : null,
-    change: composite.components.map(componentText).join(', '),
-    components: composite.components.map((row) => [row.label, componentText(row).slice(row.label.length + 1)]),
+    state: shown ? { label: c.state === 'burden' ? '공포 쪽 쏠림' : c.overheated ? '과열 쪽 쏠림' : '한쪽 쏠림 없음', tone: LEVEL_TONE } : null,
+    change: shown ? c.rows.map((row) => (row.side ? `${row.text} ${SENTIMENT_SIDE_WORDS[row.side]}` : row.text)).join(', ') : '',
+    components: (c?.rows || []).map((row) => [row.label, `${row.text.slice(row.label.length + 1)}${row.side ? ` · ${SENTIMENT_SIDE_WORDS[row.side]}` : ''}`]),
+    contributions: shown ? c : null,
     // Every component is named, including the ones without data, so a partial set is not read as CNN's seven.
-    note: `${composite.componentsReady ?? 7}개 요소의 ${shortSample != null ? `최근 ${shortSample}거래일(짧은 요소 기준)` : '1년'} 백분위를 나란히 놓은 참고값으로, 공포·탐욕 지수 값과 다릅니다`,
-    rules: `요소마다 최근 1년(기록이 더 짧으면 있는 기간) 백분위로 바꾸며 높을수록 낙관 쪽입니다(높을수록 불안한 변동성·정크본드 같은 요소는 뒤집어 계산). 한 점수로 평균하거나 공포·탐욕 구간을 붙이지 않고, 계산되는 요소가 4개 미만이면 표시하지 않습니다. 최저·최고 요소의 차이가 ${SPREAD_WIDE_AT} 이상이면 '요소 간 차이 큼'입니다.`
+    note: `심리 판정이 세는 ${c?.total ?? 6}개 요소의 ${c?.sample != null ? `최근 ${c.sample}거래일` : '1년'} 백분위 — 공포·탐욕 지수 값과 다릅니다`,
+    rules: `요소마다 최근 1년(기록이 더 짧으면 있는 기간) 백분위로 바꾸며 높을수록 낙관 쪽입니다(높을수록 불안한 변동성·정크본드 같은 요소는 뒤집어 계산). 백분위 ${S.fearRankAtOrBelow} 이하는 ${SENTIMENT_SIDE_WORDS.fear}, ${S.greedRankAtOrAbove} 이상은 ${SENTIMENT_SIDE_WORDS.greed}으로 세고, 관측된 요소의 절반 넘게 ${SENTIMENT_SIDE_WORDS.fear}이면 심리 판정이 부담입니다. 가중치나 평균 점수는 만들지 않고, 계산되는 요소가 4개 미만이면 표시하지 않습니다.`
   };
 }
 
@@ -137,6 +155,9 @@ export function buildSentimentModel({ history = [], credit = {}, rates = {}, mac
   const ratio5 = pointChange(ratioSeries, 5, '', 2);
   const termWord = vol?.term ? { label: vol.term.label, tone: vol.term.tone } : null;
   const cards = [
+    // The 심리 verdict's own read (the same call the verdict makes), so the card and the chip cannot count differently; first,
+    // as the breakdown of the verdict the other cards stand beside.
+    compositeCard(sentimentReadOf(history, macroHistory)),
     { id: 'fg', title: '공포·탐욕 지수 (F&G)', value: shown.fg == null ? '—' : String(Math.round(shown.fg)), basis: alignmentLabel(alignments.fg), basisStatus: alignments.fg.status,
       state: shown.fg == null ? null : judged(fg, fgBand), series: fgSeries, refLines: [25, 50, 75], domain: [0, 100], format: (value) => value.toFixed(0),
       distance: shown.fg == null ? '' : fearGreedDistance(shown.fg),
@@ -163,15 +184,11 @@ export function buildSentimentModel({ history = [], credit = {}, rates = {}, mac
       // The three answers as one bar; 중립 is the rest of the 100%.
       parts: shown.bear == null || shown.bull == null ? null : [['강세', shown.bull], ['중립', Math.max(0, 100 - shown.bull - shown.bear)], ['약세', shown.bear]].map(([label, value]) => ({ label, value, text: `${value.toFixed(1)}%` })),
       note: '주간 발표 — 개인 투자자의 6개월 전망 설문 — 공포·탐욕 구간을 정하지 않고 장기 평균과의 차이로만 읽음' },
-    // Ranked through the board's shared close basis, like every other card.
-    compositeCard(computeCompositeFearGreed({
-      history: basis ? history.filter((row) => row?.date && row.date <= basis) : history,
-      macroHistory: basis && macroHistory?.series ? { ...macroHistory, series: Object.fromEntries(Object.entries(macroHistory.series).map(([key, value]) => [key, { ...value, observations: (value?.observations || []).filter((row) => String(Array.isArray(row) ? row[0] : row?.date) <= basis) }])) } : macroHistory
-    }))
   ];
   const mixed = cards.filter((card) => card.value !== '—' && card.basisStatus !== 'aligned').map((card) => card.title);
   // The tally: each measured card's short title, value and state word — no reading is built from them.
-  const tally = cards.filter((card) => card.value !== '—' && card.id !== 'composite').map((card) => {
+  const tally = cards.filter((card) => card.value !== '—').map((card) => {
+    if (card.id === 'composite') return `구성 요소 ${card.value}`;
     if (card.id === 'aaii') return `AAII ${card.value}${card.state === EXCLUDED ? ` ${EXCLUDED.label}` : card.bearGap != null ? `(장기 평균 대비 ${signedPp(card.bearGap)})` : ''}`;
     return `${card.title.replace(/ \(.*\)$/, '')} ${card.value}${card.state ? ` ${card.state.label}` : ''}`;
   });

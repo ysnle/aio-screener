@@ -50,11 +50,12 @@ export function eokText(value) {
   return abs >= 1e4 ? `${sign}${(abs / 1e4).toFixed(abs >= 1e5 ? 0 : 1)}조` : `${sign}${Math.round(abs).toLocaleString('en-US')}억`;
 }
 
+const USD_FORMATS = [];
 export function usdKoreanText(value, { precise = false } = {}) {
   const number = typeof value === 'number' ? value : value == null || value === '' ? NaN : Number(value);
   if (!Number.isFinite(number)) return '—';
   const abs = Math.abs(number);
-  const fmt = (n, digits) => Number(n.toFixed(digits)).toLocaleString('en-US', { maximumFractionDigits: digits });
+  const fmt = (n, digits) => (USD_FORMATS[digits] ||= new Intl.NumberFormat('en-US', { maximumFractionDigits: digits })).format(Number(n.toFixed(digits)));
   const body = precise
     ? (abs >= 1e8 ? `${fmt(abs / 1e8, 4)}억 달러` : abs >= 1e4 ? `${fmt(abs / 1e4, 2)}만 달러` : `${fmt(abs, 2)}달러`)
     : abs >= 1e12 ? `${fmt(abs / 1e12, 2)}조 달러` : abs >= 1e8 ? `${fmt(abs / 1e8, abs >= 1e10 ? 0 : 1)}억 달러` : abs >= 1e4 ? `${fmt(abs / 1e4, 0)}만 달러` : `${fmt(abs, 0)}달러`;

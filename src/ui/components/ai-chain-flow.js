@@ -7,9 +7,8 @@ import { el } from './dom.js';
 import { signedText } from '../../domain/shared/number.js';
 import { signedBar } from './signed-bar.js';
 import { frameHead, markFrame } from './section-frame.js';
-import { aiChainFlow, leaderFalls } from '../../domain/briefing/ai-chain-flow.js';
-import { fallBars } from './fall-bars.js';
-import { foldSummary, keepOpenFolds, kindFold, markFold } from './indicator-face.js';
+import { aiChainFlow } from '../../domain/briefing/ai-chain-flow.js';
+import { keepOpenFolds, kindFold } from './indicator-face.js';
 import { buildTwRevenueView, signedPct } from '../../domain/briefing/tw-monthly-revenue.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
@@ -23,6 +22,7 @@ import { FUNDING_CHAIN_WORDS as W } from '../../domain/content/funding-chain-wor
 import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
 import { aiMapRouteParams } from '../../domain/knowledge/ai-map.js';
 import { chainRowNode, fundingChainBlock, fundingChainFor } from './ai-funding-chain.js';
+import { AI_PROFIT_SHARE, aiProfitShareMethod, aiProfitShareSaid } from '../../domain/themes/ai-profit-share.js';
 
 // Rounded first, so a move under 0.05% reads 0.0% and is flat, never "+0.0%" or "-0.0%".
 const tenth = (value) => (value == null ? null : Math.round(value * 10) / 10 || 0);
@@ -125,34 +125,32 @@ function memberFold(doc, flow, tw) {
   return kindFold(doc, 'raw-table', '층별 종목과 대만 회사별 매출', body);
 }
 
+// The stack's profit-share baseline (ai-profit-share.js): one line and one stacked bar, a static dated estimate under the
+// card's live columns — where the stack's gross profit sat, so a layer's move reads against it.
+function profitShareBaseline(doc) {
+  const box = el(doc, 'div', null, 'ai-chain__share');
+  const line = el(doc, 'p', null, 'ai-chain__share-line');
+  line.append(el(doc, 'span', `총이익 몫 기준선 · ${AI_PROFIT_SHARE.asOfLabel} 추정`, 'ai-chain__share-title'), doc.createTextNode(` ${aiProfitShareSaid().text}`));
+  const bar = el(doc, 'div', null, 'ai-chain__share-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  for (const layer of AI_PROFIT_SHARE.layers) {
+    const part = el(doc, 'span', null, `ai-chain__share-part is-${layer.id}`);
+    part.style.width = `${layer.sharePct}%`;
+    bar.append(part);
+  }
+  box.append(line, bar);
+  return box;
+}
+
 function methodFold(doc) {
   const p = (text) => el(doc, 'p', text, 'ai-chain__member-list');
-  return kindFold(doc, 'method', '하락 판정과 층별 판정', [
+  return kindFold(doc, 'method', '하락 판정, 층별 판정, 이익 몫 기준선', [
     p(`어떤 하락인가: 대만 월매출과 빅테크 설비투자(최근 4분기)가 모두 1년 전보다 늘고 층의 절반 넘게 한 달 새 내렸는데 자금 사슬의 ${W.links.credit}·${W.links.rates} 고리 중 하나라도 ${W.states.tighter}이면 ${DRAWDOWN_WORDS.funding}, 둘 다 아니면 ${DRAWDOWN_WORDS.price}. 주문 숫자 하나라도 1년 전보다 줄면 자금과 관계없이 ${DRAWDOWN_WORDS.demand}.`),
     p('GPU 임대료는 조사값이라 이 판정에 넣지 않고 자금 사슬 장비 가격 고리에 날짜와 함께 둡니다.'),
     p(`주가 대 추정치: 종목마다 4주 상향 − 하향 건수가 ${CONSENSUS_NET_REVISION_FLOOR}건 이상이면 그 방향으로 세고, 층의 한 달 중앙값이 -${CONSENSUS_PRICE_MOVE_PCT}% 이하일 때 상향 종목이 많으면 ${AI_LAYER_WORDS.compression}, 하향 종목이 많으면 ${AI_LAYER_WORDS.damage}. 측정 종목이 ${AI_LAYER_RULES.minMeasured}개 미만이면 판정하지 않습니다.`),
-    p(`실적 대 기대: 최근 분기(층에서 가장 늦은 분기 끝과 ${AI_LAYER_RULES.sameCycleMonths}개월 안) 실적이 추정을 넘은 종목이 ${AI_LAYER_RULES.beatMajorityPct}%를 넘으면 ${AI_LAYER_WORDS.confirmed}, 넘지 못했는데 추정치 상향 종목이 많으면 ${AI_LAYER_WORDS.expected}. 그 분기를 아직 발표하지 않은 종목은 분모에서 뺍니다.`)
+    p(`실적 대 기대: 최근 분기(층에서 가장 늦은 분기 끝과 ${AI_LAYER_RULES.sameCycleMonths}개월 안) 실적이 추정을 넘은 종목이 ${AI_LAYER_RULES.beatMajorityPct}%를 넘으면 ${AI_LAYER_WORDS.confirmed}, 넘지 못했는데 추정치 상향 종목이 많으면 ${AI_LAYER_WORDS.expected}. 그 분기를 아직 발표하지 않은 종목은 분모에서 뺍니다.`),
+    p(aiProfitShareMethod())
   ]);
-}
-
-/** 테마와 섹터 › 요약 opens with the leaders against the rest: the line (leaderFalls) and its two bars above the rotation
- * read, the member counts in a fold. Hidden until both sides are measured on the screener's US close. */
-export function paintThemesLeaderFalls(doc, root) {
-  const read = doc?.getElementById('rrg-rotation-read');
-  if (!read) return null;
-  const session = root?.AIO_ARCH?.getScreenerState?.('metadata.factorSessionDateByMarket')?.US || null;
-  const falls = leaderFalls({ themes: root?.THEME_MAP || [], rows: root?.AIO_ARCH?.getScreenerState?.('rows') || [], session });
-  let host = doc.getElementById('themes-leader-falls');
-  if (!host) { host = el(doc, 'div', null, 'themes-leader-falls'); host.id = 'themes-leader-falls'; read.before(host); }
-  host.hidden = !falls;
-  if (!falls) { host.replaceChildren(); return null; }
-  const reopen = keepOpenFolds(host);
-  const fold = markFold(el(doc, 'details', null, 'themes-leader-falls__more'), 'method');
-  fold.append(foldSummary(doc, 'method', '두 묶음에 든 종목'),
-    el(doc, 'p', `주도 테마 미국 종목 ${falls.leaders.measured}/${falls.leaders.listed}개, 나머지 테마 미국 종목 ${falls.rest.measured}/${falls.rest.listed}개 (고점 기록이 있는 종목 / 묶음 전체)`, 'ai-chain__member-list'));
-  host.replaceChildren(el(doc, 'p', falls.said.text, 'briefing-read-headline v2-stock-lede'), fallBars(doc, falls.bars, `52주 종가 고점 대비 평균 하락, ${session ? `${monthDay(session)} 종가` : ''}`), fold);
-  reopen();
-  return falls;
 }
 
 /** 테마 › AI 공급망: the card in its static slot; null without the slot, the flow when painted. */
@@ -200,7 +198,7 @@ export function paintThemesAiChain(doc, root) {
   const atlasMap = el(doc, 'button', 'AI 지도 보기 → 산업 지도', 'flow-next-link daily-card-more ai-chain__map-link');
   atlasMap.type = 'button';
   atlasMap.addEventListener('click', () => navigateKnowledgeRoute({ root, page: 'atlas', params: aiMapRouteParams() }));
-  host.replaceChildren(head, ...(verdict ? [verdict] : []), grid, ...(layers.layers.length ? layerTable(doc, layers) : []), memberFold(doc, flow, tw), methodFold(doc), atlasMap);
+  host.replaceChildren(head, ...(verdict ? [verdict] : []), grid, ...(layers.layers.length ? layerTable(doc, layers) : []), profitShareBaseline(doc), memberFold(doc, flow, tw), methodFold(doc), atlasMap);
   reopen();
   host.hidden = false;
   return flow;

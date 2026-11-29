@@ -38,7 +38,26 @@ export default async function run({ load, fail }) {
   ok(['fcf-bridge', 'shares', 'runway'].every((id) => ids.includes(id)), `the card carries the bridge, dilution and runway rows: ${ids}`);
   ok(!rows.some((row) => row.name === '주식 수 변화 (1년)'), 'the one-year share row is gone');
   // The rows run in the chain's order: net income → operating cash → capital spending and free cash → dilution → runway.
-  const CHAIN_ORDER = ['cash-ratio', 'accrual', 'fcf-bridge', 'fcf-margin', 'shares', 'runway'];
+  const CHAIN_ORDER = ['cash-ratio', 'accrual', 'fcf-bridge', 'fcf-margin', 'shares', 'runway', 'rpo', 'depreciation', 'interest', 'goodwill'];
+
+  // The commitment layer (약정 층): facts and plain ratios on the latest filed year, no state word (no sourced threshold);
+  // a year not yet read with the four items is pending, an untagged item is named, never read as zero.
+  const { commitmentNote } = await load('src/domain/fundamental/earnings-quality.js');
+  const committed = (more) => ({ commitmentChain: true, remainingPerformanceObligation: null, interestExpense: null, goodwill: null, depreciationAmortization: null, ...more });
+  const layerYears = [year('2024-12-31', { operatingCashFlow: 200, capex: 100, ...committed({ remainingPerformanceObligation: 1000 }) }),
+    year('2025-12-31', { operatingCashFlow: 220, capex: 80, operatingIncome: 150, totalAssets: 4000, ...committed({ remainingPerformanceObligation: 1200, interestExpense: 30, goodwill: 1000, depreciationAmortization: 120 }) })];
+  const layer = chain.commitmentRead(layerYears, 'T');
+  const text = Object.fromEntries(layer.rows.map((row) => [row.id, row.value.text]));
+  ok(/연매출의 1\.2배, 전년 대비 \+20\.0%$/.test(text.rpo || ''), `v60.72 RPO ÷ annual revenue and its change on the adjacent year: ${text.rpo}`);
+  ok(/설비투자의 1\.50배$/.test(text.depreciation || '') && /이자보상 5\.0배$/.test(text.interest || '') && /총자산의 25%$/.test(text.goodwill || ''), `v60.72 D&A ÷ capex, operating income ÷ interest, goodwill ÷ total assets: ${JSON.stringify(text)}`);
+  ok(layer.rows.every((row) => !row.tone && !row.burden), 'v60.72 no commitment row carries a state tone');
+  ok(!chain.commitmentRead(layerYears, 'T', { insurer: true }).rows.some((row) => row.id === 'interest'), 'v60.72 an insurer has no interest-coverage row');
+  const untagged = chain.commitmentRead([{ ...layerYears[1], interestExpense: null }], 'T');
+  ok(!untagged.rows.some((row) => row.id === 'interest') && untagged.unreported.includes('이자비용') && /이자비용$/.test(commitmentNote(untagged)), `v60.72 an untagged item drops its row and is named once: ${commitmentNote(untagged)}`);
+  const pending = chain.commitmentRead([year('2025-12-31', { operatingCashFlow: 220, capex: 80 })], 'T');
+  ok(pending.state === 'pending' && commitmentNote(pending).endsWith('수집 대기'), `v60.72 a year not yet read with the four items is one 수집 대기 line: ${commitmentNote(pending)}`);
+  const layered = buildEarningsQuality({ symbol: 'T', history: layerYears }).rows.map((row) => row.id);
+  ok(layered.slice(-4).join() === 'rpo,depreciation,interest,goodwill', `v60.72 the commitment rows follow the chain on the card: ${layered}`);
   const ordered = ids.filter((id) => CHAIN_ORDER.includes(id));
   ok(ordered.join() === CHAIN_ORDER.filter((id) => ids.includes(id)).join() && ordered.length === ids.length, `v60.71 the 현금 사슬 rows follow the chain's order: ${ids}`);
   const { buildFiscalRead } = await load('src/domain/fundamental/fiscal-read.js');

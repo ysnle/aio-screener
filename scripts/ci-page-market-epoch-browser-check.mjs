@@ -105,7 +105,7 @@ try {
   const badStamps = report.stamps.filter((stamp) => stamp.revision !== report.audit.sharedRevision || !stamp.cutEnd || !stamp.epoch);
   if (badStamps.length) throw new Error(`page epoch stamp missing: ${JSON.stringify(badStamps)}`);
   // The S&P 500 card left the board (the index line is drawn beside breadth, not as its own card).
-  if (report.breadthHistory.cards !== 9 || !/AIO 미국 관찰 종목|S&P 500 구성 종목/.test(report.breadthHistory.text) || !/거래소·지수 공식 통계가 아닙니다/.test(report.breadthHistory.text) || /McClellan/.test(report.breadthHistory.text)) throw new Error(`breadth board lineage mismatch: ${JSON.stringify({ cards: report.breadthHistory.cards })}`);
+  if (report.breadthHistory.cards !== 11 || !/AIO 미국 관찰 종목|S&P 500 구성 종목/.test(report.breadthHistory.text) || !/거래소·지수 공식 통계가 아닙니다/.test(report.breadthHistory.text) || /McClellan/.test(report.breadthHistory.text)) throw new Error(`breadth board lineage mismatch: ${JSON.stringify({ cards: report.breadthHistory.cards })}`);
   console.log(JSON.stringify({
     ok: true,
     pageCount: pageIds.length,

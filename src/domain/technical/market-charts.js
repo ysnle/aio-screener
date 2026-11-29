@@ -14,7 +14,7 @@ import { TREND_PHASE_LABELS, bufferedTrend, trendKey } from './bands.js';
 import { rallyAttemptRead, leaderConfirmation, RALLY_INDEX_LABEL } from '../market/regime/rally-attempt.js';
 import { FOLLOW_THROUGH_WORDS } from '../content/rebound-words.js';
 import { RULES } from '../rules/thresholds.js';
-import { rsiWilder, fromYearHigh, extensionStateFor, weeklyCloses, weinsteinStage } from './definitions.js';
+import { rsiWilder, fromYearHigh, weeklyCloses, weinsteinStage } from './definitions.js';
 import { analyzeChart } from './chart-analysis.js';
 import { buildChartScenarios } from './chart-scenarios.js';
 import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
@@ -94,14 +94,14 @@ export function yearCloseRead(bars) {
  * the analysis slot read (trend-state.js trendOfBars); a Korean card, or a US card whose bars did not arrive, draws the
  * published closes, read position-only. `history` adds what only the index itself has — the S&P 500's distribution days
  * and breadth, the Nasdaq's rally attempt, and (on a card drawing the index's own closes) the double top and the six-month
- * low — as numbers in the raw table, never as a sentence. The verdict (lines, cells) is cardVerdict's; `leaders` is
+ * low — as numbers in the raw table, never as a sentence. The verdict (lines) is cardVerdict's; `leaders` is
  * the screener's breakout count on its session ({ asOf, breakouts, judged }) the Nasdaq card reads after a follow-through.
  * @param {{ bars: Array<{time:string, close:number, open?:number, high?:number, low?:number, volume?:number}>, field: string,
  *   label: string, symbol?: string|null, positionOnly?: boolean, history?: Array, breadth?: object|null, leaders?: object|null,
  *   money?: (value:number) => string }} input — `money` writes a bar price (a Korean stock in won); dollars by default
  * @returns {null | { field, label, symbol, source, asOf, close, trend, trendWord, tone, rsi, ma50, ma200, s50, s200,
- *   fromHigh, support, resistance, doubleTop, series, ma50Series, ma200Series, facts, numbers, extension, stage, scenarios,
- *   boundary, volume, bounce, rally, leaders, crash, confirmation, lines, cells, tags }}
+ *   fromHigh, support, resistance, doubleTop, series, ma50Series, ma200Series, facts, numbers, extension, overextension, stage,
+ *   scenarios, boundary, volume, bounce, rally, leaders, crash, confirmation, lines }}
  */
 export function barsChartReading({ bars, field, label, symbol = null, positionOnly = false, history = [], breadth = null, leaders = null, money: priceText = null } = {}) {
   const list = (Array.isArray(bars) ? bars : []).filter((bar) => Number.isFinite(bar?.close) && bar.close > 0);
@@ -152,7 +152,6 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
   };
 }
 
-const EXTENSION_WORDS = Object.freeze({ 'near-base': '기준선 부근', normal: '보통', extended: '확장', stretched: '크게 확장' });
 export const CARD_LINE_LABELS = Object.freeze({ place: '자리', confirm: '확인', invalid: '무효' });
 // A boundary state's side: a crossing up holds or is being tried; a crossing down, or a failed one, weighs.
 const BOUNDARY_TONE = Object.freeze({ attempt: 'up', accepted: 'up', 'false-break': 'up', failed: 'down', breakdown: 'down', flipped: 'down' });
@@ -166,12 +165,12 @@ const CROSS_SIDE = Object.freeze({ above: '직전 스윙 고점 위', below: '�
  * - confirm: the volume (distribution days, up/down-day volume), the 30-week stage, this index's row of the cross-index
  *   confirmation, and on the Nasdaq card the follow-through day and the leaders after it.
  * - invalid: one lower price — the slot's weakness price on a fund's bars, the nearest swing low on closes.
- * Each line is { key, label, head, tone, rows: [label, value][] }; a line with nothing to say is left out. `cells` is the
- * lines flattened to [label, value] rows (the AI packet reads them); the old state tags are notes of a line now, so `tags`
- * stays empty.
+ * Each line is { key, label, head, tone, rows: [label, value][] }; a line with nothing to say is left out. The AI packet
+ * (scripts/lib/screen-reading.mjs) reads the same lines in the same order.
  */
 function cardVerdict({ list, closes, field, positionOnly, history, leaders, money, away, trendWord, tone, support }) {
-  const analysis = positionOnly ? null : analyzeChart(list);
+  // An index card's 과열 line is the index's (overextension.js); a stock card's is the stock's.
+  const analysis = positionOnly ? null : analyzeChart(list, { subject: CHART_INDEXES.some(([key]) => key === field) ? 'index' : 'stock' });
   const usable = analysis?.available ? analysis : null;
   const scenarios = usable ? buildChartScenarios(usable) : null;
   const stage = weinsteinStage(weeklyCloses(list).map((row) => row.close));
@@ -183,7 +182,7 @@ function cardVerdict({ list, closes, field, positionOnly, history, leaders, mone
   const crash = field === 'ndx' ? crashDayEvents(sessionCloses(history, 'nasdaq')) : null;
   const confirmation = CONFIRM_INDEXES.some(([key]) => key === field) && history?.length ? crossConfirmation(history) : null;
   const crossRow = confirmation?.state ? confirmation.rows.find((row) => row.field === field) : null;
-  const multiple = usable?.adrFrom50 ?? null;
+  const over = usable?.overextension ?? null;
   const line = (key, head, rows, lineTone = 'neutral') => {
     const kept = rows.filter((row) => row && row[1] != null);
     return head || kept.length ? Object.freeze({ key, label: CARD_LINE_LABELS[key], head: head || null, tone: lineTone, rows: Object.freeze(kept) }) : null;
@@ -191,7 +190,7 @@ function cardVerdict({ list, closes, field, positionOnly, history, leaders, mone
   const place = line('place', boundary?.word || trendWord, [
     boundary ? ['경계선', `${money(boundary.line)}(${md(boundary.lineDate)} 스윙${boundary.role === 'resistance' ? ' 고점' : ' 저점'}), 교차 ${md(boundary.date)}`] : null,
     boundary ? ['이동평균', trendWord] : null,
-    ['50일선 대비 변동폭 배수', Number.isFinite(multiple) ? `${signedText(multiple, 1)}배 (${EXTENSION_WORDS[extensionStateFor(multiple)] || '아래'})` : null],
+    ['50일선 대비 변동폭 배수', over ? `${signedText(over.multiple, 1)}배 (${over.word}${over.hot ? `, ${over.hotAt}배 이상` : ''})` : null],
     bounce ? ['10일선 반등', `${bounce.word} ${md(bounce.date)} ${signed(bounce.gainPct)}`] : null,
     crash?.today ? [INDEX_READ_WORDS.crash, `${md(crash.today.date)} ${signed(crash.today.change)}`] : null
   ], boundary ? BOUNDARY_TONE[boundary.state] || 'neutral' : tone);
@@ -207,8 +206,7 @@ function cardVerdict({ list, closes, field, positionOnly, history, leaders, mone
   const lower = scenarios?.available ? { value: scenarios.support, basis: '아래 약화 가격' } : support ? { value: support.value, basis: `아래 스윙 저점 (${md(support.date)})` } : null;
   const invalid = lower ? line('invalid', away(lower.value), [['기준', lower.basis]], 'down') : null;
   const lines = Object.freeze([place, confirm, invalid].filter(Boolean));
-  const cells = lines.flatMap((row) => [row.head ? [row.label, row.head] : null, ...row.rows]).filter(Boolean);
-  return { extension: multiple, stage, scenarios, boundary, volume, bounce, rally, leaders: leaderRead, crash, confirmation: crossRow, lines, cells, tags: [] };
+  return { extension: over?.multiple ?? null, overextension: over, stage, scenarios, boundary, volume, bounce, rally, leaders: leaderRead, crash, confirmation: crossRow, lines };
 }
 
 /** One index's reading from its published closes (history.json), position-only. */

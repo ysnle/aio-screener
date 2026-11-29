@@ -40,7 +40,7 @@ import { enrichScreenerExtended } from './producer/screener-extended.mjs';
 import { writeMacroHistory, MACRO_CALENDAR_OUT, MACRO_HISTORY_OUT, writeMacroCalendar } from './producer/macro-history.mjs';
 import { translateHeadlines, isCleanKoreanTitle, genMarketAnalysis, applyMarketAnalysis } from './producer/market-narrative.mjs';
 import { collectAfterHours, nyParts as afterHoursNyParts } from './producer/after-hours.mjs';
-import { readPreviousPlanes, sourcePlanes, collectSourcePlanes } from './producer/source-planes.mjs';
+import { readPreviousPlanes, sourcePlanes, collectSourcePlanes, planeFresh } from './producer/source-planes.mjs';
 import { mergeMacroPlanes, buildMarketSurveys } from './producer/macro-merge.mjs';
 import { buildDomainReceipts } from './producer/receipts.mjs';
 import { buildCollectionMeta, applySnapshotCycleMeta } from './producer/run-meta.mjs';
@@ -93,13 +93,16 @@ async function main() {
   // This independent lane reuses the existing free delayed Yahoo path; it
   // publishes only derived rotation/returns, preserving P715 raw-price stripping.
   const rotationHistoryTask = collectRotationHistory({ fetchHistory, previous: previous?.rotationHistory, now: Date.parse(attemptedAt) });
-  // monthly/weekly/daily macro observations for the 거시 direction reads (independent lane).
-  const macroHistoryTask = writeMacroHistory(process.env.FRED_API_KEY).catch((error) => ({ written: false, reason: error?.message || String(error) }));
-  const macroCalendarTask = writeMacroCalendar(process.env.FRED_API_KEY).catch((error) => ({ written: false, reason: error?.message || String(error) }));
   // Every source plane runs concurrently under Promise.allSettled; a failed plane publishes its declared fallback.
   // The day ledger published by the previous run names the session's largest stock moves for the news plane's company searches.
   const marketDay = await readFile(`${REPO_ROOT}/public-data/market-day.json`, 'utf8').then((text) => JSON.parse(text)).catch(() => null);
-  const { values: planes } = await collectSourcePlanes(sourcePlanes({ prior, attemptedAt, blsReleaseSchedules, marketDay }));
+  const planesTask = collectSourcePlanes(sourcePlanes({ prior, attemptedAt, blsReleaseSchedules, marketDay }));
+  // monthly/weekly/daily macro observations for the 거시 direction reads (independent lane). The daily tenors end on the
+  // Treasury date the macro merge promotes, so the history lane takes the same fresh Treasury plane (v60.72).
+  const freshTreasury = planesTask.then(({ values }) => (planeFresh('treasury', values.treasury) ? values.treasury : null), () => null);
+  const macroHistoryTask = writeMacroHistory(process.env.FRED_API_KEY, { treasury: freshTreasury }).catch((error) => ({ written: false, reason: error?.message || String(error) }));
+  const macroCalendarTask = writeMacroCalendar(process.env.FRED_API_KEY).catch((error) => ({ written: false, reason: error?.message || String(error) }));
+  const { values: planes } = await planesTask;
   const { fred: macroRaw, fearGreed, news, bls, bea, treasury, fredHyOas, cryptoCrossCheck, aaii, fredDexkous } = planes;
   // Only a fresh collection carries the intraday slot; a fallback to the previous bundle publishes none.
   const newsIntraday = Array.isArray(news?.intraday) ? news.intraday : [];

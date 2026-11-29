@@ -1,25 +1,6 @@
 /* legacy-ui.css — classes for markup built in js/aio-ui.js (layout cleanup 2026-10-19) instead of inline style attributes.
    Inside .page an old inline 10/11/12/16px rendered 12/13/14/18px (index.html substring !important rules); the --fs-* tokens keep that size. */
 
-/* Portfolio technical risk (#pf-technical-risk in #page-portfolio) */
-#pf-technical-risk .lu-pf-empty { font-size: var(--fs-sm); color: var(--color-text-secondary); padding: 8px 0; }
-#pf-technical-risk .lu-pf-tr { border-top: 0.5px solid var(--white-a1); }
-#pf-technical-risk .lu-pf-tk { padding: 6px 4px; font-family: var(--font-mono); font-weight: 600; color: var(--color-text-primary); }
-#pf-technical-risk .lu-pf-r { padding: 6px 4px; text-align: right; font-family: var(--font-mono); }
-#pf-technical-risk .lu-pf-rb { padding: 6px 4px; text-align: right; font-family: var(--font-mono); font-weight: 600; }
-#pf-technical-risk .lu-pf-td { padding: 6px 4px; }
-#pf-technical-risk .lu-pf-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
-#pf-technical-risk .lu-pf-obs { margin-left: 8px; font-family: var(--font-mono); font-weight: 600; color: var(--color-text-primary); }
-#pf-technical-risk .lu-pf-note { font-size: var(--fs-xs); color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 8px; }
-#pf-technical-risk .lu-pf-scroll { overflow-x: auto; }
-#pf-technical-risk .lu-pf-tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-#pf-technical-risk .lu-pf-thr { color: var(--color-text-secondary); text-align: left; }
-#pf-technical-risk .lu-pf-th { padding: 4px; }
-
-#pf-technical-risk .lu-pf-th-r { text-align: right; }
-#pf-technical-risk .lu-pf-up { color: var(--color-data-up); }
-#pf-technical-risk .lu-pf-dn { color: var(--color-data-down); }
-
 /* Refresh progress layer — appended to <body>, outside .page, so no inline font-size substring rule applied. */
 #aio-refresh-progress-layer { position: fixed; right: 14px; top: 58px; z-index: 99998; width: min(360px, calc(100vw - 28px)); background: var(--surface-2,var(--green-12)); border: 1px solid var(--color-border,var(--gold-12)); border-radius: var(--radius-inner); box-shadow: 0 14px 34px var(--black-a5); padding: 10px 12px; color: var(--color-text-primary,var(--blue-3)); font-family: var(--font-sans,system-ui); }
 #aio-refresh-progress-layer .lu-rp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
