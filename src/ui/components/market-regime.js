@@ -6,7 +6,7 @@ import { principleLink } from './principle-link.js';
 import { AXIS_REASON_LABEL, alignInput, buildCloseSeries, hyObservation, isUsable, priceChecks, sessionPointBack } from '../../domain/briefing/market-read.js';
 import { koreaIndexParts, requestRegimeMacroHistory, summaryLine } from './home-regime.js';
 import { previousRegime } from '../../domain/briefing/daily-diff.js';
-import { consumeResearchHandoff } from '../../app/research-handoff.js';
+import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { regimeFlow } from '../../domain/market/story/page-flow.js';
 import { renderNextSteps, openRouteSection } from './page-flow.js';

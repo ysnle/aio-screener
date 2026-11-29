@@ -6,7 +6,7 @@
 // Reads the guide stage of the shared interpretation.
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { ALL_LESSONS, LESSON_KINDS } from '../../domain/guide/lessons.js';
-import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { el } from './dom.js';
 import { kindFold } from './indicator-face.js';
 import { refreshScenarioArtifacts } from './macro-crossroads.js';

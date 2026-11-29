@@ -2,7 +2,7 @@
 // portfolio vault path (root._aioPortfolioTrades: same PIN encryption and backup as holdings and the account ledger);
 // the numbers come from src/domain/portfolio/trade-journal.js. The form is built once per page mount so a live-quote
 // re-render never wipes what the reader is typing; only the summary, mirrors and list are redrawn.
-import { consumeResearchHandoff } from '../../app/research-handoff.js';
+import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { TRADE_REASONS, TRADE_MOODS, TRADE_NOTE_MAX, normalizeJournal, normalizeTrade, normalizeRules, realizeTrades, journalReview, rulesMirror } from '../../domain/portfolio/trade-journal.js';
 import { signedText } from '../../domain/shared/number.js';
 

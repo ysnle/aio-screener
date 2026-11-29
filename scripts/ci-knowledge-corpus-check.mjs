@@ -437,7 +437,7 @@ if (failures.length) process.exit(1);
 ['learning-state', async () => {
 
 const { default: assert } = await import('node:assert/strict');
-const { knowledgeTargetHash, navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, serializeKnowledgeRouteState } = await import('../src/app/knowledge-route-state.js');
+const { knowledgeTargetHash, navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, serializeKnowledgeRouteState } = await import('../src/ui/navigation/knowledge-route-state.js');
 const { createLearningState } = await import('../src/domain/knowledge/learning-state.js');
 
 const location = { href: 'https://aio-screener.local/?mode=graph&node=compute&path=ai&step=2#principles', pathname: '/', search: '?mode=graph&node=compute&path=ai&step=2', hash: '#principles' };
@@ -449,7 +449,7 @@ const serialized = serializeKnowledgeRouteState(location, { mode: 'tree', node: 
 // A research page's selection lives in its own hash query; an old ?mode=…#route link is read once and moved.
 assert.equal(serialized, '/#principles?mode=tree&node=ai-era&step=0&lesson=A1', 'v60.28 knowledge route state lives in the hash query (1)');
 {
-  const { knowledgeRouteHref } = await import('../src/app/knowledge-route-state.js');
+  const { knowledgeRouteHref } = await import('../src/ui/navigation/knowledge-route-state.js');
   const atlasOld = { href: 'https://aio-screener.local/?mode=taxonomy&node=cloud-hyperscaler&domain=domain-cloud-platform&view=domain#atlas', pathname: '/', search: '?mode=taxonomy&node=cloud-hyperscaler&domain=domain-cloud-platform&view=domain', hash: '#atlas' };
   assert.equal(parseKnowledgeRouteState(atlasOld).node, 'cloud-hyperscaler', 'an old ?mode=…#atlas link still opens its node', 'v60.28 knowledge route state lives in the hash query (2)');
   assert.equal(serializeKnowledgeRouteState(atlasOld, { mode: 'taxonomy', node: 'cloud-hyperscaler', domain: 'domain-cloud-platform', view: 'domain' }, { page: 'atlas' }), '/#atlas?mode=taxonomy&node=cloud-hyperscaler&domain=domain-cloud-platform&view=domain', 'atlas state moves out of location.search', 'v60.28 knowledge route state lives in the hash query (3)');

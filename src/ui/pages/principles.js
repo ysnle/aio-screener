@@ -1,8 +1,8 @@
 import { renderConceptsPage } from '../knowledge/concepts-view.js';
-import { createResourceBag } from '../../app/lifecycle.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
 import { createKnowledgeCapabilityBatchLoader } from '../knowledge/capability-loader.js';
-import { navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../../app/knowledge-route-state.js';
-import { createAppKnowledgeLearningState } from '../../app/knowledge-learning-state.js';
+import { navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../navigation/knowledge-route-state.js';
+import { createAppKnowledgeLearningState } from '../../data/knowledge/learning-state-store.js';
 import { createCurrentObservationBlock, validateCurrentObservationsArtifact } from '../knowledge/current-observations.js';
 import { createKnowledgeLearningControls } from '../knowledge/learning-controls.js';
 import { createReferenceCurriculum } from '../knowledge/reference-curriculum.js';

@@ -1,4 +1,4 @@
-import { parseKnowledgeTargetContext } from '../../app/knowledge-route-state.js';
+import { parseKnowledgeTargetContext } from '../navigation/knowledge-route-state.js';
 
 // Research documents link 227 times into analysis screens, but only four pages read what the reader came
 // to check. Any page can call this on mount: it shows "what you came here to check" and a way back, or removes the

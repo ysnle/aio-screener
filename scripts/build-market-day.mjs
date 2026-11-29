@@ -13,6 +13,7 @@ import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { loadThemeMaps } from './build-scenario-state.mjs';
 import { buildMarketDay } from '../src/domain/market/day/facts.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
+import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // the ledger reads plain rows
 import { HEADLINE_TRANSLATION_MAX, headlineStyle, isCleanKoreanTitle, isFaithfulKoreanTitle } from './producer/market-narrative.mjs';
 import { requestWorkersAiTranslation } from './lib/ai-shared-analysis.mjs';
 import { detectNarratives, narrativeDayLog, publishedNarratives } from '../src/domain/narrative/narratives.js';
@@ -28,7 +29,7 @@ export function marketDayInputs(read = readJson, root = ROOT) {
   const themeMaps = loadThemeMaps(root);
   return {
     history: readHistoryRows(historyRaw),
-    screener: read('screener.json'), universe: read('screener-universe.json')?.universe || [],
+    screener: expandScreenerArtifact(read('screener.json')), universe: read('screener-universe.json')?.universe || [],
     news: [...(data.news || []), ...(data.newsIntraday || [])], signals: telegram?.signals || [], channels: telegram?.sourceCatalog || [], telegramDigest: telegram,
     calendar: read('earnings-calendar.json'), briefs: read('event-briefs.json'), macroHistory: read('macro-history.json'),
     macroCalendar: read('macro-calendar.json'), themes: themeMaps.usThemes, krThemeMap: themeMaps.krThemeMap, indexWeights: read('sp500-weights.json')?.rows || []

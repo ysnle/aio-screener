@@ -133,7 +133,7 @@ import { VERTICAL_SLICE_CONTRACTS, auditVerticalSliceContracts, getVerticalSlice
 import { PAGE_DATA_TIMELINE_CONTRACTS, auditPageDataTimelines, evaluatePageDataTimeline } from '../data/contracts/page-timeline.js';
 import { CAPABILITY_MANIFEST_VERSION, getCapability, getCapabilityManifest, auditCapabilityClaims } from '../domain/content/capability-manifest.js';
 import { classifyAIConduct, buildScopedConductFallback, getAIConductPolicy } from '../ai/policy/conduct.js';
-import { coalesceMicrotask, createDeferredTaskQueue } from './lifecycle.js';
+import { coalesceMicrotask, createDeferredTaskQueue } from '../platform/lifecycle.js';
 import { renderPageSources } from '../ui/components/page-sources.js';
 import { syncHomeQuoteRow } from '../ui/components/home-kpi-trend.js';
 import { SUPPLIED_MATERIAL_CLAIM_IDS } from '../domain/research/reference-index.js';

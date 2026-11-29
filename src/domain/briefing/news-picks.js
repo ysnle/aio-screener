@@ -7,7 +7,6 @@ import { issuerNameMentioned } from '../news/stories.js';
 import { COMPANY_NICKNAMES } from '../instruments/nicknames.js';
 import { marketOfSymbol } from '../market/session/session-time.js';
 import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
-import { afterClose } from './day-account.js';
 import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
 
 // The important list — the highest-scored story per topic inside the window (moved here
@@ -153,7 +152,7 @@ const WINDOWS = new Map();
 
 /**
  * The window a session's move can be explained in, for that market: from the previous session's close to the next
- * session's open. A report after this session's close did not cause the move (day-account.js afterClose); it can only
+ * session's open. A report after this session's close did not cause the move (publishedAfterClose); it can only
  * be a recap. For a date the calendar does not cover the span is a fixed day and a half.
  */
 export function sessionNewsWindow(session, market = 'US') {
@@ -180,6 +179,19 @@ export function sessionNewsWindow(session, market = 'US') {
  * the move's own name (the company, a group's leader, the thread's lead stock) is the caller's link. Returns null, or
  * { recap } — true for a report after the close (a recap; one before the close is preferred as the cause).
  */
+const STAMPS = new Map();
+const localStamp = (at, timeZone) => {
+  if (!STAMPS.has(timeZone)) STAMPS.set(timeZone, new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' }));
+  const ms = Date.parse(at);
+  return Number.isFinite(ms) ? STAMPS.get(timeZone).format(ms) : '';
+};
+/** Whether a report stamped `at` was published after the `date` session of `market` closed, on that market's own clock. */
+export function publishedAfterClose(at, date, market = 'US') {
+  const session = date ? resolveMarketCalendarSession({ market: market === 'KR' ? 'KR' : 'US', date }) : null;
+  const stamp = session?.close ? localStamp(at, session.timezone) : '';
+  return !!stamp && stamp > `${date} ${session.close}`;
+}
+
 export function reportAboutMove(report, { session, market = 'US', change = null } = {}) {
   const span = sessionNewsWindow(session, market);
   const ms = Date.parse(report?.at || '');
@@ -187,7 +199,7 @@ export function reportAboutMove(report, { session, market = 'US', change = null 
   const text = `${report.title || ''} ${report.titleKo || ''}`;
   const up = UP_WORDS.test(text); const down = DOWN_WORDS.test(text);
   if (up === down) return null;
-  const recap = afterClose(report, { date: String(session).slice(0, 10), subjects: [market === 'KR' ? '005930.KS' : 'SPY'] });
+  const recap = publishedAfterClose(report.at, String(session).slice(0, 10), market);
   const sign = Math.sign(finite(change) ?? 0);
   if (sign ? (sign > 0) !== up : recap) return null;
   return { recap };
@@ -206,7 +218,6 @@ export function headlineForCompany({ symbol, name = '', move = null, aliases = [
   const market = marketOfSymbol(sym);
   const span = matcher ? sessionNewsWindow(session, market) : null;
   if (!span) return null;
-  const seed = { date: String(session).slice(0, 10), subjects: [sym] };
   const inside = (ms) => Number.isFinite(ms) && ms > span.start && ms <= span.end;
   const change = finite(move);
   const rank = (hit) => [Number.isFinite(finite(hit.row?.tier)) ? finite(hit.row.tier) : 9, -(finite(hit.row?.score) || 0), Number(hit.recap), hit.publishedMs];
@@ -225,7 +236,7 @@ export function headlineForCompany({ symbol, name = '', move = null, aliases = [
   for (const row of Array.isArray(telegram) ? telegram : []) {
     const ms = stampOf(row);
     const tickers = (Array.isArray(row?.tickers) ? row.tickers : []).map((tag) => String(tag).replace(/^\$/, '').toUpperCase());
-    if (!inside(ms) || !tickers.includes(sym) || afterClose({ at: new Date(ms).toISOString() }, seed)) continue;
+    if (!inside(ms) || !tickers.includes(sym) || publishedAfterClose(new Date(ms).toISOString(), String(session).slice(0, 10), market)) continue;
     // A channel post shows only the fact the producer extracted from it about this company (a target-price action, a
     // quarter against estimates), in the app's own sentence; its text is never copied here.
     const text = channelLineFor(sym, row, signals);

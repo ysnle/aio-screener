@@ -1,6 +1,6 @@
 // The page is the lifecycle; the RRG view, the sector board and the theme detail live in src/ui/pages/themes/.
-import { createResourceBag } from '../../app/lifecycle.js';
-import { consumeResearchHandoff } from '../../app/research-handoff.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
+import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { renderThemeStrength } from '../components/theme-strength.js';

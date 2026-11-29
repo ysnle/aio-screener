@@ -1,8 +1,8 @@
-import { createResourceBag } from '../../app/lifecycle.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
 import { createEvidenceRegistry } from '../../domain/knowledge/evidence.js';
 import { createKnowledgeCapabilityBatchLoader } from '../knowledge/capability-loader.js';
-import { navigateKnowledgeRoute, navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../../app/knowledge-route-state.js';
-import { createAppKnowledgeLearningState } from '../../app/knowledge-learning-state.js';
+import { navigateKnowledgeRoute, navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../navigation/knowledge-route-state.js';
+import { createAppKnowledgeLearningState } from '../../data/knowledge/learning-state-store.js';
 import { validateCurrentObservationsArtifact } from '../knowledge/current-observations.js';
 import { createKnowledgeLearningControls } from '../knowledge/learning-controls.js';
 import { BIGTECH_CASHFLOW, COMPANY_PROFILE_INDEX, artifactFamilyUrl, artifactFetcher, artifactUrl, loadArtifact, loadArtifactUrl } from '../../data/artifact-registry.js';

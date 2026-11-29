@@ -100,7 +100,7 @@ check('P1310/R655/QA-DATA-52 knowledge candidate workflow is read-only, exact-ch
     && knowledgeCandidateSource.includes("'src/ui/pages/principles.js'")
     && knowledgeCandidateSource.includes("'src/ui/pages/atlas.js'")
     && knowledgeCandidateSource.includes("'src/ui/knowledge/learning-controls.js'")
-    && knowledgeCandidateSource.includes("'src/app/knowledge-route-state.js'")
+    && knowledgeCandidateSource.includes("'src/ui/navigation/knowledge-route-state.js'")
     && knowledgeCandidateSource.includes("'scripts/lib/atomic-write.mjs'")
     && knowledgeCandidateSource.includes("'scripts/lib/13f-semantic-hash.mjs'")
     && /actions\/checkout@[0-9a-f]{40}/.test(knowledgeCandidateSource)

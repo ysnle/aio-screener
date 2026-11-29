@@ -1,4 +1,4 @@
-import { createResourceBag, createChartRegistry, coalesceMicrotask } from '../../app/lifecycle.js';
+import { createResourceBag, createChartRegistry, coalesceMicrotask } from '../../platform/lifecycle.js';
 import { renderSentimentBoard } from '../components/sentiment-board.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { subscribeToSlice } from '../../state/memoize.js';

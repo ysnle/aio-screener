@@ -5,7 +5,7 @@
 // both the same card part (market-candles.js, each card read from the bars it draws), and 종목 분석, the slot alone
 // (2026-11-20: under both card views it made each over 10,000px tall on a phone). The page's search, a card or a row
 // opens its symbol there.
-import { createResourceBag } from '../../app/lifecycle.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
 import { refreshSharedArtifact, screenerRowsState } from '../../data/shared-artifacts.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { chartsConclusion, chartsHeaderBasis, confirmationLine, coreStockRows, indexChartReadings, stockGroupLabels, stockTableSessionBehind } from '../../domain/technical/market-charts.js';

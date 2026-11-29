@@ -1,7 +1,7 @@
 // Screener page lifecycle: state that outlives a visit, the mount, the render pass and event dispatch. The controllers
 // (filters, views, workbench, inspector, validation, quotes) each own their nodes and actions; this file only wires them.
-import { createResourceBag } from '../../../app/lifecycle.js';
-import { consumeResearchHandoff } from '../../../app/research-handoff.js';
+import { createResourceBag } from '../../../platform/lifecycle.js';
+import { consumeResearchHandoff } from '../../navigation/research-handoff.js';
 import { createSuppliedMaterialBridge } from '../../knowledge/supplied-material-bridge.js';
 import { renderKnowledgeArrival } from '../../components/knowledge-arrival.js';
 import { subscribeToSlices } from '../../../state/memoize.js';

@@ -1,4 +1,4 @@
-import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { INDICATOR_NOTES } from '../../domain/content/indicator-notes.js';
 
 // The one line a market screen's 계산 방법 fold ends with: the indicator's principle note in the research library

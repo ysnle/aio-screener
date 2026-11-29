@@ -5,14 +5,13 @@
 // prices — and a fact belongs to one story only, in materiality order. What moved hard with nothing linked to it is kept
 // apart as unexplained; what is still ahead is a dated list. Nothing is scored here: rank and materiality are the ledger's.
 import { usThenKorea, marketOfSymbol } from '../market/session/session-time.js';
-import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
 import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
 import { CLAIM_WORDS, claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
 import { RULES } from '../rules/thresholds.js';
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { readIndexLongrun } from '../market/indices/long-run.js';
-import { reportAboutMove } from './news-picks.js';
+import { publishedAfterClose, reportAboutMove } from './news-picks.js';
 import { unattributedHeadlines } from '../market/day/day-cause.js';
 // Every figure, date and judgement word of the account is printed from a claim (src/domain/shared/claim.js), so the
 // replay gate (scripts/ci-sentence-claim-replay-check.mjs) can check each word against the ledger it came from.
@@ -91,17 +90,9 @@ const byMateriality = (a, b) => (RANK_ORDER[a.rank] ?? 9) - (RANK_ORDER[b.rank] 
 // A report whose own words point the other way from the move ("... Move Higher" under a -2.8% day) is an older story.
 // A report published after the session that made the move closed did not cause it. It stays only as a recap: its own
 // words must state the move's direction (an insider filing or a new story posted after the close is left out).
-const STAMPS = new Map();
-const localStamp = (at, timeZone) => {
-  if (!STAMPS.has(timeZone)) STAMPS.set(timeZone, new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' }));
-  const ms = Date.parse(at);
-  return Number.isFinite(ms) ? STAMPS.get(timeZone).format(ms) : '';
-};
 export const afterClose = (fact, seed) => {
   const kr = seed?.kind === 'price' ? FAMILY_OF.get(seed.asset)?.id === 'kr' : marketOfSymbol(seed?.subjects?.[0] || seed?.members?.[0]) === 'KR';
-  const session = seed?.date ? resolveMarketCalendarSession({ market: kr ? 'KR' : 'US', date: seed.date }) : null;
-  const stamp = session?.close ? localStamp(fact.at, session.timezone) : '';
-  return !!stamp && stamp > `${seed.date} ${session.close}`;
+  return publishedAfterClose(fact.at, seed?.date, kr ? 'KR' : 'US');
 };
 export const agrees = (fact, change, seed = null) => {
   const text = `${fact.title || ''} ${fact.titleKo || ''}`;

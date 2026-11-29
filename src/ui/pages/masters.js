@@ -1,13 +1,13 @@
 import { STYLE_FRAMES, groupManagersByStyle } from '../../domain/masters/style-frames.js';
 import { thirteenFCurrentness } from '../../domain/masters/filing-deadline.js';
 import { renderManagersPage } from '../knowledge/managers-view.js';
-import { createResourceBag } from '../../app/lifecycle.js';
-import { navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../../app/knowledge-route-state.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
+import { navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../navigation/knowledge-route-state.js';
 import { artifactUrl, loadArtifactUrl } from '../../data/artifact-registry.js';
 import { valueScaleReviewsOf, withholdSuspectValues, withholdManagerValues, managersUnderScaleReview, describeValueScaleReview } from '../../domain/masters/value-scale.js';
 import { applySafeExternalLink } from '../knowledge/safe-external-link.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
-import { consumeResearchHandoff } from '../../app/research-handoff.js';
+import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { MASTER_REGISTRY, buildManagerRegistry, managerListView, deriveCoverageSummary, formatReportedValue, formatCompactUsd, formatScale, formatPercent, summarizeLatestChange, formatQuarterLabel } from '../../domain/masters/holdings-format.js';
 export { displayActionOf, isPartialAmendmentPeriod } from '../../domain/masters/holdings-format.js'; // Same page exports as before
 import { VIEW_LABELS, viewOf, element, button, createMetric, ensureMastersExtraStyle, createSecurityLookup, PLAIN_LOOKUP, tickerChip, createChangeSummary, createOwnershipEvents, fullManagersLabel, createTopHoldingTable, createChangeLedger, createFullHoldingsView, createRowPreviewView, createSectorView, createReferenceSectorView, createQuarterView, createIssuerAggregateView, createFilingArtifact, createPrinciplesView, createInvestorCompareView, createTopWeightBars } from './masters-views.js';

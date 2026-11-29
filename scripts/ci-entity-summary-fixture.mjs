@@ -9,7 +9,7 @@ await runSections('entity-summary-fixture', [
 // first-summary public history, identity, quote basis, race/cancellation and signed-return regression.
 const { default: assert } = await import('node:assert/strict');
 const { readFile } = await import('node:fs/promises');
-const { normalizeSummaryChart, createSummaryHydrator } = await import('../src/domain/entity/summary-hydration.js');
+const { normalizeSummaryChart, createSummaryHydrator } = await import('../src/data/entity-summary.js');
 const { businessProfileFor } = await import('../src/domain/entity/business-profiles.js');
 
 const nowMs = Date.parse('2026-10-09T18:00:00Z');

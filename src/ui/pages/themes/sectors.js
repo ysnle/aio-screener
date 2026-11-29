@@ -17,7 +17,7 @@ import { buildSectorEvidence, evidenceHead } from '../../../domain/themes/sector
 import { evidenceMethodText, evidenceTable, extremesTrack } from '../../components/evidence-table.js';
 import { el } from '../../components/dom.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../../data/consensus-estimates.js';
-import { dirColor, screenerRowMap } from './shared.js';
+import { EVIDENCE_TAB, dirColor, screenerRowMap } from './shared.js';
 import { QUADRANTS, readingOf, zoneKey, activeView, viewItems, shortSession, krCloseSession, writeSectorCardChip } from './rrg.js';
 import { SECTOR_PERIODS, rankSectorPeriod, sectorPeriodMode, themeDefinitionOf, themeItemLabel, usCloseSession } from '../../../data/selectors/theme-flow.js';
 import { memberRoleParts, memberTable } from './detail.js';
@@ -106,9 +106,6 @@ export function renderKrThemeArtifact({ documentRef, root, store }) {
   syncKrLiveBlocks(documentRef, root); // v58.75
 }
 
-// The first tab and the default: the evidence beside price for the 11 sectors in one table (domain/themes/sector-evidence.js),
-// then the periods. It reads the 11 sectors only, so it is disabled in the other scopes (the periods then lead).
-export const EVIDENCE_TAB = Object.freeze(['evidence', '근거']);
 // The period tabs replace the static 1일·1주 pair (index.html #sector-perf-tabs) with native buttons.
 export function ensureSectorPeriodTabs(documentRef, root, store, route, mode, { evidenceReady = false } = {}) {
   const group = documentRef?.getElementById('sector-perf-tabs');

@@ -180,7 +180,7 @@ function check(name, ok, detail) {
   const weekly = [...Array.from({ length: 40 }, (_, i) => 100 + i), 128, 124, 122, 121];
   const w = weinsteinStage(weekly);
   check('v59.59 a close under a still-rising 30-week line is a stage-2 pullback, not stage 3', w?.stage === 2 && w.pullback === true && w.slope > 0, w);
-  const { sepNeutral } = await load('src/domain/macro/taylor-rule.js');
+  const { sepNeutral } = await load('src/domain/macro/macro-read.js');
   const { buildMacroRead } = await load('src/domain/macro/macro-read.js');
   const mh = { schemaVersion: 'macro-history.v1', series: { sepLongRunFedFunds: { observations: [[new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10), 3.2]] } } };
   const policy = buildMacroRead({ macro: { fedTargetUpper: 6, fedTargetLower: 5.75, corePce: 2.5 }, macroHistory: mh }).axes.find((axis) => axis.id === 'policy');

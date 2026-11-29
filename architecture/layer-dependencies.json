@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "layer-dependencies.v1",
+  "owner": "architecture/adr-0004-layer-dependency-contract.md",
+  "gate": "scripts/ci-architecture-contract-check.mjs (scripts/lib/src-import-graph.mjs)",
+  "note": "What each src/ layer may import besides itself. An entry is a layer, a path prefix inside one, or \"*\". Exceptions are exact edges with a reason; the gate also fails on an exception that no longer exists, so the list only shrinks. No static import cycle is allowed anywhere in src/.",
+  "layers": {
+    "platform": [],
+    "domain": ["data/contracts"],
+    "state": ["domain"],
+    "storage": ["domain", "platform"],
+    "data": ["domain", "platform"],
+    "ai": ["domain", "data", "state"],
+    "ui": ["domain", "data", "state", "platform"],
+    "legacy": ["domain", "data"],
+    "app": ["*"]
+  },
+  "exceptions": [
+    { "from": "src/ui/navigation/knowledge-route-state.js", "to": "src/app/routes.js", "reason": "The route id list is generated at src/app/routes.js (scripts/generate-route-registry.mjs) and named by 23 gates; it is vocabulary, not composition." },
+    { "from": "src/ui/chat/panel.js", "to": "src/app/chat-globals.js", "reason": "The classic chat panel installs its own window helpers before its first statement; it leaves with the panel's decomposition (architecture/decomposition-hotspots.json)." },
+    { "from": "src/ui/chat/panel.js", "to": "src/ai/intent/question-cues.js", "reason": "AI surface: the panel is the chat's own screen." },
+    { "from": "src/ui/components/ai-answer-visuals.js", "to": "src/ai/response/answer-visual-choice.js", "reason": "AI surface: draws the visual the answer chose." },
+    { "from": "src/ui/components/ai-profile.js", "to": "src/ai/session/user-profile.js", "reason": "AI surface: the reader's profile card edits the chat's own stores." },
+    { "from": "src/ui/components/ai-profile.js", "to": "src/ai/session/usage-learning.js", "reason": "AI surface: the reader's profile card edits the chat's own stores." },
+    { "from": "src/ui/components/ai-profile.js", "to": "src/ai/session/reader-notes.js", "reason": "AI surface: the reader's profile card edits the chat's own stores." },
+    { "from": "src/ui/components/ai-profile.js", "to": "src/ai/session/earlier-turns.js", "reason": "AI surface: the reader's profile card edits the chat's own stores." },
+    { "from": "src/ui/components/chat-run-status.js", "to": "src/ai/session/run-progress.js", "reason": "AI surface: the waiting line of a chat run." },
+    { "from": "src/ui/components/chat-run-status.js", "to": "src/ai/session/pending-turn.js", "reason": "AI surface: the waiting line of a chat run." },
+    { "from": "src/ui/components/chat-sessions.js", "to": "src/ai/session/chat-sessions.js", "reason": "AI surface: the session list of the chat." },
+    { "from": "src/ui/components/subject-reading.js", "to": "src/ai/reading/subject-reading.js", "reason": "AI surface: the per-subject reading card runs and shows the reading." },
+    { "from": "src/ui/components/subject-reading.js", "to": "src/ai/reading/reading-core.js", "reason": "AI surface: the per-subject reading card runs and shows the reading." },
+    { "from": "src/ui/components/subject-reading.js", "to": "src/storage/subject-readings.js", "reason": "AI surface: the reading card keeps its own readings; the store is injected nowhere else." }
+  ]
+}

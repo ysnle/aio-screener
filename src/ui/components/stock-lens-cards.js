@@ -5,7 +5,7 @@
 // same data (window._aioStockLensFor).
 // Readings come from src/domain/fundamental/stock-lens.js. Loaded with the entity route (never the boot set).
 import { shortDate } from '../../domain/content/date-labels.js';
-import { setResearchHandoff } from '../../app/research-handoff.js';
+import { setResearchHandoff } from '../navigation/research-handoff.js';
 import { el } from './dom.js';
 import { kindFold } from './indicator-face.js';
 import { readRowNumber } from '../../data/contracts/screener.js';

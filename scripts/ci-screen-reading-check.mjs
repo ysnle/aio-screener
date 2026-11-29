@@ -13,7 +13,7 @@ import { estimateAiCostUsd } from '../src/domain/briefing/event-briefs.js';
 import { interpretationFromArtifacts } from './lib/market-interpretation-inputs.mjs';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { serverScreenReading } from '../src/data/server-screen-readings.js';
-import { readingLimitsOf } from '../src/ai/reading/reading-limits.js';
+import { readingLimitsOf } from '../src/domain/ai/reading-limits.js';
 import { renderScreenReading } from '../src/ui/components/screen-reading.js';
 import { SUBJECT_READING_KINDS, buildSubjectPacket, buildSubjectPrompt, validateSubjectReading } from '../src/ai/reading/subject-reading.js';
 import { writeSubjectReading } from '../src/ui/components/subject-reading.js';

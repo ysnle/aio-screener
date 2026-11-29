@@ -1,4 +1,4 @@
-import { createResourceBag, createChartRegistry } from '../../app/lifecycle.js';
+import { createResourceBag, createChartRegistry } from '../../platform/lifecycle.js';
 import { renderBreadthBoard } from '../components/breadth-board.js';
 import { renderMacroBoard, renderRatesFxBoard } from '../components/macro-board.js';
 import { renderScreenReading } from '../components/screen-reading.js';

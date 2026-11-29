@@ -1,4 +1,4 @@
-import { createResourceBag } from '../../app/lifecycle.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
 import { organizeGuideChapters } from '../components/guide-chapters.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { MACRO_SIGNAL_RULES } from '../../domain/macro/macro-signals.js';

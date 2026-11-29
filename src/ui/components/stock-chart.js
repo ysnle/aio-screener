@@ -18,7 +18,7 @@ import { renderTrendStrip } from './stock-chart-mtf.js';
 import { buildChartLayers } from '../../domain/technical/chart-layers.js';
 import { strategySection } from './stock-chart-strategies.js';
 import { chartReadCards, chartStructureRows } from '../../domain/technical/chart-read.js';
-import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { rsiWilder, smaLast } from '../../domain/technical/definitions.js';
 import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { signedText } from '../../domain/shared/number.js';

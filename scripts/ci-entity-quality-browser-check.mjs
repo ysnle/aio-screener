@@ -15,7 +15,7 @@ const out = resolve(root, '_artifacts/entity-quality-20261012');
 const sourceVersion = JSON.parse(readFileSync(resolve(root,'version.json'),'utf8')).version;
 const sourceFiles = ['index.html','src/ui/pages/entity.js','src/ui/pages/screener.js','src/ui/pages/analysis.js',
   'src/ui/components/stock-chart.js','src/ui/components/company-overview.js','src/ui/components/fiscal-read.js',
-  'src/domain/entity/summary-hydration.js','src/domain/screener/market-scope.js','src/domain/screener/factor-ranks.js',
+  'src/data/entity-summary.js','src/domain/screener/market-scope.js','src/domain/screener/factor-ranks.js',
   'src/data/providers/screener.js','src/domain/fundamental/fiscal-read.js','src/domain/technical/chart-scenarios.js'];
 const sourceHashes = Object.fromEntries(sourceFiles.map(file=>[file,createHash('sha256').update(readFileSync(resolve(root,file))).digest('hex')]));
 const failures = [], observations = [], executedCases = [];

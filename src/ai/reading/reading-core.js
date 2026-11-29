@@ -5,7 +5,7 @@
 //
 // Browser-safe and pure: no node: imports, no DOM, no clock.
 import { printedValueAgrees, signAgrees } from '../../domain/shared/figure-agreement.js';
-import { READING_LIMITS, readingLimitsOf } from './reading-limits.js';
+import { READING_LIMITS, readingLimitsOf } from '../../domain/ai/reading-limits.js';
 
 export const READING_MAX_CHARS = READING_LIMITS.chars; // two blocks of 130–230 characters with room for a long proper name
 export const READING_MIN_CHARS = 60;

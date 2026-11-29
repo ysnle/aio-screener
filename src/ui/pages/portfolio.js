@@ -1,4 +1,4 @@
-import { createResourceBag } from '../../app/lifecycle.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
 import { screenerRowsState, refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { MACRO_HISTORY, MARKET_DAY } from '../../data/artifact-registry.js';
 import { selectPortfolioState } from '../../state/selectors/portfolio.js';

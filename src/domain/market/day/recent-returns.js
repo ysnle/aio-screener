@@ -10,7 +10,6 @@ import { finiteNumber } from '../../shared/number.js';
 import { isIsoDay } from '../../shared/session-date.js';
 import { listingMarketOfSymbol } from '../session/session-time.js';
 import { median } from '../../themes/theme-medians.js';
-import { expandScreenerArtifact } from '../../../data/screener-extended.js';
 
 const SESSIONS = RULES.recentReturns.sessions;
 const round2 = (value) => Math.round(value * 100) / 100;
@@ -78,13 +77,14 @@ export function recentReturnSymbols({ themes = [], krThemeMap = {}, data = {} } 
 
 /**
  * The ledger block for the symbols the story can name (recentReturnSymbols of `themes` / `krThemeMap`). Null — the
- * ledger omits it — when the screener publishes no returns. Reads the screener through expandScreenerArtifact: in the
- * row-defaults encoding a factorSessionDate most rows share lives in the defaults, not on the row.
+ * ledger omits it — when the screener publishes no returns. `screener` is the plain artifact: the reader of the file
+ * expands the row-defaults encoding (data/screener-extended.js expandScreenerArtifact), where a factorSessionDate most
+ * rows share lives in the defaults, not on the row.
  */
 export function recentReturnsLedger(screener, { themes = [], krThemeMap = {} } = {}) {
   const dates = screener?.retDatesByMarket;
   if (!dates || typeof dates !== 'object' || recentReturnDatesErrors(dates).length) return null;
-  const data = expandScreenerArtifact(screener)?.data || {};
+  const data = screener?.data || {};
   const rows = {};
   for (const sym of recentReturnSymbols({ themes, krThemeMap, data })) {
     const row = data[sym];

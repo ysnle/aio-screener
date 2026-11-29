@@ -5,8 +5,8 @@
 import { CONCEPT_CORE } from '../../domain/knowledge/concept-core.js';
 import { loadKnowledgeIndex, searchKnowledgeIndex } from './knowledge-search.js';
 import { createStorageGateway } from '../../platform/storage.js';
-import { createAppKnowledgeLearningState } from '../../app/knowledge-learning-state.js';
-import { knowledgeRouteHref, knowledgeRouteParams, navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { createAppKnowledgeLearningState } from '../../data/knowledge/learning-state-store.js';
+import { knowledgeRouteHref, knowledgeRouteParams, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { SCENARIO_STATE } from '../../data/artifact-registry.js';
 import { bindCombobox } from '../behaviors/listbox.js';

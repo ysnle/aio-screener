@@ -4,8 +4,7 @@
 // u* = CBO's natural rate of unemployment (FRED NROU, quarterly). r* (the neutral real rate) is an assumption, not an
 // observation, so the reader picks 0.5% or 1.0% and the model also returns the rule across both. The result is a reference
 // point the policy rate is compared with — it never says what the Fed should or will do.
-import { seriesOf, yoySeries } from './macro-read.js';
-import { policyPricing } from './macro-read.js';
+import { policyPricing, sepNeutral, seriesOf, yoySeries, TAYLOR_INFLATION_TARGET } from './macro-read.js';
 
 // The default r* is no longer a fixed pick but the FOMC's own dated estimate — the Summary of Economic
 // Projections' longer-run federal funds rate median (FRED FEDTARMDLR, one observation per SEP release) minus the 2% inflation
@@ -13,9 +12,6 @@ import { policyPricing } from './macro-read.js';
 // the rule falls back to 0.5% and says so.
 export const TAYLOR_R_STAR_OPTIONS = Object.freeze([0.5, 1.0]);
 export const TAYLOR_R_STAR_SEP = 'sep';
-// SEP is published four times a year (Mar/Jun/Sep/Dec); a median older than ~4 months means a release was missed.
-export const TAYLOR_SEP_MAX_AGE_DAYS = 120;
-export const TAYLOR_INFLATION_TARGET = 2;
 export const OKUN_COEFFICIENT = 2;
 const NEAR_PP = 0.25; // within one usual 25bp step the policy rate reads as "near" the rule
 // Round-2 review: inputs from different periods describe no single moment. PCE lags UNRATE by one month and NROU is
@@ -34,19 +30,6 @@ function ruleRate(rStar, inflation, gap) {
  * @param {number|string} [input.rStar] 'sep' / omitted (FOMC SEP longer-run median − 2%), or one of TAYLOR_R_STAR_OPTIONS
  * @param {number} [input.nowMs] clock for the SEP age check
  */
-export function sepNeutral(macroHistory, nowMs = Date.now()) {
-  const row = seriesOf(macroHistory, 'sepLongRunFedFunds').at(-1) || null;
-  if (!row || !(row.value > 0 && row.value < 10)) return null;
-  const ageDays = (nowMs - Date.parse(`${row.date}T00:00:00Z`)) / 86400000;
-  return {
-    date: row.date,
-    longRun: row.value,
-    rStar: Math.round((row.value - TAYLOR_INFLATION_TARGET) * 1000) / 1000,
-    old: Number.isFinite(ageDays) && ageDays > TAYLOR_SEP_MAX_AGE_DAYS,
-    stale: macroHistory?.series?.sepLongRunFedFunds?.stale === true
-  };
-}
-
 export function taylorRule({ macroHistory = null, macro = null, rStar = null, nowMs = Date.now() } = {}) {
   const sep = sepNeutral(macroHistory, nowMs);
   // No explicit choice (or 'sep') → the SEP-implied r* when collected, else the first fixed option.

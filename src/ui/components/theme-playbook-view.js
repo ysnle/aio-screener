@@ -52,13 +52,13 @@ import { refreshScenarioArtifacts, showCrossroadsSection } from './macro-crossro
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { themePlaybookForRoot } from './theme-playbook.js';
 import { themeMembersFor } from '../../data/selectors/theme-flow.js';
-import { setResearchHandoff } from '../../app/research-handoff.js';
+import { setResearchHandoff } from '../navigation/research-handoff.js';
 import { el } from './dom.js';
 import { SECTOR_ETF_LABELS } from '../../domain/market/interpretation/concepts.js';
 import { closeChipText, frameHead, markFrame, setAsOf } from './section-frame.js';
 import { openThemeDetail } from '../navigation/theme-detail.js';
 import { NOTE_TITLES, researchForTheme } from '../../domain/knowledge/theme-research-links.js';
-import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { withDirectionParticle } from '../../domain/content/korean-particle.js';
 import { themeCriteria, memberRoles, roleExamples, themeScenarioSplit, criteriaCellText, compareCriteria } from '../../domain/scenarios/theme-criteria.js';

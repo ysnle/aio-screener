@@ -59,7 +59,7 @@ export function renderTickerYearLine(doc, host, { root, symbol, money, live = nu
   host.hidden = true;
   host.replaceChildren();
   if (!sym) return;
-  // The loader shares one request per symbol with the header's summary (summary-hydration.js).
+  // The loader shares one request per symbol with the header's summary (data/entity-summary.js).
   loadCompletedDailyBars(root, sym).catch(() => ({ bars: [], payload: null })).then(({ bars, payload }) => {
     if (drawn.get(host) !== view) return;
     const read = yearCloseRead(bars);

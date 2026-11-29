@@ -13,7 +13,7 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { NARRATIVE_BY_ID } from '../../domain/narrative/narratives.js';
 import { MARKET_DAY, SCENARIO_OUTCOMES } from '../../data/artifact-registry.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
-import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { openCrossroadsBranch } from './macro-crossroads.js';
 import { pickList } from './pick-list.js';
 

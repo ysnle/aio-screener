@@ -1,4 +1,4 @@
-import { isRouteId } from './routes.js';
+import { isRouteId } from '../../app/routes.js';
 
 // map and layer: 산업 지도 › AI 지도 (#atlas?mode=aimap&map=capital&node=NVDA, src/domain/knowledge/ai-map.js).
 const ROUTE_KEYS = Object.freeze(['mode', 'node', 'path', 'step', 'chapter', 'lesson', 'domain', 'topic', 'guide', 'criticality', 'manager', 'period', 'view', 'map', 'layer']);

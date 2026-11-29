@@ -19,7 +19,7 @@ import { AI_LAYER_RULES, AI_LAYER_WORDS, aiLayerRead } from '../../domain/themes
 import { capexPace, hyperscalerQuarters } from '../../domain/themes/ai-capex-quarters.js';
 import { CONSENSUS_NET_REVISION_FLOOR, CONSENSUS_PRICE_MOVE_PCT } from '../../domain/fundamental/consensus-read.js';
 import { FUNDING_CHAIN_WORDS as W } from '../../domain/content/funding-chain-words.js';
-import { navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { aiMapRouteParams } from '../../domain/knowledge/ai-map.js';
 import { chainRowNode, fundingChainBlock, fundingChainFor } from './ai-funding-chain.js';
 import { AI_PROFIT_SHARE, aiProfitShareMethod, aiProfitShareSaid } from '../../domain/themes/ai-profit-share.js';

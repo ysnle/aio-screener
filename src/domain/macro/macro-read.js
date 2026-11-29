@@ -14,8 +14,6 @@ import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
 import { inflationDirection, oilDivergence, policyCycle, MACRO_SIGNAL_RULES } from './macro-signals.js';
 import { peopleText, signedText, readNumber as finite } from '../shared/number.js';
-// The neutral real rate on the 정책 axis is the Taylor rule's own SEP-derived r* (an import cycle used only at call time).
-import { sepNeutral } from './taylor-rule.js';
 import { fedTargetRange } from './fed-target-range.js';
 import { AXIS_LABELS, STATE_LABELS, axisNames } from '../market/interpretation/concepts.js';
 
@@ -69,6 +67,26 @@ function monthLabel(date) {
 export function seriesOf(macroHistory, field) {
   const rows = macroHistory?.series?.[field]?.observations;
   return Array.isArray(rows) ? rows.map(([date, value]) => ({ date, value: finite(value) })).filter((row) => row.value != null) : [];
+}
+
+// SEP is published four times a year (Mar/Jun/Sep/Dec); a median older than ~4 months means a release was missed.
+export const TAYLOR_SEP_MAX_AGE_DAYS = 120;
+export const TAYLOR_INFLATION_TARGET = 2;
+/**
+ * The FOMC's own neutral rate: the Summary of Economic Projections' longer-run federal funds median (one observation per
+ * release) and the real rate it implies (minus the 2% target). The 정책 axis and the Taylor rule (taylor-rule.js) read it.
+ */
+export function sepNeutral(macroHistory, nowMs = Date.now()) {
+  const row = seriesOf(macroHistory, 'sepLongRunFedFunds').at(-1) || null;
+  if (!row || !(row.value > 0 && row.value < 10)) return null;
+  const ageDays = (nowMs - Date.parse(`${row.date}T00:00:00Z`)) / 86400000;
+  return {
+    date: row.date,
+    longRun: row.value,
+    rStar: Math.round((row.value - TAYLOR_INFLATION_TARGET) * 1000) / 1000,
+    old: Number.isFinite(ageDays) && ageDays > TAYLOR_SEP_MAX_AGE_DAYS,
+    stale: macroHistory?.series?.sepLongRunFedFunds?.stale === true
+  };
 }
 
 function monthsBack(series, date, months) {

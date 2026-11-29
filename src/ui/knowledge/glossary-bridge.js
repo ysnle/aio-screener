@@ -6,7 +6,7 @@
 //     search moved to the command search; loadKnowledgeSearch / openKnowledgeResult (below) are what it reads, with
 //     public-data/knowledge/search-index.json and the ranker (knowledge-search.js) loaded on its first query.
 import { CONCEPT_CORE } from '../../domain/knowledge/concept-core.js';
-import { knowledgeRouteHref, navigateKnowledgeRoute } from '../../app/knowledge-route-state.js';
+import { knowledgeRouteHref, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { SCREEN_TERM_MARKED } from '../../domain/knowledge/screen-term-marked.js';
 import { CONCEPT_SURFACES, SCREEN_TERMS, SCREEN_ROUTE_LABELS, screenRoutesFor } from '../../domain/knowledge/concept-surfaces.js';
 

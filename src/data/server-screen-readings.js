@@ -3,7 +3,7 @@
 // admits one screen's reading only when the producer verified it, its text is within the face's size and its basis is a
 // close date. Anything else is no reading: the screen shows its facts alone.
 import { isIsoDay } from '../domain/shared/session-date.js';
-import { readingLimitsOf } from '../ai/reading/reading-limits.js';
+import { readingLimitsOf } from '../domain/ai/reading-limits.js';
 import { stripPublisherAttribution } from '../domain/content/publisher-attribution.js';
 
 export const SCREEN_READING_SCHEMA = 'screen-readings.v1';

@@ -1,5 +1,5 @@
 import { ROUTE_IDS, isRouteId } from './routes.js';
-import { createResourceBag } from './lifecycle.js';
+import { createResourceBag } from '../platform/lifecycle.js';
 import { getVerticalSliceContract } from './vertical-slices.js';
 import { setStockSubject } from '../ui/navigation/route-hubs.js';
 import { legacyThemeDetailTarget } from '../ui/navigation/theme-detail.js';

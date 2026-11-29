@@ -45,10 +45,28 @@ const forbiddenByLayer = {
   ai: [/\bfetch\s*\(/, /localStorage|sessionStorage|indexedDB/]
 };
 // v58.64 (architecture audit M2): AI context once imported its market models from UI components, tying the AI load graph
-// to screen code. Models live below the UI; ai, domain and data never import from src/ui.
-const UI_IMPORT = /(?:from\s*|import\s*\(\s*)['"][^'"]*\/ui\//;
-for (const layer of ['ai', 'domain', 'data']) {
-  forbiddenByLayer[layer] = [...(forbiddenByLayer[layer] || []), UI_IMPORT];
+// to screen code. v60.73: that rule is one row of the layer table (architecture/layer-dependencies.json) read from the
+// real import graph — which layer may import which, exact exceptions that only shrink, and no static import cycle.
+{
+  const { srcImportGraph, layerViolations, staticCycles } = await import('./lib/src-import-graph.mjs');
+  const rules = JSON.parse(read('architecture/layer-dependencies.json'));
+  const graph = srcImportGraph(root);
+  const { violations, stale } = layerViolations(graph, rules);
+  if (violations.length) fail(`v60.73 src layer rule (architecture/layer-dependencies.json): ${violations.join('; ')}`);
+  if (stale.length) fail(`v60.73 layer exception no longer exists — remove it from architecture/layer-dependencies.json: ${stale.join('; ')}`);
+  const cycles = staticCycles(graph);
+  if (cycles.length) fail(`v60.73 static import cycle in src/: ${cycles.map((cycle) => cycle.join(' <-> ')).join('; ')}`);
+  // The rule fails on what it removed: a domain file importing a loader, a ui file importing the composition root, a cycle.
+  const probe = (files, sources) => srcImportGraph(root, { files, read: (rel) => sources[rel] || '' });
+  const bad = layerViolations(probe(['src/domain/a.js', 'src/data/loader.js', 'src/data/contracts/x.js', 'src/ui/b.js', 'src/app/bootstrap.js'], {
+    'src/domain/a.js': "import { x } from '../data/loader.js';\nimport { y } from '../data/contracts/x.js';",
+    'src/ui/b.js': "const m = await import('../app/bootstrap.js');"
+  }), { layers: rules.layers, exceptions: [{ from: 'src/ui/gone.js', to: 'src/app/bootstrap.js' }] });
+  if (bad.violations.join('|') !== 'src/domain/a.js -> src/data/loader.js|src/ui/b.js -> src/app/bootstrap.js' || bad.stale.length !== 1) fail(`v60.73 layer rule negative control: ${JSON.stringify(bad)}`);
+  const loop = staticCycles(probe(['src/domain/a.js', 'src/domain/b.js', 'src/domain/c.js'], {
+    'src/domain/a.js': "import './b.js';", 'src/domain/b.js': "import './c.js';", 'src/domain/c.js': "import './a.js';\nconst lazy = () => import('./b.js');"
+  }));
+  if (loop.length !== 1 || loop[0].length !== 3) fail(`v60.73 cycle rule negative control: ${JSON.stringify(loop)}`);
 }
 for (const [layer, patterns] of Object.entries(forbiddenByLayer)) {
   const dir = path.join(root, 'src', layer);

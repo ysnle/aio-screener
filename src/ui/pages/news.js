@@ -1,5 +1,5 @@
-import { createResourceBag } from '../../app/lifecycle.js';
-import { consumeResearchHandoff } from '../../app/research-handoff.js';
+import { createResourceBag } from '../../platform/lifecycle.js';
+import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { renderBriefingRead } from '../components/briefing-read.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 import { crossroadsForRoot } from '../components/macro-crossroads.js';
