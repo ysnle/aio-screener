@@ -4399,14 +4399,7 @@ window.AIO.getChatHistoryPolicy = function() {
   try { enabled = localStorage.getItem('aio_chat_history_enabled') === '1'; } catch(_) {}
   return { version: _AIO_AI_SECURITY_VERSION, enabled: enabled, optInRequired: true, storage: enabled ? 'localStorage-redacted' : 'off', retentionDays: 30, maxEntries: 50, transcripts: { key: 'aio_chat_sessions_v1', storage: enabled ? 'localStorage-full-text' : 'off', retention: 'until-deleted', maxSessions: 40, pinEncrypted: false, sentToAI: 'recent-turns-on-continue' } }; // The full-text conversations are a separate store from the redacted summary
 };
-window.AIO.setChatHistoryEnabled = function(enabled) {
-  try {
-    localStorage.setItem('aio_chat_history_enabled', enabled === true ? '1' : '0');
-    if (enabled !== true) { localStorage.removeItem('aio_chat_history'); localStorage.removeItem('aio_chat_sessions_v1'); localStorage.removeItem('aio_chat_active_session'); }
-  } catch(_) {}
-  var policy = window.AIO.getChatHistoryPolicy();
-  return Object.assign({}, policy, { cleared: enabled !== true });
-};
+// Turning saving on or off is src/app/compatibility-globals.js (the one consent writer, ai/session/chat-sessions.js).
 function _aioRedactChatHistoryText(value, maxLength, portfolioContext) {
   var text = _aioAIUntrustedNormalize(value || '', maxLength).text.replace(/<[^>]+>/g, '');
   text = text

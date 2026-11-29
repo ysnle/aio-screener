@@ -62,6 +62,7 @@ import { takeBootPrefetch } from '../data/boot-prefetch.js';
 import { applyServerMacro } from '../data/server-macro.js';
 import { verifyServerMarketAnalysis } from '../data/server-market-analysis.js';
 import { routeLabel } from '../ui/navigation/route-hubs.js';
+import { setConsent as setChatConsent } from '../ai/session/chat-sessions.js';
 
 export function installCompatibilityGlobals(root = globalThis) {
   root._aioRouteLabel = routeLabel; // Screen names for src/ui/chat/panel.js, from ROUTE_HUBS
@@ -149,6 +150,11 @@ export function installCompatibilityGlobals(root = globalThis) {
   // quotes itself; the factor date stays here, beside the screener state it reads.
   window.AIO = window.AIO || {};
   window.AIO.screenerFactorAsOf = screenerFactorAsOf;
+  // The one consent writer (chat-sessions.js): turning saving off removes every stored conversation and reader note.
+  window.AIO.setChatHistoryEnabled = (enabled) => {
+    try { setChatConsent(window.localStorage, enabled === true); } catch (_) { /* denied browser storage */ }
+    return { ...window.AIO.getChatHistoryPolicy?.(), cleared: enabled !== true };
+  };
   window.AIO.describeSharedConnection = describeSharedConnection;
   window._aioOpenFeedback = () => import('../ui/components/feedback-form.js').then((m) => m.openFeedbackDialog({ documentRef: document, windowRef: window, version: typeof APP_VERSION === 'string' ? APP_VERSION : '' })).catch(() => null); // roadmap 12
   window.AIO.formatSecResearchEvidence = formatSecResearchEvidence;
