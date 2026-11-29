@@ -9,6 +9,7 @@ import { swingPoints } from './price-levels.js';
 import { buildVolumeByPrice, profilePosition } from './chart-scenarios.js';
 import { RULES } from '../rules/thresholds.js';
 import { trendStateSeries } from './trend-state.js';
+import { maOrder, MA_ORDER_WORD } from './ma-order.js';
 
 export const CHART_LAYERS_VERSION = 'chart-layers.v1';
 
@@ -208,12 +209,8 @@ export function volumeAverageSeries(bars, period = typeof bars?.[0]?.time === 'n
   return { values: out, period };
 }
 
-const ORDER_WORD = Object.freeze({ up: '정배열', down: '역배열', mixed: '혼조' });
-function orderOf(values) {
-  if (values.some((value) => !isNum(value))) return null;
-  const steps = values.slice(1).map((value, index) => values[index] - value);
-  return steps.every((step) => step > 0) ? 'up' : steps.every((step) => step < 0) ? 'down' : 'mixed';
-}
+const ORDER_WORD = MA_ORDER_WORD;
+const orderOf = maOrder;
 
 /**
  * Moving-average alignment on the last bar: short = 5 > 10 > 20 (정배열) or 5 < 10 < 20 (역배열), mid/long =

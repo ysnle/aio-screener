@@ -95,6 +95,14 @@ export function mean(values) {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+/** Median of a list the caller has already filtered to numbers (the input is not reordered); null for an empty list. */
+export function median(values) {
+  if (!Array.isArray(values) || !values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 /**
  * Standard deviation. Population (÷ n) by default; `sample: true` divides by n − 1 (returns, test statistics).
  * null when there are too few values (none, or one for a sample deviation).

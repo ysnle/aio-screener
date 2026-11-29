@@ -6,6 +6,7 @@
 import { finiteFact, isPriorAnnualPeriod } from './period.js';
 import { financialKind } from './financial-kind.js';
 import { claim, say, periodId } from '../shared/claim.js';
+import { median } from '../shared/number.js';
 const finite = finiteFact;
 // The filer fact each metric is (scripts/lib/claim-facts.mjs filerFacts).
 const PEER_BASIS = Object.freeze({ growth: 'revenueGrowth', margin: 'margin', fcfMargin: 'fcfMargin', roe: 'roeAvg' });
@@ -41,12 +42,6 @@ export function fiscalMetrics(series = []) {
   };
 }
 
-const median = (values) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  if (!sorted.length) return null;
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
 
 // Share of peers the company is above (ties count half), 0–100.
 const percentileAmong = (value, values) => {

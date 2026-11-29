@@ -8,13 +8,8 @@
 // Detection runs in the producer (scripts/build-masters-runtime-artifacts.mjs) over every manager's full row store and
 // is published as managers[].verification.valueScaleReview in holdings-summary.json; the page reads that status
 // (valueScaleReviewsOf). A truncated sample of rows has too few same-security peers to flag every filer.
-import { readNumber as finite } from '../shared/number.js';
+import { readNumber as finite, median } from '../shared/number.js';
 
-const median = (values) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
 
 const comparable = (row) => row && row.shareType === 'SH' && !row.putCall && finite(row.value) > 0 && finite(row.shares) > 0;
 const periodOf = (row, fallback = null) => row?.reportPeriod || fallback || null;

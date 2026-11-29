@@ -4,13 +4,12 @@
 // support the reading names; leaving the latest two weeks out named an older low as the lowest while a newer, lower one stood), and a double top — two closing highs within 6% of each other at least 20 sessions apart
 // with the close now at (within 3%) or below the lowest close between them (the neck). No level is written by hand and no ETF price is inferred from
 // an index.
-import { signedText } from '../../shared/number.js';
+import { signedText, mean } from '../../shared/number.js';
 import { withTopicParticle } from '../../content/korean-particle.js';
 import { buildCloseSeries } from '../session/close-series.js';
 
 export const LEVEL_FIELDS = Object.freeze([['ndx', '나스닥100'], ['soxx', '반도체(SOXX)'], ['spx', 'S&P 500']]);
 
-const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const pct = (value, base) => (value / base - 1) * 100;
 
 /**

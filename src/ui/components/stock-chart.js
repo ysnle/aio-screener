@@ -1,7 +1,8 @@
 // 종목 차트 — candles with the evidence drawn on the price (Lightweight Charts, Apache-2.0,
 // already loaded by the shell) and an evidence panel with a setup state. No composite grade.
 import { TEMPLATE_LABEL, analyzeChart, benchmarkFieldFor, chartReading } from '../../domain/technical/chart-analysis.js';
-import { buildCloseSeries, maOrder } from '../../domain/briefing/market-read.js';
+import { buildCloseSeries } from '../../domain/briefing/market-read.js';
+import { maOrder, MA_ORDER_WORD } from '../../domain/technical/ma-order.js';
 import { readMarketRegime } from '../../data/selectors/interpretation.js';
 import { emptyState } from './empty-state.js';
 import { buildChartScenarios, buildVolumeByPrice } from '../../domain/technical/chart-scenarios.js';
@@ -524,7 +525,7 @@ export function intervalBars(payload, spec) {
 export function intervalStructure(bars) {
   const closes = bars.map((bar) => bar.close);
   const last = (n) => smaLast(closes, n);
-  const order = (values) => ({ up: '정배열', down: '역배열', mixed: '혼조' })[maOrder(values)] ?? null;
+  const order = (values) => MA_ORDER_WORD[maOrder(values)] ?? null;
   return { short: order([closes.at(-1), last(5), last(10), last(20)]), long: order([last(20), last(50), last(100), last(200)]) };
 }
 

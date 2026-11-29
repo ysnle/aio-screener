@@ -11,7 +11,7 @@
 //
 // The prior-year norm comes from the SEC fiscal history; the screener producer publishes it per row as
 // marginPriorFyMedian / marginPriorFyYears from priorFiscalMarginNorm. P/E and margin go through the screener row contract.
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, median } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 
 export const PEAK_MARGIN_MULTIPLE = 2;
@@ -22,11 +22,6 @@ export const PEAK_MARGIN_MAX_PRIOR_YEARS = 5;
 const PRIOR_YEAR_MIN_GAP_DAYS = 330;
 const DAY_MS = 86_400_000;
 
-function median(values) {
-  const sorted = values.slice().sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
 
 /**
  * The company's own margin norm: the median net margin (%) of up to five fiscal years that end at least 330 days before

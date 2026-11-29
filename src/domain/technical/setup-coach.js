@@ -6,7 +6,7 @@
 import { RULES } from '../rules/thresholds.js';
 import { detectContractions, isBreakoutDay } from './definitions.js';
 import { boundaryState } from './index-read.js';
-import { signedText } from '../shared/number.js';
+import { signedText, median } from '../shared/number.js';
 
 const TECH = RULES.technical;
 const pct = (value, digits = 1) => signedText(value, digits, '%');
@@ -171,7 +171,6 @@ export function pastBreakouts(analysis, { horizon = 20 } = {}) {
   }
   const baseline = [];
   for (let i = 0; i + horizon < bars.length; i += horizon) baseline.push((closes[i + horizon] / closes[i] - 1) * 100);
-  const median = (list) => { const s = [...list].sort((a, b) => a - b); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
   const share = (list, test) => (list.length ? list.filter(test).length / list.length : null);
   const enough = cases.length >= PAST_SETUP_MIN;
   return {

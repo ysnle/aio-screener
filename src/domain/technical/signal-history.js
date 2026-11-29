@@ -1,4 +1,4 @@
-import { signedText } from '../shared/number.js';
+import { signedText, median } from '../shared/number.js';
 // The chart marks power gaps, volatility squeezes and 8-day EMA reclaims/losses as if
 // their meaning were known. A desk asks first what followed the same signal before. This reads, on the stock's own
 // loaded history, each past occurrence's next SIGNAL_HORIZON sessions: the return and, when a benchmark is loaded, the
@@ -9,11 +9,6 @@ export const SIGNAL_HORIZON = 21;
 export const SIGNAL_MIN_COUNT = 5;
 export const SIGNAL_KINDS = Object.freeze({ 'power-gap': '거래량 동반 갭 상승', squeeze: '변동성 압축', 'ema8-reclaim': '8일 EMA 회복', 'ema8-lost': '8일 EMA 이탈' });
 
-const median = (values) => {
-  const list = [...values].sort((a, b) => a - b);
-  const mid = list.length >> 1;
-  return list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2;
-};
 
 export function signalHistory({ events = [], closes = [], rsLine = [], horizon = SIGNAL_HORIZON } = {}) {
   const out = {};

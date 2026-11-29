@@ -1,8 +1,8 @@
 // Read of the forward candidate record (public-data/screener-candidate-archive.json), shared by
 // the producer (which stores it as the artifact's summary) and the page. Only measured entries of
 // the latest ranking identity are averaged, so a model change starts a new record.
+import { mean } from '../shared/number.js';
 const isNum = (value) => typeof value === 'number' && Number.isFinite(value);
-const mean = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
 const round = (value, digits = 4) => (isNum(value) ? Math.round(value * 10 ** digits) / 10 ** digits : null);
 
 // Small read for the page (also used by the gate): counts and averages over measured entries that

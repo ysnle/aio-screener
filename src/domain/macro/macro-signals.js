@@ -1,5 +1,5 @@
 import { RULES } from '../rules/thresholds.js';
-import { signedText, finiteNumber as finite, stdev } from '../shared/number.js';
+import { signedText, finiteNumber as finite, stdev, median } from '../shared/number.js';
 import { percentileOf } from '../shared/percentile.js';
 import { latchedState } from '../shared/latch.js';
 
@@ -17,12 +17,6 @@ export const MACRO_SIGNAL_RULES = Object.freeze({
 });
 
 const pct = (now, then) => (then ? (now / then - 1) * 100 : null);
-const median = (values) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  if (!sorted.length) return null;
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
 const monthOf = (date) => { const month = Number(String(date || '').split('-')[1]); return month ? `${month}월` : ''; };
 const indexBack = (series, n) => (series.length > n ? series[series.length - 1 - n] : null);
 

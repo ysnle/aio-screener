@@ -9,7 +9,7 @@ import { fiscalBarGeometry, debtBasisFor, debtCurrentFor } from './fiscal-read.j
 import { debtLabel } from '../../domain/fundamental/sec-earnings.js';
 import { peMultipleText } from '../../domain/fundamental/consensus-read.js';
 import { kindFold } from './indicator-face.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, median as medianOf } from '../../domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
@@ -397,7 +397,7 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
   card.append(cardHead(doc, '같은 테마 기업과 비교', `${read.themeName}${read.subNames.length ? `, ${read.subNames.join(' / ')}` : ''}`));
   const own = read.rows[0];
   const peers = read.rows.slice(1);
-  const median = (field) => { const values = peers.map((row) => row[field]).filter((v) => v != null).sort((a, b) => a - b); if (!values.length) return null; const m = Math.floor(values.length / 2); return values.length % 2 ? values[m] : (values[m - 1] + values[m]) / 2; };
+  const median = (field) => medianOf(peers.map((row) => row[field]).filter((v) => v != null));
   const parts = [['growth', '매출 성장'], ['margin', '순이익률'], ['roe', 'ROE']].map(([field, label]) => {
     const mid = median(field);
     return own[field] != null && mid != null ? `${label} ${own[field].toFixed(1)}%(같은 테마 중앙값 ${mid.toFixed(1)}%)` : null;

@@ -7320,6 +7320,10 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     // v59.70 (data audit R9, D4): one theme median for the five theme readers (finite values only, optional minimum count).
     const { median: themeMedian, themeMedians } = await load('src/domain/themes/theme-medians.js');
     if (themeMedian([3, null, 1, NaN, 2]) !== 2 || themeMedian([1, 2], { minCount: 3 }) !== null || themeMedians([{ a: 1 }, { a: 3 }], ['a']).a !== 2) fail('v59.70 themeMedians: finite values only, min count, per-field');
+    // v60.73: the one median body (shared/number.js) — even and odd counts, null (never NaN) for an empty list, input left in order.
+    const { median: plainMedian } = await load('src/domain/shared/number.js');
+    const unsorted = [5, 1, 3];
+    if (plainMedian(unsorted) !== 3 || plainMedian([4, 1, 3, 2]) !== 2.5 || plainMedian([]) !== null || unsorted.join() !== '5,1,3') fail('v60.73 median: middle value, mean of the two middle values, null when empty, input not reordered');
     // v59.70 (data audit R1): no browser recompute — flat session ticks and a definition's own rsRatio/quadrant never
     // become a point; without a produced row the item has no coordinates (every 세부 업종 ETF once landed on one point).
     const { createThemesProvider } = await load('src/data/providers/themes.js');

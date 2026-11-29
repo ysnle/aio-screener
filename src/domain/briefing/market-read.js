@@ -21,6 +21,7 @@ import { finite, closeSessionMarket, isCloseSessionDate, buildCloseSeries, close
 import { buildLeadershipVerdict } from '../market/regime/leadership-verdict.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { signedText } from '../shared/number.js';
+import { maOrder, MA_ORDER_WORD } from '../technical/ma-order.js';
 import { latchedState } from '../shared/latch.js';
 import { claim, say, NOTHING, digitsApart, figureDigits, printedValue } from '../shared/claim.js';
 import { withSubjectParticle } from '../content/korean-particle.js';
@@ -73,16 +74,10 @@ const fmt = (value, digits = 2) => value == null ? '—' : value.toLocaleString(
 
 // P1633 (owner 2026-10-12): short-term trend = price > 5 > 10 > 20-day averages, long-term trend =
 // 20 > 50 > 100 > 200-day averages. 정배열 when every step holds, 역배열 when every step is reversed.
-// Strict on both sides: equal neighbours are neither 정배열 nor 역배열 (a flat line is 혼조, not a downtrend).
-export function maOrder(values) {
-  if (values.some((value) => value == null)) return null;
-  const steps = values.slice(1).map((value, index) => values[index] - value);
-  return steps.every((step) => step > 0) ? 'up' : steps.every((step) => step < 0) ? 'down' : 'mixed';
-}
-
+// The order rule itself is maOrder (technical/ma-order.js).
 export function movingAverageStructure(stat) {
   const order = maOrder;
-  const label = { up: '정배열', down: '역배열', mixed: '혼조' };
+  const label = MA_ORDER_WORD;
   const short = order([stat?.value, stat?.ma5, stat?.ma10, stat?.ma20]);
   const long = order([stat?.ma20, stat?.ma50, stat?.ma100, stat?.ma200]);
   return {

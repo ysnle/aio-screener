@@ -9,7 +9,7 @@
 // The RRG neutral band (경계) also lives here so every reader of sector rotation (테마·섹터, the market screens) shares it.
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { classifyRRG, RRG_QUADRANT_WORDS } from './rrg.js';
-import { signedText, finiteNumber as finite } from '../shared/number.js';
+import { signedText, finiteNumber as finite, median } from '../shared/number.js';
 
 export const RECENT_SESSIONS = 5;
 export const NOISE_MULTIPLE = 2;
@@ -39,12 +39,7 @@ const MEDIAN_ABS_OF_SIGMA = 0.6745;
 
 const round1 = (value) => Math.round(value * 10) / 10;
 export const signedPct = (value, unit = '%') => (value == null ? '—' : `${signedText(value, 1)}${unit}`);
-export function medianOf(values) {
-  const list = (values || []).filter((value) => finite(value) != null).sort((a, b) => a - b);
-  if (!list.length) return null;
-  const mid = Math.floor(list.length / 2);
-  return list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2;
-}
+const medianOf = (values) => median((values || []).filter((value) => finite(value) != null));
 
 /** ± band in %p for "ahead of / behind the market" over a window key (ret1m 4.3, ret3m 7.5, ret6m 10.6). */
 export function relativeBand(key) {

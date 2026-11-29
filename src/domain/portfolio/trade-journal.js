@@ -3,7 +3,7 @@
 // factual mirrors against the rules the reader declared. It never tells the reader what to buy or sell (AGENTS: no
 // personal trade instructions) — every line is a measurement of the reader's own record or a gap against the reader's
 // own rule, with the sample size beside it.
-import { readNumber as finite } from '../shared/number.js';
+import { readNumber as finite, mean, median } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
 
 export const TRADE_JOURNAL_VERSION = 1;
@@ -109,8 +109,6 @@ export function realizeTrades(trades = []) {
   return { closed, open, unmatched };
 }
 
-const mean = (values) => (values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null);
-const median = (values) => { if (!values.length) return null; const s = [...values].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 /** Statistics of closed lots: rates in %, money per currency (never summed across currencies). */
 export function journalStats(closed = []) {

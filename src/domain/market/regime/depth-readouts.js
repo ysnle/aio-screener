@@ -1,7 +1,7 @@
 // Four read-outs that sit under the paired readings of 시장 상태: a breadth thrust, credit against equity, the stock–bond
 // correlation sign and the variance risk premium. Each is a number with a state word, from history.json and
 // macro-history.json only. None of them enters a score or an axis state. Pure; loaded with the route.
-import { readNumber, signedText } from '../../shared/number.js';
+import { readNumber, signedText, mean } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sessionCloses } from '../indices/index-levels.js';
 import { bp, buildCloseSeries, closeBasis, commonDateSplit, hyDelta20Bp, recordPercentile, recordSide, sessionChanges } from '../../briefing/market-read.js';
@@ -67,7 +67,6 @@ export function stockBondCorrelation(history, sessions = DEPTH_RULES.correlation
   const tail = both.slice(-sessions - 1);
   const xs = [], ys = [];
   for (let i = 1; i < tail.length; i += 1) { xs.push(tail[i].spx / tail[i - 1].spx - 1); ys.push(tail[i].tlt / tail[i - 1].tlt - 1); }
-  const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
   const mx = mean(xs), my = mean(ys);
   let sxy = 0, sxx = 0, syy = 0;
   for (let i = 0; i < xs.length; i += 1) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }

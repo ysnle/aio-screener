@@ -2,13 +2,8 @@
 // to a new row key. Both read as trading in a share-delta comparison. One row cannot tell a split from a purchase
 // (value / shares is the security's price move, the same for every filer), so a split is decided across the filers
 // of one CUSIP and period, and a CUSIP change is paired inside one manager's filing. Pure; no DOM, no I/O.
-import { readNumber as finite } from '../shared/number.js';
+import { readNumber as finite, median } from '../shared/number.js';
 
-const median = (values) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
 
 const cusipOf = (row) => String(row?.cusipNormalized || row?.cusip || '').replace(/\s+/g, '').toUpperCase();
 const securityPeriodKey = (row) => `${cusipOf(row)}|${row?.reportPeriod || ''}`;

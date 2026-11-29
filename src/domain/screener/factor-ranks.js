@@ -20,7 +20,7 @@ import { MODEL_DEFAULT_WEIGHTS, MODEL_DEFAULT_DEFINITIONS } from './factor-weigh
 import { listingMarket, screenerMarket, MARKET_POPULATION_POLICY } from './market-scope.js';
 import { isSessionCurrent, latestCompletedSession } from '../market/session/market-calendar.js';
 import { FUNDAMENTAL_MAX_PERIOD_AGE_DAYS, fundamentalPeriodTooOld } from '../fundamental/period.js';
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, median, mean as avg } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { RULES } from '../rules/thresholds.js';
 
@@ -72,16 +72,6 @@ const UNKNOWN_SECTOR = null;
 // scripts/lib and ci-data-pipeline-contract-check for the fixture pinning the two together.
 const DEFAULT_WEIGHTS = MODEL_DEFAULT_WEIGHTS;
 
-function avg(values) {
-  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-}
-
-function median(values) {
-  if (!values.length) return null;
-  const sorted = values.slice().sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
 
 function momRaw(row) {
   const parts = [];

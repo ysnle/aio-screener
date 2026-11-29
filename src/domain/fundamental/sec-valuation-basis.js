@@ -3,6 +3,7 @@
 // the normalizer and the SEC ledger's publish-time heal write the two fields on the record, and every consumer reads
 // them from there. Kept apart from sec-earnings.js, which the browser loads at boot.
 import { finiteFact as finite, isQuarterSpan, isQuarterGap } from './period.js';
+import { median } from '../shared/number.js';
 import { anchorConcept, anchorConceptRows, discreteQuarterSeries, trailingFourQuarters, SEC_FIELD_CONCEPT_PREFERENCE } from './sec-earnings.js';
 
 const rowEnd = (row) => row?.periodEnd ?? row?.end ?? null;
@@ -21,7 +22,6 @@ export const ONE_OFF_MARGIN_MULTIPLE = 2;
 export const ONE_OFF_MIN_EXCESS = 0.05;
 export const ONE_OFF_MIN_QUARTERS = 6;
 export const ONE_OFF_REVERT_SHARE = 0.5;
-const medianOf = (values) => { const sorted = [...values].sort((a, b) => a - b); const mid = sorted.length >> 1; return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
 const dayGap = (a, b) => (Date.parse(a) - Date.parse(b)) / 86400000;
 
 /** Period ends of the last `span` quarters that carry a one-off gain. quarters: [{ periodEnd, revenue, netIncome, operatingIncome? }], oldest first. */
@@ -29,7 +29,7 @@ export function oneOffQuarters(quarters, span = 4) {
   const rows = (Array.isArray(quarters) ? quarters : []).filter((q) => q?.periodEnd && finite(q.revenue) > 0 && finite(q.netIncome) != null).slice(-8);
   if (rows.length < ONE_OFF_MIN_QUARTERS) return [];
   const margin = (q) => q.netIncome / q.revenue;
-  const usual = Math.max(medianOf(rows.map(margin)), 0);
+  const usual = Math.max(median(rows.map(margin)), 0);
   const spike = (q) => q.netIncome > 0 && margin(q) > usual * ONE_OFF_MARGIN_MULTIPLE && margin(q) - usual >= ONE_OFF_MIN_EXCESS;
   return rows.slice(-span).filter((q) => {
     if (!spike(q)) return false;

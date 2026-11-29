@@ -12,7 +12,7 @@
 // state (null), never a guessed one. The 10:1 up-volume days of 2124875682576531796 need up and down volume, which AIO does
 // not collect: that stage is not built. A stage is a state of the record, not an order. Pure.
 import { verdict } from '../../shared/verdict.js';
-import { readNumber } from '../../shared/number.js';
+import { readNumber, median } from '../../shared/number.js';
 import { buildCloseSeries } from '../session/close-series.js';
 import { openSessionDatesBetween } from '../session/market-calendar.js';
 import { rallyAttemptRead, RALLY_INDEX_LABEL } from './rally-attempt.js';
@@ -30,7 +30,6 @@ export const RALLY_STAGE_NAMES = Object.freeze({ decline: '하락', attempt: '�
 
 const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const fmt = (value, digits = 0) => Number(value).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const mid = sorted.length >> 1; return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
 const monthEndOf = (date) => { const [y, m] = date.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 
 /** Each session's 21-session realised volatility (standard deviation of daily log returns) over its trailing 252-value median. */

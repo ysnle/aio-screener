@@ -9,7 +9,7 @@ import { selectProducedRotation } from '../../themes/produced-rotation.js';
 import { DEFENSIVE_SECTORS, SECTOR_ETF_LABELS } from '../interpretation/concepts.js';
 import { fearGreedBand } from '../sentiment/metrics.js';
 import { MIN_GROUP_MEMBERS } from '../../themes/group-strength.js';
-import { directionOf, signedText } from '../../shared/number.js';
+import { directionOf, signedText, median as sharedMedian } from '../../shared/number.js';
 import { sessionMove } from './leadership-verdict.js';
 import { tenYearClose } from '../../macro/rates-fx.js';
 
@@ -93,7 +93,7 @@ export function buildMarketFlow({ rotationHistory = null, history = [], themes =
 // (THEME_MAP sub-themes, median one-session return of members measured on the flow's session): the strongest and weakest
 // sub-themes, and the sectors whose sub-themes split (one up at least splitSidePct, one down at least splitSidePct, gap at
 // least themeSplitPp). Duplicate member sets (the same five chips listed under two themes) count once.
-const median = (values) => { const list = values.filter(Number.isFinite).sort((a, b) => a - b); if (!list.length) return null; const mid = Math.floor(list.length / 2); return list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2; };
+const median = (values) => sharedMedian(values.filter(Number.isFinite));
 const SAME_GROUP_SHARE = 0.8; // of the smaller group's members
 export function buildThemeFlow({ themes = [], rows = [], session = null } = {}) {
   const rule = RULES.leadership;
