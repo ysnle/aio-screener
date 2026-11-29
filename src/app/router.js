@@ -2,7 +2,8 @@ import { ROUTE_IDS, isRouteId } from './routes.js';
 import { createResourceBag } from '../platform/lifecycle.js';
 import { getVerticalSliceContract } from './vertical-slices.js';
 import { setStockSubject } from '../ui/navigation/route-hubs.js';
-import { legacyThemeDetailTarget } from '../ui/navigation/theme-detail.js';
+import { legacyThemeDetailTarget, pendThemeDetail } from '../ui/navigation/theme-detail.js';
+import { splitRouteHash } from '../platform/route-hash.js';
 
 function defaultPage(route) {
   return {
@@ -144,12 +145,12 @@ const THEME_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const VIEW_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 
 export function parseRouteDeepLink(hash, themeIds = null) {
-  const match = String(hash || '').match(/^#([^?]*)(?:\?(.*))?$/);
-  if (!match) return null;
-  const [rawRoute = 'home', pathArg = ''] = (match[1] || 'home').split('/');
+  const parts = splitRouteHash(hash);
+  if (!parts) return null;
+  const { params, arg: pathArg } = parts;
+  const rawRoute = parts.path ? parts.route : 'home';
   const routeId = rawRoute === 'theme-detail' ? 'themes' : CHART_ROUTE_ALIASES[rawRoute] || rawRoute;
   if (!isRouteId(routeId)) return null;
-  const params = new URLSearchParams(match[2] || '');
   // #fundamental/AAPL opened the fundamentals of whatever was selected before (or nothing) — both entity routes read it.
   const entityId = ENTITY_ROUTES.has(routeId) ? normalizeEntityId(params.get('sym') || pathArg) : null;
   const chartSymbol = routeId === CHART_ROUTE ? normalizeEntityId(params.get('sym') || pathArg) : null;
@@ -163,9 +164,8 @@ export function parseRouteDeepLink(hash, themeIds = null) {
 
 // The hash for `routeId` with `key` set to `value` (or removed when value is empty), keeping the other keys.
 export function routeDeepLinkHash(hash, routeId, key, value) {
-  const match = String(hash || '').match(/^#([^?]*)(?:\?(.*))?$/);
-  const [route, pathArg = ''] = (match?.[1] || '').split('/');
-  const params = new URLSearchParams(route === routeId ? match[2] || '' : '');
+  const { route = '', arg: pathArg = '', params: current } = splitRouteHash(hash) || {};
+  const params = route === routeId ? current : new URLSearchParams();
   // A path-form subject (#ticker/NVDA?view=memo) stays the subject when another key is rewritten first.
   if (route === routeId && pathArg && (ENTITY_ROUTES.has(routeId) || routeId === CHART_ROUTE) && !params.has('sym')) params.set('sym', pathArg);
   if (value == null || value === '') params.delete(key); else params.set(key, String(value));
@@ -178,7 +178,7 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
   const history = runtimeRoot?.history;
   if (!location || typeof history?.replaceState !== 'function' || typeof runtimeRoot.addEventListener !== 'function') return () => {};
   const events = documentRef || runtimeRoot;
-  const currentRoute = () => String(location.hash || '').match(/^#([^?]*)/)?.[1] || null;
+  const currentRoute = () => splitRouteHash(location.hash)?.path || null;
   const writeHash = (routeId, key, value, { push = false } = {}) => {
     const next = routeDeepLinkHash(location.hash, routeId, key, value);
     if (next === location.hash) return;
@@ -262,7 +262,7 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
       // A themes page still loading its module consumes the pending id when it mounts.
       const ready = activeRoute() === 'themes' && page?.dataset?.aioRouteModuleState === 'ready';
       if (ready && runtimeRoot._currentThemeId !== link.themeId && typeof runtimeRoot.showThemeDetail === 'function') runtimeRoot.showThemeDetail(link.themeId);
-      else if (!ready) runtimeRoot._aioOpenThemeDetailOnThemes = link.themeId;
+      else if (!ready) pendThemeDetail(runtimeRoot, link.themeId);
     }
   };
   // Selection → address (replace, not push: the route change already made the history step). One rule for the three

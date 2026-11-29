@@ -546,44 +546,14 @@ window.addEventListener('offline', () => {
 });
 
 
-// ── Browser back/forward support ──────────────────────────────────────
-// Knowledge route links use #route?knowledgeNode=... so the app shell and
-// destination pages share one bookmarkable route-context grammar.
-function _aioParseRouteHash(hashValue) {
-  var raw = String(hashValue || '').replace(/^#/, '');
-  var separator = raw.indexOf('?');
-  var path = (separator >= 0 ? raw.slice(0, separator) : raw).split('/'), routeId = path[0];
-  var params = new URLSearchParams(separator >= 0 ? raw.slice(separator + 1) : ''); // #ticker/NVDA reads as #ticker?sym=NVDA (was a blank page)
-  if (routeId === 'ticker' && path[1] && !params.has('sym')) params.set('sym', path[1]); return { routeId: routeId || 'home', params: params };
-}
-function _aioSyncKnowledgeRouteContext() {
-  var parsed = _aioParseRouteHash(location.hash);
-  var returnContext = null;
-  try { returnContext = parsed.params.get('return') ? JSON.parse(parsed.params.get('return')) : null; } catch (_) {}
-  var context = Object.freeze({
-    routeId: parsed.routeId,
-    knowledgeNode: parsed.params.get('knowledgeNode') || null,
-    metric: parsed.params.get('metric') || null,
-    timeframe: parsed.params.get('timeframe') || null,
-    returnContext: returnContext,
-    active: parsed.params.has('knowledgeNode') || parsed.params.has('metric') || parsed.params.has('timeframe') || parsed.params.has('return')
-  });
-  window.AIO_KNOWLEDGE_ROUTE_CONTEXT = context;
-  if (window.AIO && window.AIO.state) window.AIO.state.knowledgeRouteContext = context;
-  try { window.dispatchEvent(new CustomEvent('aio:knowledgeRouteContext', { detail: context })); } catch (_) {}
-  return context;
-}
-window._aioParseRouteHash = _aioParseRouteHash;
-window._aioSyncKnowledgeRouteContext = _aioSyncKnowledgeRouteContext;
 // Back/forward: js/aio-core.js registers the one classic popstate handler (it loads first and sets
 // _aioPopstateRegistered, so a second handler here never ran); src/app/router.js applies the address part.
 
-// Load page from URL hash on first visit (e.g. bookmark #signal)
+// Load page from URL hash on first visit (e.g. bookmark #signal). Only the screen is read here, before the module
+// graph runs; src/platform/route-hash.js reads the rest of the address (subject, theme, knowledge context).
 (function initFromHash() {
   const rawHash = location.hash.slice(1);
-  const parsedRoute = _aioParseRouteHash(location.hash);
-  const hash = parsedRoute.routeId;
-  _aioSyncKnowledgeRouteContext();
+  const hash = _aioHashRouteId(location.hash);
   if (rawHash) {
     try { history.replaceState(Object.assign({}, history.state || {}, { page: hash }), '', location.href); } catch(e) {}
     const navEl = document.querySelector(`[data-action="showPage"][data-arg="${hash}"]`);

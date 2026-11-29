@@ -168,10 +168,14 @@ export function buildServerDataMeta(d, { reconciliation, now = Date.now() } = {}
 // prefetched: the <head> boot request for data.json (src/data/boot-prefetch.js); a failed one falls back to a fetch.
 export async function fetchServerData({ fetch = globalThis.fetch, now = () => Date.now(), prefetched = null } = {}) {
   const minute = prefetched?.minute ?? Math.floor(now() / 60000);
-  const response = await (prefetched?.response ? prefetched.response.catch(() => null) : Promise.resolve(null))
-    .then((early) => (early?.ok ? early : fetch(`${artifactUrl('data.json')}?t=${minute}`, { cache: 'no-cache' })));
+  // A dropped connection or an unreadable body is the same { ok: false, reason } as an HTTP failure, never a throw.
+  let response, data;
+  try {
+    response = await (prefetched?.response ? prefetched.response.catch(() => null) : Promise.resolve(null))
+      .then((early) => (early?.ok ? early : fetch(`${artifactUrl('data.json')}?t=${minute}`, { cache: 'no-cache' })));
+  } catch (error) { return { ok: false, reason: `data.json ${error?.message || 'request failed'}` }; }
   if (!response.ok) return { ok: false, reason: `data.json HTTP ${response.status}` };
-  const data = await response.json();
+  try { data = await response.json(); } catch (error) { return { ok: false, reason: `data.json ${error?.message || 'unreadable'}` }; }
   if (!data || !data.meta) return { ok: false, empty: true, reason: 'invalid data.json payload' };
   // The 22-category reconciliation is rebuilt on every server refresh; reloading it with data.json lets the browser
   // see category degradation without a page reload.

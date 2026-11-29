@@ -10687,6 +10687,16 @@ const DATE_ENGINE = (function() {
 // KRX: https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp
 // NYSE: https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/
 // Unknown years must not borrow a nearby year's table or claim a weekday session.
+  var KR_HOLIDAYS_2025 = [
+    '2025-01-01','2025-01-27','2025-01-28','2025-01-29','2025-01-30',
+    '2025-03-03','2025-05-01','2025-05-05','2025-05-06','2025-06-03',
+    '2025-06-06','2025-08-15','2025-10-03','2025-10-06','2025-10-07',
+    '2025-10-08','2025-10-09','2025-12-25','2025-12-31'
+  ];
+  var US_HOLIDAYS_2025 = [
+    '2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26',
+    '2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25'
+  ];
   var KR_HOLIDAYS_2026 = [
     '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02',
     '2026-05-01','2026-05-05','2026-05-25','2026-06-03','2026-07-17',
@@ -10724,15 +10734,16 @@ const DATE_ENGINE = (function() {
     '2027-11-25', // Thanksgiving
     '2027-12-24' // Christmas observed
   ];
+  var US_HALF_DAYS_2025 = { '2025-07-03': '13:00', '2025-11-28': '13:00', '2025-12-24': '13:00' };
   var US_HALF_DAYS_2026 = { '2026-11-27': '13:00', '2026-12-24': '13:00' };
   var US_HALF_DAYS_2027 = { '2027-11-26': '13:00' };
   // KRX 하루 시간 변경(수능·개장일) [개장분, 마감분] — market-calendar.js specialSessions 사본(ci-market-session-contract-check)
-  var KR_SPECIAL_SESSIONS = { '2026-11-19': [600, 990], '2027-01-04': [600, 930] };
+  var KR_SPECIAL_SESSIONS = { '2025-01-02': [600, 930], '2025-11-13': [600, 990], '2026-11-19': [600, 990], '2027-01-04': [600, 930] };
   function krSessionMinutes(d) { return KR_SPECIAL_SESSIONS[_dateStr(d)] || [540, 930]; }
 
-  // 연도별 공휴일 조회 (2026/2027 지원, 미등록 연도는 빈 배열)
-  var _KR_HOLIDAYS_MAP = { 2026: KR_HOLIDAYS_2026, 2027: KR_HOLIDAYS_2027 };
-  var _US_HOLIDAYS_MAP = { 2026: US_HOLIDAYS_2026, 2027: US_HOLIDAYS_2027 };
+  // 연도별 공휴일 조회 (2025-2027 지원, 미등록 연도는 빈 배열)
+  var _KR_HOLIDAYS_MAP = { 2025: KR_HOLIDAYS_2025, 2026: KR_HOLIDAYS_2026, 2027: KR_HOLIDAYS_2027 };
+  var _US_HOLIDAYS_MAP = { 2025: US_HOLIDAYS_2025, 2026: US_HOLIDAYS_2026, 2027: US_HOLIDAYS_2027 };
 
   function _dateStr(d) {
     var y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
@@ -10771,7 +10782,7 @@ const DATE_ENGINE = (function() {
   function marketCloseMinute(market, d) {
     if (marketCalendarStatus(market, d) !== 'open') return null;
     if (String(market).toUpperCase() === 'KR') return krSessionMinutes(d)[1];
-    var halfDayMap = d.getFullYear() === 2026 ? US_HALF_DAYS_2026 : d.getFullYear() === 2027 ? US_HALF_DAYS_2027 : null;
+    var halfDayMap = { 2025: US_HALF_DAYS_2025, 2026: US_HALF_DAYS_2026, 2027: US_HALF_DAYS_2027 }[d.getFullYear()] || null;
     if (!halfDayMap) return 960;
     var close = halfDayMap[_dateStr(d)] || '16:00';
     var parts = close.split(':').map(Number);
@@ -13735,11 +13746,14 @@ window.showPage = showPage;
 // 브라우저 뒤로가기/앞으로가기 대응 (popstate 이벤트 · 이전까지 무반응)
 // _aioInPopstate 플래그로 history.pushState 전역 hijack 제거
 var _aioInPopstate = false;
+// The screen an address names (#ticker/NVDA?view=memo is ticker): the classic shell paints it before the module graph
+// runs. showPage resolves aliases and unknown ids; src/platform/route-hash.js reads the rest of the address.
+function _aioHashRouteId(hash) { return String(hash || '').replace(/^#/, '').split(/[?/]/)[0] || 'home'; }
 if (typeof window !== 'undefined' && !window._aioPopstateRegistered) {
   window.addEventListener('popstate', function(e) {
     var pageId = null;
     if (e.state && e.state.page) pageId = e.state.page;
-    else if (location.hash && location.hash.length > 1) pageId = typeof window._aioParseRouteHash === 'function' ? window._aioParseRouteHash(location.hash).routeId : location.hash.slice(1).split('?')[0];
+    else if (location.hash && location.hash.length > 1) pageId = _aioHashRouteId(location.hash);
     if (pageId) pageId = String(pageId).split('?')[0];
     try { if (typeof window._aioSyncKnowledgeRouteContext === 'function') window._aioSyncKnowledgeRouteContext(); } catch (_) {}
     if (!pageId) pageId = 'home';

@@ -3817,6 +3817,10 @@ let newsCache = [];
 let lastFetchTime = 0;
 let isFetching = false;
 let _fetchStartTime = 0; // isFetching 잠김 방지용 타임스탬프
+// A forced refresh that arrives while an unforced fetch runs is not dropped: it runs once when that fetch ends,
+// because the running fetch keeps the translation cache and skips the feeds the source-health map has benched.
+let _newsFetchForced = false;
+let _newsForceQueued = false;
 
 window.AIO = window.AIO || {};
 function _aioNotifyNewsSurfaceInvalidated(reason) {
@@ -3995,7 +3999,11 @@ async function fetchAllNews(forceRefresh = false) {
     isFetching = false;
     _aioNotifyNewsSurfaceInvalidated('news-fetch-timeout');
   }
-  if (isFetching) return { ok: false, skipped: true, coalesced: true, error: 'news fetch already in flight' }; // SM-03a
+  if (isFetching) { // SM-03a
+    var _queued = !!forceRefresh && !_newsFetchForced;
+    if (_queued) _newsForceQueued = true;
+    return { ok: false, skipped: true, coalesced: true, queued: _queued, error: 'news fetch already in flight' };
+  }
   // While the server news bundle is fresh the browser RSS run is skipped. The news screens render that bundle
   // whenever the run returns nothing, and in production it always did: the shared Worker refuses every feed host and
   // the public relays abort, so a run was ~300 failed requests for an identical screen.
@@ -4015,6 +4023,7 @@ async function fetchAllNews(forceRefresh = false) {
   }
 
   isFetching = true;
+  _newsFetchForced = !!forceRefresh;
   _fetchStartTime = Date.now(); // 잠김 방지 타임스탬프
   // 새로고침 시 번역 캐시 클리어 (오래된 캐시가 새 뉴스에 잘못 매핑되는 것 방지)
   if (forceRefresh) {
@@ -4360,6 +4369,11 @@ async function fetchAllNews(forceRefresh = false) {
     _aioNotifyNewsSurfaceInvalidated('news-fetch-error');
   } finally {
     isFetching = false; // 어떤 에러가 나도 반드시 잠금 해제
+    _newsFetchForced = false;
+    if (_newsForceQueued) {
+      _newsForceQueued = false;
+      setTimeout(function() { fetchAllNews(true); }, 0);
+    }
   }
 }
 

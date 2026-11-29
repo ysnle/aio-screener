@@ -22,18 +22,35 @@ export function legacyThemeDetailTarget(hash, themeIds = null) {
   return { requested: true, named: !!id, themeId, unknown: !!id && !themeId };
 }
 
+// The theme the 테마 page opens when it mounts: a link, the address or the boot route names it before the page module
+// is ready, and the mount takes it once. The selection itself is root._currentThemeId, written by showThemeDetail. The
+// classic showThemeDetail and showPage (js/) write the same key, since they run before this module graph.
+const PENDING = '_aioOpenThemeDetailOnThemes';
+
+export function pendThemeDetail(root, themeId) {
+  try { if (themeId) root[PENDING] = themeId; else delete root[PENDING]; } catch (_) { /* frozen root */ }
+}
+
+export function takePendingThemeDetail(root) {
+  const themeId = String(root?.[PENDING] || '').trim();
+  if (themeId) pendThemeDetail(root, null);
+  return themeId;
+}
+
 /**
  * Applies an old #theme-detail address to the pending theme: the address's id wins, a retired or unknown id clears it
- * (the list opens). The classic showPage('theme-detail') rewrites the address to #themes before this module runs, so it
- * leaves the original in root._aioThemeDetailHash; that copy is read once.
+ * (the list opens), and without an id (a knowledge link) the current selection carries over, never the first theme.
+ * The classic showPage('theme-detail') rewrites the address to #themes before this module runs, so it leaves the
+ * original in root._aioThemeDetailHash; that copy is read once.
  */
 export function applyLegacyThemeDetailAddress(root, hash = root?.location?.hash) {
   const saved = root?._aioThemeDetailHash;
   if (saved != null) { try { delete root._aioThemeDetailHash; } catch (_) { /* frozen root */ } }
   const themeIds = Array.isArray(root?.THEME_MAP) ? root.THEME_MAP.map((theme) => String(theme?.id || '')) : null;
   const target = legacyThemeDetailTarget(saved || hash, themeIds);
-  if (!target?.named) return target;
-  try { if (target.themeId) root._aioOpenThemeDetailOnThemes = target.themeId; else delete root._aioOpenThemeDetailOnThemes; } catch (_) { /* frozen root */ }
+  const carried = String(root?._currentThemeId || '').trim();
+  if (target?.named) pendThemeDetail(root, target.themeId);
+  else if (target && carried && !root?.[PENDING]) pendThemeDetail(root, carried);
   return target;
 }
 

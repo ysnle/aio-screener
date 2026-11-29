@@ -8,14 +8,12 @@ import { createHttpClient } from '../platform/http.js';
 import { createStore } from '../state/store.js';
 import { createInitialSentimentState, sentimentReducer, SENTIMENT_DATA_CLEAR, SENTIMENT_DATA_SET } from '../state/slices/sentiment.js';
 import { createInitialNewsState, newsReducer, NEWS_DATA_CLEAR, NEWS_DATA_SET } from '../state/slices/news.js';
-import { createInitialMarketState, marketReducer, MARKET_DATA_CLEAR, MARKET_DATA_SET } from '../state/slices/market.js';
 import { createInitialThemesState, themesReducer, THEMES_DATA_CLEAR, THEMES_DATA_SET } from '../state/slices/themes.js';
 import { createInitialEntityState, entityReducer, ENTITY_DATA_CLEAR, ENTITY_DATA_SET } from '../state/slices/entity.js';
 import { createInitialPortfolioState, portfolioReducer, PORTFOLIO_DATA_CLEAR, PORTFOLIO_DATA_SET } from '../state/slices/portfolio.js';
 import { createInitialScreenerState, screenerReducer, SCREENER_DATA_CLEAR, SCREENER_DATA_SET } from '../state/slices/screener.js';
 import { createSentimentCommands } from './commands/sentiment.js';
 import { createNewsCommands } from './commands/news.js';
-import { createMarketCommands } from './commands/market.js';
 import { createThemesCommands } from './commands/themes.js';
 import { createEntityCommands } from './commands/entity.js';
 import { createPortfolioCommands } from './commands/portfolio.js';
@@ -67,19 +65,17 @@ import { captureScreenRun, createDefaultScreenDefinitions, replayScreenRun, runS
 import { createScreenerRunArchive } from '../storage/screener-runs.js';
 import { createSavedScreenCollection } from '../domain/screener/saved-screens.js';
 import { createMarketSnapshotLoader } from '../data/market-snapshot-loader.js';
-import { createSentimentProvider } from '../data/providers/sentiment.js';
 import { createSentimentOrchestrator } from '../data/orchestrators/sentiment.js';
 import { createNewsProvider } from '../data/providers/news.js';
 import { createNewsOrchestrator } from '../data/orchestrators/news.js';
-import { createMarketProvider } from '../data/providers/market.js';
-import { createMarketOrchestrator } from '../data/orchestrators/market.js';
+import { createNormalizedSync } from '../data/orchestrators/normalized-sync.js';
 import { createThemesProvider } from '../data/providers/themes.js';
-import { createThemesOrchestrator } from '../data/orchestrators/themes.js';
+import { normalizeThemes } from '../data/normalize/themes.js';
 import { createEntityProvider } from '../data/providers/entity.js';
 import { createPublicEarningsReader } from '../data/providers/earnings.js';
 import { createEntityOrchestrator } from '../data/orchestrators/entity.js';
 import { createPortfolioProvider } from '../data/providers/portfolio.js';
-import { createPortfolioOrchestrator } from '../data/orchestrators/portfolio.js';
+import { normalizePortfolio } from '../data/normalize/portfolio.js';
 import { createScreenerProvider } from '../data/providers/screener.js';
 import { createScreenerOrchestrator } from '../data/orchestrators/screener.js';
 import { readUniverseScope } from '../data/screener-extended.js'; // v57.81
@@ -92,6 +88,8 @@ import { createEvidenceRetriever } from '../ai/retrieval/evidence.js';
 // createAIAnswerOrchestrator (../ai/orchestrator/answer-orchestrator.js) loads with the AI panel (v59.70 P4, below).
 import { createEvidenceDocument, evaluateResearchEvidenceFloor, normalizeResearchExecutionResult } from '../ai/research/evidence.js';
 import { createLazyPage, createRouteRegistry, createLifecycleRouter } from './router.js';
+import { splitRouteHash } from '../platform/route-hash.js';
+import { syncKnowledgeRouteContext } from '../ui/navigation/knowledge-route-state.js';
 
 // Classic-shell compatibility belongs at the app boundary. Domain modules
 // remain pure and reusable in Node/worker contexts without browser globals.
@@ -124,8 +122,7 @@ installChatLoader(window, document, { onLoaded: () => {
 }
 import { createInitialAnalysisState, analysisReducer, ANALYSIS_DATA_CLEAR, ANALYSIS_DATA_SET } from '../state/slices/analysis.js';
 import { createAnalysisCommands } from './commands/analysis.js';
-import { createAnalysisProvider } from '../data/providers/analysis.js';
-import { createAnalysisOrchestrator } from '../data/orchestrators/analysis.js';
+import { normalizeAnalysis } from '../data/normalize/analysis.js';
 import { createLegacyFacade, exposeArchitecture } from '../legacy/compatibility-facade.js';
 import { applyMarketSnapshotToLegacy } from '../legacy/market-snapshot-bridge.js';
 import { ROUTE_IDS } from './routes.js';
@@ -161,22 +158,10 @@ export function loadQuoteBasis(root, now, load = () => import('../data/quote-bas
 }
 
 export function resolveInitialRoute({ root = globalThis, hash = root?.location?.hash } = {}) {
-  const rawRoute = String(hash || '').replace(/^#/, '').split(/[?/]/)[0].trim(); // #ticker/NVDA, #theme-detail/<id> are path forms
+  const rawRoute = splitRouteHash(hash)?.route || ''; // #ticker/NVDA, #theme-detail/<id> are path forms
   const canonicalRoute = root?.AIO_ROUTE_REGISTRY?.canonical?.[rawRoute]
     || (rawRoute === 'theme-detail' ? 'themes' : rawRoute);
-  if (rawRoute === 'theme-detail') {
-    // The address's own id wins; a retired or unknown id opens the list. Without an id the current selection
-    // carries over (a knowledge link), never the first theme.
-    if (applyLegacyThemeDetailAddress(root, hash)?.named) return ROUTE_IDS.includes(canonicalRoute) ? canonicalRoute : 'home';
-    const themeId = String(
-      root?._aioOpenThemeDetailOnThemes
-      || root?._currentThemeId
-      || ''
-    ).trim();
-    if (themeId && !root?._aioOpenThemeDetailOnThemes) {
-      try { root._aioOpenThemeDetailOnThemes = themeId; } catch (_) {}
-    }
-  }
+  if (rawRoute === 'theme-detail') applyLegacyThemeDetailAddress(root, hash); // pends the address's theme
   return ROUTE_IDS.includes(canonicalRoute) ? canonicalRoute : 'home';
 }
 
@@ -186,9 +171,6 @@ function reducer(state, action) {
   }
   if (action.type === NEWS_DATA_SET || action.type === NEWS_DATA_CLEAR) {
     return { ...state, news: newsReducer(state.news, action) };
-  }
-  if (action.type === MARKET_DATA_SET || action.type === MARKET_DATA_CLEAR) {
-    return { ...state, market: marketReducer(state.market, action) };
   }
   if (action.type === THEMES_DATA_SET || action.type === THEMES_DATA_CLEAR) {
     return { ...state, themes: themesReducer(state.themes, action) };
@@ -217,7 +199,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   const clock = createClock(now);
   const evidenceStore = createEvidenceStore();
   const defaultSavedScreens = createSavedScreenCollection(createDefaultScreenDefinitions().map((definition) => ({ definition })));
-  const store = createStore({ initialState: { sentiment: createInitialSentimentState(), news: createInitialNewsState(), market: createInitialMarketState(), themes: createInitialThemesState(), entity: createInitialEntityState(), portfolio: createInitialPortfolioState(), screener: { ...createInitialScreenerState(), savedScreens: defaultSavedScreens }, analysis: createInitialAnalysisState(), route: null, marketSnapshot: null }, reducer });
+  const store = createStore({ initialState: { sentiment: createInitialSentimentState(), news: createInitialNewsState(), themes: createInitialThemesState(), entity: createInitialEntityState(), portfolio: createInitialPortfolioState(), screener: { ...createInitialScreenerState(), savedScreens: defaultSavedScreens }, analysis: createInitialAnalysisState(), route: null, marketSnapshot: null }, reducer });
   const eventTarget = documentRef || root;
   const legacy = createLegacyFacade(root, eventTarget);
   const httpClient = createHttpClient({ fetchImpl, clock });
@@ -432,9 +414,8 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     }
   }
 
-  const sentimentProvider = createSentimentProvider({ read: runtimeReaders.readSentiment, now: clock.now });
   const sentimentCommands = createSentimentCommands({ store });
-  const syncSentiment = createSentimentOrchestrator({ provider: sentimentProvider, evidenceStore, store, commands: sentimentCommands, snapshotEvidence, clock });
+  const syncSentiment = createSentimentOrchestrator({ provider: { readCurrent: runtimeReaders.readSentiment }, evidenceStore, store, commands: sentimentCommands, snapshotEvidence, clock });
   // The cross-route summary projection wrote #fg-score-big/#fg-score-val/#fg-rating-text/#vix-term-regime-text,
   // which no page creates any more (R705 dead-id scan), so the sync no longer paints anything itself.
   const syncSentimentProjection = (patch = null) => syncSentiment.sync(patch);
@@ -442,12 +423,11 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   const newsProvider = createNewsProvider({ read: runtimeReaders.readNews, readMeta: () => root?._serverDataMeta || {}, now: clock.now });
   const newsCommands = createNewsCommands({ store });
   const syncNews = createNewsOrchestrator({ provider: newsProvider, commands: newsCommands });
-  const marketCommands = createMarketCommands({ store });
-  const syncMarket = createMarketOrchestrator({ provider: createMarketProvider({ read: runtimeReaders.readMarket }), commands: marketCommands });
   const themesCommands = createThemesCommands({ store });
   // Themes data is assembled by the native provider from explicit runtime inputs;
   // legacy.readThemes remains a compatibility facade for non-cut-over consumers only.
-  const syncThemes = createThemesOrchestrator({
+  const syncThemes = createNormalizedSync({
+    normalize: normalizeThemes,
     provider: createThemesProvider({
       readLiveData: () => root?._liveData || {},
       // v59.70 (data audit R1): no readHistory — the RRG point comes only from the produced rotation artifact.
@@ -496,7 +476,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   const portfolioCommands = createPortfolioCommands({ store });
   // Personal holdings are read from the established AES-GCM `_AioVault` path
   // through runtimeReaders. Do not create a second consent-only/plaintext store.
-  const syncPortfolio = createPortfolioOrchestrator({ provider: createPortfolioProvider({ read: runtimeReaders.readPortfolio }), commands: portfolioCommands });
+  const syncPortfolio = createNormalizedSync({ provider: createPortfolioProvider({ read: runtimeReaders.readPortfolio }), normalize: normalizePortfolio, commands: portfolioCommands });
   const screenerCommands = createScreenerCommands({ store });
   let screenerArchive = null;
   const getScreenerArchive = () => screenerArchive || (screenerArchive = createScreenerRunArchive({ indexedDB: root?.indexedDB }));
@@ -583,7 +563,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     }
   });
   const analysisCommands = createAnalysisCommands({ store });
-  const syncAnalysis = createAnalysisOrchestrator({ provider: createAnalysisProvider({ read: runtimeReaders.readAnalysis }), commands: analysisCommands });
+  const syncAnalysis = createNormalizedSync({ provider: { readCurrent: runtimeReaders.readAnalysis }, normalize: normalizeAnalysis, commands: analysisCommands });
 
   const modules = {};
   modules.principles = createLazyPage({
@@ -777,7 +757,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     // interactive boot window so large normalization passes cannot become a
     // single long task before the user can navigate.
     syncSentimentProjection();
-    syncMarket.sync();
     syncAnalysis.sync();
     const deferredStartupSyncs = [
       () => syncNews.sync(),
@@ -809,7 +788,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     const flushLiveQuoteSyncs = coalesceMicrotask(async () => {
       await Promise.allSettled([
         Promise.resolve().then(() => syncSentimentProjection()),
-        Promise.resolve().then(() => syncMarket.sync()),
         Promise.resolve().then(() => syncThemes.sync()),
         Promise.resolve().then(() => syncEntityForConsumers()),
         Promise.resolve().then(() => syncPortfolio.sync()),
@@ -823,14 +801,10 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     const stopSentiment = legacy.on('aio:sentimentUpdated', syncSentimentProjection);
     const stopNews = legacy.on('aio:newsUpdated', syncNews.sync);
     const stopNewsRefresh = compatibilityEvents.on('aio:refresh:done', syncNews.sync);
-    const stopMarketRefresh = compatibilityEvents.on('aio:refresh:done', syncMarket.sync);
-    const stopMarketHistory = compatibilityEvents.on('aio:historyLoaded', syncMarket.sync);
-    const stopMarketSnapshot = legacy.on('aio:marketSnapshot', syncMarket.sync);
     const syncServerArtifactConsumers = coalesceMicrotask(async () => {
       await Promise.allSettled([
         Promise.resolve().then(() => syncSentimentProjection()),
         Promise.resolve().then(() => syncNews.sync()),
-        Promise.resolve().then(() => syncMarket.sync()),
         Promise.resolve().then(() => syncThemes.sync()),
         Promise.resolve().then(() => syncEntityForConsumers()),
         Promise.resolve().then(() => syncPortfolio.sync()),
@@ -1017,6 +991,9 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     root.aioOpenMarketChart = (symbol) => import('../ui/components/stock-chart.js')
       .then(({ openMarketChart }) => openMarketChart(root, symbol))
       .catch(() => { root._aioChartRequest = String(symbol || 'SPY').toUpperCase(); root.showPage?.('charts'); });
+    // The classic showPage and back/forward handler (js/aio-core.js) call this after each address change.
+    root._aioSyncKnowledgeRouteContext = () => syncKnowledgeRouteContext(root);
+    root._aioSyncKnowledgeRouteContext();
     const initialRoute = resolveInitialRoute({ root });
     router.start();
     if (!router.active()) {
@@ -1069,7 +1046,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
         store.dispatch({ type: 'market/snapshot', payload: marketSnapshot });
         applyMarketSnapshotToLegacy(root, marketSnapshot, { sourceId: result.source });
         syncSentimentProjection();
-        syncMarket.sync();
         syncAnalysis.sync(); // The ready path also works when the host has no event bridge.
         emitDataTimelineUpdated('market-snapshot');
       }
@@ -1104,9 +1080,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       stopSentiment();
       stopNews();
       stopNewsRefresh();
-      stopMarketRefresh();
-      stopMarketHistory();
-      stopMarketSnapshot();
       stopServerMarketData();
       stopRowsFirstShown();
       criticalData.dispose();

@@ -1,4 +1,5 @@
 import { isRouteId } from '../../app/routes.js';
+import { splitRouteHash } from '../../platform/route-hash.js';
 
 // map and layer: 산업 지도 › AI 지도 (#atlas?mode=aimap&map=capital&node=NVDA, src/domain/knowledge/ai-map.js).
 const ROUTE_KEYS = Object.freeze(['mode', 'node', 'path', 'step', 'chapter', 'lesson', 'domain', 'topic', 'guide', 'criticality', 'manager', 'period', 'view', 'map', 'layer']);
@@ -16,8 +17,7 @@ function locationUrl(locationLike) {
 // the atlas keys in every later address (?mode=taxonomy&node=…#guide). An old ?mode=…#atlas link is still read on
 // entry, once: the hash query wins when it carries any route key, and the next write moves the keys into the hash.
 function hashParts(url) {
-  const match = String(url.hash || '').match(/^#([^?]*)(?:\?(.*))?$/);
-  return { route: String(match?.[1] || '').split('/')[0], params: new URLSearchParams(match?.[2] || '') };
+  return splitRouteHash(url.hash) || { route: '', params: new URLSearchParams() };
 }
 
 export function knowledgeRouteParams(locationLike) {
@@ -66,22 +66,42 @@ export function parseKnowledgeTargetContext({ root = globalThis, locationLike = 
   const active = root?.AIO_KNOWLEDGE_ROUTE_CONTEXT;
   if (active?.active && isRouteId(active.routeId)) return Object.freeze({ ...active });
   const pendingHash = typeof root?._aioPendingRouteHash === 'string' ? root._aioPendingRouteHash : '';
-  const hash = pendingHash || locationUrl(locationLike).hash;
-  const match = String(hash || '').match(/^#([^?]+)(?:\?(.*))?$/);
-  if (!match || !isRouteId(match[1])) return null;
-  const params = new URLSearchParams(match[2] || '');
+  const parts = splitRouteHash(pendingHash || locationUrl(locationLike).hash);
+  if (!parts || !isRouteId(parts.path)) return null;
+  const { params } = parts;
   const knowledgeNode = params.get('knowledgeNode');
   const metric = params.get('metric');
   const timeframe = params.get('timeframe');
   if (!knowledgeNode && !metric && !timeframe) return null;
   return Object.freeze({
-    routeId: match[1],
+    routeId: parts.path,
     knowledgeNode: knowledgeNode || null,
     metric: metric || null,
     timeframe: timeframe || null,
     returnContext: parseReturnContext(params.get('return')),
     active: true
   });
+}
+
+// The knowledge-link context of the current address (#route?knowledgeNode=…&return=…), published for the arrival note
+// and the destination pages. bootstrap installs it as root._aioSyncKnowledgeRouteContext for the classic showPage.
+const CONTEXT_KEYS = Object.freeze(['knowledgeNode', 'metric', 'timeframe', 'return']);
+export function syncKnowledgeRouteContext(root = globalThis) {
+  const parts = splitRouteHash(root?.location?.hash);
+  const params = parts?.params || new URLSearchParams();
+  const context = Object.freeze({
+    routeId: parts?.route || 'home',
+    knowledgeNode: params.get('knowledgeNode') || null,
+    metric: params.get('metric') || null,
+    timeframe: params.get('timeframe') || null,
+    returnContext: parseReturnContext(params.get('return')),
+    active: CONTEXT_KEYS.some((key) => params.has(key))
+  });
+  root.AIO_KNOWLEDGE_ROUTE_CONTEXT = context;
+  if (root.AIO?.state) root.AIO.state.knowledgeRouteContext = context;
+  const EventConstructor = root.CustomEvent || globalThis.CustomEvent;
+  try { root.dispatchEvent?.(new EventConstructor('aio:knowledgeRouteContext', { detail: context })); } catch (_) { /* no event host */ }
+  return context;
 }
 
 // The address with `state` as the route's hash query. Other hash keys (knowledgeNode, return) stay; route keys left in
