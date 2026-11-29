@@ -60,6 +60,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2783 - v60.73 - 이미 끊긴 신호로도 유료 AI 분석 요청이 나가고 abort 대기가 남음 (2026-11-29)
+
+- symptom/reproduction: requestSharedReading(src/data/providers/shared-reading-request.js)에 이미 abort된 signal을 넘겨도 Worker /openai로 전체 유료 요청이 그대로 나갔다. 요청이 끝난 뒤에도 호출자 signal에 붙인 abort 대기가 지워지지 않았다.
+- root_cause: addEventListener('abort')만 붙였다. 이미 끊긴 signal에는 abort 이벤트가 다시 오지 않으므로 요청의 controller가 끊기지 않았고, finally는 타이머만 지웠다. 공용 abort 연결(platform/http.js linkAbort)을 쓰지 않은 사본이었다.
+- fix: 경로 확인 뒤 signal이 이미 끊겼으면 요청 없이 reason 'aborted'로 돌아간다. 요청의 abort 연결은 linkAbort로 바꿔, 호출자 abort는 'aborted', 시간 초과는 'provider-timeout'으로 구분하고 finally에서 release()로 타이머와 대기를 함께 지운다.
+- violated_rule: 타임아웃·abort 연결은 platform/http.js linkAbort 한 곳이 맡는다
+- prevention: ci-esm-core-unit-check가 끊긴 signal로 부르면 fetch가 0번이고 reason이 'aborted'인지, 요청 뒤 호출자 signal에 남은 abort 대기가 없는지 확인한다(v60.73).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/data/providers/shared-reading-request.js, scripts/ci-esm-core-unit-check.mjs
+
+## P2782 - v60.73 - 조기 폐장일(13:00 마감) 일봉이 16:15까지 '진행 중'으로 빠짐 (2026-11-29)
+
+- symptom/reproduction: 미국 조기 폐장일(예: 2026-11-27, 13:00 ET 마감)에 마감 뒤에도 16:15 ET까지 그날 일봉이 완료되지 않은 봉으로 걸러져, 스크리너 가격 팩터·시장 폭·과거 이력 생산자가 전날 봉을 최신으로 읽었다.
+- root_cause: isSessionComplete(src/domain/screener/price-factors.js)가 시장별 고정 마감 시각(미국 16:00 + 15분)만 썼다. 조기 폐장은 market-calendar의 halfDays에 이미 있었지만 읽지 않았다.
+- fix: 미국·한국 세그먼트는 market-calendar의 그날 마감 시각을 읽어, 조기 폐장일에는 그 마감에 같은 15분 정산 여유를 더한 시각부터 완료로 본다. 평일 마감과 다른 시장은 그대로다.
+- violated_rule: 세션 날짜와 마감은 시장 달력 한 곳이 정한다
+- prevention: ci-esm-core-unit-check가 11/27 13:20 ET 완료, 13:05 ET 미완료, 평일 13:20 ET 미완료를 확인한다(v60.73).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/screener/price-factors.js, scripts/ci-esm-core-unit-check.mjs
+
+## P2781 - v60.73 - 테마 상세 벤치마크 비교가 테마 ETF와 비교하고도 '당일은 시장보다 강했습니다'라고 씀 (2026-11-29)
+
+- symptom/reproduction: 테마 상세의 'ETF·기준자산 벤치마크 비교'에서 테마 수익률을 그 테마의 대표 ETF(예: XLK)와 비교한 날에도 문장 끝이 '당일은 시장보다 강했습니다/약했습니다/시장과 비슷했습니다'였다. 비교한 것은 시장(SPY)이 아니라 그 ETF다.
+- root_cause: 맺음말 세 개가 비교 대상과 무관한 고정 문구였다. 대표 ETF가 테마 자체일 때만 시장(SPY)과 비교하는데, 그 분기 밖에서도 같은 문구를 썼다.
+- fix: themeBenchmarkRead(src/domain/themes/theme-day-read.js)가 맺음말에 실제 비교 대상을 넣는다: SPY와 비교할 때만 '시장', 그 밖에는 그 ETF 기호(조사 와/과 포함).
+- violated_rule: 한 문장은 자기가 비교한 대상만 말한다(비교하는 두 수치는 같은 기준을 쓴다)
+- prevention: ci-esm-core-unit-check가 ETF 비교 문장에 그 ETF 기호가 들어가고 '시장'이 없음을 확인한다(v60.73).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/themes/theme-day-read.js, src/ui/pages/themes/detail.js, scripts/ci-esm-core-unit-check.mjs
+
 ## P2780 - v60.72 - 과열 판정이 네 규칙으로 갈렸고, 지수 카드는 50일선 아래 먼 종가를 '기준선 부근'이라 읽음 (2026-11-29)
 
 - symptom/reproduction: 기술적 분석 지수 카드의 '50일선 대비 변동폭 배수'가 -3배처럼 50일선 아래로 멀리 있는 종가에도 '(기준선 부근)'이라 적었다. 같은 종목에서 차트 표식의 '과열'은 8일 EMA +10%·4 ADR 선, 차트 근거 줄은 50일선 4/7배 띠, 체크리스트는 4배, 지수 카드는 종목 띠를 그대로 써 지수와 종목이 한 기준이 아니었다.

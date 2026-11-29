@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-11-29T18:29:00+09:00
+generated_from_build: 2026-11-29T23:47:00+09:00
 auto_refresh: true
 last_verified: 2026-11-29
 ---
@@ -11,7 +11,7 @@ last_verified: 2026-11-29
 
 ## Application
 
-- Version: `v60.72`
+- Version: `v60.73`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
 - App shell: 5,021 lines / 385,729 bytes
@@ -31,7 +31,7 @@ last_verified: 2026-11-29
 - Context documents: 84; preflight reads current state once; governance and INDEX are targeted references.
 - Skills: 11; command wrappers: 21; agent profiles: 4.
 - Workflows: 20; CI scripts: 230.
-- Ledgers: latest rule R754; latest postmortem P2780; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
+- Ledgers: latest rule R754; latest postmortem P2783; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

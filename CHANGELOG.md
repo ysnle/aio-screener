@@ -1,5 +1,21 @@
 > v60.19 이하 릴리스는 헤딩과 한 줄 요약(주요 항목·인용 P/R id)만 남겼다. 전문은 git 히스토리: `git show d0bbbcae3:CHANGELOG.md`.
 
+## v60.73 (2026-11-29)
+- 구조: src 계층 의존 계약(architecture/layer-dependencies.json)과 임포트 그래프 게이트 — 정적 순환 3개 제거, domain은 data/contracts만 읽고 ui는 app을 임포트하지 않는다(ADR-0004).
+- 정리: 호출자 없는 코드 삭제 — AIO_Cache, 페이지 액션 허브, 시각 리포트 묶음, 섹터 보기 토글 브리지, 쓰기만 하던 전역(약 530줄 감소).
+- 구조: 중앙값·평균은 src/domain/shared/number.js 한 벌, 이동평균 정배열 판정은 src/domain/technical/ma-order.js 한 벌. 다른 파일에 중앙값 본문이 생기면 아키텍처 게이트가 실패한다(v60.73).
+- 구조: 스크리너 진입 시점 판정과 팩터 점수 구간은 src/domain/screener/entry-timing.js, 근거 표 방법 문구는 src/domain/themes/sector-evidence.js가 소유한다(화면은 색만 정한다).
+- 수정: 테마 상세 벤치마크 비교가 테마 ETF와 비교한 날 '시장보다'가 아니라 그 ETF 이름으로 맺는다.
+- 수정: 조기 폐장일의 일봉을 그날 마감(13:00 ET) 15분 뒤부터 완료로 읽는다(이전에는 16:15까지 빠졌다).
+- 수정: 이미 끊긴 AI 분석 요청은 유료 요청을 보내지 않고, 요청이 끝나면 끊기 대기도 지운다.
+- 구조: n거래일 수익률은 거래소 세션으로 센다(close-series sessionPointBack, market-windows closeChange). 행 순번으로 세던 테마 벤치마크·이야기 시작점·한국 개장 전 미국 변화가 휴장 행을 세션으로 셌다 — 과거 날짜 값이 바르게 바뀐다(예: 6/22 이야기 창 S&P -1.08% → +0.56%). 이름이 같던 매크로의 관측치 헬퍼는 observationSessionsBack.
+- 구조: 1년 종가 범위는 src/domain/market/session/year-high.js 한 벌(최근 252개 종가). 브리핑의 365일 창이 252세션으로 바뀌어 KOSPI 1년 저점이 조금 달라진다(화면 비표시). 스크리너 '52주 고점 대비'는 장중 고가 기준이라 표기에 장중을 넣는다.
+- 구조: 대형주 대 동일가중 20거래일 격차(equal-weight-gap.js), 과거 빈도 통계(shared/outcome-frequency.js), 백분위(percentileOf), 상관계수(shared/number.js pearson), 분위수(R7 quantileSorted)는 각각 한 벌. VIX 구간·가격 온도·매크로 범위 띠의 분위수가 R7로 바뀌어 다음 생산자 실행부터 소수 단위로 달라진다(스트레스 결과 도장 갱신).
+- 구조: AI 근거의 종가 변화·bp·당일 변화·기록 종가·이동평균 대비는 화면과 같은 domain 함수를 읽는다. 입력을 받지 못하던 AI 섹터·기술 엔진은 삭제.
+- 구조: 같은 이름의 다른 계산은 이름으로 구분한다(portfolioWeeklyStockBondCorrelation, closeSma50Sma200Order, trailingWindowMean 대 10일 EMA); 정배열 판정은 모두 ma-order.js.
+- 수정: 뉴스 새로고침(_aioFetchAllNewsForce → fetchAllNews(true))이 진행 중인 일반 수집과 겹치면 조용히 건너뛰던 것을, 그 수집이 끝난 뒤 강제 수집 한 번으로 이어 돈다. 일반 수집은 번역 캐시를 그대로 쓰고 실패로 쉬게 한 피드를 건너뛰므로 새로고침의 효과가 사라졌다. 진행 중인 수집이 이미 강제면 다시 돌지 않는다. 화면의 뉴스는 진행 중이던 수집이 새로 받아 오므로 오래된 뉴스가 보이지는 않았다. ci-esm-core-unit-check가 겹친 강제 요청이 queued로 답하고 수집 뒤 한 번만 다시 도는지 확인한다(v60.73).
+- R1 7곳 v60.73
+
 ## v60.72 (2026-11-29)
 - 시장 폭 머리의 낱말을 '표지'에서 '약화 신호'로 바꿈(약화 신호 없음, 4개 중 확인된 3개 가운데 0개 켜짐). 개수에 넣지 않는 신호는 '참고'로 적음
 - 테마와 섹터 머리를 한 줄에 한 판정(같은 쪽, 엇갈림)으로 나누고 기준 기간은 마지막 줄로 내림
