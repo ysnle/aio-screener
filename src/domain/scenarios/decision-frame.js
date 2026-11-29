@@ -18,7 +18,7 @@ import { pastEvidence, beyondBaseRate, THEME_OUTCOME_HORIZON } from './analogs.j
 import { DRAWDOWN_PCT } from './outcome-history.js';
 import { EVIDENCE_FULL } from '../shared/evidence-strength.js';
 import { CHOICE_WORDS, GROUND_LABELS } from '../content/choice-words.js';
-import { CHOICES, favoredLean, pastConflict } from '../market/regime/macro-crossroads.js';
+import { CHOICES, favoredLean, pastConflict } from './macro-crossroads.js';
 import { signedText, finiteNumber as finite } from '../shared/number.js';
 
 export const DECISION_FRAME_VERSION = 'decision-frame.v1';

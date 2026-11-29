@@ -144,7 +144,7 @@ export function buildConsensusPoint(row, estimate, options = {}) {
   const { month, revDir, priceDir } = priceVersusRevisions(row, view);
   const versus = revDir && priceDir ? say('주가는 최근 1개월 {move}{high}이고 최근 4주 추정치는 {dir}이 많습니다 — 가격과 이익 전망이 {same} 방향입니다', {
     move: on('ret1m', [{ value: month, unit: 'pct', digits: 0, basis: 'ret1m', label: '최근 1개월' }]),
-    high: fromHigh != null ? say('(52주 고점 대비 {high})', { high: on('pctFrom52wHigh', [{ value: fromHigh, unit: 'pct', digits: 0, basis: 'pctFrom52wHigh', label: '52주 고점 대비' }]) }) : '',
+    high: fromHigh != null ? say('(52주 장중 고점 대비 {high})', { high: on('pctFrom52wHigh', [{ value: fromHigh, unit: 'pct', digits: 0, basis: 'pctFrom52wHigh', label: '52주 장중 고점 대비' }]) }) : '',
     dir: revDir === 'up' ? '상향' : '하향', same: revDir === priceDir ? '같은' : '반대' }) : NOTHING;
   const reportedPe = readRowNumber(row, 'pe', 'calculation');
   const gaapGap = reportedPe != null && view.trailingPe != null && reportedPe > 0 && reportedPe < view.trailingPe * 0.9

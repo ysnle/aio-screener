@@ -9,7 +9,7 @@ import { brentWtiCheck } from './liquidity-growth.js';
 import { oilDivergence } from './macro-signals.js';
 import { readNumber as finite } from '../shared/number.js';
 import { withTopicParticle } from '../content/korean-particle.js';
-import { STATE_LABELS } from '../market/interpretation/concepts.js';
+import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { closeChanges, creditObservation, monthDay, policyPricing, ratesEvidence, signed } from './macro-read.js';
 
 const P = RULES.policy;

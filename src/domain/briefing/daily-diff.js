@@ -4,7 +4,7 @@ import { deriveQuotePresentation } from '../market/session/quote-presentation.js
 // Pure functions over the completed-close history and the published screener rows — no live quote is
 // promoted to a close, and a measure missing on either session is left out rather than read as zero.
 import { buildMarketRegime } from './market-read.js';
-import { buildCloseSeries, closeBasis } from '../market/session/close-series.js';
+import { buildCloseSeries, closeBasis, sessionPointBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
 import { signedText, readNumber as finite } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
@@ -71,7 +71,7 @@ export function previousRegime(inputs, regime, sessions = 5) {
   const cached = previousCache.get(history);
   // v59.45 (pipeline review P26 기타): the look-back is part of the key; a 1-session read is not reused for 5.
   if (cached && cached.macroHistory === macroHistory && cached.asOf === regime.asOf && cached.sessions === sessions) return cached.value;
-  const target = buildCloseSeries(history, 'spx', { through: regime.asOf }).at(-1 - sessions)?.date;
+  const target = sessionPointBack(buildCloseSeries(history, 'spx', { through: regime.asOf }), sessions)?.date;
   let value = null;
   if (target) {
     let cut = history;

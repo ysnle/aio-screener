@@ -2,7 +2,7 @@
 // hiring and layoffs both fall, wage growth slows, re-entrants rise, and last layoffs surge. Each rung is met, not met or
 // unread (series not published); the stage is the highest rung met. The unemployment-rate change is split into the
 // unemployed (numerator) and the labour force (denominator) of the same household-survey months. Facts and state words only.
-import { STATE_LABELS } from '../market/interpretation/concepts.js';
+import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { claimsTrend, layoffSurge, LABOR_RULES, monthIndex, sahmGap, seriesOf, yearTrend, yoySeries } from './macro-read.js';
 
 // A rung's direction is yearTrend (macro-read.js): the latest three-month average against the same three months a year

@@ -14,7 +14,7 @@
 //   stance    — what to lean toward and what to avoid, derived from the direction, the lead's exposures and the traps
 //   lessons   — the concept layer (lessons.js) entries today's data touches, each linked to the principles library
 import { pastEvidence } from '../scenarios/analogs.js';
-import { CHOICES } from '../market/regime/macro-crossroads.js';
+import { CHOICES } from '../scenarios/macro-crossroads.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
 import { activeScheduledEvents } from '../briefing/scheduled-events.js';
 import { CHOICE_WORDS, GROUND_LABELS } from '../content/choice-words.js';

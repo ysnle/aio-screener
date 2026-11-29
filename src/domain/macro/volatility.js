@@ -1,6 +1,7 @@
 // The volatility complex (매크로 › 주제별로 보기 › 변동성, and the MOVE card on 금리와 환율). Kept out of
 // macro-chapters.js so the rates board can read it without loading every chapter.
-import { signedText } from '../shared/number.js';
+import { quantileSorted, signedText } from '../shared/number.js';
+import { percentileOf } from '../shared/percentile.js';
 import { buildCloseSeries, closeBasis } from '../market/session/close-series.js';
 import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js';
 import { RULES } from '../rules/thresholds.js';
@@ -9,7 +10,7 @@ import { dayLabel } from '../market/story/market-story.js';
 import { vixBandRow } from '../market/sentiment/narrative.js';
 import { volatilityState } from '../market/sentiment/volatility-state.js';
 import { shortDate } from '../content/date-labels.js';
-import { AXIS_LABELS } from '../market/interpretation/concepts.js';
+import { AXIS_LABELS } from '../shared/market-vocabulary.js';
 
 const signed = (value, digits = 2, unit = '%') => signedText(value, digits, unit);
 const historySpan = (history, field) => { const change = closeChange(history, field, MARKET_WINDOWS.rule); return change ? { from: change.from.value, to: change.to.value, pct: change.pct } : null; };
@@ -30,9 +31,9 @@ function closeRange(history, field, label, basis) {
   if (rows.length < 120) return null;
   const recent = rows.slice(-VOL_RECORD_SESSIONS);
   const sorted = recent.map((row) => row.value).sort((x, y) => x - y);
-  const at = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))];
+  const at = (q) => quantileSorted(sorted, q); // the shared R7 quantile
   const now = recent.at(-1).value;
-  const pct = Math.round((sorted.filter((value) => value < now).length + sorted.filter((value) => value === now).length / 2) / sorted.length * 100);
+  const pct = Math.round(percentileOf(sorted, now)); // shared/percentile.js: today left out of its own record
   return { id: field, label, now, p10: at(0.1), p50: at(0.5), p90: at(0.9), min: sorted[0], max: sorted.at(-1), pct, from: recent[0].date, to: recent.at(-1).date, n: recent.length, display: `${now.toFixed(1)} · ${pct}%` };
 }
 const place = (pct) => (pct >= 90 ? '상위 10% 안' : pct >= 75 ? '높은 편' : pct <= 10 ? '하위 10% 안' : pct <= 25 ? '낮은 편' : '중간쯤');

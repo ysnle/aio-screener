@@ -1,12 +1,12 @@
 // The daily technical snapshot — moved from js/aio-core.js calcTechnicalSnapshot and its _calc*
 // helpers (MACD, Bollinger, RVOL, candle shape, recent levels, VCP, RSI divergence, Fibonacci, volume profile, weekly
 // context) and calcExtensionHeat. SMA/EMA/RSI/ATR/ADR are technical/definitions.js, the MA stack is stage.js and the VCP
-// is the screener producer's own _calcVCPServer, as the legacy wrappers already delegated. Behaviour is the legacy one,
+// is the screener producer's own _calcVCPServer (vcp.js), as the legacy wrappers already delegated. Behaviour is the legacy one,
 // pinned by architecture/fixtures/technical-snapshot-golden.json (scripts/ci-domain-parity-check.mjs).
 // The legacy names calcTechnicalSnapshot / calcExtensionHeat are installed from here by src/app/legacy-screen-bridges.js.
 import { smaLast, emaSeries, emaLast, rsiWilder, rsiSeriesWilder, atrWilder, adrPctOf } from './definitions.js';
 import { classifyMovingAverageStructure } from './stage.js';
-import { _calcVCPServer } from '../screener/price-factors.js';
+import { _calcVCPServer } from './vcp.js';
 
 const cleanNums = (values) => (values || []).map((v) => { const n = Number(v); return Number.isFinite(n) ? n : null; });
 const present = (values) => cleanNums(values).filter((v) => v !== null);

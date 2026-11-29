@@ -6,7 +6,8 @@
 import { RULES } from '../rules/thresholds.js';
 import { detectContractions, isBreakoutDay } from './definitions.js';
 import { boundaryState } from './index-read.js';
-import { signedText, median } from '../shared/number.js';
+import { signedText } from '../shared/number.js';
+import { outcomeFrequency } from '../shared/outcome-frequency.js';
 
 const TECH = RULES.technical;
 const pct = (value, digits = 1) => signedText(value, digits, '%');
@@ -171,8 +172,11 @@ export function pastBreakouts(analysis, { horizon = 20 } = {}) {
   }
   const baseline = [];
   for (let i = 0; i + horizon < bars.length; i += horizon) baseline.push((closes[i + horizon] / closes[i] - 1) * 100);
-  const share = (list, test) => (list.length ? list.filter(test).length / list.length : null);
+  // The up share and median are the shared past-frequency record (outcomeFrequency), the arithmetic every other
+  // past-frequency line reads.
   const enough = cases.length >= PAST_SETUP_MIN;
+  const after = outcomeFrequency(cases.map((row) => row.ret));
+  const base = outcomeFrequency(baseline);
   return {
     horizon,
     count: cases.length,
@@ -180,10 +184,10 @@ export function pastBreakouts(analysis, { horizon = 20 } = {}) {
     enough,
     small: enough && cases.length < PAST_SETUP_SMALL,
     cases,
-    upShare: enough ? share(cases, (row) => row.ret > 0) : null,
-    medianRet: enough ? median(cases.map((row) => row.ret)) : null,
-    backBelowShare: enough ? share(cases, (row) => row.backBelow) : null,
-    baseline: enough ? { count: baseline.length, upShare: share(baseline, (value) => value > 0), medianRet: median(baseline) } : null
+    upShare: enough ? after.upShare : null,
+    medianRet: enough ? after.median : null,
+    backBelowShare: enough ? cases.filter((row) => row.backBelow).length / cases.length : null,
+    baseline: enough ? { count: base.n, upShare: base.upShare, medianRet: base.median } : null
   };
 }
 

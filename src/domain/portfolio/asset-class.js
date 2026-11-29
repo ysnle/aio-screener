@@ -78,11 +78,12 @@ function usdkrwAsOf(history) {
 
 /**
  * Weekly correlation of the bond part against the stock part, each weighted by today's values inside its own part.
+ * Not the market's daily S&P 500 / TLT correlation (market/regime/depth-readouts.js stockBondCorrelation).
  * v58.55 review: closes are in each listing's own currency, so a holding listed in another currency than the book's base
  * is translated with the app's USD/KRW close on the same dates (the base-currency return a holder actually saw — a KRW
  * book's TLT includes the won move). Mixed listing currencies without a declared base are not correlated at all.
  */
-export function stockBondCorrelation({ historyMap = {}, commonDates = [], bondWeights = {}, stockWeights = {}, baseCurrency = null, history = [] } = {}) {
+export function portfolioWeeklyStockBondCorrelation({ historyMap = {}, commonDates = [], bondWeights = {}, stockWeights = {}, baseCurrency = null, history = [] } = {}) {
   const dates = [...(Array.isArray(commonDates) ? commonDates : [])].sort();
   const base = String(baseCurrency || '').toUpperCase() || null;
   const currencies = new Set([...Object.keys(bondWeights), ...Object.keys(stockWeights)].map(listingCurrency));
@@ -154,7 +155,7 @@ export function bondCushion({ rows = [], stressInput = null, baseCurrency = null
   const highYieldPct = bonds.filter((row) => row.kind === 'high-yield').reduce((s, row) => s + row.pct, 0);
   let correlation = { available: false, reason: bonds.length && Object.keys(stockWeights).length ? 'history-pending' : 'one-sided' };
   if (bonds.length && Object.keys(stockWeights).length && stressInput?.historyMap && Array.isArray(stressInput.commonDates)) {
-    correlation = stockBondCorrelation({ historyMap: stressInput.historyMap, commonDates: stressInput.commonDates, bondWeights, stockWeights, baseCurrency, history });
+    correlation = portfolioWeeklyStockBondCorrelation({ historyMap: stressInput.historyMap, commonDates: stressInput.commonDates, bondWeights, stockWeights, baseCurrency, history });
   }
   return { available: true, version: ASSET_CLASS_MAP_VERSION, holdings: held.length, bondPct, governmentPct, highYieldPct, bonds, correlation };
 }

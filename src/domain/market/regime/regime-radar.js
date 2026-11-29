@@ -9,7 +9,7 @@ import { oasDelta20Bp } from '../credit/credit-read.js';
 import { finiteNumber as finite } from '../../shared/number.js';
 import { isoDay } from '../../shared/session-date.js';
 import { percentileOf } from '../../shared/percentile.js';
-import { AXIS_LABELS, US_AXIS_IDS } from '../interpretation/concepts.js';
+import { AXIS_LABELS, US_AXIS_IDS } from '../../shared/market-vocabulary.js';
 
 const RADAR_NOTES = Object.freeze({
   trend: 'S&P 500의 200일선 대비 거리',

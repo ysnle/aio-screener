@@ -3,7 +3,7 @@
 // full — conditions met, what the market prices, the cause→effect chain with the places it strengthens and weakens and
 // their themes, the dated triggers, the decision frame and the choices. Then the record of past judgements (raw table).
 // The shared driver (rate-hub.js) is 금리와 환율's. Reads only published artifacts already loaded for 시장 상태.
-import { CHOICES, EVENT_NAMES, fomcDecisionDate, macroTransitions } from '../../domain/market/regime/macro-crossroads.js';
+import { CHOICES, EVENT_NAMES, fomcDecisionDate, macroTransitions } from '../../domain/scenarios/macro-crossroads.js';
 import { SCENARIO_ORDER_LABEL, orderedScenarios, scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';

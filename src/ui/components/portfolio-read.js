@@ -16,7 +16,7 @@ import { signedText } from '../../domain/shared/number.js';
 import { sectorBand, SECTOR_BAND_NOTE } from '../../domain/portfolio/concentration-bands.js';
 import { lookThrough, lookThroughSentence, SP500_TRACKERS } from '../../domain/portfolio/look-through.js';
 import { marketInterpretation, readMarketRegime } from '../../data/selectors/interpretation.js';
-import { BRANCHES } from '../../domain/market/regime/macro-crossroads.js';
+import { BRANCHES } from '../../domain/scenarios/macro-crossroads.js';
 import { scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { US_THEME_PROFILES, windFor } from '../../domain/scenarios/exposures.js';
 

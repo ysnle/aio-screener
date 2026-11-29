@@ -6,7 +6,7 @@
 // observation covers (월 "8월분", 분기 "26년 2분기", 주 "10/7 주", 일 "10/6"), and a series past its cadence's normal
 // delay carries a stale chip.
 import { buildCloseSeries, closeBasis } from '../market/session/close-series.js';
-import { sessionPointBack } from './rates-fx.js';
+import { observationSessionsBack } from '../market/session/close-series.js';
 import { BRENT_WTI_SPREAD_HOLD_USD, brentWtiFromSeries } from './macro-signals.js';
 import { signedText } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
@@ -111,7 +111,7 @@ export function brentWtiCheck(macroHistory, history = []) {
     const spot = seriesOf(macroHistory, 'brent');
     const lastSpot = spot.at(-1);
     if (!lastSpot) return null;
-    const s0 = sessionPointBack(spot, 20);
+    const s0 = observationSessionsBack(spot, 20);
     const spot20 = s0 ? pct(lastSpot.value, s0.value) : null;
     const [, sm, sd] = lastSpot.date.split('-').map(Number);
     return { date: lastSpot.date, brent: lastSpot.value, wti: null, spread: null, spreadMedian: null, brent20: spot20, wti20: null, diverges: false, abnormal: false, basis: 'spot',
@@ -119,7 +119,7 @@ export function brentWtiCheck(macroHistory, history = []) {
   }
   // The spread, both 20-session moves and the divergence verdict come from the one shared rule (macro-signals.js)
   // that the 거시 chain, the rate hub, the scenario conditions and the commodities axis all read.
-  const check = brentWtiFromSeries({ brent: futures, wti, pointBack: sessionPointBack });
+  const check = brentWtiFromSeries({ brent: futures, wti, pointBack: observationSessionsBack });
   if (!check) return null;
   const { spread, spreadMedian, brent20, wti20, diverges, abnormal } = check;
   const [, month, day] = check.date.split('-').map(Number);
@@ -187,7 +187,7 @@ function commodityFxGroup(macroHistory, { referenceMs }) {
     const frequency = frequencyOf(macroHistory, field, 'daily');
     // M06: a daily series changes over 20 exchange sessions (the WTI span on the same screen); a monthly one over a month.
     const daily = frequency === 'daily';
-    const back = daily ? sessionPointBack(s, 20) : changeOverMonths(s, 1)?.then;
+    const back = daily ? observationSessionsBack(s, 20) : changeOverMonths(s, 1)?.then;
     const format = (value) => `${fmt(value, digits)}${unitText}`;
     const [, month, day] = s.at(-1).date.split('-').map(Number);
     // A spot card names its basis and end date on the change, so it is not read as the futures span beside it.

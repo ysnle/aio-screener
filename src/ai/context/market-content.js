@@ -12,7 +12,7 @@ import { renderScenarioOutlookContext } from '../../domain/market/regime/scenari
 import { renderMarketGuideContext } from '../../domain/guide/market-guide.js';
 import { latestCompletedUsSession } from '../../domain/market/session/market-calendar.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
-import { renderMacroCrossroadsContext } from '../../domain/market/regime/macro-crossroads.js';
+import { renderMacroCrossroadsContext } from '../../domain/scenarios/macro-crossroads.js';
 import { buildCrossAssetRelations, relationContextLines, earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
 import { buildMacroChapters, macroVerdictLines } from '../../domain/macro/macro-chapters.js';
 import { renderThemePlaybookContext } from '../../domain/scenarios/theme-playbook-context.js';

@@ -5,6 +5,7 @@
 // this is code motion, not a new model (R352/F-03: legacy and native must not diverge).
 import { finiteNumber as finite } from '../shared/number.js';
 import { smaLast } from './definitions.js';
+import { maOrder } from './ma-order.js';
 export const STAGE_MODEL_VERSION = 'stage.v4';
 const STAGE_BY_TREND = Object.freeze({ UPTREND: 'STAGE_2_ADVANCE', TOPPING: 'STAGE_3_TOPPING', PULLBACK: 'STAGE_2_PULLBACK', DOWNTREND: 'STAGE_4_DECLINE', TREND_DAMAGED: 'STAGE_4_OR_BASE_REPAIR', MIXED: 'STAGE_1_OR_3_TRANSITION' });
 export const MTF_MODEL_VERSION = 'mtf.v1';
@@ -23,12 +24,12 @@ export const MTF_MODEL_VERSION = 'mtf.v1';
 export function classifyMovingAverageStructure({ sma5 = null, sma10 = null, sma20 = null, sma50 = null, sma100 = null, sma200 = null, sma50Prior = null, lastClose = null } = {}) {
   [sma5, sma10, sma20, sma50, sma100, sma200, sma50Prior, lastClose] = [sma5, sma10, sma20, sma50, sma100, sma200, sma50Prior, lastClose]
     .map((value) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null);
-  const shortBull = !!(sma5 && sma10 && sma20 && sma5 > sma10 && sma10 > sma20);
-  const shortBear = !!(sma5 && sma10 && sma20 && sma5 < sma10 && sma10 < sma20);
-  const longBull = !!(sma50 && sma100 && sma200 && sma50 > sma100 && sma100 > sma200);
-  const longBear = !!(sma50 && sma100 && sma200 && sma50 < sma100 && sma100 < sma200);
-  const fullBull = !!(shortBull && sma20 && sma50 && sma20 > sma50 && longBull);
-  const fullBear = !!(shortBear && sma20 && sma50 && sma20 < sma50 && longBear);
+  // The stacks read the averages alone (no close): 5·10·20, 50·100·200 and all six, each by the one order rule.
+  const shortOrder = maOrder([sma5, sma10, sma20]), longOrder = maOrder([sma50, sma100, sma200]);
+  const fullOrder = maOrder([sma5, sma10, sma20, sma50, sma100, sma200]);
+  const shortBull = shortOrder === 'up', shortBear = shortOrder === 'down';
+  const longBull = longOrder === 'up', longBear = longOrder === 'down';
+  const fullBull = fullOrder === 'up', fullBear = fullOrder === 'down';
   const sma50Rising = (sma50 && sma50Prior) ? sma50 > sma50Prior : null;
   const shortMAState = shortBull ? 'SHORT_BULL_STACK_5_10_20' : shortBear ? 'SHORT_BEAR_STACK_5_10_20' : 'SHORT_MIXED';
   const longMAState = longBull ? 'LONG_BULL_STACK_50_100_200' : longBear ? 'LONG_BEAR_STACK_50_100_200' : 'LONG_MIXED';

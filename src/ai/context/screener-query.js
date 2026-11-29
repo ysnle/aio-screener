@@ -1,13 +1,13 @@
 // The chat's screener engine (moved out of js/aio-data.js 2026-10-17, rebuilt v60.41). One structured screen (runScreen) over
 // the canonical screener rows with the screener screen's own definitions: the custom conditions (custom-conditions.js),
 // the 시가총액 buckets (row-presentation.js CAP_BUCKETS), the condition reader (condition-read.js) and the listing market
-// (market-scope.js). The chat's screen tool fills the spec. The sentence reader (the screener's own parser,
+// (instruments/listing-market.js). The chat's screen tool fills the spec. The sentence reader (the screener's own parser,
 // parseConditionText, plus a scope reader for market, size, sector and theme) only tells a screen question from a broad
 // "종목 추천해줘" ask, which gets a separate comparison sample (buildDiversifiedRecommendationRows): a day-seeded coverage
 // sample, not a rank. Pure apart from screenerInput(root), which reads the page's globals.
 
 import { listingCurrency } from '../../domain/portfolio/fx.js';
-import { formatScreenerPrice, screenerMarket, MARKET_LABELS } from '../../domain/screener/market-scope.js';
+import { formatScreenerPrice, screenerMarket, MARKET_LABELS } from '../../domain/instruments/listing-market.js';
 import { readLiveQuotePrice, readRowNumber, fieldValueForPurpose, SCREENER_FIELD_REGISTRY } from '../../data/contracts/screener.js';
 import { keywordHit } from '../../domain/news/keyword-match.js';
 import { CUSTOM_CONDITIONS, conditionCoverage, conditionLabel, matchesConditions, normalizeConditions } from '../../domain/screener/custom-conditions.js';
@@ -184,7 +184,7 @@ export const SCREEN_LIMIT = 12;
 // table shows; the rest read through the condition reader (calculation readiness).
 export const SCREEN_SORTS = Object.freeze({
   marketCap: '시가총액', rank: '백분위', pe: 'PER', pb: 'PBR', roe: 'ROE', margin: '순이익률', revGrowth: '매출 성장률',
-  dividendYieldPct: '배당수익률', ret1m: '1개월 수익률', ret3m: '3개월 수익률', ret6m: '6개월 수익률', rsi: 'RSI', pctFrom52wHigh: '52주 고점 대비'
+  dividendYieldPct: '배당수익률', ret1m: '1개월 수익률', ret3m: '3개월 수익률', ret6m: '6개월 수익률', rsi: 'RSI', pctFrom52wHigh: '52주 장중 고점 대비'
 });
 const SORT_READERS = Object.freeze({ marketCap: (row) => capFilterValue(row), rank: (row) => visibleRank(row) });
 // The numbers every result row carries (beside the values of the conditions used).
@@ -351,7 +351,7 @@ export function formatScreenResult(result) {
   result.rows.forEach((fact, i) => {
     const live = readLiveQuotePrice(fact);
     const parts = [`${i + 1}. ${fact.sym} (${fact.name})`, fact.sector || '섹터 미확인', `시총 ${capText(fact)}`, `PER ${fixed(fact.pe)}`, `1개월 ${signed(fact.ret1m)}`, `3개월 ${signed(fact.ret3m)}`,
-      `RSI ${fixed(fact.rsi, 0)}`, `배당수익률 ${fact.dividendYieldPct == null ? '미확인' : `${fixed(fact.dividendYieldPct, 2)}%`}`, `52주 고점 대비 ${signed(fact.pctFrom52wHigh)}`];
+      `RSI ${fixed(fact.rsi, 0)}`, `배당수익률 ${fact.dividendYieldPct == null ? '미확인' : `${fixed(fact.dividendYieldPct, 2)}%`}`, `52주 장중 고점 대비 ${signed(fact.pctFrom52wHigh)}`];
     if (fact.rank != null) parts.push(`백분위 ${fact.rank}`);
     if (fact.setup) parts.push(fact.setup);
     if (live) parts.push(`가격 ${formatScreenerPrice(live.price, fact.currency || null)}${live.observedAt ? ` (관측 ${live.observedAt})` : ''}${fact.pct != null ? ` ${signed(fact.pct, 2)}` : ''}`);

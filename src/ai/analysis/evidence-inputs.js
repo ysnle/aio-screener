@@ -4,7 +4,6 @@ import { canonicalSourceTier, isReferenceEligibleSourceKind } from '../../data/c
 export const AI_EVIDENCE_INPUTS_VERSION = 'analysis-evidence-inputs.v1';
 const text = (v) => typeof v === 'string' ? v.trim() : '';
 const entityId = (v) => text(typeof v === 'object' ? v?.symbol || v?.ticker : v).toUpperCase();
-const technical = new Set(['price', 'sma20', 'sma50', 'rsi14', 'macd', 'signal']);
 // The screen's typed macro rows are close-basis closes (close.vix, close.us10y, close.dxy, …) and the official releases
 // (macro.*, src/ai/context/macro-release-evidence.js); both carry status 'reference' and are accepted as reference
 // observations. Nothing else is loosened.
@@ -57,18 +56,6 @@ export function buildEvidenceAnalysisInputs(plan = {}, { evidence = [], now = Da
     used = selected;
     inputs = { entity: { symbol: target }, facts: Object.fromEntries(used.map((row) => [row.metric, row])) };
     reason = target ? 'company-facts-only-no-quality-or-valuation-score' : 'single-entity-required';
-  } else if (intent === 'TECHNICAL_ANALYSIS' || intent === 'OUTLOOK') {
-    const candidates = selected.filter((row) => technical.has(row.metric));
-    if (new Set(candidates.map((row) => Date.parse(row.asOf))).size > 1) candidates.forEach((row) => reject(row, 'technical-observation-time-mismatch'));
-    else used = candidates;
-    if (new Set(used.filter((row) => row.metric !== 'rsi14').map((row) => row.unit)).size > 1) { used.forEach((row) => reject(row, 'technical-unit-mismatch')); used = []; }
-    used = used.filter((row) => {
-      const valid = row.metric === 'rsi14' ? ['rsi', 'index', 'score', 'unitless'].includes(row.unit) && row.value >= 0 && row.value <= 100 : /^(?:USD|KRW|EUR|GBP|JPY|currency|index)$/.test(row.unit) && (['macd', 'signal'].includes(row.metric) || row.value > 0);
-      if (!valid) reject(row, 'technical-value-or-unit-invalid');
-      return valid;
-    });
-    inputs = { symbol: target, indicators: Object.fromEntries(used.map((row) => [row.metric, row.value])), observedAt: used[0]?.asOf || null, source: [...new Set(used.map((row) => row.source))].join('; ') || null };
-    reason = 'same-entity-time-unit-technical-observations-only';
   } else if (intent === 'MACRO_ANALYSIS' || intent === 'FX_ANALYSIS') {
     used = safe.filter((row) => isMacroMetric(row.metric));
     const fx = used.filter((row) => /(?:\.fx\.|usdkrw|dxy)/i.test(row.metric));

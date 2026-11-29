@@ -8,7 +8,7 @@ import { isIsoDay } from '../shared/session-date.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
 
 // A scenario is named only when the headline's own words are about what that branch tracks
-// (src/domain/market/regime/macro-crossroads.js branch ids); a branch without a term list is never named.
+// (src/domain/scenarios/macro-crossroads.js branch ids); a branch without a term list is never named.
 export const SCENARIO_TITLE_TERMS = Object.freeze({
   reheat: /inflation|\bCPI\b|\bPCE\b|price pressure|hot(?:ter)? prices|물가|인플레/i,
   softland: /inflation|\bCPI\b|\bPCE\b|payrolls?|jobs report|unemployment|soft landing|물가|인플레|고용|실업|연착륙/i,

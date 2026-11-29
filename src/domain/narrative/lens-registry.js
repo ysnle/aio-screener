@@ -6,7 +6,7 @@
 // of implying a complete market. Pure: the browser adapter (src/ui/components/page-sources.js) gathers the inputs.
 import { readNumber } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { marketPopulation } from '../screener/market-scope.js';
+import { marketPopulation } from '../instruments/listing-market.js';
 import { breadthScopeOf } from '../market/breadth/screener-breadth.js';
 
 const DAY = 86400000;
@@ -29,7 +29,7 @@ const macroLast = (macroHistory, id) => {
 };
 const sessionsBehind = (date, nowMs) => (date ? Math.floor((nowMs - Date.parse(`${date}T21:00:00Z`)) / DAY) : null);
 const share = (rows, test) => ({ covered: rows.filter(test).length, total: rows.length });
-// A market's universe is its listed rows (market-scope marketPopulation), the count the screener's 모집단 says too.
+// A market's universe is its listed rows (listing-market marketPopulation), the count the screener's 모집단 says too.
 const usRows = (rows) => marketPopulation((rows || []).filter(Boolean), 'US');
 const krRows = (rows) => marketPopulation((rows || []).filter(Boolean), 'KR');
 

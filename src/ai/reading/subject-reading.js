@@ -68,7 +68,7 @@ export const SUBJECT_READINGS = Object.freeze({
           pairs(analysis.evidence) ? `근거: ${pairs(analysis.evidence)}` : '', analysis.flip ? `상태가 바뀌는 조건: ${text(analysis.flip, 240)}` : '',
           analysis.weinstein?.text ? `단계: ${text(analysis.weinstein.text, 160)}` : '',
           finite(analysis.templatePass) != null ? `추세 템플릿 충족: ${analysis.templatePass}/8` : '',
-          finite(analysis.fromHigh) != null ? `52주 고점 대비 ${pct(analysis.fromHigh)}` : '',
+          finite(analysis.fromHigh) != null ? `52주 장중 고점 대비 ${pct(analysis.fromHigh)}` : '',
           ...(scenarios?.available ? (scenarios.scenarios || []).map((row) => `시나리오 ${row.title}: ${text(row.text, 220)}`) : []),
           regimeLine(regime)].filter(Boolean)
       };

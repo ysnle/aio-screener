@@ -7,6 +7,7 @@
 // Pure function shared by the producer (scripts/build-market-temperature.mjs) and the unit check.
 import { isIsoDay } from '../../shared/session-date.js';
 import { percentileOf } from '../../shared/percentile.js';
+import { outcomeFrequency } from '../../shared/outcome-frequency.js';
 import { latestCompletedSession } from '../session/market-calendar.js';
 
 export const MARKET_TEMPERATURE_SCHEMA = 'market-temperature.v1';
@@ -90,16 +91,11 @@ export function trailingRanks(values, { window = TEMPERATURE_RULES.rankWindow, m
   return out;
 }
 
-function stats(returns) {
-  const n = returns.length;
-  if (!n) return { n: 0 };
-  const sorted = [...returns].sort((a, b) => a - b);
-  const mean = returns.reduce((a, b) => a + b, 0) / n;
-  const sd = n > 1 ? Math.sqrt(returns.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : null;
-  return {
-    n, mean: round(mean), median: round((sorted[Math.floor((n - 1) / 2)] + sorted[Math.ceil((n - 1) / 2)]) / 2), p10: round(sorted[Math.floor(0.1 * (n - 1))]),
-    hitRate: Math.round((returns.filter((r) => r > 0).length / n) * 100), sd: round(sd), se: sd == null ? null : round(sd / Math.sqrt(n))
-  };
+// The artifact is the printing edge: each field is rounded once here (the error from the unrounded deviation).
+function stats(returns, { independent = null } = {}) {
+  const f = outcomeFrequency(returns, { independent });
+  if (!f.n) return { n: 0 };
+  return { n: f.n, mean: round(f.mean), median: round(f.median), p10: round(f.p10), hitRate: Math.round(f.upShare * 100), sd: round(f.sd), se: round(f.se) };
 }
 
 /**
@@ -161,9 +157,8 @@ export function buildMarketTemperature(rows = [], { rules = TEMPERATURE_RULES } 
   for (const h of rules.horizons) {
     const all = [];
     for (let i = firstRanked; i < n; i += 1) { const r = forward(i, h); if (r != null) all.push(r); }
-    const s = stats(all);
-    // Overlapping h-session windows: about n/h independent ones (the stress-outcomes D08 rule).
-    outcomes.all[`h${h}`] = { ...s, se: s.sd == null ? null : round(s.sd / Math.sqrt(Math.max(1, s.n / h))) };
+    // Overlapping h-session windows: about n/h independent ones (the stress-outcomes rule).
+    outcomes.all[`h${h}`] = stats(all, { independent: all.length / h });
   }
 
   const snapshot = (i) => (i >= 0 && counts(i) ? { date: dates[i], ...counts(i), state: states[i] } : null);

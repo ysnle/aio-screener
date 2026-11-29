@@ -10,13 +10,13 @@
 // What a regime has tended to mean for stocks is labelled 해석 (a historical tendency, not a forecast).
 import { AXIS_REASON_LABEL } from '../briefing/market-read.js';
 import { creditCause, creditState, hyObservation, hyWidening20Record } from '../market/credit/credit-read.js';
-import { buildCloseSeries, closeBasis, sessionPointBack as closeSessionPointBack } from '../market/session/close-series.js';
+import { buildCloseSeries, closeBasis, sessionPointBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
 import { inflationDirection, oilDivergence, policyCycle, MACRO_SIGNAL_RULES } from './macro-signals.js';
 import { peopleText, signedText, readNumber as finite } from '../shared/number.js';
 import { fedTargetRange } from './fed-target-range.js';
-import { AXIS_LABELS, STATE_LABELS, axisNames } from '../market/interpretation/concepts.js';
+import { AXIS_LABELS, STATE_LABELS, axisNames } from '../shared/market-vocabulary.js';
 
 const G = RULES.growth;
 const I = RULES.inflation;
@@ -681,7 +681,7 @@ export function closeChanges(history = []) {
   const basis = closeBasis(history);
   const change = (field, kind, sessions = 20) => {
     const series = buildCloseSeries(history, field, { through: basis });
-    const point = closeSessionPointBack(series, sessions); // M01 → v57.50: the 시장 상태 session helper on the same close series
+    const point = sessionPointBack(series, sessions); // the 시장 상태 session helper on the same close series
     if (!point) return null;
     const last = series[series.length - 1].value;
     const back = point.value;

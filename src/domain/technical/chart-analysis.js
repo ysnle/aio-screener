@@ -11,6 +11,7 @@ import { trendTemplateChecks } from './trend-template.js';
 // definitions module the screener producer and the summary also use.
 import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, fromYearHigh, extensionMultiple, weeklyCloses, weinsteinStage, detectContractions, isBreakoutDay, priorVolumeAverage } from './definitions.js';
 import { overextension } from './overextension.js';
+import { maOrder, MA_ORDER_WORD } from './ma-order.js';
 import { signedText, readNumber as finite } from '../shared/number.js';
 import { INDEX_READ_RULES } from './index-read.js';
 import { shortDate } from '../content/date-labels.js';
@@ -111,7 +112,8 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   const prior50 = priorVolumeAverage(volumes, n, 50);
   const volRatio = prior50 && volumes[n] != null ? volumes[n] / prior50 : null;
   const dryUp = vol50[n] && vol10[n] ? vol10[n] / vol50[n] : null;
-  const aligned = ema21[n] != null && sma50[n] != null && sma200[n] != null && last.close > ema21[n] && ema21[n] > sma50[n] && sma50[n] > sma200[n];
+  // The daily order reads the close against the 21-day EMA, then the 50- and 200-day SMAs (not the chart's 5·10·20 lines).
+  const closeEma21Sma50Sma200Up = maOrder([last.close, ema21[n], sma50[n], sma200[n]]) === 'up';
   // Chart events: descriptive, not orders.
   const events = [];
   const from = Math.max(1, n - 80);
@@ -170,7 +172,7 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   // replacing the page's old SPY-only stage block.
   // definitions.weinsteinStage (RULES.technical.weinstein: 30-week line, 4-week slope, ±1% flat, 26 weeks back).
   const weinstein = weinsteinStage(wCloses);
-  const weeklyTrend = w10[wn] == null || w30[wn] == null ? null : wCloses[wn] > w10[wn] && w10[wn] > w30[wn] ? '정배열' : wCloses[wn] < w10[wn] && w10[wn] < w30[wn] ? '역배열' : '혼조';
+  const weeklyTrend = MA_ORDER_WORD[maOrder([wCloses[wn], w10[wn], w30[wn]])] ?? null; // weekly close · 10-week · 30-week
   // Relative strength: 6-month return minus the S&P 500's over the same dates.
   // Earlier points use the benchmark close on or just before the stock's date (≤ 3 days, holidays differ); the latest end
   // is the last bar the benchmark closed on too — a benchmark a session behind is not set against today's stock close.
@@ -257,14 +259,14 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   const fmt = (value, digits = 2) => value == null ? '—' : value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const signed = (value, digits = 1, unit = '%') => value == null ? '—' : signedText(value, digits, unit);
   const evidence = [
-    ['일봉 이동평균', aligned ? '정배열 (종가 > 21일 EMA > 50일 > 200일)' : ema21[n] && sma50[n] ? `혼조 (종가 ${last.close > sma50[n] ? '50일선 위' : '50일선 아래'})` : '기록 부족'],
+    ['일봉 이동평균', closeEma21Sma50Sma200Up ? '정배열 (종가 > 21일 EMA > 50일 > 200일)' : ema21[n] && sma50[n] ? `혼조 (종가 ${last.close > sma50[n] ? '50일선 위' : '50일선 아래'})` : '기록 부족'],
     ['주봉 추세 (10·30주)', weeklyTrend || '기록 부족'],
     ['Weinstein 단계 (30주선)', weinstein ? `${weinstein.stage}단계${weinstein.pullback ? '(30주선 아래 눌림)' : ''}, 30주선 4주 ${signedText(weinstein.slope, 1)}%` : '기록 부족'],
     [`${benchmarkLabel} 대비 6개월`, rs == null ? '—' : `${signed(rs)}p (종목 ${signed(rsRet6)}${rsThrough(rsAsOf, last.time)})`],
-    ['상대강도선 (종목 ÷ 지수)', rsFromHigh == null ? '—' : rsAtHigh ? (rsLeadsPrice ? `신고가 — 가격(고점 대비 ${signed(fromHigh)})보다 먼저` : '신고가 (가격도 고점권)') : `자체 고점 대비 ${signed(rsFromHigh)} (${rsWindow.length >= TECH.fullYearSessions ? '1년' : `${rsWindow.length}거래일`} 기준)`],
+    ['상대강도선 (종목 ÷ 지수)', rsFromHigh == null ? '—' : rsAtHigh ? (rsLeadsPrice ? `신고가 — 가격(장중 고점 대비 ${signed(fromHigh)})보다 먼저` : '신고가 (가격도 고점권)') : `자체 고점 대비 ${signed(rsFromHigh)} (${rsWindow.length >= TECH.fullYearSessions ? '1년' : `${rsWindow.length}거래일`} 기준)`],
     ['추세 강도 ADX', strength ? `${fmt(strength.adx, 0)} ${strength.adx >= 25 ? '(추세 뚜렷)' : strength.adx < 20 ? '(추세 약함)' : '(보통)'}` : '—'],
     ['거래량 (직전 50일 평균 대비)', volRatio == null ? '—' : `${fmt(volRatio * 100, 0)}%${dryUp != null ? `, 10일 평균 ${fmt(dryUp * 100, 0)}%${dryUp < 0.8 ? ' (거래 감소)' : ''}` : ''}`],
-    [`${rangeLabel} 고점 대비`, signed(fromHigh)],
+    [`${rangeLabel} 장중 고점 대비`, signed(fromHigh)],
     [TEMPLATE_LABEL, `${templatePass}/8 충족${templateChecks.some(([, ok]) => ok === false) ? `, 미충족: ${templateChecks.filter(([, ok]) => ok === false).map(([label]) => label).join(', ')}` : ''}${templateChecks.some(([, ok]) => ok == null) ? `, 확인 불가 ${templateChecks.filter(([, ok]) => ok == null).length}개(기록 부족)` : ''}`],
     // One overextension rule (overextension.js) for the chart, the cards, the screener bands and the summary.
     ['50일선 대비 일평균 변동폭 배수', adrFrom50 == null ? '—' : `${signedText(adrFrom50, 1)}배 (ADR${TECH.adrPeriod} ${fmt(adrPct)}%)${extensionNote(over)}`],
@@ -283,6 +285,8 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     available: true,
     asOf: last.time,
     last, prev,
+    // The last completed bar against the one before it — the chart status line and the chat's technical block read this.
+    dayChangePct: (last.close / prev.close - 1) * 100,
     bars,
     lines: { ema8, ema21, sma50, sma200 },
     events: chartEvents,

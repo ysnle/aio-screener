@@ -344,10 +344,12 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
       // The breadth drilldown (which stocks made each count) is a separate small artifact.
       // Codex browser audit H10: both v1 and v2 contributor shapes render. A03: the drilldown reloads with the counts.
       if (route === 'breadth') refreshSharedArtifact(root, BREADTH_CONTRIBUTORS).then(({ changed }) => { if (alive && changed) renderNow(); });
-      const unsubscribe = store && subscribeToSlices(store, ['market', 'marketSnapshot', 'screener'], renderNow);
+      const unsubscribe = store && subscribeToSlices(store, ['marketSnapshot', 'screener'], renderNow);
       if (unsubscribe) bag.add(unsubscribe);
       const eventTarget = documentRef || root;
-      ['aio:liveQuotes', 'aio:liveDataReceived', 'aio:refresh:done', 'aio:serverDataLoaded', 'aio:historyLoaded'].forEach((eventName) => {
+      // The pages read quotes from the runtime, so these events are the render signal; aio:marketSnapshot is heard after
+      // the snapshot reached the runtime quotes (the marketSnapshot slice changes just before).
+      ['aio:liveQuotes', 'aio:liveDataReceived', 'aio:refresh:done', 'aio:serverDataLoaded', 'aio:historyLoaded', 'aio:marketSnapshot'].forEach((eventName) => {
         eventTarget?.addEventListener?.(eventName, renderNow);
         bag.add(() => eventTarget?.removeEventListener?.(eventName, renderNow));
       });

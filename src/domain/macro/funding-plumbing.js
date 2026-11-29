@@ -3,7 +3,7 @@
 // build is read by where it was paid from — reserves (흡수) or the reverse repo (자리바꿈). Facts and fixed state words only.
 import { seriesOf } from './macro-read.js';
 import { NET_LIQUIDITY_FLAT_BN } from './liquidity-growth.js';
-import { STATE_LABELS } from '../market/interpretation/concepts.js';
+import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { marketStructureEvents } from '../briefing/schedule.js';
 
 export const PLUMBING_RULES = Object.freeze({

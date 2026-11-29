@@ -6,8 +6,9 @@ import { SCREENER_FIELD_REGISTRY, fieldValueForPurpose } from '../../../data/con
 import { FACTOR_LABELS, POPULATION_EXCLUSION_TEXT, capFilterValue, numberText, visibleRank, rankGrade, vcpStageLabel, factorSessionLag, describeRankingHold, followThroughSummary, sessionHoldLine, filingBasisLabel } from '../../../domain/screener/row-presentation.js';
 import { overallRankedCount } from '../../../domain/screener/overall-rank.js';
 import { topPickGate } from '../../../domain/screener/top-pick-gate.js';
-import { MARKET_LABELS, screenerMarket, marketPopulation, marketRankingMetadata, formatScreenerPrice } from '../../../domain/screener/market-scope.js';
-import { EXTENSION_BANDS } from '../../../domain/screener/setup-profile.js';
+import { MARKET_LABELS, screenerMarket, marketPopulation, formatScreenerPrice } from '../../../domain/instruments/listing-market.js';
+import { marketRankingMetadata } from '../../../domain/screener/factor-ranks.js';
+import { EXTENSION_BANDS } from '../../../domain/technical/bands.js';
 import { LATEST_SESSION_VOLUME_BASIS } from '../../../domain/screener/price-factors.js';
 import { consensusView, PE_MEANINGFUL_MAX } from '../../../domain/fundamental/consensus-read.js';
 import { parseConditionValue, conditionCoverage, availableConditionIds } from '../../../domain/screener/custom-conditions.js';
@@ -111,7 +112,7 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
     if (position == null) return '—';
     const wrap = documentRef.createElement('span');
     wrap.className = 'scr-range52';
-    wrap.title = `52주 저점 대비 ${returnText(row.pctFrom52wLow)}, 고점 대비 ${returnText(row.pctFrom52wHigh)} — 저점과 고점 사이 ${Math.round(position * 100)}% 지점`;
+    wrap.title = `52주 저점 대비 ${returnText(row.pctFrom52wLow)}, 장중 고점 대비 ${returnText(row.pctFrom52wHigh)} — 저점과 고점 사이 ${Math.round(position * 100)}% 지점`;
     wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label', `52주 범위의 ${Math.round(position * 100)}% 지점`);
     const dot = documentRef.createElement('span');
@@ -214,7 +215,7 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
     return wrap;
   }
   // Returns read at a glance in the app's rise/fall colours (returnColor was defined but unused);
-  // 52주 고점 대비 is never positive, so it stays in the text colour rather than a column of red.
+  // 52주 장중 고점 대비 is never positive, so it stays in the text colour rather than a column of red.
   if (['ret1m', 'ret3m', 'ret6m', 'pctSma50'].includes(key)) {
     const node = documentRef.createElement('span');
     node.textContent = returnText(row[key]);

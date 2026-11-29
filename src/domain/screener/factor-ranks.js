@@ -17,7 +17,7 @@ import { FRESHNESS_POLICY } from '../shared/freshness-policy.js';
 import { normalizeAllowedUse } from '../../data/contracts/evidence.js';
 import { canonicalSourceTier } from '../../data/contracts/source-kind.js';
 import { MODEL_DEFAULT_WEIGHTS, MODEL_DEFAULT_DEFINITIONS } from './factor-weights.js';
-import { listingMarket, screenerMarket, MARKET_POPULATION_POLICY } from './market-scope.js';
+import { listingMarket, screenerMarket, MARKET_POPULATION_POLICY } from '../instruments/listing-market.js';
 import { isSessionCurrent, latestCompletedSession } from '../market/session/market-calendar.js';
 import { FUNDAMENTAL_MAX_PERIOD_AGE_DAYS, fundamentalPeriodTooOld } from '../fundamental/period.js';
 import { finiteNumber as finite, median, mean as avg } from '../shared/number.js';
@@ -941,4 +941,9 @@ export function computeFactorRanks({ now = Date.now(), ...input } = {}) {
     inputAudit: Object.freeze({ ...primary.inputAudit, inputRows: rows.length, eligibleRows: Object.values(byMarket).reduce((sum, result) => sum + (result.inputAudit?.eligibleRows || 0), 0) }),
     rows: Object.freeze([...markets.flatMap(market => byMarket[market].rows.map(row => ({ ...row, rankingMarket: market, populationPolicy: MARKET_POPULATION_POLICY }))), ...excludedRows])
   });
+}
+
+/** One market's ranking from screener metadata: its byMarket result, else the single-population ranking. */
+export function marketRankingMetadata(metadata = {}, market = 'US') {
+  return metadata.ranking?.byMarket?.[market] || metadata.ranking || {};
 }

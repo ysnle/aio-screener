@@ -4,9 +4,8 @@
 // Pure: every input is the published screener row, the SPY row of the same artifact, the sector /
 // theme rotation items and the market regime. A missing input drops its sentence; nothing is guessed.
 import { hasFinalConsonant, withTopicParticle } from '../content/korean-particle.js';
-import { EXTENSION_BANDS } from '../screener/setup-profile.js';
 import { RULES } from '../rules/thresholds.js';
-import { NEAR_LINE_ADR, bufferedTrend, extensionBand, trendVolumeNote } from '../technical/bands.js';
+import { EXTENSION_BANDS, NEAR_LINE_ADR, bufferedTrend, extensionBand, trendVolumeNote } from '../technical/bands.js';
 import { rrgRecentReading, relativeBand, signedPct } from '../themes/recent-check.js';
 import { RRG_QUADRANT_READS, RRG_QUADRANT_WORDS } from '../themes/rrg.js';
 import { extensionMultiple } from '../technical/definitions.js';
@@ -161,7 +160,7 @@ export function buildStockRead({ symbol, row = null, benchmark = null, rotation 
   // line, above the 50-day line, within 30% of the 52-week high) is a stricter, separate test — MSFT read "상승 추세"
   // here and "추세 조건 미충족" there with nothing saying they were different questions.
   const templateNote = row.vcpStage === 'not_stage2' && ['up', 'up-shaken', 'unconfirmed', 'pullback'].includes(trend?.id)
-    ? ' 스크리너의 이동평균 배열 조건(가격 > 150일선 > 200일선, 52주 고점 대비 -30% 이내)은 이보다 엄격한 별도 기준이며, 이 종목은 아직 충족하지 않습니다.'
+    ? ' 스크리너의 이동평균 배열 조건(가격 > 150일선 > 200일선, 52주 장중 고점 대비 -30% 이내)은 이보다 엄격한 별도 기준이며, 이 종목은 아직 충족하지 않습니다.'
     : '';
   const volumeNote = trendVolumeNote(row, trend); // The volume beside the price trend
   if (trend) points.push({ id: 'trend', tone: trend.tone, title: '이동평균 위치', text: `${trend.text}.${volumeNote ? ` ${volumeNote}.` : ''}${templateNote}` });
@@ -173,7 +172,7 @@ export function buildStockRead({ symbol, row = null, benchmark = null, rotation 
     // The place in the year's range is a measurement, not a verdict: near the low is not a burden by itself (the trend and
     // 50-day distance points carry those judgements), so the point stays neutral and names its zone for the 위치 tile.
     const zone = position >= 0.6 ? '범위 상단' : position < 0.4 ? '범위 하단' : '범위 중간';
-    points.push({ id: 'range', tone: 'neutral', zone, title: '52주 위치', text: `${where}(범위의 ${Math.round(position * 100)}%, 고점 대비 ${signed(high)}).` });
+    points.push({ id: 'range', tone: 'neutral', zone, title: '52주 위치', text: `${where}(범위의 ${Math.round(position * 100)}%, 장중 고점 대비 ${signed(high)}).` });
   }
 
   const spans = [['ret1m', '1개월'], ['ret3m', '3개월'], ['ret6m', '6개월']].map(([key, label]) => {
@@ -212,7 +211,7 @@ export function buildStockRead({ symbol, row = null, benchmark = null, rotation 
   // here would be. Volatile names run further, so the raw % alone overstates or understates the stretch.
   const pct50 = value(row, 'pctSma50');
   const adr = finite(row.adrPct);
-  // 2026-10-13 review S09: the bands are the screener's (setup-profile EXTENSION_BANDS) — 3.8x is not "near".
+  // 2026-10-13 review S09: the bands are the screener's (technical/bands.js EXTENSION_BANDS) — 3.8x is not "near".
   if (pct50 != null && adr != null && adr > 0) {
     const multiple = extensionMultiple(pct50, adr);
     // A price under the line has its own band ('below'); within one daily range either side is 부근 (bands.js).

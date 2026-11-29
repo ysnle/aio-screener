@@ -12,7 +12,7 @@ import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { FACTOR_LABELS, describeStaleDates } from '../../../domain/screener/row-presentation.js';
 import { CONDITIONAL_EVIDENCE_DISCLAIMER, CONDITIONAL_EVIDENCE_VERSION } from '../../../domain/screener/conditional-evidence.js';
 import { EVIDENCE_LINEAGE_VERSION } from '../../../domain/screener/evidence-lineage.js';
-import { marketRankingMetadata } from '../../../domain/screener/market-scope.js';
+import { marketRankingMetadata } from '../../../domain/screener/factor-ranks.js';
 import { refreshSharedArtifact } from '../../../data/shared-artifacts.js';
 import { renderNextSteps } from '../../components/page-flow.js';
 import { signedText, directionOf, finiteNumber as finite } from '../../../domain/shared/number.js';

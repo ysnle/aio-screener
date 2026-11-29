@@ -419,7 +419,8 @@ function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], sto
 export function buildMarketStory({ history = [], macroHistory = null, briefs = null, calendar = null, nextEvent = null, decidingEvent = null, events = [], storySymbols = null, nowMs = Date.now(), sessions = STORY_SESSIONS } = {}) {
   const rows = usSessions(history);
   if (rows.length <= sessions) return { available: false };
-  const asOf = rows.at(-1).date; const start = rows.at(-1 - sessions).date;
+  const asOf = rows.at(-1).date; const start = sessionPointBack(rows, sessions)?.date;
+  if (!start) return { available: false };
   const moves = {};
   for (const [id] of MOVE_ROWS) { const s = span(history, id, start, asOf); if (s) moves[id] = s; }
   if (!moves.spx || !moves.ndx) return { available: false };

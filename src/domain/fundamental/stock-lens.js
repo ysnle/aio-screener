@@ -4,7 +4,7 @@
 // the interpretation's crossroads, regime). The app never picks: these are facts, conditions and counts — no price, weight, grade or odds.
 import { finiteFact as finite, fiscalYearLabel, isPriorAnnualPeriod } from './period.js';
 import { themeProfile, windFor, WIND_LABELS, EXPOSURE_TAGS } from '../scenarios/exposures.js';
-import { BRANCHES } from '../market/regime/macro-crossroads.js';
+import { BRANCHES } from '../scenarios/macro-crossroads.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
 import { signedText, usdKoreanText } from '../shared/number.js';
 import { withTopicParticle } from '../content/korean-particle.js';
@@ -12,7 +12,7 @@ import { RETURNED_LABEL } from './analysis-read.js';
 import { debtLabel } from './sec-earnings.js';
 import { PRICED_IN_STATES } from './priced-in.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { formatScreenerPrice } from '../screener/market-scope.js';
+import { formatScreenerPrice } from '../instruments/listing-market.js';
 
 const pct = (value, digits = 1) => (value == null ? null : `${value.toFixed(digits)}%`);
 const usdShort = (value) => usdKoreanText(value); // first-users F33: one money format

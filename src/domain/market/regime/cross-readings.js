@@ -12,6 +12,7 @@ import { creditJudgement } from '../../briefing/credit-reading.js';
 import { volatilityState } from '../sentiment/volatility-state.js';
 import { buildCloseSeries } from '../session/close-series.js';
 import { shortDate as md } from '../../content/date-labels.js';
+import { equalWeightGap } from '../breadth/equal-weight-gap.js';
 
 const pct = (value, digits = 1) => signedText(value, digits, '%');
 const unit = (value) => Math.max(0.04, Math.min(0.96, value));
@@ -44,11 +45,11 @@ export const EQUAL_WEIGHT_WORDS = Object.freeze({
   capRise: '대형주 쏠림 상승', broadFall: '대형주 밖 낙폭 큼', capOnlyUp: '대형주만 상승'
 });
 // The equal-weight gap reads with the direction of both indexes: 동일가중 ahead meant 상승 확산 only in a rise (11/20:
-// S&P 500 -9.4%, 동일가중 -4.2% was the larger fall in the large caps).
-function equalWeightGap(spx, rsp) {
-  if (rsp.length <= WINDOW || rsp.at(-1).date !== spx.at(-1).date) return '';
-  const cap = change(spx, WINDOW); const equal = change(rsp, WINDOW);
-  if (!Number.isFinite(cap) || !Number.isFinite(equal) || Math.abs(equal - cap) < GAP_PP) return '';
+// S&P 500 -9.4%, 동일가중 -4.2% was the larger fall in the large caps). It is the shared gap on the pair's own close.
+function equalWeightGapText(history, asOf) {
+  const gap = equalWeightGap(history);
+  if (!gap || gap.asOf !== asOf || Math.abs(gap.gapPp) < GAP_PP) return '';
+  const { cap, equal } = gap;
   const rise = cap >= 0 && equal >= 0; const fall = cap < 0 && equal < 0;
   const W = EQUAL_WEIGHT_WORDS;
   const word = equal > cap ? (rise ? W.broadRise : fall ? W.capFall : W.capOnlyDown) : (rise ? W.capRise : fall ? W.broadFall : W.capOnlyUp);
@@ -71,7 +72,7 @@ function trendAndBreadth(history) {
   // A member above a falling 50-day line is a bounce, not participation: the share on rising lines is printed beside it.
   const rising = lastValue(history, 'breadth50Rising');
   if (rising !== null && b - rising >= 15) text += ` 50일선 위 ${b}% 중 오르는 선 위 ${Math.round(rising)}%.`;
-  text += equalWeightGap(spx, sessionCloses(history, 'rsp'));
+  text += equalWeightGapText(history, spx.at(-1).date);
   const map = quad(0.5 + vs50 / 10, b / 100, ['지수 50일선 아래', '50일선 위'], ['종목 참여 적음', '종목 참여 많음'], [W.broadFall, W.narrowRise, W.narrowPullback, W.broadRise]);
   return { id: 'trend-breadth', title: '추세와 시장 폭', axes: ['trend', 'breadth'], asOf: spx.at(-1).date || null, word, text, map };
 }

@@ -18,7 +18,7 @@ import { readNumber } from '../../shared/number.js';
 import { buildCloseSeries, sessionPointBack } from '../session/close-series.js';
 import { dollarRiseBurden } from '../../briefing/market-read.js';
 import { policyLean, policyPricing, seriesOf } from '../../macro/macro-read.js';
-import { STATE_LABELS } from '../interpretation/concepts.js';
+import { STATE_LABELS } from '../../shared/market-vocabulary.js';
 import { REBOUND_QUALITY_WORDS } from '../../content/rebound-words.js';
 import { CROSS_MARKET_LABELS as LABEL, CROSS_MARKET_MEANING as MEANING, CROSS_MARKET_PATH_LABEL, POLICY_LEAN_WORDS, POLICY_PATH_MEANING, CROSS_MARKET_SINCE_LOW } from '../../content/cross-market-words.js';
 

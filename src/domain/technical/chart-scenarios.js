@@ -1,5 +1,5 @@
 // Conditional readings from observed bars. No price targets or probabilities.
-import { formatScreenerPrice } from '../screener/market-scope.js';
+import { formatScreenerPrice } from '../instruments/listing-market.js';
 import { finiteNumber as finite } from '../shared/number.js';
 
 // One volume profile for the chart overlay, the 거래 집중 가격대 table, the price-level map

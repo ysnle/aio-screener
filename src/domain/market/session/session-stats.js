@@ -1,10 +1,9 @@
 // The change of a dated close series over its own sessions: the last value with its 1/5/20-session points, the one-year
-// range and the moving averages (seriesStats); a difference in basis points (bp); and the line a change must reach to
-// count as rare in its own record (recordEnterLine). The briefing reading and the credit reading both build on these.
+// closing range (year-high.js) and the moving averages (seriesStats); a difference in basis points (bp); and the line a
+// change must reach to count as rare in its own record (recordEnterLine). The briefing reading and the credit reading both build on these.
 import { sessionPointBack, RECORD_FULL_YEAR } from './close-series.js';
+import { closeYearRange } from './year-high.js';
 import { quantile } from '../../shared/number.js';
-
-const DAY_MS = 86400000;
 
 export function seriesStats(series, market = 'US') {
   if (!series.length) return null;
@@ -12,13 +11,14 @@ export function seriesStats(series, market = 'US') {
   const backPoint = (n) => sessionPointBack(series, n, market);
   const back = (n) => backPoint(n)?.value ?? null;
   const point20 = backPoint(20);
-  const year = series.filter((point) => Date.parse(point.date) >= Date.parse(last.date) - 365 * DAY_MS).map((point) => point.value);
+  // The one-year range is the closing range of the last 252 sessions (closeYearRange), the 52-week basis of every screen.
+  const year = closeYearRange(series);
   const mean = (n) => series.length >= n ? series.slice(-n).reduce((sum, point) => sum + point.value, 0) / n : null;
-  const max = Math.max(...year);
-  const min = Math.min(...year);
+  const max = year?.high ?? -Infinity;
+  const min = year?.low ?? Infinity;
   return {
     date: last.date, value: last.value, d1: back(1), d5: back(5), d5Date: backPoint(5)?.date ?? null, d20: point20?.value ?? null, d20Date: point20?.date ?? null,
-    yearMax: max, yearMin: min, yearPosition: max > min && year.length >= 120 ? (last.value - min) / (max - min) : null,
+    yearMax: max, yearMin: min, yearPosition: max > min && year?.sessions >= 120 ? (last.value - min) / (max - min) : null,
     ma5: mean(5), ma10: mean(10), ma20: mean(20), ma50: mean(50), ma100: mean(100), ma200: mean(200)
   };
 }

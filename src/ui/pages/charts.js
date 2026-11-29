@@ -46,7 +46,7 @@ function stockTable(doc, rows, asOf, open, current, GROUPS) {
   const behind = stockTableSessionBehind(rows, asOf);
   if (behind) table.append(el(doc, 'caption', sessionChipText(behind, String(asOf).slice(0, 10)), 'charts-table__session'));
   const head = el(doc, 'tr');
-  for (const name of ['종목', '1일', '50일선', '200일선', '고점 대비', 'RSI']) head.append(el(doc, 'th', name));
+  for (const name of ['종목', '1일', '50일선', '200일선', '장중 고점 대비', 'RSI']) head.append(el(doc, 'th', name));
   table.append(el(doc, 'thead'), el(doc, 'tbody'));
   table.tHead.append(head);
   const pct = (value) => (Number.isFinite(value) ? `${signedText(value, 1)}%` : '—');

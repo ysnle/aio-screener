@@ -483,7 +483,7 @@ export function memberRoleParts(documentRef, teach, members = []) {
   return fold;
 }
 
-export const MEMBER_COLUMNS = Object.freeze([['ret5d', '1주'], ['ret1m', '1개월'], ['ret3m', '3개월'], ['ret6m', '6개월'], ['pctSma50', '50일선 대비'], ['pctFrom52wHigh', '52주 고점 대비'], ['rvol20', '거래량 배수']]);
+export const MEMBER_COLUMNS = Object.freeze([['ret5d', '1주'], ['ret1m', '1개월'], ['ret3m', '3개월'], ['ret6m', '6개월'], ['pctSma50', '50일선 대비'], ['pctFrom52wHigh', '52주 장중 고점 대비'], ['rvol20', '거래량 배수']]);
 /**
  * Sortable member table from published screener rows. members: [{ sym, label, group?, row }]. The 3개월 top and bottom
  * third carry a plain flag (a rank fact, not a grade). Sort state lives on root so a repaint keeps it.

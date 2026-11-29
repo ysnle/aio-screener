@@ -7,7 +7,7 @@
 import { trendTemplateFromDistances } from './trend-template.js';
 import { readNumber as finite } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { screenerMarket } from '../screener/market-scope.js';
+import { screenerMarket } from '../instruments/listing-market.js';
 import { normalizeSectorKey, sectorLabel } from '../screener/sector-label.js';
 import { nextEarnings } from '../briefing/leader-earnings.js';
 import { dateInTimezone } from '../market/session/market-calendar.js';

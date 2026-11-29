@@ -13,7 +13,7 @@ import { vixBandRecord, vixBandRiskLine } from '../signal/vix-band-record.js';
 import { currentStressOutcomes } from '../../scenarios/outcome-fingerprints.js';
 import { withTopicParticle } from '../../content/korean-particle.js';
 import { evidenceStrength, EVIDENCE_FLOOR } from '../../shared/evidence-strength.js';
-import { STATE_LABELS } from '../interpretation/concepts.js';
+import { STATE_LABELS } from '../../shared/market-vocabulary.js';
 
 export const MARKET_LEAN_VERSION = 'market-lean.v1';
 export const LEAN_RULES = Object.freeze({ horizon: 21, minVoteN: 30, minRateN: EVIDENCE_FLOOR, minEdgePp: 5, seMultiple: 1.5, conditionGap: 2 });

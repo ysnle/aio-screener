@@ -2,7 +2,7 @@
 // cards — every section says what it adds to the page's conclusion, and the page ends with where the
 // same reading continues. These sentences are computed from the same series and rules the cards use;
 // a section with missing inputs says what it cannot add instead of inventing a reading.
-import { isDefensiveSector, SECTOR_ETF_LABELS, AXIS_LABELS, axisNames } from '../interpretation/concepts.js';
+import { isDefensiveSector, SECTOR_ETF_LABELS, AXIS_LABELS, axisNames } from '../../shared/market-vocabulary.js';
 
 // v58.74 (text audit): the RRG rows carry legacy labels ('소비재', '필수소비') beside chips that say 경기소비재/필수소비재.
 const sectorName = (item) => SECTOR_ETF_LABELS[String(item?.symbol || '').toUpperCase()] || item?.label || item?.symbol;
@@ -92,7 +92,7 @@ export function briefingFlow({ read = null } = {}) {
 }
 
 // 테마 · 섹터: what the RRG quadrants say together, tied to the 시장 상태 breadth axis.
-// The defensive set is the shared concept (src/domain/market/interpretation/concepts.js): XLRE trades on the rate path.
+// The defensive set is the shared concept (src/domain/shared/market-vocabulary.js): XLRE trades on the rate path.
 const QUADRANT_WORDS = Object.freeze({ Leading: '선도', Improving: '개선', Weakening: '약화', Lagging: '후행' });
 
 // The leader names one rotation read and every link that quotes it share: "선도 기술·통신서비스 · 개선 유틸리티".

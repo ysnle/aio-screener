@@ -2,7 +2,7 @@
 // in the research library. The screens own today's value, state and rule; what an indicator measures, how it is read and
 // where it misleads lives here once, and each screen's 계산 방법 fold links to its note (src/domain/content/indicator-notes.js).
 // Static teaching text: it states no current value, so it cannot go stale. Pure data; no DOM.
-import { AXIS_LABELS } from '../market/interpretation/concepts.js';
+import { AXIS_LABELS } from '../shared/market-vocabulary.js';
 
 const note = (frame) => Object.freeze({ path: 'indicators', ...frame, figure: { kind: 'flow', steps: frame.steps } });
 

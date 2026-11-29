@@ -136,8 +136,10 @@ export function rangeExtremesOf(highs, lows, sessions = T.rangeSessions) {
 }
 
 /**
- * 고점 대비: a close against the highest intraday high of the 52-week window (rangeExtremesOf). The one definition the
- * screener's pctFrom52wHigh, the analysis slot, 기술적 분석's cards and 종목's year line read. `fullYear` false: the window
+ * 고점 대비 on the intraday 52-week range: a close against the highest intraday high of the window (rangeExtremesOf), the
+ * same range as 52주 저점 대비, the trend template and the VCP gate. The one definition the screener's pctFrom52wHigh, the
+ * analysis slot, 기술적 분석's cards and 종목's year line read. A fall from the closing high (the market readings, 시장 폭,
+ * the screener's pctFromCloseHigh52w) is market/session/year-high.js fromCloseYearHigh — a different number. `fullYear` false: the window
  * is shorter than a year (the caller names its length or shows nothing). Null without a positive close and high.
  * @returns {null | { pct: number, high: number, sessions: number, fullYear: boolean }}
  */

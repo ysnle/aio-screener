@@ -66,14 +66,16 @@ export function depthReached(rates, trough, { fast = null } = {}) {
 }
 
 /**
- * Pure: the 시장 상태 trend-row line. `rates` is the published block; `nasdaq` the latest completed close and the
- * history's own record close (the producer runs weekly, so a newer record or a fresh 7% break comes from history).
+ * Pure: the 시장 상태 trend-row line. `rates` is the published block; `close` the latest completed close.
  * A correction stays open until the next record close: a rebound above -7% inside one is not "before a correction".
- * `series` ([{ date, value }], the history closes) finds a break the weekly block has not seen yet.
+ * `series` ([{ date, value }], the history closes) supplies the history's own record close and finds a break the weekly
+ * block has not seen yet (the producer runs weekly, so a newer record or a fresh 7% break comes from history).
  */
-export function correctionReading(rates, { close = null, closeDate = null, recordClose = null, series = [] } = {}) {
+export function correctionReading(rates, { close = null, closeDate = null, series = [] } = {}) {
   if (!rates?.n || !Number.isFinite(close)) return null;
-  const high = Math.max(rates.high?.close || 0, Number.isFinite(recordClose) ? recordClose : 0);
+  const closes = (series || []).map((point) => point?.value).filter(Number.isFinite);
+  const recordClose = closes.length ? Math.max(...closes) : 0;
+  const high = Math.max(rates.high?.close || 0, recordClose);
   if (!(high > 0)) return null;
   const depth = (close / high - 1) * 100;
   const since = String(rates.from || '').slice(0, 4);

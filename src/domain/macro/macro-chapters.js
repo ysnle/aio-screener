@@ -3,11 +3,13 @@
 // picture, the latest numbers, what they mean for stocks, the next dated release and the condition that would change the
 // read. Every number comes from macro-history.json (FRED) or history.json; every sentence is chosen by a rule here.
 import { oneSessionDay } from '../market/day/one-session.js';
-import { readNumber, signedText } from '../shared/number.js';
+import { quantileSorted, readNumber, signedText } from '../shared/number.js';
+import { percentileOf } from '../shared/percentile.js';
 import { dayLabel, ratesLegsOffset } from '../market/story/market-story.js';
-import { buildCloseSeries, closeBasis } from '../market/session/close-series.js';
+import { buildCloseSeries, closeBasis, observationSessionsBack } from '../market/session/close-series.js';
+import { closeYearRange } from '../market/session/year-high.js';
 import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js';
-import { rateDifferential, sessionPointBack, wonMoveSentence } from './rates-fx.js';
+import { rateDifferential, wonMoveSentence } from './rates-fx.js';
 import { RULES } from '../rules/thresholds.js';
 import { withTopicParticle } from '../content/korean-particle.js';
 import { oilCheckOf } from '../briefing/market-read.js';
@@ -29,7 +31,7 @@ import { crossAssetLegsText } from './cross-asset-breaks.js';
 import { formatKstWhen, releaseAtMs } from '../briefing/schedule.js';
 import { volatilityChapter } from './volatility.js';
 import { closeMoveGrade } from '../market/session/move-size.js';
-import { AXIS_LABELS } from '../market/interpretation/concepts.js';
+import { AXIS_LABELS } from '../shared/market-vocabulary.js';
 import { shortDate } from '../content/date-labels.js';
 import { shownVerdicts, verdict, verdictWords, waitingRows } from '../shared/verdict.js';
 
@@ -67,7 +69,7 @@ function macroChange(macroHistory, id, through = null) {
   const rows = series(macroHistory, id).filter((row) => !through || row.date <= through);
   if (rows.length < 2) return null;
   const end = rows.at(-1);
-  const start = sessionPointBack(rows, WINDOW);
+  const start = observationSessionsBack(rows, WINDOW);
   return start ? { from: start.value, to: end.value, bp: (end.value - start.value) * 100, date: end.date, fromDate: start.date } : null;
 }
 
@@ -388,8 +390,8 @@ function dollarChapter(history, macroHistory = null) {
   // the 시장 상태 dollar rule (dollarRiseBurden: +2.5%, or +2% in the top 20% of the 1-year range) —
   // a flat +2% here read 부담 where the axis said 중립 at mid-range.
   const D = RULES.dollar;
-  const year = buildCloseSeries(history, 'dxy', { through: closeBasis(history) }).slice(-252).map((row) => row.value);
-  const position = year.length > 20 && Math.max(...year) > Math.min(...year) ? (dxy.to - Math.min(...year)) / (Math.max(...year) - Math.min(...year)) : null;
+  const year = closeYearRange(buildCloseSeries(history, 'dxy', { through: closeBasis(history) }));
+  const position = year && year.sessions > 20 && year.high > year.low ? (dxy.to - year.low) / (year.high - year.low) : null;
   const strong = dollarRiseBurden(dxy.pct, position) === true;
   const read = strong ? '달러가 강해져 미국 밖의 돈줄이 조여지고, 원자재와 신흥국(한국 포함) 주식에 부담입니다'
     // Only what was computed: the 1-year position when it exists, otherwise that the range could not be read.
@@ -463,10 +465,10 @@ function spreadRange(macroHistory, id, label) {
   const rows = series(macroHistory, id);
   if (rows.length < 120) return null;
   const sorted = rows.map((row) => row.value).sort((a, b) => a - b);
-  const at = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))];
+  const at = (q) => quantileSorted(sorted, q); // the shared R7 quantile
   const now = rows.at(-1).value;
-  // Mid-rank, so a flat stretch (ties at today's level) reads 50%, not the top of the record.
-  const pct = Math.round((sorted.filter((value) => value < now).length + sorted.filter((value) => value === now).length / 2) / sorted.length * 100);
+  // The shared percentile: today is left out of its own record and ties count half, so a flat stretch reads 50%.
+  const pct = Math.round(percentileOf(sorted, now));
   return { id, label, now, p10: at(0.1), p50: at(0.5), p90: at(0.9), min: sorted[0], max: sorted.at(-1), pct, from: rows[0].date, to: rows.at(-1).date, n: rows.length };
 }
 export function creditRanges(macroHistory) {

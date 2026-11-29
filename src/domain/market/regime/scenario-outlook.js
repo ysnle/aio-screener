@@ -4,7 +4,7 @@
 // allocation/timing advice (현금·단기채 비중, 기다리는 쪽, 기준선 가까운 종목이 유리) was removed — each path keeps only
 // what it would mean, what confirms it and what would refute it. No price, size or timing instruction.
 import { CHOICE_WORDS } from '../../content/choice-words.js';
-import { creditStable, isDefensiveSector } from '../interpretation/concepts.js';
+import { creditStable, isDefensiveSector } from '../../shared/market-vocabulary.js';
 import { RULES } from '../../rules/thresholds.js';
 import { TRANSITION_TITLE } from './regime-scenarios.js';
 import { resolveMarketCalendarSession } from '../session/market-calendar.js';
@@ -17,8 +17,8 @@ export const SCENARIO_OUTLOOK_VERSION = 'scenario-outlook.v1';
 
 // The label map lives with the defensive set in concepts.js (a leaf module the money-flow line can import without
 // a cycle through market-read); this re-export keeps every existing reader.
-export { SECTOR_ETF_LABELS } from '../interpretation/concepts.js';
-// The defensive set and the credit rule are the shared concepts (src/domain/market/interpretation/concepts.js).
+export { SECTOR_ETF_LABELS } from '../../shared/market-vocabulary.js';
+// The defensive set and the credit rule are the shared concepts (src/domain/shared/market-vocabulary.js).
 
 const join = (items) => items.filter(Boolean).join(', ');
 // One line of several sentences: each part without its own end mark, joined by ". ", one period at the end.

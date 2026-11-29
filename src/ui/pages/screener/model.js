@@ -2,7 +2,7 @@
 import { measureFactorOverlap } from '../../../domain/screener/factor-overlap.js';
 import { SCREENER_FIELD_REGISTRY, fieldValueForPurpose, readRowNumber } from '../../../data/contracts/screener.js';
 import { capFilterValue, numberText, visibleRank, rankGrade, vcpStageLabel, describeStaleDates, profileComputability, factorSessionLag, describeRankingHold } from '../../../domain/screener/row-presentation.js';
-import { screenerMarket, marketRows } from '../../../domain/screener/market-scope.js';
+import { screenerMarket, marketRows } from '../../../domain/instruments/listing-market.js';
 import { explainAdmission } from '../../../domain/screener/screen-engine.js';
 import { factorScoreBand } from '../../../domain/screener/entry-timing.js';
 import { consensusView } from '../../../domain/fundamental/consensus-read.js';
@@ -114,7 +114,8 @@ export const SCREENER_COLUMN_REGISTRY = Object.freeze([
   // Forward multiple on analyst consensus (reference only; the 밸류 factor stays on reported earnings).
   { key: 'fwdPe', label: 'Forward PER', hint: '종가 ÷ 아직 실적이 발표되지 않은 4개 분기 컨센서스 EPS 합(조정 EPS) — 점수에 쓰지 않는 참고값, 미국 종목만', sortable: true, align: 'right', width: 92, group: 'market' },
   { key: 'price', label: '가격', sortable: true, align: 'right', width: 60, group: 'market' },
-  { key: 'pctFrom52wHigh', label: '52주 고점 대비', sortable: true, align: 'right', width: 96, group: 'market' },
+  // The intraday 52-week high (technical/definitions.js fromYearHigh), the range the trend template and the VCP gate read.
+  { key: 'pctFrom52wHigh', label: '52주 장중 고점 대비', hint: '마지막 종가 ÷ 최근 52주 장중 최고가 − 1 — 종가 고점이 아니라 장중 고가 기준', sortable: true, align: 'right', width: 112, group: 'market' },
   // 개편 v2 (3c): where the last close sits between the 52-week low and high (both distances come from the artifact).
   { key: 'range52', label: '52주 위치', hint: '52주 저점(왼쪽)과 고점(오른쪽) 사이에서 마지막 종가의 위치', sortable: true, align: 'left', width: 92, group: 'market' },
   // v58.75 (persona review): one week — the move a swing trader checks first (ret5d is already in the artifact).
@@ -155,7 +156,7 @@ export const SCREENER_COLUMN_REGISTRY = Object.freeze([
 
 // 가격 comes only from the visible-row live quote (P715: the artifact publishes no per-symbol
 // price), and on 2026-10-04 the live site showed 미수신 on 10 of 12 rows while the Worker deploy was
-// blocked. 52주 고점 대비 comes from the artifact itself, so the default presets always carry a
+// blocked. 52주 장중 고점 대비 comes from the artifact itself, so the default presets always carry a
 // price-position reading even when the quote is missing.
 // The '상위 N%' column repeated the percentile beside it as emphasis ("100 · 상위 1%") while the post-check
 // above says the ranking does not yet distinguish later returns. The presets show the percentile once; 'grade'

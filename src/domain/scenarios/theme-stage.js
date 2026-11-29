@@ -4,7 +4,7 @@
 // When the per-refresh state is not current the accessor returns [] and callers render nothing (no placeholder).
 import { THEME_STATES } from './analogs.js';
 import { WIND_LABELS } from './exposures.js';
-import { CHOICES } from '../market/regime/macro-crossroads.js';
+import { CHOICES } from './macro-crossroads.js';
 import { countOpenSessionsBetween, latestCompletedSession } from '../market/session/market-calendar.js';
 import { isIsoDay } from '../shared/session-date.js';
 

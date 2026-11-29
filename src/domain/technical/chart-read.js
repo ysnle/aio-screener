@@ -8,7 +8,7 @@ import { trendRead } from './chart-strategies.js';
 import { trendOfBars } from './trend-state.js';
 import { chartReading } from './chart-analysis.js';
 import { layerFacts, LAYER_IDS } from './chart-layers.js';
-import { formatScreenerPrice } from '../screener/market-scope.js';
+import { formatScreenerPrice } from '../instruments/listing-market.js';
 import { signedText } from '../shared/number.js';
 
 const signedPct = (value) => signedText(value, 1, '%');
@@ -32,6 +32,12 @@ export function bandedRsi(value) {
   };
 }
 
+/** A close against a moving average: the % distance and the side, a close equal to the line counting as above. */
+export function priceVsAverage(close, average) {
+  if (!(close > 0) || !(average > 0)) return null;
+  return { pct: (close / average - 1) * 100, diff: close - average, above: close >= average };
+}
+
 /**
  * The reading cards under the daily chart: [{ id, name, value, detail, ref, title? }].
  * Direction first. The word is the canonical trend the chip, the 종목 page and the screener say
@@ -50,11 +56,11 @@ export function chartReadCards(analysis, { currency = null } = {}) {
       ref: '50·200일선 위치(종목·스크리너와 같은 판정), 고점·저점 구조(Dow)',
       title: [canonical?.text, ...(trend?.facts || []), trend?.turn].filter(Boolean).join(' · ') });
   }
-  if (close > 0 && sma50 > 0) {
-    const pct = (close / sma50 - 1) * 100;
+  const vs50 = priceVsAverage(close, sma50);
+  if (vs50) {
     const multiple = Number.isFinite(analysis.adrFrom50) ? Math.abs(analysis.adrFrom50) : null;
-    cards.push({ id: 'sma50', name: '50일선 대비', value: signedPct(pct),
-      detail: multiple == null ? `50일선 ${formatScreenerPrice(sma50, currency)}` : `일평균 변동폭(${analysis.adrPct.toFixed(1)}%)의 ${multiple.toFixed(1)}배 ${pct >= 0 ? '위 — 멀수록 50일선 쪽으로 되돌릴 때 낙폭이 큽니다' : '아래 — 멀수록 50일선을 되찾는 데 필요한 상승 폭이 큽니다'}`,
+    cards.push({ id: 'sma50', name: '50일선 대비', value: signedPct(vs50.pct),
+      detail: multiple == null ? `50일선 ${formatScreenerPrice(sma50, currency)}` : `일평균 변동폭(${analysis.adrPct.toFixed(1)}%)의 ${multiple.toFixed(1)}배 ${vs50.above ? '위 — 멀수록 50일선 쪽으로 되돌릴 때 낙폭이 큽니다' : '아래 — 멀수록 50일선을 되찾는 데 필요한 상승 폭이 큽니다'}`,
       ref: '이동평균 규칙, Brock·Lakonishok·LeBaron(1992)' });
   }
   const rsi = bandedRsi(rsiWilder(analysis.bars.map((bar) => bar.close)));

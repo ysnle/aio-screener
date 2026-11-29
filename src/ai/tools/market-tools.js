@@ -206,7 +206,7 @@ function flowTheme(root, view, market, asked) {
     const name = [member.label, member.row.name].find((text) => text && text !== member.sym);
     const cap = capReading(member.row);
     const date = day(member.row.factorSessionDate);
-    lines.push(`${index + 1}. ${member.sym}${name ? ` ${name}` : ''} · 1개월 ${flowPct(value(member, 'ret1m'))} · 3개월 ${flowPct(value(member, 'ret3m'))} · 52주 고점 대비 ${flowPct(value(member, 'pctFrom52wHigh'))}${cap?.billions != null ? ` · 시총 $${cap.billions.toFixed(1)}B` : ''}${date && date !== basis ? ` · ${date} 종가` : ''}`);
+    lines.push(`${index + 1}. ${member.sym}${name ? ` ${name}` : ''} · 1개월 ${flowPct(value(member, 'ret1m'))} · 3개월 ${flowPct(value(member, 'ret3m'))} · 52주 장중 고점 대비 ${flowPct(value(member, 'pctFrom52wHigh'))}${cap?.billions != null ? ` · 시총 $${cap.billions.toFixed(1)}B` : ''}${date && date !== basis ? ` · ${date} 종가` : ''}`);
   });
   return { text: lines.join('\n'), asOf: `${basis} 종가`, entities: shown.map((member) => member.sym) };
 }
@@ -261,7 +261,7 @@ function correctionLines(outcomes, root) {
   const rates = outcomes?.corrections;
   const series = buildCloseSeries(root?._aioHistory || [], 'nasdaq', { through: closeBasis(root?._aioHistory || []) });
   const last = series.at(-1);
-  const reading = rates ? correctionReading(rates, { close: last?.value, closeDate: last?.date, recordClose: series.length ? Math.max(...series.map((point) => point.value)) : null, series }) : null;
+  const reading = rates ? correctionReading(rates, { close: last?.value, closeDate: last?.date, series }) : null;
   return reading ? [`${reading.lead}. ${reading.text} ${reading.definition}`] : [];
 }
 // One reader of the VIX-band record (vix-band-record.js) for this tool, 시장 상태 and chat context.

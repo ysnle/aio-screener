@@ -6,7 +6,7 @@ import { maOrder, MA_ORDER_WORD } from '../../domain/technical/ma-order.js';
 import { readMarketRegime } from '../../data/selectors/interpretation.js';
 import { emptyState } from './empty-state.js';
 import { buildChartScenarios, buildVolumeByPrice } from '../../domain/technical/chart-scenarios.js';
-import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
+import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js';
 import { el } from './dom.js';
 import { askRow } from './ask-row.js';
@@ -326,7 +326,6 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     return null;
   }
   setChartEmpty(doc, false);
-  const change = analysis.prev ? (analysis.last.close / analysis.prev.close - 1) * 100 : null;
   const coach = await loadChartTools();
   const tools = coach?.tools || null;
   if (ticket !== root.__aioStockChartTicket) return null;
@@ -341,7 +340,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     const pick = (level) => ({ price: level.price, low: level.low, high: level.high, kinds: [...level.kinds], pct: level.pct, adrMultiple: level.adrMultiple, reactions: level.reactions });
     return { symbol: cached.symbol, asOf: cached.levels.asOf, close: cached.levels.close, adrPct: cached.levels.adrPct, atr: cached.levels.atr, resistanceCandidates: cached.levels.above.map(pick), supportCandidates: cached.levels.below.map(pick), swingLowBelow: cached.levels.swingLowBelow, pivot: cached.levels.pivot, contractionLow: cached.levels.contractionLow, base: cached.levels.base, note: '관찰할 가격대이며 지지·저항 보장이나 매매 가격 제안이 아님' };
   };
-  set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(change, 2)}%)${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
+  set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(analysis.dayChangePct, 2)}%)${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
   const badge = doc.getElementById('stock-chart-state');
   if (badge) { badge.textContent = analysis.stateLabel; badge.className = `regime-state is-${STATE_TONE[analysis.state] || 'neutral'}`; }
   await library;

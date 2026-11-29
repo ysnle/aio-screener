@@ -18,7 +18,7 @@ import { buildMarketRead, buildMarketRegime } from '../../briefing/market-read.j
 import { buildMacroRead } from '../../macro/macro-read.js';
 import { curveDynamics } from '../../macro/rates-fx.js';
 import { buildIndexEarnings } from '../indices/index-earnings.js';
-import { buildMacroCrossroads, upcomingMacroEvents } from '../regime/macro-crossroads.js';
+import { buildMacroCrossroads, upcomingMacroEvents } from '../../scenarios/macro-crossroads.js';
 import { buildMarketScenarios } from '../regime/regime-scenarios.js';
 import { buildScenarioOutlook, SECTOR_ETF_LABELS, sectorRecentCheck } from '../regime/scenario-outlook.js';
 import { selectProducedRotation } from '../../themes/produced-rotation.js';

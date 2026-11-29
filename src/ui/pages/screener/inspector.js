@@ -5,7 +5,8 @@ import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, readRowNumber } from '../../../data/contracts/screener.js';
 import { FACTOR_LABELS, dividendYieldText, filingBasisMismatch, filingBasisSummary } from '../../../domain/screener/row-presentation.js';
 import { overallRankedCount } from '../../../domain/screener/overall-rank.js';
-import { screenerMarket, marketRankingMetadata, formatScreenerPrice } from '../../../domain/screener/market-scope.js';
+import { screenerMarket, formatScreenerPrice } from '../../../domain/instruments/listing-market.js';
+import { marketRankingMetadata } from '../../../domain/screener/factor-ranks.js';
 import { modelContraryEvidence } from '../../../domain/technical/bands.js';
 import { peakEarningsNote } from '../../../domain/screener/peak-earnings.js';
 import { signedText, directionOf, finiteNumber as finite } from '../../../domain/shared/number.js';
@@ -54,7 +55,7 @@ function renderWhyRange(documentRef, row) {
   const legend = documentRef.createElement('div');
   legend.className = 'scr-why-range-legend sx-meta';
   const part = (value) => { const node = documentRef.createElement('span'); node.textContent = value; return node; };
-  legend.append(part(`저점 대비 ${returnText(row.pctFrom52wLow)}`), part(`${Math.round(position * 100)}% 지점`), part(`고점 대비 ${returnText(row.pctFrom52wHigh)}`));
+  legend.append(part(`저점 대비 ${returnText(row.pctFrom52wLow)}`), part(`${Math.round(position * 100)}% 지점`), part(`장중 고점 대비 ${returnText(row.pctFrom52wHigh)}`));
   host.replaceChildren(bar, legend);
 }
 

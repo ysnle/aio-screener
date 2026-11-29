@@ -13,7 +13,8 @@
 // every principle block sit in one page method fold (#macro-method, #rates-method); the code no longer writes outlook or
 // conditional sentences on either screen.
 import { renderReleaseGuide } from './release-zone-bar.js';
-import { AXIS_REASON_LABEL, alignInput, alignmentLabel, buildCloseSeries, closeBasis, closeSessionMarket, sessionPointBack as closePointBack } from '../../domain/briefing/market-read.js';
+import { AXIS_REASON_LABEL, alignInput, alignmentLabel, buildCloseSeries, closeBasis, closeSessionMarket, sessionPointBack } from '../../domain/briefing/market-read.js';
+import { observationSessionsBack } from '../../domain/market/session/close-series.js';
 import { requestConsensusEstimates, CONSENSUS_KEY } from '../../data/consensus-estimates.js';
 import { macroNextSteps, ratesNextSteps, seriesOf } from '../../domain/macro/macro-read.js';
 import { REGIME_CRITERIA } from '../../domain/macro/quadrant-method.js';
@@ -21,7 +22,7 @@ import { buildMacroChain } from '../../domain/macro/macro-chain.js';
 import { renderNextSteps } from './page-flow.js';
 import { latestMarketInterpretation, marketInterpretation, readMarketRegime } from '../../data/selectors/interpretation.js';
 import { buildMacroBoard } from '../../domain/macro/indicators.js';
-import { buildRatesFx, fxSideWord, sessionPointBack, signed, tenYearClose, tenYearSplitDriver, TEN_YEAR_SOURCE } from '../../domain/macro/rates-fx.js';
+import { buildRatesFx, fxSideWord, signed, tenYearClose, tenYearSplitDriver, TEN_YEAR_SOURCE } from '../../domain/macro/rates-fx.js';
 import { createTrendChart } from './trend-chart.js';
 import { buildLiquidityGrowthGroups } from '../../domain/macro/liquidity-growth.js';
 import { INDICATOR_NOTES } from '../../domain/content/indicator-notes.js';
@@ -30,13 +31,13 @@ import { indicatorRow, keepOpenFolds, kindFold, rawTable, setFoldBody } from './
 import { openSignalAxis } from '../navigation/open-signal-axis.js';
 import { INDEX_EARNINGS_METHOD } from './index-earnings.js';
 import { openCrossroadsBranch } from './macro-crossroads.js';
-import { BRANCHES } from '../../domain/market/regime/macro-crossroads.js';
+import { BRANCHES } from '../../domain/scenarios/macro-crossroads.js';
 import { longHistoryRows } from '../../domain/macro/long-history.js';
 import { taylorRule, TAYLOR_R_STAR_OPTIONS, TAYLOR_R_STAR_SEP } from '../../domain/macro/taylor-rule.js';
 import { el } from './dom.js';
 import { frameHead } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
-import { peopleText, signedText } from '../../domain/shared/number.js';
+import { pearson, peopleText, signedText } from '../../domain/shared/number.js';
 import { buildCrossAssetRelations, crossAssetLegsText, earningsTiltOf, namedRelations, relationFactLines } from '../../domain/macro/cross-asset-breaks.js';
 import { correlationFlatBand, stockBondCorrelationWord } from '../../domain/market/regime/depth-readouts.js';
 import { dodgeSvgLabels } from './svg-label-dodge.js';
@@ -637,7 +638,7 @@ function renderCommodities(doc, root) {
   const card = (field, title, digits) => {
     const series = buildCloseSeries(history, field, { through: basis });
     const last = series[series.length - 1] || null;
-    const back = (n) => sessionPointBack(series, n)?.value ?? null; // M01: n exchange sessions, not n rows
+    const back = (n) => observationSessionsBack(series, n)?.value ?? null; // M01: n exchange sessions, not n rows
     const year = series.filter((row) => Date.parse(row.date) >= Date.parse(last?.date || 0) - 365 * 86400000).map((row) => row.value);
     const pos = year.length > 20 ? (last.value - Math.min(...year)) / ((Math.max(...year) - Math.min(...year)) || 1) * 100 : null;
     const chg = (n) => back(n) ? (last.value / back(n) - 1) * 100 : null;
@@ -1004,7 +1005,7 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
     const lastPremium = premium[premium.length - 1] || null;
     if (lastPremium) {
       const tenYear = seriesOf(root._aioMacroHistory, 'dgs10').filter((point) => point.date <= lastPremium.date).pop() || null;
-      const back63 = sessionPointBack(premium, 63); // 63 sessions, not 63 rows
+      const back63 = observationSessionsBack(premium, 63); // 63 sessions, not 63 rows
       const year = yearChange(premiumFull);
       const ageDays = (Date.now() - Date.parse(`${lastPremium.date}T00:00:00Z`)) / 86400000;
       const premiumLag = alignInput(lastPremium.date, model.basis).lag;
@@ -1132,7 +1133,7 @@ export function buildAssetPerformance(history = [], basis = closeBasis(history))
     const last = series.at(-1) || null;
     if (!last) return { field, label, investable, last: null, m1: null, m3: null, ytd: null, ytdFrom: null };
     const market = closeSessionMarket(field) || 'US';
-    const back = (n) => { const point = closePointBack(series, n, market); return point ? (last.value / point.value - 1) * 100 : null; };
+    const back = (n) => { const point = sessionPointBack(series, n, market); return point ? (last.value / point.value - 1) * 100 : null; };
     const prevYear = year ? series.filter((point) => point.date < `${year}-01-01`).at(-1) : null;
     return { field, label, investable, last, m1: back(MARKET_WINDOWS.month), m3: back(MARKET_WINDOWS.quarter), ytd: prevYear ? (last.value / prevYear.value - 1) * 100 : null, ytdFrom: prevYear?.date || null };
   });
@@ -1144,10 +1145,8 @@ export function buildAssetPerformance(history = [], basis = closeBasis(history))
   const corr = [];
   for (let i = CORR_WINDOW - 1; i < returns.length; i += 1) {
     const win = returns.slice(i - CORR_WINDOW + 1, i + 1);
-    const ma = win.reduce((sum, row) => sum + row.a, 0) / CORR_WINDOW, mb = win.reduce((sum, row) => sum + row.b, 0) / CORR_WINDOW;
-    let sab = 0, saa = 0, sbb = 0;
-    for (const row of win) { sab += (row.a - ma) * (row.b - mb); saa += (row.a - ma) ** 2; sbb += (row.b - mb) ** 2; }
-    if (saa > 0 && sbb > 0) corr.push({ date: returns[i].date, value: Number((sab / Math.sqrt(saa * sbb)).toFixed(3)) });
+    const value = pearson(win.map((row) => row.a), win.map((row) => row.b));
+    if (value != null) corr.push({ date: returns[i].date, value: Number(value.toFixed(3)) });
   }
   return { basis, rows, corr, corrFrom: joint[0]?.date || null, jointSessions: joint.length };
 }

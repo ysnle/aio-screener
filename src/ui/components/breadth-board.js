@@ -35,7 +35,9 @@ const screenerRows = (root) => root?.AIO_ARCH?.getScreenerState?.('rows') || [];
 
 const WINDOW = 126; // about six months of sessions
 
-function rolling(series, n) {
+// The plain mean of the last n sessions (the 상승 종목 비율 10일 평균 card) — not the 10-day EMA the Zweig read-out uses
+// (market/regime/depth-readouts.js breadthThrust).
+function trailingWindowMean(series, n) {
   return series.map((point, index) => {
     if (index + 1 < n) return null;
     const slice = series.slice(index + 1 - n, index + 1);
@@ -92,7 +94,7 @@ export function buildBreadthCards(history = []) {
     { id: 'b40', group: 'participation', title: '40일선 위 종목 비율', note: '20% 아래는 지나친 하락(과매도), 80% 위는 지나친 상승(과열)으로 보는 관례 구간 — 극단에서 방향이 바뀌는지 확인', series: pctSeries('breadth40'), refLines: [20, 80], format: pct, domain: [0, 100] },
     { id: 'b50', group: 'participation', title: '50일선 위 종목 비율', note: '중기 참여도 — 60% 이상이면 확산, 40% 미만이면 위축', series: pctSeries('breadth50'), refLines: [40, 60], format: pct, domain: [0, 100] },
     { id: 'b200', group: 'participation', title: '200일선 위 종목 비율', note: '장기 추세에 올라탄 종목 비율', series: pctSeries('breadth200'), refLines: [40, 60], format: pct, domain: [0, 100] },
-    { id: 'adv', group: 'participation', title: '상승 종목 비율 (10일 평균)', note: '하루치는 소음이 커서 10일 평균으로 봄 — 50% 위면 상승 종목 우세', series: rolling(advance, 10).slice(-WINDOW), refLines: [50], format: pct },
+    { id: 'adv', group: 'participation', title: '상승 종목 비율 (10일 평균)', note: '하루치는 소음이 커서 10일 평균으로 봄 — 50% 위면 상승 종목 우세', series: trailingWindowMean(advance, 10).slice(-WINDOW), refLines: [50], format: pct },
     { id: 'ad', group: 'participation', title: '누적 상승-하락 종목 수 (A/D 라인)', note: '지수(시장 상태의 추세 차트)와 같이 오르면 넓은 상승, 지수만 오르면 괴리 — 시작점은 기록 첫날이라 높이보다 방향을 봄', series: cumulative(series('advanceDecline')).slice(-WINDOW), refLines: [], format: count, changeUnit: '', changeDigits: 0 },
     { id: 'hl', group: 'leadership', title: '52주 신고가 − 신저가 종목 수', note: '장중 고가·저가가 지난 1년 범위를 넘은 종목 수(그날 종가가 내려도 셈) — 신고가가 많으면 강한 종목이 우세, 며칠 이어지는지로 확산 여부를 봄, 지수 고점에서 신저가가 늘면 괴리 신호', series: difference(highs, lows).slice(-WINDOW), refLines: [0], format: signedCount, changeUnit: '', changeDigits: 0,
       latest: lastOf(highs) && lastOf(lows) ? `신고가 ${count(lastOf(highs).value)}, 신저가 ${count(lastOf(lows).value)}` : null, drill: ['newHigh', 'newLow'] },

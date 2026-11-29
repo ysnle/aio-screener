@@ -10,7 +10,7 @@ import { parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { crossroadsForRoot } from './macro-crossroads.js';
 import { themePlaybookForRoot } from './theme-playbook.js';
 import { readMarketRegime } from '../../data/selectors/interpretation.js';
-import { CHOICES } from '../../domain/market/regime/macro-crossroads.js';
+import { CHOICES } from '../../domain/scenarios/macro-crossroads.js';
 import { scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
 import { THEME_STATES } from '../../domain/scenarios/analogs.js';
@@ -89,7 +89,7 @@ export async function buildPriceVisual({ documentRef: doc, root, symbol }) {
     `${analysis.asOf} 종가 ${price(last, kr)}`,
     ma50Last ? `50일선 대비 ${signed((last / ma50Last - 1) * 100)}` : null,
     ma200Last ? `200일선 대비 ${signed((last / ma200Last - 1) * 100)}` : null,
-    `${analysis.rangeLabel} 고점 대비 ${signed(analysis.fromHigh)}`,
+    `${analysis.rangeLabel} 장중 고점 대비 ${signed(analysis.fromHigh)}`,
     `차트 상태: ${analysis.stateLabel}`
   ].filter(Boolean).join(', ');
   const { figure, body } = frame(doc, `${symbol} 최근 ${span}거래일 가격 흐름`, `${facts}. 완료된 일봉 기준이며 장중 봉은 제외했습니다.${analysis.flip ? ` 상태가 바뀌는 조건: ${analysis.flip}.` : ''}`);

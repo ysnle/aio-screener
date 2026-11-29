@@ -6,7 +6,7 @@
 // completed history closes of that same session (MERGED #3/#13). Growth here is XLK·XLC·SOXX, defensive is concepts.js DEFENSIVE_SECTORS.
 import { RULES } from '../../rules/thresholds.js';
 import { selectProducedRotation } from '../../themes/produced-rotation.js';
-import { DEFENSIVE_SECTORS, SECTOR_ETF_LABELS } from '../interpretation/concepts.js';
+import { DEFENSIVE_SECTORS, SECTOR_ETF_LABELS } from '../../shared/market-vocabulary.js';
 import { fearGreedBand } from '../sentiment/metrics.js';
 import { MIN_GROUP_MEMBERS } from '../../themes/group-strength.js';
 import { directionOf, signedText, median as sharedMedian } from '../../shared/number.js';

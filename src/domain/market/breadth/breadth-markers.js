@@ -10,6 +10,7 @@
 import { verdict } from '../../shared/verdict.js';
 import { signedText } from '../../shared/number.js';
 import { buildCloseSeries, closeBasis } from '../session/close-series.js';
+import { equalWeightGap } from './equal-weight-gap.js';
 
 // 2118506055659573530: two or more of the four markers at once read 겉은 건강, 안은 약화; 70% or more of members over the
 // 200-day line is a market-wide uptrend, under 50% more than half in a long decline. `window` is the 20-session direction
@@ -58,7 +59,10 @@ export function breadthMarkers(history = [], { through = null } = {}) {
   const highs = series('breadthNewHighs');
   const highsThen = highs.length > R.window ? highs.at(-1 - R.window).value : null;
   const highsChange = highsThen == null ? null : highs.at(-1).value - highsThen;
-  const rutRet = changePct(series('rut')), rspRet = changePct(series('rsp'));
+  const rutRet = changePct(series('rut'));
+  // The equal-weight leg is the shared gap: both indexes between the same two sessions (equal-weight-gap.js).
+  const ew = equalWeightGap(rows, { through: basis, sessions: R.window });
+  const rspRet = ew?.equal ?? null;
   const b200 = series('breadth200').at(-1) || null;
   const index = `S&P 500 ${R.window}거래일 ${pct(spxRet)}`;
   const markers = [
@@ -70,8 +74,8 @@ export function breadthMarkers(history = [], { through = null } = {}) {
     marker({ id: 'quality', axis: 'quality', name: '모멘텀 ETF 상대 약세(MTUM/SPY)', lit: null, counted: false, waiting: 'MTUM 일별 종가' }),
     marker({ id: 'small-lag', axis: 'risk', name: '소형주(러셀2000) 대형주 대비 약세', lit: rutRet == null || spxRet == null ? null : rutRet < spxRet, waiting: '러셀2000 종가 20거래일', card: 'rut',
       value: rutRet == null || spxRet == null ? '' : `러셀2000 ${R.window}거래일 ${pct(rutRet)}, S&P 500 ${pct(spxRet)}` }),
-    marker({ id: 'equal-weight-lag', axis: 'risk', name: '동일가중 S&P 500 시총가중 대비 약세', lit: rspRet == null || spxRet == null ? null : rspRet < spxRet, counted: false, waiting: 'S&P 500 동일가중 종가 20거래일', card: 'rsp',
-      value: rspRet == null || spxRet == null ? '' : `동일가중 ${R.window}거래일 ${pct(rspRet)}, 시총가중 ${pct(spxRet)}` })
+    marker({ id: 'equal-weight-lag', axis: 'risk', name: '동일가중 S&P 500 시총가중 대비 약세', lit: ew ? ew.gapPp < 0 : null, counted: false, waiting: 'S&P 500 동일가중 종가 20거래일', card: 'rsp',
+      value: ew ? `동일가중 ${R.window}거래일 ${pct(ew.equal)}, 시총가중 ${pct(ew.cap)}` : '' })
   ];
   const counted = markers.filter((row) => row.counted && row.known);
   const lit = counted.filter((row) => row.lit).length;

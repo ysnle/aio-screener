@@ -6,7 +6,6 @@
 //   - a five-session fall of more than RECENT_DROP_ADR daily ranges is a short-term break that a slow up-trend label
 //     must not hide (two full daily ranges in a week is well outside a normal week for that stock).
 // A missing input never passes: the favourable states need every value they test.
-import { EXTENSION_BANDS } from '../screener/setup-profile.js';
 import { peakEarningsPe, peakEarningsNote } from '../screener/peak-earnings.js';
 import { RULES } from '../rules/thresholds.js';
 import { extensionMultiple } from './definitions.js';
@@ -168,4 +167,6 @@ export function modelContraryEvidence(row) {
   return Object.freeze({ hits, unchecked });
 }
 
-export { EXTENSION_BANDS };
+// One set of reference bands for "50-day distance in units of the average daily range" (RULES.technical.extension): the
+// screener's extension column and the stock summary read these; the multiple and its state are technical/definitions.js.
+export const EXTENSION_BANDS = RULES.technical.extension;

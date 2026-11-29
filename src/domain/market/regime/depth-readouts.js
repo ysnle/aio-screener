@@ -1,11 +1,12 @@
 // Four read-outs that sit under the paired readings of 시장 상태: a breadth thrust, credit against equity, the stock–bond
 // correlation sign and the variance risk premium. Each is a number with a state word, from history.json and
 // macro-history.json only. None of them enters a score or an axis state. Pure; loaded with the route.
-import { readNumber, signedText, mean } from '../../shared/number.js';
+import { readNumber, signedText, pearson } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sessionCloses } from '../indices/index-levels.js';
 import { buildCloseSeries, closeBasis, recordPercentile, recordSide, sessionChanges } from '../../briefing/market-read.js';
 import { bp } from '../session/session-stats.js';
+import { fromCloseYearHigh } from '../session/year-high.js';
 import { commonDateSplit, hyDelta20Bp } from '../credit/credit-read.js';
 import { volatilityState } from '../sentiment/volatility-state.js';
 import { shortDate as md } from '../../content/date-labels.js';
@@ -24,16 +25,20 @@ export const DEPTH_RULES = Object.freeze({
 
 const finiteRows = (history, field) => sessionCloses(history, field).map((row) => ({ date: row.date, value: readNumber(row.value) })).filter((row) => row.value !== null);
 
-/** Zweig breadth thrust on the advancing share. `armed` = the low line was touched inside the window and not yet answered. */
+/**
+ * Zweig breadth thrust on the advancing share. `armed` = the low line was touched inside the window and not yet answered.
+ * The returned `value` is the 10-day EMA of the advancing share (Zweig) — not the breadth-board card's
+ * `trailingWindowMean`, which is a plain window mean.
+ */
 export function breadthThrust(history, rule = DEPTH_RULES.thrust) {
   const rows = finiteRows(history, 'advanceRatio');
   if (rows.length < rule.ema * 3) return null;
   const k = 2 / (rule.ema + 1);
   // Seeded with the simple average of the first window; three windows of warm-up before a value is read.
-  let ema = rows.slice(0, rule.ema).reduce((sum, row) => sum + row.value, 0) / rule.ema;
-  const series = [];
-  for (let i = rule.ema; i < rows.length; i += 1) { ema = rows[i].value * k + ema * (1 - k); series.push({ date: rows[i].date, value: ema }); }
-  const read = series.slice(rule.ema * 2);
+  let advanceShareEma = rows.slice(0, rule.ema).reduce((sum, row) => sum + row.value, 0) / rule.ema;
+  const emaSeries = [];
+  for (let i = rule.ema; i < rows.length; i += 1) { advanceShareEma = rows[i].value * k + advanceShareEma * (1 - k); emaSeries.push({ date: rows[i].date, value: advanceShareEma }); }
+  const read = emaSeries.slice(rule.ema * 2);
   if (!read.length) return null;
   let fired = null;
   for (let i = 0; i < read.length; i += 1) {
@@ -52,10 +57,10 @@ export function breadthThrust(history, rule = DEPTH_RULES.thrust) {
 /** S&P 500 near its one-year high while the HY spread widened over 20 sessions. */
 export function creditEquityDivergence(history, macroHistory) {
   const spx = finiteRows(history, 'spx');
-  if (spx.length < RULES.technical.fullYearSessions || !macroHistory) return null;
+  const fall = fromCloseYearHigh(spx);
+  if (!fall?.fullYear || !macroHistory) return null;
   const last = spx.at(-1);
-  const high = Math.max(...spx.slice(-RULES.technical.rangeSessions).map((row) => row.value));
-  const fromHigh = (last.value / high - 1) * 100;
+  const fromHigh = fall.pct;
   const hy20 = hyDelta20Bp(macroHistory, last.date)?.value ?? null;
   if (hy20 === null) return null;
   return { asOf: last.date, fromHigh, hy20, diverging: fromHigh > -RULES.technical.nearHighPct && hy20 >= RULES.credit.widen20dBp };
@@ -69,11 +74,9 @@ export function stockBondCorrelation(history, sessions = DEPTH_RULES.correlation
   const tail = both.slice(-sessions - 1);
   const xs = [], ys = [];
   for (let i = 1; i < tail.length; i += 1) { xs.push(tail[i].spx / tail[i - 1].spx - 1); ys.push(tail[i].tlt / tail[i - 1].tlt - 1); }
-  const mx = mean(xs), my = mean(ys);
-  let sxy = 0, sxx = 0, syy = 0;
-  for (let i = 0; i < xs.length; i += 1) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
-  if (!(sxx > 0 && syy > 0)) return null;
-  return { asOf: tail.at(-1).date, sessions, value: sxy / Math.sqrt(sxx * syy), flat: correlationFlatBand(sessions) };
+  const value = pearson(xs, ys);
+  if (value == null) return null;
+  return { asOf: tail.at(-1).date, sessions, value, flat: correlationFlatBand(sessions) };
 }
 
 /**

@@ -7,7 +7,7 @@ import { signedText } from '../../domain/shared/number.js';
 import { buildMacroChapters, topicName } from '../../domain/macro/macro-chapters.js';
 import { earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
 import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
-import { STATE_LABELS } from '../../domain/market/interpretation/concepts.js';
+import { STATE_LABELS } from '../../domain/shared/market-vocabulary.js';
 import { axisRawGroup, axisRow, indicatorCards, reasonOf } from './macro-board.js';
 import { markFrame } from './section-frame.js';
 import { el } from './dom.js';

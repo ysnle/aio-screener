@@ -19,7 +19,7 @@ const DAY_MS = 86400000;
 // v58.64 (DOMAIN #8): the close series lives in domain/market/session/close-series.js; these names stay exported from here.
 import { finite, closeSessionMarket, isCloseSessionDate, buildCloseSeries, closeBasis, alignInput, isUsable, alignmentLabel, sessionPointBack, RECORD_FULL_YEAR, recordPercentile } from '../market/session/close-series.js';
 import { buildLeadershipVerdict } from '../market/regime/leadership-verdict.js';
-import { MARKET_WINDOWS } from '../market/session/market-windows.js';
+import { MARKET_WINDOWS, seriesChange } from '../market/session/market-windows.js';
 import { signedText, quantile } from '../shared/number.js';
 import { seriesStats as stats, bp, recordEnterLine } from '../market/session/session-stats.js';
 import { oasDelta20Bp, commonDateSplit, hyDelta20Bp, hyObservation, hyWidening20Record, creditDispersion, creditState, creditCause, creditNeutralCause, creditReleaseText } from '../market/credit/credit-read.js';
@@ -29,7 +29,7 @@ import { claim, say, NOTHING, digitsApart, figureDigits, printedValue } from '..
 import { withSubjectParticle } from '../content/korean-particle.js';
 import { BOTTOM_WATCH_WORDS } from '../content/rebound-words.js';
 import { breadthScopeOf } from '../market/breadth/screener-breadth.js';
-import { AXIS_LABELS, STATE_LABELS } from '../market/interpretation/concepts.js';
+import { AXIS_LABELS, STATE_LABELS } from '../shared/market-vocabulary.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { closeMoveGrade } from '../market/session/move-size.js';
 import { computeCompositeFearGreed } from '../market/sentiment/composite-fear-greed.js';
@@ -709,7 +709,7 @@ export function buildMarketRead(input = {}) {
     if (!kospi || spx.date < kospi.date) return { date: spx.date, d1: pct(spx.value, spx.d1), d5: spx5 };
     const closes = buildCloseSeries(input.history, 'spx', { through: basis }).filter((point) => point.date < kospi.date);
     const at = closes.at(-1);
-    return at ? { date: at.date, d1: closes.length > 1 ? pct(at.value, closes.at(-2).value) : null, d5: closes.length > MARKET_WEEK ? pct(at.value, closes.at(-1 - MARKET_WEEK).value) : null } : { date: null, d1: null, d5: null };
+    return at ? { date: at.date, d1: seriesChange(closes, 1)?.pct ?? null, d5: seriesChange(closes, MARKET_WEEK)?.pct ?? null } : { date: null, d1: null, d5: null };
   })();
   const spx1 = usBefore.d1;
   const krw5 = s.usdkrw ? pct(s.usdkrw.value, s.usdkrw.d5) : null;
@@ -1887,7 +1887,7 @@ export function sentimentReadOf(history = [], macroHistory = null) {
 function sentimentAxis(input, basis, axis) {
   const S = RULES.sentiment;
   const now = sentimentReadOf(input.history, input.macroHistory);
-  const target = buildCloseSeries(input.history, 'spx', { through: basis }).at(-1 - MARKET_WEEK)?.date;
+  const target = sessionPointBack(buildCloseSeries(input.history, 'spx', { through: basis }), MARKET_WEEK)?.date;
   const then = target ? sentimentReadOf((input.history || []).filter((row) => row?.date && row.date <= target), input.macroHistory) : null;
   const { composite, ready, fear, greed, state } = now;
   const left = composite.components.filter((row) => row.status !== 'ok');

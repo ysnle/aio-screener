@@ -13,11 +13,7 @@ const value = (row, key) => readRowNumber(row, key, 'calculation');
 
 export const SCREENER_SETUP_MODEL_VERSION = 'screener-setup.v3';
 
-// 2026-10-13 review S09: one set of reference bands for "50-day distance in units of the average daily range".
-// The stock summary called 3.8x "near the line" while the screener called only <=2x near; both read these now.
-// The bands are RULES.technical.extension and the multiple and its state live in technical/definitions.js.
-export const EXTENSION_BANDS = RULES.technical.extension;
-export { extensionStateFor };
+// The extension bands are technical/bands.js EXTENSION_BANDS; the multiple and its state are technical/definitions.js.
 
 /**
  * @param {object} row normalized screener row, optionally after factor ranking

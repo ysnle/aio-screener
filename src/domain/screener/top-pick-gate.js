@@ -10,7 +10,7 @@
 import { modelContraryEvidence, recentDrop } from '../technical/bands.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { readNumber } from '../shared/number.js';
-import { screenerMarket } from './market-scope.js';
+import { screenerMarket } from '../instruments/listing-market.js';
 
 const symbolOf = (row) => String(row?.sym || row?.symbol || '').trim().toUpperCase();
 

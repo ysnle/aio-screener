@@ -2,7 +2,7 @@
 import { buildFiscalRead, financialKind } from '../fundamental/fiscal-read.js';
 import { deriveSecReport } from '../fundamental/sec-report.js';
 import { resolveInstrument, INSTRUMENT_REGISTRY } from '../instruments/instrument-registry.js';
-import { screenerMarket, marketRows, MARKET_POPULATION_POLICY } from '../screener/market-scope.js';
+import { screenerMarket, marketRows, MARKET_POPULATION_POLICY } from '../instruments/listing-market.js';
 import { fieldValueForPurpose } from '../../data/contracts/screener.js';
 import { latestCompletedSession } from '../market/session/market-calendar.js';
 import { outOfUniverseContext } from './out-of-universe-read.js';

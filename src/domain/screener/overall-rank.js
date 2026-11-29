@@ -4,7 +4,7 @@
 // Equal composites share a rank and the next distinct composite skips (1, 1, 3), as screen-engine does for scores.
 // Only rows the factor model ranked (a finite percentile and composite) carry one, so the ranked count of a market is
 // one number everywhere it is quoted: the page header, the inspector denominator and the reading.
-import { screenerMarket } from './market-scope.js';
+import { screenerMarket } from '../instruments/listing-market.js';
 import { finiteNumber as finite } from '../shared/number.js';
 
 const rankingMarketOf = (row) => row?.rankingMarket || screenerMarket(row);

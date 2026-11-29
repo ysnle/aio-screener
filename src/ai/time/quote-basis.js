@@ -5,7 +5,7 @@
 // confirmed. A real conflict between sources, or a defective quote, blocks either way. A Korean listing is judged on
 // the KRX session, every other listing on the NYSE session.
 import { currentCalendarContext, dateInTimezone, latestCompletedSession } from '../../domain/market/session/market-calendar.js';
-import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
+import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { readNumber, signedText } from '../../domain/shared/number.js';
 
 export const QUOTE_BASIS_VERSION = 'chat-quote-basis.v1';

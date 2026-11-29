@@ -3,6 +3,7 @@
 import { themeStrengthLead } from '../../domain/market/story/page-flow.js';
 import { sectionLead } from './page-flow.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
+import { closeChange } from '../../domain/market/session/market-windows.js';
 import { buildGroupStrength, directionLabel, GROUP_WINDOWS, STRENGTH_TABS } from '../../domain/themes/group-strength.js';
 import { latestCompletedUsSession } from '../../domain/market/session/market-calendar.js';
 import { el } from './dom.js';
@@ -22,15 +23,11 @@ const DIRECTION = Object.freeze({ improving: ['최근 강해짐', 'favorable'], 
 
 const pct = (value, digits = 1) => (value == null ? '—' : signedText(value, digits, '%'));
 
-// S&P 500 return over the same number of sessions, on the close basis.
+// S&P 500 return over the same number of exchange sessions (closeChange), on the close basis.
 export function benchmarkReturns(history = []) {
-  const spx = buildCloseSeries(history, 'spx', { through: closeBasis(history) });
-  const last = spx[spx.length - 1];
-  const out = { asOf: last?.date || null };
-  for (const [key, n] of Object.entries(SESSIONS)) {
-    const then = spx.length > n ? spx[spx.length - 1 - n] : null;
-    out[key] = last && then ? (last.value / then.value - 1) * 100 : null;
-  }
+  const through = closeBasis(history);
+  const out = { asOf: buildCloseSeries(history, 'spx', { through }).at(-1)?.date || null };
+  for (const [key, n] of Object.entries(SESSIONS)) out[key] = closeChange(history, 'spx', n, { through })?.pct ?? null;
   return out;
 }
 

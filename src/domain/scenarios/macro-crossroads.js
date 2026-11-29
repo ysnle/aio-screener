@@ -7,20 +7,20 @@
 // Likelihood has three evidence lines only (AGENTS 2026-10-13): met-condition count, the direction market prices
 // lean, and past frequency (long history from scenario-outcomes.json when published, else AIO's own closes) with its
 // sample size. Never a probability percentage, a price, a size, a date to act or a named stock.
-import { CHOICE_WORDS } from '../../content/choice-words.js';
-import { dollarRiseBurden } from '../../briefing/market-read.js';
-import { buildCloseSeries, sessionPointBack } from '../session/close-series.js';
-import { releaseAtMs, formatKstWhen } from '../../briefing/schedule.js';
-import { seriesOf, yoySeries, annualised3m, realYoyLatest, policyLean } from '../../macro/macro-read.js';
-import { RULES } from '../../rules/thresholds.js';
-import { changeBand, bandDirection, changeOverDays, inflationDirection, oilDivergence, sentimentRank, MACRO_SIGNAL_RULES } from '../../macro/macro-signals.js';
-import { BRANCH_ANALOGS, analogOutcome, frequencyText, BASE_RATE_SE, pastEvidence } from '../../scenarios/analogs.js';
-import { EXPOSURE_TAGS } from '../../scenarios/exposures.js';
-import { currentScenarioOutcomes } from '../../scenarios/outcome-fingerprints.js';
-import { signedText, finiteNumber as finite } from '../../shared/number.js';
-import { crossAssetVerdicts } from '../../macro/cross-asset-relations.js';
-import { isoDay } from '../../shared/session-date.js';
-import { shortDate as md } from '../../content/date-labels.js';
+import { CHOICE_WORDS } from '../content/choice-words.js';
+import { dollarRiseBurden } from '../briefing/market-read.js';
+import { buildCloseSeries, sessionPointBack } from '../market/session/close-series.js';
+import { releaseAtMs, formatKstWhen } from '../briefing/schedule.js';
+import { seriesOf, yoySeries, annualised3m, realYoyLatest, policyLean } from '../macro/macro-read.js';
+import { RULES } from '../rules/thresholds.js';
+import { changeBand, bandDirection, changeOverDays, inflationDirection, oilDivergence, sentimentRank, MACRO_SIGNAL_RULES } from '../macro/macro-signals.js';
+import { BRANCH_ANALOGS, analogOutcome, frequencyText, BASE_RATE_SE, pastEvidence } from './analogs.js';
+import { EXPOSURE_TAGS } from './exposures.js';
+import { currentScenarioOutcomes } from './outcome-fingerprints.js';
+import { signedText, finiteNumber as finite } from '../shared/number.js';
+import { crossAssetVerdicts } from '../macro/cross-asset-relations.js';
+import { isoDay } from '../shared/session-date.js';
+import { shortDate as md } from '../content/date-labels.js';
 
 export const MACRO_CROSSROADS_VERSION = 'macro-crossroads.v2';
 
@@ -46,7 +46,7 @@ const fmt = (value, digits = 1) => value == null ? '—' : value.toFixed(digits)
 const signed = (value, digits = 1, unit = '') => signedText(value, digits, unit);
 // A change in a yield or a yield spread is written in bp everywhere (briefing already did: 10년물 +28bp).
 const bpChange = (value) => value == null ? '—' : signed(value * 100, 0, 'bp');
-// v58.74 (text audit A3): event dates use one time base, the schedule's KST clock (FOMC 10/28 14:00 ET is 10/29 03:00 KST);
+// Event dates use one time base, the schedule's KST clock (FOMC 10/28 14:00 ET is 10/29 03:00 KST);
 // an id without a known release time keeps its calendar date.
 export function eventWhenText(event) {
   if (!event?.date) return '';
@@ -108,7 +108,7 @@ export function releaseActuals(macroHistory) {
     const u = unemployment.length > 1 && last(unemployment).date === last(payrolls).date ? last(unemployment).value - unemployment[unemployment.length - 2].value : null;
     const wageMoM = wages?.date === last(payrolls).date ? wages.value : null;
     out['us-nfp'] = { period: last(payrolls).date, payroll: last(payrolls).value - payrolls[payrolls.length - 2].value, unempDelta: u, wageMoM,
-      // v59.45 (P17-RELEASE-01): a part of the same report not yet in the history keeps the release pending (scored when it arrives).
+      // A part of the same report not yet in the history keeps the release pending (scored when it arrives).
       missing: [u == null ? 'unemployment' : null, wageMoM == null ? 'hourlyEarnings' : null].filter(Boolean) };
   }
   const pce = mom('corePceIndex');
@@ -148,7 +148,7 @@ export function buildScenarioSignals({ read = null, macroHistory = null, history
   const oil20 = pctOver(wti, 20);
   const oilVsYear = wti.length >= 120 ? (last(wti).value / (wti.slice(-250).reduce((sum, p) => sum + p.value, 0) / Math.min(250, wti.length)) - 1) * 100 : null;
   const hy20 = changeOver(hy, 20);
-  // v57.75 (US scenario audit): 10y − 2y paired by date (bear steepening); v59.70: SOXX against the S&P 500 is
+  // 10y − 2y paired by date (bear steepening); SOXX against the S&P 500 is
   // the AI-leadership measure (it was the Nasdaq-100, with SMH beside it).
   const d2ByDate = new Map(mh('dgs2').map((row) => [row.date, row.value]));
   const curve2s10s = mh('dgs10').filter((row) => d2ByDate.has(row.date)).map((row) => ({ date: row.date, value: row.value - d2ByDate.get(row.date) }));
@@ -190,7 +190,7 @@ export function buildScenarioSignals({ read = null, macroHistory = null, history
     cccGap20: changeOver(gap, 20), nfci: finite(last(nfci)?.value), hyBp: finite(last(hy)?.value) == null ? null : last(hy).value * 100, nfci4: changeOverDays(nfci, MACRO_SIGNAL_RULES.nfciWindowDays)?.value ?? null, bands,
     // A rate kept from a failed refresh (stale) is not the cost of cash now: the cash leg says it has no figure.
     cash: macroHistory?.series?.sofr?.stale === true ? null : last(mh('sofr')), oil20, oilVsYear, brent20: finite(oilCheck?.brent20), brentBasis: oilCheck?.basis || null, oilHeld: oilDiv.held, oilHeldKind: oilDiv.kind, oilHeldText: oilDiv.text, wtiPosition,
-    // v57.86 (live review): a held pair still answers a test both 20-session moves pass — only a split answer is 확인 불가.
+    // A held pair still answers a test both 20-session moves pass — only a split answer is 확인 불가.
     oilSurging: oilDiv.held ? (bothOil((v) => v >= RULES.oil.rise20dPct) === true ? true : null) : oil20 == null ? null : oil20 >= RULES.oil.rise20dPct || (oilVsYear != null && oilVsYear >= RULES.oil.aboveYearAvgPct),
     tnx: last(tnx), tnx20: changeOver(tnx, 20), spx5: pctOver(spx, 5), spx20, soxxRel20: soxxRel.value, soxxRelHeld: soxxRel.held, tnxOverBreakeven20: tnxOverBreakeven.value, dxy20: pctOver(dxy, 20), krw20: pctOver(krw, 20),
     vix: vixLast?.value ?? null, vixRatio: vixLast && vix3mLast && vixLast.date === vix3mLast.date && vix3mLast.value ? vixLast.value / vix3mLast.value : null,
@@ -203,7 +203,7 @@ export function buildScenarioSignals({ read = null, macroHistory = null, history
       let i = fed.length - 1; while (i > 0 && fed[i - 1].value === fed[i].value) i -= 1;
       const cByDate = new Map(c.map((row) => [row.date, row.value]));
       const pair = [...d10].reverse().find((row) => cByDate.has(row.date));
-      // v58.74 (text audit #25): the lower bound is read, not assumed 25bp below the upper.
+      // The lower bound is read, not assumed 25bp below the upper.
       const lowerRow = last(mh('fedTargetLower'));
       return { upper: last(fed).value, lower: lowerRow?.value ?? last(fed).value - 0.25, changeDate: i > 0 ? fomcDecisionDate(fed[i].date) : null, change: i > 0 ? fed[i].value - fed[i - 1].value : 0,
         bill: pair ? pair.value - cByDate.get(pair.date) : null, billDate: pair?.date || null };
@@ -237,18 +237,17 @@ const deltaPricing = (key, label, unit, digits, wantUp) => (s) => {
 // Dead-zone tests for the ">0" conditions: true only past the band, false otherwise, null without a value.
 const rose = (s, key) => (has(s[key]) ? bandDirection(s[key], s.bands?.[key]) === 'up' : null);
 const RATES_RISE = RULES.rates.move20dBp / 100; // the 시장 상태 rates axis threshold (25bp), in % units
-// v57.84 (macro threshold consolidation): condition labels print the RULES value they test, so a label cannot drift from its rule.
+// Condition labels print the RULES value they test, so a label cannot drift from its rule.
 const OIL_SURGE_LABEL = `유가 급등 (WTI 20거래일 +${RULES.oil.rise20dPct}% 이상 또는 1년 평균 대비 +${RULES.oil.aboveYearAvgPct}% 이상)`;
 const V = RULES.volatility;
 
-// v57.69 (2026-10-15 crash audit): 물가 둔화 was read on core PCE alone, a month behind CPI — the hot September CPI
-// (core 3-month pace above its year) still counted as disinflation and kept 'softland' in the lead. Both core
-// measures must be at or below their own 1-year pace; either one accelerating is not disinflation.
+// 물가 둔화 needs both core measures (PCE, a month behind CPI, and CPI) at or below their own 1-year pace; either one
+// accelerating is not disinflation.
 // Both branches and the 매크로 quadrant read one flag — core PCE and core CPI must agree past the 0.5pp step,
 // each on its newest release (macro-signals inflationDirection). Signals without the read derive it from the same fields.
 const inflationOf = (s) => s.inflationDir || inflationDirection({ pce: all(s.corePace, s.coreYoy) ? { pace: s.corePace, yoy: s.coreYoy } : null, cpi: all(s.coreCpiPace, s.coreCpiYoy) ? { pace: s.coreCpiPace, yoy: s.coreCpiYoy } : null });
 const inflationIs = (want) => (s) => { const d = inflationOf(s); return d.state === 'unknown' ? null : d.dir === want; };
-// v59.45 (P18-INFLATION-01): v57.69 lets one published measure decide when the other is missing; the condition then says
+// One published measure decides when the other is missing; the condition then says
 // which one it read instead of "PCE·CPI 모두" (one measure was shown as a two-measure cross-check).
 const inflationLabel = (word, pace) => (s) => {
   const d = inflationOf(s);
@@ -258,7 +257,7 @@ const inflationLabel = (word, pace) => (s) => {
 };
 const disinflating = inflationIs('down');
 
-// v57.91 (owner X-bookmark item pass 2026-10-16): per branch, what to check next and what would show the reading is
+// Per branch, what to check next and what would show the reading is
 // wrong. Reference text only — no condition, gate, count or ranking reads it; it travels with the item to the AI context.
 export const BRANCH_NOTES = Object.freeze({
   reheat: { checks: ['메모리·전자기기 가격 급등이 상품 물가로 번지는지(인하를 늦추는 경로)', '생산성 기대가 실현 전에 지출을 늘려 수요 물가를 먼저 만드는지 — 생산성 지표가 실제로 확인되는지', '은행 대출·광의통화 가속과 유가 충격이 겹치는지(1970년대형 조합)'],
@@ -277,7 +276,7 @@ export const BRANCH_NOTES = Object.freeze({
   reflation: { checks: ['설비가동률 상승이 생산 확대·설비투자를 동반하는지, 특정 병목의 가격 급등인지'],
     invalidation: ['가동률 상승과 함께 근원 물가·임금이 넓게 가속함(물가 재가속 시나리오 쪽)'] },
   aibust: { checks: ['토큰을 전력으로 환산한 수요 대 발표된 데이터센터 파이프라인 × 실제 전환율', '분산·혼합 세대 학습의 상용 채택과 대형 수요자의 부지·계획 축소', '금리 하락이 설비투자 삭감·주문 감소·신용 스트레스와 함께 오는지(나쁜 금리 하락)', 'AI 연계 회사채 스프레드와 공급자-고객 지분 순환 비중', '좋은 실적 뒤 업종 급락이 반복되는지',
-      // v59.56 (X bookmarks 11/01): the 10/30 authors read the drop as "who funds AI capex, on what terms" — four gauges together.
+      // The 10/30 authors read the drop as "who funds AI capex, on what terms" — four gauges together.
       '네 계기판이 같은 쪽인지 — 이익 추정치 상향·하향 종목 수, 하이일드·CCC의 60거래일 분화(투자등급은 그대로인데 하위 등급만 넓어지는지), 빅테크 설비투자 ÷ 영업현금흐름, 이익 없는 상장과 상장 첫날 수익률'],
     invalidation: ['토큰 단가 하락보다 사용량 증가가 빨라 총지출이 늘어남', 'AI는 성공하지만 투자가 가벼워지는 경로 — 꺾임이 아니라 하드웨어에서 소프트웨어로 주도 이동', '가격이 무너져도 남은 인프라가 생산성을 올리는 생산적 버블 경로', '제도 관성과 정책 대응이 노동 대체 속도를 늦춤',
       '이익 전망 하향이 넓어지지 않고 하이일드가 안정되며 동일가중 지수가 버팀 — 강세장의 끝이 아니라 주도주가 다른 업종으로 넘어가는 중'] },
@@ -303,10 +302,10 @@ export const BRANCHES = Object.freeze([
     costly: ['stage'],
     explore: [['fxbond', '금리와 환율', '10년물·2년물과 달러가 실제로 오르는지'], ['themes', '테마와 섹터', '에너지·금융의 상대강도']] },
   { id: 'softland', shape: 'expansion', axes: ['inflation', 'growth'], title: '물가 둔화 + 고용 완만 — 금리가 내려갈 여지가 생기는 시나리오',
-    gate: [0], conditions: [[inflationLabel('둔화', '느림'), disinflating], [`고용 완만 (Sahm ${G.sahmWatchAt}%p 미만 + 일자리 3개월 평균 증가)`, (s) => all(s.sahm, s.payroll3) ? s.sahm < G.sahmWatchAt && s.payroll3 > 0 : null] /* v57.84: 0.3–0.5 is 고용 급랭's 주의 band, so 완만 ends at 0.3 */, [`유가 안정 (WTI 20거래일 +${MACRO_SIGNAL_RULES.oilDirectionPct}% 미만, 1년 평균 대비 +10% 미만)`, (s) => { const calm = (v) => v < MACRO_SIGNAL_RULES.oilDirectionPct; if (!has(s.oil20)) return null; /* v57.87: WTI 24% above its year average read 유가 안정 off a 20-session start on a spike */ if (has(s.oilVsYear) && s.oilVsYear >= 10) return false; if (!s.oilHeld) return calm(s.oil20); return has(s.brent20) && calm(s.oil20) === calm(s.brent20) ? calm(s.oil20) : null; }], ['신용 안정 (하이일드 스프레드 양호)', (s) => s.credit === 'unknown' ? null : s.credit === 'favorable']],
+    gate: [0], conditions: [[inflationLabel('둔화', '느림'), disinflating], [`고용 완만 (Sahm ${G.sahmWatchAt}%p 미만 + 일자리 3개월 평균 증가)`, (s) => all(s.sahm, s.payroll3) ? s.sahm < G.sahmWatchAt && s.payroll3 > 0 : null] /* 0.3–0.5 is 고용 급랭's 주의 band, so 완만 ends at 0.3 */, [`유가 안정 (WTI 20거래일 +${MACRO_SIGNAL_RULES.oilDirectionPct}% 미만, 1년 평균 대비 +10% 미만)`, (s) => { const calm = (v) => v < MACRO_SIGNAL_RULES.oilDirectionPct; if (!has(s.oil20)) return null; /* WTI 24% above its year average read 유가 안정 off a 20-session start on a spike */ if (has(s.oilVsYear) && s.oilVsYear >= 10) return false; if (!s.oilHeld) return calm(s.oil20); return has(s.brent20) && calm(s.oil20) === calm(s.brent20) ? calm(s.oil20) : null; }], ['신용 안정 (하이일드 스프레드 양호)', (s) => s.credit === 'unknown' ? null : s.credit === 'favorable']],
     chain: ['물가 둔화', '금리 인하 기대', '2년·10년 금리 하락', '할인율 하락 → 밸류에이션 지지', '참여 확산 (중소형·후행 업종)'],
     firmer: ['growth', 'yield', 'consumer', 'liquidity', 'cyclical'], weaker: ['energy', 'defensive'],
-    triggers: [['us-cpi', '근원 CPI 전월 대비 0.2% 이하 (연율 약 2.4%, 목표 부근)', (a) => a.coreMoM <= 0.2], ['us-nfp', `일자리 ${JOB.slow / 10}만~${JOB.hot / 10}만 명 + 실업률 보합~+0.1%p`, (a) => (has(a.unempDelta) ? a.payroll >= JOB.slow && a.payroll <= JOB.hot && a.unempDelta >= -1e-9 && a.unempDelta <= 0.1 + 1e-9 : null)] /* v59.45 (P17-RELEASE-01): an unpublished rate is unknown, and 보합~+0.1%p excludes a fall */, ['us-pce', '근원 PCE 전월 대비 0.2% 이하', (a) => a.coreMoM <= 0.2], ['us-fed-rate', '기준금리 인하 (신용이 안정된 상태에서)', (a) => a.upperDelta < 0]],
+    triggers: [['us-cpi', '근원 CPI 전월 대비 0.2% 이하 (연율 약 2.4%, 목표 부근)', (a) => a.coreMoM <= 0.2], ['us-nfp', `일자리 ${JOB.slow / 10}만~${JOB.hot / 10}만 명 + 실업률 보합~+0.1%p`, (a) => (has(a.unempDelta) ? a.payroll >= JOB.slow && a.payroll <= JOB.hot && a.unempDelta >= -1e-9 && a.unempDelta <= 0.1 + 1e-9 : null)] /* An unpublished rate is unknown, and 보합~+0.1%p excludes a fall */, ['us-pce', '근원 PCE 전월 대비 0.2% 이하', (a) => a.coreMoM <= 0.2], ['us-fed-rate', '기준금리 인하 (신용이 안정된 상태에서)', (a) => a.upperDelta < 0]],
     pricing: leanPricing('cut'),
     choices: { wait: '금리 하락은 발표 직후 가격에 먼저 반영되는 경향이 있어, 확인을 끝까지 기다리는 동안의 기회비용이 커지는 시나리오입니다.', stage: '발표마다 확인 신호가 나올 때 나눠 들어가면, 한 번에 들어가는 타이밍 위험을 줄이면서 놓치는 상승도 줄일 수 있습니다.', hold: '보유 유지가 자연스러운 시나리오입니다. 시장 폭이 넓어지면 후행 업종으로 기회가 퍼지는지 함께 봅니다.', defend: '방어 전환의 기회비용이 큰 시나리오입니다 — 방어 업종은 금리 하락과 참여 확산 국면에서 상대적으로 뒤처지는 경향이 있습니다.' },
     favored: ['stage', 'hold'], favoredWhy: '금리가 내려갈 여지가 확인되는 시나리오에서는 기다림의 기회비용이 커지고, 나눠 들어가는 쪽이 타이밍 위험과 놓친 상승을 함께 줄입니다.',
@@ -337,8 +336,8 @@ export const BRANCHES = Object.freeze([
     costly: ['stage'],
     explore: [['fxbond', '금리와 환율', '기대인플레이션과 10년물이 유가를 따라 오르는지'], ['themes', '테마와 섹터', '에너지 업종의 상대강도']] },
   { id: 'creditstress', shape: 'weakness', axes: ['credit'], title: '신용 경색 — 돈줄이 마르는 시나리오',
-    // v57.86 (live review): the gate is the level alone — the 부담 axis also fires on a fast 20-session move, so 325bp led '돈줄이 마르는'.
-    gate: [1], conditions: [['신용 지표 부담 (하이일드 스프레드 높음 또는 빠른 확대)', (s) => s.credit === 'unknown' ? null : s.credit === 'burden'], [`스프레드 수준이 부담 구간 (하이일드 ${RULES.credit.stressAtBp}bp 이상 또는 금융여건지수 0 초과)`, (s) => has(s.hyBp) || has(s.nfci) ? (has(s.hyBp) && s.hyBp >= RULES.credit.stressAtBp) || (has(s.nfci) && s.nfci > 0) : null] /* v57.84: the +50bp 20-session test implied condition 0, so one move counted twice and 325bp with NFCI -0.5 read 4/4 '돈줄이 마르는' */, ['가장 약한 등급(CCC)과 B 등급 격차 20회 관측 확대 (평소 변동 범위 밖)', (s) => rose(s, 'cccGap20')], ['금융여건지수(NFCI) 4주 전보다 긴축 방향 (평소 변동 범위 밖)', (s) => rose(s, 'nfci4')]],
+    // The gate is the level alone — the 부담 axis also fires on a fast 20-session move, so 325bp led '돈줄이 마르는'.
+    gate: [1], conditions: [['신용 지표 부담 (하이일드 스프레드 높음 또는 빠른 확대)', (s) => s.credit === 'unknown' ? null : s.credit === 'burden'], [`스프레드 수준이 부담 구간 (하이일드 ${RULES.credit.stressAtBp}bp 이상 또는 금융여건지수 0 초과)`, (s) => has(s.hyBp) || has(s.nfci) ? (has(s.hyBp) && s.hyBp >= RULES.credit.stressAtBp) || (has(s.nfci) && s.nfci > 0) : null] /* The +50bp 20-session test implied condition 0, so one move counted twice and 325bp with NFCI -0.5 read 4/4 '돈줄이 마르는' */, ['가장 약한 등급(CCC)과 B 등급 격차 20회 관측 확대 (평소 변동 범위 밖)', (s) => rose(s, 'cccGap20')], ['금융여건지수(NFCI) 4주 전보다 긴축 방향 (평소 변동 범위 밖)', (s) => rose(s, 'nfci4')]],
     chain: ['신용 스프레드 확대', '약한 기업부터 차환·조달 곤란', '투자·고용 축소', '이익 하향 + 위험 회피', '주가 하락이 신용 위험으로 번짐'],
     firmer: ['defensive'], weaker: ['financials', 'liquidity', 'cyclical', 'growth', 'consumer'],
     triggers: [['us-fed-rate', '긴급 유동성 공급·인하 (신용 불안 대응)', (a) => a.upperDelta < 0]],
@@ -348,7 +347,7 @@ export const BRANCHES = Object.freeze([
     costly: ['stage'],
     explore: [['signal', '시장 상태', '하이일드·CCC 격차와 시장 폭'], ['sentiment', '투자 심리', 'VIX와 신용이 같은 쪽인지']] },
   { id: 'dollarsurge', shape: 'concentration', axes: ['commodities', 'rates', 'policy'], title: '달러 급등 — 해외 자금이 빠지기 쉬운 시나리오',
-    gate: [0], conditions: [[`달러 지수 20거래일 +${RULES.dollar.rise20dPct + RULES.dollar.bufferPct}% 이상`, (s) => has(s.dxy20) ? dollarRiseBurden(s.dxy20) : null] /* v57.81: the 시장 axis's buffered dollar rule */, [`원/달러 20거래일 +${RULES.fx.krwMove20dPct}% 이상 (원화 약세)`, (s) => has(s.krw20) ? s.krw20 >= RULES.fx.krwMove20dPct : null], ['시장 가격이 금리 상단 쪽 (2년물이 기준금리 위)', (s) => s.lean === 'unknown' ? null : s.lean === 'hike'], ['10년물 20거래일 상승 (평소 변동 범위 밖)', (s) => rose(s, 'tnx20')]],
+    gate: [0], conditions: [[`달러 지수 20거래일 +${RULES.dollar.rise20dPct + RULES.dollar.bufferPct}% 이상`, (s) => has(s.dxy20) ? dollarRiseBurden(s.dxy20) : null] /* The 시장 axis's buffered dollar rule */, [`원/달러 20거래일 +${RULES.fx.krwMove20dPct}% 이상 (원화 약세)`, (s) => has(s.krw20) ? s.krw20 >= RULES.fx.krwMove20dPct : null], ['시장 가격이 금리 상단 쪽 (2년물이 기준금리 위)', (s) => s.lean === 'unknown' ? null : s.lean === 'hike'], ['10년물 20거래일 상승 (평소 변동 범위 밖)', (s) => rose(s, 'tnx20')]],
     chain: ['미국 금리 우위, 안전자산 선호', '달러 강세', '신흥국·한국에서 외국인 자금 유출', '원자재 가격 하락 압력, 해외 매출 환산 감소', '수출 기업은 환율 이익, 내수·수입 기업은 부담'],
     firmer: [], weaker: ['liquidity', 'energy'], mixed: ['dollar'],
     triggers: [['us-fed-rate', '기준금리 인상', (a) => a.upperDelta > 0], ['us-cpi', '근원 CPI 전월 대비 0.4% 이상', (a) => a.coreMoM >= 0.4]],
@@ -358,7 +357,7 @@ export const BRANCHES = Object.freeze([
     costly: ['stage'],
     explore: [['fxbond', '금리와 환율', '달러·원화·엔화 추이'], ['themes', '테마와 섹터', '한국 수출 테마의 상대강도']] },
   { id: 'reflation', shape: 'expansion', axes: ['growth', 'rates'], title: '성장 재가속 — 금리와 이익이 함께 오르는 시나리오',
-    gate: [0], conditions: [[`일자리 3개월 평균 ${G.payrollSolidK / 10}만 명 이상이며 그 전 3개월보다 많음`, (s) => all(s.payroll3, s.payrollPrior3) ? s.payroll3 >= G.payrollSolidK && s.payroll3 > s.payrollPrior3 : null], [`소매판매 전년 대비 ${G.retailRealYoyPct}% 이상 (물가 반영)`, (s) => has(s.retailRealYoy) ? s.retailRealYoy >= G.retailRealYoyPct : null], ['10년물 상승 + 장단기 금리차 확대, 기간 프리미엄은 오르지 않음 (성장 기대형 금리 상승, 각각 평소 변동 범위 밖)', (s) => all(s.tnx20, s.curve20, s.termPremium20) ? rose(s, 'tnx20') && rose(s, 'curve20') && !rose(s, 'termPremium20') : null] /* v58.63 (audit M02): an unmeasured term premium is unknown, not "did not rise" */, ['시장 폭 양호', (s) => s.breadth == null ? null : s.breadth === 'favorable']],
+    gate: [0], conditions: [[`일자리 3개월 평균 ${G.payrollSolidK / 10}만 명 이상이며 그 전 3개월보다 많음`, (s) => all(s.payroll3, s.payrollPrior3) ? s.payroll3 >= G.payrollSolidK && s.payroll3 > s.payrollPrior3 : null], [`소매판매 전년 대비 ${G.retailRealYoyPct}% 이상 (물가 반영)`, (s) => has(s.retailRealYoy) ? s.retailRealYoy >= G.retailRealYoyPct : null], ['10년물 상승 + 장단기 금리차 확대, 기간 프리미엄은 오르지 않음 (성장 기대형 금리 상승, 각각 평소 변동 범위 밖)', (s) => all(s.tnx20, s.curve20, s.termPremium20) ? rose(s, 'tnx20') && rose(s, 'curve20') && !rose(s, 'termPremium20') : null] /* An unmeasured term premium is unknown, not "did not rise" */, ['시장 폭 양호', (s) => s.breadth == null ? null : s.breadth === 'favorable']],
     chain: ['고용·소비 재가속', '이익 추정치 상향', '성장 기대로 금리 상승', '경기민감·금융 이익 개선', '방어·배당주 상대 부진'],
     firmer: ['cyclical', 'financials', 'energy', 'consumer'], weaker: ['defensive', 'yield'],
     triggers: [['us-nfp', `일자리 ${JOB.hot / 10}만 명 이상`, (a) => a.payroll >= JOB.hot], ['us-retail', '소매판매 전월 대비 +0.5% 이상', (a) => a.mom >= 0.5]],
@@ -367,8 +366,8 @@ export const BRANCHES = Object.freeze([
     favored: ['hold', 'stage'], favoredWhy: '금리 상승이 성장 기대 때문이라면 이익이 함께 늘어 주가가 버티는 경향이 있습니다 — 물가 때문인 금리 상승과 구분합니다.',
     costly: ['wait', 'defend'],
     explore: [['themes', '테마와 섹터', '경기민감·금융 업종 개선'], ['screener', '스크리너', '이익 추정이 오르는 후보']] },
-  // v57.75 (owner 2026-10-15, US thesis; US scenario audit): the AI-capex cycle had no branch — semiconductor, AI infra,
-  // photonics and KR memory were judged only through growth/cyclical tags. v59.70: SOXX lagging the S&P 500 by
+  // The AI-capex branch: semiconductor, AI infra, photonics and KR memory read here, not only through growth/cyclical
+  // tags. SOXX lagging the S&P 500 by
   // RULES.leadership.aiLagSemis20dPp over 20 sessions is the measured AI-leadership test (the Nasdaq-100 3pp and SMH 8pp lags before).
   // 2026-10-19 screen audit: so does the regime's leadership break — the briefing named the AI-leader correction the central
   // variable while this gate (20-session lags only) stayed shut and the home and AI text led with the 2/4 oil branch.
@@ -377,7 +376,7 @@ export const BRANCHES = Object.freeze([
     chain: ['AI 설비투자 기대 후퇴', '반도체·데이터센터 이익 하향', '투자·고용 둔화', '금리 인하 압력 + 신용 스프레드 확대', '정책 대응은 연쇄를 막아도 이익 전망은 못 바꿈'],
     firmer: ['defensive'], weaker: ['aicapex', 'growth', 'liquidity', 'cyclical'], mixed: ['yield'],
     triggers: [['us-nfp', `일자리 ${JOB.cold / 10}만~${JOB.slow / 10}만 명 (채용 둔화)`, (a) => a.payroll >= JOB.cold && a.payroll < JOB.slow]],
-    pricing: (s) => s.soxxRelHeld ? { tone: 'unknown', text: `SOXX 종가가 ${md(s.soxxRelHeld.date)}로 S&P 500(${md(s.soxxRelHeld.basis)})보다 늦어 SOXX − S&P 500 20거래일 비교를 보류합니다.` } : deltaPricing('soxxRel20', 'SOXX − S&P 500 20거래일', '%p', 1, false)(s), pricingInConditions: true, /* v57.84: the pricing series is one of the conditions, so it is not independent confirmation */
+    pricing: (s) => s.soxxRelHeld ? { tone: 'unknown', text: `SOXX 종가가 ${md(s.soxxRelHeld.date)}로 S&P 500(${md(s.soxxRelHeld.basis)})보다 늦어 SOXX − S&P 500 20거래일 비교를 보류합니다.` } : deltaPricing('soxxRel20', 'SOXX − S&P 500 20거래일', '%p', 1, false)(s), pricingInConditions: true, /* The pricing series is one of the conditions, so it is not independent confirmation */
     choices: { wait: 'AI 투자 기대가 꺾이는 동안 기다리는 비용은 작습니다. 이익 하향은 몇 분기에 걸쳐 확인되는 경향이 있어 서둘러 놓치는 것이 적습니다.', stage: '분할 접근의 비용은 하이일드 스프레드 확대가 멈추고 빅테크 설비투자 지침이 확인되기 전에 큽니다. 그 전의 "싸 보임"은 이익이 더 내려갈 수 있다는 점을 놓칩니다.', hold: '보유는 AI 설비투자에 매출이 직접 걸린 반도체·데이터센터·광통신 비중부터 점검합니다.', defend: '방어 업종이 상대적으로 버팁니다. 다만 금리 민감 배당주는 장기 금리가 함께 오르면 기대만큼 지켜 주지 못합니다.' },
     favored: ['wait', 'defend'], favoredWhy: 'AI 투자 꺾임은 이익 하향이 늦게 끝나는 경향이 있어, 확인 전 진입은 하향이 이어질 때의 하락을 떠안고 기다림의 비용(현금 이자로 일부 상쇄)은 작습니다.',
     costly: ['stage'],
@@ -429,7 +428,7 @@ const DEFENSIVE_CHOICES = new Set(['wait', 'defend']);
 const lastBatchim = (text) => { const syllables = String(text || '').match(/[가-힣]/g); if (!syllables) return false; return (syllables.at(-1).charCodeAt(0) - 0xac00) % 28 !== 0; };
 const subjectParticle = (text) => (lastBatchim(text) ? '이' : '가');
 const andParticle = (text) => (lastBatchim(text) ? '과' : '와');
-// v57.84 (owner 2026-10-16: favored stays, a conflict with the past frequency is named beside it). The favoured choices lean
+// The favoured branch stays, and a conflict with the past frequency is named beside it. The favoured choices lean
 // one way — all wait/defend expects a weaker tape than usual, none of them a stronger one; a mixed pair leans neither way.
 // The past frequency conflicts when its up-share sits on the other side of the record's base rate by more than two binomial
 // standard errors of that base rate at the branch's sample size (BASE_RATE_SE, shared with frequencyText so the two never
@@ -466,7 +465,7 @@ function pastBridge(branch, past) {
  * @param {Array}  input.history  daily close history
  * @param {Array}  input.events   upcomingMacroEvents()
  * @param {object} [input.outcomes] published scenario-outcomes.v1 (long-history analogs)
- * @param {object} [input.signals] v57.81: observed values that replace the computed ones (fixtures and what-if checks)
+ * @param {object} [input.signals] Observed values that replace the computed ones (fixtures and what-if checks)
  */
 export function buildMacroCrossroads({ read = null, macroHistory = null, history = [], events: rawEvents = [], outcomes: published = null, previousLeadId = null, signals = null } = {}) {
   const outcomes = currentScenarioOutcomes(published); // branch records from another definition are not used
@@ -523,7 +522,7 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
   const partial = items.filter((item) => item.gate.met !== true && item.known >= 2 && item.met > 0).sort((a, b) => ratio(b) - ratio(a))[0] || null;
   const alt = held ? null : tied[1] || others[0] || null;
   const altTag = alt && !gated(alt) ? `핵심 조건 ${alt.gate.met === false ? '미충족' : '확인 불가'}` : null;
-  // v59.74 (weekly outlook review 11/7): nextEvent is the next release that tests any branch; decidingEvent is the one that
+  // nextEvent is the next release that tests any branch; decidingEvent is the one that
   // tests the branches in play, named apart only when it is a later release (see nextDecidingEvent).
   const inPlay = tied.length >= 2 ? tied.map((item) => item.id) : [lead, alt].filter((item) => item && !held).map((item) => item.id);
   const nextEvent = nextDecidingEvent(events);
@@ -568,10 +567,10 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
     rateHub.tension = `금리를 낮출 조건 없이 10년물 20거래일 ${bpChange(s.tnx20)}${rateHub.rateFall.label ? ` · ${rateHub.rateFall.label}` : ''}`;
   }
   const short = (item) => item.title.split(' — ')[0];
-  // v57.86 (live review): a branch whose conditions already test its own price gauge cannot be "confirmed" by it again.
+  // A branch whose conditions already test its own price gauge cannot be "confirmed" by it again.
   const tone = (item) => item.pricingInConditions && item.pricing.tone === 'same' ? '' : item.pricing.tone === 'same' ? '시장 가격도 같은 방향' : item.pricing.tone === 'against' ? '시장 가격은 반대' : item.pricing.tone === 'neutral' ? '시장 가격은 중립' : '';
   const sameFit = tied.every((item) => item.met === lead.met && item.total === lead.total);
-  // v59.56 (text-quality audit): the headline listed a tie as 'AI 투자 꺾임'과 '유가 충격' while the cards and the market guide
+  // The headline listed a tie as 'AI 투자 꺾임'과 '유가 충격' while the cards and the market guide
   // list it in registry order; the lead-keeping order decides leadId, not the order a tie is written in.
   const registryIndex = (item) => BRANCHES.findIndex((branch) => branch.id === item.id);
   const tiedText = [...tied].sort((a, b) => registryIndex(a) - registryIndex(b)).map((item) => { const extra = [sameFit ? '' : item.fit, tone(item)].filter(Boolean).join(', '); return `'${short(item)}'${extra ? `(${extra})` : ''}`; });
@@ -589,7 +588,7 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
 // choices, 11/3 ISM on the 매크로 header). The one selector: the earliest release that tests a branch in play (the tied set,
 // else the lead and the alternative), else the earliest that tests any branch. A release no branch reads (ISM) decides
 // no scenario and is never "다음 갈림길".
-// v59.74 (weekly outlook review 11/7): preferring the branches in play skipped an earlier release that tests another branch
+// Preferring the branches in play skipped an earlier release that tests another branch
 // — on 11/7 the tie (성장 재가속·AI 투자 꺾임·변동성 충격) made 11/17 소매판매 the "다음 주요 발표" over the 11/10 CPI, the
 // 시장 상태 week list (8 days) then held no release, and the 매크로 header contradicted its own CPI card. A release that tests any
 // branch moves the condition counts, so the shared selector is now the earliest such release; the in-play pick
@@ -636,7 +635,7 @@ export function renderMacroCrossroadsContext(model, { state = null, frameText = 
   lines.push(`금리가 내려가려면: ${model.rateHub.pathsDown.map((p) => `${p.label} ${p.stateText || (p.ok == null ? '확인 불가' : p.ok ? '진행 중' : '아직 아님')} (${p.evidence}${p.next ? `; 확인: ${p.next}` : ''})`).join(' / ')}. ${model.rateHub.caveat}`);
   const rank = (item) => (item.id === model.leadId ? 2 : item.id === model.altId ? 1 : 0);
   const ordered = [...model.items].sort((a, b) => rank(b) - rank(a) || b.met / b.total - a.met / a.total);
-  // v59.59 (AI token budget): a one-line branch whose long-record frequency is within sampling noise of the base rate
+  // A one-line branch whose long-record frequency is within sampling noise of the base rate
   // repeated the same 150-character sentence (record span, base rate, "방향을 말할 수 없습니다") for up to ten branches.
   // When those branches share one record, span, horizon and base, the shared part is said once and each line keeps its
   // own label and case count. A small sample (< 30) or an informative frequency keeps its full screen text.

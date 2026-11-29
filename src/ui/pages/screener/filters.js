@@ -3,7 +3,7 @@ import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, readRowNumber } from '../../../data/contracts/screener.js';
 import { FACTOR_LABELS, capBucketOf, capFilterValue, rankGrade, profileComputability, vcpStageLabel } from '../../../domain/screener/row-presentation.js';
 import { withAndParticle, withTopicParticle } from '../../../domain/content/korean-particle.js';
-import { MARKET_LABELS, screenerMarket } from '../../../domain/screener/market-scope.js';
+import { MARKET_LABELS, screenerMarket } from '../../../domain/instruments/listing-market.js';
 import { sectorsForEtf } from '../../../domain/entity/stock-read.js';
 import { parseConditionValue, matchesConditions, conditionCoverage, conditionLabel, CUSTOM_CONDITIONS, CUSTOM_RECIPES, conditionTemplate, normalizeConditions, invertedConditionPairs, rangeInverted } from '../../../domain/screener/custom-conditions.js';
 import { sectorLabel } from '../../../domain/screener/screener-read.js';

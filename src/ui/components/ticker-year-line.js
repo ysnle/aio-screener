@@ -26,7 +26,7 @@ function paint(doc, host, view) {
     longGuide: { series: read.ma200Series },
     marks: [{ ...read.high, side: 'above', label: mark(read.high, '고점') }, { ...read.low, side: 'below', label: mark(read.low, '저점') }]
   });
-  const state = el(doc, 'p', [`${shortDate(read.asOf)} 종가 ${money(read.close)}`, read.fromHigh == null ? null : `고점 대비 ${pct(read.fromHigh)}`,
+  const state = el(doc, 'p', [`${shortDate(read.asOf)} 종가 ${money(read.close)}`, read.fromHigh == null ? null : `장중 고점 대비 ${pct(read.fromHigh)}`,
     read.s200 == null ? null : `200일선(점선) 대비 ${pct(read.s200)}`].filter(Boolean).join(' · '), 'ticker-year-state');
   host.replaceChildren(chart, state);
   const open = () => root?.aioOpenMarketChart?.(symbol);

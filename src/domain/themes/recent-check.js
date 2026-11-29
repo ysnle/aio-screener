@@ -8,6 +8,7 @@
 //      typical weekly move (median absolute 5-session move), the label says so and drops present-tense direction words.
 // The RRG neutral band (경계) also lives here so every reader of sector rotation (테마·섹터, the market screens) shares it.
 import { buildCloseSeries } from '../market/session/close-series.js';
+import { closeChange } from '../market/session/market-windows.js';
 import { classifyRRG, RRG_QUADRANT_WORDS } from './rrg.js';
 import { signedText, finiteNumber as finite, median } from '../shared/number.js';
 
@@ -47,15 +48,14 @@ export function relativeBand(key) {
   return sessions ? round1(MONTHLY_RELATIVE_BAND * Math.sqrt(sessions / WINDOW_SESSIONS.ret1m)) : null;
 }
 
-/** Benchmark close returns over the same session counts, ending at `through` (the theme's own close date). */
+/** Benchmark close returns over the same exchange-session counts (closeChange), ending at `through` (the theme's own close date). */
 export function marketWindowReturns(history = [], field = 'spx', { through = null } = {}) {
-  const series = buildCloseSeries(history, field, through ? { through } : {});
-  const last = series[series.length - 1];
+  const last = buildCloseSeries(history, field, through ? { through } : {}).at(-1);
   const out = { field, asOf: last?.date || null, from: {} };
   for (const [key, n] of Object.entries(WINDOW_SESSIONS)) {
-    const then = series.length > n ? series[series.length - 1 - n] : null;
-    out[key] = last && then ? (last.value / then.value - 1) * 100 : null;
-    out.from[key] = then?.date || null;
+    const change = closeChange(history, field, n, { through });
+    out[key] = change?.pct ?? null;
+    out.from[key] = change?.from.date || null;
   }
   return out;
 }

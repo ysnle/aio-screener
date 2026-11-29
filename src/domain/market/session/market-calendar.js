@@ -18,6 +18,13 @@ const createRegularCalendar = (year, holidays, halfDays = {}, specialSessions = 
   specialSessions: Object.freeze(specialSessions)
 });
 
+// 2025 (NYSE 2025 calendar plus the 1/9 Carter day of mourning; KRX 2025 closures, 1/27 temporary holiday and
+// 6/3 presidential election) so a 2025 holiday is not counted as a session; matches the gaps in history.json's closes.
+export const US_REGULAR_CALENDAR_2025 = createRegularCalendar(2025,
+  ['2025-01-01', '2025-01-09', '2025-01-20', '2025-02-17', '2025-04-18', '2025-05-26', '2025-06-19', '2025-07-04', '2025-09-01', '2025-11-27', '2025-12-25'],
+  { '2025-07-03': '13:00', '2025-11-28': '13:00', '2025-12-24': '13:00' }
+);
+
 export const US_REGULAR_CALENDAR_2026 = createRegularCalendar(2026,
   ['2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25'],
   { '2026-11-27': '13:00', '2026-12-24': '13:00' }
@@ -31,6 +38,11 @@ export const US_REGULAR_CALENDAR_2027 = createRegularCalendar(2027,
 // v58.82: KRX moves the whole session one hour later on the college entrance exam day (2027학년도 수능 2026-11-19,
 // 한국교육과정평가원 시행 공고; the same 10:00-16:30 KRX schedule as 2025-11-13) and opens at 10:00 on the year's first
 // trading day (개장식). Recheck against the KRX notice each year; an unlisted year keeps 09:00-15:30.
+export const KRX_REGULAR_CALENDAR_2025 = createRegularCalendar(2025,
+  ['2025-01-01', '2025-01-27', '2025-01-28', '2025-01-29', '2025-01-30', '2025-03-03', '2025-05-01', '2025-05-05', '2025-05-06', '2025-06-03', '2025-06-06', '2025-08-15', '2025-10-03', '2025-10-06', '2025-10-07', '2025-10-08', '2025-10-09', '2025-12-25', '2025-12-31'],
+  {}, { '2025-01-02': { open: '10:00', close: '15:30' }, '2025-11-13': { open: '10:00', close: '16:30' } }
+);
+
 export const KRX_REGULAR_CALENDAR_2026 = createRegularCalendar(2026,
   ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-01', '2026-05-05', '2026-05-25', '2026-06-03', '2026-07-17', '2026-08-17', '2026-09-24', '2026-09-25', '2026-10-05', '2026-10-09', '2026-12-25', '2026-12-31'],
   {}, { '2026-11-19': { open: '10:00', close: '16:30' } }
@@ -68,10 +80,12 @@ export const MARKET_HOLIDAY_NAMES = Object.freeze({
 
 export const MARKET_CALENDAR_REGISTRY = Object.freeze({
   NYSE: Object.freeze({
+    2025: US_REGULAR_CALENDAR_2025,
     2026: US_REGULAR_CALENDAR_2026,
     2027: US_REGULAR_CALENDAR_2027
   }),
   KRX: Object.freeze({
+    2025: KRX_REGULAR_CALENDAR_2025,
     2026: KRX_REGULAR_CALENDAR_2026,
     2027: KRX_REGULAR_CALENDAR_2027
   })

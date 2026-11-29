@@ -141,6 +141,12 @@ export function alignmentLabel(alignment) {
   return `${day}, 오래됨(판정 제외)`;
 }
 
+/**
+ * The close `n` exchange sessions before the last close of a completed-close series: the latest point at least `n` open
+ * sessions earlier, counted on the market calendar, never `n` rows back. Null when the nearest such point lies more than a
+ * small slack beyond `n` (missing closes withhold the change instead of stretching the window). Every "n거래일" figure on a
+ * close series reads this; market-windows.js seriesChange is the change built on it.
+ */
 export function sessionPointBack(series, n, market = 'US') {
   const last = Array.isArray(series) ? series[series.length - 1] : null;
   if (!last) return null;
@@ -150,6 +156,31 @@ export function sessionPointBack(series, n, market = 'US') {
     if (gap >= n) return gap > n + slack ? null : series[index];
   }
   return null;
+}
+
+/**
+ * The observation in force `sessions` open sessions before the latest one, for a series that is not a completed-close
+ * series (FRED daily observations, a row list that can carry a weekend date): the day `sessions` open sessions before the
+ * latest observation's date (registered calendar; weekdays when unknown), then the last observation on or before that day,
+ * however old. sessionPointBack instead needs a close near that session and withholds the change when there is none; on a
+ * Sunday row it counts from that row, this one from the session before it.
+ */
+export function observationSessionsBack(series, sessions, market = 'US') {
+  const last = series?.[series.length - 1];
+  if (!last || !(sessions > 0)) return null;
+  let cursor = Date.parse(`${last.date}T12:00:00Z`);
+  let left = sessions;
+  for (let guard = 0; left > 0 && guard < sessions * 3 + 20; guard += 1) {
+    cursor -= 86400000;
+    const date = new Date(cursor).toISOString().slice(0, 10);
+    const day = resolveMarketCalendarSession({ market, date });
+    if (day.status === 'open' || (day.status === 'unknown' && ![0, 6].includes(new Date(cursor).getUTCDay()))) left -= 1;
+  }
+  if (left > 0) return null;
+  const target = new Date(cursor).toISOString().slice(0, 10);
+  let found = null;
+  for (const row of series) { if (row.date <= target) found = row; else break; }
+  return found;
 }
 
 /**

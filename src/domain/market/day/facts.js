@@ -15,7 +15,7 @@ import { countOpenSessionsBetween } from '../session/market-calendar.js';
 import { companyMatcher } from '../../briefing/news-picks.js';
 import { SCHEDULED_EVENTS } from '../../briefing/scheduled-events.js';
 import { releaseAtMs } from '../../briefing/schedule.js';
-import { EVENT_NAMES } from '../regime/macro-crossroads.js';
+import { EVENT_NAMES } from '../../scenarios/macro-crossroads.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sessionStep, sessionStepSd, spanStepSd, materialityRank } from '../session/move-size.js';
 import { channelRoleOf } from '../../news/channel-claims.js';

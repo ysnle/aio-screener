@@ -12,7 +12,7 @@ import { koreaSessionLink } from '../../domain/market/korea/korea-session-link.j
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { themePlaybookForRoot } from '../components/theme-playbook.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
-import { applyLegacyThemeDetailAddress } from '../navigation/theme-detail.js';
+import { applyLegacyThemeDetailAddress, takePendingThemeDetail } from '../navigation/theme-detail.js';
 import { renderRRGStatus, renderRRGCanvas, syncVerdictView } from './themes/rrg.js';
 import { renderThemeDaySplits, renderKrThemeArtifact, krDetailPanelOf, syncKrLiveBlocks, renderKrCloseDetail, renderThemePerformanceBars, themeDetailDeepLink, renderThemes } from './themes/sectors.js';
 import { themeCriteriaSummary, renderThemeDetailTeach, renderThemeDetailSummary, renderThemeDetailComposition, renderThemeDetailLeaders, renderThemeDetailTemperature, renderThemeDetailSpread, renderThemeDetailBreadthHealth, renderThemeDetailSubthemeGap, renderThemeDetailBenchmark, syncThemeDetailDayFold, renderThemeDetailInsights } from './themes/detail.js';
@@ -334,11 +334,8 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         bag.add(() => eventTarget?.removeEventListener?.('aio:themeDetailShown', onThemeDetailShown));
         bag.add(() => eventTarget?.removeEventListener?.('aio:themeDetailClosed', onThemeDetailClosed));
         const legacyAddress = applyLegacyThemeDetailAddress(root); // An old #theme-detail/<id> keeps its id
-        const pendingThemeId = String(root?._aioOpenThemeDetailOnThemes || '').trim();
-        if (pendingThemeId) {
-          delete root._aioOpenThemeDetailOnThemes;
-          queueMicrotask(() => requestThemeDetail(pendingThemeId));
-        }
+        const pendingThemeId = takePendingThemeDetail(root);
+        if (pendingThemeId) queueMicrotask(() => requestThemeDetail(pendingThemeId));
         // v58.75 (persona review): every way into the Korean theme detail (artifact rows, legacy cards, other screens via
         // openKrThemeDetail) goes through window.showKrThemeDetail; while 테마 is mounted it also fills the completed-close
         // member table and keeps the (otherwise hidden) live fold visible around the open panel.

@@ -4,8 +4,7 @@
 // 10Y >= 5% = '높은 수준', 10Y >= 4.7% = '주식 압박') and the four-axis bull/bear count with the
 // observed level, its change and its date. The only rule shown is the one 시장 상태 already uses:
 // a yen rally of 3% or more in 20 sessions marks the FX axis as a burden.
-import { buildCloseSeries, closeBasis, sessionPointBack as closeSessionPointBack } from '../market/session/close-series.js';
-import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
+import { buildCloseSeries, closeBasis, sessionPointBack, observationSessionsBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { signedText, readNumber as finite } from '../shared/number.js';
@@ -22,7 +21,7 @@ export function tenYearClose(history, { through = null } = {}) {
   const series = buildCloseSeries(history, TEN_YEAR_SOURCE.field, { through });
   const last = series[series.length - 1] || null;
   if (!last) return null;
-  const bp = (n) => { const back = closeSessionPointBack(series, n); return back ? Math.round((last.value - back.value) * 10000) / 100 : null; };
+  const bp = (n) => { const back = sessionPointBack(series, n); return back ? Math.round((last.value - back.value) * 10000) / 100 : null; };
   return { value: last.value, date: last.date, source: TEN_YEAR_SOURCE, d1Bp: bp(1), d5Bp: bp(5), d20Bp: bp(20), series };
 }
 
@@ -37,31 +36,10 @@ export const TREASURY_TENORS = Object.freeze([
   Object.freeze({ id: 'dgs30', label: '30년', years: 30 })
 ]);
 
-// v57.50 (W1 request): the completed-close series on this tab (FX cards, ^TNX) count sessions with the 시장 상태 helper
-// `closeSessionPointBack` (market-read.js), so a "5일/20일" here is the same point as there — verified identical on every
-// close field × 1/5/20/63 sessions × 60 cut-offs of public-data/history.json (1,920 cases, 0 differences). This local
-// helper stays for series that are not completed-close rows (FRED daily observations, weekend-row inputs: on a Sunday
-// row the market-read helper returns that row, this one the Friday — the M01 fixture).
-// Expert review M01: a close series can carry a weekend row, so "20일" counted as 20 rows covered fewer
-// sessions. A change span is counted in exchange sessions instead: the point is the last observation on or before
-// the day that lies `sessions` open sessions before the latest observation (registered calendar; weekdays when unknown).
-export function sessionPointBack(series, sessions, market = 'US') {
-  const last = series?.[series.length - 1];
-  if (!last || !(sessions > 0)) return null;
-  let cursor = Date.parse(`${last.date}T12:00:00Z`);
-  let left = sessions;
-  for (let guard = 0; left > 0 && guard < sessions * 3 + 20; guard += 1) {
-    cursor -= 86400000;
-    const date = new Date(cursor).toISOString().slice(0, 10);
-    const day = resolveMarketCalendarSession({ market, date });
-    if (day.status === 'open' || (day.status === 'unknown' && ![0, 6].includes(new Date(cursor).getUTCDay()))) left -= 1;
-  }
-  if (left > 0) return null;
-  const target = new Date(cursor).toISOString().slice(0, 10);
-  let found = null;
-  for (const row of series) { if (row.date <= target) found = row; else break; }
-  return found;
-}
+// The completed-close series on this tab (FX cards, ^TNX) count sessions with the 시장 상태 helper sessionPointBack, so a
+// "5일/20일" here is the same point as there. Series that are not completed-close rows (FRED daily observations,
+// weekend-row inputs) read observationSessionsBack (market/session/close-series.js), the observation in force that many
+// sessions earlier.
 
 // The curve's short and middle tenors. Today's points come from the same official Treasury cut as
 // the five core tenors (macro._treasury.values, parsed from the same XML entry), or else from FRED's H.15 series of the
@@ -118,7 +96,7 @@ export function curveMonthAgo(macroHistory, yields = [], asOf = null) {
     return map.has(date) ? map.get(date) : null;
   };
   const dates = [...ten.keys()].sort().map((date) => ({ date }));
-  const target = sessionPointBack([...dates, { date: asOf }], CURVE_COMPARE_SESSIONS);
+  const target = observationSessionsBack([...dates, { date: asOf }], CURVE_COMPARE_SESSIONS);
   if (!target || target.date === asOf) return null;
   const current = yields.filter((row) => row.value != null);
   const points = current.map((row) => ({ id: row.id, label: row.label, years: row.years, value: valueOn(row, target.date) })).filter((row) => row.value != null);
@@ -171,7 +149,7 @@ export function curveDynamics(macroHistory, rule = CURVE_DYNAMICS_RULE, latest =
   const last = rows[rows.length - 1];
   // "20거래일" is 20 NYSE sessions like every other 20-session figure. Counting paired FRED rows
   // skipped bond-market holidays (Columbus Day), so 10/1→10/30 read 10년 -30bp beside 매크로's 10/2→10/30 -35bp.
-  const from = sessionPointBack(rows, rule.sessions) || rows[rows.length - 1 - rule.sessions];
+  const from = observationSessionsBack(rows, rule.sessions) || rows[rows.length - 1 - rule.sessions];
   const shortBp = Math.round((last.short - from.short) * 100);
   const longBp = Math.round((last.long - from.long) * 100);
   const spreadBp = longBp - shortBp;
@@ -325,8 +303,8 @@ function fxCard(history, basis, spec) {
   const series = buildCloseSeries(history, spec.id, { through: basis });
   if (!series.length) return { ...spec, available: false, series: [] };
   const last = series[series.length - 1];
-  const prior = closeSessionPointBack(series, 1);
-  const back20 = closeSessionPointBack(series, MARKET_WINDOWS.rule);
+  const prior = sessionPointBack(series, 1);
+  const back20 = sessionPointBack(series, MARKET_WINDOWS.rule);
   const change20 = back20 ? (last.value / back20.value - 1) * 100 : null;
   return {
     ...spec,

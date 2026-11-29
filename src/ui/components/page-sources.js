@@ -3,7 +3,7 @@
 // can still find the provider and series. Dates stay on the numbers themselves; only the provider moves here.
 import { pageLensReads } from '../../domain/narrative/lens-registry.js';
 import { screenerRowsForRoot } from '../../data/selectors/interpretation.js';
-import { AXIS_LABELS } from '../../domain/market/interpretation/concepts.js';
+import { AXIS_LABELS } from '../../domain/shared/market-vocabulary.js';
 
 const QUOTES ='지수·환율·원자재 시세: Yahoo Finance (지연 시세, 판정은 직전 미국장 종가)';
 const NEWS = '뉴스: Google News가 모은 매체별 기사 (제목과 매체명만 표시, 본문은 원문 링크)';

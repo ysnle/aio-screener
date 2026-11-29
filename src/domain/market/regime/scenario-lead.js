@@ -1,5 +1,5 @@
 // The one reading of "which scenario leads" for every screen, the AI and the producer (run-6 MERGED #2). A pure
-// function of the crossroads model (src/domain/market/regime/macro-crossroads.js buildMacroCrossroads), kept apart from that
+// function of the crossroads model (src/domain/scenarios/macro-crossroads.js buildMacroCrossroads), kept apart from that
 // module so a reader of the lead does not import the whole scenario builder.
 import { hasFinalConsonant } from '../../content/korean-particle.js';
 

@@ -2,9 +2,9 @@
 // together is 탈앵커링 감시; one of them alone is not (2044319524078662072 never judges on the survey alone,
 // 2036961542709866701 reads the market forwards, 2042880481893716094 calls even its own two-leg reading tentative).
 import { RULES } from '../rules/thresholds.js';
-import { STATE_LABELS } from '../market/interpretation/concepts.js';
+import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { monthIndex, seriesOf } from './macro-read.js';
-import { sessionPointBack } from './rates-fx.js';
+import { observationSessionsBack } from '../market/session/close-series.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 
 // The survey leg rises when its latest month is above the month before and above its own pre-pandemic range (the highest
@@ -16,7 +16,7 @@ export const ANCHOR_WORDS = Object.freeze({ watch: '탈앵커링 감시', one: '
 function marketLeg(macroHistory, id) {
   const rows = seriesOf(macroHistory, id);
   const end = rows.at(-1);
-  const start = end ? sessionPointBack(rows, MARKET_WINDOWS.rule) : null;
+  const start = end ? observationSessionsBack(rows, MARKET_WINDOWS.rule) : null;
   if (!start) return null;
   const bp = (end.value - start.value) * 100;
   return { id, from: start.date, date: end.date, level: end.value, bp, rises: bp >= RULES.crossAsset.rate20dBp };

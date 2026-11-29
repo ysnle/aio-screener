@@ -11,6 +11,7 @@ import { median } from '../../themes/theme-medians.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { EVIDENCE_FULL } from '../../shared/evidence-strength.js';
 import { buildCloseSeries } from '../session/close-series.js';
+import { fromCloseYearHigh } from '../session/year-high.js';
 import { fallFrame, stageOf } from '../story/fall-frame.js';
 
 export const FALL_DEPTHS = Object.freeze([10, 20, 30, 50]);
@@ -32,13 +33,12 @@ export function indexMembers(indexWeights) {
     .filter((row) => row.sym).map((row) => ({ sym: String(row.sym).replace('.', '-'), sector: row.sector || null }));
 }
 
-/** An index's fall from its 52-week closing high (RULES.technical.rangeSessions closes through `through`), the screener's basis. */
+/** An index's fall from its 52-week closing high (fromCloseYearHigh on the closes through `through`), the screener's basis. */
 function yearFall(history, field, through) {
   const series = buildCloseSeries(history, field, { through }).filter((point) => Number(point.value) > 0);
-  const last = series.at(-1);
-  if (!last || last.date !== through || series.length < RULES.technical.fullYearSessions) return null;
-  const high = Math.max(...series.slice(-RULES.technical.rangeSessions).map((point) => Number(point.value)));
-  return (Number(last.value) / high - 1) * 100;
+  if (series.at(-1)?.date !== through) return null;
+  const fall = fromCloseYearHigh(series);
+  return fall?.fullYear ? fall.pct : null;
 }
 
 const depthShares = (values) => FALL_DEPTHS.map((at) => { const count = values.filter((value) => value <= -at).length; return { at, count, share: count / values.length * 100 }; });

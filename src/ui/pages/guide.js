@@ -2,7 +2,7 @@ import { createResourceBag } from '../../platform/lifecycle.js';
 import { organizeGuideChapters } from '../components/guide-chapters.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { MACRO_SIGNAL_RULES } from '../../domain/macro/macro-signals.js';
-import { AXIS_LABELS } from '../../domain/market/interpretation/concepts.js';
+import { AXIS_LABELS } from '../../domain/shared/market-vocabulary.js';
 import { CAPABILITY_MANIFEST_VERSION, auditCapabilityClaims } from '../../domain/content/capability-manifest.js';
 
 function closestAction(element, selector) {

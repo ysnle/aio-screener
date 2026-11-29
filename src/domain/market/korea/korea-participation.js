@@ -1,5 +1,5 @@
 // Korean participation is derived from its own dated, completed-session sample.
-import { marketRows } from '../../screener/market-scope.js';
+import { marketRows } from '../../instruments/listing-market.js';
 import { latestCompletedKrSession, resolveMarketCalendarSession } from '../session/market-calendar.js';
 import { buildGroupStrength, median } from '../../themes/group-strength.js';
 import { readRowNumber } from '../../../data/contracts/screener.js';

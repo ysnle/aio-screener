@@ -2,7 +2,10 @@
 // actually happened after past days in the same stress band instead of a score. Stress is the VIX close (the
 // input that carried most of the old score's signal); outcomes are the S&P 500's forward price returns.
 // Pure function shared by the producer (scripts/build-stress-outcomes.mjs) and the regression fixture.
-import { mean, stdev } from '../../shared/number.js';
+// The risk summary's median and 5th percentile are the R7 quantile (`percentile` below names it for stressRiskSummary,
+// whose source text the outcome stamp hashes).
+import { quantileSorted as percentile } from '../../shared/number.js';
+import { outcomeFrequency } from '../../shared/outcome-frequency.js';
 
 // T14 (expert review 2026-10-13, coordinator decision): these producer bands (15/20/25/30/40) stay as published so the
 // artifact and its history keep one definition; they are outcome buckets, not RULES.volatility (18/25/32) judgement edges,
@@ -24,27 +27,13 @@ export function stressBandOf(vix) {
 }
 
 const round = (value, digits = 2) => (Number.isFinite(value) ? Number(value.toFixed(digits)) : null);
-const percentile = (sorted, p) => {
-  if (!sorted.length) return null;
-  const index = Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))));
-  return sorted[index];
-};
 
-// v57.50 D08: consecutive forward windows overlap, so a horizon-h mean rests on about n/h independent windows. The
-// standard error of the mean uses that effective count (nEff = n / h), not the day count.
-export function meanStandardError({ sd, n, horizon }) {
-  if (!Number.isFinite(sd) || !Number.isFinite(n) || n < 2 || !Number.isFinite(horizon) || horizon < 1) return null;
-  return sd / Math.sqrt(Math.max(1, n / horizon));
-}
-
-function summarize(returns, horizon) {
-  const sorted = [...returns].sort((a, b) => a - b);
-  const n = sorted.length;
-  if (!n) return { n: 0, mean: null, median: null, hitRate: null, p10: null, p90: null, sd: null, nEff: 0, se: null };
-  const sd = stdev(sorted, { sample: true });
-  return { n, mean: round(mean(sorted)), median: round(percentile(sorted, 0.5)),
-    hitRate: round((sorted.filter((value) => value > 0).length / n) * 100, 1), p10: round(percentile(sorted, 0.1)), p90: round(percentile(sorted, 0.9)),
-    sd: round(sd), nEff: round(n / horizon, 1), se: round(meanStandardError({ sd, n, horizon })) };
+// Every day in a band is a case, so the windows overlap: the error rests on about n / horizon independent ones (D08).
+// The artifact is the printing edge; each field is rounded once here. Exported for the outcome stamp's code list.
+export function summarizeBandReturns(returns, horizon) {
+  const f = outcomeFrequency(returns, { independent: returns.length / horizon });
+  return { n: f.n, mean: round(f.mean), median: round(f.median), hitRate: f.upShare == null ? null : round(f.upShare * 100, 1), p10: round(f.p10), p90: round(f.p90),
+    sd: round(f.sd), nEff: round(f.nEff, 1), se: round(f.se) };
 }
 
 // v57.50 D07: a session that dips out of a band for a day or two and comes back is the same stress spell. A new run
@@ -103,8 +92,8 @@ export function buildStressOutcomes(spx = [], vix = [], { horizons = STRESS_HORI
     clusterGapSessions: CLUSTER_GAP_SESSIONS,
     bands: STRESS_BANDS.map((band) => ({ id: band.id, label: band.label, episodes: perBand.get(band.id).episodes,
       clusters: perBand.get(band.id).clusters, shortRuns: perBand.get(band.id).shortRuns,
-      horizons: Object.fromEntries(horizons.map((h) => [h, summarize(perBand.get(band.id).returns[h], h)])), risk: stressRiskSummary(perBand.get(band.id).risk) })),
-    all: Object.fromEntries(horizons.map((h) => [h, summarize(all[h], h)])),
+      horizons: Object.fromEntries(horizons.map((h) => [h, summarizeBandReturns(perBand.get(band.id).returns[h], h)])), risk: stressRiskSummary(perBand.get(band.id).risk) })),
+    all: Object.fromEntries(horizons.map((h) => [h, summarizeBandReturns(all[h], h)])),
     allRisk: stressRiskSummary(allRisk)
   };
 }

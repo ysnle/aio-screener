@@ -11,7 +11,7 @@ import { buildChartLayers, BASE_MA } from '../../domain/technical/chart-layers.j
 import { chartFactSheet, bandedRsi } from '../../domain/technical/chart-read.js';
 import { rsiWilder } from '../../domain/technical/definitions.js';
 import { isIndexSymbol } from '../../domain/technical/overextension.js';
-import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
+import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { signedText, readNumber } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
@@ -51,7 +51,7 @@ function dayChangeText({ symbol, analysis, krDayChange }) {
     if (!kr) return '전일 대비 미확인 — 직전 거래소 종가를 검증하지 못함, 등락률을 만들지 말 것';
     return `${signedText(kr.pct, 2)}%, ${kr.basis === 'screener-reconciled-session-change' ? `${analysis.asOf} 거래소 종가 기준 1일 변화` : `거래소 종가 기준 직전 ${kr.basisDate} 대비`}`;
   }
-  return analysis.prev ? `${signedText((analysis.last.close / analysis.prev.close - 1) * 100, 2)}%` : '전일 대비 미확인';
+  return analysis.dayChangePct != null ? `${signedText(analysis.dayChangePct, 2)}%` : '전일 대비 미확인';
 }
 
 /**

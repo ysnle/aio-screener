@@ -8,7 +8,7 @@ import { buildCloseSeries } from '../../domain/briefing/market-read.js';
 import { vixBandRecord, vixBandLedeSaid, vixBandLedeMethod } from '../../domain/market/signal/vix-band-record.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { STRESS_OUTCOMES } from '../../data/artifact-registry.js';
-import { AXIS_LABELS } from '../../domain/market/interpretation/concepts.js';
+import { AXIS_LABELS } from '../../domain/shared/market-vocabulary.js';
 import { buildSentimentModel, sentimentCounter, SENTIMENT_SIDE_WORDS } from '../../domain/market/sentiment/sentiment-model.js';
 import { signedBar } from './signed-bar.js';
 import { fearGreedBand as publishedFearGreedBand } from '../../domain/market/sentiment/metrics.js';

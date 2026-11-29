@@ -6,6 +6,8 @@
 // row is pointed at its close-basis substitute instead of being silently relabelled.
 import { alignMarketInputs, buildCloseSeries, krSessionThrough, sessionPointBack } from '../../domain/briefing/market-read.js';
 import { countOpenSessionsBetween, latestCompletedUsSession } from '../../domain/market/session/market-calendar.js';
+import { closeChange } from '../../domain/market/session/market-windows.js';
+import { bp } from '../../domain/market/session/session-stats.js';
 import { isFiniteNumber as finite } from '../../domain/shared/number.js';
 
 export const CLOSE_BASIS_SOURCE = 'close-basis';
@@ -77,20 +79,27 @@ export function buildCloseBasisEvidence(input = {}) {
     const provenance = buildCloseSeries(input.history, def.field, { through: stat.date, includeProvenance: true }).at(-1);
     const shared = { entity: def.entity, date: stat.date, observedAt: provenance?.date === stat.date ? provenance.observedAt : stat.date, basis, alignment: def.kr ? krStat.alignment : alignments?.[def.field]?.status || null, market: def.kr || def.field === 'kospi' ? 'KR' : 'US' };
     out.push(row({ ...shared, metric: def.metric, label: def.label, value: round(stat.value, def.digits), unit: def.unit }));
-    if (def.change === 'pct' && finite(stat.d1) && stat.d1 !== 0) {
-      out.push(row({ ...shared, metric: `${def.metric}.chg1d`, label: `${def.label.replace(/ 종가$/, '')} 1거래일 변화`, value: round((stat.value / stat.d1 - 1) * 100, 2), unit: 'percent' }));
+    // The moves are the screens' own: a % change is the n-session close change (closeChange, the session-calendar point
+    // the regime board and the 매크로 chapters read), a rate move is the domain's bp difference (rounded to 0.01bp first).
+    const name = def.label.replace(/ 종가$/, '');
+    const since = (date) => (date ? `(${date} 종가 대비)` : '');
+    const move = (sessions) => closeChange(input.history, def.field, sessions, { through: stat.date });
+    const day = def.change === 'pct' ? move(1) : null;
+    if (day) {
+      out.push(row({ ...shared, metric: `${def.metric}.chg1d`, label: `${name} 1거래일 변화`, value: round(day.pct, 2), unit: 'percent' }));
     } else if (def.change === 'bp' && finite(stat.d1)) {
-      out.push(row({ ...shared, metric: `${def.metric}.chg1d`, label: `${def.label.replace(/ 종가$/, '')} 1거래일 변화`, value: round((stat.value - stat.d1) * 100, 1), unit: 'bp' }));
+      out.push(row({ ...shared, metric: `${def.metric}.chg1d`, label: `${name} 1거래일 변화`, value: round(bp(stat.value, stat.d1), 1), unit: 'bp' }));
     }
     // Review (6b): rate questions were answered with "최신 수치 확인 안 됨" although the screen shows the 20-session
     // move ("20거래일 +22bp"). The same value is published as typed evidence so the answer can cite it.
     // the 매크로 dollar/oil/gold chapters judge on the 20-session % move, and the chat was told to
     // judge the dollar "on the 20-session change" without being given one. The same move is published as evidence.
-    if (def.chg20 === 'pct' && finite(stat.d20) && stat.d20 !== 0) {
-      out.push(row({ ...shared, metric: `${def.metric}.chg20d`, label: `${def.label.replace(/ 종가$/, '')} 20거래일 변화${stat.d20Date ? `(${stat.d20Date} 종가 대비)` : ''}`, value: round((stat.value / stat.d20 - 1) * 100, 2), unit: 'percent' }));
+    const month = def.chg20 === 'pct' ? move(20) : null;
+    if (month) {
+      out.push(row({ ...shared, metric: `${def.metric}.chg20d`, label: `${name} 20거래일 변화${since(month.from.date)}`, value: round(month.pct, 2), unit: 'percent' }));
     }
     if (def.change === 'bp' && finite(stat.d20)) {
-      out.push(row({ ...shared, metric: `${def.metric}.chg20d`, label: `${def.label.replace(/ 종가$/, '')} 20거래일 변화${stat.d20Date ? `(${stat.d20Date} 종가 대비)` : ''}`, value: round((stat.value - stat.d20) * 100, 1), unit: 'bp' }));
+      out.push(row({ ...shared, metric: `${def.metric}.chg20d`, label: `${name} 20거래일 변화${since(stat.d20Date)}`, value: round(bp(stat.value, stat.d20), 1), unit: 'bp' }));
     }
   }
   if (finite(c?.hyBp) && alignments?.hy?.date) {

@@ -10,6 +10,7 @@ import { signedText, finiteNumber as finite } from '../../shared/number.js';
 import { isoDay } from '../../shared/session-date.js';
 import { historyFieldMeta } from '../indices/history-meta.js';
 import { spanMoveGrade } from '../session/move-size.js';
+import { equalWeightGap } from '../breadth/equal-weight-gap.js';
 
 const date = (value) => isoDay(value);
 const count = value => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -80,17 +81,14 @@ export const ROTATION_TITLE = '주도주 이탈 → 순환 확인 중';
 export const PARTICIPATION_WIDEN_PP = 10;
 const PARTICIPATION_SESSIONS = 20;
 
-/** 50일선 위 비율의 20거래일 변화(%p)와 동일가중−S&P 500 20거래일 수익률 차(%p), 같은 기록의 행만. */
+/** 50일선 위 비율의 20거래일 변화(%p)와 동일가중−S&P 500 20거래일 수익률 차(%p, 공용 격차 equal-weight-gap.js). */
 export function participationShift(history = []) {
   const rows = (Array.isArray(history) ? history : []).filter((row) => row && row.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const pick = (ok) => { const list = rows.filter(ok); return list.length > PARTICIPATION_SESSIONS ? [list[list.length - 1 - PARTICIPATION_SESSIONS], list[list.length - 1]] : null; };
   const b = pick((row) => Number.isFinite(row.breadth50));
-  // A weekend or holiday row carries the previous close; it is not a session.
-  const sessions = rows.filter((row, i) => Number.isFinite(row.rsp) && Number.isFinite(row.spx) && row.rsp > 0 && row.spx > 0
-    && !(i > 0 && rows[i - 1].rsp === row.rsp && rows[i - 1].spx === row.spx));
-  const r = sessions.length > PARTICIPATION_SESSIONS ? [sessions[sessions.length - 1 - PARTICIPATION_SESSIONS], sessions[sessions.length - 1]] : null;
+  const gap = equalWeightGap(rows, { sessions: PARTICIPATION_SESSIONS });
   const breadthPp = b ? Math.round((b[1].breadth50 - b[0].breadth50) * 10) / 10 : null;
-  const equalLeadPp = r ? Math.round(((r[1].rsp / r[0].rsp) - (r[1].spx / r[0].spx)) * 1000) / 10 : null;
+  const equalLeadPp = gap ? Math.round(gap.gapPp * 10) / 10 : null;
   return { breadthPp, equalLeadPp, widening: breadthPp != null && equalLeadPp != null && breadthPp >= PARTICIPATION_WIDEN_PP && equalLeadPp > 0 };
 }
 

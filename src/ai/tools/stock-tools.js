@@ -12,7 +12,7 @@ import { buildConsensusPoint } from '../../domain/fundamental/consensus-read.js'
 import { buildPricedInRead } from '../../domain/fundamental/priced-in.js';
 import { buildFiscalRead, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { cashChainFactLines } from '../../domain/fundamental/earnings-quality.js';
-import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
+import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { readNumber } from '../../domain/shared/number.js';
 import { isoDay, stampDay as day } from '../../domain/shared/session-date.js';
 import { isKrSymbol, resolveToolSymbol, symbolLabel, unknownSymbolText } from './symbol.js';

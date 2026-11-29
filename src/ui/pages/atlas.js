@@ -11,7 +11,7 @@ import { DOMAIN_LABELS, FOUNDATION_MODULE_LABELS, TAXONOMY_NODE_LABELS } from '.
 import { VALUE_CHAIN_LAYERS, PROFILE_LAYER_TO_ATLAS } from '../../domain/knowledge/value-chain-layers.js';
 import { AI_BOTTLENECK_LEAD_TIMES, AI_CAPEX_FLOW } from '../../domain/themes/ai-capex-flow.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { listingMarket } from '../../domain/screener/market-scope.js';
+import { listingMarket } from '../../domain/instruments/listing-market.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { applySafeExternalLink } from '../knowledge/safe-external-link.js';
 import { nodeCategory, relationGroups, typedRelations } from '../../domain/knowledge/atlas-relations.js';
@@ -115,7 +115,7 @@ const PLAYER_NO_TICKER_REASON = Object.freeze({ PRIVATE: '비상장', 'google-cl
 
 // A registry player whose company story is filed under another symbol than its own listing.
 const PLAYER_PROFILE_SYMBOL = Object.freeze({ 'google-cloud': 'GOOGL' });
-// The one listing-market rule (domain/screener/market-scope.js): a Korean listing shows its Korean name, US first.
+// The one listing-market rule (domain/instruments/listing-market.js): a Korean listing shows its Korean name, US first.
 const isKrListing = (symbol) => listingMarket({ sym: symbol }) === 'KR';
 
 // The companies of one layer: every researched company story (public-data/company-profiles/index.json) whose AI layer

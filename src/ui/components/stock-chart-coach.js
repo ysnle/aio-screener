@@ -8,7 +8,7 @@ import { buildEarningsSchedule } from '../../domain/fundamental/analysis-read.js
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { scenarioLead } from '../../domain/market/regime/scenario-lead.js';
-import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
+import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { el } from './dom.js';
 import { foldSummary } from './indicator-face.js';
 import { myLineFacts } from './stock-chart-drawings.js';

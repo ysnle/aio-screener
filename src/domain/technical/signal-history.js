@@ -1,4 +1,5 @@
-import { signedText, median } from '../shared/number.js';
+import { signedText } from '../shared/number.js';
+import { outcomeFrequency } from '../shared/outcome-frequency.js';
 // The chart marks power gaps, volatility squeezes and 8-day EMA reclaims/losses as if
 // their meaning were known. A desk asks first what followed the same signal before. This reads, on the stock's own
 // loaded history, each past occurrence's next SIGNAL_HORIZON sessions: the return and, when a benchmark is loaded, the
@@ -25,14 +26,15 @@ export function signalHistory({ events = [], closes = [], rsLine = [], horizon =
       const a = rsLine?.[i]; const b = rsLine?.[i + horizon];
       if (a > 0 && b > 0) excess.push((b / a - 1) * 100);
     }
-    const enough = returns.length >= SIGNAL_MIN_COUNT;
+    const own = outcomeFrequency(returns), vs = outcomeFrequency(excess);
+    const enough = own.n >= SIGNAL_MIN_COUNT, enoughVs = vs.n >= SIGNAL_MIN_COUNT;
     out[kind] = {
-      count: returns.length,
-      medianPct: enough ? median(returns) : null,
-      upShare: enough ? returns.filter((value) => value > 0).length / returns.length : null,
-      medianExcessPct: excess.length >= SIGNAL_MIN_COUNT ? median(excess) : null,
-      beatShare: excess.length >= SIGNAL_MIN_COUNT ? excess.filter((value) => value > 0).length / excess.length : null,
-      measuredExcess: excess.length
+      count: own.n,
+      medianPct: enough ? own.median : null,
+      upShare: enough ? own.upShare : null,
+      medianExcessPct: enoughVs ? vs.median : null,
+      beatShare: enoughVs ? vs.upShare : null,
+      measuredExcess: vs.n
     };
   }
   return { horizon, kinds: out };

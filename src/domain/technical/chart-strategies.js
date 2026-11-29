@@ -6,6 +6,7 @@
 // map (v59.46 P24-PRODUCT-01).
 import { swingPoints } from './price-levels.js';
 import { priorVolumeAverage } from './definitions.js';
+import { maOrder } from './ma-order.js';
 import { setupFacts, DRY_UP_RATIO } from './setup-coach.js';
 import { RULES } from '../rules/thresholds.js';
 import { signedText, finiteNumber as finite } from '../shared/number.js';
@@ -23,13 +24,13 @@ export function trendRead(analysis) {
   const lastTwo = (list, key) => list.slice(-2).map((i) => bars[i][key]);
   const [h1, h2] = lastTwo(highs, 'high'), [l1, l2] = lastTwo(lows, 'low');
   const structure = h2 != null && l2 != null && h1 != null && l1 != null ? (h2 > h1 && l2 > l1 ? 'up' : h2 < h1 && l2 < l1 ? 'down' : 'mixed') : null;
-  const order = sma50 && sma200 ? (close > sma50 && sma50 > sma200 ? 'up' : close < sma50 && sma50 < sma200 ? 'down' : 'mixed') : null;
-  const votes = [structure, order, slope50 == null ? null : slope50 > 1 ? 'up' : slope50 < -1 ? 'down' : 'mixed'].filter(Boolean);
+  const closeSma50Sma200Order = sma50 && sma200 ? maOrder([close, sma50, sma200]) : null;
+  const votes = [structure, closeSma50Sma200Order, slope50 == null ? null : slope50 > 1 ? 'up' : slope50 < -1 ? 'down' : 'mixed'].filter(Boolean);
   const up = votes.filter((v) => v === 'up').length, down = votes.filter((v) => v === 'down').length;
   const direction = votes.length < 2 ? null : up >= 2 && !down ? 'up' : down >= 2 && !up ? 'down' : 'sideways';
   const facts = [
     structure ? `고점·저점: ${structure === 'up' ? '높아지는 고점과 저점' : structure === 'down' ? '낮아지는 고점과 저점' : '엇갈림'}` : null,
-    order ? `이동평균: ${order === 'up' ? '종가 > 50일선 > 200일선' : order === 'down' ? '종가 < 50일선 < 200일선' : '혼조'}` : null,
+    closeSma50Sma200Order ? `이동평균: ${closeSma50Sma200Order === 'up' ? '종가 > 50일선 > 200일선' : closeSma50Sma200Order === 'down' ? '종가 < 50일선 < 200일선' : '혼조'}` : null,
     slope50 != null ? `50일선 20거래일 기울기 ${signedText(slope50, 1, '%')}` : null
   ].filter(Boolean);
   // A turn: the last swing high (low) broken against the trend, or a 50/200 cross in the last 20 sessions.
@@ -45,7 +46,7 @@ export function trendRead(analysis) {
       : cross ? `${cross.ago}거래일 전 50일선이 200일선을 ${cross.golden ? '위로(골든 크로스)' : '아래로(데드 크로스)'} 교차 — 늦게 나오는 확인 신호`
         : null;
   const label = { up: '상승 추세', down: '하락 추세', sideways: '횡보·전환 구간' }[direction] || '판단 보류';
-  return { direction, label, facts, turn, structure, order, slope50, lastHigh, lastLow };
+  return { direction, label, facts, turn, structure, closeSma50Sma200Order, slope50, lastHigh, lastLow };
 }
 
 // The styles a reader can choose. `who` says whose temperament the style suits; rules cite the published source.

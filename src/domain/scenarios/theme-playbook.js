@@ -1,5 +1,5 @@
 import { median } from '../themes/theme-medians.js'; // v59.70 (R9)
-import { creditStable } from '../market/interpretation/concepts.js';
+import { creditStable } from '../shared/market-vocabulary.js';
 import { withSubjectParticle, withDirectionParticle } from '../content/korean-particle.js';
 import { EXPOSURE_TAGS, WIND_LABELS, themeProfile, windFor } from './exposures.js';
 import { THEME_STATES, THEME_OUTCOME_BENCHMARK, themeOutcomeCurrent, themeStateOf, frequencyText, pastEvidence, inlineDrift, INLINE_DRIFT_LABELS } from './analogs.js';
@@ -28,7 +28,7 @@ export const LEAD_CONFIRM_MET = 3;
 // One line with leadingStageText (50%) and R708 — at 30% the stage read 주도 지속 while its own sentence
 // said "50일선 위 종목이 30%뿐이라 추세가 넓게 받쳐 주지 않습니다".
 export const ABOVE50_FLOOR = 50;
-// The shared credit rule lives with the other shared concepts (src/domain/market/interpretation/concepts.js).
+// The shared credit rule lives with the other shared concepts (src/domain/shared/market-vocabulary.js).
 export { creditStable };
 
 const FAVOURED = {

@@ -14,16 +14,21 @@
 import { extensionMultiple } from '../technical/definitions.js';
 import { RULES } from '../rules/thresholds.js';
 import { finiteNumber as finite } from '../shared/number.js';
+import { maOrder } from '../technical/ma-order.js';
+
+// The close and each average from their distances, fastest first: the close sits at 0 and the N-day average at −pctSmaN,
+// so the one order rule reads them (negation is exact, so no distance pair changes its order).
+const closeOverAveragesUp = (...distances) => maOrder([0, ...distances.map((pct) => (pct == null ? null : -pct))]) === 'up';
 
 // [id, group, label (with {n} for the threshold), default threshold or null, unit, fields read, test]
 export const CUSTOM_CONDITIONS = Object.freeze([
   { id: 'ma-short', group: '추세', label: '단기 정배열 (종가 > 5 > 10 > 20일선)', fields: ['pctSma5', 'pctSma10', 'pctSma20'],
-    test: ({ pctSma5: a, pctSma10: b, pctSma20: c }) => a > 0 && a < b && b < c },
+    test: ({ pctSma5, pctSma10, pctSma20 }) => closeOverAveragesUp(pctSma5, pctSma10, pctSma20) },
   { id: 'ma-long', group: '추세', label: '중기 정배열 (종가 > 50 > 200일선)', fields: ['pctSma50', 'pctSma200'],
-    test: ({ pctSma50: a, pctSma200: b }) => a > 0 && a < b },
+    test: ({ pctSma50, pctSma200 }) => closeOverAveragesUp(pctSma50, pctSma200) },
   { id: 'new-high', group: '추세', label: '52주 신고가 (오늘 종가가 1년 최고 종가)', fields: ['pctFromCloseHigh52w'],
     test: ({ pctFromCloseHigh52w: a }) => a >= 0 },
-  { id: 'near-high', group: '추세', label: '52주 고점 대비 {n}% 이내', value: 5, unit: '%', fields: ['pctFrom52wHigh'],
+  { id: 'near-high', group: '추세', label: '52주 장중 고점 대비 {n}% 이내', value: 5, unit: '%', fields: ['pctFrom52wHigh'],
     test: ({ pctFrom52wHigh: a }, n) => a >= -n },
   // "near pivot" alone is not contraction — it counts only while the latest swing is smaller than the one
   // before (vcpShrinking true; null when fewer than two swings). Rows from before these fields existed keep the old reading.
