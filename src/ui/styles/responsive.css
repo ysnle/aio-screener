@@ -43,11 +43,9 @@
 /* UI review 2026-10-18: one page header for every screen. The screens had three hand-written variants
    (thin rule 8px, strong rule 20px, no rule — the subtitle then touched the first section's rule), and a
    first section that draws its own top rule doubled the header rule. */
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 0.5px solid var(--color-border-emphasized); padding-bottom: 18px; margin: 0 0 20px; }
 .page-head--stack { display: block; }
 .page-head + .briefing-block,
 .aio-section:has(> .page-head:last-child) + .briefing-block { border-top: 0; padding-top: 4px; }
-.page-head ~ #home-score-hero { border-top: 0; padding-top: 28px; } /* run-5 prep: the hero became a card (sx-card--hero); 4px left its title on the card's top edge */
 /* UI review 2026-10-18: one look for every "pick a view" toggle. The screens used four (grey square chips, outlined
    rectangles, a pill group, filled pills); all now read as outlined pills with the chosen one filled in ink. */
 .page :is(.news-sort-btn, .sector-map-tab, .stock-chart-intervals button, .regime-chart-selectors button) {
@@ -70,13 +68,11 @@
 .regime-kr-metrics dd { margin:0; font-variant-numeric:tabular-nums; }
 .regime-kr-tickers { color:var(--color-text-secondary); font-size:12px; overflow-wrap:anywhere; }
 .regime-kr-participation summary { cursor:pointer; padding:12px 0; }
-.aio-navigation-backdrop, .aio-navigation-close { display: none; }
 /* v57.54 (WCAG 2.5.8): the desktop sidebar toggle rendered 25×22. */
 #sidebar-toggle-btn { min-width: 24px; min-height: 24px; }
 .sidebar details > summary { min-height: 24px; line-height: 24px; box-sizing: border-box; }
 /* 2026-10-19: a news story's article-history links (only when one story has two or more articles) rendered 16px high; same floor as P1361. */
 .news-evidence li > a { display: inline-flex; align-items: center; min-height: 28px; }
-#app-version-badge { text-transform: none; }
 #glossary-search { background:var(--color-background-surface) !important; color:var(--color-text-primary) !important; border-color:var(--color-border) !important; }
 #glossary-search:focus-visible { outline:2px solid var(--color-accent) !important; outline-offset:2px; }
 /* v57.81: the glossary panel capped at 86vh, which on iPad Safari is the height with the toolbar hidden; it now follows
@@ -108,32 +104,23 @@
   .app { width: 100%; max-width: 100%; }
 }
 @media (max-width: 1023px) {
-  .sidebar, .sidebar.collapsed {
-    position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); min-width: 0;
-    height: 100dvh; z-index: 310; transform: translateX(-100%);
-    overflow-y: auto; padding: 0; border-right: 1px solid var(--color-border);
-    transition:transform 250ms ease-out; visibility: hidden;
-  }
   body.aio-navigation-open .sidebar { transform: translateX(0); visibility: visible; }
-  .aio-navigation-close { display: block; align-self: flex-end; margin: 8px; padding: 8px 12px; min-height: 44px; color: var(--color-text-primary); background: var(--color-background-surface); border: 0.5px solid var(--color-border); border-radius: var(--radius-inner); }
-  .aio-navigation-backdrop { position: fixed; inset: 0; z-index: 300; border: 0; background: var(--black-a6); }
   body.aio-navigation-open .aio-navigation-backdrop { display: block; }
   #sidebar-toggle-btn { display: inline-flex !important; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 1100px) {
   .app { width: 100%; max-width: 100%; }
   .main { min-width: 0; width: 100%; }
-  .topbar { padding: 6px 12px; gap: 8px; flex-wrap: wrap; }
+  .topbar { gap: 8px; flex-wrap: wrap; }
   .topbar > div { min-width: 0; }
   .topbar-actions-right { flex-wrap: wrap; gap: 6px !important; margin-left: auto; max-width: 100%; }
-  .content { padding: 20px; }
   .page, .page > *, .page :is(section, article, .aio-section, .aio-card, .card) { min-width: 0; max-width: 100%; box-sizing: border-box; }
   .page :is(canvas, img, svg) { max-width: 100%; }
   .page :is(input, textarea, select) { max-width: 100%; box-sizing: border-box; }
   .page .section-header { flex-wrap: wrap; }
   :is(.principles-graph-workspace, .masters-layout, .stock-chart-layout,
       .macro-overview, .rates-curve-row, .scr-workflow-grid,
-      .page .screener-read-layout, .page .stock-read-visuals, .page .daily-loop,
+      .page .screener-read-layout, .page .stock-read-visuals,
       .knowledge-learning-controls) { grid-template-columns: minmax(0, 1fr); }
   .page .aio-responsive-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page .aio-responsive-layout { grid-template-columns: minmax(0, 1fr); }
@@ -162,35 +149,26 @@
   .page .aio-table-scroll:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 @media (max-width: 743px) {
-  .content { padding: 16px 12px calc(20px + env(safe-area-inset-bottom)); }
   .topbar { gap: 4px; }
   .topbar > div:first-child { flex: 1 1 100%; }
-  .topbar-actions-right { width: 100%; display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; }
+  .topbar-actions-right { display: grid !important; align-items: center; }
   /* Audit 2026-10-14: the phone topbar was three rows (~130px); the actions now share one row and the quote
      time shows its compact form (below; the version stays visible — release checks read it). */
-  .topbar-actions-right { grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: 6px; }
   #topbar-live-badge { grid-column: 1; grid-row: 1; justify-self: start; }
-  #live-quote-ts { grid-column: 2; grid-row: 1; text-align: right; }
+  #live-quote-ts { grid-column: 2; grid-row: 1; }
   #app-version-badge { grid-column: 3; grid-row: 1; }
-  #topbar-help-btn { grid-column: 4; grid-row: 1; }
-  #topbar-ai-btn { grid-column: 5; grid-row: 1; }
+  #topbar-help-btn, #topbar-ai-btn { grid-row: 1; }
   /* 2026-10-19: the status cell is the one that gives way at 360px. It may wrap onto a second line ("10/19" over
      "21:58", "23시간" over "전") instead of pushing the version badge, help and AI buttons off the bar, so no data
      age or chip word can overflow the row; it is never cut with an ellipsis. */
-  #live-quote-ts { white-space: normal; line-height: 1.15; overflow: hidden; text-overflow: clip; min-width: 0; }
-  /* v57.54: "서버 10/13 2…" was cut mid-time. The phone shows only the compact time the writer derives
-     (data-compact, e.g. "10/13 22:20"); the full sentence stays the element's text and title for readers. */
-  #live-quote-ts[data-compact]:not([data-compact=""]) { font-size: 0; text-overflow: clip; }
-  #live-quote-ts[data-compact]:not([data-compact=""])::after { content: attr(data-compact); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #live-quote-ts { white-space: normal; overflow: hidden; text-overflow: clip; min-width: 0; }
   /* Room for that time at 360px: tighter chips and gaps (help/AI keep their 44px height). */
   .topbar-actions-right { column-gap: 4px !important; }
-  #topbar-live-badge { padding-inline: 6px; }
   #topbar-help-btn, #topbar-ai-btn { padding-inline: 8px !important; }
   /* UI review 2026-10-18: one topbar row on a phone (~56px instead of ~105px). The breadcrumb repeated the hub
      tabs and page title just below it, so it hides here; the menu button joins the actions row. */
   .topbar { flex-wrap: nowrap; }
   .topbar > div:first-child { flex: 0 0 auto; }
-  .topbar #breadcrumb { display: none; }
   /* The markup's inline flex-shrink:0 (desktop) kept this row at its full width on a phone, so the minmax(0, 1fr)
      status cell above could never give way and a longer status pushed the buttons past the edge. */
   .topbar-actions-right { width: auto; flex: 1 1 auto; min-width: 0; }
@@ -210,17 +188,11 @@
   .page :is(.rates-yields, .rates-other, .kr-index-grid, .scr-funnel, .principles-reference-loop, .chart-stage-steps) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page .aio-responsive-card-grid { grid-template-columns: minmax(0, 1fr); }
   .page :is(.briefing-event, .macro-chain-branch, .theme-detail-flow .stock-read-bar-row) { grid-template-columns: minmax(0, 1fr); }
-  #home-score-hero { gap: 16px !important; padding: 16px 0; }
   .page .fiscal-peers .stock-read-bar-value { min-width: 0; white-space: normal; }
   /* v57.81: theme-detail sub-theme values wrap under the bar instead of an ellipsis, so 1개월 and 5거래일 stay visible. */
   .page .theme-detail-flow .stock-read-bar-value { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
   body #ai-panel { width: 100%; border-left: 0; }
   .ai-ph { padding: 10px 12px; flex-wrap: wrap; }
-  /* v58.80 run-5 (phone #15): wrapped, the × fell to a row of its own at the left; it keeps the top-right corner. */
-  #ai-panel .ai-ph { position: relative; padding-right: 60px; } /* soft-ui.css sets padding with !important */
-  #ai-panel .ai-ph-close { position: absolute; top: 6px; right: 8px; margin: 0; }
-  #ai-panel .ai-ph-route { order: 5; flex: 1 1 100%; margin: 0; white-space: normal; } /* v57.81: 11px text floor (was 10px) */
-  #ai-panel-policy { flex-shrink: 0; }
   .ai-chips { max-height: 110px; overflow-y: auto; }
   .ai-chip { min-height: 36px; }
   .page :is(button, [role="button"], select) { min-height: 36px; }
@@ -242,14 +214,6 @@
   .sidebar, #ai-panel { transition: none; }
 }
 
-/* Codex review screenshots 2026-10-12: on a 390px phone the hub tabs were squeezed to 19px and broke one syllable
-   per line ("요/약", "차/트"). Tabs keep their words whole and the row scrolls sideways instead. */
-.aio-hub-tab { white-space: nowrap; flex: 0 0 auto; }
-@media (max-width: 743px) {
-  .aio-hub-tabs { gap: 18px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .aio-hub-tabs::-webkit-scrollbar { display: none; }
-  .aio-hub-tabs > * { flex: 0 0 auto; white-space: nowrap; }
-}
 /* Same screenshots: the 방향 badge in the theme table broke "유/지" inside its pill. State pills never wrap. */
 .regime-state { white-space: nowrap; }
 /* v57.54 live review (E3·S2·B3): Korean wraps between words, not mid-syllable ("정 / 확한 시각은"). */
@@ -262,12 +226,11 @@ body { word-break: keep-all; overflow-wrap: break-word; }
    compact (the phone 36px or their own size) with a 24px floor. Navigation outside .page (drawer, hub tabs, topbar),
    folds, the glossary and the confirm dialog follow the same 44px rule. ci-touch-ergonomics-browser-check holds it. */
 @media (pointer: coarse) {
-  .page :is(button, [role="button"]):not(td *, th *, .aio-basis-btn, .aio-term), .page [role="tab"], #ai-panel button { min-height: 44px; }
+  .page [role="tab"], #ai-panel button { min-height: 44px; } /* page buttons: soft-ui.css (pointer: coarse) */
   :where(.page) :is(td, th) :is(button, [role="button"]) { min-height: 24px; min-width: 24px; }
   /* Folds keep their disclosure marker (list-item); the padding centres a one-line label in the 44px row. */
   .page summary { min-height: 44px !important; padding-block: 10px; box-sizing: border-box; }
-  #aio-hub-tabs .aio-hub-tab { min-height: 44px; min-width: 44px; padding-inline: 4px; }
-  .sidebar .nav-item, #sidebar-theme-btn, .sidebar .llm-key-save { min-height: 44px; }
+  #sidebar-theme-btn, .sidebar .llm-key-save { min-height: 44px; }
   .sidebar details > summary { min-height: 44px; padding-block: 10px; }
   .sidebar [data-action="_aioNextSiblingToggle"] { min-height: 44px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
   .sidebar input:is([type="checkbox"], [type="radio"]) { width: 24px; height: 24px; }
@@ -467,19 +430,19 @@ body.aio-popover-open #scroll-top-btn { display: none !important; }
 /* v58.80 (first-users bundle 5): touch targets the phone persona measured under 44px — "왜" 24x44, "설명" 21x44, AI
    맞춤/새 대화 28px tall, AI close 27px wide, 필터 닫기 24px wide, 면책 고지 45x14. A coarse pointer gets 44px on both axes. */
 @media (pointer: coarse) {
-  .mg-lesson-more > summary, .aio-note-fold > summary { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .mg-lesson-more > summary { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   #ai-panel .ai-session-head-btn, #ai-panel .ai-ph-close { min-width: 44px; min-height: 44px; }
-  .sx-page-foot button { min-width: 44px; min-height: 44px; }
 }
 
 /* v59.55 (owner 11/1, alignment pass): one drawn fold chevron. The '⌄'/'⌃' glyphs sat below the row's centre line
    (their ink is at the bottom of the em box) and differed per font; a 7px rotated corner centres on any row. Same
-   selectors as the glyph rules, later in the cascade, so word cues (펼치기·접기) with higher specificity keep their text. */
-.sx-disclosure > summary::after, #page-sentiment details.trend-card > summary .trend-card-tags::after, #glossary-body .lu-gl-head::after, #page-guide .aio-guide-chapter > summary::after, #regime-kr-participation > details > summary::after, .kr-flows-basis > summary::after, #page-home .home-kr-line > summary::after, :is(#page-home, #page-signal) .market-lean > summary::after, :is(#page-briefing, #page-market-news) summary.market-slot-head::after, details.news-card > summary::after, .leaders-line__dist-fold > summary::after, .page .mg-lesson-more > summary::after, .news-evidence > summary::after, .rl-nav-list > summary::after, #scr-developer-drawer > summary::after {
+   selectors as the glyph rules, later in the cascade, so word cues (펼치기·접기) with higher specificity keep their text.
+   The sx-disclosure and 오늘 folds draw theirs in soft-ui.css and v2-today.css. */
+#page-sentiment details.trend-card > summary .trend-card-tags::after, #glossary-body .lu-gl-head::after, #page-guide .aio-guide-chapter > summary::after, #regime-kr-participation > details > summary::after, .kr-flows-basis > summary::after, details.news-card > summary::after, .leaders-line__dist-fold > summary::after, .page .mg-lesson-more > summary::after, .news-evidence > summary::after, .rl-nav-list > summary::after, #scr-developer-drawer > summary::after {
   content: ''; display: inline-block; flex: none; align-self: center; width: 7px; height: 7px; margin-right: 3px;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); font-size: 0;
 }
-.sx-disclosure[open] > summary::after, #page-sentiment details.trend-card[open] > summary .trend-card-tags::after, #glossary-body .aio-glossary-item[open] > .lu-gl-head::after, #page-guide .aio-guide-chapter[open] > summary::after, #regime-kr-participation > details[open] > summary::after, .kr-flows-basis[open] > summary::after, #page-home .home-kr-line[open] > summary::after, :is(#page-home, #page-signal) .market-lean[open] > summary::after, :is(#page-briefing, #page-market-news) details[open] > summary.market-slot-head::after, details.news-card[open] > summary::after, .leaders-line__dist-fold[open] > summary::after, .page .mg-lesson-more[open] > summary::after, .news-evidence[open] > summary::after, .rl-nav-list[open] > summary::after, #scr-developer-drawer[open] > summary::after {
+#page-sentiment details.trend-card[open] > summary .trend-card-tags::after, #glossary-body .aio-glossary-item[open] > .lu-gl-head::after, #page-guide .aio-guide-chapter[open] > summary::after, #regime-kr-participation > details[open] > summary::after, .kr-flows-basis[open] > summary::after, details.news-card[open] > summary::after, .leaders-line__dist-fold[open] > summary::after, .page .mg-lesson-more[open] > summary::after, .news-evidence[open] > summary::after, .rl-nav-list[open] > summary::after, #scr-developer-drawer[open] > summary::after {
   content: ''; transform: translateY(2px) rotate(-135deg);
 }
 /* v59.70 (screen review #4): 뉴스's three fold cards (시간대별 시황·전체 뉴스·시장 신호) had no marker, the section
@@ -528,17 +491,8 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 /* A fold row inside a card keeps its 16px row inset for the hover tint, but the row reaches 16px into the card padding
    so its text starts on the card's text column (it sat 16px deeper: 브리핑 자세히·일정, 거시 금리 조건, 환율). */
 :is(.sx-card, .briefing-block) .sx-disclosure:not(.mk-axis, .mk-maxis, .sx-disclosure .sx-disclosure) { margin-inline: -16px; }
-/* The first-visit notice: one card like the others, no outline, even inner padding. */
-#aio-first-visit-disclaimer.is-inline { border: 0; background: var(--color-background-card); padding: 8px var(--sx-card-pad-x); }
 
 /* v59.55 (alignment pass, round 2). */
-/* Small inline folds (설명, 숫자와 집계 기준) read as captions with no marker; a small chevron after the words says they open. */
-.aio-note-fold > summary { list-style: none; gap: 6px; }
-.aio-note-fold > summary::-webkit-details-marker { display: none; }
-.aio-note-fold > summary::after {
-  content: ''; display: inline-block; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
-}
-.aio-note-fold[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
 /* Page-level text outside cards still starts on the text column (edge scan, every route at 1440px). */
 .rl-shell .rl-picks,
 #page-ticker > .aio-section > .aio-section-hd, #page-ticker .ticker-start-title { padding-left: var(--sx-card-pad-x); }
@@ -647,13 +601,6 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 @media (max-width: 743px) { #page-fxbond .fx-krw .fx-krw__body { grid-template-columns: minmax(0, 1fr); } }
 #page-screener #scr-tab-evidence.is-empty { display: none; }
 
-/* v59.56 (screen review): on a phone the 투자 참고용 notice took ~130px above the page (three text lines, then the button on
-   its own row). The button now sits beside the text, so the notice is as tall as its text. */
-@media (max-width: 600px) {
-  #aio-first-visit-disclaimer.is-inline { flex-wrap: nowrap; gap: 10px !important; margin-bottom: 12px; }
-  #aio-first-visit-disclaimer.is-inline .lu-dc-text { flex: 1 1 0 !important; font-size: 12px; line-height: 1.5; }
-  #aio-first-visit-disclaimer.is-inline .lu-dc-btn { flex: 0 0 auto; padding: 0 12px !important; font-size: 12px; }
-}
 /* v59.64 기술적 분석: index cards two to a row on wide screens, one on phones; the trend word is a quiet tag, not a grade. */
 #page-charts .charts-lead { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--color-text-primary); }
 #page-charts .charts-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }

@@ -9,7 +9,7 @@
 /* ═══ 1. 오늘 hero (2b) ══════════════════════════════════════════════════ */
 #page-home > #home-score-hero.home-hero {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: stretch;
-  padding: 28px var(--sx-card-pad-x); margin: 0 0 16px; border: 0; /* responsive.css L43 hairline reset */
+  padding: 28px var(--sx-card-pad-x); margin: 0 0 16px; border: 0;
 }
 #page-home .home-hero-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* The opening read leads (lede, fall bars, diagnosis — v2-market.css); the verdict word is a small tag. */
@@ -47,8 +47,11 @@
 #page-home .home-kr-line > summary, :is(#page-home, #page-signal) .market-lean > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 #page-home .home-kr-line > summary::-webkit-details-marker, :is(#page-home, #page-signal) .market-lean > summary::-webkit-details-marker { display: none; }
 #page-home .home-kr-line > summary, :is(#page-home, #page-signal) .market-lean > summary { list-style: none; }
-#page-home .home-kr-line > summary::after, :is(#page-home, #page-signal) .market-lean > summary::after { content: '⌄'; color: var(--color-text-secondary); font-size: 14px; } /* the sx-disclosure marker */
-#page-home .home-kr-line[open] > summary::after, :is(#page-home, #page-signal) .market-lean[open] > summary::after { content: '⌃'; }
+#page-home .home-kr-line > summary::after, :is(#page-home, #page-signal) .market-lean > summary::after, :is(#page-briefing, #page-market-news) summary.market-slot-head::after {
+  content: ''; display: inline-block; flex: none; align-self: center; width: 7px; height: 7px; margin-right: 3px; color: var(--color-text-secondary);
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); font-size: 0;
+} /* the sx-disclosure chevron (soft-ui.css) */
+#page-home .home-kr-line[open] > summary::after, :is(#page-home, #page-signal) .market-lean[open] > summary::after, :is(#page-briefing, #page-market-news) details[open] > summary.market-slot-head::after { content: ''; transform: translateY(2px) rotate(-135deg); }
 #page-home .home-kr-detail { margin: 4px 0 6px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 
 /* ═══ 3. One quote row (v59.51: the KPI tiles, the "지금 시세" heading, gold and BTC left) ═══════════ */
@@ -124,8 +127,7 @@
 :is(#page-briefing, #page-market-news) summary.market-slot-head { cursor: pointer; list-style: none; border-radius: var(--radius-element); padding: 2px 4px;  }
 @media (hover: hover) { :is(#page-briefing, #page-market-news) summary.market-slot-head:hover { background: var(--sx-ink-a03); } }
 :is(#page-briefing, #page-market-news) summary.market-slot-head::-webkit-details-marker { display: none; }
-:is(#page-briefing, #page-market-news) summary.market-slot-head::after { content: '⌄'; margin-left: auto; color: var(--color-text-secondary); font-size: 14px; }
-:is(#page-briefing, #page-market-news) details[open] > summary.market-slot-head::after { content: '⌃'; }
+:is(#page-briefing, #page-market-news) summary.market-slot-head::after { margin-left: auto; } /* its chevron sits with the 오늘 fold chevrons above */
 :is(#page-briefing, #page-market-news) .market-slot-state { font-size: 14px; font-weight: 600; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 :is(#page-briefing, #page-market-news) .market-slot-label { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 :is(#page-briefing, #page-market-news) .market-slot-meta { font-size: 12px; color: var(--color-text-secondary); overflow-wrap: anywhere; }
@@ -240,12 +242,12 @@
 }
 @media (max-width: 1023px) {
   /* 5o: the hero is one column; KPI tiles 2×2; the two daily cards stay side by side. */
-  #page-home > #home-score-hero.home-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px var(--sx-card-pad-x) !important; } /* responsive.css ≤700 sets 16px 0 !important */
+  #page-home > #home-score-hero.home-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px var(--sx-card-pad-x) !important; }
   #page-home #home-daily-loop.daily-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 743px) {
   /* iPhone: one column, 44px touch targets. */
-  #page-home > #home-score-hero.home-hero { padding: 20px var(--sx-card-pad-x) !important; border-radius: var(--radius-container); }
+  #page-home > #home-score-hero.home-hero { gap: 16px !important; padding: 20px var(--sx-card-pad-x) !important; border-radius: var(--radius-container); } /* the gap outranks the aio-main container rule below */
   #page-home .home-hero-lede { font-size: 14px; }
   #page-home #home-daily-loop.daily-loop { grid-template-columns: minmax(0, 1fr); }
   #page-home #home-daily-loop .daily-name { grid-template-columns: auto minmax(0, 1fr) auto; }
