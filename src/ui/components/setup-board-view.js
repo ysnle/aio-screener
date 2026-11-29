@@ -8,8 +8,8 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 import { signedText } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
-import { buildThemeEvidence, evidenceHead } from '../../domain/themes/sector-evidence.js';
-import { evidenceMethodText, evidenceTable } from './evidence-table.js';
+import { buildThemeEvidence, evidenceHead, evidenceMethodText } from '../../domain/themes/sector-evidence.js';
+import { evidenceTable } from './evidence-table.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 
 const pct = (value, digits = 1) => (value == null ? '—' : signedText(value, digits, '%'));

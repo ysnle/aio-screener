@@ -5,12 +5,16 @@
 // quadrant. Facts, fixed state words and the price × estimates cell only — no rotation verdict: the quadrants alone do
 // not establish a risk-on/off rotation (page-flow.js rotationFlow).
 // Population and denominators: near-high.js (members on the US factor session, ten measured or the cell is empty).
-import { NEAR_HIGH_MIN_MEASURED, SECTOR_ETF_GICS, extremesOf, gicsKeyOf, memberShare, sectorMembers } from './near-high.js';
+import { NEAR_HIGH_MIN_MEASURED, NEAR_HIGH_PCT, SECTOR_ETF_GICS, extremesOf, gicsKeyOf, memberShare, sectorMembers } from './near-high.js';
 import { relativeBand } from './recent-check.js';
 import { groupRevisions } from './group-revisions.js';
 import { median } from './theme-medians.js';
 import { SECTOR_MIN_MEMBERS } from '../market/indices/index-earnings.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
+import { CONSENSUS_NET_REVISION_FLOOR } from '../fundamental/consensus-limits.js';
+
+/** The table's method note (its hover): population, floors and the two sides' rules. */
+export const evidenceMethodText = (minMeasured, population, priceBasis) => `${population} 기준, 측정 ${minMeasured}종목 미만은 —. 고점 근처 = 52주 종가 고점의 ${NEAR_HIGH_PCT}% 안, 저점 근처 = 52주 저점(장중)에서 ${NEAR_HIGH_PCT}% 위 안. 1개월 지수 대비 = ${priceBasis}, ±${relativeBand('ret1m')}%p 안은 지수와 비슷. 4주 추정 = 종목마다 상향 − 하향 ${CONSENSUS_NET_REVISION_FLOOR}건 이상이면 그 방향, 측정 ${SECTOR_MIN_MEMBERS}종목 이상에서 상향 종목이 하향 종목보다 많으면 상향 우위`;
 
 export const SECTOR_EVIDENCE_MODEL = 'sector-evidence.v2';
 /** The moving-average windows read together: a line read alone hides which one gave way first. */

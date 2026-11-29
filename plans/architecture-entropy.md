@@ -8,7 +8,10 @@
 
 | 라운드 | 내용 | 상태 | 재발 방지 |
 |---|---|---|---|
-| 1 | 계층 의존 계약: 순환 3, domain→data 3, data→ai 1, ui→app 37 제거 | 구현, 검증 중 | `layer-dependencies.json` + 아키텍처 게이트(그래프 기반, 음성 대조 포함) |
+| 1 | 계층 의존 계약: 순환 3, domain→data 3, data→ai 1, ui→app 37 제거 | 커밋 `bdc892b34` | `layer-dependencies.json` + 아키텍처 게이트(그래프 기반, 음성 대조 포함) |
+| 2 | 호출자 없는 코드 삭제(A1·A2·G1~G5, 뒤따라 호출자를 잃은 `_aioDecisionEsc`·`requireFn`): 약 530줄 감소 | 커밋 `8744e08aa` | 구조 게이트의 선언만 남은 함수 검사, decomp·patch-comment 래칫을 줄어든 값으로 기록 |
+| 3 | 통계 한 벌(A6·A7·A8 일부): 중앙값 16곳·평균 5곳 → `shared/number.js`, 정배열 판정 2·낱말표 3 → `technical/ma-order.js` | 커밋 `f3b83fc09` | 아키텍처 게이트 "one median"(본문 지문, 음성 대조), 단위 검사 |
+| 4 | UI 판정을 domain으로(C1·C2): `entryTiming`·`factorScoreBand` → `domain/screener/entry-timing.js`, `evidenceMethodText` → `domain/themes/sector-evidence.js` | 구현, 검증 중 | verdictLiteral 래칫 178 → 169로 기록 |
 
 ## 작업 풀 (조사 2026-11-29, 순위는 값/위험)
 
@@ -18,14 +21,14 @@
 
 | # | 무엇 | 위치 | 확인 |
 |---|---|---|---|
-| A1 | 호출자 0인 `AIO_Cache`(약 90줄)와 틀린 주석 | `src/data/quality/freshness-engine.js:141-232`, `js/aio-qa-audits.js:3400` | grep |
-| A2 | 추적되는 임시 파일 | `scripts/.tmp-bootmap.mjs` | grep(저장소 전체 0건) |
+| A1 | 호출자 0인 `AIO_Cache`(약 90줄)와 틀린 주석 | `src/data/quality/freshness-engine.js:141-232`, `js/aio-qa-audits.js:3400` | grep — **완료(2라운드)** |
+| A2 | 추적되는 임시 파일 | `scripts/.tmp-bootmap.mjs` | grep(저장소 전체 0건) — **완료(2라운드)** |
 | A3 | 참조 없는 일회성 스크립트 | `performance-hunt`, `recover-masters-holdings-from-shards`, `reconcile-atlas-taxonomy`, `universe-review-evidence`, `codemod-color-roles`, `prune-unreferenced-css` | grep; 삭제는 되돌릴 수 있음(git) |
 | A4 | 원자적 쓰기 로컬 사본 5 | `qa-runner.mjs:48`, `masters-managers-store.mjs:76`, `verify-refresh-candidate.mjs:106` 등 → `lib/atomic-write.mjs` | 일부 읽음 |
 | A5 | `el` 사본(인자 순서 같은 3) | `channel-data.js:7`, `feedback-form.js:22`, `portfolio-trade-journal.js:11` → `ui/components/dom.js` | grep; feedback-form은 0 표기 차이 |
-| A6 | 본문이 같은 정배열 함수 2 | `briefing/market-read.js:77 maOrder` = `technical/chart-layers.js:212 orderOf` | 읽음 |
-| A7 | 중앙값 사본 10 | 정본 `themes/theme-medians.js:4` → `shared`로; 빈 입력 NaN/null 차이 | 읽음 |
-| A8 | 평균 사본 7, 상관 3(분모 0일 때 0 대 null) | → `shared/number.js` | 읽음; 상관은 포트폴리오 숫자가 바뀔 수 있음 |
+| A6 | 본문이 같은 정배열 함수 2 | `briefing/market-read.js:77 maOrder` = `technical/chart-layers.js:212 orderOf` | 읽음 — **완료(3라운드)** |
+| A7 | 중앙값 사본 10 | 정본 `themes/theme-medians.js:4` → `shared`로; 빈 입력 NaN/null 차이 | 읽음 — **완료(3라운드, src 16곳; scripts 3곳은 남김)** |
+| A8 | 평균 사본 7, 상관 3(분모 0일 때 0 대 null) | → `shared/number.js` | 읽음; 상관은 포트폴리오 숫자가 바뀔 수 있음 — **평균 5곳 완료(3라운드); 모양이 다른 창 평균과 상관 3벌은 남김(Q2)** |
 | A9 | 얕은 별칭 `artifactFetcher`, 경로 우회 `loadArtifactUrl`(ui 3곳) | `data/artifact-registry.js:111-117` | grep |
 | A10 | 내보낸 저장 키를 문자열로 다시 쓰는 곳 약 15 | `aio_watchlists`, `aio_vault_salt`, `aio_quota_*`, `aio_cf_worker_url`, `aio_portfolio_*` | grep |
 
@@ -46,8 +49,8 @@
 
 | # | 무엇 | 위치 |
 |---|---|---|
-| C1 | `entryTiming`·`factorScoreColor` | `ui/pages/screener/model.js:231-259` → `domain/screener/row-presentation.js` (verdictLiteral 7) |
-| C2 | `evidenceMethodText` | `ui/components/evidence-table.js:19` → `domain/themes/recent-check.js` |
+| C1 | `entryTiming`·`factorScoreColor` | `ui/pages/screener/model.js:231-259` → `domain/screener/row-presentation.js` (verdictLiteral 7) — **완료(4라운드)** |
+| C2 | `evidenceMethodText` | `ui/components/evidence-table.js:19` → `domain/themes/recent-check.js` — **완료(4라운드, sector-evidence.js로)** |
 | C3 | 테마 대 벤치마크 판정 | `ui/pages/themes/detail.js:816-818, 59` |
 | C4 | 재무 해석 문장과 임계값 | `ui/components/fundamental-analysis-cards.js:193,220,384` (verdictLiteral 7) |
 | C5 | 부호 퍼센트 로컬 래퍼 32(약 25파일), M/D 날짜 표기 약 15 | → `number.js`, `content/date-labels.js shortDate`; 빈 값 표기 차이 보존 |
@@ -84,15 +87,16 @@
 
 | # | 무엇 | 위치 | 남은 고정 |
 |---|---|---|---|
-| G1 | `AIO_PAGE_ACTION_HUBS` + `_aioRenderPageActionHub`(그리는 화면 없음) | `aio-core.js:3785-3914, 3978` | `ci-page-decision-reference-check.mjs:10` 표식 |
-| G2 | 시각 리포트 묶음 5함수 + CSS(화면 진입점 0) | `aio-core.js:4968-5114`, `index.html:2576-2579` | `aio-tests.js` T842, 자가점검 `aio-core.js:8396` |
-| G3 | `setSectorPerfView` 브리지(마크업 없음) | `src/ui/components/sector-perf-view.js`, `legacy-screen-bridges.js:24` | `ci-runtime-contract-check:430` |
-| G4 | `_rrgViewMode`, `collectPriceHistory`+`_priceHistory`(쓰기만), `_refineQuotaByUsage`의 `_real*`, `window.isFetching=false`(효과 없음) | `aio-pages.js:526, 437, 710-720`, `aio-ui.js:254`, `aio-core.js:2967` | T810 |
-| G5 | `_aioFoldDensePageControls`의 죽은 분기 | `aio-core.js:3929-3943` | — |
+| G1 | `AIO_PAGE_ACTION_HUBS` + `_aioRenderPageActionHub`(그리는 화면 없음) | `aio-core.js:3785-3914, 3978` | `ci-page-decision-reference-check.mjs:10` 표식 — **완료** |
+| G2 | 시각 리포트 묶음 5함수 + CSS(화면 진입점 0) | `aio-core.js:4968-5114`, `index.html:2576-2579` | `aio-tests.js` T842, 자가점검 `aio-core.js:8396` — **완료** |
+| G3 | `setSectorPerfView` 브리지(마크업 없음) | `src/ui/components/sector-perf-view.js`, `legacy-screen-bridges.js:24` | `ci-runtime-contract-check:430` — **완료(전역 `_sectorPerfView`는 rrg-view.js가 쓰고 aio-pages.js가 읽어 남김)** |
+| G4 | `_rrgViewMode`, `collectPriceHistory`+`_priceHistory`(쓰기만), `_refineQuotaByUsage`의 `_real*`, `window.isFetching=false`(효과 없음) | `aio-pages.js:526, 437, 710-720`, `aio-ui.js:254`, `aio-core.js:2967` | T810 — **완료(`_priceHistory`를 읽는 스파크라인과 T810은 남김)** |
+| G5 | `_aioFoldDensePageControls`의 죽은 분기 | `aio-core.js:3929-3943` | — — **완료** |
 | G6 | `_aioOpenTechnicalAnalysis` → `aioOpenMarketChart` | `aio-core.js:1880, 1953, 2949` | — |
 | G7 | escape 사본 `_escHtmlSafe`·`_aioDecisionEsc` → `src/ui/html.js` | `aio-workspace.js:1013`, `aio-core.js:3203` | `'` 처리 차이 |
 | G8 | 현재 종목 전역 둘 `_currentTickerSym`/`_currentTickerId` | `aio-core.js:13966, 14121`, `runtime-readers.js:360,652,718` | 중간 위험 |
 | G9 | 대화 기록 저장소 둘, 펄스 바 작성, 라우트 해시 해석기 둘, 테마 선택 상태 | `aio-workspace.js:1420`, `aio-pages.js:61, 600`, `aio-ui.js:566` | 중간~높음, 별도 설계 |
+| G10 | `scripts/dump-rrg-fixtures.mjs`는 지워진 `calcLiveRS`를 기다린다(죽은 스크립트 추정); `_aioFetchAllNewsForce`는 이름과 달리 `isFetching` 잠금을 건너뛰지 않는다(잠재 결함) | `scripts/`, `js/aio-data.js` | 미확인 — 다음 라운드 |
 
 ## 확인 대기 (소유자 결정)
 

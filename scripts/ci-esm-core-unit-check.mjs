@@ -2800,7 +2800,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   // has model-level contrary evidence, the MA stack reads the close first, and one validation count basis. Rows are the
   // audit's 10/14 closes.
   const bands = await load('src/domain/technical/bands.js');
-  const { entryTiming } = await load('src/ui/pages/screener.js');
+  const { entryTiming } = await load('src/domain/screener/entry-timing.js');
   const pointOf = (read, id) => read.points.find((point) => point.id === id);
   const muRead = buildStockRead({ symbol: 'MU', row: { name: 'MU', pctSma50: -6.94, pctSma200: 28.48, adrPct: 3.82, ret5d: -15.97, rsi: 36.3 } });
   if (pointOf(muRead, 'extension')?.tone !== 'burden' || bands.extensionBand(-1.8) !== 'below') fail(`v57.81 MU -6.9% under the 50-day line must not be favourable, got ${JSON.stringify(pointOf(muRead, 'extension'))}`);

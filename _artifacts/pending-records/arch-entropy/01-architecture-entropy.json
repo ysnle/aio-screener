@@ -1,0 +1,9 @@
+{
+  "note": "계층 의존 계약과 게이트, 죽은 코드 삭제, 통계·정배열 판정 한 벌, 스크리너 판정의 domain 이전",
+  "changelog": [
+    "구조: src 계층 의존 계약(architecture/layer-dependencies.json)과 임포트 그래프 게이트 — 정적 순환 3개 제거, domain은 data/contracts만 읽고 ui는 app을 임포트하지 않는다(ADR-0004).",
+    "정리: 호출자 없는 코드 삭제 — AIO_Cache, 페이지 액션 허브, 시각 리포트 묶음, 섹터 보기 토글 브리지, 쓰기만 하던 전역(약 530줄 감소).",
+    "구조: 중앙값·평균은 src/domain/shared/number.js 한 벌, 이동평균 정배열 판정은 src/domain/technical/ma-order.js 한 벌. 다른 파일에 중앙값 본문이 생기면 아키텍처 게이트가 실패한다({VERSION}).",
+    "구조: 스크리너 진입 시점 판정과 팩터 점수 구간은 src/domain/screener/entry-timing.js, 근거 표 방법 문구는 src/domain/themes/sector-evidence.js가 소유한다(화면은 색만 정한다)."
+  ]
+}

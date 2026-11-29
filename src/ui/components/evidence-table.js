@@ -8,15 +8,8 @@ import { signedText, directionOf } from '../../domain/shared/number.js';
 import { PRICE_ESTIMATE_WORDS, PRICE_SIDE_WORDS, SECTOR_SMA_FIELDS } from '../../domain/themes/sector-evidence.js';
 import { GROUP_REVISION_WORDS } from '../../domain/themes/group-revisions.js';
 import { RRG_BORDER_WORD, RRG_QUADRANT_WORDS } from '../../domain/themes/rrg.js';
-import { NEAR_HIGH_PCT } from '../../domain/themes/near-high.js';
-import { relativeBand } from '../../domain/themes/recent-check.js';
-import { CONSENSUS_NET_REVISION_FLOOR } from '../../domain/fundamental/consensus-limits.js';
-import { SECTOR_MIN_MEMBERS } from '../../domain/market/indices/index-earnings.js';
 
 const toneOf = (dir) => (dir === 'up' ? ' is-up' : dir === 'down' ? ' is-down' : '');
-
-/** The table's method note (its hover): population, floors and the two sides' rules. */
-export const evidenceMethodText = (minMeasured, population, priceBasis) => `${population} 기준, 측정 ${minMeasured}종목 미만은 —. 고점 근처 = 52주 종가 고점의 ${NEAR_HIGH_PCT}% 안, 저점 근처 = 52주 저점(장중)에서 ${NEAR_HIGH_PCT}% 위 안. 1개월 지수 대비 = ${priceBasis}, ±${relativeBand('ret1m')}%p 안은 지수와 비슷. 4주 추정 = 종목마다 상향 − 하향 ${CONSENSUS_NET_REVISION_FLOOR}건 이상이면 그 방향, 측정 ${SECTOR_MIN_MEMBERS}종목 이상에서 상향 종목이 하향 종목보다 많으면 상향 우위`;
 
 /** The two-sided near-low (left) / near-high (right) bar of one extremes count. */
 export const extremesTrack = (doc, ext, max) => signedTrack(doc, [signedFill(doc, -ext.lowShare, max, { digits: 0 }), signedFill(doc, ext.share, max, { digits: 0 })], 'thp-evidence-track');
