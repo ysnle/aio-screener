@@ -2,9 +2,9 @@
 // (scripts/build-scenario-outcomes.mjs) — aligning closes, the case month's policy rate and the theme-stage outcomes.
 // The browser reads the published records through analogs.js (definitions, frequencyText, pastEvidence) and keeps
 // analogOutcome there for its own-record fallback; nothing here is reachable from the boot entry.
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, quantileSorted as quantile } from '../shared/number.js';
 import { OUTCOME_STAMPS } from './outcome-stamps.js';
-import { OUTCOME_BANDS, THEME_OUTCOME_HORIZON, THEME_STAGE_RULE, THEME_STATES, analogScan, baseRate, quantile, summarise, themeStateOf } from './analogs.js';
+import { OUTCOME_BANDS, THEME_OUTCOME_HORIZON, THEME_STAGE_RULE, THEME_STATES, analogScan, baseRate, summarise, themeStateOf } from './analogs.js';
 
 // "What being wrong cost" is the deepest close inside the outcome window against the case's own close; a case counts
 // as a drawdown case at DRAWDOWN_PCT or more. The same window over every testable session is the base.

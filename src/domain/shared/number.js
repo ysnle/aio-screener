@@ -104,12 +104,11 @@ export function median(values) {
 }
 
 /** Linear-interpolated quantile (q in 0..1) of the finite values; null when there are none. */
-export const quantile = (values, q) => {
-  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
-  if (!sorted.length) return null;
-  const at = (sorted.length - 1) * q, lo = Math.floor(at), hi = Math.ceil(at);
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (at - lo);
-};
+export const quantile = (values, q) => quantileSorted(values.filter(Number.isFinite).sort((a, b) => a - b), q);
+
+// The R7 quantile of an ascending list (linear interpolation between the two neighbours; the lower one alone made the
+// median of an even count the lower-middle case). The scenario outcome stamps fingerprint this exact source text.
+export const quantileSorted = (sorted, p) => { if (!sorted.length) return null; const at = p * (sorted.length - 1), lo = Math.floor(at); return sorted[lo] + (at - lo) * ((sorted[lo + 1] ?? sorted[lo]) - sorted[lo]); };
 
 /**
  * Standard deviation. Population (÷ n) by default; `sample: true` divides by n − 1 (returns, test statistics).

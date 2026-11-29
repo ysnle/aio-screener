@@ -1,6 +1,6 @@
 import { hasFinalConsonant } from '../content/korean-particle.js';
 import { relativeBand } from '../themes/recent-check.js';
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, quantileSorted as quantile } from '../shared/number.js';
 import { OUTCOME_STAMPS } from './outcome-stamps.js';
 import { evidenceStrength } from '../shared/evidence-strength.js';
 // P1743: one definition of "a similar market move in the past" per branch, shared by the weekly long-history producer
@@ -60,9 +60,6 @@ export function analogOutcome(rows, analog, options = {}) {
 
 export const baseRate = (up, n) => n > 0 ? { baseN: n, baseUpPct: Math.round(up / n * 100) } : {};
 
-// Linear interpolation between the two neighbours: the lower one alone made the median of an even count the
-// lower-middle case (two cases -4% and +6% read -4%).
-export const quantile = (sorted, p) => { if (!sorted.length) return null; const at = p * (sorted.length - 1), lo = Math.floor(at); return sorted[lo] + (at - lo) * ((sorted[lo + 1] ?? sorted[lo]) - sorted[lo]); };
 export function summarise(outcomes, meta) {
   const sorted = [...outcomes].sort((a, b) => a - b);
   const round = (value) => value == null ? null : Math.round(value * 10) / 10;

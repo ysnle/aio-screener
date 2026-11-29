@@ -4,7 +4,7 @@
 // an oversold bounce under a falling 10-day line, the volume cells every card shares, and the Nasdaq crash-day event
 // table. Words are fixed state words; no sentence is assembled here. Pure.
 import { RULES } from '../rules/thresholds.js';
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, quantileSorted as quantile } from '../shared/number.js';
 import { sessionCloses } from '../market/indices/index-levels.js';
 import { distributionDaySeries } from '../market/breadth/breadth-signals.js';
 
@@ -207,11 +207,10 @@ export function crashDayEvents(closes, rules = R.crash) {
   const done = cases.filter((row) => row.complete);
   const share = (test) => done.filter(test).length / done.length;
   const sorted = done.map((row) => row.worst20).sort((a, b) => a - b);
-  const quantile = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
   const n = list.length - 1;
   return Object.freeze({
     count: cases.length, complete: done.length, cases, from: list[0]?.date || null, through: list.at(-1)?.date || null,
-    summary: done.length >= rules.minCases ? Object.freeze({ reBreakShare: share((row) => row.reBreak), upShare: share((row) => row.up60), worst20Median: quantile(0.5), worst20Q20: quantile(0.2), worst20Q80: quantile(0.8) }) : null,
+    summary: done.length >= rules.minCases ? Object.freeze({ reBreakShare: share((row) => row.reBreak), upShare: share((row) => row.up60), worst20Median: quantile(sorted, 0.5), worst20Q20: quantile(sorted, 0.2), worst20Q80: quantile(sorted, 0.8) }) : null,
     today: n >= 0 && isEvent(n) ? Object.freeze({ date: list[n].date, change: (value(n) / value(n - 1) - 1) * 100 }) : null
   });
 }

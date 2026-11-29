@@ -1,4 +1,4 @@
-import { readNumber as finite } from '../shared/number.js';
+import { readNumber as finite, quantileSorted as quantile } from '../shared/number.js';
 // Local-first conditional evidence contract inspired by the supplied Edge
 // Stats architecture.  This module is intentionally computation-only: data
 // adapters, licensed providers and session calendars belong to producers.
@@ -67,15 +67,6 @@ function wilsonInterval(successes, trials, z = 1.959963984540054) {
     method: 'wilson-95',
     confidence: 0.95
   });
-}
-
-function quantile(values, probability) {
-  if (!values.length) return null;
-  const index = (values.length - 1) * probability;
-  const lower = Math.floor(index);
-  const upper = Math.ceil(index);
-  if (lower === upper) return values[lower];
-  return values[lower] + (values[upper] - values[lower]) * (index - lower);
 }
 
 function distribution(values = []) {
