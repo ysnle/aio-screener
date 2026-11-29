@@ -184,3 +184,37 @@ export function artifactCacheSnapshot(fetchFn) {
     evictions: store.evictions
   } : { resolved: 0, inFlight: 0, hits: 0, misses: 0, shared: 0, evictions: 0 });
 }
+
+// Keyed copies: one read per key for the owners that keep a validated copy beyond this cache (the shared artifacts on
+// root, the company stories and side files, the US listing index). Each repeated the same sequence: share a read
+// already running, wait out a back-off after a failure, stamp the load. The owner keeps its freshness rule, its
+// validation, where the value is stored and who hears that it arrived. They live in this module because every owner
+// already imports it, so the boot bundle gains no chunk (architecture/boot-budget.json).
+//
+//   slot                                  { loadedAt, failedAt, inFlight }, a plain object the owner keeps
+//   keyedSlot(slots, key)                 the slot for key in the owner's slot map, created empty
+//   keyedLoadBusy(slot, now, retryAfterMs)   a read is running, or the last failure is inside the back-off
+//   loadKeyed(slot, { read, accept, fallback, now, retryAfterMs, force })
+//     read()      starts the request and returns its promise; null when there is no transport
+//     accept(v)   validates and stores the payload, throwing to refuse it; its return value is the read's result
+//     fallback()  the result while backing off, without a transport, or after a failed or refused read
+//     force       skips the back-off (a read already running is still shared)
+const RETRY_AFTER_MS = 60 * 1000;
+
+export const keyedSlot = (slots, key) => (slots[key] ||= { loadedAt: 0, failedAt: 0, inFlight: null });
+
+export const keyedLoadBusy = (slot, now = Date.now(), retryAfterMs = RETRY_AFTER_MS) => !!slot.inFlight || now - slot.failedAt < retryAfterMs;
+
+export function loadKeyed(slot, { read, accept, fallback = () => null, now = Date.now(), retryAfterMs = RETRY_AFTER_MS, force = false }) {
+  if (slot.inFlight) return slot.inFlight;
+  const request = force || !keyedLoadBusy(slot, now, retryAfterMs) ? read() : null;
+  if (!request) return Promise.resolve(fallback());
+  return (slot.inFlight = request
+    .then((payload) => {
+      const result = accept(payload);
+      slot.loadedAt = Date.now();
+      return result;
+    })
+    .catch(() => { slot.failedAt = Date.now(); return fallback(); })
+    .finally(() => { slot.inFlight = null; }));
+}

@@ -7346,6 +7346,27 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     const { pearson } = await load('src/domain/shared/number.js');
     const { _pearsonCorr } = await load('src/domain/portfolio/return-stats.js');
     if (Math.abs(pearson([1, 2, 3], [2, 4, 7]) - 0.9934) > 1e-4 || pearson([1, 1, 1], [1, 2, 3]) !== null || pearson([1, 2], [1]) !== null || _pearsonCorr([1, 1], [1, 2]) !== 0) fail('v60.73 pearson: correlation, null for constant or mismatched input, legacy 0');
+    // v60.73: one keyed loader (artifact-cache.js loadKeyed) and one abort link (platform/http.js linkAbort).
+    {
+      const { keyedSlot, keyedLoadBusy, loadKeyed } = await load('src/data/artifact-cache.js');
+      const slots = {}; const slot = keyedSlot(slots, 'k');
+      if (slots.k !== slot || JSON.stringify(slot) !== '{"loadedAt":0,"failedAt":0,"inFlight":null}') fail('v60.73 keyedSlot creates an empty slot once');
+      let reads = 0, mode = 'ok', stored = null;
+      const opts = (x = {}) => ({ read: () => { reads += 1; return mode === 'none' ? null : Promise.resolve(mode === 'bad' ? { v: 0 } : { v: 1 }); },
+        accept: (p) => { if (!p.v) throw new Error('shape'); stored = p; return p.v; }, fallback: () => (stored ? 'kept' : 'empty'), ...x });
+      const [a, b] = await Promise.all([loadKeyed(slot, opts()), loadKeyed(slot, opts())]);
+      if (a !== 1 || b !== 1 || reads !== 1 || !slot.loadedAt || slot.inFlight !== null) fail('v60.73 concurrent keyed loads share one read');
+      mode = 'bad';
+      if (await loadKeyed(slot, opts()) !== 'kept' || reads !== 2 || !slot.failedAt) fail('v60.73 a refused payload stamps failedAt and resolves the fallback');
+      if (await loadKeyed(slot, opts()) !== 'kept' || reads !== 2 || !keyedLoadBusy(slot)) fail('v60.73 back-off holds the next read');
+      if (await loadKeyed(slot, opts({ now: Date.now() + 61_000 })) !== 'kept' || reads !== 3) fail('v60.73 back-off ends after retryAfterMs');
+      if (await loadKeyed(slot, opts({ force: true })) !== 'kept' || reads !== 4) fail('v60.73 force skips the back-off');
+      const { linkAbort } = await load('src/platform/http.js');
+      const caller = new AbortController(); const link = linkAbort(caller.signal, { timeoutMs: 10_000, relayReason: true, timeoutReason: 'timeout' });
+      caller.abort('user');
+      if (link.kind !== 'external' || link.signal.reason !== 'user') fail('v60.73 linkAbort relays the caller abort and its reason');
+      link.release();
+    }
     // v59.70 (data audit R1): no browser recompute — flat session ticks and a definition's own rsRatio/quadrant never
     // become a point; without a produced row the item has no coordinates (every 세부 업종 ETF once landed on one point).
     const { createThemesProvider } = await load('src/data/providers/themes.js');

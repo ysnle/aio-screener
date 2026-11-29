@@ -4,7 +4,7 @@
 // Exact symbol match only. The one rewrite is the documented class-share separator (BRK.B / BRK/B -> BRK-B,
 // the form the universe, quotes and SEC use). Company names are never resolved automatically; since v57.83 a
 // name search offers listing candidates for the reader to choose from (searchUsListingNames), nothing more.
-import { loadJsonArtifact, stableFetcher } from './artifact-cache.js';
+import { loadJsonArtifact, loadKeyed, stableFetcher } from './artifact-cache.js';
 import { artifactUrl } from './artifact-registry.js';
 
 export const US_LISTINGS_URL = artifactUrl('us-listings.json');
@@ -60,21 +60,22 @@ const state = { index: null, loadedAt: 0, failedAt: 0, inFlight: null };
 export async function loadUsListings({ fetch: fetchFn = null, force = false } = {}) {
   const now = Date.now();
   if (!force && state.index && now - state.loadedAt < MAX_AGE_MS) return state.index;
-  if (state.inFlight) return state.inFlight;
-  if (!force && !state.index && now - state.failedAt < RETRY_AFTER_FAILURE_MS) return null;
-  const transport = fetchFn || stableFetcher(globalThis);
-  if (!transport) return state.index;
-  state.inFlight = loadJsonArtifact(transport, US_LISTINGS_URL, { maxAgeMs: 0, force: true, maxBytes: MAX_BYTES, timeoutMs: 20_000 })
-    .then((payload) => {
+  return loadKeyed(state, {
+    now,
+    retryAfterMs: RETRY_AFTER_FAILURE_MS,
+    force: force || !!state.index, // the failure back-off guards an empty index only; a stale one is re-read at once
+    fallback: () => state.index,
+    read: () => {
+      const transport = fetchFn || stableFetcher(globalThis);
+      return transport ? loadJsonArtifact(transport, US_LISTINGS_URL, { maxAgeMs: 0, force: true, maxBytes: MAX_BYTES, timeoutMs: 20_000 }) : null;
+    },
+    accept: (payload) => {
       const index = indexUsListings(payload);
       if (!index) throw new Error('us-listings schema');
       state.index = index;
-      state.loadedAt = Date.now();
       return index;
-    })
-    .catch(() => { state.failedAt = Date.now(); return state.index; })
-    .finally(() => { state.inFlight = null; });
-  return state.inFlight;
+    }
+  });
 }
 
 /**
