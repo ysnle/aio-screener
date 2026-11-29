@@ -15,7 +15,6 @@ import { RRG_QUADRANT_WORDS, rrgQuadrantOf } from '../../../domain/themes/rrg.js
 import { benchmarkReturns, basisOf } from '../../components/theme-strength.js';
 import { renderNextSteps } from '../../components/page-flow.js';
 import { signedText, directionOf, finiteNumber as finite } from '../../../domain/shared/number.js';
-import { withTopicParticle } from '../../../domain/content/korean-particle.js';
 import { refreshSharedArtifact } from '../../../data/shared-artifacts.js';
 import { readRowNumber } from '../../../data/contracts/screener.js';
 import { requestConsensusEstimates, CONSENSUS_KEY } from '../../../data/consensus-estimates.js';
@@ -24,7 +23,7 @@ import { askRow } from '../../components/ask-row.js';
 import { dirColor, finiteOrNull, screenerRowMap } from './shared.js';
 import { shortSession, usCloseSession } from './rrg.js';
 import { EARNINGS_CALENDAR } from '../../../data/artifact-registry.js';
-import { themeDayMoveRead, themeSpreadRead, themeBreadthRead } from '../../../domain/themes/theme-day-read.js';
+import { themeDayMoveRead, themeSpreadRead, themeBreadthRead, themeBenchmarkRead } from '../../../domain/themes/theme-day-read.js';
 
 // The one-day readings' tones (src/domain/themes/theme-day-read.js) as the panel's text colours.
 const TONE_COLOR = Object.freeze({ muted: 'var(--color-text-secondary)', neutral: 'var(--color-text-secondary)', favorable: 'var(--color-text-success)', caution: 'var(--color-text-warning)' });
@@ -807,17 +806,7 @@ export function renderThemeDetailBenchmark({ documentRef, root, store, themeId =
   const marketPct = finite(detailQuote(detail, 'SPY')?.pct ?? root?._liveData?.SPY?.pct ?? root?._liveData?.SPY?.changePercent ?? spxClose);
   const benchmarkSymbol = selfCompare ? (marketPct != null ? 'SPY' : null) : ownSymbol;
   const benchmarkPct = selfCompare ? marketPct : ownPct;
-  if (selfCompare && benchmarkPct == null) {
-    body.textContent = `이 테마의 수익률은 대표 ETF ${ownSymbol} 자체라 같은 ETF와는 비교하지 않습니다. 시장(SPY) 등락이 확인되면 시장 대비로 비교합니다.`;
-  } else if (!benchmarkSymbol || themePct == null || benchmarkPct == null) {
-    body.textContent = '시세 대기 — 테마와 벤치마크의 등락률이 확인되면 비교합니다.';
-  } else {
-    const diff = themePct - benchmarkPct;
-    const direction = diff > 0.5 ? '상회' : diff < -0.5 ? '하회' : '유사';
-    const context = direction === '상회' ? '당일은 시장보다 강했습니다.' : direction === '하회' ? '당일은 시장보다 약했습니다.' : '당일 시장과 비슷했습니다.';
-    // v58.74 (text audit): one session is read as one session — "상대 모멘텀이 우세" claimed a trend from a day.
-    body.textContent = `${selfCompare ? `${withTopicParticle(`${ownSymbol}(테마 대표 ETF)`)} 당일 시장(SPY)보다 ` : `${benchmarkSymbol} 대비 `}${signedText(diff, 2, '%p')}(테마 ${signedText(themePct, 2, '%')}, ${selfCompare ? '시장' : '벤치마크'} ${signedText(benchmarkPct, 2, '%')}) — ${context}`;
-  }
+  body.textContent = themeBenchmarkRead({ ownSymbol, themePct, benchmarkSymbol, benchmarkPct, selfCompare });
   host.replaceChildren(heading, body);
   host.hidden = false;
 }

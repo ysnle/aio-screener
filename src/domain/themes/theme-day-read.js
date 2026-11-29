@@ -3,7 +3,8 @@
 // Each names only the one-day window it measured; momentum, flow, cause and structure claims need their own
 // evidence. The lines are this panel's own one-day bands (not published standards). They stay in this route-only module
 // rather than the boot-time RULES table because only the theme detail route reads them.
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, signedText } from '../shared/number.js';
+import { withTopicParticle } from '../content/korean-particle.js';
 
 export const THEME_DAY_LINES = Object.freeze({
   strongUpPct: 3, upPct: 1, flatPct: 1, downPct: 2, // move bands: +3 · +1 · symmetric flat (-1, +1) · -1 · -2
@@ -37,4 +38,18 @@ export function themeBreadthRead(breadthInput, basis = '') {
   if (breadth >= L.breadthBroadPct) return { tone: 'favorable', text: `상승 종목 ${breadth}%${basis}, 당일 가격 참여 폭 우수 — 관측된 당일 가격 참여이며 자금 유입·거래 주체의 증거가 아닙니다.` };
   if (breadth >= L.breadthMixedPct) return { tone: 'neutral', text: `상승 종목 ${breadth}%${basis}, 당일 가격 참여 폭 보통 — 일부 종목 중심인지 선별이 필요합니다.` };
   return { tone: 'caution', text: `상승 종목 ${breadth}%${basis}, 당일 가격 참여 폭 취약 — 관측된 당일 가격 참여이며 추세 단정이 아닙니다.` };
+}
+
+/**
+ * The theme against its benchmark on one session. When the theme's return is its own representative ETF the benchmark is
+ * the market (SPY), and without a SPY quote the comparison is skipped with the reason. One session is read as one
+ * session: no momentum or trend claim from a day.
+ */
+export function themeBenchmarkRead({ ownSymbol, themePct, benchmarkSymbol, benchmarkPct, selfCompare }) {
+  if (selfCompare && benchmarkPct == null) return `이 테마의 수익률은 대표 ETF ${ownSymbol} 자체라 같은 ETF와는 비교하지 않습니다. 시장(SPY) 등락이 확인되면 시장 대비로 비교합니다.`;
+  if (!benchmarkSymbol || themePct == null || benchmarkPct == null) return '시세 대기 — 테마와 벤치마크의 등락률이 확인되면 비교합니다.';
+  const diff = themePct - benchmarkPct;
+  const direction = diff > 0.5 ? '상회' : diff < -0.5 ? '하회' : '유사';
+  const context = direction === '상회' ? '당일은 시장보다 강했습니다.' : direction === '하회' ? '당일은 시장보다 약했습니다.' : '당일 시장과 비슷했습니다.';
+  return `${selfCompare ? `${withTopicParticle(`${ownSymbol}(테마 대표 ETF)`)} 당일 시장(SPY)보다 ` : `${benchmarkSymbol} 대비 `}${signedText(diff, 2, '%p')}(테마 ${signedText(themePct, 2, '%')}, ${selfCompare ? '시장' : '벤치마크'} ${signedText(benchmarkPct, 2, '%')}) — ${context}`;
 }

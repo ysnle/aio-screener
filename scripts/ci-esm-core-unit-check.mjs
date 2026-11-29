@@ -2043,7 +2043,15 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         }
         // v59.71 (quant review): the reverse DCF prices the close on the same row's split-adjusted count; the Sahm windows are
         // calendar months that tolerate one skipped release; sentiment ranks with the shared percentile convention.
-        const { reverseDcfInputs } = await load('src/domain/fundamental/analysis-read.js');
+        const { reverseDcfInputs, reverseDcfAnchor, impliedGrowthAnchorText, rdChangeText } = await load('src/domain/fundamental/analysis-read.js');
+        // v60.73: the anchor and the R&D reading are the domain's (the card only places them).
+        const anchorFacts = reverseDcfAnchor([{ periodEnd: '2021-12-31', revenue: 100 }, { periodEnd: '2022-12-31', revenue: 120 }, { periodEnd: '2023-12-31', revenue: 150 }, { periodEnd: '2024-12-31', revenue: 180 }], 6);
+        if (anchorFacts.spanYears !== 3 || Math.abs(anchorFacts.fcfMargin - 6 / 180) > 1e-12 || !/낮은 가정/.test(impliedGrowthAnchorText({ state: 'ready', growth: 0.1 }, anchorFacts)) || impliedGrowthAnchorText({ state: 'invalid' }, anchorFacts) !== '') fail('v60.73 reverse-DCF anchor: span, margin, lower-than-revenue sentence, empty unless solved');
+        const { themeBenchmarkRead } = await load('src/domain/themes/theme-day-read.js');
+        if (!/^SMH\(테마 대표 ETF\)는 당일 시장\(SPY\)보다 \+1\.00%p.*강했습니다/.test(themeBenchmarkRead({ ownSymbol: 'SMH', themePct: 2, benchmarkSymbol: 'SPY', benchmarkPct: 1, selfCompare: true }))
+          || !/비교하지 않습니다/.test(themeBenchmarkRead({ ownSymbol: 'SMH', themePct: 2, benchmarkSymbol: null, benchmarkPct: null, selfCompare: true }))
+          || !/비슷했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 1.2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))) fail('v60.73 theme benchmark read: self-compare moves to SPY, skips without SPY, ±0.5%p is 비슷');
+        if (!/매출이 연구개발비보다 더 빨리 늘어난/.test(rdChangeText({ first: { label: 'FY21', ratio: 0.1, rd: 10 }, latest: { label: 'FY24', ratio: 0.08, rd: 14 }, deltaPp: -2 }))) fail('v60.73 R&D reading: a falling ratio with rising spend is revenue outgrowing it');
         const dcfNow = Date.parse('2026-11-07T00:00:00Z');
         const dcfArgs = { history: [{ periodEnd: '2026-06-30', operatingCashFlow: 5e9, capex: 1e9 }], fundamentals: { sharesOutstanding: 100e6, sharesObservedAt: '2026-08-01', observedAt: '2026-06-30' }, nowMs: dcfNow };
         const splitDcf = reverseDcfInputs({ ...dcfArgs, close: { value: 50, date: '2026-11-06', shares: 800e6 } });

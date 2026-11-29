@@ -1,7 +1,7 @@
 // v58.55 (개편 v2 3d/5g): the analysis cards v58.53 left out — 듀폰 분해 and 역 DCF on 종목 요약, R&D 비율 on 재무 공시.
 // Readings come from src/domain/fundamental/analysis-read.js; this file only draws them. A card whose inputs are not yet
 // collected says "수집 대기 · 다음 SEC 갱신 후 표시"; a filer that does not tag an item says so — never a zero.
-import { buildDupontRead, buildRdRead, impliedGrowth, dcfValue, reverseDcfInputs, reverseDcfAssumptions, REVERSE_DCF_DEFAULTS, buildTrailingYearRead, buildEarningsSchedule, buildSurpriseRead, buildMarginCashRead, buildThemePeers, RETURNED_LABEL } from '../../domain/fundamental/analysis-read.js';
+import { buildDupontRead, buildRdRead, impliedGrowth, impliedGrowthSentence, impliedGrowthAnchorText, reverseDcfAnchor, rdChangeText, dcfValue, reverseDcfInputs, reverseDcfAssumptions, REVERSE_DCF_DEFAULTS, buildTrailingYearRead, buildEarningsSchedule, buildSurpriseRead, buildMarginCashRead, buildThemePeers, RETURNED_LABEL } from '../../domain/fundamental/analysis-read.js';
 import { formatUsdShort, reconcileFiscalHistory, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { fiscalYearShortLabel, quarterLabel } from '../../domain/fundamental/period.js';
 import { el } from './dom.js';
@@ -10,7 +10,6 @@ import { debtLabel } from '../../domain/fundamental/sec-earnings.js';
 import { peMultipleText } from '../../domain/fundamental/consensus-read.js';
 import { kindFold } from './indicator-face.js';
 import { signedText, median as medianOf } from '../../domain/shared/number.js';
-import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { peerBasisText } from '../../domain/fundamental/stock-lens.js';
@@ -112,18 +111,6 @@ export function dupontCard(doc, history, { financial = false, fundamentals = nul
 // ── 역 DCF (calculator) ──────────────────────────────────────────────────────────────────────────────────────────────
 const RANGE = Object.freeze({ discountRate: { min: 6, max: 14, step: 0.5 }, terminalGrowth: { min: 0, max: 4, step: 0.5 } });
 
-export function growthSentence(result, years = 10) {
-  if (result.state === 'ready') {
-    const g = result.growth;
-    return g >= 0
-      ? `이 가정에서 지금 시가총액을 설명하려면 잉여현금흐름이 앞으로 ${years}년간 연 ${pct(g)}씩 늘어야 합니다.`
-      : `이 가정에서는 잉여현금흐름이 앞으로 ${years}년간 연 ${pct(Math.abs(g))}씩 줄어드는 경로로도 지금 시가총액이 설명됩니다.`;
-  }
-  if (result.state === 'above-range') return `이 가정에서는 연 ${pct(result.bound, 0)}를 넘는 성장이 필요해 계산 범위를 벗어납니다.`;
-  if (result.state === 'below-range') return `이 가정에서는 잉여현금흐름이 연 ${pct(Math.abs(result.bound), 0)}보다 빠르게 줄어도 지금 시가총액이 설명돼 계산 범위를 벗어납니다.`;
-  if (result.state === 'rate-below-terminal') return '할인율이 영구 성장률보다 커야 계산됩니다.';
-  return '계산할 수 없습니다.';
-}
 
 export function reverseDcfCard(doc, root, { history, fundamentals, close, financial = false, symbol = '' }) {
   const inputs = reverseDcfInputs({ history, fundamentals, close, financial });
@@ -144,13 +131,8 @@ export function reverseDcfCard(doc, root, { history, fundamentals, close, financ
   const resultValue = el(doc, 'b', '', 'v2-rdcf-result__value');
   const resultText = el(doc, 'p', '', 'v2-rdcf-result__text');
   const sensitivity = el(doc, 'p', '', 'v2-rdcf-result__sens');
-  // v58.74 (text audit 종목 C1): the implied rate needs an anchor — the company's own revenue pace over the filed years, and
-  // whether a thin free-cash-flow margin makes margin gains (not growth) the price's premise.
   const anchor = el(doc, 'p', '', 'v2-rdcf-result__anchor');
-  const filed = (Array.isArray(history) ? history : []).filter((row) => Number(row?.revenue) > 0 && hasLeadingIsoDay(String(row?.periodEnd || ''))).sort((a, b) => String(a.periodEnd).localeCompare(String(b.periodEnd)));
-  const spanYears = filed.length >= 3 ? Math.round((Date.parse(filed.at(-1).periodEnd) - Date.parse(filed[0].periodEnd)) / (365.25 * 86400000)) : 0;
-  const revenueCagr = spanYears >= 2 ? (filed.at(-1).revenue / filed[0].revenue) ** (1 / spanYears) - 1 : null;
-  const fcfMargin = filed.length ? inputs.fcf / filed.at(-1).revenue : null;
+  const anchorFacts = reverseDcfAnchor(history, inputs.fcf);
   result.append(resultName, resultValue, resultText, anchor, sensitivity);
   const controls = el(doc, 'div', null, 'v2-rdcf-controls');
   const outputs = {};
@@ -188,11 +170,8 @@ export function reverseDcfCard(doc, root, { history, fundamentals, close, financ
     const solved = impliedGrowth({ fcf: inputs.fcf, marketValue: inputs.marketValue, discountRate: r, terminalGrowth: gT });
     card.dataset.result = solved.state;
     resultValue.textContent = solved.state === 'ready' ? `연 ${signedPct(solved.growth)}` : solved.state === 'above-range' ? `연 +${pct(solved.bound, 0)} 초과` : solved.state === 'below-range' ? `연 -${pct(Math.abs(solved.bound), 0)} 미만` : '—';
-    resultText.textContent = growthSentence(solved);
-    anchor.textContent = solved.state !== 'ready' ? '' : [
-      revenueCagr != null ? `이 성장률은 지난 ${spanYears}년 매출 연평균 ${signedPct(revenueCagr)}보다 ${Math.abs(solved.growth - revenueCagr) < 0.01 ? '비슷한' : solved.growth < revenueCagr ? '낮은' : '높은'} 가정입니다(현금흐름 성장률과 매출 성장률을 나란히 놓은 참고 비교).` : '',
-      fcfMargin != null && fcfMargin < 0.05 ? `잉여현금흐름이 매출의 ${pct(fcfMargin)}라, 성장률보다 마진 개선이 가격의 전제입니다.` : ''
-    ].filter(Boolean).join(' ');
+    resultText.textContent = impliedGrowthSentence(solved);
+    anchor.textContent = impliedGrowthAnchorText(solved, anchorFacts);
     const higher = r + 0.005 > gT ? impliedGrowth({ fcf: inputs.fcf, marketValue: inputs.marketValue, discountRate: r + 0.005, terminalGrowth: gT }) : null;
     sensitivity.textContent = solved.state === 'ready' && higher?.state === 'ready'
       ? `할인율을 0.5%p 높이면 필요한 성장률은 연 ${signedPct(higher.growth)} — 먼 미래 현금의 비중이 클수록 할인율 변화에 민감합니다.`
@@ -214,15 +193,6 @@ export function reverseDcfCard(doc, root, { history, fundamentals, close, financ
 }
 
 // ── R&D 비율 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-function rdNowText(read) {
-  const generic = '막대는 공시된 회계연도별 R&D ÷ 매출입니다. 비율이 오르면 매출보다 투자가 빨리 늘었거나 매출이 줄었다는 뜻이라 매출 흐름과 함께 봅니다.';
-  const { first, latest, deltaPp } = read;
-  if (deltaPp == null || !(first?.rd > 0) || !(latest?.rd > 0) || Math.abs(deltaPp) < 0.5) return generic;
-  const rdUp = latest.rd > first.rd;
-  const why = deltaPp < 0 ? (rdUp ? '매출이 연구개발비보다 더 빨리 늘어난 결과입니다' : '연구개발비 자체를 줄인 결과입니다')
-    : (rdUp ? '연구개발비가 매출보다 빨리 늘어난 결과입니다' : '매출이 연구개발비보다 더 많이 줄어든 결과입니다');
-  return `비율은 ${first.label} ${pct(first.ratio)}에서 ${latest.label} ${pct(latest.ratio)}로 ${deltaPp < 0 ? '낮아졌지만' : '높아졌고'} 연구개발비는 ${formatUsdShort(first.rd)}에서 ${formatUsdShort(latest.rd)}로 ${rdUp ? '늘었습니다' : '줄었습니다'} — ${why}. 막대는 회계연도별 R&D ÷ 매출입니다.`;
-}
 
 export function rdCard(doc, history) {
   const read = buildRdRead(history);
@@ -254,7 +224,7 @@ export function rdCard(doc, history) {
   card.append(disclosure(doc, 'R&D 비율의 원리와 한계', [
     ['원리', '연구개발비는 회계상 비용으로 바로 처리되지만 성격은 미래 매출을 위한 투자에 가깝습니다. 매출 대비 비율이 높고 꾸준한 기업은 장부 이익이 실제 경제적 이익보다 낮게 잡히는 경향이 있습니다.'],
     // v58.74 (text audit 종목 C3): the reading says which side moved the ratio — R&D itself, or revenue.
-    ['지금 읽기', rdNowText(read)],
+    ['지금 읽기', rdChangeText(read)],
     ['한계, 함께 볼 것', '업종마다 정상 수준이 크게 다릅니다(소프트웨어·제약은 높고 유통·금융은 거의 없음). 인수한 연구개발(IPR&D)이 섞인 해는 10-K 원문에서 확인합니다.']
   ]));
   card.append(el(doc, 'p', '근거, Lev·Sougiannis(1996) R&D 자본화와 수익률, 데이터, 미국 증권거래위원회 연간 공시(10-K)', 'sx-evidence'));

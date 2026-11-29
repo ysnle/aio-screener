@@ -2,7 +2,7 @@
 // the Sloan (1996) accrual ratio and a reverse DCF calculator. Pure: the parsed SEC fiscal history (sec-fiscal-history.json,
 // newest last) and the screener/SEC facts in, plain reading objects out. Nothing here is a score or a verdict; a missing
 // input returns a state ('pending' = not yet collected, 'unreported' = the filer does not tag it) instead of a number.
-import { surprisePct } from '../shared/number.js';
+import { surprisePct, signedText } from '../shared/number.js';
 import { dataStateText } from '../content/data-state.js';
 import { finiteFact as finite, isPriorAnnualPeriod, FUNDAMENTAL_MAX_PERIOD_AGE_DAYS, fiscalYearLabel, secQuarterLabel } from './period.js';
 import { hasFinalConsonant, withTopicParticle } from '../content/korean-particle.js';
@@ -10,7 +10,8 @@ import { FUNDAMENTAL_BASIS, trailingRowFundamentals } from './trailing-year.js';
 import { fiscalMetrics as fiscalMetricsOf } from './peer-read.js';
 import { countOpenSessionsBetween, dateInTimezone } from '../market/session/market-calendar.js';
 import { consensusView, CONSENSUS_PRICE_MAX_AGE_DAYS } from './consensus-read.js';
-import { isIsoDay } from '../shared/session-date.js';
+import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
+import { formatUsdShort } from './fiscal-read.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 
 const subject = (word) => `${word}${hasFinalConsonant(word) ? '이' : '가'}`;
@@ -34,6 +35,8 @@ export function assetChainState(history) {
 // The shared 52/53-week rule — LDOS's year ended 2026-01-02 is its FY2025, as the
 // company summary beside these cards already says.
 const fyLabel = (periodEnd) => fiscalYearLabel(periodEnd) || '연간 공시';
+const pct = (value, digits = 1) => `${(value * 100).toFixed(digits)}%`;
+const signedPct = (value, digits = 1) => signedText(value * 100, digits, '%');
 
 // Average of this year-end and the prior fiscal year-end when both exist, else null.
 function averageOf(rows, index, field) {
@@ -198,6 +201,50 @@ export function impliedGrowth({ fcf, marketValue, discountRate, terminalGrowth, 
   }
   return { state: 'ready', growth: (low + high) / 2, ...under };
 }
+
+// The implied rate needs an anchor: the company's own revenue pace over the filed years, and whether a thin
+// free-cash-flow margin makes margin gains (not growth) the price's premise.
+/** { spanYears, revenueCagr, fcfMargin } from the filed annual rows and the solved-for FCF. */
+export function reverseDcfAnchor(history, fcf) {
+  const filed = (Array.isArray(history) ? history : []).filter((row) => Number(row?.revenue) > 0 && hasLeadingIsoDay(String(row?.periodEnd || ''))).sort((a, b) => String(a.periodEnd).localeCompare(String(b.periodEnd)));
+  const spanYears = filed.length >= 3 ? Math.round((Date.parse(filed.at(-1).periodEnd) - Date.parse(filed[0].periodEnd)) / (365.25 * 86400000)) : 0;
+  const revenueCagr = spanYears >= 2 ? (filed.at(-1).revenue / filed[0].revenue) ** (1 / spanYears) - 1 : null;
+  const fcfMargin = filed.length ? fcf / filed.at(-1).revenue : null;
+  return { spanYears, revenueCagr, fcfMargin };
+}
+
+/** The anchor sentence beside a solved rate (empty unless solved). */
+export function impliedGrowthAnchorText(solved, { spanYears, revenueCagr, fcfMargin } = {}) {
+  return solved?.state !== 'ready' ? '' : [
+    revenueCagr != null ? `이 성장률은 지난 ${spanYears}년 매출 연평균 ${signedPct(revenueCagr)}보다 ${Math.abs(solved.growth - revenueCagr) < 0.01 ? '비슷한' : solved.growth < revenueCagr ? '낮은' : '높은'} 가정입니다(현금흐름 성장률과 매출 성장률을 나란히 놓은 참고 비교).` : '',
+    fcfMargin != null && fcfMargin < 0.05 ? `잉여현금흐름이 매출의 ${pct(fcfMargin)}라, 성장률보다 마진 개선이 가격의 전제입니다.` : ''
+  ].filter(Boolean).join(' ');
+}
+
+export function impliedGrowthSentence(result, years = 10) {
+  if (result.state === 'ready') {
+    const g = result.growth;
+    return g >= 0
+      ? `이 가정에서 지금 시가총액을 설명하려면 잉여현금흐름이 앞으로 ${years}년간 연 ${pct(g)}씩 늘어야 합니다.`
+      : `이 가정에서는 잉여현금흐름이 앞으로 ${years}년간 연 ${pct(Math.abs(g))}씩 줄어드는 경로로도 지금 시가총액이 설명됩니다.`;
+  }
+  if (result.state === 'above-range') return `이 가정에서는 연 ${pct(result.bound, 0)}를 넘는 성장이 필요해 계산 범위를 벗어납니다.`;
+  if (result.state === 'below-range') return `이 가정에서는 잉여현금흐름이 연 ${pct(Math.abs(result.bound), 0)}보다 빠르게 줄어도 지금 시가총액이 설명돼 계산 범위를 벗어납니다.`;
+  if (result.state === 'rate-below-terminal') return '할인율이 영구 성장률보다 커야 계산됩니다.';
+  return '계산할 수 없습니다.';
+}
+
+// ── R&D 비율: why the ratio moved (spend vs revenue) ──
+export function rdChangeText(read) {
+  const generic = '막대는 공시된 회계연도별 R&D ÷ 매출입니다. 비율이 오르면 매출보다 투자가 빨리 늘었거나 매출이 줄었다는 뜻이라 매출 흐름과 함께 봅니다.';
+  const { first, latest, deltaPp } = read;
+  if (deltaPp == null || !(first?.rd > 0) || !(latest?.rd > 0) || Math.abs(deltaPp) < 0.5) return generic;
+  const rdUp = latest.rd > first.rd;
+  const why = deltaPp < 0 ? (rdUp ? '매출이 연구개발비보다 더 빨리 늘어난 결과입니다' : '연구개발비 자체를 줄인 결과입니다')
+    : (rdUp ? '연구개발비가 매출보다 빨리 늘어난 결과입니다' : '매출이 연구개발비보다 더 많이 줄어든 결과입니다');
+  return `비율은 ${first.label} ${pct(first.ratio)}에서 ${latest.label} ${pct(latest.ratio)}로 ${deltaPp < 0 ? '낮아졌지만' : '높아졌고'} 연구개발비는 ${formatUsdShort(first.rd)}에서 ${formatUsdShort(latest.rd)}로 ${rdUp ? '늘었습니다' : '줄었습니다'} — ${why}. 막대는 회계연도별 R&D ÷ 매출입니다.`;
+}
+
 
 // Inputs from real records only: the latest fiscal year's FCF (operating cash flow − capital spending), the SEC share
 // count and a dated completed close. Each missing piece is named; FCF ≤ 0 is not solved (no growth rate makes a negative
