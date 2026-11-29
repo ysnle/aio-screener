@@ -24,7 +24,8 @@ import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { readRowNumber } from '../src/data/contracts/screener.js';
 import { THEME_STATES } from '../src/domain/scenarios/analogs.js';
 import { signedText } from '../src/domain/shared/number.js';
-import { classicLiteral, loadThemeMaps } from './build-scenario-state.mjs';
+import { loadThemeMaps } from './build-scenario-state.mjs';
+import { readKrStockDb, readRrgSectors, readRrgSubsectors } from './lib/classic-registries.mjs';
 import { runSections } from './lib/gate-sections.mjs';
 
 const checks = [];
@@ -226,12 +227,12 @@ const themeMaps = loadThemeMaps();
 const marketData = readData('data.json');
 const flowItems = normalizeThemes(createThemesProvider({
   readRotationHistory: () => marketData?.rotationHistory || null,
-  readDefinitions: () => ({ sectors: classicLiteral('js/aio-pages.js', 'var RRG_SECTORS = [', '\n];'), subsectors: classicLiteral('js/aio-pages.js', 'var RRG_SUBSECTORS = [', '\n];'), themes: themeMaps.usThemes }),
+  readDefinitions: () => ({ sectors: readRrgSectors(), subsectors: readRrgSubsectors(), themes: themeMaps.usThemes }),
   readScreenerRows: () => rows, now: () => asOfMs
 }).readCurrent()).items;
 const flowRoot = {
   _aioHistory: readHistoryRows(readData('history.json')), _aioMacroHistory: readData('macro-history.json'), _aioServerMacro: marketData?.macro || null, DATA_SNAPSHOT: {},
-  THEME_MAP: themeMaps.usThemes, KR_THEME_MAP: themeMaps.krThemeMap, KR_STOCK_DB: classicLiteral('js/aio-kr-data.js', 'var KR_STOCK_DB = {', '\n};') || {},
+  THEME_MAP: themeMaps.usThemes, KR_THEME_MAP: themeMaps.krThemeMap, KR_STOCK_DB: readKrStockDb(),
   _serverDataMeta: { rotationHistory: marketData?.rotationHistory || null },
   [SCENARIO_OUTCOMES.key]: readData('scenario-outcomes.json'), [SCENARIO_STATE.key]: readData('scenario-state.json')
 };

@@ -12,10 +12,10 @@ import { koreaSessionLink } from '../../domain/market/korea/korea-session-link.j
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { themePlaybookForRoot } from '../components/theme-playbook.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
-import { applyLegacyThemeDetailAddress, takePendingThemeDetail } from '../navigation/theme-detail.js';
+import { applyLegacyThemeDetailAddress, selectThemeDetail, takePendingThemeDetail } from '../navigation/theme-detail.js';
 import { renderRRGStatus, renderRRGCanvas, syncVerdictView } from './themes/rrg.js';
 import { renderThemeDaySplits, renderKrThemeArtifact, krDetailPanelOf, syncKrLiveBlocks, renderKrCloseDetail, renderThemePerformanceBars, themeDetailDeepLink, renderThemes } from './themes/sectors.js';
-import { themeCriteriaSummary, renderThemeDetailTeach, renderThemeDetailSummary, renderThemeDetailComposition, renderThemeDetailLeaders, renderThemeDetailTemperature, renderThemeDetailSpread, renderThemeDetailBreadthHealth, renderThemeDetailSubthemeGap, renderThemeDetailBenchmark, syncThemeDetailDayFold, renderThemeDetailInsights } from './themes/detail.js';
+import { themeCriteriaSummary, renderThemeDetailTeach, renderThemeDetailSummary, renderThemeDetailComposition, renderThemeDetailLeaders, renderThemeDetailTemperature, renderThemeDetailSpread, renderThemeDetailBreadthHealth, renderThemeDetailSubthemeGap, renderThemeDetailBenchmark, syncThemeDetailDayFold } from './themes/detail.js';
 
 export { themeDayLine } from './themes/detail.js';
 
@@ -43,7 +43,7 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         const rrgCanvasHost = documentRef.getElementById('rrg-canvas');
          const performanceBarsHost = documentRef.getElementById('sector-perf-bars');
          const detailPanel = documentRef.getElementById('theme-detail-panel');
-        // Every native host in the panel (the summary, composition, the day hosts, insights and the closing links) empties
+        // Every native host in the panel (the summary, composition, the day hosts and the closing links) empties
         // and hides on close and on unmount.
         const clearDetailHosts = () => {
           for (const node of detailPanel?.querySelectorAll?.('[data-aio-theme-detail-surface], #theme-detail-native-next') || []) { node.replaceChildren(); node.hidden = true; }
@@ -51,7 +51,7 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
          const requestThemeDetail = (themeId) => {
            const id = String(themeId || '').trim();
            if (!id) return;
-           root._currentThemeId = id;
+           selectThemeDetail(root, id);
            if (typeof root.showThemeDetail === 'function') {
              root.showThemeDetail(id);
              return;
@@ -99,7 +99,6 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
           renderThemeDetailBreadthHealth({ documentRef, root, store });
           renderThemeDetailSubthemeGap({ documentRef, root, store });
           renderThemeDetailBenchmark({ documentRef, root, store });
-          renderThemeDetailInsights({ documentRef, root, store });
           syncThemeDetailDayFold(documentRef, store);
           renderThemeDetailTeach({ documentRef, root, store }); // v58.75 (persona review, A-3·4·6)
         };

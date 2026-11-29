@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 
 const BOOT_SCRIPTS = ['js/aio-core.js', 'js/aio-data.js'];
 const STAYING = new Set([
-  'collectCritical10MarketContentInventory', 'getAIRetrievalAudit',
+  'collectCritical10MarketContentInventory',
   'getChatAnswerFreshnessAudit',
   'getDataFreshnessAudit', 'getDataQualityIssueAudit', 'getDeploymentGateAudit', 'getEvidenceStoreAudit',
   'getHardcodedQuoteFallbackAudit', 'getMacroReleaseStaleAudit',

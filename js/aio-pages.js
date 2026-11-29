@@ -592,6 +592,13 @@ function _themeFinitePct(v) {
 }
 // _themeFmtPct / _themeSafeFixed served only the retired sub-theme deep analysis.
 
+// The open theme's one writer is selectThemeDetail (src/ui/navigation/theme-detail.js), installed as
+// window._aioSelectThemeDetail; before the modules have loaded the key is set here.
+function _aioSelectThemeId(themeId) {
+  if (typeof window._aioSelectThemeDetail === 'function') window._aioSelectThemeDetail(themeId);
+  else window._currentThemeId = themeId;
+}
+
 function showThemeDetail(themeId) {
   var idx = THEME_INDEX[themeId];
   if (idx === undefined) return;
@@ -603,7 +610,7 @@ function showThemeDetail(themeId) {
   // detail surface is mounted only on the themes page. Preserve the user's
   // selection and route to the owning surface instead of silently no-oping.
   if (!container || !themesPageActive) {
-    window._currentThemeId = themeId;
+    _aioSelectThemeId(themeId);
     window._aioOpenThemeDetailOnThemes = themeId;
     if (typeof window.showPage === 'function') window.showPage('theme-detail');
     return;
@@ -611,7 +618,7 @@ function showThemeDetail(themeId) {
   // The themes page can be active before its native module mounts the detail listeners; an
   // aio:themeDetailShown fired then was lost and the panel stayed hidden. Leave the id for the mount to open.
   if (container.dataset.aioThemeDetailPanelRenderer !== 'native') {
-    window._currentThemeId = themeId;
+    _aioSelectThemeId(themeId);
     window._aioOpenThemeDetailOnThemes = themeId;
     return;
   }
@@ -627,7 +634,7 @@ function showThemeDetail(themeId) {
 
   // All visible theme-detail content is owned by the native child surfaces.
   legacyContainer.replaceChildren();
-  window._currentThemeId = themeId;
+  _aioSelectThemeId(themeId);
   try {
     document.dispatchEvent(new CustomEvent('aio:themeDetailShown', { detail: {
       themeId: themeId,

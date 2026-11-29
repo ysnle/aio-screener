@@ -36,16 +36,6 @@ function normalizeThemeDetail(detail) {
         closeBased: quote?.closeBased === true
       })]))
     : {};
-  const rawInsight = detail.insight && typeof detail.insight === 'object' ? detail.insight : {};
-  const insight = Object.freeze({
-    macro: String(rawInsight.macro || '').trim(),
-    paradox: String(rawInsight.paradox || '').trim(),
-    chainEffect: String(rawInsight.chainEffect || '').trim(),
-    sentiment: String(rawInsight.sentiment || '').trim(),
-    breakSignals: Object.freeze(Array.isArray(rawInsight.breakSignals)
-      ? rawInsight.breakSignals.map((value) => String(value || '').trim()).filter(Boolean)
-      : [])
-  });
   return Object.freeze({
     id: String(detail.id || '').trim(),
     label: String(detail.label || detail.nameKr || detail.id || 'Theme'),
@@ -68,7 +58,6 @@ function normalizeThemeDetail(detail) {
     leaders: Object.freeze(leaders),
     leaderHighlight: Object.freeze(leaderHighlight),
     quotes: Object.freeze(quotes),
-    insight,
     subThemes: Object.freeze(subThemes.map((sub) => Object.freeze(sub)))
   });
 }

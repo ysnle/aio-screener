@@ -2,6 +2,7 @@ import {
   MARKET_TIME_VERSION,
   currentCalendarContext
 } from '../../domain/market/session/market-calendar.js';
+import { krxSessionPhase, usSessionPhase } from '../../domain/market/session/session-phase.js';
 
 export {
   US_REGULAR_CALENDAR_2026,
@@ -105,10 +106,7 @@ export function resolveMarketSessionSchedule({ market = 'US', now = new Date(), 
   const state = root?.AIO?.marketSession || root?.AIO?.marketState?.sessionEvidence;
   const stateNormalized = normalize(state);
   if (stateNormalized) return stateNormalized;
-  const getter = calendar.calendarKey === 'KRX' ? root?._getKrxSession : root?._getUsSession;
-  if (typeof getter !== 'function') return null;
-  let raw = null;
-  try { raw = getter.call(root); } catch (_) { return null; }
+  const raw = calendar.calendarKey === 'KRX' ? krxSessionPhase(nowMs) : usSessionPhase(nowMs);
   const status = raw === 'after' ? 'post' : raw === 'futures_only' ? 'closed' : raw;
   if (!['open', 'closed', 'pre', 'post'].includes(status)) return null;
   return {

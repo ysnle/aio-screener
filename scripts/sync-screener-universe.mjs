@@ -3,14 +3,8 @@
 // (public-data/screener-universe.json) so scripts/fetch-data.mjs's getScreenerSymbols() can
 // read it directly instead of regex-scraping js/aio-data.js's source text.
 //
-// 왜 정규식이 아니라 실제 JS 평가인가: 이전 서버측 추출은
-//   /\bsym:\s*'([A-Z0-9.\-]+)'/g  +  src.indexOf('\n];', a)
-// 두 가지 정규식/문자열 탐색에 의존했다. sym 필드 자체는 안전(영숫자/점/대시만)하지만
-// 배열 끝 탐지("\n];")는 취약하다 — 배열 내부에 그 정확한 바이트열이 나타나면(예: 코멘트,
-// 중첩 구조) 조기 종료된다. 이 스크립트는 대신 괄호 depth를 실제로 추적해 배열 리터럴의
-// 진짜 끝을 찾고, 찾은 텍스트를 `new Function('return ' + slice)()`로 실제 평가한다 —
-// memo 필드의 자유 텍스트(따옴표/쉼표/콜론 포함 가능)를 정규식으로 필드별 추출하는 것보다
-// 훨씬 견고하다(정확히 JS 엔진이 파싱하는 것과 동일).
+// SCREENER_DB와 SCREENER_DB_META는 scripts/lib/classic-registries.mjs가 읽는다: 선언을 찾아 짝 괄호까지
+// 자르고(문자열·주석 건너뜀) 리터럴만 vm에서 평가하며, 선언이 없거나 비면 표 이름과 함께 실패한다.
 //
 // 사용법:
 //   node scripts/sync-screener-universe.mjs         — 동기화 실행 + 파일 갱신
@@ -26,42 +20,16 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readScreenerDb, readScreenerDbMeta } from './lib/classic-registries.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dir, '..');
-const SRC = resolve(ROOT, 'js/aio-data.js');
 const OUT = resolve(ROOT, 'public-data/screener-universe.json');
 
-// 소스 안에서 `varName = <literal>;` 리터럴을 괄호 depth 추적으로 정확히 슬라이싱해 평가한다.
-// openCh/closeCh 쌍 depth가 0으로 돌아오는 지점을 문자열/이스케이프를 인식하며 찾는다.
-function extractLiteral(src, declPattern, openCh, closeCh) {
-  const m = declPattern.exec(src);
-  if (!m) throw new Error(`선언부 미발견: ${declPattern}`);
-  const declEnd = m.index + m[0].length;
-  const openIdx = src.indexOf(openCh, declEnd);
-  if (openIdx < 0) throw new Error(`여는 괄호(${openCh}) 미발견`);
-  let depth = 0, inStr = null, i = openIdx;
-  for (; i < src.length; i++) {
-    const c = src[i];
-    if (inStr) {
-      if (c === '\\') { i++; continue; }
-      if (c === inStr) inStr = null;
-      continue;
-    }
-    if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
-    if (c === openCh) depth++;
-    else if (c === closeCh) { depth--; if (depth === 0) break; }
-  }
-  if (depth !== 0) throw new Error(`괄호 불균형(${openCh}/${closeCh}) — depth=${depth}`);
-  const literalText = src.slice(openIdx, i + 1);
-  // eslint-disable-next-line no-new-func
-  return new Function(`'use strict'; return (${literalText});`)();
-}
-
 async function build() {
-  const src = await readFile(SRC, 'utf8');
-  const meta = extractLiteral(src, /var\s+SCREENER_DB_META\s*=\s*/g, '{', '}');
-  const universe = extractLiteral(src, /var\s+SCREENER_DB\s*=\s*/g, '[', ']');
+  // The source literals come from the shared classic-table reader (scripts/lib/classic-registries.mjs).
+  const meta = readScreenerDbMeta({ rootDir: ROOT });
+  const universe = readScreenerDb({ rootDir: ROOT });
   if (!Array.isArray(universe) || universe.length < 100) {
     throw new Error(`universe 배열이 비정상적으로 작음: ${Array.isArray(universe) ? universe.length : typeof universe}건 (최소 100건 기대)`);
   }

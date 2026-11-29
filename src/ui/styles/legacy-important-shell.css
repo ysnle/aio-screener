@@ -20,7 +20,6 @@
 [hidden]:not([hidden="until-found"]) { display:none !important; }
 .page #home-kpi-strip > .is-interactive:not(:has(~ .is-interactive:not([hidden]))) { border-right: 0 !important; }
 .insight-box { display: none !important; }
-.tg-feed-more { display: none !important; }
 .nav-item .en { display: none !important; }
 #page-breadth canvas[id^="bp-"] { height:var(--chart-h-sm)!important; }
 #home-score-hero[data-state="blocked"] { padding:10px 0!important; gap:14px!important; }
@@ -60,8 +59,6 @@ canvas { max-width:100% !important; background:#fff !important; }
 body.aio-dev-mode .aio-audit-widget { display:block !important; }
 .nav-item { border-radius: var(--radius-element) !important; }
 @media (hover: hover) { .nav-item:not(.active):hover { background: rgba(var(--ink-rgb),0.05) !important; } }
-.tg-live-feed { border-radius: var(--radius-element) !important; border-color: rgba(var(--ink-rgb),0.13) !important; background: transparent !important; box-shadow: none !important; }
-.tg-live-feed-hd { background: rgba(var(--ink-rgb),0.025) !important; border-bottom-color: rgba(var(--ink-rgb),0.08) !important; }
 .aio-source-badge { border-radius: var(--radius-full) !important; letter-spacing: 0 !important; }
 .aio-ai-context-btn { border-radius: var(--radius-element) !important; color: var(--color-accent) !important; }
 .aio-public-readiness { display: none !important; }

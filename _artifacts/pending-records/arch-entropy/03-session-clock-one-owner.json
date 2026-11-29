@@ -1,0 +1,16 @@
+{
+  "note": "장중·장전·장후 판정과 휴장일 표는 시장 달력 모듈 한 곳",
+  "p": {
+    "title": "한국·미국 밖 시간대의 브라우저에서 한국 장 상태가 한 시간 어긋남",
+    "symptom": "서머타임 전환 주간에 한국·미국이 아닌 시간대(예: 예루살렘)의 브라우저에서, 고전 스크립트의 한국 장 상태 판정이 3월 말 사흘 동안 한 시간 일찍 열리고 닫혔다.",
+    "root_cause": "js/aio-core.js의 DATE_ENGINE과 _getKrxSession이 브라우저 현지 시각에서 한국 시각을 다시 계산했고, 모듈 쪽 시장 달력과 다른 휴장일 표를 따로 들고 있었다.",
+    "fix": "고전 쪽 달력 엔진과 세션 판정을 지우고, 시장 달력 모듈을 읽는 session-phase.js 한 곳이 미국·한국 장 상태를 정한다. 고전 스크립트는 같은 함수를 전역 이름으로 읽는다.",
+    "violated_rule": "세션 날짜와 마감은 시장 달력 한 곳이 정한다",
+    "prevention": "ci-market-session-contract-check가 조기 폐장·수능일·서머타임 경계·등록되지 않은 해의 장 상태를 확인하고, ci-architecture-contract-check가 달력 표와 세션 시계의 두 번째 구현을 막는다({VERSION}).",
+    "verification": "node scripts/ci-market-session-contract-check.mjs",
+    "files": ["src/domain/market/session/session-phase.js", "src/app/market-session-globals.js", "js/aio-core.js", "js/aio-data.js", "scripts/ci-market-session-contract-check.mjs", "scripts/ci-architecture-contract-check.mjs"]
+  },
+  "changelog": [
+    "구조: 장중·장전·장후 판정은 src/domain/market/session/session-phase.js 한 곳이다. js/aio-core.js의 달력 엔진과 세션 판정(343줄)은 지웠다. 약 18만 시점 비교에서 미국 판정과 최근 거래일은 이전과 같고, 한국 판정은 한국·미국 밖 시간대의 서머타임 전환 사흘만 바르게 바뀐다."
+  ]
+}

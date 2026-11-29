@@ -34,6 +34,7 @@ import { renderDataState } from '../components/data-state.js';
 import { emptyState } from '../components/empty-state.js';
 import { finiteNumber as finite, signedText, directionOf, usdKoreanText } from '../../domain/shared/number.js';
 import { latestCompletedKrSession } from '../../domain/market/session/market-calendar.js';
+import { usSessionPhase } from '../../domain/market/session/session-phase.js';
 import { krIndexCloseOn, verifyKrQuoteOn } from '../../data/quote-basis.js';
 import { installStockLensGlobal, stockLensContext, peerLine, thesisTemplate, startThesisBuyRecord } from '../components/stock-lens-cards.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
@@ -402,7 +403,7 @@ function renderTickerActivity(documentRef, root, state, portfolioState) {
   if (extensionNode) {
     const extPrice = finite(live.extPrice ?? live.postMarketPrice);
     const extPct = finite(live.extPct ?? live.postMarketChangePercent);
-    const session = live.extSession === 'pre' || live.extSession === 'after' ? live.extSession : (typeof root?._getUsSession === 'function' ? root._getUsSession() : 'unknown');
+    const session = live.extSession === 'pre' || live.extSession === 'after' ? live.extSession : usSessionPhase();
     const visible = (session === 'pre' || session === 'after') && extPrice != null;
     extensionNode.textContent = visible
       ? `${session === 'pre' ? 'Pre' : 'After'} ${formatMoney(extPrice, currency)}${extPct == null ? '' : ` (${signedText(extPct, 2)}%)`}`

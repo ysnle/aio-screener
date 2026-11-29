@@ -54,8 +54,7 @@ export const KRX_REGULAR_CALENDAR_2027 = createRegularCalendar(2027,
 );
 
 // P1735: the one holiday table. The briefing schedule (src/domain/briefing/schedule.js) derives its holiday rows from
-// MARKET_CALENDAR_REGISTRY plus these display names; the classic DATE_ENGINE copy in js/aio-core.js runs before any
-// module loads, so it keeps a literal copy that ci-market-session-contract-check.mjs holds equal to this registry.
+// MARKET_CALENDAR_REGISTRY plus these display names; the classic shell reads it through src/app/market-session-globals.js.
 // A registered date without a name is shown without one, never with a guessed name.
 export const MARKET_HOLIDAY_NAMES = Object.freeze({
   KRX: Object.freeze({
@@ -190,7 +189,7 @@ export function latestCompletedKrSession(now = Date.now()) {
     const session = resolveMarketCalendarSession({ market: 'KR', date });
     if (session.status === 'unknown') return null;
     const closeMs = session.status === 'open' ? Date.parse(`${date}T${session.close}:00+09:00`) : null;
-    // P1533: the 15:30 close is final only after the 30-minute closing-auction and publication grace (legacy lastKrTradingDayEx: 15:30-16:00 is unconfirmed).
+    // P1533: the 15:30 close is final only after the 30-minute closing-auction and publication grace (15:30-16:00 is unconfirmed).
     if (closeMs != null && closeMs <= nowMs) return Object.freeze({ date, closeMs, eodConfirmed: nowMs >= closeMs + KR_EOD_CONFIRM_GRACE_MS });
     date = new Date(Date.parse(`${date}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
   }

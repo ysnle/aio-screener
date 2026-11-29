@@ -15,6 +15,7 @@ import { shortDate } from '../../../domain/content/date-labels.js';
 import { SCREENER_COLUMN_REGISTRY, cell, conditionMarginText, conditionMargins, currentOverlap, liveRow, range52Position, returnText, text } from './model.js';
 import { createColumnContent } from './table.js';
 import { focusOrigin, openLayer } from '../../behaviors/layers.js';
+import { requestChart } from '../../components/chart-request.js';
 // 개편 v2 (3c): author·year evidence for the factors the score weights. Only the listed studies; a factor without one
 // (추세, 추세 속도, 밸류) shows its definition and weight only.
 const FACTOR_EVIDENCE = Object.freeze({
@@ -607,7 +608,7 @@ export function createInspectorController(ctx) {
            if (symbol) {
              root.__aioChartScrollTo = 'chart-levels';
              if (typeof root.aioOpenMarketChart === 'function') root.aioOpenMarketChart(symbol);
-             else { root._aioChartRequest = String(symbol).toUpperCase(); root.showPage?.('charts'); }
+             else { requestChart(root, String(symbol).toUpperCase()); root.showPage?.('charts'); }
            }
     } else if (action === 'why-compare') {
            const symbol = argument || ctx.activeRow?.sym || ctx.activeRow?.symbol;

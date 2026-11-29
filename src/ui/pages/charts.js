@@ -14,6 +14,7 @@ import { buildSetupBoard } from '../../domain/technical/setup-board.js';
 import { sessionChipText } from '../components/session-lag.js';
 import { levelText, signedText } from '../../domain/shared/number.js';
 import { installStockChart, showChartSubject } from '../components/stock-chart.js';
+import { hasChartRequest, takeChartRequest } from '../components/chart-request.js';
 import { createChartCards } from '../components/market-candles.js';
 import { el } from '../components/dom.js';
 import { renderIndexStandings, renderReboundLink } from '../components/market-story.js';
@@ -206,8 +207,8 @@ export function createChartsPage({ root = globalThis, documentRef, store, route 
       // opens it at once and shows that view; otherwise it draws when its view is first shown — the symbol it showed last,
       // else SPY — so the other views load no analysis chart.
       const installSlot = () => installStockChart({ documentRef, root });
-      const onRequest = () => { const sym = String(root._aioChartRequest || '').trim(); if (sym) { root._aioChartRequest = null; open(sym); } };
-      // A request set while this screen is already open (an old caller's `_aioChartRequest = X; showPage('technical')`
+      const onRequest = () => { if (!hasChartRequest(root)) return; const sym = takeChartRequest(root); if (sym) open(sym); };
+      // A request set while this screen is already open (an old caller that sets the request, then showPage('technical'),
       // lands here without a remount) is read when the screen is shown again.
       const onShown = (event) => { if (event?.detail === route) onRequest(); };
       const onView = (event) => { if (event?.detail?.page === page.id && event.detail.view === SLOT_VIEW) installSlot(); };
@@ -215,7 +216,7 @@ export function createChartsPage({ root = globalThis, documentRef, store, route 
         documentRef.addEventListener?.(eventName, handler);
         bag.add(() => documentRef.removeEventListener?.(eventName, handler));
       }
-      if (root._aioChartRequest || page.dataset.view === SLOT_VIEW) installSlot();
+      if (hasChartRequest(root) || page.dataset.view === SLOT_VIEW) installSlot();
       const markRow = (event) => {
         const sym = event?.detail?.symbol || '';
         documentRef.querySelectorAll?.('#charts-stock-table tr[data-symbol]').forEach((row) => { if (row.dataset.symbol === sym) row.setAttribute('aria-current', 'true'); else row.removeAttribute('aria-current'); });

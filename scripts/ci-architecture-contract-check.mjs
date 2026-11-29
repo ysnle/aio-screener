@@ -124,16 +124,46 @@ const scriptFiles = ['scripts', 'worker'].flatMap((dir) => fs.existsSync(path.jo
     { what: 'the keyed loader (an in-flight promise with a failedAt back-off)', owner: 'src/data/artifact-cache.js', use: 'loadKeyed / keyedSlot',
       test: (source) => /\bfailedAt\s*=\s*Date\.now\(\)/.test(source) && /\binFlight\s*=\s*(?!null\b|0\b|false\b)\S/.test(source),
       planted: 'state.inFlight = read().catch(() => { state.failedAt = Date.now(); return null; }).finally(() => { state.inFlight = null; });' },
+    // v60.74: one exchange calendar and one session clock. The classic scripts (js/) read them through _getUsSession,
+    // _getKrxSession and _aioMarketCalendarYears (src/app/market-session-globals.js), so these two rules sweep js/ too.
+    { what: 'an exchange calendar table (a year\'s holiday list from 01-01 to 12-25, or a 13:00 early close)', owner: 'src/domain/market/session/market-calendar.js', use: 'MARKET_CALENDAR_REGISTRY / resolveMarketCalendarSession',
+      withClassic: true,
+      test: (source) => /\[\s*['"](\d{4})-01-01['"][^\]]*['"]\1-12-25['"]/.test(source) || /['"]\d{4}-\d{2}-\d{2}['"]\s*:\s*['"]13:00['"]/.test(source),
+      planted: "var KR_HOLIDAYS_2028 = ['2028-01-01', '2028-01-26', '2028-12-25']; var US_HALF_DAYS_2028 = { '2028-11-24': '13:00' };" },
+    { what: 'a market session clock (open / pre / after / futures_only phases)', owner: 'src/domain/market/session/session-phase.js', use: 'usSessionPhase / krxSessionPhase',
+      withClassic: true,
+      test: (source) => /return\s*['"](?:futures_only|pre)['"]/.test(source),
+      planted: "function _getUsSession(at) { if (t >= 240 && t < 570) return 'pre'; return 'futures_only'; }" },
   ];
+  const classicScripts = fs.readdirSync(path.join(root, 'js')).filter((file) => file.endsWith('.js')).map((file) => `js/${file}`);
   for (const rule of OWNED) {
     const known = new Set(rule.known || []);
-    const found = graph.files.filter((file) => file !== rule.owner && rule.test(read(file)));
+    const found = (rule.withClassic ? [...graph.files, ...classicScripts] : graph.files).filter((file) => file !== rule.owner && rule.test(read(file)));
     const fresh = found.filter((file) => !known.has(file));
     if (fresh.length) fail(`v60.73 local copy of ${rule.what} — use ${rule.use} from ${rule.owner}: ${fresh.join(', ')}`);
     const gone = [...known].filter((file) => !found.includes(file));
     if (gone.length) fail(`v60.73 ${rule.what}: listed copy is gone — remove it from known: ${gone.join(', ')}`);
     if (!rule.test(read(rule.owner))) fail(`v60.73 ${rule.what}: the rule no longer matches its owner ${rule.owner}`);
     if (!rule.test(rule.planted)) fail(`v60.73 ${rule.what}: negative control — a planted copy is not caught`);
+  }
+  // v60.74: one writer per shared state. Each global is assigned only in its owner module; the classic scripts call the
+  // window function installCompatibilityGlobals installs from it, and `fallback` counts the direct assignments a classic
+  // script keeps for a call made before the modules have loaded (it may only shrink).
+  const classicFiles = fs.readdirSync(path.join(root, 'js')).filter((file) => file.endsWith('.js')).map((file) => `js/${file}`);
+  const SINGLE_WRITER = [
+    { global: '_aioChartRequest', owner: 'src/ui/components/chart-request.js', use: 'requestChart / takeChartRequest (classic: window._aioRequestChart)', fallback: { 'js/aio-core.js': 1 } },
+    { global: '_currentThemeId', owner: 'src/ui/navigation/theme-detail.js', use: 'selectThemeDetail (classic: window._aioSelectThemeDetail)', fallback: { 'js/aio-pages.js': 1 } },
+  ];
+  const writesOf = (name, source) => (source.match(new RegExp(`\\b${name}\\s*=(?![=>])`, 'g')) || []).length;
+  const strayWriters = (rule, files, readFile) => files.filter((file) => file !== rule.owner && writesOf(rule.global, readFile(file)) > (rule.fallback[file] || 0));
+  for (const rule of SINGLE_WRITER) {
+    const stray = strayWriters(rule, [...graph.files, ...classicFiles], read);
+    if (stray.length) fail(`v60.74 ${rule.global} is assigned outside its owner — use ${rule.use} from ${rule.owner}: ${stray.join(', ')}`);
+    const shrunk = Object.entries(rule.fallback).filter(([file, count]) => writesOf(rule.global, read(file)) < count);
+    if (shrunk.length) fail(`v60.74 ${rule.global}: a classic fallback assignment is gone — lower its count: ${shrunk.map(([file]) => file).join(', ')}`);
+    if (!writesOf(rule.global, read(rule.owner))) fail(`v60.74 ${rule.global}: the owner ${rule.owner} no longer writes it`);
+    const planted = { 'src/ui/pages/planted.js': `root.${rule.global} = 'X';`, 'src/ui/pages/reader.js': `if (root.${rule.global} === 'X') open(root.${rule.global});` };
+    if (strayWriters(rule, Object.keys(planted), (file) => planted[file]).join() !== 'src/ui/pages/planted.js') fail(`v60.74 ${rule.global}: negative control — a planted assignment is not caught, or a read is`);
   }
 }
 // v60.73: one atomic write. Seven scripts wrote a temp file and renamed it by hand, some without the Windows rename
@@ -742,11 +772,11 @@ if (dataSource.includes('function _aioRenderHomeHero')) fail('retired home score
 
 // P788-P797: the derived theme-detail panel keeps an empty compatibility child while
 // explicit native children own the selected summary, composition/breadth, leaders, temperature,
-// spread, breadth-health, subtheme-gap, benchmark, and insight narrative.
-for (const marker of ['renderThemeDetailSummary', 'renderThemeDetailComposition', 'renderThemeDetailLeaders', 'renderThemeDetailTemperature', 'renderThemeDetailSpread', 'renderThemeDetailBreadthHealth', 'renderThemeDetailSubthemeGap', 'renderThemeDetailBenchmark', 'renderThemeDetailInsights', 'theme-detail-native-summary', 'theme-detail-native-composition', 'theme-detail-native-leaders', 'theme-detail-native-temperature', 'theme-detail-native-spread', 'theme-detail-native-breadth-health', 'theme-detail-native-subtheme-gap', 'theme-detail-native-benchmark', 'theme-detail-native-insights', 'aio:themeDetailShown', 'aio:themeDetailClosed']) {
+// spread, breadth-health, subtheme-gap and benchmark.
+for (const marker of ['renderThemeDetailSummary', 'renderThemeDetailComposition', 'renderThemeDetailLeaders', 'renderThemeDetailTemperature', 'renderThemeDetailSpread', 'renderThemeDetailBreadthHealth', 'renderThemeDetailSubthemeGap', 'renderThemeDetailBenchmark', 'theme-detail-native-summary', 'theme-detail-native-composition', 'theme-detail-native-leaders', 'theme-detail-native-temperature', 'theme-detail-native-spread', 'theme-detail-native-breadth-health', 'theme-detail-native-subtheme-gap', 'theme-detail-native-benchmark', 'aio:themeDetailShown', 'aio:themeDetailClosed']) {
   if (!themesPageSource.includes(marker)) fail(`native theme-detail surface marker missing: ${marker}`);
 }
-for (const marker of ['theme-detail-native-summary', 'theme-detail-native-composition', 'theme-detail-native-leaders', 'theme-detail-native-temperature', 'theme-detail-native-spread', 'theme-detail-native-breadth-health', 'theme-detail-native-subtheme-gap', 'theme-detail-native-benchmark', 'theme-detail-native-insights', 'theme-detail-legacy-content', 'aio:themeDetailShown', 'aio:themeDetailClosed']) {
+for (const marker of ['theme-detail-native-summary', 'theme-detail-native-composition', 'theme-detail-native-leaders', 'theme-detail-native-temperature', 'theme-detail-native-spread', 'theme-detail-native-breadth-health', 'theme-detail-native-subtheme-gap', 'theme-detail-native-benchmark', 'theme-detail-legacy-content', 'aio:themeDetailShown', 'aio:themeDetailClosed']) {
   // P1133/R620: the native-* markers are shell markup, but aio:themeDetailShown/Closed are dispatched
   // by the renderer that moved to js/aio-pages.js — accept either owner.
   if (!(htmlSource.includes(marker) || pagesSource.includes(marker))) fail(`theme-detail legacy/native child boundary missing: ${marker}`);

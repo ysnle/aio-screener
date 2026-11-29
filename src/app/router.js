@@ -3,6 +3,7 @@ import { createResourceBag } from '../platform/lifecycle.js';
 import { getVerticalSliceContract } from './vertical-slices.js';
 import { setStockSubject } from '../ui/navigation/route-hubs.js';
 import { legacyThemeDetailTarget, pendThemeDetail } from '../ui/navigation/theme-detail.js';
+import { requestChart } from '../ui/components/chart-request.js';
 import { splitRouteHash } from '../platform/route-hash.js';
 
 function defaultPage(route) {
@@ -252,7 +253,7 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
       const resolvedChart = link.chartSymbol && typeof runtimeRoot._aioNormalizeTickerInput === 'function' ? normalizeEntityId(runtimeRoot._aioNormalizeTickerInput(link.chartSymbol)) || link.chartSymbol : link.chartSymbol;
       if (link.legacyChart || /^#charts\//.test(location.hash) || (resolvedChart && resolvedChart !== link.chartSymbol)) writeHash(CHART_ROUTE, 'sym', resolvedChart);
       if (resolvedChart) {
-        runtimeRoot._aioChartRequest = resolvedChart;
+        requestChart(runtimeRoot, resolvedChart);
         const EventConstructor = runtimeRoot.CustomEvent || globalThis.CustomEvent;
         if (typeof EventConstructor === 'function') events?.dispatchEvent?.(new EventConstructor('aio:chartRequested', { detail: { symbol: resolvedChart } }));
       }

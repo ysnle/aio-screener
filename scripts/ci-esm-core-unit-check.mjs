@@ -2339,8 +2339,8 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     const hits = krThemesForSymbol('005930.KS', map);
     if (hits.length !== 1 || hits[0].id !== 'semi' || hits[0].label !== '반도체 / HBM' || krThemesForSymbol('AAPL', map).length || krCodeOf('035720.KQ') !== '035720') fail(`kr themes: membership lookup drifted ${JSON.stringify(hits)} (P1327/R672)`);
     const krData = readFileSync(path.resolve(root, 'js/aio-kr-data.js'), 'utf8');
-    const mapBody = krData.slice(krData.indexOf('var KR_THEME_MAP = {'), krData.indexOf('\n};', krData.indexOf('var KR_THEME_MAP = {')));
-    const ids = [...mapBody.matchAll(/^\s*'([a-z0-9_-]+)':\s*\[/gm)].map((match) => match[1]);
+    const { readKrThemeMap } = await load('scripts/lib/classic-registries.mjs');
+    const ids = Object.keys(readKrThemeMap({ rootDir: root }));
     const unlabeled = ids.filter((id) => !KR_THEME_LABELS[id]);
     if (!ids.length || unlabeled.length) fail(`kr themes: every KR_THEME_MAP id needs a label, missing ${unlabeled.join(',')} (P1327/R672)`);
     if (!/var CN=window\.AIO_KR_THEME_LABELS/.test(krData) || /var CN=\{'defense'/.test(krData)) fail('kr themes: the theme detail must read the single label owner (P1327/R672)');

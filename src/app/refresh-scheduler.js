@@ -15,7 +15,6 @@ export function installRefreshScheduler(window = globalThis) {
   const REFRESH_SCHEDULE = {
     quotes:         { fn: null, interval: 180000,  label: '시세 (3분, 휴장 30분)',   timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
     news:           { fn: null, interval: 2700000, label: '뉴스 (45분)',            timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
-    breadth:        { fn: null, interval: 600000,  label: '시장 폭 (10분)',          timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
     krDynamic:      { fn: null, interval: 1800000, label: 'KR 동적 (30분, 한국장)',   timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
     marketSnapshot: { fn: null, interval: 300000,  label: '시장 스냅샷 (5분, 장중)',  timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
   };
@@ -238,7 +237,6 @@ export function installRefreshScheduler(window = globalThis) {
   function _assignRefreshScheduleFunctions() {
     REFRESH_SCHEDULE.quotes.fn     = (opts) => { return (typeof fetchLiveQuotes === 'function') ? fetchLiveQuotes(opts && opts.symbols) : null; };
     REFRESH_SCHEDULE.news.fn       = (opts) => { return (typeof fetchAllNews === 'function') ? fetchAllNews(!!(opts && opts.forceRefresh)) : null; };
-    REFRESH_SCHEDULE.breadth.fn    = fetchBreadthData;
     REFRESH_SCHEDULE.krDynamic.fn  = () => { return (typeof fetchKrDynamicData === 'function') ? fetchKrDynamicData() : null; };
     // src/app/bootstrap.js owns the snapshot loader (fast quotes plane first, durable snapshot behind it).
     REFRESH_SCHEDULE.marketSnapshot.fn = () => { return (typeof window._aioReloadMarketSnapshot === 'function') ? window._aioReloadMarketSnapshot() : null; };
@@ -313,13 +311,12 @@ export function installRefreshScheduler(window = globalThis) {
   // 디바운스: 동일 태스크 동시 진입 폭주 방지 (cfg._inFlight + per-task 최소 간격).
   // ─────────────────────────────────────────────────────────────────
   var AIO_PAGE_REFRESH_MAP = {
-    home:        ['quotes', 'news', 'breadth'],
-    signal:      ['quotes', 'breadth'],
-    breadth:     ['quotes', 'breadth'],
+    home:        ['quotes', 'news'],
+    signal:      ['quotes'],
+    breadth:     ['quotes'],
     sentiment:   ['quotes'],
-    briefing:    ['quotes', 'news', 'breadth'],
-    // 기술적 분석: the analysis slot moved here from the 차트 tab, so its refresh list followed it.
-    charts:      ['quotes', 'breadth', 'krDynamic'],
+    briefing:    ['quotes', 'news'],
+    charts:      ['quotes', 'krDynamic'],
     macro:       ['quotes', 'news', 'krDynamic'],
     fxbond:      ['quotes', 'news'],
     fundamental: ['quotes', 'news'],

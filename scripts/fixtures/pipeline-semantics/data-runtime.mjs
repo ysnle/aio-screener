@@ -4,10 +4,9 @@ import assert from 'node:assert/strict';
 async function scheduler(load) {
   const { installRefreshScheduler } = await load('src/app/refresh-scheduler.js');
   const win = { AIO: {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, setTimeout, clearTimeout };
-  // The classic task table binds these by bare global name at install time; the cases replace cfg.fn afterwards.
-  // Stubs are removed right after install so other areas in the same process never see a fake DOM.
+  // The scheduler reads `document` at install time; the cases replace cfg.fn afterwards.
+  // The stub is removed right after install so other areas in the same process never see a fake DOM.
   const stubs = { document: { addEventListener() {}, removeEventListener() {}, querySelector: () => null, getElementById: () => null, hidden: false } };
-  for (const name of ['fetchBreadthData']) stubs[name] = async () => undefined;
   const added = Object.keys(stubs).filter((name) => !(name in globalThis));
   for (const name of added) globalThis[name] = stubs[name];
   try { installRefreshScheduler(win); } finally { for (const name of added) delete globalThis[name]; }

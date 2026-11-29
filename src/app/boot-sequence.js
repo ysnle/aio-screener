@@ -54,12 +54,8 @@ export function installBootSequence(window = globalThis) {
       catch(e) { showDataError('시세', '실시간 시세 수신 실패 — 정적 데이터 사용 중', 'warn'); if(typeof _reportApiError==='function') _reportApiError('yahoo-quote','Phase2 실패'); }
     }, 2500);
 
-    // Fear & Greed, FRED, HY OAS and the VIX history come from data.json and history.json above, not from the browser.
-    // Phase 4 (5s): breadth reads the screener artifact.
-    setTimeout(async () => {
-      try { await fetchBreadthData(); if(typeof window._markFetch==='function') window._markFetch('breadth'); }
-      catch(e) { showDataError('시장폭', 'Breadth 데이터 수신 실패', 'warn'); }
-    }, 5000);
+    // Fear & Greed, FRED, HY OAS, the VIX history and breadth come from data.json, history.json and the screener
+    // artifact above, not from the browser.
 
     // Phase 5: News & Content (8-20s)
     setTimeout(async () => {

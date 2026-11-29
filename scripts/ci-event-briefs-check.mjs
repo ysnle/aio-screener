@@ -352,7 +352,7 @@ check('v59.97 a headline with a single Hangul syllable is rebuilt from the figur
 }
 check('v59.44 the story names join as tier-2 movers with their Korean names', () => {
   const index = { profiles: [{ symbol: 'INTC', name: 'Intel Corporation' }, { symbol: 'MSFT', name: 'Microsoft' }, { symbol: '005930.KS', name: '삼성전자' }, { symbol: 'CRDO', name: 'Credo Technology Group Holding Ltd' }] };
-  const movers = extendedMovers(index, "    'INTC':  { en: 'Intel',            kr: '인텔',         alt: ['intel'] },");
+  const movers = extendedMovers(index, { INTC: '인텔' });
   same(movers.map((m) => [m.sym, m.nameKo, m.tier, m.extended]), [['INTC', '인텔', 2, true], ['CRDO', 'Credo Technology', 2, true]]);
 });
 const { recentMacroReleases } = await import('../src/domain/briefing/macro-releases.js');

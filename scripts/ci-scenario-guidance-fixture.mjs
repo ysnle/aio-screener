@@ -11,7 +11,6 @@ await runSections('scenario-guidance-fixture', [
 ['scenario-guidance', async () => {
 const { default: assert } = await import('node:assert/strict');
 const { readFileSync } = await import('node:fs');
-const { default: vm } = await import('node:vm');
 const { buildMarketRegime, movingAverageStructure, AXIS_REASON_LABEL } = await import('../src/domain/briefing/market-read.js');
 // An axis says why it holds its state in the 판정 사유 row (fixed vocabulary); it carries no sentence.
 const reasonOf = (axis) => axis?.evidence?.find(([label]) => label === AXIS_REASON_LABEL)?.[1] || '';
@@ -220,15 +219,14 @@ console.log('scenario guidance fixture (basis card): PASS');
       assert.deepEqual(homes, ['defense'], `v59.70 ${code} sits only in defense (${homes.join(',')})`);
     }
     // DRAM·NCLD: visible references, never a verdict name or a representative ETF.
-    const pages = readFileSync(new URL('../js/aio-pages.js', import.meta.url), 'utf8');
-    const literalOf = (head) => { const start = pages.indexOf(head); return vm.runInNewContext(`(${pages.slice(start + head.length - 1, pages.indexOf('\n];', start) + 2)})`, {}, { timeout: 1000 }); };
-    const subsectors = literalOf('var RRG_SUBSECTORS = [');
+    const { readRrgSubsectors, readSubThemes } = await import('./lib/classic-registries.mjs');
+    const subsectors = readRrgSubsectors();
     const reference = { DRAM: 'SOXX', NCLD: 'SKYY' };
     for (const [symbol, benchmark] of Object.entries(reference)) {
       const row = subsectors.find((item) => item.sym === symbol);
       assert.ok(row?.referenceOnly === true && row.benchmark === benchmark, `v59.70 ${symbol} is a reference row benchmarked to ${benchmark}`);
     }
-    const etfFields = [...maps.usThemes.flatMap((theme) => [theme.etf, ...(theme.subThemes || []).map((sub) => sub.etf)]), ...literalOf('var SUB_THEMES = [').map((theme) => theme.etf)];
+    const etfFields = [...maps.usThemes.flatMap((theme) => [theme.etf, ...(theme.subThemes || []).map((sub) => sub.etf)]), ...readSubThemes().map((theme) => theme.etf)];
     assert.ok(!etfFields.some((etf) => etf in reference), 'v59.70 no theme names DRAM/NCLD as its ETF');
     assert.ok(!/us:\s*'(DRAM|NCLD)'/.test(readFileSync(new URL('../js/aio-kr-data.js', import.meta.url), 'utf8')), 'v59.70 no KR theme links to DRAM/NCLD');
     const { rotationFlow } = await import('../src/domain/market/story/page-flow.js');

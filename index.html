@@ -1450,7 +1450,6 @@ h3.chat-h{font-size:14px;}h4.chat-h{font-size:12px;}h5.chat-h{font-size:12px;}h6
 .kr-theme-stat span{display:flex;align-items:center;gap:4px;}
 .kr-theme-catalyst{margin-top:8px;padding:8px 10px;background:rgba(var(--ink-rgb),0.06);border-radius:0 var(--radius-element) var(--radius-element) 0;color:var(--color-text-secondary);line-height:1.5;}
 .kr-theme-catalyst::after{content:"";font-size:12px;color:var(--color-text-secondary);font-style:italic;}
-/* v36: 날짜는 DATE_ENGINE에서 동적 주입 — CSS content 하드코딩 제거 */
 
 /* ════════════════════════════════════════════════════════════════
    v4 Override: 폰트 크기 조정 (색상 토큰은 v52.62에서 제거 — 4490행 부근의
@@ -1594,49 +1593,6 @@ html { scrollbar-width: thin; scrollbar-color: rgba(var(--ink-rgb),0.12) transpa
 .aio-info-box{padding:8px 12px;background:var(--surface-1);border:0.5px solid var(--color-border);border-radius:var(--radius);font-size:var(--fs-xs);color:var(--color-text-secondary);line-height:var(--lh-body);}
 .aio-info-box.is-warn{background:var(--data-amber-faint);border-color:rgba(var(--ink-rgb),.2);color:var(--color-text-secondary);}
 
-/* v51.37: 텔레그램 분석 카드 피드 */
-.tg-live-feed{margin:0 0 10px;overflow:hidden;border:0.5px solid var(--color-border);}
-.tg-live-feed-hd{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:0.5px solid var(--color-border-muted);font-size:12px;flex-wrap:wrap;}
-.tg-source-state{display:flex;align-items:center;gap:5px;padding:4px 10px;font-size:12px;line-height:1.4;border-bottom:0.5px solid var(--color-border-muted);font-family:var(--font-mono);}
-.tg-source-state-dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:0 0 auto;background:var(--color-text-error);}
-.tg-source-state.is-ok{color:var(--color-text-success);background:var(--gold-3);}
-.tg-source-state.is-ok .tg-source-state-dot{background:var(--color-text-success);}
-.tg-source-state.is-partial{color:var(--color-text-warning);background:rgba(var(--ink-rgb),.05);}
-.tg-source-state.is-partial .tg-source-state-dot{background:var(--color-text-warning);}
-.tg-source-state.is-fail{color:var(--color-text-error);background:var(--gold-3);}
-.tg-live-dot{width:6px;height:6px;background:var(--blue-5);border-radius:50%;flex-shrink:0;}
-@keyframes tg-pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.tg-live-hd-label{color:var(--color-text-primary);font-weight:600;font-size:12px;letter-spacing:0;}
-.tg-live-hd-ts{margin-left:auto;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-mono);}
-/* 분석 카드 */
-.tg-card{border-bottom:0.5px solid rgba(var(--ink-rgb),0.04);}
-.tg-card:last-child{border-bottom:none;}
-@media (hover: hover) { .tg-card:hover {background:rgba(var(--ink-rgb),.05);} }
-.tg-card-inner{display:block;padding:8px 10px;text-decoration:none;color:inherit;}
-.tg-card-hd{display:flex;align-items:center;gap:5px;margin-bottom:4px;flex-wrap:wrap;}
-.tg-cat{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:1px 6px;border-radius:var(--radius-inner);letter-spacing:0;}
-.tg-cat-kr{background:rgba(var(--ink-rgb),.12);color:var(--gold-11);}
-.tg-cat-semi{background:rgba(var(--ink-rgb),.12);color:var(--color-text-primary);}
-.tg-cat-macro{background:rgba(var(--ink-rgb),.12);color:var(--color-text-primary);}
-.tg-cat-geo{background:var(--gold-4);color:var(--color-text-error);}
-.tg-cat-ai{background:var(--gold-4);color:var(--color-text-success);}
-.tg-cat-equity{background:rgba(var(--ink-rgb),.08);color:var(--color-text-primary);}
-.tg-cat-other{background:rgba(var(--ink-rgb),.12);color:var(--color-text-secondary);}
-.tg-card-src{margin-left:auto;font-size:12px;color:var(--color-text-secondary);white-space:nowrap;}
-.tg-card-headline{font-size:12px;font-weight:600;color:var(--color-text-primary);line-height:1.45;margin-bottom:2px;}
-.tg-card-headline .tg-num{color:var(--color-text-warning);font-weight:600;}
-.tg-card-body{font-size:12px;color:var(--color-text-secondary);line-height:1.45;margin-bottom:4px;}
-.tg-card-ft{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
-/* 티커 칩: base + directional (기본 스타일은 항상 .tg-ticker 에서) */
-.tg-ticker{display:inline-block;background:rgba(var(--ink-rgb),.1);color:var(--color-text-primary);padding:1px 5px;border-radius:var(--radius-inner);font-size:12px;font-family:var(--font-mono);font-weight:600;}
-.tg-ticker.tg-ticker-bull{background:var(--gold-4);color:var(--color-text-success);}
-.tg-ticker.tg-ticker-bear{background:var(--gold-4);color:var(--color-text-error);}
-/* compact 모드 (홈·시그널·기술분석 등 brief 페이지) */
-.tg-compact .tg-card-inner{padding:6px 10px;}
-.tg-compact .tg-card-headline{font-size:12px;}
-/* 전체 피드 푸터 */
-.tg-feed-more{padding:5px 10px;border-top:0.5px solid rgba(var(--ink-rgb),.1);background:rgba(var(--ink-rgb),.03);}
-.tg-feed-more .cross-link{font-size:12px;font-weight:600;}
 /* v42.1: 마켓 펄스 바 — 페이지 간 유기적 연결 */
 .market-pulse-bar{display:flex;align-items:center;gap:6px;padding:5px 14px;background:var(--color-background-surface);border-bottom:0.5px solid var(--color-border);font-size:12px;overflow-x:auto;white-space:nowrap;}
 .pulse-seg{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--radius-inner);cursor:pointer;transition:transform var(--dur-base) var(--ease-out);background:var(--surface-2);border:0.5px solid rgba(var(--ink-rgb),0.06);}
@@ -2133,7 +2089,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 .kr-screen-card {
   border-color: rgba(var(--ink-rgb),0.13);
 }
-/* tg-live-feed는 투명 배경으로 페이지에 흡수 (v51.48 visual coherence) */
 
 .widget-title,
 .aio-card-title,
@@ -2277,17 +2232,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
    공개 문구는 공개 노출 범위만 약속한다. 구형 일괄 숨김 규칙 자체도 제거했다. */
 
 
-/* v53.69/P875: the completed 24-hour Telegram lane is a user-facing evidence
-   surface, not an operator duplicate.  Keep the public feed compact while
-   preserving the full developer-mode diagnostics and the market-news wall. */
-body:not(.aio-dev-mode) .tg-live-feed {
-  margin: 14px 0 22px;
-  border-top: 0.5px solid var(--color-border-muted);
-  padding-top: 10px;
-}
-body:not(.aio-dev-mode) .tg-live-feed .tg-card-body { display: none; }
-body:not(.aio-dev-mode) .tg-live-feed .tg-card { margin-bottom: 5px; }
-body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
 
 /* 4a 시안: 총손익·현금·노출규칙의 3열 요약. */
 
@@ -2809,7 +2753,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
             <div id="aio-audit-widget-content" style="font-size:12px;line-height:1.6;color:var(--color-text-secondary);">
               <div data-audit-key="registry">… ticker 등록 점검…</div>
               <div data-audit-key="webSearch">… web_search 상태…</div>
-              <div data-audit-key="analysisFramework">… 분석 프레임워크 17 관점…</div>
               <div data-audit-key="essence">… 3대 본질 정렬…</div>
               <div data-audit-key="fullSurface">… 전체 표면 전수 감사…</div>
               <div data-audit-key="deepReview">… 텍스트·기능·데이터 2/3차 감사…</div>
@@ -3211,7 +3154,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
        유가→물가→연준→금리→밸류에이션 연결 지도 → 경제 지표(24개월 추이) → 유가·금 차트. 외부 매크로 글을 옮긴 전이 렌즈와
        가격만 보이던 WTI/금 카드는 퇴역. -->
   <!-- v57.76: 향후 시나리오(macro-crossroads.js가 만드는 구역)는 연결 지도 바로 뒤, 경제 지표 앞에 들어간다 — 지금 상태 다음에 시나리오. -->
-  <div id="tg-feed-macro"></div>
   <header class="page-head"><div><h1 class="page-title">매크로</h1>
   <!-- v59.51 (area H, one next-release answer): the subtitle names the next release from crossroads.nextEvent; the separate
        #macro-next-release line (its own calendar pick, 11/3 ISM beside 11/6 고용) left. -->
@@ -3313,7 +3255,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
   <!-- P1425 (owner review 2026-10-03): 금리 · 환율 = 미 재무부 공식 수익률 곡선 · 실질금리/기대인플레/하이일드(FRED) ·
        달러/원/엔/10년물 종가 추이(시장 상태와 같은 종가 기준). 고정 수준 판정 배지(DXY 107/10년물 5%), 4축 상승/하락 집계,
        정적 브리핑 문장·자산군 영향 매트릭스·수기 금리 사이클 타임라인·미연결 글로벌 금리표는 퇴역. -->
-  <div id="tg-feed-fxbond"></div>
   <header class="page-head"><div><h1 class="page-title">금리와 환율</h1>
   <div class="page-subtitle" id="rates-basis">종가 기록을 불러오는 중입니다.</div></div></header>
   <div class="sx-seg page-views" role="tablist" aria-label="금리와 환율 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="rates">금리</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="fx">환율</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="assets">자산군</button></div>
@@ -3373,7 +3314,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
 
   <div class="page" id="page-fundamental">
   <!-- 헤더 — v52.71 아이보리 3f: serif 27px 타이틀(시안 구조) -->
-  <div id="tg-feed-fundamental"></div>
   <div class="page-head">
     <div>
       <h1 class="page-title">재무 공시</h1>
@@ -3431,7 +3371,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
   <div class="page" id="page-themes" data-view="summary">
 
   <!-- 헤더 — v52.71 아이보리 3g: serif 27px 타이틀(시안 구조) -->
-  <div id="tg-feed-themes"></div>
   <div class="page-head">
     <div>
       <h1 class="page-title">테마와 섹터</h1>
@@ -3522,7 +3461,6 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
         <div id="theme-detail-native-breadth-health" class="theme-detail-native-section" data-aio-theme-detail-surface="native-breadth-health" hidden></div>
         <div id="theme-detail-native-subtheme-gap" class="theme-detail-native-section" data-aio-theme-detail-surface="native-subtheme-gap" hidden></div>
         <div id="theme-detail-native-benchmark" class="theme-detail-native-section" data-aio-theme-detail-surface="native-benchmark" hidden></div>
-        <div id="theme-detail-native-insights" class="theme-detail-native-section" data-aio-theme-detail-surface="native-insights" hidden></div>
         <div id="theme-detail-native-next" class="theme-detail-native-section" hidden></div>
         <div id="theme-detail-legacy-content"></div>
       </div>

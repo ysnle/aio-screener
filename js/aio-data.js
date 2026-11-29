@@ -2299,17 +2299,6 @@ function applyFredToUI(data) {
 // The FRED 12-month browser charts (personal-key only since P1422) left with the 거시 rebuild;
 // the 거시 경제 board shows the producer-published official releases.
 
-// ═══ 7. 시장 폭 (Breadth) — 서버 산출물 소유 (클라이언트 수집 없음) ═══════
-async function fetchBreadthData() {
-  // The server artifact is the primary value-specific collector and the native breadth board owns
-  // the route. The client-side top-movers call that used to follow here was removed — its
-  // response was no longer rendered anywhere and it only spent the shared Alpha Vantage quota.
-  var screenerBreadth = typeof window._aioScreenerBreadth === 'function' ? window._aioScreenerBreadth() : null;
-  if (screenerBreadth && screenerBreadth.state.status === 'verified_current') {
-    return { updated:false, source:'screener-breadth-primary' };
-  }
-}
-
 window.AIO.forceRefreshAllData = async function(keys) {
   var result = await window.AIO.runScheduledRefresh({
     keys: Array.isArray(keys) && keys.length ? keys : null,
@@ -5571,9 +5560,9 @@ function applyLiveQuotes(quotes) {
     const cls    = hasPct ? (pct >= 0 ? 'pnl pos' : 'pnl neg') : 'pnl neutral';
     const isMarketHours = (() => {
       try {
-        if (typeof _getUsSession === 'function') return _getUsSession() === 'open';
+        return _getUsSession() === 'open';
       } catch(_session) {}
-      return false; // No registered session clock means current-market status is unknown.
+      return false; // No session clock means current-market status is unknown.
     })();
     const ageMs = now - (window._quoteTimestamps[q.symbol] || now);
     const isStale = isMarketHours && ageMs > 5 * 60 * 1000; // > 5 min during market hours
@@ -5673,6 +5662,8 @@ function applyLiveQuotes(quotes) {
     var _INDEX_FUTURES_MAP = {'^GSPC':'ES=F', '^NDX':'NQ=F', '^DJI':'YM=F'};
     var _futSym = _INDEX_FUTURES_MAP[q.symbol];
     if (_futSym) {
+      // Installed by src/app/market-session-globals.js; if the module graph failed to load, the phase is unknown and
+      // the quote update still completes.
       var _usS2 = (typeof _getUsSession === 'function') ? _getUsSession() : 'unknown';
       if (_usS2 !== 'open') {
         // 지수는 종가 그대로 표시 (이미 위에서 regularMarketPrice로 설정됨) + "종가" 라벨

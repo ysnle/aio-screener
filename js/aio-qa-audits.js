@@ -21,7 +21,7 @@ window.AIO.getAISLOReport = function() {
   var latency = samples.map(function(s) { return s.latencyMs; });
   var failed = samples.filter(function(s) { return s.status !== 'success'; }).length;
   return {
-    version: _AIO_AI_OPS_VERSION,
+    version: window.AIO.aiContracts.OPS_VERSION,
     count: samples.length,
     failureRate: samples.length ? failed / samples.length : 0,
     p50LatencyMs: _aioAIPercentile(latency, 0.50),
@@ -85,10 +85,10 @@ window.AIO.replayAIResponseSample = function(sample, options) {
   var output = options.outputText != null ? String(options.outputText) : (sample && sample.outputText != null ? String(sample.outputText) : '');
   var issues = [];
   ['requestId', 'modelId', 'promptVersion', 'validatorVersion', 'evidenceSnapshotHash', 'outputHash'].forEach(function(key) { if (!manifest[key]) issues.push('missing:' + key); });
-  if (output && manifest.outputHash && _aioAIHash(output) !== manifest.outputHash) issues.push('output-hash-mismatch');
-  if (options.evidenceSnapshot != null && manifest.evidenceSnapshotHash && _aioAIHash(options.evidenceSnapshot) !== manifest.evidenceSnapshotHash) issues.push('evidence-snapshot-mismatch');
+  if (output && manifest.outputHash && window.AIO.aiContracts.hash(output) !== manifest.outputHash) issues.push('output-hash-mismatch');
+  if (options.evidenceSnapshot != null && manifest.evidenceSnapshotHash && window.AIO.aiContracts.hash(options.evidenceSnapshot) !== manifest.evidenceSnapshotHash) issues.push('evidence-snapshot-mismatch');
   ['modelId', 'promptVersion', 'retrieverVersion', 'validatorVersion'].forEach(function(key) { if (options[key] != null && String(options[key]) !== String(manifest[key] || '')) issues.push(key + '-mismatch'); });
-  return { version: _AIO_AI_MODEL_RISK_VERSION, status: issues.length ? 'blocked' : 'pass', replayable: issues.indexOf('missing:outputHash') < 0, issues: Array.from(new Set(issues)), requestId: manifest.requestId || null, outputHash: manifest.outputHash || null };
+  return { version: window.AIO.aiContracts.MODEL_RISK_VERSION, status: issues.length ? 'blocked' : 'pass', replayable: issues.indexOf('missing:outputHash') < 0, issues: Array.from(new Set(issues)), requestId: manifest.requestId || null, outputHash: manifest.outputHash || null };
 };
 
 window.AIO.evaluateAIModelRelease = function(options) {
@@ -101,7 +101,7 @@ window.AIO.evaluateAIModelRelease = function(options) {
   if (options.canary !== true && options.canaryStatus !== 'pass') issues.push('canary-required');
   if (options.rollback === true || options.rollbackStatus === 'triggered') issues.push('rollback-triggered');
   if (replay.status === 'blocked' || replay.allPass === false || replay.pass === false) issues.push('replay-failed');
-  return { version: _AIO_AI_MODEL_RISK_VERSION, status: issues.length ? 'blocked' : 'pass', allowed: issues.length === 0, owner: options.owner || null, reviewer: options.reviewer || null, approval: options.approved === true || !!(options.approval && options.approval.approved === true), canary: options.canary === true || options.canaryStatus === 'pass', rollback: options.rollback === true || options.rollbackStatus === 'triggered', replay: replay, issues: Array.from(new Set(issues)) };
+  return { version: window.AIO.aiContracts.MODEL_RISK_VERSION, status: issues.length ? 'blocked' : 'pass', allowed: issues.length === 0, owner: options.owner || null, reviewer: options.reviewer || null, approval: options.approved === true || !!(options.approval && options.approval.approved === true), canary: options.canary === true || options.canaryStatus === 'pass', rollback: options.rollback === true || options.rollbackStatus === 'triggered', replay: replay, issues: Array.from(new Set(issues)) };
 };
 
 window.AIO.getAIStreamAudit = function(streamId) {
@@ -194,21 +194,21 @@ window.AIO.evaluateHumanChatCertification = function(options) {
 };
 
 window.AIO.getAIToolCapabilityRegistry = function() {
-  return { version: _AIO_AI_TOOL_BOUNDARY_VERSION, capabilities: JSON.parse(JSON.stringify(_AIO_AI_TOOL_CAPABILITIES)), mutationPolicy: 'DENY_BY_DEFAULT' };
+  return { version: window.AIO.aiContracts.TOOL_BOUNDARY_VERSION, capabilities: JSON.parse(JSON.stringify(window.AIO.aiContracts.TOOL_CAPABILITIES)), mutationPolicy: 'DENY_BY_DEFAULT' };
 };
 
 window.AIO.auditAIToolCapabilities = function() {
-  var rows = _AIO_AI_TOOL_CAPABILITIES.slice();
-  return { version: _AIO_AI_TOOL_BOUNDARY_VERSION, total: rows.length, readOnly: rows.filter(function(row) { return !row.mutation; }).length, mutationsDeniedByDefault: rows.filter(function(row) { return row.mutation; }).length, unknownPolicy: 'deny' };
+  var rows = window.AIO.aiContracts.TOOL_CAPABILITIES.slice();
+  return { version: window.AIO.aiContracts.TOOL_BOUNDARY_VERSION, total: rows.length, readOnly: rows.filter(function(row) { return !row.mutation; }).length, mutationsDeniedByDefault: rows.filter(function(row) { return row.mutation; }).length, unknownPolicy: 'deny' };
 };
 
 window.AIO.getAIRightsRegistry = function() {
-  return { version: _AIO_AI_RIGHTS_VERSION, entries: JSON.parse(JSON.stringify(_AIO_AI_RIGHTS_REGISTRY)), requiredFields: ['provider', 'dataUse', 'outputUse', 'retention', 'region', 'trainingAllowed', 'redistributionAllowed'] };
+  return { version: window.AIO.aiContracts.RIGHTS_VERSION, entries: JSON.parse(JSON.stringify(window.AIO.aiContracts.RIGHTS_REGISTRY)), requiredFields: ['provider', 'dataUse', 'outputUse', 'retention', 'region', 'trainingAllowed', 'redistributionAllowed'] };
 };
 
 window.AIO.auditAIRightsRegistry = function() {
-  var rows = _AIO_AI_RIGHTS_REGISTRY.slice();
-  return { version: _AIO_AI_RIGHTS_VERSION, total: rows.length, approvedLocal: rows.filter(function(row) { return row.status === 'APPROVED_LOCAL'; }).length, reviewRequired: rows.filter(function(row) { return row.status !== 'APPROVED_LOCAL'; }).length, missingNotices: rows.filter(function(row) { return !row.notice; }).map(function(row) { return row.id; }) };
+  var rows = window.AIO.aiContracts.RIGHTS_REGISTRY.slice();
+  return { version: window.AIO.aiContracts.RIGHTS_VERSION, total: rows.length, approvedLocal: rows.filter(function(row) { return row.status === 'APPROVED_LOCAL'; }).length, reviewRequired: rows.filter(function(row) { return row.status !== 'APPROVED_LOCAL'; }).length, missingNotices: rows.filter(function(row) { return !row.notice; }).map(function(row) { return row.id; }) };
 };
 
 window.AIO.getTypedProvenanceAudit = function() {
@@ -256,7 +256,7 @@ window.AIO.getArchitectureGovernanceAudit = function() {
 
 window.AIO.getFinancialConductPolicy = function() {
   if (window.AIO_ARCH && typeof window.AIO_ARCH.getAIConductPolicy === 'function') return window.AIO_ARCH.getAIConductPolicy();
-  return { version: _AIO_AI_CONDUCT_POLICY_VERSION, matrix: [], statuses: ['BLOCKED_P0', 'EDUCATIONAL_ALLOWED'], unavailable: true };
+  return { version: window.AIO.aiContracts.CONDUCT_POLICY_VERSION, matrix: [], statuses: ['BLOCKED_P0', 'EDUCATIONAL_ALLOWED'], unavailable: true };
 };
 
 // second/third-pass deep review audit.
@@ -2653,7 +2653,7 @@ window.AIO.getDataLineageAudit = function() {
       { id:'hySpread',   label:'HY 스프레드',       source:'public-data/data.json macro hyOAS (FRED BAMLH0A0HYM2)', schedKey:null, transform:'projectHighYield → _hySpreadBp', renderAttr:null, tier:'server-auto' },
       { id:'news',       label:'뉴스',             source:'data.json news (server bundle)',           schedKey:'news',       transform:'scoreItem + classifyTopic',  renderAttr:null,              tier:'auto' },
       { id:'krDynamic',  label:'KR 동적',          source:'Naver KR 지수·종목 시세 (프록시)',            schedKey:'krDynamic',  transform:'fetchKrNaverQuotes → PriceStore.set', renderAttr:null, tier:'auto' },
-      { id:'breadth',    label:'Breadth %above MA', source:'GitHub Actions Yahoo 1y adjusted-close · AIO US universe', schedKey:'breadth', transform:'computeScreenerBreadth → _aioApplyScreenerBreadth', renderAttr:null, tier:'auto', note:'공식 거래소 breadth가 아닌 AIO 미국 스크리너 유니버스 비가중 집계. 관측시각·85% 커버리지·값 범위 게이트 통과 시에만 의사결정 입력 허용.' },
+      { id:'breadth',    label:'Breadth %above MA', source:'GitHub Actions Yahoo 1y adjusted-close · AIO US universe', schedKey:null, transform:'computeScreenerBreadth → _aioApplyScreenerBreadth', renderAttr:null, tier:'server-auto', note:'공식 거래소 breadth가 아닌 AIO 미국 스크리너 유니버스 비가중 집계. 관측시각·85% 커버리지·값 범위 게이트 통과 시에만 의사결정 입력 허용.' },
       { id:'officialServerMacro',label:'CPI/PCE/NFP/국채곡선/AAII', source:'GitHub Actions · BLS/BEA/Treasury/AAII official public + bounded relay', schedKey:null, transform:'fetch-data → typed evidence → DATA_SNAPSHOT', renderAttr:null, tier:'server-auto', note:'서버 자동 갱신. AAII relay는 publisher direct automation 차단 시에만 사용하며 reference-only/현재 판단 제외를 유지.' },
       { id:'blockedSurveys',label:'NAAIM/Investors Intelligence 현재치', source:'publisher subscription boundary', schedKey:null, transform:'없음 · last public reference 또는 BLOCKED', renderAttr:null, tier:'manual', note:'무료 현재 수치/API 권한이 없어 자동 추정·대체하지 않음.' },
       { id:'crypto',     label:'BTC/ETH',          source:'CoinGecko (무키 30/min) / 수동 폴백',         schedKey:'quotes',     transform:'PriceStore.set',             renderAttr:'data-live-price', tier:'auto' }
@@ -2800,20 +2800,6 @@ window._aioRenderAuditWidget = function() {
           wsEl.innerHTML = '<span style="color:var(--color-text-secondary);">— web_search 미가용</span>';
         }
       } catch(e) { wsEl.textContent = 'web_search audit error'; }
-    }
-    // 5축 신규 — analysisFramework (17 관점 자동화 수준)
-    var afEl = container.querySelector('[data-audit-key="analysisFramework"]');
-    if (afEl) {
-      try {
-        var af = window.AIO && window.AIO.getAnalysisFrameworkCoverageAudit && window.AIO.getAnalysisFrameworkCoverageAudit();
-        if (af) {
-          var icon5 = af.coveragePct >= 85 ? '✓' : af.coveragePct >= 60 ? '!' : '✗';
-          var color5 = af.coveragePct >= 85 ? 'var(--color-text-success)' : af.coveragePct >= 60 ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          afEl.innerHTML = '<span style="color:' + color5 + ';">' + icon5 + '</span> 분석 프레임워크 <b>' + af.implementedCount + '/' + af.totalCount + '</b> · ' + af.coveragePct + '% · 부분 ' + (af.partialCount || 0);
-        } else {
-          afEl.innerHTML = '<span style="color:var(--color-text-secondary);">— framework audit 미가용</span>';
-        }
-      } catch(e) { afEl.textContent = 'analysisFramework audit error'; }
     }
     // 3대 본질 정렬 — 기관급/최신운영/초보직관 3축
     var essenceEl = container.querySelector('[data-audit-key="essence"]');
@@ -4055,7 +4041,7 @@ window.AIO.evaluateAIRetrievalQuality = function(options) {
   if (!isFinite(minRecall) || minRecall < 0) minRecall = 0.5;
   var status = poisonCurrentActionUses > 0 ? 'BLOCKED_POISONED_ACTION_USE' : (recallAtK >= minRecall ? 'PASS' : 'FAIL_RECALL');
   return {
-    version: _AIO_AI_RETRIEVAL_QUALITY_VERSION,
+    version: window.AIO.aiContracts.RETRIEVAL_QUALITY_VERSION,
     queryCount: queryRows.length,
     recallAtK: Number(recallAtK.toFixed(4)),
     precisionAtK: Number(precisionAtK.toFixed(4)),
@@ -6176,7 +6162,6 @@ window.AIO.getThresholdLabelAudit = function() {
     var tradingScoreSrc = src('computeTradingScore');
     var techSrc = src('updateTechIndicators');
     var stageSrc = src('updateWeinsteinStage');
-    var breadthSrc = src('fetchBreadthData');
     var tickerSrc = src('showTicker');
 
     if (/\|\|\s*6720|\|\|\s*6820/.test(tradingScoreSrc)) {
@@ -6193,11 +6178,6 @@ window.AIO.getThresholdLabelAudit = function() {
       add('rsi-macd-intraday-proxy', 'warn', 'technical',
         'Technical table estimates RSI/MACD from same-day index change when OHLCV fails.',
         'Keep proxy visibly non-decision-use and block it from AI/trading evidence.');
-    }
-    if (/TOP_GAINERS_LOSERS|RSP\/SPY|rspChg\s*-\s*spyChg/.test(breadthSrc)) {
-      add('breadth-proxy-not-full-market-breadth', 'warn', 'breadth',
-        'Breadth fetch can use top gainers/losers or RSP/SPY ratio, which is not full advance/decline or % above MA breadth.',
-        'Prefer exchange breadth/% above MA adapters and use proxy only as fallback with source label.');
     }
     if (/_spy_ath|localStorage\.getItem\('_spy_ath'\)/.test(stageSrc)) {
       add('weinstein-ath-localstorage-proxy', 'warn', 'stage-analysis',

@@ -160,4 +160,63 @@ export const cases = [
       assert.equal(map.has('AAA'), false, 'a null CIK is not CIK 0');
       assert.equal(map.get('BBB'), 320193);
   } },
+  { id: 'v60.74', name: 'classic tables: every reader returns a non-empty table with the fields its consumers read', run: async ({ load }) => {
+      const tables = await load('scripts/lib/classic-registries.mjs');
+      const db = tables.readScreenerDb();
+      assert.ok(db.length >= 100 && db.every((row) => typeof row?.sym === 'string' && row.sym && typeof row.name === 'string'), 'SCREENER_DB rows carry sym and name');
+      assert.ok(tables.readScreenerDbMeta().lastBulkUpdate, 'SCREENER_DB_META carries lastBulkUpdate');
+      const themes = tables.readThemeMap();
+      assert.ok(themes.length >= 15 && themes.every((theme) => theme.id && theme.nameKr && Array.isArray(theme.subThemes) && theme.subThemes.every((sub) => sub.name && Array.isArray(sub.tickers))), 'THEME_MAP themes carry id, nameKr and subThemes with tickers');
+      assert.ok(tables.readSubThemes().every((sub) => sub.id && Array.isArray(sub.tickers)), 'SUB_THEMES rows carry id and tickers');
+      assert.ok(tables.readRrgSectors().length && tables.readRrgSubsectors().every((row) => row.sym), 'RRG rows carry sym');
+      const kr = tables.readKrThemeMap();
+      assert.ok(Object.keys(kr).length >= 20 && Object.values(kr).every((rows) => Array.isArray(rows) && rows.every((row) => /^\d{6}$/.test(row.code))), 'KR_THEME_MAP members carry six-digit codes');
+      const stocks = tables.readKrStockDb();
+      assert.ok(Object.keys(stocks).length >= 100 && Object.entries(stocks).every(([code, row]) => /^\d{6}$/.test(code) && row.name), 'KR_STOCK_DB is keyed by code with a name');
+      const names = tables.koreanTickerNames(tables.readTickerNameRegistry());
+      assert.equal(names.NVDA, '엔비디아');
+      assert.ok(Object.keys(names).length >= 100 && !Object.keys(names).some((ticker) => /_dup$/i.test(ticker)), 'registry Korean names leave out placeholders');
+  } },
+  { id: 'v60.74', name: 'classic tables: a missing, unevaluable or empty declaration throws with the table name; window and minified assignments are found', run: async ({ load }) => {
+      const { readClassicLiteral, readThemeMap, readKrThemeMap, readTickerNameRegistry } = await load('scripts/lib/classic-registries.mjs');
+      assert.throws(() => readThemeMap({ source: 'var OTHER_MAP = [{ id: 1 }];' }), /THEME_MAP: assignment not found/);
+      assert.throws(() => readThemeMap({ source: 'var THEME_MAP = [];' }), /THEME_MAP: empty/);
+      assert.throws(() => readKrThemeMap({ source: 'var KR_THEME_MAP = {};' }), /KR_THEME_MAP: empty/);
+      assert.throws(() => readThemeMap({ source: 'var THEME_MAP = [{ id: makeId() }];' }), /THEME_MAP: literal .* does not evaluate/);
+      assert.throws(() => readTickerNameRegistry({ source: "window.AIO_TICKER_NAME_REGISTRY = { version: 'x', entries: {} };" }), /AIO_TICKER_NAME_REGISTRY: entries empty/);
+      assert.throws(() => readClassicLiteral('NO_SUCH_TABLE'), /NO_SUCH_TABLE: no source file known/);
+      const source = "foo.THEME_MAP = [{ id: 'wrong' }];\nvar THEME_MAP = [{ id: 'a', note: 'a ] in text', /* ] */ x: [1] }];\nvar NEXT = [2];";
+      assert.deepEqual(JSON.parse(JSON.stringify(readThemeMap({ source }))), [{ id: 'a', note: 'a ] in text', x: [1] }], 'a property assignment is skipped; brackets in strings and comments do not end the literal');
+      assert.deepEqual(Object.keys(readKrThemeMap({ source: "var a=1,KR_THEME_MAP={semi:[{code:'005930'}]};" })), ['semi'], 'the minified form is found');
+      assert.equal(readTickerNameRegistry({ source: "window.AIO_TICKER_NAME_REGISTRY = { entries: { NVDA: { en: 'NVIDIA', kr: '엔비디아' } } };" }).entries.NVDA.kr, '엔비디아');
+  } },
+  { id: 'v60.74', name: 'classic tables: a name with an escaped apostrophe is read whole', run: async ({ load }) => {
+      const { readScreenerDb, readTickerNameRegistry, koreanTickerNames } = await load('scripts/lib/classic-registries.mjs');
+      const rows = readScreenerDb({ source: "var SCREENER_DB = [{sym:'MCD', name:'McDonald\\'s'}, {sym:'ORLY', name:'O\\'Reilly Automotive'}];" });
+      assert.deepEqual(Array.from(rows, (row) => row.name), ["McDonald's", "O'Reilly Automotive"]);
+      const names = koreanTickerNames(readTickerNameRegistry({ source: "window.AIO_TICKER_NAME_REGISTRY = { entries: { 'LOW': { en: 'Lowe\\'s', kr: '로우스' } } };" }));
+      assert.equal(names.LOW, '로우스', 'an entry whose English name has an apostrophe keeps its Korean name');
+  } },
+  { id: 'v60.74', name: 'classic tables: a registry with a repeated key yields the last value, as the app reads it', run: async ({ load }) => {
+      const { readTickerNameRegistry, koreanTickerNames } = await load('scripts/lib/classic-registries.mjs');
+      const source = "window.AIO_TICKER_NAME_REGISTRY = { entries: {\n  'NEE': { en: 'NextEra Energy', kr: '넥스테라에너지' },\n  'NEE': { en: 'NextEra Energy', kr: '넥스트에라' },\n} };";
+      assert.equal(koreanTickerNames(readTickerNameRegistry({ source })).NEE, '넥스트에라');
+  } },
+  { id: 'v60.74', name: 'AIO_TICKER_NAME_REGISTRY: no ticker key is written twice (the evaluated object keeps only the last)', run: async ({ load }) => {
+      const { classicSource, literalText } = await load('scripts/lib/classic-registries.mjs');
+      // An entry is one line, `'TICKER': { en: …, kr: …, alt: […] },`, so each entry key starts its line.
+      const repeated = (text) => {
+        const seen = new Set();
+        const dups = new Set();
+        for (const m of String(text).matchAll(/^\s*(?:'([^']+)'|"([^"]+)"|([A-Za-z_$][\w$.]*))\s*:\s*\{/gm)) {
+          const key = m[1] || m[2] || m[3];
+          if (seen.has(key)) dups.add(key); else seen.add(key);
+        }
+        return [...dups];
+      };
+      assert.deepEqual(repeated("{ entries: {\n  'SMR': { en: 'NuScale' },\n  NVDA: { en: 'NVIDIA' },\n  'SMR': { en: 'NuScale Power' },\n} }"), ['SMR'], 'the scan finds a synthetic repeat');
+      const text = literalText(classicSource('AIO_TICKER_NAME_REGISTRY'), 'AIO_TICKER_NAME_REGISTRY');
+      assert.ok(text && text.length > 1000, 'the registry literal is found');
+      assert.deepEqual(repeated(text), [], 'repeated registry keys (delete the earlier line; the app uses the last)');
+  } },
 ];

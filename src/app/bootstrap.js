@@ -30,6 +30,7 @@ import { installRouteHubTabs, setStockSubject } from '../ui/navigation/route-hub
 import { registerInterpretationStore } from '../data/selectors/interpretation.js';
 import { installScreenShortcuts } from '../ui/navigation/screen-shortcuts.js';
 import { applyLegacyThemeDetailAddress } from '../ui/navigation/theme-detail.js';
+import { requestChart } from '../ui/components/chart-request.js';
 import { installRouteScrollMemory } from '../ui/navigation/scroll-memory.js';
 import { installPageViews } from '../ui/navigation/page-views.js';
 import { installShellOverlays } from '../ui/components/shell-overlays.js';
@@ -437,7 +438,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
         sectors: root?.RRG_SECTORS,
         subsectors: root?.RRG_SUBSECTORS,
         themes: root?.THEME_MAP,
-        insights: root?.THEME_INSIGHTS,
         membershipPolicy: root?.THEME_MEMBERSHIP_POLICY
       }),
       readSelectedId: () => root?._currentThemeId || null,
@@ -990,7 +990,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     // import fails, the request is set the way openMarketChart sets it and the route renders it when it loads.
     root.aioOpenMarketChart = (symbol) => import('../ui/components/stock-chart.js')
       .then(({ openMarketChart }) => openMarketChart(root, symbol))
-      .catch(() => { root._aioChartRequest = String(symbol || 'SPY').toUpperCase(); root.showPage?.('charts'); });
+      .catch(() => { requestChart(root, String(symbol || 'SPY').toUpperCase()); root.showPage?.('charts'); });
     // The classic showPage and back/forward handler (js/aio-core.js) call this after each address change.
     root._aioSyncKnowledgeRouteContext = () => syncKnowledgeRouteContext(root);
     root._aioSyncKnowledgeRouteContext();

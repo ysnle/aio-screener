@@ -4,7 +4,7 @@
 // them as window globals; src/app/compatibility-globals.js installs them at boot.
 export function installFreshnessEngine(window = globalThis) {
   // ═══════════════════════════════════════════════════════════════════════════
-  // FRESHNESS_ENGINE (renamed from window.DATE_ENGINE, which shared its name with the calendar const DATE_ENGINE below) — 날짜 표준화 + Stale 감지 중앙 유틸
+  // FRESHNESS_ENGINE — 날짜 표준화 + Stale 감지 중앙 유틸
   // ─────────────────────────────────────────────────────────────────────────
   // 용도: DATA_SNAPSHOT · SCREENER_DB · _lastFetch · 뉴스 타임스탬프 등
   //       프로젝트 전체에서 **단일 진실의 원천**으로 사용.

@@ -414,9 +414,9 @@ body:has(#ai-panel.open) #aio-first-visit-disclaimer:not(.is-inline) { display: 
 /* v59.56 (screen review): on a phone the 투자 참고용 notice took ~130px above the page (three text lines, then the button on
    its own row). The button now sits beside the text, so the notice is as tall as its text. */
 @media (max-width: 600px) {
-  #aio-first-visit-disclaimer.is-inline { flex-wrap: nowrap; gap: 10px !important; margin-bottom: 12px; }
-  #aio-first-visit-disclaimer.is-inline .lu-dc-text { flex: 1 1 0 !important; font-size: 12px; line-height: 1.5; }
-  #aio-first-visit-disclaimer.is-inline .lu-dc-btn { flex: 0 0 auto; padding: 0 12px !important; font-size: 12px; }
+  #aio-first-visit-disclaimer.is-inline { flex-wrap: nowrap; gap: 10px; margin-bottom: 12px; }
+  #aio-first-visit-disclaimer.is-inline .lu-dc-text { flex: 1 1 0; font-size: 12px; line-height: 1.5; }
+  #aio-first-visit-disclaimer.is-inline .lu-dc-btn { flex: 0 0 auto; padding: 0 12px; font-size: 12px; }
 }
 body.aio-disclaimer-open .sidebar { padding-bottom: 16px !important; }
 

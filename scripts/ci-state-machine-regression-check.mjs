@@ -27,7 +27,7 @@ const pass = (name) => { checks += 1; console.log(`PASS ${name}`); };
 const settle = async () => { for (let i = 0; i < 8; i += 1) await new Promise((resolve) => setImmediate(resolve)); };
 
 // ── Scheduler harness: real module, stub fetchers whose promises the case resolves. ──────────────────────────────
-const FETCHERS = ['fetchLiveQuotes', 'fetchAllNews', 'fetchBreadthData', 'fetchKrDynamicData'];
+const FETCHERS = ['fetchLiveQuotes', 'fetchAllNews', 'fetchKrDynamicData'];
 const warnings = [];
 const doc = { hidden: false, addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null };
 const globals = { document: doc, T: { COOLDOWN: 60000 }, updateDataStatus() {}, _aioRegisterTimer: () => 0, showDataError: (label, message) => warnings.push(`${label}: ${message}`) };

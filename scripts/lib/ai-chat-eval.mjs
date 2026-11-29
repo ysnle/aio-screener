@@ -6,7 +6,7 @@
 // (the run reads the files the page it asks is served with), because the data changes every session.
 // Screens (rowsFromScreen) are evaluated with the screener's own condition code (custom-conditions.js) and size rule
 // (capFilterValue) over public-data/screener.json rows (data[symbol] merged over rowDefaults) and the universe identity.
-import vm from 'node:vm';
+import { readKrThemeMap, readThemeMap } from './classic-registries.mjs';
 import { readHistoryRows } from '../../src/domain/market/indices/history-rows.js';
 import { buildCloseSeries } from '../../src/domain/market/session/close-series.js';
 import { CUSTOM_CONDITIONS, availableConditionIds, matchesConditions, normalizeConditions } from '../../src/domain/screener/custom-conditions.js';
@@ -41,31 +41,8 @@ const SIZE_BUCKETS = Object.freeze(['MEGA', 'LARGE', 'MID', 'SMALL']);
 export const DATA_FILES = Object.freeze(['public-data/history.json', 'public-data/screener.json', 'public-data/screener-universe.json',
   'public-data/data.json', 'js/aio-pages.js', 'js/aio-kr-data.js']);
 
-// The literal assigned to `name` (THEME_MAP = [...], KR_THEME_MAP = {...}) in the checkout source or the minified Pages
-// bundle: find the assignment, scan to the matching bracket (strings skipped), evaluate the literal alone.
-function literal(source, name) {
-  const head = new RegExp(`(?<![A-Za-z0-9_$])${name}\\s*=\\s*([\\[{])`).exec(source);
-  if (!head) return null;
-  const start = head.index + head[0].length - 1;
-  let depth = 0;
-  let quote = null;
-  for (let i = start; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quote) { if (ch === '\\') i += 1; else if (ch === quote) quote = null; continue; }
-    if (ch === '"' || ch === "'" || ch === '`') quote = ch;
-    else if (ch === '/' && source[i + 1] === '/') i = source.indexOf('\n', i) < 0 ? source.length : source.indexOf('\n', i);
-    else if (ch === '/' && source[i + 1] === '*') i = source.indexOf('*/', i + 2) < 0 ? source.length : source.indexOf('*/', i + 2) + 1;
-    else if (ch === '[' || ch === '{') depth += 1;
-    else if (ch === ']' || ch === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        try { return vm.runInNewContext(`(${source.slice(start, i + 1)})`, {}, { timeout: 1000 }); } catch { return null; }
-      }
-    }
-  }
-  return null;
-}
-
+// THEME_MAP and KR_THEME_MAP come from the loaded text (checkout source or the minified Pages bundle) through the shared
+// classic-table reader, which throws when either table is missing or empty.
 export async function loadEvalData(loader) {
   const json = async (file) => JSON.parse(await loader(file));
   const [historyRaw, screener, universe, data, pagesJs, krJs] = await Promise.all([
@@ -78,8 +55,8 @@ export async function loadEvalData(loader) {
     merged.referenceMarketCap = referenceMarketCapFrom(merged, merged.currency);
     return merged;
   });
-  const usThemes = literal(pagesJs, 'THEME_MAP') || [];
-  const krThemeMap = literal(krJs, 'KR_THEME_MAP') || {};
+  const usThemes = readThemeMap({ source: pagesJs, file: DATA_FILES[4] });
+  const krThemeMap = readKrThemeMap({ source: krJs, file: DATA_FILES[5] });
   return {
     history: readHistoryRows(historyRaw), rows, rowBySym: new Map(rows.map((row) => [row.sym, row])), identity,
     data, usThemes, krThemeMap, screenerAsOf: screener.asOf || null

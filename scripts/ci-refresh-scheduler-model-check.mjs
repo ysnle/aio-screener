@@ -28,7 +28,7 @@ const MODULE = 'src/app/refresh-scheduler.js';
 const DEPTH = Number(process.env.AIO_SCHEDULER_DEPTH || 6);
 const fail = (message) => { throw new Error(`[${GATE}] ${message}`); };
 const EVENTS = ['숨김', '복귀', '갱신 요청', '응답', '타이머'];
-const FETCHERS = ['fetchLiveQuotes', 'fetchAllNews', 'fetchBreadthData', 'fetchKrDynamicData'];
+const FETCHERS = ['fetchLiveQuotes', 'fetchAllNews', 'fetchKrDynamicData'];
 const CLOCKS = { 휴장: Date.parse('2026-11-21T03:00:00Z'), 장중: Date.parse('2026-11-24T01:00:00Z') };
 const CLOSED_QUOTE_GAP_MS = 30 * 60 * 1000;
 

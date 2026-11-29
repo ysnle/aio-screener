@@ -1,0 +1,16 @@
+{
+  "note": "동일가중 격차는 두 계열이 같은 20거래일을 덮을 때만 낸다",
+  "p": {
+    "title": "동일가중 격차의 '20거래일'이 행 20개였다",
+    "symptom": "RSP와 S&P 500 종가 계열에 빠진 날이 있으면, 대형주 대 동일가중 격차가 20거래일이 아닌 더 긴 구간의 수익률 차이를 '20거래일'로 표기했다.",
+    "root_cause": "equalWeightGap(src/domain/market/breadth/equal-weight-gap.js)이 짝지은 행의 순번으로 20개를 세고, 그 사이의 거래소 세션 수를 확인하지 않았다.",
+    "fix": "시작 행과 끝 행 사이의 미국 세션 수가 요청한 세션 수와 같을 때만 값을 내고, 다르면 값을 내지 않는다.",
+    "violated_rule": "n거래일 수익률은 거래소 세션으로 센다",
+    "prevention": "ci-esm-core-unit-check가 한 세션이 빠진 계열에서 값이 나오지 않는지 확인한다({VERSION}).",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs",
+    "files": ["src/domain/market/breadth/equal-weight-gap.js", "scripts/ci-esm-core-unit-check.mjs"]
+  },
+  "changelog": [
+    "수정: 대형주 대 동일가중 20거래일 격차는 두 종가 계열이 실제 20세션을 덮을 때만 표시한다(빠진 날이 있으면 값을 내지 않는다)."
+  ]
+}

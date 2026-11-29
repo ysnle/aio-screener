@@ -2,7 +2,7 @@ import { selectProducedRotation } from '../../domain/themes/produced-rotation.js
 import { finiteNumber as finite } from '../../domain/shared/number.js';
 
 function asDefinitions(value) {
-  if (!value || typeof value !== 'object') return { sectors: [], subsectors: [], themes: {}, insights: {}, membershipPolicy: null };
+  if (!value || typeof value !== 'object') return { sectors: [], subsectors: [], themes: {}, membershipPolicy: null };
   const themes = Array.isArray(value.themes)
     ? value.themes
     : (value.themes && typeof value.themes === 'object' ? value.themes : {});
@@ -10,7 +10,6 @@ function asDefinitions(value) {
     sectors: Array.isArray(value.sectors) ? value.sectors : [],
     subsectors: Array.isArray(value.subsectors) ? value.subsectors : [],
     themes,
-    insights: value.insights && typeof value.insights === 'object' ? value.insights : {},
     membershipPolicy: value.membershipPolicy && typeof value.membershipPolicy === 'object' ? { ...value.membershipPolicy } : null
   };
 }
@@ -198,7 +197,6 @@ export function createThemesProvider({
         const breadth = pricedLeaders.length >= Math.max(2, Math.ceil((selectedTheme.leaders || []).length * 0.6))
           ? Math.round(pricedLeaders.filter((quote) => Number(quote.pct) > 0).length / pricedLeaders.length * 100)
           : null;
-        const insight = definitions.insights[selectedTheme.id] || null;
         selectedDetail = {
           id: String(selectedTheme.id || selectedId),
           label: String(selectedTheme.nameKr || selectedTheme.name || selectedTheme.id || selectedId),
@@ -210,7 +208,6 @@ export function createThemesProvider({
           membershipPolicy: definitions.membershipPolicy,
           quoteBasis: useClose ? { kind: 'completed-close', session: closeBasis.session } : { kind: 'live', session: null },
           quotes,
-          insight,
           leaders: Array.isArray(selectedTheme.leaders) ? selectedTheme.leaders.slice() : [],
           leaderHighlight: Array.isArray(selectedTheme.leaderHighlight) ? selectedTheme.leaderHighlight.slice() : [],
           subThemes: Array.isArray(selectedTheme.subThemes) ? selectedTheme.subThemes.map((sub) => ({

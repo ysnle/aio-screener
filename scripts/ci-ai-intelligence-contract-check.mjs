@@ -94,7 +94,7 @@ const unknownSession = createMarketSessionEvidence({ market: 'US', now: '2026-07
 check('market-session-unknown-is-not-open', unknownSession.status === 'unknown' && unknownSession.isOpen === null && validateMarketSessionEvidence(unknownSession).ok === false);
 const openSession = createMarketSessionEvidence({ market: 'US', now: '2026-07-28T12:00:00Z', schedule: { status: 'open', session: 'regular', source: 'test' } });
 check('market-session-typed-open', openSession.status === 'open' && openSession.isOpen === true && openSession.verified === true);
-const krPlan = createQuestionPlan({ query: '005930.KS 오늘 어때?', route: 'home', root: { _getKrxSession: () => 'open' }, now: '2026-07-28T12:00:00Z' });
+const krPlan = createQuestionPlan({ query: '005930.KS 오늘 어때?', route: 'home', root: {}, now: '2026-07-28T02:00:00Z' }); // 11:00 KST, the KRX session clock reads open
 check('market-session-uses-resolved-market', krPlan.market === 'KR' && krPlan.sessionEvidence?.market === 'KR' && krPlan.sessionEvidence?.status === 'open' && krPlan.sessionEvidence?.verified === true);
 
 const invalidProbabilityPlan = createAnswerPlan({
@@ -656,7 +656,14 @@ function pipelineContext(nowMs) {
 const screenerQuery = read('src/ai/context/screener-query.js');
 check('no-confirmed-verdict', !/verdict\s*=\s*[^;]*CONFIRMED/.test(data + screenerQuery) && !/_aioMakerCheckerVerify/.test(data));
 check('producer-observed-time', /producer observation time/.test(screenerQuery) && /관측시각 미확인/.test(screenerQuery));
-check('probability-policy-is-strict', /calibrated !== true/.test(core) && /보정\(calibration\).*확률/.test(chat));
+{
+  // The action permission installs with the chat (src/ai/policy/action-permission.js); a numeric probability is a
+  // limitation unless the caller states a calibration contract.
+  const permissionRoot = { AIO: {} };
+  (await import('../src/ai/policy/action-permission.js')).installAIActionPermission(permissionRoot);
+  const probability = (calibrated) => permissionRoot.AIO.evaluateAIActionPermission({ query: 'NVDA 전망', text: '상승 확률은 70%입니다.', calibrated }).limitations;
+  check('v60.74 probability-policy-is-strict', probability(undefined).includes('uncalibrated-probability-claim') && !probability(true).includes('uncalibrated-probability-claim') && /보정\(calibration\).*확률/.test(chat));
+}
 
 check('v60.42 answer-format-is-question-adaptive', !/반드시 \*\*Bull\/Base\/Bear 3 시나리오/.test(chat + read('src/ai/prompt/lean-prompt.js')) && /answerModeGuide\(_uniMode\)/.test(chat));
 check('research-outage-degrades-instead-of-erasing-answer', /research-evidence-unavailable/.test(chat) && !/RESEARCH_REQUIRED_BUT_UNAVAILABLE/.test(chat) && /RESEARCH_EVIDENCE_UNAVAILABLE/.test(chat));

@@ -1,4 +1,4 @@
-// Theme screens: one theme in detail — criteria, teach, summary, composition, members, leaders and the day insights.
+// Theme screens: one theme in detail — criteria, teach, summary, composition, members, leaders and the day details.
 import { signedBar } from '../../components/signed-bar.js';
 import { selectSelectedThemeDetail, selectThemesItems } from '../../../state/selectors/themes.js';
 import { renderThemeDetailPlaybook, themeTeachFor, scenarioSplitText } from '../../components/theme-playbook-view.js';
@@ -840,47 +840,4 @@ export function syncThemeDetailDayFold(documentRef, store) {
   fold.hidden = !shown;
   const summary = fold.querySelector('summary');
   if (summary) summary.textContent = shown ? `당일 상세 — ${themeDayLine(selectSelectedThemeDetail(store?.getState?.() || {}))}` : '당일 상세';
-}
-
-export function renderThemeDetailInsights({ documentRef, root, store, themeId = null }) {
-  const host = documentRef?.getElementById('theme-detail-native-insights');
-  if (!host) return;
-  const detail = selectSelectedThemeDetail(store?.getState?.() || {});
-  const requestedId = String(themeId || root?._currentThemeId || detail?.id || '');
-  if (!detail || !requestedId || String(detail.id) !== requestedId) {
-    host.replaceChildren();
-    host.hidden = true;
-    return;
-  }
-  const heading = documentRef.createElement('h3');
-  heading.className = 'thp-expert-title';
-  heading.textContent = '거시 조건, 역설, 연쇄 효과, 깨지는 신호';
-  const fold = documentRef.createElement('section');
-  fold.className = 'thp-expert';
-  const body = documentRef.createElement('div');
-  body.className = 'thp-detail-body thp-detail-body--grid';
-  const insight = detail.insight || {};
-  const rows = [
-    ['거시 조건', insight.macro],
-    ['역설', insight.paradox],
-    ['연쇄 효과', insight.chainEffect],
-    ['센티멘트 함정', insight.sentiment]
-  ].filter(([, value]) => value);
-  (insight.breakSignals || []).forEach((value, index) => rows.push([`깨지는 신호 ${index + 1}`, value]));
-  if (!rows.length) {
-    host.replaceChildren();
-    host.hidden = true;
-    return;
-  } else {
-    rows.forEach(([label, value]) => {
-      const row = documentRef.createElement('div');
-      const labelNode = documentRef.createElement('b');
-      labelNode.textContent = `${label}: `;
-      row.append(labelNode, documentRef.createTextNode(value));
-      body.appendChild(row);
-    });
-  }
-  fold.append(heading, body);
-  host.replaceChildren(fold);
-  host.hidden = false;
 }

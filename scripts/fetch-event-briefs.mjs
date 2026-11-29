@@ -22,6 +22,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { loadThemeMaps } from './build-scenario-state.mjs';
+import { readTickerNameRegistry, koreanTickerNames } from './lib/classic-registries.mjs';
 import { pdfText, readableEnglish } from './lib/pdf-text.mjs';
 import { chartSessionDate, dailyBarsFromChart } from './lib/yahoo-chart.mjs';
 import { createSecClient, requireSecUserAgent, filingIndexUrl } from './lib/sec-edgar.mjs';
@@ -64,13 +65,11 @@ export const AI_EARNINGS_SUBTHEMES = Object.freeze(['원전/독립발전', '원�
 
 /**
  * v59.44 (owner 2026-10-29/30): the researched company-story names (US) and the AI-chain theme members outside
- * MARKET_MOVERS, as movers whose release is summarised without a call search. The Korean name comes from the shared
- * ticker-name table in js/aio-core.js (AIO_TICKER_NAME_REGISTRY), else the filed English name; a theme-only member
- * carries the layer 'ai-chain'.
+ * MARKET_MOVERS, as movers whose release is summarised without a call search. `kr` maps ticker -> Korean name (the
+ * shared ticker-name table, read by koreanTickerNames(readTickerNameRegistry()) from scripts/lib/classic-registries.mjs);
+ * without one the filed English name is used. A theme-only member carries the layer 'ai-chain'.
  */
-export function extendedMovers(index, coreText = '', { themes = [], universe = [] } = {}) {
-  const kr = {};
-  for (const m of String(coreText).matchAll(/'([A-Z0-9.-]+)':\s*\{ en: '[^']+',\s*kr: '([^']+)'/g)) kr[m[1]] ||= m[2];
+export function extendedMovers(index, kr = {}, { themes = [], universe = [] } = {}) {
   const nameOf = Object.fromEntries((Array.isArray(universe) ? universe : []).filter((row) => row?.sym).map((row) => [row.sym, row.name]));
   const short = (name) => String(name || '').replace(/,?\s+(Inc\.?|Incorporated|Corporation|Corp\.?|Holdings?( Co)?|Group Holding Ltd|Ltd\.?|plc|N\.V\.|Co\.?)$/i, '').trim();
   const out = new Map();
@@ -87,7 +86,7 @@ export function extendedMovers(index, coreText = '', { themes = [], universe = [
       }
     }
   }
-  return [...out.values()].map((row) => Object.freeze({ sym: row.sym, tier: 2, extended: true, layer: row.layer, nameKo: kr[row.sym] || short(row.name || row.sym), irDomains: [] }));
+  return [...out.values()].map((row) => Object.freeze({ sym: row.sym, tier: 2, extended: true, layer: row.layer, nameKo: kr?.[row.sym] || short(row.name || row.sym), irDomains: [] }));
 }
 
 const sha256 = (text) => createHash('sha256').update(String(text)).digest('hex');
@@ -731,8 +730,9 @@ async function main() {
   const macro = sources.manifest?.macroCalendar ? { schedules: sources.manifest.macroCalendar } : await readJson(resolve(ROOT, 'public-data/macro-calendar.json'));
   const calendar = sources.manifest?.earnings ? { earnings: sources.manifest.earnings, source: 'Finnhub (fixture)' } : await readJson(resolve(ROOT, 'public-data/earnings-calendar.json'));
   const previous = fixtureDir ? (sources.manifest.previous || null) : await readJson(OUT);
-  const extended = sources.manifest ? extendedMovers(sources.manifest.companyProfiles || null, sources.manifest.coreText || '')
-    : extendedMovers(await readJson(resolve(ROOT, 'public-data/company-profiles/index.json')), await readFile(resolve(ROOT, 'js/aio-core.js'), 'utf8').catch(() => ''),
+  // A fixture manifest may carry the registry's source text as coreText; without it the fixture run has no Korean names.
+  const extended = sources.manifest ? extendedMovers(sources.manifest.companyProfiles || null, sources.manifest.coreText ? koreanTickerNames(readTickerNameRegistry({ source: sources.manifest.coreText })) : {})
+    : extendedMovers(await readJson(resolve(ROOT, 'public-data/company-profiles/index.json')), koreanTickerNames(readTickerNameRegistry({ rootDir: ROOT })),
       { themes: loadThemeMaps(ROOT).usThemes, universe: (await readJson(resolve(ROOT, 'public-data/screener-universe.json')))?.universe || [] });
   const artifact = await buildEventBriefs({ previous, sources, nowMs, fomcDecisions: macro?.schedules?.['us-fomc'] || [], earningsRows: calendar?.earnings || [], earningsSource: calendar?.source || null, earningsSourceUrl: calendar?.sourceUrl || null, extended });
   await atomicWriteFile(outPath, `${JSON.stringify(artifact)}\n`); // compact: indentation was 36% of the file

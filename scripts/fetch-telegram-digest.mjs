@@ -7,6 +7,7 @@ import { fetchTextWithDeadline } from './lib/http-fetch.mjs';
 import { classifyPostTickers, LIST_POST_TICKER_THRESHOLD, KR_INSTITUTIONAL_FLOW } from './lib/telegram-tickers.mjs';
 import { COMMON_WORD_ISSUER_NAMES } from '../src/domain/news/stories.js';
 import { cleanTelegramText } from './lib/telegram-text.mjs';
+import { readScreenerDb } from './lib/classic-registries.mjs';
 import { telegramMedia, mediaClassifierText, mediaCoverage } from './lib/telegram-media.mjs';
 import { buildUniverseIndex, extractPostSignals, mergeSignals } from './lib/telegram-signals.mjs';
 import { activeTelegramChannels, telegramSourceCatalog, telegramCollectionStatus, channelFailingSince } from './lib/telegram-channels.mjs';
@@ -271,13 +272,11 @@ function escapeRegex(s) { return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, 
 function loadScreenerAliases() {
   const rows = [];
   try {
-    const src = readFileSync(join(ROOT, 'js/aio-data.js'), 'utf8');
-    const re = /\{\s*sym:'([^']+)'\s*,\s*name:'([^']+)'/g;
-    let m;
     const generic = new Set(['AI','Apple','Meta','Oracle','Target','Block','Unity','Toast','Line','Korea','Japan','Samsung','Amazon']);
-    while ((m = re.exec(src))) {
-      const sym = m[1].toUpperCase();
-      const name = decodeEntities(m[2]).trim();
+    for (const row of readScreenerDb({ rootDir: ROOT })) {
+      if (!row?.sym || typeof row.name !== 'string') continue;
+      const sym = String(row.sym).toUpperCase();
+      const name = decodeEntities(row.name).trim();
       if (!name || name.length < 4 || generic.has(name)) continue;
       // N06: an ordinary-word company name ("Visa", "Shell", "Snap") counts only as a proper noun
       // (Capitalized or UPPERCASE), the rule the fixed patterns already use.

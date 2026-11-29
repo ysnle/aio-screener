@@ -16,6 +16,8 @@ import { VAULT_SALT_KEY } from '../storage/financial-security.js';
 import { installNewsCache } from '../storage/news-cache.js';
 import { installNewsSelection } from './news-selection-entry-points.js';
 import { installRefreshScheduler } from './refresh-scheduler.js';
+import { requestChart } from '../ui/components/chart-request.js';
+import { selectThemeDetail } from '../ui/navigation/theme-detail.js';
 import { installServerDataLoader } from '../data/server-data-loader.js';
 import { installPublicReadiness } from '../data/public-readiness.js';
 import { installBootSequence } from './boot-sequence.js';
@@ -64,11 +66,13 @@ import { applyServerMacro } from '../data/server-macro.js';
 import { verifyServerMarketAnalysis } from '../data/server-market-analysis.js';
 import { routeLabel } from '../ui/navigation/route-hubs.js';
 import { setConsent as setChatConsent } from '../ai/session/chat-sessions.js';
+import { installMarketSessionGlobals } from './market-session-globals.js';
 
 export function installCompatibilityGlobals(root = globalThis) {
   root._aioRouteLabel = routeLabel; // Screen names for src/ui/chat/panel.js, from ROUTE_HUBS
   const window = root;
   const document = root.document;
+  installMarketSessionGlobals(window); // first: the refresh scheduler's first quote update reads _getUsSession
   installVaultCrypto(window);
   installProxyTransport(window);
   installNaverUsCollector(window);
@@ -91,6 +95,9 @@ export function installCompatibilityGlobals(root = globalThis) {
   installHomeStatusSurface(window, document);
   installPortfolioShellControls(window, document, { vaultSaltKey: VAULT_SALT_KEY });
   installSharedRoute(window);
+  // The one writers of the chart request and the open theme, for js/aio-core.js and js/aio-pages.js.
+  window._aioRequestChart = (symbol) => requestChart(window, symbol);
+  window._aioSelectThemeDetail = (themeId) => selectThemeDetail(window, themeId);
   // The AI request/response pipeline (moved from src/ui/chat/panel.js) is panel code: only the chat send reads it. It loads with
   // the panel (src/app/bootstrap.js installChatLoader `alongside`) or on the first read of _aioAIPipelineReady.
   let aiPipeline = null;

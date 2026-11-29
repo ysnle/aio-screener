@@ -23,9 +23,15 @@ export function legacyThemeDetailTarget(hash, themeIds = null) {
 }
 
 // The theme the 테마 page opens when it mounts: a link, the address or the boot route names it before the page module
-// is ready, and the mount takes it once. The selection itself is root._currentThemeId, written by showThemeDetail. The
-// classic showThemeDetail and showPage (js/) write the same key, since they run before this module graph.
+// is ready, and the mount takes it once. The classic showThemeDetail and showPage (js/) write the same key, since they
+// run before this module graph.
 const PENDING = '_aioOpenThemeDetailOnThemes';
+
+// The open theme is root._currentThemeId, and selectThemeDetail is its one writer: the classic showThemeDetail
+// (js/aio-pages.js) calls it as root._aioSelectThemeDetail, and sets the key itself only before the modules have loaded.
+export function selectThemeDetail(root, themeId) {
+  if (root) root._currentThemeId = themeId;
+}
 
 export function pendThemeDetail(root, themeId) {
   try { if (themeId) root[PENDING] = themeId; else delete root[PENDING]; } catch (_) { /* frozen root */ }

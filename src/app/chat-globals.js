@@ -31,6 +31,8 @@ import { EVENT_BRIEFS, INDEX_LONGRUN, MARKET_DAY } from '../data/artifact-regist
 import { afterHoursRegularMoves, latestMarketInterpretation } from '../data/selectors/interpretation.js';
 import { krInvestorFlowView } from '../data/kr-investor-flows.js';
 import { investigationContext } from '../ai/context/investigation-context.js';
+import { installChatContracts } from '../ai/response/chat-contracts.js';
+import { installChatHistoryPolicy } from './chat-history-policy.js';
 
 /** The opening read as context lines (market-story.js), from the closes, FRED history and long-run tables the page holds. */
 function marketOpeningContext(root) {
@@ -54,8 +56,12 @@ export function installChatGlobals(root = globalThis) {
   root.AIO.recordAnswerQuality = (entry) => recordAnswerQuality(storage(), entry);
   root.AIO.answerQualitySummary = (options) => summariseAnswerQuality(storage(), options);
   root.AIO.answerReferenceText = answerReferenceText; // the injected data an answer's figures are checked against
-  // The chat's quote evidence (js/aio-core.js buildAIQuoteEvidenceRow) reads its price basis here; without it a
-  // quote is never usable, so the evidence fails closed before the chat loads.
+  // The chat-only contracts (failure shape, quote evidence row, request records, retrieval, untrusted block, history
+  // policy, action permission) install before anything in the panel runs.
+  installChatContracts(root);
+  installChatHistoryPolicy(root);
+  // The chat's quote evidence (src/ai/response/quote-evidence.js buildAIQuoteEvidenceRow) reads its price basis here;
+  // without it a quote is never usable.
   root.AIO.decideQuoteBasis = decideQuoteBasis;
   root.AIO.quoteBasisLine = quoteBasisLine;
   // Holdings and watchlist questions (personal-turn.js); the watchlist is read here, the consent buttons are drawn by the UI.

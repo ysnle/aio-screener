@@ -9,6 +9,7 @@ import { buildChartScenarios, buildVolumeByPrice } from '../../domain/technical/
 import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js';
 import { el } from './dom.js';
+import { requestChart, takeChartRequest } from './chart-request.js';
 import { askRow } from './ask-row.js';
 import { CHART_NOTES } from '../../domain/knowledge/theme-research-links.js';
 import { attachChartDrawings } from './stock-chart-drawings.js';
@@ -641,7 +642,7 @@ function renderIntervalButtons(doc, root, sym, active) {
 
 // The one analysis slot (#stock-chart-section) lives on 기술적 분석 (#charts), as its own view (종목 분석,
 // page-views.css). It shows the symbol a reader picked there (an index card, a 대표 종목 row, the page's search) or one
-// handed over by another screen through root._aioChartRequest (openMarketChart, the old #technical links), and a pick
+// handed over by another screen through the chart request (chart-request.js: openMarketChart, the old #technical links), and a pick
 // opens that view; with neither, the last charted symbol, else SPY. It no longer follows the 종목 screen's company: that
 // screen links here with its company instead.
 const historyMark = (root) => { const rows = root?._aioHistory; return Array.isArray(rows) && rows.length ? String(rows[rows.length - 1]?.date || '') : ''; };
@@ -668,8 +669,7 @@ export function showChartSubject({ documentRef: doc, root, symbol, byReader = fa
 export function installStockChart({ documentRef: doc, root }) {
   const section = doc.getElementById('stock-chart-section');
   if (!section) return;
-  const request = String(root._aioChartRequest || '').trim().toUpperCase();
-  root._aioChartRequest = null;
+  const request = takeChartRequest(root).toUpperCase();
   const target = normalizeChartSymbol(root, request || section.dataset.aioStockChartEntity || '') || 'SPY';
   if (section.dataset.aioStockChart === 'installed') {
     // E04: re-entering with the same symbol redraws when a new close arrived or the chart is older than 5 minutes.
@@ -685,7 +685,7 @@ export function installStockChart({ documentRef: doc, root }) {
 export function openMarketChart(root, symbol) {
   const sym = String(symbol || 'SPY').toUpperCase();
   const doc = root.document;
-  root._aioChartRequest = sym;
+  requestChart(root, sym);
   if (doc?.getElementById('page-charts')?.classList?.contains('active')) {
     doc.dispatchEvent(new root.CustomEvent('aio:chartRequested', { detail: { symbol: sym } }));
     return;

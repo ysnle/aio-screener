@@ -17,16 +17,6 @@ import { KRX_REGULAR_CALENDAR_2025, US_REGULAR_CALENDAR_2025 } from '../src/doma
 const errors = [];
 const check = (label, condition, detail) => { if (!condition) errors.push(label + (detail ? ': ' + JSON.stringify(detail) : '')); };
 
-const legacyCore = readFileSync(new URL('../js/aio-core.js', import.meta.url), 'utf8');
-const legacyTests = readFileSync(new URL('../js/aio-tests.js', import.meta.url), 'utf8');
-const readLegacyArray = (name) => {
-  const body = legacyCore.match(new RegExp(`var ${name} = \\[([\\s\\S]*?)\\];`))?.[1] || '';
-  return [...body.matchAll(/'(\d{4}-\d{2}-\d{2})'/g)].map((match) => match[1]);
-};
-const readLegacyHalfDays = (name) => {
-  const body = legacyCore.match(new RegExp(`var ${name} = \\{([^}]+)\\}`))?.[1] || '';
-  return Object.fromEntries([...body.matchAll(/'(\d{4}-\d{2}-\d{2})':\s*'([0-9:]+)'/g)].map((match) => [match[1], match[2]]));
-};
 for (const [market, year, calendar] of [
   ['KRX', 2025, KRX_REGULAR_CALENDAR_2025], ['US', 2025, US_REGULAR_CALENDAR_2025],
   ['KRX', 2026, KRX_REGULAR_CALENDAR_2026], ['KRX', 2027, KRX_REGULAR_CALENDAR_2027],
@@ -34,32 +24,45 @@ for (const [market, year, calendar] of [
 ]) {
   const registryMarket = market === 'US' ? 'NYSE' : 'KRX';
   check(`P1302/R447/QA-DATA-46 ${market} ${year} exported calendar is the registered calendar`, MARKET_CALENDAR_REGISTRY[registryMarket]?.[String(year)] === calendar);
-  const legacyDates = readLegacyArray(`${market === 'KRX' ? 'KR' : 'US'}_HOLIDAYS_${year}`);
-  check(`P1302/R447/QA-DATA-46 legacy ${market} ${year} holiday data matches ESM registry`, JSON.stringify(legacyDates) === JSON.stringify(calendar.holidays));
-  if (market === 'US') {
-    const legacyHalfDays = readLegacyHalfDays(`US_HALF_DAYS_${year}`);
-    check(`P1302/R447/QA-DATA-46 legacy NYSE ${year} half-days match ESM registry`, JSON.stringify(legacyHalfDays) === JSON.stringify(calendar.halfDays));
-  }
+}
+// The one session clock (session-phase.js): every screen and the classic shell (through _getUsSession/_getKrxSession,
+// src/app/market-session-globals.js) read it, so the phases are checked here on registered and unregistered days.
+{
+  const { usSessionPhase, krxSessionPhase } = await import('../src/domain/market/session/session-phase.js');
+  const phases = (fn, list) => list.map((iso) => fn(Date.parse(iso))).join();
+  check('v60.74 the US session clock reads holidays, the 13:00 early close and the Friday/Sunday week edges',
+    phases(usSessionPhase, ['2027-06-18T14:00:00Z', '2027-11-26T17:00:00Z', '2027-11-26T18:00:00Z', '2026-10-30T23:30:00Z', '2026-10-31T00:30:00Z', '2026-11-01T21:30:00Z', '2026-11-01T23:30:00Z', '2026-11-03T02:00:00Z'])
+      === 'futures_only,open,after,after,closed,closed,futures_only,futures_only');
+  check('v60.74 the US session clock follows both DST switches at the 09:30 open',
+    phases(usSessionPhase, ['2026-03-09T13:29:00Z', '2026-03-09T13:30:00Z', '2026-11-02T14:29:00Z', '2026-11-02T14:30:00Z', '2026-11-02T08:59:00Z', '2026-11-02T09:00:00Z']) === 'pre,open,pre,open,futures_only,pre');
+  check('v60.74 the KRX session clock reads holidays, the exam-day move and the pre/after windows',
+    phases(krxSessionPhase, ['2027-05-03T02:00:00Z', '2026-11-19T00:30:00Z', '2026-11-19T01:00:00Z', '2026-11-19T07:15:00Z', '2026-11-19T07:40:00Z', '2026-07-15T23:30:00Z', '2026-07-17T02:00:00Z', '2026-07-16T06:35:00Z', '2026-07-16T06:40:00Z', '2026-07-16T07:00:00Z'])
+      === 'closed,pre,open,open,after,pre,closed,closed,after,closed');
+  check('v60.74 an unregistered weekday is unknown and a weekend stays closed in both clocks',
+    phases(usSessionPhase, ['2028-01-03T15:00:00Z', '2028-01-08T15:00:00Z']) === 'unknown,closed' && phases(krxSessionPhase, ['2028-01-03T02:00:00Z', '2028-01-08T02:00:00Z']) === 'unknown,closed');
+  check('v60.74 a Date and an epoch give the same phase, an invalid instant is unknown',
+    usSessionPhase(new Date('2026-11-27T15:00:00Z')) === 'open' && krxSessionPhase(new Date('2026-11-27T01:00:00Z')) === 'open' && usSessionPhase(NaN) === 'unknown' && krxSessionPhase('x') === 'unknown');
+  const { installMarketSessionGlobals } = await import('../src/app/market-session-globals.js');
+  const shell = {};
+  installMarketSessionGlobals(shell);
+  check('v60.74 the classic session globals are the module clock with the classic Date argument',
+    shell._getUsSession(new Date('2027-11-26T18:00:00Z')) === 'after' && shell._getKrxSession(new Date('2027-05-03T02:00:00Z')) === 'closed'
+      && ['open', 'pre', 'after', 'futures_only', 'closed', 'unknown'].includes(shell._getUsSession())
+      && JSON.stringify(shell._aioMarketCalendarYears()) === JSON.stringify({ KRX: Object.keys(MARKET_CALENDAR_REGISTRY.KRX).map(Number), NYSE: Object.keys(MARKET_CALENDAR_REGISTRY.NYSE).map(Number) }));
+  const { latestCompletedUsSession } = await import('../src/domain/market/session/market-calendar.js');
+  const usLast = (iso) => latestCompletedUsSession(Date.parse(iso), { requirePrevious: false })?.date ?? null;
+  check('v60.74 the latest US session skips a holiday, waits for the 13:00 early close and is unknown in 2028',
+    usLast('2027-06-18T15:00:00Z') === '2027-06-17' && usLast('2027-11-26T17:30:00Z') === '2027-11-24' && usLast('2027-11-26T18:30:00Z') === '2027-11-26' && usLast('2028-01-03T15:00:00Z') === null);
+  check('v60.74 the latest KRX session skips a holiday and is unknown in 2028',
+    latestCompletedKrSession(Date.parse('2027-05-03T05:00:00Z'))?.date === '2027-04-30' && latestCompletedKrSession(Date.parse('2028-01-03T05:00:00Z')) === null);
 }
 {
-  // The legacy KRX special-session copy ([open, close] minutes) equals the registry's specialSessions.
-  const body = legacyCore.match(/var KR_SPECIAL_SESSIONS = \{([^}]+)\}/)?.[1] || '';
-  const legacy = Object.fromEntries([...body.matchAll(/'(\d{4}-\d{2}-\d{2})':\s*\[(\d+),\s*(\d+)\]/g)].map((m) => [m[1], [Number(m[2]), Number(m[3])]]));
-  const minutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
-  const registry = Object.fromEntries(Object.values(MARKET_CALENDAR_REGISTRY.KRX).flatMap((c) => Object.entries(c.specialSessions)).map(([d, h]) => [d, [minutes(h.open), minutes(h.close)]]));
-  check('v58.82 legacy KRX special sessions match the ESM registry', Object.keys(registry).length > 0 && JSON.stringify(legacy) === JSON.stringify(registry));
   const exam = resolveMarketCalendarSession({ market: 'KR', date: '2026-11-19' });
   const examClose = latestCompletedKrSession(Date.parse('2026-11-19T07:15:00Z')); // 16:15 KST: the moved 16:30 close has not happened
   const examDone = latestCompletedKrSession(Date.parse('2026-11-19T08:05:00Z'));
   check('v58.82 수능 day KRX session is 10:00-16:30 and its close is not the 16:00 default', exam.open === '10:00' && exam.close === '16:30' && exam.halfDay === false
     && examClose?.date === '2026-11-18' && examDone?.date === '2026-11-19' && examDone.eodConfirmed === true);
 }
-check('P1302/R447/QA-DATA-46 legacy unknown years have no 2026 fallback', !/\b_(?:KR|US)_HOLIDAYS_MAP\[d\.getFullYear\(\)\]\s*\|\|\s*KR?_?HOLIDAYS_2026/.test(legacyCore));
-check('P1302/R447/QA-DATA-46 legacy session clock uses IANA DST and annual close data', legacyCore.includes("timeZone: 'America/New_York'")
-  && legacyCore.includes("DATE_ENGINE.marketCalendarStatus('US', et)")
-  && legacyCore.includes("DATE_ENGINE.marketCloseMinute('US', et)")
-  && legacyCore.includes("DATE_ENGINE.marketCalendarStatus('KR', kst)")
-  && legacyTests.includes('T75 P1302/R447/QA-DATA-46: NYSE runtime early-closes at 13:00 ET'));
 
 const nyse = MARKET_CALENDAR_ADAPTERS.NYSE;
 const krx = MARKET_CALENDAR_ADAPTERS.KRX;
@@ -143,8 +146,8 @@ check('temporal evidence separates event/observed/collected/published', temporal
   check('P1533 src/domain must not import from src/ai (the domain layer sits below it)', offenders.length === 0, offenders);
 }
 
-// One holiday table. The briefing schedule derives its holiday rows from the registry (it kept a 2026-only copy);
-// the classic DATE_ENGINE copy is held equal above (it runs before any module loads, so it cannot import the registry).
+// One holiday table. The briefing schedule derives its holiday rows from the registry (it kept a 2026-only copy); the
+// classic shell has no copy (ci-architecture-contract-check refuses a calendar table or session clock in js/).
 {
   const scheduleSource = readFileSync(new URL('../src/domain/briefing/schedule.js', import.meta.url), 'utf8');
   const { MARKET_HOLIDAY_NAMES } = await import('../src/domain/market/session/market-calendar.js');

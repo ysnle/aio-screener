@@ -234,7 +234,9 @@ const sandbox = {
   isFinite,
   URL
 };
-vm.runInNewContext(core.slice(helperStart, helperEnd), sandbox, { filename: 'js/aio-core.js#quote-evidence' });
+vm.runInNewContext(core.slice(helperStart, helperEnd), sandbox, { filename: 'js/aio-core.js#typed-claim' });
+// The quote evidence row and the chat evidence normalizer install with the chat; the normalizer reads the typed claim above.
+(await import('../src/ai/response/quote-evidence.js')).installAIQuoteEvidence(sandbox.window);
 const AIO = sandbox.window.AIO;
 // The producer reads its price basis from src/ai/time/quote-basis.js (installed with the chat). These fixtures
 // are intraday claims, so they run at a fixed open NYSE instant (Wed 2026-11-18 10:00 ET).
@@ -245,11 +247,8 @@ AIO.decideQuoteBasis = (input) => decideQuoteBasis({ ...input, now: OPEN_NOW });
 assert.equal(typeof AIO.buildAIQuoteEvidenceRow, 'function', 'canonical quote evidence helper is exposed');
 assert.equal(typeof AIO.normalizeAIChatEvidenceRow, 'function', 'chat evidence normalizer remains exposed');
 
-const normalizeBlock = core.slice(core.indexOf('window.AIO.normalizeAIChatEvidenceRow'), core.indexOf('function _aioClaimEvidenceList'));
-assert.doesNotMatch(normalizeBlock, /input\.fetchedAt\s*\|\|\s*input\.generatedAt/, 'chat normalization cannot use fetch/generation time as observation');
-assert.doesNotMatch(normalizeBlock, /input\.sourceTs/, 'chat normalization cannot substitute a source/collection timestamp for observation');
-assert.doesNotMatch(normalizeBlock, /source\s*\?\s*['"]LIVE['"]/, 'v58.84 arbitrary source cannot be promoted to LIVE');
-assert.match(core, /window\.AIO\.buildAIQuoteEvidenceRow\s*=\s*function/, 'shared quote evidence producer exists');
+// The normalizer's observation-time and source-kind rules are checked on its output below (normalizedFetchedOnly,
+// normalizedArbitrary): fetch, generation and source timestamps never become asOf, and an arbitrary source stays UNKNOWN.
 assert.match(core.slice(core.indexOf('window.AIO.getChatEvidenceContext')), /buildAIQuoteEvidenceRow/, 'chat evidence context consumes the shared producer');
 
 const freshnessStart = data.indexOf('window.AIO.getChatAnswerFreshnessAudit');
@@ -361,9 +360,9 @@ const normalizedMissing = AIO.normalizeAIChatEvidenceRow({
 assert.equal(normalizedMissing.status, 'blocked', 'normalizer fails closed when quote currency/unit is absent');
 assert.equal(normalizedMissing.asOf, observedAt);
 const normalizedFetchedOnly = AIO.normalizeAIChatEvidenceRow({
-  ticker: 'AAPL', price: 197.25, source: 'live:yahoo', sourceTs: observedAt, fetchedAt: observedAt, currency: 'USD', unit: 'USD', truthStatus: 'verified'
+  ticker: 'AAPL', price: 197.25, source: 'live:yahoo', sourceTs: observedAt, fetchedAt: observedAt, generatedAt: observedAt, currency: 'USD', unit: 'USD', truthStatus: 'verified'
 });
-assert.equal(normalizedFetchedOnly.asOf, null, 'fetchedAt cannot become quote observation');
+assert.equal(normalizedFetchedOnly.asOf, null, 'v60.74 fetchedAt, generatedAt and sourceTs cannot become quote observation');
 assert.equal(normalizedFetchedOnly.status, 'blocked');
 const normalizedArbitrary = AIO.normalizeAIChatEvidenceRow({
   ticker: 'AAPL', price: 197.25, source: 'provider-claimed-live', asOf: observedAt, currency: 'USD', unit: 'USD', truthStatus: 'verified'
@@ -433,6 +432,7 @@ const nvda = { price: 125.53, pct: -14.01, quoteEnvelope: { source: 'live:yahoo-
 const sandbox = { window: { AIO: {}, _liveData: { NVDA: nvda } }, console, Date, Number, String, Object, Array, Math, isFinite, URL, AbortController,
   dynamicTickerLookup: async () => { calls.lookup += 1; return null; } };
 vm.runInNewContext(core.slice(core.indexOf('var _AIO_CLAIM_SCHEMA_VERSION'), core.indexOf('function _aioClaimEvidenceList')), sandbox);
+(await import('../src/ai/response/quote-evidence.js')).installAIQuoteEvidence(sandbox.window);
 vm.runInNewContext(data.slice(data.indexOf('function _aioNormalizeChatTickers'), data.indexOf('function _querySWVersion(', data.indexOf('function _aioNormalizeChatTickers'))), sandbox);
 const AIO = sandbox.window.AIO;
 AIO.decideQuoteBasis = (input) => decideQuoteBasis({ ...input, now: SAT });

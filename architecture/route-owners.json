@@ -335,7 +335,6 @@
         "#page-themes #theme-detail-native-breadth-health",
         "#page-themes #theme-detail-native-subtheme-gap",
         "#page-themes #theme-detail-native-benchmark",
-        "#page-themes #theme-detail-native-insights",
         "#page-themes #theme-detail-panel"
       ],
       "contestedIds": [],
@@ -350,7 +349,6 @@
       "p793Boundary": "themes.js now owns #theme-detail-native-breadth-health for the breadth-based theme health interpretation from normalized breadth. The legacy breadth-health section is fenced; subtheme gap, benchmark comparison, and remaining narrative remain separately declared.",
       "p794Boundary": "themes.js now owns #theme-detail-native-subtheme-gap for the subtheme performance gap and strongest/weakest subtheme readout from normalized subtheme quote evidence. The legacy subtheme-gap section is fenced; benchmark comparison and remaining narrative remain separately declared.",
       "p795Boundary": "themes.js now owns #theme-detail-native-benchmark for the selected theme versus ETF/composite-base comparison from normalized theme and benchmark quote evidence. The legacy benchmark block is fenced; theme insights, chart, and data ownership remain separately declared.",
-      "p796Boundary": "themes.js now owns #theme-detail-native-insights for the theme-specific macro, paradox, chain-effect, sentiment, and break-signal narrative from normalized insight data. The legacy THEME_INSIGHTS writer is fenced; chart and data ownership remain separately declared.",
       "p797Boundary": "showThemeDetail() no longer writes visible detail HTML; it only opens the derived panel, records the selected id, clears #theme-detail-legacy-content, and emits the explicit selection event consumed by native children. Theme-detail renderer ownership is now native while data/chart remain legacy compatibility boundaries.",
       "p800Boundary": "theme-detail native children consume the normalized selectedDetail in the themes store; the aio:themeDetailShown payload is a compatibility notification and not the data source.",
       "p818Boundary": "themes.js owns the bounded detail-panel open/close display and current-theme marker after the compatibility event; showThemeDetail/closeThemeDetail retain selection/event behavior but skip native panel writes.",
