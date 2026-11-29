@@ -24,6 +24,7 @@ import { signedText, signMark, directionColor, readNumber as finite } from '../.
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { holdingMoveFacts } from '../../domain/portfolio/holding-moves.js';
 import { holdingCauseRow } from '../components/portfolio-move-cause.js';
+import { WATCHLISTS_KEY } from '../../data/watchlist-store.js';
 
 // RM-01: this module used to fully repaint pf-total-value/pf-total-pnl/etc. and
 // replaceChildren() the pf-positions-tbody table with a 5-column row, while legacy
@@ -241,7 +242,7 @@ function listenCrossTab(documentRef, root) {
   crossTabListening = true;
   root.addEventListener('storage', (event) => {
     const key = String(event?.key || '');
-    if (key === 'aio_watchlists') { try { root.refreshWatchlistUI?.(); } catch (_) {} return; }
+    if (key === WATCHLISTS_KEY) { try { root.refreshWatchlistUI?.(); } catch (_) {} return; }
     if (!key.startsWith('aio_portfolio_') || key === 'aio_portfolio_vault_optout') return;
     crossTabChanged = true;
     if (portfolioMounted) paintCrossTabNotice(documentRef, root);

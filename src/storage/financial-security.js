@@ -1,6 +1,7 @@
 // Shared Vault authentication, financial-section migration and AI input semantics.
 import { readNumber as finite } from '../domain/shared/number.js';
 export const VERIFY_KEY = 'aio_vault_verify_v1';
+export const VAULT_SALT_KEY = 'aio_vault_salt';
 const VERIFY_TEXT = 'AIO Vault authenticated v1';
 export const PERSONAL_KEYS = Object.freeze(['aio_portfolio_data', 'aio_portfolio_ledger', 'aio_portfolio_fx_legs', 'aio_portfolio_trades']);
 const encrypted = (value) => typeof value === 'string' && value.startsWith('aio_enc::');
@@ -16,7 +17,7 @@ export async function authenticateVault(vault, pin, { storage, saltStorage, sens
   vault._authenticating = true;
   let existing, verify;
   try {
-    existing = saltStorage.getItem('aio_vault_salt');
+    existing = saltStorage.getItem(VAULT_SALT_KEY);
     verify = storage.getItem(VERIFY_KEY);
     const ciphertexts = sensitiveKeys.map((key) => storage.getItem(key)).filter(encrypted);
     // A salt with neither sentinel nor ciphertext protects nothing (pre-P1350 unlocks
@@ -53,15 +54,15 @@ export async function authenticateVault(vault, pin, { storage, saltStorage, sens
     }
     if (!existing) {
       const salt = btoa(String.fromCharCode(...vault._salt));
-      saltStorage.setItem('aio_vault_salt', salt);
-      if (saltStorage.getItem('aio_vault_salt') !== salt) throw new Error('vault-salt-persist-failed');
+      saltStorage.setItem(VAULT_SALT_KEY, salt);
+      if (saltStorage.getItem(VAULT_SALT_KEY) !== salt) throw new Error('vault-salt-persist-failed');
     }
     vault._pin = pin;
     vault._authenticating = false;
     return true;
   } catch (error) {
     if (generationOf(vault) !== generation) throw cancelled();
-    if (!verify) { try { storage.removeItem(VERIFY_KEY); if (!existing) saltStorage.removeItem('aio_vault_salt'); } catch (_) {} }
+    if (!verify) { try { storage.removeItem(VERIFY_KEY); if (!existing) saltStorage.removeItem(VAULT_SALT_KEY); } catch (_) {} }
     vault.lock();
     throw error;
   }
