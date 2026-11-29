@@ -176,7 +176,7 @@ function readThemes(root) {
 function readEntity(root) {
   const live = root?._liveData || {};
   const fundamentals = root?._fundAnalysisData || null;
-  const id = String(root?._currentTickerId || root?._currentTickerSym || fundamentals?.ticker || '').trim().toUpperCase() || null;
+  const id = String(root?._currentTickerId || fundamentals?.ticker || '').trim().toUpperCase() || null;
   const liveQuote = id ? live[id] || {} : {};
   const quote = id ? {
     value: finite(liveQuote.price),

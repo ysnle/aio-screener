@@ -3654,7 +3654,7 @@ function _aioDefaultDecision(pageId) {
   var _tickerGateMissing = [];
   var _tickerGateBlocked = false;
   if (pageId === 'ticker') {
-    var _tickerGateId = window._currentTickerId || window._currentTickerSym || (typeof _currentTickerSym !== 'undefined' ? _currentTickerSym : '');
+    var _tickerGateId = window._currentTickerId || '';
     var _tickerGateQuote = _tickerGateId && window._liveData ? window._liveData[String(_tickerGateId).toUpperCase()] : null;
     var _tickerGateRegime = null;
     try { _tickerGateRegime = typeof window._aioMarketRegimeSummary === 'function' ? window._aioMarketRegimeSummary() : null; } catch (_) { _tickerGateRegime = null; }
@@ -13646,7 +13646,6 @@ function showPage(id, navEl) {
     var _entityScopedRoute = !!(_routeMeta && _routeMeta.contextScope === 'entity');
     if (!_entityScopedRoute) {
       window._currentTickerId = null;
-      window._currentTickerSym = '';
       if (window.AIO && window.AIO.state) window.AIO.state._currentTickerSym = '';
     }
   } catch(_markerErr) {}
@@ -13801,7 +13800,8 @@ function showTicker(tkr) {
   }
   window._aioTickerSelectionEpoch = (window._aioTickerSelectionEpoch || 0) + 1;
   // The entry-quality form reset (#eq-price/#eq-ema20/#eq-rsi, #entry-quality-result) left with its absent DOM.
-  _currentTickerSym = tkr; // chart에서 사용할 현재 티커 저장
+  // The company the 요약 screen has loaded (the router skips a reload of it); _currentTickerId below is the AI-context
+  // entity, which 재무 공시 also sets, so the two can differ.
   if (window.AIO && window.AIO.state) window.AIO.state._currentTickerSym = tkr;
   // 채팅 컨텍스트가 활성 종목 라이브 가격을 자동 주입하도록 전역 마커
   // CHAT_CONTEXTS['ticker'].system() / CHAT_CONTEXTS.fundamental.system()이 읽음

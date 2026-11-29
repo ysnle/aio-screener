@@ -229,7 +229,7 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
     // and its retired ones (메모, 2026-11-19) fall back to 개요 there.
     if (link.view && ENTITY_ROUTES.has(link.routeId) && !viewsOf(link.routeId).length) writeHash(link.routeId, 'view', null);
     if (link.entityId && link.routeId === 'ticker') {
-      const current = String(runtimeRoot.AIO?.state?._currentTickerSym || runtimeRoot._currentTickerSym || '').toUpperCase();
+      const current = String(runtimeRoot.AIO?.state?._currentTickerSym || '').toUpperCase();
       if (current !== link.entityId && typeof runtimeRoot.showTicker === 'function') {
         // This entry already came from a link or history. The classic selector must reuse it,
         // including a memo view or other query keys, when it updates the company on this page.

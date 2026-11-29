@@ -357,7 +357,7 @@ export function buildRuntimeObservationCatalog({ root = globalThis, state = {}, 
   });
   catalog['screener.visibleQuotes'] = coverageObservation(visibleQuotes, { source: 'screener-visible-runtime-quotes' });
   const entity = state?.entity || {};
-  const entityQuote = entity.quote || quoteObservation(root, entity.id || root?._currentTickerId || root?._currentTickerSym || '', now);
+  const entityQuote = entity.quote || quoteObservation(root, entity.id || root?._currentTickerId || '', now);
   catalog['entity.quote'] = {
     value: finite(entityQuote?.value), directionValue: finite(entityQuote?.pct ?? entityQuote?.directionValue),
     observedAt: entityQuote?.observedAt || null, fetchedAt: entityQuote?.fetchedAt || null,
@@ -649,7 +649,7 @@ export function createRuntimeReaders({ root = globalThis, now = () => Date.now()
   const readNews = () => Array.isArray(root?._allNewsItems) ? root._allNewsItems.slice() : [];
 
   const readEntity = () => {
-    const id = String(root?._currentTickerId || root?._currentTickerSym || '').trim().toUpperCase() || null;
+    const id = String(root?._currentTickerId || '').trim().toUpperCase() || null;
     const quote = id ? quoteObservation(root, id, now()) : null;
     const optionQuote = (symbol) => quoteObservation(root, symbol, now());
     return Object.freeze({
@@ -715,7 +715,7 @@ export function createRuntimeReaders({ root = globalThis, now = () => Date.now()
   };
 
   const readAnalysis = () => {
-    const id = String(root?._currentTickerId || root?._currentTickerSym || '').trim().toUpperCase() || null;
+    const id = String(root?._currentTickerId || '').trim().toUpperCase() || null;
     const history = id ? root?._technicalOHLCV?.[id] || root?._tickerHistory?.[id] || [] : [];
     const sentiment = readSentiment();
     const market = readMarket();
