@@ -2,6 +2,8 @@
 // the adapter that turns a chat freshness row into typed claim evidence (window.AIO.normalizeAIChatEvidenceRow, through
 // window.AIO.createTypedClaim in js/aio-core.js), and the deterministic summary an automated answer falls back to.
 // Installed with the chat (src/ai/response/chat-contracts.js).
+const EPOCH_SECONDS_CEILING = 100000000000; // a smaller epoch value is in seconds, not milliseconds
+
 export function installAIQuoteEvidence(window = globalThis) {
   window.AIO = window.AIO || {};
   function _aioAIQuoteFinite(value) {
@@ -13,7 +15,7 @@ export function installAIQuoteEvidence(window = globalThis) {
     if (value == null || value === '') return null;
     var timestamp = typeof value === 'number' ? value : Date.parse(String(value));
     if (!Number.isFinite(timestamp) || timestamp <= 0) return null;
-    if (timestamp < 100000000000) timestamp *= 1000;
+    if (timestamp < EPOCH_SECONDS_CEILING) timestamp *= 1000;
     return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
   }
 

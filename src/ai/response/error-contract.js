@@ -1,6 +1,8 @@
 // One failure shape for every AI surface (window.AIO.normalizeAiError, window._aioNormalizeAiError, window._aioSetLastAiError).
 // The shape is data only, so the Cloudflare Worker can emit it and the chat panel shows its user message and next action.
 // Installed with the chat (src/ai/response/chat-contracts.js).
+const HTTP_SUCCESS = /^2\d\d$/; // a 2xx status code
+
 export function installAIErrorContract(window = globalThis) {
   window.AIO = window.AIO || {};
   function _aioNormalizeAiError(error, context) {
@@ -13,7 +15,7 @@ export function installAIErrorContract(window = globalThis) {
     var lower = raw.toLowerCase();
     var reason = 'unknown';
     var retryable = false;
-    if ((status >= 200 && status < 300 || status === 0) && /success|ok/i.test(raw) && !/error|fail/i.test(raw)) reason = 'success';
+    if ((HTTP_SUCCESS.test(String(status)) || status === 0) &&/success|ok/i.test(raw) && !/error|fail/i.test(raw)) reason = 'success';
     else if (/aborterror|timeout|timed out|시간 초과|연결 시간 초과|chunk_timeout/i.test(lower)) { reason = 'timeout'; retryable = true; }
     else if (status === 429 || /rate.?limit|too many|일일.*한도|호출.*한도/i.test(lower)) { reason = 'rate_limit'; retryable = true; }
     else if (status === 403 && /region|location|country|territor/i.test(lower) && !/origin|token|auth/i.test(lower)) { reason = 'regional_forbidden'; retryable = true; } // A bare 'forbidden' is not a regional block
