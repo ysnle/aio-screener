@@ -2050,7 +2050,10 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const { themeBenchmarkRead } = await load('src/domain/themes/theme-day-read.js');
         if (!/^SMH\(테마 대표 ETF\)는 당일 시장\(SPY\)보다 \+1\.00%p.*강했습니다/.test(themeBenchmarkRead({ ownSymbol: 'SMH', themePct: 2, benchmarkSymbol: 'SPY', benchmarkPct: 1, selfCompare: true }))
           || !/비교하지 않습니다/.test(themeBenchmarkRead({ ownSymbol: 'SMH', themePct: 2, benchmarkSymbol: null, benchmarkPct: null, selfCompare: true }))
-          || !/비슷했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 1.2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))) fail('v60.73 theme benchmark read: self-compare moves to SPY, skips without SPY, ±0.5%p is 비슷');
+          || !/비슷했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 1.2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))
+          // v60.73: against its own ETF the sentence names that ETF; "시장보다 강했습니다" claimed a market comparison it never made.
+          || !/당일은 XLK보다 강했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))
+          || /시장/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))) fail('v60.73 theme benchmark read: self-compare moves to SPY, skips without SPY, ±0.5%p is 비슷');
         if (!/매출이 연구개발비보다 더 빨리 늘어난/.test(rdChangeText({ first: { label: 'FY21', ratio: 0.1, rd: 10 }, latest: { label: 'FY24', ratio: 0.08, rd: 14 }, deltaPp: -2 }))) fail('v60.73 R&D reading: a falling ratio with rising spend is revenue outgrowing it');
         const dcfNow = Date.parse('2026-11-07T00:00:00Z');
         const dcfArgs = { history: [{ periodEnd: '2026-06-30', operatingCashFlow: 5e9, capex: 1e9 }], fundamentals: { sharesOutstanding: 100e6, sharesObservedAt: '2026-08-01', observedAt: '2026-06-30' }, nowMs: dcfNow };
@@ -5295,6 +5298,8 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     await translateHeadlines(bad, { request: async () => ({ text: '["Gold rises"]' }) });
     if (items[0].titleKo !== '연준 금리 동결' || items[1].titleKo !== '유가 5% 급등' || items[2].titleKo || done.reused !== 1 || done.translated !== 1 || /Fed holds/.test(asked) || bad[0].titleKo) fail(`v57.55 review: headline translation reuse/new/guard wrong ${JSON.stringify({ items, done, bad })}`);
   }
+  // v60.73: an early close (11/27, 13:00 ET) completes the same 15-minute buffer after that day's close, not at 16:15.
+  if (!isSessionComplete('2026-11-27', 'us', Date.parse('2026-11-27T18:20:00Z')) || isSessionComplete('2026-11-27', 'us', Date.parse('2026-11-27T18:05:00Z')) || isSessionComplete('2026-11-25', 'us', Date.parse('2026-11-25T18:20:00Z'))) fail('v60.73 early-close completion: 13:15 ET on a half day, 16:15 on a regular day');
   if (isSessionComplete('2026-10-01', 'us', Date.parse('2026-10-01T13:52:00Z')) || !isSessionComplete('2026-10-01', 'us', Date.parse('2026-10-01T20:30:00Z')) || !isSessionComplete('2026-09-30', 'us', Date.parse('2026-10-01T13:52:00Z'))) fail('P1399 an in-session bar must not count as a completed close');
   const nowMs = Date.parse('2026-10-02T01:00:00Z');
   const schedule = buildBriefingSchedule({ releases: { 'us-nfp': { nextRelease: '2026-10-02' }, 'us-cpi': { nextRelease: '2026-10-14' } }, snapshot: { nfp: 162, unemployment: 4.1 }, nowMs,

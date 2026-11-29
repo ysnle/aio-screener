@@ -1,0 +1,16 @@
+{
+  "note": "조기 폐장일의 일봉은 그날 마감 뒤 완료로 읽는다",
+  "p": {
+    "title": "조기 폐장일(13:00 마감) 일봉이 16:15까지 '진행 중'으로 빠짐",
+    "symptom": "미국 조기 폐장일(예: 2026-11-27, 13:00 ET 마감)에 마감 뒤에도 16:15 ET까지 그날 일봉이 완료되지 않은 봉으로 걸러져, 스크리너 가격 팩터·시장 폭·과거 이력 생산자가 전날 봉을 최신으로 읽었다.",
+    "root_cause": "isSessionComplete(src/domain/screener/price-factors.js)가 시장별 고정 마감 시각(미국 16:00 + 15분)만 썼다. 조기 폐장은 market-calendar의 halfDays에 이미 있었지만 읽지 않았다.",
+    "fix": "미국·한국 세그먼트는 market-calendar의 그날 마감 시각을 읽어, 조기 폐장일에는 그 마감에 같은 15분 정산 여유를 더한 시각부터 완료로 본다. 평일 마감과 다른 시장은 그대로다.",
+    "violated_rule": "세션 날짜와 마감은 시장 달력 한 곳이 정한다",
+    "prevention": "ci-esm-core-unit-check가 11/27 13:20 ET 완료, 13:05 ET 미완료, 평일 13:20 ET 미완료를 확인한다({VERSION}).",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs",
+    "files": ["src/domain/screener/price-factors.js", "scripts/ci-esm-core-unit-check.mjs"]
+  },
+  "changelog": [
+    "수정: 조기 폐장일의 일봉을 그날 마감(13:00 ET) 15분 뒤부터 완료로 읽는다(이전에는 16:15까지 빠졌다)."
+  ]
+}

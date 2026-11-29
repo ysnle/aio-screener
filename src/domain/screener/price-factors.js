@@ -8,6 +8,7 @@ import { smaLast, emaLast, rsiWilder, adrPctOf, rangeExtremesOf, fromYearHigh, d
 import { followThroughFields } from '../technical/follow-through.js';
 import { listingMarketOfSymbol, sessionDateInMarket, timeZoneForMarket, timeZoneForSymbol } from '../market/session/session-time.js';
 import { isoDay } from '../shared/session-date.js';
+import { resolveMarketCalendarSession, MARKET_CALENDAR_ADAPTERS } from '../market/session/market-calendar.js';
 export const round = (v, d) => (typeof v === 'number' && isFinite(v)) ? Number(v.toFixed(d)) : null;
 const BACKTEST_MIN_LIQUIDITY_OBSERVATIONS = 10;
 export const _mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -386,10 +387,22 @@ export function listingCurrencyOf(sym, providerMeta = null) {
   return market === 'KR' ? 'KRW' : market === 'US' ? 'USD' : null;
 }
 
+// The fixed close plus its settle buffer is the regular day; on a US or KRX early close (market-calendar halfDays) the
+// bar is complete the same buffer after that day's own close — 13:00 on 11/27, not 16:15.
+const minutesOf = (hhmm) => { const [h, m] = String(hhmm || '').split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
+function closeMinutesOn(date, segment, rule) {
+  const market = segment === 'kr' ? 'KR' : segment === 'us' ? 'US' : null;
+  if (!market) return rule.closeMinutes;
+  const session = resolveMarketCalendarSession({ market, date });
+  const close = session.status === 'open' ? minutesOf(session.close) : null;
+  const regular = minutesOf(MARKET_CALENDAR_ADAPTERS[market === 'KR' ? 'KRX' : 'NYSE'].regularClose);
+  return close != null && regular != null && close < regular ? rule.closeMinutes - (regular - close) : rule.closeMinutes;
+}
+
 export function isSessionComplete(date, segment, nowMs = Date.now()) {
   const rule = SESSION_CLOSE_RULES[segment] || SESSION_CLOSE_RULES.us;
   const zone = rule.zone;
-  const closeMinutes = rule.closeMinutes;
+  const closeMinutes = closeMinutesOn(date, SESSION_CLOSE_RULES[segment] ? segment : 'us', rule);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date(nowMs)).map((part) => [part.type, part.value]));
   const today = `${parts.year}-${parts.month}-${parts.day}`;
