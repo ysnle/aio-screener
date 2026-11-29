@@ -104,7 +104,7 @@ function renderWeekStrip(doc, schedule, nowMs, after = '') {
   strip.hidden = !days.some((day) => day.events.length || day.earnings);
   strip.replaceChildren(...days.map((day) => {
     const li = el(doc, 'li', null, `briefing-week-day${day.today ? ' is-today' : ''}${day.weekday === 0 || day.weekday === 6 ? ' is-weekend' : ''}`);
-    li.append(el(doc, 'span', `${kstMd(day.date)} ${WEEKDAY[day.weekday]}${day.today ? ', 오늘' : ''}`, 'briefing-week-date'));
+    li.append(el(doc, 'span', `${shortDate(day.date)} ${WEEKDAY[day.weekday]}${day.today ? ', 오늘' : ''}`, 'briefing-week-date'));
     for (const event of day.events) li.append(el(doc, 'span', event.label, `briefing-week-event${event.major ? ' is-major' : ''}${event.passed ? ' is-passed' : ''}`));
     // The schedule keeps each date's heaviest S&P 500 reports (perDay), so this counts those, not every report.
     if (day.earnings) li.append(Object.assign(el(doc, 'span', `주요 실적 ${day.earnings}곳`, 'briefing-week-earnings'), { title: 'S&P 500 비중이 큰 실적 발표만 셉니다. 전체 건수는 아래 날짜별 실적 목록에 있습니다.' }));
@@ -113,7 +113,6 @@ function renderWeekStrip(doc, schedule, nowMs, after = '') {
   }));
 }
 
-const kstMd = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 function mySymbols(root, store) {
   let watched = [];
@@ -142,7 +141,7 @@ function renderEarningsWeek(doc, root, store, snapshot) {
     section.insertAdjacentElement('afterend', box); // Beside the schedule fold, not a fold inside it
   }
   const wasOpen = !!box.querySelector('details')?.open;
-  const range = week.weekStart && week.weekEnd ? `${kstMd(week.weekStart)}~${kstMd(week.weekEnd)} ` : '';
+  const range = week.weekStart && week.weekEnd ? `${shortDate(week.weekStart)}~${shortDate(week.weekEnd)} ` : '';
   const lead = el(doc, 'p', `${range ? range : '이번 주 '}실적 발표 ${week.total.toLocaleString('en-US')}건, 그중 S&P 500 ${week.sp500}건${watched.size || held.size ? `, 관심·보유 ${week.mine.length}건` : ''}`, 'briefing-earnings-lead');
   const fold = el(doc, 'details', null, 'sx-disclosure briefing-earnings-fold');
   fold.dataset.foldKind = 'raw-table';
@@ -151,7 +150,7 @@ function renderEarningsWeek(doc, root, store, snapshot) {
   for (const day of week.days) {
     const weekday = WEEKDAY[new Date(`${day.date}T12:00:00Z`).getUTCDay()];
     // v59.55 (flow 7): a day is a label inside the one fold, not one of eight page headings.
-    fold.append(el(doc, 'p', `${kstMd(day.date)}(${weekday}) 미국, ${day.count}건`, 'briefing-earnings-day'));
+    fold.append(el(doc, 'p', `${shortDate(day.date)}(${weekday}) 미국, ${day.count}건`, 'briefing-earnings-day'));
     for (const session of day.sessions) {
       const group = el(doc, 'div', null, 'briefing-earnings-session');
       group.append(el(doc, 'div', `${session.label} ${session.count}건${session.hidden > 0 ? `, 큰 순 ${session.rows.length}건 표시` : ''}`, 'briefing-earnings-session-head'));

@@ -16,6 +16,7 @@ import { readNumber, median } from '../../shared/number.js';
 import { buildCloseSeries } from '../session/close-series.js';
 import { openSessionDatesBetween } from '../session/market-calendar.js';
 import { rallyAttemptRead, RALLY_INDEX_LABEL } from './rally-attempt.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 // 2032423231362314290 (Quant Decoded, 2026-03-13; reread C-macro.jsonl): every number below is the article's.
 export const RALLY_STAGE_RULES = Object.freeze({
@@ -28,7 +29,6 @@ const R = RALLY_STAGE_RULES;
 export const RALLY_STAGE_WORDS = Object.freeze({ met: '충족', unmet: '미충족', out: '이탈 구간', in: '정상 구간', none: '기록 안에서 기준을 넘은 적 없음' });
 export const RALLY_STAGE_NAMES = Object.freeze({ decline: '하락', attempt: '랠리 시도', confirmed: '확인 상승일', thrust: '폭 확산', reentry: '재진입 조건', persist: '지속' });
 
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const fmt = (value, digits = 0) => Number(value).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const monthEndOf = (date) => { const [y, m] = date.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 

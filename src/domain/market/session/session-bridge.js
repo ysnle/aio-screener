@@ -7,6 +7,7 @@ import { latestCompletedUsSession, nyParts, resolveMarketCalendarSession, usWeek
 import { signedText } from '../../shared/number.js';
 import { withAndParticle, withSubjectParticle } from '../../content/korean-particle.js';
 import { koreaPull } from '../day/korea-pull.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 // The KOSPI's pull candidates (the cause model's rule) as "SK하이닉스 +10.9%(기여 +2.5%p, 10/28 3분기 실적 발표)" pieces.
 // attribution = { rows (screener), krWeights (kr-index-weights.json), briefs, telegram, signals, news }
@@ -31,7 +32,6 @@ export const BRIDGE_RULES = Object.freeze({ movePct: 0.5, koreaExcessPct: 1.0, k
 
 const kstParts = (ms) => { const d = new Date(ms + KST_OFFSET_MS); return { date: d.toISOString().slice(0, 10), minute: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
 const kstClock = (ms) => new Date(ms + KST_OFFSET_MS).toISOString().slice(11, 16);
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const minuteOf = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 const afterText = (min) => min < 60 ? `${min}분 후` : `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ''} 후`;
 const ageText = (min) => min < 60 ? `${min}분 전` : min < 1440 ? `${Math.floor(min / 60)}시간 전` : `${Math.floor(min / 1440)}일 전`;

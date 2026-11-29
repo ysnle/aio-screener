@@ -7,12 +7,12 @@ import { buildCloseSeries, closeBasis, sessionPointBack } from '../market/sessio
 import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js';
 import { directionOf, signedText } from '../shared/number.js';
 import { closeMoveGrade } from '../market/session/move-size.js';
+import { shortDate } from '../content/date-labels.js';
 
 export const KRW_RULE = Object.freeze({ sessions: MARKET_WINDOWS.rule, fitSessions: 250, step: MARKET_WINDOWS.week, minFit: 30, quietPct: 1, weakFitR2: 0.25 });
 
 const pct = (to, from) => (to / from - 1) * 100;
 const signed = (value, digits = 1) => signedText(value, digits, '%');
-const shortDate = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 function joined(history, through) {
   const krw = new Map(buildCloseSeries(history, 'usdkrw', { through }).map((row) => [row.date, row.value]));

@@ -3,8 +3,8 @@
 // evidence. 시장 상태 carries the verdict line and a link to 오늘. Shown only for the close the screen shows; otherwise the
 // host is emptied and hidden (an empty place, no stand-in text). Text goes in as text.
 import { serverInvestigation } from '../../data/server-investigation.js';
+import { shortDate as md } from '../../domain/content/date-labels.js';
 
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const KIND_LABEL = Object.freeze({ price: '가격 자료', official: '공식 발표', news: '보도', inference: '추론' });
 
 function el(doc, tag, className, textContent) {

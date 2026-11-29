@@ -20,7 +20,7 @@ const window = { AIO: { getPageEvidenceState: () => evidence },
 const context = vm.createContext({ window, document,
   _aioDefaultDecision: (pageId) => ({ pageId, sourceKind: 'UNAVAILABLE', decision: '산출 보류', reasons: [], confidence: '35% 낮음', decisionBlocked: false, decisionEligible: true, predictiveValidation: 'not-established' }),
   _aioDecisionConfidence: () => '35% 낮음', _aioDecisionAsOf: () => '미수신',
-  _aioDecisionEsc: (text) => String(text), _aioTruncateAtWord: (text) => String(text)
+  _aioTruncateAtWord: (text) => String(text)
 });
 vm.runInContext(core.slice(start, end), context);
 // The dev-only decision header renderer is deleted; the builder still feeds AI context and audits.

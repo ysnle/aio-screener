@@ -5,9 +5,9 @@
 // the screen, so it is never told as today's.
 import { serverInvestigation } from '../../data/server-investigation.js';
 import { closeBasis } from '../../domain/market/session/close-series.js';
+import { shortDate as md } from '../../domain/content/date-labels.js';
 
 const KIND = Object.freeze({ price: '가격 자료로 확인', official: '공식 발표', news: '보도', inference: '추론' });
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 /** '' when there is no admitted investigation. */
 export function investigationContext(root) {

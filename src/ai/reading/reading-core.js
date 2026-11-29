@@ -6,6 +6,7 @@
 // Browser-safe and pure: no node: imports, no DOM, no clock.
 import { printedValueAgrees, signAgrees } from '../../domain/shared/figure-agreement.js';
 import { READING_LIMITS, readingLimitsOf } from '../../domain/ai/reading-limits.js';
+import { shortDate as md } from '../../domain/content/date-labels.js';
 
 export const READING_MAX_CHARS = READING_LIMITS.chars; // two blocks of 130–230 characters with room for a long proper name
 export const READING_MIN_CHARS = 60;
@@ -48,7 +49,6 @@ export const readingBlocks = (text) => String(text || '').split(/\n\s*\n/).map((
 // ---- figures ---------------------------------------------------------------------------------------------------------------
 // A printed figure: an optional sign, digits (thousands commas, decimals) and its unit family. 'pct' (%), 'pp' (%p), 'bp' (bp)
 // must meet the same family in the packet; any other figure ('plain': levels, 달러, 개, 배, 일, 거래일 …) meets any family.
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const DATE_MD = /(?<![\d.,/])(\d{1,2})\s?\/\s?(\d{1,2})(?![\d.,/%])|(\d{1,2})월\s?(\d{1,2})일/g;
 const FIGURE = /(?<![\d.,A-Za-z])([+\-−]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,])\s?(%p|%\s?포인트|%|(?<![A-Za-z])bps?(?![A-Za-z]))?/g;
 // A written M/D is a date only when it can be one; the limits are the calendar's.

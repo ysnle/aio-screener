@@ -20,13 +20,13 @@ import { activeScheduledEvents } from '../briefing/scheduled-events.js';
 import { CHOICE_WORDS, GROUND_LABELS } from '../content/choice-words.js';
 import { selectLessons, LESSON_KINDS } from './lessons.js';
 import { hasFinalConsonant, withDirectionParticle, withObjectParticle } from '../content/korean-particle.js';
+import { shortDate as md } from '../content/date-labels.js';
 
 export const MARKET_GUIDE_VERSION = 'market-guide.v1';
 export const CHOICE_KEYS = Object.freeze(Object.keys(CHOICES));
 export const choiceName = (key) => String(CHOICES[key] || key).split(' (')[0];
 const short = (title) => String(title || '').split(' — ')[0];
 const subject = (word) => `${word}${hasFinalConsonant(word) ? '이' : '가'}`;
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 // What each six-axis overall label means for a reader, in plain words.
 const OVERALL_MEANING = Object.freeze({

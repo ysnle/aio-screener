@@ -7,6 +7,7 @@
 import { signedText, mean } from '../../shared/number.js';
 import { withTopicParticle } from '../../content/korean-particle.js';
 import { buildCloseSeries } from '../session/close-series.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 export const LEVEL_FIELDS = Object.freeze([['ndx', '나스닥100'], ['soxx', '반도체(SOXX)'], ['spx', 'S&P 500']]);
 
@@ -64,7 +65,6 @@ export function indexLevels(history) {
   return LEVEL_FIELDS.map(([field, label]) => { const level = indexLevel(history, field); return level ? { ...level, label } : null; }).filter(Boolean);
 }
 
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const signed = (value) => signedText(value, 1, '%');
 
 /** "나스닥100 고점 대비 -10.3% · 50일선 -5.9%" for one level. */

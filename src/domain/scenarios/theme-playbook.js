@@ -9,10 +9,10 @@ import { signedText, finiteNumber as finite } from '../shared/number.js';
 
 // The playbook version lives in theme-stage.js, re-exported here for every existing import.
 import { THEME_PLAYBOOK_VERSION, SCENARIO_STATE_CURRENT, scenarioBasisCurrent } from './theme-stage.js';
+import { shortDate as shortDay } from '../content/date-labels.js';
 export { THEME_PLAYBOOK_VERSION };
 const pct = (value) => value == null ? '—' : `${signedText(value, 1)}%`;
 const marketWord = (row) => (row.market === 'KR' ? '한국' : '미국');
-const shortDay = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 /** The index each market's themes are measured against (history field, reader name). */
 // A theme's stage is an equal-weight median, so the US stage reads against the equal-weight
 // S&P 500 (RSP) — against the cap-weighted index a few mega-caps leading put almost every theme behind at once. The

@@ -64,6 +64,7 @@ import { withDirectionParticle } from '../../domain/content/korean-particle.js';
 import { themeCriteria, memberRoles, roleExamples, themeScenarioSplit, criteriaCellText, compareCriteria } from '../../domain/scenarios/theme-criteria.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { EARNINGS_CALENDAR, MACRO_HISTORY, SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { shortDate as shortMd } from '../../domain/content/date-labels.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const pct = (value) => (value == null ? '—' : `${signedText(value, 1)}%`);
@@ -327,7 +328,6 @@ function returnSpark(doc, days, tag = 'td') {
   cell.title = `최근 ${days.length}거래일의 1개월 수익률: ${pct(first)}에서 ${pct(last)}`;
   return cell;
 }
-const shortMd = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 // v58.75 (persona review): RRG (ETF ÷ SPY, about 50 sessions) and the stage (member median over 6 months / 1 month against
 // the equal-weight S&P 500) answer different questions. Where they point opposite ways the screen says why, as a fact.

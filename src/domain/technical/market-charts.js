@@ -20,7 +20,7 @@ import { buildChartScenarios } from './chart-scenarios.js';
 import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
 import { stampDay } from '../shared/session-date.js';
 import { closeSessionMarket } from '../market/session/close-series.js';
-import { shortDate } from '../content/date-labels.js';
+import { shortDate, shortDate as md } from '../content/date-labels.js';
 
 // [field, label, the fund whose daily bars the card draws]. The Korean indexes have no fund here; their cards draw the
 // published closes.
@@ -30,7 +30,6 @@ export const CHART_INDEXES = Object.freeze([['ndx', '나스닥100', 'QQQ'], ['sp
 // what every other screen calls 장기 추세 속 조정 and 장기 추세 아래 반등.
 export const TREND_WORDS = Object.freeze({ up: '상승 추세', pullback: '장기 추세 속 조정', breakdown: TREND_PHASE_LABELS.breakdown, rebound: '장기 추세 아래 반등', recovery: TREND_PHASE_LABELS.recovery, down: '하락 추세', unknown: '판단 보류' });
 
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const signed = (value, digits = 1) => signedText(value, digits, '%');
 const num = (value) => Math.round(value).toLocaleString('en-US');
 

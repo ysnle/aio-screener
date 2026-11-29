@@ -7,8 +7,8 @@
 import { buildReadingPrompt, coreReadingIssues, coreReadingWarnings, readingKey } from './reading-core.js';
 import { readNumber as finite, signedText } from '../../domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
+import { shortDate as md } from '../../domain/content/date-labels.js';
 
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const iso = (value) => (hasLeadingIsoDay(value) ? String(value).slice(0, 10) : null);
 const pct = (value, digits = 1) => `${signedText(value, digits)}%`;
 const text = (value, max = 240) => (typeof value === 'string' && value.trim() ? value.trim().replace(/\s+/g, ' ').slice(0, max) : '');

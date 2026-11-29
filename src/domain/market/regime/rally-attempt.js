@@ -16,6 +16,7 @@ import { RULES } from '../../rules/thresholds.js';
 import { finiteNumber as finite, readNumber } from '../../shared/number.js';
 import { resolveMarketCalendarSession } from '../session/market-calendar.js';
 import { FOLLOW_THROUGH_WORDS as W } from '../../content/rebound-words.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 export const RALLY_PHASE = Object.freeze({ none: 0, attempt: 1, confirmed: 2 });
 /** The count's definition stamp: v2 counts day 1 from the session after the low (v1, unstamped, counted the low as day 1). */
@@ -87,7 +88,6 @@ export function leaderConfirmation(rally, { history = [], today = null, rules = 
     sessions: Object.freeze(sessions), breakouts, failed, today: today && finite(today.breakouts) != null ? today : null });
 }
 
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const fmt = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const halfDay = (date) => !!date && resolveMarketCalendarSession({ market: 'US', date }).halfDay === true;
 

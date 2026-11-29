@@ -3,8 +3,8 @@
 // screen shows now; otherwise the host is emptied and hidden (an empty place, no stand-in text). Text goes in as text.
 import { serverScreenReading } from '../../data/server-screen-readings.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { shortDate as md } from '../../domain/content/date-labels.js';
 
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 /** Paints `#<screen>-screen-reading`. `shownBasis` defaults to the close the shared interpretation is on (the 시장 상태,
  * 시장 폭 and 매크로 verdicts all read that regime's asOf). `basisLabel` names what the date is when it is not a close

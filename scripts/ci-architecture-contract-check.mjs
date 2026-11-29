@@ -74,6 +74,13 @@ const forbiddenByLayer = {
   const copies = graph.files.filter((file) => file !== MEDIAN_OWNER && MEDIAN_BODY.test(read(file)));
   if (copies.length) fail(`v60.73 local median body — import median from ${MEDIAN_OWNER}: ${copies.join(', ')}`);
   if (!MEDIAN_BODY.test(read(MEDIAN_OWNER)) || !MEDIAN_BODY.test('return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;')) fail('v60.73 median rule no longer matches the owner or its negative control');
+  // v60.73: one M/D label. 23 files carried shortDate's exact body (empty string for a missing date); copies with a
+  // different empty text ('—', '날짜 미상', the raw string) are other labels and stay local.
+  const MD_BODY = /String\(\w+ \|\| ''\)\.split\('-'\)\.map\(Number\); return m && d \? `\$\{m\}\/\$\{d\}` : ''; \};/;
+  const MD_OWNER = 'src/domain/content/date-labels.js';
+  const mdCopies = graph.files.filter((file) => file !== MD_OWNER && MD_BODY.test(read(file)));
+  if (mdCopies.length) fail(`v60.73 local copy of shortDate — import it from ${MD_OWNER}: ${mdCopies.join(', ')}`);
+  if (!MD_BODY.test("const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };")) fail('v60.73 shortDate rule negative control');
 }
 // v60.73: one atomic write. Seven scripts wrote a temp file and renamed it by hand, some without the Windows rename
 // retry or the temp cleanup; they use scripts/lib/atomic-write.mjs. The three listed files move what another step

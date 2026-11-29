@@ -11,6 +11,7 @@ import { depthReadout } from './depth-readouts.js';
 import { creditJudgement } from '../../briefing/credit-reading.js';
 import { volatilityState } from '../sentiment/volatility-state.js';
 import { buildCloseSeries } from '../session/close-series.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 const pct = (value, digits = 1) => signedText(value, digits, '%');
 const unit = (value) => Math.max(0.04, Math.min(0.96, value));
@@ -129,7 +130,6 @@ function ratesAndCredit(history, macroHistory) {
 
 // The pair reads both series through the last date they share. On 11/23 the KOSPI close (-3.3%) was
 // paired with the won's 11/20 New York close (+0.9%) and called "함께 나온 하락"; a later KOSPI session is named on its own.
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 function koreaAndWon(history) {
   const kospiAll = sessionCloses(history, 'kospi'); const krwAll = sessionCloses(history, 'usdkrw');
   const krwDates = new Set(krwAll.map((row) => row.date));

@@ -23,6 +23,7 @@ import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { aiMapRouteParams } from '../../domain/knowledge/ai-map.js';
 import { chainRowNode, fundingChainBlock, fundingChainFor } from './ai-funding-chain.js';
 import { AI_PROFIT_SHARE, aiProfitShareMethod, aiProfitShareSaid } from '../../domain/themes/ai-profit-share.js';
+import { shortDate as monthDay } from '../../domain/content/date-labels.js';
 
 // Rounded first, so a move under 0.05% reads 0.0% and is flat, never "+0.0%" or "-0.0%".
 const tenth = (value) => (value == null ? null : Math.round(value * 10) / 10 || 0);
@@ -30,7 +31,6 @@ const signed = (value) => (value == null ? '-' : signedText(value, 1, '%'));
 const direction = (value) => { const v = tenth(value); return v == null || v === 0 ? 'flat' : v < 0 ? 'down' : 'up'; };
 const TONE = Object.freeze({ demand: 'is-burden', funding: 'is-burden', damage: 'is-burden', expected: 'is-neutral', compression: 'is-neutral', confirmed: 'is-favorable' });
 const tag = (doc, word, kind) => el(doc, 'span', word, `regime-state ${TONE[kind] || 'is-neutral'}`);
-const monthDay = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 function column(doc, title, nodes) {
   const box = el(doc, 'section', null, 'fig ai-chain__col');

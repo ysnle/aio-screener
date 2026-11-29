@@ -6,6 +6,7 @@ import { RULES } from '../../rules/thresholds.js';
 import { sessionCloses } from '../indices/index-levels.js';
 import { bp, buildCloseSeries, closeBasis, commonDateSplit, hyDelta20Bp, recordPercentile, recordSide, sessionChanges } from '../../briefing/market-read.js';
 import { volatilityState } from '../sentiment/volatility-state.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 export const DEPTH_RULES = Object.freeze({
   // Zweig: the 10-day EMA of the advancing share from ≤ 0.40 to ≥ 0.615 inside 10 sessions. AIO counts S&P 500 members
@@ -19,7 +20,6 @@ export const DEPTH_RULES = Object.freeze({
   rankLow: 20, rankHigh: 80
 });
 
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 const finiteRows = (history, field) => sessionCloses(history, field).map((row) => ({ date: row.date, value: readNumber(row.value) })).filter((row) => row.value !== null);
 
 /** Zweig breadth thrust on the advancing share. `armed` = the low line was touched inside the window and not yet answered. */

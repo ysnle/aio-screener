@@ -5,11 +5,11 @@
 // previous session's. A quiet session yields no lead, and the investigation then asks nothing.
 import { RULES } from '../../rules/thresholds.js';
 import { readNumber, signedText } from '../../shared/number.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 const LIMIT = RULES.investigation;
 const LEAD_TIER = RULES.moveMateriality.tiers.lead;
 const MOVE_KINDS = Object.freeze(['price', 'stock-move', 'group-move']);
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 /** A ledger move as one fact line: label, close date, the change, the five-session change and its size in the asset's own sd. */
 export function moveLine(fact) {

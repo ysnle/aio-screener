@@ -14,6 +14,7 @@ import { buildReadingRetryPrompt, normalizeReading, readingBlocks } from '../../
 import { readingRoute, requestSharedReading } from '../../data/providers/shared-reading-request.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { cachedSubjectReading, rememberSubjectReading, takeAutoReading } from '../../storage/subject-readings.js';
+import { shortDate as md } from '../../domain/content/date-labels.js';
 
 export const AUTO_PER_DAY = 30;
 const SETTLE_MS = 2500; // the facts of a 종목 arrive in steps (consensus, fiscal history); one request on the settled set
@@ -30,7 +31,6 @@ const LINE = Object.freeze({
   failed: 'AI 응답을 받지 못했습니다. 위 수치와 판정은 그대로입니다.'
 });
 const pending = new Map();
-const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 function el(doc, tag, className, text) {
   const node = doc.createElement(tag);

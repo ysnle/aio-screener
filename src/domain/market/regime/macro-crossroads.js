@@ -20,6 +20,7 @@ import { currentScenarioOutcomes } from '../../scenarios/outcome-fingerprints.js
 import { signedText, finiteNumber as finite } from '../../shared/number.js';
 import { crossAssetVerdicts } from '../../macro/cross-asset-relations.js';
 import { isoDay } from '../../shared/session-date.js';
+import { shortDate as md } from '../../content/date-labels.js';
 
 export const MACRO_CROSSROADS_VERSION = 'macro-crossroads.v2';
 
@@ -45,7 +46,6 @@ const fmt = (value, digits = 1) => value == null ? '—' : value.toFixed(digits)
 const signed = (value, digits = 1, unit = '') => signedText(value, digits, unit);
 // A change in a yield or a yield spread is written in bp everywhere (briefing already did: 10년물 +28bp).
 const bpChange = (value) => value == null ? '—' : signed(value * 100, 0, 'bp');
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 // v58.74 (text audit A3): event dates use one time base, the schedule's KST clock (FOMC 10/28 14:00 ET is 10/29 03:00 KST);
 // an id without a known release time keeps its calendar date.
 export function eventWhenText(event) {

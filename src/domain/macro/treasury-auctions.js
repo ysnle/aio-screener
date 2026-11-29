@@ -9,6 +9,7 @@
 // Pure: TA_WS rows in, rows and sentences out.
 import { readNumber } from '../shared/number.js';
 import { stampDay } from '../shared/session-date.js';
+import { shortDate as md } from '../content/date-labels.js';
 
 export const TREASURY_AUCTIONS_SCHEMA = 'treasury-auctions.v1';
 export const AUCTION_TENORS = Object.freeze([2, 3, 5, 7, 10, 20, 30]);
@@ -76,7 +77,6 @@ export function compareAuctions(rows = []) {
 }
 
 const READ_WORDS = Object.freeze({ weak: '평소보다 약한 수요', strong: '평소보다 강한 수요', mixed: '지표가 엇갈림', usual: '평소 수준', thin: '비교할 과거 입찰이 적음' });
-const md = (date) => { const [, m, d] = String(date || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 /** One result in one Korean line: "10/29 7년물 4.894%: 응찰률 2.46배(직전 6회 평균 2.48), 간접 낙찰 57.6%(평균 63.1) — 평소 수준". */
 export function auctionLine(row) {
