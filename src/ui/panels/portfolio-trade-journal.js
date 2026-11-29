@@ -5,15 +5,10 @@
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { TRADE_REASONS, TRADE_MOODS, TRADE_NOTE_MAX, normalizeJournal, normalizeTrade, normalizeRules, realizeTrades, journalReview, rulesMirror } from '../../domain/portfolio/trade-journal.js';
 import { signedText } from '../../domain/shared/number.js';
+import { el } from '../components/dom.js';
 
 const FIELD_ERRORS = Object.freeze({ symbol: '종목 코드를 확인하세요', date: '날짜를 확인하세요', side: '매수·매도를 고르세요', qty: '수량은 0보다 커야 합니다', price: '가격은 0보다 커야 합니다', fee: '수수료는 0 이상이어야 합니다' });
 
-function el(doc, tag, text, className) {
-  const node = doc.createElement(tag);
-  if (text != null) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
 function field(doc, label, input) {
   if (!input.getAttribute('aria-label')) input.setAttribute('aria-label', label);
   const wrap = el(doc, 'label', null, 'pf-trade-field');

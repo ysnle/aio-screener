@@ -3,6 +3,7 @@
 // connection a day; the owner reads them in the connection panel with the operator token, which is not stored.
 import { readFeedback, sendFeedback } from '../../data/feedback.js';
 import { markField, setSubmitState } from './input-check.js';
+import { el } from './dom.js';
 
 export const FEEDBACK_MAX_CHARS = 1000;
 const ROUTE_RE = /^[a-z][a-z0-9-]{0,30}(?:\/[A-Za-z0-9.^=-]{1,20})?$/;
@@ -19,12 +20,6 @@ const RESULT_TEXT = {
   failed: '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요. 쓴 내용은 그대로 있습니다.',
 };
 
-function el(doc, tag, text, className) {
-  const node = doc.createElement(tag);
-  if (text) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
 
 function workerTarget(win) {
   try { return win._aioClaudeTarget?.()?.workerUrl || ''; } catch { return ''; }

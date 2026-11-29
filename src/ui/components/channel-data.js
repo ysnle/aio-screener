@@ -3,13 +3,8 @@
 // of leveraged long products in Korean retail net buying of US stocks — read from telegram-digest.json `signals`
 // (scripts/lib/telegram-signals.mjs). One visual (the leverage share by day), one reading, the rows in a fold.
 import { signalLine } from '../../domain/news/channel-lines.js';
+import { el } from './dom.js';
 
-const el = (doc, tag, text, className) => {
-  const node = doc.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-};
 const day = (iso) => {
   const [, mm, dd] = String(iso || '').split('-').map(Number);
   return mm && dd ? `${mm}/${dd}` : '';
