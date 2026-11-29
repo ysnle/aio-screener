@@ -3,15 +3,15 @@
   "logicalArtifact": "public-data/sec-fundamentals.json",
   "runtimeArtifact": "public-data/sec-fundamentals-summary.json",
   "artifactRole": "BOUNDED_PAGE_PROJECTION",
-  "sourceSha256": "53188458c2010cbf231959908f44524523021cfa82244cddb7e1f07556adee25",
-  "runtimeSha256": "a3427f64d5420ed6e7bebb9ab611e34fe4f71fab7f296680abfd34a5e1597e32",
-  "sourceBytes": 155503348,
-  "runtimeBytes": 763106,
+  "sourceSha256": "fbdc3f9bdcf255590e296b323c5b572e0af51fffd4f4b947f7159fe235f28b35",
+  "runtimeSha256": "a5e2340967b6d42216f531b0a7a2f7d349df7bce12a27d16d1cea277313734e3",
+  "sourceBytes": 155701653,
+  "runtimeBytes": 763920,
   "records": 846,
   "fiscalHistory": {
     "path": "public-data/sec-fiscal-history.json",
     "records": 795,
     "format": "periodEnd:revenue:netIncome:equity:operatingCashFlow:capex:longTermDebt:sharesMillions[:totalAssets:researchAndDevelopment[:grossProfit:operatingIncome:cash:shortTermInvestments:shareBasedCompensation:buybacks:dividends[:remainingPerformanceObligation:interestExpense:goodwill:depreciationAmortization]]] (USD millions; the first bracket is present once the issuer was read with total assets and R&D, the second on the latest two fiscal years once it was read with the capital items, the third on those years once a US-GAAP issuer was read with the commitment items — absent = not yet collected, empty = not reported)"
   },
-  "generatedAt": "2026-11-29T07:26:35.936Z"
+  "generatedAt": "2026-11-29T08:00:08.028Z"
 }
