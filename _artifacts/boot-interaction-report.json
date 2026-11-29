@@ -1,8 +1,8 @@
 {
   "schemaVersion": "aio-boot-performance-evidence.v1",
-  "observedAt": "2026-11-29T04:26:49.516Z",
+  "observedAt": "2026-11-29T06:37:27.408Z",
   "appRevision": "v60.71",
-  "gitHead": "ecb4ccc1df4d5a8f6e714503673bf63f237b38d4",
+  "gitHead": "1d5935741fde7caf26fb0df2a439c37b383eb157",
   "gitClean": false,
   "environment": {
     "browser": "chromium",
@@ -16,20 +16,20 @@
   "targetStatus": "TARGET_MISS",
   "targetPolicy": "report-not-blocking",
   "targetFailures": [
-    "max long task 672 > 200",
-    "total long task 1339 > 1000",
+    "max long task 717 > 200",
+    "total long task 1226 > 1000",
     "decoded same-origin JS 2.65MB > 1.5MB"
   ],
   "metrics": {
-    "fcpMs": 860,
-    "dclMs": 336,
-    "loadMs": 343,
-    "maxLongTaskMs": 672,
-    "totalLongTaskMs": 1339,
-    "longTaskCount": 7,
+    "fcpMs": 932,
+    "dclMs": 375,
+    "loadMs": 383,
+    "maxLongTaskMs": 717,
+    "totalLongTaskMs": 1226,
+    "longTaskCount": 5,
     "longTaskObservationWindowMs": 2000,
-    "domNodes": 3975,
-    "activeRouteDomNodes": 1733,
+    "domNodes": 3970,
+    "activeRouteDomNodes": 1732,
     "scenarioDepthDeferred": true,
     "scenarioStateLoaded": true,
     "activePage": "page-signal",
@@ -49,42 +49,42 @@
       {
         "path": "src/chunks/chunk-M2452QLS.js",
         "bytes": 74472,
-        "startMs": 800
+        "startMs": 663
       },
       {
         "path": "src/chunks/market-regime-EKZWPRBI.js",
         "bytes": 42541,
-        "startMs": 3135
+        "startMs": 3091
       },
       {
         "path": "src/chunks/legacy-screen-bridges-36EIXRHJ.js",
         "bytes": 26054,
-        "startMs": 228
+        "startMs": 256
       },
       {
         "path": "src/chunks/chunk-FYNE4KOW.js",
         "bytes": 23932,
-        "startMs": 800
+        "startMs": 664
       },
       {
         "path": "src/chunks/analysis-JHMKUNLG.js",
         "bytes": 20383,
-        "startMs": 325
+        "startMs": 363
       },
       {
         "path": "src/chunks/session-lean-QRPZ3AHF.js",
         "bytes": 18546,
-        "startMs": 455
+        "startMs": 500
       },
       {
         "path": "src/chunks/chunk-3HA5SCED.js",
         "bytes": 17893,
-        "startMs": 799
+        "startMs": 663
       },
       {
         "path": "src/chunks/chunk-DTYFX77X.js",
         "bytes": 15957,
-        "startMs": 800
+        "startMs": 663
       }
     ],
     "measuredBundle": "deploy",
@@ -97,11 +97,11 @@
     "glossaryBeforeUse": false,
     "termMarksBeforeGlossary": 16,
     "glossaryOnTermHover": true,
-    "routeMs": 600,
-    "wallMs": 10299,
+    "routeMs": 433,
+    "wallMs": 10231,
     "totalExternalRequests": 33,
     "quoteRequests": 24,
-    "initialExternalRequests": 8,
+    "initialExternalRequests": 7,
     "initialQuoteRequests": 3,
     "bootObservationWindowMs": 2000,
     "onDemandChartLibrary": {
