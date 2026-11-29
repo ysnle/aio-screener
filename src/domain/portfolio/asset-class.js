@@ -6,6 +6,7 @@
 import { STRESS_MIN_WEEKS } from './stress-sensitivity.js';
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { listingCurrency as sharedListingCurrency } from './fx.js';
+import { pearson as sharedPearson } from '../shared/number.js';
 
 export const ASSET_CLASS_MAP_VERSION = '2026-10-20.v1';
 
@@ -59,15 +60,7 @@ export function assetClassOf(symbol) {
 
 const STEP = 5; // weekly steps from the end of the common dates, the same grid as stress-sensitivity.js
 
-function pearson(xs, ys) {
-  const n = xs.length;
-  if (n < 3) return null;
-  const mx = xs.reduce((s, v) => s + v, 0) / n;
-  const my = ys.reduce((s, v) => s + v, 0) / n;
-  let sxy = 0; let sxx = 0; let syy = 0;
-  for (let i = 0; i < n; i += 1) { const dx = xs[i] - mx; const dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
-  return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
-}
+const pearson = (xs, ys) => (xs.length < 3 ? null : sharedPearson(xs, ys));
 
 // v59.45 (PASS22): the shared listing rule (fx.js) — this copy read every non-Korean suffix (.T, .L, .HK) as a dollar
 // listing and translated it with the USD/KRW close. Only USD and KRW listings can be translated here; any other

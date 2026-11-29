@@ -1,6 +1,6 @@
 // return-statistics helpers extracted from backtest.js (pure; no DOM, no globals). backtest.js
 // re-exports the same names, so bootstrap's _stat* compatibility bindings and the module API are unchanged.
-import { mean, stdev } from '../shared/number.js';
+import { mean, pearson, stdev } from '../shared/number.js';
 
 // The legacy return-statistics contract: an empty mean and a short-sample deviation are 0, not null.
 function _statMean(arr) {
@@ -200,17 +200,9 @@ function _calcMaxDrawdown(returns) {
 /**
  * Pearson 상관계수 (두 등길이 배열)
  */
+// The legacy contract: no correlation (short, mismatched or constant input) is 0.
 function _pearsonCorr(a, b) {
-  if (!a || !b || a.length !== b.length || a.length < 2) return 0;
-  var n = a.length;
-  var mA = _statMean(a), mB = _statMean(b);
-  var num = 0, denA = 0, denB = 0;
-  for (var i = 0; i < n; i++) {
-    var da = a[i] - mA, db = b[i] - mB;
-    num += da * db; denA += da * da; denB += db * db;
-  }
-  if (denA < 1e-12 || denB < 1e-12) return 0; // P1-3: near-zero denom EPS → NaN 방지
-  return num / Math.sqrt(denA * denB);
+  return pearson(a, b) ?? 0;
 }
 
 /**

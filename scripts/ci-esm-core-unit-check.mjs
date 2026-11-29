@@ -7338,6 +7338,10 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     const { median: plainMedian } = await load('src/domain/shared/number.js');
     const unsorted = [5, 1, 3];
     if (plainMedian(unsorted) !== 3 || plainMedian([4, 1, 3, 2]) !== 2.5 || plainMedian([]) !== null || unsorted.join() !== '5,1,3') fail('v60.73 median: middle value, mean of the two middle values, null when empty, input not reordered');
+    // v60.73: one Pearson body; the asset-class read keeps null and the legacy _pearsonCorr keeps 0 for no correlation.
+    const { pearson } = await load('src/domain/shared/number.js');
+    const { _pearsonCorr } = await load('src/domain/portfolio/return-stats.js');
+    if (Math.abs(pearson([1, 2, 3], [2, 4, 7]) - 0.9934) > 1e-4 || pearson([1, 1, 1], [1, 2, 3]) !== null || pearson([1, 2], [1]) !== null || _pearsonCorr([1, 1], [1, 2]) !== 0) fail('v60.73 pearson: correlation, null for constant or mismatched input, legacy 0');
     // v59.70 (data audit R1): no browser recompute — flat session ticks and a definition's own rsRatio/quadrant never
     // become a point; without a produced row the item has no coordinates (every 세부 업종 ETF once landed on one point).
     const { createThemesProvider } = await load('src/data/providers/themes.js');

@@ -111,6 +111,19 @@ export const quantile = (values, q) => quantileSorted(values.filter(Number.isFin
 export const quantileSorted = (sorted, p) => { if (!sorted.length) return null; const at = p * (sorted.length - 1), lo = Math.floor(at); return sorted[lo] + (at - lo) * ((sorted[lo + 1] ?? sorted[lo]) - sorted[lo]); };
 
 /**
+ * Pearson correlation of two equal-length lists of numbers; null when they differ in length, hold fewer than two pairs,
+ * or either side is (numerically) constant. Callers keep their own minimum sample and what a missing value prints.
+ */
+export function pearson(xs, ys) {
+  const n = Array.isArray(xs) && Array.isArray(ys) && xs.length === ys.length ? xs.length : 0;
+  if (n < 2) return null;
+  const mx = mean(xs), my = mean(ys);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i += 1) { const dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  return sxx < 1e-12 || syy < 1e-12 ? null : sxy / Math.sqrt(sxx * syy);
+}
+
+/**
  * Standard deviation. Population (÷ n) by default; `sample: true` divides by n − 1 (returns, test statistics).
  * null when there are too few values (none, or one for a sample deviation).
  */
