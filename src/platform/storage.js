@@ -1,4 +1,9 @@
-/** New code uses this gateway instead of touching Web Storage directly. */
+/**
+ * A prefixed Web Storage store (`aio:<key>`) for screen preferences — the chart's drawings, layers, strategies and plans
+ * and the research shell. It degrades to the fallback when storage is denied. The older `aio_<name>` keys (portfolio,
+ * watchlists, vault, quota, shell sidebar, proxy cache) keep their names: users already hold data under them, and moving
+ * them would need a copy plus reads of both spellings for as long as old browsers exist.
+ */
 export function createStorageGateway({ storage, prefix = 'aio' } = {}) {
   let backing = storage ?? null;
   if (storage === undefined) {
