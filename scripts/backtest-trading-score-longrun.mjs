@@ -36,6 +36,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reconstructScore } from './backtest-trading-score.mjs';
 import { spearmanWithCI, spearmanWithEffectiveCI, nonOverlappingCount } from './lib/rank-statistics.mjs';
+import { closesByDate, fetchDailyBars } from './lib/yahoo-chart.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 
@@ -48,7 +49,6 @@ function argValue(name, fallback = null) {
 const RANGE = argValue('range', '10y');
 const OUT_PATH = argValue('out', `${__dir}/../public-data/score-backtest-longrun.json`);
 
-const YAHOO_HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
 // No credit series: the model's credit input is the FRED HY OAS and no free multi-year history of it is fetched
 // here. The former HYG-price proxy is gone, so the risk-appetite axis is missing in both baseline and relative scores.
 const SYMBOLS = { spx: '^GSPC', vix: '^VIX', vvix: '^VVIX', tnx: '^TNX', dxy: 'DX-Y.NYB', wti: 'CL=F' };
@@ -57,28 +57,10 @@ export const SCORE_LONGRUN_CREDIT_INPUT = 'none';
 export const SCORE_LONGRUN_LEGACY_CREDIT_INPUT = 'legacy-hyg-proxy, not comparable to live';
 export const scoreLongrunCreditInput = (artifact) => artifact?.methodology?.creditInput || SCORE_LONGRUN_LEGACY_CREDIT_INPUT;
 
-// ── Yahoo v8/chart 다일 종가 fetch (fetch-data.mjs의 fetchHistory()와 동일한 검증된 URL 패턴을
-//    이 스크립트 안에서 자체 재구현 — 프로덕션 cron 파일(fetch-data.mjs)은 건드리지 않는다) ──
+// Yahoo v8/chart daily closes by session date (scripts/lib/yahoo-chart.mjs).
 async function fetchDailyCloses(symbol, range) {
-  for (const host of YAHOO_HOSTS) {
-    try {
-      const url = host + '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&range=' + range;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!res.ok) continue;
-      const j = await res.json();
-      const r = j?.chart?.result?.[0];
-      const ts = r?.timestamp;
-      const closes = r?.indicators?.quote?.[0]?.close;
-      if (!Array.isArray(ts) || !Array.isArray(closes)) continue;
-      const out = new Map();
-      for (let i = 0; i < ts.length; i++) {
-        const c = closes[i];
-        if (typeof c === 'number' && isFinite(c)) out.set(new Date(ts[i] * 1000).toISOString().slice(0, 10), c);
-      }
-      if (out.size > 0) return out;
-    } catch { /* 다음 호스트 시도 */ }
-  }
-  return new Map();
+  const read = await fetchDailyBars(symbol, { query: 'range=' + range });
+  return closesByDate(read?.bars);
 }
 
 async function fetchAllSeries(range) {

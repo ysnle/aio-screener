@@ -15,7 +15,8 @@ import { ANALOG_METHOD, BRANCH_ANALOGS, OUTCOME_BANDS, THEME_OUTCOME_HORIZON, TH
 import { quantileSorted as quantile } from '../src/domain/shared/number.js';
 import { DRAWDOWN_PCT, alignCloses, analogOutcomeHistory, attachMonthlyRate, summariseOutcomes, themeStateOutcomes, windowDrawdown } from '../src/domain/scenarios/outcome-history.js';
 import { CORRECTION_RULE, correctionBaseRates, correctionEpisodes } from '../src/domain/scenarios/correction-base-rates.js';
-import { STRESS_BANDS, STRESS_HORIZONS, CLUSTER_GAP_SESSIONS, RISK_RULE, buildStressOutcomes, meanStandardError, stressBandOf, stressWindowRisk, stressRiskSummary } from '../src/domain/market/signal/stress-outcomes.js';
+import { STRESS_BANDS, STRESS_HORIZONS, CLUSTER_GAP_SESSIONS, RISK_RULE, buildStressOutcomes, summarizeBandReturns, stressBandOf, stressWindowRisk, stressRiskSummary } from '../src/domain/market/signal/stress-outcomes.js';
+import { outcomeFrequency } from '../src/domain/shared/outcome-frequency.js';
 import { SCENARIO_OUTCOMES_SCHEMA, STRESS_OUTCOMES_SCHEMA } from '../src/domain/scenarios/outcome-fingerprints.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,7 +32,7 @@ export function computeOutcomeStamps() {
       code: [analogScan, analogOutcomeHistory, summarise, summariseOutcomes, quantile, baseRate, alignCloses, attachMonthlyRate, windowDrawdown] }),
     corrections: definitionFingerprint('correction-base-rates', { schema: SCENARIO_OUTCOMES_SCHEMA, rule: CORRECTION_RULE, code: [correctionEpisodes, correctionBaseRates] }),
     stress: definitionFingerprint('stress-outcomes', { schema: STRESS_OUTCOMES_SCHEMA, bands: STRESS_BANDS, horizons: STRESS_HORIZONS, clusterGap: CLUSTER_GAP_SESSIONS,
-      risk: RISK_RULE, code: [buildStressOutcomes, meanStandardError, stressBandOf, stressWindowRisk, stressRiskSummary] })
+      risk: RISK_RULE, code: [buildStressOutcomes, summarizeBandReturns, outcomeFrequency, quantile, stressBandOf, stressWindowRisk, stressRiskSummary] })
   };
 }
 

@@ -4,14 +4,12 @@
 // window from its own source. This gate builds every screen's model from the same published files and checks that they
 // quote the same number for the same metric and window; then the day-move, week-ahead and 오늘 list rules on fixtures.
 // Behaviour only: every check calls an exported model function (no source text is read).
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { runSections } from './lib/gate-sections.mjs';
+import { repoRoot as root, readJson as json } from './lib/repo-fs.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (path) => import(pathToFileURL(join(root, path)).href);
-const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const failures = [];
 const check = (label, ok, detail = '') => { if (!ok) failures.push(`${label}${detail ? ` — ${detail}` : ''}`); };
 const num = (text, re) => { const hit = String(text || '').match(re); return hit ? Number(hit[1].replace('−', '-')) : null; };
@@ -171,7 +169,7 @@ const charted = coreStockRows({ screener: { data: screenerData }, day: { facts: 
 check('v59.70 re-review N7 기술적 분석 movers: US first, Korean next, no third market', charted === 'NVDA,005930.KS', charted);
 
 // ── 7. v59.74 weekly outlook review (11/7): the next release, the week list, the biggest day and the held closes.
-const { nextDecidingEvent } = await load('src/domain/market/regime/macro-crossroads.js');
+const { nextDecidingEvent } = await load('src/domain/scenarios/macro-crossroads.js');
 const { keepDisplacedSessions, heldUsSessionFields, mergeBackfillBars } = await load('scripts/producer/history.mjs');
 const cpi = { id: 'us-cpi', name: 'CPI (소비자물가)', date: '2026-11-10', when: '11/10(화) 22:30 KST' };
 const retail = { id: 'us-retail', name: '소매판매', date: '2026-11-17', when: '11/17(화) 22:30 KST' };

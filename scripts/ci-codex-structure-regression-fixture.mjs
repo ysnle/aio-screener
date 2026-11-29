@@ -457,7 +457,8 @@ assert.ok((watchdogWf.on || watchdogWf[true]).workflow_run?.workflows?.includes(
 // Expert review 2026-10-13 (거시 · 금리, M03-M06/M12-M14/M16/M18/M22, M01 consumers): synthetic counterexamples.
 {
   const { buildLiquidityGrowthGroups, brentWtiCheck } = await import('../src/domain/macro/liquidity-growth.js');
-  const { sessionPointBack, derivedThreeMonth } = await import('../src/domain/macro/rates-fx.js');
+  const { derivedThreeMonth } = await import('../src/domain/macro/rates-fx.js');
+  const { observationSessionsBack: sessionPointBack } = await import('../src/domain/market/session/close-series.js');
   const { buildMacroRead } = await import('../src/domain/macro/macro-read.js');
   const month = (i) => new Date(Date.UTC(2024, i, 1)).toISOString().slice(0, 10);
   const wk = (i) => new Date(Date.UTC(2026, 6, 1) + i * 7 * 86400000).toISOString().slice(0, 10);

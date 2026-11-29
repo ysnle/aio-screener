@@ -17,8 +17,9 @@ const fail = (message) => { throw new Error(`[domain-parity] ${message}`); };
 
 // RM-03: trading-score, RRG, Weinstein/MTF, and news scoring/risk-signals have REAL parity below
 // (extracted models vs golden dumps of the unmodified legacy functions, captured by
-// scripts/dump-trading-score-fixtures.mjs / dump-rrg-fixtures.mjs / dump-weinstein-mtf-
-// fixtures.mjs / dump-news-scoring-fixtures.mjs before each extraction).
+// scripts/dump-trading-score-fixtures.mjs / dump-weinstein-mtf-fixtures.mjs /
+// dump-news-scoring-fixtures.mjs before each extraction; the RRG golden file is frozen, since the
+// legacy function its dumper drove is deleted).
 // 2026-07-21/P755: `deriveNewsClaim` (src/domain/news/claims.js, single-article title/source/url
 // shape) is RETIRED — grep confirmed zero real callers anywhere in src/ or scripts/ beyond this
 // smoke fixture, no corresponding legacy formula existed (it wasn't a stand-in for the real news
@@ -138,7 +139,7 @@ for (const fixture of golden.fixtures) {
 // ── REAL parity: computeRelativeRotation vs golden legacy dump (calcLiveRS/classifyRRG) ──────
 const rrgGoldenPath = path.join(root, 'architecture/fixtures/rrg-golden.json');
 const rrgGolden = JSON.parse(readFileSync(rrgGoldenPath, 'utf8'));
-if (!Array.isArray(rrgGolden.fixtures) || rrgGolden.fixtures.length < 5) fail('rrg golden fixture missing or too small — re-run scripts/dump-rrg-fixtures.mjs');
+if (!Array.isArray(rrgGolden.fixtures) || rrgGolden.fixtures.length < 5) fail('rrg golden fixture missing or too small — restore architecture/fixtures/rrg-golden.json from git (its legacy source is deleted)');
 for (const fixture of rrgGolden.fixtures) {
   const { history, benchmarkHistory, hasQuote, hasBenchmarkQuote } = fixture.inputs;
   const extracted = computeRelativeRotation({ history, benchmarkHistory, hasQuote, hasBenchmarkQuote });

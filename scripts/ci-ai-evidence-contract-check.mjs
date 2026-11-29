@@ -40,14 +40,6 @@ assert.equal(trendDownloads, 0, 'v60.42 the trend tool downloads nothing');
 const { buildChatMacroLines } = await import('../src/ai/context/chat-macro-lines.js');
 const fx = buildChatMacroLines({ ctxId: 'fxbond', root: { _liveData: { 'DX-Y.NYB': { price: 120 } }, DATA_SNAPSHOT: { dxy: 99.5 } } });
 assert.ok(fx.some((l) => l.includes('99.50') && l.includes('스냅샷 참고')) && !fx.some((l) => l.includes('120')), `v59.87 DXY fallback is the labelled snapshot, not the raw live quote: ${fx.join()}`);
-// The RSI zone is RULES.technical.rsi.
-const { RULES } = await import('../src/domain/rules/thresholds.js');
-const { buildTechnicalConditions } = await import('../src/ai/analysis/technical.js');
-const zone = (rsi14) => buildTechnicalConditions({ indicators: { rsi14 } }).conditions[0].status;
-assert.equal(zone(RULES.technical.rsi.overbought), 'overbought', 'v59.87 overbought band is RULES');
-assert.equal(zone(RULES.technical.rsi.overbought - 0.1), 'neutral', 'v59.87 just under the overbought band is neutral');
-assert.equal(zone(RULES.technical.rsi.oversold), 'oversold', 'v59.87 oversold band is RULES');
-assert.equal(zone(RULES.technical.rsi.oversold + 0.1), 'neutral', 'v59.87 just over the oversold band is neutral');
 // One browser–Worker contract: the Worker's model and the chat's trim target come from it; the published config agrees.
 const contract = await import('../src/domain/ai/worker-contract.js');
 const budget = await import('../worker/openai-budget.mjs');
@@ -178,11 +170,6 @@ assert.equal(company.result.quality.score, null);
 assert.equal(company.result.valuation.percentile, null);
 assert.equal(company.audit.currentClaimEligible, false);
 assert.match(company.context, /reference-only/);
-const conditions = run('TECHNICAL_ANALYSIS', [row('price', 100), row('sma20', 90)]);
-assert.equal(conditions.result.conditions[0].value, 10);
-assert.equal(conditions.result.conditions[0].status, 'above');
-assert.equal(run('TECHNICAL_ANALYSIS', [row('price', 100), row('sma20', 90, { asOf: '2026-09-09T10:00:00Z' })]).result.status, 'insufficient');
-assert.equal(run('TECHNICAL_ANALYSIS', [row('price', 100), row('sma20', 90, { unit: 'KRW' })]).result.status, 'insufficient');
 assert.equal(run('ENTITY_FACT', [row('price', 100, { entity: undefined, entityId: 'NVDA' })]).result.facts[0].value, 100);
 assert.equal(buildEvidenceAnalysisInputs(plan('ENTITY_FACT'), { evidence: [row('price', 100, { sourceKind: 'T1_OFFICIAL' })], now: Date.parse('2026-09-10T12:00:00Z') }).inputs.facts.price.sourceTier, 'T1_OFFICIAL');
 assert.equal(buildEvidenceAnalysisInputs(plan('ENTITY_FACT'), { evidence: [row('price', 100, { sourceKind: 'delayed-eod' })], now: Date.parse('2026-09-10T12:00:00Z') }).inputs.facts.price.sourceTier, 'T3_PUBLIC_DELAYED');
@@ -197,7 +184,13 @@ for (const mutation of [{ entity: 'AAPL' }, { metric: 'revenue' }, { value: 101 
   assert.equal(result.result.status, 'insufficient');
   assert.equal(result.audit.rejected.filter((r) => r.reason === 'evidence-id-conflict').length, 2);
 }
-for (const intent of ['MARKET_CAUSAL', 'SECTOR_ANALYSIS']) assert.equal(run(intent, [row('price', 100)]).result.status, 'insufficient');
+assert.equal(run('MARKET_CAUSAL', [row('price', 100)]).result.status, 'insufficient');
+// No engine for sector, technical or outlook questions: the chat prompt carries no domain-analysis block for them.
+for (const intent of ['SECTOR_ANALYSIS', 'TECHNICAL_ANALYSIS', 'OUTLOOK']) {
+  const none = run(intent, [row('price', 100), row('sma20', 90)]);
+  assert.equal(none.result.status, 'not-applicable', `${intent} has no analysis engine`);
+  assert.equal(none.context, '', `${intent} adds no domain-analysis block`);
+}
 const fx = run('FX_ANALYSIS', [row('market.fx.usdkrw', 1350, { entity: 'KRW=X', unit: 'KRW/USD' })]);
 assert.equal(fx.result.status, 'partial');
 assert.equal(fx.result.fx['KRW=X:market.fx.usdkrw'].value, 1350);

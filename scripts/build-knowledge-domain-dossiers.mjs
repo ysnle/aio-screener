@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
+import { repoRoot as root, readJson as read } from './lib/repo-fs.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const write = (file, value) => {
   const target = path.join(root, file);
   atomicWriteJsonSync(target, value);

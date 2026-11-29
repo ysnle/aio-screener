@@ -3,14 +3,13 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { createQuestionPlan } from '../src/ai/orchestrator/question-planner.js';
 import { createAnswerPlan, createClaimLedger, validateAnswerPlan, validateClaimLedger, parseAnswerPlanText } from '../src/ai/response/claim-ledger.js';
 import { renderAnswerPlan } from '../src/ai/response/renderer.js';
 import { createMarketSessionEvidence, validateMarketSessionEvidence } from '../src/ai/time/market-session.js';
 import { buildCausalAttribution } from '../src/ai/analysis/causal.js';
-import { buildSectorDecomposition } from '../src/ai/analysis/sector.js';
 import { buildCompanyAssessment } from '../src/ai/analysis/company.js';
-import { buildTechnicalConditions } from '../src/ai/analysis/technical.js';
 import { buildMacroFxTransmission } from '../src/ai/analysis/macro-fx.js';
 import { createResearchDecision, validateResearchDecision } from '../src/ai/research/decision.js';
 import { createResearchPlan, validateResearchPlan } from '../src/ai/research/plan.js';
@@ -165,20 +164,10 @@ const causalOutsideWindow = buildCausalAttribution({
 });
 check('causal-alternatives-stay-inside-window-and-exclude-primary', causalOutsideWindow.status === 'partial' && causalOutsideWindow.alternativeCount === 0 && causalOutsideWindow.primary?.id === 'primary');
 
-const sector = buildSectorDecomposition({ sector: 'software', observedAt: '2026-07-27T10:00:00Z', constituents: [
-  { symbol: 'A', returnPct: 2, evidenceId: 'e-a', source: 'fixture', asOf: '2026-07-27T10:00:00Z' },
-  { symbol: 'B', returnPct: -1, evidenceId: 'e-b', source: 'fixture', asOf: '2026-07-27T10:00:00Z' },
-  { symbol: 'C', returnPct: 0.5, evidenceId: 'e-c', source: 'fixture', asOf: '2026-07-27T10:00:00Z' }
-] });
-check('sector-decomposition', sector.status === 'ready' && sector.breadth.total === 3 && sector.breadth.advances === 2);
 const company = buildCompanyAssessment({ entity: { symbol: 'A' }, quality: { profitability: 0.8, growth: 0.6 }, valuation: { percentile: 55, benchmark: 'peer' } });
 check('company-quality-valuation', company.quality.score === 0.7 && company.valuation.percentile === 55);
-const technical = buildTechnicalConditions({ symbol: 'A', observedAt: '2026-07-27T10:00:00Z', source: 'fixture', indicators: { price: 110, sma20: 100, rsi14: 72 } });
-check('technical-conditions', technical.status === 'ready' && technical.conditions.length === 2);
 check('analysis-null-and-out-of-domain-inputs-fail-closed',
   buildCompanyAssessment({ quality: { growth: null }, valuation: { percentile: '' }, facts: { revenue: { value: false } } }).status === 'insufficient'
-  && buildSectorDecomposition({ constituents: [{ symbol: 'A', returnPct: null }] }).status === 'insufficient'
-  && buildTechnicalConditions({ indicators: { price: null, sma20: '', rsi14: 101 } }).status === 'insufficient'
   && buildMacroFxTransmission({ macro: null, fx: null }).status === 'insufficient');
 const macroFx = buildMacroFxTransmission({ macro: { rates: 4.2 }, fx: { dxy: 104 }, edges: [{ source: 'rates', target: 'dxy', direction: 'positive', strength: 0.5, asOf: '2026-07-27', sourceKind: 'official', evidenceId: 'e-rates' }] });
 check('macro-fx-transmission', macroFx.status === 'supported' && macroFx.evidenceIds.length === 1);
@@ -658,10 +647,7 @@ function pipelineContext(nowMs) {
 }
 // v60.41 (e): no production file still carries [AI_ANSWER_PLAN] as a live format; a mention survives only in a comment line.
 {
-  const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const rel = `${dir}/${entry.name}`;
-    return entry.isDirectory() ? walk(rel) : /\.(?:m?js)$/.test(entry.name) ? [rel] : [];
-  });
+  const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] });
   const production = [...walk('src'), ...walk('js').filter((file) => !/\/aio-(?:tests|qa-audits)\.js$/.test(file)), ...walk('worker').filter((file) => !/\.test\.mjs$/.test(file)), 'cloudflare-worker-proxy.js', 'index.html', 'sw.js'];
   const live = production.flatMap((file) => read(file).split('\n').map((line, index) => ({ file, line: index + 1, text: line.trim() })))
     .filter(({ text }) => /AI_ANSWER_PLAN/.test(text) && !/^(?:\/\/|\/\*|\*)/.test(text));

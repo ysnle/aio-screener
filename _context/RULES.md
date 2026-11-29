@@ -291,7 +291,7 @@ Hooks use repo-relative paths and never stage or commit; a session's own changed
 
 **Rule**: 장 시작·마감·주말·재개장·서머타임 경계를 판정하는 코드(세션 분류, 뉴스 주기, 단계 창)와 그것을 검사하는 게이트는 실행 시각이나 그날의 공개 자료에 따라 결과가 달라지면 안 된다. 테스트는 고정 시계와 고정 입력으로 돌리고, 세션 분류기는 시장 시간표에서 따로 유도한 기대값과 일주일 이상을 10분 간격으로 전수 비교한다. 데이터 전용 커밋을 만드는 생산자는 CI를 데이터 출처(origin)로 호출해 자료 내용에 반응하는 브라우저 예산 게이트로 데이터 반영이 멈추지 않게 한다.
 
-**Validation**: node scripts/ci-market-snapshot-contract-check.mjs(시간표 전수 검사, scripts/lib/market-session-sweep.mjs), node scripts/ci-esm-core-unit-check.mjs(뉴스 점검 07:00·12:00 KST 고정 시계), node scripts/ci-qa-pipeline-contract-check.mjs(event-briefs 데이터 출처).
+**Validation**: node scripts/ci-market-session-model-check.mjs(미국 현물 지수의 거래소 달력 대조 전수 검사, 서머타임 전환 창 포함), node scripts/ci-market-snapshot-contract-check.mjs(환율·선물 시간표 전수 검사, scripts/lib/market-session-sweep.mjs), node scripts/ci-esm-core-unit-check.mjs(뉴스 점검 07:00·12:00 KST 고정 시계), node scripts/ci-qa-pipeline-contract-check.mjs(event-briefs 데이터 출처).
 
 ## R732. 의미 검토에서 찾은 결함은 결함 id를 단 실제 함수 케이스로 남긴다 (v59.45, P2141)
 

@@ -81,6 +81,50 @@ const forbiddenByLayer = {
   const mdCopies = graph.files.filter((file) => file !== MD_OWNER && MD_BODY.test(read(file)));
   if (mdCopies.length) fail(`v60.73 local copy of shortDate — import it from ${MD_OWNER}: ${mdCopies.join(', ')}`);
   if (!MD_BODY.test("const md = (iso) => { const [, m, d] = String(iso || '').split('-').map(Number); return m && d ? `${m}/${d}` : ''; };")) fail('v60.73 shortDate rule negative control');
+  // v60.73: one owner per shared calculation. Each rule matches the body a copy would carry (not the name), finds it only
+  // in its owner, and fails on a planted copy. `known` lists copies that predate the rule; it may only shrink.
+  const pearsonBody = (source) => [...source.matchAll(/(\w+)\s*\/\s*Math\.sqrt\(\s*(\w+)\s*\*\s*(\w+)\s*\)/g)]
+    .some(([, xy, xx, yy]) => [xy, xx, yy].every((name) => new RegExp(`\\b${name}\\s*\\+=`).test(source)));
+  const OWNED = [
+    { what: 'Pearson correlation (three running sums, the cross over the root of the two squares)', owner: 'src/domain/shared/number.js', use: 'pearson',
+      test: pearsonBody,
+      // factor-overlap: Pearson over ranks (spearmanPairs); depth-readouts: the stock-bond correlation.
+      known: ['src/domain/screener/factor-overlap.js'],
+      planted: 'let sxy = 0, sxx = 0, syy = 0; for (const [x, y] of pairs) { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2; } return sxy / Math.sqrt(sxx * syy);' },
+    { what: 'the R7 quantile (a p·(n − 1) position, floored and interpolated)', owner: 'src/domain/shared/number.js', use: 'quantileSorted',
+      test: (source) => /(\w+)\s*=\s*(?:[\w.]+\s*\*\s*\(\s*[\w.]+\.length\s*-\s*1\s*\)|\(\s*[\w.]+\.length\s*-\s*1\s*\)\s*\*\s*[\w.]+)[\s\S]{0,120}?Math\.floor\(\s*\1\s*\)/.test(source),
+      planted: 'const pos = (sorted.length - 1) * q; const base = Math.floor(pos); return sorted[base] + (pos - base) * (sorted[base + 1] - sorted[base]);' },
+    { what: 'the one-year closing range (max/min over the last 252 closes)', owner: 'src/domain/market/session/year-high.js', use: 'closeYearRange / fromCloseYearHigh',
+      test: (source) => /Math\.(?:max|min)\(\.\.\.[\w.]+(?:\([^()]*\))?\.slice\(-\s*(?:252|[\w.]*rangeSessions)\s*\)\)/.test(source)
+        || /(\w+)\s*=\s*[^;]*\.slice\(-\s*(?:252|[\w.]*rangeSessions)\s*\)(?:\.map\([^;]*\))?;[\s\S]{0,300}?Math\.(?:max|min)\(\.\.\.\1\b/.test(source),
+      known: [],
+      planted: 'const high = Math.max(...closes.slice(-RULES.technical.rangeSessions));' },
+    { what: 'the n-session point back (a backward scan counting open sessions)', owner: 'src/domain/market/session/close-series.js', use: 'sessionPointBack',
+      test: (source) => /for \(let (\w+) = ([\w.]+)\.length - 2; \1 >= 0; \1 -= 1\)[\s\S]{0,160}?countOpenSessionsBetween\(/.test(source),
+      planted: 'for (let i = rows.length - 2; i >= 0; i -= 1) { if (countOpenSessionsBetween(rows[i].date, last.date) >= n) return rows[i]; }' },
+    { what: 'the n-session close change of a history field', owner: 'src/domain/market/session/market-windows.js', use: 'closeChange',
+      test: (source) => /seriesChange\(buildCloseSeries\(/.test(source),
+      planted: "const move = seriesChange(buildCloseSeries(history, 'spx', { through }), 20, 'US');" },
+    { what: 'the equal-weight gap (RSP and S&P 500 close series paired)', owner: 'src/domain/market/breadth/equal-weight-gap.js', use: 'equalWeightGap',
+      test: (source) => /buildCloseSeries\([^)]*['"]rsp['"][\s\S]{0,400}?buildCloseSeries\([^)]*['"]spx['"]|buildCloseSeries\([^)]*['"]spx['"][\s\S]{0,400}?buildCloseSeries\([^)]*['"]rsp['"]/.test(source),
+      planted: "const cap = buildCloseSeries(rows, 'spx'); const equal = buildCloseSeries(rows, 'rsp'); return (equal.at(-1).value / equal.at(-21).value - cap.at(-1).value / cap.at(-21).value) * 100;" },
+    { what: 'outcome frequency (an above-zero share beside R7 quantiles)', owner: 'src/domain/shared/outcome-frequency.js', use: 'outcomeFrequency',
+      test: (source) => /\.filter\(\(?(\w+)\)?\s*=>\s*\1\s*>\s*0\)\.length[\s\S]{0,400}?quantileSorted\(|quantileSorted\([\s\S]{0,400}?\.filter\(\(?(\w+)\)?\s*=>\s*\2\s*>\s*0\)\.length/.test(source),
+      planted: 'const up = sorted.filter((v) => v > 0).length; return { up, median: quantileSorted(sorted, 0.5) };' },
+    { what: 'the keyed loader (an in-flight promise with a failedAt back-off)', owner: 'src/data/artifact-cache.js', use: 'loadKeyed / keyedSlot',
+      test: (source) => /\bfailedAt\s*=\s*Date\.now\(\)/.test(source) && /\binFlight\s*=\s*(?!null\b|0\b|false\b)\S/.test(source),
+      planted: 'state.inFlight = read().catch(() => { state.failedAt = Date.now(); return null; }).finally(() => { state.inFlight = null; });' },
+  ];
+  for (const rule of OWNED) {
+    const known = new Set(rule.known || []);
+    const found = graph.files.filter((file) => file !== rule.owner && rule.test(read(file)));
+    const fresh = found.filter((file) => !known.has(file));
+    if (fresh.length) fail(`v60.73 local copy of ${rule.what} — use ${rule.use} from ${rule.owner}: ${fresh.join(', ')}`);
+    const gone = [...known].filter((file) => !found.includes(file));
+    if (gone.length) fail(`v60.73 ${rule.what}: listed copy is gone — remove it from known: ${gone.join(', ')}`);
+    if (!rule.test(read(rule.owner))) fail(`v60.73 ${rule.what}: the rule no longer matches its owner ${rule.owner}`);
+    if (!rule.test(rule.planted)) fail(`v60.73 ${rule.what}: negative control — a planted copy is not caught`);
+  }
 }
 // v60.73: one atomic write. Seven scripts wrote a temp file and renamed it by hand, some without the Windows rename
 // retry or the temp cleanup; they use scripts/lib/atomic-write.mjs. The three listed files move what another step
@@ -871,7 +915,6 @@ if (summary.blocked || summary.vixTermStructure.regime !== '콘탱고') fail('se
 const front = deriveSentimentSummary({ fearGreed: 42, vix9d: 18, vix: 17, vix3m: 20, vix6m: 22 }).vixTermStructure;
 if (front.regime === '콘탱고' || front.frontInverted !== true || front.inverted !== true) fail(`P2134 VIX9D > VIX must read as a front-end inversion, got ${front.regime}`);
 if (deriveSentimentSummary({ fearGreed: 42, vix9d: 25, vix: 24, vix3m: 22, vix6m: 21 }).vixTermStructure.regime !== '백워데이션') fail('P2134 VIX above VIX3M must stay 백워데이션');
-const { createSentimentProvider } = await import(pathToFileURL(path.join(root, 'src/data/providers/sentiment.js')));
 const { createSentimentOrchestrator } = await import(pathToFileURL(path.join(root, 'src/data/orchestrators/sentiment.js')));
 const { createNewsProvider } = await import(pathToFileURL(path.join(root, 'src/data/providers/news.js')));
 const { createNewsOrchestrator } = await import(pathToFileURL(path.join(root, 'src/data/orchestrators/news.js')));
@@ -879,21 +922,18 @@ const { createInitialNewsState, newsReducer } = await import(pathToFileURL(path.
 const { createNewsCommands } = await import(pathToFileURL(path.join(root, 'src/app/commands/news.js')));
 const { selectNewsItems } = await import(pathToFileURL(path.join(root, 'src/state/selectors/news.js')));
 const { decodeNewsText, normalizeNews } = await import(pathToFileURL(path.join(root, 'src/data/normalize/news.js')));
-const { createInitialMarketState, marketReducer } = await import(pathToFileURL(path.join(root, 'src/state/slices/market.js')));
-const { createMarketCommands } = await import(pathToFileURL(path.join(root, 'src/app/commands/market.js')));
-const { createMarketProvider } = await import(pathToFileURL(path.join(root, 'src/data/providers/market.js')));
-const { createMarketOrchestrator } = await import(pathToFileURL(path.join(root, 'src/data/orchestrators/market.js')));
 const { createInitialThemesState, themesReducer } = await import(pathToFileURL(path.join(root, 'src/state/slices/themes.js')));
 const { createThemesCommands } = await import(pathToFileURL(path.join(root, 'src/app/commands/themes.js')));
 const { createThemesProvider } = await import(pathToFileURL(path.join(root, 'src/data/providers/themes.js')));
-const { createThemesOrchestrator } = await import(pathToFileURL(path.join(root, 'src/data/orchestrators/themes.js')));
+const { normalizeThemes } = await import(pathToFileURL(path.join(root, 'src/data/normalize/themes.js')));
+const { createNormalizedSync } = await import(pathToFileURL(path.join(root, 'src/data/orchestrators/normalized-sync.js')));
 const { normalizePortfolio } = await import(pathToFileURL(path.join(root, 'src/data/normalize/portfolio.js')));
 const { selectThemesItems, selectSelectedThemeDetail } = await import(pathToFileURL(path.join(root, 'src/state/selectors/themes.js')));
 const writerEvidenceStore = createEvidenceStore();
 const writerStore = createStore({ initialState: { sentiment: createInitialSentimentState() }, reducer: (state, action) => ({ ...state, sentiment: sentimentReducer(state.sentiment, action) }) });
 const writerCommands = createSentimentCommands({ store: writerStore });
 const writer = createSentimentOrchestrator({
-  provider: createSentimentProvider({ read: () => ({ fearGreed: 0, vix9d: 18, vix: 17, vix3m: 20, vix6m: 22, now: '2026-07-19T00:00:00Z' }) }),
+  provider: { readCurrent: () => ({ fearGreed: 0, vix9d: 18, vix: 17, vix3m: 20, vix6m: 22, now: '2026-07-19T00:00:00Z' }) },
   evidenceStore: writerEvidenceStore,
   store: writerStore,
   commands: writerCommands,
@@ -916,14 +956,9 @@ const normalizedHostileNews = normalizeNews({ items: [{ title: hostileNewsText, 
 if (decodeNewsText('&#x24;NBIS &nbsp; 한글') !== '$NBIS \u00a0 한글'
   || normalizedHostileNews.title !== '$NBIS & 한글 <img src=x onerror="globalThis.__aioNewsXssExecuted=true"> &#036;DOUBLE'
   || normalizedHostileNews.link !== 'https://example.test/a?x=1&amp;y=2') fail('news text entities must decode exactly once in display fields without changing URLs');
-const marketStore = createStore({ initialState: { market: createInitialMarketState() }, reducer: (state, action) => ({ ...state, market: marketReducer(state.market, action) }) });
-const marketCommands = createMarketCommands({ store: marketStore });
-const marketWriter = createMarketOrchestrator({ provider: createMarketProvider({ read: () => ({ quotes: { '^TNX': { value: 4.2, pct: 0.1 } }, metrics: { fedRate: 5.25 } }) }), commands: marketCommands });
-marketWriter.sync();
-if (marketStore.getState().market.quotes['^TNX']?.value !== 4.2 || !Object.isFrozen(marketStore.getState().market.quotes['^TNX'])) fail('market provider/normalize/orchestrator writer contract failed');
 const themesStore = createStore({ initialState: { themes: createInitialThemesState() }, reducer: (state, action) => ({ ...state, themes: themesReducer(state.themes, action) }) });
 const themesCommands = createThemesCommands({ store: themesStore });
-const themesWriter = createThemesOrchestrator({ provider: createThemesProvider({ read: () => ({
+const themesWriter = createNormalizedSync({ normalize: normalizeThemes, provider:createThemesProvider({ read: () => ({
   items: [{ id: 'fixture-theme', symbol: 'ETF', pct: 1.2, weeklyPct: 2.4, quadrant: 'leading' }],
   selectedId: 'fixture-detail',
   selectedDetail: {

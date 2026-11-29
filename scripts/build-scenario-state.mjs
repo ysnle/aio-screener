@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { interpretationFromArtifacts } from './lib/market-interpretation-inputs.mjs'; // One interpretation pipeline
-import { releaseActuals, actualText, scoreRelease, EVENT_NAMES } from '../src/domain/market/regime/macro-crossroads.js';
+import { releaseActuals, actualText, scoreRelease, EVENT_NAMES } from '../src/domain/scenarios/macro-crossroads.js';
 import { THEME_STATES, THEME_STAGE_RULE } from '../src/domain/scenarios/analogs.js';
 import { SCENARIO_STATE_CURRENT } from '../src/domain/scenarios/theme-stage.js';
 import { choiceName } from '../src/domain/guide/market-guide.js';

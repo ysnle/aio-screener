@@ -1201,7 +1201,6 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
 }
 
 {
-  const { createSentimentProvider } = await load('src/data/providers/sentiment.js');
   const { createSentimentOrchestrator } = await load('src/data/orchestrators/sentiment.js');
   const { normalizeSentiment } = await load('src/data/normalize/sentiment.js');
   const skewObservation = { metricId: 'market.volatility.skew', instrumentId: '^SKEW', unit: 'index', value: 146.15, observedAt: '2026-09-24T12:00:00Z', fetchedAt: '2026-09-24T12:00:01Z', revisionId: 'quote-batch-skew', source: 'yahoo:^SKEW', sourceKind: 'T3_PUBLIC_DELAYED', allowedUse: 'reference', allowedUseCeiling: 'reference' };
@@ -2183,7 +2182,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       const jobs = (payroll) => releaseZones('us-nfp', null, { actuals: { 'us-nfp': { period: '2026-09-01', payroll, unempDelta: 0.2 } }, regime: null }).latest;
       const sahm = jobs(60), steady = jobs(120);
       const cpi = releaseZones('us-cpi', null, { actuals: { 'us-cpi': { period: '2026-09-01', coreMoM: 0.33 } }, regime: null }).latest;
-      const crossroadsSource = readFileSync(new URL('../src/domain/market/regime/macro-crossroads.js', import.meta.url), 'utf8');
+      const crossroadsSource = readFileSync(new URL('../src/domain/scenarios/macro-crossroads.js', import.meta.url), 'utf8');
       if (/payroll (?:<|>=?) (?:50|75|200)\b/.test(crossroadsSource) || !/JOB = RULES\.payrollPrintK/.test(crossroadsSource)) fail('v60.16 the payroll trigger lines come from RULES.payrollPrintK');
       if (hot(true).tone !== 'burden' || hot(false).tone !== 'good' || sahm.label !== '급랭' || steady.label !== '완만' || !/실업률이 0\.2%p 올라/.test(steady.read) || cpi.label !== '끈적함') {
         fail(`v59.69: release zones broke ${JSON.stringify({ hotFirst: hot(true), hotNear: hot(false), sahm, steady, cpi })}`);
@@ -2765,7 +2764,8 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
 
   // 2026-10-13 expert review S04/S13/S14/S09: no per-row tag for an input nobody publishes, no provider name
   // in a visible tag, an observed band instead of a chase warning, and one shared extension band table.
-  const { EXTENSION_BANDS, extensionStateFor } = await load('src/domain/screener/setup-profile.js');
+  const { EXTENSION_BANDS } = await load('src/domain/technical/bands.js');
+  const { extensionStateFor } = await load('src/domain/technical/definitions.js');
   const stretched = deriveScreenerSetupProfile({ observedAt: '2026-08-09', rank: 70, ret1m: 5, ret3m: 20, pctSma50: 40, adrPct: 5, pctSma200: 30, rsi: 60 });
   if (stretched.tags.some((tag) => /거래량 확인 필요|TradingView|추격/.test(tag)) || !stretched.tags.includes('50일선 확장 7배 이상(참고 구간)')) fail(`S04/S13/S14 setup tags drifted, got ${JSON.stringify(stretched.tags)}`);
   if (!winner.tags.includes('승자 필터 통과(가격·ADR·유동성·EMA)')) fail(`S13 winner tag must name the checks without the provider, got ${JSON.stringify(winner.tags)}`);
@@ -3614,10 +3614,11 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     // reducer -> surface chain. normalizePortfolio dropped it, so the page asked the quote providers for the bare code
     // (Yahoo chart/005930 -> 404) and read the quote under the wrong key ('시세 대기').
     const { createPortfolioProvider } = await load('src/data/providers/portfolio.js');
-    const { createPortfolioOrchestrator } = await load('src/data/orchestrators/portfolio.js');
+    const { createNormalizedSync } = await load('src/data/orchestrators/normalized-sync.js');
     const { portfolioReducer } = await load('src/state/slices/portfolio.js');
     let stored = null;
-    createPortfolioOrchestrator({
+    createNormalizedSync({
+      normalize: normalizePortfolio,
       provider: createPortfolioProvider({ read: () => ({ readState: 'ready', holdingsKnown: true, holdings: [{ symbol: '005930', listingSymbol: '005930.KS', shares: 10, avgCost: 55000 }, { symbol: '999999', listingSymbol: null, shares: 1 }] }) }),
       commands: { setData: (payload, meta) => { stored = portfolioReducer(undefined, { type: 'data/portfolio', payload, meta }); } },
     }).sync();
@@ -5562,7 +5563,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   const { directionLabel } = await import(pathToFileURL(path.join(root, 'src/domain/themes/group-strength.js')).href);
   if (directionLabel({ direction: 'weakening', recent: { surged: true } }) !== '순위 밀렸지만 1주 급반등' || directionLabel({ direction: 'improving', recent: { broken: true } }) !== '순위 올랐지만 1주 급락'
     || directionLabel({ direction: 'weakening', recent: { surged: false, move: 2 } }) !== '순위 밀렸지만 1주 반등' || directionLabel({ direction: 'weakening', recent: { surged: false, move: -1 } }) !== '최근 식음') fail('v58.74 week-aware theme rank label wrong');
-  const { fomcDecisionDate } = await import(pathToFileURL(path.join(root, 'src/domain/market/regime/macro-crossroads.js')).href);
+  const { fomcDecisionDate } = await import(pathToFileURL(path.join(root, 'src/domain/scenarios/macro-crossroads.js')).href);
   if (fomcDecisionDate('2026-09-17') !== '2026-09-16') fail('v58.74 FOMC change is dated by its decision day');
   const { nextEarningsLine: earningsLine } = await import('./producer/market-narrative.mjs');
   const weekLine = earningsLine({ earnings: [['KO', '2026-10-27', 'bmo', 0.56], ['V', '2026-10-27', 'amc', 1.07], ['MSFT', '2026-10-28', 'amc', 5.85], ['GOOGL', '2026-10-28', 'amc', 2.88], ['AMZN', '2026-10-29', 'amc', 3.9]].map(([symbol, date, hour, indexWeight]) => ({ symbol, date, hour, indexWeight }) ) }, '2026-10-23');
@@ -5954,7 +5955,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   if (!result.evidence.some(([label]) => label === '미너비니 템플릿(변형: 6개월 S&P 초과)') || !result.evidence.some(([label]) => label === '마지막 수축 저점') || result.evidence.some(([label]) => /무효화/.test(label))) fail('P1397/S14 evidence rows missing or carry instruction wording');
   if (analyzeChart(bars.slice(0, 40)).available) fail('P1397 fewer than 60 bars must not be analysed');
   // The screener producer finds the same contractions and the same pivot as the chart.
-  const { _calcVCPServer } = await load('src/domain/screener/price-factors.js');
+  const { _calcVCPServer } = await load('src/domain/technical/vcp.js');
   const server = _calcVCPServer(bars.map((bar) => bar.close), bars.map((bar) => bar.high), bars.map((bar) => bar.low), bars.map((bar) => bar.volume));
   if (server.pivotLevel !== result.pivot || server.contractionCount !== result.vcp.contractions.length || server.isShrinking !== result.vcp.valid) fail(`v57.84 producer VCP must equal the chart detector: ${JSON.stringify({ server: [server.pivotLevel, server.contractionCount, server.isShrinking], chart: [result.pivot, result.vcp.contractions.length, result.vcp.valid] })}`);
   const flat = bars.slice(0, 220);
@@ -6642,7 +6643,7 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   const fx = await load('scripts/lib/out-of-universe-fixtures.mjs');
   // One implementation: the producer's exports are the browser module's own function objects.
   for (const [label, a, b] of [['deriveFactorQuality', producer.deriveFactorQuality, pf.deriveFactorQuality], ['isSessionComplete', producer.isSessionComplete, pf.isSessionComplete],
-    ['closesToFactors', factorsLib.closesToFactors, pf.closesToFactors], ['_calcVCPServer', factorsLib._calcVCPServer, pf._calcVCPServer], ['round', producerMath.round, pf.round],
+    ['closesToFactors', factorsLib.closesToFactors, pf.closesToFactors], ['_calcVCPServer', factorsLib._calcVCPServer, (await load('src/domain/technical/vcp.js'))._calcVCPServer], ['round', producerMath.round, pf.round],
     ['normalizeSecCompanyFacts', secProducer.normalizeSecCompanyFacts, secNorm.normalizeSecCompanyFacts]]) if (!a || a !== b) fail(`v57.81 producer ${label} must be the shared src function`);
   const producerText = readProducerSource(); // The screener lane lives in scripts/producer/screener.mjs
   for (const call of ['dailyRowsFromYahooChart(res', 'priceHistoryFromRows(sym, fetched', 'priceFactorRow(r, { computedAt, fxSeries, indexReturns, benchmarks, rsBenchmarks, sessionCalendars })', 'secFundamentalRowFields(row,']) if (!producerText.includes(call)) fail(`v57.81 the producer must build rows through ${call}`);
@@ -7366,6 +7367,171 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       caller.abort('user');
       if (link.kind !== 'external' || link.signal.reason !== 'user') fail('v60.73 linkAbort relays the caller abort and its reason');
       link.release();
+    }
+    // v60.73 (B3/B4): an n-session return counts exchange sessions, not rows; the one-year range is the last 252 closes;
+    // the observation-in-force helper is close-series observationSessionsBack, not a second sessionPointBack.
+    {
+      const { marketWindowReturns } = await load('src/domain/themes/recent-check.js');
+      const { seriesStats } = await load('src/domain/market/session/session-stats.js');
+      const ratesFx = await load('src/domain/macro/rates-fx.js');
+      const closeSeries = await load('src/domain/market/session/close-series.js');
+      const holed = ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-16', '2026-11-18', '2026-11-19', '2026-11-20'].map((date, i) => ({ date, spx: 100 + i }));
+      const windows = marketWindowReturns(holed, 'spx', { through: '2026-11-20' });
+      if (windows.from.ret5d !== '2026-11-13' || Math.abs(windows.ret5d - (108 / 104 - 1) * 100) > 1e-9) fail(`v60.73 a benchmark n-session return counts exchange sessions, not rows, got ${JSON.stringify([windows.from.ret5d, windows.ret5d])}`);
+      const weekdays = []; for (let t = Date.parse('2026-11-20T12:00:00Z'); weekdays.length < 300; t -= 86400000) { const d = new Date(t); if (d.getUTCDay() % 6) weekdays.unshift(d.toISOString().slice(0, 10)); }
+      const yearStat = seriesStats(weekdays.map((date, i) => ({ date, value: i === weekdays.length - 258 ? 200 : 100 + (i % 7) })));
+      if (yearStat.yearMax !== 106 || yearStat.yearMin !== 100) fail(`v60.73 the one-year range is the last 252 closes, not 365 calendar days, got ${JSON.stringify([yearStat.yearMax, yearStat.yearMin])}`);
+      if ('sessionPointBack' in ratesFx || typeof closeSeries.observationSessionsBack !== 'function') fail('v60.73 one sessionPointBack: the observation-in-force helper is close-series observationSessionsBack');
+    }
+    // v60.73 (B1/B2/B5): the equal-weight gap reads both indexes on the last date both have; R7 risk median; the credit
+    // percentile leaves today out of its own record.
+    {
+      const { isCloseSessionDate } = await load('src/domain/market/session/close-series.js');
+      const { breadthMarkers } = await load('src/domain/market/breadth/breadth-markers.js');
+      const dates = [];
+      for (let ms = Date.parse('2026-09-01T00:00:00Z'); dates.length < 30; ms += 86400000) { const d = new Date(ms).toISOString().slice(0, 10); if (isCloseSessionDate(d, 'US')) dates.push(d); }
+      const rows = dates.map((date, i) => ({ date, spx: i === dates.length - 1 ? 110 : 100, ...(i === dates.length - 1 ? {} : { rsp: 50 }) }));
+      const ew = breadthMarkers(rows)?.markers.find((m) => m.id === 'equal-weight-lag');
+      if (!ew || ew.lit !== false || ew.value !== '동일가중 20거래일 0.0%, 시총가중 0.0%') fail(`v60.73 the equal-weight marker reads both indexes on the last date both have: ${ew?.lit} ${ew?.value}`);
+      const { stressRiskSummary } = await load('src/domain/market/signal/stress-outcomes.js');
+      const risk = stressRiskSummary([1, 2, 3, 4].map((ret, k) => ({ index: k * 30, drawdown: 0, ret })));
+      if (risk.cases !== 4 || risk.median !== 2.5) fail(`v60.73 the VIX-band risk median is the R7 quantile: ${JSON.stringify(risk)}`);
+      const { creditRanges } = await load('src/domain/macro/macro-chapters.js');
+      const obs = Array.from({ length: 120 }, (_, i) => [new Date(Date.parse('2026-01-01T00:00:00Z') + i * 86400000).toISOString().slice(0, 10), i === 119 ? 3 : i < 4 ? 1 : 5]);
+      const hy = creditRanges({ series: { hyOas: { observations: obs } } })?.ranges?.find((r) => r.id === 'hyOas');
+      if (hy?.pct !== 3) fail(`v60.73 the credit-tier percentile leaves today out of its own record: ${hy?.pct}`);
+    }
+    // v60.73 (B6): the AI close-basis rate move is the domain bp (rounded to 0.01bp first) and the % move is closeChange.
+    {
+      const { buildCloseBasisEvidence } = await load('src/ai/context/close-basis-evidence.js');
+      const history = [
+        { date: '2026-11-23', spx: 6800, tnx: 4.11, fieldMeta: { spx: { sessionDate: '2026-11-23' }, tnx: { sessionDate: '2026-11-23' } } },
+        { date: '2026-11-24', spx: 6810, tnx: 4.1205, fieldMeta: { spx: { sessionDate: '2026-11-24' }, tnx: { sessionDate: '2026-11-24' } } }
+      ];
+      const rows = buildCloseBasisEvidence({ history, now: Date.parse('2026-11-24T23:30:00Z') });
+      const tnx1 = rows.find((row) => row.metric === 'close.us10y.chg1d');
+      const spx1 = rows.find((row) => row.metric === 'close.spx.chg1d');
+      if (!(tnx1?.value === 1.1 && spx1?.value === Number(((6810 / 6800 - 1) * 100).toFixed(2)))) fail(`v60.73 AI close-basis moves are the domain's: ${JSON.stringify([tnx1?.value, spx1?.value])}`);
+    }
+    // v60.73 B7: calculations that only shared a name are named for what they compute, and every 정배열 reads the one
+    // order rule (technical/ma-order.js) on its own set of lines.
+    {
+      const assetClass = await load('src/domain/portfolio/asset-class.js');
+      const depth = await load('src/domain/market/regime/depth-readouts.js');
+      if (typeof assetClass.portfolioWeeklyStockBondCorrelation !== 'function' || 'stockBondCorrelation' in assetClass || typeof depth.stockBondCorrelation !== 'function') {
+        fail('v60.73 B7: the holdings weekly stock–bond correlation is portfolioWeeklyStockBondCorrelation; stockBondCorrelation names only the market daily S&P 500 / TLT one');
+      }
+      const { CUSTOM_CONDITIONS } = await load('src/domain/screener/custom-conditions.js');
+      const test = (id) => CUSTOM_CONDITIONS.find((c) => c.id === id).test;
+      if (!test('ma-short')({ pctSma5: 1, pctSma10: 2, pctSma20: 3 }) || test('ma-short')({ pctSma5: 1, pctSma10: 1, pctSma20: 3 }) || test('ma-short')({ pctSma5: 0, pctSma10: 2, pctSma20: 3 })
+        || !test('ma-long')({ pctSma50: 2, pctSma200: 5 }) || test('ma-long')({ pctSma50: -1, pctSma200: 5 }) || test('ma-long')({ pctSma50: 2, pctSma200: 2 })) {
+        fail('v60.73 B7: 단기·중기 정배열 from distances stays strict (close > 5 > 10 > 20, close > 50 > 200; equal neighbours fail)');
+      }
+      const { classifyMovingAverageStructure } = await load('src/domain/technical/stage.js');
+      const flat = classifyMovingAverageStructure({ sma5: 30, sma10: 20, sma20: 20, sma50: 15, sma100: 12, sma200: 10, lastClose: 31 });
+      const full = classifyMovingAverageStructure({ sma5: 30, sma10: 25, sma20: 20, sma50: 15, sma100: 12, sma200: 10, lastClose: 31 });
+      if (flat.shortBull || flat.shortBear || !flat.longBull || flat.fullBull || !full.fullBull || full.fullBear) fail('v60.73 B7: the 5·10·20 / 50·100·200 / six-line stacks are strict maOrder reads (a flat step is neither)');
+      const { trendRead } = await load('src/domain/technical/chart-strategies.js');
+      const bars = Array.from({ length: 40 }, (_, i) => ({ time: `2026-01-${String(i + 1).padStart(2, '0')}`, open: 90 + i, high: 91 + i, low: 89 + i, close: 90 + i }));
+      const read = trendRead({ available: true, bars, lines: { sma50: [...Array(39).fill(null), 100], sma200: [...Array(39).fill(null), 95] } });
+      if (read?.closeSma50Sma200Order !== 'up' || 'order' in read) fail(`v60.73 B7: the trend read names its order closeSma50Sma200Order, got ${JSON.stringify(read && { order: read.order, named: read.closeSma50Sma200Order })}`);
+    }
+    // v60.73 (D5, P-record shared-reading-abort): an already-aborted reading sends nothing, a finished one drops its
+    // listener, and a dropped data.json is { ok: false, reason }.
+    {
+      const { requestSharedReading } = await load('src/data/providers/shared-reading-request.js');
+      const host = { _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://worker.test/openai' }, health: { ai: { budgetState: 'ok' } } }), _aioAppToken: () => 'token' };
+      let calls = 0; const fetchImpl = async () => { calls += 1; return { ok: true, status: 200, json: async () => ({}) }; };
+      const gone = new AbortController(); gone.abort();
+      const skipped = await requestSharedReading(host, 'prompt', { fetchImpl, signal: gone.signal });
+      if (calls !== 0 || skipped.reason !== 'aborted') fail(`v60.73 an already-aborted reading sends no request: ${JSON.stringify({ calls, skipped })}`);
+      const live = new AbortController(); let listeners = 0;
+      const add = live.signal.addEventListener.bind(live.signal), remove = live.signal.removeEventListener.bind(live.signal);
+      live.signal.addEventListener = (t, f, o) => { if (t === 'abort') listeners += 1; add(t, f, o); };
+      live.signal.removeEventListener = (t, f, o) => { if (t === 'abort') listeners -= 1; remove(t, f, o); };
+      await requestSharedReading(host, 'prompt', { fetchImpl, signal: live.signal });
+      if (calls !== 1 || listeners !== 0) fail(`v60.73 a finished reading removes its abort listener: ${listeners}`);
+      const { fetchServerData } = await load('src/data/server-data.js');
+      const dropped = await fetchServerData({ fetch: async () => { throw new TypeError('Failed to fetch'); }, now: () => 0 }).catch((e) => ({ threw: e.message }));
+      if (dropped.ok !== false || !/Failed to fetch/.test(dropped.reason || '') || dropped.empty) fail(`v60.73 a dropped data.json is { ok: false, reason }: ${JSON.stringify(dropped)}`);
+    }
+    // v60.73 G10: a forced news refresh that arrives while an unforced fetch runs is queued, not dropped.
+    {
+      const { default: vm } = await import('node:vm');
+      // The classic news fetch is cut out of js/aio-data.js and run in a vm (a behaviour test, not a text match).
+      const newsSource = readFileSync(path.join(root, 'js', 'aio-data.js'), 'utf8');
+      const cut =(from, to) => { const a = newsSource.indexOf(from); const b = newsSource.indexOf(to, a); return a < 0 || b < 0 ? null : newsSource.slice(a, b); };
+      const head = cut('let newsCache = [];', 'window.AIO = window.AIO || {};'), body = cut('async function fetchAllNews(', '// ── 라이브 시세 엔진');
+      if (!head || !body) fail('v60.73 news force section missing in js/aio-data.js');
+      else {
+        let release = null; let feedCalls = 0; let cacheClears = 0; const timers = [];
+        const ctx = vm.createContext({
+          window: {}, console: { log() {}, warn() {}, error() {} }, Date, Map, Object, Array, Math, JSON, Promise, String, Number, isFinite, encodeURIComponent,
+          setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout() {},
+          localStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
+          _aioLog() {}, _aioNewsProgress() {}, _aioNotifyNewsSurfaceInvalidated() {}, _aioServerNewsFresh: () => false, _debugWarn() {},
+          _translationCache: { clear() { cacheClears++; } }, _rssSourceHealth: {}, _rss2jsonFailed: 0,
+          AIO_NEWS_SOURCES: [{ name: 'feed-a', type: 'rss', tier: 1 }],
+          fetchOneFeed: () => { feedCalls++; return new Promise((resolve) => { release = resolve; }); }
+        });
+        vm.runInContext(head + body, ctx);
+        const running = ctx.fetchAllNews(false);
+        const forced = await ctx.fetchAllNews(true);
+        if (!forced || forced.coalesced !== true || forced.queued !== true) fail('v60.73 a forced news refresh during an unforced fetch must report queued');
+        release([]); await running;
+        for (const fn of timers.splice(0)) { try { fn(); } catch { /* the follow-up's own feeds */ } }
+        if (feedCalls !== 2 || cacheClears !== 1) fail(`v60.73 the queued forced news refresh must run once after the running fetch ends (feeds ${feedCalls}, forced runs ${cacheClears})`);
+        const again = await ctx.fetchAllNews(true);
+        if (again.queued !== false) fail('v60.73 a forced news refresh during a forced fetch must not queue a second full run');
+        release([]); await new Promise((resolve) => setImmediate(resolve));
+      }
+    }
+    // v60.73 G9: one address grammar (platform/route-hash.js); the theme-detail address carries the selection once; the
+    // knowledge route context reads the same grammar.
+    {
+      const { splitRouteHash } = await load('src/platform/route-hash.js');
+      const { applyLegacyThemeDetailAddress, takePendingThemeDetail } = await load('src/ui/navigation/theme-detail.js');
+      const { syncKnowledgeRouteContext } = await load('src/ui/navigation/knowledge-route-state.js');
+      const p = splitRouteHash('#ticker/NVDA?view=memo');
+      if (p?.route !== 'ticker' || p.arg !== 'NVDA' || p.params.get('view') !== 'memo' || splitRouteHash('') !== null) fail('v60.73 one address grammar: #route/arg?query');
+      const r = { location: { hash: '#theme-detail' }, _currentThemeId: 'x' };
+      applyLegacyThemeDetailAddress(r);
+      if (takePendingThemeDetail(r) !== 'x' || '_aioOpenThemeDetailOnThemes' in r) fail('v60.73 the theme-detail address carries the selection, taken once');
+      const k = syncKnowledgeRouteContext({ location: { hash: '#macro?knowledgeNode=c1' } });
+      if (k.routeId !== 'macro' || !k.active || syncKnowledgeRouteContext({ location: { hash: '' } }).routeId !== 'home') fail('v60.73 the knowledge route context reads the shared grammar');
+    }
+    // v60.73: 2025 is a registered market-calendar year (Thanksgiving, Chuseok week, the early close and exam-day hours).
+    {
+      const { countOpenSessionsBetween, resolveMarketCalendarSession } = await load('src/domain/market/session/market-calendar.js');
+      const { sessionPointBack } = await load('src/domain/market/session/close-series.js');
+      const spx = ['2025-11-21', '2025-11-24', '2025-11-25', '2025-11-26', '2025-11-28', '2025-12-01', '2025-12-02'].map((date, i) => ({ date, value: 100 + i }));
+      if (countOpenSessionsBetween('2025-11-26', '2025-11-28', 'US') !== 1 || sessionPointBack(spx, 5, 'US')?.date !== '2025-11-24') fail('v60.73 2025 Thanksgiving is not a session: 11/26 is one session before 11/28 and 5 sessions before 12/02 is 11/24');
+      if (countOpenSessionsBetween('2025-10-02', '2025-10-10', 'KR') !== 1) fail('v60.73 KRX 2025 Chuseok week (10/3, 10/6-9) is closed');
+      const half = resolveMarketCalendarSession({ market: 'US', date: '2025-11-28' }), exam = resolveMarketCalendarSession({ market: 'KR', date: '2025-11-13' });
+      if (half.close !== '13:00' || exam.open !== '10:00' || exam.close !== '16:30') fail('v60.73 2025 NYSE early close and KRX exam-day hours are registered');
+    }
+    // v60.73 F: the VCP read is technical/vcp.js; the forward-view branch engine is scenarios/macro-crossroads.js.
+    {
+      const vcp = await load('src/domain/technical/vcp.js');
+      const pf = await load('src/domain/screener/price-factors.js');
+      const crossroads = await load('src/domain/scenarios/macro-crossroads.js');
+      if (typeof vcp._calcVCPServer !== 'function' || vcp._calcVCPServer([1], [1], [1], [1]) !== null) fail('v60.73 technical/vcp.js owns _calcVCPServer (null below 60 bars)');
+      if ('_calcVCPServer' in pf || 'VCP_BREAKOUT_LOOKBACK' in pf) fail('v60.73 screener/price-factors.js no longer carries the VCP read');
+      if (!Array.isArray(crossroads.BRANCHES) || !crossroads.BRANCHES.length || typeof crossroads.buildMacroCrossroads !== 'function') fail('v60.73 the forward-view branch engine is src/domain/scenarios/macro-crossroads.js');
+    }
+    // v60.73 F: shared vocabulary, listing rules and technical bands live in their own folders.
+    {
+      const { AXIS_LABELS, STATE_LABELS, creditStable, isDefensiveSector } = await load('src/domain/shared/market-vocabulary.js');
+      if (AXIS_LABELS.credit !== '신용' || STATE_LABELS.unknown !== '확인 불가' || creditStable('neutral') !== false || creditStable('unknown') !== null || !isDefensiveSector('xlu') || isDefensiveSector('XLRE')) fail('v60.73 shared/market-vocabulary.js lost a shared axis/state word or the credit/defensive rule');
+      const { listingMarket, screenerMarket, marketPopulation, formatScreenerPrice } = await load('src/domain/instruments/listing-market.js');
+      if (listingMarket({ sym: '005930.KS' }) !== 'KR' || screenerMarket({ sym: '7203.T' }) !== 'US' || marketPopulation([{ sym: 'AAPL' }, { sym: '7203.T' }], 'US').length !== 1 || formatScreenerPrice(1234.5, 'KRW') !== '₩1,235') fail('v60.73 instruments/listing-market.js listing or price rule drifted');
+      const { marketRankingMetadata } = await load('src/domain/screener/factor-ranks.js');
+      if (marketRankingMetadata({ ranking: { byMarket: { KR: { n: 1 } } } }, 'KR').n !== 1) fail('v60.73 factor-ranks marketRankingMetadata lost the per-market ranking');
+      const { EXTENSION_BANDS } = await load('src/domain/technical/bands.js');
+      const { RULES } = await load('src/domain/rules/thresholds.js');
+      if (EXTENSION_BANDS !== RULES.technical.extension) fail('v60.73 technical/bands.js EXTENSION_BANDS is not the RULES constant');
+      const profile = await load('src/domain/screener/setup-profile.js');
+      if ('EXTENSION_BANDS' in profile || 'extensionStateFor' in profile) fail('v60.73 setup-profile re-exports a technical rule again');
     }
     // v59.70 (data audit R1): no browser recompute — flat session ticks and a definition's own rsRatio/quadrant never
     // become a point; without a produced row the item has no coordinates (every 세부 업종 ETF once landed on one point).
@@ -8416,13 +8582,26 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
 {
   const { correctionReading } = await load('src/domain/scenarios/correction-base-rates.js');
   const rates = { n: 12, bear: 4, fastN: 8, fastBear: 0, from: '1990-01-02', rule: { depthPct: 7, bearPct: 20, fastSessions: 20 }, high: { date: '2026-10-01', close: 100 }, open: null };
-  const at = (close, extra = {}, block = rates) => correctionReading(block, { close, recordClose: 100, ...extra });
+  const at = (close, extra = {}, block = rates) => correctionReading(block, { close, ...extra });
   const rebound = at(95, { series: [{ date: '2026-10-01', value: 100 }, { date: '2026-10-20', value: 90 }, { date: '2026-11-02', value: 95 }] });
   const published = at(95, {}, { ...rates, open: { troughPct: -11.9 } });
-  const renewed = correctionReading({ ...rates, open: { troughPct: -11.9 } }, { close: 101, recordClose: 102, series: [{ date: '2026-11-10', value: 102 }, { date: '2026-11-11', value: 101 }] });
+  const renewed = correctionReading({ ...rates, open: { troughPct: -11.9 } }, { close: 101, series: [{ date: '2026-11-10', value: 102 }, { date: '2026-11-11', value: 101 }] });
   if (!rebound.open || rebound.inCorrection || Math.abs(rebound.trough + 10) > 1e-9 || !/7% 조정이 아직 끝나지 않았습니다\(가장 깊은 종가 -10\.0%/.test(rebound.text) || !/12번 중 4번/.test(rebound.text)
     || !published.open || !/-11\.9%/.test(published.text) || at(95).open || !/7% 조정 전입니다/.test(at(95).text) || renewed.open || !/조정 전입니다/.test(renewed.text))
     fail(`v60.16 a -5% close after a -10% close is still inside the correction until a new record close: ${JSON.stringify({ rebound: rebound.text, published: published.text, before: at(95).text, renewed: renewed.text })}`);
+  // v60.73: the record close is the domain's, from the series the screen and the AI tool both pass.
+  const fresh = correctionReading(rates, { close: 104, series: [{ date: '2026-11-01', value: 110 }, { date: '2026-11-02', value: 104 }] });
+  if (fresh?.high !== 110 || Math.abs(fresh.depth - (104 / 110 - 1) * 100) > 1e-9)
+    fail(`v60.73 correctionReading takes the record close from its series: ${JSON.stringify(fresh && { high: fresh.high, depth: fresh.depth })}`);
+  // v60.73: the chart's day change and the price-vs-average side have one domain owner each.
+  {
+    const { analyzeChart } = await load('src/domain/technical/chart-analysis.js');
+    const { priceVsAverage } = await load('src/domain/technical/chart-read.js');
+    const bars = Array.from({ length: 80 }, (_, i) => ({ time: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i, volume: 1000 }));
+    const chart = analyzeChart(bars);
+    if (!Number.isFinite(chart.dayChangePct) || Math.abs(chart.dayChangePct - (179 / 178 - 1) * 100) > 1e-9 || priceVsAverage(100, 100)?.above !== true || priceVsAverage(100, 101)?.above !== false)
+      fail(`v60.73 analyzeChart returns dayChangePct and an equal close counts as above its average: ${JSON.stringify({ day: chart.dayChangePct })}`);
+  }
   const { buildMarketLean: buildLean, renderMarketLeanContext } = await load('src/domain/market/regime/market-lean.js');
   // A spoken direction needs the verdict's past frequency for that key (leanSpoken).
   const held = { rate: 60, base: 64, n: 40 };

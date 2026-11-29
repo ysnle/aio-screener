@@ -3,21 +3,17 @@
 // learning state. Each section below was a separate gate until v58.86; none was cited by a postmortem as the catch
 // for a regression, and all read the same static knowledge corpus, so one gate runs them in order.
 import { runSections } from './lib/gate-sections.mjs';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 
 await runSections('knowledge-corpus', [
 // ── section core (was ci-knowledge-core-semantic-check.mjs) ──
 ['core', async () => {
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
 const MARKET_PRINCIPLES_CATALOG = (await import('./lib/research-content.mjs')).readPrinciplesCatalogSource();
 const { createClaimRegistry, createEvidenceRegistry, unresolvedEvidenceIds } = await import('../src/domain/knowledge/evidence.js');
 const { EDGE_TYPES, inspectKnowledgeGraph, normalizeKnowledgeEdge, normalizeKnowledgeEdges } = await import('../src/domain/knowledge/graph.js');
 const { loadKnowledgeCapabilities } = await import('../src/data/knowledge/load-capabilities.js');
 const { safeExternalHref } = await import('../src/ui/knowledge/safe-external-link.js');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -269,10 +265,7 @@ console.log(`Principles lesson parity contract OK: ${checks.length} checks, 112 
 const { default: assert } = await import('node:assert/strict');
 const { default: fs } = await import('node:fs');
 const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 const artifact = readJson('public-data/knowledge/integrated-market-ai-frameworks.json');
 const concepts = readJson('public-data/knowledge/concepts.json');
@@ -307,15 +300,10 @@ console.log(JSON.stringify({ status: 'PASS', frameworks: frameworks.length, prin
 // ── section ontology (was ci-knowledge-ontology-contract.mjs) ──
 ['ontology', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
 const MARKET_PRINCIPLES_CATALOG = (await import('./lib/research-content.mjs')).readPrinciplesCatalogSource();
 const { NATHAN_KNOWLEDGE_CONCEPTS } = await import('../src/domain/knowledge/nathan-framework-pack.js');
 const { INTEGRATED_KNOWLEDGE_CONCEPTS } = await import('../src/domain/knowledge/integrated-market-ai-framework-pack.js');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const conceptsArtifact = readJson('public-data/knowledge/concepts.json');
 const aliasesArtifact = readJson('public-data/knowledge/aliases.json');
 const taxonomy = readJson('public-data/atlas/taxonomy-node-coverage.json');
@@ -382,10 +370,7 @@ if (failures.length) process.exit(1);
 
 const { default: fs } = await import('node:fs');
 const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
 const requiredArticleFields = ['intuition', 'formalModelOrRationale', 'workedExampleOrRationale', 'realEconomyChannel', 'companyChannel', 'financialStatementChannel', 'valuationChannel', 'marketChannel', 'tradingApplication', 'invalidation', 'glossary', 'claimIds'];
@@ -495,13 +480,9 @@ console.log(JSON.stringify({ status: 'PASS', serialized, persisted: Boolean(relo
 // The route-bridge facade (src/domain/knowledge/route-bridge.js) had no product caller and was removed. This gate now
 // checks the published route-targets artifact itself against the live route registry (src/app/routes.js).
 const { default: assert } = await import('node:assert/strict');
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
 const { isRouteId } = await import('../src/app/routes.js');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const artifact = JSON.parse(fs.readFileSync(path.join(root, 'public-data/knowledge/route-targets.json'), 'utf8'));
+const artifact = readJson('public-data/knowledge/route-targets.json');
 assert.equal(artifact.counts.articleTargets, 188);
 assert.equal(artifact.counts.compatibilityTargets, 39);
 assert.equal(artifact.targets.length, 227);
@@ -532,12 +513,7 @@ console.log(JSON.stringify({ status: 'PASS', renderers: 1 }, null, 2));
 // ── section coverage (was ci-knowledge-full-corpus-coverage.mjs) ──
 ['coverage', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const read = readJson;
 const matrix = read('public-data/knowledge/coverage-matrix.json');
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
@@ -568,12 +544,7 @@ if (failures.length) process.exit(1);
 // ── section web-dossier (was ci-knowledge-web-research-dossier.mjs) ──
 ['web-dossier', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const read = readJson;
 const matrix = read('public-data/knowledge/coverage-matrix.json');
 const index = read('public-data/knowledge/research-dossiers.json');
 const sources = new Set(read('public-data/knowledge/sources.json').sources.map((source) => source.id));
@@ -616,12 +587,7 @@ if (failures.length) process.exit(1);
 // ── section sector-depth (was ci-knowledge-sector-domain-depth.mjs) ──
 ['sector-depth', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const read = readJson;
 const index = read('public-data/knowledge/domain-dossiers.json');
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
@@ -656,12 +622,7 @@ if (failures.length) process.exit(1);
 // ── section uniqueness (was ci-knowledge-article-uniqueness.mjs) ──
 ['uniqueness', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const read = readJson;
 const articles = read('public-data/knowledge/articles.json').articles || [];
 const expectedArticleCount = (read('public-data/principles/lesson-library.json').lessons || []).length
   + (read('public-data/atlas/foundation-lessons.json').lessons || []).length;
@@ -695,13 +656,9 @@ if (failures.length) process.exit(1);
 // ── section transmission (was ci-knowledge-market-transmission.mjs) ──
 ['transmission', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
 const { runKnowledgeAuthoringNegativeFixtures, validateKnowledgeAuthoringCorpus, SOURCE_PRESERVED_STATUS, SEMANTIC_REFERENCE_STATUS } = await import('./lib/knowledge-authoring-contract.mjs');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const read = readJson;
 const articles = read('public-data/knowledge/articles.json').articles || [];
 const domains = read('public-data/knowledge/domain-dossiers.json').dossiers || [];
 const failures = [];
@@ -731,12 +688,7 @@ if (failures.length) process.exit(1);
 // ── section currentness (was ci-knowledge-currentness-separation.mjs) ──
 ['currentness', async () => {
 
-const { default: fs } = await import('node:fs');
-const { default: path } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const read = readJson;
 const bundles = [
   ['coverage', read('public-data/knowledge/coverage-matrix.json').units || []],
   ['research', read('public-data/knowledge/research-dossiers.json').dossiers || []],

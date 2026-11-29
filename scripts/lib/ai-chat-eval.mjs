@@ -12,7 +12,7 @@ import { buildCloseSeries } from '../../src/domain/market/session/close-series.j
 import { CUSTOM_CONDITIONS, availableConditionIds, matchesConditions, normalizeConditions } from '../../src/domain/screener/custom-conditions.js';
 import { stampDay } from '../../src/domain/shared/session-date.js';
 import { capFilterValue } from '../../src/domain/screener/row-presentation.js';
-import { screenerMarket } from '../../src/domain/screener/market-scope.js';
+import { screenerMarket } from '../../src/domain/instruments/listing-market.js';
 import { expandShardRows } from '../../src/data/screener-extended.js';
 import { referenceMarketCapFrom } from '../../src/data/providers/screener.js';
 

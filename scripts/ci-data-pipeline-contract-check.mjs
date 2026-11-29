@@ -2336,7 +2336,7 @@ const vcpParityOk = (() => {
     // v59.88 (ADR-0003 S6): the client VCP is src/domain/technical/snapshot.js vcpOf (the legacy _calcVCP moved there).
     const snapshotSrc = readFileSync(join(root, 'src/domain/technical/snapshot.js'), 'utf8');
     const clientSrc = extractFunctionSource(snapshotSrc, 'vcpOf');
-    if (!serverSrc) { vcpParityDetail = 'could not extract _calcVCPServer from fetch-data.mjs'; return false; }
+    if (!serverSrc) { vcpParityDetail = 'could not extract _calcVCPServer from the producer source (src/domain/technical/vcp.js)'; return false; }
     if (!clientSrc) { vcpParityDetail = 'could not extract vcpOf from src/domain/technical/snapshot.js'; return false; }
     // Anchored to the actual declaration/expression, not a bare number — a nearby Korean comment
     // documenting the same parameter (e.g. "좌우 N=4봉 기준") would otherwise satisfy a loose
@@ -2353,7 +2353,7 @@ const vcpParityOk = (() => {
       { label: 'pivot only from a valid contraction run', server: /const pivot = detected\.valid \? detected\.pivot : null/, client: /return v \? \{ ok: true, \.\.\.v \} : none/ },
       { label: 'no private swing pairing left (N=4 / 1-45%)', re: /\bN\s*=\s*4\s*[;,]|<=\s*45\)\s*ctrs\.push/, absent: true },
       { label: 'no private stage chain in the client', re: /vcpStage\s*=\s*!stage2/, clientAbsent: true },
-      { label: 'the client imports the producer function', server: /_calcVCPServer/, client: /import \{ _calcVCPServer \} from '\.\.\/screener\/price-factors\.js'/, clientSource: snapshotSrc },
+      { label: 'the client imports the producer function', server: /_calcVCPServer/, client: /import \{ _calcVCPServer \} from '\.\/vcp\.js'/, clientSource: snapshotSrc },
       { label: '52-week full-year rule (v57.86: 240 sessions; one calendar year is 251 US / 245 KR)', server: /fromYearHigh\(price, highs, lows\)[\s\S]*fromHigh\?\.fullYear/, client: /_calcVCPServer\(/, constant: RULES_FOR_VCP.technical.fullYearSessions === 240 },
       { label: 'stage-2 52w-off-high floor (-30)', server: /pct52\s*>=\s*-RULES\.technical\.stage2Gate\.nearHighPct/, client: /_calcVCPServer\(/, constant: RULES_FOR_VCP.technical.stage2Gate.nearHighPct === 30 },
     ];

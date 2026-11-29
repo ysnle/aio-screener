@@ -16,7 +16,8 @@
 //   node scripts/ci-inline-style-ratchet-check.mjs           # verify
 //   node scripts/ci-inline-style-ratchet-check.mjs --write   # record shrinks (growth is refused)
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,11 +39,7 @@ export function countStyles(source) {
 // The test harness files (js/aio-tests.js, js/aio-qa-audits.js) build fixtures, not pages.
 const SKIP = new Set(['js/aio-tests.js', 'js/aio-qa-audits.js']);
 function productFiles() {
-  const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) return walk(path);
-    return /\.(?:js|css)$/.test(entry.name) ? [path] : [];
-  });
+  const walk = (dir) => walkFiles(dir, { exts: ['.js', '.css'] });
   return ['index.html', ...walk('js'), ...walk('src')].filter((file) => !SKIP.has(file)).sort();
 }
 

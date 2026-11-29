@@ -24,6 +24,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { atomicWriteFileSync } from './lib/atomic-write.mjs';
+import { fetchJsonWithDeadline } from './lib/http-fetch.mjs';
 import {
   SEC_LEDGER_PATH, SEC_LEDGER_MANIFEST_PATH, SEC_STORE_BRANCH, SEC_STORE_FILE, canonicalSha256, repoPath
 } from './lib/sec-ledger.mjs';
@@ -80,11 +81,11 @@ async function historyCandidates() {
   if (!slug) return shas;
   try {
     const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
-    const response = await fetch(`https://api.github.com/repos/${slug}/commits?sha=main&path=${encodeURIComponent(SEC_LEDGER_PATH)}&per_page=${HISTORY_CANDIDATES}`, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'aio-sec-ledger-restore', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      signal: AbortSignal.timeout(20000)
+    const rows = await fetchJsonWithDeadline(`https://api.github.com/repos/${slug}/commits?sha=main&path=${encodeURIComponent(SEC_LEDGER_PATH)}&per_page=${HISTORY_CANDIDATES}`, {
+      timeoutMs: 20000,
+      init: { headers: { accept: 'application/vnd.github+json', 'user-agent': 'aio-sec-ledger-restore', ...(token ? { authorization: `Bearer ${token}` } : {}) } }
     });
-    if (response.ok) for (const row of await response.json()) if (row?.sha && !shas.includes(row.sha)) shas.push(row.sha);
+    for (const row of rows) if (row?.sha && !shas.includes(row.sha)) shas.push(row.sha);
   } catch { /* offline or rate-limited: the local candidates (if any) stand */ }
   return shas;
 }

@@ -19,7 +19,7 @@
 //   node scripts/ci-sentence-claim-replay-check.mjs [--verbose]
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { repoRoot as ROOT, readJson } from './lib/repo-fs.mjs';
 import { claim, say } from '../src/domain/shared/claim.js';
 import { buildMarketRead, buildMarketRegime } from '../src/domain/briefing/market-read.js';
 import { buildDayAccount } from '../src/domain/briefing/day-account.js';
@@ -45,8 +45,6 @@ import { buildPeerRead } from '../src/domain/fundamental/peer-read.js';
 import { buildConsensusPoint } from '../src/domain/fundamental/consensus-read.js';
 import { buildPricedInRead } from '../src/domain/fundamental/priced-in.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 const started = Date.now();
 const failures = [];
 const counts = Object.fromEntries(CLAIM_CHECKS.map((check) => [check, 0]));
@@ -57,7 +55,7 @@ const CONVERTED_STATEMENTS = Object.freeze(['narrow-rally', 'broad-rally', 'broa
   'credit-widening', 'credit-stress', 'vix-inversion', 'vix-spike']);
 const PRINTS_FIGURE_ANY = /\d[\d,.]*\s*(?:%|bp)/;
 // Korean template literals that interpolate a formatted number, per converted file. The count may only fall.
-const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/domain/briefing/market-read.js': 216,
+const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/domain/briefing/market-read.js': 206,
   'src/domain/fundamental/fiscal-read.js': 0, 'src/domain/fundamental/quarter-read.js': 0,
   'src/domain/fundamental/earnings-quality.js': 0, 'src/domain/fundamental/peer-read.js': 0,
   // market-story: the opening read is printed from claims; the 10 are the week card's older sentences (11 before).

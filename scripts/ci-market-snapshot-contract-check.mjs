@@ -1,15 +1,14 @@
 import fs from 'node:fs';
 import { workflowPublishes } from './lib/data-publish-sets.mjs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 import { createMarketSnapshot, TIER_0_INSTRUMENTS, validateInstrumentRegistry, validateMarketSnapshot, tier0Coverage } from '../src/data/contracts/market-snapshot.js';
 import { createMarketSnapshotLoader } from '../src/data/market-snapshot-loader.js';
 import { buildMarketSnapshot, completedClosesFrom, deriveMarketSession } from './build-market-snapshot.mjs';
 import { isLatestUsRegularClose } from '../src/ai/time/market-session.js';
 import { sweepMarketSessions } from './lib/market-session-sweep.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 const fail = (message) => { throw new Error(`[market-snapshot-contract] ${message}`); };
 
 for (const absent of [null, undefined, '', false]) {
@@ -63,12 +62,13 @@ for (const [instrumentId, observedAt, now, expected, providerSession] of session
   const actual = deriveMarketSession({ instrumentId, observedAt, providerSession, now: Date.parse(now) });
   if (actual !== expected) fail(`${instrumentId} session fixture expected ${expected}, got ${actual}`);
 }
-// Two weeks (one with the 11-01 DST change) every 10 minutes; each print a provider holds must land in the
-// completed-close or in-session set the venue schedule gives it (scripts/lib/market-session-sweep.mjs). HEAD before
-// v59.49 failed 96 points: the Sunday reopen, RUT's 16:30 stamp after the open, and RUT on Monday 09:30-09:45 ET.
+// FX and CME futures, two weeks (one with the 11-01 DST change) every 10 minutes; each print a provider holds must land
+// in the completed-close or in-session set the weekly schedule gives it (scripts/lib/market-session-sweep.mjs). HEAD
+// before v59.49 failed on the Sunday reopen. The cash indices (RUT's 16:30 stamp, Monday 09:30-09:45 ET) are swept
+// against the exchange calendars in ci-market-session-model-check.mjs.
 {
   const sweep = sweepMarketSessions(deriveMarketSession);
-  if (sweep.checked < 15000 || sweep.mismatches.length) fail(`market-session sweep: ${sweep.mismatches.length}/${sweep.checked} prints classified outside the schedule: ${JSON.stringify(sweep.mismatches.slice(0, 4))}`);
+  if (sweep.checked < 7500 || sweep.mismatches.length) fail(`market-session sweep: ${sweep.mismatches.length}/${sweep.checked} prints classified outside the schedule: ${JSON.stringify(sweep.mismatches.slice(0, 4))}`);
 }
 
 const attemptedAt = '2026-07-18T00:00:00.000Z';

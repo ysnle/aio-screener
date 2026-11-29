@@ -46,9 +46,9 @@ assert.match(buildQuestionDomainContext({ ctxId: 'technical', query: 'RSI와 매
 // v57.84 (technical definitions): the chart, the screener producer, the summary and the themes screen read one definition.
 {
   const defs = await import('../src/domain/technical/definitions.js');
-  const { closesToFactors, _calcSetupScreenFields, _calcVCPServer, VCP_BREAKOUT_LOOKBACK } = await import('../src/domain/screener/price-factors.js');
-  const { extensionStateFor: profileState, EXTENSION_BANDS } = await import('../src/domain/screener/setup-profile.js');
-  const { adrMultiple } = await import('../src/domain/technical/bands.js');
+  const { closesToFactors, _calcSetupScreenFields } = await import('../src/domain/screener/price-factors.js');
+  const { _calcVCPServer, VCP_BREAKOUT_LOOKBACK } = await import('../src/domain/technical/vcp.js');
+  const { EXTENSION_BANDS, adrMultiple } = await import('../src/domain/technical/bands.js');
   const { RULES } = await import('../src/domain/rules/thresholds.js');
   let level = 50;
   const year = Array.from({ length: 300 }, (_, i) => { const open = level * (1 + (i % 7 === 0 ? 0.03 : 0)); level = open * (1 + Math.sin(i / 11) * 0.012 + 0.0025); return { time: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), open, high: Math.max(open, level) * 1.012, low: Math.min(open, level) * 0.988, close: level, volume: 1e6 + (i % 5) * 1e5 }; });
@@ -59,9 +59,7 @@ assert.match(buildQuestionDomainContext({ ctxId: 'technical', query: 'RSI와 매
   assert.ok(Math.abs(chart.adrPct - setup.adrPct) < 0.01, 'v57.84 chart ADR = producer adrPct (one definition)');
   assert.equal(chart.adrFrom50, defs.extensionMultiple(factors.pctSma50, setup.adrPct), 'v57.84 chart 50-day multiple = screener/summary multiple on the same bars');
   assert.equal(adrMultiple(factors.pctSma50, setup.adrPct), chart.adrFrom50, 'v57.84 bands.adrMultiple is the definitions multiple');
-  assert.equal(EXTENSION_BANDS, RULES.technical.extension, 'v57.84 extension bands are the RULES constant');
-  for (const m of [-3, 0, 1.9, 2, 3.9, 4, 6.9, 7, 12, null]) assert.equal(profileState(m), defs.extensionStateFor(m), `v57.84 one extension state for ${m}`);
-  // Wilder ATR (legacy _calcATR) — not a 14-session simple mean.
+  assert.equal(EXTENSION_BANDS, RULES.technical.extension, 'v57.84 extension bands are the RULES constant');  // Wilder ATR (legacy _calcATR) — not a 14-session simple mean.
   const tr = defs.trueRanges(year).slice(1);
   let wilder = tr.slice(0, 14).reduce((a, b) => a + b, 0) / 14; for (let k = 14; k < tr.length; k++) wilder = (wilder * 13 + tr[k]) / 14;
   assert.ok(Math.abs(chart.atr14 - wilder) < 1e-9, 'v57.84 chart ATR is Wilder ATR(14)');

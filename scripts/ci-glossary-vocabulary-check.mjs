@@ -23,7 +23,7 @@ export const REQUIRED_UI_TERMS = Object.freeze([
 // Column label → the glossary entry that defines it (the label is a short form of that entry).
 export const COLUMN_TERMS = Object.freeze({
   '시총': '시가총액(Market Cap)',
-  '52주 고점 대비': '52주 신고가/신저가',
+  '52주 장중 고점 대비': '52주 신고가/신저가',
   '52주 위치': '52주 신고가/신저가',
   'RS 백분위(6개월)': '상대강도 순위(RS Rank)',
   'RS 백분위(12개월)': '상대강도 순위(RS Rank)',

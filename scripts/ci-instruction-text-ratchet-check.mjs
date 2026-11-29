@@ -11,7 +11,8 @@
 //   node scripts/ci-instruction-text-ratchet-check.mjs           # verify
 //   node scripts/ci-instruction-text-ratchet-check.mjs --write   # record shrinks (growth is refused)
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { instructionIssues, howToReadIssues } from './lib/instruction-text-scan.mjs';
@@ -19,11 +20,7 @@ import { instructionIssues, howToReadIssues } from './lib/instruction-text-scan.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_PATH = 'architecture/instruction-text-baseline.json';
 
-const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-  const path = `${dir}/${entry.name}`;
-  if (entry.isDirectory()) return walk(path);
-  return /\.m?js$/.test(entry.name) ? [path] : [];
-});
+const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] });
 
 const selfTest = [
   ["const t = '분할 접근은 하이일드 스프레드 확대가 멈춘 뒤가 맞습니다.';", 1],

@@ -9,7 +9,8 @@
 //   node scripts/ci-regex-term-ratchet-check.mjs           # verify
 //   node scripts/ci-regex-term-ratchet-check.mjs --write   # record shrinks (growth is refused)
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanSource, unboundedTerms } from './lib/regex-term-scan.mjs';
@@ -18,11 +19,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_PATH = 'architecture/regex-term-baseline.json';
 const SCOPES = ['src', 'scripts/lib', 'scripts/producer'];
 
-const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-  const path = `${dir}/${entry.name}`;
-  if (entry.isDirectory()) return walk(path);
-  return /\.m?js$/.test(entry.name) ? [path] : [];
-});
+const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] });
 
 function measure() {
   const counts = {};

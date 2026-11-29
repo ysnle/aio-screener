@@ -25,7 +25,7 @@ const STAGES = {
   buildMarketRead: 'src/domain/briefing/market-read.js',
   buildMacroRead: 'src/domain/macro/macro-read.js',
   buildIndexEarnings: 'src/domain/market/indices/index-earnings.js',
-  buildMacroCrossroads: 'src/domain/market/regime/macro-crossroads.js',
+  buildMacroCrossroads: 'src/domain/scenarios/macro-crossroads.js',
   buildMarketScenarios: 'src/domain/market/regime/regime-scenarios.js',
   buildScenarioOutlook: 'src/domain/market/regime/scenario-outlook.js',
   buildThemePlaybook: 'src/domain/scenarios/theme-playbook.js',

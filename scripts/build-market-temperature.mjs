@@ -11,12 +11,13 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
+import { fetchTextWithDeadline } from './lib/http-fetch.mjs';
+import { YAHOO_BROWSER_HEADERS, chartSessionDate, fetchDailyBars } from './lib/yahoo-chart.mjs';
 import { isSessionComplete, parseKrDailySeries } from './fetch-data.mjs';
 import { MARKET_TEMPERATURE_SCHEMA, TEMPERATURE_MARKETS, TEMPERATURE_RULES, buildMarketTemperature } from '../src/domain/market/sentiment/market-temperature.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public-data', 'market-temperature.json');
-const HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
 const REFRESH_AFTER_MS = 4 * 3600000;
 const PERIOD1 = Date.UTC(1990, 0, 1) / 1000;
 const SEGMENT = { kospi: 'kr', kosdaq: 'kr', nikkei: 'jp', spx: 'us', nasdaq: 'us' };
@@ -24,26 +25,16 @@ const KR_EXCHANGE_SYMBOL = { kospi: 'KOSPI', kosdaq: 'KOSDAQ' };
 const EXCHANGE_LOOKBACK_DAYS = 150;
 
 async function chartRows(symbol, query) {
-  for (const host of HOSTS) {
-    try {
-      // v58.77 (pipeline audit DATA-04): a provider that never answers must not hold the refresh job (Naver below has 12 s).
-      const response = await fetch(`${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&${query}`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30000) });
-      if (!response.ok) continue;
-      const result = (await response.json())?.chart?.result?.[0];
-      const stamps = result?.timestamp, closes = result?.indicators?.quote?.[0]?.close;
-      if (!Array.isArray(stamps) || !Array.isArray(closes)) continue;
-      // Yahoo stamps each session at its local open; the exchange-local date is the stamp shifted by the gmtoffset.
-      const offset = Number(result?.meta?.gmtoffset) || 0;
-      const rows = stamps.map((stamp, i) => [new Date((stamp + offset) * 1000).toISOString().slice(0, 10), Number.isFinite(closes[i]) && closes[i] > 0 ? closes[i] : null]);
-      // An empty last bar whose session the quote block says has printed its regular close (TLT 2026-10-13) takes that close.
-      const meta = result?.meta || {};
-      const last = rows.at(-1);
-      if (last && last[1] == null && Number.isFinite(meta.regularMarketPrice) && meta.regularMarketPrice > 0 && Number.isFinite(meta.regularMarketTime)
-        && new Date((meta.regularMarketTime + offset) * 1000).toISOString().slice(0, 10) === last[0]) last[1] = meta.regularMarketPrice;
-      return rows;
-    } catch { /* next host */ }
-  }
-  return [];
+  // v58.77 (pipeline audit DATA-04): a provider that never answers must not hold the refresh job (Naver below has 12 s).
+  const read = await fetchDailyBars(symbol, { query, timeoutMs: 30000, accept: () => true });
+  if (!read) return [];
+  const { bars, meta } = read;
+  const rows = bars.map((bar) => [bar.date, bar.close > 0 ? bar.close : null]);
+  // An empty last bar whose session the quote block says has printed its regular close (TLT 2026-10-13) takes that close.
+  const last = rows.at(-1);
+  if (last && last[1] == null && Number.isFinite(meta.regularMarketPrice) && meta.regularMarketPrice > 0 && Number.isFinite(meta.regularMarketTime)
+    && chartSessionDate(meta.regularMarketTime, meta) === last[0]) last[1] = meta.regularMarketPrice;
+  return rows;
 }
 
 // The decades-long request sometimes lists a recent session with an empty close that a short-range request has
@@ -61,8 +52,7 @@ async function krExchangeCloses(marketId) {
   const ymd = (ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
   try {
     const url = `https://api.finance.naver.com/siseJson.naver?symbol=${symbol}&requestType=1&startTime=${ymd(Date.now() - EXCHANGE_LOOKBACK_DAYS * 86400000)}&endTime=${ymd(Date.now() + 86400000)}&timeframe=day`;
-    const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
-    return response.ok ? parseKrDailySeries(await response.text()).map((row) => [row.date, row.close]) : [];
+    return parseKrDailySeries(await fetchTextWithDeadline(url, { timeoutMs: 12000, init: { headers: YAHOO_BROWSER_HEADERS } })).map((row) => [row.date, row.close]);
   } catch { return []; }
 }
 

@@ -1,9 +1,10 @@
 // The hand-researched reference artifact (public-data/research-reference.json): its schema, its per-row ageing and its
 // boundary. Researched rows explain the automated data beside them and never feed a score, a rank or a chart series, so
 // the gate also fails when a module outside the research lane's readers imports the read model.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { walkFiles } from './lib/repo-fs.mjs';
 import {
   RESEARCH_DROP_DAYS, RESEARCH_GROUP_IDS, RESEARCH_REFERENCE_SCHEMA, RESEARCH_STALE_DAYS, RESEARCH_UNITS,
   researchFactLines, researchReference, researchReferenceProblems
@@ -185,10 +186,7 @@ check('v60.59 an AI fact line is dated, names its basis and says it is outside t
 // ── Boundary: who reads the read model ─────────────────────────────────────
 // The funding chain reads the rows to show them and to keep them out of its state words (asserted above).
 const READERS = new Set(['src/domain/research/reference.js', 'src/domain/themes/ai-funding-chain.js', 'src/data/research-reference.js', 'src/ui/components/research-reference.js', 'scripts/ci-research-reference-check.mjs']);
-const walk = (dir) => readdirSync(join(root, dir)).flatMap((name) => {
-  const path = `${dir}/${name}`;
-  return statSync(join(root, path)).isDirectory() ? walk(path) : /\.(m?js)$/.test(name) ? [path] : [];
-});
+const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] });
 const importers = [...walk('src'), ...walk('scripts')].filter((path) => /domain\/research\/reference\.js['"]/.test(read(path)) && !READERS.has(relative(root, join(root, path)).replace(/\\/g, '/')));
 // The AI market-reading producer may import researchFactLines; nothing that scores, ranks or charts may.
 const allowed = (path) => /^scripts\/(producer\/market-narrative\.mjs|lib\/[^/]*narrative[^/]*\.mjs)$/.test(path);

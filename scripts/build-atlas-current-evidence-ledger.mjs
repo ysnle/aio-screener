@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reviewedAt = process.env.ATLAS_EVIDENCE_DATE || '2026-08-18';
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const writeJson = (file, value) => atomicWriteJsonSync(path.join(root, file), value);
 
 const facts = readJson('public-data/knowledge/research-facts.json').facts || [];

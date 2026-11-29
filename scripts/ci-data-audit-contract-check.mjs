@@ -273,7 +273,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   check('v59.70 SOXX: without SOXX the Nasdaq-100 does not stand in', leadershipBreakOf({ ndx: slide }, asOf).available === false);
   const L = RULES.leadership;
   check('v59.70 SOXX: the edges are the volatility-scaled SOXX ones', L.proxyDrop5dPct === 6 && L.proxyBufferPct === 2 && L.aiLagSemis20dPp === 10 && L.semisLagRsp5dPp === 7 && !('aiLagNdx20dPp' in L) && !('leaderDrop5dPct' in RULES.trend), JSON.stringify(L));
-  const { BRANCHES } = await import('../src/domain/market/regime/macro-crossroads.js');
+  const { BRANCHES } = await import('../src/domain/scenarios/macro-crossroads.js');
   const aiLag = BRANCHES.find((branch) => branch.id === 'aibust').conditions[0][1];
   check('v59.70 SOXX: the AI 투자 꺾임 gate reads SOXX, not the Nasdaq-100 or SMH', aiLag({ soxxRel20: -11 }) === true && aiLag({ ndxRel20: -5, smhRel20: -12 }) === null && aiLag({ soxxRel20: -9 }) === false);
   const { normalizeHistoryRows: normalize, HIST_FIELD_PLAUSIBILITY } = await import('./producer/history.mjs');
@@ -359,7 +359,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   }
   const rates = correctionBaseRates(closes);
   check('v59.70 correction base rate: 12 corrections, 4 bear markets, 8 fast with none bear', rates?.n === 12 && rates.bear === 4 && rates.fastN === 8 && rates.fastBear === 0 && rates.events?.length === 12, JSON.stringify(rates && { n: rates.n, bear: rates.bear, fastN: rates.fastN, fastBear: rates.fastBear }));
-  const reading = correctionReading(rates, { close: rates.high.close * 0.92, recordClose: rates.high.close });
+  const reading = correctionReading(rates, { close: rates.high.close * 0.92 });
   check('v59.70 correction base rate: the line says N번 중 N번 with its definition, never a probability', /1990년 이후 나스닥 종합 7% 이상 조정 12번 중 4번이 -20%까지/.test(reading?.text || '') && /8번 중 0번/.test(reading.text)
     && /^정의: 직전 최고 종가보다 7% 이상/.test(reading.definition) && /판정 점수에는 넣지 않습니다/.test(reading.definition) && !/확률|가능성/.test(reading.text + reading.definition), reading?.text);
   const { buildScenarioOutcomes } = await import('./build-scenario-outcomes.mjs');

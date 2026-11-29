@@ -14,7 +14,7 @@ import { runInNewContext } from 'node:vm';
 import { smaLast, emaSeries, rsiWilder, atrWilder, adrPctOf } from '../src/domain/technical/definitions.js';
 import { classifyMovingAverageStructure } from '../src/domain/technical/stage.js';
 import { concentrationPenaltyForWeight } from '../src/domain/portfolio/concentration.js';
-import { _calcVCPServer } from '../src/domain/screener/price-factors.js';
+import { _calcVCPServer } from '../src/domain/technical/vcp.js';
 import { TECHNICAL_SNAPSHOT_SCENARIOS, POSITION_RISK_SCENARIOS } from './fixtures/technical-snapshot-scenarios.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

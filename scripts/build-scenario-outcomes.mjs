@@ -14,6 +14,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
+import { fetchDailyBars, positiveCloseRows } from './lib/yahoo-chart.mjs';
 import { ANALOG_METHOD, BRANCH_ANALOGS, THEME_OUTCOME_HORIZON, THEME_OUTCOME_BENCHMARK } from '../src/domain/scenarios/analogs.js';
 import { alignCloses, analogOutcomeHistory, attachMonthlyRate, themeStateOutcomes } from '../src/domain/scenarios/outcome-history.js';
 import { THEME_PROXY_ETF } from '../src/domain/scenarios/exposures.js';
@@ -24,27 +25,14 @@ import { loadThemeMaps } from './build-scenario-state.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public-data', 'scenario-outcomes.json');
 export { SCENARIO_OUTCOMES_SCHEMA };
-const HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
 const REFRESH_AFTER_MS = 7 * 86400000;
 const PERIOD1 = Date.UTC(1990, 0, 1) / 1000;
 const MARKET = { spx: '^GSPC', tnx: '^TNX', vix: '^VIX', wti: 'CL=F', dxy: 'DX-Y.NYB' };
 
 async function dailyCloses(symbol, minRows = 500, period1 = PERIOD1) {
   const period2 = Math.floor(Date.now() / 1000);
-  for (const host of HOSTS) {
-    try {
-      const url = `${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&period1=${period1}&period2=${period2}`;
-      const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!response.ok) continue;
-      const result = (await response.json())?.chart?.result?.[0];
-      const stamps = result?.timestamp, closes = result?.indicators?.quote?.[0]?.close;
-      if (!Array.isArray(stamps) || !Array.isArray(closes)) continue;
-      const rows = [];
-      for (let i = 0; i < stamps.length; i += 1) if (Number.isFinite(closes[i]) && closes[i] > 0) rows.push([new Date(stamps[i] * 1000).toISOString().slice(0, 10), closes[i]]);
-      if (rows.length >= minRows) return rows;
-    } catch { /* next host */ }
-  }
-  return [];
+  const read = await fetchDailyBars(symbol, { query: `period1=${period1}&period2=${period2}`, accept: (bars) => positiveCloseRows(bars).length >= minRows });
+  return read ? positiveCloseRows(read.bars) : [];
 }
 
 /**

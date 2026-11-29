@@ -175,7 +175,7 @@ console.log('scenario guidance fixture (basis card): PASS');
 // Forward branches as a registry — chain, dated triggers, three likelihood lines, choices
 // with opportunity cost — plus every theme by one rule, scored releases and the automated transition log.
 {
-  const { buildMacroCrossroads, upcomingMacroEvents, renderMacroCrossroadsContext, releaseActuals, scoreRelease, BRANCHES, CHOICES, BRANCH_NOTES } = await import('../src/domain/market/regime/macro-crossroads.js');
+  const { buildMacroCrossroads, upcomingMacroEvents, renderMacroCrossroadsContext, releaseActuals, scoreRelease, BRANCHES, CHOICES, BRANCH_NOTES } = await import('../src/domain/scenarios/macro-crossroads.js');
   const { BRANCH_ANALOGS, analogOutcome, themeStateOf, THEME_STATES } = await import('../src/domain/scenarios/analogs.js');
   const { themeStateOutcomes } = await import('../src/domain/scenarios/outcome-history.js');
   const { EXPOSURE_TAGS, US_THEME_PROFILES, KR_THEME_PROFILES, windFor } = await import('../src/domain/scenarios/exposures.js');
@@ -314,7 +314,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   assert.ok(!noisy.pastConflict && !noisy.pastBridge && /표본 오차 안에서 구별되지 않았습니다/.test(noisy.past.text) && !/비슷한 때 \d+%|중앙값/.test(noisy.past.text) && /비슷한 시장 움직임으로 고른 비교/.test(readFileSync(new URL('../src/ui/components/macro-crossroads.js', import.meta.url), 'utf8')), 'audit D1/D2 (v58.74: the market-move basis is said once in the section lead): within 2 SE the frequency line says sampling noise');
   {
     // Favored stays; audit D1: a conflict needs the up-share past the base rate by two binomial standard errors.
-    const { pastConflict } = await import('../src/domain/market/regime/macro-crossroads.js');
+    const { pastConflict } = await import('../src/domain/scenarios/macro-crossroads.js');
     const branch = (favored) => ({ favored, title: 'x — y' });
     assert.equal(pastConflict(branch(['defend', 'wait']), { n: 94, up: 61, baseUpPct: 64 }), null, 'v57.84 65% against a 64% base is the base rate, not a conflict');
     assert.equal(pastConflict(branch(['hold', 'stage']), { n: 73, up: 41, baseUpPct: 64 }), null, 'audit D1: hold/stage with 56% against 64% (n 73) is inside 2 SE');
@@ -828,7 +828,7 @@ console.log('scenario guidance fixture (basis card): PASS');
     assert.equal(bandAt(mid, -1), 'neutral', 'v57.84 a falling dollar alone is not 양호 (oil must fall too)');
     const top = buildMacroRead({ macro: {}, rateFx: { dxy20: 2.2, dxyPosition: 0.9 }, regime: { axes: [{ id: 'commodities', state: 'burden' }] } });
     assert.ok(top.sharedGauges.commodities.gauge.label.includes('달러') && bandAt(top, 2.2) === 'burden', 'v57.84 at the top of its range the line is rise20dPct');
-    const { BRANCHES } = await import('../src/domain/market/regime/macro-crossroads.js');
+    const { BRANCHES } = await import('../src/domain/scenarios/macro-crossroads.js');
     const { RULES } = await import('../src/domain/rules/thresholds.js');
     const labels = BRANCHES.flatMap((branch) => branch.conditions.map(([label]) => (typeof label === 'string' ? label : '')));
     assert.ok(labels.some((label) => label.includes(`+${RULES.oil.rise20dPct}% 이상 또는 1년 평균 대비 +${RULES.oil.aboveYearAvgPct}%`)), 'v57.84 the 유가 급등 label prints its RULES values');
@@ -847,7 +847,7 @@ console.log('scenario guidance fixture (basis card): PASS');
 // v57.81 (거시 analysis audit, group X; 10/14–10/15 numbers): every branch has a core condition (gate) before it can lead,
 // conditions and '시장 가격' count only past a dead zone, the inflation direction needs PCE and CPI to agree, one Brent/WTI rule.
 {
-  const { buildMacroCrossroads, buildScenarioSignals, BRANCHES, COUNT_WORDS } = await import('../src/domain/market/regime/macro-crossroads.js');
+  const { buildMacroCrossroads, buildScenarioSignals, BRANCHES, COUNT_WORDS } = await import('../src/domain/scenarios/macro-crossroads.js');
   const { buildMacroRead } = await import('../src/domain/macro/macro-read.js');
   const { buildLiquidityGrowthGroups } = await import('../src/domain/macro/liquidity-growth.js');
   const mhOf = (series) => ({ schemaVersion: 'macro-history.v1', series: Object.fromEntries(Object.entries(series).map(([key, observations]) => [key, { observations }])) });
@@ -1043,7 +1043,7 @@ console.log('scenario guidance fixture (basis card): PASS');
       assert.equal(summarise([0, 10, 20, 30, 40], {}).p25, 10, 'v60.16 quartiles on exact positions are unchanged');
       // The real yield is the 10-year less the breakeven — the fiscalsteep gate already tests that gap, so its
       // pricing line is not independent confirmation.
-      const { BRANCHES: branchList } = await import('../src/domain/market/regime/macro-crossroads.js');
+      const { BRANCHES: branchList } = await import('../src/domain/scenarios/macro-crossroads.js');
       assert.equal(branchList.find((branch) => branch.id === 'fiscalsteep').pricingInConditions, true, 'v60.16 fiscalsteep pricing (real yield) restates its own gate condition');
     }
     const absPast = buildThemePlaybook({ usGroups: [g('software', 'W1', { ret1m: 6.0, ret3m: 9.0, ret6m: 24.0, ret5d: 1.0, above50Pct: 65 })], crossroads: cross, credit: 'neutral', benchmarks: { US: spx },
@@ -1079,7 +1079,7 @@ console.log('scenario guidance fixture (basis card): PASS');
     assert.ok(heavy.state === null && /^판정 보류 — 거래대금 상위 종목이 코스피보다 더 빠져/.test(heavy.stateLabel), `v57.87 heavyweights below KOSPI withhold the stage (${heavy.state}: ${heavy.stateLabel})`);
     const shaky = buildThemePlaybook({ usGroups: [g('aicapex', 'A1', { ret1m: -4.0, ret3m: 8.0, ret6m: 24.0 /* audit 2026-10-17 D4: beyond the 10.6%p band */, ret5d: -12.2, above50Pct: 0 })], crossroads: cross, credit: 'neutral', benchmarks: { US: spx } }).themes[0];
     {
-      const { BRANCHES: branchList } = await import('../src/domain/market/regime/macro-crossroads.js');
+      const { BRANCHES: branchList } = await import('../src/domain/scenarios/macro-crossroads.js');
       const oilCalm = branchList.find((item) => item.id === 'softland').conditions.find(([label]) => /유가 안정/.test(label))[1];
       assert.ok(oilCalm({ oil20: -3.9, oilVsYear: 24, oilHeld: false }) === false && oilCalm({ oil20: -3.9, oilVsYear: 5, oilHeld: false }) === true, 'v57.87 WTI 24% above its year average is not 유가 안정 off a 20-session start on a spike');
     }
@@ -1195,7 +1195,7 @@ console.log('scenario guidance fixture (basis card): PASS');
 // Codex audit F07: a release later today is still next; once its release time passes it is not, and an
 // indicator card whose value came from that release points at the following date. Legacy clocks mirror the ESM ones.
 {
-  const { upcomingMacroEvents } = await import('../src/domain/market/regime/macro-crossroads.js');
+  const { upcomingMacroEvents } = await import('../src/domain/scenarios/macro-crossroads.js');
   const { RELEASE_CLOCKS } = await import('../src/domain/briefing/schedule.js');
   const schedules = { 'us-retail': ['2026-10-15', '2026-11-17'] };
   const at = (iso) => upcomingMacroEvents({ schedules, nowMs: Date.parse(iso) }).find((e) => e.id === 'us-retail')?.date;
@@ -1269,7 +1269,7 @@ console.log('scenario guidance fixture (basis card): PASS');
 // principles lesson that exists, and no surface turns the count into a probability or an instruction.
 const { default: assert } = await import('node:assert/strict');
 const { readFileSync } = await import('node:fs');
-const { BRANCHES, CHOICES } = await import('../src/domain/market/regime/macro-crossroads.js');
+const { BRANCHES, CHOICES } = await import('../src/domain/scenarios/macro-crossroads.js');
 const { buildMarketGuide, buildDirection, renderMarketGuideContext, CHOICE_KEYS } = await import('../src/domain/guide/market-guide.js');
 const { pastEvidence, ANALOG_METHOD } = await import('../src/domain/scenarios/analogs.js');
 const { ALL_LESSONS, LESSON_BY_ID, LESSON_KINDS, SCREEN_LESSON_IDS, selectLessons, selectScreenLessons } = await import('../src/domain/guide/lessons.js');
@@ -1518,7 +1518,7 @@ assert.ok(stressOutcomesCurrent({ ...stress, fingerprint: stressOutcomesFingerpr
 // Every reader of the two files goes through the currentness view (currentScenarioOutcomes / currentStressOutcomes): the
 // 매크로 branches, the session lean, the correction base rate and the AI record tool use no part from another definition.
 {
-  const { buildMacroCrossroads } = await import('../src/domain/market/regime/macro-crossroads.js');
+  const { buildMacroCrossroads } = await import('../src/domain/scenarios/macro-crossroads.js');
   const { buildMarketLean } = await import('../src/domain/market/regime/market-lean.js');
   const { currentScenarioOutcomes } = await import('../src/domain/scenarios/outcome-fingerprints.js');
   const { BRANCH_ANALOGS } = await import('../src/domain/scenarios/analogs.js');

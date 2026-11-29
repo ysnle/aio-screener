@@ -29,6 +29,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { writeFileSync } from 'node:fs';
+import { sleep, withRetry } from './lib/http-fetch.mjs';
 
 const args = process.argv.slice(2);
 const has = (flag) => args.includes(flag);
@@ -78,15 +79,14 @@ if (!REPO) finish('ERROR_MISSING_REPOSITORY', 1);
 
 // v59.49 (refresh-data 10-30 14:23Z): one GitHub 500 on the CI dispatch failed a refresh whose data was already pushed.
 // A 5xx gets one retry; a duplicate dispatch is harmless (CI concurrency groups by release_sha).
-async function api(path, options = {}, attempt = 1) {
-  try {
-    return await apiOnce(path, options);
-  } catch (error) {
-    if (attempt >= 2 || !/ -> 5\d\d /.test(`${error.message} `)) throw error;
-    note(`retrying after ${error.message.slice(0, 80)}`);
-    await sleep(5000);
-    return api(path, options, attempt + 1);
-  }
+// One retry after a 5xx answer, five seconds later.
+function api(path, options = {}) {
+  return withRetry(() => apiOnce(path, options), {
+    tries: 2,
+    delayMs: () => 5000,
+    retryable: (error) => / -> 5\d\d /.test(`${error.message} `),
+    onRetry: (error) => note(`retrying after ${error.message.slice(0, 80)}`)
+  });
 }
 
 async function apiOnce(path, options = {}) {
@@ -109,7 +109,6 @@ async function apiOnce(path, options = {}) {
   return response.json();
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function dispatchWorkflow(file, inputs) {
   if (DRY_RUN) {

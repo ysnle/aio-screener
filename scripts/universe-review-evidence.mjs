@@ -10,12 +10,10 @@
 // how us-listings.json, sp500-weights.json and the universe spell class shares (BRK-B, BF-B). Names are never
 // matched, so a renamed or reissued symbol is reported for a human to decide.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (rel) => JSON.parse(readFileSync(resolve(ROOT, rel), 'utf8'));
+import { readJson } from './lib/repo-fs.mjs';
 
 const NON_US_INDEX = new Set(['KOSPI', 'KOSDAQ', 'TSE', 'TWSE']);
 const NON_US_SUFFIX = /\.(KS|KQ|T|TW)$/;

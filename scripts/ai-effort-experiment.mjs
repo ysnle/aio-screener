@@ -5,13 +5,11 @@
 // public-data file and does not touch the ledgers; the Worker's budget ledger meters the calls as usual.
 //
 // Usage: node scripts/ai-effort-experiment.mjs --out <file> [--variants none:1500,low:4000,medium:6000] [--label <text>]
-import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { readJson } from './lib/repo-fs.mjs';
 import { genMarketAnalysis } from './producer/market-narrative.mjs';
 import { SHARED_AI_MODEL, SHARED_AI_TIMEOUT_MS, requestSharedText, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name, fallback = null) => { const at = process.argv.indexOf(name); return at >= 0 ? process.argv[at + 1] : fallback; };
 const EFFORTS = ['none', 'low', 'medium', 'high'];
 const variants = String(arg('--variants', 'none:1500,low:4000,medium:6000')).split(',').map((item) => {
@@ -23,7 +21,6 @@ const out = arg('--out');
 if (!out) throw new Error('--out required');
 if (!resolveSharedAiConfig()) throw new Error('shared AI is not configured (AI_PROXY_URL, AIO_AUTOMATION_TOKEN)');
 
-const readJson = (rel) => JSON.parse(readFileSync(join(root, rel), 'utf8'));
 const published = readJson('public-data/data.json');
 const snapshot = (() => { try { return readJson('public-data/market-snapshot.json'); } catch { return null; } })();
 const nowMs = Date.parse(published.generatedAt || published.meta?.generatedAt || '') || Date.now();

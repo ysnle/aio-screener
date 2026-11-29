@@ -14,6 +14,11 @@
 | 4 | UI 판정을 domain으로(C1·C2): `entryTiming`·`factorScoreBand` → `domain/screener/entry-timing.js`, `evidenceMethodText` → `domain/themes/sector-evidence.js` | 커밋 `4e3983318` | verdictLiteral 래칫 178 → 169로 기록 |
 | 5 | 사본 정리: 같은 순서 `el` 3곳 → `ui/components/dom.js`(A5), 손으로 쓴 tmp+rename 7곳 → `scripts/lib/atomic-write.mjs`(A4) | 커밋 `ab26aa328`, 다음 커밋 | 아키텍처 게이트 "one atomic write"(정확한 예외 3, 음성 대조) |
 | 6 | 재무·테마 판정을 domain으로(C3·C4): 역 DCF 근거·성장률 문장·R&D 해석 → `fundamental/analysis-read.js`, 테마 대 벤치마크 → `themes/theme-day-read.js` | 커밋 | 단위 검사, verdictLiteral 169 → 163 |
+| 7 | 저장 키 상수(A10), M/D 표기 23곳(C5), market-read의 세션 통계·신용 읽기 분리(F), 테마 벤치마크 문장·조기 폐장 완료(Q4·B8, P 기록 2), R7 분위수 한 벌(B5), 저장소 게이트웨이 키 유지(Q1 결정) | 커밋 `d0fc739f1`까지 | 아키텍처 게이트 "one shortDate", 단위 검사 |
+| 8 | 상관계수 한 벌(A8), 현재 종목 전역 정리(G8), 대화 동의 해제 한 벌(G9 일부), 이익률 '지금 읽기'·순현금 주석(C4 나머지), 스크립트 중앙값 4곳, 키 로더·abort 연결 한 벌(Q3: D2·D3) | 커밋 `295bf4d1e`~`026ac10bf` | 단위 검사, 런타임 계약 검사가 실제 설치 지점을 고정 |
+| 9 | 에이전트 병렬 — B1~B7 전부, F 전부(공용 어휘 → `shared/market-vocabulary.js`, 상장 시장 → `instruments/listing-market.js`, 확장 구간 → `technical/bands.js`, VCP → `technical/vcp.js`, 갈림길 엔진 → `scenarios/macro-crossroads.js`, CSS 덮어쓰기 27규칙 이동·죽은 선언 정리 −227줄), D4·D5(얇은 층 10파일 삭제, ADR-0005 실패 모양), G9(주소 문법 `platform/route-hash.js` 한 벌, 테마 선택 한 주인), G10(뉴스 강제 새로고침 대기열), A3(일회성 스크립트 4개 삭제), E1~E4(`yahoo-chart.mjs`, `http-fetch.mjs`, `repo-fs.mjs`, 겹친 지수 스윕 하나로), 2025 시장 달력, 죽은 AI 섹터·기술 엔진 삭제, 52주 장중 고점 표기 | 커밋 | 아키텍처 게이트 정본 8개 규칙(음성 대조), 에이전트별 단언, 통합 QA 한 번 |
+
+**닫은 항목과 이유(남김):** D1(5곳은 요청 캐시·실패 결과가 공용 로더와 달라 옮기면 동작이 바뀜), 스크립트 루트 한 줄 약 194곳(한 줄씩이라 둠), analogs `summarise`·`summariseOutcomes`(지문이 찍혀 공개 도장이 바뀜), `rows[length-1-n]` 게이트 규칙(종목 봉 배열과 구분 불가해 거짓 양성), selector 3개(ADR-0002 읽기 경로), 2026-01-02 KRX 10시 개장 미등록(지난 날짜), `universe-review-evidence.mjs`(월간 검토의 유일한 도구, 워크플로 연결은 소유자 판단).
 
 ## 작업 풀 (조사 2026-11-29, 순위는 값/위험)
 

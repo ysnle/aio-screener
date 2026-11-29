@@ -5,9 +5,10 @@
 // against the files on disk, warns at 90% and fails above 100%, and runs in the scheduled watchdog so growth is seen
 // before it blocks a release. Budgets mirror scripts/ci-three-page-artifact-budget-check.mjs; keep them in step.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { SEC_LEDGER_PATH } from './lib/sec-ledger.mjs';
 import { ARTIFACTS } from '../src/data/artifact-registry.js';
 import { SEC_STORE_PART_MAX_BYTES } from './lib/sec-ledger-store.mjs';
@@ -87,11 +88,9 @@ for (const row of checked) {
 // string near 512 MiB), so the local ledger warns from 256 MiB and stops at 400 MiB.
 const MiB = 1024 * 1024;
 const MAIN_COMMIT_LIMIT_BYTES = 52_428_800;
-const walk = (rel) => readdirSync(join(root, rel), { withFileTypes: true }).flatMap((entry) => {
-  const child = `${rel}/${entry.name}`;
-  return entry.isDirectory() ? walk(child) : [{ rel: child, bytes: statSync(join(root, child)).size }];
-});
-const publicFiles = !only && existsSync(join(root, 'public-data')) ? walk('public-data') : [];
+const publicFiles = !only && existsSync(join(root, 'public-data'))
+  ? walkFiles('public-data').map((rel) => ({ rel, bytes: statSync(join(root, rel)).size }))
+  : [];
 for (const file of publicFiles) {
   if (file.rel === SEC_LEDGER_PATH) {
     const parts = Math.ceil(file.bytes / SEC_STORE_PART_MAX_BYTES);

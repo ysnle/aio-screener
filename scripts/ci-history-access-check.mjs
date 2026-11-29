@@ -7,10 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { fileURLToPath } from 'node:url';
+import { repoRoot as root, walkFiles } from './lib/repo-fs.mjs';
 import { readHistoryRows, compactHistoryRows, HISTORY_SCHEMA_V2 } from '../src/domain/market/indices/history-rows.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
 const check = (label, ok, detail = '') => { if (!ok) failures.push(`${label}${detail ? ` — ${detail}` : ''}`); };
 
@@ -19,11 +18,7 @@ const READ = /(?:readFile(?:Sync)?|JSON\.parse|readJson|readIf|json|artifact|rea
 const URL_READ = /url\s*=\s*['"]\.\/public-data\/history\.json['"]/;
 const EXPANDS = /readHistoryRows|expandHistoryRows|__aioReadHistoryRows/;
 const SKIP = new Set(['src/domain/market/indices/history-rows.js', 'scripts/ci-history-access-check.mjs']);
-const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-  const rel = `${dir}/${entry.name}`;
-  if (entry.isDirectory()) return entry.name === 'node_modules' || entry.name === 'fixtures' ? [] : walk(rel);
-  return /\.(?:m?js)$/.test(entry.name) ? [rel] : [];
-});
+const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'], skip: ['node_modules', 'fixtures'] });
 const readers = [];
 for (const rel of [...walk('scripts'), ...walk('src'), ...walk('js')]) {
   if (SKIP.has(rel)) continue;

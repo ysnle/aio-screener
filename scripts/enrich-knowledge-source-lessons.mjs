@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reviewedAt = process.env.KNOWLEDGE_MANIFEST_DATE || '2026-08-18';
 
-const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const writeJson = (relativePath, value) => atomicWriteJsonSync(path.join(root, relativePath), value);
 
 function clean(text) {

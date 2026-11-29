@@ -4,17 +4,13 @@
 // rank labels name the extended contract; search, the index filter, sort, compare and the ticker link work on shard
 // rows; the validation tabs say they stay core-only; the choice survives a reload; 기본 restores the core rows.
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { closeAll, startLocalServer, freePort } from './lib/browser-gate.mjs';
+import { readJson as json } from './lib/repo-fs.mjs';
 import { buildExtendedShardPayload } from './fetch-data.mjs';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Core row encoding
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = (Number(process.env.AIO_SCREENER_EXTENDED_TEST_PORT) || await freePort());
 const baseUrl = `http://127.0.0.1:${port}/index.html`;
-const json = (rel) => JSON.parse(readFileSync(resolve(root, rel), 'utf8'));
 const core = expandScreenerArtifact(json('public-data/screener.json'));
 const universe = json('public-data/screener-universe.json').universe || [];
 

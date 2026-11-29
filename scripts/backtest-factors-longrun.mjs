@@ -34,6 +34,8 @@ import { backtestFactors } from './fetch-data.mjs';
 import { classifyRegime, spearmanWithCI } from './backtest-trading-score-longrun.mjs';
 import { LONGRUN_STALE_AFTER_DAYS, longrunStudyAge } from '../src/domain/screener/validation-records.js';
 import { BACKTEST_REBALANCE_OFFSETS, deriveRebalanceOffsets } from '../src/domain/screener/model-fingerprint.js';
+import { fetchWithDeadline } from './lib/http-fetch.mjs';
+import { YAHOO_BROWSER_HEADERS, fetchDailyBars } from './lib/yahoo-chart.mjs';
 import { hacLagFor, neweyWestMeanStats, extractFirstZipEntry, parseFrenchDailyFactorCsv, compareWithExternalFactor, EXTERNAL_MOMENTUM_CRITERION } from './lib/research-validation.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
@@ -49,7 +51,6 @@ const TOP_N = Number(argValue('top', '120'));
 const OUT_PATH = argValue('out', `${__dir}/../public-data/factor-backtest-longrun.json`);
 const CONCURRENCY = 4; // scripts/fetch-data.mjs backfillHistory()와 동일한 값 — 이미 검증된 안전 폭
 
-const YAHOO_HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
 const _yhSym = (s) => s.replace(/^([A-Z]+)\.([A-Z])$/, '$1-$2'); // BRK.B → BRK-B (fetch-data.mjs와 동일 규칙)
 const REBALANCE_STEP_DAYS = 21;
 // The study's age rule is the page's too (src/domain/screener/validation-records.js).
@@ -59,13 +60,13 @@ const FRENCH_MOMENTUM_DAILY_URL = 'https://mba.tuck.dartmouth.edu/pages/faculty/
 
 async function fetchFrenchMomentumDaily() {
   try {
-    const res = await fetch(FRENCH_MOMENTUM_DAILY_URL, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!res.ok) return { error: 'http-' + res.status };
-    const series = parseFrenchDailyFactorCsv(extractFirstZipEntry(Buffer.from(await res.arrayBuffer())));
+    const zip = await fetchWithDeadline(FRENCH_MOMENTUM_DAILY_URL, { timeoutMs: 60000, init: { headers: YAHOO_BROWSER_HEADERS }, read: (res) => res.arrayBuffer() });
+    const series = parseFrenchDailyFactorCsv(extractFirstZipEntry(Buffer.from(zip)));
     // A table this short means the file layout changed; fail closed instead of comparing a fragment.
     if (series.dates.length < 1000) return { error: 'unexpected-layout-' + series.dates.length + '-rows' };
     return { series };
   } catch (e) {
+    if (e?.status) return { error: 'http-' + e.status };
     return { error: String(e && e.message || e).slice(0, 120) };
   }
 }
@@ -83,36 +84,16 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 
-async function fetchDailyBars(symbol, range) {
-  for (const host of YAHOO_HOSTS) {
-    try {
-      const url = host + '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&range=' + range;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!res.ok) continue;
-      const j = await res.json();
-      const r = j?.chart?.result?.[0];
-      const ts = r?.timestamp;
-      const closes = r?.indicators?.quote?.[0]?.close;
-      const adjArr = r?.indicators?.adjclose?.[0]?.adjclose;
-      if (!Array.isArray(ts) || !Array.isArray(closes)) continue;
-      const dates = [], closeArr = [], adjArr2 = [];
-      let adjustedMissing = 0;
-      for (let i = 0; i < ts.length; i++) {
-        const c = closes[i];
-        if (typeof c !== 'number' || !isFinite(c)) continue;
-        dates.push(new Date(ts[i] * 1000).toISOString().slice(0, 10));
-        closeArr.push(c);
-        const a = Array.isArray(adjArr) ? adjArr[i] : undefined;
-        // A missing adjusted close stays missing. Substituting the raw close
-        // silently mixes raw and adjusted bases inside one return series across splits/dividends
-        // (and across the split boundary itself), so the producer records the gap instead.
-        if (typeof a === 'number' && isFinite(a) && a > 0) adjArr2.push(a);
-        else { adjArr2.push(null); adjustedMissing += 1; }
-      }
-      if (closeArr.length > 0) return { dates, closes: closeArr, adjCloses: adjArr2, adjustedMissing, adjustedCloseStatus: adjustedMissing === 0 ? 'complete' : 'partial' };
-    } catch { /* 다음 호스트 시도 */ }
-  }
-  return null;
+async function fetchDailyCloseSeries(symbol, range) {
+  const read = await fetchDailyBars(symbol, { query: 'range=' + range });
+  if (!read) return null;
+  const bars = read.bars.filter((bar) => bar.close != null);
+  // A missing adjusted close stays missing. Substituting the raw close
+  // silently mixes raw and adjusted bases inside one return series across splits/dividends
+  // (and across the split boundary itself), so the producer records the gap instead.
+  const adjCloses = bars.map((bar) => (bar.adjclose > 0 ? bar.adjclose : null));
+  const adjustedMissing = adjCloses.filter((value) => value == null).length;
+  return { dates: bars.map((bar) => bar.date), closes: bars.map((bar) => bar.close), adjCloses, adjustedMissing, adjustedCloseStatus: adjustedMissing === 0 ? 'complete' : 'partial' };
 }
 
 // screener-universe.json no longer carries a numeric mcap (identity rows only), so the old
@@ -146,7 +127,7 @@ export async function runFactorLongrunBacktest(range, topN, outPath) {
 
   // 종목 데이터 + regime 분류용 시장 시리즈(SPX/VIX)를 동일 range로 병렬 fetch(concurrency=4)
   const stockResults = await mapLimit(universe, CONCURRENCY, async (row) => {
-    const bars = await fetchDailyBars(_yhSym(row.sym), range);
+    const bars = await fetchDailyCloseSeries(_yhSym(row.sym), range);
     return bars ? { sym: row.sym, mcap: row.mcap, closes: bars.closes, adjCloses: bars.adjCloses, dates: bars.dates, adjustedCloseStatus: bars.adjustedCloseStatus, adjustedMissing: bars.adjustedMissing } : null;
   });
   const fetched = stockResults.filter(Boolean);
@@ -159,8 +140,8 @@ export async function runFactorLongrunBacktest(range, topN, outPath) {
   }
 
   const [spxBars, vixBars] = await Promise.all([
-    fetchDailyBars('^GSPC', range),
-    fetchDailyBars('^VIX', range),
+    fetchDailyCloseSeries('^GSPC', range),
+    fetchDailyCloseSeries('^VIX', range),
   ]);
   if (!spxBars || !vixBars) throw new Error('failed to fetch SPX/VIX for regime classification');
   const marketSeries = spxBars.dates.map((date, i) => ({ date, spx: spxBars.closes[i], vix: null }));

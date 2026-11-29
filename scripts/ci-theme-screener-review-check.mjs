@@ -13,7 +13,7 @@
 //      number is not read as the sector line's number for the same name.
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { SECTOR_ETF_LABELS } from '../src/domain/market/interpretation/concepts.js';
+import { SECTOR_ETF_LABELS } from '../src/domain/shared/market-vocabulary.js';
 import { factorSessionLag } from '../src/domain/screener/row-presentation.js';
 import { closeAll, freePort, startLocalServer } from './lib/browser-gate.mjs';
 

@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { loadThemeMaps } from './build-scenario-state.mjs';
 import { pdfText, readableEnglish } from './lib/pdf-text.mjs';
+import { chartSessionDate, dailyBarsFromChart } from './lib/yahoo-chart.mjs';
 import { createSecClient, requireSecUserAgent, filingIndexUrl } from './lib/sec-edgar.mjs';
 import { SEC_TICKERS_URL, submissionsUrl, submissionTextUrl, tickerCikMap, filingRowsWithItems, isResultsFiling, resultsExhibit, looksLikeQuarterlyResults, htmlToText } from './lib/sec-results-filings.mjs';
 import { requestSharedJson, parseSharedJsonPayload, SHARED_AI_TIMEOUT_MS } from './lib/ai-shared-analysis.mjs';
@@ -173,15 +174,13 @@ function liveSources({ env, fetchImpl = fetch }) {
       };
       const daily = await read('range=1mo&interval=1d&includePrePost=false');
       if (!daily) return null;
-      const zone = daily.meta?.exchangeTimezoneName || 'America/New_York';
-      const dateOf = (sec) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sec * 1000));
-      const closes = daily.indicators?.quote?.[0]?.close || [];
-      const volumes = daily.indicators?.quote?.[0]?.volume || []; // The reaction day's volume against the 20 before
+      const meta = { ...daily.meta, exchangeTimezoneName: daily.meta?.exchangeTimezoneName || 'America/New_York' };
       // While the regular session is open, its daily bar is a live price, not a close: it is left out.
-      const regular = daily.meta?.currentTradingPeriod?.regular;
+      const regular = meta.currentTradingPeriod?.regular;
       const nowSec = Date.now() / 1000;
-      const openDay = regular && nowSec >= regular.start && nowSec < regular.end ? dateOf(regular.start) : null;
-      const bars = (daily.timestamp || []).map((sec, i) => ({ date: dateOf(sec), close: closes[i], volume: Number(volumes[i]) > 0 ? volumes[i] : null })).filter((row) => Number(row.close) > 0 && row.date !== openDay);
+      const openDay = regular && nowSec >= regular.start && nowSec < regular.end ? chartSessionDate(regular.start, meta) : null;
+      // The reaction day's volume against the 20 before
+      const bars = (dailyBarsFromChart({ ...daily, meta }) || []).map((bar) => ({ date: bar.date, close: bar.close, volume: bar.volume > 0 ? bar.volume : null })).filter((row) => row.close > 0 && row.date !== openDay);
       let last = null;
       if (extended) {
         const intraday = await read('range=1d&interval=5m&includePrePost=true');

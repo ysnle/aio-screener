@@ -118,7 +118,7 @@ export const cases = [
     assert.equal(strings.coveragePct, 100);
   } },
   { id: 'P17-RELEASE-01', name: '실업률 미확인·하락은 보합~+0.1%p 조건 충족이 아니고, 부분 공개 고용은 소비하지 않는다', run: async ({ load }) => {
-    const { scoreRelease, releaseActuals } = await load('src/domain/market/regime/macro-crossroads.js');
+    const { scoreRelease, releaseActuals } = await load('src/domain/scenarios/macro-crossroads.js');
     assert.ok(!scoreRelease('us-nfp', { payroll: 100, unempDelta: null, wageMoM: 0.2 }).some((x) => x.branchId === 'softland'));
     assert.ok(!scoreRelease('us-nfp', { payroll: 100, unempDelta: -0.5, wageMoM: 0.2 }).some((x) => x.branchId === 'softland'));
     assert.ok(scoreRelease('us-nfp', { payroll: 100, unempDelta: 0.1, wageMoM: 0.2 }).some((x) => x.branchId === 'softland'));
@@ -157,7 +157,7 @@ export const cases = [
   } },
   { id: 'P18-INFLATION-01', name: '물가 지표 하나만 공개되면 조건 문구가 두 지표 모두라고 말하지 않는다', run: async ({ load }) => {
     const { inflationDirection } = await load('src/domain/macro/macro-signals.js');
-    const { BRANCHES } = await load('src/domain/market/regime/macro-crossroads.js');
+    const { BRANCHES } = await load('src/domain/scenarios/macro-crossroads.js');
     const one = inflationDirection({ pce: { pace: 1, yoy: 3, date: '2026-09-01' } });
     const both = inflationDirection({ pce: { pace: 1, yoy: 3, date: '2026-09-01' }, cpi: { pace: 1, yoy: 3, date: '2026-09-01' } });
     // Keeps a single published measure deciding; the condition then names that measure instead of "모두".

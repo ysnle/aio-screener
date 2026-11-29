@@ -1,16 +1,13 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { repoRoot as root, readJson as read } from './lib/repo-fs.mjs';
 import {
   INTEGRATED_MARKET_AI_FRAMEWORK_PACK,
   INTEGRATED_MARKET_AI_FRAMEWORK_PACK_VERSION
 } from '../src/domain/knowledge/integrated-market-ai-framework-pack.js';
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const generatedAt = process.env.KNOWLEDGE_MANIFEST_DATE || '2026-09-12';
 const principles = read('public-data/principles/lesson-library.json');
 const atlas = read('public-data/atlas/foundation-lessons.json');

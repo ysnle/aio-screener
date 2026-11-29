@@ -2,6 +2,7 @@
 // themselves — the close history, the FRED observations, the market-day ledger — never from a producer's output.
 import { buildCloseSeries, closeBasis, closeSessionMarket, isCloseSessionDate, sessionPointBack } from '../../src/domain/market/session/close-series.js';
 import { sessionStep, spanStepSd } from '../../src/domain/market/session/move-size.js';
+import { fromCloseYearHigh } from '../../src/domain/market/session/year-high.js';
 import { priceMoveSize } from '../../src/domain/market/day/facts.js';
 import { priceFamilyOf } from '../../src/domain/briefing/day-account.js';
 import { readNumber, median } from '../../src/domain/shared/number.js';
@@ -31,8 +32,8 @@ function closeSeriesFacts(history, field, through) {
     // The level five sessions back, as the session reads it (the opening's breadth row prints it beside today's).
     if (n === 5) values.before5d = back.value;
   }
-  const year = series.filter((point) => Date.parse(point.date) >= Date.parse(last.date) - 365 * DAY_MS).map((point) => point.value);
-  if (year.length) values.fromYearHigh = (last.value / Math.max(...year) - 1) * 100;
+  const yearFall = fromCloseYearHigh(series); // the screens' one-year closing high (252 sessions)
+  if (yearFall) values.fromYearHigh = yearFall.pct;
   // The fall from the record's closing high (the opening read without the long-run tables).
   values.fromRecordHigh = (last.value / Math.max(...series.map((point) => point.value)) - 1) * 100;
   // The same fall said as a size ("고점에서 43% 내린", the opening lede): unsigned.

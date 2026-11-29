@@ -120,8 +120,8 @@ function check(name, ok, detail) {
   check('v59.59 one return is no drawdown sample (T29 contract)', _calcMaxDrawdown([-0.5]) === null, _calcMaxDrawdown([-0.5]));
   // +10%, −20%, +5%: peak 1.10, trough 0.88 → 20%.
   check('v59.59 max drawdown peak to trough', near(_calcMaxDrawdown([0.1, -0.2, 0.05])?.mdd, 0.2, 1e-12), _calcMaxDrawdown([0.1, -0.2, 0.05]));
-  const { stockBondCorrelation } = await load('src/domain/portfolio/asset-class.js');
-  const eur = stockBondCorrelation({ historyMap: { TLT: {}, SPY: {} }, commonDates: ['2026-01-02'], bondWeights: { TLT: 1 }, stockWeights: { SPY: 1 }, baseCurrency: 'EUR', history: [] });
+  const { portfolioWeeklyStockBondCorrelation } = await load('src/domain/portfolio/asset-class.js');
+  const eur = portfolioWeeklyStockBondCorrelation({ historyMap: { TLT: {}, SPY: {} }, commonDates: ['2026-01-02'], bondWeights: { TLT: 1 }, stockWeights: { SPY: 1 }, baseCurrency: 'EUR', history: [] });
   check('v59.59 EUR base is unsupported, not a USD/KRW-inverted translation', eur.available === false && eur.reason === 'currency-unsupported', eur);
 }
 
@@ -165,7 +165,7 @@ function check(name, ok, detail) {
 
 // ── Legacy snapshot reads the producer's VCP ───────────────────────────────────────────────────────────────────────
 {
-  const { _calcVCPServer } = await load('src/domain/screener/price-factors.js');
+  const { _calcVCPServer } = await load('src/domain/technical/vcp.js');
   const n = 260;
   const closes = Array.from({ length: n }, (_, i) => 50 + i * 0.2);
   const v = _calcVCPServer(closes, closes.map((c) => c * 1.01), closes.map((c) => c * 0.99), closes.map(() => 1e6));

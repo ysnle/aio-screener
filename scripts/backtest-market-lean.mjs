@@ -33,6 +33,8 @@ import { evidenceStrength } from '../src/domain/shared/evidence-strength.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
 import { mean, median } from '../src/domain/shared/number.js';
 import { nonOverlappingCount } from './lib/rank-statistics.mjs';
+import { fetchTextWithDeadline } from './lib/http-fetch.mjs';
+import { YAHOO_BROWSER_HEADERS, closesByDate, fetchDailyBars } from './lib/yahoo-chart.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const LEAN_BACKTEST_VERSION = 'market-lean-backtest.v1';
@@ -52,28 +54,14 @@ export function loadCriteria() {
 }
 
 async function fetchYahoo(symbol) {
-  for (const host of ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']) {
-    try {
-      const url = `${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&period1=0&period2=${Math.floor(Date.now() / 1000)}`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!res.ok) continue;
-      const result = (await res.json())?.chart?.result?.[0];
-      const out = new Map();
-      (result?.timestamp || []).forEach((ts, i) => {
-        const close = result.indicators?.quote?.[0]?.close?.[i];
-        if (Number.isFinite(close)) out.set(new Date(ts * 1000).toISOString().slice(0, 10), close);
-      });
-      if (out.size) return out;
-    } catch { /* next host */ }
-  }
-  return new Map();
+  const read = await fetchDailyBars(symbol, { query: `period1=0&period2=${Math.floor(Date.now() / 1000)}` });
+  return closesByDate(read?.bars);
 }
 
 async function fetchFredHy() {
   try {
-    const res = await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2', { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!res.ok) return [];
-    return (await res.text()).trim().split('\n').slice(1).map((line) => line.split(','))
+    const csv = await fetchTextWithDeadline('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2', { timeoutMs: 30000, init: { headers: YAHOO_BROWSER_HEADERS } });
+    return csv.trim().split('\n').slice(1).map((line) => line.split(','))
       .map(([date, value]) => [date, Number(value)]).filter(([date, value]) => isIsoDay(date) &&Number.isFinite(value));
   } catch { return []; }
 }

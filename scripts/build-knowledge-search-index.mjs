@@ -4,10 +4,9 @@
 // the analysis frames covered them. The index lists every frame, principles lesson, principles node,
 // AI-foundation lesson and industry-map node with its Korean title, a short text, search keys (canonical
 // concept aliases included) and the route that opens it. Deterministic; part of the knowledge parity set.
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
+import { repoRoot as root, readJson as read } from './lib/repo-fs.mjs';
 import { readPrinciplesCatalogSource } from './lib/research-content.mjs';
 const MARKET_PRINCIPLES_CATALOG = readPrinciplesCatalogSource();
 import { DOMAIN_LABELS, FOUNDATION_MODULE_LABELS, TAXONOMY_NODE_LABELS } from '../src/domain/knowledge/atlas-labels.js';
@@ -15,8 +14,6 @@ import { LESSONS, PATHS } from '../src/domain/knowledge/learning-core.js';
 import { CONCEPT_CORE } from '../src/domain/knowledge/concept-core.js';
 import { CONCEPT_SURFACES } from '../src/domain/knowledge/concept-surfaces.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const clip = (text, max = 150) => { const value = String(text || '').replace(/\s+/g, ' ').trim(); return value.length > max ? `${value.slice(0, max - 1)}…` : value; };
 
 const keysFor = new Map();

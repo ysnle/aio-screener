@@ -9,7 +9,8 @@ import { BACKTEST_EXCLUDED_FACTOR_REASONS, BACKTEST_FWD_DAYS, BACKTEST_REBALANCE
 // The per-symbol price-factor math lives in src/domain/screener/price-factors.js (shared with the browser's
 // out-of-universe symbol read); re-exported here so fetch-data.mjs and the gates keep their imports.
 import { _mean, closesToFactors, withFullFactorLookback, PRICE_FACTOR_MIN_CLOSES } from '../../src/domain/screener/price-factors.js';
-export { _mean, closesToFactors, _calcVCPServer, dailyNotionalAverage, fxRateOnOrBefore, _calcSetupScreenFields } from '../../src/domain/screener/price-factors.js';
+export { _mean, closesToFactors, dailyNotionalAverage, fxRateOnOrBefore, _calcSetupScreenFields } from '../../src/domain/screener/price-factors.js';
+export { _calcVCPServer } from '../../src/domain/technical/vcp.js';
 
 const BACKTEST_DEFAULT_TRANSACTION_COST_BPS = 20;
 const BACKTEST_DEFAULT_LIQUIDITY_WINDOW_DAYS = 20;

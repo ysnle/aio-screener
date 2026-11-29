@@ -129,7 +129,7 @@ export default async function run({ load, fail }) {
   const { creditReading } = await load('src/domain/briefing/credit-reading.js');
   const calm = { state: 'neutral', hyBp: 300, hy5: 0, hy20: 5, cause: {}, lowerRated: true };
   ok(!/CCC/.test(creditReading(calm)) && creditReading(calm, { reach: { state: 'selective', label: '선별' } }).endsWith('등급별 번짐: 선별.'), 'v60.71 the CCC tail and 60-observation sentences are gone; the contagion stage speaks');
-  const { BRANCH_NOTES } = await load('src/domain/market/regime/macro-crossroads.js');
+  const { BRANCH_NOTES } = await load('src/domain/scenarios/macro-crossroads.js');
   ok(!BRANCH_NOTES.slowdown.checks.some((text) => /노동 둔화 단계|재진입자/.test(text)), 'structure: the ladder is a rule, not a scenario reference note');
 
   // ── Topic tabs keep keyboard focus across a repaint ──

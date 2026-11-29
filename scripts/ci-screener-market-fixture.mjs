@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeFactorRanks } from '../src/domain/screener/factor-ranks.js';
-import { listingMarket, marketPopulation, marketRows, screenerMarket, formatScreenerPrice, MARKET_POPULATION_POLICY } from '../src/domain/screener/market-scope.js';
+import { listingMarket, marketPopulation, marketRows, screenerMarket, formatScreenerPrice, MARKET_POPULATION_POLICY } from '../src/domain/instruments/listing-market.js';
 import { LENSES } from '../src/domain/narrative/lens-registry.js';
 import { filterRows, sortRows } from '../src/ui/pages/screener.js';
 import { buildGroupStrength } from '../src/domain/themes/group-strength.js';

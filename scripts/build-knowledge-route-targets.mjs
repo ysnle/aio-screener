@@ -1,15 +1,12 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { readPrinciplesCatalogSource } from './lib/research-content.mjs';
 const MARKET_PRINCIPLES_CATALOG = readPrinciplesCatalogSource();
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 import { ROUTE_IDS } from '../src/app/routes.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (relativePath) => JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 const writeJson = (relativePath, value) => {
   const target = path.join(root, relativePath);
   atomicWriteJsonSync(target, value);

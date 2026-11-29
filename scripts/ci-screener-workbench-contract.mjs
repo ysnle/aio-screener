@@ -1,7 +1,7 @@
 import { readScreenerPageSource } from './lib/screener-page-source.mjs'; // The page is split under src/ui/pages/screener/
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 import { DECLARED_INSTRUMENT_ENTRIES, analysisEligibilityFor, parseInstrumentRegistry, resolveInstrument } from '../src/domain/instruments/instrument-registry.js';
 import {
   FIELD_STATUS,
@@ -36,13 +36,8 @@ import { FUNDAMENTAL_MAX_PERIOD_AGE_DAYS } from '../src/domain/fundamental/perio
 import { RULES } from '../src/domain/rules/thresholds.js';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Core row encoding
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
 const checks = [];
-
-function readJson(relativePath) {
-  return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
-}
 
 function assert(condition, message, details = null) {
   const item = { id: message, ok: Boolean(condition), ...(details ? { details } : {}) };

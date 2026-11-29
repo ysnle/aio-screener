@@ -48,7 +48,8 @@
 //   node scripts/ci-shared-primitive-ratchet-check.mjs           # verify
 //   node scripts/ci-shared-primitive-ratchet-check.mjs --write   # record shrinks (growth is refused)
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -101,11 +102,7 @@ export function countCopies(source, { rowReads = true, layered = rowReads, src =
 }
 
 function productFiles() {
-  const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) return walk(path);
-    return /\.m?js$/.test(entry.name) ? [path] : [];
-  });
+  const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] });
   const scripts = walk('scripts').filter((file) => !file.startsWith('scripts/fixtures/') && !/^scripts\/ci-[^/]+$/.test(file));
   return [...walk('src'), ...scripts].filter((file) => !DEFINITION_FILES.has(file)).sort();
 }

@@ -8,11 +8,11 @@
 // line (a criterion list, a condition label) holds no comparison and passes; a sentence that compares against a policy
 // line names the line instead of a size word.
 //   node scripts/ci-move-size-word-check.mjs [--files a.js,b.mjs] [--self-test]
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { repoRoot as root, walkFiles } from './lib/repo-fs.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SIZE_WORD = /급등|급락|폭등|폭락|급반등|급강세|큰 폭|소폭|보합권|크게 ?(?:오르|올랐|올라|내리|내렸|내려|떨어|빠지|빠졌|빠져|밀려|밀렸|움직|늘|줄|뛰|하락|상승)/;
 // A comparison whose right side is a non-zero number or a named constant (A.b, RULES.x.y, either sign).
 const NUMBER = String.raw`-?(?:\d*\.\d+|[1-9]\d*(?:\.\d+)?)`;
@@ -67,15 +67,7 @@ export function scanSource(text) {
 
 const SCAN_ROOTS = ['src', 'scripts/lib', 'scripts/producer', 'js'];
 const EXCLUDE = new Set(['src/domain/market/session/move-size.js']);
-function walk(dir, out = []) {
-  for (const name of readdirSync(path.join(root, dir))) {
-    const rel = `${dir}/${name}`;
-    const stat = statSync(path.join(root, rel));
-    if (stat.isDirectory()) walk(rel, out);
-    else if (/\.(?:m?js)$/.test(name) && !EXCLUDE.has(rel)) out.push(rel);
-  }
-  return out;
-}
+const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] }).filter((rel) => !EXCLUDE.has(rel));
 
 function selfTest() {
   const bad = [

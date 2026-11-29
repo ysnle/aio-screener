@@ -20,7 +20,7 @@ import { readNarrativeContext } from '../lib/narrative-context.mjs';
 import { investigationFactLines, investigationSignature } from '../lib/investigation-conclusion.mjs';
 import { renderMarketScenarioModel } from '../../src/domain/market/regime/regime-scenarios.js';
 import { renderScenarioOutlookContext } from '../../src/domain/market/regime/scenario-outlook.js';
-import { renderMacroCrossroadsContext } from '../../src/domain/market/regime/macro-crossroads.js';
+import { renderMacroCrossroadsContext } from '../../src/domain/scenarios/macro-crossroads.js';
 import { buildCrossAssetRelations, relationContextLines } from '../../src/domain/macro/cross-asset-breaks.js';
 import { branchDecisionFrame, decisionFrameContext } from '../../src/domain/scenarios/decision-frame.js';
 import { renderMarketGuideContext } from '../../src/domain/guide/market-guide.js';

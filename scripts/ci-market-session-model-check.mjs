@@ -1,9 +1,11 @@
 // v59.59 (formal inventory D1, 2026-11-02): calendar-aware exhaustive sweep of the producer's market-session classifier
-// (scripts/build-market-snapshot.mjs deriveMarketSession). ci-market-snapshot-contract-check already walks two ordinary
-// weeks with a weekday-only oracle; the 16 session failures behind P2098/P2159/P2162 were each the next calendar boundary.
-// This sweep takes its oracle from the exchange calendars (src/domain/market/session/market-calendar.js) instead: a print is in
+// (scripts/build-market-snapshot.mjs deriveMarketSession). This is the one sweep of the US and Korean cash indices;
+// ci-market-snapshot-contract-check sweeps only FX and CME futures with a weekday oracle. The 16 session failures behind
+// P2098/P2159/P2162 were each the next calendar boundary.
+// This sweep takes its oracle from the exchange calendars (src/domain/market/session/market-calendar.js): a print is in
 // session only between that day's registered open and close, and otherwise the provider holds the latest registered
-// completed close. Windows: 11-16..11-30 (KRX 수능 10:00-16:30, US Thanksgiving, the 11-27 13:00 half day),
+// completed close. Windows: 10-24..11-07 (two ordinary weeks around the 11-01 US DST change),
+// 11-16..11-30 (KRX 수능 10:00-16:30, US Thanksgiving, the 11-27 13:00 half day),
 // 12-21..01-06 (US Christmas Eve half day and holiday, KRX year-end closure, New Year, KRX 01-04 10:00 open) and
 // 2027-02-04..02-13 (설날 weekday holidays). Every 10 minutes, for each instrument and each provider hint the producer can
 // pass (REGULAR, CLOSED on a completed close, none).
@@ -99,7 +101,7 @@ const INSTRUMENTS = [
   { id: '^KS11', market: 'KR', delay: 20, stamp: 0 },
   { id: '^KQ11', market: 'KR', delay: 20, stamp: 275 }
 ];
-const WINDOWS = [['2026-11-16T00:00:00Z', '2026-12-01T00:00:00Z'], ['2026-12-21T00:00:00Z', '2027-01-07T00:00:00Z'], ['2027-02-04T00:00:00Z', '2027-02-14T00:00:00Z']];
+const WINDOWS = [['2026-10-24T00:00:00Z', '2026-11-08T00:00:00Z'], ['2026-11-16T00:00:00Z', '2026-12-01T00:00:00Z'], ['2026-12-21T00:00:00Z', '2027-01-07T00:00:00Z'], ['2027-02-04T00:00:00Z', '2027-02-14T00:00:00Z']];
 
 // Findings fixed in v59.60 (first run 2026-11-02): SMH ignored the NYSE calendar on half days and holidays; both KRX
 // indices (20 minutes late) read the previous close as STALE_UNEXPECTED from the open after a weekend; on 수능 the previous

@@ -12,6 +12,7 @@ import { workflowPublishes } from './lib/data-publish-sets.mjs';
 import { buildLedger } from './write-freshness-ledger.mjs';
 import { readArtifactFreshness } from '../src/data/freshness.js';
 import { artifactIdLiterals } from './lib/artifact-id-literals.mjs';
+import { walkFiles } from './lib/repo-fs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -19,15 +20,7 @@ const errors = [];
 const check = (label, ok, detail = '') => { if (!ok) errors.push(`${label}${detail ? `: ${detail}` : ''}`); };
 
 // 1. Runtime readers: src/**, js/* (tests excluded), index.html, sw.js.
-const runtimeFiles = [];
-const walk = (dir) => {
-  for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
-    const rel = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) walk(rel);
-    else if (entry.name.endsWith('.js')) runtimeFiles.push(rel);
-  }
-};
-walk('src');
+const runtimeFiles = walkFiles('src', { exts: ['.js'] });
 for (const name of readdirSync(join(root, 'js'))) if (name.endsWith('.js') && name !== 'aio-tests.js') runtimeFiles.push(`js/${name}`);
 runtimeFiles.push('index.html', 'sw.js');
 const readers = new Map();
@@ -213,15 +206,8 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
     ['src/domain/screener/validation-records.js', 'a hand-kept study dated by its own expiry'],
     ['src/ui/pages/news.js', 'the page model built in the browser'],
   ]);
-  const clockFiles = [];
-  const walkAll = (dir) => {
-    for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
-      const rel = `${dir}/${entry.name}`;
-      if (entry.isDirectory()) walkAll(rel);
-      else if (/\.m?js$/.test(entry.name) && /Date\.parse\([^)]*generatedAt/.test(read(rel))) clockFiles.push(rel);
-    }
-  };
-  for (const dir of ['src', 'scripts/lib', 'scripts/producer']) walkAll(dir);
+  const clockFiles = ['src', 'scripts/lib', 'scripts/producer'].flatMap((dir) => walkFiles(dir, { exts: ['.js', '.mjs'] }))
+    .filter((rel) => /Date\.parse\([^)]*generatedAt/.test(read(rel)));
   const unlisted = clockFiles.filter((file) => !OWN_CLOCK_READERS.has(file));
   const gone = [...OWN_CLOCK_READERS.keys()].filter((file) => !clockFiles.includes(file));
   check('v60.57 own-clock: a reader ages an artifact off its own clock only where listed (use the ledger grade)', !unlisted.length, unlisted.join(', '));

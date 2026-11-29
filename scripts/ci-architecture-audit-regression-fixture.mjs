@@ -13,7 +13,7 @@ import { worstSessionMove } from '../src/domain/portfolio/kr-stress.js';
 import { openSessionDatesBetween } from '../src/domain/market/session/market-calendar.js';
 import { baseCount, climaxSigns } from '../src/domain/technical/follow-through.js';
 import { buildDirection } from '../src/domain/guide/market-guide.js';
-import { BRANCHES } from '../src/domain/market/regime/macro-crossroads.js';
+import { BRANCHES } from '../src/domain/scenarios/macro-crossroads.js';
 import { evaluateConditionalEvidence } from '../src/domain/screener/conditional-evidence.js';
 
 const read = (row, key) => row[key] ?? null;

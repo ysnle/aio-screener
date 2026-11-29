@@ -15,7 +15,7 @@ const out = resolve(root, '_artifacts/entity-quality-20261012');
 const sourceVersion = JSON.parse(readFileSync(resolve(root,'version.json'),'utf8')).version;
 const sourceFiles = ['index.html','src/ui/pages/entity.js','src/ui/pages/screener.js','src/ui/pages/analysis.js',
   'src/ui/components/stock-chart.js','src/ui/components/company-overview.js','src/ui/components/fiscal-read.js',
-  'src/data/entity-summary.js','src/domain/screener/market-scope.js','src/domain/screener/factor-ranks.js',
+  'src/data/entity-summary.js','src/domain/instruments/listing-market.js','src/domain/screener/factor-ranks.js',
   'src/data/providers/screener.js','src/domain/fundamental/fiscal-read.js','src/domain/technical/chart-scenarios.js'];
 const sourceHashes = Object.fromEntries(sourceFiles.map(file=>[file,createHash('sha256').update(readFileSync(resolve(root,file))).digest('hex')]));
 const failures = [], observations = [], executedCases = [];
@@ -191,7 +191,7 @@ try {
         const values=listing.map(row=>row.ret3m).filter(Number.isFinite);
         if(values.length>1)check(values.every((value,i)=>!i || value<=values[i-1]),`${label}: actual 3M return ordering is incorrect (P1625)`,values);
       }
-      const currencyFormat = await page.evaluate(async()=>{const {formatScreenerPrice}=await import('./src/domain/screener/market-scope.js');
+      const currencyFormat = await page.evaluate(async()=>{const {formatScreenerPrice}=await import('./src/domain/instruments/listing-market.js');
         return {usd:formatScreenerPrice(84.64,'USD'),krw:formatScreenerPrice(73000,'KRW'),missing:formatScreenerPrice(null,'USD')};});
       check(currencyFormat.usd==='$84.64' && currencyFormat.krw==='₩73,000' && currencyFormat.missing==='—',`${label}: currency formatter/absence contract failed (P1625)`,currencyFormat);
       observations.push({label,currencyFormat,priceBoundary:'Unreceived public quotes remain unavailable; no published price is promoted into a current quote.'});

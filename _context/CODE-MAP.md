@@ -64,9 +64,7 @@ current_checkpoint: P963 correlated public-AI browser request plus ticker empty-
 | `src/ai/orchestrator/capability-planner.js` | 22 | AIQ-2 read-only capability selection |
 | `src/ai/response/claim-ledger.js` | 81 | AIQ-3 AnswerPlan/ClaimLedger validation |
 | `src/ai/response/renderer.js` | 21 | AIQ-3 deterministic response projection |
-| `src/ai/analysis/sector.js` | 33 | AIQ-4 sector decomposition/breadth engine |
 | `src/ai/analysis/company.js` | 30 | AIQ-4 company quality/valuation engine |
-| `src/ai/analysis/technical.js` | 27 | AIQ-4 technical condition engine |
 | `src/ai/analysis/macro-fx.js` | 22 | AIQ-4 macro/FX transmission engine |
 | `src/ai/analysis/registry.js` | 20 | AIQ-4 intent-to-domain analysis registry |
 | `src/ai/operations/control-plane.js` | 20 | AIQ-6 canary/feedback/drift/rollback contract (파일 없음 — 2026-11-04 재스캔) |
@@ -165,8 +163,8 @@ benchmark-relative-strength remains visible as missing evidence.
 ## Native ESM and data-plane additions (v53.11)
 
 | ARX-06 news state/writer | `src/state/slices/news.js`, `src/state/selectors/news.js`, `src/app/commands/news.js`, `src/data/providers/news.js`, `src/data/normalize/news.js`, `src/data/orchestrators/news.js` | producer cache -> normalized `data/news` state -> native market-news/briefing renderer |
-| ARX-07 market slice | `src/state/slices/market.js`, `src/data/providers/market.js`, `src/data/normalize/market.js`, `src/data/orchestrators/market.js`, `src/ui/pages/market.js` | legacy quote/snapshot read model -> normalized market state -> macro/fxbond/breadth slice renderer |
-| ARX-08 themes slice | `src/state/slices/themes.js`, `src/state/selectors/themes.js`, `src/data/providers/themes.js`, `src/data/normalize/themes.js`, `src/data/orchestrators/themes.js`, `src/ui/pages/themes.js` | RRG/theme read model -> normalized theme state -> bounded native quadrant/rotation-read surface; chart/status and detail remain legacy |
+| ARX-07 market pages | `src/ui/pages/market.js` | macro/fxbond/breadth read runtime quotes directly; runtime events + the `marketSnapshot` slice are the render signal (the market slice had no reader and was removed) |
+| ARX-08 themes slice | `src/state/slices/themes.js`, `src/state/selectors/themes.js`, `src/data/providers/themes.js`, `src/data/normalize/themes.js`, `src/data/orchestrators/normalized-sync.js` (shared with analysis/portfolio), `src/ui/pages/themes.js` | RRG/theme read model -> normalized theme state -> bounded native quadrant/rotation-read surface; chart/status and detail remain legacy |
 
 | Area | Files | Contract |
 |---|---|---|
@@ -174,7 +172,7 @@ benchmark-relative-strength remains visible as missing evidence.
 | AR-07 canonical data | `src/data/contracts/market-snapshot.js`, `src/data/market-snapshot-loader.js`, `src/data/contracts/operations.js`, `src/data/contracts/reconciliation.js`, `src/data/contracts/source-registry.js` | Tier 0/LKG/operations/22-category reconciliation/source-capability registry |
 | AR-07 producer | `scripts/build-market-snapshot.mjs`, `scripts/build-operations-status.mjs`, `scripts/build-reconciliation-status.mjs`, `worker/data-plane.js` | durable publish + independent fast-plane preflight |
 | ARX-03 state boundary | `src/state/slices/sentiment.js`, `src/state/selectors/sentiment.js`, `src/app/commands/sentiment.js` | typed `data/sentiment` reducer, selector-only UI reads, command-owned dispatch |
-| ARX-02 data writer | `src/data/providers/sentiment.js`, `src/data/normalize/sentiment.js`, `src/data/orchestrators/sentiment.js` | provider → normalize → freshness/evidence → state command |
+| ARX-02 data writer | `src/data/runtime-readers.js` readSentiment, `src/data/normalize/sentiment.js`, `src/data/orchestrators/sentiment.js` | provider → normalize → freshness/evidence → state command |
 | AR-09 boundary | `src/legacy/compatibility-facade.js`, `src/app/bootstrap.js`, `scripts/ci-architecture-browser-check.mjs` | typed navigation facade and lifecycle ownership during migration |
 
 ## v59.69 rescan (2026-11-04, origin/main 432ac3eb)
@@ -396,7 +394,7 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 | `safeLS` / `safeLSGet` / `safeLSGetSync` | 14224 / 14237 / 14250 | 암호화 localStorage |
 | `calcTechnicalSnapshot` | 16987 | OHLCV 스냅샷 엔진 |
 | `_calcRSILast`(Wilder) / `_calcRSISeries` / `_calcRSIDivergence` | 16586 / 16798 / 16822 | **Wilder식 RSI** — v51.91(P584/R265)에서 서버 `_rsi14`(fetch-data.mjs:695)도 Cutler식→Wilder식으로 단일화 완료(진단 C1 해소, 2026-07-06 재확인) |
-| `_calcVCP` | 16716 | 클라이언트 VCP — 서버 `_calcVCPServer`(fetch-data.mjs:847)와 병렬 구현 |
+| `_calcVCP` | 16716 | 클라이언트 VCP — `src/domain/technical/vcp.js` `_calcVCPServer`(생산자·브라우저 공용)에 위임 |
 | `AIO_EVENT_RISK_CONTEXT` / `calcBlowoffTopChecklist` | 17193 / 17350 | event risk + blow-off top checklist |
 | `calcDataQuality` / `calcAIInfraHeat` | 17513 / 17566 | 데이터품질·AI인프라열 (매도압력·포지션리스크는 v60.72 삭제) |
 | `APP_VERSION` | 17670 | R1 버전 단일 소스 (`v51.90`) |
@@ -485,7 +483,7 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 | `LLM_MODELS` | 113 | 모델 설정·쿼리 복잡도 |
 | `updateQuotaBadge` | 290 | AI 쿼터 배지 |
 | `ghPollOnce` | 458 | GitHub version polling (운영자 설정) |
-| `_aioParseRouteHash` | 585 | 해시 라우트 해석·지식 라우트 문맥 |
+| `_aioHashRouteId` (js/aio-core.js) | — | 첫 화면 id만; 주소 문법은 `src/platform/route-hash.js` `splitRouteHash`, 지식 라우트 문맥은 `knowledge-route-state.js` `syncKnowledgeRouteContext` |
 | `toggleTheme` | 1357 | 테마 전환 |
 
 > 2026-11-02 (roadmap 11, v59.59): 용어 사전 모달은 `src/ui/knowledge/glossary-modal.js`, 새로고침 진행 패널과 `globalRefresh`는 `src/ui/components/refresh-progress.js`로 옮겼다(둘 다 `src/app/legacy-screen-bridges.js`가 설치). 키보드 단축키와 ? 도움말 모달은 `src/ui/navigation/screen-shortcuts.js`(bootstrap 설치). 기존 표의 `LLM_BUDGET`·Institutional Technical Brief·`_renderFund*`·`AIO_PAGE_FUNDAMENTALS` 행은 이미 삭제된 코드였다. 줄 번호는 이 날짜 기준이며 다음 ±500줄 변화 때 재스캔한다.

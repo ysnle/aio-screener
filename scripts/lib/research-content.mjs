@@ -1,13 +1,10 @@
 // S17~S19 (D8): research prose lives once, in content/research/*.json. This module turns those sources into the
 // shapes the screens and builders use, so the page, the knowledge builders and the CI gates read the same thing.
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { normalizeKnowledgeEdges } from '../../src/domain/knowledge/graph.js';
 import { PRINCIPLE_EDGE_SEMANTICS } from '../../src/domain/knowledge/principles-edge-semantics.js';
+import { readJson } from './repo-fs.mjs';
 
-export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const readJson = (path) => JSON.parse(readFileSync(resolve(repoRoot, path), 'utf8'));
+export { repoRoot } from './repo-fs.mjs';
 
 export const PRINCIPLES_CATALOG_SOURCE = 'content/research/principles/catalog.json';
 export const PRINCIPLES_CATALOG_ARTIFACT = 'public-data/principles/catalog.json';

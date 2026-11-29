@@ -10,8 +10,8 @@
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function httpStatusError(status) {
-  const error = new Error(`HTTP ${status}`);
+export function httpStatusError(status, message = `HTTP ${status}`) {
+  const error = new Error(message);
   error.status = status;
   return error;
 }
@@ -25,13 +25,14 @@ export function isDefinitiveClientError(error) {
 /**
  * fetch(url) under a deadline that also covers reading the body with `read(response)`.
  * `init` is passed to fetch as is (headers, method, body); `fetchImpl` lets fixtures inject a fake transport.
+ * `statusMessage(status)` names a non-2xx answer for a caller whose log or artifact keeps its own wording; `status` is set either way.
  */
-export async function fetchWithDeadline(url, { timeoutMs = 12000, init = {}, fetchImpl = fetch, read = (response) => response } = {}) {
+export async function fetchWithDeadline(url, { timeoutMs = 12000, init = {}, fetchImpl = fetch, read = (response) => response, statusMessage = null } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetchImpl(url, { signal: controller.signal, ...init });
-    if (!response.ok) throw httpStatusError(response.status);
+    if (!response.ok) throw httpStatusError(response.status, statusMessage ? statusMessage(response.status) : undefined);
     return await read(response);
   } finally {
     clearTimeout(timer);
@@ -44,8 +45,9 @@ export const fetchTextWithDeadline = (url, options = {}) => fetchWithDeadline(ur
 /**
  * Run `task(attempt)` up to `tries` times. Waits `delayMs(attempt)` between tries and stops early when
  * `retryable(error)` says the next try cannot answer differently. The last error is rethrown.
+ * `onRetry(error, attempt)` runs before each wait (a log line); `wait` lets fixtures replace the clock.
  */
-export async function withRetry(task, { tries = 3, delayMs = (attempt) => 600 * (attempt + 1), retryable = (error) => !isDefinitiveClientError(error) } = {}) {
+export async function withRetry(task, { tries = 3, delayMs = (attempt) => 600 * (attempt + 1), retryable = (error) => !isDefinitiveClientError(error), onRetry = null, wait = sleep } = {}) {
   let lastError;
   for (let attempt = 0; attempt < tries; attempt += 1) {
     try {
@@ -53,7 +55,8 @@ export async function withRetry(task, { tries = 3, delayMs = (attempt) => 600 * 
     } catch (error) {
       lastError = error;
       if (!retryable(error) || attempt + 1 >= tries) break;
-      await sleep(delayMs(attempt));
+      if (onRetry) onRetry(error, attempt);
+      await wait(delayMs(attempt));
     }
   }
   throw lastError;

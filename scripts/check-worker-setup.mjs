@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fetchJsonWithDeadline } from './lib/http-fetch.mjs';
 
 export function assessWorkerSetup(proxy, fast, secretNames = []) {
   const present = new Set(secretNames);
@@ -21,10 +22,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const config = JSON.parse(readFileSync(resolve(root, 'public-config.json'), 'utf8'));
   const probe = async url => {
     try {
-      const res = await fetch(url, { headers:{ Origin:'https://ysnle.github.io', 'X-AIO-App-Token':'aio-screener-app-v1' }, signal:AbortSignal.timeout(8000) });
-      if (!res.ok) return { error:'HTTP_' + res.status };
-      return await res.json();
-    } catch { return {error:'PROBE_UNAVAILABLE'}; }
+      return await fetchJsonWithDeadline(url, { timeoutMs:8000, init:{ headers:{ Origin:'https://ysnle.github.io', 'X-AIO-App-Token':'aio-screener-app-v1' } } });
+    } catch (error) { return error?.status ? { error:'HTTP_' + error.status } : {error:'PROBE_UNAVAILABLE'}; }
   };
   const [proxy,fast] = await Promise.all([probe(config.ai.workerUrl + '/health'), probe('https://aio-screener-data-plane.zmfhd007.workers.dev/health')]);
   let secretNames = [], githubVerification = 'NOT_REQUESTED';

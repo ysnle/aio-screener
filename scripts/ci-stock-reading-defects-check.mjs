@@ -1,9 +1,7 @@
 // v60.50 (stock-reading-defects, audit 2026-11-23 _artifacts/whole-audit-20261123/FINDINGS.md): the stock screens' reading
 // defects found on the live MU and SNDK pages, each held on the rows where the defect showed (frozen since v60.51).
 // Reads only; exits 1 on any failure.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readJson } from './lib/repo-fs.mjs';
 import { buildFiscalRead, parseFiscalHistory } from '../src/domain/fundamental/fiscal-read.js';
 import { parseQuarterHistory, buildQuarterRead } from '../src/domain/fundamental/quarter-read.js';
 import { expandSecRecords } from '../src/data/contracts/sec-projection.js';
@@ -15,8 +13,6 @@ import { TERM_MARKS } from '../src/ui/components/term-marks.js';
 import { shortDateAgainst } from '../src/domain/content/date-labels.js';
 import { classifyTrend, recentDrop } from '../src/domain/technical/bands.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 const failures = [];
 const check = (ok, label) => { if (!ok) failures.push(label); };
 

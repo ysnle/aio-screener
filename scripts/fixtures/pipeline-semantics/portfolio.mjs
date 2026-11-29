@@ -156,8 +156,8 @@ export const cases = [
     assert.notEqual(a.exposures[0].sector, 'Unclassified');
   } },
   { id: 'P22-ASSET-01', name: '원화·달러 외 상장 통화는 달러로 환산하지 않고 상관을 보류한다', run: async ({ load }) => {
-    const { stockBondCorrelation } = await load('src/domain/portfolio/asset-class.js');
-    const out = stockBondCorrelation({ historyMap: { '7203.T': {}, TLT: {} }, commonDates: [], bondWeights: { TLT: 0.5 }, stockWeights: { '7203.T': 0.5 }, baseCurrency: 'USD' });
+    const { portfolioWeeklyStockBondCorrelation } = await load('src/domain/portfolio/asset-class.js');
+    const out = portfolioWeeklyStockBondCorrelation({ historyMap: { '7203.T': {}, TLT: {} }, commonDates: [], bondWeights: { TLT: 0.5 }, stockWeights: { '7203.T': 0.5 }, baseCurrency: 'USD' });
     assert.equal(out.available, false);
     assert.equal(out.reason, 'currency-unsupported');
   } },

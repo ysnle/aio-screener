@@ -15,6 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { PRODUCER_WRITTEN_PATHS } from './lib/data-publish-sets.mjs';
+import { fetchJsonWithDeadline } from './lib/http-fetch.mjs';
 
 const ACTIVE = new Set(['queued', 'in_progress', 'waiting', 'pending', 'requested']);
 
@@ -70,12 +71,11 @@ export function decideReleaseSource({ chain, sourceSha, pushRuns }) {
 async function listMainPushRuns(repository, token) {
   const runs = [];
   for (let page = 1; page <= 3; page += 1) {
-    const response = await fetch(`https://api.github.com/repos/${repository}/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100&page=${page}`, {
-      headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28' },
-      signal: AbortSignal.timeout(30000)
+    const body = await fetchJsonWithDeadline(`https://api.github.com/repos/${repository}/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100&page=${page}`, {
+      timeoutMs: 30000,
+      statusMessage: (status) => `GitHub push CI listing HTTP ${status}`,
+      init: { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28' } }
     });
-    if (!response.ok) throw new Error(`GitHub push CI listing HTTP ${response.status}`);
-    const body = await response.json();
     runs.push(...(body.workflow_runs || []));
     if ((body.workflow_runs || []).length < 100) break;
   }

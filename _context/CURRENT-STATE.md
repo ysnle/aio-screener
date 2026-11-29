@@ -14,14 +14,14 @@ last_verified: 2026-11-29
 - Version: `v60.72`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 5,223 lines / 396,742 bytes
+- App shell: 5,021 lines / 385,729 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 5,223 | 396,742 |
-| `js/aio-core.js` | 13,827 | 847,823 |
-| `js/aio-data.js` | 6,205 | 407,494 |
-| `js/aio-ui.js` | 1,083 | 60,744 |
+| `index.html` | 5,021 | 385,729 |
+| `js/aio-core.js` | 13,834 | 848,383 |
+| `js/aio-data.js` | 6,219 | 408,093 |
+| `js/aio-ui.js` | 1,053 | 58,974 |
 | `src/ui/chat/panel.js` | 2,550 | 181,146 |
 | `js/aio-tests.js` | 7,925 | 632,032 |
 | `js/aio-glossary.js` | 424 | 123,796 |

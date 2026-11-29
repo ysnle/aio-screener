@@ -12,9 +12,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { repoRoot as REPO_ROOT } from './repo-fs.mjs';
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export { REPO_ROOT };
 const COVERAGE_PATH = join(REPO_ROOT, 'architecture', 'model-check-coverage.json');
 
 /** Code shape of a function: comments dropped, string and template text emptied (template expressions kept), whitespace collapsed. */

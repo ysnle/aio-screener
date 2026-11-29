@@ -94,7 +94,7 @@ assert.equal(vcpStageLabel('unknown'), '관측');
 // through the pivot (a close at or below it in the last five sessions) on an up day; a heavy-volume down close above it
 // is 'pivot_down'.
 {
-  const { _calcVCPServer } = await import('../src/domain/screener/price-factors.js');
+  const { _calcVCPServer } = await import('../src/domain/technical/vcp.js');
   const { detectContractions } = await import('../src/domain/technical/definitions.js');
   // The producer's pivot is the chart detector's — the last high of a valid contraction run — so
   // the base is a real VCP (pullbacks 15% → 8% → 4% after an uptrend), not a flat plateau whose latest swing high was the

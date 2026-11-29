@@ -12,6 +12,7 @@ import {
   latestCompletedKrSession,
   resolveMarketSessionSchedule
 } from '../src/ai/time/market-session.js';
+import { KRX_REGULAR_CALENDAR_2025, US_REGULAR_CALENDAR_2025 } from '../src/domain/market/session/market-calendar.js';
 
 const errors = [];
 const check = (label, condition, detail) => { if (!condition) errors.push(label + (detail ? ': ' + JSON.stringify(detail) : '')); };
@@ -27,6 +28,7 @@ const readLegacyHalfDays = (name) => {
   return Object.fromEntries([...body.matchAll(/'(\d{4}-\d{2}-\d{2})':\s*'([0-9:]+)'/g)].map((match) => [match[1], match[2]]));
 };
 for (const [market, year, calendar] of [
+  ['KRX', 2025, KRX_REGULAR_CALENDAR_2025], ['US', 2025, US_REGULAR_CALENDAR_2025],
   ['KRX', 2026, KRX_REGULAR_CALENDAR_2026], ['KRX', 2027, KRX_REGULAR_CALENDAR_2027],
   ['US', 2026, US_REGULAR_CALENDAR_2026], ['US', 2027, US_REGULAR_CALENDAR_2027]
 ]) {
@@ -44,7 +46,7 @@ for (const [market, year, calendar] of [
   const body = legacyCore.match(/var KR_SPECIAL_SESSIONS = \{([^}]+)\}/)?.[1] || '';
   const legacy = Object.fromEntries([...body.matchAll(/'(\d{4}-\d{2}-\d{2})':\s*\[(\d+),\s*(\d+)\]/g)].map((m) => [m[1], [Number(m[2]), Number(m[3])]]));
   const minutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
-  const registry = Object.fromEntries([KRX_REGULAR_CALENDAR_2026, KRX_REGULAR_CALENDAR_2027].flatMap((c) => Object.entries(c.specialSessions)).map(([d, h]) => [d, [minutes(h.open), minutes(h.close)]]));
+  const registry = Object.fromEntries(Object.values(MARKET_CALENDAR_REGISTRY.KRX).flatMap((c) => Object.entries(c.specialSessions)).map(([d, h]) => [d, [minutes(h.open), minutes(h.close)]]));
   check('v58.82 legacy KRX special sessions match the ESM registry', Object.keys(registry).length > 0 && JSON.stringify(legacy) === JSON.stringify(registry));
   const exam = resolveMarketCalendarSession({ market: 'KR', date: '2026-11-19' });
   const examClose = latestCompletedKrSession(Date.parse('2026-11-19T07:15:00Z')); // 16:15 KST: the moved 16:30 close has not happened
@@ -71,6 +73,8 @@ check('P1302/R447/QA-DATA-46 registered 2026 calendar resolves its date without 
 // R447/P1045/P1302 and QA-MARKET-CALENDAR/QA-DATA-46: registered dates are exact,
 // year-scoped, and sourced from the official NYSE/KRX calendar pages.
 const exactHolidayFixtures = [
+  ['NYSE 2025', 'US', US_REGULAR_CALENDAR_2025, ['2025-01-01', '2025-01-09', '2025-01-20', '2025-02-17', '2025-04-18', '2025-05-26', '2025-06-19', '2025-07-04', '2025-09-01', '2025-11-27', '2025-12-25']],
+  ['KRX 2025', 'KR', KRX_REGULAR_CALENDAR_2025, ['2025-01-01', '2025-01-27', '2025-01-28', '2025-01-29', '2025-01-30', '2025-03-03', '2025-05-01', '2025-05-05', '2025-05-06', '2025-06-03', '2025-06-06', '2025-08-15', '2025-10-03', '2025-10-06', '2025-10-07', '2025-10-08', '2025-10-09', '2025-12-25', '2025-12-31']],
   ['NYSE 2027', 'US', US_REGULAR_CALENDAR_2027, ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24']],
   ['KRX 2026', 'KR', KRX_REGULAR_CALENDAR_2026, ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-01', '2026-05-05', '2026-05-25', '2026-06-03', '2026-07-17', '2026-08-17', '2026-09-24', '2026-09-25', '2026-10-05', '2026-10-09', '2026-12-25', '2026-12-31']],
   ['KRX 2027', 'KR', KRX_REGULAR_CALENDAR_2027, ['2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-07-19', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27', '2027-12-31']]

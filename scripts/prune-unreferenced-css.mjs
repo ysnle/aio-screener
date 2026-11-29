@@ -3,17 +3,12 @@
 // requires is not written anywhere in index.html's markup, js/ or src/ — neither whole nor as the prefix of a name
 // built at runtime ('is-' + state, `tile--${tone}`). Selectors made only of elements, attributes and pseudo-classes
 // are kept. Usage: node scripts/prune-unreferenced-css.mjs [--write]
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { repoRoot as root, walkFiles as walk } from './lib/repo-fs.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const write = process.argv.includes('--write');
 const read = (file) => readFileSync(join(root, file), 'utf8');
-const walk = (dir) => readdirSync(join(root, dir)).flatMap((name) => {
-  const file = `${dir}/${name}`;
-  return statSync(join(root, file)).isDirectory() ? walk(file) : [file];
-});
 
 const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
 const html = read('index.html');

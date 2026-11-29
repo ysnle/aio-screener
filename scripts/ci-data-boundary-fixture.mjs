@@ -16,8 +16,9 @@
 // artifactUrl/loadArtifact ids in src/) exists in public-data/ unless the freshness registry marks it blocked
 // (kr-fundamentals.json waits on DART_API_KEY).
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { artifactIdLiterals } from './lib/artifact-id-literals.mjs';
+import { walkFiles } from './lib/repo-fs.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -117,7 +118,7 @@ const urls = Object.values(registry.ARTIFACTS).map((entry) => entry.url);
 check('v59.87 registry urls are unique', new Set(urls).size === urls.length);
 // Every id the code names — registry descriptors and budgets, and each literal artifactUrl/loadArtifact id in src/ — is a
 // published file (the registry lists only budgets, so a typo is caught here instead of at runtime).
-const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${dir}/${entry.name}`) : entry.name.endsWith('.js') ? [`${dir}/${entry.name}`] : []));
+const walk = (dir) => walkFiles(dir, { exts: ['.js'] });
 const named = new Map(Object.keys(registry.ARTIFACTS).map((id) => [id, 'src/data/artifact-registry.js']));
 for (const file of walk('src')) for (const id of artifactIdLiterals(readFileSync(join(root, file), 'utf8'))) if (!named.has(id)) named.set(id, file);
 check('v59.87 the literal id scan finds the screens\' artifacts', ['atlas/foundations.json', 'backtest-history.json', 'knowledge/search-index.json', 'data.json'].every((id) => named.has(id)), [...named.keys()].join(' '));

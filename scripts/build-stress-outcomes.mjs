@@ -6,6 +6,7 @@
 // the previous artifact untouched.
 import { readFile } from 'node:fs/promises';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
+import { fetchDailyBars, positiveCloseRows } from './lib/yahoo-chart.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildStressOutcomes, STRESS_HORIZONS } from '../src/domain/market/signal/stress-outcomes.js';
@@ -13,29 +14,13 @@ import { STRESS_OUTCOMES_SCHEMA, stressOutcomesCurrent, stressOutcomesFingerprin
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'public-data', 'stress-outcomes.json');
-const HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
 const REFRESH_AFTER_MS = 7 * 86400000;
 const PERIOD1 = Date.UTC(1990, 0, 1) / 1000;
 
 async function dailyCloses(symbol) {
   const period2 = Math.floor(Date.now() / 1000);
-  for (const host of HOSTS) {
-    try {
-      const url = `${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&period1=${PERIOD1}&period2=${period2}`;
-      const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!response.ok) continue;
-      const result = (await response.json())?.chart?.result?.[0];
-      const stamps = result?.timestamp;
-      const closes = result?.indicators?.quote?.[0]?.close;
-      if (!Array.isArray(stamps) || !Array.isArray(closes)) continue;
-      const rows = [];
-      for (let i = 0; i < stamps.length; i += 1) {
-        if (Number.isFinite(closes[i]) && closes[i] > 0) rows.push([new Date(stamps[i] * 1000).toISOString().slice(0, 10), closes[i]]);
-      }
-      if (rows.length > 1000) return rows;
-    } catch { /* next host */ }
-  }
-  return [];
+  const read = await fetchDailyBars(symbol, { query: `period1=${PERIOD1}&period2=${period2}`, accept: (bars) => positiveCloseRows(bars).length > 1000 });
+  return read ? positiveCloseRows(read.bars) : [];
 }
 
 /**

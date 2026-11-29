@@ -2,12 +2,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
-const readJson = (relativePath) => JSON.parse(read(relativePath));
 const principles = readJson('public-data/principles/lesson-library.json');
 const atlas = readJson('public-data/atlas/foundation-lessons.json');
 const principlesUi = read('src/ui/pages/principles.js');

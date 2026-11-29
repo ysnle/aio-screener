@@ -1,13 +1,9 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atomicWriteFileSync } from './lib/atomic-write.mjs';
 import { writeJsonIfSemanticallyChangedSync } from './lib/13f-semantic-hash.mjs';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 
 const holdings = readJson('public-data/masters/holdings.json');
 const referenceMaster = readJson('public-data/masters/security-master-reference.json');

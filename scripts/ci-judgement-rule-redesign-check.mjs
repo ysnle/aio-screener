@@ -18,7 +18,7 @@ import * as marketRead from '../src/domain/briefing/market-read.js';
 import * as macroRead from '../src/domain/macro/macro-read.js';
 import * as macroSignals from '../src/domain/macro/macro-signals.js';
 import * as guideModule from '../src/domain/guide/market-guide.js';
-import * as crossroadsModule from '../src/domain/market/regime/macro-crossroads.js';
+import * as crossroadsModule from '../src/domain/scenarios/macro-crossroads.js';
 import { isCloseSessionDate } from '../src/domain/market/session/close-series.js';
 import { buildScreenPacket } from './lib/screen-reading.mjs';
 

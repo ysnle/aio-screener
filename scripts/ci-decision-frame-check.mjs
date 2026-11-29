@@ -22,7 +22,7 @@ const { buildScenarioOutcomes } = await load('scripts/build-scenario-outcomes.mj
 const { buildDecisionFrame, decisionFrameText, decisionFrameContext, branchDecisionFrame } = await load('src/domain/scenarios/decision-frame.js');
 const { depthReached } = await load('src/domain/scenarios/correction-base-rates.js');
 const { currentScenarioOutcomes, scenarioOutcomeFingerprints } = await load('src/domain/scenarios/outcome-fingerprints.js');
-const { buildMacroCrossroads } = await load('src/domain/market/regime/macro-crossroads.js');
+const { buildMacroCrossroads } = await load('src/domain/scenarios/macro-crossroads.js');
 
 // ── producer ──
 {
@@ -69,7 +69,7 @@ const cash = { value: 3.88, date: '2026-11-13', label: 'SOFR' };
   const baselessCost = decisionFrameText(buildDecisionFrame({ record: { n: 12, up: 7, dd5: 2, horizon: 20, p25: -2, p75: 5 } })).wrong.cost;
   check('v60.66 frame: a drawdown count without its base rate is counts only, like the likelihood', /넘게 빠진 경우 12번 중 2번, 평소 비율 없음/.test(baselessCost) && !/\d%\(/.test(baselessCost), baselessCost);
   check('v60.66 frame: the cash line names the rate and its date, never as today\'s', /SOFR 3\.88%, 11\/13 기준/.test(text.opportunity[0]) && !/오늘/.test(text.opportunity[0]), text.opportunity[0]);
-  const { buildMacroCrossroads } = await load('src/domain/market/regime/macro-crossroads.js');
+  const { buildMacroCrossroads } = await load('src/domain/scenarios/macro-crossroads.js');
   const sofrSeries = (stale) => ({ series: { sofr: { stale, observations: [['2026-01-02', 6.3]] } } });
   check('v60.66 frame: a short rate kept from a failed refresh is no cash figure', buildMacroCrossroads({ macroHistory: sofrSeries(true), history: [] }).cash === null && buildMacroCrossroads({ macroHistory: sofrSeries(false), history: [] }).cash?.value === 6.3);
   // Item 2: today's cash over the branch's own window needs no past case.

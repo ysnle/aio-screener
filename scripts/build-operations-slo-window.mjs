@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { fetchJsonWithDeadline } from './lib/http-fetch.mjs';
 
 const repository = process.env.GITHUB_REPOSITORY || 'ysnle/aio-screener';
 const token = process.env.GITHUB_TOKEN || '';
@@ -95,13 +96,9 @@ async function fetchRuns(file) {
   const since = now - 30 * 86400000;
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const url = `https://api.github.com/repos/${repository}/actions/workflows/${file}/runs?branch=main&status=completed&per_page=100&page=${page}&created=%3E%3D${new Date(since).toISOString().slice(0, 10)}`;
-    const response = await fetch(url, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'aio-slo-window', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      signal: AbortSignal.timeout(20000)
-    });
-    if (!response.ok) throw new Error(`${file} runs HTTP ${response.status}`);
+    const body = await githubJson(url, (status) => `${file} runs HTTP ${status}`);
     pagesFetched = page;
-    const pageRuns = (await response.json()).workflow_runs || [];
+    const pageRuns = body.workflow_runs || [];
     for (const run of pageRuns) {
       if (run.status !== 'completed') { excluded.nonCompleted += 1; continue; }
       const time = Date.parse(run.created_at);
@@ -114,10 +111,8 @@ async function fetchRuns(file) {
   return { runs, pagesFetched, maxPages: MAX_PAGES, paginationComplete, truncated: !paginationComplete, excluded };
 }
 
-async function githubJson(url) {
-  const response = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'aio-slo-window', ...(token ? { authorization: `Bearer ${token}` } : {}) }, signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
+function githubJson(url, statusMessage = null) {
+  return fetchJsonWithDeadline(url, { timeoutMs: 20000, statusMessage, init: { headers: { accept: 'application/vnd.github+json', 'user-agent': 'aio-slo-window', ...(token ? { authorization: `Bearer ${token}` } : {}) } } });
 }
 
 // F30: cadence segments for the window from the workflow file's commits (the shallow watchdog checkout has no history).
@@ -142,13 +137,8 @@ async function fetchAlertIssues() {
   let pagesFetched = 0;
   let paginationComplete = false;
   for (let page = 1; page <= 3; page += 1) {
-    const response = await fetch(`https://api.github.com/repos/${repository}/issues?state=all&labels=aio-operations-alert&per_page=100&page=${page}`, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'aio-slo-window', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      signal: AbortSignal.timeout(20000)
-    });
-    if (!response.ok) throw new Error(`operations alert issues HTTP ${response.status}`);
+    const rawIssues = await githubJson(`https://api.github.com/repos/${repository}/issues?state=all&labels=aio-operations-alert&per_page=100&page=${page}`, (status) => `operations alert issues HTTP ${status}`);
     pagesFetched = page;
-    const rawIssues = await response.json();
     const pageIssues = rawIssues.filter((issue) => !issue.pull_request);
     issues.push(...pageIssues);
     if (rawIssues.length < 100) { paginationComplete = true; break; }

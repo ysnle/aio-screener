@@ -56,7 +56,7 @@ AIO's own rule; astryx's theme-tokens INV7 is about generated projections, not c
 One definition in the `index.html` `:root, body` block; `body.dark-theme` restates only the roles whose Radix step
 differs (body, card, overlay, ink, status text, direction). Declaring on `body` too matters: a `var()` inside a custom
 property resolves where it is declared, so the roles re-resolve against the dark Radix scale on body.
-Consumers name the role (v60.07, `node scripts/codemod-color-roles.mjs`): 3,590 uses of old aliases were rewritten and 39 alias definitions removed. The aliases still defined (`--text-primary/-secondary/-muted/-dim`, `--border`, `--border-subtle`, `--bg-surface`, `--data-green/amber/red`, `--dir-up/down`, `--accent`, `--data-cyan/purple`, `--green`, `--red`) are read by name in scripts or tests; new code uses the role.
+Consumers name the role (v60.07, a one-off codemod since removed; see git history): 3,590 uses of old aliases were rewritten and 39 alias definitions removed. The aliases still defined (`--text-primary/-secondary/-muted/-dim`, `--border`, `--border-subtle`, `--bg-surface`, `--data-green/amber/red`, `--dir-up/down`, `--accent`, `--data-cyan/purple`, `--green`, `--red`) are read by name in scripts or tests; new code uses the role.
 | Role | Light → dark | Old names (aliases) |
 |---|---|---|
 | `--color-background-body` / `-surface` / `-card` / `-emphasized` | gold-2 / gold-2 / gold-1 / gold-3 → gold-1 / gold-2 / gold-2 / gold-3 | `--bg-base`, `--bg-surface`, `--bg-card`, `--bg-input`, `--bg-elevated` |
