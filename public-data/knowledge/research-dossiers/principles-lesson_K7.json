@@ -18,17 +18,10 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "MP-OECD-IND",
-      "url": "https://www.oecd.org/industry/",
+      "sourceId": "SRC-OECD-SUPPLY-CHAIN-2025",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/oecd-supply-chain-resilience-review_9930d256/94e3a8ea-en.pdf",
       "publisher": "OECD",
-      "title": "Industry and business",
-      "sourceTier": null
-    },
-    {
-      "sourceId": "MP-SEC",
-      "url": "https://www.investor.gov/introduction-investing",
-      "publisher": "SEC Investor.gov",
-      "title": "Investing basics and disclosures",
+      "title": "OECD Supply Chain Resilience Review (2025)",
       "sourceTier": null
     },
     {
@@ -36,6 +29,27 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
       "publisher": "U.S. Securities and Exchange Commission / Alphabet",
       "title": "Alphabet 2025 Form 10-K filing",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-ARXIV-TRANSFORMER-2017",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "publisher": "arXiv / Vaswani et al.",
+      "title": "Attention Is All You Need",
+      "sourceTier": "ACADEMIC_TEXTBOOK_STANDARD"
+    },
+    {
+      "sourceId": "WEB-NIST-AI-RMF-2023",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
+      "publisher": "NIST",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-NIST-AI-RMF-CORE-2023",
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "publisher": "NIST AI Resource Center",
+      "title": "AI RMF Core: Govern, Map, Measure, Manage",
       "sourceTier": "PRIMARY_OFFICIAL"
     }
   ],
@@ -48,11 +62,39 @@
       "sourceTier": "PRIMARY_OFFICIAL",
       "directness": "DIRECT",
       "selectionReason": "dated fact attached to the structured lesson article; directness remains limited to the stated scope"
+    },
+    {
+      "sourceId": "WEB-ARXIV-TRANSFORMER-2017",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "publisher": "arXiv / Vaswani et al.",
+      "title": "Attention Is All You Need",
+      "sourceTier": "ACADEMIC_TEXTBOOK_STANDARD",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-NIST-AI-RMF-2023",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
+      "publisher": "NIST",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-NIST-AI-RMF-CORE-2023",
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "publisher": "NIST AI Resource Center",
+      "title": "AI RMF Core: Govern, Map, Measure, Manage",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
     }
   ],
   "rejectedSources": [],
   "sourceTiers": [
-    "PRIMARY_OFFICIAL"
+    "PRIMARY_OFFICIAL",
+    "ACADEMIC_TEXTBOOK_STANDARD"
   ],
   "claimCoverage": [
     {
@@ -62,7 +104,9 @@
     }
   ],
   "researchFactIds": [
-    "fact:sec:capex-depreciation"
+    "fact:sec:capex-depreciation",
+    "fact:sia:semiconductor-value-chain",
+    "fact:nist:supply-chain-risk"
   ],
   "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
   "disagreement": "Not assessed until independent source comparison is complete.",

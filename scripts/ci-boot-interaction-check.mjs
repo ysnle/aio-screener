@@ -98,15 +98,16 @@ async function verifyScenarioView(page) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await map.waitFor({ state: 'visible' });
   const direct = await view();
-  await page.goto(`${baseUrl}#macro`, { waitUntil: 'domcontentloaded' });
+  // v60.71: each factor row is the head of its 매크로 chapter (주제별), one topic shown at a time.
+  await page.goto(`${baseUrl}#macro?view=topics`, { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  const branchLink = page.locator('#page-macro #macro-axes .macro-axis-branch').first();
+  const branchLink = page.locator('#page-macro #macro-chapters .macro-axis-branch').first();
   await branchLink.waitFor({ state: 'attached' });
   const macroOwnsMap = await page.locator('#page-macro #macro-crossroads').count();
   const unvisited = (await map.count()) === 0;
   if (!(await branchLink.isVisible())) {
-    const summary = branchLink.locator('xpath=ancestor::details[1]/summary');
-    await summary.click();
+    const topic = await branchLink.evaluate((node) => node.closest('.mx-ch')?.dataset.chapter || '');
+    await page.locator(`#macro-chapters [role="tab"][data-chapter="${topic}"]`).click();
   }
   const branchName = (await branchLink.textContent()).trim();
   await branchLink.click();

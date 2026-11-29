@@ -13,6 +13,6 @@ export function formatSecResearchEvidence(record, now = Date.now()) {
     `종목: ${report.symbol || '미확인'} · 기간: ${report.periodType || '미확인'} · 관측: ${report.observedAt || '미확인'} · 공시: ${report.filedAt || '미확인'}`,
     `출처: ${report.source} · ${report.filingUrl || '공시 링크 없음'}`,
     ...lines,
-    '연간 공시 수치는 TTM·실시간 지표가 아니다. 위에 없는 항목(현금흐름·세그먼트·추정치 등)은 미제공이며 0으로 간주하거나 추정하지 않는다.'
+    '연간 공시 수치는 TTM·실시간 지표가 아니다. 위에 없는 항목(세그먼트·추정치 등)은 미제공이며 0으로 간주하거나 추정하지 않는다. 현금흐름은 이 답에 "현금 사슬" 줄이 있을 때 그 줄의 값만 쓴다.'
   ].join('\n') + '\n';
 }

@@ -14,6 +14,7 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { el } from './dom.js';
 import { reboundTrackBlock } from './rebound-track.js';
+import { REBOUND_TRACK_WORDS } from '../../domain/market/story/rebound-track.js';
 import { askRow } from './ask-row.js';
 import { foldSummary, markFold } from './indicator-face.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
@@ -22,6 +23,9 @@ import { afterHoursRegularMoves, interpretationStore, latestMarketInterpretation
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { KOREA_BIG_MOVE_PCT } from '../../domain/market/korea/korea-session-link.js';
+import { causeBoard, CAUSE_EVENT_KINDS } from '../../domain/market/day/day-cause.js';
+import { oneSessionDay } from '../../domain/market/day/one-session.js';
+import { causeBoardBlock } from './cause-board.js';
 
 function ensure(root, artifact, rerender) {
   refreshSharedArtifact(root, artifact).then(({ changed } = {}) => { if (changed) rerender(); }).catch(() => {});
@@ -260,8 +264,15 @@ export function renderHomeOpening({ documentRef: doc, root, interpretation, regi
   const host = doc?.getElementById('home-hero-desc');
   if (!host || !regime?.available) return;
   const opening = readMarketOpening(root, interpretation, () => renderHomeOpening({ documentRef: doc, root, interpretation, regime }));
-  // 오늘 says the other markets in one sentence and leaves the rebound tracker to 시장 상태.
-  if (!paintOpening(doc, host, opening, null, { summary: true })) host.textContent = regime.heroLine || '';
+  // 오늘 says the other markets in one sentence and leaves the rebound tracker to 시장 상태. Under the session line the
+  // cause board stands where the catalysts line does on 시장 상태: the attributed events (a release beside its yields, the
+  // catalysts), then the held and excluded ones; where the move sat is the session read's own lines below.
+  const sessionDay = oneSessionDay(root?.[MARKET_DAY.key] || null, root?._aioHistory);
+  const board = opening?.available ? causeBoardBlock(doc, causeBoard(sessionDay, opening.asOf, { kinds: CAUSE_EVENT_KINDS })) : null;
+  const face = board && opening ? { ...opening, lines: opening.lines.filter((line) => line.id !== 'catalysts') } : opening;
+  if (!paintOpening(doc, host, face, null, { summary: true })) { host.textContent = regime.heroLine || ''; return; }
+  const sessionLine = board ? host.querySelector(':scope > [data-part="session"]') : null;
+  if (board) (sessionLine ? sessionLine.after(board) : host.prepend(board));
 }
 
 function openingFolds(doc, opening) {
@@ -312,13 +323,24 @@ export function renderSignalOpening({ documentRef: doc, root, interpretation, on
   }
 }
 
-/** 기술적 분석 › 시장 지수: the rebound tracker 시장 상태 owns, under the index cards; hidden without a rebound. */
-export function renderReboundTrack({ documentRef: doc, root, host }) {
+/**
+ * 기술적 분석 › 시장 지수: one line for the rebound tracker 시장 상태 owns (its head and state word) and a link there; the
+ * card's own 10-day-line bounce is a note of its 자리 line. Hidden without a rebound.
+ */
+export function renderReboundLink({ documentRef: doc, root, host }) {
   if (!host) return;
-  const opening = readMarketOpening(root, null, () => renderReboundTrack({ documentRef: doc, root, host }));
-  const block = opening?.available ? reboundTrackBlock(doc, opening.track) : null;
-  host.hidden = !block;
-  host.replaceChildren(...(block ? [block] : []));
+  const opening = readMarketOpening(root, null, () => renderReboundLink({ documentRef: doc, root, host }));
+  const track = opening?.available && opening.track?.rows?.length ? opening.track : null;
+  host.hidden = !track;
+  if (!track) { host.replaceChildren(); return; }
+  const link = el(doc, 'button', '시장 상태에서 보기', 'flow-next-link');
+  link.type = 'button';
+  link.dataset.action = 'showPage';
+  link.dataset.arg = 'signal';
+  const line = el(doc, 'p', null, 'charts-rebound__line');
+  line.dataset.state = track.state;
+  line.append(el(doc, 'b', REBOUND_TRACK_WORDS.title), doc.createTextNode(` — ${track.head.text} ${track.word} `), link);
+  host.replaceChildren(line);
 }
 
 /**

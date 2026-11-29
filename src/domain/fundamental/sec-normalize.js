@@ -3,7 +3,7 @@
 // re-exports them). Pure: companyfacts/submissions JSON in, one annual record out; no I/O.
 import { finiteFact, sameFiscalPeriod, isPriorAnnualPeriod, isQuarterSpan, FUNDAMENTAL_MAX_PERIOD_AGE_DAYS } from './period.js';
 import { reconcileSecRevenueShares, bestRevenueRowsByPeriod, shareGapDays, SEC_SHARES_MAX_GAP_DAYS, SEC_MARGIN_HOLD_ABOVE_PCT, FOREIGN_ORDINARY_SHARE_FORMS, SEC_PRIMARY_REVENUE_CONCEPTS, SEC_FALLBACK_REVENUE_CONCEPTS, SEC_BANK_NET_REVENUE_CONCEPT, SEC_IFRS_PRIMARY_REVENUE_CONCEPTS, SEC_IFRS_FALLBACK_REVENUE_CONCEPTS } from './sec-report.js';
-import { reconcileSecEarningsBasis, SEC_COMMON_INCOME_CONCEPT, SEC_RD_CONCEPTS, SEC_CAPITAL_CONCEPTS, SEC_IFRS_CAPITAL_CONCEPTS, SEC_TOTAL_DEBT_DERIVED_CONCEPT, SEC_DEBT_AND_LEASE_DERIVED_CONCEPT } from './sec-earnings.js';
+import { reconcileSecEarningsBasis, SEC_COMMON_INCOME_CONCEPT, SEC_RD_CONCEPTS, SEC_CAPITAL_CONCEPTS, SEC_COMMITMENT_CONCEPTS, SEC_COMMITMENT_BALANCES, SEC_IFRS_CAPITAL_CONCEPTS, SEC_TOTAL_DEBT_DERIVED_CONCEPT, SEC_DEBT_AND_LEASE_DERIVED_CONCEPT } from './sec-earnings.js';
 import { reconcileSecValuationBasis } from './sec-valuation-basis.js';
 export { SEC_RD_CONCEPTS };
 
@@ -101,7 +101,9 @@ const BASIS_CONCEPTS = Object.freeze({
     inventory: ['InventoryNet'],
     receivables: ['AccountsReceivableNetCurrent'],
     // Preferred stock carried inside stockholders' equity (banks: JPM, BAC); common equity is the P/B denominator.
-    preferredEquity: ['PreferredStockValue', 'PreferredStockValueOutstanding']
+    preferredEquity: ['PreferredStockValue', 'PreferredStockValueOutstanding'],
+    // The commitment layer (sec-earnings SEC_COMMITMENT_CONCEPTS): RPO, interest expense, goodwill, D&A.
+    ...SEC_COMMITMENT_CONCEPTS
   },
   // Parent-attributable profit and equity first (the ROE pair), the group totals only when the parent line is absent.
   'ifrs-full': {
@@ -260,9 +262,10 @@ const REPORT_RECENCY_MAX_DAYS = FUNDAMENTAL_MAX_PERIOD_AGE_DAYS;
 // v59.70 (2026-11-04, X bookmarks #8): quarter-end inventory and receivables from 10-Q/10-K balance sheets.
 // Quarterly operating income (one-off earnings check) and noncurrent + current long-term debt; quarter rows
 // are one per concept and period (twelve quarters) and 12/16-week fiscal quarters are read.
+// 2026-11-29: the commitment layer — remaining performance obligations, interest expense, goodwill, D&A (US-GAAP).
 // The fiscal year anchors on the newest annual period end across revenue and net income, and a full-year
 // revenue tagged on a quarter span is annual, never a quarter row.
-export const SEC_NORMALIZER_VERSION = 'sec-normalizer.2026-11-18';
+export const SEC_NORMALIZER_VERSION = 'sec-normalizer.2026-11-29';
 
 // The earliest instant a single operand could have been known: its accession acceptance time
 // when available, otherwise the filing date (which is a date, not an intraday time).
@@ -439,6 +442,10 @@ function buildPointInTimeFacts(companyFacts, submissions, basis = US_GAAP_BASIS)
   // Earnings available to common stockholders (net income less preferred dividends and
   // participating-securities allocations), annual and quarterly, for the P/E numerator; US-GAAP only.
   const commonRows = basis.taxonomy === 'us-gaap' ? amountRows([SEC_COMMON_INCOME_CONCEPT]) : [];
+  // The commitment layer, US-GAAP only, written even when empty (empty = not reported, absent = not collected): the two
+  // balances at fiscal year-end, the two durations over the fiscal year. Twelve rows cover the latest ~4 years.
+  const commitmentObservations = basis.taxonomy === 'us-gaap' ? Object.fromEntries(Object.keys(SEC_COMMITMENT_CONCEPTS).map((field) => [field,
+    compactPitRows(amountRows(concepts[field] || []).filter(SEC_COMMITMENT_BALANCES.includes(field) ? yearEnd : annualFy), field, acceptedMap, 12)])) : {};
   // v59.70 (X bookmarks #8): quarter-end balances from every periodic filing (10-Q and 10-K), written even when empty.
   const quarterEnd = (row) => /^(10-Q|10-K|20-F|40-F)(\/A)?$/.test(row.form || '') && !row.start;
   const observations = {
@@ -452,6 +459,7 @@ function buildPointInTimeFacts(companyFacts, submissions, basis = US_GAAP_BASIS)
     totalAssets: compactPitRows(assetRows, 'totalAssets', acceptedMap, 24),
     researchAndDevelopment: compactPitRows(rdRows, 'researchAndDevelopment', acceptedMap, 30),
     ...capitalObservations,
+    ...commitmentObservations,
     revenueQ: compactPitRows(revenueQRows, 'revenueQ', acceptedMap, QUARTER_ROW_CAP),
     netIncomeQ: compactPitRows(incomeQRows, 'netIncomeQ', acceptedMap, QUARTER_ROW_CAP),
     // Quarterly operating income: the one-off earnings check compares a quarter's net income with it.

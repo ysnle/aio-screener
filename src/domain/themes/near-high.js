@@ -41,7 +41,8 @@ export function memberShare(rows, field, test) {
 // Both ends of the 52-week range on one denominator (members with a 52-week closing high). Near the high = within
 // NEAR_HIGH_PCT of the closing high; near the low = within NEAR_HIGH_PCT above the 52-week low (the producer's low is
 // the intraday low). A member near both (a range narrower than 10%) counts only on the high side, so the sets never overlap.
-function extremesOf(rows) {
+// `rows` may hold nulls (a listed member off the session): listed, not measured.
+export function extremesOf(rows) {
   const high = (row) => readRowNumber(row, 'pctFromCloseHigh52w', 'calculation');
   const measured = rows.filter((row) => row && high(row) != null);
   const near = measured.filter((row) => high(row) >= -NEAR_HIGH_PCT).length;

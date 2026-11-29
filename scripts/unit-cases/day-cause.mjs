@@ -95,6 +95,27 @@ export default async function run({ load, fail }) {
   if (!caught.includes('h-fed') || !caught.includes('h-curbs')) fail(`v60.70 the plain reports stay on the catalyst line, got ${caught.join()}`);
   const hidden = unattributedHeadlines(explainDay);
   if (!hidden.has('h-why') || hidden.has('h-fed')) fail('v60.70 an explainer is never a move\'s face report; a plain report can be');
+
+  // 8. The board 오늘 shows under the session line: the attributed causes, the first of each kind before a second of any
+  //    (what happened, then where the move sat), and the held/excluded ones with their words; a minor headline is not named.
+  const { causeBoard, causeBoardFactLines, pullCandidates, CAUSE_EVENT_KINDS } = await load('src/domain/market/day/day-cause.js');
+  const boardDay = ledger({ extra: [...heads, head('h-minor', 'Chip stocks slip', ['ai-semis'], { rank: 'minor', materiality: 90 })], links: [...links, toSpx('h-minor')] });
+  const board = causeBoard(boardDay, D);
+  if (board.attributed.map((row) => row.id).join() !== `h-plain,sector:Technology,stock:NVDA:${D}`) fail(`v60.71 cause board attributed: ${board.attributed.map((row) => row.id).join()}`);
+  if (board.setAside.map((row) => `${row.id}:${row.result}:${row.reason}`).join() !== 'release:cpi:held:rates-against,h-cpi:held:release-held,h-oil-up:excluded:two-way')
+    fail(`v60.71 cause board set aside: ${board.setAside.map((row) => `${row.id}:${row.reason}`).join()}`);
+  if ([...board.attributed, ...board.setAside].some((row) => row.id === 'h-minor')) fail('v60.71 a minor headline is not on the board (the catalyst grade)');
+  const quiet = causeBoard(explainDay, D, { kinds: CAUSE_EVENT_KINDS });
+  if (quiet.setAside.some((row) => row.reason === 'explainer') || quiet.attributed.some((row) => !['release', 'headline'].includes(row.kind)) || !quiet.attributed.length)
+    fail(`v60.71 the event board names no explainer and no where-kind: ${JSON.stringify(quiet.attributed.map((row) => row.id))} / ${JSON.stringify(quiet.setAside.map((row) => row.id))}`);
+  const facts = causeBoardFactLines(board);
+  // A pull prints its size beside the stock's or sector's own signed move, so a down day reads as down.
+  if (facts.length !== 6 || facts[0] !== '원인 판정(귀속·보도): 10/14 “제목 h-plain”' || facts[1] !== '원인 판정(귀속·지수 기여): 10/14 기술 -2.7%(기여 0.9%p)'
+    || facts[2] !== '원인 판정(귀속·지수 기여): 10/14 NVDA -3.0%(기여 0.22%p)' || !/^원인 판정\(보류·금리 반대\): 10\/14 CPI .*, 다른 후보 기술 -2\.7%\(기여 0\.9%p\)$/.test(facts[3]))
+    fail(`v60.71 cause board fact lines: ${JSON.stringify(facts)}`);
+  // The one pull rule (the KOSPI reads it too): the index's way, at least 5bp, the largest three.
+  const pulls = pullCandidates([{ id: 'a', sym: 'A', bp: -30 }, { id: 'b', sym: 'B', bp: -4.9 }, { id: 'c', sym: 'C', bp: 12 }, { id: 'd', sym: 'D', bp: -6 }, { id: 'e', sym: 'E', bp: -8 }, { id: 'f', sym: 'F', bp: -5 }], { asOf: D, way: -1, index: '코스피' });
+  if (pulls.map((row) => row.id).join() !== 'a,e,d' || pulls.some((row) => row.kind !== 'stock' || row.index !== '코스피')) fail(`v60.71 one pull rule: ${pulls.map((row) => row.id).join()}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -25,21 +25,23 @@ export default async function run({ load, fail }) {
   });
   const fred = (spec) => ({ schemaVersion: 'macro-history.v1', series: Object.fromEntries(Object.entries(spec).map(([key, [a, b]]) => [key, { observations: days.map((date, i) => [date, at(a, b, i)]) }])) });
   const { crossAssetVerdicts, eventRateResponse } = await load('src/domain/macro/cross-asset-relations.js');
-  const { buildCrossAssetRelations } = await load('src/domain/macro/cross-asset-breaks.js');
+  const { buildCrossAssetRelations, crossAssetTypes, relationFactLines } = await load('src/domain/macro/cross-asset-breaks.js');
+  // The named shapes are rows of the one list (cross-asset-breaks.js), by id.
+  const types = (h, mh, options) => Object.fromEntries(crossAssetTypes(h, mh, options).map((row) => [row.id, row]));
 
   // Stocks, gold, long bonds down and only the dollar up: the real-yield leg decides cash dash vs real-rate market.
   const dash = { spx: [100, 95], gold: [100, 95], tlt: [100, 97], dxy: [100, 102], tnx: [4, 4.2] };
-  ok(crossAssetVerdicts(history(dash), fred({ realYield10: [2, 2.02] })).cashOrRealRate.state === 'cash-dash', 'bundle with the real yield +2bp is the cash dash');
-  ok(crossAssetVerdicts(history(dash), fred({ realYield10: [2, 2.2] })).cashOrRealRate.state === 'real-rate', 'bundle with the real yield +20bp (rate line) is the real-rate market');
-  ok(crossAssetVerdicts(history({ ...dash, gold: [100, 103] }), fred({ realYield10: [2, 2.02] })).cashOrRealRate.state === null, 'gold rising with rates is not the cash dash');
-  const noReal = crossAssetVerdicts(history(dash), null).cashOrRealRate;
+  ok(types(history(dash), fred({ realYield10: [2, 2.02] }))['cash-or-real-rate'].state === 'cash-dash', 'bundle with the real yield +2bp is the cash dash');
+  ok(types(history(dash), fred({ realYield10: [2, 2.2] }))['cash-or-real-rate'].state === 'real-rate', 'bundle with the real yield +20bp (rate line) is the real-rate market');
+  ok(types(history({ ...dash, gold: [100, 103] }), fred({ realYield10: [2, 2.02] }))['cash-or-real-rate'].state === null, 'gold rising with rates is not the cash dash');
+  const noReal = types(history(dash), null)['cash-or-real-rate'];
   ok(noReal.bundle === true && noReal.state === null, 'without the real yield the bundle is named, the verdict is not');
   // The pair is a verdict with its legs; which shock it was is cashOrRealRate's.
   const pair = buildCrossAssetRelations(history(dash)).breaks.find((item) => item.id === 'stocks-bonds-down');
   ok(pair && pair.label === '주식·장기채 동반 하락' && pair.legs.spx && pair.legs.tlt && !('text' in pair), 'v60.70 stocks-bonds-down is a fixed state word with the S&P 500 and TLT legs');
 
   // Rates × dollar.
-  const rd = (tnx, dxy) => crossAssetVerdicts(history({ spx: [100, 100], tnx, dxy }), null).ratesDollar.state;
+  const rd = (tnx, dxy) => types(history({ spx: [100, 100], tnx, dxy }), null)['rates-dollar'].state;
   ok(rd([4, 4.2], [100, 98]) === 'trust-loss', 'yields up + dollar down = trust loss');
   ok(rd([4.2, 4], [100, 98]) === 'joint-rally', 'yields down + dollar down = joint rally');
   ok(rd([4, 4.2], [100, 102]) === null, 'a dollar-up cell carries no named shape');
@@ -51,6 +53,17 @@ export default async function run({ load, fail }) {
   ok(fall({ rut: [100, 102], rsp: [100, 102], vix: [15, 14] }, [3, 3.1]) === 'easing', 'small caps and equal weight up, VIX lower = easing');
   ok(fall({}, [3, 3.1]) === 'mixed', 'no leg passes: not split');
   ok(crossAssetVerdicts(history({ spx: [100, 100], tnx: [4, 4.05] }), null).rateFall.state === null, 'a 5bp move is not a fall');
+  // Whether the fall is a good one: the index's 4-week revisions tilting down make an easing-shaped fall an earnings cut.
+  const cutDown = { tilt: 'down', breadth: -0.3, asOf: days.at(-1) };
+  const easingSpec = { spx: [100, 100], tnx: [4.2, 4], rut: [100, 102], rsp: [100, 102], vix: [15, 14] };
+  const withCut = crossAssetVerdicts(history(easingSpec), fred({ hyOas: [3, 3.1] }), { earnings: cutDown }).rateFall;
+  ok(withCut.state === 'earnings-cut' && withCut.label === '이익 하향 동반형' && Math.round(withCut.legs.revisions.value) === -30, 'v60.71 a 10-year fall with index revisions tilting down is the earnings-cut fall, the revisions a leg');
+  ok(crossAssetVerdicts(history(easingSpec), fred({ hyOas: [3, 3.25] }), { earnings: cutDown }).rateFall.state === 'haven', 'v60.71 HY widening still decides first (haven before earnings cut)');
+  ok(crossAssetVerdicts(history(easingSpec), fred({ hyOas: [3, 3.1] }), { earnings: { tilt: 'up', breadth: 0.2, asOf: days.at(-1) } }).rateFall.state === 'easing', 'v60.71 revisions tilting up keep the easing fall');
+  // One list: the named shapes join the AI lines only when the caller hands macro-history; the screen's callers do.
+  const listed = buildCrossAssetRelations(history(easingSpec), { macroHistory: fred({ hyOas: [3, 3.25] }) });
+  ok(listed.types.length === 4 && relationFactLines(listed).some((line) => line.startsWith('금리 하락의 종류: 피난형')), 'v60.71 the list carries the four named shapes and the AI lines name the met one');
+  ok(buildCrossAssetRelations(history(easingSpec)).types.length === 0, 'v60.71 without macro-history the list keeps only the breaks (existing AI callers unchanged)');
 
   // Yen crosses: products of two closes on one date; a leg missing on the USD/JPY close date is missing.
   const yen = (spec, opts) => crossAssetVerdicts(history({ spx: [100, 100], tnx: [4, 4], usdjpy: [150, 144], ...spec }, opts), null).yen;

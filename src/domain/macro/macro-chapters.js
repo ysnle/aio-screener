@@ -11,7 +11,7 @@ import { rateDifferential, sessionPointBack, wonMoveSentence } from './rates-fx.
 import { RULES } from '../rules/thresholds.js';
 import { withTopicParticle } from '../content/korean-particle.js';
 import { oasDelta20Bp, oilCheckOf } from '../briefing/market-read.js';
-import { creditJudgement, creditReading, creditFlip, cccTailLine, creditContagion } from '../briefing/credit-reading.js';
+import { creditJudgement, creditReading, creditFlip, creditContagion } from '../briefing/credit-reading.js';
 import { dollarRiseBurden } from '../briefing/market-read.js';
 import { coreInflationRead, monthChangeAt, monthIndex, monthOverMonth, policyLean, yoySeries } from './macro-read.js';
 import { changeOverDays, MACRO_SIGNAL_RULES } from './macro-signals.js';
@@ -22,11 +22,13 @@ import { ANCHOR_RULES, expectationsAnchor } from './expectations-anchor.js';
 import { policyCycle } from './macro-signals.js';
 import { fedTargetRange } from './fed-target-range.js';
 import { crossAssetVerdicts } from './cross-asset-relations.js';
+import { crossAssetLegsText } from './cross-asset-breaks.js';
 import { formatKstWhen, releaseAtMs } from '../briefing/schedule.js';
 import { volatilityChapter } from './volatility.js';
 import { closeMoveGrade } from '../market/session/move-size.js';
 import { AXIS_LABELS } from '../market/interpretation/concepts.js';
 import { shortDate } from '../content/date-labels.js';
+import { shownVerdicts, verdict, verdictWords, waitingRows } from '../shared/verdict.js';
 
 // The shared signedText, so a 20-session +0.04% prints 0.0%, never '+0.0%'.
 const signed = (value, digits = 2, unit = '%') => signedText(value, digits, unit);
@@ -119,7 +121,8 @@ function inflation(macroHistory, events) {
     ...(anchor.oneYear ? [['미시간 1년 기대인플레', `${anchor.oneYear.value.toFixed(1)}% (${monthName(anchor.oneYear.date)})`]] : [])];
   return {
     id: 'inflation', title: `${AXIS_LABELS.inflation} — PCE · CPI`, question: hiking ? '연준의 추가 인상과 동결 사이' : '연준의 금리 인하 여지',
-    verdicts: [{ id: 'expectations', name: '기대인플레', label: anchor.label, tone: anchor.state === 'watch' ? 'warn' : anchor.state === 'anchored' ? 'good' : 'neutral' }],
+    verdicts: [verdict({ id: 'expectations', name: '기대인플레', label: anchor.label, tone: anchor.state === 'watch' ? 'warn' : anchor.state === 'anchored' ? 'good' : 'neutral',
+      known: anchor.state !== 'unknown', waiting: anchor.markets.length ? '미시간 5~10년 기대인플레 자료 없음' : '시장 기대인플레 자료 없음' })],
     viz: { caption: '근원 PCE 전월비 (%)', unit: '%', points: mom.map((row, index) => ({ x: monthName(row.date), value: row.value, hot: index === mom.length - 1 })) },
     now: `${monthName(last.date)} 근원 PCE ${signed(last.value)} · 3개월 연율 ${three.toFixed(1)}% · 전년비 ${yoy.toFixed(1)}%`,
     mean: `${turn}. ${hot}.${service}`,
@@ -164,7 +167,7 @@ function labor(macroHistory, events) {
   const stageTone = ladder.stage >= 5 ? 'warn' : ladder.stage === 0 && ladder.known ? 'good' : 'neutral';
   return {
     id: 'labor', title: '고용 — 둔화 단계', question: '노동 둔화가 어느 단계에 와 있는지',
-    verdicts: [{ id: 'labor-stage', name: '노동', label: ladder.label, tone: stageTone },
+    verdicts: [verdict({ id: 'labor-stage', name: '노동', label: ladder.label, tone: stageTone, known: ladder.known > 0, waiting: '둔화 단계 계열 자료 없음' }),
       split ? { id: 'unemployment-split', name: `${monthName(split.date)} 실업률`, label: split.label, tone: ['loss', 'exit'].includes(split.kind) ? 'warn' : 'neutral' } : null].filter(Boolean),
     ladder: { stage: ladder.stage, rungs: ladder.rungs.map(({ id, short, label, met }) => ({ id, short, label, met })) },
     // The split of the latest unemployment-rate change when both legs are published; the payroll months otherwise.
@@ -187,7 +190,9 @@ function labor(macroHistory, events) {
 const REAL_RETAIL_FLAT_PCT = 0.2;
 const splitThrough = (macroHistory) => ['dgs10', 'realYield10', 'breakeven10'].map((id) => series(macroHistory, id).at(-1)?.date || '').sort()[0] || null;
 
-function rates(macroHistory, events, history = []) {
+// Whether a fall in the 10-year is a good one: the rate-fall verdict with its credit and earnings legs (rateFallKind).
+const RATE_FALL_TONE = Object.freeze({ haven: 'warn', 'earnings-cut': 'warn', 'growth-scare': 'warn', easing: 'good', mixed: 'neutral' });
+function rates(macroHistory, events, history = [], earnings = null) {
   // The line names the FRED legs' span, so 4.98% (10/29) beside the market 4.93% (10/30) reads.
   const through = splitThrough(macroHistory);
   const ten = macroChange(macroHistory, 'dgs10', through); const real = macroChange(macroHistory, 'realYield10', through);
@@ -204,9 +209,9 @@ function rates(macroHistory, events, history = []) {
   const kind = Math.abs(moved) < 10 ? (ratesLegsOffset(real, be) ? 'offset' : 'flat')
     : Math.abs(ten.bp) < 10 || Math.sign(ten.bp) !== Math.sign(moved) ? 'undivided'
       : share >= 0.6 ? (moved < 0 ? 'growth' : 'tight') : be.bp / ten.bp >= 0.6 ? (moved < 0 ? 'relief' : 'fear') : 'mixed';
-  // Which kind of real-yield-led fall (피난·성장 우려·완화) is the one cross-asset verdict, cut on the rate split's date.
-  const spxThrough = [ten.date, closeBasis(history)].filter(Boolean).sort()[0] || null;
-  const fall = crossAssetVerdicts(history, macroHistory, { through: spxThrough }).rateFall;
+  // Which kind of fall (피난·이익 하향·성장 우려·완화) is the one cross-asset verdict.
+  // On the close basis the 자산군 block and the 10-year head read, so the chip never names a fall the block does not.
+  const fall = crossAssetVerdicts(history, macroHistory, { through: closeBasis(history), earnings }).rateFall;
   const growthRead = fall.state && fall.state !== 'mixed' ? `하락이 거의 실질금리에서 나왔습니다 · ${fall.label}`
     : '하락이 거의 실질금리에서 나왔습니다. 성장 걱정인지 긴축 기대 후퇴인지는 아직 가르지 않습니다.';
   const offsetRead = `10년 금리는 거의 그대로지만 속은 움직였습니다 — 실질금리 ${bp(real.bp)}를 기대인플레 ${bp(be.bp)}가 상쇄했습니다. ${real.bp > 0
@@ -235,6 +240,9 @@ function rates(macroHistory, events, history = []) {
   const points = [['10년', market ? market.bp : ten.bp], ['실질', real.bp], ['기대인플레', be.bp], term ? [termLabel, term.bp] : null, two ? ['2년', two.bp] : null].filter(Boolean);
   return {
     id: 'rates', title: `${AXIS_LABELS.rates} — 움직인 이유`, question: '금리 변화의 원인, 물가와 성장 걱정',
+    verdicts: fall.state ? [{ id: 'rate-fall', name: '금리 하락의 종류', label: fall.label, tone: RATE_FALL_TONE[fall.state] || 'neutral' }] : [],
+    // How rates moved against the other assets is the 금리와 환율 › 자산군 block; the chapter links there in one line.
+    relations: { page: 'fxbond', view: 'assets', label: '자산 간 관계 — 금리와 환율 › 자산군' },
     viz: { caption: '20거래일 변화 (bp)', unit: 'bp', points: points.map(([x, value], index) => ({ x, value, hot: index === 1 })) },
     // The 10-year itself is the market close reading every screen shares (closeChange on history tnx); the
     // FRED legs, cut on their own common date, split the move and keep their own span beside them.
@@ -246,7 +254,8 @@ function rates(macroHistory, events, history = []) {
     // each FRED leg names its own date — '2년 4.46%' (FRED, 11/5) sat undated beside the policy
     // card's 4.51% (Treasury, 11/6).
     detail: [['10년 실질금리', `${real.to.toFixed(2)}% (${shortDay(real.date)})`], ['10년 기대인플레', `${be.to.toFixed(2)}% (${shortDay(be.date)})`], ['기간 프리미엄', term ? `${term.to.toFixed(2)}% (${shortDay(term.date)}, 20거래일 ${bp(term.bp)})` : '—'], ['2년 (FRED)', two ? `${two.to.toFixed(2)}% (${shortDay(two.date)})` : '—'],
-      ...(path ? [[`정책금리 ${mid.toFixed(2)}% 대비 단기 금리`, path]] : []), ...(termSplit ? [['10년 변화 나누기', termSplit]] : [])]
+      ...(path ? [[`정책금리 ${mid.toFixed(2)}% 대비 단기 금리`, path]] : []), ...(termSplit ? [['10년 변화 나누기', termSplit]] : []),
+      ...(fall.state ? [[`금리 하락의 종류 (${fall.label})`, crossAssetLegsText(fall.legs)]] : [])]
   };
 }
 
@@ -481,15 +490,13 @@ function credit(macroHistory) {
   const hy = { from: hy20.level - hy20.value / 100, to: hy20.level, bp: hy20.value };
   const ccc = ccc20 ? { to: ccc20.level, bp: ccc20.value } : null; const ig = ig20 ? { to: ig20.level, bp: ig20.value } : null;
   const fci = series(macroHistory, 'financialConditions').at(-1);
-  const C = RULES.credit;
-  // The judgement, its sentence and its flip are market-read's (creditJudgement/creditReading/creditFlip).
+  // The judgement, its sentence and its flip are market-read's (creditJudgement/creditReading/creditFlip); how far down the
+  // rating ladder the widening has spread is the one CCC reading (creditContagion), a bridge under the axis head.
   const judgement = creditJudgement(macroHistory);
   const state = judgement?.state || 'unknown';
-  // CCC widening faster than usual for CCC (cccTailLine, the HY record's rule), never under the axis's 2 × widen20dBp.
-  const tail = !!(ccc && ccc.bp >= cccTailLine(macroHistory, WINDOW, C.stress20dMultiple * C.widen20dBp));
-  const mean = creditReading(judgement, { cccTail: tail, ccc20: ccc?.bp ?? null, ig20: ig?.bp ?? null });
-  const flip = creditFlip(judgement);
   const reach = creditContagion(macroHistory);
+  const mean = creditReading(judgement, { reach });
+  const flip = creditFlip(judgement);
   // The financial-conditions index (moved here from the liquidity cards): its level and its 4-week change (the span the credit-stress condition reads).
   const fciRows = series(macroHistory, 'financialConditions');
   const fci4 = changeOverDays(fciRows, MACRO_SIGNAL_RULES.nfciWindowDays);
@@ -530,9 +537,15 @@ function plumbing(macroHistory) {
   const netEnd = net.at(-1);
   const netStart = netEnd ? net.filter((row) => row.date <= new Date(Date.parse(netEnd.date) - R.sourceDays * 86400000).toISOString().slice(0, 10)).at(-1) : null;
   const tone = { calm: 'good', tension: 'warn', stress: 'warn', unknown: 'neutral' }[read.state];
+  // The three tanks side by side: each level on its own date and its four-week change (the Treasury-account split's legs).
+  // The reverse repo under the risk-week line is the empty buffer (PLUMBING_RULES.rrpDepletedBn).
+  const tanks = [['reserves', '준비금', reserves, source?.reservesBn], ['tga', 'TGA', tga, source?.tgaBn], ['rrp', '역레포', rrp, source?.rrpBn]]
+    .map(([id, label, row, change]) => ({ id, label, value: row?.value ?? null, text: row ? `${BN(row.value)} (${shortDay(row.date)})` : '수집 대기',
+      change: change == null ? null : `4주 ${signedBn(change)}`, low: id === 'rrp' && row ? row.value < R.rrpDepletedBn : false }));
   return {
     id: 'plumbing', title: '자금 배관 — 단기자금 압력', question: '단기자금 시장이 막히는지',
-    verdicts: [{ id: 'plumbing', name: 'SOFR − IORB', label: read.label, tone },
+    tanks: tanks.some((tank) => tank.value != null) ? tanks : null,
+    verdicts: [verdict({ id: 'plumbing', name: 'SOFR − IORB', label: read.label, tone, known: read.state !== 'unknown', waiting: 'IORB 자료 없음' }),
       read.riskWeek ? { id: 'risk-week', name: `${shortDay(tgaWeek.date)} 주`, label: '역레포 고갈 중 TGA 급증', tone: 'warn' } : null,
       source?.label ? { id: 'tga-source', name: `TGA 4주 ${signedBn(source.tgaBn)}`, label: source.label, tone: source.kind === 'absorb' ? 'warn' : 'neutral' } : null].filter(Boolean),
     // The gauge itself when IORB is published (0bp is the line); the four-week Treasury-account split otherwise.
@@ -579,7 +592,8 @@ function growthKorea(macroHistory, history, events) {
     : realRetail != null && retail.value >= 0 && realRetail < retail.value - 0.3 ? `소매판매는 명목 ${signed(retail.value, 1)}지만 같은 달 소비자물가(${signed(cpiSame.value, 2)})를 빼면 실질 약 ${signed(realRetail, 1)}로, ${realRetail >= REAL_RETAIL_FLAT_PCT ? '실질로도 늘었지만 증가분의 상당 부분은 물가 몫입니다' : realRetail > -REAL_RETAIL_FLAT_PCT ? '소비는 늘었다기보다 버티는 정도입니다' : '소비는 물가에 밀려 실질로 줄었습니다'}. `
       : retail.value >= 0 ? '소비 지출은 아직 꺾이지 않았습니다. ' : '소비 지출이 줄었습니다. ';
   return {
-    id: 'growth', title: `${AXIS_LABELS.growth} · 소비 · 한국`, question: '경기의 지속력과 한국 시장이 묶인 고리',
+    // The 성장 axis heads the 고용 chapter (its deciding legs are jobs); this chapter is spending, output and Korea.
+    id: 'growth', title: '소비 · 생산 · 한국', question: '경기의 지속력과 한국 시장이 묶인 고리',
     viz: { caption: '20거래일 등락 (%)', unit: '%', points: [kospi ? { x: '코스피', value: kospi.pct, hot: true } : null, semis ? { x: 'SOXX', value: semis.pct } : null, krw ? { x: '원/달러', value: krw.pct } : null].filter(Boolean) },
     // each monthly value carries its month — '소비심리 48.1' (September) sat undated beside today's KOSPI.
     now: [sentiment ? `소비심리 ${sentiment.value.toFixed(1)}(${monthName(sentiment.date)})` : null, retail ? `소매판매 ${signed(retail.value, 1)}(${monthName(retail.date)})` : null, output ? `산업생산 ${signed(output.value, 1)}(${monthName(output.date)})` : null, kospi ? `코스피 ${signed(kospi.pct, 1)}` : null].filter(Boolean).join(' · '),
@@ -592,10 +606,56 @@ function growthKorea(macroHistory, history, events) {
   };
 }
 
-/** The chapters; a chapter whose series are missing is left out. `day` is market-day.json, when loaded. */
-export function buildMacroChapters({ macroHistory = null, history = [], events = [], day = null } = {}) {
-  const chapters = [inflation(macroHistory, events), labor(macroHistory, events), rates(macroHistory, events, history), credit(macroHistory), plumbing(macroHistory), oil(history, macroHistory),
-    metals(history, macroHistory), dollarChapter(history, macroHistory), volatilityChapter(history, events), growthKorea(macroHistory, history, events)].filter(Boolean)
-    .map((chapter) => ({ ...chapter, today: chapterToday(oneSessionDay(day, history), chapter.id) }));
-  return { available: chapters.length > 0, chapters };
+// One factor is one chapter: the chapter's head is the verdict of the axis it owns (the 매크로 read's growth, inflation and
+// policy axes; the 시장 상태 rates, credit, commodities and volatility axes, the same rows that screen shows), and the
+// chapter's own rule judgements (ladder stage, contagion stage, plumbing gauge, …) are the bridges under it. The chapters
+// run in the order of the screen's question: is it risky, does it hold, which way does it act.
+export const CHAPTER_GROUPS = Object.freeze([
+  Object.freeze({ id: 'risk', title: '위험한가', chapters: Object.freeze(['credit', 'plumbing', 'volatility']) }),
+  Object.freeze({ id: 'hold', title: '버틸 만한가', chapters: Object.freeze(['labor', 'growth']) }),
+  Object.freeze({ id: 'direction', title: '어느 쪽으로 작용하나', chapters: Object.freeze(['inflation', 'rates', 'oil', 'metals', 'dollar']) })
+]);
+export const CHAPTER_AXES = Object.freeze({ credit: ['credit'], volatility: ['volatility'], labor: ['growth'], inflation: ['inflation'], rates: ['rates', 'policy'], oil: ['commodities'] });
+// The official-release and leading-indicator cards (indicators.js, liquidity-growth.js) are the raw numbers of the chapter
+// whose question they answer, drawn there and nowhere else.
+export const CHAPTER_INDICATORS = Object.freeze({
+  rates: ['fedTarget', 'fedRate'], inflation: ['cpi', 'coreCpi', 'pce', 'corePce', 'shelterCpi', 'supercoreCpi', 'ppiFinalDemand'],
+  labor: ['unemployment', 'nfp', 'usWageGrowth', 'participation', 'jobOpenings'], growth: ['retailSales', 'housingStarts', 'buildingPermits', 'realGdp', 'consumerSentiment'],
+  oil: ['brent', 'natGas'], metals: ['copper'], dollar: ['usdCny']
+});
+const CHAPTER_ORDER = CHAPTER_GROUPS.flatMap((group) => group.chapters.map((id) => [id, group.id]));
+
+/**
+ * The chapters; a chapter whose series are missing is left out. `day` is market-day.json, when loaded. `axes` are the axis
+ * rows the heads read (macro read axes and the 시장 상태 volatility axis); without them a chapter has no head.
+ * `earnings` is the index revision tilt the rate-fall verdict reads (cross-asset-breaks.js earningsTiltOf).
+ */
+export function buildMacroChapters({ macroHistory = null, history = [], events = [], day = null, axes = null, earnings = null } = {}) {
+  const byAxis = new Map((axes || []).map((axis) => [axis.id, axis]));
+  const built = new Map([inflation(macroHistory, events), labor(macroHistory, events), rates(macroHistory, events, history, earnings), credit(macroHistory), plumbing(macroHistory), oil(history, macroHistory),
+    metals(history, macroHistory), dollarChapter(history, macroHistory), volatilityChapter(history, events), growthKorea(macroHistory, history, events)].filter(Boolean).map((chapter) => [chapter.id, chapter]));
+  const chapters = CHAPTER_ORDER.filter(([id]) => built.has(id)).map(([id, group]) => {
+    const chapter = built.get(id);
+    // A judgement waiting on data leaves the face: it is a row of the chapter's raw numbers (verdict.js).
+    return { ...chapter, group, heads: (CHAPTER_AXES[id] || []).map((axisId) => byAxis.get(axisId)).filter(Boolean), indicators: CHAPTER_INDICATORS[id] || [],
+      verdicts: shownVerdicts(chapter.verdicts || []), waiting: waitingRows(chapter.verdicts || []).length > 0, detail: [...chapter.detail, ...waitingRows(chapter.verdicts || [])], today: chapterToday(oneSessionDay(day, history), id) };
+  });
+  return { available: chapters.length > 0, chapters, groups: CHAPTER_GROUPS };
+}
+
+/** "물가 — PCE · CPI" is "물가": the chapter's name in the picker and in an AI packet. */
+export const topicName = (title) => String(title || '').split(/\s[—–-]\s/)[0].trim();
+
+/**
+ * The chapters' rule judgements as AI fact lines, one per chapter that has any: the head axis state words, the bridge
+ * state words the screen's chips show and the chapter's latest numbers. A chapter without a judgement, or whose judgement
+ * waits on data, has no line.
+ */
+export function macroVerdictLines(model) {
+  return (model?.chapters || []).filter((chapter) => chapter.verdicts?.length || chapter.heads?.length)
+    .map((chapter) => {
+      const heads = (chapter.heads || []).map((axis) => `${axis.title} ${axis.stateLabel}`).join(', ');
+      const bridges = chapter.verdicts?.length ? verdictWords(chapter.verdicts) : '';
+      return `주제 판정(규칙으로 정함) ${topicName(chapter.title)}: ${[heads, bridges && (heads ? `근거 ${bridges}` : bridges)].filter(Boolean).join(' · ')} · 지금: ${chapter.now}`;
+    });
 }

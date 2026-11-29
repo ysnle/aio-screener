@@ -155,7 +155,11 @@ assert.ok(!host.textContent.includes('AEHR —'), 'P1627 the earlier pending iss
   const legacy = sandbox.fiscal({ ...obs, totalAssets: undefined, researchAndDevelopment: undefined });
   assert.ok(sandbox.fiscal({ ...obs, grossProfit: undefined }).split(';').every((row) => row.split(':').length === 10), 'v58.55 a record read with assets/R&D ships the two extra columns');
   // A record read by the v58.75 normalizer also carries the seven capital columns on its latest two years only.
-  assert.deepEqual(line.split(';').map((row) => row.split(':').length), [10, 17, 17], 'v58.75 the capital columns ride the latest two fiscal years only (artifact size)');
+  assert.deepEqual(sandbox.fiscal({ ...obs, goodwill: undefined }).split(';').map((row) => row.split(':').length), [10, 17, 17], 'v58.75 the capital columns ride the latest two fiscal years only (artifact size)');
+  // A US-GAAP record read by the 2026-11-29 normalizer adds the four commitment columns on the same two years; the
+  // filer tags none of them here, so they are empty cells (not reported), never zero.
+  assert.deepEqual(line.split(';').map((row) => row.split(':').length), [10, 21, 21], 'v60.71 the commitment columns ride the latest two fiscal years after the capital ones');
+  assert.ok(parseFiscalHistory(line).at(-1).commitmentChain && parseFiscalHistory(line).at(-1).goodwill === null && !parseFiscalHistory(line)[0].commitmentChain, 'v60.71 an untagged commitment item parses as missing on a collected row');
   assert.ok(legacy.split(';').every((row) => row.split(':').length === 8), 'v58.55 a record written before keeps the 8-column row (= not yet collected)');
   const parsed = parseFiscalHistory(line);
   assert.equal(parsed.at(-1).totalAssets, 130e9, 'v58.55 total assets parse from USD millions');
@@ -306,6 +310,13 @@ assert.ok(!host.textContent.includes('AEHR —'), 'P1627 the earlier pending iss
   assert.equal(margin.cash.net, 15e9 + 20e9 - 28e9, 'v58.75 net cash = cash + short-term investments - long-term debt');
   assert.ok(Math.abs(margin.capital.returnedShareOfFcf - (9e9 + 2e9) / 17e9 * 100) < 1e-9 && Math.abs(margin.capital.sbcRatio - 4) < 1e-9, 'v58.75 buybacks + dividends over FCF, stock compensation over revenue');
   assert.equal(read.buildMarginCashRead(parseFiscalHistory(sandbox.fiscal({ ...obs, grossProfit: undefined }))).state, 'pending', 'v58.75 a record read before the capital items waits instead of computing');
+  // The commitment layer: RPO and goodwill at year-end, interest expense and D&A over the fiscal year, read as filed.
+  const commitment = { RevenueRemainingPerformanceObligation: units([inst(2024, 40e9), inst(2025, 55e9)]), InterestExpense: units([fy(2024, 1.1e9), fy(2025, 1.3e9)]),
+    Goodwill: units([inst(2024, 18e9), inst(2025, 18e9)]), DepreciationDepletionAndAmortization: units([fy(2024, 5e9), fy(2025, 6e9)]) };
+  const committed = normalizeSecCompanyFacts('CMTX', { cik: 5, facts: { 'us-gaap': { ...base, ...capital, ...commitment } } }, 50, null).pit.observations;
+  const latestCommitted = parseFiscalHistory(sandbox.fiscal(committed)).at(-1);
+  assert.ok(committed.goodwill.every((row) => !row.periodStart) && committed.interestExpense.every((row) => row.periodStart), 'v60.71 goodwill is a year-end balance, interest expense a fiscal-year duration');
+  assert.ok(latestCommitted.commitmentChain && latestCommitted.remainingPerformanceObligation === 55e9 && latestCommitted.interestExpense === 1.3e9 && latestCommitted.goodwill === 18e9 && latestCommitted.depreciationAmortization === 6e9, `v60.71 the four commitment items parse on the latest year: ${JSON.stringify(latestCommitted)}`);
   const bareMargin = read.buildMarginCashRead(parseFiscalHistory(sandbox.fiscal(bareObs)));
   assert.ok(bareMargin.state === 'ready' && bareMargin.ladder[0].value == null && bareMargin.cash == null && bareMargin.capital.returned == null, 'v58.75 an untagged line is missing, never zero');
 

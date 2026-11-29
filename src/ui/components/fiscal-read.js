@@ -242,9 +242,10 @@ function chainBars(doc, label, parts) {
   return box;
 }
 
-// 개편 v2 (5g): 이익의 질 — operating cash flow ÷ net income for each filed year (the trend is only the years in
-// sec-fiscal-history; no year is estimated), the latest free-cash-flow margin and the one-year share count change.
-// Banks are skipped: their operating cash flow mixes deposits and loans, so the ratio does not read as earnings quality.
+// 현금 사슬 — the filed years in the chain's order (earnings-quality.js rows): net income → operating cash (operating
+// cash flow ÷ net income with one bar per filed year, the accrual ratio) → capital spending and free cash (the change and
+// its parts, the margin) → dilution → runway. The trend is only the years in sec-fiscal-history; no year is estimated.
+// Banks are skipped: their operating cash flow mixes deposits and loans, so the chain does not read as for other filers.
 function earningsQualityCard(doc, read, analysis) {
   if (read.points.some((point) => point.id === 'bank')) return null;
   // The analysis module loads on first use (fundamental-analysis-lazy.js); until it arrives the accrual row waits for the repaint.
@@ -253,7 +254,7 @@ function earningsQualityCard(doc, read, analysis) {
   const { latest } = quality;
   const card = el(doc, 'div', null, 'sx-card v2-fiscal-quality');
   const head = el(doc, 'div', null, 'sx-card__head');
-  head.append(el(doc, 'h3', '이익의 질', 'sx-card__title'), el(doc, 'span', `회계연도 말 ${latest.periodEnd}`, 'sx-card__meta'));
+  head.append(el(doc, 'h3', '현금 사슬', 'sx-card__title'), el(doc, 'span', `회계연도 말 ${latest.periodEnd}`, 'sx-card__meta'));
   card.append(head);
   const rows = el(doc, 'div', null, 'v2-fiscal-rows');
   const row = (name, detail, value, extra = null) => {
@@ -273,7 +274,7 @@ function earningsQualityCard(doc, read, analysis) {
     trend.setAttribute('aria-label', quality.trendLabel.text);
     for (const item of quality.trend) {
       const col = el(doc, 'span', null, 'v2-fiscal-trend__col');
-      const bar = el(doc, 'span', null, `v2-fiscal-trend__bar${item.ratio == null ? ' is-na' : item.ratio < 0.8 ? ' is-low' : ''}`);
+      const bar = el(doc, 'span', null, `v2-fiscal-trend__bar${item.ratio == null ? ' is-na' : item.low ? ' is-low' : ''}`);
       bar.style.height = `${item.ratio == null ? 4 : Math.max(6, Math.min(item.ratio, 2) / 2 * 100).toFixed(1)}%`;
       const value = item.claim ? figureText(item.claim.figures[0]) : null;
       col.title = `${item.periodEnd} ${value ?? '순이익 또는 영업현금흐름이 마이너스 — 비율 해당 없음'}`;
@@ -305,7 +306,7 @@ function earningsQualityCard(doc, read, analysis) {
     box('현금 사슬의 상태어', cashChainMethod().join(' ')),
     box('한계, 함께 볼 것', `${quality.accrualState === 'pending' ? '발생액을 평균 총자산으로 나눈 비율(원 연구의 정의)은 총자산 수집이 끝나면 표시됩니다. ' : '발생액 비율의 5% 구간은 이 화면의 읽기 기준이며 원 연구의 분위 경계가 아닙니다. '}운전자본이 크게 변한 해나 대규모 일회성 항목은 10-K 현금흐름표에서 확인합니다.`));
   body.append(el(doc, 'p', '근거, Sloan(1996) 발생액 이상 현상, 데이터, 미국 증권거래위원회 연간 공시(10-K)', 'sx-evidence'));
-  card.append(kindFold(doc, 'method', '이익의 질의 원리와 한계', [body]));
+  card.append(kindFold(doc, 'method', '현금 사슬의 원리와 한계', [body]));
   return card;
 }
 
@@ -470,7 +471,7 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     else if (root?._aioSecFiscalHistoryFailed) host.append(emptyState(doc, { title: '재무 파일을 받지 못했습니다', reason: `${symbol} — 연결이 느리거나 끊겨 공시 재무 파일이 도착하지 않았습니다.`, next: '1분 뒤 이 화면을 다시 열면 다시 받습니다.', compact: true }));
     else host.append(emptyState(doc, { title: 'SEC 연간 재무 기록이 없습니다', reason: `${symbol} — SEC 공시 대상이 아니거나 아직 수집되지 않은 종목입니다.`, next: 'ETF는 사업회사 재무와 구분합니다.', compact: true }));
   } else {
-    // 개편 v2 (5g): ① hero (the reading in one line + basis) → ② revenue/income card beside 이익의 질 → quarters,
+    // 개편 v2 (5g): ① hero (the reading in one line + basis) → ② revenue/income card beside 현금 사슬 → quarters,
     // the reading rows and peers as cards.
     host.querySelector('h2').classList.add('sr-only');
     const hero = el(doc, 'div', null, 'sx-card sx-card--hero v2-fiscal-hero');

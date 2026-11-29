@@ -49,7 +49,7 @@ function shell(doc, spec) {
   const close = el(doc, 'span', '', 'charts-candle-close');
   head.append(title, source, verdict, close);
   const facts = el(doc, 'p', '', 'charts-card-conclusion');
-  // The verdict cells every card shares (market-charts cardVerdict), then its state tags.
+  // The three verdict lines every card shares (market-charts cardVerdict).
   const volume = el(doc, 'div', null, 'charts-card-volume');
   const chips = el(doc, 'div', null, 'stock-chart-layer-read charts-candle-chips');
   const chart = el(doc, 'div', null, 'charts-index-chart');
@@ -93,19 +93,20 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     return null;
   };
 
+  // The card's three lines (market-charts cardVerdict): 자리, 확인, 무효 — each its head word and the notes under it.
   const paintVerdict = (host, reading) => {
-    const nodes = [];
-    if (reading?.tags?.length) {
-      const tags = el(doc, 'p', null, 'charts-card-tags');
-      reading.tags.forEach((tag) => tags.append(el(doc, 'span', tag, 'charts-trend is-tone-neutral')));
-      nodes.push(tags);
+    if (!reading?.lines?.length) { host.replaceChildren(); return; }
+    const list = el(doc, 'dl', null, 'charts-card-lines');
+    for (const line of reading.lines) {
+      if (line.key === 'place' && !line.rows.length) continue;
+      const value = el(doc, 'dd');
+      value.dataset.line = line.key;
+      // The 자리 head is the card's head word (paint); its line says the notes only.
+      if (line.head && line.key !== 'place') value.append(el(doc, 'b', line.head, `charts-card-lines__head is-tone-${line.tone}`));
+      if (line.rows.length) value.append(el(doc, 'span', line.rows.map(([label, text]) => `${label} ${text}`).join(' · '), 'charts-card-lines__notes'));
+      list.append(el(doc, 'dt', line.label), value);
     }
-    if (reading?.cells?.length) {
-      const list = el(doc, 'dl', null, 'regime-evidence charts-card-cells');
-      for (const [label, value] of reading.cells) list.append(el(doc, 'dt', label), el(doc, 'dd', value));
-      nodes.push(list);
-    }
-    host.replaceChildren(...nodes);
+    host.replaceChildren(list);
   };
 
   const paintCloses = (card, reading) => {
@@ -125,8 +126,10 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     parts.card.classList.toggle('charts-candle-card', card.state === 'bars');
     parts.card.dataset.source = card.state;
     parts.source.textContent = card.state === 'bars' ? `${spec.symbol} 일봉` : card.state === 'closes' ? '종가' : spec.closes ? '' : spec.symbol;
-    parts.verdict.textContent = reading ? reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
-    parts.verdict.className = `charts-trend${reading ? ` is-${reading.trend} is-tone-${reading.tone}` : ''}`;
+    // The head word is the 자리 line's (the boundary state, else the trend word); the line under it carries its notes.
+    const place = reading?.lines?.find((line) => line.key === 'place') || null;
+    parts.verdict.textContent = reading ? place?.head || reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
+    parts.verdict.className = `charts-trend${reading ? ` is-tone-${place?.tone || reading.tone}` : ''}`;
     parts.card.dataset.trend = reading?.trend || '';
     parts.facts.textContent = reading ? `${reading.facts}${reading.asOf && asOf && reading.asOf !== asOf ? ` · ${shortDate(reading.asOf)} 종가` : ''}` : '';
     paintVerdict(parts.volume, reading);

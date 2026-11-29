@@ -143,16 +143,17 @@ export function rotationFlow({ groups: allGroups = {}, regime = null, revisions 
   // One sentence — the names first, then why, then any five-session reversal.
   const reversals = border.filter((item) => item.recentReversal).map((item) => `${withTopicParticle(sectorName(item))} 최근 5거래일 ${item.recentReversal}`);
   const borderText = border.length ? ` ${withTopicParticle(border.map(sectorName).join('·'))} 100 근처(기준선 부근)라 사분면을 정하지 않았습니다${reversals.length ? `(${reversals.join(', ')})` : ''}.` : '';
-  // v58.74 (text audit 테마 C1): price against earnings — a sector trailing on relative strength while its analysts revise
-  // up the most is the disagreement an expert looks at first (it resolves when one side gives way).
-  const revRank = (Array.isArray(revisions) ? revisions : []).filter((row) => Number.isFinite(row?.revision)).slice(0, 2);
+  // Price against earnings — a sector trailing on relative strength while more of its members' estimates are raised than
+  // cut is the disagreement an expert looks at first (it resolves when one side gives way). The sector's direction is
+  // index-earnings.js `count` (themes/group-revisions.js), the same count the sector evidence table reads.
+  const raised = (Array.isArray(revisions) ? revisions : []).filter((row) => row?.count?.dir === 'up');
   const behind = [...(groups.Lagging || []).map((item) => [item, '후행']), ...(groups.Weakening || []).map((item) => [item, '약화'])];
   const split = behind.map(([item, word]) => {
     const sector = SECTOR_ETF_SCREENER_SECTOR[String(item.symbol || '').toUpperCase()];
-    const index = revRank.findIndex((row) => normalizeSectorKey(row.sector) === normalizeSectorKey(sector) && row.revision > 0);
-    return index >= 0 ? { name: sectorName(item), word, rank: index, revision: revRank[index].revision } : null;
+    const row = raised.find((entry) => normalizeSectorKey(entry.sector) === normalizeSectorKey(sector));
+    return row ? { name: sectorName(item), word, count: row.count } : null;
   }).filter(Boolean)[0];
-  const earningsSplit = split ? ` ${withTopicParticle(split.name)} 이익 전망 상향 우위가 ${signedText(split.revision * 100, 0, '%')}로 ${split.rank === 0 ? '가장 높은데' : '두 번째로 높은데'} 상대강도는 ${split.word}${hasFinalConsonant(split.word) ? '이라' : '라'}, 가격과 이익 전망이 엇갈립니다. 상향이 가격으로 이어지는지가 확인할 점입니다.` : '';
+  const earningsSplit = split ? ` ${withTopicParticle(split.name)} 최근 4주 이익 추정이 상향 ${split.count.up}종목·하향 ${split.count.down}종목으로 상향 우위인데 상대강도는 ${split.word}${hasFinalConsonant(split.word) ? '이라' : '라'}, 가격과 이익 전망이 엇갈립니다. 상향이 가격으로 이어지는지가 확인할 점입니다.` : '';
   const read = `약 50일 상대강도 기준 ${leaders}. ${style}.${concentration}${counts}${borderText}${tie}${earningsSplit}`;
   const next = [];
   // I09: the screener opens on the first improving sector (the screener reads ctx.sector, an English universe sector).

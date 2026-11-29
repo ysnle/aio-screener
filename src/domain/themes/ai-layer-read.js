@@ -1,13 +1,15 @@
 // Each AI supply-chain layer (the sub-themes aiChainFlow groups) as one table row: its one-month price median, which
 // way its members' earnings estimates moved over the same four weeks, how many beat their last reported quarter, and
 // its PER pair (layer-valuation.js). Two rules judge the row, both from the stock page's own readings gathered per layer
-// — consensusView and priceVersusRevisions (fundamental/consensus-read.js) decide each member, this module only counts:
+// — the estimates side is group-revisions.js (each member on the stock page's rule, counted), the price side the same
+// line priceVersusRevisions draws for one stock:
 //   - a falling layer whose estimates still rise is multiple compression; one whose estimates fall too is earnings
 //     damage (2080185527014465976, 2113256617881763902, 2076646507948970180)
 //   - a layer where most members beat the last quarter is confirmed by results; one whose estimates rise without that
 //     majority is running on expectation (1953099384557899920, the majority is the post's line)
 import { LEADER_THEMES } from '../briefing/ai-chain-flow.js';
 import { consensusView, priceVersusRevisions } from '../fundamental/consensus-read.js';
+import { groupRevisions } from './group-revisions.js';
 import { layerValuation, LAYER_PER_MIN_MEASURED } from './layer-valuation.js';
 
 export const AI_LAYER_RULES = Object.freeze({
@@ -45,13 +47,12 @@ export function aiLayerRead({ themes = [], rows = [], consensus = null, flow = n
     const views = (tickers.get(group.id) || []).map((sym) => ({ sym, row: bySym.get(sym), view: consensusView(bySym.get(sym), estimates[sym], { now }), hist: estimates[sym]?.hist }))
       .filter((member) => member.view);
     for (const member of views) if (!asOf || member.view.asOf > asOf) asOf = member.view.asOf;
-    const directions = views.filter((member) => member.view.revisionsKnown).map((member) => priceVersusRevisions(member.row, member.view).revDir);
-    const revisions = { up: directions.filter((dir) => dir === 'up').length, down: directions.filter((dir) => dir === 'down').length, measured: directions.length };
-    revisions.flat = revisions.measured - revisions.up - revisions.down;
-    const revDir = revisions.up > revisions.down ? 'up' : revisions.down > revisions.up ? 'down' : null;
+    const counted = groupRevisions({ symbols: tickers.get(group.id) || [], consensus, now, minMeasured: AI_LAYER_RULES.minMeasured });
+    const revisions = { up: counted.up, down: counted.down, flat: counted.flat, measured: counted.measured };
+    const revDir = counted.dir === 'up' || counted.dir === 'down' ? counted.dir : null;
     // The layer's price direction on the same line the stock page uses, from the layer's one-month median.
     const priceDir = priceVersusRevisions({ ret1m: group.ret1m }, null).priceDir;
-    const tag = revisions.measured < AI_LAYER_RULES.minMeasured || priceDir !== 'down' || !revDir ? null : revDir === 'up' ? 'compression' : 'damage';
+    const tag = priceDir !== 'down' || !revDir ? null : revDir === 'up' ? 'compression' : 'damage';
     const quarters = views.map((member) => lastQuarter(member.hist)).filter(Boolean);
     const newest = quarters.length ? Math.max(...quarters.map((q) => q.index)) : null;
     // A member whose newest reported quarter is older than this season has not reported it yet: out of the count.

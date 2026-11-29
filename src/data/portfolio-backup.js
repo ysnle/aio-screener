@@ -169,8 +169,8 @@ export function describeImportConfirm(parsed, { held = [], mergedText = '' } = {
     mergedText || ''
   ].filter(Boolean).join(', ');
   return [
-    bundle ? `전체 백업(${describeBackupCounts(parsed.counts || countBackupContents(parsed.contents))})을 가져옵니다.` : `${named}을 가져옵니다.`,
-    bundle ? (named ? `들어올 종목: ${named}.` : '들어올 종목은 없습니다.') : '',
+    bundle ? `전체 백업(${describeBackupCounts(parsed.counts || countBackupContents(parsed.contents))})을 가져옵니다.` : `포지션 ${symbols.length}개를 가져옵니다.`,
+    named ? `들어올 종목: ${named}.` : '들어올 종목은 없습니다.',
     heldCount > 0 ? `지금 보유 ${heldCount}종목이 대체됩니다${bundle ? ', 다른 기록도 파일 내용으로 바뀝니다' : ''}.` : (bundle ? '기록은 파일 내용으로 바뀝니다.' : ''),
     changed ? `파일에서 바뀐 점: ${changed}.` : '',
     '가져오시겠습니까?'

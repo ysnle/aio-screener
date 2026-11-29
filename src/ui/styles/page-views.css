@@ -73,6 +73,26 @@ details[data-view-open] > summary::-webkit-details-marker { display: none; }
 #page-macro div.mx-ch__more { margin: 16px 0 0; }
 .mx-ch__more-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 .mx-ch__step { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+/* 요약: the chapter heads in question order (macro-chapters.js headList). */
+.mx-heads__group { margin: 14px 0 6px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+.mx-heads__group:first-child { margin-top: 0; }
+.mx-heads { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mx-heads__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0.5px solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-card); color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
+.mx-heads__row:focus-visible { outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: 2px; }
+.mx-heads__name { min-width: 64px; font-size: 14px; font-weight: 600; }
+.mx-heads__reason { flex: 1 1 100%; font-size: 12px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+/* A chapter's head is its factor row; the chapter's own judgements sit under it as 근거. */
+#page-macro .mx-ch__axis { margin: 0; }
+.mx-ch__bridge-label { align-self: center; font-size: 12px; color: var(--color-text-secondary); margin-right: 2px; }
+/* 자금 배관: the three tanks on one scale. */
+.mx-ch__tanks { display: grid; gap: 6px; margin: 10px 0 0; }
+.mx-ch__tank { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 12px; }
+.mx-ch__tank-track { position: relative; height: 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.mx-ch__tank-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--radius-full); background: var(--color-text-secondary); }
+.mx-ch__tank.is-low .mx-ch__tank-fill { background: var(--color-text-error); }
+.mx-ch__tank.is-waiting { color: var(--color-text-secondary); }
+.mx-ch__tank-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 743px) { .mx-ch__tank { grid-template-columns: 52px minmax(0, 1fr); } .mx-ch__tank-val { grid-column: 2; white-space: normal; } }
 @media (max-width: 743px) {
   .mx-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
   .mx-topics > button { min-height: 44px; }

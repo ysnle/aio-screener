@@ -10,6 +10,8 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { storyFreshness } from '../../domain/entity/company-story.js';
 import { buildConsensusPoint } from '../../domain/fundamental/consensus-read.js';
 import { buildPricedInRead } from '../../domain/fundamental/priced-in.js';
+import { buildFiscalRead, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
+import { cashChainFactLines } from '../../domain/fundamental/earnings-quality.js';
 import { formatScreenerPrice } from '../../domain/screener/market-scope.js';
 import { readNumber } from '../../domain/shared/number.js';
 import { isoDay, stampDay as day } from '../../domain/shared/session-date.js';
@@ -96,7 +98,13 @@ const fundamentals = {
     const text = record ? root.AIO.formatSecResearchEvidence(record, now) : '';
     const filed = day(record?.filedAt) || day(record?.acceptedAt) || day(record?.availableAt);
     if (!text || !filed) return { error: `${sym}의 현재 공용 SEC 연간 재무 자료가 없습니다.` };
-    return { text: text.trim(), asOf: `SEC 공시 ${filed}`, entities: [sym] };
+    // The 재무 공시 screen's cash chain (operating cash → capital spending → free cash → share count → runway), from the
+    // same annual history and the same row builder; nothing is added when the history does not load.
+    let annual = root?._aioSecFiscalHistory?.[sym] || '';
+    if (!annual) await waitFor((done) => loadArtifact(root, 'sec-fiscal-history.json').then((artifact) => { annual = String(artifact?.data?.[sym] || ''); }).catch(() => null).then(done, done), 5000);
+    const chain = annual ? cashChainFactLines(buildFiscalRead({ symbol: sym, fundamentals: { ...record, fiscalHistory: parseFiscalHistory(annual) } })) : [];
+    const chainText = chain.length ? `\n【현금 사슬 · 연간 공시, 화면과 같은 규칙】\n${chain.join('\n')}` : '';
+    return { text: `${text.trim()}${chainText}`, asOf: `SEC 공시 ${filed}`, entities: [sym] };
   }
 };
 

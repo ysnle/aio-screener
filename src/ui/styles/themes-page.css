@@ -26,7 +26,7 @@
 .page .thp-perf-empty { padding: 12px; text-align: center; color: var(--color-text-secondary); font-size: var(--fs-base); }
 .page .thp-perf-basis { font-size: var(--fs-sm); color: var(--color-text-secondary); padding: 0 2px 4px; }
 /* The 근거 table's two-sided near-low / near-high bar, inline before the counts (sectors.js renderSectorEvidence). */
-#sector-perf-bars .thp-evidence-track { display: inline-block; width: 64px; vertical-align: middle; margin-right: 6px; }
+:is(#sector-perf-bars, #themes-setup-board) .thp-evidence-track { display: inline-block; width: 64px; vertical-align: middle; margin-right: 6px; }
 .page .thp-perf-row { display: flex; align-items: center; gap: 3px; min-height: 20px; }
 .page .thp-perf-symbol { width: 35px; font-size: var(--fs-sm); font-weight: 600; color: var(--color-text-secondary); text-align: right; }
 .page .thp-perf-label { width: 70px; font-size: var(--fs-sm); color: var(--color-text-secondary); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

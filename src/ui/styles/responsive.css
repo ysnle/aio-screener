@@ -661,8 +661,6 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 #page-charts .charts-card-conclusion { margin: 4px 0 8px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 #page-charts .charts-trend { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 #page-charts .charts-asof { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
-#page-charts .charts-trend.is-up, #page-charts .charts-trend.is-recovery { color: var(--color-data-up); }
-#page-charts .charts-trend.is-breakdown, #page-charts .charts-trend.is-down { color: var(--color-data-down); }
 #page-charts .charts-numbers { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; font-size: 12px; }
 #page-charts .charts-numbers dt { color: var(--color-text-secondary); }
 #page-charts .charts-numbers dd { margin: 0; font-variant-numeric: tabular-nums; }
@@ -718,4 +716,11 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 #page-signal .mk-cross__axis { font-size: var(--fs-min); fill: var(--color-text-secondary); }
 #page-signal .mk-cross__dot { fill: var(--color-accent); stroke: var(--color-background-card, var(--color-background-surface)); stroke-width: 2; }
 #page-charts .charts-card-volume { margin: 2px 0 6px; font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
+/* The card's three lines (자리 · 확인 · 무효): the line name, then its head word and notes. */
+#page-charts .charts-card-lines { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+#page-charts .charts-card-lines dt { font-weight: 600; color: var(--color-text-primary); }
+#page-charts .charts-card-lines dd { margin: 0; overflow-wrap: anywhere; }
+#page-charts .charts-card-lines__head { margin-right: 6px; font-weight: 600; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+#page-charts .charts-card-lines__head.is-tone-down { color: var(--color-data-down); }
+#page-charts .charts-card-lines__head.is-tone-up { color: var(--color-data-up); }
 #page-home .home-day__stock-vol { margin-left: 4px; font-size: 12px; color: var(--color-text-secondary); }

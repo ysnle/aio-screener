@@ -68,6 +68,104 @@
       "publisher": "NIST",
       "url": "https://www.nist.gov/itl/ai-risk-management-framework",
       "scope": "evaluation, limitations, deployment, human oversight and risk controls"
+    },
+    {
+      "id": "FND-NIST-GENAI-PROFILE",
+      "title": "Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1)",
+      "publisher": "NIST",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+      "scope": "confabulation, fact-checking against ground truth and human oversight of generated output"
+    },
+    {
+      "id": "FND-GOOGLE-ML-INTRO",
+      "title": "What is Machine Learning?",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml",
+      "scope": "hand-built rules versus models learned from data"
+    },
+    {
+      "id": "FND-VLLM-PAGEDATTENTION",
+      "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "publisher": "UC Berkeley / arXiv",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "scope": "key-value cache memory growth with context length and its limit on batching"
+    },
+    {
+      "id": "FND-LOST-IN-MIDDLE",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "publisher": "Stanford / arXiv",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "scope": "weaker use of information placed in the middle of a long context"
+    },
+    {
+      "id": "FND-GPT3",
+      "title": "Language Models are Few-Shot Learners",
+      "publisher": "OpenAI / arXiv",
+      "url": "https://arxiv.org/abs/2005.14165",
+      "scope": "large-corpus autoregressive pretraining and its training setup"
+    },
+    {
+      "id": "FND-NIST-AI-RMF-CORE",
+      "title": "AI RMF Core",
+      "publisher": "NIST AI Resource Center",
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "scope": "monitoring, decommissioning, deactivation and documented human oversight (serving and batching are not covered)"
+    },
+    {
+      "id": "FND-REACT",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "publisher": "Princeton / Google / arXiv",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "scope": "interleaved reasoning, tool actions and observations in a loop"
+    },
+    {
+      "id": "FND-PLANET",
+      "title": "Learning Latent Dynamics for Planning from Pixels",
+      "publisher": "Google / arXiv",
+      "url": "https://arxiv.org/abs/1811.04551",
+      "scope": "searching action sequences and replanning each step on new observations"
+    },
+    {
+      "id": "FND-SPLITWISE",
+      "title": "Splitwise: Efficient Generative LLM Inference Using Phase Splitting",
+      "publisher": "Microsoft / arXiv",
+      "url": "https://arxiv.org/abs/2311.18677",
+      "scope": "compute-heavy prompt phase versus memory-heavy generation phase and separate hardware provisioning"
+    },
+    {
+      "id": "FND-TPU-PAPER",
+      "title": "In-Datacenter Performance Analysis of a Tensor Processing Unit",
+      "publisher": "Google / arXiv",
+      "url": "https://arxiv.org/abs/1704.04760",
+      "scope": "CPU, GPU and custom accelerator compared on throughput, performance per watt and tail latency"
+    },
+    {
+      "id": "FND-DOE-DC-ENERGY-2025",
+      "title": "United States Data Center Energy Usage Report (2025 update)",
+      "publisher": "U.S. Department of Energy / LBNL",
+      "url": "https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update",
+      "scope": "IT load, facility overhead and grid capacity needed by data centers"
+    },
+    {
+      "id": "FND-MICRON-10K-FY2026",
+      "title": "Form 10-K for fiscal year 2026",
+      "publisher": "Micron",
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "scope": "output, ramp delays, yield and the unit-cost effect of underutilized fabs (company disclosure)"
+    },
+    {
+      "id": "FND-FED-G17",
+      "title": "Industrial Production and Capacity Utilization (G.17): about",
+      "publisher": "Federal Reserve Board",
+      "url": "https://www.federalreserve.gov/releases/g17/about.htm",
+      "scope": "capacity utilization defined as output as a share of capacity"
+    },
+    {
+      "id": "FND-W3C-PROV",
+      "title": "PROV-O: The PROV Ontology",
+      "publisher": "W3C",
+      "url": "https://www.w3.org/TR/prov-o/",
+      "scope": "recording what a statement was derived from, its primary source and when it was generated"
     }
   ],
   "sourceCoverage": {
@@ -75,7 +173,7 @@
       "FND-NVIDIA-TENSOR"
     ],
     "rules-vs-learning": [
-      "FND-NIST-AI-RMF"
+      "FND-GOOGLE-ML-INTRO"
     ],
     "model-parameters-training": [
       "FND-PYTORCH-AUTOGRAD",
@@ -105,17 +203,19 @@
       "FND-GOOGLE-TRANSFORMER"
     ],
     "context-window": [
-      "FND-GOOGLE-TRANSFORMER",
+      "FND-VLLM-PAGEDATTENTION",
+      "FND-LOST-IN-MIDDLE",
       "FND-HF-TOKENIZERS"
     ],
     "pretraining": [
+      "FND-GPT3",
       "FND-GOOGLE-TRANSFORMER"
     ],
     "post-training": [
       "FND-NIST-AI-RMF"
     ],
     "deployment": [
-      "FND-NIST-AI-RMF"
+      "FND-NIST-AI-RMF-CORE"
     ],
     "tool-use": [
       "FND-NIST-AI-RMF"
@@ -124,7 +224,7 @@
       "FND-NIST-AI-RMF"
     ],
     "planning-and-control": [
-      "FND-NIST-AI-RMF"
+      "FND-PLANET"
     ],
     "world-model-limitations": [
       "FND-NIST-AI-RMF"
@@ -398,7 +498,7 @@
         "application-roi-payer"
       ],
       "sourceIds": [
-        "FND-NIST-AI-RMF"
+        "FND-GOOGLE-ML-INTRO"
       ],
       "title": "Rules-based programs vs learning systems",
       "layer": "F2",
@@ -645,8 +745,7 @@
         "policy-cybersecurity"
       ],
       "sourceIds": [
-        "PS-12",
-        "PS-13"
+        "FND-NIST-GENAI-PROFILE"
       ],
       "title": "Hallucination and verification",
       "layer": "F2",
@@ -822,7 +921,8 @@
         "cloud-utilization"
       ],
       "sourceIds": [
-        "FND-GOOGLE-TRANSFORMER",
+        "FND-VLLM-PAGEDATTENTION",
+        "FND-LOST-IN-MIDDLE",
         "FND-HF-TOKENIZERS"
       ],
       "title": "Context window",
@@ -897,6 +997,7 @@
         "cloud-hyperscaler"
       ],
       "sourceIds": [
+        "FND-GPT3",
         "FND-GOOGLE-TRANSFORMER"
       ],
       "title": "Pretraining",
@@ -1003,7 +1104,7 @@
         "cloud-utilization"
       ],
       "sourceIds": [
-        "FND-NIST-AI-RMF"
+        "FND-NIST-AI-RMF-CORE"
       ],
       "title": "Deployment",
       "layer": "F3",
@@ -1144,7 +1245,7 @@
         "application-roi-payer"
       ],
       "sourceIds": [
-        "PS-13"
+        "FND-REACT"
       ],
       "title": "Agent loop",
       "layer": "F4",
@@ -1214,7 +1315,7 @@
         "physical-ai-control"
       ],
       "sourceIds": [
-        "FND-NIST-AI-RMF"
+        "FND-PLANET"
       ],
       "title": "Planning and control",
       "layer": "F4",
@@ -1284,8 +1385,7 @@
         "cloud-utilization"
       ],
       "sourceIds": [
-        "PS-01",
-        "PS-02"
+        "FND-SPLITWISE"
       ],
       "title": "AI workload shape",
       "layer": "F5",
@@ -1321,8 +1421,7 @@
         "edge-soc-npu"
       ],
       "sourceIds": [
-        "PS-01",
-        "PS-02"
+        "FND-TPU-PAPER"
       ],
       "title": "CPU, GPU, ASIC and NPU",
       "layer": "F5",
@@ -1570,7 +1669,7 @@
         "power-interconnection"
       ],
       "sourceIds": [
-        "PS-09",
+        "FND-DOE-DC-ENERGY-2025",
         "PS-15"
       ],
       "title": "Power and grid",
@@ -1643,8 +1742,8 @@
         "economics-capex"
       ],
       "sourceIds": [
-        "PS-06",
-        "PS-07"
+        "FND-FED-G17",
+        "FND-MICRON-10K-FY2026"
       ],
       "title": "Utilization",
       "layer": "F6",
@@ -1679,8 +1778,8 @@
         "economics-capex"
       ],
       "sourceIds": [
-        "PS-01",
-        "PS-14"
+        "FND-MICRON-10K-FY2026",
+        "PS-01"
       ],
       "title": "Capacity and yield",
       "layer": "F6",
@@ -1789,8 +1888,7 @@
         "policy-national-security-risk"
       ],
       "sourceIds": [
-        "PS-12",
-        "PS-13"
+        "FND-W3C-PROV"
       ],
       "title": "Claim, source and as-of discipline",
       "layer": "F6",
@@ -1825,8 +1923,7 @@
         "application-roi-payer"
       ],
       "sourceIds": [
-        "PS-12",
-        "PS-13"
+        "FND-NIST-AI-RMF-CORE"
       ],
       "title": "Human review",
       "layer": "F6",

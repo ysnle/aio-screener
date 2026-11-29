@@ -17,7 +17,7 @@ import { RULES } from '../rules/thresholds.js';
 import { rsiWilder, fromYearHigh, extensionStateFor, weeklyCloses, weinsteinStage } from './definitions.js';
 import { analyzeChart } from './chart-analysis.js';
 import { buildChartScenarios } from './chart-scenarios.js';
-import { INDEX_READ_WORDS, movingAverage, swingPointsOf, indexBoundary, bounceRead, volumeCells, crashDayEvents } from './index-read.js';
+import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
 import { stampDay } from '../shared/session-date.js';
 import { closeSessionMarket } from '../market/session/close-series.js';
 import { shortDate } from '../content/date-labels.js';
@@ -94,14 +94,14 @@ export function yearCloseRead(bars) {
  * the analysis slot read (trend-state.js trendOfBars); a Korean card, or a US card whose bars did not arrive, draws the
  * published closes, read position-only. `history` adds what only the index itself has — the S&P 500's distribution days
  * and breadth, the Nasdaq's rally attempt, and (on a card drawing the index's own closes) the double top and the six-month
- * low — as numbers in the raw table, never as a sentence. The verdict set (cells, tags) is cardVerdict's; `leaders` is
+ * low — as numbers in the raw table, never as a sentence. The verdict (lines, cells) is cardVerdict's; `leaders` is
  * the screener's breakout count on its session ({ asOf, breakouts, judged }) the Nasdaq card reads after a follow-through.
  * @param {{ bars: Array<{time:string, close:number, open?:number, high?:number, low?:number, volume?:number}>, field: string,
  *   label: string, symbol?: string|null, positionOnly?: boolean, history?: Array, breadth?: object|null, leaders?: object|null,
  *   money?: (value:number) => string }} input — `money` writes a bar price (a Korean stock in won); dollars by default
  * @returns {null | { field, label, symbol, source, asOf, close, trend, trendWord, tone, rsi, ma50, ma200, s50, s200,
  *   fromHigh, support, resistance, doubleTop, series, ma50Series, ma200Series, facts, numbers, extension, stage, scenarios,
- *   boundary, volume, bounce, rally, leaders, crash, cells, tags }}
+ *   boundary, volume, bounce, rally, leaders, crash, confirmation, lines, cells, tags }}
  */
 export function barsChartReading({ bars, field, label, symbol = null, positionOnly = false, history = [], breadth = null, leaders = null, money: priceText = null } = {}) {
   const list = (Array.isArray(bars) ? bars : []).filter((bar) => Number.isFinite(bar?.close) && bar.close > 0);
@@ -124,7 +124,6 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
   const level = positionOnly ? indexLevel(history, field) : null;
   const top = level?.doubleTop || null;
   const money = positionOnly ? num : priceText || ((value) => `$${value.toFixed(2)}`);
-  const at = (row) => (row ? `${money(row.value)} (${md(row.date)}, ${signed((row.value / close - 1) * 100)})` : '—');
   // The index-and-breadth pair is 시장 상태's reading (cross-readings.js): one pair of lines, RULES.breadthCross. Here it is a
   // number and the side of each line it sits on, not a sentence about who carries the index.
   let breadthRow = null;
@@ -134,14 +133,17 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
     breadthRow = ['구성 종목 중 50일선 위', `${breadth.above50.toFixed(0)}% (${band})`];
   }
   const facts = [fromHigh == null ? null : `고점 대비 ${signed(fromHigh)}`, s50 == null ? null : `50일선 ${signed(s50)}`, s200 == null ? null : `200일선 ${signed(s200)}`].filter(Boolean).join(' · ');
+  // The raw table holds what the three lines do not say: the lines' own levels (the boundary's swing, the lower price)
+  // are not repeated here.
+  const away = (value) => (Number.isFinite(value) ? `${money(value)} (${signed((value / close - 1) * 100)})` : null);
+  const verdict = cardVerdict({ list, closes, field, positionOnly, history, leaders, money, away, trendWord, tone: TONE[current?.tone] || 'neutral', support });
   const numbers = [['종가', money(close)], ['50일선', Number.isFinite(ma50) ? money(ma50) : '—'], ['200일선', Number.isFinite(ma200) ? money(ma200) : '—'],
     ['1년 최고 종가', `${money(high.value)} (${md(high.date)})`], ['RSI(14)', rsi === null ? '—' : rsi.toFixed(0)],
-    ['50일선 20일 기울기', Number.isFinite(ma50Before) && ma50Before > 0 ? signed((ma50 / ma50Before - 1) * 100) : '—'],
-    ['아래 스윙 저점', at(support)], ['위 스윙 고점', at(resistance)]];
+    ['50일선 20일 기울기', Number.isFinite(ma50Before) && ma50Before > 0 ? signed((ma50 / ma50Before - 1) * 100) : '—']];
+  if (verdict.scenarios?.available) numbers.push(['위 확인 가격', away(verdict.scenarios.resistance) || '—']);
   if (level?.support) numbers.push(['6개월 최저 종가', `${num(level.support.value)} (${md(level.support.date)})`]);
   if (top) numbers.push(['쌍봉 목선', `${num(top.neck.value)} (${md(top.first.date)}·${md(top.second.date)} 고점 사이, ${top.state === 'broken' ? '아래로 내려옴' : '근처'})`]);
   if (breadthRow) numbers.push(breadthRow);
-  const verdict = cardVerdict({ list, closes, field, positionOnly, history, leaders, money, close });
   return {
     field, label, symbol, source: positionOnly ? 'closes' : 'bars', asOf: closes.at(-1).date, close, trend, trendWord, tone: TONE[current?.tone] || 'neutral',
     rsi, ma50, ma200, s50, s200, fromHigh, high, support, resistance, doubleTop: top,
@@ -151,15 +153,24 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
 }
 
 const EXTENSION_WORDS = Object.freeze({ 'near-base': '기준선 부근', normal: '보통', extended: '확장', stretched: '크게 확장' });
+export const CARD_LINE_LABELS = Object.freeze({ place: '자리', confirm: '확인', invalid: '무효' });
+// A boundary state's side: a crossing up holds or is being tried; a crossing down, or a failed one, weighs.
+const BOUNDARY_TONE = Object.freeze({ attempt: 'up', accepted: 'up', 'false-break': 'up', failed: 'down', breakdown: 'down', flipped: 'down' });
+const CROSS_SIDE = Object.freeze({ above: '직전 스윙 고점 위', below: '직전 스윙 저점 아래', inside: INDEX_READ_WORDS.confirmation.inside });
 
 /**
- * The verdict set an index card shares with the analysis slot (owner 2026-11-19: one verdict per index, from the function
- * the stock chart uses). On a fund's OHLC bars: the 50-day distance in average daily ranges and its band, the
- * conditional prices (chart-scenarios.js, the slot's), the volume cells; on any card: the 30-week stage from its weekly
- * closes and the line it last crossed; on the Nasdaq card: the follow-through day, the leaders after it and the crash-day
- * event. `cells` are [label, value] rows in one order on every card; `tags` are state words.
+ * The verdict an index card shares with the analysis slot (owner 2026-11-19: one verdict per index, from the function the
+ * stock chart uses), in three lines read in one order on every card:
+ * - place: the line the close last crossed (indexBoundary) is the head word; without a crossing, the trend word. The trend
+ *   word, the 50-day distance in average daily ranges, the 10-day-line bounce and the Nasdaq crash day are its notes.
+ * - confirm: the volume (distribution days, up/down-day volume), the 30-week stage, this index's row of the cross-index
+ *   confirmation, and on the Nasdaq card the follow-through day and the leaders after it.
+ * - invalid: one lower price — the slot's weakness price on a fund's bars, the nearest swing low on closes.
+ * Each line is { key, label, head, tone, rows: [label, value][] }; a line with nothing to say is left out. `cells` is the
+ * lines flattened to [label, value] rows (the AI packet reads them); the old state tags are notes of a line now, so `tags`
+ * stays empty.
  */
-function cardVerdict({ list, closes, field, positionOnly, history, leaders, money, close }) {
+function cardVerdict({ list, closes, field, positionOnly, history, leaders, money, away, trendWord, tone, support }) {
   const analysis = positionOnly ? null : analyzeChart(list);
   const usable = analysis?.available ? analysis : null;
   const scenarios = usable ? buildChartScenarios(usable) : null;
@@ -170,25 +181,34 @@ function cardVerdict({ list, closes, field, positionOnly, history, leaders, mone
   const rally = field === 'ndx' ? rallyAttemptRead(history) : null;
   const leaderRead = rally ? leaderConfirmation(rally, { history, today: leaders }) : null;
   const crash = field === 'ndx' ? crashDayEvents(sessionCloses(history, 'nasdaq')) : null;
-  const away = (value) => (Number.isFinite(value) ? `${money(value)} (${signed((value / close - 1) * 100)})` : null);
+  const confirmation = CONFIRM_INDEXES.some(([key]) => key === field) && history?.length ? crossConfirmation(history) : null;
+  const crossRow = confirmation?.state ? confirmation.rows.find((row) => row.field === field) : null;
   const multiple = usable?.adrFrom50 ?? null;
-  const cells = [
+  const line = (key, head, rows, lineTone = 'neutral') => {
+    const kept = rows.filter((row) => row && row[1] != null);
+    return head || kept.length ? Object.freeze({ key, label: CARD_LINE_LABELS[key], head: head || null, tone: lineTone, rows: Object.freeze(kept) }) : null;
+  };
+  const place = line('place', boundary?.word || trendWord, [
+    boundary ? ['경계선', `${money(boundary.line)}(${md(boundary.lineDate)} 스윙${boundary.role === 'resistance' ? ' 고점' : ' 저점'}), 교차 ${md(boundary.date)}`] : null,
+    boundary ? ['이동평균', trendWord] : null,
     ['50일선 대비 변동폭 배수', Number.isFinite(multiple) ? `${signedText(multiple, 1)}배 (${EXTENSION_WORDS[extensionStateFor(multiple)] || '아래'})` : null],
-    ['30주 단계', stage ? `${stage.stage}단계${stage.pullback ? '(30주선 아래 눌림)' : ''}` : null],
-    ['위 확인 가격', scenarios?.available ? away(scenarios.resistance) : null],
-    ['아래 약화 가격', scenarios?.available ? away(scenarios.support) : null],
-    ['경계선', boundary ? `${boundary.word} — ${money(boundary.line)}(${md(boundary.lineDate)} 스윙${boundary.role === 'resistance' ? ' 고점' : ' 저점'}), 교차 ${md(boundary.date)}` : null],
+    bounce ? ['10일선 반등', `${bounce.word} ${md(bounce.date)} ${signed(bounce.gainPct)}`] : null,
+    crash?.today ? [INDEX_READ_WORDS.crash, `${md(crash.today.date)} ${signed(crash.today.change)}`] : null
+  ], boundary ? BOUNDARY_TONE[boundary.state] || 'neutral' : tone);
+  const confirm = line('confirm', null, [
     ['분배일 (25거래일)', volume?.distribution ? `${volume.distribution.count}회 (${md(volume.distribution.date)}${volume.distribution.basis === 'index' ? ', 지수 거래량' : ''})` : null],
     ['상승일·하락일 거래량 (20일)', volume?.pressure != null ? `${volume.pressure.toFixed(2)}배 (${volume.tiltWord})` : null],
-    rally ? [`FTD (${RALLY_INDEX_LABEL})`, rally.state] : null,
-    leaderRead ? ['FTD 뒤 주도주 돌파', `${leaderRead.word}${leaderRead.breakouts != null ? ` — ${leaderRead.since}거래일 동안 돌파 ${leaderRead.breakouts}${leaderRead.failed != null ? `, 피벗 아래 복귀 ${leaderRead.failed}` : ''}` : ''}${leaderRead.today ? ` · ${md(leaderRead.today.asOf)} 스크리너 돌파 ${leaderRead.today.breakouts}/${leaderRead.today.judged}` : ''}`] : null
-  ].filter((row) => row && row[1] != null);
-  const tags = [
-    bounce?.word || null,
-    rally?.phase === 'confirmed' && volume?.heavy ? INDEX_READ_WORDS.ftdUnderDistribution : null,
-    crash?.today ? `${INDEX_READ_WORDS.crash} ${md(crash.today.date)} ${signed(crash.today.change)}` : null
-  ].filter(Boolean);
-  return { extension: multiple, stage, scenarios, boundary, volume, bounce, rally, leaders: leaderRead, crash, cells, tags };
+    ['30주 단계', stage ? `${stage.stage}단계${stage.pullback ? '(30주선 아래 눌림)' : ''}` : null],
+    crossRow ? ['지수 상호 확인', `${crossRow.aboveHigh ? CROSS_SIDE.above : crossRow.belowLow ? CROSS_SIDE.below : CROSS_SIDE.inside} (${confirmation.word}, 지수 ${confirmation.rows.length}개)`] : null,
+    rally ? [`FTD (${RALLY_INDEX_LABEL})`, `${rally.state}${rally.phase === 'confirmed' && volume?.heavy ? ` — ${INDEX_READ_WORDS.ftdUnderDistribution}` : ''}`] : null,
+    // No session record and no screener count is nothing to read: the row stands only on data.
+    leaderRead && (leaderRead.state !== 'waiting' || leaderRead.today) ? ['FTD 뒤 주도주 돌파', `${leaderRead.word}${leaderRead.breakouts != null ? ` — ${leaderRead.since}거래일 동안 돌파 ${leaderRead.breakouts}${leaderRead.failed != null ? `, 피벗 아래 복귀 ${leaderRead.failed}` : ''}` : ''}${leaderRead.today ? ` · ${md(leaderRead.today.asOf)} 스크리너 돌파 ${leaderRead.today.breakouts}/${leaderRead.today.judged}` : ''}`] : null
+  ]);
+  const lower = scenarios?.available ? { value: scenarios.support, basis: '아래 약화 가격' } : support ? { value: support.value, basis: `아래 스윙 저점 (${md(support.date)})` } : null;
+  const invalid = lower ? line('invalid', away(lower.value), [['기준', lower.basis]], 'down') : null;
+  const lines = Object.freeze([place, confirm, invalid].filter(Boolean));
+  const cells = lines.flatMap((row) => [row.head ? [row.label, row.head] : null, ...row.rows]).filter(Boolean);
+  return { extension: multiple, stage, scenarios, boundary, volume, bounce, rally, leaders: leaderRead, crash, confirmation: crossRow, lines, cells, tags: [] };
 }
 
 /** One index's reading from its published closes (history.json), position-only. */

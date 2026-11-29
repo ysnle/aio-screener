@@ -1,8 +1,8 @@
-// The rule verdicts between assets. Oil, rates, stocks, long bonds, gold, credit, the dollar and the yen crosses are tied
-// together; this module and cross-asset-breaks.js (the "평소 관계와 어긋난 곳" breaks, read on the same moves and state
-// words) are where a relation between them is judged. Each relation is tested on the same 20 sessions as the S&P 500 (a
-// FRED leg on its own last observation, with its own dates); a verdict is a fixed state word plus the legs it read — the
-// sentence that explains it is the AI reading's. Tendencies, not forecasts.
+// The cross-asset moves and the verdicts the boot interpretation reads (the kind of fall in the 10-year, the yen crosses,
+// the bond response after a release). The one list of every relation between assets — these plus the named shapes and
+// the breaks of the usual relations — is cross-asset-breaks.js, which loads with the screens. Each relation is tested on
+// the same 20 sessions as the S&P 500 (a FRED leg on its own last observation, with its own dates); a verdict is a fixed
+// state word plus the legs it read — the sentence that explains it is the AI reading's. Tendencies, not forecasts.
 import { buildCloseSeries, sessionPointBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
 
@@ -12,7 +12,7 @@ const C = RULES.crossAsset;
 export const CROSS_ASSET_STATES = Object.freeze({
   'cash-dash': '현금 확보 묶음', 'real-rate': '실질금리 장세',
   'trust-loss': '미국 자산 신뢰 하락형', 'joint-rally': '위험자산 동반 랠리형',
-  haven: '피난형', 'growth-scare': '성장 우려형', easing: '완화형',
+  haven: '피난형', 'earnings-cut': '이익 하향 동반형', 'growth-scare': '성장 우려형', easing: '완화형',
   'dollar-weak': '달러 약세', 'yen-strong': '엔 강세', 'carry-unwind': '캐리 청산 진행',
   'easing-accepted': '완화 수용', 'trust-steepening': '신뢰 훼손 스티프닝', 'tightening-cycle': '긴축 사이클 시작',
   mixed: '가르지 않음',
@@ -36,7 +36,7 @@ export function crossAssetMoves(history = [], { through = null, window = C.windo
 
 // A FRED daily leg (percent levels) as a bp change over `window` sessions ending on its last observation on or before
 // `through`; a window that ends before `after` (the S&P 500 window's start) is not the same period and is left out.
-function fredMove(macroHistory, key, { through = null, after = null, window = C.window } = {}) {
+export function fredMove(macroHistory, key, { through = null, after = null, window = C.window } = {}) {
   const series = (macroHistory?.series?.[key]?.observations || []).filter(([date, value]) => Number.isFinite(value) && (!through || date <= through)).map(([date, value]) => ({ date, value }));
   const last = series.at(-1);
   const back = last ? sessionPointBack(series, window) : null;
@@ -52,38 +52,26 @@ export function anchoredMoves(history, options) {
   return Object.fromEntries(Object.entries(raw).map(([key, move]) => [key, key === 'window' || move == null || move.to === anchor ? move : null]));
 }
 
-const verdict = (id, state, legs) => ({ id, state, label: state ? CROSS_ASSET_STATES[state] : null, legs });
-const side = (value, line) => (value == null ? null : value >= line ? 'up' : value <= -line ? 'down' : 'flat');
+export const verdict = (id, state, legs) => ({ id, state, label: state ? CROSS_ASSET_STATES[state] : null, legs });
+export const side = (value, line) => (value == null ? null : value >= line ? 'up' : value <= -line ? 'down' : 'flat');
 
-// Stocks, gold and long bonds down with only the dollar up is the dash for cash — unless the 10-year real yield rose by
-// the rate line over the same weeks, which makes the same shape a real-rate (oil → inflation → real yield) market.
-export function cashOrRealRate(m, real) {
-  const bundle = side(m.spx?.value, C.stock20dPct) === 'down' && side(m.gold?.value, C.gold20dPct) === 'down' && side(m.tlt?.value, C.bond20dPct) === 'down' && side(m.dxy?.value, C.dollar20dPct) === 'up';
-  const state = !bundle || real == null ? null : real.value >= C.rate20dBp ? 'real-rate' : 'cash-dash';
-  return { ...verdict('cash-or-real-rate', state, { spx: m.spx, gold: m.gold, tlt: m.tlt, dxy: m.dxy, realYield10: real }), bundle };
-}
-
-// Long yields and the dollar over the same weeks: yields up with the dollar down is the loss-of-trust-in-US-assets shape,
-// yields down with the dollar down the everything-rally shape. The dollar-up cells carry no named shape.
-export function ratesDollarKind(m) {
-  const rate = side(m.tnx?.value == null ? null : m.tnx.value * 100, C.rate20dBp);
-  const dollar = side(m.dxy?.value, C.dollar20dPct);
-  const state = dollar !== 'down' ? null : rate === 'up' ? 'trust-loss' : rate === 'down' ? 'joint-rally' : null;
-  return { ...verdict('rates-dollar', state, { tnx: m.tnx, dxy: m.dxy }), rate, dollar };
-}
-
-// Which kind of fall in the 10-year: a haven fall when HY spreads widened by the credit line over the same weeks (yields
-// down, funding costs not), a growth scare when small caps and the equal-weight index fell with the VIX rising, an easing
-// fall when both rose with the VIX lower. Null when the 10-year did not fall by the rate line.
-export function rateFallKind(m, hy) {
+// Whether a fall in the 10-year is a good one (2114732142945292377: in an over-investment bust yields fall fastest while
+// earnings fall faster): the rate direction against the credit spread and the index's earnings revisions over the same
+// weeks. A haven fall when HY spreads widened by the credit line (yields down, funding costs not); an earnings-cut fall when
+// the S&P 500's 4-week revisions tilt down (index-earnings revisionTiltOf); a growth scare when small caps and the
+// equal-weight index fell with the VIX rising; an easing fall when both rose with the VIX lower and revisions are not
+// tilting down. Null when the 10-year did not fall by the rate line. `earnings` is { tilt, breadth, asOf } or null.
+export function rateFallKind(m, hy, earnings = null) {
   if (!(m.tnx?.value != null && m.tnx.value * 100 <= -C.rate20dBp)) return verdict('rate-fall', null, { tnx: m.tnx });
   const rut = m.rut?.value ?? null, rsp = m.rsp?.value ?? null, vix = m.vix?.value ?? null;
   const smallUp = side(rut, C.stock20dPct) === 'up' && side(rsp, C.stock20dPct) === 'up';
   const smallDown = side(rut, C.stock20dPct) === 'down' && side(rsp, C.stock20dPct) === 'down';
-  const state = hy && hy.value >= RULES.credit.widen20dBp ? 'haven'
+  const cut = earnings?.tilt === 'down';
+  const state = hy && hy.value >= RULES.credit.widen20dBp ? 'haven' : cut ? 'earnings-cut'
     : smallDown && vix != null && vix >= C.vixRise20dPct ? 'growth-scare'
       : smallUp && vix != null && vix < 0 ? 'easing' : 'mixed';
-  return verdict('rate-fall', state, { tnx: m.tnx, rut: m.rut, rsp: m.rsp, vix: m.vix, hyOas: hy });
+  const revisions = earnings?.tilt && earnings.asOf ? { value: earnings.breadth * 100, from: new Date(Date.parse(earnings.asOf) - 28 * 86400000).toISOString().slice(0, 10), to: earnings.asOf } : null;
+  return verdict('rate-fall', state, { tnx: m.tnx, rut: m.rut, rsp: m.rsp, vix: m.vix, hyOas: hy, ...(revisions ? { revisions } : {}) });
 }
 
 // A USD/JPY fall split by the crosses. EUR/JPY and AUD/JPY are products of two closes on the same date; a cross whose leg
@@ -110,15 +98,15 @@ export function yenDecomposition(history = [], { through = null, window = C.wind
   return { ...verdict('yen', state, legs), asOf: anchor, riskFxWeak: s('audusd') === 'down' };
 }
 
-/** Every rule verdict between assets on one basis: the S&P 500's 20 sessions, FRED legs on their own last observation. */
-export function crossAssetVerdicts(history = [], macroHistory = null, { through = null } = {}) {
+/** A FRED leg on the S&P 500's window (`m` from anchoredMoves): its own last observation, never one that ended before it. */
+export const anchoredFred = (m, macroHistory, key, through = null) => fredMove(macroHistory, key, { through: m.spx?.to || through, after: m.spx?.from || null });
+
+/** The kind of fall in the 10-year and the yen split on one basis: the S&P 500's 20 sessions, FRED legs on their own last observation. */
+export function crossAssetVerdicts(history = [], macroHistory = null, { through = null, earnings = null } = {}) {
   const m = anchoredMoves(history, { through });
-  const fred = (key) => fredMove(macroHistory, key, { through: m.spx?.to || through, after: m.spx?.from || null });
   return {
-    asOf: m.spx?.to || null, window: m.window,
-    cashOrRealRate: cashOrRealRate(m, fred('realYield10')),
-    ratesDollar: ratesDollarKind(m),
-    rateFall: rateFallKind(m, fred('hyOas')),
+    asOf: m.spx?.to || null, window: m.window, moves: m,
+    rateFall: rateFallKind(m, anchoredFred(m, macroHistory, 'hyOas', through), earnings),
     yen: yenDecomposition(history, { through }),
   };
 }

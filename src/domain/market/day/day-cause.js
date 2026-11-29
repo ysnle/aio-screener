@@ -34,6 +34,7 @@ export const CAUSE_WORDS = Object.freeze({
   label: '원인 판정',
   release: '발표와 반응',
   alternative: '다른 후보',
+  setAside: '원인 보류·제외',
   result: Object.freeze({ attributed: '귀속', held: '보류', excluded: '제외' }),
   reason: Object.freeze({
     'rates-with': '금리 같은 방향', 'rates-against': '금리 반대', 'rates-flat': '금리 변화 작음', 'rates-missing': '금리 자료 대기', 'no-forecast': '예상치 없음', 'in-line': '예상 부합',
@@ -57,7 +58,11 @@ const WEAKER_WHEN_HIGHER = /\b(?:unemployment|jobless)\b|(?<![가-힣])실업/i;
 const priceOf = (day, asset, date) => (day.facts || []).find((row) => row?.kind === 'price' && row.asset === asset && row.date === date && Number.isFinite(row.change)) || null;
 const unitOf = (fact) => (fact.changeUnit === 'bp' || fact.unit === 'bp' ? 'bp' : 'pct');
 const priceClaim = (fact, label = fact.label) => claim({ subject: fact.asset, measure: 'change1d', asOf: fact.date, figures: [{ value: fact.change, unit: unitOf(fact), basis: 'change1d', label }] });
-const pointsClaim = (subject, value, asOf, label) => claim({ subject, measure: 'indexContribution', asOf, figures: [{ value, unit: 'pp', basis: 'indexContribution', label }] });
+const pointsClaim = (subject, value, asOf, label) => claim({ subject, measure: 'indexContribution', asOf, figures: [{ value, unit: 'pp', digits: Math.abs(value) < 0.5 ? 2 : 1, basis: 'indexContribution', label }] });
+// A pull is its size in %p (unsigned); the stock's or sector's own move beside it carries the direction.
+const pullSaid = (name, subject, change, pull, asOf, label) => (Number.isFinite(change)
+  ? say('{name} {m}(기여 {c})', { name, m: claim({ subject, measure: 'change1d', asOf, figures: [{ value: change, unit: 'pct', basis: 'change1d', label: name }] }), c: pointsClaim(subject, pull, asOf, label) })
+  : say('{name} 기여 {c}', { name, c: pointsClaim(subject, pull, asOf, label) }));
 
 // ── the session-level checks: two figures of one session that went the way a reader would not expect ──
 const price = (asset) => (day, date) => {
@@ -115,7 +120,7 @@ function leadSector(day, asOf) {
   const lead = split.sectors.filter((row) => Number.isFinite(row?.contribution)).sort((a, b) => way * (b.contribution - a.contribution))[0];
   return lead && way * lead.contribution > 0 ? lead : null;
 }
-const sectorSaid = (row, asOf) => say('{name} {c}', { name: sectorLabel(row.sector), c: pointsClaim(`sector:${row.sector}`, row.contribution, asOf, sectorLabel(row.sector)) });
+const sectorSaid = (row, asOf) => pullSaid(sectorLabel(row.sector), `sector:${row.sector}`, row.change, row.contribution, asOf, 'S&P 500');
 
 // The yields' side a surprise points to: a hotter print (inflation, payrolls) +1, a higher unemployment print -1.
 function releaseSide(fact) {
@@ -219,18 +224,28 @@ function groupCandidates(day, asOf) {
   });
 }
 
+/**
+ * The one rule for which stocks pulled an index (the S&P 500 here, the KOSPI in korea-pull.js): weight × the same
+ * session's return in bp, the index's way only, at least contributionBp, the largest stocksMax. A pull is an arithmetic
+ * share of the move, not its cause; it is a candidate like the others.
+ * @param {Array<{id, sym, name, bp, change}>} parts
+ */
+export function pullCandidates(parts, { asOf, way, index = 'S&P 500' }) {
+  return (Array.isArray(parts) ? parts : []).filter((part) => Number.isFinite(part?.bp) && Math.abs(part.bp) >= CAUSE_LINES.contributionBp && Math.sign(part.bp) === way)
+    .sort((a, b) => Math.abs(b.bp) - Math.abs(a.bp)).slice(0, CAUSE_LINES.stocksMax)
+    .map((part) => ({ id: part.id, kind: 'stock', subject: part.sym, name: part.name || part.sym, index, date: asOf, change: part.change ?? null,
+      checks: [{ id: 'contribution', outcome: 'contribution', value: part.bp / 100 }], result: 'attributed', reason: 'contribution',
+      said: pullSaid(part.sym, `stock:${part.sym}`, part.change, part.bp / 100, asOf, index) }));
+}
+
 function shareCandidates(day, asOf) {
   const out = [];
   const lead = leadSector(day, asOf);
   if (lead) out.push({ id: `sector:${lead.sector}`, kind: 'sector', subject: lead.sector, date: asOf, checks: [{ id: 'contribution', outcome: 'contribution', value: lead.contribution }], result: 'attributed', reason: 'contribution', said: sectorSaid(lead, asOf) });
   const way = Math.sign(priceOf(day, 'spx', asOf)?.change || day.indexSplit?.total || 0);
-  const stocks = day.facts.filter((fact) => fact?.kind === 'stock-move' && fact.date === asOf && Number.isFinite(fact.indexBp) && Math.abs(fact.indexBp) >= CAUSE_LINES.contributionBp && Math.sign(fact.indexBp) === way)
-    .sort((a, b) => Math.abs(b.indexBp) - Math.abs(a.indexBp)).slice(0, CAUSE_LINES.stocksMax);
-  for (const fact of stocks) {
-    out.push({ id: fact.id, kind: 'stock', subject: fact.subjects?.[0] || fact.label, date: asOf, checks: [{ id: 'contribution', outcome: 'contribution', value: fact.indexBp / 100 }], result: 'attributed', reason: 'contribution',
-      said: say('{sym} {c}', { sym: fact.subjects?.[0] || fact.label, c: pointsClaim(`stock:${fact.subjects?.[0]}`, fact.indexBp / 100, asOf, 'S&P 500') }) });
-  }
-  return out;
+  const parts = day.facts.filter((fact) => fact?.kind === 'stock-move' && fact.date === asOf)
+    .map((fact) => ({ id: fact.id, sym: fact.subjects?.[0] || fact.label, name: fact.label, bp: fact.indexBp, change: fact.change }));
+  return [...out, ...pullCandidates(parts, { asOf, way })];
 }
 
 /**
@@ -248,10 +263,48 @@ export function dayCause(day, asOf = day?.sessions?.us) {
 /** The session's cross-asset divergences (the AI facts' 엇갈림 rows). */
 export const sessionDivergences = (day, asOf) => dayCause(day, asOf).divergences;
 
+// A headline is a cause worth naming when the ledger graded it at least major and it has a Korean title; every other
+// candidate kind always is.
+const named = (row) => row.kind !== 'headline' || (CATALYST_RANKS.includes(row.rank) && !!row.title);
+const byMateriality = (a, b) => Number(b.materiality || 0) - Number(a.materiality || 0);
+// The order the face reads causes in: what happened (a release, a headline), then where the move sat (a theme, the
+// leading sector, the stocks that pulled the index).
+const BOARD_KINDS = Object.freeze(['release', 'headline', 'group', 'sector', 'stock']);
+/** What happened: a face whose session read already says where the move sat (its theme, sector and stock lines) names these. */
+export const CAUSE_EVENT_KINDS = Object.freeze(['release', 'headline']);
+const boardOrder = (rows) => {
+  const groups = BOARD_KINDS.map((kind) => rows.filter((row) => row.kind === kind).sort(byMateriality));
+  return [...groups.map((group) => group[0]).filter(Boolean), ...groups.flatMap((group) => group.slice(1))];
+};
+
+/**
+ * The causes the face shows: the attributed candidates, the first of each kind before the second of any, and the held or
+ * excluded ones (each with its result and reason word). Names, fixed words and figures only; the reading is the AI's.
+ * @returns {{asOf: string|null, attributed: object[], setAside: object[]}}
+ */
+export function causeBoard(day, asOf = day?.sessions?.us, { max = CATALYSTS_MAX, kinds = BOARD_KINDS } = {}) {
+  const model = dayCause(day, asOf);
+  const rows = model.candidates.filter((row) => named(row) && kinds.includes(row.kind));
+  // A question or a session check-in tells no event of its own, so it is no candidate the face sets aside (브리핑's fold
+  // lists it with the rest).
+  const setAside = rows.filter((row) => row.result !== 'attributed' && row.reason !== 'explainer');
+  return { asOf: model.asOf, attributed: boardOrder(rows.filter((row) => row.result === 'attributed')).slice(0, max), setAside: boardOrder(setAside).slice(0, max) };
+}
+
+/** The board as fact lines for an AI reading: `원인 판정(귀속·지수 기여): 11/27 AMZN +4.0%(기여 0.15%p)`. */
+export function causeBoardFactLines(board) {
+  return [...(board?.attributed || []), ...(board?.setAside || [])].map((row) => {
+    // A release's figures carry their own date.
+    const text = row.kind === 'headline' ? `${shortDate(row.date)} “${row.title}”` : row.kind === 'release' ? row.said?.text || '' : `${shortDate(row.date)} ${row.said?.text || ''}`;
+    const alt = row.alternative?.said?.text ? `, ${CAUSE_WORDS.alternative} ${row.alternative.said.text}` : '';
+    return `${CAUSE_WORDS.label}(${CAUSE_WORDS.result[row.result]}·${CAUSE_WORDS.reason[row.reason] || row.reason}): ${text}${alt}`;
+  });
+}
+
 /** The catalysts: the attributed headlines graded at least major, by the ledger's materiality, with their Korean title. */
 export function sessionCatalysts(day, asOf, { max = CATALYSTS_MAX } = {}) {
-  const items = dayCause(day, asOf).candidates.filter((row) => row.kind === 'headline' && row.result === 'attributed' && CATALYST_RANKS.includes(row.rank) && row.title)
-    .sort((a, b) => Number(b.materiality || 0) - Number(a.materiality || 0)).slice(0, max)
+  const items = dayCause(day, asOf).candidates.filter((row) => row.kind === 'headline' && row.result === 'attributed' && named(row))
+    .sort(byMateriality).slice(0, max)
     .map((row) => ({ id: row.id, date: row.date, title: row.title, materiality: row.materiality, moves: row.moves }));
   return items.length ? { items, said: sayJoin(items.map((item) => say(WC.item, { d: shortDate(item.date), title: item.title })), ' · ') } : { items: [], said: NOTHING };
 }

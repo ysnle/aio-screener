@@ -3,7 +3,7 @@
 import { buildCloseSeries } from '../../domain/briefing/market-read.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { el } from './dom.js';
-import { markFold } from './indicator-face.js';
+import { kindFold, markFold, rawTable } from './indicator-face.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { rallyAttemptRead } from '../../domain/market/regime/rally-attempt.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
@@ -113,6 +113,16 @@ export function rallyAttemptStrip(doc, history, through, { rebound = null } = {}
   const relation = reboundRelation(read, rebound);
   if (relation) head.append(el(doc, 'span', relation, 'leaders-line__read leaders-line__relation'));
   part.append(head);
+  // The stage's counted base rates (event, outcome definition, sample, period): method only, the state above is the rule's.
+  // The records load when the fold opens: method, not the first read. A stage with no counted record says so.
+  part.append(kindFold(doc, 'method', '이 단계의 기저율', () => {
+    const box = el(doc, 'div');
+    Promise.all([import('../../domain/market/regime/rally-base-rates.js'), import('../../domain/shared/base-rate.js')]).then(([{ rallyStageBaseRates }, { baseRateRow }]) => {
+      const rates = rallyStageBaseRates(read).map(baseRateRow).filter(Boolean);
+      box.append(rates.length ? rawTable(doc, rates, '이 단계의 기저율') : el(doc, 'p', '집계된 기록 없음'));
+    }).catch(() => {});
+    return [box];
+  }));
   part.title = '윌리엄 오닐의 follow-through day 규칙을 나스닥 종합지수 일봉으로 계산합니다. 근거로만 쓰며 추세 판정과 시나리오 조건은 바꾸지 않습니다.';
   return part;
 }

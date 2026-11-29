@@ -1,6 +1,6 @@
 // 종목 현금 사슬 and its one-owner readings: the free-cash change split into operating cash and capex
 // (src/domain/fundamental/cash-chain.js fcfBridge), dilution against growth (dilutionRead), the cash runway of a loss-maker
-// burning cash (runwayRead), the 이익의 질 card rows that carry them, the business lens reading the collected quarter-end
+// burning cash (runwayRead), the 현금 사슬 card rows that carry them, the business lens reading the collected quarter-end
 // inventory, the four-week revisions owned by 이 주가가 반영하는 것 (priced-in.js) alone, and one table of holding and
 // breaking readings on 쟁점과 전망. Facts in, fixed state word out.
 import path from 'node:path';
@@ -32,11 +32,15 @@ export default async function run({ load, fail }) {
   ok(chain.runwayRead([{ ...burning, operatingCashFlow: 80 }], 'T') === null, 'C3 a positive free cash flow has no runway line');
   ok(chain.runwayRead([{ ...burning, cash: null }], 'T') === null, 'C3 a missing cash figure drops the line instead of reading 0');
 
-  // The 이익의 질 card carries the chain rows; the one-year share row it had is gone (the dilution row owns the share count).
+  // The 현금 사슬 card carries the chain rows; the one-year share row it had is gone (the dilution row owns the share count).
   const rows = buildEarningsQuality({ symbol: 'T', history: [year('2024-12-31', { operatingCashFlow: -20, capex: 10, shares: 100, netIncome: -40 }), { ...burning, shares: 110 }] }).rows;
   const ids = rows.map((row) => row.id);
   ok(['fcf-bridge', 'shares', 'runway'].every((id) => ids.includes(id)), `the card carries the bridge, dilution and runway rows: ${ids}`);
   ok(!rows.some((row) => row.name === '주식 수 변화 (1년)'), 'the one-year share row is gone');
+  // The rows run in the chain's order: net income → operating cash → capital spending and free cash → dilution → runway.
+  const CHAIN_ORDER = ['cash-ratio', 'accrual', 'fcf-bridge', 'fcf-margin', 'shares', 'runway'];
+  const ordered = ids.filter((id) => CHAIN_ORDER.includes(id));
+  ok(ordered.join() === CHAIN_ORDER.filter((id) => ids.includes(id)).join() && ordered.length === ids.length, `v60.71 the 현금 사슬 rows follow the chain's order: ${ids}`);
   const { buildFiscalRead } = await load('src/domain/fundamental/fiscal-read.js');
   const fiscal = buildFiscalRead({ symbol: 'T', fundamentals: { symbol: 'T', fiscalHistory: [year('2021-12-31', { shares: 100 }), year('2025-12-31', { shares: 90 })] } });
   ok(!fiscal.points.some((point) => point.id === 'shares'), 'the share count is read once (the card), not again in the 공시가 말하는 것 list');

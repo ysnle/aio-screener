@@ -1,5 +1,5 @@
 {
-  "version": "v60.70",
+  "version": "v60.71",
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -31,7 +31,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:46.564Z"
+          "generatedAt": "2026-11-29T04:34:16.996Z"
         },
         "accessibility": {
           "status": "ok",
@@ -54,53 +54,11 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:46.583Z"
+          "generatedAt": "2026-11-29T04:34:17.020Z"
         },
-        "generatedAt": "2026-11-28T17:16:46.583Z"
+        "generatedAt": "2026-11-29T04:34:17.020Z"
       },
       "tabSequence": [
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "주도주",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "%p",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "시장 폭",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "CPI",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "200일선",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "bp",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "PER",
-          "tabindex": "0"
-        },
         {
           "tag": "SUMMARY",
           "id": "",
@@ -111,12 +69,6 @@
           "tag": "BUTTON",
           "id": "",
           "name": "6개 지표와 시나리오 → 시장 상태",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "조사한 단서와 출처",
           "tabindex": ""
         },
         {
@@ -176,39 +128,87 @@
         {
           "tag": "BUTTON",
           "id": "",
-          "name": "AMZN+4.0%",
+          "name": "관심·보유 종목 추가 → 포트폴리오",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "데이터 출처와 읽는 범위",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "scroll-top-btn",
+          "name": "맨 위로 스크롤",
           "tabindex": ""
         },
         {
           "tag": "BUTTON",
           "id": "",
-          "name": "TSLA+5.2%",
+          "name": "면책 고지",
           "tabindex": ""
         },
         {
           "tag": "BUTTON",
           "id": "",
-          "name": "AVGO+3.8%",
+          "name": "오류 신고",
           "tabindex": ""
         },
         {
-          "tag": "BUTTON",
+          "tag": "A",
           "id": "",
-          "name": "MU+7.6%",
+          "name": "메인 콘텐츠로 건너뛰기",
           "tabindex": ""
         },
         {
-          "tag": "BUTTON",
+          "tag": "DIV",
           "id": "",
-          "name": "지난 24시간 전체 15건 → 브리핑",
-          "tabindex": ""
+          "name": "오늘 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "테마와 섹터 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "스크리너 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "종목 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "포트폴리오 페이지",
+          "tabindex": "0"
         }
       ]
     },
     {
       "routeId": "signal",
       "status": "ok",
-      "focusableCount": 31,
+      "focusableCount": 9,
       "pageTitle": "시장 상태",
       "audit": {
         "status": "ok",
@@ -231,7 +231,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:48.390Z"
+          "generatedAt": "2026-11-29T04:34:18.477Z"
         },
         "accessibility": {
           "status": "ok",
@@ -254,9 +254,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:48.397Z"
+          "generatedAt": "2026-11-29T04:34:18.483Z"
         },
-        "generatedAt": "2026-11-28T17:16:48.397Z"
+        "generatedAt": "2026-11-29T04:34:18.483Z"
       },
       "tabSequence": [
         {
@@ -266,126 +266,6 @@
           "tabindex": "0"
         },
         {
-          "tag": "DIV",
-          "id": "",
-          "name": "11/20 종가 대비 등락 가로 스크롤",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표지수별 하루·2거래일·5거래일 등락과 고점 대비",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법단계·진단·반등·다른 시장을 정하는 규칙",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표주도 영역과 자금 흐름의 근거 수치",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표기울기의 근거와 바뀌는 조건",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "왜 그런지 → 오늘",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표지표별 관측값 전체",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표과거 빈도 — VIX가 비슷했던 날, 그 뒤 한 달",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "추세",
-          "tabindex": "0"
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "S&P 500 종가",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "7, 5일 +7, 20일 -2",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "76, 5일 +51, 20일 -9",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "12, 5일 +11, 20일 -36",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "18, 5일 +8, 20일 +7",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "0, 5일 0, 20일 -5",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "30, 5일 +1, 20일 +24",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표1년 기록에서의 위치 4개",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표엇갈리는 조합의 근거 수치",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "다음 발표 12/4(금) 22:30 KST 고용보고서 — 결과별 시나리오와 7일 일정 → 브리핑",
-          "tabindex": ""
-        },
-        {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "계산 방법지표별 학술 근거",
-          "tabindex": ""
-        },
-        {
           "tag": "SUMMARY",
           "id": "",
           "name": "데이터 출처와 읽는 범위",
@@ -393,8 +273,128 @@
         },
         {
           "tag": "BUTTON",
-          "id": "scroll-top-btn",
-          "name": "맨 위로 스크롤",
+          "id": "",
+          "name": "면책 고지",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "오류 신고",
+          "tabindex": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "name": "메인 콘텐츠로 건너뛰기",
+          "tabindex": ""
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "오늘 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "테마와 섹터 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "스크리너 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "종목 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "포트폴리오 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "리서치 라이브러리 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "용어 사전 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "sidebar-theme-btn",
+          "name": "다크 모드로 전환",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "sidebar-kbd-btn",
+          "name": "단축키 보기 (?)",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "topbar-search-btn",
+          "name": "검색",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "topbar-help-btn",
+          "name": "도움말, 화면 안내와 판정 기준",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "topbar-ai-btn",
+          "name": "AI 도우미 열기/닫기",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "확인했습니다",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "시장 상태",
+          "tabindex": "0"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "지금",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "데이터 출처와 읽는 범위",
           "tabindex": ""
         },
         {
@@ -431,7 +431,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:49.052Z"
+          "generatedAt": "2026-11-29T04:34:19.384Z"
         },
         "accessibility": {
           "status": "ok",
@@ -454,9 +454,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:49.054Z"
+          "generatedAt": "2026-11-29T04:34:19.386Z"
         },
-        "generatedAt": "2026-11-28T17:16:49.054Z"
+        "generatedAt": "2026-11-29T04:34:19.386Z"
       },
       "tabSequence": [
         {
@@ -631,7 +631,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:49.557Z"
+          "generatedAt": "2026-11-29T04:34:19.805Z"
         },
         "accessibility": {
           "status": "warn",
@@ -665,9 +665,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:49.558Z"
+          "generatedAt": "2026-11-29T04:34:19.806Z"
         },
-        "generatedAt": "2026-11-28T17:16:49.558Z"
+        "generatedAt": "2026-11-29T04:34:19.806Z"
       },
       "tabSequence": [
         {
@@ -819,7 +819,7 @@
     {
       "routeId": "briefing",
       "status": "ok",
-      "focusableCount": 11,
+      "focusableCount": 3,
       "pageTitle": "브리핑",
       "audit": {
         "status": "ok",
@@ -842,7 +842,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:50.288Z"
+          "generatedAt": "2026-11-29T04:34:20.614Z"
         },
         "accessibility": {
           "status": "ok",
@@ -865,9 +865,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:50.289Z"
+          "generatedAt": "2026-11-29T04:34:20.619Z"
         },
-        "generatedAt": "2026-11-28T17:16:50.289Z"
+        "generatedAt": "2026-11-29T04:34:20.619Z"
       },
       "tabSequence": [
         {
@@ -1019,7 +1019,7 @@
     {
       "routeId": "charts",
       "status": "ok",
-      "focusableCount": 9,
+      "focusableCount": 10,
       "pageTitle": "기술적 분석",
       "audit": {
         "status": "ok",
@@ -1042,7 +1042,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:51.711Z"
+          "generatedAt": "2026-11-29T04:34:21.696Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1065,9 +1065,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:51.719Z"
+          "generatedAt": "2026-11-29T04:34:21.700Z"
         },
-        "generatedAt": "2026-11-28T17:16:51.719Z"
+        "generatedAt": "2026-11-29T04:34:21.700Z"
       },
       "tabSequence": [
         {
@@ -1173,10 +1173,10 @@
           "tabindex": ""
         },
         {
-          "tag": "DIV",
+          "tag": "BUTTON",
           "id": "",
-          "name": "11/20 종가 대비 등락 가로 스크롤",
-          "tabindex": "0"
+          "name": "시장 상태에서 보기",
+          "tabindex": ""
         },
         {
           "tag": "SUMMARY",
@@ -1219,7 +1219,7 @@
     {
       "routeId": "macro",
       "status": "ok",
-      "focusableCount": 28,
+      "focusableCount": 17,
       "pageTitle": "매크로",
       "audit": {
         "status": "ok",
@@ -1242,7 +1242,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:52.099Z"
+          "generatedAt": "2026-11-29T04:34:22.063Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1265,9 +1265,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:52.105Z"
+          "generatedAt": "2026-11-29T04:34:22.069Z"
         },
-        "generatedAt": "2026-11-28T17:16:52.105Z"
+        "generatedAt": "2026-11-29T04:34:22.069Z"
       },
       "tabSequence": [
         {
@@ -1277,135 +1277,69 @@
           "tabindex": "0"
         },
         {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "물가 둔화 + 고용 완만",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "고용 급랭",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "성장 재가속",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "AI 투자 꺾임",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "물가 재가속",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "물가 둔화 + 고용 완만",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "물가 재가속",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "달러 급등",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "장기 금리 상승",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "시장 상태에서 1년 추이 보기 →",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "달러 급등",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "성장 재가속",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "장기 금리 상승",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "시장 상태에서 1년 추이 보기 →",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "유가 충격",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "달러 급등",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "시장 상태에서 1년 추이 보기 →",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "고용 급랭",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "신용 경색",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "AI 투자 꺾임",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "변동성 충격",
-          "tabindex": ""
-        },
-        {
           "tag": "SUMMARY",
           "id": "",
-          "name": "원자료 표사분면 입력과 요인별 관측값 전체",
+          "name": "원자료 표사분면 입력",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "신용신용 부담5거래일 빠른 확대",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "자금 배관판정 수집 대기SOFR 3.95% (11/25) · 역레포 3.5억 달러 (11/27) · TGA 1주 +313억 달러 (11/25)",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "변동성변동성 부담부담 유지(해제 조건 미충족) (11/17부터)",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "고용성장 양호Sahm 지표 주의 기준 미만, 일자리 3개월 평균 기준 이상 (Sahm 0.00%p, 3개월 평균 +13.7만 명)",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "소비 · 생산 · 한국소비심리 48.0(10월) · 소매판매 +0.2%(10월) · 산업생산 -0.4%(10월) · 코스피 -14.2%",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "물가물가 부담근원 PCE 수준 기준 이상 (3.3%, 기준 3.1%) · 3개월 속도가 1년치보다 빠른 지표 있음, 두 지표 동반 재가속 아님 (근원 CPI)",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "금리금리 중립통화정책 부담금리: 20거래일 변화 판정 기준 안 · 수준은 1년 범위 상단 3분의 1 / 통화정책: 2년물이 기준금리 중간값보다 기준 이상 높음 (+0.82%p, 2",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "유가유가와 달러 중립WTI 하락, 달러 상승",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "금 · 은금 $3,669 (-9.0%, 고점 대비 -21.9%) · 은 $43.70 (-16.3%)",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "달러 · 환율달러지수 104.01 (+1.9%) · 엔/달러 159.5 · 원/달러 1,334",
           "tabindex": ""
         },
         {
@@ -1413,13 +1347,79 @@
           "id": "",
           "name": "금리와 환율에서 달러·원·엔 추이 →",
           "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "투자 심리에서 신용·변동성 →",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "원자료 표선행 PER, 위험프리미엄, 섹터별 수정",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "계산 방법사분면, 요인별 판정 기준, 지표 정의",
+          "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "데이터 출처와 읽는 범위",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "scroll-top-btn",
+          "name": "맨 위로 스크롤",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "면책 고지",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "오류 신고",
+          "tabindex": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "name": "메인 콘텐츠로 건너뛰기",
+          "tabindex": ""
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "오늘 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
         }
       ]
     },
     {
       "routeId": "fxbond",
       "status": "warn",
-      "focusableCount": 23,
+      "focusableCount": 24,
       "pageTitle": "금리와 환율",
       "audit": {
         "status": "warn",
@@ -1442,7 +1442,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:52.502Z"
+          "generatedAt": "2026-11-29T04:34:22.434Z"
         },
         "accessibility": {
           "status": "warn",
@@ -1500,9 +1500,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:52.504Z"
+          "generatedAt": "2026-11-29T04:34:22.436Z"
         },
-        "generatedAt": "2026-11-28T17:16:52.504Z"
+        "generatedAt": "2026-11-29T04:34:22.436Z"
       },
       "tabSequence": [
         {
@@ -1564,6 +1564,12 @@
           "id": "",
           "name": "Sahm",
           "tabindex": "0"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "자산 간 관계 — 자산군에서 보기 →",
+          "tabindex": ""
         },
         {
           "tag": "SUMMARY",
@@ -1642,12 +1648,6 @@
           "id": "",
           "name": "기술적 분석 페이지",
           "tabindex": "0"
-        },
-        {
-          "tag": "DIV",
-          "id": "",
-          "name": "테마와 섹터 페이지",
-          "tabindex": "0"
         }
       ]
     },
@@ -1677,7 +1677,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:52.864Z"
+          "generatedAt": "2026-11-29T04:34:22.783Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1700,9 +1700,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:52.870Z"
+          "generatedAt": "2026-11-29T04:34:22.790Z"
         },
-        "generatedAt": "2026-11-28T17:16:52.870Z"
+        "generatedAt": "2026-11-29T04:34:22.790Z"
       },
       "tabSequence": [
         {
@@ -1854,7 +1854,7 @@
     {
       "routeId": "themes",
       "status": "ok",
-      "focusableCount": 32,
+      "focusableCount": 28,
       "pageTitle": "테마와 섹터",
       "audit": {
         "status": "ok",
@@ -1877,7 +1877,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:53.255Z"
+          "generatedAt": "2026-11-29T04:34:23.365Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1900,9 +1900,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-28T17:16:53.271Z"
+          "generatedAt": "2026-11-29T04:34:23.382Z"
         },
-        "generatedAt": "2026-11-28T17:16:53.271Z"
+        "generatedAt": "2026-11-29T04:34:23.382Z"
       },
       "tabSequence": [
         {
@@ -1974,7 +1974,13 @@
         {
           "tag": "BUTTON",
           "id": "",
-          "name": "1주",
+          "name": "근거",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "섹터별 가격 밖의 근거 표, 가로 스크롤",
           "tabindex": "0"
         },
         {
@@ -2042,17 +2048,11 @@
           "id": "",
           "name": "테마와 섹터 페이지",
           "tabindex": "0"
-        },
-        {
-          "tag": "DIV",
-          "id": "",
-          "name": "스크리너 페이지",
-          "tabindex": "0"
         }
       ]
     }
   ],
   "consoleErrors": [],
-  "generatedAt": "2026-11-28T17:16:45.124Z",
+  "generatedAt": "2026-11-29T04:34:15.672Z",
   "status": "pass"
 }

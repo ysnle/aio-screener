@@ -26,9 +26,13 @@ import { leaderEarningsFactLines } from '../../src/domain/briefing/leader-earnin
 import { indexChartReadings, chartsConclusion, indexVolumeRead, confirmationLine } from '../../src/domain/technical/market-charts.js';
 import { crossConfirmation } from '../../src/domain/technical/index-read.js';
 import { aiFundingChain } from '../../src/domain/themes/ai-funding-chain.js';
+import { buildSectorEvidence, sectorEvidenceFactLine, buildThemeEvidence, themeEvidenceFactLine } from '../../src/domain/themes/sector-evidence.js';
 import { rallyAttemptRead } from '../../src/domain/market/regime/rally-attempt.js';
+import { rallyBaseRateFactLines } from '../../src/domain/market/regime/rally-base-rates.js';
+import { causeBoard, causeBoardFactLines, CAUSE_EVENT_KINDS } from '../../src/domain/market/day/day-cause.js';
 import { buildRatesFx } from '../../src/domain/macro/rates-fx.js';
-import { buildCrossAssetRelations, relationContextLines } from '../../src/domain/macro/cross-asset-breaks.js';
+import { buildMacroChapters, macroVerdictLines } from '../../src/domain/macro/macro-chapters.js';
+import { buildCrossAssetRelations, relationContextLines, earningsTiltOf } from '../../src/domain/macro/cross-asset-breaks.js';
 import { channelClaimLines } from '../../src/domain/news/channel-claims.js';
 import { FEED_TOPICS } from '../../src/domain/news/feed-filter.js';
 import { say } from '../../src/domain/shared/claim.js';
@@ -128,6 +132,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       '- "다른 시장" 줄의 상태어(양호·중립·부담·확인 불가)와 금리 경로 낱말(인상 반영·동결 부근·인하 반영)은 묶음의 것만 씁니다. 금리 경로는 2년물로 어림한 값이라 인상·인하 횟수나 확률로 쓰지 않습니다. 줄의 "지금 뜻"은 그대로 옮기지 말고 앞뒤 사실과 이어 풀어 씁니다.',
       '- 진단 상태어(쏠림 되돌림·침체형·금융 불안형·판단 보류)는 묶음에 적힌 것만 쓰고, 바뀌는 조건도 묶음의 것을 씁니다.',
       '- 묶음에 반등 상태어(반등 시도·추세 회복·반등 실패)가 있으면 그것만 쓰고, 반등 폭과 남은 낙폭을 함께, 200일선 위치와 반등 실패 기준(저점)을 묶음의 수치로 씁니다. 하루 반등을 추세 전환으로 단정하지 않습니다.',
+      '- "원인 판정" 줄이 있으면 귀속된 원인만 원인으로 쓰고, 보류·제외된 것은 원인으로 쓰지 않습니다.',
       '- 지금 가격이 무엇을 반영하는지 묶음의 수치로 한 문장 씁니다. "싸다·매력적"은 조건으로만 씁니다("이익 추정치가 유지되면 …", "꺾이면 …"). 단정하지 않습니다.'
     ].join('\n'),
     facts(interpretation, { longrun = null, day = null, data = null, briefs = null } = {}) {
@@ -140,6 +145,8 @@ export const SCREEN_READING_SCREENS = Object.freeze({
         rebound: opening.available ? opening.rebound?.word || null : null,
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, ...openingFactLines(opening).map((line) => `시장 이야기 ${line}`), `종합 판정: ${regime.overall} (${countsLine(regime.counts, axes.length)})`,
           leadershipLine(regime), ...axes.map((axis) => axisLine(axis, regime.asOf)),
+          // The face's cause block (releases and headlines; the movers are the story lines above): attributed and set aside.
+          ...(day ? causeBoardFactLines(causeBoard(day, regime.asOf, { kinds: CAUSE_EVENT_KINDS })) : []),
           // The investigation's conclusion on this close, so the reading names causes as the 오늘 screen's AI 조사 does.
           ...investigationFactLines(data?.marketInvestigation, { session: regime.asOf })].filter(Boolean)
       };
@@ -164,7 +171,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
     name: '매크로',
     story: SCREEN_STORY.macro,
     storyGuide: '- "시장 이야기" 줄이 있으면 시장이 금리 경로를 어디에 두고 있는지(인상 반영·동결 부근·인하 반영)와 다음 물가 발표가 그것을 어느 쪽으로 바꿀 수 있는지를 주식과 이어서 씁니다.',
-    guide: '- 성장·물가 국면이 증시에 어느 쪽으로 작용하는지로 엽니다. 발표 기준월이 종가보다 오래된 지표는 그 시차를 짧게 밝히고, 다음 발표가 무엇을 바꿀 수 있는지로 맺습니다.',
+    guide: '- 성장·물가 국면이 증시에 어느 쪽으로 작용하는지로 엽니다. 발표 기준월이 종가보다 오래된 지표는 그 시차를 짧게 밝히고, 다음 발표가 무엇을 바꿀 수 있는지로 맺습니다. "주제 판정" 줄이 있으면 그 상태어(둔화 단계, 등급별 번짐, 자금 배관 상태)는 묶음의 것만 쓰고, 요인 판정과 같은 쪽인지 엇갈리는지를 한 문장으로 짚습니다.',
     facts(interpretation, { telegram = null } = {}) {
       const regime = interpretation?.regime;
       const read = interpretation?.macroRead;
@@ -178,6 +185,9 @@ export const SCREEN_READING_SCREENS = Object.freeze({
         lines: [`기준일: ${md(regime.asOf)} 미국 종가와 그때까지의 공식 발표`, quadrant.label ? `성장 × 물가 국면: ${quadrant.available ? `${quadrant.label} — ` : ''}${quadrant.verdict || quadrant.label}` : '',
           inputs.length ? `국면 입력: ${inputs.join('; ')}` : '', read.counts ? `증시 영향 요인 판정: ${countsLine(read.counts, axes.length)}` : '',
           ...axes.map((axis) => axisLine(axis, regime.asOf)),
+          // The chapters' rule judgements (the chips of 주제별로 보기), from the function the screen draws.
+          ...macroVerdictLines(buildMacroChapters({ macroHistory: interpretation?.inputs?.macroHistory || null, history: historyOf(interpretation),
+            axes: [...read.axes, ...(regime.axes || []).filter((axis) => axis.id === 'volatility')], earnings: earningsTiltOf(interpretation.indexEarnings) })),
           ...channelClaimLines(telegram?.signals, { catalog: telegram?.sourceCatalog, market: true, since: daysBefore(regime.asOf, CHANNEL_RELEASE_DAYS), max: 3 })].filter(Boolean)
       };
     }
@@ -234,7 +244,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
           levels.length ? `실질금리·기대물가·신용: ${levels.join('; ')}` : '', fx.length ? `환율: ${fx.join('; ')}` : '',
           model.carry?.available ? `엔 캐리 규칙: 엔/달러 20거래일 ${pct(-model.carry.yenStrength)} — ${model.carry.burden ? '엔 급강세 기준 넘음(부담)' : '엔 급강세 기준 아래'}` : '',
           model.carry?.decomposition?.label ? `엔/달러 하락의 출처(규칙으로 정함): ${model.carry.decomposition.label}${model.carry.decomposition.asOf ? ` (${md(model.carry.decomposition.asOf)} 종가)` : ''}` : '',
-          ...relationContextLines(buildCrossAssetRelations(historyOf(interpretation), { through: regime.asOf })),
+          ...relationContextLines(buildCrossAssetRelations(historyOf(interpretation), { through: regime.asOf, macroHistory: interpretation.inputs?.macroHistory || null, earnings: earningsTiltOf(interpretation.indexEarnings) })),
           ...axes.map((axis) => axisLine(axis, regime.asOf))].filter(Boolean)
       };
     }
@@ -246,7 +256,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
     name: '기술적 분석',
     story: SCREEN_STORY.charts,
     storyGuide: '- "시장 이야기" 줄이 있으면 최근 세션이 반등 저점 뒤 오른 폭을 얼마나 되돌렸는지와 반등 뒤 갈린 곳을 차트의 자리(저점 종가, 이동평균)와 이어 씁니다.',
-    guide: '- 차트가 지금 어떤 자리인지로 엽니다: 지수들이 같은 추세 낱말에 모여 있는지 갈라져 있는지, 가장 약한 지수가 무엇을 말하는지. 거래량(분배일), 반등 확인 신호, 반등의 다른 시장 확인을 이어서 지금 반등을 믿을 근거가 쌓였는지 판단합니다. 추세 낱말과 반등 상태어는 묶음의 것만 씁니다.',
+    guide: '- 차트가 지금 어떤 자리인지로 엽니다: 지수들이 같은 추세 낱말에 모여 있는지 갈라져 있는지, 가장 약한 지수가 무엇을 말하는지. "카드 판정" 줄의 경계선·30주 단계 낱말은 묶음의 것만 씁니다. 거래량(분배일), 반등 확인 신호, 반등의 다른 시장 확인을 이어서 지금 반등을 믿을 근거가 쌓였는지 판단합니다. 추세 낱말과 반등 상태어는 묶음의 것만 씁니다. "기저율" 줄은 과거 집계이지 판정이 아닙니다: 쓰려면 표본 수와 기간을 함께 한 번만 인용합니다.',
     facts(interpretation, { longrun = null } = {}) {
       const regime = interpretation?.regime;
       const history = historyOf(interpretation);
@@ -261,8 +271,10 @@ export const SCREEN_READING_SCREENS = Object.freeze({
         basis: regime.asOf, axes: [], rebound: opening.available ? opening.rebound?.word || null : null,
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `지수 추세 집계: ${chartsConclusion(readings)}`, confirmationLine(crossConfirmation(history)),
           ...readings.map((reading) => `${reading.label}: ${reading.trendWord}${reading.facts ? ` · ${reading.facts}` : ''}${finite(reading.rsi) != null ? ` · RSI ${Math.round(reading.rsi)}` : ''}${reading.asOf && reading.asOf !== regime.asOf ? ` (기준 ${md(reading.asOf)})` : ''}`),
+          // Each card's judgement cells and state tags (market-charts.js cardVerdict), as the card prints them.
+          ...readings.filter((reading) => reading.cells?.length || reading.tags?.length).map((reading) => `${reading.label} 카드 판정(규칙으로 정함): ${[...(reading.cells || []).map(([label, value]) => `${label} ${value}`), ...(reading.tags || []).map((tag) => `꼬리표 ${tag}`)].join('; ')}`),
           distribution ? `S&P 500 ${distribution.text.replace(/^거래량:\s*/, '')}` : '',
-          rally ? `나스닥 종합 반등 확인 신호: ${rally.state} · 규칙: ${rally.rule}` : '', ...rebound, leadershipLine(regime)].filter(Boolean)
+          rally ? `나스닥 종합 반등 확인 신호: ${rally.state} · 규칙: ${rally.rule}` : '', ...rallyBaseRateFactLines(rally), ...rebound, leadershipLine(regime)].filter(Boolean)
       };
     }
   }),
@@ -273,7 +285,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
     name: '테마와 섹터',
     story: SCREEN_STORY.themes,
     storyGuide: '- "시장 이야기" 줄이 있으면 최근 세션에 움직임이 몰린 테마와, 같은 테마 안에서도 반등 뒤 갈린 곳(되찾은 쪽과 뒤처진 쪽)을 짚습니다. 한 테마를 한 덩어리로 말하지 않습니다.',
-    guide: '- 돈이 어디로 가고 어디서 빠지는지로 엽니다. 강한 테마와 약한 테마가 같은 바람(금리·경기·AI 투자)을 공유하는지, 단계 낱말이 1개월 수익률과 같은 쪽인지 짚고, 단계가 바뀌는 조건으로 맺습니다. 단계 낱말은 묶음의 것만 씁니다.',
+    guide: '- 돈이 어디로 가고 어디서 빠지는지로 엽니다. 강한 테마와 약한 테마가 같은 바람(금리·경기·AI 투자)을 공유하는지, 단계 낱말이 1개월 수익률과 같은 쪽인지 짚고, 단계가 바뀌는 조건으로 맺습니다. 단계 낱말은 묶음의 것만 씁니다. "섹터 근거"·"테마 근거" 줄이 있으면 가격과 이익 추정이 같은 쪽인 곳과 엇갈리는 곳을 그 상태어로만 구분합니다.',
     facts(interpretation) {
       const playbook = interpretation?.playbook;
       const us = (playbook?.themes || []).filter((theme) => theme.market === 'US');
@@ -285,13 +297,20 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const tags = (playbook.rotation?.tags || []).filter((tag) => finite(tag.ret1m) != null);
       const sensitivity = tags.length > 3 ? [...tags.slice(0, 2), ...tags.slice(-2)] : tags;
       const names = (list) => (Array.isArray(list) ? list : []).map((item) => item?.label || item).filter((item) => typeof item === 'string').slice(0, 3);
+      const source = interpretation?.artifacts || {};
       const highlights = [['구조적 눌림', names(playbook.highlights?.structuralPullbacks)], ['역풍 속 주도', names(playbook.highlights?.headwindLeaders)], ['순풍 속 부진', names(playbook.highlights?.tailwindLaggards)]].filter(([, list]) => list.length);
       return {
         basis, axes: [],
         lines: [`기준일: ${md(basis)} 미국 종가`, `미국 테마 ${us.length}개의 단계: ${counts}`,
           ...leading.map((theme) => `강한 테마 ${themeLine(theme)}`), ...weak.map((theme) => `약한 테마 ${themeLine(theme)}`),
           sensitivity.length ? `민감도 묶음 1개월(높은 순·낮은 순): ${sensitivity.map((tag) => `${tag.label} ${pct(tag.ret1m)}`).join('; ')}` : '',
-          ...highlights.map(([label, list]) => `${label}: ${list.join(', ')}`), leadershipLine(interpretation?.regime)].filter(Boolean)
+          ...highlights.map(([label, list]) => `${label}: ${list.join(', ')}`),
+          // The sector table's price × estimates cells (sector-evidence.js), from the rows and weights the screen reads.
+          source.weights ? sectorEvidenceFactLine(buildSectorEvidence({ weights: source.weights, rows: source.screenerRows || [], session: source.session,
+            revisions: interpretation.indexEarnings?.available ? interpretation.indexEarnings.sectors : null })) : '',
+          // The theme table's cells, from the same function on each theme's US members.
+          source.usThemes?.length ? themeEvidenceFactLine(buildThemeEvidence({ themes: source.usThemes, rows: source.screenerRows || [], session: source.session, consensus: source.consensus || null, now: Date.parse(`${basis}T23:59:59Z`) })) : '',
+          leadershipLine(interpretation?.regime)].filter(Boolean)
       };
     }
   }),

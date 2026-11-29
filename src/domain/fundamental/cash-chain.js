@@ -1,4 +1,4 @@
-// 현금 사슬 (재무 공시 ② 이익의 질 카드): the annual filings read as one chain — operating cash → capital spending → free
+// 현금 사슬 (재무 공시 ② 현금 사슬 카드): the annual filings read as one chain — operating cash → capital spending → free
 // cash → share count → cash left. Three rule readings, each one fixed state word with its figures as claims on the filer:
 //   fcfBridge — the change in free cash flow from the adjacent fiscal year split into its operating-cash part and its
 //               capital-spending part, named by the larger part: a capex cut at least as large as the improvement is

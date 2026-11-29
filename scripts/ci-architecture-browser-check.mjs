@@ -280,14 +280,16 @@ try {
   await page.waitForFunction(() => document.getElementById('page-macro')?.dataset.aioArchitectureRoute === 'macro');
   // 거시 경제 is one native indicator board; the storyline, regime pill, curve canvas and 2Y/2s10s sinks are retired.
   // A group's cards are built when it first opens, so the reader's tap on 물가 comes first.
-  const readMacroRoute = () => page.evaluate(() => { const fold = document.querySelector('#macro-board [data-group="inflation"] details.macro-group-fold'); if (fold) fold.open = true; return {
+  // v60.71: the release cards are the 물가 chapter's raw table, and each axis row is the head of its chapter.
+  const readMacroRoute = () => page.evaluate(() => { const fold = document.querySelector('#macro-chapters [data-chapter="inflation"] details.macro-group-fold'); if (fold) fold.open = true; const card = (pattern) => [...document.querySelectorAll('#macro-chapters [data-chapter="inflation"] .macro-stat')].find((node) => pattern.test(node.querySelector('.macro-stat-label')?.textContent || ''))?.textContent || ''; return {
     pageExists: !!document.getElementById('page-macro'),
     renderer: document.getElementById('page-macro')?.dataset.aioArchitectureRenderer || null,
     macroRenderer: document.getElementById('page-macro')?.dataset.aioMacroRenderer || null,
     boardRenderer: document.getElementById('macro-board')?.dataset.aioMacroBoardRenderer || null,
-    cpiCard: [...document.querySelectorAll('#macro-board .macro-stat')].find((node) => /^CPI/.test(node.querySelector('.macro-stat-label')?.textContent || ''))?.textContent || '',
-    inflationFact: document.querySelector('#macro-board [data-group="inflation"] .macro-group-fact')?.textContent || '',
-    impactAxes: [...document.querySelectorAll('#macro-axes .macro-axis')].map((node) => node.dataset.axis),
+    cpiCard: card(/^CPI/),
+    pceCards: card(/^PCE/) + card(/^근원 PCE/),
+    impactAxes: [...document.querySelectorAll('#macro-chapters .mx-ch__axis')].map((node) => node.dataset.axis).filter((id) => id !== 'volatility'),
+    headRows: [...document.querySelectorAll('#macro-axes .mx-heads__row')].map((node) => node.dataset.chapter),
     regimeLabel: document.querySelector('#macro-regime .macro-regime-label')?.textContent || '',
     rawLiveSinkCount: document.querySelectorAll('#page-macro [data-live-price], #page-macro [data-live-chg]').length,
     nativeLiveSinkCount: document.querySelectorAll('#page-macro[data-aio-architecture-renderer="native"] [data-live-price], #page-macro[data-aio-architecture-renderer="native"] [data-live-chg]').length,
@@ -296,7 +298,7 @@ try {
   // A data refresh repaints the board and closes the group, so the tap and the read are one step, repeated until the card is there.
   let macroRoute = await readMacroRoute();
   for (let tries = 0; !macroRoute.cpiCard && tries < 40; tries += 1) { await page.waitForTimeout(250); macroRoute = await readMacroRoute(); }
-  if (macroRoute.boardRenderer !== 'native' || !/3\.1%/.test(macroRoute.cpiCard) || !/12월분/.test(macroRoute.cpiCard) /* v60.11: the snapshot month is later than any pinned history month, so the card reads the snapshot (a newer history month wins since v60.10) */ || !/연준 목표 2% 대비 \+0\.9%p, \+0\.8%p/.test(macroRoute.inflationFact) || macroRoute.impactAxes.join(',') !== 'growth,inflation,policy,rates,commodities,credit' || !macroRoute.regimeLabel.trim() || macroRoute.retired.length || macroRoute.rawLiveSinkCount !== macroRoute.nativeLiveSinkCount) throw new Error(`P1425/P1426 거시 경제 board failed: ${JSON.stringify(macroRoute)}`);
+  if (macroRoute.boardRenderer !== 'native' || !/3\.1%/.test(macroRoute.cpiCard) || !/12월분/.test(macroRoute.cpiCard) /* v60.11: the snapshot month is later than any pinned history month, so the card reads the snapshot (a newer history month wins since v60.10) */ || !/목표 2%보다 0\.9%p 높음.*목표 2%보다 0\.8%p 높음/.test(macroRoute.pceCards) || macroRoute.impactAxes.join(',') !== 'credit,growth,inflation,rates,policy,commodities' || macroRoute.headRows[0] !== 'credit' || !macroRoute.regimeLabel.trim() || macroRoute.retired.length || macroRoute.rawLiveSinkCount !== macroRoute.nativeLiveSinkCount) throw new Error(`P1425/P1426 거시 경제 board failed: ${JSON.stringify(macroRoute)}`);
 
   // QA-CRED-05/P1264: 공유 Worker만 있는 환경에서 (a) 매크로의 FRED 계열 값은 출처 라벨과 함께
   // 표시되고, (b) 개인 키를 실은 URL은 공유 Worker로 중계되지 않으며 PRIVATE_ROUTE_REQUIRED

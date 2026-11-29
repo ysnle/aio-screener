@@ -163,7 +163,11 @@ export function extensionStateFor(multiple) {
   return value >= bands.stretched ? 'stretched' : value >= bands.extended ? 'extended' : value <= bands.nearBase ? 'near-base' : 'normal';
 }
 
-/** Last close of each ISO week (Monday key), oldest first. */
+/**
+ * Last close of each finished ISO week (Monday key), oldest first. The latest week counts once its Friday bar is in; a
+ * week still open is left out, so a weekly rule (the 30-week stage) does not change between Monday and Friday on a
+ * close that is not the week's. A week that ends on a holiday Friday joins when the next week's first bar arrives.
+ */
 export function weeklyCloses(bars) {
   const weekly = [];
   for (const bar of bars) {
@@ -172,6 +176,8 @@ export function weeklyCloses(bars) {
     const key = monday.toISOString().slice(0, 10);
     if (weekly.length && weekly[weekly.length - 1].key === key) weekly[weekly.length - 1].close = bar.close; else weekly.push({ key, close: bar.close });
   }
+  const last = bars.at?.(-1);
+  if (last && new Date(`${last.time}T12:00:00Z`).getUTCDay() !== 5) weekly.pop();
   return weekly;
 }
 

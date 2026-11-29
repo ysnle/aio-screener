@@ -50,6 +50,8 @@ export function lookThrough({ rows = [], sp500 = null, isBond = () => false, unp
     available: true,
     trackers: trackers.map((row) => String(row.symbol).toUpperCase()),
     unpriced: unpriced.map((symbol) => String(symbol).toUpperCase()).filter((symbol) => SP500_TRACKERS.includes(symbol)),
+    // Funds held as one line because their members are not published here: their overlap with the names above is not counted.
+    unexpanded: valued.map((row) => String(row.symbol || '').toUpperCase()).filter((symbol, index) => !SP500_TRACKERS.includes(symbol) && /^etf$/i.test(String(valued[index].sector || '')) && !isBond(symbol)),
     asOf: sp500.asOf || null,
     effectiveN: 1 / all.reduce((sum, line) => sum + (line.total / total) ** 2, 0),
     exposures,
@@ -70,5 +72,6 @@ export function lookThroughSentence(look, label = (line) => line.symbol) {
     ? `${label(lead)}는 직접 ${lead.directPct.toFixed(1)}%에 ${lead.etfs.join('·')}를 통해 ${lead.viaPct.toFixed(1)}%가 더해져 주식 부분의 ${lead.pct.toFixed(1)}%입니다.${more ? ` 같은 식으로 ${more}.` : ''}`
     : `직접 보유와 ${etfs} 속 종목이 겹치지 않습니다. 펼친 상위 10종목이 주식 부분의 ${look.top10Pct.toFixed(0)}%입니다.`];
   if (look.unpriced.length) parts.push(`${look.unpriced.join('·')}는 가격이 없어 펼치지 않았습니다.`);
+  if (look.unexpanded?.length) parts.push(`${look.unexpanded.join('·')}는 구성 종목 자료가 없어 한 줄로 셌고, 그 안의 종목과 겹치는 비중은 위 숫자에 들어 있지 않습니다.`);
   return parts.join(' ');
 }

@@ -1253,7 +1253,9 @@ console.log('scenario guidance fixture (basis card): PASS');
   assert.deepEqual(sep.breaks, [], 'v58.80 a month that kept the usual relations names none');
   assert.ok(sep.checked.includes('spx') && sep.checked.includes('tnx') && relationFactLines(sep).at(-1).startsWith('어긋난 관계 없음'), 'v60.70 a quiet month lists the assets checked');
   const board = readFileSync(new URL('../src/ui/components/macro-board.js', import.meta.url), 'utf8');
-  assert.match(board, /buildCrossAssetRelations\(root\._aioHistory \|\| \[\], \{ through: model\.basis \|\| null \}\)/, 'v58.80 the asset card reading uses the card basis');
+  assert.match(board, /buildCrossAssetRelations\(root\._aioHistory \|\| \[\], \{ through: model\.basis \|\| null, macroHistory: /, 'v58.80 the asset card reading uses the card basis');
+  // v60.71: one cross-asset block — the 금리 hub no longer draws its own copy of the named shapes.
+  assert.doesNotMatch(readFileSync(new URL('../src/ui/components/rate-hub.js', import.meta.url), 'utf8'), /crossAssetVerdicts|crossAssetLegsText/, 'v60.71 the cross-asset verdicts are drawn once, in the 자산군 block');
   console.log('scenario guidance fixture (v58.80 cross-asset relations on the asset card): PASS');
 }
 }, 'data'],

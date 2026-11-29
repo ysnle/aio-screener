@@ -4,8 +4,7 @@ import { themeTeachFor } from '../../components/theme-playbook-view.js';
 import { rotationFlow } from '../../../domain/market/story/page-flow.js';
 import { krThemeArtifactRead, krThemeLabel } from '../../../domain/themes/kr-themes.js';
 import { buildThemeFlow } from '../../../domain/market/regime/market-flow.js';
-import { RRG_BORDER_LABEL, RRG_BORDER_WORD, RRG_QUADRANT_WORDS } from '../../../domain/themes/rrg.js';
-import { relativeBand } from '../../../domain/themes/recent-check.js';
+import { RRG_BORDER_LABEL, RRG_QUADRANT_WORDS } from '../../../domain/themes/rrg.js';
 import { readMarketRegime } from '../../../data/selectors/interpretation.js';
 import { marketInterpretation } from '../../../data/selectors/interpretation.js';
 import { renderNextSteps } from '../../components/page-flow.js';
@@ -14,13 +13,13 @@ import { screenerRowsState } from '../../../data/shared-artifacts.js';
 import { DATA_STATE_CHIPS } from '../../../domain/content/data-state.js';
 import { asOfChip } from '../../components/section-frame.js';
 import { legacyThemeDetailTarget } from '../../navigation/theme-detail.js';
-import { NEAR_HIGH_PCT } from '../../../domain/themes/near-high.js';
-import { buildSectorEvidence, PRICE_ESTIMATE_WORDS, PRICE_SIDE_WORDS, SECTOR_SMA_FIELDS } from '../../../domain/themes/sector-evidence.js';
-import { REVISION_TILT } from '../../../domain/market/indices/index-earnings.js';
-import { signedFill, signedScale, signedTrack } from '../../components/signed-bar.js';
+import { buildSectorEvidence, evidenceHead } from '../../../domain/themes/sector-evidence.js';
+import { evidenceMethodText, evidenceTable, extremesTrack } from '../../components/evidence-table.js';
+import { el } from '../../components/dom.js';
+import { CONSENSUS_KEY, requestConsensusEstimates } from '../../../data/consensus-estimates.js';
 import { dirColor, screenerRowMap } from './shared.js';
 import { QUADRANTS, readingOf, zoneKey, activeView, viewItems, shortSession, krCloseSession, writeSectorCardChip } from './rrg.js';
-import { SECTOR_PERIODS, rankSectorPeriod, sectorPeriodMode, sectorPeriodValue, themeDefinitionOf, themeItemLabel, usCloseSession } from '../../../data/selectors/theme-flow.js';
+import { SECTOR_PERIODS, rankSectorPeriod, sectorPeriodMode, themeDefinitionOf, themeItemLabel, usCloseSession } from '../../../data/selectors/theme-flow.js';
 import { memberRoleParts, memberTable } from './detail.js';
 
 // 시장 상태's 자금 흐름 named, for the last session, the sub-themes that split inside one theme, the
@@ -107,8 +106,8 @@ export function renderKrThemeArtifact({ documentRef, root, store }) {
   syncKrLiveBlocks(documentRef, root); // v58.75
 }
 
-// One tab after the periods: the evidence beside price for the 11 sectors in one table (domain/themes/sector-evidence.js).
-// It reads the 11 sectors only, so it is disabled in the other scopes.
+// The first tab and the default: the evidence beside price for the 11 sectors in one table (domain/themes/sector-evidence.js),
+// then the periods. It reads the 11 sectors only, so it is disabled in the other scopes (the periods then lead).
 export const EVIDENCE_TAB = Object.freeze(['evidence', '근거']);
 // The period tabs replace the static 1일·1주 pair (index.html #sector-perf-tabs) with native buttons.
 export function ensureSectorPeriodTabs(documentRef, root, store, route, mode, { evidenceReady = false } = {}) {
@@ -117,7 +116,7 @@ export function ensureSectorPeriodTabs(documentRef, root, store, route, mode, { 
   if (group.dataset.aioSectorPeriods !== 'native') {
     group.dataset.aioSectorPeriods = 'native';
     group.setAttribute('aria-label', '기간·지표');
-    group.replaceChildren(...[...SECTOR_PERIODS, EVIDENCE_TAB].map(([key, label]) => {
+    group.replaceChildren(...[EVIDENCE_TAB, ...SECTOR_PERIODS].map(([key, label]) => {
       const button = documentRef.createElement('button');
       button.type = 'button';
       button.className = 'news-sort-btn';
@@ -207,9 +206,13 @@ export function renderThemePerformanceBars({ documentRef, root, store, route }) 
   const view = activeView(root); // The card's one scope control (11섹터 · 세부 업종 · 전체) drives the bars too
   const screenerRows = screenerRowMap(store);
   const allItems = selectThemesItems(store?.getState?.() || {});
-  const evidence = view === 'sectors' ? sectorEvidenceOf(root, store, viewItems(allItems, 'sectors')) : null;
-  const evidenceReady = !!evidence && evidence.sectors.some((row) => row.extremes.share != null);
-  if (root?._aioSectorPeriod === EVIDENCE_TAB[0] && evidenceReady) {
+  // The 11 sectors' evidence heads the screen in every scope; the table is the tab in the 11섹터 scope. Its estimates side
+  // (and the rotation line's split) needs the consensus, which nothing else on this route loads before them.
+  if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => { renderThemes({ documentRef, root, store, route }); renderThemePerformanceBars({ documentRef, root, store, route }); });
+  const evidence = sectorEvidenceOf(root, store, viewItems(allItems, 'sectors'));
+  writeSectorHero(documentRef, root, evidence);
+  const evidenceReady = view === 'sectors' && !!evidence && evidence.sectors.some((row) => row.extremes.share != null);
+  if ((root?._aioSectorPeriod ?? EVIDENCE_TAB[0]) === EVIDENCE_TAB[0] && evidenceReady) {
     ensureSectorPeriodTabs(documentRef, root, store, route, EVIDENCE_TAB[0], { evidenceReady });
     renderSectorEvidence(documentRef, root, host, evidence);
     return;
@@ -217,16 +220,13 @@ export function renderThemePerformanceBars({ documentRef, root, store, route }) 
   // 1주 first when the rotation artifact carries it, else 1개월, else the day.
   const mode = sectorPeriodMode(allItems, screenerRows, root?._aioSectorPeriod);
   ensureSectorPeriodTabs(documentRef, root, store, route, mode, { evidenceReady });
-  if (host.dataset.metric) { delete host.dataset.metric; delete host.dataset.session; writeSectorCardChip(documentRef, root); }
+  if (host.dataset.metric) { delete host.dataset.metric; delete host.dataset.session; delete host.dataset.dates; writeSectorCardChip(documentRef, root); }
   // SPY over the same window: the screener's SPY row, only when it closed on the rotation's session.
   const close = usCloseSession(root);
   const { period, spy, rows: ranked } = rankSectorPeriod(viewItems(allItems, view), screenerRows, mode, { close });
   // The bar badge reads the same banded zone as the scatter — a point within ±band of 100 is 경계 here too.
   const rows = ranked.map((row) => ({ ...row, label: themeItemLabel(root, row.item), quadrant: zoneKey(root, row.item) || 'neutral' }));
   host.replaceChildren();
-  // The hero names the 11 sectors' ends over the same period the bars show (default 1주), on every period change.
-  const sectorRows = view === 'sectors' ? rows : viewItems(allItems, 'sectors').map((item) => ({ label: themeItemLabel(root, item), pct: sectorPeriodValue(item, screenerRows, mode) }));
-  writeSectorHero(documentRef, root, sectorRows, period[1]);
   // The bars are the verdict card's second tab, so with no return yet the tab says so instead of hiding a section.
   if (!rows.length || !rows.some((row) => row.pct != null)) {
     const empty = documentRef.createElement('div');
@@ -300,59 +300,22 @@ export function sectorEvidenceOf(root, store, items) {
   return { ...evidence, labels, rotationSession: usCloseSession(root), revisionsAsOf: earnings?.available ? earnings.asOf : null };
 }
 
-const EVIDENCE_HEADS = Object.freeze(['섹터', '회전(약 50일)', '1개월 지수 대비', ...SECTOR_SMA_FIELDS.map(([, label]) => `${label} 위`), '52주 저점·고점 근처', '4주 추정 순수정', '가격×추정']);
-const toneOf = (value, digits) => { const dir = directionOf(value, digits); return dir === 'up' ? ' is-up' : dir === 'down' ? ' is-down' : ''; };
-
-// The 11 sectors × the evidence beside price, one table: the whole index's near-low / near-high counts as one two-sided bar
-// above it (low left, high right), each cell's share with its count over the measured members, '—' below the floor.
+// The 11 sectors × the evidence beside price, one table (components/evidence-table.js): the whole index's near-low /
+// near-high counts as one two-sided bar above it (low left, high right).
 export function renderSectorEvidence(documentRef, root, host, evidence) {
   host.replaceChildren();
   host.dataset.metric = EVIDENCE_TAB[0];
   if (evidence.session) host.dataset.session = evidence.session; else delete host.dataset.session;
-  const make = (tag, text, className) => { const node = documentRef.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
-  const twoSided = (ext, max) => signedTrack(documentRef, [signedFill(documentRef, -ext.lowShare, max, { digits: 0 }), signedFill(documentRef, ext.share, max, { digits: 0 })], 'thp-evidence-track');
+  // Different observation days on one row: each column group's own date is the as-of chip's hover (writeSectorCardChip).
+  host.dataset.dates = [evidence.session && `종목 비율·1개월 ${shortSession(evidence.session)} 종가`, evidence.rotationSession && `회전 ${shortSession(evidence.rotationSession)} 종가`, evidence.revisionsAsOf && `추정 ${shortSession(evidence.revisionsAsOf)}`].filter(Boolean).join(' · ');
   const { total } = evidence;
-  const head = make('p', null, 'thp-perf-basis');
-  head.append(make('span', `S&P 500 저점 근처 ${total.low} · 고점 근처 ${total.near} / 측정 ${total.measured}종목 `));
-  if (total.share != null) head.prepend(twoSided(total, 100));
-  const rows = [...evidence.sectors].sort((a, b) => (b.rel1m ?? -Infinity) - (a.rel1m ?? -Infinity));
-  const max = signedScale(rows.flatMap((row) => [row.extremes.share, row.extremes.lowShare]), 10);
-  const table = make('table', null, 'thp-member-table');
-  const hr = make('tr');
-  for (const label of EVIDENCE_HEADS) hr.append(make('th', label));
-  const body = make('tbody');
-  const shareCell = (part) => { const td = make('td', part.share == null ? '—' : `${part.share}% ${part.hit}/${part.measured}`, 'is-num'); td.title = `측정 ${part.measured}종목`; return td; };
-  for (const row of rows) {
-    const tr = make('tr');
-    tr.dataset.themePerformanceRow = row.symbol;
-    const name = make('td', `${row.symbol} ${evidence.labels.get(row.symbol) || row.label}`);
-    const quadrant = make('td', row.quadrant === 'Border' ? RRG_BORDER_WORD : RRG_QUADRANT_WORDS[row.quadrant] || '—');
-    const rel = make('td', row.rel1m == null ? '—' : `${signedText(row.rel1m, 1)}%p`, `is-num${toneOf(row.rel1m, 1)}`);
-    if (row.priceSide) rel.title = PRICE_SIDE_WORDS[row.priceSide];
-    const ext = row.extremes;
-    const extCell = make('td', null, 'is-num');
-    if (ext.share != null) extCell.append(twoSided(ext, max));
-    extCell.append(ext.share == null ? '—' : `${ext.low}·${ext.near}/${ext.measured}`);
-    extCell.title = `52주 저점 근처 ${ext.low}종목, 고점 근처 ${ext.near}종목 / 측정 ${ext.measured}종목`;
-    const net = row.revision ? row.revision.net * 100 : null;
-    const rev = make('td', net == null ? '—' : `${signedText(net, 0)}%`, `is-num${toneOf(net, 0)}`);
-    if (row.revision) rev.title = `4주 상향 ${row.revision.up}건, 하향 ${row.revision.down}건`;
-    tr.append(name, quadrant, rel, ...SECTOR_SMA_FIELDS.map(([field]) => shareCell(row.sma[field])), extCell, rev, make('td', row.cell ? PRICE_ESTIMATE_WORDS[row.cell] : '—', 'thp-member-flag'));
-    [...tr.children].forEach((td, index) => { td.dataset.label = EVIDENCE_HEADS[index]; });
-    body.append(tr);
-  }
-  const thead = make('thead');
-  thead.append(hr);
-  table.append(thead, body);
-  const region = make('div', null, 'aio-table-scroll thp-member-scroll');
-  region.setAttribute('role', 'region');
-  region.setAttribute('aria-label', '섹터별 가격 밖의 근거 표, 가로 스크롤');
-  region.tabIndex = 0;
-  region.append(table);
-  // Different observation days on one row: each column group names its own date.
-  const dates = [evidence.session && `종목 비율·1개월 ${shortSession(evidence.session)} 종가`, evidence.rotationSession && `회전 ${shortSession(evidence.rotationSession)} 종가`, evidence.revisionsAsOf && `추정 ${shortSession(evidence.revisionsAsOf)}`].filter(Boolean);
-  host.title = `S&P 500 구성 종목 기준, 측정 ${evidence.minMeasured}종목 미만은 —. 고점 근처 = 52주 종가 고점의 ${NEAR_HIGH_PCT}% 안, 저점 근처 = 52주 저점(장중)에서 ${NEAR_HIGH_PCT}% 위 안. 1개월 지수 대비 = 섹터 ETF − SPY, ±${relativeBand('ret1m')}%p 안은 지수와 비슷. 4주 추정 순수정 = (상향 − 하향) ÷ 전체 수정 건수, ±${REVISION_TILT * 100}% 안은 엇비슷`;
-  host.append(head, region, make('p', dates.join(' · '), 'thp-perf-basis'));
+  const head = el(documentRef, 'p', null, 'thp-perf-basis');
+  head.append(el(documentRef, 'span', `저점 근처 ${total.low} · 고점 근처 ${total.near} / ${total.measured}종목 `));
+  if (total.share != null) head.prepend(extremesTrack(documentRef, total, 100));
+  const region = evidenceTable(documentRef, evidence.sectors, { quadrant: true, rowKey: (row) => row.symbol, ariaLabel: '섹터별 가격 밖의 근거 표, 가로 스크롤',
+    nameOf: (row) => `${row.symbol} ${evidence.labels.get(row.symbol) || row.label}` });
+  host.title = evidenceMethodText(evidence.minMeasured, 'S&P 500 구성 종목', '섹터 ETF − SPY');
+  host.append(head, region);
   writeSectorCardChip(documentRef, root);
 }
 
@@ -361,24 +324,21 @@ export function resolveThemeDetailId(root, item) {
   return theme?.id ? String(theme.id) : null;
 }
 
-// "11/2까지 1주, 강한 섹터는 …, 약한 섹터는 …입니다." — the 11 sectors over the bars' period. Without values the
-// ~50-session rotation reading stays the hero (renderThemes) and its copy under the scatter hides.
-export function writeSectorHero(documentRef, root, rows, periodLabel) {
+// The screen head: where the 11 sectors' price and estimates point the same way and where they split (evidenceHead —
+// state words and names, the table's own cells). With no sector away from the index on both sides, the ~50-session
+// rotation reading stays the head (renderThemes) and its copy under the scatter hides.
+export function writeSectorHero(documentRef, root, evidence) {
   const read = documentRef.getElementById('rrg-rotation-read');
   const detail = documentRef.getElementById('rrg-rotation-detail');
   if (!read) return;
-  const list = rows.filter((row) => finite(row.pct) != null).sort((a, b) => b.pct - a.pct);
-  if (list.length < 6) { delete read.dataset.sectorMoves; if (detail) detail.hidden = true; return; }
-  const close = usCloseSession(root);
-  const name = (part) => part.map((row) => `${row.label} ${signedText(row.pct, 1)}%`).join(', ');
-  const up = list.filter((row) => directionOf(row.pct, 1) === 'up').slice(0, 3), down = list.filter((row) => directionOf(row.pct, 1) === 'down').slice(-2).reverse();
-  // "11개 섹터가 대부분 내렸고" on a week all 11 fell — 모두 when every sector moved that way.
-  const all = (dir) => (list.every((row) => directionOf(row.pct, 1) === dir) ? '모두' : '대부분');
-  const body = up.length && down.length ? `강한 섹터는 ${name(up)}, 약한 섹터는 ${name(down)}입니다.`
-    : up.length ? `${list.length}개 섹터가 ${all('up')} 올랐고 ${name(up)}가 앞섰습니다.` : `${list.length}개 섹터가 ${all('down')} 내렸고 ${name(list.slice(-3).reverse())}가 가장 약했습니다.`;
-  // 1일·1주 sit on the rotation artifact's session; the longer windows are the screener's own close (no shared date).
-  read.textContent = `${close && (periodLabel === '1일' || periodLabel === '1주') ? `${shortSession(close)}까지 ` : ''}${periodLabel}, ${body}`;
-  read.dataset.sectorMoves = periodLabel;
+  const head = evidence ? evidenceHead(evidence.sectors) : '';
+  if (!head) {
+    if (read.dataset.sectorMoves) { delete read.dataset.sectorMoves; if (detail?.textContent) read.textContent = detail.textContent; }
+    if (detail) detail.hidden = true;
+    return;
+  }
+  read.textContent = `${evidence.session ? `${shortSession(evidence.session)}까지 ` : ''}1개월 지수 대비 × 4주 이익 추정, ${head}`;
+  read.dataset.sectorMoves = 'evidence';
   if (detail) detail.hidden = !detail.textContent;
 }
 

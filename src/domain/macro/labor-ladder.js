@@ -2,13 +2,12 @@
 // hiring and layoffs both fall, wage growth slows, re-entrants rise, and last layoffs surge. Each rung is met, not met or
 // unread (series not published); the stage is the highest rung met. The unemployment-rate change is split into the
 // unemployed (numerator) and the labour force (denominator) of the same household-survey months. Facts and state words only.
-import { RULES } from '../rules/thresholds.js';
 import { STATE_LABELS } from '../market/interpretation/concepts.js';
-import { claimsTrend, monthIndex, sahmGap, seriesOf, yoySeries } from './macro-read.js';
+import { claimsTrend, layoffSurge, LABOR_RULES, monthIndex, sahmGap, seriesOf, yearTrend, yoySeries } from './macro-read.js';
 
-// A rung's direction: the latest three-month average against the same three months a year earlier (one year apart keeps
-// the season out); every month must be published (a skipped month leaves the rung unread).
-export const LABOR_RULES = Object.freeze({ averageMonths: 3, againstMonths: 12 });
+// A rung's direction is yearTrend (macro-read.js): the latest three-month average against the same three months a year
+// earlier; a skipped month leaves the rung unread. The last rung is the 성장 axis's own burden leg (layoffSurge).
+export { LABOR_RULES };
 export const LABOR_STAGES = Object.freeze([
   Object.freeze({ id: 'openings', short: '구인', label: '구인·근로시간 축소' }),
   Object.freeze({ id: 'hiring', short: '채용', label: '채용·해고 감소' }),
@@ -18,16 +17,6 @@ export const LABOR_STAGES = Object.freeze([
 ]);
 export const SPLIT_WORDS = Object.freeze({ entry: '참여 늘며 상승', loss: '실업자 늘며 상승', exit: '이탈하며 하락', jobs: '고용 늘며 하락', flat: '변화 없음', undivided: '가르지 않음' });
 
-function yearTrend(rows) {
-  const { averageMonths: n, againstMonths: back } = LABOR_RULES;
-  const byMonth = new Map(rows.map((row) => [monthIndex(row.date), row]));
-  const last = rows.at(-1);
-  if (!last) return null;
-  const avg = (end) => { const got = Array.from({ length: n }, (_, k) => byMonth.get(end - k)); return got.every(Boolean) ? got.reduce((sum, row) => sum + row.value, 0) / n : null; };
-  const end = monthIndex(last.date);
-  const now = avg(end), then = avg(end - back);
-  return now == null || then == null ? null : { date: last.date, now, then, dir: now > then ? 'up' : now < then ? 'down' : 'flat' };
-}
 // One month's value against the month before it (calendar-adjacent), or null.
 function monthStep(rows) {
   const [a, b] = rows.slice(-2);
@@ -36,7 +25,6 @@ function monthStep(rows) {
 
 /** The ladder: each rung { id, label, met: true | false | null, … } and the stage reached (0 = no rung met). */
 export function laborLadder(macroHistory) {
-  const G = RULES.growth;
   const of = (id) => seriesOf(macroHistory, id);
   const openings = yearTrend(of('jobOpenings')); const hours = yearTrend(of('weeklyHours'));
   const hires = yearTrend(of('jobHires')); const layoffs = yearTrend(of('jobLayoffs'));
@@ -46,13 +34,12 @@ export function laborLadder(macroHistory) {
   const wageThen = wageNow ? wageYoy.find((row) => monthIndex(row.date) === monthIndex(wageNow.date) - LABOR_RULES.againstMonths) || null : null;
   const sahm = sahmGap(of('unemployment'));
   const claims = claimsTrend(of('initialClaims'));
-  const surge = [layoffs ? layoffs.dir === 'up' : null, claims ? claims.aboveLow >= G.claimsRiseAbovePct : null, sahm ? sahm.value >= G.sahmRecessionAt : null];
   const rungs = [
     { met: openings ? openings.dir === 'down' && (!hours || hours.dir === 'down') : null, facts: { openings, hours } },
     { met: hires && layoffs ? hires.dir === 'down' && layoffs.dir !== 'up' : null, facts: { hires, layoffs } },
     { met: wageNow && wageThen ? wageNow.value < wageThen.value : null, facts: { wageNow, wageThen } },
     { met: reentry ? reentry.dir === 'up' : null, facts: { reentry } },
-    { met: surge.some((value) => value === true) ? true : surge.some((value) => value === false) ? false : null, facts: { layoffs, claims, sahm } }
+    { met: layoffSurge({ layoffs, claims, sahm }), facts: { layoffs, claims, sahm } }
   ].map((rung, index) => ({ ...LABOR_STAGES[index], ...rung }));
   const known = rungs.filter((rung) => rung.met !== null);
   // The steps run in order: a rung counts only while no earlier rung is read as not met (an unread rung does not block).

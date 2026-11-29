@@ -61,12 +61,17 @@ export function quarterlyHistory(observations = {}) {
 // compensation, buybacks and dividends (margin ladder, net cash, capital return). To keep the artifact well inside the
 // client's 1 MiB read they are written on the latest CAPITAL_YEARS rows only, and only for a record read by the v58.75
 // normalizer (the arrays exist), so 10 columns on a recent row means "not yet collected" and an empty cell "not reported".
+// 2026-11-29: four commitment columns after the capital ones — remaining performance obligations, interest expense,
+// goodwill, D&A — on the same latest CAPITAL_YEARS rows, only for a record read by the 2026-11-29 normalizer (the arrays
+// exist; US-GAAP filers only), so 17 columns on a recent row means "not yet collected" and an empty cell "not reported".
 const FY_FIELDS = ['revenue', 'netIncome', 'equity', 'operatingCashFlow', 'capex', 'longTermDebt', 'totalAssets', 'researchAndDevelopment',
-  'grossProfit', 'operatingIncome', 'cash', 'shortTermInvestments', 'shareBasedCompensation', 'buybacks', 'dividends'];
-const CAPITAL_FIELDS = FY_FIELDS.slice(8);
+  'grossProfit', 'operatingIncome', 'cash', 'shortTermInvestments', 'shareBasedCompensation', 'buybacks', 'dividends',
+  'remainingPerformanceObligation', 'interestExpense', 'goodwill', 'depreciationAmortization'];
+const CAPITAL_FIELDS = FY_FIELDS.slice(8, 15);
+const COMMITMENT_FIELDS = FY_FIELDS.slice(15);
 export const CAPITAL_YEARS = 2;
-const DURATION_FIELDS = new Set(['revenue', 'netIncome', 'operatingCashFlow', 'capex', 'researchAndDevelopment', 'grossProfit', 'operatingIncome', 'shareBasedCompensation', 'buybacks', 'dividends']);
-export const FISCAL_HISTORY_FORMAT = 'periodEnd:revenue:netIncome:equity:operatingCashFlow:capex:longTermDebt:sharesMillions[:totalAssets:researchAndDevelopment[:grossProfit:operatingIncome:cash:shortTermInvestments:shareBasedCompensation:buybacks:dividends]] (USD millions; the first bracket is present once the issuer was read with total assets and R&D, the second on the latest two fiscal years once it was read with the capital items — absent = not yet collected, empty = not reported)';
+const DURATION_FIELDS = new Set(['revenue', 'netIncome', 'operatingCashFlow', 'capex', 'researchAndDevelopment', 'grossProfit', 'operatingIncome', 'shareBasedCompensation', 'buybacks', 'dividends', 'interestExpense', 'depreciationAmortization']);
+export const FISCAL_HISTORY_FORMAT = 'periodEnd:revenue:netIncome:equity:operatingCashFlow:capex:longTermDebt:sharesMillions[:totalAssets:researchAndDevelopment[:grossProfit:operatingIncome:cash:shortTermInvestments:shareBasedCompensation:buybacks:dividends[:remainingPerformanceObligation:interestExpense:goodwill:depreciationAmortization]]] (USD millions; the first bracket is present once the issuer was read with total assets and R&D, the second on the latest two fiscal years once it was read with the capital items, the third on those years once a US-GAAP issuer was read with the commitment items — absent = not yet collected, empty = not reported)';
 // The annual rows of one field the series is built from.
 function annualFieldRows(observations, field) {
   // One revenue row per period by the shared concept rule (a REIT's customer-contract subtotal
@@ -138,6 +143,7 @@ export function fiscalHistory(observations = {}) {
   const m = compactFiscalMillions;
   const assetChain = Array.isArray(observations.totalAssets);
   const capitalChain = assetChain && Array.isArray(observations.grossProfit);
+  const commitmentChain = capitalChain && Array.isArray(observations.goodwill);
   const rows = [...byEnd.values()]
     .filter((entry) => entry.revenue != null || entry.netIncome != null)
     .sort((x, y) => x.periodEnd.localeCompare(y.periodEnd))
@@ -145,6 +151,7 @@ export function fiscalHistory(observations = {}) {
   // One compact line per issuer (see FISCAL_HISTORY_FORMAT; empty = not reported).
   return rows.map((entry, index) => [entry.periodEnd, m(entry.revenue), m(entry.netIncome), m(entry.equity), m(entry.operatingCashFlow), m(entry.capex), m(entry.longTermDebt), m(sharesAfter(entry.periodEnd)),
     ...(assetChain ? [m(entry.totalAssets), m(entry.researchAndDevelopment)] : []),
-    ...(capitalChain && index >= rows.length - CAPITAL_YEARS ? CAPITAL_FIELDS.map((field) => m(entry[field])) : [])].join(':'))
+    ...(capitalChain && index >= rows.length - CAPITAL_YEARS ? CAPITAL_FIELDS.map((field) => m(entry[field])) : []),
+    ...(commitmentChain && index >= rows.length - CAPITAL_YEARS ? COMMITMENT_FIELDS.map((field) => m(entry[field])) : [])].join(':'))
     .join(';');
 }

@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-11-29T01:40:00+09:00
+generated_from_build: 2026-11-29T12:36:00+09:00
 auto_refresh: true
 last_verified: 2026-11-29
 ---
@@ -11,14 +11,14 @@ last_verified: 2026-11-29
 
 ## Application
 
-- Version: `v60.70`
+- Version: `v60.71`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 5,246 lines / 398,137 bytes
+- App shell: 5,246 lines / 398,154 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 5,246 | 398,137 |
+| `index.html` | 5,246 | 398,154 |
 | `js/aio-core.js` | 14,144 | 864,825 |
 | `js/aio-data.js` | 6,205 | 407,494 |
 | `js/aio-ui.js` | 1,170 | 66,381 |
@@ -31,13 +31,13 @@ last_verified: 2026-11-29
 - Context documents: 84; preflight reads current state once; governance and INDEX are targeted references.
 - Skills: 11; command wrappers: 21; agent profiles: 4.
 - Workflows: 20; CI scripts: 230.
-- Ledgers: latest rule R754; latest postmortem P2776; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
+- Ledgers: latest rule R754; latest postmortem P2777; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary
 
 - Runtime status: `REFERENCE_PROGRESS_ONLY`.
-- 455 units: 222 researched, 57 in progress, 176 research required; 160 articles.
+- 455 units: 229 researched, 59 in progress, 167 research required; 160 articles.
 - Human review complete: `false`; publication ready: `false`.
 - These counts are structural/runtime evidence, not semantic or investment certification.
 

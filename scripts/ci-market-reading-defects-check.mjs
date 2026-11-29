@@ -178,17 +178,18 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
     cell('GBPUSD=X')?.value === 1.3082 && cell('GBPUSD=X')?.date === '2026-11-20' && cell('AUDUSD=X')?.value === 0.6619 && cell('CNY=X')?.date === '2026-11-20' && !cell('EURUSD=X'), JSON.stringify(fx.closes));
 }
 
-// Themes summary — 모두 when every sector moved the same way.
+// Themes summary — the head is the evidence table's cells (where price and estimates agree, where they split), not a
+// price-only sentence; with no cell the ~50-session rotation reading stays the head.
 {
-  const hero = (pcts) => {
-    const nodes = { 'rrg-rotation-read': { dataset: {}, textContent: '' }, 'rrg-rotation-detail': { hidden: false, textContent: '' } };
-    writeSectorHero({ getElementById: (id) => nodes[id] || null }, {}, pcts.map((pct, i) => ({ label: `S${i}`, pct })), '1주');
-    return nodes['rrg-rotation-read'].textContent;
+  const hero = (cells) => {
+    const nodes = { 'rrg-rotation-read': { dataset: {}, textContent: 'rotation' }, 'rrg-rotation-detail': { hidden: false, textContent: 'rotation' } };
+    writeSectorHero({ getElementById: (id) => nodes[id] || null }, {}, { session: '2026-11-27', sectors: cells.map((cell, i) => ({ label: `S${i}`, cell })) });
+    return nodes['rrg-rotation-read'];
   };
-  const allDown = hero(Array.from({ length: 11 }, (_, i) => -1 - i * 0.3));
-  check('v60.50 themes: "11개 섹터가 대부분 내렸고" becomes 모두 when all 11 fell', /11개 섹터가 모두 내렸고/.test(allDown), allDown);
-  const mostlyDown = hero([0, ...Array.from({ length: 10 }, (_, i) => -1 - i * 0.3)]);
-  check('v60.50 themes: 대부분 stays when one sector was flat', /11개 섹터가 대부분 내렸고/.test(mostlyDown), mostlyDown);
+  const split = hero(['both', 'price', null]);
+  check('v60.71 themes: the head names the same-side and split sectors by their state words', /같은 쪽 — 가격·추정 함께 강함 S0/.test(split.textContent) && /엇갈림 — 가격만 강함 S1/.test(split.textContent) && !/강한 섹터는/.test(split.textContent), split.textContent);
+  const none = hero([null, null]);
+  check('v60.71 themes: no cell leaves the rotation reading as the head', none.textContent === 'rotation' && !none.dataset.sectorMoves, none.textContent);
 }
 
 // v60.52 rebound terms — on 11/23 the story (나스닥 100, +5% off the low) and the follow-through count (나스닥 종합)

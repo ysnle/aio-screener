@@ -298,9 +298,10 @@ if (!marketPageSource.includes('renderMacroBoard') || !marketPageSource.includes
   // v60.18: the credit gauge takes the one HY observation the 시장 상태 axis read (hyObs), not the macro snapshot.
   if (!read('src/domain/macro/macro-read.js').includes('function sharedGauges({ rateFx, regime, hyObs })')) fail('P1427 shared gauges must follow the deciding variable');
   // v58.31: the read is the shared interpretation's macroRead stage (scripts/ci-interpretation-boundary-check.mjs).
-  for (const marker of ['macroRead: read', 'readMarketRegime', "getElementById('macro-axes')", "getElementById('macro-chain')", "getElementById('rates-axes')", "getElementById('macro-commodities')"]) {
+  for (const marker of ['macroRead: read', 'readMarketRegime', "getElementById('macro-chain')", "getElementById('rates-axes')", "getElementById('macro-commodities')"]) {
     if (!macroBoardSource.includes(marker)) fail(`P1426 거시 read marker missing: ${marker}`);
   }
+  // The chapter heads list in #macro-axes is read in the browser (ci-architecture-browser-check headRows).
   for (const id of ['macro-board', 'macro-regime', 'macro-axes', 'macro-chain', 'macro-commodities', 'rates-axes', 'rates-yields', 'rates-curve', 'rates-spreads', 'rates-levels', 'rates-fx-grid']) {
     if (!shell.includes(`id="${id}"`)) fail(`P1425 거시 board host missing: ${id}`);
   }

@@ -18,17 +18,10 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "MP-TREASURY",
-      "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
-      "publisher": "U.S. Treasury",
-      "title": "Interest rates and financing",
-      "sourceTier": null
-    },
-    {
-      "sourceId": "MP-IMF",
-      "url": "https://www.imf.org/en/Topics",
+      "sourceId": "SRC-IMF-B2B-REAL-FX",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/real-exchange-rates",
       "publisher": "IMF",
-      "title": "Topics",
+      "title": "Back to Basics: Real Exchange Rates",
       "sourceTier": null
     },
     {
@@ -36,6 +29,13 @@
       "url": "https://fred.stlouisfed.org/release?rid=500",
       "publisher": "Federal Reserve Bank of St. Louis",
       "title": "Inflation Expectations release",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-BLS-CPI-CONCEPTS",
+      "url": "https://www.bls.gov/opub/hom/cpi/concepts.htm",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "title": "Consumer Price Index concepts",
       "sourceTier": "PRIMARY_OFFICIAL"
     }
   ],
@@ -48,6 +48,15 @@
       "sourceTier": "PRIMARY_OFFICIAL",
       "directness": "DIRECT",
       "selectionReason": "dated fact attached to the structured lesson article; directness remains limited to the stated scope"
+    },
+    {
+      "sourceId": "WEB-BLS-CPI-CONCEPTS",
+      "url": "https://www.bls.gov/opub/hom/cpi/concepts.htm",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "title": "Consumer Price Index concepts",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
     }
   ],
   "rejectedSources": [],

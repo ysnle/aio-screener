@@ -29,7 +29,7 @@ const P = RULES.policy;
 // rule is the axis's flip, the teaching is the screen's method fold. Nothing here decides a state.
 export const MACRO_AXIS_REASONS = Object.freeze({
   missing: '기록 없음',
-  'growth.sahmRecession': 'Sahm 지표 침체 신호 기준 이상', 'growth.payrollFall': '일자리 3개월 평균 감소',
+  'growth.sahmRecession': 'Sahm 지표 침체 신호 기준 이상', 'growth.layoffSurge': '해고 급증 (고용 둔화 5단계)', 'growth.payrollFall': '일자리 3개월 평균 감소',
   'growth.solid': 'Sahm 지표 주의 기준 미만, 일자리 3개월 평균 기준 이상', 'growth.oneMonthFall': '최근 1개월 일자리 감소, 3개월 추세 기록 없음',
   'growth.sahmWatch': 'Sahm 지표 주의 구간', 'growth.payrollSlow': '일자리 3개월 평균 기준 미만', 'growth.middle': '고용·실업률 중간 구간',
   'growth.partial': '3개월 추세·Sahm 지표 기록 부족',
@@ -182,6 +182,29 @@ export function claimsTrend(claims) {
   return { date: last.date, avg4: last.value, low, aboveLow: (last.value / low - 1) * 100, series: avg4 };
 }
 
+// A monthly series' latest three-month average against the same three months a year earlier (one year apart keeps the
+// season out); every month must be published. The labour ladder's rungs (labor-ladder.js) read the same trend.
+export const LABOR_RULES = Object.freeze({ averageMonths: 3, againstMonths: 12 });
+export function yearTrend(rows) {
+  const { averageMonths: n, againstMonths: back } = LABOR_RULES;
+  const byMonth = new Map(rows.map((row) => [monthIndex(row.date), row]));
+  const last = rows.at(-1);
+  if (!last) return null;
+  const avg = (end) => { const got = Array.from({ length: n }, (_, k) => byMonth.get(end - k)); return got.every(Boolean) ? got.reduce((sum, row) => sum + row.value, 0) / n : null; };
+  const end = monthIndex(last.date);
+  const now = avg(end), then = avg(end - back);
+  return now == null || then == null ? null : { date: last.date, now, then, dir: now > then ? 'up' : now < then ? 'down' : 'flat' };
+}
+/**
+ * 해고 급증, the labour ladder's last rung and a 성장 burden leg (2035019569706770872): JOLTS layoffs up on the year, the
+ * 4-week claims average past the rise line above its 1-year low, or Sahm past the recession line. true, false, or null
+ * when no leg is published.
+ */
+export function layoffSurge({ layoffs = null, claims = null, sahm = null } = {}) {
+  const legs = [layoffs ? layoffs.dir === 'up' : null, claims ? claims.aboveLow >= G.claimsRiseAbovePct : null, sahm ? sahm.value >= G.sahmRecessionAt : null];
+  return legs.includes(true) ? true : legs.includes(false) ? false : null;
+}
+
 function lastOf(series) { return series.length ? series[series.length - 1] : null; }
 
 /** Gauge bands and markers from rule cut points: cuts(min, max, [c1, c2], [tone0, tone1, tone2], [[at, label]]). */
@@ -205,6 +228,9 @@ function growthAxis({ macro, mh }) {
   const sahm = sahmGap(unemployment);
   const payroll = payrollTrend(seriesOf(mh, 'payrolls'));
   const claims = claimsTrend(seriesOf(mh, 'initialClaims'));
+  const layoffs = yearTrend(seriesOf(mh, 'jobLayoffs'));
+  // The labour ladder's 5단계 (해고 급증) is this axis's burden leg, so the 고용 chapter's stage and this verdict never part.
+  const surge = layoffSurge({ layoffs, claims, sahm }) === true;
   const retail = seriesOf(mh, 'retailSales');
   const retailYoy = lastOf(yoySeries(retail));
   const retailReal = realYoyLatest(retail, seriesOf(mh, 'cpiIndex'));
@@ -213,14 +239,16 @@ function growthAxis({ macro, mh }) {
   let state = 'neutral';
   if (sahm == null && payroll == null && nfp == null) state = 'unknown';
   // Audit D5: one payroll month (revised, noisy) no longer decides burden on its own; the 3-month average does.
-  else if ((sahm && sahm.value >= G.sahmRecessionAt) || (payroll && payroll.avg3 < 0)) state = 'burden';
+  else if (surge || (payroll && payroll.avg3 < 0)) state = 'burden';
   else if (sahm && sahm.value < G.sahmWatchAt && payroll && payroll.avg3 >= G.payrollSolidK) state = 'favorable';
   // Expert review M18: a neutral reason names the indicator that held it there instead of a generic either/or.
   const partial = !sahm || !payroll ? ['growth.partial'] : null;
   const sahmText = sahm ? `${sahm.value.toFixed(2)}%p` : null;
   const avg3Text = payroll ? peopleText(payroll.avg3, { sign: true }) : null;
   const reason = state === 'unknown' ? reasonRow(['missing'])
-    : state === 'burden' ? (sahm && sahm.value >= G.sahmRecessionAt ? reasonRow(['growth.sahmRecession', sahmText, `기준 ${G.sahmRecessionAt}%p`]) : reasonRow(['growth.payrollFall', avg3Text]))
+    : state === 'burden' ? (sahm && sahm.value >= G.sahmRecessionAt ? reasonRow(['growth.sahmRecession', sahmText, `기준 ${G.sahmRecessionAt}%p`])
+      : surge ? reasonRow(['growth.layoffSurge', claims && claims.aboveLow >= G.claimsRiseAbovePct ? `실업수당 청구 4주 평균 1년 저점 대비 ${signed(claims.aboveLow, 0, '%')}` : null, layoffs?.dir === 'up' ? 'JOLTS 해고 1년 전보다 증가' : null])
+        : reasonRow(['growth.payrollFall', avg3Text]))
       : state === 'favorable' ? reasonRow(['growth.solid', sahm ? `Sahm ${sahmText}` : null, payroll ? `3개월 평균 ${avg3Text}` : null])
         : !payroll && nfp != null && nfp < 0 && !(sahm && sahm.value >= G.sahmWatchAt) ? reasonRow(['growth.oneMonthFall', peopleText(nfp, { sign: true })], partial)
           : sahm && sahm.value >= G.sahmWatchAt ? reasonRow(['growth.sahmWatch', sahmText, `주의 ${G.sahmWatchAt}~${G.sahmRecessionAt}%p`])
@@ -229,7 +257,7 @@ function growthAxis({ macro, mh }) {
   // The card leads with the indicator that decided the state. A calm Sahm reading beside a neutral
   // verdict (decided by slow payroll growth) read as a contradiction.
   const payrollHeld = state === 'neutral' && sahm && sahm.value < G.sahmWatchAt && payroll && payroll.avg3 < G.payrollSolidK;
-  const payrollTriggered = (state === 'burden' && !(sahm && sahm.value >= G.sahmRecessionAt)) || payrollHeld;
+  const payrollTriggered = (state === 'burden' && !surge) || payrollHeld;
   const growthGauge = sahm && !payrollTriggered ? gauge({ label: 'Sahm 지표 (실업률 3개월 평균 − 1년 저점)', value: sahm.value, unit: '%p', digits: 2, ...cuts(0, 1, [G.sahmWatchAt, G.sahmRecessionAt], ['favorable', 'neutral', 'burden'], [[G.sahmWatchAt, `${G.sahmWatchAt}`], [G.sahmRecessionAt, `침체 신호 ${G.sahmRecessionAt}`]]) })
     : payroll ? gauge({ label: '일자리 3개월 평균 (천 명)', value: payroll.avg3, unit: '천 명', digits: 0, ...cuts(-100, 300, [0, G.payrollSolidK], ['burden', 'neutral', 'favorable'], [[0, '0'], [G.payrollSolidK, `${G.payrollSolidK / 10}만`]]) })
       : nfp != null ? gauge({ label: '일자리 증감 (최근 1개월, 천 명)', value: nfp, unit: '천 명', digits: 0, ...cuts(-100, 300, [0, G.payrollSolidK], ['burden', 'neutral', 'favorable'], [[0, '0'], [G.payrollSolidK, `${G.payrollSolidK / 10}만`]]) }) : null;
@@ -244,7 +272,7 @@ function growthAxis({ macro, mh }) {
       ['신규 실업수당 청구 (4주 평균)', claims ? `${(claims.avg4 / 10000).toFixed(1)}만 건 (1년 저점 대비 ${signed(claims.aboveLow, 0, '%')})` : null],
       ['소매판매 (전년 대비, 명목)', retailYoy ? `${signed(retailYoy.value, 1, '%')}${retailReal && retailReal.date === retailYoy.date ? ` (물가 반영 ${signed(retailReal.value, 1, '%')})` : ''}` : finite(macro.retailSales) == null ? null : `전월 대비 ${signed(finite(macro.retailSales), 1, '%')}`]
     ],
-    flip: state === 'unknown' ? null : `Sahm 지표 ${G.sahmRecessionAt}%p 이상 또는 일자리 3개월 평균 감소면 부담, Sahm ${G.sahmWatchAt}%p 미만이면서 3개월 평균 ${G.payrollSolidK / 10}만 명 이상이면 양호 (${G.payrollSolidK / 10}만 명은 노동력 증가를 흡수하는 수준으로 흔히 쓰는 기준)`,
+    flip: state === 'unknown' ? null : `Sahm 지표 ${G.sahmRecessionAt}%p 이상, 실업수당 청구 4주 평균이 1년 저점보다 ${G.claimsRiseAbovePct}% 이상, JOLTS 해고가 1년 전보다 증가(고용 둔화 5단계) 또는 일자리 3개월 평균 감소면 부담,Sahm ${G.sahmWatchAt}%p 미만이면서 3개월 평균 ${G.payrollSolidK / 10}만 명 이상이면 양호 (${G.payrollSolidK / 10}만 명은 노동력 증가를 흡수하는 수준으로 흔히 쓰는 기준)`,
     link: '고용과 소비는 기업 매출의 바탕입니다. 둔화가 확인되면 경기민감주·소형주가 먼저 약해지고, 금리 인하 기대가 커지면서 채권 금리는 내려가는 경향이 있습니다.',
     asOf: sahm?.date || payroll?.date || macro._asOf_unemployment || null,
     detail: { sahm, payroll, claims }

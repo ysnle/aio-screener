@@ -51,6 +51,6 @@ export function interpretationFromArtifacts({ data = null, history = [], macroHi
     nowMs
   }));
   // The rows and theme map it was built from, for a producer that reads them beside it (not serialised with it).
-  Object.defineProperty(interpretation, 'artifacts', { value: { screenerRows, usThemes: themeMaps?.usThemes || [] }, enumerable: false });
+  Object.defineProperty(interpretation, 'artifacts', { value: { screenerRows, usThemes: themeMaps?.usThemes || [], weights, consensus, session: screener?.factorSessionDateByMarket?.US || null }, enumerable: false });
   return interpretation;
 }

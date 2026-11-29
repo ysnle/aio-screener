@@ -6,11 +6,9 @@ import { readNumber as finite } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 
-import { CONSENSUS_MAX_AGE_DAYS, CONSENSUS_PRICE_MAX_AGE_DAYS } from './consensus-limits.js';
-export { CONSENSUS_MAX_AGE_DAYS, CONSENSUS_PRICE_MAX_AGE_DAYS };
+import { CONSENSUS_MAX_AGE_DAYS, CONSENSUS_PRICE_MAX_AGE_DAYS, CONSENSUS_NET_REVISION_FLOOR, revisionDirOf } from './consensus-limits.js';
+export { CONSENSUS_MAX_AGE_DAYS, CONSENSUS_PRICE_MAX_AGE_DAYS, CONSENSUS_NET_REVISION_FLOOR };
 export const CONSENSUS_THIN_ESTIMATES = 3;
-/** Net 4-week revisions (up − down) needed before the tone leans either way. */
-export const CONSENSUS_NET_REVISION_FLOOR = 2;
 /** A one-month move this large either way is a price direction for the revisions comparison. */
 export const CONSENSUS_PRICE_MOVE_PCT = 5;
 // GOOGL read "직전 4개 분기 PER 17.8배 · 예상 이익 -35%" — the trailing sum (19.91) carried
@@ -88,8 +86,7 @@ export function consensusView(row, estimate, { now = Date.now() } = {}) {
 export function priceVersusRevisions(row, view) {
   // Boundary contract: the price direction is judged on a calculable screener value.
   const month = readRowNumber(row, 'ret1m', 'calculation');
-  const netRev = (view?.up4w || 0) - (view?.down4w || 0);
-  const revDir = Math.abs(netRev) >= CONSENSUS_NET_REVISION_FLOOR ? (netRev > 0 ? 'up' : 'down') : null;
+  const revDir = revisionDirOf(view?.up4w, view?.down4w);
   const priceDir = month == null ? null : month >= CONSENSUS_PRICE_MOVE_PCT ? 'up' : month <= -CONSENSUS_PRICE_MOVE_PCT ? 'down' : null;
   return { month, revDir, priceDir };
 }

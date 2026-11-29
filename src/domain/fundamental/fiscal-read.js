@@ -36,9 +36,12 @@ export function formatUsdShort(value) {
 }
 
 const CAPITAL_COLUMNS = ['grossProfit', 'operatingIncome', 'cash', 'shortTermInvestments', 'shareBasedCompensation', 'buybacks', 'dividends'];
+// The commitment layer after the capital columns (US-GAAP filers read by the 2026-11-29 normalizer). Parsed only: no
+// reading on the screen judges them until the series has arrived.
+const COMMITMENT_COLUMNS = ['remainingPerformanceObligation', 'interestExpense', 'goodwill', 'depreciationAmortization'];
 // public-data/sec-fiscal-history.json `data[symbol]`, USD millions:
 // periodEnd:revenue:netIncome:equity:operatingCashFlow:capex:longTermDebt:sharesMillions[:totalAssets:researchAndDevelopment]
-// [:seven capital columns]. The asset/R&D pair is present once the issuer was read with those concepts (assetChain); a row
+// [:seven capital columns[:four commitment columns]]. The asset/R&D pair is present once the issuer was read with those concepts (assetChain); a row
 // without them was written before, so its assets/R&D are "not yet collected", not "not reported". The capital columns
 // sit on the latest two years once read with them (absent = not yet collected).
 export function parseFiscalHistory(text) {
@@ -48,7 +51,8 @@ export function parseFiscalHistory(text) {
       periodEnd, revenue: num(revenue), netIncome: num(netIncome), equity: num(equity), operatingCashFlow: num(operatingCashFlow),
       capex: num(capex), longTermDebt: num(longTermDebt), shares: num(shares),
       ...(rest.length >= 2 ? { assetChain: true, totalAssets: num(rest[0]), researchAndDevelopment: num(rest[1]) } : {}),
-      ...(rest.length >= 9 ? { capitalChain: true, ...Object.fromEntries(CAPITAL_COLUMNS.map((field, i) => [field, num(rest[2 + i])])) } : {})
+      ...(rest.length >= 9 ? { capitalChain: true, ...Object.fromEntries(CAPITAL_COLUMNS.map((field, i) => [field, num(rest[2 + i])])) } : {}),
+      ...(rest.length >= 13 ? { commitmentChain: true, ...Object.fromEntries(COMMITMENT_COLUMNS.map((field, i) => [field, num(rest[9 + i])])) } : {})
     }));
 }
 
@@ -258,7 +262,7 @@ export function buildFiscalRead({ symbol, fundamentals = null, row = null, quart
       say('ROE {roe}({basis}) — {verdict}입니다.{high}', { roe: roeClaim, basis: roeBasis, verdict, high })));
   }
   // The cash chain — earnings → operating cash → capital spending → free cash → debt. Its year-over-year split, dilution and
-  // runway rows are cash-chain.js, drawn on the 이익의 질 card.
+  // runway rows are cash-chain.js, drawn on the 현금 사슬 card.
   const ocf = finite(latest?.operatingCashFlow);
   const capex = finite(latest?.capex);
   if (financial && history.length) {
@@ -315,7 +319,7 @@ export function buildFiscalRead({ symbol, fundamentals = null, row = null, quart
     points.push(point('debt', change > 25 ? 'burden' : 'neutral', '부채',
       say('{label} {debt}(전년 대비 {debt.1}){equity}.', { label, debt, equity: latest?.equity > 0 ? say(', 자기자본 대비 {debt.2}', { debt }) : NOTHING })));
   }
-  // The share count across years is the cash chain's dilution row (cash-chain.js dilutionRead, 이익의 질 card).
+  // The share count across years is the cash chain's dilution row (cash-chain.js dilutionRead, 현금 사슬 card).
 
   // A 6-month price move set against a fiscal-year revenue change compares
   // different periods (the fiscal year may have ended a year ago). Both are stated with their periods

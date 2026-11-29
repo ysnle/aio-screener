@@ -1,6 +1,6 @@
 // 기술적 분석 verdicts: the line a close last crossed (attempt, acceptance, failure, support turned resistance, false
-// break), the five US indexes against their prior swing highs and lows, the index card's verdict set from the slot's own
-// function, the oversold bounce, the follow-through under distribution and the leaders after it, the crash-day event
+// break), the five US indexes against their prior swing highs and lows, the index card's three lines (자리 → 확인 → 무효)
+// from the slot's own function, the oversold bounce, the follow-through under distribution and the leaders after it, the crash-day event
 // table's non-overlapping cases, and the one fact table the life cycle, the checklist and the style lenses read.
 // Facts in, fixed state word out.
 import path from 'node:path';
@@ -55,7 +55,15 @@ export default async function run({ load, fail }) {
   const card = barsChartReading({ bars, field: 'spx', label: 'S&P 500', symbol: 'SPY', history: [] });
   const slot = analyzeChart(bars);
   ok(card?.extension === slot.adrFrom50 && card.stage?.stage === slot.weinstein?.stage, `the card and the slot say one extension and one stage: ${card?.extension} / ${slot.adrFrom50}`);
-  ok(card.cells.some(([label]) => label === '50일선 대비 변동폭 배수') && card.cells.some(([label]) => label === '위 확인 가격'), 'the card carries the extension cell and the conditional prices');
+  const lineOf = (reading, key) => reading?.lines?.find((line) => line.key === key) || null;
+  const rowOf = (reading, key, label) => lineOf(reading, key)?.rows.find(([name]) => name === label)?.[1] ?? null;
+  ok(card.lines.map((line) => line.key).join() === 'place,confirm,invalid', `v60.71 the card reads in three lines, 자리 → 확인 → 무효: ${card.lines.map((line) => line.key)}`);
+  ok(rowOf(card, 'place', '50일선 대비 변동폭 배수') && rowOf(card, 'confirm', '30주 단계') && lineOf(card, 'invalid')?.head === card.cells.find(([label]) => label === '무효')?.[1],
+    'v60.71 the extension is a note of 자리, the stage a row of 확인, and the lower price the one 무효 head (cells flatten the lines)');
+  ok(lineOf(card, 'place').head === (card.boundary?.word || card.trendWord) && (!card.boundary || rowOf(card, 'place', '이동평균') === card.trendWord), 'v60.71 the boundary state is the 자리 head word and the trend word its note');
+  ok(!card.numbers.some(([label]) => /스윙|약화 가격/.test(label)) && card.numbers.some(([label]) => label === '위 확인 가격'), 'v60.71 the raw table does not repeat the levels the lines name; the upper price stays raw');
+  const closesCard = barsChartReading({ bars: bars.map(({ time, close }) => ({ time, close })), field: 'kospi', label: '코스피', positionOnly: true, history: [] });
+  ok(!closesCard.support || /스윙 저점/.test(rowOf(closesCard, 'invalid', '기준')), 'v60.71 a closes-only card names its nearest swing low as the 무효 price');
 
   // 4. An oversold bounce: a big up day under a falling 10-day line on less volume.
   const falling = Array.from({ length: 20 }, (_, i) => ({ time: `d${i}`, close: 100 - i * 1.5, volume: 2e6 }));
@@ -73,9 +81,10 @@ export default async function run({ load, fail }) {
   });
   const heavyBars = bars.map((bar, i) => (i < bars.length - 25 ? bar : { ...bar, close: bars[bars.length - 26].close * (1 - 0.003 * (i - bars.length + 26)) * (i % 2 ? 1.001 : 1), volume: 1e6 * (1 + (i - bars.length + 26) * 0.05) }));
   const tagged = barsChartReading({ bars: heavyBars, field: 'ndx', label: '나스닥100', symbol: 'QQQ', history: rallyRows(true) });
-  ok(tagged.volume?.heavy === true && tagged.tags.includes('분배 우세 중 FTD'), `a follow-through with distribution days at the warning line carries 분배 우세 중 FTD: ${tagged.volume?.distribution?.count} ${tagged.tags}`);
+  const ftdRow = (reading) => lineOf(reading, 'confirm')?.rows.find(([name]) => /^FTD \(/.test(name))?.[1] || '';
+  ok(tagged.volume?.heavy === true && /분배 우세 중 FTD/.test(ftdRow(tagged)) && !tagged.tags.length, `v60.71 a follow-through with distribution days at the warning line says 분배 우세 중 FTD on its 확인 row, not as a tag: ${tagged.volume?.distribution?.count} ${ftdRow(tagged)}`);
   const noFtd = barsChartReading({ bars: heavyBars, field: 'ndx', label: '나스닥100', symbol: 'QQQ', history: rallyRows(false) });
-  ok(!noFtd.tags.includes('분배 우세 중 FTD'), 'without a follow-through there is no follow-through tag');
+  ok(!/분배 우세 중 FTD/.test(ftdRow(noFtd)), 'without a follow-through there is no follow-through note');
 
   // 6. Leaders after a follow-through: counted from per-session columns; missing columns are not zero.
   const rally = { phase: 'confirmed', ftdDate: '2026-11-10', since: 3 };

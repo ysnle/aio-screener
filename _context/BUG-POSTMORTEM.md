@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2777 - v60.71 - 30주 단계가 끝나지 않은 주의 종가를 주봉 종가로 읽음 (2026-11-29)
+
+- symptom/reproduction: 지수 카드와 종목 차트의 30주 단계가 월~목 사이 그날 종가를 그 주의 주봉 종가로 써, 주가 끝나기 전에 단계가 바뀔 수 있었다.
+- root_cause: weeklyCloses가 진행 중인 주의 마지막 일봉을 그 주의 종가로 넣었고, 주가 끝났는지는 보지 않았다.
+- fix: weeklyCloses는 금요일 일봉이 들어온 주까지만 돌려준다. 금요일이 휴장인 주는 다음 주 첫 일봉이 들어오면 포함된다.
+- violated_rule: 판정은 종가 기준이다: 주 단위 규칙은 끝난 주만 읽는다.
+- prevention: 단위 사례가 수요일까지의 일봉에서 그 주가 빠지고 금요일 일봉이 들어오면 포함되는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (scripts/unit-cases/verdict-list.mjs); node scripts/ci-chart-scenarios-fixture.mjs
+- files: src/domain/technical/definitions.js
+
 ## P2776 - v60.70 - AI 대화 저장을 켤 때 저장에 실패해도 '저장을 켰습니다'로 표시했다 (2026-11-29)
 
 - symptom/reproduction: 저장 공간이 막혀 있거나 가득 찬 기기에서 대화 저장을 켜면 성공 문구가 나왔지만 대화는 남지 않았다. 동의 문구는 최근 대화만 전송된다고 했는데, 같은 종목·테마를 물으면 예전 대화 일부도 함께 전송됐다.

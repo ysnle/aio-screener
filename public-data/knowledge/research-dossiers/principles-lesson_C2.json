@@ -18,10 +18,10 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "MP-FED-ED",
-      "url": "https://www.federalreserveeducation.org/",
-      "publisher": "Federal Reserve",
-      "title": "Education",
+      "sourceId": "SRC-IMF-B2B-BANKS",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/banks",
+      "publisher": "IMF",
+      "title": "Back to Basics: Banks",
       "sourceTier": null
     },
     {
@@ -29,6 +29,20 @@
       "url": "https://www.federalreserve.gov/financial-stability/what-is-financial-stability.htm",
       "publisher": "Federal Reserve",
       "title": "What Is Financial Stability?",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-FRED-INFLATION-EXPECTATIONS",
+      "url": "https://fred.stlouisfed.org/release?rid=500",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Inflation Expectations release",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-BLS-CPI-CONCEPTS",
+      "url": "https://www.bls.gov/opub/hom/cpi/concepts.htm",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "title": "Consumer Price Index concepts",
       "sourceTier": "PRIMARY_OFFICIAL"
     }
   ],
@@ -41,6 +55,24 @@
       "sourceTier": "PRIMARY_OFFICIAL",
       "directness": "DIRECT",
       "selectionReason": "dated fact attached to the structured lesson article; directness remains limited to the stated scope"
+    },
+    {
+      "sourceId": "WEB-FRED-INFLATION-EXPECTATIONS",
+      "url": "https://fred.stlouisfed.org/release?rid=500",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Inflation Expectations release",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-BLS-CPI-CONCEPTS",
+      "url": "https://www.bls.gov/opub/hom/cpi/concepts.htm",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "title": "Consumer Price Index concepts",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
     }
   ],
   "rejectedSources": [],

@@ -6,14 +6,21 @@
 import { latestCompletedUsSession, nyParts, resolveMarketCalendarSession, usWeekendClosed } from './market-calendar.js';
 import { signedText } from '../../shared/number.js';
 import { withAndParticle, withSubjectParticle } from '../../content/korean-particle.js';
-import { indexContributors, contributorsSentence, krWeightRows, sp500WeightRows } from '../regime/move-attribution.js';
+import { koreaPull } from '../day/korea-pull.js';
 
-// attribution = { rows (screener), krWeights (kr-index-weights.json), usWeights (screener indexWeights), briefs, telegram, signals, news }
-function leadersFor(attribution, { weights, sessionDate, indexChange, indexName, sessionCloseMs }) {
-  const model = indexContributors({ rows: attribution.rows, weights, sessionDate, indexChange });
+// The KOSPI's pull candidates (the cause model's rule) as "SK하이닉스 +10.9%(기여 +2.5%p, 10/28 3분기 실적 발표)" pieces.
+// attribution = { rows (screener), krWeights (kr-index-weights.json), briefs, telegram, signals, news }
+function krLeadersFor(attribution, { sessionDate, indexChange, sessionCloseMs }) {
+  const model = koreaPull({ ...attribution, sessionDate, indexChange, sessionCloseMs });
   if (!model) return null;
-  const sentence = contributorsSentence(model, { indexName, sessionCloseMs, briefs: attribution.briefs, telegram: attribution.telegram, signals: attribution.signals, news: attribution.news });
-  return sentence ? { ...model, ...sentence } : null;
+  const pieces = model.candidates.map((row) => {
+    const pull = row.checks[0].value;
+    const dated = row.dated ? `, ${row.dated.dateText || md(new Date(row.dated.atMs + KST_OFFSET_MS).toISOString().slice(0, 10))} ${row.dated.text}` : '';
+    return { name: row.name, dated: row.dated, text: `${row.name} ${signedText(row.change, 1, '%')}(기여 ${signedText(pull, Math.abs(pull) < 0.5 ? 2 : 1, '%p')}${dated})` };
+  });
+  const share = Number.isFinite(indexChange) && Math.abs(indexChange) >= 0.3
+    ? ` 이 ${pieces.length}종목이 코스피 ${signedText(indexChange, 1, '%')} 가운데 ${Math.abs(model.explainedPp).toFixed(1)}%p를 차지합니다.` : '';
+  return { ...model, pieces, text: `코스피를 가장 많이 움직인 종목은 ${pieces.map((piece) => piece.text).join(', ')}입니다.${share}` };
 }
 
 export const SESSION_BRIDGE_VERSION = 'session-bridge.v1';
@@ -193,15 +200,10 @@ export function buildSessionBridge({ nowMs = Date.now(), snapshot = null, attrib
   // Korea's latest session (date in KST) with its candidate drivers.
   const kospiMs = Date.parse(r.kospi?.observedAt || '');
   const krDate = Number.isFinite(kospiMs) ? kstParts(kospiMs).date : null;
-  // The contributors of the latest Korean session (completed sessions only: a live session's screener rows
-  // are still the previous close) and of the last completed US session.
+  // The stocks that pulled the latest Korean session (completed sessions only: a live session's screener rows are still
+  // the previous close). The US session's pull is a cause candidate of the day ledger (day-cause.js), shown with the causes.
   const krLive = clock.kr.phase === 'regular' && krDate === clock.kstDate;
-  const krLeaders = attribution && krDate && !krLive ? leadersFor(attribution, { weights: krWeightRows(attribution.krWeights), sessionDate: krDate, indexChange: r.kospi?.change ?? null,
-    indexName: '코스피', sessionCloseMs: Date.parse(`${krDate}T15:30:00+09:00`) }) : null;
-  const lastUsSession = attribution ? latestCompletedUsSession(nowMs, { requirePrevious: false }) : null;
-  const spxSameSession = r.spx?.observedAt && lastUsSession && nyParts(Date.parse(r.spx.observedAt)).date === lastUsSession.date ? r.spx.change : null;
-  const usLeaders = lastUsSession ? leadersFor(attribution, { weights: sp500WeightRows(attribution.usWeights), sessionDate: lastUsSession.date, indexChange: spxSameSession,
-    indexName: 'S&P 500', sessionCloseMs: lastUsSession.closeMs }) : null;
+  const krLeaders = attribution && krDate && !krLive ? krLeadersFor(attribution, { sessionDate: krDate, indexChange: r.kospi?.change ?? null, sessionCloseMs: Date.parse(`${krDate}T15:30:00+09:00`) }) : null;
   const links = koreaLinks(r, { krLeaders });
   const supported = links.filter((link) => link.verdict === 'supports').map((link) => link.label);
   const kosdaqSame = sameKstDate(r.kosdaq, krDate);
@@ -249,11 +251,11 @@ export function buildSessionBridge({ nowMs = Date.now(), snapshot = null, attrib
   const snapshotAgeMin = ageMinutes(snapshot?.generatedAt, nowMs);
   return {
     schemaVersion: SESSION_BRIDGE_VERSION,
-    available: !!(koreaHead || futuresLine || usLeaders),
+    available: !!(koreaHead || futuresLine),
     clock,
     clockLine: clockLine(clock),
     koreaHead, koreaRead, links,
-    krLeaders, usLeaders: usLeaders ? { ...usLeaders, line: `직전 미국장 ${md(lastUsSession.date)}: ${usLeaders.text}` } : null,
+    krLeaders,
     futuresLine, futuresStale, next, oil,
     snapshotAgeMin,
     readings: r
@@ -267,7 +269,6 @@ export function renderSessionBridgeContext(model) {
     model.koreaHead ? `${model.koreaHead}. ${model.koreaRead || ''}` : '',
     ...model.links.map((link) => `- ${link.label}(${link.verdict === 'supports' ? '근거 맞음' : link.verdict === 'partial' ? '일부 맞음' : link.verdict === 'against' ? '근거 약함' : '판단 보류'}): ${link.evidence}. ${link.text}`),
     model.krLeaders && !model.links.some((link) => link.id === 'local') ? `한국 ${model.krLeaders.text}` : '',
-    model.usLeaders?.line || '',
     model.futuresLine ? `미국 선물: ${model.futuresLine}` : '',
     model.next || '', model.oil || ''
   ].filter(Boolean).join('\n');

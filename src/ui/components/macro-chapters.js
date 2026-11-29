@@ -1,11 +1,17 @@
-// v59.55 (owner 11/1; eight since v59.64): 매크로's chapters (domain/macro/macro-chapters.js), right under the quadrant and the six
-// factors. Each card is one question: a small two-sided bar picture, the latest numbers, the next release, the condition
-// that changes the read, and the numbers behind it.
+// 매크로's chapters (domain/macro/macro-chapters.js): one factor is one chapter. Its head is the verdict of the axis it owns
+// (the factor row: state, reason, the condition that changes it, its gauge); the chapter's own rule judgements are the
+// bridges under it; then one small picture, the latest numbers, the next release and the numbers behind it — the axis
+// observations and the official-release cards are the chapter's raw table. The 요약 view lists every chapter head in the
+// order of the screen's question (#macro-axes); each row opens its topic.
 import { signedText } from '../../domain/shared/number.js';
-import { buildMacroChapters } from '../../domain/macro/macro-chapters.js';
+import { buildMacroChapters, topicName } from '../../domain/macro/macro-chapters.js';
+import { earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
+import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
+import { STATE_LABELS } from '../../domain/market/interpretation/concepts.js';
+import { axisRawGroup, axisRow, indicatorCards, reasonOf } from './macro-board.js';
 import { markFrame } from './section-frame.js';
 import { el } from './dom.js';
-import { keepOpenFolds } from './indicator-face.js';
+import { keepOpenFolds, kindFold } from './indicator-face.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { MARKET_DAY } from '../../data/artifact-registry.js';
 import { researchReferenceView } from '../../data/research-reference.js';
@@ -113,13 +119,54 @@ function ladderBar(doc, ladder) {
   return box;
 }
 
-function chapterCard(doc, chapter, research = null, funding = null) {
+// The three tanks behind the funding gauge on one scale (the largest level): reserves, the Treasury account and the
+// reverse repo, each with its date and four-week change; a tank the producer has not published reads 수집 대기.
+function tankBars(doc, tanks) {
+  const box = el(doc, 'figure', null, 'mx-ch__tanks');
+  const max = Math.max(...tanks.map((tank) => tank.value || 0), 0.0001);
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', `자금 탱크: ${tanks.map((tank) => `${tank.label} ${tank.text}${tank.change ? `, ${tank.change}` : ''}`).join('; ')}`);
+  for (const tank of tanks) {
+    const row = el(doc, 'div', null, `mx-ch__tank${tank.low ? ' is-low' : ''}${tank.value == null ? ' is-waiting' : ''}`);
+    const track = el(doc, 'span', null, 'mx-ch__tank-track');
+    const fill = el(doc, 'span', null, 'mx-ch__tank-fill');
+    fill.style.width = `${tank.value == null ? 0 : Math.max(1, tank.value / max * 100).toFixed(1)}%`;
+    track.append(fill);
+    row.append(el(doc, 'span', tank.label, 'mx-ch__tank-label'), track, el(doc, 'span', `${tank.text}${tank.change ? ` · ${tank.change}` : ''}`, 'mx-ch__tank-val'));
+    box.append(row);
+  }
+  box.append(el(doc, 'figcaption', '준비금 · TGA · 역레포 잔액 (같은 눈금)', 'mx-ch__cap'));
+  return box;
+}
+
+// The release and leading-indicator cards behind a chapter, built when its raw-table fold first opens.
+function cardsFold(doc, chapter, cards) {
+  const makers = (chapter.indicators || []).map((id) => cards?.get(id)).filter(Boolean);
+  if (!makers.length) return null;
+  const fold = kindFold(doc, 'raw-table', `발표 지표 ${makers.length}개 — 발표값과 추이`, () => { const grid = el(doc, 'div', null, 'macro-stat-grid'); grid.append(...makers.map((make) => make())); return [grid]; });
+  fold.classList.add('macro-group-fold');
+  fold.dataset.fold = chapter.id;
+  return fold;
+}
+
+function chapterCard(doc, root, chapter, { research = null, funding = null, oilNote = null, cards = null } = {}) {
   const card = el(doc, 'article', null, 'mx-ch');
   card.dataset.chapter = chapter.id;
   const head = el(doc, 'div', null, 'mx-ch__head');
   head.append(el(doc, 'h3', chapter.title, 'mx-ch__title'), el(doc, 'span', chapter.question, 'mx-ch__q'));
+  card.append(head);
+  // The factor's verdict: the axis row itself (state, reason, flip, gauge, the 시장 상태 chart and the branches it tests).
+  for (const axis of chapter.heads || []) {
+    const row = axisRow(doc, axis, root);
+    row.classList.add('mx-ch__axis');
+    card.append(row);
+  }
+  // The chapter's own rule judgements are the bridges under the head.
   const chips = verdictChips(doc, chapter.verdicts);
-  if (chips) head.append(chips);
+  if (chips) {
+    if (chapter.heads?.length) chips.prepend(el(doc, 'span', '근거', 'mx-ch__bridge-label'));
+    card.append(chips);
+  }
   const body = el(doc, 'div', null, 'mx-ch__body');
   const text = el(doc, 'div', null, 'mx-ch__text');
   // 안 A: the latest numbers, not the sentence the chapter assembles on them (chapter.mean); the condition that changes the
@@ -132,9 +179,16 @@ function chapterCard(doc, chapter, research = null, funding = null) {
     text.append(today);
   }
   if (chapter.ladder) text.append(ladderBar(doc, chapter.ladder));
+  if (chapter.tanks) text.append(tankBars(doc, chapter.tanks));
+  if (chapter.relations) {
+    const go = el(doc, 'button', `${chapter.relations.label} →`, 'flow-next-link');
+    go.type = 'button';
+    Object.assign(go.dataset, { action: 'showPage', arg: chapter.relations.page, view: chapter.relations.view });
+    text.append(go);
+  }
   body.append(miniBars(doc, chapter.viz), text);
   const next = el(doc, 'dl', null, 'mx-ch__next');
-  next.append(el(doc, 'dt', '다음 발표'), el(doc, 'dd', chapter.next), el(doc, 'dt', '바뀌는 조건'), el(doc, 'dd', chapter.flip));
+  next.append(el(doc, 'dt', '다음 발표'), el(doc, 'dd', chapter.next), el(doc, 'dt', chapter.heads?.length ? '근거가 바뀌는 조건' : '바뀌는 조건'), el(doc, 'dd', chapter.flip));
   // One topic shows at a time (the picker above the cards), so its numbers are on the face instead of behind a fold.
   const fold = el(doc, 'div', null, 'mx-ch__more');
   const rows = el(doc, 'dl', null, 'mx-ch__detail');
@@ -143,12 +197,44 @@ function chapterCard(doc, chapter, research = null, funding = null) {
   fold.append(el(doc, 'h4', '숫자', 'mx-ch__more-title'));
   if (chapter.ranges) fold.append(el(doc, 'p', chapter.ranges.line, 'mx-ch__range-line'), rangeBands(doc, chapter.ranges));
   fold.append(rows, ...chapterResearch(doc, chapter, research, funding));
-  card.append(head, body, next, fold);
+  // The head axis's whole observation table and the official cards are the chapter's raw table.
+  for (const axis of chapter.heads || []) fold.append(axisRawGroup(doc, axis, axis.id === 'commodities' && oilNote ? [['브렌트·WTI 비교', oilNote]] : []));
+  const cardFold = cardsFold(doc, chapter, cards);
+  if (cardFold) fold.append(cardFold);
+  card.append(body, next, fold);
   return card;
 }
 
-// "물가 — PCE · CPI" is "물가" in the picker.
-export const topicName = (title) => String(title || '').split(/\s[—–-]\s/)[0].trim();
+// The 요약 view's list of chapter heads, grouped by the screen's question: each chapter's name, the state word of the axis it
+// owns (or its own rule judgement when it owns no axis) and why — the axis's reason row, or the chapter's latest numbers
+// when it owns no axis; a row opens its topic.
+function headList(doc, model, open) {
+  const nodes = [];
+  for (const group of model.groups) {
+    const chapters = model.chapters.filter((chapter) => chapter.group === group.id);
+    if (!chapters.length) continue;
+    const list = el(doc, 'ul', null, 'mx-heads');
+    for (const chapter of chapters) {
+      const item = el(doc, 'li');
+      const button = el(doc, 'button', null, 'mx-heads__row');
+      button.type = 'button';
+      button.dataset.chapter = chapter.id;
+      button.append(el(doc, 'span', topicName(chapter.title), 'mx-heads__name'));
+      const words = chapter.heads?.length ? chapter.heads.map((axis) => ({ text: `${axis.title} ${axis.stateLabel || STATE_LABELS.unknown}`, tone: { favorable: 'good', burden: 'warn' }[axis.state] || 'neutral' }))
+        : chapter.verdicts?.length ? chapter.verdicts.slice(0, 1).map((verdict) => ({ text: `${verdict.name} ${verdict.label}`, tone: verdict.tone || 'neutral' }))
+          : chapter.waiting ? [{ text: '판정 수집 대기', tone: 'neutral' }] : [];
+      for (const word of words) button.append(el(doc, 'span', word.text, `sx-chip sx-chip--sm sx-chip--${word.tone}`));
+      const reasons = (chapter.heads || []).map((axis) => [axis.title, reasonOf(axis)]).filter(([, reason]) => reason);
+      const why = reasons.length ? reasons.map(([title, reason]) => (reasons.length > 1 ? `${title}: ${reason}` : reason)).join(' / ') : chapter.heads?.length ? '' : chapter.now;
+      if (why) button.append(el(doc, 'span', why, 'mx-heads__reason'));
+      button.addEventListener('click', () => open(chapter.id));
+      item.append(button);
+      list.append(item);
+    }
+    nodes.push(el(doc, 'h3', group.title, 'mx-heads__group'), list);
+  }
+  return nodes;
+}
 
 export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   const top = doc?.querySelector?.('#page-macro .mk-macro-top');
@@ -156,14 +242,20 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   let section = doc.getElementById('macro-chapters');
   const day = root?.[MARKET_DAY.key] || null;
   if (root && !day) refreshSharedArtifact(root, MARKET_DAY).then(({ changed }) => { if (changed) renderMacroChapters({ documentRef: doc, root, events }); }).catch(() => {});
-  const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day });
+  // The heads read the interpretation the screen already built (macro read axes, the 시장 상태 volatility axis, the index
+  // revisions); before it exists the chapters show without heads.
+  const interpretation = root ? latestMarketInterpretation(root) : null;
+  const axes = [...(interpretation?.macroRead?.axes || []), ...(interpretation?.regime?.axes || []).filter((axis) => axis.id === 'volatility')];
+  const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day, axes, earnings: earningsTiltOf(interpretation?.indexEarnings) });
   if (!model.available) { section?.remove(); return null; }
   // The funding chain's request covers the researched rows too (one joined request per artifact).
   if (root) requestFundingChain(root, () => renderMacroChapters({ documentRef: doc, root, events }));
   const funding = root ? fundingChainFor(root) : null;
   const research = Object.fromEntries(Object.entries(CHAPTER_RESEARCH).map(([id, groups]) => [id, researchReferenceView(root, { groups })]));
   const key = [root?._aioMacroHistory?.generatedAt, day?.generatedAt, (root?._aioHistory || []).at?.(-1)?.date, events.map((event) => `${event.id}:${event.date}`).join(','),
-    ...Object.values(research).map(researchSignature), funding?.said?.text || ''].join('|');
+    ...Object.values(research).map(researchSignature), funding?.said?.text || '', axes.map((axis) => `${axis.id}:${axis.state}:${axis.asOf || ''}`).join(','),
+    interpretation?.indexEarnings?.asOf || '', root?._aioServerMacro?.generatedAt || root?._aioServerMacro?._generatedAt || ''].join('|');
+  const headsHost = doc.getElementById('macro-axes');
   if (section?.dataset.signature === key) return section;
   if (!section) {
     section = el(doc, 'section', null, 'briefing-block macro-section mx-chapters');
@@ -187,8 +279,10 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
       if (on) tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     });
   };
+  const cards = root ? indicatorCards(doc, root) : null;
+  const oilNote = interpretation?.macroRead?.oil?.sentence || null;
   model.chapters.forEach((chapter, index) => {
-    const card = chapterCard(doc, chapter, research[chapter.id] || null, funding);
+    const card = chapterCard(doc, root, chapter, { research: research[chapter.id] || null, funding, oilNote, cards });
     const tab = el(doc, 'button', names[index]);
     tab.type = 'button';
     tab.setAttribute('role', 'tab');
@@ -216,6 +310,16 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   section.replaceChildren(title, picker, grid);
   reopen();
   pick(model.chapters.some((chapter) => chapter.id === root.__aioMacroTopic) ? root.__aioMacroTopic : model.chapters[0].id, { focus: hadFocus });
+  // 요약: the heads in question order; a row switches to 주제별 on that topic.
+  if (headsHost) {
+    const open = (id) => {
+      doc.querySelector('#page-macro > .page-views > [data-view="topics"]')?.click?.();
+      pick(id, { focus: true });
+      section.scrollIntoView?.({ block: 'start' });
+    };
+    headsHost.classList.remove('regime-quality-board');
+    headsHost.replaceChildren(...headList(doc, model, open));
+  }
   markFrame(section, 'macro.chapters');
   section.dataset.signature = key;
   return section;

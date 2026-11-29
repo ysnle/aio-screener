@@ -13,12 +13,12 @@ import { EVENT_BRIEFS, KR_INDEX_WEIGHTS, MARKET_TEMPERATURE, STRESS_OUTCOMES, lo
 
 const VERDICT_WORDS = Object.freeze({ supports: '근거 맞음', partial: '일부 맞음', against: '근거 약함', unknown: '판단 보류' });
 
-// What the contributor lines read — screener rows, the two weight sources, briefs, Telegram posts and headlines.
+// What the KOSPI pull line reads — screener rows, the KOSPI weights, briefs, Telegram posts and headlines.
 function attributionOf(root, store) {
   const state = store?.getState?.() || {};
   let rows = state.screener?.rows;
   if (!Array.isArray(rows) || !rows.length) { try { rows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { rows = []; } }
-  return { rows, krWeights: root?.[KR_INDEX_WEIGHTS.key] || null, usWeights: state.screener?.metadata?.indexWeights || null, briefs: root?.[EVENT_BRIEFS.key]?.briefs || [],
+  return { rows, krWeights: root?.[KR_INDEX_WEIGHTS.key] || null, briefs: root?.[EVENT_BRIEFS.key]?.briefs || [],
     telegram: [...(root?.AIO_TELEGRAM_CURRENT_ITEMS || []), ...(root?.AIO_TELEGRAM_BROAD_ITEMS || [])], signals: root?.AIO_TELEGRAM_SIGNALS || [], news: selectNewsItems(state) };
 }
 
@@ -109,7 +109,7 @@ export function paintSessionBridge(doc, root, store, anchor, rerender = null) {
   // (usWeekendClosed, the rule the quote row uses) there is no futures line; Friday's settle-relative move printed
   // "-1.81%, 14시간 전" beside a row that said 선물 주말 휴장.
   const futures = model.futuresLine && !usWeekendClosed() ? `미국 선물: ${model.futuresLine}` : null;
-  for (const [text, className] of [[model.usLeaders?.line || null, 'session-bridge__line'], [futures, model.futuresStale ? 'session-bridge__line is-stale' : 'session-bridge__line'], [model.next, 'session-bridge__line'], [model.oil, 'session-bridge__line']]) {
+  for (const [text, className] of [[futures, model.futuresStale ? 'session-bridge__line is-stale' : 'session-bridge__line'], [model.next, 'session-bridge__line'], [model.oil, 'session-bridge__line']]) {
     if (text) nodes.push(el(doc, 'p', text, className));
   }
   box.replaceChildren(...nodes);

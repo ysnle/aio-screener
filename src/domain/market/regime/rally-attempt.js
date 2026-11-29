@@ -64,6 +64,7 @@ export function rallyAttemptSeries(bars = [], rules = RULES.rallyAttempt) {
 }
 
 export const RALLY_INDEX_LABEL = '나스닥 종합';
+
 export const LEADER_CONFIRMATION_WORDS = Object.freeze({ leaders: '주도주 돌파 확인', pending: '주도주 확인 대기', weak: '약한 FTD', waiting: '세션별 돌파 기록 없음' });
 
 /**

@@ -1,11 +1,11 @@
 // The 매크로 hub as two native boards.
-// 매크로 now leads with the growth × inflation regime, six equity-impact axes (growth, inflation
-// and policy rules here; rates, oil/dollar and credit shared with 시장 상태), the oil → inflation →
-// policy → rates → valuation chain, then the indicator cards with 24-month trends and oil/gold charts.
-//   매크로 (route macro)  — official monthly releases grouped as 정책금리 · 물가 · 고용 · 소비·주택,
-//                              each card with reference month, release date, next release and source.
+// 매크로 leads with the growth × inflation regime and the oil → inflation → policy → rates → valuation chain; each
+// equity-impact axis (growth, inflation and policy rules here; rates, oil/dollar and credit shared with 시장 상태) is the
+// head of its chapter (macro-chapters.js), and the official-release cards with 24-month trends are those chapters' raw
+// tables (indicatorCards). 지표와 발표 keeps the decades view and the oil/gold charts.
 //   금리 · 환율 (route fxbond) — Treasury curve, real yield / breakeven / HY spread, and the dollar,
-//                              won, yen and 10Y on the completed-close basis with six-month charts.
+//                              won, yen and 10Y on the completed-close basis with six-month charts; 자산군 holds the
+//                              one cross-asset block (relationsBlock).
 // Observations only: the fixed-threshold storyline, risk pill and four-axis bull/bear count are retired.
 // 안 A (owner 2026-11-19, "본문 풀이"): both screens fold only the raw table behind their rows, the method and the data
 // sources (indicator-face.js kinds, scripts/ci-fold-kind-check.mjs). Each factor is an unfolded row — title, state, headline,
@@ -37,7 +37,7 @@ import { el } from './dom.js';
 import { frameHead } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
 import { peopleText, signedText } from '../../domain/shared/number.js';
-import { buildCrossAssetRelations, crossAssetLegsText, namedRelations, relationFactLines } from '../../domain/macro/cross-asset-breaks.js';
+import { buildCrossAssetRelations, crossAssetLegsText, earningsTiltOf, namedRelations, relationFactLines } from '../../domain/macro/cross-asset-breaks.js';
 import { correlationFlatBand, stockBondCorrelationWord } from '../../domain/market/regime/depth-readouts.js';
 import { dodgeSvgLabels } from './svg-label-dodge.js';
 import { MARKET_WINDOWS } from '../../domain/market/session/market-windows.js';
@@ -145,26 +145,21 @@ function statCard(doc, { label, valueText, lines = [], meta, status, series = nu
   return card;
 }
 
-// v58.53 (owner 2026-10-20: "실제 화면과 사용자 입장에서"): the indicator board was 3,500px on a desktop and 9,100px on a
-// phone. Each group's title and its one-line fact are on the face; its cards (values, 24-month lines, ranges) are that
-// group's raw table, built when it first opens, one group open at a time (the reader's open group survives a repaint).
-function groupSection(doc, root, id, title, fact, count, body) {
-  const section = el(doc, 'section', null, 'macro-group');
-  section.dataset.group = id;
-  const head = el(doc, 'div', null, 'macro-group-head');
-  head.append(el(doc, 'h3', title, 'macro-group-title'), el(doc, 'p', fact, 'macro-group-fact'));
-  const fold = kindFold(doc, 'raw-table', `지표 ${count}개 — 발표값과 추이`, body);
-  fold.classList.add('macro-group-fold');
-  fold.dataset.fold = id;
-  fold.open = root.__aioOpenMacroGroup === id; // the open state fires 'toggle', which fills the body (fillOnOpen)
-  section.append(head, fold);
-  fold.addEventListener('toggle', () => {
-    if (fold.open) {
-      root.__aioOpenMacroGroup = id;
-      fold.closest('#macro-board')?.querySelectorAll('details.macro-group-fold[open]').forEach((other) => { if (other !== fold) other.open = false; });
-    } else if (root.__aioOpenMacroGroup === id) root.__aioOpenMacroGroup = null;
-  });
-  return section;
+/**
+ * The official-release and leading-indicator cards (values, 24-month lines, ranges) by id, each a function that draws its
+ * card — a chapter's raw numbers (macro-chapters.js CHAPTER_INDICATORS). Empty while none is published.
+ */
+export function indicatorCards(doc, root) {
+  const board = buildMacroBoard({ macro: root._aioServerMacro || null, releases: root.AIO_MACRO_CALENDAR?.releases || {}, schedules: root.AIO_MACRO_OFFICIAL_SCHEDULES || {}, macroHistory: root._aioMacroHistory || null });
+  const cards = new Map();
+  for (const item of board.groups.flatMap((group) => group.items)) {
+    cards.set(item.id, () => statCard(doc, { label: item.label, valueText: item.valueText, lines: [item.deltaText, item.targetText, item.trendText], meta: item.meta, status: item.status, staleText: item.held?.chip || null, series: item.series, direction: item.direction, unit: item.unit, format: item.people ? (value) => peopleText(value, { sign: true }) : null }));
+  }
+  // M13/M14: the period the observation covers, and a stale chip once the cadence's normal delay has passed.
+  for (const item of buildLiquidityGrowthGroups(root._aioMacroHistory || null).flatMap((group) => group.items)) {
+    cards.set(item.id, () => statCard(doc, { label: item.label, valueText: item.valueText, lines: [item.changeText], meta: item.period, series: item.series, unit: item.unit, format: item.format, status: item.stale ? 'stale' : 'observed', staleText: '새 값 발표 지연(평소 발표 주기보다 늦음)' }));
+  }
+  return cards;
 }
 // '1년 전보다' compared with the first of the last 260 observations — about 13 months back on a series
 // with gaps (HY +58bp vs +39bp over the actual year). The base is the last point on or before the same date a year earlier.
@@ -217,7 +212,7 @@ function gaugeDistance(g, state) {
   return Number(near.gap.toFixed(digits)) === 0 ? `${TONE_WORD[near.tone]} 기준선에 걸침` : `${TONE_WORD[near.tone]}까지 ${near.gap.toFixed(digits)}${g.unit || ''}`;
 }
 const alsoText = (d) => (d?.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('');
-const reasonOf = (row) => row.evidence?.find(([label]) => label === AXIS_REASON_LABEL)?.[1] || '';
+export const reasonOf = (row) => row.evidence?.find(([label]) => label === AXIS_REASON_LABEL)?.[1] || '';
 // The condition line: a shared axis names its nearest measured lever (flipDistance, as on 시장 상태); a 매크로-owned axis its
 // rule without the parenthetical note (the whole rule is in the raw table).
 function flipLine(row) {
@@ -229,7 +224,7 @@ function flipLine(row) {
 
 // one factor on the face, never folded: title, state, headline · distance, its 판정 사유 and the condition that changes it,
 // its gauge, and where it continues (the 시장 상태 chart of a shared axis, the forward branches it tests).
-function axisRow(doc, row, root = null) {
+export function axisRow(doc, row, root = null) {
   const d = row.flipDistance;
   const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: CHIP[row.state] || 'neutral', value: row.headline || '',
     distance: d?.label || gaugeDistance(row.gauge, row.state), distanceTitle: d ? `종가 기준, ${d.short}` : '', lines: [['reason', reasonOf(row)], ['flip', row.state === 'unknown' ? '' : flipLine(row)]] });
@@ -267,7 +262,7 @@ function axisRow(doc, row, root = null) {
 
 // One factor's raw table: every evidence row but the 판정 사유 on the face, the thresholds toward each other state, the whole
 // rule, the observation date and a note the factor carries (M06: Brent against the WTI-only reading).
-function axisRawGroup(doc, row, extra = []) {
+export function axisRawGroup(doc, row, extra = []) {
   const group = el(doc, 'section', null, 'ind-raw-group');
   group.dataset.rawAxis = row.id;
   group.append(el(doc, 'h3', `${row.title} · ${row.stateLabel}`, 'ind-raw-group__title'));
@@ -701,16 +696,12 @@ export function renderMacroBoard({ documentRef: doc, root }) {
   }
   // The forward branches are on 시장 상태 (market-regime.js renders them into its scenario fold).
   renderRegime(doc, read);
-  const axesHost = doc.getElementById('macro-axes');
-  if (axesHost) {
-    axesHost.classList.add('regime-quality-board');
-    axesHost.replaceChildren(...read.axes.map((row) => axisRow(doc, row, root)));
-  }
-  // One raw-table fold under the factor rows holds the quadrant's inputs and every factor's observations (it keeps its open
-  // state across repaints; built when first opened).
+  // Each factor's verdict is the head of its chapter (macro-chapters.js, which also fills #macro-axes with the list of
+  // chapter heads); the quadrant keeps one raw-table fold of its own inputs (its open state survives repaints).
+  const regimeHost = doc.getElementById('macro-regime');
   let raw = doc.getElementById('macro-raw');
-  if (!raw && axesHost) { raw = kindFold(doc, 'raw-table', '사분면 입력과 요인별 관측값 전체'); raw.id = 'macro-raw'; axesHost.insertAdjacentElement('afterend', raw); }
-  const rawBody = () => [regimeRaw(doc, read.regime), ...read.axes.map((row) => axisRawGroup(doc, row, row.id === 'commodities' && read.oil?.sentence ? [['브렌트·WTI 비교', read.oil.sentence]] : []))];
+  if (!raw && regimeHost) { raw = kindFold(doc, 'raw-table', '사분면 입력'); raw.id = 'macro-raw'; regimeHost.insertAdjacentElement('afterend', raw); }
+  const rawBody = () => [regimeRaw(doc, read.regime)];
   if (raw) { raw.__aioRawBody = rawBody; if (raw.open) setFoldBody(raw, rawBody()); else if (!raw.__aioRawWait) { raw.__aioRawWait = true; raw.addEventListener('toggle', () => { if (raw.open) setFoldBody(raw, raw.__aioRawBody()); }); } }
   // The chain reads the inputs the interpretation's macro read was built from (buildMacroRead's), on this route only.
   const chain = buildMacroChain({ macro: root._aioServerMacro || null, macroHistory: interpretation.inputs?.macroHistory || null, regime: regime?.available ? regime : null, history: interpretation.inputs?.history || [] });
@@ -718,31 +709,17 @@ export function renderMacroBoard({ documentRef: doc, root }) {
   // The S&P 500 earnings read (revision breadth, forward PER, equity risk premium) sits on 매크로, where the
   // real yield it is measured against is judged; the component owns its host (#index-earnings in the 매크로 shell).
   try { renderIndexEarnings({ documentRef: doc, root }); } catch (_) { /* the index earnings read never takes 매크로 down */ }
+  // The release and leading-indicator cards are the raw numbers of the chapter each answers (macro-chapters.js
+  // indicatorCards); their definitions stay in the page's method fold.
   const defs = [];
   const reopen = keepOpenFolds(host);
-  host.replaceChildren(...board.groups.map((group) => {
-    const grid = () => { const node = el(doc, 'div', null, 'macro-stat-grid');
-      node.append(...group.items.map((item) => statCard(doc, { label: item.label, valueText: item.valueText, lines: [item.deltaText, item.targetText, item.trendText], meta: item.meta, status: item.status, staleText: item.held?.chip || null, series: item.series, direction: item.direction, unit: item.unit, format: item.people ? (value) => peopleText(value, { sign: true }) : null })));
-      return [node]; };
-    defs.push([group.title, group.items.filter((item) => item.note).map((item) => [item.label, item.note])]);
-    return groupSection(doc, root, group.id, group.title, group.fact, group.items.length, grid);
-  }));
-  // Growth-lead and commodity/Asia-FX groups from the extended FRED lane, hidden until produced (liquidity is the 자금 배관 chapter). Their face
-  // line is the group's values; the group's description and the cards' definitions are method text, its principle a library note.
+  for (const group of board.groups) defs.push([group.title, group.items.filter((item) => item.note).map((item) => [item.label, item.note])]);
   const groups = [];
   for (const group of buildLiquidityGrowthGroups(macroHistory)) {
-    // M13/M14: the period the observation covers, and a stale chip once the cadence's normal delay has passed.
-    const grid = () => { const node = el(doc, 'div', null, 'macro-stat-grid');
-      node.append(...group.items.map((item) => statCard(doc, { label: item.label, valueText: item.valueText, lines: [item.changeText], meta: item.period, series: item.series, unit: item.unit, format: item.format, status: item.stale ? 'stale' : 'observed', staleText: '새 값 발표 지연(평소 발표 주기보다 늦음)' })));
-      return [node]; };
-    // A daily value says its day on the face too: these FRED spot series run days behind the closes shown elsewhere
-    // (Brent spot of 11/24 beside the 11/27 futures close), and without the date the two read as one day's disagreement.
-    const dayOf = (item) => (/^\d{1,2}\/\d{1,2}/.exec(item.period || '') || [''])[0];
-    const fact = group.items.map((item) => `${item.label.replace(/\s*\(.*\)$/, '')} ${item.valueText}${dayOf(item) ? `(${dayOf(item)})` : ''}`).join(', ');
-    host.append(groupSection(doc, root, group.id, group.title, fact, group.items.length, grid));
     defs.push([group.title, [['묶음', group.fact], ...group.items.filter((item) => LIQUIDITY_DEFINITIONS.has(item.id) && item.reading).map((item) => [item.label, item.reading])]]);
     groups.push([group.id, group.title]);
   }
+  host.replaceChildren();
   // 2026-10-14 (live review 4f): where this month sits in decades of history — a level, not a direction.
   const longRows = longHistoryRows(macroHistory?.long || null);
   if (longRows.length) {
@@ -1175,25 +1152,29 @@ export function buildAssetPerformance(history = [], basis = closeBasis(history))
   return { basis, rows, corr, corrFrom: joint[0]?.date || null, jointSessions: joint.length };
 }
 
-// The cross-asset relations as verdicts: each named one is a card with its state word and the legs it read; when no relation
-// broke, one muted line names the assets checked and those with no record over the same sessions.
+// The one cross-asset block (cross-asset-breaks.js): each named verdict is a card with its state word and the legs it read;
+// the named shapes not met share one muted line, and when no usual relation broke one muted line names the assets checked.
 function relationsBlock(doc, relations) {
-  const title = el(doc, 'h3', `평소 관계와 어긋난 곳 — ${relations.window}거래일`, 'xr-h4');
-  title.title = '종가 변화 기준 — 평소 관계의 정의는 계산 방법에 있습니다.';
+  const title = el(doc, 'h3', `자산 간 관계 — ${relations.window}거래일`, 'xr-h4');
+  title.title = '종가 변화 기준 — 각 관계의 정의는 계산 방법에 있습니다.';
   if (!relations.available) return [title, el(doc, 'p', '자산별 종가 기록 대기', 'xr-path-evidence')];
   const named = namedRelations(relations);
   const list = el(doc, 'ul', null, 'xr-paths');
   for (const item of named) {
-    const row = el(doc, 'li', null, 'xr-path');
+    const row = el(doc, 'li', null, 'xr-path is-met');
     row.dataset.crossRelation = item.id;
-    row.append(el(doc, 'b', item.label, 'xr-path-label'));
+    row.append(el(doc, 'b', item.name || item.label, 'xr-path-label'));
+    if (item.name) row.append(el(doc, 'span', ` ${item.word}`, 'xr-path-state'));
     const legs = crossAssetLegsText(item.legs);
     if (legs) row.append(el(doc, 'p', legs, 'xr-path-evidence'));
     list.append(row);
   }
+  const idle = relations.types.filter((row) => !row.named);
+  const idleLine = idle.length ? el(doc, 'p', `해당 없음 — ${idle.map((row) => `${row.name}: ${row.word}`).join(' · ')}`, 'xr-path-evidence') : null;
+  if (idleLine) idleLine.dataset.crossAssetIdle = String(idle.length);
   const quiet = relations.breaks.length ? null : el(doc, 'p', relationFactLines(relations).at(-1), 'xr-path-evidence');
   if (quiet) quiet.dataset.crossRelationIdle = String(relations.unchecked.length);
-  return [title, ...(named.length ? [list] : []), ...(quiet ? [quiet] : [])];
+  return [title, ...(named.length ? [list] : []), ...[idleLine, quiet].filter(Boolean)];
 }
 
 function renderAssetPerformance(doc, root, basis) {
@@ -1274,7 +1255,7 @@ function renderAssetPerformance(doc, root, basis) {
     parts.push(corrTitle, createTrendChart(doc, { series: model.corr, refLines: [0], domain: [-1, 1], format: (value) => value.toFixed(2), label: `S&P 500과 TLT의 ${CORR_WINDOW}거래일 일간 수익률 상관`, width: cardWidth > 360 ? Math.min(cardWidth, 1100) : undefined }));
   } else parts.push(el(doc, 'p', `S&P 500과 TLT가 함께 기록된 날이 ${model.jointSessions}거래일이라 ${CORR_WINDOW}거래일 상관은 아직 그리지 않습니다.`, 'briefing-empty'));
   // What the same assets did against their usual relations over 20 sessions — the chart above leads into it.
-  parts.push(...relationsBlock(doc, buildCrossAssetRelations(root._aioHistory || [], { through: model.basis || null })));
+  parts.push(...relationsBlock(doc, buildCrossAssetRelations(root._aioHistory || [], { through: model.basis || null, macroHistory: root._aioMacroHistory || null, earnings: earningsTiltOf(latestMarketInterpretation(root)?.indexEarnings) })));
   // v58.75 (persona review, spec F3): the cash-like rate the allocation principles weigh waiting against (SOFR, the rate the
   // scenarios quote) — a figure; the principles themselves are in #rates-method.
   let cash = null;

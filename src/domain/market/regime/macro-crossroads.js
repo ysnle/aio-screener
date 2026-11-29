@@ -622,7 +622,8 @@ export function scoreRelease(eventId, actual) {
  * The AI context: the same branches the screens show, in a compact block. `frameText(item)` (the lazy AI context
  * builder passes src/domain/scenarios/decision-frame.js) replaces the lead and alternative lines' past frequency and
  * favoured side with the decision frame; this boot module does not import the frame. `relationLines` (relationContextLines
- * of src/domain/macro/cross-asset-breaks.js, built by the same callers) are the cross-asset verdicts, one line each.
+ * of src/domain/macro/cross-asset-breaks.js and macroVerdictLines of src/domain/macro/macro-chapters.js, built by the same
+ * callers) are the rule verdicts the screens show, one line each.
  */
 export function renderMacroCrossroadsContext(model, { state = null, frameText = null, relationLines = [] } = {}) {
   if (!model?.available) return '';

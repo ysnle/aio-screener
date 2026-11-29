@@ -1,13 +1,16 @@
 // The setup board on its three owning screens (technical/setup-board.js): 시장 폭's opening points and count tiles,
-// 테마와 섹터's sector bars and theme 200-day tiles, and the 스크리너's state cells and 돌파 대기 cards. Every piece
-// renders only from computed inputs; a host with nothing computed stays hidden.
+// 테마와 섹터's 테마 순위 tab (the theme evidence table, then the sector template bars), and the 스크리너's state cells and
+// 돌파 대기 cards. Every piece renders only from computed inputs; a host with nothing computed stays hidden.
 import { el } from './dom.js';
 import { buildSetupBoard, setupOf, setupText, setupCandidates, themeTiles, themeMembers, earningsAhead, setupBoardPoints } from '../../domain/technical/setup-board.js';
-import { SETUP_STATE_WORDS, SETUP_REASON_WORDS, SETUP_BAND_WORDS, SETUP_BOARD_WORDS as W } from '../../domain/content/setup-board-words.js';
+import { SETUP_STATE_WORDS, SETUP_REASON_WORDS, SETUP_BOARD_WORDS as W } from '../../domain/content/setup-board-words.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 import { signedText } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { buildThemeEvidence, evidenceHead } from '../../domain/themes/sector-evidence.js';
+import { evidenceMethodText, evidenceTable } from './evidence-table.js';
+import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 
 const pct = (value, digits = 1) => (value == null ? '—' : signedText(value, digits, '%'));
 const calendarOf = (root) => root?.[EARNINGS_CALENDAR.key] || null;
@@ -96,53 +99,33 @@ function sectorBars(doc, board) {
   return box;
 }
 
-function tileGrid(doc, model) {
-  const grid = el(doc, 'div', null, 'setup-grid');
-  for (const tile of model.tiles) {
-    const cell = el(doc, 'div', null, `setup-grid__tile is-${tile.band}`);
-    cell.append(el(doc, 'span', tile.symbol, 'setup-grid__sym'), el(doc, 'span', pct(tile.pctSma200), 'setup-grid__pct'));
-    cell.title = `${tile.symbol} 200일선 대비 ${pct(tile.pctSma200)} · ${SETUP_BAND_WORDS[tile.band]}`;
-    grid.append(cell);
-  }
-  return grid;
+// The theme evidence table — the sector table's function on each theme's US members (sector-evidence.js
+// buildThemeEvidence). It replaced the one-theme 200-day tile grid: the 200일선 위 column answers that question for every
+// theme at once, beside price and estimates.
+function themeEvidenceBlock(doc, root, rows) {
+  const session = root?.AIO_ARCH?.getScreenerState?.('metadata.factorSessionDateByMarket')?.US || null;
+  const evidence = buildThemeEvidence({ themes: root?.THEME_MAP || [], rows, session, consensus: root?.[CONSENSUS_KEY] || null });
+  if (!evidence.themes.some((row) => row.extremes.share != null)) return null;
+  const box = el(doc, 'div', null, 'setup-theme');
+  box.title = evidenceMethodText(evidence.minMeasured, '테마별 미국 구성 종목', '구성 종목 1개월 중앙값 − SPY');
+  const head = evidenceHead(evidence.themes);
+  const dates = [session && `${shortDate(session)} 종가`, evidence.revisionsAsOf && `추정 ${shortDate(evidence.revisionsAsOf)}`].filter(Boolean).join(' · ');
+  box.append(el(doc, 'h3', `테마 근거${dates ? ` — ${dates}` : ''}`, 'setup-block__title'), ...(head ? [el(doc, 'p', head, 'setup-block__caption')] : []),
+    evidenceTable(doc, evidence.themes, { rowKey: (row) => row.id, nameOf: (row) => row.label, ariaLabel: '테마별 가격 밖의 근거 표, 가로 스크롤' }));
+  return box;
 }
 
-// Themes with at least eight measured members can be chosen; AI 인프라 first.
-const MIN_GRID_MEMBERS = 8;
-
 /**
- * 테마와 섹터: the sector bars and one theme's 200-day tile grid (#themes-setup-board).
+ * 테마와 섹터 › 테마 순위: the theme evidence table and the sector template bars (#themes-setup-board).
  * @param {{ documentRef: Document, root: object, rows: object[] }} input
  */
 export function renderThemesSetup({ documentRef: doc, root, rows }) {
   const host = hostOf(doc, 'themes-setup-board');
   if (!host) return null;
+  host.setAttribute('aria-label', '테마 근거와 업종별 템플릿 통과');
+  if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => renderThemesSetup({ documentRef: doc, root, rows }));
   const board = buildSetupBoard(rows);
-  const themes = (root?.THEME_MAP || []).map((theme) => ({ theme, model: themeTiles(board, themeMembers(theme)) })).filter((item) => item.model.measured >= MIN_GRID_MEMBERS);
-  themes.sort((a, b) => (a.theme.id === 'ai_infra' ? -1 : b.theme.id === 'ai_infra' ? 1 : 0));
-  const nodes = [];
-  const bars = sectorBars(doc, board);
-  if (bars) nodes.push(bars);
-  const chosen = themes.find((item) => item.theme.id === root._aioSetupTheme) || themes[0] || null;
-  if (chosen) {
-    const box = el(doc, 'div', null, 'setup-theme');
-    const head = el(doc, 'div', null, 'setup-theme__head');
-    const select = el(doc, 'select', null, 'setup-theme__pick');
-    select.setAttribute('aria-label', '테마 선택');
-    for (const { theme, model } of themes) {
-      const option = el(doc, 'option', `${theme.nameKr} ${model.measured}종목`);
-      option.value = theme.id;
-      option.selected = theme.id === chosen.theme.id;
-      select.append(option);
-    }
-    select.addEventListener('change', () => { root._aioSetupTheme = select.value; renderThemesSetup({ documentRef: doc, root, rows }); doc.querySelector('.setup-theme__pick')?.focus(); });
-    head.append(el(doc, 'h3', W.themeTitle, 'setup-block__title'), select);
-    const m = chosen.model;
-    const summary = `200일선 위 ${m.above}개 · -10% 이내 ${m.near}개${m.template != null ? ` · 템플릿 통과 ${m.template}개` : ''}`;
-    box.append(head, el(doc, 'p', `${W.themeCaption} — ${summary}`, 'setup-block__caption'), tileGrid(doc, m));
-    nodes.push(box);
-  }
-  show(host, nodes);
+  show(host, [themeEvidenceBlock(doc, root, rows), sectorBars(doc, board)].filter(Boolean));
   return board;
 }
 

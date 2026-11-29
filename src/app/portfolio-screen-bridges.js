@@ -14,7 +14,7 @@ import { mergeDuplicatePositions } from '../domain/portfolio/holding-merge.js';
 import { applyFxPanel, applyLedgerPanel, clearDeclaredFields, readDeclaredFields, showDeclarationStatus } from '../ui/panels/portfolio-declarations.js';
 import { assembleRiskEstimateInput } from '../ui/panels/portfolio-risk-input.js';
 import { baseValueRows, baseValueNote } from '../ui/panels/portfolio-base-values.js';
-import { BACKUP_SECTIONS, backupReminder, buildPortfolioBackup, describeBackupCounts, parsePortfolioBackup } from '../data/portfolio-backup.js';
+import { BACKUP_SECTIONS, backupReminder, buildPortfolioBackup, describeBackupCounts, describeImportConfirm, parsePortfolioBackup } from '../data/portfolio-backup.js';
 
 // The 포트폴리오-only contracts js/aio-workspace.js reads by window name: the risk input assembly, the account ledger and its
 // performance, the declaration panels, the base-currency values and the personal backup bundle. Each workspace caller
@@ -48,6 +48,7 @@ function installPortfolioPanelGlobals(root, documentRef) {
     sections: BACKUP_SECTIONS,
     build: buildPortfolioBackup,
     describe: describeBackupCounts,
+    describeImport: describeImportConfirm,
     renderReminder(holdingCount) {
       const el = documentRef.getElementById('pf-backup-reminder');
       if (!el) return;

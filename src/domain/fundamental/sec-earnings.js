@@ -29,6 +29,16 @@ export const SEC_CAPITAL_CONCEPTS = Object.freeze({
   buybacks: ['PaymentsForRepurchaseOfCommonStock'],
   dividends: ['PaymentsOfDividends', 'PaymentsOfDividendsCommonStock']
 });
+// The commitment layer (US-GAAP only): contracted revenue not yet recognized, interest expense, goodwill and the
+// depreciation-and-amortization add-back. RPO and goodwill are year-end balances, the other two annual durations. IFRS
+// filers are not read for these (no IFRS list here), so their records carry no such arrays (absent = not collected).
+export const SEC_COMMITMENT_CONCEPTS = Object.freeze({
+  remainingPerformanceObligation: ['RevenueRemainingPerformanceObligation'],
+  interestExpense: ['InterestExpense'],
+  goodwill: ['Goodwill'],
+  depreciationAmortization: ['DepreciationDepletionAndAmortization', 'DepreciationAndAmortization']
+});
+export const SEC_COMMITMENT_BALANCES = Object.freeze(['remainingPerformanceObligation', 'goodwill']);
 // The IFRS lines for the same items (an IFRS filer has no separate short-term investments concept here).
 export const SEC_IFRS_CAPITAL_CONCEPTS = Object.freeze({ grossProfit: ['GrossProfit'], operatingIncome: ['ProfitLossFromOperatingActivities'], cash: ['CashAndCashEquivalents'], shortTermInvestments: [],
   shareBasedCompensation: ['AdjustmentsForSharebasedPayments'], buybacks: ['PaymentsToAcquireOrRedeemEntitysShares'], dividends: ['DividendsPaidClassifiedAsFinancingActivities'] });
@@ -69,7 +79,8 @@ export const SEC_FIELD_CONCEPT_PREFERENCE = Object.freeze({
   // lease-inclusive lines in the same total → derived total → noncurrent order.
   longTermDebt: ['LongTermDebt', SEC_TOTAL_DEBT_DERIVED_CONCEPT, 'LongTermDebtNoncurrent', ...SEC_DEBT_LEASE_CONCEPTS],
   researchAndDevelopment: SEC_RD_CONCEPTS,
-  ...Object.fromEntries(Object.entries(SEC_CAPITAL_CONCEPTS).map(([field, list]) => [field, [...list, ...(SEC_IFRS_CAPITAL_CONCEPTS[field] || [])]]))
+  ...Object.fromEntries(Object.entries(SEC_CAPITAL_CONCEPTS).map(([field, list]) => [field, [...list, ...(SEC_IFRS_CAPITAL_CONCEPTS[field] || [])]])),
+  ...SEC_COMMITMENT_CONCEPTS
 });
 
 const rowEnd = (row) => row?.periodEnd ?? row?.end ?? null;

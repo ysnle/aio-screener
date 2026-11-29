@@ -91,7 +91,7 @@ export function writeSectorCardChip(documentRef, root) {
   const head = documentRef?.querySelector?.('#page-themes .v2-themes-rrg > .aio-frame-head');
   const bars = documentRef?.getElementById?.('sector-perf-bars');
   const evidenceSession = bars?.dataset.metric === EVIDENCE_TAB[0] && root?._aioThemesVerdictView !== 'rrg' ? bars.dataset.session : '';
-  if (evidenceSession) { setAsOf(documentRef, head, `${shortSession(evidenceSession)} 종가`, `S&P 500 구성 종목의 52주 고점·저점 근처 비율과 가격 대 추정치, ${shortSession(evidenceSession)} 미국 종가`); return; }
+  if (evidenceSession) { setAsOf(documentRef, head, `${shortSession(evidenceSession)} 종가`, `S&P 500 구성 종목의 52주 고점·저점 근처 비율과 가격 대 추정치 — ${bars.dataset.dates || `${shortSession(evidenceSession)} 미국 종가`}`); return; }
   const close = usCloseSession(root);
   setAsOf(documentRef, head, sessionChipText(close) || '완료 종가', `약 50일 상대강도, ${close ? `${sessionChipText(close)}, 미국` : '완료 종가 기준'}`);
 }

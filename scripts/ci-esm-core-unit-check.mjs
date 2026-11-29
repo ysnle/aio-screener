@@ -195,12 +195,15 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   const days = []; for (let t = Date.UTC(2025, 5, 2); days.length < 330; t += 86400000) { const d = new Date(t); if (d.getUTCDay() % 6) days.push(d.toISOString().slice(0, 10)); }
   const obs = (fn) => days.map((date, i) => [date, Number(fn(i).toFixed(4))]);
   const last = days.length - 1;
-  const creditOf = (ccc) => buildMacroChapters({ macroHistory: { series: { hyOas: { observations: obs(() => 3) }, cccOas: { observations: obs(ccc) } } } }).chapters.find((row) => row.id === 'credit');
+  const tiers = { igOas: { observations: obs(() => 1) }, bbOas: { observations: obs(() => 2) }, bOas: { observations: obs(() => 3.5) } };
+  const creditOf = (ccc) => buildMacroChapters({ macroHistory: { series: { hyOas: { observations: obs(() => 3) }, cccOas: { observations: obs(ccc) }, ...tiers } } }).chapters.find((row) => row.id === 'credit');
   // CCC swinging ±100bp every 20 sessions all year: +60bp is ordinary for it. A CCC that sat still all year: +60bp is a tail.
+  // v60.71: the tail is the contagion stage's CCC leg (선별), the one CCC reading of the credit chapter.
   const wave = (i) => { const phase = (((i - last) % 40) + 40) % 40; return 12 + (phase <= 20 ? phase : 40 - phase) * 0.05; };
   const swinging = creditOf((i) => wave(i - 14));
   const still = creditOf((i) => 12 + Math.max(0, i - (last - 20)) * 0.03);
-  if (!swinging || !still || /CCC 등급이/.test(swinging.mean) || !/CCC 등급이/.test(still.mean)) fail(`v60.16 the CCC tail is read against CCC's own 20-session record: ${JSON.stringify({ swinging: swinging?.now + ' / ' + swinging?.mean, still: still?.now + ' / ' + still?.mean })}`);
+  const reachOf = (chapter) => chapter?.verdicts?.find((item) => item.id === 'credit-reach')?.label;
+  if (!swinging || !still || reachOf(swinging) !== '조용' || reachOf(still) !== '선별' || /CCC/.test(still.mean) || !still.mean.endsWith('등급별 번짐: 선별.')) fail(`v60.16 the CCC tail is read against CCC's own 20-session record: ${JSON.stringify({ swinging: swinging?.now + ' / ' + reachOf(swinging), still: still?.now + ' / ' + reachOf(still) + ' / ' + still?.mean })}`);
   const flat = (value) => ({ observations: obs(() => value) });
   const ratesFold = buildMacroChapters({ macroHistory: { series: { dgs10: { observations: obs((i) => 4.5 - (i > last - 20 ? (i - (last - 20)) * 0.01 : 0)) }, realYield10: flat(2), breakeven10: flat(2.3),
     termPremium10: { observations: obs((i) => 0.9 - (i > last - 20 ? (i - (last - 20)) * 0.004 : 0)) }, dgs2: flat(4.405), dgs6mo: flat(4.105), dgs1: flat(4.205), fedTargetUpper: flat(4), fedTargetLower: flat(3.75) } } }).chapters.find((row) => row.id === 'rates');
@@ -7246,7 +7249,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     'src/ai/context/chat-macro-lines.js': 1, 'src/ai/context/portfolio-rows.js': 1, 'src/ai/context/stock-trend-line.js': 1,
     'src/domain/briefing/event-aftermath.js': 1, 'src/domain/briefing/event-briefs.js': 1, 'src/domain/briefing/macro-releases.js': 1, 'src/domain/briefing/market-read.js': 1,
     'src/domain/fundamental/quarterly-cashflow.js': 2, 'src/domain/macro/liquidity-growth.js': 1, 'src/domain/macro/macro-read.js': 1, 'src/domain/macro/release-zones.js': 1,
-    'src/domain/market/regime/move-attribution.js': 2, 'src/domain/market/regime/scenario-outlook.js': 1, 'src/domain/masters/holdings-format.js': 1,
+    'src/domain/market/regime/scenario-outlook.js': 1, 'src/domain/masters/holdings-format.js': 1,
     'src/domain/narrative/narrative-cards.js': 1, 'src/domain/scenarios/analogs.js': 1, 'src/ui/components/event-briefs.js': 2,
     'src/ui/panels/portfolio-trade-journal.js': 1,
   };
@@ -7876,7 +7879,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     }
     {
       if (existsSync(path.join(root, 'src/ui/components/page-outline.js'))) fail('v60.09 the section-jump row is gone: every long screen is cut into views');
-      const { topicName } = await load('src/ui/components/macro-chapters.js');
+      const { topicName } = await load('src/domain/macro/macro-chapters.js');
       if (topicName('물가 — PCE · CPI') !== '물가' || topicName('성장 · 소비 · 한국') !== '성장 · 소비 · 한국') fail('v60.08 the topic picker shows the name before the dash');
       const { toastDuration, toastPriority, TOAST_MIN_MS, TOAST_MAX_MS } = await load('src/ui/behaviors/toast.js');
       if (toastDuration('저장했습니다') !== TOAST_MIN_MS || toastDuration('가'.repeat(400)) !== TOAST_MAX_MS) fail('v60.06 a toast stays between its floor and ceiling');
@@ -8289,19 +8292,25 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   if (/빠져/.test(upLess) || !/덜 올라/.test(upLess) || !/대형주/.test(upLess) || !/더 올라/.test(upMore) || !/중소형/.test(upMore)
     || !/덜 빠져/.test(downLess) || !/더 빠져/.test(downMore) || !/반대/.test(split) || /더 (올라|빠져)|덜 (올라|빠져)/.test(split))
     fail(`P2127 KOSDAQ gap wording follows the day's direction: ${JSON.stringify({ upLess, upMore, downLess, downMore, split })}`);
-  // The 한국 고유 요인 line names the contributors (weight × same-session return) and each
-  // one's dated item — the filing brief first; a market wrap that tags many symbols is not this name's news.
-  const { indexContributors, contributorsSentence, datedItemFor } = await load('src/domain/market/regime/move-attribution.js');
+  // The 한국 고유 요인 line names the KOSPI's pull candidates (the cause model's one rule: weight × same-session return,
+  // the index's way, at least 5bp) and each one's dated item — the filing brief first; a market wrap that tags many
+  // symbols is not this name's news. The US session's pull is no bridge line (v60.71: it is a cause-model candidate).
+  const { datedItemFor } = await load('src/domain/market/day/korea-pull.js');
   const rows = [{ sym: '000660.KS', name: 'SK하이닉스', ret1d: 10.89, factorSessionDate: '2026-10-28' }, { sym: '005930.KS', name: '삼성전자', ret1d: 9, factorSessionDate: '2026-10-28' },
-    { sym: '373220.KS', name: 'LG에너지솔루션', ret1d: -2.3, factorSessionDate: '2026-10-28' }, { sym: '402340.KS', name: 'SK스퀘어', ret1d: 13, factorSessionDate: '2026-10-27' }];
-  const weights = [{ sym: '005930.KS', weightPct: 29.6 }, { sym: '000660.KS', weightPct: 22.7 }, { sym: '373220.KS', weightPct: 1.9 }, { sym: '402340.KS', weightPct: 2.5 }];
-  const leaders = indexContributors({ rows, weights, sessionDate: '2026-10-28', indexChange: 6.6 });
-  const closeMs = Date.parse('2026-10-28T15:30:00+09:00');
+    { sym: '373220.KS', name: 'LG에너지솔루션', ret1d: -2.3, factorSessionDate: '2026-10-28' }, { sym: '402340.KS', name: 'SK스퀘어', ret1d: 13, factorSessionDate: '2026-10-27' }, { sym: '035420.KS', name: 'NAVER', ret1d: 0.1, factorSessionDate: '2026-10-28' }];
+  const weightRow = (code, weightPct) => ({ code, weightPct });
+  const krWeights = { schemaVersion: 'kr-index-weights.v1', markets: { KOSPI: { rows: [weightRow('005930', 29.6), weightRow('000660', 22.7), weightRow('373220', 1.9), weightRow('402340', 2.5), weightRow('035420', 2)] } } };
   const wrap = { tickers: ['005930.KS', '000660.KS', 'NVDA', 'AAPL', 'MU', 'TSM'], datetime: '2026-10-28T01:00:00Z', summary: '삼성전자 SK하이닉스 미국 증시 브리핑' };
-  const sentence = contributorsSentence(leaders, { indexName: '코스피', sessionCloseMs: closeMs, briefs: [{ symbol: '000660.KS', period: '2026년 3분기', publishedAt: '2026-10-28T00:00:00+09:00' }], telegram: [wrap],
-    news: [{ title: 'Samsung Electronics shares jump on buyback', pubDate: '2026-10-28T02:00:00Z' }] });
-  const leaderLine = koreaLinks({ kospi: { change: 6.6, observedAt: '2026-10-28T06:35:00Z' }, kosdaq: { change: 3.7 }, nikkei: { change: 0.9, observedAt: '2026-10-28T06:30:00Z' } }, { krLeaders: sentence }).find((link) => link.id === 'local')?.text || '';
-  if (leaders?.items.map((item) => item.sym).join() !== '005930.KS,000660.KS' || !/SK하이닉스 \+10\.9%\(기여 \+2\.5%p, 10\/28 2026년 3분기 실적 발표\)/.test(leaderLine)
+  const attribution = { rows, krWeights, briefs: [{ symbol: '000660.KS', period: '2026년 3분기', publishedAt: '2026-10-28T00:00:00+09:00' }], telegram: [wrap],
+    news: [{ title: 'Samsung Electronics shares jump on buyback', pubDate: '2026-10-28T02:00:00Z' }] };
+  const kq = (instrumentId, value, changePct, observedAt) => ({ instrumentId, value, changePct, observedAt });
+  const bridge = buildSessionBridge({ nowMs: Date.parse('2026-10-28T09:00:00Z'), attribution, snapshot: { generatedAt: '2026-10-28T08:00:00Z', quotes: [kq('^KS11', 4000, 6.6, '2026-10-28T06:35:00Z'), kq('^KQ11', 900, 3.7, '2026-10-28T06:35:00Z')],
+    evidenceQuotes: [kq('^N225', 50000, 0.9, '2026-10-28T06:30:00Z'), kq('^IXIC', 23000, 0.8, '2026-10-27T21:00:00Z')] } });
+  const leaders = bridge.krLeaders;
+  const closeMs = Date.parse('2026-10-28T15:30:00+09:00');
+  const leaderLine = bridge.links.find((link) => link.id === 'local')?.text || '';
+  if (leaders?.candidates.map((item) => item.subject).join() !== '005930.KS,000660.KS' || leaders.candidates.some((item) => item.kind !== 'stock' || item.result !== 'attributed') || 'usLeaders' in bridge
+    || !/SK하이닉스 \+10\.9%\(기여 \+2\.5%p, 10\/28 2026년 3분기 실적 발표\)/.test(leaderLine)
     || !/삼성전자 \+9\.0%\(기여 \+2\.7%p, 10\/28 Samsung Electronics shares jump/.test(leaderLine) || /SK스퀘어/.test(leaderLine)
     || datedItemFor({ sym: '000660.KS', name: 'SK하이닉스' }, { sessionCloseMs: closeMs, telegram: [wrap] }) !== null
     || datedItemFor({ sym: 'GE', name: 'GE' }, { sessionCloseMs: closeMs, news: [{ title: 'GE shares rise', pubDate: '2026-10-28T02:00:00Z' }] }) !== null)
@@ -8784,10 +8793,9 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const { writeSectorHero } = await load('src/ui/pages/themes/sectors.js');
   const { createInspectorController } = await load('src/ui/pages/screener/inspector.js');
   const sectorDoc = createFakeDocument({ ids: ['rrg-rotation-read'] });
-  const sectorRows = [['A', 1.2], ['B', 0.8], ['C', 0.5], ['D', 0.3], ['E', 0.2], ['F', 0.1], ['G', -0.02]].map(([label, pct]) => ({ label, pct }));
-  writeSectorHero(sectorDoc, {}, sectorRows, '1개월');
+  writeSectorHero(sectorDoc, {}, { session: '2026-11-27', sectors: [{ label: 'A', cell: 'neither' }, { label: 'G', cell: null }] });
   const sectorRead = sectorDoc.getElementById('rrg-rotation-read').textContent;
-  if (!sectorRead.includes('7개 섹터') || sectorRead.includes('11개 섹터') || sectorRead.includes('약한 섹터')) fail(`v59.94 the sector sentence counts the sectors it read and does not call a sector printing 0.0% weak: ${sectorRead}`);
+  if (!sectorRead.includes('가격·추정 함께 약함 A') || sectorRead.includes('G') || sectorRead.includes('약한 섹터')) fail(`v60.71 the sector head names only the sectors the evidence table placed in a cell: ${sectorRead}`);
   const session = '2026-11-09';
   const row = { sym: 'AAA', name: 'A', ret3m: 10.0, ret1m: 1, factorSessionDate: session, screenStatus: 'passed', instrumentRef: { market: 'US', currency: 'USD' } };
   const spy = { sym: 'SPY', ret3m: 10.04, factorSessionDate: session, instrumentRef: { market: 'US', currency: 'USD' } };

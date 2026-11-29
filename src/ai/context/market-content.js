@@ -11,7 +11,8 @@ import { renderMarketGuideContext } from '../../domain/guide/market-guide.js';
 import { latestCompletedUsSession } from '../../domain/market/session/market-calendar.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { renderMacroCrossroadsContext } from '../../domain/market/regime/macro-crossroads.js';
-import { buildCrossAssetRelations, relationContextLines } from '../../domain/macro/cross-asset-breaks.js';
+import { buildCrossAssetRelations, relationContextLines, earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
+import { buildMacroChapters, macroVerdictLines } from '../../domain/macro/macro-chapters.js';
 import { renderThemePlaybookContext } from '../../domain/scenarios/theme-playbook-context.js';
 import { branchDecisionFrame, decisionFrameContext } from '../../domain/scenarios/decision-frame.js';
 import { conditionLabel, parseConditionValue } from '../../domain/screener/custom-conditions.js';
@@ -63,9 +64,14 @@ export function buildQuestionDomainContext({ ctxId, query = '', root = {}, readD
     try {
       // With the automated record (what changed since the last refreshes, how the latest releases scored).
       // The lead and alternative branches carry the decision frame (likelihood, payoff, cash, cost of being wrong, ground).
-      const model = marketInterpretation(root).crossroads;
+      const interpretation = marketInterpretation(root);
+      const model = interpretation.crossroads;
+      const earnings = earningsTiltOf(interpretation.indexEarnings);
       const crossroads = renderMacroCrossroadsContext(model, { state: root._aioScenarioState || null, frameText: (item) => decisionFrameContext(branchDecisionFrame(item, { cash: model?.cash })),
-        relationLines: relationContextLines(buildCrossAssetRelations(root._aioHistory)) });
+        // The rule verdicts the 금리와 환율 and 매크로 screens show: cross-asset relations and the chapters' judgements.
+        relationLines: [...relationContextLines(buildCrossAssetRelations(root._aioHistory, { macroHistory: root._aioMacroHistory || null, earnings })),
+          ...macroVerdictLines(buildMacroChapters({ macroHistory: root._aioMacroHistory || null, history: root._aioHistory, earnings,
+            axes: [...(interpretation.macroRead?.axes || []), ...(interpretation.regime?.axes || []).filter((axis) => axis.id === 'volatility')] }))] });
       if (crossroads) parts.push(crossroads);
     } catch (_) {}
   }

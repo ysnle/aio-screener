@@ -18,24 +18,10 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "MP-BOK",
-      "url": "https://www.bok.or.kr/eng/main/main.do",
-      "publisher": "Bank of Korea",
-      "title": "Bank of Korea",
-      "sourceTier": null
-    },
-    {
-      "sourceId": "MP-KRX",
-      "url": "https://global.krx.co.kr/main/main.jsp",
-      "publisher": "Korea Exchange",
-      "title": "Korea Exchange",
-      "sourceTier": null
-    },
-    {
-      "sourceId": "MP-SEC",
-      "url": "https://www.investor.gov/introduction-investing",
-      "publisher": "SEC Investor.gov",
-      "title": "Investing basics and disclosures",
+      "sourceId": "SRC-MOTIR-GRID-ACT",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view",
+      "publisher": "산업통상부",
+      "title": "국가기간 전력망 확충 특별법 제정안 국무회의 의결(2025)",
       "sourceTier": null
     },
     {
@@ -50,6 +36,20 @@
       "url": "https://open.krx.co.kr/contents/OPN/01/01030100/OPN01030100.jsp",
       "publisher": "Korea Exchange",
       "title": "Securities products introduction",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-DOE-DATACENTER-PUE-2019",
+      "url": "https://www.energy.gov/cmei/femp/cooling-water-efficiency-opportunities-federal-data-centers",
+      "publisher": "U.S. Department of Energy",
+      "title": "Cooling Water Efficiency Opportunities for Federal Data Centers",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-DOE-DATACENTER-DESIGN-2024",
+      "url": "https://www.energy.gov/cmei/femp/articles/best-practices-guide-energy-efficient-data-center-design",
+      "publisher": "U.S. Department of Energy",
+      "title": "Best Practices Guide for Energy-Efficient Data Center Design",
       "sourceTier": "PRIMARY_OFFICIAL"
     }
   ],
@@ -71,6 +71,24 @@
       "sourceTier": "PRIMARY_OFFICIAL",
       "directness": "DIRECT",
       "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-DOE-DATACENTER-PUE-2019",
+      "url": "https://www.energy.gov/cmei/femp/cooling-water-efficiency-opportunities-federal-data-centers",
+      "publisher": "U.S. Department of Energy",
+      "title": "Cooling Water Efficiency Opportunities for Federal Data Centers",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-DOE-DATACENTER-DESIGN-2024",
+      "url": "https://www.energy.gov/cmei/femp/articles/best-practices-guide-energy-efficient-data-center-design",
+      "publisher": "U.S. Department of Energy",
+      "title": "Best Practices Guide for Energy-Efficient Data Center Design",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
     }
   ],
   "rejectedSources": [],
@@ -85,8 +103,7 @@
     }
   ],
   "researchFactIds": [
-    "fact:sec:capex-depreciation",
-    "fact:krx:listed-products"
+    "fact:sec:capex-depreciation"
   ],
   "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
   "disagreement": "Not assessed until independent source comparison is complete.",

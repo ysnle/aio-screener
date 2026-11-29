@@ -18,10 +18,17 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "FND-GOOGLE-TRANSFORMER",
-      "url": "https://arxiv.org/abs/1706.03762",
-      "publisher": "Google Research / arXiv",
-      "title": "Attention Is All You Need",
+      "sourceId": "FND-VLLM-PAGEDATTENTION",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "publisher": "UC Berkeley / arXiv",
+      "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "sourceTier": null
+    },
+    {
+      "sourceId": "FND-LOST-IN-MIDDLE",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "publisher": "Stanford / arXiv",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
       "sourceTier": null
     },
     {

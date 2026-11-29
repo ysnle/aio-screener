@@ -49,6 +49,14 @@ export default async function run({ load, fail }) {
   ok(laborLadder(mhOf({ ...base, jobOpenings: monthly((i) => 7000 + i * 20) })).stage === 0, 'ladder: wage growth slowing while openings rise is before stage 1 (steps run in order)');
   ok(laborLadder(mhOf({ ...base, jobLayoffs: monthly((i) => 1500 + i * 15) })).stage === 5, 'ladder: JOLTS layoffs rising on the year is stage 5');
   ok(laborLadder(mhOf({})).state === 'unknown', 'ladder: no series, no stage');
+  // The ladder's 5단계 is the 성장 axis's burden leg: the 고용 chapter's stage and the axis it heads cannot part.
+  const { buildMacroRead } = await load('src/domain/macro/macro-read.js');
+  const payrolls = { unit: 'thousands', observations: months.map((date, i) => [date, 150000 + i * 150]) };
+  const unemployment = { unit: 'percent', observations: months.map((date) => [date, 4.1]) };
+  const growthOf = (extra) => buildMacroRead({ macroHistory: mhOf({ payrolls, unemployment, ...extra }) }).axes.find((axis) => axis.id === 'growth');
+  const surging = { ...base, jobLayoffs: monthly((i) => 1500 + i * 15) };
+  ok(growthOf(base).state === 'favorable' && growthOf(surging).state === 'burden' && laborLadder(mhOf(surging)).stage === 5, 'v60.71 JOLTS layoffs up on the year: ladder 5단계 and the 성장 axis 부담 together');
+  ok(/해고 급증/.test(growthOf(surging).evidence[0][1]), 'v60.71 the 성장 burden names 해고 급증 as its reason');
 
   const pair = (a, b) => ({ observations: [[months.at(-2), a], [months.at(-1), b]] });
   const split = unemploymentSplit(mhOf({ unemployed: pair(7000, 7300), laborForce: pair(170000, 171500), unemployment: pair(4.1, 4.3), reentrants: pair(1500, 1600) }));
@@ -89,7 +97,22 @@ export default async function run({ load, fail }) {
   const { buildLiquidityGrowthGroups } = await load('src/domain/macro/liquidity-growth.js');
   const mh = mhOf({ sofr: obs(days, () => 3.95), reverseRepo: obs(days, () => 0.4, 'usd-billions'), fedBalanceSheet: obs(weeks, () => 6.7e6, 'usd-millions'), treasuryAccount: obs(weeks, () => 9e5, 'usd-millions') });
   const chapter = buildMacroChapters({ macroHistory: mh }).chapters.find((row) => row.id === 'plumbing');
-  ok(chapter?.verdicts?.[0]?.label === '확인 불가' && !buildLiquidityGrowthGroups(mh).some((group) => group.id === 'liquidity'), 'structure: 자금 배관 chapter with a verdict replaces the liquidity card group');
+  ok(chapter && !chapter.verdicts.some((item) => item.id === 'plumbing') && chapter.detail.some(([label]) => label === 'SOFR − IORB 판정') && !buildLiquidityGrowthGroups(mh).some((group) => group.id === 'liquidity'), 'structure: 자금 배관 chapter with a verdict replaces the liquidity card group');
+  ok(chapter.tanks?.map((tank) => tank.id).join() === 'reserves,tga,rrp' && chapter.tanks[0].text === '수집 대기' && chapter.tanks[2].low === true, 'v60.71 자금 배관 draws the three tanks; reserves unpublished wait, a reverse repo under the risk-week line is the empty buffer');
+  // One factor, one chapter: the head is the axis row, the chapters run risk → hold → direction, the release cards belong to a chapter.
+  const axisRows = [{ id: 'credit', title: '신용', state: 'neutral', stateLabel: '중립' }, { id: 'growth', title: '성장', state: 'favorable', stateLabel: '양호' }, { id: 'policy', title: '통화정책', state: 'neutral', stateLabel: '중립' }];
+  const { CHAPTER_GROUPS, CHAPTER_INDICATORS, macroVerdictLines } = await load('src/domain/macro/macro-chapters.js');
+  const order = CHAPTER_GROUPS.flatMap((group) => group.chapters);
+  ok(order.slice(0, 3).join() === 'credit,plumbing,volatility' && order.indexOf('labor') < order.indexOf('inflation'), 'v60.71 chapters follow the question: risk (credit, plumbing, volatility), then hold, then direction');
+  const headed = buildMacroChapters({ macroHistory: mh, axes: axisRows });
+  ok(headed.chapters.every((row) => (row.heads || []).every((axis) => axisRows.includes(axis))) && headed.chapters.map((row) => row.id).join() === order.filter((id) => headed.chapters.some((row) => row.id === id)).join(), 'v60.71 every head is the axis row itself, chapters in question order');
+  const allIds = Object.values(CHAPTER_INDICATORS).flat();
+  ok(new Set(allIds).size === allIds.length, 'v60.71 each release card belongs to one chapter');
+  ok(macroVerdictLines({ chapters: [{ title: '고용 — 둔화 단계', heads: [axisRows[1]], verdicts: [{ name: '노동', label: '1단계 전' }], now: 'x' }] })[0].includes('성장 양호 · 근거 노동 1단계 전'), 'v60.71 the AI line carries the head axis and the bridge words');
+  // The contagion stage is the one CCC reading in the credit sentence.
+  const { creditReading } = await load('src/domain/briefing/credit-reading.js');
+  const calm = { state: 'neutral', hyBp: 300, hy5: 0, hy20: 5, cause: {}, lowerRated: true };
+  ok(!/CCC/.test(creditReading(calm)) && creditReading(calm, { reach: { state: 'selective', label: '선별' } }).endsWith('등급별 번짐: 선별.'), 'v60.71 the CCC tail and 60-observation sentences are gone; the contagion stage speaks');
   const { BRANCH_NOTES } = await load('src/domain/market/regime/macro-crossroads.js');
   ok(!BRANCH_NOTES.slowdown.checks.some((text) => /노동 둔화 단계|재진입자/.test(text)), 'structure: the ladder is a rule, not a scenario reference note');
 

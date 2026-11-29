@@ -16,7 +16,7 @@ import { levelText, signedText } from '../../domain/shared/number.js';
 import { installStockChart, showChartSubject } from '../components/stock-chart.js';
 import { createChartCards } from '../components/market-candles.js';
 import { el } from '../components/dom.js';
-import { renderIndexStandings, renderReboundTrack } from '../components/market-story.js';
+import { renderIndexStandings, renderReboundLink } from '../components/market-story.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { historyWaitText, renderDataState } from '../components/data-state.js';
 import { MARKET_DAY } from '../../data/artifact-registry.js';
@@ -127,14 +127,14 @@ function render(documentRef, root, store, page, cards, stockCards, basis) {
   // The index grid dates itself (basisOf) and reports the date to the header before the stock parts read it. The Nasdaq
   // card's leader check reads the screener's breakout count of its session.
   cards.update(history, null, { leaders: buildSetupBoard(screened.universe).breakouts });
-  // Under the index cards, the rebound since its low (hidden without one), then this fall among each index's past falls
-  // (the long-run tables; hidden without them).
+  // Under the index cards, one line for the rebound 시장 상태 tracks (hidden without one), then this fall among each
+  // index's past falls (the long-run tables; hidden without them).
   if (grid) {
     let standings = documentRef.getElementById('charts-fall-standings');
     if (!standings) { standings = el(documentRef, 'div', null, 'charts-standings'); standings.id = 'charts-fall-standings'; standings.hidden = true; grid.after(standings); }
     let track = documentRef.getElementById('charts-rebound-track');
     if (!track) { track = el(documentRef, 'div', null, 'charts-rebound'); track.id = 'charts-rebound-track'; track.hidden = true; grid.after(track); }
-    renderReboundTrack({ documentRef, root, host: track });
+    renderReboundLink({ documentRef, root, host: track });
     renderIndexStandings({ documentRef, root, host: standings });
   }
   const asOf = basis();

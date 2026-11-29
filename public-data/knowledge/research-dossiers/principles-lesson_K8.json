@@ -18,17 +18,10 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "MP-OECD-IND",
-      "url": "https://www.oecd.org/industry/",
+      "sourceId": "SRC-OECD-SUPPLY-CHAIN-2025",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/oecd-supply-chain-resilience-review_9930d256/94e3a8ea-en.pdf",
       "publisher": "OECD",
-      "title": "Industry and business",
-      "sourceTier": null
-    },
-    {
-      "sourceId": "MP-SEC",
-      "url": "https://www.investor.gov/introduction-investing",
-      "publisher": "SEC Investor.gov",
-      "title": "Investing basics and disclosures",
+      "title": "OECD Supply Chain Resilience Review (2025)",
       "sourceTier": null
     },
     {
@@ -94,8 +87,11 @@
       "requiredAction": "independent direct source required"
     }
   ],
-  "researchFactIds": [],
-  "consensus": "Seed sources were directly inspected for topic relevance; claim-level consensus remains open.",
+  "researchFactIds": [
+    "fact:sia:semiconductor-value-chain",
+    "fact:nist:supply-chain-risk"
+  ],
+  "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
   "disagreement": "Not assessed until independent source comparison is complete.",
   "invalidation": "Do not promote current, quantitative, company or product claims without claim-specific direct evidence and an asOf boundary.",
   "currentnessBoundary": "Reference-only. Time-varying values must come from data-refresh or an asOf/freshness-aware evidence artifact.",
@@ -104,9 +100,9 @@
   "q3DisconfirmingVariable": "The dossier must name the observed variable, assumption or boundary that would falsify the interpretation.",
   "q4StructuralMechanism": "Trace 병목과 single point of failure through inputs, constraints, outputs and measurable consequences before applying a market interpretation.",
   "q5AdjacentImpact": "Only retain adjacent effects that have a source-backed mechanism; do not infer a company or market outcome from topic proximity.",
-  "status": "RESEARCH_IN_PROGRESS",
+  "status": "RESEARCHED",
   "completion": {
-    "evidenceAttached": false,
+    "evidenceAttached": true,
     "sourceProfileComplete": true,
     "semanticReview": "REQUIRED",
     "userValidation": "NOT_CONDUCTED"

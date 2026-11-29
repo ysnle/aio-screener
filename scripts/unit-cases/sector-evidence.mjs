@@ -18,7 +18,7 @@ export default async function run({ load, fail }) {
   const etfs = [['SPY', -5], ['XLK', -12], ['XLRE', 1]].map(([sym, ret1m]) => ({ sym, ret1m, factorSessionDate: session }));
   const weights = { rows: [...tech.map((row) => [row.sym, 'Information Technology', 1]), ...estate.map((row) => [row.sym, 'Real Estate', 1])] };
   const rows = [...tech, ...estate, ...etfs];
-  const out = buildSectorEvidence({ weights, rows, session, quadrants: { XLK: 'Lagging' }, revisions: [{ sector: 'Information Technology', up: 80, down: 20, revision: 0.6 }] });
+  const out = buildSectorEvidence({ weights, rows, session, quadrants: { XLK: 'Lagging' }, revisions: [{ sector: 'Information Technology', up: 80, down: 20, count: { up: 7, down: 1, flat: 3, measured: 11, dir: 'up' } }] });
   const xlk = out.sectors.find((row) => row.symbol === 'XLK');
   const xlre = out.sectors.find((row) => row.symbol === 'XLRE');
 
@@ -35,10 +35,28 @@ export default async function run({ load, fail }) {
 
   // Price × estimates: XLK behind SPY by 7%p with estimates raised → 추정만 강함; XLRE ahead with no sector revision row
   // (below the member floor) gets no cell — an absent revision is not a cut.
-  if (xlk.priceSide !== 'behind' || xlk.revision?.tilt !== 'up' || xlk.cell !== 'estimates' || xlk.quadrant !== 'Lagging') fail(`price × estimates cell: ${JSON.stringify(xlk)}`);
+  if (xlk.priceSide !== 'behind' || xlk.revision?.dir !== 'up' || xlk.cell !== 'estimates' || xlk.quadrant !== 'Lagging') fail(`price × estimates cell: ${JSON.stringify(xlk)}`);
   if (xlre.priceSide !== 'ahead' || xlre.revision !== null || xlre.cell !== null) fail(`no revision row, no cell: ${JSON.stringify(xlre)}`);
   if (priceEstimateCell('ahead', 'even') !== 'price' || priceEstimateCell('behind', 'down') !== 'neither' || priceEstimateCell('inline', 'up') !== null) fail('a stalled estimate sits on the not-raised side; a move with the index has no cell');
   if (priceSideOf(4) !== 'inline' || priceSideOf(4.5) !== 'ahead' || priceSideOf(null) !== null) fail('the price side uses the shared 1-month relative band');
+
+  // The same function per theme: a theme's US members are the population (Korean listings out), its price side is the
+  // members' 1-month median against SPY, its estimates side the members counted (group-revisions.js).
+  const { buildThemeEvidence, evidenceHead, themeEvidenceFactLine } = await load('src/domain/themes/sector-evidence.js');
+  const est = (up4w, down4w) => ({ asOf: '2026-11-26T00:00:00Z', fwd: { eps: 5, up4w, down4w }, trailing: { eps: 4 } });
+  const consensus = { rows: Object.fromEntries(tech.map((row, i) => [row.sym, i < 9 ? est(3, 0) : est(0, 0)])) };
+  const memberRows = tech.map((row) => ({ ...row, factorSessionDate: session, ret1m: -15 }));
+  const themes = [{ id: 'chips', nameKr: '반도체', subThemes: [{ name: 'a', tickers: tech.slice(0, 6).map((row) => row.sym) }, { name: 'b', tickers: [...tech.slice(6).map((row) => row.sym), '005930.KS'] }] },
+    { id: 'thin', nameKr: '소형', subThemes: [{ name: 'c', tickers: ['R0', 'R1'] }] }];
+  const themeOut = buildThemeEvidence({ themes, rows: [...memberRows, ...estate, ...etfs], session, consensus, now: Date.parse('2026-11-28T00:00:00Z') });
+  const chips = themeOut.themes.find((row) => row.id === 'chips');
+  const thin = themeOut.themes.find((row) => row.id === 'thin');
+  if (chips?.listed !== 12 || chips.ret1m !== -15 || chips.rel1m !== -10 || chips.priceSide !== 'behind' || chips.revision?.dir !== 'up' || chips.revision.up !== 9 || chips.cell !== 'estimates') fail(`v60.71 a theme row is the sector function on its US members: ${JSON.stringify(chips)}`);
+  if (thin?.rel1m !== null || thin.cell !== null || thin.sma.pctSma50.share !== null) fail(`v60.71 a theme under the ten-member floor has no price side and no shares: ${JSON.stringify(thin)}`);
+  const head = evidenceHead([{ label: '반도체', cell: 'estimates' }, { label: '금융', cell: 'both' }, { label: '에너지', cell: 'neither' }, { label: '통신', cell: null }]);
+  if (head !== '같은 쪽 — 가격·추정 함께 강함 금융, 가격·추정 함께 약함 에너지 · 엇갈림 — 추정만 강함 반도체') fail(`v60.71 the head names where price and estimates agree and where they split: ${head}`);
+  if (evidenceHead([{ label: '통신', cell: null }]) !== '') fail('v60.71 no cell, no head');
+  if (!themeEvidenceFactLine(themeOut).startsWith('테마 근거') || !themeEvidenceFactLine(themeOut).includes('추정만 강함 — 반도체')) fail(`v60.71 the theme cells reach the AI as one fact line: ${themeEvidenceFactLine(themeOut)}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

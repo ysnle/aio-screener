@@ -18,17 +18,17 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
-      "sourceId": "PS-06",
-      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
-      "publisher": "Microsoft / SEC EDGAR",
-      "title": "2026 Q3 Form 10-Q",
+      "sourceId": "FND-FED-G17",
+      "url": "https://www.federalreserve.gov/releases/g17/about.htm",
+      "publisher": "Federal Reserve Board",
+      "title": "Industrial Production and Capacity Utilization (G.17): about",
       "sourceTier": null
     },
     {
-      "sourceId": "PS-07",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/meta-20260331.htm",
-      "publisher": "Meta / SEC EDGAR",
-      "title": "2026 Q1 Form 10-Q",
+      "sourceId": "FND-MICRON-10K-FY2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "publisher": "Micron",
+      "title": "Form 10-K for fiscal year 2026",
       "sourceTier": null
     },
     {
@@ -57,6 +57,20 @@
       "url": "https://www.energy.gov/cmei/femp/articles/best-practices-guide-energy-efficient-data-center-design",
       "publisher": "U.S. Department of Energy",
       "title": "Best Practices Guide for Energy-Efficient Data Center Design",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-SEC-FINANCIAL-STATEMENTS-2024",
+      "url": "https://www.sec.gov/newsroom/press-releases/2024-120",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "title": "SEC educational resources about income statements and balance sheets",
+      "sourceTier": "PRIMARY_OFFICIAL"
+    },
+    {
+      "sourceId": "WEB-SEC-INVESTOR-10K-2020",
+      "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
+      "publisher": "SEC Investor.gov",
+      "title": "How to Read a 10-K",
       "sourceTier": "PRIMARY_OFFICIAL"
     }
   ],
@@ -96,6 +110,24 @@
       "sourceTier": "PRIMARY_OFFICIAL",
       "directness": "DIRECT",
       "selectionReason": "dated fact attached to the structured lesson article; directness remains limited to the stated scope"
+    },
+    {
+      "sourceId": "WEB-SEC-FINANCIAL-STATEMENTS-2024",
+      "url": "https://www.sec.gov/newsroom/press-releases/2024-120",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "title": "SEC educational resources about income statements and balance sheets",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
+    },
+    {
+      "sourceId": "WEB-SEC-INVESTOR-10K-2020",
+      "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
+      "publisher": "SEC Investor.gov",
+      "title": "How to Read a 10-K",
+      "sourceTier": "PRIMARY_OFFICIAL",
+      "directness": "DIRECT",
+      "selectionReason": "matched to the content unit topic; claim-specific use remains subject to semantic review"
     }
   ],
   "rejectedSources": [],

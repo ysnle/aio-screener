@@ -68,20 +68,12 @@
       "checks": "국채 금리와 정부 조달"
     },
     {
-      "id": "MP-CBO",
-      "publisher": "Congressional Budget Office",
-      "title": "Budget and fiscal policy",
-      "url": "https://www.cbo.gov/topics/budget",
-      "label": "미 의회예산처 재정 자료",
-      "checks": "재정수지와 국가부채 전망"
-    },
-    {
       "id": "MP-SEC",
       "publisher": "SEC Investor.gov",
       "title": "Investing basics and disclosures",
       "url": "https://www.investor.gov/introduction-investing",
-      "label": "SEC 투자자 기초 자료",
-      "checks": "주식·채권·공시의 기본 개념"
+      "label": "SEC 투자 입문",
+      "checks": "저축과 투자의 차이, 복리, 위험과 분산"
     },
     {
       "id": "MP-IMF",
@@ -92,18 +84,10 @@
       "checks": "환율·국가부채·국제 자본 흐름의 개념"
     },
     {
-      "id": "MP-OECD-IND",
-      "publisher": "OECD",
-      "title": "Industry and business",
-      "url": "https://www.oecd.org/industry/",
-      "label": "OECD 산업 자료",
-      "checks": "산업 구조와 기업 활동 통계"
-    },
-    {
       "id": "MP-DOE",
       "publisher": "U.S. Department of Energy",
       "title": "Grid modernization",
-      "url": "https://www.energy.gov/oe/activities/technology-development/grid-modernization-and-smart-grid",
+      "url": "https://www.energy.gov/oe/grid-modernization-and-smart-grid",
       "label": "미 에너지부 전력망 현대화",
       "checks": "송배전망 투자와 전력망 구조"
     },
@@ -114,14 +98,6 @@
       "url": "https://www.iea.org/reports/electricity-2025",
       "label": "IEA 전력 보고서",
       "checks": "전력 수요·공급 전망과 데이터센터 전력"
-    },
-    {
-      "id": "MP-NIST",
-      "publisher": "NIST",
-      "title": "Artificial intelligence",
-      "url": "https://www.nist.gov/ai",
-      "label": "NIST 인공지능 자료",
-      "checks": "AI 시스템의 정의와 평가 기준"
     },
     {
       "id": "MP-BOK",
@@ -160,7 +136,7 @@
       "publisher": "Tesla",
       "title": "AI and robotics overview",
       "url": "https://www.tesla.com/AI",
-      "label": "테슬라 AI·로봇 소개",
+      "label": "테슬라 로봇·자율주행 소개",
       "checks": "회사가 밝힌 로봇·자율주행 개발 방향"
     },
     {
@@ -199,7 +175,7 @@
       "id": "SRC-DOE-DATACENTER",
       "publisher": "U.S. Department of Energy",
       "title": "Data center energy efficiency",
-      "url": "https://www.energy.gov/eere/buildings/data-centers-and-servers",
+      "url": "https://www.energy.gov/cmei/buildings/data-centers-and-servers",
       "label": "미 에너지부 데이터센터 효율",
       "checks": "데이터센터 전력 효율과 냉각"
     },
@@ -231,7 +207,7 @@
       "id": "SRC-NHTSA-AV",
       "publisher": "NHTSA",
       "title": "Automated vehicles for safety",
-      "url": "https://www.nhtsa.gov/vehicle-safety/automated-vehicles-safety",
+      "url": "https://www.nhtsa.gov/vehicle-safety/automated-vehicle-safety",
       "label": "미 도로교통안전국 자율주행 자료",
       "checks": "자율주행 단계와 안전 규제"
     },
@@ -239,7 +215,7 @@
       "id": "SRC-DOD-BUDGET",
       "publisher": "U.S. Department of Defense (Comptroller)",
       "title": "Budget materials",
-      "url": "https://comptroller.defense.gov/Budget-Materials/",
+      "url": "https://comptroller.war.gov/Budget-Materials/",
       "label": "미 국방부 예산 자료",
       "checks": "국방 예산 항목과 조달 규모"
     },
@@ -263,7 +239,7 @@
       "id": "SRC-FDA-DEVICE",
       "publisher": "U.S. FDA",
       "title": "Device approvals, denials and clearances",
-      "url": "https://www.fda.gov/medical-devices/products-and-medical-procedures/device-approvals-denials-and-clearances",
+      "url": "https://www.fda.gov/medical-devices/products-and-medical-procedures/device-approvals-and-clearances",
       "label": "FDA 의료기기 허가",
       "checks": "의료기기 승인·허가 경로"
     },
@@ -271,7 +247,7 @@
       "id": "SRC-BIS-BASEL3",
       "publisher": "Bank for International Settlements",
       "title": "Basel III",
-      "url": "https://www.bis.org/bcbs/basel3.htm",
+      "url": "https://www.bis.org/committees/bcbs/standards",
       "label": "바젤 III 자본 규제",
       "checks": "은행 자본·유동성 규제"
     },
@@ -332,18 +308,10 @@
       "checks": "옵션 매수자·매도자의 위험"
     },
     {
-      "id": "SRC-FCC",
-      "publisher": "Federal Communications Commission",
-      "title": "Communications policy and data",
-      "url": "https://www.fcc.gov/",
-      "label": "미 연방통신위원회",
-      "checks": "통신 정책과 주파수 자료"
-    },
-    {
       "id": "SRC-USDA-WASDE",
       "publisher": "U.S. Department of Agriculture",
       "title": "World Agricultural Supply and Demand Estimates",
-      "url": "https://www.usda.gov/oce/commodity/wasde",
+      "url": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report",
       "label": "미 농무부 세계 수급 전망(WASDE)",
       "checks": "곡물 생산·재고 전망"
     },
@@ -391,7 +359,7 @@
       "id": "SRC-BIS-BULL90",
       "publisher": "Bank for International Settlements",
       "title": "BIS Bulletin No 90: the market turbulence and carry trade unwind of August 2024",
-      "url": "https://www.bis.org/publ/bisbull90.htm",
+      "url": "https://www.bis.org/publications/bulletin-90-market-turbulence-and-carry-trade-unwind-august-2024",
       "label": "BIS 회보 90호: 2024년 8월 시장 급변과 캐리 청산",
       "checks": "엔 캐리 청산의 경과"
     },
@@ -410,6 +378,430 @@
       "url": "https://www.nts.go.kr/",
       "label": "국세청",
       "checks": "주식 양도소득세 신고 안내"
+    },
+    {
+      "id": "SRC-STLFED-OPPORTUNITY-COST",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Real-Life Examples of Opportunity Cost",
+      "url": "https://www.stlouisfed.org/open-vault/2020/january/real-life-examples-opportunity-cost/",
+      "label": "세인트루이스 연준: 희소성과 기회비용",
+      "checks": "한정된 자원이 선택을 강제하고 포기한 차선이 비용이 되는 원리"
+    },
+    {
+      "id": "SRC-IMF-B2B-CAPITALISM",
+      "publisher": "IMF",
+      "title": "Back to Basics: What Is Capitalism?",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/capitalism",
+      "label": "IMF 기초: 자본주의란",
+      "checks": "사유재산·가격·이윤 동기와 자원 배분"
+    },
+    {
+      "id": "SRC-STLFED-CIRCULAR-FLOW",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Examining the Lump of Labor Fallacy Using a Simple Economic Model",
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2020/11/02/examining-the-lump-of-labor-fallacy-using-a-simple-economic-model",
+      "label": "세인트루이스 연준: 경제 순환 모형",
+      "checks": "가계와 기업 사이의 지출·소득 순환"
+    },
+    {
+      "id": "SRC-STLFED-MONEY-FUNCTIONS",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Here’s What Makes Money, Money",
+      "url": "https://www.stlouisfed.org/open-vault/2021/december/what-is-money",
+      "label": "세인트루이스 연준: 돈의 세 기능",
+      "checks": "교환의 매개·가치 척도·가치 저장"
+    },
+    {
+      "id": "SRC-IMF-B2B-INFLATION",
+      "publisher": "IMF",
+      "title": "Back to Basics: Inflation",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/inflation",
+      "label": "IMF 기초: 인플레이션",
+      "checks": "물가 상승의 정의와 수요·비용·기대 요인, 디플레이션"
+    },
+    {
+      "id": "SRC-FEDED-COMPOUND",
+      "publisher": "Federal Reserve Education",
+      "title": "Growing Money: Compound Interest",
+      "url": "https://www.federalreserveeducation.org/teaching-resources/personal-finance/investing/growing-money-compound-interest",
+      "label": "연준 교육: 복리",
+      "checks": "이자에 이자가 붙는 구조와 시간의 효과"
+    },
+    {
+      "id": "SRC-FEDED-CREDIT",
+      "publisher": "Federal Reserve Education",
+      "title": "Keys to Financial Success: What Is Credit?",
+      "url": "https://www.federalreserveeducation.org/resources/lessons/lesson--keys-6-2-what-is-credit.pdf",
+      "label": "연준 교육: 신용이란",
+      "checks": "신용의 정의와 이자"
+    },
+    {
+      "id": "SRC-IMF-B2B-BANKS",
+      "publisher": "IMF",
+      "title": "Back to Basics: Banks",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/banks",
+      "label": "IMF 기초: 은행의 역할",
+      "checks": "예금과 대출의 만기 변환, 결제, 유동성·신용 위험과 자본"
+    },
+    {
+      "id": "SRC-STLFED-LEVERAGE",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Economic Hangover: Recovery Is Likely To Be Prolonged, Painful",
+      "url": "https://www.stlouisfed.org/publications/regional-economist/april-2010/economic-hangover--recovery-is-likely-to-be-prolonged-painful",
+      "label": "세인트루이스 연준: 부채와 손익 확대",
+      "checks": "빚이 이익과 손실을 함께 키우는 효과"
+    },
+    {
+      "id": "SRC-FED-STEIN-FIRESALES",
+      "publisher": "Federal Reserve Board",
+      "title": "The Fire-Sales Problem and Securities Financing Transactions (Governor Stein, 2013)",
+      "url": "https://www.federalreserve.gov/newsevents/speech/stein20131004a.htm",
+      "label": "연준 스타인 이사 연설: 투매 문제",
+      "checks": "담보 가치 하락과 강제 매각, 신용 경색"
+    },
+    {
+      "id": "SRC-STLFED-TIME-VALUE",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Baseball’s $700 Million Bet on the Time Value of Money",
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2024/oct/baseball-700-million-bet-on-time-value-of-money",
+      "label": "세인트루이스 연준: 돈의 시간 가치",
+      "checks": "현재가치 계산과 할인율"
+    },
+    {
+      "id": "SRC-STLFED-REAL-RATE",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Adjusting for Inflation",
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2023/01/03/adjusting-for-inflation",
+      "label": "세인트루이스 연준: 물가 조정",
+      "checks": "실질금리 = 명목금리 − 기대 인플레이션"
+    },
+    {
+      "id": "SRC-STLFED-BOND-PRICE",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Why Do Bond Prices and Interest Rates Move in Opposite Directions?",
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2023/11/03/why-do-bond-prices-and-interest-rates-move-in-opposite-directions",
+      "label": "세인트루이스 연준: 채권 가격과 금리",
+      "checks": "채권 가격과 금리가 반대로 움직이는 이유"
+    },
+    {
+      "id": "SRC-STLFED-YIELD-CURVE",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Yielding Clues about Recessions: The Yield Curve as a Forecasting Tool (1997)",
+      "url": "https://www.stlouisfed.org/publications/regional-economist/october-1997/yielding-clues-about-recessions-the-yield-curve-as-a-forecasting-tool",
+      "label": "세인트루이스 연준: 수익률 곡선(1997)",
+      "checks": "장기 금리 = 예상 단기 금리 평균 + 기간 프리미엄"
+    },
+    {
+      "id": "SRC-FED-POWELL-TREASURY",
+      "publisher": "Federal Reserve Board",
+      "title": "Structure and Liquidity in Treasury Markets (Governor Powell, 2015)",
+      "url": "https://www.federalreserve.gov/newsevents/speech/powell20150803a.htm",
+      "label": "연준 파월 이사 연설: 국채 시장(2015)",
+      "checks": "국채 시장의 구조와 유동성"
+    },
+    {
+      "id": "SRC-FED-EBP",
+      "publisher": "Federal Reserve Board",
+      "title": "FEDS Notes: Recession Risk and the Excess Bond Premium (2016)",
+      "url": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/recession-risk-and-the-excess-bond-premium-20160408.html",
+      "label": "연준 노트: 초과 채권 프리미엄(2016)",
+      "checks": "신용 스프레드의 구성"
+    },
+    {
+      "id": "SRC-FED-DOLLAR-ROLE",
+      "publisher": "Federal Reserve Board",
+      "title": "FEDS Notes: The International Role of the U.S. Dollar (2021)",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-international-role-of-the-u-s-dollar-20211006.html",
+      "label": "연준 노트: 달러의 국제적 역할(2021)",
+      "checks": "준비자산·무역 결제·국제 은행 채권·외화 부채에서 달러 비중"
+    },
+    {
+      "id": "SRC-IMF-B2B-REAL-FX",
+      "publisher": "IMF",
+      "title": "Back to Basics: Real Exchange Rates",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/real-exchange-rates",
+      "label": "IMF 기초: 실질 환율",
+      "checks": "명목·실질 환율의 정의"
+    },
+    {
+      "id": "SRC-TREASURY-FINANCE-GUIDE",
+      "publisher": "U.S. Treasury Fiscal Data",
+      "title": "America’s Finance Guide",
+      "url": "https://fiscaldata.treasury.gov/americas-finance-guide/",
+      "label": "미 재무부 연방 재정 안내",
+      "checks": "세입·지출·적자·국가부채"
+    },
+    {
+      "id": "SRC-IMF-B2B-FISCAL",
+      "publisher": "IMF",
+      "title": "Back to Basics: Fiscal Policy",
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/fiscal-policy",
+      "label": "IMF 기초: 재정정책",
+      "checks": "재정 승수가 누출·통화 여건·경기 여력에 따라 달라지는 이유"
+    },
+    {
+      "id": "SRC-IMF-DEBT-GROWTH",
+      "publisher": "IMF",
+      "title": "The Fiscal and Financial Risks of a High-Debt, Slow-Growth World (2024)",
+      "url": "https://www.imf.org/en/blogs/articles/2024/03/28/the-fiscal-and-financial-risks-of-a-high-debt-slow-growth-world",
+      "label": "IMF: 고부채·저성장의 재정 위험(2024)",
+      "checks": "부채 지속 가능성의 조건"
+    },
+    {
+      "id": "SRC-IMF-FRAGMENTATION",
+      "publisher": "IMF",
+      "title": "Cold War II? Preserving Economic Cooperation Amid Geoeconomic Fragmentation (2023)",
+      "url": "https://www.imf.org/en/news/articles/2023/12/11/sp121123-cold-war-ii-preserving-economic-cooperation-amid-geoeconomic-fragmentation",
+      "label": "IMF 연설: 지경학적 분절(2023)",
+      "checks": "무역 제한·공급망 재편·기술 규제·직접투자 이동"
+    },
+    {
+      "id": "SRC-SEC-STOCKS",
+      "publisher": "SEC Investor.gov",
+      "title": "Stocks - FAQs",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+      "label": "SEC 주식 기초 문답",
+      "checks": "주식의 소유권·배당·의결권·청산 순위"
+    },
+    {
+      "id": "SRC-SEC-STARTUP-SECURITIES",
+      "publisher": "U.S. SEC",
+      "title": "Common Startup Securities",
+      "url": "https://www.sec.gov/resources-small-businesses/capital-raising-building-blocks/common-startup-securities",
+      "label": "SEC 초기 기업 증권 종류",
+      "checks": "부채·주식·전환 증권의 종류"
+    },
+    {
+      "id": "SRC-SEC-IPO-BULLETIN",
+      "publisher": "SEC Investor.gov",
+      "title": "Investor Bulletin: Investing in an IPO",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-17",
+      "label": "SEC 공모주 투자 안내",
+      "checks": "신주 발행 대금은 회사로, 구주 매출 대금은 기존 주주로 가는 구분"
+    },
+    {
+      "id": "SRC-FED-RETURN-DECOMP",
+      "publisher": "Federal Reserve Board",
+      "title": "FEDS: A Stock Return Decomposition Using Observables",
+      "url": "https://www.federalreserve.gov/econres/feds/a-stock-return-decomposition-using-observables.htm",
+      "label": "연준 연구: 주가 수익 분해",
+      "checks": "기대 배당·실질금리·위험 프리미엄의 기여"
+    },
+    {
+      "id": "SRC-SEC-INDEX-FUNDS",
+      "publisher": "SEC Investor.gov",
+      "title": "Index Funds",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4",
+      "label": "SEC 인덱스 펀드 안내",
+      "checks": "지수 추종 펀드의 구조와 비용"
+    },
+    {
+      "id": "SRC-SEC-ORDER-TYPES",
+      "publisher": "SEC Investor.gov",
+      "title": "Types of Orders",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders",
+      "label": "SEC 주문 유형 안내",
+      "checks": "시장가·지정가 주문의 체결 방식"
+    },
+    {
+      "id": "SRC-FED-POLICY-SURPRISE",
+      "publisher": "Federal Reserve Board",
+      "title": "FEDS: What Explains the Stock Market’s Reaction to Federal Reserve Policy?",
+      "url": "https://www.federalreserve.gov/econres/feds/what-explains-the-stock-market39s-reaction-to-federal-reserve-policy.htm",
+      "label": "연준 연구: 정책 서프라이즈와 주가",
+      "checks": "예상 밖 정책 변화에 대한 주가 반응"
+    },
+    {
+      "id": "SRC-NOBEL-2013",
+      "publisher": "The Nobel Prize",
+      "title": "Prize in Economic Sciences 2013: popular information",
+      "url": "https://www.nobelprize.org/prizes/economic-sciences/2013/popular-information/",
+      "label": "2013년 노벨 경제학상 해설",
+      "checks": "가격이 뉴스에 빠르게 반응하는 정도, 장기 예측 가능성, 차익거래의 한계"
+    },
+    {
+      "id": "SRC-NBER-CYCLE",
+      "publisher": "National Bureau of Economic Research",
+      "title": "Business Cycle Dating",
+      "url": "https://www.nber.org/research/business-cycle-dating",
+      "label": "NBER 경기순환 판정",
+      "checks": "경기 정점·저점의 판정 기준"
+    },
+    {
+      "id": "SRC-BIS-AR2014-CYCLE",
+      "publisher": "Bank for International Settlements",
+      "title": "84th Annual Report, chapter IV: Debt and the financial cycle",
+      "url": "https://www.bis.org/publ/arpdf/ar2014e4.htm",
+      "label": "BIS 연차보고서(2014): 부채와 금융 순환",
+      "checks": "신용이 자산 가격과 담보를 올리고 다시 신용을 늘리는 순환과 그 반전"
+    },
+    {
+      "id": "SRC-BOSFED-NETWORKS",
+      "publisher": "Federal Reserve Bank of Boston",
+      "title": "Monetary Policy through Production Networks: Evidence from the Stock Market",
+      "url": "https://www.bostonfed.org/publications/research-department-working-paper/2017/monetary-policy-through-production-networks-evidence-from-the-stock-market.aspx",
+      "label": "보스턴 연준 연구: 생산망과 주가",
+      "checks": "산업별로 다른 통화정책 충격 반응"
+    },
+    {
+      "id": "SRC-IMF-STOCK-BOND",
+      "publisher": "IMF",
+      "title": "Stock-Bond Diversification Offers Less Protection From Market Selloffs (2026)",
+      "url": "https://www.imf.org/en/blogs/articles/2026/02/18/stock-bond-diversification-offers-less-protection-from-market-selloffs",
+      "label": "IMF: 주식·채권 분산 효과 약화(2026)",
+      "checks": "2020년 이후 주식과 채권이 함께 떨어진 구간과 인플레이션 충격"
+    },
+    {
+      "id": "SRC-FINRA-CONCENTRATION",
+      "publisher": "FINRA",
+      "title": "Concentrate on Concentration Risk",
+      "url": "https://www.finra.org/investors/insights/concentration-risk",
+      "label": "FINRA 집중 위험 안내",
+      "checks": "집중 투자가 손실을 키우는 경로"
+    },
+    {
+      "id": "SRC-SEC-RESEARCHING",
+      "publisher": "SEC Investor.gov",
+      "title": "Researching Investments",
+      "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments",
+      "label": "SEC 투자 조사 안내",
+      "checks": "공시를 통한 투자 대상 조사"
+    },
+    {
+      "id": "SRC-OECD-SUPPLY-CHAIN-2025",
+      "publisher": "OECD",
+      "title": "OECD Supply Chain Resilience Review (2025)",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/oecd-supply-chain-resilience-review_9930d256/94e3a8ea-en.pdf",
+      "label": "OECD 공급망 회복력 보고서(2025)",
+      "checks": "생산 단계·필수 투입재·병목과 주문 변동 증폭"
+    },
+    {
+      "id": "SRC-BEA-INDUSTRIES",
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "title": "What to Know: Industries",
+      "url": "https://www.bea.gov/resources/learning-center/what-to-know-industries",
+      "label": "미 경제분석국 산업 통계 해설",
+      "checks": "산업별 총산출과 부가가치"
+    },
+    {
+      "id": "SRC-DOJ-MERGER-2023",
+      "publisher": "U.S. Department of Justice and FTC",
+      "title": "Merger Guidelines (2023)",
+      "url": "https://www.justice.gov/d9/2023-12/2023%20Merger%20Guidelines.pdf",
+      "label": "미 법무부·FTC 합병 가이드라인(2023)",
+      "checks": "대체재·전환 비용으로 시장 지배력을 따지는 기준"
+    },
+    {
+      "id": "SRC-MSFT-10Q-2026Q1",
+      "publisher": "Microsoft",
+      "title": "Form 10-Q for the quarter ended March 31, 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
+      "label": "마이크로소프트 분기보고서(2026년 3월)",
+      "checks": "AI 수요와 데이터센터 증설에 대한 회사 공시"
+    },
+    {
+      "id": "SRC-TPU-PAPER",
+      "publisher": "Google (arXiv)",
+      "title": "In-Datacenter Performance Analysis of a Tensor Processing Unit",
+      "url": "https://arxiv.org/abs/1704.04760",
+      "label": "구글 TPU 성능 분석 논문",
+      "checks": "CPU·GPU·전용 칩의 처리량·전력당 성능·지연 비교"
+    },
+    {
+      "id": "SRC-CRS-SEMI",
+      "publisher": "Congressional Research Service",
+      "title": "Semiconductors and the Semiconductor Industry (R47508)",
+      "url": "https://www.congress.gov/crs_external_products/R/PDF/R47508/R47508.3.pdf",
+      "label": "미 의회조사국 반도체 산업 개요",
+      "checks": "칩 종류, 팹리스·파운드리·종합 반도체 구분, 설계·제조·후공정 단계"
+    },
+    {
+      "id": "SRC-MICRON-10K-FY2026",
+      "publisher": "Micron",
+      "title": "Form 10-K for fiscal year 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "label": "마이크론 연차보고서(2026 회계연도)",
+      "checks": "메모리 단가·가동률·수율·고객 집중에 대한 회사 공시"
+    },
+    {
+      "id": "SRC-FERC-PRIMER",
+      "publisher": "Federal Energy Regulatory Commission",
+      "title": "Energy Primer: A Handbook for Energy Market Basics",
+      "url": "https://www.ferc.gov/sites/default/files/2024-01/24_Energy-Markets-Primer_0117_DIGITAL_0.pdf",
+      "label": "FERC 에너지 시장 입문서",
+      "checks": "가장 비싼 낙찰 발전기가 가격을 정하는 구조, 지역별 가격과 송전 혼잡"
+    },
+    {
+      "id": "SRC-EIA-DELIVERY",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "Electricity explained: delivery to consumers",
+      "url": "https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php",
+      "label": "미 에너지정보청 전력 송배전 해설",
+      "checks": "발전소에서 변전소·배전선을 거쳐 소비자까지 가는 경로"
+    },
+    {
+      "id": "SRC-NETL-POWER-QUALITY",
+      "publisher": "U.S. Department of Energy (NETL)",
+      "title": "Provides Power Quality for the Digital Economy (2009)",
+      "url": "https://netl.doe.gov/sites/default/files/Smartgrid/Provides-Power-Quality-for-the-Digital-Economy--Oct-2009-.pdf",
+      "label": "미 에너지부 전력 품질 보고서(2009)",
+      "checks": "전력 품질 문제의 종류와 보정 장치"
+    },
+    {
+      "id": "SRC-GAO-F35-2025",
+      "publisher": "U.S. Government Accountability Office",
+      "title": "F-35 Joint Strike Fighter: Actions Needed to Address Late Deliveries (GAO-25-107632)",
+      "url": "https://www.gao.gov/products/gao-25-107632",
+      "label": "미 회계감사원 F-35 납품 지연 보고서",
+      "checks": "방산 납품 지연과 생산능력"
+    },
+    {
+      "id": "SRC-CRM-10K-FY2026",
+      "publisher": "Salesforce",
+      "title": "Form 10-K for fiscal year 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+      "label": "세일즈포스 연차보고서(2026 회계연도)",
+      "checks": "구독형 소프트웨어의 원가·해지·선청구에 대한 회사 공시"
+    },
+    {
+      "id": "SRC-FCC-CMR-2024",
+      "publisher": "Federal Communications Commission",
+      "title": "2024 Communications Marketplace Report",
+      "url": "https://www.fcc.gov/document/fcc-releases-2024-communications-marketplace-report",
+      "label": "미 연방통신위원회 통신시장 보고서(2024)",
+      "checks": "통신 가입자·요금·설비투자 통계"
+    },
+    {
+      "id": "SRC-IMF-KOREA-2025",
+      "publisher": "IMF",
+      "title": "Republic of Korea: 2025 Article IV Consultation press release",
+      "url": "https://www.imf.org/en/news/articles/2025/11/21/pr-25385-republic-of-korea-imf-executive-board-concludes-2025-article-iv-consultation",
+      "label": "IMF 한국 연례협의 결과(2025)",
+      "checks": "한국 경제의 대외 위험 평가"
+    },
+    {
+      "id": "SRC-SEC-INTL-INVESTING",
+      "publisher": "SEC Investor.gov",
+      "title": "Investor Bulletin: International Investing",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/international-investing",
+      "label": "SEC 해외 투자 안내",
+      "checks": "환율 위험과 해외 투자 비용"
+    },
+    {
+      "id": "SRC-MOTIR-EXPORTS-2026-10",
+      "publisher": "산업통상부",
+      "title": "2026년 10월 수출입 동향",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172360/view",
+      "label": "산업통상부 2026년 10월 수출입 동향",
+      "checks": "품목별 수출액과 증감률"
+    },
+    {
+      "id": "SRC-MOTIR-GRID-ACT",
+      "publisher": "산업통상부",
+      "title": "국가기간 전력망 확충 특별법 제정안 국무회의 의결(2025)",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view",
+      "label": "산업통상부 전력망 특별법 보도자료(2025)",
+      "checks": "전력망 확충과 인허가 특례"
     }
   ],
   "lessons": [
@@ -430,10 +822,9 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-OECD",
-        "MP-FED-ED"
+        "SRC-STLFED-OPPORTUNITY-COST"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -548,10 +939,12 @@
         "A2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD",
-        "MP-FED-ED"
+        "SRC-IMF-B2B-CAPITALISM"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-IMF-B2B-CAPITALISM": "사유재산·가격·이윤 동기가 자본과 노동을 배분하는 방식(계약·재투자는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -607,10 +1000,12 @@
         "A3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD",
-        "MP-FED-ED"
+        "SRC-STLFED-CIRCULAR-FLOW"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-STLFED-CIRCULAR-FLOW": "가계 지출이 기업 매출이 되고 요소 보수가 가계 소득이 되는 순환(정부·금융 부문은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -666,10 +1061,9 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-BLS",
-        "MP-FED-ED"
+        "SRC-STLFED-MONEY-FUNCTIONS"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -725,8 +1119,8 @@
         "B1에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-BLS-CPI-2022",
-        "MP-BLS"
+        "SRC-IMF-B2B-INFLATION",
+        "SRC-BLS-CPI-2022"
       ],
       "sourceScope": "lesson",
       "sourceNotes": {
@@ -845,10 +1239,12 @@
         "B3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-BLS",
-        "MP-FED-ED"
+        "SRC-FEDED-COMPOUND"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FEDED-COMPOUND": "원금과 쌓인 이자에 다시 이자가 붙는 구조(수수료·세금은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -904,9 +1300,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-FED-ED"
+        "SRC-FEDED-CREDIT"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FEDED-CREDIT": "지금 쓰고 나중에 이자와 함께 갚는 신용의 정의(담보·만기는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -962,9 +1361,9 @@
         "C1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-FED-ED"
+        "SRC-IMF-B2B-BANKS"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1020,9 +1419,12 @@
         "C2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-FED-ED"
+        "SRC-STLFED-LEVERAGE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-STLFED-LEVERAGE": "빚이 자산의 이익과 손실을 함께 키운다는 설명(가계 사례 기준)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1078,12 +1480,13 @@
         "C3에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-FRH-GREAT-RECESSION",
-        "MP-FED-ED"
+        "SRC-FED-STEIN-FIRESALES",
+        "SRC-FRH-GREAT-RECESSION"
       ],
       "sourceScope": "lesson",
       "sourceNotes": {
-        "SRC-FRH-GREAT-RECESSION": "2008년 리먼 파산 뒤 단기 자금 시장이 얼어붙은 경과"
+        "SRC-FRH-GREAT-RECESSION": "2008년 리먼 파산 뒤 단기 자금 시장이 얼어붙은 경과",
+        "SRC-FED-STEIN-FIRESALES": "가격 하락이 담보 가치를 깎아 강제 매각과 신용 경색으로 번지는 경로"
       },
       "route": "principles",
       "reviewedAt": "2026-08-18",
@@ -1142,10 +1545,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-FED-MP",
-        "MP-TREASURY"
+        "SRC-STLFED-TIME-VALUE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-STLFED-TIME-VALUE": "금리가 오르면 현재가치가 줄어드는 계산(위험·유동성 보상은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1200,8 +1605,8 @@
         "D1에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-FRED-DFII10",
-        "MP-FED-MP"
+        "SRC-STLFED-REAL-RATE",
+        "SRC-FRED-DFII10"
       ],
       "sourceScope": "lesson",
       "sourceNotes": {
@@ -1505,10 +1910,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-TREASURY",
-        "MP-IMF"
+        "SRC-STLFED-BOND-PRICE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-STLFED-BOND-PRICE": "쿠폰·액면 약속과 가격·금리의 반대 움직임(만기별 민감도는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1563,8 +1970,8 @@
         "E1에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-FRED-T10Y2Y",
-        "MP-TREASURY"
+        "SRC-STLFED-YIELD-CURVE",
+        "SRC-FRED-T10Y2Y"
       ],
       "sourceScope": "lesson",
       "sourceNotes": {
@@ -1624,10 +2031,12 @@
         "E2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-TREASURY",
-        "MP-IMF"
+        "SRC-FED-POWELL-TREASURY"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FED-POWELL-TREASURY": "국채가 담보·유동성 자산·준비자산으로 쓰이는 역할"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1683,10 +2092,12 @@
         "E3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-TREASURY",
-        "MP-IMF"
+        "SRC-FED-EBP"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FED-EBP": "스프레드를 예상 부도 손실과 투자 심리 프리미엄으로 나누는 방법(유동성은 따로 나누지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1742,10 +2153,9 @@
         "E4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-TREASURY",
-        "MP-IMF"
+        "SRC-FED-DOLLAR-ROLE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1801,10 +2211,12 @@
         "E5에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-TREASURY",
-        "MP-IMF"
+        "SRC-IMF-B2B-REAL-FX"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-IMF-B2B-REAL-FX": "명목 환율과 실질 환율의 정의(환율을 움직이는 요인은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1924,10 +2336,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-CBO",
-        "MP-IMF"
+        "SRC-TREASURY-FINANCE-GUIDE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-TREASURY-FINANCE-GUIDE": "세입·지출·적자와 차입으로 메우는 구조(의무·재량 지출 구분은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -1983,10 +2397,9 @@
         "F1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-CBO",
-        "MP-IMF"
+        "SRC-IMF-B2B-FISCAL"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2042,10 +2455,12 @@
         "F2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-CBO",
-        "MP-IMF"
+        "SRC-IMF-DEBT-GROWTH"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-IMF-DEBT-GROWTH": "기초수지·성장률·실질금리·부채 수준이 부채 지속 가능성을 정한다는 설명"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2101,10 +2516,9 @@
         "F3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-CBO",
-        "MP-IMF"
+        "SRC-IMF-FRAGMENTATION"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2217,9 +2631,9 @@
         "G1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-STOCKS"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2275,9 +2689,12 @@
         "G2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-STARTUP-SECURITIES"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-STARTUP-SECURITIES": "부채·보통주·우선주·전환사채의 종류(조달 비용 비교는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2332,9 +2749,9 @@
         "G3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-IPO-BULLETIN"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2389,9 +2806,12 @@
         "G4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-FED-RETURN-DECOMP"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FED-RETURN-DECOMP": "주가 변화를 기대 배당·실질금리·주식 위험 프리미엄으로 나눈 연구, 2022년 하락은 실질금리 상승"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2504,9 +2924,12 @@
         "G6에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-INDEX-FUNDS"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-INDEX-FUNDS": "지수를 따라가는 펀드의 구조와 가중 방식(자금 흐름·정기 변경은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2622,9 +3045,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-ORDER-TYPES"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-ORDER-TYPES": "지정가·시장가 주문이 체결되는 가격"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2679,9 +3105,12 @@
         "H1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-FED-POLICY-SURPRISE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FED-POLICY-SURPRISE": "예상하지 못한 정책금리 변화에 주가가 반응한다는 연구(실적 발표가 아니라 통화정책 기준)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2737,9 +3166,9 @@
         "H2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-NOBEL-2013"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2795,8 +3224,7 @@
         "H3에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-SEC-GME-2021",
-        "MP-SEC"
+        "SRC-SEC-GME-2021"
       ],
       "sourceScope": "lesson",
       "sourceNotes": {
@@ -2857,9 +3285,12 @@
         "H4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-BIS-BULL90"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-BIS-BULL90": "2024년 8월 레버리지 포지션 청산이 약한 지표의 충격을 키운 경과"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -2915,9 +3346,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-IMF"
+        "SRC-NBER-CYCLE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-NBER-CYCLE": "여러 월간 지표로 경기 정점과 저점을 정하는 기준(미국 경기순환 판정 기관, 민간 연구소)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3030,9 +3464,9 @@
         "I2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-IMF"
+        "SRC-BIS-AR2014-CYCLE"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3087,9 +3521,12 @@
         "I3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-IMF"
+        "SRC-BOSFED-NETWORKS"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-BOSFED-NETWORKS": "같은 통화정책 충격에 산업별 주가 반응이 다르다는 연구"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3144,9 +3581,9 @@
         "I4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-IMF"
+        "SRC-IMF-STOCK-BOND"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3259,9 +3696,12 @@
         "J1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-INDEX-FUNDS"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-INDEX-FUNDS": "패시브와 액티브의 차이, 비용과 추적 오차"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3316,9 +3756,12 @@
         "J2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-FINRA-CONCENTRATION"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FINRA-CONCENTRATION": "한 종목·한 분야에 몰린 비중이 손실을 키우는 집중 위험"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3431,9 +3874,12 @@
         "J4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-SEC-RESEARCHING"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-RESEARCHING": "공시로 투자 대상을 조사하는 절차(기록·수정 순환은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3489,10 +3935,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-OECD-SUPPLY-CHAIN-2025": "하류 주문 변동이 상류로 갈수록 커지는 현상"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3548,8 +3996,7 @@
         "K1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
       "sourceScope": "chapter-background",
       "route": "principles",
@@ -3607,10 +4054,12 @@
         "K2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-BEA-INDUSTRIES"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-BEA-INDUSTRIES": "총산출은 중간 투입을 겹쳐 세고 부가가치는 겹쳐 세지 않는다는 구분"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3666,10 +4115,12 @@
         "K3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-OECD-SUPPLY-CHAIN-2025": "설계·생산·조립·유통 단계가 여러 나라에 걸쳐 이어지는 구조"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3725,10 +4176,12 @@
         "K4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-OECD-SUPPLY-CHAIN-2025": "대체 공급자를 두기 어려운 특수 투입재와 재고 완충"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3784,10 +4237,12 @@
         "K5에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-DOJ-MERGER-2023"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-DOJ-MERGER-2023": "전환 비용이 경쟁을 막는 장벽이 된다는 경쟁 당국의 기준"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3842,8 +4297,7 @@
         "K6에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
       "sourceScope": "chapter-background",
       "route": "principles",
@@ -3900,10 +4354,12 @@
         "K7에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-OECD-SUPPLY-CHAIN-2025": "생산능력 제약과 항만 폐쇄 같은 물류 병목"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -3958,8 +4414,7 @@
         "K8에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
       "sourceScope": "chapter-background",
       "route": "principles",
@@ -4015,8 +4470,7 @@
         "K9에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
       "sourceScope": "chapter-background",
       "route": "principles",
@@ -4074,10 +4528,12 @@
         "K10에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-DOJ-MERGER-2023"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-DOJ-MERGER-2023": "대체재가 가격 인상을 막는지 따지는 시장 획정 기준"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -4132,8 +4588,7 @@
         "K11에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-OECD-IND",
-        "MP-SEC"
+        "SRC-OECD-SUPPLY-CHAIN-2025"
       ],
       "sourceScope": "chapter-background",
       "route": "principles",
@@ -4191,9 +4646,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-NIST"
+        "SRC-MSFT-10Q-2026Q1"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-MSFT-10Q-2026Q1": "AI 서비스 수요가 데이터센터·서버 증설로 이어지고 부지·전력·네트워크·서버 조달에 달려 있다는 회사 공시"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -4249,9 +4707,12 @@
         "L1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-NIST"
+        "SRC-TPU-PAPER"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-TPU-PAPER": "메모리 대역폭이 처리량을 제한하고 전력당 성능과 지연이 칩마다 다르다는 측정"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -4306,6 +4767,7 @@
         "L2에서 앞선 개념"
       ],
       "sourceIds": [
+        "SRC-CRS-SEMI",
         "PS-01"
       ],
       "sourceScope": "lesson",
@@ -4364,6 +4826,7 @@
         "L3에서 앞선 개념"
       ],
       "sourceIds": [
+        "SRC-CRS-SEMI",
         "PS-01"
       ],
       "sourceScope": "lesson",
@@ -4421,9 +4884,12 @@
         "L4에서 앞선 개념"
       ],
       "sourceIds": [
-        "PS-01"
+        "SRC-CRS-SEMI"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-CRS-SEMI": "라이선스한 IP 블록 재사용과 설계 도구 의존(검증은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -4537,9 +5003,12 @@
         "L6에서 앞선 개념"
       ],
       "sourceIds": [
-        "PS-01"
+        "SRC-CRS-SEMI"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-CRS-SEMI": "네온 같은 특수 소재·가스의 공급 위험(순도와 결함의 관계는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -4770,9 +5239,13 @@
         "L10에서 앞선 개념"
       ],
       "sourceIds": [
+        "SRC-CRS-SEMI",
         "PS-01"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-CRS-SEMI": "칩 검사와 수율의 정의(검사 범위·재작업은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -5059,9 +5532,12 @@
         "L15에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-MICRON-10K-FY2026"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-MICRON-10K-FY2026": "판매 단가 위험, 가동률 하락 시 단위 원가 상승, 수율, 상위 10개 고객이 매출의 절반가량이라는 회사 공시"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -5234,10 +5710,9 @@
         "M2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-DOE",
-        "MP-IEA"
+        "SRC-FERC-PRIMER"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -5352,10 +5827,12 @@
         "M4에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-DOE",
-        "MP-IEA"
+        "SRC-EIA-DELIVERY"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-EIA-DELIVERY": "발전소에서 변전소·변압기·배전선을 거쳐 소비자로 가는 구조(신규 부하 수용 용량은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -5411,10 +5888,12 @@
         "M5에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-DOE",
-        "MP-IEA"
+        "SRC-NETL-POWER-QUALITY"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-NETL-POWER-QUALITY": "전압 강하·고조파·순간 과전압과 전력전자 장치의 보정(2009년 자료)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -5705,10 +6184,12 @@
         "M10에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-DOE",
-        "MP-IEA"
+        "SRC-FERC-PRIMER"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FERC-PRIMER": "원가 기준 요금과 자본 보수, 시장 기준 요금의 구분(수수료·장비 마진은 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6055,9 +6536,13 @@
         "N4에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-DOD-BUDGET"
+        "SRC-DOD-BUDGET",
+        "SRC-GAO-F35-2025"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-GAO-F35-2025": "계약업체가 납품 일정을 맞추지 못한 사례와 생산능력 점검"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6347,9 +6832,12 @@
         "N9에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-SEC"
+        "SRC-CRM-10K-FY2026"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-CRM-10K-FY2026": "데이터센터·지원 비용이 매출원가에 들어가고 해지·갱신과 선청구가 현금 흐름을 정한다는 회사 공시"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6579,9 +7067,12 @@
         "N13에서 앞선 개념"
       ],
       "sourceIds": [
-        "SRC-FCC"
+        "SRC-FCC-CMR-2024"
       ],
       "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-FCC-CMR-2024": "가입자당 매출과 매출 대비 설비투자 비율"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6695,11 +7186,12 @@
         "해당 챕터의 핵심 질문"
       ],
       "sourceIds": [
-        "MP-BOK",
-        "MP-KRX",
-        "MP-SEC"
+        "SRC-IMF-KOREA-2025"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-IMF-KOREA-2025": "미국 관세와 반도체 경기가 한국에 미치는 영향 평가(미국·한국 시장 비교 자체는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6755,11 +7247,12 @@
         "O1에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-BOK",
-        "MP-KRX",
-        "MP-SEC"
+        "SRC-SEC-INTL-INVESTING"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-SEC-INTL-INVESTING": "환율 변화가 해외 자산의 환산 수익을 늘리거나 줄인다는 설명(미국 투자자 기준)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6817,11 +7310,12 @@
         "O2에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-BOK",
-        "MP-KRX",
-        "MP-SEC"
+        "SRC-MOTIR-EXPORTS-2026-10"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-MOTIR-EXPORTS-2026-10": "2026년 10월 반도체 수출 증가율과 품목별 수출액"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6877,11 +7371,12 @@
         "O3에서 앞선 개념"
       ],
       "sourceIds": [
-        "MP-BOK",
-        "MP-KRX",
-        "MP-SEC"
+        "SRC-MOTIR-GRID-ACT"
       ],
-      "sourceScope": "chapter-background",
+      "sourceScope": "lesson",
+      "sourceNotes": {
+        "SRC-MOTIR-GRID-ACT": "전력망 건설·인허가 지연과 특별법의 인허가 특례(전기요금·세제는 다루지 않음)"
+      },
       "route": "principles",
       "reviewedAt": "2026-08-18",
       "publication": "EDUCATIONAL_REFERENCE_ONLY",
@@ -6937,11 +7432,12 @@
       ],
       "sourceIds": [
         "SRC-NTS",
-        "MP-SEC"
+        "SRC-SEC-INTL-INVESTING"
       ],
       "sourceScope": "lesson",
       "sourceNotes": {
-        "SRC-NTS": "해외 주식 양도소득세 신고 안내(공제·세율은 매년 확인)"
+        "SRC-NTS": "해외 주식 양도소득세 신고 안내(공제·세율은 매년 확인)",
+        "SRC-SEC-INTL-INVESTING": "원천징수세·수수료·환전 비용이 해외 투자 수익을 줄인다는 설명"
       },
       "route": "principles",
       "reviewedAt": "2026-08-18",

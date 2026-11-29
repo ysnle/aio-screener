@@ -1,6 +1,6 @@
 // The rebound tracker (domain/market/story/rebound-track.js) as one block: the head (the low, which session after it,
 // the state word), one row per session with each index's move since the low's close, then the confirm and fail
-// conditions. 시장 상태 owns it (under the session lines); 기술적 분석's 시장 지수 tab paints the same block.
+// conditions. 시장 상태 owns it (under the session lines); 기술적 분석's 시장 지수 tab carries one line and a link here.
 import { el } from './dom.js';
 import { say } from '../../domain/shared/claim.js';
 import { shortDate } from '../../domain/content/date-labels.js';

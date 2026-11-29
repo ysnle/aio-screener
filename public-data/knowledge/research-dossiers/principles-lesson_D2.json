@@ -18,17 +18,17 @@
   "method": "WEB_SEARCH_PRIMARY_PAGE_OPENED_SEED",
   "candidateSources": [
     {
+      "sourceId": "SRC-STLFED-REAL-RATE",
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2023/01/03/adjusting-for-inflation",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "Adjusting for Inflation",
+      "sourceTier": null
+    },
+    {
       "sourceId": "SRC-FRED-DFII10",
       "url": "https://fred.stlouisfed.org/series/DFII10",
       "publisher": "FRED (Federal Reserve Bank of St. Louis)",
       "title": "10-Year Treasury Inflation-Indexed Security",
-      "sourceTier": null
-    },
-    {
-      "sourceId": "MP-FED-MP",
-      "url": "https://www.federalreserve.gov/monetarypolicy.htm",
-      "publisher": "Federal Reserve",
-      "title": "Monetary policy",
       "sourceTier": null
     },
     {
@@ -112,7 +112,8 @@
   "researchFactIds": [
     "fact:fred:real-rates",
     "fact:fed:policy-transmission",
-    "fact:bls:2026-june-headline-core"
+    "fact:bls:2026-june-headline-core",
+    "fact:nyfed:rstar-definition"
   ],
   "consensus": "At least one dated primary/reference fact is attached to the lesson scope; independent comparison, semantic review and user validation remain open.",
   "disagreement": "Not assessed until independent source comparison is complete.",
