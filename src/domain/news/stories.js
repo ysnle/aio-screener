@@ -1,4 +1,6 @@
 // Source identifiers and exact text evidence, never title similarity, own news identity.
+import { escapeRegExp as escaped } from '../shared/regexp.js';
+
 const value = (raw) => String(raw ?? '').trim();
 const stamp = (row) => value(row?.publishedAt || row?.pubDate || row?.date);
 const source = (row) => value(row?.source || row?.feed).toLowerCase();
@@ -88,7 +90,6 @@ export function groupNewsStories(rows = []) {
   });
 }
 
-const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // 2026-10-13 news audit N06: one-word company names that are also ordinary English words ("US moves to block …",
 // "Fed officials snap back", "Progressive Democrats", "investors grab Treasuries", "a lucid explanation"). The
 // Telegram matcher (scripts/lib/telegram-tickers.mjs COMMON_WORD_NAMES) already requires a proper noun; news

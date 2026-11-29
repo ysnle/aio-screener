@@ -41,9 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (vBadge) vBadge.textContent = APP_VERSION;
   }
 
-  // AIO 네임스페이스 최종 바인딩 — 모든 모듈 정의 후
-  try { if (window.AIO && typeof window.AIO._bindCore === 'function') window.AIO._bindCore(); } catch(_){}
-
 
   // 이전 번역 캐시 복원 (새로고침 시 재번역 방지)
   var _tcRestored = _tcLoadFromStorage();
@@ -89,9 +86,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // (v31.3의 Haiku/Sonnet/Thinking 세 단계는 퇴역; 아래 'deep'·'analysis' 패턴 짝은 둘 다 'luna-low'를 돌려준다)
 // 모델 가격과 환율은 시점 의존 데이터이므로 코드에 저장하지 않는다.
 // 비용 표시는 공급자 청구 내역을 연결하기 전까지 unavailable로 유지한다.
+// The tiers carry only the display label and reasoning effort: the request's model id comes from one place, the Worker
+// contract (src/domain/ai/worker-contract.js AI_MODEL, read by callSharedAi in src/ui/chat/panel.js).
 const LLM_MODELS = {
-  luna: { id: 'gpt-6-luna', label: 'GPT-6 Luna', reasoningEffort: 'none' }, 'luna-low': { id: 'gpt-6-luna', label: 'GPT-6 Luna, 심층', reasoningEffort: 'low', thinking: true },
-  'luna-medium': { id: 'gpt-6-luna', label: 'GPT-6 Luna, 분석', reasoningEffort: 'medium', thinking: true } // analysis/decision/comparison/outlook; medium reasoning adds ~2-5k output tokens (~$0.002)
+  luna: { label: 'GPT-6 Luna', reasoningEffort: 'none' }, 'luna-low': { label: 'GPT-6 Luna, 심층', reasoningEffort: 'low', thinking: true },
+  'luna-medium': { label: 'GPT-6 Luna, 분석', reasoningEffort: 'medium', thinking: true } // analysis/decision/comparison/outlook; medium reasoning adds ~2-5k output tokens (~$0.002)
 };
 // A company the question names — typed or by name — through the one resolver (src/ai/entity/chat-tickers.js).
 function _aioQueryNamesCompany(query) {

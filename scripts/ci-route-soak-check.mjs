@@ -66,7 +66,6 @@ try {
           visiblePages: visiblePages.map((page) => page.id),
           marker: node?.dataset.aioVerticalSlice || null,
           state: node?.dataset.aioVerticalSliceState || null,
-          charts: Object.keys(window._aioChartRegistry?._charts || {}).length,
           canvases: document.querySelectorAll('canvas').length,
           entityId: scope?.entityId || null
         };
@@ -76,7 +75,7 @@ try {
       }
       lapRows.push(row);
     }
-    report.lapReports.push({ lap, last: lapRows[lapRows.length - 1], maxCharts: Math.max(...lapRows.map((row) => row.charts)), maxCanvases: Math.max(...lapRows.map((row) => row.canvases)) });
+    report.lapReports.push({ lap, last: lapRows[lapRows.length - 1], maxCanvases: Math.max(...lapRows.map((row) => row.canvases)) });
   }
 
   const entityRoundTrip = await page.evaluate(async () => {

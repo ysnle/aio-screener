@@ -8,6 +8,7 @@ import { keywordMayMatch, textPairs } from './keyword-prefilter.js';
 import { classifyNewsTextStance } from './scoring.js';
 import { reportIsUnconfirmed } from './report-verification.js';
 import { MACRO_KW, TECH_KW, MED_KW, ANALYST_KW, NEWS_BLACKLIST_KW, TOPIC_KEYWORDS, FINANCE_RELEVANCE_KW } from './selection-keywords.js';
+import { escapeRegExp } from '../shared/regexp.js';
 
 // Verb lists keep their tenses ('surged', 'plunged'), as the news stance model does.
 const VERB_FORMS = { suffix: '(?:s|es|d|ed|ing)' };
@@ -330,7 +331,7 @@ export function scoreItem(item, env = {}) {
   const tickerMentions = foundTickers.length;
   const titleText = (item.title || '');
   foundTickers.forEach((ticker) => {
-    const re = new RegExp('\\b' + ticker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+    const re = new RegExp('\\b' + escapeRegExp(ticker) + '\\b');
     score += re.test(titleText) ? 4 : 2;
   });
   item._tickerMentions = tickerMentions;

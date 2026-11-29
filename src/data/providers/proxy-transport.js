@@ -5,8 +5,11 @@
 // DOMContentLoaded; the registry is built at install as it was when aio-data.js loaded.
 // scripts/ci-proxy-continuity-check.mjs runs this file in its offline harness.
 export function installProxyTransport(window = globalThis) {
+  // The reader's own Worker URL credential (js/aio-core.js provider registry credentialKey). This file stays import-free:
+  // scripts/ci-proxy-continuity-check.mjs runs its text as a classic script.
+  const WORKER_URL_KEY = 'aio_cf_worker_url';
   const _cfWorkerUrl = () => {
-    var personal = typeof _getApiKey === 'function' ? _getApiKey('aio_cf_worker_url') : '';
+    var personal = typeof _getApiKey === 'function' ? _getApiKey(WORKER_URL_KEY) : '';
     var config = window.AIO_PUBLIC_CONFIG || {};
     // The public address is not a credential. Data routing is independent of AI
     // entitlement/health; a temporarily unavailable AI model must not disable quotes.
@@ -53,7 +56,7 @@ export function installProxyTransport(window = globalThis) {
       // v56 이전에는 이 판정이 등록 시점과 전송 시점에 서로 다른 소스를 읽어, 레지스트리가
       // cf-worker 라우트를 광고하면서도 민감 요청을 조용히 버리는 불일치가 있었다.
       if (cf) {
-        var personalWorker = typeof _getApiKey === 'function' ? (_getApiKey('aio_cf_worker_url') || '') : '';
+        var personalWorker = typeof _getApiKey === 'function' ? (_getApiKey(WORKER_URL_KEY) || '') : '';
         add('cf-worker', 'CF Worker', 0, cf, function(u){ return cf+'?url='+encodeURIComponent(u); }).userOwned = !!personalWorker;
       }
       // 2026-10-13 network audit: corsproxy.io answers 403 to this production origin on every request (its free tier

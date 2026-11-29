@@ -1,14 +1,10 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { validateReconciliationStatus } from '../src/data/contracts/reconciliation.js';
 import { buildReconciliationStatus } from './build-reconciliation-status.mjs';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { clockJudgementBlocks } from './lib/qa-live-data.mjs';
+import { readJson } from './lib/repo-fs.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const status = JSON.parse(fs.readFileSync(path.join(root, 'public-data/reconciliation-status.json'), 'utf8'));
-const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, 'public-data', name), 'utf8'));
+const status = readJson('public-data/reconciliation-status.json');
 const validation = validateReconciliationStatus(status);
 if (!validation.ok) throw new Error(`[reconciliation-contract] ${validation.errors.join(',')}`);
 // Overall MATCH is refused only while a category is unresolved, not unconditionally.
@@ -34,10 +30,10 @@ if (!Number.isFinite(statusAgeMs) || statusAgeMs < -15 * 60 * 1000 || statusAgeM
   console.warn(`${message} (warning in a CI contract shard; the watchdog twin fails on it)`);
 }
 const rebuilt = buildReconciliationStatus({
-  data: readJson('data.json'),
-  marketSnapshot: readJson('market-snapshot.json'),
-  screener: readJson('screener.json'),
-  history: readHistoryRows(readJson('history.json')),
+  data: readJson('public-data/data.json'),
+  marketSnapshot: readJson('public-data/market-snapshot.json'),
+  screener: readJson('public-data/screener.json'),
+  history: readHistoryRows(readJson('public-data/history.json')),
   now: status.generatedAt
 });
 const truthView = (value) => value.categories.map((category) => ({

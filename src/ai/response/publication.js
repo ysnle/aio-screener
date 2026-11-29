@@ -2,6 +2,7 @@
 import { isoDay, stampDay } from '../../domain/shared/session-date.js';
 import { printedValueAgrees, signAgrees, directionAgrees, dayAgrees } from '../../domain/shared/figure-agreement.js';
 import { splitAnswerText } from './answer-envelope.js';
+import { escapeRegExp } from '../../domain/shared/regexp.js';
 export function claimEvidenceId(row) {
   return String(row && (row.evidenceId || row.documentId || row.id) || '').trim();
 }
@@ -497,7 +498,6 @@ function entityIds(entities) {
   var ids = answerEntities(entities).map(function(entity) { return String(entity.id).trim().toUpperCase(); });
   return ids.length ? ids : null;
 }
-function escapeRegExp(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function entityMatchers(entities) {
   if (!entityIds(entities)) return null;
   var matchers = [];

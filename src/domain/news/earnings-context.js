@@ -1,4 +1,5 @@
 import { signedText, usdKoreanText, surprisePct } from '../shared/number.js';
+import { escapeRegExp as escape } from '../shared/regexp.js';
 // A headline-only earnings story ("Micron beats …") carries no numbers, and article
 // bodies are not retained (rights). The Finnhub earnings calendar the producer already
 // publishes supplies the structured context: estimate and, after the report, the actual.
@@ -40,7 +41,6 @@ export function earningsContextForHeadline(title, { earnings = [], names = {}, n
   for (const row of Array.isArray(earnings) ? earnings : []) {
     const name = String(names[row?.symbol] || '');
     const core = name.replace(LEGAL_SUFFIX, ' ').replace(/[\s,.]+$/, '').replace(/\s+/g, ' ').trim();
-    const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const symbol = String(row?.symbol || '');
     const first = core.split(' ')[0];
     const short = core.includes(' ') && first.length >= 4 && !GENERIC_FIRST.test(first) ? first : null; // "Micron beats …"

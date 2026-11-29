@@ -4,21 +4,13 @@
 // share·MDD 라벨/shapre 라벨/exportPortfolio/importPortfolio), 백테스트 랩(runPortfolioBacktestLab;
 // 결과 렌더러는 src/ui/components/portfolio-backtest-lab.js), 워치리스트(getWatchlists/saveWatchlists/createWatchlist/switchWatchlist/
 // addToWatchlist; 화면은 src/ui/components/portfolio-watchlist.js), 투자 일지와 채팅 이력(PF_JOURNAL_KEY/CHAT_HISTORY_LS/
-// _aioBuildPortfolioActionPrompt), 공용 헬퍼(showToast/_escHtmlSafe/fmtN).
+// _aioBuildPortfolioActionPrompt), 공용 헬퍼(showToast/fmtN).
 //
 // 왜 이 파일이 defer 그룹의 첫 번째인가: 원래 이 블록은 core·data·ui보다 먼저 실행되는 인라인이었고,
 // 다른 런타임이 자기 평가 시점에 이 블록의 전역을 읽는다. 실행 위치를 보존하지 않으면 파일 하나가
 // 통째로 ReferenceError로 죽는다(P1135에서 aio-ui.js가 그렇게 죽었다 — R622).
 // ═══════════════════════════════════════════════════════════════════════════════
-
-
-// ════════════════════════════════════════════════════════════════════════
-// AI Chat Engine — callSharedAi · chatSendUnified · chatFromChip
-// ════════════════════════════════════════════════════════════════════════
-
-// AI credentials are server-only; these compatibility helpers never read a saved key.
-function getApiKey() { return ''; }
-
+// AI credentials are server-only; window.getApiKey (js/aio-core.js) is the one fail-closed key helper.
 
 /* v46.6: 글로벌 로딩 워치독 — 60초 후 "로딩 중" 영구 고정 방지
  * 프록시 전면 장애 시 10+ 페이지에서 "로딩 중..."이 영구 표시되는 문제 해결.
@@ -876,12 +868,12 @@ function refreshPortfolioLedgerPerformance() {
   if (accountPerf.status === 'ready') {
     // A TWR whose flows fall between valuations is a boundary approximation — named as such, with the engine's reason.
     var twrApprox = accountPerf.twrExact === false;
-    html = '<b>실제 계좌 성과 TWR(기간 누적' + (twrApprox ? ', 근사' : '') + ') ' + _escHtmlSafe(perfPct(accountPerf.twr)) + ', MWR(' + (accountPerf.units.mwrShown === 'period-irr' ? '기간 누적, 1년 미만이라 연율화 안 함' : '연율') + ') ' + _escHtmlSafe(perfPct(accountPerf.mwrShown)) + '</b> — ' // #6: different units, both named
-      + _escHtmlSafe(accountPerf.currency + ', ' + (accountPerf.flowTiming === 'start-of-period' ? '입출금 기간 시작 반영' : '입출금 기간 끝 반영') + ', ' + accountPerf.sample.periods + '기간 ' + accountPerf.sample.from + '~' + accountPerf.sample.to)
-      + ((accountPerf.warnings || []).length ? ', ' + _escHtmlSafe(accountPerf.warnings.join(' ')) : '')
+    html = '<b>실제 계좌 성과 TWR(기간 누적' + (twrApprox ? ', 근사' : '') + ') ' + escHtml(perfPct(accountPerf.twr)) + ', MWR(' + (accountPerf.units.mwrShown === 'period-irr' ? '기간 누적, 1년 미만이라 연율화 안 함' : '연율') + ') ' + escHtml(perfPct(accountPerf.mwrShown)) + '</b> — ' // #6: different units, both named
+      + escHtml(accountPerf.currency + ', ' + (accountPerf.flowTiming === 'start-of-period' ? '입출금 기간 시작 반영' : '입출금 기간 끝 반영') + ', ' + accountPerf.sample.periods + '기간 ' + accountPerf.sample.from + '~' + accountPerf.sample.to)
+      + ((accountPerf.warnings || []).length ? ', ' + escHtml(accountPerf.warnings.join(' ')) : '')
       + ' (시세 이력 검증과 무관하게 원장 규약 선언만으로 계산됩니다)';
   } else {
-    html = '<b>실제 계좌 성과 미계산</b> — ' + _escHtmlSafe(String(accountPerf.message || '원장이 없어 계산하지 않았습니다 — 계좌 원장에 입출금과 기간 평가액을 넣으면 계산합니다').replace(/[.\s]+$/, '')) + '. 시세 이력과 무관하게 원장만으로 계산합니다.';
+    html = '<b>실제 계좌 성과 미계산</b> — ' + escHtml(String(accountPerf.message || '원장이 없어 계산하지 않았습니다 — 계좌 원장에 입출금과 기간 평가액을 넣으면 계산합니다').replace(/[.\s]+$/, '')) + '. 시세 이력과 무관하게 원장만으로 계산합니다.';
   }
   host.innerHTML = html;
   host.hidden = false;
@@ -1009,8 +1001,6 @@ async function refreshPortfolioRisk() {
   try { window._aioRenderPortfolioExposure(positions, returnsMap, readout && readout.corr); } catch(_) {}   // v50.54 3D · v59.59 the matrix's own cells
   try { window._aioRenderPortfolioStress(positions, historyMap, commonDates); } catch(_) {} // v50.54 3E
 }
-
-function _escHtmlSafe(s){ return (typeof escHtml==='function') ? escHtml(String(s)) : String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
 async function runPortfolioBacktestLab() {
   var status = function(text, warn) { if (typeof window._aioRenderPortfolioBacktestStatus === 'function') window._aioRenderPortfolioBacktestStatus(text, warn); };
@@ -1508,45 +1498,3 @@ function saveChatEntry(ctxId, question, answer) {
 // ═══ v48.14: 한국 주요 이슈 카드 자동 렌더링 (Agent P1-21 — newsCache 재사용) ═══
 // kr-home 진입 시 호출. 08:00 KST 완료 24h 한국 관련 뉴스 Top 4 자동 추출해 카드 교체.
 // renderKrIssues 퇴역 — kr-home 이슈 컨테이너가 페이지와 함께 삭제됨
-
-// ═══ 테마별 최신 뉴스 자동 매칭 (newsCache에서 테마 구성종목·이름 기반 필터) ═══
-// 테마 Top 3에 대해 최근 7일 뉴스 최대 3건 자동 주입 — narrative의 정적 수치 보완용
-function _getThemeNews(themeTickers, themeName, maxItems) {
-  if (typeof newsCache === 'undefined' || !newsCache || newsCache.length === 0) return [];
-  maxItems = maxItems || 3;
-  var now = Date.now();
-  var DAYS7 = 7 * 24 * 3600000;
-
-  // 티커 매칭 세트 (.KS/.KQ 접미사 제거 버전 포함)
-  var tickerSet = {};
-  (themeTickers || []).forEach(function(t) {
-    if (!t) return;
-    var u = t.toUpperCase();
-    tickerSet[u] = true;
-    var base = u.replace(/\.(KS|KQ)$/, '');
-    if (base !== u) tickerSet[base] = true;
-  });
-  var tickerKeys = Object.keys(tickerSet).filter(function(k){ return k.length >= 3; });
-
-  var matched = [];
-  for (var i = 0; i < newsCache.length && matched.length < maxItems * 4; i++) {
-    var it = newsCache[i];
-    if (!it || !it.pubDate) continue;
-    var age = now - new Date(it.pubDate).getTime();
-    if (age < 0 || age > DAYS7) continue;
-    var text = ((it.title || '') + ' ' + (it.desc || '') + ' ' + (it.summary || '')).toUpperCase();
-    var hit = false;
-    // 테마명 직접 매칭 (예: "HBM", "광통신")
-    if (themeName && themeName.length >= 2 && text.indexOf(themeName.toUpperCase()) !== -1) hit = true;
-    // 티커 매칭
-    if (!hit) {
-      for (var k = 0; k < tickerKeys.length; k++) {
-        if (text.indexOf(tickerKeys[k]) !== -1) { hit = true; break; }
-      }
-    }
-    if (hit) matched.push(it);
-  }
-  // 최신순 정렬 + top N
-  matched.sort(function(a, b) { return new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime(); });
-  return matched.slice(0, maxItems);
-}

@@ -569,20 +569,6 @@
   // TEST GROUP 12: 차트·UI 견고성
   // ══════════════════════════════════════════════════════════════════════
   function _testChartRobustness() {
-    // T75: tech_stale_marker — _aioChartRegistry 존재 검증
-    _assert('T75 tech_stale_marker: _aioChartRegistry 존재', typeof window._aioChartRegistry === 'object' && window._aioChartRegistry !== null);
-
-    // T76: waterfall_redraw_no_leak — destroyIfExists 후 레지스트리에서 제거됨
-    if (window._aioChartRegistry) {
-      var fakechart76 = { destroyed: false, destroy: function() { this.destroyed = true; } };
-      window._aioChartRegistry.register('_test_chart_76', fakechart76);
-      window._aioChartRegistry.destroyIfExists('_test_chart_76');
-      _assert('T76 waterfall_redraw_no_leak: destroy 호출됨', fakechart76.destroyed === true);
-      _assert('T76 waterfall_redraw_no_leak: 레지스트리에서 제거됨', !window._aioChartRegistry.get('_test_chart_76'));
-    } else {
-      _assert('T76 waterfall_redraw_no_leak: _aioChartRegistry 미존재 (missing)', false);
-    }
-
 
     // T79: modal_esc_close — _aioModalTrap ESC 닫힘 + cleanup 이벤트 제거
     if (typeof window._aioModalTrap === 'function') {
@@ -634,23 +620,6 @@
       _assert('T1041 proxy_registry_success_restores_health (missing)', false);
       _assert('T1041 proxy_registry_cooldown_single_probe (missing)', false);
       _assert('T1041 yahoo_chart_uses_registry_health_path (missing)', false);
-    }
-
-    // T80: proxy_failover_codetabs — _aioProxyChain Circuit Breaker 상태 관리
-    if (window._aioProxyChain && window._aioProxyChain._health !== undefined) {
-      var pc = window._aioProxyChain;
-      var testProxy = '__test_proxy_80__';
-      // health 객체에 직접 실패 상태 주입
-      pc._health[testProxy] = { fails: 3, lastFail: Date.now() - 1000, open: true };
-      // isHealthy는 내부 함수이므로 .health() 공개 API로 검증
-      var h80 = pc.health().filter(function(e) { return e.url === testProxy; });
-      _assert('T80 proxy_failover_codetabs: 실패 프록시 health 기록', h80.length === 1);
-      _assert('T80 proxy_failover_codetabs: circuit open 상태', h80[0] && h80[0].open === true);
-      _assert('T80 proxy_failover_codetabs: fails 카운트 3', h80[0] && h80[0].fails === 3);
-      // cleanup
-      delete pc._health[testProxy];
-    } else {
-      _assert('T80 proxy_failover_codetabs: _aioProxyChain 미존재 (missing)', false);
     }
 
     // T82: pii_redact_email — _aioRedactPII 이메일 마스킹
@@ -958,17 +927,6 @@
   }
 
   function _testPageFocusBriefUX() {
-    var briefs = window.AIO_PAGE_BRIEFS || {};
-    var required = ['home','signal','charts','macro','portfolio','market-news','ticker','theme-detail','guide'];
-    var missing = required.filter(function(id) { return !briefs[id]; });
-    _assert('T133 page_focus_brief: required page configs exist', missing.length === 0, missing.join(','));
-
-    var malformed = Object.keys(briefs).filter(function(id) {
-      var b = briefs[id];
-      return !b || !b.title || !b.use || !b.focus || !Array.isArray(b.steps) || b.steps.length < 3 || !Array.isArray(b.links) || b.links.length < 2;
-    });
-    _assert('T134 page_focus_brief: configs are actionable', malformed.length === 0, malformed.join(','));
-
     var optionPage = document.getElementById('page-options');
     // 옵션 페이지 폐기 — 실시간 옵션체인 피드 미연결로 콘텐츠 제거, 셸만 스텁 유지.
     // 더 이상 라이브처럼 보이는 IV 표/스큐/Greeks가 없어야 하고, 통합 안내 스텁이어야 한다.
@@ -1058,14 +1016,7 @@
   }
 
   function _testContentSimplificationUX() {
-    var briefs = window.AIO_PAGE_BRIEFS || {};
-    var ids = Object.keys(briefs);
-    var verboseBriefs = ids.filter(function(id) {
-      var b = briefs[id] || {};
-      return String(b.title || '').length > 80 || String(b.use || '').length > 80 || String(b.focus || '').length > 150 || !Array.isArray(b.steps) || b.steps.length !== 3;
-    });
-    _assert('T152 content_brief: page briefs stay compact', verboseBriefs.length === 0, verboseBriefs.join(','));
-
+    var ids = (window.AIO_ALL_ROUTE_PAGE_IDS || []).slice();
     ids.forEach(function(id) {
       if (typeof window._aioRenderPageBrief === 'function') window._aioRenderPageBrief(id);
       if (typeof window._aioApplyContentSimplification === 'function') window._aioApplyContentSimplification(id);
@@ -1352,11 +1303,6 @@
     _assert('T340 xsd_in_live_symbols: XSD ticker registered',
       Array.isArray(ls) && ls.indexOf('XSD') !== -1, 'len=' + (ls ? ls.length : '?'));
 
-    // T341: STATIC_CONTENT_LIFECYCLE Jensen entry + getStatus 동작
-    var lc = window.AIO_STATIC_CONTENT_LIFECYCLE;
-    var st = lc && lc.getStatus && lc.getStatus('jensen-interview-202603');
-    _assert('T341 retired_lifecycle_item_is_absent', window.AIO_STATIC_CONTENT_LIFECYCLE.getStatus('jensen-computex-202606').exists === false, 'policy=' + JSON.stringify(window.AIO_STATIC_DATA_POLICY || null));
-
     var pageReg = window.AIO_PAGE_SEQUENTIAL_AUDIT_REGISTRY;
     var pages = pageReg && pageReg.pages;
     // T342: fxbond subSections 12 → v57.78 5 (P1425 retired KRW detail, bond ETFs, EM/commodity FX, gold-DXY, calendar, tnx-2y snapshot)
@@ -1381,11 +1327,6 @@
 
   // ── Group51: v49.48 인프라 일반화 + 5 페이지 1차+2차 ─────
   function _testV4948InfraGeneralization() {
-    // T346 (R75 보강): _aioStaticContentLifecycleHook 일반화 함수 정의
-    _assert('T346 lifecycle_hook_generalized: window._aioStaticContentLifecycleHook function',
-      typeof window._aioStaticContentLifecycleHook === 'function',
-      'typeof=' + typeof window._aioStaticContentLifecycleHook);
-
     // T347 (R101 신규): getLiveSymbolsCoverageAudit 호출 가능 + 구조
     var lcv = window.AIO && window.AIO.getLiveSymbolsCoverageAudit && window.AIO.getLiveSymbolsCoverageAudit();
     _assert('T347 r101_live_coverage_audit: 호출 가능 + structure',
@@ -1399,8 +1340,6 @@
       cl ? 'totalCells=' + cl.totalCells + ' placeholders=' + cl.placeholderCount : 'missing');
 
     // T349 (P316 일반화): 현재 briefing lifecycle element + registry 연결
-    var brWeekEl = document.querySelector('#page-briefing [data-lifecycle-id]');
-    var brWeekId = brWeekEl && brWeekEl.getAttribute('data-lifecycle-id');
     _assert('T349 archived_briefing_marker_is_reference_only', !document.querySelector('#page-briefing [data-aio-archive="true"]'), 'policy=' + JSON.stringify(window.AIO_STATIC_DATA_POLICY || null));
 
     // T350~T354: 5 페이지 subSections enumerate
@@ -1700,12 +1639,6 @@
       typeof window.AIO.fetchFinnhubCompanyNews === 'undefined',
       typeof (window.AIO && window.AIO.fetchFinnhubCompanyNews));
 
-    // T400: fetchSECRecentFilings 강화 — recent8KList 반환 capability
-    var srcRecent = window.AIO && window.AIO.fetchSECRecentFilings ? window.AIO.fetchSECRecentFilings.toString() : '';
-    _assert('T400 fetchSECRecentFilings_parses_8k: recent8KList 파싱 로직 포함',
-      /recent8KList/.test(srcRecent) && /forms\[j\]\s*===\s*'8-K'/.test(srcRecent),
-      'recent8KList=' + /recent8KList/.test(srcRecent) + ' / 8K_check=' + /forms\[j\]\s*===\s*'8-K'/.test(srcRecent));
-
     // T403: _shouldUseClaudeWebSearch 휴리스틱 동작
     var fnWS = window._shouldUseClaudeWebSearch;
     _assert('T403 shouldUseClaudeWebSearch_defined: function 정의',
@@ -1727,12 +1660,6 @@
     var showThemeDetailSrc = typeof window.showThemeDetail === 'function' ? window.showThemeDetail.toString() : '';
     _assert('T407 showThemeDetail_sets_currentThemeId: 활성 상세 경로가 window._currentThemeId 할당',
       /_currentThemeId\s*=/.test(showThemeDetailSrc), '_currentThemeId set check');
-
-    // T408: CIK_MAP 확장 검증 — fetchSECBusinessDescription source에 AMAT/LITE/RKLB/CEG 포함
-    var bizSrc = window.AIO && window.AIO.fetchSECBusinessDescription ? window.AIO.fetchSECBusinessDescription.toString() : '';
-    _assert('T408 cik_map_v4957_expanded: AMAT + LITE + RKLB + CEG CIK 등록',
-      /'AMAT'\s*:\s*'0000006951'/.test(bizSrc) && /'LITE'/.test(bizSrc) && /'RKLB'/.test(bizSrc) && /'CEG'/.test(bizSrc),
-      'CIK_MAP expansion check');
 
     // T411: APP_VERSION >= 'v49.57' (v49.58/v49.59 진행 시 갱신)
     _assert('T411 app_version_v4957_or_higher: APP_VERSION >= "v49.57"',
@@ -1946,59 +1873,6 @@
     _assert('T475 registry_european_adr_v4965: SAP/Siemens/Nestle/LVMH 4개 등록',
       euMissing.length === 0, 'missing=' + euMissing.join(','));
 
-    // T476: fetchSECSupplyChain (#12 공급망)
-    _assert('T476 fetch_sec_supply_chain_v4965: AIO.fetchSECSupplyChain 함수 정의',
-      typeof (window.AIO && window.AIO.fetchSECSupplyChain) === 'function',
-      typeof (window.AIO && window.AIO.fetchSECSupplyChain));
-
-    // T477: fetchPartnershipAlerts (#14 협력/파트너십)
-    _assert('T477 fetch_partnership_alerts_v4965: AIO.fetchPartnershipAlerts 함수 정의',
-      typeof (window.AIO && window.AIO.fetchPartnershipAlerts) === 'function',
-      typeof (window.AIO && window.AIO.fetchPartnershipAlerts));
-
-    // T478: fetchPlatformEcosystem (#13 플랫폼/생태계) — dataConfidence 의무
-    _assert('T478 fetch_platform_ecosystem_v4965 + P1538: AIO.fetchPlatformEcosystem 함수 정의 + dataConfidence 분기, 키워드 점수(ecosystemScore)와 등급을 만들지 않음',
-      typeof (window.AIO && window.AIO.fetchPlatformEcosystem) === 'function' &&
-      /dataConfidence/.test(window.AIO.fetchPlatformEcosystem.toString()) &&
-      !/ecosystemScore|Strong Platform/.test(window.AIO.fetchPlatformEcosystem.toString()),
-      typeof (window.AIO && window.AIO.fetchPlatformEcosystem));
-
-    // T479: computeMoatScore (#7 기술력/해자 — Morningstar 대체)
-    _assert('T479 compute_moat_score_v4965 + P1538: AIO.computeMoatScore 함수 정의, 등급(Wide/Narrow/None)과 점수를 만들지 않고 관측값만 반환',
-      typeof (window.AIO && window.AIO.computeMoatScore) === 'function' &&
-      !/Wide|Narrow/.test(window.AIO.computeMoatScore.toString()) && /evidence/.test(window.AIO.computeMoatScore.toString()),
-      typeof (window.AIO && window.AIO.computeMoatScore));
-
-    // T480: computeTAMEstimate + AIO_INDUSTRY_TAM_REGISTRY 정의
-    _assert('T480 compute_tam_estimate_v4965: AIO.computeTAMEstimate + AIO_INDUSTRY_TAM_REGISTRY 정의',
-      typeof (window.AIO && window.AIO.computeTAMEstimate) === 'function' &&
-      window.AIO_INDUSTRY_TAM_REGISTRY && typeof window.AIO_INDUSTRY_TAM_REGISTRY === 'object',
-      'fn=' + typeof (window.AIO && window.AIO.computeTAMEstimate) + ' reg=' + typeof window.AIO_INDUSTRY_TAM_REGISTRY);
-
-    // T482: ANALYSIS_FRAMEWORK_REGISTRY 17 entries + Platform/Ecosystem 신규
-    var afReg = window.AIO_ANALYSIS_FRAMEWORK_REGISTRY;
-    var afFields = afReg && afReg.fields ? Object.keys(afReg.fields) : [];
-    var hasPlatform = afFields.indexOf('platform-ecosystem') >= 0;
-    var hasFoundingGrowth = afFields.indexOf('founding-growth') >= 0;
-    var hasMoatScore = afFields.indexOf('moat-economic') >= 0;
-    var afAudit = window.AIO && window.AIO.getAnalysisFrameworkCoverageAudit && window.AIO.getAnalysisFrameworkCoverageAudit();
-    _assert('T482 analysis_framework_17_entries_v4965: 17 user perspectives + 2 support fields + partialFields exposed',
-      afAudit && afAudit.totalCount === 17 && afAudit.supportFieldCount === 2 && afAudit.partialCount >= 1 && hasPlatform && hasFoundingGrowth && hasMoatScore,
-      'total=' + (afAudit && afAudit.totalCount) + ' support=' + (afAudit && afAudit.supportFieldCount) + ' partial=' + (afAudit && afAudit.partialCount));
-
-    // T484: 사이드바 audit row 5축 (analysisFramework 추가)
-    var afEl = document.querySelector('[data-audit-key="analysisFramework"]');
-    _assert('T484 sidebar_audit_5_axes_v4965: analysisFramework row DOM 존재',
-      !!afEl, 'analysisFramework row=' + !!afEl);
-
-    // T485: 17개 관점 자동화 + 부분 한계 고지 계약
-    var fundPage = document.getElementById('page-fundamental');
-    var fundText = fundPage ? (fundPage.textContent || '') : '';
-    var framework485 = window.AIO && window.AIO.getAnalysisFrameworkCoverageAudit && window.AIO.getAnalysisFrameworkCoverageAudit();
-    _assert('T485 fundamental_17_perspectives_badges_v4965: 17 관점 출처 매핑 + 부분 한계 고지 가시화',
-      framework485 && framework485.totalCount === 17 && framework485.implementedCount >= 15 && framework485.partialCount >= 1,
-      framework485 ? JSON.stringify({ total:framework485.totalCount, implemented:framework485.implementedCount, partial:framework485.partialCount }) : 'missing');
-
     // T486~T490: 3대 본질 alignment audit — "기관급+자동운영+초보직관" 목표를 자동 점검
     var essence = window.AIO && window.AIO.getEssenceAlignmentAudit && window.AIO.getEssenceAlignmentAudit();
     _assert('T486 essence_alignment_audit_v4965: 3대 본질 감사 API shape',
@@ -2020,8 +1894,8 @@
       gate && Object.prototype.hasOwnProperty.call(gate, 'essenceAlignment'),
       gate ? 'status=' + gate.status : 'missing gate');
 
-    var briefless490 = window.AIO && typeof window.AIO.getPageDeclutterAudit === 'function' ? window.AIO.getPageDeclutterAudit().rows.filter(function(r) { return !r.hasBrief; }).map(function(r) { return r.pageId; }) : null;
-    _assert('T490 v60.31 beginner_briefs_all_routes: every route has a page brief (a derived view reads its host screen\'s)',
+    var briefless490 = window.AIO && typeof window.AIO.getPageDeclutterAudit === 'function' ? window.AIO.getPageDeclutterAudit().rows.filter(function(r) { return !r.scenario; }).map(function(r) { return r.pageId; }) : null;
+    _assert('T490 v60.31 beginner_briefs_all_routes: every route has a first-step scenario (a derived view reads its host screen\'s)',
       !!briefless490 && briefless490.length === 0, briefless490 ? 'missing=' + briefless490.join(',') : 'missing declutter audit');
 
     _assert('T491 beginner_visible_loading_zero_v4965: 보이는 초기 로딩/계산 문구 0건',
@@ -3461,133 +3335,14 @@
   // ── Group44: v49.36 페이지 15 기준 100% 커버 (7 신규 함수 + 가용성 갱신) ──
   function _testV4936Coverage100() {
     // T291: 신규 함수 정의 — v57.76: personal-key fetchFinnhubInsider / fetchFinnhubShortInterest removed (must stay absent)
-    var fns = ['computeFcfYield', 'computeBalanceSheetRatios', 'computeEvEbitda', 'fetchSEC13F'], retired291 = ['fetchFinnhubInsider', 'fetchFinnhubShortInterest', 'computeMacroBeta'];
-    var allDefined = fns.every(function(fn) { return typeof window.AIO[fn] === 'function'; }) && retired291.every(function(fn) { return typeof window.AIO[fn] === 'undefined'; });
-    _assert('T291 v4936_funcs_defined + v57.76 + v60.16: 4 함수 정의, personal Finnhub insider/short fetchers와 섹터 표 computeMacroBeta absent',
-      allDefined, fns.filter(function(fn){return typeof window.AIO[fn] !== 'function';}).concat(retired291.filter(function(fn){return typeof window.AIO[fn] !== 'undefined';})).join(',') || 'all ok');
-
-    // T292: FUNDAMENTAL_PAGE_CRITERIA coverage 73% (11/15) — rows whose function was deleted read as not implemented
-    var audit = window.AIO.getFundamentalPageCriteriaAudit();
-    _assert('T292 v4936_coverage_73: coveragePct === 73% (11/15)',
-      audit && audit.coveragePct === 73,
-      audit ? 'coverage=' + audit.coveragePct + '%' : 'missing');
-
-    // T293: implFn — fcf-yield, balance-sheet, ev-ebitda, institutional-flow name a function; no row names a deleted one (retired291)
-    var pc = window.AIO_FUNDAMENTAL_PAGE_CRITERIA;
-    var updatedKeys = ['fcf-yield', 'balance-sheet', 'ev-ebitda', 'institutional-flow'];
-    var allUpdated = updatedKeys.every(function(k) { return pc && pc.criteria[k] && pc.criteria[k].implFn != null; }) && Object.keys(pc.criteria).every(function(k) { return retired291.indexOf(pc.criteria[k].implFn) < 0; });
-    _assert('T293 v4936_implFn_updated: 4 keys implFn 등록, 삭제된 함수명 0',
-      allUpdated, updatedKeys.filter(function(k){return !pc.criteria[k].implFn;}).join(',') || 'all updated');
-
-    // T294: 페이지 가용성 배지 /→ ✓ 갱신 (3개 제거)
-    // 배지 박스 자체가 declutter로 제거 — 0 단언은 부재 시에도 참(의도 유지)
-    var explainEl = document.querySelector('[data-fund-criteria-registry=\"AIO_FUNDAMENTAL_PAGE_CRITERIA\"]');
-    var txt = explainEl ? explainEl.textContent : '';
-    var redCount = (txt.match(/[\u{1F300}-\u{1FAFF}]/gu) || []).length; // No pictographs at all
-    _assert('T294 v4936_page_badges: 페이지 배지 0개 (모두 ✓ 갱신)',
-      redCount === 0, 'count=' + redCount);
-
-    // T295 (v50.29 스펙 갱신): 커버리지 "박스"는 declutter로 제거 — audit 함수가 커버리지를 보고하는지 검증
-    var covAudit = window.AIO && window.AIO.getFundamentalPageCriteriaAudit ? window.AIO.getFundamentalPageCriteriaAudit() : null;
-    _assert('T295 fund_criteria_coverage_audit: getFundamentalPageCriteriaAudit coveragePct ≥ 73 (박스는 declutter로 제거)',
-      !!covAudit && typeof covAudit.coveragePct === 'number' && covAudit.coveragePct >= 73,
-      covAudit ? ('coverage=' + covAudit.coveragePct + '%') : 'audit missing');
-
-    // T296: CIK_MAP 50+ 확장 (BAC, V, MA 등 신규 등록)
-    // 직접 접근 어려움 → fetchSECBusinessDescription async 호출로 간접 검증
-    _assert('T296 cik_map_expanded: fetchSECBusinessDescription 정의 (CIK_MAP 내부 확장)',
-      typeof window.AIO.fetchSECBusinessDescription === 'function',
-      'function ok');
-
-    // T297: fetchSECRecentFilings 신규 (v49.34 잔존)
-    _assert('T297 sec_recent_filings: fetchSECRecentFilings 정의',
-      typeof window.AIO.fetchSECRecentFilings === 'function',
-      typeof window.AIO.fetchSECRecentFilings);
+    var retired291 = ['fetchFinnhubInsider', 'fetchFinnhubShortInterest', 'computeMacroBeta'];
+    var allDefined = retired291.every(function(fn) { return typeof window.AIO[fn] === 'undefined'; });
+    _assert('T291 v57.76 + v60.16: personal Finnhub insider/short fetchers와 섹터 표 computeMacroBeta absent',
+      allDefined, retired291.filter(function(fn){return typeof window.AIO[fn] !== 'undefined';}).join(',') || 'all ok');
 
     _assert('T298 v57.76 personal FMP segment fetcher is gone: AIO.fetchFMPSegments undefined',
       typeof window.AIO.fetchFMPSegments === 'undefined',
       typeof window.AIO.fetchFMPSegments);
-  }
-
-  // ── Group43: v49.35 fundamental 페이지 15 기준 registry + 가용성 가시화 ──
-  function _testV4935PageCriteria() {
-    // T285: AIO_FUNDAMENTAL_PAGE_CRITERIA 15 entries
-    var pc = window.AIO_FUNDAMENTAL_PAGE_CRITERIA;
-    var pcCount = pc && pc.criteria ? Object.keys(pc.criteria).length : 0;
-    _assert('T285 fund_page_criteria_15: 15 entries 등록',
-      pcCount === 15, 'count=' + pcCount);
-
-    // T286: 핵심 기준 등록 — moat / insider-activity / short-interest
-    var hasMoat = pc && pc.criteria && pc.criteria['moat-economic'];
-    var hasInsider = pc && pc.criteria && pc.criteria['insider-activity'];
-    var hasShort = pc && pc.criteria && pc.criteria['short-interest'];
-    _assert('T286 fund_criteria_key: moat + insider + short-interest 등록',
-      !!hasMoat && !!hasInsider && !!hasShort && hasMoat.hallucinationRisk === 'high',
-      'moat=' + !!hasMoat + ' insider=' + !!hasInsider + ' short=' + !!hasShort);
-
-    // T287: getFundamentalPageCriteriaAudit
-    var audit = window.AIO.getFundamentalPageCriteriaAudit();
-    _assert('T287 fund_page_audit: coveragePct + notImplCount + highRiskCount',
-      audit && typeof audit.coveragePct === 'number' && audit.totalCriteria === 15 && typeof audit.highRiskCount === 'number',
-      audit ? 'coverage=' + audit.coveragePct + '% notImpl=' + audit.notImplCount + ' highRisk=' + audit.highRiskCount : 'missing');
-
-    // T288: getCriteriaCrossReferenceAudit — 3 registries
-    var xRef = window.AIO.getCriteriaCrossReferenceAudit ? window.AIO.getCriteriaCrossReferenceAudit() : null;
-    _assert('T288 criteria_cross_ref: page/fund 15 + analysis framework 17 perspectives',
-      xRef && xRef.pageCriteria15 === 15 && xRef.fundamentalCriteria15 === 15 && xRef.analysisFrameworkPerspective17 >= 17,
-      xRef ? ('page=' + xRef.pageCriteria15 + ' fund=' + xRef.fundamentalCriteria15 + ' framework=' + xRef.analysisFrameworkPerspective17 + ' total=' + xRef.analysisFrameworkTotal) : 'missing');
-
-    // T289 (v50.29 스펙 갱신): 가용성 배지 박스는 해설 블록과 함께 declutter — 레지스트리 15기준 자체를 검증
-    var fundCritReg = window.AIO_FUNDAMENTAL_PAGE_CRITERIA;
-    var fundCritInner = fundCritReg && fundCritReg.criteria ? fundCritReg.criteria : fundCritReg;
-    var fundCritLen = Array.isArray(fundCritInner) ? fundCritInner.length : (fundCritInner ? Object.keys(fundCritInner).length : 0);
-    _assert('T289 fund_criteria_registry: AIO_FUNDAMENTAL_PAGE_CRITERIA 15기준 등록 (배지 박스는 declutter로 제거)',
-      fundCritLen >= 15, 'criteria=' + fundCritLen);
-
-    // T290: getAutoOpsReadiness 21→22축 (pageCriteria 통합)
-    var ops = _getFullAutoOpsAudit();
-    _assert('T290 autoOps_22_axes: pageCriteria 통합',
-      ops && ops.pageCriteria && typeof ops.pageCriteria.coveragePct === 'number',
-      ops ? 'has pageCriteria=' + !!ops.pageCriteria : 'missing');
-  }
-
-  // ── Group42: v49.34 15 분석 분야 정성 출처 (SEC/Wikipedia) ────────────────
-  function _testV4934AnalysisFramework() {
-    // T279: AIO_ANALYSIS_FRAMEWORK_REGISTRY 15 fields
-    var afReg = window.AIO_ANALYSIS_FRAMEWORK_REGISTRY;
-    var fieldCount = afReg && afReg.fields ? Object.keys(afReg.fields).length : 0;
-    var perspectiveCount = afReg && typeof afReg.perspectiveKeys === 'function' ? afReg.perspectiveKeys().length : fieldCount;
-    _assert('T279 analysis_framework_registry: 17 perspectives + support fields registered',
-      perspectiveCount === 17 && fieldCount >= 19, 'perspectives=' + perspectiveCount + ' total=' + fieldCount);
-
-    // T280: high-hallucination-risk 필드 분류
-    var hr = afReg && afReg.highRiskFields ? afReg.highRiskFields(true) : [];
-    _assert('T280 high_risk_fields: 정성 분야 high-risk 분류 (≥5)',
-      hr.length >= 5, 'highRisk count=' + hr.length);
-
-    // T281: AIO.fetchSECBusinessDescription 정의 + CIK_MAP
-    _assert('T281 fetchSECBusinessDescription: 함수 정의 + Promise 반환',
-      typeof window.AIO.fetchSECBusinessDescription === 'function',
-      typeof window.AIO.fetchSECBusinessDescription);
-
-    // T282: AIO.fetchWikipediaCompany 정의
-    _assert('T282 fetchWikipediaCompany: 함수 정의',
-      typeof window.AIO.fetchWikipediaCompany === 'function',
-      typeof window.AIO.fetchWikipediaCompany);
-
-    // T283: getAnalysisFrameworkCoverageAudit
-    var afAudit = window.AIO.getAnalysisFrameworkCoverageAudit ? window.AIO.getAnalysisFrameworkCoverageAudit() : null;
-    _assert('T283 analysis_framework_audit: coveragePct + byType',
-      afAudit && typeof afAudit.coveragePct === 'number' && afAudit.byType && afAudit.totalCount >= 15,
-      afAudit ? 'coverage=' + afAudit.coveragePct + '% total=' + afAudit.totalCount : 'missing');
-
-    // T284: REGISTRY의 핵심 fields 확인
-    var hasBusinessStructure = afReg && afReg.fields && afReg.fields['business-structure'];
-    var hasRiskFactors = afReg && afReg.fields && afReg.fields['risk-factors'];
-    var hasCeo = afReg && afReg.fields && afReg.fields['ceo-management'];
-    _assert('T284 framework_fields_key: business-structure + risk-factors + ceo-management 등록',
-      !!hasBusinessStructure && !!hasRiskFactors && !!hasCeo && hasBusinessStructure.primarySource.indexOf('SEC') !== -1,
-      'biz=' + !!hasBusinessStructure + ' risk=' + !!hasRiskFactors + ' ceo=' + !!hasCeo);
   }
 
   // ── Group41: v49.33 chatSend 자동 검증 통합 + KR 종목 + 15기준 보강 ─────
@@ -3616,12 +3371,6 @@
     _assert('T275 resolve_kr_ticker: 삼성전자/삼전 → 005930.KS',
       resolveKr === '005930.KS' && resolveAlt === '005930.KS',
       'samsung=' + resolveKr + ' alt=' + resolveAlt);
-
-    // T276: 15 fundamental criteria coverage 80%+
-    var fcAudit = window.AIO.getFundamentalCriteriaAudit();
-    _assert('T276 fund_criteria_coverage: coveragePct >= 80% (v49.33 13/15)',
-      fcAudit && fcAudit.coveragePct >= 80,
-      fcAudit ? 'coverage=' + fcAudit.coveragePct + '%' : 'missing');
 
     // T277/T278 → v58.76: the developer-only VKOSPI value and health cards are retired (T366 covers the absence).
   }
@@ -3681,7 +3430,7 @@
     // T268: getAutoOpsReadiness 13→20축 통합 (5 신규 + 2 확장)
     var ops = _getFullAutoOpsAudit();
     _assert('T268 autoOps_20_axes: 5 신규 + 2 확장 통합',
-      ops && ops.numericGuideline && ops.tickerMapping && ops.chatPriceFetchHealth && ops.fundCriteria,
+      ops && ops.numericGuideline && ops.tickerMapping && ops.chatPriceFetchHealth,
       ops ? 'axes=' + Object.keys(ops).length : 'missing');
 
     // T269 (확장): assertTickerDataIntegrity 호출 + 6채널 구조
@@ -3695,18 +3444,6 @@
     }
     _assert('T269 ticker_data_integrity: assertTickerDataIntegrity 정의',
       typeof fn269 === 'function', typeof fn269);
-
-    // T270 (확장): AIO_FUNDAMENTAL_CRITERIA 15 entries
-    var fc = window.AIO_FUNDAMENTAL_CRITERIA;
-    var count = fc && fc.criteria ? Object.keys(fc.criteria).length : 0;
-    _assert('T270 fund_criteria_count: 15 entries 등록',
-      count === 15, 'count=' + count);
-
-    // T271 (확장): getFundamentalCriteriaAudit coveragePct
-    var fcAudit = window.AIO.getFundamentalCriteriaAudit();
-    _assert('T271 fund_criteria_audit: coveragePct 0~100 + notImplCount num',
-      fcAudit && typeof fcAudit.coveragePct === 'number' && typeof fcAudit.notImplCount === 'number',
-      fcAudit ? 'coverage=' + fcAudit.coveragePct + '% notImpl=' + fcAudit.notImplCount : 'missing');
 
     // T272 (확장): SAFELIST isCalibrationConstant
     var isCal = sl && sl.isCalibrationConstant ? sl.isCalibrationConstant('147-150') : false;
@@ -3806,24 +3543,11 @@
       inlineMatch && inlineMatch.mismatchCount === 0,
       inlineMatch ? 'mismatch=' + inlineMatch.mismatchCount : 'api missing');
 
-    // T247: AIO_STATIC_CONTENT_LIFECYCLE + Jensen 등록
-    var lc = window.AIO_STATIC_CONTENT_LIFECYCLE;
-    _assert('T247 static_content_registry_contains_no_point_in_time_payload', window.AIO_STATIC_CONTENT_LIFECYCLE && window.AIO_STATIC_CONTENT_LIFECYCLE.status === 'unavailable' && Object.keys(window.AIO_STATIC_CONTENT_LIFECYCLE.contents).length === 0, 'policy=' + JSON.stringify(window.AIO_STATIC_DATA_POLICY || null));
-
-    // T248: AIO_NAMED_ENTITY_REGISTRY + currentAs 날짜
-    var ne = window.AIO_NAMED_ENTITY_REGISTRY;
-    var feed = ne && ne.entities ? ne.entities['us-fed-chair'] : null;
-    _assert('T248 named_entities_require_runtime_verification', window.AIO_NAMED_ENTITY_REGISTRY && window.AIO_NAMED_ENTITY_REGISTRY.status === 'unavailable' && Object.keys(window.AIO_NAMED_ENTITY_REGISTRY.entities).length === 0, 'policy=' + JSON.stringify(window.AIO_STATIC_DATA_POLICY || null));
-
     // T249: AIO_MACRO_CALENDAR + NFP/CPI 등록
     var mc = window.AIO_MACRO_CALENDAR;
     _assert('T249 macro_calendar: us-nfp + us-cpi 등록',
       !!mc && !!mc.releases && !!mc.releases['us-nfp'] && !!mc.releases['us-cpi'],
       mc ? 'releases=' + Object.keys(mc.releases).length : 'missing');
-
-    // T250: AIO_KR_MACRO_RELEASE + 수출/CPI 등록
-    var kmr = window.AIO_KR_MACRO_RELEASE;
-    _assert('T250 kr_macro_release_claims_are_not_embedded', window.AIO_KR_MACRO_RELEASE && window.AIO_KR_MACRO_RELEASE.status === 'unavailable' && Object.keys(window.AIO_KR_MACRO_RELEASE.releases).length === 0, 'policy=' + JSON.stringify(window.AIO_STATIC_DATA_POLICY || null));
   }
 
   // ── Group37: v49.29 나머지 11항목 페이지 적용 ─────────────────────────────
@@ -3920,13 +3644,6 @@
     _assert('T229 themes_cycle_dom (v57.76 retired): cycle-dynamic readout absent from the themes page',
       !cyclePhase && !cycleInputs,
       'phase=' + !!cyclePhase + ' inputs=' + !!cycleInputs);
-
-    // T230 (v50.29 스펙 갱신): 콘솔 가이드 텍스트는 declutter로 제거(가시 dev 마커이기도 했음 — R206 정합)
-    // — 기능 자체(AIO_PIOTROSKI_CHECKLIST.score)가 단일 출처로 존재·작동하는지 검증
-    var pioReg = window.AIO_PIOTROSKI_CHECKLIST;
-    _assert('T230 piotroski_registry: AIO_PIOTROSKI_CHECKLIST.score 함수 존재 (페이지 가이드 텍스트는 declutter로 제거)',
-      !!pioReg && typeof pioReg.score === 'function',
-      'registry=' + !!pioReg + ' scoreFn=' + (pioReg ? typeof pioReg.score : 'n/a'));
   }
 
   // ── Group35: v49.27 핵심성 정비 + Static→Dynamic 전환 ────────────────────
@@ -4032,21 +3749,6 @@
     _assert('T203 breadth_consensus: 모순 신호 → conflict 보고',
       dx && dx.conflict && dx.conflict.positiveCount > 0 && dx.conflict.negativeCount > 0,
       dx ? ('verdict=' + dx.verdict + ' conflict=' + (dx.conflict ? JSON.stringify(dx.conflict) : 'null')) : 'api unavailable');
-
-    // T204: PIOTROSKI score (모든 항목 통과 시 9점)
-    var pio = window.AIO_PIOTROSKI_CHECKLIST;
-    var mockData = {
-      netIncome: 1000, roa: 0.10, cfo: 1200,
-      ltDebtPrev: 500, ltDebt: 400,
-      currRatio: 2.0, currRatioPrev: 1.5,
-      shares: 100, sharesPrev: 100,
-      gpm: 0.40, gpmPrev: 0.35,
-      assetTurnover: 1.2, assetTurnoverPrev: 1.0
-    };
-    var pioResult = pio && pio.score ? pio.score(mockData) : null;
-    _assert('T204 piotroski_score: 모든 항목 통과 시 9/9',
-      pioResult && pioResult.score === 9 && pioResult.verdict === '우수',
-      pioResult ? ('score=' + pioResult.score + ' verdict=' + pioResult.verdict) : 'undefined');
 
     // T205: getThresholdLabelAudit() 호출 가능 + registryLabels > 0
     var labAudit = window.AIO && typeof window.AIO.getThresholdLabelAudit === 'function'
@@ -4636,17 +4338,6 @@
     } catch(e) { t776detail = 'err: ' + (e && e.message); }
     _assert('T776 v5014_visible_dev_marker_zero: 가시 텍스트 내 개발자/버전 마커 0 (R206 재발 방지)', t776ok, t776detail);
 
-    // T777: breadth Page Routine에 200일선 부재 (사용자 상시 지시 — breadth는 5/20/50)
-    var t777ok = false, t777detail = '';
-    try {
-      var reg777 = window.AIO_PAGE_BRIEFS;
-      var steps = reg777 && reg777.breadth && reg777.breadth.steps;
-      var joined = Array.isArray(steps) ? steps.join(' ') : '';
-      t777ok = !!joined && joined.indexOf('200일선') < 0 && /5\/20\/50일선/.test(joined);
-      t777detail = 'steps[0]=' + (Array.isArray(steps) ? steps[0] : 'missing');
-    } catch(e) { t777detail = 'err: ' + (e && e.message); }
-    _assert('T777 v5014_breadth_no_200: breadth routine은 5/20/50일선 (200 제외)', t777ok, t777detail);
-
     // T778: 거버넌스 배지 한글화 (STALE/STATIC/OK/REF → 오래됨/정적/최신/참고)
     var t778ok = false, t778detail = '';
     try {
@@ -4890,7 +4581,7 @@
 
 
     // T800 (v50.30 대체): 핵심 결론 섹션 재배치 — sentiment 복합판단/breadth 종합진단이 상단, signal lockout 후순위
-    // P626-followup: found and fixed a real bug in _aioReorderCoreSections (js/aio-core.js) — the
+    // The order is static in index.html (the runtime reorder is gone). P626-followup history: a bug in the old reorder — the
     // signal lockout/exitTriggers move compared `.parentElement` against `entry-checklist-card`
     // directly, but that card lives inside a `.aio-section` wrapper while lockout/exitTriggers are
     // page-signal's own direct children, so the parent-equality check was always false and the move
@@ -4904,8 +4595,6 @@
     // to the anchor is the real, robust invariant, so check that directly instead.
     var t800ok = false, t800detail = '';
     try {
-      var hasReorder800 = typeof window._aioReorderCoreSections === 'function';
-      if (hasReorder800) window._aioReorderCoreSections();
       var idxOf = function(pageId, innerSel) {
         var p = document.getElementById('page-' + pageId); if (!p) return -1;
         var inner = p.querySelector(innerSel); if (!inner) return -1;
@@ -4926,7 +4615,7 @@
       var lockIdx = idxOf('signal', '#signal-lockout-dashboard');
       var tickIdx = idxOf('signal', '#sig-ticker-track');
       // 결론이 바로 뒤 인접 배치(sentiment) + 상단권(breadth ≤3) + lockout이 티커 뒤
-      t800ok = hasReorder800 && sentCompOrder && breadthVerdictIdx >= 0 && breadthVerdictIdx <= 4 /* P1395: hub tabs precede the title */ && ((lockIdx < 0 && tickIdx < 0) || (lockIdx > tickIdx && tickIdx >= 0));
+      t800ok = sentCompOrder && breadthVerdictIdx >= 0 && breadthVerdictIdx <= 4 /* P1395: hub tabs precede the title */ && ((lockIdx < 0 && tickIdx < 0) || (lockIdx > tickIdx && tickIdx >= 0));
       t800detail = 'sentOrder=' + [sentHeaderIdx,sentEvidenceIdx,sentVerdictIdx].join('<') + ' breadthIdx=' + breadthVerdictIdx + ' lock=' + lockIdx + '>tick=' + tickIdx;
     } catch(e) { t800detail = 'ERR:' + e.message; }
     _assert('T800 v5288_comp_evidence_then_synthesis: sentiment evidence precedes composite judgment, breadth stays upper, and signal lockout follows ticker', t800ok, t800detail);
@@ -4935,8 +4624,8 @@
     // T801: 비-guide 페이지에 .aio-page-brief/.aio-explain/.beginner-tip 0 + guide에는 설명 보존
     var t801ok = false, t801detail = '';
     try {
-      if (typeof window._aioRenderPageBrief === 'function' && window.AIO_PAGE_BRIEFS) {
-        Object.keys(window.AIO_PAGE_BRIEFS).forEach(function(id) { window._aioRenderPageBrief(id); });
+      if (typeof window._aioRenderPageBrief === 'function') {
+        (window.AIO_ALL_ROUTE_PAGE_IDS || []).forEach(function(id) { window._aioRenderPageBrief(id); });
       }
       var leaks = [];
       document.querySelectorAll('.page[id^="page-"]').forEach(function(p) {
@@ -4975,7 +4664,6 @@
     // ─── v50.33 종합5 개편: signal Exit 상단 이동 + cross-asset 안내문 제거 + 브리핑 뉴스 캡 ───
     var t803ok = false, t803detail = '';
     try {
-      if (typeof window._aioReorderCoreSections === 'function') window._aioReorderCoreSections();
       var ps803 = document.getElementById('page-signal');
       var kids803 = ps803 ? Array.from(ps803.children) : [];
       var idx803 = function(id){ var e=document.getElementById(id); if(!e||!ps803) return -1; var n=e; while(n&&n.parentElement!==ps803)n=n.parentElement; return kids803.indexOf(n); };
@@ -4994,7 +4682,7 @@
     // ─── v50.34 종합5 마무리: home 결론→근거→액션 그룹화 (breadth 차트 접기는 구조 복잡으로 보류) ───
     var t804ok = false, t804detail = '';
     try {
-      if (typeof window._aioReorderCoreSections === 'function') { showPage('home'); window._aioReorderCoreSections(); }
+      showPage('home');
       var ph804 = document.getElementById('page-home');
       var k804 = ph804 ? Array.from(ph804.children) : [];
       var hi = function(id){ var e=document.getElementById(id); return e?k804.indexOf(e):-1; };
@@ -5022,7 +4710,6 @@
     // ─── v50.36 분석5 verdict-first: technical 건강도/themes 사이클을 헤더 직후로 + 죽은 설명서 소스 0 ───
     var t806ok = false, t806detail = '';
     try {
-      if (typeof window._aioReorderCoreSections === 'function') window._aioReorderCoreSections();
       // page 직속 자식 중 inner 셀렉터를 감싸는 것을 찾는 헬퍼 (코어 _directChildOf 미러)
       var dchild = function(page, sel){ var inner = page && page.querySelector(sel); if (!inner) return null; var n = inner; while (n && n.parentElement !== page) n = n.parentElement; return n; };
       var idxIn = function(page, el){ return (page && el) ? Array.prototype.indexOf.call(page.children, el) : -2; };
@@ -6636,7 +6323,7 @@
     var provenance930 = window.AIO && typeof window.AIO.getTypedProvenanceAudit === 'function' ? window.AIO.getTypedProvenanceAudit() : null;
     _assert('T930 typed_provenance_action_strength (H2-12): runtime-derived bundle ID is shared by score/UI/AI and covers all critical inputs', !!provenance930 && provenance930.status === 'pass' && provenance930.checks.sameEvidenceIdAcrossUiScoreAi && provenance930.checks.realRuntimeBundle && provenance930.checks.criticalInputsCovered && provenance930.checks.missingAndNeutralDistinct && provenance930.checks.futureAsOfBlocked && provenance930.checks.staleManualActionWeak && provenance930.checks.lineageExportable, JSON.stringify(provenance930));
     var architecture931 = window.AIO && typeof window.AIO.getArchitectureGovernanceAudit === 'function' ? window.AIO.getArchitectureGovernanceAudit() : null;
-    _assert('T931 architecture_boundary_audit (H2-15): portfolio adapter slice is complete while remaining legacy slices stay explicit', !!architecture931 && architecture931.status === 'partial' && architecture931.partialByDesign === true && Object.keys(architecture931.boundaries || {}).length >= 7 && architecture931.completedSlices.indexOf('portfolio-storage-adapter') >= 0 && architecture931.incompleteSlices.length >= 2, JSON.stringify(architecture931));
+    _assert('T931 architecture_boundary_audit (H2-15): portfolio adapter slice is complete while remaining legacy slices stay explicit', !!architecture931 && architecture931.status === 'partial' && architecture931.partialByDesign === true && Object.keys(architecture931.boundaries || {}).length >= 6 && Object.keys(architecture931.boundaries).every(function(key){ return architecture931.boundaries[key] === true; }) && architecture931.completedSlices.indexOf('portfolio-storage-adapter') >= 0 && architecture931.incompleteSlices.length >= 2, JSON.stringify(architecture931));
   }
 
   // Group93: v52.75/WP-AI0 public beta contract — concrete action text is
@@ -7081,24 +6768,6 @@
     _assert('T978 request_conversation_envelope (WP-AI11): request carries session/turn/route/entity ownership',
       request982 && request982.conversationId && request982.turnId === 1 && request982.route === 'ticker' && request982.entityKey === 'NVDA' && request982.conversationState,
       JSON.stringify(request982));
-
-    var pct = window.AIO.runApprovedCalculation('percent-change', { base: 100, current: 110 }, { inputEvidenceIds: ['ev-base', 'ev-current'], assumptions: ['same currency'] });
-    var pctAudit = window.AIO.checkCalculationInvariant(pct, 10, 1e-9);
-    _assert('T980 calculation_evidence_arithmetic (WP-AI12): approved calculator emits auditable exact result',
-      pct.version === 'wp-ai12.calculation-evidence.v1' && pct.formulaVersion === 'percent-change.v1' && pct.decisionUse === false && pctAudit.blocked === false && pctAudit.expected === 10,
-      JSON.stringify({ evidence: pct, audit: pctAudit }));
-
-    var invalid = window.AIO.createCalculationEvidence({ calculator: 'fixture', formulaVersion: 'fixture.v1', inputEvidenceIds: [], inputs: { base: 100 }, result: 11, decisionUse: true });
-    var invalidAudit = window.AIO.checkCalculationInvariant(invalid, 10, 1e-9);
-    var unknown = window.AIO.runApprovedCalculation('not-approved', { value: 1 });
-    _assert('T981 calculation_evidence_fail_closed (WP-AI12): mutation/incorrect arithmetic and unknown calculators are blocked',
-      invalidAudit.blocked === true && invalidAudit.issues.indexOf('model-decision-use-forbidden') >= 0 && invalidAudit.issues.indexOf('invariant-mismatch') >= 0 && unknown.blocked === true,
-      JSON.stringify({ invalid: invalidAudit, unknown: unknown }));
-
-    var weight = window.AIO.runApprovedCalculation('portfolio-weight', { positionValue: 25, totalValue: 100 }, { inputEvidenceIds: ['ev-pf'] });
-    _assert('T982 approved_calculation_registry (WP-AI12): portfolio weight is deterministic and evidence-linked',
-       weight.result === 25 && weight.inputEvidenceIds[0] === 'ev-pf' && window.AIO.validateCalculationEvidence(weight).blocked === false,
-       JSON.stringify(weight));
   }
 
   function _testV5283RetrievalQualityAndConduct() {
@@ -7710,8 +7379,6 @@
     { id:'G039', name:'_testV4931HighRoadmap', run:_testV4931HighRoadmap },
     { id:'G040', name:'_testV4932ChatAccuracy', run:_testV4932ChatAccuracy },
     { id:'G041', name:'_testV4933AutoValidation', run:_testV4933AutoValidation },
-    { id:'G042', name:'_testV4934AnalysisFramework', run:_testV4934AnalysisFramework },
-    { id:'G043', name:'_testV4935PageCriteria', run:_testV4935PageCriteria },
     { id:'G044', name:'_testV4936Coverage100', run:_testV4936Coverage100 },
     { id:'G045', name:'_testV4937PageSequentialAudit', run:_testV4937PageSequentialAudit },
     { id:'G046', name:'_testV4938HomeDeepAudit', run:_testV4938HomeDeepAudit },

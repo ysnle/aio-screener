@@ -2,8 +2,10 @@
 // trend-and-breadth pair, the 시장 폭 equal-weight marker and the scenario rotation check. Sessions are the US calendar's
 // (a weekend or holiday row that carries the previous close is not one), and both changes run between the same two
 // dates: the last close both series have and the S&P 500 session 20 sessions before it, which the equal-weight series
-// must also have. A gap that would pair two different days is not computed.
+// must also have. A gap that would pair two different days, or span more open sessions than it is labelled with (a
+// missing S&P 500 close inside the window), is not computed.
 import { buildCloseSeries } from '../session/close-series.js';
+import { countOpenSessionsBetween } from '../session/market-calendar.js';
 
 export const EQUAL_WEIGHT_GAP_SESSIONS = 20;
 
@@ -21,6 +23,8 @@ export function equalWeightGap(history = [], { through = null, sessions = EQUAL_
   while (end >= 0 && !equalAt.has(cap[end].date)) end -= 1;
   const start = end - sessions;
   if (start < 0 || !equalAt.has(cap[start].date)) return null;
+  // A missing S&P 500 close inside the window would stretch the span past `sessions`; the value is withheld instead.
+  if (countOpenSessionsBetween(cap[start].date, cap[end].date, 'US') !== sessions) return null;
   const [a, b] = [cap[start], cap[end]];
   const [ea, eb] = [equalAt.get(a.date), equalAt.get(b.date)];
   if (!(a.value > 0 && b.value > 0 && ea > 0 && eb > 0)) return null;

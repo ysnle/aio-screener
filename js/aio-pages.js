@@ -636,16 +636,6 @@ function showThemeDetail(themeId) {
         label: String(theme.nameKr || theme.name || theme.id || themeId),
          etf: theme.etf || null,
          compositeBase: theme.compositeBase || null,
-         insight: (function() {
-           var insight = THEME_INSIGHTS[theme.id] || {};
-           return {
-             macro: insight.macro || '',
-             paradox: insight.paradox || '',
-             chainEffect: insight.chainEffect || '',
-             sentiment: insight.sentiment || '',
-             breakSignals: Array.isArray(insight.breakSignals) ? insight.breakSignals.slice() : []
-           };
-         }()),
         pct: _themeFinitePct(perf.chgPct) ? Number(perf.chgPct) : null,
         breadth: _themeFinitePct(breadth) ? Number(breadth) : null,
         source: perf.source || 'quote-missing',
@@ -802,32 +792,6 @@ var KR_SUB_THEMES = [
 
 var KR_SUB_THEME_INDEX = {};
 KR_SUB_THEMES.forEach(function(st, i) { KR_SUB_THEME_INDEX[st.id] = i; });
-
-// KR_SUB_THEMES kr_* ID ↔ KR_THEME_INSIGHTS short ID 매핑
-// (KR_THEME_INSIGHTS는 기존 UI themeId 체계 유지, 신규 kr_* 체계와 연결하는 브릿지)
-var KR_INSIGHT_MAP = {
-  'kr_semi_hbm':'semi', 'kr_semi_equip':'semi', 'kr_robotics':'robot',
-  'kr_ai_sw':'ai-sw', 'kr_medtech':'medtech_kr', 'kr_shipbuild':'shipbuilding',
-  'kr_power_eq':'power-grid', 'kr_nuclear':'nuclear', 'kr_kbeauty':'kbeauty',
-  'kr_kfood':'kfood', 'kr_finance':'finance', 'kr_auto':'auto',
-  'kr_bio':'bio', 'kr_defense':'defense', 'kr_energy':'energy_kr',
-  'kr_battery':'battery', 'kr_content':'kcontent', 'kr_gaming':'gaming',
-  'kr_drone':'drone', 'kr_reit':'reit', 'kr_construction':'construction',
-  'kr_travel':'travel'
-};
-
-// ═══════════════════════════════════════════════════════════════
-//  테마별 맞춤 인사이트 데이터 (레퍼런스 기반)
-// ═══════════════════════════════════════════════════════════════
-var THEME_INSIGHTS = Object.freeze({});
-// SUB_THEME_INSIGHTS, THEME_NARRATIVES and THEME_NARRATIVES_META (empty, never read) are deleted.
-// ═══════════════════════════════════════════════════════════════
-// 한국 22개 테마 구조적 내러티브 (why / valueChain / playerRoles)
-// kr-theme 상세 페이지 + Top 3 한국 핫테마 AI 프롬프트 주입용
-// 한국 테마 역시 검증된 시세·뉴스 증거가 없으면 제공하지 않는다.
-// ═══════════════════════════════════════════════════════════════
-var KR_THEME_NARRATIVES_META = Object.freeze({ status:'unavailable', reason:'정적 한국 테마 수치 제거 — 시세·뉴스 증거만 허용' });
-var KR_THEME_NARRATIVES = Object.freeze({});
 
 // ═══════════════════════════════════════════════════════════════
 //  THEMES PAGE INIT & EVENT WIRING

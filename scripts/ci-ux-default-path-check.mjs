@@ -70,10 +70,6 @@ const canvasTags = [...html.matchAll(/<canvas\b[^>]*>/gi)].map((m) => m[0]);
 const unlabeledCanvas = canvasTags.filter((tag) => !/\b(aria-label|aria-labelledby)\s*=/.test(tag) || !/\brole\s*=\s*["']img["']/.test(tag) && !/\baria-hidden\s*=\s*["']true["']/.test(tag));
 check('visible canvas elements must have accessible names or be explicitly hidden', canvasTags.length > 0 && unlabeledCanvas.length === 0, `unlabeled=${unlabeledCanvas.slice(0, 3).join(' | ')}`);
 
-check('chart registry resize must skip hidden charts to avoid viewport resize storms',
-  // A third clause matched `offsetParent !== null` in js/aio-ui.js's Ctrl+K handler, not chart code; it left with that handler.
-  /resizeAllVisible/.test(core) && /_isVisibleChart/.test(core),
-  'resizeAllVisible/_isVisibleChart contract missing');
 check('quote status comes from one presenter; the data layer no longer writes clock-based quote labels (P1326/R671)',
   !/클라 시세/.test(data) && /aio:quoteTopbar/.test(data),
   'UX-10 single presenter missing');

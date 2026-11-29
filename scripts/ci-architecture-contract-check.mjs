@@ -47,6 +47,10 @@ const forbiddenByLayer = {
 // v58.64 (architecture audit M2): AI context once imported its market models from UI components, tying the AI load graph
 // to screen code. v60.73: that rule is one row of the layer table (architecture/layer-dependencies.json) read from the
 // real import graph — which layer may import which, exact exceptions that only shrink, and no static import cycle.
+// The script and Worker sources (scripts/, worker/) the one-owner rules below also sweep.
+const scriptFiles = ['scripts', 'worker'].flatMap((dir) => fs.existsSync(path.join(root, dir))
+  ? fs.readdirSync(path.join(root, dir), { recursive: true }).map((rel) => `${dir}/${String(rel).split(path.sep).join('/')}`).filter((rel) => /\.m?js$/.test(rel) && !rel.includes('node_modules'))
+  : []);
 {
   const { srcImportGraph, layerViolations, staticCycles } = await import('./lib/src-import-graph.mjs');
   const rules = JSON.parse(read('architecture/layer-dependencies.json'));
@@ -69,10 +73,16 @@ const forbiddenByLayer = {
   if (loop.length !== 1 || loop[0].length !== 3) fail(`v60.73 cycle rule negative control: ${JSON.stringify(loop)}`);
   // v60.73: one median. Sixteen files each sorted and halved a list themselves and disagreed on an empty one (null or
   // NaN); the body now lives only in src/domain/shared/number.js (theme-medians.js adds the finite filter and floor).
+  // Scripts and the Worker import it too (scripts/lib/13f-value-unit.mjs, the backtests). Not a copy: the longrun
+  // backtest's middle phase (backtest-trading-score-longrun.mjs) picks one row, the lower middle, without averaging.
   const MEDIAN_BODY = /\.length % 2 \? \w+\[\w+\] : \(/;
   const MEDIAN_OWNER = 'src/domain/shared/number.js';
-  const copies = graph.files.filter((file) => file !== MEDIAN_OWNER && MEDIAN_BODY.test(read(file)));
+  const medianSelf = 'scripts/ci-architecture-contract-check.mjs'; // its negative control spells the body
+  const medianCopies = (files, readFile) => files.filter((file) => file !== MEDIAN_OWNER && file !== medianSelf && MEDIAN_BODY.test(readFile(file)));
+  const copies = medianCopies([...graph.files, ...scriptFiles], read);
   if (copies.length) fail(`v60.73 local median body — import median from ${MEDIAN_OWNER}: ${copies.join(', ')}`);
+  const plantedMedian = { 'scripts/lib/planted.mjs': 'const mid = (s, m) => s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;', 'scripts/lib/clean.mjs': "import { median } from '../../src/domain/shared/number.js';" };
+  if (!scriptFiles.includes('scripts/lib/13f-value-unit.mjs') || medianCopies(Object.keys(plantedMedian), (file) => plantedMedian[file]).join() !== 'scripts/lib/planted.mjs') fail('v60.73 median rule negative control: scripts/ is swept and a planted script copy is caught');
   if (!MEDIAN_BODY.test(read(MEDIAN_OWNER)) || !MEDIAN_BODY.test('return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;')) fail('v60.73 median rule no longer matches the owner or its negative control');
   // v60.73: one M/D label. 23 files carried shortDate's exact body (empty string for a missing date); copies with a
   // different empty text ('—', '날짜 미상', the raw string) are other labels and stay local.
@@ -132,9 +142,6 @@ const forbiddenByLayer = {
 {
   const RENAME = /\b(?:renameSync|rename)\(/;
   const MOVES = new Set(['scripts/lib/atomic-write.mjs', 'scripts/build-pages-bundle.mjs', 'scripts/record-fix.mjs', 'scripts/masters-managers-store.mjs']);
-  const scriptFiles = ['scripts', 'worker'].flatMap((dir) => fs.existsSync(path.join(root, dir))
-    ? fs.readdirSync(path.join(root, dir), { recursive: true }).map((rel) => `${dir}/${String(rel).split(path.sep).join('/')}`).filter((rel) => /\.m?js$/.test(rel) && !rel.includes('node_modules'))
-    : []);
   const self = 'scripts/ci-architecture-contract-check.mjs'; // its negative control spells the pattern
   const copies = scriptFiles.filter((rel) => rel !== self && !MOVES.has(rel) && RENAME.test(read(rel)));
   if (copies.length) fail(`v60.73 hand-written temp+rename — use atomicWriteFile/atomicWriteFileSync from scripts/lib/atomic-write.mjs: ${copies.join(', ')}`);

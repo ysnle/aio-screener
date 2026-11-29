@@ -1,18 +1,13 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
+import { readJson } from './lib/repo-fs.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const knowledgeDir = path.join(root, 'public-data', 'knowledge');
-const readJson = async (name) => JSON.parse(await fs.readFile(path.join(knowledgeDir, name), 'utf8'));
 
-const [coverage, research, domains, articles] = await Promise.all([
-  readJson('coverage-matrix.json'),
-  readJson('research-dossiers.json'),
-  readJson('domain-dossiers.json'),
-  readJson('articles.json')
-]);
+const [coverage, research, domains, articles] = ['coverage-matrix.json', 'research-dossiers.json', 'domain-dossiers.json', 'articles.json']
+  .map((name) => readJson(`public-data/knowledge/${name}`));
 const generatedAt = [coverage.generatedAt, research.generatedAt, domains.generatedAt, articles.generatedAt].filter(Boolean).sort().at(-1) || '1970-01-01T00:00:00.000Z';
 
 const output = {

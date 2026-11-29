@@ -2511,7 +2511,7 @@ check('Telegram digest reaches SCREENER_DB memo', /_aioApplyTelegramDigestToScre
   check('v57.81 the producer picks a category focus by primary tag', /function bestTextForTag\(tag\) \{\s*const hit = items\.filter\(it => Array\.isArray\(it\.tags\) && it\.tags\[0\] === tag && it\.text\)/.test(fetchTelegram));
 }
 check('Telegram runtime replaces stale static narrative with dynamic artifact fields', /themes:\s*Array\.isArray\(raw\.themes\)/.test(data) && /categories:\s*Array\.isArray\(raw\.categories\)/.test(data) && /pageMap:\s*raw\.pageMap/.test(data) && /window\.AIO\.getTelegramPageCoverageAudit = function/.test(read('js/aio-qa-audits.js')));
-check('client current Telegram feed uses only the digest current24h lane', /rawCurrent24hItems/.test(data) && /AIO_TELEGRAM_CURRENT_ITEMS/.test(data) && /_aioRenderTelegramFeedHtml/.test(data));
+check('client current Telegram feed uses only the digest current24h lane', /rawCurrent24hItems/.test(data) && /AIO_TELEGRAM_CURRENT_ITEMS/.test(data));
 check('news native summary projects count, source, risk, sentiment, and shared-cut status', /renderNewsSummary/.test(newsPage) && /news-24h-count/.test(newsPage) && !/news-risk-count|news-sent-score/.test(newsPage) && /last-fetch-time/.test(newsPage)); // sentiment/risk strip retired
 check('browser tests cover Telegram memo injection', /T831[\s\S]{0,2400}SCREENER_DB memo/.test(tests));
 
@@ -3530,19 +3530,7 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   const wrong = names ? cases.filter(([text, sym, name, expected]) => names(text, sym, name) !== expected).map(([text]) => text) : ['function missing'];
   check('v59.42 Telegram memo company names match whole words (no "Arm" in "alarm")', wrong.length === 0, wrong.join(' | '));
 }
-// Coverage pass: the Telegram feed card printed the channel name into HTML unescaped, and its header "N건" was
-// the count after the per-page cap, so seven matching posts read as five.
-{
-  const tgFeedFnText = extractFunctionSource(read('js/aio-data.js'), '_aioRenderTelegramFeedHtml');
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const posts = Array.from({ length: 7 }, (_, k) => ({ channel: k ? 'known' : '<b>x</b>', text: `post ${k}`, tags: ['macro'], score: k, localDateKst: '2026-10-28', url: 'https://t.me/s/x' }));
-  const win = { AIO_TELEGRAM_CURRENT_ITEMS: posts, AIO_TELEGRAM_WEEKLY_DIGEST: { channels: [1, 2, 3, 4] }, AIO: {} };
-  const render = tgFeedFnText ? new Function('window', '_TG_PAGE_TAGS', '_TG_PAGE_CFG', '_TG_CH_SRC', 'escHtml', 'escUrl', '_aioProcessTelegramItem', '_aioTelegramStandalone',
-    `${tgFeedFnText}\nreturn _aioRenderTelegramFeedHtml;`)(win, { 'market-news': ['macro'] }, { 'market-news': ['최신 소식', 5, false, 'date', false] }, { known: 'Known' }, esc, (u) => u,
-    () => ({ cat: { cls: 'c', label: '<i>tag</i>' }, hlHeadline: 'h', body: '', tickerHtml: '' }), () => true) : null;
-  const feedMarkup = render ? render('market-news') : '';
-  check('P2128 Telegram feed escapes the channel name and tag label and counts matching posts before the cap', !feedMarkup.includes('<b>x</b>') && !feedMarkup.includes('<i>tag</i>') && /5건 표시, 해당 7건/.test(feedMarkup), feedMarkup.slice(0, 300));
-}
+// P2128's Telegram feed-card check left with the dev-only post-text renderer (v60.74); no screen renders post text.
 
 // The degradation gate runs before the refresh commit on a depth-1 checkout, so it compares the working tree
 // with HEAD (the last published data.json); after the commit it falls back to HEAD^, and with no parent it passes.

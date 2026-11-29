@@ -2,6 +2,10 @@
 import { readNumber as finite } from '../domain/shared/number.js';
 export const VERIFY_KEY = 'aio_vault_verify_v1';
 export const VAULT_SALT_KEY = 'aio_vault_salt';
+// PBKDF2 iteration counts of the PIN key. Never change either value: existing ciphertext decrypts only with the count it
+// was written under (the legacy count reads data saved before the raise).
+export const VAULT_KDF_ITERATIONS = 310000;
+export const VAULT_LEGACY_KDF_ITERATIONS = 100000;
 const VERIFY_TEXT = 'AIO Vault authenticated v1';
 export const PERSONAL_KEYS = Object.freeze(['aio_portfolio_data', 'aio_portfolio_ledger', 'aio_portfolio_fx_legs', 'aio_portfolio_trades']);
 const encrypted = (value) => typeof value === 'string' && value.startsWith('aio_enc::');
@@ -29,10 +33,10 @@ export async function authenticateVault(vault, pin, { storage, saltStorage, sens
       if (verify || ciphertexts.length) throw new Error('vault-salt-missing');
       vault._salt = crypto.getRandomValues(new Uint8Array(16));
     }
-    const derivedKey = await vault.deriveKey(pin, vault._salt, 310000);
+    const derivedKey = await vault.deriveKey(pin, vault._salt, VAULT_KDF_ITERATIONS);
     assertCurrent(vault, generation);
     vault._derivedKey = derivedKey;
-    const legacyDerivedKey = await vault.deriveKey(pin, vault._salt, 100000);
+    const legacyDerivedKey = await vault.deriveKey(pin, vault._salt, VAULT_LEGACY_KDF_ITERATIONS);
     assertCurrent(vault, generation);
     vault._legacyDerivedKey = legacyDerivedKey;
     if (verify) {

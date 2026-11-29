@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { rawHoldingRow, securityMasterBoundary } from './lib/masters-raw-rows.mjs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { writeJsonIfSemanticallyChanged } from './lib/13f-semantic-hash.mjs';
+import { readJson } from './lib/repo-fs.mjs';
 import { readManagerRows, writeManagerRows } from './lib/masters-manager-store.mjs';
 import { buildReferenceTickerMap, normalizeCusip, resolveExactTicker } from '../src/domain/instruments/ticker-exact.js';
 import { annotateCorporateActions, detectSplitSuspects } from '../src/domain/masters/corporate-actions.js';
@@ -12,28 +13,20 @@ import { detectValueScaleSuspects } from '../src/domain/masters/value-scale.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mastersDir = path.join(root, 'public-data', 'masters');
-const readJson = async (name) => JSON.parse(await fs.readFile(path.join(mastersDir, name), 'utf8'));
+const mastersJson = (name) => readJson(`public-data/masters/${name}`);
 
 async function writeAtomic(file, value, { pretty = true } = {}) {
   await writeJsonIfSemanticallyChanged(file, value, { pretty, writer: atomicWriteFile });
 }
 
-const [holdings, historyIndex, historyRows, issuerAggregates, mastersIndex, filingDiscovery, managerPrinciples, securityMaster] = await Promise.all([
-  readJson('holdings.json'),
-  readJson('history-index.json'),
-  readJson('history-holdings.json'),
-  readJson('issuer-aggregates.json'),
-  readJson('index.json'),
-  readJson('filing-discovery.json'),
-  readJson('manager-principles.json'),
-  readJson('security-master.json')
-]);
+const [holdings, historyIndex, historyRows, issuerAggregates, mastersIndex, filingDiscovery, managerPrinciples, securityMaster] = ['holdings.json', 'history-index.json',
+  'history-holdings.json', 'issuer-aggregates.json', 'index.json', 'filing-discovery.json', 'manager-principles.json', 'security-master.json'].map(mastersJson);
 
 // Rows carry `tickerExact` only when the CUSIP maps to exactly one listed symbol — the exact
 // entries of the reference crosswalk and the OpenFIGI cache (collect-13f-figi-tickers.mjs), dropped where they disagree.
 // The page shows a ticker chip (→ 종목 요약) for these rows and the readable SEC name for the rest.
-const readOptionalJson = async (name) => { try { return await readJson(name); } catch (error) { if (error?.code === 'ENOENT') return null; throw error; } };
-const [referenceMaster, figiMap] = await Promise.all([readOptionalJson('security-master-reference.json'), readOptionalJson('cusip-ticker-map.json')]);
+const readOptionalJson = (name) => { try { return mastersJson(name); } catch (error) { if (error?.code === 'ENOENT') return null; throw error; } };
+const [referenceMaster, figiMap] = [readOptionalJson('security-master-reference.json'), readOptionalJson('cusip-ticker-map.json')];
 const referenceTickers = buildReferenceTickerMap(referenceMaster);
 const figiEntries = figiMap?.schema === 'masters-cusip-ticker-map.v1' ? figiMap.entries || {} : {};
 const tickerExactOf = (row) => {

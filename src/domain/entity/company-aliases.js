@@ -3,6 +3,8 @@
 // the other company by one of these exact spellings (case-sensitive, whole word; the longest name wins, so 'Samsung SDI'
 // is never read as 'Samsung'). A name not listed stays plain text: nothing is inferred from a ticker-shaped word.
 // Three unlisted AI labs that sit at the end of many money flows are kept as named nodes without a ticker.
+import { escapeRegExp as escape } from '../shared/regexp.js';
+
 export const COMPANY_ALIASES = Object.freeze({
   '000660.KS': ['SK hynix', 'SK Hynix', 'SK하이닉스'], '005380.KS': ['Hyundai Motor', '현대자동차', '현대차'],
   '005930.KS': ['Samsung Electronics', 'Samsung Foundry', '삼성전자', 'Samsung'], '006400.KS': ['Samsung SDI', '삼성SDI'],
@@ -73,7 +75,6 @@ export const COMPANY_ALIASES = Object.freeze({
 /** Unlisted companies that end many AI money flows. Shown by name, never linked to a stock page. */
 export const PRIVATE_NODES = Object.freeze({ '@OpenAI': ['OpenAI'], '@Anthropic': ['Anthropic'], '@xAI': ['xAI'] });
 
-const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Whole word: no Latin letter or digit right before or after (Hangul particles after a Korean name are fine).
 const ENTRIES = Object.entries({ ...COMPANY_ALIASES, ...PRIVATE_NODES })
   .flatMap(([id, names]) => names.map((name) => ({ id, name })))

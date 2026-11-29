@@ -1,7 +1,8 @@
-// Daily call counters for the free provider tiers (localStorage aio_quota_{provider}, reset each UTC day);
-// a warning at 80% and a skip notice at the limit. A local counter does not see another browser or application,
-// so the shared atomic quota (window.AIO.tryAcquireAIQuota) answers first when it handles the provider. Moved
-// unchanged from src/ui/chat/panel.js (roadmap item 11, layer 1 채팅); window._bumpApiCounter/_isQuotaExceeded keep the names.
+// Daily call limits for the free provider tiers. The counter itself is js/aio-core.js window.AIO.tryAcquireAIQuota
+// (localStorage aio_quota_{provider}, reset each UTC day, with an in-page lock); it always answers, so this module only
+// names the limits, logs the skip and reads the stored count back. A local counter does not see another browser or
+// application. Moved from src/ui/chat/panel.js (roadmap item 11, layer 1 채팅); window._bumpApiCounter/_isQuotaExceeded
+// keep the names. Only rss2json (js/aio-data.js) still calls them.
 export const QUOTA_LIMITS = {
   fmp: { daily: 250, label: 'FMP 재무제표' },
   twelveData: { daily: 800, label: 'Twelve Data 지표' },
@@ -15,25 +16,10 @@ const log = (root, level, msg) => { if (typeof root._aioLog === 'function') root
 export function bumpApiCounter(providerKey, root = globalThis) {
   try {
     const lim = QUOTA_LIMITS[providerKey];
-    if (!lim) return 0;
-    if (root.AIO && typeof root.AIO.tryAcquireAIQuota === 'function') {
-      const atomicQuota = root.AIO.tryAcquireAIQuota(providerKey, lim.daily);
-      if (atomicQuota && atomicQuota.handled) {
-        if (!atomicQuota.allowed) log(root, 'error', `${lim.label} 일일 한도 도달 또는 quota lock — ${providerKey} 호출 스킵`);
-        return atomicQuota.count;
-      }
-    }
-    const today = new Date().toISOString().slice(0, 10);
-    const lsKey = `aio_quota_${providerKey}`;
-    const raw = root.localStorage.getItem(lsKey);
-    let q = raw ? JSON.parse(raw) : { date: today, count: 0 };
-    if (q.date !== today) q = { date: today, count: 0 };
-    q.count = (q.count || 0) + 1;
-    root.localStorage.setItem(lsKey, JSON.stringify(q));
-    const warnAt = Math.floor(lim.daily * 0.8);
-    if (q.count === warnAt) log(root, 'warn', `${lim.label} 일일 한도(${lim.daily}) 80% 도달 — 남은 ${lim.daily - q.count}회`);
-    if (q.count >= lim.daily) log(root, 'error', `${lim.label} 일일 한도 도달! ${providerKey} 호출 스킵 — 24h 후 리셋`);
-    return q.count;
+    if (!lim || !root.AIO || typeof root.AIO.tryAcquireAIQuota !== 'function') return 0;
+    const atomicQuota = root.AIO.tryAcquireAIQuota(providerKey, lim.daily);
+    if (atomicQuota && !atomicQuota.allowed) log(root, 'error', `${lim.label} 일일 한도 도달 또는 quota lock — ${providerKey} 호출 스킵`);
+    return atomicQuota ? atomicQuota.count : 0;
   } catch (_) { return 0; }
 }
 

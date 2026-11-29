@@ -872,7 +872,7 @@ check('QA-GLOSSARY-SWEEP/P1261 every figure source row declares kind, source and
   check('v60.08 each page view has a tab and a section list in page-views.css', pagesWithViews.length >= 2 && drift.length === 0, drift.join('; '));
 }
 // user-visible correctness regressions found by the 2026-09-28 full audit (V2-BLUEPRINT N1/N2/N5/N10/N24/N31).
-check('P1315 KR theme detail reads the optional KR_THEME_INSIGHTS global behind a typeof guard', !/var kti = KR_THEME_INSIGHTS\[/.test(krData) && /typeof KR_THEME_INSIGHTS !== 'undefined'/.test(krData));
+check('P1315 KR theme detail never reads the undefined KR_THEME_INSIGHTS global', !/KR_THEME_INSIGHTS\[/.test(krData));
 check('P1315 KR index cards carry no hardcoded direction class/colour; direction follows the live previous-close delta', !/kr-idx-card (?:up|down)"/.test(html) && !/id="kr-(?:kospi|kosdaq|krw)-price" style="color:var\(--(?:green|red)\)"/.test(html) && /_krIdxCard\.classList\.toggle\('up', atomicDelta > 0\)/.test(data));
 check('P1315 a11y direction classes carry colour, not only a glyph (v58.80: direction tokens, up red / down blue)', /\.a11y-up \{ color: var\(--color-data-up\); \}/.test(html) && /\.a11y-dn \{ color: var\(--color-data-down\); \}/.test(html));
 check('P1315 signal weight legend uses the canonical 심리 component (F&G + put/call), not 모멘텀/추세추종', !/모멘텀\(F&G·추세추종\)/.test(html + ui) && !/심리\(공포·탐욕·풋콜\) 25%/.test(html)); // The weighted legend left with the score

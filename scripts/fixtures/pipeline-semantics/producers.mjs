@@ -79,6 +79,69 @@ export const cases = [
       const stalledBody = async (url, { signal }) => ({ ok: true, status: 200, json: () => new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })))) });
       await assert.rejects(fetchJsonWithDeadline('x', { timeoutMs: 20, fetchImpl: stalledBody }), { name: 'AbortError' });
   } },
+  { id: 'v60.73', name: 'collector HTTP options: statusMessage names a non-2xx, onRetry runs before each injected wait, a stalled request ends at the deadline with the abort reason', run: async ({ load }) => {
+      const { fetchWithDeadline, fetchJsonWithDeadline, withRetry } = await load('scripts/lib/http-fetch.mjs');
+      const answer500 = async () => ({ ok: false, status: 500, json: async () => ({}) });
+      await assert.rejects(fetchJsonWithDeadline('x', { fetchImpl: answer500, statusMessage: (status) => `upstream ${status}` }), (error) => error.message === 'upstream 500' && error.status === 500);
+      await assert.rejects(fetchJsonWithDeadline('x', { fetchImpl: answer500 }), (error) => error.message === 'HTTP 500' && error.status === 500);
+      let tasks = 0;
+      const retries = [];
+      const waits = [];
+      const failing = async (attempt) => { tasks += 1; throw Object.assign(new Error(`HTTP 503 #${attempt}`), { status: 503 }); };
+      await assert.rejects(withRetry(failing, { tries: 3, onRetry: (error, attempt) => retries.push([error.message, attempt]), wait: async (ms) => { waits.push(ms); } }), { message: 'HTTP 503 #2' });
+      assert.equal(tasks, 3, 'three tries');
+      assert.deepEqual(retries, [['HTTP 503 #0', 0], ['HTTP 503 #1', 1]], 'onRetry before each wait, not after the last try');
+      assert.deepEqual(waits, [600, 1200], 'the injected wait receives the default delays');
+      tasks = 0;
+      const late = await withRetry(async (attempt) => { tasks += 1; if (attempt < 1) throw new Error('flaky'); return 'ok'; }, { tries: 3, wait: async () => {} });
+      assert.equal(late, 'ok');
+      assert.equal(tasks, 2, 'a success stops retrying');
+      let seenSignal = null;
+      const stalledHeaders = async (url, { signal }) => { seenSignal = signal; return new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason))); };
+      const started = Date.now();
+      await assert.rejects(fetchWithDeadline('x', { timeoutMs: 20, fetchImpl: stalledHeaders }), { name: 'AbortError' });
+      assert.ok(seenSignal?.aborted && seenSignal.reason?.name === 'AbortError', 'the deadline aborts the request signal with an AbortError reason');
+      assert.ok(Date.now() - started < 2000, 'the request ends near its deadline');
+  } },
+  { id: 'v60.73', name: 'Yahoo chart session date: the IANA exchange zone (New York, Seoul, London), else gmtoffset (also for a zone abbreviation), else the UTC day', run: async ({ load }) => {
+      const { chartSessionDate } = await load('scripts/lib/yahoo-chart.mjs');
+      const at = (iso) => Date.parse(iso) / 1000;
+      assert.equal(chartSessionDate(at('2026-07-02T02:00:00Z'), { exchangeTimezoneName: 'America/New_York' }), '2026-07-01', 'New York evening is the same session, not the next UTC day');
+      assert.equal(chartSessionDate(at('2026-06-30T23:00:00Z'), { exchangeTimezoneName: 'Asia/Seoul' }), '2026-07-01', 'Seoul morning is that Seoul day');
+      assert.equal(chartSessionDate(at('2026-07-01T23:00:00Z'), { exchangeTimezoneName: 'Europe/London', gmtoffset: 0 }), '2026-07-02', 'a London-zoned bar at 00:00 BST is the next session');
+      assert.equal(chartSessionDate(at('2026-01-01T23:00:00Z'), { exchangeTimezoneName: 'Europe/London' }), '2026-01-01', 'London in winter is the UTC day');
+      assert.equal(chartSessionDate(at('2026-07-01T23:00:00Z'), { exchangeTimezoneName: 'GMT', gmtoffset: 3600 }), '2026-07-02', 'a zone abbreviation falls back to gmtoffset');
+      assert.equal(chartSessionDate(at('2026-06-30T23:00:00Z'), { gmtoffset: 32400 }), '2026-07-01', 'no zone name: gmtoffset');
+      assert.equal(chartSessionDate(at('2026-06-30T23:00:00Z'), { exchangeTimezoneName: 'Not/AZone', gmtoffset: 32400 }), '2026-07-01', 'an unknown zone: gmtoffset');
+      assert.equal(chartSessionDate(at('2026-06-30T23:00:00Z'), null), '2026-06-30', 'no meta: the UTC day');
+      assert.equal(chartSessionDate(Number.NaN, { exchangeTimezoneName: 'Asia/Seoul' }), null);
+  } },
+  { id: 'v60.73', name: 'Yahoo daily bars: a failing host falls to the next, accept can reject a host, a null close stays null, non-positive closes leave the outcome rows', run: async ({ load }) => {
+      const { fetchDailyBars, positiveCloseRows, closesByDate } = await load('scripts/lib/yahoo-chart.mjs');
+      const at = (iso) => Date.parse(iso) / 1000;
+      const chart = (closes) => ({ chart: { result: [{ meta: { exchangeTimezoneName: 'America/New_York' }, timestamp: closes.map((_, i) => at(`2026-07-0${i + 1}T13:30:00Z`)), indicators: { quote: [{ close: closes, open: closes, volume: closes.map(() => 1) }] } }] } });
+      const transport = (answers) => {
+        const calls = [];
+        const fetchImpl = async (url, init) => { calls.push({ url, init }); const body = answers[calls.length - 1]; return typeof body === 'number' ? { ok: false, status: body, json: async () => ({}) } : { ok: true, status: 200, json: async () => body }; };
+        return { calls, fetchImpl };
+      };
+      const hosts = ['https://h1.test', 'https://h2.test'];
+      const failover = transport([500, chart([10, null, 0, -1, 12])]);
+      const got = await fetchDailyBars('^GSPC', { query: 'range=5d', hosts, fetchImpl: failover.fetchImpl });
+      assert.equal(got?.host, 'https://h2.test', 'an HTTP 500 host is skipped');
+      assert.deepEqual(failover.calls.map((call) => call.url), ['https://h1.test/v8/finance/chart/%5EGSPC?interval=1d&range=5d', 'https://h2.test/v8/finance/chart/%5EGSPC?interval=1d&range=5d']);
+      assert.equal(failover.calls[0].init.headers['User-Agent'], 'Mozilla/5.0');
+      assert.deepEqual(got.bars.map((bar) => bar.close), [10, null, 0, -1, 12], 'every stamp keeps its bar, an empty close as null');
+      assert.equal(got.bars[1].open, null);
+      assert.deepEqual(got.bars.map((bar) => bar.date), ['2026-07-01', '2026-07-02', '2026-07-03', '2026-07-04', '2026-07-05']);
+      assert.deepEqual(positiveCloseRows(got.bars), [['2026-07-01', 10], ['2026-07-05', 12]], 'outcome rows keep positive closes only');
+      assert.deepEqual([...closesByDate(got.bars).keys()], ['2026-07-01', '2026-07-03', '2026-07-04', '2026-07-05'], 'the backtest map drops only the missing close');
+      const picky = transport([chart([1, 2]), chart([1, 2, 3])]);
+      const accepted = await fetchDailyBars('SPY', { query: 'range=5d', hosts, fetchImpl: picky.fetchImpl, accept: (bars) => bars.length >= 3 });
+      assert.equal(accepted?.host, 'https://h2.test', 'a host whose bars accept rejects is skipped');
+      assert.equal(accepted.bars.length, 3);
+      assert.equal(await fetchDailyBars('SPY', { query: 'range=5d', hosts, fetchImpl: transport([chart([null, null]), 404]).fetchImpl }), null, 'all-empty closes fail the default accept; no host answered is null');
+  } },
   { id: 'v59.59', name: 'a missing reading is not a zero: null quote value/change and null estimates stay missing in producers', run: async ({ load }) => {
       const { buildMarketSlotMarks } = await load('scripts/lib/market-timeline.mjs');
       const marks = buildMarketSlotMarks({ quotes: [

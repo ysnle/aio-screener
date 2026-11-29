@@ -39,7 +39,6 @@ const splitFixture = [10, 20].map((value) => ({ issuer: 'APPLE INC', value, shar
 if (!splitFixture.every(rawRowComparable) || splitFixture.map(rawHoldingRow).some(rawRowComparable) || splitFixture.map(rawHoldingRow).reduce((sum, row) => sum + row.value, 0) !== 30) fail('raw split-row normalization must reject aggregate deltas and preserve reported values');
 
 const index = read('index.html');
-const core = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js')) /* P1329: audits live in the QA bundle */;
 const routes = read('src/app/routes.js');
 const slices = read('src/app/vertical-slices.js');
 const bootstrap = read('src/app/bootstrap.js');
@@ -80,7 +79,6 @@ for (const [label, source, marker] of [
   ['reference ticker lookup page', page, 'TICKER_INDEX_REFERENCE_URL'],
   ['reference ticker lookup renderer', page, 'createTickerLookup'],
   ['reference ticker lookup boundary', page, 'mastersTickerLookup'],
-  ['reference ticker lookup', core, 'ticker-index-reference.json'],
   ['filing history', page, 'HISTORY_INDEX_URL'],
   ['manager history shards', page, 'managerShards'],
   ['issuer aggregate renderer', page, 'createIssuerAggregateView'],
@@ -258,7 +256,6 @@ if (tickerIndexReference.schema !== 'masters-13f-reference-ticker-index.v1' || t
 }
 if (tickerIndexReference.records?.some((record) => !record.tickerReference || record.mappingStatus !== 'REFERENCE_ONLY' || !record.rows?.length || record.rows.some((row) => !row.managerId || !row.reportPeriod || !row.cusip || row.sourceUrl == null))) fail('reference-only 13F ticker index rows are incomplete');
 if (mastersIndex.tickerIndexArtifact !== 'public-data/masters/ticker-index-reference.json' || mastersIndex.tickerIndexStatus !== 'REFERENCE_ONLY' || mastersIndex.tickerIndexReferenceCount !== tickerIndexReference.records.length || mastersIndex.tickerIndexMatchedRows !== expectedReferenceTickerMatches) fail('masters index does not expose the reference-only 13F ticker index metadata');
-if (!core.includes('mappingStatus') || !core.includes('reference-rows-found') || !core.includes('reference-mapping-not-found') || !core.includes('tickerReference is not SEC-provided')) fail('13F chat reverse lookup lacks explicit reference-only/missing-mapping boundaries');
 const isHistoryComposed = historyIndex.schemaVersion === 'masters-13f-history-index.v3';
 if (historyIndex.status !== 'FILING_HISTORY_ROWS_CONNECTED' || historyIndex.connectedManagers !== 7 || historyIndex.historyDepthTarget !== 12 || historyIndex.historicalRowsArtifact !== 'public-data/masters/history-holdings.json') fail('13F filing history boundary drifted');
 if (!isHistoryComposed) {

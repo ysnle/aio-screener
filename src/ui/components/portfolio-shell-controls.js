@@ -1,8 +1,9 @@
 // v59.70 (legacy core wave 2, portfolio leftovers): the two classic writers left on 포트폴리오 moved here unchanged from
 // js/aio-core.js — the R:R calculator's position select (#rr-position-select) and the 저장 기록 잠금 badge with its
 // set/unlock panels (#vault-status-badge). Callers keep the same globals; _AioVault is js/aio-core.js's global
-// lexical binding. src/app/compatibility-globals.js installs this before DOMContentLoaded.
-export function installPortfolioShellControls(window = globalThis, document = globalThis.document) {
+// lexical binding. src/app/compatibility-globals.js installs this before DOMContentLoaded and hands in the vault salt
+// key (src/storage/financial-security.js VAULT_SALT_KEY; ui does not import storage).
+export function installPortfolioShellControls(window = globalThis, document = globalThis.document, { vaultSaltKey } = {}) {
   var escHtml = function(value) { return window.escHtml(value); };
   var getPortfolioData = function() { return window.getPortfolioData(); };
   window._aioRRPopulateSelect = function() {
@@ -28,7 +29,7 @@ export function installPortfolioShellControls(window = globalThis, document = gl
     var setPanel = document.getElementById('vault-set-panel');
     var unlockPanel = document.getElementById('vault-unlock-panel');
     if (!badge) return;
-    var hasSalt = !!_AioVault.getStorage().getItem('aio_vault_salt');
+    var hasSalt = !!_AioVault.getStorage().getItem(vaultSaltKey);
     var isUnlocked = _AioVault.isUnlocked();
     if (!hasSalt) {
       badge.textContent = ' 미설정'; badge.style.color = 'var(--gold-11)';

@@ -12,6 +12,7 @@ import { installNaverUsCollector } from '../data/providers/naver-us.js';
 import { installNaverKrCollector } from '../data/providers/naver-kr.js';
 import { installTelegramCollector } from '../data/providers/telegram-direct.js';
 import { installVaultCrypto } from '../storage/vault-crypto.js'; // Roadmap 11: the AioVault cryptography from js/aio-core.js
+import { VAULT_SALT_KEY } from '../storage/financial-security.js';
 import { installNewsCache } from '../storage/news-cache.js';
 import { installNewsSelection } from './news-selection-entry-points.js';
 import { installRefreshScheduler } from './refresh-scheduler.js';
@@ -88,7 +89,7 @@ export function installCompatibilityGlobals(root = globalThis) {
   installFreshnessEngine(window);
   installDataStatusSurface(window, document);
   installHomeStatusSurface(window, document);
-  installPortfolioShellControls(window, document);
+  installPortfolioShellControls(window, document, { vaultSaltKey: VAULT_SALT_KEY });
   installSharedRoute(window);
   // The AI request/response pipeline (moved from src/ui/chat/panel.js) is panel code: only the chat send reads it. It loads with
   // the panel (src/app/bootstrap.js installChatLoader `alongside`) or on the first read of _aioAIPipelineReady.

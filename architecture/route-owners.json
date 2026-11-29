@@ -82,7 +82,8 @@
       "contestedIds": [],
       "legacyWriterEvidence": [
         "v57.50 I16: the retired-score cards (#home-trading-grid: #home-trading-signal, #home-quality-*, #home-market-regime) and #home-risk-regime-badge left index.html; v57.77 deleted the remaining refreshHomeDashboard badge writer and its unused locals, so js/aio-data.js refreshHomeDashboard now writes only the VIX card (v59.51 (content audit): the action items and _aioRefreshActionPlan were retired), scheduled once per home pageShown by 'data-page-activation'",
-        "P1010 DELETE-LEDGER: _aioRenderHomeHero, its callers/export, and legacy Fear & Greed score/label writers removed"
+        "P1010 DELETE-LEDGER: _aioRenderHomeHero, its callers/export, and legacy Fear & Greed score/label writers removed",
+        "SHARED (v60.74, read): js/aio-data.js applyLiveQuotes still paints the home [data-live-price] quote cells; js/aio-ui.js writes #llm-quota (dev mode only)"
       ],
       "p787Boundary": "analysis.js owns the four home score/decision summary sinks from trading-score.v3/signal-presentation.v1. Quality meter, Fear & Greed, market regime, factor detail, chart, and narrative remain legacy secondary boundaries.",
       "p820Boundary": "P1010: analysis.js owns both home Fear & Greed score and label from the same normalized sentiment slice; legacy writers are removed.",
@@ -255,7 +256,8 @@
       ],
       "contestedIds": [],
       "legacyWriterEvidence": [
-        "js/aio-data.js: shared live quote passes fence native fxbond elements (other-currency cells)"
+        "js/aio-data.js: shared live quote passes fence native fxbond elements (other-currency cells)",
+        "SHARED (v60.74, read): js/aio-data.js applyLiveQuotes still paints the fxbond [data-live-price] quote cells"
       ],
       "notes": "P1425 (owner review 2026-10-03): the yen 20-day rule shown here is the 시장 상태 FX-axis rule.",
       "p1425Boundary": "macro-board.js renders the official Treasury par curve and spreads, FRED real yield/breakeven/HY OAS with dates, and DXY/USDKRW/USDJPY/10Y on the completed-close basis with native SVG charts. The DXY/10Y risk pill, 4-axis bull/bear verdict, carry composite score and legacy updateFxBondPage/updateCrossAssetMatrix/_aioRenderCarryUnwindRisk writers were deleted with their DOM."
@@ -298,7 +300,8 @@
       "contestedIds": [],
       "legacyWriterEvidence": [
         "v58.96: no legacy rrg-canvas writer remains (drawRRG and the js/aio-core.js legacy canvas clear removed)",
-        "v58.95: no legacy sector-perf-bars writer remains (renderSectorPerfBars removed)"
+        "v58.95: no legacy sector-perf-bars writer remains (renderSectorPerfBars removed)",
+        "SHARED (v60.74, read): the 한국 theme block is classic — js/aio-kr-data.js renderKrThemeCardsFromMap (#kr-theme-container), renderKrThemePerfBars (#kr-theme-perf-bars), showKrThemeDetail (#kr-theme-detail-content) and _generateKrThemesAnalysis (#kr-themes-analysis-text); js/aio-pages.js showThemeDetail writes #theme-detail-legacy-content"
       ],
       "p798Boundary": "themes.js owns rrg-chart-status from normalized RRG quadrant evidence; v58.96: the legacy drawRRG writer was removed.",
       "p799Boundary": "themes.js owns the rrg-canvas drawing lifecycle from normalized ratio/momentum evidence; the legacy drawRRG fallback was removed (v58.96) and no longer writes the native canvas.",
@@ -379,12 +382,11 @@
       ],
       "contestedIds": [],
       "legacyWriterEvidence": [
-        "index.html:10654 (static <tbody id=\"pf-positions-tbody\">)",
-        "index.html:12742 (inline script writer for #pf-positions-tbody)",
-        "index.html:12939-12963 (updatePortfolioSummary summary/cash/exposure writers deleted for P831 cutover)",
-        "index.html:19592-19741 (legacy sector breakdown writers deleted for P831 cutover)",
+        "index.html (static <tbody id=\"pf-positions-tbody\">); the inline index.html writer left with the classic scripts: js/aio-workspace.js renderPortfolio still reads #pf-positions-tbody and defers to the native table when data-aio-portfolio-table-renderer=native",
+        "DELETE-LEDGER (P831): the index.html updatePortfolioSummary summary/cash/exposure writers and the legacy sector breakdown writers were deleted (the line numbers once cited predate the index.html split)",
                 "js/aio-pages.js: v59.51 (content audit) deleted drawPositionDonut with its #pf-position-donut canvas",
-        "js/aio-ui.js the aria-live hook on #pf-total-value/#pf-total-pnl remains; v59.70 deleted updateBenchmarkChart and calculateRR, v60.72 deleted renderPortfolioTechnicalRisk with its #pf-technical-risk table (the holding trend is holding-state.js holdingTrendState)"
+        "js/aio-ui.js the aria-live hook on #pf-total-value/#pf-total-pnl remains; v59.70 deleted updateBenchmarkChart and calculateRR, v60.72 deleted renderPortfolioTechnicalRisk with its #pf-technical-risk table (the holding trend is holding-state.js holdingTrendState)",
+        "SHARED (v60.74, read): js/aio-workspace.js still owns the lock screen and PIN (#pf-lock-screen, #pf-pin-input), and the entry form (#pf-add-*: addPortfolioPosition); js/aio-core.js owns the import input (#pf-import-file) and the freshness strip (#pf-freshness-strip, -dot, -label, -time)"
       ],
       "p780Boundary": "portfolio.js owns the independent pf-analysis-status readiness text from the native portfolio slice. P830 additionally transfers the encrypted Vault-backed holdings table while prices, risk metrics, AI workbench, and charts remain legacy-owned.",
       "p810Boundary": "portfolio.js owns only the bounded total-value and total-P/L hero projection from normalized portfolio totals/holdings with a fail-closed pending display; the legacy summary writer remains active for the other portfolio cards and its two competing hero writes were deleted for cutover.",
@@ -449,7 +451,8 @@
       ],
       "contestedIds": [],
       "legacyWriterEvidence": [
-        "js/aio-data.js:_aioUpdateNewsSummaryFromItems remains a compatibility scoring producer for chart/signal consumers and no longer writes the native summary sinks"
+        "js/aio-data.js:_aioUpdateNewsSummaryFromItems remains a compatibility scoring producer for chart/signal consumers and no longer writes the native summary sinks",
+        "SHARED (v60.74, read): js/aio-data.js _aioApplyNewsBackstop and fetchAllNews write the stale banner (#news-stale-banner, #news-stale-age)"
       ],
       "p1209Boundary": "news.js renders normalized display text through text nodes after one bounded entity decode; URLs are excluded and hostile markup remains inert text.",
       "p1268Boundary": "news.js owns the market-news sentiment score/label, 08:00 KST cycle count/current-filter source count, risk-signal count/copy, and cut status from one normalized model. scoring.js excludes headline-only or unverified rows from article-level sentiment/risk; feed-query topics are not used for topic-specific risk signals until reviewed. Legacy summary calls retain compatibility return values without writing these sinks.",
@@ -762,12 +765,12 @@
     ]
   },
   "openItems": [
-    "RESOLVED (RM-01): home-fg-score cross-page sink — removed from sentiment.js's renderSentimentSummaryProjection; js/aio-data.js:16609 is the sole writer.",
+    "RESOLVED (RM-01): home-fg-score cross-page sink — removed from sentiment.js's renderSentimentSummaryProjection; the legacy js/aio-data.js writer then cited was later deleted, and src/ui/pages/analysis.js is now the sole #home-fg-score writer (v60.74, read).",
     "RESOLVED (P775): themes RRG quadrant cards and rotation-read are now native primary surfaces; rrg-chart-status/rrg-canvas remain legacy chart boundaries and theme-detail remains a separate legacy renderer route.",
     "RESOLVED (P771): macro primary quote and FRED metric sinks now have a native market.js renderer; legacy global quote/snapshot passes explicitly skip native macro elements. Secondary curve/event-freshness/chart/narrative ids remain listed as contested until a later ARX packet.",
     "RESOLVED (P772): fxbond primary live quote and MOVE snapshot sinks now have a native market.js renderer; legacy global quote/snapshot passes explicitly skip native fxbond elements. Risk, spread/carry narrative, and chart ids remain listed as secondary boundaries.",
     "RESOLVED (P773): breadth current 5/20/50SMA cards and canonical advance-ratio sink now have a native market.js renderer; legacy snapshot, init, bar, and advance-ratio writers explicitly fence native breadth elements. Stage/diagnostic/McClellan/RSP-SPY narrative and historical chart ids remain secondary boundaries.",
-    "RESOLVED (RM-01): sentiment's sent-analysis-text was ALSO contested (active legacy function `_generateSentimentAnalysis`, deferred via setTimeout from js/aio-data.js:16811/16819/16825 — this route's earlier P736/P738/P739 'fully clean' verification missed it since the call is indirect, not a literal `_generateSentimentAnalysis()` invocation). Removed native's write; narrativeOwner for sentiment is now honestly 'legacy'.",
+    "RESOLVED (RM-01): sentiment's sent-analysis-text was ALSO contested (active legacy function `_generateSentimentAnalysis`, deferred via setTimeout from three js/aio-data.js call sites, since deleted — this route's earlier P736/P738/P739 'fully clean' verification missed it since the call is indirect, not a literal `_generateSentimentAnalysis()` invocation). Removed native's write; narrativeOwner for sentiment was then 'legacy'. Since then the legacy generator was retired (W01-B) and the #sent-analysis-text box left index.html (v58.88); no code writes it (v60.74, read).",
     "RESOLVED (P777): ticker hero identity/name/price/change is now native from normalized entity state; ticker secondary overview/candle/entry/P&L plus fundamental/options remain explicitly legacy-owned.",
     "RESOLVED (P778): options replacement-metric VIX/PCR/SKEW sinks are now native from the normalized entity options projection; generic quote/snapshot/PCR writers are fenced, while options-chain/narrative/chart surfaces remain legacy/reference-only.",
     "RESOLVED (P779): the fundamental SEC annual-data availability/source badge is now native from normalized sec-fundamentals evidence; the full multi-source report remains explicitly legacy-owned because coverage and async writer ownership are not reconciled.",

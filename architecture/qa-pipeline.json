@@ -1227,7 +1227,8 @@
         {
           "id": "lookahead-check",
           "inputClass": "data",
-          "script": "scripts/ci-lookahead-check.mjs"
+          "script": "scripts/ci-lookahead-check.mjs",
+          "inputs": ["index.html", "js/**", "src/**", "sw.js", "version.json", "public-config.json", "public-artifact-manifest.json", "architecture/**", "scripts/**", "_headers", "public-data/history.json", "public-data/macro-history.json"]
         },
         {
           "id": "codex-structure-regression-fixture",

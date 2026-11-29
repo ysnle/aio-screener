@@ -246,7 +246,6 @@ window.AIO.getArchitectureGovernanceAudit = function() {
     storageAdapter: !!window.AIO.storageAdapter,
     pageLifecycleBus: !!window._aioPageBus,
     timerRegistry: !!window._aioTimerRegistry,
-    chartRegistry: !!window._aioChartRegistry,
     typedProvenance: typeof window.AIO.createTypedEvidence === 'function'
   };
   var completed = ['portfolio-storage-adapter'];
@@ -637,7 +636,6 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
 
   var pages = count('.page[id]');
   var pageBriefs = count('.aio-page-brief');
-  var pageBriefRegistry = window.AIO_PAGE_BRIEFS ? Object.keys(window.AIO_PAGE_BRIEFS).length : 0;
   var coreViewOn = safe(function(){ return localStorage.getItem('aio_full_view') !== '1'; }, true);
   var dataLive = count('[data-live-price], [data-live-kr], [data-live-chg]');
   var dataSnap = count('[data-snap]');
@@ -653,7 +651,6 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
   var useLineageRatio = dataLive ? Math.round(operationalUse / dataLive * 100) : 100;
 
   var uxAudit = window.AIO.getPageUXAudit ? safe(function(){ return window.AIO.getPageUXAudit(); }, null) : null;
-  var analysis = window.AIO.getAnalysisFrameworkCoverageAudit ? safe(function(){ return window.AIO.getAnalysisFrameworkCoverageAudit(); }, null) : null;
   var scheduler = window.AIO.getRefreshSchedulerAudit ? safe(function(){ return window.AIO.getRefreshSchedulerAudit(); }, null) : null;
   var freshness = window.AIO.getDataFreshnessAudit ? safe(function(){ return window.AIO.getDataFreshnessAudit(); }, null) : null;
   var deployment = opts.includeDeployment && window.AIO.getDeploymentGateAudit ? safe(function(){ return window.AIO.getDeploymentGateAudit({ strict: false, mode: 'runtime', skipEssence: true }); }, null) : null;
@@ -665,7 +662,6 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
     Math.min(20, pages) +
     Math.min(15, Math.round(explainCount / 4)) +
     Math.min(15, chartCount) +
-    (analysis ? Math.min(20, analysis.operationalCoveragePct || analysis.coveragePct || 0) / 5 : 0) +
     (dataAction && dataAction.issueCount === 0 ? 10 : 0)
   );
   var dataOpsScore = clampScore(
@@ -677,7 +673,6 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
   );
   var intuitiveScore = clampScore(
     25 +
-    (pageBriefRegistry >= pages ? 20 : Math.round((pageBriefRegistry / Math.max(1, pages)) * 20)) +
     (coreViewOn ? 15 : 8) +
     Math.min(15, Math.round(controlCount / 30)) +
     Math.min(10, waitingText) -
@@ -685,10 +680,6 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
     Math.min(10, consoleOnlyHints * 3)
   );
 
-  if (!analysis || (analysis.operationalCoveragePct || 0) < 80) {
-    issues.push('17관점 중 partial/low-confidence 영역이 많아 기관급 분석 신뢰도 고지 강화 필요');
-    actions.push('partialFields를 사용자 카드에서 가능/부분/수동확인으로 분리 표시');
-  }
   if (!scheduler || scheduler.tasksWithoutFn.length) {
     issues.push('자동 갱신 스케줄러 함수 누락 또는 감사 불가');
     actions.push('REFRESH_SCHEDULE 전 task fn 연결 및 getRefreshSchedulerAudit 배포 전 통과');
@@ -722,8 +713,7 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
         score: institutionalScore,
         pageCount: pages,
         explainCount: explainCount,
-        chartCount: chartCount,
-        analysisFramework: analysis ? { coveragePct: analysis.coveragePct, operationalCoveragePct: analysis.operationalCoveragePct, partialCount: analysis.partialCount } : null
+        chartCount: chartCount
       },
       accurateFreshAutoOps: {
         score: dataOpsScore,
@@ -736,7 +726,6 @@ window.AIO.getEssenceAlignmentAudit = function(opts) {
       },
       intuitiveBeginnerUse: {
         score: intuitiveScore,
-        pagesWithBriefRegistry: pageBriefRegistry,
         coreViewOn: coreViewOn,
         controlCount: controlCount,
         loadingTextCount: loadingText,
@@ -1282,78 +1271,6 @@ window.AIO.assertChatInteractivityAudit = function() {
 };
 
 // ─────────────────────────────────────────────────────────────────
-// 핵심: assertAnalysisFrameworkCoverage(ticker) — 종목별 15 분야 가용성
-// AI 채팅에서 종목 분석 요청 시 사전 검증. 환각 위험 영역 즉시 가시화.
-// ─────────────────────────────────────────────────────────────────
-window.AIO.assertAnalysisFrameworkCoverage = async function(ticker) {
-  if (!ticker) return { status: 'error', issues: ['ticker required'] };
-  var reg = window.AIO_ANALYSIS_FRAMEWORK_REGISTRY;
-  if (!reg) return { status: 'error', issues: ['REGISTRY undefined'] };
-  var result = { ticker: ticker, fields: {}, available: 0, total: (reg.perspectiveKeys ? reg.perspectiveKeys().length : 17), generatedAt: new Date().toISOString() };
-  // 1. price (Yahoo)
-  var ld = window._liveData || {};
-  result.fields['price-realtime'] = { available: !!(ld[ticker] && ld[ticker].price), source: 'Yahoo' };
-  // 2. chart (visual — 항상 가용)
-  result.fields['chart-technical'] = { available: true, source: 'TradingView' };
-  // 3. business-structure (SEC + Wikipedia + Naver)
-  try {
-    var sec = await window.AIO.fetchSECBusinessDescription(ticker);
-    result.fields['business-structure'] = { available: !!(sec && sec.available), source: sec && sec.available ? 'SEC' : null, secCik: sec && sec.cik };
-    result.fields['business-model'] = result.fields['business-structure'];
-    result.fields['supply-chain'] = { available: !!(sec && sec.available), source: 'SEC 10-K Item 1C', confidence: 'low-medium', note: '키워드 가이드. AI가 10-K URL 접근 후 직접 인용 필요' };
-    result.fields['competition'] = result.fields['business-structure'];
-    result.fields['risk-factors'] = { available: !!(sec && sec.available), source: 'SEC 10-K Item 1A' };
-  } catch(_) {
-    ['business-structure', 'business-model', 'supply-chain', 'competition', 'risk-factors'].forEach(function(k) {
-      result.fields[k] = { available: false, error: true };
-    });
-  }
-  // 4. wikipedia (CEO, product portfolio)
-  try {
-    var wiki = await window.AIO.fetchWikipediaCompany(ticker);
-    result.fields['ceo-management'] = { available: !!(wiki && wiki.available), source: 'Wikipedia' };
-    result.fields['product-portfolio'] = result.fields['ceo-management'];
-  } catch(_) {
-    result.fields['ceo-management'] = { available: false, error: true };
-    result.fields['product-portfolio'] = { available: false, error: true };
-  }
-  // 5. valuation (Yahoo PE + Naver)
-  result.fields['valuation'] = { available: result.fields['price-realtime'].available, source: 'Yahoo PE + Naver' };
-  // 6. revenue-structure (FMP — key 의존)
-  result.fields['revenue-structure'] = { available: false, source: 'FMP segments', note: 'FMP API key 필요' };
-  // 7. partnership/platform/moat/TAM (v49.65 부분 자동화)
-  try {
-    var pa = await window.AIO.fetchPartnershipAlerts(ticker, 6);
-    result.fields['partnership'] = { available: !!(pa && pa.available), source: 'SEC 8-K Item 1.01/7.01', count: pa && pa.partnershipCount, confidence: pa && pa.dataConfidence };
-  } catch(_) { result.fields['partnership'] = { available: false, error: true }; }
-  try {
-    var pe = await window.AIO.fetchPlatformEcosystem(ticker);
-    result.fields['platform-ecosystem'] = { available: !!(pe && pe.available), source: 'FMP segments', confidence: pe && pe.dataConfidence, indicators: pe && pe.indicators ? pe.indicators.length : 0 };
-  } catch(_) { result.fields['platform-ecosystem'] = { available: false, error: true }; }
-  try {
-    var mo = await window.AIO.computeMoatScore(ticker);
-    result.fields['moat-economic'] = { available: !!(mo && mo.available), source: 'SCREENER_DB + Naver', confidence: mo && mo.dataConfidence, observations: mo && mo.evidence ? mo.evidence.length : 0 };
-  } catch(_) { result.fields['moat-economic'] = { available: false, error: true }; }
-  // 8. tam (SEC SIC + SCREENER_DB memo)
-  try {
-    var tam = await window.AIO.computeTAMEstimate(ticker);
-    result.fields['tam-market-size'] = { available: !!(tam && tam.available), source: tam && tam.source || 'source-provenance-required', confidence: tam && tam.dataConfidence, tam: tam && tam.tamEstimate, allowedUse: tam && tam.allowedUse || 'none' };
-  } catch(_) { result.fields['tam-market-size'] = { available: false, error: true }; }
-  // 9. investment-thesis (Finnhub + Naver)
-  result.fields['investment-thesis'] = { available: true, source: 'Finnhub recommendation + Naver consensus' };
-  // 10. fundamentals-ratios (FUNDAMENTAL_CRITERIA 87% coverage)
-  result.fields['fundamentals-ratios'] = { available: true, source: 'AIO_FUNDAMENTAL_CRITERIA (87% impl)' };
-  // 점수화
-  result.available = Object.keys(result.fields).filter(function(k) { return result.fields[k].available; }).length;
-  result.coveragePct = Math.round(result.available / result.total * 100);
-  result.verdict = result.coveragePct >= 80 ? 'excellent' : result.coveragePct >= 60 ? 'good' : result.coveragePct >= 40 ? 'partial' : 'poor';
-  result.hallucinationRiskHigh = Object.keys(result.fields).filter(function(k) {
-    return !result.fields[k].available && reg.fields[k] && reg.fields[k].aiHallucinationRisk === 'high';
-  });
-  return result;
-};
-
-// ─────────────────────────────────────────────────────────────────
 // 확장: assertTickerDataIntegrity — 단일 종목 전체 데이터 무결성
 // 시세/추세/컨센서스/어닝/Naver/메모 6채널 모두 검증.
 // R87 신규 (종목별 다중 데이터 채널 통합 검증)
@@ -1429,28 +1346,6 @@ window.AIO.assertTickerDataIntegrity = async function(ticker, opts) {
   return result;
 };
 
-window.AIO.getFundamentalCriteriaAudit = function() {
-  var reg = window.AIO_FUNDAMENTAL_CRITERIA;
-  if (!reg) return { status: 'error', notImplCount: 0, issues: ['CRITERIA undefined'] };
-  var notImpl = [];
-  Object.keys(reg.criteria).forEach(function(key) {
-    var c = reg.criteria[key];
-    if (!c.implFn) {
-      notImpl.push({ key: key, label: c.label, dataSource: c.dataSource });
-    }
-  });
-  return {
-    status: notImpl.length ? 'warn' : 'ok',
-    notImplCount: notImpl.length,
-    notImpl: notImpl,
-    totalCriteria: Object.keys(reg.criteria).length,
-    implCount: Object.keys(reg.criteria).length - notImpl.length,
-    coveragePct: Math.round((Object.keys(reg.criteria).length - notImpl.length) / Object.keys(reg.criteria).length * 100),
-    note: 'implFn null인 항목은 fetch 함수 미정의. v49.33+에서 보강 필요.',
-    generatedAt: new Date().toISOString()
-  };
-};
-
 // ─────────────────────────────────────────────────────────────────
 // M5 근본 수정: assertChatPriceFetchHealth — 채팅 전 fetch health
 // dynamicTickerLookup 동작 확인 (proxy chain health) + circuit breaker.
@@ -1458,22 +1353,8 @@ window.AIO.getFundamentalCriteriaAudit = function() {
 window.AIO.assertChatPriceFetchHealth = function() {
   var result = { status: 'ok', proxies: [], chainHealthy: true, issues: [] };
   try {
-    // _aioProxyChain 또는 dynamicTickerLookup 가용성 확인
     var hasDynLookup = typeof window.dynamicTickerLookup === 'function';
-    var hasProxyChain = !!window._aioProxyChain;
     if (!hasDynLookup) result.issues.push('dynamicTickerLookup undefined');
-    if (!hasProxyChain) result.issues.push('_aioProxyChain undefined');
-    // 프록시 체인 상태 확인
-    if (hasProxyChain && typeof window._aioProxyChain.health === 'function') {
-      var ph = window._aioProxyChain.health();
-      result.proxies = ph || [];
-      // 모든 프록시가 unhealthy 면 chain 실패
-      var allDown = Array.isArray(ph) && ph.length > 0 && ph.every(function(p) { return p.openCircuit || p.recentFails >= 3; });
-      if (allDown) {
-        result.chainHealthy = false;
-        result.issues.push('All proxies unhealthy (circuit open or recent fails)');
-      }
-    }
     // _liveData 캐시 크기 확인
     var ld = window._liveData || {};
     result.cachedTickerCount = Object.keys(ld).length;
@@ -2038,10 +1919,7 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   var tableStale = full && window.AIO.getTableStaleAudit ? window.AIO.getTableStaleAudit() : null;
   // 5개 신규 audit 통합 (M1~M5)
   var snapshotInline = full && window.AIO.assertSnapshotInlineMatch ? window.AIO.assertSnapshotInlineMatch() : null;
-  var contentLifecycle = full && window.AIO.getStaticContentLifecycleAudit ? window.AIO.getStaticContentLifecycleAudit() : null;
-  var namedEntity = full && window.AIO.getNamedEntityAudit ? window.AIO.getNamedEntityAudit() : null;
   var macroRelease = full && window.AIO.getMacroReleaseStaleAudit ? window.AIO.getMacroReleaseStaleAudit() : null;
-  var krMacroRelease = full && window.AIO.getKrMacroReleaseAudit ? window.AIO.getKrMacroReleaseAudit() : null;
   trace('core-done');
   // 지정학 시나리오 검토 통합
   var geopolitical = full && window.AIO.getGeopoliticalReviewAudit ? window.AIO.getGeopoliticalReviewAudit() : null;
@@ -2049,12 +1927,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   var numericGuideline = full && window.AIO.getNumericGuidelineAudit ? window.AIO.getNumericGuidelineAudit() : null;
   var tickerMapping = full && window.AIO.getTickerMappingAudit ? window.AIO.getTickerMappingAudit() : null;
   var chatPriceFetchHealth = full && window.AIO.assertChatPriceFetchHealth ? window.AIO.assertChatPriceFetchHealth() : null;
-  // 확장: 15 fundamental criteria 커버리지
-  var fundCriteria = full && window.AIO.getFundamentalCriteriaAudit ? window.AIO.getFundamentalCriteriaAudit() : null;
-  // 15 분석 분야 (정량+정성) 커버리지 종합
-  var analysisFramework = full && window.AIO.getAnalysisFrameworkCoverageAudit ? window.AIO.getAnalysisFrameworkCoverageAudit() : null;
-  // Fundamental 페이지 L8175 15 기준 커버리지
-  var pageCriteria = full && window.AIO.getFundamentalPageCriteriaAudit ? window.AIO.getFundamentalPageCriteriaAudit() : null;
   // 인라인 임계값 표 정합
   var inlineThresholdTable = full && window.AIO.getInlineThresholdTableAudit ? window.AIO.getInlineThresholdTableAudit() : null;
   // 페이지 간 동일 ticker 정합
@@ -2114,18 +1986,12 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   if (tableStale && tableStale.issueCount) issues.push(tableStale.issueCount + ' stale table(s) [P217 pattern]');
   // 5 신규 audit 통합
   if (snapshotInline && snapshotInline.mismatchCount) issues.push(snapshotInline.mismatchCount + ' inline vs DATA_SNAPSHOT mismatch(es) [P252/R74]');
-  if (contentLifecycle && contentLifecycle.expiredCount) issues.push(contentLifecycle.expiredCount + ' expired content(s) [P253/R75]');
-  if (namedEntity && namedEntity.unverifiedCount) issues.push(namedEntity.unverifiedCount + ' unverified named entity [P254/R76]');
   if (macroRelease && macroRelease.staleReleaseCount) issues.push(macroRelease.staleReleaseCount + ' stale macro release(s) [P254/R77]');
-  if (krMacroRelease && krMacroRelease.krStaleReleaseCount) issues.push(krMacroRelease.krStaleReleaseCount + ' stale KR macro release(s) [P255/R78]');
   if (geopolitical && geopolitical.overdueCount) issues.push(geopolitical.overdueCount + ' overdue geopolitical review(s) [v49.31/R79]');
   // AI 채팅 정확성 통합 보고
   if (numericGuideline && numericGuideline.issueCount) issues.push(numericGuideline.issueCount + ' numeric guideline issue(s) [P262/R84]');
   if (tickerMapping && tickerMapping.unmappedCount) issues.push(tickerMapping.unmappedCount + ' ticker mapping issue(s) [P266/R85]');
   if (chatPriceFetchHealth && chatPriceFetchHealth.status !== 'ok') issues.push('chat price fetch health: ' + chatPriceFetchHealth.status + ' [P265]');
-  if (fundCriteria && fundCriteria.notImplCount) issues.push(fundCriteria.notImplCount + '/15 fundamental criteria not implemented [v49.32 확장]');
-  if (analysisFramework && analysisFramework.highRiskCount) issues.push(analysisFramework.highRiskCount + ' high-hallucination-risk analysis fields [v49.34/R90]');
-  if (pageCriteria && pageCriteria.notImplCount) issues.push(pageCriteria.notImplCount + '/15 fundamental page criteria not implemented [v49.35/R91]');
   if (inlineThresholdTable && inlineThresholdTable.issueCount) issues.push(inlineThresholdTable.issueCount + ' inline threshold table mismatch(es) [v49.38/R94]');
   if (crossPageIndicator && crossPageIndicator.issueCount) issues.push(crossPageIndicator.issueCount + ' cross-page indicator mismatch(es) [v49.39/R95]');
   if (dataActionHandler && dataActionHandler.issueCount) issues.push(dataActionHandler.issueCount + ' missing data-action handler(s) [v49.39/R96]');
@@ -2162,9 +2028,9 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   return {
     mode: mode,
     deferredAuditKeys: full ? [] : [
-      'sinkConsistency', 'tableStale', 'snapshotInline', 'contentLifecycle', 'namedEntity',
-      'macroRelease', 'krMacroRelease', 'geopolitical', 'numericGuideline', 'tickerMapping',
-      'chatPriceFetchHealth', 'fundCriteria', 'analysisFramework', 'pageCriteria',
+      'sinkConsistency', 'tableStale', 'snapshotInline',
+      'macroRelease', 'geopolitical', 'numericGuideline', 'tickerMapping',
+      'chatPriceFetchHealth',
       'inlineThresholdTable', 'crossPageIndicator', 'critical10MarketSurface', 'critical10MarketSituation',
       'critical10EvidenceMatrix', 'newsSurface', 'evidenceDeploymentGate', 'dataTruth',
       'essenceAlignment', 'fullSurfaceAudit', 'deepReviewAudit', 'fourthFifthPass',
@@ -2183,10 +2049,7 @@ window.AIO.getAutoOpsReadiness = function(opts) {
       sinkConsistency: 'AIO.getSnapshotConsistencyAudit()',
       tableStale: 'AIO.getTableStaleAudit()',
       snapshotInline: 'AIO.assertSnapshotInlineMatch()',
-      contentLifecycle: 'AIO.getStaticContentLifecycleAudit()',
-      namedEntity: 'AIO.getNamedEntityAudit()',
       macroRelease: 'AIO.getMacroReleaseStaleAudit()',
-      krMacroRelease: 'AIO.getKrMacroReleaseAudit()',
       geopolitical: 'AIO.getGeopoliticalReviewAudit()',
       numericGuideline: 'AIO.getNumericGuidelineAudit()',
       tickerMapping: 'AIO.getTickerMappingAudit()',
@@ -2194,13 +2057,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
       chatResponseAccuracy: 'AIO.assertChatResponseAccuracy(text, tickers)',
       chatHallucination: 'AIO.getChatHallucinationAudit(text)',
       tickerDataIntegrity: 'AIO.assertTickerDataIntegrity(ticker)',
-      fundamentalCriteria: 'AIO.getFundamentalCriteriaAudit()',
-      analysisFramework: 'AIO.getAnalysisFrameworkCoverageAudit()',
-      analysisFrameworkPerTicker: 'AIO.assertAnalysisFrameworkCoverage(ticker)',
-      fetchSEC: 'AIO.fetchSECBusinessDescription(ticker)',
-      fetchWiki: 'AIO.fetchWikipediaCompany(ticker)',
-      fundPageCriteria: 'AIO.getFundamentalPageCriteriaAudit()',
-      criteriaCrossRef: 'AIO.getCriteriaCrossReferenceAudit()',
       inlineThresholdTable: 'AIO.getInlineThresholdTableAudit()',
       pageSeqAudit: 'AIO.getPageSequentialAuditStatus()',
       crossPageIndicator: 'AIO.getCrossPageIndicatorConsistencyAudit()',
@@ -2244,17 +2100,11 @@ window.AIO.getAutoOpsReadiness = function(opts) {
     sinkConsistency: sinkConsistency,
     tableStale: tableStale,
     snapshotInline: snapshotInline,
-    contentLifecycle: contentLifecycle,
-    namedEntity: namedEntity,
     macroRelease: macroRelease,
-    krMacroRelease: krMacroRelease,
     geopolitical: geopolitical,
     numericGuideline: numericGuideline,
     tickerMapping: tickerMapping,
     chatPriceFetchHealth: chatPriceFetchHealth,
-    fundCriteria: fundCriteria,
-    analysisFramework: analysisFramework,
-    pageCriteria: pageCriteria,
     inlineThresholdTable: inlineThresholdTable,
     crossPageIndicator: crossPageIndicator,
     dataActionHandler: dataActionHandler,
@@ -2527,7 +2377,9 @@ window.AIO_PAGE_DECLUTTER_POLICY = {
     home:'오늘 시장을 열어도 되는지 결정', signal:'진입·보유·축소 중 하나를 선택', breadth:'지수 상승의 참여 폭 확인', sentiment:'심리 과열·공포 확인', briefing:'오늘 행동을 바꿀 뉴스 압축 확인', 'market-news':'가격 영향 뉴스만 분류', screener:'후보를 팩터로 좁히기', ticker:'선택 종목 최종 검증', portfolio:'보유 위험과 리밸런싱 확인', themes:'주도 테마와 리더 확인', 'theme-detail':'선택 테마의 리더·리스크 확인', macro:'정책·성장·금리 압력 확인', fxbond:'달러·금리·크레딧 압력 확인', fundamental:'가격에 살 이유와 결측 확인', guide:'사용 루틴과 정책 참고', principles:'금리·산업·병목의 연결 구조 학습', masters:'공개 보유와 데이터 한계 확인', atlas:'AI 원리·산업·시장 연결 구조 학습', charts:'지수·대표 종목의 추세 위치 확인'
   },
   scenarios: {
-    home:'첫 진입자는 홈→시그널→포트폴리오', signal:'신규 진입 전 점수·lockout 확인', portfolio:'보유 종목 추가 후 집중도 확인', screener:'필터 후 티커 분석으로 이동', guide:'초보자 시작 홈으로 이동', principles:'Tree→Graph→Path로 한 개념씩 연결', masters:'신고주체→원본→분기 비교 순서로 확인', atlas:'기초 원리→산업·가치사슬→근거 자료 순서로 확인', charts:'지수 카드→차트 읽기→대표 종목 순서로 확인'
+    home:'첫 진입자는 홈→시그널→포트폴리오', signal:'신규 진입 전 점수·lockout 확인', portfolio:'보유 종목 추가 후 집중도 확인', screener:'필터 후 티커 분석으로 이동', guide:'초보자 시작 홈으로 이동', principles:'Tree→Graph→Path로 한 개념씩 연결', masters:'신고주체→원본→분기 비교 순서로 확인', atlas:'기초 원리→산업·가치사슬→근거 자료 순서로 확인', charts:'지수 카드→차트 읽기→대표 종목 순서로 확인',
+    // first steps of the retired AIO_PAGE_BRIEFS, which used to fill these routes' scenario
+    breadth:'5/20/50일선 위 종목 비율 확인', sentiment:'Fear & Greed와 Put/Call 확인', briefing:'오늘의 리스크와 이벤트 확인', macro:'FOMC·CPI·PCE·고용의 방향 확인', fxbond:'DXY와 USD/KRW로 달러 스트레스 확인', fundamental:'티커 입력 후 핵심 재무와 밸류 확인', themes:'테마별 성과와 주도주 확인', 'market-news':'긴급/중요 뉴스만 먼저 확인', ticker:'가격 추세와 핵심 지표 확인', 'theme-detail':'대장주와 2차 수혜주 성과 차이 확인'
   }
 };
 
@@ -2539,10 +2391,9 @@ window.AIO.getPageDeclutterAudit = function(opts) {
   var policy = window.AIO_PAGE_DECLUTTER_POLICY;
   var rows = ids.map(function(id) {
     var page = document.getElementById('page-' + id);
-    var brief = _aioRouteEntry(window.AIO_PAGE_BRIEFS, id);
     var major = page ? page.querySelectorAll(':scope > .aio-section, :scope > .aio-widget, :scope > .card, :scope > .panel').length : 0;
     var firstScreen = page ? Array.prototype.slice.call(page.querySelectorAll('*')).filter(function(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < window.innerHeight && r.bottom > 0; }).length : 0;
-    return { pageId:id, intent:_aioRouteEntry(policy.intents, id) || '', scenario:_aioRouteEntry(policy.scenarios, id) || (brief && brief.steps ? brief.steps[0] : ''), hasBrief:!!brief, majorSectionCount:major, firstViewportElementCount:firstScreen, priority:(policy.priorityRoutes || []).indexOf(id) >= 0 };
+    return { pageId:id, intent:_aioRouteEntry(policy.intents, id) || '', scenario:_aioRouteEntry(policy.scenarios, id) || '', majorSectionCount:major, firstViewportElementCount:firstScreen, priority:(policy.priorityRoutes || []).indexOf(id) >= 0 };
   });
   var missingIntent = rows.filter(function(r) { return !r.intent || !r.scenario; }).map(function(r) { return r.pageId; });
   return { status: missingIntent.length ? 'fail' : 'pass', issueCount:missingIntent.length, issues:missingIntent.map(function(id){ return 'missing intent/scenario: ' + id; }), routeCount:rows.length, priorityRoutes:policy.priorityRoutes.slice(), missingIntent:missingIntent, rows:rows, note:'section density and first viewport observations require human visual review', generatedAt:new Date().toISOString() };
@@ -3430,8 +3281,7 @@ window.AIO.getDataPipelineAudit = function() {
         priceWithoutChangeSample: priceWithoutChange.slice(0, 30),
         changeWithoutPriceSample: changeWithoutPrice.slice(0, 30),
         missingPctSymbolsSample: missingPctSymbols.slice(0, 30),
-        chartCanvasA11yGaps: chartA11yGaps.slice(0, 30),
-        bus: window.AIOBus && typeof window.AIOBus.stats === 'function' ? window.AIOBus.stats() : null
+        chartCanvasA11yGaps: chartA11yGaps.slice(0, 30)
       }
     }
   };
@@ -4696,7 +4546,7 @@ window.AIO.getTableAccessibilityAudit = function(root) {
 };
 
 window.AIO.getPageUXAudit = function() {
-  var ids = Object.keys(AIO_PAGE_BRIEFS);
+  var ids = (window.AIO_ALL_ROUTE_PAGE_IDS || []).slice();
   var staleRe = /PCE\(4\/30\)|PCE 4\/30|VIX Spot 18\.36|5\/2 \(PCE|4\/8 기준|이번 주\(05\/04|예정 이벤트 \(v48/;
   var homeStaleRe = /NFP 비농업고용지수 \(5\/8|PLTR·AMD·ANET|Fed 4인 동시 연설|5\/8 금|5\/9 토/;
   var pages = ids.map(function(id) {
@@ -4721,7 +4571,6 @@ window.AIO.getPageUXAudit = function() {
     return {
       id: id,
       pageExists: !!page,
-      briefConfig: !!AIO_PAGE_BRIEFS[id],
       briefRendered: !!(page && page.querySelector('.aio-page-brief')),
       textChars: text.length,
       controls: page ? page.querySelectorAll('button,[data-action],input,select,textarea').length : 0,
@@ -4757,7 +4606,6 @@ window.AIO.getFullSurfaceAudit = function(opts) {
   opts = opts || {};
   var root = opts.root || document;
   var registry = (window.AIO_PAGE_SEQUENTIAL_AUDIT_REGISTRY && window.AIO_PAGE_SEQUENTIAL_AUDIT_REGISTRY.pages) || {};
-  var briefs = window.AIO_PAGE_BRIEFS || {};
   var overlayRegistry = { glossary: '#glossary-modal' };
   var issues = [];
   var pages = [];
@@ -4840,7 +4688,6 @@ window.AIO.getFullSurfaceAudit = function(opts) {
     var riskFlags = [];
 
     if (!reg) riskFlags.push('missingSequentialRegistry');
-    if (!briefs[id]) riskFlags.push('missingBriefRegistry');
     // Declutter made _aioRenderPageBrief removal-only; rendered briefs are now leakage.
     if (hasBrief) riskFlags.push('pageBriefNotDecluttered');
     if (loading) riskFlags.push('visibleLoadingText');
@@ -4870,7 +4717,6 @@ window.AIO.getFullSurfaceAudit = function(opts) {
       title: ((pageEl.querySelector('.page-title,h1,h2') || {}).textContent || id).replace(/\s+/g, ' ').trim().slice(0, 80),
       registered: !!reg,
       registrySubSections: regSections,
-      briefRegistry: !!briefs[id],
       briefRendered: hasBrief,
       headings: headings,
       sections: sections,
@@ -5137,124 +4983,6 @@ window.AIO.getThemeTrendDeepAudit = function() {
     missingStandardSectorEtfs: missingSectors,
     note: 'priceCoveragePct is already-loaded quote data; quoteReadinessPct is route/profile readiness for fetching theme prices.',
     generatedAt: new Date().toISOString()
-  };
-};
-
-window.AIO.getFundamentalPageCriteriaAudit = function() {
-  var reg = window.AIO_FUNDAMENTAL_PAGE_CRITERIA;
-  if (!reg) return { status: 'error', notImplCount: 15, issues: ['CRITERIA undefined'] };
-  var impl = 0, notImpl = [], highRisk = [];
-  Object.keys(reg.criteria).forEach(function(key) {
-    var c = reg.criteria[key];
-    if (c.implFn) impl++;
-    else notImpl.push({ key: key, num: c.num, label: c.label, plannedFn: c.plannedFn || null, dataSource: c.dataSource });
-    if (c.hallucinationRisk === 'high') highRisk.push({ key: key, num: c.num, label: c.label });
-  });
-  return {
-    status: notImpl.length ? 'warn' : 'ok',
-    totalCriteria: 15,
-    implCount: impl,
-    notImplCount: notImpl.length,
-    coveragePct: Math.round(impl / 15 * 100),
-    notImpl: notImpl,
-    highRiskCount: highRisk.length,
-    highRiskFields: highRisk,
-    note: '미구현 기준은 plannedFn 명시. AI 채팅 시 미구현 기준 분석 요청 → "이 기준은 현재 시스템에서 자동 평가 불가, 수동 확인 권장" 답변 필수.',
-    generatedAt: new Date().toISOString()
-  };
-};
-
-// cross-reference: 3개 "15개 관점" registry 매핑 검증
-window.AIO.getCriteriaCrossReferenceAudit = function() {
-  var pageCount = window.AIO_FUNDAMENTAL_PAGE_CRITERIA && Object.keys(window.AIO_FUNDAMENTAL_PAGE_CRITERIA.criteria).length || 0;
-  var fundCount = window.AIO_FUNDAMENTAL_CRITERIA && Object.keys(window.AIO_FUNDAMENTAL_CRITERIA.criteria).length || 0;
-  var frameworkReg = window.AIO_ANALYSIS_FRAMEWORK_REGISTRY;
-  var frameworkCount = frameworkReg && Object.keys(frameworkReg.fields).length || 0;
-  var frameworkPerspectiveCount = frameworkReg && typeof frameworkReg.perspectiveKeys === 'function' ? frameworkReg.perspectiveKeys().length : frameworkCount;
-  return {
-    status: 'info',
-    pageCriteria15: pageCount,
-    fundamentalCriteria15: fundCount,
-    analysisFramework15: frameworkPerspectiveCount,
-    analysisFrameworkPerspective17: frameworkPerspectiveCount,
-    analysisFrameworkTotal: frameworkCount,
-    analysisFrameworkSupportFields: Math.max(0, frameworkCount - frameworkPerspectiveCount),
-    note: '3개 registry — (1) FUNDAMENTAL_PAGE_CRITERIA: 페이지 L8175 정량 15기준 (Quality/Moat/Growth/Margin/FCF/Balance/PE/EV/Insider/13F/Short/Revisions/Beat/Industry/Macro), (2) FUNDAMENTAL_CRITERIA: v49.25 정량 위주 15기준 (Piotroski 등), (3) ANALYSIS_FRAMEWORK: v49.34 정성+정량 15분야 (CEO/비즈니스/공급망/SEC/Wiki). 각각 목적 다름. AI 채팅에서 "15기준 분석" 요청 시 어느 registry를 참조하는지 명시 필수.',
-    generatedAt: new Date().toISOString()
-  };
-};
-
-window.AIO.getAnalysisFrameworkCoverageAudit = function() {
-  var reg = window.AIO_ANALYSIS_FRAMEWORK_REGISTRY;
-  if (!reg) return { status: 'error', coveragePct: 0, issues: ['REGISTRY undefined'] };
-  var perspectiveKeys = reg.perspectiveKeys ? reg.perspectiveKeys() : Object.keys(reg.fields);
-  var total = perspectiveKeys.length;
-  var impl = reg.implementedFields ? reg.implementedFields(true).length : 0;
-  var partial = reg.partialFields ? reg.partialFields() : [];
-  var highRisk = reg.highRiskFields ? reg.highRiskFields(true) : [];
-  var byType = { quantitative: 0, qualitative: 0, visual: 0, mixed: 0 };
-  perspectiveKeys.forEach(function(k) {
-    var t = String(reg.fields[k].type || '');
-    if (t.indexOf('+') >= 0) byType.mixed++;
-    else if (byType[t] != null) byType[t]++;
-  });
-  return {
-    status: partial.length ? 'warn' : (impl < total ? 'warn' : 'ok'),
-    coveragePct: Math.round(impl / total * 100),
-    implementedCount: impl,
-    totalCount: total,
-    supportFieldCount: Object.keys(reg.fields).length - total,
-    verifiedCount: total - partial.length,
-    operationalCoveragePct: Math.round((total - partial.length) / total * 100),
-    partialCount: partial.length,
-    partialFields: partial,
-    highRiskCount: highRisk.length,
-    highRiskFields: highRisk,
-    byType: byType,
-    note: 'coveragePct는 17 관점의 출처/함수 매핑률, operationalCoveragePct는 low-confidence/수동가이드 제외 실사용 신뢰도. partialFields는 답변에 한계 고지 필수.',
-    generatedAt: new Date().toISOString()
-  };
-};
-
-window.AIO.getStaticContentLifecycleAudit = function() {
-  var reg = window.AIO_STATIC_CONTENT_LIFECYCLE;
-  if (!reg) return { status: 'error', expiredCount: 0, issues: ['LIFECYCLE registry undefined'] };
-  var now = Date.now();
-  var expired = [], replaceDue = [];
-  Object.keys(reg.contents).forEach(function(id) {
-    var s = reg.getStatus(id, now);
-    if (s.replaceDue) replaceDue.push({ id: id, ageDays: s.ageDays, source: reg.contents[id].source });
-    else if (s.archiveDue) expired.push({ id: id, ageDays: s.ageDays });
-  });
-  return {
-    status: expired.length || replaceDue.length ? 'warn' : 'ok',
-    expiredCount: expired.length + replaceDue.length,
-    archiveDue: expired,
-    replaceDue: replaceDue,
-    generatedAt: new Date(now).toISOString()
-  };
-};
-
-window.AIO.getNamedEntityAudit = function() {
-  var reg = window.AIO_NAMED_ENTITY_REGISTRY;
-  if (!reg) return { status: 'error', unverifiedCount: 0, issues: ['NAMED_ENTITY registry undefined'] };
-  var now = Date.now();
-  var unverified = [];
-  Object.keys(reg.entities).forEach(function(key) {
-    var e = reg.entities[key];
-    var ts = new Date(e.currentAs).getTime();
-    if (isNaN(ts)) return;
-    var ageDays = Math.floor((now - ts) / 86400000);
-    if (ageDays > reg.defaultStaleDays) {
-      unverified.push({ key: key, name: e.name, role: e.role, ageDays: ageDays });
-    }
-  });
-  return {
-    status: unverified.length ? 'warn' : 'ok',
-    unverifiedCount: unverified.length,
-    unverified: unverified,
-    totalEntities: Object.keys(reg.entities).length,
-    generatedAt: new Date(now).toISOString()
   };
 };
 
@@ -5686,3 +5414,883 @@ window.AIO.getTelegramPageCoverageAudit = function() {
     return { status: status, hierarchy: hierarchy, accessibility: accessibility, generatedAt: new Date().toISOString() };
   };
 })();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Self-checks that live here and not in js/aio-core.js because their only callers are
+// QA entry points (the audit registry, the page deep-audit table, getAutoOpsReadiness, tests) or AIO.diagnose,
+// which aio-core keeps as a stub that loads this bundle first.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ─────────────────────────────────────────────────────────────────
+// M1 근본 수정: NUMERIC_GUIDELINE_SAFELIST — 정량 임계값 화이트리스트
+// system 프롬프트에 박혀있는 정량 수치를 가격이 아닌 calibration 상수로 명시.
+// AI가 "QCOM = 150" 환각 응답 시 출처 차단 (chat L54 "147-150" 등).
+// R84 신규 (정량 수치 화이트리스트)
+// ─────────────────────────────────────────────────────────────────
+window.AIO_NUMERIC_GUIDELINE_SAFELIST = {
+  version: 'v49.32',
+  thresholds: {
+    'blowoff-index-20ma-ratio':       { value: '117-120', meaning: 'Index price / 20MA ratio band (NOT stock price)', context: 'blow-off top checklist' },
+    'blowoff-singlename-20ma-distance': { value: '147-150', meaning: 'Single-name 20MA distance percentile (NOT stock price)', context: 'blow-off top checklist' },
+    'vix-fear-extreme':               { value: '30', meaning: 'VIX level — extreme fear (NOT stock price)', context: 'VIX regime' },
+    'vix-normal-upper':               { value: '20', meaning: 'VIX level — caution above (NOT stock price)', context: 'VIX regime' },
+    'fg-extreme-fear':                { value: '25', meaning: 'CNN Fear & Greed score — extreme fear (NOT stock price)', context: 'F&G index' },
+    'hy-spread-tight':                { value: '300', meaning: 'HY OAS bps — tight spread (NOT stock price)', context: 'HY spread bps' },
+    'rsi-oversold':                   { value: '30', meaning: 'RSI 14 — oversold (NOT stock price)', context: 'RSI threshold' },
+    'rsi-overbought':                 { value: '70', meaning: 'RSI 14 — overbought (NOT stock price)', context: 'RSI threshold' }
+  },
+  // 응답 텍스트에 등장한 수치가 safelist 임계값인지 검증
+  isCalibrationConstant: function(value) {
+    var v = String(value).trim();
+    return Object.keys(this.thresholds).some(function(k) {
+      return this.thresholds[k].value === v || this.thresholds[k].value.indexOf(v) !== -1;
+    }, this);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────
+// R103 신규: getThemeFetchCoverageAudit — 테마별 ticker × 5채널 fetch 가능성
+// 각 ticker가 SEC/Wiki/Finnhub/FMP/Naver 중 몇 개에서 fetch 가능한지 매트릭스.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getThemeFetchCoverageAudit = function(themeId) {
+  var aliases = window.SCR_KEYWORD_ALIASES;
+  if (!aliases) return { status: 'error', error: 'SCR_KEYWORD_ALIASES 미정의' };
+  // Personal Finnhub/FMP keys are retired, so neither channel is ever fetchable from the browser.
+  var hasFinnhub = false;
+  var hasFMP     = false;
+  // CIK_MAP은 fetchSECBusinessDescription 내부 — 휴리스틱으로 REGISTRY 등록 여부로 대리 (CIK 있을 가능성 high)
+  var reg = window.AIO_TICKER_NAME_REGISTRY;
+  var registered = {};
+  if (reg && reg.entries) Object.keys(reg.entries).forEach(function(t) { registered[t.toUpperCase()] = true; });
+  function evalTicker(t) {
+    var up = String(t).toUpperCase();
+    var isKR = /\.(KS|KQ)$/i.test(up);
+    return {
+      ticker: up,
+      yahoo: true, // 모든 ticker 가능 (LIVE_SYMBOLS or dynamicTickerLookup)
+      sec: !isKR && registered[up], // 미국 종목 + REGISTRY 등록 → CIK_MAP에 있을 가능성
+      wiki: !isKR, // 영문 위키 — 미국 종목 우선
+      finnhub: !isKR && hasFinnhub,
+      fmp: !isKR && hasFMP,
+      naver: true, // KR/US 모두 Naver 페이지 존재
+      registered: !!registered[up]
+    };
+  }
+  function aggregate(tickers) {
+    var fetchable = { yahoo: 0, sec: 0, wiki: 0, finnhub: 0, fmp: 0, naver: 0 };
+    var perTicker = [];
+    tickers.forEach(function(t) {
+      var e = evalTicker(t);
+      perTicker.push(e);
+      ['yahoo','sec','wiki','finnhub','fmp','naver'].forEach(function(k) { if (e[k]) fetchable[k]++; });
+    });
+    var total = tickers.length;
+    var avgChannels = total > 0 ? Math.round((fetchable.yahoo+fetchable.sec+fetchable.wiki+fetchable.finnhub+fetchable.fmp+fetchable.naver) / total * 10) / 10 : 0;
+    return { tickers: total, fetchable: fetchable, avgChannelsPerTicker: avgChannels, coveragePct: total > 0 ? Math.round(fetchable.yahoo / total * 100) : 0, perTicker: perTicker.slice(0, 10) };
+  }
+  // 특정 테마 또는 전체
+  if (themeId) {
+    var arr = aliases[themeId];
+    if (!Array.isArray(arr)) return { status: 'error', error: 'theme ' + themeId + ' not found' };
+    return Object.assign({ status: 'ok', themeId: themeId }, aggregate(arr), { generatedAt: new Date().toISOString() });
+  }
+  // 전체 매트릭스 (상위 30 테마만 — 토큰 절약)
+  var themes = {};
+  var keys = Object.keys(aliases).slice(0, 30);
+  keys.forEach(function(k) {
+    var arr = aliases[k];
+    if (!Array.isArray(arr) || arr.length === 0) return;
+    themes[k] = aggregate(arr);
+  });
+  return {
+    status: 'ok',
+    apiKeys: { finnhub: !!hasFinnhub, fmp: !!hasFMP },
+    sampleThemes: themes,
+    note: '특정 테마 정밀 조회는 AIO.getThemeFetchCoverageAudit("ai") 등으로 호출',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+
+// ─────────────────────────────────────────────────────────────────
+// M2 근본 수정: assertChatResponseAccuracy — AI 응답 post-hoc 검증
+// 응답 텍스트에서 가격 패턴 추출 + 실시간 가격과 비교. ±20% 괴리 시 경고.
+// R83 신규 (AI 응답 post-hoc 가격 검증 의무)
+// ─────────────────────────────────────────────────────────────────
+window.AIO.assertChatResponseAccuracy = function(responseText, detectedTickers) {
+  var result = { accurate: true, deviation: 0, severity: 'none', issues: [], priceCitations: [] };
+  if (!responseText || typeof responseText !== 'string') return result;
+  detectedTickers = Array.isArray(detectedTickers) ? detectedTickers : [];
+  if (detectedTickers.length === 0) return result;
+
+  // 가격 패턴 추출 보강 — thousand separator + 정확한 \b 경계
+  // $123 / $123.45 / $1,234.56 모두 지원
+  var priceMatches = responseText.match(/\$\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\$\d{1,5}(?:\.\d{1,2})?/g) || [];
+
+  var ld = window._liveData || {};
+  var maxDev = 0;
+  detectedTickers.forEach(function(t) {
+    var live = ld[t];
+    if (!live || !live.price) return;
+    var livePrice = Number(live.price);
+    priceMatches.forEach(function(pm) {
+      // Thousand separator 제거 후 숫자 파싱
+      var citedPrice = Number(pm.replace('$', '').replace(/,/g, ''));
+      if (!isFinite(citedPrice) || citedPrice <= 0) return;
+      // safelist 임계값은 제외 (calibration 상수)
+      var pmIdx = responseText.indexOf(pm);
+      var pmCtx = pmIdx >= 0 ? responseText.slice(Math.max(0, pmIdx - 90), pmIdx + pm.length + 90) : responseText;
+      var isCalibrationContext = /calibration|threshold|ratio|distance|20MA|MA distance|RSI|MACD|band|screening|safelist/i.test(pmCtx);
+      if (isCalibrationContext && window.AIO_NUMERIC_GUIDELINE_SAFELIST && window.AIO_NUMERIC_GUIDELINE_SAFELIST.isCalibrationConstant(citedPrice)) return;
+      var dev = (citedPrice - livePrice) / livePrice * 100;
+      if (Math.abs(dev) > Math.abs(maxDev)) maxDev = dev;
+      result.priceCitations.push({ ticker: t, citedPrice: citedPrice, livePrice: livePrice, deviationPct: dev });
+      // 임계값 20% → 10% (T263 정합) — 10%+ 편차는 부정확 판정
+      if (Math.abs(dev) > 10) {
+        result.accurate = false;
+        result.issues.push(t + ' cited $' + citedPrice + ' vs live $' + livePrice.toFixed(2) + ' (' + (dev >= 0 ? '+' : '') + dev.toFixed(1) + '%)');
+      }
+    });
+  });
+  result.deviation = maxDev;
+  if (Math.abs(maxDev) > 50)      result.severity = 'critical';
+  else if (Math.abs(maxDev) > 20) result.severity = 'high';
+  else if (Math.abs(maxDev) > 10) result.severity = 'medium';
+  else if (Math.abs(maxDev) > 5)  result.severity = 'low';
+  try {
+    result.evidenceReferenceAudit = window.AIO.assertChatEvidenceReferences
+      ? window.AIO.assertChatEvidenceReferences(responseText, { tickers: detectedTickers })
+      : null;
+    if (result.evidenceReferenceAudit && result.evidenceReferenceAudit.issueCount) {
+      result.accurate = false;
+      result.issues = result.issues.concat(result.evidenceReferenceAudit.issues.slice(0, 6));
+      if (result.severity === 'none') result.severity = 'medium';
+    }
+  } catch(_) {}
+  return result;
+};
+
+window.AIO.assertChatEvidenceReferences = function(responseText, opts) {
+  opts = opts || {};
+  var result = { status: 'pass', issueCount: 0, issues: [], numbers: [], dates: [], evidence: null };
+  if (!responseText || typeof responseText !== 'string') return result;
+  var evidence = window.AIO.getChatEvidenceContext ? window.AIO.getChatEvidenceContext({ tickers: opts.tickers || opts.detectedTickers || [] }) : null;
+  result.evidence = evidence;
+  var text = responseText;
+  var numberMatches = text.match(/(?:[$₩])?\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*(?:%|bp|bps|x|조|억|원|달러)?/g) || [];
+  var dateMatches = text.match(/20\d{2}[-./년]\s*\d{1,2}(?:[-./월]\s*\d{1,2})?/g) || [];
+  result.numbers = numberMatches.slice(0, 80);
+  result.dates = dateMatches.slice(0, 40);
+  if (evidence && evidence.blockedTickers && evidence.blockedTickers.length && numberMatches.length) {
+    result.issues.push('blocked-or-missing ticker evidence with numeric claims: ' + evidence.blockedTickers.join(','));
+  }
+  numberMatches.forEach(function(n) {
+    var idx = text.indexOf(n);
+    var ctx = idx >= 0 ? text.slice(Math.max(0, idx - 90), idx + n.length + 120) : text;
+    if (/(threshold|임계|기준|RSI|VIX|ATR|score|점수|확신도|확률|시나리오|비중|allocation|가중치|규칙|예시)/i.test(ctx)) return;
+    if (!/(Source:|출처|기준일|evidence|ev-|검증|실시간 데이터|현재 시장 환경|Yahoo|Naver|FMP|SEC|News|FRED)/i.test(ctx)) result.issues.push('numeric claim lacks nearby evidence/source label: ' + n);
+  });
+  dateMatches.forEach(function(d) {
+    var idx = text.indexOf(d);
+    var ctx = idx >= 0 ? text.slice(Math.max(0, idx - 90), idx + d.length + 120) : text;
+    if (!/(Source:|출처|기준일|asOf|evidence|ev-|SEC|News|FRED|BOK|KRX|Naver)/i.test(ctx)) result.issues.push('date claim lacks nearby evidence/source label: ' + d);
+  });
+  result.issueCount = result.issues.length;
+  result.status = result.issueCount ? 'warn' : 'pass';
+  return result;
+};
+
+// ─────────────────────────────────────────────────────────────────
+// R95 신규: getCrossPageIndicatorConsistencyAudit
+// 동일 ticker가 여러 페이지에 표시될 때 텍스트 일치 검증.
+// getSnapshotConsistencyAudit(data-snap)와 별개 — 라이브 가격 sink.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getCrossPageIndicatorConsistencyAudit = function() {
+  var byTicker = {};
+  var issues = [];
+  try {
+    document.querySelectorAll('[data-live-price]').forEach(function(el) {
+      var t = el.getAttribute('data-live-price');
+      if (!t) return;
+      // archive 섹션 제외
+      if (el.closest('[data-aio-archive="true"]')) return;
+      if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) return;
+      if (el.matches && el.matches('.kr-etf-card,.kr-screen-card,.kr-ticker-pill,[data-live-composite="true"]')) return;
+      var page = el.closest('[id^="page-"]');
+      var pageId = page ? page.id : 'unknown';
+      var text = (el.textContent || '').trim();
+      var sourceKind = (el.getAttribute('data-source-kind') || '').toLowerCase();
+      var operationalUse = (el.getAttribute('data-operational-use') || '').toLowerCase();
+      var hasLiveLineage = /^(live|derived|primary|exchange|proxy|cache)$/.test(sourceKind) || operationalUse === 'decision';
+      if (!hasLiveLineage && /^(?:—|-|–|\.{3}|수집 대기|로딩|loading|n\/a|na)?$/i.test(text)) return;
+      if (!hasLiveLineage && el.hasAttribute('data-static-default')) return;
+      if (/^(?:—|-|–|\.{3}|수집 대기|로딩|loading|n\/a|na)?$/i.test(text)) return;
+      if (!byTicker[t]) byTicker[t] = [];
+      byTicker[t].push({ page: pageId, text: text, elementId: el.id || '' });
+    });
+    Object.keys(byTicker).forEach(function(t) {
+      var sinks = byTicker[t];
+      if (sinks.length < 2) return;
+      // 텍스트 distinct 비교 (—, 로딩 중 등 placeholder는 제외)
+      var nonPlaceholder = sinks.filter(function(s) {
+        return s.text && s.text !== '—' && s.text !== '...' && !/로딩|loading/i.test(s.text);
+      });
+      var distinctValues = {};
+      nonPlaceholder.forEach(function(s) { distinctValues[s.text] = (distinctValues[s.text] || 0) + 1; });
+      var distinct = Object.keys(distinctValues);
+      if (distinct.length > 1) {
+        issues.push({
+          ticker: t,
+          sinkCount: sinks.length,
+          distinctValues: distinct,
+          sinks: sinks
+        });
+      }
+    });
+  } catch (e) {
+    return { status: 'error', issueCount: 0, issues: [e && e.message] };
+  }
+  return {
+    status: issues.length ? 'warn' : 'ok',
+    issueCount: issues.length,
+    issues: issues,
+    totalTickers: Object.keys(byTicker).length,
+    note: '동일 ticker가 여러 페이지에서 다른 텍스트 보일 시 mismatch 보고. placeholder(—/loading)는 제외.',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+
+// ─────────────────────────────────────────────────────────────────
+// R97 신규: getStaticSeedFallbackAudit
+// data-snap 키 ↔ DATA_SNAPSHOT 시드 정합성. 시드가 없는 키는 폴백만 동작 →
+// 실시간 fetch 경로에서 set해도 R74 assertSnapshotInlineMatch가 못 잡음 (B1/P299 근본).
+// 페이지 DOM의 모든 [data-snap="key"]를 수집 + window.DATA_SNAPSHOT에 대응 필드 존재 검증.
+// 시드 매핑은 applyDataSnapshot 라우터(L9510~)와 동일한 키 변환 규칙 사용.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getStaticSeedFallbackAudit = function() {
+  var DS = window.DATA_SNAPSHOT || {};
+  // data-snap 키 → DATA_SNAPSHOT 필드 매핑 규칙 (kebab → camel/snake 변형 허용)
+  function toCamel(key) { return key.replace(/-([a-z0-9])/g, function(_,c){ return c.toUpperCase(); }); }
+  function toSnakeUnderscore(key) { return key.replace(/-/g, '_'); }
+  // P313 보강: data-snap 키와 DS 필드명이 다른 14건 alias map
+  // 라이브 audit 결과 (Chrome MCP): hy-spread→hySpread / wage-growth→usWageGrowth 등 prefix 차이로 매칭 실패
+  var aliasMap = {
+    'hy-spread': 'hySpread', 'fed-target': 'fedRate', // Seed = official FOMC range until DFEDTARL/U arrive
+    'wage-growth': 'usWageGrowth',
+    'housing': 'housingStarts',
+    'cpi-sa-yoy': 'cpiSa',
+    'core-cpi-sa-yoy': 'coreCpiSa',
+    'tnx-2y': 'tnx2y',
+    'krw-full': 'krw',
+    'skew-pct': 'skewChg',
+    'kr-cpi-yoy': 'krCpi', 'kr-cpi-read': 'krCpi' // The target-gap sentence reads the same CPI value
+  };
+  // 시드 인정 키: DS[key] / DS[toCamel(key)] / DS[toSnakeUnderscore(key)] / DS[aliasMap[key]] / _fallback
+  function hasSeed(key) {
+    var camel = toCamel(key);
+    var snake = toSnakeUnderscore(key);
+    var alias = aliasMap[key];
+    var owns = function(obj, field) { return !!obj && !!field && Object.prototype.hasOwnProperty.call(obj, field); };
+    if (owns(DS, key) || owns(DS, camel) || owns(DS, snake)) return true;
+    if (alias && owns(DS, alias)) return true;
+    if (DS._fallback && (owns(DS._fallback, key) || owns(DS._fallback, camel) || owns(DS._fallback, snake) || (alias && owns(DS._fallback, alias)))) return true;
+    return false;
+  }
+  var missingSeeds = [];
+  var coveredKeys = [];
+  var totalKeys = 0;
+  try {
+    var seen = {};
+    document.querySelectorAll('[data-snap]').forEach(function(el) {
+      var key = el.getAttribute('data-snap');
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      totalKeys++;
+      if (hasSeed(key)) coveredKeys.push(key);
+      else missingSeeds.push({ key: key, camelHint: toCamel(key), elementId: el.id || '', pageHint: (el.closest('[id^="page-"]') || {}).id || '' });
+    });
+  } catch (e) {
+    return { status: 'error', issueCount: 0, issues: [e && e.message] };
+  }
+  return {
+    status: missingSeeds.length ? 'warn' : 'ok',
+    issueCount: missingSeeds.length,
+    missingSeeds: missingSeeds,
+    coveredCount: coveredKeys.length,
+    totalKeys: totalKeys,
+    note: 'data-snap key가 DATA_SNAPSHOT 최상위 또는 _fallback에 시드 미등록 시 폴백만 동작 (R74 못 잡음). R97 신규.',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+// ─────────────────────────────────────────────────────────────────
+// AIO.diagnose() — 사용자 콘솔 1줄 통합 진단 (시세/채팅/audit 모두)
+// 사용자 좌절 발견 — 콘솔 명령 5개 입력해야 진단 가능. 1줄로 압축.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.diagnose = async function(ticker) {
+  ticker = (ticker || 'NVDA').toUpperCase();
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('[AIO v49.76 diagnose] 통합 진단 시작 - ticker: ' + ticker);
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  var report = { ticker: ticker, startedAt: new Date().toISOString(), version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?' };
+  // 1. 시세 fetch 진단 (실시간)
+  try {
+    var t0 = Date.now();
+    var quote = await window.dynamicTickerLookup(ticker);
+    report.quote = { result: quote, durationMs: Date.now() - t0 };
+    report.quoteDiag = window._aioTickerLookupDiag && window._aioTickerLookupDiag[ticker];
+    console.log('[1/4] 시세 fetch:', quote ? '✓ price=' + quote.price + ' source=' + quote.source : '✗ FAILED');
+  } catch(e) { report.quote = { error: String(e) }; console.error('[1/4] 시세 fetch 오류:', e); }
+  // 2. _liveData 상태
+  report.liveData = {
+    keysCount: Object.keys(window._liveData || {}).length,
+    sample: window._liveData && window._liveData[ticker],
+    nvdaInLive: !!(window._liveData && window._liveData[ticker])
+  };
+  console.log('[2/4] _liveData[' + ticker + ']:', report.liveData.sample || '✗ 없음 (전체 ' + report.liveData.keysCount + '개)');
+  // 3. assertTickerFetchHealth
+  try {
+    report.tickerHealth = window.AIO.assertTickerFetchHealth && window.AIO.assertTickerFetchHealth();
+    console.log('[3/4] 시세 fetch 건강도:', report.tickerHealth ? report.tickerHealth.note : 'N/A');
+  } catch(e) { report.tickerHealth = { error: String(e) }; }
+  // 4. assertChatPanelDomAudit
+  try {
+    report.chatPanelDom = window.AIO.assertChatPanelDomAudit && window.AIO.assertChatPanelDomAudit();
+    if (report.chatPanelDom) {
+      console.log('[4/4] CHAT_CONTEXTS DOM 매트릭스: ' + report.chatPanelDom.fullOkCount + '/' + report.chatPanelDom.totalContexts + ' OK, 누락 ' + report.chatPanelDom.contextOnlyCount + '건');
+      if (report.chatPanelDom.contextOnlyList.length > 0) console.log('     → 누락 ctxId:', report.chatPanelDom.contextOnlyList.join(', '));
+    }
+  } catch(e) { report.chatPanelDom = { error: String(e) }; }
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('[AIO diagnose] 완료. 상세 결과: report 변수 또는 콘솔 위 로그 확인');
+  report.finishedAt = new Date().toISOString();
+  // 사용자 권장 조치
+  var actions = [];
+  if (!report.quote || !report.quote.result || !report.quote.result.price) {
+    actions.push('시세 fetch 실패 — 5분 후 재시도 또는 사이드바 클릭');
+    if (report.quoteDiag) actions.push('   진단: ' + report.quoteDiag.attempts.length + ' proxy 시도 → 모두 실패');
+  }
+  if (report.chatPanelDom && report.chatPanelDom.contextOnlyCount > 0) {
+    actions.push('CHAT_CONTEXTS ' + report.chatPanelDom.contextOnlyCount + '건 DOM 부재 (v49.74+ 일부 시정, 잔여는 v49.77+ 작업)');
+  }
+  if (actions.length > 0) {
+    console.log('\n권장 조치:');
+    actions.forEach(function(a){ console.log('  ' + a); });
+  }
+  return report;
+};
+
+// ─────────────────────────────────────────────────────────────────
+// assertChatPanelDomAudit — CHAT_CONTEXTS DOM 매트릭스 정합 검증
+// 사용자 라이브 발견 — home CHAT_CONTEXTS 등록만 하고 DOM 패널 부재.
+// Pattern A 일반화: 모든 ctxId × 통합 AI 패널 매핑 자동 진단 (per-page chatSend 퇴역).
+// ─────────────────────────────────────────────────────────────────
+window.AIO.assertChatPanelDomAudit = function() {
+  var ctxs = window.CHAT_CONTEXTS || {};
+  var ctxIds = Object.keys(ctxs);
+  var aiMap = window._aiCtxMap || {};
+  var unifiedCtxIds = {};
+  Object.keys(aiMap).forEach(function(pageId) {
+    if (aiMap[pageId]) unifiedCtxIds[aiMap[pageId]] = true;
+  });
+  var unifiedPanelReady = !!(
+    document.getElementById('ai-panel') &&
+    document.getElementById('ai-panel-msgs') &&
+    document.getElementById('ai-panel-inp') &&
+    document.getElementById('ai-panel-btn')
+  );
+  var details = ctxIds.map(function(id) {
+    var ctx = ctxs[id];
+    var hasContext = !!ctx;
+    var panelEl = document.getElementById('chat-' + id);
+    var msgsEl  = document.getElementById('chat-' + id + '-msgs');
+    var inpEl   = document.getElementById('chat-' + id + '-inp');
+    var btnEl   = document.getElementById('chat-' + id + '-btn');
+    var hasInlinePanel = !!(panelEl && msgsEl && inpEl && btnEl);
+    var hasUnifiedPanel = !!(unifiedPanelReady && unifiedCtxIds[id]);
+    var chatSendCompatible = hasUnifiedPanel;
+    return {
+      id: id, hasContext: hasContext, hasInlinePanel: hasInlinePanel,
+      hasUnifiedPanel: hasUnifiedPanel,
+      supportedPath: hasInlinePanel ? 'inline' : (hasUnifiedPanel ? 'unified' : null),
+      panel: !!panelEl, msgs: !!msgsEl, inp: !!inpEl, btn: !!btnEl,
+      chatSendCompatible: chatSendCompatible,
+      gap: hasContext && !chatSendCompatible ? 'CONTEXT_NO_DOM' : null
+    };
+  });
+  var contextOnly = details.filter(function(d){ return d.gap === 'CONTEXT_NO_DOM'; });
+  var fullOk = details.filter(function(d){ return d.hasContext && d.chatSendCompatible; });
+  var coveragePct = ctxIds.length > 0 ? Math.round((fullOk.length / ctxIds.length) * 100) : 0;
+  return {
+    status: contextOnly.length === 0 ? 'ok' : contextOnly.length <= 2 ? 'warn' : 'fail',
+    totalContexts: ctxIds.length,
+    fullOkCount: fullOk.length,
+    contextOnlyCount: contextOnly.length,
+    contextOnlyList: contextOnly.map(function(d){ return d.id; }),
+    coveragePct: coveragePct,
+    unifiedPanelReady: unifiedPanelReady,
+    unifiedContextCount: details.filter(function(d){ return d.hasUnifiedPanel; }).length,
+    perContextDetail: details,
+    note: 'v50.65 R147+: CHAT_CONTEXTS 등록 후 inline 패널 또는 통합 AI 패널 매핑 누락을 자동 감지. CONTEXT_NO_DOM gap = unified/chatSendUnified 경로 매핑 없음 (v57.62 per-page 퇴역).',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+
+// ─────────────────────────────────────────────────────────────────
+// assertTickerFetchHealth — REGISTRY 샘플링 fetch 성공률 측정
+// _liveData 캐시 hit + REGISTRY 카테고리별 (US/KR/ADR/암호화폐/지수) coverage 정합
+// 사용자 체감 "몇몇 종목 시세 안 나옴" 자동 진단
+// ─────────────────────────────────────────────────────────────────
+window.AIO.assertTickerFetchHealth = function() {
+  var reg = window.AIO_TICKER_NAME_REGISTRY;
+  var entries = (reg && reg.entries) || {};
+  var liveData = window._liveData || {};
+  var keys = Object.keys(entries).filter(function(k) {
+    var e = entries[k];
+    return e && e.en !== '_skip' && k.indexOf('_dup') < 0;
+  });
+  var byCategory = {
+    us: { total: 0, live: 0, missing: [] },
+    kr: { total: 0, live: 0, missing: [] },
+    adr: { total: 0, live: 0, missing: [] },
+    crypto: { total: 0, live: 0, missing: [] },
+    index: { total: 0, live: 0, missing: [] },
+    other: { total: 0, live: 0, missing: [] }
+  };
+  keys.forEach(function(k) {
+    var cat = k.endsWith('.KS') || k.endsWith('.KQ') ? 'kr' :
+              k.includes('-USD') ? 'crypto' :
+              k.startsWith('^') ? 'index' :
+              k.includes('=X') || k.includes('=F') ? 'other' :
+              /^(IBN|HDB|INFY|WIT|TTM|RDY|SIFY|YY|SAP|SIEGY|NSRGY|LVMUY|RHHBY|NVS|UL|DEO|AZN|GSK|TM|HMC|SNY|EADSY|VALE|ITUB|BBD|MELI|PAGS|SE|GLOB|BIDU|PDD|BABA|TSM|ASML|NVO|FANUY|NTDOY|SONY)$/.test(k) ? 'adr' :
+              'us';
+    byCategory[cat].total++;
+    if (liveData[k] && liveData[k].price > 0) {
+      byCategory[cat].live++;
+    } else {
+      if (byCategory[cat].missing.length < 5) byCategory[cat].missing.push(k);
+    }
+  });
+  var totalLive = 0, totalAll = 0;
+  Object.keys(byCategory).forEach(function(c) {
+    totalLive += byCategory[c].live;
+    totalAll += byCategory[c].total;
+    byCategory[c].coveragePct = byCategory[c].total > 0 ? Math.round(byCategory[c].live / byCategory[c].total * 100) : 0;
+  });
+  var overallPct = totalAll > 0 ? Math.round(totalLive / totalAll * 100) : 0;
+  return {
+    status: overallPct >= 30 ? 'ok' : overallPct >= 15 ? 'warn' : 'low',
+    totalRegistry: totalAll,
+    liveDataHit: totalLive,
+    overallCoveragePct: overallPct,
+    byCategory: byCategory,
+    fallbackChain: 'Yahoo (3 proxies) → Naver (KR) → Finnhub (US/ADR)',
+    note: 'overallCoveragePct는 REGISTRY ' + totalAll + '개 중 _liveData 캐시 hit 종목 비율. 30% 이상 정상 (메가캡+테마 우선 로드 보장). KR ticker는 Naver siseJson 폴백 필수 — coverage 낮으면 fetchWithTimeout 점검. 카테고리별 missing 5개 샘플은 사용자가 직접 fetch 시도해 폴백 체인 확인 가능.',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+// ─────────────────────────────────────────────────────────────────
+// R101 신규: getLiveSymbolsCoverageAudit (P317 — P315 재발 방지)
+// DOM [data-live-price] ticker가 LIVE_SYMBOLS에 모두 등록됐는지 자동 탐지.
+// XSD 같은 누락 ticker로 인한 영구 placeholder 사전 차단.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getLiveSymbolsCoverageAudit = function() {
+  if (window.AIO && typeof window.AIO.registerLiveSymbolsFromDom === 'function') {
+    window.AIO.registerLiveSymbolsFromDom(document, { reason: 'coverage-audit' });
+  }
+  var ls = new Set(window.LIVE_SYMBOLS || []);
+  var derivedLiveKeys = new Set(['PCR']);
+  var missing = [];
+  var dynamic = []; // ${sym} 같은 placeholder는 제외 (테이블 렌더용 마커)
+  try {
+    document.querySelectorAll('[data-live-price]').forEach(function(el) {
+      var t = el.getAttribute('data-live-price');
+      if (!t) return;
+      // 동적 placeholder (예: '${sym}' 또는 ' + sym + ' 같은 template 잔존)
+      if (/[\${}]/.test(t) || /\+\s*sym\s*\+/.test(t) || t.length === 0) { dynamic.push(t); return; }
+      if (derivedLiveKeys.has(t)) return;
+      // archive 섹션 제외
+      if (el.closest('[data-aio-archive="true"]')) return;
+      if (ls.has(t)) return;
+      missing.push({
+        ticker: t,
+        page: (el.closest('[id^="page-"]')||{}).id || 'unknown',
+        elementId: el.id || ''
+      });
+    });
+  } catch (e) {
+    return { status: 'error', issueCount: 0, issues: [e && e.message] };
+  }
+  return {
+    status: missing.length ? 'warn' : 'ok',
+    issueCount: missing.length,
+    missing: missing,
+    dynamicMarkerCount: dynamic.length,
+    totalLiveSymbols: ls.size,
+    note: 'DOM [data-live-price] ticker가 LIVE_SYMBOLS에 모두 등록됐는지 자동 탐지. R101 신규 — P315 (XSD 미등록) 재발 방지.',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+// ─────────────────────────────────────────────────────────────────
+// R102 신규: getCellLevelDataAudit(pageId)
+// 페이지의 cell-level 요소(카드/표/임계값)를 enumerate + 값/색상/placeholder/data-snap key 캡쳐.
+// sub-section enumerate에 그치지 않는 세밀 audit. 사용자 "세밀 쪼개서" 요청 대응.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getCellLevelDataAudit = function(pageId) {
+  var p = document.getElementById('page-' + pageId);
+  if (!p) return { status: 'error', error: 'page not found: ' + pageId };
+  try {
+    var liveSelector = '[data-live-price],[data-live-chg],[data-live-pct],[data-live-field]';
+    var cells = Array.from(p.querySelectorAll('.aio-card, .aio-metric-value, .stk-item, td[data-snap], td[data-live-price], td[data-live-chg], td[data-live-pct], td[data-live-field], [data-threshold-key], [data-snap], ' + liveSelector));
+    // 중복 제거
+    var seen = new Set();
+    var unique = cells.filter(function(c) { if (seen.has(c)) return false; seen.add(c); return true; });
+    var report = unique.map(function(c, idx) {
+      var text = (c.textContent || '').trim();
+      return {
+        idx: idx,
+        tag: c.tagName,
+        id: c.id || '',
+        cls: (c.className || '').toString().substring(0, 60),
+        text: text.substring(0, 80),
+        textLen: text.length,
+        color: c.style.color || '',
+        snapKey: c.getAttribute('data-snap') || null,
+        liveKey: c.getAttribute('data-live-price') || c.getAttribute('data-live-chg') || c.getAttribute('data-live-pct') || c.getAttribute('data-live-field') || null,
+        liveAttr: c.hasAttribute('data-live-price') ? 'price' : (c.hasAttribute('data-live-chg') ? 'chg' : (c.hasAttribute('data-live-pct') ? 'pct' : (c.hasAttribute('data-live-field') ? 'field' : null))),
+        thresholdKey: c.getAttribute('data-threshold-key') || null,
+        archive: !!c.closest('[data-aio-archive="true"]')
+      };
+    });
+    // P319 보강: placeholder 휴리스틱 false positive 차단 — 본문 텍스트 안의 '대기' 단어 매칭 차단
+    // 예: "+157.9% YoY (2월 기준 · 5월 갱신 대기)" 같은 정상 값에 stale label만 붙은 경우 placeholder 아님.
+    // 짧은 텍스트(< 25자)만 placeholder 후보. 또는 텍스트 시작이 '—'/'...'.
+    var placeholders = report.filter(function(r) {
+      if (r.text === '—' || r.text === '...' || r.text === '') return true;
+      if (r.text.length >= 25) return false; // 본문성 텍스트 제외
+      return /^로딩|^loading|^계산\s*중|^분석\s*중|로딩 중|loading|계산 중|분석 중/i.test(r.text);
+    });
+    var bySnapKey = {}, byLiveKey = {}, byThreshold = {};
+    report.forEach(function(r) {
+      if (r.snapKey) bySnapKey[r.snapKey] = (bySnapKey[r.snapKey] || 0) + 1;
+      if (r.liveKey) byLiveKey[r.liveKey] = (byLiveKey[r.liveKey] || 0) + 1;
+      if (r.thresholdKey) byThreshold[r.thresholdKey] = (byThreshold[r.thresholdKey] || 0) + 1;
+    });
+    return {
+      pageId: pageId,
+      status: placeholders.length ? 'warn' : 'ok',
+      totalCells: unique.length,
+      placeholderCount: placeholders.length,
+      placeholders: placeholders.slice(0, 15),
+      bySnapKey: bySnapKey,
+      byLiveKey: byLiveKey,
+      byThresholdKey: byThreshold,
+      cells: report.slice(0, 30), // 최대 30개 sample
+      note: 'cell-level 값/색상/key 자동 캡쳐. R102 신규. sub-section enumerate 보다 세밀.',
+      generatedAt: new Date().toISOString()
+    };
+  } catch (e) {
+    return { status: 'error', error: e && e.message };
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────
+// P213/P216/P218 근본 수정: getSnapshotConsistencyAudit
+// 모든 [data-snap] 요소의 DOM 인라인 텍스트 vs DATA_SNAPSHOT 값 3-way 비교
+// + 동일 data-snap key가 여러 페이지에 sink 등록되었는지(P216 패턴) 검사.
+// 불일치 발견 시 issueCount > 0. v49.24 R55/R58 강제.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getSnapshotConsistencyAudit = function() {
+  var issues = [];
+  var sinkMap = {};   // data-snap key -> [elements...]
+  var mismatches = []; // {key, expected (DATA_SNAPSHOT), found (DOM inline)}
+  try {
+    var S = window.DATA_SNAPSHOT || {};
+    document.querySelectorAll('[data-snap]').forEach(function(el) {
+      var key = el.getAttribute('data-snap');
+      if (!key) return;
+      sinkMap[key] = sinkMap[key] || [];
+      sinkMap[key].push({
+        text: (el.textContent || '').trim().slice(0, 80),
+        pageId: (function() { var p = el.closest('[id^="page-"]'); return p ? p.id : null; })()
+      });
+    });
+    // applyDataSnapshot의 map 결과와 비교는 직접 불가 — 대신 같은 key가 여러 sink에서 다른 텍스트 나타나면 즉시 불일치
+    Object.keys(sinkMap).forEach(function(key) {
+      var sinks = sinkMap[key];
+      if (sinks.length < 2) return;
+      var uniqueTexts = {};
+      sinks.forEach(function(s) { uniqueTexts[s.text] = (uniqueTexts[s.text] || 0) + 1; });
+      var distinct = Object.keys(uniqueTexts);
+      if (distinct.length > 1) {
+        mismatches.push({ key: key, sinkCount: sinks.length, distinctValues: distinct, sinks: sinks });
+        issues.push('sink-mismatch: ' + key + ' has ' + distinct.length + ' distinct values across ' + sinks.length + ' sinks');
+      }
+    });
+  } catch (e) {
+    issues.push({ type: 'audit-error', message: e && e.message || String(e) });
+  }
+  return {
+    status: issues.length ? 'warn' : 'ok',
+    issueCount: issues.length,
+    issues: issues,
+    sinkKeys: Object.keys(sinkMap).length,
+    totalSinks: Object.keys(sinkMap).reduce(function(n, k) { return n + sinkMap[k].length; }, 0),
+    mismatches: mismatches,
+    generatedAt: new Date().toISOString()
+  };
+};
+
+
+// ─────────────────────────────────────────────────────────────────
+// R56 자동화: getThresholdLabelAudit
+// THRESHOLD_REGISTRY에 등록된 지표의 라벨(예: '극단 공포', 'Tight')이
+// DOM에 인라인 텍스트로 직접 작성된 위치를 탐지 → registry 미경유 위치 보고.
+// ─────────────────────────────────────────────────────────────────
+window.AIO.getThresholdLabelAudit = function() {
+  var reg = window.AIO_THRESHOLD_REGISTRY;
+  if (!reg) return { status: 'error', message: 'AIO_THRESHOLD_REGISTRY undefined', issueCount: 0, issues: [] };
+
+  // 모든 등록된 라벨 모음
+  var allLabels = {};
+  Object.keys(reg).forEach(function(key) {
+    if (!reg[key].bands) return;
+    reg[key].bands.forEach(function(b) {
+      if (b.label && b.label !== '—') {
+        allLabels[b.label] = allLabels[b.label] || [];
+        allLabels[b.label].push(key);
+      }
+    });
+  });
+
+  var issues = [];
+  var inlineHits = [];
+  try {
+    // 모든 페이지 텍스트에서 라벨 검색
+    var pages = document.querySelectorAll('[id^="page-"]');
+    pages.forEach(function(page) {
+      // archive 섹션 제외
+      var clone = page.cloneNode(true);
+      clone.querySelectorAll('[data-aio-archive="true"]').forEach(function(el) { el.remove(); });
+      var txt = (clone.textContent || '');
+      Object.keys(allLabels).forEach(function(label) {
+        // 정확히 일치하는 인라인 라벨 (tooltip/설명 외)
+        var count = (txt.match(new RegExp(label.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g')) || []).length;
+        if (count > 0) {
+          inlineHits.push({ page: page.id, label: label, count: count, registries: allLabels[label] });
+        }
+      });
+    });
+    // tooltip/정의문 내부는 합법적 → 정보성으로만 보고
+  } catch (e) {
+    issues.push({ type: 'audit-error', message: e && e.message || String(e) });
+  }
+
+  return {
+    status: 'ok',
+    issueCount: issues.length,
+    issues: issues,
+    registryLabels: Object.keys(allLabels).length,
+    inlineHits: inlineHits.length,
+    sampleHits: inlineHits.slice(0, 20),
+    note: 'inlineHits 수가 많을수록 R56 위반 가능성 증가. 라벨이 getLabel() 경유하는지 코드 리뷰 필요.',
+    generatedAt: new Date().toISOString()
+  };
+};
+
+  window.AIO_SOURCE_ADAPTER_REGISTRY = window.AIO_SOURCE_ADAPTER_REGISTRY || {
+    version: 'v50.0',
+    adapters: {
+      quote_yahoo:{family:'quote',freshnessSlaMs:15*60*1000,crossCheck:['quote_stooq','quote_naver'],decisionUse:true},
+      quote_stooq:{family:'quote',freshnessSlaMs:20*60*1000,crossCheck:['quote_yahoo'],decisionUse:true},
+      quote_naver:{family:'kr-market',freshnessSlaMs:20*60*1000,crossCheck:['quote_yahoo','krx'],decisionUse:true},
+      krx:{family:'kr-market',freshnessSlaMs:24*60*60*1000,crossCheck:['quote_naver'],decisionUse:true},
+      macro_fred:{family:'macro',freshnessSlaMs:36*60*60*1000,crossCheck:['macro_snapshot'],decisionUse:true},
+      macro_bok:{family:'kr-macro',freshnessSlaMs:72*60*60*1000,crossCheck:['kr_statistics'],decisionUse:true},
+      kr_statistics:{family:'kr-macro',freshnessSlaMs:7*24*60*60*1000,crossCheck:['macro_bok'],decisionUse:true},
+      breadth_runtime:{family:'breadth',freshnessSlaMs:30*60*1000,crossCheck:['quote_yahoo'],decisionUse:true},
+      sentiment_runtime:{family:'sentiment',freshnessSlaMs:60*60*1000,crossCheck:['vix_series','news_rss'],decisionUse:true},
+      vix_series:{family:'chart-series',freshnessSlaMs:60*60*1000,crossCheck:['quote_yahoo'],decisionUse:true},
+      news_rss:{family:'news',freshnessSlaMs:4*60*60*1000,crossCheck:['news_secondary'],decisionUse:false},
+      news_secondary:{family:'news',freshnessSlaMs:6*60*60*1000,crossCheck:['news_rss'],decisionUse:false},
+      company_fundamentals:{family:'company-fundamentals',freshnessSlaMs:7*24*60*60*1000,crossCheck:['sec_filings','quote_yahoo'],decisionUse:true},
+      sec_filings:{family:'filings',freshnessSlaMs:30*24*60*60*1000,crossCheck:['company_fundamentals'],decisionUse:true},
+      chart_series:{family:'chart-series',freshnessSlaMs:60*60*1000,crossCheck:['quote_yahoo'],decisionUse:true},
+      snapshot_reference:{family:'snapshot-reference',freshnessSlaMs:Infinity,crossCheck:[],decisionUse:false}
+    },
+    policies: {
+      tradingUseRequires: ['verified-current','freshnessSla','sourceFamily','asOf'],
+      staleAction: 'warn-or-block-before-decision',
+      snapshotAction: 'reference-only-unless-promoted-by-evidence'
+    }
+  };
+
+  window.AIO.getSourceAdapterAudit = function() {
+    var reg = window.AIO_SOURCE_ADAPTER_REGISTRY || {};
+    var adapters = reg.adapters || {};
+    var families = {};
+    var missingCross = [];
+    Object.keys(adapters).forEach(function(id) {
+      var a = adapters[id] || {};
+      families[a.family || 'unknown'] = (families[a.family || 'unknown'] || 0) + 1;
+      (a.crossCheck || []).forEach(function(peer) {
+        if (!adapters[peer]) missingCross.push(id + '->' + peer);
+      });
+    });
+    return {
+      status: missingCross.length ? 'warn' : 'ok',
+      adapterCount: Object.keys(adapters).length,
+      families: families,
+      missingCrossChecks: missingCross,
+      generatedAt: new Date().toISOString()
+    };
+  };
+
+  window.AIO_FORMULA_REGISTRY = window.AIO_FORMULA_REGISTRY || {
+    version: 'v50.0',
+    formulas: {
+      marketRegimeScore:{pages:['home','signal','briefing'],inputs:['SPY.pct','QQQ.pct','^VIX.price','^TNX.price'],output:'riskTone'},
+      breadthConsensus:{pages:['breadth','signal'],inputs:['advanceDecline','ma50','ma200','newHighLow'],output:'breadthState'},
+      sentimentComposite:{pages:['sentiment','signal'],inputs:['VIX','fearGreed','hySpread'],output:'sentimentScore'},
+      technicalComposite:{pages:['charts','ticker'],inputs:['rsi','macd','maTrend','volume'],output:'technicalGrade'},
+      macroStress:{pages:['macro','fxbond'],inputs:['rates','dollar','credit','oil','gold'],output:'macroRisk'},
+      portfolioRisk:{pages:['portfolio'],inputs:['weights','beta','volatility','drawdown'],output:'portfolioRiskScore'},
+      themeRanking:{pages:['themes','theme-detail','kr-themes'],inputs:['momentum','breadth','news','valuation'],output:'themeRank'}
+    }
+  };
+
+  window.AIO.getTradingDecisionLogicAudit = function(opts) {
+    opts = opts || {};
+    var findings = [];
+    function add(id, severity, area, message, remediation) {
+      findings.push({ id:id, severity:severity, area:area, message:message, remediation:remediation });
+    }
+    function src(fnName) {
+      try { return typeof window[fnName] === 'function' ? String(window[fnName]) : ''; }
+      catch(_) { return ''; }
+    }
+    var tradingScoreSrc = src('computeTradingScore');
+    var techSrc = src('updateTechIndicators');
+    var stageSrc = src('updateWeinsteinStage');
+    var breadthSrc = src('fetchBreadthData');
+    var tickerSrc = src('showTicker');
+
+    if (/\|\|\s*6720|\|\|\s*6820/.test(tradingScoreSrc)) {
+      add('hardcoded-spx-ma-decision-fallback', 'block', 'market-trend',
+        'SPX 50/200MA decision logic still has numeric fallback constants.',
+        'Use current OHLCV-derived MA evidence or return neutral/reference-only state.');
+    }
+    if (/\b_breadth200\b[\s\S]{0,180}\|\|\s*75/.test(tradingScoreSrc + stageSrc)) {
+      add('breadth-default-75-decision-fallback', 'warn', 'breadth',
+        'Breadth-dependent decision logic can still fall back to 75 when live breadth is absent.',
+        'Require verified breadth evidence for trading-use output; otherwise label reference-only.');
+    }
+    if (/50\s*\+\s*\(chg\s*\*\s*5\)/.test(techSrc)) {
+      add('rsi-macd-intraday-proxy', 'warn', 'technical',
+        'Technical table estimates RSI/MACD from same-day index change when OHLCV fails.',
+        'Keep proxy visibly non-decision-use and block it from AI/trading evidence.');
+    }
+    if (/TOP_GAINERS_LOSERS|RSP\/SPY|rspChg\s*-\s*spyChg/.test(breadthSrc)) {
+      add('breadth-proxy-not-full-market-breadth', 'warn', 'breadth',
+        'Breadth fetch can use top gainers/losers or RSP/SPY ratio, which is not full advance/decline or % above MA breadth.',
+        'Prefer exchange breadth/% above MA adapters and use proxy only as fallback with source label.');
+    }
+    if (/_spy_ath|localStorage\.getItem\('_spy_ath'\)/.test(stageSrc)) {
+      add('weinstein-ath-localstorage-proxy', 'warn', 'stage-analysis',
+        'Weinstein stage can derive ATH from localStorage/current price when historical high evidence is missing.',
+        'Use OHLCV 52-week/ATH evidence; otherwise mark drawdown estimate as provisional.');
+    }
+    if (/scrEntry\.rsi|scrEntry\.signal|SCREENER_DB/.test(tickerSrc)) {
+      add('ticker-entry-static-screener-risk', 'warn', 'single-stock',
+        'Ticker entry checklist can use static screener RSI/signal before fresh per-symbol technical evidence is loaded.',
+        'Gate entry guidance on fresh ticker OHLCV/quote evidence and label static screener values reference-only.');
+    }
+    // The options IV-rank check (static _vixLow52/_vixHigh52 in the shell) left with the retired options page.
+
+    var inputEvidence = window.AIO.getTradingDecisionInputEvidence(opts);
+    inputEvidence.criticalMissing.forEach(function(r) {
+      add('missing-current-input-' + r.id, r.status === 'unavailable' ? 'block' : 'warn', 'input-evidence',
+        r.label + ' is ' + r.status + ' for trading-use calculation.',
+        r.remediation || 'refresh and cross-check before decision use.');
+    });
+
+    var externalRefs = _aioExternalReferenceMap(opts.externalReferences || {});
+    var externalCount = Object.keys(externalRefs).length;
+    if (opts.requireExternalReferences && externalCount < 5) {
+      add('insufficient-external-market-reference', 'warn', 'current-market-comparison',
+        'External current-market reference set is too small for cross-checking trading logic.',
+        'Provide SPX/SPY, QQQ/Nasdaq, VIX, 10Y yield, and representative single-stock references.');
+    }
+
+    var blocks = findings.filter(function(f) { return f.severity === 'block'; });
+    var warns = findings.filter(function(f) { return f.severity !== 'block'; });
+    return {
+      status: blocks.length ? 'fail' : (warns.length ? 'warn' : 'ok'),
+      version: 'v50.4',
+      findingCount: findings.length,
+      blockingCount: blocks.length,
+      warningCount: warns.length,
+      externalReferenceCount: externalCount,
+      inputEvidence: inputEvidence,
+      findings: findings,
+      generatedAt: new Date().toISOString()
+    };
+  };
+
+  window.AIO_AUDIT_REGISTRY = window.AIO_AUDIT_REGISTRY || {
+    version:'v50.0',
+    audits:[
+      { id:'page-contracts', critical:true, run:function(){ return window.AIO.getPageContractAudit(); } },
+      { id:'source-adapters', critical:true, run:function(){ return window.AIO.getSourceAdapterAudit(); } },
+      { id:'evidence-store', critical:true, run:function(){ return window.AIO.getEvidenceStoreAudit({ includeItems:false }); } },
+      { id:'formula-registry', critical:false, run:function(){ var f = window.AIO_FORMULA_REGISTRY && window.AIO_FORMULA_REGISTRY.formulas || {}; return { status:Object.keys(f).length >= 8 ? 'ok' : 'warn', formulaCount:Object.keys(f).length, generatedAt:new Date().toISOString() }; } },
+      { id:'critical10-surface', critical:false, run:function(){ return window.AIO.getCritical10MarketSurfaceAudit ? window.AIO.getCritical10MarketSurfaceAudit() : { status:'warn', message:'unavailable' }; } },
+      { id:'critical10-situation', critical:false, run:function(){ return window.AIO.getCritical10MarketSituationAudit ? window.AIO.getCritical10MarketSituationAudit({ sampleLimit:40 }) : { status:'warn', message:'unavailable' }; } },
+      { id:'element-lineage', critical:false, run:function(){ return window.AIO.getElementLineageInventory ? window.AIO.getElementLineageInventory({ includeItems:false }) : { status:'warn', message:'unavailable' }; } },
+      { id:'critical10-hierarchy', critical:false, run:function(){ return window.AIO.getCritical10ContentHierarchyAudit ? window.AIO.getCritical10ContentHierarchyAudit({}) : { status:'warn', message:'unavailable' }; } },
+      { id:'critical10-accessibility', critical:false, run:function(){ return window.AIO.getCritical10AccessibilityAudit ? window.AIO.getCritical10AccessibilityAudit({}) : { status:'warn', message:'unavailable' }; } },
+      { id:'trading-decision-logic', critical:false, run:function(opts){ return window.AIO.getTradingDecisionLogicAudit ? window.AIO.getTradingDecisionLogicAudit(opts) : { status:'warn', message:'unavailable' }; } },
+      { id:'news-surface', critical:false, run:function(){ return window.AIO.getNewsSurfaceAudit ? window.AIO.getNewsSurfaceAudit({ rebuild:true }) : { status:'warn', message:'unavailable' }; } },
+      { id:'text-surface', critical:false, run:function(){ return window.AIO.getTextSurfaceAudit ? window.AIO.getTextSurfaceAudit({ includeItems:false }) : { status:'warn', message:'unavailable' }; } },
+      { id:'data-truth', critical:false, run:function(){ return window.AIO.getDataTruthAudit ? window.AIO.getDataTruthAudit({ critical10:true, symbolLimit:999 }) : { status:'warn', message:'unavailable' }; } }
+    ]
+  };
+
+  window.AIO.getAuditRegistryAudit = function() {
+    var reg = window.AIO_AUDIT_REGISTRY || {};
+    var audits = reg.audits || [];
+    return {
+      status: audits.length >= 8 ? 'ok' : 'warn',
+      auditCount: audits.length,
+      criticalCount: audits.filter(function(a) { return a.critical; }).length,
+      generatedAt: new Date().toISOString()
+    };
+  };
+
+  window.AIO.runAuditRegistry = function(opts) {
+    opts = opts || {};
+    var results = [];
+    var blocking = [];
+    var warnings = [];
+    (window.AIO_AUDIT_REGISTRY.audits || []).forEach(function(a) {
+      var res;
+      try { res = a.run(opts) || { status:'warn', message:'empty result' }; }
+      catch(e) { res = { status:'fail', error:e && e.message || String(e), generatedAt:new Date().toISOString() }; }
+      var row = { id:a.id, critical:!!a.critical, status:res.status || 'ok', result:res };
+      results.push(row);
+      if (a.critical && (row.status === 'fail' || row.status === 'block')) blocking.push(row);
+      else if (row.status !== 'ok' && row.status !== 'pass') warnings.push(row);
+    });
+    return {
+      status: blocking.length ? 'fail' : (warnings.length ? 'warn' : 'ok'),
+      auditCount: results.length,
+      blockingCount: blocking.length,
+      warningCount: warnings.length,
+      results: results,
+      generatedAt: new Date().toISOString()
+    };
+  };

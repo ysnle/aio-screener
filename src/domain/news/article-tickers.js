@@ -4,6 +4,7 @@
 // installs the legacy name extractTickers. A question's tickers are a different reading: src/ai/entity/chat-tickers.js.
 
 import { issuerNameMentioned } from './stories.js';
+import { escapeRegExp as escape } from '../shared/regexp.js';
 
 // Symbols that are English words ('ARM', 'KEYS') count only as $TICKER or (TICKER).
 const WORD_SYMBOLS = new Set(['ARM', 'ON', 'IT', 'A', 'F', 'V', 'C', 'U', 'X', 'D', 'E', 'K', 'T', 'ALL', 'RUN', 'LOW', 'KEY', 'FAST', 'REAL',
@@ -19,7 +20,6 @@ const MARKET_WORDS = ['stock', 'share price', 'share', 'earnings', 'rally', 'sur
   'guidance', 'outlook', 'margin', 'revenue growth', 'beat', 'miss', 'overweight', 'underweight', 'outperform', 'buy rating', 'sell rating',
   '주가', '주식', '매출', '실적', '급등', '급락', '목표가', '배당', '시가총액', '투자의견', '상향', '하향', '매수', '매도', '비중확대'];
 
-const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const marked = (symbol, text) => text.includes(`$${symbol}`) || text.includes(`(${symbol})`);
 
 // One compiled word pattern per symbol, bounded (800+ symbols × 80 articles).

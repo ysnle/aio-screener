@@ -58,14 +58,14 @@ js/*.js       호환 셸: 새 기능 금지, 지우는 방향으로만 수정
 | 로딩·캐시 | `data/artifact-cache.js` `loadJsonArtifact` | `refreshSharedArtifact`는 그 위의 얇은 클라이언트로, 직접 fetch 2곳은 위임으로 |
 | 신선도 | `data/contracts/artifact-freshness.js` `freshnessState`/`sessionLagState` | `quality/freshness.js`·`freshness-engine.js`는 어댑터로, 화면별 `*Stale`은 레지스트리 주기로 |
 | 세션·종가일 | `domain/market/session/market-calendar.js` | `ai/time/market-session.js`, ui의 `usCloseSession` 등 |
-| 통계 | `domain/shared/stats.js`(신규: mean, stdev, pctChange는 null 정책을 명시) + `percentile.js` | domain·ui 로컬 사본 |
+| 통계 | `domain/shared/number.js`(mean·median·quantile·pearson·stdev; 별도 `stats.js`는 부트 청크 하나를 더 만들어 만들지 않음, §4 S1) + `percentile.js` | domain·ui 로컬 사본 |
 | 기술 지표 | `domain/technical/definitions.js`(SMA/EMA/RSI/ATR) | `chart-layers` `rsiSeriesWilder`, `market-charts` `rsiOf`, ui `smaOf`, legacy `_calc*` |
-| 추세 판정 | `domain/technical/trend-state.js` | stage·bands·chart-strategies 분류기는 이 결과에서 파생 |
+| 추세 판정 | 이동평균 정렬(정배열·역배열)은 `domain/technical/ma-order.js`, 막대 계열의 추세 단어는 `domain/technical/trend-state.js`(`bands.js` `classifyTrend` 위) | stage·chart-strategies·chart-layers·market-read는 `ma-order.js`를 읽는다 |
 | RRG | `domain/themes/rrg.js` | domain 2곳, ui 3곳, 단어표 |
-| 포맷·escape | `src/ui/format.js`(신규, `domain/shared/number.js` 위) + `src/ui/html.js`(신규) | `fmt*` 로컬 헬퍼, `esc` 사본 7곳(legacy `escHtml`은 이 모듈을 노출) |
+| 포맷·escape | 수치 표기는 `domain/shared/number.js`(별도 `ui/format.js`는 만들지 않음) + escape는 `src/ui/html.js`, 정규식 escape는 `domain/shared/regexp.js` | `fmt*` 로컬 헬퍼, `esc` 사본 7곳(legacy `escHtml`은 이 모듈을 노출) |
 | 상태 배지·빈 상태 | `ui/components/freshness-badge.js`, `empty-state.js` + 상태 문구표 1개 | legacy `renderDataQualityBadge`, 페이지별 empty 함수 |
 | 티커 해석 | `domain/instruments/resolve-name.js` + `domain/instruments/ticker-symbol.js` | AI 5경로는 QuestionPlan → resolver 하나로 |
-| AI–Worker 계약 | `worker/ai-contract.mjs`(신규: 모델 id, 본문 한도, 헤더 이름) | `js/aio-chat.js`, `js/aio-core.js`, `cloudflare-worker-proxy.js`, `openai-budget.mjs` 하드코딩 |
+| AI–Worker 계약 | `src/domain/ai/worker-contract.js`(모델 id, 본문 한도, 헤더 이름) | `js/aio-chat.js`, `js/aio-core.js`, `cloudflare-worker-proxy.js`, `openai-budget.mjs` 하드코딩 |
 | 포트폴리오 표 | `ui/pages/portfolio.js` | `js/aio-workspace.js` `renderPortfolio`의 tbody 분기 |
 
 ## 4. 실행 순서 (동작 보존, 단계마다 QA·CI 녹색)

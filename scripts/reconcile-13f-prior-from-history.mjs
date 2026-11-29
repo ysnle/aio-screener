@@ -1,22 +1,16 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rawHoldingRow } from './lib/masters-raw-rows.mjs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { writeJsonIfSemanticallyChanged } from './lib/13f-semantic-hash.mjs';
+import { readJson } from './lib/repo-fs.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataRoot = path.join(root, 'public-data', 'masters');
-const readJson = async (name) => JSON.parse(await fs.readFile(path.join(dataRoot, name), 'utf8'));
 const writeJson = async (name, value) => writeJsonIfSemanticallyChanged(path.join(dataRoot, name), value, { writer: atomicWriteFile });
 
-const [mastersIndex, filings, holdings, historyIndex, historyHoldings] = await Promise.all([
-  readJson('index.json'),
-  readJson('filings.json'),
-  readJson('holdings.json'),
-  readJson('history-index.json'),
-  readJson('history-holdings.json')
-]);
+const [mastersIndex, filings, holdings, historyIndex, historyHoldings] = ['index.json', 'filings.json', 'holdings.json', 'history-index.json', 'history-holdings.json']
+  .map((name) => readJson(`public-data/masters/${name}`));
 
 function normalizeCusip(value) {
   return String(value || '').replace(/\s+/g, '').toUpperCase();

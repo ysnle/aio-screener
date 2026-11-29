@@ -25,26 +25,6 @@ assert.ok(!/인하했습니다/.test(strict), 'v58.63 SEC02 fallback without evi
 assert.ok(/할인율/.test(strict), 'v58.63 SEC02 fallback keeps the general explanation');
 assert.ok(/인하했습니다/.test(extractAnswerFallback(eventText, false, { evidenceCount: 0 })), 'v58.63 SEC02 a question that is not current-sensitive keeps its text');
 
-// A01: the CIK map entries the audit found pointing at other issuers carry the SEC company-tickers values.
-const core = fs.readFileSync(new URL('../js/aio-core.js', import.meta.url), 'utf8');
-const CIK = { BWXT: '0001486957', DUK: '0001326160', LUNR: '0001844452', PL: '0001836833', AFRM: '0001820953', AAOI: '0001158114', IREN: '0001878848', NXT: '0001852131', APP: '0001751008', HWM: '0000004281' };
-for (const [ticker, cik] of Object.entries(CIK)) {
-  const entry = core.match(new RegExp(`'${ticker}':\\s*'(\\d{10})'`));
-  assert.ok(entry, `v58.63 A01 CIK map has ${ticker}`);
-  assert.equal(entry[1], cik, `v58.63 A01 CIK map ${ticker} matches the SEC summary`);
-}
-// v58.64 (A01 class): the whole hand-kept map, not only the ten found, is read against the published SEC summary (the
-// official ticker→CIK of 800+ issuers). A ticker the map deliberately keeps on its predecessor filer is listed by name.
-const CIK_PREDECESSOR = new Set(['XOM']);
-const mapStart = core.lastIndexOf('{', core.indexOf("'BWXT': '"));
-const cikMap = Object.fromEntries([...core.slice(mapStart, core.indexOf('}', mapStart)).matchAll(/'([A-Z0-9.-]+)':\s*'(\d{10})'/g)].map((m) => [m[1], m[2]]));
-const secSummary = JSON.parse(fs.readFileSync(new URL('../public-data/sec-fundamentals-summary.json', import.meta.url), 'utf8'));
-const secCik = new Map((Array.isArray(secSummary.data) ? secSummary.data : Object.values(secSummary.data || {})).filter((row) => row?.symbol && row?.cik).map((row) => [String(row.symbol).toUpperCase(), row.cik]));
-const cikCompared = Object.keys(cikMap).filter((ticker) => secCik.has(ticker));
-assert.ok(cikCompared.length >= 100, 'v58.64 A01 the CIK map is compared against at least 100 SEC summary issuers');
-const cikMismatch = cikCompared.filter((ticker) => !CIK_PREDECESSOR.has(ticker) && secCik.get(ticker) !== cikMap[ticker]);
-assert.deepEqual(cikMismatch, [], 'v58.64 A01 every CIK map entry matches the SEC summary issuer (or is a named predecessor filer)');
-
 // SCR01: a price read under NOT belongs to the calculation identity, so two price observations give two identities.
 const base = createDefaultScreenDefinitions()[0];
 const notPrice = createScreenDefinition({ ...base, definitionHash: undefined, screenId: 'audit-scr01', requiredFields: [],

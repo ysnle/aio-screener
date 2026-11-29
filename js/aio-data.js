@@ -1506,10 +1506,6 @@ function _aioApplyTelegramDigestPayload(raw) {
       window.DATA_SNAPSHOT._telegramDigestWindow = merged.window || window.DATA_SNAPSHOT._telegramDigestWindow;
       window.DATA_SNAPSHOT._narrativeUpdated = merged.asOf;
     }
-    // 데이터 로드 완료 → 모든 페이지 피드 즉시 갱신
-    setTimeout(function() {
-      try { if (typeof _aioInjectAllTelegramFeeds === 'function') _aioInjectAllTelegramFeeds(); } catch(_) {}
-    }, 0);
   } catch(_) {}
   return true;
 }
@@ -1539,7 +1535,7 @@ try {
   window._aioLoadServerTelegramDigest = _aioLoadServerTelegramDigest;
 } catch(_) {}
 
-// ── v51.37: 텔레그램 분석·가공 카드 피드 렌더러 ──────────────────────
+// ── 텔레그램 페이지별 태그 (digest pageMap 원천) ──────────────────────
 var _TG_PAGE_TAGS = {
   'home':        ['kr-market','macro','credit','semi','ai-policy','equity','geo','earnings','flows','insider'],
   'signal':      ['kr-market','equity','semi','macro','geo','credit','earnings','flows','insider'],
@@ -1563,253 +1559,9 @@ var _TG_PAGE_TAGS = {
   'kr-macro':    ['kr-market','macro','credit','semi','ai-policy','geo','japan'],
   'kr-technical':['kr-market','semi','equity','macro','geo','flows'],
   'guide':       [],
-};// [0]=표시라벨 [1]=최대건수 [2]=본문표시 [3]=정렬(score|date) [4]=compact
-var _TG_PAGE_CFG = {
-  'home':        ['오늘 시장 핵심',             3,  false, 'score', true ],
-  'signal':      ['방향성 시그널',              4,  false, 'score', true ],
-  'breadth':     ['시장 내부 동향',             4,  false, 'score', true ],
-  'sentiment':   ['시장 심리 동향',             4,  false, 'score', false],
-  'briefing':    ['채널 인사이트',              8,  true,  'date',  false],
-  'macro':       ['거시·금리 동향',             5,  true,  'score', false],
-  'fxbond':      ['환율·채권·크레딧 동향',      5,  true,  'score', false],
-  'fundamental': ['기업·AI 밸류체인 피드',      4,  false, 'score', false],
-  'themes':      ['테마·CAPEX 피드',            4,  false, 'score', true ],
-  'theme-detail':['테마 상세 피드',             4,  false, 'score', true ],
-  'market-news': ['텔레그램 전체 피드',         12, true,  'date',  false],
-  'kr-macro':    ['한국 거시 소식',            4,  true,  'score', false],
-  'kr-technical':['한국 차트 소식',              3,  false, 'score', true ],
 };
-// 카테고리 → 한국어 라벨 + CSS 클래스
-var _TG_CAT_MAP = {
-  'kr-market':  { label:'한국장',     cls:'tg-cat-kr'     },
-  'semi':       { label:'반도체',     cls:'tg-cat-semi'   },
-  'credit':     { label:'신용·자금',  cls:'tg-cat-macro'  },
-  'macro':      { label:'매크로',     cls:'tg-cat-macro'  },
-  'geo':        { label:'지정학',     cls:'tg-cat-geo'    },
-  'ai-policy':  { label:'AI정책',     cls:'tg-cat-ai'     },
-  'equity':     { label:'주식분석',   cls:'tg-cat-equity' },
-  'power':      { label:'전력인프라', cls:'tg-cat-semi'   },
-  'optical':    { label:'광통신',     cls:'tg-cat-semi'   },
-  'crypto':     { label:'크립토',     cls:'tg-cat-other'  },
-  'market-note':{ label:'시장소식',   cls:'tg-cat-other'  },
-};
-_TG_CAT_MAP.earnings = { label:'실적', cls:'tg-cat-equity' };
-_TG_CAT_MAP.healthcare = { label:'헬스케어', cls:'tg-cat-other' };
-_TG_CAT_MAP.japan = { label:'일본', cls:'tg-cat-macro' };
-_TG_CAT_MAP.flows = { label:'수급', cls:'tg-cat-macro' };
-_TG_CAT_MAP.insider = { label:'내부자', cls:'tg-cat-equity' };
-var _TG_CH_SRC = {
-  // The channel's own handle plus its coverage, so a reader can find and judge the original.
-  insidertracking:     '@insidertracking, 미국 속보',
-  bornlupin:           '@bornlupin, 한국 반도체·증권사 자료',
-  HANAchina:           '@HANAchina, 중국·신흥국',
-};
-var _TG_KR_NAME = {
-  '005930.KS':'삼성전자','000660.KS':'SK하이닉스','009150.KS':'삼성전기',
-  '6981.T':'무라타','285A.T':'키옥시아','000270.KS':'기아','005380.KS':'현대차',
-  '035420.KS':'NAVER','035720.KS':'카카오','051910.KS':'LG화학',
-};
-
-// 텍스트에서 핵심 정보 추출·가공
-function _aioProcessTelegramItem(it) {
-  // it.text originates from public Telegram channels the app operator does not
-  // control. This function used to build hlHeadline/body from the raw, unescaped text and
-  // _aioRenderTelegramFeedHtml inserted them straight into innerHTML — a post containing
-  // "<img src=x onerror=...>" would execute on every one of the 9 pages that render this
-  // feed. Escaping here, at the single point where the raw text enters this pipeline, fixes
-  // every downstream consumer at once instead of patching each render call site.
-  var raw = escHtml((it.text || it.summary || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim()); // summary-only 아티팩트 호환
-
-  // 1) P1729: the word-count 긍정/부정/중립 '어조' tone was a residue of the retired
-  // sentiment badges — a grade with no validated basis. It is no longer computed or shown.
-
-  // 2) 1차 카테고리
-  // The card label is the most specific tag, not the first matched — a revenue note matched credit,
-  // macro and earnings in that order and read as 자금조달.
-  // v58.75 (persona review): a war statement read as 한국장 and a market wrap as 실적 — geo and macro now rank ahead of
-  // earnings, health care and Korea; a producer that marks its lead-sentence tags (`lead`) is read from those first, and a
-  // negated topic ("실적 제외") never labels the card.
-  var _tgTags = it.tags || ['market-note'];
-  var _tgPool = typeof it.lead === 'number' && it.lead > 0 ? _tgTags.slice(0, it.lead) : _tgTags;
-  if (_tgPool.length > 1 && /(?:실적|어닝)\s*(?:발표\s*)?(?:은|을|를)?\s*(?:제외|빼고|무관)|excluding earnings/i.test(raw)) _tgPool = _tgPool.filter(function(t) { return t !== 'earnings'; });
-  var primaryTag = ['insider','geo','macro','earnings','semi','optical','power','healthcare','ai-policy','crypto','credit','japan','kr-market','flows','equity','market-note'].find(function(t) { return _tgPool.indexOf(t) >= 0; }) || _tgPool[0] || 'market-note';
-  var cat = _TG_CAT_MAP[primaryTag] || { label: primaryTag, cls: 'tg-cat-other' };
-
-  // 3) 헤드라인 추출: 첫 의미 있는 문장(개행·대시 기준, ≥10자)
-  var parts = raw.split(/\n|(?<=\S)[ ]+—[ ]+|(?<=\S)[ ]+─[ ]+/);
-  var headline = '';
-  for (var i = 0; i < parts.length; i++) {
-    var p = parts[i].trim();
-    if (p.length >= 10) { headline = p; break; }
-  }
-  if (!headline) headline = raw;
-  if (headline.length > 120) headline = headline.slice(0, 117) + '…';
-
-  // 4) 수치 하이라이트
-  var numRe = /([+\-▲▼]?\d[\d,]*(?:\.\d+)?\s*(?:%|bp|억|조|\$|₩|만원|달러|pt|배|배p))/g;
-  var hlHeadline = headline.replace(numRe, '<span class="tg-num">$1</span>');
-
-  // 5) 본문 요약(헤드라인 이후, ≤100자)
-  var bodyRaw = raw.slice(headline.length).replace(/^\s*[—─·:\-]\s*/, '').trim();
-  // 두 번째 의미 있는 문장만 추출
-  var bodyParts = bodyRaw.split(/\n/);
-  var body = '';
-  for (var j = 0; j < bodyParts.length; j++) {
-    var bp = bodyParts[j].trim();
-    if (bp.length >= 12) { body = bp; break; }
-  }
-  if (!body && bodyRaw.length >= 12) body = bodyRaw;
-  if (body.length > 100) body = body.slice(0, 97) + '…';
-
-  // 6) 티커 방향 (base class 항상 포함) — only a signed number printed next to the ticker colours it (P1729: no
-  // fallback to the retired word-count tone).
-  var tickerHtml = (it.tickers || []).slice(0, 4).map(function(tk) {
-    var tkRe = new RegExp(tk.replace(/\./g, '\\.') + '[^가-힣]{0,20}([+\\-▲▼]\\d)', 'i');
-    var m = raw.match(tkRe);
-    var dirCls = '';
-    if (m) dirCls = /[+▲]/.test(m[1]) ? ' tg-ticker-bull' : ' tg-ticker-bear';
-    var label = _TG_KR_NAME[tk] || escHtml(tk);
-    return '<span class="tg-ticker' + dirCls + '">' + label + '</span>';
-  }).join('');
-
-  return { cat: cat, hlHeadline: hlHeadline, body: body, tickerHtml: tickerHtml };
-}
-
-function _aioTelegramStandalone(text) {
-  var t = String(text || '').replace(/https?:\/\/\S+/g, '').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim();
-  if (t.length < 20) return false;
-  if (/^(받\)|위\s|위에\s|해당\s|이\s?사진|사진\s|↑|☝|\^)/.test(t)) return false;
-  if (/사진|이미지|첨부/.test(t) && t.length < 40) return false;
-  if (!/[가-힣]/.test(t) && t.length < 40) return false;
-  return true;
-}
-window._aioTelegramStandalone = _aioTelegramStandalone;
-
-function _aioRenderTelegramFeedHtml(pageId) {
-  try {
-    // User-facing Telegram feeds consume only the completed 24-hour lane. The
-    // rolling research digest remains available to chat/memo consumers, but it
-    // must not silently become a current-market feed when the 24-hour lane is empty.
-    var items = Array.isArray(window.AIO_TELEGRAM_CURRENT_ITEMS) ? window.AIO_TELEGRAM_CURRENT_ITEMS : [];
-    var tags = _TG_PAGE_TAGS[pageId] || [];
-    var cfg = _TG_PAGE_CFG[pageId] || ['최신 소식', 5, false, 'date', false];
-    var feedLabel = cfg[0], maxItems = cfg[1], showBody = cfg[2], sortBy = cfg[3], compact = cfg[4];
-
-    var statusMarkup = function(state, count, expected) {
-      var n = window.AIO && typeof window.AIO.normalizeExternalSourceState === 'function'
-        ? window.AIO.normalizeExternalSourceState({ status: state, count: count, expected: expected })
-        : { status: state, label: state === 'success' ? '정상 수신' : '외부 수집 실패', allowedUse: state === 'success' ? 'decision' : 'none' };
-      var cls = n.status === 'success' ? 'is-ok' : n.status === 'partial' ? 'is-partial' : 'is-fail';
-      // Say what the reader is looking at — public channels, a completed 24-hour window, a link per post.
-      var _tgChannels = (window.AIO_TELEGRAM_WEEKLY_DIGEST && Array.isArray(window.AIO_TELEGRAM_WEEKLY_DIGEST.channels) && window.AIO_TELEGRAM_WEEKLY_DIGEST.channels.length) || 4;
-      var note = n.status === 'success' ? '텔레그램 공개 채널 ' + _tgChannels + '곳, 지난 24시간, 글마다 원문 링크' : n.status === 'partial' ? '조건에 맞는 글 일부만 표시, 참고용' : '지난 24시간 안에 표시할 글 없음';
-      return '<div class="tg-source-state ' + cls + '" data-external-source="telegram:' + escHtml(pageId) + '" data-state="' + n.status + '" title="' + escHtml(note) + '">' +
-        '<span class="tg-source-state-dot"></span>' + escHtml(n.label) + ', ' + escHtml(note) + '</div>';
-    };
-    if (!items.length || !tags.length) return statusMarkup('unavailable', 0, maxItems);
-
-    // 태그 필터 + Codex review 2026-10-05: posts that only make sense beside the channel's previous message
-    // (a photo caption, "위 …", "해당 …", a two-letter reply like "BE") carry no information on their own.
-    var filtered = items.filter(function(it) {
-      return (it.tags || []).some(function(t) { return tags.indexOf(t) >= 0; }) && _aioTelegramStandalone(it.text || it.summary || '');
-    });
-
-    // Filter out digest separators on all pages; keep long bank/research posts on analysis pages.
-    filtered = filtered.filter(function(it) {
-      var txt = it.text || it.summary || ''; // summary-only 호환
-      var allowLongReport = ['market-news','briefing','macro','fxbond','fundamental','themes','theme-detail'].indexOf(pageId) >= 0;
-      if (txt.includes('━━━━')) return false;
-      if (txt.length > 600 && !allowLongReport) return false;
-      return true;
-    });
-
-    // score 정렬(중요도순) or 날짜순(이미 내림차순)
-    if (sortBy === 'score') {
-      filtered = filtered.slice().sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
-    }
-    var matchedCount = filtered.length; // The header says how many matched, not only how many fit
-    filtered = filtered.slice(0, maxItems);
-    if (!filtered.length) return statusMarkup('unavailable', 0, maxItems);
-
-    // 카드 사전 처리 (no tone tally)
-    var cards = filtered.map(function(it) {
-      return { it: it, info: _aioProcessTelegramItem(it) };
-    });
-
-    // 헤더
-    var latestDate = (filtered[0].localDateKst || '').slice(5, 10);
-    var currentWindow = window.AIO_TELEGRAM_WEEKLY_DIGEST && window.AIO_TELEGRAM_WEEKLY_DIGEST.current24hWindow;
-    var windowLabel = currentWindow && currentWindow.label
-      ? currentWindow.label
-      : (window.AIO_TELEGRAM_WEEKLY_DIGEST && window.AIO_TELEGRAM_WEEKLY_DIGEST.window) || '지난 24시간';
-    var feedCls = 'tg-live-feed' + (compact ? ' tg-compact' : '');
-    var feedState = filtered.length < maxItems ? 'partial' : 'success';
-    var html = '<div class="' + feedCls + '">' + statusMarkup(feedState, filtered.length, maxItems);
-
-    html += '<div class="tg-live-feed-hd">'
-          + '<span class="tg-live-dot"></span>'
-          + '<span class="tg-live-hd-label">' + feedLabel + '</span>'
-          + '<span class="tg-live-hd-ts" title="' + escHtml(windowLabel) + '">' + escHtml(latestDate) + ', ' + filtered.length + '건 표시' + (matchedCount > filtered.length ? ', 해당 ' + matchedCount + '건' : '') + ', 수집 당시 24시간 자료</span>'
-          + '</div>';
-
-    // 카드 렌더
-    cards.forEach(function(item, cardIdx) {
-      var it = item.it, info = item.info;
-      var src = _TG_CH_SRC[it.channel] || (it.channel || '');
-      var date = (it.localDateKst || '').slice(5, 10);
-
-      html += '<div class="tg-card">'
-            + '<a href="' + escHtml(escUrl(it.url || '#')) + '" target="_blank" rel="noopener" class="tg-card-inner">'
-            + '<div class="tg-card-hd">'
-            + '<span class="tg-cat ' + info.cat.cls + '">' + escHtml(info.cat.label) + '</span>'
-            + '<span class="tg-card-src">' + escHtml(src) + ', ' + escHtml(date) + '</span>'
-            + '</div>'
-            + '<div class="tg-card-headline">' + info.hlHeadline + '</div>'
-            + (showBody && info.body && (pageId !== 'market-news' || cardIdx < 3) ? '<div class="tg-card-body">' + info.body + '</div>' : '') // The full feed opens 3 bodies, then headlines
-            + (info.tickerHtml ? '<div class="tg-card-ft">' + info.tickerHtml + '</div>' : '')
-            + '</a>'
-            + '</div>';
-    });
-
-    // 전체 피드 CTA (market-news 페이지 제외)
-    if (pageId !== 'market-news') {
-      html += '<div class="tg-feed-more">'
-            + '<span class="cross-link" data-action="showPage" data-arg="market-news">전체 채널 피드 →</span>'
-            + '</div>';
-    }
-
-    html += '</div>';
-    return html;
-  } catch(_) { return ''; }
-}
-
-function _aioTelegramFeedDevMode() {
-  return !!(document.body && document.body.classList.contains('aio-dev-mode'));
-}
-
-function _aioInjectTelegramFeed(pageId) {
-  try {
-    var el = document.getElementById('tg-feed-' + pageId);
-    if (!el) return;
-    if (!_aioTelegramFeedDevMode()) { // Post text is dev-only; 뉴스 shows extracted facts (channel-data.js)
-      if (el.firstChild) el.replaceChildren(); // The public path writes nothing into the empty containers
-      return;
-    }
-    var html = _aioRenderTelegramFeedHtml(pageId);
-    el.innerHTML = html;
-  } catch(_) {}
-}
-
-function _aioInjectAllTelegramFeeds() {
-  if (!_aioTelegramFeedDevMode()) return; // The public path never builds post HTML
-  Object.keys(_TG_PAGE_TAGS).forEach(_aioInjectTelegramFeed);
-}
-
-try {
-  window._aioInjectTelegramFeed = _aioInjectTelegramFeed;
-  window._aioInjectAllTelegramFeeds = _aioInjectAllTelegramFeeds;
-} catch(_) {}
-// ── END v51.36 텔레그램 피드 렌더러 ────────────────────────────────
+// The per-page post-text feed renderer that read this map is retired (post text was dev-mode only; 뉴스 shows the
+// extracted facts, src/ui/components/channel-data.js). The map still feeds the digest pageMap and the coverage audit.
 
 var _scrSortCol = 'mcap';
 var _scrSortAsc = false;
@@ -3111,13 +2863,6 @@ window._aioStripPictographs = _aioStripPictographs;
 function escHtml(s) {
   return (typeof _aioStripPictographs === 'function' ? _aioStripPictographs(s) : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-// ── URL sanitizer (XSS: javascript:/data: protocol block) ─────
-function escUrl(url) {
-  if (!url || typeof url !== 'string') return '';
-  var trimmed = url.trim().toLowerCase();
-  if (trimmed.startsWith('javascript:') || trimmed.startsWith('data:') || trimmed.startsWith('vbscript:')) return '';
-  return url.replace(/'/g, '%27').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
-}
 // ── 중요도 키워드 & 티커 ────────────────────────────────────────
 // The news keyword lists, scoring, exclusion and selection live in src/domain/news/selection.js
 // (keywords: selection-keywords.js); src/app/news-selection-entry-points.js keeps the window names.
@@ -3821,6 +3566,9 @@ let _fetchStartTime = 0; // isFetching 잠김 방지용 타임스탬프
 // because the running fetch keeps the translation cache and skips the feeds the source-health map has benched.
 let _newsFetchForced = false;
 let _newsForceQueued = false;
+// Each run takes the next id when it takes the lock. A run the 180 s watchdog has given up on may still end later;
+// only the run whose id is current may release the lock and start the queued forced run.
+let _newsFetchRun = 0;
 
 window.AIO = window.AIO || {};
 function _aioNotifyNewsSurfaceInvalidated(reason) {
@@ -4024,6 +3772,8 @@ async function fetchAllNews(forceRefresh = false) {
 
   isFetching = true;
   _newsFetchForced = !!forceRefresh;
+  if (forceRefresh) _newsForceQueued = false; // this forced run answers a request queued before the watchdog reset
+  const _runId = ++_newsFetchRun;
   _fetchStartTime = Date.now(); // 잠김 방지 타임스탬프
   // 새로고침 시 번역 캐시 클리어 (오래된 캐시가 새 뉴스에 잘못 매핑되는 것 방지)
   if (forceRefresh) {
@@ -4368,11 +4118,15 @@ async function fetchAllNews(forceRefresh = false) {
     _aioNewsProgress({ phase: 'error' });
     _aioNotifyNewsSurfaceInvalidated('news-fetch-error');
   } finally {
-    isFetching = false; // 어떤 에러가 나도 반드시 잠금 해제
-    _newsFetchForced = false;
-    if (_newsForceQueued) {
-      _newsForceQueued = false;
-      setTimeout(function() { fetchAllNews(true); }, 0);
+    if (_runId === _newsFetchRun) { // a run the watchdog replaced leaves the newer run's lock alone
+      isFetching = false; // 어떤 에러가 나도 반드시 잠금 해제
+      _newsFetchForced = false;
+      if (_newsForceQueued) {
+        _newsForceQueued = false;
+        setTimeout(function() {
+          fetchAllNews(true).catch(function(e) { _aioLog('error', 'fetch', 'queued forced fetchAllNews failed: ' + (e && e.message || e)); });
+        }, 0);
+      }
     }
   }
 }
@@ -6155,12 +5909,6 @@ _aioPageBus.register('data-home-live', 'aio:liveQuotes', function() {
 // The second home pageShown subscriber ('data-home-shown', +150 ms) is retired. It scheduled a duplicate
 // refreshHomeDashboard on every home entry; 'data-page-activation' above is the single owner because it also
 // reads object-shaped pageShown details ({pageId|route|id}).
-
-// 페이지 진입 시 텔레그램 피드 즉시 갱신
-_aioPageBus.register('tg-feed-on-page-shown', 'aio:pageShown', function(e) {
-  var pid = typeof e.detail === 'string' ? e.detail : (e.detail && (e.detail.pageId || e.detail.id)) || '';
-  if (pid && _TG_PAGE_TAGS[pid]) setTimeout(function() { _aioInjectTelegramFeed(pid); }, 80);
-});
 
 
 // ── 시장 심리 지표 (Market Sentiment) ────────────────────────────────

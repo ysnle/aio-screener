@@ -1267,6 +1267,22 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   if (krSeparateCheckTone([], kospi(5)) !== ' — 5거래일 상승 폭이 커 미국장과 따로 확인할 구간입니다.') fail('krSeparateCheckTone: +5% is on the line and names the rise');
   if (krSeparateCheckTone([], kospi(4.9)) !== '' || krSeparateCheckTone([], kospi(null)) !== '' || krSeparateCheckTone([], null) !== '') fail('krSeparateCheckTone: under the line, unknown or absent stays empty');
 }
+// v60.74: the equal-weight gap spans exactly its sessions of the US calendar. One S&P 500 close missing inside the window
+// used to stretch it to 21 sessions under the 20거래일 label; the value is now withheld.
+{
+  const { equalWeightGap } = await load('src/domain/market/breadth/equal-weight-gap.js');
+  const days = [];
+  for (let ms = Date.UTC(2026, 9, 1); days.length < 25; ms += 86400000) {
+    const day = new Date(ms);
+    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days.push(day.toISOString().slice(0, 10));
+  }
+  const rows = days.map((date, i) => ({ date, spx: 6000 + i * 10, rsp: 180 + i }));
+  const full = equalWeightGap(rows);
+  if (!full || full.sessions !== 20 || full.from !== days[4] || full.asOf !== days[24]) fail(`equalWeightGap: 25 complete weekday sessions pair ${days[4]} with ${days[24]}, got ${JSON.stringify(full)}`);
+  const gapped = rows.map((row, i) => i === 12 ? { date: row.date, rsp: row.rsp } : row);
+  const stretched = equalWeightGap(gapped);
+  if (stretched !== null) fail(`v60.74 equalWeightGap: one missing S&P 500 close inside the window must withhold the gap, not span 21 sessions, got ${JSON.stringify(stretched)}`);
+}
 {
   const { classifyBreadthParticipation } = await load('src/domain/market/breadth/breadth.js');
   const broad = classifyBreadthParticipation({ sma20: 65, sma50: 60, sma20Delta: 3 });
@@ -7484,6 +7500,35 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
         const again = await ctx.fetchAllNews(true);
         if (again.queued !== false) fail('v60.73 a forced news refresh during a forced fetch must not queue a second full run');
         release([]); await new Promise((resolve) => setImmediate(resolve));
+        // v60.74: a run the 180 s watchdog replaced must not, when it finally ends, release the newer run's lock or
+        // start that run's queued forced refresh on top of it.
+        {
+          const clock = { t: 1e12 };
+          const FakeDate = class extends Date { constructor(...a) { super(...(a.length ? a : [clock.t])); } static now() { return clock.t; } };
+          const releases = []; let staleClears = 0; const staleTimers = [];
+          const stale = vm.createContext({
+            window: {}, console: { log() {}, warn() {}, error() {} }, Date: FakeDate, Map, Object, Array, Math, JSON, Promise, String, Number, isFinite, encodeURIComponent,
+            setTimeout: (fn) => { staleTimers.push(fn); return staleTimers.length; }, clearTimeout() {},
+            localStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
+            _aioLog() {}, _aioNewsProgress() {}, _aioNotifyNewsSurfaceInvalidated() {}, _aioServerNewsFresh: () => false, _debugWarn() {},
+            _translationCache: { clear() { staleClears++; } }, _rssSourceHealth: {}, _rss2jsonFailed: 0,
+            AIO_NEWS_SOURCES: [{ name: 'feed-a', type: 'rss', tier: 1 }],
+            fetchOneFeed: () => new Promise((resolve) => { releases.push(resolve); })
+          });
+          vm.runInContext(head + body, stale);
+          const first = stale.fetchAllNews(false);
+          clock.t += 181000;
+          const second = stale.fetchAllNews(false);
+          const queuedOnSecond = await stale.fetchAllNews(true);
+          if (releases.length !== 2 || queuedOnSecond.queued !== true) fail(`v60.74 the watchdog lets a second news run start and queue a forced refresh (runs ${releases.length}, queued ${queuedOnSecond.queued})`);
+          releases[0]([]); await first; await new Promise((resolve) => setImmediate(resolve));
+          const lockHeld = vm.runInContext('isFetching', stale);
+          if (staleTimers.length !== 0 || lockHeld !== true) fail(`v60.74 a stale news run that ends late must leave the current run's lock and queue alone (timers ${staleTimers.length}, lock ${lockHeld})`);
+          releases[1]([]); await second;
+          for (const fn of staleTimers.splice(0)) fn();
+          if (releases.length !== 3 || staleClears !== 1) fail(`v60.74 the current run drains the queued forced refresh exactly once (runs ${releases.length}, forced runs ${staleClears})`);
+          releases[2]([]); await new Promise((resolve) => setImmediate(resolve));
+        }
       }
     }
     // v60.73 G9: one address grammar (platform/route-hash.js); the theme-detail address carries the selection once; the

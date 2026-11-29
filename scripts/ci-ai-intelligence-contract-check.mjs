@@ -672,7 +672,6 @@ check('request-plan-is-explicit-not-global', !chat.includes('_aioActiveQuestionP
 check('fred-official-host-is-correct', read('src/ai/research/evidence.js').includes("'fred.stlouisfed.org'"));
 check('quote-provenance-is-persisted', core.includes('observedAt: observedAt') && core.includes('fetchedAt: fetchedAt') && core.includes('marketState: provenanceOpts.marketState'));
 check('sentiment-does-not-stamp-missing-observation-now', !/raw\[field\.observedAt\]\s*\|\|\s*raw\.now/.test(read('src/data/orchestrators/sentiment.js')));
-check('tam-numbers-require-source-and-observation', /tamMeta\.tam && tamMeta\.sourceUrl && tamMeta\.observedAt/.test(core) && /missingProvenance:\s*'withhold-numeric-output'/.test(core) && /출처·기준일이 검증된 시장규모가 없어 숫자를 표시하지 않습니다/.test(core));
 
 // ── v57.48 expert review: #7 close-basis evidence, #13 directive gate, #19 one warning line ──
 {

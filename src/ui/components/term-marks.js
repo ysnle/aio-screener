@@ -8,6 +8,7 @@
  * and a term without a glossary entry is left alone.
  */
 import { POPOVER_EDGE as EDGE, placePopover, claimPopover, releasePopover, watchScroll, hoverSuppressed } from './popover.js';
+import { escapeRegExp as escape } from '../../domain/shared/regexp.js';
 
 /**
  * Live review 2026-10-14: the popover opens below the term (the finger covers what is above it) and moves above only
@@ -105,7 +106,6 @@ export const TERM_MARKS = Object.freeze([
 
 const PROSE = 'p, li, dd';
 const SKIP = 'button, a, summary, input, textarea, select, label, h1, h2, h3, h4, th, td, svg, canvas, code, script, style, .aio-term, .basis-chip, .tip-body, .sr-only, [aria-hidden="true"], [contenteditable]';
-const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const patternFor = (text) => new RegExp(/^[A-Za-z]/.test(text) ? `(?<![A-Za-z])${escape(text)}(?![A-Za-z])` : escape(text));
 
 /** First sentence of a glossary definition (the popover is one line; the glossary keeps the rest). */

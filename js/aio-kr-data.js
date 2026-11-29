@@ -520,66 +520,6 @@ function _buildKrThemeDeepAnalysis(themeId, avg, upCnt, dnCnt, total, topStock, 
     if (maxW >= 30) ss.push(' <b>비중 집중:</b> ' + maxWName + '이(가) ' + maxW + '%로 테마 비중이 높습니다. 이 종목의 등락이 테마 전체 수익률을 좌우하므로, 해당 종목의 개별 이벤트(실적, 수주, 규제)에 주의가 필요합니다.');
   }
 
-  // 6) v38.3: 레퍼런스 기반 한국 테마 맞춤 인사이트
-  var kti = (typeof KR_THEME_INSIGHTS !== 'undefined' && KR_THEME_INSIGHTS) ? KR_THEME_INSIGHTS[themeId] : null; // Optional global — bare read threw and aborted every KR theme detail
-  if (kti) {
-    ss.push('');
-    ss.push(' <b>테마 인사이트</b>');
-    if (kti.macro) ss.push('<b>거시 조건:</b> ' + kti.macro);
-    if (kti.foreignFlow) ss.push(' <b>외국인 수급:</b> ' + kti.foreignFlow);
-    if (kti.linkedUS) ss.push(' <b>미국 연동:</b> ' + kti.linkedUS);
-    if (kti.breakSignals && kti.breakSignals.length) {
-      ss.push('<b>깨지는 신호:</b> ' + kti.breakSignals.map(function(s,i){return (i+1)+') '+s;}).join(', '));
-    }
-  }
-
-  // 한국 구조적 내러티브 (KR_THEME_NARRATIVES는 kr_* ID 체계 → KR_INSIGHT_MAP 역매핑)
-  var krNarrKey = null;
-  if (typeof KR_INSIGHT_MAP !== 'undefined' && typeof KR_THEME_NARRATIVES !== 'undefined') {
-    krNarrKey = Object.keys(KR_INSIGHT_MAP).find(function(k){ return KR_INSIGHT_MAP[k] === themeId; });
-  }
-  var kn = (krNarrKey && typeof KR_THEME_NARRATIVES !== 'undefined') ? KR_THEME_NARRATIVES[krNarrKey] : null;
-  if (kn) {
-    // stale 배지
-    var _knStaleDays = 0, _knIsStale = false;
-    if (typeof KR_THEME_NARRATIVES_META !== 'undefined' && KR_THEME_NARRATIVES_META.lastUpdated) {
-      try {
-        _knStaleDays = Math.round((Date.now() - new Date(KR_THEME_NARRATIVES_META.lastUpdated).getTime()) / 86400000);
-        _knIsStale = _knStaleDays > (KR_THEME_NARRATIVES_META.staleDays || 90);
-      } catch(e) {}
-    }
-    var _krStaleBadge = ' <span class="krl-stale' + (_knIsStale ? ' is-stale' : '') + '">' + (_knIsStale ? 'STALE ' : '') + (KR_THEME_NARRATIVES_META && KR_THEME_NARRATIVES_META.lastUpdated || 'N/A') + ', 경과 ' + _knStaleDays + '일</span>';
-
-    ss.push('');
-    ss.push(' <b>테마 스토리, 밸류체인 (기관 리서치 톤)</b>' + _krStaleBadge);
-    if (_knIsStale) {
-      ss.push('<span class="krl-stale-note">narrative 작성일부터 ' + _knStaleDays + '일 경과 — 구체 수치는 AI 채팅/웹검색으로 crosscheck 권장</span>');
-    }
-    if (kn.why) ss.push('<b>왜 지금 HOT한가:</b> ' + kn.why);
-    if (kn.valueChain) ss.push('<b>밸류체인 구조:</b> ' + kn.valueChain);
-    if (kn.playerRoles && typeof kn.playerRoles === 'object') {
-      var krRolesHtml = Object.keys(kn.playerRoles).map(function(t){
-        return '&nbsp;&nbsp;<b>' + t + ':</b> ' + kn.playerRoles[t];
-      }).join('<br>');
-      ss.push('<b>핵심 플레이어 포지션:</b><br>' + krRolesHtml);
-    }
-
-    // 최근 7일 뉴스 자동 표시 (KR_SUB_THEMES의 tickers 활용)
-    if (typeof _getThemeNews === 'function' && typeof KR_SUB_THEME_INDEX !== 'undefined') {
-      var krTheme = KR_SUB_THEMES[KR_SUB_THEME_INDEX[krNarrKey]];
-      if (krTheme && krTheme.tickers) {
-        var krRecentNews = _getThemeNews(krTheme.tickers, krTheme.name, 5);
-        if (krRecentNews.length > 0) {
-          var krNewsHtml = krRecentNews.map(function(n) {
-            var dt = n.pubDate ? new Date(n.pubDate) : null;
-            var dtStr = dt ? (dt.getMonth()+1) + '/' + dt.getDate() : '';
-            return '&nbsp;&nbsp;<span class="krl-cyan">[' + dtStr + ']</span> ' + escHtml((n.title || '').substring(0, 140)) + (n.source ? ' <span class="krl-note">(' + escHtml(n.source) + ')</span>' : ''); // feed titles are external text: RSS entity decoding can yield raw markup
-          }).join('<br>');
-          ss.push('<b>최근 7일 뉴스 (최근 수집, ' + krRecentNews.length + '건):</b><br>' + krNewsHtml);
-        }
-      }
-    }
-  }
 
   h += ss.map(function(s) {
     if (!s) return '<hr class="krl-deep-hr">';

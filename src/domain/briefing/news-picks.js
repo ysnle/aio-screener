@@ -8,6 +8,7 @@ import { COMPANY_NICKNAMES } from '../instruments/nicknames.js';
 import { marketOfSymbol } from '../market/session/session-time.js';
 import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
 import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
+import { escapeRegExp as escape } from '../shared/regexp.js';
 
 // The important list — the highest-scored story per topic inside the window (moved here
 // from the news page so 오늘's 밤사이 핵심 reads the same picks as the news screen).
@@ -92,7 +93,6 @@ export function rollingNewsPool(bundle = [], later = [], { hours = 24 } = {}) {
 const NOT_TICKERS = new Set(['AI', 'CEO', 'CFO', 'IPO', 'ETF', 'GDP', 'CPI', 'PCE', 'PPI', 'FED', 'SEC', 'EPS', 'USA', 'NYSE', 'FOMC', 'OPEC', 'WTI', 'VIX', 'ECB', 'BOJ', 'EU', 'UK', 'US', 'IMF', 'FDA', 'DOJ', 'FTC', 'API', 'EV', 'M&A', 'ALL', 'NOW', 'NEW', 'BIG', 'TOP', 'ONE', 'KEY', 'LOW', 'CAT', 'BEST', 'HAS', 'ARE', 'FAST', 'TECH', 'REAL', 'SAFE', 'ON', 'IT', 'A', 'O', 'T', 'F', 'C', 'D', 'K', 'L', 'V', 'J']);
 const GENERIC_NAMES = new Set(['line', 'ball', 'gap', 'match', 'unity', 'global', 'general', 'american', 'united', 'first', 'national', 'southern', 'public', 'equity', 'realty', 'energy', 'financial', 'capital', 'international']);
 const NAME_SUFFIX = /(?:,?\s+(?:Inc\.?|Incorporated|Corp\.?|Corporation|Company|Co\.?|Holdings?|Group|Ltd\.?|plc|PLC|N\.V\.|S\.A\.|SE|AG|L\.P\.|Class [A-C]|Technolog(?:y|ies)|Networks?|Systems?|Platforms?|Solutions|Enterprises?|Industries|Brands|Therapeutics|Pharmaceuticals|Bancorp|Trust))+$/;
-const escape = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const KOREAN_NAMES = new Map();
 for (const [word, sym] of Object.entries(COMPANY_NICKNAMES)) if (/^[가-힣]+$/.test(word)) KOREAN_NAMES.set(sym, [...(KOREAN_NAMES.get(sym) || []), word]);

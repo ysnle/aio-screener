@@ -188,8 +188,8 @@ assert.equal(run('MARKET_CAUSAL', [row('price', 100)]).result.status, 'insuffici
 // No engine for sector, technical or outlook questions: the chat prompt carries no domain-analysis block for them.
 for (const intent of ['SECTOR_ANALYSIS', 'TECHNICAL_ANALYSIS', 'OUTLOOK']) {
   const none = run(intent, [row('price', 100), row('sma20', 90)]);
-  assert.equal(none.result.status, 'not-applicable', `${intent} has no analysis engine`);
-  assert.equal(none.context, '', `${intent} adds no domain-analysis block`);
+  assert.equal(none.result.status, 'not-applicable', `v60.73 ${intent} has no analysis engine`);
+  assert.equal(none.context, '', `v60.73 ${intent} adds no domain-analysis block`);
 }
 const fx = run('FX_ANALYSIS', [row('market.fx.usdkrw', 1350, { entity: 'KRW=X', unit: 'KRW/USD' })]);
 assert.equal(fx.result.status, 'partial');

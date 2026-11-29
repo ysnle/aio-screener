@@ -8,16 +8,15 @@ import { readFileSync } from 'node:fs';
 
 const BOOT_SCRIPTS = ['js/aio-core.js', 'js/aio-data.js'];
 const STAYING = new Set([
-  'assertChatEvidenceReferences', 'assertChatPanelDomAudit',
-  'assertChatResponseAccuracy', 'assertTickerFetchHealth', 'collectCritical10MarketContentInventory', 'getAIRetrievalAudit',
-  'getAuditRegistryAudit', 'getCellLevelDataAudit', 'getChatAnswerFreshnessAudit', 'getCrossPageIndicatorConsistencyAudit',
+  'collectCritical10MarketContentInventory', 'getAIRetrievalAudit',
+  'getChatAnswerFreshnessAudit',
   'getDataFreshnessAudit', 'getDataQualityIssueAudit', 'getDeploymentGateAudit', 'getEvidenceStoreAudit',
-  'getHardcodedQuoteFallbackAudit', 'getKrMacroReleaseAudit', 'getLiveSymbolsCoverageAudit', 'getMacroReleaseStaleAudit',
+  'getHardcodedQuoteFallbackAudit', 'getMacroReleaseStaleAudit',
   'getManualReferenceAudit', 'getMarketCurrentnessAudit', 'getMarketStateCoherenceAudit', 'getNarrativeRegimeDriftAudit',
   'getPageContractAudit', 'getPageEvidenceCurrentnessAudit', 'getPageMarketEpochAudit', 'getRuntimeContractAudit',
-  'getShareReadinessAudit', 'getSnapshotConsistencyAudit', 'getSnapshotDateSourceAudit', 'getSourceAdapterAudit',
-  'getStaticDataGovernanceAudit', 'getStaticSeedFallbackAudit', 'getTextSurfaceAudit', 'getThemeFetchCoverageAudit',
-  'getThresholdLabelAudit', 'getTickerRegistryEntryAudit', 'getTradingDecisionLogicAudit', 'getUserResearchPipelineAudit'
+  'getShareReadinessAudit', 'getSnapshotDateSourceAudit',
+  'getStaticDataGovernanceAudit', 'getTextSurfaceAudit',
+  'getTickerRegistryEntryAudit', 'getUserResearchPipelineAudit'
 ]);
 const AUDIT_DEFINITION = /^\s*window\.AIO\.([A-Za-z0-9_]*(?:Audit|Inventory)|assert[A-Za-z0-9_]*)\s*=/gm;
 

@@ -4,17 +4,24 @@
 // session's local open, so the session date is the stamp's calendar day in meta.exchangeTimezoneName (DST included,
 // src/domain/market/session/session-time.js). For a New York, Seoul or Tokyo listing that is the UTC day as well; for
 // a London-zoned FX bar (00:00 local = 23:00 UTC in summer) the UTC day is the session before.
-import { sessionDateInMarket } from '../../src/domain/market/session/session-time.js';
+import { sessionDateInMarket, timeZoneForMarket } from '../../src/domain/market/session/session-time.js';
 import { fetchJsonWithDeadline } from './http-fetch.mjs';
 
 export const YAHOO_CHART_HOSTS = Object.freeze(['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']);
 export const YAHOO_BROWSER_HEADERS = Object.freeze({ 'User-Agent': 'Mozilla/5.0' });
 
-/** Session date of a bar stamp (seconds): the exchange zone, else today's gmtoffset, else the UTC day. */
+// An IANA zone the session helper takes as is. An abbreviation such as 'GMT' or 'EST' would be read as the UTC day
+// there, so it falls through to the gmtoffset.
+function isIanaZone(name) {
+  if (typeof name !== 'string' || timeZoneForMarket(name) !== name) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: name }); return true; } catch { return false; }
+}
+
+/** Session date of a bar stamp (seconds): the exchange zone (IANA name), else today's gmtoffset, else the UTC day. */
 export function chartSessionDate(seconds, meta = null) {
   if (!Number.isFinite(seconds)) return null;
   const iso = new Date(seconds * 1000).toISOString();
-  if (meta?.exchangeTimezoneName) {
+  if (isIanaZone(meta?.exchangeTimezoneName)) {
     const day = sessionDateInMarket(iso, meta.exchangeTimezoneName);
     if (day) return day;
   }

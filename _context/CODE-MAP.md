@@ -374,6 +374,8 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 > 스냅샷 diff(다양한 mode 인자)로 동작 불변성 실측 확인. `_context/BUG-POSTMORTEM.md` P594,
 > `_context/FABLE-SYSTEM-DIAGNOSIS-2026-07-02.md` §7 Phase 3 A3 참조.
 
+> 아래 line 열은 `js/aio-core.js`가 27,513줄이던 때(v54.57)의 값이다. 2026-11-30 현재 파일은 12,257줄이라 줄 번호는 맞지 않는다 — 함수명을 `grep -n`으로 찾는다.
+
 | 항목 | line | 비고 |
 |------|-----:|------|
 | `computeTradingScore` | 20068 | 매매점수(5서브스코어+7보정, 캐시 TTL 20s). 검증 하네스는 `scripts/backtest-trading-score.mjs`(v52.2)로 존재하나 표본 극히 작음(`statisticallyMeaningful: false`) — 재튜닝 근거 아님, §4 표 참조 |
@@ -383,7 +385,7 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 | `_aioMarkChartCanvases` | 313 | LightweightCharts 내부 canvas `aria-hidden` 처리 |
 | `_aioRegisterTimer` | 449 | 타이머 레지스트리, 중복 등록 정리 |
 | `_aioPageBus` | 481 | 페이지 이벤트 라우팅 허브 |
-| `_aioOnce` / `_aioGlobalRegistry` | 756 / 770 | 멱등 초기화와 전역 상태 이전 레지스트리 |
+| ~~`_aioOnce`~~ / ~~`_aioGlobalRegistry`~~ | — | 둘 다 삭제됨(제품 호출자 0건; 2026-11-30 `grep` 0건) |
 | `_aioFiniteNum` / `_aioSafeDiv` | 795 / 801 | NaN/Infinity/분모 0 통합 방어 |
 | `_aioLRU` | 813 | score/ticker regex 등 용량 제한 캐시 |
 | `getPageUXAudit` | 4836 | Page Focus Brief UX 감사 |

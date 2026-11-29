@@ -7,7 +7,7 @@
 //   3. warm-up sufficiency — today's reading on the full file equals it on the file cut to the stated need (path dependence)
 // "The file as it stood at D" is cut per value by its observation time, never by the collection bucket: the Saturday bucket
 // holds Friday's 17:00 ET DXY/WTI settle (observed Friday), so a bucket-date cut drops a value a run on D could see.
-import { readFileSync } from 'node:fs';
+import { readJson } from './lib/repo-fs.mjs';
 import { buildMarketRegime, buildCloseSeries } from '../src/domain/briefing/market-read.js';
 import { spxMovingAveragesFromHistory } from '../src/domain/market/indices/moving-average.js';
 import { buildRegimeRadar } from '../src/domain/market/regime/regime-radar.js';
@@ -16,10 +16,9 @@ import { loadThemeMaps } from './build-scenario-state.mjs';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { recentSessionReturns } from '../src/domain/screener/price-factors.js';
 
-const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const historyFile = readJson('../public-data/history.json');
+const historyFile = readJson('public-data/history.json');
 const rows = readHistoryRows(historyFile).filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row?.date || ''));
-const macroHistory = readJson('../public-data/macro-history.json');
+const macroHistory = readJson('public-data/macro-history.json');
 const failures = [];
 const notes = [];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

@@ -9,6 +9,7 @@ import { resolveRegisteredName, typedNameMatches } from '../../domain/instrument
 // The nickname table and the non-ticker words are shared with the chat ticker resolver.
 import { COMPANY_NICKNAMES } from '../../domain/instruments/nicknames.js';
 import { NON_TICKER_ACRONYMS, isNonTickerWord } from '../../domain/instruments/question-words.js';
+import { escapeRegExp as escape } from '../../domain/shared/regexp.js';
 
 export const AI_ENTITY_RESOLUTION_VERSION = 'ai-entity-resolution.v2';
 
@@ -29,7 +30,6 @@ const KOREAN_PARTICLES = ['', '은', '는', '이', '가', '을', '를', '의', '
 
 function text(value) { return String(value == null ? '' : value).trim(); }
 const HANGUL = /[가-힣]/;
-const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function registryEntries(root) {
   const entries = root?.AIO_TICKER_NAME_REGISTRY?.entries;

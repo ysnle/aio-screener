@@ -6,6 +6,7 @@
 // name search offers listing candidates for the reader to choose from (searchUsListingNames), nothing more.
 import { loadJsonArtifact, loadKeyed, stableFetcher } from './artifact-cache.js';
 import { artifactUrl } from './artifact-registry.js';
+import { escapeRegExp } from '../domain/shared/regexp.js';
 
 export const US_LISTINGS_URL = artifactUrl('us-listings.json');
 export const US_LISTINGS_SCHEMA = 'us-listings.v1';
@@ -114,7 +115,7 @@ export function searchUsListingNames(index, raw, { limit = 6, exclude = [], pref
   const symbols = index.columns.sym || [];
   const skip = new Set(exclude.map((symbol) => String(symbol).toUpperCase()));
   const preferred = prefer instanceof Set ? prefer : new Set((Array.isArray(prefer) ? prefer : []).map((symbol) => String(symbol).toUpperCase()));
-  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = escapeRegExp(query);
   const wordStart = new RegExp(`(?:^|[\\s(&./-])${escaped}`);
   const found = [];
   for (let at = 0; at < names.length; at += 1) {

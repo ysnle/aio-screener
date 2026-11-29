@@ -5,6 +5,9 @@
 // fetch. The window names are the ones the classic scripts already call; installCompatibilityGlobals installs them.
 
 export function installSharedRoute(window = globalThis) {
+  // The Worker URL credential's provider-status key (js/aio-core.js provider registry). Import-free like
+  // proxy-transport.js: scripts/ci-chat-ui-state-browser-check.mjs injects this text as an inline module.
+  const WORKER_URL_KEY = 'aio_cf_worker_url';
   // chat-resilience: every per-page turn owns a cancellation token and
   // epoch.  Network promises cannot always be cancelled (for example a legacy
   // data helper may not accept AbortSignal), so the epoch guard is the second
@@ -123,12 +126,12 @@ export function installSharedRoute(window = globalThis) {
           var ready = access.ok;
           var result = { ok: ready, reason: access.reason, target: target, checkedAt: Date.now(), health: payload };
           _aioWorkerHealthCache[target.workerUrl] = result;
-          if (window.AIO && typeof window.AIO.updateProviderStatus === 'function') window.AIO.updateProviderStatus('aio_cf_worker_url', { connection: ready ? 'READY' : 'NOT_READY', lastError: ready ? null : result.reason });
+          if (window.AIO && typeof window.AIO.updateProviderStatus === 'function') window.AIO.updateProviderStatus(WORKER_URL_KEY, { connection: ready ? 'READY' : 'NOT_READY', lastError: ready ? null : result.reason });
           return result;
         } catch (e) {
           var failed = { ok: false, reason: 'WORKER_NOT_READY', target: target, checkedAt: Date.now(), error: e && e.message || 'health_failed' };
           _aioWorkerHealthCache[target.workerUrl] = failed;
-          if (window.AIO && typeof window.AIO.updateProviderStatus === 'function') window.AIO.updateProviderStatus('aio_cf_worker_url', { connection: 'NOT_READY', lastError: failed.error });
+          if (window.AIO && typeof window.AIO.updateProviderStatus === 'function') window.AIO.updateProviderStatus(WORKER_URL_KEY, { connection: 'NOT_READY', lastError: failed.error });
           return failed;
         } finally {
           clearTimeout(timer);
