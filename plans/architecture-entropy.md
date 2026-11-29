@@ -12,14 +12,8 @@
 | 2 | 호출자 없는 코드 삭제(A1·A2·G1~G5, 뒤따라 호출자를 잃은 `_aioDecisionEsc`·`requireFn`): 약 530줄 감소 | 커밋 `8744e08aa` | 구조 게이트의 선언만 남은 함수 검사, decomp·patch-comment 래칫을 줄어든 값으로 기록 |
 | 3 | 통계 한 벌(A6·A7·A8 일부): 중앙값 16곳·평균 5곳 → `shared/number.js`, 정배열 판정 2·낱말표 3 → `technical/ma-order.js` | 커밋 `f3b83fc09` | 아키텍처 게이트 "one median"(본문 지문, 음성 대조), 단위 검사 |
 | 4 | UI 판정을 domain으로(C1·C2): `entryTiming`·`factorScoreBand` → `domain/screener/entry-timing.js`, `evidenceMethodText` → `domain/themes/sector-evidence.js` | 커밋 `4e3983318` | verdictLiteral 래칫 178 → 169로 기록 |
-| 5 | 사본 정리(진행 중): 같은 순서 `el` 사본 3곳 → `ui/components/dom.js`(A5 완료, 빠른 게이트만 통과 — 영향 범위 QA 미실행) | 일부 커밋 | — |
-
-### 이어받기 (2026-11-29, 모델 교체 시점)
-
-- 다음 순서: A4(원자적 쓰기 사본 — `qa-runner.mjs:53`, `masters-managers-store.mjs:76`, `verify-refresh-candidate.mjs:108`, `ci-syntax-check.mjs:81` → `scripts/lib/atomic-write.mjs`; `record-fix.mjs:422`의 다중 파일 교체와 `sec-fundamentals-store.mjs:53` 복원은 의미가 달라 남긴다) → A9 → C3·C4 → D2 → D1.
-- 라운드 끝마다: 손댄 파일 `node --check`, 아키텍처·단위·부팅 예산·래칫 게이트, 그다음 `qa-runner affected --files <쉼표 목록> --keep-going`(약 25분, 백그라운드; 도는 동안 작업 트리를 고치지 않는다). QA가 덮어쓴 `_artifacts/*report*.json`은 `git restore _artifacts`로 되돌린다.
-- 인자 순서가 바뀐 `el`(className, text) 사본 4곳(`market-investigation`, `screener-ai-conditions`, `subject-reading`, `analysis-frames`)은 `dom.js` 주석대로 의도된 것이라 남겼다.
-- 버전 올림·`record-fix`·push·병합 금지(통합 때 소유자 확인). 기록은 `_artifacts/pending-records/arch-entropy/`에 덧붙인다.
+| 5 | 사본 정리: 같은 순서 `el` 3곳 → `ui/components/dom.js`(A5), 손으로 쓴 tmp+rename 7곳 → `scripts/lib/atomic-write.mjs`(A4) | 커밋 `ab26aa328`, 다음 커밋 | 아키텍처 게이트 "one atomic write"(정확한 예외 3, 음성 대조) |
+| 6 | 재무·테마 판정을 domain으로(C3·C4): 역 DCF 근거·성장률 문장·R&D 해석 → `fundamental/analysis-read.js`, 테마 대 벤치마크 → `themes/theme-day-read.js` | 커밋 | 단위 검사, verdictLiteral 169 → 163 |
 
 ## 작업 풀 (조사 2026-11-29, 순위는 값/위험)
 
@@ -32,12 +26,12 @@
 | A1 | 호출자 0인 `AIO_Cache`(약 90줄)와 틀린 주석 | `src/data/quality/freshness-engine.js:141-232`, `js/aio-qa-audits.js:3400` | grep — **완료(2라운드)** |
 | A2 | 추적되는 임시 파일 | `scripts/.tmp-bootmap.mjs` | grep(저장소 전체 0건) — **완료(2라운드)** |
 | A3 | 참조 없는 일회성 스크립트 | `performance-hunt`, `recover-masters-holdings-from-shards`, `reconcile-atlas-taxonomy`, `universe-review-evidence`, `codemod-color-roles`, `prune-unreferenced-css` | grep; 삭제는 되돌릴 수 있음(git) |
-| A4 | 원자적 쓰기 로컬 사본 5 | `qa-runner.mjs:48`, `masters-managers-store.mjs:76`, `verify-refresh-candidate.mjs:106` 등 → `lib/atomic-write.mjs` | 일부 읽음 |
+| A4 | 원자적 쓰기 로컬 사본 5 | `qa-runner.mjs:48`, `masters-managers-store.mjs:76`, `verify-refresh-candidate.mjs:106` 등 → `lib/atomic-write.mjs` | 일부 읽음 — **완료(5라운드, 7곳; 페이지 묶음·record-fix·매니저 저장소 디렉터리 교체는 이동이라 남김)** |
 | A5 | `el` 사본(인자 순서 같은 3) | `channel-data.js:7`, `feedback-form.js:22`, `portfolio-trade-journal.js:11` → `ui/components/dom.js` | grep; feedback-form은 0 표기 차이 — **완료(5라운드, 같은 순서 3곳)** |
 | A6 | 본문이 같은 정배열 함수 2 | `briefing/market-read.js:77 maOrder` = `technical/chart-layers.js:212 orderOf` | 읽음 — **완료(3라운드)** |
 | A7 | 중앙값 사본 10 | 정본 `themes/theme-medians.js:4` → `shared`로; 빈 입력 NaN/null 차이 | 읽음 — **완료(3라운드, src 16곳; scripts 3곳은 남김)** |
 | A8 | 평균 사본 7, 상관 3(분모 0일 때 0 대 null) | → `shared/number.js` | 읽음; 상관은 포트폴리오 숫자가 바뀔 수 있음 — **평균 5곳 완료(3라운드); 모양이 다른 창 평균과 상관 3벌은 남김(Q2)** |
-| A9 | 얕은 별칭 `artifactFetcher`, 경로 우회 `loadArtifactUrl`(ui 3곳) | `data/artifact-registry.js:111-117` | grep |
+| A9 | 얕은 별칭 `artifactFetcher`, 경로 우회 `loadArtifactUrl`(ui 3곳) | `data/artifact-registry.js:111-117` | grep — **닫음: 삭제 시험에서 남김 — loadArtifactUrl은 화면이 fetch를 다루지 않게 하는 의도된 인터페이스이고 계약 검사 3개가 고정** |
 | A10 | 내보낸 저장 키를 문자열로 다시 쓰는 곳 약 15 | `aio_watchlists`, `aio_vault_salt`, `aio_quota_*`, `aio_cf_worker_url`, `aio_portfolio_*` | grep |
 
 ### B. 한 사실 한 주인 (화면 숫자가 바뀔 수 있어 동일성 시험 먼저)
@@ -59,8 +53,8 @@
 |---|---|---|
 | C1 | `entryTiming`·`factorScoreColor` | `ui/pages/screener/model.js:231-259` → `domain/screener/row-presentation.js` (verdictLiteral 7) — **완료(4라운드)** |
 | C2 | `evidenceMethodText` | `ui/components/evidence-table.js:19` → `domain/themes/recent-check.js` — **완료(4라운드, sector-evidence.js로)** |
-| C3 | 테마 대 벤치마크 판정 | `ui/pages/themes/detail.js:816-818, 59` |
-| C4 | 재무 해석 문장과 임계값 | `ui/components/fundamental-analysis-cards.js:193,220,384` (verdictLiteral 7) |
+| C3 | 테마 대 벤치마크 판정 | `ui/pages/themes/detail.js:816-818, 59` — **완료(6라운드)** |
+| C4 | 재무 해석 문장과 임계값 | `ui/components/fundamental-analysis-cards.js:193,220,384` (verdictLiteral 7) — **역 DCF·R&D 완료(6라운드); 이익률 단계 '지금 읽기'와 순현금 주석은 남김** |
 | C5 | 부호 퍼센트 로컬 래퍼 32(약 25파일), M/D 날짜 표기 약 15 | → `number.js`, `content/date-labels.js shortDate`; 빈 값 표기 차이 보존 |
 
 ### D. 데이터 접근 한 벌로
@@ -112,6 +106,8 @@
 |---|---|---|
 | Q1 | 저장소 게이트웨이로 저장 키 통일(D군 `platform/storage.js`) | 게이트웨이 접두 `aio:`가 기존 `aio_` 키와 달라 옮기면 사용자 브라우저 데이터를 잃는다. 이전 코드가 필요한 파괴적 마이그레이션 |
 | Q2 | B군 통합으로 화면 숫자가 바뀌는 항목(B1~B5, A8 상관) | 어느 정의를 정본으로 삼을지는 제품 판단(예: 252봉 대 365일) |
+| Q3 | 데이터 로딩 묶음(D1·D2): 공용 로더 위에 각자 규칙(신선도·세대 검사, 이야기와 색인 행 대조, 대기자 목록)을 얹은 래퍼 5벌 | 합치려면 새 캐시 계층을 설계해야 하고, 실제 화면이 그리는 데이터 경로를 바꾼다(소유자 규칙: 실시간 화면의 데이터 경로 변경 전 확인) |
+| Q4 | 테마 상세 벤치마크 문장: 테마 ETF 대비일 때도 '당일은 시장보다 강했습니다'라고 쓴다(비교 대상은 시장이 아니라 그 ETF) | 화면 문장이 바뀌는 수정이라 이번 동작 보존 라운드에서는 그대로 옮기기만 했다 |
 
 ## 문서와 코드의 어긋남 (발견한 것)
 
