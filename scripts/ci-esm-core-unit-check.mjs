@@ -2054,6 +2054,10 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
           // v60.73: against its own ETF the sentence names that ETF; "시장보다 강했습니다" claimed a market comparison it never made.
           || !/당일은 XLK보다 강했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))
           || /시장/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))) fail('v60.73 theme benchmark read: self-compare moves to SPY, skips without SPY, ±0.5%p is 비슷');
+        const { marginGapText, netCashScopeNote } = await load('src/domain/fundamental/analysis-read.js');
+        const ladder = (op, net) => [{ id: 'gross', value: 60 }, { id: 'operating', value: op }, { id: 'net', value: net }];
+        if (marginGapText({ ladder: ladder(30, 24), capital: { sbcRatio: 12 } }) !== '영업이익률과 순이익률의 차이 6.0%p는 이자·세금·영업 밖 손익입니다. 주식보상이 매출의 10% 이상이라, 현금흐름에 더해지는 비현금 비용이지만 주식 수를 늘리는 실제 비용으로 함께 봅니다.'
+          || !/영업 밖 이익이 있었던 해/.test(marginGapText({ ladder: ladder(10, 15), capital: {} })) || !/1년 안에 갚을 몫 포함/.test(netCashScopeNote({ debtCurrent: 'included' }))) fail('v60.73 margin card reading and net-cash scope note come from analysis-read');
         if (!/매출이 연구개발비보다 더 빨리 늘어난/.test(rdChangeText({ first: { label: 'FY21', ratio: 0.1, rd: 10 }, latest: { label: 'FY24', ratio: 0.08, rd: 14 }, deltaPp: -2 }))) fail('v60.73 R&D reading: a falling ratio with rising spend is revenue outgrowing it');
         const dcfNow = Date.parse('2026-11-07T00:00:00Z');
         const dcfArgs = { history: [{ periodEnd: '2026-06-30', operatingCashFlow: 5e9, capex: 1e9 }], fundamentals: { sharesOutstanding: 100e6, sharesObservedAt: '2026-08-01', observedAt: '2026-06-30' }, nowMs: dcfNow };

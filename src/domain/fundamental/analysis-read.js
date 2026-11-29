@@ -388,6 +388,32 @@ export function buildMarginCashRead(history = [], { debtBasis = null, debtCurren
   };
 }
 
+/** Share-based pay at or above this share of revenue (%) is read as a real cost beside the cash flow it is added back to. */
+export const SBC_HEAVY_SHARE_PCT = 10;
+
+/** The margin card's current reading: where operating and net margin part, and a heavy share-based pay. */
+export function marginGapText(read) {
+  const operating = read?.ladder?.find((step) => step.id === 'operating')?.value ?? null;
+  const net = read?.ladder?.find((step) => step.id === 'net')?.value ?? null;
+  const gap = operating != null && net != null
+    ? (net > operating ? '순이익률이 영업이익률보다 높아 이자 수익·투자 이익 같은 영업 밖 이익이 있었던 해입니다.' : `영업이익률과 순이익률의 차이 ${(operating - net).toFixed(1)}%p는 이자·세금·영업 밖 손익입니다.`)
+    : '세 단계 중 공시된 값만 표시했습니다.';
+  const sbc = read?.capital?.sbcRatio;
+  return `${gap}${sbc != null && sbc >= SBC_HEAVY_SHARE_PCT ? ` 주식보상이 매출의 ${SBC_HEAVY_SHARE_PCT}% 이상이라, 현금흐름에 더해지는 비현금 비용이지만 주식 수를 늘리는 실제 비용으로 함께 봅니다.` : ''}`;
+}
+
+// What the net-cash figure leaves out, from the debt concept the series was read on (cash.debtBasis, cash.debtCurrent): the
+// part due within a year is named as missing only when the concept is a noncurrent line, and as included when it is a total.
+export function netCashScopeNote(cash) {
+  const lease = cash?.debtBasis === 'lease-inclusive';
+  const debt = lease ? '금융리스를 더한 장기부채(리스 포함)' : '장기부채';
+  const leases = lease ? '운용리스 부채' : '리스 부채';
+  const head = '순현금은 현금성 자산(단기투자 포함 시 표기)에서 ';
+  if (cash?.debtCurrent === 'excluded') return `${head}${debt} 중 1년 넘게 남은 몫만 뺀 값이며, 1년 안에 갚을 몫과 ${leases}는 빠져 있습니다.`;
+  if (cash?.debtCurrent === 'included') return `${head}${debt}(1년 안에 갚을 몫 포함)를 뺀 값이며, ${leases}는 빠져 있습니다.`;
+  return `${head}${debt}를 뺀 값이며, ${leases}는 빠져 있습니다.`;
+}
+
 // Same-theme companies by name (AIO themes: the smallest sub-themes holding this listing first, then the theme leaders),
 // with the numbers a reader compares across a peer group. Only issuers with a SEC fiscal series; at most `max`.
 // 매출 성장 and 순이익률 read the latest four quarters (trailing-year.js, the screener row's basis) when this company
