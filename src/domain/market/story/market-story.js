@@ -25,7 +25,7 @@ import { historyFieldMeta } from '../indices/history-meta.js';
 import { buildCloseSeries, closeSessionMarket, alignInput, isUsable } from '../session/close-series.js';
 import { MARKET_WINDOWS, closeChange } from '../session/market-windows.js';
 import { countOpenSessionsBetween } from '../session/market-calendar.js';
-import { oasDelta20Bp } from '../../briefing/market-read.js';
+import { oasDelta20Bp } from '../credit/credit-read.js';
 import { creditJudgement, creditReading, cccTailLine } from '../../briefing/credit-reading.js';
 import { vixBand } from '../sentiment/narrative.js';
 import { sessionReadOf } from './session-read.js';

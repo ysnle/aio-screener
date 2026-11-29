@@ -10,7 +10,7 @@ import { RULES } from '../../rules/thresholds.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
 import { buildCloseSeries } from '../session/close-series.js';
-import { hyObservation } from '../../briefing/market-read.js';
+import { hyObservation } from '../credit/credit-read.js';
 import { REBOUND_QUALITY_WORDS as W } from '../../content/rebound-words.js';
 
 /** A close of `field` on exactly `date` (completed-close series through `through`), else null. */

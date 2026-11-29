@@ -1,7 +1,8 @@
 // Offline regime condition/series/venue-date contracts. No provider calls or producer execution.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AXIS_KOREA_LABEL, AXIS_REASON_LABEL, buildMarketRegime, bp } from '../src/domain/briefing/market-read.js';
+import { AXIS_KOREA_LABEL, AXIS_REASON_LABEL, buildMarketRegime } from '../src/domain/briefing/market-read.js';
+import { bp } from '../src/domain/market/session/session-stats.js';
 import { buildMarketScenarios, buildRegimeAxisHistory, renderMarketScenarioContext, buildKoreaIndexSeries, buildKoreaRegimeObservations } from '../src/domain/market/regime/regime-scenarios.js';
 import { resolveMarketCalendarSession } from '../src/domain/market/session/market-calendar.js';
 import { renderRegimePage } from '../src/ui/components/market-regime.js';

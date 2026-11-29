@@ -3,7 +3,8 @@
 import { RULES } from '../rules/thresholds.js';
 import { readNumber, signedText } from '../shared/number.js';
 import { STATE_LABELS } from '../market/interpretation/concepts.js';
-import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseText, creditDispersion, oasDelta20Bp, RECORD_FULL_YEAR } from './market-read.js';
+import { RECORD_FULL_YEAR } from './market-read.js';
+import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseText, creditDispersion, oasDelta20Bp } from '../market/credit/credit-read.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 
 /**

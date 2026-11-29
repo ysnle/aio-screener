@@ -8,7 +8,8 @@
 //               the real policy rate against the FOMC's longer-run neutral (3.0% nominal - 2% = about 1%).
 // Rates, credit and oil/dollar reuse the 시장 상태 axes, so the two screens never disagree.
 // What a regime has tended to mean for stocks is labelled 해석 (a historical tendency, not a forecast).
-import { AXIS_REASON_LABEL, creditCause, creditState, hyObservation, hyWidening20Record } from '../briefing/market-read.js';
+import { AXIS_REASON_LABEL } from '../briefing/market-read.js';
+import { creditCause, creditState, hyObservation, hyWidening20Record } from '../market/credit/credit-read.js';
 import { buildCloseSeries, closeBasis, sessionPointBack as closeSessionPointBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';

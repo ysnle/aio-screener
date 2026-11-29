@@ -11,7 +11,7 @@ import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { RULES } from '../rules/thresholds.js';
-import { oasDelta20Bp } from '../briefing/market-read.js';
+import { oasDelta20Bp } from '../market/credit/credit-read.js';
 import { netLiquiditySeries, NET_LIQUIDITY_FLAT_BN } from '../macro/liquidity-growth.js';
 import { fedTargetRange } from '../macro/fed-target-range.js';
 import { HYPERSCALERS } from '../fundamental/quarterly-cashflow.js';

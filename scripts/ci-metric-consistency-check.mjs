@@ -16,7 +16,8 @@ const failures = [];
 const check = (label, ok, detail = '') => { if (!ok) failures.push(`${label}${detail ? ` — ${detail}` : ''}`); };
 const num = (text, re) => { const hit = String(text || '').match(re); return hit ? Number(hit[1].replace('−', '-')) : null; };
 
-const { buildMarketRegime, oasDelta20Bp, alignInput, isUsable, buildCloseSeries } = await load('src/domain/briefing/market-read.js');
+const { buildMarketRegime, alignInput, isUsable, buildCloseSeries } = await load('src/domain/briefing/market-read.js');
+  const { oasDelta20Bp } = await load('src/domain/market/credit/credit-read.js');
 // The 시장 상태 axis withholds an input more than two US sessions behind the S&P 500 close (state 'unknown'), while
 // other readers still date their last observation. A comparison with a withheld axis is skipped, never silently.
 const skip = (what, axisId, alignment, basis) => console.log(`[metric-consistency] SKIP ${what}: ${axisId} withheld (input ${alignment?.lag ?? 'n/a'} sessions behind ${basis || 'n/a'})`);

@@ -635,7 +635,8 @@ console.log('scenario guidance fixture (basis card): PASS');
 // "회복 중" on a reversal day, a +1.2pp "함께 넓어짐", two different won windows, an unnamed F&G -14, lagging RRG shown as
 // current leadership, a 0.23pp dollar call, and narrative state words that contradict the packet.
 {
-  const { latchedState, usdKrwWindow, hyWidening20Record, creditState, buildMarketRead } = await import('../src/domain/briefing/market-read.js');
+  const { latchedState, usdKrwWindow, buildMarketRead } = await import('../src/domain/briefing/market-read.js');
+  const { hyWidening20Record, creditState } = await import('../src/domain/market/credit/credit-read.js');
   const { buildKoreaRegimeObservations } = await import('../src/domain/market/regime/regime-scenarios.js');
   const { buildSentimentModel } = await import('../src/domain/market/sentiment/sentiment-model.js');
   const { sectorRecentCheck, leaderFading, rrgBorder } = await import('../src/domain/market/regime/scenario-outlook.js');

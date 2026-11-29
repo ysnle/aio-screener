@@ -103,6 +103,14 @@ export function median(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+/** Linear-interpolated quantile (q in 0..1) of the finite values; null when there are none. */
+export const quantile = (values, q) => {
+  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const at = (sorted.length - 1) * q, lo = Math.floor(at), hi = Math.ceil(at);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (at - lo);
+};
+
 /**
  * Standard deviation. Population (÷ n) by default; `sample: true` divides by n − 1 (returns, test statistics).
  * null when there are too few values (none, or one for a sample deviation).

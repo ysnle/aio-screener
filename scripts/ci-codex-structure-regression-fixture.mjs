@@ -37,7 +37,7 @@ await runSections('codex-structure-regression-fixture', [
 // Pipeline review. Each case fails on the code before the fix.
 {
   const { sessionCloses } = await import('../src/domain/market/indices/index-levels.js');
-  const { commonDateSplit } = await import('../src/domain/briefing/market-read.js');
+  const { commonDateSplit } = await import('../src/domain/market/credit/credit-read.js');
   const { US_SESSION_HISTORY_FIELDS } = await import('./producer/history.mjs');
   const { newsFeedQuietAllowanceMs } = await import('./lib/news-selection.mjs');
   const { CONDITIONAL_FACTOR_FIELDS } = await import('../src/domain/screener/price-factors.js');
@@ -84,7 +84,8 @@ await runSections('codex-structure-regression-fixture', [
 
 // Proposals batch. Each case fails on the code before the change.
 {
-  const { creditState, leadershipBreakOf } = await import('../src/domain/briefing/market-read.js');
+  const { leadershipBreakOf } = await import('../src/domain/briefing/market-read.js');
+  const { creditState } = await import('../src/domain/market/credit/credit-read.js');
   const { realYoyLatest } = await import('../src/domain/macro/macro-read.js');
   const { createMarketSnapshotLoader, FAST_PLANE_COMPARE_AFTER_MS } = await import('../src/data/market-snapshot-loader.js');
   // Credit: a calm high-yield level is not 양호 while the lowest grade pulls away; a 부담 is untouched.

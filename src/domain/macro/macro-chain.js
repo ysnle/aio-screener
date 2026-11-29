@@ -3,7 +3,7 @@
 // set beside buildMacroRead, which the home interpretation needs. It reads the same inputs as buildMacroRead and the same
 // shared pieces (the 시장 상태 axes, ratesEvidence, policyPricing, creditObservation), so the chain and the factor rows above
 // it never disagree.
-import { creditCause, creditDispersion, creditNeutralCause, creditReleaseText, creditState, hyWidening20Record } from '../briefing/market-read.js';
+import { creditCause, creditDispersion, creditNeutralCause, creditReleaseText, creditState, hyWidening20Record } from '../market/credit/credit-read.js';
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
 import { oilDivergence } from './macro-signals.js';

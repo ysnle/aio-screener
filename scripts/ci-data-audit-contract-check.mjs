@@ -248,7 +248,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   check('v59.70 Cboe: no code calls Cboe or publishes put/call', hits.length === 0, hits.join(', '));
   // ui-states' 11/4 report: the credit axis, its fields and the cross readings still took put/call. The credit state must not
   // move with it, and no domain file reads it except 13F option rows (the two integration shims left with the card).
-  const { creditState } = await import('../src/domain/briefing/market-read.js');
+  const { creditState } = await import('../src/domain/market/credit/credit-read.js');
   const calm = { hyBp: 300, hy5: -2, hy20: 5 };
   check('v59.70 Cboe: the credit state ignores a put/call input', JSON.stringify(creditState({ ...calm, pcr: 0.6 })) === JSON.stringify(creditState(calm)) && JSON.stringify(creditState({ ...calm, pcr: 1.4 })) === JSON.stringify(creditState(calm)));
   const PCR_READ = /\bpcr\b|putCall/;
@@ -309,7 +309,7 @@ const calendars = await import('./lib/official-calendars.mjs');
 // '20일 +34bp' beside 연결해서 보면 '+32bp' (each counted its own window), and 매크로's credit chapter called +40bp or 4.5%
 // 위기 with a '3.5% 돌파' flip while the credit axis (RULES.credit, creditState) read 중립.
 {
-  const { hyDelta20Bp } = await import('../src/domain/briefing/market-read.js');
+  const { hyDelta20Bp } = await import('../src/domain/market/credit/credit-read.js');
   const { buildMacroChapters } = await import('../src/domain/macro/macro-chapters.js');
   const { crossReadings } = await import('../src/domain/market/regime/cross-readings.js');
   const { resolveMarketCalendarSession } = await import('../src/domain/market/session/market-calendar.js');

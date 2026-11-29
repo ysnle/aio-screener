@@ -4,7 +4,9 @@
 import { readNumber, signedText, mean } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sessionCloses } from '../indices/index-levels.js';
-import { bp, buildCloseSeries, closeBasis, commonDateSplit, hyDelta20Bp, recordPercentile, recordSide, sessionChanges } from '../../briefing/market-read.js';
+import { buildCloseSeries, closeBasis, recordPercentile, recordSide, sessionChanges } from '../../briefing/market-read.js';
+import { bp } from '../session/session-stats.js';
+import { commonDateSplit, hyDelta20Bp } from '../credit/credit-read.js';
 import { volatilityState } from '../sentiment/volatility-state.js';
 import { shortDate as md } from '../../content/date-labels.js';
 

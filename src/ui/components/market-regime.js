@@ -3,7 +3,8 @@
 import { renderHomeGuide } from './market-guide.js';
 import { renderStressOutcomes } from './stress-outcomes.js';
 import { principleLink } from './principle-link.js';
-import { AXIS_REASON_LABEL, alignInput, buildCloseSeries, hyObservation, isUsable, priceChecks, sessionPointBack } from '../../domain/briefing/market-read.js';
+import { AXIS_REASON_LABEL, alignInput, buildCloseSeries, isUsable, priceChecks, sessionPointBack } from '../../domain/briefing/market-read.js';
+import { hyObservation } from '../../domain/market/credit/credit-read.js';
 import { koreaIndexParts, requestRegimeMacroHistory, summaryLine } from './home-regime.js';
 import { previousRegime } from '../../domain/briefing/daily-diff.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';

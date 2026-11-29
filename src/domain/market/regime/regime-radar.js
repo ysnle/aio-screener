@@ -5,7 +5,7 @@
 // which axes moved, not a total.
 import { alignInput, buildCloseSeries, isUsable, sessionPointBack } from '../session/close-series.js';
 import { RULES } from '../../rules/thresholds.js';
-import { oasDelta20Bp } from '../../briefing/market-read.js';
+import { oasDelta20Bp } from '../credit/credit-read.js';
 import { finiteNumber as finite } from '../../shared/number.js';
 import { isoDay } from '../../shared/session-date.js';
 import { percentileOf } from '../../shared/percentile.js';

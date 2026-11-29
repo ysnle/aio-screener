@@ -6388,7 +6388,8 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
 // field's own market. A Sunday-evening FX/oil tick was a "close" (20 rows = ~16 sessions, basis chip 10/11(일), won 20일
 // -2.57% vs weekdays +0.13% -> 환율 축 '양호'); the credit axis ignored a 20-session HY widening.
 {
-  const { buildCloseSeries, alignMarketInputs, buildMarketRegime, hyDelta20Bp } = await load('src/domain/briefing/market-read.js');
+  const { buildCloseSeries, alignMarketInputs, buildMarketRegime } = await load('src/domain/briefing/market-read.js');
+  const { hyDelta20Bp } = await load('src/domain/market/credit/credit-read.js');
   const { formatPayrollChange, buildBriefingSchedule } = await load('src/domain/briefing/schedule.js');
   const { openSessionDatesBetween } = await load('src/domain/market/session/market-calendar.js');
   const sessions = openSessionDatesBetween('2026-01-30', '2026-10-12', { market: 'US' });
@@ -8617,7 +8618,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
 // The HY 20-session latch let go on a one-day base spike while HY widened +16bp in five
 // sessions (the axis read 부담 → 중립 beside '5일 +22bp'); the 20-session USD/KRW move gets one reading in every chapter.
 {
-  const { hyWidening20Record, isCloseSessionDate } = await load('src/domain/briefing/market-read.js');
+  const { isCloseSessionDate } = await load('src/domain/briefing/market-read.js');
+  const { hyWidening20Record } = await load('src/domain/market/credit/credit-read.js');
   const days = [];
   for (let d = new Date(Date.UTC(2025, 5, 2)); days.length < 331; d = new Date(d.getTime() + 864e5)) { const s = d.toISOString().slice(0, 10); if (isCloseSessionDate(s, 'US')) days.push(s); }
   const v = days.map((_, i) => i < 300 ? 3 + (i % 2) * 0.01 : i <= 320 ? 3 + (i - 300) * 0.0165 : i <= 325 ? 3.33 - (i - 320) * 0.01 : 3.28 + (i - 325) * 0.032);
@@ -8631,7 +8633,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   // window (20-session change back under +25bp, five sessions still +15bp or more) and let go with the latch.
   {
     const { creditJudgement } = await load('src/domain/briefing/credit-reading.js');
-    const { buildMarketRegime, oasDelta20Bp } = await load('src/domain/briefing/market-read.js');
+    const { buildMarketRegime } = await load('src/domain/briefing/market-read.js');
+  const { oasDelta20Bp } = await load('src/domain/market/credit/credit-read.js');
     const readersAt = (index) => {
       const day = days[index];
       const hy = oasDelta20Bp(h, 'hyOas', day);
@@ -8666,7 +8669,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     if (ms85.policyCycle(fed([['2026-06-01', 3.75], ['2026-09-17', 4.0], ['2026-11-06', 4.0]])).state !== 'hiking' || ms85.policyCycle(fed([['2025-01-01', 4.5], ['2025-03-01', 4.25], ['2026-11-06', 4.25]])).state !== 'hold' || ms85.policyCycle([]).state !== 'unknown') fail('v59.85 the policy cycle is the last target move within 180 days (hiking / hold / unknown)');
     const brentLed = ms85.oilDivergence({ basis: 'futures', abnormal: false, diverges: false, brent20: -6.1, wti20: -1.1 });
     if (!brentLed.held || brentLed.kind !== 'brent-led') fail(`v59.85 a Brent fall WTI does not follow by half holds the WTI read as brent-led: ${JSON.stringify(brentLed)}`);
-    const { creditReleaseText, verdictHorizonLine } = await load('src/domain/briefing/market-read.js');
+    const { verdictHorizonLine } = await load('src/domain/briefing/market-read.js');
+  const { creditReleaseText } = await load('src/domain/market/credit/credit-read.js');
     const release = creditReleaseText({ hyBp: 348, hy5: 22, hy20: 33, latched: true });
     if (/450bp/.test(release) || !/\+15bp/.test(release) || !/\+25bp/.test(release) || !/중립$/.test(release)) fail(`v59.85 the HY release names only the unmet legs (5d < +15bp, 20d < +25bp): ${release}`);
     const fast5 = creditReleaseText({ hyBp: 400, hy5: 40, hy20: 10 });

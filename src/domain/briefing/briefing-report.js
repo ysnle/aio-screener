@@ -8,7 +8,7 @@ import { dateInTimezone, resolveMarketCalendarSession, MARKET_HOLIDAY_NAMES } fr
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { buildMarketOpening, earningsMovers } from '../market/story/market-story.js';
 import { vixBand } from '../market/sentiment/narrative.js';
-import { hyObservation } from './market-read.js';
+import { hyObservation } from '../market/credit/credit-read.js';
 import { CLAIM_WORDS, claim, say, sayJoin } from '../shared/claim.js';
 import { directionOf, signedText } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';

@@ -5,7 +5,7 @@
 import { readNumber, signedText } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sessionCloses } from '../indices/index-levels.js';
-import { hyDelta20Bp } from '../../briefing/market-read.js';
+import { hyDelta20Bp } from '../credit/credit-read.js';
 import { fearGreedBand } from '../sentiment/metrics.js';
 import { depthReadout } from './depth-readouts.js';
 import { creditJudgement } from '../../briefing/credit-reading.js';

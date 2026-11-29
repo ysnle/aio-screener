@@ -10,7 +10,8 @@ import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js
 import { rateDifferential, sessionPointBack, wonMoveSentence } from './rates-fx.js';
 import { RULES } from '../rules/thresholds.js';
 import { withTopicParticle } from '../content/korean-particle.js';
-import { oasDelta20Bp, oilCheckOf } from '../briefing/market-read.js';
+import { oilCheckOf } from '../briefing/market-read.js';
+import { oasDelta20Bp } from '../market/credit/credit-read.js';
 import { creditJudgement, creditReading, creditFlip, creditContagion } from '../briefing/credit-reading.js';
 import { dollarRiseBurden } from '../briefing/market-read.js';
 import { coreInflationRead, monthChangeAt, monthIndex, monthOverMonth, policyLean, yoySeries } from './macro-read.js';
