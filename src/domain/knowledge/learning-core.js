@@ -266,7 +266,7 @@ export const LESSONS = Object.freeze([
   // P1507 (owner materials 2026-10-07): valuation of a cyclical index, the hiking-cycle case, and what happens after a
   // stock is picked (entry location, rotation, averaging down, cash). Column claims are kept as column notes.
   L({ id: 'valuation-cycle', path: 'market', title: '싼데 오르지 않는 시장', issue: '낮은 PER과 넓은 일드갭이 상승으로 이어지지 않는 이유 — 이익 정점 의심',
-    answer: "지수의 선행 PER이 5년 평균의 절반 가까이 내려왔다. 예상 이익수익률은 국채 금리보다 10%p 넘게 높다. 숫자만 보면 역사적으로 싼 자리인데, 지수는 몇 달째 제자리다. 시장은 싸다는 걸 몰라서가 아니라, 그 이익이 내년에도 남아 있을지를 의심하고 있다.",
+    answer: "2026년 10월 초의 코스피가 그랬다. 선행 PER이 5년 평균의 절반 가까이 내려왔고, 예상 이익수익률은 국채 금리보다 10%p 넘게 높았다. 숫자만 보면 역사적으로 싼 자리였는데 지수는 8월 중순부터 제자리였다. 시장은 싸다는 걸 몰라서가 아니라, 그 이익이 다음 해에도 남아 있을지를 의심하고 있었다.",
     figure: { kind: 'flow', steps: ['선행 이익 급증', '선행 PER 하락', '이익 정점 의심', '배수 추가 하락', '이익 유지 확인 시 재평가'] },
     mechanism: [
       "지수 = 선행 주당이익 × 선행 PER이다. 이익 전망이 빠르게 오르는 동안 주가가 그만큼 따라가지 않으면 PER은 저절로 내려간다. 낮은 PER은 \"싸다\"는 결론이 아니라 \"이 이익을 시장이 얼마나 믿는가\"에 대한 답이다.",

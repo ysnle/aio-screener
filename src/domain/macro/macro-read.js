@@ -14,7 +14,7 @@ import { buildCloseSeries, closeBasis, sessionPointBack } from '../market/sessio
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
 import { inflationDirection, oilDivergence, policyCycle, MACRO_SIGNAL_RULES } from './macro-signals.js';
-import { peopleText, signedText, readNumber as finite } from '../shared/number.js';
+import { peopleText, signedText, thresholdText, readNumber as finite } from '../shared/number.js';
 import { fedTargetRange } from './fed-target-range.js';
 import { AXIS_LABELS, STATE_LABELS, axisNames } from '../shared/market-vocabulary.js';
 
@@ -600,10 +600,10 @@ function buildRegime(growth, inflation, mh = null) {
   const dirFlag = i?.direction && i.direction.state !== 'unknown' ? i.direction : null;
   const inflationMargin = i?.pace && (i.paceYoy ?? i.yoy) != null ? i.pace.value - (i.paceYoy ?? i.yoy) : null;
   const splitShort = dirFlag?.state === 'mixed' ? [dirFlag.pce, dirFlag.cpi].map((row) => `${row.name}${row.month ? ` ${row.month}` : ''} ${row.dir === 'up' ? '재가속' : '둔화'}`).join(', ') : null;
-  const flatNote = dirFlag?.state === 'flat' ? [dirFlag.pce, dirFlag.cpi].filter(Boolean).filter((row) => row.dir === 'flat').map((row) => `${row.name} 3개월 연율과 전년 대비의 차이 ${Math.abs(row.margin).toFixed(1)}%p(${I.reaccelPp}%p 미만)`).join(', ') : null;
+  const flatNote = dirFlag?.state === 'flat' ? [dirFlag.pce, dirFlag.cpi].filter(Boolean).filter((row) => row.dir === 'flat').map((row) => `${row.name} 3개월 연율과 전년 대비의 차이 ${thresholdText(Math.abs(row.margin), [I.reaccelPp], { unit: '%p' })}(${I.reaccelPp}%p 미만)`).join(', ') : null;
   const near = {
     growth: growthMargin != null && Math.abs(growthMargin) < G.payrollSlowdownK / 2 ? `일자리 3개월 평균이 둔화 기준(직전 3개월 − ${peopleText(G.payrollSlowdownK)} = ${peopleText(g.payroll.prior3 - G.payrollSlowdownK)})과 ${peopleText(Math.abs(growthMargin))} 차이로, 기준 폭의 절반에 못 미칩니다` : null,
-    inflation: dirFlag ? flatNote || null : inflationMargin != null && Math.abs(inflationMargin) < I.reaccelPp ? `근원 PCE 3개월 연율과 전년 대비의 차이 ${Math.abs(inflationMargin).toFixed(1)}%p(${I.reaccelPp}%p 미만)` : null
+    inflation: dirFlag ? flatNote || null : inflationMargin != null && Math.abs(inflationMargin) < I.reaccelPp ? `근원 PCE 3개월 연율과 전년 대비의 차이 ${thresholdText(Math.abs(inflationMargin), [I.reaccelPp], { unit: '%p' })}(${I.reaccelPp}%p 미만)` : null
   };
   let growthDir = null;
   let growthHeld = null;

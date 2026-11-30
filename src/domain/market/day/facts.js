@@ -13,7 +13,7 @@ import { buildCloseSeries, closeSessionMarket } from '../session/close-series.js
 import { historyFieldMeta } from '../indices/history-meta.js';
 import { countOpenSessionsBetween } from '../session/market-calendar.js';
 import { companyMatcher } from '../../briefing/news-picks.js';
-import { SCHEDULED_EVENTS } from '../../briefing/scheduled-events.js';
+import { SCHEDULED_EVENTS, eventCaution } from '../../briefing/scheduled-events.js';
 import { releaseAtMs } from '../../briefing/schedule.js';
 import { EVENT_NAMES } from '../../scenarios/macro-crossroads.js';
 import { RULES } from '../../rules/thresholds.js';
@@ -246,7 +246,8 @@ function scheduleFacts(macroCalendar, nowMs) {
     const at = Date.parse(event.atKst);
     if (!(at >= nowMs - 2 * DAY && at <= nowMs + 10 * DAY)) continue;
     out.push({ id: `event:${event.id}`, kind: at <= nowMs ? 'event' : 'upcoming', event: event.id, label: event.storyTitle || event.label, date: event.marketDate || event.atKst.slice(0, 10),
-      why: event.why, subjects: [], topics: ['politics'], weight: event.major ? 3 : 1 });
+      // The caution travels with the fact: a reader of a closed session's reports sees that they are unconfirmed.
+      why: [event.why, eventCaution(event)].filter(Boolean).join(' '), subjects: [...(event.subjects || [])], topics: [...(event.topics || ['politics'])], weight: event.major ? 3 : 1 });
   }
   return out;
 }

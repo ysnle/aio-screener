@@ -180,11 +180,38 @@ check('temporal evidence separates event/observed/collected/published', temporal
   check('v58.74 a scheduled election enters the schedule at its lead window and leaves it once the polls have closed', !politics.includes('us-midterm-2026') && afterVote.includes('us-midterm-2026') && !pastVote.includes('us-midterm-2026'), { politics, afterVote, pastVote });
   // The home schedule's 3-day window still lists the 11/3 midterm through its lead window;
   // an entry past its expiry is dropped and reported, and every entry carries its source and review date.
-  const { scheduledEventProblems, activeScheduledEvents } = await import('../src/domain/briefing/scheduled-events.js');
+  const { scheduledEventProblems, activeScheduledEvents, SCHEDULED_EVENTS: eventRegistry } = await import('../src/domain/briefing/scheduled-events.js');
+  // Entries are judged the day after the latest review in the registry (a review date is never later than "now").
+  const registryReviewedMs = Math.max(...eventRegistry.map((event) => Date.parse(`${event.reviewedAt}T00:00:00+09:00`))) + 86400000;
+  // v60.76: a hearing says whether it is public or closed, how far reports of it can be trusted and what to check, on the
+  // briefing schedule and on 시장 상태's list; the list reads as one sequence up to the next rate decision.
+  {
+    const { buildBriefingSchedule } = await import('../src/domain/briefing/schedule.js');
+    const { weekFrame, weekAhead } = await import('../src/domain/market/story/market-story.js');
+    const at = Date.parse('2026-11-30T12:00:00Z');
+    const hearings = buildBriefingSchedule({ fomcDecisions: [], nowMs: at, days: 7 }).filter((row) => row.eventKind === 'hearing');
+    const closed = hearings.find((row) => /비공개/.test(row.label)), open = hearings.find((row) => /공개 청문회/.test(row.label));
+    check('v60.76 a hearing row names its access, the caution that follows from it and what to check; a day-only entry prints no clock', hearings.length === 2
+      && /시각 미정/.test(closed?.when) && !/KST/.test(closed.when) && /보도 기준/.test(closed.caution) && /전언/.test(closed.caution) && closed.checks.length >= 2
+      && open?.when === '12/4(금) 00:00 KST' && /원문/.test(open.caution) && !/전언|보도 기준/.test(open.caution) && open.checks.length >= 2
+      && scheduledEventProblems({ nowMs: at, registry: [{ ...eventRegistry.find((event) => event.kind === 'hearing'), access: undefined }] }).some((problem) => problem.level === 'error'), { hearings });
+    const story = { concentration: { kind: 'flat' }, rates: null, credit: null, moves: { ndx: { pct: 5.6 } } };
+    const week = weekAhead({ story, nowMs: at, calendar: { earnings: [{ symbol: 'MRVL', date: '2026-12-01', hour: 'amc', indexWeight: 0.2, epsActual: null }] },
+      events: [{ id: 'us-nfp', name: '고용보고서', date: '2026-12-04' }, { id: 'us-fed-rate', name: 'FOMC 회의', date: '2026-12-09' }] });
+    const frame = weekFrame(week, story);
+    const titles = week.map((item) => item.names || item.title);
+    check('v60.76 the week-ahead list carries both hearings, the Marvell report with its own reason, the jobs report and the rate decision just past its window, as one sequence with its criteria',
+      titles.join('|') === '젠슨 황 하원 비공개 조사|마벨|젠슨 황 상원 공개 청문회|고용보고서|FOMC 회의'
+      && /전언/.test(week[0].caution) && /맞춤형 AI 칩/.test(week[1].why) && week.at(-1).fed === true && /고용 결과/.test(week.at(-1).why)
+      && frame.chain.join(' → ') === '12/1 젠슨 황 하원 비공개 조사 · 마벨 실적 → 12/3 젠슨 황 상원 공개 청문회 → 12/4 고용보고서 → 12/9 FOMC 회의'
+      && frame.criteria.map((row) => row.label).join() === '청문회,실적,지표,FOMC' && /전언/.test(frame.criteria[0].text) && /3% 넘게 오른/.test(frame.conduct)
+      && weekFrame(week.slice(3, 4), story) === null && !weekFrame(week.slice(3), { moves: { ndx: { pct: 1 } } }).criteria.some((row) => row.label === '청문회')
+      && !/나스닥/.test(weekFrame(week.slice(3), { moves: { ndx: { pct: 1 } } }).conduct), { titles, frame });
+  }
   const homeWindow = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2026-10-29T13:00:00Z'), days: 3 }).filter((row) => row.id === 'us-midterm-2026');
   const expired = activeScheduledEvents({ nowMs: Date.parse('2026-11-11T00:00:00Z'), days: 30, registry: [{ id: 'x', atKst: '2026-11-12T00:00:00+09:00', expiresAt: '2026-11-10', source: 's', reviewedAt: '2026-10-29' }] });
   check('v59.42 a major registered event shows through its lead window and expires', homeWindow.length === 1 && homeWindow[0].major === true && expired.length === 0
-    && !scheduledEventProblems({ nowMs: Date.parse('2026-10-29T00:00:00Z') }).some((problem) => problem.level === 'error')
+    && !scheduledEventProblems({ nowMs: registryReviewedMs }).some((problem) => problem.level === 'error')
     && scheduledEventProblems({ nowMs: Date.parse('2026-11-11T00:00:00Z') }).some((problem) => problem.id === 'us-midterm-2026' && problem.level === 'warn'), { homeWindow, expired });
   for (const problem of scheduledEventProblems()) if (problem.level === 'warn') console.warn(`[scheduled-events] ${problem.id}: ${problem.reason}`);
   // The shared clock functions against an Intl-based schedule oracle every 10 minutes from

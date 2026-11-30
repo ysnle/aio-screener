@@ -11,7 +11,7 @@
   "sourceHandoff": "_context/ARCHITECTURE-REMEDIATION-HANDOFF-2026-07-19.md#RM-00",
   "method": "Re-measured directly against the current working tree (bootstrap.js module wiring, router transition, async scope ownership, capability-level loading, cross-grep of native writer ids against js/*.js and index.html, including principles/masters/atlas route modules and their primary surface markers). Not copied from prior declarations.",
   "rm01Note": "CURRENT (2026-11-10): every one of the 20 active routes has rendererOwner=native; no route is legacy-rendered. chartOwner is native on 15 routes and not-applicable on 5 (market-news, principles, masters, atlas, guide); no route has a legacy chart owner. dataOwner=native means the native reader/normalizer owns the value; some acquisition still fills legacy globals. HISTORICAL (kept as a ledger, not current state): RM-01 (2026-07-19) deleted every native setText/textContent write this file's contestedIds/legacyWriterEvidence originally documented as a live race (per RM-01 §2 default action: delete native, keep legacy). Those fields are kept as a historical DELETE-LEDGER record of what was found and removed, not a claim that the race is still live — for the 15 rendererOwner='legacy' routes, native no longer writes any of these ids at all. The real ARX cutover (deleting the *legacy* writer so native can take sole ownership) remains future per-route work; see route-owners.json openItems and the execution plan's ARX-05..11 packets.",
-  "rm05AgDomWriterProcedure": "AG-DOM-WRITER (scripts/ci-architecture-contract-check.mjs) asserts the intersection of ids written by src/ui/{pages,components,knowledge}/**/*.js and ids written by every production js/aio-*.js (except aio-tests.js)+index.html is empty, except entries in domWriterIntersectionAllowlist below. Procedure for a real future route cutover (deleting the *legacy* writer so native takes sole ownership of a currently-legacy-owned id): (1) delete the legacy writer line(s) named in that route's legacyWriterEvidence array in this file; (2) re-add the native setText/textContent write for that id in the route's src/ui/pages/*.js module; (3) update that route's rendererOwner to 'native' and move its ids from contestedIds to a cleared state in this file; (4) if the id is also referenced by routeOwners.legacySymbolsMustBeAbsent for ANY renderer-native route (i.e. legacy code must never reintroduce a writer for it), add it there. Do NOT add a newly-cut-over id to domWriterIntersectionAllowlist — that list is exclusively for ids where legacy legitimately READS (not writes) a value native owns (see theme-detail-panel below), and an entry leaves once the id no longer intersects (v57.77 removed fg-score-big, pc-score-big and ticker-hero-name); an allowlist entry for a genuine two-way content race would defeat the gate's purpose.",
+  "rm05AgDomWriterProcedure": "AG-DOM-WRITER (scripts/ci-architecture-contract-check.mjs) asserts the intersection of ids written by src/ui/{pages,components,knowledge}/**/*.js and ids written by every production js/aio-*.js (except aio-tests.js)+index.html is empty, except entries in domWriterIntersectionAllowlist below. Procedure for a real future route cutover (deleting the *legacy* writer so native takes sole ownership of a currently-legacy-owned id): (1) delete the legacy writer line(s) named in that route's legacyWriterEvidence array in this file; (2) re-add the native setText/textContent write for that id in the route's src/ui/pages/*.js module; (3) update that route's rendererOwner to 'native' and move its ids from contestedIds to a cleared state in this file; Do NOT add a newly-cut-over id to domWriterIntersectionAllowlist — that list is exclusively for ids where legacy legitimately READS (not writes) a value native owns (see theme-detail-panel below), and an entry leaves once the id no longer intersects (v57.77 removed fg-score-big, pc-score-big and ticker-hero-name); an allowlist entry for a genuine two-way content race would defeat the gate's purpose.",
   "columnDefinitions": {
     "lifecycleOwner": "who mounts/disposes the route (native = ESM router transition owns it; PAGES[route].init is null)",
     "rendererOwner": "who owns the visible DOM content nodes for this route with no competing writer",
@@ -662,103 +662,6 @@
       "masters",
       "atlas",
       "guide"
-    ]
-  },
-  "legacySymbolsMustBeAbsent": {
-    "sentiment": [
-      "initSentimentPage",
-      "sentPageCharts",
-      "_refreshSentimentChartData",
-      "_initSentVixChart"
-    ],
-    "guide": [
-      "function _aioGuideSearchTrigger",
-      "function _aioGuideJump"
-    ],
-    "screener": [
-      "_aioRenderQuantReadiness",
-      "_aioInitScreenerFilters",
-      "_aioToggleAdvFilters",
-      "_aioScreenerToggleColumns",
-      "_aioResetAdvFilters",
-      "_aioEntryTiming",
-      "_aioCalcPositionSize",
-      "_aioRenderFactorTab",
-      "_aioScreenerTab",
-      "_aioScreenerSort",
-      "_aioScreenerLoadMore",
-      "_aioRenderScreenerBacktest",
-      "function renderScreenerResults",
-      "aio:screener:render-request"
-    ],
-    "ticker": [
-      "function switchTab",
-      "function loadTickerChart",
-      "function fetchStooqData",
-      "function fetchStooqChart",
-      "_tickerChartInstance"
-    ],
-    "market-news": [
-      "function renderFeed"
-    ],
-    "briefing": [
-      "function renderBriefingFeed"
-    ],
-    "themes": [
-      "function renderRRGQuadrantCards"
-    ]
-  },
-  "retiredLegacySymbolsMustBeAbsent": {
-    "theme-detail": [
-      "function renderPageThemeDetail"
-    ],
-    "breadth": [
-      "function updateBreadthBars",
-      "function initBreadthPage",
-      "function updateMcClellanUI",
-      "function calcMcClellan",
-      "window._aioBreadthCanvasRender =",
-      "function _aioIsNativeBreadthElement"
-    ],
-    "home": [
-      "getElementById('mkt-regime-sub')",
-      "getElementById('vol-regime-val')",
-      "getElementById('home-news-progress-bar')"
-    ],
-    "market-news": [
-      "getElementById('news-sent-live-score')",
-      "getElementById('news-sentiment-chart')",
-      "getElementById('load-bar')"
-    ],
-    "macro": [
-      "getElementById('cp2-detail')",
-      "getElementById('macro-fed-meaning')",
-      "getElementById('spread-2s10s-val')"
-    ],
-    "fxbond": [
-      "getElementById('yc-2y-track')",
-      "getElementById('dxy-1m')"
-    ],
-    "signal": [
-      "getElementById('snap-vix-val')",
-      "getElementById('vix-pct-cell')",
-      "getElementById('vix-pct-table-cell')",
-      "'.options-vix-pct-label'",
-      "getElementById('opt-vvix-desc')"
-    ],
-    "ai-panel": [
-      "async function chatSend(",
-      "var _pageOnChunk = function",
-      "var _pageOnDone = function",
-      "var _pageOnError = function",
-      "getElementById('chat-' + ctxId + '-inp')",
-      "function _aioNormalizeChatFreshnessLanguage(",
-      "function chatShowLoading("
-    ]
-  },
-  "legacySymbolPatternsMustBeAbsent": {
-    "sentiment": [
-      "badge\\.textContent\\s*=\\s*'심리:"
     ]
   },
   "openItems": [

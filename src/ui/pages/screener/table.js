@@ -17,7 +17,7 @@ import { requestConsensusEstimates, consensusRowFor, CONSENSUS_KEY } from '../..
 import { screenerRowsState } from '../../../data/shared-artifacts.js';
 import { DATA_STATE_CHIPS, dataStateText } from '../../../domain/content/data-state.js';
 import { RANKING_CONTRACTS } from '../../../data/screener-extended.js';
-import { usdKoreanText, finiteNumber as finite } from '../../../domain/shared/number.js';
+import { thresholdText, usdKoreanText, finiteNumber as finite } from '../../../domain/shared/number.js';
 import { isoDay, stampDay } from '../../../domain/shared/session-date.js';
 import { shortDate } from '../../../domain/content/date-labels.js';
 import { isPageClose } from '../../../domain/market/session/page-close.js';
@@ -228,7 +228,8 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
   if (key === 'extension') {
     const multiple = extensionMultiple(row);
     const node = documentRef.createElement('span');
-    node.textContent = multiple == null ? '—' : `${multiple.toFixed(1)}배`;
+    // Colored and titled by the raw multiple against the bands, so 3.96 never prints "4.0배" in the un-extended color.
+    node.textContent = multiple == null ? '—' : `${thresholdText(multiple, [EXTENSION_BANDS.nearBase, EXTENSION_BANDS.extended, EXTENSION_BANDS.stretched])}배`;
     node.title = multiple == null ? '50일선 거리 또는 일평균 변동폭 자료 없음' : `50일선 대비 ${Number(row.pctSma50).toFixed(1)}% ÷ 일평균 변동폭 ${Number(row.adrPct).toFixed(1)}% — ${EXTENSION_BANDS.nearBase}배 이하는 기준선 가까이, ${EXTENSION_BANDS.extended}배 이상은 확장, ${EXTENSION_BANDS.stretched}배 이상은 크게 확장된 구간(참고 구간)`;
     node.style.color = multiple == null ? 'var(--color-text-secondary)' : multiple >= EXTENSION_BANDS.stretched ? 'var(--color-text-error)' : multiple >= EXTENSION_BANDS.extended ? 'var(--color-text-warning)' : 'var(--color-text-primary)';
     return node;

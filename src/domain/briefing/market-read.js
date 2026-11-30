@@ -20,7 +20,7 @@ const DAY_MS = 86400000;
 import { finite, closeSessionMarket, isCloseSessionDate, buildCloseSeries, closeBasis, alignInput, isUsable, alignmentLabel, sessionPointBack, RECORD_FULL_YEAR, recordPercentile } from '../market/session/close-series.js';
 import { buildLeadershipVerdict } from '../market/regime/leadership-verdict.js';
 import { MARKET_WINDOWS, seriesChange } from '../market/session/market-windows.js';
-import { signedText, quantile } from '../shared/number.js';
+import { signedText, quantile, thresholdText } from '../shared/number.js';
 import { seriesStats as stats, bp, recordEnterLine } from '../market/session/session-stats.js';
 import { oasDelta20Bp, commonDateSplit, hyDelta20Bp, hyObservation, hyWidening20Record, creditDispersion, creditState, creditCause, creditNeutralCause, creditReleaseText } from '../market/credit/credit-read.js';
 import { maOrder, MA_ORDER_WORD } from '../technical/ma-order.js';
@@ -115,12 +115,6 @@ export function typicalDailyMove(series = [], sessions = 20) {
   const mean = sum / (points.length - 1);
   return mean > 0 ? mean : null;
 }
-// A distance that is not zero never prints as zero: "부담까지 0.0%" read as already there while the threshold was 0.05% away.
-const distanceText = (value, unit, digits) => {
-  let shown = digits;
-  while (shown < digits + 2 && value !== 0 && Number(Math.abs(value).toFixed(shown)) === 0) shown += 1;
-  return signedText(value, shown, unit);
-};
 const flipVerb = (point, dir) => dir > 0 ? (point.close ? '이상에서 마감하면' : '이상이면') : (point.close ? '아래로 마감하면' : '아래로 내려가면');
 const flipPhrase = (point, dir) => `${point.subject} ${point.mark} ${flipVerb(point, dir)}`;
 /**
@@ -150,7 +144,7 @@ export function flipDistanceSearch({ state, levers = [], stateAt, assumptions = 
   const describe = (lever, point, dir) => {
     const [value, unit, digits] = point.show(point.at, lever.current);
     return { lever: lever.key, subject: point.subject, short: point.short, threshold: point.at, current: lever.current, value: Number(value.toFixed(digits)), unit,
-      text: distanceText(value, unit, digits), condition: flipPhrase(point, dir), parts: { subject: point.subject, mark: point.mark, verb: flipVerb(point, dir) }, sessions: norm(lever, point.at) };
+      text: thresholdText(value, [0], { digits, unit, sign: true }) /* a distance that is not zero never prints as zero */, condition: flipPhrase(point, dir), parts: { subject: point.subject, mark: point.mark, verb: flipVerb(point, dir) }, sessions: norm(lever, point.at) };
   };
   const found = new Map(); // toward -> candidate
   const keep = (candidate) => {
@@ -1229,7 +1223,7 @@ export function buildMarketRegime(input = {}) {
           : `S&P 500이 상승하는 50일선보다 ${buffer}% 이상 위(${fmt(up, 0)} 이상)에서 마감하고 50일선이 200일선 위면 양호${capFlip}, 200일선보다 ${buffer}% 넘게 아래(${fmt(spx.ma200 * (1 - buffer / 100), 0)} 미만)이거나 하락하는 50일선보다 ${buffer}% 넘게 아래(${fmt(down, 0)} 미만)면 부담${leadership.break && gap50 != null && gap50 >= 0 ? `, 주도 영역 이탈이 확인된 동안은 50일선(${fmt(spx.ma50, 0)}) 아래로 마감하기만 해도 부담` : ''}`; // v58.55: the leadership-break path the rule applies is named
     const rows = [
       ['S&P 500', `${fmt(spx.value)} (20일 ${signed(pct(spx.value, spx.d20))})`, alignments.spx],
-      ['50일선 대비', gap50 == null ? null : `${signed(gap50, 2)} (50일선보다 ${buffer}% 넘게 위로 올라서면 양호, 그 뒤에는 ${holdAbovePct ? `${holdAbovePct}% 위` : '50일선 위'}에 머무는 동안 유지)`, alignments.spx],
+      ['50일선 대비', gap50 == null ? null : `${thresholdText(gap50, [0, buffer, holdAbovePct], { digits: 2, unit: '%', sign: true })} (50일선보다 ${buffer}% 넘게 위로 올라서면 양호, 그 뒤에는 ${holdAbovePct ? `${holdAbovePct}% 위` : '50일선 위'}에 머무는 동안 유지)`, alignments.spx],
       ['단기 추세 (종가와 5·10·20일 평균선의 순서)', structure.shortText, alignments.spx],
       ['장기 추세 (20·50·100·200일 평균선의 순서)', structure.longText, alignments.spx],
       ['50일선 / 200일선', spx.ma50 != null && spx.ma200 != null ? `${fmt(spx.ma50, 0)} / ${fmt(spx.ma200, 0)}` : null, alignments.spx],
@@ -1502,8 +1496,8 @@ export function buildMarketRegime(input = {}) {
       // a growth-scare hold names what lifts it — the S&P 500 fall back inside the line.
       : growthScare ? `S&P 500의 20거래일 하락이 ${R.growthScareSpx20dPct}% 안으로 줄면(지금 ${signed(spxFall20)}) 금리 하락을 할인율 부담 감소(양호)로 읽고, 10년물 20일 +${RULES.rates.move20dBp}bp 이상이면 부담`
       // Only the legs still holding the 부담 are named: the 20-session/range latch and the five-session speed latch.
-      : state === 'burden' ? `${[latch.on ? `10년물 20일 변화 +${R.move20dBp}bp 미만(현재 ${signed(tnx20, 0, 'bp')})이고, 1년 범위 ${R.rangeHighAt * 100}% 이상에서는 5일 상승이 멈추고, 1년 범위 위치가 ${R.rangeExitAt * 100}% 아래로 내려오거나 20일 상승이 +${R.exit20dBp}bp 아래로 줄고` : '',
-        shockOn ? `5거래일 상승이 +${R.shock5dExitBp}bp 아래로 줄고(현재 ${signed(tnx5, 0, 'bp')})` : ''].filter(Boolean).join(', ').replace(/고(\([^)]*\))?$/, '면$1')} 중립으로 바뀜`
+      : state === 'burden' ? `${[latch.on ? `10년물 20일 변화 +${R.move20dBp}bp 미만(현재 ${thresholdText(tnx20, [R.move20dBp], { digits: 0, unit: 'bp', sign: true })})이고, 1년 범위 ${R.rangeHighAt * 100}% 이상에서는 5일 상승이 멈추고, 1년 범위 위치가 ${R.rangeExitAt * 100}% 아래로 내려오거나 20일 상승이 +${R.exit20dBp}bp 아래로 줄고` : '',
+        shockOn ? `5거래일 상승이 +${R.shock5dExitBp}bp 아래로 줄고(현재 ${thresholdText(tnx5, [R.shock5dExitBp], { digits: 0, unit: 'bp', sign: true })})` : ''].filter(Boolean).join(', ').replace(/고(\([^)]*\))?$/, '면$1')} 중립으로 바뀜`
         : state === 'favorable' ? `10년물 20일 변화가 -${R.move20dBp}bp 위로 올라오면 중립, +${R.move20dBp}bp 이상이거나 5거래일 +${fmt(shockAt, 0)}bp 이상이면 부담`
           : `10년물 20일 +${R.move20dBp}bp 이상, 1년 범위 ${R.rangeHighAt * 100}% 이상에서 5일 상승, 5거래일 +${fmt(shockAt, 0)}bp 이상(자체 기록 상위 ${100 - R.shock5dPct}%) 중 하나면 부담, 20일 -${R.move20dBp}bp 이하면 양호`;
     axes.push(axis('rates', state, [

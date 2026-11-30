@@ -1,5 +1,5 @@
 import { MARKET_CALENDAR_REGISTRY, MARKET_HOLIDAY_NAMES } from '../market/session/market-calendar.js';
-import { SCHEDULED_EVENTS, activeScheduledEvents } from './scheduled-events.js';
+import { SCHEDULED_EVENTS, activeScheduledEvents, eventCaution } from './scheduled-events.js';
 import { isIsoDay } from '../shared/session-date.js';
 
 // The briefing opens with what is coming. Official release dates come from
@@ -161,7 +161,9 @@ export function marketStructureEvents({ fomcDecisions = [], nowMs = Date.now(), 
   const rows = [];
   const push = (id, atMs, label, why, extra = null) => {
     if (!Number.isFinite(atMs) || atMs < nowMs - 6 * 3600000 || atMs > nowMs + (extra?.leadDays ? Math.max(days, extra.leadDays) : days) * 86400000) return;
-    rows.push({ id, kind: 'structure', atMs, label, why, last: null, ...(extra ? { eventKind: extra.kind, major: !!extra.major, sourceTitle: extra.source } : {}) });
+    rows.push({ id, kind: 'structure', atMs, label, why, last: null, ...(extra ? { eventKind: extra.kind, major: !!extra.major, sourceTitle: extra.source,
+      // A hearing carries how far it can be checked and what to look at afterwards; a day-only entry prints no clock.
+      caution: eventCaution(extra) || null, checks: extra.checks || null, dayOnly: extra.clock === 'unknown' ? extra.marketDate || null : null } : {}) });
   };
   for (const decision of fomcDecisions || []) {
     const minutes = new Date(Date.parse(`${decision}T12:00:00Z`) + 21 * 86400000).toISOString().slice(0, 10);
@@ -207,7 +209,8 @@ export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRang
   if (Array.isArray(fomcDecisions)) {
     for (const event of marketStructureEvents({ fomcDecisions, nowMs, days })) {
       const when = formatKstWhen(event.atMs);
-      rows.push({ ...event, when: `${when.label} KST`, today: when.date === today, passed: event.atMs < nowMs, status: event.atMs < nowMs ? 'time-passed' : 'upcoming' });
+      const day = event.dayOnly ? `${Number(event.dayOnly.slice(5, 7))}/${Number(event.dayOnly.slice(8, 10))}(${WEEKDAYS[new Date(`${event.dayOnly}T12:00:00Z`).getUTCDay()]}) 미국 시간, 시각 미정` : null;
+      rows.push({ ...event, when: day || `${when.label} KST`, today: when.date === today, passed: event.atMs < nowMs, status: event.atMs < nowMs ? 'time-passed' : 'upcoming' });
     }
   }
   const seenDates = new Set();

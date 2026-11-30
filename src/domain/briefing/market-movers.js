@@ -21,6 +21,10 @@ export const MARKET_MOVERS = Object.freeze([
   { sym: 'ORCL', tier: 2, nameKo: '오라클', newsNames: ['Oracle'], irDomains: ['oracle.com'] },
   { sym: 'TSLA', tier: 1, nameKo: '테슬라', newsNames: ['Tesla'], irDomains: ['tesla.com'] },
   { sym: 'MU', tier: 2, nameKo: '마이크론', newsNames: ['Micron'], irDomains: ['micron.com'] },
+  // Marvell's custom-chip guidance is read as the hyperscalers' AI spending one step down the chain. `aheadWhy` is the
+  // week-ahead line of a mover whose report answers a question of its own.
+  { sym: 'MRVL', tier: 2, nameKo: '마벨', newsNames: ['Marvell'], irDomains: ['marvell.com'],
+    aheadWhy: '맞춤형 AI 칩 가이던스가 빅테크 설비투자가 이어지는지를 공급망 한 단계 아래에서 보여 줍니다.' },
   // ServiceNow's report moves enterprise-software names the same way the hyperscalers move AI hardware.
   { sym: 'NOW', tier: 2, nameKo: '서비스나우', newsNames: ['ServiceNow'], irDomains: ['servicenow.com'] },
   { sym: '000660.KS', tier: 1, nameKo: 'SK하이닉스', market: 'KR', dartCorpCode: '00164779', dartName: 'SK하이닉스', newsNames: ['SK Hynix', 'SK하이닉스', '하이닉스'], irDomains: ['skhynix.com'] },

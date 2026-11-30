@@ -28,6 +28,33 @@ export const levelText = (value) => value.toLocaleString('en-US', { maximumFract
 // against $2.525 is +6.1%.
 export const usdPerShareText = (value, digits = Math.abs(Math.abs(value) * 100 - Math.round(Math.abs(value) * 100)) > 0.04 ? 3 : 2) => `${value < 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
 
+/**
+ * Decimals for a value printed beside thresholds the code judges against the raw value. Starting at `digits`, one more
+ * decimal at a time up to `maxDigits`, until the printed number is on the same side of every threshold as the raw value:
+ * it lands on a threshold only when the value equals it (within 1e-9), and never crosses one. A distance passes [0], so a
+ * non-zero distance never prints as zero. Rounding is toFixed's (half away from zero), the one signedText prints with.
+ * "+2.0%로 기준(+2%) 안쪽" at +1.95%, "50% 미만 50%" at 49.6% and "부담까지 0.0%" at 0.04% were this defect.
+ */
+export function thresholdDigits(value, thresholds = [0], digits = 1, maxDigits = digits + 2) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return digits;
+  const lines = (Array.isArray(thresholds) ? thresholds : [thresholds]).filter((line) => typeof line === 'number' && Number.isFinite(line));
+  const side = (x, line) => (Math.abs(x - line) <= 1e-9 * Math.max(1, Math.abs(line)) ? 0 : x > line ? 1 : -1);
+  const off = (shown) => { const printed = Number(value.toFixed(shown)); return lines.some((line) => side(printed, line) !== side(value, line)); };
+  let shown = digits;
+  while (shown < maxDigits && off(shown)) shown += 1;
+  return shown;
+}
+
+/**
+ * The value as text beside those thresholds, at thresholdDigits' decimals: `sign` prints through signedText
+ * (+/-, no sign on a printed zero), otherwise plain toFixed; `unit` is appended.
+ */
+export function thresholdText(value, thresholds = [0], { digits = 1, maxDigits = digits + 2, unit = '', sign = false } = {}) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  const shown = thresholdDigits(value, thresholds, digits, maxDigits);
+  return sign ? signedText(value, shown, unit) : `${value.toFixed(shown)}${unit}`;
+}
+
 export function directionOf(value, digits = 1) {
   const number = typeof value === 'number' ? value : value == null || value === '' ? NaN : Number(value);
   if (!Number.isFinite(number) || Number(Math.abs(number).toFixed(digits)) === 0) return null;

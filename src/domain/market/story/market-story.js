@@ -19,7 +19,7 @@ import { FOLLOW_THROUGH_WORDS } from '../../content/rebound-words.js';
 import { sessionPointBack } from '../session/close-series.js';
 import { sessionStep } from '../session/move-size.js';
 import { shortDate, shortDateAgainst } from '../../content/date-labels.js';
-import { SCHEDULED_EVENTS as REGISTRY } from '../../briefing/scheduled-events.js';
+import { SCHEDULED_EVENTS as REGISTRY, eventCaution } from '../../briefing/scheduled-events.js';
 import { indexLevels, levelValue, levelsRead } from '../indices/index-levels.js';
 import { historyFieldMeta } from '../indices/history-meta.js';
 import { buildCloseSeries, closeSessionMarket, alignInput, isUsable } from '../session/close-series.js';
@@ -50,13 +50,16 @@ export const ratesLegsOffset = (real, be) => real.bp * be.bp < 0 && Math.max(Mat
 // Dated events no collected calendar carries. v59.62: read from the one registry (briefing/scheduled-events.js); this
 // file kept its own copy of the midterm, so a moved or added date had to be written twice.
 export const SCHEDULED_EVENTS = Object.freeze(REGISTRY.filter((event) => event.marketDate && event.storyWhy)
-  .map((event) => Object.freeze({ date: event.marketDate, title: event.storyTitle || event.label, why: event.storyWhy })));
+  .map((event) => Object.freeze({ date: event.marketDate, title: event.storyTitle || event.label, why: event.storyWhy,
+    access: event.access || null, caution: eventCaution(event), ai: (event.topics || []).includes('ai-semis') })));
 
 const NON_AI_LAYERS = new Set(['ai-adopter', 'ai-exposed', 'limited']);
 const REPORT_WEIGHT_MIN = 1; // % of the S&P 500 — a smaller report outside the mover list does not change the week's read
 // v59.74 (weekly outlook review 11/7): a week with no report at 1% left the list empty while CSCO 0.64% and AMAT 0.46%
 // reported; the two heaviest at this floor fill an empty week (Moderna 0.1% stays out).
 const REPORT_WEIGHT_FALLBACK = 0.3;
+const WEEK_ITEMS_MAX = 7;
+const FED_LOOKAHEAD_DAYS = 7; // a rate decision up to this many days past the week-ahead window is still listed
 // The biggest single session of the window is named when the S&P 500 moved at least this much (11/5 -4.4% was
 // missing from a lead that read only the five-session totals), and a session with this small a share of advancing
 // members is named as a broad sell-off even when the week's equal-weight total stayed small.
@@ -325,7 +328,7 @@ const releaseWhy = (event, story, hiking = false) => (event.id === 'us-nfp'
 // one that decides the tied branches — that rule skipped the 11/10 CPI for the 11/17 retail sales, which fell outside the
 // eight days, and the list had no release at all. `storySymbols` (symbol → story label, from the market-day narratives)
 // lets a report the stories are about onto the list whatever its index weight (CoreWeave, outside the S&P 500).
-function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], storySymbols = null, story, nowMs, macroHistory = null, days = 8 }) {
+export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], storySymbols = null, story, nowMs, macroHistory = null, days = 8 }) {
   const out = [];
   const hiking = policyCycle(seriesOf(macroHistory, 'fedTargetUpper')).hiking;
   const horizon = nowMs + days * 86400000;
@@ -338,17 +341,32 @@ function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], sto
   const ahead = (atMs, date) => (Number.isFinite(atMs) ? atMs > nowMs && atMs <= horizon : inside(date));
   // A report leaves the list at the same moment the briefing schedule drops it (one clock table, an unknown hour included).
   const reportAt = (row) => earningsFilterMs(row);
-  for (const event of SCHEDULED_EVENTS) if (inside(event.date)) out.push({ kind: 'event', date: event.date, when: dayLabel(event.date), title: event.title, why: event.why });
+  const aiLed = story.concentration.kind === 'narrow-down' || story.concentration.kind === 'narrow-up';
+  // An event on the AI chain says where its result lands now: on the index while the leaders carry it, else on the group.
+  for (const event of SCHEDULED_EVENTS) {
+    if (!inside(event.date)) continue;
+    const reach = !event.ai ? '' : aiLed ? ' 지금은 대형 기술주가 지수를 끌고 있어 결과가 지수로 바로 옮겨 옵니다.' : ' 영향은 반도체 업종에서 먼저 드러납니다.';
+    out.push({ kind: 'event', date: event.date, when: dayLabel(event.date), title: event.title, why: `${event.why}${reach}`, access: event.access, caution: event.caution, ai: event.ai });
+  }
   const releases = [...(Array.isArray(events) ? events : []), ...[nextEvent, decidingEvent].filter(Boolean)];
   const seenRelease = new Set();
   for (const event of releases) {
     if (!event?.date || !event.id || !ahead(Number.isFinite(event.atMs) ? event.atMs : releaseAtMs(event.id, event.date), event.date) || seenRelease.has(`${event.id}|${event.date}`)) continue;
     seenRelease.add(`${event.id}|${event.date}`);
     const decides = decidingEvent && decidingEvent.id === event.id && decidingEvent.date === event.date;
-    out.push({ kind: 'macro', date: event.date, when: event.when || dayLabel(event.date), title: event.name,
+    out.push({ kind: 'macro', fed: event.id === 'us-fed-rate', date: event.date, when: event.when || dayLabel(event.date), title: event.name,
       why: `${releaseWhy(event, story, hiking)}${decides ? ' 지금 맞서는 시나리오를 가르는 발표입니다.' : ''}` });
   }
-  const aiStory = story.concentration.kind === 'narrow-down' || story.concentration.kind === 'narrow-up';
+  // The next rate decision is where the window's releases lead, so it is listed when it falls just past that horizon.
+  const fedNext = releases.filter((event) => event?.id === 'us-fed-rate' && event.date && !seenRelease.has(`${event.id}|${event.date}`))
+    .map((event) => ({ event, atMs: releaseAtMs(event.id, event.date) })).filter(({ atMs }) => atMs > horizon && atMs <= horizon + FED_LOOKAHEAD_DAYS * 86400000)
+    .sort((a, b) => a.atMs - b.atMs)[0];
+  if (fedNext) {
+    const jobs = out.some((item) => item.kind === 'macro' && /고용/.test(item.title));
+    out.push({ kind: 'macro', fed: true, date: fedNext.event.date, when: dayLabel(fedNext.event.date), title: fedNext.event.name,
+      why: `${jobs ? '그 전에 나오는 고용 결과가 이 결정의 근거가 됩니다. ' : ''}${releaseWhy(fedNext.event, story, hiking)}` });
+  }
+  const aiStory = aiLed;
   // v59.70 (step 3 screen audit): a quiet week listed Moderna 0.1% as "대형 기술주 쏠림이 이어질지 가르는 실적" — the line's
   // sentence followed the market's story, not the company, and any weight qualified. A report is on the list when its
   // index weight is at least REPORT_WEIGHT_MIN or it is on the market-mover list; the AI sentence needs a mover on the line.
@@ -385,7 +403,8 @@ function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], sto
       title: `${rows.map(nameOf).join(' · ')} 실적 (S&P 500 비중 ${rows.length === 1 ? `${Number(rows[0].indexWeight).toFixed(1)}%`
         : rows.map((row) => `${nameOf(row)} ${Number(row.indexWeight).toFixed(1)}%`).join(' · ')})`,
       // Two report days printed the same sentence; the later one says it continues the question.
-      why: !(aiStory && rows.some((row) => MOVER_BY_SYMBOL[row.symbol]))
+      // A mover with its own reason on the list (market-movers.js aheadWhy) says that, whatever the week's story.
+      why: rows.length === 1 && MOVER_BY_SYMBOL[rows[0].symbol]?.aheadWhy ? MOVER_BY_SYMBOL[rows[0].symbol].aheadWhy : !(aiStory && rows.some((row) => MOVER_BY_SYMBOL[row.symbol]))
         ? (fallbackWeek ? fallbackWhy(rows)
           : rows.reduce((sum, row) => sum + Number(row.indexWeight), 0) >= REPORT_WEIGHT_MIN ? '지수 비중이 커서 결과가 지수 방향에 바로 들어옵니다.' : '주도주 목록에 든 회사라 같은 업종 판단에 바로 쓰입니다.')
         : out.some((item) => item.kind === 'earnings' && item.ai) ? '앞 실적에서 나온 AI 투자 대비 수익 판단이 이어지는지, 다른 회사 가이던스로 한 번 더 확인합니다.'
@@ -402,7 +421,30 @@ function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], sto
   // A daily item names its last observation — FRED's ICE spreads post a business day behind the closes.
   if (story.credit?.kind !== 'calm' && story.credit) out.push({ kind: 'daily', date: '', when: '매일', title: `${story.credit.ccc ? 'CCC · ' : ''}하이일드 스프레드 (${dayLabel(story.credit.hy.toDate).split('(')[0]} 관측)`, asOf: story.credit.hy.toDate, why: '약한 등급부터 계속 벌어지면 주가 조정이 신용 경계로 바뀝니다.' });
   if (story.moves.wti && story.moves.wti.pct >= STORY_RULE.oilPct) out.push({ kind: 'daily', date: '', when: '매일', title: `유가 (${dayLabel(story.moves.wti.toDate).split('(')[0]} 종가)`, asOf: story.moves.wti.toDate, why: '더 오르면 물가 경로와 금리 인하 기대가 함께 바뀝니다.' });
-  return out.slice(0, 6);
+  return out.slice(0, WEEK_ITEMS_MAX);
+}
+
+// The week as one sequence: the order the results arrive in, what each kind of result is judged by, and how to move
+// through it. Built from the kinds on the list, so a week without a hearing or a rate decision does not mention one.
+const RUN_UP_PCT = 3; // a five-session Nasdaq-100 move this large is said to be partly in the price already
+export function weekFrame(week, story) {
+  const dated = (Array.isArray(week) ? week : []).filter((item) => item.kind !== 'daily' && item.date);
+  if (dated.length < 2) return null;
+  const some = (test) => dated.some(test);
+  const criteria = [];
+  if (some((item) => item.kind === 'event' && item.access)) criteria.push({ label: '청문회', text: `보도 제목이 아니라 발언 원문과 그날 종가.${some((item) => item.access === 'closed') ? ' 비공개 자리의 전언은 공식 발표 전까지 근거로 쓰지 않습니다.' : ''}` });
+  if (some((item) => item.kind === 'earnings')) criteria.push({ label: '실적', text: '지난 분기 숫자보다 다음 분기 가이던스, 그리고 발표 뒤 첫 거래일 종가.' });
+  if (some((item) => item.kind === 'macro' && !item.fed)) criteria.push({ label: '지표', text: '수치 하나보다 발표 뒤 2년물 금리와 달러가 가는 방향.' });
+  if (some((item) => item.fed)) criteria.push({ label: 'FOMC', text: '결정 자체보다 앞으로의 경로 발언과 발표 뒤 금리 반응.' });
+  const ndx = story?.moves?.ndx?.pct;
+  const priced = !Number.isFinite(ndx) || Math.abs(ndx) < RUN_UP_PCT ? ''
+    : ndx > 0 ? ` 나스닥 100이 5거래일 동안 ${RUN_UP_PCT}% 넘게 오른 뒤라 좋은 결과는 일부 값에 들어 있고, 실망에는 더 크게 움직일 수 있습니다.`
+      : ` 나스닥 100이 5거래일 동안 ${RUN_UP_PCT}% 넘게 내린 뒤라 나쁜 결과는 일부 값에 들어 있습니다.`;
+  // One step per US date, in the list's order: "12/1 하원 비공개 조사 · 마벨 실적 → 12/3 상원 공개 청문회".
+  const days = new Map();
+  for (const item of dated) days.set(item.date, [...(days.get(item.date) || []), item.kind === 'earnings' && item.names ? `${item.names} 실적` : item.title.split(' (')[0]]);
+  return { chain: [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, names]) => `${shortDate(date)} ${names.join(' · ')}`), criteria,
+    conduct: `결과가 며칠 간격으로 이어집니다. 결과 전에 비중을 크게 바꾸기보다 각 결과가 종가로 확인된 뒤 나눠서 움직이는 쪽이 맞습니다.${priced}` };
 }
 
 /**
@@ -440,6 +482,7 @@ export function buildMarketStory({ history = [], macroHistory = null, briefs = n
   story.earnings = [...reported.filter((row) => row.core).slice(0, 8),
     ...reported.filter((row) => !row.core && Math.abs(row.pct) >= 8).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 4)];
   story.week = weekAhead({ calendar, nextEvent, decidingEvent, events, storySymbols, story, nowMs, macroHistory });
+  story.frame = weekFrame(story.week, story);
   // Where the indexes sit on their charts (index-levels.js) — distance from the high, the 50/200-day lines, the
   // support below and a double top at or through its neck. Not a cross-asset check, so it is its own block.
   const levels = indexLevels(history);

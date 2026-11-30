@@ -6,7 +6,7 @@
 import { RULES } from '../rules/thresholds.js';
 import { detectContractions, isBreakoutDay } from './definitions.js';
 import { boundaryState } from './index-read.js';
-import { signedText } from '../shared/number.js';
+import { signedText, thresholdText } from '../shared/number.js';
 import { outcomeFrequency } from '../shared/outcome-frequency.js';
 
 const TECH = RULES.technical;
@@ -93,7 +93,7 @@ export function breakoutChecklist(analysis, { regime = null, earnings = null, fa
     `${template.total}개 중 ${template.met}개 충족${template.failed.length ? `(미충족: ${template.failed.join(', ')})` : ''}${template.unknown ? `, 확인 불가 ${template.unknown}개` : ''}`);
   add('dryup', '거래 마름', '돌파 직전에는 팔 사람이 줄어 거래량이 평소보다 마릅니다 — 매물이 소화됐다는 흔적입니다.',
     dryUp.dry,
-    dryUp.ratio == null ? '거래량 기록 부족' : `최근 10일 평균 거래량이 50일 평균의 ${Math.round(dryUp.ratio * 100)}% (${DRY_UP_RATIO * 100}% 미만이면 충족)`);
+    dryUp.ratio == null ? '거래량 기록 부족' : `최근 10일 평균 거래량이 50일 평균의 ${thresholdText(dryUp.ratio * 100, [DRY_UP_RATIO * 100], { digits: 0, unit: '%' })} (${DRY_UP_RATIO * 100}% 미만이면 충족)`);
   add('rs', '상대강도선 신고가 선행', '지수 대비 강세(상대강도선)가 가격보다 먼저 신고가를 쓰면 기관 수요가 앞서 있다는 신호로 읽습니다.',
     rs.atHigh,
     rs.fromHigh == null ? '지수 비교 기록 부족' : rs.atHigh ? (rs.leadsPrice ? '상대강도선이 신고가 — 가격보다 먼저' : '상대강도선이 신고가(가격도 고점권)') : `상대강도선이 자체 고점보다 ${pct(rs.fromHigh)}`);
@@ -110,7 +110,7 @@ export function breakoutChecklist(analysis, { regime = null, earnings = null, fa
     sessions != null ? `${earnings.text} (10거래일 넘게 남으면 충족)` : windowDays != null && windowDays >= 0 ? `실적 일정 목록(${earnings.windowEnd}까지)에 날짜 없음 — 발표 일정 미확인` : earnings?.text || '실적 일정 미확인');
   add('extension', '50일선 대비 과열 아님', '50일선에서 멀리 오른 뒤의 돌파는 되돌림 폭이 커서, 기준선 가까이에서 나온 돌파를 더 낫게 봅니다.',
     extension.extended == null ? null : !extension.extended,
-    extension.multiple != null ? `50일선 대비 일평균 변동폭의 ${signedText(extension.multiple, 1)}배 (${extension.hotAt}배 미만이면 충족)` : '기록 부족');
+    extension.multiple != null ? `50일선 대비 일평균 변동폭의 ${thresholdText(extension.multiple, [extension.hotAt], { sign: true })}배 (${extension.hotAt}배 미만이면 충족)` : '기록 부족');
   const met = items.filter((item) => item.met === true).length;
   const known = items.filter((item) => item.met != null).length;
   const pivot = analysis.pivot;

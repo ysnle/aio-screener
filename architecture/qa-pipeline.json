@@ -2942,21 +2942,28 @@
           "watchdogRole": "maintenance",
           "script": "scripts/ci-browser-data-pin-drift-check.mjs",
           "cache": false
-        },
+        }
+      ]
+    },
+    "daily": {
+      "phase": 3,
+      "kind": "external",
+      "cache": false,
+      "inputs": [
+        "scripts/**",
+        "src/**",
+        "js/**",
+        "public-data/**",
+        "architecture/**"
+      ],
+      "gates": [
         {
           "id": "clock-shift",
           "inputClass": "code",
           "script": "scripts/ci-clock-shift-check.mjs",
           "timeoutMs": 420000,
           "exclusive": true,
-          "remedy": "A fixture dated from the real clock reached a session calendar or freshness window: date its rows on sessions (previousHistorySession) or pass the check a fixed clock; never change product code to pass.",
-          "inputs": [
-            "scripts/**",
-            "src/**",
-            "js/**",
-            "public-data/**",
-            "architecture/qa-pipeline.json"
-          ]
+          "remedy": "A fixture dated from the real clock reached a session calendar or freshness window: date its rows on sessions (previousHistorySession) or pass the check a fixed clock; never change product code to pass."
         }
       ]
     },

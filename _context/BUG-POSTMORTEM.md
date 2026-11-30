@@ -60,6 +60,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2791 - v60.76 - 기준선 옆 숫자가 반올림으로 기준선에 닿아 보이는 곳이 화면 여러 군데에 남아 있었다 (2026-11-30)
+
+- symptom/reproduction: 포트폴리오 섹터 49.6%와 50.4%가 둘 다 '50%'로 찍히면서 판정은 반대였고, 같은 화면의 두 카드가 섹터를 50%와 40%로 따로 판정했다. 차트 전략 조건은 RSI 39.6을 '지금 40'으로 찍고 미충족으로 표시했다. 시장 폭 80.3%는 '80% 초과' 옆에 '80%'로, 금리 24.6bp는 '+25bp 미만(현재 +25bp)'로 나왔다.
+- root_cause: v60.75에서 세 곳을 각자 다른 보조 함수로 고쳤을 뿐, 기준선 옆에 값을 찍는 공통 규칙이 없었다. 포트폴리오 점검 카드는 섹터 기준을 자기 숫자(50)로 따로 갖고 있었다.
+- fix: src/domain/shared/number.js의 thresholdDigits·thresholdText가 표시값이 원값과 같은 쪽에 놓일 때까지 자릿수를 늘린다. 기존 보조 함수 셋을 이것으로 바꾸고 시장 폭, 매크로(금·물가 여유), 원/달러, 눌림 조건, 확장 배수, 스크리너 t값, 변동성, 50일선·금리 판정, 포트폴리오 쏠림, 차트 RSI 조건을 옮겼다. 포트폴리오 점검 카드는 concentration-bands의 섹터 점검선을 읽는다.
+- violated_rule: 표시된 숫자만으로 판정을 다시 계산할 수 있어야 한다.
+- prevention: scripts/unit-cases/threshold-text.mjs가 기준선 바로 아래·위, 정확히 같은 값, 음수, 아주 작은 거리, 실제 화면 사례를 단위 검사로 돌린다.
+- verification/residual: 단위 사례 통과, 관련 검사 개별 실행 통과. 화면 렌더는 시장 상태와 브리핑만 직접 확인했다.
+- files: src/domain/shared/number.js, src/domain/briefing/market-read.js, src/domain/market/breadth/breadth-face.js, src/domain/macro/macro-chapters.js, src/domain/macro/macro-read.js, src/domain/macro/rates-fx.js, src/domain/technical/setup-coach.js, src/domain/technical/chart-strategies.js, src/domain/entity/stock-read.js, src/domain/market/regime/regime-radar.js, src/domain/portfolio/checks.js, src/ui/components/portfolio-checklist.js, src/ui/components/screener-validation.js, src/ui/pages/screener/table.js, scripts/fixtures/threshold-text-cases.mjs, scripts/unit-cases/threshold-text.mjs
+
+## P2790 - v60.76 - 일정에 의회 청문회가 없고, 일정이 시장 판단과 따로 놀았다 (2026-11-30)
+
+- symptom/reproduction: 12/1 하원 비공개 조사와 12/3 상원 공개 청문회(젠슨 황)가 일정 어디에도 없었다. 시장 상태의 다음 일정은 ISM, CRWD, 고용보고서만 보여 주었고 마벨 실적과 12/9 FOMC는 빠졌다. CRWD에는 채널 글 한 건으로 묶인 '디레버리징·강제 매도 이야기의 당사자'라는 설명이 붙었다.
+- root_cause: 일정 등록부가 법으로 정해진 선거만 받았고, 공개 여부나 보도 기준 같은 확인 가능성 정보를 담을 자리가 없었다. 다음 일정 목록은 지수 비중과 8일 창으로만 걸렀고, 항목들을 하나의 순서와 판단 기준으로 묶는 단계가 없었다.
+- fix: 등록부 항목에 공개 여부(access), 일정 근거(basis), 시각 미정(clock), 영향 범위(topics·subjects), 확인할 것(checks)을 두고 eventCaution이 주의 문장을 만든다. 브리핑 일정, 시장 상태 목록, 오늘의 다음 일정, AI 대화 맥락, 일별 사실이 같은 등록부를 읽는다. 다음 일정 목록은 창 바로 뒤의 FOMC를 싣고, 마벨을 주도주 목록에 넣었으며, 언급이 적은(trend few) 이야기는 회사를 당사자로 부르지 않는다. weekFrame이 목록을 날짜순 흐름, 종류별 판단 기준, 행동 원칙으로 묶는다.
+- violated_rule: 일정은 날짜만이 아니라 무엇으로 확인하고 어떻게 판단할지를 함께 준다.
+- prevention: ci-market-session-contract-check가 청문회 항목의 공개 여부·주의 문장·확인 항목, 창 뒤 FOMC, 마벨, 흐름과 판단 기준을 검사한다. 청문회 항목에 access·basis·checks가 없으면 등록부 검사가 오류를 낸다.
+- verification/residual: 로컬 화면(시장 상태 시나리오와 전망, 브리핑 일정, 오늘)에서 두 청문회와 주의 문장, 마벨, 고용, FOMC 순서를 확인. 상원 일정은 위원회 공지 원문으로, 하원 일정은 보도로 확인.
+- files: src/domain/briefing/scheduled-events.js, src/domain/briefing/schedule.js, src/domain/briefing/market-movers.js, src/domain/market/story/market-story.js, src/domain/market/day/facts.js, src/ai/context/policy-lines.js, src/ui/components/market-story.js, src/ui/components/briefing-read.js, src/ui/styles/v2-market.css, scripts/ci-market-session-contract-check.mjs
+
 ## P2789 - v60.75 - 기준선에 닿지 않은 값이 반올림 때문에 닿은 것처럼 표시됐다 (2026-11-30)
 
 - symptom/reproduction: 브리핑 달러 축이 '부담까지 0.0%'(실제 0.05%), 시장 폭이 '50% 미만' 옆에 '50%'와 '50%까지 0%p'(실제 49.7%), 매크로 달러가 '+2.0%로 부담 기준(+2%) 안쪽'(실제 +1.95%), 실적 요약이 예상 EPS $2.52 옆에 '+6.1%'(예상 $2.525)로 표시됐다.

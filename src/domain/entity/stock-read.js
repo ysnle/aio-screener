@@ -11,7 +11,7 @@ import { RRG_QUADRANT_READS, RRG_QUADRANT_WORDS } from '../themes/rrg.js';
 import { extensionMultiple } from '../technical/definitions.js';
 import { secFilingUrl } from '../fundamental/sec-report.js';
 import { SECTOR_KEY_ALIAS, normalizeSectorKey } from '../screener/sector-label.js';
-import { signedText, readNumber as finite } from '../shared/number.js';
+import { signedText, thresholdText, readNumber as finite } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 
@@ -228,7 +228,7 @@ export function buildStockRead({ symbol, row = null, benchmark = null, rotation 
           ? `50일선보다 ${pct50.toFixed(1)}% 위, 일평균 변동폭의 ${multiple.toFixed(1)}배 — 추세 위에 있으면서 50일선과의 거리가 꽤 벌어진 상태입니다(${EXTENSION_BANDS.extended}배 이상).`
           : band === 'near-base'
             ? `50일선보다 ${pct50.toFixed(1)}% 위, 일평균 변동폭의 ${multiple.toFixed(1)}배 — 50일선 가까이에 있는 상태입니다(${EXTENSION_BANDS.nearBase}배 이하).`
-            : `50일선보다 ${pct50.toFixed(1)}% 위, 일평균 변동폭의 ${multiple.toFixed(1)}배 — 50일선 가까이(${EXTENSION_BANDS.nearBase}배 이하)와 확장(${EXTENSION_BANDS.extended}배 이상) 사이입니다.`;
+            : `50일선보다 ${pct50.toFixed(1)}% 위, 일평균 변동폭의 ${thresholdText(multiple, [EXTENSION_BANDS.nearBase, EXTENSION_BANDS.extended])}배 — 50일선 가까이(${EXTENSION_BANDS.nearBase}배 이하)와 확장(${EXTENSION_BANDS.extended}배 이상) 사이입니다.`;
     // Favourable only above the 부근 band and inside the near-base band; under the line past one daily range is a burden.
     const tone = band === 'stretched' || (band === 'below' && !nearLine) ? 'burden' : band === 'near-base' && !nearLine && !trend?.drop?.broken ? 'favorable' : 'neutral';
     points.push({ id: 'extension', tone, title: '50일선과의 거리', text });

@@ -3,6 +3,7 @@
 // never filled. includeKorea adds the BOK rate, Korean CPI and the export flash.
 import { releaseAtMs } from '../../domain/briefing/schedule.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
+import { activeScheduledEvents, eventCaution } from '../../domain/briefing/scheduled-events.js';
 
 const day = (iso) => (hasLeadingIsoDay(String(iso || '')) ? String(iso).slice(0, 10) : '');
 
@@ -42,5 +43,10 @@ export function buildChatPolicyLines({ root = globalThis, includeKorea = false, 
       .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
     if (upcoming.length) out.push(`• 다가오는 공식 일정(3주): ${upcoming.map((r) => `${r.date.slice(5)} ${r.name}`).join(' · ')}`);
   } catch {}
+  // Registered hearings and elections, each with how far reports of it can be trusted (scheduled-events.js), so an
+  // answer about a closed session does not repeat a second-hand account as a statement.
+  for (const event of activeScheduledEvents({ nowMs: now, days: 7 })) {
+    out.push(`• 예정 일정: ${event.label} — ${event.why}. ${eventCaution(event)}${event.checks?.length ? ` 확인할 것: ${event.checks.join(', ')}` : ''}`.trim());
+  }
   return out;
 }

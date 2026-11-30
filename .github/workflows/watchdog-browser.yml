@@ -4,9 +4,11 @@ name: Browser live-data watchdog
 # (ci.yml), so a data refresh can no longer turn a source push red. This workflow runs the same browser groups on the
 # live data the main branch holds now, twice a day: after the Korean close and after the US close. A failure turns the
 # run red and operations-alert.yml opens (or updates) its issue; nothing here blocks a release or a data refresh.
+# The clock-shift sweep (qa-pipeline.json group `daily`, ~3 min) runs once a day, on the 22:47 run, and on manual dispatch.
 on:
   schedule:
-    - cron: '47 7,22 * * *'
+    - cron: '47 7 * * *'
+    - cron: '47 22 * * *'
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,26 @@ jobs:
           path: ${{ runner.temp }}/aio-qa/runs/*/failure-output/*.txt
           if-no-files-found: ignore
           retention-days: 7
+
+  clock-shift:
+    name: Clock-shift sweep
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 22 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run each clock-reading contract on shifted days
+        env:
+          AIO_QA_CACHE_DIR: ${{ runner.temp }}/aio-qa
+        run: node scripts/qa-runner.mjs --group daily --no-cache
 
   repin:
     # v59.80 (hosting review 2026-11-08): a producer that adds a field left the pinned browser data behind (drift), and

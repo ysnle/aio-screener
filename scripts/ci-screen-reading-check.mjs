@@ -66,7 +66,8 @@ const stub = (answers) => {
   const request = async (prompt) => { prompts.push(prompt); const next = answers.length > 1 ? answers.shift() : answers[0]; return typeof next === 'function' ? next(prompt) : next; };
   return { request, prompts };
 };
-const run = (options) => genScreenReadings({ interpretation: FIXTURE, nowMs: Date.parse('2026-11-19T00:30:00Z'), screens: ['signal'], ...options });
+// calendar: null — the published earnings calendar changes daily, and a leader's report inside the window adds a line.
+const run = (options) => genScreenReadings({ interpretation: FIXTURE, calendar: null, nowMs: Date.parse('2026-11-19T00:30:00Z'), screens: ['signal'], ...options });
 
 await section('packet', async () => {
   const packet = buildScreenPacket('signal', FIXTURE);

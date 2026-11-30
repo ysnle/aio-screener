@@ -541,6 +541,20 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   if (plain.total !== 62 || !Object.isFrozen(plain) || plain === state.analysis.tradingScore) fail('P1755 facade path read: non-canonical path read not snapshotted');
 }
 
+// The whole-state read (AIO_ARCH.getState() with no path, the store bootstrap exposes with immutableState) is a
+// deep-frozen snapshot: a write at any depth leaves the store untouched and the snapshot unchanged.
+{
+  const state = { screener: { rows: [{ sym: 'AAA', fields: { ret3m: 5 } }] }, analysis: { signal: { parts: [1, 2] } } };
+  const root = {};
+  exposeArchitecture(root, { getState: () => state }, { immutableState: true });
+  const full = root.AIO_ARCH.getState();
+  const nested = [full, full.screener, full.screener.rows, full.screener.rows[0], full.screener.rows[0].fields, full.analysis.signal.parts];
+  const mutable = nested.filter((node) => !Object.isFrozen(node)).length;
+  try { full.screener.rows[0].fields.ret3m = 99; } catch (_) {}
+  try { full.analysis.signal.parts.push(3); } catch (_) {}
+  if (mutable || state.screener.rows[0].fields.ret3m !== 5 || state.analysis.signal.parts.length !== 2 || full.screener.rows[0].fields.ret3m !== 5) fail(`facade getState: whole-state snapshot is not deep-frozen (${mutable} mutable nested nodes)`);
+}
+
 // Unrelated writes must not rebuild a mounted page; every dependency and
 // disposal still has to work, including a single action replacing two slices.
 {
@@ -1960,7 +1974,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const leadNow = Date.parse('2026-11-25T07:00:00Z');
         const leadCal = {
           earnings: [{ symbol: 'NVDA', date: '2026-11-19', hour: 'amc', epsActual: 1.3 }, { symbol: 'DE', date: '2026-11-25', hour: 'bmo', indexWeight: 0.25 }],
-          upcoming: { AVGO: '2026-12-09|amc', ORCL: '2026-12-14|', MRVL: '2026-12-01|amc', MU: '2026-12-17|amc', NOW: '2026-11-25|amc' }
+          upcoming: { AVGO: '2026-12-09|amc', ORCL: '2026-12-14|', CRDO: '2026-12-01|amc', MU: '2026-12-17|amc', NOW: '2026-11-25|amc' }
         };
         const leadRows = leaderEarnings(leadCal, { nowMs: leadNow });
         const leadItems = leaderAheadItems(leadCal, { nowMs: leadNow });

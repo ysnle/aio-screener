@@ -6,7 +6,7 @@
 import { alignInput, buildCloseSeries, isUsable, sessionPointBack } from '../session/close-series.js';
 import { RULES } from '../../rules/thresholds.js';
 import { oasDelta20Bp } from '../credit/credit-read.js';
-import { finiteNumber as finite } from '../../shared/number.js';
+import { finiteNumber as finite, thresholdText } from '../../shared/number.js';
 import { isoDay } from '../../shared/session-date.js';
 import { percentileOf } from '../../shared/percentile.js';
 import { AXIS_LABELS, US_AXIS_IDS } from '../../shared/market-vocabulary.js';
@@ -102,7 +102,7 @@ export function buildRegimeRadar(input = {}, { macroHistory = null, offsets = [0
   const vixSeries = buildCloseSeries(history, 'vix');
   const vixNow = vixSeries.at(-1)?.value, vixThen = sessionPointBack(vixSeries, 20)?.value ?? null; // Sessions, not rows
   const volNote = wide?.id === 'volatility' && Number.isFinite(vixNow) && Number.isFinite(vixThen)
-    ? ` VIX가 20거래일 전 ${vixThen.toFixed(1)}에서 ${vixNow.toFixed(1)}로 ${(vixNow > vixThen) === (vixNow >= RULES.volatility.stressAt) ? (vixNow > vixThen ? '올라' : '내려') : (vixNow > vixThen ? '올랐지만' : '내렸지만')} ${vixNow >= RULES.volatility.stressAt ? `부담 기준(${RULES.volatility.stressAt}) 위입니다` : `부담 기준(${RULES.volatility.stressAt})에는 못 미칩니다`}.` : '';
+    ? ` VIX가 20거래일 전 ${vixThen.toFixed(1)}에서 ${thresholdText(vixNow, [RULES.volatility.stressAt])}로 ${(vixNow > vixThen) === (vixNow >= RULES.volatility.stressAt) ? (vixNow > vixThen ? '올라' : '내려') : (vixNow > vixThen ? '올랐지만' : '내렸지만')} ${vixNow >= RULES.volatility.stressAt ? `부담 기준(${RULES.volatility.stressAt}) 위입니다` : `부담 기준(${RULES.volatility.stressAt})에는 못 미칩니다`}.` : '';
   const missing = axes.filter((axis) => axis.now == null).map((axis) => axis.label);
   const missingText = missing.length ? ` ${missing.join('·')} 지표는 최신 관측이 없어 비웠습니다.` : '';
   // v59.43 (X bookmark 2114267194930663745): a lower 10-year yield is the supportive side only when credit is not

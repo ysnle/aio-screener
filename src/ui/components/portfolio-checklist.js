@@ -7,7 +7,7 @@
 import { el } from './dom.js';
 import { holdingTrendState, TREND_LABEL, TREND_BREAK_STATES, holdingThesis, THESIS_BASIS, holdingPlan, PLAN_STATES, PLAN_GAP_NOTE } from '../../domain/portfolio/holding-state.js';
 import { signedBar, signedScale } from './signed-bar.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, thresholdText } from '../../domain/shared/number.js';
 import { portfolioLens, leadScenarioExposures, loadedSp500Weights } from './portfolio-read.js';
 import { readJournal } from '../panels/portfolio-trade-journal.js';
 import { normalizeRules } from '../../domain/portfolio/trade-journal.js';
@@ -63,7 +63,7 @@ export function portfolioCriteria({ surface, root, checks = null, rules = {}, se
       basis: r.maxPositionPct != null ? `내 원칙 ${r.maxPositionPct}% 이하` : `앱 점검선 ${HOLDING_LINE_PCT}% 이하`,
       ok: topPct == null ? null : r.maxPositionPct != null ? topPct <= r.maxPositionPct : single ? single.status !== 'attention' : holdingBand(topPct) !== 'attention' },
     { id: 'sector', label: '업종 쏠림', principle: '같은 업종은 같은 뉴스에 함께 움직여, 종목 수가 많아도 한 번에 흔들립니다.',
-      value: lens.topSector ? `가장 큰 ${lens.topSector.name} ${lens.topSector.pct.toFixed(0)}%(주식 부분 중)` : '미확인',
+      value: lens.topSector ? `가장 큰 ${lens.topSector.name} ${thresholdText(lens.topSector.pct, [SECTOR_LINE_PCT], { digits: 0, unit: '%' })}(주식 부분 중)` : '미확인',
       basis: `앱 점검선 ${SECTOR_LINE_PCT}% 이하`, ok: lens.topSector ? sectorBand(lens.topSector.pct) !== 'over' : null },
     { id: 'spread', label: '실질 분산', principle: '종목 수가 많아도 비중이 몇 종목에 몰리면 그 몇 종목이 계좌를 움직입니다.',
       value: `실질 종목 수 ${effectiveN.toFixed(1)}개${look ? `(${look.trackers.join('·')} 속 종목까지 펼침), 상위 10종목 ${look.top10Pct.toFixed(0)}%` : `(보유 ${lens.holdings}종목)`}`,

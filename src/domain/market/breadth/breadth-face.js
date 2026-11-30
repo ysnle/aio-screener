@@ -3,7 +3,7 @@
 // lines are the ones each chart already draws (src/ui/components/breadth-board.js buildBreadthCards) and the 시장 상태
 // rules (RULES.breadth, RULES.leadership.distributionDaysAt); nothing here changes the breadth axis or its state.
 import { RULES } from '../../rules/thresholds.js';
-import { signedText } from '../../shared/number.js';
+import { signedText, thresholdDigits, thresholdText } from '../../shared/number.js';
 import { BREADTH_SPEED_WORDS } from '../../briefing/market-read.js';
 import { MOVER_RULES } from './movers.js';
 
@@ -24,10 +24,11 @@ export const MEASURE_READS = Object.freeze({
 // The rule of the breadth speed word (market-read breadthSpeedOf), for the method fold.
 export const BREADTH_SPEED_METHOD = `방향: 50일선 위 비율의 ${B.speedSessions}거래일 변화가 지난 1년 같은 변화 크기 중앙값의 ${B.speedMultiple}배를 넘으면 '${BREADTH_SPEED_WORDS.down}'·'${BREADTH_SPEED_WORDS.up}', 그 안이면 표시 없음. 판정과 개수는 바꾸지 않습니다.`;
 
-// A gap that is not zero never prints as zero, and a value that rounds onto a line it has not reached prints one decimal
-// (49.6 read "50%" under "50% 미만" beside "50%까지 0%p").
-const pp = (value) => `${signedText(value, value !== 0 && Math.round(value) === 0 ? 1 : 0)}%p`;
-const exactShare = (value, lines) => (lines.some((line) => value !== line && (Math.round(value) >= line) !== (value >= line)) ? `${value.toFixed(1)}%` : '');
+// A gap that is not zero never prints as zero, and a value that would round onto (or across) a line it is not on prints the
+// decimals that keep it off (49.6 read "50%" under "50% 미만" beside "50%까지 0%p"); thresholdDigits holds the rule.
+const pp = (value) => thresholdText(value, [0], { digits: 0, unit: '%p', sign: true });
+const exactOf = (value, lines, digits, unit = '') => (thresholdDigits(value, lines, digits) > digits ? thresholdText(value, lines, { digits, unit }) : '');
+const exactShare = (value, lines) => exactOf(value, lines, 0, '%');
 const nearest = (value, lines) => lines.map((line) => ({ line, gap: line - value })).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0] || null;
 
 /**
@@ -53,7 +54,8 @@ export function measureFace(id, value, { change20 = null } = {}) {
     const [low, even, high] = read.lines;
     const band = value < low ? `${low} 미만` : value >= high ? `${high} 이상` : value >= even ? `${even}~${high}` : `${low}~${even}`;
     const near = read.lines.map((line) => ({ line, gap: line - value })).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0];
-    return { band, distance: `${near.line}까지 ${signedText(near.gap, 2, '')}` };
+    // The card prints the ratio at two decimals (breadth-board): 0.496 must not read "0.50" under "0.5 미만".
+    return { band, distance: `${near.line}까지 ${thresholdText(near.gap, [0], { digits: 2, sign: true })}`, exact: exactOf(value, read.lines, 2) };
   }
   if (kind === 'sign') {
     const shown = Math.round(value);

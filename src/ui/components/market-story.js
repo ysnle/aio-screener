@@ -58,9 +58,19 @@ function weekList(doc, root, story) {
     item.dataset.kind = row.kind;
     const text = el(doc, 'span', null, 'mk-watch__text');
     text.append(el(doc, 'b', `${row.when} ${row.title}`), el(doc, 'span', row.why, 'mk-story__if'));
+    if (row.caution) text.append(el(doc, 'span', row.caution, 'mk-story__if mk-story__caution'));
     item.append(el(doc, 'span', String(index + 1), 'mk-watch__num'), text);
     list.append(item);
   });
+  // The list as one sequence: the order, what each kind of result is judged by, and how to move through it.
+  if (story.frame) {
+    const frame = el(doc, 'div', null, 'mk-story__frame');
+    frame.append(el(doc, 'p', story.frame.chain.join(' → '), 'mk-story__chain'));
+    const rules = el(doc, 'dl', null, 'mk-story__criteria');
+    for (const row of story.frame.criteria) rules.append(el(doc, 'dt', row.label), el(doc, 'dd', row.text));
+    frame.append(rules, el(doc, 'p', story.frame.conduct, 'mk-story__conduct'));
+    box.append(frame);
+  }
   const link = el(doc, 'button', '날짜별 전체 일정과 결과별 시나리오 → 브리핑', 'flow-next-link');
   link.type = 'button';
   link.addEventListener('click', () => openRouteSection(doc, root, 'briefing', 'briefing-checks'));
@@ -139,6 +149,9 @@ export function readMarketStory(root, interpretation, rerender) {
   const day = ensure(root, MARKET_DAY, rerender);
   const storySymbols = new Map();
   for (const item of Array.isArray(day?.narratives?.stories) ? day.narratives.stories : []) {
+    // A story with only a few mentions does not make a company its party: one channel post tied CrowdStrike's report to
+    // the forced-selling story (trend 'few', one ticker), and the list said the report would test that story.
+    if (item?.trend === 'few') continue;
     for (const mover of Array.isArray(item?.movers) ? item.movers : []) if (mover?.sym && !storySymbols.has(mover.sym)) storySymbols.set(mover.sym, item.label);
   }
   const events = Array.isArray(interpretation?.crossroads?.events) ? interpretation.crossroads.events : [];

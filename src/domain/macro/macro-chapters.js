@@ -3,7 +3,7 @@
 // picture, the latest numbers, what they mean for stocks, the next dated release and the condition that would change the
 // read. Every number comes from macro-history.json (FRED) or history.json; every sentence is chosen by a rule here.
 import { oneSessionDay } from '../market/day/one-session.js';
-import { quantileSorted, readNumber, signedText } from '../shared/number.js';
+import { quantileSorted, readNumber, signedText, thresholdDigits } from '../shared/number.js';
 import { percentileOf } from '../shared/percentile.js';
 import { dayLabel, ratesLegsOffset } from '../market/story/market-story.js';
 import { buildCloseSeries, closeBasis, observationSessionsBack } from '../market/session/close-series.js';
@@ -359,7 +359,7 @@ export function goldRead(gold, real, dollar) {
   const C = RULES.crossAsset;
   const g = gold.pct; const r = real ? real.bp : null; const d = dollar ? dollar.pct : null;
   // The cross-asset lines are attribution lines (which leg counts), not a size word: the sentence names the line.
-  if (Math.abs(g) < C.gold20dPct) return `금은 20거래일 ${signed(g, 1)}로 금리·달러와 견주는 기준(±${C.gold20dPct}%) 안입니다.`;
+  if (Math.abs(g) < C.gold20dPct) return `금은 20거래일 ${signed(g, thresholdDigits(g, [-C.gold20dPct, C.gold20dPct], 1))}로 금리·달러와 견주는 기준(±${C.gold20dPct}%) 안입니다.`;
   const up = g > 0;
   const rateMoved = r != null && Math.abs(r) >= C.rate20dBp;
   const dollarMoved = d != null && Math.abs(d) >= C.dollar20dPct;
@@ -390,15 +390,15 @@ function dollarChapter(history, macroHistory = null) {
   // the 시장 상태 dollar rule (dollarRiseBurden: +2.5%, or +2% in the top 20% of the 1-year range) —
   // a flat +2% here read 부담 where the axis said 중립 at mid-range.
   const D = RULES.dollar;
-  // A change short of the +2% line never prints as the line ("+2.0%로 부담 기준(+2%) 안쪽" at +1.95%).
-  let dxyDigits = 1;
-  while (dxyDigits < 3 && dxy.pct !== D.rise20dPct && Number(dxy.pct.toFixed(dxyDigits)) === D.rise20dPct) dxyDigits += 1;
+  // A change short of a line never prints as the line ("+2.0%로 부담 기준(+2%) 안쪽" at +1.95%, "+2.5% 올랐지만 부담
+  // 기준(+2.5%)에는 못 미칩니다" at +2.46%): every line the read below names, through thresholdDigits.
+  const dxyDigits = thresholdDigits(dxy.pct, [D.fall20dPct, D.rise20dPct, D.rise20dPct + D.bufferPct], 1);
   const year = closeYearRange(buildCloseSeries(history, 'dxy', { through: closeBasis(history) }));
   const position = year && year.sessions > 20 && year.high > year.low ? (dxy.to - year.low) / (year.high - year.low) : null;
   const strong = dollarRiseBurden(dxy.pct, position) === true;
   const read = strong ? '달러가 강해져 미국 밖의 돈줄이 조여지고, 원자재와 신흥국(한국 포함) 주식에 부담입니다'
     // Only what was computed: the 1-year position when it exists, otherwise that the range could not be read.
-    : dxy.pct >= D.rise20dPct ? `달러가 ${signed(dxy.pct, 1)} 올랐지만 ${position == null ? '1년 범위를 확인하지 못해 범위 조건은 보지 않았고' : `1년 범위의 ${Math.round(position * 100)}% 위치로 상위 ${Math.round((1 - D.rangeHighAt) * 100)}%가 아니라`} 부담 기준(+${D.rise20dPct + D.bufferPct}%)에는 못 미칩니다`
+    : dxy.pct >= D.rise20dPct ? `달러가 ${signed(dxy.pct, dxyDigits)} 올랐지만 ${position == null ? '1년 범위를 확인하지 못해 범위 조건은 보지 않았고' : `1년 범위의 ${Math.round(position * 100)}% 위치로 상위 ${Math.round((1 - D.rangeHighAt) * 100)}%가 아니라`} 부담 기준(+${D.rise20dPct + D.bufferPct}%)에는 못 미칩니다`
       : dxy.pct <= D.fall20dPct ? '달러가 약해져 미국 밖 자산과 원자재에 우호적인 쪽입니다' : `달러는 20거래일 ${signed(dxy.pct, dxyDigits)}로 부담 기준(+${D.rise20dPct}%) 안쪽입니다`;
   // The 환율 axis's yen-rally line (RULES.fx.yenRally20dPct) decides when the carry check is worth naming; the size word
   // comes from the yen's own volatility.

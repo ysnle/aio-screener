@@ -9,7 +9,7 @@ import { priorVolumeAverage } from './definitions.js';
 import { maOrder } from './ma-order.js';
 import { setupFacts, DRY_UP_RATIO } from './setup-coach.js';
 import { RULES } from '../rules/thresholds.js';
-import { signedText, finiteNumber as finite } from '../shared/number.js';
+import { signedText, thresholdText, finiteNumber as finite } from '../shared/number.js';
 
 const at = (series, back = 0) => (Array.isArray(series) ? finite(series[series.length - 1 - back]) : null);
 const pct = (a, b) => (a > 0 && b > 0 ? (a / b - 1) * 100 : null);
@@ -97,7 +97,7 @@ export function strategyLenses(analysis, levels = null, { rsi = null } = {}) {
     pack(STRATEGY_STYLES[1], [
       ['상승 추세 (종가 > 50일선 > 200일선)', sma50 && sma200 ? close > sma50 && sma50 > sma200 : null],
       [`21일 EMA 또는 50일선 근처로 되돌림 (일평균 변동폭 1.5배 이내)`, ema21 || sma50 ? (near(ema21) || near(sma50)) : null],
-      [`RSI 40~60 (쉬는 구간)${rsi != null ? `, 지금 ${rsi.toFixed(0)}` : ''}`, rsi == null ? null : rsi >= 40 && rsi <= 60],
+      [`RSI 40~60 (쉬는 구간)${rsi != null ? `, 지금 ${thresholdText(rsi, [40, 60], { digits: 0 })}` : ''}`, rsi == null ? null : rsi >= 40 && rsi <= 60],
       [`되돌림 동안 거래량 감소 (5일 평균 < 직전 ${RULES.technical.breakout.volumeSessions}일 평균)`, quietPullback]
     ], {
       stop: '직전 스윙 저점 아래, 또는 50일선 아래 종가',
@@ -115,7 +115,7 @@ export function strategyLenses(analysis, levels = null, { rsi = null } = {}) {
       invalidation: '30주선이 평평해지며 가격이 그 아래·위를 오가는 3단계, 또는 4단계 진입'
     }),
     pack(STRATEGY_STYLES[3], [
-      [`RSI ${cold} 이하${rsi != null ? `, 지금 ${rsi.toFixed(0)}` : ''}`, rsi == null ? null : rsi <= cold],
+      [`RSI ${cold} 이하${rsi != null ? `, 지금 ${thresholdText(rsi, [cold], { digits: 0 })}` : ''}`, rsi == null ? null : rsi <= cold],
       ['50일선에서 일평균 변동폭 2.5배 넘게 아래', analysis.adrFrom50 == null ? null : analysis.adrFrom50 <= -2.5],
       ['장기 추세는 살아 있음 (종가 > 200일선)', sma200 ? close > sma200 : null],
       ['반전 봉 (오늘 종가가 전일 고가 위)', bars[n - 1] ? close > bars[n - 1].high : null]

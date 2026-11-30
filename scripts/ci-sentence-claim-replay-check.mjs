@@ -55,7 +55,7 @@ const CONVERTED_STATEMENTS = Object.freeze(['narrow-rally', 'broad-rally', 'broa
   'credit-widening', 'credit-stress', 'vix-inversion', 'vix-spike']);
 const PRINTS_FIGURE_ANY = /\d[\d,.]*\s*(?:%|bp)/;
 // Korean template literals that interpolate a formatted number, per converted file. The count may only fall.
-const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/domain/briefing/market-read.js': 206,
+const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/domain/briefing/market-read.js': 202,
   'src/domain/fundamental/fiscal-read.js': 0, 'src/domain/fundamental/quarter-read.js': 0,
   'src/domain/fundamental/earnings-quality.js': 0, 'src/domain/fundamental/peer-read.js': 0,
   // market-story: the opening read is printed from claims; the 10 are the week card's older sentences (11 before).

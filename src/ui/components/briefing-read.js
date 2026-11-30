@@ -286,6 +286,9 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       body.append(el(doc, 'span', row.label, 'briefing-event-label'));
       const meta = [row.why && !String(row.when || '').includes(row.why) ? row.why : null, row.comparisonBasis, row.last].filter(Boolean).join(', ');
       if (meta) body.append(el(doc, 'span', meta, 'briefing-event-meta'));
+      // A hearing: how far reports of it can be trusted, then what to look at afterwards.
+      if (row.caution) body.append(el(doc, 'span', row.caution, 'briefing-event-meta briefing-event-caution'));
+      if (row.checks?.length) body.append(el(doc, 'span', `확인: ${row.checks.join(' · ')}`, 'briefing-event-meta'));
       item.append(when, body);
       return item;
     }) : [el(doc, 'div', '7일 안에 예정된 주요 일정이 없습니다.', 'briefing-empty')]));

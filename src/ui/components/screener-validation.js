@@ -10,7 +10,7 @@ import { marketIcRows } from '../../domain/screener/validation-records.js';
 import { kindFold } from './indicator-face.js';
 import { el } from './dom.js';
 import { signedBar, signedScale } from './signed-bar.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, thresholdText } from '../../domain/shared/number.js';
 import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, finiteOrNull, meanTStat, summarizeValidation, costStressRead } from '../../domain/screener/validation-summary.js';
 
 export { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation };
@@ -127,6 +127,9 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   };
 }
 
+// The t printed beside the |t| line it was judged on: 1.996 never reads "t 2.00" beside 판단 불가.
+const tText = (t) => thresholdText(t, [-VALIDATION_MIN_ABS_T, VALIDATION_MIN_ABS_T], { digits: 2 });
+
 export function renderValidationHero({ documentRef: doc, read }) {
   const host = doc?.getElementById('scr-validation-hero');
   if (!host || !read) return;
@@ -142,7 +145,7 @@ export function renderValidationHero({ documentRef: doc, read }) {
     kpis.append(
       tile('상위 − 하위 평균', signedPp(read.net), `비용 반영, ${read.fwdDays}거래일 뒤, 같은 비중`, read.distinguishable ? `is-${read.state}` : ''),
       tile('상위가 앞선 횟수', read.wins == null ? '—' : `${read.wins} / ${read.samples}`, read.wins == null ? '기록 없음' : `${read.winsBasis}, 동전 던지기 기댓값 ${Number.isInteger(half) ? half : half.toFixed(1)}회${read.wins < half ? '보다 적음' : read.wins > half ? '보다 많음' : '와 같음'}`),
-      tile('표본 판단', read.distinguishable ? '판단 가능' : '판단 불가', `시점 ${read.samples}회, ${read.tStat != null ? `차이의 t ${read.tStat.toFixed(2)}` : '차이의 t 미계산'}, ${VALIDATION_MIN_REBALANCES}회·|t| ${VALIDATION_MIN_ABS_T} 이상에서 판단`)
+      tile('표본 판단', read.distinguishable ? '판단 가능' : '판단 불가', `시점 ${read.samples}회, ${read.tStat != null ? `차이의 t ${tText(read.tStat)}` : '차이의 t 미계산'}, ${VALIDATION_MIN_REBALANCES}회·|t| ${VALIDATION_MIN_ABS_T} 이상에서 판단`)
     );
     // The principles article's cost test on the same per-rebalance record; without per-date costs there is no tile.
     const stress = read.costStress;
@@ -209,7 +212,7 @@ export function renderValidationHero({ documentRef: doc, read }) {
   if (read.gateChip) parts.push(el(doc, 'p', read.gate ? `검증 게이트 ${read.gateChip}${read.blockers.length ? ` — 아직 확인되지 않은 항목: ${read.blockers.join(', ')}` : ''}${read.gateEvidenceAt ? ` (근거 연구 ${read.gateEvidenceAt}, 현재 살아남은 대형주 표본${read.gateObservedAt ? `; 판정 ${read.gateObservedAt}` : ''})` : read.gateObservedAt ? ` (${read.gateObservedAt} 기준)` : ''}.` : '검증 게이트 파일을 받지 못했습니다 — 없음.', 'scr-vh-gate'));
   const rule = `이 화면은 ${VALIDATION_MIN_REBALANCES}회 이상·|t| ${VALIDATION_MIN_ABS_T} 이상에서 앞섬·뒤처짐을 판단합니다(학술 제안인 t 3보다 느슨한 기준).`;
   const undecided = read.samples != null && !read.distinguishable
-    ? ` 표본 ${read.samples}회${read.tStat == null ? '(t 미계산)' : `(t ${read.tStat.toFixed(2)})`}로는 이 기준에 못 미쳐, 순위는 계속 후보 목록으로 표시합니다.` : '';
+    ? ` 표본 ${read.samples}회${read.tStat == null ? '(t 미계산)' : `(t ${tText(read.tStat)})`}로는 이 기준에 못 미쳐, 순위는 계속 후보 목록으로 표시합니다.` : '';
   const evidence = el(doc, 'div', null, 'sx-evidence scr-vh-evidence');
   evidence.append(el(doc, 'span', '근거, Grinold(1989) 기본 법칙, Harvey·Liu·Zhu(2016) …and the Cross-Section of Expected Returns'), el(doc, 'span', `데이터, 스크리너 결과 사후 검증${read.asOf ? ` ${read.asOf}` : ''}`), el(doc, 'span', `상태, ${read.chips.join(', ') || '기록 있음'}`));
   const principle = kindFold(doc, 'method', '왜 검증을 먼저 보여주나', [

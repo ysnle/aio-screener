@@ -20,13 +20,13 @@ current_checkpoint: P963 correlated public-AI browser request plus ticker empty-
 
 | File | Lines | Verification |
 |------|------:|--------------|
-| `index.html` | 28,618 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
-| `js/aio-core.js` | 27,513 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
-| `js/aio-data.js` | 16,526 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
-| `js/aio-ui.js` | 4,354 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
-| `src/ui/chat/panel.js` | 7,067 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
-| `js/aio-tests.js` | 9,123 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
-| `js/aio-qa-audits.js` | 4,308 | `ReadAllLines` + `ci-doc-currency-check.mjs` |
+| `index.html` | 28,618 | `ReadAllLines` |
+| `js/aio-core.js` | 27,513 | `ReadAllLines` |
+| `js/aio-data.js` | 16,526 | `ReadAllLines` |
+| `js/aio-ui.js` | 4,354 | `ReadAllLines` |
+| `src/ui/chat/panel.js` | 7,067 | `ReadAllLines` |
+| `js/aio-tests.js` | 9,123 | `ReadAllLines` |
+| `js/aio-qa-audits.js` | 4,308 | `ReadAllLines` |
 | `src/ui/pages/guide.js` | 131 | native guide search/jump/capability lifecycle module |
 | `src/ui/pages/screener.js` | 1,190 | native screener table/filter/profile/watchlist/position renderer + provenance and research setup labels |
 | `src/data/providers/screener.js` | 242 | screener artifact + identity-universe provider + coverage/provenance metadata |
@@ -51,7 +51,7 @@ current_checkpoint: P963 correlated public-AI browser request plus ticker empty-
 | `src/ui/pages/entity.js` | 836 | native ticker hero/activity/navigation, the 종목 개요 (`renderOverview` → `src/ui/components/company-overview.js`: 사업 · 밸류체인 안의 자리 · 재무 한눈에, and the 쟁점과 전망 view `#ticker-outlook` — `#page-ticker` `data-view=overview|outlook`, `page-views.css`, shown as 종목 hub tabs by `route-hubs.js` `viewTabs`; facts from `src/domain/entity/company-overview.js`; only a 1년 종가 선 under the price (`ticker-year-line.js`), chart analysis is 기술적 분석's), the reader's notes section, fundamental SEC status/summary, `sec-report.v2` core report renderer and the latest earnings brief on 재무 공시 |
 | `src/ui/pages/portfolio.js` | 386 | native portfolio state, positive-only holdings/summary/allocation surfaces, and position-allocation chart lifecycle with explicit unavailable state |
 | `src/data/runtime-readers.js` | 353 | canonical read-only runtime boundary plus 16-route field observation catalog |
-| `js/aio-glossary.js` | 322 | `scripts/ci-doc-currency-check.mjs` |
+| `js/aio-glossary.js` | 322 | glossary |
 
 | `src/ai/intent/taxonomy.js` | 83 | AIQ-1 typed intent taxonomy/routing |
 | `src/ai/entity/resolver.js` | 51 | AIQ-1 entity alias/ticker resolution |
@@ -132,7 +132,7 @@ benchmark-relative-strength remains visible as missing evidence.
 - `src/domain/screener/factor-weights.js` owns neutral/risk-on/risk-off/profile weight resolution. `src/app/trader-profiles.js:_aioFactorWeights` (moved out of js/aio-data.js in v59.40) is a storage/profile bridge only.
 - `src/app/bootstrap.js:getScreenerRows` is the native screener read API. `_aioGetCanonicalScreenerRows()` is the legacy compatibility adapter used by portfolio, ticker, fundamental, chat, watchlist, and audit consumers.
 - `SCREENER_DB` remains the curated identity/memo and legacy data-pipeline compatibility boundary. Its direct non-route reads and runtime factor projection were retired; remaining work is to migrate the identity/memo producers and remove the remaining compatibility surface when their consumers are cut over.
-- P765 removed the missed legacy `_aioRenderQuantReadiness` DOM writer/call and registered the retired symbol in `screener.legacySymbolsMustBeAbsent`; native screener now owns `screener-readiness-note` without an AG-DOM-WRITER exception.
+- P765 removed the missed legacy `_aioRenderQuantReadiness` DOM writer/call; native screener now owns `screener-readiness-note` without an AG-DOM-WRITER exception.
 - P766 moved the remaining non-route screener helper readers and the compatibility facade to the canonical native row API; `SCREENER_DB` is now a fallback/enrichment boundary for the still-open data pipeline only.
 - P767 synchronized the data-pipeline contract with the native backtest disclosure and fail-closed quant-readiness audit after the retired legacy readiness renderer was removed.
 - P768 made the native provider/orchestrator the sole runtime `screener.json` fetch owner, added `getScreenerState()`/`aio:nativeScreenerReady`, preserved breadth in native metadata, and removed `_aioApplyServerScreener` bulk factor projection. The legacy bridge now updates metadata/breadth only; identity/memo and Telegram overlays remain explicit compatibility producers.
@@ -252,14 +252,12 @@ Find all 20 with `grep -n 'id="page-' index.html`. Route order: `page-home`, `pa
 > 원칙: 작업 전 이 파일에서 담당 파일과 범위를 찾고, 실제 수정 전 `grep -n`/부분 Read로 한 번 더 확인한다.
 > 2026-07-02: v50.60(2026-06-16) 이후 60버전 미재스캔 상태였음 — 전면 재측정. 이전 버전의 line 번호는
 > 신뢰하지 말 것(예: page-home이 4044→5227로 이동, CSS가 3693→4888줄로 성장).
-> **2026-07-10(WO-8/P669)**: v51.90 이후 §1 파일 크기 표와 frontmatter만 `wc -l` 실측으로 갱신(신규
-> `scripts/ci-doc-currency-check.mjs`가 이 표를 앞으로 자동 감시). **§2 이하 개별 함수·섹션의 line
+> **2026-07-10(WO-8/P669)**: v51.90 이후 §1 파일 크기 표와 frontmatter만 `wc -l` 실측으로 갱신. **§2 이하 개별 함수·섹션의 line
 > 범위는 이번에 재검증하지 않음** — v51.90 이후 여러 버전에 걸쳐 늘어난 변경(WO-6 evidence 시스템,
 > WO-4 viewport 계측 등)으로 세부 범위가 부정확할 수 있음. 특정 함수를 찾을 때는 이 문서의 line
 > 번호를 최종 확인 없이 신뢰하지 말고 `grep -n`으로 먼저 재확인할 것(confidence: medium으로 하향
 > 표시한 이유).
-> **2026-07-13(v52.66)**: `ci-doc-currency-check.mjs`가 `js/aio-core.js` 드리프트 +519줄(≥500 임계)을
-> 보고해 §1 파일 크기 표만 재실측 갱신(아이보리 리디자인 signal/briefing 페이지 재구축, P681/P682).
+> **2026-07-13(v52.66)**: `js/aio-core.js` 드리프트 +519줄 뒤 §1 파일 크기 표만 재실측 갱신(아이보리 리디자인 signal/briefing 페이지 재구축, P681/P682).
 > §2 이하는 이번에도 재검증하지 않음 — 위 P669 메모와 동일 제약 유지.
 > **2026-07-16(v53.3/P716)**: 퇴역 feedback·breadth·macro·technical 경로 1,400여 줄을 제거한 뒤
 > §1 파일 크기와 §2의 모든 script/style/22-route 시작점을 전면 재측정했다. §3 이하의 함수별 line은
