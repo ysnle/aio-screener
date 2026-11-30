@@ -185,7 +185,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-breadth .mk-structure__lead { margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--color-text-primary); }
 #page-breadth .regime-scenario-card { border: 0; border-radius: var(--radius-container); }
 #page-breadth .regime-scenario-card[data-lead="true"] { box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb), 0.35) !important; }
-#page-signal .mk-korea > .regime-board-title { margin: 0 0 12px; font-size: 14px; }
 #page-signal .mk-korea .regime-axis { padding: 16px 18px; }
 #page-signal .regime-kr-participation { margin-top: 16px; }
 
@@ -207,7 +206,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .bb-face { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .bb-group--trio > .bb-face { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #page-breadth .trend-card { background: var(--color-background-card) !important; box-shadow:none; border-radius: var(--radius-container); padding: 20px 22px; }
-#page-breadth .breadth-more-grid .trend-card { box-shadow: none; background: var(--sx-ink-a03) !important; }
 #page-breadth .breadth-lead { max-width: none; }
 .bb-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; } /* v59.56: a short card no longer stretches to its tall neighbour */
 .bb-pair > .bb-group { background: var(--color-background-card); border-radius: var(--radius-container); box-shadow:none; padding: 20px 22px; }
@@ -297,7 +295,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 :is(#page-macro, #page-fxbond) .macro-axis .macro-gauge-note { font-size: 12px; margin: 0; color: var(--color-text-secondary); }
 :is(#page-macro, #page-fxbond) .macro-axis-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 #page-macro .macro-regime-lines { margin: 4px 0 0; }
-#page-macro .macro-group-head .macro-group-fact { margin: 2px 0 0; }
 #page-macro .macro-board > .macro-group { margin: 0 0 18px; }
 #page-macro .macro-board > .macro-group > .ind-fold { margin-top: 6px; }
 :is(#page-macro, #page-signal, #page-breadth) .regime-axis-deep .flow-next-link, .mk-axis__links .flow-next-link { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }

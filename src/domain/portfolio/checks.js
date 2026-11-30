@@ -71,7 +71,7 @@ export function derivePortfolioChecks({ surface = null, assetTypeOf = () => null
       status: shareHeld ? 'unknown' : holdingBand(top.pct) === 'attention' && topIsEtf ? 'info' : holdingBand(top.pct),
       detail: shareHeld ? heldNote : holdingBand(top.pct) === 'attention' && topIsEtf ? `가장 큰 보유가 ETF(${top.name})라 한 회사 쏠림은 아닙니다 — 그 ETF가 담은 지수·업종의 쏠림은 섹터 구성으로 확인합니다.` : holdingTierText(top.pct),
       basis: `내부 구간: ${HOLDING_BAND_BASIS}`, tier: holdingTier },
-    { id: 'single-currency', label: '한 통화 쏠림', value: `${topCurrency.name} ${topCurrency.pct.toFixed(0)}%`,
+    { id: 'single-currency', label: '한 통화 쏠림', value: `${topCurrency.name} ${thresholdText(topCurrency.pct, [SINGLE_CURRENCY_MAX * 100], { unit: '%' })}`,
       // X10: this is the valuation (listing) currency mix. Translation risk exists only against a
       // different base currency; the companies' own revenue/cost FX exposure is not measured here.
       // Holding the base currency itself carries no translation risk, so a KRW-base 70% KRW mix is information.

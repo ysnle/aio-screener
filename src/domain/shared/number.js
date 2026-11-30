@@ -26,7 +26,7 @@ export function signedText(value, digits = 1, unit = '', { plus = true } = {}) {
 export const levelText = (value) => value.toLocaleString('en-US', { maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 2 });
 // A consensus of half a cent keeps its third decimal: "$2.52" beside an actual $2.68 read +6.3% where the stored surprise
 // against $2.525 is +6.1%.
-export const usdPerShareText = (value, digits = Math.abs(Math.abs(value) * 100 - Math.round(Math.abs(value) * 100)) > 0.04 ? 3 : 2) => `${value < 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
+export const usdPerShareText = (value, digits = Math.abs(Math.abs(value) * 100 - Math.round(Math.abs(value) * 100)) > 0.04 ? 3 : 2) => `${value < 0 && Number(Math.abs(value).toFixed(digits)) !== 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
 
 /**
  * Decimals for a value printed beside thresholds the code judges against the raw value. Starting at `digits`, one more
@@ -52,7 +52,8 @@ export function thresholdDigits(value, thresholds = [0], digits = 1, maxDigits =
 export function thresholdText(value, thresholds = [0], { digits = 1, maxDigits = digits + 2, unit = '', sign = false } = {}) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
   const shown = thresholdDigits(value, thresholds, digits, maxDigits);
-  return sign ? signedText(value, shown, unit) : `${value.toFixed(shown)}${unit}`;
+  // No sign on a printed zero in either mode ("-0.000" for -1e-7 against a line of 0).
+  return sign ? signedText(value, shown, unit) : `${(Number(value.toFixed(shown)) === 0 ? 0 : value).toFixed(shown)}${unit}`;
 }
 
 export function directionOf(value, digits = 1) {
@@ -68,15 +69,18 @@ export const directionColor = (value, digits = 1, neutral = 'var(--color-text-pr
 export function peopleText(thousands, { sign = false } = {}) {
   if (typeof thousands !== 'number' || !Number.isFinite(thousands)) return '—';
   const abs = Math.abs(thousands);
-  const body = abs < 10 ? `${Math.round(abs)}천 명` : `${Number((abs / 10).toFixed(1)).toLocaleString('en-US')}만 명`;
+  // The unit follows the printed number: 9.6 thousand is "1만 명", not "10천 명".
+  const body = Math.round(abs) < 10 ? `${Math.round(abs)}천 명` : `${Number((abs / 10).toFixed(1)).toLocaleString('en-US')}만 명`;
   const prefix = thousands < 0 && Math.round(abs) !== 0 ? '-' : sign && thousands > 0 && Math.round(abs) !== 0 ? '+' : '';
   return `${prefix}${body}`;
 }
 
 /** 억원 as Korean market news prints it, signed by the printed amount: +1,234억, -5,678억, -1.8조, 0억. */
 export function eokText(value) {
-  const abs = Math.abs(value), shown = Math.round(value), sign = shown > 0 ? '+' : shown < 0 ? '-' : '';
-  return abs >= 1e4 ? `${sign}${(abs / 1e4).toFixed(abs >= 1e5 ? 0 : 1)}조` : `${sign}${Math.round(abs).toLocaleString('en-US')}억`;
+  // The sign and the unit both follow the printed size: -0.5 is "-1억" (Math.round(-0.5) is -0 and dropped the sign
+  // beside a printed 1), and 9,999.6 is "1.0조", not "10,000억".
+  const abs = Math.abs(value), whole = Math.round(abs), sign = whole === 0 ? '' : value > 0 ? '+' : '-';
+  return whole >= 1e4 ? `${sign}${(abs / 1e4).toFixed(whole >= 1e5 ? 0 : 1)}조` : `${sign}${whole.toLocaleString('en-US')}억`;
 }
 
 const USD_FORMATS = [];
@@ -109,10 +113,12 @@ export function surprisePct(actual, estimate) {
 export function usdScaleWords(value, digits = 2) {
   const n = readNumber(value);
   if (n == null) return null;
-  const abs = Math.abs(n), sign = n < 0 ? '-' : '';
-  if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(digits)} billion`;
-  if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(digits)} million`;
-  return `${sign}$${(abs / 1e3).toFixed(digits)} thousand`;
+  const abs = Math.abs(n);
+  // The scale follows the printed number ("$1000.00 million" just under a billion), and a printed zero has no sign.
+  const fits = (scale) => abs >= scale || Number((abs / (scale / 1e3)).toFixed(digits)) >= 1000;
+  const [scale, word] = fits(1e9) ? [1e9, 'billion'] : fits(1e6) ? [1e6, 'million'] : [1e3, 'thousand'];
+  const body = (abs / scale).toFixed(digits);
+  return `${n < 0 && Number(body) !== 0 ? '-' : ''}$${body} ${word}`;
 }
 
 // The one mean and standard deviation (ADR-0003). Callers keep their own guards (minimum samples, what an empty input

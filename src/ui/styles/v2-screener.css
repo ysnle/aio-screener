@@ -3,8 +3,7 @@
    7 사후 검증 (5h) · 8 맞춤 조건 (5i) · 9 portfolio (3g) · 10 breakpoints (4a–4c) · 11 dark. No font size below 12px. */
 
 /* ═══ 1. Views: one route, three views on #page-screener[data-scr-view] ═══ */
-#page-screener:not([data-scr-view="validation"]) .scr-view-validation,
-#page-screener:not([data-scr-view="rank"]) .scr-view-rank { display: none; }
+#page-screener:not([data-scr-view="validation"]) .scr-view-validation { display: none; }
 #page-screener .scr-view-panel[hidden], #page-screener #scr-tab-ranking[hidden] { display: none; }
 #page-screener[data-scr-view="validation"] .scr-view-panel { margin: 0 0 16px; }
 

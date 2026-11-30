@@ -418,7 +418,6 @@ body.aio-popover-open #scroll-top-btn { display: none !important; }
 /* v58.80 (first-users bundle 5): touch targets the phone persona measured under 44px — "왜" 24x44, "설명" 21x44, AI
    맞춤/새 대화 28px tall, AI close 27px wide, 필터 닫기 24px wide, 면책 고지 45x14. A coarse pointer gets 44px on both axes. */
 @media (pointer: coarse) {
-  .mg-lesson-more > summary { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   #ai-panel .ai-session-head-btn, #ai-panel .ai-ph-close { min-width: 44px; min-height: 44px; }
 }
 
@@ -426,11 +425,11 @@ body.aio-popover-open #scroll-top-btn { display: none !important; }
    (their ink is at the bottom of the em box) and differed per font; a 7px rotated corner centres on any row. Same
    selectors as the glyph rules, later in the cascade, so word cues (펼치기·접기) with higher specificity keep their text.
    The sx-disclosure and 오늘 folds draw theirs in soft-ui.css and v2-today.css. */
-#page-sentiment details.trend-card > summary .trend-card-tags::after, #glossary-body .lu-gl-head::after, #page-guide .aio-guide-chapter > summary::after, #regime-kr-participation > details > summary::after, .kr-flows-basis > summary::after, details.news-card > summary::after, .leaders-line__dist-fold > summary::after, .page .mg-lesson-more > summary::after, .news-evidence > summary::after, .rl-nav-list > summary::after, #scr-developer-drawer > summary::after {
+#page-sentiment details.trend-card > summary .trend-card-tags::after, #glossary-body .lu-gl-head::after, #page-guide .aio-guide-chapter > summary::after, #regime-kr-participation > details > summary::after, .kr-flows-basis > summary::after, details.news-card > summary::after, .leaders-line__dist-fold > summary::after, .news-evidence > summary::after, .rl-nav-list > summary::after, #scr-developer-drawer > summary::after {
   content: ''; display: inline-block; flex: none; align-self: center; width: 7px; height: 7px; margin-right: 3px;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); font-size: 0;
 }
-#page-sentiment details.trend-card[open] > summary .trend-card-tags::after, #glossary-body .aio-glossary-item[open] > .lu-gl-head::after, #page-guide .aio-guide-chapter[open] > summary::after, #regime-kr-participation > details[open] > summary::after, .kr-flows-basis[open] > summary::after, details.news-card[open] > summary::after, .leaders-line__dist-fold[open] > summary::after, .page .mg-lesson-more[open] > summary::after, .news-evidence[open] > summary::after, .rl-nav-list[open] > summary::after, #scr-developer-drawer[open] > summary::after {
+#page-sentiment details.trend-card[open] > summary .trend-card-tags::after, #glossary-body .aio-glossary-item[open] > .lu-gl-head::after, #page-guide .aio-guide-chapter[open] > summary::after, #regime-kr-participation > details[open] > summary::after, .kr-flows-basis[open] > summary::after, details.news-card[open] > summary::after, .leaders-line__dist-fold[open] > summary::after, .news-evidence[open] > summary::after, .rl-nav-list[open] > summary::after, #scr-developer-drawer[open] > summary::after {
   content: ''; transform: translateY(2px) rotate(-135deg);
 }
 /* v59.70 (screen review #4): 뉴스's three fold cards (시간대별 시황·전체 뉴스·시장 신호) had no marker, the section
@@ -438,8 +437,7 @@ body.aio-popover-open #scroll-top-btn { display: none !important; }
 details.news-card > summary::after { margin-left: auto; height: 7px; background: none; }
 #page-market-news details.news-card > summary:is(.aio-section-hd, .briefing-h2) { align-items: center; }
 #page-market-news details.news-card:not([open]) > summary:is(.aio-section-hd, .briefing-h2) { margin-bottom: 0; }
-.leaders-line__dist-fold > summary::after, .page .mg-lesson-more > summary::after, .news-evidence > summary::after, .rl-nav-list > summary::after,
-#scr-developer-drawer > summary::after { margin-left: 6px; }
+.leaders-line__dist-fold > summary::after, .news-evidence > summary::after, .rl-nav-list > summary::after, #scr-developer-drawer > summary::after { margin-left: 6px; }
 
 /* v59.55 (alignment pass, audit 3): every page-level fold is one card row — card surface, 14px/700 title on the text
    column, drawn chevron at the right. These were bare captions (테마 지도·AI 설비투자), a '펼치기' word box (한국 시장,

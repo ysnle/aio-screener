@@ -171,7 +171,8 @@ export function marketStructureEvents({ fomcDecisions = [], nowMs = Date.now(), 
     push(`fomc-minutes-${minutes}`, etWallClockToMs(minutes, [14, 0]), `FOMC 의사록 (${Number(decision.slice(5, 7))}/${Number(decision.slice(8, 10))} 회의)`, '위원들의 금리 경로 논의 — 다음 결정 기대가 바뀌면 금리·달러가 먼저 움직임');
   }
   const start = new Date(nowMs);
-  for (let offset = 0; offset < 2; offset += 1) {
+  // As many calendar months as the window can touch: a 45-day window opened on the last day of a month reaches a third month.
+  for (let offset = 0; offset < Math.ceil(days / 28) + 1; offset += 1) {
     const y = start.getUTCFullYear() + Math.floor((start.getUTCMonth() + offset) / 12);
     const m = ((start.getUTCMonth() + offset) % 12) + 1;
     const krx = previousKrxBusinessDay(isoDate(y, m, nthWeekday(y, m, 4, 2)));

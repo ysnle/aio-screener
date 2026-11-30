@@ -882,7 +882,6 @@ body {
 .trend-card-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); margin: 0; }
 .trend-card-value { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 .trend-card-change { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.trend-card-note { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; margin: 0; }
 /* P1416: 시장 폭 groups, latest counts and the stocks behind each count */
 .breadth-group-title { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin: 10px 0 -4px; letter-spacing:0; }
 .breadth-drill { border-top: 0.5px solid var(--color-border-muted); padding-top: 8px; }
@@ -1555,7 +1554,6 @@ html { scrollbar-width: thin; scrollbar-color: rgba(var(--ink-rgb),0.12) transpa
 
 /* ── v8 Signal Page Styles ─────────────────────────────────────── */
 /* Scrolling Ticker Bar */
-.sig-ticker-bar{overflow:hidden;background:var(--black-a4);border:0.5px solid var(--color-border);border-radius:var(--radius-md);padding:4px 0;margin-bottom:10px;white-space:nowrap;}
 .stk-item{display:inline-flex;align-items:center;gap:5px;padding:0 18px;border-right:0.5px solid rgba(var(--ink-rgb),0.06);}
 
 /* Risk Monitor Cells */
@@ -2040,12 +2038,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   margin-bottom:8px;
   flex-wrap:wrap;
 }
-#home-operator-note .aio-operator-note-kicker {
-  font-size:12px;
-  font-weight:600;
-  letter-spacing:0;
-  text-transform:none;
-}
 #home-operator-note .aio-operator-note-date {
   font-size:12px;
   color:var(--color-text-secondary);
@@ -2100,9 +2092,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 #home-operator-note .aio-operator-note-card {
   position: relative;
   
-}
-#home-operator-note .aio-operator-note-kicker {
-  letter-spacing: 0;
 }
 #home-operator-note .aio-operator-note-title {
   font-size: 18px;
@@ -2248,8 +2237,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 .principles-eyebrow { color:var(--color-text-primary); font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; }
 .principles-detail-title { margin:8px 0; font-size:28px; line-height:1.25; color:var(--color-text-primary); }
 .principles-detail-title:focus { outline:none; }
-.principles-chapter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.principles-learning-card-title { margin:0 0 5px; color:var(--color-text-primary); font-size:12px; }
 .principles-reference-curriculum { margin:0 0 16px; padding:20px; border:0.5px solid var(--color-border); border-radius:var(--radius-element); background:linear-gradient(135deg,var(--surface-1),var(--surface-2)); }
 .principles-reference-header { max-width:900px; }
 .principles-reference-title { margin:4px 0 8px; color:var(--color-text-primary); font-size:28px; letter-spacing:-.025em; }
@@ -2281,8 +2268,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 .principles-reference-provenance { margin-top:14px; padding-top:12px; border-top:0.5px solid var(--color-border); color:var(--color-text-secondary); }
 .principles-reference-provenance summary { cursor:pointer; color:var(--color-text-secondary); font-size:12px; font-weight:600; }
 .principles-reference-provenance-body p { margin:9px 0 0; color:var(--color-text-secondary); font-size:12px; }
-.integrated-framework-flow-index { color:var(--color-text-primary); font:800 12px/1.2 var(--font-mono,monospace); }
-.integrated-framework-flow-title { color:var(--color-text-primary); font-size:12px; }
 .masters-source-link:focus-visible, .masters-detail-tab:focus-visible, .masters-action-filter:focus-visible, .masters-page-button:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 .knowledge-current-observations { margin-top:18px; padding:14px; border:0.5px solid var(--color-border);  border-radius:var(--radius-element); background:var(--surface-1); }
 .knowledge-current-observations-eyebrow { color:var(--color-text-primary); font-size:12px; font-weight:600; letter-spacing:0; }
@@ -2295,8 +2280,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 .knowledge-current-observation-provenance { margin:6px 0 0; color:var(--color-text-secondary); font-size:12px; line-height:1.45; }
 .knowledge-current-observation-source { display:block; margin-top:6px; overflow-wrap:anywhere; color:var(--color-text-primary); font-size:12px; text-decoration:underline; }
 .knowledge-current-observations-empty { grid-column:1/-1; margin:0; color:var(--color-text-secondary); font-size:12px; }
-.knowledge-lesson-title { margin:0 0 4px; color:var(--color-text-primary); font-size:14px; line-height:1.4; }
-.knowledge-lesson-section-title { margin:0 0 4px; color:var(--color-text-primary); font-size:12px; }
 .knowledge-learning-controls { display:grid; grid-template-columns:minmax(220px,1fr) minmax(280px,2fr) auto; gap:10px; align-items:end; margin:10px 0 14px; padding:11px 12px; border:0.5px solid var(--color-border); border-radius:var(--radius-element); background:var(--surface-1); }
 .knowledge-learning-controls-header { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; }
 .knowledge-learning-controls-title { color:var(--color-text-primary); font-size:12px; }
@@ -2306,7 +2289,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 .knowledge-learning-note-label { display:grid; gap:4px; color:var(--color-text-secondary); font-size:12px; }
 .knowledge-learning-note { min-height:42px; max-height:110px; resize:vertical; padding:7px 9px; border:0.5px solid var(--color-border); border-radius:var(--radius-inner); background:var(--surface-2); color:var(--color-text-primary); font:12px/1.5 var(--font-sans, sans-serif); }
 .knowledge-learning-note:focus, .knowledge-learning-bookmark:focus-visible, .knowledge-learning-note-save:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
-.knowledge-professional-bridge-title { display:block; margin-bottom:4px; color:var(--color-text-primary); font-size:14px; }
 .principles-exploration-copy { margin:0 0 10px; color:var(--color-text-secondary); font-size:12px; line-height:1.6; }
 .principles-edge-label { fill:var(--color-text-primary); font-size:12px; font-weight:600; paint-order:stroke; stroke:var(--surface-1); stroke-width:.8px; stroke-linejoin:round; pointer-events:none; }
 .principles-route-button { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:6px 10px; color:var(--color-text-primary); font-weight:600; }
@@ -2391,7 +2373,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 /* Atlas / taxonomy / foundations design-only reference shell */
 .atlas-route-button { border:0.5px solid var(--color-border); border-radius:var(--radius-inner); background:var(--surface-2); color:var(--color-text-secondary); cursor:pointer; }
 .atlas-card-id { display:block; color:var(--color-text-secondary); font-size:12px; letter-spacing:0; text-transform:none; }
-.atlas-node-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .atlas-domain-brief { margin:0; padding:18px; border:0.5px solid var(--color-border); border-radius:var(--radius-element); background:var(--surface-1); }
 .atlas-domain-brief .atlas-card-copy { margin:5px 0 0; font-size:14px; line-height:1.7; }
 .atlas-domain-detail-lede, .atlas-domain-brief-observation { margin:7px 0 16px; color:var(--color-text-secondary); font-size:14px; line-height:1.85; word-break:keep-all; }
@@ -2405,8 +2386,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 .atlas-taxonomy-relations { color:var(--color-text-secondary); }
 .atlas-module-source-details { margin-top:8px; padding-top:7px; border-top:0.5px solid var(--color-border); }
 .atlas-module-source-summary { color:var(--color-text-secondary); font-size:12px; font-weight:600; cursor:pointer; }
-
-.atlas-card-title { margin:8px 0 5px; color:var(--color-text-primary); font-size:14px; line-height:1.35; }
 .atlas-card-copy { margin:0; color:var(--color-text-secondary); font-size:14px; line-height:1.7; }
 .atlas-chip { padding:3px 6px; border:0.5px solid var(--color-border); border-radius:var(--radius-full); color:var(--color-text-secondary); font-size:12px; }
 .atlas-governance-note { margin-top:12px; padding:12px;  background:var(--gold-3); color:var(--color-text-secondary); font-size:12px; line-height:1.6; }

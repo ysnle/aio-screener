@@ -54,8 +54,10 @@ function auditRequiredFields(row, requiredFields = []) {
 
 function nullResult(node, row, definition) {
   const policy = node?.nullPolicy || definition.nullPolicy || 'unknown';
-  if (policy === 'pass') return { state: 'pass', reason: null };
-  if (policy === 'reject') return { state: 'fail', reason: `${node?.field || 'field'}:missing` };
+  // `missing` marks a verdict the null policy decided: NOT does not turn it over (a row with no value does not pass
+  // "NOT price above 1000" under 'reject', and is not turned away under 'pass').
+  if (policy === 'pass') return { state: 'pass', reason: null, missing: true };
+  if (policy === 'reject') return { state: 'fail', reason: `${node?.field || 'field'}:missing`, missing: true };
   return { state: 'unknown', reason: `${node?.field || 'field'}:missing` };
 }
 
@@ -77,6 +79,7 @@ function evaluateNode(node, row, definition, trace = null, negated = false) {
   }
   if (node.type === 'not') {
     const result = evaluateNode(node.child, row, definition, trace, !negated);
+    if (result.missing) return result;
     return result.state === 'pass' ? { state: 'fail', reason: 'not:matched' } : result.state === 'fail' ? { state: 'pass', reason: null } : result;
   }
   const result = evaluateLeaf(node, row, definition);

@@ -64,7 +64,8 @@ const GROUPED = new Map();
 const grouped = (value, digits) => {
   let format = GROUPED.get(digits);
   if (!format) GROUPED.set(digits, format = new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }));
-  return format.format(value);
+  // A value that rounds to zero prints without a sign ("-0.00%" for a yield of -0.004).
+  return format.format(Number(value.toFixed(digits)) === 0 ? 0 : value);
 };
 const UNITS = Object.freeze({
   pct: { digits: 1, text: (value, digits) => signedText(value, digits, '%') },
@@ -80,7 +81,7 @@ const UNITS = Object.freeze({
   usdChange: { digits: 0, text: (value) => { const body = usdKoreanText(value); return `${value > 0 && body !== '0달러' ? '+' : ''}${body}`; } },
   eok: { digits: 0, text: eokText },
   perShare: { digits: 2, text: (value, digits) => usdPerShareText(value, digits) },
-  ratio: { digits: 2, text: (value, digits) => value.toFixed(digits) },
+  ratio: { digits: 2, text: (value, digits) => (Number(value.toFixed(digits)) === 0 ? 0 : value).toFixed(digits) },
   pp: { digits: 1, text: (value, digits) => `${Math.abs(value).toFixed(digits)}%p` },
   years: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}년` },
   months: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}개월` }
@@ -134,7 +135,9 @@ export const thresholdText = (claimed) => figureText({ unit: claimed.figures[0].
  */
 export function digitsApart(value, line, digits) {
   let places = digits;
-  while (places < digits + 2 && Number.isFinite(value) && value !== line && Number(value.toFixed(places)) === line) places += 1;
+  // Rounding must not carry the printed number onto the line or past it: 0.55 under a line of 0.6 printed "1" at 0 digits.
+  const crosses = (at) => { const printed = Number(value.toFixed(at)); return value < line ? printed >= line : printed <= line; };
+  while (places < digits + 2 && Number.isFinite(value) && Number.isFinite(line) && value !== line && crosses(places)) places += 1;
   return places;
 }
 

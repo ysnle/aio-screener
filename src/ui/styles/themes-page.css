@@ -34,7 +34,6 @@
 .page .thp-perf-bar--up { background: var(--color-data-up); border-radius: 0 var(--radius-inner) var(--radius-inner) 0; }
 .page .thp-perf-bar--down { background: var(--color-data-down); border-radius: var(--radius-inner) 0 0 var(--radius-inner); }
 /* v59.70: the 고점 근처 metric is a 0-100% share, one-sided from the left (no zero line, no direction colour). */
-.page .thp-perf-bar--share { background: var(--color-text-secondary); border-radius: 0 var(--radius-inner) var(--radius-inner) 0; }
 .page .thp-perf-value { width: 62px; text-align: right; font-size: var(--fs-base); font-weight: 600; font-family: var(--font-mono); flex-shrink: 0; }
 .page .thp-perf-badge { width: 68px; padding-left: 6px; white-space: nowrap; flex-shrink: 0; font-size: var(--fs-sm); }
 

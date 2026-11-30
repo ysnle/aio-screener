@@ -4046,25 +4046,6 @@ window._aioStaleDays = function(baseDate, nowTs) {
   } catch(_e) { return null; }
 };
 
-// 단일 포맷터: {days, text, color}. "오늘 갱신" / "N일 경과"(+경고 접미사) 표준.
-window._aioStaleDaysLabel = function(baseDate, opts) {
-  opts = opts || {};
-  var days = window._aioStaleDays(baseDate, opts.nowTs);
-  if (days == null) return { days: null, text: (opts.fallback || '—'), color: 'var(--color-text-secondary)' };
-  var warnDays = (opts.warnDays != null) ? opts.warnDays : 14;
-  var staleDays = (opts.staleDays != null) ? opts.staleDays : 30;
-  var text, color;
-  if (days <= 0) {
-    text = '오늘 갱신';
-    color = 'var(--color-text-success)';
-  } else {
-    var suffix = days > staleDays ? ' ' : days > warnDays ? ' (확인 필요)' : '';
-    text = days + '일 경과' + suffix;
-    color = days > staleDays ? 'var(--color-text-error)' : days > warnDays ? 'var(--color-text-warning)' : 'var(--color-text-secondary)';
-  }
-  return { days: days, text: text, color: color };
-};
-
 // ─────────────────────────────────────────────────────────────────
 // M4 근본 수정: MACRO_CALENDAR — 거시지표 발표 일정 + 자동 stale
 // NFP/CPI/PCE/ISM 등 발표일 기반 nextReleaseDate. 발표 후 자동 stale.
@@ -5205,7 +5186,6 @@ async function _retryAllFailedApis() {
 // envelope marker so legacy values can be decrypted once and re-encrypted.
 const AIO_VAULT_KDF_VERSION = 2;
 const AIO_VAULT_KDF_ITERATIONS = 310000;
-const AIO_VAULT_LEGACY_KDF_ITERATIONS = 100000;
 const AIO_VAULT_V2_MAGIC = [0x41, 0x49, 0x4f, AIO_VAULT_KDF_VERSION];
 // Authentication and personal-data coverage are independent of provider credentials.
 const _AIO_PORTFOLIO_VAULT_KEYS = ['aio_portfolio_data', 'aio_portfolio_ledger', 'aio_portfolio_fx_legs', 'aio_portfolio_trades'];

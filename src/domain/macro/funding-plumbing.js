@@ -106,7 +106,9 @@ export function fundingCalendar(nowMs, { days = CALENDAR_DAYS } = {}) {
   const year = Number(today.slice(0, 4));
   const quarterEnds = [year, year + 1].flatMap((y) => QUARTER_END_MONTHS.map((m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)))
     .filter((date) => date >= today && date <= until).map((date) => ({ id: `quarter-end-${date}`, kind: 'quarter-end', date, label: '분기말' }));
-  const expiries = marketStructureEvents({ nowMs, days }).filter((event) => event.id.startsWith('us-expiry-'))
+  // One more day than the date window: the window below is whole dates, the schedule's is an instant, and an expiry at
+  // 16:00 New York on the last date falls after `nowMs + days` when the call is made earlier in the day.
+  const expiries = marketStructureEvents({ nowMs, days: days + 1 }).filter((event) => event.id.startsWith('us-expiry-'))
     .map((event) => ({ id: event.id, kind: 'expiry', date: event.id.slice('us-expiry-'.length), label: event.label }))
     .filter((row) => row.date >= today && row.date <= until);
   return [...quarterEnds, ...expiries].sort((a, b) => a.date.localeCompare(b.date));

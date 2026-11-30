@@ -7,7 +7,6 @@ import { FRESHNESS_POLICY } from '../shared/freshness-policy.js';
 export const PORTFOLIO_SURFACE_MODEL_VERSION = 'portfolio-surface.v3';
 
 export const PORTFOLIO_READ_STATES = Object.freeze(['loading', 'locked', 'ready', 'failed']);
-export const PORTFOLIO_VALUATION_STATES = Object.freeze(['empty', 'cash-only', 'complete', 'partial', 'unavailable']);
 
 function firstFinite(...values) {
   for (const value of values) {

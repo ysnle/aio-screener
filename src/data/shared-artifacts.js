@@ -49,7 +49,7 @@ export function refreshSharedArtifact(root, { key, url, schemas, maxAgeMs = 60 *
     accept: (payload) => {
       if (!schemas.includes(payload?.schemaVersion)) throw new Error('schema');
       const previous = root[key];
-      if (previous?.generatedAt && payload.generatedAt && String(payload.generatedAt) < String(previous.generatedAt)) throw new Error('older copy');
+      if (previous?.generatedAt && payload.generatedAt && Date.parse(payload.generatedAt) < Date.parse(previous.generatedAt)) throw new Error('older copy');
       const changed = !previous || (payload.generatedAt || null) !== (previous.generatedAt || null);
       root[key] = payload;
       entry.generation = generation;
