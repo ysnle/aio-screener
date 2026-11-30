@@ -136,7 +136,7 @@ import { VERTICAL_SLICE_CONTRACTS, auditVerticalSliceContracts, getVerticalSlice
 import { PAGE_DATA_TIMELINE_CONTRACTS, auditPageDataTimelines, evaluatePageDataTimeline } from '../data/contracts/page-timeline.js';
 import { CAPABILITY_MANIFEST_VERSION, getCapability, getCapabilityManifest, auditCapabilityClaims } from '../domain/content/capability-manifest.js';
 import { classifyAIConduct, buildScopedConductFallback, getAIConductPolicy } from '../ai/policy/conduct.js';
-import { coalesceMicrotask, createDeferredTaskQueue } from '../platform/lifecycle.js';
+import { coalesceMicrotask, createDeferredTaskQueue, yieldToMain } from '../platform/lifecycle.js';
 import { renderPageSources } from '../ui/components/page-sources.js';
 import { syncHomeQuoteRow } from '../ui/components/home-kpi-trend.js';
 import { SUPPLIED_MATERIAL_CLAIM_IDS } from '../domain/research/reference-index.js';
@@ -803,17 +803,26 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     const stopSentiment = legacy.on('aio:sentimentUpdated', syncSentimentProjection);
     const stopNews = legacy.on('aio:newsUpdated', syncNews.sync);
     const stopNewsRefresh = compatibilityEvents.on('aio:refresh:done', syncNews.sync);
+    // data.json arrived. The verdict projections run at once; each larger pass then starts in a task of its own.
+    // They used to run back to back in one microtask chain, which undid the staging above the moment data.json
+    // landed: one task of about a second on a desktop and several on a phone, with no input or paint in between.
+    const serverArtifactSyncs = [
+      () => syncNews.sync(),
+      () => syncThemes.sync(),
+      () => syncEntityForConsumers(),
+      () => syncPortfolio.sync(),
+      () => syncScreenerAfterCriticalData(),
+      () => loadFreshnessLedgers(root) // The producer ledgers behind every freshness badge
+    ];
     const syncServerArtifactConsumers = coalesceMicrotask(async () => {
-      await Promise.allSettled([
-        Promise.resolve().then(() => syncSentimentProjection()),
-        Promise.resolve().then(() => syncNews.sync()),
-        Promise.resolve().then(() => syncThemes.sync()),
-        Promise.resolve().then(() => syncEntityForConsumers()),
-        Promise.resolve().then(() => syncPortfolio.sync()),
-        Promise.resolve().then(() => syncScreenerAfterCriticalData()),
-        Promise.resolve().then(() => syncAnalysis.sync()),
-        Promise.resolve().then(() => loadFreshnessLedgers(root)) // The producer ledgers behind every freshness badge
-      ]);
+      const settle = (run) => { try { return Promise.resolve(run()).catch(() => {}); } catch (_) { return Promise.resolve(); } };
+      const pending = [settle(() => syncSentimentProjection()), settle(() => syncAnalysis.sync())];
+      for (const run of serverArtifactSyncs) {
+        await yieldToMain();
+        if (disposed) return;
+        pending.push(settle(run));
+      }
+      await Promise.all(pending);
       if (!disposed) emitDataTimelineUpdated('server-data');
     }, { isActive: () => !disposed });
     const stopServerMarketData = legacy.on('aio:serverDataLoaded', syncServerArtifactConsumers);

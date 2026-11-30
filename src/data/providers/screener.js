@@ -12,6 +12,7 @@ import { finiteNumber as finite } from '../../domain/shared/number.js';
 import { SIC_SECTOR_SOURCE, sectorFromSic } from '../../domain/fundamental/sic-sector.js';
 import { EXTENDED_SHARD_URL, RANKING_CONTRACTS, expandScreenerArtifact, expandShardRows, isValidShard, normalizeUniverseScope, rowMembership, shardIdentityRows } from '../screener-extended.js';
 import { artifactUrl } from '../artifact-registry.js';
+import { yieldToMain } from '../../platform/lifecycle.js';
 
 // P1173 (17 작업 단위 4 / O07): this consumer declares which input set it can combine. The three
 // artifacts may be refreshed on their own cadence, so equal generation dates are not required; what is
@@ -252,9 +253,7 @@ export function createScreenerProvider({
   allowExtendedFetch = () => true,
   readLiveData = () => ({}),
   clock = { now: () => Date.now(), iso: () => new Date().toISOString() },
-  yieldImpl = () => typeof globalThis.scheduler?.yield === 'function'
-    ? globalThis.scheduler.yield()
-    : new Promise(resolve => setTimeout(resolve, 0))
+  yieldImpl = yieldToMain
 } = {}) {
   if (!httpClient || typeof httpClient.requestJson !== 'function') throw new Error('SCREENER_HTTP_CLIENT_INVALID');
   const ARTIFACT_STALE_AFTER_DAYS = 2;

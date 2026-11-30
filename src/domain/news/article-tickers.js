@@ -3,7 +3,7 @@
 // shell's data (js/aio-data.js KNOWN_TICKERS and KR_TICKER_MAP), handed in by src/app/compatibility-globals.js, which
 // installs the legacy name extractTickers. A question's tickers are a different reading: src/ai/entity/chat-tickers.js.
 
-import { issuerNameMentioned } from './stories.js';
+import { issuerNameMentioned, issuerNeedle, issuerPrefilterText } from './stories.js';
 import { escapeRegExp as escape } from '../shared/regexp.js';
 
 // Symbols that are English words ('ARM', 'KEYS') count only as $TICKER or (TICKER).
@@ -69,9 +69,21 @@ export function articleTickers(item, { knownTickers = new Set(), nameMap = {} } 
   // A name counts by the news issuer rule (stories.js issuerNameMentioned): a whole word, with a Korean particle or
   // without ('Artificial Intelligence' is not INTC, '모델' not DELL, '애플라이드' not AAPL).
   const lowerText = text.toLowerCase();
-  for (const [name, symbol] of Object.entries(nameMap)) {
+  const prefilterText = issuerPrefilterText(text);
+  for (const { name, symbol, needle } of nameTable(nameMap)) {
     if (found.size >= 5) break;
-    if ((name.length > 2 || /[^a-z0-9]/i.test(name)) && issuerNameMentioned(text, name, symbol) && !isAttribution(lowerText, name.toLowerCase())) found.add(symbol);
+    if ((needle === null || prefilterText.includes(needle)) && issuerNameMentioned(text, name, symbol) && !isAttribution(lowerText, name.toLowerCase())) found.add(symbol);
   }
   return [...found];
+}
+// The name map's usable names with their prefilter needles, read once per map object (the shell publishes it once):
+// each article used to list every entry again and normalise each name before a substring test could reject it.
+const nameTables = new WeakMap();
+function nameTable(nameMap) {
+  let table = nameTables.get(nameMap);
+  if (!table) {
+    table = Object.entries(nameMap).filter(([name]) => name.length > 2 || /[^a-z0-9]/i.test(name)).map(([name, symbol]) => ({ name, symbol, needle: issuerNeedle(name) }));
+    nameTables.set(nameMap, table);
+  }
+  return table;
 }

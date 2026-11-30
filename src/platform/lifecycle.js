@@ -64,6 +64,11 @@ export function createDeferredTaskQueue({
   });
 }
 
+/** Ends the current task so input and paint can run before the rest: scheduler.yield where it exists, else a timer. */
+export const yieldToMain = () => (typeof globalThis.scheduler?.yield === 'function'
+  ? globalThis.scheduler.yield()
+  : new Promise((resolve) => setTimeout(resolve, 0)));
+
 export function coalesceMicrotask(fn, {
   isActive = () => true,
   queueMicrotaskImpl = globalThis.queueMicrotask?.bind(globalThis)

@@ -217,8 +217,43 @@ function analystFirmOnly(text, symbol, entry) {
 const koreanAlts = (entry) => (Array.isArray(entry?.alt) ? entry.alt : []).map(value).filter((name) => /[가-힣]/.test(name) && name.length > 2);
 const issuerNames = (entry) => [entry?.en, entry?.kr, ...koreanAlts(entry)].filter((name) => name && !/^[A-Z0-9.^=-]{1,5}$/.test(name));
 
+// The registry's names, read once per registry object (it is a static table): every article used to rebuild each
+// entry's name list and normalise each name before the substring test could reject it. `needle` null = no exact
+// prefilter for that name (the full matcher decides).
+/** The exact substring test that must pass before issuerNameMentioned(text, name) can be true: `needle` is in
+ *  issuerPrefilterText(text). null = no exact prefilter for this name. For callers that test one text against a table. */
+export function issuerNeedle(rawName) {
+  const clean = apostrophes(value(rawName));
+  return clean && clean.toLowerCase() !== 'target' && PREFILTER_SAFE_NAME.test(clean) ? foldedText(clean) : null;
+}
+export const issuerPrefilterText = (rawText) => foldedText(apostrophes(rawText));
+const issuerIndexCache = new WeakMap();
+function issuerIndex(entries) {
+  let index = issuerIndexCache.get(entries);
+  if (!index) {
+    index = Object.entries(entries).map(([symbol, entry]) => ({ symbol, names: issuerNames(entry).map((name) => ({ name, needle: issuerNeedle(name) })) }));
+    issuerIndexCache.set(entries, index);
+  }
+  return index;
+}
+// One answer per article object while its text, the candidates and the registry are the same: every surface model
+// (오늘, 뉴스, 브리핑) and every rebuild asks about the same rows.
+const issuerResultCache = new WeakMap();
+
 export function resolveNewsIssuers(row, candidates = [], entries = {}) {
   const text = `${value(row?.title || row?.headline)} ${value(row?.desc || row?.summary)}`;
+  const cacheable = row && typeof row === 'object' && entries && typeof entries === 'object';
+  const requestKey = cacheable ? (Array.isArray(candidates) ? candidates.join('\u0000') : '') : '';
+  if (cacheable) {
+    const hit = issuerResultCache.get(row);
+    if (hit && hit.entries === entries && hit.text === text && hit.requestKey === requestKey) return hit.result.slice();
+  }
+  const result = resolveIssuers(text, candidates, entries);
+  if (cacheable) issuerResultCache.set(row, { entries, text, requestKey, result: result.slice() });
+  return result;
+}
+
+function resolveIssuers(text, candidates, entries) {
   // Same pattern, compiled once per symbol; "$sym"/"(sym)" must appear (ASCII case-insensitive) first.
   const folded = foldedText(text);
   const explicit = (symbol) => {
@@ -244,8 +279,10 @@ export function resolveNewsIssuers(row, candidates = [], entries = {}) {
     }
   }
   // Explicit known symbols and exact canonical company names are useful without an AI cache.
-  for (const [symbol, entry] of Object.entries(entries)) {
-    if (explicit(symbol) || issuerNames(entry).some((name) => mentions(text, name, symbol))) result.add(symbol);
+  const foldedPlain = issuerPrefilterText(text);
+  for (const { symbol, names } of issuerIndex(entries)) {
+    if (result.has(symbol)) continue;
+    if (explicit(symbol) || names.some(({ name, needle }) => (needle === null || foldedPlain.includes(needle)) && mentions(text, name, symbol))) result.add(symbol);
   }
   for (const symbol of [...result]) if (analystFirmOnly(text, symbol, entries[symbol])) result.delete(symbol);
   return [...result];

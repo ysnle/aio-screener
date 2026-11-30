@@ -143,12 +143,19 @@ export function markTerms(page, glossary, documentRef = page?.ownerDocument) {
       // A flex or grid parent turns each text run into its own box, so a mark there is a small standalone target,
       // not a word in a sentence (the 근거 line of 테마와 섹터 read 'ETF' as an 18 px button).
       const view = parent.ownerDocument?.defaultView;
-      const display = typeof view?.getComputedStyle === 'function' ? view.getComputedStyle(parent).display : '';
-      info = { prose: !parent.closest(SKIP) && !!parent.closest(PROSE) && !/flex|grid/.test(display), length: null, laidOut: null };
+      const candidate = !parent.closest(SKIP) && !!parent.closest(PROSE);
+      const display = candidate && typeof view?.getComputedStyle === 'function' ? view.getComputedStyle(parent).display : '';
+      info = { prose: candidate && !/flex|grid/.test(display), length: null, laidOut: null };
       parents.set(parent, info);
     }
     return info;
   };
+  // Every style and layout read happens here, before the first mark is inserted: read lazily inside the loop below,
+  // each read followed a DOM write and forced a fresh layout per term.
+  for (const node of nodes) {
+    const info = node.parentElement ? parentInfo(node.parentElement) : null;
+    if (info?.prose && info.laidOut == null) info.laidOut = !!node.parentElement.getClientRects().length;
+  }
   // A sentence, not a short label span ('VIX 18.2'): only then is a small inline target exempt (WCAG 2.5.8).
   const accepts = (node, text, pattern) => {
     const parent = node.parentElement;

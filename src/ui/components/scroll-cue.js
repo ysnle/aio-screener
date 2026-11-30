@@ -44,6 +44,9 @@ export function attachScrollCue(scroll, { frame = scroll, root = scroll?.ownerDo
     },
   };
   scroll._aioScrollCue = cue;
-  update();
+  // A ResizeObserver reports each newly observed box once, after layout, so the first classes come from that callback.
+  // Reading scrollWidth here instead forced a full layout per scroll box in the middle of boot (boxes are attached
+  // one after another, each read following the previous box's class write).
+  if (!observer) update();
   return cue;
 }

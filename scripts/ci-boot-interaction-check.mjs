@@ -167,6 +167,99 @@ async function verifyTapsBeforeModuleBoot(browserInstance) {
   }
 }
 
+// Installed before any page script on every measured profile: the user boot flag, a resource buffer large enough for
+// the bundle, long tasks, and long animation frames with their script attribution (which file and which callback
+// owned the blocked frame; a longtask entry says only that the main thread was busy).
+function bootObserversInit() {
+  // The boot a user gets: automated browsers otherwise load the AI panel at once (src/app/chat-loader.js).
+  window.__aioUserBoot = true;
+  performance.setResourceTimingBufferSize(2000);
+  window.__aioBootLongTasks = [];
+  new PerformanceObserver((list) => {
+    list.getEntries().forEach((entry) => window.__aioBootLongTasks.push({ start: entry.startTime, duration: entry.duration }));
+  }).observe({ type: 'longtask', buffered: true });
+  window.__aioBootLongFrames = [];
+  try {
+    const fileOf = (url) => { try { const parsed = new URL(url, location.href); return parsed.origin === location.origin ? parsed.pathname.replace(/^\//, '') : parsed.host + parsed.pathname; } catch { return String(url || ''); } };
+    new PerformanceObserver((list) => {
+      list.getEntries().forEach((entry) => window.__aioBootLongFrames.push({
+        startTime: Math.round(entry.startTime),
+        duration: Math.round(entry.duration),
+        blockingDuration: Math.round(entry.blockingDuration || 0),
+        // A boot frame can hold 60 short callbacks; the 8 longest name the owner.
+        scriptCount: (entry.scripts || []).length,
+        scripts: [...(entry.scripts || [])].sort((a, b) => b.duration - a.duration).slice(0, 8).map((script) => ({ sourceURL: fileOf(script.sourceURL), invoker: script.invoker || '', invokerType: script.invokerType || '', duration: Math.round(script.duration) }))
+      }));
+    }).observe({ type: 'long-animation-frame', buffered: true });
+  } catch { window.__aioBootLongFrames = null; }
+}
+
+// Read in the page after the observation window: long frames that started in it (top 8 by duration) and the
+// same-origin JSON and CSS fetches with their sizes and timings.
+function readBootAttribution(windowMs) {
+  const frames = window.__aioBootLongFrames;
+  const inWindow = Array.isArray(frames) ? frames.filter((frame) => frame.startTime <= windowMs) : [];
+  const local = performance.getEntriesByType('resource').filter((entry) => entry.name.startsWith(location.origin));
+  const row = (entry) => ({ name: new URL(entry.name).pathname.replace(/^\//, ''), decodedBodySize: entry.decodedBodySize || 0, transferSize: entry.transferSize || 0, startTime: Math.round(entry.startTime), responseEnd: Math.round(entry.responseEnd) });
+  return {
+    longFramesSupported: Array.isArray(frames),
+    longFrameCount: inWindow.length,
+    longFrameTotalMs: inWindow.reduce((sum, frame) => sum + frame.duration, 0),
+    longFrameBlockingMs: inWindow.reduce((sum, frame) => sum + frame.blockingDuration, 0),
+    longFrameWindowMs: windowMs,
+    topLongFrames: [...inWindow].sort((a, b) => b.duration - a.duration).slice(0, 8),
+    jsonResources: local.filter((entry) => /\.json(?:[?#]|$)/.test(entry.name)).map(row),
+    cssResources: local.filter((entry) => entry.initiatorType === 'css' || /\.css(?:[?#]|$)/.test(entry.name)).map(row)
+  };
+}
+
+// Bundle chunk names are content hashes; name the first source inputs so a long frame reads as source files.
+const withInputs = (frames) => frames.map((frame) => ({ ...frame, scripts: frame.scripts.map((script) => (chunkInputs[script.sourceURL] ? { ...script, inputs: chunkInputs[script.sourceURL].slice(0, 4) } : script)) }));
+
+// Report-only phone profile: 390x844 at DPR 3 with touch and a mobile Chrome UA (the repo's other phone gates set
+// isMobile + hasTouch), CPU throttled 4x over CDP. Throttled work stretches past the desktop 2 s window, so long tasks
+// and long frames are counted over 6 s here. It never adds to the gate's failures.
+const PHONE_WINDOW_MS = 6000;
+const PHONE_CPU_RATE = 4;
+const PHONE_USER_AGENT = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+async function measurePhoneProfile(browserInstance) {
+  const context = await browserInstance.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: PHONE_USER_AGENT });
+  try {
+    const phone = await context.newPage();
+    const cdp = await context.newCDPSession(phone);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: PHONE_CPU_RATE });
+    await phone.addInitScript(bootObserversInit);
+    await phone.route('**/*', (route) => (route.request().url().startsWith(`http://127.0.0.1:${port}/`) ? route.continue() : route.abort()));
+    await phone.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await phone.evaluate(() => new Promise((resolvePaint) => { requestAnimationFrame(() => requestAnimationFrame(resolvePaint)); }));
+    await phone.waitForFunction(() => document.getElementById('home-daily-loop')?.dataset.aioDailyLoopRenderer === 'native', null, { timeout: 30000 }).catch(() => {});
+    const switchStart = Date.now();
+    await phone.evaluate(() => window.showPage('signal'));
+    const routeMs = Date.now() - switchStart;
+    await phone.waitForTimeout(MEASURE_WINDOW_MS);
+    const metrics = await phone.evaluate((windowMs) => {
+      const nav = performance.getEntriesByType('navigation')[0] || {};
+      const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+      const tasks = (window.__aioBootLongTasks || []).filter((task) => task.start <= windowMs);
+      return {
+        fcpMs: fcp ? Math.round(fcp.startTime) : null,
+        dclMs: Math.round(nav.domContentLoadedEventEnd || 0),
+        loadMs: Math.round(nav.loadEventEnd || 0),
+        maxLongTaskMs: Math.round(Math.max(0, ...tasks.map((task) => task.duration))),
+        totalLongTaskMs: Math.round(tasks.reduce((sum, task) => sum + task.duration, 0)),
+        longTaskCount: tasks.length,
+        longTaskObservationWindowMs: windowMs,
+        activePage: document.querySelector('.page.active')?.id || ''
+      };
+    }, PHONE_WINDOW_MS);
+    const attribution = await phone.evaluate(readBootAttribution, PHONE_WINDOW_MS);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+    return { policy: 'report-only', viewport: '390x844', deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: PHONE_USER_AGENT, cpuThrottlingRate: PHONE_CPU_RATE, ...metrics, routeMs, ...attribution, topLongFrames: withInputs(attribution.topLongFrames) };
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
 // Shared lifecycle — resolves only on the server ready line; the server is closed even if launch throws.
 const server = await startLocalServer(port, { label: 'boot-interaction/server', env: stageDir ? { AIO_SERVE_ROOT: join(stageDir, 'pages') } : {} });
 let browser;
@@ -190,15 +283,7 @@ try {
       if (isQuote) initialQuoteRequests.push(url);
     }
   });
-  await page.addInitScript(() => {
-    // The boot a user gets: automated browsers otherwise load the AI panel at once (src/app/chat-loader.js).
-    window.__aioUserBoot = true;
-    performance.setResourceTimingBufferSize(2000);
-    window.__aioBootLongTasks = [];
-    new PerformanceObserver((list) => {
-      list.getEntries().forEach((entry) => window.__aioBootLongTasks.push({ start: entry.startTime, duration: entry.duration }));
-    }).observe({ type: 'longtask', buffered: true });
-  });
+  await page.addInitScript(bootObserversInit);
   await page.route('**/*', (route) => {
     const url = route.request().url();
     if (url.startsWith(`http://127.0.0.1:${port}/`)) return route.continue();
@@ -259,6 +344,9 @@ try {
       })()
     };
   }, BOOT_OBSERVATION_WINDOW_MS);
+  // Which script owned each long frame in the gate's window, and the JSON/CSS the boot fetched (added fields only).
+  const attribution = await page.evaluate(readBootAttribution, BOOT_OBSERVATION_WINDOW_MS);
+  Object.assign(result, attribution, { topLongFrames: withInputs(attribution.topLongFrames) });
   // Where the bytes went: the ESM boot set, the classic boot scripts, the AI panel files and everything else (lazy).
   const files = result.scriptFiles.map((entry) => ({ ...entry, path: pathOf(entry.url) }));
   delete result.scriptFiles;
@@ -342,6 +430,8 @@ try {
   if (result.totalLongTaskMs > targets.totalLongTaskMs) targetFailures.push(`total long task ${result.totalLongTaskMs} > ${targets.totalLongTaskMs}`);
   result.decodedJsMb = Math.round(result.decodedJsBytes / 10485.76) / 100;
   if (Number.isFinite(targets.decodedJsMbMax) && result.decodedJsMb > targets.decodedJsMbMax) targetFailures.push(`decoded same-origin JS ${result.decodedJsMb}MB > ${targets.decodedJsMbMax}MB`);
+  // Report-only: a phone failure or miss is recorded, never added to failures or targetFailures.
+  const phoneProfile = await measurePhoneProfile(browser).catch((error) => ({ policy: 'report-only', error: error.message }));
   const statusLines = git(['status', '--short']) || '';
   evidence = {
     schemaVersion: 'aio-boot-performance-evidence.v1',
@@ -357,10 +447,15 @@ try {
     // prints a TARGET_MISS line beside the PASS so a green run is never read as "performance target met".
     targetPolicy: 'report-not-blocking',
     targetFailures,
-    metrics: result
+    metrics: result,
+    phoneProfile
   };
   writeFileSync(resolve(root, '_artifacts', 'boot-interaction-report.json'), `${JSON.stringify(evidence, null, 2)}\n`);
   console.log(JSON.stringify(evidence, null, 2));
+  const frameLine = (frames) => (frames || []).slice(0, 3).map((frame) => `${frame.duration}ms@${frame.startTime} ${[...new Set(frame.scripts.map((script) => script.sourceURL || script.invokerType))].join('+') || 'no-script'}`).join(', ');
+  console.error(phoneProfile.error
+    ? `[boot] phone(${PHONE_CPU_RATE}x CPU) report-only: not measured (${phoneProfile.error})`
+    : `[boot] phone(${PHONE_CPU_RATE}x CPU) report-only: FCP ${phoneProfile.fcpMs}ms, DCL ${phoneProfile.dclMs}ms, route ${phoneProfile.routeMs}ms, long tasks in ${PHONE_WINDOW_MS}ms max ${phoneProfile.maxLongTaskMs}/total ${phoneProfile.totalLongTaskMs}/count ${phoneProfile.longTaskCount}, long frames ${phoneProfile.longFrameCount} (blocking ${phoneProfile.longFrameBlockingMs}ms); top ${frameLine(phoneProfile.topLongFrames)}`);
   if (targetFailures.length) console.error(`[boot] TARGET_MISS (reported, not blocking): ${targetFailures.join('; ')}`);
   if (failures.length) throw new Error(`boot interaction gate failed: ${failures.join('; ')}`);
 } finally {

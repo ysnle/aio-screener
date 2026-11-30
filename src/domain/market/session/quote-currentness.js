@@ -15,8 +15,10 @@ export const US_CORE_SYMBOLS = Object.freeze(['^GSPC', '^IXIC', '^DJI', '^VIX', 
 const LIVE_MAX_MS = 20 * 60000;
 const DELAYED_MAX_MS = 90 * 60000;
 
+let KST_PARTS_FORMAT = null; // built once: constructing a formatter per quote label costs more than formatting with it
 function kstParts(ms) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
+  KST_PARTS_FORMAT ||= new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const p = Object.fromEntries(KST_PARTS_FORMAT.formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
   return { md: `${Number(p.month)}/${Number(p.day)}`, hm: `${p.hour}:${p.minute}` };
 }
 

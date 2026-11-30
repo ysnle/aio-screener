@@ -1,4 +1,5 @@
 import { normalizeScreener } from '../normalize/screener.js';
+import { yieldToMain } from '../../platform/lifecycle.js';
 import { deriveScreenerSetupProfile } from '../../domain/screener/setup-profile.js';
 import { calculationRow, createScreenDefinition, stableHash } from '../contracts/screener.js';
 import { runScreen, summarizeScreenReadiness, SCREEN_ENGINE_VERSION } from '../../domain/screener/screen-engine.js';
@@ -17,9 +18,7 @@ const SCREENER_REFERENCE_FRAMEWORK_IDS = Object.freeze([
   ])
 ]);
 
-export function createScreenerOrchestrator({ provider, commands, getState = () => ({}), ranker = null, rankingContext = () => ({}), onRankingResult = null, yieldImpl = () => typeof globalThis.scheduler?.yield === 'function'
-  ? globalThis.scheduler.yield()
-  : new Promise((resolve) => setTimeout(resolve, 0)) } = {}) {
+export function createScreenerOrchestrator({ provider, commands, getState = () => ({}), ranker = null, rankingContext = () => ({}), onRankingResult = null, yieldImpl = yieldToMain } = {}) {
   if (!provider?.readCurrent || !commands?.setData) throw new Error('SCREENER_ORCHESTRATOR_DEPENDENCY_INVALID');
   // ARX-04: provider.readCurrent() now performs a real fetch (src/data/providers/screener.js),
   // so this orchestrator awaits it instead of treating it as a synchronous legacy projection.
@@ -40,7 +39,8 @@ export function createScreenerOrchestrator({ provider, commands, getState = () =
   const sameRows = (left, right) => left.length === right.length && left.every((row, index) => row === right[index]);
   // A full derivation over the 확장 universe is seconds of work on a slow device. Yielding between stages and inside the
   // per-row passes keeps it from becoming one long task that blocks input; a newer sync or a route change then wins.
-  const ROW_CHUNK = 400;
+  // 100 rows: a 400-row slice measured 220–370 ms on a phone-class CPU (4x throttle), a long task of its own.
+  const ROW_CHUNK = 100;
   async function mapInChunks(rows, mapRow, isLive) {
     const out = new Array(rows.length);
     for (let start = 0; start < rows.length; start += ROW_CHUNK) {

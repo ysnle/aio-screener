@@ -67,13 +67,15 @@ export function outlookSectors(rotationHistory, nowMs) {
  * @param {object} [input.stages]      { playbook: false } skips a stage a caller does not read
  * @param {number} [input.nowMs]
  */
-export function buildMarketInterpretation({ market = {}, macro = null, calendar = null, outcomes = null, previous = null, screenerRows = null, themeMaps = null, rotationHistory = null, indexEarnings: earningsInput = null, stages = {}, nowMs = Date.now() } = {}) {
+export function buildMarketInterpretation({ market = {}, macro = null, calendar = null, outcomes = null, previous = null, screenerRows = null, themeMaps = null, rotationHistory = null, indexEarnings: earningsInput = null, stages = {}, reuse = null, nowMs = Date.now() } = {}) {
   const errors = {};
   const stage = (name, run) => { try { return run(); } catch (error) { errors[name] = String(error?.message || error); return null; } };
   const inputs = { ...market, history: Array.isArray(market.history) ? market.history : [], now: market.now ?? nowMs };
-  const regime = stage('regime', () => buildMarketRegime(inputs));
+  // `reuse` (the browser selector): the regime and market read of the last build whose market inputs were the same.
+  // Both read `market` only, so the screener rows or the scenario state arriving does not recompute them.
+  const regime = reuse ? reuse.regime : stage('regime', () => buildMarketRegime(inputs));
   const live = regime?.available ? regime : null;
-  const marketRead = stage('marketRead', () => buildMarketRead(inputs));
+  const marketRead = reuse ? reuse.marketRead : stage('marketRead', () => buildMarketRead(inputs));
   const macroRead = stage('macroRead', () => buildMacroRead({ macro, macroHistory: inputs.macroHistory || null, regime: live, history: inputs.history, nowMs }));
   const breadthState = axisState(regime, 'breadth');
   // v58.32 (expertise review 1): the 2s10s move (bull/bear, steepening/flattening, un-inversion) and index earnings.

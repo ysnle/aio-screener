@@ -35,8 +35,10 @@ function substringHit(text, needle, exclusions) {
 }
 
 function compile(keyword, suffix) {
-  const cacheKey = suffix + '\u0000' + keyword;
-  let entry = PATTERNS.get(cacheKey);
+  // Two levels (suffix, then keyword): one joined key per lookup was a string built for every keyword of every article.
+  let bySuffix = PATTERNS.get(suffix);
+  if (!bySuffix) PATTERNS.set(suffix, bySuffix = new Map());
+  let entry = bySuffix.get(keyword);
   if (entry) return entry;
   const raw = String(keyword ?? '').toLowerCase();
   if (ASCII_RE.test(raw)) {
@@ -54,13 +56,15 @@ function compile(keyword, suffix) {
     const exclusions = exclusionsFor(raw);
     entry = exclusions.length ? { needle: raw, exclusions } : { needle: raw };
   } else entry = { never: true };
-  PATTERNS.set(cacheKey, entry);
+  bySuffix.set(keyword, entry);
   return entry;
 }
 
 /** True when `keyword` occurs in lower-cased `text` under the rule above. */
 export function keywordHit(text, keyword, { suffix = DEFAULT_SUFFIX } = {}) {
-  const entry = compile(keyword, suffix);
+  return entryHit(text, compile(keyword, suffix));
+}
+function entryHit(text, entry) {
   if (entry.never || text.indexOf(entry.needle) < 0) return false;
   if (entry.exclusions) return substringHit(text, entry.needle, entry.exclusions);
   return entry.re ? entry.re.test(text) : true;
@@ -78,10 +82,21 @@ export function countKeywords(text, list, options) {
 }
 
 /** A predicate: does any keyword of `list` occur in the text? */
+const MATCHER_MEMO_LIMIT = 2000;
 export function keywordMatcher(list, options) {
-  const keywords = (list || []).slice();
+  // The list is compiled once, and an answer is kept per text: every news surface asks about the same articles again
+  // on each rebuild (the exclusion list alone was several hundred keyword lookups per article per build).
+  const entries = (list || []).map((keyword) => compile(keyword, options?.suffix ?? DEFAULT_SUFFIX)).filter((entry) => !entry.never);
+  const answers = new Map();
   return (text) => {
-    const t = String(text ?? '').toLowerCase();
-    return keywords.some((keyword) => keywordHit(t, keyword, options));
+    const raw = String(text ?? '');
+    let hit = answers.get(raw);
+    if (hit === undefined) {
+      const lower = raw.toLowerCase();
+      hit = entries.some((entry) => entryHit(lower, entry));
+      if (answers.size >= MATCHER_MEMO_LIMIT) answers.clear();
+      answers.set(raw, hit);
+    }
+    return hit;
   };
 }

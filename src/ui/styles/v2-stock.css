@@ -72,7 +72,8 @@
 #stock-chart-section #stock-chart-evidence:empty { display: none; }
 /* The reading leads the slot: under the symbol header, above the bar periods and the chart. */
 #stock-chart-section .stock-chart-reading { margin: 0 0 14px; padding: 20px 22px; border-radius: var(--radius-container); background: var(--color-background-card); }
-#stock-chart-section .stock-chart-reading .chart-read { display: flex; flex-direction: column; gap: 6px; }
+/* white-space: the one-line rule of the small layer readings (.chart-read, chart-quality.css) must not reach these paragraphs — on a phone the headline and 근거 line ran off the card as one clipped line. */
+#stock-chart-section .stock-chart-reading .chart-read { display: flex; flex-direction: column; gap: 6px; white-space: normal; }
 /* The analysis face (owner 2026-11-19): reading cards and the folds span the row; the sections pair up beside each other. */
 #stock-chart-section .chart-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 #stock-chart-section .chart-sections > :is(.v2-chart-reads, details) { grid-column: 1 / -1; }

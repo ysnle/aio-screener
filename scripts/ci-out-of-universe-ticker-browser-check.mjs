@@ -66,7 +66,7 @@ async function layout(page, label) {
     const host = document.querySelector('.page.active');
     const localScroll = (node) => { for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
     const clipped = [...host.querySelectorAll('*')].filter((el) => !el.closest('[hidden],[aria-hidden="true"]') && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'
-      && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > innerWidth + 2 && !localScroll(el)).slice(0, 8).map((el) => ({ id: el.id, className: String(el.className) }));
+      && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > innerWidth + 2 && !localScroll(el)).slice(0, 8).map((el) => ({ id: el.id, className: String(el.className), text: String(el.textContent || '').slice(0, 40), within: String(el.parentElement?.className || el.parentElement?.id || '').slice(0, 60), right: Math.round(el.getBoundingClientRect().right) }));
     return { route: host.id, overflow: document.documentElement.scrollWidth - innerWidth, clipped };
   });
   observations.push({ label, layout: result });

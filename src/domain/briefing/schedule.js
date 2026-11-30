@@ -34,6 +34,7 @@ const RELEASE_PROFILES = Object.freeze({
 // v57.91 (performance audit): toLocaleString built a new formatter per call — 1.2s of a phone boot. One cached
 // formatter and a (date, time) memo give the same instant.
 let NY_HOUR_FORMAT = null;
+let KST_DAY_FORMAT = null;
 const ET_WALL_MEMO = new Map();
 function etWallClockToMs(date, [hour, minute]) {
   const key = `${date}|${hour}|${minute}`;
@@ -271,7 +272,8 @@ export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRang
     const usDate = `${Number(row.date.slice(5, 7))}/${Number(row.date.slice(8, 10))}`;
     // First-users F09: an after-close report sat under the next KST day with only its US date; the KST day is named too.
     const kstMs = row.hour === 'amc' ? etWallClockToMs(row.date, [16, 0]) : row.hour === 'bmo' ? etWallClockToMs(row.date, [9, 30]) : null;
-    const kstDay = Number.isFinite(kstMs) ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }).format(new Date(kstMs)) : null;
+    KST_DAY_FORMAT ||= new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
+    const kstDay = Number.isFinite(kstMs) ? KST_DAY_FORMAT.format(new Date(kstMs)) : null;
     // first-users run-2 R2-24: the list is in Korean time, so a label led by the US date read out of order ("10/27 장 마감 후"
     // under "10/28 05:00 KST"). The Korean day leads; the US date and session follow.
     const whenLabel = (row.hour === 'bmo' || row.hour === 'amc') && kstDay ? `한국 ${kstDay} ${row.hour === 'amc' ? '새벽' : '밤'} (미국 ${usDate} ${session}, 시각 미정)`

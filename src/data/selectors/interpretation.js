@@ -78,11 +78,14 @@ const MINUTE = 60 * 1000;
 const cache = new WeakMap();
 function signature(root, input) {
   const { market, macro, outcomes, previous, screenerRows, rotationHistory, indexEarnings, nowMs } = input;
-  // Raw artifact references from `root` (the collected input wraps a missing one in a fresh {} or []).
-  return [market.history, market.macroHistory, JSON.stringify(market.credit), JSON.stringify(market.rates), JSON.stringify(market.breadthSp500 || null),
+  // Raw artifact references from `root` (the collected input wraps a missing one in a fresh {} or []). An empty
+  // history reads as null: before history.json arrived each call got its own [] and rebuilt the whole pipeline
+  // (four of nine boot builds).
+  return [market.history?.length ? market.history : null, market.macroHistory, JSON.stringify(market.credit), JSON.stringify(market.rates), JSON.stringify(market.breadthSp500 || null),
     macro, root.AIO_MACRO_CALENDAR, root.AIO_MACRO_OFFICIAL_SCHEDULES, outcomes, previous, screenerRows.length ? screenerRows : null, screenerRows.length,
     root.THEME_MAP, root.KR_THEME_MAP, rotationHistory, indexEarnings.weights, indexEarnings.consensus, Math.floor(nowMs / MINUTE)];
 }
+const MARKET_KEYS = 6; // history, macroHistory, credit, rates, breadth, macro: the head of signature()
 const same = (a, b) => a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
 
 /** The last interpretation built for `root` (any page state), or null before the first build. v59.55: the closing
@@ -98,7 +101,10 @@ export function marketInterpretation(root, { store = null, nowMs = Date.now() } 
   const key = signature(root, input);
   const hit = cache.get(root);
   if (hit && same(hit.key, key)) return hit.value;
-  const value = buildMarketInterpretation(input);
+  // The first MARKET_KEYS entries and the clock bucket are everything the regime and the market read depend on.
+  const marketSame = hit && !hit.value.errors.regime && !hit.value.errors.marketRead
+    && hit.key[hit.key.length - 1] === key[key.length - 1] && key.slice(0, MARKET_KEYS).every((part, index) => Object.is(part, hit.key[index]));
+  const value = buildMarketInterpretation(marketSame ? { ...input, reuse: { regime: hit.value.regime, marketRead: hit.value.marketRead } } : input);
   cache.set(root, { key, value });
   return value;
 }
