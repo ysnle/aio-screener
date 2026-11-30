@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-29T23:51:41.770Z",
-  "attemptedAt": "2026-11-29T23:51:41.770Z",
-  "lastSuccessfulAt": "2026-11-29T23:51:41.770Z",
+  "generatedAt": "2026-11-30T00:21:52.872Z",
+  "attemptedAt": "2026-11-30T00:21:52.872Z",
+  "lastSuccessfulAt": "2026-11-30T00:21:52.872Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-15T23:51:37.108Z",
-  "until": "2026-11-29T23:51:37.108Z",
+  "since": "2026-11-16T00:21:47.969Z",
+  "until": "2026-11-30T00:21:47.969Z",
   "current24hWindow": {
     "start": "2026-11-28T23:00:00.000Z",
     "end": "2026-11-29T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1053,
-      "freshCount": 37,
-      "eligibleTextCount": 1001,
+      "count": 1049,
+      "freshCount": 18,
+      "eligibleTextCount": 998,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
@@ -98,26 +98,26 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 177,
+      "count": 178,
       "freshCount": 39,
-      "eligibleTextCount": 177,
+      "eligibleTextCount": 178,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21340
+      "lastPostId": 21341
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 735,
-      "freshCount": 19,
-      "eligibleTextCount": 734,
+      "count": 740,
+      "freshCount": 31,
+      "eligibleTextCount": 739,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73006
+      "lastPostId": 73011
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1965,
-  "retainedItemCount": 423,
+  "count": 1967,
+  "retainedItemCount": 419,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 1965,
-    "eligibleTextCount": 1912,
-    "mediaOnlyCount": 53,
-    "mediaAttachedCount": 760,
-    "photoPostCount": 652,
+    "observedCount": 1967,
+    "eligibleTextCount": 1915,
+    "mediaOnlyCount": 52,
+    "mediaAttachedCount": 761,
+    "photoPostCount": 653,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 325,
-    "broadSignalCount": 811,
+    "highSignalCount": 329,
+    "broadSignalCount": 814,
     "selectedRawCount": 375,
     "selectedEligibleCount": 375,
     "selectedRawCoveragePct": 19.6,
@@ -160,28 +160,28 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 595,
-    "earnings": 218,
+    "semi": 597,
+    "ai-policy": 132,
+    "earnings": 221,
+    "credit": 72,
+    "power": 182,
+    "macro": 315,
+    "flows": 68,
     "healthcare": 59,
     "market-note": 711,
-    "power": 181,
-    "macro": 314,
-    "ai-policy": 131,
     "kr-market": 105,
     "japan": 45,
-    "geo": 226,
+    "geo": 225,
     "equity": 109,
-    "media-only": 53,
-    "credit": 71,
+    "media-only": 52,
     "insider": 10,
     "optical": 24,
-    "flows": 67,
     "crypto": 1
   },
   "tickerCounts": {
-    "NVDA": 367,
+    "NVDA": 369,
+    "TSM": 60,
     "AMZN": 41,
-    "TSM": 59,
     "TSLA": 27,
     "MU": 33,
     "MRVL": 4,
@@ -271,24 +271,24 @@
     "CAT": 1
   },
   "themes": [
-    "Market Notes (711 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity...",
-    "Semiconductors/Memory (595 posts in 14-day research window): BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에 40~50% 하락했으며, 오히려 ASP 급락으로 다운턴이 확인된 이후 반등하기 시작했음...",
-    "Macro/Rates (314 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련 제품이 소비 증가를 주도. • 미국 주식시장은 12월 6일부터 주 5일, 하루 23시간 거래 체제로 전환할...",
-    "Geopolitics (226 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 23일 🇺🇸 아메리카 • 트럼프 대통령은 이란과의 협상이 합의 없이 끝날 경우 내년 1월 1일 이후 군사 공격을 재개하는 쪽으로 기울고 있다고 밝혀. 이란이 협상을...",
-    "Earnings/Corporate (218 posts in 14-day research window): 노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장, YoY 약 +80% 2028년: 260만 장, YoY 약 +30% 실제 생산량 전망: 2027년 181만...",
-    "AI Power/Grid (181 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "AI Policy/Export Controls (131 posts in 14-day research window): 멜리우스(Melius), 앤트로픽(Anthropic, $ANT ), 투자의견 매수(Buy), 목표주가 155달러로 커버리지를 개시 당사는 앤트로픽이 장기적으로 주당 5달러 이상의 이익 창출력을 보유하고...",
+    "Market Notes (711 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련...",
+    "Semiconductors/Memory (597 posts in 14-day research window): BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에 40~50% 하락했으며, 오히려 ASP 급락으로 다운턴이 확인된 이후 반등하기 시작했음...",
+    "Macro/Rates (315 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
+    "Geopolitics (225 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 23일 🇺🇸 아메리카 • 트럼프 대통령은 이란과의 협상이 합의 없이 끝날 경우 내년 1월 1일 이후 군사 공격을 재개하는 쪽으로 기울고 있다고 밝혀. 이란이 협상을...",
+    "Earnings/Corporate (221 posts in 14-day research window): 노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장, YoY 약 +80% 2028년: 260만 장, YoY 약 +30% 실제 생산량 전망: 2027년 181만...",
+    "AI Power/Grid (182 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Policy/Export Controls (132 posts in 14-day research window): 멜리우스(Melius), 앤트로픽(Anthropic, $ANT ), 투자의견 매수(Buy), 목표주가 155달러로 커버리지를 개시 당사는 앤트로픽이 장기적으로 주당 5달러 이상의 이익 창출력을 보유하고...",
     "Equity/Analyst (109 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — IPO 보호예수 해제 일정에 따라 2026년 12월 15일과 2027년 1월 5일 각각 최대 3억300만..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 367,
+      "count": 369,
       "text": "글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity..."
     },
     {
       "key": "TSM",
-      "count": 59,
+      "count": 60,
       "text": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
@@ -349,8 +349,8 @@
       "topics": [
         "macro"
       ],
-      "count": 314,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련 제품이 소비 증가를 주도. • 미국 주식시장은 12월 6일부터 주 5일, 하루 23시간 거래 체제로 전환할..."
+      "count": 315,
+      "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
       "id": "geo",
@@ -358,7 +358,7 @@
       "topics": [
         "geo"
       ],
-      "count": 226,
+      "count": 225,
       "focus": "글로벌 뉴스 브리핑 - 2026년 11월 23일 🇺🇸 아메리카 • 트럼프 대통령은 이란과의 협상이 합의 없이 끝날 경우 내년 1월 1일 이후 군사 공격을 재개하는 쪽으로 기울고 있다고 밝혀. 이란이 협상을..."
     },
     {
@@ -367,7 +367,7 @@
       "topics": [
         "credit"
       ],
-      "count": 71,
+      "count": 72,
       "focus": ">>서브프라임 위기의 냄새? Oracle CDS 스프레드, 2008년 Bear Stearns를 넘어 •AI 인프라 금융에서 신용에 균열이 나타나고 있음. Oracle 5년물 CDS 스프레드는 316bp까지..."
     },
     {
@@ -376,7 +376,7 @@
       "topics": [
         "semi"
       ],
-      "count": 595,
+      "count": 597,
       "focus": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에 40~50% 하락했으며, 오히려 ASP 급락으로 다운턴이 확인된 이후 반등하기 시작했음..."
     },
     {
@@ -394,7 +394,7 @@
       "topics": [
         "power"
       ],
-      "count": 181,
+      "count": 182,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -403,7 +403,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 131,
+      "count": 132,
       "focus": "멜리우스(Melius), 앤트로픽(Anthropic, $ANT ), 투자의견 매수(Buy), 목표주가 155달러로 커버리지를 개시 당사는 앤트로픽이 장기적으로 주당 5달러 이상의 이익 창출력을 보유하고..."
     },
     {
@@ -439,7 +439,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 218,
+      "count": 221,
       "focus": "노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장, YoY 약 +80% 2028년: 260만 장, YoY 약 +30% 실제 생산량 전망: 2027년 181만..."
     },
     {
@@ -466,7 +466,7 @@
       "topics": [
         "flows"
       ],
-      "count": 67,
+      "count": 68,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/11/01 ~ 2026/11/27 1위: DIREXION DAILY SEMICONDUCTORS BULL 3X SHS ETF (35.92%) 2위:..."
     },
     {
@@ -485,7 +485,7 @@
         "market-note"
       ],
       "count": 711,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity..."
+      "focus": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련..."
     }
   ],
   "pageMap": {
@@ -744,13 +744,11 @@
       "datetime": "2026-11-29T11:51:22.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -759,8 +757,7 @@
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련..."
+      ]
     },
     {
       "id": "bornlupin/21334",
@@ -1672,6 +1669,91 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73011",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73011",
+      "datetime": "2026-11-30T00:20:30.000Z",
+      "localDateKst": "2026-11-30",
+      "tags": [
+        "semi",
+        "ai-policy",
+        "earnings"
+      ],
+      "score": 66,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>GB300 중국 유입 논란, Gigabyte “관련 법규 철저히 준수” 해명 (대만공상시보) •외신이 중국 규제기관 자료를 통해 중국 기업 Shanghai Shuoyao와 Shanghai Kezhan이..."
+    },
+    {
+      "id": "HANAchina/73010",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73010",
+      "datetime": "2026-11-30T00:18:05.000Z",
+      "localDateKst": "2026-11-30",
+      "tags": [
+        "credit",
+        "earnings"
+      ],
+      "score": 67,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>중국 피지컬 AI 투자 열기 둔화, 10월 투자액 거의 반토막 (대만공상시보) •중국 피지컬 AI 산업의 투자 열기가 하반기 들어 둔화되고 있음. 10월 투자액은 174억 위안으로 6월 연중 고점 대비 약..."
+    },
+    {
+      "id": "HANAchina/73009",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73009",
+      "datetime": "2026-11-30T00:02:43.000Z",
+      "localDateKst": "2026-11-30",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 68,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "TSM"
+      ],
+      "summary": ">>Nvidia AI 팩토리 인프라, ‘깜짝 발표’ 있을까? (대만공상시보) •Nvidia GTC 워싱턴 대회가 11월 30일 기술 워크숍을 시작으로 12월 1일 정식 개막함. 올해는 칩 연산능력에서 AI..."
+    },
+    {
+      "id": "HANAchina/73008",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73008",
+      "datetime": "2026-11-30T00:00:53.000Z",
+      "localDateKst": "2026-11-30",
+      "tags": [
+        "macro"
+      ],
+      "score": 62,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>A주 시장, 한동안 무질서한 순환 반등을 겪을 가능성 (중신증권) •중신증권(CITIC)은 전략 보고서에서 현재까지 A주 시장의 내부 디레버리징이 막바지에 접어들었다고 분석. 앞으로는 주가가 크게..."
+    },
+    {
+      "id": "bornlupin/21341",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21341",
+      "datetime": "2026-11-29T23:55:31.000Z",
+      "localDateKst": "2026-11-30",
+      "tags": [
+        "semi",
+        "power",
+        "earnings",
+        "flows"
+      ],
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "BofA - 대만 리서치 총괄 차세대 AI 플랫폼의 기술 사양 업그레이드가 공급망의 평균판매단가(ASP)와 매출총이익률 상승을 이끌 전망 이다. 엔비디아 플랫폼의 경우 GB200·GB300에서 베라..."
+    },
+    {
       "id": "bornlupin/21340",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21340",
@@ -1950,9 +2032,7 @@
       "localDateKst": "2026-11-30",
       "tags": [
         "macro",
-        "geo",
-        "semi",
-        "equity"
+        "semi"
       ],
       "score": 90,
       "hasText": true,
@@ -1962,13 +2042,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 주간 브리핑 2026년 11월 30일(월) ~ 12월 4일(금) 1. 이번 주 핵심 이벤트 • 미국 11월 비농업고용지수(NFP), 실업률 및 평균 시간당 임금 발표 • 엔비디아(NVDA)...",
       "tickers": [
         "NVDA",
         "MU",
         "MRVL",
         "OKTA"
-      ],
-      "summary": "🇺🇸 미국 증시 주간 브리핑 2026년 11월 30일(월) ~ 12월 4일(금) 1. 이번 주 핵심 이벤트 • 미국 11월 비농업고용지수(NFP), 실업률 및 평균 시간당 임금 발표 • 엔비디아(NVDA)..."
+      ]
     },
     {
       "id": "insidertracking/70488",
@@ -1977,10 +2057,8 @@
       "datetime": "2026-11-29T21:40:09.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "geo",
         "semi",
-        "power",
-        "equity"
+        "power"
       ],
       "score": 91,
       "hasText": true,
@@ -1990,13 +2068,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · AMD (AMD) — 트럼프 행정부의 고위 경제고문은 첨단 AI 반도체가 중국으로 유입됐다는 보도가...",
       "tickers": [
         "NVDA",
         "AMD",
         "TSLA",
         "GOOG"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · AMD (AMD) — 트럼프 행정부의 고위 경제고문은 첨단 AI 반도체가 중국으로 유입됐다는 보도가..."
+      ]
     },
     {
       "id": "insidertracking/70487",
@@ -2005,7 +2083,7 @@
       "datetime": "2026-11-29T21:38:10.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 55,
       "hasText": true,
@@ -2015,8 +2093,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 30일 민주당·부유층 세제 · 민주당, 억만장자들이 활용하는 주요 세금 회피 수단 GRATs 폐쇄 추진 - FT · GRATs는 Grantor..."
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 30일 민주당·부유층 세제 · 민주당, 억만장자들이 활용하는 주요 세금 회피 수단 GRATs 폐쇄 추진 - FT · GRATs는 Grantor...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70486",
@@ -2025,15 +2103,12 @@
       "datetime": "2026-11-29T21:37:17.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 87,
       "hasText": true,
-      "tickers": [],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 🇺🇸 아메리카 • 미국 민주당은 기술기업 창업자와 억만장자들이 상속세 및 증여세 부담을 줄이기 위해 활용하는 위탁자 유보 연금신탁(GRATs) 관련 조세..."
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 🇺🇸 아메리카 • 미국 민주당은 기술기업 창업자와 억만장자들이 상속세 및 증여세 부담을 줄이기 위해 활용하는 위탁자 유보 연금신탁(GRATs) 관련 조세...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21338",
@@ -2058,16 +2133,14 @@
       "datetime": "2026-11-29T12:05:59.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "엔비디아가 현지시간 11월 30일부터 12월 3일까지 워싱턴에서 GTC 개발자 대회를 개최하는 가운데, 젠슨 황 CEO가 미 의회 출석 일정 탓에 12월 1일 기조연설에 불참하고 이안 벅(Ian Buck)...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아가 현지시간 11월 30일부터 12월 3일까지 워싱턴에서 GTC 개발자 대회를 개최하는 가운데, 젠슨 황 CEO가 미 의회 출석 일정 탓에 12월 1일 기조연설에 불참하고 이안 벅(Ian Buck)..."
+      ]
     },
     {
       "id": "bornlupin/21336",
@@ -2095,15 +2168,14 @@
       "datetime": "2026-11-29T11:56:55.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 66,
       "hasText": true,
+      "summary": "1월 3일 민주당의 상·하원 동시 장악을 약 4주 앞둔 마지막 레임덕 회기가 월요일 개회하며, 12월 11일 연방정부 셧다운 마감 시한과 국방수권법(NDAA) 처리가 최대 과제로 부상. 양당 지도부는 단기...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "1월 3일 민주당의 상·하원 동시 장악을 약 4주 앞둔 마지막 레임덕 회기가 월요일 개회하며, 12월 11일 연방정부 셧다운 마감 시한과 국방수권법(NDAA) 처리가 최대 과제로 부상. 양당 지도부는 단기..."
+      ]
     },
     {
       "id": "insidertracking/70470",
@@ -2112,13 +2184,11 @@
       "datetime": "2026-11-29T11:51:22.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2127,8 +2197,7 @@
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련..."
+      ]
     },
     {
       "id": "HANAchina/72989",
@@ -2237,10 +2306,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>미국 주식 저점매수 세력이 사라졌나? 개인투자자 11월 개별주 순매도, 코로나 이후 최악 기록 •자금이 Nvidia와 Anthropic에 극단적으로 몰리고, 나머지 개별주에는 무차별적인 매도가 나타나고...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>미국 주식 저점매수 세력이 사라졌나? 개인투자자 11월 개별주 순매도, 코로나 이후 최악 기록 •자금이 Nvidia와 Anthropic에 극단적으로 몰리고, 나머지 개별주에는 무차별적인 매도가 나타나고..."
     },
     {
       "id": "insidertracking/70463",
@@ -7006,73 +7075,6 @@
       ]
     },
     {
-      "id": "HANAchina/72695",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72695",
-      "datetime": "2026-11-24T11:42:51.000Z",
-      "localDateKst": "2026-11-24",
-      "tags": [
-        "market-note"
-      ],
-      "score": 57,
-      "hasText": true,
-      "summary": ">>서버 호조로 대만 제조업 생산 강세…10월 제조업 생산지수 전년비 31.63% 증가, 32개월 연속 증가 (대만경제일보) •대만 경제부는 10월 산업생산지수가 151.3, 제조업 생산지수가 154.61로...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72694",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72694",
-      "datetime": "2026-11-24T11:33:21.000Z",
-      "localDateKst": "2026-11-24",
-      "tags": [
-        "ai-policy",
-        "equity"
-      ],
-      "score": 50,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "•Anthropic의 미국 주식 프리마켓 주가가 낙폭을 5%까지 확대하며 IPO 공모가인 83달러를 하회",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72693",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72693",
-      "datetime": "2026-11-24T11:10:29.000Z",
-      "localDateKst": "2026-11-24",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>BOK, 모레 또 금리 인상할까? AI 급락 속 골드만삭스의 경고: 소비가 버티지 못하고 있음 •로이터 조사에 따르면 경제학자 34명 중 32명이 한국은행이 11월 26일 기준금리를 25bp 인상해...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72690",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72690",
-      "datetime": "2026-11-24T09:12:48.000Z",
-      "localDateKst": "2026-11-24",
-      "tags": [
-        "market-note"
-      ],
-      "score": 56,
-      "hasText": true,
-      "summary": ">>젠슨 황 복귀로 미 증시 급반등…골드만삭스 “고객들이 묻는 단 하나의 질문, 이번 반등은 진짜인가?” •골드만삭스 기술주 담당 전문가 Peter Callahan은 젠슨 황의 복귀 이후 나스닥지수가 하루...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21263",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21263",
@@ -8291,23 +8293,6 @@
       "tickers": [
         "NVDA"
       ]
-    },
-    {
-      "id": "bornlupin/21177",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21177",
-      "datetime": "2026-11-17T22:21:50.000Z",
-      "localDateKst": "2026-11-18",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "엔비디아 이사회 의장 하비 존스(Harvey Jones), 젠슨 황에 대해 “젠슨 황은 사장, 최고경영자(CEO), 이사회 구성원직에서 자발적으로 사임했습니다. 엔비디아 이사회는 만장일치로 그의 사임을...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
     }
   ],
   "current24hItems": [
@@ -8479,9 +8464,7 @@
       "localDateKst": "2026-11-30",
       "tags": [
         "macro",
-        "geo",
-        "semi",
-        "equity"
+        "semi"
       ],
       "score": 90,
       "hasText": true,
@@ -8491,13 +8474,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 주간 브리핑 2026년 11월 30일(월) ~ 12월 4일(금) 1. 이번 주 핵심 이벤트 • 미국 11월 비농업고용지수(NFP), 실업률 및 평균 시간당 임금 발표 • 엔비디아(NVDA)...",
       "tickers": [
         "NVDA",
         "MU",
         "MRVL",
         "OKTA"
-      ],
-      "summary": "🇺🇸 미국 증시 주간 브리핑 2026년 11월 30일(월) ~ 12월 4일(금) 1. 이번 주 핵심 이벤트 • 미국 11월 비농업고용지수(NFP), 실업률 및 평균 시간당 임금 발표 • 엔비디아(NVDA)..."
+      ]
     },
     {
       "id": "insidertracking/70488",
@@ -8506,10 +8489,8 @@
       "datetime": "2026-11-29T21:40:09.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "geo",
         "semi",
-        "power",
-        "equity"
+        "power"
       ],
       "score": 91,
       "hasText": true,
@@ -8519,13 +8500,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · AMD (AMD) — 트럼프 행정부의 고위 경제고문은 첨단 AI 반도체가 중국으로 유입됐다는 보도가...",
       "tickers": [
         "NVDA",
         "AMD",
         "TSLA",
         "GOOG"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · AMD (AMD) — 트럼프 행정부의 고위 경제고문은 첨단 AI 반도체가 중국으로 유입됐다는 보도가..."
+      ]
     },
     {
       "id": "insidertracking/70487",
@@ -8534,7 +8515,7 @@
       "datetime": "2026-11-29T21:38:10.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 55,
       "hasText": true,
@@ -8544,8 +8525,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 30일 민주당·부유층 세제 · 민주당, 억만장자들이 활용하는 주요 세금 회피 수단 GRATs 폐쇄 추진 - FT · GRATs는 Grantor..."
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 30일 민주당·부유층 세제 · 민주당, 억만장자들이 활용하는 주요 세금 회피 수단 GRATs 폐쇄 추진 - FT · GRATs는 Grantor...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70486",
@@ -8554,15 +8535,12 @@
       "datetime": "2026-11-29T21:37:17.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 87,
       "hasText": true,
-      "tickers": [],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 🇺🇸 아메리카 • 미국 민주당은 기술기업 창업자와 억만장자들이 상속세 및 증여세 부담을 줄이기 위해 활용하는 위탁자 유보 연금신탁(GRATs) 관련 조세..."
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 🇺🇸 아메리카 • 미국 민주당은 기술기업 창업자와 억만장자들이 상속세 및 증여세 부담을 줄이기 위해 활용하는 위탁자 유보 연금신탁(GRATs) 관련 조세...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21338",
@@ -8587,16 +8565,14 @@
       "datetime": "2026-11-29T12:05:59.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "엔비디아가 현지시간 11월 30일부터 12월 3일까지 워싱턴에서 GTC 개발자 대회를 개최하는 가운데, 젠슨 황 CEO가 미 의회 출석 일정 탓에 12월 1일 기조연설에 불참하고 이안 벅(Ian Buck)...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아가 현지시간 11월 30일부터 12월 3일까지 워싱턴에서 GTC 개발자 대회를 개최하는 가운데, 젠슨 황 CEO가 미 의회 출석 일정 탓에 12월 1일 기조연설에 불참하고 이안 벅(Ian Buck)..."
+      ]
     },
     {
       "id": "bornlupin/21336",
@@ -8624,15 +8600,14 @@
       "datetime": "2026-11-29T11:56:55.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 66,
       "hasText": true,
+      "summary": "1월 3일 민주당의 상·하원 동시 장악을 약 4주 앞둔 마지막 레임덕 회기가 월요일 개회하며, 12월 11일 연방정부 셧다운 마감 시한과 국방수권법(NDAA) 처리가 최대 과제로 부상. 양당 지도부는 단기...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "1월 3일 민주당의 상·하원 동시 장악을 약 4주 앞둔 마지막 레임덕 회기가 월요일 개회하며, 12월 11일 연방정부 셧다운 마감 시한과 국방수권법(NDAA) 처리가 최대 과제로 부상. 양당 지도부는 단기..."
+      ]
     },
     {
       "id": "insidertracking/70470",
@@ -8641,13 +8616,11 @@
       "datetime": "2026-11-29T11:51:22.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8656,8 +8629,7 @@
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 29일 > 오전 7시~오후 9시 기준 🇺🇸 아메리카 • 마스터카드 스펜딩펄스에 따르면 미국의 블랙프라이데이 소매 판매는 전년 대비 5.8% 증가했으며 기술 관련..."
+      ]
     },
     {
       "id": "HANAchina/72989",
@@ -8766,10 +8738,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>미국 주식 저점매수 세력이 사라졌나? 개인투자자 11월 개별주 순매도, 코로나 이후 최악 기록 •자금이 Nvidia와 Anthropic에 극단적으로 몰리고, 나머지 개별주에는 무차별적인 매도가 나타나고...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>미국 주식 저점매수 세력이 사라졌나? 개인투자자 11월 개별주 순매도, 코로나 이후 최악 기록 •자금이 Nvidia와 Anthropic에 극단적으로 몰리고, 나머지 개별주에는 무차별적인 매도가 나타나고..."
     },
     {
       "id": "insidertracking/70463",
