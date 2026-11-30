@@ -3314,7 +3314,7 @@ var _AIO_AUTHORED_SEQUENTIAL_AUDIT_REGISTRY = {
         // P1392 rebuilt 시장 상태 as the six-indicator board. The label box (2), lockout/OPEX control (3), explainer (4),
         // 20-point scoring (5), 2% rule (6), ATR stop (7), entry/exit (8), trading setups (9), pyramiding (10), SPX technical
         // dashboard (11), scenario tree (13) and exit triggers (14) left index.html; those entries and their findings are pruned.
-        { id: 'signal-purpose-header',   order:  1, topic: '헤더 + 기준 시각 (#regime-basis, v57.78 갱신)', lines: 'index.html #page-signal' },
+        { id: 'signal-purpose-header',   order:  1, topic: '헤더 (#regime-basis는 종가를 읽기 전 대기 문구만, v60.75)', lines: 'index.html #page-signal' },
         { id: 'signal-breadth-consensus', order: 12, topic: '6개 지표 종합 판정 · 충돌 (#regime-overall · #regime-conflicts, P1392 대체, v57.78 갱신)', lines: 'src/ui/components/market-regime.js' }
       ],
       // Signal 2차: auditStatus partial → 6축 객체 전환
@@ -3523,7 +3523,6 @@ var _AIO_AUTHORED_SEQUENTIAL_AUDIT_REGISTRY = {
     'ticker': {
       lineRange: 'index.html #page-ticker',
       subSections: [
-        { id: 'tk-search-input',      order: 1, topic: '종목 검색 input (#ticker-direct-search)',  lines: 'index.html #ticker-direct-search' },
         { id: 'tk-overview-tab',      order: 2, topic: '회사 개요 (#ticker-company: 사업 · 밸류체인 안의 자리 · 재무 한눈에)', lines: 'src/ui/components/company-overview.js' }
       ],
       auditStatus: { '최신성':'ok', '정확성':'ok', '정합성':'ok', '로직성':'ok', '직관성':'ok', '핵심성':'ok' },

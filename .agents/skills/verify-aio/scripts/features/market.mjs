@@ -9,15 +9,10 @@ export default {
   steps: [
     ['시장과 매크로 → 시장 상태', (p) => openFromNav(p, marketHub.label, 'page-signal')],
     ['시장과 매크로의 허브 탭', (p) => expectTabs(p, marketHub.routes.map(({ label }) => label))],
-    ['국면 판정 확정 (판정 대기 아님)', async (p) => ({
-      ...(await expectText(p, '#regime-overall')),
-      ...(await expectText(p, '#regime-basis', { pattern: /종가 기준/ }))
-    })],
+    // The basis subtitle is empty once the closes are read (the top bar carries the date); it only holds the wait text.
+    ['국면 판정 확정 (판정 대기 아님)', (p) => expectText(p, '#regime-overall')],
     // v60.31 (안 A): the hero sentence and its 판정 근거 fold left; the reason is each row's two lines (판정 사유, flip).
-    ['반대 근거 줄 · 충돌 조합', async (p) => ({
-      ...(await expectCount(p, '#regime-conflicts li', 1)),
-      counter: await p.evaluate(() => { const n = document.getElementById('regime-counter'); return n && !n.hidden ? n.innerText.trim() : '(none: count is even or no axis leans the other way)'; })
-    })],
+    ['충돌 조합', (p) => expectCount(p, '#regime-conflicts li', 1)],
     ['미국 6개 축 행(접힘 없음, 풀이 2줄)', async (p) => {
       const out = { ...(await expectCount(p, '#regime-board .ind-row', 6)), ...(await expectCount(p, '#regime-board .ind-row__line.is-flip', 6)) };
       const folded = await p.$$eval('#regime-board details, #regime-board-watch details', (n) => n.length);

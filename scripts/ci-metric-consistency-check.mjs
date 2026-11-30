@@ -143,7 +143,7 @@ if (kospi20) {
   const krw = buildKrwDecomposition(history);
   if (krw.available && krw.kospiMove != null) check('v59.70 re-review N2 the won decomposition quotes the KOSPI 20 Korean sessions', Math.round(krw.kospiMove * 10) / 10 === want, `${krw.kospiMove} vs ${want}`);
   const growth = chapters.find((chapter) => chapter.id === 'growth')?.now || '';
-  if (/코스피/.test(growth)) check('v59.70 re-review N2 매크로 growth chapter quotes the same KOSPI 20-session change', num(growth, /코스피 ([+-]?[\d.]+)%/) === want, `${growth} vs ${want}`);
+  if (/코스피/.test(growth)) check('v59.70 re-review N2 매크로 growth chapter quotes the same KOSPI 20-session change', num(growth, /코스피 20거래일 ([+-]?[\d.]+)%/) === want, `${growth} vs ${want}`);
 }
 // #7 · #8: a ledger day move over a carried close is dropped where 오늘 and 브리핑 read it (the 11/3 ledger: WTI -7.7%,
 // 나스닥100 -0.7% over a missing 11/2 close), so the 브리핑 table's '—' and 오늘의 핵심 agree.

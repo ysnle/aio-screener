@@ -322,7 +322,8 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
       const lateStart = range && points.length && points[0].date > range[0] ? `, 기록 시작 ${shortDate(points[0].date)}` : '';
       const highLowBasis = card.id === 'hl' && eligible?.highLow ? `, 신고·신저 판정 대상 ${eligible.highLow}개` : '';
       const change20 = points.length > 20 ? last.value - points[points.length - 21].value : null;
-      return { last, text: last ? card.format(last.value) : '', changes: `${changes || '변화 기록 수집 중'}${lateStart}`, latest: card.latest ? `${card.latest}${highLowBasis}` : '', face: measureFace(card.id, last?.value, { change20 }) };
+      const face = measureFace(card.id, last?.value, { change20 });
+      return { last, text: last ? face.exact || card.format(last.value) : '', changes: `${changes || '변화 기록 수집 중'}${lateStart}`, latest: card.latest ? `${card.latest}${highLowBasis}` : '', face };
     };
     // A card that backs a marker carries the marker's state as its chip (the evidence names the verdict it serves).
     const markerOf = new Map((markers?.markers || []).filter((row) => row.known && row.card).map((row) => [row.card, row]));

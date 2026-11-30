@@ -55,6 +55,7 @@ try {
     for (const route of ROUTE_IDS) {
       await page.evaluate((id) => window.showPage(id, null), route);
       await page.waitForTimeout(140);
+      await page.waitForSelector('.page.active .section-index:not([hidden])', { timeout: 800 }).catch(() => {}); // the index attaches after the sections render
       const state = await page.evaluate(() => {
         const page = document.querySelector('.page.active');
         const rect = page.getBoundingClientRect();
@@ -71,14 +72,19 @@ try {
           const box = el.getBoundingClientRect();
           return box.width > 0 && box.height > 0 && box.right > innerWidth + 2 && !localScroll(el);
         }).slice(0, 15).map((el) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 80), right: Math.round(el.getBoundingClientRect().right), style: el.getAttribute('style')?.slice(0, 150) }));
-        return { active: page.id, width: rect.width, docOverflow: document.documentElement.scrollWidth - innerWidth, clipped, textLength: page.innerText.length,
+        // v60.75 hands-on pass: the section index drawn above the page's own title (브리핑) passed every size check.
+        const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[aria-hidden="true"],[hidden]');
+        const index = [...page.querySelectorAll('.section-index')].find(shown);
+        const heading = [...page.querySelectorAll('h1')].find(shown);
+        const indexAboveTitle = !!(index && heading && index.getBoundingClientRect().top < heading.getBoundingClientRect().top - 1);
+        return { active: page.id, width: rect.width, docOverflow: document.documentElement.scrollWidth - innerWidth, clipped, textLength: page.innerText.length, indexAboveTitle,
           zeroCharts: [...page.querySelectorAll('canvas')].filter((el) => el.getClientRects().length && (el.clientWidth === 0 || el.clientHeight === 0)).map((el) => el.id) };
       });
       observations.push({ viewport: viewport.name, route, ...state });
       check(state.docOverflow <= 2 && state.width <= viewport.width + 2, `${viewport.name}/${route}: page overflow`, state);
       check(state.clipped.length === 0, `${viewport.name}/${route}: content clipped outside local scroll`, state.clipped);
       check(state.textLength > 0, `${viewport.name}/${route}: content unavailable`, state);
-      check(state.zeroCharts.length === 0, `${viewport.name}/${route}: zero-size chart`, state.zeroCharts);
+      check(!state.indexAboveTitle, `${viewport.name}/${route}: the section index is drawn above the page title (v60.75)`);      check(state.zeroCharts.length === 0, `${viewport.name}/${route}: zero-size chart`, state.zeroCharts);
     }
     // v57.81 (phone/iPad audit): a tap fired pointerout right after pointerup and closed the basis card inside the
     // same tap, so no [title]/data-basis explanation was readable on touch. A tap on a non-focusable explained element

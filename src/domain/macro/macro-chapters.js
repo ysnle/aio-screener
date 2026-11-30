@@ -342,7 +342,7 @@ function metals(history, macroHistory) {
   return {
     id: 'metals', title: '금 · 은 — 안전자산 수요와 포지션', question: '금·은 움직임의 원인, 금리와 자금 쏠림',
     viz: { caption: '20거래일 등락 (%)', unit: '%', points: [{ x: '금', value: gold.pct, hot: true }, silver ? { x: '은', value: silver.pct } : null, dollar ? { x: '달러', value: dollar.pct } : null].filter(Boolean) },
-    now: `금 $${Math.round(gold.to).toLocaleString('en-US')} (${signed(gold.pct, 1)}${fromPeak <= -5 ? `, 고점 대비 ${signed(fromPeak, 1)}` : ''})${silver ? ` · 은 $${silver.to.toFixed(2)} (${signed(silver.pct, 1)})` : ''}`,
+    now: `금 $${Math.round(gold.to).toLocaleString('en-US')} (20거래일 ${signed(gold.pct, 1)}${fromPeak <= -5 ? `, 고점 대비 ${signed(fromPeak, 1)}` : ''})${silver ? ` · 은 $${silver.to.toFixed(2)} (${signed(silver.pct, 1)})` : ''}`,
     mean: `${read}${silverRead}`,
     next: '매일 · 실질금리와 달러, 중앙은행 매수 소식',
     flip: '금이 실질금리와 다시 반대로 움직이면 금리로 설명되는 국면, 금리와 상관없이 크게 빠지면 포지션 정리 국면입니다.',
@@ -390,13 +390,16 @@ function dollarChapter(history, macroHistory = null) {
   // the 시장 상태 dollar rule (dollarRiseBurden: +2.5%, or +2% in the top 20% of the 1-year range) —
   // a flat +2% here read 부담 where the axis said 중립 at mid-range.
   const D = RULES.dollar;
+  // A change short of the +2% line never prints as the line ("+2.0%로 부담 기준(+2%) 안쪽" at +1.95%).
+  let dxyDigits = 1;
+  while (dxyDigits < 3 && dxy.pct !== D.rise20dPct && Number(dxy.pct.toFixed(dxyDigits)) === D.rise20dPct) dxyDigits += 1;
   const year = closeYearRange(buildCloseSeries(history, 'dxy', { through: closeBasis(history) }));
   const position = year && year.sessions > 20 && year.high > year.low ? (dxy.to - year.low) / (year.high - year.low) : null;
   const strong = dollarRiseBurden(dxy.pct, position) === true;
   const read = strong ? '달러가 강해져 미국 밖의 돈줄이 조여지고, 원자재와 신흥국(한국 포함) 주식에 부담입니다'
     // Only what was computed: the 1-year position when it exists, otherwise that the range could not be read.
     : dxy.pct >= D.rise20dPct ? `달러가 ${signed(dxy.pct, 1)} 올랐지만 ${position == null ? '1년 범위를 확인하지 못해 범위 조건은 보지 않았고' : `1년 범위의 ${Math.round(position * 100)}% 위치로 상위 ${Math.round((1 - D.rangeHighAt) * 100)}%가 아니라`} 부담 기준(+${D.rise20dPct + D.bufferPct}%)에는 못 미칩니다`
-      : dxy.pct <= D.fall20dPct ? '달러가 약해져 미국 밖 자산과 원자재에 우호적인 쪽입니다' : `달러는 20거래일 ${signed(dxy.pct, 1)}로 부담 기준(+${D.rise20dPct}%) 안쪽입니다`;
+      : dxy.pct <= D.fall20dPct ? '달러가 약해져 미국 밖 자산과 원자재에 우호적인 쪽입니다' : `달러는 20거래일 ${signed(dxy.pct, dxyDigits)}로 부담 기준(+${D.rise20dPct}%) 안쪽입니다`;
   // The 환율 axis's yen-rally line (RULES.fx.yenRally20dPct) decides when the carry check is worth naming; the size word
   // comes from the yen's own volatility.
   const carry = jpy && jpy.pct <= -RULES.fx.yenRally20dPct ? ` 엔화가 ${jpy.grade === 'large' ? '빠르게 ' : ''}강해져(엔/달러 ${signed(jpy.pct, 1)}) 낮은 엔화 금리로 빌린 돈이 되돌아가는지(캐리 청산) 봐야 합니다.` : '';
@@ -404,7 +407,7 @@ function dollarChapter(history, macroHistory = null) {
   return {
     id: 'dollar', title: '달러 · 환율 — 세계 돈줄의 방향', question: '달러가 세계 유동성을 조이는지 푸는지',
     viz: { caption: '20거래일 등락 (%)', unit: '%', points: [{ x: '달러지수', value: dxy.pct, hot: true }, jpy ? { x: '엔/달러', value: jpy.pct } : null, krw ? { x: '원/달러', value: krw.pct } : null].filter(Boolean) },
-    now: `달러지수 ${dxy.to.toFixed(2)} (${signed(dxy.pct, 1)})${jpy ? ` · 엔/달러 ${jpy.to.toFixed(1)}` : ''}${krw ? ` · 원/달러 ${Math.round(krw.to).toLocaleString('en-US')}` : ''}`,
+    now: `달러지수 ${dxy.to.toFixed(2)} (20거래일 ${signed(dxy.pct, dxyDigits)})${jpy ? ` · 엔/달러 ${jpy.to.toFixed(1)}` : ''}${krw ? ` · 원/달러 ${Math.round(krw.to).toLocaleString('en-US')}` : ''}`,
     mean: `${read}.${carry}${won}`,
     next: '매일 · 미국 금리 발표와 일본은행 회의',
     flip: '달러가 오르면서 미국 금리도 오르면 긴축 쪽, 달러가 오르는데 금리가 내리면 위험 회피(안전자산 달러) 쪽입니다.',
@@ -616,7 +619,7 @@ function growthKorea(macroHistory, history, events) {
     id: 'growth', title: '소비 · 생산 · 한국', question: '경기의 지속력과 한국 시장이 묶인 고리',
     viz: { caption: '20거래일 등락 (%)', unit: '%', points: [kospi ? { x: '코스피', value: kospi.pct, hot: true } : null, semis ? { x: 'SOXX', value: semis.pct } : null, krw ? { x: '원/달러', value: krw.pct } : null].filter(Boolean) },
     // each monthly value carries its month — '소비심리 48.1' (September) sat undated beside today's KOSPI.
-    now: [sentiment ? `소비심리 ${sentiment.value.toFixed(1)}(${monthName(sentiment.date)})` : null, retail ? `소매판매 ${signed(retail.value, 1)}(${monthName(retail.date)})` : null, output ? `산업생산 ${signed(output.value, 1)}(${monthName(output.date)})` : null, kospi ? `코스피 ${signed(kospi.pct, 1)}` : null].filter(Boolean).join(' · '),
+    now: [sentiment ? `소비심리 ${sentiment.value.toFixed(1)}(${monthName(sentiment.date)})` : null, retail ? `소매판매 ${signed(retail.value, 1)}(${monthName(retail.date)})` : null, output ? `산업생산 ${signed(output.value, 1)}(${monthName(output.date)})` : null, kospi ? `코스피 20거래일 ${signed(kospi.pct, 1)}` : null].filter(Boolean).join(' · '),
     mean: `${sentiment && sentiment.value < 60 ? (spending.startsWith('소매판매는 명목') ? '소비심리는 낮고, ' : '소비심리는 낮지만 ') : ''}${spending}${korea}.${won}`,
     // v59.75 (macro audit 11/7): the flip named ISM, which is not collected (licensed, not on FRED); it now reads the two
     // official monthly series the chapter shows. The '외국인 매매 · 아직 제공하지 않음' row (no source) left.

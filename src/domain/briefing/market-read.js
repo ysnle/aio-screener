@@ -115,8 +115,11 @@ export function typicalDailyMove(series = [], sessions = 20) {
   const mean = sum / (points.length - 1);
   return mean > 0 ? mean : null;
 }
+// A distance that is not zero never prints as zero: "부담까지 0.0%" read as already there while the threshold was 0.05% away.
 const distanceText = (value, unit, digits) => {
-  return signedText(value, digits, unit);
+  let shown = digits;
+  while (shown < digits + 2 && value !== 0 && Number(Math.abs(value).toFixed(shown)) === 0) shown += 1;
+  return signedText(value, shown, unit);
 };
 const flipVerb = (point, dir) => dir > 0 ? (point.close ? '이상에서 마감하면' : '이상이면') : (point.close ? '아래로 마감하면' : '아래로 내려가면');
 const flipPhrase = (point, dir) => `${point.subject} ${point.mark} ${flipVerb(point, dir)}`;
