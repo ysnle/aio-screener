@@ -15,6 +15,7 @@ const PAD = { top: 14, right: 16, bottom: 30, left: 48 };
 // The widest month label ("26년 1월" at 13px) is about 44 units; neighbours closer than this overlap.
 const MIN_MONTH_LABEL_SPACING = 42;
 const GUIDE_TAG_GAP = 13; // the vertical room one guide tag needs beside another
+const GUIDE_TAG_CLEAR = 24; // baseline distance at which two guide tags' text boxes no longer touch (tags are 17px in a narrow card)
 const MONTH_MS = 30.4 * 86400000;
 
 function svgEl(doc, tag, attrs = {}) {
@@ -225,13 +226,19 @@ export function createTrendChart(doc, options = {}) {
     const ly = y(end.value);
     const lastPrice = points.length ? y(points[points.length - 1].value) : ly;
     let baseline = lastPrice < ly ? ly + GUIDE_TAG_GAP : ly - 5;
-    const shortTag = svg.querySelector?.('.trend-chart-ref-label:last-of-type');
+    const shortTags = svg.querySelectorAll?.('.trend-chart-ref-label:not(.is-long)') || [];
+    const shortTag = shortTags[shortTags.length - 1];
     const shortY = shortTag ? Number(shortTag.getAttribute('y')) : NaN;
-    if (Number.isFinite(shortY) && Math.abs(shortY - baseline) < GUIDE_TAG_GAP) baseline = baseline > shortY ? shortY + GUIDE_TAG_GAP : shortY - GUIDE_TAG_GAP;
-    baseline = Math.min(H - PAD.bottom, Math.max(PAD.top + 12, baseline));
+    const clamp = (value) => Math.min(H - PAD.bottom, Math.max(PAD.top + 12, value));
+    const touches = (value) => Number.isFinite(shortY) && Math.abs(shortY - value) < GUIDE_TAG_CLEAR;
+    baseline = clamp(baseline);
+    if (touches(baseline)) {
+      const below = clamp(shortY + GUIDE_TAG_CLEAR); const above = clamp(shortY - GUIDE_TAG_CLEAR);
+      baseline = !touches(below) && (baseline >= shortY || touches(above)) ? below : above;
+    }
     const longTag = svgEl(doc, 'text', { x: (W - PAD.right).toFixed(1), y: baseline.toFixed(1), 'text-anchor': 'end', class: 'trend-chart-ref-label is-long' });
     longTag.textContent = longGuide.label;
-    svg.append(longTag);
+    if (!touches(baseline)) svg.append(longTag); // no room beside the short guide's tag: the long guide stays unnamed rather than overprinted
   }
   const line = points.map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)},${y(point.value).toFixed(1)}`).join(' ');
   svg.append(svgEl(doc, 'path', { d: line, class: 'trend-chart-line' }));

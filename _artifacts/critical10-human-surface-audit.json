@@ -1,5 +1,5 @@
 {
-  "version": "v60.74",
+  "version": "v60.75",
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -31,7 +31,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:12.583Z"
+          "generatedAt": "2026-11-30T07:12:56.749Z"
         },
         "accessibility": {
           "status": "ok",
@@ -54,53 +54,11 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:12.600Z"
+          "generatedAt": "2026-11-30T07:12:56.768Z"
         },
-        "generatedAt": "2026-11-30T05:12:12.600Z"
+        "generatedAt": "2026-11-30T07:12:56.768Z"
       },
       "tabSequence": [
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "주도주",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "%p",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "시장 폭",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "CPI",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "200일선",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "bp",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "PER",
-          "tabindex": "0"
-        },
         {
           "tag": "BUTTON",
           "id": "",
@@ -170,48 +128,90 @@
         {
           "tag": "BUTTON",
           "id": "",
-          "name": "AMZN+4.0%",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "TSLA+5.2%",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "AVGO+3.8%",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "MU+7.6%",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "시장 상태 →",
-          "tabindex": ""
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
           "name": "관심·보유 종목 추가 → 포트폴리오",
           "tabindex": ""
+        },
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "name": "데이터 출처",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "scroll-top-btn",
+          "name": "맨 위로 스크롤",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "면책 고지",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "오류 신고",
+          "tabindex": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "name": "메인 콘텐츠로 건너뛰기",
+          "tabindex": ""
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "오늘 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "시장과 매크로 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "기술적 분석 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "테마와 섹터 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "스크리너 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "종목 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "포트폴리오 페이지",
+          "tabindex": "0"
         }
       ]
     },
     {
       "routeId": "signal",
-      "status": "ok",
-      "focusableCount": 26,
+      "status": "warn",
+      "focusableCount": 33,
       "pageTitle": "시장 상태",
       "audit": {
-        "status": "ok",
+        "status": "warn",
         "hierarchy": {
           "status": "ok",
           "pagesChecked": 1,
@@ -231,32 +231,49 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:14.654Z"
+          "generatedAt": "2026-11-30T07:12:58.440Z"
         },
         "accessibility": {
-          "status": "ok",
+          "status": "warn",
           "pagesChecked": 1,
           "issueCount": 0,
-          "warningCount": 0,
+          "warningCount": 1,
           "blockers": [],
-          "warnings": [],
+          "warnings": [
+            "small-targets:2"
+          ],
           "pages": [
             {
               "pageId": "signal",
               "pageExists": true,
               "active": true,
               "blockers": [],
-              "warnings": [],
+              "warnings": [
+                "small-targets:2"
+              ],
               "nameless": [],
               "unfocusable": [],
               "positiveTabindex": [],
-              "smallTargets": [],
+              "smallTargets": [
+                {
+                  "id": "",
+                  "selector": "#page-signal section.screen-reading > p.screen-reading__text > span.aio-term",
+                  "width": 23,
+                  "height": 28
+                },
+                {
+                  "id": "",
+                  "selector": "#page-signal section.screen-reading > p.screen-reading__text > span.aio-term",
+                  "width": 20,
+                  "height": 28
+                }
+              ],
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:14.664Z"
+          "generatedAt": "2026-11-30T07:12:58.442Z"
         },
-        "generatedAt": "2026-11-30T05:12:14.664Z"
+        "generatedAt": "2026-11-30T07:12:58.442Z"
       },
       "tabSequence": [
         {
@@ -269,6 +286,24 @@
           "tag": "BUTTON",
           "id": "",
           "name": "판정",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "반등 추적",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "하락 위치",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "name": "직전 세션",
           "tabindex": ""
         },
         {
@@ -314,12 +349,6 @@
           "tabindex": ""
         },
         {
-          "tag": "SUMMARY",
-          "id": "",
-          "name": "원자료 표 반등 단계 관측값",
-          "tabindex": ""
-        },
-        {
           "tag": "DIV",
           "id": "",
           "name": "11/20 종가 대비 등락 가로 스크롤",
@@ -356,6 +385,18 @@
           "tabindex": ""
         },
         {
+          "tag": "SPAN",
+          "id": "",
+          "name": "PER",
+          "tabindex": "0"
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "name": "CPI",
+          "tabindex": "0"
+        },
+        {
           "tag": "BUTTON",
           "id": "",
           "name": "왜 그런지 → 오늘",
@@ -377,30 +418,6 @@
           "tag": "BUTTON",
           "id": "",
           "name": "추세",
-          "tabindex": "0"
-        },
-        {
-          "tag": "BUTTON",
-          "id": "",
-          "name": "S&P 500 종가",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "7, 5일 +7, 20일 -2",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "76, 5일 +51, 20일 -9",
-          "tabindex": "0"
-        },
-        {
-          "tag": "DD",
-          "id": "",
-          "name": "12, 5일 +11, 20일 -36",
           "tabindex": "0"
         }
       ]
@@ -431,7 +448,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:15.719Z"
+          "generatedAt": "2026-11-30T07:12:59.020Z"
         },
         "accessibility": {
           "status": "ok",
@@ -454,9 +471,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:15.722Z"
+          "generatedAt": "2026-11-30T07:12:59.023Z"
         },
-        "generatedAt": "2026-11-30T05:12:15.722Z"
+        "generatedAt": "2026-11-30T07:12:59.023Z"
       },
       "tabSequence": [
         {
@@ -470,24 +487,6 @@
           "id": "",
           "name": "유틸리티",
           "tabindex": ""
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "하이일드 스프레드",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "VIX",
-          "tabindex": "0"
-        },
-        {
-          "tag": "SPAN",
-          "id": "",
-          "name": "HY",
-          "tabindex": "0"
         },
         {
           "tag": "SUMMARY",
@@ -602,6 +601,24 @@
           "id": "",
           "name": "리서치 라이브러리 페이지",
           "tabindex": "0"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "name": "용어 사전 페이지",
+          "tabindex": "0"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "sidebar-theme-btn",
+          "name": "다크 모드로 전환",
+          "tabindex": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "sidebar-kbd-btn",
+          "name": "단축키 보기 (?)",
+          "tabindex": ""
         }
       ]
     },
@@ -631,7 +648,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:16.204Z"
+          "generatedAt": "2026-11-30T07:12:59.474Z"
         },
         "accessibility": {
           "status": "warn",
@@ -665,9 +682,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:16.206Z"
+          "generatedAt": "2026-11-30T07:12:59.475Z"
         },
-        "generatedAt": "2026-11-30T05:12:16.206Z"
+        "generatedAt": "2026-11-30T07:12:59.475Z"
       },
       "tabSequence": [
         {
@@ -819,7 +836,7 @@
     {
       "routeId": "briefing",
       "status": "ok",
-      "focusableCount": 3,
+      "focusableCount": 15,
       "pageTitle": "브리핑",
       "audit": {
         "status": "ok",
@@ -842,7 +859,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:16.958Z"
+          "generatedAt": "2026-11-30T07:13:00.197Z"
         },
         "accessibility": {
           "status": "ok",
@@ -865,9 +882,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:16.961Z"
+          "generatedAt": "2026-11-30T07:13:00.198Z"
         },
-        "generatedAt": "2026-11-30T05:12:16.961Z"
+        "generatedAt": "2026-11-30T07:13:00.198Z"
       },
       "tabSequence": [
         {
@@ -1042,7 +1059,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:18.196Z"
+          "generatedAt": "2026-11-30T07:13:01.348Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1065,9 +1082,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:18.201Z"
+          "generatedAt": "2026-11-30T07:13:01.352Z"
         },
-        "generatedAt": "2026-11-30T05:12:18.201Z"
+        "generatedAt": "2026-11-30T07:13:01.352Z"
       },
       "tabSequence": [
         {
@@ -1242,7 +1259,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:18.609Z"
+          "generatedAt": "2026-11-30T07:13:01.721Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1265,9 +1282,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:18.618Z"
+          "generatedAt": "2026-11-30T07:13:01.727Z"
         },
-        "generatedAt": "2026-11-30T05:12:18.618Z"
+        "generatedAt": "2026-11-30T07:13:01.727Z"
       },
       "tabSequence": [
         {
@@ -1442,7 +1459,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:19.030Z"
+          "generatedAt": "2026-11-30T07:13:02.093Z"
         },
         "accessibility": {
           "status": "warn",
@@ -1500,9 +1517,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:19.034Z"
+          "generatedAt": "2026-11-30T07:13:02.095Z"
         },
-        "generatedAt": "2026-11-30T05:12:19.034Z"
+        "generatedAt": "2026-11-30T07:13:02.095Z"
       },
       "tabSequence": [
         {
@@ -1677,7 +1694,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:19.499Z"
+          "generatedAt": "2026-11-30T07:13:02.454Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1700,9 +1717,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:19.517Z"
+          "generatedAt": "2026-11-30T07:13:02.459Z"
         },
-        "generatedAt": "2026-11-30T05:12:19.517Z"
+        "generatedAt": "2026-11-30T07:13:02.459Z"
       },
       "tabSequence": [
         {
@@ -1854,7 +1871,7 @@
     {
       "routeId": "themes",
       "status": "ok",
-      "focusableCount": 32,
+      "focusableCount": 28,
       "pageTitle": "테마와 섹터",
       "audit": {
         "status": "ok",
@@ -1877,7 +1894,7 @@
               "warnings": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:19.992Z"
+          "generatedAt": "2026-11-30T07:13:03.042Z"
         },
         "accessibility": {
           "status": "ok",
@@ -1900,9 +1917,9 @@
               "chartIssues": []
             }
           ],
-          "generatedAt": "2026-11-30T05:12:20.021Z"
+          "generatedAt": "2026-11-30T07:13:03.059Z"
         },
-        "generatedAt": "2026-11-30T05:12:20.021Z"
+        "generatedAt": "2026-11-30T07:13:03.059Z"
       },
       "tabSequence": [
         {
@@ -2053,6 +2070,6 @@
     }
   ],
   "consoleErrors": [],
-  "generatedAt": "2026-11-30T05:12:10.891Z",
+  "generatedAt": "2026-11-30T07:12:55.507Z",
   "status": "pass"
 }

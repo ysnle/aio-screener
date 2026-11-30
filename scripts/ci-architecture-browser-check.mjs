@@ -493,7 +493,7 @@ try {
       && panel?.style.display === 'block'
       && panel?.dataset.currentTheme === themeId
       && summary?.hidden === false
-      && /구성 기준(일 미검증| \d{4}-\d{2}-\d{2})/.test(summary.textContent) /* P1588: reviewed membership shows its date */;
+      && /구성 기준(일 미검증| \d{4}-\d{2}-\d{2})/.test(document.querySelector('#page-themes .thp-expert-title')?.title || '') /* P1588: reviewed membership states its date (hover) */;
   }, relatedThemeId, { timeout: 10000 });
   const tickerThemeBridge = await page.evaluate((themeId) => ({
     requestedThemeId: themeId,

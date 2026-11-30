@@ -203,7 +203,7 @@ function createTickerLookup(documentRef, tickerIndex, registry, query, loadState
       });
     }
   }
-  section.title = '분기 말 기준으로 신고된 보유라 지금 보유 여부와 매매 시점은 알 수 없습니다.'; // the boundary is the section's hover
+  body.appendChild(element(documentRef, 'p', 'masters-ticker-lookup-boundary', '분기 말 기준으로 신고된 보유라 지금 보유 여부와 매매 시점은 알 수 없습니다.'));
   section.appendChild(body);
   return section;
 }

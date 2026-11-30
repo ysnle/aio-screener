@@ -1,8 +1,8 @@
 {
   "schemaVersion": "aio-boot-performance-evidence.v1",
-  "observedAt": "2026-11-30T06:05:40.405Z",
-  "appRevision": "v60.74",
-  "gitHead": "3206aa6591cb5ff0cf7b51294fef760c77753a6a",
+  "observedAt": "2026-11-30T07:06:44.131Z",
+  "appRevision": "v60.75",
+  "gitHead": "4e128e2dc4f8abcc37e8bdddd5c609131265127d",
   "gitClean": false,
   "environment": {
     "browser": "chromium",
@@ -16,75 +16,74 @@
   "targetStatus": "TARGET_MISS",
   "targetPolicy": "report-not-blocking",
   "targetFailures": [
-    "max long task 591 > 200",
-    "total long task 1183 > 1000",
+    "max long task 337 > 200",
     "decoded same-origin JS 2.46MB > 1.5MB"
   ],
   "metrics": {
-    "fcpMs": 1612,
-    "dclMs": 334,
-    "loadMs": 343,
-    "maxLongTaskMs": 591,
-    "totalLongTaskMs": 1183,
-    "longTaskCount": 7,
+    "fcpMs": 1868,
+    "dclMs": 351,
+    "loadMs": 361,
+    "maxLongTaskMs": 337,
+    "totalLongTaskMs": 877,
+    "longTaskCount": 6,
     "longTaskObservationWindowMs": 2000,
-    "domNodes": 3910,
-    "activeRouteDomNodes": 1728,
+    "domNodes": 3929,
+    "activeRouteDomNodes": 1734,
     "scenarioDepthDeferred": true,
     "scenarioStateLoaded": true,
     "activePage": "page-signal",
     "bootStatusPresent": false,
-    "decodedJsBytes": 2583350,
+    "decodedJsBytes": 2583527,
     "sameOriginScripts": 186,
     "crossOriginScripts": 1,
     "resourceEntries": 249,
     "jsByKind": {
-      "esmBoot": 1410795,
+      "esmBoot": 1410696,
       "classicBoot": 701158,
       "aiPanelBeforeUse": 0,
-      "postBootLazy": 471397
+      "postBootLazy": 471673
     },
     "aiPanelRequestsBeforeUse": [],
     "largestLazyFiles": [
       {
         "path": "src/chunks/chunk-ZEVOI2HR.js",
         "bytes": 74209,
-        "startMs": 780
+        "startMs": 558
       },
       {
-        "path": "src/chunks/market-regime-X566V76P.js",
-        "bytes": 41937,
-        "startMs": 2849
+        "path": "src/chunks/market-regime-X5BLPV2G.js",
+        "bytes": 41970,
+        "startMs": 2270
       },
       {
         "path": "src/chunks/legacy-screen-bridges-OGPGQYAV.js",
         "bytes": 23671,
-        "startMs": 232
+        "startMs": 247
       },
       {
-        "path": "src/chunks/analysis-WFFLVUSB.js",
+        "path": "src/chunks/analysis-E7DM2I4T.js",
         "bytes": 20713,
-        "startMs": 323
+        "startMs": 340
       },
       {
-        "path": "src/chunks/chunk-AMBE7TPF.js",
-        "bytes": 20364,
-        "startMs": 780
+        "path": "src/chunks/chunk-23XUJ5PS.js",
+        "bytes": 20473,
+        "startMs": 557
       },
       {
         "path": "src/chunks/session-lean-Y5C6CQYN.js",
         "bytes": 18742,
-        "startMs": 464
+        "startMs": 488
       },
       {
         "path": "src/chunks/chunk-RKQ5KJXN.js",
         "bytes": 15984,
-        "startMs": 781
+        "startMs": 558
       },
       {
         "path": "src/chunks/chunk-CTTWLZZD.js",
         "bytes": 14903,
-        "startMs": 780
+        "startMs": 558
       }
     ],
     "measuredBundle": "deploy",
@@ -97,8 +96,8 @@
     "glossaryBeforeUse": false,
     "termMarksBeforeGlossary": 16,
     "glossaryOnTermHover": true,
-    "routeMs": 103,
-    "wallMs": 10014,
+    "routeMs": 86,
+    "wallMs": 9452,
     "totalExternalRequests": 33,
     "quoteRequests": 24,
     "initialExternalRequests": 8,
