@@ -233,11 +233,11 @@ try {
       // A symbol open in the slot switches bar periods — 주 redraws NVDA on weekly bars and reads them; 일 returns.
       const periods = page.getByRole('group', { name: '봉 주기' });
       await periods.getByRole('button', { name: '주', exact: true }).click();
-      const weekly = await page.waitForFunction(() => document.getElementById('stock-chart-state')?.textContent === '주봉' && /주봉 기준/.test(document.getElementById('stock-chart-evidence')?.textContent || '')
+      const weekly = await page.waitForFunction(() => document.getElementById('stock-chart-state')?.textContent === '주봉' && /주봉 기준/.test(document.getElementById('stock-chart-read')?.textContent || '')
         && !!document.querySelector('#stock-chart-canvas .tv-lightweight-charts'), null, { timeout: 15000 }).then(() => true, () => false);
       const pressed = await periods.getByRole('button', { name: '주', exact: true }).getAttribute('aria-pressed');
       check(weekly && pressed === 'true', `${label}: the 주 bar period does not redraw NVDA on weekly bars in the analysis slot (v60.31)`,
-        await page.evaluate(() => ({ state: document.getElementById('stock-chart-state')?.textContent, status: document.getElementById('stock-chart-status')?.textContent, evidence: (document.getElementById('stock-chart-evidence')?.textContent || '').slice(0, 160) })));
+        await page.evaluate(() => ({ state: document.getElementById('stock-chart-state')?.textContent, status: document.getElementById('stock-chart-status')?.textContent, reading: (document.getElementById('stock-chart-read')?.textContent || '').slice(0, 160) })));
       await periods.getByRole('button', { name: '일', exact: true }).click();
       const daily = await page.waitForFunction(() => document.getElementById('stock-chart-state')?.textContent !== '주봉'
         && [...document.querySelectorAll('#stock-chart-intervals button')].find((button) => button.textContent === '일')?.getAttribute('aria-pressed') === 'true', null, { timeout: 15000 }).then(() => true, () => false);

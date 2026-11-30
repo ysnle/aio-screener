@@ -70,8 +70,9 @@ function gatheredOf(day, asOf, direction) {
   const names = facts.filter((fact) => fact.kind === 'stock-move' && fact.subjects?.[0] && sided(fact)).sort(byMateriality).slice(0, R.namesMax);
   const against = themes.filter((fact) => Number.isFinite(fact.change) && Math.sign(fact.change) === -direction).sort(byMateriality)[0] || null;
   if (!groups.length && !names.length) return null;
+  const wholeSaid = (fact) => say('{lab} {m}', { lab: fact.label, m: pctClaim(fact.id, 'groupChange1d', fact.change, asOf, fact.label) });
   const groupSaid = (fact) => {
-    const whole = say('{lab} {m}', { lab: fact.label, m: pctClaim(fact.id, 'groupChange1d', fact.change, asOf, fact.label) });
+    const whole = wholeSaid(fact);
     const part = furthestPart(fact);
     return part ? say('{whole}({name} {m})', { whole, name: part.name, m: pctClaim(`${fact.id}/${part.name}`, 'groupChange1d', part.change, asOf, part.name) }) : whole;
   };
@@ -81,7 +82,7 @@ function gatheredOf(day, asOf, direction) {
     names.length ? say('큰 종목으로는 {list}.', { list: sayJoin(names.map(nameSaid), ', ') }) : NOTHING,
     against ? say('반대로 {g}.', { g: groupSaid(against) }) : NOTHING
   ], ' ');
-  return { label: direction < 0 ? '내린 곳' : '오른 곳', said, groups: groups.map((fact) => fact.label), names: names.map((fact) => fact.subjects[0]) };
+  return { label: direction < 0 ? '내린 곳' : '오른 곳', said, groups: groups.map((fact) => fact.label), top: groups.length ? wholeSaid(groups[0]) : null, names: names.map((fact) => fact.subjects[0]) };
 }
 
 /**
@@ -161,7 +162,8 @@ function afterHoursOf(afterHours, briefs, day, asOf, regularMoves) {
  * The session read of the opening's rows.
  * @param {{rows: object, asOf: string, rebound?: object|null, day?: object|null, afterHours?: object|null, briefs?: object|null, regularMoves?: object|null}} input
  * @returns {{said: object, moves: object, gathered: object|null, split: object|null, afterHours: object|null}|null} `said`: the session's own
- *   sentence(s); `moves`: its first sentence only (the indexes' moves and their shape); `gathered`, `split` and `afterHours`: { label, said } face lines, each null without its data.
+ *   sentence(s); `moves`: its first sentence only (the indexes' moves and their shape); `gathered`, `split` and `afterHours`: { label, said } face lines, each null without its data
+ *   (`gathered.top`: the first group's own move, the line 오늘 links to 테마와 섹터 with).
  */
 export function sessionReadOf({ rows, asOf, rebound = null, day = null, afterHours = null, briefs = null, regularMoves = null } = {}) {
   if (!rows?.ndx || !Number.isFinite(rows.ndx.moves?.[1])) return null;

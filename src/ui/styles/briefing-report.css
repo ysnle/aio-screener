@@ -31,24 +31,19 @@
 #page-briefing .br-hero__subs { margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-briefing .br-hero__subs b { font-weight: 600; color: var(--color-text-primary); }
 
-/* Headline (the opening's lede, its judgement word set apart) and the reading paragraph. */
-#page-briefing .br-headline { margin: 0 0 20px; font-family: var(--font-report-serif); font-size: clamp(20px, 4.4vw, 28px); font-weight: 400; line-height: 1.45; color: var(--color-text-primary); }
-#page-briefing .br-accent { font-style: italic; color: var(--br-accent); }
-#page-briefing .br-prose { margin: 0 0 24px; font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
+/* 해설: the reading's lead lines, the rest in one fold; then the standing line that links to 시장 상태. */
+#page-briefing .br-prose { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 #page-briefing .br-prose__ai { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 /* The AI reading and the rule-built reading are never stacked: a shown AI paragraph takes the place. */
 #page-briefing .br-prose:has(> .br-prose__ai:not([hidden])) > .br-prose__rule { display: none; }
 #page-briefing .br-prose__text { margin: 0; }
 #page-briefing .br-prose__reading { margin: 6px 0 0; color: var(--color-text-secondary); }
 #page-briefing .br-prose__reading:empty { display: none; }
-
-/* Three short lines: keyword in bold, verdict after it; the one that decides the read is tinted. */
-#page-briefing .br-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-#page-briefing .br-line { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); gap: 2px 14px; align-items: baseline; padding: 10px 16px; border: 0.5px solid var(--br-rule); border-radius: var(--radius-container); }
-#page-briefing .br-line.is-tint { border-color: transparent; background: var(--color-background-emphasized); }
-#page-briefing .br-line__key { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
-#page-briefing .br-line__text { font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); }
-#page-briefing .br-line.is-tint .br-line__text { color: var(--color-text-primary); } /* step-11 ink on the step-3 tint is not sure to clear AA */
+#page-briefing .ai-analysis-rest-fold { margin-top: 10px; }
+#page-briefing .ai-analysis-rest-fold > summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; }
+#page-briefing .ai-analysis-rest { margin: 4px 0 10px; }
+#page-briefing .br-standing { margin: 16px 0 0; padding: 10px 16px; border-radius: var(--radius-container); background: var(--color-background-emphasized); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+#page-briefing .br-standing__verdict { font-weight: 600; }
 
 /* Sections: a hairline, the serif title left and the tiny basis note right. */
 #page-briefing .br-section { margin: 36px 0 0; padding: 28px 0 0; border-top: 0.5px solid var(--br-rule); }
@@ -87,6 +82,8 @@
 #page-briefing .br-timeline__report { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing .briefing-day-evidence { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing :is(.briefing-day-evidence-fold, .briefing-day-fold) > summary { font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
+#page-briefing .br-day__session { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.65; color: var(--color-text-primary); }
+#page-briefing .br-day__session b { font-weight: 600; }
 #page-briefing .br-day__more-title { margin: 8px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
 #page-briefing .br-day__more-list { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--color-text-secondary); }
 
@@ -141,7 +138,7 @@
 #page-briefing .br-checks { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 #page-briefing .br-checks > li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.65; color: var(--color-text-primary); }
 #page-briefing .br-checks > li::before { content: '›'; position: absolute; left: 2px; top: 0; color: var(--color-text-secondary); }
-#page-briefing .br-checks > li.briefing-check-fork { padding-left: 0; margin-top: 4px; }
+#page-briefing .br-checks > li.briefing-check-fork { padding-left: 0; margin-bottom: 4px; }
 #page-briefing .br-checks > li.briefing-check-fork::before { content: none; }
 #page-briefing .briefing-check-fork__node { display: inline-flex; align-items: baseline; gap: 8px; }
 #page-briefing .briefing-check-fork__when { font-size: 12px; font-weight: 600; color: var(--br-accent); font-variant-numeric: tabular-nums; }
@@ -178,11 +175,15 @@
 
 @media (max-width: 743px) {
   #page-briefing .br-masthead { margin-bottom: 22px; }
-  #page-briefing .br-line { grid-template-columns: minmax(0, 1fr); }
+  #page-briefing .br-standing .flow-next-link { min-height: 44px; }
   #page-briefing .br-section { margin-top: 28px; padding-top: 22px; }
   #page-briefing .br-timeline__item { grid-template-columns: 52px minmax(0, 1fr); gap: 0 16px; }
   #page-briefing .br-timeline__item::before { left: 59px; }
   #page-briefing .br-timeline__item::after { left: 55px; }
+  /* v60.75: the weight bar fits its 52px column (the 72px bar ran into the context line), and the report folds are a 44px tap. */
+  #page-briefing .br-timeline__when .story-weight { width: 100%; }
+  #page-briefing .br-timeline__when .story-weight__bar { flex: 1 1 auto; width: auto; min-width: 0; }
+  #page-briefing :is(.briefing-day-evidence-fold, .briefing-day-fold) > summary { box-sizing: border-box; min-height: 44px; padding: 12px 0; line-height: 20px; }
   #page-briefing .br-week__row { grid-template-columns: 60px 52px minmax(0, 1fr) 52px; gap: 4px 8px; }
   #page-briefing .br-week__move { font-size: 14px; }
   #page-briefing .br-fine { gap: 0 16px; }

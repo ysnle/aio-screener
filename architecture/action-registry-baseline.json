@@ -1,5 +1,5 @@
 {
   "schemaVersion": "action-registry-baseline-v1",
   "rule": "src/ui/actions/classic-actions.js lists the markup action names whose handler is still a classic js/ global. scripts/ci-action-registry-check.mjs fails when the list grows past classicActions; lower the number when a handler moves into src/ and registers itself.",
-  "classicActions": 68
+  "classicActions": 62
 }

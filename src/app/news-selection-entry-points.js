@@ -8,7 +8,6 @@ import {
   scoreItem, classifyTopic, newsTextSentiment, calcNewsImpactVector, buildNewsSurfaceModel, newsSelectionAudit,
   normalizeNewsItem, newsDedupeKey, NEWS_SURFACE_CONTRACTS, telegramItemQueryRelevance
 } from '../domain/news/selection.js';
-import { MACRO_KW, TECH_KW } from '../domain/news/selection-keywords.js';
 import { briefingWindowKST } from '../domain/news/scoring.js';
 
 const DAY_MS = 24 * 3600000;
@@ -51,8 +50,6 @@ export function installNewsSelection(window = globalThis) {
   window.getSentimentFromText = newsTextSentiment;
   window.calcNewsImpactVector = (item) => calcNewsImpactVector(item, env);
   window.AIO_NEWS_SURFACE_CONTRACTS = NEWS_SURFACE_CONTRACTS;
-  window.MACRO_KW = MACRO_KW; // T829 reads the seed keywords by name
-  window.TECH_KW = TECH_KW;
   window._aioNewsDedupeKey = (item) => newsDedupeKey(item, env); // the RSS fetch dedupes with the story key
   window._aioNormalizeNewsItem = (surfaceId, item, contract, nowMs, cycleWindow) => normalizeNewsItem(surfaceId, item, contract, nowMs, cycleWindow, env);
   window.AIO.telegramQueryRelevance = telegramItemQueryRelevance; // src/ui/chat/panel.js Telegram item ranking

@@ -66,7 +66,7 @@ const macro = await import('./producer/macro-history.mjs');
   const pages = read('.github/workflows/pages-deploy.yml');
   const manifest = JSON.parse(read('public-artifact-manifest.json'));
   const sw = read('sw.js');
-  for (const file of ['sec-fundamentals-extended.json', 'telegram-observed.json', 'screener-extended-universe.json', 'score-backtest-history.json', 'score-backtest-longrun.json', 'operations-slo-window.json', 'telegram-reference-window.json']) {
+  for (const file of ['sec-fundamentals-extended.json', 'telegram-observed.json', 'screener-extended-universe.json', 'score-backtest-history.json', 'score-backtest-longrun.json', 'operations-slo-window.json']) {
     check(`v59.70 R4 Pages excludes producer-only ${file}`, pages.includes(`--exclude '${file}'`));
     check(`v59.70 R4 the public artifact manifest lists ${file} as excluded`, manifest.excludedFromPagesArtifact.includes(`public-data/${file}`));
     check(`v59.70 R4 the service worker never precaches excluded ${file}`, !sw.includes(file));
@@ -96,13 +96,7 @@ const evidence = await import('../src/data/contracts/evidence.js');
   check('v59.70 R5 a record\'s own status wins over the file state', evidence.degradeAllowedUseOnStatus({ ...noStatus, status: 'ok' }, { fileState: 'stale' }).allowedUse === 'decision-with-daily-delay');
 }
 
-// R6(b) is held by ci-korea-participation-fixture (Naver parser, format guard). R6(c): OpenDART is not added (owner
-// 2026-11-04) — no run writes a 0-company kr-fundamentals file, and none is published.
-{
-  const { mergeWithPrevious } = await import('./fetch-dart-fundamentals.mjs');
-  check('v59.70 R6(c) a run that read no company publishes nothing', mergeWithPrevious({}, [], null).publish === false && mergeWithPrevious({}, [{ sym: '005930.KS', reason: 'timeout' }], null).publish === false);
-  check('v59.70 R6(c) no 0-company kr-fundamentals.json is published', (() => { try { return JSON.parse(read('public-data/kr-fundamentals.json')).count > 0; } catch { return true; } })());
-}
+// R6(b) is held by ci-korea-participation-fixture (Naver parser, format guard).
 
 // R7: the FOMC decision comes from the target history, not a hand-kept string.
 const calendars = await import('./lib/official-calendars.mjs');

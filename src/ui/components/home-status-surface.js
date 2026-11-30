@@ -36,7 +36,6 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
     el.innerHTML =
       '<div class="aio-operator-note-card aio-operator-note-priority aio-market-sentence" data-source-kind="REFERENCE" data-operational-use="reference-only" data-sentence-day="' + escHtml(line.day) + '">' +
         '<div class="aio-operator-note-meta">' +
-          '<span class="aio-operator-note-kicker">오늘의 쟁점</span>' +
           '<span class="aio-operator-note-date">' + escHtml(md) + ' 작성' + (line.by ? ', ' + escHtml(line.by) : '') + '</span>' + // v58.80 (first-users run-4): the writing day, not the close it reads
         '</div>' +
         '<div class="aio-operator-note-title">' + escHtml(line.text) + '</div>' + // The note sits inside the home verdict card, which already leads with the verdict it questions
@@ -79,7 +78,6 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
       el.style.display = '';
       el.title = title;
       el.setAttribute('data-server-age-min', String(age));
-      if (typeof _aioSchedulePublicReadiness === 'function') _aioSchedulePublicReadiness(250);
     } catch(_) {}
   }
   window._aioRenderServerDataAge = _aioRenderServerDataAge;

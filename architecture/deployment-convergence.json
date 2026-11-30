@@ -31,7 +31,7 @@
     }
   },
   "evidenceBoundary": {
-    "sourceContract": "scripts/ci-deployment-convergence-check.mjs",
+    "sourceContract": "scripts/ci-cloudflare-deployment-contract-check.mjs",
     "liveObservation": "scripts/ci-external-pipeline-check.mjs",
     "standingInvariant": "scripts/ci-live-invariant-check.mjs",
     "localCannotCertifyLive": true

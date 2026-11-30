@@ -1,5 +1,5 @@
 // Which lines of the market story (market-story.js buildMarketOpening) each screen's AI reading reads beside its own
-// figures (scripts/lib/screen-reading.mjs `story`). 오늘 and 시장 상태 show and read the whole opening and are not listed.
+// figures (scripts/lib/screen-reading.mjs `story`). 오늘 and 시장 상태 read the whole opening and are not listed.
 const lines = (...ids) => Object.freeze(ids);
 export const SCREEN_STORY = Object.freeze({
   breadth: lines('session', 'split'),
@@ -25,6 +25,11 @@ export const SCREEN_FACE = Object.freeze({
   korea: lines('tie'),
   charts: lines('tie')
 });
+
+// 오늘's own lines, in order: the session, where the fall stands and what kind of fall it is. The other lines belong to
+// 시장 상태 (the other markets, the rebound, the earnings outlook, the record) or 테마와 섹터 (where the move gathered); 오늘
+// links to them. The static shell's first paint (scripts/build-scenario-state.mjs openingStory) carries the same lines.
+export const HOME_LINES = lines('session', 'lede', 'diagnosis');
 
 /**
  * The one face line of `screen`: { line: { id, label, said }, summary } — `summary` true when it is the session's one-line

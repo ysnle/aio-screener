@@ -124,7 +124,6 @@ const POLICIES = {
   'market-day.json': { kind: 'derived-state', timestamp: ['generatedAt'], maxAgeHours: 48 }, // The last day's moves and events, linked (build-market-day, every refresh, no network)
   'today-verdict.json': { kind: 'derived-state', timestamp: ['generatedAt'], maxAgeHours: 48 }, // The 오늘 verdict the static shell paints first (build-scenario-state)
   'official-references.json': { kind: 'official-web-reference', timestamp: ['checkedAt'], maxAgeHours: 48 }, // page-verified KR references (NAAIM retired) (refresh-data, 12h heartbeat)
-  'kr-fundamentals.json': { kind: 'filing-reference', timestamp: ['generatedAt'], maxAgeHours: 24 * 14 }, // OpenDART annual accounts; v59.70 owner 2026-11-04: not collected (no key), the producer writes no 0-company file
   'bigtech-cashflow.json': { kind: 'filing-reference', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // SEC companyfacts quarterly cash flow, 9 big-tech issuers (refresh-screener, 6-hourly)
   'treasury-auctions.json': { kind: 'filing-reference', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // TreasuryDirect note/bond auction results (refresh-screener, 6-hourly)
   'kr-investor-flows.json': { kind: 'official-market-flow', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // 투자자별 순매수; v59.70 Naver Finance (refresh-screener, 6-hourly, no key)
@@ -152,7 +151,6 @@ const POLICIES = {
   'sec-fiscal-history.json': { kind: 'bounded-runtime-projection', timestamp: ['generatedAt'], maxAgeHours: 48 },
   'telegram-digest.json': { kind: 'reference-digest', timestamp: ['generatedAt', 'lastSuccessfulAt', 'meta.generatedAt'], maxAgeHours: 12 },
   'telegram-observed.json': { kind: 'producer-state', timestamp: ['generatedAt'], maxAgeHours: 24 * 3 }, // Lineage rows behind telegram-digest count (refresh-data)
-  'telegram-reference-window.json': { kind: 'research-reference', timestamp: ['reviewedAt', 'generatedAt', 'meta.generatedAt'], maxAgeHours: 24 * 90 },
   // The AI reading's last rejected attempts (operator-side, not on Pages); written only when an attempt is rejected, so no age window
   'user-research-digest.json': { kind: 'research-reference', timestamp: ['generatedAt', 'meta.generatedAt'], maxAgeHours: 24 * 90 },
   'model-validation-status.json': { kind: 'research-horizon', timestamp: ['observedAt', 'generatedAt'], maxAgeHours: 24 * 90 },

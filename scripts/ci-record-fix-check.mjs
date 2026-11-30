@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // scripts/ci-record-fix-check.mjs — gate for scripts/record-fix.mjs (QA-OPS-REC-*)
 //
-// Copies the real ledgers/CHANGELOG/version.json/EXECUTION-STATUS/rule-gap-manifest
+// Copies the real ledgers/CHANGELOG/version.json/rule-gap-manifest
 // into an os.tmpdir() root, runs record-fix on fixture entries there and asserts
 // the result parses under the same regexes the ledger gates use. The real files
 // are hashed before/after and must stay byte-identical.
@@ -26,7 +26,6 @@ const FILES = [
   '_context/open-item-baseline.json',
   'CHANGELOG.md',
   'version.json',
-  '_artifacts/full-audit-20260927/EXECUTION-STATUS.md',
 ];
 const LEDGER_GATE = 'scripts/ci-ledger-integrity-check.mjs';
 const LEDGER_LIB = 'scripts/lib/rule-ids.mjs'; // The ledger gate imports the shared R parser
@@ -90,7 +89,6 @@ const baseEntry = () => ({
   qa_section: 'record-fix fixture',
   changelog: ['**Fixture lead ({P}/{R}/QA-OPS-REC-98):** fixture text.', '**Second bullet:** more text.'],
   note: 'v99.1 — fixture note ({P}/{R}).',
-  status: { time: '10:40 KST', title: 'record-fix fixture', bullets: ['Fixture bullet for {P}.'] },
 });
 
 function run(dir, entry, extra = []) {
@@ -121,7 +119,6 @@ try {
   const qa = read(dir, FILES[2]);
   const cl = read(dir, 'CHANGELOG.md');
   const vj = read(dir, 'version.json');
-  const st = read(dir, FILES[7]);
 
   const newPHeads = [...pm.matchAll(/^##\s+P(\d+)\b/gm)].map((m) => Number(m[1]));
   check('P id allocated = max existing P + 1 and is the newest heading (QA-OPS-REC-01)', newPHeads[0] === maxP + 1 && Math.max(...newPHeads) === maxP + 1, `got ${newPHeads[0]}, expected ${maxP + 1}`);
@@ -157,13 +154,12 @@ try {
     const rows = qa.split('\n').map((l) => l.trim()).filter((l) => /^- \[[ x]\]\s+QA-[^:]+:/.test(l));
     return new Set(rows).size === rows.length;
   })());
-  check('{P}/{R} placeholders are substituted everywhere (QA-OPS-REC-05)', ![pm, rules, qa, cl, vj, st].some((t) => /\{[PR]\}/.test(t)));
-  check('substituted ids appear in violated_rule, prevention, changelog and status (QA-OPS-REC-05)', pm.includes(`- violated_rule: ${R} — fixture rule was violated.`) && pm.includes(`QA-OPS-REC-99 — ${P}/${R} record-fix gate.`) && cl.includes(`**Fixture lead (${P}/${R}/QA-OPS-REC-98):**`) && st.includes(`Fixture bullet for ${P}.`));
+  check('{P}/{R} placeholders are substituted everywhere (QA-OPS-REC-05)', ![pm, rules, qa, cl, vj].some((t) => /\{[PR]\}/.test(t)));
+  check('substituted ids appear in violated_rule, prevention and changelog (QA-OPS-REC-05)', pm.includes(`- violated_rule: ${R} — fixture rule was violated.`) && pm.includes(`QA-OPS-REC-99 — ${P}/${R} record-fix gate.`) && cl.includes(`**Fixture lead (${P}/${R}/QA-OPS-REC-98):**`));
 
   check('CHANGELOG placeholder replaced by bullets under the version heading; following bump-version line kept (QA-OPS-REC-06)', cl.startsWith(`## v99.1 (2026-10-01)\n- **Fixture lead (${P}/${R}/QA-OPS-REC-98):** fixture text.\n- **Second bullet:** more text.\n- R1 7곳 v99.1\n\n`) && !cl.includes('변경 내용을 이곳에 기록하세요\n- R1 7곳 v99.1'));
   const vjObj = JSON.parse(vj);
   check('version.json note updated, version/built preserved, still valid one-line JSON (QA-OPS-REC-07)', vjObj.note === `v99.1 — fixture note (${P}/${R}).` && vjObj.version === 'v99.1' && typeof vjObj.built === 'string' && vj.endsWith('}\n') && !vj.slice(0, -1).includes('\n'));
-  check('EXECUTION-STATUS entry is prepended with `### <date> <time> <title> (<version>)` before older entries (QA-OPS-REC-08)', new RegExp(`^# [^\\n]+\\n\\n### 2026-10-01 10:40 KST record-fix fixture \\(v99\\.1\\)\\n\\n- Fixture bullet for ${P}\\.\\n\\n### `).test(st));
 
   const frontOf = (t) => (/^---\n[\s\S]*?\n---\n/.exec(t) || [''])[0];
   const stripLv = (f) => f.replace(/^last_verified:.*$/m, '');
@@ -230,6 +226,7 @@ try {
     writeFileSync(join(d, FILES[2]), `${read(d, FILES[2])}\n${row[0]}\n`);
   }, /exactly one existing row/);
   rejected('missing verify_by', (e) => { delete e.qa[1].verify_by; }, /verify_by is required/);
+  rejected('v60.75 retired status field', (e) => { e.status = { time: '10:40 KST', title: 't', bullets: ['b'] }; }, /status is retired/);
   rejected('missing version heading in CHANGELOG', (e) => { e.version = 'v99.2'; }, /bump-version/);
   rejected('version.json not bumped', (e, d) => { writeFileSync(join(d, 'version.json'), '{"version":"v98.0","built":"x","note":"y"}\n'); }, /bump-version/);
   rejected('duplicate forced P id', (e) => { e.p.id = maxP; }, /P\d+ already exists/);
@@ -242,23 +239,23 @@ try {
   rejected('missing p.files', (e) => { delete e.p.files; }, /p\.files is required/);
   rejected('absolute p.files', (e) => { e.p.files = ['C:/Projects/AIO/src/x.js']; }, /p\.files is required/);
 
-  // ── r:null, no status, no placeholder, existing QA section ────────────────
+  // ── r:null, no placeholder, existing QA section ───────────────────────────
   {
     const d = makeRoot({ mutate: (root) => {
       const cl2 = read(root, 'CHANGELOG.md').replace('- <!-- 변경 내용을 이곳에 기록하세요 -->\n', '');
       writeFileSync(join(root, 'CHANGELOG.md'), cl2);
     } });
     const e = baseEntry();
-    e.r = null; e.status = null;
+    e.r = null;
     e.p.violated_rule = 'No new rule.'; e.p.prevention = 'None {P}.'; e.qa = e.qa.map((row) => ({ ...row, verify_by: 'gate {P}' }));
     e.changelog = ['**No rule ({P}):** text.'];
     e.note = 'v99.1 — note.';
     const before2 = read(d, FILES[1]);
     const first = run(d, e);
-    check('r:null / status:null entry records without touching RULES or EXECUTION-STATUS (QA-OPS-REC-14)', first.code === 0 && read(d, FILES[1]) === before2, first.err);
+    check('r:null entry records without touching RULES (QA-OPS-REC-14)', first.code === 0 && read(d, FILES[1]) === before2, first.err);
     check('with no placeholder, bullets go right under the version heading (QA-OPS-REC-14)', read(d, 'CHANGELOG.md').startsWith(`## v99.1 (2026-10-01)\n- **No rule (${P}):** text.\n- R1 7곳 v99.1\n`));
     const e2 = baseEntry();
-    e2.p.title = 'second fixture'; e2.r = null; e2.status = null; e2.p.violated_rule = 'x'; e2.p.prevention = 'y';
+    e2.p.title = 'second fixture'; e2.r = null; e2.p.violated_rule = 'x'; e2.p.prevention = 'y';
     e2.qa = [{ id: 'QA-OPS-REC-97', text: 'second row', verify_by: 'gate' }];
     e2.changelog = ['second']; e2.note = 'n';
     const second = run(d, e2);
@@ -275,7 +272,7 @@ try {
     const after = snapshot(d);
     const changedFiles = FILES.filter((rel) => after[rel] !== snap[rel]);
     check('v57.54 change-only entry exits 0 and allocates no P id', r.code === 0 && /change-only entry: no P id allocated/.test(r.out) && !/allocated: P/.test(r.out), r.err || r.out);
-    check('v57.54 change-only entry writes only CHANGELOG.md and version.json (postmortem, rules, QA, status untouched)', JSON.stringify(changedFiles) === JSON.stringify(['CHANGELOG.md', 'version.json']), changedFiles.join(', '));
+    check('v57.54 change-only entry writes only CHANGELOG.md and version.json (postmortem, rules, QA untouched)', JSON.stringify(changedFiles) === JSON.stringify(['CHANGELOG.md', 'version.json']), changedFiles.join(', '));
     check('v57.54 change-only bullets replace the bump-version placeholder', read(d, 'CHANGELOG.md').startsWith('## v99.1 (2026-10-01)\n- **Fixture feature (v99.1):** non-defect change.\n- R1 7곳 v99.1\n'));
     check('v57.54 change-only note lands in version.json', JSON.parse(read(d, 'version.json')).note === 'v99.1 — change-only fixture note.');
     const withQa = { ...changeOnly(), qa: [{ id: 'QA-OPS-REC-96', text: 'Change-only QA row', verify_by: 'ci-record-fix-check.mjs', done: true }], qa_section: 'change-only fixture' };
@@ -381,7 +378,7 @@ try {
 }
 
 const realAfter = hashReal();
-check('real ledgers, CHANGELOG, version.json and EXECUTION-STATUS are byte-identical before and after the run (QA-OPS-REC-17)', JSON.stringify(realBefore) === JSON.stringify(realAfter));
+check('real ledgers, CHANGELOG and version.json are byte-identical before and after the run (QA-OPS-REC-17)', JSON.stringify(realBefore) === JSON.stringify(realAfter));
 
 if (failures.length) {
   console.error('Record-fix check failed:');

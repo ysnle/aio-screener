@@ -47,6 +47,12 @@ export function qaOrigin(env = process.env) {
 // alert said "13 consecutive failures" while the data itself was current.
 export const WATCHDOG_PROFILE = 'watchdog';
 
+/** The gates the watchdog profile runs: its own groups' gates and every gate flagged `watchdog` in another group. */
+export function watchdogGates(manifest) {
+  const groups = manifest?.profiles?.[WATCHDOG_PROFILE] || [];
+  return Object.entries(manifest?.groups || {}).flatMap(([name, group]) => (group.gates || []).filter((gate) => groups.includes(name) || gate.watchdog));
+}
+
 /** true when a failure of this gate fails the run (false = reported as ADVISORY). */
 export function failureBlocks(gate, origin, profile = null) {
   if (profile === WATCHDOG_PROFILE && gate?.watchdogRole === 'maintenance') return false;

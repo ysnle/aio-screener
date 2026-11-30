@@ -28,7 +28,6 @@
 /* v59.74 (owner 2026-11-07): chart layer chips, study panes, the read chips and the market candle strip (stock-chart-layers.js, market-candles.js). */
 .stock-chart-layers { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 6px 0 2px; }
 .stock-chart-layer-group, .stock-chart-layer-group.sx-seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: 100%; }
-@media (max-width: 743px) { .stock-chart-layer-group.sx-seg > button { min-height: 36px !important; padding: 0 8px !important; } }
 .stock-chart-panes { width: 100%; } .stock-chart-pane { border-top: 1px solid var(--color-border-muted); }
 .stock-chart-pane-label { position: absolute; top: 3px; left: 6px; z-index: 3; font-size: var(--fs-min); color: var(--color-text-secondary); pointer-events: none; font-variant-numeric: tabular-nums; }
 .stock-chart-layer-label { font-size: 12px; color: var(--color-text-secondary); margin-right: 2px; }
@@ -65,18 +64,35 @@
 .charts-candle-canvas { width: 100%; }
 .chart-chip { font-size: 12px; line-height: 1.4; padding: 1px 8px; border-radius: var(--radius-full); border: 1px solid var(--color-border-muted); color: var(--color-text-secondary); white-space: nowrap; }
 .chart-chip.is-up { color: var(--candle-up); border-color: currentColor; } .chart-chip.is-down { color: var(--candle-down); border-color: currentColor; }
-/* Weekly · daily · hourly trend strip under the interval buttons; the interval on screen is underlined. */
-.stock-chart-mtf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 2px; }
+/* The chart's read-only facts (stock-chart-layers.js): plain text items with a dot between them, no outline — the outlined
+   buttons with × under them are the settings that are on. */
+.chart-read { font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); white-space: nowrap; }
+.chart-read.is-up { color: var(--candle-up); } .chart-read.is-down { color: var(--candle-down); }
+.stock-chart-layer-read > .chart-read + .chart-read::before { content: "·"; margin: 0 6px 0 2px; color: var(--color-text-secondary); }
+/* Weekly · daily · hourly trend strip under the reading; the interval on screen is underlined. */
+.stock-chart-mtf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0 0; }
 .stock-chart-mtf[hidden] { display: none; }
 .stock-chart-mtf-label { font-size: 12px; color: var(--text-tertiary, var(--color-text-secondary)); margin-right: 2px; }
 .stock-chart-mtf-chip { background: transparent; cursor: pointer; font: inherit; font-size: 12px; min-height: 24px; }
 .stock-chart-mtf-chip[aria-current="true"] { font-weight: 600; box-shadow: inset 0 -2px 0 currentColor; cursor: default; }
 .stock-chart-mtf-chip:focus-visible { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 1px; }
-/* On a phone the toggles took four rows and pushed the candles below the first screen; the layer
-   groups scroll sideways in one row on narrow screens, so the chart starts near the top. */
-@media (max-width: 743px) {
-  .stock-chart-layers { flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-  .stock-chart-layers::-webkit-scrollbar { display: none; }
-  .stock-chart-layer-group, .stock-chart-layer-group.sx-seg { flex: 0 0 auto; flex-wrap: nowrap; max-width: none; }
-  .stock-chart-layer-group.sx-seg > button, .stock-chart-layer-label { white-space: nowrap; }
+/* The display controls under the chart (stock-chart-controls.js): the opener and the toggles that are on; the panel holds
+   every group and wraps on any width, so no row scrolls sideways. */
+.stock-chart-reads { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.stock-chart-reads > .stock-chart-layer-read, .stock-chart-reads .stock-chart-draw-read { margin: 0; }
+.stock-chart-controls { margin-top: 10px; }
+.stock-chart-controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.stock-chart-controls-open { font: inherit; font-size: 14px; font-weight: 600; min-height: 36px; padding: 0 14px; border: 0.5px solid var(--color-border); border-radius: var(--radius-full); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.stock-chart-controls-open[aria-expanded="true"] { background: var(--surface-3, transparent); }
+.stock-chart-active { display: flex; flex-wrap: wrap; gap: 6px; }
+.stock-chart-active[hidden] { display: none; }
+.stock-chart-active-chip { background: transparent; font: inherit; font-size: 12px; min-height: 36px; padding: 0 10px; color: var(--color-text-primary); cursor: pointer; }
+.stock-chart-active-chip::after { content: " ×"; color: var(--color-text-secondary); }
+.stock-chart-controls-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--color-border-muted); }
+.stock-chart-controls-panel[hidden] { display: none; }
+.stock-chart-controls-panel .stock-chart-layers { margin: 0; }
+.stock-chart-controls-panel :is(.stock-chart-draw, .stock-chart-compare-row) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: 100%; }
+.stock-chart-controls-open:focus-visible, .stock-chart-active-chip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+@media (max-width: 743px), (pointer: coarse) {
+  .stock-chart-controls-open, .stock-chart-active-chip, .stock-chart-controls-panel :is(button, input), .stock-chart-mtf-chip { min-height: 44px; }
 }

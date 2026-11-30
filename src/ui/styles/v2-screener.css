@@ -202,6 +202,12 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
 #page-screener .screener-mix .stock-read-bar { height: 6px; border-radius: var(--radius-full); }
 #page-screener .screener-mix .stock-read-legend .is-stock::before { background: var(--color-text-primary); }
 #page-screener .scr-excess-legend { margin: 6px 0 0; }
+#page-screener .scr-excess-key { margin-bottom: 4px; }
+#page-screener .scr-excess-key-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+#page-screener .scr-excess-key-item { display: inline-flex; align-items: center; gap: 4px; }
+#page-screener .scr-excess-swatch { display: inline-block; width: 14px; height: 6px; border-radius: var(--radius-full); }
+#page-screener .scr-excess-swatch.is-stock { background: linear-gradient(90deg, var(--color-data-up) 50%, var(--color-data-down) 50%); }
+#page-screener .scr-excess-swatch.is-index { background: rgba(var(--ink-rgb), 0.28); }
 #page-screener .scr-why-range-bar { margin: 10px 0 10px; }
 #page-screener .scr-why-range-legend { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
 #page-screener .scr-cap-order { color: var(--color-text-secondary); }

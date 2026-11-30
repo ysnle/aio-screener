@@ -120,7 +120,6 @@ export const DATA_PUBLISH_SETS = Object.freeze({
       'public-data/sp500-weights.json',
       'public-data/us-listings.json', // v57.81
       'public-data/consensus-estimates.json', // v57.54
-      'public-data/kr-fundamentals.json', // P1654 (blocked on DART_API_KEY)
       'public-data/kr-investor-flows.json', // v59.70
       'public-data/tw-monthly-revenue.json', // v59.56
       'public-data/backtest-history.json',

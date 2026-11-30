@@ -31,8 +31,8 @@ import * as aiChainDomain from '../src/domain/briefing/ai-chain-flow.js';
 import { indexSaid } from '../src/domain/briefing/day-account.js';
 import { openingFacts } from './lib/claim-facts.mjs';
 import { todayVerdictFrom } from './build-scenario-state.mjs';
-import { paintOpening } from '../src/ui/components/market-story.js';
-import { SCREEN_STORY, SCREEN_FACE, screenFaceLine } from '../src/domain/market/story/screen-story.js';
+import { paintHomeFace, paintSignalFace } from '../src/ui/components/market-story.js';
+import { SCREEN_STORY, SCREEN_FACE, HOME_LINES, screenFaceLine } from '../src/domain/market/story/screen-story.js';
 import { sessionDivergences, DIVERGENCE_RULES } from '../src/domain/market/day/day-cause.js';
 import { koreaBigMoveSaid, KOREA_BIG_MOVE_PCT } from '../src/domain/market/korea/korea-session-link.js';
 import { LONGRUN_INDEXES } from './build-index-longrun.mjs';
@@ -583,10 +583,11 @@ await runSections('market-story', [
     assert.doesNotMatch(said(rebound, 'records').text, /이후 나스닥 100이 하루/, 'v60.51 nothing without the tables');
     assert.doesNotMatch(said(build(base), 'records').text, /하락 구간 안이었습니다/, 'v60.51 nothing outside a rebound');
   });
-  check('v60.51 the produced record and the static shell carry the conditions line', () => {
+  check('v60.75 the produced record carries 오늘\'s lines; the conditions line stays on 시장 상태, where the rebound tracker is', () => {
     const regime = { available: true, overall: '부담 우세', asOf: '2026-11-23', heroLine: 'x', counts: { favorable: 0, neutral: 2, burden: 4, unknown: 0 } };
     const record = todayVerdictFrom(regime, 'now', 'm', rebound);
-    assert.deepEqual(record.story.lines.map((line) => [line.id, line.label]), [['session', ''], ['lede', ''], ['diagnosis', '쏠림 되돌림'], ['watch', '반등 시도'], ['records', '']], 'v60.51 rebound');
+    assert.deepEqual(record.story.lines.map((line) => [line.id, line.label]), [['session', ''], ['lede', ''], ['diagnosis', '쏠림 되돌림']], 'v60.75 faces');
+    assert.ok(rebound.lines.some((line) => line.id === 'watch' && line.label === '반등 시도') && rebound.track?.rows?.length, 'v60.75 faces: the conditions line and the tracker 오늘 links to');
     assert.equal(record.schemaVersion, 'today-verdict.v1', 'v60.51 rebound');
   });
   check('v60.51 no instruction and no size word on the rebound lines', () => {
@@ -812,15 +813,32 @@ await runSections('market-story', [
     { id: 'us-pce', name: 'PCE (연준 기준 물가)', date: '2026-11-26' }, { id: 'us-cpi', name: 'CPI (소비자물가)', date: '2026-12-10' }];
   const crossBuild = (more = {}) => buildMarketOpening({ history: markets(day2, more), macroHistory: pathHistory(), regime: regimeOf(), events: EVENTS, ...more.opening });
   const cross = crossBuild();
+  // The face's 'cross' lines are the rebound's confirmation checks (rebound-quality.js); the other markets' state rows
+  // (opening.cross) feed the AI facts and the briefing's fine print.
   const crossLines = (opening) => opening.lines.filter((line) => line.id === 'cross');
-  check('v60.55 cross-market: five rows and the policy path sit after the session lines and before the lede, headed by the rebound\'s tally', () => {
+  const rowOf = (opening, id) => opening.cross.find((row) => row.id === id);
+  // A state row as the AI fact line carries it: its figures, the rebound mark, then the fixed clause.
+  const rowText = (opening, id) => {
+    if (id === 'rates-path') { const rates = rowOf(opening, 'rates'); return `${rates.path.said.text}${rates.next ? ` · ${rates.next.said.text}` : ''} — ${rates.path.meaning}`; }
+    const row = rowOf(opening, id);
+    return `${row.said.text}${row.since ? ` · 저점 뒤 ${row.since.mark}` : ''} — ${row.meaning}`;
+  };
+  check('v60.76 rebound confirmation: on a rebound, the tally head and one line per check sit after the session lines and before the lede — what it is, its mark, its figures', () => {
     const ids = cross.lines.map((line) => line.id);
-    assert.deepEqual(ids.slice(0, ids.indexOf('lede') + 1), ['session', 'cross-head', 'cross', 'cross', 'cross', 'cross', 'cross', 'cross', 'lede'], 'v60.55 cross-market');
-    assert.deepEqual(crossLines(cross).map((line) => [line.key, line.label]), [['credit', '신용 부담'], ['dollar', '달러 부담'], ['volatility', '변동성 양호'], ['breadth', '시장 폭 중립'], ['rates', '금리 중립'], ['rates-path', '금리 경로 인상 반영']], 'v60.55 cross-market: each state is the axis\'s (the dollar: its leg of the 유가와 달러 axis)');
+    assert.deepEqual(ids.slice(0, ids.indexOf('lede') + 1), ['session', 'cross-head', 'cross', 'cross', 'cross', 'cross', 'cross', 'cross', 'lede'], 'v60.76 rebound confirmation');
+    assert.deepEqual(crossLines(cross).map((line) => line.key), ['credit', 'dollar', 'volatility', 'breadth', 'crypto', 'crossAsset'], 'v60.76 rebound confirmation: one line per check');
+    for (const line of crossLines(cross)) {
+      const check = cross.rebound.quality.checks.find((item) => item.id === line.key);
+      assert.equal(line.tag, check.met == null ? '자료 없음' : check.met ? '확인' : '미확인', 'v60.76 rebound confirmation: the mark is the check\'s own word');
+      assert.equal(line.figures.text, check.value.text, 'v60.76 rebound confirmation: its figures, low to latest');
+      assert.ok(!('meaning' in line), 'v60.76 rebound confirmation: no second sentence');
+    }
     assert.equal(cross.lines.find((line) => line.id === 'cross-head').label, cross.rebound.quality.word, 'v60.55 cross-market: the head is the rebound\'s own tally word');
+    assert.deepEqual(cross.cross.map((row) => [row.id, `${row.label} ${row.word}`]), [['credit', '신용 부담'], ['dollar', '달러 부담'], ['volatility', '변동성 양호'], ['breadth', '시장 폭 중립'], ['rates', '금리 중립']], 'v60.55 cross-market: each state is the axis\'s (the dollar: its leg of the 유가와 달러 axis)');
+    assert.equal(rowOf(cross, 'rates').path.word, '인상 반영', 'v60.55 cross-market');
   });
-  check('v60.55 cross-market: each row is its figures with their own dates, the rebound mark, then the fixed clause', () => {
-    const text = (key) => crossLines(cross).find((line) => line.key === key).said.text;
+  check('v60.55 cross-market: each state row is its figures with their own dates, the rebound mark, then the fixed clause', () => {
+    const text = (key) => rowText(cross, key);
     assert.equal(text('credit'), '하이일드 스프레드 363bp(11/23), 5거래일 +43bp, 20거래일 +43bp · 저점 뒤 미확인 — 기업이 돈 빌리는 값이 높거나 빠르게 오르는 중이라, 주식 하락이 자금 걱정으로 번질 수 있는 상태', 'v60.55 cross-market: the spread is the credit axis\'s observation, dated');
     assert.equal(text('dollar'), '달러 지수 103.00, 20거래일 +3.0% · 저점 뒤 미확인 — 달러가 빠르게 강해지는 중이라 세계 돈줄이 조여 위험자산에 부담이 되는 쪽', 'v60.55 cross-market');
     assert.match(text('volatility'), /^VIX 26\.00, 5거래일 \+30\.0%, 3개월 VIX 25\.00 · 저점 뒤 (확인|미확인|자료 없음) — 옵션 시장이 큰 흔들림을 예상하지 않는 상태$/, 'v60.55 cross-market: the clause follows the axis state');
@@ -829,31 +847,32 @@ await runSections('market-story', [
     assert.equal(text('rates-path'), '2년물 − 기준금리 중간값 +80bp(11/23), 10/23에는 +100bp · 다음 물가 발표 11/26 PCE (연준 기준 물가) — 인상 반영이 줄어드는 중이라, 물가가 식는 발표가 이어지면 인상 가격이 빠지고 인하 기대로 넘어갈 수 있음', 'v60.55 cross-market: the gap a month back, and the first CPI or PCE after the session (not one on it, not another release)');
   });
   check('v60.55 cross-market: every printed figure is a claim and no claim errs; no order, no source name, no textbook wording, no emoji', () => {
-    for (const line of [...crossLines(cross), cross.lines.find((item) => item.id === 'cross-head')]) {
-      assert.deepEqual(unclaimedFigures(line.said), [], `v60.55 cross-market: figures without a claim: ${line.said.text}`);
-      assert.deepEqual(saidIssues(line.said, openingFacts(markets(day2), pathHistory())).filter(isClaimError), [], `v60.55 cross-market: claim errors: ${line.said.text}`);
-      assert.doesNotMatch(line.said.text, /사세요|파세요|매수하|매도하|FRED|ICE|Cboe|란 |하는 법|\p{Extended_Pictographic}/u, `v60.55 cross-market: ${line.said.text}`);
+    for (const said of [...crossLines(cross).map((line) => line.said), cross.lines.find((item) => item.id === 'cross-head').said]) {
+      assert.deepEqual(unclaimedFigures(said), [], `v60.55 cross-market: figures without a claim: ${said.text}`);
+      assert.deepEqual(saidIssues(said, openingFacts(markets(day2), pathHistory())).filter(isClaimError), [], `v60.55 cross-market: claim errors: ${said.text}`);
+      assert.doesNotMatch(said.text, /사세요|파세요|매수하|매도하|FRED|ICE|Cboe|란 |하는 법|\p{Extended_Pictographic}/u, `v60.55 cross-market: ${said.text}`);
     }
   });
   check('v60.55 cross-market: the dollar leg — burden past the line (at the top of its range from +2%), favorable at -2%, neutral between', () => {
-    const dollar = (dxy, position) => crossLines(buildMarketOpening({ history: markets(day2).map((row) => (row.date === LAST ? { ...row, dxy } : row)), macroHistory: pathHistory(), regime: regimeOf(LAST, { dxyPosition: position }), events: EVENTS }))
-      .find((line) => line.key === 'dollar').state;
+    const dollar = (dxy, position) => rowOf(buildMarketOpening({ history: markets(day2).map((row) => (row.date === LAST ? { ...row, dxy } : row)), macroHistory: pathHistory(), regime: regimeOf(LAST, { dxyPosition: position }), events: EVENTS }), 'dollar').state;
     assert.deepEqual([dollar(102.2, 1), dollar(102.2, 0.5), dollar(102.6, 0.5), dollar(97.9, 0.5), dollar(99, 0.5)], ['burden', 'neutral', 'burden', 'favorable', 'neutral'], 'v60.55 cross-market');
   });
-  check('v60.55 cross-market: a regime of another session, or none, gives no rows (no state is borrowed); a growth-scare 중립 takes its own clause', () => {
-    assert.equal(crossLines(buildMarketOpening({ history: markets(day2), macroHistory: pathHistory(), regime: regimeOf('2026-11-23'), events: EVENTS })).length, 0, 'v60.55 cross-market');
+  check('v60.55 cross-market: a regime of another session, or none, gives no state rows (no state is borrowed); a growth-scare 중립 takes its own clause', () => {
+    assert.equal(buildMarketOpening({ history: markets(day2), macroHistory: pathHistory(), regime: regimeOf('2026-11-23'), events: EVENTS }).cross.length, 0, 'v60.55 cross-market');
     const none = buildMarketOpening({ history: markets(day2), macroHistory: pathHistory(), events: EVENTS });
-    assert.ok(!none.lines.some((line) => line.id.startsWith('cross')) && !openingFactLines(none).some((line) => line.startsWith('다른 시장')), 'v60.55 cross-market');
+    assert.ok(!none.cross.length && !openingFactLines(none).some((line) => line.startsWith('다른 시장')), 'v60.55 cross-market');
+    assert.equal(crossLines(none).length, 0, 'v60.76 rebound confirmation: no confirmation block without the regime of this session');
     const scare = buildMarketOpening({ history: markets(day2), macroHistory: pathHistory(), regime: regimeOf(LAST, { growthScare: { spx20: -5 } }), events: EVENTS });
-    assert.match(crossLines(scare).find((line) => line.key === 'rates').said.text, / — 10년 금리는 내렸지만 주가도 함께 빠져, 할인율 안도보다 성장 걱정 쪽$/, 'v60.55 cross-market');
+    assert.equal(rowOf(scare, 'rates').meaning, '10년 금리는 내렸지만 주가도 함께 빠져, 할인율 안도보다 성장 걱정 쪽', 'v60.55 cross-market');
   });
   check('v60.55 cross-market: a series with no close on the session says its own date, and one with none at all says 값 없음', () => {
-    const stale = crossLines(buildMarketOpening({ history: markets(day2, { drop: ['breadth50', 'breadth200', 'vix', 'vix3m', 'dxy', 'tnx'] }), macroHistory: pathHistory(), regime: regimeOf(), events: EVENTS }));
-    assert.match(stale.find((line) => line.key === 'breadth').said.text, /^50일선 위 종목 45%\(11\/23\)/, 'v60.55 cross-market: the 11/23 share is said as 11/23\'s');
-    assert.match(stale.find((line) => line.key === 'volatility').said.text, /^VIX 20\.00\(11\/23\)/, 'v60.55 cross-market');
-    const bare = crossLines(buildMarketOpening({ history: day2, macroHistory: credit(3.2), regime: { ...regimeOf(), axes: regimeOf().axes.map((row) => (row.id === 'credit' ? { ...row, state: 'unknown', observation: null } : row)) }, events: [] }));
-    assert.deepEqual(bare.map((line) => line.said.text.split(' — ')[0].split(' · ')[0]), ['하이일드 스프레드 값 없음', '달러 지수 값 없음', 'VIX 값 없음', '50일선 위 종목 45%(5거래일 전 45%)', '10년 금리 값 없음'], 'v60.55 cross-market: no path without a 2-year, nothing filled');
-    assert.equal(bare.find((line) => line.key === 'credit').label, '신용 확인 불가', 'v60.55 cross-market');
+    const stale = buildMarketOpening({ history: markets(day2, { drop: ['breadth50', 'breadth200', 'vix', 'vix3m', 'dxy', 'tnx'] }), macroHistory: pathHistory(), regime: regimeOf(), events: EVENTS });
+    assert.match(rowOf(stale, 'breadth').said.text, /^50일선 위 종목 45%\(11\/23\)/, 'v60.55 cross-market: the 11/23 share is said as 11/23\'s');
+    assert.match(rowOf(stale, 'volatility').said.text, /^VIX 20\.00\(11\/23\)/, 'v60.55 cross-market');
+    const bare = buildMarketOpening({ history: day2, macroHistory: credit(3.2), regime: { ...regimeOf(), axes: regimeOf().axes.map((row) => (row.id === 'credit' ? { ...row, state: 'unknown', observation: null } : row)) }, events: [] });
+    assert.deepEqual(bare.cross.map((row) => row.said.text), ['하이일드 스프레드 값 없음', '달러 지수 값 없음', 'VIX 값 없음', '50일선 위 종목 45%(5거래일 전 45%)', '10년 금리 값 없음'], 'v60.55 cross-market: nothing filled');
+    assert.ok(!rowOf(bare, 'rates').path, 'v60.55 cross-market: no path without a 2-year');
+    assert.equal(`${rowOf(bare, 'credit').label} ${rowOf(bare, 'credit').word}`, '신용 확인 불가', 'v60.55 cross-market');
   });
   check('v60.55 cross-market: the AI fact lines carry each row with its rule-decided word, the path with its proxy caveat and the next release, after the session and before the standing', () => {
     const lines = openingFactLines(cross);
@@ -863,52 +882,73 @@ await runSections('market-story', [
     assert.ok(lines.includes('다른 시장 금리 경로(2년물로 어림한 값이라 기간·위험 프리미엄이 섞임, 인상·인하 횟수 아님): 인상 반영 — 2년물 − 기준금리 중간값 +80bp(11/23), 10/23에는 +100bp — 지금 뜻: 인상 반영이 줄어드는 중이라, 물가가 식는 발표가 이어지면 인상 가격이 빠지고 인하 기대로 넘어갈 수 있음'), 'v60.55 cross-market');
     assert.ok(lines.includes('다른 시장 금리 다음 확인(수집된 발표 일정): 다음 물가 발표 11/26 PCE (연준 기준 물가)'), 'v60.55 cross-market');
   });
-  check('v60.56 cross-market: the produced record (오늘\'s static shell) carries the one synthesis line where the rows were, no head and no rows', () => {
+  check('v60.75 faces: the produced record (오늘\'s static shell) carries 오늘\'s own lines only — the session, the lede, the diagnosis', () => {
     const record = todayVerdictFrom({ available: true, overall: '부담 우세', asOf: LAST, heroLine: 'x', counts: { favorable: 0, neutral: 2, burden: 4, unknown: 0 } }, 'now', 'm', cross);
-    const ids = record.story.lines.map((line) => line.id);
-    assert.deepEqual(ids.slice(0, ids.indexOf('lede') + 1), ['session', 'cross', 'lede'], 'v60.56 home-synthesis');
-    assert.deepEqual(record.story.lines.find((line) => line.id === 'cross'), { id: 'cross', label: '다른 시장', text: cross.crossSummary.said.text }, 'v60.56 home-synthesis');
+    assert.deepEqual(record.story.lines.map((line) => line.id), HOME_LINES.filter((id) => cross.lines.some((line) => line.id === id)), 'v60.75 faces');
+    assert.ok(cross.lines.some((line) => line.id === 'cross') && !record.story.lines.some((line) => line.id.startsWith('cross')), 'v60.75 faces: the other markets stay on 시장 상태');
   });
-  check('v60.56 home-synthesis: one sentence from the same rows — each state\'s markets (부담, 중립, 양호, 자료 없음), then the rate path and the next inflation release', () => {
-    assert.equal(cross.crossSummary.said.text, '부담: 신용·달러. 중립: 시장 폭·금리. 양호: 변동성. 금리 경로 인상 반영, 다음 물가 발표 11/26 PCE (연준 기준 물가).', 'v60.56 home-synthesis');
-    for (const bucket of cross.crossSummary.buckets) for (const name of bucket.names) assert.ok(cross.cross.some((row) => row.label === name && (row.state === bucket.state)), `v60.56 home-synthesis: ${name} is in its row's own state`);
-    assert.equal(cross.crossSummary.buckets.flatMap((bucket) => bucket.names).length, cross.cross.length, 'v60.56 home-synthesis: every row once');
-    const bare = buildMarketOpening({ history: day2, macroHistory: credit(3.2), regime: { ...regimeOf(), axes: regimeOf().axes.map((row) => (row.id === 'credit' ? { ...row, state: 'unknown', observation: null } : row)) }, events: [] });
-    assert.equal(bare.crossSummary.said.text, '중립: 시장 폭·금리. 양호: 변동성. 자료 없음: 신용·달러. 금리 경로 자료 없음.','v60.56 home-synthesis: a row without a state and a missing path are said as 자료 없음, never dropped');
-    assert.equal(buildMarketOpening({ history: markets(day2), macroHistory: pathHistory(), events: EVENTS }).crossSummary, null, 'v60.56 home-synthesis: no rows, no sentence');
-    assert.deepEqual(unclaimedFigures(cross.crossSummary.said), [], 'v60.56 home-synthesis');
-    assert.doesNotMatch(cross.crossSummary.said.text, /사세요|파세요|매수하|매도하|뜻합니다|\p{Extended_Pictographic}/u, 'v60.56 home-synthesis');
-  });
-  check('v60.56 home-synthesis: 오늘 paints the one sentence in place of the rows; 시장 상태 keeps the rows and adds the tracker under the session lines', () => {
-    const node = (tag) => ({ tag, className: '', textContent: '', dataset: {}, style: {}, hidden: false, children: [], attrs: {}, append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, setAttribute(k, v) { this.attrs[k] = v; } });
-    const doc = { createElement: node, createTextNode: (text) => ({ tag: '#text', textContent: text, children: [], dataset: {} }) };
-    const all = (item) => [item, ...item.children.flatMap(all)];
+  const node = (tag) => ({ tag, className: '', textContent: '', dataset: {}, style: {}, hidden: false, children: [], attrs: {}, append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, setAttribute(k, v) { this.attrs[k] = v; } });
+  const doc = { createElement: node, createTextNode: (text) => ({ tag: '#text', textContent: text, children: [], dataset: {} }) };
+  const all = (item) => [item, ...item.children.flatMap(all)];
+  const textOf = (item) => all(item).map((part) => part.textContent).join('');
+  check('v60.75 faces: 오늘 paints the session, why it moved, where the fall stands — no other market, rebound, earnings or record line, each said once', () => {
     const home = node('div');
-    assert.ok(paintOpening(doc, home, cross, null, { summary: true }), 'v60.56 home-synthesis');
-    assert.deepEqual(home.children.slice(0, 3).map((child) => child.dataset.part), ['session', 'cross', 'lede'], 'v60.56 home-synthesis: session, the one sentence, the lede');
-    assert.equal(all(home).map((part) => part.textContent).join('').includes(`다른 시장 — ${cross.crossSummary.said.text}`), true, 'v60.56 home-synthesis');
-    assert.ok(!all(home).some((item) => item.className === 'opening-cross__row' || item.className === 'rebound-track'), 'v60.56 home-synthesis: no rows and no tracker on 오늘');
-    const signal = node('div');
-    assert.ok(paintOpening(doc, signal, cross, node('div'), { track: true }), 'v60.56 rebound-track');
-    assert.deepEqual(signal.children.slice(0, 3).map((child) => child.dataset.part || child.className), ['session', 'track', 'cross'], 'v60.56 rebound-track: the tracker under the session lines, the rows after it');
-    const rows = all(signal).filter((item) => item.tag === 'tr' && item.dataset.date);
-    assert.deepEqual(rows.map((row) => row.dataset.date), ['2026-11-23', '2026-11-24'], 'v60.56 rebound-track: one row per session, oldest first');
+    assert.ok(paintHomeFace(doc, home, cross), 'v60.75 faces');
+    assert.deepEqual(home.children.map((child) => child.dataset.part || child.className).filter((part) => part !== 'fall-bars'), HOME_LINES.filter((id) => cross.lines.some((line) => line.id === id)), 'v60.75 faces: HOME_LINES in order');
+    assert.ok(!all(home).some((item) => /opening-cross|rebound-track/.test(item.className) || ['earnings', 'watch', 'records', 'gathered', 'spread', 'split'].includes(item.dataset.part)), 'v60.75 faces: the owners\' lines are not on 오늘');
+    const diagnosis = cross.lines.find((line) => line.id === 'diagnosis');
+    assert.equal(textOf(home).split(diagnosis.said.text).length - 1, 1, 'v60.75 faces: the diagnosis once');
+    assert.ok(all(home).some((item) => item.className === 'sx-chip sx-chip--sm' && item.textContent === diagnosis.label), 'v60.75 faces: its state word a small tag');
   });
-  check('v60.55 cross-market: the face paints the rows as one compact block before the lede and the rebound tally once, as its head (no second list under the rebound line)', () => {
-    const node = (tag) => ({ tag, className: '', textContent: '', dataset: {}, style: {}, hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, setAttribute() {} });
-    const doc = { createElement: node, createTextNode: (text) => ({ tag: '#text', textContent: text, children: [], dataset: {} }) };
+  check('v60.75 faces: 시장 상태 — the six axes under the verdict (index.html), then the rebound section, where the fall stands, and the session under 직전 세션', () => {
+    const html = readFileSync(resolve(root, 'index.html'), 'utf8');
+    const hero = html.slice(html.indexOf('class="mk-hero__main"'), html.indexOf('id="regime-leaders"'));
+    const at = (id) => hero.indexOf(`id="${id}"`);
+    assert.ok(at('regime-overall') >= 0 && at('regime-overall') < at('regime-tally') && at('regime-tally') < at('regime-board') && at('regime-board') < at('regime-previous') && at('regime-previous') < at('regime-opening'), 'v60.76 faces: verdict, its tally right under it, its six-axis reasons, five sessions ago, then the opening');
     const host = node('div');
-    assert.ok(paintOpening(doc, host, cross), 'v60.55 cross-market: painted');
-    const all = (item) => [item, ...item.children.flatMap(all)];
-    const textOf = (item) => all(item).map((part) => part.textContent).join('');
-    assert.deepEqual(host.children.slice(0, 3).map((child) => child.dataset.part || child.className), ['session', 'cross', 'lede'], 'v60.55 cross-market: session, the other markets, then the lede');
-    const rows = all(host).filter((item) => item.className === 'opening-cross__row');
-    assert.deepEqual(rows.map((row) => row.dataset.check), ['credit', 'dollar', 'volatility', 'breadth', 'rates', 'rates-path'], 'v60.55 cross-market: one row per market');
-    assert.deepEqual(rows.map((row) => all(row).find((item) => item.className === 'opening-cross__state').dataset.state), ['burden', 'burden', 'favorable', 'neutral', 'neutral', 'hike'], 'v60.55 cross-market: the state tag');
+    assert.ok(paintSignalFace(doc, host, cross), 'v60.75 faces');
+    const parts = host.children.map((child) => child.dataset.part || child.className);
+    assert.equal(parts[0], 'mk-opening__rebound', 'v60.75 faces: what would change it first');
+    assert.deepEqual(host.children[0].children.map((child) => child.dataset.part).filter((part) => ['track', 'cross', 'watch'].includes(part)), ['track', 'cross', 'watch'], 'v60.75 faces: the tracker, the other markets, the rebound paragraph');
+    assert.ok(parts.indexOf('lede') < parts.indexOf('diagnosis') && parts.indexOf('diagnosis') < parts.indexOf('records'), 'v60.75 faces: then where the fall stands');
+    // The index follows the reader through the three blocks: each opens with an h2 named by its short label.
+    const headings = all(host).filter((item) => item.tag === 'h2');
+    assert.deepEqual(headings.map((item) => item.dataset.indexLabel || item.textContent), ['반등 추적', '하락 위치', '직전 세션'], 'v60.75 faces: the rebound, the fall and the session each open with a heading');
+    assert.ok(headings[0].className === 'rebound-track__head' && host.children.indexOf(headings[1]) === parts.indexOf('lede') - 1 && host.children.at(-1).children[0] === headings[2], 'v60.75 faces: the tracker\'s own head, 하락 위치 right before the lede, 직전 세션 heading the session');
+    const recap = host.children.at(-1);
+    assert.equal(recap.className, 'mk-opening__session', 'v60.75 faces: the session last');
+    assert.deepEqual(recap.children.slice(0, 2).map((child) => child.dataset.part || child.textContent), ['직전 세션', 'session'], 'v60.75 faces');
+    assert.ok(recap.children.some((child) => child.dataset.action === 'showPage' && child.dataset.arg === 'briefing'), 'v60.75 faces: one row to 브리핑');
+    const rows = all(host).filter((item) => item.tag === 'tr' && item.dataset.date);
+    assert.deepEqual(rows.map((row) => row.dataset.date), ['2026-11-23', '2026-11-24'], 'v60.56 rebound-track: one row per session, oldest first');
+    // 브리핑 paints the session's own lines (briefing-report.js SESSION_DETAIL): 지수 안에서 and the after-close reports.
+    const elsewhere = ['gathered', 'catalysts', 'split', 'after-hours'];
+    const session = node('div');
+    assert.ok(paintSignalFace(doc, session, gave), 'v60.76 faces');
+    for (const id of ['split', 'after-hours']) {
+      const line = gave.lines.find((row) => row.id === id);
+      assert.ok(line && !textOf(session).includes(line.said.text), `v60.76 faces: ${id} is 브리핑's, not on 시장 상태`);
+    }
+    for (const line of cross.lines.filter((row) => row.id !== 'cross' && row.id !== 'cross-head')) assert.equal(textOf(host).split(line.said.text).length - 1, elsewhere.includes(line.id) ? 0 : 1, `v60.75 faces: ${line.id} said ${elsewhere.includes(line.id) ? 'on its owner screen only' : 'once'}`);
+  });
+  check('v60.76 rebound confirmation: the rows are one compact block in the rebound section, the tally said once as its head; each row is what it is, its mark and its figures', () => {
+    const host = node('div');
+    assert.ok(paintSignalFace(doc, host, cross), 'v60.55 cross-market: painted');
+    const rebound = host.children.find((child) => child.className === 'mk-opening__rebound');
+    const rows = all(rebound).filter((item) => item.className === 'opening-cross__row');
+    assert.deepEqual(rows.map((row) => row.dataset.check), ['credit', 'dollar', 'volatility', 'breadth', 'crypto', 'crossAsset'], 'v60.76 rebound confirmation: one row per check');
+    assert.equal(all(host).filter((item) => item.className === 'opening-cross__row').length, rows.length, 'v60.75 faces: the rows live in the rebound section only');
+    const marks = cross.rebound.quality.checks.map((check) => (check.met == null ? 'unknown' : check.met ? 'met' : 'unmet'));
+    assert.ok(marks.includes('met') && marks.includes('unmet'), 'v60.76 rebound confirmation: the fixture has both marks');
+    assert.deepEqual(rows.map((row) => all(row).find((item) => item.className === 'opening-cross__state').dataset.state), marks, 'v60.76 rebound confirmation: the mark');
     assert.ok(!all(host).some((item) => item.className === 'opening-checks'), 'v60.55 cross-market: the rebound checks are not listed a second time');
     const tally = cross.rebound.quality.said.text;
     assert.equal(textOf(host).split(tally).length - 1, 1, 'v60.55 cross-market: the tally is said once, as the head of the rows');
-    for (const row of rows) assert.ok(all(row).some((item) => item.className === 'opening-cross__meaning' && item.textContent) && all(row).some((item) => item.className === 'opening-cross__figures' && /\d/.test(item.textContent)), 'v60.55 cross-market: clause and figures');
+    for (const row of rows) assert.ok(!all(row).some((item) => item.className === 'opening-cross__meaning') && all(row).some((item) => item.className === 'opening-cross__figures' && /\d/.test(item.textContent)), 'v60.76 rebound confirmation: figures, no clause');
+    for (const row of cross.cross) assert.equal(textOf(host).split(row.meaning).length - 1, 0, `v60.76 rebound confirmation: the ${row.id} state clause is not on the face`);
+    const flat = node('div');
+    assert.ok(paintSignalFace(doc, flat, { ...cross, lines: cross.lines.filter((line) => line.id !== 'cross-head') }), 'v60.76 rebound confirmation');
+    assert.ok(!all(flat).some((item) => item.className === 'opening-cross'), 'v60.76 rebound confirmation: no head (no rebound), no block');
   });
   check('v60.59 story-tie: each screen shows ONE line of its own (its sentence, or 테마\'s gathered line), else the session summary with a link; never the session paragraph', () => {
     assert.deepEqual(Object.keys(SCREEN_STORY).sort(), ['breadth', 'charts', 'fxbond', 'korea', 'macro', 'sentiment', 'themes'], 'v60.55 story-tie: the screens the AI packet ties');
@@ -941,7 +981,10 @@ await runSections('market-story', [
     assert.equal(opening.lines.find((line) => line.id === 'catalysts').label, '촉매', 'v60.59 catalysts');
     assert.ok(openingFactLines(opening).some((line) => line.startsWith('촉매(') && line.endsWith(said(opening, 'catalysts').text)), 'v60.59 catalysts: in the AI facts');
     assert.equal(said(build(day2, { day: base }), 'catalysts').text, '', 'v60.59 catalysts: none qualify, no line');
-    assert.ok(readFileSync(resolve(root, 'src/ui/components/market-story.js'), 'utf8').includes("'session', 'catalysts'"), 'v60.59 catalysts: the face paints it with the session lines');
+    const stub = (tag) => ({ tag, className: '', textContent: '', dataset: {}, style: {}, hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, setAttribute() {} });
+    const face = stub('div');
+    paintHomeFace({ createElement: stub, createTextNode: (text) => ({ textContent: text, children: [], dataset: {} }) }, face, opening);
+    assert.deepEqual(face.children.slice(0, 2).map((child) => child.dataset.part), ['session', 'catalysts'], 'v60.75 faces: without a cause board, 오늘 paints the catalysts under the session line');
   });
   check('v60.59 divergence: each rule fires on two figures of the same session past their lines, and only then', () => {
     const D = '2026-11-24';

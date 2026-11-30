@@ -18,7 +18,8 @@ const version = JSON.parse(read('version.json')).version;
 // workflow compaction") moved to architecture/governance-markers.json, so compressing a ledger no longer
 // breaks CI. What must not silently disappear is the enforcing gate, and that is what is checked below.
 const rules = read('_context/RULES.md');
-const index = read('_context/INDEX.md');
+// v60.75: AGENTS.md carries the one routing table (INDEX.md and WORKFLOW-GOVERNANCE.md were merged into it).
+const router = read('AGENTS.md');
 const governanceMarkers = JSON.parse(read('architecture/governance-markers.json'));
 const qaPipeline = JSON.parse(read('architecture/qa-pipeline.json'));
 const contextCatalog = JSON.parse(read('_context/CONTEXT-CATALOG.json'));
@@ -81,7 +82,7 @@ const preflightBytes = ['AGENTS.md', '_context/CURRENT-STATE.md']
 const wiredGateScripts = new Set(Object.values(qaPipeline.groups || {}).flatMap((group) => (group.gates || []).map((gate) => gate.script)));
 const ruleHeadings = new Set([...rules.matchAll(/^## (R\d+)\./gm)].map((match) => match[1]));
 const markerPolicies = Array.isArray(governanceMarkers.policies) ? governanceMarkers.policies : [];
-const requiredMarkerPolicies = ['semantic-review', 'workflow-compaction', 'data-pipeline-contract', 'default-path-ux', 'generated-current-state', 'hook-authority'];
+const requiredMarkerPolicies = ['workflow-compaction', 'data-pipeline-contract', 'generated-current-state', 'hook-authority'];
 check('v57.54 governance-markers.json keeps every migrated policy', requiredMarkerPolicies.every((id) => markerPolicies.some((policy) => policy.id === id)), requiredMarkerPolicies.filter((id) => !markerPolicies.some((policy) => policy.id === id)).join(', '));
 for (const policy of markerPolicies) {
   const enforcers = Array.isArray(policy.enforcedBy) ? policy.enforcedBy : [];
@@ -90,11 +91,9 @@ for (const policy of markerPolicies) {
   const missingRules = (policy.rules || []).filter((id) => !ruleHeadings.has(id));
   check(`v57.54 governance marker ${policy.id} rule ids are RULES.md headings`, missingRules.length === 0, missingRules.join(', '));
 }
-check('context index acknowledges compaction policy', /Workflow Compaction|Context lifecycle/.test(index));
-check('generated state and catalog define progressive disclosure', exists('_context/CURRENT-STATE.md') && /Read Policy/.test(read('_context/CURRENT-STATE.md')) && /explicit-only/.test(read('_context/INDEX.md')));
+check('generated state and catalog define progressive disclosure', exists('_context/CURRENT-STATE.md') && /Read Policy/.test(read('_context/CURRENT-STATE.md')));
 check('default preflight remains under 64 KiB', preflightBytes <= 65_536, `${preflightBytes} bytes`);
-check('semantic gate remains present', exists('scripts/ci-semantic-review-check.mjs') && wiredGateScripts.has('scripts/ci-semantic-review-check.mjs'));
-check('governed large context files are routed through INDEX and gates', governedLargeContext.every((item) => index.includes('`' + item.name + '`')) && wiredGateScripts.has('scripts/ci-workflow-compaction-check.mjs') && /Postmortem-To-Gate Rule/.test(read('_context/WORKFLOW-GOVERNANCE.md')));
+check('governed large context files are routed through AGENTS.md as search-only and gated', governedLargeContext.every((item) => router.includes(item.name)) && wiredGateScripts.has('scripts/ci-workflow-compaction-check.mjs'));
 
 if (oversizedContext.length) {
   warnings.push('Oversized context files: ' + oversizedContext.map((item) => `${item.name}:${item.bytes}`).join(', '));

@@ -24,6 +24,7 @@ import { buildCloseSeries } from '../../domain/market/session/close-series.js';
 import { MARKET_WINDOWS, closeChange } from '../../domain/market/session/market-windows.js';
 import { sharedArtifactState } from '../../data/shared-artifacts.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
+import { isPageClose } from '../../domain/market/session/page-close.js';
 
 const CALENDAR_KEY = '_aioEarningsCalendarArtifact';
 const consensusOf = (root, sym) => root?._aioConsensusEstimates?.rows?.[String(sym || '').toUpperCase()] || null;
@@ -261,7 +262,7 @@ export function situationCard(doc, ctx) {
   if (s.now) {
     // The scenario fit is a market reading with its own close date, not the stock's.
     const lede = el(doc, 'p', s.now, 'v2-analysis-lede');
-    if (s.asOf) lede.append(el(doc, 'span', ` (${shortDate(s.asOf)} 관측 기준)`, 'sx-meta'));
+    if (s.asOf && !isPageClose(s.asOf)) lede.append(el(doc, 'span', ` (${shortDate(s.asOf)} 관측 기준)`, 'sx-meta')); // one date per page
     card.append(lede);
   }
   const pair = el(doc, 'div', null, 'v2-thesis-grid is-pair');

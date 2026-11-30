@@ -4,6 +4,7 @@ import { subscribeToSlices } from '../../state/memoize.js';
 import { selectSentimentValues } from '../../state/selectors/sentiment.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { renderHomeRegime } from '../components/home-regime.js';
+import { createLiveQuoteSinks } from '../components/live-quote-sinks.js';
 import { renderDailyLoop } from '../components/daily-loop.js';
 import { renderKoreaParticipation } from '../components/korea-participation.js';
 import { alignInput, buildCloseSeries, closeBasis, isUsable } from '../../domain/briefing/market-read.js';
@@ -84,7 +85,7 @@ function render({ root, documentRef, store, route, renderRegimePage }) {
   if (page) {
     // Reference quotes remain useful even when the decision score is blocked.
     // Reuse the shared writer when snapshot hydration completes after first paint.
-    root?.AIO?.applyLiveDataToDom?.({ pageId: route });
+    createLiveQuoteSinks(root).applyLiveDataToDom({ pageId: route });
     page.dataset.aioArchitectureRoute = route;
     page.dataset.aioArchitectureSlice = 'analysis';
     page.dataset.aioArchitectureStatus = (route === 'home' ? home?.status : route === 'signal' ? signal?.status : technical?.status) || 'unavailable';
@@ -149,6 +150,13 @@ export function createAnalysisPage({ root = globalThis, documentRef, store, rout
         });
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge?.remove?.());
+      }
+      // 시장 상태's section index (a chunk of its own: this module also serves 오늘 at boot).
+      if (route === 'signal' && page) {
+        let detach = null;
+        let gone = false;
+        import('../navigation/section-index.js').then(({ attachSectionIndex }) => { if (!gone) detach = attachSectionIndex(page); }).catch(() => {});
+        bag.add(() => { gone = true; detach?.(); });
       }
       const homeFearGreed = route === 'home' ? documentRef?.getElementById('home-fg-score') : null;
       if (homeFearGreed) homeFearGreed.dataset.aioHomeFearGreedRenderer = 'native';

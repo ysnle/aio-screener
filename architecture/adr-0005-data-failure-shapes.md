@@ -1,6 +1,6 @@
 # ADR-0005: data 공개 함수의 실패 모양
 
-- 상태: 채택 (2026-11-29, plans/architecture-entropy.md D5)
+- 상태: 채택 (2026-11-29, architecture/architecture-entropy.md D5)
 - 선행 문서: `adr-0003`(계층별 단일 소유자), `adr-0004`(계층 의존 계약)
 
 ## 결정

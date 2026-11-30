@@ -980,8 +980,6 @@ async function main() {
       await _AioVault.unlock('2468'); await _migrateToEncrypted(); await _restoreDecryptedKeys();
       const migrated = keys.every((key) => localStorage.getItem(key).startsWith('aio_enc::'));
       const sentinel = localStorage.getItem('aio_vault_verify_v1');
-      const keyBackup = window._aioCollectKeySnapshot();
-      const backupSeparated = !keys.some((key) => key in keyBackup) && keyBackup.aio_cf_worker_url === 'https://worker.fixture.invalid' && !('aio_finnhub_key' in keyBackup);
       const stored = keys.map((key) => localStorage.getItem(key));
       _AioVault.lock();
       let rejected = false, overwriteRejected = false;
@@ -1043,10 +1041,9 @@ async function main() {
       try { await _migrateToEncrypted(); } catch (_) { rollback=keys.every((key,index)=>localStorage.getItem(key)===values[index]) && !_AioVault.isUnlocked(); }
       finally { Storage.prototype.setItem=originalSet; }
       await _AioVault.unlock('2468'); await _migrateToEncrypted();
-      return { migrated, backupSeparated, wrongSafe, restored, reset, reprotected, legacySentinel, saltOnly, publicIsolated, publicStored, publicOptout, keyOnlyRejected, rollback };
+      return { migrated, wrongSafe, restored, reset, reprotected, legacySentinel, saltOnly, publicIsolated, publicStored, publicOptout, keyOnlyRejected, rollback };
     });
     check('P1350 financial_three_section_encryption',security.migrated,JSON.stringify(security));
-    check('P1350 key_backup_excludes_personal_sections',security.backupSeparated,JSON.stringify(security));
     check('P1350 wrong_pin_no_plaintext_overwrite',security.wrongSafe,JSON.stringify(security));
     check('P1350 financial_cache_restore_after_lock',security.restored,JSON.stringify(security));
     check('P1350 reset_and_reprotect_preserve_credentials',security.reset && security.reprotected,JSON.stringify(security));

@@ -49,9 +49,6 @@ function refreshSignalDashboard() {
   // regime-badge derivations were retired: their ew-*/regime-* sinks are gone and nothing read
   // their return values).
 
-  // Snapshot date bindings (the updateRiskMonitor [data-snap] writer is retired).
-  try { if (typeof window._aioRenderSnapshotDateBindings === 'function') window._aioRenderSnapshotDateBindings(); } catch(_) {}
-
   // 마켓 펄스 바 업데이트
   try { updateMarketPulse(); } catch(e) {}
 }

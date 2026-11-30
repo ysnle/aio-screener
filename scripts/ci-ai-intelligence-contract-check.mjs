@@ -677,7 +677,6 @@ check('deep-search-has-no-fixed-year', !/(latest news earnings|policy outlook|ge
 check('research-gate-shared-by-both-surfaces', /evaluateAIResearchEvidenceFloor/.test(chat) && /_aioEvaluateAIResearchGate/.test(chat) && /_aioPrepareAIResearch/.test(chat));
 check('request-plan-is-explicit-not-global', !chat.includes('_aioActiveQuestionPlan') && !read('index.html').includes('_aioActiveQuestionPlan') && chat.includes('questionPlan: questionPlan') && chat.includes('questionPlan: _uniQuestionPlan'));
 check('fred-official-host-is-correct', read('src/ai/research/evidence.js').includes("'fred.stlouisfed.org'"));
-check('quote-provenance-is-persisted', core.includes('observedAt: observedAt') && core.includes('fetchedAt: fetchedAt') && core.includes('marketState: provenanceOpts.marketState'));
 check('sentiment-does-not-stamp-missing-observation-now', !/raw\[field\.observedAt\]\s*\|\|\s*raw\.now/.test(read('src/data/orchestrators/sentiment.js')));
 
 // ── v57.48 expert review: #7 close-basis evidence, #13 directive gate, #19 one warning line ──

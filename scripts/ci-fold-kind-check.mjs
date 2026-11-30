@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // scripts/ci-fold-kind-check.mjs — v60.31 (owner 2026-11-19, 시장 상태 안 A "본문 풀이": "접힘인 것과 아닌 것을 확실히 분리")
 //
-// On a screen that has moved to the 안 A face, only three kinds of thing may fold: the raw table behind the rows
-// (raw-table), the method (method) and the data sources (sources). Everything else — the verdict, the counter line, the
-// AI reading, each indicator row with its two lines, the charts — is on the face. This static gate reads every renderer a
-// moved screen owns, and its section of index.html, and fails on a fold that does not carry one of the three kinds:
-//   - index.html: a <details> without data-fold-kind="raw-table|method|sources";
+// On a screen that has moved to the 안 A face, only these kinds of thing may fold: the raw table behind the rows
+// (raw-table), the method (method), the data sources (sources) and an AI reading's clue list (evidence). Everything else —
+// the verdict, the counter line, the AI reading's verdict and paragraphs, each indicator row with its two lines, the
+// charts — is on the face. This static gate reads every renderer a moved screen owns, and its section of index.html, and
+// fails on a fold that does not carry one of the kinds:
+//   - index.html: a <details> without data-fold-kind of one of the kinds;
 //   - a module: a details element (el(doc, 'details' …), createElement('details'), node('details' …)) whose statement or the
 //     next two lines do not mark it (markFold(…, kind), dataset.foldKind = kind, data-fold-kind), a kindFold/markFold call
 //     with a kind outside the three, or a call to another fold maker (noteFold) that marks nothing.
@@ -25,8 +26,16 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const FOLD_KINDS = Object.freeze(['raw-table', 'method', 'sources']);
+// The kinds are the renderer's own list (indicator-face.js), so a kind added there is the one this gate admits. The fourth,
+// 'evidence', holds an AI reading's clue list (its verdict and paragraphs stay on the face).
+export const FOLD_KINDS = Object.freeze(Object.keys((await import('../src/ui/components/indicator-face.js')).FOLD_KINDS));
 export const SCREENS = Object.freeze({
+  // 오늘's hero and its AI investigation (the rest of #page-home has not moved, so its index.html section is not read).
+  home: {
+    page: 'page-home',
+    html: false,
+    modules: ['src/ui/components/market-story.js', 'src/ui/components/cause-board.js', 'src/ui/components/market-investigation.js']
+  },
   signal: {
     page: 'page-signal',
     modules: [

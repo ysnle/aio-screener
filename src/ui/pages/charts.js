@@ -19,6 +19,7 @@ import { createChartCards } from '../components/market-candles.js';
 import { el } from '../components/dom.js';
 import { renderIndexStandings, renderReboundLink } from '../components/market-story.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { historyWaitText, renderDataState } from '../components/data-state.js';
 import { MARKET_DAY } from '../../data/artifact-registry.js';
 import { renderScreenReading } from '../components/screen-reading.js';
@@ -107,7 +108,8 @@ const SLOT_VIEW = 'analysis';
 
 function renderBasis(documentRef, root, asOf) {
   const node = documentRef.getElementById('charts-basis');
-  if (node) node.textContent = asOf ? `${shortDate(asOf)} 종가 · 일봉` : historyWaitText(root);
+  // One date per page: the topbar names the close; the subtitle keeps only a different close.
+  if (node) node.textContent = asOf ? otherCloseLabel(asOf, '종가') : historyWaitText(root);
 }
 
 function render(documentRef, root, store, page, cards, stockCards, basis) {

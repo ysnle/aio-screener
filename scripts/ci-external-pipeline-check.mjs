@@ -110,10 +110,8 @@ async function observeOnce() {
         .filter(([, spec]) => spec.workflow === workflow && spec.ledger !== false)
         .map(([file]) => [file, rows[file] ? freshnessState(rows[file], nowMs) : 'unknown', rows[file]]);
       result.freshness[workflow] = Object.fromEntries(graded.map(([file, state]) => [file, state]));
-      const blocked = graded.filter(([file, state]) => ARTIFACT_FRESHNESS[file].blockedBy && state !== 'current');
-      const stale = graded.filter(([file, state]) => (state === 'stale' || state === 'unknown') && !ARTIFACT_FRESHNESS[file].blockedBy);
-      if (blocked.length) check(`freshness-${workflow}-blocked (v59.70)`, false, blocked.map(([file]) => `${file}: ${ARTIFACT_FRESHNESS[file].blockedBy}`).join('; '), 'warning');
-      const late = graded.filter(([file, state]) => state === 'late' && !ARTIFACT_FRESHNESS[file].blockedBy);
+      const stale = graded.filter(([, state]) => state === 'stale' || state === 'unknown');
+      const late = graded.filter(([, state]) => state === 'late');
       const describe = (rows) => rows.map(([file, state, row]) => `${file}=${state} checkedAt=${row?.checkedAt || 'none'} producer=${row?.producer || ARTIFACT_FRESHNESS[file].producer}`).join('; ');
       check(`freshness-${workflow} (v59.70)`, stale.length === 0, stale.length ? describe(stale) : `${graded.length} artifacts inside staleAfterMinutes`, mode === 'release' ? 'warning' : 'error');
       if (late.length) check(`freshness-${workflow}-late (v59.70)`, false, describe(late), 'warning');

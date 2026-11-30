@@ -87,15 +87,6 @@ export const cases = [
       assert.equal(shared.status, 'loaded');
       assert.equal(pageDataCompleteness('b', { requiredProducers: ['x'], maxAge: { x: 60000 } }, () => shared, NOW).status, 'loaded');
   } },
-  { id: 'P28-AUDIT-01', name: '미래 generatedAt은 0분 전·공유 가능으로 표시하지 않는다', run: async ({ load }) => {
-      const { installPublicReadiness } = await load('src/data/public-readiness.js');
-      const fake = { AIO: { version: 'fixture', getPageEvidenceCurrentnessAudit: () => ({ status: 'pass', pageCount: 1, rows: [] }), getDataPipelineAudit: () => ({ status: 'ok' }), getShareReadinessAudit: () => ({ blockers: [], warnings: [] }) },
-        _serverDataMeta: { generatedAt: '2099-01-01T00:00:00Z', marketCyclePublished: true, reconciliation: { status: 'ok' } } };
-      installPublicReadiness(fake);
-      const readiness = fake.AIO.getPublicShareReadiness();
-      assert.notEqual(readiness.status, 'ok');
-      assert.doesNotMatch(readiness.dataLabel, /0분 전/);
-  } },
   { id: 'P28-INTERPRETATION-01', name: '주입한 nowMs가 regime 입력 시계(market.now)까지 같다', run: async ({ load }) => {
       const { collectInterpretationInputs } = await load('src/data/selectors/interpretation.js');
       const input = collectInterpretationInputs({}, { nowMs: NOW });

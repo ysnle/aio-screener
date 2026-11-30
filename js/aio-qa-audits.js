@@ -1899,7 +1899,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   var freshness = window.AIO.getDataFreshnessAudit ? window.AIO.getDataFreshnessAudit() : null;
   var visibleDevMarker = window.AIO.getVisibleDevMarkerAudit ? window.AIO.getVisibleDevMarkerAudit() : null;
   var pipeline = window.AIO.getDataPipelineAudit ? window.AIO.getDataPipelineAudit() : null;
-  var statics = window.AIO.getStaticDataGovernanceAudit ? window.AIO.getStaticDataGovernanceAudit() : null;
   var scheduler = window.AIO.getRefreshSchedulerAudit ? window.AIO.getRefreshSchedulerAudit() : null;
   var continuity = window.AIO.getAutoDataContinuityAudit ? window.AIO.getAutoDataContinuityAudit({ dryRun: true, full: full }) : null;
   // cross-page sink consistency + 정적 테이블 stale 통합 점검
@@ -1931,7 +1930,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   // DATA_SNAPSHOT 본체 vs _fallback 미러 정합
   var snapshotFallbackConsistency = window.AIO.getSnapshotFallbackConsistencyAudit ? window.AIO.getSnapshotFallbackConsistencyAudit() : null;
   var dataQuality = window.AIO.getDataQualityIssueAudit ? window.AIO.getDataQualityIssueAudit() : null;
-  var snapshotDateSources = window.AIO.getSnapshotDateSourceAudit ? window.AIO.getSnapshotDateSourceAudit() : null;
   var operationalDataContract = window.AIO.getOperationalDataContractAudit ? window.AIO.getOperationalDataContractAudit() : null;
   var marketCurrentness = window.AIO.getMarketCurrentnessAudit ? window.AIO.getMarketCurrentnessAudit() : null;
   trace('operational-done');
@@ -1964,7 +1962,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   var issues = [];
   if (visibleDevMarker && visibleDevMarker.violationCount) issues.push(visibleDevMarker.violationCount + ' visible developer/version marker(s) [v50.14/R206]: ' + visibleDevMarker.violations.slice(0, 4).map(function(v){ return v.pageId + ':' + v.marker; }).join(', '));
   if (freshness && freshness.status !== 'ok') issues = issues.concat(freshness.issues || []);
-  if (statics && statics.issueCount) issues.push(statics.issueCount + ' static/live-like freshness issue(s)');
   if (!scheduler || !scheduler.totalTasks) issues.push('refresh scheduler audit unavailable');
   else if (scheduler.tasksWithoutFn && scheduler.tasksWithoutFn.length) issues.push('scheduler task(s) without function: ' + scheduler.tasksWithoutFn.join(','));
   if (scheduler && scheduler.pageRefreshIssues && scheduler.pageRefreshIssues.length) issues.push(scheduler.pageRefreshIssues.length + ' page on-enter refresh 매핑 오류 [v49.98/R187]: ' + scheduler.pageRefreshIssues.join(','));
@@ -1989,7 +1986,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
   if (snapshotFallbackGuard && snapshotFallbackGuard.usable === false) issues.push('DATA_SNAPSHOT hard-stale; snapshot fallback disabled [v49.51/R104]');
   if (snapshotFallbackConsistency && snapshotFallbackConsistency.issueCount) issues.push(snapshotFallbackConsistency.issueCount + ' snapshot↔_fallback mirror drift [v49.96/R184/P459]');
   if (dataQuality && dataQuality.issueCount) issues.push(dataQuality.issueCount + ' data quality issue(s) [v49.52/R105]');
-  if (snapshotDateSources && snapshotDateSources.issueCount) issues.push(snapshotDateSources.issueCount + ' snapshot date source issue(s) [v49.52/R106]');
   if (operationalDataContract && operationalDataContract.issueCount) issues.push(operationalDataContract.issueCount + ' operational data contract issue(s) [v49.54/R107]');
   if (marketCurrentness && marketCurrentness.issueCount) issues.push(marketCurrentness.issueCount + ' market currentness issue(s) [v49.58/R111]');
   if (critical10MarketSurface && critical10MarketSurface.issuePageCount) issues.push(critical10MarketSurface.issuePageCount + ' critical page market surface issue page(s) [v49.110/R197]');
@@ -2031,7 +2027,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
       visibleDevMarker: 'AIO.getVisibleDevMarkerAudit()',
       forceRefresh: 'AIO.forceRefreshAllData()',
       ensureFresh: 'AIO.ensureFreshDataForUse({ pageId:"home" })',
-      staticAudit: 'AIO.getStaticDataGovernanceAudit()',
       freshnessAudit: 'AIO.getDataFreshnessAudit()',
       continuityAudit: 'AIO.getAutoDataContinuityAudit()',
       sinkConsistency: 'AIO.getSnapshotConsistencyAudit()',
@@ -2056,7 +2051,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
       snapshotFallbackGuard: 'AIO.getSnapshotFallbackGuard()',
       snapshotFallbackConsistency: 'AIO.getSnapshotFallbackConsistencyAudit()',
       dataQuality: 'AIO.getDataQualityIssueAudit()',
-      snapshotDateSources: 'AIO.getSnapshotDateSourceAudit()',
       operationalDataContract: 'AIO.getOperationalDataContractAudit()',
       dataTruth: 'AIO.getDataTruthAudit({critical10:true})',
       marketCurrentness: 'AIO.getMarketCurrentnessAudit({ includeHidden: true })',
@@ -2082,7 +2076,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
     },
     freshness: freshness,
     pipelineStatus: pipeline && pipeline.status || null,
-    staticGovernance: statics,
     scheduler: scheduler,
     continuity: continuity,
     sinkConsistency: sinkConsistency,
@@ -2101,7 +2094,6 @@ window.AIO.getAutoOpsReadiness = function(opts) {
     hardcodedQuoteFallback: hardcodedQuoteFallback,
     snapshotFallbackGuard: snapshotFallbackGuard,
     dataQuality: dataQuality,
-    snapshotDateSources: snapshotDateSources,
     operationalDataContract: operationalDataContract,
     dataTruth: dataTruth,
     marketCurrentness: marketCurrentness,
@@ -2408,7 +2400,6 @@ window.AIO.getContentTruthAudit = function(opts) {
     var text = (el.textContent || '').replace(/\s+/g, ' ').trim();
     if (/\b(BUY|SELL|LONG|SHORT)\b|매수|매도|진입|청산|공격적/.test(text) && !/교육|예시|참고|reference|과거|확인 필요/.test(text)) referenceAction.push({ id: el.id || '', text: text.slice(0, 140) });
   });
-  var staleAudit = window.AIO.getStaticDataGovernanceAudit ? window.AIO.getStaticDataGovernanceAudit() : null;
   var krDateNodes = Array.prototype.slice.call(document.querySelectorAll('[data-snap-date^="kr-"]'));
   var unlabeledKrDates = krDateNodes.filter(function(el) {
     var parent = el.closest('.widget,.card,.panel,.section,.page,div') || el.parentElement;
@@ -2429,7 +2420,6 @@ window.AIO.getContentTruthAudit = function(opts) {
     publicContactPath: publicContact,
     krSnapshotDateCount: krDateNodes.length,
     unlabeledKrSnapshotDateCount: unlabeledKrDates.length,
-    staleStaticIssueCount: staleAudit ? staleAudit.issueCount : null,
     guideBeginnerRoute: beginnerRoute,
     generatedAt: new Date().toISOString()
   };
@@ -2746,269 +2736,6 @@ window.AIO.getExternalDependencyAudit = function() {
     planConstraint:'free-plan-only',
     invariant:'provider availability is not implementation status; missing/licence-blocked inputs fail closed and are never converted to neutral/current values'
   };
-};
-
-window._aioRenderAuditWidget = function() {
-  try {
-    var container = document.getElementById('aio-audit-widget-content');
-    if (!container) return;
-    var rows = container.querySelectorAll('[data-audit-key]');
-    // (1) Registry completeness
-    var regEl = container.querySelector('[data-audit-key="registry"]');
-    if (regEl) {
-      try {
-        var entry = window.AIO && window.AIO.getTickerRegistryEntryAudit && window.AIO.getTickerRegistryEntryAudit();
-        var r = window.AIO && window.AIO.assertTickerRegistryCompleteness && window.AIO.assertTickerRegistryCompleteness();
-        if (entry) {
-          var realPct = entry.totalEntries ? Math.round(entry.realEntries / entry.totalEntries * 100) : 0;
-          var ok = entry.realEntries >= 380 && entry.placeholderCount <= 8;
-          var icon = ok ? '✓' : entry.realEntries >= 300 ? '!' : '✗';
-          var color = ok ? 'var(--color-text-success)' : entry.realEntries >= 300 ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          var aliasTxt = r ? ' · alias ' + r.coveragePct + '%' : '';
-          regEl.innerHTML = '<span style="color:' + color + ';">' + icon + '</span> REGISTRY <b>' + entry.realEntries + '</b> real / ' + entry.totalEntries + ' total (' + realPct + '%)' + aliasTxt;
-        } else if (r) {
-          var icon2 = r.coveragePct >= 80 ? '✓' : r.coveragePct >= 30 ? '!' : '✗';
-          var color2 = r.coveragePct >= 80 ? 'var(--color-text-success)' : r.coveragePct >= 30 ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          regEl.innerHTML = '<span style="color:' + color2 + ';">' + icon2 + '</span> ticker alias <b>' + r.registeredCount + '</b>/' + r.uniqueTickers + ' (' + r.coveragePct + '%)';
-        } else {
-          regEl.innerHTML = '<span style="color:var(--color-text-secondary);">— ticker registry 미가용</span>';
-        }
-      } catch(e) { regEl.textContent = 'registry audit error'; }
-    }
-    // (2) web_search status
-    var wsEl = container.querySelector('[data-audit-key="webSearch"]');
-    if (wsEl) {
-      try {
-        var ws = window.AIO && window.AIO.getWebSearchAudit && window.AIO.getWebSearchAudit();
-        if (ws) {
-          var statusIcon = ws.enabled ? '' : '⊘';
-          var statusColor = ws.enabled ? 'var(--color-text-primary)' : 'var(--color-text-secondary)';
-          wsEl.innerHTML = '<span style="color:' + statusColor + ';">' + statusIcon + '</span> web_search 설정 ' + (ws.enabled ? '<b>ON</b>' : 'OFF') + (ws.chatReadiness === 'SHARED_WORKER' || (window._aioLastClaudeRouteState && window._aioLastClaudeRouteState.reason === 'SHARED_WORKER') ? ' · 공유 Worker에서는 차단(P1353)' : '') + ' · 호출 ' + ws.calls + '회'; // A preference is not availability
-        } else {
-          wsEl.innerHTML = '<span style="color:var(--color-text-secondary);">— web_search 미가용</span>';
-        }
-      } catch(e) { wsEl.textContent = 'web_search audit error'; }
-    }
-    // 3대 본질 정렬 — 기관급/최신운영/초보직관 3축
-    var essenceEl = container.querySelector('[data-audit-key="essence"]');
-    if (essenceEl) {
-      try {
-        var es = window.AIO && window.AIO.getEssenceAlignmentAudit && window.AIO.getEssenceAlignmentAudit();
-        if (es) {
-          var icon6 = es.status === 'ok' ? '✓' : es.status === 'warn' ? '!' : '✗';
-          var color6 = es.status === 'ok' ? 'var(--color-text-success)' : es.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          essenceEl.innerHTML = '<span style="color:' + color6 + ';">' + icon6 + '</span> 3대 본질 <b>' + es.overallScore + '</b>점 · 기관 ' + es.goals.institutionalAllInOne.score + ' · 운영 ' + es.goals.accurateFreshAutoOps.score + ' · 직관 ' + es.goals.intuitiveBeginnerUse.score;
-        } else {
-          essenceEl.innerHTML = '<span style="color:var(--color-text-secondary);">— essence audit 미가용</span>';
-        }
-      } catch(e) { essenceEl.textContent = 'essence audit error'; }
-    }
-    // AI 채팅 함수 통합 — Dead code/Partial Integration/Silent Fail 자동 감지
-    // DOM-first full surface audit row.
-    var fsEl = container.querySelector('[data-audit-key="fullSurface"]');
-    if (fsEl) {
-      try {
-        var fs = window.AIO && window.AIO.getFullSurfaceAudit && window.AIO.getFullSurfaceAudit();
-        if (fs) {
-          var iconFs = fs.status === 'ok' ? '✓' : fs.status === 'warn' ? '!' : '✗';
-          var colorFs = fs.status === 'ok' ? 'var(--color-text-success)' : fs.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          fsEl.title = fs.issueCount ? fs.issues.slice(0, 3).join(' | ') : 'Full surface audit passed';
-          fsEl.innerHTML = '<span style="color:' + colorFs + ';">' + iconFs + '</span> full surface <b>' + fs.pageCount + '</b>p+' + (fs.totals.overlays || 0) + ' overlays · sections ' + fs.totals.sections + ' · sinks ' + fs.totals.dataSinks + ' · issues ' + fs.issueCount;
-        } else {
-          fsEl.innerHTML = '<span style="color:var(--color-text-secondary);">? full surface audit missing</span>';
-        }
-      } catch(e) { fsEl.textContent = '? fullSurface audit error'; }
-    }
-    var drEl = container.querySelector('[data-audit-key="deepReview"]');
-    if (drEl) {
-      try {
-        var dr = window.AIO && window.AIO.getDeepReviewAudit && window.AIO.getDeepReviewAudit();
-        if (dr) {
-          var iconDr = dr.status === 'ok' ? '✓' : dr.status === 'warn' ? '!' : '✗';
-          var colorDr = dr.status === 'ok' ? 'var(--color-text-success)' : dr.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          var textTier = dr.tiers && dr.tiers.textMeaning ? dr.tiers.textMeaning : {};
-          var intTier = dr.tiers && dr.tiers.interaction ? dr.tiers.interaction : {};
-          var dataTier = dr.tiers && dr.tiers.dataMeaning ? dr.tiers.dataMeaning : {};
-          drEl.title = (dr.issues || []).concat(dr.warnings || []).slice(0, 3).join(' | ') || 'Deep review audit passed';
-          drEl.innerHTML = '<span style="color:' + colorDr + ';">' + iconDr + '</span> deep review text <b>' + (textTier.snippetCount || 0) + '</b> · input ' + (intTier.inputBindingIssueCount || 0) + ' · data ' + (dataTier.dataPageIssueCount || 0) + ' · issues ' + dr.issueCount;
-        } else {
-          drEl.innerHTML = '<span style="color:var(--color-text-secondary);">? deep review audit missing</span>';
-        }
-      } catch(e) { drEl.textContent = '? deepReview audit error'; }
-    }
-    var ffEl = container.querySelector('[data-audit-key="fourthFifth"]');
-    if (ffEl) {
-      try {
-        var ff = window.AIO && window.AIO.getFourthFifthPassAudit && window.AIO.getFourthFifthPassAudit();
-        if (ff) {
-          var iconFf = ff.status === 'ok' ? '✓' : ff.status === 'warn' ? '!' : '✗';
-          var colorFf = ff.status === 'ok' ? 'var(--color-text-success)' : ff.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          var dt = ff.passes && ff.passes.dataTruth ? ff.passes.dataTruth : {};
-          var gf = ff.passes && ff.passes.goalFit ? ff.passes.goalFit : {};
-          ffEl.title = (ff.issues || []).concat(ff.warnings || []).slice(0, 3).join(' | ') || 'Fourth/fifth pass audit passed';
-          ffEl.innerHTML = '<span style="color:' + colorFf + ';">' + iconFf + '</span> 4/5 pass data <b>' + (dt.dataPageCount || 0) + '</b>p · goal ' + (gf.overallScore || ff.score || 0) + '점 · weak ' + ((dt.weakPageCount || 0) + (gf.weakPageCount || 0)) + ' · issues ' + ff.issueCount;
-        } else {
-          ffEl.innerHTML = '<span style="color:var(--color-text-secondary);">? fourth/fifth audit missing</span>';
-        }
-      } catch(e) { ffEl.textContent = '? fourthFifth audit error'; }
-    }
-    // 시세 fetch 건강도 — REGISTRY 카테고리별 _liveData hit 비율
-    var tfhEl = container.querySelector('[data-audit-key="tickerFetchHealth"]');
-    if (tfhEl) {
-      try {
-        var tfh = window.AIO && window.AIO.assertTickerFetchHealth && window.AIO.assertTickerFetchHealth();
-        if (tfh) {
-          var icon8 = tfh.status === 'ok' ? '✓' : tfh.status === 'warn' ? '!' : '✗';
-          var color8 = tfh.status === 'ok' ? 'var(--color-text-success)' : tfh.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          var usPct = tfh.byCategory && tfh.byCategory.us ? tfh.byCategory.us.coveragePct : '—';
-          var krPct = tfh.byCategory && tfh.byCategory.kr ? tfh.byCategory.kr.coveragePct : '—';
-          tfhEl.innerHTML = '<span style="color:' + color8 + ';">' + icon8 + '</span> 시세 fetch <b>' + tfh.liveDataHit + '/' + tfh.totalRegistry + '</b> (' + tfh.overallCoveragePct + '%) · US ' + usPct + '% · KR ' + krPct + '%';
-        } else {
-          tfhEl.innerHTML = '<span style="color:var(--color-text-secondary);">— tickerFetchHealth audit 미가용</span>';
-        }
-      } catch(e) { tfhEl.textContent = 'tickerFetchHealth error'; }
-    }
-    // P370 R129~R131: AI 채팅 인터랙티브 기능 자동 진단 (후속 질문/자동 이동/시뮬레이션/fuzzy)
-    var ciaEl = container.querySelector('[data-audit-key="chatInteractivity"]');
-    if (ciaEl) {
-      try {
-        var cia = window.AIO && window.AIO.assertChatInteractivityAudit && window.AIO.assertChatInteractivityAudit();
-        if (cia) {
-          var iconA = cia.status === 'ok' ? '✓' : cia.status === 'warn' ? '!' : '✗';
-          var colorA = cia.status === 'ok' ? 'var(--color-text-success)' : cia.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          ciaEl.innerHTML = '<span style="color:' + colorA + ';">' + iconA + '</span> 인터랙티브 <b>' + cia.coveragePct + '%</b> · 함수 ' + cia.fnCount + '/' + cia.fnTotal + ' · 통합 ' + cia.integCount + '/' + cia.integTotal;
-        } else {
-          ciaEl.innerHTML = '<span style="color:var(--color-text-secondary);">— chatInteractivity audit 미가용</span>';
-        }
-      } catch(e) { ciaEl.textContent = 'chatInteractivity error'; }
-    }
-    // XSS escHtml 커버리지 (14축)
-    var xssEl = container.querySelector('[data-audit-key="xssSurface"]');
-    if (xssEl) {
-      try {
-        var xss = window.AIO && window.AIO.assertXssEscapeCoverageAudit && window.AIO.assertXssEscapeCoverageAudit();
-        if (xss) {
-          var iconX = xss.status === 'ok' ? '✓' : xss.status === 'warn' ? '!' : '✗';
-          var colorX = xss.status === 'ok' ? 'var(--color-text-success)' : xss.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          xssEl.innerHTML = '<span style="color:' + colorX + ';">' + iconX + '</span> XSS <b>' + xss.xssCoveragePct + '%</b> · 위험 ' + xss.unsafeAssignments + ' · hover ' + xss.inlineHoverHits + ' · lc-pair ' + xss.lineClampPairsOk;
-        } else {
-          xssEl.innerHTML = '<span style="color:var(--color-text-secondary);">— xssSurface audit 미가용</span>';
-        }
-      } catch(e) { xssEl.textContent = 'xssSurface error'; }
-    }
-    // KR 종목코드 정합성 (15축)
-    var krtEl = container.querySelector('[data-audit-key="krTickerMapping"]');
-    if (krtEl) {
-      try {
-        var krt = window.AIO && window.AIO.assertKrTickerMappingAudit && window.AIO.assertKrTickerMappingAudit();
-        if (krt) {
-          var iconK = krt.status === 'ok' ? '✓' : krt.status === 'warn' ? '!' : '✗';
-          var colorK = krt.status === 'ok' ? 'var(--color-text-success)' : krt.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          krtEl.innerHTML = '<span style="color:' + colorK + ';">' + iconK + '</span> KR 매핑 <b>' + krt.checkedTickers + '</b> · 충돌 <b>' + krt.conflictCount + '</b> · known ' + krt.knownMappingChecked + '/' + (krt.knownMappingChecked - krt.knownMismatchCount);
-        } else {
-          krtEl.innerHTML = '<span style="color:var(--color-text-secondary);">— krTickerMapping audit 미가용</span>';
-        }
-      } catch(e) { krtEl.textContent = 'krTickerMapping error'; }
-    }
-    // 답변 정량 비율 (17축)
-    var qrEl = container.querySelector('[data-audit-key="quantRatio"]');
-    if (qrEl) {
-      try {
-        var qr = window.AIO && window.AIO.assertQuantitativeRatioAudit && window.AIO.assertQuantitativeRatioAudit();
-        if (qr) {
-          var iconQ = qr.status === 'ok' ? '✓' : qr.status === 'no_data' ? '…' : qr.status === 'warn' ? '!' : '✗';
-          var colorQ = qr.status === 'ok' ? 'var(--color-text-success)' : qr.status === 'no_data' ? 'var(--color-text-secondary)' : qr.status === 'warn' ? 'var(--color-text-warning)' : 'var(--color-text-error)';
-          if (qr.status === 'no_data') {
-            qrEl.innerHTML = '<span style="color:' + colorQ + ';">' + iconQ + '</span> 정량 비율 (채팅 후 측정)';
-          } else {
-            qrEl.innerHTML = '<span style="color:' + colorQ + ';">' + iconQ + '</span> 정량 비율 <b>' + qr.quantitativeRatioPct + '%</b> · 토큰 ' + qr.quantTokens + '/' + qr.totalWords + ' · 샘플 ' + qr.sampleCount;
-          }
-        }
-      } catch(e) { qrEl.textContent = 'quantRatio error'; }
-    }
-    // 거시 캘린더 auto-advance (18축)
-    var mcaEl = container.querySelector('[data-audit-key="macroCalendarAuto"]');
-    if (mcaEl) {
-      try {
-        var mca = window.AIO && window.AIO._aioRecomputeMacroCalendar && window.AIO._aioRecomputeMacroCalendar({ dryRun: true });
-        if (mca) {
-          var iconM = mca.advancedCount === 0 ? '✓' : '!';
-          var colorM = mca.advancedCount === 0 ? 'var(--color-text-success)' : 'var(--color-text-warning)';
-          mcaEl.innerHTML = '<span style="color:' + colorM + ';">' + iconM + '</span> 거시 캘린더 · 대기 advance <b>' + mca.advancedCount + '</b> (dry-run)';
-        }
-      } catch(e) { mcaEl.textContent = 'macroCalendarAuto error'; }
-    }
-    // 데이터 계보 (source→render) 19축
-    var dlEl = container.querySelector('[data-audit-key="dataLineage"]');
-    if (dlEl) {
-      try {
-        var dl = window.AIO && window.AIO.getDataLineageAudit && window.AIO.getDataLineageAudit();
-        if (dl) {
-          var iconL = dl.status === 'ok' ? '✓' : '!';
-          var colorL = dl.status === 'ok' ? 'var(--color-text-success)' : 'var(--color-text-warning)';
-          var cl = dl.cellLevel || {};
-          var cellTxt = cl.status ? ' · cell ' + (cl.totalOrphans === 0 ? '<span style="color:var(--color-text-success);">0 끊김</span>' : '<span style="color:var(--color-text-error);">끊김 ' + cl.totalOrphans + '</span>') + ' (' + (cl.liveSinkTotal||0) + '+' + (cl.snapSinkTotal||0) + ' sink)' : '';
-          dlEl.innerHTML = '<span style="color:' + colorL + ';">' + iconL + '</span> 데이터 계보 자동 <b>' + dl.connected + '</b>/' + dl.total + ' · gap ' + dl.gap + ' · 수동 ' + dl.manual + (dl.broken > 0 ? ' · <span style="color:var(--color-text-error);">끊김 ' + dl.broken + '</span>' : '') + cellTxt;
-        } else {
-          dlEl.innerHTML = '<span style="color:var(--color-text-secondary);">— dataLineage audit 미가용</span>';
-        }
-      } catch(e) { dlEl.textContent = 'dataLineage error'; }
-    }
-    // Failure status sticky top + pulse 애니메이션 (#9)
-    try {
-      var rows = Array.prototype.slice.call(container.querySelectorAll('[data-audit-key]'));
-      rows.forEach(function(row) {
-        var t = row.textContent || '';
-        // ✗ failure 우선 / warn 두번째 / ✓ ok 마지막
-        var pri = /✗/.test(t) ? 0 : /!/.test(t.trim().charAt(0)) ? 1 : /…/.test(t.trim().charAt(0)) ? 2 : 3; // ! warn, … pending
-        row.dataset.auditPri = pri;
-        if (pri === 0) {
-          row.style.background = 'rgba(255,91,80,0.06)';
-          row.style.borderLeft = '2px solid var(--color-text-error)';
-          row.style.paddingLeft = '6px';
-          row.style.animation = 'aioAuditPulse 2s ease-in-out infinite';
-        } else if (pri === 1) {
-          row.style.background = 'rgba(255,163,26,0.04)';
-          row.style.borderLeft = '2px solid var(--color-text-warning)';
-          row.style.paddingLeft = '6px';
-          row.style.animation = '';
-        } else {
-          row.style.background = '';
-          row.style.borderLeft = '';
-          row.style.paddingLeft = '';
-          row.style.animation = '';
-        }
-      });
-      // priority sort (CSS order property)
-      rows.sort(function(a, b) { return (+a.dataset.auditPri) - (+b.dataset.auditPri); });
-      rows.forEach(function(row, idx) { row.style.order = String(idx); });
-      container.style.display = 'flex';
-      container.style.flexDirection = 'column';
-    } catch(_) {}
-    // 일반/개발자 mode (#7) — localStorage flag
-    try {
-      var devMode = false;
-      try { devMode = localStorage.getItem('aio_audit_mode') === 'detailed'; } catch(_) {}
-      if (document.body) document.body.classList.toggle('aio-dev-mode', !!devMode);
-      var toggleInput = document.getElementById('aio-audit-mode-toggle');
-      if (toggleInput) toggleInput.checked = devMode;
-      var allRows = container.querySelectorAll('[data-audit-key]');
-      allRows.forEach(function(row) {
-        if (!devMode) {
-          // simple mode: ✓ / / ✗ / 아이콘만 (첫 글자)
-          var orig = row.dataset.auditFull;
-          if (!orig) row.dataset.auditFull = row.innerHTML;
-          var icon = (row.textContent.match(/[✓!✗…]/) || ['?'])[0];
-          var labelMatch = row.textContent.replace(/^\s*[✓!✗…?]\s*/, '').match(/^[^·<]+/);
-          var lbl = labelMatch ? labelMatch[0].trim() : (row.dataset.auditKey || 'audit');
-          row.innerHTML = '<span style="font-size:13px;">' + icon + '</span> ' + (typeof escHtml === 'function' ? escHtml(lbl) : lbl);
-        } else if (row.dataset.auditFull) {
-          // restore full
-          row.innerHTML = row.dataset.auditFull;
-        }
-      });
-    } catch(_) {}
-  } catch(e) { /* 위젯 갱신 실패는 silent */ }
 };
 
 window.AIO.auditAllFreshness = function(pageId) {
@@ -4448,7 +4175,7 @@ window.AIO.getTelegramPipelineAudit = function() {
   // Required = browser sources with a public mirror (ci-telegram-channels-check holds it equal to the active CHANNEL_CATALOG).
   var requiredChannelSlugs = sources.filter(function(s) { return s && s.tgSlug && s.publicMirror; }).map(function(s) { return s.tgSlug; });
   // Every channel whose posts the loaded digest carries needs a browser source; a channel that delivered nothing is held by
-  // ci-runtime-contract-check and the 72h failing-channel gate instead.
+  // ci-published-artifacts-check and the 72h failing-channel gate instead.
   var digestCounts = digest && digest.counts || {};
   var digestChannels = digest && Array.isArray(digest.sources) ? digest.sources.map(function(url) { return String(url).split('/').pop(); }).filter(function(slug) { return slug && Number(digestCounts[slug] || 0) > 0; }) : [];
   var missingRequiredChannels = digestChannels.filter(function(slug) { return requiredChannelSlugs.indexOf(slug) < 0; });

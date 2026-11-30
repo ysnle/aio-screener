@@ -167,7 +167,7 @@ function createValueChainLayers(documentRef, research, registry, selectedDomainI
   const block = element(documentRef, 'section', 'rl-aside-block atlas-layers');
   block.dataset.atlasLayers = 'value-chain';
   const head = element(documentRef, 'div', 'atlas-layers-head');
-  head.append(element(documentRef, 'h3', 'atlas-layers-title', 'AI 산업 아틀라스'), element(documentRef, 'span', 'atlas-layers-sub', '가치사슬, 아래에서 위로'));
+  head.append(Object.assign(element(documentRef, 'h3', 'atlas-layers-title', 'AI 산업 아틀라스'), { title: '가치사슬, 아래에서 위로' })); // the tagline is the title's hover
   block.appendChild(head);
   const list = element(documentRef, 'ol', 'atlas-layers-list');
   VALUE_CHAIN_LAYERS.forEach((layer) => {

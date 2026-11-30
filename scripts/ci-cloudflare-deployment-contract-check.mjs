@@ -308,6 +308,41 @@ for (const [wf, text] of [['deploy-ai-proxy.yml', proxyWorkflow], ['deploy-data-
 }
 check('pages-deploy.yml v59.27 a blank manual dispatch resolves the latest successful main CI run and its SHA', /expected_sha:[\s\S]*?required: false/.test(pagesWorkflow)
   && pagesWorkflow.includes('actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1') && pagesWorkflow.indexOf('Resolved latest successful main CI run') < pagesWorkflow.indexOf('case "$run_id" in'));
+// The attested-release rule is one block of the Pages Validate step; run it under bash on the release scenes. A dispatched
+// CI run reports the branch head at dispatch as head_sha, not the commit it tested, so the attestation decides.
+{
+  const { attestedReleaseRule, ciReleaseTrust, runAttestedReleaseRule } = await import('./deployment-provenance.mjs');
+  let rule = null;
+  try { rule = attestedReleaseRule(pagesWorkflow); } catch (error) { check(`v60.19 ${error.message}`, false); }
+  if (rule) {
+    const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
+    const repository = 'ysnle/aio-screener';
+    const attestation = (testedSha, runId = '123') => ({ schemaVersion: 'aio-release-attestation.v1', testedSha, runId, repository });
+    const scene = ({ sha, ...rest }) => runAttestedReleaseRule({ attestation: attestation(sha), runId: 123, repository, ...rest }, rule);
+    const implicit = scene({ sha: A, workflowSha: B, ciEvent: 'workflow_dispatch', ciHeadSha: B });
+    const explicitOther = scene({ sha: A, workflowSha: C, explicitSha: C, ciEvent: 'workflow_dispatch', ciHeadSha: B });
+    check(`v60.19 a dispatched CI run whose head moved deploys its attested SHA: ${implicit.output}`, implicit.ok && implicit.sha === A);
+    check(`v60.19 a dispatch asking for another SHA fails naming both: ${explicitOther.output}`, !explicitOther.ok && explicitOther.output.includes(A) && explicitOther.output.includes(C));
+    check('v60.19 a dispatch asking for the attested SHA deploys it', scene({ sha: A, workflowSha: A, explicitSha: A, ciEvent: 'workflow_dispatch', ciHeadSha: B }).ok);
+    check('v60.19 a push CI run whose attestation differs from its head does not deploy', !scene({ sha: A, workflowSha: B, ciEvent: 'push', ciHeadSha: B }).ok);
+    check('v60.21 an attestation from another CI run does not release', !runAttestedReleaseRule({ attestation: attestation(A, '999'), runId: 123, repository, ciEvent: 'push', ciHeadSha: A }, rule).ok);
+    // The watchdog's CI trust is the same rule with the deployed SHA as the required SHA.
+    const ciRun = (event, headSha) => ({ id: 123, name: 'CI', head_branch: 'main', head_repository: { full_name: repository }, head_sha: headSha, event, status: 'completed', conclusion: 'success' });
+    const trust = (event, headSha, attestedSha, deployedSha) => ciReleaseTrust({ run: ciRun(event, headSha), runId: 123, repository, attestation: attestedSha ? attestation(attestedSha) : null, unavailable: attestedSha ? '' : 'artifact expired', deployedSha }, rule);
+    const scenes = [
+      ['push CI, attested head deployed', trust('push', A, A, A), true],
+      ['push CI whose attestation differs from its head', trust('push', B, A, A), false],
+      ['dispatched CI, head unchanged', trust('workflow_dispatch', A, A, A), true],
+      ['dispatched CI, head moved, attested SHA deployed', trust('workflow_dispatch', B, A, A), true],
+      ['dispatched CI, head moved, unattested head deployed', trust('workflow_dispatch', B, A, B), false],
+      ['dispatched CI, another SHA deployed', trust('workflow_dispatch', A, A, C), false],
+      ['missing attestation', trust('workflow_dispatch', A, null, A), false],
+      ['failed CI run', ciReleaseTrust({ run: { ...ciRun('push', A), conclusion: 'failure' }, runId: 123, repository, attestation: attestation(A), deployedSha: A }, rule), false]
+    ];
+    for (const [name, verdict, expected] of scenes) check(`v60.21 watchdog CI trust, ${name}: expected ${expected ? 'trusted' : 'untrusted'}, got ${verdict.reason}`, verdict.trusted === expected);
+    check(`v60.21 a missing attestation names why: ${scenes[6][1].reason}`, /attestation-unavailable[^\n]*artifact expired/.test(scenes[6][1].reason));
+  }
+}
 check('v59.27 the $20 month is a target in production (owner 2026-10-27) and the Worker keeps the hard mode available', /AI_MONTHLY_BUDGET_MODE = "target"/.test(proxyToml) && /aiBudgetIsTarget/.test(worker) && /if \(!budgetTarget && \(legacyUnknown \|\| monthlyReservedMicroUsd \+ amount > body\.monthlyCapMicroUsd\)\)/.test(worker));
 if (errors.length) {
   console.error('Cloudflare deployment contract failed:');

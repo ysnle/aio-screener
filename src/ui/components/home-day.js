@@ -116,8 +116,7 @@ export function renderHomeDay({ documentRef: doc, root, store = null, shownElsew
     row.setAttribute('role', 'group');
     // The row is the ledger's material stock moves — large for the stock itself or for the
     // S&P 500 (AAPL +1.9% pulled the index 0.16%p on a +4.7% day) — so it is named for that, not "크게 움직인".
-    row.setAttribute('aria-label', '주요 종목');
-    row.append(el(doc, 'span', '주요 종목', 'home-day__stocks-label'));
+    row.setAttribute('aria-label', '주요 종목'); // the chips name themselves; the group keeps its name for screen readers
     for (const stock of stocks) {
       const direction = directionOf(stock.change, 1);
       const chip = el(doc, 'button', null, `home-day__stock${direction === 'up' ? ' is-up' : direction === 'down' ? ' is-down' : ''}`);
@@ -132,15 +131,17 @@ export function renderHomeDay({ documentRef: doc, root, store = null, shownElsew
     }
     parts.push(row);
   }
-  const links = el(doc, 'div', null, 'home-day__links');
-  for (const [text, route, view] of [[`지난 24시간 전체 ${account.stories.length + account.more.length}건 → 브리핑`, 'briefing'], ...(narrLine ? [['이야기와 시나리오 → 시장 상태', 'signal', 'story']] : []), ['뉴스 전체 → 뉴스', 'market-news']]) {
-    const link = el(doc, 'button', text, 'flow-next-link');
+  // 브리핑 and 뉴스 are this screen's own tabs, so only the link to another screen stays.
+  if (narrLine) {
+    const links = el(doc, 'div', null, 'home-day__links');
+    const link = el(doc, 'button', '시장 상태 →', 'flow-next-link');
     link.type = 'button';
     link.dataset.action = 'showPage';
-    link.dataset.arg = route;
-    if (view) link.dataset.view = view;
+    link.dataset.arg = 'signal';
+    link.dataset.view = 'story';
+    link.title = '이야기와 시나리오';
     links.append(link);
+    parts.push(links);
   }
-  parts.push(links);
   section.replaceChildren(...parts);
 }

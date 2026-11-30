@@ -35,8 +35,9 @@ import { BRANCHES } from '../../domain/scenarios/macro-crossroads.js';
 import { longHistoryRows } from '../../domain/macro/long-history.js';
 import { taylorRule, TAYLOR_R_STAR_OPTIONS, TAYLOR_R_STAR_SEP } from '../../domain/macro/taylor-rule.js';
 import { el } from './dom.js';
-import { frameHead } from './section-frame.js';
+import { frameHead, repeatsPageClose } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
+import { isPageClose, otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { pearson, peopleText, signedText } from '../../domain/shared/number.js';
 import { buildCrossAssetRelations, crossAssetLegsText, earningsTiltOf, namedRelations, relationFactLines } from '../../domain/macro/cross-asset-breaks.js';
 import { correlationFlatBand, stockBondCorrelationWord } from '../../domain/market/regime/depth-readouts.js';
@@ -649,7 +650,8 @@ function renderCommodities(doc, root) {
     box.append(head);
     if (last) {
       const tags = el(doc, 'div', null, 'trend-card-tags');
-      tags.append(el(doc, 'span', `${alignmentLabel(alignInput(last.date, basis))} 종가`, `basis-chip${alignInput(last.date, basis).status === 'aligned' ? '' : ' is-off'}`));
+      const closeChip = `${alignmentLabel(alignInput(last.date, basis))} 종가`; // the topbar's own close is not repeated
+      if (!repeatsPageClose(closeChip)) tags.append(el(doc, 'span', closeChip, `basis-chip${alignInput(last.date, basis).status === 'aligned' ? '' : ' is-off'}`));
       box.append(tags, el(doc, 'div', `20일 ${signed(chg(20), 1, '%')}, 3개월 ${signed(chg(63), 1, '%')}${pos == null ? '' : `, 1년 범위의 ${pos.toFixed(0)}% 위치`}`, 'trend-card-change'));
     }
     box.append(createTrendChart(doc, { series: series.slice(-252), format: (value) => `${value.toFixed(0)}달러`, label: title }));
@@ -692,7 +694,7 @@ export function renderMacroBoard({ documentRef: doc, root }) {
   const { regime, macroRead: read, crossroads } = interpretation;
   const basis = doc.getElementById('macro-board-basis');
   if (basis) {
-    basis.textContent = board.available ? macroThroughLine(read, crossroads, policyPathOf(macroHistory, regime?.asOf || null)) || '공식 발표와 미국 종가 기준' : serverDataWaitText(root);
+    basis.textContent = board.available ? macroThroughLine(read, crossroads, policyPathOf(macroHistory, regime?.asOf || null)) || '' : serverDataWaitText(root);
     basis.title = '공식 발표와 미국 종가 기준';
   }
   // The forward branches are on 시장 상태 (market-regime.js renders them into its scenario fold).
@@ -878,7 +880,7 @@ function trendCard(doc, { id, title, valueText, chip, chipOff, lines, series, fo
   head.append(el(doc, 'h3', title, 'trend-card-title'), el(doc, 'span', valueText, 'trend-card-value'));
   box.append(head);
   const tags = el(doc, 'div', null, 'trend-card-tags');
-  if (chip) tags.append(el(doc, 'span', chip, `basis-chip${chipOff ? ' is-off' : ''}`));
+  if (chip && (chipOff || !repeatsPageClose(chip))) tags.append(el(doc, 'span', chip, `basis-chip${chipOff ? ' is-off' : ''}`)); // one date per page
   box.append(tags);
   lines.filter(Boolean).forEach((line) => box.append(el(doc, 'div', line, 'trend-card-change')));
   box.append(createTrendChart(doc, { series, format, label: title }));
@@ -911,11 +913,11 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
     raw.hidden = !rows.length;
     root.__aioRatesAxes = rows;
   }
-  // The header says the close like every screen; the curve card's meta already names the Treasury fixing date.
-  set('rates-basis', model.basis ? `${shortDate(model.basis)} 미국 종가 기준` : historyWaitText(root));
+  // One date per page: the topbar names the close; the header and the curve note speak only for a different day.
+  set('rates-basis', model.basis ? otherCloseLabel(model.basis) : historyWaitText(root));
 
-  // 1. Treasury curve
-  set('rates-curve-basis', t.basisLabel || ''); // Source and date of the curve's levels and changes
+  // 1. Treasury curve — the official cut's date shows only when it is not the topbar's close (a lagging fixing).
+  set('rates-curve-basis', t.basisLabel && t.asOf && !isPageClose(t.asOf) ? t.basisLabel : '');
   //  the 금리 view opened on 33 numbers with no state — one lead line of values already computed
   // here (the 10-year and its week, the 2s10s spread, the curve's move over 20 sessions), dated.
   const curveRow = doc.querySelector?.('#page-fxbond .rates-curve-row');

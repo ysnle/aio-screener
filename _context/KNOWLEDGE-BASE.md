@@ -263,7 +263,7 @@ confidence: high
 
 ## 2026-08-01 코드 구현 환류: curriculum/evidence page connection
 
-- `public-data/atlas/foundations.json`은 `AI-ERA-FOUNDATIONS-CURRICULUM-2026-08-01.md`의 7개 레이어와 48개 고유 모듈 인덱스를 `REFERENCE_CONNECTED` 교육 데이터로 고정한다. 레이어 선언의 모듈 참조 수 55와 고유 모듈 수 48은 다른 집계이므로 계약에서 분리한다.
+- `public-data/atlas/foundations.json`은 2026-08-01 기초 커리큘럼 명세(Git 이력)의 7개 레이어와 48개 고유 모듈 인덱스를 `REFERENCE_CONNECTED` 교육 데이터로 고정한다. 레이어 선언의 모듈 참조 수 55와 고유 모듈 수 48은 다른 집계이므로 계약에서 분리한다.
 - `src/ui/pages/atlas.js`는 source packet과 curriculum artifact를 함께 로드하며 AI foundations 탭에서 요약 track 7개, curriculum layer 7개, module 48개를 표시한다. 자료의 교육 구조와 시장의 current claim을 같은 상태로 취급하지 않는다.
 - `src/ui/pages/principles.js`는 동일한 `source-packets.json`의 candidate node → `PS-xx` source registry를 노드 카드·상세·학습 path에 연결한다. 근거가 없는 노드는 `Evidence pending`로 남기고, source link가 있을 때만 공식 문서 URL을 노출한다.
 - `ci-atlas-contract-check.mjs`, `ci-principles-contract-check.mjs`, `ci-atlas-browser-check.mjs`, `ci-principles-browser-check.mjs`가 데이터 개수·publication boundary·데스크톱 Chromium 연결을 이진 계약으로 검사한다.

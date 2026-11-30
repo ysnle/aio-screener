@@ -66,7 +66,9 @@ export function renderBreadthSetup({ documentRef: doc, root, rows, highsLows = n
         tile(doc, W.tiles.base, `${counts.base}`, W.tileNotes.base),
         tile(doc, W.tiles.ready, `${counts.ready}`, W.tileNotes.ready)
       );
-      nodes.push(el(doc, 'h2', `${W.templateLabel} — ${board.asOf ? `${shortDate(board.asOf)} 종가` : '종가 기준'}`, 'breadth-group-title'), grid);
+      const title = el(doc, 'h2', `${W.templateLabel} — ${board.asOf ? `${shortDate(board.asOf)} 종가` : '종가 기준'}`, 'breadth-group-title');
+      title.dataset.indexLabel = W.indexLabel;
+      nodes.push(title, grid);
     }
     show(tilesHost, nodes);
   }
@@ -226,7 +228,7 @@ export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles =
     card.append(facts);
     return card;
   });
-  const nodes = cards.length ? [el(doc, 'h2', `${W.candidatesTitle} ${cards.length}`, 'setup-block__title'), el(doc, 'p', W.candidatesCaption, 'setup-block__caption'), (() => { const list = el(doc, 'div', null, 'setup-cards'); list.append(...cards); return list; })()] : [];
+  const nodes = cards.length ? [Object.assign(el(doc, 'h2', `${W.candidatesTitle} ${cards.length}`, 'setup-block__title'), { title: W.candidatesCaption }), (() => { const list = el(doc, 'div', null, 'setup-cards'); list.append(...cards); return list; })()] : [];
   show(host, nodes);
   if (calendar == null && cards.length) requestSetupCalendar(root, () => renderSetupCards({ documentRef: doc, root, rows, rsPercentiles, onOpen }));
   return ready;

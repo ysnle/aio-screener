@@ -11,10 +11,10 @@ import { consensusView, peMultipleText } from '../../domain/fundamental/consensu
 import { requestConsensusEstimates, consensusRowFor } from '../../data/consensus-estimates.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { dividendYieldText } from '../../domain/screener/dividend-text.js';
-import { KR_FUNDAMENTALS, SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { SCENARIO_STATE } from '../../data/artifact-registry.js';
 const mdOf = (date) => { const m = String(date || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${Number(m[1])}/${Number(m[2])}` : ''; };
 // Review (8m, semi-expert panel): the numbers a reader looks for first, on one line, each with its own date. US
-// listings only (Korean listings have their own OpenDART block); a value that is not there is left out, never estimated.
+// listings only; a value that is not there is left out, never estimated.
 export function keyMetricsLine(row, consensus, earnings = [], today = new Date().toISOString().slice(0, 10), schedule = null) {
   if (!row) return null;
   const parts = [];
@@ -48,10 +48,8 @@ export function renderCompanyAnalysis({ documentRef: doc, root = globalThis, sta
   if (valuation && valuation.dataset.symbol !== id) { valuation.dataset.symbol = id; valuation.textContent = ''; valuation.hidden = true; }
   // First-users run 4 (breaker #11): a symbol the US listing refused has no company to summarise.
   if (!id || root?._aioOnDemandSymbol?.(id)?.status === 'not-listed') { root.__aioCompanyAnalysis = null; return null; }
-  // Korean listings read OpenDART annual accounts (loaded once per TTL; re-render when a new copy arrives).
   // 2026-10-14 audit #5: the theme stage rows (scenario-state.json) are read here too, not only after 거시 opened them.
   refreshSharedArtifact(root, SCENARIO_STATE).then(({ changed }) => { if (changed) again(); }).catch(() => {});
-  if (/\.K[SQ]$/.test(id)) refreshSharedArtifact(root, KR_FUNDAMENTALS).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   requestFiscalHistory(root, again, 'company');
   let rows = []; try { rows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { rows = []; }
   // An out-of-universe US listing reads its on-demand row and SEC record (same formulas, computed on request).

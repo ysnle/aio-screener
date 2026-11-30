@@ -95,14 +95,13 @@ for (const written of [true, false]) for (const skip of [true, false]) for (cons
     row.lastAttempt.status === expectStatus && row.checkedAt === expectChecked && (restored.length === 1) === (expectStatus === 'unchanged'),
     JSON.stringify({ status: row.lastAttempt.status, checkedAt: row.checkedAt, restored }));
 }
-// v60.18: every registered artifact absent from the tree reads 'blocked' exactly when its refresh path waits on an owner
-// decision (blockedBy), else 'missing'; a per-row fetch clock ('*' part) is volatile, so bigtech-cashflow's quarterly
-// filings no longer make a commit when only generatedAt and the issuers' fetchedAt moved (8 of 8 commits 11/08-11/15).
+// v60.18: every registered artifact absent from the tree reads 'missing'; a per-row fetch clock ('*' part) is volatile, so
+// bigtech-cashflow's quarterly filings no longer make a commit when only generatedAt and the issuers' fetchedAt moved
+// (8 of 8 commits 11/08-11/15).
 for (const workflow of new Set(Object.values(ARTIFACT_FRESHNESS).map((entry) => entry.workflow))) {
   const absent = buildLedger({ workflow, runStartedMs: 0, nowIso: '2026-11-15T01:38:00.000Z', previous: null, readArtifact: () => null, wasWritten: () => false, headArtifact: () => null, writeArtifact: () => {} });
   for (const [file, row] of Object.entries(absent.artifacts)) {
-    const blockedBy = ARTIFACT_FRESHNESS[file].blockedBy || null;
-    check(`v60.18 an absent ${file} reads ${blockedBy ? 'blocked with its reason' : 'missing'}`, row.lastAttempt.status === (blockedBy ? 'blocked' : 'missing') && (row.blockedBy || null) === blockedBy, JSON.stringify(row.lastAttempt));
+    check(`v60.18 an absent ${file} reads missing`, row.lastAttempt.status === 'missing', JSON.stringify(row.lastAttempt));
   }
 }
 {
@@ -139,35 +138,14 @@ for (const workflow of new Set(Object.values(ARTIFACT_FRESHNESS).map((entry) => 
 const now = Date.parse('2026-11-04T12:00:00Z');
 const grade =(minutesAgo, every = 30, staleAfter = 720) => freshnessState({ checkedAt: new Date(now - minutesAgo * 60000).toISOString(), expectedEveryMinutes: every, staleAfterMinutes: staleAfter }, now);
 check('v59.70 freshnessState grades current, late, stale and unknown', grade(10) === 'current' && grade(90) === 'late' && grade(800) === 'stale' && freshnessState({}, now) === 'unknown');
-// The screens' reader grades the same row the same way, and a missing secret reads as blocked, not stale.
+// The screens' reader grades the same row the same way.
 const fakeRoot = {
   _aioFreshness_refresh_data_yml: { artifacts: { 'data.json': { checkedAt: new Date(now - 10 * 60000).toISOString(), expectedEveryMinutes: 30, staleAfterMinutes: 720 } } },
-  _aioFreshness_refresh_screener_yml: { artifacts: { 'kr-fundamentals.json': { checkedAt: '2026-10-20T23:51:53.027Z', expectedEveryMinutes: 10080, staleAfterMinutes: 20160 } } },
 };
 check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads',
   readArtifactFreshness('data.json', { root: fakeRoot, now }).state === 'current'
-  && readArtifactFreshness('kr-fundamentals.json', { root: fakeRoot, now }).state === 'blocked'
-  && readArtifactFreshness('kr-investor-flows.json', { root: fakeRoot, now }).blockedBy === null
   && readArtifactFreshness('event-briefs.json', { root: fakeRoot, now }).state === 'unknown'
   && readArtifactFreshness('not-registered.json', { root: fakeRoot, now }).state === 'unknown');
-// A file absent by design (kr-fundamentals: its producer waits on a secret) is not fetched per stock view, with no ledger
-// or a ledger that never saw a copy; once the ledger records a produced copy it is read as before.
-{
-  const { refreshSharedArtifact } = await import('../src/data/shared-artifacts.js');
-  const { KR_FUNDAMENTALS } = await import('../src/data/artifact-registry.js');
-  const fetches = async (extra) => {
-    let calls = 0;
-    const page = { ...extra, fetch: async () => { calls += 1; return new Response('{}', { status: 404 }); } };
-    await refreshSharedArtifact(page, KR_FUNDAMENTALS);
-    return calls;
-  };
-  const ledgerWith = (row) => ({ _aioFreshness_refresh_screener_yml: { artifacts: { 'kr-fundamentals.json': row } } });
-  const none = await fetches({});
-  const blocked = await fetches(ledgerWith({ checkedAt: null, producedAt: null, lastAttempt: { status: 'blocked' } }));
-  const produced = await fetches(ledgerWith({ producedAt: '2026-11-26T00:00:00Z', checkedAt: '2026-11-26T00:00:00Z' }));
-  check('v60.59 a blocked artifact is not fetched while the ledger has no produced copy', none === 0 && blocked === 0, `none=${none} blocked=${blocked}`);
-  check('v60.59 a blocked artifact is fetched once its ledger records a produced copy', produced > 0, `produced=${produced}`);
-}
 
 // 5. v59.85: content currency. The grade is the worse of liveness (checkedAt) and session lag (basisSession), so a file
 // the pipeline rewrites every cycle with a two-sessions-old basis is not 'current'.
@@ -201,7 +179,6 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
     ['src/data/contracts/operations.js', 'validity of the field'],
     ['src/data/contracts/reconciliation.js', 'validity of the field'],
     ['src/data/market-snapshot-loader.js', 'market-snapshot.json, rewritten every run'],
-    ['src/data/public-readiness.js', 'data.json, rewritten every run'],
     ['src/domain/market/sentiment/market-temperature.js', 'fallback only while the ledger grade is unknown'],
     ['src/domain/screener/validation-records.js', 'a hand-kept study dated by its own expiry'],
     ['src/ui/pages/news.js', 'the page model built in the browser'],

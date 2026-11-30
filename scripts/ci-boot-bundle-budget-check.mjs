@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Boot-budget gate: bundles src/ exactly as the Pages deploy does (scripts/lib/pages-bundle-config.mjs) and fails when
 // the boot module set grows past architecture/boot-budget.json or when a lazy-only input (a reference corpus) is
-// reachable from bootstrap.js through static imports. The deploy step only reports sizes; this gate keeps them.
+// reachable from a boot entry (src/ui/actions/entry.js, src/app/bootstrap.js) through static imports. The deploy step only reports sizes; this gate keeps them.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

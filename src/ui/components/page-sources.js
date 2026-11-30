@@ -133,7 +133,6 @@ export function renderPageSources(doc, routeId) {
   }
   if (reads.length) {
     const summary = fold.querySelector(':scope > summary');
-    if (summary && summary.textContent === '데이터 출처') summary.textContent = '데이터 출처와 읽는 범위';
     const paint = (current) => { fold.querySelector(':scope > .page-lenses')?.remove(); summary?.after(lensList(doc, routeId, current)); };
     paint(reads);
     // The route is shown before its artifacts load; opening the fold reads the coverage then.

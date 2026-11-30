@@ -288,12 +288,13 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
       nodes.push(box);
     }
     const query = String(input()?.value || '').trim();
-    if (!nodes.length) {
+    // An empty query draws nothing under the field (the placeholder already says what to type); a miss says so.
+    if (!nodes.length && query) {
       const slot = documentRef.createElement('div');
       slot.className = 'aio-cmd__slot';
       nodes.push(slot);
       const within = scope === 'all' ? '' : ` ${COMMAND_SCOPES.find((entry) => entry.id === scope)?.label}`;
-      renderDataState(slot, { state: 'empty', text: query ? `‘${query.slice(0, 40)}’${within} 검색 결과가 없습니다.` : '종목, 화면, 용어를 입력합니다.' });
+      renderDataState(slot, { state: 'empty', text: `‘${query.slice(0, 40)}’${within} 검색 결과가 없습니다.` });
     }
     host.replaceChildren(...nodes);
     input()?.setAttribute('aria-expanded', String(options.length > 0));
@@ -366,7 +367,7 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
     scope = COMMAND_SCOPES.some((entry) => entry.id === next) ? next : 'all';
     documentRef.querySelectorAll('#aio-command-search [data-cmd-scope]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.cmdScope === scope)));
     const field = input();
-    if (field) field.placeholder = { stock: '회사 이름이나 기호 (예: 애플, NVDA)', screen: '화면 이름 (예: 시장 폭)', term: '용어 (예: 하이일드)', guide: '도움말 (예: 판정 기준)' }[scope] || '종목, 화면, 용어';
+    if (field) field.placeholder = { stock: '회사 이름이나 기호', screen: '화면 이름', term: '용어', guide: '도움말' }[scope] || '종목, 화면, 용어';
   }
 
   function open(request = {}) {

@@ -24,6 +24,7 @@ import { scenarioLead } from '../src/domain/market/regime/scenario-lead.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { verdictModelFingerprint } from './lib/verdict-model.mjs';
 import { buildMarketOpening } from '../src/domain/market/story/market-story.js';
+import { HOME_LINES } from '../src/domain/market/story/screen-story.js';
 import { buildKrInvestorFlowView } from '../src/domain/market/korea/kr-investor-flows.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -216,16 +217,10 @@ export function buildScenarioState({ data = null, history = [], macroHistory = n
   return payload;
 }
 
-/**
- * The record's `story`: the opening's lines as { id, label, text } on its own close (null without one), as 오늘 paints
- * them — the other markets as their one synthesis line (id 'cross') in place of the head and the rows.
- */
+/** The record's `story`: 오늘's lines (HOME_LINES) as { id, label, text } on its own close, null without one. */
 export function openingStory(opening, asOf) {
   if (!opening?.available || opening.asOf !== asOf || !opening.lines?.length) return null;
-  const summary = opening.crossSummary?.said?.text ? { id: 'cross', label: opening.crossSummary.label, text: opening.crossSummary.said.text } : null;
-  const first = opening.lines.findIndex((line) => line.id === 'cross');
-  const lines = opening.lines.flatMap((line, i) => (line.id === 'cross-head' || (line.id === 'cross' && i !== first) ? []
-    : line.id === 'cross' ? (summary ? [summary] : []) : [{ id: line.id, label: line.label, text: line.said.text }]));
+  const lines = opening.lines.filter((line) => HOME_LINES.includes(line.id)).map((line) => ({ id: line.id, label: line.label, text: line.said.text }));
   return { asOf: opening.asOf, diagnosis: opening.diagnosis?.state && opening.diagnosis.state !== 'none' ? opening.diagnosis.word : null, lines };
 }
 

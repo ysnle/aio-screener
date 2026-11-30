@@ -18,6 +18,7 @@ import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Co
 import { parseHoldings } from './fetch-sp500-weights.mjs';
 import { softenReaderDuty } from './lib/market-analysis-validate.mjs';
 import { runSections } from './lib/gate-sections.mjs';
+import { watchdogGates } from './lib/qa-live-data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -210,7 +211,7 @@ const watchdog = read('.github/workflows/data-watchdog.yml');
 const ci = read('.github/workflows/ci.yml');
 const externalPipeline = read('scripts/ci-external-pipeline-check.mjs');
 const qaPipeline = JSON.parse(read('architecture/qa-pipeline.json'));
-const watchdogScripts = (qaPipeline.profiles?.watchdog || []).flatMap((group) => qaPipeline.groups?.[group]?.gates || []).map((gate) => gate.script);
+const watchdogScripts = watchdogGates(qaPipeline).map((gate) => gate.script);
 const fetchData = readProducerSource();
 {
   // Saturday 2026-10-10 12:00Z: latest completed US session is Fri 10-09, the one before is Thu 10-08.
@@ -400,7 +401,7 @@ const fetchData = readProducerSource();
 const fetchTelegram = read('scripts/fetch-telegram-digest.mjs');
 const reconciliationBuilder = read('scripts/build-reconciliation-status.mjs');
 const core = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js')) /* P1329: audits live in the QA bundle */;
-const data = read('js/aio-data.js') + '\n' + read('src/data/server-data-loader.js') + '\n' + read('src/data/public-readiness.js') + '\n' + read('src/domain/news/selection.js') + '\n' + read('src/app/news-selection-entry-points.js') /* v59.42: news scoring and selection moved to src */ + '\n' + read('src/data/pipeline-notices.js') /* v59.88: the pipeline status notices moved to src */;
+const data = read('js/aio-data.js') + '\n' + read('src/data/server-data-loader.js') + '\n' + read('src/domain/news/selection.js') + '\n' + read('src/app/news-selection-entry-points.js') /* v59.42: news scoring and selection moved to src */ + '\n' + read('src/data/pipeline-notices.js') /* v59.88: the pipeline status notices moved to src */ + '\n' + read('src/ui/components/live-quote-sinks.js') /* the quote cells and their native-element fence */;
 const chat = read('src/ui/chat/panel.js');
 const tests = read('js/aio-tests.js');
 const screenerPage = readScreenerPageSource();
@@ -2469,13 +2470,13 @@ check('P1753 market news native surface consumes normalized server/RSS items bef
 check('news selection audit exposes score criteria and surface eligibility', /getNewsSelectionAudit/.test(data) && /scoreBuckets/.test(data) && /scoreReasons/.test(data) && /homeEligible/.test(data) && /marketNewsEligible/.test(data) && /unverified=-8/.test(data));
 check('server news backstop preserves score tier and news-cycle metadata', /newsCycleStart/.test(data) && /newsCycleEnd/.test(data) && /serverCycleTrusted/.test(data) && /isFinite\(Number\(n\.score\)\)/.test(data));
 check('all primary news surfaces use KST 08:00 completed 24h cycle', /home:\s*\{[\s\S]{0,260}newsCyclePolicy:\s*'kst-0800-completed-24h'[\s\S]{0,120}windowHours:\s*24/.test(data) && /market-news'[\s\S]{0,320}newsCyclePolicy:\s*'kst-0800-completed-24h'[\s\S]{0,120}windowHours:\s*24/.test(data) && /newsCycle:\s*cycleWindow/.test(data)); // The legacy filterByKst0800NewsCycle left with the home news list
-check('P1601 market-news labels derive completed 24h cycle rather than a stale today label', /id="news-important-title">중요 뉴스 <span class="briefing-h2-note aio-asof">24시간<\/span>/.test(marketNewsHtml) && /id="news-important-list"/.test(marketNewsHtml) && /최근 24시간, \$\{poolEnd\.date\}/.test(newsPage) && !/최근 48시간|48시간 이내|필터:\s*48시간/.test(marketNewsHtml));
+check('P1601 market-news labels derive completed 24h cycle rather than a stale today label', /id="news-important-title">중요 뉴스<\/h2>/.test(marketNewsHtml) && /id="news-important-list"/.test(marketNewsHtml) && /가장 새 기사\(\$\{poolEnd\.date\}/.test(newsPage) /* v60.75: one window per page (the subtitle); the 24h end is the heading hover */ && !/최근 48시간|48시간 이내|필터:\s*48시간/.test(marketNewsHtml));
 check('market-news empty state uses 24h completed-cycle wording', /08:00 KST까지 24시간/.test(newsPage) && !/완료 24h/.test(newsPage) && !/48.?\uC2DC\uAC04/.test(newsPage));
 // The briefing no longer carries a news list (moved to the news screen's important/full split);
 // its native owner renders the connected read, and no surface writes the retired list.
 check('briefing primary feed has a native owner and no legacy primary DOM writer', /route === 'briefing'/.test(newsPage) && /renderBriefingRead/.test(newsPage) && /pickImportantNews/.test(newsPage) && !/briefing-live-news-list/.test(newsPage) && !/briefing-live-news-list/.test(core) && !/briefing-live-news-list/.test(data));
-check('macro primary quote/FRED surface has a native owner and legacy writers fence native elements', /renderLiveQuotes/.test(marketPage) && /renderSnapshotMetrics/.test(marketPage) && /aioMacroRenderer/.test(marketPage) && /_aioIsNativeMacroElement/.test(data) && /_aioIsNativeMacroElement\(el\)/.test(data) && /closest\('#page-macro\[data-aio-architecture-renderer="native"\]'\)/.test(data) && /closest\('#page-macro\[data-aio-architecture-renderer="native"\]'\)/.test(core));
-check('fxbond primary quote/MOVE surface has a native owner and legacy writers fence native elements', /renderFxbond/.test(marketPage) && /aioFxbondRenderer/.test(marketPage) && /function _aioIsNativeFxbondElement/.test(data) && /page-fxbond\[data-aio-architecture-renderer="native"\]/.test(data) && /page-fxbond\[data-aio-architecture-renderer="native"\]/.test(core) && !/function\s+updateRiskMonitor\s*\(/.test(pagesSource) /* v57.77: the aio-pages [data-snap] writer was retired, not fenced */);
+check('macro primary quote/FRED surface has a native owner and legacy writers fence native elements', /renderLiveQuotes/.test(marketPage) && /renderSnapshotMetrics/.test(marketPage) && /aioMacroRenderer/.test(marketPage) && /_aioIsNativeMacroElement/.test(data) && /_aioIsNativeMacroElement\(el\)/.test(data) && /closest\('#page-macro\[data-aio-architecture-renderer="native"\]'\)/.test(data));
+check('fxbond primary quote/MOVE surface has a native owner and legacy writers fence native elements', /renderFxbond/.test(marketPage) && /aioFxbondRenderer/.test(marketPage) && /function _aioIsNativeFxbondElement/.test(data) && /page-fxbond\[data-aio-architecture-renderer="native"\]/.test(data) &&!/function\s+updateRiskMonitor\s*\(/.test(pagesSource) /* v57.77: the aio-pages [data-snap] writer was retired, not fenced */);
 // The breadth page is the native trend-card board (breadth-board.js) over the dated history artifact.
 check('P827 v57.60 breadth primary current-metric surface has a native artifact owner and no legacy writer remains', /renderBreadthBoard\(\{ documentRef, root \}\)/.test(marketPage) && /aioBreadthRenderer/.test(marketPage) && /buildCloseSeries\(history, 'breadth50'\)|pctSeries\('breadth50'\)/.test(read('src/ui/components/breadth-board.js')) && !/_aioIsNativeBreadthElement|function updateBreadthBars/.test(data + read('js/aio-ui.js')) /* v57.60: legacy breadth writers retired */);
 check('news consumers do not directly reuse rolling 48h newsCache filters', !/filterByAge\(newsCache,\s*48\)/.test(data) && !/48시간 이내 한국 관련 뉴스|뉴스 피드 자동 추출[\s\S]{0,80}48시간/.test(html));
@@ -2653,7 +2654,6 @@ check('P1288/R638 legacy news aggregate and every action consumer require the sh
   && /ns\.sampleSufficient === true && ns\.decisionEligible === true && Number\(ns\.total\) >= minNewsSample[\s\S]*?typeof ns\.sentimentScore === 'number' && Number\.isFinite\(ns\.sentimentScore\)/.test(legacyNewsSignalSource)
   && /sig\.sampleSufficient === true && Number\(sig\.total\) >= minNewsSample[\s\S]*?typeof sig\.sentimentScore === 'number' && Number\.isFinite\(sig\.sentimentScore\)/.test(legacyNewsSignalSource)
   && /MIN_NEWS_ANALYSIS_SAMPLE:\s*api\.MIN_NEWS_ANALYSIS_SAMPLE/.test(legacyNewsFacadeSource));
-check('workflow governance doc exists', exists('_context/WORKFLOW-GOVERNANCE.md'));
 
 // A producer whose artifact has no reader and no lineage policy is a
 // latent CI trap — the first bot commit of the artifact fails the data group,

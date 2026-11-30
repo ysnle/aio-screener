@@ -253,7 +253,7 @@ export function createResearchShell(doc, { root = globalThis, route, lead = null
   const search = el(doc, 'div', 'rl-search');
   const input = el(doc, 'input');
   input.type = 'search';
-  input.placeholder = '용어·개념 검색 (예: ROIC, HBM)';
+  input.placeholder = '용어·개념 검색';
   input.setAttribute('aria-label', '리서치 라이브러리 통합 검색');
   const results = el(doc, 'div', 'rl-results');
   results.hidden = true;
@@ -348,7 +348,9 @@ export function createResearchShell(doc, { root = globalThis, route, lead = null
     const items = libraryTools ? relatedEntries(entries, route, knowledgeRouteParams(root?.location).toString()) : [];
     if (!items.length) return;
     const row = el(doc, 'div', 'rl-picks-row');
-    row.append(el(doc, 'span', 'rl-picks-label', '이 화면 관련 글'), ...items.map((entry) => {
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', '이 화면 관련 글'); // the chips name themselves; the group name is for screen readers
+    row.append(...items.map((entry) => {
       const go = el(doc, 'button', 'rl-picks-item', entry.title);
       go.type = 'button';
       go.addEventListener('click', () => openResearchRoute(root, entry.route, { currentPage: route, onLocal }));
@@ -439,14 +441,6 @@ export function revealActiveNav(nav) {
   };
   // A timer, not requestAnimationFrame: it also runs in a background tab, after the view has attached the shell.
   if (typeof view?.setTimeout === 'function') view.setTimeout(reveal, 0); else reveal();
-}
-
-export function navGroup(doc, title, count = null) {
-  const group = el(doc, 'div', 'rl-nav-group');
-  const head = el(doc, 'p', 'rl-nav-title', title);
-  if (count != null) head.appendChild(el(doc, 'span', null, String(count)));
-  group.appendChild(head);
-  return group;
 }
 
 export function asideBlock(doc, title) {

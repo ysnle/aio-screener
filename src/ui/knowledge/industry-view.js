@@ -332,7 +332,7 @@ export function renderIndustryPage(doc, { root, state, data, labels, parts, onLo
     if (state.view === 'domain') {
       const article = el(doc, 'article', 'af-article');
       article.dataset.atlasDomain = domain.id;
-      article.append(el(doc, 'p', 'af-kicker', '산업 지도'), el(doc, 'h2', 'af-issue', labels.domain(domain)));
+      article.append(el(doc, 'h2', 'af-issue', labels.domain(domain))); // no '산업 지도' kicker — the page is 산업 지도
       const text = parts.domainText?.(domain) || null;
       if (text) {
         article.appendChild(el(doc, 'p', 'af-lead', text.lead));

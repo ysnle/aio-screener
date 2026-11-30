@@ -34,7 +34,14 @@ function notifyRotationDetail(window) {
   try { window.document?.dispatchEvent?.(new CustomEvent('aio:rotationDetailLoaded')); } catch (_) {}
 }
 
-export function installServerDataLoader(window = globalThis) {
+// `applyLiveQuotes(quotes)` stores and paints data.json's quotes (the app passes its applyLiveQuotes).
+export function installServerDataLoader(window = globalThis, { applyLiveQuotes } = {}) {
+  window.AIO = window.AIO || {};
+  // The reconciliation state the last data.json apply recorded (moved from the retired src/data/public-readiness.js).
+  window.AIO.getDataReconciliationStatus = function() {
+    var value = window._serverDataMeta && window._serverDataMeta.reconciliation;
+    return value ? JSON.parse(JSON.stringify(value)) : { status:'unavailable', checkedAt:Date.now() };
+  };
   // Server macro artifacts carry the complete official Treasury curve, but the
   // legacy/browser consumers historically only saw the Yahoo/FRED client cache.
   // Keep this projection in one place so DATA_SNAPSHOT, _fredData and the

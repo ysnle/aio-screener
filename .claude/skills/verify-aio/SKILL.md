@@ -51,4 +51,14 @@ Follow `.claude/skills/_shared/operating-contract.md`; reuse it if already read.
 ## Boundaries
 
 - 127.0.0.1 is not allowed by the shared Worker or quote providers (CORS): live quotes, AI answers and provider refreshes show their degraded state locally. Claims about them need the Pages origin and the `post-edit-qa` external tier.
-- Upkeep: `/maintain-verification-skill` audits this skill and `features/`.
+
+## Upkeep (keeping the map honest)
+
+Run when screens change or on request; edit only this skill's directory, then `node scripts/sync-agent-skills.mjs`. Outcome is one of clean / changed (one local batch) / blocked (say what blocked it).
+
+1. `check` for index hygiene.
+2. One read-only subagent per `features/<id>.md` explains the feature from source and flags drift with file citations; it never drives the app or edits. Then look for user-facing surfaces missing from the map (a concrete source path is required to call one missing).
+3. Live pass, even when source looks clean: `doctor`, `drive all` on desktop, `--viewport tablet` and `--viewport phone`, then `registry`; doctor again after any failed drive; evidence must survive `cleanup`.
+4. Triage: a wrong description is map drift (fix the map); working behaviour the harness cannot drive is a harness gap (fix the driver); broken app behaviour is a product defect (report it, never paper over it in the map).
+
+A new feature gets `features/<id>.md` with the four H2s (`Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`), an index line in `features/README.md` and its driver `scripts/features/<id>.mjs`. Prove a new or changed driver once end to end (launch, doctor, drive, cleanup, evidence still present). A journey whose precondition the data lacks reports a failure with the reason in `Gotchas`; never weaken it to pass.

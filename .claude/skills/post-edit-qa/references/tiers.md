@@ -60,7 +60,7 @@ The canonical mapping is `architecture/qa-pipeline.json`. Capture `session-start
 - Local: static gates run concurrently; isolated browser gates default to two workers. Manifest `exclusive: true` keeps timing-sensitive measurements alone. Use `--browser-jobs 1` to diagnose contention; CI keeps one worker per existing matrix shard.
 - CI: contract and browser groups run as `fail-fast: false` matrix shards after the preceding phase passes.
 - Cache: only successful local gates are cached, keyed by the gate definition and all declared input contents. CI and release certification use `--no-cache`.
-- Retry: after a failure batch, fix the complete batch and run `rerun-failed`; it selects exact failed gates plus declared dependencies, not all siblings in their groups. Run `affected` again after changing a different surface. Run `full --no-cache` once at the final release boundary, not after every edit.
+- Retry: after a failure batch, fix the complete batch and run `rerun-failed`; it selects exact failed gates plus declared dependencies, not all siblings in their groups. Run `affected` again after changing a different surface. The full certification is the push CI run (owner 2026-11-30), not a local `full` run.
 - Evidence: `.cache/aio-qa/last-run.json` records selection, timing, PASS/FAIL/SKIP and the phase that blocked later work.
 
 ## Tier 13: Real-Browser Verification (R290/P653)

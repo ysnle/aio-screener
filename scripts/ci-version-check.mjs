@@ -55,8 +55,6 @@ await runSections('version', [
 const html = read('index.html');
 const core = read('js/aio-core.js');
 const sw = read('sw.js');
-const rootGuide = read('CLAUDE.md');
-const contextGuide = read('_context/CLAUDE.md');
 const changelog = read('CHANGELOG.md');
 // Dated handoff documents (MARKET-PRINCIPLES-ATLAS-*-2026-08-10.*, SCREENER-...-HANDOFF-2026-08-12.md)
 // and the RULES.md frontmatter target_version are frozen history. They are no longer required to carry the
@@ -75,17 +73,9 @@ check('index title', html.includes(`<title>AIO Screener ${version} `), `expected
 check('index badge', new RegExp(`id="app-version-badge">${versionRe}<`).test(html), `expected ${version}`);
 check('APP_VERSION', core.includes(`APP_VERSION = '${version}'`), `expected ${version}`);
 check('service worker', sw.includes(`SW_VERSION = '${version}'`), `expected ${version}`);
-// Agent guides need not restate the version (CURRENT-STATE.md is canonical). A guide that does carry a
-// "현재 버전" line must not lie, so only an existing line is compared.
-for (const [label, text, pattern] of [
-  ['root CLAUDE.md', rootGuide, /현재 버전:\s*\*\*(v[\d.]+)\*\*/],
-  ['_context/CLAUDE.md', contextGuide, /\*\*현재 버전\*\*:\s*(v[\d.]+)/],
-]) {
-  const stated = text.match(pattern)?.[1];
-  check(`v57.54 ${label} 현재 버전 line`, !stated || stated === version, `states ${stated}, expected ${version} (or remove the line)`);
-}
+// v60.75: agent guides carry no version (CURRENT-STATE.md is canonical); ci-workspace-contract-check refuses one in CLAUDE.md.
 check('CHANGELOG.md', new RegExp(`^## ${versionRe}\\b`, 'm').test(changelog), `expected heading for ${version}`);
-check('v57.54 bump-version rewrites no _context document other than the guide version line', !/write\(\s*['"`]_context\/(?!CLAUDE\.md['"`])/.test(bumpScript) && !/read\(\s*['"`]_context\/(?:MARKET-PRINCIPLES|SCREENER-OPEN-SOURCE|RULES\.md)/.test(bumpScript), 'dated handoffs and ledger frontmatter are frozen history');
+check('v57.54 bump-version rewrites no _context document (v60.75: nor an agent guide)', !/write\(\s*['"`]_context\//.test(bumpScript) && !/write\(\s*['"`](?:CLAUDE|AGENTS)\.md['"`]/.test(bumpScript) && !/read\(\s*['"`]_context\/(?:MARKET-PRINCIPLES|SCREENER-OPEN-SOURCE|RULES\.md)/.test(bumpScript), 'dated handoffs and ledger frontmatter are frozen history');
 check('bump script canonicalizes one-digit patches', /padStart\(2, '0'\)/.test(bumpScript) && /monotonic|단조 증가/.test(bumpScript), 'bump-version.mjs must normalize v54.1 to v54.01 and reject regressions');
 
 check('public-config appRevision', publicConfig.appRevision === version, `expected ${version}`);

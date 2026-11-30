@@ -205,7 +205,8 @@
 .page .thp-criteria-table th { text-align: left; font-weight: 600; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-muted); padding: 4px 6px; }
 .page .thp-criteria-table td { padding: 5px 6px; border-bottom: 0.5px solid var(--color-border-muted); vertical-align: top; }
 .page .thp-criteria-name { font-weight: 600; color: var(--color-text-primary); }
-.page .thp-criteria-principle { color: var(--color-text-secondary); }
+.page .thp-criteria-fold { margin-top: 0; }
+.page .thp-criteria-fold > summary.thp-criteria-name { font-size: inherit; color: var(--color-text-primary); }
 .page .thp-criteria-met { white-space: nowrap; font-weight: 600; }
 .page .thp-criteria-met.is-met { color: var(--color-text-success); }
 .page .thp-criteria-met.is-unmet { color: var(--color-text-warning); }

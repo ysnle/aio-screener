@@ -4,9 +4,11 @@ import { openFromNav, tabTo, expectText, expectTabs, expectActive, visibleText }
 const SUBJECT = '#aio-hub-tabs .aio-hub-subject strong';
 const PRICE = /^(—|[$₩]?[\d,]+(\.\d+)?)$/;
 
-// v59.70 (wave2-f S23): the 종목 box is the command search's 종목 scope; Enter opens the first row.
+// v59.70 (wave2-f S23): the 종목 box is the command search's 종목 scope; Enter opens the first row. With a company open the
+// box leaves the page and the hub's 다른 종목 opens the same scope.
+const PICK = '#ticker-search-open:visible, #aio-hub-tabs .aio-hub-subject-pick:visible';
 async function search(p, value) {
-  await p.click('#ticker-search-open');
+  await p.click(PICK);
   await p.waitForSelector('#aio-command-search[open]', { timeout: 5000 });
   await p.fill('#aio-command-input', value);
   await p.press('#aio-command-input', 'Enter');
@@ -71,7 +73,7 @@ export default {
     // v58.80 (P2088/R728): a candidate picked from the Korean-name list fills 재무 한눈에 with the company below it; a late
     // repaint used to put it back on '불러오는 중' for ~12 s with the click-time arguments.
     ['한글 후보 애플 → 재무 한눈에 즉시', async (p) => {
-      await p.click('#ticker-search-open');
+      await p.click(PICK);
       await p.fill('#aio-command-input', '애플');
       const pick = p.locator('#aio-command-results [role="option"]', { hasText: 'AAPL' });
       await pick.waitFor({ timeout: 5000 });

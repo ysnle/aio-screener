@@ -347,7 +347,7 @@ var GLOSSARY = [
 //   cond: 그 수치가 성립하는 조건·한계.
 // 대조 원칙: 원전이 확인되는 정의값만 "정의", 업계 통상값은 "관례"로 남기고, 검증 표본이 없는 확률·예측은
 // "미검증-경험칙"으로 남긴다. 기준일이 필요한 관측치는 "역사-관측"으로 남긴다.
-// `ci-runtime-contract-check`가 수치 항목과 이 레지스트리의 양방향 정합을 검증한다.
+// scripts/unit-cases/runtime-modules.mjs가 수치 항목과 이 레지스트리의 양방향 정합을 검증한다.
 var GLOSSARY_FIGURE_SOURCES = {
   '%p (퍼센트포인트)': {kind:'정의', src:'퍼센트포인트 단위 정의(두 비율의 산술 차이)', cond:'3%→4% 예시는 단위 설명용 산식이며 시장 관측값이 아님'},
   '하이일드 스프레드 (HY 스프레드 · OAS)': {kind:'정의', src:'FRED BAMLH0A0HYM2 지표 정의(구성종목 OAS의 시총 가중)', cond:'300bp대/500bp는 교육용 참고 구간 — AIO 판정은 RULES.credit 350/450bp와 5일 +25bp(관례, 보편 임계값 아님)'},

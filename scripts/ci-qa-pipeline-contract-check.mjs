@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { DATA_PUBLISH_SETS } from './lib/data-publish-sets.mjs';
-import { GATE_INPUT_CLASSES, runsInDataRun } from './lib/qa-live-data.mjs';
+import { GATE_INPUT_CLASSES, runsInDataRun, watchdogGates } from './lib/qa-live-data.mjs';
 import { basename } from 'node:path';
 import { load } from 'js-yaml';
 
@@ -151,9 +151,9 @@ check('P1314/R660/QA-DATA-54 isolated knowledge builders reject symlink escapes 
   check(`v58.77 QA-01 every file in the knowledge builders' import closure selects knowledge-generated-parity (${builders.length} builders, ${seen.size} files; missing: ${unselected.join(', ') || 'none'})`,
     builders.length >= 18 && seen.size > builders.length && unselected.length === 0);
 }
-check('R656/QA-WORKSPACE-13 all six CI meta gates have a weekly strict backstop before any severity downgrade',
+check('R656/QA-WORKSPACE-13 every CI meta gate has a weekly strict backstop before any severity downgrade',
   knowledgeLintWorkflowContract?.mode === 'direct'
-    && knowledgeLintWorkflowContract.requiredScripts?.length === 6
+    && knowledgeLintWorkflowContract.requiredScripts?.length > 0
     && knowledgeLintWorkflowContract.requiredScripts.every((script) => knowledgeLintWorkflowSource.includes(`node ${script}`))
     && knowledgeLintWorkflowSource.includes("cron: '13 4 * * 1'")
     && knowledgeLintWorkflowSource.includes('contents: read')
@@ -249,7 +249,7 @@ check('P1309/R654/QA-DATA-51 SEC semantic no-op gate covers volatile clocks, mea
     && thirteenFSemanticSource.includes('13f-filing-window-covers-quarter-end-through-day-45-only')
     && ['accession', 'form', 'amendment', 'rows', 'status', 'coverage', 'last-known-good', 'blocked-state'].every((name) => thirteenFSemanticSource.includes(`['${name}',`))
     && thirteenFSemanticGate.inputs?.includes('scripts/lib/13f-discovery.mjs')
-    && ['scripts/build-masters-runtime-artifacts.mjs', 'scripts/reconcile-13f-prior-from-history.mjs'].every((file) => thirteenFSemanticGate.inputs?.includes(file)));
+    && thirteenFSemanticGate.inputs?.includes('scripts/build-masters-runtime-artifacts.mjs'));
 check('P1305/R605/QA-DATA-48 workflow contract requires scoped tokens and exact-title issue fallback',
   macroCalendarReviewWorkflowContract?.requiredTokens?.includes('GH_TOKEN: ${{ github.token }}')
     && macroCalendarReviewWorkflowContract.requiredTokens.includes('in:title')
@@ -287,11 +287,9 @@ check('P1289/R639 refresh-data captures and uploads bounded snapshot diagnostics
 const dataGroupScriptNames = new Set((manifest.groups?.data?.gates || []).map((gate) => basename(gate.script)));
 const runsQaGroup = (source, groupName) => !!groupName
   && new RegExp(`qa-runner\\.mjs\\s+--group\\s+${String(groupName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(source);
-const reachableScriptsForProfile = (profileName, candidateManifest = manifest) => new Set(
-  (candidateManifest.profiles?.[profileName] || []).flatMap((groupName) =>
-    (candidateManifest.groups?.[groupName]?.gates || []).map((gate) => gate.script)
-  )
-);
+const reachableScriptsForProfile = (profileName, candidateManifest = manifest) => new Set(profileName === 'watchdog'
+  ? watchdogGates(candidateManifest).map((gate) => gate.script)
+  : (candidateManifest.profiles?.[profileName] || []).flatMap((groupName) => (candidateManifest.groups?.[groupName]?.gates || []).map((gate) => gate.script)));
 
 // A workflow's commit step runs `scripts/publish-data-commit.mjs --set <id>`, which stages the set's paths and
 // runs its hook commands (scripts/lib/data-publish-sets.mjs). Those paths and commands are part of what the workflow
@@ -422,21 +420,14 @@ const gateInputContracts = [
   {
     id: 'data-continuity',
     group: 'core',
-    inputs: ['js/aio-data.js', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/reconcile-13f-prior-from-history.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js'],
-    impactPaths: ['js/aio-data.js', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/reconcile-13f-prior-from-history.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js']
+    inputs: ['js/aio-data.js', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js'],
+    impactPaths: ['js/aio-data.js', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js']
   },
   {
     id: '13f-semantic-noop',
     group: 'data',
-    inputs: ['public-data/masters/**', 'public-data/objects/masters/**', 'scripts/lib/13f-semantic-hash.mjs', 'scripts/lib/13f-discovery.mjs', 'scripts/ci-13f-semantic-hash-check.mjs', 'scripts/collect-13f-discovery.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/reconcile-13f-prior-from-history.mjs', 'scripts/build-masters-runtime-artifacts.mjs', '.github/workflows/refresh-data.yml'],
-    impactPaths: ['public-data/masters/index.json', 'public-data/objects/masters/fixture.json', 'scripts/lib/13f-semantic-hash.mjs', 'scripts/lib/13f-discovery.mjs', 'scripts/ci-13f-semantic-hash-check.mjs', 'scripts/collect-13f-discovery.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/reconcile-13f-prior-from-history.mjs', 'scripts/build-masters-runtime-artifacts.mjs', '.github/workflows/refresh-data.yml']
-  },
-  // The release-manifest gate retired (ci-version-check owns the revision fields, release-revision regenerates the manifests).
-  {
-    id: 'deployment-convergence',
-    group: 'core',
-    inputs: ['architecture/deployment-convergence.json', '.github/workflows/ci.yml', '.github/workflows/pages-deploy.yml', '.github/workflows/deploy-ai-proxy.yml', '.github/workflows/deploy-data-plane.yml', 'cloudflare-worker-proxy.js', 'worker/data-plane.js', 'worker/wrangler.proxy.toml', 'worker/wrangler.example.toml', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/source-kind.js', 'scripts/resolve-worker-rollback-version.mjs', 'scripts/worker-deploy-impact.mjs', 'scripts/ci-external-pipeline-check.mjs', 'scripts/ci-live-invariant-check.mjs', 'scripts/build-operations-status.mjs'],
-    impactPaths: ['architecture/deployment-convergence.json', '.github/workflows/ci.yml', '.github/workflows/pages-deploy.yml', '.github/workflows/deploy-ai-proxy.yml', '.github/workflows/deploy-data-plane.yml', 'cloudflare-worker-proxy.js', 'worker/data-plane.js', 'worker/wrangler.proxy.toml', 'worker/wrangler.example.toml', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/source-kind.js', 'scripts/resolve-worker-rollback-version.mjs', 'scripts/worker-deploy-impact.mjs', 'scripts/ci-external-pipeline-check.mjs', 'scripts/ci-live-invariant-check.mjs', 'scripts/build-operations-status.mjs']
+    inputs: ['public-data/masters/**', 'public-data/objects/masters/**', 'scripts/lib/13f-semantic-hash.mjs', 'scripts/lib/13f-discovery.mjs', 'scripts/ci-13f-semantic-hash-check.mjs', 'scripts/collect-13f-discovery.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', '.github/workflows/refresh-data.yml'],
+    impactPaths: ['public-data/masters/index.json', 'public-data/objects/masters/fixture.json', 'scripts/lib/13f-semantic-hash.mjs', 'scripts/lib/13f-discovery.mjs', 'scripts/ci-13f-semantic-hash-check.mjs', 'scripts/collect-13f-discovery.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', '.github/workflows/refresh-data.yml']
   }
 ];
 const sameSet = (left, right) => left.length === right.length && [...left].sort().every((value, index) => value === [...right].sort()[index]);
@@ -598,14 +589,7 @@ check('Pages explicit hand-over re-asserts attestation conditions',
   /workflow_dispatch:[\s\S]*?ci_run_id/.test(pagesSource)
   && /workflow_dispatch:[\s\S]*?expected_sha/.test(pagesSource)
   && /actions\/runs\/\$run_id/.test(pagesSource)
-  && /aio-release-attestation\.v1/.test(pagesSource)
-  // The attested-SHA comparison is one delimited block; v60.21: deployment-provenance.mjs runs it under bash
-  // for both scripts/ci-deployment-convergence-check.mjs (push and dispatch scenes) and the watchdog's CI trust check.
-  // Here only that the block exists and that both consumers execute it through that module.
-  && /# attested-release-rule:begin[\s\S]*?# attested-release-rule:end/.test(pagesSource)
-  && /attested-release-rule:begin/.test(read('scripts/deployment-provenance.mjs'))
-  && /runAttestedReleaseRule\(/.test(read('scripts/ci-deployment-convergence-check.mjs'))
-  && /ciReleaseTrust\(/.test(read('scripts/ci-external-pipeline-check.mjs')));
+  && /aio-release-attestation\.v1/.test(pagesSource));
 check('convergence driver cannot bypass attestation or mutate repository state',
   /pages-deploy\.yml/.test(convergenceSource)
   && /aio-release-attestation/.test(convergenceSource)

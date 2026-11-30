@@ -16,6 +16,7 @@ import { renderNextSteps } from './page-flow.js';
 import { el } from './dom.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
@@ -67,13 +68,14 @@ function relative(a, b, n) {
 const count = (value) => Math.round(value).toLocaleString('en-US');
 const signedCount = (value) => `${{ up: '+', down: '-' }[directionOf(value, 0)] || ''}${Math.abs(Math.round(value)).toLocaleString('en-US')}`;
 
-// Each group: its rows, then its charts in this order (the lead first; participation keeps its three horizons side by side).
+// Each group: its rows, then its charts in this order (the lead first; participation keeps its three horizons side by side);
+// `label` is its name in the screen's index (section-index.js).
 export const BREADTH_GROUPS = Object.freeze([
-  { id: 'participation', title: `${BREADTH_AXES.participation} — 이동평균 위 종목 비율, 상승-하락 종목 수`, lead: 'b50', order: ['b20', 'b50', 'b200', 'b40', 'adv', 'ad'] },
-  { id: 'leadership', title: '강한 종목 수 — 신고가·신저가, 급등락', lead: 'hl', order: ['hl', 'mv'] },
+  { id: 'participation', title: `${BREADTH_AXES.participation} — 이동평균 위 종목 비율, 상승-하락 종목 수`, label: BREADTH_AXES.participation, lead: 'b50', order: ['b20', 'b50', 'b200', 'b40', 'adv', 'ad'] },
+  { id: 'leadership', title: '강한 종목 수 — 신고가·신저가, 급등락', label: '강한 종목 수', lead: 'hl', order: ['hl', 'mv'] },
   // The S&P 500 itself is the 시장 상태 trend axis chart; its series only sets the shared date range here. The quality axis
   // (MTUM ÷ SPY) has no collected series, so it has no group: its marker is a 수집 대기 row of the raw table.
-  { id: 'index', title: `${BREADTH_AXES.risk}와 지수 확인 — 소형주·동일가중, 분배일`, lead: 'dd', order: ['rut', 'rsp', 'dd'] }
+  { id: 'index', title: `${BREADTH_AXES.risk}와 지수 확인 — 소형주·동일가중, 분배일`, label: `${BREADTH_AXES.risk}와 지수 확인`, lead: 'dd', order: ['rut', 'rsp', 'dd'] }
 ]);
 
 export function buildBreadthCards(history = []) {
@@ -284,7 +286,8 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // member figures are a row of the raw table.
   const basisNode = doc.getElementById('breadth-basis');
   if (basisNode) basisNode.title = `${scope.label}의 1년 조정 종가로 계산한 값이며 거래소·지수 공식 통계가 아닙니다`;
-  set('breadth-basis', regime.available ? `${shortDate(regime.asOf)} 미국 종가 기준${axis?.basisStatus && axis.basisStatus !== 'aligned' ? `, 시장 폭 ${axis.basis}` : ''}${denominator}` : historyWaitText(root));
+  // One date per page: the topbar names the close; the subtitle keeps a different close, a lagging breadth basis and the count.
+  set('breadth-basis', regime.available ? [otherCloseLabel(regime.asOf), axis?.basisStatus && axis.basisStatus !== 'aligned' ? `시장 폭 ${axis.basis}` : '', denominator.replace(/^, /, '')].filter(Boolean).join(', ') : historyWaitText(root));
   const state = doc.getElementById('breadth-state');
   const tone = { favorable: 'good', burden: 'warn' }[axis?.state] || 'neutral';
   if (state) { state.textContent = axis?.verdictLabel || '판정 대기'; state.className = `regime-state is-${axis?.state || 'unknown'} sx-chip sx-chip--sm sx-chip--${tone}`; }
@@ -352,7 +355,9 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
       section.dataset.group = group.id;
       const faceGrid = el(doc, 'div', null, 'bb-face');
       faceGrid.append(...members.map((card) => { const box = renderChart(card); if (card.id === group.lead) box.classList.add('breadth-lead'); return box; }));
-      section.append(el(doc, 'h2', group.title, 'breadth-group-title'));
+      const title = el(doc, 'h2', group.title, 'breadth-group-title');
+      title.dataset.indexLabel = group.label;
+      section.append(title);
       // Participation opens with how many members are in the fall and how deep (one bar each, the index's own falls beside).
       if (group.id === 'participation' && falls) {
         const fallsBox = el(doc, 'div', null, 'bb-falls');

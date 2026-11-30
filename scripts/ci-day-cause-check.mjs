@@ -243,7 +243,8 @@ check('v60.51 C6 a macro preview does not say the consensus is not collected', (
 });
 check('v60.51 C2 오늘\'s stock row is titled for its material moves, not "크게 움직인"', () => {
   const home = source('src/ui/components/home-day.js');
-  assert.equal(/'크게 움직인 종목'/.test(home) || !/'주요 종목', 'home-day__stocks-label'/.test(home), false, 'v60.51 C2 home-day.js label');
+  // v60.75 (owner 2026-11-30, secondary labels cut): the visible label is gone; the row's group name keeps the word.
+  assert.equal(/'크게 움직인 종목'/.test(home) || !/'aria-label', '주요 종목'/.test(home), false, 'v60.51 C2 home-day.js label');
 });
 
 // ── 6. A card's tie to the day's story (뉴스): the moves its headline is linked to.
@@ -336,20 +337,20 @@ check('v60.59 briefing-report: 움직인 것 is a timeline — rank on the left,
   const why = lead.children[1].children.find((node) => node.className === 'br-timeline__why');
   assert.ok(!why || /^→ /.test(why._text), 'v60.59 briefing-report the why line is its own indented line');
 });
-check('v60.59 briefing-report: the hero is the S&P 500 move or nothing; the headline marks the claim\'s own word; absent lines are left out', async () => {
-  const { reportHero, reportHeadline, reportLines, finePrint, weekRows, weekFriday } = await import('../src/domain/briefing/briefing-report.js');
+check('v60.59 briefing-report: the hero is the S&P 500 move or nothing; the standing line is 시장 상태\'s verdict and the lede\'s first sentence as written', async () => {
+  const { reportHero, reportStanding, sessionDetail, finePrint, weekRows, weekFriday } = await import('../src/domain/briefing/briefing-report.js');
   const { claim, say } = await import('../src/domain/shared/claim.js');
   assert.equal(reportHero({ available: true, rows: { spx: { asOf: D, label: 'S&P 500', moves: {} } } }, []), null, 'v60.59 briefing-report no S&P move, no hero (never 0)');
   const hero = reportHero({ available: true, rows: { spx: { asOf: D, label: 'S&P 500', moves: { 1: 4.73 } }, ndx: { asOf: '2026-11-20', label: '나스닥 100', moves: { 1: 6 } } } }, []);
   assert.equal(hero.text, '+4.7%', 'v60.59 briefing-report hero figure');
   assert.deepEqual(hero.subs, [], 'v60.59 briefing-report a leader of another session is not a sub-figure');
   const stage = claim({ subject: 'spx', measure: 'fromRecordHigh', word: 'correction', asOf: D, figures: [{ value: -12, unit: 'pct', basis: 'fromRecordHigh', label: '시장 전체' }] });
-  const lede = say('시장 전체는 {st.word}에 그쳐, 쏠림이 되돌려지는 하락입니다.', { st: stage });
-  const headline = reportHeadline({ available: true, lines: [{ id: 'lede', label: '', said: lede }] });
-  assert.equal(headline.text.slice(...headline.accent), '조정', 'v60.59 briefing-report the accent is the claim word');
-  assert.equal(reportHeadline({ available: false }), null, 'v60.59 briefing-report no opening, no headline');
-  const lines = reportLines({ opening: { available: true, lines: [{ id: 'diagnosis', label: '쏠림 되돌림', said: { text: '격차가 줄면 다시 판단.', claims: [] } }] }, nextEvent: null, checks: [] });
-  assert.deepEqual(lines.map((line) => [line.id, line.key, !!line.tint]), [['flip', '쏠림 되돌림', true]], 'v60.59 briefing-report only the lines with data');
+  const lede = say('시장 전체는 {st.word}에 그쳐, 쏠림이 되돌려지는 하락입니다. S&P 500은 200일선 아래입니다.', { st: stage });
+  const standing = reportStanding({ available: true, lines: [{ id: 'lede', label: '', said: lede }] }, { available: true, overall: '부담 우세' });
+  assert.deepEqual(standing, { verdict: '부담 우세', text: '시장 전체는 조정에 그쳐, 쏠림이 되돌려지는 하락입니다.' }, 'v60.75 briefing-report the standing line keeps the lede\'s first sentence unchanged and names the 시장 상태 verdict');
+  assert.equal(reportStanding({ available: false }, null), null, 'v60.75 briefing-report no opening and no verdict, no standing line');
+  const detail = sessionDetail({ available: true, lines: [{ id: 'spread', label: '지수 안에서', said: { text: '기술이 0.8%p 끌어올렸습니다.' } }, { id: 'lede', label: '', said: lede }, { id: 'gathered', label: '오른 곳', said: { text: '테마로는 반도체 +4.9%.' } }] });
+  assert.deepEqual(detail.map((line) => [line.id, line.label, line.text]), [['gathered', '오른 곳', '테마로는 반도체 +4.9%.'], ['spread', '지수 안에서', '기술이 0.8%p 끌어올렸습니다.']], 'v60.75 briefing-report the session lines (where the move gathered, the sectors inside the index) stay on 브리핑 as written');
   const tiles = finePrint({ history: [], asOf: D });
   assert.equal(tiles.length, 8, 'v60.59 briefing-report eight fine-print figures');
   assert.ok(tiles.every((tile) => tile.value === null), 'v60.59 briefing-report a missing figure is null, printed as the missing mark');
@@ -357,8 +358,6 @@ check('v60.59 briefing-report: the hero is the S&P 500 move or nothing; the head
   assert.deepEqual(week.rows.map((row) => [row.date, row.kind]), [['2026-11-23', 'session'], ['2026-11-24', 'session'], ['2026-11-25', 'session'], ['2026-11-26', 'closed'], ['2026-11-27', 'ahead']], 'v60.59 briefing-report Monday to Friday of the basis week, the holiday named');
   assert.ok(week.rows.slice(0, 3).every((row) => row.move === null), 'v60.59 briefing-report a session without closes has no move');
   assert.equal(weekFriday('2026-11-25'), '2026-11-27', 'v60.59 briefing-report the week ends on its Friday');
-  const quiet = reportLines({ opening: { available: true, lines: [] }, lead: { title: 'NVIDIA -3.9%', line: 'S&P 500을 0.24%p 끌어내렸습니다.' } });
-  assert.deepEqual(quiet.map((line) => [line.id, line.key]), [['led', '주도한 것']], 'v60.59 briefing-report a quiet session takes the ledger lead story');
   const glossed = finePrint({ history: [{ date: '2026-11-24', vix: 20 }, { date: '2026-11-25', vix: 28.3 }], asOf: '2026-11-25', cross: [{ id: 'credit', word: '부담' }] });
   assert.match(glossed.find((tile) => tile.id === 'vix').gloss, /^변동성 경계 구간, 1일 \+8\.3pt$/, 'v60.59 briefing-report the VIX band word leads its gloss');
   assert.ok(!/구간|부담/.test(glossed.find((tile) => tile.id === 'wti').gloss || ''), 'v60.59 briefing-report a figure without a fixed word keeps only its change');
@@ -373,6 +372,9 @@ check('v60.59 briefing-report: one centred column; the AI paragraph and the rule
     assert.ok(html.includes(`id="${id}"`), `v60.59 briefing-report keeps #${id}`);
   }
   assert.ok(html.indexOf('id="briefing-read"') < html.indexOf('id="briefing-schedule"'), 'v60.59 briefing-report the reading precedes the schedule');
+  assert.ok(html.indexOf('id="briefing-hero"') < html.indexOf('id="briefing-day"') && html.indexOf('id="briefing-day"') < html.indexOf('id="briefing-read"') && html.indexOf('id="briefing-read"') < html.indexOf('id="briefing-sequence"'),
+    'v60.75 briefing-report what moved comes right after the session figure, then the reading, then the five sessions');
+  assert.match(html, /id="briefing-ai-analysis"[^>]*data-analysis-lead="\d"[^>]*data-analysis-fold="[^"]+"/, 'v60.75 briefing-report the AI reading shows its first lines and folds the rest under a titled fold');
 });
 
 await Promise.all(pending);

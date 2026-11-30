@@ -64,7 +64,7 @@ for (const doc of catalog.documents) {
 warn('P1125 stale documents (refresh or mark as a historical snapshot)', staleDocs.length === 0, `${staleDocs.length}: ${staleDocs.slice(0, 6).join(', ')}`);
 
 const hotSurfaces = [
-  'AGENTS.md', 'CLAUDE.md', '_context/CURRENT-STATE.md', '_context/INDEX.md', '_context/CLAUDE.md', '_context/WORKFLOW-GOVERNANCE.md',
+  'AGENTS.md', 'CLAUDE.md', '_context/CURRENT-STATE.md',
   ...readdirSync(join(root, '.claude', 'commands')).filter((name) => name.endsWith('.md')).map((name) => `.claude/commands/${name}`),
   ...readdirSync(join(root, '.claude', 'skills'), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== '_shared').map((entry) => `.claude/skills/${entry.name}/SKILL.md`),
   ...readdirSync(join(root, '.claude', 'agents')).filter((name) => name.endsWith('.md')).map((name) => `.claude/agents/${name}`),
@@ -81,7 +81,6 @@ for (const path of hotSurfaces) {
 const rules = read('_context/RULES.md');
 const qa = read('_context/QA-CHECKLIST.md');
 const postmortem = read('_context/BUG-POSTMORTEM.md');
-const governance = read('_context/WORKFLOW-GOVERNANCE.md');
 const duplicateValues = (values) => Object.entries(values.reduce((counts, value) => ({ ...counts, [value]: (counts[value] || 0) + 1 }), {}))
   .filter(([, count]) => count > 1)
   .map(([value, count]) => `${value} x${count}`);
@@ -92,11 +91,12 @@ const duplicateRuleIds = duplicateValues(ruleIds).filter((entry) => !/^R(?:230|3
 check('postmortem does not repeat an exact P heading', duplicatePostmortemHeadings.length === 0, duplicatePostmortemHeadings.join(', '));
 check('QA checklist does not repeat an exact row', duplicateQaRows.length === 0, duplicateQaRows.join(', '));
 check('duplicate rule IDs are explicit historical exceptions only', duplicateRuleIds.length === 0, duplicateRuleIds.join(', '));
-check('postmortem-to-rule workflow is explicit', /Postmortem-To-Gate Rule/.test(governance));
 // v57.54: the R520/R521/QA-WORKSPACE-01/P964 prose-marker checks moved to architecture/governance-markers.json
 // (policies "generated-current-state" and "hook-authority"); the checks above stay because they validate ledger structure.
-const defaultWorkingSet = read('_context/INDEX.md').match(/## Default working set([\s\S]*?)## Search-only ledgers/)?.[1] || '';
-check('default working set does not route to the frozen v48 worktree audit', !/WORKTREE-AUDIT\.md/.test(defaultWorkingSet));
+// v60.75: every _context document AGENTS.md routes to exists (the routing table replaced INDEX.md).
+const routedDocs = [...read('AGENTS.md').matchAll(/`(_context\/[A-Za-z0-9._-]+\.(?:md|json))`/g)].map((match) => match[1]);
+const missingRouted = routedDocs.filter((path) => !existsSync(join(root, path)));
+check('v60.75 AGENTS.md routes only to existing _context documents', routedDocs.length > 0 && missingRouted.length === 0, missingRouted.join(', '));
 check('knowledge current-observations gate is reachable through the QA manifest', Object.values(JSON.parse(read('architecture/qa-pipeline.json')).groups || {}).some((group) => (group.gates || []).some((gate) => gate.script === 'scripts/ci-knowledge-corpus-check.mjs')) && read('scripts/ci-knowledge-corpus-check.mjs').includes("['current-observations'"));
 
 if (warnings.length) {

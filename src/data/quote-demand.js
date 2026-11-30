@@ -69,10 +69,11 @@ export function createQuoteDemand({ fetchQuotes, onOutcome = () => {}, isHidden 
 }
 
 // fetchLiveQuotes keeps its name and signature as the seam; the demand sits behind it.
-export function installQuoteDemand(root = globalThis, { onOutcome = () => {} } = {}) {
+// `applyQuotes` is the app's store-and-paint step the provider runs on each cumulative batch.
+export function installQuoteDemand(root = globalThis, { onOutcome = () => {}, applyQuotes } = {}) {
   if (root.__aioQuoteDemand) return root.__aioQuoteDemand;
   const demand = createQuoteDemand({
-    fetchQuotes: (symbols, attempt) => fetchLiveQuotesOnce(symbols, attempt, root),
+    fetchQuotes: (symbols, attempt) => fetchLiveQuotesOnce(symbols, attempt, root, applyQuotes),
     onOutcome,
     isHidden: () => !!root.document?.hidden,
     timers: { setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: (id) => clearTimeout(id) },

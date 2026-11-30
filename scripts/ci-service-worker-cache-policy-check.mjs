@@ -15,7 +15,7 @@ const block = source.match(/const CRITICAL_SHELL_ASSETS = \[([\s\S]*?)\n\];/)?.[
 const critical = [...block.matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
 if (!critical.length || critical.length > 12) fail(`critical precache count must be 1..12, got ${critical.length}`);
 if (critical.some((asset) => /^https?:\/\//.test(asset))) fail('external CDN assets must not block service-worker install');
-for (const required of ['./', './index.html', './offline.html', './version.json', './src/app/bootstrap.js']) {
+for (const required of ['./', './index.html', './offline.html', './version.json', './src/ui/actions/entry.js', './src/app/bootstrap.js']) {
   if (!critical.includes(required)) fail(`critical asset missing: ${required}`);
 }
 const installBlock = source.slice(source.indexOf("self.addEventListener('install'"), source.indexOf("self.addEventListener('activate'"));

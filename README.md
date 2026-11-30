@@ -13,7 +13,7 @@
 | 제품 결정·협업 원칙·변경 흐름 | [`AGENTS.md`](AGENTS.md) |
 | 소유자 결정의 날짜·출처·대체 관계 | [`_context/OWNER-DECISIONS.md`](_context/OWNER-DECISIONS.md) |
 | Claude Code 작업 안내 | [`CLAUDE.md`](CLAUDE.md) |
-| 문서 위치 탐색 | [`_context/INDEX.md`](_context/INDEX.md) |
+| 문서 위치 탐색 | [`AGENTS.md`](AGENTS.md)의 Routing 표 |
 | 규칙·원칙(C1~C18) | [`_context/RULES.md`](_context/RULES.md) — 검색 전용 |
 | 결함 사후 분석(P) | [`_context/BUG-POSTMORTEM.md`](_context/BUG-POSTMORTEM.md) — 맨 위 원칙별 반복 결함 표, 나머지는 검색 |
 | 검증 항목(QA) | [`_context/QA-CHECKLIST.md`](_context/QA-CHECKLIST.md) — 열린 항목이 위 |

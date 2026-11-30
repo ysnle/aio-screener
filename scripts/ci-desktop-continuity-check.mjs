@@ -6,7 +6,6 @@ import { readThemesPageSource } from './lib/themes-page-source.mjs';
 import assert from 'node:assert/strict';
 import { readScreenerPageSource } from './lib/screener-page-source.mjs'; // The page is split under src/ui/pages/screener/
 import { readFileSync, existsSync } from 'node:fs';
-import vm from 'node:vm';
 import { ROUTE_IDS } from '../src/app/routes.js';
 import { createStore } from '../src/state/store.js';
 import { createScreenDefinition } from '../src/data/contracts/screener.js';
@@ -210,10 +209,9 @@ renderTickerNavigation('NVDA', 'javascript:bad');
 assert.notEqual(nodes.get('ticker-back-btn-main').getAttribute('data-arg'), 'javascript:bad');
 assert.equal(nodes.get('ticker-back-btn-main').hidden, true, 'no recorded entry route hides the back button');
 
-// js/aio-data.js is a classic script (not ESM); its helper still runs in a vm until the legacy-script harness exists.
-const uiContext = vm.createContext({});
+// The quote cells' number reader (src/ui/components/live-quote-sinks.js).
+const uiContext = (await import('../src/ui/components/live-quote-sinks.js')).createLiveQuoteSinks({});
 const dataSource = read('js/aio-data.js');
-vm.runInContext(dataSource.slice(dataSource.indexOf('function _aioLiveNum('), dataSource.indexOf('window._aioLiveNum =')), uiContext);
 for (const missing of [null, undefined, '', ' ', false, true, NaN]) assert.equal(uiContext._aioLiveNum(missing), null);
 assert.equal(uiContext._aioLiveNum('0'), 0);
 assert.equal(uiContext._aioLiveNum('42.5'), 42.5);

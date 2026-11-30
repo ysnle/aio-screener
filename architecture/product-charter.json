@@ -1,7 +1,7 @@
 {
   "schemaVersion": "aio-product-charter.v1",
   "status": "ACTIVE",
-  "canonicalDocument": "_context/AIO-CURRENT-PRODUCT-ARCHITECTURE-CHARTER.md",
+  "canonicalDocument": "architecture/adr-0007-product-identity-and-trust-planes.md",
   "productIdentity": {
     "name": "AIO Screener",
     "category": "self-directed-investment-research-and-decision-support",
@@ -110,7 +110,7 @@
     { "domain": "performance-loading-and-runtime-lifecycle", "reviewStatus": "AUDITED", "implementationStatus": "ROOT_CAUSE_CONFIRMED_MIGRATION_OPEN", "evidence": ["architecture/operations-slo.json", "architecture/retirement-manifest.json"] },
     { "domain": "accessibility", "reviewStatus": "AUDITED", "implementationStatus": "AUTOMATED_COMPLETE_MANUAL_OPEN", "evidence": ["architecture/public-readiness.json", "_artifacts/accessibility-matrix-audit.json"] },
     { "domain": "qa-verification-and-test-economics", "reviewStatus": "AUDITED", "implementationStatus": "REDESIGNED_INCREMENTAL", "evidence": ["architecture/qa-pipeline.json", "_context/QA-PIPELINE-ARCHITECTURE.md"] },
-    { "domain": "internal-automation-loop", "reviewStatus": "AUDITED", "implementationStatus": "SOURCE_CONTRACTED_REMOTE_OBSERVATION_OPEN", "evidence": ["_context/WORKFLOW-GOVERNANCE.md", "architecture/qa-pipeline.json"] },
+    { "domain": "internal-automation-loop", "reviewStatus": "AUDITED", "implementationStatus": "SOURCE_CONTRACTED_REMOTE_OBSERVATION_OPEN", "evidence": ["AGENTS.md", "architecture/qa-pipeline.json"] },
     { "domain": "knowledge-skills-and-workspace", "reviewStatus": "AUDITED", "implementationStatus": "STRUCTURAL_CONTRACTS_COMPLETE_HUMAN_SEMANTIC_REVIEW_OPEN", "evidence": ["_context/CONTEXT-CATALOG.json", "architecture/skill-eval-cases.json"] },
     { "domain": "github-ci-pages-delivery", "reviewStatus": "AUDITED", "implementationStatus": "SOURCE_REDESIGNED_DEPLOYED_CONVERGENCE_OPEN", "evidence": [".github/workflows/ci.yml", ".github/workflows/pages-deploy.yml"] },
     { "domain": "cloudflare-edge-and-provider-plane", "reviewStatus": "AUDITED", "implementationStatus": "SOURCE_CONTRACTED_LIVE_REVISION_DIVERGED", "evidence": ["architecture/worker-endpoints.json", "architecture/operations-slo.json"] },

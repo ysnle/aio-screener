@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.74';
+const APP_VERSION = 'v60.75';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -1023,14 +1023,6 @@ if (typeof document !== 'undefined') {
   }
 }
 
-window._aioScreenerTicker = function(sym) {
-  if (typeof window.prevPage !== 'undefined') window.prevPage = 'screener';
-  if (typeof window.showTicker === 'function') window.showTicker(sym);
-};
-window._aioPortfolioTicker = function(sym) {
-  if (typeof window.prevPage !== 'undefined') window.prevPage = 'portfolio';
-  if (typeof window.showTicker === 'function') window.showTicker(sym);
-};
 window._aioHideEl = function(id) {
   var el = document.getElementById(id);
   if (el) el.style.display = 'none';
@@ -1073,8 +1065,6 @@ window._aioLogsClear = function() {
 // on SPY while the legacy analysis widget moved (P1215 residual). That legacy deep-analysis
 // fold and its runner were retired — its result sink left in v56.96 — so the native 차트 route
 // is the only target.
-// The 종목 screen's "← origin" link returns to the outer screen it was opened from (its own tabs keep that origin).
-function _aioRecordTickerOrigin() { var page = document.querySelector('.page.active'), route = page && page.id.replace(/^page-/, ''); if (window.AIO && window.AIO.state && route && !/^(ticker|technical|fundamental)$/.test(route)) window.AIO.state.tickerReturnRoute = route === 'theme-detail' ? 'themes' : route; }
 // The chart is the analysis slot on 기술적 분석, not a 종목 tab — the bridge opens the symbol there and
 // leaves the 종목 screen's company alone (window.aioOpenMarketChart also covers an already open 기술적 분석).
 function _aioOpenTechnicalAnalysis(ticker) {
@@ -1099,7 +1089,6 @@ function _aioOpenTechnicalAnalysis(ticker) {
     if (e.key === 'aio_cf_worker_url') {
       if (typeof showToast === 'function') showToast('다른 탭에서 API 키 변경 감지 — 이 탭에도 자동 반영', 4000);
       if (typeof console !== 'undefined' && console.info) console.info('[AIO v49.79 P426] Multi-tab API key change:', e.key);
-      try { if (typeof window._aioRefreshAuditWidget === 'function') window._aioRefreshAuditWidget(); } catch(_) {}
     }
     if (e.key === 'aio_ai_profile_v2') {
       if (typeof showToast === 'function') showToast('다른 탭에서 답변 맞춤 설정 변경 감지', 3000);
@@ -1175,87 +1164,6 @@ window._aioRRFillFromPosition = function(el) {
   // P1538 (owner decision: no trade instructions; the invalidation price is the user's own input): the calculator no longer fills a
   // -7% stop on the user's behalf. The user types the invalidation price the scenario should use.
 };
-
-// data-snap-date 전수 동적 렌더러 — hardcoded 14건 → DATA_SNAPSHOT._snapshotDate 참조
-// 실행 시점: applyDataSnapshot 성공 후 + setInterval 주기적 호출 (stale-days 자동 갱신)
-window._aioRenderSnapshotDates = function() {
-  try {
-    // DATA_SNAPSHOT is declared later in this module with `const`. Even `typeof DATA_SNAPSHOT`
-    // throws while that binding is in the temporal dead zone, so early DOMContentLoaded work
-    // must use the window bridge that is populated only after initialization.
-    var snap = window.DATA_SNAPSHOT || null;
-    if (!snap) return;
-    var staticDates = snap._staticDates || {};
-    // Each visible date is bound to its own producer. A whole-snapshot date is not
-    // evidence for a maturity-specific observation, so it must not replace its as-of.
-    var dateByKey = {
-      'cp-narrative': snap._snapshotDate || (snap._updated ? snap._updated.slice(0, 10) : null),
-      'briefing-archive': staticDates.briefingArchive || null,
-      'jensen-interview': staticDates.jensenInterview || null,
-      'tnx-2y': staticDates.tnx2y || snap._fieldTs?.macro_dgs2 || (window?._serverMacroEvidence?.dgs2?.observedAt || null),
-      'option-snapshot': staticDates.optionSnapshot || null,
-      'kr-issues': staticDates.krIssues || staticDates.krMarket || null
-    };
-    var writeDateBindings = function() {
-      document.querySelectorAll('[data-snap-date]').forEach(function(el) {
-        var key = el.getAttribute('data-snap-date');
-        if (!key) return;
-        var explicit = el.getAttribute('data-snap-date-value');
-        var rawDate = explicit || dateByKey[key] || null;
-        var d = rawDate == null ? null : String(rawDate).slice(0, 10);
-        if (d && (el.textContent || '').trim() !== d) el.textContent = d;
-        if (typeof window._aioStaleDaysLabel !== 'function') return;
-        var target = document.getElementById(key + '-stale-days');
-        if (!target) return;
-        if (!d) {
-          target.textContent = '기준일 미수신';
-          target.style.color = 'var(--color-text-secondary)';
-          return;
-        }
-        var lbl = window._aioStaleDaysLabel(d);
-        if (!lbl || lbl.days == null) return;
-        target.textContent = lbl.text;
-        target.style.color = lbl.color;
-      });
-    };
-    window._aioRenderSnapshotDateBindings = writeDateBindings;
-    writeDateBindings();
-    document.querySelectorAll('[data-snap]').forEach(function(el) {
-      var key = el.getAttribute('data-snap');
-      if (!key || el.closest('[data-aio-archive="true"]')) return;
-      var d = dateByKey[key] || staticDates[key] || staticDates.krMacro || snap._snapshotDate || (snap._updated ? snap._updated.slice(0, 10) : null);
-      if (d && !document.querySelector('[data-snap-date="' + key + '"]')) {
-        var marker = document.createElement('span');
-        marker.setAttribute('data-snap-date', key);
-        marker.setAttribute('data-aio-generated-lineage', 'true');
-        marker.textContent = d;
-        marker.style.display = 'none';
-        document.body.appendChild(marker);
-      }
-      if (!el.getAttribute('data-source-kind')) el.setAttribute('data-source-kind', 'snapshot');
-      if (!el.getAttribute('data-operational-use')) el.setAttribute('data-operational-use', 'reference-only');
-      if (!el.getAttribute('data-source-label')) el.setAttribute('data-source-label', 'DATA_SNAPSHOT:' + key);
-      if (!el.title) el.title = d ? ('정적 참고값 기준일 ' + d + ', 실시간 갱신 전 참고용') : '정적 참고값, 실시간 갱신 전 참고용';
-    });
-    // The KR stale-day labels left with the five Korean cells they labelled (no source).
-  } catch(e) {
-    if (window._aioLog) window._aioLog('warn', 'render', 'snapshotDates render error: ' + (e && e.message || e));
-  }
-};
-// 초기 실행 + 15분 주기 (stale-days 재계산 트리거) — v48.61: 즉시+지연 이중 호출로 플래시 방지
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    try { window._aioRenderSnapshotDates(); } catch(_){}
-    setTimeout(window._aioRenderSnapshotDates, 500);
-  } else {
-    document.addEventListener('DOMContentLoaded', function(){
-      try { window._aioRenderSnapshotDates(); } catch(_){}
-      setTimeout(window._aioRenderSnapshotDates, 500);
-    });
-  }
-  // 타이머 레지스트리 등록 (메모리 누수 방지)
-  window._aioSnapshotDatesTimer = _aioRegisterTimer('snapshotDates', window._aioRenderSnapshotDates, 15 * 60 * 1000);
-}
 
 // Legacy breadth canvas fallback renderer and its core-breadth liveQuotes listener removed; market.js owns breadth charts.
 
@@ -1345,8 +1253,7 @@ if (typeof document !== 'undefined') {
 //       시장 레짐(SPX/VIX/F&G)을 전제로 쓰인다. 시장이 그때와 크게 달라지면(세션 없이) 텍스트가
 //       정반대를 말할 수 있다(예: 급락일에 "사상최고 랠리"). 50버전간 반복된 stale 내러티브의 근본 원인.
 // 해법: 작성 시점 레짐 = DATA_SNAPSHOT(스냅샷 작성일의 SPX/VIX/F&G). 라이브 레짐과 비교해 드리프트가
-//       크면 (a) 전역 배너로 "정적 분석은 [날짜] 기준 — 현재 시장 급변, 참고용" 경고 + (b) data-static-narrative
-//       블록에 강등 배지. 날짜 기반 audit(getScenarioFreshnessAudit)을 레짐 기반으로 일반화.
+//       크면 전역 배너로 "정적 분석은 [날짜] 기준 — 현재 시장 급변, 참고용" 경고. 날짜 기반 audit(getScenarioFreshnessAudit)을 레짐 기반으로 일반화.
 // ════════════════════════════════════════════════════════════════════
 (function(){
   function _num(v){ return (typeof v === 'number' && isFinite(v)) ? v : null; }
@@ -1458,22 +1365,6 @@ if (typeof document !== 'undefined') {
           banner.innerHTML = '';
         }
       }
-      document.querySelectorAll('[data-static-narrative]').forEach(function(el){
-        var existing = el.querySelector(':scope > .aio-regime-drift-tag');
-        if (on) {
-          el.style.opacity = '0.72';
-          if (!existing) {
-            var tag = document.createElement('div');
-            tag.className = 'aio-regime-drift-tag';
-            tag.style.cssText = 'font-size:12px;color:var(--red-11);margin-bottom:6px;font-weight:600;';
-            tag.textContent = '작성 시점(' + (drift.stamp.date || '') + ')과 시장 급변 — 참고용';
-            el.insertBefore(tag, el.firstChild);
-          }
-        } else {
-          el.style.opacity = '';
-          if (existing) existing.remove();
-        }
-      });
       return drift;
     } catch(e) {
       if (window._aioLog) window._aioLog('warn', 'narrative', 'regime drift markers: ' + (e && e.message || e));
@@ -1484,19 +1375,12 @@ if (typeof document !== 'undefined') {
   window.AIO = window.AIO || {};
   window.AIO.getNarrativeRegimeDriftAudit = function(){
     var drift = window._aioRegimeDrift();
-    var blocks = [];
-    try {
-      document.querySelectorAll('[data-static-narrative]').forEach(function(el){
-        blocks.push({ id: el.getAttribute('data-static-narrative'), badged: !!el.querySelector(':scope > .aio-regime-drift-tag') });
-      });
-    } catch(_){}
     return {
       status: drift.severity === 'severe' ? 'warn' : 'ok',
       severity: drift.severity,
       reasons: drift.reasons.map(function(r){ return r.sev + ':' + r.k + ' ' + r.msg; }),
       snapshotRegime: drift.stamp,
       liveRegime: drift.now,
-      staticNarrativeBlocks: blocks,
       dismissed: _driftDismissed,
       generatedAt: new Date().toISOString()
     };
@@ -1845,10 +1729,18 @@ if (typeof document !== 'undefined') {
         var retainedMs = serverLLM && serverLLM.retained ? Date.parse(serverLLM.retained.from || '') : NaN;
         var retainedKst = isFinite(retainedMs) ? new Date(retainedMs + 9 * 3600000).toISOString() : '', todayKst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
         var retainedLabel = retainedKst ? (retainedKst.slice(0, 10) === todayKst ? '' : (+retainedKst.slice(5, 7)) + '/' + (+retainedKst.slice(8, 10)) + ' ') + retainedKst.slice(11, 16) + ' 기준 직전 검증본' : '';
-        // The reading is the face and is not folded.
-        var bodyHtml = mode !== 'full' ? esc(txt).replace(/\n/g, '<br>') : String(txt).split('\n').map(function(line){ return line.trim(); }).filter(Boolean).map(esc).join('<br>');
+        // The reading's own lines (one per line, as validated). A sink with data-analysis-lead shows that many on the face
+        // and the rest, with the boundary note, in one fold titled by data-analysis-fold.
+        var lines = String(txt).split('\n').map(function(line){ return line.trim(); }).filter(Boolean);
+        var leadCount = mode === 'full' ? parseInt(el.getAttribute('data-analysis-lead') || '', 10) : NaN;
+        var rest = leadCount > 0 ? lines.slice(leadCount) : [];
+        var bodyHtml = mode !== 'full' ? esc(txt).replace(/\n/g, '<br>') : (rest.length ? lines.slice(0, leadCount) : lines).map(esc).join('<br>');
         var scopeHtml = scope ? '<div class="ai-analysis-scope basis-chip">' + esc(scope) + '</div>' : '';
-        el.innerHTML = (mode === 'full' ? scopeHtml : '') + (retainedLabel ? '<span class="ai-analysis-retained">' + esc(retainedLabel) + (mode === 'full' ? '</span><br>' : ', </span>') : '') + bodyHtml + (mode === 'full' ? '' : scopeHtml) + (note ? '<details class="aio-note-fold ai-analysis-note-fold"><summary>해설 범위</summary><p class="aio-note-fold__text">' + esc(note) + '</p></details>' : ''); // Disclaimer one fold down
+        var restOpen = !!el.querySelector('.ai-analysis-rest-fold[open]');
+        var foldHtml = rest.length
+          ? '<details class="aio-note-fold ai-analysis-rest-fold"' + (restOpen ? ' open' : '') + '><summary>' + esc(el.getAttribute('data-analysis-fold') || '이어서') + '</summary><p class="ai-analysis-rest">' + rest.map(esc).join('<br>') + '</p>' + (note ? '<p class="aio-note-fold__text"><b>해설 범위</b> ' + esc(note) + '</p>' : '') + '</details>'
+          : (note ? '<details class="aio-note-fold ai-analysis-note-fold"><summary>해설 범위</summary><p class="aio-note-fold__text">' + esc(note) + '</p></details>' : ''); // Disclaimer one fold down
+        el.innerHTML = (mode === 'full' ? scopeHtml : '') + (retainedLabel ? '<span class="ai-analysis-retained">' + esc(retainedLabel) + (mode === 'full' ? '</span><br>' : ', </span>') : '') + bodyHtml + (mode === 'full' ? '' : scopeHtml) + foldHtml;
         el.setAttribute('data-analysis-source', serverLLM ? 'server-llm' : 'template');
         el.setAttribute('data-analysis-ts', serverLLM && serverLLM.generatedAt ? String(serverLLM.generatedAt) : new Date().toISOString());
       });
@@ -4556,209 +4448,6 @@ window.AIO_ACTION_RULES = {
   }
 };
 
-window.AIO_STATIC_DATA_GOVERNANCE = {
-  version: 'v49.18',
-  defaultMaxAgeDays: 3,
-  hardStaleDays: 7,
-  rules: {
-    archive: { maxAgeDays: 3650, liveLike: false },
-    staticSnapshot: { maxAgeDays: 7, liveLike: false },
-    marketSnapshot: { maxAgeDays: 3, liveLike: true },
-    krSnapshot: { maxAgeDays: 2, liveLike: true },
-    optionSnapshot: { maxAgeDays: 7, liveLike: false },
-    newsPipeline: { maxAgeDays: 2, liveLike: true }
-  }
-};
-
-function _aioParseStaticDate(raw, nowTs) {
-  if (!raw) return null;
-  var s = String(raw).trim();
-  var ymd = s.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
-  if (ymd) return new Date(+ymd[1], +ymd[2] - 1, +ymd[3]).getTime();
-  var md = s.match(/\b(1[0-2]|0?[1-9])\/([0-3]?\d)\b/);
-  if (md) {
-    var base = nowTs ? new Date(nowTs) : new Date();
-    return new Date(base.getFullYear(), +md[1] - 1, +md[2]).getTime();
-  }
-  var t = new Date(s).getTime();
-  return isNaN(t) ? null : t;
-}
-
-function _aioStaticDayStart(ts) {
-  var d = new Date(ts || Date.now());
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-}
-
-function _aioDaysBetween(aTs, bTs) {
-  if (!aTs || !bTs) return null;
-  return Math.floor((_aioStaticDayStart(bTs) - _aioStaticDayStart(aTs)) / 86400000);
-}
-
-window.AIO.classifyStaticDateKey = function(key, contextText) {
-  key = String(key || '').toLowerCase();
-  var text = String(contextText || '').toLowerCase();
-  if (/archive|jensen|interview|narrative|memo|research/.test(key) || /archive|past reference|static summary|knowledge base/.test(text)) return 'archive';
-  if (/option|iv|gex|gamma|max-pain/.test(key)) return 'optionSnapshot';
-  if (/kr-|kospi|kosdaq|korea|bok/.test(key)) return /issue|news|feed/.test(key + ' ' + text) ? 'newsPipeline' : 'krSnapshot';
-  if (/issue|news|feed|headline|calendar/.test(key)) return 'newsPipeline';
-  if (/tnx|yield|macro|fx|bond|credit|deposit|advance|decline/.test(key)) return 'marketSnapshot';
-  return 'staticSnapshot';
-};
-
-window.AIO.auditStaticTextFreshness = function(text, opts) {
-  opts = opts || {};
-  var nowTs = opts.nowTs || Date.now();
-  var maxPastDays = opts.maxPastDays == null ? 2 : opts.maxPastDays;
-  var source = String(text || '');
-  var issues = [];
-  var matches = [];
-  var liveLikeRe = /(live|current|today|tonight|this week|upcoming|calendar|key news|updated|auto extract|latest|snapshot|핵심|뉴스|오늘|이번|예정|발표|갱신|자동|최신|실시간|현재|스냅샷)/i;
-  var nonLiveRe = /(archive|past reference|static summary|not live|snapshot only|education|example|reference only|과거|참고|정적|요약|실시간 아님|교육|예시)/i;
-  var hardPatterns = [/PCE\(4\/30\)/i, /VIX Spot 18\.36/i, /05\/04|05\/05|05\/08|05\/09/i];
-  hardPatterns.forEach(function(re) {
-    var m = source.match(re);
-    if (m && !nonLiveRe.test(source)) {
-      issues.push({ type: 'hardcoded-stale-token', token: m[0], pageId: opts.pageId || null });
-    }
-  });
-  var re = /\b(20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|(?:1[0-2]|0?[1-9])\/(?:[0-3]?\d))\b/g;
-  var match;
-  while ((match = re.exec(source))) {
-    var token = match[1];
-    var ts = _aioParseStaticDate(token, nowTs);
-    var ageDays = _aioDaysBetween(ts, nowTs);
-    if (ageDays == null) continue;
-    var around = source.slice(Math.max(0, match.index - 120), Math.min(source.length, match.index + 160));
-    var looksLive = opts.forceLiveLike || (liveLikeRe.test(around) && !nonLiveRe.test(around));
-    var item = { token: token, ageDays: ageDays, liveLike: !!looksLive, context: around.slice(0, 180), pageId: opts.pageId || null };
-    matches.push(item);
-    if (ageDays > maxPastDays && looksLive) {
-      issues.push({ type: 'stale-live-like-date', token: token, ageDays: ageDays, pageId: opts.pageId || null, context: item.context });
-    }
-  }
-  return {
-    status: issues.length ? 'warn' : 'ok',
-    issueCount: issues.length,
-    issues: issues,
-    matches: matches,
-    generatedAt: new Date(nowTs).toISOString()
-  };
-};
-
-window.AIO.getStaticDataGovernanceAudit = function(opts) {
-  opts = opts || {};
-  var root = opts.root || document;
-  var nowTs = Date.now();
-  var cfg = window.AIO_STATIC_DATA_GOVERNANCE;
-  var items = [];
-  var issues = [];
-  var liveLikeStaticText = [];
-  try {
-    root.querySelectorAll('[data-snap-date]').forEach(function(el) {
-      var key = el.getAttribute('data-snap-date') || '';
-      var dateText = (el.textContent || el.getAttribute('data-snap-date-value') || '').trim();
-      var parentText = '';
-      try {
-        var p = el.closest('.widget,.card,.panel,.section,.page,div') || el.parentElement;
-        parentText = p ? (p.textContent || '').replace(/\s+/g, ' ').slice(0, 360) : '';
-      } catch(_) {}
-      var category = window.AIO.classifyStaticDateKey(key, parentText);
-      var rule = (cfg.rules && cfg.rules[category]) || { maxAgeDays: cfg.defaultMaxAgeDays, liveLike: true };
-      var ts = _aioParseStaticDate(dateText, nowTs);
-      var ageDays = _aioDaysBetween(ts, nowTs);
-      var nonLive = /(archive|past reference|static summary|not live|snapshot only|education|example|reference only|과거|참고|정적|요약|실시간 아님|교육|예시)/i.test(parentText);
-      var liveLike = !!(rule.liveLike && !nonLive);
-      var stale = ageDays != null && ageDays > rule.maxAgeDays;
-      var hardStale = ageDays != null && ageDays > cfg.hardStaleDays && liveLike;
-      var item = {
-        key: key,
-        date: dateText,
-        category: category,
-        ageDays: ageDays,
-        maxAgeDays: rule.maxAgeDays,
-        liveLike: liveLike,
-        stale: stale,
-        hardStale: hardStale,
-        visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length),
-        sample: parentText.slice(0, 180)
-      };
-      items.push(item);
-      if (stale && liveLike) {
-        issues.push({ type: hardStale ? 'hard-stale-live-like-snapshot' : 'stale-live-like-snapshot', key: key, date: dateText, ageDays: ageDays, category: category });
-      }
-    });
-  } catch(e) {
-    issues.push({ type: 'audit-error', message: e && e.message || String(e) });
-  }
-  try {
-    var pageIds = Array.isArray(opts.pageIds) ? opts.pageIds.slice() : null;
-    if (!pageIds && root !== document) {
-      var scopedPage = root.matches && root.matches('.page[id]') ? root : (root.closest && root.closest('.page[id]'));
-      pageIds = scopedPage && scopedPage.id ? [scopedPage.id.replace(/^page-/, '')] : [];
-    }
-    (pageIds || window.AIO_ALL_ROUTE_PAGE_IDS || []).forEach(function(id) {
-      var page = root !== document && root.id === 'page-' + id ? root : document.getElementById('page-' + id);
-      if (!page) return;
-      var textAudit = window.AIO.auditStaticTextFreshness(page.textContent || '', { pageId: id, nowTs: nowTs });
-      if (textAudit && textAudit.issueCount) {
-        liveLikeStaticText.push({ pageId: id, issueCount: textAudit.issueCount, issues: textAudit.issues.slice(0, 5) });
-      }
-    });
-  } catch(_) {}
-  var staleItems = items.filter(function(x) { return x.stale; });
-  var hardItems = items.filter(function(x) { return x.hardStale; });
-  return {
-    status: issues.length || liveLikeStaticText.length ? 'warn' : 'ok',
-    issueCount: issues.length + liveLikeStaticText.reduce(function(n, x) { return n + x.issueCount; }, 0),
-    issues: issues,
-    items: items,
-    staleCount: staleItems.length,
-    hardStaleCount: hardItems.length,
-    liveLikeStaticText: liveLikeStaticText,
-    schedulerPresent: !!window.REFRESH_SCHEDULE,
-    snapshotDate: window.DATA_SNAPSHOT && window.DATA_SNAPSHOT._snapshotDate || null,
-    generatedAt: new Date(nowTs).toISOString()
-  };
-};
-
-window.AIO.isDetailedAuditMode = function() {
-  try {
-    return localStorage.getItem('aio_audit_mode') === 'detailed' || /(?:^|[?&])aioAudit=1(?:&|$)/.test(location.search || '');
-  } catch(_) { return false; }
-};
-
-window.AIO.renderStaticDataGovernanceBadges = function(opts) {
-  opts = opts || {};
-  var full = opts.full === true || window.AIO.isDetailedAuditMode();
-  var root = opts.root || (full ? document : (document.querySelector('.page.active') || document.getElementById('page-home') || document));
-  var audit = window.AIO.getStaticDataGovernanceAudit({ root: root });
-  try {
-    var nodes = Array.prototype.slice.call(root.querySelectorAll('[data-snap-date]'));
-    nodes.forEach(function(el, idx) {
-      var item = audit.items[idx];
-      if (!item) return;
-      el.setAttribute('data-static-category', item.category);
-      el.setAttribute('data-static-age-days', item.ageDays == null ? '' : String(item.ageDays));
-      if (el.offsetParent === null && (el.style && el.style.display === 'none')) return;
-      var badge = el.nextElementSibling;
-      if (!badge || !badge.classList || !badge.classList.contains('aio-static-data-badge')) {
-        badge = document.createElement('span');
-        badge.className = 'aio-static-data-badge';
-        badge.style.cssText = 'display:inline-flex;vertical-align:baseline;margin-left:4px;padding:1px 5px;border-radius:4px;font-size:12px;font-weight:800;letter-spacing:0;border:0.5px solid var(--white-a4);max-width:58px;white-space:nowrap;line-height:1.2;';
-        el.parentNode && el.parentNode.insertBefore(badge, el.nextSibling);
-      }
-      // 영어 코드(STALE/STATIC/OK/REF) → 초보자 친화 한글 (전 페이지 data-snap-date 배지 공통)
-      var label = item.hardStale ? '오래됨' : item.stale ? '정적' : item.liveLike ? '최신' : '참고';
-      var color = item.hardStale ? '#ec5d5e' : item.stale ? '#ffa057' : item.liveLike ? '#3dd68c' : '#978365';
-      badge.textContent = label;
-      badge.style.color = color;
-      badge.style.background = item.hardStale ? 'var(--red-3)' : item.stale ? 'var(--gold-3)' : 'var(--black-a1)';
-      badge.title = item.category + ' / age ' + (item.ageDays == null ? '?' : item.ageDays) + 'd / ' + (item.liveLike ? 'live-like' : 'reference');
-    });
-  } catch(_) {}
-  return audit;
-};
-
 // ─────────────────────────────────────────────────────────────────
 // I7 근본 수정: getCycleFromMacro
 // 경기 사이클 위치를 매크로 지표(VIX/breadth/yield curve)로부터 동적 판정.
@@ -4875,36 +4564,6 @@ window.AIO.getDataQualityIssueAudit = function(opts) {
   };
 };
 
-window.AIO.getSnapshotDateSourceAudit = function() {
-  var issues = [];
-  var items = [];
-  try {
-    document.querySelectorAll('[data-snap-date]').forEach(function(el) {
-      var key = el.getAttribute('data-snap-date') || '';
-      var val = (el.textContent || '').trim();
-      var explicit = el.getAttribute('data-snap-date-value') || '';
-      var hasRegistry = !!(window.DATA_SNAPSHOT && window.DATA_SNAPSHOT._staticDates && (
-        key === 'cp-narrative' || key === 'tnx-2y' ||
-        key === 'briefing-archive' || key === 'jensen-interview' ||
-        key === 'option-snapshot' || key === 'kr-issues'
-      ));
-      items.push({ key: key, value: val, explicit: explicit, registered: hasRegistry });
-      if (key === 'option-snapshot' && val === (window.DATA_SNAPSHOT && window.DATA_SNAPSHOT._snapshotDate)) {
-        issues.push({ type: 'date-source-collapsed-to-global-snapshot', key: key, value: val });
-      }
-    });
-  } catch(e) {
-    issues.push({ type: 'audit-error', message: e && e.message || String(e) });
-  }
-  return {
-    status: issues.length ? 'warn' : 'ok',
-    issueCount: issues.length,
-    issues: issues,
-    items: items,
-    generatedAt: new Date().toISOString()
-  };
-};
-
 // Runtime contract gate.
 // It catches the failure class where UI edits remove or rename runtime callables
 // while AI prompts, digest artifacts, or cachebusters still depend on them.
@@ -4982,7 +4641,6 @@ window.AIO.getDeploymentGateAudit = function(opts) {
   var snapGuard = readiness && readiness.snapshotFallbackGuard || (window.AIO.getSnapshotFallbackGuard ? window.AIO.getSnapshotFallbackGuard() : null);
   var macro = readiness && readiness.macroRelease || (window.AIO.getMacroReleaseStaleAudit ? window.AIO.getMacroReleaseStaleAudit() : null);
   var dataQuality = readiness && readiness.dataQuality || (window.AIO.getDataQualityIssueAudit ? window.AIO.getDataQualityIssueAudit() : null);
-  var dateSources = readiness && readiness.snapshotDateSources || (window.AIO.getSnapshotDateSourceAudit ? window.AIO.getSnapshotDateSourceAudit() : null);
   var evidenceGate = mode === 'full' ? (readiness && readiness.evidenceDeploymentGate || null) : null;
   var essence = mode === 'full' && !opts.skipEssence ? (readiness && readiness.essenceAlignment || null) : null;
   var fullSurface = mode === 'full' ? (readiness && readiness.fullSurfaceAudit || null) : null;
@@ -5000,7 +4658,6 @@ window.AIO.getDeploymentGateAudit = function(opts) {
   if (macro && macro.staleReleaseCount) warnings.push(macro.staleReleaseCount + ' stale US macro release(s)');
   if (dataQuality && dataQuality.blockingCount) blocking.push(dataQuality.blockingCount + ' blocking data quality issue(s)');
   if (dataQuality && dataQuality.issueCount && !dataQuality.blockingCount) warnings.push(dataQuality.issueCount + ' data quality warning(s)');
-  if (dateSources && dateSources.issueCount) warnings.push(dateSources.issueCount + ' snapshot date source issue(s)');
   if (evidenceGate && evidenceGate.blocking && evidenceGate.blocking.length) blocking = blocking.concat(evidenceGate.blocking.map(function(x) { return 'v50 evidence gate: ' + x; }));
   if (evidenceGate && evidenceGate.warnings && evidenceGate.warnings.length) warnings = warnings.concat(evidenceGate.warnings.map(function(x) { return 'v50 evidence gate: ' + x; }));
   if (essence && essence.overallScore < 70) blocking.push('3대 본질 정렬 점수 70 미만');
@@ -5028,7 +4685,6 @@ window.AIO.getDeploymentGateAudit = function(opts) {
     snapshotFallbackGuard: snapGuard,
     macroRelease: macro,
     dataQuality: dataQuality,
-    snapshotDateSources: dateSources,
     evidenceDeploymentGate: evidenceGate,
     essenceAlignment: essence,
     fullSurfaceAudit: fullSurface,
@@ -5066,7 +4722,7 @@ window.AIO.getShareReadinessAudit = function(opts) {
     blockers: blockers,
     warnings: warnings,
     nextActions: blockers.length
-      ? ['Fix blockers before sharing externally.', 'Run node scripts/ci-version-check.mjs', 'Run node scripts/ci-runtime-contract-check.mjs']
+      ? ['Fix blockers before sharing externally.', 'Run node scripts/ci-version-check.mjs', 'Run node scripts/qa-runner.mjs affected']
       : (warnings.length ? ['Review warnings and label stale/REFERENCE data clearly.'] : ['Ready for external smoke review.']),
     runtimeContract: runtime,
     deploymentGate: deployment,
@@ -5283,13 +4939,13 @@ window.AIO.getDataRequirementProfile = function(scope) {
 // Page-specific deep audit router. Each page gets data-flow checks first, then the
 // most relevant domain audit instead of a one-size-fits-all smoke test.
 window.AIO.PAGE_DEEP_AUDIT_SYSTEMS = {
-  home: ['getFullSurfaceAudit', 'getSnapshotDateSourceAudit', 'getMarketCurrentnessAudit'],
+  home: ['getFullSurfaceAudit', 'getMarketCurrentnessAudit'],
   signal: ['getFullSurfaceAudit', 'getCrossPageIndicatorConsistencyAudit', 'getCellLevelDataAudit'],
   breadth: ['getFullSurfaceAudit', 'getCrossPageIndicatorConsistencyAudit', 'getLiveSymbolsCoverageAudit'],
   sentiment: ['getFullSurfaceAudit', 'getMarketCurrentnessAudit', 'getDataFreshnessAudit'],
   briefing: ['getFullSurfaceAudit'],
   technical: ['getFullSurfaceAudit', 'getCellLevelDataAudit', 'getThresholdLabelAudit', 'getCriticalKrPageFreshnessAudit'],
-  macro: ['getMacroReleaseStaleAudit', 'getSnapshotDateSourceAudit', 'getDataFreshnessAudit'],
+  macro: ['getMacroReleaseStaleAudit', 'getDataFreshnessAudit'],
   fxbond: ['getMacroReleaseStaleAudit', 'getSnapshotConsistencyAudit', 'getDataFreshnessAudit'],
   fundamental: ['getFullSurfaceAudit'],
   themes: ['getThemeTrendDeepAudit', 'getThemeFetchCoverageAudit', 'getLiveSymbolsCoverageAudit', 'getCriticalKrPageFreshnessAudit'],
@@ -5378,17 +5034,11 @@ window.AIO.getAutoFreshnessPlan = function(scope) {
 
 _aioPageBus.register('core-page-brief-render', 'aio:pageShown', function(e) {
   window._aioRenderPageBrief(e.detail);
-  if (window.AIO && typeof window.AIO.renderStaticDataGovernanceBadges === 'function') {
-    setTimeout(function() { window.AIO.renderStaticDataGovernanceBadges(); }, 0);
-  }
 });
 // 부팅 시 활성 페이지만이 아니라 21페이지 전체를 일괄 declutter (숨은 페이지의 설명서형
 // 잔재가 textContent 기반 audit/검색에 잡히지 않도록). _aioRenderPageBrief는 이제 제거 전용이라 저비용.
 function _aioDeclutterAllPages() {
   try { (window.AIO_ALL_ROUTE_PAGE_IDS || []).forEach(function(id) { window._aioRenderPageBrief(id); }); } catch(_) {}
-  if (window.AIO && typeof window.AIO.renderStaticDataGovernanceBadges === 'function') {
-    setTimeout(function() { window.AIO.renderStaticDataGovernanceBadges(); }, 0);
-  }
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', _aioDeclutterAllPages);
@@ -5734,9 +5384,7 @@ window.addEventListener('aio:publicConfig', _aioRefreshProviderStatuses);
 // 명시했으나 실제로는 이 Set과 무관한 별도 평문 경로였다. Vault가 unlock 상태일 때만
 // 암호화되는 기존 safeLS 계약을 그대로 적용 — PIN을 설정하지 않은 사용자는 기존과 동일하게 평문.
 const _AIO_SENSITIVE_KEYS = new Set([
-  'aio_claude_api_key', 'aio_av_key', 'aio_finnhub_key', 'aio_fmp_key',
-  'aio_perplexity_key', 'aio_google_cse_key', 'aio_google_cse_cx',
-  'aio_fred_key', 'aio_td_key', 'aio_newsdata_key', 'aio_rss2json_key', 'aio_bok_key', 'aio_kosis_key', 'aio_cf_worker_url',
+  'aio_cf_worker_url',
   'aio_portfolio_data', 'aio_portfolio_ledger', 'aio_portfolio_fx_legs', 'aio_portfolio_trades'
 ]);
 
@@ -5873,14 +5521,9 @@ async function _saveApiKey(lsKey, inputId, btnEl) {
   return result;
 }
 
-// ═══ API 키 백업/복원 (P838에서 IndexedDB 이중화 폐기) ═══════════
-// 브라우저 캐시 클리어·시크릿 모드·데이터 일괄 삭제 시 localStorage(API 키)가 함께 사라지므로
-// 사용자가 스스로 백업할 수 있는 경로를 제공한다.
-// 키 보존 경로는 두 가지뿐이다. 자동 IndexedDB 평문 미러는 P838에서 폐기·삭제되었으므로
-// 아래 폐기 스텁은 호출자 호환용으로만 남아 있고, 어떤 값도 쓰지 않는다.
-//   (1) localStorage (기본) — `_saveApiKey` 호출 시 저장, Vault PIN 설정 시 AES-GCM 암호화
-//   (2) Export JSON 파일 — 사용자가 명시 백업 (마스킹 옵션)
-
+// ═══ 연결 설정 보존 (P838에서 IndexedDB 이중화 폐기) ═══════════
+// 키 보존 경로는 localStorage 하나다 — `_saveApiKey` 호출 시 저장, Vault PIN 설정 시 AES-GCM 암호화.
+// 자동 IndexedDB 평문 미러는 P838에서 폐기됐고, 아래 함수는 남은 데이터베이스를 지우기만 한다.
 
 // Retire the legacy plaintext mirror without opening or recreating its database.
 window._aioRetirePlaintextIdbBackup = function() {
@@ -5896,61 +5539,6 @@ window._aioRetirePlaintextIdbBackup = function() {
 };
 try { window._aioRetirePlaintextIdbBackup(); } catch(_e) {}
 
-// 현재 모든 API 키 snapshot 수집 (평문 또는 cache 복호화 값)
-window._aioCollectKeySnapshot = function() {
-  var snap = {};
-  // The registry holds only live credentials, so retired personal keys no longer enter a backup.
-  _AIO_PROVIDER_REGISTRY.forEach(function(provider) {
-    var k = provider.credentialKey;
-    var v = (_AioVault._keyRuntime && _AioVault._keyRuntime[k]) || safeLSGetSync(k, '');
-    if (v) snap[k] = v;
-  });
-  return snap;
-};
-
-
-// 사용자 명시 export — JSON 파일 다운로드
-window.AIO = window.AIO || {};
-window.AIO.exportApiKeys = function(opts) {
-  opts = opts || {};
-  var snap = window._aioCollectKeySnapshot();
-  var exportObj = {
-    type: 'aio-screener-keys-backup',
-    version: window.APP_VERSION || 'unknown',
-    exportedAt: new Date().toISOString(),
-    masked: !!opts.masked,
-    keys: opts.masked ? Object.keys(snap).reduce(function(o,k) {
-      var v = snap[k]; o[k] = v.length > 8 ? v.substring(0,4) + '...' + v.substring(v.length-4) : '***';
-      return o;
-    }, {}) : snap
-  };
-  var blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'aio-keys-backup-' + new Date().toISOString().slice(0,10) + (opts.masked ? '-masked' : '') + '.json';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-  return { exported: Object.keys(snap).length, masked: !!opts.masked };
-};
-
-// 사용자 명시 import — JSON 파일에서 키 복원
-window.AIO.importApiKeys = async function(jsonString) {
-  try {
-    var obj = (typeof jsonString === 'string') ? JSON.parse(jsonString) : jsonString;
-    if (obj.type !== 'aio-screener-keys-backup') return { ok: false, error: 'Invalid backup type' };
-    if (obj.masked) return { ok: false, error: '마스킹된 백업은 복원 불가 — 원본 백업 필요' };
-    var imported = 0;
-    for (var k in obj.keys) {
-      if (!_aioProviderDefinition(k)) continue;
-      var saveResult = await _aioSaveCredential(k, obj.keys[k]);
-      if (!saveResult.ok) return { ok: false, error: k + ':' + saveResult.state };
-      imported++;
-    }
-    return { ok: true, imported: imported, source: obj.exportedAt };
-  } catch(e) { return { ok: false, error: e && e.message }; }
-};
-
 // ─────────────────────────────────────────────────────────────────
 // assertXssEscapeCoverageAudit — innerHTML 삽입 시 escHtml 누락 자동 감지
 // 휴리스틱: js 파일에서 `innerHTML\s*=\s*['"`]?.*?\+\s*[A-Za-z]` 패턴 grep → escHtml 미호출 변수 추출
@@ -5958,147 +5546,6 @@ window.AIO.importApiKeys = async function(jsonString) {
 // ─────────────────────────────────────────────────────────────────
 window.AIO = window.AIO || {};
 
-
-// ─────────────────────────────────────────────────────────────────
-// P461/R185 근본 보강: Audit Push (pull→push)
-// 지속 운영 중 stale/drift/코드결함이 발생해도, audit이 "수동 호출 전용"이면
-// 아무도 콘솔을 안 두드리면 묻힌다(P460이 그 사례 — audit이 있었지만 운영자가 안 봄).
-// → aio:liveQuotes(라이브 fetch마다 발생)에 throttle(30분) 연결해 getAutoOpsReadiness를
-//   자동 실행하고, warn이면 운영자에게 console.warn + 사이드바 위젯 badge로 surfacing.
-// 엔드유저 팝업 아님(운영 진단용). 부하 분산 위해 4초 지연 + try/catch 가드.
-// ─────────────────────────────────────────────────────────────────
-window._aioAutoSurfaceOps = function(opts) {
-  opts = opts || {};
-  try {
-    var A = window.AIO; if (!A) return null;
-    var problems = [];
-    var full = opts.full === true || (A.isDetailedAuditMode && A.isDetailedAuditMode());
-    var r = null;
-    if (full && A.getAutoOpsReadiness) {
-      r = A.getAutoOpsReadiness({ mode: 'full' });
-      if (r && r.status === 'warn' && r.issues) problems = problems.concat(r.issues);
-    } else {
-      var freshness = A.getDataFreshnessAudit ? A.getDataFreshnessAudit() : null;
-      if (freshness && freshness.status !== 'ok') problems = problems.concat((freshness.issues || []).slice(0, 4));
-    }
-    var mirror = A.getSnapshotFallbackConsistencyAudit ? A.getSnapshotFallbackConsistencyAudit() : null;
-    if (mirror && mirror.issueCount) problems.push(mirror.issueCount + '개 snapshot↔_fallback 미러 drift (R184)');
-    var dq = A.getDataQualityIssueAudit ? A.getDataQualityIssueAudit() : null;
-    if (dq) {
-      var list = dq.issues || dq.items || [];
-      var codeWarns = list.filter(function(x){ var s=((x&&x.message)||'')+((x&&x.error)||''); return /extraction returned 0|schema|non-JSON|0 codes/i.test(s); });
-      if (codeWarns.length) problems.push(codeWarns.length + '개 데이터품질 코드성 경고 (추출0/schema 등)');
-    }
-    window._aioLastOpsWarn = { ts: Date.now(), count: problems.length, problems: problems.slice(0, 12), mode: full ? 'full' : 'light' };
-    if (problems.length) {
-      try { console.warn('[AIO 운영 점검] ' + problems.length + '개 항목 주의 — AIO.getAutoOpsReadiness() 로 상세 확인:\n , ' + problems.slice(0, 8).join('\n , ')); } catch (_w) {}
-    }
-    if (full) {
-      try { if (typeof window._aioRefreshAuditWidget === 'function') window._aioRefreshAuditWidget(); } catch (_rw) {}
-    }
-    return window._aioLastOpsWarn;
-  } catch (e) { return null; }
-};
-(function _aioWireOpsPush(){
-  var THROTTLE = 30 * 60 * 1000, last = 0;
-  function tick() {
-    var now = Date.now();
-    if (now - last < THROTTLE) return;   // 최초: last=0 → 통과, 이후 30분 throttle
-    last = now;
-    // operator/QA only — users no longer run a full surface audit every 30 minutes.
-    if (!window.__aioQaAuditsLoaded || typeof window._aioAutoSurfaceOps !== 'function') return;
-    setTimeout(function(){ try { window._aioAutoSurfaceOps(); } catch (_) {} }, 4000); // 렌더 후 지연
-  }
-  try { document.addEventListener('aio:liveQuotes', tick); } catch (_) {}
-})();
-
-// ─────────────────────────────────────────────────────────────────
-// P322/R108 신규: 사이드바 Audit 위젯 + web_search 토글 + 키 백업 GUI 핸들러
-// 사용자가 콘솔 없이 self-check + 토글 + 백업 조작 가능. 11 audit 함수 GUI 노출.
-// ─────────────────────────────────────────────────────────────────
-// The widget is operator-only (hidden for users); its renderer and the audits it runs
-// load with the QA bundle on first use.
-window._aioRefreshAuditWidget = function() {
-  var container = document.getElementById('aio-audit-widget-content');
-  if (!container) return;
-  window.AIO.loadQaAudits().then(function() {
-    if (typeof window._aioRenderAuditWidget === 'function') window._aioRenderAuditWidget();
-  }).catch(function() { container.textContent = '자가 진단은 검증 환경(QA 번들)에서만 제공됩니다 — CI 게이트 결과를 확인하세요.'; });
-};
-
-// 일반/개발자 mode 토글 핸들러
-window._aioAuditModeToggle = function(checked, el) {
-  try {
-    localStorage.setItem('aio_audit_mode', checked ? 'detailed' : 'simple');
-  } catch(_) {}
-  try { if (document.body) document.body.classList.toggle('aio-dev-mode', !!checked); } catch(_) {}
-  try {
-    // The panel (src/ui/components/pipeline-status.js) shows itself in developer mode and clears itself otherwise.
-    if (typeof window._aioRenderPublicReadiness === 'function') window._aioRenderPublicReadiness();
-  } catch(_) {}
-  // 즉시 재렌더
-  try { window._aioRefreshAuditWidget(); } catch(_) {}
-};
-
-// CSS keyframes 동적 주입 (sticky pulse 애니메이션)
-(function() {
-  try {
-    if (!document.getElementById('aio-audit-keyframes')) {
-      var st = document.createElement('style');
-      st.id = 'aio-audit-keyframes';
-      st.textContent = '@keyframes aioAuditPulse { 0%,100% { opacity:1; } 50% { opacity:0.65; } } ' +
-        // v49.83 #10: 데스크탑 ≥1600px wide-mode — 사이드바 audit 2열 grid
-        '@media (min-width: 1600px) { #aio-audit-widget-content { display:grid !important; grid-template-columns: 1fr 1fr; gap:4px 12px; } #aio-audit-widget-content [data-audit-key] { order: unset !important; } }';
-      document.head.appendChild(st);
-    }
-  } catch(_) {}
-})();
-// 상세 감사 모드에서만 자동 1회 + 5분마다 갱신. 일반 사용자 부팅에서는 전 페이지 DOM 감사를 실행하지 않는다.
-setTimeout(function() {
-  if (!(window.AIO && window.AIO.isDetailedAuditMode && window.AIO.isDetailedAuditMode())) return;
-  try { window._aioRefreshAuditWidget(); } catch(_e) {}
-  window._aioRegisterTimer('auditWidget', function() {
-    try { window._aioRefreshAuditWidget(); } catch(_e) {}
-  }, 5 * 60 * 1000);
-}, 3000);
-
-// AI routing is fixed to the published shared authority.
-// Data-source Worker overrides remain separate.
-window._aioExportKeys = function() {
-  try {
-    var r = window.AIO.exportApiKeys({ masked: false });
-    if (typeof showToast === 'function') showToast('키 백업 완료 — ' + r.exported + '개 다운로드');
-  } catch(e) {
-    if (typeof showToast === 'function') showToast('백업 실패: ' + (e && e.message));
-  }
-};
-
-window._aioImportKeysPrompt = function() {
-  // 파일 선택 후 JSON 파싱 + 복원
-  var input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.json,application/json';
-  input.onchange = function(e) {
-    var file = e.target.files && e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = async function(ev) {
-      try {
-        var r = await window.AIO.importApiKeys(ev.target.result);
-        if (r.ok) {
-          if (typeof showToast === 'function') showToast('키 복원 완료 — ' + r.imported + '개 (백업: ' + (r.source || 'unknown') + ')');
-          setTimeout(function(){ window.location.reload(); }, 1500); // 키 반영 위해 리로드
-        } else {
-          if (typeof showToast === 'function') showToast('복원 실패: ' + (r.error || 'unknown'));
-        }
-      } catch(err) {
-        if (typeof showToast === 'function') showToast('파일 파싱 실패: ' + (err && err.message));
-      }
-    };
-    reader.readAsText(file);
-  };
-  input.click();
-};
 
 
 // PIN 설정/해제 UI 핸들러
@@ -6346,97 +5793,6 @@ if (typeof document !== 'undefined') {
     }
   });
 }
-
-window._aioSetLiveData = function(sym, data, meta) {
-  data = data || {};
-  meta = meta || {};
-  var source = meta.source || data.source || data._source || 'unknown';
-  var price = _aioStrictFinite(data.price != null ? data.price : data.regularMarketPrice);
-  var pct = data.pct != null ? data.pct : data.regularMarketChangePercent;
-  if (!sym || price == null || price <= 0) return false;
-  var observedAt = data.observedAt || data.regularMarketTime || data.timestamp || data.lastUpdated || meta.observedAt || null;
-  if (typeof observedAt === 'number' && observedAt > 0 && observedAt < 1e12) observedAt = new Date(observedAt * 1000).toISOString();
-  var observedTs = (typeof _aioMetricTs === 'function') ? _aioMetricTs(observedAt) : null;
-  var fetchedAt = data.fetchedAt || meta.fetchedAt || null;
-  try {
-    if (window.AIO && typeof window.AIO.recordCrossSourceQuote === 'function') {
-      window.AIO.recordCrossSourceQuote(sym, source, price, pct, observedTs, {
-        previousClose: data.regularMarketPreviousClose || data.chartPreviousClose || meta.previousClose || null,
-        policyKey: meta.policyKey || data.policyKey || null,
-        reason: meta.reason || data.reason || null,
-        delayed: !!meta.delayed
-      });
-    }
-  } catch(_crossRecordSetLive) {}
-  var provenanceOpts = {
-    revision: data.revision || meta.revision || null,
-    observedAt: observedAt,
-    fetchedAt: fetchedAt,
-    marketState: data.marketState || data.marketSession || meta.marketState || null,
-    venue: data.venue || meta.venue || null,
-    regularMarketPreviousClose: data.regularMarketPreviousClose || data.chartPreviousClose || data.previousClose || meta.previousClose || null,
-    previousClose: data.previousClose || meta.previousClose || null,
-    changeBasis: data.changeBasis || data.valueBasis || meta.changeBasis || meta.valueBasis || 'unknown',
-    valueBasis: data.valueBasis || data.changeBasis || meta.valueBasis || meta.changeBasis || 'unknown',
-    policyKey: meta.policyKey || data.policyKey || null,
-    allowedUse: data.allowedUse != null ? data.allowedUse : meta.allowedUse != null ? meta.allowedUse : data.decisionUse != null ? data.decisionUse : meta.decisionUse
-  };
-  if (source.indexOf('live:') === 0 && !meta.bypassPriceStore && window.PriceStore && typeof window.PriceStore.set === 'function') {
-    return window.PriceStore.set(sym, price, pct, source, provenanceOpts);
-  }
-  var operationalQuoteSource = window.AIO && typeof window.AIO.isOperationalQuoteSource === 'function'
-    ? window.AIO.isOperationalQuoteSource(source)
-    : (source && source !== 'snapshot' && source.indexOf('fallback') === -1);
-  var policyKey = meta.policyKey || (source === 'snapshot' ? 'static_snapshot' : operationalQuoteSource ? 'quote' : 'static_snapshot');
-  // A non-PriceStore path still gets an observation timestamp when one was
-  // supplied, but never receives a fetch-time timestamp as a freshness grant.
-  var ts = observedTs != null ? observedTs : ((typeof _aioMetricTs === 'function') ? _aioMetricTs(meta.ts != null ? meta.ts : data.ts) : null);
-  var metric = (typeof makeMetric === 'function') ? makeMetric(price, source, ts, policyKey, { pct: pct, pctMissing: pct == null, reason: meta.reason || data.reason || null }) : null;
-  var sourceKind = (typeof _aioDecisionSourceKind === 'function') ? _aioDecisionSourceKind(source) : ((window.AIO_SOURCE_KIND || {}).UNAVAILABLE || 'UNAVAILABLE');
-  var metricFresh = metric && /^(live|delayed)$/i.test(String(metric.freshness || '')) && metric.timestampValid === true && metric.ageMs >= 0;
-  var explicitDecisionUse = _aioExplicitDecisionUse(provenanceOpts.allowedUse != null ? provenanceOpts.allowedUse : provenanceOpts.decisionUse);
-  var qualityReady = _aioDecisionQualityReady(metric);
-  var explicitBlocked = provenanceOpts.allowedUse === false || provenanceOpts.decisionUse === false
-    || /^(none|blocked|reference|reference-only)$/i.test(String(provenanceOpts.allowedUse || provenanceOpts.decisionUse || ''));
-  var allowedUse = metricFresh && qualityReady && explicitDecisionUse && !explicitBlocked
-    && (sourceKind === ((window.AIO_SOURCE_KIND || {}).LIVE || 'LIVE') || sourceKind === ((window.AIO_SOURCE_KIND || {}).DELAYED || 'DELAYED')) ? 'decision' : 'none';
-  if (metric) { metric.allowedUse = allowedUse; metric.decisionUse = allowedUse; metric.sourceKind = sourceKind; }
-  window._liveData = window._liveData || {};
-  window._liveData[sym] = Object.assign({}, window._liveData[sym] || {}, {
-    price: price,
-    pct: pct != null && isFinite(Number(pct)) ? Number(pct) : null,
-    source: source,
-    sourceKind: sourceKind,
-    ts: metric ? metric.ts : ts,
-    stale: metric ? (metric.stale || allowedUse !== 'decision') : true,
-    allowedUse: allowedUse,
-    decisionUse: allowedUse,
-    pctMissing: pct == null || !isFinite(Number(pct)),
-    metric: metric,
-    quality: metric,
-    observedAt: observedAt,
-    fetchedAt: fetchedAt,
-    marketState: provenanceOpts.marketState,
-    venue: provenanceOpts.venue,
-    regularMarketPreviousClose: provenanceOpts.regularMarketPreviousClose,
-    changeBasis: provenanceOpts.changeBasis,
-    valueBasis: provenanceOpts.valueBasis,
-    revision: provenanceOpts.revision,
-    // Symbol-scoped store: recording the currency lets consumers detect a real conflict.
-    currency: String(data.currency || meta.currency || '').trim().toUpperCase() || null
-  });
-  window._dataSource = window._dataSource || {};
-  window._dataSource[sym] = {
-    source: source, sourceKind: sourceKind, ts: metric ? metric.ts : ts, allowedUse: allowedUse, decisionUse: allowedUse, pctMissing: pct == null || !isFinite(Number(pct)), policyKey: policyKey, metric: metric,
-    reason: meta.reason || null, observedAt: observedAt, fetchedAt: fetchedAt,
-    marketState: provenanceOpts.marketState, venue: provenanceOpts.venue,
-    changeBasis: provenanceOpts.changeBasis, valueBasis: provenanceOpts.valueBasis, revision: provenanceOpts.revision
-  };
-  if (window.AIO && typeof window.AIO.annotateLiveDataSinks === 'function') {
-    window.AIO.annotateLiveDataSinks(document, { symbol: sym, force: true });
-  }
-  return true;
-};
 
 // ═══════════════════════════════════════════════════════════════════
 // APP_VERSION — 버전 단일 진실 원천 (이 값만 바꾸면 title + 배지 자동 반영)
@@ -6820,7 +6176,6 @@ const DATA_SNAPSHOT = {
   _telegramDigestUpdated: null,
   _telegramDigestWindow: null,
   _narrativeUpdated: null,
-  _staticDates: {},
   _isFallback: true,
   _manualReference: AIO_MANUAL_REFERENCE,
   _fieldTs: {
@@ -7080,14 +6435,6 @@ window.AIO.applyProducedReferences = function(input) {
   if (typeof applyDataSnapshot === 'function') { try { applyDataSnapshot(); } catch (_) {} }
   return audit;
 };
-// '기한 지남' hover/attributes for a manual value (no provider names; dates only).
-function _aioManualReferenceTitle(item) {
-  if (!item) return '';
-  var md = function(iso) { return iso ? Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10)) : '—'; };
-  if (item.status === 'superseded') return '자동 확인 ' + md(item.producedAsOf);
-  if (item.held) return '기한 지남, 마지막 확인 ' + md(item.asOf) + ', 기한 ' + md(item.expiresAt) + ' 이후 새 공표 확인 필요';
-  return '기준 ' + md(item.asOf) + ', 기한 ' + md(item.expiresAt);
-}
 try { window.AIO.applyManualReferenceState(); } catch (e) { if (typeof _aioLog === 'function') _aioLog('warn', 'reference', 'manual reference state: ' + (e && e.message || e)); }
 
 // 미국채 만기별 금리를 한 경로에서만 해석한다. 과거 일부 화면이
@@ -7124,16 +6471,6 @@ window.AIO.getUsTreasuryCurveEvidence = function() {
     treasury: snap._serverTreasury || window._serverDataMeta?.treasury || null,
     asOf: asOf
   });
-};
-
-const _snap = {
-  num(v, fallback) { const n = Number(v); return isNaN(n) ? (fallback ?? 0) : n; },
-  valid(v) { return v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)); },
-  comma(n) { return _snap.valid(n) ? Number(n).toLocaleString('en-US') : '—'; },
-  krw()    { return _snap.valid(DATA_SNAPSHOT.krwRound) ? Number(DATA_SNAPSHOT.krwRound).toLocaleString() : '—'; },
-  pct(n)   { if (!_snap.valid(n)) return '—'; const v = Number(n); return (v > 0 ? '+' : '') + v.toFixed(2) + '%'; },
-  fixed(n, d) { return _snap.valid(n) ? Number(n).toFixed(d ?? 2) : '—'; },
-  localeFull(n, d) { return _snap.valid(n) ? Number(n).toLocaleString('en-US',{minimumFractionDigits:d??2,maximumFractionDigits:d??2}) : '—'; },
 };
 
 // ═══════════════════════════════════════════════════════════════════
@@ -7237,9 +6574,7 @@ const NARRATIVE_ENGINE = (function() {
 })();
 
 // ═══════════════════════════════════════════════════════════════════
-// applyDataSnapshot — DATA_SNAPSHOT → HTML 자동 매핑
-// data-snap="키" 속성이 있는 모든 요소에 값을 주입합니다.
-//  모든 값 접근에 방어적 코딩 적용 — undefined/NaN 시 fallback 사용
+// applyDataSnapshot — DATA_SNAPSHOT → _liveData fallback seed + snapshot-age warning + home VIX repaint
 // ═══════════════════════════════════════════════════════════════════
 // v52.40 (P655/EF-02d): 50SMA readout 문장 + 막대 폭의 단일 소스 — 이전엔 이 로직이 js/aio-ui.js의
 // 레거시 breadth 바 writer 안에만 있었고(v57.60 퇴역), 그 함수는 breadth 페이지 init에서 `if (typeof Chart === 'undefined') return;`
@@ -7273,142 +6608,6 @@ function applyDataSnapshot() {
   try {
     const S = DATA_SNAPSHOT;
     if (!S) { if (typeof _aioLog === 'function') _aioLog('error', 'data', 'DATA_SNAPSHOT not defined'); else console.warn('[AIO] DATA_SNAPSHOT not defined'); return; }
-    var currentBreadth = window.AIO && typeof window.AIO.getCurrentBreadthEvidence === 'function' ? window.AIO.getCurrentBreadthEvidence() : { available:false };
-    function unit(v, digits, suffix, prefix) { return _snap.valid(v) ? (prefix || '') + Number(v).toFixed(digits) + (suffix || '') : '—'; }
-    function signed(v, digits, suffix) { return _snap.valid(v) ? (Number(v) > 0 ? '+' : '') + Number(v).toFixed(digits) + (suffix || '') : '—'; }
-    // A manual reference past its window reads '기한 지남' (never its old value as current); a manual value
-    // still in its window carries its decision date beside the direction.
-    var _refState = S._manualReferenceState || {};
-    function refHeld(id, value) { return !!(_refState[id] && _refState[id].held) && !_snap.valid(value); }
-    var _bokRef = _refState.bokPolicy || null;
-    var _bokBasis = _bokRef && (_bokRef.status === 'superseded' ? _bokRef.producedAsOf : _bokRef.asOf);
-    var _fedRange = window.AIO && typeof window.AIO.getFedPolicyRange === 'function' ? window.AIO.getFedPolicyRange() : null;
-    const map = {
-      'wti':           unit(S.wti, 2, '', '$'),
-      'brent':         unit(S.brent, 2, '', '$'),
-      'krw':           _snap.valid(S.krwRound) ? Number(S.krwRound).toLocaleString() : '—',
-      'krw-full':      _snap.localeFull(S.krw),
-      'fomc':          S.fomc || '—',
-      'ecb-rate':      unit(S.ecbRate, 2, '%'),
-      'ecb-status':    S.ecbStatus || '—',
-      'kospi':         _snap.localeFull(S.kospi),
-      'kospi-prev':    _snap.localeFull(S.kospiPrev),
-      'kospi-pct':     _snap.pct(S.kospiPct),
-      'kosdaq':        _snap.localeFull(S.kosdaq),
-      'kosdaq-prev':   _snap.localeFull(S.kosdaqPrev),
-      'kosdaq-pct':    _snap.pct(S.kosdaqPct),
-      'move':          '—', // current ^MOVE observation required
-      'kr-unemploy':   '—', // current official observation is not wired; do not promote an undated seed
-      'fed-rate':      S.fedRate || '—',
-      'fed-target':    typeof S.fedTargetLower === 'number' && typeof S.fedTargetUpper === 'number' ? S.fedTargetLower.toFixed(2) + '–' + S.fedTargetUpper.toFixed(2) + '%' : (_fedRange && _fedRange.range ? _fedRange.range.replace('-', '–') : _fedRange && _fedRange.held ? '기한 지남' : '—'), // FOMC target: FRED DFEDTARL/U, else the producer range, else the manual reference within its window
-      'cpi':           unit(S.cpi, 1, '%'),
-      // 한국 매크로 data-snap 매핑
-      'bok-rate':      refHeld('bokPolicy', S.bokRate) ? '기한 지남' : unit(S.bokRate, 2, '%'),
-      'bok-status':    S.bokStatus ? S.bokStatus + (_bokBasis ? ' (' + Number(_bokBasis.slice(5, 7)) + '/' + Number(_bokBasis.slice(8, 10)) + ' 결정)' : '') : '—',
-      'bok-next':      S.bokNext || '—',
-      'kr-bond-10y':   '—', // current official observation required
-      'kr-cpi':        unit(S.krCpi, 1, '%'),
-      // Macro 페이지 소비·고용·주택 카드 매핑 누락 수정 (A-3)
-      'retail-sales':  signed(S.retailSales, 1, '%'),
-      'wage-growth':   unit(S.usWageGrowth, 1, '%'),
-      'cons-conf':     '—', // current official consumer-confidence observation not wired
-      'housing':       unit(S.housingStarts, 2, 'M'),
-      // 전수 조사 결과 누락 지표 일괄 추가 (Agent P1-03/04/16/18 대응)
-      // 볼라틸리티·꼬리위험
-      'vix':           _snap.fixed(S.vix, 2),
-      'vix-pct':       _snap.pct(S.vixPct),
-      'vvix':          _snap.fixed(S.vvix, 2),
-      'vvix-pct':      _snap.pct(S.vvixChg),
-      'skew':          '—', // current ^SKEW observation required
-      'skew-pct':      _snap.pct(S.skewChg),
-      // HY 스프레드 HTML 하드코딩(289bp)이 DATA_SNAPSHOT.hySpread(275bp)와
-      // applyDataSnapshot()에 배선이 없어 서로 다른 값으로 독립 표류하던 문제 — 매핑 추가.
-      'hy-spread':     _snap.fixed(S.hySpread, 0) + ' bps',
-      // 금리 (폴백값용 — data-live-price 실시간이 우선)
-      'tnx':           unit(S.tnx, 2, '%'),
-      'tnx-2y':        '—', // individual 2Y requires DGS2/live observation; never infer from a spread
-      'tyx':           unit(S.tyx, 2, '%'),
-      'irx':           unit(S.irx, 2, '%'),
-      'fvx':           unit(S.fvx, 2, '%'),
-      // 환율·지수 (실시간 우선, data-snap은 폴백)
-      'dxy':           _snap.fixed(S.dxy, 2),
-      'dxy-pct':       _snap.pct(S.dxyPct),
-      'spx':           _snap.localeFull(S.spx),
-      'spx-pct':       _snap.pct(S.spxPct),
-      'nasdaq':        _snap.localeFull(S.nasdaq),
-      'nasdaq-pct':    _snap.pct(S.nasdaqPct),
-      'dow':           _snap.localeFull(S.dow),
-      'dow-pct':       _snap.pct(S.dowPct),
-      'rut':           _snap.localeFull(S.rut),
-      'rut-pct':       _snap.pct(S.rutPct),
-      // 원자재·암호화폐
-      'gold':          unit(S.gold, 2, '', '$'),
-      'silver':        unit(S.silver, 2, '', '$'),
-      'btc':           unit(S.btc, 2, '', '$'),
-      'eth':           unit(S.eth, 2, '', '$'),
-      // Breadth (Agent P1-04 — 36px 대형 숫자 동기화)
-      'breadth-5sma':  currentBreadth.available ? _snap.fixed(currentBreadth.sma5, 0) + '%' : '—',
-      'breadth-20sma': currentBreadth.available ? _snap.fixed(currentBreadth.sma20, 0) + '%' : '—',
-      'breadth-50sma': currentBreadth.available ? _snap.fixed(currentBreadth.sma50, 0) + '%' : '—',
-      // breadth-200sma 매핑 제거 (시장 폭은 5/20/50일선만)
-      'kr-export-reference': (_refState.krExports && _refState.krExports.held && !(S.krExportReference && S.krExportReference.status === 'verified')) ? (_refState.krExports.status === 'unverified' ? '발표 대기' : '갱신 기한 지남')
-        : (S.krExportReference && S.krExportReference.status !== 'stale-reference' && isFinite(Number(S.krExportReference.exportsBillionUsd)))
-        // v58.74 (text audit #23): Korean units and words; a same-period comparison this large is mostly the calendar (holidays,
-        // working days), so it says so instead of reading as demand.
-        ? '수출(' + String(S.krExportReference.periodLabel || '공식 잠정치').replace(/^\d{4}-(\d{2})-(\d{2})~(\d{2})$/, function (m, mo, d1, d2) { return Number(mo) + '/' + Number(d1) + '~' + Number(d2); }) + ' 잠정) ' + Math.round(Number(S.krExportReference.exportsBillionUsd) * 10).toLocaleString('ko-KR') + '억 달러, 전년 같은 기간 대비 ' + (Number(S.krExportReference.exportsYoyPct) > 0 ? '+' : '') + Number(S.krExportReference.exportsYoyPct).toFixed(1) + '%' + (Math.abs(Number(S.krExportReference.exportsYoyPct)) >= 30 ? '(같은 날짜 구간 비교라 명절·조업일수 차이가 크게 섞일 수 있습니다)' : '')
-        : '발표 대기',
-      // kr-macro 페이지 세부 지표 data-snap 바인딩 (텍스트-B)
-      'kr-cpi-yoy':    signed(S.krCpi, 1, '%'),
-      // v58.74 (text audit #24): the KR CPI block reads its own number against the 2% target instead of a fixed caveat.
-      'kr-cpi-read':   !_snap.valid(S.krCpi) ? '공식 물가 발표 전이라 목표 대비 위치는 보류합니다.'
-        : (Math.abs(Number(S.krCpi) - 2) < 0.05 ? '물가가 한국은행 목표 2%와 같은 수준입니다.' : '물가가 한국은행 목표 2%보다 ' + Math.abs(Number(S.krCpi) - 2).toFixed(1) + '%p ' + (Number(S.krCpi) > 2 ? '높습니다.' : '낮습니다.')),
-      'gex-current':      signed(S.gexCurrent, 1, 'B'),
-      // US 매크로 인플레·고용: runtime producer가 채운 값만 표시한다.
-      'cpi':           unit(S.cpi, 1, '%'),
-      'cpi-yoy':       unit(S.cpi, 1, '%'),
-      'core-cpi-yoy':  unit(S.coreCpi, 1, '%'),
-      'pce-yoy':       unit(S.pce, 1, '%'),
-      'core-pce-yoy':  unit(S.corePce, 1, '%'),
-      'nfp':           signed(S.nfp, 0, 'K'),
-    };
-    // per-key try-catch — 개별 키 실패가 다른 키 렌더를 막지 않음
-    var _snapApplied = 0, _snapFailed = 0;
-    document.querySelectorAll('[data-snap]').forEach(function(el) {
-      var key = el.getAttribute('data-snap');
-      if (!key) return;
-    if (el.closest && (el.closest('#kr-integrated-macro') ? /^(fed-target|kr-cpi|cpi)$/.test(key) : (el.closest('#page-macro[data-aio-architecture-renderer="native"]') || el.closest('#page-fxbond[data-aio-architecture-renderer="native"]') || el.closest('#page-breadth[data-aio-architecture-renderer="native"]')))) return; // 한국 거시 fold is shell-written except its native Korea/US table (same split as _aioIsNativeMacroElement)
-      try {
-        var val = map[key];
-        if (val !== undefined) { el.textContent = String(val); _snapApplied++; }
-      } catch (snapKeyErr) {
-        _snapFailed++;
-        if (typeof _aioLog === 'function') _aioLog('warn', 'snap', 'key=' + key + ' apply failed: ' + (snapKeyErr && snapKeyErr.message));
-      }
-    });
-    if (_snapFailed > 0 && typeof _aioLog === 'function') _aioLog('warn', 'snap', 'applyDataSnapshot: ' + _snapFailed + ' key(s) failed / ' + _snapApplied + ' applied');
-    // The reference date and window of a manual value sit in its hover; the reference state is on the element.
-    [['bok-rate', 'bokPolicy'], ['bok-status', 'bokPolicy']].forEach(function(pair) {
-      var item = _refState[pair[1]];
-      if (!item) return;
-      document.querySelectorAll('[data-snap="' + pair[0] + '"]').forEach(function(el) {
-        el.title = _aioManualReferenceTitle(item);
-        el.setAttribute('data-reference-state', item.status);
-      });
-    });
-    // P1583 (AGENTS: hide widgets whose source does not exist): a marked widget appears once any of its values arrives.
-    document.querySelectorAll('[data-aio-hide-when-empty]').forEach(function(box) { box.hidden = !Array.prototype.some.call(box.querySelectorAll('[data-snap]'), function(el) { return !/^(—|-|.*미수신)$/.test(String(el.textContent || '').trim()); }); });
-
-    // The breadth-*sma freshness/bar/label/big writers and the rm-skew-val status (with its unlistened aio:regime-change event) left with their absent DOM.
-
-    // data-snap-date 표준화 — 모든 스냅샷 배지에 경과일 자동 표시 (Agent 권장 아키텍처)
-    // 사용: <span data-snap-date="briefing-archive">2026-04-15</span>
-    //       <span id="briefing-stale-days">...</span>  ← 동일 항목의 경과일만 갱신
-    try {
-          if (typeof window._aioRenderSnapshotDateBindings === 'function') window._aioRenderSnapshotDateBindings();
-        } catch(sdErr) { _aioLog('warn', 'snap-date', '처리 실패: ' + sdErr.message); }
-
-    // The fx-note-* writer left with its absent FX cards.
-
     // 스냅샷 데이터를 _liveData에도 seed (아직 실시간 미연결 심볼용)
     // _dataSource를 'snapshot'으로 표기하여 실시간 구분
     // 독립 try-catch — _liveData seed 실패가 staleness 체크를 막지 않음
@@ -9773,68 +8972,6 @@ if (typeof window !== 'undefined' && !window._aioPopstateRegistered) {
   if (window.AIO && window.AIO.state) window.AIO.state._aioPopstateRegistered = true;
 }
 
-
-// NVDA/AAPL/MSFT/TSLA만 value가 가짜 평가금액(₩13.7M 등)으로 남아있어 실제 포트폴리오
-// 미등록 신규 방문자에게도 "보유 중"인 것처럼 표시되던 문제 — 나머지 16종목과 동일하게 '—'로 정정
-// (이 테이블은 애초에 실제 사용자 포트폴리오와 연동되지 않음 — portfolio 페이지의 정상 빈 상태와 대조됨).
-const tickerData = {
-  NVDA:{name:'NVIDIA Corporation', value:'—', action:'watch'},
-  AAPL:{name:'Apple Inc.', value:'—', action:'hold'},
-  MSFT:{name:'Microsoft Corp.', value:'—', action:'buy'},
-  TSLA:{name:'Tesla Inc.', value:'—', action:'cut'},
-  AMD:{name:'Advanced Micro Devices', value:'—', action:'hold'},
-  AVGO:{name:'Broadcom Inc.', value:'—', action:'buy'},
-  TSM:{name:'TSMC', value:'—', action:'hold'},
-  INTC:{name:'Intel Corp.', value:'—', action:'cut'},
-  GOOGL:{name:'Alphabet Inc.', value:'—', action:'buy'},
-  META:{name:'Meta Platforms', value:'—', action:'buy'},
-  AMZN:{name:'Amazon.com Inc.', value:'—', action:'hold'},
-  PLTR:{name:'Palantir Technologies', value:'—', action:'buy'},
-  ARM:{name:'ARM Holdings', value:'—', action:'buy'},
-  COIN:{name:'Coinbase Global', value:'—', action:'watch'},
-  CEG:{name:'Constellation Energy', value:'—', action:'buy'},
-  CRWD:{name:'CrowdStrike Holdings', value:'—', action:'buy'},
-  PANW:{name:'Palo Alto Networks', value:'—', action:'buy'},
-  MU:{name:'Micron Technology', value:'—', action:'watch'},
-  IONQ:{name:'IonQ Inc.', value:'—', action:'watch'},
-  RKLB:{name:'Rocket Lab USA', value:'—', action:'watch'},
-};
-
-// v59.70 (wave2-f S23): tickerDirectSearchFromInput left with #ticker-direct-search; the 종목 search is the command
-// search's 종목 scope (src/ui/navigation/command-search.js), which checks a typed symbol with _aioAcceptSymbol.
-function showTicker(tkr) {
-  // Capture origin before showPage updates the legacy prevPage projection.
-  // Entity switches within ticker retain that origin; the native renderer owns navigation.
-  _aioRecordTickerOrigin();
-  var _rawTicker = tkr; tkr = typeof window._aioNormalizeTickerInput === 'function' ? window._aioNormalizeTickerInput(tkr) : String(tkr || '').trim().toUpperCase(); // 005930/삼성전자 → 005930.KS
-  if (!/^[A-Z0-9.\-]{1,12}$/.test(tkr)) {
-    if (typeof window._aioTickerSearchMiss === 'function') window._aioTickerSearchMiss(_rawTicker); else if (typeof showToast === 'function') showToast('올바른 티커를 입력하세요.'); // Persistent message + candidates
-    return;
-  }
-  window._aioTickerSelectionEpoch = (window._aioTickerSelectionEpoch || 0) + 1;
-  // The entry-quality form reset (#eq-price/#eq-ema20/#eq-rsi, #entry-quality-result) left with its absent DOM.
-  // The company the 요약 screen has loaded (the router skips a reload of it); _currentTickerId below is the AI-context
-  // entity, which 재무 공시 also sets, so the two can differ.
-  if (window.AIO && window.AIO.state) window.AIO.state._currentTickerSym = tkr;
-  // 채팅 컨텍스트가 활성 종목 라이브 가격을 자동 주입하도록 전역 마커
-  // CHAT_CONTEXTS['ticker'].system() / CHAT_CONTEXTS.fundamental.system()이 읽음
-  window._currentTickerId = tkr;
-  window._currentTickerName = (tickerData[tkr] && tickerData[tkr].name) || (typeof window._aioTickerDisplayName === 'function' && window._aioTickerDisplayName(tkr)) || tkr;
-  try { document.dispatchEvent(new CustomEvent('aio:entityChanged', { detail: { id: tkr, source: 'ticker-selection' } })); } catch (_) {}
-  // P1449 (검토판 9): the three 종목-screen search boxes must move with the selection. A previous
-  // typed query ("ZZZZ") that failed to resolve survived the entity switch, so the next visit of
-  // the same screen silently reported the old subject. Sync: the selected symbol rules the box.
-  ['#ticker-direct-search'].forEach(function(selector) {
-    try {
-      var input = document.querySelector(selector);
-      if (input && input.value !== tkr) input.value = tkr;
-    } catch (_) {}
-  });
-
-  showPage('ticker', null);
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  try { document.dispatchEvent(new CustomEvent('aio:tickerViewReset', { detail: { id: tkr } })); } catch (_) {}
-}
 
 // v59.88 (ADR-0003 S6): the portfolio statistics (_statMean, _calcPortfolioVaR, Sharpe, MDD, correlation) are
 // src/domain/portfolio/return-stats.js, installed on window by src/app/legacy-screen-bridges.js.

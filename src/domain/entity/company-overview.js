@@ -79,11 +79,11 @@ const pct = (value) => `${Number(value).toFixed(1)}%`;
 /**
  * The few figures that answer "does it make money", each a number with a fixed state word and the period it covers.
  * US listings read the SEC record (the latest four filed quarters when they end after the fiscal year, else the fiscal
- * year), Korean listings the DART annual accounts, and either falls back to the company story's own dated earnings when
+ * year), and falls back to the company story's own dated earnings when
  * no filing figure is loaded. `financial` (banks, insurers) leaves out free cash flow and net cash, which do not read for
  * them. Returns { rows, basis, source } — rows empty when nothing is known.
  */
-export function moneyGlance({ symbol, fundamentals = null, quarters = [], marginCash = null, kr = null, story = null, financial = false } = {}) {
+export function moneyGlance({ symbol, fundamentals = null, quarters = [], marginCash = null, story = null, financial = false } = {}) {
   const id = String(symbol || '').toUpperCase();
   const rows = [];
   const own = fundamentals && String(fundamentals.symbol || id).toUpperCase() === id ? fundamentals : null;
@@ -112,16 +112,6 @@ export function moneyGlance({ symbol, fundamentals = null, quarters = [], margin
     }
   }
   if (rows.length) return { rows, source: 'sec', basis: useTtm ? through : fyLabel ? `${fyLabel} 회계연도` : '' };
-  // Korean listings: the DART annual accounts (kr-fundamentals.json), the filing's own KRW figures.
-  if (kr?.points?.length) {
-    for (const point of kr.points) {
-      const value = readNumber(point.value);
-      if (point.id === 'growth' && value != null) rows.push({ id: 'growth', title: '매출 성장', state: growthState(value), tone: growthTone(value), value: signedText(value, 1, '%'), lines: [['period', point.text]] });
-      else if (point.id === 'margin' && value != null) rows.push({ id: 'margin', title: '영업이익률', state: profitState(value), tone: profitTone(value), value: pct(value), lines: [['period', point.text]] });
-      else if (point.id === 'debt' && value != null) rows.push({ id: 'debt', title: '부채비율', state: value <= 100 ? '자본 이하' : '자본 초과', tone: 'neutral', value: `${value.toFixed(0)}%`, lines: [['period', point.text]] });
-    }
-    if (rows.length) return { rows, source: 'dart', basis: kr.basisLines?.[0] || '' };
-  }
   // The company story's own earnings (a dated company report, named as such).
   const e = story?.earnings || null;
   if (e) {

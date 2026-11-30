@@ -30,7 +30,7 @@ async function runNew(load, sc) {
     }
     case 'plan': call = () => quotes.planQuoteGroups(...sc.args); break;
     case 'krDynamic': call = () => quotes.fetchKrDynamicData(root); break;
-    case 'quotes': call = () => quotes.fetchLiveQuotesOnce(sc.args[0], sc.args[1], root); break;
+    case 'quotes': call = () => quotes.fetchLiveQuotesOnce(sc.args[0], sc.args[1], root, root.applyLiveQuotes); break;
     case 'schedule': call = () => cross.scheduleQuoteCrossSourceValidation(sc.args[0], sc.args[1], root); break;
     case 'cross': call = () => cross.validateQuoteCrossSources(sc.args[0], sc.args[1], root); break;
     case 'normalize': call = () => sc.args[0].map((input) => { const copy = input && typeof input === 'object' ? { ...input } : input; const out = atomic.normalizeAtomicQuote(copy, sc.args[1]); return { out, input: copy }; }); break;

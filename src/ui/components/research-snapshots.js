@@ -15,7 +15,7 @@ export function ensureResearchSnapshots({ documentRef: doc, root, host, kind, co
   if (open) title.className = 'co-section__title';
   const note = doc.createElement('textarea'); note.rows = 2; note.maxLength = 2000;
   note.setAttribute('aria-label', kind === 'briefing' ? '브리핑 저장 메모' : '종목 근거 메모');
-  note.placeholder = '다음에 확인할 내용 (선택)';
+  note.placeholder = '다음에 확인할 내용';
   const save = doc.createElement('button'); save.type = 'button'; save.textContent = '현재 근거 저장';
   const status = doc.createElement('div'); status.setAttribute('role', 'status');
   const undo = doc.createElement('button'); undo.type = 'button'; undo.hidden = true; undo.textContent = '방금 삭제 되돌리기';

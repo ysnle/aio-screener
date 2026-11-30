@@ -4,7 +4,10 @@ import { basename, join } from 'node:path';
 const GENERATED_CONTEXT = new Set(['CURRENT-STATE.md', 'CONTEXT-CATALOG.json']);
 const PREFLIGHT_CONTEXT = new Set(['CURRENT-STATE.md']);
 const LEDGER_CONTEXT = new Set(['RULES.md', 'BUG-POSTMORTEM.md', 'QA-CHECKLIST.md', 'KNOWLEDGE-BASE.md']);
-const TARGETED_CONTEXT = new Set(['CLAUDE.md', 'CODE-MAP.md', 'QA-PIPELINE-ARCHITECTURE.md', 'WORKFLOW-GOVERNANCE.md', 'INDEX.md', 'OPERATOR-RUNBOOK.md', 'OWNER-DECISIONS.md']);
+const TARGETED_CONTEXT = new Set(['CODE-MAP.md', 'QA-PIPELINE-ARCHITECTURE.md', 'OPERATOR-RUNBOOK.md', 'OWNER-DECISIONS.md']);
+// v60.75: live documents without frontmatter that code, gates or hooks read. Anything not named in a set falls back
+// to historical-snapshot, which is how PRODUCT.md and these were mis-classed as history before.
+const REFERENCE_CONTEXT = new Set(['PRODUCT.md', 'ROADMAP.md', 'DESIGN-TOKENS.md', 'STATE-MACHINES.md', 'RETRO-LOG.md']);
 
 export const readUtf8 = (root, path) => readFileSync(join(root, path), 'utf8');
 const lineCount = (text) => text.split(/\r?\n/).length - (text.endsWith('\n') ? 1 : 0);
@@ -32,6 +35,7 @@ function contextKind(file) {
   if (PREFLIGHT_CONTEXT.has(file)) return 'preflight';
   if (LEDGER_CONTEXT.has(file)) return 'ledger';
   if (TARGETED_CONTEXT.has(file)) return 'targeted-map';
+  if (REFERENCE_CONTEXT.has(file)) return 'reference';
   if (file.endsWith('.json')) return 'machine-contract';
   if (/^RESEARCH-INTEGRATION-/.test(file)) return 'research-record';
   if (/^(AIO-CURRENT|SCREENER-|MARKET-PRINCIPLES-ATLAS)/.test(file)) return 'current-handoff';
@@ -40,7 +44,7 @@ function contextKind(file) {
 
 function readPolicy(kind) {
   if (kind === 'preflight') return 'required';
-  if (['ledger', 'targeted-map', 'machine-contract', 'research-record', 'current-handoff'].includes(kind)) return 'targeted';
+  if (['ledger', 'targeted-map', 'reference', 'machine-contract', 'research-record', 'current-handoff'].includes(kind)) return 'targeted';
   if (kind === 'generated') return 'generated';
   return 'explicit-only';
 }
@@ -216,7 +220,7 @@ ${codeRows}
 
 ## Workspace
 
-- Context documents: ${state.workspace.contextDocuments}; preflight reads current state once; governance and INDEX are targeted references.
+- Context documents: ${state.workspace.contextDocuments}; preflight reads current state once; the AGENTS.md routing table names the rest.
 - Skills: ${state.workspace.skills}; command wrappers: ${state.workspace.commandWrappers}; agent profiles: ${state.workspace.agentProfiles}.
 - Workflows: ${state.workspace.workflows}; CI scripts: ${state.workspace.ciScripts}.
 - Ledgers: latest rule R${state.workspace.latestRule}; latest postmortem P${state.workspace.latestPostmortem}; open QA ${q.uniqueOpenIds} unique IDs (${q.openItems} rows, ${q.supersededOpenIds} explicitly superseded).
@@ -237,7 +241,7 @@ ${codeRows}
 
 ## Read Policy
 
-1. Read this file once at task start; consult \`WORKFLOW-GOVERNANCE.md\` and \`INDEX.md\` when relevant, and reuse unchanged context.
+1. Read this file once at task start; the routing table in \`AGENTS.md\` names what each task reads next. Reuse unchanged context.
 2. Search \`RULES.md\`, \`BUG-POSTMORTEM.md\`, \`QA-CHECKLIST.md\`, and \`KNOWLEDGE-BASE.md\` for matching IDs/terms; do not load the full ledgers by default.
 3. Use \`CONTEXT-CATALOG.json\` to locate current handoffs and historical snapshots.
 4. Re-run \`node scripts/ci-workspace-contract-check.mjs\` whenever docs, skills, agents, hooks, or workflows change.

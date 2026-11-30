@@ -25,7 +25,7 @@ try {
       response.writeHead(503).end('document unavailable');
       return;
     }
-    if (documentDown && url.pathname === '/src/app/bootstrap.js') {
+    if (documentDown && ['/src/ui/actions/entry.js', '/src/app/bootstrap.js'].includes(url.pathname)) {
       unboundBootstrapRequests++;
       response.writeHead(200, { 'Content-Type': 'text/javascript' }).end('throw new Error("wrong boot generation");');
       return;
@@ -94,7 +94,7 @@ try {
       const partialOutage = await page.reload({ waitUntil: 'domcontentloaded' });
       assert.equal(partialOutage.status(), 200, 'P2602 serve the validated cached release in a partial origin outage');
       await waitForMacro();
-      assert.equal(unboundBootstrapRequests, 0, 'P2602 cached HTML must load its cached bootstrap even when the origin serves another generation');
+      assert.equal(unboundBootstrapRequests, 0, 'P2602 cached HTML must load its cached module entries even when the origin serves another generation');
       assert.deepEqual(errors, [], 'P2602 a partial outage must not execute another shell generation');
       documentDown = false;
       await context.setOffline(true);

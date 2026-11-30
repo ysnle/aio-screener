@@ -208,7 +208,8 @@ const groups=planQuoteGroups(['NVDA','NVDA','BRK-B','<bad>'],['^GSPC','KRW=X']);
 check(groups.flat().join(',')==='NVDA,BRK-B,^GSPC,KRW=X' && groups.every(group=>group.length<=5), 'request-owned quote scope deduplicates and validates symbols without hidden catalogue fanout');
 check(!/function _aioVixPercentile\(|function vixRegime\(/.test(source), 'v59.42 the uncalled legacy VIX percentile and regime helpers are deleted (P1753: no fabricated VIX distribution can return through them)');
 check(!/function vixToPercentile\(/.test(source), 'P1753 the retired vixToPercentile compatibility wrapper stays gone');
-check(!source.includes('(82.5 -') && !/goldWeeklyPct\s*=/.test(section(source, 'function applyLiveQuotes(', 'function updateScreenerFromLiveData(')), 'quote application cannot invent HY spread or turn daily gold return into weekly return');
+const priceStoreSource = readFileSync(new URL('../src/data/price-store.js', import.meta.url), 'utf8'); // the quote batch writer
+check(!source.includes('(82.5 -') && !priceStoreSource.includes('(82.5 -') && !/goldWeeklyPct\s*=/.test(section(priceStoreSource, 'export function writeQuoteBatch(', 'export function updateScreenerFromLiveData(')), 'quote application cannot invent HY spread or turn daily gold return into weekly return');
 // The browser BOK ECOS and KOSIS fetchers are retired, so the client sends no Worker /relay request and keeps no relay helper.
 check(typeof h.root._aioRelayUrl === 'undefined' && typeof h.root._aioRelayFetch === 'undefined' && !/\/relay\b/.test(transport)
   && !/fetchBokEcos|fetchKosisStat|fetchAllBokData|fetchAllKosisData|_bokData|_kosisData/.test(source), 'v60.38 the client has no /relay helper and no BOK or KOSIS fetcher');

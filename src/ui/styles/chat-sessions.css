@@ -30,7 +30,6 @@
 #ai-panel .ai-ph { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "title profile controls close" "route profile controls close"; column-gap: 6px; row-gap: 2px; align-items: center; }
 #ai-panel .ai-ph > .ai-profile-btn { grid-area: profile; }
 #ai-panel .ai-ph-title { grid-area: title; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#ai-panel .ai-ph-ctx { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
 /* First-users run 4: the shared AI route state, shown when the panel opens. */
 #ai-panel .ai-ph-route { grid-area: route; min-width: 0; margin: 0; font-size: 12px; line-height: 1.4; color: var(--color-text-secondary); }
 #ai-panel .ai-ph-route:empty { display: none; }

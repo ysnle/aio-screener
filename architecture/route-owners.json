@@ -83,7 +83,7 @@
       "legacyWriterEvidence": [
         "v57.50 I16: the retired-score cards (#home-trading-grid: #home-trading-signal, #home-quality-*, #home-market-regime) and #home-risk-regime-badge left index.html; v57.77 deleted the remaining refreshHomeDashboard badge writer and its unused locals, so js/aio-data.js refreshHomeDashboard now writes only the VIX card (v59.51 (content audit): the action items and _aioRefreshActionPlan were retired), scheduled once per home pageShown by 'data-page-activation'",
         "P1010 DELETE-LEDGER: _aioRenderHomeHero, its callers/export, and legacy Fear & Greed score/label writers removed",
-        "SHARED (v60.74, read): js/aio-data.js applyLiveQuotes still paints the home [data-live-price] quote cells; js/aio-ui.js writes #llm-quota (dev mode only)"
+        "SHARED (v60.75, read): src/ui/components/live-quote-sinks.js (the classic shell's quote cells, called from src/app/data-engine-globals.js applyLiveQuotes) paints the home [data-live-price] quote cells; js/aio-ui.js writes #llm-quota (dev mode only)"
       ],
       "p787Boundary": "analysis.js owns the four home score/decision summary sinks from trading-score.v3/signal-presentation.v1. Quality meter, Fear & Greed, market regime, factor detail, chart, and narrative remain legacy secondary boundaries.",
       "p820Boundary": "P1010: analysis.js owns both home Fear & Greed score and label from the same normalized sentiment slice; legacy writers are removed.",
@@ -107,7 +107,6 @@
       ],
       "nativeSecondarySurface": [
         "#page-signal #regime-counts",
-        "#page-signal #regime-counter",
         "#page-signal #regime-conflicts",
         "#page-signal #regime-raw",
         "#page-signal #regime-board-kr",
@@ -257,7 +256,7 @@
       "contestedIds": [],
       "legacyWriterEvidence": [
         "js/aio-data.js: shared live quote passes fence native fxbond elements (other-currency cells)",
-        "SHARED (v60.74, read): js/aio-data.js applyLiveQuotes still paints the fxbond [data-live-price] quote cells"
+        "SHARED (v60.75, read): src/ui/components/live-quote-sinks.js (called from src/app/data-engine-globals.js applyLiveQuotes) paints the fxbond [data-live-price] quote cells"
       ],
       "notes": "P1425 (owner review 2026-10-03): the yen 20-day rule shown here is the 시장 상태 FX-axis rule.",
       "p1425Boundary": "macro-board.js renders the official Treasury par curve and spreads, FRED real yield/breakeven/HY OAS with dates, and DXY/USDKRW/USDJPY/10Y on the completed-close basis with native SVG charts. The DXY/10Y risk pill, 4-axis bull/bear verdict, carry composite score and legacy updateFxBondPage/updateCrossAssetMatrix/_aioRenderCarryUnwindRisk writers were deleted with their DOM."

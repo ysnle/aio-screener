@@ -325,7 +325,6 @@ check('v60.59 the filter narrows by every row at once; search reads title, sourc
   assert.equal(ff.applyFeedFilter(rows, { query: 'reuters nvda' }).length, 2, 'v60.59 search words all match (source and entity)');
   assert.deepEqual(ff.applyFeedFilter(rows, { mine: true }).map((row) => row.key), ['a3'], 'v60.59 내 종목');
   assert.equal(ff.applyFeedFilter(rows, { region: 7, topic: null }).length, 6, 'v60.59 a malformed choice reads as no filter');
-  assert.deepEqual(ff.feedTiles(rows), { articles: 6, withFact: 1, withFigure: 1 }, 'v60.59 tiles: articles, joined facts, figures');
 });
 check('v60.59 a card\'s fact is joined from published extractions only: brief, ledger move, next report; no join, no line', () => {
   const nowMs = at('2026-11-26T00:00:00Z');

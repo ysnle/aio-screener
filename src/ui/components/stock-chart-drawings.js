@@ -1,11 +1,12 @@
 // Drawings on the daily chart — rule trendlines, anchored VWAP and the user's own horizontal
-// lines — behind one toggle row under the interval buttons. The rule lines come from domain/technical/chart-drawings.js;
+// lines — behind one toggle row in the chart's display controls. The rule lines come from domain/technical/chart-drawings.js;
 // the user's lines stay on this device (storage gateway) and feed the plan check below the chart, which reads them
 // against the price-level map. Nothing drawn here is a proposed entry, stop or target.
 import { ruleTrendLines, anchoredVwap, vwapAnchors, nearestMappedLevel, DRAWING_RULES } from '../../domain/technical/chart-drawings.js';
 import { createStorageGateway } from '../../platform/storage.js';
 import { signedText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
+import { controlSlot } from './stock-chart-controls.js';
 
 const PREF_KEY = 'chart-drawing-pref-v1';
 const LINES_KEY = 'chart-my-lines-v1';
@@ -34,9 +35,9 @@ export function trendLineText(line, price) {
 }
 
 export function attachChartDrawings({ doc, root, sym, instance, analysis, levels, price }) {
-  const head = doc.getElementById('stock-chart-intervals');
+  const slot = controlSlot(doc, 'draw');
   doc.getElementById('stock-chart-draw')?.remove();
-  if (!instance?.chart || !instance.candles || !head) return null;
+  if (!instance?.chart || !instance.candles || !slot) return null;
   const { chart, candles } = instance;
   const bars = analysis.bars;
   const last = bars.length - 1;
@@ -96,7 +97,7 @@ export function attachChartDrawings({ doc, root, sym, instance, analysis, levels
   const clearButton = el(doc, 'button', '내 선 지우기');
   clearButton.type = 'button';
   clearButton.addEventListener('click', () => { mine = []; saveMyLines(sym, mine); drawMine(); syncRead(); root.__aioMyLinesChanged?.(sym); });
-  row.append(trendButton, vwapButton, drawButton, clearButton);
+  row.append(el(doc, 'span', '작도', 'stock-chart-layer-label'), trendButton, vwapButton, drawButton, clearButton);
   const read = el(doc, 'p', null, 'stock-chart-draw-read');
   read.setAttribute('aria-live', 'polite');
   const syncRead = () => {
@@ -108,8 +109,8 @@ export function attachChartDrawings({ doc, root, sym, instance, analysis, levels
     read.textContent = parts.join(' · ');
     read.hidden = !parts.length;
   };
-  head.insertAdjacentElement('afterend', row);
-  row.insertAdjacentElement('afterend', read);
+  slot.append(row);
+  controlSlot(doc, 'reads')?.append(read);
 
   chart.subscribeClick?.((param) => {
     if (!drawing || !param?.point) return;

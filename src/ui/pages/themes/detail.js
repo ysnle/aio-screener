@@ -20,6 +20,7 @@ import { readRowNumber } from '../../../data/contracts/screener.js';
 import { requestConsensusEstimates, CONSENSUS_KEY } from '../../../data/consensus-estimates.js';
 import { isoDay, stampDay, latestSessionRows } from '../../../domain/shared/session-date.js';
 import { askRow } from '../../components/ask-row.js';
+import { noteFold } from '../../components/section-frame.js';
 import { dirColor, finiteOrNull, screenerRowMap } from './shared.js';
 import { shortSession, usCloseSession } from './rrg.js';
 import { EARNINGS_CALENDAR } from '../../../data/artifact-registry.js';
@@ -139,13 +140,17 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
   if (tableHost) {
     const table = make('table', null, 'thp-criteria-table');
     const head = make('thead'), hr = make('tr');
-    ['기준과 원리', '이 테마 지금', '충족'].forEach((label) => hr.append(make('th', label)));
+    ['기준', '이 테마 지금', '충족'].forEach((label) => hr.append(make('th', label)));
     head.append(hr);
     const body = make('tbody');
     for (const item of criteria.items) {
       const tr = make('tr');
       const nameCell = make('td');
-      nameCell.append(make('span', item.label, 'thp-criteria-name'), make('span', ` ${item.principle}`, 'thp-criteria-principle'));
+      // The principle sentence left the row; it opens from the criterion's name (the same
+      // 지표 정의 fold the indicator cards use), so it stays one tap or Enter away, and the name's hover says it too.
+      const fold = noteFold(documentRef, item.principle, item.label);
+      if (fold) { fold.className = 'thp-criteria-fold'; /* the 지표 정의 fold's look (soft-ui.css); its own class, since the name is the row's primary text, not a note */ fold.querySelector('summary')?.classList.add('thp-criteria-name'); fold.querySelector('summary').title = item.principle; nameCell.append(fold); }
+      else nameCell.append(make('span', item.label, 'thp-criteria-name'));
       tr.append(nameCell, make('td', item.value), make('td', item.met == null ? '미확인' : item.met ? '충족' : '미충족', `thp-criteria-met is-${item.met == null ? 'unknown' : item.met ? 'met' : 'unmet'}`));
       [...tr.children].forEach((td, index) => { td.dataset.label = ['기준', '지금', '충족'][index]; });
       body.append(tr);
@@ -153,7 +158,7 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
     table.append(head, body);
     const confirm = criteria.items.filter((item) => item.met === false).map((item) => item.label);
     const split = scenarioSplitText(teach.split);
-    tableHost.replaceChildren(make('div', '전문가 기준 6개 — 원리와 이 테마의 지금 값', 'thp-detail-heading'), table,
+    tableHost.replaceChildren(Object.assign(make('div', '전문가 기준 6개', 'thp-detail-heading'), { title: '기준 이름을 누르면 원리가 열립니다' }), table,
       ...(split ? [make('p', `${split} 확인할 신호: ${confirm.length ? `미충족 기준(${confirm.join(', ')})이 충족으로 바뀌는지` : '충족한 기준이 유지되는지'}. 논리가 깨지는 신호는 위 '이 테마의 시나리오'의 점검 신호입니다.`, 'thp-detail-body')] : []));
     tableHost.hidden = false;
   }
@@ -226,7 +231,8 @@ export function renderThemeDetailSummary({ documentRef, root, store, themeId = n
   title.textContent = detail.label;
   title.className = 'thp-summary-title';
   const meta = documentRef.createElement('span');
-  meta.textContent = detail.etf ? `, ${detail.etf}` : ', 커스텀 합산';
+  meta.textContent = detail.etf ? `, ${detail.etf}` : '';
+  if (!detail.etf) title.title = '대표 ETF 없음, 구성 종목 합산';
   meta.className = 'thp-summary-meta';
   title.appendChild(meta);
 
@@ -257,16 +263,14 @@ export function renderThemeDetailSummary({ documentRef, root, store, themeId = n
   const summary = documentRef.createElement('h3');
   summary.className = 'thp-expert-title';
   summary.textContent = '원인과 세부 흐름';
-  // The membership review date stays with the theme; it opens the expert fold rather than sitting on the face.
+  // The membership review date is the expert title's hover, not a line on the face; the provenance attributes ride on
+  // the title.
   const membership = detail.membershipPolicy || {};
-  const provenance = documentRef.createElement('p');
-  provenance.className = 'theme-strength-basis thp-summary-provenance';
-  provenance.textContent = `AIO 참고 테마 분류, ${membership.observedAt ? `구성 기준 ${String(membership.observedAt).slice(0, 10)}(분류 검토일, 가격 기준일 아님)` : '구성 기준일 미검증'}`;
-  provenance.title = `시세 출처: ${detail.source}, 구성 출처: ${membership.source || 'AIO curated taxonomy'}`;
-  provenance.setAttribute('data-source-kind', membership.sourceKind || 'REFERENCE');
-  provenance.setAttribute('data-operational-use', membership.allowedUse === 'decision' ? 'decision' : 'reference-only');
-  if (membership.observedAt) provenance.setAttribute('data-observed-at', membership.observedAt);
-  expert.append(summary, provenance, make('div', 'theme-detail-native-section thp-why', 'theme-detail-native-why'));
+  summary.title = `AIO 참고 테마 분류, ${membership.observedAt ? `구성 기준 ${String(membership.observedAt).slice(0, 10)}(분류 검토일, 가격 기준일 아님)` : '구성 기준일 미검증'}. 시세 출처: ${detail.source}, 구성 출처: ${membership.source || 'AIO curated taxonomy'}`;
+  summary.setAttribute('data-source-kind', membership.sourceKind || 'REFERENCE');
+  summary.setAttribute('data-operational-use', membership.allowedUse === 'decision' ? 'decision' : 'reference-only');
+  if (membership.observedAt) summary.setAttribute('data-observed-at', membership.observedAt);
+  expert.append(summary, make('div', 'theme-detail-native-section thp-why', 'theme-detail-native-why'));
   const relative = relativeStrengthChart(documentRef, root, detail);
   host.replaceChildren(header, reading, ...(relative ? [relative] : []), criteriaSlot, expert);
   const { flow, rows, themeName } = themeFlowOf(root, store, detail.id, detail.etf || null, detail.label);
@@ -275,7 +279,8 @@ export function renderThemeDetailSummary({ documentRef, root, store, themeId = n
     box.className = 'theme-detail-flow';
     const flowHead = documentRef.createElement('div');
     flowHead.className = 'thp-detail-heading';
-    flowHead.textContent = '세부 테마 흐름 — 구성 종목 중앙값';
+    flowHead.textContent = '세부 테마 흐름';
+    flowHead.title = '구성 종목 중앙값';
     box.append(flowHead);
     // The same stale admission as the theme table — the read is a dated reference, not today's leaders.
     const basis = basisOf(rows, store?.getState?.()?.screener?.metadata || null, root?._aioHistory || []);

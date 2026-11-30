@@ -8,6 +8,7 @@ import { oneSessionDay } from '../../domain/market/day/one-session.js';
 import { signedText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
 import { storyWeight } from './story-weight.js';
+import { repeatsPageClose } from './section-frame.js';
 import { reportLine } from './home-day.js';
 import { causeRow } from './cause-board.js';
 import { dayCause, CAUSE_WORDS } from '../../domain/market/day/day-cause.js';
@@ -22,7 +23,9 @@ function fold(doc, summary, children, className = 'sx-disclosure briefing-day-fo
   return node;
 }
 
-function storyItem(doc, story) {
+// `said` holds the why lines earlier stories already printed: three stories tied to the same index move said
+// "→ 반도체(SOXX) +4.8%와 같은 방향입니다." three times; it stands under the first one only.
+function storyItem(doc, story, said = new Set()) {
   const item = el(doc, 'li', null, `br-timeline__item is-${story.rank}`);
   item.dataset.story = story.id;
   const when = el(doc, 'div', null, 'br-timeline__when');
@@ -30,7 +33,9 @@ function storyItem(doc, story) {
   const body = el(doc, 'div', null, 'br-timeline__body');
   body.append(el(doc, 'h3', story.title, 'br-timeline__title'));
   if (story.line) body.append(el(doc, 'p', story.line, 'br-timeline__context'));
-  if (story.why.length) body.append(el(doc, 'p', `→ ${story.why.join(' ')}`, 'br-timeline__why'));
+  const why = story.why.filter((line) => !said.has(line));
+  why.forEach((line) => said.add(line));
+  if (why.length) body.append(el(doc, 'p', `→ ${why.join(' ')}`, 'br-timeline__why'));
   item.append(when, body);
   // A lead story's top linked report stands on the face under the move, as written; the rest stay folded.
   if (story.report) body.append(reportLine(doc, story.report, 'br-timeline__report', 'p'));
@@ -69,13 +74,15 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   // asOf) — since the kicker names the index close, which can be a session later than these movers.
   const title = doc.getElementById('briefing-day-title');
   let chip = section.querySelector('.br-section__note');
-  if (account.asOf && title) {
+  // One date per page: the chip speaks only when the movers are on another session than the topbar's close.
+  if (account.asOf && title && !repeatsPageClose(account.asOf)) {
     if (!chip) { chip = el(doc, 'span', null, 'br-section__note'); title.after(chip); }
     chip.textContent = account.asOf;
   } else chip?.remove();
   const opening = doc.getElementById('briefing-day-opening');
   if (opening) opening.textContent = account.opening;
-  doc.getElementById('briefing-day-stories')?.replaceChildren(...account.stories.map((story) => storyItem(doc, story)));
+  const said = new Set();
+  doc.getElementById('briefing-day-stories')?.replaceChildren(...account.stories.map((story) => storyItem(doc, story, said)));
   const folds = [];
   // The cause verdicts the stories do not already show: each release with the yields, a theme that was one sub-theme's
   // move, and the headlines held or excluded as causes (with why).

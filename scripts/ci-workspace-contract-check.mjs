@@ -39,18 +39,19 @@ const liveOverall = (() => {
 // names the values it forbids.
 check('P1160 generated operations boundary pins no data-refresh-scoped status value', !liveOverall || !renderedOperationsSection.includes('`' + liveOverall + '`'), `operations.overall is pinned as a value (${liveOverall}); it changes on every data promotion, so preflight would fail each cycle`);
 
-for (const guide of ['AGENTS.md', 'CLAUDE.md', '_context/INDEX.md', '_context/CLAUDE.md', '_context/WORKFLOW-GOVERNANCE.md']) {
+for (const guide of ['AGENTS.md', 'CLAUDE.md']) {
   const text = read(guide);
   check(`${guide} points to generated current state`, /_context\/CURRENT-STATE\.md/.test(text));
   check(`${guide} avoids historical architecture constants`, !/(39,?000\+?|~32,?000|2\.2MB|21개 SPA|라우트 17개|R1~R18|204개 검증|버전 6곳)/i.test(text));
 }
-check('root AGENTS.md stays below the default project-instruction budget', Buffer.byteLength(read('AGENTS.md'), 'utf8') <= 16_000);
-// Ratchet — measured 10,410 B after the writing-for-agents pass; lower it when the file shrinks, raise only with a reason here.
-check('root CLAUDE.md stays compact', Buffer.byteLength(read('CLAUDE.md'), 'utf8') <= 11_000);
-check('context index stays compact', Buffer.byteLength(read('_context/INDEX.md'), 'utf8') <= 24_000);
-check('context guide stays compact', Buffer.byteLength(read('_context/CLAUDE.md'), 'utf8') <= 24_000);
+// v60.75: CLAUDE.md copies no version (bump-version no longer patches it); the version lives in generated CURRENT-STATE.md.
+check('v60.75 root CLAUDE.md hard-codes no app version', !/\bv\d{2}\.\d{1,2}\b/.test(read('CLAUDE.md')));
+// Ratchets (v60.75 workspace shrink): AGENTS.md is the one canonical guide, CLAUDE.md a pointer plus environment notes.
+// Lower a limit when the file shrinks; raise one only with a reason written here.
+check('root AGENTS.md stays below 12,000 bytes', Buffer.byteLength(read('AGENTS.md'), 'utf8') <= 12_000, `${Buffer.byteLength(read('AGENTS.md'), 'utf8')} bytes`);
+check('root CLAUDE.md stays below 5,000 bytes', Buffer.byteLength(read('CLAUDE.md'), 'utf8') <= 5_000, `${Buffer.byteLength(read('CLAUDE.md'), 'utf8')} bytes`);
 
-const requiredFrontmatter = ['CURRENT-STATE.md', 'WORKFLOW-GOVERNANCE.md', 'INDEX.md', 'RULES.md', 'BUG-POSTMORTEM.md', 'QA-CHECKLIST.md', 'KNOWLEDGE-BASE.md', 'CODE-MAP.md'];
+const requiredFrontmatter = ['CURRENT-STATE.md', 'RULES.md', 'BUG-POSTMORTEM.md', 'QA-CHECKLIST.md', 'KNOWLEDGE-BASE.md', 'CODE-MAP.md'];
 for (const file of requiredFrontmatter) {
   const text = read(`_context/${file}`);
   check(`${file} has closed YAML frontmatter`, /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(text));
@@ -309,7 +310,7 @@ check('live header policy has a deterministic behavior gate', qaScripts.includes
 
 // The no-auto-commit policy is enforced in code above (hook config and agent-hook.mjs never commit,
 // push or deploy). Its prose is required only in its canonical home (AGENTS.md) and the Codex hook config;
-// CLAUDE.md, WORKFLOW-GOVERNANCE.md and OPERATOR-RUNBOOK.md may restate or drop it freely when compressed.
+// CLAUDE.md and OPERATOR-RUNBOOK.md may restate or drop it freely when compressed.
 const noAutoCommitSurfaces = ['AGENTS.md', '.codex/hooks.json'];
 for (const file of noAutoCommitSurfaces) {
   const text = read(file);

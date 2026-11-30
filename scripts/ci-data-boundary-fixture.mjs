@@ -13,8 +13,7 @@
 //                ledger freshnessState — compared as one SHA-256 of the whole table
 //   thirteenF    4 quarter ends x 102 days; temperature 53 instants of staleMarketIds
 // Also: a malformed id throws, urls are unique, and every id the code names (registry entries and literal
-// artifactUrl/loadArtifact ids in src/) exists in public-data/ unless the freshness registry marks it blocked
-// (kr-fundamentals.json waits on DART_API_KEY).
+// artifactUrl/loadArtifact ids in src/) exists in public-data/.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { artifactIdLiterals } from './lib/artifact-id-literals.mjs';
@@ -52,7 +51,6 @@ const PINNED_DESCRIPTORS = {
   EVENT_BRIEFS: ['_aioEventBriefs', 'event-briefs.json', ['event-briefs.v1'], H / 3, MB],
   EARNINGS_CALENDAR: ['_aioEarningsCalendarArtifact', 'earnings-calendar.json', ['earnings-calendar.v1'], 6 * H, 512 * KB],
   TW_MONTHLY_REVENUE: ['_aioTwMonthlyRevenue', 'tw-monthly-revenue.json', ['tw-monthly-revenue.v1'], 6 * H, 256 * KB],
-  KR_FUNDAMENTALS: ['_aioKrFundamentals', 'kr-fundamentals.json', ['kr-fundamentals.v1'], 12 * H, MB],
   KR_INVESTOR_FLOWS: ['_aioKrInvestorFlows', 'kr-investor-flows.json', ['kr-investor-flows.v1'], 3 * H, 256 * KB],
   MACRO_CALENDAR: ['_aioMacroCalendar', 'macro-calendar.json', ['macro-calendar.v1'], 6 * H, 256 * KB],
   CONSENSUS_ESTIMATES: ['_aioConsensusEstimates', 'consensus-estimates.json', ['consensus-estimates.v1'], 6 * H, MB],
@@ -123,7 +121,7 @@ const named = new Map(Object.keys(registry.ARTIFACTS).map((id) => [id, 'src/data
 for (const file of walk('src')) for (const id of artifactIdLiterals(readFileSync(join(root, file), 'utf8'))) if (!named.has(id)) named.set(id, file);
 check('v59.87 the literal id scan finds the screens\' artifacts', ['atlas/foundations.json', 'backtest-history.json', 'knowledge/search-index.json', 'data.json'].every((id) => named.has(id)), [...named.keys()].join(' '));
 for (const [id, file] of named) {
-  if (!existsSync(join(root, 'public-data', id)) && !fr.ARTIFACT_FRESHNESS[id]?.blockedBy) check(`v59.87 artifact id names a published file: public-data/${id} (${file})`, false);
+  if (!existsSync(join(root, 'public-data', id))) check(`v59.87 artifact id names a published file: public-data/${id} (${file})`, false);
 }
 check('v59.87 article and profile families keep their published paths',
   registry.artifactFamilyUrl('knowledge-article', 'principles', 'a b') === './public-data/knowledge/articles/principles/a%20b.json'

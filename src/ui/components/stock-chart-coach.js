@@ -62,12 +62,13 @@ function checklistBlock(doc, root, sym, analysis, regime, tools, facts) {
   for (const item of list.items) {
     const [glyph, word, tone] = MARK[String(item.met)];
     const li = el(doc, 'li', null, `chart-check-item ${tone}`);
+    // The mark is hidden from screen readers; its state is read in words with the condition, in the same item.
     const mark = el(doc, 'span', glyph, `chart-template-dot ${tone}`);
-    mark.setAttribute('aria-label', word);
+    mark.setAttribute('aria-hidden', 'true');
     mark.style.marginRight = '6px';
     const value = el(doc, 'span', ` — ${item.value}`);
     value.style.color = 'var(--color-text-secondary)';
-    li.append(mark, el(doc, 'b', item.label), value);
+    li.append(mark, el(doc, 'b', item.label), el(doc, 'span', ` ${word}`, 'sr-only'), value);
     marks.append(li);
   }
   box.append(marks);
@@ -120,12 +121,11 @@ export function setupCoachSection(doc, root, sym, analysis, regime, tools, hasLe
   // D6: the next steps of the top-down flow on this screen — the level map and the plan check below.
   if (hasLevels) {
     const next = el(doc, 'p', null, 'chart-coach-next');
-    next.append(doc.createTextNode('다음 단계: '));
-    [['chart-levels', '가격 레벨 지도'], ['chart-plan-entry', '내 계획 점검']].forEach(([target, label], index) => {
+    next.setAttribute('aria-label', '다음 단계'); // the jump links stay, the '다음 단계:' lead-in does not
+    [['chart-levels', '가격 레벨 지도'], ['chart-plan-entry', '내 계획 점검']].forEach(([target, label]) => {
       const button = el(doc, 'button', `${label} ↓`, 'sx-link');
       button.type = 'button';
       button.addEventListener('click', () => { const node = doc.getElementById(target); node?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); if (target === 'chart-plan-entry') node?.focus?.({ preventScroll: true }); });
-      if (index) next.append(doc.createTextNode(' → '));
       next.append(button);
     });
     section.append(next);
@@ -238,7 +238,7 @@ function expertMethods(doc, levels, price) {
 }
 
 const PLAN_FIELDS = Object.freeze([
-  ['entry', '진입가(가정)'], ['stop', '손절가'], ['target', '목표가(선택)'], ['amount', '투입 금액(선택)'], ['capital', '전체 자본(선택)']
+  ['entry', '진입가(가정)'], ['stop', '손절가'], ['target', '목표가'], ['amount', '투입 금액'], ['capital', '전체 자본']
 ]);
 // Entry, stop and target stay on this device through the storage gateway (same path as the drawn lines in
 // stock-chart-drawings.js), so a reload keeps the user's own prices. Amount and capital stay in memory for this page
@@ -331,7 +331,8 @@ function rrGuide(doc) {
 
 function planCheck(doc, root, sym, levels, price, checkPricePlan) {
   const box = el(doc, 'div', null, 'chart-plan-check');
-  box.append(el(doc, 'h4', '내 계획 점검'), el(doc, 'p', '내가 정한 가격을 넣으면 레벨 지도와 비교한 사실만 보여 줍니다. 진입가·손절가·목표가는 이 기기에 남고, 금액과 자본은 이 탭에만 잠시 남습니다.', 'theme-strength-basis'));
+  // The how-to line left the face; where the numbers are kept is the heading's hover.
+  box.append(Object.assign(el(doc, 'h4', '내 계획 점검'), { title: '진입가·손절가·목표가는 이 기기에 남고, 금액과 자본은 이 탭에만 잠시 남습니다.' }));
   const stored = readPlan(root, sym);
   // v58.79 (chart review): a holding opened from the portfolio starts from its average cost, not today's close.
   const held = holdingCost(root, sym);

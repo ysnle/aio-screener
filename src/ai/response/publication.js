@@ -191,9 +191,6 @@ function dropOrphanLeads(lines) {
   }
   return out;
 }
-export function tidyInlineCitations(value) {
-  return wholeUnits(value).text;
-}
 // A current figure the reader asked to be searched is published when its sentence cites one of this request's web
 // sources (plan 044: "a current figure must exist in what the model was given — injected evidence, search citations").
 // It is not when the sentence derives the figure itself, or when an AIO figure for the same subject, metric and unit

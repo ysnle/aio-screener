@@ -153,7 +153,7 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
       if (!groups[region]) {
         const box = el(doc, 'div', null, `temp-group is-${region}`);
         groups[region] = el(doc, 'div', null, 'temp-group-grid');
-        box.append(el(doc, 'span', region === 'us' ? '미국' : '한국, 일본 (참고)', 'temp-tiles-group'), groups[region]);
+        box.append(el(doc, 'span', region === 'us' ? '미국' : '한국, 일본', 'temp-tiles-group'), groups[region]);
         tabs.append(box);
       }
       const button = el(doc, 'button', null, `temp-tile is-${item.state}${region === 'sub' ? ' is-sub' : ''}${stale.has(item.id) ? ' is-stale' : ''}${item.id === selected ? ' is-selected' : ''}`);
@@ -218,7 +218,7 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
     raw.classList.add('temp-raw');
     raw.open = detailOpen;
     raw.addEventListener('toggle', () => { detailOpen = raw.open; });
-    section.replaceChildren(el(doc, 'h2', '지수별 가격 온도 (참고)', 'briefing-h2'), el(doc, 'p', lead, 'regime-read'), tabs, head, body, raw);
+    section.replaceChildren(el(doc, 'h2', '지수별 가격 온도', 'briefing-h2'), el(doc, 'p', lead, 'regime-read'), tabs, head, body, raw);
     section.title = `출처: ${payload.source || 'Yahoo Finance'}`; // T22: provider names in the hover
     section.hidden = false;
   };

@@ -22,7 +22,6 @@ import { signedText } from '../../domain/shared/number.js';
 import { withDirectionParticle } from '../../domain/content/korean-particle.js';
 import { historyWaitText } from './data-state.js';
 import { foldSummary, indicatorRow, kindFold, markFold, rawTable, setFoldBody } from './indicator-face.js';
-import { counterAxes } from '../../domain/market/regime/counter-evidence.js';
 
 // P1505 (owner 2026-10-06: no source text on the face of the screen) · the per-axis provider lines left the opened
 // rows; the page's 데이터 출처 fold (page-sources.js PAGE_SOURCES.signal) names every series.
@@ -85,21 +84,30 @@ const AXIS_FACE = Object.freeze({
   credit: ['하이일드'], rates: ['미 10년물'], commodities: ['달러 지수', 'WTI']
 });
 const TONE = { favorable: 'good', burden: 'warn', neutral: 'neutral', unknown: 'neutral' };
+// The tally's segment order (heroSide); the reasons under the verdict follow it.
+const TALLY_ORDER = Object.freeze(['favorable', 'neutral', 'burden', 'unknown']);
 
-function faceValue(row) {
-  if (row.watch) return row.faceValue; // The two watch rows carry their own face value
+const DAY_PART = /^\d{1,2}\/\d{1,2}$/;
+// The headline evidence of an axis (AXIS_FACE prefixes, else its first row).
+function headline(row) {
   const parts = (AXIS_FACE[row.id] || []).map((prefix) => row.evidence.find(([label]) => label.startsWith(prefix))).filter(Boolean);
-  const shown = parts.length ? parts : row.evidence.slice(0, 1);
-  // The face keeps the value and its observation date (buildMarketRegime appends ' · M/D' when an axis mixes dates);
-  // parentheticals and record notes ('기록 243일 중 …') stay in the opened row.
+  return parts.length ? parts : row.evidence.slice(0, 1);
+}
+// The observation dates the headline values carry (buildMarketRegime appends ', M/D' when an axis mixes dates).
+const headlineDays = (row) => headline(row).flatMap(([, value]) => String(value).split(/ · |, /).map((part) => part.trim()).filter((part) => DAY_PART.test(part)));
+
+// `close` is the page's close date (M/D): a headline date equal to it is not repeated on the face; another one stays.
+function faceValue(row, close = '') {
+  if (row.watch) return row.faceValue; // The two watch rows carry their own face value
+  // parentheticals and record notes ('기록 243일 중 …') stay in the raw table.
   // v58.74 (text audit): a credit row judged 부담 at 340bp — below every level line — kept only the level on its face; the
   // 20-session widening that made it 부담 now stays beside it.
   const face = (value) => {
     const [head, ...rest] = String(value).replace(/\s*\([^)]*\)/g, '').split(/ · |, /);
     const widening = row.id === 'credit' && row.state === 'burden' ? String(value).match(/20거래일 [+-]\d+bp/)?.[0] : null;
-    return [head, ...(widening ? [widening] : []), ...rest.filter((part) => /^\d{1,2}\/\d{1,2}$/.test(part.trim()))].join(', ');
+    return [head, ...(widening ? [widening] : []), ...rest.map((part) => part.trim()).filter((part) => DAY_PART.test(part) && part !== close)].join(', ');
   };
-  return shown.map(([label, value]) => `${label.replace(/\s*\(.*\)$/, '')} ${face(value)}`).join(', ');
+  return headline(row).map(([label, value]) => `${label.replace(/\s*\(.*\)$/, '')} ${face(value)}`).join(', ');
 }
 
 // The five-session change of each axis's headline series, from the same completed closes the axis reads.
@@ -135,31 +143,36 @@ const prevOf = (row, previous) => {
   return prev && !prev.partial ? (prev.state === row.state ? `${prev.stateLabel}, 같음` : `${prev.stateLabel} → ${row.stateLabel}`) : '';
 };
 
-// an axis on the face is one row, never folded — title, state, headline value · 기준까지, then its two lines:
-// the 판정 사유 row (fixed vocabulary, market-read.js AXIS_REASONS) and the nearest threshold that would change the state
-// (flipDistance, the rule's own numbers; the rule sentence when the axis has no measured lever).
-function axisFace(doc, row) {
+// an axis on the face is one row, never folded, in two lines: title, state, headline value · 기준까지, then the nearest
+// threshold that would change the state (flipDistance, the rule's own numbers; the rule sentence when the axis has no
+// measured lever). The 판정 사유 (fixed vocabulary, market-read.js AXIS_REASONS) is the first row of its raw table.
+function axisFace(doc, row, close = '') {
   const d = row.flipDistance;
-  const reason = row.evidence.find(([label]) => label === AXIS_REASON_LABEL)?.[1] || '';
   // Without a measured lever (심리, AI·반도체 집중) the line is the rule's first sentence — the condition that leaves today's
   // state; the whole rule is in the raw table.
   const flip = d ? `${d.condition}${alsoText(d)} ${row.title} → ${d.towardLabel}` : String(row.flip || '').match(/^.+?[.](?=\s|$)/)?.[0] || row.flip || '';
-  const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: TONE[row.state] || 'neutral', value: faceValue(row),
-    distance: d?.label || '', distanceTitle: d ? `종가 기준, ${d.short}` : '', lines: [['reason', reason], ['flip', flip]] });
+  const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: TONE[row.state] || 'neutral', value: faceValue(row, close),
+    distance: d?.label || '', distanceTitle: d ? `종가 기준, ${d.short}` : '', lines: [['flip', flip]] });
   card.dataset.axis = row.id;
   card.dataset.state = row.state;
-  // An observation on another date than the close basis says so on the row; an aligned one keeps its date in the raw table.
-  if (row.basis && row.basisStatus !== 'aligned') card.children[0].append(el(doc, 'span', row.basis, 'basis-chip is-off'));
+  // An observation on another date than the page's close says so on the row (a staleness fact); a row whose headline is of
+  // the close keeps its dates in the raw table, even when another of its rows is older.
+  // A value that already ends with its own date (faceValue keeps a date other than the close) says it once, without the chip.
+  const days = headlineDays(row);
+  const stale = row.basisStatus === 'mixed' ? days.some((day) => day !== close) || !days.length : row.basisStatus !== 'aligned';
+  const dated = !row.watch && days.some((day) => day !== close);
+  if (row.basis && stale && !dated) card.children[0].append(el(doc, 'span', row.basis, 'basis-chip is-off'));
   return card;
 }
 
-// The raw table of one axis: every evidence row but the 판정 사유 on the face, the thresholds toward each other state, the
-// full rule, the observation date and the five-session comparison (the 5거래일 전 and 5일 변화 columns of the old table).
+// The raw table of one axis: every evidence row (the 판정 사유 first), the thresholds toward each other state, the full
+// rule, the observation date and the five-session comparison (the 5거래일 전 and 5일 변화 columns of the old table).
 function axisRaw(doc, row, { previous, inputs, asOf }) {
   const group = el(doc, 'section', null, 'ind-raw-group');
   group.dataset.rawAxis = row.id;
   group.append(el(doc, 'h3', `${row.title} · ${row.stateLabel}`, 'ind-raw-group__title'));
-  const rows = row.evidence.filter(([label]) => label !== AXIS_REASON_LABEL);
+  const reason = row.evidence.filter(([label]) => label === AXIS_REASON_LABEL);
+  const rows = [...reason, ...row.evidence.filter(([label]) => label !== AXIS_REASON_LABEL)];
   for (const item of row.flipDistances || []) rows.push([`${item.towardLabel}까지 ${item.text}`, `${item.condition}${alsoText(item)}`]);
   rows.push(['상태가 바뀌는 조건', row.flip], ['관측일', row.basis], ['5거래일 전 판정', prevOf(row, previous)], ['5일 변화', fiveDayChange(row.id, inputs, asOf) || row.change5 || '']);
   group.append(rawTable(doc, rows, `${row.title} 관측값`));
@@ -218,8 +231,9 @@ function heroSide(doc, regime, previous) {
     const names = (state) => (regime.axes || []).filter((row) => row.id !== 'korea' && row.state === state).map((row) => row.title).join(', ');
     const bar = el(doc, 'div', null, 'mk-tally__bar');
     bar.setAttribute('aria-hidden', 'true');
-    for (const [state, count] of [['favorable', favorable], ['neutral', neutral], ['burden', burden], ['unknown', unknown]]) {
-      for (let i = 0; i < count; i += 1) bar.append(el(doc, 'span', null, `mk-tally__seg is-${state}`));
+    const counts = { favorable, neutral, burden, unknown };
+    for (const state of TALLY_ORDER) {
+      for (let i = 0; i < counts[state]; i += 1) bar.append(el(doc, 'span', null, `mk-tally__seg is-${state}`));
     }
     const legend = el(doc, 'div', null, 'mk-tally__legend');
     legend.append(el(doc, 'span', `양호 ${favorable}${favorable ? `(${names('favorable').replaceAll(', ', '·')})` : ''}`, 'is-favorable'), el(doc, 'span', `중립 ${neutral}${unknown ? `, 확인 불가 ${unknown}` : ''}`, 'is-neutral'), el(doc, 'span', `부담 ${burden}${burden ? `(${names('burden').replaceAll(', ', '·')})` : ''}`, 'is-burden'));
@@ -237,18 +251,6 @@ function heroSide(doc, regime, previous) {
       prevNode.hidden = false;
     } else prevNode.hidden = true;
   }
-}
-
-// the counter line under the verdict — the axes on the other side of the count, or the neutral axis nearest
-// to it (domain/market/regime/counter-evidence.js), as title, state, headline value and threshold. No sentence is built.
-function paintCounterLine(doc, regime) {
-  const node = doc.getElementById('regime-counter');
-  if (!node) return;
-  const counter = counterAxes(regime);
-  if (!counter) { node.replaceChildren(); node.hidden = true; return; }
-  const items = counter.items.map(({ row, distance }) => `${row.title} ${row.stateLabel}, ${faceValue(row)}${distance ? ` · ${distance.label}` : ''}`);
-  node.replaceChildren(el(doc, 'span', counter.kind === 'opposite' ? '반대 근거' : '반대 쪽에 가장 가까운 지표', 'mk-hero__counter-label'), el(doc, 'span', items.join(' · '), 'mk-hero__counter-text'));
-  node.hidden = false;
 }
 
 function comboAndWatch(doc, root, regime, interpretation) {
@@ -371,10 +373,9 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
   const history = buildRegimeAxisHistory(inputs, { regime, macroHistory: root._aioMacroHistory || null });
   const previous = previousRegime({ ...inputs, macroHistory: inputs?.macroHistory || root._aioMacroHistory || null }, regime);
   const set = (id, text) => { const node = doc.getElementById(id); if (node) node.textContent = text; return node; };
-  // The opening's session lines fill the first screen, so the tally word a reader looks for first stands in the header,
-  // set apart as the one emphasised word of that line.
-  const basisNode = set('regime-basis', regime.available ? `${shortDate(regime.asOf)} 미국 종가 기준, 지표 6개 판정 ` : historyWaitText(root));
-  if (basisNode && regime.available) basisNode.append(el(doc, 'b', regime.overall));
+  // The close date is the top bar's; the subtitle speaks only while the closes are not there yet.
+  const basis = set('regime-basis', regime.available ? '' : historyWaitText(root));
+  if (basis) basis.hidden = !!regime.available;
   // F01: before the closes load, a verdict the static shell painted from today-verdict.json stays (not '판정 대기').
   const overall = regime.available || !doc.getElementById('home-hero-total')?.dataset?.firstPaint ? set('regime-overall', regime.available ? regime.overall : '판정 대기') : doc.getElementById('regime-overall');
   if (overall) { overall.dataset.overall = regime.overall || ''; overall.setAttribute('aria-label', `미국 시장 판정: ${regime.available ? regime.overall : '판정 대기'}`); } // v57.77 (a11y 2.4.6)
@@ -384,8 +385,8 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
   // The leadership break is told by its own line (regime-leaders) below the headline.
   set('regime-shape', !regime.leadershipBreak && breadthRow?.narrow ? '좁은 장세, 소수 종목이 지수를 받침' : '');
   // the hero's assembled sentence (heroLine / marketRead headline) and its 판정 근거 fold left the screen — the
-  // AI reading under the hero reads the verdict; the face keeps the counter line (facts only) and the 5-session comparison.
-  paintCounterLine(doc, regime);
+  // AI reading under the hero reads the verdict. The counter line under the rows left too: every axis it could name is a
+  // row right above it.
   paintLeadershipLine(doc, 'regime-leaders', regime.available ? regime.leadershipVerdict : null, interpretation.flow, { flowOnFace: true });
   // The month-ahead tilt (market-lean) moved here from 오늘, under the leaders line it qualifies.
   (sessionLean ||= import('./session-lean.js')).then((mod) => mod.paintMarketLean(doc, root, regime.available ? regime : null, doc.getElementById('regime-leaders'), () => renderRegimePage({ documentRef: doc, root, store }))).catch(() => { sessionLean = null; });
@@ -405,25 +406,23 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
   if (board) {
     board.classList.add('regime-quality-board');
     const usAxes = regime.axes.filter((row) => row.id !== 'korea');
-    // The US six axes and the Korea FX card are drawn apart (the tally counts only the six).
-    board.replaceChildren(...usAxes.map((row) => axisFace(doc, row)));
-    // 심리 and AI·반도체 집중 (regime.watchAxes, not in the tally) are a second block under a rule after the six.
-    let watchBoard = doc.getElementById('regime-board-watch');
-    if (!watchBoard) {
-      watchBoard = el(doc, 'div', null, 'regime-board regime-quality-board');
-      watchBoard.id = 'regime-board-watch';
-      board.insertAdjacentElement('afterend', watchBoard);
-    }
+    const close = regime.asOf ? shortDate(regime.asOf) : '';
+    // The six axes the tally counts are the verdict's reasons, under its heading in the tally's order (양호, 중립, 부담,
+    // 확인 불가); the Korea FX card is drawn apart.
+    board.replaceChildren(...TALLY_ORDER.flatMap((state) => usAxes.filter((row) => (TALLY_ORDER.includes(row.state) ? row.state : 'unknown') === state)).map((row) => axisFace(doc, row, close)));
+    // 심리 and AI·반도체 집중 (regime.watchAxes, not in the tally) are the reference block of the 참고 지표 card below.
+    const watchBoard = doc.getElementById('regime-board-watch');
     const watchAxes = (regime.watchAxes || []).filter((row) => row.observed !== false);
-    // One caption names them as reference rows outside the 6-axis count.
-    // the six are headed '판정에 쓰는 6개 지표' (index.html); these two carry their own short 참고 heading.
-    const watchHead = watchAxes.length ? el(doc, 'h3', `참고 ${watchAxes.length}개, 판정 합계 밖`, 'regime-watch-head') : null;
-    watchBoard.replaceChildren(...[watchHead].filter(Boolean), ...watchAxes.map((row) => axisFace(doc, row)));
-    watchBoard.hidden = !watchAxes.length;
-    // one raw-table fold under both blocks holds every axis's observations (it keeps its open state across repaints).
+    if (watchBoard) {
+      watchBoard.classList.add('regime-quality-board');
+      const watchHead = watchAxes.length ? el(doc, 'h3', `참고 ${watchAxes.length}개, 판정 합계 밖`, 'regime-watch-head') : null;
+      watchBoard.replaceChildren(...[watchHead].filter(Boolean), ...watchAxes.map((row) => axisFace(doc, row, close)));
+      watchBoard.hidden = !watchAxes.length;
+    }
+    // one raw-table fold in that card holds every axis's observations (it keeps its open state across repaints).
     const shown = [...usAxes, ...watchAxes];
     let raw = doc.getElementById('regime-raw');
-    if (!raw) { raw = kindFold(doc, 'raw-table', '지표별 관측값 전체'); raw.id = 'regime-raw'; watchBoard.insertAdjacentElement('afterend', raw); }
+    if (!raw) { raw = kindFold(doc, 'raw-table', '지표별 관측값 전체'); raw.id = 'regime-raw'; (watchBoard || board).insertAdjacentElement('afterend', raw); }
     const groups = shown.map((row) => axisRaw(doc, row, { previous, inputs, asOf: regime.asOf }));
     setFoldBody(raw, groups);
     raw.hidden = !regime.available;

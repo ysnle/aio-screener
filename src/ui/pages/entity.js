@@ -10,6 +10,7 @@ import { deriveSecReport } from '../../domain/fundamental/sec-report.js';
 import { canonicalEpochMs } from '../../domain/technical/chart-contract.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { setStockSubject, showStockView } from '../navigation/route-hubs.js';
+import { attachSectionIndex } from '../navigation/section-index.js';
 import { renderTickerStart } from '../components/ticker-start.js';
 import { renderFiscalRead, requestFiscalHistory, debtBasisFor, debtCurrentFor, issuerSic } from '../components/fiscal-read.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
@@ -23,7 +24,6 @@ import { paintTickerBrief } from '../components/event-briefs.js';
 import { companyPlace, moneyGlance } from '../../domain/entity/company-overview.js';
 import { industryFor } from '../../domain/entity/industry-links.js';
 import { aiMapRouteParams } from '../../domain/knowledge/ai-map.js';
-import { krFundamentalPoints } from '../../domain/entity/kr-fundamentals.js';
 import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { reconcileFiscalHistory, financialKind, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { buildMarginCashRead } from '../../domain/fundamental/analysis-read.js';
@@ -33,7 +33,8 @@ import { entityFundamentalsState, dataStateText } from '../../domain/content/dat
 import { renderDataState } from '../components/data-state.js';
 import { emptyState } from '../components/empty-state.js';
 import { finiteNumber as finite, signedText, directionOf, usdKoreanText } from '../../domain/shared/number.js';
-import { latestCompletedKrSession } from '../../domain/market/session/market-calendar.js';
+import { latestCompletedKrSession, nyParts } from '../../domain/market/session/market-calendar.js';
+import { isPageClose } from '../../domain/market/session/page-close.js';
 import { usSessionPhase } from '../../domain/market/session/session-phase.js';
 import { krIndexCloseOn, verifyKrQuoteOn } from '../../data/quote-basis.js';
 import { installStockLensGlobal, stockLensContext, peerLine, thesisTemplate, startThesisBuyRecord } from '../components/stock-lens-cards.js';
@@ -196,7 +197,15 @@ export function renderTickerHero(documentRef, state, root) {
     const valueBasis = root?._liveData?.[id]?.quoteEnvelope?.valueBasis || meta?.quote?.valueBasis;
     // A failed fetch says so; only a request still in flight reads as loading.
     const statusText = price == null ? closeLabel ? `현재 시세 ${root?._aioEntitySummaryStatus?.[id] === 'loading' ? '불러오는 중' : '받지 못함'}` : root?._aioEntitySummaryStatus?.[id] === 'unavailable' ? '시세를 불러오지 못했습니다, 종목을 다시 선택해 확인' : root?._aioEntitySummaryStatus?.[id] === 'ready' ? '현재 시세 받지 못함, 이 종목은 앱에 실린 종가가 없어 시세를 받으면 표시' : '현재 시세 불러오는 중' : `${valueBasis === 'completed-daily-close' ? '완료 일봉 종가' : '정규장 관측가'}${quote.observedAt ? `, ${formatKstStamp(quote.observedAt) || String(quote.observedAt)}` : ', 관측 시각 미확인'}${quote.changeCheck === 'corrected' && quote.changeBasisDate ? `, 등락률은 ${String(quote.changeBasisDate).slice(5).replace('-', '/')} ${quote.changeBasis === 'screener-reconciled-session-change' ? '거래소 종가 기준' : '거래소 종가 대비'}` : ''}`;
-    if (status.textContent !== statusText) status.textContent = statusText;
+    // An observed price on the topbar's close says nothing beside
+    // the price (the topbar names the close); another day shows its short KST stamp. The full basis is the hover.
+    const observedMs = price != null && quote.observedAt ? Date.parse(quote.observedAt) : NaN;
+    const observedNy = Number.isFinite(observedMs) ? nyParts(observedMs).date : null;
+    const shownText = price == null ? statusText
+      : observedNy && isPageClose(observedNy) ? ''
+      : quote.observedAt ? `${formatKstStamp(quote.observedAt) || String(quote.observedAt)} 관측` : '관측 시각 미확인';
+    if (status.textContent !== shownText) status.textContent = shownText;
+    status.title = statusText;
   }
   // showPage titles the route from the stale hero before this render runs, so the tab,
   // history and bookmarks kept "종목 선택 대기" (or the previous symbol). The owner of the hero owns the title.
@@ -264,14 +273,14 @@ function renderOverview(documentRef, root, state, store = null) {
   const graph = companySideArtifact(root, 'graph', again);
   const capital = companySideArtifact(root, 'capital', again);
   const etf = listingRow.sector === 'ETF' || listingRow.index === 'ETF' || /ETF/.test(profile.kind);
-  // 재무 한눈에: the SEC record (route state or the on-demand read) with its quarters and fiscal years; DART for KRX.
+  // 재무 한눈에: the SEC record (route state or the on-demand read) with its quarters and fiscal years.
   const fundamentals = state?.id === id && state?.fundamentals ? state.fundamentals : onDemand?.sec?.symbol === id ? onDemand.sec : null;
   const quarterText = root?._aioSecQuarterHistory?.[id];
   const series = root?._aioSecFiscalHistory?.[id];
   const history = series ? reconcileFiscalHistory(parseFiscalHistory(series), fundamentals, id) : [];
   const money = etf ? { rows: [] } : moneyGlance({ symbol: id, fundamentals, quarters: quarterText ? parseQuarterHistory(quarterText) : [],
     marginCash: history.length ? buildMarginCashRead(history, { debtBasis: debtBasisFor(root, id), debtCurrent: debtCurrentFor(root, id) }) : null,
-    kr: kr ? krFundamentalPoints(root?._aioKrFundamentals?.companies?.[id]) : null, story, financial: !!financialKind(id, listingRow.sector, issuerSic(root, id)) });
+    story, financial: !!financialKind(id, listingRow.sector, issuerSic(root, id)) });
   // A SEC record still on its way, a failed load and a confirmed absence read differently (data-state.js).
   const secState = fundamentals ? 'ready' : onDemand?.status === 'ready' ? 'absent' : onDemand?.status === 'unavailable' ? 'failed'
     : entityFundamentalsState(state, { requestedId: id });
@@ -814,8 +823,11 @@ export function createEntityPage({ root = globalThis, documentRef, store, route 
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge?.remove?.());
       }
+      // The company's name, price and one line come first; the index follows them.
+      if (route === 'ticker' && page) bag.add(attachSectionIndex(page, { after: page.querySelector(':scope > .ticker-head-section') }));
       if (route === 'fundamental') {
         const report = documentRef?.getElementById('page-fundamental');
+        if (report) bag.add(attachSectionIndex(report));
         bag.add(() => {
           if (report?.dataset.aioFundamentalReportRenderer === 'native') delete report.dataset.aioFundamentalReportRenderer;
           if (report?.dataset.aioSecReportModel) delete report.dataset.aioSecReportModel;

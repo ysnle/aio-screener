@@ -78,7 +78,7 @@ for (const entry of charter.auditCoverage || []) {
 for (const [name, rel] of Object.entries(charter.canonicalContracts || {})) {
   if (!fs.existsSync(path.join(root, rel))) fail(`canonical contract missing (${name}): ${rel}`);
 }
-for (const marker of ['# AIO 현재 제품·아키텍처 헌장', '## 객관적 판정', '## 유지·재정의·폐기', '## 목표 아키텍처', '## 전수 역설계 범위와 구현 상태', '## 단계별 구조 개편']) {
+for (const marker of ['# ADR-0007', '## 제품 정체성', '## 유지·재정의·폐기', '## 신뢰 평면', '## 시장 해석 파이프라인', 'executionCapability: NONE']) {
   if (!document.includes(marker)) fail(`canonical document missing marker: ${marker}`);
 }
 const reachable = Object.values(qa.groups || {}).flatMap((group) => group.gates || []).some((gate) => gate.script === 'scripts/ci-product-charter-contract-check.mjs');

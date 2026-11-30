@@ -4,6 +4,7 @@
 // in this one scope with every function that reads it. Top-level functions and vars stay window globals as they were
 // in the classic script; src/app/compatibility-globals.js installs this before DOMContentLoaded.
 import { installQuoteDemand } from '../data/quote-demand.js';
+import { applyLiveQuotes } from './data-engine-globals.js';
 import { fetchKrDynamicData } from '../data/providers/live-quotes.js';
 import { refreshIntervalMs } from './refresh-session-policy.js';
 
@@ -594,7 +595,6 @@ export function installRefreshScheduler(window = globalThis) {
     });
     try { if (typeof applyDataSnapshot === 'function') applyDataSnapshot(); } catch(_) {}
     try { if (window.AIO && typeof window.AIO.applyLiveDataToDom === 'function') window.AIO.applyLiveDataToDom({ reason: 'critical-10-refresh', force: true }); } catch(_) {}
-    try { if (window.AIO && typeof window.AIO.renderStaticDataGovernanceBadges === 'function') window.AIO.renderStaticDataGovernanceBadges(); } catch(_) {}
     return {
       status: refresh.status,
       refresh: refresh,
@@ -733,7 +733,7 @@ export function installRefreshScheduler(window = globalThis) {
   };
 
   // SM-03a/04/04b/05: src/data/quote-demand.js owns quote requests; every outcome, whoever asked, is recorded here.
-  installQuoteDemand(window, { onOutcome: function(outcome) {
+  installQuoteDemand(window, { applyQuotes: function(quotes) { return applyLiveQuotes(quotes, window); }, onOutcome: function(outcome) {
     var cfg = REFRESH_SCHEDULE.quotes;
     if (!cfg || cfg._inFlight) return; // a scheduled run records its own outcome
     if (outcome.ok) {

@@ -81,7 +81,7 @@ function createTickerLookup(documentRef, tickerIndex, registry, query, loadState
   label.appendChild(element(documentRef, 'span', 'masters-sr-only', '종목으로 찾기 (티커 또는 CUSIP)'));
   const input = element(documentRef, 'input', 'masters-ticker-lookup-input');
   input.type = 'search';
-  input.placeholder = '예: AAPL';
+  input.placeholder = '티커';
   input.value = query;
   input.autocomplete = 'off';
   input.setAttribute('aria-label', '종목으로 찾기 (티커 또는 CUSIP)');
@@ -203,7 +203,7 @@ function createTickerLookup(documentRef, tickerIndex, registry, query, loadState
       });
     }
   }
-  body.appendChild(element(documentRef, 'p', 'masters-ticker-lookup-boundary', '분기 말 기준으로 신고된 보유라 지금 보유 여부와 매매 시점은 알 수 없습니다.'));
+  section.title = '분기 말 기준으로 신고된 보유라 지금 보유 여부와 매매 시점은 알 수 없습니다.'; // the boundary is the section's hover
   section.appendChild(body);
   return section;
 }
@@ -274,7 +274,9 @@ function createDetail(documentRef, manager, onRoute, filingMeta, ownershipDiscov
   const dataStatus = holdingMeta?.status || (previewRows.length ? 'SEC_ROW_PREVIEW' : filingMeta?.status || manager.status);
   const freshnessStatus = holdingMeta?.freshnessStatus || filingMeta?.freshnessStatus || null;
   detail.append(
-    element(documentRef, 'div', 'masters-eyebrow', manager.type === 'METHOD_ONLY' ? '방법론 전용 프로필' : '공개 13F 신고 보유'),
+    // The "공개 13F 신고 보유" eyebrow is gone (the metrics say it); a method-only profile keeps
+    // its state word, since it has no holdings at all.
+    ...(manager.type === 'METHOD_ONLY' ? [element(documentRef, 'div', 'masters-eyebrow', '방법론 전용 프로필')] : []),
     // 2026-10-14 audit: the detail title sits directly under the page h1, so it is an h2 (same class and look).
     element(documentRef, 'h2', 'masters-detail-title', manager.name),
     element(documentRef, 'p', 'masters-detail-filer', [manager.filer && manager.filer !== manager.name ? `신고 법인 ${manager.filer}` : manager.filer, manager.style].filter(Boolean).join(', '))
@@ -283,7 +285,9 @@ function createDetail(documentRef, manager, onRoute, filingMeta, ownershipDiscov
   // filing is the entity's — several funds and portfolio managers — not one person's every decision.
   if (manager.type !== 'METHOD_ONLY' && manager.filer && manager.filer !== manager.name && !/^(BlackRock|Vanguard|Citi|Goldman|JPMorgan|State Street|Capital Group|Fidelity|T\. Rowe|Wellington|Dimensional|Millennium|Renaissance|Two Sigma|Tudor|Starboard|Trian|ValueAct|Harvard)/.test(manager.name)) {
     // Short label; the full caveat is its hover.
-    detail.appendChild(Object.assign(element(documentRef, 'p', 'masters-holdings-meta masters-entity-note', '법인 전체 신고분'), { title: '보유는 위 법인 전체의 신고분이며, 모든 종목을 한 사람이 직접 골랐다는 뜻은 아닙니다.' }));
+    // The caveat is the filer line's hover, not a label of its own.
+    const filerLine = detail.querySelector('.masters-detail-filer');
+    if (filerLine) filerLine.title = '보유는 위 법인 전체의 신고분이며, 모든 종목을 한 사람이 직접 골랐다는 뜻은 아닙니다.';
   }
   // A method-only profile has no 13F: no empty metric grid, compare toggle or filing tabs — only what exists.
   if (manager.type === 'METHOD_ONLY') {

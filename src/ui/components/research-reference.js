@@ -53,7 +53,10 @@ export function researchReferenceBlock(doc, view, { id = null, titles = view?.gr
   if (!doc || view?.state !== 'ok') return null;
   const box = el(doc, 'div', null, 'research-ref');
   if (id) box.id = id;
-  box.append(el(doc, 'p', RESEARCH_WORDS.kicker, 'event-brief__sub research-ref__kicker'));
+  // Every row carries its own date and the 조사 mark, so what the rows
+  // are is the block's name and hover, not a printed kicker.
+  box.setAttribute('aria-label', RESEARCH_WORDS.kicker);
+  box.title = RESEARCH_WORDS.kicker;
   for (const group of view.groups) {
     if (titles) box.append(el(doc, 'p', group.title, 'research-ref__group'));
     const list = el(doc, 'ul', null, 'research-ref__rows');

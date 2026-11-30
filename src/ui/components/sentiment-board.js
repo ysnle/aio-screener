@@ -20,6 +20,7 @@ import { el } from './dom.js';
 import { gaugeBar } from './gauge-bar.js';
 import { partsBar } from './figures.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { BOTTOM_WATCH_WORDS } from '../../domain/content/rebound-words.js';
 import { historyWaitText } from './data-state.js';
 import { indicatorRow, kindFold, rawTable, setFoldBody } from './indicator-face.js';
@@ -138,7 +139,7 @@ export function renderSentimentBoard({ documentRef: doc, root }) {
   const { inputs, regime } = marketInterpretation(root); // the shared regime, same as 시장 상태
   const model = buildSentimentModel(inputs);
   const set = (id, text) => { const node = doc.getElementById(id); if (node) node.textContent = text; return node; };
-  set('sentiment-basis', model.asOf ? `${shortDate(model.asOf)} 미국 종가 기준` : historyWaitText(root));
+  set('sentiment-basis', model.asOf ? otherCloseLabel(model.asOf) : historyWaitText(root)); // the topbar names the close
   // The verdict is the shared 심리 reference row of 시장 상태 (regime.watchAxes), with its 판정 사유 row.
   const axis = (regime?.watchAxes || []).find((row) => row.id === 'sentiment' && row.observed !== false) || null;
   const state = doc.getElementById('sentiment-state');

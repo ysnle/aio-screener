@@ -7,6 +7,7 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { deriveQuotePresentation, quoteDisplayKind } from '../../domain/market/session/quote-presentation.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
+import { attachSectionIndex } from '../navigation/section-index.js';
 import { clearKnowledgeArrival, renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { signedText, directionOf, readNumber as finite } from '../../domain/shared/number.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
@@ -324,6 +325,7 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
       if (route === 'breadth') {
         page.dataset.aioArchitectureRenderer = 'native';
         page.dataset.aioBreadthRenderer = 'native';
+        bag.add(attachSectionIndex(page));
       }
       const renderNow = () => {
         if (route === 'macro') renderMacro(documentRef, root, page);

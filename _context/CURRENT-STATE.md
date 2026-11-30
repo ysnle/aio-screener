@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-11-30T01:16:00+09:00
+generated_from_build: 2026-11-30T15:30:00+09:00
 auto_refresh: true
 last_verified: 2026-11-30
 ---
@@ -11,27 +11,27 @@ last_verified: 2026-11-30
 
 ## Application
 
-- Version: `v60.74`
+- Version: `v60.75`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,959 lines / 380,815 bytes
+- App shell: 4,842 lines / 376,248 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,959 | 380,815 |
-| `js/aio-core.js` | 10,042 | 615,264 |
-| `js/aio-data.js` | 5,958 | 392,938 |
+| `index.html` | 4,842 | 376,248 |
+| `js/aio-core.js` | 8,977 | 554,042 |
+| `js/aio-data.js` | 4,048 | 279,538 |
 | `js/aio-ui.js` | 1,052 | 58,961 |
-| `src/ui/chat/panel.js` | 2,550 | 181,146 |
-| `js/aio-tests.js` | 7,564 | 605,219 |
-| `js/aio-glossary.js` | 424 | 123,796 |
+| `src/ui/chat/panel.js` | 2,549 | 180,844 |
+| `js/aio-tests.js` | 5,952 | 468,935 |
+| `js/aio-glossary.js` | 424 | 123,807 |
 
 ## Workspace
 
-- Context documents: 84; preflight reads current state once; governance and INDEX are targeted references.
-- Skills: 11; command wrappers: 21; agent profiles: 4.
-- Workflows: 20; CI scripts: 230.
-- Ledgers: latest rule R754; latest postmortem P2786; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
+- Context documents: 31; preflight reads current state once; the AGENTS.md routing table names the rest.
+- Skills: 8; command wrappers: 8; agent profiles: 4.
+- Workflows: 20; CI scripts: 220.
+- Ledgers: latest rule R754; latest postmortem P2788; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary
@@ -49,7 +49,7 @@ last_verified: 2026-11-30
 
 ## Read Policy
 
-1. Read this file once at task start; consult `WORKFLOW-GOVERNANCE.md` and `INDEX.md` when relevant, and reuse unchanged context.
+1. Read this file once at task start; the routing table in `AGENTS.md` names what each task reads next. Reuse unchanged context.
 2. Search `RULES.md`, `BUG-POSTMORTEM.md`, `QA-CHECKLIST.md`, and `KNOWLEDGE-BASE.md` for matching IDs/terms; do not load the full ledgers by default.
 3. Use `CONTEXT-CATALOG.json` to locate current handoffs and historical snapshots.
 4. Re-run `node scripts/ci-workspace-contract-check.mjs` whenever docs, skills, agents, hooks, or workflows change.

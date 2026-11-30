@@ -30,8 +30,8 @@ Read only what the current task needs; this is not an all-files reading checklis
 3. Run `node scripts/qa-runner.mjs affected --session <task-id> --explain` (or `affected --files <paths> --explain`) and verify the impact selection before executing it.
 4. Run the same command without `--explain`; this executes cheap preflight first, aggregates every failure in a phase, and uses content-keyed PASS cache locally.
 5. Fix all reported failures from the phase together. Re-run only the exact failed gates and declared dependencies with `node scripts/qa-runner.mjs rerun-failed`; do not restart a group or the whole suite after each fix.
-6. Run `node scripts/qa-runner.mjs full --no-cache` only for release certification, shared shell/service-worker changes, an explicit full-QA request, or when the scope matrix requires all browser shards.
-7. Use `node scripts/qa-runner.mjs external --no-cache` only for deployed/provider claims. A local full PASS is not an external PASS.
+6. Locally run only the affected gates. The push CI run is the one full certification (owner 2026-11-30); a red CI run is fixed at once and is part of closing the batch. `node scripts/qa-runner.mjs full --no-cache` runs locally only when the owner asks for it.
+7. Use `node scripts/qa-runner.mjs external --no-cache` only for deployed/provider claims. A CI PASS is not an external PASS.
 8. Update QA/RULES/BUG docs when the result creates a recurring check, then report PASS/WARN/FAIL with the JSON report path and blocked checks.
 
 ## Binary Self-Eval
@@ -43,7 +43,7 @@ Read only what the current task needs; this is not an all-files reading checklis
 | QA3 | Were data producers and generated artifacts checked together? |
 | QA4 | Were security/accessibility/performance risks considered when relevant? |
 | QA5 | Are blocked checks separate from passing checks? |
-| QA6 | Did the matching command wrapper remain synced? |
+| QA6 | Is the `.agents` mirror still synced (`sync-agent-skills --check`)? |
 | QA7 | For UI/UX-visible changes, did the report state whether Tier 13 (live browser, `references/tiers.md`) ran or was explicitly skipped? |
 | QA8 | Were failures fixed as one phase batch and rechecked with `rerun-failed` instead of repeatedly restarting full QA? |
 | QA9 | Was impact derived from a task session or explicit task-owned files rather than the whole pre-existing dirty tree? |

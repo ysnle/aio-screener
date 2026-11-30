@@ -37,7 +37,7 @@ local affected/cache
 | Baseline fallback | `node scripts/qa-runner.mjs affected --files path/a,path/b` | 이미 작업을 시작했을 때 정확한 task-owned 목록만 사용 |
 | Failure retry | `node scripts/qa-runner.mjs rerun-failed` | 직전 실패 gate와 명시된 의존 gate만 재검사 |
 | Source-contract audit | `node scripts/qa-runner.mjs contracts --no-cache` | 전체 비브라우저 계약을 실행하되 렌더링 PASS는 주장하지 않음 |
-| Release certification | `node scripts/qa-runner.mjs full --no-cache` | 전체 로컬 소스·headless 경계를 한 번 실행 |
+| Release certification | push 때의 CI 실행(소유자 2026-11-30). 로컬 `full --no-cache`는 소유자가 요청할 때만 | 전체 소스·headless 경계를 push마다 한 번 실행 |
 | Deployed truth | `node scripts/qa-runner.mjs external --no-cache` | Pages, proxy, fast plane, Actions 상태를 현재 시점에 관찰 |
 
 로컬 브라우저 검사는 서로 다른 포트·프로세스에서 기본 2개씩 실행한다. 부팅 시간 등 성능 측정 gate는 manifest의 `exclusive: true`로 단독 실행하고, CI는 기존 matrix shard 안에서 1개씩 실행한다. `--browser-jobs 1`로 직렬 재현할 수 있다.
@@ -50,7 +50,7 @@ local affected/cache
 
 - `.github/workflows/ci.yml`: push/PR 소스 인증만 담당한다. 배포와 데이터-refresh 완료 트리거를 소유하지 않는다.
 - `.github/workflows/pages-deploy.yml`: 성공한 CI가 업로드한 `aio-release-attestation`의 정확한 SHA만 checkout·배포한다. mutable branch checkout이나 version 문자열만 비교하는 우회 경로는 없다.
-- `.github/workflows/data-watchdog.yml`: 로컬 데이터와 Pages/proxy/fast/live invariant를 한 aggregate profile로 실행한다. 한 plane 실패가 다른 plane 검사를 건너뛰지 않는다.
+- `.github/workflows/data-watchdog.yml`: `watchdog` profile — `watchdog-local`·`external` 그룹에 더해 manifest에서 `watchdog`가 붙은 data gate를 실데이터로 캐시 없이 다시 실행한다(같은 단계라 한 plane 실패가 다른 plane을 건너뛰지 않는다). 시계 이동 검사 `clock-shift`는 push·affected 경로가 아니라 여기서만 돈다.
 - `.github/workflows/operations-alert.yml`: CI, Pages, watchdog, knowledge lint, 두 refresh와 두 Cloudflare deploy의 실패를 workflow별 단일 이슈로 소유한다.
 - Cloudflare deploy workflows: 명시적 수동 권한, 직렬 concurrency, source contract, 고정 Wrangler 버전, Workers Logs sampling, 배포 후 health/provider smoke를 소유한다.
 
@@ -66,14 +66,11 @@ Pages 배포와 Cloudflare 배포는 서로 다른 권한 경계다. Pages 성�
 
 ## Ledger Loop Gates
 
-원장(RULES·QA-CHECKLIST·BUG-POSTMORTEM)과 문서 신선도는 서술이 아니라 실행되는 검사로 닫는다(R618). 세 게이트가 각각의 부채를 베이스라인에 동결하고 **증가만** 실패로 처리한다. 현재 부채 수치는 문서에 복사하지 않고 베이스라인 파일에서 읽는다.
+`scripts/ci-ledger-integrity-check.mjs`가 R 번호 결번 집합과 `verify_by:` 없는 신규 OPEN을 베이스라인(`_context/rule-gap-manifest.json`, `_context/open-item-baseline.json`)에 동결하고 증가만 실패로 처리한다. `--write`는 승인된 일괄 변경에만 쓴다. 문서 신선도(45일, P1125)는 어디서나 경고만 한다.
 
-| Gate | Freezes | Baseline |
-|---|---|---|
-| `scripts/ci-ledger-integrity-check.mjs` | R 번호 결번 집합, `verify_by:` 없는 신규 OPEN | `_context/rule-gap-manifest.json`, `_context/open-item-baseline.json` |
-| `scripts/ci-assertion-trace-check.mjs` | ledger-id를 인용하지 않는 신규 `check()`/`_assert()` 라벨 | `_context/assertion-trace-baseline.json` |
+## What A Gate May Check
 
-`--write`는 첫 도입과 **승인된 일괄 변경**에만 쓴다. 동결은 부채를 고정할 뿐 갚지 않으므로 감소는 별도 QA 항목으로 추적한다. 문서 신선도(45일, P1125)는 v60.50부터 동결하지 않고 어디서나 경고만 한다 — 날짜가 지나는 것은 코드 변경이 아니다. 면제 규칙은 코드에 명시한다: `historical-snapshot && !autoRefresh`이며, `auto_refresh: true`가 파일명 기반 kind 추측과 충돌하면 면제하지 않고 드러낸다.
+gate는 사용자가 할 수 있는 일(제품 코드를 불러 결과를 본다, 브라우저를 몬다), 데이터 사실(발행 산출물을 읽는다), 구조 규칙(레이어 의존, 전역 하나의 주인, import 해석, 스크립트 순서)만 검사한다. 소스 텍스트를 정규식·`includes()`·`toString()`으로 고정하는 검사, 퇴역한 이름이 없다는 검사, 다른 검사가 있다는 검사는 두지 않는다 — 텍스트 고정은 `ci-text-pin-ratchet-check`가 줄이기만 허용한다. 로컬은 affected gate만 돌고, push CI가 전체 인증 한 번이다(소유자 2026-11-30).
 
 ## Change Rules
 
@@ -82,4 +79,3 @@ Pages 배포와 Cloudflare 배포는 서로 다른 권한 경계다. Pages 성�
 3. CI workflow에 긴 gate 목록을 다시 복사하지 않는다. manifest runner만 호출한다.
 4. 같은 실패가 반복되면 P entry, RULE/QA 항목과 실행 gate를 함께 닫는다.
 5. 배포 후 실패는 로컬 PASS와 별도로 보고하며 자동 source 수정이나 자동 deploy로 확대하지 않는다.
-6. 원장·단언·문서 부채를 다루는 새 gate는 동결 베이스라인과 `--write` 경로를 함께 선언하고, 부채 감소를 별도 QA 항목으로 남긴다(R618).

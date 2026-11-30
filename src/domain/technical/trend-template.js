@@ -6,8 +6,6 @@ import { RULES } from '../rules/thresholds.js';
 
 const TECH = RULES.technical;
 
-export const TEMPLATE_CHECK_IDS = Object.freeze(['aboveLongLines', 'line150Over200', 'line200Rising', 'line50OverLong', 'above50', 'offLow', 'nearHigh', 'relativeStrength']);
-
 const known = (...values) => values.every((value) => value != null && Number.isFinite(value));
 
 /**

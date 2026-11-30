@@ -22,14 +22,14 @@ export function loadFreshnessLedgers(root = globalThis) {
 }
 
 /**
- * { state, producedAt, checkedAt, basisSession, workflow, producer, blockedBy } for one public-data file name.
- * state: 'current' | 'late' | 'stale' | 'unknown'; 'blocked' when the refresh path waits on a missing secret.
+ * { state, producedAt, checkedAt, basisSession, workflow, producer } for one public-data file name.
+ * state: 'current' | 'late' | 'stale' | 'unknown'.
  * Without a ledger row (not loaded yet, or a ledger: false artifact) the state is 'unknown' and the caller may fall back to
  * the artifact's own clock.
  */
 export function readArtifactFreshness(file, { root = globalThis, now = Date.now() } = {}) {
   const spec = ARTIFACT_FRESHNESS[file];
-  if (!spec) return { state: 'unknown', producedAt: null, checkedAt: null, basisSession: null, workflow: null, producer: null, blockedBy: null };
+  if (!spec) return { state: 'unknown', producedAt: null, checkedAt: null, basisSession: null, workflow: null, producer: null };
   const ledger = spec.ledger === false ? null : root?.[ledgerSpec(spec.workflow).key] || null;
   const row = ledger?.artifacts?.[file] || null;
   return {
@@ -39,6 +39,5 @@ export function readArtifactFreshness(file, { root = globalThis, now = Date.now(
     basisSession: row?.basisSession || null,
     workflow: spec.workflow,
     producer: spec.producer,
-    blockedBy: spec.blockedBy || null,
   };
 }

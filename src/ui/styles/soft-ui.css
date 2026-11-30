@@ -49,8 +49,8 @@ body { background: var(--color-background-body); font-family: var(--font-sans); 
 /* v58.68 (owner 2026-10-23): a shortcut hint is noise where there is no keyboard (phone, tablet). */
 
 .nav-section { display: flex; flex-direction: column; gap: 2px; padding: 0; margin: 0; border: 0; }
-.nav-section + .nav-section { border-top: 0; margin-top: 0; }
-.nav-label { padding: 0 12px 4px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); letter-spacing: 0; text-transform: none; }
+/* v60.75 (owner 2026-11-30): the groups have no printed label; the gap alone separates them (aria-label names each). */
+.nav-section + .nav-section { border-top: 0; margin-top: 16px; }
 .nav-item {
   min-height: 32px; height: auto; padding: 0 12px; margin: 0;
   display: flex; align-items: center; border-radius: var(--radius-element); border: 0;
@@ -174,7 +174,6 @@ h2, .section-title, .widget-title, .aio-card-title, .section-header {
   border: 0; border-radius: var(--radius-container); background: var(--color-background-card); box-shadow:none;
 }
 #home-operator-note .aio-operator-note-card { padding: 22px 26px; }
-#home-operator-note .aio-operator-note-kicker { color: var(--color-text-secondary); }
 
 .trend-card, .regime-axis, .macro-stat, .temp-tile, .thp-quadrant-card, .tp-card, .masters-metric, .regime-scenario-card, .scr-funnel-step, .sh-base-panel-s1, .empty-state, .stock-chart-evidence, .masters-detail-card, .rates-guide {
   border: 0 !important; border-radius: var(--radius-container) !important; background: var(--sx-ink-a03) !important; box-shadow: none !important;
@@ -249,15 +248,16 @@ details > summary { cursor: pointer; }
 .aio-frame-visual { min-width: 0; } /* v59.70 (S24): a story frame's one visual; wide charts shrink instead of widening the card */
 .aio-asof { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: var(--radius-full); background: var(--sx-ink-a03); color: var(--color-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .aio-asof[title] { cursor: help; }
+.aio-asof[hidden] { display: none; }
 .aio-frame-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .aio-note-fold { margin-top: 6px; }
 /* v59.55: small inline folds (설명, 숫자와 집계 기준) read as captions; a small chevron after the words says they open. */
-.aio-note-fold > summary { display: inline-flex; align-items: center; gap: 6px; min-width: 24px; min-height: 24px; list-style: none; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
-.aio-note-fold > summary::-webkit-details-marker { display: none; }
-.aio-note-fold > summary::after {
+:is(.aio-note-fold, .thp-criteria-fold) > summary { display: inline-flex; align-items: center; gap: 6px; min-width: 24px; min-height: 24px; list-style: none; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
+:is(.aio-note-fold, .thp-criteria-fold) > summary::-webkit-details-marker { display: none; }
+:is(.aio-note-fold, .thp-criteria-fold) > summary::after {
   content: ''; display: inline-block; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
 }
-.aio-note-fold[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+:is(.aio-note-fold, .thp-criteria-fold)[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
 .aio-note-fold__text { margin: 2px 0 0; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-secondary); }
 .aio-frame-reading { margin: 0 0 12px; max-width: 72ch; font-size: 14px; line-height: 1.65; text-wrap: pretty; color: var(--color-text-primary); }
 .sx-tile { background: var(--sx-ink-a03); border-radius: var(--radius-container); padding: 16px 20px; }
@@ -559,7 +559,7 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   .sx-btn { min-height: 44px; }
   .sx-seg > button, #aio-hub-tabs .aio-hub-tab { min-height: 44px !important; height: auto; }
   #aio-hub-tabs .aio-hub-tab { min-width: 44px; }
-  .aio-note-fold > summary { justify-content: center; min-width: 44px; min-height: 44px; } /* v58.80 first-users bundle 5: "설명" measured 21x44 */
+  :is(.aio-note-fold, .thp-criteria-fold) > summary { justify-content: center; min-width: 44px; min-height: 44px; } /* v58.80 first-users bundle 5: "설명" measured 21x44 */
   .sx-page-foot button { min-width: 44px; min-height: 44px; }
   /* The repo's 44px touch rule (responsive.css, v57.81) is not !important; the redesign's compact desktop heights
      (pills, tiles, chips, 32px nav rows) are, so the rule is restated here to win on every touch device. */

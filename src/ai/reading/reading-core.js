@@ -10,7 +10,6 @@ import { shortDate as md } from '../../domain/content/date-labels.js';
 
 export const READING_MAX_CHARS = READING_LIMITS.chars; // two blocks of 130–230 characters with room for a long proper name
 export const READING_MIN_CHARS = 60;
-export const READING_MAX_BLOCKS = READING_LIMITS.blocks;
 export const READING_SECTIONS = Object.freeze({ rules: '[규칙]', facts: '[사실 묶음]', retry: '[다시 쓰기]' });
 export const PROMPT_LABEL = /\[(?:규칙|사실\s?묶음|다시\s?쓰기)\]/;
 

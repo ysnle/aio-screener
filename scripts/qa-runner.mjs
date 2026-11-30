@@ -11,7 +11,7 @@ import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
 import { fileURLToPath } from 'node:url';
 import { validateBrowserEvidence, evidenceDigest } from './lib/browser-evidence.mjs';
 import { failureCauseLines } from './lib/qa-failure-cause.mjs';
-import { DATA_RUN_ENV, failureBlocks, qaOrigin, runsInDataRun } from './lib/qa-live-data.mjs';
+import { DATA_RUN_ENV, WATCHDOG_PROFILE, failureBlocks, qaOrigin, runsInDataRun } from './lib/qa-live-data.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifestPath = process.env.AIO_QA_MANIFEST_PATH ? resolve(process.env.AIO_QA_MANIFEST_PATH) : join(root, 'architecture', 'qa-pipeline.json');
@@ -434,6 +434,20 @@ if (!selectedGroups.length || invalidGroups.length) {
 }
 
 let selectedGates = allGates.filter((gate) => selectedGroups.includes(gate.group) || changedGateIds.includes(gate.id));
+// The watchdog re-runs the data gates flagged `watchdog` on live data beside its own groups: uncached, in the watchdog
+// group's phase and kind (so a red data gate never skips the external planes), with the flag's args when it names them.
+if (profile === WATCHDOG_PROFILE) {
+  const home = manifest.groups[selectedGroups[0]];
+  const watched = allGates.filter((gate) => gate.watchdog && !selectedGroups.includes(gate.group)).map((gate) => ({
+    ...gate,
+    group: selectedGroups[0],
+    phase: Number(home.phase || 0),
+    kind: home.kind || 'static',
+    cache: false,
+    args: Array.isArray(gate.watchdog?.args) ? gate.watchdog.args : (gate.args || []),
+  }));
+  selectedGates = [...selectedGates, ...watched];
+}
 
 if (requestedGateIds || changedGateIds.length) {
   const byId = new Map(allGates.map((gate) => [gate.id, gate]));

@@ -6,6 +6,7 @@
 // and an agent can find a section by name instead of by its CSS. The visual classes are the existing sx-card ones, so a
 // section moved onto the frame keeps its look.
 import { el } from './dom.js';
+import { pageCloseDate } from '../../domain/market/session/page-close.js';
 
 export const READING_MAX = 240;
 // The chip's length contract. The chip never cuts its text — a cut "11/17 반영 전" read "11/17 반영", the
@@ -23,10 +24,20 @@ export function isSecondaryClass(className) {
   return new RegExp(SECONDARY_TEXT_PATTERN, 'i').test(String(className || ''));
 }
 
+// One date per page (owner 2026-11-30): a chip that only names the close the topbar already names ("11/27 종가",
+// "11/27(금) 마감") is not drawn; a chip with another date or a lag ("11/16 종가, 11/17 반영 전") stays.
+const PLAIN_CLOSE_CHIP = /^(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(?:종가(?:\s*기준)?|마감)?$/;
+export function repeatsPageClose(text, nowMs = Date.now()) {
+  const match = String(text || '').trim().match(PLAIN_CLOSE_CHIP);
+  const page = match ? pageCloseDate(nowMs) : null;
+  return !!page && Number(page.slice(5, 7)) === Number(match[1]) && Number(page.slice(8, 10)) === Number(match[2]);
+}
+
 /** The as-of chip: a short date or session state; the longer method sentence goes in its hover. */
 export function asOfChip(doc, text, detail = '') {
   const chip = el(doc, 'span', String(text || ''), 'aio-asof');
   if (detail) chip.title = detail;
+  if (repeatsPageClose(text)) chip.hidden = true;
   return chip;
 }
 
@@ -65,6 +76,7 @@ export function setAsOf(doc, head, text, detail = '') {
     if (actions) actions.before(chip); else head.append(chip);
   }
   chip.textContent = String(text);
+  chip.hidden = repeatsPageClose(text);
   if (detail) chip.title = detail; else chip.removeAttribute('title');
   return chip;
 }

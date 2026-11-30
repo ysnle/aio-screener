@@ -62,7 +62,8 @@ export function renderValidationState(documentRef, root, metadata, listingMarket
     const plain = read.chips.includes('판단 불가') ? '과거 검증으로는 아직 효과를 판단할 수 없습니다' : read.chips.join(', ');
     const chips = documentRef.createElement('span');
     chips.className = 'scr-banner-chips scr-banner-text';
-    chips.textContent = `${plain ? `${plain} — ` : ''}순위는 확인할 후보 목록입니다`;
+    // One clause — the validation state; what the ranking is stays in the hover.
+    chips.textContent = plain || '순위는 확인할 후보 목록입니다';
     // The 순위 view carries the state chips and the link; the sentence is the 사후 검증 hero's.
     banner.title = read.sentence;
     const link = documentRef.createElement('button');
@@ -77,7 +78,7 @@ export function renderValidationState(documentRef, root, metadata, listingMarket
     short.className = 'scr-banner-short';
     short.dataset.aioScreenerAction = 'tab';
     short.dataset.aioScreenerArg = 'backtest';
-    short.textContent = `${plain ? `${plain} — ` : ''}순위는 확인할 후보 목록 ›`;
+    short.textContent = `${plain || '순위는 확인할 후보 목록'} ›`;
     short.title = read.sentence;
     banner.replaceChildren(chips, link, short);
   }

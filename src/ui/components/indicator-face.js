@@ -1,13 +1,15 @@
-// the face of an indicator screen and its only three kinds of fold. The face
+// the face of an indicator screen and its only kinds of fold. The face
 // is never folded — each indicator is one row: its title, a state chip (a word, so the state is not told by colour alone),
 // the headline value with the distance to the next state, and at most ROW_LINES_MAX short lines under it (why it holds its
-// state, what would change it). What may fold is the raw table behind the rows, the method and the data sources, each
-// marked with data-fold-kind so scripts/ci-fold-kind-check.mjs can tell a permitted fold from a hidden section.
+// state, what would change it). What may fold is the raw table behind the rows, the method, the data sources and, under an
+// AI reading, the evidence list it was checked against (its clues, the documents and what it could not confirm — the
+// reading's verdict and paragraphs stay on the face), each marked with data-fold-kind so scripts/ci-fold-kind-check.mjs
+// can tell a permitted fold from a hidden section.
 // Styles: src/ui/styles/regime-quality.css (.ind-row, .ind-fold, .ind-raw).
 import { el } from './dom.js';
 import { fillOnOpen } from './lazy-fold.js';
 
-export const FOLD_KINDS = Object.freeze({ 'raw-table': '원자료 표', method: '계산 방법', sources: '데이터 출처' });
+export const FOLD_KINDS = Object.freeze({ 'raw-table': '원자료 표', method: '계산 방법', sources: '데이터 출처', evidence: '근거와 확인하지 못한 것' });
 export const ROW_LINES_MAX = 2;
 
 /**

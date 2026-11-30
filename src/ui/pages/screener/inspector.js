@@ -102,10 +102,28 @@ function renderExcessBars(documentRef, row, benchmark) {
     line.append(label, bars, value);
     host.append(line);
   }
-  const legend = documentRef.createElement('p');
-  legend.className = 'sx-meta scr-excess-legend';
-  legend.textContent = `색 막대 = 종목, 옅은 막대 = S&P 500(SPY), 오른쪽 = 차이, 둘 다 ${rowDay} 종가`;
-  host.append(legend);
+  // A swatch key over the rows — 종목 (the
+  // direction-coloured bar), SPY (the light bar), 차이 over the right column; the shared close is its hover.
+  const key = documentRef.createElement('div');
+  key.className = 'scr-excess-row scr-excess-key';
+  key.title = `종목과 S&P 500(SPY), 둘 다 ${rowDay} 종가`;
+  const swatch = (kind, word) => {
+    const item = documentRef.createElement('span');
+    item.className = 'scr-excess-key-item';
+    const mark = documentRef.createElement('i');
+    mark.className = `scr-excess-swatch is-${kind}`;
+    mark.setAttribute('aria-hidden', 'true');
+    item.append(mark, word);
+    return item;
+  };
+  const marks = documentRef.createElement('span');
+  marks.className = 'scr-excess-key-marks';
+  marks.append(swatch('stock', '종목'), swatch('index', 'SPY'));
+  const gapHead = documentRef.createElement('span');
+  gapHead.className = 'scr-excess-value';
+  gapHead.textContent = '차이';
+  key.append(documentRef.createElement('span'), marks, gapHead);
+  host.prepend(key);
 }
 
 /** Why drawer (inspector / bottom sheet), watchlist and compare tray. */

@@ -12,7 +12,7 @@ export const CLASSIC_BOOT_SCRIPTS = GLOBAL_SCRIPTS.filter((file) => !ON_DEMAND_C
 // allowlist" step) and the public-data paths it leaves out. ci-boot-bundle-budget-check.mjs fails when the workflow and
 // these lists differ, so a measurement staged from them is the deploy's layout.
 export const PAGES_ROOT_FILES = ['index.html', '404.html', 'offline.html', 'sw.js', 'version.json', 'og-image.svg', 'og-image.png', 'robots.txt', 'sitemap.xml', 'public-artifact-manifest.json', 'public-config.json', '_headers'];
-export const PAGES_DATA_EXCLUDES = ['sec-fundamentals.json', 'sec-fundamentals-extended.json', 'telegram-observed.json', 'screener-extended-universe.json', 'score-backtest-history.json', 'score-backtest-longrun.json', 'operations-slo-window.json', 'telegram-reference-window.json', 'masters/holdings.json', 'masters/history-holdings.json', 'masters/issuer-aggregates.json', 'masters/managers/', 'masters/managers-store.json', 'knowledge/research-dossiers.json', 'knowledge/research-dossiers/', 'knowledge/coverage-matrix.json', 'knowledge/integrated-market-ai-frameworks.json', 'masters/cusip-ticker-map.json', 'knowledge/domain-dossiers.json', 'knowledge/domain-dossiers/', 'knowledge/learning-graph.json', 'knowledge/research-facts.json', 'knowledge/research-source-seeds.json'];
+export const PAGES_DATA_EXCLUDES = ['sec-fundamentals.json', 'sec-fundamentals-extended.json', 'telegram-observed.json', 'screener-extended-universe.json', 'score-backtest-history.json', 'score-backtest-longrun.json', 'operations-slo-window.json', 'masters/holdings.json', 'masters/history-holdings.json', 'masters/issuer-aggregates.json', 'masters/managers/', 'masters/managers-store.json', 'knowledge/research-dossiers.json', 'knowledge/research-dossiers/', 'knowledge/coverage-matrix.json', 'knowledge/integrated-market-ai-frameworks.json', 'masters/cusip-ticker-map.json', 'knowledge/domain-dossiers.json', 'knowledge/domain-dossiers/', 'knowledge/learning-graph.json', 'knowledge/research-facts.json', 'knowledge/research-source-seeds.json'];
 
 // Copies the deploy's code layout (root files, the classic scripts, src/) into `dest`, ready for build-pages-bundle.mjs.
 // public-data is left out on purpose: a measurement serves it from the repository (or a fixture overlay) instead of
@@ -28,6 +28,10 @@ export function stagePagesCode(repoRoot, dest) {
   return dest;
 }
 export const ESM_ENTRY = 'src/app/bootstrap.js';
+// The markup dispatcher's entry, which index.html runs before the bootstrap graph (src/ui/actions/entry.js says why).
+// Both are entry points of one build, so the action registry they share is one chunk, never a second copy.
+export const EARLY_ENTRY = 'src/ui/actions/entry.js';
+export const ESM_ENTRIES = [EARLY_ENTRY, ESM_ENTRY];
 // index.html links one stylesheet; it @imports the rest of src/ui/styles. Shipped as is, the browser finds those
 // imports only after the first file arrives (a second round trip before the page can paint); the deploy inlines them.
 export const STYLE_ENTRY = 'src/ui/styles/responsive.css';
@@ -39,7 +43,7 @@ export const ESM_TARGET = 'es2021';
 export function esmBundleOptions({ absWorkingDir, outdir }) {
   return {
     absWorkingDir,
-    entryPoints: { 'app/bootstrap': ESM_ENTRY },
+    entryPoints: { 'ui/actions/entry': EARLY_ENTRY, 'app/bootstrap': ESM_ENTRY },
     outdir,
     bundle: true,
     splitting: true,
@@ -54,12 +58,12 @@ export function esmBundleOptions({ absWorkingDir, outdir }) {
   };
 }
 
-// Output files the entry reaches through static imports: the set the browser fetches before first paint. Lazy
-// page chunks (dynamic import()) load on navigation and are excluded. Paths are metafile output keys.
-export function bootOutputs(metafile) {
+// Output files an entry reaches through static imports, the entry first. Lazy page chunks (dynamic import()) load on
+// navigation and are excluded. Paths are metafile output keys.
+export function staticOutputs(metafile, entryPoint) {
   const outputs = metafile.outputs;
-  const entry = Object.keys(outputs).find((file) => outputs[file].entryPoint === ESM_ENTRY);
-  if (!entry) throw new Error(`metafile has no output for ${ESM_ENTRY}`);
+  const entry = Object.keys(outputs).find((file) => outputs[file].entryPoint === entryPoint);
+  if (!entry) throw new Error(`metafile has no output for ${entryPoint}`);
   const seen = new Set();
   const queue = [entry];
   while (queue.length) {
@@ -69,6 +73,11 @@ export function bootOutputs(metafile) {
     for (const item of outputs[file]?.imports || []) if (item.kind === 'import-statement') queue.push(item.path);
   }
   return [...seen];
+}
+
+// The set the browser fetches before first paint: every entry index.html runs and what each reaches statically.
+export function bootOutputs(metafile) {
+  return [...new Set(ESM_ENTRIES.flatMap((entry) => staticOutputs(metafile, entry)))];
 }
 
 export function styleBundleOptions({ absWorkingDir, outfile }) {

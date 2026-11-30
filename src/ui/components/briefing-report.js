@@ -1,19 +1,17 @@
-// 브리핑 as one report, top to bottom: the kicker line, the hero figure, the headline with its marked word, the three short
-// lines, the five-session sequence, the basis week and the fine print. The values come from the domain
+// 브리핑 as one report, top to bottom: the kicker line, the hero figure, the standing line under the reading, the
+// five-session sequence, the basis week and the fine print. The values come from the domain
 // (domain/briefing/briefing-report.js over the opening read); this file only lays them out in the static slots of
 // #page-briefing. A slot whose value is missing hides, or prints the missing mark — never a 0.
 import { el } from './dom.js';
 import { signedBar } from './signed-bar.js';
 import { readMarketOpening } from './market-story.js';
-import { reportHero, reportHeadline, reportLines, sessionSequence, weekRows, finePrint, dayName } from '../../domain/briefing/briefing-report.js';
+import { reportHero, reportStanding, sessionDetail, sessionSequence, weekRows, finePrint, dayName } from '../../domain/briefing/briefing-report.js';
 import { marketClock } from '../../domain/market/session/session-bridge.js';
 import { sessionNotices, sessionNoticeText } from '../../domain/market/session/session-notice.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { signedText } from '../../domain/shared/number.js';
 import { BRIEFING_REPORT_WORDS as W } from '../../domain/content/briefing-report-words.js';
-import { buildDayAccount } from '../../domain/briefing/day-account.js';
-import { oneSessionDay } from '../../domain/market/day/one-session.js';
-import { EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
+import { EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -44,23 +42,28 @@ function paintHero(doc, hero) {
   host.replaceChildren(figure, side);
 }
 
-function paintHeadline(doc, headline) {
-  const host = doc.getElementById('briefing-headline');
-  if (!show(host, !!headline)) return;
-  if (!headline.accent) { host.textContent = headline.text; return; }
-  const [start, end] = headline.accent;
-  host.replaceChildren(doc.createTextNode(headline.text.slice(0, start)), el(doc, 'em', headline.text.slice(start, end), 'br-accent'), doc.createTextNode(headline.text.slice(end)));
-}
-
-function paintLines(doc, lines) {
-  const host = doc.getElementById('briefing-lines');
+function paintSessionDetail(doc, lines) {
+  const host = doc.getElementById('briefing-day-session');
   if (!show(host, lines.length > 0)) return;
   host.replaceChildren(...lines.map((line) => {
-    const li = el(doc, 'li', null, `br-line${line.tint ? ' is-tint' : ''}`);
-    li.dataset.line = line.id;
-    li.append(el(doc, 'b', line.key, 'br-line__key'), el(doc, 'span', line.text, 'br-line__text'));
+    const li = el(doc, 'li', null, 'br-day__session-line');
+    li.dataset.part = line.id;
+    if (line.label) li.append(el(doc, 'b', line.label), doc.createTextNode(' '));
+    li.append(doc.createTextNode(line.text));
     return li;
   }));
+}
+
+// 시장 상태's verdict word, the lede's first sentence and the link to the screen that owns them.
+function paintStanding(doc, standing) {
+  const host = doc.getElementById('briefing-standing');
+  if (!show(host, !!standing)) return;
+  const link = el(doc, 'button', '시장 상태에서 보기', 'flow-next-link');
+  link.type = 'button';
+  link.dataset.action = 'showPage';
+  link.dataset.arg = 'signal';
+  host.replaceChildren(...[standing.verdict ? el(doc, 'b', `시장 상태 ${standing.verdict}`, 'br-standing__verdict') : null,
+    standing.text ? doc.createTextNode(`${standing.verdict ? ' — ' : ''}${standing.text} `) : doc.createTextNode(' '), link].filter(Boolean));
 }
 
 // The sessions on an ordinal axis — one equal step per session, so each point sits over its column of the row beneath
@@ -157,13 +160,11 @@ export function renderBriefingReport({ documentRef: doc, root, interpretation, r
   const opening = readMarketOpening(root, interpretation, rerender);
   const hero = reportHero(opening, history);
   paintHero(doc, hero);
-  paintHeadline(doc, reportHeadline(opening));
-  // The day ledger (loaded by readMarketOpening): its lead story stands in for the 'gathered' line on a quiet session,
-  // and its ranks decide which earnings reaction a week row may name.
+  paintSessionDetail(doc, sessionDetail(opening));
+  paintStanding(doc, reportStanding(opening, interpretation?.regime || null));
+  // The day ledger (loaded by readMarketOpening): its ranks decide which earnings reaction a week row may name.
   const day = root?.[MARKET_DAY.key] || null;
   const briefs = root?.[EVENT_BRIEFS.key] || null;
-  const account = day ? buildDayAccount(oneSessionDay(day, history), { briefs, history, longrun: root?.[INDEX_LONGRUN.key] || null }) : null;
-  paintLines(doc, reportLines({ opening, nextEvent: interpretation?.crossroads?.nextEvent || null, checks: read?.checks || [], lead: account?.available ? account.stories[0] || null : null }));
   const asOf = (opening?.available && opening.asOf) || read?.asOf || null;
   paintSequence(doc, sessionSequence(history, asOf));
   const week = weekRows({ history, briefs, day, schedule, asOf });

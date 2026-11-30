@@ -20,6 +20,8 @@ import { RANKING_CONTRACTS } from '../../../data/screener-extended.js';
 import { usdKoreanText, finiteNumber as finite } from '../../../domain/shared/number.js';
 import { isoDay, stampDay } from '../../../domain/shared/session-date.js';
 import { shortDate } from '../../../domain/content/date-labels.js';
+import { isPageClose } from '../../../domain/market/session/page-close.js';
+import { repeatsPageClose } from '../../components/section-frame.js';
 import { renderDataState } from '../../components/data-state.js';
 import { SETUP_COLUMN_KEYS, setupColumnContent, renderSetupCards, requestSetupCalendar } from '../../components/setup-board-view.js';
 import { filterRows, passedOnlyApplied, renderFilterChips, renderFunnel, screenBoundsText, screenConditions, screenFieldLabel, screenFieldUnit, screenFieldWord, syncScreenerControlAvailability, syncUniverseScopeControl } from './filters.js';
@@ -471,7 +473,7 @@ function shareCloseDay(documentRef, table, body) {
   const header = table?.querySelector('th[data-column-key="price"]');
   if (!header) return;
   let tag = header.querySelector('.scr-head-note');
-  if (!common) { tag?.remove(); return; }
+  if (!common || repeatsPageClose(`${common} 종가`)) { tag?.remove(); return; } // the topbar names that close
   if (!tag) {
     tag = documentRef.createElement('small');
     tag.className = 'scr-head-note';
@@ -1029,7 +1031,14 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   const marketFactorSession = state?.metadata?.factorSessionDateByMarket?.[listingMarket] || state?.metadata?.factorObservedAt;
   const kstDay = (value) => { const at = Date.parse(value || ''); return Number.isFinite(at) && /T/.test(String(value)) ? new Date(at + 9 * 3600000).toISOString().slice(0, 10) : value; }; // 계산일 in KST
   const monthDay = (value) => { const day = stampDay(value); return day ? shortDate(day) : String(value || '').slice(0, 10) || '—'; };
-  if (asOf) asOf.textContent = marketFactorSession ? `${MARKET_LABELS[listingMarket] || ''} ${monthDay(marketFactorSession)} 종가 기준, ${state?.metadata?.asOf ? `${monthDay(kstDay(state.metadata.asOf))} 계산` : '계산일 미확인'}` : state?.metadata?.asOf ? `${monthDay(kstDay(state.metadata.asOf))} 계산` : '팩터 데이터 대기';
+  if (asOf) {
+    const full = marketFactorSession ? `${MARKET_LABELS[listingMarket] || ''} ${monthDay(marketFactorSession)} 종가 기준, ${state?.metadata?.asOf ? `${monthDay(kstDay(state.metadata.asOf))} 계산` : '계산일 미확인'}` : state?.metadata?.asOf ? `${monthDay(kstDay(state.metadata.asOf))} 계산` : '팩터 데이터 대기';
+    // One date per page (owner 2026-11-30): the topbar names the US close; the kicker speaks for another close or market
+    // and keeps the whole line as its hover.
+    const sameClose = listingMarket === 'US' && marketFactorSession && isPageClose(stampDay(marketFactorSession));
+    asOf.textContent = sameClose ? '' : full;
+    asOf.title = full;
+  }
   const provenance = page.querySelector('[data-screener-provenance]');
   if (provenance) {
     const metadata = state?.metadata || {};

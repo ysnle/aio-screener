@@ -181,8 +181,3 @@ export function feedFacets(rows, filter, { entityLimit = FEED_ENTITY_LIMIT } = {
   };
 }
 
-/** The three tiles over the shown rows: articles, articles with an extracted fact, and those whose fact is a figure. */
-export function feedTiles(rows) {
-  const list = Array.isArray(rows) ? rows : [];
-  return { articles: list.length, withFact: list.filter((row) => row.fact).length, withFigure: list.filter((row) => row.fact?.kind === '수치').length };
-}

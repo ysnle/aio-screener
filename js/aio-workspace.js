@@ -599,7 +599,7 @@ function _pfSyncEntryCurrencyLabels() {
   var costLabel = document.getElementById('pf-add-cost-label');
   var targetLabel = document.getElementById('pf-add-target-label');
   if (costLabel) costLabel.textContent = '매수 단가 (' + currency + ')';
-  if (targetLabel) targetLabel.textContent = '내 목표가 (' + currency + ', 선택)';
+  if (targetLabel) targetLabel.textContent = '내 목표가 (' + currency + ')';
 }
 if (typeof document !== 'undefined') document.addEventListener('input', function(event) {
   var id = event && event.target && event.target.id;
@@ -1445,7 +1445,7 @@ function _saveChatHistory(history) {
       localStorage.setItem(CHAT_HISTORY_LS, JSON.stringify(history));
       if (isQuotaExceeded && !window._aioQuotaWarningShown) {
         window._aioQuotaWarningShown = true;
-        if (typeof showToast === 'function') showToast('채팅 기록 용량 초과 — 자동 정리 (50건 유지). 키 백업 권장 (AIO.exportApiKeys())', 6000);
+        if (typeof showToast === 'function') showToast('채팅 기록 용량 초과 — 자동 정리 (50건 유지).', 6000);
         if (typeof console !== 'undefined' && console.warn) console.warn('[AIO v49.79 P424] localStorage quota exceeded — chat history pruned to 50.');
       }
       return true;
@@ -1453,8 +1453,8 @@ function _saveChatHistory(history) {
       try {
         while (history.length > 10) history.shift();
         localStorage.setItem(CHAT_HISTORY_LS, JSON.stringify(history));
-        if (typeof showToast === 'function') showToast('저장공간 심각 부족 — 채팅 기록 10건만 유지. AIO.exportApiKeys() 즉시 실행!', 10000);
-        if (typeof console !== 'undefined' && console.error) console.error('[AIO v49.79 P424] localStorage critical — backup API keys NOW.');
+        if (typeof showToast === 'function') showToast('저장공간 심각 부족 — 채팅 기록 10건만 유지.', 10000);
+        if (typeof console !== 'undefined' && console.error) console.error('[AIO v49.79 P424] localStorage critical — chat history pruned to 10.');
       } catch(e3) {
         if (typeof showToast === 'function') showToast('저장공간 완전 소진 — 채팅 저장 불가. localStorage 수동 정리 필요.', 15000);
         if (typeof console !== 'undefined' && console.error) console.error('[AIO v49.79 P424] localStorage save failed completely.', e3);

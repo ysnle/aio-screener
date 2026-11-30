@@ -17,7 +17,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .trend-chart-ref { stroke: rgba(var(--ink-rgb), 0.28); stroke-width: 1; stroke-dasharray: 3 4; }
 .trend-chart-ref.is-band-edge { stroke: none; }
 .trend-chart-guide.is-long { stroke: var(--color-text-tertiary, var(--color-text-secondary)); stroke-dasharray: 1 4; opacity: 0.8; }
-.charts-legend { margin: 2px 0 0; font-size: 12px; color: var(--color-text-secondary); }
 .trend-chart-guide { fill: none; stroke: var(--color-text-secondary); stroke-width: 1.2; stroke-dasharray: 4 3; stroke-linecap: round; } /* v58.80 run-5: the 50-day line the trend verdict reads */
 .trend-chart-ref-label { font-size: 12px; fill: var(--color-text-secondary); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--color-background-card); stroke-width: 3px; stroke-linejoin: round; } /* v58.79: a threshold names its value */
 @container (max-width: 380px) { .page .trend-chart-wrap .trend-chart:not(.is-actual-size) .trend-chart-ref-label { font-size: 17px; } }
@@ -38,18 +37,20 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 /* ═══ 1. 시장 상태 · 국면 판정 (3b) ═══════════════════════════════════════ */
 #page-signal > .sx-card, #page-signal > .mk-pair { margin: 0 0 16px; }
 
-/* ① Hero: verdict word + one line | tally bar + previous verdict. */
-.mk-hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; } /* first-users run 4 (S#10): the tally sat mid-height beside a long main column, leaving an empty block above it */
-.mk-hero__side { padding-top: 6px; }
-/* v58.80 run-5 (owner: "여백이 왜 이렇게 많아"): the leadership, money-flow and distribution lines ran down the left column
-   beside a short tally, leaving the right third empty; they span the card under the verdict and tally. */
-.mk-hero > .leaders-line { grid-column: 1 / -1; margin-top: -18px; }
+/* ① Hero: one column at every width — the verdict word, its tally right under it, then the six rows (the tally once sat
+   in a side column, which a phone stacked after the whole opening). */
+.mk-hero { display: flex; flex-direction: column; gap: 18px; }
 .mk-hero__main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mk-hero__tally { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+.mk-hero__tally .mk-tally__legend { margin-top: 6px; }
 .mk-hero__verdict-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
 .page .mk-hero__verdict { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em !important; line-height: 1.05; color: var(--color-text-primary); }
-/* The opening read heads 오늘 and 시장 상태 — the lede (one plain sentence, large), the fall bars, the diagnosis line,
-   one small record line (market-story.js paintOpening); the verdict word follows, small. */
-.mk-opening { display: flex; flex-direction: column; gap: 10px; }
+/* The opening read (market-story.js paintHomeFace / paintSignalFace): 오늘 leads with the session sentence (large); on
+   시장 상태 the verdict and its six rows lead, then the rebound, the fall, and the session under 직전 세션 at body size. */
+.mk-opening, .mk-opening__rebound, .mk-opening__session { display: flex; flex-direction: column; gap: 10px; }
+.mk-opening > .sx-kicker, .mk-opening__session > .sx-kicker { margin: 6px 0 0; }
+.mk-opening__session > .next-row { border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+.mk-opening__session > .opening-line[data-part="session"] { font-size: 14px; font-weight: 400; line-height: 1.6; letter-spacing: 0; }
 .mk-opening[hidden] { display: none; }
 .opening-line { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 .opening-line[data-part="session"] { font-size: 18px; font-weight: 600; line-height: 1.45; letter-spacing: -0.01em; }
@@ -58,7 +59,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .opening-line[data-part="records"] { font-size: 12px; color: var(--color-text-secondary); }
 .mk-opening-kr { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 .opening-line__label { font-weight: 700; color: var(--color-text-primary); }
-/* The other markets under the session lines: name and state | the clause (14px) over its figures (12px). */
+/* Whether the other markets confirm the rebound: name and mark | its figures from the low (12px). */
 .opening-cross { display: flex; flex-direction: column; gap: 6px; }
 .opening-cross__head { margin: 0; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); }
 .opening-cross__head b { font-weight: 700; color: var(--color-text-primary); }
@@ -67,16 +68,14 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .opening-cross__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 14px; line-height: 1.5; }
 .opening-cross__name b { font-weight: 700; color: var(--color-text-primary); }
 .opening-cross__state { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
-/* 부담 (and hikes priced, the policy axis's 부담 side) amber like the axis capsules; 양호 green; the rest secondary. */
-.opening-cross__state[data-state="burden"], .opening-cross__state[data-state="hike"] { color: var(--color-text-warning); }
-.opening-cross__state[data-state="favorable"] { color: var(--green-11); }
-.opening-cross__body { display: flex; flex-direction: column; min-width: 0; }
-.opening-cross__meaning { font-size: 14px; line-height: 1.5; color: var(--color-text-primary); }
-.opening-cross__figures { font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+/* 확인 green, 미확인 amber like a 부담 capsule (the word carries it too), 자료 없음 secondary. */
+.opening-cross__state[data-state="unmet"] { color: var(--color-text-warning); }
+.opening-cross__state[data-state="met"] { color: var(--green-11); }
+.opening-cross__figures { min-width: 0; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .opening-cross__row { grid-template-columns: minmax(0, 1fr); } }
 /* The rebound tracker (rebound-track.js): head, one row per session since the low (12px figures), the two conditions. */
 .rebound-track { display: flex; flex-direction: column; gap: 6px; }
-.rebound-track__head { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-primary); }
+.rebound-track__head { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--color-text-primary); }
 .rebound-track__state { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 .rebound-track__state[data-state="failed"] { color: var(--color-text-warning); }
 /* v60.72: the stage ladder under the head — one line per known stage, the reached ones in full ink. */
@@ -117,11 +116,9 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 @media (max-width: 600px) {
   .fall-bars { --fall-name: 7.2em; }
 }
-.page .mk-hero.has-opening .mk-hero__verdict { font-size: 14px; }
 .mk-opening__table { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--color-text-secondary); }
 .mk-hero__shape { font-size: 14px; color: var(--color-text-secondary); }
 .mk-hero__shape:empty { display: none; }
-.mk-hero__side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .mk-tally__bar { display: flex; height: 10px; gap: 3px; }
 .mk-tally__seg { flex: 1; border-radius: var(--radius-full); background: var(--mk-neutral-bar); }
 .mk-tally__seg.is-favorable { background: var(--mk-favorable-bar); }
@@ -141,7 +138,18 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 /* v59.70: 심리 and AI·반도체 집중 sit as a second block under a rule — not part of the six. */
 #page-signal #regime-board-watch.regime-quality-board { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid rgba(var(--ink-rgb), 0.12); }
 #page-signal #regime-board-watch[hidden] { display: none; }
-#page-signal .mk-axes .basis-chip { font-size: 12px; margin: 0; }
+#page-signal .regime-quality-board .basis-chip { font-size: 12px; margin: 0; }
+/* A row is two lines: the title, state and value · 기준까지, then the flip condition, muted. On a phone the value runs on
+   beside the title and state (the body's lines join the row), so a row is about three text lines. */
+#page-signal .regime-quality-board > .ind-row { padding-block: 10px; }
+#page-signal .regime-quality-board .ind-row__line { font-size: 12px; line-height: 1.55; }
+@media (max-width: 743px) {
+  #page-signal .regime-quality-board > .ind-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  #page-signal .regime-quality-board > .ind-row > .ind-row__body { display: contents; }
+  #page-signal .regime-quality-board .ind-row__head { flex: 0 0 auto; }
+  #page-signal .regime-quality-board .ind-row__value { flex: 1 1 14em; line-height: 1.45; }
+  #page-signal .regime-quality-board .ind-row__line { flex: 1 1 100%; }
+}
 .mk-axis__links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .mk-axis__links .flow-next-link { font-size: 12px; }
 #page-signal .mk-axes > .regime-stress-outcomes { margin: 12px 0 0; padding: 0; border-top: 0.5px solid rgba(var(--ink-rgb), 0.08); }
@@ -337,10 +345,8 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 @media (max-width: 1279px) {
   .mk-macro-top { grid-template-columns: 340px minmax(0, 1fr); }
   .mk-macro-top.is-held { grid-template-columns: minmax(0, 1fr) 340px; }
-  .mk-hero { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
 }
 @media (max-width: 1023px) {
-  .mk-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .bb-pair, .mk-macro-top, .mk-macro-top.is-held { grid-template-columns: minmax(0, 1fr); }
   .mk-macro-top > .sx-card:first-child { position: static; }
   .mk-senti-hero { grid-template-columns: minmax(0, 1fr); }
@@ -370,7 +376,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 
 /* v58.80 (first-users F05): same rule as 오늘 — the page column, not the window, decides when the hero stacks. */
 @container aio-main (max-width: 840px) {
-  .mk-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .bb-pair, .mk-macro-top, .mk-macro-top.is-held { grid-template-columns: minmax(0, 1fr); }
 }
 

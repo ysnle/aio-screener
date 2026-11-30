@@ -1,6 +1,6 @@
 # ADR-0006: 런타임은 하나로 간다 — 옛 `js/` 층을 단계로 없앤다
 
-상태: 채택 (2026-11-30). 근거 지도: `plans/maps/`. 단계와 진행: `plans/target-architecture.md`.
+상태: 채택 (2026-11-30). 근거 지도: Git 이력의 `plans/maps/`(2026-11-30). 단계와 진행: `architecture/target-architecture.md`.
 
 ## 맥락
 

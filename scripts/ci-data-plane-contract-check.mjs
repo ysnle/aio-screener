@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { watchdogGates } from './lib/qa-live-data.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -14,7 +15,7 @@ const rollbackResolver = await import('./resolve-worker-rollback-version.mjs');
 const workerImpact = await import('./worker-deploy-impact.mjs');
 const watchdog = read('.github/workflows/data-watchdog.yml');
 const qaPipeline = JSON.parse(read('architecture/qa-pipeline.json'));
-const watchdogScripts = (qaPipeline.profiles?.watchdog || []).flatMap((group) => qaPipeline.groups?.[group]?.gates || []).map((gate) => gate.script);
+const watchdogScripts = watchdogGates(qaPipeline).map((gate) => gate.script);
 
 for (const token of ['scheduled', 'publishQuotes', 'AIO_QUOTES_KV', "'quotes:current'", "'quotes:heartbeat'", 'validateMarketSnapshot', 'tier0Coverage']) {
   if (!worker.includes(token)) fail(`Worker missing ${token}`);

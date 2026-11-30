@@ -13,17 +13,6 @@ function stubDocument() {
 const textOf = (item) => `${item.textContent || ''} ${(item.children || []).map(textOf).join(' ')}`;
 
 export const cases = [
-  { id: 'P3-DATA-08', name: 'DART의 정의되지 않은 오류(900)는 미공시가 아니라 실패로 남아 이전 재무가 이어진다', run: async ({ load }) => {
-      const dart = await load('scripts/fetch-dart-fundamentals.mjs');
-      assert.equal(dart.dartReportOutcome({ status: '900', message: 'x' }), 'failed');
-      assert.equal(dart.dartReportOutcome({ status: '013' }), 'absent');
-      assert.equal(dart.dartReportOutcome({ status: '020' }), 'fatal');
-      assert.equal(dart.dartReportOutcome({ status: '000', list: [{ account_nm: '매출액' }] }), 'found');
-      const previous = { count: 2, generatedAt: '2026-10-20T00:00:00Z', companies: { '005930.KS': { fiscalYear: 2025 }, '000660.KS': { fiscalYear: 2025 } } };
-      const merged = dart.mergeWithPrevious({ '005930.KS': { fiscalYear: 2025 } }, [{ sym: '000660.KS', reason: `DART status 900` }], previous);
-      assert.ok(merged.companies['000660.KS'], 'a failed read keeps the previous filing');
-      assert.equal(merged.count, 2);
-  } },
   { id: 'P3-RUNTIME-02', name: '같은 행 수·같은 날짜로 구성이 바뀌면 요청 시 계산 캐시가 이전 판정을 돌려주지 않는다', run: async ({ load }) => {
       const { createOnDemandSymbolReader } = await load('src/data/on-demand-symbol.js');
       let rows = [{ sym: 'TEST', factorSessionDate: '2026-10-29' }];

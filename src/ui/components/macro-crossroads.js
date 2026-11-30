@@ -98,7 +98,7 @@ function themeLinks(doc, root, item, max) {
     button.title = '테마 화면의 한국 테마 단계';
     buttons.push(button);
   }
-  return { label: wind === 'tail' ? '이 시나리오의 수혜 테마(현재 강약과 별개)' : '영향이 갈리는 테마', buttons };
+  return { label: wind === 'tail' ? '이 시나리오의 수혜 테마' : '영향이 갈리는 테마', buttons };
 }
 
 // The themes as one row of their own (브리핑's split read).
@@ -182,7 +182,9 @@ function scenarioCard(doc, root, item, frame = null) {
     el(doc, 'span', `${CHOICE_WORDS.favored}: ${item.favored.map((key) => CHOICES[key]).join(', ')}`, 'xr-tag is-choice'));
   // Favored stays; a conflict with the past frequency is named beside it.
   if (item.pastConflict) tags.append(pastConflictTag(doc, item));
-  card.append(head, ...(sub ? [el(doc, 'p', sub, 'xr-map-sub')] : []), tags);
+  // The picked row above already says what the scenario is; the card keeps it as the head's hover, not a second line.
+  if (sub) head.title = sub;
+  card.append(head, tags);
   const body = el(doc, 'div', null, 'xr-branch-body');
   body.append(chainRow(doc, item.chain));
   const impact = el(doc, 'dl', null, 'xr-impact');

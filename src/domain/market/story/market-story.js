@@ -13,7 +13,7 @@ import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { readIndexLongrun, risesInFalls, LONGRUN_DEFINITION } from '../indices/long-run.js';
 import { fallFrame, stageOf } from './fall-frame.js';
 import { episodeOf, reboundOf, reboundStanceSaid } from './rebound.js';
-import { reboundQualityOf } from './rebound-quality.js';
+import { reboundQualityOf, reboundCheckLines } from './rebound-quality.js';
 import { rallyAttemptRead } from '../regime/rally-attempt.js';
 import { FOLLOW_THROUGH_WORDS } from '../../content/rebound-words.js';
 import { sessionPointBack } from '../session/close-series.js';
@@ -29,7 +29,7 @@ import { oasDelta20Bp } from '../credit/credit-read.js';
 import { creditJudgement, creditReading, cccTailLine } from '../../briefing/credit-reading.js';
 import { vixBand } from '../sentiment/narrative.js';
 import { sessionReadOf } from './session-read.js';
-import { crossMarketRows, crossMarketLines, crossMarketSynthesis } from './cross-market.js';
+import { crossMarketRows } from './cross-market.js';
 import { reboundTrackOf, REBOUND_TRACK_INDEXES } from './rebound-track.js';
 import { earningsReadOf } from './earnings-read.js';
 import { sessionCatalysts, sessionDivergences } from '../day/day-cause.js';
@@ -825,14 +825,14 @@ export function fallStandings(opening, { limit = 5 } = {}) {
  *   bars?: {bars: object[], scale: number, marks: object[]}, diagnosis?: object|null, rebound?: object|null, korea?: object, table?: object[], standings?: object[], longrun?: boolean, cross?: object[]}}
  *   `catalysts`: the ledger's headlines linked to this session (day/day-cause.js; their line sits under the session line);
  *   `divergences`: the session's cross-asset divergences (day/day-cause.js; AI facts only).
- *   `lines`: the face's text — the session lines, the cross-market head (the rebound's tally, only on a rebound) and one
- *   'cross' line per row, the lede, the diagnosis line (its label the state word), the rebound's conditions line (its label
- *   the rebound word; it ends with the stance), the one small record line. `cross`: the rows themselves (cross-market.js).
+ *   `lines`: the face's text — the session lines, on a rebound the confirmation head (its tally) and one 'cross' line per
+ *   check (rebound-quality.js reboundCheckLines), the lede, the diagnosis line (its label the state word), the rebound's
+ *   conditions line (its label the rebound word; it ends with the stance), the one small record line. `cross`: the
+ *   other markets' state rows (cross-market.js) the AI facts and the briefing's fine print read.
  *   `rebound.checks.texts`: 시장 상태's rows for 다음에 확인할 가격 조건; `rebound.stance`: what each stance costs in this state
  *   (the face's paragraph and the guide); `rebound.quality`: whether other markets confirm it from its low (rebound-quality.js;
- *   its tally heads the cross-market rows, each row carrying its own check's mark). `track`: the rebound session by session
- *   since its low (rebound-track.js; null without a rebound). `crossSummary`: the rows as 오늘's one sentence
- *   (cross-market.js crossMarketSynthesis; null without rows).
+ *   its tally heads the confirmation lines). `track`: the rebound session by session
+ *   since its low (rebound-track.js; null without a rebound).
  */
 export function buildMarketOpening({ history = [], macroHistory = null, longrun = null, through = null, day = null, afterHours = null, briefs = null, regularMoves = null, regime = null, events = [], earnings = null, flows = null } = {}) {
   const asOf = through || usSessions(history).at(-1)?.date || null;
@@ -867,7 +867,7 @@ export function buildMarketOpening({ history = [], macroHistory = null, longrun 
   const quality = rebound?.quality || null;
   const cross = crossMarketRows({ history, macroHistory, regime, events, asOf, quality });
   const ftd = rebound ? followThroughSaid(rebound, history, asOf) : NOTHING;
-  // The rebound followed session by session since its low (시장 상태 and 기술적 분석 print it; 오늘 does not).
+  // The rebound followed session by session since its low (시장 상태 prints it; 기술적 분석 and 오늘 link there with its head).
   const track = reboundTrackOf({ history, rows, rebound, asOf, ftd, indexes: OPENING_INDEXES.filter((spec) => REBOUND_TRACK_INDEXES.includes(spec.id)) });
   // Under the diagnosis: whether the earnings the price rests on moved (the interpretation's index-earnings stage).
   // The headlines the ledger linked to this session's moves, under the session line; the divergences go to the AI facts.
@@ -881,8 +881,10 @@ export function buildMarketOpening({ history = [], macroHistory = null, longrun 
     { id: 'spread', label: session?.spread?.label || '', said: session?.spread?.said || NOTHING },
     { id: 'split', label: session?.split?.label || '', said: session?.split?.said || NOTHING },
     { id: 'after-hours', label: session?.afterHours?.label || '', said: session?.afterHours?.said || NOTHING },
+    // On a rebound, whether each other market confirms it from its low (with the regime of this session, as the state rows);
+    // the states those markets carry are 시장 상태's rows.
     { id: 'cross-head', label: cross.length && quality ? quality.word : '', said: cross.length && quality ? quality.said : NOTHING },
-    ...crossMarketLines(cross).map((line) => ({ id: 'cross', ...line })),
+    ...(cross.length ? reboundCheckLines(quality) : []).map((line) => ({ id: 'cross', ...line })),
     { id: 'lede', label: '', said: lede },
     { id: 'diagnosis', label: diagnosis && diagnosis.state !== 'none' ? diagnosis.word : '', said: diagnosisLineSaid(diagnosis, { ndx: rows.ndx, asOf, breadth }) },
     { id: 'earnings', label: earningsRead?.word || '', said: earningsRead?.said || NOTHING },
@@ -899,7 +901,7 @@ export function buildMarketOpening({ history = [], macroHistory = null, longrun 
     const cells = OPENING_MOVES.filter((n) => row.claims[n]).map((n) => say(n === 1 ? '하루 {m}' : '{n}거래일 {m}', { n: String(n), m: row.claims[n] }));
     return { id: spec.id, part: spec.part, said: say('{lab}, {d}: {cells}, {fall}', { lab: spec.full || row.label, d: shortDate(row.asOf), cells: sayJoin(cells, ', '), fall: fallSaid(row, row.asOf) }) };
   });
-  return { available: true, asOf, rows, lines, bars: barsOf(rows), diagnosis, rebound, session, catalysts: catalysts.items, divergences, cross, crossSummary: crossMarketSynthesis(cross), track, earnings: earningsRead, korea, table, standings, longrun: !!longrun };
+  return { available: true, asOf, rows, lines, bars: barsOf(rows), diagnosis, rebound, session, catalysts: catalysts.items, divergences, cross, track, earnings: earningsRead, korea, table, standings, longrun: !!longrun };
 }
 
 /** The opening as typed fact lines for an AI reading or the chat (the text the screens print, and the rule word). */

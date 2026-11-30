@@ -7,6 +7,7 @@
 import { CHART_LAYERS, resolveLayers, layerFacts } from '../../domain/technical/chart-layers.js';
 import { createStorageGateway } from '../../platform/storage.js';
 import { el } from './dom.js';
+import { controlSlot } from './stock-chart-controls.js';
 
 const PREF_KEY = 'chart-layer-pref-v1';
 const storage = createStorageGateway();
@@ -379,14 +380,15 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
   row.append(group('기본', 'base'), group('추가 이평선', 'ma'), group('보조 지표', 'extra'));
   const read = readHost || el(doc, 'div', null, 'stock-chart-layer-read');
   read.setAttribute('aria-live', 'polite');
-  const anchor = compact ? null : doc.getElementById('stock-chart-intervals');
-  if (anchor) { anchor.insertAdjacentElement('afterend', row); row.insertAdjacentElement('afterend', read); }
+  // The toggle row goes into the slot's display controls, the read first under the chart (stock-chart-controls.js).
+  if (!compact) { controlSlot(doc, 'layers')?.append(row); controlSlot(doc, 'reads')?.prepend(read); }
 
   function syncRead() {
     // A compact index card names its trend in its head (market-charts.js barsChartReading, the same bars and classifier),
     // so its chips leave the trend out.
     const chips = layerFacts(layers, active, bars, price).filter((chip) => !compact || chip.id !== 'trend');
-    read.replaceChildren(...chips.map((chip) => { const span = el(doc, 'span', chip.text, `chart-chip is-${chip.tone}`); span.dataset.fact = chip.id; if (chip.title) span.title = chip.title; return span; }));
+    // Read-only facts are plain text items (chart-read), apart in form from the setting chips, which are buttons with ×.
+    read.replaceChildren(...chips.map((chip) => { const span = el(doc, 'span', chip.text, `chart-read is-${chip.tone}`); span.dataset.fact = chip.id; if (chip.title) span.title = chip.title; return span; }));
     read.hidden = !chips.length;
   }
   function syncLegend() {

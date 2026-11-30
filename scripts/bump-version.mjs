@@ -11,8 +11,7 @@
 //   2. js/aio-core.js — APP_VERSION 상수
 //   3. sw.js       — SW_VERSION + SW_BUILD
 //   4. version.json
-//   5. CLAUDE.md (루트)   — "현재 버전" 줄 (있을 때만; 없으면 건너뜀)
-//   6. _context/CLAUDE.md — "현재 버전" 줄 (있을 때만; 없으면 건너뜀)
+//   (5–6 retired v60.75: agent guides carry no version line)
 //   7. 런타임/배포 메타데이터 — public-config.json, architecture/*.json appRevision·workerRevision,
 //      worker/wrangler.proxy.toml AIO_APP_REVISION, public-data/operations-status.json
 //   8. CHANGELOG.md — 새 버전 섹션 헤더 삽입
@@ -285,28 +284,8 @@ try {
   errors.push(`version.json: ${e.message}`);
 }
 
-// ── 5–6. 에이전트 가이드의 "현재 버전" 줄 ─────────────────────────────────────
-// 정본은 version.json과 생성형 _context/CURRENT-STATE.md다. 가이드가 "현재 버전" 줄을 들고 있으면
-// 그 한 줄만 바꾸고(문서 전체 치환은 과거 기록을 위조했다), 줄이 없으면 아무것도 쓰지 않는다.
-// 예전에는 줄이 없을 때 파일 전체의 prevVer를 치환하는 대체 경로가 있었는데, 그 경로가 이력 텍스트를
-// 오염시키는 원인이었으므로 제거했다. 가이드에서 이 줄을 지우면 범프 대상에서 자연스럽게 빠진다.
-for (const [step, rel, pattern] of [
-  ['5', 'CLAUDE.md', new RegExp(`(현재 버전:\\s*\\*\\*)${escRe(prevVer)}(\\*\\*)`)],
-  ['6', '_context/CLAUDE.md', new RegExp(`(\\*\\*현재 버전\\*\\*:\\s*)${escRe(prevVer)}\\b()`)],
-]) {
-  console.log(`${step}. ${rel} 패치...`);
-  try {
-    const md = read(rel);
-    if (pattern.test(md)) {
-      write(rel, md.replace(pattern, `$1${newVer}$2`));
-      console.log(`   ✓ ${rel} (현재 버전 줄만 치환)`);
-    } else {
-      console.log(`   - ${rel}: "현재 버전" 줄 없음 또는 이미 동기화됨 — 건너뜀`);
-    }
-  } catch (e) {
-    errors.push(`${rel}: ${e.message}`);
-  }
-}
+// v60.75: agent guides (CLAUDE.md, AGENTS.md) carry no version line; the version lives in version.json and the
+// generated _context/CURRENT-STATE.md, so there is nothing to patch in them.
 
 // ── 7. CHANGELOG.md — 새 섹션 헤더 삽입 ────────────────────────────────────
 console.log('7. CHANGELOG.md 패치...');

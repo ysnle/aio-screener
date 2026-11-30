@@ -4,6 +4,7 @@
 import { serverScreenReading } from '../../data/server-screen-readings.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
+import { isPageClose } from '../../domain/market/session/page-close.js';
 
 
 /** Paints `#<screen>-screen-reading`. `shownBasis` defaults to the close the shared interpretation is on (the 시장 상태,
@@ -25,10 +26,15 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
   const tag = doc.createElement('span');
   tag.className = 'screen-reading__tag';
   tag.textContent = 'AI 읽기';
-  const when = doc.createElement('span');
-  when.className = 'screen-reading__basis';
-  when.textContent = `${md(reading.basis)} ${basisLabel}`;
-  head.append(tag, when);
+  head.append(tag);
+  // One date per page: the topbar names the close and 뉴스's subtitle its window, so the date stands here only when it
+  // is a different close.
+  if (basisLabel === '종가 기준' && !isPageClose(reading.basis)) {
+    const when = doc.createElement('span');
+    when.className = 'screen-reading__basis';
+    when.textContent = `${md(reading.basis)} ${basisLabel}`;
+    head.append(when);
+  }
   const blocks = (reading.blocks || [reading.text]).map((text) => {
     const body = doc.createElement('p');
     body.className = 'screen-reading__text';

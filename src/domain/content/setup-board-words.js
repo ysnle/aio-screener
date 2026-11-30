@@ -24,15 +24,9 @@ export const SETUP_REASON_WORDS = Object.freeze({
   volumeNotDry: '거래량 안 마름'
 });
 
-export const SETUP_BAND_WORDS = Object.freeze({
-  template: '템플릿 통과',
-  near: '200일선 -10% 이내',
-  mid: '200일선 -30% 이내',
-  far: '200일선 -30% 밖'
-});
-
 export const SETUP_BOARD_WORDS = Object.freeze({
   templateLabel: '추세 템플릿(변형)',
+  indexLabel: '추세 템플릿',
   tiles: Object.freeze({ template: '템플릿 통과', base: '템플릿+베이스', ready: '돌파 대기' }),
   tileNotes: Object.freeze({ template: '8개 조건 모두', base: '베이스 완성', ready: '피벗 5% 이내, 손절폭 8% 이하' }),
   sectorTitle: '업종별 템플릿 통과',

@@ -1462,8 +1462,6 @@ async function _aioPrepareAIResearch(questionPlan, options) {
 }
 
 // ── Send message ───────────────────────────────────────────────────────
-// The console-only chat export (_aioExportChatData) and price/VIX alerts (_aioAddAlert/_aioCheckAlerts, the
-// background hidden-tab check) are retired — no screen created an alert or offered the export since v57.62/v57.77.
 
 // The 맞춤 profile set in the AI panel header (src/ai/session/user-profile.js) adapts the explanation
 // only; unset, the AI is told not to assume one and an answer that depends on risk appetite is split by case.
@@ -1782,7 +1780,7 @@ function updateAIPanelContext(pageId) {
   _aiCurrentCtx = ctxId;
   var titleEl = document.getElementById('ai-panel-title');
   var _ctxPublicTitle = String(chatContexts[ctxId].title || '리서치').replace(/^AI\s*/i, '').replace(/분석가/g, '리서치');
-  if (titleEl) { titleEl.textContent = 'AI 도우미'; titleEl.title = 'AI 도우미, ' + _ctxPublicTitle; var ctxLine = document.createElement('span'); ctxLine.className = 'ai-ph-ctx'; ctxLine.textContent = _ctxPublicTitle; titleEl.appendChild(ctxLine); } // run-5: the screen name is its own small line, never 'AI 도우미, ...'
+  if (titleEl) { titleEl.textContent = 'AI 도우미'; titleEl.title = 'AI 도우미, ' + _ctxPublicTitle; } // the screen's context is the title's hover only (owner 2026-11-30)
   _aioRenderAiPanelBasis(); // P1729
   // 메시지 이력 복원
   var msgsEl = document.getElementById('ai-panel-msgs');

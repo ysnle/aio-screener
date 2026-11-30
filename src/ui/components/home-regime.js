@@ -8,6 +8,7 @@ import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-
 import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenarios.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { sessionNoticeText, sessionNotices } from '../../domain/market/session/session-notice.js';
+import { isPageClose } from '../../domain/market/session/page-close.js';
 import { signedText } from '../../domain/shared/number.js';
 import { historyWaitText } from './data-state.js';
 import { MACRO_HISTORY } from '../../data/artifact-registry.js';
@@ -88,16 +89,18 @@ export function renderHomeRegime({ documentRef: doc, root, store = null }) {
     let today = '';
     try { today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()); } catch (_) { today = ''; }
     // A closure or short session in the next few days is said here: it is why the basis close stays where it is.
-    const text = [today, regime.available && regime.asOf ? `${shortDate(regime.asOf)} 미국 종가 기준` : '', sessionNoticeText(sessionNotices())].filter(Boolean).join(', ');
+    // The topbar names the close; the kicker repeats it only when the verdict is on another close.
+    const text = [today, regime.available && regime.asOf && !isPageClose(regime.asOf) ? `${shortDate(regime.asOf)} 미국 종가 기준` : '', sessionNoticeText(sessionNotices())].filter(Boolean).join(', ');
     if (text) kicker.textContent = text;
   }
   if (!held) set('home-hero-total', regime.available ? regime.overall : '판정 대기');
-  // The close date is in the page subtitle and the six counts are the
-  // axis chips below, so this line speaks only when the verdict is held (why), or when the latest session moved against the
-  // verdict (horizonLine: which horizon the verdict is on, beside index cards that show the day); empty (hidden) otherwise.
-  if (!held) set('home-hero-headline', regime.available ? (regime.holdReason || (regime.overall === '판정 보류' ? `미국 6개 지표 ${summaryLine(regime)}` : '') || regime.horizonLine?.text || '') : historyWaitText(root));
-  const basisLine = held ? null : doc.getElementById('home-hero-headline');
-  if (basisLine) basisLine.title = regime.available && !regime.holdReason && regime.horizonLine ? regime.horizonLine.detail : '';
+  // The close date is in the topbar and the six counts are the axis chips below, so this line speaks only when the
+  // verdict is held (why); empty (hidden) otherwise.
+  // The "판정은 하루 등락이 아닌 …" horizon sentence is not drawn; the verdict
+  // chip's hover says which horizon it reads.
+  if (!held) set('home-hero-headline', regime.available ? (regime.holdReason || (regime.overall === '판정 보류' ? `미국 6개 지표 ${summaryLine(regime)}` : '') || '') : historyWaitText(root));
+  const verdictNode = held ? null : doc.getElementById('home-hero-total');
+  if (verdictNode) verdictNode.title = regime.available && !regime.holdReason && regime.horizonLine ? `${regime.horizonLine.text} ${regime.horizonLine.detail || ''}`.trim() : '';
   // The hero leads with the opening read (주도주 · 시장 전체 · 진단, market-story.js, the lazy
   // chunk home-ahead loads anyway); the verdict word is a small tag with its counts, the entry to the six indicators.
   if (!held) set('home-hero-counts', regime.available ? summaryLine(regime) : '');

@@ -97,3 +97,23 @@ details[data-view-open] > summary::-webkit-details-marker { display: none; }
   .mx-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
   .mx-topics > button { min-height: 44px; }
 }
+/* The index of a long screen (src/ui/navigation/section-index.js): the section names in one row under the page head,
+   held under the top bar like the view tabs, in the plain look of the hub row a step below it; the section in view
+   carries aria-current. On a phone the row scrolls sideways inside itself. */
+.page > .section-index {
+  clear: both; position: sticky; top: calc(0px - var(--content-pad-top, 0px)); z-index: 3; margin: 0 0 16px;
+  background: var(--color-background-body); box-shadow: 0 0 0 100vmax var(--color-background-body); clip-path: inset(0 -100vmax -1px);
+  border-bottom: 0.5px solid var(--color-border-muted);
+}
+.section-index > ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.section-index > ul::-webkit-scrollbar { display: none; }
+.section-index > ul > li { flex: 0 0 auto; margin: 0; padding: 0; }
+.section-index button {
+  appearance: none; display: inline-flex; align-items: center; min-height: var(--size-element-md); padding: 0 10px; margin: 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -2px 0 transparent;
+  font: inherit; font-size: 12px; font-weight: 400; color: var(--color-text-secondary); white-space: nowrap; cursor: pointer;
+}
+.section-index button[aria-current="true"] { color: var(--color-text-primary); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-text-primary); }
+@media (hover: hover) { .section-index button:hover { color: var(--color-text-primary); } }
+.section-index button:focus-visible { outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: -2px; }
+@media (max-width: 743px), (pointer: coarse) { .section-index button { min-height: var(--size-target-touch); } }

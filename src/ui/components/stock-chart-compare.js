@@ -6,6 +6,7 @@ import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js'
 import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
 import { signedText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
+import { controlSlot } from './stock-chart-controls.js';
 
 const COLORS = ['#3a7bd5', '#b5487a', '#5a9e6f'];
 const PICKS = new Map();
@@ -36,8 +37,9 @@ export const compareFullText = () => `비교는 ${COMPARE_MAX}개까지입니다
 
 export function attachChartCompare({ doc, root, sym, instance, analysis }) {
   doc.getElementById('stock-chart-compare')?.remove();
-  const anchor = doc.querySelector('.stock-chart-draw-read') || doc.getElementById('stock-chart-draw') || doc.getElementById('stock-chart-intervals');
-  if (!instance?.chart || !anchor) return null;
+  doc.getElementById('stock-chart-compare-read')?.remove();
+  const slot = controlSlot(doc, 'compare');
+  if (!instance?.chart || !slot) return null;
   const { chart } = instance;
   const bars = analysis.bars;
   const picks = PICKS.get(sym) || [];
@@ -50,7 +52,7 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
   const row = el(doc, 'div', null, 'sx-seg stock-chart-compare-row');
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', '다른 종목과 비교');
-  Object.assign(row.style, { display: 'flex', flexWrap: 'wrap', maxWidth: '100%' });
+  row.append(el(doc, 'span', '비교', 'stock-chart-layer-label'));
   row.title = `고른 종목을 최근 ${COMPARE_WINDOW}거래일 창의 첫날 이 종목 종가에 맞춰 같은 출발점에서 그립니다. 선 사이 간격이 그 기간의 상대 수익률입니다. 최대 ${COMPARE_MAX}개`;
   const form = el(doc, 'form', null, 'stock-chart-compare-form');
   Object.assign(form.style, { display: 'inline-flex', gap: '4px', alignItems: 'center' });
@@ -128,6 +130,7 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
     for (const pick of extra) {
       const button = el(doc, 'button', `${pick} 빼기`, 'is-typed');
       button.type = 'button';
+      button.dataset.chipLabel = `${pick} 비교`;
       button.setAttribute('aria-pressed', 'true');
       button.addEventListener('click', () => toggle(pick));
       form.insertAdjacentElement('beforebegin', button);
@@ -136,6 +139,7 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
   for (const pick of ['SPY', ...peers].filter((value, index, list) => value !== sym && list.indexOf(value) === index).slice(0, 6)) {
     const button = el(doc, 'button', pick);
     button.type = 'button';
+    button.dataset.chipLabel = `${pick} 비교`;
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => toggle(pick));
     chipButtons.set(pick, button);
@@ -148,8 +152,13 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
     input.value = '';
     toggle(pick);
   });
-  box.append(row, status, table);
-  anchor.insertAdjacentElement('afterend', box);
+  // The picks are controls (the panel); the status line and the return table read them under the chart.
+  box.append(row);
+  slot.append(box);
+  const reads = el(doc, 'div', null, 'stock-chart-compare-read');
+  reads.id = 'stock-chart-compare-read';
+  reads.append(status, table);
+  controlSlot(doc, 'reads')?.append(reads);
   // A redraw (same symbol) keeps the picks: draw them again from the cached bars.
   (async () => {
     for (const pick of [...picks]) { const list = await barsFor(root, pick, bars.at(-1)?.time); if (!list || !draw(pick, list)) picks.splice(picks.indexOf(pick), 1); }

@@ -1,5 +1,5 @@
 // Standing invariants re-verified against the LIVE deployed site on a schedule
-// independent of new commits. Source gates (ci-structural-check.mjs, ci-runtime-contract-check.mjs)
+// independent of new commits. Source gates (ci-structural-check.mjs, ci-architecture-contract-check.mjs)
 // prove correctness of the repository at commit time; they cannot prove GitHub Pages/CDN is still
 // *serving* that same correct state days later with zero new commits in between. P638/C1 (stale
 // deployed Cloudflare Worker route) and P572/R263 (data commits landing while deploy silently
@@ -7,7 +7,7 @@
 // gate could have caught either, because nothing in the files those gates read had changed.
 //
 // Keep this list small and grow it only for root causes a local gate structurally cannot see
-// (deploy/CDN/cache/operator-config drift). Do not duplicate checks ci-runtime-contract-check.mjs
+// (deploy/CDN/cache/operator-config drift). Do not duplicate checks ci-architecture-contract-check.mjs
 // or ci-structural-check.mjs already enforce at commit time — that would double-maintain the same
 // fact against two independently-drifting lists. See _context/RULES.md R290.
 

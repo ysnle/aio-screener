@@ -391,8 +391,8 @@ if (!bridgeSource.includes("policyKey: 'static_snapshot'") || !bridgeSource.incl
   const rebased = PriceStore.heldCloseQuote({ symbol: 'DX-Y.NYB', _atomicObservedAt: '2026-11-13T21:59:59.000Z', regularMarketChangePercent: -0.001 }, 103.411);
   if (!rebased || rebased.pct !== 0.2336 || rebased.quote.regularMarketPreviousClose !== 103.17 || Math.abs(rebased.quote.regularMarketChange - 0.241) > 1e-9) fail(`v60.18 the held quote is re-based on the published close: ${JSON.stringify(rebased)}`);
   if (PriceStore.heldCloseQuote({ symbol: 'DX-Y.NYB', _atomicObservedAt: '2026-11-16T14:35:00.000Z' }, 104) !== null) fail('v60.18 a newer-session quote is not re-based');
-  const live = fs.readFileSync(path.join(root, 'js/aio-data.js'), 'utf8');
-  const apply = live.slice(live.indexOf('function applyLiveQuotes('), live.indexOf('PriceStore.set(q.symbol, price, pct'));
+  const live = fs.readFileSync(path.join(root, 'src/data/price-store.js'), 'utf8'); // the quote batch writer
+  const apply = live.slice(live.indexOf('export function writeQuoteBatch('), live.indexOf('PriceStore.set(q.symbol, price, pct'));
   if (!/PriceStore\.heldCloseQuote\(q, price\)/.test(apply)) fail('v60.18 applyLiveQuotes must ask PriceStore.heldCloseQuote before it stores and paints a live change');
 }
 const refresh = fs.readFileSync(path.join(root, '.github/workflows/refresh-data.yml'), 'utf8');

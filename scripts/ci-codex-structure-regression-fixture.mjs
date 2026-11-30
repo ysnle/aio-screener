@@ -363,11 +363,6 @@ const liq = netLiquiditySeries({ series: { fedBalanceSheet: { observations: [[we
 assert.equal(liq.at(-1).value, 6610 - 800 - 200, 'P1654: net liquidity = Fed assets - TGA - RRP in USD billions');
 const { mergeMacroSchedules } = await import('../src/data/macro-calendar.js');
 assert.deepEqual(mergeMacroSchedules({ 'us-cpi': ['2026-12-10'] }, { 'us-cpi': ['2026-12-10', '2027-01-13', 'bad'] })['us-cpi'], ['2026-12-10', '2027-01-13'], 'P1654: produced release dates extend the schedule');
-const { pickAccounts } = await import('./fetch-dart-fundamentals.mjs');
-const accounts = pickAccounts([{ fs_div: 'OFS', account_nm: '매출액', thstrm_amount: '1' }, { fs_div: 'CFS', account_nm: '매출액', thstrm_amount: '1,000', frmtrm_amount: '800' }]);
-assert.equal(accounts.basis, 'CFS'); assert.equal(accounts.current.revenue, 1000); assert.equal(accounts.prior.revenue, 800);
-const { krFundamentalPoints } = await import('../src/domain/entity/kr-fundamentals.js');
-assert.match(krFundamentalPoints({ fiscalYear: 2025, basis: 'CFS', current: { revenue: 2e12, operatingIncome: 2e11 }, prior: { revenue: 1e12 } }).points[0].text, /전년 대비 \+100\.0%/);
 
 // One research transport — the shared Worker web search; no browser-side Google/Perplexity keys.
 assert.ok(!/aio_google_cse_key_input/.test(shell) && !/_googleSearch|_aiWebSearch/.test(chat), 'P1655: personal search path removed');

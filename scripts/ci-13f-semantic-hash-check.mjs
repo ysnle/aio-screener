@@ -283,8 +283,7 @@ const producerWiring = [
     "writeJsonIfSemanticallyChangedSync(path.join(root, 'public-data/masters/ticker-index-reference.json'), artifact, { writer: atomicWriteFileSync })",
     'writeJsonIfSemanticallyChangedSync(indexPath,'
   ]],
-  ['build-masters-runtime-artifacts.mjs', ['writeJsonIfSemanticallyChanged(file, value, { pretty, writer: atomicWriteFile })']],
-  ['reconcile-13f-prior-from-history.mjs', ['writeJsonIfSemanticallyChanged(path.join(dataRoot, name), value, { writer: atomicWriteFile })']]
+  ['build-masters-runtime-artifacts.mjs', ['writeJsonIfSemanticallyChanged(file, value, { pretty, writer: atomicWriteFile })']]
 ];
 for (const [file, expected] of producerWiring) {
   const source = await fs.readFile(path.join(scriptRoot, file), 'utf8');

@@ -20,12 +20,11 @@ import { dollarRiseBurden } from '../../briefing/market-read.js';
 import { policyLean, policyPricing, seriesOf } from '../../macro/macro-read.js';
 import { STATE_LABELS } from '../../shared/market-vocabulary.js';
 import { REBOUND_QUALITY_WORDS } from '../../content/rebound-words.js';
-import { CROSS_MARKET_LABELS as LABEL, CROSS_MARKET_MEANING as MEANING, CROSS_MARKET_PATH_LABEL, POLICY_LEAN_WORDS, POLICY_PATH_MEANING, CROSS_MARKET_SINCE_LOW } from '../../content/cross-market-words.js';
+import { CROSS_MARKET_LABELS as LABEL, CROSS_MARKET_MEANING as MEANING, POLICY_LEAN_WORDS, POLICY_PATH_MEANING } from '../../content/cross-market-words.js';
 
 const X = RULES.crossMarket;
 // The releases that move the rate path through prices (the week-ahead list's words read the same ids).
 const INFLATION_RELEASE = /\b(?:cpi|pce)\b/;
-export const CROSS_MARKET_IDS = Object.freeze(['credit', 'dollar', 'volatility', 'breadth', 'rates']);
 
 const figure = (subject, measure, asOf, value, unit, label, digits) => claim({ subject, measure, asOf,
   figures: [{ value, unit, basis: measure, label, ...(Number.isInteger(digits) ? { digits } : {}) }] });
@@ -153,39 +152,4 @@ export function crossMarketRows({ history = [], macroHistory = null, regime = nu
     { id: 'rates', state: stateOf('rates'), said: ratesSaid(history, asOf), meaningKey: ratesKey, path: policyPathOf(macroHistory, asOf), next: nextInflationRelease(events, asOf) }
   ];
   return rows.map(({ meaningKey, ...row }) => ({ ...row, label: LABEL[row.id], word: STATE_LABELS[row.state], meaning: MEANING[row.id][meaningKey || row.state], since: sinceOf(row.id) }));
-}
-
-// The synthesis's state buckets in the order said; a row without a state is said as 자료 없음, never left out.
-const SYNTHESIS_ORDER = Object.freeze(['burden', 'neutral', 'favorable', 'unknown']);
-
-/**
- * 오늘's one sentence for the rows: "다른 시장 — 부담: 신용·변동성. 중립: 달러·시장 폭·금리. 금리 경로 인상 반영, 다음 물가
- * 발표 11/25 PCE." — each state's markets, then the rates row's policy path and next inflation release. Built from the
- * same rows 시장 상태 prints, so the two never differ; null without rows.
- */
-export function crossMarketSynthesis(rows) {
-  if (!rows?.length) return null;
-  const word = (state) => (state === 'unknown' ? REBOUND_QUALITY_WORDS.marks.unknown : STATE_LABELS[state]);
-  const buckets = SYNTHESIS_ORDER.map((state) => ({ state, names: rows.filter((row) => (STATE_LABELS[row.state] ? row.state : 'unknown') === state).map((row) => row.label) }))
-    .filter((bucket) => bucket.names.length);
-  const rates = rows.find((row) => row.id === 'rates');
-  const path = !rates ? NOTHING : rates.path
-    ? say('{lab} {w}{next}.', { lab: CROSS_MARKET_PATH_LABEL, w: rates.path.word, next: rates.next ? say(', {n}', { n: rates.next.said }) : NOTHING })
-    : say('{lab} {w}.', { lab: CROSS_MARKET_PATH_LABEL, w: REBOUND_QUALITY_WORDS.marks.unknown });
-  const said = sayJoin([...buckets.map((bucket) => say('{w}: {names}.', { w: word(bucket.state), names: bucket.names.join('·') })), path], ' ');
-  return { label: '다른 시장', said, buckets };
-}
-
-/**
- * The rows as face lines: each row's figures and its rebound mark, then its clause; the rates row is followed by its policy
- * path with the next inflation release (key 'rates-path', its tag the lean word). `label` and `said` are the plain line
- * (the static shell, the record); `name`, `tag`, `state`, `figures` and `meaning` are its parts for the face.
- */
-export function crossMarketLines(rows) {
-  const since = (row) => (row.since ? say('{low} {mark}', { low: CROSS_MARKET_SINCE_LOW, mark: row.since.mark }) : NOTHING);
-  const line = (key, name, tag, state, figures, meaning) => ({ key, name, tag, state, figures, meaning, label: `${name} ${tag}`, said: sayJoin([figures, say(meaning)], ' — ') });
-  return rows.flatMap((row) => [
-    line(row.id, row.label, row.word, row.state, sayJoin([row.said, since(row)], ' · '), row.meaning),
-    ...(row.path ? [line('rates-path', CROSS_MARKET_PATH_LABEL, row.path.word, row.path.lean, sayJoin([row.path.said, row.next?.said || NOTHING], ' · '), row.path.meaning)] : [])
-  ]);
 }

@@ -2,9 +2,8 @@
 verified_by: local source review + ledger structure gates (ci-ledger-integrity, ci-record-fix, ci-workflow-compaction); live facts in CURRENT-STATE.md
 last_verified: 2026-11-24
 confidence: medium
-target_version: v57.79
 # 규칙 원장 — 원칙 18개(C1~C18)와 그 아래 R 규칙 (2026-10-31 v59.48 재구성)
-# 2026-10-31 기준 R 규칙 727건(비활성 Retired/Superseded 46건), 빈 번호 5건은 _context/rule-gap-manifest.json. 각 규칙은 `## R<n>.` 헤딩 + 원칙이 말하지 않는 요구 한 줄 + 게이트·퇴역 줄만 남긴다.
+# 2026-11-30 기준 R 규칙 749건(R1~R754, 비활성 Retired/Superseded 47건), 빈 번호 5건은 _context/rule-gap-manifest.json. 원장은 열려 있다: record-fix가 entry에 r가 있을 때 새 R을 붙이지만, 새 결함은 먼저 원칙의 게이트에 케이스를 더한다(수신함 절). 각 규칙은 `## R<n>.` 헤딩 + 원칙이 말하지 않는 요구 한 줄 + 게이트·퇴역 줄만 남긴다.
 # 축약 전 전문(규칙 본문·v48 레거시 체크리스트·P31~P60 블록·validate-edit.sh 훅 표)은 git 46bad2f6 의 _context/RULES.md 에 있다. R 번호는 재번호 없이 전량 보존.
 ---
 
@@ -220,11 +219,11 @@ BUG-POSTMORTEM.md 각 버그 항목에 `violated_rule: R{N}` 태그 필수 기�
 
 ## 원칙 C2 — 작업 공간 사실은 생성되고, 도구는 정본 하나에서 나온다
 
-**불변식**: 변하는 작업 공간 사실은 생성된 `CURRENT-STATE.md`에서만 읽고, 큰 원장은 검색 전용이다. 스킬·명령 wrapper·에이전트 프로필은 정본 하나에서 생성하고, 훅은 파괴 명령 차단과 권고만 한다. 소유자 결정과 변경 흐름은 저장소(`AGENTS.md`)에 둔다.
+**불변식**: 변하는 작업 공간 사실은 생성된 `CURRENT-STATE.md`에서만 읽고, 큰 원장은 검색 전용이다. 스킬·에이전트 프로필은 정본 하나에서 생성하고, 훅은 파괴 명령 차단과 권고만 한다. 소유자 결정과 변경 흐름은 저장소(`AGENTS.md`)에 둔다.
 
 **게이트**: `scripts/ci-knowledge-lint-check.mjs` · `scripts/ci-workspace-contract-check.mjs` · `scripts/ci-workflow-compaction-check.mjs` · `scripts/ci-skill-contract-check.mjs`
 
-**정본**: R520 · 핵심: R27 · 규칙 19건 (비활성 0건)
+**정본**: R520 · 규칙 19건 (비활성 2건: R27, R24)
 
 ## R676. Owner decisions and the change flow are shared repository state (v56.85, P1343)
 Fixed product decisions (scope, score basis, platform, retired routes, no ticker guessing, where producers run, how changes ship) are written in AGENTS.md, which every… 게이트: `ci-workspace-contract-check`.
@@ -271,11 +270,15 @@ Hooks use repo-relative paths and never stage or commit; a session's own changed
 ## R27. Commands ↔ Skills 동기화 (v46.2 추가, P69 교훈)
 새 스킬(`skills/xxx/SKILL.md`) 추가 시 반드시 `commands/xxx.md` wrapper도 동시 생성
 
+**Retired (v60.75)**: 스킬은 자기 이름으로 호출된다. 스킬 경로만 가리키는 command wrapper는 같은 글의 두 번째 경로라 지웠고, `ci-skill-contract-check`가 그런 wrapper와 skill과 이름이 겹치는 command를 거부한다.
+
 ## R26. 기술 인사이트 환류 (v41.6 추가)
 대화/작업 중 발견한 기술적 인사이트(API 동작, 브라우저 quirks, 라이브러리 패턴)는 `_context/KNOWLEDGE-BASE.md`에 축적
 
 ## R24. _context/ 인덱스 자동 관리 (v41.6 추가)
 `_context/INDEX.md`는 지식 베이스 전체 문서의 역할, 상태, 연결 관계를 기록하는 자동 인덱스
+
+**Superseded by R520 (v60.75)**: 문서 목록·분류는 생성된 `CONTEXT-CATALOG.json`이, 읽기 경로는 `AGENTS.md`의 Routing 표가 맡는다. INDEX.md는 지웠다.
 
 ## R19. _context/ 지식 정합성 린팅 (v40.4 추가)
 

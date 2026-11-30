@@ -12,8 +12,9 @@ import { kindFold, rawTable } from './indicator-face.js';
 let stagesModule = null;
 // The ladder of the rebound's stages (domain/market/regime/rally-stages.js), a lazy chunk off the home's first load: the
 // position line and each known stage under the head, the stages waiting on data and the two exit/return rules in full a
-// raw-table fold. Filled into `slot` when the chunk arrives; nothing without a follow-through episode.
-function paintStages(doc, slot, history, asOf) {
+// raw-table fold. Filled into `slot` when the chunk arrives (then `onFill`, so a caller can reopen a fold the reader had
+// open before the repaint); nothing without a follow-through episode.
+function paintStages(doc, slot, history, asOf, onFill) {
   (stagesModule ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, RALLY_STAGE_NAMES }) => {
     const ladder = rallyStages(history, { through: asOf });
     if (!ladder) { slot.hidden = true; return; }
@@ -32,16 +33,21 @@ function paintStages(doc, slot, history, asOf) {
     const raw = kindFold(doc, 'raw-table', '반등 단계 관측값', rawTable(doc, [...rules, ...waitingRows(ladder.stages)], '반등 단계 관측값'));
     slot.replaceChildren(head, list, raw);
     slot.hidden = false;
+    onFill?.();
   }).catch(() => { stagesModule = null; });
 }
 
-/** The block for `track`, or null without one. `history` and `asOf` let the block add the stage ladder. */
-export function reboundTrackBlock(doc, track, { history = null, asOf = null } = {}) {
+/**
+ * The block for `track`, or null without one. `history` and `asOf` let the block add the stage ladder; `onFill` runs once
+ * the ladder is in. `heading` makes the head a section heading of that tag, named 반등 추적 in the screen's index.
+ */
+export function reboundTrackBlock(doc, track, { history = null, asOf = null, onFill = null, heading = null } = {}) {
   if (!track?.rows?.length) return null;
   const box = el(doc, 'div', null, 'rebound-track');
   box.dataset.part = 'track';
   box.dataset.state = track.state;
-  const head = el(doc, 'p', null, 'rebound-track__head');
+  const head = el(doc, heading || 'p', null, 'rebound-track__head');
+  if (heading) head.dataset.indexLabel = W.title;
   const word = el(doc, 'span', track.word, 'rebound-track__state');
   word.dataset.state = track.state;
   head.append(el(doc, 'b', W.title), doc.createTextNode(` — ${track.head.text} `), word);
@@ -91,6 +97,6 @@ export function reboundTrackBlock(doc, track, { history = null, asOf = null } = 
   const stages = el(doc, 'div', null, 'rebound-track__ladder');
   stages.hidden = true;
   box.append(head, stages, scroll, conds);
-  if (Array.isArray(history) && asOf) paintStages(doc, stages, history, asOf);
+  if (Array.isArray(history) && asOf) paintStages(doc, stages, history, asOf, onFill);
   return box;
 }

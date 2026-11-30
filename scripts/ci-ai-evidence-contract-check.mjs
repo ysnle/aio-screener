@@ -264,9 +264,11 @@ const producerEnd = atomicQuote.indexOf('export function atomicSourceRank(', pro
 assert.ok(producerStart >= 0 && producerEnd > producerStart, 'v58.84 atomic producer is found in src/data/quality/atomic-quote.js');
 const producer = atomicQuote.slice(producerStart, producerEnd);
 assert.match(producer, /_atomicObservedAt/, 'atomic producer preserves observation timestamp');
-const applyStart = data.indexOf('function applyLiveQuotes');
-const applyEnd = data.indexOf('function ', data.indexOf('window._dataSource[q.symbol]', applyStart));
-const apply = data.slice(applyStart, applyEnd > applyStart ? applyEnd : applyStart + 24000);
+const priceStore = read('src/data/price-store.js'); // the quote batch writer
+const applyStart = priceStore.indexOf('export function writeQuoteBatch(');
+const applyEnd = priceStore.indexOf('function ', priceStore.indexOf('root._dataSource[q.symbol]', applyStart));
+assert.ok(applyStart >= 0 && applyEnd > applyStart, 'v60.75 the quote batch writer is found in src/data/price-store.js');
+const apply = priceStore.slice(applyStart, applyEnd);
 assert.match(apply, /quoteEnvelope:\s*\{[\s\S]{0,1000}price:\s*price/, 'v58.84 live quote envelope preservesprice');
 assert.match(apply, /quoteEnvelope:\s*\{[\s\S]{0,1200}observedAt:\s*q\._atomicObservedAt/, 'v58.84 live quote envelope preservesobservation time');
 assert.match(apply, /quoteEnvelope:\s*\{[\s\S]{0,1400}currency:\s*_quoteCurrency/, 'v58.84 live quote envelope preservesupstream currency');

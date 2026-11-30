@@ -9,6 +9,7 @@
 //   views     every view tab is reachable and shows something of its own
 //   fits      nothing runs off a 390 px screen; the page raises no error
 //   act       the screen's own job (기술적 분석: find a stock and open its analysis)
+//   index     a long screen's index takes the reader to a section and marks it
 // A company screen (종목) is opened on one company (`symbol`), and `ready` names the last part to arrive.
 // Usage: node scripts/ci-screen-tasks-browser-check.mjs [--only signal,charts]
 import { chromium } from 'playwright';
@@ -24,8 +25,8 @@ const FOLD_NAME = /^(원자료 표|계산 방법|데이터 출처)/;
 
 // One row per screen: what its reader comes for. `read` on the first screen; `reasons` anywhere, folds closed.
 const SCREENS = [
-  { route: 'signal', name: '시장 상태', read: [/(양호|중립|부담) 우세|혼조/], reasons: [/까지 [+\-−]?\d/, /→ (양호|중립|부담)/, /추세/, /변동성/, /신용/] },
-  { route: 'breadth', name: '시장 폭', read: [/양호|중립|부담/], reasons: [/50일선 위 종목/, /200일선 위 종목/, /\d+(\.\d+)?%/, /판정이 바뀌는 조건/] },
+  { route: 'signal', name: '시장 상태', read: [/(양호|중립|부담) 우세|혼조/], reasons: [/까지 [+\-−]?\d/, /→ (양호|중립|부담)/, /추세/, /변동성/, /신용/], index: true },
+  { route: 'breadth', name: '시장 폭', read: [/양호|중립|부담/], reasons: [/50일선 위 종목/, /200일선 위 종목/, /\d+(\.\d+)?%/, /판정이 바뀌는 조건/], index: true },
   { route: 'sentiment', name: '투자 심리', read: [/공포|탐욕|중립/], reasons: [/공포·탐욕 지수/, /단기 불안 비율/, /AAII/] },
   { route: 'macro', name: '매크로', read: [/양호|중립|부담/], reasons: [/성장/, /물가/, /통화정책|정책/, /판정 사유|기준 (이상|미만)/] },
   { route: 'fxbond', name: '금리와 환율', read: [/\d+\.\d+%/], reasons: [/10년/, /2년/] },
@@ -152,6 +153,38 @@ try {
             headings: [...document.querySelectorAll('.page.active h2, .page.active h3')].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim()).filter((text) => /일봉|NVDA/.test(text)),
             charts: [...document.querySelectorAll('.page.active canvas')].filter((canvas) => canvas.getClientRects().length).length })));
           check(/기술적 분석/.test(await page.evaluate(() => document.querySelector('.page.active h1')?.textContent || '')), `v60.31 ${where}: the search left the screen`);
+        }
+      }
+      if (screen.index) {
+        // A long screen's index: a name in it, chosen from the keyboard, brings that section's heading into view below the
+        // held row (and below the view tabs held above it, one band), moves focus to it, and is marked as the section in
+        // view. A long heading is named by its short label. It starts on the first view (the view loop above ends on the
+        // last one), at the top.
+        const firstTab = page.locator('.page.active [role="tab"]:visible').first();
+        if (await firstTab.count()) { await firstTab.click(); await page.waitForTimeout(500); await page.evaluate(() => window.scrollTo(0, 0)); }
+        const entries = page.locator('.page.active').getByRole('navigation', { name: /목차$/ }).getByRole('button');
+        const count = await entries.count();
+        check(count >= 4, `v60.75 ${where}: the long screen carries no section index`, count);
+        if (count >= 4) {
+          const entry = entries.nth(count - 2);
+          const name = (await entry.textContent()).trim();
+          await entry.focus();
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(1800);
+          const landed = await page.evaluate((name) => {
+            const heading = document.activeElement;
+            const row = heading?.closest('.page.active')?.querySelector('nav[aria-label$="목차"]');
+            const tabs = heading?.closest('.page.active')?.querySelector('[role="tablist"]');
+            const top = heading?.getBoundingClientRect().top;
+            const rowBox = row?.getBoundingClientRect();
+            const tabsBox = tabs && tabs.getClientRects().length ? tabs.getBoundingClientRect() : null;
+            return { heading: /^H[1-6]$/.test(heading?.tagName || '') && (heading.dataset.indexLabel || heading.textContent.trim()).startsWith(name), top, below: rowBox ? rowBox.bottom : null,
+              overlap: tabsBox && rowBox ? Math.max(0, tabsBox.bottom - rowBox.top) : 0,
+              current: [...(row?.querySelectorAll('[aria-current="true"]') || [])].map((node) => node.textContent.trim()) };
+          }, name);
+          check(landed.overlap <= 1, `v60.76 ${where}: the view tabs and the index overlap when held`, landed);
+          check(landed.heading && landed.top >= landed.below - 1 && landed.top < await page.evaluate(() => innerHeight) && landed.current.join() === name,
+            `v60.75 ${where}: choosing "${name}" in the index does not bring its section into view and mark it`, landed);
         }
       }
       check(!errors.length, `v60.31 ${where}: the page raised an error`, errors.slice(0, 3));

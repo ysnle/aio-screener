@@ -1,10 +1,8 @@
 # AIO architecture rebuild
 
-This directory is the executable contract for the AR-00~09 strangler migration
-described in `_context/ARCHITECTURE-REBUILD-HANDOFF-2026-07-18.md`.
-Cross-session packet order, per-layer ownership, route cutover, and deletion
-ledgers are defined in
-`_context/ARCHITECTURE-REBUILD-EXECUTION-PLAN-2026-07-19.md`.
+This directory is the executable contract for the strangler migration from the
+classic `js/` layer to native ESM. The target shape is `target-architecture.md`;
+the open entropy items are `architecture-entropy.md`.
 
 The current release keeps the GitHub Pages shell. Code under `src/` is a native
 ESM strangler layer over a legacy-first boot path. The route registry currently
@@ -45,6 +43,8 @@ Decision records:
   the no-cycle rule (`layer-dependencies.json`).
 - `adr-0005-data-failure-shapes.md` — the failure shape of public data functions.
 - `adr-0006-single-runtime.md` — one runtime: the classic `js/` layer leaves in steps.
+- `adr-0007-product-identity-and-trust-planes.md` — product identity, trust planes,
+  the market interpretation pipeline (prose for `product-charter.json`).
 
 Local route retirement is recorded as `NATIVE_ROUTES_LOCAL`; live provider
 rights, data-plane credentials, and the remaining legacy-shell coupling counters

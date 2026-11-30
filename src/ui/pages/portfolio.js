@@ -454,9 +454,7 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     const heading = documentRef.createElement('div');
     heading.textContent = '포트폴리오가 비어 있습니다';
     heading.className = 'pfp-empty-title';
-    const body = documentRef.createElement('div');
-    // One line on what appears, no how-to prose.
-    body.textContent = '종목을 추가하면 변동성·섹터 쏠림·시장 상태와의 연결이 여기에 나타납니다.';
+    // No helper line — the title and the three ways in are the empty state.
     const addButton = documentRef.createElement('button');
     addButton.className = 'aio-btn-table primary pfp-add';
     addButton.setAttribute('data-action', '_aioTogglePortfolioEntry');
@@ -477,7 +475,7 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     const actions = documentRef.createElement('div');
     actions.className = 'pfp-empty-actions';
     actions.append(addButton, importButton, previewButton);
-    cell.append(heading, body, actions);
+    cell.append(heading, actions);
     row.appendChild(cell);
     tbody.appendChild(row);
     return;

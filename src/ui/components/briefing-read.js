@@ -333,7 +333,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
     }));
   }
 
-  // 4. Next checks — what the tape itself asks to confirm, then the next release drawn as a fork.
+  // 4. Next checks — the next release drawn as a fork, then what the tape itself asks to confirm.
   const checks = doc.getElementById('briefing-check-list');
   if (checks) {
     // Dated releases live in the schedule right below (with their 'why'); repeating them here read
@@ -354,8 +354,8 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       const [, m, d] = String(event?.date || '').split('-').map(Number);
       if (event) split = { when: event.when || (m && d ? `${m}/${d}` : ''), name: event.name, sides, zone: releaseZones(event.id, root._aioMacroHistory || null) };
     } catch (_) { split = null; }
-    const lines = items.map((text) => el(doc, 'li', text));
-    if (split) lines.push(forkNode(doc, split));
+    // The next release leads the section; the tape's own checks follow it.
+    const lines = [...(split ? [forkNode(doc, split)] : []), ...items.map((text) => el(doc, 'li', text))];
     checks.replaceChildren(...(lines.length ? lines : [el(doc, 'li', '특별히 확인할 변화가 없습니다.')]));
     renderEventPreview(doc, root, store, { xr: interpretation?.crossroads, schedule, flow: interpretation?.flow, nowMs });
     // The two paths the next release splits link to the themes each one favours.

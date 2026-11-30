@@ -226,7 +226,7 @@ export function setupBoardPoints({ highsLows = null, board = null, theme = null,
       say('추세 템플릿 통과 {t}, 그중 베이스 완성 {b}', { t: countClaim('us-screener', 'templatePass', asOf, template, '템플릿 통과'), b: countClaim('us-screener', 'templateBase', asOf, base, '베이스 완성') }),
       lead && base > 1 ? say('{s} {n}로 가장 많음', { s: withSubjectParticle(lead.label), n: countClaim(`sector:${lead.sector}`, 'templateBase', asOf, lead.base, '베이스 완성') }) : NOTHING
     ], ' — '));
-    if (ready > 0) points.push(say('{w} {r} — 시장이 돌아설 때 먼저 볼 후보', { w: SETUP_STATE_WORDS.ready, r: countClaim('us-screener', 'setupReady', asOf, ready, SETUP_STATE_WORDS.ready) }));
+    if (ready > 0) points.push(say('{w} {r}', { w: SETUP_STATE_WORDS.ready, r: countClaim('us-screener', 'setupReady', asOf, ready, SETUP_STATE_WORDS.ready) }));
   }
   if (theme?.tiles?.measured >= 8) {
     const t = theme.tiles;

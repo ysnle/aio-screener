@@ -1,8 +1,8 @@
 import { createCompatibilityEventAdapter } from './compatibility-events.js';
 export { createCompatibilityEventAdapter } from './compatibility-events.js';
 import { installCompatibilityGlobals } from './compatibility-globals.js';
-import { installDataEngineGlobals } from './data-engine-globals.js';
-import { installActionDispatcher } from '../ui/actions/dispatcher.js';
+import { installDataEngineGlobals, applyLiveQuotes } from './data-engine-globals.js';
+import { installTickerSelection, openTickerFrom } from './navigation.js';
 import { registerActions } from '../ui/actions/registry.js';
 import { createClock } from '../platform/clock.js';
 import * as financialSecurity from '../storage/financial-security.js';
@@ -98,7 +98,7 @@ import { syncKnowledgeRouteContext } from '../ui/navigation/knowledge-route-stat
 // Classic-shell compatibility belongs at the app boundary. Domain modules
 // remain pure and reusable in Node/worker contexts without browser globals.
 if (typeof window !== 'undefined') {
-  installActionDispatcher(window, document);
+  installTickerSelection(window, document); // showTicker and the 종목 openers
   installDataEngineGlobals(window); // quote and chart provider names the classic scripts call
   installCompatibilityGlobals(window); // The window.* bridge assignments live in compatibility-globals.js
 // src/ui/chat/panel.js loads after boot (src/app/chat-loader.js); the panel's context and session glue
@@ -149,16 +149,16 @@ export const ARCHITECTURE_VERSION = 'AR-01~16.v1';
 
 // Live quotes never wait on the lazy change-basis owner (src/data/quote-basis.js): if its chunk fails to load, the
 // parked batch and later ones are applied on the provider's own pair, and the next batch retries the load once.
-export function loadQuoteBasis(root, now, load = () => import('../data/quote-basis.js')) {
+export function loadQuoteBasis(root, now, load = () => import('../data/quote-basis.js'), applyQuotes = (quotes) => applyLiveQuotes(quotes, root)) {
   let retry = true;
-  const attempt = () => load().then((m) => m.installQuoteBasis(root, { now }), () => {
+  const attempt = () => load().then((m) => m.installQuoteBasis(root, { now, applyQuotes }), () => {
     root.AIO.quoteBasis = { batch: () => {
       if (retry) { retry = false; attempt(); }
       return (q, price, pct, held) => held || { quote: q, pct };
     } };
     const parked = Object.values({ ...root._aioQuotePending }).map((entry) => entry.quote);
     root._aioQuotePending = {};
-    if (parked[0]) root.applyLiveQuotes(parked);
+    if (parked[0]) applyQuotes(parked);
   });
   return attempt();
 }
@@ -622,10 +622,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       readLiveData: () => root?._liveData || {},
       readWatchlist: () => root?._aioWatchlistGet?.() || [],
       readAliases: () => root?.SCR_KEYWORD_ALIASES || {},
-      onTicker: (symbol) => {
-        if (typeof root?._aioScreenerTicker === 'function') return root._aioScreenerTicker(symbol);
-        return root?.showTicker?.(symbol);
-      },
+      onTicker: (symbol) => openTickerFrom(root, 'screener', symbol),
       onWatchlistToggle: (symbol) => root?._aioWLToggle?.(symbol),
       onProfileChange: (profile) => profile ? syncScreenerData() : null,
       onUniverseScopeChange: () => syncScreenerData() // v57.81

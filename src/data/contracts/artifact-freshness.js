@@ -10,7 +10,7 @@
 //       checkedAt,             // the last successful run that rewrote or confirmed it (content may be the same)
 //       basisSession,          // { US?, KR?, ... } trading session the content reflects, when the artifact says
 //       expectedEveryMinutes, staleAfterMinutes, workflow, producer,
-//       lastAttempt: { at, status: 'updated' | 'unchanged' | 'not-written' | 'missing' | 'blocked' (absent while its blockedBy holds) },
+//       lastAttempt: { at, status: 'updated' | 'unchanged' | 'not-written' | 'missing' },
 //       contractDrift?         // ['clock'] / ['basis:US', ...] when the present artifact no longer resolves a
 //     } } }                    // declared path (its producer changed shape); the watchdog names it
 //
@@ -81,10 +81,7 @@ export const ARTIFACT_FRESHNESS = Object.freeze({
   // Monthly numbers fetched every run: the producer writes on every successful fetch and the publisher keeps the bytes
   // when only the clock moved, so the row's checkedAt says the fetch worked (a producer-side skip left it late for weeks).
   'tw-monthly-revenue.json': auto('refresh-screener.yml', 'scripts/fetch-tw-monthly-revenue.mjs', 6 * 60, 62 * 24 * 60, DERIVED),
-  // blockedBy: the refresh path exists but waits on a secret the owner has not added (or decided against); the watchdog
-  // names it as a warning instead of failing every run, and the screen shows it as not collected.
   'kr-investor-flows.json': auto('refresh-screener.yml', 'scripts/fetch-kr-investor-flows.mjs', 6 * 60, 4 * 24 * 60, DERIVED),
-  'kr-fundamentals.json': auto('refresh-screener.yml', 'scripts/fetch-dart-fundamentals.mjs', 7 * 24 * 60, 14 * 24 * 60, { blockedBy: 'secret DART_API_KEY (owner decision 2026-10-14: not registered)' }),
   'breadth-contributors.json': auto('refresh-screener.yml', 'scripts/producer/screener-breadth.mjs', 6 * 60, 8 * 24 * 60),
   'theme-stage-history.json': auto('refresh-screener.yml', 'scripts/build-scenario-state.mjs', 6 * 60, 8 * 24 * 60),
   // A row's date is the run day (weekend rows exist), not a US session, so it declares no session basis.
@@ -226,14 +223,13 @@ export function freshnessState(row, now = Date.now()) {
 }
 
 /**
- * The grade of one public-data file from its workflow's ledger payload: freshnessState of its row, 'blocked' when the
- * refresh path waits on a missing secret, 'unknown' without a row. The browser reader and the producers grade through this.
+ * The grade of one public-data file from its workflow's ledger payload: freshnessState of its row, 'unknown' without a
+ * row. The browser reader and the producers grade through this.
  */
 export function ledgerFileState(file, ledger, now = Date.now()) {
   const spec = ARTIFACT_FRESHNESS[file];
   const row = spec && spec.ledger !== false ? ledger?.artifacts?.[file] || null : null;
-  const graded = row ? freshnessState(row, now) : 'unknown';
-  return spec?.blockedBy && graded !== 'current' ? 'blocked' : graded;
+  return row ? freshnessState(row, now) : 'unknown';
 }
 
 /**

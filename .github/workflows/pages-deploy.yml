@@ -124,7 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           file="$RUNNER_TEMP/release-attestation/aio-release-attestation.json"
-          # attested-release-rule:begin (one definition: run here, by scripts/ci-deployment-convergence-check.mjs, and by the watchdog's trust check through scripts/deployment-provenance.mjs)
+          # attested-release-rule:begin (one definition: run here, by scripts/ci-cloudflare-deployment-contract-check.mjs, and by the watchdog's trust check through scripts/deployment-provenance.mjs)
           sha="$(node -e "const a=require(process.argv[1]); if(a.schemaVersion!=='aio-release-attestation.v1'||!/^([0-9a-f]{40})$/.test(a.testedSha)||String(a.runId)!==process.env.EXPECTED_RUN_ID||a.repository!==process.env.GITHUB_REPOSITORY) process.exit(1); process.stdout.write(a.testedSha)" "$file")"
           if [ -n "${EXPLICIT_SHA:-}" ] && [ "$sha" != "$EXPLICIT_SHA" ]; then
             echo "::error::CI run $EXPECTED_RUN_ID attested $sha, but the dispatch asked for $EXPLICIT_SHA (run head $CI_HEAD_SHA); only the attested SHA deploys"; exit 1
@@ -210,7 +210,6 @@ jobs:
             --exclude 'score-backtest-history.json' \
             --exclude 'score-backtest-longrun.json' \
             --exclude 'operations-slo-window.json' \
-            --exclude 'telegram-reference-window.json' \
             --exclude 'masters/holdings.json' \
             --exclude 'masters/history-holdings.json' \
             --exclude 'masters/issuer-aggregates.json' \

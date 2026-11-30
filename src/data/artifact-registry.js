@@ -44,7 +44,6 @@ export const EVENT_BRIEFS = shared('event-briefs.json', '_aioEventBriefs', 20 * 
 // 테마 detail and 시장 상태's week-ahead list.
 export const EARNINGS_CALENDAR = shared('earnings-calendar.json', '_aioEarningsCalendarArtifact', 6 * HOUR, 512 * KB);
 export const TW_MONTHLY_REVENUE = shared('tw-monthly-revenue.json', '_aioTwMonthlyRevenue', 6 * HOUR, 256 * KB);
-export const KR_FUNDAMENTALS = shared('kr-fundamentals.json', '_aioKrFundamentals', 12 * HOUR, 1 * MB); // OpenDART
 export const KR_INVESTOR_FLOWS = shared('kr-investor-flows.json', '_aioKrInvestorFlows', 3 * HOUR, 256 * KB);
 export const MACRO_CALENDAR = shared('macro-calendar.json', '_aioMacroCalendar', 6 * HOUR, 256 * KB);
 export const CONSENSUS_ESTIMATES = shared('consensus-estimates.json', '_aioConsensusEstimates', 6 * HOUR, 1 * MB);
@@ -55,7 +54,7 @@ export const RESEARCH_REFERENCE = shared('research-reference.json', '_aioResearc
 
 const SHARED = [STRESS_OUTCOMES, SCENARIO_OUTCOMES, SCENARIO_STATE, MARKET_TEMPERATURE, BIGTECH_CASHFLOW, TREASURY_AUCTIONS, MARKET_DAY,
   ROTATION_DETAIL, MACRO_HISTORY, BREADTH_CONTRIBUTORS, KR_INDEX_WEIGHTS, EVENT_BRIEFS, EARNINGS_CALENDAR, TW_MONTHLY_REVENUE,
-  KR_FUNDAMENTALS, KR_INVESTOR_FLOWS, MACRO_CALENDAR, CONSENSUS_ESTIMATES, COMPANY_PROFILE_INDEX, INDEX_LONGRUN, RESEARCH_REFERENCE];
+  KR_INVESTOR_FLOWS, MACRO_CALENDAR, CONSENSUS_ESTIMATES, COMPANY_PROFILE_INDEX, INDEX_LONGRUN, RESEARCH_REFERENCE];
 
 // Read directly (loadArtifact or a data-layer provider) with the readers' previous load budgets, unchanged. Any other
 // id loads with loadJsonArtifact's defaults. The ids are not listed here because this module is in the boot set

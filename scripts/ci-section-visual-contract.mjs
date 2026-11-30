@@ -4,8 +4,9 @@
 // The 종목 개요 and 재무 공시 tabs are three sections each, and every section that carries a reading carries its visual:
 //   개요 — ① 사업 (segment revenue bars), ② 밸류체인 안의 자리 (layer, customers, suppliers, capital flows),
 //          ③ 재무 한눈에 (figure rows with a state word); only 원자료 표 · 계산 방법 · 데이터 출처 fold;
-//   재무 — ① 매출과 이익률 추세 (revenue/income chart), ② 현금흐름과 발생액 (accruals chart, the reverse DCF and DuPont),
-//          ③ 공시가 말하는 것 (the findings as rows, with the raw SEC report as its 원자료 표).
+//   재무 — three groups (the screen's index lists them): 재무 흐름 = ① 매출과 이익률 추세 (revenue/income chart) and
+//          ② 현금흐름과 발생액 (accruals chart); 기대와 공시 = the reverse DCF and DuPont, then ③ 공시가 말하는 것 (the findings
+//          as rows, with the raw SEC report as its 원자료 표); 비교와 환경 = the peer standing and the market environments.
 // The renderers are mounted on scripts/lib/fake-dom.mjs with a fixture company, so a section that loses its chart, gains a
 // fourth sibling, or puts the summary on the face fails here. On the old code the sections did not exist.
 import { readFileSync } from 'node:fs';
@@ -40,7 +41,9 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   await new Promise((done) => setTimeout(done, 300));
   check('v59.70 S15 재무 공시 renders on the fixture issuer', !error, error?.stack?.split('\n').slice(0, 3).join(' | '));
   const sections = all(host, (item) => item?.dataset?.entitySection);
-  check('v59.70 S15 재무 공시 is three sections: trend, cash, sec', sections.map((item) => item.dataset.entitySection).join(',') === 'trend,cash,sec', sections.map((item) => item.dataset.entitySection).join(','));
+  check('v60.75 재무 공시 sections in order: trend, cash, value, sec, peers', sections.map((item) => item.dataset.entitySection).join(',') === 'trend,cash,value,sec,peers', sections.map((item) => item.dataset.entitySection).join(','));
+  const groups = [...host.children].filter((child) => tag(child) === 'section' && !child.dataset?.entitySection);
+  check('v60.75 재무 공시 is three titled groups: 재무 흐름, 기대와 공시, 비교와 환경', groups.map((group) => tag(group.children[0]) === 'h2' ? group.children[0].textContent : '?').join(',') === '재무 흐름,기대와 공시,비교와 환경', groups.map((group) => group.children[0]?.textContent).join(','));
   const [trend, cash, sec] = ['trend', 'cash', 'sec'].map((id) => sections.find((item) => item.dataset.entitySection === id));
   check('v59.70 S15 ① 매출과 이익률 추세 carries the revenue/income chart', !!trend && visualIn(trend));
   check('v59.70 S15 ② 현금흐름과 발생액 carries the accruals chart', !!cash && visualIn(cash));
@@ -50,7 +53,7 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   check('v59.70 S15 the raw SEC report fold sits in ③', !!find(sec, (item) => item.id === 'fund-native-sec-report'));
   const fiscalFolds = all(host, (item) => tag(item) === 'details');
   check('v60.31 재무 공시 folds only 원자료 표 · 계산 방법 · 데이터 출처', fiscalFolds.every((fold) => ['raw-table', 'method', 'sources'].includes(fold.dataset?.foldKind)), fiscalFolds.map((fold) => fold.dataset?.foldKind || fold.className).join(','));
-  check('v59.70 S15 no 재무 card outside the three sections', [...host.children].every((child) => tag(child) === 'h2' || child?.dataset?.entitySection));
+  check('v60.75 no 재무 card outside a named section of a group', groups.length === host.children.length && groups.every((group) => [...group.children].every((child) => tag(child) === 'h2' || child?.dataset?.entitySection)));
   // The stock lens readings sit on the face: the business lens leads ①, the thesis conditions follow the reverse DCF in ②.
   const onFace = (node, id) => { const card = find(node, (item) => item?.dataset?.analysis === id); let up = card?.parentElement; while (up && up !== host) { if (tag(up) === 'details') return false; up = up.parentElement; } return !!card; };
   check('v60.31 ① 매출과 이익률 추세 leads with the business lens on the face', onFace(trend, 'lens'));

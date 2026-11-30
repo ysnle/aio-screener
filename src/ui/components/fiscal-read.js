@@ -127,7 +127,8 @@ function fiscalChart(doc, rows, { quarter = false } = {}) {
   scroll.setAttribute('aria-label', quarter ? '분기 매출과 순이익 차트, 가로 스크롤' : '연간 매출과 순이익 차트, 가로 스크롤');
   scroll.append(box);
   const legend = el(doc, 'div', null, 'fiscal-legend');
-  legend.append(el(doc, 'span', '매출', 'is-revenue'), el(doc, 'span', '순이익', 'is-income'), el(doc, 'span', quarter ? '막대 아래: 순이익률, 매출 전년 같은 분기 대비' : '막대 아래: 순이익률', 'is-note'));
+  // The numbers under the bars are keyed in their order, % mark + name.
+  legend.append(el(doc, 'span', '매출', 'is-revenue'), el(doc, 'span', '순이익', 'is-income'), el(doc, 'span', '순이익률', 'is-pct'), ...(quarter ? [Object.assign(el(doc, 'span', '매출 전년비', 'is-pct'), { title: '매출, 전년 같은 분기 대비' })] : []));
   const wrap = el(doc, 'div', null, 'fiscal-chart fiscal-quality-chart');
   wrap.append(scroll, legend);
   return wrap;
@@ -364,9 +365,39 @@ function workingCapitalCard(doc, quarters, symbol) {
   return card;
 }
 
-// The page is ① revenue and margin trend (the business lens leads its cards), ② the cash chain, accruals and
-// the reverse DCF, ③ what the filing says with the peer standing, ④ the market environments. Each visual section
-// carries its chart; only raw tables, methods and sources fold.
+// The page is three groups under h2s (the screen's index lists them): 재무 흐름 — ① revenue and margin trend (the business
+// lens leads its cards) and ② the cash chain and accruals; 기대와 공시 — the reverse DCF and DuPont split, then ③ what the
+// filing says; 비교와 환경 — the peer standing and ④ the market environments. Each visual section carries its chart; only
+// raw tables, methods and sources fold.
+function fiscalGroup(doc, title) {
+  const box = el(doc, 'section', null, 'fiscal-group');
+  box.append(el(doc, 'h2', title, 'briefing-h2'));
+  return box;
+}
+
+// The group's head names the latest fiscal year once; a card meta that
+// only repeated it ("FY2026 연간", "회계연도 말 2026-01-25") is dropped and one that says more keeps the rest
+// ("R&D ÷ 매출, FY2026" → "R&D ÷ 매출"). A different period (a quarter end) stays on its card. 재무 흐름 has no
+// head chip: its hero's basis line names the filing.
+function hoistGroupPeriod(doc, group, latest, { header = true } = {}) {
+  const fy = fiscalYearLabel(latest?.periodEnd);
+  if (!group?.querySelectorAll || !fy) return;
+  const repeats = [`회계연도 말 ${latest.periodEnd}`, `${fy} 연간`, fy];
+  let hoisted = false;
+  for (const meta of group.querySelectorAll('.sx-card__meta')) {
+    let text = meta.textContent || '';
+    for (const word of repeats) text = text.split(word).join('');
+    text = text.replace(/^[\s,·]+|[\s,·]+$/g, '').replace(/\s*,\s*,\s*/g, ', ');
+    if (text === (meta.textContent || '').trim()) continue;
+    hoisted = true;
+    if (text) meta.textContent = text; else meta.remove();
+  }
+  const head = group.querySelector(':scope > h2');
+  if (header && hoisted && head && !head.querySelector('.fiscal-group-period')) {
+    head.append(' ', Object.assign(el(doc, 'span', `${fy}, 회계연도 말 ${latest.periodEnd}`, 'aio-asof fiscal-group-period'), { title: '이 묶음 카드의 기준 회계연도' }));
+  }
+}
+
 function fiscalSection(doc, id, title) {
   const box = el(doc, 'section', null, 'fiscal-section');
   box.dataset.entitySection = id;
@@ -477,7 +508,9 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   } else {
     // 개편 v2 (5g): ① hero (the reading in one line + basis) → ② revenue/income card beside 현금 사슬 → quarters,
     // the reading rows and peers as cards.
-    host.querySelector('h2').classList.add('sr-only');
+    host.replaceChildren();
+    const flow = fiscalGroup(doc, '재무 흐름');
+    host.append(flow);
     const hero = el(doc, 'div', null, 'sx-card sx-card--hero v2-fiscal-hero');
     hero.append(el(doc, 'span', `SEC 연간, ${read.history.length}개 회계연도`, 'sx-kicker'));
     // 2026-10-14 audit #9: the one filing date of the page. First-users run-6 #15: '회계연도 말로부터 399일' did not say whether
@@ -494,7 +527,7 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     hero.append(basis);
     const trend = fiscalSection(doc, 'trend', '매출과 이익률 추세');
     trend.append(hero);
-    host.append(trend);
+    flow.append(trend);
     const chartCard = el(doc, 'div', null, 'sx-card v2-fiscal-chart');
     chartCard.dataset.sectionVisual = 'revenue-income';
     const chartHead = el(doc, 'div', null, 'sx-card__head');
@@ -556,14 +589,20 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     const cashPair = el(doc, 'div', null, 'v2-fiscal-pair');
     const cashCards = [quality, working].filter(Boolean);
     cashPair.append(...cashCards);
-    if (cashCards.length) cash.append(cashPair);
-    // The reverse DCF ('가격이 가정한 성장') and the DuPont split of ROE close the cash section.
+    if (cashCards.length) {
+      cash.append(cashPair);
+      flow.append(cash);
+    }
+    // 기대와 공시: the reverse DCF ('가격이 가정한 성장') and the DuPont split of ROE, then the filing read. The thesis
+    // conditions that quote that growth are 쟁점과 전망's table, beside the researched readings.
+    const expectation = fiscalGroup(doc, '기대와 공시');
     const pairNode = analysisPair(doc, root, host, analysis, { symbol, fundamentals: state?.fundamentals || null, close, sector: row?.sector || null, series });
-    if (pairNode) cash.append(el(doc, 'h4', '가격이 가정한 성장과 수익성 구조', 'fiscal-section__sub'), pairNode);
-    // The thesis conditions that quote that growth are 쟁점과 전망's table, beside the researched readings.
-    if (cashCards.length || pairNode) host.append(cash);
-    // ③ The filing read as one row per finding (the 판정 사유), the same-theme and sector peers, and the raw filing fields
-    // (#fund-native-sec-report, written by entity.js) as the section's 원자료 표.
+    if (pairNode) {
+      pairNode.dataset.entitySection = 'value';
+      expectation.append(pairNode);
+    }
+    // ③ The filing read as one row per finding (the 판정 사유) and the raw filing fields (#fund-native-sec-report,
+    // written by entity.js) as the section's 원자료 표.
     const sec = fiscalSection(doc, 'sec', '공시가 말하는 것');
     const list = el(doc, 'ul', null, 'stock-read-points');
     for (const point of consensusPoint ? [...read.points, consensusPoint] : read.points) {
@@ -572,21 +611,30 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
       list.append(li);
     }
     sec.append(list);
-    // The company's standing among named theme peers, then their table; the broad-sector percentile is its raw table.
-    if (extra?.peerStanding) sec.append(extra.peerStanding);
-    const themePeers = extra?.themePeers || null;
-    if (themePeers) sec.append(themePeers);
-    const peerBox = peerSection(doc, root, symbol, row, rows, fundamentals);
-    if (peerBox && themePeers) sec.append(kindFold(doc, 'raw-table', `넓은 섹터 안 위치, ${sectorLabel(row.sector)}`, [...peerBox.children]));
-    else if (peerBox) { peerBox.classList.add('sx-card'); sec.append(peerBox); }
     if (rawReport) sec.append(rawReport);
-    host.append(sec);
-    // ④ The macro environments that favour or burden the company's themes.
+    expectation.append(sec);
+    host.append(expectation);
+    // 비교와 환경: the company's standing among named theme peers, then their table (the broad-sector percentile is its raw
+    // table), and ④ the macro environments that favour or burden the company's themes.
+    const context = fiscalGroup(doc, '비교와 환경');
+    const peers = el(doc, 'div', null, 'fiscal-peers');
+    peers.dataset.entitySection = 'peers';
+    if (extra?.peerStanding) peers.append(extra.peerStanding);
+    const themePeers = extra?.themePeers || null;
+    if (themePeers) peers.append(themePeers);
+    const peerBox = peerSection(doc, root, symbol, row, rows, fundamentals);
+    if (peerBox && themePeers) peers.append(kindFold(doc, 'raw-table', `넓은 섹터 안 위치, ${sectorLabel(row.sector)}`, [...peerBox.children]));
+    else if (peerBox) { peerBox.classList.add('sx-card'); peers.append(peerBox); }
+    if (peers.children.length) context.append(peers);
     if (extra?.situation) {
       const env = fiscalSection(doc, 'situation', '시장 환경');
       env.append(extra.situation);
-      host.append(env);
+      context.append(env);
     }
+    if (context.children.length > 1) host.append(context);
+    // 재무 흐름 opens on the hero whose basis line names the filing; the other two groups name it in their head.
+    hoistGroupPeriod(doc, flow, read.latest, { header: false });
+    for (const group of [expectation, context]) hoistGroupPeriod(doc, group, read.latest);
   }
   // Without a reading (loading, KRX, no record) the raw report fold goes back under the host, where index.html put it.
   if (rawReport && rawReport.parentElement !== host && !host.contains?.(rawReport)) host.after(rawReport);

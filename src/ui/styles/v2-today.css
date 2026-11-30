@@ -14,7 +14,14 @@
 #page-home .home-hero-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* The opening read leads (lede, fall bars, diagnosis — v2-market.css); the verdict word is a small tag. */
 #page-home .home-hero-lede { display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; max-width: 62ch; }
-#page-home .home-hero-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+/* Link rows (오늘's 이어서 보기, 시장 상태's 브리핑 row): the screen's name, its state in a few words, the arrow; stacked, each a 44px target. */
+.next-rows { display: flex; flex-direction: column; border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+.page button.next-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.12); background: none; color: var(--color-text-primary); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.next-row[hidden] { display: none; }
+.next-row:not([aria-busy="true"])::after { content: '→'; margin-left: auto; color: var(--color-text-secondary); }
+.next-row__name { font-weight: 600; }
+.next-row__state { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.next-row__state:empty { display: none; }
 #page-home .home-hero-tag { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.06); font-size: 12px; }
 #page-home .home-hero-tag .home-hero-verdict { font-size: 12px; letter-spacing: 0; line-height: 1.4; }
 #page-home .home-hero-counts { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
@@ -169,10 +176,6 @@
 /* The filter panel (src/ui/pages/news.js renderFeedPanel): count tiles, labelled chip rows with live counts, toggles,
    search and sort. A pressed chip is ink-filled, the one toggle look of the page. */
 #page-market-news .news-feed-panel { display: flex; flex-direction: column; gap: 8px; padding: 0 10px; margin: 0 0 14px; }
-#page-market-news .news-feed-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#page-market-news .news-feed-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; }
-#page-market-news .news-feed-tile-value { font-size: var(--fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
-#page-market-news .news-feed-tile-note { font-size: 12px; font-weight: 400; color: var(--color-text-secondary); }
 #page-market-news .news-feed-filter-row { display: flex; align-items: baseline; gap: 6px 12px; min-width: 0; }
 #page-market-news .news-feed-filter-label { flex: 0 0 72px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 #page-market-news .news-feed-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1 1 auto; }

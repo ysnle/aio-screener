@@ -1,5 +1,6 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
+import { attachSectionIndex } from '../navigation/section-index.js';
 import { renderBriefingRead } from '../components/briefing-read.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 import { crossroadsForRoot } from '../components/macro-crossroads.js';
@@ -16,7 +17,7 @@ import { krIndexCloseNote } from '../../domain/news/kr-close-note.js';
 import { leadLinkedNews, pickImportantNews, rollingNewsPool } from '../../domain/briefing/news-picks.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
 import { getNewsSurfaceControls, resetNewsFeedFilter, setNewsFeedFilter } from '../components/news-controls.js';
-import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, feedTiles, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
+import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
 import { articleFactReader } from '../../domain/news/article-facts.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { newsImpactChain } from '../../domain/briefing/event-guide.js';
@@ -583,19 +584,8 @@ function fitChipRows(documentRef, rows) {
   }
 }
 
-function renderFeedPanel(documentRef, { facets, tiles, controls, mine }) {
-  const tileBox = documentRef?.getElementById('news-feed-tiles');
-  if (tileBox) {
-    const tile = (label, value, note = '') => {
-      const box = documentRef.createElement('div');
-      box.className = 'sx-tile news-feed-tile';
-      const valueNode = Object.assign(documentRef.createElement('b'), { className: 'news-feed-tile-value', textContent: value });
-      if (note) valueNode.append(Object.assign(documentRef.createElement('span'), { className: 'news-feed-tile-note', textContent: note }));
-      box.append(Object.assign(documentRef.createElement('span'), { className: 'sx-kicker', textContent: label }), valueNode);
-      return box;
-    };
-    tileBox.replaceChildren(tile('기사', String(tiles.articles)), tile('사실 추출', String(tiles.withFact), ` / ${tiles.articles}`), tile('수치', String(tiles.withFigure)));
-  }
+// The counts live on the filter chips only (전체 N, 수치 있음 N); the three count tiles are gone.
+function renderFeedPanel(documentRef, { facets, controls, mine }) {
   const rows = ['region', 'topic', 'entity'].map((name) => documentRef?.getElementById(`news-filter-${name}`));
   rows.forEach((row, at) => syncChips(documentRef, row, facets[['region', 'topic', 'entity'][at]], FILTER_FIELDS[['region', 'topic', 'entity'][at]]));
   const toggles = documentRef?.getElementById('news-filter-toggles');
@@ -864,7 +854,7 @@ function render({ documentRef, root, store, route }) {
   const filtered = isFeedFiltered(filter);
   const narrow = (model) => (filtered && model ? narrowModel(model, (item) => shownKeys.has(newsKey(item))) : model);
   const model = narrow(baseModel);
-  renderFeedPanel(documentRef, { facets: feedFacets(rows, filter), tiles: feedTiles(rows.filter((row) => shownKeys.has(row.key))), controls: { ...controls, query: controls.query || '' }, mine });
+  renderFeedPanel(documentRef, { facets: feedFacets(rows, filter), controls: { ...controls, query: controls.query || '' }, mine });
   const configuredLimit = Number(root?._aioNewsVisibleLimit);
   const visibleLimit = Number.isFinite(configuredLimit) && configuredLimit > 0 ? configuredLimit : 12;
   // The 데이터 출처 fold counts the collection, not the reader's cut of it.
@@ -879,9 +869,10 @@ function render({ documentRef, root, store, route }) {
   const important = pickImportantNews(groupNewsStories(pool), 5, { linked: day ? leadLinkedNews(day) : null });
   const importantKeys = new Set(important.flatMap((story) => (story.storyArticles || [story]).map(newsKey)));
   // The pool's own end: the newest article it ranked over, not the 08:00 cut.
-  const importantNote = documentRef?.querySelector('#news-important-title .briefing-h2-note');
+  // One window per page (owner 2026-11-30): the subtitle says it; the heading's hover keeps the pool's own end.
+  const importantTitle = documentRef?.getElementById('news-important-title');
   const poolEnd = compactKstTime(new Date(Math.max(0, ...pool.map((row) => Date.parse(row.pubDate || row.publishedAt || '')).filter(Number.isFinite))).toISOString());
-  if (importantNote && important.length && poolEnd) Object.assign(importantNote, { textContent: `최근 24시간, ${poolEnd.date} ${poolEnd.time}까지`, title: '주제별 핵심, 가장 새 기사까지 24시간' });
+  if (importantTitle && important.length && poolEnd) importantTitle.title = `주제별 핵심, 가장 새 기사(${poolEnd.date} ${poolEnd.time})까지 24시간`;
   const intraday = renderIntradayNews(documentRef, root, later, importantKeys, nowMs, { filtered });
   const intradayCount = intraday.length;
   const kstMinutes = ((new Date(nowMs).getUTCHours() + 9) % 24) * 60 + new Date(nowMs).getUTCMinutes();
@@ -975,6 +966,7 @@ export function createNewsPage({ root = globalThis, documentRef, store, route = 
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge.remove());
       }
+      if (route === 'briefing' && page) bag.add(attachSectionIndex(page));
       // A ticker handed over from 재무 공시 opens the feed with that company's entity chip pressed; a later plain visit
       // releases a chip a hand-off pressed, while the reader's own choices last for the session.
       // P1730 (R2 next-step links): a link that names a topic or country opens the list with that chip pressed.

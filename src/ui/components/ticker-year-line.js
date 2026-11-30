@@ -26,7 +26,10 @@ function paint(doc, host, view) {
     longGuide: { series: read.ma200Series },
     marks: [{ ...read.high, side: 'above', label: mark(read.high, '고점') }, { ...read.low, side: 'below', label: mark(read.low, '저점') }]
   });
-  const state = el(doc, 'p', [`${shortDate(read.asOf)} 종가 ${money(read.close)}`, read.fromHigh == null ? null : `장중 고점 대비 ${pct(read.fromHigh)}`,
+  // The hero above prints the price; this line keeps only what the year
+  // adds, and the close it reads is in the card's name for screen readers.
+  const closeText = `${shortDate(read.asOf)} 종가 ${money(read.close)}`;
+  const state = el(doc, 'p', [read.fromHigh == null ? null : `장중 고점 대비 ${pct(read.fromHigh)}`,
     read.s200 == null ? null : `200일선(점선) 대비 ${pct(read.s200)}`].filter(Boolean).join(' · '), 'ticker-year-state');
   host.replaceChildren(chart, state);
   const open = () => root?.aioOpenMarketChart?.(symbol);
@@ -35,7 +38,7 @@ function paint(doc, host, view) {
   host.setAttribute('role', 'button');
   host.tabIndex = 0;
   host.title = `${symbol} 기술적 분석에서 보기`;
-  host.setAttribute('aria-label', `${symbol} 1년 종가, ${state.textContent}. 기술적 분석에서 보기`);
+  host.setAttribute('aria-label', `${symbol} 1년 종가, ${[closeText, state.textContent].filter(Boolean).join(' · ')}. 기술적 분석에서 보기`);
   host.hidden = false;
 }
 

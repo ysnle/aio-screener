@@ -27,39 +27,21 @@ const check = (label, condition, detail = '') => {
 };
 
 const skills = [
-  'autoresearch',
   'bug-fix',
   'data-refresh',
   'integrate',
   'knowledge-lint',
   'post-edit-qa',
-  'create-verification-skill',
-  'maintain-verification-skill',
   'verify-aio',
   'model-check',
   'deepen'
 ];
-const commandForSkill = {
-  autoresearch: 'autoresearch.md',
-  'bug-fix': 'bug-fix.md',
-  'data-refresh': 'data-refresh.md',
-  integrate: 'integrate.md',
-  'knowledge-lint': 'knowledge-lint.md',
-  'post-edit-qa': 'qa.md',
-  'create-verification-skill': 'create-verification-skill.md',
-  'maintain-verification-skill': 'maintain-verification-skill.md',
-  'verify-aio': 'verify-aio.md',
-  'model-check': 'model-check.md',
-  deepen: 'deepen.md'
-};
 const referencesForSkill = {
-  autoresearch: ['references/workflow.md', 'references/eval-guide.md'],
   'bug-fix': ['references/workflow.md'],
   'data-refresh': ['references/inventory.md', 'references/workflow.md', 'references/source-policy.md'],
   integrate: ['references/workflow.md', 'references/framework-extraction.md'],
   'knowledge-lint': ['references/workflow.md'],
   'post-edit-qa': ['references/tiers.md', 'references/report-contract.md', 'references/scope-matrix.md', 'references/design-review.md'],
-  'create-verification-skill': ['references/feature-map-example/README.md'],
   'verify-aio': ['features/README.md', 'scripts/verify-aio.mjs']
 };
 
@@ -72,8 +54,7 @@ check('skill eval fixture exists', exists('architecture/skill-eval-cases.json'))
 check('skill eval fixture gate exists', read('scripts/ci-skill-contract-check.mjs').includes("['skill-evals'"));
 
 const sharedContract = read('.claude/skills/_shared/operating-contract.md');
-check('shared contract links governance', sharedContract.includes('_context/WORKFLOW-GOVERNANCE.md'));
-check('shared contract links index', sharedContract.includes('_context/INDEX.md'));
+check('v60.75 shared contract routes through AGENTS.md', sharedContract.includes('AGENTS.md'));
 check('shared contract links generated state', sharedContract.includes('_context/CURRENT-STATE.md'));
 check('v60.07 shared contract names bump-version as the owner of the R1 surfaces', /keep R1 as the surfaces that script patches/.test(sharedContract));
 check('shared contract owns skill gates', sharedContract.includes('ci-skill-contract-check.mjs') && sharedContract.includes('ci-workflow-compaction-check.mjs'));
@@ -102,21 +83,18 @@ for (const skill of skills) {
   }
 }
 
-for (const [skill, command] of Object.entries(commandForSkill)) {
-  const commandPath = `.claude/commands/${command}`;
-  check(`command wrapper exists: ${command}`, exists(commandPath));
-  if (!exists(commandPath)) continue;
-
-  const text = read(commandPath);
-  check(`command wrapper points to skill: ${command}`, text.includes(`.claude/skills/${skill}/SKILL.md`));
-  check(`command wrapper has operating contract: ${command}`, /AIO Skill Operating Contract/.test(text));
-  check(`command wrapper has no frozen contract version: ${command}`, !/AIO Skill Operating Contract v\d/.test(text));
-  check(`command wrapper links shared contract: ${command}`, /\.claude\/skills\/_shared\/operating-contract\.md/.test(text));
+// v60.75: a skill is invoked by its own name, so a command that only says "run that SKILL.md" is a second path to
+// the same text. Commands carry their own procedure (assumptions, retro, trim-pr, ...).
+const commands = readdirSync(join(root, '.claude', 'commands')).filter((name) => name.endsWith('.md'));
+for (const command of commands) {
+  const text = read(`.claude/commands/${command}`);
+  check(`v60.75 command is not a route-only skill wrapper: ${command}`, !/^Run `\.claude\/skills\/[^`]+\/SKILL\.md`\.?\s*$/m.test(text));
+  check(`v60.75 command name is not also a skill name: ${command}`, !skills.includes(command.replace(/\.md$/, '')));
 }
 
 const skillAndCommandFiles = [
   ...skills.map((skill) => `.claude/skills/${skill}/SKILL.md`),
-  ...Object.values(commandForSkill).map((command) => `.claude/commands/${command}`)
+  ...commands.map((command) => `.claude/commands/${command}`)
 ];
 for (const file of skillAndCommandFiles) {
   if (!exists(file)) continue;
@@ -125,22 +103,10 @@ for (const file of skillAndCommandFiles) {
   check(`${file} must not treat .agents/skills as canonical`, !/(treat|use)\s+`?\.agents[\\/]+skills`?\s+as\s+(the\s+)?(active|canonical)/i.test(text));
 }
 
-const workflow = read('_context/WORKFLOW-GOVERNANCE.md');
-const index = read('_context/INDEX.md');
-check('workflow governance documents skill matrix', /AIO Skill Matrix/.test(workflow));
-check('workflow governance points to .claude/skills', /\.claude\/skills/.test(workflow) || /\.claude\\skills/.test(workflow));
-check('context index points to .claude/skills', /\.claude\/skills/.test(index) || /\.claude\\skills/.test(index));
-check('workflow governance separates deterministic fixtures from behavioral runs', /fixture PASS is not behavioral-model PASS|fixture.*behavioral/i.test(workflow));
-check('context index routes through generated current state', /CURRENT-STATE\.md/.test(index));
-
 const evalCases = JSON.parse(read('architecture/skill-eval-cases.json'));
 for (const skill of skills) {
   check(`skill has at least three stable eval task prompts: ${skill}`, Array.isArray(evalCases.skills?.[skill]) && evalCases.skills[skill].length >= 3);
 }
-
-const evalGuide = read('.claude/skills/autoresearch/references/eval-guide.md');
-check('eval guide encoding sentinel is intact', /Eval Guide \(AIO 스킬용\)/.test(evalGuide));
-check('eval guide contains no replacement characters', !evalGuide.includes('\uFFFD'));
 
 const canonicalRoot = join(root, '.claude', 'skills');
 const mirrorRoot = join(root, '.agents', 'skills');
@@ -167,6 +133,9 @@ const skillDirs = readdirSync(join(root, '.claude', 'skills'), { withFileTypes: 
 for (const skill of skills) {
   check(`tracked skill directory listed: ${skill}`, skillDirs.includes(skill));
 }
+for (const dir of skillDirs.filter((name) => !name.startsWith('_'))) {
+  check(`v60.75 skill directory is registered in this gate: ${dir}`, skills.includes(dir));
+}
 
 if (errors.length) {
   console.error('Skill contract check failed:');
@@ -174,7 +143,7 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Skill contract check OK: ${skills.length} skill(s), ${Object.keys(commandForSkill).length} command wrapper(s).`);
+console.log(`Skill contract check OK: ${skills.length} skill(s), ${commands.length} command(s).`);
 }, 'code'],
 // ── section skill-evals (was ci-skill-eval-fixture-check.mjs) ──
 ['skill-evals', async () => {
@@ -204,7 +173,7 @@ if (data) {
   const canonicalSkills = readdirSync(skillsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_') && existsSync(join(skillsDir, entry.name, 'SKILL.md')))
     .map((entry) => entry.name);
-  if (canonicalSkills.length < 9) errors.push(`expected at least 9 canonical skills under .claude/skills, found ${canonicalSkills.length}`);
+  if (canonicalSkills.length < 8) errors.push(`expected at least 8 canonical skills under .claude/skills, found ${canonicalSkills.length}`);
   for (const skill of canonicalSkills) if (!data.skills?.[skill]) errors.push(`missing eval cases for ${skill}`);
 }
 if (errors.length) {

@@ -89,5 +89,9 @@ export const RULES = Object.freeze({
   portfolio: Object.freeze({ holdingPct: Object.freeze([10, 15, 25]),
     sectorNear: 25, sectorOver: 40, top3Over: 60, corrOver: 0.7, currencyMax: 0.5 }),
   fearGreed: Object.freeze({ extremeFearBelow: 25, fearBelow: 45, greedAbove: 55, extremeGreedAbove: 75 }),
-  pricedIn: Object.freeze({ farFromHighPct: -35, nearHighPct: -10, richPe: 28, smallGrowthPct: 10 })
+  pricedIn: Object.freeze({ farFromHighPct: -35, nearHighPct: -10, richPe: 28, smallGrowthPct: 10 }),
+  // The classic shell's quote cells (src/ui/components/live-quote-sinks.js): a price prints in cents from centsFrom
+  // (fxCentsFrom for a currency pair; yields always), otherwise up to four decimals; during the regular session a price
+  // older than staleOpenMinutes is marked stale, and a repaint that moved it more than flashMoveShare of the last price flashes.
+  liveQuote: Object.freeze({ centsFrom: 10, fxCentsFrom: 100, staleOpenMinutes: 5, flashMoveShare: 0.0001 })
 });

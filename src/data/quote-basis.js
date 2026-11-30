@@ -5,7 +5,7 @@
 import { readNumber } from '../domain/shared/number.js';
 import { KR_INDEX_HISTORY_FIELD, krIndexCloseRead, krVerifiedDayChange, verifyKrQuoteChange, verifyUsQuoteChange } from '../domain/market/session/quote-basis.js';
 
-// js/aio-data.js parks a batch here while this module is not installed yet.
+// src/data/price-store.js writeQuoteBatch parks a batch here while this module is not installed yet.
 const PENDING = '_aioQuotePending';
 
 function screenerChange(root, symbol) {
@@ -43,7 +43,8 @@ function krHealth(checks, prior, at) {
   return { session, status: allAgree ? 'agree' : 'disagree', basisDate: checks[0].basisDate, checkedAt: new Date(at).toISOString() };
 }
 
-export function installQuoteBasis(root, { now = () => Date.now() } = {}) {
+// `applyQuotes` stores and paints the parked quotes once their basis arrives (the app passes applyLiveQuotes).
+export function installQuoteBasis(root, { now = () => Date.now(), applyQuotes = () => {} } = {}) {
   const warned = new Set();
   const pending = () => (root[PENDING] ||= {});
   const warnOnce = (symbol, basisDate, providerPrev, text) => {
@@ -93,7 +94,7 @@ export function installQuoteBasis(root, { now = () => Date.now() } = {}) {
       .filter((entry) => entry && (entry.revision == null || root._liveData?.[entry.quote.symbol]?.revision === entry.revision))
       .map((entry) => entry.quote);
     root[PENDING] = {};
-    if (redo.length) root.applyLiveQuotes?.(redo);
+    if (redo.length) applyQuotes(redo);
     // The published snapshot is read on the close history too (publishedUsChangeOn), once the history is here.
     if (root._aioHistory?.length > 0) root._aioReapplyBridgedSnapshot?.();
   }

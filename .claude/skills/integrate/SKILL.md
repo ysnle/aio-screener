@@ -39,5 +39,5 @@ Read only what the current task needs; this is not an all-files reading checklis
 | IN3 | Are chat/screener/theme consumers connected to real producers? |
 | IN4 | Were transient claims excluded or routed to data-refresh? |
 | IN5 | Did R1 7-surface sync run when behavior changed? |
-| IN6 | Did the matching command wrapper remain synced? |
+| IN6 | Is the `.agents` mirror still synced (`sync-agent-skills --check`)? |
 | IN7 | Were credential-shaped strings masked or dropped before writing to any git-tracked doc (Sensitive Data Guard)? |

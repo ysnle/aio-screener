@@ -8,13 +8,14 @@
 //   포트폴리오 — only from the button, and only with the portfolio AI consent the chat already asks for: what leaves the
 //   browser is ticker, sector, weight and return (portfolioRowsForAI), nothing is stored outside this tab's memory.
 // A reading is kept per subject per close (the packet's key, src/storage/subject-readings.js): 종목 and charts in this
-// browser's store (public facts), the portfolio in memory only. On failure or an exhausted budget the screen keeps its rule facts and one line says why.
+// browser's store (public facts), the portfolio in memory only. On failure or an exhausted budget the screen keeps its rule facts and the block is hidden; only a reading asked for with the button says why it failed.
 import { buildSubjectPacket, buildSubjectPrompt, validateSubjectReading } from '../../ai/reading/subject-reading.js';
 import { buildReadingRetryPrompt, normalizeReading, readingBlocks } from '../../ai/reading/reading-core.js';
 import { readingRoute, requestSharedReading } from '../../data/providers/shared-reading-request.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { cachedSubjectReading, rememberSubjectReading, takeAutoReading } from '../../storage/subject-readings.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
+import { isPageClose } from '../../domain/market/session/page-close.js';
 
 export const AUTO_PER_DAY = 30;
 const SETTLE_MS = 2500; // the facts of a 종목 arrive in steps (consensus, fiscal history); one request on the settled set
@@ -40,7 +41,9 @@ function el(doc, tag, className, text) {
 }
 function head(doc, packet) {
   const row = el(doc, 'p', 'screen-reading__head');
-  row.append(el(doc, 'span', 'screen-reading__tag', 'AI 분석'), el(doc, 'span', 'screen-reading__basis', `${md(packet.basis)} 종가 기준`));
+  row.append(el(doc, 'span', 'screen-reading__tag', 'AI 분석'));
+  // One date per page: the close stands here only when it is not the one the topbar names.
+  if (!isPageClose(packet.basis)) row.append(el(doc, 'span', 'screen-reading__basis', `${md(packet.basis)} 종가 기준`));
   return row;
 }
 function show(host, nodes) { host.replaceChildren(...nodes); host.hidden = false; }
@@ -65,9 +68,14 @@ export async function writeSubjectReading(root, packet, { request = requestShare
 function paintReading(doc, host, packet, reading) {
   show(host, [head(doc, packet), ...readingBlocks(reading.text).map((block) => el(doc, 'p', 'screen-reading__text', block))]);
 }
-function paintLine(doc, host, packet, reason) { show(host, [head(doc, packet), el(doc, 'p', 'screen-reading__note', LINE[reason] || LINE.failed)]); }
+// Without a reading the block is gone, as on the screen readings (screen-reading.js); only a reading the user asked for
+// with the button says why it did not come.
+function paintLine(doc, host, packet, reason, requested = false) {
+  if (!requested) { host.replaceChildren(); host.hidden = true; return; }
+  show(host, [head(doc, packet), el(doc, 'p', 'screen-reading__note', LINE[reason] || LINE.failed)]);
+}
 
-function run(doc, root, hostId, packet) {
+function run(doc, root, hostId, packet, requested = false) {
   const host = doc.getElementById(hostId);
   if (!host || host.dataset.readingKey !== packet.key) return;
   show(host, [head(doc, packet), el(doc, 'p', 'screen-reading__note screen-reading__wait', 'AI가 이 화면의 사실을 읽고 있습니다.')]);
@@ -76,8 +84,8 @@ function run(doc, root, hostId, packet) {
     const now = doc.getElementById(hostId);
     if (!now || now.dataset.readingKey !== packet.key) return;
     if (result.status === 'verified') paintReading(doc, now, packet, result);
-    else paintLine(doc, now, packet, result.reason);
-  }).catch(() => { const now = doc.getElementById(hostId); if (now?.dataset.readingKey === packet.key) paintLine(doc, now, packet, 'failed'); });
+    else paintLine(doc, now, packet, result.reason, requested);
+  }).catch(() => { const now = doc.getElementById(hostId); if (now?.dataset.readingKey === packet.key) paintLine(doc, now, packet, 'failed', requested); });
 }
 
 function paintButton(doc, root, hostId, packet) {
@@ -89,7 +97,7 @@ function paintButton(doc, root, hostId, packet) {
   const note = consent ? el(doc, 'p', 'screen-reading__note', '보유 종목의 기호·업종·비중·수익률만 공용 AI로 보내고, 수량·금액·메모는 보내지 않습니다. 결과는 이 탭에만 남습니다.') : null;
   button.addEventListener('click', () => {
     if (consent && root?.AIO?.hasPortfolioAIConsent?.() !== true) root?.AIO?.setPortfolioAIConsent?.(true);
-    run(doc, root, hostId, packet);
+    run(doc, root, hostId, packet, true);
   });
   show(host, [head(doc, packet), ...(note ? [note] : []), button]);
 }

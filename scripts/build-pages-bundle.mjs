@@ -6,8 +6,10 @@
 // - js/aio-*.js classic scripts: each file is minified on its own (no bundling, no format wrapper), so their
 //   shared global scope, defer order and every top-level name stay exactly as authored. The build fails if any
 //   top-level function name of the source is missing from the output.
-// - src/: one ESM bundle from src/app/bootstrap.js with code splitting, so the lazy-page import() calls become
-//   hashed chunks under src/chunks/. The entry keeps its path (index.html and sw.js name it). Every other src/**/*.js
+// - src/: one ESM build of two entries, src/ui/actions/entry.js (the markup dispatcher, run first) and
+//   src/app/bootstrap.js, with code splitting, so the lazy-page import() calls become hashed chunks under src/chunks/
+//   and the modules both entries reach (the action registry) are one shared chunk. Each entry keeps its path
+//   (index.html and sw.js name them). Every other src/**/*.js
 //   is removed from the staged copy: no browser code path reaches them (they serve Node CI scripts and the
 //   undeployed test harness).
 // - src/ui/styles/responsive.css (the one stylesheet index.html links) is rewritten with its @import files inlined
@@ -21,7 +23,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import * as esbuild from 'esbuild';
 
-import { GLOBAL_SCRIPTS, CLASSIC_BOOT_SCRIPTS, ESM_ENTRY, STYLE_ENTRY, GLOBAL_TARGET, esmBundleOptions, styleBundleOptions, bootOutputs } from './lib/pages-bundle-config.mjs';
+import { GLOBAL_SCRIPTS, CLASSIC_BOOT_SCRIPTS, ESM_ENTRY, EARLY_ENTRY, ESM_ENTRIES, STYLE_ENTRY, GLOBAL_TARGET, esmBundleOptions, styleBundleOptions, bootOutputs, staticOutputs } from './lib/pages-bundle-config.mjs';
 
 const TOP_LEVEL_FN_RE = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
 
@@ -46,7 +48,7 @@ const sizeOf = (files) => files.reduce((sum, file) => {
   return { files: sum.files + 1, raw: sum.raw + buffer.length, gzip: sum.gzip + gzipSize(buffer) };
 }, { files: 0, raw: 0, gzip: 0 });
 
-for (const file of [...GLOBAL_SCRIPTS, ESM_ENTRY, STYLE_ENTRY, 'index.html']) {
+for (const file of [...GLOBAL_SCRIPTS, ...ESM_ENTRIES, STYLE_ENTRY, 'index.html']) {
   if (!fs.existsSync(path.join(dist, file))) throw new Error(`staged Pages dir is missing ${file}`);
 }
 const srcDir = path.join(dist, 'src');
@@ -106,8 +108,17 @@ if (/@import\b/.test(styleText)) throw new Error(`${STYLE_ENTRY}: bundled styles
 fs.renameSync(styleTemp, path.join(dist, STYLE_ENTRY));
 
 // 4. Boot set = entry plus the chunks it imports statically (lazy page chunks load on navigation).
-const outputs = Object.fromEntries(Object.entries(build.metafile.outputs).map(([file, value]) => [rel(path.join(srcDir, path.relative(bundleOut, path.resolve(dist, file)))), value]));
-const bootModules = new Set(bootOutputs(build.metafile).map((file) => rel(path.join(srcDir, path.relative(bundleOut, path.resolve(dist, file))))));
+const shipped = (file) => rel(path.join(srcDir, path.relative(bundleOut, path.resolve(dist, file))));
+const outputs = Object.fromEntries(Object.entries(build.metafile.outputs).map(([file, value]) => [shipped(file), value]));
+const bootModules = new Set(bootOutputs(build.metafile).map(shipped));
+const earlyModules = staticOutputs(build.metafile, EARLY_ENTRY).map(shipped);
+// The registry the dispatcher resolves through must be the module instance the bootstrap graph registers into.
+const bootstrapModules = new Set(staticOutputs(build.metafile, ESM_ENTRY).map(shipped));
+const registryOwner = Object.keys(outputs).find((file) => Object.hasOwn(outputs[file].inputs || {}, 'src/ui/actions/registry.js'));
+if (!registryOwner || registryOwner === EARLY_ENTRY || !earlyModules.includes(registryOwner) || !bootstrapModules.has(registryOwner)
+  || Object.values(outputs).filter((value) => Object.hasOwn(value.inputs || {}, 'src/ui/actions/registry.js')).length !== 1) {
+  throw new Error(`the action registry is not one chunk shared by ${EARLY_ENTRY} and ${ESM_ENTRY} (in ${registryOwner || 'no output'})`);
+}
 
 // 5. v58.80: the module script sits at the end of a ~120 KB (gzip) index.html, so on a 50 KB/s line
 // bootstrap.js started only after the whole page had arrived (~13 s) and its static chunks after that (~32 s). The
@@ -130,15 +141,21 @@ for (let i = 0; i < indexParts.length; i += 1) {
 }
 const indexHtml = indexParts.join('');
 if (/rel="modulepreload"/.test(indexHtml)) throw new Error('index.html already carries modulepreload links (built twice?)');
-const preloadOrder = [ESM_ENTRY, ...[...bootModules].filter((file) => file !== ESM_ENTRY).sort()];
+// The dispatcher's entry and its chunk first (taps wait on them), then the bootstrap entry and the rest.
+const earlyChunks = earlyModules.filter((file) => file !== EARLY_ENTRY).sort();
+const preloadOrder = [EARLY_ENTRY, ...earlyChunks, ESM_ENTRY, ...[...bootModules].filter((file) => !ESM_ENTRIES.includes(file) && !earlyChunks.includes(file)).sort()];
 const preloadLinks = preloadOrder.map((file) => `  <link rel="modulepreload" href="./${file}">`).join('\n') + '\n';
 // First-users run-5 (phone, slow 3G): announced in <head>, the boot set (~517 KB gzip) shared the line with the page and its
 // one stylesheet, and nothing drew for ~40 s while the bootstrap still waited for every legacy defer script. It is now
 // announced just before the module script: the page and stylesheet arrive first (the static shell paints the produced
-// verdict), and the modules download beside the legacy scripts found at the same point.
-const moduleTag = indexHtml.search(/<script type="module" src="\.\/src\/app\/bootstrap\.js[^"]*"><\/script>/);
-const insertAt = moduleTag >= 0 ? indexHtml.lastIndexOf('\n', moduleTag) + 1 : -1;
-if (insertAt <= 0) throw new Error('index.html: no bootstrap module script to announce the boot modules before');
+// verdict), and the modules download beside the legacy scripts found at the same point. The dispatcher's module tag
+// comes first and must sit before the bootstrap's (deferred scripts run in document order).
+const tagAt = (file) => indexHtml.search(new RegExp(`<script type="module" src="\\./${file.replace(/[.]/g, '\\.')}[^"]*"></script>`));
+const earlyTag = tagAt(EARLY_ENTRY);
+const moduleTag = tagAt(ESM_ENTRY);
+if (earlyTag < 0 || moduleTag < 0 || earlyTag > moduleTag) throw new Error(`index.html: the ${EARLY_ENTRY} module script must come before the ${ESM_ENTRY} one`);
+const insertAt = indexHtml.lastIndexOf('\n', earlyTag) + 1;
+if (insertAt <= 0) throw new Error('index.html: no module script to announce the boot modules before');
 const publishedIndex = indexHtml.slice(0, insertAt) + preloadLinks + indexHtml.slice(insertAt);
 fs.writeFileSync(indexPath, publishedIndex);
 
@@ -149,11 +166,11 @@ const shellAssets = [...CLASSIC_BOOT_SCRIPTS.map((file) => {
   const matches = classicUrls.filter((url) => url.split('?')[0] === file);
   if (matches.length !== 1 || !matches[0].includes('?v=')) throw new Error(`Offline boot has no versioned script URL for ${file}`);
   return matches[0];
-}), STYLE_ENTRY, ESM_ENTRY];
+}), STYLE_ENTRY, ...ESM_ENTRIES];
 const offlineBoot = {
   document: sha256(publishedIndex),
   shell: Object.fromEntries(shellAssets.map((url) => [url, sha256(fs.readFileSync(path.join(dist, url.split('?')[0])))])),
-  chunks: preloadOrder.slice(1)
+  chunks: preloadOrder.filter((file) => !ESM_ENTRIES.includes(file))
 };
 const workerPath = path.join(dist, 'sw.js');
 const worker = fs.readFileSync(workerPath, 'utf8');
@@ -166,6 +183,7 @@ const manifest = {
   schemaVersion: 'aio-pages-bundle.v1',
   tool: `esbuild@${esbuild.version}`,
   entry: ESM_ENTRY,
+  entries: ESM_ENTRIES,
   bootModules: [...bootModules].sort(),
   files: Object.fromEntries(builtFiles.map((file) => [file, sha256(fs.readFileSync(path.join(dist, file)))]))
 };

@@ -114,9 +114,8 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     if (!reading) { chart.replaceChildren(el(doc, 'p', '종가 기록을 불러오는 중입니다.', 'briefing-empty')); return; }
     const refs = [reading.support?.value ?? reading.doubleTop?.neck?.value].filter(Number.isFinite);
     const levelName = Number.isFinite(reading.support?.value) ? '지지' : '목선';
-    const svg = createTrendChart(doc, { series: reading.series, refLines: refs, format: whole, refLabel: (value) => `${levelName} ${whole(value)}`, label: `${reading.label} 종가`, guide: { series: reading.ma50Series, label: '50일선' }, longGuide: { series: reading.ma200Series } });
+    const svg = createTrendChart(doc, { series: reading.series, refLines: refs, format: whole, refLabel: (value) => `${levelName} ${whole(value)}`, label: `${reading.label} 종가`, guide: { series: reading.ma50Series, label: '50일선' }, longGuide: { series: reading.ma200Series, label: '200일선' } });
     chart.replaceChildren(svg);
-    if (reading.ma200Series?.length > 1) chart.append(el(doc, 'p', '긴 점선 50일선, 촘촘한 점선 200일선', 'charts-legend'));
   };
 
   const paint = (card) => {

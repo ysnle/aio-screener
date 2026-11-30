@@ -6,7 +6,7 @@
 
 ## Decision (native ESM vs Vite+TypeScript) — deferred
 
-Per `ARCHITECTURE-REBUILD-EXECUTION-PLAN-2026-07-19.md` §4: this comparison is made
+Per the 2026-07-19 rebuild execution plan (§4, in Git history): this comparison is made
 after W1 proves a complete native-ESM vertical slice, not before. It is not decided
 in this appendix. Do not treat the presence of this file as that decision having
 been made — only the appendix below is currently accepted.

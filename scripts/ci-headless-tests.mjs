@@ -4,9 +4,7 @@
 // 이 스크립트가 Playwright로 로컬 정적 서빙 → AIO.loadTests() → AIO.runTests()를 실행해
 // 그 빈 칸을 메운다.
 //
-// 환경 의존 테스트(라이브 시세/키 필요)는 GATE-BASELINE-2026-06-04.md와 같은 방식으로
-// _context/gate-baseline-skip-list.json에 분류해두고 skip 취급한다 — 이 목록에 없는
-// 실패만 "예상 밖 회귀"로 보고한다. 외부 네트워크는 전부 차단(route abort)해 CI가
+// 모든 실패는 회귀로 보고한다. 외부 네트워크는 전부 차단(route abort)해 CI가
 // Yahoo/FMP 등에 부하를 주지 않고 항상 동일한 offline/seed-fallback 상태로 측정되게 한다.
 
 import { chromium } from 'playwright';
@@ -36,7 +34,6 @@ const SHARD_LABEL = `${SHARD_INDEX}/${SHARD_COUNT}`;
 const SELECTION_LABEL = GROUP_IDS.length ? GROUP_IDS.join(',') : `shard=${SHARD_LABEL}`;
 const PORT = (Number(process.env.CI_TEST_PORT) || await freePort());
 const BASE_URL = `http://127.0.0.1:${PORT}/index.html`;
-const SKIP_LIST_PATH = resolve(root, '_context/gate-baseline-skip-list.json');
 const RUNTIME_ALLOWLIST_PATH = resolve(root, 'architecture/browser-error-allowlist.json');
 let activeServer = null;
 let activeBrowser = null;
@@ -67,16 +64,6 @@ function cleanup() {
     process.exit(signal === 'SIGINT' ? 130 : 143);
   });
 });
-
-function loadSkipList() {
-  try {
-    const raw = JSON.parse(readFileSync(SKIP_LIST_PATH, 'utf8'));
-    return new Set((raw.knownFailures || []).map((entry) => entry.id));
-  } catch (e) {
-    console.error(`[ci-headless-tests] skip-list 로드 실패 (${SKIP_LIST_PATH}): ${e.message}`);
-    return new Set();
-  }
-}
 
 function loadRuntimeAllowlist() {
   let raw;
@@ -133,7 +120,6 @@ async function readBrowserFailureState(page) {
 }
 
 async function main() {
-  const skipList = loadSkipList();
   const runtimeAllowlist = loadRuntimeAllowlist();
   // Shared ready-line start (no assume-ready fallback); cleanup() keeps the Windows process-tree kill.
   const server = await startLocalServer(PORT, { label: 'headless/server' });
@@ -301,15 +287,7 @@ async function main() {
 
     console.log(`\n[ci-headless-tests] selection=${SELECTION_LABEL} groups=${runResult.shard.selectedGroups}/${runResult.shard.registryGroups} ${runResult.summary}`);
 
-    const unexpected = [];
-    const expectedSkipped = [];
-    for (const entry of runResult.results) {
-      if (entry.ok) continue;
-      const idMatch = entry.label.match(/^T\d+/);
-      const testId = idMatch ? idMatch[0] : entry.label;
-      if (skipList.has(testId)) expectedSkipped.push(entry);
-      else unexpected.push(entry);
-    }
+    const unexpected = runResult.results.filter((entry) => !entry.ok);
 
     if (!runResult.groups || runResult.groups.exceptionGroups !== 0 || runResult.groups.plannedGroups !== runResult.groups.completedGroups) {
       unexpected.push({ label: 'GROUP_REGISTRY', detail: JSON.stringify(runResult.groups || null) });
@@ -328,11 +306,6 @@ async function main() {
     const allowlistedRuntime = runtimeErrors.filter((error) => runtimeAllowlist.some((entry) => matchesAllowlist(error, entry)));
     const unexpectedRuntime = gatedRuntime.filter((error) => !runtimeAllowlist.some((entry) => matchesAllowlist(error, entry)));
     const unusedRuntimeAllowlist = runtimeAllowlist.filter((entry) => !runtimeErrors.some((error) => matchesAllowlist(error, entry)));
-
-    if (expectedSkipped.length) {
-      console.log(`\n[ci-headless-tests] 환경 의존 실패 ${expectedSkipped.length}건 (skip-list, 비차단):`);
-      for (const e of expectedSkipped) console.log(`  - ${e.label} | ${e.detail}`);
-    }
 
     if (expectedBlockedNetwork.length) {
       console.log(`\n[ci-headless-tests] expected-blocked-network ${expectedBlockedNetwork.length}건:`);
@@ -369,7 +342,7 @@ async function main() {
         ...(runResult.groupResults || []).filter((group) => group.status === 'exception').map((group) => group.id).filter((id) => /^G\d{3}$/.test(id || ''))
       ])];
       if (failedGroups.length) console.error(`[ci-headless-tests] AIO_FAILED_GROUPS=${failedGroups.join(',')}`);
-      console.error(`\n[ci-headless-tests] ❌ 예상 밖 실패 ${unexpected.length}건 (skip-list에 없음):`);
+      console.error(`\n[ci-headless-tests] ❌ 실패 ${unexpected.length}건:`);
       for (const e of unexpected) console.error(`  - ${e.groupId || 'unscoped'} | ${e.label} | ${e.detail}`);
       // Keep the complete attributable ledger in stdout as well as the
       // human-readable lines above. CI wrappers that truncate stderr can still
@@ -382,7 +355,7 @@ async function main() {
       })}`);
       exitCode = 1;
     } else {
-      console.log('\n[ci-headless-tests] ✅ skip-list 밖 실패 없음');
+      console.log('\n[ci-headless-tests] ✅ 실패 없음');
     }
     reportPath = writeQaReport({
       schemaVersion: 'aio-headless-qa-report.v1',
@@ -391,7 +364,6 @@ async function main() {
       result: runResult,
       sentinel: sentinelResult,
       unexpected,
-      expectedSkipped,
       runtimeErrors,
       expectedBlockedNetwork,
       abortTrace,

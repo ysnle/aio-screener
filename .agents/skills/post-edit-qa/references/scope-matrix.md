@@ -25,7 +25,7 @@ Use this reference to select the minimum sufficient QA tiers without hardcoding 
 | Baseline was not captured | `node scripts/qa-runner.mjs affected --files path/a,path/b` | Uses the exact task-owned list without inheriting unrelated dirty files |
 | One phase reported failures | `node scripts/qa-runner.mjs rerun-failed` | Rechecks exact failed gates and declared dependencies only |
 | Complete source-contract audit | `node scripts/qa-runner.mjs contracts --no-cache` | Runs every non-browser local gate without claiming rendered behavior |
-| Release/shared-shell certification | `node scripts/qa-runner.mjs full --no-cache` | Executes the complete local source/runtime boundary once |
+| Release/shared-shell certification | the push CI run (owner 2026-11-30); local `full --no-cache` only on the owner's request | CI runs the complete source/runtime boundary once per push |
 | Deployed GitHub Pages/Cloudflare state | `node scripts/qa-runner.mjs external --no-cache` | Separates external truth from local truth |
 
 Registered gate-script edits select that gate, its declared dependencies, preflight and the pipeline contract; they do not imply a change to every product surface the gate reads. Unregistered scripts, producers and QA infrastructure retain conservative group selection. Shared runtime modules, local-server helpers, shell and service worker select browser coverage. The manifest remains authoritative.

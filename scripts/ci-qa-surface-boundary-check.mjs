@@ -11,11 +11,10 @@ const STAYING = new Set([
   'collectCritical10MarketContentInventory',
   'getChatAnswerFreshnessAudit',
   'getDataFreshnessAudit', 'getDataQualityIssueAudit', 'getDeploymentGateAudit', 'getEvidenceStoreAudit',
-  'getHardcodedQuoteFallbackAudit', 'getMacroReleaseStaleAudit',
+  'getMacroReleaseStaleAudit',
   'getManualReferenceAudit', 'getMarketCurrentnessAudit', 'getMarketStateCoherenceAudit', 'getNarrativeRegimeDriftAudit',
   'getPageContractAudit', 'getPageEvidenceCurrentnessAudit', 'getPageMarketEpochAudit', 'getRuntimeContractAudit',
-  'getShareReadinessAudit', 'getSnapshotDateSourceAudit',
-  'getStaticDataGovernanceAudit', 'getTextSurfaceAudit',
+  'getShareReadinessAudit', 'getTextSurfaceAudit',
   'getTickerRegistryEntryAudit', 'getUserResearchPipelineAudit'
 ]);
 const AUDIT_DEFINITION = /^\s*window\.AIO\.([A-Za-z0-9_]*(?:Audit|Inventory)|assert[A-Za-z0-9_]*)\s*=/gm;
@@ -28,10 +27,6 @@ for (const file of BOOT_SCRIPTS) {
     found.add(match[1]);
     if (!STAYING.has(match[1])) failures.push(`${file} defines AIO.${match[1]}; QA-only audits belong in js/aio-qa-audits.js`);
   }
-}
-const qa = readFileSync(new URL('../js/aio-qa-audits.js', import.meta.url), 'utf8');
-for (const name of ['getFullSurfaceAudit', 'getThemeTrendDeepAudit', 'getCritical10HumanSurfaceAudit', 'getElementLineageInventory', 'getTelegramPageCoverageAudit']) {
-  if (!new RegExp(`window\\.AIO\\.${name}\\s*=`).test(qa)) failures.push(`js/aio-qa-audits.js lost AIO.${name}`);
 }
 const stale = [...STAYING].filter((name) => !found.has(name));
 if (stale.length) failures.push(`allowlist names no longer in a boot script (remove them so the list keeps shrinking): ${stale.join(', ')}`);

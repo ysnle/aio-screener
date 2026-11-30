@@ -85,7 +85,6 @@ const UNITS = Object.freeze({
   years: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}년` },
   months: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}개월` }
 });
-export const CLAIM_UNITS = Object.freeze(Object.keys(UNITS));
 
 /**
  * The period a filer's figure (subject `filer:<symbol>`) is read over, as `KIND:<end>` or `SPAN:<start>~<end>`: FY a

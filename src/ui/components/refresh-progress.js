@@ -114,21 +114,16 @@ export function bindRefreshProgress({ root = globalThis, documentRef = root.docu
   });
 }
 
-// The topbar 새로고침 button (data-action="_aioGlobalRefresh" → root.globalRefresh): one forced scheduler run. The legacy
-// fallback that fetched quotes, sentiment and news one by one is gone — AIO.forceRefreshAllData (js/aio-data.js) and
-// AIO.runScheduledRefresh (src/app/refresh-scheduler.js) are always installed.
-// T696 (js/aio-tests.js) reads the installed function's source for the two scheduler entry points, so the closure itself
-// names them.
+// The topbar 새로고침 button (data-action="_aioGlobalRefresh" → root.globalRefresh): one forced scheduler run through
+// AIO.forceRefreshAllData (js/aio-data.js), which wraps AIO.runScheduledRefresh (src/app/refresh-scheduler.js).
 export function createGlobalRefresh({ root = globalThis, documentRef = root.document } = {}) {
   return async function globalRefresh() {
     const btn = documentRef.getElementById('topbar-refresh-btn');
     const aio = root.AIO;
-    if (!aio || (typeof aio.forceRefreshAllData !== 'function' && typeof aio.runScheduledRefresh !== 'function')) return null;
+    if (!aio || typeof aio.forceRefreshAllData !== 'function') return null;
     if (btn) { btn.textContent = '갱신 준비'; btn.disabled = true; }
     try {
-      const result = typeof aio.forceRefreshAllData === 'function'
-        ? await aio.forceRefreshAllData()
-        : await aio.runScheduledRefresh({ forceRefresh: true });
+      const result = await aio.forceRefreshAllData();
       const activePage = documentRef.querySelector('.page.active');
       const activeId = activePage ? activePage.id.replace('page-', '') : (typeof root.prevPage !== 'undefined' ? root.prevPage : 'home');
       if (activeId === 'signal' && typeof root.initSignalDashboard === 'function') root.initSignalDashboard();

@@ -98,3 +98,14 @@ export function reboundQualityOf(rebound, { history = [], macroHistory = null, t
   ], ' ');
   return { state, word: W[state], met, known: known.length, total: checks.length, from, through, checks, said, items: checks.map((row) => row.said) };
 }
+
+/**
+ * The checks as face lines, one per market: its name, its mark (확인 / 미확인 / 자료 없음) as the tag and `state`
+ * (met / unmet / unknown), its figures from the low to the latest close. `label` and `said` are the plain line.
+ */
+export function reboundCheckLines(quality) {
+  return (quality?.checks || []).map((check) => {
+    const state = check.met == null ? 'unknown' : check.met ? 'met' : 'unmet';
+    return { key: check.id, name: check.label, tag: W.marks[state], state, figures: check.value, label: `${check.label} ${W.marks[state]}`, said: check.said };
+  });
+}

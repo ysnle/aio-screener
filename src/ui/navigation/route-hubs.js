@@ -64,8 +64,8 @@ function pickButton(documentRef, root, label) {
 function renderSubject(documentRef, nav, subject, root, routeId) {
   const box = documentRef.createElement('span');
   box.className = 'aio-hub-subject';
-  // v59.55 (alignment pass): on 개요 the page title already names the stock (and the search box invites one), so the
-  // subject line keeps only the way back.
+  // v59.55 (alignment pass): on 개요 the page title already names the stock, so the subject line keeps only the way back
+  // and the pick of another; with no company the page's own search box invites one.
   if (!subject && routeId === 'ticker') return;
   if (!subject) {
     // v59.70 (ui-states): the button alone; the sentence explaining the three tabs was help copy.
@@ -96,7 +96,7 @@ function renderSubject(documentRef, nav, subject, root, routeId) {
   chart.dataset.arg = subject.symbol;
   chart.textContent = '기술적 분석에서 보기';
   box.appendChild(chart);
-  if (routeId !== 'ticker') box.appendChild(pickButton(documentRef, root, '다른 종목'));
+  box.appendChild(pickButton(documentRef, root, '다른 종목'));
   if (!box.childNodes.length) return;
   nav.appendChild(box);
 }

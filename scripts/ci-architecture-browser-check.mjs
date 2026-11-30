@@ -174,21 +174,6 @@ try {
   }));
   if (sentimentRoute.active !== 'sentiment' || sentimentRoute.storeRoute !== 'sentiment' || !['blocked', 'observed'].includes(sentimentRoute.state) || sentimentRoute.renderer !== 'native' || sentimentRoute.boardRenderer !== 'native' || sentimentRoute.badge) throw new Error(`sentiment lifecycle failed (P1586 + v59.51 + v59.70: three published-source cards (put/call retired) + the self-computed composite; high yield lives on the credit board): ${JSON.stringify(sentimentRoute)}`);
 
-  // The shell no longer prints snapshot-date rows (the fxbond 기준일 row left with the rebuild);
-  // the binding is exercised on its own fixture sinks.
-  const staleDateRoute = await page.evaluate(() => {
-    const fixture = document.createElement('div');
-    fixture.innerHTML = '<span data-snap-date="tnx-2y"></span><span id="tnx-2y-stale-days"></span>';
-    document.body.appendChild(fixture);
-    try {
-      window._aioRenderSnapshotDates();
-      const briefingStale = document.getElementById('briefing-stale-days')?.textContent || '';
-      const tnxStale = document.getElementById('tnx-2y-stale-days')?.textContent || '';
-      return { briefingStale, tnxStale, tnxDate: document.querySelector('[data-snap-date="tnx-2y"]')?.textContent || '' };
-    } finally { fixture.remove(); }
-  });
-  if (staleDateRoute.tnxDate !== '2026-09-24' || staleDateRoute.tnxStale === staleDateRoute.briefingStale || !staleDateRoute.tnxStale.includes('일 경과')) throw new Error(`snapshot date item binding failed: ${JSON.stringify(staleDateRoute)}`);
-
   if (await page.evaluate(() => !!document.getElementById('sent-skew-value'))) throw new Error('retired SKEW sink reappeared');
 
   await page.evaluate(() => window.AIO_ARCH.navigate('guide'));

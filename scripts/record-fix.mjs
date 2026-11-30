@@ -2,9 +2,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // scripts/record-fix.mjs — one-shot ledger recorder for a code fix.
 //
-// Every fix touches the same six surfaces by hand (BUG-POSTMORTEM P entry, RULES
-// R entry, QA-CHECKLIST rows, CHANGELOG bullets, version.json note, EXECUTION-STATUS
-// entry). Doing that manually drifts. This tool computes every edit in memory,
+// Every fix touches the same five surfaces by hand (BUG-POSTMORTEM P entry, RULES
+// R entry, QA-CHECKLIST rows, CHANGELOG bullets, version.json note). Doing that manually drifts. This tool computes every edit in memory,
 // validates it, and only then writes all files atomically (tmp file + rename).
 //
 // Usage:
@@ -22,8 +21,7 @@
 //     "qa": [ { "id": "QA-UX-05", "text", "verify_by", "done"?: true, "update"?: true } ],
 //     "qa_section": "short title",
 //     "changelog": [ "**Lead (P…/R…):** text" ],
-//     "note": "version.json note",
-//     "status": { "time": "10:40 KST", "title", "agent"?, "bullets": [] } | null }
+//     "note": "version.json note" }
 //   Any text may contain {P} / {R}; they become the allocated ids (e.g. P1322).
 //
 // Change-only entry — features, cleanups, refactors and other non-defect work. Omit "p" (or set
@@ -33,10 +31,7 @@
 //   { "version": "v57.54", "date": "2026-10-14",
 //     "changelog": [ "**Lead:** what changed and why" ],
 //     "note": "version.json note",
-//     "qa": [ ... ]?, "qa_section": "..."?,          // optional, same shape as above
-//     "status": { "time", "title", "bullets" }? }     // optional, same shape as above
-//   New assertions for such work cite the release instead of a P id ("v57.54 ..."), which
-//   ci-assertion-trace-check.mjs accepts when CHANGELOG.md has that version heading.
+//     "qa": [ ... ]?, "qa_section": "..."? }         // optional, same shape as above
 //
 // The tool never reads or writes ledger frontmatter counters (latest_P_number,
 // next_P_number, current_total_entries, ...). It only bumps `last_verified`
@@ -55,7 +50,6 @@ export const PATHS = {
   qa: '_context/QA-CHECKLIST.md',
   changelog: 'CHANGELOG.md',
   versionJson: 'version.json',
-  status: '_artifacts/full-audit-20260927/EXECUTION-STATUS.md',
   gapManifest: '_context/rule-gap-manifest.json',
 };
 export const CHANGELOG_PLACEHOLDER = '- <!-- 변경 내용을 이곳에 기록하세요 -->';
@@ -176,14 +170,8 @@ function validateEntry(entry) {
   }
   if (!Array.isArray(entry.changelog) || !entry.changelog.length || !entry.changelog.every(nonEmpty)) errors.push('changelog must be a non-empty array of non-empty strings');
   if (!nonEmpty(entry.note)) errors.push('note (version.json note) is required');
-  if (entry.status != null) {
-    if (!isObject(entry.status)) errors.push('status must be an object or null');
-    else {
-      if (!nonEmpty(entry.status.time)) errors.push('status.time is required (e.g. "10:40 KST")');
-      if (!nonEmpty(entry.status.title)) errors.push('status.title is required');
-      if (!Array.isArray(entry.status.bullets) || !entry.status.bullets.length || !entry.status.bullets.every(nonEmpty)) errors.push('status.bullets must be a non-empty array of strings');
-    }
-  }
+  // v60.75: the EXECUTION-STATUS diary is gone; CHANGELOG is the one release record.
+  if (entry.status != null) errors.push('status is retired (EXECUTION-STATUS.md was deleted); put the summary in changelog');
   return errors;
 }
 
@@ -378,19 +366,6 @@ export function computeRecord(root, entry) {
     vj.text = JSON.stringify(parsed, null, pretty ? 2 : 0) + (vj.text.endsWith('\n') ? '\n' : '');
     record(PATHS.versionJson, `"note": ${JSON.stringify(note)}\n`);
     changed.set('versionJson', vj);
-  }
-
-  // EXECUTION-STATUS --------------------------------------------------------
-  if (entry.status) {
-    const st = need('status');
-    const s = entry.status;
-    const title = one(s.title);
-    const suffix = title.includes(`(${version}`) ? '' : ` (${version}${nonEmpty(s.agent) ? `, ${one(s.agent)}` : ''})`;
-    const block = [`### ${date} ${one(s.time)} ${title}${suffix}`, '', ...s.bullets.map((b) => { const t = one(b); return t.startsWith('- ') ? t : `- ${t}`; }), '', ''].join('\n');
-    const match = /^### /m.exec(st.text);
-    st.text = match ? st.text.slice(0, match.index) + block + st.text.slice(match.index) : `${st.text.replace(/\n*$/, '\n')}\n${block}`;
-    record(PATHS.status, block);
-    changed.set('status', st);
   }
 
   // assemble ----------------------------------------------------------------

@@ -98,7 +98,7 @@ if (!/^https:\/\/aio-screener-data-plane\.[^/]+\.workers\.dev$/.test(String(stat
 // v60.46 (static-dynamic audit rec. 8): the published status carries no copy of code state. Its route-ownership block
 // mirrored architecture/route-owners.json, so data built on newer code and shipped on older code (a data overlay release)
 // failed this gate 43 times on 11/19-20 (nativeLazyOwner) while nothing read the block. Route ownership is checked
-// against the code by ci-retirement-contract.mjs.
+// against the code by ci-architecture-contract-check.mjs.
 if (Object.hasOwn(createOperationsStatus({ routes: { supported: 1, nativeLazyOwner: ['home'] } }), 'routes')) throw new Error('[operations-status] v60.46 the published status must not copy route ownership (code state) from route-owners.json');if (status.overall === 'VERIFIED_LIVE') throw new Error('[operations-status] invalid unsupported overall status');
 // A retained previous analysis is not a successful call this run.
 const scheduledAnalysisOk = data.meta?.marketAnalysisOk === true && !data.meta?.marketAnalysisRetained;
@@ -202,5 +202,56 @@ for (const marker of ['X-Content-Type-Options', 'X-Frame-Options', 'Permissions-
 }
 if (readiness.publicBetaDecision !== 'BLOCKED_UNTIL_OPERATOR_CRITERIA_CLOSE') fail('public beta must remain blocked until operator criteria close');
 console.log(JSON.stringify({ ok: true, durable: operations.planes.durable.status, fast: operations.planes.fast.status, unresolvedCategories: unresolved.length, publicBetaDecision: readiness.publicBetaDecision }));
+}, 'data'],
+// The published operations status agrees with the market snapshot, the durable artifact and the release-scoped config,
+// and its feature axis passes the contract that declares it.
+['published-operations-status', async () => {
+const { readFileSync } = await import('node:fs');
+const { FEATURE_AVAILABILITY, createOperationsStatus, validateOperationsStatus } = await import('../src/data/contracts/operations.js');
+const json = (file) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+const errors = [];
+const check = (label, condition, detail = '') => { if (!condition) errors.push(`${label}${detail ? `: ${detail}` : ''}`); };
+const operations = json('public-data/operations-status.json');
+const durableData = json('public-data/data.json');
+const publicConfig = json('public-config.json');
+const snapshot = json('public-data/market-snapshot.json');
+const readiness = json('architecture/public-readiness.json');
+check('v60.49 operations data revision names the published market snapshot', operations.dataRevision === snapshot.revision, `${operations.dataRevision} != ${snapshot.revision}`);
+const fredSuccess = durableData.meta?.fredHasKey === true && durableData.meta?.fredFetchOk === true;
+check('v60.50 operations FRED status mirrors the durable artifact', (operations.providers?.fred?.status === 'CURRENT') === fredSuccess
+  && !readiness.criteria?.some((criterion) => criterion.id === 'fred-success-branch'));
+check('durable plane exposes freshness evidence', operations.planes?.durable?.freshness && Number(operations.planes.durable.freshness.maxAgeHours) === Number(durableData.meta?.marketCycleFreshnessSlaHours || 12));
+// overall reflects the durable plane and the blockers; a browser plane that was never observed must not read as available.
+const basis = operations.overallBasis || {};
+const features = operations.featureAvailability || {};
+check('P1173 overall declares which planes it aggregates', Array.isArray(basis.planes) && basis.planes.length > 0
+  && basis.planes.every((plane) => ['durable', 'fast', 'browser'].includes(plane)), JSON.stringify(basis.planes));
+check('P1173 overall declares the plane statuses it does not directly aggregate', Array.isArray(basis.excludes) && basis.excludes.includes('browser') && basis.excludes.includes('fast'), JSON.stringify(basis.excludes));
+check('P1173 a browser plane that was never observed cannot read as available',
+  operations.planes?.browser?.observed !== 'NOT_OBSERVED' || (features['browser-shell']?.availability === 'UNKNOWN'
+    && features['browser-shell']?.missingReason === 'browser-plane-not-observed'),
+  JSON.stringify({ observed: operations.planes?.browser?.observed, browserShell: features['browser-shell'] }));
+check('P1173 the feature axis is not a mirror of the global aggregate',
+  features['browser-shell']?.availability === 'UNKNOWN' && operations.overall !== 'UNKNOWN' && !basis.planes?.includes('browser'),
+  JSON.stringify({ overall: operations.overall, browserShell: features['browser-shell']?.availability }));
+check('P1173 every feature declares availability, observation time, reason and source',
+  Object.keys(features).length >= 4 && Object.values(features).every((entry) => FEATURE_AVAILABILITY.includes(entry.availability)
+    && Object.hasOwn(entry, 'asOf') && Object.hasOwn(entry, 'missingReason') && Array.isArray(entry.sources) && entry.sources.length > 0),
+  JSON.stringify(features));
+check('P1173 an available feature cannot keep a missing reason', Object.values(features).every((entry) => entry.availability !== 'AVAILABLE' || entry.missingReason === null), JSON.stringify(features));
+const operationsAudit = validateOperationsStatus(operations);
+check('P1173 the published feature axis passes the contract that declares it',
+  operationsAudit.ok && validateOperationsStatus({ ...operations, featureAvailability: { ...features, quotes: { ...features.quotes, availability: 'FINE' } } }).errors.includes('undeclared_availability:operations.featureAvailability.quotes'),
+  JSON.stringify(operationsAudit.errors));
+check('v60.25 overall preserves its separate blocker input and supports prior artifacts without that declaration',
+  createOperationsStatus({ overallBasis: { includesBlockers: true } }).overallBasis.includesBlockers === true
+  && !Object.hasOwn(createOperationsStatus({ overallBasis: {} }).overallBasis, 'includesBlockers'));
+const normalizeWorkerUrl = (value) => String(value || '').trim().replace(/\/+$/, '');
+check('v60.50 the public AI route and the operations observation name the same Worker', normalizeWorkerUrl(publicConfig.ai?.workerUrl) === normalizeWorkerUrl(operations.ai?.publicChat?.workerEndpoint));
+if (errors.length) {
+  console.error(`[published-operations-status] FAIL\n - ${errors.join('\n - ')}`);
+  process.exit(1);
+}
+console.log('[published-operations-status] OK');
 }, 'data'],
 ]);

@@ -1,7 +1,6 @@
-// The 데이터 파이프라인 상태 bar (#aio-pipeline-status-bar with its one-line toggle) and the
-// developer-mode 공개 준비 panel (#aio-public-readiness), moved from js/aio-data.js (_aioRenderPipelineStatus,
-// _aioCheckManualFieldStaleness, _aioUpdatePipelineStatusToggle, _aioRenderPublicReadiness, _aioSchedulePublicReadiness).
-// The notices are src/data/pipeline-notices.js and the readiness model src/data/public-readiness.js; this file only draws.
+// The 데이터 파이프라인 상태 bar (#aio-pipeline-status-bar with its one-line toggle), moved from js/aio-data.js
+// (_aioRenderPipelineStatus, _aioCheckManualFieldStaleness, _aioUpdatePipelineStatusToggle).
+// The notices are src/data/pipeline-notices.js; this file only draws.
 // src/app/legacy-screen-bridges.js installs the window names, so the server data loader keeps calling them.
 import { escapeHtml } from '../html.js';
 import { pipelineNotices, staleManualFields } from '../../data/pipeline-notices.js';
@@ -41,27 +40,4 @@ export function renderPipelineStatus({ documentRef, meta, universeStale = false,
     else { bar.style.display = 'flex'; toggle.style.display = 'block'; summary.textContent = `주의 항목 ${count}건`; }
   }
   return { notices: msgs, stale };
-}
-
-/** The 공개 준비 panel — developer mode on 오늘 only; the model is src/data/public-readiness.js. */
-export function renderPublicReadiness({ documentRef, readiness, pageText, sourceText }) {
-  const el = documentRef?.getElementById('aio-public-readiness');
-  if (!el) return;
-  if (!documentRef.body || !documentRef.body.classList.contains('aio-dev-mode')) { el.style.removeProperty('display'); return; }
-  const activePage = documentRef.querySelector('.page.active');
-  if (activePage && activePage.id !== 'page-home') return;
-  const m = readiness({ full: false });
-  const issues = (m.blockers || []).concat(m.warnings || []).slice(0, 4);
-  const rows = (m.pageEvidenceRows || []).slice(0, 8);
-  const sourceHtml = rows.length
-    ? `<div class="aio-public-readiness-pages" aria-label="Page source and asOf matrix">${rows.map((r) => `<span class="aio-public-page-source is-${escapeHtml(String(r.sourceKind || '').toLowerCase())}"><b>${escapeHtml(pageText(r.pageId))}</b><em>${escapeHtml(sourceText(r.sourceKind, r.sourceLabel))}</em><small>${escapeHtml(r.asOf || '시각 확인 중')}</small></span>`).join('')}</div>`
-    : '';
-  el.className = `aio-public-readiness is-${m.status}`;
-  el.innerHTML = `<div class="aio-public-readiness-main"><div class="aio-public-readiness-label">${escapeHtml(m.label)}</div></div>`
-    + `<div class="aio-public-readiness-card"><b>버전</b><span id="aio-public-readiness-version">${escapeHtml(m.version)}</span></div>`
-    + `<div class="aio-public-readiness-card"><b>데이터</b><span>${escapeHtml(m.dataLabel)}<br>${escapeHtml(m.dataStatus)}</span></div>`
-    + `<div class="aio-public-readiness-card"><b>현재성</b><span>${escapeHtml(m.pageStatus)}<br>${escapeHtml(m.pipelineStatus)}</span></div>`
-    + sourceHtml
-    + (issues.length ? `<div class="aio-public-readiness-issues">${issues.map(escapeHtml).join(', ')}</div>` : '');
-  el.style.display = 'grid';
 }

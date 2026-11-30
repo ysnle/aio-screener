@@ -47,7 +47,7 @@ export async function validateQuoteCrossSources(symbols, opts, root = globalThis
       var d = await root.fetchViaProxy('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1m&range=1d', { parseJson: true, timeout: 6500 });
       var result = d && d.chart && d.chart.result && d.chart.result[0];
       var meta = result && result.meta;
-      var price = meta && (meta.regularMarketPrice || meta.previousClose);
+      var price = meta && meta.regularMarketPrice;
       var prev = meta && meta.previousClose;
       var pct = price && prev ? (price - prev) / prev * 100 : null;
       // The chart meta's previous close is the value that ran one KRX session behind; the cross-check records it

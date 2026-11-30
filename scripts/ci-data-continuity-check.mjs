@@ -124,7 +124,6 @@ function runProducerChecks() {
     && fetchData.includes('atomicWriteFile(HIST'), 'fetch-data output writers are not all atomic');
   check('producer:fetch-data-no-direct-output-write', !/\bwriteFile\s*\(/.test(fetchData), 'direct writeFile call remains in fetch-data');
   for (const script of [
-    'reconcile-13f-prior-from-history.mjs',
     'collect-13f-reference.mjs',
     'collect-13f-history-index.mjs',
     'collect-13f-history-rows.mjs',

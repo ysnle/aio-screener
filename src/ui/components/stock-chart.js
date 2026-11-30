@@ -15,6 +15,7 @@ import { CHART_NOTES } from '../../domain/knowledge/theme-research-links.js';
 import { attachChartDrawings } from './stock-chart-drawings.js';
 import { attachChartCompare } from './stock-chart-compare.js';
 import { attachChartLayers, clearChartLayers, recentLogicalRange } from './stock-chart-layers.js';
+import { clearChartControls, installChartControls } from './stock-chart-controls.js';
 import { markFold } from './indicator-face.js';
 import { renderTrendStrip } from './stock-chart-mtf.js';
 import { buildChartLayers } from '../../domain/technical/chart-layers.js';
@@ -30,8 +31,6 @@ import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
 import { completedPeriodBars } from '../../data/chart-period-bars.js';
 import { requestDailyChartPayload, completedDailyBars } from '../../data/daily-chart-bars.js';
 export { barsFromYahoo, completedBars };
-// v57.91 (visual audit): the loading card spans the whole evidence grid instead of sitting in its last column.
-const fullRow = (node) => { if (node?.style) node.style.gridColumn = '1 / -1'; return node; };
 
 // One RSI definition (definitions.rsiWilder); the name stays for existing importers.
 export const wilderRsi = rsiWilder;
@@ -46,7 +45,7 @@ function chartReadCardsView(doc, analysis, currency) {
   if (!cards.length) return null;
   const row = el(doc, 'div', null, 'v2-chart-reads');
   row.append(...cards);
-  return fullRow(row);
+  return row;
 }
 
 const STATE_TONE = Object.freeze({ breakout: 'favorable', setup: 'favorable', extended: 'neutral', none: 'neutral', failed: 'burden', downtrend: 'burden' });
@@ -205,25 +204,18 @@ async function loadIntervalBars(root, sym, id) {
   if (!payload) return [];
   return spec.id === '1d' ? completedBars(barsFromYahoo(payload), payload).bars : completedPeriodBars(intervalBars(payload, spec), payload, spec.id);
 }
-// The weekly · daily · hourly trend chips under the interval buttons (stock-chart-mtf.js).
+// The weekly · daily · hourly trend chips under the reading (stock-chart-mtf.js): a state per period, each opening it.
 function mountTrendStrip(doc, root, sym, active, bars) {
-  let host = doc.getElementById('stock-chart-mtf');
-  if (!host) {
-    host = el(doc, 'div', null, 'stock-chart-mtf');
-    host.id = 'stock-chart-mtf';
-    host.setAttribute('role', 'group');
-    host.setAttribute('aria-label', '주기별 추세');
-  }
-  doc.getElementById('stock-chart-intervals')?.insertAdjacentElement('afterend', host);
   const ticket = root.__aioStockChartTicket;
-  return renderTrendStrip({ doc, host, sym, active, bars, load: (id) => loadIntervalBars(root, sym, id),
+  return renderTrendStrip({ doc, host: doc.getElementById('stock-chart-mtf'), sym, active, bars, load: (id) => loadIntervalBars(root, sym, id),
     onOpen: (id) => renderStockChart({ documentRef: doc, root, symbol: sym, interval: id }), isCurrent: () => ticket === root.__aioStockChartTicket });
 }
 
 export async function renderStockChart({ documentRef: doc, root, symbol, interval = null }) {
   const host = doc.getElementById('stock-chart-canvas');
   const panel = doc.getElementById('stock-chart-evidence');
-  if (!host || !panel) return null;
+  const readHost = doc.getElementById('stock-chart-read');
+  if (!host || !panel || !readHost) return null;
   const sym = String(symbol || '').trim().toUpperCase();
   if (!sym) return null;
   const set = (id, value) => { const node = doc.getElementById(id); if (node) node.textContent = value; return node; };
@@ -232,10 +224,9 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   set('stock-chart-title', `${sym} ${spec.label}봉`);
   renderIntervalButtons(doc, root, sym, spec.id);
   doc.getElementById('stock-chart-mtf')?.setAttribute('hidden', ''); // Shown again with the new chart's chips
-  // The drawing row belongs to the daily chart; it is rebuilt once the daily bars are drawn.
-  doc.getElementById('stock-chart-draw')?.remove();
-  doc.querySelector('.stock-chart-draw-read')?.remove();
-  doc.getElementById('stock-chart-compare')?.remove();
+  // The control rows and reads belong to the chart drawn now; each owner rebuilds its own once the bars are drawn.
+  installChartControls(doc);
+  clearChartControls(doc);
   clearChartLayers(doc);
   // The slot lives on 기술적 분석; a company's own screen is one step away, an index fund has none.
   const title = doc.getElementById('stock-chart-title');
@@ -249,7 +240,9 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   }
   if (spec.id !== '1d') return renderIntervalChart({ doc, root, sym, spec, ticket: (root.__aioStockChartTicket = (root.__aioStockChartTicket || 0) + 1) });
   set('stock-chart-status', '불러오는 중…');
-  panel.replaceChildren(fullRow(emptyState(doc, { title: `${sym} 일봉을 불러오는 중입니다`, reason: '시세 제공처에서 일봉을 받아오는 중입니다.', compact: true })));
+  // The reading waits on the bars: its place above the chart says so until they arrive, and the evidence under it is emptied.
+  readHost.replaceChildren(emptyState(doc, { title: `${sym} 일봉을 불러오는 중입니다`, reason: '시세 제공처에서 일봉을 받아오는 중입니다.', compact: true }));
+  panel.replaceChildren();
   // Another symbol's candles and setup badge stayed under the new title until the new bars arrived (and
   // past the 4 s slow notice); they are hidden at once. A redraw of the same symbol keeps its chart, without a flicker.
   const otherSymbolShown = !!root.__aioStockChartInstance && root.__aioStockChartDrawnSymbol !== sym;
@@ -271,7 +264,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   if (first === '__slow__') {
     set('stock-chart-status', `${sym} 시세 응답이 늦어 계속 시도 중입니다`);
     if (!root.__aioStockChartInstance || otherSymbolShown) setChartEmpty(doc, true);
-    panel.replaceChildren(emptyState(doc, { title: `${sym} 시세를 아직 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버 응답이 늦어지고 있습니다.', next: '응답이 오면 차트가 나타납니다.', action: { label: '다시 시도', onClick: () => renderStockChart({ documentRef: doc, root, symbol: sym }) } }));
+    readHost.replaceChildren(emptyState(doc, { title: `${sym} 시세를 아직 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버 응답이 늦어지고 있습니다.', next: '응답이 오면 차트가 나타납니다.', action: { label: '다시 시도', onClick: () => renderStockChart({ documentRef: doc, root, symbol: sym }) } }));
   }
   let payload = await pending;
   if (ticket !== root.__aioStockChartTicket) return null;
@@ -313,11 +306,11 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
       attachChartLayers({ doc, root, instance: root.__aioStockChartInstance, layers: buildChartLayers(bars), price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
       mountTrendStrip(doc, root, sym, '1d', bars);
       set('stock-chart-status', `${bars.at(-1).time} 종가 ${formatScreenerPrice(bars.at(-1).close, kr ? 'KRW' : payload?.meta?.currency || null)}`);
-      panel.replaceChildren(state);
+      readHost.replaceChildren(state);
       doc.getElementById('stock-chart-section')?.setAttribute('data-symbol', sym);
       return null;
     }
-    panel.replaceChildren(state);
+    readHost.replaceChildren(state);
     host.replaceChildren();
     const staleBadge = doc.getElementById('stock-chart-state');
     if (staleBadge) { staleBadge.textContent = ''; staleBadge.className = 'regime-state is-unknown'; }
@@ -355,19 +348,19 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   attachChartLayers({ doc, root, instance: root.__aioStockChartInstance, layers: chartLayers, analysis, rs: rsLineSeries(analysis), price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
   mountTrendStrip(doc, root, sym, '1d', analysis.bars);
   const regime = readMarketRegime(root); // The same regime reader (and credit history) as 시장 상태
-  // Reading first (state → why → market → flip), two pictures (Weinstein stage, trend template),
-  // and the full evidence list folded underneath.
+  // The reading above the chart (state → why → flip → market); under the chart two pictures (Weinstein stage, trend
+  // template) and the full evidence list folded underneath.
   const reading = chartReading(analysis, regime);
-  const read = el(doc, 'div', null, 'chart-read');
-  read.append(el(doc, 'p', reading.headline, 'chart-read-headline'));
+  const read = [el(doc, 'p', reading.headline, 'chart-read-headline')];
+  if (reading.why) read.push(el(doc, 'p', `근거: ${reading.why}.`, 'chart-read-why'));
+  if (reading.flip) read.push(el(doc, 'p', `전환 조건: ${reading.flip}`, 'regime-flip'));
+  if (reading.market) read.push(el(doc, 'p', `${reading.market}.`, 'chart-read-market'));
+  readHost.replaceChildren(...read);
 
   // Owner 2026-11-19 (기술적 분석 analysis slot, folds only for raw tables, method and sources): the stage, the setup check,
-  // the price levels and the three paths are on the face under the reading; the full evidence list is the raw-table fold
+  // the price levels and the three paths are on the face under the chart; the full evidence list is the raw-table fold
   // and the reading order the method fold.
   const sections = el(doc, 'div', null, 'chart-sections');
-  if (reading.why) read.append(el(doc, 'p', `근거: ${reading.why}.`, 'chart-read-why'));
-  if (reading.flip) read.append(el(doc, 'p', `전환 조건: ${reading.flip}`, 'regime-flip'));
-  if (reading.market) read.append(el(doc, 'p', `${reading.market}.`, 'chart-read-market'));
   const visuals = el(doc, 'div', null, 'chart-read-visuals');
   const stageVisual = el(doc, 'div', null, 'chart-read-visuals');
   if (analysis.weinstein) {
@@ -385,10 +378,13 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const template = el(doc, 'div', null, 'chart-template');
   template.append(el(doc, 'span', `${TEMPLATE_LABEL} ${analysis.templatePass}/8`, 'chart-vis-title'));
   const dots = el(doc, 'ul', null, 'chart-template-dots');
+  // Each item reads as one line: the mark (hidden from screen readers), the condition, and its state in words.
   for (const [label, ok] of analysis.templateChecks) {
-    const li = el(doc, 'li', ok === true ? '✓' : ok === false ? '✕' : '–', `chart-template-dot ${ok === true ? 'is-pass' : ok === false ? 'is-fail' : 'is-unknown'}`);
-    li.title = `${label} — ${ok === true ? '충족' : ok === false ? '미충족' : '확인 불가'}`;
-    li.setAttribute('aria-label', li.title); // The mark is a symbol; screen readers get the words, and 확인 불가 is a dash, not '?'
+    const tone = ok === true ? 'is-pass' : ok === false ? 'is-fail' : 'is-unknown';
+    const li = el(doc, 'li', null, `chart-template-check ${tone}`);
+    const mark = el(doc, 'span', ok === true ? '✓' : ok === false ? '✕' : '–', `chart-template-dot ${tone}`);
+    mark.setAttribute('aria-hidden', 'true');
+    li.append(mark, el(doc, 'span', label), el(doc, 'span', ok === true ? ' 충족' : ok === false ? ' 미충족' : ' 확인 불가', 'sr-only'));
     dots.append(li);
   }
   template.append(dots);
@@ -403,14 +399,21 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const body = el(doc, 'div', null, 'v2-chart-body');
   // Each mark the chart draws links to the research note that teaches it.
   const learn = el(doc, 'div', null, 'xr-explore chart-learn');
-  learn.append(el(doc, 'span', '차트 표시 배우기', 'xr-explore-label'), ...CHART_NOTES.map((note) => {
+  learn.setAttribute('role', 'group');
+  learn.setAttribute('aria-label', '차트 표시 배우기'); // v60.75: the links name the marks; the label is the group name
+  learn.append(...CHART_NOTES.map((note) => {
     const button = el(doc, 'button', `${note.mark} →`, 'flow-next-link');
     button.type = 'button';
     button.title = note.title;
     button.addEventListener('click', () => navigateKnowledgeRoute({ root, page: 'principles', params: { mode: 'frames', node: note.id } }));
     return button;
   }));
-  body.append(read, visuals, learn);
+  // The AI analysis of this chart opens the evidence under the chart (subject-reading.js, loaded with the first chart it reads).
+  const aiHost = el(doc, 'section', null, 'screen-reading');
+  aiHost.id = 'chart-subject-reading';
+  aiHost.hidden = true;
+  aiHost.setAttribute('aria-label', 'AI 분석');
+  body.append(aiHost, visuals, learn);
   // Questions that start from this chart, sent to the shared AI panel.
   const ask = askRow(doc, [
     ['셋업 점검', `${sym} 일봉 차트의 지금 셋업(추세 템플릿, 피벗, 변동성 수축)을 읽고 돌파와 실패 조건을 설명해줘`],
@@ -434,12 +437,6 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     }
     sections.append(section);
   }
-  // The AI analysis of this chart, under the code's reading (subject-reading.js, loaded with the first chart it reads).
-  const aiHost = el(doc, 'section', null, 'screen-reading');
-  aiHost.id = 'chart-subject-reading';
-  aiHost.hidden = true;
-  aiHost.setAttribute('aria-label', 'AI 분석');
-  read.after(aiHost);
   import('./subject-reading.js').then(({ mountSubjectReading }) => mountSubjectReading({ documentRef: doc, root, hostId: aiHost.id, kind: 'chart', input: { symbol: sym, analysis, scenarios: forward } })).catch(() => {});
   const styles = strategySection(doc, analysis, levels, wilderRsi(analysis.bars.map((bar) => bar.close)));
   if (styles) sections.append(styles);
@@ -532,11 +529,12 @@ export function intervalStructure(bars) {
 async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   const kr = /\.(KS|KQ)$/.test(sym);
   const host = doc.getElementById('stock-chart-canvas');
-  const panel = doc.getElementById('stock-chart-evidence');
+  const readHost = doc.getElementById('stock-chart-read');
   const set = (id, value) => { const node = doc.getElementById(id); if (node) node.textContent = value; return node; };
   set('stock-chart-status', '불러오는 중…');
   root.__aioStockChartAnalysis = null;
-  panel.replaceChildren(fullRow(emptyState(doc, { title: `${sym} ${spec.label}봉을 불러오는 중입니다`, reason: '시세 제공처에서 봉 데이터를 받아오는 중입니다.', compact: true })));
+  readHost.replaceChildren(emptyState(doc, { title: `${sym} ${spec.label}봉을 불러오는 중입니다`, reason: '시세 제공처에서 봉 데이터를 받아오는 중입니다.', compact: true }));
+  doc.getElementById('stock-chart-evidence')?.replaceChildren(); // the setup evidence is the daily chart's
   const library = ensureChartLibrary(root);
   const payload = await Promise.resolve().then(() => root._aioFetchYahooChartData?.(sym, spec.range, spec.interval)).catch(() => null);
   await library;
@@ -550,7 +548,7 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   doc.getElementById('stock-chart-section')?.setAttribute('data-symbol', sym);
   if (bars.length < 2) {
     set('stock-chart-status', '');
-    panel.replaceChildren(emptyState(doc, { title: `${sym} ${spec.label}봉을 받아오지 못했습니다`, reason: payload == null ? '시세 제공처나 AIO 시세 서버가 응답하지 않았습니다.' : '이 주기의 봉 데이터가 없습니다.', action: { label: '다시 시도', onClick: () => renderStockChart({ documentRef: doc, root, symbol: sym, interval: spec.id }) } }));
+    readHost.replaceChildren(emptyState(doc, { title: `${sym} ${spec.label}봉을 받아오지 못했습니다`, reason: payload == null ? '시세 제공처나 AIO 시세 서버가 응답하지 않았습니다.' : '이 주기의 봉 데이터가 없습니다.', action: { label: '다시 시도', onClick: () => renderStockChart({ documentRef: doc, root, symbol: sym, interval: spec.id }) } }));
     setChartEmpty(doc, true);
     return null;
   }
@@ -600,31 +598,20 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   set('stock-chart-status', `${stamp}${spec.intraday ? ' 거래소 현지 시각' : ''} ${formatScreenerPrice(lastBar.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(change, 2)}%, 직전 봉 대비)`);
   const structure = intervalStructure(readBars);
   const align = readBars === bars ? chartLayers.alignment : buildChartLayers(readBars).alignment;
-  const read = el(doc, 'div', null, 'chart-read');
-  read.append(el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.closeAbove5 == null ? '' : `(종가 5선 ${align.closeAbove5 ? '위' : '아래'})`}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline'));
+  const headline = el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.closeAbove5 == null ? '' : `(종가 5선 ${align.closeAbove5 ? '위' : '아래'})`}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline');
   // One line of facts; what an intraday or weekly bar means is the hover.
   const note = el(doc, 'p', `${bars.length}봉 · 이평 5·10·20·50·100·200${spec.intraday ? ' · 마지막 봉 진행 중' : readBars !== bars ? ' · 진행 중인 마지막 봉은 판정에서 뺌' : ''}`, 'stock-chart-interval-note');
   note.title = `${spec.intraday ? '분·시간봉은 정규장 기준, 짧은 주기는 일봉 추세와 같은 방향인지 함께 봅니다.' : '주·월봉의 마지막 봉은 기간이 끝나기 전까지 바뀝니다.'} 피벗·변동성 수축·추세 템플릿·신호·상대강도·가격 레벨은 일봉 기준입니다.`;
-  read.append(note);
   const toDaily = el(doc, 'button', '일봉 셋업 분석 보기', 'aio-btn-table');
   toDaily.type = 'button';
   toDaily.addEventListener('click', () => renderStockChart({ documentRef: doc, root, symbol: sym, interval: '1d' }));
-  read.append(toDaily);
-  panel.replaceChildren(read);
+  readHost.replaceChildren(headline, note, toDaily);
   return { interval: spec.id, bars: bars.length, structure, alignment: align };
 }
 
 function renderIntervalButtons(doc, root, sym, active) {
-  const head = doc.querySelector('#stock-chart-section .stock-chart-head');
-  if (!head) return;
-  let group = doc.getElementById('stock-chart-intervals');
-  if (!group) {
-    group = el(doc, 'div', null, 'stock-chart-intervals sx-seg');
-    group.id = 'stock-chart-intervals';
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', '봉 주기');
-    head.insertAdjacentElement('afterend', group);
-  }
+  const group = doc.getElementById('stock-chart-intervals');
+  if (!group) return;
   group.replaceChildren(...CHART_INTERVALS.map((spec) => {
     const button = el(doc, 'button', spec.label);
     button.type = 'button';

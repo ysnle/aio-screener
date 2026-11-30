@@ -1,9 +1,0 @@
-{
-  "_comment": "Phase 2 [B5] 헤드리스 CI 테스트(scripts/ci-headless-tests.mjs)의 실패 허용 목록. id는 AIO.runTests() 라벨의 T번호. 분류·상세는 _context/GATE-BASELINE-2026-07-03.md 참조. 신규 실패(여기 없는 id)는 CI를 non-blocking으로 실패시켜야 함 — 여기 추가는 실측 후에만, 사유 명시 필수.",
-  "measured_at": "2026-07-06",
-  "measured_version": "v52.20",
-  "_2026-07-03_update": "/data-refresh 전체 갱신 세션에서 T776(dev-marker 누출 3건 실제 수정)과 T686(breadth mirror drift + fg 불일치 실제 동기화)이 진짜로 해소되어 제거됨(896/921 pass, skip-list 밖 실패 0건 재확인). T324/T325는 자체 하드코딩 기대값(=61)이 여전히 stale해 잔존(별개 원인, seed-data-drift 유지).",
-  "_2026-07-05_update": "FABLE-LIVE-AUDIT-2026-07-04.md P5b(P605/R280) 수정 세션에서 T278/T422(VKOSPI market-data-drift)가 근본원인(fetchKrDynamicData 중복 정의로 실시간 fetch 사장) 수정 + 시드 재조정(27.00→16.00)으로 실제 통과 확인되어 제거(899/922 pass, skip-list 밖 실패 0건 재확인, 전후 25→23건 diff로 이 2건만 빠졌음을 직접 확인).",
-  "_2026-07-06_update": "P627~P630(FABLE-ARCH-DIAGNOSIS-2026-07-06.md Phase 2)에서 이 목록의 나머지 23건 전부를 개별 조사·해소 — 899→922/922(스킵리스트 0건). 요약: (1) 데이터/버전/캘린더 리터럴을 구조적 검사로 전환 8건(T324/T325/T684/T685/T759/T762/T829/T830, R280 계열 신규 프리시던트로 RULES 추가 검토), (2) 리팩터 이후 stale해진 소스텍스트/함수참조 5건(T608/T706/T834/T838 + T303 임계값), (3) 실제 프로덕션 버그 2건 확정 수정(T800/T803: _aioReorderCoreSections parentElement 불일치로 lockout 재배치 영구 no-op — js/aio-core.js; T825: _aioBuildDiversifiedRecommendationRows가 이미 필터링된 배열에서 recentSuppressed를 세어 항상 0 — js/aio-data.js), (4) T143: 인라인 onclick 15곳 전체를 data-action 위임 패턴으로 전환(R280 게이트 커버리지 완성), (5) T781: SVG 미니차트 폰트 41곳 <10px→10px(WCAG AA), (6) T491/T512/T557: 로딩 문구 placeholder 2곳 실값 기반 교체, (7) T858: 랭크 데이터 미준비 시 정상적 null 반환을 정당한 outcome으로 인정. 상세는 BUG-POSTMORTEM.md P627~P630 참조. 이 목록은 현재 완전히 비어 있음 — headless-tests job의 continue-on-error 제거 + deploy 게이트 편입 검토 시점(ci.yml 자체 주석이 명시한 조건 충족).",
-  "knownFailures": []
-}

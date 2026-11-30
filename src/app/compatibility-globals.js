@@ -20,7 +20,7 @@ import { installRefreshScheduler } from './refresh-scheduler.js';
 import { requestChart } from '../ui/components/chart-request.js';
 import { selectThemeDetail } from '../ui/navigation/theme-detail.js';
 import { installServerDataLoader } from '../data/server-data-loader.js';
-import { installPublicReadiness } from '../data/public-readiness.js';
+import { applyLiveQuotes } from './data-engine-globals.js';
 import { installBootSequence } from './boot-sequence.js';
 import { installTraderProfiles } from './trader-profiles.js';
 import { installScoreEntryPoints } from './score-entry-points.js';
@@ -84,8 +84,7 @@ export function installCompatibilityGlobals(root = globalThis) {
   // Runs the scheduler's load-time setup, which needs js/aio-data.js's fetchers; if that script did not load, the error is
   // reported as its classic script error was and the rest of boot continues, as before the move.
   try { installRefreshScheduler(window); } catch (error) { window.reportError?.(error); }
-  installServerDataLoader(window);
-  installPublicReadiness(window);
+  installServerDataLoader(window, { applyLiveQuotes: (quotes) => applyLiveQuotes(quotes, window) });
   installBootSequence(window);
   installTraderProfiles(window);
   installScoreEntryPoints(window);
@@ -401,7 +400,8 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
   window._aioTickerSearchMiss = (raw) => {
     const input = document.getElementById('ticker-search-open');
     const row = input?.parentElement;
-    if (!row) { window.showToast?.('올바른 티커를 입력하세요.'); return; }
+    // With a company open the box is not shown (v2-stock.css), so the miss is a toast.
+    if (!row || !input.getClientRects().length) { window.showToast?.('올바른 티커를 입력하세요.'); return; }
     let hint = document.getElementById('ticker-search-hint');
     if (!hint) {
       hint = document.createElement('div');

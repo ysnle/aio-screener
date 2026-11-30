@@ -20,18 +20,16 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 const manifest = JSON.parse(read('architecture/qa-pipeline.json'));
 const errors = [];
 const check = (label, ok, detail = '') => { if (!ok) errors.push(`${label}${detail ? `: ${detail}` : ''}`); };
-// Workspace is a source-push contract shard too (browser-data-pin-drift); producers
-// never run it, so a live-data gate there blocks only locally and in its watchdog twin.
 const CONTRACT_GROUPS = ['core', 'data', 'knowledge', 'workspace'];
 
-// 1. Exhaustive: every gate x origin. Only contract-group gates may declare liveData, with a known kind and a watchdog twin.
+// 1. Exhaustive: every gate x origin. Only contract-group gates may declare liveData, with a known kind, and the watchdog
+// re-runs each of them (a CI shard only reports its failure).
 const gates = Object.entries(manifest.groups).flatMap(([group, spec]) => (spec.gates || []).map((gate) => ({ ...gate, group })));
-const watchdogScripts = new Set((manifest.groups['watchdog-local']?.gates || []).map((gate) => gate.script));
 for (const gate of gates) {
   if (gate.liveData !== undefined) {
     check(`v59.70 ${gate.id} liveData kind is known`, LIVE_DATA_KINDS.includes(gate.liveData), String(gate.liveData));
     check(`v59.70 ${gate.id} declares liveData only in a contract group`, CONTRACT_GROUPS.includes(gate.group), gate.group);
-    check(`v59.70 ${gate.id} (liveData) has a watchdog-local twin running ${gate.script}`, watchdogScripts.has(gate.script));
+    check(`v60.75 ${gate.id} (liveData) is re-run by the watchdog`, !!gate.watchdog);
   }
   for (const origin of ['source', CI_ORIGIN]) {
     const expected = !(origin === CI_ORIGIN && gate.liveData === 'content');
@@ -46,15 +44,13 @@ for (const id of ['workflow-yaml', 'syntax', 'generated-state', 'qa-pipeline-con
   const gate = gates.find((item) => item.id === id);
   check(`v59.70 source-defect gate ${id} stays blocking in CI`, gate && failureBlocks(gate, CI_ORIGIN) === true, gate ? '' : 'missing');
 }
-// The document-age rule warns everywhere, so knowledge-lint has no watchdog twin left to block on it.
-check('v60.50 knowledge-lint has no watchdog twin (its date rule warns everywhere)', !watchdogScripts.has('scripts/ci-knowledge-lint-check.mjs'));
 
 // 2. The failure ledger (gh run list/view). Every row resolved.
 const byId = new Map(gates.map((gate) => [gate.id, gate]));
 const LEDGER = [
   // refresh-origin CI, ci.yml workflow_dispatch, 10-28..11-04: 35 runs, 49 gate failures
   { gate: 'esm-core', runs: 10, cause: 'news audit aged rows on the wall clock (10-29/10-30 21-23Z)', resolution: 'fixed-clock', proof: ['scripts/ci-esm-core-unit-check.mjs', 'for (const fixedNow of ['] },
-  { gate: 'runtime', runs: 9, cause: 'LIVE3-03 20SMA breadth fixture on the wall clock (11-03 05-09Z)', resolution: 'fixed-clock', proof: ['scripts/ci-runtime-contract-check.mjs', 'readScreenerBreadth(breadthFixture({}), BREADTH_FIXTURE_NOW)'] },
+  { gate: 'esm-core', runs: 9, cause: 'LIVE3-03 20SMA breadth fixture on the wall clock (11-03 05-09Z; the fixture moved from the retired runtime gate)', resolution: 'fixed-clock', proof: ['scripts/unit-cases/runtime-modules.mjs', "const now = Date.parse('2026-10-15T02:00:00.000Z');"] },
   { gate: 'data-pipeline', runs: 9, cause: 'screener breadth 97 h row on the wall clock (11-03 05-09Z)', resolution: 'fixed-clock', proof: ['scripts/ci-data-pipeline-contract-check.mjs', 'readScreenerBreadth(us({ observedAt: new Date(now - 97 * 3600000).toISOString() }), now)'] },
   { gate: 'scenario-guidance-fixture', runs: 6, cause: 'P1743 "the live state has at least one staged theme" (live scenario-state)', resolution: 'liveData' },
   { gate: 'data-refresh', runs: 6, cause: 'reference rows and data age on screener/event-briefs commits', resolution: 'liveData' },
@@ -168,9 +164,7 @@ const reconFresh = reconciliation(null, 3600000);
 check('v59.70 calendar replay: reconciliation fails on the 24h window outside CI', reconLate.status !== 0 && /outside 24h operating window/.test(reconLate.out), reconLate.out.slice(-400));
 check('v59.70 calendar replay: reconciliation warns on the 24h window in a CI shard', reconLateCi.status === 0 && /outside 24h operating window[^\n]*warning in a CI contract shard/.test(reconLateCi.out), reconLateCi.out.slice(-400));
 check('v59.70 calendar replay: reconciliation passes an hour after its artifact', reconFresh.status === 0, reconFresh.out.slice(-400));
-check('v59.70 reconciliation has its watchdog twin (the 24h window blocks there)', watchdogScripts.has('scripts/ci-reconciliation-contract-check.mjs'));
-check('v59.70 the browser pin drift gate has its watchdog twin (operations-alert opens the re-pin issue)', watchdogScripts.has('scripts/ci-browser-data-pin-drift-check.mjs')
-  && gates.some((gate) => gate.id === 'browser-data-pin-drift' && gate.group === 'workspace' && gate.liveData === 'content'));
+check('v59.70 the watchdog re-runs reconciliation (the 24h window blocks there)', !!gates.find((gate) => gate.id === 'reconciliation')?.watchdog);
 
 if (errors.length) {
   console.error('CI live-data check failed:');

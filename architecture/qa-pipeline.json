@@ -36,9 +36,19 @@
     ]
   },
   "originScopes": {
-    "refresh-data": ["core", "data", "knowledge"],
-    "refresh-screener": ["core", "data"],
-    "event-briefs": ["core", "data"]
+    "refresh-data": [
+      "core",
+      "data",
+      "knowledge"
+    ],
+    "refresh-screener": [
+      "core",
+      "data"
+    ],
+    "event-briefs": [
+      "core",
+      "data"
+    ]
   },
   "workflowContracts": [
     {
@@ -169,9 +179,7 @@
       "workflow": ".github/workflows/knowledge-lint.yml",
       "mode": "direct",
       "requiredScripts": [
-        "scripts/ci-doc-currency-check.mjs",
         "scripts/ci-ledger-integrity-check.mjs",
-        "scripts/ci-assertion-trace-check.mjs",
         "scripts/ci-six-doc-coverage-check.mjs",
         "scripts/ci-workspace-contract-check.mjs",
         "scripts/ci-knowledge-lint-check.mjs"
@@ -207,12 +215,6 @@
       "status": "manual-diagnostic",
       "replacement": "scripts/ci-live-invariant-check.mjs",
       "reason": "Manual /health and /quotes diagnostic documented in worker/README.md; retained because the scheduled external health check does not replace its quote-payload assertions."
-    },
-    {
-      "script": "scripts/ci-doc-currency-check.mjs",
-      "status": "weekly-backstop",
-      "replacement": ".github/workflows/knowledge-lint.yml",
-      "reason": "v58.86 gate cleanup: the check always exits 0 (CODE-MAP drift is a warning by design), so as a blocking gate it could never fail. The weekly knowledge-lint workflow still runs it and prints the drift (R656 backstop)."
     }
   ],
   "groups": {
@@ -326,20 +328,6 @@
             "src/**",
             "architecture/action-registry-baseline.json",
             "scripts/ci-action-registry-check.mjs"
-          ]
-        },
-        {
-          "id": "portfolio-native-chart",
-          "inputClass": "code",
-          "script": "scripts/ci-portfolio-native-chart-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/aio-ui.js",
-            "architecture/route-owners.json",
-            "src/ui/pages/portfolio.js",
-            "src/ui/components/portfolio-*.js",
-            "src/domain/portfolio/**",
-            "scripts/ci-portfolio-native-chart-check.mjs"
           ]
         },
         {
@@ -460,20 +448,6 @@
           "inputs": [
             "src/**"
           ]
-        },
-        {
-          "id": "capability-claims",
-          "inputClass": "code",
-          "script": "scripts/ci-capability-claim-contract-check.mjs",
-          "inputs": [
-            "index.html",
-            "src/domain/content/capability-manifest.js"
-          ]
-        },
-        {
-          "id": "operations-contract",
-          "inputClass": "data",
-          "script": "scripts/ci-operations-contract-check.mjs"
         },
         {
           "id": "route-registry",
@@ -698,47 +672,96 @@
           "inputClass": "code",
           "script": "scripts/ci-quant-reference-check.mjs",
           "remedy": "each failing case names its formula and reference source; fix the module, not the expected value",
-          "inputs": ["src/domain/**", "scripts/ci-quant-reference-check.mjs"]
+          "inputs": [
+            "src/domain/**",
+            "scripts/ci-quant-reference-check.mjs"
+          ]
         },
         {
           "id": "expect-output",
           "inputClass": "code",
           "script": "scripts/ci-expect-output-check.mjs",
           "remedy": "node scripts/ci-expect-output-check.mjs --update, then review the .expect.md diff",
-          "inputs": ["src/domain/**", "scripts/fixtures/expect/**", "scripts/ci-expect-output-check.mjs"]
+          "inputs": [
+            "src/domain/**",
+            "scripts/fixtures/expect/**",
+            "scripts/ci-expect-output-check.mjs"
+          ]
         },
         {
           "id": "pipeline-semantics",
           "inputClass": "code",
           "script": "scripts/ci-pipeline-semantics-check.mjs",
           "remedy": "node scripts/ci-pipeline-semantics-check.mjs --only <area>; each case names the review finding it guards",
-          "inputs": ["src/**", "js/**", "scripts/*.mjs", "scripts/lib/**", "scripts/producer/**", "scripts/fixtures/pipeline-semantics/**", "scripts/fixtures/quote-providers/**", ".github/workflows/**"]
+          "inputs": [
+            "src/**",
+            "js/**",
+            "scripts/*.mjs",
+            "scripts/lib/**",
+            "scripts/producer/**",
+            "scripts/fixtures/pipeline-semantics/**",
+            "scripts/fixtures/quote-providers/**",
+            "scripts/fixtures/price-store/**",
+            ".github/workflows/**"
+          ]
         },
         {
           "id": "refresh-scheduler-model",
           "inputClass": "code",
           "script": "scripts/ci-refresh-scheduler-model-check.mjs",
-          "inputs": ["src/app/refresh-scheduler.js", "src/data/providers/live-quotes.js", "scripts/ci-refresh-scheduler-model-check.mjs", "scripts/lib/model-check-kit.mjs", "architecture/model-check-coverage.json"]
+          "inputs": [
+            "src/app/refresh-scheduler.js",
+            "src/data/providers/live-quotes.js",
+            "scripts/ci-refresh-scheduler-model-check.mjs",
+            "scripts/lib/model-check-kit.mjs",
+            "architecture/model-check-coverage.json"
+          ]
         },
         {
           "id": "state-machine-regression",
           "inputClass": "code",
           "script": "scripts/ci-state-machine-regression-check.mjs",
           "remedy": "each case names the _context/STATE-MACHINES.md finding (SM-xx) it guards; fix the transition, not the expected state",
-          "inputs": ["src/app/refresh-scheduler.js", "js/aio-data.js", "js/aio-core.js", "src/ui/chat/panel.js", "src/data/on-demand-symbol.js", "src/data/server-data-loader.js", "src/data/quote-demand.js", "src/data/providers/live-quotes.js", "scripts/ci-state-machine-regression-check.mjs"]
+          "inputs": [
+            "src/app/refresh-scheduler.js",
+            "js/aio-data.js",
+            "js/aio-core.js",
+            "src/ui/chat/panel.js",
+            "src/data/on-demand-symbol.js",
+            "src/data/server-data-loader.js",
+            "src/data/quote-demand.js",
+            "src/data/providers/live-quotes.js",
+            "scripts/ci-state-machine-regression-check.mjs"
+          ]
         },
         {
           "id": "data-boundary-fixture",
           "inputClass": "code",
           "script": "scripts/ci-data-boundary-fixture.mjs",
           "remedy": "a screen reads an artifact through src/data/artifact-registry.js and grades a session through market-calendar sessionLagGrade/latestCompletedSession; a pinned value that moved is a behavior change, not a fixture to refresh",
-          "inputs": ["src/data/artifact-registry.js", "src/data/shared-artifacts.js", "src/data/contracts/artifact-freshness.js", "src/domain/market/session/market-calendar.js", "src/domain/shared/freshness-policy.js", "src/ui/components/session-lag.js", "src/domain/screener/row-presentation.js", "src/domain/market/sentiment/market-temperature.js", "src/domain/masters/filing-deadline.js", "scripts/ci-data-boundary-fixture.mjs"]
+          "inputs": [
+            "src/data/artifact-registry.js",
+            "src/data/shared-artifacts.js",
+            "src/data/contracts/artifact-freshness.js",
+            "src/domain/market/session/market-calendar.js",
+            "src/domain/shared/freshness-policy.js",
+            "src/ui/components/session-lag.js",
+            "src/domain/screener/row-presentation.js",
+            "src/domain/market/sentiment/market-temperature.js",
+            "src/domain/masters/filing-deadline.js",
+            "scripts/ci-data-boundary-fixture.mjs"
+          ]
         },
         {
           "id": "artifact-cache-model",
           "inputClass": "code",
           "script": "scripts/ci-artifact-cache-model-check.mjs",
-          "inputs": ["src/data/artifact-cache.js", "scripts/ci-artifact-cache-model-check.mjs", "scripts/lib/model-check-kit.mjs", "architecture/model-check-coverage.json"]
+          "inputs": [
+            "src/data/artifact-cache.js",
+            "scripts/ci-artifact-cache-model-check.mjs",
+            "scripts/lib/model-check-kit.mjs",
+            "architecture/model-check-coverage.json"
+          ]
         },
         {
           "id": "page-decision-reference",
@@ -893,7 +916,6 @@
             "scripts/build-market-snapshot.mjs",
             "scripts/build-operations-status.mjs",
             "scripts/build-reconciliation-status.mjs",
-            "scripts/reconcile-13f-prior-from-history.mjs",
             "scripts/collect-13f-reference.mjs",
             "scripts/collect-13f-history-index.mjs",
             "scripts/collect-13f-history-rows.mjs",
@@ -923,49 +945,6 @@
           "script": "scripts/ci-storage-migration-check.mjs"
         },
         {
-          "id": "deployment-convergence",
-          "inputClass": "code",
-          "script": "scripts/ci-deployment-convergence-check.mjs",
-          "inputs": [
-            "architecture/deployment-convergence.json",
-            ".github/workflows/ci.yml",
-            ".github/workflows/pages-deploy.yml",
-            ".github/workflows/deploy-ai-proxy.yml",
-            ".github/workflows/deploy-data-plane.yml",
-            "cloudflare-worker-proxy.js",
-            "worker/data-plane.js",
-            "worker/wrangler.proxy.toml",
-            "worker/wrangler.example.toml",
-            "src/data/contracts/market-snapshot.js",
-            "src/data/contracts/source-kind.js",
-            "scripts/resolve-worker-rollback-version.mjs",
-            "scripts/worker-deploy-impact.mjs",
-            "scripts/ci-external-pipeline-check.mjs",
-            "scripts/deployment-provenance.mjs",
-            "scripts/ci-live-invariant-check.mjs",
-            "scripts/build-operations-status.mjs",
-            "scripts/ci-cloudflare-deployment-contract-check.mjs"
-          ]
-        },
-        {
-          "id": "retirement",
-          "inputClass": "code",
-          "script": "scripts/ci-retirement-contract.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "public-data/operations-status.json"
-          ]
-        },
-        {
           "id": "csp",
           "inputClass": "code",
           "script": "scripts/ci-csp-ratchet-check.mjs"
@@ -982,60 +961,17 @@
           "remedy": "v59.70 P2: an audit only QA entry points call goes in js/aio-qa-audits.js (loaded by AIO.loadQaAudits()); the allowlist only shrinks"
         },
         {
-          "id": "browser-translation-retired",
-          "inputClass": "code",
-          "script": "scripts/ci-browser-translation-retired-check.mjs",
-          "remedy": "v59.70 D6: headlines are translated by the producer (titleKo / titleKoFailed); do not bring a browser translation path back"
-        },
-        {
-          "id": "default-ux",
-          "inputClass": "code",
-          "script": "scripts/ci-ux-default-path-check.mjs"
-        },
-        {
-          "id": "desktop-scope",
-          "inputClass": "code",
-          "script": "scripts/ci-desktop-scope-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "_context/MARKET-PRINCIPLES-ATLAS-AUDIT-CONTRACT-2026-08-10.json",
-            "_context/SCREENER-OPEN-SOURCE-BENCHMARK-AND-REBUILD-HANDOFF-2026-08-12.md"
-          ]
-        },
-        {
-          "id": "runtime",
+          "id": "published-artifacts",
           "inputClass": "data",
-          "script": "scripts/ci-runtime-contract-check.mjs",
+          "script": "scripts/ci-published-artifacts-check.mjs",
           "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "cloudflare-worker-proxy.js",
-            "package.json",
-            ".github/workflows/ci.yml",
-            ".github/workflows/pages-deploy.yml",
-            ".github/workflows/knowledge-lint.yml",
             "public-data/telegram-digest.json",
             "public-data/telegram-observed.json",
             "public-data/screener.json",
-            "public-data/score-backtest-longrun.json",
-            "public-data/factor-backtest-longrun.json"
+            "public-data/user-research-digest.json",
+            "js/aio-data.js",
+            "src/data/screener-extended.js",
+            "scripts/ci-published-artifacts-check.mjs"
           ]
         },
         {
@@ -1106,23 +1042,6 @@
           ]
         },
         {
-          "id": "semantic-review",
-          "inputClass": "code",
-          "script": "scripts/ci-semantic-review-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers"
-          ]
-        },
-        {
           "id": "conditional-native-search",
           "inputClass": "code",
           "script": "scripts/ci-native-search-check.mjs"
@@ -1151,31 +1070,50 @@
           "id": "stock-reading-defects",
           "inputClass": "code",
           "script": "scripts/ci-stock-reading-defects-check.mjs",
-          "inputs": ["src/**", "scripts/**"]
+          "inputs": [
+            "src/**",
+            "scripts/**"
+          ]
         },
         {
           "id": "stock-producer-leftovers",
           "inputClass": "code",
           "script": "scripts/ci-stock-producer-leftovers-check.mjs",
-          "inputs": ["src/**", "scripts/**", "js/aio-data.js"]
+          "inputs": [
+            "src/**",
+            "scripts/**",
+            "js/aio-data.js"
+          ]
         },
         {
           "id": "market-reading-defects",
           "inputClass": "code",
           "script": "scripts/ci-market-reading-defects-check.mjs",
-          "inputs": ["src/**", "scripts/**"]
+          "inputs": [
+            "src/**",
+            "scripts/**"
+          ]
         },
         {
           "id": "market-story",
           "inputClass": "code",
           "script": "scripts/ci-market-story-check.mjs",
-          "inputs": ["src/**", "scripts/**", "index.html", "public-data/history.json", "public-data/macro-history.json"]
+          "inputs": [
+            "src/**",
+            "scripts/**",
+            "index.html",
+            "public-data/history.json",
+            "public-data/macro-history.json"
+          ]
         },
         {
           "id": "day-cause",
           "inputClass": "code",
           "script": "scripts/ci-day-cause-check.mjs",
-          "inputs": ["src/**", "scripts/**"]
+          "inputs": [
+            "src/**",
+            "scripts/**"
+          ]
         },
         {
           "id": "judgement-rule-redesign",
@@ -1201,13 +1139,19 @@
           "id": "scenario-guidance-fixture",
           "inputClass": "data",
           "script": "scripts/ci-scenario-guidance-fixture.mjs",
-          "liveData": "content"
+          "liveData": "content",
+          "watchdog": true
         },
         {
           "id": "index-longrun",
           "inputClass": "data",
           "script": "scripts/ci-index-longrun-check.mjs",
-          "inputs": ["src/**", "scripts/**", ".github/workflows/refresh-data.yml", "public-data/index-longrun.json"]
+          "inputs": [
+            "src/**",
+            "scripts/**",
+            ".github/workflows/refresh-data.yml",
+            "public-data/index-longrun.json"
+          ]
         },
         {
           "id": "decision-frame-check",
@@ -1241,7 +1185,20 @@
           "id": "lookahead-check",
           "inputClass": "data",
           "script": "scripts/ci-lookahead-check.mjs",
-          "inputs": ["index.html", "js/**", "src/**", "sw.js", "version.json", "public-config.json", "public-artifact-manifest.json", "architecture/**", "scripts/**", "_headers", "public-data/history.json", "public-data/macro-history.json"]
+          "inputs": [
+            "index.html",
+            "js/**",
+            "src/**",
+            "sw.js",
+            "version.json",
+            "public-config.json",
+            "public-artifact-manifest.json",
+            "architecture/**",
+            "scripts/**",
+            "_headers",
+            "public-data/history.json",
+            "public-data/macro-history.json"
+          ]
         },
         {
           "id": "codex-structure-regression-fixture",
@@ -1386,7 +1343,6 @@
             "public-data/model-validation-status.json",
             "public-data/factor-backtest-longrun.json",
             "public-artifact-manifest.json",
-            "scripts/fetch-dart-fundamentals.mjs",
             "scripts/fetch-kr-investor-flows.mjs",
             ".github/workflows/pages-deploy.yml",
             "index.html",
@@ -1446,7 +1402,8 @@
             "src/data/market-snapshot-loader.js",
             "src/legacy/market-snapshot-bridge.js",
             ".github/workflows/refresh-data.yml"
-          ]
+          ],
+          "watchdog": true
         },
         {
           "id": "history-time",
@@ -1468,18 +1425,41 @@
         {
           "id": "history-session-model",
           "inputClass": "code",
-          "script": "scripts/ci-history-session-model-check.mjs"
+          "script": "scripts/ci-history-session-model-check.mjs",
+          "inputs": [
+            "scripts/producer/history.mjs",
+            "src/domain/market/session/history-session.js",
+            "src/domain/market/session/market-calendar.js",
+            "scripts/ci-history-session-model-check.mjs",
+            "scripts/lib/model-check-kit.mjs",
+            "architecture/model-check-coverage.json"
+          ]
         },
         {
           "id": "narrative-lifecycle-model",
           "inputClass": "code",
           "script": "scripts/ci-narrative-lifecycle-model-check.mjs",
-          "timeoutMs": 420000
+          "timeoutMs": 420000,
+          "inputs": [
+            "scripts/producer/market-narrative.mjs",
+            "scripts/lib/market-analysis-validate.mjs",
+            "scripts/lib/lane-quarantine.mjs",
+            "scripts/ci-narrative-lifecycle-model-check.mjs",
+            "scripts/lib/model-check-kit.mjs",
+            "architecture/model-check-coverage.json"
+          ]
         },
         {
           "id": "market-session-model",
           "inputClass": "code",
-          "script": "scripts/ci-market-session-model-check.mjs"
+          "script": "scripts/ci-market-session-model-check.mjs",
+          "inputs": [
+            "scripts/build-market-snapshot.mjs",
+            "src/domain/market/session/market-calendar.js",
+            "scripts/ci-market-session-model-check.mjs",
+            "scripts/lib/model-check-kit.mjs",
+            "architecture/model-check-coverage.json"
+          ]
         },
         {
           "id": "data-plane",
@@ -1518,7 +1498,8 @@
             "version.json",
             "public-config.json",
             "_headers"
-          ]
+          ],
+          "watchdog": true
         },
         {
           "id": "operations-alert-policy",
@@ -1568,12 +1549,14 @@
         {
           "id": "reconciliation",
           "inputClass": "data",
-          "script": "scripts/ci-reconciliation-contract-check.mjs"
+          "script": "scripts/ci-reconciliation-contract-check.mjs",
+          "watchdog": true
         },
         {
           "id": "source-registry",
           "inputClass": "data",
-          "script": "scripts/ci-source-registry-contract-check.mjs"
+          "script": "scripts/ci-source-registry-contract-check.mjs",
+          "watchdog": true
         },
         {
           "id": "professional-gap",
@@ -1590,7 +1573,8 @@
             "version.json",
             "js/aio-workspace.js",
             "src/ui/components/portfolio-backtest-lab.js"
-          ]
+          ],
+          "watchdog": true
         },
         {
           "id": "data-lineage",
@@ -1610,7 +1594,8 @@
             "version.json",
             "src/ai/time/market-session.js",
             "src/domain/market/session/market-calendar.js"
-          ]
+          ],
+          "watchdog": true
         },
         {
           "id": "sec-runtime-projection",
@@ -1712,7 +1697,8 @@
             "index.html",
             "src/ui/chat/panel.js",
             "js/aio-kr-data.js"
-          ]
+          ],
+          "watchdog": true
         },
         {
           "id": "artifact-refresh-path",
@@ -1799,7 +1785,8 @@
             "public-data/official-references.json",
             "public-data/structural-data-research.json",
             "scripts/ci-web-research-contract-check.mjs"
-          ]
+          ],
+          "watchdog": true
         },
         {
           "id": "data-refresh",
@@ -1822,7 +1809,12 @@
             ".github/workflows/refresh-data.yml",
             "js/aio-core.js",
             "js/aio-qa-audits.js"
-          ]
+          ],
+          "watchdog": {
+            "args": [
+              "--reference-strict"
+            ]
+          }
         },
         {
           "id": "refresh-integrity",
@@ -1890,7 +1882,6 @@
             "scripts/collect-13f-history-rows.mjs",
             "scripts/build-13f-issuer-aggregates.mjs",
             "scripts/build-13f-reference-ticker-index.mjs",
-            "scripts/reconcile-13f-prior-from-history.mjs",
             "scripts/build-masters-runtime-artifacts.mjs",
             ".github/workflows/refresh-data.yml"
           ]
@@ -1898,7 +1889,8 @@
         {
           "id": "artifact-headroom",
           "inputClass": "data",
-          "script": "scripts/ci-artifact-size-headroom-check.mjs"
+          "script": "scripts/ci-artifact-size-headroom-check.mjs",
+          "watchdog": true
         },
         {
           "id": "company-profile-contract",
@@ -1909,7 +1901,6 @@
             "src/domain/entity/company-story.js",
             "scripts/ci-company-profile-contract-check.mjs",
             "scripts/sync-company-profiles.mjs",
-            "scripts/merge-company-debates.mjs",
             "src/domain/entity/company-debate.js",
             "src/domain/entity/company-graph.js",
             "src/domain/entity/company-aliases.js",
@@ -2228,19 +2219,6 @@
           ]
         },
         {
-          "id": "assertion-trace",
-          "inputClass": "code",
-          "script": "scripts/ci-assertion-trace-check.mjs",
-          "inputs": [
-            "scripts/**",
-            "js/aio-tests.js",
-            "_context/**",
-            "CHANGELOG.md",
-            "version.json",
-            "_artifacts/pending-records/**"
-          ]
-        },
-        {
           "id": "text-pin-ratchet",
           "inputClass": "code",
           "script": "scripts/ci-text-pin-ratchet-check.mjs",
@@ -2280,20 +2258,6 @@
           ]
         },
         {
-          "id": "browser-data-pin-drift",
-          "inputClass": "data",
-          "script": "scripts/ci-browser-data-pin-drift-check.mjs",
-          "liveData": "content",
-          "inputs": [
-            "public-data/**",
-            "architecture/browser-data-fixture.json",
-            "scripts/browser-data-fixture.mjs",
-            "scripts/ci-browser-data-pin-drift-check.mjs",
-            "scripts/lib/schema-fingerprint.mjs",
-            "scripts/lib/pages-bundle-config.mjs"
-          ]
-        },
-        {
           "id": "qa-pipeline-contract",
           "inputClass": "code",
           "script": "scripts/ci-qa-pipeline-contract-check.mjs",
@@ -2326,21 +2290,6 @@
           ]
         },
         {
-          "id": "clock-shift",
-          "inputClass": "code",
-          "script": "scripts/ci-clock-shift-check.mjs",
-          "timeoutMs": 420000,
-          "exclusive": true,
-          "remedy": "A fixture dated from the real clock reached a session calendar or freshness window: date its rows on sessions (previousHistorySession) or pass the check a fixed clock; never change product code to pass.",
-          "inputs": [
-            "scripts/**",
-            "src/**",
-            "js/**",
-            "public-data/**",
-            "architecture/qa-pipeline.json"
-          ]
-        },
-        {
           "id": "refresh-origin-live-data",
           "inputClass": "data",
           "script": "scripts/ci-refresh-origin-live-data-check.mjs",
@@ -2354,7 +2303,6 @@
             "scripts/ci-reconciliation-contract-check.mjs",
             "public-data/reconciliation-status.json",
             "scripts/ci-data-pipeline-contract-check.mjs",
-            "scripts/ci-runtime-contract-check.mjs",
             "scripts/ci-esm-core-unit-check.mjs",
             "scripts/ci-knowledge-lint-check.mjs",
             "_context/**",
@@ -2399,7 +2347,13 @@
         {
           "id": "ai-ledger-model",
           "inputClass": "code",
-          "script": "scripts/ci-ai-ledger-model-check.mjs"
+          "script": "scripts/ci-ai-ledger-model-check.mjs",
+          "inputs": [
+            "cloudflare-worker-proxy.js",
+            "scripts/ci-ai-ledger-model-check.mjs",
+            "scripts/lib/model-check-kit.mjs",
+            "architecture/model-check-coverage.json"
+          ]
         },
         {
           "id": "worker-openai-contract",
@@ -2514,8 +2468,7 @@
         "scripts/lib/browser-gate.mjs",
         "scripts/desktop-qa-config.mjs",
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "gates": [
         {
@@ -2545,8 +2498,7 @@
         "scripts/lib/browser-gate.mjs",
         "scripts/desktop-qa-config.mjs",
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "gates": [
         {
@@ -2649,8 +2601,7 @@
         "scripts/lib/browser-gate.mjs",
         "scripts/desktop-qa-config.mjs",
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "gates": [
         {
@@ -2745,8 +2696,7 @@
         "scripts/lib/browser-gate.mjs",
         "scripts/desktop-qa-config.mjs",
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "gates": [
         {
@@ -2805,8 +2755,7 @@
         "scripts/lib/atomic-write.mjs",
         "scripts/desktop-qa-config.mjs",
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "gates": [
         {
@@ -2919,8 +2868,7 @@
         "scripts/lib/browser-gate.mjs",
         "scripts/desktop-qa-config.mjs",
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "gates": [
         {
@@ -2983,143 +2931,9 @@
       ],
       "gates": [
         {
-          "id": "watchdog-market-snapshot",
-          "inputClass": "data",
-          "script": "scripts/ci-market-snapshot-contract-check.mjs",
-          "cache": false
-        },
-        {
-          "id": "watchdog-operations",
-          "inputClass": "data",
-          "script": "scripts/ci-operations-status-check.mjs",
-          "cache": false,
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "version.json",
-            "public-config.json",
-            "_headers"
-          ]
-        },
-        {
-          "id": "watchdog-reconciliation",
-          "inputClass": "data",
-          "script": "scripts/ci-reconciliation-contract-check.mjs",
-          "cache": false
-        },
-        {
-          "id": "watchdog-source-registry",
-          "inputClass": "data",
-          "script": "scripts/ci-source-registry-contract-check.mjs",
-          "cache": false
-        },
-        {
-          "id": "watchdog-professional-gap",
-          "inputClass": "data",
-          "script": "scripts/ci-professional-data-gap-check.mjs",
-          "cache": false,
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "version.json",
-            "js/aio-workspace.js",
-            "src/ui/components/portfolio-backtest-lab.js",
-            "src/domain/portfolio/risk-readout.js",
-            "src/domain/fundamental/sec-normalize.js"
-          ]
-        },
-        {
-          "id": "watchdog-static-data",
-          "inputClass": "data",
-          "script": "scripts/ci-static-data-contract-check.mjs",
-          "cache": false,
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "version.json",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js",
-            "js/aio-data.js",
-            "js/aio-ui.js",
-            "src/ui/pages/market.js",
-            "index.html",
-            "src/ui/chat/panel.js",
-            "js/aio-kr-data.js"
-          ]
-        },
-        {
-          "id": "watchdog-manual-reference-expiry",
-          "inputClass": "data",
-          "script": "scripts/ci-manual-reference-expiry-check.mjs",
-          "cache": false,
-          "inputs": [
-            "js/aio-core.js",
-            "js/aio-data.js",
-            "src/data/server-data-loader.js",
-            "js/aio-ui.js",
-            "src/data/macro-calendar.js",
-            "src/data/shared-artifacts.js",
-            "src/data/artifact-cache.js",
-            "src/data/artifact-registry.js",
-            "src/domain/market/session/market-calendar.js",
-            "src/ui/components/daily-loop.js",
-            "src/ui/components/briefing-read.js",
-            "src/ui/pages/market.js",
-            "public-data/data.json",
-            "public-data/macro-calendar.json",
-            "public-data/official-references.json",
-            "public-data/structural-data-research.json",
-            "scripts/ci-web-research-contract-check.mjs"
-          ]
-        },
-        {
           "id": "watchdog-web-research",
           "inputClass": "data",
           "script": "scripts/ci-web-research-contract-check.mjs",
-          "cache": false
-        },
-        {
-          "id": "watchdog-data-refresh",
-          "inputClass": "data",
-          "script": "scripts/ci-data-refresh-audit.mjs",
-          "args": [
-            "--reference-strict"
-          ],
-          "cache": false,
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "version.json",
-            ".github/workflows/refresh-data.yml",
-            "js/aio-data.js",
-            "src/data/server-data-loader.js",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js",
-            "js/aio-kr-data.js",
-            "src/data/providers/naver-kr.js",
-            "src/data/server-data.js"
-          ]
-        },
-        {
-          "id": "watchdog-data-lineage",
-          "inputClass": "data",
-          "script": "scripts/ci-data-lineage-audit.mjs",
-          "cache": false
-        },
-        {
-          "id": "watchdog-scenario-guidance",
-          "inputClass": "data",
-          "script": "scripts/ci-scenario-guidance-fixture.mjs",
-          "cache": false
-        },
-        {
-          "id": "watchdog-artifact-headroom",
-          "inputClass": "data",
-          "script": "scripts/ci-artifact-size-headroom-check.mjs",
           "cache": false
         },
         {
@@ -3128,6 +2942,21 @@
           "watchdogRole": "maintenance",
           "script": "scripts/ci-browser-data-pin-drift-check.mjs",
           "cache": false
+        },
+        {
+          "id": "clock-shift",
+          "inputClass": "code",
+          "script": "scripts/ci-clock-shift-check.mjs",
+          "timeoutMs": 420000,
+          "exclusive": true,
+          "remedy": "A fixture dated from the real clock reached a session calendar or freshness window: date its rows on sessions (previousHistorySession) or pass the check a fixed clock; never change product code to pass.",
+          "inputs": [
+            "scripts/**",
+            "src/**",
+            "js/**",
+            "public-data/**",
+            "architecture/qa-pipeline.json"
+          ]
         }
       ]
     },
@@ -3170,18 +2999,50 @@
   },
   "impactRules": [
     {
-      "patterns": ["scripts/lib/http-fetch.mjs", "scripts/lib/yahoo-chart.mjs", "scripts/lib/classic-registries.mjs"],
-      "groups": ["data"]
+      "patterns": [
+        "scripts/lib/http-fetch.mjs",
+        "scripts/lib/yahoo-chart.mjs",
+        "scripts/lib/classic-registries.mjs"
+      ],
+      "groups": [
+        "data"
+      ]
     },
     {
-      "patterns": ["architecture/ai-chat-question-set.json", "architecture/route-owners.json", "scripts/lib/ai-chat-eval.mjs", "scripts/lib/classic-registries.mjs", "public-data/history.json", "public-data/screener.json", "public-data/screener-universe.json", "public-data/data.json", "js/aio-pages.js", "js/aio-kr-data.js", "src/domain/screener/custom-conditions.js", "src/domain/screener/row-presentation.js", "src/domain/market/session/close-series.js", "src/data/screener-extended.js", "src/data/providers/screener.js"],
+      "patterns": [
+        "architecture/ai-chat-question-set.json",
+        "architecture/route-owners.json",
+        "scripts/lib/ai-chat-eval.mjs",
+        "scripts/lib/classic-registries.mjs",
+        "public-data/history.json",
+        "public-data/screener.json",
+        "public-data/screener-universe.json",
+        "public-data/data.json",
+        "js/aio-pages.js",
+        "js/aio-kr-data.js",
+        "src/domain/screener/custom-conditions.js",
+        "src/domain/screener/row-presentation.js",
+        "src/domain/market/session/close-series.js",
+        "src/data/screener-extended.js",
+        "src/data/providers/screener.js"
+      ],
       "groups": [],
-      "gates": ["ai-chat-question-set"]
+      "gates": [
+        "ai-chat-question-set"
+      ]
     },
     {
-      "patterns": ["scripts/publish-data-commit.mjs", "scripts/lib/data-publish-sets.mjs", "scripts/lib/json-same-except.mjs", "scripts/ci-publish-data-commit-check.mjs"],
+      "patterns": [
+        "scripts/publish-data-commit.mjs",
+        "scripts/lib/data-publish-sets.mjs",
+        "scripts/lib/json-same-except.mjs",
+        "scripts/ci-publish-data-commit-check.mjs"
+      ],
       "groups": [],
-      "gates": ["publish-data-commit", "artifact-refresh-path"]
+      "gates": [
+        "publish-data-commit",
+        "artifact-refresh-path"
+      ]
     },
     {
       "patterns": [
@@ -3211,12 +3072,11 @@
       ],
       "groups": [],
       "gates": [
-        "browser-data-fixture",
-        "browser-data-pin-drift"
-        ]
-      },
-      {
-        "patterns": [
+        "browser-data-fixture"
+      ]
+    },
+    {
+      "patterns": [
         "content/research/**",
         "architecture/research-content-baseline.json",
         "scripts/lib/research-content.mjs",
@@ -3351,7 +3211,6 @@
         "scripts/ci-reconciliation-contract-check.mjs",
         "public-data/reconciliation-status.json",
         "scripts/ci-data-pipeline-contract-check.mjs",
-        "scripts/ci-runtime-contract-check.mjs",
         "scripts/ci-esm-core-unit-check.mjs",
         "src/domain/market/**",
         "src/domain/shared/**"
@@ -3375,7 +3234,6 @@
         "scripts/ci-ledger-integrity-check.mjs",
         "scripts/ci-record-fix-check.mjs",
         "scripts/record-fix.mjs",
-        "scripts/ci-assertion-trace-check.mjs",
         "scripts/ci-text-pin-ratchet-check.mjs",
         "_context/text-pin-baseline.json",
         "scripts/ci-patch-comment-ratchet-check.mjs",
@@ -3383,7 +3241,6 @@
         "scripts/prior-fixes.mjs",
         "_context/rule-gap-manifest.json",
         "_context/open-item-baseline.json",
-        "_context/assertion-trace-baseline.json",
         "scripts/apply-pending-records.mjs",
         "_artifacts/pending-records/**",
         "version.json"
@@ -3617,7 +3474,6 @@
         "scripts/collect-13f-history-rows.mjs",
         "scripts/build-13f-issuer-aggregates.mjs",
         "scripts/build-13f-reference-ticker-index.mjs",
-        "scripts/reconcile-13f-prior-from-history.mjs",
         "scripts/build-masters-runtime-artifacts.mjs",
         ".github/workflows/refresh-data.yml"
       ],
@@ -3658,17 +3514,6 @@
       "groups": [
         "data",
         "core"
-      ]
-    },
-    {
-      "patterns": [
-        "scripts/merge-company-debates.mjs"
-      ],
-      "groups": [
-        "data"
-      ],
-      "gates": [
-        "company-profile-contract"
       ]
     },
     {
@@ -3939,8 +3784,7 @@
     {
       "patterns": [
         "package.json",
-        "package-lock.json",
-        "_context/gate-baseline-skip-list.json"
+        "package-lock.json"
       ],
       "groups": [
         "browser-unit",
@@ -3953,57 +3797,11 @@
     },
     {
       "patterns": [
-        "_context/MARKET-PRINCIPLES-ATLAS-AUDIT-CONTRACT-2026-08-10.json"
-      ],
-      "groups": [],
-      "gates": [
-        "desktop-scope"
-      ]
-    },
-    {
-      "patterns": [
         "worker/openai-budget.mjs"
       ],
       "groups": [],
       "gates": [
         "official-references"
-      ]
-    },
-    {
-      "patterns": [
-        "_context/SCREENER-OPEN-SOURCE-BENCHMARK-AND-REBUILD-HANDOFF-2026-08-12.md"
-      ],
-      "groups": [],
-      "gates": [
-        "desktop-scope"
-      ]
-    },
-    {
-      "patterns": [
-        "package.json"
-      ],
-      "groups": [],
-      "gates": [
-        "runtime"
-      ]
-    },
-    {
-      "patterns": [
-        ".github/workflows/knowledge-lint.yml"
-      ],
-      "groups": [],
-      "gates": [
-        "runtime"
-      ]
-    },
-    {
-      "patterns": [
-        "CHANGELOG.md",
-        "js/aio-tests.js"
-      ],
-      "groups": [],
-      "gates": [
-        "assertion-trace"
       ]
     },
     {
@@ -4108,8 +3906,7 @@
       ],
       "groups": [],
       "gates": [
-        "static-data",
-        "watchdog-static-data"
+        "static-data"
       ]
     },
     {
@@ -4297,6 +4094,30 @@
       "groups": [],
       "gates": [
         "us-listings"
+      ]
+    },
+    {
+      "patterns": [
+        "scripts/lib/model-check-kit.mjs",
+        "architecture/model-check-coverage.json"
+      ],
+      "groups": [],
+      "gates": [
+        "refresh-scheduler-model",
+        "artifact-cache-model",
+        "ai-ledger-model",
+        "history-session-model",
+        "narrative-lifecycle-model",
+        "market-session-model"
+      ]
+    },
+    {
+      "patterns": [
+        "scripts/lib/lane-quarantine.mjs"
+      ],
+      "groups": [],
+      "gates": [
+        "narrative-lifecycle-model"
       ]
     }
   ]

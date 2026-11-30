@@ -63,7 +63,7 @@ export function strategySection(doc, analysis, levels, rsi = null) {
     tabs.append(button);
   }
   show(chosen);
-  const note = el(doc, 'p', '방식은 성향의 선택이고 정답이 아닙니다. 이 종목의 이동평균·스윙 고저점·거래 집중 가격대는 아래 「가격 레벨과 내 계획」에 있습니다 — 고른 방식의 규칙에 맞는 가격을 골라 직접 넣어 보세요.', 'theme-strength-basis');
-  section.append(tabs, card, note);
+  // No closing note; each style's card states its own rule.
+  section.append(tabs, card);
   return section;
 }

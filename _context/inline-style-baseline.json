@@ -3,28 +3,20 @@
   "generatedBy": "scripts\\ci-inline-style-ratchet-check.mjs",
   "note": "Per-file inline style and sub-12px font-size counts. Shrink only; never raise a count or add a file.",
   "totals": {
-    "inline": 84,
+    "inline": 70,
     "belowFloor": 18
   },
   "counts": {
     "index.html": {
-      "inline": 61,
+      "inline": 52,
       "belowFloor": 1
     },
     "js/aio-core.js": {
-      "inline": 3,
-      "belowFloor": 0
-    },
-    "js/aio-data.js": {
-      "inline": 2,
+      "inline": 1,
       "belowFloor": 0
     },
     "js/aio-kr-data.js": {
       "inline": 14,
-      "belowFloor": 0
-    },
-    "js/aio-ui.js": {
-      "inline": 1,
       "belowFloor": 0
     },
     "js/aio-workspace.js": {

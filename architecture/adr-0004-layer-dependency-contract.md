@@ -37,5 +37,5 @@
 
 ## 하지 않은 것
 
-- 폴더 사이 양방향 의존(예: `domain/briefing <-> domain/market` 35/23)은 이 계약의 대상이 아니다. 파일 수준 순환이 없으면 통과한다. 잘못된 폴더에 있는 모듈은 작업 풀(`plans/architecture-entropy.md`)에서 하나씩 다룬다.
+- 폴더 사이 양방향 의존(예: `domain/briefing <-> domain/market` 35/23)은 이 계약의 대상이 아니다. 파일 수준 순환이 없으면 통과한다. 잘못된 폴더에 있는 모듈은 작업 풀(`architecture/architecture-entropy.md`)에서 하나씩 다룬다.
 - `src/app/routes.js`의 위치는 그대로다(생성 파일, 게이트 23개).

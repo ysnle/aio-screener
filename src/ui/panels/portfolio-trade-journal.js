@@ -51,7 +51,7 @@ function buildSkeleton(doc, host, root) {
   grid.append(
     field(doc, '날짜', input(doc, 'pf-trade-date', { type: 'date', value: todayKst() })),
     field(doc, '구분', select(doc, 'pf-trade-side', [['buy', '매수'], ['sell', '매도']])),
-    field(doc, '종목', input(doc, 'pf-trade-symbol', { placeholder: 'NVDA, 005930.KS' })),
+    field(doc, '종목', input(doc, 'pf-trade-symbol', { placeholder: '티커' })),
     field(doc, '수량', input(doc, 'pf-trade-qty', { type: 'number', min: '0', step: 'any' })),
     field(doc, '가격', input(doc, 'pf-trade-price', { type: 'number', min: '0', step: 'any' })),
     field(doc, '수수료·세금', input(doc, 'pf-trade-fee', { type: 'number', min: '0', step: 'any', placeholder: '0' })),

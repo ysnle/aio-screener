@@ -19,7 +19,9 @@ export function planQuoteGroups(requestedSymbols, coreSymbols) {
 
 // The provider fetch behind fetchLiveQuotes. src/data/quote-demand.js owns the requests: one fetch at a time, joined or
 // queued symbols, the retry timer, and the status record. `attempt.failures` = failures in a row before this fetch.
-export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = globalThis) {
+// `applyQuotes(quotes)` stores and paints the cumulative quotes (the app passes applyLiveQuotes): after the Naver rows,
+// after each early Yahoo group, after each rescue batch and once at the end.
+export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = globalThis, applyQuotes) {
   const failCount = ((attempt && attempt.failures) || 0) + 1; // used only if this fetch fails
   try {
   // ═══════════════════════════════════════════════════════════
@@ -83,7 +85,7 @@ export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = glob
       allQuotes.push(...naverQuotes);
       console.log('[AIO] 한국 시세 네이버 1차 소스:', naverQuotes.length + '개');
       // 네이버 데이터 즉시 반영 (체감 속도 향상)
-      root.applyLiveQuotes(allQuotes);
+      applyQuotes(allQuotes);
     }
   } catch(e) { root._aioLog('warn', 'fetch', '네이버 한국 시세 실패 — Yahoo 폴백 사용: ' + e.message); }
 
@@ -271,15 +273,15 @@ export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = glob
 
     // 핵심 그룹 완료 후 즉시 화면 업데이트 (체감 속도 향상)
     if (gi < CRITICAL_GROUPS && allQuotes.length > 0) {
-      root.applyLiveQuotes(allQuotes);
+      applyQuotes(allQuotes);
     }
     // 테마 그룹(6~12) 완료 후 즉시 업데이트 → 세분화 테마 시세 빠른 반영
     else if (gi >= CRITICAL_GROUPS && gi <= 12 && allQuotes.length > 0) {
-      root.applyLiveQuotes(allQuotes);
+      applyQuotes(allQuotes);
     }
     // 이후: 3그룹마다 중간 업데이트 (기존 5 → 3으로 단축)
     else if (gi > 12 && gi % 3 === 0 && allQuotes.length > 0) {
-      root.applyLiveQuotes(allQuotes);
+      applyQuotes(allQuotes);
     }
   }
   console.log('[AIO] Yahoo Finance 갱신:', yfCount, '/' + PRIORITY_SYMS.reduce((a,g)=>a+g.length,0) + '개',
@@ -309,7 +311,7 @@ export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = glob
           added++;
         }
       });
-      if (added > 0) root.applyLiveQuotes(allQuotes);
+      if (added > 0) applyQuotes(allQuotes);
     }
     if (added && typeof root._aioLog === 'function') root._aioLog('info', 'fetch', label + ' quote rescue applied: ' + added + '/' + symbols.length);
     return added;
@@ -327,7 +329,7 @@ export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = glob
 
   // ─── 최종 결과 적용 ─────────────────────────────────────────
   if (allQuotes.length > 0) {
-    root.applyLiveQuotes(allQuotes);
+    applyQuotes(allQuotes);
     try {
       scheduleQuoteCrossSourceValidation([].concat(
         _requestedQuoteSyms,

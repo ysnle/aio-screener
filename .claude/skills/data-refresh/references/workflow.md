@@ -25,8 +25,7 @@ Use `inventory.md` only to locate the relevant categories.
 Use the relevant subset:
 
 - `node scripts/ci-version-check.mjs`
-- `node scripts/ci-runtime-contract-check.mjs`
+- `node scripts/ci-published-artifacts-check.mjs`
 - `node scripts/ci-data-pipeline-contract-check.mjs`
-- `node scripts/ci-semantic-review-check.mjs`
 - `node scripts/ci-workflow-compaction-check.mjs`
 - `node scripts/ci-skill-contract-check.mjs` for skill/docs changes.

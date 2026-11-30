@@ -1,5 +1,5 @@
-// The 브리핑 report, assembled: the hero figure of the basis session, the headline and its marked word, the three short
-// lines, the five-session sequence, the basis week session by session and the fine-print figures. Every value is read
+// The 브리핑 report, assembled: the hero figure of the basis session, the standing line, the five-session sequence, the
+// basis week session by session and the fine-print figures. Every value is read
 // from the published closes, the opening read (market-story.js buildMarketOpening) and the schedule; this file decides
 // nothing new. A value that is not there is null, and the report prints it as missing, never as 0.
 import { buildCloseSeries } from '../market/session/close-series.js';
@@ -9,7 +9,7 @@ import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { buildMarketOpening, earningsMovers } from '../market/story/market-story.js';
 import { vixBand } from '../market/sentiment/narrative.js';
 import { hyObservation } from '../market/credit/credit-read.js';
-import { CLAIM_WORDS, claim, say, sayJoin } from '../shared/claim.js';
+import { claim, say, sayJoin } from '../shared/claim.js';
 import { directionOf, signedText } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { shortDate } from '../content/date-labels.js';
@@ -56,39 +56,25 @@ export function reportHero(opening, history = []) {
   return { asOf: spx.asOf, value: move, text: signedText(move, 1, '%'), direction: directionOf(move, 1) || 'flat', word: dayWord(history, 'spx', move, spx.asOf), label: spx.label, subs };
 }
 
-/**
- * The headline: the opening's lede as written, with the first judgement word its claims carry marked (start, end) so the
- * report can set it apart. The mark comes from the claim's own word id, not from reading the sentence.
- */
-export function reportHeadline(opening) {
-  const lede = opening?.available ? opening.lines?.find((line) => line.id === 'lede')?.said : null;
-  if (!lede?.text) return null;
-  for (const item of lede.claims || []) {
-    const word = item.word ? CLAIM_WORDS[item.word]?.text : null;
-    const at = word ? lede.text.indexOf(word) : -1;
-    if (at >= 0) return { text: lede.text, accent: [at, at + word.length] };
-  }
-  return { text: lede.text, accent: null };
+// The opening's session lines 브리핑 owns beside its stories: where the move gathered (or how the index split), how the
+// index's sectors added up, and the after-close reports. The session sentence itself is the week's row for that date.
+const SESSION_DETAIL = Object.freeze(['gathered', 'split', 'spread', 'after-hours']);
+
+/** The opening's session detail lines as written ({ id, label, text }), in SESSION_DETAIL order; empty without an opening. */
+export function sessionDetail(opening) {
+  if (!opening?.available) return [];
+  return SESSION_DETAIL.map((id) => opening.lines?.find((line) => line.id === id)).filter((line) => line?.said?.text).map((line) => ({ id: line.id, label: line.label, text: line.said.text }));
 }
 
 /**
- * The three short lines under the prose, each a keyword and its verdict: where the session's move gathered (or how the
- * index split), the state word with what flips it (the diagnosis, else the rebound's line), and the next release.
- * A line whose data is absent is left out. `tint` marks the one that decides the read.
+ * Where the market stands, in one line: 시장 상태's overall verdict word (`regime.overall`) and the first sentence of the
+ * opening's lede as written. 시장 상태 owns both; the report links there. Null when neither is there.
  */
-export function reportLines({ opening = null, nextEvent = null, checks = [], lead = null } = {}) {
-  const lines = [];
-  const lineOf = (id) => opening?.available ? opening.lines?.find((line) => line.id === id) : null;
-  // 'gathered' and 'split' exist only on a session whose Nasdaq-100 moved at least RULES.sessionRead.movePct; a quieter
-  // session takes the day ledger's lead story instead (`lead`: day-account.js stories[0]).
-  const led = lineOf('gathered') || lineOf('split');
-  if (led?.said?.text) lines.push({ id: 'led', key: led.label, text: led.said.text });
-  else if (lead?.title) lines.push({ id: 'led', key: W.lines.led, text: [lead.title, lead.line].filter(Boolean).join(' — ') });
-  const flip = lineOf('diagnosis') || lineOf('watch');
-  if (flip?.label && flip.said?.text) lines.push({ id: 'flip', key: flip.label, text: flip.said.text, tint: true });
-  const next = nextEvent?.name ? `${nextEvent.when || shortDate(nextEvent.date)} ${nextEvent.name}`.trim() : checks[0] || '';
-  if (next) lines.push({ id: 'next', key: W.lines.next, text: next });
-  return lines;
+export function reportStanding(opening, regime = null) {
+  const lede = opening?.available ? opening.lines?.find((line) => line.id === 'lede')?.said?.text || '' : '';
+  const text = lede.match(/^.*?[가-힣]\.(?=\s|$)/)?.[0] || lede;
+  const verdict = regime?.available && regime.overall ? regime.overall : null;
+  return text || verdict ? { verdict, text } : null;
 }
 
 /**

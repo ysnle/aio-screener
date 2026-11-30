@@ -28,7 +28,7 @@ Work in phases; do not start a phase until the previous exit criterion holds. Th
 2. **Fix.** Patch the lowest shared cause, including sibling consumers. Exit: `node --check` passes for every touched JS file and no second source of truth was added.
 3. **Guard.** Add or update a regression gate that fails on the pre-fix state, at a seam where the real bug pattern happens (the callers and order that triggered it). If no such seam exists, that is a finding: record it as a `/deepen` candidate instead of pinning source text. Exit: the gate passes now and you can name the pre-fix input it would reject.
 4. **Verify.** Run `qa-runner affected`, fix the whole failing batch, then `rerun-failed`. For a visible defect, check the page at desktop and phone width. Exit: verified, blocked and unverified items are listed separately.
-5. **Record.** P-number, rule/checklist updates, CHANGELOG and version sync through `bump-version` and `record-fix`. State the hypothesis that turned out right in the commit message. Temporary probes carry a `[DEBUG-<4 hex>]` tag and leave with the fix (`git grep -n 'DEBUG-'` is empty before commit) (2026-11-07, mattpocock diagnosing-bugs phases 4–6).
+5. **Record.** A P entry only when a wrong value reached users or the defect class is new (otherwise a change-only record), rule/checklist updates, CHANGELOG and version sync through `bump-version` and `record-fix`. State the hypothesis that turned out right in the commit message. Temporary probes carry a `[DEBUG-<4 hex>]` tag and leave with the fix (`git grep -n 'DEBUG-'` is empty before commit) (2026-11-07, mattpocock diagnosing-bugs phases 4–6).
 
 ## Binary Self-Eval
 
@@ -37,7 +37,7 @@ Work in phases; do not start a phase until the previous exit criterion holds. Th
 | BF1 | Is the root cause named, not only the symptom? |
 | BF2 | Does the fix cover sibling consumers or explain why none exist? |
 | BF3 | Would a gate or checklist catch the pre-fix state? |
-| BF4 | Is `_context/BUG-POSTMORTEM.md` updated when this is a bug fix? |
+| BF4 | Does the record follow the P rule (P entry only for a wrong value that reached users or a new class; else change-only)? |
 | BF5 | Did `prior-fixes` list earlier fixes of the same class, and does this fix close the class at its owner instead of adding a branch beside them? |
 | BF5 | Did R1 7-surface sync run if versioned files changed? |
-| BF6 | Did the matching command wrapper remain synced? |
+| BF6 | Is the `.agents` mirror still synced (`sync-agent-skills --check`)? |

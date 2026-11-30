@@ -90,16 +90,6 @@ jobs:
           SEC_FULL_REBUILD: ${{ steps.sec-ledger.outputs.source == 'none' && '1' || '' }}
         run: node scripts/fetch-sec-fundamentals.mjs
 
-      - name: Refresh Korean listed-company fundamentals (OpenDART, weekly)
-        env:
-          DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: |
-          set -euo pipefail
-          # P1654: free FSS disclosure API. Without the operator key the script exits 0 and keeps the artifact;
-          # annotate so the missing key is visible instead of silently freezing Korean fundamentals.
-          if [ -z "${DART_API_KEY}" ]; then echo "::notice::DART_API_KEY is not set (owner decision 2026-10-14: not registered) — Korean fundamentals are not collected"; fi
-          node scripts/fetch-dart-fundamentals.mjs
-
       - name: Refresh Korean investor-type net buying (Naver, daily)
         run: |
           set -euo pipefail

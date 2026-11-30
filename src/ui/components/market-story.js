@@ -11,12 +11,13 @@ import { signedFill, signedScale, signedTrack } from './signed-bar.js';
 import { frameHead, frameReading, markFrame } from './section-frame.js';
 import { openRouteSection } from './page-flow.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { el } from './dom.js';
 import { reboundTrackBlock } from './rebound-track.js';
 import { REBOUND_TRACK_WORDS } from '../../domain/market/story/rebound-track.js';
 import { askRow } from './ask-row.js';
-import { foldSummary, markFold } from './indicator-face.js';
+import { foldSummary, keepOpenFolds, markFold } from './indicator-face.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
 import { afterHoursRegularMoves, interpretationStore, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
@@ -186,29 +187,37 @@ export function readMarketOpening(root, interpretation, rerender) {
   return openingMemo.opening;
 }
 
-const SESSION_LINES = Object.freeze(['session', 'catalysts', 'gathered', 'spread', 'split', 'after-hours']);
-/** One face line: the lede, the diagnosis (its state word first) or the small record line. */
-export function openingLine(doc, line) {
+/** One face line: the lede, a labelled line (its label first; with `tag`, a state word as a small tag) or the record line. */
+export function openingLine(doc, line, { tag = false } = {}) {
   const p = el(doc, 'p', null, 'opening-line');
   p.dataset.part = line.id;
-  if (line.label) p.append(el(doc, 'b', line.label, 'opening-line__label'), doc.createTextNode(' — '));
+  if (line.label) p.append(tag ? el(doc, 'span', line.label, 'sx-chip sx-chip--sm') : el(doc, 'b', line.label, 'opening-line__label'), doc.createTextNode(tag ? ' ' : ' — '));
   p.append(doc.createTextNode(line.said.text));
   return p;
 }
 
-const CROSS_LINES = Object.freeze(['cross-head', 'cross']);
+const linesOf = (doc, opening, ids, options) => ids.map((id) => opening.lines.find((line) => line.id === id)).filter(Boolean).map((line) => openingLine(doc, line, options));
+
+/** The rebound tracker's head in a few words ("11/20 저점 뒤 4일째 반등 시도"), for the screens that link to it. */
+const trackHead = (track) => `${track.head.text} ${track.word}`;
+
+/** Where the fall stands, the same on both faces: the lede, the bars, the diagnosis with its state word as a small tag. */
+const fallBlock = (doc, opening) => [...linesOf(doc, opening, ['lede']), fallBars(doc, opening.bars, ['종가 고점 대비 하락', otherCloseLabel(opening.asOf, '기준')].filter(Boolean).join(', ')),
+  ...linesOf(doc, opening, ['diagnosis'], { tag: true })];
+
 /**
- * Whether the other markets confirm the session, between the session lines and the lede: a small head (on a rebound, the
- * rebound's tally word and line), then one compact row per market — its name and state, the figures (12px), the clause.
+ * Whether the other markets confirm the rebound, in 시장 상태's rebound section: the head (the tally word and line), then one
+ * row per market — its name, its mark (확인 / 미확인 / 자료 없음) and its figures from the low to the latest close. Only on a
+ * rebound; what state those markets are in is the axis rows' above.
  */
 export function crossBlock(doc, lines) {
   const rows = lines.filter((line) => line.id === 'cross');
-  if (!rows.length) return [];
+  const head = lines.find((line) => line.id === 'cross-head');
+  if (!rows.length || !head) return [];
   const box = el(doc, 'div', null, 'opening-cross');
   box.dataset.part = 'cross';
-  const head = lines.find((line) => line.id === 'cross-head');
   const title = el(doc, 'p', null, 'opening-cross__head');
-  title.append(el(doc, 'b', head ? head.label : '다른 시장'), ...(head ? [doc.createTextNode(` — ${head.said.text}`)] : []));
+  title.append(el(doc, 'b', head.label), doc.createTextNode(` — ${head.said.text}`));
   const list = el(doc, 'ul', null, 'opening-cross__rows');
   for (const line of rows) {
     const item = el(doc, 'li', null, 'opening-cross__row');
@@ -217,62 +226,75 @@ export function crossBlock(doc, lines) {
     tag.dataset.state = line.state;
     const name = el(doc, 'span', null, 'opening-cross__name');
     name.append(el(doc, 'b', line.name), doc.createTextNode(' '), tag);
-    // The clause reads at the face's size; the figures behind it small, under it.
-    const body = el(doc, 'span', null, 'opening-cross__body');
-    body.append(el(doc, 'span', line.meaning, 'opening-cross__meaning'), el(doc, 'span', line.figures.text, 'opening-cross__figures'));
-    item.append(name, body);
+    item.append(name, el(doc, 'span', line.figures.text, 'opening-cross__figures'));
     list.append(item);
   }
   box.append(title, list);
   return [box];
 }
 
-/** 오늘's other markets: the rows' one synthesis sentence (cross-market.js crossMarketSynthesis) in place of the rows. */
-function crossSummaryLine(doc, summary) {
-  if (!summary?.said?.text) return [];
-  const p = openingLine(doc, { id: 'cross', label: summary.label, said: summary.said });
-  p.className = 'opening-line opening-cross__summary';
-  return [p];
-}
-
 /**
- * The face into `host`: the session lines, the rebound tracker (`track`), the other markets (as rows, or with `summary`
- * as one sentence), the lede, the bars, the diagnosis line, the rebound's paragraph and the small record line.
- * With `tail` (시장 상태, where the verdict follows the diagnosis) the lines after the diagnosis go there instead.
+ * 오늘's face into `host` (HOME_LINES, in order): the session sentence, why it moved (the cause `board`, or without one the
+ * catalysts line), then where the fall stands. Returns whether it painted.
  */
-export function paintOpening(doc, host, opening, tail = null, { track = false, summary = false, history = null } = {}) {
+export function paintHomeFace(doc, host, opening, board = null) {
   if (!host || !opening?.available || !opening.lines?.length) return false;
-  // The latest session leads (its sentence, where it gathered, the after-close reports), the rebound since its low, the
-  // other markets say whether they confirm it; then where the fall stands.
-  const session = opening.lines.filter((line) => SESSION_LINES.includes(line.id));
-  const cross = opening.lines.filter((line) => CROSS_LINES.includes(line.id));
-  const [lede, ...rest] = opening.lines.filter((line) => !session.includes(line) && !cross.includes(line));
-  const after = tail ? rest.filter((line) => line.id !== 'diagnosis') : [];
-  const tracker = track ? reboundTrackBlock(doc, opening.track, { history, asOf: opening.asOf }) : null;
-  const others = summary ? crossSummaryLine(doc, opening.crossSummary) : crossBlock(doc, cross);
-  host.replaceChildren(...session.map((line) => openingLine(doc, line)), ...(tracker ? [tracker] : []), ...others, openingLine(doc, lede), fallBars(doc, opening.bars, `종가 고점 대비 하락, ${shortDate(opening.asOf)} 기준`),
-    ...rest.filter((line) => !after.includes(line)).map((line) => openingLine(doc, line)));
+  host.replaceChildren(...linesOf(doc, opening, ['session']), ...(board ? [board] : linesOf(doc, opening, ['catalysts'])), ...fallBlock(doc, opening));
   host.dataset.asOf = opening.asOf;
   host.hidden = false;
-  if (tail) { tail.replaceChildren(...after.map((line) => openingLine(doc, line))); tail.hidden = false; }
   return true;
 }
 
-/** 오늘: the opening leads the hero. Until the closes load, the shell's #home-hero-first shows the produced record's lines;
+/** 오늘's 이어서 보기 rows (the shell's .next-rows): each owning screen's state in its own already-computed words. */
+function paintHomeNext(doc, opening) {
+  const live = opening?.available ? opening : null;
+  const signal = doc.getElementById('home-next-signal-state');
+  if (signal) signal.textContent = live?.track?.rows?.length ? trackHead(live.track) : '';
+  const top = live?.session?.gathered?.top?.text || '';
+  const themes = doc.getElementById('home-next-themes');
+  if (themes) { themes.hidden = !top; doc.getElementById('home-next-themes-state').textContent = top; }
+}
+
+/** 오늘: the face leads the hero. Until the closes load, the shell's #home-hero-first shows the produced record's lines;
  * a painted #home-hero-desc hides it (v2-today.css). */
 export function renderHomeOpening({ documentRef: doc, root, interpretation, regime }) {
   const host = doc?.getElementById('home-hero-desc');
   if (!host || !regime?.available) return;
   const opening = readMarketOpening(root, interpretation, () => renderHomeOpening({ documentRef: doc, root, interpretation, regime }));
-  // 오늘 says the other markets in one sentence and leaves the rebound tracker to 시장 상태. Under the session line the
-  // cause board stands where the catalysts line does on 시장 상태: the attributed events (a release beside its yields, the
-  // catalysts), then the held and excluded ones; where the move sat is the session read's own lines below.
   const sessionDay = oneSessionDay(root?.[MARKET_DAY.key] || null, root?._aioHistory);
   const board = opening?.available ? causeBoardBlock(doc, causeBoard(sessionDay, opening.asOf, { kinds: CAUSE_EVENT_KINDS })) : null;
-  const face = board && opening ? { ...opening, lines: opening.lines.filter((line) => line.id !== 'catalysts') } : opening;
-  if (!paintOpening(doc, host, face, null, { summary: true })) { host.textContent = regime.heroLine || ''; return; }
-  const sessionLine = board ? host.querySelector(':scope > [data-part="session"]') : null;
-  if (board) (sessionLine ? sessionLine.after(board) : host.prepend(board));
+  if (!paintHomeFace(doc, host, opening, board)) host.textContent = regime.heroLine || '';
+  paintHomeNext(doc, opening);
+}
+
+/**
+ * 시장 상태's face under the verdict and its six-axis reasons (market-regime.js): what would change it — the rebound
+ * tracker, whether the other markets confirm the rebound, where it split, the rebound's paragraph — then where the fall
+ * stands (with the record line and the earnings outlook), and last the session under 직전 세션: its sentence and one row to
+ * 브리핑, which paints the session's own lines (지수 안에서, the after-close reports) and why it moved.
+ * A fold the reader opened (the stage ladder's raw table) stays open across the repaint a late artifact brings.
+ */
+export function paintSignalFace(doc, host, opening, history = null) {
+  if (!host || !opening?.available || !opening.lines?.length) return false;
+  const reopen = keepOpenFolds(host);
+  // The ladder (and its fold) arrives after this paint, so the reopening runs again once it is in.
+  // Each of the three blocks opens with a section heading (h2), so the screen's index follows the reader through them:
+  // the tracker's own head (반등 추적), 하락 위치 and 직전 세션.
+  const tracker = reboundTrackBlock(doc, opening.track, { history, asOf: opening.asOf, onFill: () => reopen(), heading: 'h2' });
+  const rebound = el(doc, 'div', null, 'mk-opening__rebound');
+  rebound.append(...(tracker ? [tracker] : []), ...crossBlock(doc, opening.lines), ...linesOf(doc, opening, ['spread', 'watch']));
+  const recap = el(doc, 'div', null, 'mk-opening__session');
+  const briefing = el(doc, 'button', null, 'next-row');
+  briefing.type = 'button';
+  briefing.dataset.action = 'showPage';
+  briefing.dataset.arg = 'briefing';
+  briefing.append(el(doc, 'b', '브리핑', 'next-row__name'), el(doc, 'span', shortDate(opening.asOf), 'next-row__state'));
+  recap.append(el(doc, 'h2', '직전 세션', 'sx-kicker'), ...linesOf(doc, opening, ['session']), briefing);
+  host.replaceChildren(...(rebound.children.length ? [rebound] : []), el(doc, 'h2', '하락 위치', 'sx-kicker'), ...fallBlock(doc, opening), ...linesOf(doc, opening, ['records', 'earnings']), recap);
+  reopen();
+  host.dataset.asOf = opening.asOf;
+  host.hidden = false;
+  return true;
 }
 
 function openingFolds(doc, opening) {
@@ -293,27 +315,22 @@ function openingFolds(doc, opening) {
 }
 
 /**
- * 시장 상태: the opening under the page head (지금 view), its table and rules folded; 한국 gets the KOSPI line. The face
- * says the rebound (conditions and stance) as on 오늘; `onWatch` hands the rebound to market-regime.js, whose 다음에 확인할
- * 가격 조건 list leads with its rows (with their distances) and whose guide takes its stance.
+ * 시장 상태 (지금 view): the face around the verdict (paintSignalFace), its table and rules folded after it; 한국 gets the
+ * KOSPI line. `onWatch` hands the rebound to market-regime.js, whose 다음에 확인할 가격 조건 list leads with its rows (with
+ * their distances) and whose guide takes its stance.
  */
 export function renderSignalOpening({ documentRef: doc, root, interpretation, onWatch = null }) {
   const host = doc?.getElementById('regime-opening');
   if (!host) return;
   const opening = readMarketOpening(root, interpretation, () => renderSignalOpening({ documentRef: doc, root, interpretation, onWatch }));
   onWatch?.(opening?.available ? opening.rebound || null : null);
-  let tail = doc.getElementById('regime-opening-more');
-  const verdictEnd = doc.getElementById('regime-previous');
-  if (!tail && verdictEnd) { tail = el(doc, 'div', null, 'mk-opening'); tail.id = 'regime-opening-more'; tail.hidden = true; verdictEnd.after(tail); }
-  const painted = paintOpening(doc, host, opening, tail, { track: true, history: interpretation?.inputs?.history || root?._aioHistory || null });
-  if (!painted && tail) tail.hidden = true;
-  host.closest?.('.mk-hero')?.classList.toggle('has-opening', painted);
+  const painted = paintSignalFace(doc, host, opening, interpretation?.inputs?.history || root?._aioHistory || null);
   if (painted) {
     const wasOpen = [...host.parentElement.querySelectorAll(':scope > .mk-opening__more, :scope > .mk-opening__method')].map((fold) => fold.open);
     host.parentElement.querySelectorAll(':scope > .mk-opening__more, :scope > .mk-opening__method').forEach((fold) => fold.remove());
     const folds = openingFolds(doc, opening);
     folds.forEach((fold, i) => { if (wasOpen[i]) fold.open = true; });
-    (tail || host).after(...folds);
+    host.after(...folds);
   }
   const board = doc.getElementById('regime-board-kr');
   if (board && opening?.korea?.text) {
@@ -339,7 +356,7 @@ export function renderReboundLink({ documentRef: doc, root, host }) {
   link.dataset.arg = 'signal';
   const line = el(doc, 'p', null, 'charts-rebound__line');
   line.dataset.state = track.state;
-  line.append(el(doc, 'b', REBOUND_TRACK_WORDS.title), doc.createTextNode(` — ${track.head.text} ${track.word} `), link);
+  line.append(el(doc, 'b', REBOUND_TRACK_WORDS.title), doc.createTextNode(` — ${trackHead(track)} `), link);
   host.replaceChildren(line);
 }
 

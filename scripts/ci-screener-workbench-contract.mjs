@@ -334,10 +334,8 @@ async function run() {
   // A modelled cost scenario is a measured fact of the backtest, not a blocker to pin; the universe and live-parity blockers are.
   assert(model.status === 'BLOCKED' && model.pointInTimeUniverse === false && model.liveBacktestParity === false, 'G-SCR-09: model validation remains explicitly blocked');
   assert(validationGate.status === 'BLOCKED' && validationGate.pointInTimeUniverse === false, 'G-SCR-09: persistent validation gate is fail-closed');
-  const contextCatalog = JSON.parse(fs.readFileSync(path.join(root, '_context/CONTEXT-CATALOG.json'), 'utf8'));
   const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const provider = fs.readFileSync(path.join(root, 'src/data/providers/screener.js'), 'utf8');
-  assert(contextCatalog.documents?.some((doc) => doc.path === '_context/SCREENER-OPEN-SOURCE-BENCHMARK-AND-REBUILD-HANDOFF-2026-08-12.md' && ['targeted', 'explicit-only'].includes(doc.readPolicy)), 'G-SCR-DOCS: handoff remains catalogued (v59.59: explicit-only once superseded by the 09-27 audit)');
   assert(page.includes('scr-definition-editor') && page.includes('scr-readiness-preview') && page.includes('scr-run-history') && page.includes('scr-outcome-lab'), 'G-SCR-UI: workbench adapter controls are present');
   const screenerUi = readScreenerPageSource();
   const screenerOrchestrator = fs.readFileSync(path.join(root, 'src/data/orchestrators/screener.js'), 'utf8');

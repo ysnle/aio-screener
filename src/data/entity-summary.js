@@ -3,6 +3,7 @@ import { canonicalEpochMs } from '../domain/technical/chart-contract.js';
 import { finiteNumber as finite } from '../domain/shared/number.js';
 import { requestDailyChartPayload } from './daily-chart-bars.js';
 import { verifyKrQuoteOn } from './quote-basis.js';
+import { writeEntityQuote } from './price-store.js';
 
 const positive = value => finite(value) > 0 ? value : null;
 const caches = new WeakMap();
@@ -81,13 +82,7 @@ export function createSummaryHydrator({ root = globalThis, now = () => Date.now(
           changeBasis: check.basis, changeBasisDate: check.basisDate, changeCheck: check.status,
           providerPreviousClose: providerPrev, providerPct };
       }
-      root._liveData ||= {};
-      const existing = root._liveData[data.symbol];
-      const oldAt = canonicalEpochMs(existing?.quoteEnvelope?.observedAt ?? existing?.observedAt);
-      const nextAt = canonicalEpochMs(data.quote.observedAt);
-      if (!existing || positive(existing.price) == null || oldAt == null || nextAt >= oldAt) {
-        root._liveData[data.symbol] = { ...existing, ...data.quote, quoteEnvelope: { ...data.quote } };
-      }
+      writeEntityQuote(root, data.symbol, data.quote);
     }
     onReady(data);
   };

@@ -6,9 +6,9 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 # 결함 사후 분석 원장 (P 항목)
 
-새 항목은 `node scripts/record-fix.mjs`가 첫 `## P` 헤딩 바로 위에 넣는다(최신이 위). 손으로 쓰지 않는다(R3·C1). 전체를 읽지 말고 P 번호·파일명·원칙 id로 검색한다. 규칙과 원칙은 `RULES.md`의 C1~C18 색인, 반복 결함을 게이트로 올리는 절차는 `WORKFLOW-GOVERNANCE.md`의 Postmortem-To-Gate Rule이 정본이다. 결함이 아닌 기능·정리는 P를 받지 않는다(change-only).
+새 항목은 `node scripts/record-fix.mjs`가 첫 `## P` 헤딩 바로 위에 넣는다(최신이 위). 손으로 쓰지 않는다(R3·C1). 전체를 읽지 말고 P 번호·파일명·원칙 id로 검색한다. 규칙과 원칙은 `RULES.md`의 C1~C18 색인, 반복 결함을 게이트로 올리는 절차는 `AGENTS.md`의 마감 절이 정본이다. 결함이 아닌 기능·정리는 P를 받지 않는다(change-only).
 
-이 원장은 다음 작업을 바꾸는 것만 남긴다(소유자 2026-11-19): 반복 결함 클래스 표, 최근 두 릴리스(v60.30·v60.31)의 전문, 그 이전 항목마다 한 줄 `## P<번호> - <릴리스> - <제목> · 원칙 <R/C id> · 교훈 <어긴 규칙> · 검사 <막는 게이트> · 파일 <경로>`. 증상·원인·수정·검증 전문은 git 히스토리에 있다: `git show d0bbbcae3:_context/BUG-POSTMORTEM.md`(P703 이하는 그보다 앞선 2026-07-18 이전 리비전). 결번 또는 비결함 번호: P617~P619, P650, P670, P710, P723, P725(v53.7 기능 작업).
+이 원장은 다음 작업을 바꾸는 것만 남긴다(소유자 2026-11-19): 반복 결함 클래스 표, v60.30 이후 항목의 전문(record-fix가 새 항목을 전문으로 넣는다), v60.30 이전 항목마다 한 줄 `## P<번호> - <릴리스> - <제목> · 원칙 <R/C id> · 교훈 <어긴 규칙> · 검사 <막는 게이트> · 파일 <경로>`. 증상·원인·수정·검증 전문은 git 히스토리에 있다: `git show d0bbbcae3:_context/BUG-POSTMORTEM.md`(P703 이하는 그보다 앞선 2026-07-18 이전 리비전). 결번 또는 비결함 번호: P617~P619, P650, P670, P710, P723, P725(v53.7 기능 작업).
 
 ## 반복 결함 클래스 — 원칙별 집계
 
@@ -59,6 +59,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2788 - v60.75 - 교차 확인 가격에 전일 종가가 들어갔다 (2026-11-30)
+
+- symptom/reproduction: 야후 응답에 현재가가 없을 때 전일 종가가 교차 확인용 '현재가'로 쓰여, 어긋난 시세가 확인된 것처럼 통과할 수 있었다.
+- root_cause: _yahooCross가 regularMarketPrice가 없으면 chartPreviousClose로 대체했다.
+- fix: 교차 가격은 regularMarketPrice만 쓴다. 없으면 교차 확인 없음으로 둔다(src/data/quality/quote-cross-source.js).
+- violated_rule: C 원칙: 없는 값은 비워 두고 다른 값으로 채우지 않는다
+- prevention: 시세 공급자 특성화 fixture에 현재가 없는 교차 응답 사례를 두었다.
+- verification/residual: node scripts/ci-pipeline-semantics-check.mjs
+- files: src/data/quality/quote-cross-source.js, scripts/fixtures/quote-providers/expected.json
+
+## P2787 - v60.75 - 한국 종목 시세의 출처 순위가 지수 기호에만 적용됐다 (2026-11-30)
+
+- symptom/reproduction: 관측 시각이 같거나 없는 한국 종목(.KS/.KQ)에서 네이버 값 대신 야후 값이 화면에 남을 수 있었다.
+- root_cause: atomicSourceRank의 한국 판별식이 지수 기호(^KS11 등)만 잡아 종목 기호는 미국 순위(야후 우선)를 탔다.
+- fix: 판별식을 /\.K[SQ]$/i 로 넓혀 한국 종목도 네이버를 야후보다 앞에 둔다(src/data/quality/atomic-quote.js).
+- violated_rule: C 원칙: 같은 지표는 한 출처 규칙으로 정한다
+- prevention: 시세 공급자 특성화 fixture에 한국 종목 동시각 사례를 두었다.
+- verification/residual: node scripts/ci-pipeline-semantics-check.mjs
+- files: src/data/quality/atomic-quote.js, scripts/fixtures/quote-providers/expected.json
 
 ## P2786 - v60.74 - 생산자가 js 표를 정규식으로 읽어 이름 6개가 잘리고 한국어 이름 3개가 앱과 달랐다 (2026-11-30)
 

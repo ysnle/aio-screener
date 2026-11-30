@@ -23,7 +23,7 @@
 #page-ticker .entity-summary-price-basis { font-size: 12px; color: var(--color-text-secondary); max-width: none; }
 #page-ticker #ticker-back-btn-main { height: 28px; min-height: 28px; padding: 0 12px !important; font-size: 12px; font-weight: 500; }
 
-/* Search: one soft row; with a symbol open it steps back (no section label). */
+/* Search: one soft row, shown while no company is open. */
 #page-ticker .v2-stock-search {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; padding: 10px;
   background: var(--color-background-card); border-radius: var(--radius-container); box-shadow:none;
@@ -36,14 +36,14 @@
 #page-ticker .ticker-start-group { display: flex; flex-direction: column; gap: 6px; }
 #page-ticker .ticker-start-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 #page-ticker .ticker-start .sh-wrap-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-#page-ticker:not(.is-empty) .ticker-start { display: none; }
 #page-ticker .v2-stock-search .q-chip {
   height: 28px; padding: 0 12px; border: 0; border-radius: var(--radius-full); background: var(--sx-ink-a06);
   color: var(--color-text-primary); font-size: 12px;
 }
 @media (hover: hover) { #page-ticker .v2-stock-search .q-chip:hover { background: var(--sx-ink-a08) !important; } }
-#page-ticker:not(.is-empty) .aio-section:has(> .v2-stock-search) > .aio-section-hd,
-#page-ticker:not(.is-empty) .v2-stock-search > .sh-wrap-row { display: none; }
+/* With a company open the top bar search and the hub's 다른 종목 pick another, so the page's own box leaves and the name
+   and price are the first thing under the tabs. */
+#page-ticker:not(.is-empty) .aio-section:has(> .v2-stock-search) { display: none; }
 
 /* The reading line of 재무 공시's hero, and the DCF · DuPont pair. (The company overview itself: company-overview.css.) */
 .page .v2-stock-lede { margin: 0; max-width: 46em; font-size: 18px; font-weight: 600; line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
@@ -69,7 +69,10 @@
   display: flex; flex-direction: column; gap: 14px;
   background: transparent !important; border-radius: 0 !important; padding: 0;
 }
-#stock-chart-section #stock-chart-evidence > .empty-state { grid-column: 1 / -1; }
+#stock-chart-section #stock-chart-evidence:empty { display: none; }
+/* The reading leads the slot: under the symbol header, above the bar periods and the chart. */
+#stock-chart-section .stock-chart-reading { margin: 0 0 14px; padding: 20px 22px; border-radius: var(--radius-container); background: var(--color-background-card); }
+#stock-chart-section .stock-chart-reading .chart-read { display: flex; flex-direction: column; gap: 6px; }
 /* The analysis face (owner 2026-11-19): reading cards and the folds span the row; the sections pair up beside each other. */
 #stock-chart-section .chart-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 #stock-chart-section .chart-sections > :is(.v2-chart-reads, details) { grid-column: 1 / -1; }
@@ -132,7 +135,8 @@
 #page-fundamental .fiscal-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 #page-fundamental .fiscal-section + .fiscal-section { margin-top: 14px; }
 #page-fundamental .fiscal-section__title { margin: 0 2px; font-size: 17px; font-weight: 600; color: var(--color-text-primary); }
-#page-fundamental .fiscal-section__sub { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+#page-fundamental :is(.fiscal-group, .fiscal-peers) { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#page-fundamental .fiscal-group + .fiscal-group { margin-top: 14px; }
 #page-fundamental [data-entity-section="sec"] #fund-native-sec-report { margin-top: 0; }
 .v2-fiscal-wc { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .v2-fiscal-wc__bars { display: flex; align-items: flex-end; gap: 10px; height: 96px; padding: 4px 2px 0; }
@@ -370,6 +374,7 @@
   #page-ticker .v2-stock-search .q-chip { flex: 0 0 auto; min-height: 36px; }
   #stock-chart-section .stock-chart-canvas { height: 300px; }
   #stock-chart-section .stock-chart-layout > div:first-child { padding: 14px 12px 10px; }
+  #stock-chart-section .stock-chart-reading { padding: 16px 14px; }
   /* Run-5 (phone #14): a hidden-scrollbar strip cut '월' at the edge with no sign of more; eight periods fit as 4 x 2. */
   #stock-chart-section .stock-chart-intervals.sx-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 100%; }
   #stock-chart-section .stock-chart-intervals.sx-seg > button { min-width: 0; padding: 0 4px !important; }

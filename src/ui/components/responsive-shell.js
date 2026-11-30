@@ -140,7 +140,8 @@ export function installResponsiveShell(root, doc) {
     const node = doc.getElementById('ai-panel-route');
     const state = root._aioLastClaudeRouteState;
     if (!node || !state) return;
-    node.textContent = state.ok ? '답변 가능' : '지금은 답변할 수 없음, 질문은 보관됩니다';
+    // A working route says nothing (the empty line hides); only a down route speaks.
+    node.textContent = state.ok ? '' : '지금은 답변할 수 없음, 질문은 보관됩니다';
     node.dataset.state = state.ok ? 'ok' : 'down';
   };
   const onAi = () => {

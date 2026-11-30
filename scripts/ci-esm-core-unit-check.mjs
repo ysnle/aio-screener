@@ -5763,7 +5763,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   const listeners = {};
   const page = { _liveData: {}, applyLiveQuotes: (quotes) => applied.push(...quotes), addEventListener: (type, fn) => { listeners[type] = fn; },
     _aioQuotePending: { '^VIX': { quote: vixQuote(28.44, 8.58), revision: null } } };
-  const basis = installQuoteBasis(page, { now: () => usNow });
+  const basis = installQuoteBasis(page, { now: () => usNow, applyQuotes: page.applyLiveQuotes });
   if (applied.length !== 1 || applied[0].symbol !== '^VIX') fail('A1 a batch parked before install must be applied once the basis owner installs');
   const before = basis.batch([vixQuote(28.44, 8.58)], 'r1')(vixQuote(28.44, 8.58), 30.88, 8.58, null);
   if (before.pct !== 8.58 || !page._aioQuotePending['^VIX']) fail(`A1 with no history the provider pair stays and the quote waits for the history: ${JSON.stringify(before)}`);
@@ -5782,7 +5782,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   park([late]);
   const orderRuns = [];
   order.applyLiveQuotes = (quotes) => orderRuns.push(quotes);
-  installQuoteBasis(order, { now: () => usNow });
+  installQuoteBasis(order, { now: () => usNow, applyQuotes: order.applyLiveQuotes });
   if (orderRuns.length !== 1 || orderRuns[0].map((q) => q.symbol).join() !== '^VIX,^GSPC' || orderRuns[0][0] !== late) fail(`A1 parked batches must be applied once in arrival order: ${JSON.stringify(orderRuns)}`);
   // The lazy load fails: parked quotes are applied on the provider's pair; the next batch retries and the one after is verified.
   const { loadQuoteBasis } = await load('src/app/bootstrap.js');
@@ -5791,7 +5791,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   offline.applyLiveQuotes = (quotes) => offlineRuns.push(quotes);
   let loads = 0;
   const quoteBasisModule = await load('src/data/quote-basis.js');
-  await loadQuoteBasis(offline, () => usNow, () => (++loads === 1 ? Promise.reject(new Error('offline')) : Promise.resolve(quoteBasisModule)));
+  await loadQuoteBasis(offline, () => usNow, () => (++loads === 1 ? Promise.reject(new Error('offline')) : Promise.resolve(quoteBasisModule)), offline.applyLiveQuotes);
   if (offlineRuns.length !== 1 || offlineRuns[0][0].symbol !== '^VIX') fail('A1 a failed basis load must still apply the parked quotes');
   const plain = offline.AIO.quoteBasis.batch([vixQuote(28.44, 8.58)], 'o1')(vixQuote(28.44, 8.58), 30.88, 8.58, null);
   if (plain.pct !== 8.58 || plain.quote.regularMarketPreviousClose !== 28.44) fail(`A1 without the basis owner a quote keeps the provider pair: ${JSON.stringify(plain)}`);
@@ -6135,10 +6135,10 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   ];
   const failedP1317 = p1317Checks.filter(([, ok]) => !ok).map(([name]) => name);
   if (failedP1317.length) fail(`P1317~P1320 checks failed: ${failedP1317.join(' | ')}`);
-  const p1317Core = readFileSync(path.join(root, 'js/aio-core.js'), 'utf8');
+  // That showTicker normalizes through _aioNormalizeTickerInput and names through _aioTickerDisplayName is recorded
+  // behaviour in scripts/unit-cases/navigation.mjs (ticker-unlisted, ticker-refused).
   const p1317Boot = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'src/app/bootstrap.js'), 'utf8');
-  if (!/window\._aioNormalizeTickerInput\(tkr\)/.test(p1317Core) || !/window\._aioTickerDisplayName\(tkr\)/.test(p1317Core)
-    || !/requestSelectedTickerQuote/.test(p1317Boot) || !/installTermTooltips\(documentRef/.test(p1317Boot)) {
+  if (!/requestSelectedTickerQuote/.test(p1317Boot) || !/installTermTooltips\(documentRef/.test(p1317Boot)) {
     fail('P1317/P1320 showTicker must normalize through the native module, request a missing quote, and install term tooltips');
   }
 }
@@ -8391,14 +8391,6 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const imported = parsePortfolioBackup(JSON.stringify([{ ticker: 'aapl', qty: 1, cost: 150, costCurrency: '<img src=x onerror=alert(1)>' }, { ticker: 'msft', qty: -5, cost: 10 }, { ticker: 'nvda', qty: 2, cost: -1 }, { ticker: 'tsla', qty: '', cost: 1 }, { ticker: '005930.KS', qty: 3, cost: 70000, costCurrency: 'krw' }]), {});
   const rows = imported.contents?.positions || [];
   if (rows.map((p) => p.ticker).join() !== 'AAPL,005930.KS' || 'costCurrency' in rows[0] || rows[1].costCurrency !== 'KRW') fail(`v58.82 backup import keeps only qty>0, cost>=0 and a 3-letter currency: ${JSON.stringify(rows)}`);
-
-  const { mergeWithPrevious } = await import(new URL('./fetch-dart-fundamentals.mjs', import.meta.url));
-  const previous = { generatedAt: '2026-10-19T00:00:00Z', count: 4, companies: { 'A.KS': { fiscalYear: 2025 }, 'B.KS': { fiscalYear: 2025 }, 'C.KS': { fiscalYear: 2025 }, 'D.KS': { fiscalYear: 2025 } } };
-  const quota = mergeWithPrevious({ 'A.KS': { fiscalYear: 2025 } }, [{ sym: 'B.KS', reason: 'DART status 020' }, { sym: 'C.KS', reason: 'stopped: DART status 020' }, { sym: 'D.KS', reason: 'no-annual-report' }], previous);
-  const empty = mergeWithPrevious({}, [{ sym: 'A.KS', reason: 'no-annual-report' }, { sym: 'B.KS', reason: 'no-annual-report' }, { sym: 'C.KS', reason: 'no-annual-report' }], previous);
-  const allCarried = mergeWithPrevious({}, [{ sym: 'A.KS', reason: 'DART status 020' }, { sym: 'B.KS', reason: 'HTTP 500' }], previous);
-  if (allCarried.publish) fail('v58.82 a DART run that read nothing new keeps the previous file (its generatedAt)');
-  if (quota.count !== 3 || quota.companies['B.KS'].carriedFrom !== previous.generatedAt || 'D.KS' in quota.companies || !quota.publish || empty.publish) fail(`v58.82 DART carries transient failures forward and never publishes a collapsed artifact: ${JSON.stringify({ quota, empty })}`);
 
   const { sentimentFieldDefinitions, sentimentMaxAgeMs } = await load('src/data/normalize/sentiment.js');
   const { classifyFreshness } = await load('src/data/quality/freshness.js');

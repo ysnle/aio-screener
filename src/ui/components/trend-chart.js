@@ -14,6 +14,7 @@ const DEFAULT_H = 210;
 const PAD = { top: 14, right: 16, bottom: 30, left: 48 };
 // The widest month label ("26년 1월" at 13px) is about 44 units; neighbours closer than this overlap.
 const MIN_MONTH_LABEL_SPACING = 42;
+const GUIDE_TAG_GAP = 13; // the vertical room one guide tag needs beside another
 const MONTH_MS = 30.4 * 86400000;
 
 function svgEl(doc, tag, attrs = {}) {
@@ -216,6 +217,21 @@ export function createTrendChart(doc, options = {}) {
     const tag = svgEl(doc, 'text', { x: tagX.toFixed(1), y: tagY.toFixed(1), 'text-anchor': 'middle', class: 'trend-chart-ref-label' });
     tag.textContent = guide.label || '';
     svg.append(tag);
+  }
+  // The long guide names itself at its right
+  // end, on the side away from the last price, moved off the short guide's tag when the two would touch.
+  if (longPoints.length > 1 && longGuide?.label) {
+    const end = longPoints[longPoints.length - 1];
+    const ly = y(end.value);
+    const lastPrice = points.length ? y(points[points.length - 1].value) : ly;
+    let baseline = lastPrice < ly ? ly + GUIDE_TAG_GAP : ly - 5;
+    const shortTag = svg.querySelector?.('.trend-chart-ref-label:last-of-type');
+    const shortY = shortTag ? Number(shortTag.getAttribute('y')) : NaN;
+    if (Number.isFinite(shortY) && Math.abs(shortY - baseline) < GUIDE_TAG_GAP) baseline = baseline > shortY ? shortY + GUIDE_TAG_GAP : shortY - GUIDE_TAG_GAP;
+    baseline = Math.min(H - PAD.bottom, Math.max(PAD.top + 12, baseline));
+    const longTag = svgEl(doc, 'text', { x: (W - PAD.right).toFixed(1), y: baseline.toFixed(1), 'text-anchor': 'end', class: 'trend-chart-ref-label is-long' });
+    longTag.textContent = longGuide.label;
+    svg.append(longTag);
   }
   const line = points.map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)},${y(point.value).toFixed(1)}`).join(' ');
   svg.append(svgEl(doc, 'path', { d: line, class: 'trend-chart-line' }));

@@ -84,10 +84,27 @@ class Element {
 function descendants(node) { return node.children.flatMap(child => [child, ...descendants(child)]); }
 const page = new Element('main'); page.className = 'page active';
 const ids = new Map([['page-signal', page]]);
-for (const id of ['regime-basis', 'regime-overall', 'regime-counts', 'regime-counter', 'regime-conflicts', 'regime-board', 'regime-history', 'regime-history-host', 'regime-board-kr', 'regime-next']) { const element = new Element('div'); ids.set(id, element); page.append(element); }
+for (const id of ['regime-basis', 'regime-overall', 'regime-counts', 'regime-conflicts', 'regime-board', 'regime-history', 'regime-history-host', 'regime-board-kr', 'regime-next']) { const element = new Element('div'); ids.set(id, element); page.append(element); }
 const doc = { createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag), createTextNode: text => { const node = new Element('#text'); node.textContent = text; return node; }, getElementById: id => ids.get(id) || null };
 const root = { _aioHistory: input.history, _aioMacroHistory: macroHistory, DATA_SNAPSHOT: { hySpread: 300, _hySpreadDelta5Bp: -10, pcr: .9, realYield10: 1.8,
   _fieldTs: { hySpread: asOf, pcr: asOf, macro_realYield10: asOf, macro_breakeven10: asOf } } };
+{
+  // The tally order on a mix of states whose axis order is not already sorted (trend 양호 ahead of volatility 부담 ahead of
+  // credit 양호), so a board drawn in axis order fails.
+  const rank = { favorable: 0, neutral: 1, burden: 2 };
+  const mixedHistory = history.map((row) => ({ ...row, vix: 30, vix3m: 25 }));
+  const mixed = buildMarketRegime({ ...input, history: mixedHistory });
+  const natural = mixed.axes.filter((row) => row.id !== 'korea').map((row) => rank[row.state] ?? 3);
+  assert.ok(new Set(natural).size >= 2 && natural.join() !== [...natural].sort((a, b) => a - b).join(), `v60.76 the tally-order fixture mixes states out of axis order (${natural})`);
+  // A page of its own, so the page the checks below read is drawn once.
+  const own = new Map([['page-signal', new Element('main')]]);
+  for (const id of ['regime-basis', 'regime-overall', 'regime-board']) { const element = new Element('div'); own.set(id, element); own.get('page-signal').append(element); }
+  renderRegimePage({ documentRef: { ...doc, getElementById: (id) => own.get(id) || null }, root: { ...root, _aioHistory: mixedHistory } });
+  const order = own.get('regime-board').children.map((card) => rank[card.dataset.state] ?? 3);
+  assert.equal(order.length, 6, 'v60.76 tally order');
+  assert.deepEqual(order, [...natural].sort((a, b) => a - b), 'v60.75 faces: the six reasons under the verdict follow the tally (양호, 중립, 부담, 확인 불가)');
+  assert.ok(own.get('regime-basis').hidden && !own.get('regime-basis').textContent, 'v60.76 no "M/D 미국 종가 기준" subtitle once the closes are read (the top bar carries the date)');
+}
 renderRegimePage({ documentRef: doc, root });
 assert.equal(ids.get('regime-board').children.length, 6, 'P1628 US regime board must preserve six distinct axis cards');
 // v60.31 (안 A): the rows are never folded — no <details> in a row, at most two lines under each value — and every populated

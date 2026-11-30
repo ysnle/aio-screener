@@ -83,7 +83,8 @@ export function renderTickerContext(doc, host, { root, store, symbol, name = '',
   const canOpen = typeof (themeMarketOf(sym) === 'KR' ? root?.openKrThemeDetail : root?.showThemeDetail) === 'function';
   if (themes.length && canOpen) {
     const line = el(doc, 'p', null, 'ticker-context__themes');
-    line.append(el(doc, 'span', '속한 테마', 'ticker-context__label'));
+    line.setAttribute('aria-label', '속한 테마'); // the theme buttons name themselves; the group name stays for screen readers
+    line.setAttribute('role', 'group');
     for (const theme of themes) {
       const go = el(doc, 'button', theme.label, 'flow-next-link ticker-context__theme');
       go.type = 'button';

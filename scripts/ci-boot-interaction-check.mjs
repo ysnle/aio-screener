@@ -61,7 +61,7 @@ async function verifyOnDemandChartLibrary(browserInstance) {
       }
       return route.abort();
     });
-    // The fixture body is not the pinned file, so the SRI check is dropped (the real hash is pinned by ci-runtime-contract-check).
+    // The fixture body is not the pinned file, so the SRI check is dropped (the real hash is pinned by scripts/unit-cases/runtime-modules.mjs).
     await fixture.setContent(`<script>// Chart library loads on demand (P1756)${coordinator.replace(/, integrity: '[^']*'/, '').replace(/script\.integrity = LWC_SOURCE\.integrity; /, '')}</script>`, { waitUntil: 'domcontentloaded' });
     await fixture.waitForTimeout(300);
     const bootRequests = lwcRequests + chartJsRequests;
@@ -123,6 +123,48 @@ async function verifyScenarioView(page) {
   const branchOpened = Boolean(opened.pick) && opened.pick === opened.card && opened.name === branchName;
   const crossRoute = await view();
   return { passed: back === 'now' && direct === 'story' && crossRoute === 'story' && unvisited && !macroOwnsMap && branchOpened, back, direct, crossRoute, unvisited, macroOwnsMap, branchName, opened };
+}
+
+// On a slow line the module boot set arrives tens of seconds after the classic scripts. A tap in that window must
+// already work: the bootstrap module (and so DOMContentLoaded) is held back here while a sidebar menu tap and the
+// theme toggle run. A menu tap the shell only holds writes the address but leaves the landing screen in place.
+async function verifyTapsBeforeModuleBoot(browserInstance) {
+  const fixture = await browserInstance.newPage({ viewport: DESKTOP_PRIMARY_VIEWPORT });
+  let release;
+  const held = new Promise((resolveHeld) => { release = resolveHeld; });
+  let stalledRequests = 0;
+  try {
+    await fixture.addInitScript(() => {
+      window.__aioUserBoot = true;
+      document.addEventListener('DOMContentLoaded', () => { window.__aioDomReady = true; }, { once: true });
+    });
+    await fixture.route('**/*', async (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(`http://127.0.0.1:${port}/`)) return route.abort();
+      if (pathOf(url).split('?')[0] === 'src/app/bootstrap.js') {
+        stalledRequests++;
+        await held;
+      }
+      return route.continue().catch(() => {});
+    });
+    await fixture.goto(`${baseUrl}#home`, { waitUntil: 'commit', timeout: 30000 });
+    await fixture.waitForFunction(() => typeof window.showPage === 'function' && typeof window.toggleTheme === 'function' && document.querySelector('.page.active'), null, { timeout: 20000 });
+    const dispatchInstalled = await fixture.waitForFunction(() => window._aioCoreDispatch === true, null, { timeout: 5000 }).then(() => true, () => false);
+    const before = await fixture.evaluate(() => ({ page: document.querySelector('.page.active')?.id || '', dark: document.body.classList.contains('dark-theme') }));
+    const menu = fixture.locator('.nav-item[data-action="showPage"][data-arg="signal"]').first();
+    await menu.click({ timeout: 5000 });
+    const switched = await fixture.waitForFunction(() => document.querySelector('.page.active')?.id === 'page-signal', null, { timeout: 5000 }).then(() => true, () => false);
+    await fixture.locator('#sidebar-theme-btn').click({ timeout: 5000 });
+    const after = await fixture.evaluate(() => ({ page: document.querySelector('.page.active')?.id || '', hash: location.hash, dark: document.body.classList.contains('dark-theme'), domReady: window.__aioDomReady === true }));
+    const themeToggled = after.dark !== before.dark;
+    return {
+      passed: stalledRequests > 0 && !after.domReady && dispatchInstalled && switched && themeToggled,
+      stalledRequests, moduleBootHeld: !after.domReady, dispatchInstalled, landing: before.page, afterMenuTap: after.page, hash: after.hash, themeToggled
+    };
+  } finally {
+    release();
+    await fixture.close();
+  }
 }
 
 // Shared lifecycle — resolves only on the server ready line; the server is closed even if launch throws.
@@ -263,6 +305,7 @@ try {
   result.bootObservationWindowMs = BOOT_OBSERVATION_WINDOW_MS;
   result.onDemandChartLibrary = await verifyOnDemandChartLibrary(browser);
   result.scenarioView = await verifyScenarioView(page).catch((error) => ({ passed: false, reason: error.message }));
+  result.tapsBeforeModuleBoot = await verifyTapsBeforeModuleBoot(browser).catch((error) => ({ passed: false, reason: error.message }));
   const failures = [];
   if (result.fcpMs == null || result.fcpMs > 2500) failures.push(`FCP ${result.fcpMs}ms > 2500ms`);
   if (result.routeMs > 2000) failures.push(`initial route ${result.routeMs}ms > 2000ms`);
@@ -271,6 +314,7 @@ try {
   if (!result.scenarioDepthDeferred || !result.scenarioView.passed) failures.push(`scenario view deferred mount or navigation failed (${JSON.stringify(result.scenarioView)})`);
   if (!result.scenarioStateLoaded) failures.push('v60.24 scenario-state.json was not loaded on the default 시장 신호 view (the story view defers DOM only)');
   if (result.bootStatusPresent) failures.push('boot status did not hard-release');
+  if (!result.tapsBeforeModuleBoot.passed) failures.push(`v60.75 with the bootstrap module held back, a sidebar menu tap did not switch the screen or the theme toggle did not work (the markup dispatcher must install before the module boot set): ${JSON.stringify(result.tapsBeforeModuleBoot)}`);
   if (!measureSource) {
     // The AI panel script and reference corpus wait for an AI control; hovering it starts both.
     if (result.aiPanelRequestsBeforeUse.length) failures.push(`AI panel files fetched before any AI control was reached: ${result.aiPanelRequestsBeforeUse.join(', ')}`);

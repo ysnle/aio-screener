@@ -80,7 +80,7 @@ export function normalizeAtomicQuote(input, now) {
 
 export function atomicSourceRank(symbol, source) {
   var s = String(source || '').toLowerCase();
-  var kr = symbol === '^KS11' || symbol === '^KQ11' || /\.k[sq]$/.test(symbol);
+  var kr = symbol === '^KS11' || symbol === '^KQ11' || /\.K[SQ]$/i.test(symbol);
   if (kr) {
     if (s === 'live:naver') return 100;
     if (s.indexOf('live:naver-') === 0) return 90;

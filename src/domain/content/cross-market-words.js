@@ -41,9 +41,6 @@ export const CROSS_MARKET_MEANING = Object.freeze({
   })
 });
 
-/** The rates row's second line: where the 2-year prices the policy path, labelled with its lean word. */
-export const CROSS_MARKET_PATH_LABEL = '금리 경로';
-
 /** Where the 2-year prices the policy path against the target midpoint (the policy axis's line), as a tag. */
 export const POLICY_LEAN_WORDS = Object.freeze({ hike: '인상 반영', hold: '동결 부근', cut: '인하 반영' });
 
@@ -68,6 +65,3 @@ export const POLICY_PATH_MEANING = Object.freeze({
     up: '인하 기대가 줄어드는 중이라, 물가가 뜨거우면 할인율 부담이 돌아옴'
   })
 });
-
-/** The rebound's check mark beside a row (rebound-quality.js), named by the low it counts from. */
-export const CROSS_MARKET_SINCE_LOW = '저점 뒤';

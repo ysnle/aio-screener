@@ -7,15 +7,6 @@ import { runSections } from './lib/gate-sections.mjs';
 const root = process.cwd();
 const strict = process.argv.includes('--strict');
 
-const sourceDocs = [
-  '_context/AI-ERA-INDUSTRY-ATLAS-RESEARCH-SPEC-2026-08-01.md',
-  '_context/AI-ERA-DEEP-TAXONOMY-PLAYER-PRODUCT-SPEC-2026-08-01.md',
-  '_context/MARKET-PRINCIPLES-PAGE-DESIGN-HANDOFF-2026-08-01.md',
-  '_context/AI-ERA-FOUNDATIONS-CURRICULUM-2026-08-01.md',
-  '_context/MARKET-PRINCIPLES-KNOWLEDGE-GRAPH-UX-SPEC-2026-08-01.md',
-  '_context/MASTERS-PORTFOLIO-13F-PAGE-DESIGN-HANDOFF-2026-08-01.md'
-];
-
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 const json = (relativePath) => JSON.parse(read(relativePath));
 const count = (text, pattern) => text.match(pattern)?.length || 0;
@@ -100,10 +91,9 @@ function mastersCountSelfTest() {
   ];
 }
 
-// The code-owned counts (documents, atlas, principles) are a code section; the published Telegram digest and 13F
+// The code-owned counts (atlas, principles) are a code section; the published Telegram digest and 13F
 // artifacts are a data section that also runs in a data run.
 const codeChecks = () => [
-  ...sourceDocs.map((file) => ({ check: `source exists: ${file}`, pass: fs.existsSync(path.join(root, file)) })),
   { check: 'atlas taxonomy node count is 95', pass: atlasIndex.taxonomyNodes === 95 },
   { check: 'atlas foundation module count is 48', pass: atlasIndex.foundationModules === 48 && foundations.moduleIndex.length === 48 },
   { check: 'atlas authored foundation lessons are 48 and source-linked', pass: atlasIndex.foundationLessonArtifact === 'public-data/atlas/foundation-lessons.json' && atlasIndex.authoredFoundationLessons === 48 && foundationLessons.lessons.length === 48 && Object.keys(foundationLessons.sourceCoverage || {}).length === 18 && foundationLessons.sourceCatalog?.length === 22 && foundationLessons.lessons.every((lesson) => [...new Set([...(lesson.sourceIds || []), ...(foundationLessons.sourceCoverage?.[lesson.id] || [])])].length > 0) && foundationLessons.shortFormStatus === 'AUTHORED_REFERENCE_CONNECTED' && [SOURCE_PRESERVED_STATUS, SEMANTIC_REFERENCE_STATUS].includes(foundationLessons.longFormStatus) && authoringContracts.atlas.mode === foundationLessons.longFormStatus },

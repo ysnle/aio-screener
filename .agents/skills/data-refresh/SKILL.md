@@ -39,4 +39,4 @@ Read only what the current task needs; this is not an all-files reading checklis
 | DR3 | Are producer, artifact, consumer, and gate synchronized? |
 | DR4 | Are stale live-source failures visibly marked rather than hidden? |
 | DR5 | Did R1 7-surface sync run when versioned files changed? |
-| DR6 | Did the matching command wrapper remain synced? |
+| DR6 | Is the `.agents` mirror still synced (`sync-agent-skills --check`)? |
