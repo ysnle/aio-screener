@@ -7477,7 +7477,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       // The classic news fetch is cut out of js/aio-data.js and run in a vm (a behaviour test, not a text match).
       const newsSource = readFileSync(path.join(root, 'js', 'aio-data.js'), 'utf8');
       const cut =(from, to) => { const a = newsSource.indexOf(from); const b = newsSource.indexOf(to, a); return a < 0 || b < 0 ? null : newsSource.slice(a, b); };
-      const head = cut('let newsCache = [];', 'window.AIO = window.AIO || {};'), body = cut('async function fetchAllNews(', '// ── 라이브 시세 엔진');
+      const head = cut('let newsCache = [];', 'window.AIO = window.AIO || {};'), body = cut('async function fetchAllNews(', '// _aioVixPercentile and vixRegime are deleted');
       if (!head || !body) fail('v60.73 news force section missing in js/aio-data.js');
       else {
         let release = null; let feedCalls = 0; let cacheClears = 0; const timers = [];

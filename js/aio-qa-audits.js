@@ -294,7 +294,7 @@ window.AIO.getDeepReviewAudit = function(opts) {
   function handlerExists(name) {
     name = String(name || '').split(':')[0].trim();
     if (!name || name === '__value' || name === '__value_kr') return true;
-    return typeof window[name] === 'function' || !!(window.AIO && typeof window.AIO[name] === 'function');
+    return typeof window._aioResolveAction === 'function' && !!window._aioResolveAction(name);
   }
   function collectTextNodes() {
     var parents = [];
@@ -977,7 +977,7 @@ window.AIO.getThemeCompositionLogicAudit = function() {
 
 // ─────────────────────────────────────────────────────────────────
 // R96 신규: getDataActionHandlerAudit
-// 모든 [data-action="NAME"] 요소의 NAME이 window 또는 등록 핸들러에 존재하는지.
+// 모든 [data-action="NAME"] 요소의 NAME을 디스패처의 액션 레지스트리가 찾는지.
 // 미정의 핸들러는 click 무동작 → 사용자 혼동.
 // ─────────────────────────────────────────────────────────────────
 window.AIO.getDataActionHandlerAudit = function() {
@@ -992,23 +992,11 @@ window.AIO.getDataActionHandlerAudit = function() {
       var actionName = act.split(':')[0];
       actionCounts[actionName] = (actionCounts[actionName] || 0) + 1;
     });
+    // The dispatcher's own resolver (src/ui/actions/registry.js): a name it cannot resolve is a dead click.
+    var resolveAction = typeof window._aioResolveAction === 'function' ? window._aioResolveAction : function() { return null; };
     Object.keys(actionCounts).forEach(function(act) {
-      // 1. window에 직접 정의된 함수
-      var isGlobal = typeof window[act] === 'function';
-      // 2. AIO 네임스페이스
-      var isAio = window.AIO && typeof window.AIO[act] === 'function';
-      // 3. _aio 접두 함수 (window에 정의)
-      var has_aio = (act.indexOf('_aio') === 0) && typeof window[act] === 'function';
-      // 4. data-action 이벤트 위임 핸들러 (예: showPage)
-      // — 페이지 진입 시점에 등록되므로 window/AIO 직접 검사 + alias 허용
-      // _aioRefreshActionPlan 제거 (이제 window에 실제 정의됨 — has_aio로 통과).
-      // knownAliases는 비-_aio 접두 글로벌 함수(showPage, toggleLLM 등)만 유지.
-      // toggleGmoExpand and runInstitutionalTechnicalBrief left with the GMO table and the 차트 tab brief.
-      var knownAliases = ['showPage', 'toggleLLM', 'unlockPortfolio', 'exportPortfolio',
-                          'setupPortfolioPin', 'resetPortfolioPin', 'fundamentalSearch'];
-      var isAlias = knownAliases.indexOf(act) !== -1;
-      if (isGlobal || isAio || has_aio || isAlias) {
-        registeredActions.push({ action: act, count: actionCounts[act], source: isGlobal ? 'window' : isAio ? 'AIO' : isAlias ? 'event-delegate' : 'unknown' });
+      if (resolveAction(act)) {
+        registeredActions.push({ action: act, count: actionCounts[act], source: 'registry' });
       } else {
         missingActions.push({ action: act, count: actionCounts[act] });
       }
@@ -1022,7 +1010,7 @@ window.AIO.getDataActionHandlerAudit = function() {
     missingActions: missingActions,
     registeredCount: registeredActions.length,
     totalActions: Object.keys(actionCounts).length,
-    note: 'data-action이 window/AIO/event-delegate에 등록되지 않으면 click 무동작.',
+    note: 'data-action이 액션 레지스트리(src/ui/actions)에서 찾아지지 않으면 click 무동작.',
     generatedAt: new Date().toISOString()
   };
 };

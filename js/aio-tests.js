@@ -3008,14 +3008,12 @@
       JSON.stringify(blocked721 && blocked721.issues || blocked721));
 
     var validateSrc722 = window.AIO && typeof window.AIO.validateQuoteCrossSources === 'function' ? window.AIO.validateQuoteCrossSources.toString() : '';
-    var fetchSrc722 = typeof fetchLiveQuotes === 'function' ? fetchLiveQuotes.toString() : '';
-    var scheduleSrc722 = typeof scheduleQuoteCrossSourceValidation === 'function' ? scheduleQuoteCrossSourceValidation.toString() : '';
+    // The post-fetch hook that schedules this check is asserted on the provider itself (scripts/fixtures/pipeline-semantics/quote-providers.mjs).
     _assert('T722 cross_source_fetch_pipeline_v49109 + v57.76: refresh pipeline queries keyless CoinGecko/FX validators; no personal Finnhub/FMP cross-check',
       validateSrc722.indexOf('finnhub.io/api/v1/quote') < 0 &&
         validateSrc722.indexOf('financialmodelingprep.com/api/v3/quote') < 0 &&
-        validateSrc722.indexOf('coingecko.com/api/v3/simple/price') >= 0 &&
-        (fetchSrc722.indexOf('post-live-quotes-cross-source') >= 0 || scheduleSrc722.indexOf('validateQuoteCrossSources') >= 0),
-      'validateLen=' + validateSrc722.length + ' fetchHook=' + (fetchSrc722.indexOf('post-live-quotes-cross-source') >= 0) + ' scheduler=' + (scheduleSrc722.indexOf('validateQuoteCrossSources') >= 0));
+        validateSrc722.indexOf('coingecko.com/api/v3/simple/price') >= 0,
+      'validateLen=' + validateSrc722.length);
 
     var chatAudit723 = window.AIO && typeof window.AIO.getChatAnswerFreshnessAudit === 'function' ? window.AIO.getChatAnswerFreshnessAudit({ tickers: ['XSRC720'] }) : null;
     var ensureSrc723 = window.AIO && typeof window.AIO.ensureFreshChatAnswerData === 'function' ? window.AIO.ensureFreshChatAnswerData.toString() : '';
@@ -7146,14 +7144,15 @@
     var delegateHost1048 = document.createElement('div');
     delegateHost1048.dataset.openUrl = 'https://example.com/article';
     var delegateAction1048 = document.createElement('span');
-    delegateAction1048.dataset.action = '__aioTestNestedAction1048';
+    delegateAction1048.dataset.action = '_aioScrollContentTop'; // a classic action, stubbed below: the dispatcher calls registered or classic names only
     delegateAction1048.setAttribute('role', 'button');
     delegateAction1048.setAttribute('tabindex', '0');
     delegateHost1048.appendChild(delegateAction1048);
     document.body.appendChild(delegateHost1048);
     var actionCalls1048 = 0, openCalls1048 = 0;
     var oldOpen1048 = window.open;
-    window.__aioTestNestedAction1048 = function() { actionCalls1048++; };
+    var oldAction1048 = window._aioScrollContentTop;
+    window._aioScrollContentTop = function() { actionCalls1048++; };
     window.open = function() { openCalls1048++; };
     try {
       delegateAction1048.click();
@@ -7165,7 +7164,7 @@
         JSON.stringify({ actionCalls:actionCalls1048, openCalls:openCalls1048 }));
     } finally {
       window.open = oldOpen1048;
-      delete window.__aioTestNestedAction1048;
+      window._aioScrollContentTop = oldAction1048;
       delegateHost1048.remove();
     }
 

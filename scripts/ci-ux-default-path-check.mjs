@@ -7,6 +7,7 @@ const html = readFileSync(join(root, 'index.html'), 'utf8');
 const core = readFileSync(join(root, 'js/aio-core.js'), 'utf8');
 const ui = readFileSync(join(root, 'js/aio-ui.js'), 'utf8');
 const data = readFileSync(join(root, 'js/aio-data.js'), 'utf8');
+const liveQuotes = readFileSync(join(root, 'src/data/providers/live-quotes.js'), 'utf8');
 const qaPipeline = JSON.parse(readFileSync(join(root, 'architecture/qa-pipeline.json'), 'utf8'));
 const qaScripts = Object.values(qaPipeline.groups || {}).flatMap((group) => group.gates || []).map((gate) => gate.script);
 
@@ -71,7 +72,7 @@ const unlabeledCanvas = canvasTags.filter((tag) => !/\b(aria-label|aria-labelled
 check('visible canvas elements must have accessible names or be explicitly hidden', canvasTags.length > 0 && unlabeledCanvas.length === 0, `unlabeled=${unlabeledCanvas.slice(0, 3).join(' | ')}`);
 
 check('quote status comes from one presenter; the data layer no longer writes clock-based quote labels (P1326/R671)',
-  !/클라 시세/.test(data) && /aio:quoteTopbar/.test(data),
+  !/클라 시세/.test(data + liveQuotes) && /aio:quoteTopbar/.test(liveQuotes),
   'UX-10 single presenter missing');
 check('guide must preserve compact methodology reference', /id="guide-methodology"/.test(html));
 // The guide's 판정 읽는 법 replaces the retired SIGNAL-score methodology.

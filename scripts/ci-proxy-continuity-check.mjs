@@ -7,6 +7,12 @@ const source = readFileSync(new URL('../js/aio-data.js', import.meta.url), 'utf8
 const transport = readFileSync(new URL('../src/data/providers/proxy-transport.js', import.meta.url), 'utf8').replace('export function installProxyTransport', 'function installProxyTransport');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../js/aio-ui.js', import.meta.url), 'utf8');
+const liveQuotesSource = readFileSync(new URL('../src/data/providers/live-quotes.js', import.meta.url), 'utf8');
+const crossSource = readFileSync(new URL('../src/data/quality/quote-cross-source.js', import.meta.url), 'utf8');
+const { fetchYahooChartData } = await import('../src/data/providers/yahoo-chart.js');
+const { planQuoteGroups } = await import('../src/data/providers/live-quotes.js');
+const { normalizeAtomicQuote, selectAtomicQuotes } = await import('../src/data/quality/atomic-quote.js');
+const { installDataEngineGlobals } = await import('../src/app/data-engine-globals.js');
 const section = (text, a, b) => {
   const start = text.indexOf(a), end = text.indexOf(b, start);
   assert(start >= 0 && end > start, `Missing boundary ${a}`);
@@ -109,7 +115,8 @@ const fault = harness({fetcher:async(u)=>u.startsWith('https://owned.example') ?
 check((await fault.root.fetchViaProxy(url(),{parseJson:true}))._aioTransport.provider==='allorigins-raw' && fault.calls.length===2, 'P1758 a Worker 503 still falls back to exactly one public relay');
 const krData1758 = readFileSync(new URL('../js/aio-kr-data.js', import.meta.url), 'utf8');
 const core1758 = readFileSync(new URL('../js/aio-core.js', import.meta.url), 'utf8');
-const quotes1758 = section(source, 'async function _aioFetchLiveQuotesOnce(', 'function scheduleQuoteCrossSourceValidation(');
+const quotes1758 = liveQuotesSource.slice(liveQuotesSource.indexOf('export async function fetchLiveQuotesOnce('));
+assert(quotes1758.length > 1000, 'P1758 the live quote provider is found in src/data/providers/live-quotes.js');
 check(/v7\/finance\/spark\?symbols=/.test(quotes1758) && /i \+= 20\)/.test(quotes1758) && !/yahoo\.com\/v7\/finance\/quote/.test(quotes1758) && /function _yfQuoteFromMeta\(/.test(quotes1758), 'P1758 quote polling batches 20 symbols per spark request through the relay chain (v7/quote needs a crumb and 401s)');
 check(quotes1758.indexOf('const _PRICE_RULES') < quotes1758.indexOf('await _yfBatchFetch('), 'P1758 the batch runs after the price rules it validates against are initialised');
 check(!/codetabs\.com|allorigins\.win|corsproxy\.io|proxy\.cors\.sh|Promise\.any/.test(section(krData1758, 'async function dynamicTickerLookup(', "if (ticker.endsWith('.KS') || ticker.endsWith('.KQ')) {")) && !/corsproxy\.io\/\?'|allorigins\.win\/raw\?url='/.test(core1758), 'P1758 ticker lookup and SEC submissions use the relay chain, not a public-relay race or list');
@@ -169,33 +176,36 @@ const fetchAll = section(source, 'async function fetchAllNews(', 'allItems = all
 check(/if \(_serverNewsFresh\) \{[\s\S]{0,480}return;/.test(fetchAll) && /if \(forceRefresh && typeof showToast === 'function'\) showToast\('뉴스는 서버가 /.test(fetchAll) && !/_aioPersonalNewsKeys|fetchFinnhubNewsFormatted|fetchNewsDataIO/.test(fetchAll), 'P1756 fetchAllNews skips the feed fan-out while server news is fresh; v57.76 no personal-key news merge remains');
 const pagesSource = readFileSync(new URL('../js/aio-pages.js', import.meta.url), 'utf8');
 const krDataSource = readFileSync(new URL('../js/aio-kr-data.js', import.meta.url), 'utf8');
-check(![source, pagesSource, krDataSource].some((text) => /stooq\.com\/q\//.test(text)) && !/_stooqCross/.test(source), 'P1756 Stooq (404 on every symbol) is out of the quote, cross-check, sector and ticker-detail fallbacks');
-check(/var _aioFetchYahooChartDataDirect = _aioFetchYahooChartData;/.test(source) && /window\._aioFetchYahooChartData = _aioChartDataForScreen;/.test(source)
-  && /window\._fetchYahooChartData = _aioFetchYahooChartDataDirect;/.test(source), 'P1756 the chart-screen fetch wrapper calls the captured producer, never itself');
+check(![source, pagesSource, krDataSource, liveQuotesSource, crossSource].some((text) => /stooq\.com\/q\//.test(text)) && !/_stooqCross/.test(source + crossSource), 'P1756 Stooq (404 on every symbol) is out of the quote, cross-check, sector and ticker-detail fallbacks');
+{
+  // The chart-screen wrapper (window._aioFetchYahooChartData) asks the producer once and waits for the chart library.
+  const asked = [];
+  const page = { document: { getElementById: (id) => (id === 'page-charts' ? { classList: { contains: (c) => c === 'active' } } : null) },
+    _aioEnsureChartLibrary: () => Promise.resolve({}), setTimeout: () => 0,
+    fetchViaProxy: async (url, opts) => { asked.push(url); const body = chart('NVDA'); assert(opts.accept(body), 'P1756 the chart answer passes the producer identity check'); return body; } };
+  installDataEngineGlobals(page);
+  const viaScreen = await page._aioFetchYahooChartData('NVDA', '1y', '1d');
+  check(asked.length === 1 && viaScreen.symbol === 'NVDA' && page._fetchYahooChartData === fetchYahooChartData, 'P1756 the chart-screen fetch wrapper calls the producer once, never itself');
+}
 check(!/financialmodelingprep\.com|data-logo-fallback/.test(pagesSource), 'v57.81 the earnings card hotlinks no third-party logo image'); // text-pin-ok: retirement absence
 
 const canonical=harness({fetcher:async()=>new Response(JSON.stringify(chart('NVDA','1wk')))});
-vm.runInContext(section(source,'async function _aioFetchYahooChartData(', 'var _fetchYahooChartData = window._fetchYahooChartData;'),canonical.context);
 // The inline delegation wrapper from index.html's block F was deleted (it was always
-// shadowed by aio-data.js's window assignment). The canonical producer above is the only transport.
-const weekly=await canonical.root._aioFetchYahooChartData('NVDA','2y','1wk');
+// shadowed by aio-data.js's window assignment). The canonical producer is the only transport.
+const weekly=await fetchYahooChartData('NVDA','2y','1wk',undefined,canonical.root);
 check(weekly.symbol==='NVDA' && weekly.interval==='1wk' && weekly.meta.regularMarketTime===1787918400,'inline chart delegates to the canonical identity/timeframe/observation producer');
-check(!source.includes('const YF_PROXIES') && !source.includes('const orderedProxies'), 'quote path has no independent relay retry loop');
-const observations = vm.createContext({});
-vm.runInContext(section(source, 'function _aioNormalizeAtomicQuote(', 'function applyLiveQuotes('), observations);
+check(![source, liveQuotesSource].some((text) => text.includes('const YF_PROXIES') || text.includes('const orderedProxies')), 'quote path has no independent relay retry loop');
 const q = {symbol:'AAA',regularMarketPrice:100,regularMarketChange:null,regularMarketChangePercent:null};
-const unknown = observations._aioNormalizeAtomicQuote(q, Date.now());
+const unknown = normalizeAtomicQuote(q, Date.now());
 check(unknown.regularMarketChange===null && unknown.regularMarketChangePercent===null, 'missing change is not zero');
-const zero = observations._aioNormalizeAtomicQuote({...q,regularMarketChange:0,regularMarketChangePercent:0},Date.now());
+const zero = normalizeAtomicQuote({...q,regularMarketChange:0,regularMarketChangePercent:0},Date.now());
 check(zero.regularMarketChange===0 && zero.regularMarketChangePercent===0, 'observed zero survives normalization');
 const oldQuote={...q,_source:'live:yahoo-v7-batch',regularMarketTime:1787918000};
 const newQuote={...q,_source:'live:yahoo-proxy',regularMarketTime:1787918400,regularMarketPrice:102};
-check(observations._aioSelectAtomicQuotes([oldQuote,newQuote],Date.now())[0].regularMarketPrice===102, 'newer observation wins over preferred older provider');
-check(observations._aioSelectAtomicQuotes([newQuote,{...q,fetchedAt:new Date().toISOString()}],Date.now())[0].regularMarketPrice===102, 'collection time cannot displace a real observation');
-vm.runInContext(section(source, 'function _aioPlanQuoteGroups(', 'async function _aioFetchLiveQuotesOnce('), observations);
-const groups=observations._aioPlanQuoteGroups(['NVDA','NVDA','BRK-B','<bad>'],['^GSPC','KRW=X']);
+check(selectAtomicQuotes([oldQuote,newQuote],Date.now())[0].regularMarketPrice===102, 'newer observation wins over preferred older provider');
+check(selectAtomicQuotes([newQuote,{...q,fetchedAt:new Date().toISOString()}],Date.now())[0].regularMarketPrice===102, 'collection time cannot displace a real observation');
+const groups=planQuoteGroups(['NVDA','NVDA','BRK-B','<bad>'],['^GSPC','KRW=X']);
 check(groups.flat().join(',')==='NVDA,BRK-B,^GSPC,KRW=X' && groups.every(group=>group.length<=5), 'request-owned quote scope deduplicates and validates symbols without hidden catalogue fanout');
-observations.window=observations;
 check(!/function _aioVixPercentile\(|function vixRegime\(/.test(source), 'v59.42 the uncalled legacy VIX percentile and regime helpers are deleted (P1753: no fabricated VIX distribution can return through them)');
 check(!/function vixToPercentile\(/.test(source), 'P1753 the retired vixToPercentile compatibility wrapper stays gone');
 check(!source.includes('(82.5 -') && !/goldWeeklyPct\s*=/.test(section(source, 'function applyLiveQuotes(', 'function updateScreenerFromLiveData(')), 'quote application cannot invent HY spread or turn daily gold return into weekly return');

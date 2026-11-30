@@ -1,4 +1,5 @@
 import { installGlossaryBridge } from '../ui/knowledge/glossary-bridge.js';
+import { registerActions } from '../ui/actions/registry.js';
 import { installGlossaryLoader } from './classic-loader.js'; // js/aio-glossary.js leaves the boot scripts
 import { fetchEarningsCalendarSnapshot } from '../data/earnings-calendar-snapshot.js';
 import { installFreshnessEngine } from '../data/quality/freshness-engine.js';
@@ -126,7 +127,7 @@ export function installCompatibilityGlobals(root = globalThis) {
   // A news article's issuers (was js/aio-data.js extractTickers) over the shell's symbol list and name map.
   window.extractTickers = (item) => articleTickers(item, window._aioNewsSymbolLists || {});
   window._aioArticleSymbolAllowed = articleSymbolAllowed;
-  window.toggleSidebar = () => toggleSidebar({ documentRef: document, root: window });
+  registerActions({ toggleSidebar: () => toggleSidebar({ documentRef: document, root: window }) }, window);
   if (document) restoreSidebar({ documentRef: document, root: window });
   window._aioPersonalProviderTransport = createPersonalProviderTransport({ fetch: (...args) => window.fetch(...args) });
   window._aioCompletedBars = completedBars; // The AI trend line reads completed sessions only, like the chart
@@ -164,7 +165,7 @@ export function installCompatibilityGlobals(root = globalThis) {
     return { ...window.AIO.getChatHistoryPolicy?.(), cleared: enabled !== true };
   };
   window.AIO.describeSharedConnection = describeSharedConnection;
-  window._aioOpenFeedback = () => import('../ui/components/feedback-form.js').then((m) => m.openFeedbackDialog({ documentRef: document, windowRef: window, version: typeof APP_VERSION === 'string' ? APP_VERSION : '' })).catch(() => null); // roadmap 12
+  registerActions({ _aioOpenFeedback: () => import('../ui/components/feedback-form.js').then((m) => m.openFeedbackDialog({ documentRef: document, windowRef: window, version: typeof APP_VERSION === 'string' ? APP_VERSION : '' })).catch(() => null) }, window);
   window.AIO.formatSecResearchEvidence = formatSecResearchEvidence;
   // research-channel numbers in the chat context; loaded after boot (the chat checks that it exists).
   import('../ai/context/channel-signals.js').then((module) => { window.AIO.formatChannelSignalEvidence = module.formatChannelSignalEvidence; }).catch(() => {});
@@ -325,6 +326,7 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
       try { window.renderPortfolio?.(); } catch (_) {}
     }, () => { delete el.dataset.cashEntry; });
   };
+  registerActions({ _aioSaveCashBalance: window._aioSaveCashBalance }, window); // also on window: the vault e2e awaits the save
   // The official US listing (public-data/us-listings.json) is fetched only when a symbol is unknown to the
   // registries above — never at boot. Exact symbol only; listed:null means it could not be checked (never accept).
   window._aioCheckUsListing = (symbol) => isListedUsSymbol(symbol);
@@ -361,6 +363,12 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
   const commandSearch = () => import('../ui/navigation/command-search.js').then((m) => m.installCommandSearch({ root: window, documentRef: document }));
   window._aioOpenCommandSearch = (request) => commandSearch().then((search) => { search?.open(request); return search; });
   window._aioCommandSearchIsOpen = () => Boolean(document.getElementById('aio-command-search')?.open);
+  // These openers are replaced on window when their module loads, and other modules call them there; the action calls
+  // whichever is current.
+  registerActions({
+    _aioOpenCommandSearch: (request) => window._aioOpenCommandSearch(request),
+    openGlossary: (...args) => window.openGlossary(...args),
+  }, window);
   // v59.70 (integration review, as D1): no idle warm-up, which put 11.7KB into every visit's post-boot JS. The module loads
   // when the reader reaches for it: the first hover or focus of a search button, or a Ctrl/⌘ press (before its K) — and
   // Ctrl+K, '/' and a click load it on demand through _aioOpenCommandSearch anyway.

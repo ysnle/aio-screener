@@ -258,9 +258,11 @@ const freshness = data.slice(freshnessStart, freshnessEnd);
 assert.match(freshness, /buildAIQuoteEvidenceRow/, 'freshness audit consumes the shared producer');
 assert.doesNotMatch(freshness, /_aioTickerQuoteAgeMs\(t\)/, 'freshness age is based on quote observation, not fetch cache age');
 
-const producerStart = data.indexOf('function _aioNormalizeAtomicQuote');
-const producerEnd = data.indexOf('function _aioAtomicSourceRank', producerStart);
-const producer = data.slice(producerStart, producerEnd);
+const atomicQuote = read('src/data/quality/atomic-quote.js');
+const producerStart = atomicQuote.indexOf('export function normalizeAtomicQuote(');
+const producerEnd = atomicQuote.indexOf('export function atomicSourceRank(', producerStart);
+assert.ok(producerStart >= 0 && producerEnd > producerStart, 'v58.84 atomic producer is found in src/data/quality/atomic-quote.js');
+const producer = atomicQuote.slice(producerStart, producerEnd);
 assert.match(producer, /_atomicObservedAt/, 'atomic producer preserves observation timestamp');
 const applyStart = data.indexOf('function applyLiveQuotes');
 const applyEnd = data.indexOf('function ', data.indexOf('window._dataSource[q.symbol]', applyStart));

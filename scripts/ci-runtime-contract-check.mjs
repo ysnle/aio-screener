@@ -28,7 +28,7 @@ const visibleHtml = html.replace(/<!--[\s\S]*?-->/g, '');
 const core = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js') + String.fromCharCode(10) + read('src/data/quality/validation-stores.js') + String.fromCharCode(10) + read('src/data/quality/api-health.js') + String.fromCharCode(10) + read('src/app/score-entry-points.js')) /* P1329: audits live in the QA bundle; v59.17/v59.18: the validation stores and API health state moved to src; v59.41: the score entry points */;
 // v59.88 (ADR-0003 S6): the technical snapshot is src/domain/technical/snapshot.js (moved from js/aio-core.js).
 const technicalSnapshotSrc = read('src/domain/technical/snapshot.js');
-const data = read('js/aio-data.js') + String.fromCharCode(10) + read('src/data/providers/proxy-transport.js') /* v59.22: the relay transport moved to src */ + String.fromCharCode(10) + read('src/storage/news-cache.js') /* v59.31: the IndexedDB news cache moved to src */ + String.fromCharCode(10) + read('src/app/refresh-scheduler.js') /* v59.33: the refresh scheduler moved to src */ + String.fromCharCode(10) + read('src/data/server-data-loader.js') /* v59.34: the server data loader moved to src */ + String.fromCharCode(10) + read('src/data/public-readiness.js') /* v59.35: the public readiness model moved to src */ + String.fromCharCode(10) + read('src/ui/components/pipeline-status.js') + String.fromCharCode(10) + read('src/data/pipeline-notices.js') + String.fromCharCode(10) + read('src/app/legacy-screen-bridges.js') /* v59.88: the pipeline status bar and readiness panel moved to src */ + String.fromCharCode(10) + read('src/app/boot-sequence.js') /* v59.36: the boot sequence moved to src */ + String.fromCharCode(10) + read('src/domain/news/selection.js') + String.fromCharCode(10) + read('src/domain/news/selection-keywords.js') /* v59.42: news scoring, keywords and selection moved to src */;
+const data = read('js/aio-data.js') + String.fromCharCode(10) + read('src/data/providers/proxy-transport.js') /* v59.22: the relay transport moved to src */ + String.fromCharCode(10) + read('src/storage/news-cache.js') /* v59.31: the IndexedDB news cache moved to src */ + String.fromCharCode(10) + read('src/app/refresh-scheduler.js') /* v59.33: the refresh scheduler moved to src */ + String.fromCharCode(10) + read('src/data/server-data-loader.js') /* v59.34: the server data loader moved to src */ + String.fromCharCode(10) + read('src/data/public-readiness.js') /* v59.35: the public readiness model moved to src */ + String.fromCharCode(10) + read('src/ui/components/pipeline-status.js') + String.fromCharCode(10) + read('src/data/pipeline-notices.js') + String.fromCharCode(10) + read('src/app/legacy-screen-bridges.js') /* v59.88: the pipeline status bar and readiness panel moved to src */ + String.fromCharCode(10) + read('src/app/boot-sequence.js') /* v59.36: the boot sequence moved to src */ + String.fromCharCode(10) + read('src/domain/news/selection.js') + String.fromCharCode(10) + read('src/domain/news/selection-keywords.js') /* v59.42: news scoring, keywords and selection moved to src */ + String.fromCharCode(10) + read('src/data/providers/live-quotes.js') + String.fromCharCode(10) + read('src/data/quality/quote-cross-source.js') + String.fromCharCode(10) + read('src/data/quality/atomic-quote.js');
 const ui = read('js/aio-ui.js');
 const technicalLines = read('src/ai/context/technical-lines.js'); // The chat's technical block (chart fact sheet)
 const chat = read('src/ui/chat/panel.js') + '\n' + read('src/data/providers/shared-ai-transport.js') + '\n' + read('src/ai/response/request-pipeline.js');
@@ -1009,7 +1009,7 @@ check('R345/P728: targeted lineage annotation covers data-live-field without a d
   /getAttribute\('data-live-field'\)/.test(core));
 // The krDynamic task fetches no VKOSPI either — no screen read the value and KRX redistribution rights are unresolved.
 check('R345/P728: retired KR investor ranking fanout is not scheduled (P1671: the supply runtime audit left with it; v60.46: nor the VKOSPI fetch)',
-  !/async function fetchKrDynamicData\(\)[\s\S]{0,900}?(?:fetchKrInvestorTop10|fetchVkospiDynamic)/.test(data) &&
+  /async function fetchKrDynamicData\(/.test(data) && !/async function fetchKrDynamicData\([^)]*\)[\s\S]{0,900}?(?:fetchKrInvestorTop10|fetchVkospiDynamic)/.test(data) &&
   !/getKrSupplyRuntimeAudit|fetchVkospiDynamic|api\/index\/VKOSPI/.test(krData) &&
   !/missing-kr-supply-target/.test(krData));
 check('P782: service-worker controller changes re-query the active version instead of preserving a stale mismatch',
@@ -1081,9 +1081,8 @@ check('P783: blocked-external-network Chromium gate asserts the reference-only s
   /snapshot quote topbar must stay reference-only/.test(read('scripts/ci-architecture-browser-check.mjs')));
 
 check('P784/SA-01: Yahoo chart requests use the shared proxy registry health path', (() => {
-  const producerStart = data.indexOf('async function _aioFetchYahooChartData(');
-  const producer = data.slice(producerStart, data.indexOf('var _fetchYahooChartData = window._fetchYahooChartData;', producerStart));
-  return producerStart >= 0
+  const producer = read('src/data/providers/yahoo-chart.js');
+  return /export async function fetchYahooChartData\(/.test(producer)
     && !/function\s+_fetchYahooChartData\s*\(/.test(html)
     && !/function\s+_fetchYahooChartData\s*\(/.test(ui)
     && /fetchViaProxy\(url/.test(producer) && /accept:\s*function/.test(producer)

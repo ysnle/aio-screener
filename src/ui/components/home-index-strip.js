@@ -1,9 +1,10 @@
 // 오늘 opens with how the four US index ETFs moved through the last New York regular session, before
 // any reading — S&P 500 (SPY), Nasdaq 100 (QQQ), semiconductors (SOXX), Russell 2000 (IWM). Each card is the session's
 // 5-minute candles against the previous close, with the change from that close. The bars are fetched on the client
-// through the app's Yahoo chart path (window._fetchYahooChartData), so nothing here is a producer artifact; while the
+// through the app's Yahoo chart path (src/data/providers/yahoo-chart.js), so nothing here is a producer artifact; while the
 // session is open the strip re-reads every five minutes. A card opens that ETF on the 차트 screen.
 import { el } from './dom.js';
+import { fetchYahooChartData } from '../../data/providers/yahoo-chart.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { signedText } from '../../domain/shared/number.js';
 import { buildCloseSeries, closeSessionMarket, sessionPointBack } from '../../domain/briefing/market-read.js';
@@ -214,7 +215,7 @@ function paintPlaceholder(doc, root, host, failed = false) {
 
 export async function renderHomeIndexStrip({ documentRef: doc, root }) {
   const host = doc?.getElementById('home-index-strip');
-  const fetchBars = root?._fetchYahooChartData;
+  const fetchBars = (symbol, range, interval) => fetchYahooChartData(symbol, range, interval, undefined, root);
   if (!host) return null;
   // First-users run 4: paint at once (closes if loaded) and again when the history arrives, until 5-minute bars land.
   paintPlaceholder(doc, root, host);
@@ -222,13 +223,6 @@ export async function renderHomeIndexStrip({ documentRef: doc, root }) {
     host._aioHistoryHook = true;
     // A history that lands after the 5-minute bars failed repaints the closes as failed, not as loading again.
     root.addEventListener('aio:historyLoaded', () => { if (host.isConnected && host.dataset.models !== 'live') { host.replaceChildren(); paintPlaceholder(doc, root, host, host.dataset.models === 'fallback'); } });
-  }
-  // The chart path is a legacy script that can finish loading after the first 오늘 render; wait for it, bounded.
-  if (typeof fetchBars !== 'function') {
-    const tries = (host._aioIndexWaits || 0) + 1;
-    host._aioIndexWaits = tries;
-    if (tries <= 20) setTimeout(() => renderHomeIndexStrip({ documentRef: doc, root }), 500);
-    return null;
   }
   if (host._aioIndexPending) return host._aioIndexPending;
   // Section frame: the cards name themselves, so the head is a screen-reader title and one as-of chip; the

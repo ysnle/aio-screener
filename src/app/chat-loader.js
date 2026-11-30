@@ -3,6 +3,7 @@
 // in order once the module has installed the real function. The module imports its own helpers (question cues, the
 // chat-only AIO helpers), so nothing it defines can run before them.
 import { dataState, DATA_STATE_TIMEOUT_MS } from '../ui/components/data-state.js';
+import { registerActions } from '../ui/actions/registry.js';
 
 const ENTRY_POINTS = Object.freeze(['toggleAIPanel', 'chatSendUnified', 'aiChipClick', 'chatFromChip', 'updateAIPanelContext']);
 // Controls that open or ask the panel: the top-bar button, chips, screen question rows and the panel itself.
@@ -89,6 +90,13 @@ export function installChatLoader(root = globalThis, doc = root.document, { onLo
     };
     root[name] = stubs[name];
   }
+  // The panel replaces the stubs on window when it loads; the actions call whichever is there.
+  registerActions({
+    toggleAIPanel: (...args) => root.toggleAIPanel(...args),
+    chatSendUnified: (...args) => root.chatSendUnified(...args),
+    aiChipClick: (...args) => root.aiChipClick(...args),
+    chatFromChip: (...args) => root.chatFromChip(...args),
+  }, root);
   root.AIO.loadChat = load;
   // v59.70 (owner D1, 2nd batch A P1): no idle prefetch. The panel script and the AI reference corpus (about 886 KB with
   // their chunks) load when a pointer or the keyboard reaches an AI control, a moment before the click that needs them;

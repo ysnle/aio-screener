@@ -212,7 +212,9 @@ Find all 20 with `grep -n 'id="page-' index.html`. Route order: `page-home`, `pa
 | `computeTradingScore` | `src/app/score-entry-points.js` — `grep -n 'function computeTradingScore' src/app/score-entry-points.js` (installed as a global; no longer defined in `js/aio-core.js`) |
 | `AIO_PAGE_CONTRACTS` materialization | `js/aio-core.js` — `grep -n 'AIO_PAGE_CONTRACTS =\|function _buildContracts' js/aio-core.js` |
 | `destroyPageCharts` / `showPage` | `js/aio-core.js` — `grep -n 'function destroyPageCharts\|function showPage' js/aio-core.js` |
+| `data-action` / `data-on-*` / `data-close-on-outside` dispatch | `src/ui/actions/dispatcher.js` (installed from `src/app/bootstrap.js`); names resolve only through `src/ui/actions/registry.js` — `grep -rn 'registerActions(' src` for src owners, `src/ui/actions/classic-actions.js` for js/ globals; gate `scripts/ci-action-registry-check.mjs` |
 | `fetchLiveQuotes` / `applyLiveQuotes` | `src/data/quote-demand.js` — `grep -n 'root.fetchLiveQuotes =' src/data/quote-demand.js`; `js/aio-data.js` — `grep -n 'function applyLiveQuotes' js/aio-data.js` |
+| quote and chart providers | `src/data/providers/live-quotes.js` (`fetchLiveQuotesOnce`, `planQuoteGroups`, `fetchKrDynamicData`), `yahoo-chart.js` (`fetchYahooChartData`), `live-symbols.js`; `src/data/quality/quote-cross-source.js`, `atomic-quote.js`; window names from `src/app/data-engine-globals.js`; recorded answers `scripts/fixtures/quote-providers/` |
 | `_aioApplyNativeScreenerState` | `js/aio-data.js` — `grep -n 'function _aioApplyNativeScreenerState' js/aio-data.js` (`_aioComputeFactorRanks` 퇴역 2026-10-17 — native orchestrator가 유일한 랭킹) |
 | native sentiment page (legacy `initBreadthPage` 삭제 v57.60) | `src/ui/pages/sentiment.js` — `grep -n 'export function createSentimentPage' src/ui/pages/sentiment.js` |
 | 투자 심리 안 A face (v60.31: rows `#sentiment-card-grid`, `#sentiment-raw`, `#sentiment-method`) | `src/ui/components/sentiment-board.js` — `grep -n 'export function renderSentimentBoard' src/ui/components/sentiment-board.js`; cards/tally/counter in `src/domain/market/sentiment/sentiment-model.js` — `grep -n 'export function buildSentimentModel\|export function sentimentCounter' src/domain/market/sentiment/sentiment-model.js` |
@@ -440,8 +442,6 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 |------|-----:|------|
 | **SCREENER_DB_META** / **SCREENER_DB** | 10 / 19 | 정적 스크리너 시드(881 심볼). 서버 `getScreenerSymbols()`가 이 파일을 정규식 파싱(진단 B6, 취약) |
 | `DATA_APIS` | 2510 | API registry |
-| `fetchOHLCV` | 2869 | deep technical OHLCV |
-| `fetchOHLCVWithFallback` | 2943 | Twelve Data → Yahoo chart fallback OHLCV normalizer |
 | `fetchFinnhubEarningsCalendar` | 3771 | 어닝 일정 |
 | `fetchBreadthData` | 3860 | breadth 근사(AV movers + RSP/SPY 비율). MMFI/MMTW/MMFD %aboveMA는 선언만·실 fetch 미구현 |
 | `REFRESH_SCHEDULE` | 4017 | 자동 갱신 스케줄 |
@@ -518,7 +518,7 @@ Shared modules (import these instead of re-declaring): `src/ui/components/dom.js
 | R1 버전 동기화 | `index.html` `<title>`·badge `id="app-version-badge"`, `js/aio-core.js` `APP_VERSION`, `version.json`, `sw.js` `SW_VERSION`, `CLAUDE.md`, `_context/CLAUDE.md`, `CHANGELOG.md` + `index.html` 캐시버스터 `?v=` (반드시 `node scripts/bump-version.mjs <버전>`) |
 | 매매 알고리즘 수정 | `src/app/score-entry-points.js` `computeTradingScore`(전역 설치), 모델 `src/domain/market/signal/trading-score.js` `computeTradingScoreModel` — **v51.98 Phase 3 A3로 모듈화됨**(§3 참조) |
 | 배포 게이트/evidence 감사 | `js/aio-core.js` `getDeploymentGateAudit`, `js/aio-qa-audits.js` `runEvidenceDeploymentGate` |
-| 데이터 진실성/교차소스 | `js/aio-qa-audits.js` `getDataTruthAudit`, `js/aio-data.js` `scheduleQuoteCrossSourceValidation` |
+| 데이터 진실성/교차소스 | `js/aio-qa-audits.js` `getDataTruthAudit`, `src/data/quality/quote-cross-source.js` `scheduleQuoteCrossSourceValidation` |
 | DATA_SNAPSHOT 갱신 | `js/aio-core.js` `DATA_SNAPSHOT`·`applyDataSnapshot`, freshness/pipeline audit `js/aio-qa-audits.js` `auditAllFreshness`·`getDataPipelineAudit` |
 | 뉴스 채점·제외·선별 | `src/domain/news/selection.js` (목록 `selection-keywords.js`, 규칙 `keyword-match.js`; 창 이름 `src/app/news-selection-entry-points.js`) — 수집·번역·티커는 `js/aio-data.js` |
 | RSI/기술지표 (서버·클라 이중 구현, 공식은 v51.91에 단일화됨 — 진단 C1 해소) | `src/domain/screener/price-factors.js` `_rsi14`(Wilder) — 서버(`scripts/lib/factors.mjs`가 이 모듈을 가져옴)와 브라우저가 같은 모듈을 쓴다 |

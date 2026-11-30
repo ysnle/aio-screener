@@ -1,6 +1,9 @@
 import { createCompatibilityEventAdapter } from './compatibility-events.js';
 export { createCompatibilityEventAdapter } from './compatibility-events.js';
 import { installCompatibilityGlobals } from './compatibility-globals.js';
+import { installDataEngineGlobals } from './data-engine-globals.js';
+import { installActionDispatcher } from '../ui/actions/dispatcher.js';
+import { registerActions } from '../ui/actions/registry.js';
 import { createClock } from '../platform/clock.js';
 import * as financialSecurity from '../storage/financial-security.js';
 import * as aiBudgetPolicy from '../ai/policy/budget.js';
@@ -95,6 +98,8 @@ import { syncKnowledgeRouteContext } from '../ui/navigation/knowledge-route-stat
 // Classic-shell compatibility belongs at the app boundary. Domain modules
 // remain pure and reusable in Node/worker contexts without browser globals.
 if (typeof window !== 'undefined') {
+  installActionDispatcher(window, document);
+  installDataEngineGlobals(window); // quote and chart provider names the classic scripts call
   installCompatibilityGlobals(window); // The window.* bridge assignments live in compatibility-globals.js
 // src/ui/chat/panel.js loads after boot (src/app/chat-loader.js); the panel's context and session glue
 // installs once it has, in the order it used to run at boot.
@@ -991,6 +996,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     root.aioOpenMarketChart = (symbol) => import('../ui/components/stock-chart.js')
       .then(({ openMarketChart }) => openMarketChart(root, symbol))
       .catch(() => { requestChart(root, String(symbol || 'SPY').toUpperCase()); root.showPage?.('charts'); });
+    const releaseChartAction = registerActions({ aioOpenMarketChart: root.aioOpenMarketChart }, root);
     // The classic showPage and back/forward handler (js/aio-core.js) call this after each address change.
     root._aioSyncKnowledgeRouteContext = () => syncKnowledgeRouteContext(root);
     root._aioSyncKnowledgeRouteContext();
@@ -1119,6 +1125,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       stopInterpretationStore();
       stopScrollMemory();
       stopShellOverlays();
+      releaseChartAction();
       compatibilityEvents.dispose();
       clearInterval(timelineWatchdog);
       documentRef?.removeEventListener?.('visibilitychange', onVisibilityTimelineCheck);

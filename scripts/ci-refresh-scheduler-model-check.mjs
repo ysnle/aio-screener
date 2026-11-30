@@ -13,7 +13,8 @@
 //   R2 visible tab keeps its timers — while visible, every task with an interval has a timer or a run in flight.
 //   R3 hidden tab fetches nothing on its own — a timer firing while hidden starts no fetch.
 //   R4 a closed market starts no session-bound fetch on its own — under the '휴장' clock a timer starts no KR batch
-//      (fetchKrDynamicData) and no snapshot re-read, and two timer-started quote fetches are at least 30 minutes apart.
+//      (fetchKrDynamicData, observed as its Naver collector call) and no snapshot re-read, and two timer-started quote
+//      fetches are at least 30 minutes apart.
 //
 // KNOWN pins findings on the current code that are not fixed yet, by the scene of the trail; the gate fails on any other
 // violation and on a KNOWN entry that no longer occurs. Self-check: each VARIANT removes one guard and must produce a
@@ -28,7 +29,7 @@ const MODULE = 'src/app/refresh-scheduler.js';
 const DEPTH = Number(process.env.AIO_SCHEDULER_DEPTH || 6);
 const fail = (message) => { throw new Error(`[${GATE}] ${message}`); };
 const EVENTS = ['숨김', '복귀', '갱신 요청', '응답', '타이머'];
-const FETCHERS = ['fetchLiveQuotes', 'fetchAllNews', 'fetchKrDynamicData'];
+const FETCHERS = ['fetchLiveQuotes', 'fetchAllNews'];
 const CLOCKS = { 휴장: Date.parse('2026-11-21T03:00:00Z'), 장중: Date.parse('2026-11-24T01:00:00Z') };
 const CLOSED_QUOTE_GAP_MS = 30 * 60 * 1000;
 
@@ -64,7 +65,7 @@ const realDateNow = Date.now;
 async function replay(install, trail, clock) {
   world = { hidden: false, onVisibility: null, seq: 0, now: CLOCKS[clock], timers: new Map(), pending: [], fetchesStarted: 0, started: [] };
   const win = { AIO: {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
-    _aioReloadMarketSnapshot: fetchStub('_aioReloadMarketSnapshot') };
+    _aioReloadMarketSnapshot: fetchStub('_aioReloadMarketSnapshot'), fetchKrNaverQuotes: fetchStub('fetchKrDynamicData') };
   console.log = () => {};
   Date.now = () => world.now;
   try {

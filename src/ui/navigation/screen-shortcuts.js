@@ -3,6 +3,7 @@
 // menu — so the listed names, their order and what each key does cannot drift apart again (the old
 // modal listed 시그널/매크로/뉴스/테마·트렌드 while the keys opened other routes).
 import { ROUTE_HUBS } from './route-hubs.js';
+import { registerActions } from '../actions/registry.js';
 
 export const SCREEN_SHORTCUTS = Object.freeze(ROUTE_HUBS.slice(0, 9).map((hub, index) => {
   const first = hub.routes.find((route) => route.tab !== false) || hub.routes[0];
@@ -128,8 +129,7 @@ export function installScreenShortcuts({ root = globalThis, documentRef = root?.
   if (root && documentRef?.addEventListener && !root._aioShortcutKeysBound) {
     root._aioShortcutKeysBound = true;
     const help = createKeyboardHelp({ root, documentRef });
-    root.openKbdHelp = help.open; // data-action on the sidebar 단축키 보기 button
-    root.closeKbdHelp = help.close; // data-action / data-close-on-outside on the modal
+    registerActions({ openKbdHelp: help.open, closeKbdHelp: help.close }, root); // the sidebar 단축키 보기 button; the modal's 닫기 and backdrop
     documentRef.addEventListener('keydown', (event) => handleShortcutKey(event, { root, documentRef, help }));
   }
   return renderScreenShortcutRows(documentRef);

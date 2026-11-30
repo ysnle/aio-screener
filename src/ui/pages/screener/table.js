@@ -1167,7 +1167,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
 }
 
 // One request carries at most one provider batch: the quote fetch asks its provider 20 symbols per call
-// (js/aio-data.js _yfBatchFetch); rows past it are asked on the next render, which the answer itself triggers.
+// (src/data/providers/live-quotes.js _yfBatchFetch); rows past it are asked on the next render, which the answer itself triggers.
 export const QUOTE_REQUEST_LIMIT = 20;
 /** Quotes for the rendered rows. Every rendered row is registered (registerLiveSymbol), so it joins every later quote run; the rows with no
  *  price from any source are asked now from the one quote owner (src/data/quote-demand.js), which joins or queues them.

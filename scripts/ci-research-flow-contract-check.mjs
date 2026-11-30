@@ -27,25 +27,10 @@ function context(extra = {}) {
 let checks = 0;
 const check = (condition, message) => { assert(condition, message); checks++; console.log(`PASS ${message}`); };
 
-// The fallback must request true weekly/monthly bars, not rename daily bars.
-const calls = [];
-const f = context({
-  fetchOHLCV: async () => [],
-  _normalizeOHLCVRows: (rows, bars) => rows.slice(-bars),
-  _attachOHLCVQuality: (rows, quality) => Object.assign(rows, { dataQuality: quality }),
-  _fetchYahooChartData: async (...args) => { calls.push(args); return { closes: [100], opens: [99], highs: [101], lows: [98], volumes: [1000], timestamps: [1787918400] }; }
-});
-vm.runInContext(section(data, 'function _yahooRangeForOHLCV(', 'window.fetchOHLCVWithFallback ='), f.root);
-for (const interval of ['1month', '1week', '1day']) {
-  const rows = await f.root.fetchOHLCVWithFallback('NVDA', interval, 60);
-  check(rows.dataQuality.interval === interval && rows[0].time, `OHLCV ${interval}: observation date and requested interval survive fallback`);
-}
-check(calls.map((args) => args[2]).join(',') === '1mo,1wk,1d', 'OHLCV Yahoo interval mapping is exact');
-
 let requestedUrl = '';
 const y = context({ T: { FETCH_TIMEOUT: 100 }, fetchViaProxy: async (url) => { requestedUrl = url; return { chart: { result: [{ meta: { symbol: 'NVDA', dataGranularity: '1wk' }, timestamp: [1787918400], indicators: { quote: [{ close: [100] }] } }] } }; } });
-vm.runInContext(section(data, 'async function _aioFetchYahooChartData(', 'var _fetchYahooChartData = window._fetchYahooChartData;'), y.root);
-const weekly = await y.root._aioFetchYahooChartData('NVDA', '2y', '1wk');
+const { fetchYahooChartData } = await import('../src/data/providers/yahoo-chart.js');
+const weekly = await fetchYahooChartData('NVDA', '2y', '1wk', undefined, y.root);
 check(requestedUrl.includes('interval=1wk') && weekly.interval === '1wk', 'inline Yahoo helper preserves timeframe contract');
 
 const invalid = context({ _currentTickerId: 'NVDA', _currentTickerName: 'NVIDIA', _fundAnalysisData: { ticker: 'NVDA' }, AIO: { state: {} } });

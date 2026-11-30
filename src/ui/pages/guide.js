@@ -4,10 +4,7 @@ import { RULES } from '../../domain/rules/thresholds.js';
 import { MACRO_SIGNAL_RULES } from '../../domain/macro/macro-signals.js';
 import { AXIS_LABELS } from '../../domain/shared/market-vocabulary.js';
 import { CAPABILITY_MANIFEST_VERSION, auditCapabilityClaims } from '../../domain/content/capability-manifest.js';
-
-function closestAction(element, selector) {
-  return element?.closest?.(selector) || null;
-}
+import { registerActions } from '../actions/registry.js';
 
 function openAncestors(element) {
   let node = element?.parentElement || null;
@@ -135,15 +132,7 @@ export function createGuidePage({ documentRef, root = documentRef?.defaultView |
       }
       // A jump button whose section is not on the page opens the command search on its name instead.
       const jump = (targetId) => jumpToGuide(documentRef, targetId) || root?._aioOpenCommandSearch?.({ scope: 'guide', query: String(targetId || '').replace(/^guide-/, '') });
-      const onTriggerClick = (event) => {
-        const action = closestAction(event.target, '[data-action]');
-        if (!action || !guidePage.contains(action) || action.getAttribute('data-action') !== '_aioGuideJump') return;
-        event.preventDefault();
-        event.stopPropagation();
-        jump(action.getAttribute('data-arg'));
-      };
-      guidePage.addEventListener('click', onTriggerClick);
-      bag.add(() => guidePage.removeEventListener('click', onTriggerClick));
+      bag.add(registerActions({ _aioGuideJump: jump }, root));
       bag.add(() => {
         if (guidePage.dataset.aioArchitectureRoute === 'guide') delete guidePage.dataset.aioArchitectureRoute;
         if (guidePage.dataset.aioArchitectureRenderer === 'native') delete guidePage.dataset.aioArchitectureRenderer;

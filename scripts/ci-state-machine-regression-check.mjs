@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // v59.74 (state-machine audit, 2026-11-07): regression cases for the invalid states and transitions recorded in
-// _context/STATE-MACHINES.md. Each case drives the real code (the scheduler module, and the quote functions cut out of
-// js/aio-data.js) through the trail that reached the bad state before the fix, and names the finding it guards.
+// _context/STATE-MACHINES.md. Each case drives the real code (the scheduler module and the quote provider
+// src/data/providers/live-quotes.js) through the trail that reached the bad state before the fix, and names the finding it guards.
 //
 //   SM-03a  a coalesced fetch (already running for another caller) was recorded as a fresh success
 //   SM-03b  a caller cancel (route change) was recorded as a provider failure with a retry count and a warning
@@ -21,6 +21,7 @@ import { installRefreshScheduler } from '../src/app/refresh-scheduler.js';
 import { createOnDemandSymbolReader } from '../src/data/on-demand-symbol.js';
 import { installServerDataLoader } from '../src/data/server-data-loader.js';
 import { createQuoteDemand } from '../src/data/quote-demand.js';
+import { fetchLiveQuotesOnce } from '../src/data/providers/live-quotes.js';
 
 let checks = 0;
 const pass = (name) => { checks += 1; console.log(`PASS ${name}`); };
@@ -197,35 +198,30 @@ function demandHarness({ hidden = false } = {}) {
   assert.equal(timers.size, 0, 'v59.74 SM-05: a success leaves no retry');
   pass('SM-05 the quote demand keeps one retry, cancels it on a new fetch and skips it while hidden');
 }
-// The real provider fetch (js/aio-data.js) offline: it reports a retry from the failure count it was given, and the
-// scheduler records an outcome from a caller that never went through it.
-function loadProviderFetch(win, globalsForVm) {
-  const source = readFileSync(new URL('../js/aio-data.js', import.meta.url), 'utf8');
-  const start = source.indexOf('function _aioPlanQuoteGroups(');
-  const end = source.indexOf('function scheduleQuoteCrossSourceValidation(', start);
-  assert(start >= 0 && end > start, 'v59.74 SM-05: the provider fetch and its planner are found in js/aio-data.js');
-  const inert = () => new Proxy(function () {}, { apply: () => undefined, get: (_, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => '' : inert()) });
+// The real provider fetch (src/data/providers/live-quotes.js) offline: it reports a retry from the failure count it was
+// given, and the scheduler records an outcome from a caller that never went through it.
+function offlinePage(win, globalsForPage) {
   const own = {
-    console: { log() {}, warn() {}, error() {} }, Promise, Date, Math, JSON, Object, Array, Set, Map, String, Number, Boolean, Error, RegExp,
-    isFinite, isNaN, parseFloat, parseInt, encodeURIComponent, window: win, document: doc,
+    console: { log() {}, warn() {}, error() {} }, document: doc,
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
     fetchWithTimeout: async () => { throw new Error('offline'); }, fetchViaProxy: async () => { throw new Error('offline'); },
-    fetchKrNaverQuotes: async () => [], LIVE_SYMBOLS: ['SPY'], _aioMarketSnapshotMeta: null, ...globalsForVm
+    fetchKrNaverQuotes: async () => [], _aioMarketSnapshotMeta: null, _aioLog() {}, _getApiKey: () => '',
+    applyLiveQuotes() {}, updateDataStatusError() {}, showDataError() {}, ...globalsForPage
   };
-  const context = vm.createContext(new Proxy(own, {
-    has: () => true,
-    get: (target, key) => (key in target ? target[key] : key === Symbol.unscopables ? undefined : key in win ? win[key] : inert())
-  }));
-  vm.runInContext(`${source.slice(start, end)}\nthis._aioFetchLiveQuotesOnce = _aioFetchLiveQuotesOnce;`, context);
-  return context._aioFetchLiveQuotesOnce;
+  own.window = own;
+  return new Proxy(own, { get: (target, key) => (key in target ? target[key] : win[key]) });
 }
 {
   const win = freshScheduler();
-  const provider = loadProviderFetch(win, {});
-  const first = await provider([], { failures: 0 });
-  const third = await provider([], { failures: 2 });
+  const page = offlinePage(win, {});
+  const first = await fetchLiveQuotesOnce([], { failures: 0 }, page);
+  const third = await fetchLiveQuotesOnce([], { failures: 2 }, page);
   assert.deepEqual([first.ok, first.retryAfterMs, third.retryAfterMs], [false, 15000, 60000], 'v59.74 SM-05: the provider backs off from the failure count it is given');
-  win._aioFetchLiveQuotesOnce = async () => ({ ok: true, updated: true, status: 'loaded', count: 3 });
+  // One spark answer for the asked symbol: the real provider reports a loaded fetch.
+  const spark = (url) => ({ spark: { result: decodeURIComponent(url.split('symbols=')[1].split('&')[0]).split(',').filter((s) => s === 'AAPL').map((symbol) => ({ symbol, response: [{ meta: { symbol, regularMarketPrice: 200, previousClose: 198 } }] })) } });
+  Object.assign(win, { fetchKrNaverQuotes: async () => [], _getApiKey: () => '', _aioLog() {}, applyLiveQuotes() {}, updateDataStatusError() {}, showDataError() {},
+    fetchWithTimeout: async () => { throw new Error('offline'); }, document: doc, CustomEvent: class { constructor(type) { this.type = type; } },
+    fetchViaProxy: async (url, opts) => { if (!url.includes('/v7/finance/spark')) throw new Error('offline'); const body = spark(url); if (opts.accept && !opts.accept(body)) throw new Error('rejected'); return body; } });
   const cfg = win.REFRESH_SCHEDULE.quotes;
   cfg._lastOk = 0; cfg._status = 'failed';
   await win.fetchLiveQuotes(['AAPL']); // a screen's direct call, outside the scheduler

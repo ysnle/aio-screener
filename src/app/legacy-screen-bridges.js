@@ -10,6 +10,7 @@ import { installGlossaryModal } from '../ui/knowledge/glossary-modal.js';
 import { bindRefreshProgress, createGlobalRefresh } from '../ui/components/refresh-progress.js';
 import { createEarningsCalendar } from '../ui/components/earnings-calendar.js';
 import { renderPipelineStatus, renderPublicReadiness } from '../ui/components/pipeline-status.js';
+import { registerActions } from '../ui/actions/registry.js';
 
 export function installLegacyScreenBridges(root, documentRef) {
   // The 한국 거시 기준일 badges (_aioRenderKrMacroFreshnessBadges) left with the 한국 거시 fold.
@@ -24,7 +25,7 @@ export function installLegacyScreenBridges(root, documentRef) {
   root.AIO = root.AIO || {};
   root.AIO.getNewsSurfaceControls = getNewsSurfaceControls;
   // 테마 · 섹터: the RRG view pills (themes.js draws the scatter).
-  root.setRRGView = (mode, el) => setRRGView(mode, el, at);
+  registerActions({ setRRGView: (mode, el) => setRRGView(mode, el, at) }, root);
   // 테마 · 섹터: the 한국 테마 '테마 더 보기' toggle (initKoreaThemes calls it; idempotent).
   root._aioEnsureKrThemeProgressive = () => ensureKrThemeProgressive(at);
   root._aioEnsureKrThemeProgressive();
@@ -93,6 +94,6 @@ export function installLegacyScreenBridges(root, documentRef) {
   // Roadmap 11 종목 · 실적 일정: the weekly earnings calendar and its 이전/이번주/다음 buttons (js/aio-pages.js).
   const earningsCalendar = createEarningsCalendar({ root, documentRef });
   root.loadEarningsCalendar = earningsCalendar.load;
-  root._aioEarnCalWeekShift = earningsCalendar.shiftWeek;
+  registerActions({ _aioEarnCalWeekShift: earningsCalendar.shiftWeek }, root);
   if (root._aioEarnCalPending) { root._aioEarnCalPending = false; earningsCalendar.load(); }
 }

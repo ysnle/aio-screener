@@ -3,7 +3,10 @@
 // its symbols (SM-04b). Interface: request(symbols?) -> Promise<result>, register(symbol), state(). Invariants: one fetch
 // at a time; covered symbols join it, new ones share one follow-up fetch; registered symbols join every fetch; at most one
 // retry, cancelled by any fetch and skipped while hidden; every outcome reaches onOutcome. `fetchQuotes(symbols,
-// { failures })` is injected (js/aio-data.js in the page, an offline stand-in in the gate) and reports `retryAfterMs`.
+// { failures })` is injected (src/data/providers/live-quotes.js in the page, an offline stand-in in the gate) and reports
+// `retryAfterMs`.
+import { fetchLiveQuotesOnce } from './providers/live-quotes.js';
+
 const norm = (list) => (Array.isArray(list) ? list : [])
   .map((sym) => String(sym || '').trim().toUpperCase())
   .filter(Boolean);
@@ -69,9 +72,7 @@ export function createQuoteDemand({ fetchQuotes, onOutcome = () => {}, isHidden 
 export function installQuoteDemand(root = globalThis, { onOutcome = () => {} } = {}) {
   if (root.__aioQuoteDemand) return root.__aioQuoteDemand;
   const demand = createQuoteDemand({
-    fetchQuotes: (symbols, attempt) => (typeof root._aioFetchLiveQuotesOnce === 'function'
-      ? root._aioFetchLiveQuotesOnce(symbols, attempt)
-      : { ok: false, updated: false, status: 'failed', error: 'quote provider not loaded' }),
+    fetchQuotes: (symbols, attempt) => fetchLiveQuotesOnce(symbols, attempt, root),
     onOutcome,
     isHidden: () => !!root.document?.hidden,
     timers: { setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: (id) => clearTimeout(id) },

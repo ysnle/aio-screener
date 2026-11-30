@@ -18,7 +18,7 @@
 | SM-03 | 자동 갱신 작업 1회 실행 | `src/app/refresh-scheduler.js` `_runScheduledTask` (`cfg._status`, `_inFlight`) | 암묵적 | **state-machine-regression** |
 | SM-03P | 스케줄러 일시정지·세대 | `src/app/refresh-scheduler.js` (`_schedulerPaused`, `_scheduleEpoch`, `cfg.timer`) | 암묵적 | refresh-scheduler-model (R1~R3) |
 | SM-04 | 시세 요청 종목 목록 | `src/data/quote-demand.js` `createQuoteDemand` (등록 종목, 진행 중·대기 요청의 종목) | 명시적(v59.74) | **state-machine-regression** |
-| SM-05 | 시세 수신과 실패 재시도 | `src/data/quote-demand.js`(요청·합류·대기열·재시도 timer), 공급자 수신 `js/aio-data.js` `_aioFetchLiveQuotesOnce` | 명시적(v59.74) | **state-machine-regression** |
+| SM-05 | 시세 수신과 실패 재시도 | `src/data/quote-demand.js`(요청·합류·대기열·재시도 timer), 공급자 수신 `src/data/providers/live-quotes.js` `fetchLiveQuotesOnce` | 명시적(v59.74) | **state-machine-regression** |
 | SM-06 | 뉴스 수신 잠금 | `js/aio-data.js` `fetchAllNews` (`isFetching`, `_fetchStartTime`) | 암묵적 | 리뷰 |
 | SM-07 | 화면 진입 갱신 | `src/app/refresh-scheduler.js` `_aioRefreshPageData` | 암묵적 | 리뷰 |
 | SM-08 | AI 질문 요청(run) | `js/aio-chat.js` `_aioBeginChatRequest` / `_aioReleaseChatRequest` / `_aioCancelChatRequest` | 명시적 | AI 채팅 신뢰성 계약 |
@@ -129,9 +129,9 @@ v59.74부터 종목 목록은 시세 수요 모듈 안에만 있다. 처음에�
 
 불변식: I4.1 요청한 종목은 그 요청이 돌려받는 수신이 읽은 목록에 있다(SM-04b). I4.2 끝난 요청의 종목이 다음 수신에 남지 않는다. 등록 종목만 남는다(SM-04).
 
-### SM-05 시세 수신과 실패 재시도 (`src/data/quote-demand.js` + `_aioFetchLiveQuotesOnce`)
+### SM-05 시세 수신과 실패 재시도 (`src/data/quote-demand.js` + `fetchLiveQuotesOnce`)
 
-상태: `쉼` · `수신 중` · `대기열 있음`(수신 중 + 후속 1개) · `재시도 대기`(모듈 안 timer 하나). 공급자 수신(`js/aio-data.js` `_aioFetchLiveQuotesOnce(symbols, {failures})`)은 실패하면 `retryAfterMs`를 알린다. 연속 실패 수는 모듈이 넘기고, backoff는 15·30·…·300 s다. 스냅샷 폴백이 있으면 `null`이다.
+상태: `쉼` · `수신 중` · `대기열 있음`(수신 중 + 후속 1개) · `재시도 대기`(모듈 안 timer 하나). 공급자 수신(`src/data/providers/live-quotes.js` `fetchLiveQuotesOnce(symbols, {failures}, root)`)은 실패하면 `retryAfterMs`를 알린다. 연속 실패 수는 모듈이 넘기고, backoff는 15·30·…·300 s다. 스냅샷 폴백이 있으면 `null`이다.
 
 | 현재 | 사건 | 다음 | 돌려주는 값 |
 |---|---|---|---|

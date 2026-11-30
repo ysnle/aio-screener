@@ -6,6 +6,7 @@ import { installChatGlobals } from '../../app/chat-globals.js';
 import * as questionCues from '../../ai/intent/question-cues.js';
 import { AI_WORKER_CONTRACT } from '../../domain/ai/worker-contract.js'; // model id, body limit, header names
 import { signedText } from '../../domain/shared/number.js';
+import { registerActions } from '../actions/registry.js';
 
 const window = globalThis;
 installChatGlobals(window);
@@ -1818,13 +1819,13 @@ function _aioSyncQuestionCount() {
 
 // The holdings consent card's buttons: "yes" stores the send consent, "no" answers without holdings; both re-send the question.
 var _aioHoldingsDeclinedFor = null;
-window._aioHoldingsConsentAnswer = function(choice) {
+registerActions({ _aioHoldingsConsentAnswer: function(choice) {
   var box = document.getElementById('ai-panel-inp');
   var waiting = box ? String(box.value || '').trim() : '';
   if (choice === 'yes') { if (window.AIO && typeof window.AIO.setPortfolioAIConsent === 'function') window.AIO.setPortfolioAIConsent(true); }
   else _aioHoldingsDeclinedFor = waiting;
   if (waiting) chatSendUnified();
-};
+} }, window);
 
 function _appendAIMsg(role, html, id) {
   var msgsEl = document.getElementById('ai-panel-msgs');

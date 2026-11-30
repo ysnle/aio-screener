@@ -2262,7 +2262,8 @@ check('screener factor enrichment keeps adjusted/raw price basis explicit', /adj
 check('VCP pattern recognition stays on raw OHLC (not adjusted close)', /_calcVCPServer\(r\.closes, r\.highs, r\.lows, r\.volumes\)/.test(fetchData));
 check('backtest cross-sectional scoring is adjusted-close-only and fail-closed', /adjustedCloseStatus/.test(fetchData) && /priceBasis:\s*'adjusted-close-required'/.test(fetchData) && /adjustedCloseExcluded/.test(fetchData) && !/s\.adjCloses.*\? s\.adjCloses : s\.closes/.test(fetchData));
 check('backtest publishes native liquidity/cost/rebalance disclosures', /transactionCostBps/.test(fetchData) && /executionModel/.test(fetchData) && /liquidityWindowDays/.test(fetchData) && /rebalanceDates/.test(fetchData) && /uncontrolled-current-membership-only/.test(fetchData));
-  check('browser chart preserves raw OHLC and separate adjusted series', /adjustedCloses:/.test(data) && /adjustedCloseStatus/.test(data) && /backtestEligible/.test(data) && /sourceKind:\s*'T3_PUBLIC_DELAYED'/.test(data) && /research-history-raw-only/.test(data));
+  const chartProvider = read('src/data/providers/yahoo-chart.js');
+  check('browser chart preserves raw OHLC and separate adjusted series', /adjustedCloses:/.test(chartProvider) && /adjustedCloseStatus/.test(chartProvider) && /backtestEligible/.test(chartProvider) && /sourceKind:\s*'T3_PUBLIC_DELAYED'/.test(chartProvider) && /research-history-raw-only/.test(chartProvider));
 
 // Server screener.json RSI and the client's own displayed RSI must agree —
 // previously the server used Cutler's RSI (windowed simple average) while the client used

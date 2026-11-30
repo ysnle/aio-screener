@@ -4,6 +4,7 @@
 // in this one scope with every function that reads it. Top-level functions and vars stay window globals as they were
 // in the classic script; src/app/compatibility-globals.js installs this before DOMContentLoaded.
 import { installQuoteDemand } from '../data/quote-demand.js';
+import { fetchKrDynamicData } from '../data/providers/live-quotes.js';
 import { refreshIntervalMs } from './refresh-session-policy.js';
 
 export function installRefreshScheduler(window = globalThis) {
@@ -237,7 +238,7 @@ export function installRefreshScheduler(window = globalThis) {
   function _assignRefreshScheduleFunctions() {
     REFRESH_SCHEDULE.quotes.fn     = (opts) => { return (typeof fetchLiveQuotes === 'function') ? fetchLiveQuotes(opts && opts.symbols) : null; };
     REFRESH_SCHEDULE.news.fn       = (opts) => { return (typeof fetchAllNews === 'function') ? fetchAllNews(!!(opts && opts.forceRefresh)) : null; };
-    REFRESH_SCHEDULE.krDynamic.fn  = () => { return (typeof fetchKrDynamicData === 'function') ? fetchKrDynamicData() : null; };
+    REFRESH_SCHEDULE.krDynamic.fn  = () => fetchKrDynamicData(window);
     // src/app/bootstrap.js owns the snapshot loader (fast quotes plane first, durable snapshot behind it).
     REFRESH_SCHEDULE.marketSnapshot.fn = () => { return (typeof window._aioReloadMarketSnapshot === 'function') ? window._aioReloadMarketSnapshot() : null; };
     window.REFRESH_SCHEDULE = REFRESH_SCHEDULE;

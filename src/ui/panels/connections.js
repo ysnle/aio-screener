@@ -1,4 +1,5 @@
 import { describeSharedConnection } from '../../domain/ai/shared-connection.js';
+import { registerActions } from '../actions/registry.js';
 
 export function installConnectionPanel(root, documentRef) {
   if (!documentRef?.getElementById) return () => {};
@@ -30,7 +31,6 @@ export function installConnectionPanel(root, documentRef) {
   };
   const events = ['aio:workerHealth', 'aio:serverDataLoaded'];
   for (const event of events) root.addEventListener?.(event, render);
-  const previous = root._aioCheckSharedConnection;
   const check = async () => {
     if (disposed) return;
     const ai = documentRef.getElementById('shared-connection-status');
@@ -38,12 +38,12 @@ export function installConnectionPanel(root, documentRef) {
     try { await root._aioEnsureClaudeRoute?.(); } catch { /* Render the last verified state. */ }
     render();
   };
-  root._aioCheckSharedConnection = check;
+  const releaseActions = registerActions({ _aioCheckSharedConnection: check }, root);
   render();
   return () => {
     disposed = true;
     panel?.remove();
     for (const event of events) root.removeEventListener?.(event, render);
-    if (root._aioCheckSharedConnection === check) root._aioCheckSharedConnection = previous;
+    releaseActions();
   };
 }

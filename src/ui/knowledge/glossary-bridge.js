@@ -6,6 +6,7 @@
 //     search moved to the command search; loadKnowledgeSearch / openKnowledgeResult (below) are what it reads, with
 //     public-data/knowledge/search-index.json and the ranker (knowledge-search.js) loaded on its first query.
 import { CONCEPT_CORE } from '../../domain/knowledge/concept-core.js';
+import { registerActions } from '../actions/registry.js';
 import { knowledgeRouteHref, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { SCREEN_TERM_MARKED } from '../../domain/knowledge/screen-term-marked.js';
 import { CONCEPT_SURFACES, SCREEN_TERMS, SCREEN_ROUTE_LABELS, screenRoutesFor } from '../../domain/knowledge/concept-surfaces.js';
@@ -138,16 +139,18 @@ export function installGlossaryBridge({ root = globalThis, documentRef = root.do
   // The classic renderer (js/aio-ui.js renderGlossaryItems) lays each entry out from these parts.
   root._aioGlossaryEntryParts = (entry) => glossaryEntryParts(entry, root.GLOSSARY_FIGURE_SOURCES || null);
   // Its "이 개념이 쓰이는 화면" buttons (data-action) close the glossary, then open the screen or the concept document.
-  root._aioGlossaryOpenScreen = (route) => {
-    if (typeof root._aioCloseGlossary === 'function') root._aioCloseGlossary();
-    root.showPage?.(route);
-  };
-  root._aioGlossaryOpenConcept = (conceptId) => {
-    if (typeof root._aioCloseGlossary === 'function') root._aioCloseGlossary();
-    const route = { page: 'principles', params: { mode: 'concept', node: conceptId } };
-    if (root.AIO?.state?.activePage === 'principles' || typeof root.showPage !== 'function') { root.location.assign(routeUrl(root, route)); return; }
-    navigateKnowledgeRoute({ root, page: route.page, params: route.params });
-  };
+  registerActions({
+    _aioGlossaryOpenScreen: (route) => {
+      if (typeof root._aioCloseGlossary === 'function') root._aioCloseGlossary();
+      root.showPage?.(route);
+    },
+    _aioGlossaryOpenConcept: (conceptId) => {
+      if (typeof root._aioCloseGlossary === 'function') root._aioCloseGlossary();
+      const route = { page: 'principles', params: { mode: 'concept', node: conceptId } };
+      if (root.AIO?.state?.activePage === 'principles' || typeof root.showPage !== 'function') { root.location.assign(routeUrl(root, route)); return; }
+      navigateKnowledgeRoute({ root, page: route.page, params: route.params });
+    },
+  }, root);
 }
 
 // v59.70 (wave2-f S23): the glossary's own search box and its cross-surface section (research notes, "지금 값을 보는 화면")

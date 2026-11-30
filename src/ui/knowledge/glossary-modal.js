@@ -6,6 +6,7 @@
 // glossary-bridge.js; the registry stays in js/aio-glossary.js (root.GLOSSARY); HTML escaping is src/ui/html.js, which also strips
 // pictographs.
 import { escapeHtml as esc } from '../html.js';
+import { registerActions } from '../actions/registry.js';
 
 // 28 raw categories mixed subject, industry and difficulty on four rows; seven reader groups replace them
 // (each item keeps its own category tag).
@@ -204,8 +205,7 @@ export function installGlossaryModal(root, documentRef) {
   root.renderGlossaryCats = modal.renderCats;
   root.renderGlossaryItems = modal.renderItems;
   root.filterGlossary = (value) => modal.renderItems(value);
-  root._aioGlossaryCat = modal.selectCategory;
-  root._aioGlossaryShowAll = () => modal.renderItems('');
+  registerActions({ _aioCloseGlossary: modal.close, _aioGlossaryCat: modal.selectCategory, _aioGlossaryShowAll: () => modal.renderItems('') }, root);
   if (root._aioGlossaryPending) { const term = root._aioGlossaryPending; root._aioGlossaryPending = false; modal.open(typeof term === 'string' ? term : ''); }
   return modal;
 }
