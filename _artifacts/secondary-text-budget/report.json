@@ -2,34 +2,34 @@
   "gate": "v58.79 secondary-text-budget",
   "status": "PASS",
   "ceilings": {
-    "home": 186,
-    "signal": 355,
-    "breadth": 55,
-    "sentiment": 182,
-    "briefing": 137,
-    "technical": 143,
-    "macro": 305,
-    "fxbond": 219,
-    "fundamental": 34,
-    "themes": 77,
-    "theme-detail": 540,
-    "portfolio": 29,
-    "ticker": 15,
-    "market-news": 299,
-    "principles": 22,
-    "masters": 227,
-    "atlas": 36,
-    "guide": 162,
-    "screener": 1017,
-    "charts": 143
+    "home": 149,
+    "signal": 115,
+    "breadth": 41,
+    "sentiment": 174,
+    "briefing": 103,
+    "charts": 5,
+    "macro": 236,
+    "fxbond": 56,
+    "fundamental": 5,
+    "themes": 50,
+    "theme-detail": 503,
+    "portfolio": 5,
+    "ticker": 5,
+    "market-news": 109,
+    "principles": 5,
+    "masters": 220,
+    "atlas": 22,
+    "guide": 148,
+    "screener": 551,
+    "technical": 5
   },
   "over": [],
   "frameProblems": [],
   "failures": [],
   "routes": {
     "home": {
-      "total": 995,
-      "secondary": 157,
+      "total": 703,
+      "secondary": 131,
       "lines": [
         {
           "chars": 53,
@@ -42,19 +42,19 @@
           "text": "지수 비중이 커서 결과가 지수 방향에 바로 들어옵니다."
         },
         {
-          "chars": 27,
-          "classes": "page-subtitle  page-head",
-          "text": "10월 31일 토요일, 10/30 미국 종가 기준"
-        },
-        {
           "chars": 26,
           "classes": "home-ahead__why home-ahead__item home-ahead__list",
           "text": "결과에 따라 지금 시나리오가 바뀔 수 있습니다."
         },
         {
-          "chars": 21,
+          "chars": 11,
+          "classes": "page-subtitle  page-head",
+          "text": "10월 31일 토요일"
+        },
+        {
+          "chars": 11,
           "classes": "fall-bars__caption fall-bars sx-lede home-hero-lede",
-          "text": "종가 고점 대비 하락, 10/30 기준"
+          "text": "종가 고점 대비 하락"
         }
       ],
       "frames": [
@@ -77,19 +77,9 @@
       ]
     },
     "signal": {
-      "total": 3221,
-      "secondary": 140,
+      "total": 2499,
+      "secondary": 91,
       "lines": [
-        {
-          "chars": 27,
-          "classes": "page-subtitle  page-head",
-          "text": "10/30 미국 종가 기준, 지표 6개 판정 혼조"
-        },
-        {
-          "chars": 21,
-          "classes": "fall-bars__caption fall-bars mk-opening",
-          "text": "종가 고점 대비 하락, 10/30 기준"
-        },
         {
           "chars": 14,
           "classes": "regime-radar-legend",
@@ -117,13 +107,18 @@
         },
         {
           "chars": 11,
-          "classes": "basis-chip is-off ind-row__head ind-row",
-          "text": "10/29~10/30"
+          "classes": "fall-bars__caption fall-bars mk-opening",
+          "text": "종가 고점 대비 하락"
         },
         {
-          "chars": 11,
-          "classes": "basis-chip is-off ind-row__head ind-row",
-          "text": "10/29~10/30"
+          "chars": 5,
+          "classes": "sx-kicker mk-opening mk-hero__main",
+          "text": "하락 위치"
+        },
+        {
+          "chars": 5,
+          "classes": "sx-kicker mk-opening__session mk-opening",
+          "text": "직전 세션"
         },
         {
           "chars": 4,
@@ -134,13 +129,13 @@
       "frames": []
     },
     "breadth": {
-      "total": 2351,
-      "secondary": 51,
+      "total": 2372,
+      "secondary": 35,
       "lines": [
         {
-          "chars": 31,
+          "chars": 15,
           "classes": "page-subtitle  page-head",
-          "text": "10/30 미국 종가 기준, S&P 500 499개 종목"
+          "text": "S&P 500 499개 종목"
         },
         {
           "chars": 15,
@@ -165,8 +160,8 @@
       ]
     },
     "sentiment": {
-      "total": 1368,
-      "secondary": 179,
+      "total": 1337,
+      "secondary": 165,
       "lines": [
         {
           "chars": 20,
@@ -177,11 +172,6 @@
           "chars": 16,
           "classes": "basis-chip ind-row__head ind-row",
           "text": "10/30, 요소 6/6 반영"
-        },
-        {
-          "chars": 14,
-          "classes": "page-subtitle  page-head",
-          "text": "10/30 미국 종가 기준"
         },
         {
           "chars": 14,
@@ -227,13 +217,18 @@
           "chars": 8,
           "classes": "fig-parts__item is-part-3 fig-parts__legend",
           "text": "41.4% 약세"
+        },
+        {
+          "chars": 5,
+          "classes": "basis-chip ind-row__head ind-row",
+          "text": "10/30"
         }
       ],
       "frames": []
     },
     "briefing": {
-      "total": 3714,
-      "secondary": 132,
+      "total": 2786,
+      "secondary": 96,
       "lines": [
         {
           "chars": 41,
@@ -241,24 +236,14 @@
           "text": "선 S&P 500, 숫자 미 10년 금리 · 5거래일 -0.6%, -6bp"
         },
         {
-          "chars": 32,
-          "classes": "ai-analysis-scope basis-chip br-prose__ai br-prose",
-          "text": "생성 10/31 19:22 KST, 코스피 10/30 종가"
+          "chars": 23,
+          "classes": "aio-note-fold ai-analysis-rest-fold br-prose__ai",
+          "text": "AI 해설 이어서 — 시나리오, 다음 확인"
         },
         {
-          "chars": 17,
-          "classes": "page-subtitle br-kicker aio-section page-head page-head--stack br-masthead",
-          "text": "10/30(금) 미국 종가 기준"
-        },
-        {
-          "chars": 14,
-          "classes": "br-section__note br-section__head br-section",
-          "text": "10/23~10/30 종가"
-        },
-        {
-          "chars": 11,
-          "classes": "br-section__note br-section__head br-section",
-          "text": "각 값의 마지막 종가"
+          "chars": 12,
+          "classes": "ai-analysis-scope basis-chip br-prose__ai br-section br-prose",
+          "text": "코스피 10/30 종가"
         },
         {
           "chars": 10,
@@ -266,9 +251,9 @@
           "text": "· 미국 주말 휴장"
         },
         {
-          "chars": 5,
-          "classes": "aio-note-fold ai-analysis-note-fold br-prose__ai",
-          "text": "해설 범위"
+          "chars": 8,
+          "classes": "page-subtitle br-kicker aio-section page-head page-head--stack br-masthead",
+          "text": "10/30(금)"
         },
         {
           "chars": 2,
@@ -279,44 +264,13 @@
       "frames": []
     },
     "charts": {
-      "total": 1614,
-      "secondary": 128,
-      "lines": [
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 13,
-          "classes": "page-subtitle  page-head",
-          "text": "10/30 종가 · 일봉"
-        }
-      ],
+      "total": 1463,
+      "secondary": 0,
+      "lines": [],
       "frames": []
     },
     "macro": {
-      "total": 1469,
+      "total": 1462,
       "secondary": 226,
       "lines": [
         {
@@ -338,24 +292,9 @@
       "frames": []
     },
     "fxbond": {
-      "total": 1870,
-      "secondary": 98,
+      "total": 1815,
+      "secondary": 50,
       "lines": [
-        {
-          "chars": 18,
-          "classes": "briefing-h2-note briefing-h2 briefing-block rates-block sx-card sx-card--hero mk-curve-card",
-          "text": "공식 국채 곡선, 10/30 기준"
-        },
-        {
-          "chars": 16,
-          "classes": "rates-guide__title rates-guide rates-yields-box rates-curve-row",
-          "text": "만기별 금리와 1일·1주 변화"
-        },
-        {
-          "chars": 14,
-          "classes": "page-subtitle  page-head",
-          "text": "10/30 미국 종가 기준"
-        },
         {
           "chars": 13,
           "classes": "macro-stat-meta macro-stat macro-stat-grid",
@@ -395,13 +334,13 @@
       "frames": []
     },
     "fundamental": {
-      "total": 35,
+      "total": 28,
       "secondary": 0,
       "lines": [],
       "frames": []
     },
     "themes": {
-      "total": 1559,
+      "total": 1544,
       "secondary": 44,
       "lines": [
         {
@@ -427,8 +366,8 @@
       ]
     },
     "theme-detail": {
-      "total": 3524,
-      "secondary": 537,
+      "total": 3123,
+      "secondary": 488,
       "lines": [
         {
           "chars": 119,
@@ -444,11 +383,6 @@
           "chars": 68,
           "classes": "thp-why-list theme-detail-native-section thp-why",
           "text": "이익 전망: 최근 4주 구성 종목 상향 57건, 하향 50건(21/23종목) — 가격 움직임에 전망 상향이 같이 있습니다."
-        },
-        {
-          "chars": 49,
-          "classes": "theme-strength-basis thp-summary-provenance thp-expert",
-          "text": "AIO 참고 테마 분류, 구성 기준 2026-11-04(분류 검토일, 가격 기준일 아님)"
         },
         {
           "chars": 46,
@@ -489,35 +423,35 @@
           "chars": 3,
           "classes": "aio-term  thp-why-list",
           "text": "ETF"
+        },
+        {
+          "chars": 2,
+          "classes": "aio-term  thp-why-list",
+          "text": "%p"
         }
       ],
       "frames": []
     },
     "portfolio": {
-      "total": 164,
+      "total": 116,
       "secondary": 0,
       "lines": [],
       "frames": []
     },
     "ticker": {
-      "total": 179,
+      "total": 158,
       "secondary": 0,
       "lines": [],
       "frames": []
     },
     "market-news": {
-      "total": 1759,
-      "secondary": 136,
+      "total": 1720,
+      "secondary": 101,
       "lines": [
         {
           "chars": 32,
           "classes": "page-subtitle  page-head",
           "text": "10/30 08:00 ~ 10/31 08:00 KST 기사"
-        },
-        {
-          "chars": 22,
-          "classes": "briefing-h2-note aio-asof briefing-h2 aio-section briefing-block sx-card news-card",
-          "text": "최근 24시간, 10/31 19:05까지"
         },
         {
           "chars": 18,
@@ -560,14 +494,19 @@
           "text": "14시간 전"
         },
         {
-          "chars": 5,
-          "classes": "sx-kicker sx-tile news-feed-tile news-feed-tiles",
-          "text": "사실 추출"
+          "chars": 3,
+          "classes": "sx-chip sx-chip--sm news-topic-chip news-item-meta news-item-body",
+          "text": "매크로"
         },
         {
-          "chars": 4,
-          "classes": "news-feed-tile-note news-feed-tile-value sx-tile news-feed-tile",
-          "text": "/ 37"
+          "chars": 3,
+          "classes": "sx-chip sx-chip--sm news-topic-chip news-item-meta news-item-body",
+          "text": "크립토"
+        },
+        {
+          "chars": 3,
+          "classes": "sx-chip sx-chip--sm news-topic-chip news-item-meta news-item-body",
+          "text": "에너지"
         }
       ],
       "frames": []
@@ -579,8 +518,8 @@
       "frames": []
     },
     "masters": {
-      "total": 1652,
-      "secondary": 217,
+      "total": 1589,
+      "secondary": 210,
       "lines": [
         {
           "chars": 66,
@@ -603,11 +542,6 @@
           "text": "주식 분할·병합 미보정 수량 기준."
         },
         {
-          "chars": 9,
-          "classes": "masters-holdings-meta masters-entity-note masters-detail-card rl-main",
-          "text": "법인 전체 신고분"
-        },
-        {
           "chars": 5,
           "classes": "aio-note-fold masters-method-fold masters-holdings-section masters-change-ledger",
           "text": "분류 방법"
@@ -616,30 +550,30 @@
           "chars": 3,
           "classes": "aio-term masters-holdings-meta masters-filing-dates masters-detail-card",
           "text": "13F"
+        },
+        {
+          "chars": 2,
+          "classes": "aio-basis-btn masters-ticker-lookup",
+          "text": "근거"
         }
       ],
       "frames": []
     },
     "atlas": {
-      "total": 917,
-      "secondary": 21,
+      "total": 890,
+      "secondary": 16,
       "lines": [
         {
           "chars": 16,
           "classes": "atlas-layers-note rl-aside-block atlas-layers",
           "text": "기업은 역할 예시, 추천 아님"
-        },
-        {
-          "chars": 5,
-          "classes": "af-kicker af-article rl-main",
-          "text": "산업 지도"
         }
       ],
       "frames": []
     },
     "guide": {
-      "total": 158,
-      "secondary": 159,
+      "total": 139,
+      "secondary": 140,
       "lines": [
         {
           "chars": 33,
@@ -662,11 +596,6 @@
           "text": "데이터 출처, 자주 묻는 질문, 문제 해결"
         },
         {
-          "chars": 19,
-          "classes": "page-subtitle  page-head",
-          "text": "판정 기준, 유의사항, 데이터 출처"
-        },
-        {
           "chars": 15,
           "classes": "sh-guide-public-policy-toggle aio-fund sh-guide-public-policy-fold",
           "text": "이용 정책, 개인정보, 문의"
@@ -680,18 +609,13 @@
       "frames": []
     },
     "screener": {
-      "total": 1272,
-      "secondary": 612,
+      "total": 1169,
+      "secondary": 527,
       "lines": [
         {
           "chars": 88,
           "classes": "sx-tile scr-why-preview scr-why-drawer sx-inspector scr-split",
           "text": "종가가 50일선과 200일선 위에 있습니다. 3개월 수익률(+13.7%)은 S&P 500보다 13.7%p 높습니다. 빠진 필수값 없음, 걸린 반대 조건 없음."
-        },
-        {
-          "chars": 53,
-          "classes": "sx-meta scr-excess-legend  scr-why-section",
-          "text": "색 막대 = 종목, 옅은 막대 = S&P 500( ), 오른쪽 = 차이, 둘 다 10/30 종가"
         },
         {
           "chars": 36,
@@ -707,11 +631,6 @@
           "chars": 26,
           "classes": "page-subtitle scr-kicker",
           "text": "920종목 중 915종목 계산, 813종목 순위"
-        },
-        {
-          "chars": 24,
-          "classes": "page-subtitle scr-kicker",
-          "text": "미국 10/30 종가 기준, 10/31 계산"
         },
         {
           "chars": 23,
@@ -742,45 +661,24 @@
           "chars": 16,
           "classes": "scr-act-full sx-btn scr-why-actions",
           "text": "차트·가격 레벨·내 계획 점검"
+        },
+        {
+          "chars": 15,
+          "classes": "scr-why-factor-evidence sx-factor scr-why-factor",
+          "text": "비중 20%, 기여 16.6"
+        },
+        {
+          "chars": 15,
+          "classes": "scr-why-factor-evidence sx-factor scr-why-factor",
+          "text": "비중 20%, 기여 15.0"
         }
       ],
       "frames": []
     },
     "technical": {
-      "total": 1614,
-      "secondary": 128,
-      "lines": [
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 23,
-          "classes": "charts-legend charts-index-chart charts-card charts-index-card",
-          "text": "긴 점선 50일선, 촘촘한 점선 200일선"
-        },
-        {
-          "chars": 13,
-          "classes": "page-subtitle  page-head",
-          "text": "10/30 종가 · 일봉"
-        }
-      ],
+      "total": 1463,
+      "secondary": 0,
+      "lines": [],
       "frames": []
     }
   }

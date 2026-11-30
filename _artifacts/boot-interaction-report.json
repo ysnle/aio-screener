@@ -1,8 +1,8 @@
 {
   "schemaVersion": "aio-boot-performance-evidence.v1",
-  "observedAt": "2026-11-29T12:27:47.717Z",
-  "appRevision": "v60.72",
-  "gitHead": "bdc892b34a914637d4ac82f93f651e38e0f6c895",
+  "observedAt": "2026-11-30T06:05:40.405Z",
+  "appRevision": "v60.74",
+  "gitHead": "3206aa6591cb5ff0cf7b51294fef760c77753a6a",
   "gitClean": false,
   "environment": {
     "browser": "chromium",
@@ -16,89 +16,89 @@
   "targetStatus": "TARGET_MISS",
   "targetPolicy": "report-not-blocking",
   "targetFailures": [
-    "max long task 509 > 200",
-    "total long task 1223 > 1000",
-    "decoded same-origin JS 2.64MB > 1.5MB"
+    "max long task 591 > 200",
+    "total long task 1183 > 1000",
+    "decoded same-origin JS 2.46MB > 1.5MB"
   ],
   "metrics": {
-    "fcpMs": 912,
-    "dclMs": 348,
-    "loadMs": 355,
-    "maxLongTaskMs": 509,
-    "totalLongTaskMs": 1223,
+    "fcpMs": 1612,
+    "dclMs": 334,
+    "loadMs": 343,
+    "maxLongTaskMs": 591,
+    "totalLongTaskMs": 1183,
     "longTaskCount": 7,
     "longTaskObservationWindowMs": 2000,
-    "domNodes": 4001,
-    "activeRouteDomNodes": 1769,
+    "domNodes": 3910,
+    "activeRouteDomNodes": 1728,
     "scenarioDepthDeferred": true,
     "scenarioStateLoaded": true,
     "activePage": "page-signal",
     "bootStatusPresent": false,
-    "decodedJsBytes": 2766135,
-    "sameOriginScripts": 171,
+    "decodedJsBytes": 2583350,
+    "sameOriginScripts": 186,
     "crossOriginScripts": 1,
-    "resourceEntries": 234,
+    "resourceEntries": 249,
     "jsByKind": {
-      "esmBoot": 1352406,
-      "classicBoot": 945681,
+      "esmBoot": 1410795,
+      "classicBoot": 701158,
       "aiPanelBeforeUse": 0,
-      "postBootLazy": 468048
+      "postBootLazy": 471397
     },
     "aiPanelRequestsBeforeUse": [],
     "largestLazyFiles": [
       {
-        "path": "src/chunks/chunk-CB5EKO3X.js",
-        "bytes": 74935,
-        "startMs": 856
+        "path": "src/chunks/chunk-ZEVOI2HR.js",
+        "bytes": 74209,
+        "startMs": 780
       },
       {
-        "path": "src/chunks/market-regime-ZH5JL5PN.js",
-        "bytes": 42541,
-        "startMs": 2969
+        "path": "src/chunks/market-regime-X566V76P.js",
+        "bytes": 41937,
+        "startMs": 2849
       },
       {
-        "path": "src/chunks/legacy-screen-bridges-QTVSAQIE.js",
-        "bytes": 25702,
-        "startMs": 237
+        "path": "src/chunks/legacy-screen-bridges-OGPGQYAV.js",
+        "bytes": 23671,
+        "startMs": 232
       },
       {
-        "path": "src/chunks/analysis-ZH35RX6W.js",
-        "bytes": 20383,
-        "startMs": 336
+        "path": "src/chunks/analysis-WFFLVUSB.js",
+        "bytes": 20713,
+        "startMs": 323
       },
       {
-        "path": "src/chunks/chunk-3GMPM77O.js",
-        "bytes": 20294,
-        "startMs": 856
+        "path": "src/chunks/chunk-AMBE7TPF.js",
+        "bytes": 20364,
+        "startMs": 780
       },
       {
-        "path": "src/chunks/session-lean-DSZECJVW.js",
-        "bytes": 18574,
-        "startMs": 480
+        "path": "src/chunks/session-lean-Y5C6CQYN.js",
+        "bytes": 18742,
+        "startMs": 464
       },
       {
-        "path": "src/chunks/chunk-U7ME3ACH.js",
+        "path": "src/chunks/chunk-RKQ5KJXN.js",
         "bytes": 15984,
-        "startMs": 857
+        "startMs": 781
       },
       {
-        "path": "src/chunks/chunk-S63VMWGM.js",
-        "bytes": 14944,
-        "startMs": 856
+        "path": "src/chunks/chunk-CTTWLZZD.js",
+        "bytes": 14903,
+        "startMs": 780
       }
     ],
     "measuredBundle": "deploy",
     "aiPanelOnHover": [
       "src/chunks/ai-profile-3BLE2GDM.js",
-      "src/chunks/panel-V6BW77QX.js",
+      "src/chunks/panel-H3D5K3QR.js",
       "src/chunks/request-pipeline-3HGKXAVM.js",
       "src/chunks/supplied-materials-IDFFOHN4.js"
     ],
     "glossaryBeforeUse": false,
     "termMarksBeforeGlossary": 16,
     "glossaryOnTermHover": true,
-    "routeMs": 136,
-    "wallMs": 10112,
+    "routeMs": 103,
+    "wallMs": 10014,
     "totalExternalRequests": 33,
     "quoteRequests": 24,
     "initialExternalRequests": 8,
@@ -128,6 +128,16 @@
         "name": "고용 급랭"
       }
     },
-    "decodedJsMb": 2.64
+    "tapsBeforeModuleBoot": {
+      "passed": true,
+      "stalledRequests": 1,
+      "moduleBootHeld": true,
+      "dispatchInstalled": true,
+      "landing": "page-home",
+      "afterMenuTap": "page-signal",
+      "hash": "#signal",
+      "themeToggled": true
+    },
+    "decodedJsMb": 2.46
   }
 }

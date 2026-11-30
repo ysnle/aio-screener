@@ -6,21 +6,21 @@
     "P1626",
     "P1627"
   ],
-  "version": "v60.72",
+  "version": "v60.74",
   "sourceHashes": {
-    "index.html": "62257f16bed104fb56abe2d64d777ca8e2bfd204f5e67a59682d2032298530fa",
-    "src/ui/pages/entity.js": "0596fe3d77077e29f42ef54740258cc236406a35a5a6770d891616253b06cb94",
-    "src/ui/pages/screener.js": "667d6bd98c8a4eb5cc3ba65c71026a34e7f769c2b3ac17e9f4e6b961aac98a74",
-    "src/ui/pages/analysis.js": "834c1eece24e6e1a4d8125aab58970738b592f510297a8564d5f6b1de7720a4b",
-    "src/ui/components/stock-chart.js": "0fef4f296f1c91b97d49c7f9768eb006b53202a116b58764c6618fcc207a6d4c",
+    "index.html": "65a38ee6bb3e5f3be3500c992581615850c0f20b8b3c53f92b99b7f2c9bf1686",
+    "src/ui/pages/entity.js": "eaa5d8abdd4f1cf59cb99217589ffd2ccb75205af7879fe613b3b8c7c51efc94",
+    "src/ui/pages/screener.js": "5b7c2f0abd7023d3a6ca1dd65542c5928e35b6ae93232fb4677dee893fe3377c",
+    "src/ui/pages/analysis.js": "40f892132eddc13679f6f9705083fcefd666c709998b2dd62adde5bafef78863",
+    "src/ui/components/stock-chart.js": "9af94dac025410d7ff771c152d7fc20f4a71d2341afd9216fc55990995f15f7c",
     "src/ui/components/company-overview.js": "827900780d5473fb529709cbdc8d84d547ed82bda87e56565cfe7ea40eb86536",
-    "src/ui/components/fiscal-read.js": "e94e2a31fcf1d972776d8175117454f9170c6177775a7210fad02cbdd5be34bf",
-    "src/data/entity-summary.js": "2d5c13a5c34c3f9ad99b9afbcc3d022a662f51e8a3303413494e8d3aef400e1d",
-    "src/domain/screener/market-scope.js": "9dfbe8adec972c7212c85044ad26d3ec0cbc6714fa3bfd21915cdc76957d508d",
-    "src/domain/screener/factor-ranks.js": "94c8472c6d4db5155f83bda880e25493e71ad668adf354e0ea49489a03c21ef8",
+    "src/ui/components/fiscal-read.js": "d23739be0389e1d8e0755cfb71da5acac4db3fe2ec4428c87aa093ba560a147f",
+    "src/data/entity-summary.js": "9373b2ca171f01db9472e13dc445b50623d3d8f8e5b7203759e879aff731914c",
+    "src/domain/instruments/listing-market.js": "1b97cd28e7de9a23e8930f2260b69a488311496d6e9f20392a2dc488b106ba05",
+    "src/domain/screener/factor-ranks.js": "63969a058e29965a5221c0413ac13cc29fcfc725fc097517c08869ff7a1bf3ba",
     "src/data/providers/screener.js": "3bdcaf78f6ce687ec4d0ec533cbf701630dbe35570b9be45d5cc471c48e90916",
     "src/domain/fundamental/fiscal-read.js": "7da01543394ee53a22daf7594e31757028fa35dafabb7adab4910b677dd1bf9c",
-    "src/domain/technical/chart-scenarios.js": "1f4e67f0754693403583cd74e366cbf512f9e404c5e13bb51406f24e75f181d7"
+    "src/domain/technical/chart-scenarios.js": "1bbb3761d620bc964da4c1e5bd749e537f7fe1d355eb528adc46cf0690b53b1d"
   },
   "evidence": "Headless real route lifecycle with intercepted synthetic AEHR Yahoo chart fixture; unrelated Yahoo tickers return explicit offline 404, other external calls aborted; local published screener/SEC artifacts. Not live market/provider certification.",
   "paidCalls": 0,
@@ -63,10 +63,28 @@
   ],
   "observations": [
     {
+      "label": "tablet-light",
+      "summary": {
+        "price": "$84.64",
+        "basis": "2026-10-10 05:00 한국 시간 관측",
+        "name": "Aehr Test Systems",
+        "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
+        "source": "https://finance.yahoo.com/quote/AEHR/history/",
+        "sections": [
+          "business",
+          "place",
+          "money"
+        ],
+        "chart": false,
+        "active": "page-ticker"
+      },
+      "fixtureRequests": 2
+    },
+    {
       "label": "phone-light",
       "summary": {
         "price": "$84.64",
-        "basis": "정규장 관측가, 2026-10-10 05:00 한국 시간",
+        "basis": "2026-10-10 05:00 한국 시간 관측",
         "name": "Aehr Test Systems",
         "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
         "source": "https://finance.yahoo.com/quote/AEHR/history/",
@@ -96,10 +114,18 @@
       }
     },
     {
-      "label": "tablet-light",
+      "label": "tablet-light/summary",
+      "layout": {
+        "route": "page-ticker",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
+      "label": "phone-dark",
       "summary": {
         "price": "$84.64",
-        "basis": "정규장 관측가, 2026-10-10 05:00 한국 시간",
+        "basis": "2026-10-10 05:00 한국 시간 관측",
         "name": "Aehr Test Systems",
         "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
         "source": "https://finance.yahoo.com/quote/AEHR/history/",
@@ -114,39 +140,6 @@
       "fixtureRequests": 2
     },
     {
-      "label": "tablet-light/summary",
-      "layout": {
-        "route": "page-ticker",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
-      "label": "tablet-light",
-      "companyFoldRerender": {
-        "open": true,
-        "focus": true
-      }
-    },
-    {
-      "label": "phone-dark",
-      "summary": {
-        "price": "$84.64",
-        "basis": "정규장 관측가, 2026-10-10 05:00 한국 시간",
-        "name": "Aehr Test Systems",
-        "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
-        "source": "https://finance.yahoo.com/quote/AEHR/history/",
-        "sections": [
-          "business",
-          "place",
-          "money"
-        ],
-        "chart": false,
-        "active": "page-ticker"
-      },
-      "fixtureRequests": 3
-    },
-    {
       "label": "phone-dark/summary",
       "layout": {
         "route": "page-ticker",
@@ -155,6 +148,13 @@
       }
     },
     {
+      "label": "tablet-light",
+      "companyFoldRerender": {
+        "open": true,
+        "focus": true
+      }
+    },
+    {
       "label": "phone-dark",
       "companyFoldRerender": {
         "open": true,
@@ -162,225 +162,7 @@
       }
     },
     {
-      "label": "tablet-light",
-      "market": "US",
-      "listing": [
-        {
-          "symbol": "GME",
-          "price": "$26.3411/27 종가",
-          "ret3m": 47.4
-        },
-        {
-          "symbol": "EPAM",
-          "price": "$163.8311/27 종가",
-          "ret3m": 42.7
-        },
-        {
-          "symbol": "ACN",
-          "price": "$241.8411/27 종가",
-          "ret3m": 28.6
-        },
-        {
-          "symbol": "BBY",
-          "price": "$104.1811/27 종가",
-          "ret3m": 27.7
-        },
-        {
-          "symbol": "PTC",
-          "price": "$196.8511/27 종가",
-          "ret3m": 25.3
-        },
-        {
-          "symbol": "REGN",
-          "price": "$992.1411/27 종가",
-          "ret3m": 25.1
-        },
-        {
-          "symbol": "OKTA",
-          "price": "$207.4611/27 종가",
-          "ret3m": 24.8
-        },
-        {
-          "symbol": "EXEL",
-          "price": "$67.6111/27 종가",
-          "ret3m": 24.2
-        },
-        {
-          "symbol": "ULTA",
-          "price": "$642.5011/27 종가",
-          "ret3m": 24.1
-        },
-        {
-          "symbol": "SN",
-          "price": "$236.9811/27 종가",
-          "ret3m": 23.9
-        },
-        {
-          "symbol": "ALLE",
-          "price": "$191.7711/27 종가",
-          "ret3m": 22.2
-        },
-        {
-          "symbol": "VLTO",
-          "price": "$120.0611/27 종가",
-          "ret3m": 22
-        }
-      ],
-      "note": "미국 순위 계산 817종목(기본 종목 범위), 표시 331개"
-    },
-    {
       "label": "phone-light",
-      "market": "US",
-      "listing": [
-        {
-          "symbol": "GME",
-          "price": "$26.3411/27 종가",
-          "ret3m": 47.4
-        },
-        {
-          "symbol": "EPAM",
-          "price": "$163.8311/27 종가",
-          "ret3m": 42.7
-        },
-        {
-          "symbol": "ACN",
-          "price": "$241.8411/27 종가",
-          "ret3m": 28.6
-        },
-        {
-          "symbol": "BBY",
-          "price": "$104.1811/27 종가",
-          "ret3m": 27.7
-        },
-        {
-          "symbol": "PTC",
-          "price": "$196.8511/27 종가",
-          "ret3m": 25.3
-        },
-        {
-          "symbol": "REGN",
-          "price": "$992.1411/27 종가",
-          "ret3m": 25.1
-        },
-        {
-          "symbol": "OKTA",
-          "price": "$207.4611/27 종가",
-          "ret3m": 24.8
-        },
-        {
-          "symbol": "EXEL",
-          "price": "$67.6111/27 종가",
-          "ret3m": 24.2
-        },
-        {
-          "symbol": "ULTA",
-          "price": "$642.5011/27 종가",
-          "ret3m": 24.1
-        },
-        {
-          "symbol": "SN",
-          "price": "$236.9811/27 종가",
-          "ret3m": 23.9
-        },
-        {
-          "symbol": "ALLE",
-          "price": "$191.7711/27 종가",
-          "ret3m": 22.2
-        },
-        {
-          "symbol": "VLTO",
-          "price": "$120.0611/27 종가",
-          "ret3m": 22
-        }
-      ],
-      "note": "미국 순위 계산 817종목(기본 종목 범위), 표시 331개"
-    },
-    {
-      "label": "tablet-light",
-      "market": "KR",
-      "listing": [
-        {
-          "symbol": "180640.KS",
-          "price": "—",
-          "ret3m": 96
-        },
-        {
-          "symbol": "328130.KQ",
-          "price": "—",
-          "ret3m": 92.9
-        },
-        {
-          "symbol": "032500.KQ",
-          "price": "—",
-          "ret3m": 79.7
-        },
-        {
-          "symbol": "043260.KQ",
-          "price": "—",
-          "ret3m": 43.1
-        },
-        {
-          "symbol": "218410.KQ",
-          "price": "—",
-          "ret3m": 39.4
-        },
-        {
-          "symbol": "041510.KQ",
-          "price": "—",
-          "ret3m": 30.4
-        },
-        {
-          "symbol": "122870.KQ",
-          "price": "—",
-          "ret3m": 24.9
-        },
-        {
-          "symbol": "000500.KS",
-          "price": "—",
-          "ret3m": 22.9
-        },
-        {
-          "symbol": "028050.KS",
-          "price": "—",
-          "ret3m": 21.4
-        },
-        {
-          "symbol": "108490.KQ",
-          "price": "—",
-          "ret3m": 20.8
-        },
-        {
-          "symbol": "277810.KQ",
-          "price": "—",
-          "ret3m": 17.9
-        },
-        {
-          "symbol": "145720.KS",
-          "price": "—",
-          "ret3m": 16.3
-        }
-      ],
-      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
-    },
-    {
-      "label": "tablet-light",
-      "currencyFormat": {
-        "usd": "$84.64",
-        "krw": "₩73,000",
-        "missing": "—"
-      },
-      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
-    },
-    {
-      "label": "tablet-light/screener",
-      "layout": {
-        "route": "page-screener",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
-      "label": "phone-dark",
       "market": "US",
       "listing": [
         {
@@ -531,6 +313,224 @@
       }
     },
     {
+      "label": "tablet-light",
+      "market": "US",
+      "listing": [
+        {
+          "symbol": "GME",
+          "price": "$26.3411/27 종가",
+          "ret3m": 47.4
+        },
+        {
+          "symbol": "EPAM",
+          "price": "$163.8311/27 종가",
+          "ret3m": 42.7
+        },
+        {
+          "symbol": "ACN",
+          "price": "$241.8411/27 종가",
+          "ret3m": 28.6
+        },
+        {
+          "symbol": "BBY",
+          "price": "$104.1811/27 종가",
+          "ret3m": 27.7
+        },
+        {
+          "symbol": "PTC",
+          "price": "$196.8511/27 종가",
+          "ret3m": 25.3
+        },
+        {
+          "symbol": "REGN",
+          "price": "$992.1411/27 종가",
+          "ret3m": 25.1
+        },
+        {
+          "symbol": "OKTA",
+          "price": "$207.4611/27 종가",
+          "ret3m": 24.8
+        },
+        {
+          "symbol": "EXEL",
+          "price": "$67.6111/27 종가",
+          "ret3m": 24.2
+        },
+        {
+          "symbol": "ULTA",
+          "price": "$642.5011/27 종가",
+          "ret3m": 24.1
+        },
+        {
+          "symbol": "SN",
+          "price": "$236.9811/27 종가",
+          "ret3m": 23.9
+        },
+        {
+          "symbol": "ALLE",
+          "price": "$191.7711/27 종가",
+          "ret3m": 22.2
+        },
+        {
+          "symbol": "VLTO",
+          "price": "$120.0611/27 종가",
+          "ret3m": 22
+        }
+      ],
+      "note": "미국 순위 계산 817종목(기본 종목 범위), 표시 331개"
+    },
+    {
+      "label": "phone-dark",
+      "market": "US",
+      "listing": [
+        {
+          "symbol": "GME",
+          "price": "$26.3411/27 종가",
+          "ret3m": 47.4
+        },
+        {
+          "symbol": "EPAM",
+          "price": "$163.8311/27 종가",
+          "ret3m": 42.7
+        },
+        {
+          "symbol": "ACN",
+          "price": "$241.8411/27 종가",
+          "ret3m": 28.6
+        },
+        {
+          "symbol": "BBY",
+          "price": "$104.1811/27 종가",
+          "ret3m": 27.7
+        },
+        {
+          "symbol": "PTC",
+          "price": "$196.8511/27 종가",
+          "ret3m": 25.3
+        },
+        {
+          "symbol": "REGN",
+          "price": "$992.1411/27 종가",
+          "ret3m": 25.1
+        },
+        {
+          "symbol": "OKTA",
+          "price": "$207.4611/27 종가",
+          "ret3m": 24.8
+        },
+        {
+          "symbol": "EXEL",
+          "price": "$67.6111/27 종가",
+          "ret3m": 24.2
+        },
+        {
+          "symbol": "ULTA",
+          "price": "$642.5011/27 종가",
+          "ret3m": 24.1
+        },
+        {
+          "symbol": "SN",
+          "price": "$236.9811/27 종가",
+          "ret3m": 23.9
+        },
+        {
+          "symbol": "ALLE",
+          "price": "$191.7711/27 종가",
+          "ret3m": 22.2
+        },
+        {
+          "symbol": "VLTO",
+          "price": "$120.0611/27 종가",
+          "ret3m": 22
+        }
+      ],
+      "note": "미국 순위 계산 817종목(기본 종목 범위), 표시 331개"
+    },
+    {
+      "label": "tablet-light",
+      "market": "KR",
+      "listing": [
+        {
+          "symbol": "180640.KS",
+          "price": "—",
+          "ret3m": 96
+        },
+        {
+          "symbol": "328130.KQ",
+          "price": "—",
+          "ret3m": 92.9
+        },
+        {
+          "symbol": "032500.KQ",
+          "price": "—",
+          "ret3m": 79.7
+        },
+        {
+          "symbol": "043260.KQ",
+          "price": "—",
+          "ret3m": 43.1
+        },
+        {
+          "symbol": "218410.KQ",
+          "price": "—",
+          "ret3m": 39.4
+        },
+        {
+          "symbol": "041510.KQ",
+          "price": "—",
+          "ret3m": 30.4
+        },
+        {
+          "symbol": "122870.KQ",
+          "price": "—",
+          "ret3m": 24.9
+        },
+        {
+          "symbol": "000500.KS",
+          "price": "—",
+          "ret3m": 22.9
+        },
+        {
+          "symbol": "028050.KS",
+          "price": "—",
+          "ret3m": 21.4
+        },
+        {
+          "symbol": "108490.KQ",
+          "price": "—",
+          "ret3m": 20.8
+        },
+        {
+          "symbol": "277810.KQ",
+          "price": "—",
+          "ret3m": 17.9
+        },
+        {
+          "symbol": "145720.KS",
+          "price": "—",
+          "ret3m": 16.3
+        }
+      ],
+      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
+    },
+    {
+      "label": "tablet-light",
+      "currencyFormat": {
+        "usd": "$84.64",
+        "krw": "₩73,000",
+        "missing": "—"
+      },
+      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
+    },
+    {
+      "label": "tablet-light/screener",
+      "layout": {
+        "route": "page-screener",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
       "label": "phone-light",
       "fiscal": {
         "rows": 19,
@@ -629,6 +629,82 @@
       }
     },
     {
+      "label": "phone-dark",
+      "market": "KR",
+      "listing": [
+        {
+          "symbol": "180640.KS",
+          "price": "—",
+          "ret3m": 96
+        },
+        {
+          "symbol": "328130.KQ",
+          "price": "—",
+          "ret3m": 92.9
+        },
+        {
+          "symbol": "032500.KQ",
+          "price": "—",
+          "ret3m": 79.7
+        },
+        {
+          "symbol": "043260.KQ",
+          "price": "—",
+          "ret3m": 43.1
+        },
+        {
+          "symbol": "218410.KQ",
+          "price": "—",
+          "ret3m": 39.4
+        },
+        {
+          "symbol": "041510.KQ",
+          "price": "—",
+          "ret3m": 30.4
+        },
+        {
+          "symbol": "122870.KQ",
+          "price": "—",
+          "ret3m": 24.9
+        },
+        {
+          "symbol": "000500.KS",
+          "price": "—",
+          "ret3m": 22.9
+        },
+        {
+          "symbol": "028050.KS",
+          "price": "—",
+          "ret3m": 21.4
+        },
+        {
+          "symbol": "108490.KQ",
+          "price": "—",
+          "ret3m": 20.8
+        },
+        {
+          "symbol": "277810.KQ",
+          "price": "—",
+          "ret3m": 17.9
+        },
+        {
+          "symbol": "145720.KS",
+          "price": "—",
+          "ret3m": 16.3
+        }
+      ],
+      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
+    },
+    {
+      "label": "phone-dark",
+      "currencyFormat": {
+        "usd": "$84.64",
+        "krw": "₩73,000",
+        "missing": "—"
+      },
+      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
+    },
+    {
       "label": "tablet-light",
       "fiscal": {
         "rows": 19,
@@ -719,93 +795,17 @@
       }
     },
     {
-      "label": "tablet-light/fiscal",
+      "label": "phone-dark/screener",
       "layout": {
-        "route": "page-fundamental",
+        "route": "page-screener",
         "overflow": 0,
         "clipped": []
       }
     },
     {
-      "label": "phone-dark",
-      "market": "KR",
-      "listing": [
-        {
-          "symbol": "180640.KS",
-          "price": "—",
-          "ret3m": 96
-        },
-        {
-          "symbol": "328130.KQ",
-          "price": "—",
-          "ret3m": 92.9
-        },
-        {
-          "symbol": "032500.KQ",
-          "price": "—",
-          "ret3m": 79.7
-        },
-        {
-          "symbol": "043260.KQ",
-          "price": "—",
-          "ret3m": 43.1
-        },
-        {
-          "symbol": "218410.KQ",
-          "price": "—",
-          "ret3m": 39.4
-        },
-        {
-          "symbol": "041510.KQ",
-          "price": "—",
-          "ret3m": 30.4
-        },
-        {
-          "symbol": "122870.KQ",
-          "price": "—",
-          "ret3m": 24.9
-        },
-        {
-          "symbol": "000500.KS",
-          "price": "—",
-          "ret3m": 22.9
-        },
-        {
-          "symbol": "028050.KS",
-          "price": "—",
-          "ret3m": 21.4
-        },
-        {
-          "symbol": "108490.KQ",
-          "price": "—",
-          "ret3m": 20.8
-        },
-        {
-          "symbol": "277810.KQ",
-          "price": "—",
-          "ret3m": 17.9
-        },
-        {
-          "symbol": "145720.KS",
-          "price": "—",
-          "ret3m": 16.3
-        }
-      ],
-      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
-    },
-    {
-      "label": "phone-dark",
-      "currencyFormat": {
-        "usd": "$84.64",
-        "krw": "₩73,000",
-        "missing": "—"
-      },
-      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
-    },
-    {
-      "label": "phone-dark/screener",
+      "label": "tablet-light/fiscal",
       "layout": {
-        "route": "page-screener",
+        "route": "page-fundamental",
         "overflow": 0,
         "clipped": []
       }
@@ -1002,7 +1002,7 @@
       "label": "desktop-light",
       "summary": {
         "price": "$84.64",
-        "basis": "정규장 관측가, 2026-10-10 05:00 한국 시간",
+        "basis": "2026-10-10 05:00 한국 시간 관측",
         "name": "Aehr Test Systems",
         "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
         "source": "https://finance.yahoo.com/quote/AEHR/history/",
@@ -1025,10 +1025,17 @@
       }
     },
     {
+      "label": "desktop-light",
+      "companyFoldRerender": {
+        "open": true,
+        "focus": true
+      }
+    },
+    {
       "label": "desktop-dark",
       "summary": {
         "price": "$84.64",
-        "basis": "정규장 관측가, 2026-10-10 05:00 한국 시간",
+        "basis": "2026-10-10 05:00 한국 시간 관측",
         "name": "Aehr Test Systems",
         "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
         "source": "https://finance.yahoo.com/quote/AEHR/history/",
@@ -1040,21 +1047,13 @@
         "chart": false,
         "active": "page-ticker"
       },
-      "fixtureRequests": 3
-    },
-    {
-      "label": "desktop-dark/summary",
-      "layout": {
-        "route": "page-ticker",
-        "overflow": 0,
-        "clipped": []
-      }
+      "fixtureRequests": 2
     },
     {
       "label": "tablet-dark",
       "summary": {
         "price": "$84.64",
-        "basis": "정규장 관측가, 2026-10-10 05:00 한국 시간",
+        "basis": "2026-10-10 05:00 한국 시간 관측",
         "name": "Aehr Test Systems",
         "business": "사업분류미국 상장 기업섹터기술사업 설명 자료 없음",
         "source": "https://finance.yahoo.com/quote/AEHR/history/",
@@ -1077,21 +1076,22 @@
       }
     },
     {
-      "label": "desktop-dark",
-      "companyFoldRerender": {
-        "open": true,
-        "focus": true
-      }
-    },
-    {
-      "label": "desktop-light",
-      "companyFoldRerender": {
-        "open": true,
-        "focus": true
-      }
-    },
-    {
       "label": "tablet-dark",
+      "companyFoldRerender": {
+        "open": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "desktop-dark/summary",
+      "layout": {
+        "route": "page-ticker",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
+      "label": "desktop-dark",
       "companyFoldRerender": {
         "open": true,
         "focus": true
@@ -1383,6 +1383,90 @@
       }
     },
     {
+      "label": "tablet-dark",
+      "market": "KR",
+      "listing": [
+        {
+          "symbol": "180640.KS",
+          "price": "—",
+          "ret3m": 96
+        },
+        {
+          "symbol": "328130.KQ",
+          "price": "—",
+          "ret3m": 92.9
+        },
+        {
+          "symbol": "032500.KQ",
+          "price": "—",
+          "ret3m": 79.7
+        },
+        {
+          "symbol": "043260.KQ",
+          "price": "—",
+          "ret3m": 43.1
+        },
+        {
+          "symbol": "218410.KQ",
+          "price": "—",
+          "ret3m": 39.4
+        },
+        {
+          "symbol": "041510.KQ",
+          "price": "—",
+          "ret3m": 30.4
+        },
+        {
+          "symbol": "122870.KQ",
+          "price": "—",
+          "ret3m": 24.9
+        },
+        {
+          "symbol": "000500.KS",
+          "price": "—",
+          "ret3m": 22.9
+        },
+        {
+          "symbol": "028050.KS",
+          "price": "—",
+          "ret3m": 21.4
+        },
+        {
+          "symbol": "108490.KQ",
+          "price": "—",
+          "ret3m": 20.8
+        },
+        {
+          "symbol": "277810.KQ",
+          "price": "—",
+          "ret3m": 17.9
+        },
+        {
+          "symbol": "145720.KS",
+          "price": "—",
+          "ret3m": 16.3
+        }
+      ],
+      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
+    },
+    {
+      "label": "tablet-dark",
+      "currencyFormat": {
+        "usd": "$84.64",
+        "krw": "₩73,000",
+        "missing": "—"
+      },
+      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
+    },
+    {
+      "label": "tablet-dark/screener",
+      "layout": {
+        "route": "page-screener",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
       "label": "desktop-dark",
       "market": "KR",
       "listing": [
@@ -1566,90 +1650,6 @@
     },
     {
       "label": "tablet-dark",
-      "market": "KR",
-      "listing": [
-        {
-          "symbol": "180640.KS",
-          "price": "—",
-          "ret3m": 96
-        },
-        {
-          "symbol": "328130.KQ",
-          "price": "—",
-          "ret3m": 92.9
-        },
-        {
-          "symbol": "032500.KQ",
-          "price": "—",
-          "ret3m": 79.7
-        },
-        {
-          "symbol": "043260.KQ",
-          "price": "—",
-          "ret3m": 43.1
-        },
-        {
-          "symbol": "218410.KQ",
-          "price": "—",
-          "ret3m": 39.4
-        },
-        {
-          "symbol": "041510.KQ",
-          "price": "—",
-          "ret3m": 30.4
-        },
-        {
-          "symbol": "122870.KQ",
-          "price": "—",
-          "ret3m": 24.9
-        },
-        {
-          "symbol": "000500.KS",
-          "price": "—",
-          "ret3m": 22.9
-        },
-        {
-          "symbol": "028050.KS",
-          "price": "—",
-          "ret3m": 21.4
-        },
-        {
-          "symbol": "108490.KQ",
-          "price": "—",
-          "ret3m": 20.8
-        },
-        {
-          "symbol": "277810.KQ",
-          "price": "—",
-          "ret3m": 17.9
-        },
-        {
-          "symbol": "145720.KS",
-          "price": "—",
-          "ret3m": 16.3
-        }
-      ],
-      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
-    },
-    {
-      "label": "tablet-dark",
-      "currencyFormat": {
-        "usd": "$84.64",
-        "krw": "₩73,000",
-        "missing": "—"
-      },
-      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
-    },
-    {
-      "label": "tablet-dark/screener",
-      "layout": {
-        "route": "page-screener",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
-      "label": "desktop-dark",
       "fiscal": {
         "rows": 19,
         "captions": [
@@ -1739,15 +1739,7 @@
       }
     },
     {
-      "label": "desktop-dark/fiscal",
-      "layout": {
-        "route": "page-fundamental",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
-      "label": "tablet-dark",
+      "label": "desktop-dark",
       "fiscal": {
         "rows": 19,
         "captions": [
@@ -1845,6 +1837,14 @@
       }
     },
     {
+      "label": "desktop-dark/fiscal",
+      "layout": {
+        "route": "page-fundamental",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
       "label": "desktop-light",
       "technical": {
         "scenarios": [
@@ -1897,14 +1897,6 @@
       }
     },
     {
-      "label": "desktop-dark/technical",
-      "layout": {
-        "route": "page-charts",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
       "label": "tablet-dark",
       "technical": {
         "scenarios": [
@@ -1924,6 +1916,14 @@
         "volume": "거래 집중 가격대, 일봉 추정2026-04-13~2026-10-09, 130거래일 · 최대 거래 가격대(POC) $75.90~$76.85 · 가치 영역(거래의 71%) $68.24~$82.60$75.89~$76.857.9%$78.77~$79.726.2%$73.98~$74.945.1%일별 거래량을 그날 저가~고가 범위에 균등 배분한 참고 분포입니다. 실제 가격별 체결량·보유자의 매입단가·매수/매도 우위를 보여주지는 않습니다. 구간은 관찰할 가격대이며 지지·저항을 보장하지 않습니다.",
         "zones": 3,
         "logic": "계산 방법 · 차트를 읽는 순서와 계산 기준① 완료된 일봉과 30주선으로 큰 추세를 확인합니다. ② 8·21·50·200일선과 수축 고점/저점으로 현재 가격 구조를 읽습니다. ③ 상승·하락일 거래량과 평균 거래량 대비로 참여를 확인합니다. ④ 같은 시장 지수의 동일 기간 수익률과 비교합니다. ⑤ 가격이 관찰 구간 위·안·아래로 움직일 때 해석을 갱신합니다. 지표 하나만으로 미래 방향을 확정하지 않습니다.상대강도선: 각 거래일 종가를 같은 날(없으면 3일 이내 직전) S&P 500 종가로 나눈 값을 첫 비교일 100으로 맞춰 가격 아래 칸에 그립니다. 선이 오르면 지수보다 강했다는 뜻이고, 점은 직전 1년(252거래일, 비교값 240개 이상) 중 가장 높은 값을 새로 쓴 날입니다. 가격이 고점 아래인데 선이 먼저 신고가를 쓰면 지수 대비 강세가 가격보다 앞선 것으로 읽습니다. 지수 기록이 1년에 못 미치면 점은 찍지 않습니다."
+      }
+    },
+    {
+      "label": "desktop-dark/technical",
+      "layout": {
+        "route": "page-charts",
+        "overflow": 0,
+        "clipped": []
       }
     },
     {
