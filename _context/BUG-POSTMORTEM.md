@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2789 - v60.75 - 기준선에 닿지 않은 값이 반올림 때문에 닿은 것처럼 표시됐다 (2026-11-30)
+
+- symptom/reproduction: 브리핑 달러 축이 '부담까지 0.0%'(실제 0.05%), 시장 폭이 '50% 미만' 옆에 '50%'와 '50%까지 0%p'(실제 49.7%), 매크로 달러가 '+2.0%로 부담 기준(+2%) 안쪽'(실제 +1.95%), 실적 요약이 예상 EPS $2.52 옆에 '+6.1%'(예상 $2.525)로 표시됐다.
+- root_cause: 값과 기준선을 같은 자릿수로 반올림해 표시하면서, 판정은 반올림 전 값으로 했다. 표시 자릿수가 판정과 어긋나는 구간을 다루는 규칙이 없었다.
+- fix: 기준선까지의 거리와 기준선 위로 반올림되는 값은 한 자리 더 보여 준다(market-read distanceText, breadth-face exactShare, macro-chapters 달러). 주당 금액은 센트로 떨어지지 않으면 셋째 자리까지 보여 준다(usdPerShareText).
+- violated_rule: 표시된 숫자만으로 판정을 다시 계산할 수 있어야 한다.
+- prevention: 화면 수치를 history.json에서 따로 계산해 대조하는 감사를 배치 마감 때 한 번 돌린다. 숫자 포맷 공용 함수로 모으는 일은 다음 배치로 남긴다.
+- verification/residual: 로컬 화면에서 달러 '부담까지 +0.05%', 시장 폭 '49.7% · 50%까지 +0.3%p'를 확인. affected QA 통과.
+- files: src/domain/briefing/market-read.js, src/domain/market/breadth/breadth-face.js, src/ui/components/breadth-board.js, src/domain/macro/macro-chapters.js, src/domain/shared/number.js
+
 ## P2788 - v60.75 - 교차 확인 가격에 전일 종가가 들어갔다 (2026-11-30)
 
 - symptom/reproduction: 야후 응답에 현재가가 없을 때 전일 종가가 교차 확인용 '현재가'로 쓰여, 어긋난 시세가 확인된 것처럼 통과할 수 있었다.

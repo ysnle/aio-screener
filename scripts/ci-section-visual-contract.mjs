@@ -90,6 +90,13 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   // 실적과 현금 belongs to 재무 공시: the same story, drawn there with its cash bars, and absent from the overview.
   const reportHost = doc.createElement('div');
   renderCompanyReport(doc, reportHost, { story, today: '2026-11-19' });
+  {
+    // v60.75: once a report dated after the research day is out, 실적과 현금 says so and drops the pre-report consensus paragraph.
+    const staleHost = doc.createElement('div');
+    const after = new Date(Date.parse(story.researchedAt) + 3 * 86400000).toISOString().slice(0, 10);
+    renderCompanyReport(doc, staleHost, { story, today: new Date(Date.parse(after) + 5 * 86400000).toISOString().slice(0, 10), earnings: [{ symbol: 'NVDA', date: after, epsActual: 1 }] });
+    check('v60.75 재무 공시 names a newer report and leaves the older consensus paragraph out', /새 실적 발표 이전 조사입니다/.test(staleHost.textContent) && !/시장 예상/.test(faceText(staleHost)) && /현금을 쓴 곳/.test(faceText(staleHost)), faceText(staleHost).slice(0, 200));
+  }
   check('v60.34 재무 공시 carries 실적과 현금 (현금을 쓴 곳 bars, 시장 예상, 분기마다 볼 숫자, 경영·지배구조) and the overview does not', ['현금을 쓴 곳', '시장 예상', '분기마다 볼 숫자', '경영·지배구조'].every((title) => faceText(reportHost).includes(title)) && !!find(reportHost, (item) => String(item.getAttribute?.('aria-label') || '').startsWith('현금을 쓴 곳')) && !/현금을 쓴 곳|시장 예상/.test(faceText(figures) + faceText(outlook)), faceText(reportHost));
   check('v60.31 밸류체인 안의 자리 names the partners beside buyers, suppliers and rivals', /함께 일하는 곳/.test(faceText(where)), faceText(where));
   check('v60.31 사업 carries the segment revenue bars (a figure, role img)', !!find(business, (item) => item.getAttribute?.('role') === 'img'));

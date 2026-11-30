@@ -8,6 +8,7 @@ import { usThenKorea, marketOfSymbol } from '../market/session/session-time.js';
 import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
 import { CLAIM_WORDS, claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
+import { shortDate } from '../content/date-labels.js';
 import { RULES } from '../rules/thresholds.js';
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { readIndexLongrun } from '../market/indices/long-run.js';
@@ -162,7 +163,9 @@ export function indexSaid(facts, context = {}) {
   const listed = (list) => sayJoin(list.map((fact) => say('{name} {move}', { name: fact.label, move: changeClaim(fact, { unit: 'pct' }) })), ', ');
   const parts = [];
   if (us.length) parts.push(say('미국은 {list}', { list: listed(us) }));
-  if (kr.length) parts.push(say('한국은 {list}', { list: listed(kr) }));
+  // Korea's close can be a session later than the US close the page is dated on (11/30 beside 11/27): then it names its day.
+  const krLater = kr.length && us.length && kr[0].date && us[0].date && kr[0].date !== us[0].date;
+  if (kr.length) parts.push(krLater ? say('한국은 {day} {list}', { day: shortDate(kr[0].date), list: listed(kr) }) : say('한국은 {list}', { list: listed(kr) }));
   if (!parts.length) return NOTHING;
   const spx = price('spx'); const rsp = price('rsp');
   let breadth = NOTHING;

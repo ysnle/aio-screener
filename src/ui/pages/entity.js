@@ -731,7 +731,9 @@ function render({ root, documentRef, store, route }) {
     const close = valuationClose > 0 && isIsoDay(valuationDate) ? { value: valuationClose, date: valuationDate, shares: finite(analysisRow?._valuationSharesOutstanding), sharesObservedAt: analysisRow?._valuationSharesObservedAt || null } : analysisId ? lastPublishedClose(analysisId, state, root) : null;
     renderFiscalRead({ documentRef, root, state, close }); // P1436
     // The company's own account of the period, read from its researched story (asked for here when 재무 공시 opens first).
-    const paintReport = () => renderCompanyReport(documentRef, documentRef?.getElementById('fund-company-report'), { story: analysisId ? companyStoryFor(root, analysisId) : null });
+    const paintReport = () => renderCompanyReport(documentRef, documentRef?.getElementById('fund-company-report'), { story: analysisId ? companyStoryFor(root, analysisId) : null,
+      earnings: root?.[EARNINGS_CALENDAR.key]?.earnings || [], quarters: String(root?._aioSecQuarterHistory?.[analysisId] || ''),
+      briefs: (root?._aioEventBriefs?.briefs || []).filter((brief) => brief?.kind === 'earnings' && String(brief?.symbol || '').toUpperCase() === analysisId) });
     if (analysisId && !companyStoryFor(root, analysisId)) requestCompanyStory(root, analysisId, paintReport);
     paintReport();
     // The latest earnings release of this company leads, then the company's own account, then the filings.

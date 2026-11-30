@@ -95,13 +95,18 @@ export function segmentBars(doc, earnings) {
 }
 
 // ── 사업 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// A report or quarter filing that came after the research day: the researched text below it is the report before.
+function staleNote(doc, freshness, rest) {
+  if (freshness?.state !== 'stale') return null;
+  const when = freshness.newReport ? `${mdOf(freshness.newReport)} 새 실적 발표` : `${Number(freshness.newQuarterEnd.slice(5, 7))}월 ${Number(freshness.newQuarterEnd.slice(8, 10))}일에 끝난 분기 공시`;
+  return el(doc, 'p', `${when} 이전 조사입니다. ${rest}`, 'co-stale');
+}
+
 function businessSection(doc, { story, profile, freshness, inMap = false }) {
   const box = section(doc, 'business', '사업');
   if (story) {
-    if (freshness?.state === 'stale') {
-      const when = freshness.newReport ? `${mdOf(freshness.newReport)} 새 실적 발표` : `${Number(freshness.newQuarterEnd.slice(5, 7))}월 ${Number(freshness.newQuarterEnd.slice(8, 10))}일에 끝난 분기 공시`;
-      box.append(el(doc, 'p', `${when} 이전 조사입니다. 아래 사업부 숫자는 그 전 보고서 기준이고, 새 숫자는 재무 한눈에와 재무 공시에 있습니다.`, 'co-stale'));
-    }
+    const stale = staleNote(doc, freshness, '아래 사업부 숫자는 그 전 보고서 기준이고, 새 숫자는 재무 한눈에와 재무 공시에 있습니다.');
+    if (stale) box.append(stale);
     // The design text sometimes opens on the moat paragraph before it ("이런 생태계 위에서 …"); then that paragraph leads.
     const design = story.design?.text, moat = story.moat?.text;
     const what = has(design) && has(moat) && /^(이런|이러한|그런|이를|이|그)\s/.test(design) ? [moat, design] : [design || moat].filter(has);
@@ -443,16 +448,21 @@ export function renderCompanyOverview(doc, host, ctx) {
  * figures, where its cash went, what the market expects, what each report is read on and the dated events ahead.
  * Hidden for a company without a researched story.
  */
-export function renderCompanyReport(doc, host, { story: stored = null, today = new Date().toISOString().slice(0, 10) } = {}) {
+export function renderCompanyReport(doc, host, { story: stored = null, today = new Date().toISOString().slice(0, 10), earnings = [], briefs = [], quarters = '' } = {}) {
   if (!doc || !host) return;
   const story = datedStory(stored);
   const box = section(doc, 'report', '실적과 현금');
   const e = story?.earnings || {}, w = story?.watch || {}, t = story?.trading || {};
+  // The same freshness as the 종목 overview. Once a newer report is out, the researched consensus paragraph (estimates and
+  // revision counts from before it) is left out: the live estimates are on the 종목 face and in 기대와 공시.
+  const freshness = story ? storyFreshness(story, earnings, today, { briefs, quarters }) : null;
+  const stale = staleNote(doc, freshness, '아래 실적과 현금 숫자는 그 전 보고서 기준이고, 새 발표는 위 최근 실적 발표 요약에 있습니다.');
+  if (stale) box.append(stale);
   if (has(e.text)) box.append(block(doc, `회사가 발표한 실적${e.period ? `, ${String(e.period).replace(/\s*\(.*$/, '')}` : ''}`, el(doc, 'p', e.text, 'co-text')));
   if (has(e.industryMetric)) box.append(block(doc, '이 업종이 평가받는 숫자', list(doc, e.industryMetric.map((m) => `${m.name}: ${m.value}`))));
   const cash = cashBars(doc, story?.useOfCash);
   if (cash || has(story?.useOfCash?.text)) box.append(block(doc, `현금을 쓴 곳${story.useOfCash.period ? `, ${String(story.useOfCash.period).replace(/\s*\(.*$/, '')}` : ''}`, cash, has(story.useOfCash.text) ? el(doc, 'p', story.useOfCash.text, 'co-text') : null));
-  if (has(story?.estimates?.text)) box.append(block(doc, '시장 예상', el(doc, 'p', story.estimates.text, 'co-text')));
+  if (!stale && has(story?.estimates?.text)) box.append(block(doc, '시장 예상', el(doc, 'p', story.estimates.text, 'co-text')));
   const keyNumbers = (w.keyNumbers || []).filter((m) => has(m?.name)).map((m) => `${m.name}${m.why ? `: ${m.why}` : ''}`);
   const report = pairOf(doc, [['분기마다 볼 숫자', keyNumbers], ['실적 발표 때 주가가 반응하는 것', t.reaction], ['실적 때 함께 확인하는 것', t.conditions]]);
   if (report) box.append(block(doc, '실적 발표에서 볼 것', report));
@@ -460,7 +470,7 @@ export function renderCompanyReport(doc, host, { story: stored = null, today = n
   const upcoming = (t.calendar || []).filter((x) => has(x?.event) && (!hasLeadingIsoDay(x?.date || '') || String(x.date).slice(0, 10) >= today));
   if (upcoming.length) box.append(block(doc, '다가오는 일정', datedList(doc, upcoming)));
   if (has(story?.governance?.line)) box.append(block(doc, '경영·지배구조', el(doc, 'p', story.governance.line, 'co-text')));
-  if (box.childElementCount === 1) { host.hidden = true; host.replaceChildren(); return; }
+  if (box.childElementCount === (stale ? 2 : 1)) { host.hidden = true; host.replaceChildren(); return; }
   box.querySelector('h2').id = 'fund-company-report-title';
   box.setAttribute('aria-labelledby', 'fund-company-report-title');
   host.replaceChildren(box);

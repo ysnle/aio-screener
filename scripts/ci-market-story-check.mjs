@@ -387,6 +387,11 @@ await runSections('market-story', [
   const last = dayHistory.at(-1);
   last.spx = +(dayHistory.at(-2).spx * 0.95).toFixed(2);
   const drop = (last.spx / dayHistory.at(-2).spx - 1) * 100;
+  check('v60.75 브리핑: a Korean close of a later day than the US close names its day', () => {
+    const kospiOn = (date) => ({ kind: 'price', asset: 'kospi', label: '코스피', change: 6.2, date, materiality: 50 });
+    assert.match(indexSaid([spxDay(1.6), kospiOn('2026-11-23')]).text, /한국은 11\/23 코스피/, 'v60.75 later Korean day');
+    assert.match(indexSaid([spxDay(1.6), kospiOn('2026-11-20')]).text, /한국은 코스피/, 'v60.75 same day: no date');
+  });
   check('v60.50 브리핑: the record rank needs a full year of closes and the largest move of it', () => {
     assert.match(indexSaid([spxDay(drop)], { history: dayHistory }).text, /S&P 500 기준 기록\(2025-09-02 이후\) 중 가장 많이 내린 하루입니다\.$/, 'v60.50 story-screens');
     assert.equal(indexSaid([spxDay(drop)], { history: dayHistory.slice(-200) }).text.includes('기록('), false, 'v60.50 under a full year: no rank');

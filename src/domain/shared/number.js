@@ -24,7 +24,9 @@ export function signedText(value, digits = 1, unit = '', { plus = true } = {}) {
 // Shared by the consensus read and the earnings cells.
 /** An index or price level: whole numbers from 1,000, two decimals under it. */
 export const levelText = (value) => value.toLocaleString('en-US', { maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 2 });
-export const usdPerShareText = (value, digits = 2) => `${value < 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
+// A consensus of half a cent keeps its third decimal: "$2.52" beside an actual $2.68 read +6.3% where the stored surprise
+// against $2.525 is +6.1%.
+export const usdPerShareText = (value, digits = Math.abs(Math.abs(value) * 100 - Math.round(Math.abs(value) * 100)) > 0.04 ? 3 : 2) => `${value < 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
 
 export function directionOf(value, digits = 1) {
   const number = typeof value === 'number' ? value : value == null || value === '' ? NaN : Number(value);
