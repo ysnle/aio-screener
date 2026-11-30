@@ -177,13 +177,18 @@ export default async function run({ fail }) {
   const scaleCases = [
     ['eokText', eokText, /(^|[^\d,])10,000억/, [1e4, -1e4, 1e5], 'src/domain/shared/number.js:79 picks 조 on the raw |value| ≥ 1e4 but prints Math.round(abs): 9999.6억 prints "+10,000억"'],
     ['usdScaleWords', (v) => usdScaleWords(v), /\$1000\.\d+ (million|thousand)/, [1e9, -1e9, 1e6, -1e6], 'src/domain/shared/number.js:113-114 picks the scale on the raw |value| but prints toFixed(digits): $999,999,999.996 prints "$1000.00 million"'],
-    ['usdKoreanText', (v) => usdKoreanText(v), /(^|[^\d,])10,000(만 |억 )?달러/, [1e4, 1e8, 1e12, -1e8], 'src/domain/shared/number.js:90 picks 만/억/조 on the raw |value| but prints the rounded mantissa: 99,999,999 dollars prints "10,000만 달러"'],
+    // Asserted (fixed): usdKoreanText promotes the unit when the printed mantissa reaches the next step, plain and precise.
+    ['usdKoreanText', (v) => usdKoreanText(v), /(^|[^\d,])10,000(만 |억 )?달러/, [1e4, 1e8, 1e12, -1e8], null],
+    ['usdKoreanText precise', (v) => usdKoreanText(v, { precise: true }), /(^|[^\d,])10,000(\.0+)?(만 )?달러/, [1e4, 1e8, -1e8], null],
     ['peopleText', (v) => peopleText(v), /(^|[^\d])10천 명/, [10, -10, 100], 'src/domain/shared/number.js:71 picks 천/만 on abs < 10 but prints Math.round(abs): 9.6 thousand prints "10천 명"']
   ];
   for (const [name, fn, overflow, boundaries, cause] of scaleCases) {
     const values = gen.oneOf(gen.near(boundaries, { spread: 2 }), gen.map(gen.pick(boundaries), (b) => b * (1 - 4e-6)), gen.map(gen.pick(boundaries), (b) => b * (1 - 4e-12)));
-    defect(`unit boundary: ${name}`, cause, boundaryProperty(fn, overflow), (prop) => forAll(`unit boundary: ${name}`, values, prop, { runs: 800 }));
+    if (cause) defect(`unit boundary: ${name}`, cause, boundaryProperty(fn, overflow), (prop) => forAll(`unit boundary: ${name}`, values, prop, { runs: 800 }));
+    else results.push(forAll(`unit boundary: ${name}`, values, boundaryProperty(fn, overflow), { runs: 800 }));
   }
+  // Variant: the unit picked on the raw |value| (99,999,999.9996 printed "10,000만 달러").
+  mustCatch('raw-value usd unit', forAll('variant raw-value usd unit', gen.map(gen.pick([1e4, 1e8]), (b) => b * (1 - 4e-12)), boundaryProperty((v) => (Math.abs(v) >= 1e8 ? `${(v / 1e8).toFixed(1)}억 달러` : Math.abs(v) >= 1e4 ? `${Math.round(v / 1e4).toLocaleString('en-US')}만 달러` : `${Math.round(v).toLocaleString('en-US')}달러`), /(^|[^\d,])10,000(만 |억 )?달러/), { runs: 100 }));
   // Variant: the larger unit only strictly above the boundary (10,000억 at exactly 1e4).
   mustCatch('strict eok boundary', forAll('variant strict eok boundary', gen.near([1e4], { spread: 1 }), boundaryProperty((v) => (Math.abs(v) > 1e4 ? `${(Math.abs(v) / 1e4).toFixed(1)}조` : `${Math.round(Math.abs(v)).toLocaleString('en-US')}억`), /(^|[^\d,])10,000억/), { runs: 400 }));
 

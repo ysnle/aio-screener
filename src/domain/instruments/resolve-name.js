@@ -35,14 +35,15 @@ export function searchCandidates(raw, { entries = {}, krStockDb = {}, krToYahoo 
   const add = (symbol, label, names) => {
     if (found.has(symbol)) return;
     const starts = names.some((name) => name.startsWith(query)) || symbol.toLowerCase().startsWith(query);
-    if (starts || names.some((name) => name.includes(query))) found.set(symbol, { symbol, label, starts });
+    if (starts || names.some((name) => name.includes(query))) found.set(symbol, { symbol, label, starts, exact: symbol.toLowerCase() === query });
   };
   for (const [symbol, row] of Object.entries(entries || {})) add(symbol, row?.kr || row?.en || symbol, [row?.kr, row?.en, ...(row?.alt || [])].filter(Boolean).map((name) => String(name).toLowerCase()));
   for (const [code, row] of Object.entries(krStockDb || {})) {
     const symbol = typeof krToYahoo === 'function' ? krToYahoo(code) : `${code}.KS`;
     add(symbol, row?.name || code, [String(row?.name || '').toLowerCase(), code]);
   }
-  return [...found.values()].sort((a, b) => Number(b.starts) - Number(a.starts)).slice(0, limit).map(({ symbol, label }) => ({ symbol, label }));
+  // The exact ticker first ("ms" lists MS before MSFT, whose nickname also starts with it), then "starts with".
+  return [...found.values()].sort((a, b) => Number(b.exact) - Number(a.exact) || Number(b.starts) - Number(a.starts)).slice(0, limit).map(({ symbol, label }) => ({ symbol, label }));
 }
 
 /** Whether AIO knows a symbol at all (name registry, KRX list or the screener universe). */

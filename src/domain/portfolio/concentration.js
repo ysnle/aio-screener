@@ -18,9 +18,10 @@ export const PORTFOLIO_CONCENTRATION_MODEL_VERSION = 'portfolio-concentration.v2
 // P1252 (CON-03): 숫자 필드 해석 — 누락(missing)과 음수/비수 입력(invalid)을 구분한다.
 // 종전에는 음수를 0으로 눌러 실제 0 비중과 구분할 수 없었다.
 function numericField(value) {
-  if (value == null || value === '') return { state: 'missing', value: null };
-  const n = Number(value);
-  if (!Number.isFinite(n)) return { state: 'invalid', value: null };
+  if (value == null || (typeof value === 'string' && !value.trim())) return { state: 'missing', value: null };
+  // readNumber's contract: ' ', [], false/true are not numbers (Number() read them as 0 or 1).
+  const n = finite(value);
+  if (n == null) return { state: 'invalid', value: null };
   return { state: 'ok', value: n };
 }
 

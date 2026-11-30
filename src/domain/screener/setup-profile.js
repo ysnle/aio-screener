@@ -61,7 +61,8 @@ export function deriveScreenerSetupProfile(row = {}) {
   // range. A late entry pays for the base-building time with no profit cushion; this says how late. ADR stands in for
   // ATR (same idea, published already). Reference bands, not signals: under 2 near the line, 4+ extended, 7+ stretched.
   const extensionMultiple = extensionMultipleOf(pctSma50, adrPct);
-  const extensionState = extensionStateFor(extensionMultiple);
+  // A close under the 50-day line is 'below', as the one overextension rule reads it (it had read 'near-base').
+  const extensionState = extensionMultiple != null && extensionMultiple < 0 ? 'below' : extensionStateFor(extensionMultiple);
   const relativeStrengthEvidenceAvailable = rank != null && benchmarkRelativeStrength != null && ret1m != null
     && (ret3m != null || ret6m != null) && pctSma200 != null && pctSma50 != null;
   const volumeEvidence = rvol20 == null ? 'unavailable'

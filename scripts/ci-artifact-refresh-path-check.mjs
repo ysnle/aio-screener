@@ -151,13 +151,14 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
 // the pipeline rewrites every cycle with a two-sessions-old basis is not 'current'.
 {
   const tue = Date.parse('2026-11-10T14:00:00Z'); // Tue 09:00 New York, US session 11/10 open; latest completed US 11/09
-  const row = (basis, minutesAgo = 5) => ({ checkedAt: new Date(tue - minutesAgo * 60000).toISOString(), expectedEveryMinutes: 360, staleAfterMinutes: 2880, basisSession: basis });
+  // The check clock sits five minutes before the instant the row is graded at (a future check dates nothing).
+  const row = (basis, minutesAgo = 5, at = tue) => ({ checkedAt: new Date(at - minutesAgo * 60000).toISOString(), expectedEveryMinutes: 360, staleAfterMinutes: 2880, basisSession: basis });
   check('v59.85 session lag 0 is current', freshnessState(row({ US: '2026-11-09' }), tue) === 'current');
-  check('v59.85 session lag 1 inside 12 h of the latest close is current', freshnessState(row({ US: '2026-11-06' }), Date.parse('2026-11-10T02:00:00Z')) === 'current');
+  check('v59.85 session lag 1 inside 12 h of the latest close is current', freshnessState(row({ US: '2026-11-06' }, 5, Date.parse('2026-11-10T02:00:00Z')), Date.parse('2026-11-10T02:00:00Z')) === 'current');
   check('v59.85 session lag 1 past the 12 h grace is late even when just checked', freshnessState(row({ US: '2026-11-06' }), tue) === 'late' && livenessState(row({ US: '2026-11-06' }), tue) === 'current');
   check('v59.85 session lag 2 is stale even when just checked', freshnessState(row({ US: '2026-11-05' }), tue) === 'stale' && sessionLagState(row({ US: '2026-11-05' }), tue).lagByMarket.US === 2);
   check('v59.85 the worse market decides', freshnessState(row({ US: '2026-11-09', KR: '2026-11-05' }), tue) === 'stale');
-  check('v59.85 a weekend does not age a Friday basis', freshnessState(row({ US: '2026-11-06', KR: '2026-11-06' }), Date.parse('2026-11-08T14:00:00Z')) === 'current');
+  check('v59.85 a weekend does not age a Friday basis', freshnessState(row({ US: '2026-11-06', KR: '2026-11-06' }, 5, Date.parse('2026-11-08T14:00:00Z')), Date.parse('2026-11-08T14:00:00Z')) === 'current');
   check('v59.85 an undatable row stays unknown', freshnessState({ basisSession: { US: '2026-11-09' } }, tue) === 'unknown');
   check('v59.85 contract drift names an unresolved clock and basis', JSON.stringify(artifactContractDrift('history.json', { rows: [{ date: '2026-11-08' }] })) === JSON.stringify(['basis:US', 'basis:KR'])
     && JSON.stringify(artifactContractDrift('history.json', [{ date: '2026-11-08' }])) === JSON.stringify(['clock', 'basis:US', 'basis:KR']));

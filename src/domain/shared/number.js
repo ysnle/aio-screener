@@ -14,8 +14,8 @@ export function isFiniteNumber(value) {
 }
 
 export function signedText(value, digits = 1, unit = '', { plus = true } = {}) {
-  const number = typeof value === 'number' ? value : value == null || value === '' ? NaN : Number(value);
-  if (!Number.isFinite(number)) return '—';
+  const number = readNumber(value);
+  if (number == null) return '—';
   const text = Math.abs(number).toFixed(digits);
   return `${Number(text) === 0 ? '' : number > 0 ? (plus ? '+' : '') : '-'}${text}${unit}`;
 }
@@ -23,10 +23,16 @@ export function signedText(value, digits = 1, unit = '', { plus = true } = {}) {
 // one per-share dollar style, sign before the dollar — "-$0.07", never "$-0.07" or "$(0.07)".
 // Shared by the consensus read and the earnings cells.
 /** An index or price level: whole numbers from 1,000, two decimals under it. */
-export const levelText = (value) => value.toLocaleString('en-US', { maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 2 });
+// A missing input (readNumber's contract) prints '—'.
+export const levelText = (input) => { const value = readNumber(input); return value == null ? '—' : value.toLocaleString('en-US', { maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 2 }); };
 // A consensus of half a cent keeps its third decimal: "$2.52" beside an actual $2.68 read +6.3% where the stored surprise
-// against $2.525 is +6.1%.
-export const usdPerShareText = (value, digits = Math.abs(Math.abs(value) * 100 - Math.round(Math.abs(value) * 100)) > 0.04 ? 3 : 2) => `${value < 0 && Number(Math.abs(value).toFixed(digits)) !== 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
+// against $2.525 is +6.1%. A missing input prints '—'.
+export function usdPerShareText(input, digitsArg) {
+  const value = readNumber(input);
+  if (value == null) return '—';
+  const digits = digitsArg !== undefined ? digitsArg : (Math.abs(Math.abs(value) * 100 - Math.round(Math.abs(value) * 100)) > 0.04 ? 3 : 2);
+  return `${value < 0 && Number(Math.abs(value).toFixed(digits)) !== 0 ? '-' : ''}$${Math.abs(value).toFixed(digits)}`;
+}
 
 /**
  * Decimals for a value printed beside thresholds the code judges against the raw value. Starting at `digits`, one more
@@ -57,8 +63,8 @@ export function thresholdText(value, thresholds = [0], { digits = 1, maxDigits =
 }
 
 export function directionOf(value, digits = 1) {
-  const number = typeof value === 'number' ? value : value == null || value === '' ? NaN : Number(value);
-  if (!Number.isFinite(number) || Number(Math.abs(number).toFixed(digits)) === 0) return null;
+  const number = readNumber(value);
+  if (number == null || Number(Math.abs(number).toFixed(digits)) === 0) return null;
   return number > 0 ? 'up' : 'down';
 }
 
@@ -76,22 +82,30 @@ export function peopleText(thousands, { sign = false } = {}) {
 }
 
 /** 억원 as Korean market news prints it, signed by the printed amount: +1,234억, -5,678억, -1.8조, 0억. */
-export function eokText(value) {
+export function eokText(input) {
   // The sign and the unit both follow the printed size: -0.5 is "-1억" (Math.round(-0.5) is -0 and dropped the sign
-  // beside a printed 1), and 9,999.6 is "1.0조", not "10,000억".
+  // beside a printed 1), and 9,999.6 is "1.0조", not "10,000억". A missing input prints '—'.
+  const value = readNumber(input);
+  if (value == null) return '—';
   const abs = Math.abs(value), whole = Math.round(abs), sign = whole === 0 ? '' : value > 0 ? '+' : '-';
   return whole >= 1e4 ? `${sign}${(abs / 1e4).toFixed(whole >= 1e5 ? 0 : 1)}조` : `${sign}${whole.toLocaleString('en-US')}억`;
 }
 
 const USD_FORMATS = [];
 export function usdKoreanText(value, { precise = false } = {}) {
-  const number = typeof value === 'number' ? value : value == null || value === '' ? NaN : Number(value);
-  if (!Number.isFinite(number)) return '—';
+  const number = readNumber(value);
+  if (number == null) return '—';
   const abs = Math.abs(number);
   const fmt = (n, digits) => (USD_FORMATS[digits] ||= new Intl.NumberFormat('en-US', { maximumFractionDigits: digits })).format(Number(n.toFixed(digits)));
-  const body = precise
-    ? (abs >= 1e8 ? `${fmt(abs / 1e8, 4)}억 달러` : abs >= 1e4 ? `${fmt(abs / 1e4, 2)}만 달러` : `${fmt(abs, 2)}달러`)
-    : abs >= 1e12 ? `${fmt(abs / 1e12, 2)}조 달러` : abs >= 1e8 ? `${fmt(abs / 1e8, abs >= 1e10 ? 0 : 1)}억 달러` : abs >= 1e4 ? `${fmt(abs / 1e4, 0)}만 달러` : `${fmt(abs, 0)}달러`;
+  // [scale, unit, decimals]. The unit follows the printed number: 99,999,999.9996 is "1억 달러", not "10,000만 달러".
+  const steps = precise
+    ? [[1, '달러', 2], [1e4, '만 달러', 2], [1e8, '억 달러', 4]]
+    : [[1, '달러', 0], [1e4, '만 달러', 0], [1e8, '억 달러', abs >= 1e10 ? 0 : 1], [1e12, '조 달러', 2]];
+  let at = 0;
+  while (at + 1 < steps.length && abs >= steps[at + 1][0]) at += 1;
+  while (at + 1 < steps.length && Number((abs / steps[at][0]).toFixed(steps[at][2])) >= steps[at + 1][0] / steps[at][0]) at += 1;
+  const [scale, unit, digits] = steps[at];
+  const body = `${fmt(abs / scale, digits)}${unit}`;
   return `${number < 0 && body !== '0달러' ? '-' : ''}${body}`;
 }
 

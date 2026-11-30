@@ -5,7 +5,8 @@
 
 /** The canonical symbol for `raw`, or null when the app does not know it. */
 export function resolveToolSymbol(root, raw) {
-  const text = String(raw ?? '').normalize('NFKC').trim();
+  // A cashtag ("$NVDA") is the ticker: one leading '$' is stripped.
+  const text = String(raw ?? '').normalize('NFKC').trim().replace(/^\$(?=\S)/, '');
   if (!text || text.length > 40) return null;
   if (typeof root?._aioNormalizeTickerInput !== 'function' || typeof root?._aioIsKnownTicker !== 'function') return null;
   let symbol = '';

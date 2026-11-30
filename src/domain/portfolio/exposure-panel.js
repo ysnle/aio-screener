@@ -8,6 +8,7 @@
 // sector ETF keeps its sector (instrument type and sector exposure are separate axes).
 import { RULES } from '../rules/thresholds.js';
 import { sectorBand } from './concentration-bands.js';
+import { thresholdText } from '../shared/number.js';
 
 const BANDS = RULES.portfolio;
 const isEtf = (row) => !!row.stock && (row.stock.index === 'ETF' || row.stock.sector === 'ETF');
@@ -58,8 +59,8 @@ export function deriveExposurePanel({ rows = [], total, posSum, corrMatrix = nul
   const corrOver = avgCorr != null && avgCorr > BANDS.corrOver;
   const warnings = [];
   const lead = realSectors[0];
-  if (lead && lead.band === 'over') warnings.push(`${lead.name} 섹터 ${Math.round(lead.share * 100)}% 집중(>${BANDS.sectorOver}%)`);
-  if (top3Over) warnings.push(`상위 3종목 ${Math.round(top3 * 100)}% 집중(>${BANDS.top3Over}%${top3Etf ? `, ETF ${top3Etf}개 포함` : ''})`);
+  if (lead && lead.band === 'over') warnings.push(`${lead.name} 섹터 ${thresholdText(lead.share * 100, [BANDS.sectorOver], { digits: 0, unit: '%' })} 집중(>${BANDS.sectorOver}%)`);
+  if (top3Over) warnings.push(`상위 3종목 ${thresholdText(top3 * 100, [BANDS.top3Over], { digits: 0, unit: '%' })} 집중(>${BANDS.top3Over}%${top3Etf ? `, ETF ${top3Etf}개 포함` : ''})`);
   if (corrOver) warnings.push(`평균 상관 ${avgCorr.toFixed(2)} — 분산효과 약함(>${BANDS.corrOver.toFixed(2)})`);
   return {
     sectors, sectorCount: realSectors.length, holdings: weighted.length,

@@ -139,7 +139,9 @@ export function creditNeutralCause({ hyBp = null, hy5 = null, hy20 = null, lower
   const bp = (value) => signedText(value, 0, 'bp');
   const misses = [];
   if (finite(hyBp) != null && hyBp >= C.tightBelowBp) misses.push(`수준 ${Math.round(hyBp)}bp(양호는 ${C.tightBelowBp}bp 미만)`);
-  if (finite(hy5) != null && hy5 > C.calm5dBp) misses.push(`5거래일 ${bp(hy5)}(양호는 +${C.calm5dBp}bp 이하)`);
+  // 양호 needs a 5-session change (creditState), so a missing one is a miss to name too.
+  if (finite(hy5) == null) misses.push(`5거래일 변화 기록 없음(양호는 +${C.calm5dBp}bp 이하 확인 필요)`);
+  else if (hy5 > C.calm5dBp) misses.push(`5거래일 ${bp(hy5)}(양호는 +${C.calm5dBp}bp 이하)`);
   if (finite(hy20) != null && hy20 >= C.widen20dBp) misses.push(`20거래일 ${bp(hy20)}(양호는 +${C.widen20dBp}bp 미만)`);
   if (lowerRated) misses.push(`CCC와 하이일드의 60관측 확대 차이${finite(cccGapBp) != null ? ` ${Math.round(cccGapBp)}bp` : ''}(양호는 ${C.cccGap60dBp}bp 미만)`);
   return misses;

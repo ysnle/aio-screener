@@ -82,7 +82,9 @@ const session = times.map((now) => {
   row.fresh = fr.freshnessState({ checkedAt: new Date(now - 40 * 60000).toISOString(), expectedEveryMinutes: 30, staleAfterMinutes: 720, basisSession: { US: '2026-11-25', KR: '2026-11-27' } }, now);
   return row;
 });
-check('v59.87 session/freshness grades are unchanged by the single sessionLagGrade', hash(session) === 'cbd4ca6995bb4189f5401c5c8754d730b051d031b904ab537c0424b94ea7c076', hash(session));
+check('v59.87 session/freshness grades are unchanged by the single sessionLagGrade', hash(session) === '2480811f65ca7208d2f0e6e7d8f48f8826882f3af3344a177e356951b5df5201', hash(session));
+// The hash moved once on purpose: `fresh` at an instant before its basis sessions (a future basis) reads 'unknown', where it
+// had read 'current' (scripts/unit-cases/properties-freshness.mjs). The session cases above are unchanged.
 for (const row of session) for (const market of ['US', 'KR']) {
   const one = cal.latestCompletedSession(market, row.now)?.date ?? null;
   if (one !== (market === 'KR' ? row.kr : row.us)) { check(`v59.87 latestCompletedSession(${market}) equals the branch it replaced`, false, new Date(row.now).toISOString()); break; }

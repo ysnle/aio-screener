@@ -11,8 +11,13 @@ import { modelContraryEvidence, recentDrop } from '../technical/bands.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { readNumber } from '../shared/number.js';
 import { screenerMarket } from '../instruments/listing-market.js';
+import { compareStableText } from '../knowledge/order.js';
 
 const symbolOf = (row) => String(row?.sym || row?.symbol || '').trim().toUpperCase();
+const byOverallRank = (a, b) => {
+  const x = readNumber(a.overallRank), y = readNumber(b.overallRank);
+  return x == null ? (y == null ? 0 : 1) : y == null ? -1 : x - y;
+};
 
 /** { held, reasons: ('below-200' | 'five-session-break' | 'unchecked')[], contraryCount, hits } for one screener row. */
 export function topPickGate(row) {
@@ -30,7 +35,8 @@ export function topPickGate(row) {
 export function topRankedPicks(rows, { market = 'US', limit = 5 } = {}) {
   return (Array.isArray(rows) ? rows : [])
     .filter((row) => row?.screenStatus === 'passed' && readNumber(row.rank) != null && screenerMarket(row) === market && !topPickGate(row).held)
-    .sort((a, b) => readNumber(b.rank) - readNumber(a.rank) || (readNumber(a.overallRank) ?? Infinity) - (readNumber(b.overallRank) ?? Infinity))
+    // Percentile, then overall rank (missing last; two missing ranks are a tie, not Infinity − Infinity = NaN), then symbol.
+    .sort((a, b) => readNumber(b.rank) - readNumber(a.rank) || byOverallRank(a, b) || compareStableText(symbolOf(a), symbolOf(b)))
     .slice(0, limit)
     .map(symbolOf)
     .filter(Boolean);

@@ -180,6 +180,7 @@ export function artifactContractDrift(file, payload) {
 }
 
 const RANK = { current: 0, late: 1, stale: 2 };
+const FUTURE_SKEW_MINUTES = 10;
 // Session-lag policy: the screener's factorSession rule (FRESHNESS_POLICY.factorSession) graded by the calendar's one
 // sessionLagGrade — the latest completed session is current; one behind is current while that close is under 12 hours
 // old (its producer has not landed yet), late after; two or more behind is stale.
@@ -189,6 +190,8 @@ export function livenessState(row, now = Date.now()) {
   const at = Date.parse(row?.checkedAt || row?.producedAt || '');
   if (!Number.isFinite(at)) return 'unknown';
   const ageMinutes = (now - at) / 60000;
+  // A check stamped in the future (beyond clock skew) dates nothing: it is not evidence the file is recent.
+  if (ageMinutes < -FUTURE_SKEW_MINUTES) return 'unknown';
   if (Number.isFinite(row.staleAfterMinutes) && ageMinutes > row.staleAfterMinutes) return 'stale';
   if (Number.isFinite(row.expectedEveryMinutes) && ageMinutes > row.expectedEveryMinutes * 2 + 15) return 'late';
   return 'current';
@@ -218,6 +221,10 @@ export function sessionLagState(row, now = Date.now()) {
 export function freshnessState(row, now = Date.now()) {
   const liveness = livenessState(row, now);
   if (liveness === 'unknown') return 'unknown';
+  // A basis session after the latest completed one (a future date) is not a session the content can be about.
+  const futureBasis = row?.basisSession && typeof row.basisSession === 'object'
+    && Object.entries(row.basisSession).some(([market, day]) => observationSessionState({ market, sessionDate: day, now })?.reason === 'future-session');
+  if (futureBasis) return 'unknown';
   const content = sessionLagState(row, now)?.state || 'current';
   return RANK[content] > RANK[liveness] ? content : liveness;
 }

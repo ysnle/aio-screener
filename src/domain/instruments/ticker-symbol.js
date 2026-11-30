@@ -29,9 +29,10 @@ export function normalizeTickerInput(raw, { krStockDb = {}, krToYahoo = null, is
   // An explicit exchange suffix is the user's declaration; a bare code is resolved.
   if (code) return code[2] ? `${code[1]}.${code[2]}` : toYahoo(code[1]);
   if (HANGUL_RE.test(text)) {
-    const wanted = compact(text);
+    // Case-insensitive, as the upper-cased fallback below is: "sk하이닉스" resolves on the first pass, not on the second.
+    const wanted = compact(text).toUpperCase();
     const entries = Object.entries(krStockDb && typeof krStockDb === 'object' ? krStockDb : {});
-    const exact = entries.find(([, info]) => compact(info && info.name) === wanted);
+    const exact = entries.find(([, info]) => compact(info && info.name).toUpperCase() === wanted);
     if (exact) return toYahoo(exact[0]);
     // Even a unique prefix is not an exact registered company name.
   }

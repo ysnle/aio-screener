@@ -4,6 +4,7 @@
 // writes them as lines. Loaded by the lazy 테마 route and the chat chunk, never at boot.
 import { finiteNumber as finite } from '../../domain/shared/number.js';
 import { isoDay } from '../../domain/shared/session-date.js';
+import { compareStableText } from '../../domain/knowledge/order.js';
 
 export const SECTOR_PERIODS = Object.freeze([['1d', '1일', 'ret1d'], ['1w', '1주', 'ret5d'], ['1m', '1개월', 'ret1m'], ['3m', '3개월', 'ret3m'], ['6m', '6개월', 'ret6m'], ['12m', '12개월', 'ret12m']]);
 const periodOf = (mode) => SECTOR_PERIODS.find(([key]) => key === mode) || null;
@@ -47,10 +48,11 @@ export function rankSectorPeriod(items, screenerRows, mode, { close = '' } = {})
     const pct = sectorPeriodValue(item, screenerRows, mode);
     return { symbol: symbolOf(item), item, pct, vsSpy: pct != null && spy != null ? pct - spy : null };
   }).filter((row) => row.symbol).sort((a, b) => {
-    if (a.pct == null && b.pct == null) return a.symbol.localeCompare(b.symbol);
+    // Equal returns (and two missing ones) tie-break by symbol, locale-independently.
+    if (a.pct == null && b.pct == null) return compareStableText(a.symbol, b.symbol);
     if (a.pct == null) return 1;
     if (b.pct == null) return -1;
-    return b.pct - a.pct;
+    return b.pct - a.pct || compareStableText(a.symbol, b.symbol);
   });
   return { period, spy, rows };
 }

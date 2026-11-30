@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2792 - v60.77 - 속성 검사와 전 영역 검사가 찾은 경계 결함 묶음: 만기 달력 누락, 기준선을 넘는 표기, 빈 값을 0으로 읽기, 동점 정렬 (2026-12-01)
+
+- symptom/reproduction: 자금 달력이 2,192개 시점 중 41개에서 월물 만기를 빠뜨렸고, 0.6 아래 0.55가 '1'로, 50.4% 통화 비중이 '50%'로 찍혔으며, '-0.00%'·'-0.5억 → 1억'·'10,000억'·'-NaN억'·'최근 null번'이 나올 수 있었다. 동점인 순위·섹터·뉴스·최대 보유는 입력 순서에 따라 달라졌고, 미래 시각의 확인 기록이 '현재'로 등급 매겨졌으며, 휴대폰 차트 읽기 문장이 한 줄로 잘렸다.
+- root_cause: 예시 몇 개만 고정한 검사로는 경계(선 위, 반올림 직전, 월말, 동점, 공백 문자열)가 비어 있었다. 표기 함수는 원값으로 부호·단위를 정하고 반올림한 값을 찍었고, 빈 값 가드는 null과 ''만 걸렀으며, 정렬에는 마지막 동점 기준이 없었다.
+- fix: 부호와 단위를 찍히는 값에서 정하고, 빈 값은 readNumber 계약 하나로 읽고, 정렬에 종목 코드·제목 순 마지막 기준을 넣었다. 만기 달력은 창이 닿는 달 수만큼 보고, 미래 시각의 확인·기준 세션은 '알 수 없음'으로 읽는다. 부팅 시 뉴스·해석 계산을 한 번만 하도록 묶어 휴대폰급 CPU의 가장 긴 멈춤을 4.4초에서 1.06초로 줄였다.
+- violated_rule: 화면에 찍힌 숫자는 판정이 본 값과 같은 쪽에 선다; 빈 값은 0이 아니다
+- prevention: scripts/lib/property.mjs와 scripts/unit-cases/properties-*.mjs·invariants-proved.mjs가 생성 입력과 전 영역으로 같은 성질을 검사하고, 고치지 않은 반례는 counterexamples에 남아 고쳐지면 검사가 알려 준다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases 자동 수집), node scripts/ci-artifact-refresh-path-check.mjs, node scripts/ci-data-boundary-fixture.mjs, node scripts/ci-boot-interaction-check.mjs
+- files: src/domain/shared/number.js, src/domain/shared/claim.js, src/domain/briefing/schedule.js, src/domain/macro/funding-plumbing.js, src/data/contracts/artifact-freshness.js, src/domain/screener/screen-engine.js, src/domain/portfolio/checks.js, src/domain/news/stories.js, src/ui/styles/v2-stock.css, scripts/lib/property.mjs
 
 ## P2791 - v60.76 - 기준선 옆 숫자가 반올림으로 기준선에 닿아 보이는 곳이 화면 여러 군데에 남아 있었다 (2026-11-30)
 

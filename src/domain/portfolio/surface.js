@@ -1,6 +1,7 @@
 import { FX_LEG_MAX_AGE_MS, convertWithDeclaredRates, holdingListingKey, listingCurrency } from './fx.js';
 import { convertCashBalances } from './cash.js';
 import { readNumber as finite } from '../shared/number.js';
+import { compareStableText } from '../knowledge/order.js';
 import { hasLeadingIsoDay } from '../shared/session-date.js';
 import { FRESHNESS_POLICY } from '../shared/freshness-policy.js';
 
@@ -451,7 +452,7 @@ export function derivePortfolioSurface({ state = {}, liveData = {}, vix = null, 
   if (cash != null && totalAssets != null && totalAssets > 0 && cash > 0) sectors.set('CASH', cash / totalAssets * 100);
   const sectorBreakdown = [...sectors.entries()]
     .map(([name, pct]) => Object.freeze({ name, pct, basis: sectorBasis }))
-    .sort((a, b) => b.pct - a.pct);
+    .sort((a, b) => b.pct - a.pct || compareStableText(a.name, b.name));
   const sourceKind = rows.some((row) => row.sourceKind === 'live-quote') ? 'portfolio-state+live-quote' : rows.length ? 'portfolio-state' : cash != null ? 'portfolio-state:cash-only' : 'unavailable';
   // Every row had a price and the table showed its
   // P&L, but someRowsValued needs one unit, so the hero said "4종목 모두 가격 없음". A mix without a conversion is its own

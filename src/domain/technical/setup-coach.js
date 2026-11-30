@@ -6,7 +6,7 @@
 import { RULES } from '../rules/thresholds.js';
 import { detectContractions, isBreakoutDay } from './definitions.js';
 import { boundaryState } from './index-read.js';
-import { signedText, thresholdText } from '../shared/number.js';
+import { readNumber, signedText, thresholdText } from '../shared/number.js';
 import { outcomeFrequency } from '../shared/outcome-frequency.js';
 
 const TECH = RULES.technical;
@@ -25,8 +25,9 @@ export function setupFacts(analysis) {
   const checks = analysis.templateChecks || [];
   const multiple = Number.isFinite(analysis.adrFrom50) ? analysis.adrFrom50 : null;
   const pivot = analysis.vcp?.valid === true && analysis.pivot > 0 ? analysis.pivot : null;
-  const dry = analysis.dryUp ?? null;
-  const rsFromHigh = analysis.rsFromHigh ?? null;
+  // readNumber: a blank or NaN ratio is no value (`?? null` kept "" and " ", which `dry < 0.8` read as 0 → 충족).
+  const dry = readNumber(analysis.dryUp);
+  const rsFromHigh = readNumber(analysis.rsFromHigh);
   return Object.freeze({
     template: Object.freeze({ met: checks.filter(([, ok]) => ok === true).length, failed: checks.filter(([, ok]) => ok === false).map(([label]) => label), unknown: checks.filter(([, ok]) => ok == null).length, total: checks.length }),
     dryUp: Object.freeze({ ratio: dry, dry: dry == null ? null : dry < DRY_UP_RATIO }),

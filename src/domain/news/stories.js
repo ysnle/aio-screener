@@ -1,5 +1,6 @@
 // Source identifiers and exact text evidence, never title similarity, own news identity.
 import { escapeRegExp as escaped } from '../shared/regexp.js';
+import { compareStableText } from '../knowledge/order.js';
 
 const value = (raw) => String(raw ?? '').trim();
 const stamp = (row) => value(row?.publishedAt || row?.pubDate || row?.date);
@@ -44,7 +45,8 @@ export function selectIntradayNews(rows = [], { cycleEndMs = null, canonical = [
     titles.add(title);
     picked.push({ ...row, publishedMs: ms });
   }
-  return picked.sort((a, b) => b.publishedMs - a.publishedMs).slice(0, Math.max(0, max));
+  // Same minute: tie-break by title so the slot does not depend on feed order.
+  return picked.sort((a, b) => b.publishedMs - a.publishedMs || compareStableText(value(a?.title || a?.headline), value(b?.title || b?.headline))).slice(0, Math.max(0, max));
 }
 
 export function dedupeNewsArticles(rows = []) {

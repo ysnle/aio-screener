@@ -220,7 +220,9 @@ export function yearTrend(rows) {
  * when no leg is published.
  */
 export function layoffSurge({ layoffs = null, claims = null, sahm = null } = {}) {
-  const legs = [layoffs ? layoffs.dir === 'up' : null, claims ? claims.aboveLow >= G.claimsRiseAbovePct : null, sahm ? sahm.value >= G.sahmRecessionAt : null];
+  // A leg whose number (or direction) is missing does not vote: it reads as if that leg were not published.
+  const claimsAbove = finite(claims?.aboveLow), sahmValue = finite(sahm?.value);
+  const legs = [['up', 'down', 'flat'].includes(layoffs?.dir) ? layoffs.dir === 'up' : null, claimsAbove != null ? claimsAbove >= G.claimsRiseAbovePct : null, sahmValue != null ? sahmValue >= G.sahmRecessionAt : null];
   return legs.includes(true) ? true : legs.includes(false) ? false : null;
 }
 

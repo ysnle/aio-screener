@@ -14,6 +14,7 @@ import { holdingBand, holdingTierText, HOLDING_BAND_BASIS, sectorBand, SECTOR_LI
 import { RULES } from '../rules/thresholds.js';
 import { readNumber as finite, thresholdText } from '../shared/number.js';
 import { sectorLabel } from '../screener/sector-label.js';
+import { compareStableText } from '../knowledge/order.js';
 
 export const PORTFOLIO_CHECKS_MODEL_VERSION = 'portfolio-checks.v1';
 export const SINGLE_CURRENCY_MAX = RULES.portfolio.currencyMax;
@@ -21,7 +22,8 @@ export const SINGLE_CURRENCY_MAX = RULES.portfolio.currencyMax;
 function shares(entries, total) {
   const map = new Map();
   for (const [key, value] of entries) map.set(key, (map.get(key) || 0) + value);
-  return [...map.entries()].map(([name, value]) => ({ name, value, pct: total > 0 ? value / total * 100 : null })).sort((a, b) => b.value - a.value);
+  // Equal values tie-break by name, so the top holding does not depend on row order.
+  return [...map.entries()].map(([name, value]) => ({ name, value, pct: total > 0 ? value / total * 100 : null })).sort((a, b) => b.value - a.value || compareStableText(a.name, b.name));
 }
 
 /**

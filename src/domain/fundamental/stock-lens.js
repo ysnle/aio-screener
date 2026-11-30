@@ -6,7 +6,7 @@ import { finiteFact as finite, fiscalYearLabel, isPriorAnnualPeriod } from './pe
 import { themeProfile, windFor, WIND_LABELS, EXPOSURE_TAGS } from '../scenarios/exposures.js';
 import { BRANCHES } from '../scenarios/macro-crossroads.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
-import { signedText, usdKoreanText } from '../shared/number.js';
+import { readNumber, signedText, usdKoreanText } from '../shared/number.js';
 import { withTopicParticle } from '../content/korean-particle.js';
 import { RETURNED_LABEL } from './analysis-read.js';
 import { debtLabel } from './sec-earnings.js';
@@ -107,7 +107,9 @@ const UNCOLLECTED = Object.freeze({ inventory: '재고 — 10-Q 재무상태표�
 // quarters with the fiscal year (both +256%). The newest piece is compared with the longer run it sits in: the latest
 // quarter's year-over-year growth against the four-quarter growth, else the four quarters against the fiscal year. A gap
 // beyond max(3%p, a tenth of the longer run's size) is a direction.
-export function growthTrend(quarter, trailing, fiscal) {
+export function growthTrend(quarterIn, trailingIn, fiscalIn) {
+  // A blank or NaN piece is absent (readNumber), so the pair falls back exactly as for null.
+  const quarter = readNumber(quarterIn), trailing = readNumber(trailingIn), fiscal = readNumber(fiscalIn);
   const [recent, base] = quarter != null && trailing != null ? [quarter, trailing] : trailing != null && fiscal != null ? [trailing, fiscal] : [null, null];
   if (recent == null) return null;
   const band = Math.max(3, Math.abs(base) / 10);

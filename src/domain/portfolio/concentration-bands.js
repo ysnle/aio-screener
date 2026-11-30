@@ -23,9 +23,11 @@ export function holdingBand(pct) {
   return value > ATTENTION_PCT ? 'attention' : value > REFERENCE_PCT ? 'info' : 'ok';
 }
 
-/** The tier sentence for a single-holding share (strictly above each tier, as the 점검 card has always said it). */
-export function holdingTierText(pct) {
-  return pct > ATTENTION_PCT ? `한 종목이 투자금의 ${ATTENTION_PCT}%를 넘습니다 — 이 종목 하나의 급락이 계좌 전체를 좌우할 수 있는 수준입니다.`
+/** The tier sentence for a single-holding share (strictly above each tier, as the 점검 card has always said it); null without a share. */
+export function holdingTierText(input) {
+  const pct = finite(input);
+  if (pct == null) return null;
+  return pct >ATTENTION_PCT ? `한 종목이 투자금의 ${ATTENTION_PCT}%를 넘습니다 — 이 종목 하나의 급락이 계좌 전체를 좌우할 수 있는 수준입니다.`
     : pct > SECOND_PCT ? `한 종목이 ${SECOND_PCT}%를 넘습니다(참고 구간).` : pct > REFERENCE_PCT ? `한 종목이 ${REFERENCE_PCT}%를 넘습니다(참고 구간).`
       : `가장 큰 종목도 투자금의 ${REFERENCE_PCT}% 이하입니다.`;
 }

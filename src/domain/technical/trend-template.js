@@ -37,6 +37,8 @@ const level = (pct) => (pct == null || !Number.isFinite(pct) || pct <= -100 ? nu
  */
 export function trendTemplateFromDistances({ pctSma50 = null, pctSma150 = null, pctSma200 = null, sma200Rise21Pct = null, pctFrom52wLow = null, pctFrom52wHigh = null, rs6m = null } = {}, options = {}) {
   const sma200 = level(pctSma200);
+  // A full year needs both 52-week distances as numbers: a blank or NaN side is "below a full year", as when absent.
+  const low52 = level(pctFrom52wLow), high52 = level(pctFrom52wHigh);
   const rise = sma200Rise21Pct != null && Number.isFinite(sma200Rise21Pct) && sma200Rise21Pct > -100 ? sma200Rise21Pct : null;
   return trendTemplateChecks({
     close: 1,
@@ -44,9 +46,9 @@ export function trendTemplateFromDistances({ pctSma50 = null, pctSma150 = null, 
     sma150: level(pctSma150),
     sma200,
     sma200Then: sma200 != null && rise != null ? sma200 / (1 + rise / 100) : null,
-    low52: level(pctFrom52wLow),
-    high52: level(pctFrom52wHigh),
-    fullYear: pctFrom52wLow != null && pctFrom52wHigh != null,
+    low52,
+    high52,
+    fullYear: low52 != null && high52 != null,
     rs: rs6m
   }, options);
 }

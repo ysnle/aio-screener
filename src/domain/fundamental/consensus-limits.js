@@ -2,6 +2,8 @@
 // lean one way, and how a group of listings counts them. Kept apart from consensus-read.js so the index-earnings stage
 // (in the boot path) and the group counts (themes/group-revisions.js) read the same limits and the same member rule
 // without the stock card's whole reader.
+import { readNumber } from '../shared/number.js';
+
 export const CONSENSUS_MAX_AGE_DAYS = 21;
 /** A close more than 10 calendar days old (about a week of sessions plus a holiday weekend) is not the current price. */
 export const CONSENSUS_PRICE_MAX_AGE_DAYS = 10;
@@ -22,10 +24,12 @@ export const estimateCurrent = (asOf, now) => { const ms = Date.parse(asOf || ''
 
 /** 'up' · 'down' · 'flat' for one listing, or null without a current consensus row carrying revision counts. */
 export function memberRevision(estimate, now) {
-  const { up4w, down4w } = estimate?.fwd || {};
-  // Both counts absent is "not collected", not "no change" (consensusView revisionsKnown).
+  const fwd = estimate?.fwd || {};
+  // A blank, NaN or '—' count is absent (readNumber); both counts absent is "not collected", not "no change"
+  // (consensusView revisionsKnown).
+  const up4w = readNumber(fwd.up4w), down4w = readNumber(fwd.down4w);
   if (estimate?.unavailable || !estimateCurrent(estimate?.asOf, now) || (up4w == null && down4w == null)) return null;
-  return revisionDirOf(Number(up4w), Number(down4w)) || 'flat';
+  return revisionDirOf(up4w, down4w) || 'flat';
 }
 
 /** A group's direction from its members' counted directions: the side with more members, 'even' on a tie, null under the floor. */

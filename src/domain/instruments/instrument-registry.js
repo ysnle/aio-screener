@@ -68,9 +68,11 @@ export function resolveInstrument({ symbol, market = null, publishedName = null,
   const resolvedMarket = String(market || '').trim().toUpperCase() || null;
   const entry = parsed.get(symbol, resolvedMarket);
   const holds = declarationHolds(entry, publishedName);
-  const suffixCurrency = /\.K[QS]$/i.test(String(symbol || '')) ? 'KRW' : (/^[A-Z][A-Z.\-]{0,6}$/.test(String(symbol || '')) ? 'USD' : null);
+  // One identity for " spy ", "spy" and "SPY": the suffix patterns read the trimmed, upper-cased symbol.
+  const id = String(symbol || '').trim().toUpperCase();
+  const suffixCurrency = /\.K[QS]$/.test(id) ? 'KRW' : (/^[A-Z][A-Z.\-]{0,6}$/.test(id) ? 'USD' : null);
   return Object.freeze({
-    symbol: String(symbol || '').trim().toUpperCase(),
+    symbol: id,
     market: resolvedMarket,
     // Only a declared, still-holding entry is VERIFIED. The market/currency derived from the listing
     // suffix stays INFERRED — it is a naming convention, not a listing record.
