@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-30T22:22:37.655Z",
-  "attemptedAt": "2026-11-30T22:22:37.655Z",
-  "lastSuccessfulAt": "2026-11-30T22:22:37.655Z",
+  "generatedAt": "2026-11-30T22:53:00.522Z",
+  "attemptedAt": "2026-11-30T22:53:00.522Z",
+  "lastSuccessfulAt": "2026-11-30T22:53:00.522Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-16T22:22:31.886Z",
-  "until": "2026-11-30T22:22:31.886Z",
+  "since": "2026-11-16T22:52:55.543Z",
+  "until": "2026-11-30T22:52:55.543Z",
   "current24hWindow": {
     "start": "2026-11-28T23:00:00.000Z",
     "end": "2026-11-29T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 1066,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 1017,
       "selectedCount": 123,
       "error": null,
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 188,
+      "count": 187,
       "freshCount": 20,
-      "eligibleTextCount": 188,
+      "eligibleTextCount": 187,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 748,
+      "count": 756,
       "freshCount": 40,
-      "eligibleTextCount": 747,
+      "eligibleTextCount": 755,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73071
+      "lastPostId": 73080
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,39 +137,39 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2002,
-  "retainedItemCount": 421,
+  "count": 2009,
+  "retainedItemCount": 409,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2002,
-    "eligibleTextCount": 1952,
+    "observedCount": 2009,
+    "eligibleTextCount": 1959,
     "mediaOnlyCount": 50,
     "mediaAttachedCount": 770,
     "photoPostCount": 660,
     "documentPostCount": 3,
     "imageOnlyCount": 5,
     "highSignalCount": 330,
-    "broadSignalCount": 821,
+    "broadSignalCount": 825,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 18.9,
-    "selectedOfObservedPct": 18.4,
+    "selectedRawCoveragePct": 18.8,
+    "selectedOfObservedPct": 18.3,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 315,
+    "macro": 317,
+    "earnings": 229,
     "geo": 230,
-    "market-note": 720,
+    "semi": 606,
+    "market-note": 723,
     "power": 183,
-    "semi": 604,
-    "earnings": 227,
     "media-only": 50,
     "ai-policy": 136,
     "healthcare": 60,
-    "equity": 114,
+    "equity": 113,
     "credit": 77,
     "kr-market": 108,
     "japan": 47,
@@ -179,8 +179,8 @@
     "crypto": 1
   },
   "tickerCounts": {
+    "NVDA": 361,
     "BE": 14,
-    "NVDA": 359,
     "PLTR": 12,
     "MRVL": 5,
     "OKTA": 3,
@@ -277,19 +277,19 @@
     "SPGI": 1
   },
   "themes": [
-    "Market Notes (720 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오전 7시~오후 2시 기준 🇺🇸 아메리카 • 스페이스X와 테슬라가 일론 머스크의 기업 제국을 통합하기 위한 합병 협상의 마무리 단계에 근접했다고...",
-    "Semiconductors/Memory (604 posts in 14-day research window): BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에...",
-    "Macro/Rates (315 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자 환경을 “심각하게 악화”시켰다고 지적 · 중국 규정으로 미국 제재·수출통제를 준수하는 외국 기업이 중국에서...",
-    "Geopolitics (230 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 27일 트럼프·러시아·우크라이나 · 트럼프와 NATO 뤼터 사무총장, 러시아·우크라이나 전쟁과 이란 분쟁 논의 · 트럼프, 러시아·우크라이나 전쟁을...",
-    "Earnings/Corporate (227 posts in 14-day research window): UBS, 블룸에너지에 대한 매수 의견 재확인. • 목표주가: 350달러(유지) • 현재주가: 170.77달러 • 상승 여력: 105.0% UBS는 펀더멘털 악화 징후가 제한적이고 고객사의 주문 취소 움직임도 뚜렷하게 나타나지 않는 가운데, 2027~2028년 실적 추정치 역시 대체로 유지되고 있다고 평가. 최근...",
+    "Market Notes (723 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자...",
+    "Semiconductors/Memory (606 posts in 14-day research window): BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에...",
+    "Macro/Rates (317 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
+    "Geopolitics (230 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
+    "Earnings/Corporate (229 posts in 14-day research window): 디어(DE) Q4 2026 어닝콜 요약 긍정 요인: • 견조한 연간 실적. FY26 순매출은 477억달러로 4% 증가, 장비 사업 매출은 413억달러로 6% 증가. 순이익은 48억6,000만달러, 장비 사업...",
     "AI Power/Grid (183 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "AI Policy/Export Controls (136 posts in 14-day research window): 멜리우스(Melius), 앤트로픽(Anthropic, $ANT ), 투자의견 매수(Buy), 목표주가 155달러로 커버리지를 개시 당사는 앤트로픽이 장기적으로 주당 5달러 이상의 이익 창출력을 보유하고...",
-    "Equity/Analyst (114 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — IPO 보호예수 해제 일정에 따라 2026년 12월 15일과 2027년 1월 5일 각각 최대 3억300만..."
+    "Equity/Analyst (113 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — IPO 보호예수 해제 일정에 따라 2026년 12월 15일과 2027년 1월 5일 각각 최대 3억300만..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 359,
+      "count": 361,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥: 24,479.21 (+1.45%) 러셀 2000: 2,758.62 (+0.30%) VIX: 21.70..."
     },
     {
@@ -310,12 +310,12 @@
     {
       "key": "AMZN",
       "count": 37,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제 규제로 인해 공급망 해외 이전, 미국의 대중국 제재 및 수출통제 준수 과정에서 불이익을 받을 수 있으며 자산..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
     },
     {
       "key": "000660.KS",
       "count": 35,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제 규제로 인해 공급망 해외 이전, 미국의 대중국 제재 및 수출통제 준수 과정에서 불이익을 받을 수 있으며 자산..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
     },
     {
       "key": "MU",
@@ -325,7 +325,7 @@
     {
       "key": "TSLA",
       "count": 31,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제 규제로 인해 공급망 해외 이전, 미국의 대중국 제재 및 수출통제 준수 과정에서 불이익을 받을 수 있으며 자산..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
     },
     {
       "key": "005930.KS",
@@ -355,8 +355,8 @@
       "topics": [
         "macro"
       ],
-      "count": 315,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자 환경을 “심각하게 악화”시켰다고 지적 · 중국 규정으로 미국 제재·수출통제를 준수하는 외국 기업이 중국에서..."
+      "count": 317,
+      "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
       "id": "geo",
@@ -365,7 +365,7 @@
         "geo"
       ],
       "count": 230,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 27일 트럼프·러시아·우크라이나 · 트럼프와 NATO 뤼터 사무총장, 러시아·우크라이나 전쟁과 이란 분쟁 논의 · 트럼프, 러시아·우크라이나 전쟁을..."
+      "focus": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에..."
     },
     {
       "id": "credit",
@@ -382,7 +382,7 @@
       "topics": [
         "semi"
       ],
-      "count": 604,
+      "count": 606,
       "focus": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
     },
     {
@@ -427,7 +427,7 @@
       "topics": [
         "equity"
       ],
-      "count": 114,
+      "count": 113,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — IPO 보호예수 해제 일정에 따라 2026년 12월 15일과 2027년 1월 5일 각각 최대 3억300만..."
     },
     {
@@ -445,8 +445,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 227,
-      "focus": "UBS, 블룸에너지에 대한 매수 의견 재확인. • 목표주가: 350달러(유지) • 현재주가: 170.77달러 • 상승 여력: 105.0% UBS는 펀더멘털 악화 징후가 제한적이고 고객사의 주문 취소 움직임도 뚜렷하게 나타나지 않는 가운데, 2027~2028년 실적 추정치 역시 대체로 유지되고 있다고 평가. 최근..."
+      "count": 229,
+      "focus": "디어(DE) Q4 2026 어닝콜 요약 긍정 요인: • 견조한 연간 실적. FY26 순매출은 477억달러로 4% 증가, 장비 사업 매출은 413억달러로 6% 증가. 순이익은 48억6,000만달러, 장비 사업..."
     },
     {
       "id": "healthcare",
@@ -490,8 +490,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 720,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오전 7시~오후 2시 기준 🇺🇸 아메리카 • 스페이스X와 테슬라가 일론 머스크의 기업 제국을 통합하기 위한 합병 협상의 마무리 단계에 근접했다고..."
+      "count": 723,
+      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자..."
     }
   ],
   "pageMap": {
@@ -805,10 +805,7 @@
       "datetime": "2026-11-30T21:01:09.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -818,10 +815,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자..."
+      ]
     },
     {
       "id": "insidertracking/70573",
@@ -830,21 +827,18 @@
       "datetime": "2026-11-30T21:00:11.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제...",
       "tickers": [
         "NVDA",
         "TSLA",
         "AMZN",
         "BE",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
+      ]
     },
     {
       "id": "insidertracking/70570",
@@ -853,10 +847,7 @@
       "datetime": "2026-11-30T12:10:59.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "credit",
-        "macro",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -866,6 +857,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — 인간과 AI 에이전트가 함께 작업할 수 있는 업무용 생산성 애플리케이션 Quick Docs, Quick Sheets,...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -878,8 +870,7 @@
         "MRVL",
         "STX",
         "000660.KS"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — 인간과 AI 에이전트가 함께 작업할 수 있는 업무용 생산성 애플리케이션 Quick Docs, Quick Sheets,..."
+      ]
     },
     {
       "id": "insidertracking/70569",
@@ -888,19 +879,16 @@
       "datetime": "2026-11-30T12:08:47.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
       "tickers": [
         "NVDA",
         "000660.KS",
         "TRGP"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에..."
+      ]
     },
     {
       "id": "insidertracking/70541",
@@ -1700,6 +1688,86 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73080",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73080",
+      "datetime": "2026-11-30T22:49:39.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>미국 지역은행 또 파산…59억 달러 규모 은행 인수, 아파트 대출 리스크 부각 •United Trust Bank가 다가구 주택 상업용 부동산 대출 부실이 집중적으로 악화되면서 금융당국에 의해 폐쇄됐음...."
+    },
+    {
+      "id": "HANAchina/73079",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73079",
+      "datetime": "2026-11-30T22:48:23.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "macro",
+        "earnings"
+      ],
+      "score": 57,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>중국 타이어 업계, 집단 가격 인상…“내년 1월 추가 인상 가능성” (대만경제일보) •중국 타이어 업계 10여 개 업체가 12월 1일부터 잇따라 가격을 2~5% 인상하며, 일부 품목은 최대 10%...."
+    },
+    {
+      "id": "HANAchina/73078",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73078",
+      "datetime": "2026-11-30T22:44:48.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "geo",
+        "semi"
+      ],
+      "lead": 2,
+      "score": 66,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>NVIDIA, 이스라엘 AI 인프라 대규모 구축…20만 개 이상 GPU 배치 계획 (대만경제일보) •NVIDIA는 이스라엘에서 관련 파트너들과 대규모로 AI 인프라를 구축하고 있으며, 해당 AI 시설에..."
+    },
+    {
+      "id": "HANAchina/73076",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73076",
+      "datetime": "2026-11-30T22:31:16.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>젠슨 황 미 의회 청문회 앞두고 돌발 변수: 하원 정보위원회, 질의 대상에서 제외 •보도에 따르면 하원 정보위원회의 양당 지도부가 질의 대상에서 제외됐으며, 해당 위원회는 여전히 비공개 자리에서 정보..."
+    },
+    {
+      "id": "HANAchina/73075",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73075",
+      "datetime": "2026-11-30T22:30:21.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 56,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "•Nvidia 일부 최고급 AI 칩 임대 가격 하락 : 일부 상황에서 이 같은 고급 GPU의 임대 가격이 이미 30-40% 급락한 것으로 나타남"
+    },
+    {
       "id": "HANAchina/73071",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73071",
@@ -1950,7 +2018,7 @@
       "datetime": "2026-11-30T21:02:23.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -1960,8 +2028,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 1일 미장 마감 S&P 500 - 7,344.45 +0.64% 다우 30 - 50,822.66 +0.09% 나스닥 - 24,479.21 +1.45% 러셀 2000 - 2,758.62..."
+      "summary": "2026년 12월 1일 미장 마감 S&P 500 - 7,344.45 +0.64% 다우 30 - 50,822.66 +0.09% 나스닥 - 24,479.21 +1.45% 러셀 2000 - 2,758.62...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70574",
@@ -1970,10 +2038,7 @@
       "datetime": "2026-11-30T21:01:09.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -1983,10 +2048,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자..."
+      ]
     },
     {
       "id": "insidertracking/70573",
@@ -1995,21 +2060,18 @@
       "datetime": "2026-11-30T21:00:11.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제...",
       "tickers": [
         "NVDA",
         "TSLA",
         "AMZN",
         "BE",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
+      ]
     },
     {
       "id": "HANAchina/73070",
@@ -2197,8 +2259,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다...."
+      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다....",
+      "tickers": []
     },
     {
       "id": "insidertracking/70570",
@@ -2207,10 +2269,7 @@
       "datetime": "2026-11-30T12:10:59.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "credit",
-        "macro",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2220,6 +2279,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — 인간과 AI 에이전트가 함께 작업할 수 있는 업무용 생산성 애플리케이션 Quick Docs, Quick Sheets,...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2232,8 +2292,7 @@
         "MRVL",
         "STX",
         "000660.KS"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — 인간과 AI 에이전트가 함께 작업할 수 있는 업무용 생산성 애플리케이션 Quick Docs, Quick Sheets,..."
+      ]
     },
     {
       "id": "insidertracking/70569",
@@ -2242,19 +2301,16 @@
       "datetime": "2026-11-30T12:08:47.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
       "tickers": [
         "NVDA",
         "000660.KS",
         "TRGP"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에..."
+      ]
     },
     {
       "id": "HANAchina/73057",
@@ -2300,14 +2356,14 @@
       "datetime": "2026-11-30T11:32:04.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 74,
       "hasText": true,
+      "summary": "UBS, 블룸에너지에 대한 매수 의견 재확인. • 목표주가: 350달러(유지) • 현재주가: 170.77달러 • 상승 여력: 105.0% UBS는 펀더멘털 악화 징후가 제한적이고 고객사의 주문 취소 움직임도...",
       "tickers": [
         "BE"
-      ],
-      "summary": "UBS, 블룸에너지에 대한 매수 의견 재확인. • 목표주가: 350달러(유지) • 현재주가: 170.77달러 • 상승 여력: 105.0% UBS는 펀더멘털 악화 징후가 제한적이고 고객사의 주문 취소 움직임도..."
+      ]
     },
     {
       "id": "HANAchina/73051",
@@ -2515,16 +2571,15 @@
       "datetime": "2026-11-30T05:42:55.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "earnings",
-        "semi"
+        "earnings"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": ">>(영상) AI의 핵심: 내년 1-2월 실적 가이던스 •매출 전망이 막 정점을 찍은 상황에서 젠슨 황이 복귀하자 자본지출이 다시 가속화될까? •Panmure Liberum의 전략 책임자 Joachim...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>(영상) AI의 핵심: 내년 1-2월 실적 가이던스 •매출 전망이 막 정점을 찍은 상황에서 젠슨 황이 복귀하자 자본지출이 다시 가속화될까? •Panmure Liberum의 전략 책임자 Joachim..."
+      ]
     },
     {
       "id": "bornlupin/21348",
@@ -2609,11 +2664,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "• 중국 과창50지수 +4%, 반도체, 로봇 주도 •대만가권 +4.1%, 4만선 회복"
+      "summary": "• 중국 과창50지수 +4%, 반도체, 로봇 주도 •대만가권 +4.1%, 4만선 회복",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/70536",
@@ -2639,16 +2694,15 @@
       "localDateKst": "2026-11-30",
       "tags": [
         "semi",
-        "japan",
-        "flows"
+        "japan"
       ],
-      "lead": 2,
       "score": 61,
       "hasText": true,
+      "summary": ">>Micron 히로시마 공장 풀가동에도 고객 수요의 약 50%만 공급 가능 (닛케이) •Micron 일본 자회사(Micron Memory Japan)의 노사카 고타 대표이사는 히로시마 공장이 연중 365일,...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": ">>Micron 히로시마 공장 풀가동에도 고객 수요의 약 50%만 공급 가능 (닛케이) •Micron 일본 자회사(Micron Memory Japan)의 노사카 고타 대표이사는 히로시마 공장이 연중 365일,..."
+      ]
     },
     {
       "id": "HANAchina/73030",
@@ -6627,25 +6681,6 @@
       ]
     },
     {
-      "id": "HANAchina/72776",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72776",
-      "datetime": "2026-11-25T22:34:55.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "semi",
-        "flows"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>Michael Burry, 나스닥 풋옵션 전량 청산하고 순매수 포지션으로 전환…엔비디아 콜옵션은 계속 보유 •Michael Burry는 수요일 “내 포트폴리오는 지난 기간보다 훨씬 더 강한 매수...",
-      "lead": 2,
-      "tickers": [
-        "NVDA",
-        "PLTR"
-      ]
-    },
-    {
       "id": "bornlupin/21283",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21283",
@@ -6923,45 +6958,6 @@
       ]
     },
     {
-      "id": "HANAchina/72769",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72769",
-      "datetime": "2026-11-25T13:40:16.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "semi"
-      ],
-      "score": 60,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 3,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>한국 증시, ‘무차별 매도’에 빠져…삼성전자와 SK하이닉스 모두 데드크로스, 골드만삭스 “밸류에이션에 이익 70% 폭락 반영” •골드만삭스는 한국 반도체주의 밸류에이션에 향후 이익 전망이 70% 하향...",
-      "lead": 1,
-      "tickers": [
-        "005930.KS",
-        "000660.KS"
-      ]
-    },
-    {
-      "id": "HANAchina/72768",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72768",
-      "datetime": "2026-11-25T13:38:22.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>미국 10월 PCE 데이터 속보 •인플레이션이 가계 예산을 지속적으로 압박하면서 미국의 10월 소비지출이 정체됨. 데이터에 따르면 인플레이션을 조정한 개인지출은 전월과 거의 같은 수준을 유지함. 연준이...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/70211",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70211",
@@ -7069,35 +7065,6 @@
       "score": 52,
       "hasText": true,
       "summary": "미셸 보먼 연준 금융감독 담당 부의장은 브라질 중앙은행과 미주 은행감독기구 등이 참여한 미주 은행감독회의에서 2023년 실리콘밸리은행(SVB) 파산 사태는 감독당국의 위험 정보 확보 실패가 아니라, 이미...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72767",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72767",
-      "datetime": "2026-11-25T12:31:33.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "market-note"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": ">>AI 신약개발, 마침내 시간을 단축하기 시작 (JPMorgan) •초기 신약 발굴 기간이 기존 3~4년에서 2.5년 이내로 단축됐으며, 임상연구 보고서의 90%를 AI가 초안 작성하면서 검토 시간도 25%...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72765",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72765",
-      "datetime": "2026-11-25T12:28:54.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>골드만삭스: 시장이 이미 연준의 ‘4차례 금리인상’을 반영했지만, 워시는 12월에도 계속 금리인상 •골드만삭스는 미국의 금융여건이 올해 들어 104.1bp 긴축됐으며, 이는 연준의 4차례 금리인상에...",
-      "lead": 1,
       "tickers": []
     },
     {
