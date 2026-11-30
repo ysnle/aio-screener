@@ -94,6 +94,8 @@ export function renderPortfolioValueTrend({ documentRef: doc, root, surface, row
   const model = portfolioValueTrend({ surface, rowOf, history: root?._aioHistory || [] });
   if (badgeSlot) badgeSlot.replaceChildren();
   if (!model.available) {
+    // No chart from this book: the width observer must not draw the previous one (the example preview's) again.
+    body.__pfTrendArgs = null;
     if (model.reason === 'empty') { host.hidden = true; return model; }
     host.hidden = false;
     if (model.reason === 'session-date') renderDataState(body, { state: 'empty', text: `${offDateText(model.offDate)}의 종가가 S&P 500 기준일(${shortDate(model.asOf)})과 달라 같은 기간으로 비교하지 못했습니다.` });
@@ -132,7 +134,7 @@ export function renderPortfolioValueTrend({ documentRef: doc, root, surface, row
   const View = doc.defaultView?.ResizeObserver;
   if (View && !body.__pfTrendObserver) {
     body.__pfTrendObserver = new View(() => {
-      if (Math.abs(body.clientWidth - (body.__pfTrendWidth || 0)) > 40 && body.__pfTrendArgs) renderPortfolioValueTrend(body.__pfTrendArgs);
+      if (body.clientWidth > 0 && Math.abs(body.clientWidth - (body.__pfTrendWidth || 0)) > 40 && body.__pfTrendArgs) renderPortfolioValueTrend(body.__pfTrendArgs);
     });
     body.__pfTrendObserver.observe(body);
   }

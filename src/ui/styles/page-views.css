@@ -100,7 +100,7 @@ details[data-view-open] > summary::-webkit-details-marker { display: none; }
 /* The index of a long screen (src/ui/navigation/section-index.js): the section names in one row under the page head,
    held under the top bar like the view tabs, in the plain look of the hub row a step below it; the section in view
    carries aria-current. On a phone the row scrolls sideways inside itself. */
-.page > .section-index {
+.section-index {
   clear: both; position: sticky; top: calc(0px - var(--content-pad-top, 0px)); z-index: 3; margin: 0 0 16px;
   background: var(--color-background-body); box-shadow: 0 0 0 100vmax var(--color-background-body); clip-path: inset(0 -100vmax -1px);
   border-bottom: 0.5px solid var(--color-border-muted);

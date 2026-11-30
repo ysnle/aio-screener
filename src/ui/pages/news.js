@@ -966,7 +966,7 @@ export function createNewsPage({ root = globalThis, documentRef, store, route = 
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge.remove());
       }
-      if (route === 'briefing' && page) bag.add(attachSectionIndex(page));
+      if (route === 'briefing' && page) bag.add(attachSectionIndex(page, { after: page.querySelector('.br-masthead') }));
       // A ticker handed over from 재무 공시 opens the feed with that company's entity chip pressed; a later plain visit
       // releases a chip a hand-off pressed, while the reader's own choices last for the session.
       // P1730 (R2 next-step links): a link that names a topic or country opens the list with that chip pressed.

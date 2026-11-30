@@ -47,6 +47,8 @@ button.co-chip { cursor:pointer; border:1px solid var(--chart-grid); background:
 .co-peer li.is-favorable > b { color: var(--color-text-success); }
 .co-peer li.is-burden > b { color: var(--color-text-warning); }
 .co-rows { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; }
+/* A card in this grid is narrower than the two-column indicator row, so its name and reading stack. */
+@media (min-width:744px) { .co-rows > .ind-row { grid-template-columns:minmax(0,1fr); } }
 .co-link { align-self:flex-start; }
 /* 쟁점과 전망's one table: what holds the story, what breaks it, what decides it; the number-rule rows under the researched ones. */
 .co-verdicts { min-width:0; }

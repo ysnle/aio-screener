@@ -354,6 +354,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
    quieter register, and the two paths as aligned cards (two columns from 720px, stacked on a phone). */
 /* Live review 2026-10-14: the folded remainder of a long axis reading. */
 .page .regime-read-more { margin: -10px 0 14px; color: var(--color-text-secondary); }
+.page .mk-cross__item > .regime-read-more { margin: 4px 0 0; }
 .page .regime-read-more summary { cursor: pointer; min-height: 28px; display: list-item; font-size: 12px; color: var(--color-text-secondary); }
 .page .regime-read-more p { margin-top: 4px; }
 /* Owner 2026-10-19: 오늘의 가이드 (src/ui/components/market-guide.js) — situation, choices across scenarios, lean/avoid, principles. */
