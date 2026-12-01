@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-01T20:22:06.007Z",
-  "attemptedAt": "2026-12-01T20:22:06.007Z",
-  "lastSuccessfulAt": "2026-12-01T20:22:06.007Z",
+  "generatedAt": "2026-12-01T20:51:40.999Z",
+  "attemptedAt": "2026-12-01T20:51:40.999Z",
+  "lastSuccessfulAt": "2026-12-01T20:51:40.999Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-17T20:22:01.549Z",
-  "until": "2026-12-01T20:22:01.549Z",
+  "since": "2026-11-17T20:51:36.730Z",
+  "until": "2026-12-01T20:51:36.730Z",
   "current24hWindow": {
     "start": "2026-11-29T23:00:00.000Z",
     "end": "2026-11-30T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1062,
-      "freshCount": 20,
-      "eligibleTextCount": 1015,
-      "selectedCount": 122,
+      "count": 1063,
+      "freshCount": 40,
+      "eligibleTextCount": 1018,
+      "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70665
+      "lastPostId": 70682
     },
     {
       "channel": "bornlupin",
@@ -137,50 +137,51 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2025,
-  "retainedItemCount": 396,
+  "count": 2026,
+  "retainedItemCount": 416,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2025,
-    "eligibleTextCount": 1976,
-    "mediaOnlyCount": 49,
-    "mediaAttachedCount": 776,
-    "photoPostCount": 670,
+    "observedCount": 2026,
+    "eligibleTextCount": 1979,
+    "mediaOnlyCount": 47,
+    "mediaAttachedCount": 781,
+    "photoPostCount": 678,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 327,
-    "broadSignalCount": 825,
-    "selectedRawCount": 368,
-    "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 18.6,
-    "selectedOfObservedPct": 18.2,
+    "highSignalCount": 328,
+    "broadSignalCount": 827,
+    "selectedRawCount": 366,
+    "selectedEligibleCount": 366,
+    "selectedRawCoveragePct": 18.5,
+    "selectedOfObservedPct": 18.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 736,
-    "semi": 605,
-    "geo": 227,
-    "ai-policy": 131,
-    "macro": 318,
-    "japan": 47,
+    "market-note": 739,
+    "geo": 223,
+    "macro": 319,
+    "semi": 607,
+    "ai-policy": 133,
+    "power": 184,
+    "credit": 80,
+    "japan": 46,
     "equity": 109,
-    "power": 182,
     "earnings": 228,
-    "kr-market": 111,
+    "kr-market": 110,
     "flows": 78,
-    "credit": 79,
-    "media-only": 49,
+    "media-only": 47,
     "healthcare": 65,
     "optical": 19,
     "insider": 10,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 368,
+    "GOOG": 38,
     "AMZN": 33,
-    "NVDA": 365,
     "BLK": 1,
     "TSM": 53,
     "005930.KS": 30,
@@ -203,7 +204,6 @@
     "LITE": 2,
     "COHR": 6,
     "ADBE": 5,
-    "GOOG": 37,
     "AVGO": 10,
     "TRGP": 1,
     "2454.TW": 9,
@@ -223,7 +223,7 @@
     "KO": 1,
     "KDP": 1,
     "285A.T": 3,
-    "MSFT": 22,
+    "MSFT": 21,
     "DELL": 2,
     "INTC": 2,
     "TER": 1,
@@ -278,20 +278,20 @@
     "WWD": 1
   },
   "themes": [
-    "Market Notes (736 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
-    "Semiconductors/Memory (605 posts in 14-day research window): 엔비디아 주요 발표 정리 (12/1) 1. 스페이스X와 우주 데이터센터 공동 개발 Vera Rubin NVL72 Space Computing 플랫폼 및 Kyber Galaxy 공동 설계 Rubin GPU 72개, Vera CPU 36개를 NVLink로 연결 지상 시스템과 동일한 컴퓨팅 밀도를 3분의 1 크기로 구현...",
-    "Macro/Rates (318 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
+    "Market Notes (739 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
+    "Semiconductors/Memory (607 posts in 14-day research window): 엔비디아 주요 발표 정리 (12/1) 1. 스페이스X와 우주 데이터센터 공동 개발 Vera Rubin NVL72 Space Computing 플랫폼 및 Kyber Galaxy 공동 설계 Rubin GPU 72개, Vera CPU 36개를 NVLink로 연결 지상 시스템과 동일한 컴퓨팅 밀도를 3분의 1 크기로 구현...",
+    "Macro/Rates (319 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 · 트럼프, 미국은 더 이상 이란과의 합의를 추구하지 않는다고 발언 · 트럼프, 이란이 해야 할 일을 이행하지...",
     "Earnings/Corporate (228 posts in 14-day research window): BofA - 대만 리서치 총괄 차세대 AI 플랫폼의 기술 사양 업그레이드가 공급망의 평균판매단가(ASP)와 매출총이익률 상승을 이끌 전망 이다. 엔비디아 플랫폼의 경우 GB200·GB300에서 베라...",
-    "Geopolitics (227 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 세레브라스 (CBRS) — AI 추론 성능 향상을 위한 다년간의 파트너십을 체결. 엔비디아 GB300 NVL72가 프롬프트 처리를, 세레브라스 CS-3가 토큰 생성을 담당하며, 2027년에는 Vera...",
-    "AI Power/Grid (182 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "AI Policy/Export Controls (131 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
-    "Korea Market (111 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
+    "Geopolitics (223 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 세레브라스 (CBRS) — AI 추론 성능 향상을 위한 다년간의 파트너십을 체결. 엔비디아 GB300 NVL72가 프롬프트 처리를, 세레브라스 CS-3가 토큰 생성을 담당하며, 2027년에는 Vera...",
+    "AI Power/Grid (184 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Policy/Export Controls (133 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
+    "Korea Market (110 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 365,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가 보도. 백악관은 젠슨 황 CEO의 행보를 면밀히 주시하고 있는 것으로 전해져. • 엔비디아와 협력사들은 미국..."
+      "count": 368,
+      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 · 트럼프, 미국은 더 이상 이란과의 합의를 추구하지 않는다고 발언 · 트럼프, 이란이 해야 할 일을 이행하지..."
     },
     {
       "key": "TSM",
@@ -305,8 +305,8 @@
     },
     {
       "key": "GOOG",
-      "count": 37,
-      "text": "글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity..."
+      "count": 38,
+      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 · 트럼프, 미국은 더 이상 이란과의 합의를 추구하지 않는다고 발언 · 트럼프, 이란이 해야 할 일을 이행하지..."
     },
     {
       "key": "000660.KS",
@@ -335,7 +335,7 @@
     },
     {
       "key": "MSFT",
-      "count": 22,
+      "count": 21,
       "text": "글로벌 뉴스 브리핑 - 2026년 11월 26일 🇺🇸 아메리카 • 트럼프 행정부는 14개 주요 교역 상대국에 대한 신규 관세 부과 방안을 제안. 국가별 최대 관세율은 중국 40%, 베트남 35%,..."
     },
     {
@@ -356,8 +356,8 @@
       "topics": [
         "macro"
       ],
-      "count": 318,
-      "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
+      "count": 319,
+      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 · 트럼프, 미국은 더 이상 이란과의 합의를 추구하지 않는다고 발언 · 트럼프, 이란이 해야 할 일을 이행하지..."
     },
     {
       "id": "geo",
@@ -365,7 +365,7 @@
       "topics": [
         "geo"
       ],
-      "count": 227,
+      "count": 223,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 세레브라스 (CBRS) — AI 추론 성능 향상을 위한 다년간의 파트너십을 체결. 엔비디아 GB300 NVL72가 프롬프트 처리를, 세레브라스 CS-3가 토큰 생성을 담당하며, 2027년에는 Vera..."
     },
     {
@@ -374,8 +374,8 @@
       "topics": [
         "credit"
       ],
-      "count": 79,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가 보도. 백악관은 젠슨 황 CEO의 행보를 면밀히 주시하고 있는 것으로 전해져. • 엔비디아와 협력사들은 미국..."
+      "count": 80,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 2일 🇺🇸 아메리카 • 트럼프 미국 대통령이 미국 정부의 엔비디아 지분 인수 가능성을 진지하게 검토 중이라고 보도. 트럼프 대통령은 엔비디아에 대한 정부 개입이 시장 붕괴를 막았다고 평가. • 엔비디아 젠슨 황 CEO는 미국 하원에서 비공개 선서 증언에 착수. 의회는..."
     },
     {
       "id": "semi",
@@ -383,7 +383,7 @@
       "topics": [
         "semi"
       ],
-      "count": 605,
+      "count": 607,
       "focus": "엔비디아 주요 발표 정리 (12/1) 1. 스페이스X와 우주 데이터센터 공동 개발 Vera Rubin NVL72 Space Computing 플랫폼 및 Kyber Galaxy 공동 설계 Rubin GPU 72개, Vera CPU 36개를 NVLink로 연결 지상 시스템과 동일한 컴퓨팅 밀도를 3분의 1 크기로 구현..."
     },
     {
@@ -401,7 +401,7 @@
       "topics": [
         "power"
       ],
-      "count": 182,
+      "count": 184,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -410,7 +410,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 131,
+      "count": 133,
       "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
     },
     {
@@ -419,7 +419,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 111,
+      "count": 110,
       "focus": "[하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
     },
     {
@@ -464,7 +464,7 @@
       "topics": [
         "japan"
       ],
-      "count": 47,
+      "count": 46,
       "focus": "일본 마운자로(스시자로) 원정 규제 팩트 정리 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 정부 경고, 제약사 공급..."
     },
     {
@@ -491,7 +491,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 736,
+      "count": 739,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
     }
   ],
@@ -744,6 +744,57 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/70669",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70669",
+      "datetime": "2026-12-01T20:39:02.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA",
+        "GOOG"
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·..."
+    },
+    {
+      "id": "insidertracking/70668",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70668",
+      "datetime": "2026-12-01T20:37:52.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "listTickers": [
+        "NVDA",
+        "AMD",
+        "GOOG",
+        "AMZN",
+        "BE",
+        "V"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 🇺🇸 아메리카 • 트럼프 미국 대통령이 미국 정부의 엔비디아 지분 인수 가능성을 진지하게 검토 중이라고 보도. 트럼프 대통령은 엔비디아에 대한 정부 개입이..."
+    },
     {
       "id": "bornlupin/21368",
       "channel": "bornlupin",
@@ -1277,46 +1328,6 @@
       ]
     },
     {
-      "id": "insidertracking/70218",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70218",
-      "datetime": "2026-11-25T21:09:13.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 26일 트럼프·증시 · 트럼프, 최근 증시 급락을 11월 3일 중간선거 결과 탓으로 돌려 · 트럼프, 자신이 투표용지에 있었다면 결과가 달랐을 것이며...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70217",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70217",
-      "datetime": "2026-11-25T21:08:24.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "macro"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 26일 🇺🇸 아메리카 • 트럼프 행정부는 14개 주요 교역 상대국에 대한 신규 관세 부과 방안을 제안. 국가별 최대 관세율은 중국 40%, 베트남 35%,...",
-      "lead": 1,
-      "tickers": [
-        "NVDA",
-        "MSFT"
-      ]
-    },
-    {
       "id": "bornlupin/21273",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21273",
@@ -1694,6 +1705,128 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/70674",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70674",
+      "datetime": "2026-12-01T20:45:00.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 66,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 CEO 젠슨 황이 미국 하원 의원들에게 제출한 사전 준비 모두발언에서 아내에 대한 불륜 사실을 인정하고 모든 책임을 지겠다는 입장을 표명. 자신의 불륜으로 회사에 혼란을 초래했으며, 엔비디아 구성원..."
+    },
+    {
+      "id": "insidertracking/70673",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70673",
+      "datetime": "2026-12-01T20:44:26.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 64,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 CEO 젠슨 황이 오늘 오전 비공개로 진행되는 미국 하원 의원들의 질의에 출석. 앨리스 황과의 관계에서 아내에게 불륜을 저질렀다고 인정한 이후 처음으로 의회 질의를 받는 자리. 황러(Huang..."
+    },
+    {
+      "id": "insidertracking/70670",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70670",
+      "datetime": "2026-12-01T20:40:07.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "score": 66,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "젠슨 황 청문회 관련 정리 - 2026년 12월 2일 하원 비공개 청문회 · 젠슨 황, 미 하원 위원회에 출석해 선서 후 비공개 증언 · 청문회는 약 7시간 진행될 예정이라고 CBS 보도 · 증언 기록은..."
+    },
+    {
+      "id": "insidertracking/70669",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70669",
+      "datetime": "2026-12-01T20:39:02.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA",
+        "GOOG"
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·..."
+    },
+    {
+      "id": "insidertracking/70668",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70668",
+      "datetime": "2026-12-01T20:37:52.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "listTickers": [
+        "NVDA",
+        "AMD",
+        "GOOG",
+        "AMZN",
+        "BE",
+        "V"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 🇺🇸 아메리카 • 트럼프 미국 대통령이 미국 정부의 엔비디아 지분 인수 가능성을 진지하게 검토 중이라고 보도. 트럼프 대통령은 엔비디아에 대한 정부 개입이..."
+    },
     {
       "id": "HANAchina/73159",
       "channel": "HANAchina",
@@ -7151,40 +7284,6 @@
       ]
     },
     {
-      "id": "insidertracking/70245",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70245",
-      "datetime": "2026-11-25T23:33:26.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "semi"
-      ],
-      "score": 66,
-      "hasText": true,
-      "summary": "워싱턴포스트 보도에 따르면, 사안에 정통한 관계자 3명은 트럼프 행정부 고위 당국자들이 지난 주말 논란에 휩싸인 엔비디아 문제를 논의하는 과정에서 미 국방부 지도부가 냉전 시대에 제정된...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70244",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70244",
-      "datetime": "2026-11-25T23:22:53.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "semi"
-      ],
-      "score": 60,
-      "hasText": true,
-      "summary": "수요일 코어위브와 엔비디아의 신용위험 지표가 사상 최고치를 경신했으며, 시장의 우려 수준을 나타내는 지표도 지난 3월 이후 최고 수준으로 상승. 기술기업들이 AI 투자 자금을 조달하기 위해 사상 최대 규모의...",
-      "lead": 1,
-      "tickers": [
-        "NVDA",
-        "GOOG"
-      ]
-    },
-    {
       "id": "bornlupin/21286",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21286",
@@ -7262,63 +7361,6 @@
       },
       "summary": "일론 머스크가 젠슨 황의 엔비디아(NVIDIA) CEO 복귀를 추진하는 데 핵심적인 역할을 했으며, 젠슨 황의 복귀에 앞서 트럼프 대통령과 대화를 나눴습니다. ​머스크는 또한 엔비디아에서 젠슨 황이 차지하는...",
       "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70239",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70239",
-      "datetime": "2026-11-25T22:16:02.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "credit"
-      ],
-      "score": 70,
-      "hasText": true,
-      "summary": "JP모건은 2027년 AI 자본지출(CapEx)이 약 두 배 증가한 1조 4,000억 달러에 달한 뒤 2028년부터 안정화될 것으로 전망. • 부채 조달: AI 관련 기업들의 투자등급 회사채 발행 규모는...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/70227",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70227",
-      "datetime": "2026-11-25T21:22:06.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "earnings"
-      ],
-      "score": 65,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "디어(DE) Q4 2026 어닝콜 요약 긍정 요인: • 견조한 연간 실적. FY26 순매출은 477억달러로 4% 증가, 장비 사업 매출은 413억달러로 6% 증가. 순이익은 48억6,000만달러, 장비 사업...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/70226",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70226",
-      "datetime": "2026-11-25T21:19:39.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 레딧 관심도 엔비디아, 앤트로픽 그리고 나스닥 집중",
       "tickers": [
         "NVDA"
       ]
