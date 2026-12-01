@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-01T11:51:50.909Z",
-  "attemptedAt": "2026-12-01T11:51:50.909Z",
-  "lastSuccessfulAt": "2026-12-01T11:51:50.909Z",
+  "generatedAt": "2026-12-01T12:22:00.050Z",
+  "attemptedAt": "2026-12-01T12:22:00.050Z",
+  "lastSuccessfulAt": "2026-12-01T12:22:00.050Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-17T11:51:45.838Z",
-  "until": "2026-12-01T11:51:45.838Z",
+  "since": "2026-11-17T12:21:54.736Z",
+  "until": "2026-12-01T12:21:54.736Z",
   "current24hWindow": {
     "start": "2026-11-29T23:00:00.000Z",
     "end": "2026-11-30T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1066,
+      "count": 1059,
       "freshCount": 40,
-      "eligibleTextCount": 1019,
-      "selectedCount": 124,
+      "eligibleTextCount": 1012,
+      "selectedCount": 123,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70661
+      "lastPostId": 70662
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 195,
+      "count": 194,
       "freshCount": 20,
-      "eligibleTextCount": 195,
+      "eligibleTextCount": 194,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 758,
+      "count": 755,
       "freshCount": 39,
-      "eligibleTextCount": 756,
+      "eligibleTextCount": 753,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73136
+      "lastPostId": 73138
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,67 +137,67 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2019,
-  "retainedItemCount": 430,
+  "count": 2008,
+  "retainedItemCount": 429,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2019,
-    "eligibleTextCount": 1970,
+    "observedCount": 2008,
+    "eligibleTextCount": 1959,
     "mediaOnlyCount": 49,
-    "mediaAttachedCount": 775,
-    "photoPostCount": 668,
+    "mediaAttachedCount": 768,
+    "photoPostCount": 662,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 328,
-    "broadSignalCount": 823,
-    "selectedRawCount": 369,
-    "selectedEligibleCount": 369,
-    "selectedRawCoveragePct": 18.7,
+    "highSignalCount": 324,
+    "broadSignalCount": 818,
+    "selectedRawCount": 368,
+    "selectedEligibleCount": 368,
+    "selectedRawCoveragePct": 18.8,
     "selectedOfObservedPct": 18.3,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "media-only": 49,
-    "market-note": 736,
-    "kr-market": 111,
-    "semi": 604,
+    "credit": 79,
     "macro": 317,
+    "geo": 225,
+    "semi": 599,
+    "market-note": 733,
+    "media-only": 49,
+    "kr-market": 110,
     "healthcare": 65,
-    "geo": 226,
-    "ai-policy": 132,
-    "optical": 21,
-    "power": 184,
+    "ai-policy": 131,
+    "optical": 19,
+    "power": 179,
     "equity": 110,
-    "japan": 48,
+    "japan": 47,
     "flows": 77,
-    "earnings": 227,
-    "credit": 78,
+    "earnings": 223,
     "insider": 10,
     "crypto": 2
   },
   "tickerCounts": {
-    "NVDA": 362,
+    "NVDA": 361,
+    "000660.KS": 35,
     "TSM": 52,
     "PLTR": 12,
     "BABA": 6,
     "TSLA": 32,
-    "000660.KS": 34,
     "JD": 1,
     "BE": 17,
-    "AMZN": 32,
+    "AMZN": 31,
     "AAPL": 4,
     "MRVL": 6,
     "OKTA": 4,
     "RBRK": 2,
-    "005930.KS": 30,
+    "005930.KS": 29,
     "6981.T": 1,
     "LITE": 2,
     "COHR": 6,
     "ADBE": 5,
-    "GOOG": 39,
+    "GOOG": 37,
     "AVGO": 10,
     "STX": 1,
     "TRGP": 1,
@@ -213,7 +213,7 @@
     "MGM": 1,
     "LEN": 1,
     "CRM": 2,
-    "BIDU": 2,
+    "BIDU": 1,
     "CRWV": 7,
     "SNDK": 2,
     "DB": 2,
@@ -241,7 +241,7 @@
     "214150.KQ": 1,
     "AMBA": 1,
     "AAOI": 1,
-    "BA": 2,
+    "BA": 1,
     "ADI": 1,
     "ASX": 2,
     "277810.KQ": 1,
@@ -276,20 +276,20 @@
     "WWD": 1
   },
   "themes": [
-    "Market Notes (736 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
-    "Semiconductors/Memory (604 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내...",
+    "Market Notes (733 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
+    "Semiconductors/Memory (599 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내...",
     "Macro/Rates (317 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
-    "Earnings/Corporate (227 posts in 14-day research window): BofA - 대만 리서치 총괄 차세대 AI 플랫폼의 기술 사양 업그레이드가 공급망의 평균판매단가(ASP)와 매출총이익률 상승을 이끌 전망 이다. 엔비디아 플랫폼의 경우 GB200·GB300에서 베라...",
-    "Geopolitics (226 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
-    "AI Power/Grid (184 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "AI Policy/Export Controls (132 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
-    "Korea Market (111 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
+    "Geopolitics (225 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
+    "Earnings/Corporate (223 posts in 14-day research window): BofA - 대만 리서치 총괄 차세대 AI 플랫폼의 기술 사양 업그레이드가 공급망의 평균판매단가(ASP)와 매출총이익률 상승을 이끌 전망 이다. 엔비디아 플랫폼의 경우 GB200·GB300에서 베라...",
+    "AI Power/Grid (179 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Policy/Export Controls (131 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
+    "Korea Market (110 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 362,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내..."
+      "count": 361,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가 보도. 백악관은 젠슨 황 CEO의 행보를 면밀히 주시하고 있는 것으로 전해져. • 엔비디아와 협력사들은 미국..."
     },
     {
       "key": "TSM",
@@ -297,27 +297,22 @@
       "text": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
-      "key": "GOOG",
-      "count": 39,
-      "text": "글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity..."
-    },
-    {
       "key": "AMD",
       "count": 39,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 11월 25일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,021.91 (+0.86%) S&P 500: 7,201.62 (-0.49%) 나스닥:..."
     },
     {
+      "key": "GOOG",
+      "count": 37,
+      "text": "글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity..."
+    },
+    {
       "key": "000660.KS",
-      "count": 34,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
+      "count": 35,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가 보도. 백악관은 젠슨 황 CEO의 행보를 면밀히 주시하고 있는 것으로 전해져. • 엔비디아와 협력사들은 미국..."
     },
     {
       "key": "TSLA",
-      "count": 32,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내..."
-    },
-    {
-      "key": "AMZN",
       "count": 32,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내..."
     },
@@ -327,8 +322,13 @@
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 11월 25일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,021.91 (+0.86%) S&P 500: 7,201.62 (-0.49%) 나스닥:..."
     },
     {
+      "key": "AMZN",
+      "count": 31,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내..."
+    },
+    {
       "key": "005930.KS",
-      "count": 30,
+      "count": 29,
       "text": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
     },
     {
@@ -363,7 +363,7 @@
       "topics": [
         "geo"
       ],
-      "count": 226,
+      "count": 225,
       "focus": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에..."
     },
     {
@@ -372,8 +372,8 @@
       "topics": [
         "credit"
       ],
-      "count": 78,
-      "focus": ">>AI주 반등에 저점 매수 가능할까? ‘스마트 머니’ 지수는 계속 하락, 월가 전문가 “기술주 바닥은 아직” (대만공상시보) •AI 관련주가 최근 급락 이후 반등 조짐을 보이고 있지만, 기관투자자의 움직임을 추적하는 ‘스마트 머니 지수(Smart Money Index)’에 따르면 기술주의 고통스러운 조정 국면은..."
+      "count": 79,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가 보도. 백악관은 젠슨 황 CEO의 행보를 면밀히 주시하고 있는 것으로 전해져. • 엔비디아와 협력사들은 미국..."
     },
     {
       "id": "semi",
@@ -381,7 +381,7 @@
       "topics": [
         "semi"
       ],
-      "count": 604,
+      "count": 599,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내..."
     },
     {
@@ -390,8 +390,8 @@
       "topics": [
         "optical"
       ],
-      "count": 21,
-      "focus": "No retained full-text sample; 21 observed posts in the 14-day research window."
+      "count": 19,
+      "focus": "No retained full-text sample; 19 observed posts in the 14-day research window."
     },
     {
       "id": "power",
@@ -399,7 +399,7 @@
       "topics": [
         "power"
       ],
-      "count": 184,
+      "count": 179,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -408,7 +408,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 132,
+      "count": 131,
       "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
     },
     {
@@ -417,7 +417,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 111,
+      "count": 110,
       "focus": "[하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
     },
     {
@@ -444,7 +444,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 227,
+      "count": 223,
       "focus": "BofA - 대만 리서치 총괄 차세대 AI 플랫폼의 기술 사양 업그레이드가 공급망의 평균판매단가(ASP)와 매출총이익률 상승을 이끌 전망 이다. 엔비디아 플랫폼의 경우 GB200·GB300에서 베라..."
     },
     {
@@ -462,7 +462,7 @@
       "topics": [
         "japan"
       ],
-      "count": 48,
+      "count": 47,
       "focus": "일본 마운자로(스시자로) 원정 규제 팩트 정리 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 정부 경고, 제약사 공급..."
     },
     {
@@ -489,7 +489,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 736,
+      "count": 733,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
     }
   ],
@@ -742,6 +742,26 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/70662",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70662",
+      "datetime": "2026-12-01T12:19:44.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "000660.KS"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가..."
+    },
     {
       "id": "insidertracking/70621",
       "channel": "insidertracking",
@@ -1268,30 +1288,6 @@
       ]
     },
     {
-      "id": "insidertracking/70146",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70146",
-      "datetime": "2026-11-24T21:07:17.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 11월 25일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,021.91 (+0.86%) S&P 500: 7,201.62 (-0.49%) 나스닥:...",
-      "tickers": [
-        "NVDA",
-        "AMD",
-        "MU"
-      ]
-    },
-    {
       "id": "bornlupin/21254",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21254",
@@ -1681,6 +1677,40 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/70662",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70662",
+      "datetime": "2026-12-01T12:19:44.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "000660.KS"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가..."
+    },
+    {
+      "id": "HANAchina/73137",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73137",
+      "datetime": "2026-12-01T11:54:44.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": "**왜 예금으로 돈이 자꾸 가는지 생각해야 ••••••••••••••••••••••••••••••• >>중국 금융당국, 은행권의 무리한 예금 유치 경쟁 제동 •중국 금융당국이 은행권의 무리한 예금 유치 경쟁에..."
+    },
     {
       "id": "insidertracking/70659",
       "channel": "insidertracking",
@@ -2302,8 +2332,8 @@
       ],
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "• 미국의 AI 칩 수출 통제 강화로 연산력 확보가 어려워지면서, 중국 테크 업계의 전략이 단순 모델 대형화에서 연산 효율화 및 실물 산업 응용(Physical AI)으로 전환 • 글로벌 AI..."
+      "summary": "• 미국의 AI 칩 수출 통제 강화로 연산력 확보가 어려워지면서, 중국 테크 업계의 전략이 단순 모델 대형화에서 연산 효율화 및 실물 산업 응용(Physical AI)으로 전환 • 글로벌 AI...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70611",
@@ -6792,21 +6822,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/72819",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72819",
-      "datetime": "2026-11-26T07:13:20.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "semi",
-        "power"
-      ],
-      "score": 60,
-      "hasText": true,
-      "summary": ">>(음성) AI 클라우드 = 항공업 •Chamath는 NeoCloud를 항공업에 비유. GPU는 엔진, 데이터센터는 기체, 컴퓨팅은 좌석에 해당 •수익성은 가동률이 좌우하며, 항공업은 80-85%가...",
-      "tickers": []
-    },
-    {
       "id": "insidertracking/70269",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70269",
@@ -7200,29 +7215,6 @@
         "COKE",
         "SN",
         "RGA"
-      ]
-    },
-    {
-      "id": "insidertracking/70224",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70224",
-      "datetime": "2026-11-25T21:17:42.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "equity"
-      ],
-      "score": 95,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — IPO 보호예수 해제 일정에 따라 2026년 12월 15일과 2027년 1월 5일 각각 최대 3억300만...",
-      "tickers": [
-        "NVDA",
-        "META"
       ]
     },
     {
