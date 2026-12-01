@@ -15,6 +15,27 @@ export function resolveToolSymbol(root, raw) {
   try { return root._aioIsKnownTicker(symbol) ? symbol : null; } catch (_) { return null; }
 }
 
+const TICKER_SHAPED = /^\$?[A-Za-z]{1,5}(?:[.\-/][A-Za-z])?$/;
+
+/**
+ * A US listing outside the screener universe (SCHD, JEPI, SOXL) is a real symbol the app can read on demand, but the
+ * known-symbol check learns it only after the official listing directory confirmed it. The tool runner asks for that
+ * confirmation here, through the owner the search box and the watchlist use (_aioAcceptSymbol), before a tool resolves
+ * its symbols. A name that is not listed stays unknown; a directory that does not answer within `timeoutMs` leaves it unknown too.
+ */
+export async function confirmListedSymbols(root, args, { timeoutMs = 4000 } = {}) {
+  if (typeof root?._aioAcceptSymbol !== 'function') return;
+  const asked = [args?.symbol, ...(Array.isArray(args?.symbols) ? args.symbols : []), args?.query]
+    .filter((raw) => typeof raw === 'string' && TICKER_SHAPED.test(raw.normalize('NFKC').trim()) && !resolveToolSymbol(root, raw)).slice(0, 3);
+  if (!asked.length) return;
+  let timer = null;
+  await Promise.race([
+    Promise.all(asked.map((raw) => Promise.resolve().then(() => root._aioAcceptSymbol(raw.normalize('NFKC').trim().replace(/^\$/, ''))).catch(() => null))),
+    new Promise((resolve) => { timer = setTimeout(resolve, timeoutMs); })
+  ]);
+  clearTimeout(timer);
+}
+
 /** The reader-facing name of a symbol: the registry's Korean or English name, the KRX name, else the symbol. */
 export function symbolLabel(root, symbol) {
   const id = String(symbol || '').toUpperCase();

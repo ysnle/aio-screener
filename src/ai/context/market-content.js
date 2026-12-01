@@ -2,7 +2,8 @@
 import { buildBreadthSnapshot } from '../../domain/market/breadth/breadth-snapshot.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
 import { breadthMarkers, breadthMarkerFactLines } from '../../domain/market/breadth/breadth-markers.js';
-import { rallyStages, rallyStageFactLines } from '../../domain/market/regime/rally-stages.js';
+import { rallyStages } from '../../domain/market/regime/rally-stages.js';
+import { rallyStageFactLines } from './record-fact-lines.js';
 import { buildGroupStrength } from '../../domain/themes/group-strength.js';
 import { buildChartScenarios, buildVolumeByPrice } from '../../domain/technical/chart-scenarios.js';
 import { koreaParticipationContext } from '../../domain/market/korea/korea-participation.js';

@@ -4,6 +4,7 @@
 // notes or saved conversations. Loaded with the chat (src/app/chat-globals.js), never at boot.
 import { STOCK_TOOLS } from './stock-tools.js';
 import { MARKET_TOOLS } from './market-tools.js';
+import { confirmListedSymbols } from './symbol.js';
 
 export const TOOL_TEXT_DEFAULT_CAP = 3000;
 export const TOOL_TEXT_HARD_CAP = 6000;
@@ -37,6 +38,7 @@ export async function runTool(name, argsJson, { root = globalThis, now = Date.no
   try { args = JSON.parse(typeof argsJson === 'string' && argsJson.trim() ? argsJson : '{}'); } catch (_) { return failed('요청 형식을 읽지 못했습니다.'); }
   if (!args || typeof args !== 'object' || Array.isArray(args)) return failed('요청 형식을 읽지 못했습니다.');
   let out;
+  try { await confirmListedSymbols(root, args); } catch (_) { /* an unconfirmed symbol stays unknown */ }
   try { out = await tool.run(args, { root, now: Number.isFinite(now) ? now : Date.now(), signal }); } catch (_) { return failed('자료를 읽는 중 오류가 나서 이 자료는 없습니다.'); }
   if (!out || out.error || typeof out.text !== 'string' || !out.text.trim()) return failed(scrub(out?.error || '자료를 찾지 못했습니다.'));
   if (typeof out.asOf !== 'string' || !out.asOf.trim()) return failed('자료의 기준일을 확인하지 못해 쓰지 않습니다.');

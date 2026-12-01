@@ -103,4 +103,31 @@ export default async function run({ root, load, fail }) {
       ok(!dividend || fundamentals.text.includes(dividend), `${row.sym}: fundamentals carries the row's dividend yield (${dividend})`);
     }
   }
+
+  // v60.80 (live 2026-12-01: _aioIsKnownTicker was false for SCHD, JEPI, SOXL, DJT, ONDS, SERV, so every stock tool
+  // refused them): a US listing outside the universe is confirmed against the listing directory before the tool
+  // resolves it, and then answers from its own bars with no screener row. A symbol the directory does not list, and a
+  // company name, are still refused.
+  const listed = new Set(), asks = [];
+  const outside = (accept) => ({
+    _aioGetCanonicalScreenerRows: () => [],
+    _aioNormalizeTickerInput: (raw) => String(raw || '').trim().toUpperCase(),
+    _aioIsKnownTicker: (symbol) => listed.has(symbol),
+    _aioFetchYahooChartData: async (symbol) => (symbol === 'SCHD' ? payloadFor(77, 'USD', 'America/New_York') : null),
+    fetch: async () => ({ ok: false, status: 404, json: async () => null, text: async () => '' }),
+    ...(accept ? { _aioAcceptSymbol: async (raw) => { asks.push(raw); if (raw.toUpperCase() === 'SCHD') { listed.add('SCHD'); return { ok: true }; } return { ok: false }; } } : {})
+  });
+  const call = (rootRef, name, args) => registry.runTool(name, JSON.stringify(args), { root: rootRef, now: Date.now() });
+  const before = await call(outside(false), 'technicals', { symbols: ['SCHD'] });
+  ok(!before.ok && /등록되지 않은/.test(before.text), 'without the listing check an outside-universe symbol is refused (the old behaviour)');
+  const after = await call(outside(true), 'technicals', { symbols: ['$SCHD'] });
+  ok(after.ok && /50일선/.test(after.text) && after.entities.includes('SCHD'), `a listed symbol outside the universe gets its levels (${after.text.slice(0, 120)})`);
+  const history = await call(outside(true), 'price_history', { symbol: 'SCHD', sessions: 5 });
+  ok(history.ok, 'price_history answers for the confirmed listing');
+  const fake = await call(outside(true), 'technicals', { symbols: ['ZZZZ'] });
+  ok(!fake.ok && /등록되지 않은/.test(fake.text), 'a symbol the directory does not list is still refused');
+  asks.length = 0;
+  await call(outside(true), 'news', { query: '금리 인하 기대' });
+  await call(outside(true), 'technicals', { symbols: ['some long company name'] });
+  ok(asks.length === 0, `only ticker-shaped words go to the listing check (${asks.join(',')})`);
 }

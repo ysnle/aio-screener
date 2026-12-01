@@ -69,9 +69,10 @@ const pct = (value) => `${Math.round(Number(value))}%`;
 const fromYear = (record) => (record.from ? `${String(record.from).slice(0, 4)}년 이후 ` : '');
 
 // The share and the count are one sample — the non-overlapping cases (stressRiskSummary), base included. `word` is the
-// count word: the screen's 개, or 번 for the chat (its answer filter reads 회·번·차례 as a count and drops 개).
+// count word: the screen's 개, or 번 for the chat's lines (src/ai/context/record-fact-lines.js).
 const countText = (record, hits, word) => `겹치지 않는 사례 ${record.risk.cases}${word} 중 ${hits}${word}${record.risk.strength.reference ? ' · 참고' : ''}`;
 const drawdownText = (record, word) => `${record.horizon}거래일 안에 ${record.drawdownAtPct}% 이상 빠진 경우 ${pct(record.risk.drawdownShare)} (${countText(record, record.risk.drawdownCases, word)}, 평소 ${pct(record.baseRisk.drawdownShare)})`;
+export { fromYear as vixBandSince, countText as vixBandCountText, drawdownText as vixBandDrawdownText };
 
 /** The one-line risk read beside the six-axis block: share of −5% drawdowns within 21 sessions vs base, with counts. */
 export function vixBandRiskLine(record) {
@@ -81,18 +82,4 @@ export function vixBandRiskLine(record) {
   const { risk } = record;
   if (!risk.strength.figures) return { state: 'thin', text: `${head}: ${fromYear(record)}이 구간은 ${risk.strength.note}` };
   return { state: risk.strength.reference ? 'small' : 'enough', text: `${head}: ${fromYear(record)}이런 날 뒤 ${drawdownText(record, '개')}` };
-}
-
-/**
- * The record as the chat's frequency lines (the scenario_record tool's `vix`): the up share with its median and 5th
- * percentile, then the drawdown share, both on the same cases as the risk line, counts in 번. `date` is the VIX close's day.
- */
-export function vixBandFrequencyLines(record, { date = null } = {}) {
-  const line = vixBandRiskLine(record);
-  if (!line) return [];
-  if (line.state === 'missing' || line.state === 'thin') return [line.text];
-  const { risk, baseRisk } = record;
-  const head = `VIX ${record.vix.toFixed(1)}(${date ? `${date} 종가, ` : ''}${record.label || record.band.label} 구간)`;
-  return [`${head}: ${fromYear(record)}${record.horizon}거래일 뒤 오른 경우 ${pct(risk.upShare)} (${countText(record, risk.upCases, '번')}, 평소 ${pct(baseRisk.upShare)}), 중앙값 ${risk.median}%, 나쁜 쪽 5% ${risk.p05}% 이하`,
-    `${head}: ${fromYear(record)}이런 날 뒤 ${drawdownText(record, '번')}`];
 }

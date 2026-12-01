@@ -60,6 +60,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2800 - v60.80 - v60.79 푸시의 CI가 부팅 뒤 지연 로드 JS 예산을 483바이트 넘겨 배포되지 않음 (2026-12-01)
+
+- symptom/reproduction: main 8286f54e4의 CI browser-boot가 'post-boot lazy JS 476,983 > budget 476,500'으로 실패해 v60.79가 Pages에 올라가지 않았다. 로컬 QA는 같은 게이트를 통과했다(476,052).
+- root_cause: 채팅과 화면별 AI 읽기만 쓰는 문장 조립 함수(rallyStageFactLines, vixBandFrequencyLines)가 도메인 모듈에 있어, 시장 상태 화면이 부팅 뒤 받는 청크에 실렸다. v60.79가 그 함수를 키웠고, CI 측정은 로컬보다 약 0.9KB 크게 읽는데 로컬 값만 보고 푸시했다.
+- fix: 두 함수를 채팅 쪽 src/ai/context/record-fact-lines.js로 옮겼다. 화면 청크에는 화면이 쓰는 코드만 남는다. 로컬 측정 476,052 → 475,226, 예산은 올리지 않았다.
+- violated_rule: 화면 경로의 청크에는 그 화면이 쓰는 코드만 싣는다; 예산 게이트는 CI 측정값(로컬 + 약 0.9KB) 기준으로 본다
+- prevention: architecture/boot-budget.json의 예산을 그대로 두어 같은 게이트가 재발을 잡는다. 푸시 전에는 로컬 측정에 0.9KB를 더한 값이 예산 안인지 확인한다.
+- verification/residual: node scripts/ci-boot-interaction-check.mjs (postBootLazy 475,226); node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/context/record-fact-lines.js, src/domain/market/signal/vix-band-record.js, src/domain/market/regime/rally-stages.js, src/ai/tools/market-tools.js, src/ai/context/market-content.js, scripts/lib/screen-reading.mjs, scripts/unit-cases/rally-stages.mjs
+
+## P2799 - v60.80 - AI 채팅 도구가 스크리너 유니버스 밖 미국 상장 종목을 거절함 (2026-12-01)
+
+- symptom/reproduction: SCHD·JEPI·SOXL·DJT·ONDS·SERV처럼 유니버스 1,157행과 이름 등록부에 없는 미국 상장 종목은 가격 기록·차트 지표·추세·재무·예상치 도구가 모두 '등록되지 않은 종목'으로 거절해, 답이 웹검색으로만 채워졌다.
+- root_cause: 도구의 종목 확인은 이 세션에서 상장 목록으로 확인된 종목만 추가로 인정하는데, 채팅 경로에는 상장 목록에 물어보는 호출이 없었다. 검색 상자와 워치리스트만 그 확인을 했다.
+- fix: 도구 실행기가 도구를 돌리기 전에, 티커 모양이고 아직 모르는 종목을 검색 상자와 같은 확인 함수로 상장 목록에 확인한다(최대 3개, 4초). 확인된 종목은 자기 일봉과 요청 시 산출 행으로 답하고, 목록에 없는 종목과 회사 이름은 계속 거절한다.
+- violated_rule: 화면이 읽을 수 있는 종목은 채팅 도구도 읽을 수 있어야 한다
+- prevention: scripts/unit-cases/stock-levels.mjs가 유니버스 밖 상장 종목의 차트 지표·가격 기록 응답, 목록에 없는 종목의 거절, 티커 모양이 아닌 말이 확인에 가지 않음을 본다. 확인 함수가 없는 옛 경로는 같은 종목을 거절한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 실제 사이트 v60.77에서 _aioIsKnownTicker가 위 6종목에 false임을 확인(2026-12-01)
+- files: src/ai/tools/symbol.js, src/ai/tools/registry.js, scripts/unit-cases/stock-levels.mjs
+
 ## P2798 - v60.79 - 예산 절약 모드가 웹검색과 함께 앱 자료 도구까지 모두 뺌 (2026-12-01)
 
 - symptom/reproduction: 월 예산이 낮을 때 Worker가 요청에서 tools 전체를 지워, 프롬프트는 도구를 설명하는데 모델은 앱 자료 도구를 하나도 부를 수 없었다.

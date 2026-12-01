@@ -6,7 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export default async function run({ load, fail }) {
   const ok = (cond, msg) => { if (!cond) fail(msg); };
-  const { rallyStages, rallyStageFactLines, exitReturnRules, monthEndCloses, RALLY_STAGE_RULES: R } = await load('src/domain/market/regime/rally-stages.js');
+  const { rallyStages, exitReturnRules, monthEndCloses, RALLY_STAGE_RULES: R } = await load('src/domain/market/regime/rally-stages.js');
+  const { rallyStageFactLines } = await load('src/ai/context/record-fact-lines.js');
   const { resolveMarketCalendarSession } = await load('src/domain/market/session/market-calendar.js');
   const days = [];
   for (let t = Date.parse('2026-01-02T12:00:00Z'); t <= Date.parse('2027-06-30T12:00:00Z'); t += 86400000) {

@@ -6,11 +6,12 @@ import { EARNINGS_CALENDAR, EVENT_BRIEFS, SCENARIO_OUTCOMES, STRESS_OUTCOMES } f
 import { currentScenarioOutcomes } from '../../domain/scenarios/outcome-fingerprints.js';
 import { branchDecisionFrame, decisionFrameContext, themeDecisionFrame } from '../../domain/scenarios/decision-frame.js';
 import { correctionReading } from '../../domain/scenarios/correction-base-rates.js';
-import { vixBandRecord, vixBandFrequencyLines } from '../../domain/market/signal/vix-band-record.js';
+import { vixBandRecord } from '../../domain/market/signal/vix-band-record.js';
+import { rallyStageFactLines, vixBandFrequencyLines } from '../context/record-fact-lines.js';
 import { rallyAttemptRead, leaderConfirmation } from '../../domain/market/regime/rally-attempt.js';
 import { RALLY_STAGE_BASE_RATES, rallyBaseRateFactLines } from '../../domain/market/regime/rally-base-rates.js';
 import { baseRateFactLine } from '../../domain/shared/base-rate.js';
-import { RALLY_STAGE_NAMES, rallyStages, rallyStageFactLines } from '../../domain/market/regime/rally-stages.js';
+import { RALLY_STAGE_NAMES, rallyStages } from '../../domain/market/regime/rally-stages.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { loadWeekInputs, weekSchedule, weekScheduleText } from '../context/week-schedule.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';

@@ -158,13 +158,3 @@ export function rallyStages(history = [], { through = null, rally = undefined } 
   for (const row of stages) { if (row.met === true) at = row.id; else break; }
   return Object.freeze({ asOf: basis, stages: Object.freeze(stages), at, rules, b200 });
 }
-
-/** The ladder as fact lines for the AI packets: the position, each known stage, the two exit/return rules. */
-export function rallyStageFactLines(ladder) {
-  if (!ladder) return [];
-  const known = ladder.stages.filter((row) => row.known);
-  return [
-    `반등 단계(규칙으로 정함, 단계 이름 바꾸지 말 것): ${ladder.at ? RALLY_STAGE_NAMES[ladder.at] : '없음'} — ${known.map((row) => `${row.name} ${row.label}${row.value ? `(${row.value})` : ''}`).join('; ')}`,
-    ...[ladder.rules.vol, ladder.rules.sma].filter(Boolean).map((rule) => `이탈·복귀 규칙 ${rule.name}(${rule.rule}): ${rule.text}`)
-  ];
-}

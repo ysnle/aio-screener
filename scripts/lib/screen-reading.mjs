@@ -30,7 +30,8 @@ import { buildSectorEvidence, sectorEvidenceFactLine, buildThemeEvidence, themeE
 import { rallyAttemptRead } from '../../src/domain/market/regime/rally-attempt.js';
 import { rallyBaseRateFactLines } from '../../src/domain/market/regime/rally-base-rates.js';
 import { breadthMarkers, breadthMarkerFactLines } from '../../src/domain/market/breadth/breadth-markers.js';
-import { rallyStages, rallyStageFactLines } from '../../src/domain/market/regime/rally-stages.js';
+import { rallyStages } from '../../src/domain/market/regime/rally-stages.js';
+import { rallyStageFactLines } from '../../src/ai/context/record-fact-lines.js';
 import { causeBoard, causeBoardFactLines, CAUSE_EVENT_KINDS } from '../../src/domain/market/day/day-cause.js';
 import { buildRatesFx } from '../../src/domain/macro/rates-fx.js';
 import { buildMacroChapters, macroVerdictLines } from '../../src/domain/macro/macro-chapters.js';
