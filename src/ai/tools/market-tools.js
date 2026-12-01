@@ -14,6 +14,7 @@ import { baseRateFactLine } from '../../domain/shared/base-rate.js';
 import { RALLY_STAGE_NAMES, rallyStages } from '../../domain/market/regime/rally-stages.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { loadWeekInputs, weekSchedule, weekScheduleText } from '../context/week-schedule.js';
+import { screenReadingsText } from '../context/daily-readings.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { BRANCH_ANALOGS, THEME_STATES, THEME_OUTCOME_BENCHMARK, frequencyText, themeOutcomeCurrent } from '../../domain/scenarios/analogs.js';
@@ -38,7 +39,8 @@ const objectSchema = (properties) => ({ type: 'object', properties, required: Ob
 const latest = (values) => values.map(day).filter(Boolean).sort().at(-1) || null;
 const FUNDING_TOPIC = 'ai-funding';
 const WEEK_TOPIC = 'week';
-const MACRO_TOPICS = Object.freeze({ macro: '미국 매크로', 'kr-macro': '한국 매크로', fxbond: '환율·채권', [FUNDING_TOPIC]: 'AI 자금 조달 사슬', [WEEK_TOPIC]: '이번 주 일정' });
+const READINGS_TOPIC = 'readings';
+const MACRO_TOPICS = Object.freeze({ macro: '미국 매크로', 'kr-macro': '한국 매크로', fxbond: '환율·채권', [FUNDING_TOPIC]: 'AI 자금 조달 사슬', [WEEK_TOPIC]: '이번 주 일정', [READINGS_TOPIC]: '화면별 오늘 판독' });
 
 // The week ahead the 오늘, 시장 상태 and 브리핑 screens list (week-schedule.js reads their owners with the same inputs):
 // hearings, releases, the rate decision, the heavy and leading reports, each with the screen's own why sentence.
@@ -249,14 +251,18 @@ const moneyFlow = {
 
 const macro = {
   name: 'macro',
-  description: '매크로 화면과 같은 확정 종가·공식 발표 수치와 일정을 돌려준다. topic: macro(미국 물가·고용·금리·VIX·정책금리), kr-macro(한국 정책 포함), fxbond(달러·환율·국채·크레딧), ai-funding(AI 설비투자 자금 조달 사슬: 빅테크 설비투자·현금흐름, 회사채 금리·스프레드, 손으로 조사한 개별 기업 CDS·사모 신용·GPU 임대료·메모리 가격·펀드 자금 흐름), week(이번 주·다음 주 일정: 오늘·시장 상태·브리핑 화면과 같은 청문회·지표 발표·FOMC·주요 실적 발표일, 각 일정이 지금 판단에 왜 중요한지와 관련 종목). "이번 주 뭘 봐야 해", "다음 주 일정", "실적 발표 언제" 같은 질문은 웹 검색보다 week를 먼저 쓴다.',
+  description: '매크로 화면과 같은 확정 종가·공식 발표 수치와 일정을 돌려준다. topic: macro(미국 물가·고용·금리·VIX·정책금리), kr-macro(한국 정책 포함), fxbond(달러·환율·국채·크레딧), ai-funding(AI 설비투자 자금 조달 사슬: 빅테크 설비투자·현금흐름, 회사채 금리·스프레드, 손으로 조사한 개별 기업 CDS·사모 신용·GPU 임대료·메모리 가격·펀드 자금 흐름), week(이번 주·다음 주 일정: 오늘·시장 상태·브리핑 화면과 같은 청문회·지표 발표·FOMC·주요 실적 발표일, 각 일정이 지금 판단에 왜 중요한지와 관련 종목), readings(매 갱신마다 앱이 그날 수치와 대조해 쓴 화면별 판독: 시장 상태·시장 폭·매크로·투자 심리·환율·채권·차트·테마·한국·뉴스. "오늘 시장을 어떻게 봐", "요즘 분위기", "지금 돈이 어디로 가" 같은 질문에서 여러 축을 한 줄기로 이을 때 쓴다). "이번 주 뭘 봐야 해", "다음 주 일정", "실적 발표 언제" 같은 질문은 웹 검색보다 week를 먼저 쓴다.',
   maxChars: 6000,
   parameters: objectSchema({ topic: { type: 'string', enum: Object.keys(MACRO_TOPICS), description: '자료 묶음' } }),
-  label: (args) => ([FUNDING_TOPIC, WEEK_TOPIC].includes(args?.topic) ? MACRO_TOPICS[args.topic] : `${MACRO_TOPICS[args?.topic] || '매크로'} 지표`),
+  label: (args) => ([FUNDING_TOPIC, WEEK_TOPIC, READINGS_TOPIC].includes(args?.topic) ? MACRO_TOPICS[args.topic] : `${MACRO_TOPICS[args?.topic] || '매크로'} 지표`),
   async run({ topic }, { root, now }) {
     if (!MACRO_TOPICS[topic]) return { error: `topic은 ${Object.keys(MACRO_TOPICS).join(', ')} 중 하나입니다.` };
     if (topic === FUNDING_TOPIC) return fundingTopic(root, now);
     if (topic === WEEK_TOPIC) return weekTopic(root, now);
+    if (topic === READINGS_TOPIC) {
+      const readings = screenReadingsText(root);
+      return readings ? { text: readings.text, asOf: `${readings.asOf} 기준 판독, 화면별 날짜는 괄호`, entities: [] } : { error: '오늘 검증을 통과한 화면별 판독이 없습니다. 판독을 추정하지 않는다.' };
+    }
     const lines = buildChatMacroLines({ ctxId: topic, root, timeLabel: kstStamp(now) });
     let rows = [];
     try { rows = typeof root?._aioScreenBasisEvidence === 'function' ? root._aioScreenBasisEvidence() || [] : []; } catch (_) { rows = []; }

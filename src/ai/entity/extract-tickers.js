@@ -20,6 +20,16 @@ export function extractTickers(text) {
     if (!seen[cs]) { seen[cs]=1; classBase[cs]=cm[1]; tickers.push(cs); }
     plain = plain.slice(0, cm.index) + ' '.repeat(cm[0].length) + plain.slice(cm.index + cm[0].length);
   }
+  // A typed KRX symbol ("005930.KS", "247540.KQ") is one symbol with the market it names: its suffix is not a ticker
+  // of its own and a KOSDAQ code is not re-read as KOSPI by the bare six-digit rule below.
+  var krRe = /\b(\d{6})\.(K[SQ])\b/g;
+  var krTyped = [];
+  var km;
+  while ((km = krRe.exec(plain))) {
+    var ks = km[1] + '.' + km[2];
+    if (!seen[ks]) { seen[ks]=1; krTyped.push(ks); }
+    plain = plain.slice(0, km.index) + ' '.repeat(km[0].length) + plain.slice(km.index + km[0].length);
+  }
   // $AAPL 형식
   var m1 = plain.match(/\$([A-Z]{1,5})\b/g);
   if (m1) m1.forEach(function(t) { var s = t.slice(1); if (!seen[s]) { seen[s]=1; tickers.push(s); } });
@@ -30,7 +40,8 @@ export function extractTickers(text) {
   tickers = tickers.filter(function(t) { var b = classBase[t]; return !b || !(ENGLISH_STOP_WORDS.has(b) || NON_TICKER_ACRONYMS.has(b) || ROLE_OR_INDUSTRY_WORDS.has(b)); });
   if (m2) m2.forEach(function(t) { if (!seen[t] && !ENGLISH_STOP_WORDS.has(t) && !isNonTickerWord(t, text)) { seen[t]=1; tickers.push(t); } });
   // 한국 종목코드 (6자리 숫자)
-  var m3 = text.match(/\b(\d{6})\b/g);
+  krTyped.forEach(function(s) { tickers.push(s); });
+  var m3 = plain.match(/\b(\d{6})\b/g);
   if (m3) m3.forEach(function(c) { var s = c + '.KS'; if (!seen[s]) { seen[s]=1; tickers.push(s); } });
   return tickers.slice(0, 5); // 최대 5개 (기본 데이터), 심층 비교는 chatSend에서 3개로 재제한
 }

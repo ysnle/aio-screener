@@ -14,11 +14,12 @@ import { buildPricedInRead } from '../../domain/fundamental/priced-in.js';
 import { buildFiscalRead, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { cashChainFactLines } from '../../domain/fundamental/earnings-quality.js';
 import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
-import { readNumber } from '../../domain/shared/number.js';
+import { readNumber, signedText } from '../../domain/shared/number.js';
+import { priceUnitOf } from '../../domain/instruments/market-instruments.js';
 import { isoDay, stampDay as day } from '../../domain/shared/session-date.js';
-import { isKrSymbol, resolveToolSymbol, symbolLabel, unknownSymbolText } from './symbol.js';
+import { instrumentOnlyText, isKrSymbol, resolveToolSymbol, symbolLabel, unknownSymbolText } from './symbol.js';
 
-const SYMBOL = { type: 'string', description: '티커(예: NVDA, 005930.KS) 또는 화면에 등록된 회사 이름' };
+const SYMBOL = { type: 'string', description: '티커나 화면에 등록된 회사 이름. 한국 종목은 여섯 자리 코드나 회사 이름. 지수·금리·환율·원자재·코인은 이름(코스피, 나스닥 100, 원달러, 유가, 금, 비트코인)이나 차트 기호(^GSPC, KRW=X, CL=F, BTC-USD)' };
 const objectSchema = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const clampInt = (value, min, max, fallback) => { const number = readNumber(value); return number == null ? fallback : Math.min(max, Math.max(min, Math.round(number))); };
 
@@ -30,29 +31,47 @@ function waitFor(start, ms) {
   }).finally(() => clearTimeout(timer));
 }
 
+const DAY_MS = 86400000;
+const HISTORY_ROWS = 120;
+// How far back the chart request reaches for a period that starts on `from`.
+const CHART_RANGES = Object.freeze([[1.9, '2y'], [4.9, '5y'], [Infinity, '10y']]);
+const rangeFor = (from, now) => { const years = (now - Date.parse(`${from}T00:00:00Z`)) / (365 * DAY_MS); return CHART_RANGES.find(([reach]) => years <= reach)[1]; };
+
 const priceHistory = {
   name: 'price_history',
-  description: '한 종목의 완료된 일봉(종가·고가·저가)을 최근 sessions 거래일만큼 돌려준다. sessions는 5~120. 진행 중인 오늘 봉은 빠진다.',
-  parameters: objectSchema({ symbol: SYMBOL, sessions: { type: 'integer', description: '최근 거래일 수(5~120)' } }),
+  description: '한 종목·지수·원자재·환율·코인의 완료된 일봉(종가·고가·저가)을 돌려준다. 최근 sessions 거래일(5~120), 또는 from~to 날짜 구간(과거 특정일·특정 기간 질문: "지난달", "작년 10월 이후", "3월 저점부터")을 준다. 구간을 주면 구간 첫 종가와 끝 종가, 변화율, 구간 고가·저가와 날짜를 함께 돌려준다. 진행 중인 오늘 봉은 빠진다.',
+  parameters: objectSchema({ symbol: SYMBOL, sessions: { type: 'integer', description: '최근 거래일 수(5~120). from을 주면 무시된다' },
+    from: { type: ['string', 'null'], description: '구간 시작일 YYYY-MM-DD. 최근 거래일만 볼 때는 null' }, to: { type: ['string', 'null'], description: '구간 끝일 YYYY-MM-DD. 오늘까지면 null' } }),
   maxChars: 6000,
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 가격 기록`,
-  async run({ symbol, sessions }, { root, signal }) {
+  async run({ symbol, sessions, from, to }, { root, signal, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
-    const count = clampInt(sessions, 5, 120, 60);
-    const data = await loadCompletedDailyBars(root, sym, { signal });
-    const bars = (data?.bars || []).slice(-count);
-    if (!bars.length) return { error: `${sym}의 완료된 일봉을 받지 못했습니다.` };
-    const currency = isKrSymbol(sym) ? 'KRW' : data?.payload?.meta?.currency || null;
-    const price = (value) => formatScreenerPrice(value, currency);
-    const lines = bars.map((bar) => `${bar.time} 종가 ${price(bar.close)} (고 ${price(bar.high)} · 저 ${price(bar.low)})`);
-    return { text: `【${sym} 완료된 일봉 ${bars.length}거래일】\n${lines.join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
+    const start = day(from), end = day(to);
+    if ((from && !start) || (to && !end) || (start && end && start > end)) return { error: '구간 날짜는 YYYY-MM-DD이고 시작일이 끝일보다 앞서야 합니다.' };
+    const data = await loadCompletedDailyBars(root, sym, { signal, ...(start ? { range: rangeFor(start, now) } : {}) });
+    const all = data?.bars || [];
+    const bars = start ? all.filter((bar) => bar.time >= start && (!end || bar.time <= end)) : all.slice(-clampInt(sessions, 5, 120, 60));
+    if (!bars.length) return { error: start ? `${sym}의 ${start}~${end || '오늘'} 구간 일봉이 없습니다(상장 전이거나 자료 범위 밖).` : `${sym}의 완료된 일봉을 받지 못했습니다.` };
+    const price = (value) => formatScreenerPrice(value, priceUnitOf(sym, data?.payload?.meta?.currency));
+    const row = (bar) => `${bar.time} 종가 ${price(bar.close)} (고 ${price(bar.high)} · 저 ${price(bar.low)})`;
+    const name = symbolLabel(root, sym);
+    const head = `【${sym}${name !== sym ? ` ${name}` : ''} 완료된 일봉 ${bars.length}거래일】`;
+    if (!start) return { text: `${head}\n${bars.map(row).join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
+    // The period's own facts, so an answer about a past stretch reads them instead of working them out.
+    const high = bars.reduce((best, bar) => (bar.high > best.high ? bar : best)), low = bars.reduce((best, bar) => (bar.low < best.low ? bar : best));
+    const first = bars[0], last = bars.at(-1);
+    const summary = `${sym} 구간 요약(${first.time}~${last.time}): 첫 종가 ${price(first.close)} → 끝 종가 ${price(last.close)}, 변화 ${signedText((last.close / first.close - 1) * 100, 1)}% · 구간 고가 ${price(high.high)}(${high.time}) · 구간 저가 ${price(low.low)}(${low.time})`;
+    // A long period lists every fifth session and always its last one.
+    const step = Math.ceil(bars.length / HISTORY_ROWS);
+    const listed = bars.filter((_, index) => index % step === 0 || index === bars.length - 1);
+    return { text: `${head}\n${summary}${step > 1 ? `\n아래는 ${step}거래일 간격의 종가다.` : ''}\n${listed.map(row).join('\n')}`, asOf: `${last.time} 종가`, entities: [sym] };
   }
 };
 
 const technicals = {
   name: 'technicals',
-  description: '최대 세 종목의 차트 화면 판정을 완료된 일봉으로 돌려준다: 가격 레벨(20·50·200일선 가격과 종가 거리, 52주 고점·저점과 날짜, 직전 스윙 저점·고점, 하루 평균 변동폭, 레벨 지도), 전환 조건 가격, 셋업 점검표, 스크리너 진입 시점 분류, 종목 렌즈(논지 조건·깨짐 신호). 지금 사도 되는지·진입 구간 질문의 조건부 시나리오에 쓴다.',
+  description: '최대 세 종목(또는 지수·원자재·환율·코인)의 차트 화면 판정을 완료된 일봉으로 돌려준다: 가격 레벨(20·50·200일선 가격과 종가 거리, 52주 고점·저점과 날짜, 직전 스윙 저점·고점, 하루 평균 변동폭, 레벨 지도), 전환 조건 가격, 셋업 점검표, 스크리너 진입 시점 분류, 종목 렌즈(논지 조건·깨짐 신호). 지금 사도 되는지·진입 구간 질문의 조건부 시나리오에 쓴다.',
   parameters: objectSchema({ symbols: { type: 'array', items: SYMBOL, description: '종목 1~3개' } }),
   maxChars: 6000,
   label: (args, root) => `${(Array.isArray(args?.symbols) ? args.symbols : []).slice(0, 3).map((raw) => symbolLabel(root, resolveToolSymbol(root, raw) || raw)).join('·')} 차트 지표`,
@@ -77,6 +96,7 @@ const trend = {
   async run({ symbol }, { root }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
+    if (instrumentOnlyText(sym)) return { error: instrumentOnlyText(sym) };
     const [line, levels] = await Promise.all([chatStockTrendLine(sym, { root, timeoutMs: 6000 }), chatLevelSummary(sym, { root, timeoutMs: 6000 })]);
     const session = day(screenRowFor(root, sym)?.row?.factorSessionDate);
     if (!line || !session) return { error: `${sym}의 주가 추이 자료가 없습니다(종목 화면에도 추세가 표시되지 않는 종목).` };
@@ -92,6 +112,7 @@ const fundamentals = {
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
+    if (instrumentOnlyText(sym)) return { error: instrumentOnlyText(sym) };
     if (isKrSymbol(sym)) return krStockTool(root, sym, now, krFundamentalsText);
     // A fund files no company financials: the answer is its distributions and returns, and what the app does not hold.
     // A fund outside the universe is read once through the on-demand reader (the trend line's request).
@@ -126,6 +147,7 @@ const companyStory = {
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
+    if (instrumentOnlyText(sym)) return { error: instrumentOnlyText(sym) };
     if (!companyStoryFor(root, sym) && !(root?.[COMPANY_PROFILE_INDEX.key] && !companyProfileEntry(root, sym))) {
       await waitFor((done) => requestCompanyStory(root, sym, done), 5000);
     }
@@ -197,6 +219,7 @@ const consensus = {
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
+    if (instrumentOnlyText(sym)) return { error: instrumentOnlyText(sym) };
     if (isKrSymbol(sym)) return krStockTool(root, sym, now, krConsensusText);
     if (!root?.[CONSENSUS_KEY]) await requestConsensusEstimates(root);
     const row = screenRowFor(root, sym)?.row || null;

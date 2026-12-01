@@ -286,9 +286,18 @@ function reconciles(target, pool) {
   }
   return false;
 }
+// The subject's close on the latest day the material dates one, as operands.
+function latestCloses(numbers, subject) {
+  var closes = (Array.isArray(numbers) ? numbers : []).filter(function(number) { return number.entity === subject && number.basis === 'close' && /^(?:USD|KRW)$/.test(number.unit); });
+  var dayOf = function(number) { return (number.dates || []).filter(function(day) { return /^\d{4}-/.test(day); }).sort().pop() || ''; };
+  var latest = closes.map(dayOf).sort().pop() || '';
+  return closes.filter(function(number) { return dayOf(number) === latest; }).slice(0, 4).map(function(number) { return { value: number.value, unit: number.unit, places: 2, scale: 1 }; });
+}
 function derivedSentenceKept(sentence, numbers, entities, block, urls) {
   var text = String(sentence).replace(INLINE_LINK, ' $1 ').replace(CITED_URL, ' ');
-  if (!DERIVED_FIGURE.test(normaliseForDetection(text)) && !DERIVED_METRIC.test(normaliseForDetection(text))) return false;
+  // Without a derivation word the block's figures are not operands (among dozens of prices some pair always lands on
+  // any percent); only a price distance is checked, against the sentence's own prices and the subject's latest close.
+  var worded = DERIVED_FIGURE.test(normaliseForDetection(text)) || DERIVED_METRIC.test(normaliseForDetection(text));
   if (contradictsReference(text, numbers, entities)) return false;
   var matchers = entityMatchers(entities);
   var subject = matchers ? soleEntity(text, matchers) : null;
@@ -314,6 +323,7 @@ function derivedSentenceKept(sentence, numbers, entities, block, urls) {
     }
   });
   var ownOperands = own.map(function(figure) { return figureOperand(figure.match); });
+  var closes = subject ? latestCloses(numbers, subject) : [];
   var derived = 0;
   var allGood = own.every(function(figure, index) {
     var operand = ownOperands[index];
@@ -327,7 +337,12 @@ function derivedSentenceKept(sentence, numbers, entities, block, urls) {
     // A figure the sentence repeats from a cited sibling is that sibling's; the sentence's own citation does not make
     // its own figure an operand of itself ("두 집계처의 차이는 3억 달러입니다 (출처)" still needs the two figures).
     if (pool.some(function(item) { return item.unit === operand.unit && Math.abs(item.value - operand.value) <= 1e-9; })) return true;
-    if (reconciles(operand, local)) { derived += 1; return true; }
+    if (worded && reconciles(operand, local)) { derived += 1; return true; }
+    // "$33.86까지는 약 4.5%": the distance from one supported price to another, whatever words name it.
+    if (operand.unit === 'percent') {
+      var prices = ownOperands.filter(function(item, k) { return k !== index && item && /^(?:USD|KRW)$/.test(item.unit) && figureSupported(own[k].match, numbers || [], own[k].want); });
+      if (prices.some(function(price) { return prices.concat(closes).some(function(other) { return other !== price && other.unit === price.unit && reconciles(operand, [price, other]); }); })) { derived += 1; return true; }
+    }
     return false;
   });
   return allGood && derived > 0;

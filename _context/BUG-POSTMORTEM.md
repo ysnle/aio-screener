@@ -60,6 +60,46 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2809 - v60.82 - 자료의 두 가격 사이 거리를 계산한 퍼센트 문장이 통째로 빠짐 (2026-12-01)
+
+- symptom/reproduction: v60.81 배포 뒤 실제 질문(SCHD·JEPI 비교)에서 '종가에서 50일선까지 약 4.5% 하락 여지, 200일선까지 2.6% 상승 여지' 문단이 빠지고 그 뒤의 단서 문장만 남았다. 두 가격은 모두 도구 결과에 있었다.
+- root_cause: 계산한 수치를 허용하는 규칙이 '차이·대비·배' 같은 계산 낱말이 문장에 있을 때만 대조를 시도했다. '하락 여지', '남았다'처럼 낱말이 다른 가격 거리 문장은 대조 없이 미지원 수치로 처리됐다.
+- fix: 같은 문장에 자료가 뒷받침하는 가격이 있으면 퍼센트를 그 가격과 다른 가격(같은 문장의 가격 또는 그 대상의 최신 종가) 사이의 거리로 대조해, 맞으면 계산 수치로 둔다. 낱말이 아니라 수치 관계로 판단한다. 맞지 않는 퍼센트와 가격이 곁에 없는 퍼센트는 그대로 빠진다.
+- violated_rule: 수치 검증은 표현이 아니라 자료와의 수치 관계로 한다
+- prevention: scripts/unit-cases/answer-figures.mjs (6)이 두 가격 사이 거리, 최신 종가와 한 가격 사이 거리의 유지와, 맞지 않는 퍼센트·가격 없는 퍼센트의 제거를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/response/publication.js, scripts/unit-cases/answer-figures.mjs
+
+## P2808 - v60.82 - 매 갱신마다 검증해 싣는 시장 판독과 화면별 판독이 채팅에는 전달되지 않음 (2026-12-01)
+
+- symptom/reproduction: 데이터 갱신 때마다 그날 수치와 대조해 만든 시장 판독(오늘 화면)과 화면별 판독(매크로·투자 심리·환율·채권·차트·테마·한국·뉴스)이 화면에는 보이는데 채팅 프롬프트와 도구 어디에도 없었다. 같은 날 시장을 물으면 채팅이 화면 옆 글과 다른 줄기로 답할 수 있었고, 여러 축을 잇는 질문에서 이미 검증된 연결 문장을 쓰지 못했다. 검색 필요 판단의 투자 영역 낱말에는 '금'이 그대로 있어 '지금'이 들어간 모든 질문이 투자 영역으로 읽혔고, 코인·구리·천연가스·원자재는 없었다.
+- root_cause: 판독은 화면 컴포넌트가 직접 읽는 전역에만 실렸고 채팅 맥락을 만드는 쪽(chat-globals의 화면 기준 묶음, macro 도구의 주제)에는 연결되지 않았다. 영역 낱말은 경계 없는 한 글자였다.
+- fix: src/ai/context/daily-readings.js가 검증된 시장 판독(36시간 이내)을 생성 시각과 함께 매 질문의 화면 기준 묶음에 넣고, 화면별 판독은 macro 도구의 readings 주제로 돌려준다(도구 수는 12개 그대로). 검증을 통과하지 못해 실리지 않은 화면은 이름을 밝히고 추정하지 않게 한다. 영역 낱말의 금은 제 낱말일 때만 읽고 비트코인·이더리움·코인·구리·천연가스·원자재를 더했다.
+- violated_rule: 화면에 실린 검증된 글은 채팅도 같은 글을 받는다; 낱말 정규식은 경계를 둔다
+- prevention: scripts/unit-cases/question-shapes.mjs가 검증된 판독의 전달, 미검증·36시간 초과·없음의 비전달, readings 주제의 검증본만 싣기와 빠진 화면 이름, 검증본이 없을 때의 거절, '지금'만 있는 질문과 금·코인 질문의 영역 판정을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 로컬 화면에서 실제 public-data로 readings 주제가 검증된 7개 화면 판독을 돌려주는 것 확인(2026-12-01)
+- files: src/ai/context/daily-readings.js, src/ai/tools/market-tools.js, src/app/chat-globals.js, src/ai/research/decision.js, scripts/unit-cases/question-shapes.mjs
+
+## P2807 - v60.82 - 질문의 대상·기간·의도가 모델에 전달되지 않고, 이어 묻기는 지시어 하나로만 이어짐 (2026-12-01)
+
+- symptom/reproduction: 질문 계획이 만든 의도와 필요한 자료 목록은 모델에 가지 않았다. '지난달', '작년 10월 이후' 같은 기간은 날짜로 바뀌지 않아 가격 도구가 최근 120거래일만 줄 수 있었다. 앞 질문의 종목은 '그 종목' 같은 지시어가 있을 때만 이어져 '실적은 언제야?', '그럼 지금 사도 돼?'는 대상 없이 처리됐다. 의도 분류는 '지금 사도 돼?', '지난달에는 어땠어', '얼마나 올랐어'를 의도 없음으로 읽었고, '오늘 시장 어때?'에는 기업 분석 의도를 붙였다. '005930.KS'를 치면 'KS'가 별도 종목으로 잡혔고 '247540.KQ'는 코스피 코드로 다시 읽혔다.
+- root_cause: 질문 이해가 알려진 표현의 정규식 목록에 묶여 있었다. 대상의 종류(기업·펀드·시장 상품·섹터·시장 전체·없음), 기간, 묻는 것, 앞 질문과의 관계라는 질문의 구조를 한곳에서 읽어 모델에 넘기는 단계가 없었고, 가격 도구에는 날짜 구간 인자가 없었다.
+- fix: src/ai/prompt/question-frame.js가 매 질문의 구조를 읽어 프롬프트에 한 블록으로 넣는다: 대상을 종류별로(시장 상품은 도구 기호와 함께), 기간을 날짜 구간으로(src/ai/time/question-span.js — 과거·진행 중·지금·앞으로), 묻는 것과 그 답에 필요한 자료·읽는 곳을, 그리고 답하기 전에 독자가 무엇을 결정하려는지 정하라는 지시를. 필요한 자료는 분류된 의도에 더해 구조에서 직접 도출한다(거래 낱말 → 대응 시나리오, 과거 기간 → 구간 가격, 앞으로의 기간 → 일정, 시장 상품 → 수준·추세·배경; 기업이 없는 질문의 기업 전용 자료는 뺀다). 대상이 없는 질문은 분류 결과로 판단해 앞 질문의 대상(기업과 시장 상품 모두)을 잇고, 시장·섹터·매크로·환율·조건 검색·개념·보유 종목 질문과 인사말은 잇지 않는다. price_history는 from·to 날짜 구간을 받아 구간 첫·끝 종가, 변화율, 고가·저가와 날짜를 요약하고 긴 구간은 5년·10년까지 받아 간격을 두고 보여 준다. 직접 친 KRX 기호는 접미사까지 한 종목으로 읽는다.
+- violated_rule: 질문은 표현이 아니라 구조(대상 종류 × 기간 × 묻는 것 × 앞 질문과의 관계)로 읽는다; 계획이 아는 것은 모델에 전달한다
+- prevention: scripts/unit-cases/question-shapes.mjs가 대상 13종 × 묻는 것 6종 × 기간 5종 = 390칸을 틀로 만들어 대상 종류·기간 날짜·필요 자료를 확인하고, 이어 묻기 72쌍(기업 2·시장 상품 2 뒤의 잇는 질문 10개와 제 주제 질문 8개), 기간 표현 29개와 기간처럼 보이는 표현 9개(200일선, 52주 고점, 한일 관계), 날짜 구간 도구의 요약 값·요청 범위·거절을 본다. 칸 수는 단언으로 고정하고, 지시어만 잇던 옛 규칙의 대조군을 둔다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-ai-intelligence-contract-check.mjs
+- files: src/ai/prompt/question-frame.js, src/ai/time/question-span.js, src/ai/entity/chat-tickers.js, src/ai/entity/extract-tickers.js, src/ai/tools/stock-tools.js, src/ai/tools/registry.js, src/app/chat-globals.js, src/ui/chat/panel.js, scripts/unit-cases/question-shapes.mjs
+
+## P2806 - v60.82 - 지수·금리·환율·원자재·코인은 질문에서는 읽히지만 어떤 도구도 읽지 못함 (2026-12-01)
+
+- symptom/reproduction: '코스피 왜 올랐어', '원달러 지난달 흐름', '유가 전망', '비트코인 얼마나 올랐어' 같은 질문에서 모델이 가격 도구를 부르면 '등록되지 않은 종목입니다'가 돌아왔다. 채팅 해석기는 companiesOnly로 시장 별명을 버렸고, 도구의 종목 확인(_aioIsKnownTicker)은 ^·=F·=X·-USD 기호를 모두 거절했다. 차트 화면이 지수를 그릴 때는 코스피 지수 값에 원화 기호가 붙었다.
+- root_cause: 시장 상품의 이름→기호 표가 질문 별명 표 안에만 있었고, 도구의 기호 해석·이름 표기·가격 단위는 기업 전용 경로(회사 확인 함수, 통화 기호)만 알았다. 질문이 부를 수 있는 것과 도구가 읽을 수 있는 것이 서로 다른 표에서 나왔다.
+- fix: src/domain/instruments/market-instruments.js에 상품 23개(지수 9, 변동성 1, 금리 1, 환율 4, 원자재 6, 코인 2)의 기호·표기 이름·종류·단위·부르는 말 66개를 한 표로 두고, 질문 별명 표·도구 기호 해석·도구 이름 표기·일봉 도구의 가격 단위가 모두 이 표를 읽는다. price_history와 technicals는 상품을 제 단위(pt, %, 원, 엔, 위안, 달러)로 읽고, 기업 자료 도구(trend·fundamentals·company_story·consensus)는 상품에 '기업 자료가 없고 어디서 읽는지'를 답한다. technicals는 상품에 실적 일정·셋업 점검표·종목 렌즈를 붙이지 않는다.
+- violated_rule: 질문이 부를 수 있는 대상은 도구가 읽을 수 있어야 한다(이름 표와 도구 해석은 한 표)
+- prevention: scripts/unit-cases/question-shapes.mjs가 표의 23개 상품·66개 말 전부를 질문 표와 도구 해석 양쪽에서 확인하고, 상품마다 두 일봉 도구의 응답과 단위, 네 기업 도구의 안내를 본다. 표에 없는 말(금일, 유가증권, 은행)과 회사 확인이 모두 거절하는 옛 조건의 대조군을 둔다. 개수는 단언으로 고정한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 실제 사이트 차트 전송으로 23개 기호 전부 2년 일봉 수신, 5년·10년 구간 수신 확인(2026-12-01)
+- files: src/domain/instruments/market-instruments.js, src/domain/instruments/nicknames.js, src/ai/tools/symbol.js, src/ai/tools/stock-tools.js, src/ai/context/technical-lines.js, scripts/unit-cases/question-shapes.mjs
+
 ## P2805 - v60.81 - ETF는 재무 도구가 거절하고 유니버스 밖 종목은 배당 사실이 비어 있음 (2026-12-01)
 
 - symptom/reproduction: 'SCHD 지금 사도 돼? JEPI랑 비교' 답에 분배금·분배 수익률이 없었다. 재무 도구는 ETF에 'SEC 연간 재무 자료가 없습니다'만 돌려줬고, 유니버스 밖 종목(SCHD)의 요청 시 산출 행은 배당 금액·수익률·배당락일이 모두 비어 있었다. 한국 종목 비교에서는 앱이 수집하지 않는 PER·ROE를 모델이 검색하지 않고 건너뛰었다.

@@ -4,6 +4,7 @@
 // nothing else had, so "암드 vs 엔비디아" lost AMD, and "LG화학" never matched because the map was read in lower case.
 // A nickname is an exact word, never a substring ("금일" is not gold, "마크롱" not
 // Microsoft). The page ticker registry (AIO_TICKER_NAME_REGISTRY) still wins over this table where both name a symbol.
+import { MARKET_INSTRUMENTS } from './market-instruments.js';
 
 export const COMPANY_NICKNAMES = Object.freeze({
   엔비디아: 'NVDA', 엔비: 'NVDA', nvidia: 'NVDA', 애플: 'AAPL', apple: 'AAPL', 마이크로소프트: 'MSFT', 마소: 'MSFT', microsoft: 'MSFT',
@@ -14,15 +15,8 @@ export const COMPANY_NICKNAMES = Object.freeze({
   에코프로비엠: '247540.KQ', 카카오: '035720.KS', 네이버: '035420.KS', lg화학: '051910.KS', 현대차: '005380.KS'
 });
 
-// Indices, currencies, commodities and coins. The unified AI panel reads only companies and answers these from its
-// market blocks (chat-tickers.js companiesOnly).
-export const MARKET_NICKNAMES = Object.freeze({
-  코스피: '^KS11', kospi: '^KS11', 코스닥: '^KQ11', kosdaq: '^KQ11', 나스닥: '^IXIC', nasdaq: '^IXIC', 's&p': '^GSPC', 에스앤피: '^GSPC',
-  다우: '^DJI', 다우존스: '^DJI', 러셀: '^RUT', 러셀2000: '^RUT',
-  엔화: 'JPY=X', jpy: 'JPY=X', 원화: 'KRW=X', 원달러: 'KRW=X', 위안: 'CNY=X', 위안화: 'CNY=X',
-  비트코인: 'BTC-USD', 코인: 'BTC-USD', 이더리움: 'ETH-USD',
-  금: 'GC=F', gold: 'GC=F', 은: 'SI=F', silver: 'SI=F', 유가: 'CL=F', wti: 'CL=F', 원유: 'CL=F'
-});
+// Indices, rates, currencies, commodities and coins: the words of the instrument table (market-instruments.js).
+export const MARKET_NICKNAMES = Object.freeze(Object.fromEntries(MARKET_INSTRUMENTS.flatMap((item) => item.names.map((name) => [name, item.symbol]))));
 
 const own = (table, key) => (Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null);
 

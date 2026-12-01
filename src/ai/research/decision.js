@@ -16,7 +16,7 @@ const EXPLICIT_SEARCH_RE = /(검색|찾아|찾아봐|조사|리서치|search|loo
 // "외부 검색 없이 앱 자료만" is not a request to search. A negated search phrase is removed
 // before the cue is read, so it is never a request (it is not an opt-out either: userOptOut is the settings switch).
 const NEGATED_SEARCH_RE = /(?:(?<![가-힣])(?:외부|웹|인터넷|온라인))?\s*(?:검색|조사|리서치)\s*(?:은|는|을|를|도)?\s*(?:없이|말고|빼고|제외하고|하지\s*(?:말고|마|말아|않고)|안\s*하고)|찾아\s*보지\s*(?:말고|마)|\b(?:without|no)\s+(?:\b(?:web|online|external|internet)\s+)?(?:search(?:ing|es)?|research|look(?:ing)?[\s-]*ups?)\b|\b(?:don'?t|do\s+not|never)\s+(?:search|look\s*up|research)\b/gi;
-const DOMAIN_RE = /(주식|증시|시장|종목|티커|주가|시세|섹터|업종|산업|기업|실적|공시|뉴스|금리|채권|국채|환율|달러|원화|유가|원유|금|\bVIX\b|F\s*&?\s*G|공포|탐욕|반도체|\bAI\b|나스닥|S&P|코스피|코스닥|포트폴리오|스크리너|규제|법률|세법|세금|\bSEC\b|금융위원회|금감원|\b(?:stocks?|markets?|sectors?|compan(?:y|ies)|earnings|filings?|rates?|bonds?|yields?|fx|oil|semiconductors?|portfolios?|screeners?|regulations?|legal|tax(?:es)?)\b)/i;
+const DOMAIN_RE = /(주식|증시|시장|종목|티커|주가|시세|섹터|업종|산업|기업|실적|공시|뉴스|금리|채권|국채|환율|달러|원화|유가|원유|원자재|구리|천연가스|비트코인|이더리움|코인|(?<![가-힣])금(?:값|[은이을도의]?(?![가-힣]))|\bVIX\b|F\s*&?\s*G|공포|탐욕|반도체|\bAI\b|나스닥|S&P|코스피|코스닥|포트폴리오|스크리너|규제|법률|세법|세금|\bSEC\b|금융위원회|금감원|\b(?:stocks?|markets?|sectors?|compan(?:y|ies)|earnings|filings?|rates?|bonds?|yields?|fx|oil|semiconductors?|portfolios?|screeners?|regulations?|legal|tax(?:es)?)\b)/i;
 const TICKER_RE = /\b[A-Z]{1,5}(?:\.[A-Z]{1,3})?\b/;
 
 function text(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }

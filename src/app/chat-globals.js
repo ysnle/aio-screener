@@ -33,6 +33,9 @@ import { EVENT_BRIEFS, INDEX_LONGRUN, MARKET_DAY } from '../data/artifact-regist
 import { afterHoursRegularMoves, latestMarketInterpretation } from '../data/selectors/interpretation.js';
 import { krInvestorFlowView } from '../data/kr-investor-flows.js';
 import { investigationContext } from '../ai/context/investigation-context.js';
+import { marketReadingContext } from '../ai/context/daily-readings.js';
+import { questionFrame } from '../ai/prompt/question-frame.js';
+import { symbolLabel } from '../ai/tools/symbol.js';
 import { installChatContracts } from '../ai/response/chat-contracts.js';
 import { installChatHistoryPolicy } from './chat-history-policy.js';
 
@@ -84,8 +87,21 @@ export function installChatGlobals(root = globalThis) {
   // visit and hid the 포트폴리오 screen's own market-day request. A slow load never holds the answer past 2.5 s.
   let weekInputs = null;
   root.AIO.loadChatInputs = () => Promise.race([weekInputs ||= loadWeekInputs(root).catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
-  root.AIO.composeLeanPrompt = (turn) => composeLeanPrompt({ ...turn, root, screenBasis: [turn?.screenBasis, marketOpeningContext(root), investigationContext(root),
-    tickerEventContext(root, turn?.tickers, turn?.now ?? Date.now())].filter(Boolean).join('\n') });
+  // The day's verified market reading joins them too (daily-readings.js): what the app wrote about today reaches the chat on every refresh.
+  // A turn that carries its question gets the question reading after the rows (questionFrameBlock below).
+  root.AIO.composeLeanPrompt = (turn) => {
+    const lean = composeLeanPrompt({ ...turn, root, screenBasis: [turn?.screenBasis, marketOpeningContext(root), marketReadingContext(root, { now: turn?.now ?? Date.now() }), investigationContext(root),
+      tickerEventContext(root, turn?.tickers, turn?.now ?? Date.now())].filter(Boolean).join('\n') });
+    return turn?.query ? { ...lean, prompt: lean.prompt + root.AIO.questionFrameBlock(turn) } : lean;
+  };
+  // What the app read in the question (question-frame.js): its subjects by kind, its period as dates, what it asks and
+  // which data answers each part. The subjects of this turn are kept on the conversation state for the next one.
+  root.AIO.questionFrameBlock = ({ query = '', plan = null, tickers = [], state = null, now = Date.now() } = {}) => {
+    const frame = questionFrame({ query, plan, tickers, prior: Array.isArray(state?._lastChatSubjects) ? state._lastChatSubjects : [], label: (symbol) => symbolLabel(root, symbol), now });
+    const subjects = frame.subjects.length ? frame.subjects : frame.carried;
+    if (state && subjects.length) state._lastChatSubjects = subjects.slice();
+    return frame.text;
+  };
   root.AIO.chatTools = chatToolKit(root); // the data tools the model may call (src/ai/tools/), run by callSharedAi
   root.AIO.promptWithoutWebSearch = (prompt) => toolsPromptWithoutSearch(promptWithoutWebSearch(prompt)); // a retry runs without search
   // The waiting line of a running answer; its question is kept in this tab's sessionStorage until the answer arrives, so

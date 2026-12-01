@@ -75,4 +75,14 @@ export default async function run({ load, fail }) {
   ok(answer.ok && answer.text.includes('배당수익률 1.03%') && answer.text.includes('$7.58') && answer.text.includes('2026-09-18') && answer.text.includes(FUND_GAP) && /web_search/.test(FUND_GAP), `a fund's fundamentals are its distributions and what is not collected: ${answer.text}`);
   const company = await registry.runTool('fundamentals', JSON.stringify({ symbol: 'SPY' }), { root: rootFor({ ...fund, sector: 'Technology', index: 'SP500' }), now: Date.now() });
   ok(!company.text.includes(FUND_GAP), 'a company row does not take the fund path');
+
+  // (6) A distance between two prices the material states ("종가에서 50일선까지 약 4.5%") is a figure the answer worked
+  //     out, kept when it reconciles with those prices (or with the stated price and the latest close); one that does
+  //     not reconcile, and a percent with no price beside it, are still withheld.
+  const levels = '━━ [SCHD 기술적 데이터] ━━\n• 종가 $27.54 (2026-11-30)\n• 이동평균: 50일 $26.30, 200일 $28.26';
+  const kept = (sentence) => published(sentence, levels, ['SCHD']);
+  ok(kept('SCHD는 종가 $27.54에서 50일선 $26.30까지 약 4.5% 하락 여지가 있습니다.').includes('4.5%'), 'a distance between two stated prices is kept');
+  ok(kept('SCHD는 200일선 $28.26까지 약 2.6% 남았습니다.').includes('2.6%'), 'a distance from the latest close to one stated price is kept');
+  ok(kept('SCHD는 종가 $27.54에서 50일선 $26.30까지 약 9.9% 하락 여지가 있습니다.') === '', 'a distance that does not reconcile is withheld');
+  ok(kept('SCHD는 50일선까지 약 4.5% 남았습니다.') === '' && kept('SCHD는 내년에 12.5% 오를 것입니다.') === '', 'a percent with no stated price beside it is withheld');
 }

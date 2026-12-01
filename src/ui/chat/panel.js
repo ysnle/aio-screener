@@ -2015,7 +2015,7 @@ async function chatSendUnified(_aioDispatchOptions) {
     var detectedTickers = _aioResolveChatTickers(q, _uniQuestionPlan, state, { companiesOnly: true, ctxId: ctxId });
     // The ticker/theme ids this question is about: saved with the turn and matched against earlier saved conversations.
     state._turnEntities = window.AIO && typeof window.AIO.chatTurnEntities === 'function' ? window.AIO.chatTurnEntities({ tickers: detectedTickers, themeId: ctxId === 'theme-detail' ? window._currentThemeId : null }) : [];
-    var _uniLeanBase = window.AIO.composeLeanPrompt({ screenTitle: ctx.title || ctxId, tickers: detectedTickers, screenBasis: typeof window._aioScreenBasisContext === 'function' ? window._aioScreenBasisContext() : '', profile: _buildUserProfileContext() });
+    var _uniLeanBase = window.AIO.composeLeanPrompt({ screenTitle: ctx.title || ctxId, tickers: detectedTickers, screenBasis: typeof window._aioScreenBasisContext === 'function' ? window._aioScreenBasisContext() : '', profile: _buildUserProfileContext(), query: q, plan: _uniQuestionPlan, state: state });
     sysPrompt = _uniLeanBase.prompt; _uniTickerData = _uniLeanBase.stockRows;
     var _uniResearchDecision = _uniQuestionPlan && _uniQuestionPlan.researchDecision || null;
     var _uniResearchPlan = _uniQuestionPlan && _uniQuestionPlan.researchPlan || null;

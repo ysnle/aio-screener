@@ -15,6 +15,7 @@ import { deriveScreenerSetupProfile } from '../../domain/screener/setup-profile.
 import { rsiWilder } from '../../domain/technical/definitions.js';
 import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
+import { marketInstrument, priceUnitOf } from '../../domain/instruments/market-instruments.js';
 import { signedText, readNumber } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
@@ -127,7 +128,7 @@ export function levelLines({ read, price, short = false }) {
 export function levelSummary({ symbol, read, currency = null }) {
   const { analysis, layers, levels, view, range } = read || {};
   if (!analysis?.available) return '';
-  const price = (value) => formatScreenerPrice(value, isKrSymbol(symbol) ? 'KRW' : currency);
+  const price = (value) => formatScreenerPrice(value, priceUnitOf(symbol, currency));
   const close = analysis.last.close;
   const parts = [50, 200].map((period) => [period, readNumber(layers?.ma?.[period]?.at(-1))]).filter(([, value]) => value != null)
     .map(([period, value]) => `${period}일선 ${price(value)}(종가가 ${signedText(priceVsAverage(close, value)?.pct, 1)}%)`);
@@ -175,7 +176,7 @@ export function technicalBlock({ symbol, bars, droppedLive = false, payload = nu
   const read = symbolChartRead({ symbol, bars, history });
   const { analysis } = read;
   if (!analysis.available) return heldBlock(symbol);
-  const currency = isKrSymbol(symbol) ? 'KRW' : payload?.meta?.currency || null;
+  const currency = priceUnitOf(symbol, payload?.meta?.currency || null);
   const price = (value) => formatScreenerPrice(value, currency);
   const { layers } = read;
   const sheet = chartFactSheet({ analysis, layers, currency });
@@ -237,7 +238,7 @@ function withTimeout(promise, ms) {
  * anything that does not arrive leaves its item unknown, as on the screen.
  */
 async function stockReadInputs(root, list) {
-  const us = list.filter((symbol) => !isKrSymbol(symbol));
+  const us = list.filter((symbol) => !isKrSymbol(symbol) && !marketInstrument(symbol));
   const fiscal = new Promise((resolve) => {
     try { requestFiscalHistory(root, resolve, 'chat-technicals'); } catch (_) { resolve(); }
     if (!root?._aioSecFiscalHistoryRequested) resolve();
@@ -273,10 +274,12 @@ export async function chatTechnicalBlock(symbols, { root = globalThis, signal = 
     const data = loaded[index];
     if (!data?.bars?.length) return heldBlock(symbol);
     // The 차트 screen's checklist reads the same earnings schedule (stock-chart-coach.js checklistBlock); none for a KRX listing.
-    const earnings = reads && !isKrSymbol(symbol) ? buildEarningsSchedule({ symbol, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key) }) : null;
-    const lensFor = reads ? (view) => stockLensReading(root, symbol, { fundamentals: funds?.[symbol] || null, levels: view }) : null;
+    // An index, currency, commodity or coin has no earnings date, setup checklist or stock lens: its block is levels and trend only.
+    const company = reads && !marketInstrument(symbol);
+    const earnings = company && !isKrSymbol(symbol) ? buildEarningsSchedule({ symbol, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key) }) : null;
+    const lensFor = company ? (view) => stockLensReading(root, symbol, { fundamentals: funds?.[symbol] || null, levels: view }) : null;
     try {
-      return technicalBlock({ symbol, ...data, row: screenRowFor(root, symbol)?.row || null, krDayChange, history: root?._aioHistory || [], regime, earnings, lensFor, setup: reads, short });
+      return technicalBlock({ symbol, ...data, row: screenRowFor(root, symbol)?.row || null, krDayChange, history: root?._aioHistory || [], regime, earnings, lensFor, setup: company, short });
     } catch (_) { return heldBlock(symbol); }
   });
   return `\n\n【${autoMarket ? '시장 대표 차트' : '종목'} 기술적 실측 데이터 (차트 화면 일봉 판정)】\n${blocks.join('\n\n')}${short ? `\n${TECHNICAL_FOOTER}` : ''}\n`;
