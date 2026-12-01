@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-01T02:52:22.217Z",
-  "attemptedAt": "2026-12-01T02:52:22.217Z",
-  "lastSuccessfulAt": "2026-12-01T02:52:22.217Z",
+  "generatedAt": "2026-12-01T03:52:47.952Z",
+  "attemptedAt": "2026-12-01T03:52:47.952Z",
+  "lastSuccessfulAt": "2026-12-01T03:52:47.952Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-17T02:52:17.528Z",
-  "until": "2026-12-01T02:52:17.528Z",
+  "since": "2026-11-17T03:52:42.462Z",
+  "until": "2026-12-01T03:52:42.462Z",
   "current24hWindow": {
     "start": "2026-11-29T23:00:00.000Z",
     "end": "2026-11-30T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1060,
-      "freshCount": 40,
-      "eligibleTextCount": 1013,
+      "count": 1058,
+      "freshCount": 20,
+      "eligibleTextCount": 1011,
       "selectedCount": 123,
       "error": null,
       "failingSince": null,
@@ -95,16 +95,16 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 192,
-      "freshCount": 20,
-      "eligibleTextCount": 192,
+      "count": 194,
+      "freshCount": 39,
+      "eligibleTextCount": 194,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21360
+      "lastPostId": 21362
     },
     {
       "channel": "HANAchina",
@@ -117,7 +117,7 @@
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73107
+      "lastPostId": 73112
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2007,
-  "retainedItemCount": 425,
+  "retainedItemCount": 419,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
@@ -151,7 +151,7 @@
     "photoPostCount": 661,
     "documentPostCount": 2,
     "imageOnlyCount": 5,
-    "highSignalCount": 328,
+    "highSignalCount": 329,
     "broadSignalCount": 823,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
@@ -160,40 +160,40 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 727,
-    "macro": 317,
+    "market-note": 728,
+    "semi": 601,
+    "flows": 75,
+    "credit": 79,
+    "power": 186,
+    "geo": 225,
+    "macro": 316,
     "japan": 48,
     "earnings": 230,
-    "semi": 600,
     "kr-market": 109,
-    "flows": 74,
     "healthcare": 62,
-    "ai-policy": 134,
+    "ai-policy": 133,
     "crypto": 2,
-    "power": 184,
     "media-only": 48,
-    "credit": 78,
     "insider": 9,
     "equity": 111,
-    "geo": 224,
     "optical": 20
   },
   "tickerCounts": {
+    "NVDA": 357,
     "RBRK": 2,
-    "NVDA": 356,
     "BE": 16,
     "PLTR": 11,
     "MRVL": 5,
     "OKTA": 3,
     "TSLA": 30,
-    "AMZN": 36,
+    "AMZN": 35,
     "000660.KS": 35,
     "005930.KS": 31,
     "6981.T": 1,
     "LITE": 2,
     "COHR": 6,
     "ADBE": 5,
-    "GOOG": 43,
+    "GOOG": 42,
     "AVGO": 10,
     "TSM": 51,
     "STX": 1,
@@ -204,7 +204,7 @@
     "MU": 34,
     "105560.KS": 1,
     "316140.KS": 1,
-    "AMD": 40,
+    "AMD": 39,
     "GME": 1,
     "RSG": 1,
     "MGM": 1,
@@ -220,7 +220,7 @@
     "KO": 1,
     "KDP": 1,
     "285A.T": 3,
-    "MSFT": 25,
+    "MSFT": 24,
     "DELL": 2,
     "INTC": 2,
     "TER": 1,
@@ -277,20 +277,20 @@
     "SPGI": 1
   },
   "themes": [
-    "Market Notes (727 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자...",
-    "Semiconductors/Memory (600 posts in 14-day research window): BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에...",
-    "Macro/Rates (317 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
-    "Earnings/Corporate (230 posts in 14-day research window): 디어(DE) Q4 2026 어닝콜 요약 긍정 요인: • 견조한 연간 실적. FY26 순매출은 477억달러로 4% 증가, 장비 사업 매출은 413억달러로 6% 증가. 순이익은 48억6,000만달러, 장비 사업...",
-    "Geopolitics (224 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
-    "AI Power/Grid (184 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "AI Policy/Export Controls (134 posts in 14-day research window): 멜리우스(Melius), 앤트로픽(Anthropic, $ANT ), 투자의견 매수(Buy), 목표주가 155달러로 커버리지를 개시 당사는 앤트로픽이 장기적으로 주당 5달러 이상의 이익 창출력을 보유하고...",
+    "Market Notes (728 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
+    "Semiconductors/Memory (601 posts in 14-day research window): BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에 40~50% 하락했으며, 오히려 ASP 급락으로 다운턴이 확인된 이후 반등하기 시작했음...",
+    "Macro/Rates (316 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
+    "Earnings/Corporate (230 posts in 14-day research window): 노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장, YoY 약 +80% 2028년: 260만 장, YoY 약 +30% 실제 생산량 전망: 2027년 181만...",
+    "Geopolitics (225 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에...",
+    "AI Power/Grid (186 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Policy/Export Controls (133 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
     "Equity/Analyst (111 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — IPO 보호예수 해제 일정에 따라 2026년 12월 15일과 2027년 1월 5일 각각 최대 3억300만..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 356,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥: 24,479.21 (+1.45%) 러셀 2000: 2,758.62 (+0.30%) VIX: 21.70..."
+      "count": 357,
+      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
     },
     {
       "key": "TSM",
@@ -299,17 +299,17 @@
     },
     {
       "key": "GOOG",
-      "count": 43,
+      "count": 42,
       "text": "글로벌 뉴스 브리핑 - 2026년 11월 28일 > 오전 7시~오후 7시 기준 🇺🇸 아메리카 • 미국 연방 금융당국은 자산 규모 60억 달러의 유나이티드 피델리티 은행(United Fidelity..."
     },
     {
       "key": "AMD",
-      "count": 40,
+      "count": 39,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 11월 25일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,021.91 (+0.86%) S&P 500: 7,201.62 (-0.49%) 나스닥:..."
     },
     {
       "key": "AMZN",
-      "count": 36,
+      "count": 35,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 🇺🇸 아메리카 • 미국 정부는 중국의 투자 환경이 크게 악화됐다며 중국에서 사업을 운영하는 미국 기업들을 대상으로 공동 경고문을 발표. 중국의 새로운 경제..."
     },
     {
@@ -325,7 +325,7 @@
     {
       "key": "005930.KS",
       "count": 31,
-      "text": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
+      "text": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에 40~50% 하락했으며, 오히려 ASP 급락으로 다운턴이 확인된 이후 반등하기 시작했음..."
     },
     {
       "key": "TSLA",
@@ -334,13 +334,13 @@
     },
     {
       "key": "MSFT",
-      "count": 25,
+      "count": 24,
       "text": "글로벌 뉴스 브리핑 - 2026년 11월 26일 🇺🇸 아메리카 • 트럼프 행정부는 14개 주요 교역 상대국에 대한 신규 관세 부과 방안을 제안. 국가별 최대 관세율은 중국 40%, 베트남 35%,..."
     },
     {
       "key": "BE",
       "count": 16,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥: 24,479.21 (+1.45%) 러셀 2000: 2,758.62 (+0.30%) VIX: 21.70..."
+      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
     },
     {
       "key": "PLTR",
@@ -355,7 +355,7 @@
       "topics": [
         "macro"
       ],
-      "count": 317,
+      "count": 316,
       "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
@@ -364,7 +364,7 @@
       "topics": [
         "geo"
       ],
-      "count": 224,
+      "count": 225,
       "focus": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 세마포르에 따르면 트럼프 행정부 고위 관계자들은 이스라엘이 향후 수주 내 이란에 대한 독자적인 군사 공격에..."
     },
     {
@@ -373,8 +373,8 @@
       "topics": [
         "credit"
       ],
-      "count": 78,
-      "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로 최소 6주 연기했으며, 핵심 AI 개발 인력 100명 이상을 안전·보안 업무로 재배치. 신규 AI 모델을..."
+      "count": 79,
+      "focus": "금융당국, 10조7600억원 증안펀드 자금 납입 즉각 개시…규모 추가 확대 추진 금융당국과 주요 금융권 수장들이 증시 변동성 확대를 차단하기 위해 증권시장안정펀드(증안펀드) 자금 납입을 즉각 개시하고 펀드 규모를 추가로 키우기로 뜻을 모았다. 정부는 업계의 출자 여력을 뒷받침하기 위해 건전성·유동성 규제 완화를..."
     },
     {
       "id": "semi",
@@ -382,8 +382,8 @@
       "topics": [
         "semi"
       ],
-      "count": 600,
-      "focus": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
+      "count": 601,
+      "focus": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에 40~50% 하락했으며, 오히려 ASP 급락으로 다운턴이 확인된 이후 반등하기 시작했음..."
     },
     {
       "id": "optical",
@@ -400,7 +400,7 @@
       "topics": [
         "power"
       ],
-      "count": 184,
+      "count": 186,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -409,8 +409,8 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 134,
-      "focus": "멜리우스(Melius), 앤트로픽(Anthropic, $ANT ), 투자의견 매수(Buy), 목표주가 155달러로 커버리지를 개시 당사는 앤트로픽이 장기적으로 주당 5달러 이상의 이익 창출력을 보유하고..."
+      "count": 133,
+      "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
     },
     {
       "id": "kr-market",
@@ -446,7 +446,7 @@
         "earnings"
       ],
       "count": 230,
-      "focus": "디어(DE) Q4 2026 어닝콜 요약 긍정 요인: • 견조한 연간 실적. FY26 순매출은 477억달러로 4% 증가, 장비 사업 매출은 413억달러로 6% 증가. 순이익은 48억6,000만달러, 장비 사업..."
+      "focus": "노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장, YoY 약 +80% 2028년: 260만 장, YoY 약 +30% 실제 생산량 전망: 2027년 181만..."
     },
     {
       "id": "healthcare",
@@ -472,7 +472,7 @@
       "topics": [
         "flows"
       ],
-      "count": 74,
+      "count": 75,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/11/01 ~ 2026/11/27 1위: DIREXION DAILY SEMICONDUCTORS BULL 3X SHS ETF (35.92%) 2위:..."
     },
     {
@@ -490,8 +490,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 727,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 1일 미국·중국 정책 · 미국 정부기관, 미국 기업에 중국 사업 리스크 관련 공동 경고문 발표 · 미국 정부, 올해 중국의 경제 관련 조치가 투자..."
+      "count": 728,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
     }
   ],
   "pageMap": {
@@ -750,13 +750,11 @@
       "datetime": "2026-11-30T21:07:44.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -769,8 +767,7 @@
         "AMZN",
         "MRVL",
         "BE"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
+      ]
     },
     {
       "id": "insidertracking/70578",
@@ -779,10 +776,7 @@
       "datetime": "2026-11-30T21:05:48.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -792,11 +786,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
       "tickers": [
         "NVDA",
         "BE"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/70574",
@@ -970,19 +964,22 @@
       "datetime": "2026-11-29T04:44:03.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에...",
-      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
       ],
       "relatedTickers": [
         "AVGO"
-      ]
+      ],
+      "summary": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
     },
     {
       "id": "HANAchina/72960",
@@ -1448,12 +1445,14 @@
       "datetime": "2026-11-28T02:55:08.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "semi"
+        "semi",
+        "power",
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 1,
       "score": 95,
       "hasText": true,
-      "summary": "Situational Awareness 2026년 3분기 투자자 서한 (레오폴드 아셴브레너 ) – 메모리 관련 1. SK하이닉스 - 강화학습(RL) 시대의 엔비디아 SALP는 2025년 1월 첫 투자자...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "MU",
@@ -1463,7 +1462,8 @@
       "relatedTickers": [
         "AVGO",
         "AMZN"
-      ]
+      ],
+      "summary": "Situational Awareness 2026년 3분기 투자자 서한 (레오폴드 아셴브레너 ) – 메모리 관련 1. SK하이닉스 - 강화학습(RL) 시대의 엔비디아 SALP는 2025년 1월 첫 투자자..."
     },
     {
       "id": "bornlupin/21324",
@@ -1472,20 +1472,22 @@
       "datetime": "2026-11-28T00:36:35.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
+        "earnings",
         "semi",
-        "equity",
-        "earnings"
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 95,
       "hasText": true,
-      "summary": "노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장,...",
       "tickers": [
         "NVDA",
         "AMD",
         "GOOG",
         "AMZN",
         "TSM"
-      ]
+      ],
+      "summary": "노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장,..."
     },
     {
       "id": "bornlupin/21238",
@@ -1687,6 +1689,71 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73111",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73111",
+      "datetime": "2026-12-01T03:36:12.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "semi",
+        "flows"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>화웨이 AI 연산 대형 행보! Ascend 950 클러스터 글로벌 상용화 •Ascend 950 AI 연산 클러스터가 글로벌 상용화에 들어갔으며, 쉬즈쥔은 Ascend의 중국 내 시장점유율이 이미..."
+    },
+    {
+      "id": "HANAchina/73108",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73108",
+      "datetime": "2026-12-01T03:20:32.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "semi",
+        "credit",
+        "power"
+      ],
+      "lead": 2,
+      "score": 77,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>노무라 - AI 반도체의 ‘2028년 사이클’: 공급 확대, 수요 하향 조정, 자금조달 우려 및 기술 진화 •노무라는 2027년에도 첨단 반도체와 하드웨어 공급 부족이 지속되겠지만, 2028년에는 첨단..."
+    },
+    {
+      "id": "bornlupin/21361",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21361",
+      "datetime": "2026-12-01T03:01:10.000Z",
+      "localDateKst": "2026-12-01",
+      "tags": [
+        "geo",
+        "semi",
+        "power"
+      ],
+      "lead": 2,
+      "score": 74,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 및 파트너사, 이스라엘 대규모 AI 인프라 구축 발표 엔비디아(NVIDIA)가 글로벌 및 현지 파트너사들과 손잡고 이스라엘에 20만 개 이상의 GPU가 투입되는 대규모 AI 인프라 구축에 나선다 ...."
+    },
     {
       "id": "HANAchina/73104",
       "channel": "HANAchina",
@@ -2011,10 +2078,10 @@
       ],
       "score": 52,
       "hasText": true,
+      "summary": "블룸에너지가 정규장에서 18% 급등한 데 이어 애프터마켓에서도 추가 상승하고 있습니다. 스페이스X가 블룸에너지의 연료전지를 활용할 계획이라는 블룸버그 보도와 함께, 텍사스 스타베이스에 추진 중인 4.3GW...",
       "tickers": [
         "BE"
-      ],
-      "summary": "블룸에너지가 정규장에서 18% 급등한 데 이어 애프터마켓에서도 추가 상승하고 있습니다. 스페이스X가 블룸에너지의 연료전지를 활용할 계획이라는 블룸버그 보도와 함께, 텍사스 스타베이스에 추진 중인 4.3GW..."
+      ]
     },
     {
       "id": "insidertracking/70592",
@@ -2025,7 +2092,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2034,10 +2100,11 @@
         "videoCount": 1,
         "documents": []
       },
+      "summary": "엔비디아가 젠슨 황 CEO의 의회 청문회를 앞두고 첨단 인공지능(AI) 반도체 수출에 대한 감독을 강화하기 위해 반도체 추적 기술을 도입하고 보안 담당 고위직 3개를 신설. 이번 조치는 엔비디아의 첨단 AI...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아가 젠슨 황 CEO의 의회 청문회를 앞두고 첨단 인공지능(AI) 반도체 수출에 대한 감독을 강화하기 위해 반도체 추적 기술을 도입하고 보안 담당 고위직 3개를 신설. 이번 조치는 엔비디아의 첨단 AI..."
+      ]
     },
     {
       "id": "bornlupin/21355",
@@ -2062,10 +2129,9 @@
       "datetime": "2026-11-30T21:14:36.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "earnings",
-        "semi"
+        "semi",
+        "earnings"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2074,11 +2140,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "금일 실적 발표 리스트 화요일 장전: 니오(NIO), 코파트(CPRT) 화요일 장후: 마벨 테크놀로지(MRVL), 크레도 테크놀로지(CRDO), 옥타(OKTA), 몽고DB(MDB), 깃랩(GTLB),...",
       "tickers": [
         "MRVL",
         "OKTA"
-      ],
-      "summary": "금일 실적 발표 리스트 화요일 장전: 니오(NIO), 코파트(CPRT) 화요일 장후: 마벨 테크놀로지(MRVL), 크레도 테크놀로지(CRDO), 옥타(OKTA), 몽고DB(MDB), 깃랩(GTLB),..."
+      ]
     },
     {
       "id": "insidertracking/70583",
@@ -2097,10 +2163,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 현황 엔비디아, 앤트로픽",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도 현황 엔비디아, 앤트로픽"
+      ]
     },
     {
       "id": "insidertracking/70582",
@@ -2109,10 +2175,8 @@
       "datetime": "2026-11-30T21:11:28.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "earnings",
-        "ai-policy"
+        "earnings"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -2121,10 +2185,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Rubrik 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.62억, YoY +32% • GAAP EPS -$0.23, 전년 -$0.32 대비 적자 축소 • 조정 EPS $0.27, YoY +170%...",
       "tickers": [
         "RBRK"
-      ],
-      "summary": "Rubrik 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.62억, YoY +32% • GAAP EPS -$0.23, 전년 -$0.32 대비 적자 축소 • 조정 EPS $0.27, YoY +170%..."
+      ]
     },
     {
       "id": "insidertracking/70581",
@@ -2133,11 +2197,11 @@
       "datetime": "2026-11-30T21:09:38.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "power",
-        "healthcare"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · BeOne Medicines · Biogen · Bio-Techne · CeriBell · City Therapeutics · CorVel ·...",
       "tickers": [],
       "listTickers": [
         "DIS",
@@ -2153,8 +2217,7 @@
         "USFD",
         "SN",
         "AHR"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · BeOne Medicines · Biogen · Bio-Techne · CeriBell · City Therapeutics · CorVel ·..."
+      ]
     },
     {
       "id": "insidertracking/70579",
@@ -2163,13 +2226,11 @@
       "datetime": "2026-11-30T21:07:44.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2182,8 +2243,7 @@
         "AMZN",
         "MRVL",
         "BE"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
+      ]
     },
     {
       "id": "insidertracking/70578",
@@ -2192,10 +2252,7 @@
       "datetime": "2026-11-30T21:05:48.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2205,11 +2262,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
       "tickers": [
         "NVDA",
         "BE"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
+      ]
     },
     {
       "id": "bornlupin/21354",
@@ -2346,9 +2403,7 @@
       "datetime": "2026-11-30T13:44:30.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "semi",
-        "optical",
-        "earnings"
+        "semi"
       ],
       "score": 68,
       "hasText": true,
@@ -2358,11 +2413,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">> AI 사이클이 전환된다면 투자자들은 기대치를 얼마나 낮춰야 할까? •Bernstein은 AI 인프라 구축의 병목 현상이 숙련 노동력으로 전환되고 반도체 가격 상승분이 되돌려질 경우, 2027년...",
       "tickers": [
         "LITE",
         "COHR"
-      ],
-      "summary": ">> AI 사이클이 전환된다면 투자자들은 기대치를 얼마나 낮춰야 할까? •Bernstein은 AI 인프라 구축의 병목 현상이 숙련 노동력으로 전환되고 반도체 가격 상승분이 되돌려질 경우, 2027년..."
+      ]
     },
     {
       "id": "bornlupin/21353",
@@ -3209,14 +3264,15 @@
       "datetime": "2026-11-29T23:45:21.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
       "score": 56,
       "hasText": true,
-      "summary": "GB300 중국 유입 논란 휘말린 기가바이트, 공식 입장 발표: \"관련 법규 철저히 준수\" 논란의 배경 최근 외신은 중국 규제 당국 문건에서 중국 현지 기업인 상하이 숴야오와 상하이 커잔이 엔비디아 블랙웰...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "GB300 중국 유입 논란 휘말린 기가바이트, 공식 입장 발표: \"관련 법규 철저히 준수\" 논란의 배경 최근 외신은 중국 규제 당국 문건에서 중국 현지 기업인 상하이 숴야오와 상하이 커잔이 엔비디아 블랙웰..."
     },
     {
       "id": "insidertracking/70512",
@@ -3559,11 +3615,11 @@
         "geo",
         "macro"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": "로이터: 이란 리알화 가치가 달러당 300만 리알까지 하락하며 사상 최저치를 경신 11월 28일: 달러당 299만 9,000리알 수준. 11월 29일: 사상 최초로 300만 리알 돌파. 이란 10월 소비자물가...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "로이터: 이란 리알화 가치가 달러당 300만 리알까지 하락하며 사상 최저치를 경신 11월 28일: 달러당 299만 9,000리알 수준. 11월 29일: 사상 최초로 300만 리알 돌파. 이란 10월 소비자물가..."
     },
     {
       "id": "insidertracking/70477",
@@ -3588,15 +3644,17 @@
       "datetime": "2026-11-29T12:04:23.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "semi"
+        "semi",
+        "ai-policy",
+        "healthcare"
       ],
+      "lead": 1,
       "score": 66,
       "hasText": true,
-      "summary": "레오폴드 서한 중 엔비디아 관련 의견에 대한 반박 1. AI가 반도체 설계를 자동화해서 엔비디아의 해자가 사라지는 것처럼 말하는 건 경쟁사의 기술 발전은 반영하면서 엔비디아의 발전은 과소평가하는 사고의 오류...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "레오폴드 서한 중 엔비디아 관련 의견에 대한 반박 1. AI가 반도체 설계를 자동화해서 엔비디아의 해자가 사라지는 것처럼 말하는 건 경쟁사의 기술 발전은 반영하면서 엔비디아의 발전은 과소평가하는 사고의 오류..."
     },
     {
       "id": "insidertracking/70474",
@@ -3802,19 +3860,22 @@
       "datetime": "2026-11-29T04:44:03.000Z",
       "localDateKst": "2026-11-29",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에...",
-      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
       ],
       "relatedTickers": [
         "AVGO"
-      ]
+      ],
+      "summary": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
     },
     {
       "id": "insidertracking/70460",
@@ -4072,9 +4133,10 @@
       "datetime": "2026-11-28T13:33:20.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "macro",
-        "geo"
+        "geo",
+        "macro"
       ],
+      "lead": 2,
       "score": 67,
       "hasText": true,
       "media": {
@@ -4083,8 +4145,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "켄 피셔 \"호르무즈 공포는 사라지고 국제유가는 급락할 것\" ( 11월 22일 조선일보 WEEKLY BIZ에 실린 켄 피셔(Ken Fisher) 피셔인베스트먼트 회장의 칼럼) 이란 전쟁이 완전히 끝나지 않더라도...",
-      "tickers": []
+      "tickers": [],
+      "summary": "켄 피셔 \"호르무즈 공포는 사라지고 국제유가는 급락할 것\" ( 11월 22일 조선일보 WEEKLY BIZ에 실린 켄 피셔(Ken Fisher) 피셔인베스트먼트 회장의 칼럼) 이란 전쟁이 완전히 끝나지 않더라도..."
     },
     {
       "id": "HANAchina/72953",
@@ -4315,8 +4377,10 @@
       "datetime": "2026-11-28T07:13:08.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "earnings"
+        "earnings",
+        "power"
       ],
+      "lead": 1,
       "score": 53,
       "hasText": true,
       "media": {
@@ -4325,8 +4389,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "앤스로픽 매출 성장 전망 - SALP 2025년 초 ARR: 10억 달러 2026년 10월 ARR: 810억 달러 22개월 만에 약 80배 성장 2025년 약 10배 성장 2026년에도 약 10배 성장 예상...",
-      "tickers": []
+      "tickers": [],
+      "summary": "앤스로픽 매출 성장 전망 - SALP 2025년 초 ARR: 10억 달러 2026년 10월 ARR: 810억 달러 22개월 만에 약 80배 성장 2025년 약 10배 성장 2026년에도 약 10배 성장 예상..."
     },
     {
       "id": "bornlupin/21329",
@@ -4335,7 +4399,7 @@
       "datetime": "2026-11-28T07:05:33.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 51,
       "hasText": true,
@@ -4345,10 +4409,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "일론 머스크 누가 더 많이 구매할지는 확실하지 않지만, 구글은 우리로부터 더 많은 컴퓨팅 자원을 임대하는 데 관심을 표명했습니다. 고대역폭 AI 학습을 위해 구성된 대규모 통합 컴퓨팅 클러스터의 임대 가격은...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "일론 머스크 누가 더 많이 구매할지는 확실하지 않지만, 구글은 우리로부터 더 많은 컴퓨팅 자원을 임대하는 데 관심을 표명했습니다. 고대역폭 AI 학습을 위해 구성된 대규모 통합 컴퓨팅 클러스터의 임대 가격은..."
     },
     {
       "id": "bornlupin/21328",
@@ -4357,7 +4421,7 @@
       "datetime": "2026-11-28T06:45:45.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "market-note"
+        "ai-policy"
       ],
       "score": 50,
       "hasText": true,
@@ -4367,8 +4431,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "2027년 AI 발전 속도: 세 가지 시나리오 - Situational Awareness LP(SALP) 낙관적 시나리오 6.2년치 발전 2027년 한 해 동안 Opus 5.5에서 이루어지는 발전 폭이 과거...",
-      "tickers": []
+      "tickers": [],
+      "summary": "2027년 AI 발전 속도: 세 가지 시나리오 - Situational Awareness LP(SALP) 낙관적 시나리오 6.2년치 발전 2027년 한 해 동안 Opus 5.5에서 이루어지는 발전 폭이 과거..."
     },
     {
       "id": "bornlupin/21327",
@@ -4378,15 +4442,16 @@
       "localDateKst": "2026-11-28",
       "tags": [
         "semi",
-        "flows",
-        "japan"
+        "japan",
+        "flows"
       ],
+      "lead": 3,
       "score": 56,
       "hasText": true,
-      "summary": "공급 부족 DRAM \"2027년에 수급 더욱 빠듯해질 것\" — 마이크론 일본 법인 미국 대형 반도체 기업 마이크론 테크놀로지의 일본 법인인 '마이크론 메모리 재팬'의 노사카 고타 대표이사가 니혼게이자이신문과의...",
       "tickers": [
         "MU"
-      ]
+      ],
+      "summary": "공급 부족 DRAM \"2027년에 수급 더욱 빠듯해질 것\" — 마이크론 일본 법인 미국 대형 반도체 기업 마이크론 테크놀로지의 일본 법인인 '마이크론 메모리 재팬'의 노사카 고타 대표이사가 니혼게이자이신문과의..."
     },
     {
       "id": "insidertracking/70399",
@@ -4437,12 +4502,14 @@
       "datetime": "2026-11-28T02:55:08.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "semi"
+        "semi",
+        "power",
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 1,
       "score": 95,
       "hasText": true,
-      "summary": "Situational Awareness 2026년 3분기 투자자 서한 (레오폴드 아셴브레너 ) – 메모리 관련 1. SK하이닉스 - 강화학습(RL) 시대의 엔비디아 SALP는 2025년 1월 첫 투자자...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "MU",
@@ -4452,7 +4519,8 @@
       "relatedTickers": [
         "AVGO",
         "AMZN"
-      ]
+      ],
+      "summary": "Situational Awareness 2026년 3분기 투자자 서한 (레오폴드 아셴브레너 ) – 메모리 관련 1. SK하이닉스 - 강화학습(RL) 시대의 엔비디아 SALP는 2025년 1월 첫 투자자..."
     },
     {
       "id": "HANAchina/72926",
@@ -4484,15 +4552,16 @@
       "datetime": "2026-11-28T02:10:39.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "semi",
-        "equity"
+        "equity",
+        "semi"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
-      "summary": "앤트로픽, 10월에 SpaceX 컴퓨팅 임대료 60% 인상 수용 ( Situational Awareness 투자자 3분기 서한) 5월: 스페이스X, 앤트로픽에 GPU 32만 5천 개를 월 12.5억 달러에...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "앤트로픽, 10월에 SpaceX 컴퓨팅 임대료 60% 인상 수용 ( Situational Awareness 투자자 3분기 서한) 5월: 스페이스X, 앤트로픽에 GPU 32만 5천 개를 월 12.5억 달러에..."
     },
     {
       "id": "HANAchina/72925",
@@ -4549,20 +4618,22 @@
       "datetime": "2026-11-28T00:36:35.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
+        "earnings",
         "semi",
-        "equity",
-        "earnings"
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 95,
       "hasText": true,
-      "summary": "노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장,...",
       "tickers": [
         "NVDA",
         "AMD",
         "GOOG",
         "AMZN",
         "TSM"
-      ]
+      ],
+      "summary": "노무라, AI 서버의 평균판매단가(ASP) 상승을 반영해 2027년 AI 서버 매출 전망치를 상향 SpaceX의 주문이 예상 밖의 추가 상승 요인 TSMC CoWoS 생산능력 전망 2027년: 200만 장,..."
     },
     {
       "id": "HANAchina/72921",
@@ -4588,16 +4659,19 @@
       "datetime": "2026-11-28T00:16:00.000Z",
       "localDateKst": "2026-11-28",
       "tags": [
-        "semi"
+        "semi",
+        "kr-market",
+        "flows"
       ],
+      "lead": 1,
       "score": 77,
       "hasText": true,
-      "summary": "대만 국가안정기금, 3주간 증시 방어 자금의 76.7%를 TSMC에 집중 대만 지방선거를 앞두고 국가안정기금이 대규모 증시 방어에 나선 가운데, 매수 자금 대부분이 TSMC에 집중된 것으로 나타났다....",
       "tickers": [
         "MU",
         "TSM",
         "2454.TW"
-      ]
+      ],
+      "summary": "대만 국가안정기금, 3주간 증시 방어 자금의 76.7%를 TSMC에 집중 대만 지방선거를 앞두고 국가안정기금이 대규모 증시 방어에 나선 가운데, 매수 자금 대부분이 TSMC에 집중된 것으로 나타났다...."
     },
     {
       "id": "HANAchina/72919",
@@ -6571,43 +6645,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/72795",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72795",
-      "datetime": "2026-11-26T00:59:29.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>한국은행, 예상대로 금리 인상 •한국은행이 기준금리를 3.00%에서 3.25%로 0.25%p 인상. 시장 예상치 3.25% 부합 •2026년 GDP 성장률 3.9% 전망, 2027년 GDP 성장률...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72794",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72794",
-      "datetime": "2026-11-26T00:57:45.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "macro",
-        "semi"
-      ],
-      "score": 59,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "•中반도체 과창50 vs 중•미 금리차 •최근 1개월 중•미 금리차 반등(미 금리 하락)이 신뢰를 얻을 경우 중국 반도체 단기 되돌림 시도 예상 •다만, 1월 이전 미중 협상 내용이 차리 관건이 될것",
-      "lead": 2,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/70256",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70256",
@@ -8292,21 +8329,6 @@
       "tickers": [
         "NVDA"
       ]
-    },
-    {
-      "id": "bornlupin/21195",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21195",
-      "datetime": "2026-11-19T00:08:05.000Z",
-      "localDateKst": "2026-11-19",
-      "tags": [
-        "ai-policy",
-        "equity"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": "앤트로픽 IPO, 813억 달러 조달…스페이스X의 기록적인 증시 데뷔 규모 추월 최종 공모가격은 주당 83달러로 확정 앤트로픽(Anthropic PBC)과 공동창업자 7명이 기업공개(IPO) 규모를 확대하면서...",
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -8435,10 +8457,10 @@
       ],
       "score": 52,
       "hasText": true,
+      "summary": "블룸에너지가 정규장에서 18% 급등한 데 이어 애프터마켓에서도 추가 상승하고 있습니다. 스페이스X가 블룸에너지의 연료전지를 활용할 계획이라는 블룸버그 보도와 함께, 텍사스 스타베이스에 추진 중인 4.3GW...",
       "tickers": [
         "BE"
-      ],
-      "summary": "블룸에너지가 정규장에서 18% 급등한 데 이어 애프터마켓에서도 추가 상승하고 있습니다. 스페이스X가 블룸에너지의 연료전지를 활용할 계획이라는 블룸버그 보도와 함께, 텍사스 스타베이스에 추진 중인 4.3GW..."
+      ]
     },
     {
       "id": "insidertracking/70592",
@@ -8449,7 +8471,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -8458,10 +8479,11 @@
         "videoCount": 1,
         "documents": []
       },
+      "summary": "엔비디아가 젠슨 황 CEO의 의회 청문회를 앞두고 첨단 인공지능(AI) 반도체 수출에 대한 감독을 강화하기 위해 반도체 추적 기술을 도입하고 보안 담당 고위직 3개를 신설. 이번 조치는 엔비디아의 첨단 AI...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아가 젠슨 황 CEO의 의회 청문회를 앞두고 첨단 인공지능(AI) 반도체 수출에 대한 감독을 강화하기 위해 반도체 추적 기술을 도입하고 보안 담당 고위직 3개를 신설. 이번 조치는 엔비디아의 첨단 AI..."
+      ]
     },
     {
       "id": "bornlupin/21355",
@@ -8486,10 +8508,9 @@
       "datetime": "2026-11-30T21:14:36.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "earnings",
-        "semi"
+        "semi",
+        "earnings"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -8498,11 +8519,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "금일 실적 발표 리스트 화요일 장전: 니오(NIO), 코파트(CPRT) 화요일 장후: 마벨 테크놀로지(MRVL), 크레도 테크놀로지(CRDO), 옥타(OKTA), 몽고DB(MDB), 깃랩(GTLB),...",
       "tickers": [
         "MRVL",
         "OKTA"
-      ],
-      "summary": "금일 실적 발표 리스트 화요일 장전: 니오(NIO), 코파트(CPRT) 화요일 장후: 마벨 테크놀로지(MRVL), 크레도 테크놀로지(CRDO), 옥타(OKTA), 몽고DB(MDB), 깃랩(GTLB),..."
+      ]
     },
     {
       "id": "insidertracking/70583",
@@ -8521,10 +8542,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 현황 엔비디아, 앤트로픽",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도 현황 엔비디아, 앤트로픽"
+      ]
     },
     {
       "id": "insidertracking/70582",
@@ -8533,10 +8554,8 @@
       "datetime": "2026-11-30T21:11:28.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "earnings",
-        "ai-policy"
+        "earnings"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -8545,10 +8564,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Rubrik 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.62억, YoY +32% • GAAP EPS -$0.23, 전년 -$0.32 대비 적자 축소 • 조정 EPS $0.27, YoY +170%...",
       "tickers": [
         "RBRK"
-      ],
-      "summary": "Rubrik 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.62억, YoY +32% • GAAP EPS -$0.23, 전년 -$0.32 대비 적자 축소 • 조정 EPS $0.27, YoY +170%..."
+      ]
     },
     {
       "id": "insidertracking/70581",
@@ -8557,11 +8576,11 @@
       "datetime": "2026-11-30T21:09:38.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "power",
-        "healthcare"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · BeOne Medicines · Biogen · Bio-Techne · CeriBell · City Therapeutics · CorVel ·...",
       "tickers": [],
       "listTickers": [
         "DIS",
@@ -8577,8 +8596,7 @@
         "USFD",
         "SN",
         "AHR"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · BeOne Medicines · Biogen · Bio-Techne · CeriBell · City Therapeutics · CorVel ·..."
+      ]
     },
     {
       "id": "insidertracking/70579",
@@ -8587,13 +8605,11 @@
       "datetime": "2026-11-30T21:07:44.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8606,8 +8622,7 @@
         "AMZN",
         "MRVL",
         "BE"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
+      ]
     },
     {
       "id": "insidertracking/70578",
@@ -8616,10 +8631,7 @@
       "datetime": "2026-11-30T21:05:48.000Z",
       "localDateKst": "2026-12-01",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8629,11 +8641,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
       "tickers": [
         "NVDA",
         "BE"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
+      ]
     },
     {
       "id": "bornlupin/21354",
@@ -8770,9 +8782,7 @@
       "datetime": "2026-11-30T13:44:30.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "semi",
-        "optical",
-        "earnings"
+        "semi"
       ],
       "score": 68,
       "hasText": true,
@@ -8782,11 +8792,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">> AI 사이클이 전환된다면 투자자들은 기대치를 얼마나 낮춰야 할까? •Bernstein은 AI 인프라 구축의 병목 현상이 숙련 노동력으로 전환되고 반도체 가격 상승분이 되돌려질 경우, 2027년...",
       "tickers": [
         "LITE",
         "COHR"
-      ],
-      "summary": ">> AI 사이클이 전환된다면 투자자들은 기대치를 얼마나 낮춰야 할까? •Bernstein은 AI 인프라 구축의 병목 현상이 숙련 노동력으로 전환되고 반도체 가격 상승분이 되돌려질 경우, 2027년..."
+      ]
     },
     {
       "id": "bornlupin/21353",
@@ -9613,14 +9623,15 @@
       "datetime": "2026-11-29T23:45:21.000Z",
       "localDateKst": "2026-11-30",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
       "score": 56,
       "hasText": true,
-      "summary": "GB300 중국 유입 논란 휘말린 기가바이트, 공식 입장 발표: \"관련 법규 철저히 준수\" 논란의 배경 최근 외신은 중국 규제 당국 문건에서 중국 현지 기업인 상하이 숴야오와 상하이 커잔이 엔비디아 블랙웰...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "GB300 중국 유입 논란 휘말린 기가바이트, 공식 입장 발표: \"관련 법규 철저히 준수\" 논란의 배경 최근 외신은 중국 규제 당국 문건에서 중국 현지 기업인 상하이 숴야오와 상하이 커잔이 엔비디아 블랙웰..."
     },
     {
       "id": "insidertracking/70512",
