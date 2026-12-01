@@ -42,7 +42,8 @@ export function onDemandEligibleSymbol(symbol) {
 // The chart transport returns parallel arrays; the producer's row builder reads the provider's chart.result shape.
 export function chartResultFromTransport(response) {
   if (!response || !response.meta || !Array.isArray(response.timestamps)) return null;
-  return { meta: response.meta, timestamp: response.timestamps,
+  return { meta: response.meta, timestamp: response.timestamps, events: response.events || null,
+    dividendEventsRequested: /(?:^|,)div(?:,|$)/.test(String(response.eventsRequested || '')),
     indicators: { quote: [{ close: response.closes, high: response.highs, low: response.lows, volume: response.volumes, open: response.opens }],
       ...(Array.isArray(response.adjCloses || response.adjustedCloses) ? { adjclose: [{ adjclose: response.adjCloses || response.adjustedCloses }] } : {}) } };
 }
@@ -52,7 +53,8 @@ export function buildOnDemandArtifactRow(symbol, chartResult, { secFacts = null,
   const id = onDemandEligibleSymbol(symbol);
   if (!id || !chartResult || String(chartResult.meta?.symbol || '').toUpperCase() !== id) return { raw: null, sec: null, secStatus: 'not-read' };
   const computedAt = new Date(nowMs).toISOString();
-  const fetched = dailyRowsFromYahooChart(chartResult, { fetchedAt: computedAt });
+  // The row's dividend facts and split scaling come from the chart's own events, as the published rows' do.
+  const fetched = dailyRowsFromYahooChart(chartResult, { fetchedAt: computedAt, dividendEvents: chartResult.dividendEventsRequested === true });
   const history = priceHistoryFromRows(id, fetched, { providerMeta: fetched.meta, nullCloseDates: fetched.nullCloseDates, market: 'us', nowMs });
   const raw = priceFactorRow(history, { computedAt });
   if (!raw) return { raw: null, sec: null, secStatus: 'not-read', history };

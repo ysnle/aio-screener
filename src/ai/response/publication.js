@@ -643,7 +643,10 @@ var NOT_A_FIGURE = /(?:https?:\/\/|www\.)\S+|(?<=\b[A-Za-z]{2,}\s?)\(\s*\d{1,3}(
 var WRITTEN_FIGURE = /(\$|₩|\b(?:USD|KRW|US\$)\s*)?([+\-−]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?<![A-Za-z])(%p(?![A-Za-z])|(?:%|퍼센트)\s*포인트|%|퍼센트|percent\b|bps?\b|배|달러|dollars?\b|USD\b|원|KRW\b|포인트|pt\b|조|억|만|개|곳|건|명|종목|회(?![계사복전수차의담])|번(?![째지호])|차례|(?<=\d)x(?![A-Za-z0-9]))?/gi;
 // "41.2x" (an x glued to the digits) is a multiple, as "41.2배" is. "0.5%p" is a difference in percentage points, not a
 // 0.5% level, so a percent row does not support it.
-var WRITTEN_UNITS = [[/^(?:%p|(?:%|퍼센트)\s*포인트)$/i, 'pp'], [/^(?:%|퍼센트|percent)$/i, 'percent'], [/^bps?$/i, 'bp'], [/^(?:배|x)$/i, 'multiple'], [/^(?:\$|달러|dollars?|USD|US\$)$/i, 'USD'], [/^(?:₩|원|KRW)$/i, 'KRW'], [/^(?:포인트|pt)$/i, 'point'], [/^(?:회|번|차례)$/, 'times']];
+var WRITTEN_UNITS = [[/^(?:%p|(?:%|퍼센트)\s*포인트)$/i, 'pp'], [/^(?:%|퍼센트|percent)$/i, 'percent'], [/^bps?$/i, 'bp'], [/^(?:배|x)$/i, 'multiple'], [/^(?:\$|달러|dollars?|USD|US\$)$/i, 'USD'], [/^(?:₩|원|KRW)$/i, 'KRW'], [/^(?:포인트|pt)$/i, 'point'], [/^(?:회|번|차례)$/, 'times'],
+  // A won amount in 조·억·만 is the figure the material wrote when the number and the magnitude word are both the same
+  // ("매출 86.1조 원" for "86.1조"); nothing converts one magnitude into another.
+  [/^조$/, 'jo'], [/^억$/, 'eok'], [/^만$/, 'man']];
 function writtenUnit(word) {
   if (!word) return '';
   var hit = WRITTEN_UNITS.filter(function(pair) { return pair[0].test(word); })[0];
@@ -1125,6 +1128,16 @@ export function extractAnswerFallbackResult(rawText, currentSensitive, options) 
 // alone: a text-first answer carries its figures in prose (2026-11-22 live: an app-grounded SPY close opened
 // "일반 설명만" because the count of typed claims was 0).
 const NUMERIC_DROP_REASONS = ['answer-plan-claim-degraded', 'current-numeric-claim-unverified', 'typed-claim-validation'];
+// A typed claim dropped from the model's own list is a withheld figure only when the published text does not write it.
+// The prose that carried the same figure went through the sentence filter on its own; counting the list entry as well
+// opened nearly every tool-grounded answer with "빼고 … 남겼습니다" while the reader could see every figure. True when
+// each dropped claim is a number the published text still writes (`claimFiguresWritten` below).
+export function droppedFiguresWritten(droppedClaims, text) {
+  var list = Array.isArray(droppedClaims) ? droppedClaims : [];
+  if (!list.length) return false;
+  var written = (String(text || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/(?<![\d.])\d+(?:\.\d+)?/g) || []).map(Number);
+  return list.every(function(entry) { return entry && typeof entry.value === 'number' && written.indexOf(Math.abs(entry.value)) >= 0; });
+}
 const CURRENT_GAP_REASONS = ['market-session-evidence-unavailable', 'current-evidence-limited', 'research-evidence-unavailable', 'research-freshness-unverified'];
 // The line is the one owner of what happened to the figures; the search status line under the panel says only whether a
 // search ran and how many sources it cited. `search` ({ searchedSentences, removedNumericSentences }) is given when this
@@ -1175,8 +1188,8 @@ export function premiseCheckable(premise) {
     return !reasons.some(function(reason) { return UNCHECKABLE_PREMISE.indexOf(reason) >= 0; });
   });
 }
-export function summarizeAnswerLimitations(reasons = [], { figuresShown = false, search = null } = {}) {
-  var list = Array.from(new Set(Array.isArray(reasons) ? reasons.map(String) : []));
+export function summarizeAnswerLimitations(reasons = [], { figuresShown = false, search = null, claimFiguresWritten = false } = {}) {
+  var list = Array.from(new Set(Array.isArray(reasons) ? reasons.map(String) : [])).filter(function(reason) { return !(claimFiguresWritten === true && reason === 'answer-plan-claim-degraded'); });
   var phrases = [];
   var numericDropped = list.some(function(reason) { return NUMERIC_DROP_REASONS.indexOf(reason) >= 0; });
   var currentGap = list.some(function(reason) { return CURRENT_GAP_REASONS.indexOf(reason) >= 0; });
@@ -1253,7 +1266,7 @@ export function buildPublishableAnswerPlan(plan, bindingEvidence, currentSensiti
     })) reasons.push('evidence-content-mismatch');
     if (claim.status === 'blocked') reasons.push('claim-blocked');
     if (reasons.length) {
-      droppedClaims.push({ claimId: claim.claimId || null, reasons: Array.from(new Set(reasons)) });
+      droppedClaims.push({ claimId: claim.claimId || null, reasons: Array.from(new Set(reasons)), value: typeof claim.value === 'number' && Number.isFinite(claim.value) ? claim.value : null });
       return false;
     }
     if (matchedRow) matchedRows.set(claim, matchedRow);

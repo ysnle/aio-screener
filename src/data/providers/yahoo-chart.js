@@ -9,6 +9,9 @@ export async function fetchYahooChartData(symbol, range, interval, requestOption
   interval = interval || '1d';
   var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol) +
     '?range=' + encodeURIComponent(range) + '&interval=' + encodeURIComponent(interval) + '&includePrePost=false';
+  // Split and cash-dividend events ride on the same response only when the request names them (requestOptions.events).
+  var events = requestOptions && typeof requestOptions.events === 'string' ? requestOptions.events : '';
+  if (events) url += '&events=' + encodeURIComponent(events);
   try {
     var json;
     if (typeof root.fetchViaProxy === 'function') {
@@ -60,6 +63,7 @@ export async function fetchYahooChartData(symbol, range, interval, requestOption
       lows: q.low || [],
       volumes: q.volume || [],
       meta: res.meta || null,
+      ...(events ? { events: res.events || null, eventsRequested: events } : {}),
       transport: json._aioTransport || null,
       sourceKind: 'T3_PUBLIC_DELAYED',
       allowedUse: adjustedCloseStatus === 'complete' ? 'research-history-adjusted-close' : 'research-history-raw-only'

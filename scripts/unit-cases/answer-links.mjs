@@ -40,7 +40,7 @@ export default async function run({ load, fail }) {
       }, (text) => line(text, resolver, (tokens, use) => linkify(tokens.map((token) => ({ text: token.text.replace(/&lt;/g, '<').replace(/&gt;/g, '>') })), use))],
       ['v60.79 a word that collides with a ticker links only as $SYM or beside its name', (md) => {
         const html = md('인공지능(AI) 수요와 IT 섹터, NOW 시작 전에 $AI 와 서비스나우(NOW)를 본다.');
-        return links(html).join() === '$AI→#ticker?sym=AI,NOW→#ticker?sym=NOW';
+        return links(html).join() === '$AI→#ticker?sym=AI,서비스나우→#ticker?sym=NOW';
       }, (text) => line(text, { ...resolver, plain: () => true })],
       ['v60.79 a symbol is linked once per paragraph and again in the next one', (md) => {
         const html = md('NVDA는 오르고 NVDA 거래량도 늘었다.\nNVDA 다시\n\nNVDA 새 문단');
@@ -56,8 +56,16 @@ export default async function run({ load, fail }) {
       }, (text) => line(text.replace(/\|/g, ' '), { ...resolver, named: () => true })],
       ['v60.79 a KRX code links beside its name; a name glued to a symbol does not; a particle does', (md) => {
         const html = md('삼성전자(005930) 그리고 SK하이닉스, BRK.B와');
-        return links(html).join() === '005930→#ticker?sym=005930.KS,BRK.B→#ticker?sym=BRK-B';
+        return links(html).join() === '삼성전자→#ticker?sym=005930.KS,BRK.B→#ticker?sym=BRK-B';
       }, (text) => line(text.replace('SK하이닉스', 'SK 하이닉스'))],
+      ['a company written by its Korean name links once; a name inside a longer word and an everyday word do not', (md) => {
+        const html = md('엔비디아는 오르고 삼성전자도 올랐다. 엔비디아칩 대상 종목은 엔비디아다.');
+        return links(html).join() === '엔비디아→#ticker?sym=NVDA,삼성전자→#ticker?sym=005930.KS';
+      }, (text) => line(text, { ...resolver, namePattern: () => null })],
+      ['the 종목 screen pointer opens the company the paragraph named, and stays text when it named none', (md) => {
+        const html = md('NVDA 수치는 종목 화면에서 확인한다.\n\n자세한 값은 종목 화면에서 확인한다.');
+        return links(html).join() === 'NVDA→#ticker?sym=NVDA,종목→#ticker?sym=NVDA';
+      }, (text) => line(text.replace('NVDA', '그 회사'))],
       ['v60.79 a screen name written as a pointer opens its route from the route registry; the bare word stays text', (md) => {
         const html = md('시장 상태 화면에서 확인하고 스크리너 탭으로 가되, 포트폴리오 비중은 그대로 둔다.');
         return links(html).join() === '시장 상태→#signal,스크리너→#screener';

@@ -334,6 +334,19 @@ export function screenZeroReason(result) {
 
 const fixed = (value, digits = 1) => (readNumber(value) != null ? readNumber(value).toFixed(digits) : '미확인');
 const signed = (value, digits = 1) => (readNumber(value) != null ? signedText(readNumber(value), digits, '%') : '미확인');
+// One condition field as the words an answer writes: the field's Korean label, a percent with its sign for returns and
+// distances, a percent for rates, the plain number otherwise.
+const FIELD_LABEL_BY_ROW_KEY = new Map(SCREENER_FIELD_REGISTRY.fields.map((definition) => [definition.rowKey, definition.label]));
+const SIGNED_PERCENT_KEY = /^(?:ret\d|pct[A-Z])/;
+const PERCENT_KEYS = new Set(['revGrowth', 'margin', 'roe']);
+const isPercentKey = (key) => key.endsWith('Pct') || PERCENT_KEYS.has(key);
+function conditionFigure(key, value) {
+  const label = DETAIL_KEYS[key] || FIELD_LABEL_BY_ROW_KEY.get(key) || key;
+  if (Array.isArray(value)) return `${label} ${value.length}개`;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return `${label} ${value ?? '미확인'}`;
+  if (SIGNED_PERCENT_KEY.test(key)) return `${label} ${signed(value, 2)}`;
+  return `${label} ${Number(value.toFixed(2))}${isPercentKey(key) ? '%' : ''}`;
+}
 const capText = (row) => (row.cap ? `$${fixed(row.cap.billions, 1)}B(${row.cap.basis === 'live' ? '시세 기준' : 'SEC 주식 수×종가 참고'})` : '미확인');
 
 /** The result as the text the model reads: criteria, counts, coverage, one compact line per row with its dated basis. */
@@ -356,9 +369,17 @@ export function formatScreenResult(result) {
     if (fact.setup) parts.push(fact.setup);
     if (live) parts.push(`가격 ${formatScreenerPrice(live.price, fact.currency || null)}${live.observedAt ? ` (관측 ${live.observedAt})` : ''}${fact.pct != null ? ` ${signed(fact.pct, 2)}` : ''}`);
     if (fact.detail) for (const [key, value] of Object.entries(fact.detail)) parts.push(`${DETAIL_KEYS[key]} ${DETAIL_PERCENT.has(key) ? `${fixed(value)}%` : key === 'pb' ? fixed(value) : signed(value)}`);
+    // The values each used condition read, on the company's own row with the label and unit an answer would write
+    // ("매출 성장률 39.9%", "50일선 대비 +5.38%"): the answer check reads a figure by its line's subject and its unit, so a
+    // bare "revGrowth=39.9" on a line of its own supported no sentence and belonged to no company.
+    const shown = new Set(Object.keys(fact.detail || {}));
+    for (const used of fact.conditionValues) for (const [key, value] of Object.entries(used.values)) {
+      if (shown.has(key)) continue;
+      shown.add(key);
+      parts.push(conditionFigure(key, value));
+    }
     parts.push(`팩터 기준일 ${fact.factorSessionDate || '미확인'}`);
     lines.push(parts.join(' · '));
-    if (fact.conditionValues.length) lines.push(`   조건 값: ${fact.conditionValues.map((used) => `${used.id} ${Object.entries(used.values).map(([key, value]) => `${key}=${Array.isArray(value) ? value.length : typeof value === 'number' ? Number(value.toFixed(2)) : value ?? '미확인'}`).join(', ')}`).join(' · ')}`);
     if (fact.reference.length) lines.push(`   조건 계산에 쓰지 않는 참고 값: ${fact.reference.map((held) => `${held.key} ${fixed(held.value)}(${held.status})`).join(', ')}`);
     if (fact.newsMemo) lines.push(`   최신뉴스(제목만, 발행 주체 확인됨): ${fact.newsMemo}`);
   });

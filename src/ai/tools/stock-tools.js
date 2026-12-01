@@ -2,7 +2,7 @@
 // A tool returns { text, asOf, entities } or { error } (the registry turns both into the model's tool output).
 import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
 import { chatTechnicalBlock, chatLevelSummary } from '../context/technical-lines.js';
-import { krFundamentalsText, krConsensusText } from '../context/kr-stock-facts.js';
+import { fundFactsText, isFundRow, krFundamentalsText, krConsensusText } from '../context/kr-stock-facts.js';
 import { chatStockTrendLine, screenRowFor } from '../context/stock-trend-line.js';
 import { companyProfileEntry, companyStoryFor, requestCompanyStory } from '../../data/company-profiles.js';
 import { consensusRowFor, requestConsensusEstimates, CONSENSUS_KEY } from '../../data/consensus-estimates.js';
@@ -86,13 +86,22 @@ const trend = {
 
 const fundamentals = {
   name: 'fundamentals',
-  description: '미국 상장 종목의 공용 SEC 연간 공시 재무(매출·이익·현금·부채 등 공시된 항목만)를 돌려준다. 한국 종목은 앱에 있는 값(스크리너 행의 배당·수익률, 조사된 최근 분기 실적과 사업부)과 수집하지 않는 항목을 돌려준다.',
+  description: '미국 상장 종목의 공용 SEC 연간 공시 재무(매출·이익·현금·부채 등 공시된 항목만)를 돌려준다. ETF는 분배금(최근 12개월 주당 금액·횟수·수익률·배당락일)과 기간 수익률을 돌려준다. 한국 종목은 앱에 있는 값(스크리너 행의 배당·수익률, 조사된 최근 분기 실적과 사업부)과 수집하지 않는 항목을 돌려준다.',
   parameters: objectSchema({ symbol: SYMBOL }),
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 재무`,
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
     if (isKrSymbol(sym)) return krStockTool(root, sym, now, krFundamentalsText);
+    // A fund files no company financials: the answer is its distributions and returns, and what the app does not hold.
+    // A fund outside the universe is read once through the on-demand reader (the trend line's request).
+    if (!screenRowFor(root, sym)) await chatStockTrendLine(sym, { root, timeoutMs: 6000 });
+    const found = screenRowFor(root, sym);
+    const onDemand = typeof root?._aioOnDemandSymbol === 'function' ? root._aioOnDemandSymbol(sym) : null;
+    if (isFundRow({ ...found, etf: onDemand?.etf === true })) {
+      const session = day(found?.row?.factorSessionDate);
+      return { text: fundFactsText(sym, found?.row || null).text, asOf: session ? `${session} 종가` : `${new Date(now).toISOString().slice(0, 10)} 조회, 수집 자료 없음`, entities: [sym] };
+    }
     // The stock screen's SEC reader and formatter (src/app/bootstrap.js, compatibility-globals.js), as the chat's deep block reads them.
     if (typeof root?.AIO?.readPublicFundamentals !== 'function' || typeof root?.AIO?.formatSecResearchEvidence !== 'function') return { error: '공시 재무 자료를 읽을 수 없습니다.' };
     const record = (await root.AIO.readPublicFundamentals([sym]))?.[sym] || null;

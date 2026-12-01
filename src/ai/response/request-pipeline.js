@@ -454,7 +454,8 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     if (limitationNotes.length && gate.blocked !== true) {
       var limitationSummary = answerPublication && answerPublication.summarizeAnswerLimitations;
       var searchSummary = searchCitations.length ? { searchedSentences: filterCounts && filterCounts.searchedSentences, removedNumericSentences: filterCounts && filterCounts.removedNumericSentences, toolDates: filterCounts && filterCounts.toolDates, derivedSentences: filterCounts && filterCounts.derivedSentences, brokenSentences: filterCounts && filterCounts.brokenSentences, withheldTopics: filterCounts && filterCounts.withheldTopics } : null;
-      var limitationLine = limitationSummary ? limitationSummary((gate.limitations || []).concat(gate.unverifiedNumericNotice ? ['current-numeric-claim-unverified'] : []), { figuresShown: figuresShown, search: searchSummary }) : '';
+      var limitationLine = limitationSummary ? limitationSummary((gate.limitations || []).concat(gate.unverifiedNumericNotice ? ['current-numeric-claim-unverified'] : []), { figuresShown: figuresShown, search: searchSummary,
+        claimFiguresWritten: !!(answerPublication.droppedFiguresWritten && answerPublication.droppedFiguresWritten(publishablePlan.droppedClaims, visible)) }) : '';
       // With no header line the notes stay in the folded 답변 근거 panel only.
       gate = Object.assign({}, gate, { text: (limitationLine ? limitationLine + '\n\n' : '') + gate.text, limitationNotes: limitationNotes });
     }

@@ -60,6 +60,46 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2805 - v60.81 - ETF는 재무 도구가 거절하고 유니버스 밖 종목은 배당 사실이 비어 있음 (2026-12-01)
+
+- symptom/reproduction: 'SCHD 지금 사도 돼? JEPI랑 비교' 답에 분배금·분배 수익률이 없었다. 재무 도구는 ETF에 'SEC 연간 재무 자료가 없습니다'만 돌려줬고, 유니버스 밖 종목(SCHD)의 요청 시 산출 행은 배당 금액·수익률·배당락일이 모두 비어 있었다. 한국 종목 비교에서는 앱이 수집하지 않는 PER·ROE를 모델이 검색하지 않고 건너뛰었다.
+- root_cause: 요청 시 산출이 받는 일봉 요청이 배당·분할 이벤트를 요청하지 않아(기간도 1년이라 12개월 수익률도 비었다) 공개 행과 같은 배당 계산에 넣을 자료가 없었다. 재무 도구에는 펀드 분기가 없었다. 수집하지 않는 값의 안내 문장은 '출처가 있을 때만 쓴다'로만 적혀 검색하라는 뜻이 아니었다.
+- fix: 요청 시 산출의 일봉 요청이 2년 기간에 배당·분할 이벤트를 함께 받고, 공개 행과 같은 함수가 배당 사실을 계산한다. 재무 도구는 ETF에 분배금(최근 12개월 주당 금액·횟수·수익률·배당락일)과 기간 수익률, 그리고 수집하지 않는 항목(총보수·편입 종목·전략)을 돌려준다. 수집하지 않는 값의 안내는 '필요하면 web_search로 찾아 출처와 기준일을 붙이고, 못 찾으면 확인하지 못했다고 쓴다'로 바꿨다. 종목 실적 일정에는 한국 시간 기준 시점을 함께 적는다.
+- violated_rule: 같은 사실은 유니버스 안팎에서 같은 함수로 계산한다; 없는 값의 안내는 다음 행동을 말한다
+- prevention: scripts/unit-cases/answer-figures.mjs가 배당 이벤트가 있는 요청 시 산출 행의 배당 횟수·합계, 이벤트 요청이 없던 옛 경로의 빈 값, ETF 재무 응답의 분배 수치와 안내 문장, 회사 행이 펀드 분기로 가지 않음을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 실제 사이트 프록시로 SCHD 2년 일봉에 배당 이벤트 8건이 오는 것을 확인(2026-12-01)
+- files: src/data/providers/yahoo-chart.js, src/data/on-demand-symbol.js, src/app/compatibility-globals.js, src/ai/tools/stock-tools.js, src/ai/context/kr-stock-facts.js, src/ai/context/week-schedule.js, scripts/unit-cases/answer-figures.mjs
+
+## P2804 - v60.81 - AI 답에서 한글 회사 이름은 링크가 없고 '종목 화면'은 종목 없이 열림 (2026-12-01)
+
+- symptom/reproduction: 답이 '엔비디아', '삼성전자', 'SK하이닉스'라고 쓰면 종목 화면 링크가 붙지 않았고(티커로 쓴 경우만 붙음), '종목 화면에서 확인'의 '종목'은 종목 지정 없는 주소로 연결돼 마지막에 본 다른 회사가 열렸다.
+- root_cause: 링크 규칙이 영문 대문자 티커와 여섯 자리 코드만 후보로 읽었고, 화면 이름 링크는 종목 화면이 한 회사를 보여 주는 화면이라는 점을 구분하지 않았다.
+- fix: 이름 등록부와 한국 상장 표의 한글 회사 이름을 그 종목 화면으로 연결한다(문단마다 한 번, 더 긴 낱말 안의 이름과 '대상'·'타겟'·'블록' 같은 일상어는 제외). '종목' 화면 이름은 그 문단이 이름 붙인 회사로 열고, 회사가 없으면 글로 둔다.
+- violated_rule: 답이 이름 붙인 회사는 쓰인 표기와 관계없이 그 회사 화면으로 이어진다
+- prevention: scripts/unit-cases/answer-links.mjs가 한글 이름 링크, 긴 낱말 안 이름과 일상어 제외, 종목 화면 이름의 회사 지정과 회사 없는 문단의 미연결을 보고, 각 검사는 고장 낸 변형에서 실패한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 실제 사이트 등록부에서 이름→종목 대응 확인(2026-12-01)
+- files: src/ui/chat/answer-links.js, scripts/unit-cases/answer-links.mjs
+
+## P2803 - v60.81 - AI 답 머리말이 빠진 문장이 없어도 '수치를 뺐다'고 하고, 확인된 수치 목록이 본문 수치를 다시 나열함 (2026-12-01)
+
+- symptom/reproduction: 실제 사이트의 질문 일곱 개 가운데 여섯 개가 '근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다'로 시작했는데, 본문에서 빠진 문장은 없었다. '확인된 수치' 목록은 본문이 이미 쓴 202.50, 38%를 202.5, 38.0으로 다시 적었다.
+- root_cause: 머리말은 모델이 따로 적어 보낸 구조화 주장 목록에서 항목이 빠진 것도 '수치를 뺐다'로 셌다. 같은 수치의 본문 문장은 문장 단위 대조를 따로 통과했다. 목록의 중복 판정은 숫자를 글자로 비교해 '202.50'과 202.5를 다른 값으로 봤고, 두 자리 이하 값은 아예 비교하지 않았다.
+- fix: 머리말은 문장 대조가 실제로 뺀 문장이 있을 때만 말한다(구조화 주장 탈락은 접힌 답변 근거에만 남는다). 목록의 중복 판정은 수로 비교하고, 두 자리 이하 값은 그 단위와 함께 쓰인 경우에 같은 수치로 본다.
+- violated_rule: 머리말은 독자가 읽는 답에 일어난 일만 말한다
+- prevention: scripts/unit-cases/answer-figures.mjs가 구조화 주장 탈락만으로는 머리말이 없고 문장이 빠지면 있는지, 본문이 쓴 수치가 목록에 다시 나오지 않는지, 단위 없이 쓰인 짧은 수는 같은 수치로 보지 않는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 실제 사이트 v60.80 응답 원문과 화면 비교(2026-12-01)
+- files: src/ai/response/publication.js, src/ai/response/renderer.js, scripts/unit-cases/answer-figures.mjs
+
+## P2802 - v60.81 - AI 답의 맞는 수치 문장이 근거 대조에서 빠짐(스크리너 조건 값, 조·억 단위) (2026-12-01)
+
+- symptom/reproduction: 실제 사이트에서 '반도체 말고 매출 성장하는 중소형주' 질문의 답은 후보별 설명 줄이 통째로 빠졌고, 삼성전자·SK하이닉스 실적 비교 표는 매출 칸이 '확인 필요'가 됐다. 두 경우 모두 도구가 준 값과 같은 숫자였다.
+- root_cause: 스크리너 도구는 조건이 읽은 값을 종목 줄 아래 별도 줄에 'revGrowth=39.9'처럼 이름표·단위 없이 적어, 근거 대조가 그 숫자를 어느 종목의 어떤 단위 값인지 알 수 없었다. 원화 금액은 조·억·만 단위어를 읽는 규칙이 없어 '86.1조원'이 근거의 같은 금액과 맞춰지지 않았다.
+- fix: 조건 값은 그 종목 줄에 한국어 이름표와 단위로 적는다(매출 성장률 39.9%, 50일선 대비 +5.38%). 근거 대조는 조·억·만을 단위로 읽어 같은 수와 같은 단위어가 근거에 있을 때만 인정한다.
+- violated_rule: 도구가 준 값은 답이 쓰는 모양(주체·이름표·단위)으로 한 줄에 있어야 한다
+- prevention: scripts/unit-cases/answer-figures.mjs가 조건 값이 종목 줄에 단위와 함께 있는지, 그 수치 문장이 남는지, 옛 별도 줄 형식에서는 빠지는지, 근거에 없는 원화 금액은 계속 빠지는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 실제 사이트 v60.80 요청·응답 원문으로 재현(2026-12-01)
+- files: src/ai/context/screener-query.js, src/ai/response/publication.js, scripts/unit-cases/answer-figures.mjs
+
 ## P2801 - v60.80 - 첫 매출 연도 기업의 ROE를 화면만 비워 동종 ROE 중앙값·순위가 검증값과 어긋남 (2026-12-01)
 
 - symptom/reproduction: 12/1 03:23 SEC 갱신 뒤 main CI의 sentence-claim-replay가 산업재 61개 기업의 '동종 대비 ROE' 문장에서 실패했다(예: 화면 중앙값 19.3%, 검증 19.2%). 그 섹터 기업의 재무 공시 화면이 한 곳 적은 표본의 중앙값과 순위를 보이고 있었다.

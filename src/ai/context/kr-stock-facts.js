@@ -7,13 +7,27 @@ import { moneyText, pctText } from '../../domain/entity/company-story.js';
 import { signedText } from '../../domain/shared/number.js';
 import { stampDay } from '../../domain/shared/session-date.js';
 
-export const KR_FUNDAMENTALS_GAP = '한국 종목은 공시 재무 시계열(DART)·PER·PBR·ROE·매출 성장률을 앱이 수집하지 않는다 — 이 값은 웹검색 출처가 있을 때만 쓰고 출처를 붙인다.';
-export const KR_CONSENSUS_GAP = '한국 종목은 애널리스트 컨센서스(예상 EPS·Forward PER·추정치 변경)와 종목별 외국인·기관 수급을 앱이 수집하지 않는다(투자자별 수급은 코스피·코스닥 시장 전체만 있다).';
+// A gap line tells the model what to do about the gap, not only that it exists (2026-12-01 live: asked to compare two
+// Korean companies' valuations, the model read "웹검색 출처가 있을 때만 쓴다" as permission to skip the search).
+const SEARCH_THE_GAP = '질문에 이 값이 필요하면 web_search로 찾아 출처와 기준일을 붙여 쓰고, 찾지 못한 값은 확인하지 못했다고 쓴다.';
+export const KR_FUNDAMENTALS_GAP = `한국 종목은 공시 재무 시계열(DART)·PER·PBR·ROE·매출 성장률을 앱이 수집하지 않는다 — ${SEARCH_THE_GAP}`;
+export const KR_CONSENSUS_GAP = `한국 종목은 애널리스트 컨센서스(예상 EPS·Forward PER·추정치 변경)와 종목별 외국인·기관 수급을 앱이 수집하지 않는다(투자자별 수급은 코스피·코스닥 시장 전체만 있다) — ${SEARCH_THE_GAP}`;
+export const FUND_GAP = `ETF는 기업 공시 재무가 없다. 총보수·편입 종목과 비중·섹터 구성·운용 전략(커버드콜 등)·순자산은 앱이 수집하지 않는다 — ${SEARCH_THE_GAP} 운용사 공식 페이지를 먼저 본다.`;
 
-const won = (value) => `${Math.round(value).toLocaleString('en-US')}원`;
+const wonText = (value) => `${Math.round(value).toLocaleString('en-US')}원`;
+const dollars = (value) => `$${value.toFixed(2)}`;
 
-/** The 종목 screen's row facts for a KRX listing: dividends (ex-date basis, last 12 months) and period returns. */
-export function krRowLine(symbol, row) {
+/** A fund's row: sector or index 'ETF' on a published row, the listing directory's flag on one read on demand. */
+export const isFundRow = (found) => !!found && (found.etf === true || found.row?.sector === 'ETF' || found.row?.index === 'ETF' || found.row?.populationExclusion === 'fund');
+
+/** The fundamentals tool's text for a fund: its distributions and period returns from the row, then what is not collected. */
+export function fundFactsText(symbol, row) {
+  const line = krRowLine(symbol, row, dollars);
+  return { text: [`【${symbol} — ETF, 앱에 있는 값】`, line, FUND_GAP].filter(Boolean).join('\n'), held: line ? 1 : 0 };
+}
+
+/** The 종목 screen's row facts for a listing: dividends (ex-date basis, last 12 months) and period returns. */
+export function krRowLine(symbol, row, won = wonText) {
   if (!row) return '';
   const number = (key) => readRowNumber(row, key, 'display');
   const parts = [];

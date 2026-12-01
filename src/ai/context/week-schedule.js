@@ -115,8 +115,12 @@ export function weekScheduleText(week, { briefs = null } = {}) {
   if (daily.length) lines.push(...daily.map((row) => `매일 확인: ${row.title} — ${row.why}`));
   if (part('leaders').length) lines.push('주도주 다음 실적(10거래일 안, 오늘 화면):', ...part('leaders').map((row) => rowLine(row, briefs)));
   if (part('schedule').length) lines.push('그 밖의 브리핑 일정(7일, 한국 시간):', ...part('schedule').map((row) => rowLine(row, briefs)));
+  lines.push('시각 표기: 한국 시간이 적힌 일정은 한국 시간으로 쓰고, 미국 날짜만 있는 일정은 "미국 시간"이라고 밝힌다.');
   return lines.join('\n');
 }
+
+// A US report session in Korean time, so an answer says when a Korean reader sees it rather than picking a zone itself.
+const KST_SESSION = Object.freeze({ bmo: '한국 시간 같은 날 밤', amc: '한국 시간 다음 날 아침', dmh: '한국 시간 그날 밤~다음 날 새벽' });
 
 /**
  * Each named company's own dated events within SYMBOL_EVENT_DAYS: registered hearings that name it, its next report in the
@@ -133,7 +137,7 @@ export function symbolEventLines(root, symbols, { nowMs = Date.now(), days = SYM
   for (const sym of [...new Set((Array.isArray(symbols) ? symbols : []).map((item) => String(item || '').toUpperCase()).filter(Boolean))]) {
     const parts = events.filter((event) => (event.subjects || []).includes(sym)).map((event) => `${event.label} — ${event.why}. ${eventCaution(event)}`.trim());
     const next = calendar ? nextEarnings(calendar, sym, { nowMs }) : null;
-    if (next) parts.push(`다음 실적 발표 미국 ${whenText(next)}${Date.parse(`${next.date}T23:59:00Z`) > horizon ? `(${days}일 이후)` : ''}`);
+    if (next) parts.push(`다음 실적 발표 미국 ${whenText(next)}${KST_SESSION[next.hour] ? `(${KST_SESSION[next.hour]})` : ''}${Date.parse(`${next.date}T23:59:00Z`) > horizon ? `(${days}일 이후)` : ''}`);
     const recent = (Array.isArray(briefs?.briefs) ? briefs.briefs : []).filter((brief) => brief?.symbol === sym && brief.headline && stampDay(brief.eventDate) && brief.eventDate >= since)
       .sort((a, b) => b.eventDate.localeCompare(a.eventDate))[0];
     if (recent) parts.push(`최근 실적 브리프(${shortDate(recent.eventDate)} 발표): ${recent.headline}`);

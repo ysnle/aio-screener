@@ -16,6 +16,8 @@ const CANDIDATE = /(?<![A-Za-z0-9_.\-$가-힣])(\$)?([A-Z]{1,5}(?:[.-][A-Z])?|\d
 // A symbol glued to Hangul is a symbol only before a particle ('NVDA는'); 'SK하이닉스', 'LG화학' are names.
 const PARTICLES = new Set(['은', '는', '이', '가', '을', '를', '의', '와', '과', '도', '에', '로', '만', '랑', '에서', '에서는', '으로', '까지', '보다', '처럼', '이랑', '하고', '에게', '이나', '나']);
 const NEAR = 24;
+// Company names that are also everyday words in an answer ("대상 종목", "타겟 가격", "블록 거래") link only by symbol.
+const COMMON_WORD_NAMES = new Set(['대상', '타겟', '블록']);
 
 const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -47,6 +49,7 @@ export function createAnswerLinkResolver(root = globalThis) {
   const pointers = screenPointers();
   const routes = new Map(pointers);
   const entries = () => root?.AIO_TICKER_NAME_REGISTRY?.entries || {};
+  let nameCache = { size: -1, list: [], map: new Map(), pattern: null };
   return {
     // The typed symbol itself when the product knows it (no rewrite to another issuer); a KRX code to its listing.
     symbol(word) {
@@ -73,6 +76,34 @@ export function createAnswerLinkResolver(root = globalThis) {
         return word.length >= 2 && (left.endsWith(word) || right.startsWith(word));
       });
     },
+    // Korean company names to their symbols, longest first: the name registry and the Korean listing table, for symbols
+    // the product knows. Rebuilt when either table grows (both load after the panel can open).
+    names() {
+      const registry = entries();
+      const korean = root?.KR_STOCK_DB || {};
+      const size = Object.keys(registry).length + Object.keys(korean).length;
+      if (nameCache.size === size) return nameCache.list;
+      const known = (id) => typeof root?._aioIsKnownTicker === 'function' && root._aioIsKnownTicker(id);
+      const pairs = new Map();
+      const add = (name, symbol) => {
+        const word = typeof name === 'string' ? name.trim() : '';
+        if (word.length >= 2 && /^[가-힣][가-힣A-Za-z0-9&]*$/.test(word) && !COMMON_WORD_NAMES.has(word) && !pairs.has(word)) pairs.set(word, symbol);
+      };
+      for (const [symbol, entry] of Object.entries(registry)) {
+        if (!known(symbol)) continue;
+        add(entry?.kr, symbol);
+        for (const alias of Array.isArray(entry?.alt) ? entry.alt : []) add(alias, symbol);
+      }
+      for (const [code, row] of Object.entries(korean)) {
+        const listed = typeof root?._aioNormalizeTickerInput === 'function' ? String(root._aioNormalizeTickerInput(code) || '') : '';
+        if (listed.startsWith(code) && known(listed)) add(row?.name, listed);
+      }
+      const list = [...pairs].sort((a, b) => b[0].length - a[0].length);
+      nameCache = { size, list, map: pairs, pattern: list.length ? new RegExp(`(?<![가-힣A-Za-z0-9])(${list.map(([name]) => escapeRegExp(name)).join('|')})(?![A-Za-z0-9])`, 'g') : null };
+      return list;
+    },
+    namePattern() { this.names(); return nameCache.pattern; },
+    nameSymbol(name) { return nameCache.map.get(name) || null; },
     route: (label) => routes.get(label) || null,
     pointers
   };
@@ -102,16 +133,38 @@ function linkSymbols(text, resolver, seen) {
   });
 }
 
+// A company written by its Korean name ("엔비디아", "삼성전자는") opens the same screen its symbol would.
+function linkNames(text, resolver, seen) {
+  const pattern = typeof resolver.namePattern === 'function' ? resolver.namePattern() : null;
+  if (!pattern) return text;
+  return text.replace(pattern, (name, _word, at, source) => {
+    const glued = /^[가-힣]+/.exec(source.slice(at + name.length))?.[0];
+    if (glued && !PARTICLES.has(glued)) return name;
+    const symbol = resolver.nameSymbol(name);
+    if (!symbol || !SYMBOL_SHAPE.test(symbol) || seen.has(`sym:${symbol}`)) return name;
+    seen.add(`sym:${symbol}`);
+    return symbolLink(symbol, name);
+  });
+}
+
+// The 종목 screen shows one company, so its pointer opens the company this paragraph named; without one it stays text
+// (the bare route would open whichever company was looked at last).
 function linkPointers(text, resolver, seen) {
   const pattern = pointerPattern(resolver.pointers || []);
   if (!pattern) return text;
   return text.replace(pattern, (label) => {
     const route = resolver.route(label);
     if (!route || !ROUTE_ID.test(route) || seen.has(`route:${route}`)) return label;
+    const named = route === 'ticker' ? [...seen].find((key) => key.startsWith('sym:'))?.slice(4) : '';
+    if (route === 'ticker' && !named) return label;
     seen.add(`route:${route}`);
-    return `<a class="lch-ent" href="#${route}" title="${escapeAttr(`${label} 화면`)}">${label}</a>`;
+    return `<a class="lch-ent" href="#${route}${named ? `?sym=${encodeURIComponent(named)}` : ''}" title="${escapeAttr(`${label} 화면`)}">${label}</a>`;
   });
 }
+
+const ANCHOR = /(<a [^>]*>[^<]*<\/a>)/;
+// Names, then symbols, then screens: a later pass never reads inside a link an earlier one wrote.
+const PASSES = [linkNames, linkSymbols, linkPointers];
 
 /**
  * Tokens → HTML with the named tickers and screens linked. A token is { text } (escaped text, eligible) or
@@ -123,10 +176,9 @@ export function linkify(tokens, resolver, seen = new Set()) {
   for (const token of Array.isArray(tokens) ? tokens : []) {
     const text = String(token?.text ?? '');
     if (token?.skip || !resolver) { out += text; continue; }
-    // A bare address stays as written. Screen names go first: a link inserted there is markup the symbol pass must not
-    // read inside.
+    // A bare address stays as written.
     out += text.split(/((?:https?:\/\/|www\.)[^\s<]+)/i).map((piece, n) => (n % 2 ? piece
-      : linkPointers(piece, resolver, seen).split(/(<a [^>]*>[^<]*<\/a>)/).map((part, i) => (i % 2 ? part : linkSymbols(part, resolver, seen))).join(''))).join('');
+      : PASSES.reduce((html, pass) => html.split(ANCHOR).map((part, i) => (i % 2 ? part : pass(part, resolver, seen))).join(''), piece))).join('');
   }
   return out;
 }

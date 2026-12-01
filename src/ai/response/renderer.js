@@ -27,7 +27,20 @@ const valueText = (value, unit) => {
   return `${value}${word}`;
 };
 // A label that already writes its value ("PER 약 15.1배") does not print it a second time.
-const writesValue = (text, value) => new RegExp(`(?<![\\d.])${String(Math.abs(value)).replace('.', '\\.')}(?!\\d)`).test(String(text || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1'));
+// The comparison is by number, not by spelling: "202.50" writes 202.5 and "38%" writes 38.0. `unitWord` narrows the
+// match to a figure written with that unit ("38%", "$38"), which is what makes a one- or two-digit value the same figure.
+const WRITTEN_NUMBER = /(\$)?(?<![\d.])(\d+(?:\.\d+)?)(?!\d)(\s?(?:%p|%|배|달러|원|(?<![A-Za-z])bp(?![A-Za-z])))?/g;
+const writesValue = (text, value, unitWord = null) => {
+  const target = Math.abs(value);
+  for (const [, dollar, digits, suffix] of String(text || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').matchAll(WRITTEN_NUMBER)) {
+    if (Number(digits) !== target) continue;
+    if (unitWord === null) return true;
+    const written = String(suffix || '').trim();
+    if (unitWord && (written === unitWord || (unitWord === '달러' && dollar))) return true;
+  }
+  return false;
+};
+const unitWordOf = (unit) => { const key = String(unit || '').trim(); return key === 'USD' ? '달러' : key === 'KRW' ? '원' : UNIT_TEXT[key] || ''; };
 
 function safeUrl(value) {
   try {
@@ -54,9 +67,12 @@ export function renderAnswerPlan(plan, { format = 'text' } = {}) {
   // Each figure is said once: a value the prose already writes is not listed again (2026-12-01 live: seven figures listed,
   // then repeated two or three times in the body). A text claim whose sentence is in the prose is not listed either.
   const prose = [plan.summary, ...(Array.isArray(plan.sections) ? plan.sections.map((section) => (typeof section === 'string' ? section : section?.body)) : [])].map(line).join('\n');
-  // A one- or two-digit value ("3") is too common in prose to count as the same figure.
+  // A one- or two-digit value ("3") is too common in prose to count as the same figure unless it is written with the
+  // claim's unit ("38%").
   const distinctive = (value) => String(Math.abs(value)).replace('.', '').length >= 3;
-  const inProse = (claim) => (checked(claim) ? distinctive(claim.value) && writesValue(prose, claim.value) : !!line(claim.text) && prose.includes(line(claim.text)));
+  const inProse = (claim) => (checked(claim)
+    ? (distinctive(claim.value) ? writesValue(prose, claim.value) : !!unitWordOf(claim.unit) && writesValue(prose, claim.value, unitWordOf(claim.unit)))
+    : !!line(claim.text) && prose.includes(line(claim.text)));
   const shown = claims.filter((claim) => claim.status !== 'blocked' && !inProse(claim));
   const claimLines = shown.filter(checked).map(claimLine);
   const textLines = shown.filter((claim) => !checked(claim)).map(claimLine);

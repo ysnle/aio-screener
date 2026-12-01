@@ -231,7 +231,7 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
     .catch(() => ({ listed: false, directoryAvailable: false }));
   let onDemandReader = null;
   const onDemandReady = () => (onDemandReader ? Promise.resolve(onDemandReader) : import('../data/on-demand-symbol.js').then((module) => (onDemandReader ||= module.createOnDemandSymbolReader({
-    fetchChart: (id) => (typeof window._fetchYahooChartData === 'function' ? window._fetchYahooChartData(id, '1y', '1d') : null),
+    fetchChart: (id) => (typeof window._fetchYahooChartData === 'function' ? window._fetchYahooChartData(id, '2y', '1d', { events: 'split,div' }) : null),
     fetchJson: (url) => (typeof window.fetchViaProxy === 'function' ? window.fetchViaProxy(url, { parseJson: true, timeout: 12000 }) : null),
     isListed: checkListed,
     isKnown: (id) => window._aioIsKnownTicker?.(id) === true,
