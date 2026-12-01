@@ -188,7 +188,7 @@ await check('v60.42 a tool turn is sent the short prompt: the named stocks\' row
   }
   assert.ok(chat.includes("    if (typeof _aioDomainContextForQuestion === 'function') {") && lean.prompt.includes('기회비용') && lean.prompt.includes('시나리오'), 'v60.42 the scenario and decision-frame reading stays on a tool turn');
   const { chatToolKit } = await import('../src/ai/tools/loop.js');
-  assert.deepEqual(chatToolKit({}).usedEvidence([{ name: 'technicals', ok: true }, { name: 'news', ok: false }, { name: 'consensus', ok: true }]), { ticker: true, fundamentals: false, technical: true, news: false }, 'v60.42 the evidence badges follow the tool calls that succeeded');
+  assert.deepEqual(chatToolKit({}).usedEvidence([{ name: 'technicals', ok: true }, { name: 'news', ok: false }, { name: 'consensus', ok: true }]), { ticker: true, fundamentals: false, technical: true, news: false, screener: false, flow: false, macro: false, record: false, reference: false }, 'v60.42 the evidence badges follow the tool calls that succeeded');
   assert.ok(send.includes('var _uniTools = window.AIO && window.AIO.chatTools ? window.AIO.chatTools : null;') && !/chatTools\.offer\b/.test(chat), 'v60.42 the tools travel with every turn, in every answer mode');
 });
 

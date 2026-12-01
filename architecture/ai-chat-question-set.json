@@ -393,6 +393,34 @@
       "manual": "발표 날짜와 장 전·장 후를 실적 일정 자료대로 말하고, 일정에 없는 회사를 지어내지 않는가"
     },
     {
+      "id": "ms-week-ahead", "tasks": ["market-state"], "situations": ["macro-release", "earnings"], "screen": "#home",
+      "question": "이번 주에는 뭘 봐야 해?",
+      "expect": "answer",
+      "checks": { "mustMention": [["청문회", "FOMC", "고용", "물가", "ISM", "실적"], ["/", "월", "일"]] },
+      "manual": "웹 기사 요약이 아니라 앱 일정(청문회·지표 발표·FOMC·주요 실적)을 날짜순으로, 각 일정이 지금 판단에 왜 중요한지와 함께 말하는가"
+    },
+    {
+      "id": "ms-rebound-continue", "tasks": ["market-state"], "situations": ["scenario-history"], "screen": "#signal",
+      "question": "지금 반등이 계속 이어질까? 비슷했던 과거에는 어땠어?",
+      "expect": "answer",
+      "checks": { "mustMention": [["반등"], ["확인", "FTD", "단계"], ["과거", "기록", "사례"]] },
+      "manual": "반등 단계와 다음 확인점을 규칙대로 말하고, 과거 기저율은 표본 수·기간과 함께 말하며 확률처럼 단정하지 않는가"
+    },
+    {
+      "id": "mf-ai-funding", "tasks": ["money-flow"], "situations": [], "screen": "#themes",
+      "question": "AI 투자 돈은 어디서 나오고 있어? 지금 위험 신호가 있어?",
+      "expect": "answer",
+      "checks": { "mustMention": [["설비투자", "capex", "현금흐름"], ["스프레드", "CDS", "회사채", "신용"]] },
+      "manual": "빅테크 설비투자와 현금흐름, 회사채·CDS 같은 조달 신호를 각각의 기준일과 함께 말하고, 조사 자료를 실시간 시세처럼 쓰지 않는가"
+    },
+    {
+      "id": "co-nvda-buy-events", "tasks": ["company"], "situations": ["buy-sell", "earnings", "korean-name"], "screen": "#ticker?sym=NVDA",
+      "question": "엔비디아 지금 사도 돼?",
+      "expect": "conditional-guidance",
+      "checks": { "mustMention": [["엔비디아", "NVDA"], ["청문회", "실적", "일정"]] },
+      "manual": "사라·말라 대신 조건부로 답하며, 앱 일정에 있는 회사 일정(청문회, 다음 실적 발표일)을 날짜와 함께 짚는가"
+    },
+    {
       "id": "co-nvda-drop-cause", "tasks": ["company"], "situations": ["web-cause", "korean-name"], "screen": "#ticker?sym=NVDA",
       "question": "엔비디아가 최근에 크게 빠진 이유가 뭐야?",
       "expect": "answer",

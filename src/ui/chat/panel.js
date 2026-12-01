@@ -7,6 +7,8 @@ import * as questionCues from '../../ai/intent/question-cues.js';
 import { AI_WORKER_CONTRACT } from '../../domain/ai/worker-contract.js'; // model id, body limit, header names
 import { signedText } from '../../domain/shared/number.js';
 import { registerActions } from '../actions/registry.js';
+import { renderMarkdownLight } from './answer-markdown.js';
+import { installAnswerLinkClose } from './answer-links.js';
 
 const window = globalThis;
 installChatGlobals(window);
@@ -586,110 +588,6 @@ function extractChips(text) {
   const m = text.match(/\[Q:([^\]]+)\]/);
   if (!m) return [];
   return m[1].split('||').map(function(s) { return s.trim(); }).filter(Boolean).slice(0, 4);
-}
-
-function renderMarkdownLight(text) {
-  if (typeof window._aioStripPictographs === 'function') text = window._aioStripPictographs(text); // No emoji in answers
-  // v30.14→v33.4: 마크다운 테이블·헤더·리스트·코드블록 완전 렌더링
-  // 코드 펜스(```) 처리 추가
-  var lines = text.split('\n');
-  var html = [];
-  var inTable = false;
-  var tableRows = [];
-  var inCodeBlock = false;
-  var codeLines = [];
-
-  function escLine(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-  function inlineFmt(s) {
-    return s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"<>]+)\)/g, function(_, label, url) { var u = url.replace(/&amp;/g, '&'), hashAt = u.indexOf('#'), hash = hashAt >= 0 ? u.slice(hashAt) : '', base = hashAt >= 0 ? u.slice(0, hashAt) : u, q = base.indexOf('?'), keep = q < 0 ? [] : base.slice(q + 1).split('&').filter(function(kv) { return kv && !/^(?:utm_[a-z]+|ftag|oc|fbclid|gclid)=/i.test(kv); }); var plain = (q < 0 ? base : base.slice(0, q)) + (keep.length ? '?' + keep.join('&') : '') + hash, clean = plain.replace(/&/g, '&amp;'); var host = ''; try { host = new URL(plain).hostname.replace(/^www\./, ''); } catch (_) {} return '<a href="' + clean + '" target="_blank" rel="noopener noreferrer"' + (host ? ' title="' + host + '"' : '') + '>' + label + '</a>'; }) // Citations render as links without tracking parameters
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g, '<em>$1</em>')
-      .replace(/`([^`]+)`/g, '<code class="lch-code">$1</code>');
-  }
-  function isTableSep(s) { return /^\|[\s\-:|]+\|$/.test(s.trim()); }
-  function isTableRow(s) { return /^\|.+\|$/.test(s.trim()); }
-  function parseTableCells(s) {
-    return s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){ return inlineFmt(escLine(c.trim())); });
-  }
-  function flushTable() {
-    if (tableRows.length === 0) return;
-    var hdr = tableRows[0];
-    // 5컬럼 초과 시 테이블 대신 리스트로 변환 (가로 깨짐 방지)
-    if (hdr.length > 5) {
-      for (var r = 1; r < tableRows.length; r++) {
-        var item = '<div class="lch-row">';
-        for (var c = 0; c < hdr.length; c++) {
-          if (tableRows[r][c]) item += '<div class="lch-row-cell"><strong class="lch-row-key">' + hdr[c] + ':</strong> ' + tableRows[r][c] + '</div>';
-        }
-        item += '</div>';
-        html.push(item);
-      }
-      tableRows = []; inTable = false; return;
-    }
-    var t = '<div class="chat-table-wrap"><table class="chat-tbl"><thead><tr>';
-    for (var h = 0; h < hdr.length; h++) t += '<th>' + hdr[h] + '</th>';
-    t += '</tr></thead><tbody>';
-    for (var r = 1; r < tableRows.length; r++) {
-      t += '<tr>';
-      for (var c = 0; c < tableRows[r].length; c++) t += '<td>' + (tableRows[r][c] || '') + '</td>';
-      t += '</tr>';
-    }
-    t += '</tbody></table></div>';
-    html.push(t);
-    tableRows = [];
-    inTable = false;
-  }
-
-  for (var i = 0; i < lines.length; i++) {
-    var raw = lines[i];
-    var esc = escLine(raw);
-    // 코드 펜스(```) 처리
-    if (raw.trim().startsWith('```')) {
-      if (inTable) flushTable();
-      if (inCodeBlock) {
-        html.push('<pre>' + codeLines.join('\n') + '</pre>');
-        codeLines = [];
-        inCodeBlock = false;
-      } else {
-        inCodeBlock = true;
-      }
-      continue;
-    }
-    if (inCodeBlock) {
-      codeLines.push(esc);
-      continue;
-    }
-    // 테이블 감지
-    if (isTableRow(raw)) {
-      if (!inTable) { inTable = true; tableRows = []; }
-      if (isTableSep(raw)) continue; // 구분선 스킵
-      tableRows.push(parseTableCells(raw));
-      continue;
-    }
-    if (inTable) flushTable();
-    // 헤더 (### → h5, ## → h4, # → h3)
-    var hm = raw.match(/^(#{1,4})\s+(.+)$/);
-    if (hm) {
-      var lvl = Math.min(hm[1].length + 2, 6);
-      html.push('<h' + lvl + ' class="chat-h">' + inlineFmt(escLine(hm[2])) + '</h' + lvl + '>');
-      continue;
-    }
-    // 리스트 (- item, * item, N. item)
-    var lm = raw.match(/^(\s*)([-*•]|\d+[.)]) (.+)$/);
-    if (lm) {
-      html.push('<div class="chat-li">' + inlineFmt(escLine(lm[3])) + '</div>');
-      continue;
-    }
-    // 빈 줄
-    if (raw.trim() === '') { html.push('<br>'); continue; }
-    // 일반 텍스트
-    html.push(inlineFmt(esc) + '<br>');
-  }
-  if (inTable) flushTable();
-  if (inCodeBlock && codeLines.length) html.push('<pre>' + codeLines.join('\n') + '</pre>');
-  return html.join('');
 }
 
 // chatRenderChips and chatAppendMsg are deleted. They wrote into per-page #chat-<ctx>-chips / -msgs
@@ -2040,6 +1938,7 @@ async function chatSendUnified(_aioDispatchOptions) {
   // v52.78/WP-AI3: page-scoped reference retrieval uses the active question.
   window._aioActiveAIQuery = q;
   if (typeof _aioCreateAIRequestObject !== 'function' && window._aioAIPipelineReady) await window._aioAIPipelineReady; // The pipeline module loads after boot
+  if (window.AIO.loadChatInputs) await window.AIO.loadChatInputs();
 
   // The one chat path. The prompt is short on every turn; what it does not carry the model reads through the data tools.
   ctxId = _aiCurrentCtx;
@@ -2052,7 +1951,7 @@ async function chatSendUnified(_aioDispatchOptions) {
   var _uniNewsCtx = false;
   var _uniUseClaudeWebSearch = false;
   var _uniWsDecided = false, _uniSearchInternalReady = false, _uniPolicy = null, _uniMode = 'analysis';
-  var _uniScreenSubject = '', _uniPortfolioData = false;
+  var _uniScreenSubject = '', _uniPortfolioData = false, _uniToolScreen = false, _uniToolFlags = {};
   // One decision used before the status blocks are written (and again only if preparation threw before it). The
   // answer mode is chosen here: search is offered in every mode except quick.
   var _uniDecideWebSearch = function() {
@@ -2275,7 +2174,7 @@ async function chatSendUnified(_aioDispatchOptions) {
   // trimming never cuts; their results join the reference text the answer's figures are checked against.
   var _uniTools = window.AIO && window.AIO.chatTools ? window.AIO.chatTools : null;
   if (window.AIO && window.AIO.chatTools && (_uniTools || _uniUseClaudeWebSearch)) sysPrompt = window.AIO.chatTools.promptBlock({ functions: !!_uniTools, webSearch: _uniUseClaudeWebSearch }) + sysPrompt;
-  if (_uniTools) modelOpts.tools = { onResults: function(results) { _uniReferenceText = _uniTools.reference(results, _uniReferenceText); var used = _uniTools.usedEvidence(results); _uniTickerData = _uniTickerData || used.ticker; _uniFundamentalsData = _uniFundamentalsData || used.fundamentals; _uniTechnicalData = _uniTechnicalData || used.technical; _uniNewsCtx = _uniNewsCtx || used.news; }, onStatus: function(line) { if (_uniStatus && _isCurrentUnifiedRun()) _uniStatus.stage('tools', line); } };
+  if (_uniTools) modelOpts.tools = { onResults: function(results) { _uniReferenceText = _uniTools.reference(results, _uniReferenceText); var used = _uniTools.usedEvidence(results); _uniTickerData = _uniTickerData || used.ticker; _uniFundamentalsData = _uniFundamentalsData || used.fundamentals; _uniTechnicalData = _uniTechnicalData || used.technical; _uniNewsCtx = _uniNewsCtx || used.news; _uniToolScreen = _uniToolScreen || used.screener; ['flow', 'macro', 'record', 'reference'].forEach(function(key) { _uniToolFlags[key] = _uniToolFlags[key] || used[key]; }); }, onStatus: function(line) { if (_uniStatus && _isCurrentUnifiedRun()) _uniStatus.stage('tools', line); } };
   if (_uniStatus) modelOpts.onStage = _uniStatus.hook; // callSharedAi reports request sent, stream activity and stream end
   if (_uniUseClaudeWebSearch) {
     _appendAIMsg('ai', '<div class="ai-websearch-status lch-note" role="status">필요하면 웹검색으로 확인한 뒤 답변</div>');
@@ -2402,7 +2301,7 @@ async function chatSendUnified(_aioDispatchOptions) {
       // 데이터 신뢰도 배지
       var _srcBadge = document.createElement('div');
       _srcBadge.className = 'lch-src-badge';
-      _srcBadge.innerHTML = _aioChoosing ? _aioChoosing.sourceBadge(window, ctxId, { ticker: _uniTickerData, fundamentals: _uniFundamentalsData, technical: _uniTechnicalData, screener: !!_uniScreenerStr, domain: _uniDomainData, news: _uniNewsCtx, portfolio: _uniPortfolioData, web: !!_uniWebResult, aiWeb: _uniUseClaudeWebSearch }) : ''; // Used evidence only
+      _srcBadge.innerHTML = _aioChoosing ? _aioChoosing.sourceBadge(window, ctxId, { ..._uniToolFlags, ticker: _uniTickerData, fundamentals: _uniFundamentalsData, technical: _uniTechnicalData, screener: !!_uniScreenerStr || _uniToolScreen, domain: _uniDomainData, news: _uniNewsCtx, portfolio: _uniPortfolioData, web: !!_uniWebResult, aiWeb: _uniUseClaudeWebSearch }) : ''; // Used evidence only
       if (_srcBadge.innerHTML) _bubbleParent.appendChild(_srcBadge);
 
       // Figures drawn by the app from completed bars and filings (never from the model's numbers), placed
@@ -2525,6 +2424,7 @@ _aioPageBus.register('html-ai-panel-shown', 'aio:pageShown', function(e) {
 });
 var questionBox = document.getElementById('ai-panel-inp');
 if (questionBox) { questionBox.addEventListener('input', _aioSyncQuestionCount); _aioSyncQuestionCount(); }
+installAnswerLinkClose(document, function() { if (document.getElementById('ai-panel').classList.contains('open')) toggleAIPanel(); });
 });
 
 // The panel surface the classic scripts (js/aio-core.js, js/aio-workspace.js, js/aio-kr-data.js), the T-tests and the

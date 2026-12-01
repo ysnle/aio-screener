@@ -118,6 +118,7 @@ export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RUL
   const above = levels.filter((level) => level.side === 'above').sort(byDistance).slice(0, rules.maxPerSide);
   const below = levels.filter((level) => level.side === 'below').sort(byDistance).slice(0, rules.maxPerSide);
   const swingLowBelow = [...lows].reverse().map((i) => bars[i]).find((bar) => bar.low < close) || null;
+  const swingHighAbove = [...highs].reverse().map((i) => bars[i]).find((bar) => bar.high > close) || null;
   const baseLow = vcp.contractions.length ? Math.min(...vcp.contractions.map((row) => row.low)) : null;
   const baseDepth = vcp.valid && finite(vcp.baseHigh) && baseLow ? vcp.baseHigh - baseLow : null;
   return {
@@ -130,6 +131,7 @@ export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RUL
     above,
     below,
     swingLowBelow: swingLowBelow ? { price: swingLowBelow.low, time: swingLowBelow.time } : null,
+    swingHighAbove: swingHighAbove ? { price: swingHighAbove.high, time: swingHighAbove.time } : null,
     contractionLow,
     pivot,
     base: baseDepth ? { high: vcp.baseHigh, low: baseLow, depth: baseDepth, depthPct: baseDepth / vcp.baseHigh * 100 } : null,

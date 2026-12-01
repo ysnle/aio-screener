@@ -51,7 +51,13 @@ export function renderAnswerPlan(plan, { format = 'text' } = {}) {
     const value = !checked(claim) || writesValue(claim.text, claim.value) ? '' : `: ${valueText(claim.value, claim.unit)}`;
     return `- ${line(claim.text)}${value}${traceText(claim)}`;
   };
-  const shown = claims.filter((claim) => claim.status !== 'blocked');
+  // Each figure is said once: a value the prose already writes is not listed again (2026-12-01 live: seven figures listed,
+  // then repeated two or three times in the body). A text claim whose sentence is in the prose is not listed either.
+  const prose = [plan.summary, ...(Array.isArray(plan.sections) ? plan.sections.map((section) => (typeof section === 'string' ? section : section?.body)) : [])].map(line).join('\n');
+  // A one- or two-digit value ("3") is too common in prose to count as the same figure.
+  const distinctive = (value) => String(Math.abs(value)).replace('.', '').length >= 3;
+  const inProse = (claim) => (checked(claim) ? distinctive(claim.value) && writesValue(prose, claim.value) : !!line(claim.text) && prose.includes(line(claim.text)));
+  const shown = claims.filter((claim) => claim.status !== 'blocked' && !inProse(claim));
   const claimLines = shown.filter(checked).map(claimLine);
   const textLines = shown.filter((claim) => !checked(claim)).map(claimLine);
   if (claimLines.length) parts.push(`**확인된 수치**\n${claimLines.join('\n')}`);

@@ -26,7 +26,9 @@ import { showConsentChoices } from '../ui/components/chat-consent-choices.js';
 import { companyMatcher } from '../domain/briefing/news-picks.js';
 import { decideQuoteBasis, quoteBasisLine } from '../ai/time/quote-basis.js'; // close vs intraday price basis
 import { composeLeanPrompt } from '../ai/prompt/lean-prompt.js'; // the system prompt of a turn that offers the tools
-import { buildMarketOpening, openingFactLines } from '../domain/market/story/market-story.js';
+import { buildMarketOpening } from '../domain/market/story/market-story.js';
+import { openingContextBlock } from '../ai/context/opening-context.js';
+import { loadWeekInputs, symbolEventLines } from '../ai/context/week-schedule.js';
 import { EVENT_BRIEFS, INDEX_LONGRUN, MARKET_DAY } from '../data/artifact-registry.js';
 import { afterHoursRegularMoves, latestMarketInterpretation } from '../data/selectors/interpretation.js';
 import { krInvestorFlowView } from '../data/kr-investor-flows.js';
@@ -42,9 +44,16 @@ function marketOpeningContext(root) {
     // The same inputs the face reads (src/ui/components/market-story.js readMarketOpening): the after-close reporters'
     // regular-session moves and the KOSPI investor flows included, so the chat does not see the after-hours move alone.
     const afterHours = root._aioAfterHours || null;
-    const lines = openingFactLines(buildMarketOpening({ history: root._aioHistory || [], macroHistory: root._aioMacroHistory || null, longrun: root[INDEX_LONGRUN.key] || null,
+    return openingContextBlock(buildMarketOpening({ history: root._aioHistory || [], macroHistory: root._aioMacroHistory || null, longrun: root[INDEX_LONGRUN.key] || null,
       day: root[MARKET_DAY.key] || null, briefs: root[EVENT_BRIEFS.key] || null, afterHours, regularMoves: afterHoursRegularMoves(root, afterHours), flows: krInvestorFlowView(root), regime: shared?.regime || null, events: shared?.events || [], earnings: shared?.indexEarnings || null }));
-    return lines.length ? `시장 이야기 (화면 머리말과 같은 사실 — 진단 상태어는 바꾸지 말 것):\n${lines.map((line) => `- ${line}`).join('\n')}` : '';
+  } catch (_) { return ''; }
+}
+
+/** The named companies' own dated events (week-schedule.js), beside the rows that already carry those symbols. */
+function tickerEventContext(root, tickers, now) {
+  try {
+    const lines = symbolEventLines(root, tickers, { nowMs: now });
+    return lines.length ? `질문 종목의 다가오는 일정:\n${lines.join('\n')}` : '';
   } catch (_) { return ''; }
 }
 
@@ -70,7 +79,13 @@ export function installChatGlobals(root = globalThis) {
     showHoldingsConsentChoices: () => showConsentChoices(root.document, PERSONAL_CONSENT_CARD, '_aioHoldingsConsentAnswer') });
   // The opening read the 오늘 and 시장 상태 faces lead with, and the day's investigation 오늘 shows, join the screen basis,
   // so the chat tells the same story.
-  root.AIO.composeLeanPrompt = (turn) => composeLeanPrompt({ ...turn, root, screenBasis: [turn?.screenBasis, marketOpeningContext(root), investigationContext(root)].filter(Boolean).join('\n') });
+  // A named company's hearings, next report and last report brief join too. Their artifacts load when a question is
+  // sent, not with the chat module: the module loads after boot on every screen, and three fetches there cost each
+  // visit and hid the 포트폴리오 screen's own market-day request. A slow load never holds the answer past 2.5 s.
+  let weekInputs = null;
+  root.AIO.loadChatInputs = () => Promise.race([weekInputs ||= loadWeekInputs(root).catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
+  root.AIO.composeLeanPrompt = (turn) => composeLeanPrompt({ ...turn, root, screenBasis: [turn?.screenBasis, marketOpeningContext(root), investigationContext(root),
+    tickerEventContext(root, turn?.tickers, turn?.now ?? Date.now())].filter(Boolean).join('\n') });
   root.AIO.chatTools = chatToolKit(root); // the data tools the model may call (src/ai/tools/), run by callSharedAi
   root.AIO.promptWithoutWebSearch = (prompt) => toolsPromptWithoutSearch(promptWithoutWebSearch(prompt)); // a retry runs without search
   // The waiting line of a running answer; its question is kept in this tab's sessionStorage until the answer arrives, so

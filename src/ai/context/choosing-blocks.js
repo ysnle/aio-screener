@@ -8,6 +8,7 @@ import { consensusView, peMultipleText } from '../../domain/fundamental/consensu
 import { consensusRowFor } from '../../data/consensus-estimates.js';
 import { screenRowFor } from './stock-trend-line.js';
 import { stampDay } from '../../domain/shared/session-date.js';
+import { stockLensReading } from '../../data/selectors/stock-lens.js';
 
 export function questionBlocks({ ctxId = '', text = '', root = {}, subjects = [] } = {}) {
   const out = [];
@@ -31,9 +32,10 @@ export function questionBlocks({ ctxId = '', text = '', root = {}, subjects = []
   const lensSymbol = subjects[0] || '';
   // A chart question ("셋업 상태 어때?") is not a company-analysis question unless it names a company lens word.
   const lensAsked = LENS_WORDS.test(text) && ((!SETUP_WORDS.test(text) && !LEVEL_WORDS.test(text)) || LENS_STRONG.test(text));
-  if (lensSymbol && lensAsked && typeof root._aioStockLensFor === 'function') {
+  // Without the 종목 screen's global the same reader runs here (src/data/selectors/stock-lens.js), on what the root holds.
+  if (lensSymbol && lensAsked) {
     let lens = null;
-    try { lens = root._aioStockLensFor(lensSymbol); } catch (_) { lens = null; }
+    try { lens = typeof root._aioStockLensFor === 'function' ? root._aioStockLensFor(lensSymbol) : stockLensReading(root, lensSymbol); } catch (_) { lens = null; }
     const block = stockLensBlock(lens);
     if (block) out.push(block);
   }
@@ -92,7 +94,7 @@ export function valuationContext(root, symbol) {
 const SETUP_WORDS = /셋업|돌파|패턴|베이스|피벗|수축|vcp|컵|차트\s*(?:상태|어때|읽|해석)|breakout|setup/i;
 const LENS_WORDS = /어때|어떤가|분석|논지|비교|강점|약점|동종|경쟁|밸류|실적|사업|재무|리스크|위험|유리|불리|살\s*만|괜찮|전망|점검/;
 const LENS_STRONG = /논지|비교|강점|약점|동종|경쟁|밸류|실적|사업|재무/;
-const SETUP_COACH_MISSING = '[셋업 점검표] 질문한 종목의 일봉 셋업 점검표가 이 맥락에 없다. 단계·충족 개수를 지어내지 말고 원리만 설명한 뒤 "차트 화면에서 이 종목 일봉을 열면 셋업 점검표를 근거로 답할 수 있습니다"라고 안내한다.';
+const SETUP_COACH_MISSING = '[셋업 점검표] 질문한 종목의 일봉 셋업 점검표가 이 맥락에 없다. technicals 도구로 그 종목을 요청하면 차트 화면과 같은 셋업 점검표가 온다. 도구 결과도 없으면 단계·충족 개수를 지어내지 말고 원리만 설명한 뒤 "차트 화면에서 이 종목 일봉을 열면 셋업 점검표를 근거로 답할 수 있습니다"라고 안내한다.';
 const listText = (items, max = 4) => (Array.isArray(items) ? items.filter(Boolean).slice(0, max).join(' / ') : '');
 
 export function setupCoachContext(coach) {
@@ -150,7 +152,7 @@ export function themeCriteriaBlock(root, themeId) {
 
 const LEVEL_WORDS = /지지|저항|매물대|손절|목표\s*가|목표\s*가격|익절|가격\s*레벨|가격대|stop[-\s]?loss|price\s*target|support|resistance/i; // English as phrases only: 'Target'(TGT) and 'stop' alone are not level questions
 const PRICE_LEVEL_METHOD = '[가격 레벨 답변 방식] 앱은 가격을 고르지 않는다. 위 레벨은 관찰할 가격대 후보이며 지지·저항 보장이 아니다. 손절을 물으면 구조 기준(직전 스윙 저점·수축 저점·지지 후보 아래), 변동성 기준(ATR·ADR 배수만큼 떨어진 곳), 시간 기준(정한 기간 안에 기대한 움직임이 없으면 재검토)의 장단점을 위 값으로 설명한다. 목표를 물으면 다음 저항 후보, 측정 이동폭(베이스 깊이만큼), R 배수(감수한 손실 폭의 배수) 방식의 장단점을 설명한다. 특정 가격을 골라 주거나 "이 가격에서 사라/팔라/손절하라"고 쓰지 않는다. 사용자가 자기 가격을 말했으면 아래 사실로 그 가격이 레벨 대비 어디인지 점검해 준다.';
-const PRICE_LEVEL_MISSING = '[가격 레벨] 질문한 종목의 일봉 레벨 지도가 이 맥락에 없다. 지지·저항·손절·목표 가격을 지어내지 말고, 방법(구조·변동성·시간 기준 손절, 다음 저항·측정 이동폭·R 배수 목표)의 원리만 설명한 뒤 "차트 화면에서 이 종목 일봉을 열면 레벨 지도를 근거로 답할 수 있습니다"라고 안내한다.';
+const PRICE_LEVEL_MISSING = '[가격 레벨] 질문한 종목의 일봉 레벨 지도가 이 맥락에 없다. technicals 도구로 그 종목을 요청하면 차트 화면과 같은 레벨 지도와 이동평균·52주 고저·스윙 가격이 온다. 도구 결과도 없으면 지지·저항·손절·목표 가격을 지어내지 말고, 방법(구조·변동성·시간 기준 손절, 다음 저항·측정 이동폭·R 배수 목표)의 원리만 설명한 뒤 "차트 화면에서 이 종목 일봉을 열면 레벨 지도를 근거로 답할 수 있습니다"라고 안내한다.';
 
 // The level map plus facts about any price the reader typed (where it sits against the map, and their plan's numbers).
 export function priceLevelContext(map, query = '') {
@@ -294,7 +296,7 @@ export function teachForTurn({ ctxId = '', query = '', tickers = [], mode = 'ana
 
 // Only the evidence this answer actually read, plus the screen and the close it was asked on. Unused sources used to be
 // listed in grey on every answer, which read as "checked and empty".
-const BADGES = [['ticker', 'on', '종목 데이터'], ['fundamentals', 'on', '재무'], ['technical', 'cyan', '차트 지표'], ['screener', 'amber', '스크리너'], ['domain', 'on', '화면 데이터'], ['news', 'on', '뉴스'], ['portfolio', 'on', '보유 내역'], ['web', 'purple', '웹검색'], ['aiWeb', 'purple', 'AI 웹검색'], ['deep', 'cyan', '심층']];
+const BADGES = [['ticker', 'on', '종목 데이터'], ['fundamentals', 'on', '재무'], ['technical', 'cyan', '차트 지표'], ['screener', 'amber', '스크리너'], ['domain', 'on', '화면 데이터'], ['news', 'on', '뉴스'], ['flow', 'amber', '섹터·테마 흐름'], ['macro', 'on', '매크로 지표'], ['record', 'cyan', '과거 기록'], ['reference', 'on', '리서치 자료'], ['portfolio', 'on', '보유 내역'], ['web', 'purple', '웹검색'], ['aiWeb', 'purple', 'AI 웹검색'], ['deep', 'cyan', '심층']];
 export function sourceBadge(root, ctxId, flags = {}) {
   let close = null;
   try { close = root._aioChatCloseMarketBasis?.(); } catch (_) { close = null; }

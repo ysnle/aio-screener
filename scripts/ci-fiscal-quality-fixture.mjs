@@ -494,7 +494,7 @@ assert.ok(!host.textContent.includes('AEHR —'), 'P1627 the earlier pending iss
   }
   assert.deepEqual(reverseDcfAssumptions(undefined), { discountRate: rdcf.discountRate, terminalGrowth: rdcf.terminalGrowth }, 'v60.52 no reader values → the reverse DCF defaults');
   assert.deepEqual(reverseDcfAssumptions({ discountRate: 0.12, terminalGrowth: 0.03 }), { discountRate: 0.12, terminalGrowth: 0.03 }, 'v60.52 the reader\'s slider values win over the defaults');
-  for (const file of ['../src/ui/components/stock-lens-cards.js', '../src/ui/components/fundamental-analysis-cards.js']) {
+  for (const file of ['../src/data/selectors/stock-lens.js', '../src/ui/components/fundamental-analysis-cards.js']) {
     assert.ok(/reverseDcfAssumptions\(root\?\._aioReverseDcfAssumptions\)/.test(readFileSync(new URL(file, import.meta.url), 'utf8')), `v60.52 ${file} solves the reverse DCF under reverseDcfAssumptions (one source for default vs reader values)`);
   }
   const bare = lens.buildThesisFrame({});
@@ -522,7 +522,7 @@ assert.ok(!host.textContent.includes('AEHR —'), 'P1627 the earlier pending iss
   walk(srcRoot);
   const readers = files.filter((file) => /_aioSecIssuerSic|_aioSecDebtBasis|_aioSecDebtCurrent/.test(readFileSync(file, 'utf8')))
     .map((file) => relative(srcRoot, file).replace(/\\/g, '/'));
-  assert.deepEqual(readers, ['ui/components/fiscal-read.js'], 'v60.30 only fiscal-read.js reads the issuer SIC and debt-basis maps; components use issuerSic/debtBasisFor');
+  assert.deepEqual(readers, ['data/sec-fiscal-history.js'], 'v60.30 only the fiscal history owner (data/sec-fiscal-history.js since v60.79) reads the issuer SIC and debt-basis maps; components use issuerSic/debtBasisFor');
 }
 
 console.log('[fiscal-quality] PASS P1627: signed zero line, precise same-period annual receipt, strict ROE/gap, amount table, source links, missing quarters, compact peers, pending-issuer race; v58.55 assets/R&D columns, DuPont, R&D, Sloan, reverse DCF, backfill batch, pending state; v58.75 capital columns, margin ladder, net cash, last four quarters, next report date, EPS surprise, theme peers, stock lens/peer facts/situations/thesis frame/watch list/market line. Offline; producer not executed.');

@@ -5,11 +5,11 @@ import { selectPortfolioState } from '../../state/selectors/portfolio.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { derivePortfolioSurface } from '../../domain/portfolio/surface.js';
 import { appUsdKrwClose } from '../../domain/portfolio/cash.js';
-import { derivePortfolioChecks } from '../../domain/portfolio/checks.js';
+import { derivePortfolioChecks, checkLookups, checksHoldText, CHECK_STATE_WORD } from '../../domain/portfolio/checks.js';
 import { HOLDING_BAND_BASIS } from '../../domain/portfolio/concentration-bands.js';
-import { renderPortfolioRead, renderPortfolioLens } from '../components/portfolio-read.js';
+import { renderPortfolioRead, renderPortfolioLens, portfolioReadInput, loadedSp500Weights } from '../components/portfolio-read.js';
 import { renderPortfolioCriteria, renderThesisCheck } from '../components/portfolio-checklist.js';
-import { portfolioRowsForAI, portfolioSectorLabel } from '../../domain/portfolio/portfolio-read.js';
+import { portfolioRowsForAI, portfolioSectorLabel, buildPortfolioRead } from '../../domain/portfolio/portfolio-read.js';
 import { clearKnowledgeArrival, renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { renderTradeJournal, installTradeJournal, readJournal } from '../panels/portfolio-trade-journal.js';
@@ -692,6 +692,9 @@ function render({ root, documentRef, store }) {
   if (root) root._aioPortfolioSectorLabel = portfolioSectorLabel; // R1: one sector vocabulary for the legacy exposure panel
   // #12: the legacy AI workbench sends these rows (ticker·sector·weight·return in the base currency, with the date).
   if (root) root._aioPortfolioAiRows = () => portfolioRowsForAI(root._aioPortfolioSurface, { sectorOf: (symbol) => (Array.isArray(root.SCREENER_DB) ? root.SCREENER_DB : []).find((row) => String(row?.sym || '').toUpperCase() === symbol)?.sector || null });
+  // The chat's holdings facts (src/ai/context/portfolio-check-lines.js) recompute 점검 from this surface and read the
+  // 내 포트폴리오와 시장 read built from this screen's own inputs; the example preview never reaches it.
+  if (root) root._aioPortfolioScreenFacts = () => ({ surface: root._aioPortfolioSurface || null, sp500: loadedSp500Weights(), read: buildPortfolioRead(portfolioReadInput({ root, surface: root._aioPortfolioSurface || null })) });
   renderPortfolioSurface(documentRef, page, surface);
   renderPortfolioHero(documentRef, surface);
   renderPortfolioStatus(documentRef, state, surface, { pricesLoading: screenerRowsState(root) === 'loading' });
@@ -769,25 +772,16 @@ function syncEmptyState(documentRef, root, page, { empty, preview }) {
 }
 
 // 점검 — only rules with a published default carry a verdict; the rest are shares.
-const CHECK_TONE = Object.freeze({ ok: ['양호', 'favorable'], attention: ['주의', 'burden'], info: ['참고', 'neutral'], unknown: ['측정 안 함', 'unknown'] });
+const CHECK_TONE = Object.freeze({ ok: [CHECK_STATE_WORD.ok, 'favorable'], attention: [CHECK_STATE_WORD.attention, 'burden'], info: [CHECK_STATE_WORD.info, 'neutral'], unknown: [CHECK_STATE_WORD.unknown, 'unknown'] });
 function renderPortfolioChecks(documentRef, root, surface) {
   const host = documentRef?.getElementById('pf-checks');
   if (!host) return null;
-  const universe = Array.isArray(root?.SCREENER_DB) ? root.SCREENER_DB : [];
-  const rowOf = (symbol) => universe.find((row) => String(row?.sym || '').toUpperCase() === symbol) || null;
-  const result = derivePortfolioChecks({
-    surface,
-    // Sector ETFs (XLE …) carry index 'ETF' with their real sector; broad ETFs carry sector 'ETF'.
-    // An out-of-universe US listing takes its type from the listing directory / chart instrument type.
-    assetTypeOf: (symbol) => { const row = rowOf(symbol); if (row) return row.index === 'ETF' || row.sector === 'ETF' ? 'ETF' : '개별 주식'; if (/\.(KS|KQ)$/.test(symbol)) return '개별 주식'; const record = root?._aioOnDemandSymbol?.(symbol); return record?.status === 'ready' ? (record.etf ? 'ETF' : '개별 주식') : null; },
-    sectorOf: (symbol) => { const row = rowOf(symbol); return row ? (row.sector === 'ETF' ? '광범위 ETF' : row.sector) : null; }
-  });
+  const result = derivePortfolioChecks({ surface, ...checkLookups(root?.SCREENER_DB, (symbol) => root?._aioOnDemandSymbol?.(symbol)) });
   const el = (tag, text, className) => { const node = documentRef.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
   host.replaceChildren(el('h2', '포트폴리오 점검', 'briefing-h2'));
   host.dataset.aioPortfolioChecksRenderer = 'native';
   // An empty portfolio shows one empty state (the holdings table); a currency hold is still explained.
-  const currencyHold = { 'currency-unconverted': surface?.baseChoiceConverts ? '원화와 달러 종목이 섞여 있고 기준 통화를 고르지 않아 비중을 한 통화로 맞추지 않았습니다. 포트폴리오 설정에서 기준 통화를 고르면 원/달러 종가로 환산합니다.' : '통화가 다른 종목이 섞여 있고 환율이 선언되지 않아, 비중을 한 통화로 맞출 수 없습니다. 포트폴리오 설정에서 기준 통화와 환율을 선언하세요.',
-    'currency-unknown': '시세 통화를 알 수 없는 종목이 있어 비중을 한 통화로 맞출 수 없습니다. 그 종목의 시세 통화를 입력하세요.' }[result.reason];
+  const currencyHold = checksHoldText(result, surface);
   host.hidden = result.status !== 'current' && !currencyHold;
   if (result.status !== 'current') {
     host.append(el('p', currencyHold || '평가액이 있는 포지션을 추가하면 점검이 표시됩니다.', 'briefing-empty'));

@@ -630,7 +630,7 @@ function pipelineContext(nowMs) {
   const second = '수주 잔고와 마진의 연결이 다음 판단의 기준입니다.';
   const truncated = real(`${lead} ${second}\n\n### 공급 병목이 풀리는 시점\n증설이 끝나는 분기부터 마진이 회복되는 경로를 봅`, { request, questionPlan: { currentSensitive: true }, evidence: [], streamPhase: 'complete', completion: { stopReason: 'max_tokens', truncated: true }, record: false });
   check(`v60.41 a body cut at max tokens publishes its complete sentences with the length-limit notice (${JSON.stringify(truncated.text)})`,
-    truncated.blocked === false && truncated.text.includes(lead) && truncated.text.includes(second) && truncated.limitations.includes('model-output-truncated') && /응답 길이 한도/.test(truncated.text));
+    truncated.blocked === false && truncated.text.includes(lead) && truncated.text.includes(second) && truncated.limitations.includes('model-output-truncated') && /답이 길이 한도에서 끊겨/.test(truncated.text));
   check(`v60.41 a body cut at max tokens does not publish the cut sentence (owner 2026-11-17: nothing is published cut) (${JSON.stringify(truncated.text)})`,
     !truncated.text.includes('회복되는 경로를 봅'));
 }
@@ -747,10 +747,10 @@ check('sentiment-does-not-stamp-missing-observation-now', !/raw\[field\.observed
   const staleClaim = { ...vixClaim, value: 15.3, unit: 'unknown', metric: 'vix', entity: '^VIX', source: 'live:yahoo', asOf: staleLiveVix.asOf, evidenceIds: [staleLiveVix.evidenceId] };
   const staleOnly = run([staleClaim]);
   detail('#7/#19 a stale live value is still withheld, and the answer opens with one Korean line (details folded)',
-    !staleOnly.text.includes('15.3') && staleOnly.text.startsWith('※ 최신 수치 확인 안 됨 — 일반 설명만') && (staleOnly.text.match(/※/g) || []).length === 1
+    !staleOnly.text.includes('15.3') && staleOnly.text.startsWith('※ 최신 수치를 확인하지 못해 수치 없이 설명했습니다') && (staleOnly.text.match(/※/g) || []).length === 1
       && !/decision-grade|Web Research|Evidence:/.test(staleOnly.text) && staleOnly.limitationNotes.length >= 2 && staleOnly.limitations.includes('answer-plan-claim-degraded'), JSON.stringify(staleOnly));
   const mixed = run([vixClaim, staleClaim]);
-  detail('#19 a partly confirmed answer says only part was withheld', mixed.text.startsWith('※ 일부 최신 수치 확인 안 됨 — 확인된 값만 표시') && mixed.text.includes('VIX 종가: 15.21'), mixed.text);
+  detail('#19 a partly confirmed answer says only part was withheld', mixed.text.startsWith('※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다') && mixed.text.includes('VIX 종가: 15.21'), mixed.text);
   const disclosure = ctx._aioBuildAIResponseDisclosure({ evidence: bound.evidence, closeBasisDates: bound.closeBasisDates, actionGate: staleOnly.actionGate });
   detail('#19 the folded evidence panel is Korean, names the close date and lists the detailed notes',
     disclosure.status === '종가 기준 근거' && disclosure.asOf === '2026-10-12 종가' && /근거 상태/.test(disclosure.text) && !/Evidence:/.test(disclosure.text) && /출처나 관측 시각을 확인할 수 없는 주장/.test(disclosure.text), JSON.stringify(disclosure));
@@ -1065,11 +1065,14 @@ check('sentiment-does-not-stamp-missing-observation-now', !/raw\[field\.observed
   const policyNow = Date.parse('2026-10-13T03:00:00Z');
   const policyRoot = { AIO: { getFedPolicyRange: () => ({ range: '3.75-4.00%', asOf: '2026-10-13' }), getManualReferenceState: () => ({ held: false }) },
     DATA_SNAPSHOT: { bokRate: 3, bokNext: '2026-10-22', krCpi: 2.1, krExportReference: { exportsYoyPct: 5, publishedAt: '2026-09-01T00:00:00Z' } },
-    AIO_MACRO_CALENDAR: { releases: { 'us-cpi': { name: 'CPI', nextRelease: '2026-10-15' }, 'kr-cpi': { name: '한국 CPI', nextRelease: '2026-11-03' }, 'us-fed-rate': { name: 'FOMC', nextRelease: '2026-10-28' } } } };
+    AIO_MACRO_CALENDAR: { releases: { 'us-cpi': { name: 'CPI', nextRelease: '2026-10-15' }, 'kr-cpi': { name: '한국 CPI', nextRelease: '2026-11-03' }, 'us-fed-rate': { name: 'FOMC', nextRelease: '2026-10-28' }, 'us-fomc': { name: 'FOMC', nextRelease: '2026-10-28' } } } };
   const usLines = buildChatPolicyLines({ root: policyRoot, now: policyNow }).join('\n');
+  // v60.79: the release line is the briefing schedule's rows (Korean time, the owner's label); the FOMC is listed once.
+  check(`v60.79 the chat's release calendar lists the FOMC once and each release at the schedule's Korean time (${usLines})`,
+    /10\/15\(목\) 21:30 미국 소비자물가 \(CPI\)/.test(usLines) && (usLines.match(/FOMC 금리 결정/g) || []).length === 1 && /10\/29\(목\) 03:00 FOMC/.test(usLines));
   const krLines = buildChatPolicyLines({ root: policyRoot, includeKorea: true, now: policyNow }).join('\n');
   check('P1740 macro context reads the policy range, Korean references and the release calendar (expired export flash held)',
-    /연준 목표금리 범위: 3\.75-4\.00%/.test(usLines) && /10-15 CPI/.test(usLines) && !/한국/.test(usLines) && !/FOMC/.test(usLines)
+    /연준 목표금리 범위: 3\.75-4\.00%/.test(usLines) && /소비자물가 \(CPI\)/.test(usLines) && !/한국/.test(usLines)
     && /한국은행 기준금리: 3%/.test(krLines) && /다음 금통위 2026-10-22/.test(krLines) && /확인 기한을 넘겨/.test(krLines) && !/전년 대비 5%/.test(krLines)
     && /buildChatPolicyLines\?\.\(\{ root, includeKorea: ctxId === 'kr-macro' \}\)/.test(read('src/ai/context/chat-macro-lines.js')));
   const { chooseAnswerVisuals } = await import('../src/ui/components/ai-answer-visuals.js');
@@ -1900,10 +1903,29 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     ['unknown tool', await registry.runTool('portfolio', '{}', { root, now: nowMs }), /없는 자료/],
     ['bad JSON', await registry.runTool('trend', '{symbol:', { root, now: nowMs }), /형식/],
     ['array arguments', await registry.runTool('trend', '[]', { root, now: nowMs }), /형식/],
-    ['unknown scenario id', await run('scenario_record', { id: 'moonshot' }), /기록이 없는 id/],
-    ['Korean listing has no SEC filings', await run('fundamentals', { symbol: '005930' }), /미국 상장/]
+    ['unknown scenario id', await run('scenario_record', { id: 'moonshot' }), /기록이 없는 id/]
   ];
   for (const [label, result, reason] of bad) check(`v60.02 ${label} → ok:false with a Korean reason (${result.text})`, result.ok === false && reason.test(result.text) && Array.isArray(result.entities));
+  // v60.79 (live 2026-12-01 "엔비디아 지금 사도 돼?" named no price): technicals and trend print the levels as the chart's own
+  // values, and a KRX listing's fundamentals/consensus say what the app holds and what it does not collect.
+  {
+    const { symbolChartRead } = await import('../src/ai/context/technical-lines.js');
+    const { barsFromYahoo, completedBars } = await import('../src/data/chart-bars.js');
+    const { formatScreenerPrice } = await import('../src/domain/instruments/listing-market.js');
+    const { KR_FUNDAMENTALS_GAP, KR_CONSENSUS_GAP } = await import('../src/ai/context/kr-stock-facts.js');
+    const read = symbolChartRead({ symbol: 'NVDA', bars: completedBars(barsFromYahoo(payload), payload).bars });
+    const usd = (value) => formatScreenerPrice(value, 'USD');
+    const sma50 = read.layers.ma[50].at(-1), sma200 = read.layers.ma[200].at(-1);
+    const single = await run('technicals', { symbols: ['NVDA'] });
+    const wanted = [`50일선 ${usd(sma50)}`, `200일선 ${usd(sma200)}`, `고점 ${usd(read.range.high.price)} (${read.range.high.time})`, `ADR ${read.levels.adrPct.toFixed(2)}%`, `셋업 읽기`, `스크리너 판정`];
+    check('v60.79 technicals prints the 50/200-day lines, the dated 52-week high and the ADR as the chart read computes them, with the setup coach and the screener verdict',
+      single.ok && wanted.every((part) => single.text.includes(part)), wanted.filter((part) => !single.text.includes(part)).join(' | '));
+    check('v60.79 trend carries the level line from the same chart read', good.trend.text.includes(`50일선 ${usd(sma50)}`));
+    const krFundamentals = await run('fundamentals', { symbol: '005930' });
+    const krConsensus = await run('consensus', { symbol: '005930' });
+    check('v60.79 a KRX listing gets a non-refusal naming what is not collected from fundamentals and consensus',
+      krFundamentals.ok && krFundamentals.text.includes(KR_FUNDAMENTALS_GAP) && krConsensus.ok && krConsensus.text.includes(KR_CONSENSUS_GAP), `${krFundamentals.text} / ${krConsensus.text}`);
+  }
   // Review v60.19 B4: a branch record published under another definition stamp answers with that state, not "no record".
   {
     const restampedRoot = fixtureRoot();
@@ -1936,9 +1958,45 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     };
     const band = await registry.runTool('scenario_record', '{"id":"vix"}', { root: vixRoot(35.9), now: nowMs });
     const thin = await registry.runTool('scenario_record', '{"id":"vix"}', { root: vixRoot(45), now: nowMs });
-    check(`v60.46 the VIX record tool reads one sample: 오른 경우 64%(64개 중 41개, 평소 64%) and 빠진 경우 28%(64개 중 18개) (${band.text} / ${thin.text})`,
-      band.ok === true && band.text.includes('오른 경우 64%(겹치지 않는 사례 64개 중 41개, 평소 64%)') && band.text.includes('빠진 경우 28% (겹치지 않는 사례 64개 중 18개, 평소 15%)')
+    // v60.79: the counts are in 번, the unit the answer filter reads as a count (개 was dropped when the model echoed it).
+    check(`v60.46 the VIX record tool reads one sample: 오른 경우 64%(64번 중 41번, 평소 64%) and 빠진 경우 28%(64번 중 18번) (${band.text} / ${thin.text})`,
+      band.ok === true && band.text.includes('오른 경우 64% (겹치지 않는 사례 64번 중 41번, 평소 64%)') && band.text.includes('빠진 경우 28% (겹치지 않는 사례 64번 중 18번, 평소 15%)')
         && !/81%|사례 약/.test(band.text) && thin.ok === true && /사례 7개라 비율·평균으로 말하지 않습니다/.test(thin.text) && !/\d%\(/.test(thin.text));
+  }
+  // v60.79: the macro tool's `week` topic returns the screens' schedule rows — a leader's report with 오늘's why sentence
+  // and its symbol, a release at the briefing schedule's Korean time with that row's why — and scenario_record `rebound`
+  // returns the Composite's rally stage with the stage's counted base rates (sample and period, counts in 회).
+  {
+    const { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } = await import('../src/data/artifact-registry.js');
+    const { leaderAheadItems } = await import('../src/domain/briefing/leader-earnings.js');
+    const { buildBriefingSchedule } = await import('../src/domain/briefing/schedule.js');
+    const { rallyAttemptRead } = await import('../src/domain/market/regime/rally-attempt.js');
+    const { rallyBaseRateFactLines } = await import('../src/domain/market/regime/rally-base-rates.js');
+    const weekday = (from, step) => { let ms = from; do ms += step * DAY; while ([0, 6].includes(new Date(ms).getUTCDay())); return new Date(ms).toISOString().slice(0, 10); };
+    const reportDay = weekday(nowMs + DAY, 1);
+    const cpiDay = weekday(nowMs + 2 * DAY, 1);
+    const calendar = { schemaVersion: 'earnings-calendar.v1', generatedAt: new Date(nowMs).toISOString(), earnings: [], upcoming: { AVGO: `${reportDay}|amc` } };
+    const weekRoot = fixtureRoot({ [EARNINGS_CALENDAR.key]: calendar, [EVENT_BRIEFS.key]: { briefs: [] }, [MARKET_DAY.key]: {}, AIO_MACRO_CALENDAR: { releases: { 'us-cpi': { name: 'CPI', nextRelease: cpiDay } } } });
+    for (const artifact of [EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY]) weekRoot.__aioSharedArtifacts[artifact.key] = { loadedAt: nowMs, failedAt: 0, inFlight: null };
+    const week = await registry.runTool('macro', '{"topic":"week"}', { root: weekRoot, now: nowMs });
+    const leader = leaderAheadItems(calendar, { nowMs }).find((item) => item.symbols.includes('AVGO'));
+    const cpi = buildBriefingSchedule({ releases: weekRoot.AIO_MACRO_CALENDAR.releases, nowMs }).find((row) => row.kind === 'macro');
+    const lineOf = (text, word) => String(text).split('\n').find((line) => line.includes(word)) || '';
+    check(`v60.79 macro week lists the leader's report with 오늘's why and symbol, and the release at the schedule's Korean time with its why (${week.text})`,
+      week.ok === true && !!leader && !!cpi && lineOf(week.text, '[AVGO]').includes(leader.why) && lineOf(week.text, '[AVGO]').includes(leader.when)
+        && lineOf(week.text, cpi.label).includes(cpi.when) && lineOf(week.text, cpi.label).includes(cpi.why) && week.entities.includes('AVGO'));
+    const empty = await registry.runTool('macro', '{"topic":"week"}', { root: fixtureRoot({ [EARNINGS_CALENDAR.key]: { earnings: [] }, AIO_MACRO_CALENDAR: { releases: {} } }), now: nowMs + 400 * DAY });
+    check(`v60.79 macro week with no schedule row fails plainly instead of guessing a date (${empty.text})`, empty.ok === false && /일정을 추정하지 않는다/.test(empty.text));
+    const sessions = [];
+    for (let ms = nowMs - DAY; sessions.length < 12; ms -= DAY) if (![0, 6].includes(new Date(ms).getUTCDay())) sessions.unshift(new Date(ms).toISOString().slice(0, 10));
+    const history = sessions.map((date, i) => ({ date, spx: 6000 + i, nasdaq: 20000 + i * 10, rallyPhase: i < 6 ? 0 : 1, rallyDay: i < 6 ? null : i - 6, followThroughDay: 0 }));
+    const rally = await registry.runTool('scenario_record', '{"id":"rebound"}', { root: fixtureRoot({ _aioHistory: history }), now: nowMs });
+    const read = rallyAttemptRead(history, { through: sessions.at(-1) });
+    const rates = rallyBaseRateFactLines(read);
+    check(`v60.79 scenario_record rebound returns the rally stage and each counted base rate with its sample and period (${rally.text})`,
+      rally.ok === true && read?.phase === 'attempt' && rally.text.includes(read.state) && rates.length > 0 && rates.every((line) => rally.text.includes(line)) && /\d+회 중 \d+회 \(\d{4}~/.test(rally.text));
+    const none = await registry.runTool('scenario_record', '{"id":"rebound"}', { root: fixtureRoot({ _aioHistory: history.map((row) => ({ ...row, rallyPhase: 0, rallyDay: null })) }), now: nowMs });
+    check(`v60.79 scenario_record rebound outside an episode says there is no rebound count (${none.text})`, none.ok === false && /반등 확인 신호 없음/.test(none.text));
   }
   const throwing = fixtureRoot({ _aioScreenBasisEvidence: () => { throw new Error('boom'); }, AIO: { readPublicFundamentals: async () => { throw new Error('offline'); }, formatSecResearchEvidence }, _aioGetCanonicalScreenerRows: () => { throw new Error('boom'); } });
   let threw = false;
@@ -2172,10 +2230,10 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   const reasons = ['current-numeric-claim-unverified', 'market-session-evidence-unavailable', 'research-freshness-unverified'];
   const banner = (search) => pub.summarizeAnswerLimitations(reasons, { figuresShown: false, search });
   check('v60.21 the limitation line owns what happened to searched figures and never says 일반 설명만 beside a cited search',
-    banner({ searchedSentences: 2, removedNumericSentences: 0 }) === '※ 웹검색 출처의 수치 — AIO가 확인한 값 아님, 링크 원문 기준'
-      && banner({ searchedSentences: 1, removedNumericSentences: 1 }) === '※ 웹검색 출처가 붙은 수치만 표시 — AIO가 확인한 값 아님'
-      && banner({ searchedSentences: 0, removedNumericSentences: 2 }) === '※ 출처가 붙지 않은 최신 수치는 뺌 — 아래 참고 링크 원문 확인'
-      && banner(null) === '※ 최신 수치 확인 안 됨 — 일반 설명만');
+    banner({ searchedSentences: 2, removedNumericSentences: 0 }) === '※ 웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다'
+      && banner({ searchedSentences: 1, removedNumericSentences: 1 }) === '※ 웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다 · 출처가 없는 최신 수치는 뺐습니다'
+      && banner({ searchedSentences: 0, removedNumericSentences: 2 }) === '※ 출처가 없는 최신 수치는 뺐습니다'
+      && banner(null) === '※ 최신 수치를 확인하지 못해 수치 없이 설명했습니다');
   // The browser path: the request pipeline hands this request's citations to the publication step and the line.
   const ctx = pipelineContext(nowMs);
   const raw = answerEnvelopeText({ summary, claims: [], sections: [], citations: [], followUps: [] });
@@ -2183,8 +2241,8 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   const run = (citations) => ctx._aioRunAIResponsePipeline(raw, { request, questionPlan: { currentSensitive: true }, currentSensitive: true, evidence: [], record: false, streamPhase: 'complete', stripChips: false, searchCitations: citations });
   const piped = run(searchCitations);
   check('v60.21 the panel answer shows the searched consensus with its sources and one coherent line',
-    piped.text.startsWith('※ 웹검색 출처의 수치 — AIO가 확인한 값 아님, 링크 원문 기준') && piped.text.includes('549억 달러') && piped.text.includes(c1) && !/일반 설명만|\]\(https?:\/\/[^)]*\)\)(?!\))[^\n]*\]\(/.test(piped.text) && (piped.text.match(/※/g) || []).length === 1);
-  check('v60.21 an answer without search keeps today\'s withheld line', run([]).text.startsWith('※ 최신 수치 확인 안 됨 — 일반 설명만'));
+    piped.text.startsWith('※ 웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다') && piped.text.includes('549억 달러') && piped.text.includes(c1) && !/일반 설명만|\]\(https?:\/\/[^)]*\)\)(?!\))[^\n]*\]\(/.test(piped.text) && (piped.text.match(/※/g) || []).length === 1);
+  check('v60.21 an answer without search keeps today\'s withheld line', run([]).text.startsWith('※ 최신 수치를 확인하지 못해 수치 없이 설명했습니다'));
 }
 
 // The filing's web citation cannot establish the trading date of an app trend lookup.
@@ -2249,7 +2307,7 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     run(split, [row('trend', ['AAPL']), row('trend', ['MSFT'], '2026-11-12')]) === run(split, null) && run(split, [row('technicals', ['AAPL', 'MSFT'])]) === run(split, null));
   const banner = (search) => pub.summarizeAnswerLimitations(['current-numeric-claim-unverified'], { figuresShown: false, search });
   check('v60.24 searched figures beside an app date still say they are not AIO\'s',
-    /AIO가 확인한 값 아님/.test(banner({ searchedSentences: 1, removedNumericSentences: 0, toolDates: 1 })) && !/AIO가 확인한 값 아님/.test(banner({ searchedSentences: 0, removedNumericSentences: 0, toolDates: 1 })));
+    /앱이 확인한 값이 아니라/.test(banner({ searchedSentences: 1, removedNumericSentences: 0, toolDates: 1 })) && !/앱이 확인한 값이 아니라/.test(banner({ searchedSentences: 0, removedNumericSentences: 0, toolDates: 1 })));
   // Owner 2026-11-17 ("validation should not block"): a searched figure is kept when its block (paragraph, list item)
   // cites this request's source; a block with no such citation still loses it.
   const u1 = 'https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Sets-Conference-Call/?utm_source=openai';
@@ -2336,9 +2394,9 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   const reasons = ['current-numeric-claim-unverified', 'research-freshness-unverified'];
   const line = (search) => pub.summarizeAnswerLimitations(reasons, { figuresShown: false, search });
   check('v60.28 the notice line names the withheld kind ("배당수익률 문장 1개는 근거 수치가 없어 뺐습니다") and keeps the old line without topics',
-    line({ searchedSentences: 1, removedNumericSentences: 1, withheldTopics: live.filterCounts?.withheldTopics }) === '※ 웹검색 수치는 AIO가 확인한 값 아님 · 배당수익률 문장 1개는 근거 수치가 없어 뺐습니다'
-      && line({ searchedSentences: 1, removedNumericSentences: 1 }) === '※ 웹검색 출처가 붙은 수치만 표시 — AIO가 확인한 값 아님'
-      && /계산값 1개/.test(line({ searchedSentences: 1, removedNumericSentences: 0, derivedSentences: 1 })));
+    line({ searchedSentences: 1, removedNumericSentences: 1, withheldTopics: live.filterCounts?.withheldTopics }) === '※ 웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다 · 배당수익률 문장 1개는 근거 수치가 없어 뺐습니다'
+      && line({ searchedSentences: 1, removedNumericSentences: 1 }) === '※ 웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다 · 출처가 없는 최신 수치는 뺐습니다'
+      && /계산한 값 1개/.test(line({ searchedSentences: 1, removedNumericSentences: 0, derivedSentences: 1 })));
   // The browser path hands the counts to the line (request-pipeline searchSummary).
   {
     const ctx = pipelineContext(nowMs);
@@ -2346,7 +2404,7 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     const request = { requestId: 'fixture-ko-dividend', entrypoint: 'unified-chat', pipelineVersion: 'fixture', validatorVersion: 'fixture', blockPolicyVersion: 'fixture' };
     const piped = ctx._aioRunAIResponsePipeline(raw, { request, questionPlan: { currentSensitive: true }, currentSensitive: true, evidence: [], record: false, streamPhase: 'complete', stripChips: false, searchCitations, referenceText: opts.referenceText, entities: ['KO'] });
     check('v60.28 the panel answer opens with the line naming the withheld yield sentence and the cut one, and publishes no cut sentence',
-      /^※ 웹검색 수치는 AIO가 확인한 값 아님 · 배당수익률 문장 1개는 근거 수치가 없어 뺐습니다 · 잘린 문장 1개 뺌/.test(piped.text) && piped.text.includes(history) && !/연간 배\(/.test(piped.text));
+      /^※ 웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다 · 배당수익률 문장 1개는 근거 수치가 없어 뺐습니다 · 잘린 문장 1개는 뺐습니다/.test(piped.text) && piped.text.includes(history) && !/연간 배\(/.test(piped.text));
   }
   // (4) the 종목 screen context says how its PER is formed and carries the row's dividend fields when present.
   const today = new Date();
@@ -2446,17 +2504,18 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   const label = (out) => ctx._aioBuildAIResponseDisclosure({ actionGate: out.actionGate, closeBasisDates: out.closeBasisDates, releaseBasis: out.releaseBasis, otherPublishedClaims: out.otherPublishedClaims,
     freshness: { after: { quoteRows: [{ truthStatus: 'verified', hasLivePrice: false, source: 'close', asOf: '2026-11-20T21:00:00Z' }] } } });
   const live = run('SPY의 최근 종가는 $689.81, 전일 대비 3.64% 하락했으며, 기준일은 2026년 11월 20일 종가입니다.');
-  check(`v60.46 an app-grounded answer on a research-required question never says 일반 설명만 (${JSON.stringify(live.text.slice(0, 40))})`,
-    live.text.startsWith('※ 표시한 값 외의 최신 수치는 확인 안 됨\n\n') && !live.text.includes('일반 설명만') && live.text.includes('$689.81') && live.limitations.includes('research-evidence-unavailable'));
+  // v60.79: a search gap beside checked figures does not change how the answer reads, so it stays in the fold only.
+  check(`v60.46 an app-grounded answer on a research-required question opens with no header and keeps the gap in the fold (${JSON.stringify(live.text.slice(0, 40))})`,
+    !live.text.startsWith('※') && live.limitationNotes.some((note) => /웹검색 결과를 받지 못해/.test(note)) && live.text.includes('$689.81') && live.limitations.includes('research-evidence-unavailable'));
   const liveLabel = label(live);
   check(`v60.46 its evidence label names the app data and the tools' close day, not 확인 필요 (${liveLabel.status} · ${liveLabel.asOf})`,
     liveLabel.status === '앱 자료 근거' && liveLabel.asOf === '2026-11-20 종가' && /원천: 앱 자료·도구 결과/.test(liveLabel.text));
   const mixed = run('SPY의 최근 종가는 $689.81입니다. 같은 날 거래량은 9,999만 주였습니다.');
   check(`v60.46 some figures withheld beside an app figure: the "확인된 값만 표시" wording (${JSON.stringify(mixed.text.slice(0, 40))})`,
-    mixed.text.startsWith('※ 일부 최신 수치 확인 안 됨 — 확인된 값만 표시') && mixed.text.includes('$689.81') && !mixed.text.includes('9,999') && label(mixed).status === '앱 자료 근거');
+    mixed.text.startsWith('※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다') && mixed.text.includes('$689.81') && !mixed.text.includes('9,999') && label(mixed).status === '앱 자료 근거');
   const none = run('SPY의 최근 종가는 $999.99입니다.');
   check(`v60.46 with every figure withheld the line still says 일반 설명만 and the label stays 확인 필요 (${JSON.stringify(none.text.slice(0, 40))})`,
-    none.text.startsWith('※ 최신 수치 확인 안 됨 — 일반 설명만') && !none.text.includes('999.99') && label(none).status === '확인 필요' && !none.actionGate.appFigures);
+    none.text.startsWith('※ 최신 수치를 확인하지 못해 수치 없이 설명했습니다') && !none.text.includes('999.99') && label(none).status === '확인 필요' && !none.actionGate.appFigures);
 }
 
 // The company_story tool loads the story file the 종목 screen prints and hands the AI the same dated prose: "현재" beside
@@ -2523,6 +2582,50 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
       && JSON.stringify(pub.conditionalForecastFigures('연준이 25bp를 인하하면 다음 달 S&P 500 상승 확률은 83%입니다.')) === '["확률은 83%"]'
       && pub.numericClaimKind('VIX가 20을 넘으면 경계한다.') === 'conditional' && pub.numericClaimKind('VIX가 30 이상이면 반등 가능성은 70%입니다.') === 'forecast');
   check('v60.52 a withheld forecast sentence is named 확률 for the notice line', pub.withheldTopic('연준이 25bp를 인하하면 다음 달 S&P 500 상승 확률은 83%입니다.') === '확률');
+}
+
+// v60.79 (two live answers 2026-12-01): "오늘 시장 왜 올랐어?" opened "질문 전제 확인 안 됨" because the classifier read
+// "올랐" as a premise it could not form (no single stock, no period); "엔비디아 지금 사도 돼?" listed its figures and then
+// repeated them, and left "다만 연간 공시 수치라 …" alone after the figure filter removed the sentence it qualified.
+{
+  const { createQuestionPremise } = await import('../src/ai/orchestrator/premise.js');
+  const { chooseAnswerMode } = await import('../src/ai/response/answer-modes.js');
+  const { asksDecisionCue } = await import('../src/ai/intent/question-cues.js');
+  const { composeLeanPrompt } = await import('../src/ai/prompt/lean-prompt.js');
+  const nowMs = Date.parse('2026-12-01T03:00:00Z');
+  const ctx = pipelineContext(nowMs);
+  const request = { requestId: 'fixture-v6079', entrypoint: 'unified-chat', pipelineVersion: 'fixture', validatorVersion: 'fixture', blockPolicyVersion: 'fixture' };
+  const body = '반도체 수요 기대가 지수를 이끌었습니다. 이번 주에는 고용 발표가 다음 확인 지점입니다.';
+  const run = (premise, raw = body, extra = {}) => ctx._aioRunAIResponsePipeline(raw, { request, questionPlan: { currentSensitive: false, premise }, currentSensitive: false, evidence: [], record: false, streamPhase: 'complete', stripChips: false, ...extra });
+  const q1 = createQuestionPlan({ query: '오늘 시장 왜 올랐어? 이번 주에는 뭘 봐야 해?', route: 'home', root: {}, now: '2026-12-01T03:00:00Z' });
+  const ordinary = run(q1.premise);
+  check(`v60.79 an ordinary "why did the market rise" question gets no premise notice (${JSON.stringify(ordinary.text.slice(0, 40))})`,
+    q1.premise.status === 'UNVERIFIED' && !ordinary.limitations.some((reason) => /^premise-/.test(reason)) && !ordinary.text.startsWith('※'));
+  const period = { start: '2026-11-30T14:30:00Z', end: '2026-11-30T21:00:00Z' };
+  const assertion = { entityId: 'NVDA', metricId: 'price-change-pct', unit: '%', timeframe: 'session', period, direction: 'up' };
+  const row = { ...assertion, value: -2.4, observedAt: period.end, source: 'fixture-exchange', sourceKind: 'exchange', evidenceId: 'fixture:nvda', status: 'verified', allowedUse: 'decision', allowedUseCeiling: 'decision',
+    currentClaim: true, claimUse: 'current-claim', qualityStatus: 'CURRENT', quality: { status: 'CURRENT' }, freshnessStatus: 'fresh', freshnessMs: 86400000, revisionId: 'fixture-rev', rightsId: 'fixture-rights' };
+  const contradicted = run(createQuestionPremise({ assertions: [assertion], evidence: [row], now: new Date(nowMs) }));
+  check(`v60.79 a checkable premise the data contradicts opens with the plain notice (${JSON.stringify(contradicted.text.slice(0, 40))})`,
+    contradicted.text.startsWith('※ 질문과 달리 실제 움직임은 반대 방향이었습니다\n\n') && contradicted.limitations.includes('premise-contradicted'));
+  const unchecked = run(createQuestionPremise({ assertions: [assertion], evidence: [], now: new Date(nowMs) }));
+  check('v60.79 a checkable premise with no matching data stays in the fold, not the header',
+    unchecked.limitations.includes('premise-unverified') && !unchecked.text.startsWith('※') && unchecked.limitationNotes.length === 1);
+  // The orphan through the panel's path: the unsupported revenue sentence goes and takes its qualifier with it.
+  const referenceText = '[종목 행] NVDA 종가 $182.25 (2026-11-28 종가)';
+  const orphanRaw = 'NVDA의 11월 28일 종가는 $182.25입니다.\n\nNVDA의 현재 연간 매출은 1,300억 달러입니다.\n\n다만 연간 공시 수치라 가장 최근 분기 실적과는 구분해야 합니다.\n\n그러나 수요 기대는 여전히 높습니다.';
+  const orphan = run(null, orphanRaw, { questionPlan: { currentSensitive: true }, currentSensitive: true, referenceText, entities: ['NVDA'] });
+  check(`v60.79 a qualifier of a withheld sentence goes with it; a sentence with its own subject or figure stays (${JSON.stringify(orphan.text)})`,
+    !orphan.text.includes('다만 연간') && !orphan.text.includes('1,300억') && orphan.text.includes('$182.25') && orphan.text.includes('그러나 수요 기대는'));
+  // Each figure said once: a checked value the prose writes is not listed again under 확인된 수치.
+  const claim = { type: 'metric', metric: 'price', entity: 'NVDA', value: 182.25, unit: 'USD', asOf: '2026-11-28', source: 'close-basis', evidenceIds: ['e1'], status: 'verified', text: 'NVDA 종가' };
+  const written = renderAnswerPlan(createAnswerPlan({ summary: 'NVDA의 11월 28일 종가는 $182.25입니다.', claims: [claim] }));
+  const unwritten = renderAnswerPlan(createAnswerPlan({ summary: '반도체 수요가 주가를 받치고 있습니다.', claims: [claim] }));
+  check(`v60.79 a value the prose already writes is not listed again (${JSON.stringify(written)})`, (written.match(/182\.25/g) || []).length === 1 && /182\.25/.test(unwritten) && /\*\*확인된 수치\*\*/.test(unwritten));
+  check('v60.79 "엔비디아 지금 사도 돼?" with a named stock is a decision question', asksDecisionCue('엔비디아 지금 사도 돼?') && chooseAnswerMode({ asksDecision: asksDecisionCue('엔비디아 지금 사도 돼?'), hasTicker: true, intent: {} }) === 'decision');
+  const lean = composeLeanPrompt({ root: {}, tickers: [] }).prompt;
+  check('v60.79 the short prompt keeps the decision frame and states answer order, one mention per figure and app data first',
+    lean.includes('판단 틀: 전망·대응·매매 판단은 하나의 예측이 아니라 시나리오로 답한다') && lean.includes('첫 두 문장에서 질문에 답하고') && lean.includes('각 수치는 한 번만 쓰고') && lean.includes('웹검색은 거기 없는 것에만 쓴다') && lean.length < 2400);
 }
 
 if (failures.length) {

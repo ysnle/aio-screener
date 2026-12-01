@@ -17,7 +17,8 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { themeStagesFor } from '../../domain/scenarios/theme-stage.js';
 import { EARNINGS_CALENDAR, SCENARIO_STATE } from '../../data/artifact-registry.js';
 import { holdingListingKey } from '../../domain/portfolio/fx.js';
-import { holdingBand, sectorBand, HOLDING_LINE_PCT, SECTOR_LINE_PCT, EFFECTIVE_N_LINE, HOLDING_REFERENCE_PCT } from '../../domain/portfolio/concentration-bands.js';
+import { portfolioSpread, criterionStateWord } from '../../domain/portfolio/spread.js';
+import { holdingBand, sectorBand, HOLDING_LINE_PCT, SECTOR_LINE_PCT } from '../../domain/portfolio/concentration-bands.js';
 
 const EARNINGS_SOON_DAYS = 14;
 const THESIS_CHECKS = 4; // 추세 · 테마 단계 · 이익 전망 · 실적일
@@ -49,12 +50,7 @@ export function portfolioCriteria({ surface, root, checks = null, rules = {}, se
   // 실질 분산 is read on the book's own concentration: the effective number of holdings after S&P 500 trackers are
   // expanded into their members. An ETF that is not expanded still counts as one line, so a book that falls short only
   // with such a fund in it is left unjudged instead of failed.
-  const look = lens.lookThrough;
-  const effectiveN = look ? look.effectiveN : lens.effectiveN;
-  const expanded = (row) => !!look && look.trackers.includes(String(row.symbol || '').toUpperCase());
-  const etfValue = checks?.breakdowns?.types?.find?.((type) => type.name === 'ETF')?.value ?? rows.filter((row) => row.sector === 'ETF').reduce((sum, row) => sum + Number(row.value), 0);
-  const unexpandedEtf = etfValue - rows.filter(expanded).reduce((sum, row) => sum + Number(row.value), 0) > total * 1e-9;
-  const spread = effectiveN >= EFFECTIVE_N_LINE ? true : unexpandedEtf ? null : false;
+  const spread = portfolioSpread({ surface, sp500: loadedSp500Weights(), checks });
   const bondPct = lens.bonds?.available ? lens.bonds.bondPct : null;
   const cashPct = Number.isFinite(Number(surface?.cashPct)) && surface?.cashPct != null ? Number(surface.cashPct) : null;
   const items = [
@@ -66,8 +62,7 @@ export function portfolioCriteria({ surface, root, checks = null, rules = {}, se
       value: lens.topSector ? `가장 큰 ${lens.topSector.name} ${thresholdText(lens.topSector.pct, [SECTOR_LINE_PCT], { digits: 0, unit: '%' })}(주식 부분 중)` : '미확인',
       basis: `앱 점검선 ${SECTOR_LINE_PCT}% 이하`, ok: lens.topSector ? sectorBand(lens.topSector.pct) !== 'over' : null },
     { id: 'spread', label: '실질 분산', principle: '종목 수가 많아도 비중이 몇 종목에 몰리면 그 몇 종목이 계좌를 움직입니다.',
-      value: `실질 종목 수 ${effectiveN.toFixed(1)}개${look ? `(${look.trackers.join('·')} 속 종목까지 펼침), 상위 10종목 ${look.top10Pct.toFixed(0)}%` : `(보유 ${lens.holdings}종목)`}`,
-      basis: `실질 종목 수 ${EFFECTIVE_N_LINE}개 이상(종목당 ${HOLDING_REFERENCE_PCT}%씩 고르게 든 계좌와 같은 수준)`, ok: spread, held: spread == null ? 'ETF 구성 미확인' : null },
+      value: spread.value, basis: spread.basis, ok: spread.ok, held: spread.held },
     { id: 'cushion', label: '채권 완충', principle: '주식이 내리는 주에 함께 내리지 않는 부분이 있으면 낙폭이 줄어듭니다.',
       value: bondPct == null ? '미확인' : !(bondPct > 0) ? '채권 ETF 없음' : `채권 ETF ${bondPct.toFixed(0)}%${corr?.available ? `, 주식 부분과의 주간 상관 ${corr.r.toFixed(2)}` : ', 상관은 가격 기록이 쌓이면 계산'}`,
       basis: '채권 부분과 주식 부분의 주간 상관이 0보다 작음', ok: corr?.available ? corr.r < 0 : null, held: bondPct != null && !(bondPct > 0) ? '채권 없음' : null },
@@ -100,7 +95,7 @@ export function renderPortfolioCriteria({ documentRef: doc, root, surface, check
   const reasonList = el(doc, 'ul', null, 'stock-read-points');
   for (const item of model.items) {
     const li = el(doc, 'li', null, `pf-trade-mirror-row is-${item.ok == null ? 'unknown' : item.ok ? 'favorable' : 'burden'}`);
-    li.append(el(doc, 'span', item.ok == null ? item.held || '확인 불가' : item.ok ? '기준 이내' : '기준 밖', 'pf-trade-mirror-state'), el(doc, 'strong', item.label),
+    li.append(el(doc, 'span', criterionStateWord(item.ok, item.held), 'pf-trade-mirror-state'), el(doc, 'strong', item.label),
       el(doc, 'span', ` — ${item.value}`));
     list.append(li);
     const reason = el(doc, 'li', null, 'stock-read-point is-neutral');

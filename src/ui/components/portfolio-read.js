@@ -14,7 +14,8 @@ import { estimateBookSensitivities, bookWeights, STRESS_MIN_WEEKS } from '../../
 import { bondCushion, assetClassOf, BOND_ETF_MAP, BOND_KIND_LABEL } from '../../domain/portfolio/asset-class.js';
 import { signedText } from '../../domain/shared/number.js';
 import { sectorBand, SECTOR_BAND_NOTE } from '../../domain/portfolio/concentration-bands.js';
-import { lookThrough, lookThroughSentence, SP500_TRACKERS } from '../../domain/portfolio/look-through.js';
+import { lookThroughSentence } from '../../domain/portfolio/look-through.js';
+import { portfolioSpread } from '../../domain/portfolio/spread.js';
 import { marketInterpretation, readMarketRegime } from '../../data/selectors/interpretation.js';
 import { BRANCHES } from '../../domain/scenarios/macro-crossroads.js';
 import { scenarioLead } from '../../domain/market/regime/scenario-lead.js';
@@ -122,10 +123,8 @@ function scenarioExposureBoxes(doc, root, surface) {
   return [...lead.items.map((model) => scenarioExposureBox(doc, model)), note];
 }
 
-export function renderPortfolioRead({ documentRef: doc, root, surface }) {
-  const host = doc?.getElementById('pf-read');
-  if (!host) return null;
-  host.dataset.aioPortfolioReadRenderer = 'native';
+/** buildPortfolioRead's input as this screen assembles it; the chat's holdings facts build the same read from it. */
+export function portfolioReadInput({ root, surface, onRegime = () => {} }) {
   let rows = [];
   try { rows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : []; } catch (_) { rows = []; }
   // Holdings outside the screener universe read with their on-demand rows (same normalization, own date).
@@ -148,7 +147,14 @@ export function renderPortfolioRead({ documentRef: doc, root, surface }) {
   // #22: the USD/KRW 3-month return ends on the series' last close; that date travels with it so a holding whose
   // close is on another day has its FX effect held instead of mixing two windows.
   const usdkrwAsOf = buildCloseSeries(history, 'usdkrw').at(-1)?.date || null;
-  const read = buildPortfolioRead({ surface, rows, benchmarkFor: (symbol) => benchmarkRowFor(symbol, history), marketReturnFor, usdkrwReturnPct: indexReturns(history, 'usdkrw').ret3m, usdkrwAsOf, rotation: currentRotationItems(root?._serverDataMeta?.rotationHistory, Date.now()), krRecord: koreaMoveRecord(history, { now: Date.now() }), themeMap: Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [], regime: readMarketRegime(root, () => renderPortfolioRead({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface })) });
+  return { surface, rows, benchmarkFor: (symbol) => benchmarkRowFor(symbol, history), marketReturnFor, usdkrwReturnPct: indexReturns(history, 'usdkrw').ret3m, usdkrwAsOf, rotation: currentRotationItems(root?._serverDataMeta?.rotationHistory, Date.now()), krRecord: koreaMoveRecord(history, { now: Date.now() }), themeMap: Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [], regime: readMarketRegime(root, onRegime) };
+}
+
+export function renderPortfolioRead({ documentRef: doc, root, surface }) {
+  const host = doc?.getElementById('pf-read');
+  if (!host) return null;
+  host.dataset.aioPortfolioReadRenderer = 'native';
+  const read = buildPortfolioRead(portfolioReadInput({ root, surface, onRegime: () => renderPortfolioRead({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface }) }));
   const next = doc.getElementById('pf-next');
   if (!read.available) {
     // A hold is not an absence — the reason (currency mix without declared rates) is
@@ -252,7 +258,8 @@ export function portfolioLens({ surface, stressInput = null, history = [], sp500
   // v59.45 (PASS23): two lots of one ticker are one holding — the effective number of holdings and the stress weights were
   // computed per lot (and Object.fromEntries kept only the last lot's weight).
   const weights = bookWeights(rows.map((row) => ({ symbol: row.symbol, value: row.value })));
-  const effectiveN = 1 / weights.reduce((sum, item) => sum + item.w * item.w, 0);
+  const spread = portfolioSpread({ surface, sp500 });
+  const effectiveN = spread.effectiveN;
   let beta = null;
   let betaNote = '보유 종목 가격 기록을 받으면 계산합니다';
   if (stressInput?.historyMap && Array.isArray(stressInput.commonDates)) {
@@ -269,8 +276,7 @@ export function portfolioLens({ surface, stressInput = null, history = [], sp500
   const sectorShares = new Map();
   if (stockTotal > 0) for (const row of stockRows) { const name = row.sector || 'Unclassified'; sectorShares.set(name, (sectorShares.get(name) || 0) + Number(row.value) / stockTotal * 100); }
   // ETF look-through: S&P 500 trackers expanded into their members; the sector card then reads the expanded mix.
-  const unpriced = (Array.isArray(surface?.rows) ? surface.rows : []).filter((row) => !(Number(row?.value) > 0)).map((row) => String(row?.symbol || '').toUpperCase()).filter((symbol) => SP500_TRACKERS.includes(symbol));
-  const look = lookThrough({ rows, sp500, isBond: (symbol) => !!assetClassOf(symbol), unpriced });
+  const look = spread.lookThrough || { available: false };
   const topSector = look.available
     ? look.sectors.map((item) => ({ name: item.key, pct: item.pct })).find((item) => item.name !== 'Unclassified') || null
     : [...sectorShares.entries()].map(([name, pct]) => ({ name, pct })).sort((a, b) => b.pct - a.pct).find((item) => item.name !== 'Unclassified') || null;

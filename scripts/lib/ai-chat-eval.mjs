@@ -220,7 +220,8 @@ export function validateSet(set, { routes = [] } = {}) {
   REQUIRED_SITUATIONS.forEach((id) => { if (!situationIds.has(id)) err(`situation ${id} is not declared`); });
   for (const entry of set?.defaults?.mustNotContain || []) if (!patternOk(entry)) err(`defaults.mustNotContain entry ${JSON.stringify(entry)} is not a string or {regex}`);
   const questions = Array.isArray(set?.questions) ? set.questions : [];
-  if (questions.length < 45 || questions.length > 60) err(`question count ${questions.length} is outside 45-60`);
+  // v60.79: 60 → 64 for the week schedule, rebound, AI funding and a named company's events, none of which a question covered.
+  if (questions.length < 45 || questions.length > 64) err(`question count ${questions.length} is outside 45-64`);
   const seen = new Set();
   for (const q of questions) {
     const at = `question ${q?.id || '(no id)'}`;

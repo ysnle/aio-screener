@@ -188,11 +188,13 @@ export function chatToolKit(root = globalThis) {
     limits: TOOL_LOOP_LIMITS,
     promptBlock: (options) => toolsPromptBlock(options),
     reference: (results, referenceText) => withToolReference(results, referenceText),
-    // Which "사용한 근거" badges a round's successful calls earn (the answer's badge row reads these).
+    // Which "사용한 근거" badges a round's successful calls earn: the flags the answer's badge row reads
+    // (src/ai/context/choosing-blocks.js BADGES), so every tool that returned facts shows in the row.
     usedEvidence: (results) => {
       const names = (Array.isArray(results) ? results : []).filter((result) => result?.ok).map((result) => String(result.name));
       const any = (list) => names.some((name) => list.includes(name));
-      return { ticker: any(['fundamentals', 'company_story', 'consensus']), fundamentals: any(['fundamentals']), technical: any(['price_history', 'technicals', 'trend']), news: any(['news']) };
+      return { ticker: any(['fundamentals', 'company_story', 'consensus']), fundamentals: any(['fundamentals']), technical: any(['price_history', 'technicals', 'trend']), news: any(['news']), screener: any(['screen']),
+        flow: any(['money_flow']), macro: any(['macro']), record: any(['scenario_record']), reference: any(['reference']) };
     },
     session: (plainBody, hooks, options = {}) => createToolSession(plainBody, hooks, { ...options, root })
   });

@@ -1,7 +1,7 @@
 // The policy rates, Korean official references and release calendar the screens already read,
 // in the chat's domain block. Each value carries its own reference date; a held (expired) value is said to be held,
 // never filled. includeKorea adds the BOK rate, Korean CPI and the export flash.
-import { releaseAtMs } from '../../domain/briefing/schedule.js';
+import { buildBriefingSchedule } from '../../domain/briefing/schedule.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
 import { activeScheduledEvents, eventCaution } from '../../domain/briefing/scheduled-events.js';
 
@@ -34,14 +34,11 @@ export function buildChatPolicyLines({ root = globalThis, includeKorea = false, 
     if (ex?.exportsYoyPct != null) out.push(`• 한국 수출 잠정치: 전년 대비 ${ex.exportsYoyPct}%${ex.exportsBillionUsd != null ? ` · ${ex.exportsBillionUsd}십억 달러` : ''}${ex.periodLabel || ex.period ? ` (${ex.periodLabel || ex.period})` : ''}${day(ex.publishedAt) ? ` · 공표 ${day(ex.publishedAt)}` : ''}`);
   }
   try {
-    const releases = root.AIO_MACRO_CALENDAR?.releases || {};
-    const today = new Date(now).toISOString().slice(0, 10);
-    const horizon = new Date(now + 21 * 86400000).toISOString().slice(0, 10);
-    const upcoming = Object.entries(releases).map(([id, r]) => ({ id, name: r?.name || id, date: day(r?.nextRelease) }))
-      // A release whose time has passed is not upcoming (the UTC date alone kept this morning's release listed).
-      .filter((r) => r.date && (Number.isFinite(releaseAtMs(r.id, r.date)) ? releaseAtMs(r.id, r.date) > now : r.date >= today) && r.date <= horizon && r.id !== 'us-fed-rate' && (includeKorea || !/^kr-/.test(r.id)))
-      .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
-    if (upcoming.length) out.push(`• 다가오는 공식 일정(3주): ${upcoming.map((r) => `${r.date.slice(5)} ${r.name}`).join(' · ')}`);
+    // The briefing schedule's release rows (schedule.js: one clock table and label per release, a passed release dropped,
+    // and the calendar's us-fed-rate entry read as the same FOMC decision as us-fomc, listed once), over three weeks.
+    const upcoming = buildBriefingSchedule({ releases: root.AIO_MACRO_CALENDAR?.releases || {}, policyRange: null, nowMs: now, days: 21 })
+      .filter((row) => row.kind === 'macro' && !row.passed && (includeKorea || row.originalTimeZone !== 'Asia/Seoul')).slice(0, 8);
+    if (upcoming.length) out.push(`• 다가오는 공식 일정(3주, KST):${upcoming.map((row) => `${row.when.replace(/ KST$/, '')} ${row.label}`).join(' · ')}`);
   } catch {}
   // Registered hearings and elections, each with how far reports of it can be trusted (scheduled-events.js), so an
   // answer about a closed session does not repeat a second-hand account as a statement.

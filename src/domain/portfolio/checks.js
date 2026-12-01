@@ -18,6 +18,29 @@ import { compareStableText } from '../knowledge/order.js';
 
 export const PORTFOLIO_CHECKS_MODEL_VERSION = 'portfolio-checks.v1';
 export const SINGLE_CURRENCY_MAX = RULES.portfolio.currencyMax;
+/** The state word each check status prints on the 점검 card and in the chat's holdings facts. */
+export const CHECK_STATE_WORD = Object.freeze({ ok: '양호', attention: '주의', info: '참고', unknown: '측정 안 함' });
+
+/**
+ * The type and sector lookups the 점검 card passes to derivePortfolioChecks, from the screener universe rows and the
+ * on-demand listing reader (root._aioOnDemandSymbol). The page and the chat build them here so both read one result.
+ */
+export function checkLookups(universe = [], onDemandSymbol = null) {
+  const list = Array.isArray(universe) ? universe : [];
+  const rowOf = (symbol) => list.find((row) => String(row?.sym || '').toUpperCase() === symbol) || null;
+  return {
+    // Sector ETFs (XLE …) carry index 'ETF' with their real sector; broad ETFs carry sector 'ETF'.
+    // An out-of-universe US listing takes its type from the listing directory / chart instrument type.
+    assetTypeOf: (symbol) => { const row = rowOf(symbol); if (row) return row.index === 'ETF' || row.sector === 'ETF' ? 'ETF' : '개별 주식'; if (listingCurrency(symbol) === 'KRW') return '개별 주식'; const record = typeof onDemandSymbol === 'function' ? onDemandSymbol(symbol) : null; return record?.status === 'ready' ? (record.etf ? 'ETF' : '개별 주식') : null; },
+    sectorOf: (symbol) => { const row = rowOf(symbol); return row ? (row.sector === 'ETF' ? '광범위 ETF' : row.sector) : null; }
+  };
+}
+
+/** Why the checks are held when the book's currencies cannot be put in one unit; null when they are not held for that. */
+export function checksHoldText(result, surface = null) {
+  return { 'currency-unconverted': surface?.baseChoiceConverts ? '원화와 달러 종목이 섞여 있고 기준 통화를 고르지 않아 비중을 한 통화로 맞추지 않았습니다. 포트폴리오 설정에서 기준 통화를 고르면 원/달러 종가로 환산합니다.' : '통화가 다른 종목이 섞여 있고 환율이 선언되지 않아, 비중을 한 통화로 맞출 수 없습니다. 포트폴리오 설정에서 기준 통화와 환율을 선언하세요.',
+    'currency-unknown': '시세 통화를 알 수 없는 종목이 있어 비중을 한 통화로 맞출 수 없습니다. 그 종목의 시세 통화를 입력하세요.' }[result?.reason] || null;
+}
 
 function shares(entries, total) {
   const map = new Map();

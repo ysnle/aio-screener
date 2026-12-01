@@ -661,11 +661,17 @@ function aiBudgetState(reservedMicroUsd, capMicroUsd, legacyUnknown) {
 
 // The same request without hosted search: used only when the ledger says the month is low, decided inside
 // the admission transaction (reserve), so the reservation and the dispatched body always agree.
+// Only web_search carries a per-call fee and the repeated searched turns; the app's data functions stay (each is
+// still reserved at 4096 input tokens by prepareOpenAiBudget), so the answer keeps the data the prompt describes.
+// A forced choice ('required') was there to force the search, so it leaves with it; a named function stays.
 function budgetSaverVariant(budget, env) {
   if (!(budget?.searchReserveMicroUsd > 0)) return null;
-  const { tools, max_tool_calls: _maxToolCalls, tool_choice: _toolChoice, ...rest } = budget.body;
-  const note = '\n[예산 절약 모드] 이번 답변은 웹 검색 없이 제공된 자료만으로 작성하세요. 최신 사실이 필요한데 자료에 없으면 확인되지 않았다고 밝히세요.';
-  return prepareOpenAiBudget({ ...rest, instructions: (typeof rest.instructions === 'string' ? rest.instructions : '') + note }, env);
+  const { tools, max_tool_calls: _maxToolCalls, tool_choice: toolChoice, parallel_tool_calls: parallel, ...rest } = budget.body;
+  const functions = (tools || []).filter(tool => tool?.type === 'function');
+  const keep = functions.length ? { tools: functions, ...(parallel !== undefined ? { parallel_tool_calls: parallel } : {}),
+    ...(toolChoice === 'auto' || toolChoice === 'none' || (toolChoice?.type === 'function' && functions.some(tool => tool.name === toolChoice.name)) ? { tool_choice: toolChoice } : {}) } : {};
+  const note = '\n[예산 절약 모드] 이번 답변은 웹 검색 없이 제공된 자료와 앱 자료 도구만으로 작성하세요. 최신 사실이 필요한데 자료에 없으면 확인되지 않았다고 밝히세요.';
+  return prepareOpenAiBudget({ ...rest, ...keep, instructions: (typeof rest.instructions === 'string' ? rest.instructions : '') + note }, env);
 }
 
 function aiAdmissionHeaders(reservation) {

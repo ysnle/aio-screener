@@ -511,6 +511,27 @@ async function main() {
       && lowSearchResponse.headers.get('X-AIO-Budget-State') === 'low' && lowSearchResponse.headers.get('X-AIO-Budget-Saver') === '1' && lowSearchResponse.headers.get('X-AIO-Web-Search-Removed') === '1', lowSent);
     check('P1759 the saver request is reserved and settled at its no-search price inside the same ledger', lowSearch.saved().months[currentMonth] > lowSpent && lowSearch.saved().months[currentMonth] < lowSpent + searchBudget.searchReserveMicroUsd
       && Object.values(lowSearch.saved().reservations)[0].settled === true);
+    // v60.79: the saver removes the fee-bearing web_search only; the app's data functions (no provider fee) stay, reserved
+    // at their per-definition token bound inside the cheaper no-search price.
+    const saverFns = Array.from({ length: 12 }, (_, i) => ({ type: 'function', name: 'data' + i, description: 'fixture data tool ' + i, parameters: { type: 'object', properties: {}, additionalProperties: false }, strict: true }));
+    const mixedSaverBody = { ...searchBody, tools: [searchBody.tools[0], ...saverFns], tool_choice: 'auto', parallel_tool_calls: true };
+    const mixedSaverBudget = prepareOpenAiBudget(mixedSaverBody, harness().env);
+    const lowMixed = harness(ledgerAt(lowSpent), { AI_MONTHLY_BUDGET_USD: '1' }); lastRequest = null;
+    const lowMixedResponse = await worker.fetch(req(mixedSaverBody, { headers: ip('198.51.100.75') }), lowMixed.env); await lowMixedResponse.arrayBuffer();
+    const lowMixedSent = JSON.parse(lastRequest.init.body);
+    const plainFnBudget = prepareOpenAiBudget({ ...body, tools: saverFns, tool_choice: 'auto', parallel_tool_calls: true }, harness().env);
+    check('v60.79 the saver keeps the twelve data functions and drops only web_search and its call cap',
+      lowMixedResponse.status === 200 && lowMixedSent.tools?.length === 12 && lowMixedSent.tools.every(tool => tool.type === 'function') && lowMixedSent.max_tool_calls === undefined
+      && lowMixedSent.tool_choice === 'auto' && lowMixedSent.parallel_tool_calls === true && /예산 절약 모드/.test(lowMixedSent.instructions) && lowMixedResponse.headers.get('X-AIO-Web-Search-Removed') === '1',
+      { status: lowMixedResponse.status, tools: lowMixedSent.tools?.map(tool => tool.type), choice: lowMixedSent.tool_choice });
+    const lowMixedReserved = Object.values(lowMixed.saved().reservations)[0]?.originalReservationMicroUsd;
+    check('v60.79 the saver with functions is reserved at the function-only price, below the searched price',
+      Number.isSafeInteger(lowMixedReserved) && lowMixedReserved < mixedSaverBudget.reservationMicroUsd && lowMixedReserved >= plainFnBudget.reservationMicroUsd,
+      { reserved: lowMixedReserved, searched: mixedSaverBudget.reservationMicroUsd, functionsOnly: plainFnBudget.reservationMicroUsd });
+    const forced = harness(ledgerAt(lowSpent), { AI_MONTHLY_BUDGET_USD: '1' }); lastRequest = null;
+    const forcedResponse = await worker.fetch(req({ ...mixedSaverBody, tool_choice: 'required' }, { headers: ip('198.51.100.76') }), forced.env); await forcedResponse.arrayBuffer();
+    const forcedSent = JSON.parse(lastRequest.init.body);
+    check('v60.79 a choice that forced the search leaves with it (the functions stay optional)', forcedResponse.status === 200 && forcedSent.tools?.length === 12 && forcedSent.tool_choice === undefined, forcedSent.tool_choice);
     const lowPlain = await worker.fetch(req(body, { headers: ip('198.51.100.72') }), lowSearch.env); await lowPlain.arrayBuffer();
     check('P1759 plain requests in a low month are admitted and carry the saver flag without a removal marker', lowPlain.status === 200 && lowPlain.headers.get('X-AIO-Budget-Saver') === '1' && !lowPlain.headers.has('X-AIO-Web-Search-Removed'));
     const exhausted = harness(ledgerAt(exhaustedSpent), { AI_MONTHLY_BUDGET_USD: '1' }), exhaustedBefore = upstreamCalls;

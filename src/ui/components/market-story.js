@@ -21,6 +21,7 @@ import { foldSummary, keepOpenFolds, markFold } from './indicator-face.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
 import { afterHoursRegularMoves, interpretationStore, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
+import { marketStoryInput } from '../../data/selectors/schedule-inputs.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { KOREA_BIG_MOVE_PCT } from '../../domain/market/korea/korea-session-link.js';
@@ -147,19 +148,12 @@ export function readMarketStory(root, interpretation, rerender) {
   const calendar = ensure(root, EARNINGS_CALENDAR, rerender);
   // The market-day stories' movers — a report one of them is about joins the week list whatever its weight.
   const day = ensure(root, MARKET_DAY, rerender);
-  const storySymbols = new Map();
-  for (const item of Array.isArray(day?.narratives?.stories) ? day.narratives.stories : []) {
-    // A story with only a few mentions does not make a company its party: one channel post tied CrowdStrike's report to
-    // the forced-selling story (trend 'few', one ticker), and the list said the report would test that story.
-    if (item?.trend === 'few') continue;
-    for (const mover of Array.isArray(item?.movers) ? item.movers : []) if (mover?.sym && !storySymbols.has(mover.sym)) storySymbols.set(mover.sym, item.label);
-  }
-  const events = Array.isArray(interpretation?.crossroads?.events) ? interpretation.crossroads.events : [];
-  const macroHistory = root?._aioMacroHistory || null;
-  const history = interpretation?.inputs?.history || root?._aioHistory || [];
+  // One input assembly with the chat's `week` (schedule-inputs.js).
+  const input = marketStoryInput(root, interpretation, { briefs, calendar, day });
+  const { history, macroHistory, events } = input;
   const key = [history.at?.(-1)?.date, briefs?.generatedAt, calendar?.generatedAt, macroHistory?.generatedAt || (macroHistory ? 'loaded' : ''), interpretation?.crossroads?.nextEvent?.id, events.map((e) => `${e.id}:${e.date}`).join(','), day?.generatedAt || ''].join('|');
   // Built on demand: a render whose key has not changed keeps its card and skips the build.
-  const build = () => buildMarketStory({ history, macroHistory, briefs, calendar, nextEvent: interpretation?.crossroads?.nextEvent || null, decidingEvent: interpretation?.crossroads?.decidingEvent || null, events, storySymbols });
+  const build = () => buildMarketStory(input);
   return { key, build };
 }
 

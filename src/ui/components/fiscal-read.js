@@ -8,7 +8,7 @@ import { buildPeerRead } from '../../domain/fundamental/peer-read.js';
 import { buildQuarterRead, buildWorkingCapitalRead, parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { renderNextSteps } from './page-flow.js';
 import { emptyState } from './empty-state.js';
-import { EARNINGS_CALENDAR, artifactUrl, loadArtifact } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 import { secFilingUrl } from '../../domain/fundamental/sec-report.js';
 import { buildConsensusPoint } from '../../domain/fundamental/consensus-read.js';
 import { requestConsensusEstimates, consensusRowFor } from '../../data/consensus-estimates.js';
@@ -22,33 +22,11 @@ import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { debtLabel } from '../../domain/fundamental/sec-earnings.js';
+import { requestFiscalHistory, issuerSic, debtBasisFor, debtCurrentFor } from '../../data/sec-fiscal-history.js';
 
-// E05: a success is kept for 6 hours and a failure only for 60 seconds, so a 503 is retried and a new artifact
-// is picked up in a long-open tab.
+export { requestFiscalHistory, issuerSic, debtBasisFor, debtCurrentFor };
+
 // The provider earnings calendar (week rows + the v58.75 six-week `upcoming` map), shared with the company summary.
-
-const FISCAL_OK_TTL_MS = 6 * 60 * 60 * 1000;
-const FISCAL_RETRY_MS = 60 * 1000;
-export function requestFiscalHistory(root, onReady, key = 'default') {
-  const age = Date.now() - Number(root._aioSecFiscalHistoryAt || 0);
-  if (root._aioSecFiscalHistory && age < FISCAL_OK_TTL_MS) return;
-  if (root._aioSecFiscalHistory === null && age < FISCAL_RETRY_MS) return;
-  // The pending history request belongs to the most recently displayed
-  // company. Its completion must not repaint the prior issuer after navigation.
-  // One pending callback per caller (key) — 종목 요약 renders the company card and the analysis cards from the
-  // same request, and a single slot let the later caller drop the earlier one's repaint.
-  (root._aioSecFiscalHistoryOnReady ||= {})[key] = onReady;
-  if (root._aioSecFiscalHistoryRequested) return;
-  const fetchFn = root?.fetch || globalThis.fetch;
-  if (typeof fetchFn !== 'function') return;
-  root._aioSecFiscalHistoryRequested = true;
-  // The summary manifest names the fiscal artifact once the producer has written it.
-  loadArtifact(root, 'sec-fundamentals-summary.manifest.json')
-    .then((manifest) => (`./${manifest?.fiscalHistory?.path}` === artifactUrl('sec-fiscal-history.json') ? loadArtifact(root, 'sec-fiscal-history.json') : null))
-    .then((artifact) => { root._aioSecFiscalHistoryAt = Date.now(); root._aioSecFiscalHistoryFailed = false; root._aioSecFiscalHistory = artifact?.data && typeof artifact.data === 'object' ? artifact.data : null; root._aioSecQuarterHistory = artifact?.quarters && typeof artifact.quarters === 'object' ? artifact.quarters : null; root._aioSecFiscalPrecision = artifact?.precision || null; root._aioSecIssuerSic = artifact?.issuerSic && typeof artifact.issuerSic === 'object' ? artifact.issuerSic : null; root._aioSecDebtBasis = artifact?.debtBasis && typeof artifact.debtBasis === 'object' ? artifact.debtBasis : null; root._aioSecDebtCurrent = artifact?.debtCurrent && typeof artifact.debtCurrent === 'object' ? artifact.debtCurrent : null; })
-    .catch(() => { root._aioSecFiscalHistoryAt = Date.now(); root._aioSecFiscalHistoryFailed = true; root._aioSecFiscalHistory = null; })
-    .finally(() => { root._aioSecFiscalHistoryRequested = false; const ready = Object.values(root._aioSecFiscalHistoryOnReady || {}); delete root._aioSecFiscalHistoryOnReady; ready.forEach((fn) => fn?.()); });
-}
 
 const number = (value) => value != null && value !== '' && typeof value !== 'boolean' && Number.isFinite(Number(value)) ? Number(value) : null;
 
@@ -419,13 +397,6 @@ function sourceLink(doc, fundamentals, { filings = false } = {}) {
 // v58.55 (3d) → v59.51: 듀폰 분해 beside 역 DCF, moved from 종목 요약 into the 투자 논지 틀 fold here. The
 // node is kept on the host and rebuilt only when its inputs change, so a re-render of the page never resets a slider the
 // reader is moving. `close` is the completed-session valuation close (entity.js), never the live quote.
-// issuerSic is "3674|Semiconductors & Related Devices"; the code is what financialKind reads.
-export const issuerSic = (root, symbol) => String(root?._aioSecIssuerSic?.[symbol] ?? '').split('|')[0] || null;
-// The artifact's debtBasis map lists only the lease-inclusive issuers; every other symbol is long-term debt only.
-export const debtBasisFor = (root, symbol) => root?._aioSecDebtBasis?.[symbol] === 'lease-inclusive' ? 'lease-inclusive' : 'long-term';
-// The debtCurrent map lists the issuers whose debt figure leaves out the part due within a year; an artifact written before
-// the map existed says nothing (null), so the page makes no claim about that part.
-export const debtCurrentFor = (root, symbol) => (root?._aioSecDebtCurrent ? (root._aioSecDebtCurrent[symbol] === 'excluded' ? 'excluded' : 'included') : null);
 function analysisPair(doc, root, host, analysis, { symbol, fundamentals, close, sector, series }) {
   const own = fundamentals && String(fundamentals.symbol || symbol).toUpperCase() === symbol ? fundamentals : null;
   if (!analysis || !own || /\.K[SQ]$/i.test(symbol)) return null;

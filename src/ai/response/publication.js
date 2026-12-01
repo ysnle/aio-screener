@@ -175,7 +175,33 @@ function wholeUnits(value) {
   return { text: broken || units.length !== lines.length ? joined.replace(/\n{3,}/g, '\n\n').trim() : joined, broken: broken };
 }
 var HEADING_LINE = /^\s*(#{1,6})\s+\S/;
-var LEAD_LINE = /^\s*(?:\*\*[^*\n]+\*\*|__[^_\n]+__)\s*[:\uFF1A]?\s*$|[:\uFF1A]\s*$/;
+// "\uD655\uC778\uD560 \uC810\uC740 \uB2E4\uC74C\uACFC \uAC19\uC2B5\uB2C8\uB2E4." introduces a list as a colon does.
+var LEAD_LINE = /^\s*(?:\*\*[^*\n]+\*\*|__[^_\n]+__)\s*[:\uFF1A]?\s*$|[:\uFF1A]\s*$|(?:\uB2E4\uC74C|\uC544\uB798)\uACFC\s*\uAC19(?:\uC2B5\uB2C8\uB2E4|\uB2E4)\.?\s*$/;
+// A sentence that only qualifies the one before it ("\uB2E4\uB9CC \uC5F0\uAC04 \uACF5\uC2DC \uC218\uCE58\uB77C \uCD5C\uADFC \uBD84\uAE30 \uC2E4\uC801\uACFC\uB294 \uAD6C\uBD84\uD574\uC57C \uD569\uB2C8\uB2E4.") cannot be
+// read once that one is withheld. It opens with a connective or a pointer back and has no digit, no ticker or named
+// stock and no subject of its own (a word marked \uC740/\uB294/\uC774/\uAC00 that is not the pointer or a compound particle such as
+// \uACFC\uB294/\uC5D0\uB294). Anything with its own subject or figure stays: the rule removes only what has nothing left to stand on.
+var QUALIFIER_OPENING = /^(?:\uB2E4\uB9CC|\uB2E8(?=[,\s])|\uADF8\uB7EC\uB098|\uD558\uC9C0\uB9CC|\uBC18\uBA74(?:\uC5D0)?|\uB610\uD55C|\uB530\uB77C\uC11C|\uC774\uB294|\uC774\s*\uC218\uCE58\uB294|\uC774\s*\uAC12\uC740|\uC774\uAC83\uC740)[,\s]*/;
+var POINTER_SUBJECT = /^(?:\uC774\uB294|\uC774\s*\uC218\uCE58\uB294|\uC774\s*\uAC12\uC740|\uC774\uAC83\uC740)[,\s]*/;
+var COMPOUND_PARTICLE = /(?:\uACFC|\uC640|\uC5D0|\uC5D0\uC11C|\uB85C|\uC73C\uB85C|\uC5D0\uAC8C|\uAE4C\uC9C0|\uBCF4\uB2E4|\uBD80\uD130|\uB9CC|\uB3C4|\uC9C0)(?:\uC740|\uB294|\uC774|\uAC00)$/;
+export function qualifiesPrevious(sentence, matchers) {
+  var bare = normaliseForDetection(String(sentence || '').replace(CITED_URL, ' ')).replace(/^\s*(?:[-*+\u2022]\s+|\d+[.)]\s+)/, '').trim();
+  var opening = bare.match(QUALIFIER_OPENING);
+  if (!opening) return false;
+  var rest = bare.slice(opening[0].length).replace(POINTER_SUBJECT, '');
+  if (/\d/.test(rest) || /\b[A-Z]{2,5}\b/.test(rest) || (matchers && namedEntities(rest, matchers).length)) return false;
+  return !(rest.match(/[\uAC00-\uD7A3]+(?:\uC740|\uB294|\uC774|\uAC00)(?=[\s,]|$)/g) || []).some(function(word) { return word.length >= 2 && !COMPOUND_PARTICLE.test(word); });
+}
+// The filters' shared tracker: after a withheld sentence, the qualifier that follows (on its line, or opening the next
+// prose line or paragraph) goes too, and so does a qualifier of that one. A heading or a table row ends the chain.
+function orphanTracker(matchers) {
+  var afterRemoved = false;
+  return {
+    removed: function() { afterRemoved = true; },
+    kept: function() { afterRemoved = false; },
+    orphan: function(sentence) { return afterRemoved && qualifiesPrevious(sentence, matchers); }
+  };
+}
 function dropOrphanLeads(lines) {
   var out = lines.slice();
   for (var i = out.length - 1; i >= 0; i -= 1) {
@@ -913,8 +939,11 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
     ? entityMatchers((entities || []).concat(toolBasis.flatMap((row) => row?.entities || [])))
     : null;
   var header = null;
+  var orphans = orphanTracker(matchers);
+  var orphaned = 0;
   var text = String(value || '').split('\n').map(function(line) {
     if (!line.trim()) { header = null; return ''; }
+    if (/^\s*\|/.test(line) || HEADING_LINE.test(line)) orphans.kept();
     // A markdown table keeps its rows; only an unverified current-number cell becomes "확인 필요". Dropping the
     // whole row left a header with no body. A cell whose every figure is a supported number keeps its value.
     // A cell is checked as its row and column read it: the subject its column header (or its row label) names, and the
@@ -957,6 +986,7 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
       if (index === boundAttribution) return [];
       if (appBasisBefore && BARE_CITATION_HOST.test(sentence)) return [];
       appBasisBefore = false;
+      if (orphans.orphan(sentence)) { orphaned += 1; return []; }
       // A current sentence stays when every figure it writes is in the evidence; one figure that is not removes it.
       var bare = sentence.replace(CITED_URL, ' ');
       let basis = bindAppTrendBasis(sentence, bare, toolBasis, toolMatchers);
@@ -968,6 +998,7 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
         if (attribution) boundAttribution = index + 1;
         appBasisBefore = true;
         toolDates += 1;
+        orphans.kept();
         return basis.kept && attribution ? [basis.text, withoutCitations(next)] : [basis.text];
       }
       // With reference material in hand, a sentence whose only numbers are dates or window lengths ("11월 12일 종가
@@ -977,16 +1008,17 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
       // A conditional's threshold stays a rule; only the forecast figures of its consequent must be in the material.
       var current = kind === 'forecast' ? !conditionalForecastFigures(bare).every(function(span) { return figuresSupported(span, numbers, { entities: entities }); })
         : kind === 'current' && !nothingToCheck && !figuresSupported(bare, numbers, { entities: entities });
-      if (current && searchedSentenceKept(sentence, searchUrls, numbers, entities, line)) { searched += 1; return [sentence]; }
-      if (current && derivedSentenceKept(sentence, numbers, entities, line, searchUrls)) { derived += 1; return [sentence]; }
-      if (current) { removed += 1; var topic = withheldTopic(sentence); topics[topic] = (topics[topic] || 0) + 1; }
-      return current ? [] : [sentence];
+      if (current && searchedSentenceKept(sentence, searchUrls, numbers, entities, line)) { searched += 1; orphans.kept(); return [sentence]; }
+      if (current && derivedSentenceKept(sentence, numbers, entities, line, searchUrls)) { derived += 1; orphans.kept(); return [sentence]; }
+      if (current) { removed += 1; var topic = withheldTopic(sentence); topics[topic] = (topics[topic] || 0) + 1; orphans.removed(); return []; }
+      orphans.kept();
+      return [sentence];
     }).join(' ');
     // A line that lost or changed nothing keeps its exact text.
     if (kept === pieces.join(' ')) return line;
     return kept || null;
   }).filter(function(line) { return line !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  return { text: text, removed: removed, searched: searched, toolDates: toolDates, derived: derived, topics: topics };
+  return { text: text, removed: removed, searched: searched, toolDates: toolDates, derived: derived, topics: topics, orphaned: orphaned };
 }
 
 export function stripUnverifiedCurrentNumericSentences(value, { today } = {}) {
@@ -1021,16 +1053,20 @@ export function eventBoundToEvidence(sentence, rows) {
 export function stripUnverifiedCurrentEventSentences(value, isBound, { today } = {}) {
   var dropped = 0;
   var nowMs = todayMs(today);
+  var orphans = orphanTracker(null);
   var text = String(value || '').split('\n').map(function(line) {
-    if (!line.trim() || /^\s*\|.*\|\s*$/.test(line)) return line;
+    if (!line.trim()) return line;
+    if (/^\s*\|.*\|\s*$/.test(line)) { orphans.kept(); return line; }
+    if (HEADING_LINE.test(line)) orphans.kept();
     var pieces = answerSentences(line);
     var kept = pieces.filter(function(sentence) {
+      if (orphans.orphan(sentence)) return false;
       var bare = sentence.replace(CITED_URL, ' ');
       var normalised = normaliseForDetection(bare);
       var event = CURRENT_EVENT.test(bare) && !GENERAL_OR_HISTORICAL.test(bare) && !isConditionalNumericSentence(bare) && !CONDITIONAL_MARKER.test(bare.replace(NON_CONDITIONAL_MYEON, ' '))
         && !isDatedPast(normalised, nowMs) && !isFixedFact(normalised)
         && !(typeof isBound === 'function' && isBound(bare, sentence, line));
-      if (event) dropped += 1;
+      if (event) { dropped += 1; orphans.removed(); } else orphans.kept();
       return !event;
     });
     if (kept.length === pieces.length) return line;
@@ -1104,31 +1140,52 @@ function withheldPhrase(topics) {
   var named = entries.map(function(entry) { return entry[0]; }).filter(Boolean).slice(0, 3);
   return named.length ? `${named.join('·')} 문장 ${count}개는 근거 수치가 없어 뺐습니다` : `근거 없는 최신 수치 문장 ${count}개는 뺐습니다`;
 }
-function searchedFiguresPhrase(list, search, numericDropped, currentGap) {
+// The header says only what changes how the answer reads, each thing once, in words a first-time reader follows. What
+// does not change the reading (no saved investment profile, an unverifiable premise, a session or search gap beside
+// figures that were checked) stays in the folded 답변 근거 notes. The search status line above the answer already says
+// the links are under it, so this line never repeats that.
+const HEADER_TEXT = Object.freeze({
+  noneShown: '최신 수치를 확인하지 못해 수치 없이 설명했습니다',
+  someWithheld: '근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다',
+  web: '웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다',
+  sourceless: '출처가 없는 최신 수치는 뺐습니다',
+  appTrend: '주가 흐름은 앱 자료 기준입니다',
+  truncated: '답이 길이 한도에서 끊겨 앞부분만 보입니다',
+  premiseContradicted: '질문과 달리 실제 움직임은 반대 방향이었습니다',
+  premiseConflict: '자료마다 움직임 방향이 달라 질문의 전제를 확정하지 못했습니다'
+});
+function searchedFiguresPhrases(list, search) {
   var removed = Number(search.removedNumericSentences) > 0 || list.some(function(reason) { return REMOVAL_REASONS.indexOf(reason) >= 0; });
   var named = Number(search.removedNumericSentences) > 0 ? withheldPhrase(search.withheldTopics) : '';
-  var extra = (Number(search.derivedSentences) > 0 ? ` · 계산값 ${Number(search.derivedSentences)}개는 출처·앱 수치로 계산` : '')
-    + (Number(search.brokenSentences) > 0 ? ` · 잘린 문장 ${Number(search.brokenSentences)}개 뺌` : '');
-  // Searched figures beside an app date still say they are not AIO's.
-  if (Number(search.toolDates) > 0) return (Number(search.searchedSentences) > 0 ? '주가 추이 기준일은 앱 자료 · 웹검색 수치는 AIO가 확인한 값 아님, 링크 원문 기준' : '주가 추이 기준일은 앱 자료, 웹검색 내용은 링크 원문 기준') + (named ? ' · ' + named : removed ? ' · 확인되지 않은 일부 수치 제외' : '') + extra;
-  if (Number(search.searchedSentences) > 0) return (named ? '웹검색 수치는 AIO가 확인한 값 아님 · ' + named : removed ? '웹검색 출처가 붙은 수치만 표시 — AIO가 확인한 값 아님' : '웹검색 출처의 수치 — AIO가 확인한 값 아님, 링크 원문 기준') + extra;
-  if (removed) return (named ? named + ' — 아래 참고 링크 원문 확인' : '출처가 붙지 않은 최신 수치는 뺌 — 아래 참고 링크 원문 확인') + extra;
-  if (extra) return extra.slice(3);
-  return numericDropped || currentGap ? '최신 수치는 아래 참고 링크 원문 기준' : '';
+  var phrases = [];
+  if (Number(search.toolDates) > 0) phrases.push(HEADER_TEXT.appTrend);
+  if (Number(search.searchedSentences) > 0) phrases.push(HEADER_TEXT.web);
+  if (named || removed) phrases.push(named || HEADER_TEXT.sourceless);
+  if (Number(search.derivedSentences) > 0) phrases.push(`계산한 값 ${Number(search.derivedSentences)}개는 출처와 앱 수치로 계산했습니다`);
+  if (Number(search.brokenSentences) > 0) phrases.push(`잘린 문장 ${Number(search.brokenSentences)}개는 뺐습니다`);
+  return phrases;
+}
+// A premise is checkable when the classifier could name what moved, by which measure, in which direction, over which
+// period. "오늘 시장 왜 올랐어?" names no single stock and no period, so there is nothing to check and nothing to say.
+const UNCHECKABLE_PREMISE = ['entity-unresolved', 'metric-unsupported', 'direction-ambiguous', 'timeframe-unspecified', 'period-unavailable', 'unit-invalid'];
+export function premiseCheckable(premise) {
+  var assertions = premise && Array.isArray(premise.assertions) ? premise.assertions : [];
+  return assertions.some(function(assertion) {
+    var reasons = Array.isArray(assertion && assertion.reasons) ? assertion.reasons : [];
+    return !reasons.some(function(reason) { return UNCHECKABLE_PREMISE.indexOf(reason) >= 0; });
+  });
 }
 export function summarizeAnswerLimitations(reasons = [], { figuresShown = false, search = null } = {}) {
   var list = Array.from(new Set(Array.isArray(reasons) ? reasons.map(String) : []));
   var phrases = [];
   var numericDropped = list.some(function(reason) { return NUMERIC_DROP_REASONS.indexOf(reason) >= 0; });
   var currentGap = list.some(function(reason) { return CURRENT_GAP_REASONS.indexOf(reason) >= 0; });
-  var searchedLine = search ? searchedFiguresPhrase(list, search, numericDropped, currentGap) : '';
-  if (search) { if (searchedLine) phrases.push(searchedLine); }
-  else if (figuresShown === true && (numericDropped || currentGap)) phrases.push(numericDropped ? '일부 최신 수치 확인 안 됨 — 확인된 값만 표시' : '표시한 값 외의 최신 수치는 확인 안 됨');
-  else if (numericDropped || currentGap) phrases.push('최신 수치 확인 안 됨 — 일반 설명만');
-  if (list.indexOf('suitability-context-missing') >= 0) phrases.push('투자 성향 정보 없음 — 조건부 분석');
-  if (list.indexOf('model-output-truncated') >= 0) phrases.push('응답 길이 한도 — 일부만 표시');
-  var premise = list.filter(function(reason) { return /^premise-/.test(reason); })[0];
-  if (premise) phrases.push(premise === 'premise-contradicted' ? '질문 전제와 반대 관측 — 조건부 설명' : '질문 전제 확인 안 됨 — 조건부 설명');
+  if (search) phrases.push.apply(phrases, searchedFiguresPhrases(list, search));
+  else if (figuresShown === true) { if (numericDropped) phrases.push(HEADER_TEXT.someWithheld); }
+  else if (numericDropped || currentGap) phrases.push(HEADER_TEXT.noneShown);
+  if (list.indexOf('model-output-truncated') >= 0) phrases.push(HEADER_TEXT.truncated);
+  if (list.indexOf('premise-contradicted') >= 0) phrases.push(HEADER_TEXT.premiseContradicted);
+  else if (list.indexOf('premise-conflict') >= 0) phrases.push(HEADER_TEXT.premiseConflict);
   return phrases.length ? '※ ' + phrases.join(' · ') : '';
 }
 

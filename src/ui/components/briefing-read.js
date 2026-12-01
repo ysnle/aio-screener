@@ -23,17 +23,9 @@ import { MACRO_HISTORY } from '../../data/artifact-registry.js';
 import { signedText } from '../../domain/shared/number.js';
 import { moveStrip } from './sector-moves.js';
 import { weekFriday } from '../../domain/briefing/briefing-report.js';
+// Only S&P 500 members (universeNames): the weekly calendar lists hundreds of micro-caps.
+import { briefingScheduleInput, universeNames } from '../../data/selectors/briefing-schedule-input.js';
 
-// Only S&P 500 members: the weekly calendar lists hundreds of micro-caps.
-function universeNames(root) {
-  if (root._aioSp500Names) return root._aioSp500Names;
-  const names = {};
-  for (const row of Array.isArray(root.SCREENER_DB) ? root.SCREENER_DB : []) {
-    if (row?.sym && row?.name && row.index === 'SP500') names[row.sym] = row.name;
-  }
-  if (Object.keys(names).length) root._aioSp500Names = names;
-  return names;
-}
 
 // The observation and its interpretation are shown apart; the interpretation is tagged.
 function statementNode(doc, tag, { text, reading }, className) {
@@ -229,7 +221,6 @@ function forkNode(doc, split) {
 export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs = Date.now() }) {
   const page = doc?.getElementById('page-briefing');
   if (!page) return;
-  const snapshot = root.DATA_SNAPSHOT || {};
   // The credit axis needs the 20-session HY change; load it like 시장 상태 does and redraw once it lands.
   if (sharedArtifactIsStale(root, MACRO_HISTORY.key, MACRO_HISTORY)) {
     refreshSharedArtifact(root, MACRO_HISTORY).then(({ changed }) => {
@@ -259,18 +250,8 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       if (root._aioEarningsSnapshot && page.classList?.contains('active')) renderBriefingRead({ documentRef: doc, root, store });
     });
   }
-  const schedule = buildBriefingSchedule({
-    fomcDecisions: Array.isArray(root.AIO_MACRO_OFFICIAL_SCHEDULES?.['us-fomc']) ? root.AIO_MACRO_OFFICIAL_SCHEDULES['us-fomc'] : [],
-    releases: root.AIO_MACRO_CALENDAR?.releases || {},
-    snapshot,
-    // One Fed-range answer (producer -> FRED -> manual within its window; null once the manual value expired).
-    policyRange: typeof root.AIO?.getFedPolicyRange === 'function' ? root.AIO.getFedPolicyRange()?.range || null : root.AIO_EVENT_FRESHNESS_REGISTRY?.fomc?.policyRange || null,
-    earnings: root._aioEarningsSnapshot?.earnings || [],
-    earningsMeta: root._aioEarningsSnapshot || {},
-    names: universeNames(root),
-    nowMs,
-    perDay: 2 // v58.75 (persona review): each US date keeps its two heaviest reports (home's KO was missing here)
-  });
+  // One input assembly with the chat's `week` (schedule-inputs.js).
+  const schedule = buildBriefingSchedule(briefingScheduleInput(root, { nowMs }));
   // The strip starts the day after this week's rows end (their Friday, plus the Korean Saturday an evening release lands on).
   const friday = weekFriday(read.asOf);
   renderWeekStrip(doc, schedule, nowMs, friday ? new Date(Date.parse(`${friday}T12:00:00Z`) + 86400000).toISOString().slice(0, 10) : '');

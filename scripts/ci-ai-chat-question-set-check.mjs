@@ -5,7 +5,7 @@
 // Validates architecture/ai-chat-question-set.json, the question set scripts/ai-chat-eval.mjs asks the real chat. It never
 // calls the model. It fails when:
 //   - the schema is wrong: unknown check keys, expect values, resolvers or screener conditions, a screen that is not a route,
-//     a question longer than the chat input accepts, a missing manual note, duplicate ids, fewer than 45 or more than 60
+//     a question longer than the chat input accepts, a missing manual note, duplicate ids, fewer than 45 or more than 64
 //     questions;
 //   - a task (the five user tasks) or a listed situation has fewer than two questions;
 //   - a figure resolver does not resolve against the committed public-data, or a rowsFromScreen spec cannot be evaluated

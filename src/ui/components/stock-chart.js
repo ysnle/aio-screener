@@ -324,15 +324,13 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const tools = coach?.tools || null;
   if (ticket !== root.__aioStockChartTicket) return null;
   // The level map uses the chart's own pivot and contraction low, so the table and the drawn pivot agree.
-  const levels = tools ? tools.buildPriceLevels(analysis.bars, { pivot: analysis.pivot, contractionLow: analysis.vcp?.contractions?.at(-1)?.low ?? null }) : { available: false };
-  root.__aioStockChartAnalysis = { symbol: sym, analysis, levels };
+  const levels = tools ? tools.chartLevelMap(analysis) : { available: false };
+  root.__aioStockChartAnalysis = { symbol: sym, analysis, levels, view: tools ? tools.levelMapView(sym, levels) : null };
   // The AI panel reads the same map the screen shows (null for another symbol or before the daily chart loads).
   root._aioPriceLevelsFor = (symbolArg) => {
     const cached = root.__aioStockChartAnalysis;
     const want = String(symbolArg || '').trim().toUpperCase();
-    if (!cached?.levels?.available || (want && want !== cached.symbol)) return null;
-    const pick = (level) => ({ price: level.price, low: level.low, high: level.high, kinds: [...level.kinds], pct: level.pct, adrMultiple: level.adrMultiple, reactions: level.reactions });
-    return { symbol: cached.symbol, asOf: cached.levels.asOf, close: cached.levels.close, adrPct: cached.levels.adrPct, atr: cached.levels.atr, resistanceCandidates: cached.levels.above.map(pick), supportCandidates: cached.levels.below.map(pick), swingLowBelow: cached.levels.swingLowBelow, pivot: cached.levels.pivot, contractionLow: cached.levels.contractionLow, base: cached.levels.base, note: '관찰할 가격대이며 지지·저항 보장이나 매매 가격 제안이 아님' };
+    return !cached?.view || (want && want !== cached.symbol) ? null : cached.view;
   };
   set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(analysis.dayChangePct, 2)}%)${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
   const badge = doc.getElementById('stock-chart-state');

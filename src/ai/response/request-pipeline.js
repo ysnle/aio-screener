@@ -390,13 +390,13 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     // refusals. The answer is kept; the scope that could not be verified is named.
     var conductLimitations = Array.isArray(conductAudit && conductAudit.limitations) ? conductAudit.limitations : [];
     if (!isPartialStream && conductLimitations.indexOf('suitability-context-missing') >= 0) {
-      applyLimitation('suitability-context-missing', '투자 성향·적합성 정보가 없어 개인화된 매수·매도·비중 지시가 아니라 조건부 분석으로 표시합니다.');
+      applyLimitation('suitability-context-missing', '저장된 투자 성향이 없어 개인 맞춤 판단이 아니라 조건별 분석으로 답했습니다.');
     }
     if (!isPartialStream && conductLimitations.indexOf('current-evidence-limited') >= 0) {
-      applyLimitation('current-evidence-limited', '현재 결정용 근거(1차 출처·현재 시각·허용 지연 이내)가 부족합니다. 아래 내용은 참고·조건부 분석이며 실행 지시가 아닙니다.');
+      applyLimitation('current-evidence-limited', '지금 시점의 결정용 근거가 부족해 조건별 분석으로 답했습니다.');
     }
     if (!isPartialStream && claimAuditBlocked) {
-      applyLimitation('typed-claim-validation', '출처와 대조되지 않은 수치 주장은 제외했습니다. 표시된 설명은 근거가 확인된 범위입니다.');
+      applyLimitation('typed-claim-validation', '출처와 맞춰 보지 못한 수치는 뺐습니다.');
     }
     // Current-data gaps degrade only the affected claim scope. They must not
     // erase educational, legal/tax, or conditional analysis that remains useful.
@@ -419,40 +419,43 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     // tools opened "일반 설명만" and was labelled "확인 필요" because only typed claims were counted).
     var figuresShown = publishedClaims.length > 0 || keptFigures;
     if (!isPartialStream && currentSensitive && !sessionReady && !figuresDated) {
-      applyLimitation('market-session-evidence-unavailable', '시장 세션 근거 미수신: 장중·장외 상태와 최신 수치는 확인 보류하며, 아래 내용은 확인된 기존 근거와 조건부 분석 범위입니다.');
+      applyLimitation('market-session-evidence-unavailable', '장중인지 마감 뒤인지 확인하지 못해, 확인된 종가와 자료 범위에서 답했습니다.');
     }
-    if (!isPartialStream && publishablePlan.droppedClaims.length) applyLimitation('answer-plan-claim-degraded', '출처나 관측 시각을 확인할 수 없는 주장은 제외했습니다. 확인 가능한 설명을 아래에 제공합니다.');
+    if (!isPartialStream && publishablePlan.droppedClaims.length) applyLimitation('answer-plan-claim-degraded', '출처나 관측 시각을 확인할 수 없는 주장은 뺐습니다.');
     // The notice follows what the filters did: a current figure that was written and removed. A plan that did not validate
     // because its prose figures carry no typed claim (every text-first answer) says nothing about those figures: the
     // filters checked each one. Only without filter counts does an invalid plan stand for "unverified".
     if (!isPartialStream && currentSensitive && _aioHasCurrentNumericContent(raw) && (removedFigures !== null ? removedFigures > 0 : answerPlanAudit.status !== 'valid')) {
-      applyLimitation('current-numeric-claim-unverified', '최신 수치의 근거를 확인하지 못했습니다. 숫자를 활용하기 전에 관측 시각과 원문을 확인하세요.');
+      applyLimitation('current-numeric-claim-unverified', '근거를 찾지 못한 최신 수치는 뺐습니다.');
     } else if (!isPartialStream && gate.blocked !== true && claimAudit && claimAudit.status === 'not-structured' && /(현재|지금|오늘|현시점|방금|as of)/i.test(visible) && /\d/.test(visible)) {
-      limitationNotes.push('이 답변의 수치는 자동 검증되지 않았습니다. 관측 시각과 원문을 직접 확인하세요.');
+      limitationNotes.push('이 답변의 수치는 앱이 자료와 맞춰 보지 못했습니다. 쓰기 전에 원문과 시각을 확인하세요.');
       gate = Object.assign({}, gate, { unverifiedNumericNotice: true });
     }
     if (!isPartialStream && researchRequired && (!meta.researchGate || meta.researchGate.ready !== true)) {
-      applyLimitation('research-evidence-unavailable', '웹 검색 근거 미수신: 최신 사실·수치·원인 단정은 확인 보류합니다. 아래 답변은 주입된 데이터, 기존 검증 근거와 일반 원리에 기반한 조건부 분석입니다.');
+      applyLimitation('research-evidence-unavailable', '웹검색 결과를 받지 못해 앱 자료와 일반 원리로 답했고, 최신 사실과 원인은 단정하지 않았습니다.');
     }
     if (!isPartialStream && researchRequired && meta.researchGate?.ready === true && meta.researchGate.currentClaimsAllowed !== true) {
-      applyLimitation('research-freshness-unverified', '검색 출처를 바탕으로 설명합니다. 자료의 발행·사건 시점을 확인하지 못한 부분은 최신 사실로 확정하지 않았습니다.');
+      applyLimitation('research-freshness-unverified', '검색 자료의 발행 시점을 확인하지 못한 내용은 최신 사실로 단정하지 않았습니다.');
     }
     if (!isPartialStream && meta.completion && meta.completion.truncated === true) {
-      applyLimitation('model-output-truncated', '응답 길이 한도 도달: 완결되지 않은 구조에서 복구 가능한 설명만 표시했습니다. 누락된 항목은 후속 질문으로 나눠 확인하세요.');
+      applyLimitation('model-output-truncated', '답이 길이 한도에서 끊겨 앞부분만 표시했습니다. 빠진 부분은 나눠서 물어보세요.');
     }
+    // A premise notice needs a premise the classifier could check ("오늘 시장 왜 올랐어?" names no stock and no period:
+    // its UNVERIFIED says nothing about the question). Only an observed opposite or conflicting move reaches the header.
+    var answerPublication = window.AIO_ARCH && typeof window.AIO_ARCH.getAIOrchestrator === 'function' ? window.AIO_ARCH.getAIOrchestrator()?.answerPublication : null;
     var premiseState = questionPlan && questionPlan.premise;
     var premiseStatus = String(premiseState && premiseState.status || '').toUpperCase();
-    if (!isPartialStream && premiseState && Array.isArray(premiseState.assertions) && premiseState.assertions.length &&
-        ['CONTRADICTED', 'CONFLICT', 'UNVERIFIED'].indexOf(premiseStatus) >= 0) {
-      var premiseNotice = premiseStatus === 'CONTRADICTED' ? '질문의 전제와 반대인 관측이 확인되었습니다. 전제를 사실로 단정하지 않고 조건부로 설명합니다.'
-        : premiseStatus === 'CONFLICT' ? '질문의 전제를 판정하는 관측이 서로 충돌합니다. 전제를 확인되지 않은 상태로 두고 조건부로 설명합니다.' : '질문의 전제를 확인할 근거가 부족합니다. 전제를 확인되지 않은 상태로 두고 조건부로 설명합니다.';
+    var premiseFormed = !!(answerPublication && typeof answerPublication.premiseCheckable === 'function' && answerPublication.premiseCheckable(premiseState));
+    if (!isPartialStream && premiseFormed && ['CONTRADICTED', 'CONFLICT', 'UNVERIFIED'].indexOf(premiseStatus) >= 0) {
+      var premiseNotice = premiseStatus === 'CONTRADICTED' ? '질문과 달리 실제 움직임은 반대 방향이었습니다. 질문의 전제를 사실로 두지 않고 설명했습니다.'
+        : premiseStatus === 'CONFLICT' ? '자료마다 움직임 방향이 달라 질문의 전제를 확정하지 못했습니다.' : '질문에 담긴 움직임을 확인할 자료가 없어 전제로 단정하지 않았습니다.';
       applyLimitation('premise-' + premiseStatus.toLowerCase(), premiseNotice);
     }
     if (limitationNotes.length && gate.blocked !== true) {
-      var limitationSummary = window.AIO_ARCH && typeof window.AIO_ARCH.getAIOrchestrator === 'function' && window.AIO_ARCH.getAIOrchestrator()?.answerPublication?.summarizeAnswerLimitations;
+      var limitationSummary = answerPublication && answerPublication.summarizeAnswerLimitations;
       var searchSummary = searchCitations.length ? { searchedSentences: filterCounts && filterCounts.searchedSentences, removedNumericSentences: filterCounts && filterCounts.removedNumericSentences, toolDates: filterCounts && filterCounts.toolDates, derivedSentences: filterCounts && filterCounts.derivedSentences, brokenSentences: filterCounts && filterCounts.brokenSentences, withheldTopics: filterCounts && filterCounts.withheldTopics } : null;
       var limitationLine = limitationSummary ? limitationSummary((gate.limitations || []).concat(gate.unverifiedNumericNotice ? ['current-numeric-claim-unverified'] : []), { figuresShown: figuresShown, search: searchSummary }) : '';
-      if (!limitationLine && !searchSummary) limitationLine = '※ 확인 안 된 부분이 있어 조건부로 설명합니다';
+      // With no header line the notes stay in the folded 답변 근거 panel only.
       gate = Object.assign({}, gate, { text: (limitationLine ? limitationLine + '\n\n' : '') + gate.text, limitationNotes: limitationNotes });
     }
     // The evidence label reads the gate (the panel hands it the gate): a text-first answer whose figures all passed the
@@ -549,7 +552,7 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
       '수치: 주입된 데이터, 도구 결과와 검색 결과에 있는 수치는 그 수치가 필요한 문장에 기준일이나 기준(예: "11월 10일 종가 기준")과 함께 쓴다. 질문이 물은 수치가 그 자료에 있으면 반드시 답하고, 자료의 수치로 계산할 수 있는 값(비율·차이·배수)은 계산해서 식과 함께 답한다. 조건·임계값("VIX가 20을 넘으면")과 개념 설명용 예시 숫자는 본문에 써도 된다. 그 자료에 없는 현재 수치는 쓰지 말고 무엇이 확인되지 않았는지 한 번만 밝혀라.\n' +
       '[AI_ANSWER_META] 블록(JSON 한 개, 글에 쓴 문장을 되풀이하지 않는다):\n' +
       '- claims: 글에 쓴 핵심 수치. 각 수치 claim은 type, text, metric, entity, value, unit, scale, asOf, source, evidenceIds, status를 채운다. metric/entity/scale은 주입된 evidence registry에서 그대로 복사하고 entity가 비어 있으면 빈 문자열로 둔다. 수치가 없으면 빈 배열.\n' +
-      '- followUps: 이 답변 다음에 실제로 이어질 만한 구체적 질문 2~3개(이번 답변과 사용 가능한 데이터에 연결된 것).\n' +
+      '- followUps: 이 답에서 한 걸음 더 들어가는 질문 2~3개. 답에 나온 가격 수준, 다음 일정, 반대 시나리오처럼 이 답의 내용을 이어 묻는다(예: "엔비디아가 50일선 아래로 내려가면 어떻게 봐?"). "다른 종목도 알려줘" 같은 일반 질문은 쓰지 않는다.\n' +
       '- remember(선택): 사용자가 이 대화에서 자기 자신에 대해 직접 밝힌 것(보유·관심 종목, 투자 기간·목표, 다르게 설명해 달라는 요청) 가운데 다음 답에 도움이 될 것만 최대 2개, 각 60자 이내. 추측하지 말고, 건강·경제적 어려움·신원 정보와 계좌번호·금액은 적지 않으며, 해당이 없으면 이 필드를 빼라.\n' +
       '형식 예:\n직접 답 문단\n\n### 섹션 제목\n근거·해석·조건\n\n[AI_ANSWER_META]{"claims":[],"citations":[],"followUps":[]}[/AI_ANSWER_META]\n';
   };

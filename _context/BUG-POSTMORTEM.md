@@ -60,6 +60,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2798 - v60.79 - 예산 절약 모드가 웹검색과 함께 앱 자료 도구까지 모두 뺌 (2026-12-01)
+
+- symptom/reproduction: 월 예산이 낮을 때 Worker가 요청에서 tools 전체를 지워, 프롬프트는 도구를 설명하는데 모델은 앱 자료 도구를 하나도 부를 수 없었다.
+- root_cause: 절약 변형은 호스팅 검색이 유일한 도구였던 P1759 때 만들어졌고, v60.02에서 함수 도구가 섞인 뒤에도 고쳐지지 않았다. 비용을 키우는 것은 호출 요금이 붙는 web_search뿐이다.
+- fix: 절약 변형이 web_search와 max_tool_calls만 빼고 함수 도구와 parallel_tool_calls를 남긴다. tool_choice는 auto·none·남은 함수 지정일 때만 유지한다.
+- violated_rule: 프롬프트가 설명하는 도구와 실제 요청의 도구는 같아야 한다
+- prevention: worker/openai-contract.test.mjs가 절약 변형에 함수 12개가 남고 예약액이 검색 포함 예약보다 작음을 확인한다.
+- verification/residual: node scripts/ci-worker-openai-contract-check.mjs; 실제 Worker 동작은 배포 뒤 예산이 낮은 달에만 확인 가능
+- files: cloudflare-worker-proxy.js, worker/openai-contract.test.mjs
+
+## P2797 - v60.79 - AI 답변 머리말이 읽히지 않고, 꼬리 문장이 홀로 남고, 같은 수치가 두세 번 반복됨 (2026-12-01)
+
+- symptom/reproduction: 2026-12-01 실제 답변: '오늘 시장 왜 올랐어?'에 '질문 전제 확인 안 됨 — 조건부 설명'이 붙었고, 앞 문장이 빠진 뒤 '다만 …' 문장만 남았으며, 확인된 수치 목록이 본문 수치를 그대로 되풀이해 약 2,400자가 됐다. 답에 나온 종목과 화면으로 갈 수 없었고, 매크로·흐름·과거 기록 도구를 써도 근거 표시가 없었다.
+- root_cause: 전제 알림이 대상과 기간을 정하지 못한 질문에도 떴고, 수치 문장을 뺄 때 그 문장에 기대는 뒷문장을 함께 보지 않았으며, 수치 목록이 본문에 이미 쓴 값을 걸러내지 않았다. 근거 표시는 도구 여덟 개 중 네 개만 알았다.
+- fix: 전제 알림은 확인할 수 있는 전제에만 띄우고 머리말을 쉬운 문장으로 바꿨다. 빠진 문장만 꾸미는 뒷문장은 함께 뺀다. 본문에 쓴 수치는 목록에 다시 싣지 않는다. 답의 순서(첫 두 문장에 답)·길이·앱 자료 먼저 쓰기를 프롬프트에 넣었다. 답의 종목 기호와 화면 이름은 그 화면으로 가는 링크가 되고, 근거 표시는 모든 자료 도구를 한 표에서 읽는다.
+- violated_rule: 답은 질문에 먼저 답하고, 독자가 읽을 수 없는 문장과 반복을 남기지 않는다
+- prevention: 단위 사례 answer-orphans·answer-links가 꼬리 문장, 링크의 충돌 단어·적대 입력, 도구별 근거 표시를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs, node scripts/ci-ai-intelligence-contract-check.mjs, node scripts/ci-chat-response-layout-browser-check.mjs
+- files: src/ai/response/publication.js, src/ai/response/request-pipeline.js, src/ai/response/renderer.js, src/ai/response/answer-modes.js, src/ai/prompt/lean-prompt.js, src/ui/chat/answer-links.js, src/ui/chat/answer-markdown.js, src/ui/chat/panel.js, src/ai/tools/loop.js, src/ai/context/choosing-blocks.js, src/ui/styles/legacy-chat.css
+
+## P2796 - v60.79 - AI 채팅이 앱에 있는 일정·가격 수준·점검 결과를 쓰지 못하고 웹검색으로 답함 (2026-12-01)
+
+- symptom/reproduction: 2026-12-01 실제 사이트에서 '이번 주에는 뭘 봐야 해?'는 앱의 청문회·실적 일정 대신 웹검색으로 답했고, '엔비디아 지금 사도 돼?'는 이동평균·스윙 가격과 엔비디아 일정 없이 답했다. 한국 종목의 재무·예상치 도구는 거절만 했고, 보유 종목 질문에는 포트폴리오 화면의 점검 결과가 가지 않았다.
+- root_cause: 주간 일정·반등 단계·가격 수준·셋업 읽기·종목 렌즈·포트폴리오 점검은 화면 컴포넌트 안에서만 조립됐고, 채팅 도구는 화면이 열려 있을 때의 전역값에 기대거나 그 자료를 아예 읽지 않았다.
+- fix: 화면의 입력 조립을 공유 선택자·도메인 함수로 옮기고 화면과 채팅이 같은 함수를 부르게 했다. macro 도구에 week 주제, scenario_record에 rebound, technicals·trend에 날짜가 붙은 가격 수준·셋업 읽기·스크리너 판정·종목 렌즈, 한국 종목의 재무·예상치(앱에 있는 값과 수집하지 않는 값 한 줄), 질문 종목의 다가오는 일정, 동의한 보유 내역의 점검 결과를 넣었다. 도구 수는 12개 그대로다. 동의 문구에 점검 결과를 명시했다.
+- violated_rule: 화면과 채팅은 같은 소유 함수의 같은 입력으로 말한다
+- prevention: 단위 사례 chat-week-schedule·stock-levels·portfolio-chat-checks가 채팅 줄을 소유 함수의 값과 항목별로 대조하고, 화면 전역값을 엉뚱한 값으로 바꿔도 출력이 같음을 확인한다. 질문 세트에 네 문항을 더했다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs, node scripts/ci-ai-intelligence-contract-check.mjs, node scripts/ci-ai-chat-question-set-check.mjs; 실제 모델 답변은 배포 뒤 같은 두 질문으로 확인
+- files: src/ai/context/week-schedule.js, src/ai/context/opening-context.js, src/ai/context/technical-lines.js, src/ai/context/kr-stock-facts.js, src/ai/context/portfolio-check-lines.js, src/ai/context/personal-turn.js, src/ai/context/policy-lines.js, src/ai/tools/market-tools.js, src/ai/tools/stock-tools.js, src/app/chat-globals.js, src/data/selectors/schedule-inputs.js, src/data/selectors/briefing-schedule-input.js, src/data/selectors/stock-lens.js, src/data/sec-fiscal-history.js, src/domain/technical/chart-coach-read.js, src/domain/portfolio/spread.js, src/domain/market/signal/vix-band-record.js
+
 ## P2795 - v60.78 - 신용·자금 조달 뉴스 피드가 72시간 넘게 쓸 기사를 내지 못함 (2026-12-01)
 
 - symptom/reproduction: 2026-11-30 22:35Z 데이터 감시가 'Google News - Credit/Funding' 피드에 72시간 넘게 쓸 기사가 없다고 실패했다.

@@ -132,7 +132,10 @@ export function rangeExtremesOf(highs, lows, sessions = T.rangeSessions) {
   if (!hi.length || !lo.length) return null;
   let firstValid = from;
   while (firstValid < n && !(highs[firstValid] > 0 && lows[firstValid] > 0)) firstValid += 1;
-  return Object.freeze({ high: Math.max(...hi), low: Math.min(...lo), sessions: n - from, fullYear: n - firstValid >= Math.min(sessions, T.fullYearSessions) });
+  const high = Math.max(...hi), low = Math.min(...lo);
+  // The latest bar that set each extreme, so a reader can date it.
+  const highIndex = highs.lastIndexOf(high, n - 1), lowIndex = lows.lastIndexOf(low, n - 1);
+  return Object.freeze({ high, low, highIndex, lowIndex, sessions: n - from, fullYear: n - firstValid >= Math.min(sessions, T.fullYearSessions) });
 }
 
 /**

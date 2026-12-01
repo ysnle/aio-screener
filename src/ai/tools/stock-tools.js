@@ -1,7 +1,8 @@
 // Chat tools about one listed company. Each wraps a reader the screens already use; none computes anything new.
 // A tool returns { text, asOf, entities } or { error } (the registry turns both into the model's tool output).
 import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
-import { chatTechnicalBlock } from '../context/technical-lines.js';
+import { chatTechnicalBlock, chatLevelSummary } from '../context/technical-lines.js';
+import { krFundamentalsText, krConsensusText } from '../context/kr-stock-facts.js';
 import { chatStockTrendLine, screenRowFor } from '../context/stock-trend-line.js';
 import { companyProfileEntry, companyStoryFor, requestCompanyStory } from '../../data/company-profiles.js';
 import { consensusRowFor, requestConsensusEstimates, CONSENSUS_KEY } from '../../data/consensus-estimates.js';
@@ -51,7 +52,7 @@ const priceHistory = {
 
 const technicals = {
   name: 'technicals',
-  description: '최대 세 종목의 차트 화면 기술 판정(이동평균·RSI·추세 읽기·전환 조건)을 완료된 일봉으로 돌려준다.',
+  description: '최대 세 종목의 차트 화면 판정을 완료된 일봉으로 돌려준다: 가격 레벨(20·50·200일선 가격과 종가 거리, 52주 고점·저점과 날짜, 직전 스윙 저점·고점, 하루 평균 변동폭, 레벨 지도), 전환 조건 가격, 셋업 점검표, 스크리너 진입 시점 분류, 종목 렌즈(논지 조건·깨짐 신호). 지금 사도 되는지·진입 구간 질문의 조건부 시나리오에 쓴다.',
   parameters: objectSchema({ symbols: { type: 'array', items: SYMBOL, description: '종목 1~3개' } }),
   maxChars: 6000,
   label: (args, root) => `${(Array.isArray(args?.symbols) ? args.symbols : []).slice(0, 3).map((raw) => symbolLabel(root, resolveToolSymbol(root, raw) || raw)).join('·')} 차트 지표`,
@@ -70,28 +71,28 @@ const technicals = {
 
 const trend = {
   name: 'trend',
-  description: '한 종목의 주가 추이 한 줄(50·200일선 추세, 5거래일·1개월·3개월 수익률, 52주 범위 위치, RSI)을 종목 화면과 같은 값으로 돌려준다.',
+  description: '한 종목의 주가 추이 한 줄(50·200일선 추세, 5거래일·1개월·3개월 수익률, 52주 범위 위치, RSI)을 종목 화면과 같은 값으로, 50·200일선·52주 고점·저점·직전 스윙 저점의 가격 한 줄과 함께 돌려준다.',
   parameters: objectSchema({ symbol: SYMBOL }),
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 주가 추이`,
   async run({ symbol }, { root }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
-    const line = await chatStockTrendLine(sym, { root, timeoutMs: 6000 });
+    const [line, levels] = await Promise.all([chatStockTrendLine(sym, { root, timeoutMs: 6000 }), chatLevelSummary(sym, { root, timeoutMs: 6000 })]);
     const session = day(screenRowFor(root, sym)?.row?.factorSessionDate);
     if (!line || !session) return { error: `${sym}의 주가 추이 자료가 없습니다(종목 화면에도 추세가 표시되지 않는 종목).` };
-    return { text: `[주가 추이] ${sym}: ${line}`, asOf: `${session} 종가`, entities: [sym] };
+    return { text: `[주가 추이] ${sym}: ${line}${levels ? `\n[${sym} ${levels}]` : ''}`, asOf: `${session} 종가`, entities: [sym] };
   }
 };
 
 const fundamentals = {
   name: 'fundamentals',
-  description: '미국 상장 종목의 공용 SEC 연간 공시 재무(매출·이익·현금·부채 등 공시된 항목만)를 돌려준다. 한국 종목은 없다.',
+  description: '미국 상장 종목의 공용 SEC 연간 공시 재무(매출·이익·현금·부채 등 공시된 항목만)를 돌려준다. 한국 종목은 앱에 있는 값(스크리너 행의 배당·수익률, 조사된 최근 분기 실적과 사업부)과 수집하지 않는 항목을 돌려준다.',
   parameters: objectSchema({ symbol: SYMBOL }),
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 재무`,
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
-    if (isKrSymbol(sym)) return { error: `${sym}: 공용 SEC 공시 재무는 미국 상장 종목에만 있습니다.` };
+    if (isKrSymbol(sym)) return krStockTool(root, sym, now, krFundamentalsText);
     // The stock screen's SEC reader and formatter (src/app/bootstrap.js, compatibility-globals.js), as the chat's deep block reads them.
     if (typeof root?.AIO?.readPublicFundamentals !== 'function' || typeof root?.AIO?.formatSecResearchEvidence !== 'function') return { error: '공시 재무 자료를 읽을 수 없습니다.' };
     const record = (await root.AIO.readPublicFundamentals([sym]))?.[sym] || null;
@@ -147,6 +148,24 @@ async function storyFreshnessFor(root, story, sym, now) {
   return storyFreshness(story, root?.[EARNINGS_CALENDAR.key]?.earnings || [], today, { briefs: root?.[EVENT_BRIEFS.key]?.briefs || [], quarters });
 }
 
+// A KRX listing's fundamentals or consensus: what the app holds (screener row, researched story) and one line naming what
+// it does not collect. The story's numbers carry the 종목 screen's freshness warning when a newer report is out.
+async function krStockTool(root, sym, now, format) {
+  if (!companyStoryFor(root, sym) && !(root?.[COMPANY_PROFILE_INDEX.key] && !companyProfileEntry(root, sym))) {
+    await waitFor((done) => requestCompanyStory(root, sym, done), 5000);
+  }
+  const story = companyStoryFor(root, sym);
+  const researched = day(story?.researchedAt);
+  const row = screenRowFor(root, sym)?.row || null;
+  const { text, held } = format(sym, { row, story: researched ? story : null });
+  const freshness = researched ? await storyFreshnessFor(root, story, sym, now) : null;
+  const stale = freshness?.state === 'stale' ? `${freshness.newReport ? `${freshness.newReport} 새 실적 발표` : `${freshness.newQuarterEnd}에 끝난 분기 공시`} 이전 조사라 아래 조사 숫자는 그 전 보고서 기준입니다.\n` : '';
+  const session = day(row?.factorSessionDate);
+  const today = new Date(Number.isFinite(now) ? now : Date.now()).toISOString().slice(0, 10);
+  const asOf = [session ? `${session} 종가` : '', researched ? `조사 ${researched}` : ''].filter(Boolean).join(' · ') || `${today} 조회, 수집 자료 없음`;
+  return { text: `${stale}${text}`, asOf, entities: held ? [sym] : [] };
+}
+
 // The next scheduled earnings release within 60 days ('' when the calendar has none or cannot be read).
 async function nextEarningsLine(root, sym, now) {
   try {
@@ -163,13 +182,13 @@ async function nextEarningsLine(root, sym, now) {
 
 const consensus = {
   name: 'consensus',
-  description: '미국 상장 종목의 애널리스트 컨센서스(향후 4개 분기 예상 EPS, Forward PER, 최근 4주 추정치 변경)와 다음 실적 발표 예정일을 돌려준다.',
+  description: '미국 상장 종목의 애널리스트 컨센서스(향후 4개 분기 예상 EPS, Forward PER, 최근 4주 추정치 변경)와 다음 실적 발표 예정일을 돌려준다. 한국 종목은 조사된 예상치 메모·회사 가이던스와 수집하지 않는 항목을 돌려준다.',
   parameters: objectSchema({ symbol: SYMBOL }),
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 시장 예상치`,
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
-    if (isKrSymbol(sym)) return { error: `${sym}: 컨센서스 자료는 미국 상장 종목에만 있습니다.` };
+    if (isKrSymbol(sym)) return krStockTool(root, sym, now, krConsensusText);
     if (!root?.[CONSENSUS_KEY]) await requestConsensusEstimates(root);
     const row = screenRowFor(root, sym)?.row || null;
     const point = buildConsensusPoint(row, consensusRowFor(root, sym), { now });

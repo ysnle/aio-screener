@@ -9,8 +9,44 @@
 import { RULES } from '../rules/thresholds.js';
 import { sectorBand } from './concentration-bands.js';
 import { thresholdText } from '../shared/number.js';
+import { holdingListingKey } from './fx.js';
 
 const BANDS = RULES.portfolio;
+
+/** The legacy positions on the surface's base-currency values; an unconverted currency mix is refused, unpriced ones counted. */
+export function baseValueRows(surface, positions = []) {
+  const list = Array.isArray(positions) ? positions : [];
+  if (surface && surface.currencyState === 'mixed-without-conversion') return { blocked: true, rows: [], excluded: list.length };
+  const byTicker = new Map();
+  for (const row of Array.isArray(surface?.rows) ? surface.rows : []) {
+    const key = String(row?.symbol || row?.ticker || '').toUpperCase();
+    const value = Number(row?.value);
+    if (key && Number.isFinite(value) && value > 0) byTicker.set(key, value);
+  }
+  const rows = list.map((position) => ({ sym: position.ticker, value: byTicker.get(String(position.ticker || '').toUpperCase()) ?? null }));
+  const valued = rows.filter((row) => row.value != null);
+  return { blocked: false, rows: valued, excluded: rows.length - valued.length, currency: surface?.valuationCurrency || null };
+}
+
+/**
+ * The panel's input: the base-value rows (baseValueRows) joined to their screener rows by the listing the portfolio reader
+ * resolved, and the denominator (total assets with cash when known and not below the positions, else the position sum).
+ */
+export function exposurePanelInput({ surface = null, base = null, screenerRows = [] } = {}) {
+  if (!base || base.blocked) return { base, blocked: true };
+  const surf = surface || {};
+  const db = Array.isArray(screenerRows) ? screenerRows : [];
+  const listingOf = new Map((Array.isArray(surf.rows) ? surf.rows : []).map((row) => [String(row?.symbol || '').toUpperCase(), holdingListingKey(row)]));
+  const find = (sym) => {
+    const listing = listingOf.get(String(sym || '').toUpperCase()) || sym;
+    return db.find((row) => row.sym === sym || row.sym === listing) || null;
+  };
+  const rows = (Array.isArray(base.rows) ? base.rows : []).map((r) => ({ sym: r.sym, value: r.value, stock: find(r.sym) }));
+  const posSum = rows.reduce((s, r) => s + (r.value || 0), 0);
+  const total = surf.totalAssets != null && Number.isFinite(surf.totalAssets) && surf.totalAssets >= posSum && surf.totalAssets > 0 ? surf.totalAssets : posSum;
+  return { base, blocked: false, rows, posSum, total, basisNote: total === posSum ? '주식 부분 중' : '현금 포함 총자산 대비' };
+}
+
 const isEtf = (row) => !!row.stock && (row.stock.index === 'ETF' || row.stock.sector === 'ETF');
 const kindOf = (row) => (row.stock?.sector && row.stock.sector !== 'ETF' ? 'sector' : isEtf(row) ? 'etf' : 'none');
 

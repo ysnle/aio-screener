@@ -4,6 +4,7 @@
 // chart: stock-chart.js is reachable from bootstrap (openMarketChart), so these stay out of the boot module set.
 import { buildPriceLevels, checkPricePlan } from '../../domain/technical/price-levels.js';
 import { SETUP_STAGES, setupFacts, setupLifecycle, breakoutChecklist, timeframeAlignment, pastBreakouts, pastBreakoutsText } from '../../domain/technical/setup-coach.js';
+import { chartLevelMap, levelMapView, setupCoachRead } from '../../domain/technical/chart-coach-read.js';
 import { buildEarningsSchedule } from '../../domain/fundamental/analysis-read.js';
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
@@ -18,7 +19,7 @@ import { createStorageGateway } from '../../platform/storage.js';
 import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 
 // The domain functions the sections use, passed as one object so stock-chart.js reads them through this lazy module.
-export const tools = Object.freeze({ buildPriceLevels, checkPricePlan, SETUP_STAGES, setupFacts, setupLifecycle, breakoutChecklist, timeframeAlignment, pastBreakouts, pastBreakoutsText, buildEarningsSchedule });
+export const tools = Object.freeze({ buildPriceLevels, checkPricePlan, SETUP_STAGES, setupFacts, setupLifecycle, breakoutChecklist, timeframeAlignment, pastBreakouts, pastBreakoutsText, buildEarningsSchedule, chartLevelMap, levelMapView, setupCoachRead });
 
 // v58.75 (teach-and-check D1–D4, D6): '셋업 읽기' — the life-cycle band, the pre-breakout checklist (a count, with each
 // principle and current value), the weekly/daily agreement and this stock's own past breakouts, then the next steps.
@@ -93,11 +94,13 @@ export function setupCoachSection(doc, root, sym, analysis, regime, tools, hasLe
   let leadDetail = [];
   try { leadDetail = scenarioLead(marketInterpretation(root)?.crossroads).detail || []; } catch (_) { leadDetail = []; }
   if (leadDetail.length) { const list = el(doc, 'ul', null, 'chart-lead-detail theme-strength-basis'); leadDetail.forEach((line) => list.append(el(doc, 'li', line))); section.append(list); }
-  // One fact table for the life cycle and the checklist (the style lenses read the same setupFacts).
-  const facts = tools.setupFacts(analysis);
-  const life = tools.setupLifecycle(analysis, facts);
+  // One fact table for the life cycle and the checklist (the style lenses read the same setupFacts); the chat's
+  // technicals tool reads the same setupCoachRead.
+  const read = tools.setupCoachRead(sym, analysis, { regime });
+  const facts = read.facts;
+  const life = read.lifecycle;
   // The AI panel reads the same life-cycle stage, checklist and timeframe reading the screen shows (null for another symbol).
-  root.__aioSetupCoach = { symbol: sym, asOf: analysis.asOf, lifecycle: life, checklist: null, alignment: tools.timeframeAlignment(analysis), pastBreakouts: tools.pastBreakoutsText(tools.pastBreakouts(analysis)), market: marketContextLine(root, regime) };
+  root.__aioSetupCoach = { symbol: sym, asOf: analysis.asOf, lifecycle: life, checklist: null, alignment: read.alignment, pastBreakouts: read.pastBreakouts, market: marketContextLine(root, regime) };
   root._aioSetupCoachFor = (symbolArg) => { const want = String(symbolArg || '').trim().toUpperCase(); const current = root.__aioSetupCoach; return current && (!want || want === current.symbol) ? current : null; };
   if (life) {
     const box = el(doc, 'div', null, 'chart-life');

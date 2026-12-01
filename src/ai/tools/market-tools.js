@@ -1,12 +1,18 @@
 // Chat tools about the market as a whole: the screener query, the 테마 screen's sector and theme flow, the 매크로 release
-// rows, the long-history scenario and theme-stage records, and the news cache. Each wraps a reader the screens or the chat already use.
+// rows and the week's schedule, the long-history scenario, rebound and theme-stage records, and the news cache. Each wraps a reader the screens or the chat already use.
 import { buildChatMacroLines, kstStamp } from '../context/chat-macro-lines.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { SCENARIO_OUTCOMES, STRESS_OUTCOMES } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, SCENARIO_OUTCOMES, STRESS_OUTCOMES } from '../../data/artifact-registry.js';
 import { currentScenarioOutcomes } from '../../domain/scenarios/outcome-fingerprints.js';
 import { branchDecisionFrame, decisionFrameContext, themeDecisionFrame } from '../../domain/scenarios/decision-frame.js';
 import { correctionReading } from '../../domain/scenarios/correction-base-rates.js';
-import { vixBandRecord, vixBandRiskLine } from '../../domain/market/signal/vix-band-record.js';
+import { vixBandRecord, vixBandFrequencyLines } from '../../domain/market/signal/vix-band-record.js';
+import { rallyAttemptRead, leaderConfirmation } from '../../domain/market/regime/rally-attempt.js';
+import { RALLY_STAGE_BASE_RATES, rallyBaseRateFactLines } from '../../domain/market/regime/rally-base-rates.js';
+import { baseRateFactLine } from '../../domain/shared/base-rate.js';
+import { RALLY_STAGE_NAMES, rallyStages, rallyStageFactLines } from '../../domain/market/regime/rally-stages.js';
+import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
+import { loadWeekInputs, weekSchedule, weekScheduleText } from '../context/week-schedule.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { BRANCH_ANALOGS, THEME_STATES, THEME_OUTCOME_BENCHMARK, frequencyText, themeOutcomeCurrent } from '../../domain/scenarios/analogs.js';
@@ -30,7 +36,19 @@ import { marketReadingFundingLines } from '../../domain/themes/ai-funding-chain.
 const objectSchema = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const latest = (values) => values.map(day).filter(Boolean).sort().at(-1) || null;
 const FUNDING_TOPIC = 'ai-funding';
-const MACRO_TOPICS = Object.freeze({ macro: '미국 매크로', 'kr-macro': '한국 매크로', fxbond: '환율·채권', [FUNDING_TOPIC]: 'AI 자금 조달 사슬' });
+const WEEK_TOPIC = 'week';
+const MACRO_TOPICS = Object.freeze({ macro: '미국 매크로', 'kr-macro': '한국 매크로', fxbond: '환율·채권', [FUNDING_TOPIC]: 'AI 자금 조달 사슬', [WEEK_TOPIC]: '이번 주 일정' });
+
+// The week ahead the 오늘, 시장 상태 and 브리핑 screens list (week-schedule.js reads their owners with the same inputs):
+// hearings, releases, the rate decision, the heavy and leading reports, each with the screen's own why sentence.
+async function weekTopic(root, now) {
+  await loadWeekInputs(root);
+  const week = weekSchedule(root, { nowMs: now });
+  const text = weekScheduleText(week, { briefs: root?.[EVENT_BRIEFS.key] || null });
+  if (!text) return { error: '이번 주 일정 자료를 받지 못했습니다. 일정을 추정하지 않는다.' };
+  const calendarDay = day(root?.[EARNINGS_CALENDAR.key]?.generatedAt);
+  return { text, asOf: `${kstStamp(now)} 조회${calendarDay ? `, 실적 일정 ${calendarDay} 수집` : ''}`, entities: [...new Set(week.rows.flatMap((row) => row.symbols || []))] };
+}
 
 // The AI funding chain (테마와 섹터) with the hand-researched rows behind it: capex against cash flow, bond yields and
 // spreads, and the figures no machine source publishes (single-name CDS, private credit, compute and memory prices, fund
@@ -230,13 +248,14 @@ const moneyFlow = {
 
 const macro = {
   name: 'macro',
-  description: '매크로 화면과 같은 확정 종가·공식 발표 수치를 돌려준다. topic: macro(미국 물가·고용·금리·VIX·정책금리), kr-macro(한국 정책 포함), fxbond(달러·환율·국채·크레딧), ai-funding(AI 설비투자 자금 조달 사슬: 빅테크 설비투자·현금흐름, 회사채 금리·스프레드, 손으로 조사한 개별 기업 CDS·사모 신용·GPU 임대료·메모리 가격·펀드 자금 흐름).',
+  description: '매크로 화면과 같은 확정 종가·공식 발표 수치와 일정을 돌려준다. topic: macro(미국 물가·고용·금리·VIX·정책금리), kr-macro(한국 정책 포함), fxbond(달러·환율·국채·크레딧), ai-funding(AI 설비투자 자금 조달 사슬: 빅테크 설비투자·현금흐름, 회사채 금리·스프레드, 손으로 조사한 개별 기업 CDS·사모 신용·GPU 임대료·메모리 가격·펀드 자금 흐름), week(이번 주·다음 주 일정: 오늘·시장 상태·브리핑 화면과 같은 청문회·지표 발표·FOMC·주요 실적 발표일, 각 일정이 지금 판단에 왜 중요한지와 관련 종목). "이번 주 뭘 봐야 해", "다음 주 일정", "실적 발표 언제" 같은 질문은 웹 검색보다 week를 먼저 쓴다.',
   maxChars: 6000,
   parameters: objectSchema({ topic: { type: 'string', enum: Object.keys(MACRO_TOPICS), description: '자료 묶음' } }),
-  label: (args) => (args?.topic === FUNDING_TOPIC ? MACRO_TOPICS[FUNDING_TOPIC] : `${MACRO_TOPICS[args?.topic] || '매크로'} 지표`),
+  label: (args) => ([FUNDING_TOPIC, WEEK_TOPIC].includes(args?.topic) ? MACRO_TOPICS[args.topic] : `${MACRO_TOPICS[args?.topic] || '매크로'} 지표`),
   async run({ topic }, { root, now }) {
     if (!MACRO_TOPICS[topic]) return { error: `topic은 ${Object.keys(MACRO_TOPICS).join(', ')} 중 하나입니다.` };
     if (topic === FUNDING_TOPIC) return fundingTopic(root, now);
+    if (topic === WEEK_TOPIC) return weekTopic(root, now);
     const lines = buildChatMacroLines({ ctxId: topic, root, timeLabel: kstStamp(now) });
     let rows = [];
     try { rows = typeof root?._aioScreenBasisEvidence === 'function' ? root._aioScreenBasisEvidence() || [] : []; } catch (_) { rows = []; }
@@ -264,30 +283,43 @@ function correctionLines(outcomes, root) {
   const reading = rates ? correctionReading(rates, { close: last?.value, closeDate: last?.date, series }) : null;
   return reading ? [`${reading.lead}. ${reading.text} ${reading.definition}`] : [];
 }
-// One reader of the VIX-band record (vix-band-record.js) for this tool, 시장 상태 and chat context.
+// One reader of the VIX-band record (vix-band-record.js) for this tool, 시장 상태 and chat context: the owner's lines.
 function vixBandLines(root) {
   const vix = buildCloseSeries(root?._aioHistory || [], 'vix', { through: closeBasis(root?._aioHistory || []) }).at(-1);
-  const record = vixBandRecord(root?.[STRESS_OUTCOMES.key], vix?.value);
-  const risk = vixBandRiskLine(record);
-  if (!risk) return [];
-  if (record.state !== 'current') return [risk.text];
-  // The same non-overlapping cases as the screen's risk line (stressRiskSummary): the up share, its count and the
-  // return quantiles, under the shared sample rule (under 10 cases no rate, 10–29 참고).
-  const { risk: band, baseRisk: base } = record;
-  const pct = (value) => `${Math.round(Number(value))}%`;
-  const up = band.strength.figures
-    ? `${record.horizon}거래일 뒤 오른 경우 ${pct(band.upShare)}(겹치지 않는 사례 ${band.cases}개 중 ${band.upCases}개${band.strength.reference ? ' · 참고' : ''}, 평소 ${pct(base.upShare)}), 중앙값 ${band.median}%, 나쁜 쪽 5% ${band.p05}% 이하`
-    : band.strength.note;
-  return [`VIX ${vix.value.toFixed(1)}(${day(vix.date)}) — ${record.label} 구간: ${up}`, risk.text];
+  return vixBandFrequencyLines(vixBandRecord(root?.[STRESS_OUTCOMES.key], vix?.value), { date: day(vix?.date) });
+}
+
+// The rebound's follow-through count on the Nasdaq Composite (rally-attempt.js, the 시장 상태 strip's reading), the
+// leaders' confirmation, the stage ladder (rally-stages.js) and the stage's counted base rates (rally-base-rates.js, the
+// strip's method fold), each base rate with its sample and period. Counts are written in 회 by the owner (base-rate.js).
+function reboundLines(root) {
+  const history = root?._aioHistory || [];
+  const through = closeBasis(history);
+  const read = rallyAttemptRead(history, { through });
+  if (!read) return { lines: [], through };
+  const leaders = leaderConfirmation(read, { history });
+  // A stage with no counted record says so; the records of the attempt stage it came through stay beside it, labelled.
+  const own = rallyBaseRateFactLines(read, leaders);
+  const rates = own.length || read.phase === 'attempt' ? own
+    : ['이 단계의 기저율: 집계된 기록 없음', ...RALLY_STAGE_BASE_RATES.attempt.map(baseRateFactLine).filter(Boolean).map((line) => `앞 단계(${RALLY_STAGE_NAMES.attempt}) ${line}`)];
+  return { through, lines: [`${FOLLOW_THROUGH_WORDS.label}: ${read.state}`, `규칙: ${read.rule}`, read.plain,
+    leaders ? `주도주 확인(확인 상승일 뒤 ${leaders.window}거래일 안 돌파): ${leaders.word}` : '',
+    ...rallyStageFactLines(rallyStages(history, { through, rally: read })),
+    ...(rates.length ? rates : ['이 단계의 기저율: 집계된 기록 없음'])].filter(Boolean) };
 }
 
 const scenarioRecord = {
   name: 'scenario_record',
-  description: `과거에 비슷한 시장 움직임이나 테마 단계가 있었을 때 이후 흐름의 빈도 기록과 판단 틀(가능성·이익·손실 폭·기회비용·틀렸을 때·근거 종류)을 돌려준다. id는 시장 갈림길(${Object.keys(BRANCH_ANALOGS).join(', ')}), 테마(semiconductor, software, energy, ai_infra 등 영문 테마 id), correction(나스닥 조정이 약세장으로 이어진 횟수, 지금 깊이까지 간 조정 기준), vix(오늘 VIX 구간의 과거 기록).`,
-  parameters: objectSchema({ id: { type: 'string', description: '시장 갈림길 id, 테마 id, correction 또는 vix' } }),
-  label: (args) => (BRANCH_ANALOGS[args?.id] || args?.id === 'correction' || args?.id === 'vix' ? '과거 비슷한 시장 기록' : `${String(args?.id || '테마')} 테마 과거 기록`),
+  description: `과거에 비슷한 시장 움직임이나 테마 단계가 있었을 때 이후 흐름의 빈도 기록과 판단 틀(가능성·이익·손실 폭·기회비용·틀렸을 때·근거 종류)을 돌려준다. id는 시장 갈림길(${Object.keys(BRANCH_ANALOGS).join(', ')}), 테마(semiconductor, software, energy, ai_infra 등 영문 테마 id), correction(나스닥 조정이 약세장으로 이어진 횟수, 지금 깊이까지 간 조정 기준), vix(오늘 VIX 구간의 과거 기록), rebound(반등이 이어질지: 나스닥 종합 반등 확인 신호 단계, 주도주 확인, 반등 단계 사다리와 그 단계의 과거 기저율·표본 수·기간).`,
+  parameters: objectSchema({ id: { type: 'string', description: '시장 갈림길 id, 테마 id, correction, vix 또는 rebound' } }),
+  label: (args) => (BRANCH_ANALOGS[args?.id] || ['correction', 'vix', 'rebound'].includes(args?.id) ? '과거 비슷한 시장 기록' : `${String(args?.id || '테마')} 테마 과거 기록`),
   async run({ id }, { root }) {
     const key = String(id || '').trim();
+    if (key === 'rebound') {
+      const { lines, through } = reboundLines(root);
+      return lines.length ? { text: `【반등 단계와 기저율 · 시장 상태 반등 확인 신호와 같은 판정】\n${lines.join('\n')}`, asOf: `${through} 종가`, entities: [] }
+        : { error: `${through ? `${through} 종가 기준 ` : ''}나스닥 종합이 조정 뒤 반등을 세는 구간이 아닙니다(반등 확인 신호 없음).` };
+    }
     if (key === 'vix') {
       await refreshSharedArtifact(root, STRESS_OUTCOMES).catch(() => null);
       const lines = vixBandLines(root);
@@ -315,7 +347,7 @@ const scenarioRecord = {
       const frame = row ? themeDecisionFrame(row, { cash: marketInterpretation(root)?.crossroads?.cash || null }) : null;
       lines = [...themeLines(outcomes.themes[key], key), frame ? `지금 단계의 판단 틀: ${decisionFrameContext(frame)}` : ''].filter(Boolean);
     }
-    if (!lines.length) return { error: `기록이 없는 id입니다: ${key.slice(0, 40)}. 가능한 id: ${[...Object.keys(BRANCH_ANALOGS), ...Object.keys(outcomes.themes || {}), 'correction', 'vix'].join(', ')}` };
+    if (!lines.length) return { error: `기록이 없는 id입니다: ${key.slice(0, 40)}. 가능한 id: ${[...Object.keys(BRANCH_ANALOGS), ...Object.keys(outcomes.themes || {}), 'correction', 'vix', 'rebound'].join(', ')}` };
     return { text: `【과거 빈도 기록 · ${key}】\n${lines.join('\n')}`, asOf: `${through}까지의 일봉`, entities: [] };
   }
 };
