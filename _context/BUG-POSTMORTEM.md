@@ -60,6 +60,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2812 - v60.83 - 수치가 보이는 답에 '수치 없이 설명했습니다' 머리말 (2026-12-01)
+
+- symptom/reproduction: 실제 질문 '코스피 지난달 왜 올랐어?'의 답이 월간 등락률과 종가를 보여 주면서 '최신 수치를 확인하지 못해 수치 없이 설명했습니다'로 시작했다.
+- root_cause: 머리말의 '수치가 보이는가'를 지금 시점 질문일 때만 계산했다. 지난달처럼 과거 구간 질문은 지금 시점 질문이 아니어서, 본문에 수치가 있어도 없는 것으로 넘어갔고 웹검색 공백 사유가 '수치 없이'로 표시됐다.
+- fix: 머리말이 읽는 값을 질문 종류가 아니라 독자가 보는 본문에서 정한다. 본문에 수치가 있으면 '수치 없이'라고 쓰지 않는다.
+- violated_rule: 답에 대한 안내 문구는 게시된 본문과 맞아야 한다
+- prevention: scripts/unit-cases/instrument-closes.mjs (5)가 과거 구간 수치 문장이 수치로 읽히는지, 수치가 보일 때 머리말이 비는지, 응답 파이프라인이 본문에서 값을 읽는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/response/request-pipeline.js, scripts/unit-cases/instrument-closes.mjs
+
+## P2811 - v60.83 - 지수·환율의 기술 지표가 기업 돌파 패턴 문장으로 읽힘 (2026-12-01)
+
+- symptom/reproduction: 실제 질문에서 원/달러 환율의 기술 지표에 'VCP 셋업 조건이 성립하지 않습니다', '미너비니 템플릿 1/8', '6개월 수익률이 S&P 500보다 낮음'이 붙었다.
+- root_cause: v60.82가 지수·환율에서 셋업 점검표와 종목 렌즈는 뺐지만, 차트 읽기 문장·근거 목록·레벨 지도는 대상이 기업인지 보지 않았다. 환율도 S&P 500과 비교하는 대상으로 분류됐다.
+- fix: 대상 표에 있는 지수·금리·환율·원자재·코인은 비교 지수 없이 분석하고, 블록은 추세 읽기(일봉·주봉 이동평균 배열)와 가격 레벨로 쓴다. 기업 패턴 근거 행 5개와 패턴 레벨 2종은 이름을 한 곳에 두고 대상 블록에서 뺀다.
+- violated_rule: 대상의 종류에 없는 판정을 그 대상에 쓰지 않는다
+- prevention: scripts/unit-cases/instrument-closes.mjs가 23개 대상 전부의 블록에 패턴 낱말이 없고 추세 읽기가 있는지, 기업 블록은 패턴 읽기를 그대로 갖는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/context/technical-lines.js, src/domain/technical/chart-analysis.js, src/domain/technical/price-levels.js, scripts/unit-cases/instrument-closes.mjs
+
+## P2810 - v60.83 - 지수·환율·원자재·코인의 종가가 채팅 도구와 화면에서 다름 (2026-12-01)
+
+- symptom/reproduction: v60.82 배포 뒤 실제 질문에서 원/달러 11/30 종가가 가격 기록 도구는 1,331.47원(11월 +0.4%), 환율·채권 화면은 1,325.47원(20거래일 -0.72%)이었다. 방향까지 반대라 답변마다 '자료가 서로 맞지 않는다'고 적었다.
+- root_cause: 화면은 앱 종가 기록(history.json, 그 시장 마감 시각의 값)을 읽고 채팅의 일봉 도구는 차트 제공처의 일봉을 읽는다. 같은 제공처지만 하루를 자르는 시각이 달라 한 대상의 같은 날 종가가 두 개였고, 어느 쪽이 기준인지 정한 곳이 없었다.
+- fix: 대상 표(market-instruments.js)에 각 대상의 종가 기록 열을 두고, 채팅의 일봉 읽기를 모두 src/data/settled-daily-bars.js 하나로 모았다. 기록이 있는 날의 종가는 화면과 같은 기록 값을 쓰고 고가·저가는 일봉을 유지한다. 도구 결과는 어느 날짜가 기록 종가인지 한 줄로 밝힌다. 기록과 5% 넘게 다른 값은 다른 대상이나 잘못된 값으로 보고 쓰지 않는다.
+- violated_rule: 한 대상의 한 날짜 종가는 한 곳에서만 정한다
+- prevention: scripts/unit-cases/instrument-closes.mjs가 두 도구의 종가와 구간 변화율이 기록 값과 같은지, 23개 대상 중 19개의 기록 열이 실제 history에 있는지, src/ai 안에서 차트 일봉을 직접 읽는 모듈이 0개인지 본다. 기록 없이 돌리면 예전 값이 나오는 대조군이 있다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/data/settled-daily-bars.js, src/domain/instruments/market-instruments.js, src/ai/tools/stock-tools.js, src/ai/context/technical-lines.js, scripts/unit-cases/instrument-closes.mjs
+
 ## P2809 - v60.82 - 자료의 두 가격 사이 거리를 계산한 퍼센트 문장이 통째로 빠짐 (2026-12-01)
 
 - symptom/reproduction: v60.81 배포 뒤 실제 질문(SCHD·JEPI 비교)에서 '종가에서 50일선까지 약 4.5% 하락 여지, 200일선까지 2.6% 상승 여지' 문단이 빠지고 그 뒤의 단서 문장만 남았다. 두 가격은 모두 도구 결과에 있었다.

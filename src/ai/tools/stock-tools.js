@@ -1,6 +1,6 @@
 // Chat tools about one listed company. Each wraps a reader the screens already use; none computes anything new.
 // A tool returns { text, asOf, entities } or { error } (the registry turns both into the model's tool output).
-import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
+import { closeBasisLine, loadSettledDailyBars } from '../../data/settled-daily-bars.js';
 import { chatTechnicalBlock, chatLevelSummary } from '../context/technical-lines.js';
 import { fundFactsText, isFundRow, krFundamentalsText, krConsensusText } from '../context/kr-stock-facts.js';
 import { chatStockTrendLine, screenRowFor } from '../context/stock-trend-line.js';
@@ -49,14 +49,16 @@ const priceHistory = {
     if (!sym) return { error: unknownSymbolText(symbol) };
     const start = day(from), end = day(to);
     if ((from && !start) || (to && !end) || (start && end && start > end)) return { error: '구간 날짜는 YYYY-MM-DD이고 시작일이 끝일보다 앞서야 합니다.' };
-    const data = await loadCompletedDailyBars(root, sym, { signal, ...(start ? { range: rangeFor(start, now) } : {}) });
+    const data = await loadSettledDailyBars(root, sym, { signal, ...(start ? { range: rangeFor(start, now) } : {}) });
     const all = data?.bars || [];
     const bars = start ? all.filter((bar) => bar.time >= start && (!end || bar.time <= end)) : all.slice(-clampInt(sessions, 5, 120, 60));
     if (!bars.length) return { error: start ? `${sym}의 ${start}~${end || '오늘'} 구간 일봉이 없습니다(상장 전이거나 자료 범위 밖).` : `${sym}의 완료된 일봉을 받지 못했습니다.` };
     const price = (value) => formatScreenerPrice(value, priceUnitOf(sym, data?.payload?.meta?.currency));
     const row = (bar) => `${bar.time} 종가 ${price(bar.close)} (고 ${price(bar.high)} · 저 ${price(bar.low)})`;
     const name = symbolLabel(root, sym);
-    const head = `【${sym}${name !== sym ? ` ${name}` : ''} 완료된 일봉 ${bars.length}거래일】`;
+    // An instrument's closes are the app's recorded ones where the history holds the day (settled-daily-bars.js).
+    const basis = closeBasisLine(data.basis);
+    const head = `【${sym}${name !== sym ? ` ${name}` : ''} 완료된 일봉 ${bars.length}거래일】${basis ? `\n${basis}` : ''}`;
     if (!start) return { text: `${head}\n${bars.map(row).join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
     // The period's own facts, so an answer about a past stretch reads them instead of working them out.
     const high = bars.reduce((best, bar) => (bar.high > best.high ? bar : best)), low = bars.reduce((best, bar) => (bar.low < best.low ? bar : best));

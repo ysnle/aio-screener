@@ -60,6 +60,10 @@ export { detectContractions };
 
 // The 8th check differs from the published RS-rating rule, so the name says 변형.
 export const TEMPLATE_LABEL = '미너비니 템플릿(변형: 6개월 S&P 초과)';
+// The evidence rows that read a listed company's breakout pattern (trend template, contraction, pivot, past signals).
+// An index, rate, currency, commodity or coin has no such pattern: a reader of those leaves these rows out.
+const VCP_LABEL = '변동성 수축 (VCP)', PIVOT_LABEL = '기준 고점(피벗, 마지막 조정의 고점)', CONTRACTION_LOW_LABEL = '마지막 수축 저점', PAST_SIGNAL_LABEL = '이 종목의 지난 신호 뒤 21거래일';
+export const STOCK_PATTERN_EVIDENCE = Object.freeze([TEMPLATE_LABEL, VCP_LABEL, PIVOT_LABEL, CONTRACTION_LOW_LABEL, PAST_SIGNAL_LABEL]);
 // The note beside the 50-day multiple (overextension.js): 과열 at the subject's line, else the band past 4×.
 const extensionNote = (over) => (!over ? ''
   : over.hot ? `, ${over.word}(${over.subject === 'index' ? '지수' : '종목'} ${over.hotAt}배 이상)`
@@ -274,12 +278,12 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     ['5일·20일 EMA', fiveAbove == null ? '기록 부족' : `5일 EMA가 20일 EMA ${fiveAbove ? '위' : '아래'}${crossAgo != null ? `, ${crossAgo}거래일 전 ${fiveAbove ? '상향' : '하향'} 교차` : ''}`],
     ['8일 EMA 대비 거리', extension == null ? '—' : `${signed(extension)}${adrNow > 0 ? `, 일평균 변동폭 ${(extension / adrNow).toFixed(1)}배` : ''}${extension <= -TECH.ema8.breakBelowPct ? ' (8일선 아래 이탈)' : ''}`],
     ['상승일·하락일 거래량 (20일)', pressure == null ? '—' : `상승일/하락일 거래량 ${pressure.toFixed(2)}배 ${pressure >= PRESSURE.upAt ? '(상승일 거래량 우위)' : pressure <= PRESSURE.downAt ? '(하락일 거래량 우위)' : '(비슷함)'}`],
-    ['변동성 수축 (VCP)', vcp.contractions.length ? `${vcp.contractions.map((row) => `-${row.depth.toFixed(1)}%`).join(' → ')}${vcp.valid ? '' : ' (수축 순서 불충분)'}` : '수축 구간 없음'],
-    ['기준 고점(피벗, 마지막 조정의 고점)', pivot == null ? '—' : `${fmt(pivot)} (현재가 대비 ${signed((pivot / last.close - 1) * 100)})`],
+    [VCP_LABEL, vcp.contractions.length ? `${vcp.contractions.map((row) => `-${row.depth.toFixed(1)}%`).join(' → ')}${vcp.valid ? '' : ' (수축 순서 불충분)'}` : '수축 구간 없음'],
+    [PIVOT_LABEL, pivot == null ? '—' : `${fmt(pivot)} (현재가 대비 ${signed((pivot / last.close - 1) * 100)})`],
     // 2026-10-13 review S14: an observed level, not an instruction ('무효화 가격' read as a stop to act on).
-    ['마지막 수축 저점', lastContraction ? `${fmt(lastContraction.low)} (현재가 대비 ${signed((lastContraction.low / last.close - 1) * 100)})` : '—'],
+    [CONTRACTION_LOW_LABEL, lastContraction ? `${fmt(lastContraction.low)} (현재가 대비 ${signed((lastContraction.low / last.close - 1) * 100)})` : '—'],
     ['전일 고가 / 저가', `${fmt(prev.high)} / ${fmt(prev.low)}`],
-    ['이 종목의 지난 신호 뒤 21거래일', signalHistoryText(signals, benchmarkLabel)]
+    [PAST_SIGNAL_LABEL, signalHistoryText(signals, benchmarkLabel)]
   ];
   return {
     available: true,

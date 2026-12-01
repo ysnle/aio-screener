@@ -416,8 +416,8 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     var figuresDated = datedClaims && (publishedClaims.length > 0 || (keptFigures && removedFigures === 0));
     // What the published answer shows: a typed claim, or a prose figure the filters checked against this request's data.
     // The limitation line and the evidence label both read this (2026-11-22 live: a text-first SPY close from the app's
-    // tools opened "일반 설명만" and was labelled "확인 필요" because only typed claims were counted).
-    var figuresShown = publishedClaims.length > 0 || keptFigures;
+    // tools opened "일반 설명만" and was labelled "확인 필요" because only typed claims were counted). The header's "수치 없이" is a statement about the text the reader sees, whatever kind of question it was (2026-12-01 live: a past-month question is not current-sensitive, so its answer opened "수치 없이 설명했습니다" above a table of closes).
+    var figuresShown = publishedClaims.length > 0 || keptFigures || _aioHasCurrentNumericContent(visible);
     if (!isPartialStream && currentSensitive && !sessionReady && !figuresDated) {
       applyLimitation('market-session-evidence-unavailable', '장중인지 마감 뒤인지 확인하지 못해, 확인된 종가와 자료 범위에서 답했습니다.');
     }

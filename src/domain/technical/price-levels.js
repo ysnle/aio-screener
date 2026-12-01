@@ -6,6 +6,9 @@ import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, detectContr
 import { buildVolumeByPrice } from './chart-scenarios.js';
 import { finiteNumber as finite } from '../shared/number.js';
 
+// The level kinds that come from a company's contraction pattern (its pivot and last contraction low). A reader of an
+// index, rate, currency, commodity or coin leaves them out.
+export const PATTERN_LEVEL_KINDS = Object.freeze(['피벗', '마지막 수축 저점']);
 export const PRICE_LEVEL_RULES = Object.freeze({
   swingSpan: 5, // a swing high (low) is the highest high (lowest low) of 5 bars on each side
   lookback: 252, // swing points, gaps and reactions are read over the last year of bars
@@ -81,7 +84,7 @@ export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RUL
   const vcp = detectContractions(bars);
   const pivot = finite(extra.pivot) ?? (vcp.valid ? vcp.pivot : null);
   const contractionLow = finite(extra.contractionLow) ?? (vcp.valid ? finite(vcp.contractions.at(-1)?.low) : null);
-  add(pivot, '피벗'); add(contractionLow, '마지막 수축 저점');
+  add(pivot, PATTERN_LEVEL_KINDS[0]); add(contractionLow, PATTERN_LEVEL_KINDS[1]);
   const profile = buildVolumeByPrice(bars);
   if (profile.available) profile.zones.forEach((zone) => add((zone.low + zone.high) / 2, '거래 집중 가격대', { low: zone.low, high: zone.high, share: zone.share }));
   unfilledGaps(bars, from, rules.minGapPct).forEach((gap) => add((gap.low + gap.high) / 2, gap.direction === 'up' ? '미메운 갭(상승)' : '미메운 갭(하락)', { low: gap.low, high: gap.high, time: bars[gap.index].time }));

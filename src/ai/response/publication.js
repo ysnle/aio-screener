@@ -1175,6 +1175,7 @@ function withheldPhrase(topics) {
 const HEADER_TEXT = Object.freeze({
   noneShown: '최신 수치를 확인하지 못해 수치 없이 설명했습니다',
   someWithheld: '근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다',
+  conditional: '지금 시점의 결정용 근거가 부족해 조건별 분석으로 답했습니다',
   web: '웹에서 찾은 수치는 앱이 확인한 값이 아니라 링크 원문 기준입니다',
   sourceless: '출처가 없는 최신 수치는 뺐습니다',
   appTrend: '주가 흐름은 앱 자료 기준입니다',
@@ -1209,7 +1210,9 @@ export function summarizeAnswerLimitations(reasons = [], { figuresShown = false,
   var numericDropped = list.some(function(reason) { return NUMERIC_DROP_REASONS.indexOf(reason) >= 0; });
   var currentGap = list.some(function(reason) { return CURRENT_GAP_REASONS.indexOf(reason) >= 0; });
   if (search) phrases.push.apply(phrases, searchedFiguresPhrases(list, search));
-  else if (figuresShown === true) { if (numericDropped) phrases.push(HEADER_TEXT.someWithheld); }
+  // Beside shown figures the header never says "수치 없이"; a personal decision answered without decision-grade evidence
+  // still says so in its own words.
+  else if (figuresShown === true) { if (numericDropped) phrases.push(HEADER_TEXT.someWithheld); else if (list.indexOf('current-evidence-limited') >= 0) phrases.push(HEADER_TEXT.conditional); }
   else if (numericDropped || currentGap) phrases.push(HEADER_TEXT.noneShown);
   if (list.indexOf('model-output-truncated') >= 0) phrases.push(HEADER_TEXT.truncated);
   if (list.indexOf('premise-contradicted') >= 0) phrases.push(HEADER_TEXT.premiseContradicted);

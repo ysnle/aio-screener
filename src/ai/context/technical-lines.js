@@ -2,10 +2,11 @@
 // second OHLCV series (fetchOHLCVWithFallback, 260 bars) and recompute RSI, MACD, the moving-average stack, a "Stage",
 // VCP, Fibonacci, a volume profile, divergences and an extension heat through the legacy technical snapshot, each
 // with its own labels (e.g. '50일선 이탈(추세 훼손)', '상단 재진입(소진주의)'), so the AI could name the bars the chart
-// draws differently from the chart. Now: the same completed daily bars (src/data/daily-chart-bars.js), the same
+// draws differently from the chart. Now: the same completed daily bars (src/data/settled-daily-bars.js: the chart's
+// bars, with an index's, rate's, currency's, commodity's or coin's close settled to the close the screens show), the same
 // analysis (analyzeChart, buildChartLayers) and the same words (chart-read.js chartFactSheet). This module only
 // formats; it judges nothing.
-import { analyzeChart, benchmarkFieldFor } from '../../domain/technical/chart-analysis.js';
+import { analyzeChart, benchmarkFieldFor, STOCK_PATTERN_EVIDENCE } from '../../domain/technical/chart-analysis.js';
 import { buildCloseSeries } from '../../domain/briefing/market-read.js';
 import { buildChartLayers, BASE_MA } from '../../domain/technical/chart-layers.js';
 import { chartFactSheet, bandedRsi, priceVsAverage } from '../../domain/technical/chart-read.js';
@@ -13,13 +14,14 @@ import { chartLevelMap, levelMapView, rangeWithDates, setupCoachRead } from '../
 import { entryTiming } from '../../domain/screener/entry-timing.js';
 import { deriveScreenerSetupProfile } from '../../domain/screener/setup-profile.js';
 import { rsiWilder } from '../../domain/technical/definitions.js';
+import { PATTERN_LEVEL_KINDS } from '../../domain/technical/price-levels.js';
 import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { marketInstrument, priceUnitOf } from '../../domain/instruments/market-instruments.js';
 import { signedText, readNumber } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
+import { closeBasisLine, loadSettledDailyBars } from '../../data/settled-daily-bars.js';
 import { krDayChangeOn } from '../../data/quote-basis.js';
 import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
@@ -70,8 +72,10 @@ function dayChangeText({ symbol, analysis, krDayChange }) {
  */
 export function symbolChartRead({ symbol, bars, history = [] }) {
   // The chart's comparison index (S&P 500, KOSPI or KOSDAQ closes from the app's history), so relative strength matches.
-  const field = benchmarkFieldFor(symbol);
-  const analysis = analyzeChart(bars || [], { benchmark: field ? buildCloseSeries(history || [], field) : [], benchmarkLabel: field === 'kosdaq' ? 'KOSDAQ' : field === 'kospi' ? 'KOSPI' : 'S&P 500', subject: isIndexSymbol(symbol) ? 'index' : 'stock' });
+  // An index, rate, currency, commodity or coin is not measured against a stock index.
+  const instrument = !!marketInstrument(symbol);
+  const field = instrument ? null : benchmarkFieldFor(symbol);
+  const analysis = analyzeChart(bars || [], { benchmark: field ? buildCloseSeries(history || [], field) : [], benchmarkLabel: field === 'kosdaq' ? 'KOSDAQ' : field === 'kospi' ? 'KOSPI' : 'S&P 500', subject: instrument || isIndexSymbol(symbol) ? 'index' : 'stock' });
   if (!analysis.available) return { analysis };
   const levels = chartLevelMap(analysis);
   return { analysis, layers: buildChartLayers(analysis.bars), levels, view: levelMapView(symbol, levels), range: rangeWithDates(analysis) };
@@ -85,7 +89,7 @@ const LEVEL_MA = [20, 50, 200];
  * with the session of each end, the latest confirmed swing low and high, the average daily range, the nearest mapped
  * levels, and how far the close is from the prices where the chart's reading changes.
  */
-export function levelLines({ read, price, short = false }) {
+export function levelLines({ read, price, short = false, instrument = false }) {
   const { analysis, layers, levels, view, range } = read || {};
   if (!analysis?.available) return [];
   const close = analysis.last.close;
@@ -104,9 +108,12 @@ export function levelLines({ read, price, short = false }) {
   if (swing.length) lines.push(`• 스윙 지점(좌우 ${levels.rules.swingSpan}봉으로 확정, 레벨 지도와 같은 규칙): ${swing.join(' / ')}`);
   if (levels?.available) lines.push(`• 하루 평균 변동폭: ADR ${levels.adrPct.toFixed(2)}%${readNumber(levels.atr) != null ? `, ATR ${price(levels.atr)}` : ''}`);
   if (view) {
-    const item = (level) => `${price(level.price)}(${level.kinds.join('·')}, ${pctText(level.pct)})`;
+    // An instrument's levels are named without a company's pattern kinds; a level that was only a pattern level is left out.
+    const kindsOf = (level) => (instrument ? level.kinds.filter((kind) => !PATTERN_LEVEL_KINDS.includes(kind)) : level.kinds);
+    const item = (level) => `${price(level.price)}(${kindsOf(level).join('·')}, ${pctText(level.pct)})`;
     const take = short ? 2 : 3;
-    lines.push(`• 레벨 지도(차트 화면 '가격 레벨 지도'와 같은 함수, 관찰할 가격대): 위 ${view.resistanceCandidates.slice(0, take).map(item).join(', ') || '없음(최근 고점 위)'} / 아래 ${view.supportCandidates.slice(0, take).map(item).join(', ') || '없음'}`);
+    const listed = (levels) => levels.filter((level) => kindsOf(level).length).slice(0, take).map(item).join(', ');
+    lines.push(`• 레벨 지도(차트 화면 '가격 레벨 지도'와 같은 함수, 관찰할 가격대): 위 ${listed(view.resistanceCandidates) || '없음(최근 고점 위)'} / 아래 ${listed(view.supportCandidates) || '없음'}`);
   }
   // What each conditional path costs from today's close: a line above the close is the price where a reclaim would be
   // confirmed (waiting costs that distance); a level below is where the structure would break.
@@ -140,7 +147,7 @@ export function levelSummary({ symbol, read, currency = null }) {
 
 /** levelSummary for one symbol from its completed daily bars ('' when the bars do not arrive in time). */
 export async function chatLevelSummary(symbol, { root = globalThis, timeoutMs = LOAD_TIMEOUT_MS } = {}) {
-  const data = await withTimeout(loadCompletedDailyBars(root, symbol).catch(() => null), timeoutMs);
+  const data = await withTimeout(loadSettledDailyBars(root, symbol).catch(() => null), timeoutMs);
   if (!data?.bars?.length) return '';
   try { return levelSummary({ symbol, read: symbolChartRead({ symbol, bars: data.bars, history: root?._aioHistory || [] }), currency: data.payload?.meta?.currency || null }); } catch (_) { return ''; }
 }
@@ -172,7 +179,7 @@ export function setupLines({ symbol, read, row = null, regime = null, earnings =
  * `regime`, `earnings` and `lensFor(levelView)` add the setup coach's market and earnings items and the stock lens;
  * `setup: false` leaves out the setup lines (market charts); `short` leaves out the long chip and evidence lists when several symbols share one result.
  */
-export function technicalBlock({ symbol, bars, droppedLive = false, payload = null, row = null, krDayChange = null, history = [], regime = null, earnings = null, lensFor = null, setup = true, short = false }) {
+export function technicalBlock({ symbol, bars, droppedLive = false, payload = null, basis = null, row = null, krDayChange = null, history = [], regime = null, earnings = null, lensFor = null, setup = true, short = false }) {
   const read = symbolChartRead({ symbol, bars, history });
   const { analysis } = read;
   if (!analysis.available) return heldBlock(symbol);
@@ -183,14 +190,24 @@ export function technicalBlock({ symbol, bars, droppedLive = false, payload = nu
   const lines = [`━━ [${symbol} 기술적 데이터, 일봉 ${sheet.bars}봉, 차트 화면과 같은 완료 봉 기준${droppedLive ? ', 진행 중인 오늘 봉 제외' : ''}] ━━`];
   const rsi = statedRsi(symbol, analysis.bars, row);
   lines.push(`• 종가 ${price(analysis.last.close)} (${analysis.asOf}, ${dayChangeText({ symbol, analysis, krDayChange })})${rsi ? `, ${rsi}` : ''}`);
-  if (sheet.reading) {
+  // A company's block leads with its breakout-pattern reading (template, contraction, pivot, strength against its index).
+  // An instrument has no such pattern: its block states the trend from the same averages and leaves the pattern rows out
+  // (2026-12-01 live: 원/달러 read "VCP 셋업 조건이 성립하지 않습니다 … 6개월 수익률이 S&P 500보다 낮음").
+  const instrument = !!marketInstrument(symbol);
+  if (basis) lines.push(`• ${closeBasisLine(basis)}`);
+  if (instrument) {
+    const rows = new Map(sheet.evidence);
+    const trend = [['일봉', rows.get('일봉 이동평균')], ['주봉(10·30주)', rows.get('주봉 추세 (10·30주)')]].filter(([, value]) => value && value !== '—' && value !== '기록 부족');
+    if (trend.length) lines.push(`• 추세 읽기: ${trend.map(([label, value]) => `${label} ${value}`).join(', ')}`);
+    if (analysis.state === 'downtrend' && analysis.flip) lines.push(`• 전환 조건: ${analysis.flip}`);
+  } else if (sheet.reading) {
     lines.push(`• 차트 읽기(${sheet.stateLabel}): ${sheet.reading.headline}`);
     if (sheet.reading.why) lines.push(`• 근거: ${sheet.reading.why}`);
     if (sheet.reading.flip) lines.push(`• 전환 조건: ${sheet.reading.flip}`);
   }
   const ma = layers.available ? BASE_MA.map((period) => [period, readNumber(layers.ma[period]?.at(-1))]).filter(([, value]) => value != null) : [];
   if (ma.length && !short) lines.push(`• 이동평균: ${ma.map(([period, value]) => `${period}일 ${price(value)}`).join(', ')} — ${sheet.structure.map(([label, value]) => `${label} ${value}`).join(', ')}`);
-  lines.push(...levelLines({ read, price, short }));
+  lines.push(...levelLines({ read, price, short, instrument }));
   if (setup) lines.push(...setupLines({ symbol, read, row, regime, earnings, short }));
   if (typeof lensFor === 'function') {
     let lens = null;
@@ -203,7 +220,7 @@ export function technicalBlock({ symbol, bars, droppedLive = false, payload = nu
   if (cards.length && !short) lines.push(`• 차트 카드: ${cards.map((card) => `${card.name} ${card.value}${card.detail ? ` (${card.detail})` : ''}`).join('; ')}`);
   const chips = sheet.chips.filter((chip) => !['rsi', 'ma-short', 'ma-long'].includes(chip.id));
   if (chips.length && !short) lines.push(`• 차트 표시: ${chips.map((chip) => `${chip.text}${chip.title ? ` (${chip.title})` : ''}`).join('; ')}`);
-  const evidence = sheet.evidence.filter(([, value]) => value && value !== '—');
+  const evidence = sheet.evidence.filter(([label, value]) => value && value !== '—' && !(instrument && STOCK_PATTERN_EVIDENCE.includes(label)));
   if (evidence.length && !short) lines.push(`• 근거 목록: ${evidence.map(([label, value]) => `${label} ${value}`).join('; ')}`);
   if (payload) lines.push(`• 데이터: ${payload.transport || payload.sourceKind || '시세 제공처'}${payload.allowedUse ? `, ${payload.allowedUse}` : ''}`);
   if (!short) lines.push(TECHNICAL_FOOTER);
@@ -260,7 +277,7 @@ export async function chatTechnicalBlock(symbols, { root = globalThis, signal = 
   if (!list.length) return '';
   const reads = !autoMarket;
   const [loaded, funds] = await Promise.all([
-    Promise.all(list.map((symbol) => withTimeout(loadCompletedDailyBars(root, symbol, { signal }).catch((error) => {
+    Promise.all(list.map((symbol) => withTimeout(loadSettledDailyBars(root, symbol, { signal }).catch((error) => {
       if (isAbort(error)) throw error;
       return null;
     }), LOAD_TIMEOUT_MS))),
