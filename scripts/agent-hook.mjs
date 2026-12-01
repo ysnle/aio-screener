@@ -157,7 +157,7 @@ if (mode === 'session-start') {
     state = {
       hookSpecificOutput: {
         hookEventName: 'SessionStart',
-        additionalContext: `AIO preflight: ${version}; working tree ${dirty.length ? `dirty (${dirty.length} paths)` : 'clean'}.${cloudSetupNote()} Read _context/CURRENT-STATE.md once; consult governance/index only when relevant and reuse unchanged context. Search large ledgers only for matching terms. Existing dirty changes belong to the user. Automatic commit/deploy is forbidden. Current-state bytes loaded=${Buffer.byteLength(text, 'utf8')}.${(() => { const items = latestHandoffs(); return items.length ? ` Latest handoffs (read only when continuing prior work): ${items.join('; ')}.` : ''; })()}${retroNote()}`
+        additionalContext: `AIO preflight: ${version}; working tree ${dirty.length ? `dirty (${dirty.length} paths)` : 'clean'}.${cloudSetupNote()} Read _context/CURRENT-STATE.md once and reuse unchanged context. Search large ledgers only for matching terms. Existing dirty changes belong to the user. Automatic commit/deploy is forbidden. Current-state bytes loaded=${Buffer.byteLength(text, 'utf8')}.${(() => { const items = latestHandoffs(); return items.length ? ` Latest handoffs (read only when continuing prior work): ${items.join('; ')}.` : ''; })()}${retroNote()}`
       }
     };
   } catch (error) {

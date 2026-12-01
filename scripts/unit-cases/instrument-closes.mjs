@@ -77,8 +77,18 @@ export default async function run({ root, load, fail }) {
   ok(fields.length === 19 && fields.every((item) => held(item.field)), `19 instruments name a history column that exists (${fields.length}; missing ${fields.filter((item) => !held(item.field)).map((item) => item.field).join() || 'none'})`);
   ok(/조건별 분석/.test(pub.summarizeAnswerLimitations(['current-evidence-limited'], { figuresShown: true })), 'a personal decision without decision-grade evidence still opens with that, beside shown figures');
   const files = (dir) => readdirSync(dir).flatMap((name) => { const file = path.join(dir, name); return statSync(file).isDirectory() ? files(file) : [file]; });
-  const direct = files(path.join(root, 'src/ai')).filter((file) => file.endsWith('.js') && /from '[^']*daily-chart-bars\.js'/.test(readFileSync(file, 'utf8')));
-  ok(direct.length === 0, `every chat bar reader goes through settled-daily-bars.js (direct: ${direct.map((file) => path.relative(root, file)).join() || 'none'})`);
+  // A daily payload becomes bars in one place (completedSettledBars), for the screens as for the chat. The readers that
+  // still call the raw pair: the settled reader itself, the Korean fallback series in daily-chart-bars.js, the weekly
+  // close rule and the boot global the company trend line reads.
+  const RAW_BAR_READERS = ['src/data/settled-daily-bars.js', 'src/data/daily-chart-bars.js', 'src/data/chart-bars.js', 'src/data/chart-period-bars.js', 'src/app/compatibility-globals.js'];
+  const direct = files(path.join(root, 'src')).filter((file) => file.endsWith('.js') && /\bcompletedBars\(/.test(readFileSync(file, 'utf8'))).map((file) => path.relative(root, file).replace(/\\/g, '/')).filter((file) => !RAW_BAR_READERS.includes(file));
+  ok(direct.length === 0, `no screen or tool turns a daily payload into bars past the settled reader (direct: ${direct.join() || 'none'})`);
+  ok(!/completedBars\(barsFromYahoo/.test(readFileSync(path.join(root, 'src/ui/components/stock-chart.js'), 'utf8')), 'the chart screen\'s daily bars are the settled ones');
+  const { loadCompletedDailyBars } = await load('src/data/daily-chart-bars.js');
+  const screen = await loadCompletedDailyBars(newRoot(true), 'KRW=X');
+  ok(screen.bars.at(-1).close === lastRecorded && screen.basis?.field === 'usdkrw', `the screens' loader states the recorded close too (${screen.bars.at(-1).close})`);
+  const stock = await loadCompletedDailyBars(newRoot(true), 'NVDA');
+  ok(stock.basis === null && Number(stock.bars.at(-1).close.toFixed(2)) === lastChart, 'a company\'s bars pass through unchanged');
 
   // 5. "수치 없이 설명했습니다" is a statement about the published text. A past-period answer's closes are figures.
   const header = pub.summarizeAnswerLimitations;

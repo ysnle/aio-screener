@@ -7,7 +7,7 @@
 import { drawChart, ensureChartLibrary } from './stock-chart.js';
 import { attachChartLayers, recentLogicalRange } from './stock-chart-layers.js';
 import { buildChartLayers } from '../../domain/technical/chart-layers.js';
-import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
+import { completedSettledBars } from '../../data/settled-daily-bars.js';
 import { CHART_INDEXES, barsChartReading, indexChartReading, latestBreadth } from '../../domain/technical/market-charts.js';
 import { createTrendChart } from './trend-chart.js';
 import { kindFold, rawTable, setFoldBody } from './indicator-face.js';
@@ -190,7 +190,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     const sym = card.spec.symbol;
     const [payload, LWC] = await Promise.all([queued(() => root._aioFetchYahooChartData?.(sym, '2y', '1d')).catch(() => null), ensureChartLibrary(root)]);
     if (!alive || card.gone) return;
-    const { bars } = completedBars(barsFromYahoo(payload), payload);
+    const { bars } = completedSettledBars(root, sym, payload);
     if (LWC && bars.length >= 60) {
       card.bars = bars;
       card.state = 'bars';

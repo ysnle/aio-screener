@@ -2,7 +2,7 @@
 // second OHLCV series (fetchOHLCVWithFallback, 260 bars) and recompute RSI, MACD, the moving-average stack, a "Stage",
 // VCP, Fibonacci, a volume profile, divergences and an extension heat through the legacy technical snapshot, each
 // with its own labels (e.g. '50일선 이탈(추세 훼손)', '상단 재진입(소진주의)'), so the AI could name the bars the chart
-// draws differently from the chart. Now: the same completed daily bars (src/data/settled-daily-bars.js: the chart's
+// draws differently from the chart. Now: the same completed daily bars (src/data/daily-chart-bars.js: the chart's
 // bars, with an index's, rate's, currency's, commodity's or coin's close settled to the close the screens show), the same
 // analysis (analyzeChart, buildChartLayers) and the same words (chart-read.js chartFactSheet). This module only
 // formats; it judges nothing.
@@ -21,7 +21,8 @@ import { marketInstrument, priceUnitOf } from '../../domain/instruments/market-i
 import { signedText, readNumber } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { closeBasisLine, loadSettledDailyBars } from '../../data/settled-daily-bars.js';
+import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
+import { closeBasisLine } from '../../data/settled-daily-bars.js';
 import { krDayChangeOn } from '../../data/quote-basis.js';
 import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
@@ -147,7 +148,7 @@ export function levelSummary({ symbol, read, currency = null }) {
 
 /** levelSummary for one symbol from its completed daily bars ('' when the bars do not arrive in time). */
 export async function chatLevelSummary(symbol, { root = globalThis, timeoutMs = LOAD_TIMEOUT_MS } = {}) {
-  const data = await withTimeout(loadSettledDailyBars(root, symbol).catch(() => null), timeoutMs);
+  const data = await withTimeout(loadCompletedDailyBars(root, symbol).catch(() => null), timeoutMs);
   if (!data?.bars?.length) return '';
   try { return levelSummary({ symbol, read: symbolChartRead({ symbol, bars: data.bars, history: root?._aioHistory || [] }), currency: data.payload?.meta?.currency || null }); } catch (_) { return ''; }
 }
@@ -277,7 +278,7 @@ export async function chatTechnicalBlock(symbols, { root = globalThis, signal = 
   if (!list.length) return '';
   const reads = !autoMarket;
   const [loaded, funds] = await Promise.all([
-    Promise.all(list.map((symbol) => withTimeout(loadSettledDailyBars(root, symbol, { signal }).catch((error) => {
+    Promise.all(list.map((symbol) => withTimeout(loadCompletedDailyBars(root, symbol, { signal }).catch((error) => {
       if (isAbort(error)) throw error;
       return null;
     }), LOAD_TIMEOUT_MS))),

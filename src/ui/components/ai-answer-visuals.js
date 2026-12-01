@@ -4,7 +4,7 @@
 // per-page chat path. Each figure states its basis date; a figure whose data is missing is not drawn.
 import { escapeHtml as esc } from '../html.js';
 import { analyzeChart } from '../../domain/technical/chart-analysis.js';
-import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
+import { completedSettledBars } from '../../data/settled-daily-bars.js';
 import { requestFiscalHistory } from './fiscal-read.js';
 import { parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { crossroadsForRoot } from './macro-crossroads.js';
@@ -54,7 +54,7 @@ function axisLabels(min, max, y, width, fmt) {
 
 async function loadBars(root, symbol, range) {
   const payload = await Promise.resolve(root?._aioFetchYahooChartData?.(symbol, range, '1d')).catch(() => null);
-  return completedBars(barsFromYahoo(payload), payload).bars;
+  return completedSettledBars(root, symbol, payload).bars;
 }
 
 // Close, 50-day and 200-day lines over the last ~6 months, with the 52-week high and the chart state.

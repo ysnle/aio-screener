@@ -1,11 +1,12 @@
 // One close per market instrument and day. The screens read an index, rate, currency, commodity or coin from the app's
-// close history (history.json, the close the producer recorded at that market's settle); the chat's bar tools read the
-// chart provider's daily bars, whose day is cut at another hour. On 2026-11-30 the two gave 원/달러 1,325.47 and
-// 1,331.47, with the month's direction opposite, and every currency answer reported the conflict. Here the bars keep
-// their highs and lows and take the recorded close on every day the history holds, so a tool and a screen state the
-// same close. A day the history does not hold keeps the chart's close; the result says from which day the closes are
-// the recorded ones. A listed company or fund has no history field and passes through unchanged.
-import { loadCompletedDailyBars } from './daily-chart-bars.js';
+// close history (history.json, the close the producer recorded at that market's settle); the chart provider's daily
+// bars cut the day at another hour. On 2026-11-30 the two gave 원/달러 1,325.47 and 1,331.47, with the month's direction
+// opposite, and every currency answer reported the conflict. Here the bars keep their highs and lows and take the
+// recorded close on every day the history holds. completedDailyBars (daily-chart-bars.js) applies it, so the 차트
+// screen, 종목's header and year line and the chat's bar tools all state the close the other screens show. A day the
+// history does not hold keeps the chart's close; the result says from which day the closes are the recorded ones. A
+// listed company or fund has no history field and passes through unchanged.
+import { barsFromYahoo, completedBars } from './chart-bars.js';
 import { buildCloseSeries } from '../domain/market/session/close-series.js';
 import { marketInstrument } from '../domain/instruments/market-instruments.js';
 
@@ -32,12 +33,20 @@ export function settleBarsToCloses(bars, series, field) {
   return { bars: settled, basis: days.length ? { field, from: days[0], to: days.at(-1), days: days.length, apart } : null };
 }
 
-/** loadCompletedDailyBars with an instrument's closes settled to the app's close history (`basis` null when none applies). */
-export async function loadSettledDailyBars(root, symbol, options = {}) {
-  const data = await loadCompletedDailyBars(root, symbol, options);
-  const field = marketInstrument(symbol)?.field || null;
-  if (!field || !data?.bars?.length) return { ...data, basis: null };
-  return { ...data, ...settleBarsToCloses(data.bars, buildCloseSeries(root?._aioHistory || [], field), field) };
+/** A symbol's completed bars settled to the app's close history when it is an instrument the history records. */
+export function settleInstrumentBars(root, symbol, bars) {
+  const field = marketInstrument(String(symbol || '').toUpperCase())?.field || null;
+  if (!field || !bars?.length) return { bars: bars || [], basis: null };
+  return settleBarsToCloses(bars, buildCloseSeries(root?._aioHistory || [], field), field);
+}
+
+/**
+ * The completed daily bars of a provider payload, settled: the one way a screen or a tool turns a daily payload into bars.
+ * @returns {{ bars: object[], droppedLive: boolean, basis: object|null }}
+ */
+export function completedSettledBars(root, symbol, payload) {
+  const result = completedBars(barsFromYahoo(payload), payload);
+  return { ...result, ...settleInstrumentBars(root, symbol, result.bars) };
 }
 
 /** The line a tool prints under bars whose closes were settled ('' when none were). */

@@ -3,7 +3,8 @@
 // Yahoo returns short or empty the Naver daily series (fetchKrDailyCandles, the provider the KR quotes use). The chart
 // screen, the AI's technical block and 종목's header and year line all call this, so they read the same bars.
 // Route-only: the chart and the chat load it; the boot set imports chart-bars.js alone.
-import { barsFromYahoo, completedBars } from './chart-bars.js';
+import { completedBars } from './chart-bars.js';
+import { completedSettledBars } from './settled-daily-bars.js';
 
 const KR_MIN_BARS = 260;
 const FRESH_MS = 5 * 60 * 1000;
@@ -57,10 +58,10 @@ export function requestDailyChartPayload(root, symbol, { range = '2y', signal = 
 
 /**
  * Completed daily bars from a payload, with the Naver fallback for a short Korean series.
- * @returns {Promise<{ bars: object[], droppedLive: boolean, payload: object|null }>}
+ * @returns {Promise<{ bars: object[], droppedLive: boolean, payload: object|null, basis: object|null }>}
  */
 export async function completedDailyBars(root, symbol, payload) {
-  let result = completedBars(barsFromYahoo(payload), payload);
+  let result = completedSettledBars(root, symbol, payload);
   if (isKr(symbol) && result.bars.length < KR_MIN_BARS && typeof root?.fetchKrDailyCandles === 'function') {
     const rows = await Promise.resolve().then(() => root.fetchKrDailyCandles(symbol, 500)).catch(() => null);
     if (Array.isArray(rows) && rows.length > result.bars.length) {
@@ -68,7 +69,9 @@ export async function completedDailyBars(root, symbol, payload) {
       result = completedBars(rows.map((row) => ({ time: row.date, open: row.open, high: row.high, low: row.low, close: row.close, volume: row.volume })), payload);
     }
   }
-  return { ...result, payload };
+  // An index's, rate's, currency's, commodity's or coin's close is the app's recorded close on the days the history
+  // holds (completedSettledBars); a Korean listing's fallback series is a company's and has none.
+  return { basis: null, ...result, payload };
 }
 
 export async function loadCompletedDailyBars(root, symbol, options = {}) {

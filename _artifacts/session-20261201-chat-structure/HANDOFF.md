@@ -6,7 +6,7 @@
 
 - 작업 위치: 워크트리 `.claude/worktrees/arch-entropy-20261129`, 브랜치 `arch-entropy-20261129`. 이 브랜치를 그대로 `origin/main`에 push해 왔다(`git push origin HEAD:main`).
 - `C:\Projects\AIO`의 로컬 main 체크아웃은 이 세션에서 fast-forward하지 않았다. 다음 배치 전에 맞춘다.
-- 마지막 배치: v60.83 (P2810–P2812). 다음 원장 번호 P2813, 다음 버전 v60.84.
+- 마지막 배치: v60.84 (P2813). 다음 원장 번호 P2814, 다음 버전 v60.85.
 - 이 세션에서 올린 것: v60.75 (단일 런타임·두 층 화면), v60.76 (일정 등록부·부팅 성능), v60.77 (속성 검사), v60.78–80 (채팅이 화면 소유자를 읽음), v60.81, v60.82 (질문 구조 읽기), v60.83 (대상별 종가 한 곳).
 
 ## v60.83에서 한 것
@@ -29,7 +29,9 @@
 
 ## B. 소유자 결정이 필요한 것
 
-- 차트 화면은 지수·환율을 차트 일봉 종가로 그린다(채팅은 v60.83부터 앱 종가 기록). `loadCompletedDailyBars`를 쓰는 화면(차트, 종목 머리, 연간 선)까지 같은 기준으로 맞출지. 화면이 이미 그리는 데이터 출처를 바꾸는 일이라 묻고 진행한다.
+- (해결, v60.84 P2813) 차트 화면·지수 카드·종목 비교·답변 속 차트도 앱 종가 기록을 읽는다. 일봉 페이로드를 봉으로 바꾸는 곳은 `completedSettledBars` 하나다. 남은 것: 차트 화면이 지수·환율에도 기업 패턴 판정(VCP 등)을 보여 주는지 실제 화면에서 확인하지 않았다. 주봉·시간봉은 차트 값 그대로다.
+- (해결) 작업 위치: 평소는 main, 며칠 걸리는 작업이나 구조 변경은 워크트리 브랜치(AGENTS Batches). push 뒤 로컬 main을 fast-forward한다. 이 세션의 워크트리에서는 `C:\Projects\AIO`를 건드릴 수 없어 아직 하지 않았다: 그 폴더에서 `git pull --ff-only`.
+- (해결) 훅 문구의 지워진 문서 언급을 지웠다.
 - 닛케이·천연가스·구리·이더리움은 앱 종가 기록에 없다(history.json 열 없음). 생산자에 열을 추가할지.
 - history.json 4.18 MB 중 fieldMeta가 3.79 MB. 오래된 행의 fieldMeta를 분리할지(생산자와 데이터 계약 변경).
 - 뉴스 선택과 스크리너 엔진을 부팅 경로에서 빼는 지연 로드, 스타일시트(506 KB) cache-first 전환.
@@ -81,7 +83,7 @@
 
 - main 병합 때 `public-data/operations-status.json`이 매번 충돌한다: theirs를 받고 `node scripts/post-merge-align.mjs --write`.
 - qa-runner는 실패가 있으면 종료 코드 1로 끝난다(`scripts/qa-runner.mjs` 끝). "종료 코드를 믿을 수 없다"는 앞선 기록은 출력을 파이프로 넘겨 코드를 가린 탓이었다. 실패 목록은 로그의 `[qa] FAIL`과 SUMMARY로 읽는다. 브라우저 게이트 뒤에는 `git checkout -- _artifacts`.
-- 실패를 고친 뒤에는 전체를 다시 돌리지 말고 `rerun-failed`를 쓴다. 브라우저 묶음(약 20분)을 돌리기 전에 `node scripts/qa-runner.mjs contracts`(브라우저 없는 묶음 전부)를 먼저 통과시킨다. 이번 세션은 v60.82와 v60.83에서 20분 실행을 각각 두 번 했다.
+- 실패를 고친 뒤에는 전체를 다시 돌리지 말고 `rerun-failed`를 쓴다. `git checkout -- _artifacts`는 커밋하지 않은 인수인계 문서 수정도 되돌린다(2026-12-01에 한 번 겪음): `_artifacts` 아래 문서를 고쳤으면 먼저 커밋하거나 보고서 파일만 골라 되돌린다. 브라우저 묶음(약 20분)을 돌리기 전에 `node scripts/qa-runner.mjs contracts`(브라우저 없는 묶음 전부)를 먼저 통과시킨다. 이번 세션은 v60.82와 v60.83에서 20분 실행을 각각 두 번 했다.
 - 데이터 커밋이 CI 도중 들어오면 Pages 배포가 건너뛰어진다. CI 결과가 아니라 실제 `version.json`으로 확인한다.
 - 단위 케이스에서 history.json은 `readHistoryRows`로 읽는다(history-access 게이트).
 - 지연 로드 JS 예산은 CI에서 로컬보다 약 0.9 KB 높게 읽힌다.

@@ -3,7 +3,7 @@
 // last six months, plus a period-return table. The picks stay in memory for this page; nothing is stored.
 import { chartPeers, rebasedLine, periodReturns, alignedPeriodReturns, COMPARE_PERIODS, COMPARE_MAX, COMPARE_WINDOW } from '../../domain/technical/chart-compare.js';
 import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js';
-import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
+import { completedSettledBars } from '../../data/settled-daily-bars.js';
 import { signedText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
 import { controlSlot } from './stock-chart-controls.js';
@@ -18,7 +18,7 @@ async function barsFor(root, sym, latest = null) {
   const cached = BARS.get(sym);
   if (cached && (!latest || cached.at(-1)?.time >= latest)) return cached;
   const payload = await Promise.resolve().then(() => root._aioFetchYahooChartData?.(sym, '2y', '1d')).catch(() => null);
-  const { bars } = completedBars(barsFromYahoo(payload), payload);
+  const { bars } = completedSettledBars(root, sym, payload);
   const out = bars.length >= 22 ? bars : null;
   if (out) BARS.set(sym, out);
   return out;

@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2813 - v60.84 - 차트 화면과 지수 카드의 종가가 다른 화면과 다름 (2026-12-01)
+
+- symptom/reproduction: P2810으로 채팅은 앱 종가 기록을 쓰게 됐지만 차트 화면, 기술적 분석의 지수 카드, 종목 비교, 답변 속 차트는 차트 제공처 일봉의 종가를 그대로 그렸다. 원/달러 11/30이 환율·채권 화면은 1,325.47원, 차트는 1,331.47원이었다.
+- root_cause: 일봉 페이로드를 봉으로 바꾸는 코드(completedBars(barsFromYahoo(...)))가 다섯 곳에 복사돼 있었고, 종가 기준을 맞추는 단계는 채팅 경로에만 있었다.
+- fix: 봉으로 바꾸는 곳을 src/data/settled-daily-bars.js의 completedSettledBars 하나로 모으고, 차트 화면(일봉 로더와 일봉 간격), 지수 카드, 종목 비교, 답변 속 차트, 채팅 도구가 모두 그것을 읽는다. 기록이 있는 날의 종가는 앱 종가 기록, 고가·저가는 일봉이다. 기업과 펀드는 그대로 통과한다.
+- violated_rule: 한 대상의 한 날짜 종가는 한 곳에서만 정한다
+- prevention: scripts/unit-cases/instrument-closes.mjs가 src 전체에서 completedBars를 직접 부르는 파일을 세고(허용 4개 밖 0개), 화면 로더가 환율에는 기록 종가를, 기업에는 원래 종가를 주는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/data/settled-daily-bars.js, src/data/daily-chart-bars.js, src/ui/components/stock-chart.js, src/ui/components/market-candles.js, src/ui/components/stock-chart-compare.js, src/ui/components/ai-answer-visuals.js, src/ai/tools/stock-tools.js, src/ai/context/technical-lines.js, scripts/unit-cases/instrument-closes.mjs
+
 ## P2812 - v60.83 - 수치가 보이는 답에 '수치 없이 설명했습니다' 머리말 (2026-12-01)
 
 - symptom/reproduction: 실제 질문 '코스피 지난달 왜 올랐어?'의 답이 월간 등락률과 종가를 보여 주면서 '최신 수치를 확인하지 못해 수치 없이 설명했습니다'로 시작했다.

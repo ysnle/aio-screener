@@ -30,6 +30,7 @@ import { signedText } from '../../domain/shared/number.js';
 import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
 import { completedPeriodBars } from '../../data/chart-period-bars.js';
 import { requestDailyChartPayload, completedDailyBars } from '../../data/daily-chart-bars.js';
+import { completedSettledBars } from '../../data/settled-daily-bars.js';
 export { barsFromYahoo, completedBars };
 
 // One RSI definition (definitions.rsiWilder); the name stays for existing importers.
@@ -202,7 +203,7 @@ async function loadIntervalBars(root, sym, id) {
   const spec = intervalSpec(id);
   const payload = await Promise.resolve().then(() => root._aioFetchYahooChartData?.(sym, spec.range, spec.interval)).catch(() => null);
   if (!payload) return [];
-  return spec.id === '1d' ? completedBars(barsFromYahoo(payload), payload).bars : completedPeriodBars(intervalBars(payload, spec), payload, spec.id);
+  return spec.id === '1d' ? completedSettledBars(root, sym, payload).bars : completedPeriodBars(intervalBars(payload, spec), payload, spec.id);
 }
 // The weekly · daily · hourly trend chips under the reading (stock-chart-mtf.js): a state per period, each opening it.
 function mountTrendStrip(doc, root, sym, active, bars) {
