@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2801 - v60.80 - 첫 매출 연도 기업의 ROE를 화면만 비워 동종 ROE 중앙값·순위가 검증값과 어긋남 (2026-12-01)
+
+- symptom/reproduction: 12/1 03:23 SEC 갱신 뒤 main CI의 sentence-claim-replay가 산업재 61개 기업의 '동종 대비 ROE' 문장에서 실패했다(예: 화면 중앙값 19.3%, 검증 19.2%). 그 섹터 기업의 재무 공시 화면이 한 곳 적은 표본의 중앙값과 순위를 보이고 있었다.
+- root_cause: 화면 계산(fiscalMetrics)은 평균 자기자본의 전년도를 '매출이 있는 연도' 중에서 골라, 올해 처음 매출을 보고한 NNE의 ROE를 비웠다. 검증 계산(roeAvg)은 바로 앞 회계연도를 써서 값을 냈다. 같은 지표를 두 곳이 다른 규칙으로 계산했다.
+- fix: 화면 계산도 평균 자기자본에 바로 앞 회계연도를 쓴다(매출 유무와 무관, 연간 간격 조건은 그대로). 매출 성장은 지금처럼 매출이 있는 전년도만 쓴다. 795개 공시 기업 전부에서 두 계산이 일치한다.
+- violated_rule: 한 지표는 한 규칙으로 계산한다; 표본에서 빠지는 조건은 그 지표가 실제로 필요로 하는 값에만 건다
+- prevention: sentence-claim-replay가 795개 공시 기업의 동종 비교 문장을 저장된 원문으로 다시 계산해 비교한다(이번 실패를 잡은 게이트).
+- verification/residual: node scripts/ci-sentence-claim-replay-check.mjs (0 fact errors); 795개 기업 화면·검증 지표 비교 스크립트에서 차이 0
+- files: src/domain/fundamental/peer-read.js
+
 ## P2800 - v60.80 - v60.79 푸시의 CI가 부팅 뒤 지연 로드 JS 예산을 483바이트 넘겨 배포되지 않음 (2026-12-01)
 
 - symptom/reproduction: main 8286f54e4의 CI browser-boot가 'post-boot lazy JS 476,983 > budget 476,500'으로 실패해 v60.79가 Pages에 올라가지 않았다. 로컬 QA는 같은 게이트를 통과했다(476,052).

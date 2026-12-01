@@ -31,7 +31,10 @@ export function fiscalMetrics(series = []) {
   const ocf = finite(latest.operatingCashFlow);
   const capex = finite(latest.capex);
   const annualPair = isPriorAnnualPeriod(latest, prior);
-  const avgEquity = annualPair && finite(latest.equity) > 0 && finite(prior?.equity) > 0 ? (latest.equity + prior.equity) / 2 : null;
+  // Average equity reads the fiscal year before the latest one whether or not it reported revenue: a company in its
+  // first revenue year has a prior balance sheet, and the fact side (scripts/lib/claim-facts.mjs roeAvg) counts it.
+  const before = source[source.indexOf(latest) - 1];
+  const avgEquity = isPriorAnnualPeriod(latest, before) && finite(latest.equity) > 0 && finite(before?.equity) > 0 ? (latest.equity + before.equity) / 2 : null;
   return {
     periodEnd: latest.periodEnd || null,
     // The precise same-FY annual receipt outranks a ratio from legacy rounded millions.
