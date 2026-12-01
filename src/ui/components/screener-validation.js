@@ -10,8 +10,8 @@ import { marketIcRows } from '../../domain/screener/validation-records.js';
 import { kindFold } from './indicator-face.js';
 import { el } from './dom.js';
 import { signedBar, signedScale } from './signed-bar.js';
-import { signedText, thresholdText } from '../../domain/shared/number.js';
-import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, finiteOrNull, meanTStat, summarizeValidation, costStressRead } from '../../domain/screener/validation-summary.js';
+import { signedText, thresholdText, readNumber } from '../../domain/shared/number.js';
+import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation, costStressRead } from '../../domain/screener/validation-summary.js';
 
 export { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation };
 const pct = (value, digits = 2) => (value == null || !Number.isFinite(Number(value)) ? '—' : signedText(Number(value), digits, '%'));
@@ -71,17 +71,17 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   }
   const backtest = metadata?.backtest || null;
   const dates = Array.isArray(backtest?.rebalanceDates) ? backtest.rebalanceDates : [];
-  const samples = finiteOrNull(backtest?.rebalancesCounted) ?? (dates.length || null);
-  const net = finiteOrNull(backtest?.quantileSpreadNet);
+  const samples = readNumber(backtest?.rebalancesCounted) ?? (dates.length || null);
+  const net = readNumber(backtest?.quantileSpreadNet);
   if (!backtest || samples == null || net == null) {
     return { ...base, state: 'none', chips: [gateChip, '판단 불가'].filter(Boolean), sentence: `사후 검증 기록을 받지 못해 판단 불가입니다.` };
   }
-  const netRate = finiteOrNull(backtest.netHitRate);
-  const rate = netRate ?? finiteOrNull(backtest.hitRate);
+  const netRate = readNumber(backtest.netHitRate);
+  const rate = netRate ?? readNumber(backtest.hitRate);
   const wins = rate == null ? null : Math.round(rate / 100 * samples);
   // Review fix: t comes only from the record that supplies the sample count (the screener artifact's backtest); without it
   // the sample cannot decide.
-  const icT = finiteOrNull(backtest.ic?.compositeT);
+  const icT = readNumber(backtest.ic?.compositeT);
   const liveFingerprint = liveScreenerModelFingerprint(metadata?.ranking?.appliedFactorWeights);
   const modelMatch = backtest.modelFingerprint != null && liveFingerprint != null && backtest.modelFingerprint === liveFingerprint;
   // The ranking is one model per market, so the per-date IC shown for US rows is the US-only series when the record
@@ -97,11 +97,11 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   const byDate = (key) => (Array.isArray(backtest[key]) ? backtest[key] : []);
   const spreadPoints = (Array.isArray(backtest.spreadDates) ? backtest.spreadDates : []).map((date, index) => ({
     date,
-    gross: finiteOrNull(byDate('quantileSpreadByDate')[index]),
-    net: finiteOrNull(byDate('quantileSpreadNetByDate')[index]),
-    top: finiteOrNull(byDate('topQuintileMeanByDate')[index]),
-    bottom: finiteOrNull(byDate('bottomQuintileMeanByDate')[index]),
-    cost: finiteOrNull(byDate('transactionCostByDate')[index])
+    gross: readNumber(byDate('quantileSpreadByDate')[index]),
+    net: readNumber(byDate('quantileSpreadNetByDate')[index]),
+    top: readNumber(byDate('topQuintileMeanByDate')[index]),
+    bottom: readNumber(byDate('bottomQuintileMeanByDate')[index]),
+    cost: readNumber(byDate('transactionCostByDate')[index])
   })).filter((point) => point.gross != null && point.top != null && point.bottom != null);
   const spreadNets = spreadPoints.map((point) => point.net).filter((value) => value != null);
   const tStat = meanTStat(spreadNets);
@@ -119,10 +119,10 @@ export function readValidationState({ metadata = null, root = null, listingMarke
     chips: [gateChip, distinguishable ? null : '판단 불가'].filter(Boolean),
     sentence,
     samples, net, wins, winsBasis: netRate != null ? '비용 후' : '비용 전', tStat, icT, distinguishable, modelMatch, costStress,
-    fwdDays: finiteOrNull(backtest.fwdDays) ?? 21,
+    fwdDays: readNumber(backtest.fwdDays) ?? 21,
     asOf: backtest.asOf ? String(backtest.asOf).slice(0, 10) : null,
     icScope: marketIc ? '미국 종목만' : '미국·한국 합산',
-    points: icDates.map((date, index) => ({ date, ic: finiteOrNull(icByDate[index]) })).filter((point) => point.ic != null),
+    points: icDates.map((date, index) => ({ date, ic: readNumber(icByDate[index]) })).filter((point) => point.ic != null),
     spreadPoints
   };
 }

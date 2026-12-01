@@ -37,7 +37,8 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   const { deriveExposurePanel } = await load('src/domain/portfolio/exposure-panel.js');
   const P = RULES.portfolio;
   if (P.holdingPct.join() !== '10,15,25' || P.sectorNear !== 25 || P.sectorOver !== 40 || P.top3Over !== 60 || P.corrOver !== 0.7 || P.currencyMax !== 0.5) fail('v59.88 RULES.portfolio changed without a stated reason');
-  if ([9.99, 10, 15, 25, 80].map(bands.concentrationPenaltyForWeight).join() !== '0,5,10,18,18') fail('v59.88 the penalty ladder must read RULES.portfolio unchanged');
+  // 10, 15 and 25 sit exactly on the lines: the ladder now reads the bands' strict "over 10%", so each drops one tier.
+  if ([9.99, 10, 15, 25, 80].map(bands.concentrationPenaltyForWeight).join() !== '0,0,5,10,18') fail('v59.88 the penalty ladder must read RULES.portfolio unchanged');
   if ([10, 10.5, 25, 25.1].map(bands.holdingBand).join() !== 'ok,info,info,attention' || [25, 25.5, 40, 40.5].map(bands.sectorBand).join() !== 'within,near,near,over') fail('v59.88 holding/sector bands are strictly-above lines');
   if (bands.HOLDING_BAND_BASIS !== '10~25% 참고, 25% 초과 주의' || bands.SECTOR_BAND_NOTE !== '내부 구간 40% 초과') fail('v59.88 band texts are derived from RULES.portfolio');
   const panel = deriveExposurePanel({ rows: [{ sym: 'AAPL', value: 26, stock: { sector: 'Technology', rank: 10 } }, { sym: 'XOM', value: 74, stock: { sector: 'Energy', rank: 50 } }], total: 100, posSum: 100, corrMatrix: [[1, 0.8], [0.8, 1]] });

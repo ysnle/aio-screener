@@ -30,6 +30,7 @@ import { bumpApiCounter, isQuotaExceeded } from '../data/api-quota.js';
 import { extractTickers } from '../ai/entity/extract-tickers.js';
 import { nicknameSymbol } from '../domain/instruments/nicknames.js';
 import { articleTickers, articleSymbolAllowed } from '../domain/news/article-tickers.js';
+import { seededArticleTickers, seededNewsIssuers } from '../domain/news/ticker-seed.js';
 import { restoreSidebar, toggleSidebar } from '../ui/components/sidebar-toggle.js';
 import { createPersonalProviderTransport } from '../data/providers/personal-transport.js';
 import { describeSharedConnection } from '../domain/ai/shared-connection.js';
@@ -123,8 +124,9 @@ export function installCompatibilityGlobals(root = globalThis) {
   window._isQuotaExceeded = (providerKey) => isQuotaExceeded(providerKey, window);
   window._extractTickers = extractTickers;
   window._resolveTickerFromFuzzy = (word) => nicknameSymbol(word); // the one nickname table (was src/ui/chat/panel.js)
-  // A news article's issuers (was js/aio-data.js extractTickers) over the shell's symbol list and name map.
-  window.extractTickers = (item) => articleTickers(item, window._aioNewsSymbolLists || {});
+  // A news article's issuers (was js/aio-data.js extractTickers) over the shell's symbol list and name map. A published
+  // row carries the producer's reading (tickerSeed), taken only when its key matches this row's text and this code's stamp.
+  window.extractTickers = (item) => seededArticleTickers(item) ?? articleTickers(item, window._aioNewsSymbolLists || {});
   window._aioArticleSymbolAllowed = articleSymbolAllowed;
   registerActions({ toggleSidebar: () => toggleSidebar({ documentRef: document, root: window }) }, window);
   if (document) restoreSidebar({ documentRef: document, root: window });
@@ -455,7 +457,7 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
     }
   };
   window._aioNewsStories = { key: newsArticleKey, group: groupNewsStories, isRevision: isNewsRevision,
-    issuers: (row, candidates) => resolveNewsIssuers(row, candidates, window.AIO_TICKER_NAME_REGISTRY?.entries) };
+    issuers: (row, candidates) => seededNewsIssuers(row, candidates) ?? resolveNewsIssuers(row, candidates, window.AIO_TICKER_NAME_REGISTRY?.entries) };
   window._aioTickerDisplayName = (symbol) => tickerDisplayName(symbol, { krStockDb: window.KR_STOCK_DB });
   // One currentness vocabulary (실시간/지연/종가/지난 시세) from observation times + US calendar.
   window._aioDescribeQuoteCurrentness = describeQuoteCurrentness;

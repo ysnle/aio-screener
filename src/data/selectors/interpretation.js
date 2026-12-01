@@ -3,7 +3,7 @@
 // 오늘, 시장 상태, 거시, 테마, 브리핑, the AI chat and each screen's lessons read the same regime, branches and guide.
 import { collectMarketInputs } from './market-inputs.js';
 import { readNumber } from '../../domain/shared/number.js';
-import { buildMarketInterpretation } from '../../domain/market/interpretation/market-interpretation.js';
+import { buildMarketInterpretation, computedStages } from '../../domain/market/interpretation/market-interpretation.js';
 import { CONSENSUS_KEY } from '../consensus-estimates.js';
 import { indexEarningsInput, interpretationInput } from '../../domain/market/interpretation/inputs.js';
 import { MACRO_HISTORY, SCENARIO_OUTCOMES, SCENARIO_STATE } from '../artifact-registry.js';
@@ -104,7 +104,10 @@ export function marketInterpretation(root, { store = null, nowMs = Date.now() } 
   // The first MARKET_KEYS entries and the clock bucket are everything the regime and the market read depend on.
   const marketSame = hit && !hit.value.errors.regime && !hit.value.errors.marketRead
     && hit.key[hit.key.length - 1] === key[key.length - 1] && key.slice(0, MARKET_KEYS).every((part, index) => Object.is(part, hit.key[index]));
-  const value = buildMarketInterpretation(marketSame ? { ...input, reuse: { regime: hit.value.regime, marketRead: hit.value.marketRead } } : input);
+  // The market read is a lazy stage: it is handed on only when the last build computed it (reading it here would compute
+  // it for a home render that never reads it; uncomputed, the new build computes it from the same market inputs on demand).
+  const reuse = marketSame ? { regime: hit.value.regime, ...(computedStages(hit.value).includes('marketRead') ? { marketRead: hit.value.marketRead } : {}) } : null;
+  const value = buildMarketInterpretation(reuse ? { ...input, reuse } : input);
   cache.set(root, { key, value });
   return value;
 }

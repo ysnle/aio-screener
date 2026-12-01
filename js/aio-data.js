@@ -2442,7 +2442,7 @@ function _aioApplyNewsBackstop(force) {
         ko_summary: n.ko_summary || '',
         ko_rewrite: n.ko_rewrite || '',
         ko_section: n.ko_section || '',
-        ko_market: n.ko_market || '',
+        ko_market: n.ko_market || '', tickerSeed: n.tickerSeed, // the producer's ticker reading, taken only when it matches this row (src/domain/news/ticker-seed.js)
         _serverBackstop: true
       };
       try {

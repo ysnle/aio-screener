@@ -182,16 +182,27 @@ export default async function run({ fail }) {
   };
   results.push(forAll('KRX code and its listing resolve together', gen.pick(KR_CODES), krProp(ROOT), { runs: 200 }));
   expectVariantCaught(results, 'KOSPI-only resolver (KOSDAQ code → .KS)', forAll('kospi-only', gen.pick(KR_CODES), krProp(kospiOnlyRoot), { runs: 200 }));
-  // The wrong exchange suffix is the user's declaration (ticker-symbol.js:29), but the tool resolver then calls the
-  // non-existent listing "known" because isKnownSymbol strips the suffix — recorded, not failed.
-  for (const code of KR_CODES) {
-    const wrong = `${code}.${KR_KQ.has(code) ? 'KS' : 'KQ'}`;
-    const got = resolveToolSymbol(ROOT, wrong);
-    if (got && got !== krToYahoo(code)) {
-      counterexamples.push({ name: 'wrong KRX suffix is refused or corrected', input: wrong, observed: got, expected: `null or ${krToYahoo(code)}`, cause: 'src/domain/instruments/resolve-name.js:52 (suffix stripped before the KRX lookup); src/ai/tools/symbol.js:14' });
-      break; // one example is enough; every code behaves the same
+  // Either exchange suffix on a registered code, in any case or width, resolves to the registry's listing (the tool
+  // resolver, the bare normaliser and the holding box); a suffix on an unregistered code stays as declared.
+  const suffixGen = gen.record({ code: gen.oneOf(gen.pick(KR_CODES), gen.pick(['123456', '999999', '000001'])), suffix: gen.pick(['KS', 'KQ', 'ks', 'kq']), wide: gen.bool() });
+  const suffixProp = ({ root, normalize }) => ({ code, suffix, wide }) => {
+    const typed = wide ? toFullWidth(`${code}.${suffix}`) : `${code}.${suffix}`;
+    const registered = !!KR_STOCK_DB[code];
+    const expected = registered ? krToYahoo(code) : `${code}.${suffix.toUpperCase()}`;
+    const bare = normalize(typed, { krStockDb: KR_STOCK_DB, krToYahoo });
+    if (bare !== expected) return `normalizeTickerInput(${JSON.stringify(typed)}) = ${bare}, expected ${expected}`;
+    if (registered) {
+      const tool = resolveToolSymbol(root, typed);
+      if (tool !== expected) return `resolveToolSymbol(${JSON.stringify(typed)}) = ${tool}, expected ${expected}`;
+      const holding = resolveHoldingInput(typed, { krStockDb: KR_STOCK_DB, krToYahoo });
+      if (holding.symbol !== expected || holding.listingSymbol !== expected) return `resolveHoldingInput(${JSON.stringify(typed)}) = ${JSON.stringify(holding)}`;
     }
-  }
+    return true;
+  };
+  results.push(forAll('KRX suffix follows the registry', suffixGen, suffixProp({ root: ROOT, normalize: normalizeTickerInput }), { runs: 300 }));
+  // The pre-fix normaliser: any explicit suffix kept as declared, so 247540.KS (a KOSPI listing that does not exist) passed.
+  const declaredSuffixNormalize = (raw, options) => { const m = String(raw ?? '').normalize('NFKC').trim().toUpperCase().match(/^(\d{6})\.(KS|KQ)$/); return m ? `${m[1]}.${m[2]}` : normalizeTickerInput(raw, options); };
+  expectVariantCaught(results, 'declared suffix kept (247540.KS)', forAll('declared-suffix', suffixGen, suffixProp({ root: makeRoot({ normalize: declaredSuffixNormalize }), normalize: declaredSuffixNormalize }), { runs: 300 }));
   // isKrSymbol: exactly the .KS/.KQ listings, any case (KRW quote currency follows it in stock-tools.js:45).
   results.push(forAll('isKrSymbol is the listing suffix', gen.oneOf(gen.pick([...KR_CODES.map(krToYahoo), ...US_TICKERS, '^KS11', '^KQ11', 'KRW=X', '005930']), gen.text('0123456789.KSQksq', 10)), (symbol) => {
     const expected = /\.k[sq]$/i.test(symbol);

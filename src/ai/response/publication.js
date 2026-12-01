@@ -61,9 +61,11 @@ function normaliseForDetection(value) {
 }
 // Units and currency codes spelled out: "4.1 퍼센트", "72,000 KRW", "182.3 dollars", "4.15 percent", "KRW 72,000", "USD 182.3".
 var SPELLED_UNIT_NUMBER = /\d[\d,.]*\s*(?:퍼센트|\b(?:KRW|USD)\b|\bdollars?\b|\bpercent\b)|\b(?:USD|KRW|US\$)\s*\d/i;
+// A frequency is a base rate: "과거 20번 중 15번", "12회 가운데 9회" are figures that need evidence.
+var FREQUENCY_CLAIM = /\d[\d,]*\s*(?:번(?![째지호])|회|차례)\s*(?:중|가운데)(?:에서?)?\s*\d[\d,]*\s*(?:번(?![째지호])|회|차례)?/;
 export function hasCurrentNumericContent(value) {
   var text = normaliseForDetection(value);
-  if (UNITLESS_MARKET_LEVEL.test(text) || SPELLED_UNIT_NUMBER.test(text) || (OBSERVATION_MARKER.test(text) && OBSERVED_PLAIN_NUMBER.test(text))) return true;
+  if (UNITLESS_MARKET_LEVEL.test(text) || SPELLED_UNIT_NUMBER.test(text) || FREQUENCY_CLAIM.test(text) || (OBSERVATION_MARKER.test(text) && OBSERVED_PLAIN_NUMBER.test(text))) return true;
   return /(?:[$₩€]\s*\d[\d,.]*|\d[\d,.]*\s*(?:%|bp|bps|원|달러|USD|배|포인트|pt|지수)|(?:VIX(?:\s*지수)?|PER|PBR|PSR|PEG|ROE|RSI|주가|시세|환율|금리|시가총액|매출|영업이익)\s*(?:는|은|이|가|도|의|:)?\s*\d[\d,.]*(?!\s*(?:개월|개년|년|분기|주|일|거래일|세션))|(?:코스피|KOSPI)(?:\s*200)?\s*(?:지수)?\s*(?:는|은|이|가|도|의|:)?\s*\d[\d,.]*(?!\s*(?:개월|개년|년|분기|주|일|거래일|세션))|(?:코스닥|나스닥|다우|닛케이|니케이|러셀\s*2000|S&P\s*500|KOSDAQ|Nasdaq|Dow|Nikkei)\s*(?:지수)?\s*(?:는|은|이|가|도|의|:)?\s*\d[\d,.]*(?!\s*(?:개월|개년|년|분기|주|일|거래일|세션))|(?:현재|최신|지금|오늘)[^.!?。！？\n]{0,40}?\d[\d,.]*|\d[\d,.]*\s*(?:개(?![월년]|\s*분기)|곳|건|명|종목|조|억|만)|\b(?:19|20)\d{2}-\d{2}-\d{2}(?!\d))/i.test(text);
 }
 
@@ -430,7 +432,7 @@ function countSentences(value) {
 // Search results reach this module only as document rows without a numeric value, so they add nothing here.
 // A price per unit is written in its quote currency ("1,346.13원", "71.4달러"); a quote row's unit "currency" is the
 // row's own currency field.
-var ROW_UNITS = { USD: 'USD', KRW: 'KRW', KRW_PER_USD: 'KRW', USD_PER_BARREL: 'USD', USD_PER_OUNCE: 'USD', PERCENT: 'percent', '%': 'percent', PCT: 'percent', PP: 'pp', '%P': 'pp', BP: 'bp', BPS: 'bp', X: 'multiple', MULTIPLE: 'multiple', '배': 'multiple', INDEX: 'point', POINT: 'point', POINTS: 'point', PT: 'point' };
+var ROW_UNITS = { USD: 'USD', KRW: 'KRW', KRW_PER_USD: 'KRW', USD_PER_BARREL: 'USD', USD_PER_OUNCE: 'USD', PERCENT: 'percent', '%': 'percent', PCT: 'percent', PP: 'pp', '%P': 'pp', BP: 'bp', BPS: 'bp', X: 'multiple', MULTIPLE: 'multiple', '배': 'multiple', INDEX: 'point', POINT: 'point', POINTS: 'point', PT: 'point', TIMES: 'times' };
 function rowUnit(row) {
   var unit = String(row && row.unit || '').trim().toUpperCase();
   var currency = String(row && row.currency || '').trim().toUpperCase();
@@ -609,13 +611,13 @@ function referencePieces(text, matchers) {
 }
 // What is not a figure of the sentence: a link, a date or clock time, a window length that names a measure ("20거래일",
 // "52주", "10년물", "3개월"; "3거래일 연속" is a count and stays), an index name ("S&P 500", "나스닥 100"), a code
-// with digits ("US10Y", "H100", "2s10s"), an indicator's parameters ("RSI(14)", "MACD(12,26,9)") and a month/day
-// ("11/12 종가").
-var NOT_A_FIGURE = /(?:https?:\/\/|www\.)\S+|(?<=\b[A-Za-z]{2,}\s?)\(\s*\d{1,3}(?:\s*,\s*\d{1,3})*\s*\)|(?<![\d/.,])(?:1[0-2]|0?[1-9])\/(?:3[01]|[12]\d|0?[1-9])(?![\d/.,])|(?<!\d)(?:19|20)\d{2}\s*(?:[-./]|년)\s*(?:1[0-2]|0?[1-9])(?!\d)(?:\s*(?:[-./]|월)\s*\d{1,2}\s*일?)?(?!\d)|(?<!\d)\d{1,2}\s*월\s*\d{1,2}\s*일|(?<!\d)(?:19|20)\d{2}\s*년(?:대)?|(?<!\d)\d{1,2}:\d{2}(?!\d)|(?:S&P|나스닥|러셀|코스피|코스닥|\b(?:Nasdaq|NASDAQ|Russell|KOSPI|KOSDAQ)\b)\s*(?:500|100|2000|200|150)(?![\d,.])|(?<![\d.,])\d+\s*(?:개월|개년|개\s*분기|년물|년간|년|분기|주(?![가식당요])|거래일|일선|일(?![부반정본간]))(?!\s*(?:연속|째|만에))|(?<![A-Za-z])(?!\b(?:USD|KRW|US)\d)[A-Za-z]+\d[\dA-Za-z]*|\d+s\d+s|\d+-\b(?:year|month|week|day)\b/g;
-var WRITTEN_FIGURE = /(\$|₩|\b(?:USD|KRW|US\$)\s*)?([+\-−]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?<![A-Za-z])(%p(?![A-Za-z])|(?:%|퍼센트)\s*포인트|%|퍼센트|percent\b|bps?\b|배|달러|dollars?\b|USD\b|원|KRW\b|포인트|pt\b|조|억|만|개|곳|건|명|종목|회(?![계사복전수차의담])|(?<=\d)x(?![A-Za-z0-9]))?/gi;
+// with digits ("US10Y", "H100", "2s10s"; "USD182.3" and "KRW72000" are amounts), a KRX listing code after its name
+// ("삼성전자(005930)"), an indicator's parameters ("RSI(14)", "MACD(12,26,9)") and a month/day ("11/12 종가").
+var NOT_A_FIGURE = /(?:https?:\/\/|www\.)\S+|(?<=\b[A-Za-z]{2,}\s?)\(\s*\d{1,3}(?:\s*,\s*\d{1,3})*\s*\)|(?<=[가-힣A-Za-z]\s?)\(\s*\d{6}(?:\.K[SQ])?\s*\)|(?<![\d/.,])(?:1[0-2]|0?[1-9])\/(?:3[01]|[12]\d|0?[1-9])(?![\d/.,])|(?<!\d)(?:19|20)\d{2}\s*(?:[-./]|년)\s*(?:1[0-2]|0?[1-9])(?!\d)(?:\s*(?:[-./]|월)\s*\d{1,2}\s*일?)?(?!\d)|(?<!\d)\d{1,2}\s*월\s*\d{1,2}\s*일|(?<!\d)(?:19|20)\d{2}\s*년(?:대)?|(?<!\d)\d{1,2}:\d{2}(?!\d)|(?:S&P|나스닥|러셀|코스피|코스닥|\b(?:Nasdaq|NASDAQ|Russell|KOSPI|KOSDAQ)\b)\s*(?:500|100|2000|200|150)(?![\d,.])|(?<![\d.,])\d+\s*(?:개월|개년|개\s*분기|년물|년간|년|분기|주(?![가식당요])|거래일|일선|일(?![부반정본간]))(?!\s*(?:연속|째|만에))|(?<![A-Za-z])(?!\b(?:USD|KRW|US)\d[\d,.]*(?![\d,.A-Za-z]))[A-Za-z]+\d[\dA-Za-z]*|\d+s\d+s|\d+-\b(?:year|month|week|day)\b/g;
+var WRITTEN_FIGURE = /(\$|₩|\b(?:USD|KRW|US\$)\s*)?([+\-−]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?<![A-Za-z])(%p(?![A-Za-z])|(?:%|퍼센트)\s*포인트|%|퍼센트|percent\b|bps?\b|배|달러|dollars?\b|USD\b|원|KRW\b|포인트|pt\b|조|억|만|개|곳|건|명|종목|회(?![계사복전수차의담])|번(?![째지호])|차례|(?<=\d)x(?![A-Za-z0-9]))?/gi;
 // "41.2x" (an x glued to the digits) is a multiple, as "41.2배" is. "0.5%p" is a difference in percentage points, not a
 // 0.5% level, so a percent row does not support it.
-var WRITTEN_UNITS = [[/^(?:%p|(?:%|퍼센트)\s*포인트)$/i, 'pp'], [/^(?:%|퍼센트|percent)$/i, 'percent'], [/^bps?$/i, 'bp'], [/^(?:배|x)$/i, 'multiple'], [/^(?:\$|달러|dollars?|USD|US\$)$/i, 'USD'], [/^(?:₩|원|KRW)$/i, 'KRW'], [/^(?:포인트|pt)$/i, 'point'], [/^회$/, 'times']];
+var WRITTEN_UNITS = [[/^(?:%p|(?:%|퍼센트)\s*포인트)$/i, 'pp'], [/^(?:%|퍼센트|percent)$/i, 'percent'], [/^bps?$/i, 'bp'], [/^(?:배|x)$/i, 'multiple'], [/^(?:\$|달러|dollars?|USD|US\$)$/i, 'USD'], [/^(?:₩|원|KRW)$/i, 'KRW'], [/^(?:포인트|pt)$/i, 'point'], [/^(?:회|번|차례)$/, 'times']];
 function writtenUnit(word) {
   if (!word) return '';
   var hit = WRITTEN_UNITS.filter(function(pair) { return pair[0].test(word); })[0];

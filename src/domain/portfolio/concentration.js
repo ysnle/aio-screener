@@ -38,11 +38,16 @@ function firstField(position, keys) {
 const TIERS = RULES.portfolio.holdingPct;
 const PENALTY = [5, 10, 18];
 
-export function concentrationPenaltyForWeight(weightPct) {
+/** How many holding tiers a share is over (strictly: "over 10%"), the one comparison the penalty and the bands read; null without a share. */
+export function holdingTiersOver(weightPct) {
   const weight = finite(weightPct);
-  if (weight == null || weight < 0) return 0;
-  // The penalty of the highest tier reached (index -1, below the first tier, reads 0).
-  return PENALTY[TIERS.filter((line) => weight >= line).length - 1] || 0;
+  return weight == null ? null : TIERS.filter((line) => weight > line).length;
+}
+
+export function concentrationPenaltyForWeight(weightPct) {
+  const tiers = holdingTiersOver(weightPct);
+  // The penalty of the highest tier passed (index -1, at or below the first tier, reads 0).
+  return tiers ? PENALTY[tiers - 1] : 0;
 }
 
 // P1252 (CON-01/CON-03): 레거시 계약(js/aio-core.js calcPositionTechnicalRisk의 "Cost basis is historical context only" 주석: "Cost basis는 역사적 맥락일 뿐,

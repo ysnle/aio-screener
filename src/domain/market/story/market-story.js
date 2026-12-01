@@ -877,7 +877,19 @@ export function fallStandings(opening, { limit = 5 } = {}) {
  *   its tally heads the confirmation lines). `track`: the rebound session by session
  *   since its low (rebound-track.js; null without a rebound).
  */
-export function buildMarketOpening({ history = [], macroHistory = null, longrun = null, through = null, day = null, afterHours = null, briefs = null, regularMoves = null, regime = null, events = [], earnings = null, flows = null } = {}) {
+export function buildMarketOpening(input = {}) {
+  const read = openingAt(input);
+  if (read.available || input.through) return read;
+  // A provider can hold an index at its previous close for hours after the bell (2026-11-30: the S&P 500 had its close at
+  // 21:41Z, the Nasdaq 100 and SOX were still carried forward at 23:21Z, and the face had no opening at all). The opening
+  // is then read at the session before, under that session's date, without the inputs that belong to the newer session.
+  const prior = usSessions(input.history || []).at(-2)?.date;
+  if (!prior) return read;
+  const held = openingAt({ ...input, through: prior, day: null, afterHours: null, briefs: null, regularMoves: null, regime: null, earnings: null });
+  return held.available ? { ...held, pendingSession: usSessions(input.history).at(-1).date } : read;
+}
+
+function openingAt({ history = [], macroHistory = null, longrun = null, through = null, day = null, afterHours = null, briefs = null, regularMoves = null, regime = null, events = [], earnings = null, flows = null } = {}) {
   const asOf = through || usSessions(history).at(-1)?.date || null;
   if (!asOf) return { available: false };
   const rows = {};

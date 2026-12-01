@@ -29,6 +29,7 @@ import { sealMarketTimeline, summarizeMarketTimeline } from './lib/market-timeli
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { compareUsdKrwCrossCheck } from './lib/macro-sources.mjs';
 import { deriveCyclePublication } from './lib/news-selection.mjs';
+import { attachNewsTickerSeeds } from './lib/news-ticker-seeds.mjs';
 import { degradePayloadAllowedUse } from '../src/data/contracts/evidence.js';
 import { REPO_ROOT, OUT, HIST, MARKET_SNAPSHOT_OUT, EARNINGS_CALENDAR_OUT, ROTATION_DETAIL_OUT } from './producer/paths.mjs';
 import { splitRotationHistory, mergeRotationDetail } from '../src/domain/themes/rotation-detail.js';
@@ -256,6 +257,12 @@ async function main() {
   applySnapshotCycleMeta(data.meta, { marketSnapshotInfo, marketSnapshotForConsumers, quoteCount: quotes.length, requiredQuoteCount: CORE_SYMBOLS.length });
 
   await mkdir(dirname(OUT), { recursive: true });
+  // The browser's first news model reads every article's tickers and issuers; each published row carries that reading
+  // (tickerSeed), keyed on the row's final text and the code's stamp, so the browser takes it instead of reading again.
+  try {
+    const seeds = attachNewsTickerSeeds({ news: Array.isArray(data.news) ? data.news : [], intraday: data.newsIntraday });
+    console.log(`[fetch-data] news ticker seeds: ${seeds.attached}${seeds.skipped ? ` (skipped: ${seeds.skipped})` : ''}`);
+  } catch (error) { console.warn(`[fetch-data] news ticker seeds skipped: ${error?.message || error}`); }
   // P715 (사용자 결정 "클라이언트 직접 fetch 전환"): 공개 data.json에서 종목별 시세 재배포를
   // 중단한다 — quotes는 내부 파생(히스토리 append·분석 프롬프트·건강도 카운트)에만 사용하고
   // 발행 아티팩트에는 빈 배열로 담는다(소비자 배열 형태 계약 보존). meta.symbolsOk는

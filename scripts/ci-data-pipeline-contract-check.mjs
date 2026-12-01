@@ -72,7 +72,9 @@ check('v59.72 the producer publishes the rewritten reading', /text: softenReader
   const codeql = read('.github/workflows/codeql.yml');
   check('v59.80 CodeQL ignores data-only pushes', /push:\n\s+branches: \[main\]\n\s+paths-ignore:\n\s+- 'public-data\/\*\*'/.test(codeql));
   const sw = read('sw.js');
-  check('v59.80 the service worker serves content-hashed chunks cache-first', /HASHED_CHUNK_RE = \/\\\/src\\\/chunks\\\/\[\^\/\?#\]\+-\[A-Z0-9\]\{8\}\\\.js\$\//.test(sw)
+  // The deploy's hashed stylesheet (src/chunks/responsive-<HASH>.css) rides the same rule; ci-service-worker-cache-policy-check.mjs
+  // runs the built worker against it.
+  check('v59.80 the service worker serves content-hashed chunks and the hashed stylesheet cache-first', /HASHED_CHUNK_RE = \/\\\/src\\\/chunks\\\/\[\^\/\?#\]\+-\[A-Z0-9\]\{8\}\\\.\(\?:js\|css\)\$\//.test(sw)
     && /HASHED_CHUNK_RE\.test\(reqUrl\.pathname\)\) \{\n\s+event\.respondWith\(\n\s+caches\.open\(CHUNK_CACHE\)/.test(sw)
     && sw.indexOf('HASHED_CHUNK_RE.test(reqUrl.pathname)') < sw.indexOf('const isVersionedShell'));
   check('v59.80 the chunk cache is bounded', /entries\.length > CHUNK_CACHE_MAX\) return caches\.delete\(CHUNK_CACHE\)/.test(sw));

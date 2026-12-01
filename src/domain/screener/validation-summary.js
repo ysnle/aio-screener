@@ -7,15 +7,11 @@ import { isIsoDay } from '../shared/session-date.js';
 export const VALIDATION_MIN_REBALANCES = 12;
 export const VALIDATION_MIN_ABS_T = 2;
 
-// P7-UI-01: Number(null) and Number('') are 0, so a missing spread drew a flat 0% point on the curve and a
-// missing rebalance entered the t statistic as a real 0. Missing stays missing: null/blank are dropped before Number().
-export const finiteOrNull = readNumber;
-
 // The colour and 판단 가능 of the top-minus-bottom spread come from the spread's own
 // per-rebalance series (one-sample t of its mean), never from the composite IC t — a rank correlation can be steady while
 // the return gap is carried by one date (IC t 61408 beside a spread t of 1.1).
 export function meanTStat(values) {
-  const xs = (Array.isArray(values) ? values : []).map(finiteOrNull).filter((x) => x != null);
+  const xs = (Array.isArray(values) ? values : []).map(readNumber).filter((x) => x != null);
   const n = xs.length;
   if (n < 2) return null;
   const sd = stdev(xs, { sample: true });
@@ -30,7 +26,7 @@ export const COST_STRESS_MULTIPLIER = 2;
 /** Per-rebalance { date, gross, cost } (percent) → the spread under k × the modelled cost, or null without both. */
 export function costStressRead(points = [], { multiplier = COST_STRESS_MULTIPLIER, costBps = null } = {}) {
   const rows = (Array.isArray(points) ? points : [])
-    .filter((point) => isIsoDay(String(point?.date || '')) && finiteOrNull(point.gross) != null && finiteOrNull(point.cost) != null)
+    .filter((point) => isIsoDay(String(point?.date || '')) && readNumber(point.gross) != null && readNumber(point.cost) != null)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   if (!rows.length) return null;
   const nets = rows.map((point) => Number(point.gross) - multiplier * Number(point.cost));
@@ -38,7 +34,7 @@ export function costStressRead(points = [], { multiplier = COST_STRESS_MULTIPLIE
   const distinguishable = nets.length >= VALIDATION_MIN_REBALANCES && tStat != null && Math.abs(tStat) >= VALIDATION_MIN_ABS_T;
   const meanNet = mean(nets);
   return {
-    multiplier, costBps: finiteOrNull(costBps) != null ? Number(costBps) * multiplier : null,
+    multiplier, costBps: readNumber(costBps) != null ? Number(costBps) * multiplier : null,
     samples: nets.length, from: rows[0].date, to: rows[rows.length - 1].date,
     mean: meanNet, wins: nets.filter((value) => value > 0).length, tStat, distinguishable,
     leads: distinguishable ? meanNet > 0 : null
@@ -56,24 +52,24 @@ export function summarizeValidation(history = [], status = null, liveWeights = n
   const sameModel = rows.filter((row) => String(row.modelFingerprint ?? '') === (lastFingerprint ?? ''));
   // One date basis for every point: the session each record measured when all of them carry it, otherwise the run day
   // for all (a weekend run of Friday's close is keyed by the run day). One point per date, the latest record winning.
-  const measured = sameModel.filter((row) => finiteOrNull(row.quantileSpreadNet) != null);
+  const measured = sameModel.filter((row) => readNumber(row.quantileSpreadNet) != null);
   const seriesBasis = measured.length && measured.every((row) => isIsoDay(String(row.session || ''))) ? 'session' : 'run';
   const byDay = new Map();
-  for (const row of measured) byDay.set(seriesBasis === 'session' ? row.session : row.date, finiteOrNull(row.quantileSpreadNet));
+  for (const row of measured) byDay.set(seriesBasis === 'session' ? row.session : row.date, readNumber(row.quantileSpreadNet));
   const series = [...byDay].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([date, value]) => ({ date, value }));
   let pooledMarkets = false;
   try { pooledMarkets = /market-separated/.test(JSON.parse(lastFingerprint || '{}').populationPolicy || ''); } catch (_) { pooledMarkets = false; }
   // The one count basis for every "N회 중 M회 앞섬" (screener read, stock read, 과거 검증 tab): net of cost.
-  const wins = last && finiteOrNull(last.netHitRate) != null && finiteOrNull(last.dates) != null ? Math.round(Number(last.netHitRate) / 100 * Number(last.dates)) : null;
+  const wins = last && readNumber(last.netHitRate) != null && readNumber(last.dates) != null ? Math.round(Number(last.netHitRate) / 100 * Number(last.dates)) : null;
   // Six rebalances with a composite IC t of about -0.26 were read as "뒤처졌습니다" in a burden colour.
   // A sign is a finding only with |t| >= 2 on at least 12 rebalances; otherwise the record says it cannot tell yet.
   // t is the record's own statistic when it carries one (ic.compositeT / icT); it is never estimated from the pooled n.
-  const icT = finiteOrNull(last?.ic?.compositeT) ?? finiteOrNull(last?.icT);
-  const spreadSeries = Array.isArray(last?.quantileSpreadNetByDate) ? last.quantileSpreadNetByDate.map(finiteOrNull).filter((x) => x != null) : [];
+  const icT = readNumber(last?.ic?.compositeT) ?? readNumber(last?.icT);
+  const spreadSeries = Array.isArray(last?.quantileSpreadNetByDate) ? last.quantileSpreadNetByDate.map(readNumber).filter((x) => x != null) : [];
   const tStat = meanTStat(spreadSeries);
-  const samples = finiteOrNull(last?.dates);
+  const samples = readNumber(last?.dates);
   const distinguishable = spreadSeries.length >= VALIDATION_MIN_REBALANCES && tStat != null && Math.abs(tStat) >= VALIDATION_MIN_ABS_T;
-  const tone = !last || finiteOrNull(last.quantileSpreadNet) == null ? 'unknown' : !distinguishable ? 'neutral' : Number(last.quantileSpreadNet) > 0 ? 'favorable' : 'burden';
+  const tone = !last || readNumber(last.quantileSpreadNet) == null ? 'unknown' : !distinguishable ? 'neutral' : Number(last.quantileSpreadNet) > 0 ? 'favorable' : 'burden';
   const undecided = `아직 우연과 구별 안 됨(표본 ${samples ?? '—'}회${tStat != null ? `, t=${tStat.toFixed(2)}` : ''})`;
   // Stored rows must carry the model fingerprint. A mismatch — or no fingerprint at all
   // (rows produced before this identity existed) — means the record was NOT produced by the

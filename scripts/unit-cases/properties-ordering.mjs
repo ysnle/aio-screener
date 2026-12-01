@@ -90,24 +90,33 @@ export default async function run({ fail }) {
     (rank) => ({ symbol, naver, other }) => rank(symbol, naver) > rank(symbol, other) || `${naver} ${rank(symbol, naver)} <= ${other} ${rank(symbol, other)} for ${symbol}`,
     atomicSourceRank, { 'no KR branch': noKrBranch });
 
-  // The rank is a strict order over distinct source families (one representative per documented prefix family).
-  const FAMILIES = {
-    KR: ['live:naver', 'live:naver-mobile', 'live:yahoo-v7-batch', 'live:stooq', 'live:coingecko', 'cache'],
-    US: ['live:yahoo-v7-batch', 'live:yahoo-direct', 'live:yahoo-proxy', 'live:yahoo-chart', 'live:coingecko', 'live:stooq', 'cache']
-  };
-  const familyPairs = [];
-  for (const [market, list] of Object.entries(FAMILIES)) for (let i = 0; i < list.length; i += 1) for (let j = i + 1; j < list.length; j += 1) familyPairs.push({ symbol: market === 'KR' ? '005930.KS' : 'BTC-USD', a: list[i], b: list[j] });
-  {
-    const prop = (rank) => ({ symbol, a, b }) => rank(symbol, a) !== rank(symbol, b) || `${a} and ${b} both rank ${rank(symbol, a)} for ${symbol}`;
-    const message = exhaust('source families are strictly ordered', familyPairs, prop(atomicSourceRank));
-    if (message) {
-      const tie = familyPairs.find((pair) => atomicSourceRank(pair.symbol, pair.a) === atomicSourceRank(pair.symbol, pair.b));
-      counterexamples.push({ name: 'source families are strictly ordered', input: show(tie), observed: `both rank ${atomicSourceRank(tie.symbol, tie.a)}`,
-        expected: 'distinct ranks, so selectAtomicQuotes does not fall back to input order (last wins) between two providers of one symbol',
-        cause: 'src/data/quality/atomic-quote.js:93-94 (live:yahoo* fallback and live:coingecko both 85)' });
-    }
-    if (!exhaust('source families [variant flat]', familyPairs, prop(() => 10))) results.push('variant flat rank not caught by "source families are strictly ordered"');
+  // Every source family the rank names, per symbol class: two sources of one family tie, two families never do, so
+  // selectAtomicQuotes never falls back to input order (last wins) between two providers of one symbol. A source the
+  // class's table does not name (Naver for a US symbol, a snapshot) is the one floor family.
+  const KR_FAMILIES = { naver: ['live:naver', 'LIVE:NAVER'], naverLeg: ['live:naver-mobile', 'live:naver-polling', 'live:naver-fchart'], yahoo: ['live:yahoo-v7-batch', 'live:yahoo-direct', 'live:yahoo-proxy', 'live:yahoo-chart'],
+    stooq: ['live:stooq', 'live:stooq-csv'], coingecko: ['live:coingecko'], floor: ['cache', 'snapshot', '', undefined, null] };
+  const OTHER_FAMILIES = { yahooBatch: ['live:yahoo-v7-batch', 'LIVE:YAHOO-V7-BATCH'], yahooDirect: ['live:yahoo-direct'], yahooProxy: ['live:yahoo-proxy'], yahooLeg: ['live:yahoo-chart', 'live:yahoo'],
+    coingecko: ['live:coingecko', 'live:coingecko-proxy'], stooq: ['live:stooq', 'live:stooq-csv'], floor: ['cache', 'snapshot', 'live:naver', 'live:naver-mobile', '', undefined, null] };
+  const CRYPTO_SYMBOLS = ['BTC-USD', 'ETH-USD', 'SOL-USD', 'BNB-USD', 'btc-usd'];
+  const familyDomain = [];
+  for (const [symbols, families] of [[KR_SYMBOLS, KR_FAMILIES], [[...CRYPTO_SYMBOLS, 'AAPL', 'NVDA', 'SPY', 'BRK-B', '^GSPC', 'KRW=X', 'GC=F'], OTHER_FAMILIES]]) {
+    const sources = Object.entries(families).flatMap(([family, list]) => list.map((source) => ({ family, source })));
+    for (const symbol of symbols) for (const a of sources) for (const b of sources) familyDomain.push({ symbol, a: a.source, b: b.source, same: a.family === b.family });
   }
+  const preFixRank = (symbol, source) => { // coingecko and the Yahoo fallback leg both 85 for every symbol
+    const s = String(source || '').toLowerCase();
+    return s.startsWith('live:coingecko') ? 85 : atomicSourceRank(symbol, source);
+  };
+  checkExhaust(results, 'source families are strictly ordered', familyDomain,
+    (rank) => ({ symbol, a, b, same }) => (rank(symbol, a) === rank(symbol, b)) === same || `${show(a)} ${rank(symbol, a)} and ${show(b)} ${rank(symbol, b)} for ${symbol} (${same ? 'one family' : 'two families'})`,
+    atomicSourceRank, { flat: () => 10, 'coingecko tied with the Yahoo leg': preFixRank });
+  // A crypto pair (24/7) takes the crypto-native feed over every Yahoo leg; any other non-KRX symbol ranks every Yahoo leg
+  // above it (KRX symbols keep their own Naver-first table, checked above).
+  checkExhaust(results, 'coingecko leads Yahoo exactly for crypto pairs', cartesian({ symbol: [...CRYPTO_SYMBOLS, 'AAPL', 'SPY', 'BRK-B', '^GSPC', 'KRW=X'], yahoo: OTHER_FAMILIES.yahooBatch.concat(OTHER_FAMILIES.yahooDirect, OTHER_FAMILIES.yahooProxy, OTHER_FAMILIES.yahooLeg) }),
+    (rank) => ({ symbol, yahoo }) => {
+      const crypto = CRYPTO_SYMBOLS.includes(symbol);
+      return (rank(symbol, 'live:coingecko') > rank(symbol, yahoo)) === crypto || `${symbol}: coingecko ${rank(symbol, 'live:coingecko')} vs ${yahoo} ${rank(symbol, yahoo)}`;
+    }, atomicSourceRank, { 'coingecko tied with the Yahoo leg': preFixRank, 'coingecko first for every symbol': (symbol, source) => (String(source).startsWith('live:coingecko') ? 200 : atomicSourceRank(symbol, source)) });
 
   // selectAtomicQuotes: the newest observation wins, then the higher-ranked source; the pick never depends on the
   // order the cumulative quote array arrives in (P2787: an older Yahoo envelope replaced a newer Naver one).

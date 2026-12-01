@@ -1,16 +1,12 @@
+import { readNumber } from '../shared/number.js';
+
 export const TREASURY_CURVE_MODEL_VERSION = 'treasury-curve.v2';
 export const TREASURY_CURVE_SPREAD_VERSION = 'treasury-curve-spread.v2';
-
-function finiteOrNull(value) {
-  if (value == null || value === '') return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
-}
 
 function observation(value) {
   if (value == null) return null;
   const row = value && typeof value === 'object' ? value : { value };
-  const rawNumber = finiteOrNull(row.value ?? row.price);
+  const rawNumber = readNumber(row.value ?? row.price);
   const number = clampYield(rawNumber);
   if (number == null) return null;
   return Object.freeze({
@@ -42,7 +38,7 @@ export function buildTreasuryCurveSpread({ twoY = null, tenY = null, officialSpr
     instrumentId: meta?.instrumentId || null,
     tenor,
     unit: 'percent',
-    value: finiteOrNull(value),
+    value: readNumber(value),
     observedAt: meta?.observedAt || meta?.date || null,
     cutId: meta?.cutId || null,
     source: meta?.source || meta?.provider || null,
@@ -52,7 +48,7 @@ export function buildTreasuryCurveSpread({ twoY = null, tenY = null, officialSpr
   });
   const twoLeg = legOf(twoY, '2Y', legs.twoY);
   const tenLeg = legOf(tenY, '10Y', legs.tenY);
-  const official = finiteOrNull(officialSpread);
+  const official = readNumber(officialSpread);
   const spreadObservedAt = officialSpreadMeta?.observedAt || officialSpreadMeta?.date || null;
   const spreadCutId = officialSpreadMeta?.cutId || null;
   const legCutIds = [twoLeg.cutId, tenLeg.cutId].filter(Boolean);
@@ -130,7 +126,7 @@ export function buildTreasuryCurveSpread({ twoY = null, tenY = null, officialSpr
 }
 
 function clampYield(value) {
-  const number = finiteOrNull(value);
+  const number = readNumber(value);
   return number != null && number > -5 && number < 25 ? number : null;
 }
 
@@ -154,9 +150,9 @@ export function deriveTreasuryCurveEvidence({ live = {}, fred = {}, snapshot = {
     ['10Y', treasuryValues.dgs10],
     ['20Y', treasuryValues.dgs20],
     ['30Y', treasuryValues.dgs30]
-  ].filter(([, value]) => finiteOrNull(value) != null).map(([tenor, value]) => Object.freeze({ // Number(null) is 0, not a 0% tenor
+  ].filter(([, value]) => readNumber(value) != null).map(([tenor, value]) => Object.freeze({ // Number(null) is 0, not a 0% tenor
     tenor,
-    value: finiteOrNull(value),
+    value: readNumber(value),
     unit: 'percent',
     observedAt: treasuryMeta.observedAt,
     cutId,

@@ -67,36 +67,74 @@ export function outlookSectors(rotationHistory, nowMs) {
  * @param {object} [input.stages]      { playbook: false } skips a stage a caller does not read
  * @param {number} [input.nowMs]
  */
+// Lazy stages (perf, phone boot): computed on first read and memoized per interpretation. 오늘's first render reads the
+// regime, the events, the index earnings and the crossroads' events; the stages below cost it ~70 ms warm and 470 KB
+// (groups and flow) it never reads. Each is an enumerable accessor on the result, in the same key order, so
+// JSON.stringify, spread, structuredClone and Object.keys still see every stage (enumerating forces it). A stage reads
+// another through the same memo, so nothing is computed twice and shared references stay one object.
+export const LAZY_INTERPRETATION_STAGES = Object.freeze(['marketRead', 'scenarios', 'groups', 'outlook', 'playbook', 'guide', 'flow']);
+const STAGE_MEMOS = new WeakMap();
+/** The lazy stages this interpretation has computed so far (the selector's reuse and the unit case read it). */
+export function computedStages(interpretation) {
+  const memo = STAGE_MEMOS.get(interpretation);
+  return memo ? [...memo.keys()] : [];
+}
+
 export function buildMarketInterpretation({ market = {}, macro = null, calendar = null, outcomes = null, previous = null, screenerRows = null, themeMaps = null, rotationHistory = null, indexEarnings: earningsInput = null, stages = {}, reuse = null, nowMs = Date.now() } = {}) {
   const errors = {};
   const stage = (name, run) => { try { return run(); } catch (error) { errors[name] = String(error?.message || error); return null; } };
+  const memo = new Map();
+  const lazy = {};
+  const read = (name) => {
+    if (!memo.has(name)) memo.set(name, lazy[name]());
+    return memo.get(name);
+  };
   const inputs = { ...market, history: Array.isArray(market.history) ? market.history : [], now: market.now ?? nowMs };
-  // `reuse` (the browser selector): the regime and market read of the last build whose market inputs were the same.
-  // Both read `market` only, so the screener rows or the scenario state arriving does not recompute them.
+  // `reuse` (the browser selector): the regime, and the market read when it was computed, of the last build whose market
+  // inputs were the same. Both read `market` only, so the screener rows or the scenario state arriving does not recompute them.
   const regime = reuse ? reuse.regime : stage('regime', () => buildMarketRegime(inputs));
   const live = regime?.available ? regime : null;
-  const marketRead = reuse ? reuse.marketRead : stage('marketRead', () => buildMarketRead(inputs));
+  lazy.marketRead = () => (reuse && 'marketRead' in reuse ? reuse.marketRead : stage('marketRead', () => buildMarketRead(inputs)));
   const macroRead = stage('macroRead', () => buildMacroRead({ macro, macroHistory: inputs.macroHistory || null, regime: live, history: inputs.history, nowMs }));
   const breadthState = axisState(regime, 'breadth');
   // v58.32 (expertise review 1): the 2s10s move (bull/bear, steepening/flattening, un-inversion) and index earnings.
   const curve = stage('curve', () => curveDynamics(inputs.macroHistory || null));
   const events = stage('events', () => upcomingMacroEvents({ releases: calendar?.releases || {}, schedules: calendar?.schedules || {}, nowMs })) || [];
   const crossroads = stage('crossroads', () => buildMacroCrossroads({ read: macroRead ? { ...macroRead, breadthState } : macroRead, macroHistory: inputs.macroHistory || null, history: inputs.history, events, outcomes, previousLeadId: previous?.crossroads?.leadId || null }));
-  const scenarios = regime ? stage('scenarios', () => buildMarketScenarios(inputs, { regime })) : null;
+  lazy.scenarios = () => (regime ? stage('scenarios', () => buildMarketScenarios(inputs, { regime })) : null);
   // P28-CONTRACT-01: a malformed row (a throwing getter) fails this stage only, like every other stage.
   const rows = screenerRows ? stage('rows', () => typedScreenerRows(screenerRows)) : null;
   const indexEarnings = earningsInput ? stage('indexEarnings', () => buildIndexEarnings({ rows: rows || [], now: nowMs, ...earningsInput })) : null;
-  const groups = rows ? stage('groups', () => buildGroupStrength({ themes: themeMaps?.usThemes || [], rows, sortKey: 'ret3m', now: nowMs }).groups || []) : null;
-  // X03: "현재 주도" may name only themes measured on the latest completed session.
-  const leadingThemes = (groups || []).filter((group) => group.ret3m != null && group.rankable !== false && group.current)
-    .map((group) => ({ name: group.name || group.subTheme || group.id, ret3m: group.ret3m, themeId: group.themeId || null }));
-  const outlook = scenarios?.available ? stage('outlook', () => buildScenarioOutlook({ scenarios, regime, sectors: outlookSectors(rotationHistory, nowMs), themes: leadingThemes })) : null;
-  const playbook = rows && crossroads && stages.playbook !== false ? stage('playbook', () => buildThemePlaybook({
-    usGroups: groups || [], krThemes: themeMaps?.krThemeMap ? krThemeArtifactRead({ themeMap: themeMaps.krThemeMap, rows }).themes || [] : [],
+  lazy.groups = () => (rows ? stage('groups', () => buildGroupStrength({ themes: themeMaps?.usThemes || [], rows, sortKey: 'ret3m', now: nowMs }).groups || []) : null);
+  lazy.outlook = () => {
+    const scenarios = read('scenarios');
+    if (!scenarios?.available) return null;
+    // X03: "현재 주도" may name only themes measured on the latest completed session.
+    const leadingThemes = (read('groups') || []).filter((group) => group.ret3m != null && group.rankable !== false && group.current)
+      .map((group) => ({ name: group.name || group.subTheme || group.id, ret3m: group.ret3m, themeId: group.themeId || null }));
+    return stage('outlook', () => buildScenarioOutlook({ scenarios, regime, sectors: outlookSectors(rotationHistory, nowMs), themes: leadingThemes }));
+  };
+  lazy.playbook = () => (rows && crossroads && stages.playbook !== false ? stage('playbook', () => buildThemePlaybook({
+    usGroups: read('groups') || [], krThemes: themeMaps?.krThemeMap ? krThemeArtifactRead({ themeMap: themeMaps.krThemeMap, rows }).themes || [] : [],
     crossroads, credit: axisState(regime, 'credit'), outcomes, labels: themeMaps?.labels || {}, history: inputs.history
-  })) : null;
-  const guide = regime ? stage('guide', () => buildMarketGuide({ regime, outlook, crossroads, curve, indexEarnings, nowMs })) : null;
+  })) : null);
+  lazy.guide = () => {
+    if (!regime) return null;
+    const outlook = read('outlook');
+    return stage('guide', () => buildMarketGuide({ regime, outlook, crossroads, curve, indexEarnings, nowMs }));
+  };
   // Where the session's money went — sectors, sub-themes, the 10-year yield and fear.
-  const flow = rotationHistory ? stage('flow', () => buildMarketFlow({ rotationHistory, history: inputs.history, themes: themeMaps?.usThemes || null, rows, nowMs })) : null;
-  return { version: INTERPRETATION_VERSION, asOf: regime?.asOf || null, nowMs, inputs, regime, marketRead, macroRead, curve, indexEarnings, events, crossroads, scenarios, groups, outlook, playbook, guide, flow, errors };
+  lazy.flow = () => (rotationHistory ? stage('flow', () => buildMarketFlow({ rotationHistory, history: inputs.history, themes: themeMaps?.usThemes || null, rows, nowMs })) : null);
+  const result = { version: INTERPRETATION_VERSION, asOf: regime?.asOf || null, nowMs, inputs, regime, marketRead: null, macroRead, curve, indexEarnings, events, crossroads, scenarios: null, groups: null, outlook: null, playbook: null, guide: null, flow: null, errors };
+  // Redefining a key keeps its place in the key order. A write replaces the accessor with a plain value, as on the eager
+  // object (the other stages already read their own memo).
+  for (const name of LAZY_INTERPRETATION_STAGES) {
+    Object.defineProperty(result, name, {
+      enumerable: true, configurable: true,
+      get: () => read(name),
+      set(value) { Object.defineProperty(result, name, { value, enumerable: true, configurable: true, writable: true }); }
+    });
+  }
+  STAGE_MEMOS.set(result, memo);
+  return result;
 }

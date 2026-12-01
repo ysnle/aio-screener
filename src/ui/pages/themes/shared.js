@@ -9,7 +9,6 @@ export const dirColor = (value, digits = 1) => { const dir = directionOf(value, 
 // scopes (the periods then lead). The RRG head reads it to date the board.
 export const EVIDENCE_TAB = Object.freeze(['evidence', '근거']);
 
-export const finiteOrNull =(value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 // Published screener rows by symbol (the store's rows; ETFs included), for the period bars and the member tables.
 export function screenerRowMap(store) {
   const rows = store?.getState?.()?.screener?.rows || [];

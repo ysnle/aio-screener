@@ -316,10 +316,25 @@ export function buildCompletedCloseBasis(metricEvidence = [], history = []) {
   return basis;
 }
 
+// The figures the prompt text writes, as whole tokens: "12.53" is not a 2.5, and the parts of a date or a clock time
+// ("2026-11-25", "09:30") are not figures.
+const CONTEXT_FIGURE = /(?<![\d.,:/]|\d[-−])([+\-−]?)(\d[\d,]*(?:\.\d+)?)(?![\d:/]|[.,]\d|[-−]\d)/g;
+function contextFigures(context) {
+  return Array.from(String(context || '').matchAll(CONTEXT_FIGURE), ([, sign, digits]) => ({ sign: sign === '+' ? 1 : sign ? -1 : 0, value: Number(digits.replace(/,/g, '')), places: (digits.split('.')[1] || '').length }));
+}
+
 /** % moves, bp moves and Korean-name levels checked against each metric's own evidence. */
 export function validateAnalysisMetricMentions(text, metricEvidence = [], changes = new Map(), { context = '', closedBasis = new Map() } = {}) {
   const issues = [];
-  const supported = (digits) => !!context && context.includes(digits);
+  const written = contextFigures(context);
+  // A stated figure the prompt also writes: a prompt figure with at least its decimals that rounds to it (2.53 is a stated
+  // 2.5; 2.4 is neither a 2.5 nor a 2.40), with a sign that does not contradict the stated direction.
+  const supported = (digits, direction = 0) => {
+    const plain = digits.replace(/,/g, '');
+    const places = (plain.split('.')[1] || '').length;
+    const magnitude = Number(plain), half = 0.5 * 10 ** -places;
+    return written.some((figure) => (!direction || !figure.sign || figure.sign === direction) && figure.places >= places && Math.abs(figure.value - magnitude) <= half + 1e-9);
+  };
   for (const mention of analysisMetricMentions(text)) {
     const row = metricEvidence.find((item) => item.metricId === mention.metricId);
     if (!row) continue;
@@ -369,17 +384,16 @@ export function validateAnalysisMetricMentions(text, metricEvidence = [], change
       const direction = sign === '-' || sign === '−' ? -1 : sign === '+' ? 1 : levelPhrase ? 0 : ANALYSIS_DOWN.test(after) ? -1 : ANALYSIS_UP.test(after) ? 1 : 0;
       const moved = direction !== 0;
       const stated = direction ? direction * magnitude : magnitude;
-      const plain = digits.replace(/,/g, '');
       if (/^bps?$/i.test(suffix)) {
         const bpGap = (bp) => (bp == null ? Infinity : direction ? Math.abs(stated - bp) : Math.abs(magnitude - Math.abs(bp)));
         const bpOk = (bp) => bpGap(bp) <= Math.max(1, Math.abs(bp) * 0.25);
-        if (rate && bpChange != null && !bpOk(bpChange) && !(closedBp != null && bpOk(closedBp)) && !supported(plain)) issues.push(`metric-change-mismatch:${row.metricId}`);
+        if (rate && bpChange != null && !bpOk(bpChange) && !(closedBp != null && bpOk(closedBp)) && !supported(digits, direction)) issues.push(`metric-change-mismatch:${row.metricId}`);
         continue;
       }
       if (suffix === '%') {
         if (rate) {
           if (moved) issues.push(`rate-change-not-bp:${row.metricId}`);
-          else if (!mention.latin && Math.abs(magnitude - level) > 0.15 && !(closed && Math.abs(magnitude - closed.value) <= 0.15) && !supported(plain)) issues.push(`metric-value-mismatch:${row.metricId}`);
+          else if (!mention.latin && Math.abs(magnitude - level) > 0.15 && !(closed && Math.abs(magnitude - closed.value) <= 0.15) && !supported(digits)) issues.push(`metric-value-mismatch:${row.metricId}`);
           continue;
         }
         if (!Number.isFinite(changePct) && !closed) continue;
@@ -396,14 +410,14 @@ export function validateAnalysisMetricMentions(text, metricEvidence = [], change
               : direction ? Math.abs(stated - pct) <= 0.15 : Math.abs(magnitude - Math.abs(pct)) <= 0.15;
         };
         if (movesLike(changePct)) usedIntraday = usedIntraday || inSession;
-        else if (!(closed && movesLike(closed.changePct)) && !supported(plain)) issues.push(`metric-change-mismatch:${row.metricId}`);
+        else if (!(closed && movesLike(closed.changePct)) && !supported(digits, direction)) issues.push(`metric-change-mismatch:${row.metricId}`);
         continue;
       }
       if (moved || levelSeen) continue;
       levelSeen = true;
       const tolerance = Math.max(rate ? 0.15 : 0.5, Math.abs(level) * 0.02);
       if (Math.abs(magnitude - level) <= tolerance) usedIntraday = usedIntraday || inSession;
-      else if (!(closed && Math.abs(magnitude - closed.value) <= Math.max(rate ? 0.15 : 0.5, Math.abs(closed.value) * 0.02)) && !mention.latin && !supported(plain)) issues.push(`metric-value-mismatch:${row.metricId}`);
+      else if (!(closed && Math.abs(magnitude - closed.value) <= Math.max(rate ? 0.15 : 0.5, Math.abs(closed.value) * 0.02)) && !mention.latin && !supported(digits)) issues.push(`metric-value-mismatch:${row.metricId}`);
     }
     if (usedIntraday && !(/장중/.test(mention.sentence) && /\d{1,2}:\d{2}|\d{1,2}시(?:\s?\d{1,2}분)?/.test(mention.sentence))) issues.push(`intraday-time-missing:${row.metricId}`);
   }

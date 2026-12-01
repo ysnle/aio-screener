@@ -54,9 +54,12 @@ function isAttribution(lowerText, name) {
   return new RegExp(`(?:according to|says|said|by|from|at|via|per)\\s+${n}|${n}(?:'s)?\\s+(?:analysts?|strategists?|economists?|says|said|note|notes|sees|expects|upgrades?|downgrades?|raises|cuts|rates|initiates|reiterates)`).test(lowerText);
 }
 
+/** The only text articleTickers reads (the producer's ticker seed is keyed on it, ticker-seed.js). */
+export const articleTickerText = (item) => `${item?.title || ''} ${item?.desc || ''}`;
+
 /** Up to five issuers of `item` (title + desc): $TICKER, then listed symbols in market context, then names and aliases. */
 export function articleTickers(item, { knownTickers = new Set(), nameMap = {} } = {}) {
-  const text = `${item?.title || ''} ${item?.desc || ''}`;
+  const text = articleTickerText(item);
   const found = new Set();
   for (const m of text.match(/\$([A-Z]{1,5})\b/g) || []) if (knownTickers.has(m.slice(1)) && found.size < 5) found.add(m.slice(1));
   for (const symbol of knownTickers) {

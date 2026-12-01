@@ -26,8 +26,9 @@ export function normalizeTickerInput(raw, { krStockDb = {}, krToYahoo = null, is
   const toYahoo = (code) => (typeof krToYahoo === 'function' ? krToYahoo(code) : `${code}.KS`);
   const upper = text.toUpperCase();
   const code = upper.match(KR_CODE_RE);
-  // An explicit exchange suffix is the user's declaration; a bare code is resolved.
-  if (code) return code[2] ? `${code[1]}.${code[2]}` : toYahoo(code[1]);
+  // A bare code is resolved. A suffix on a code the KRX registry lists is corrected to the registry's exchange
+  // (247540.KS is the KOSDAQ listing 247540.KQ, and no KOSPI listing of it exists); on an unlisted code it is kept as declared.
+  if (code) return !code[2] || (krStockDb?.[code[1]] && typeof krToYahoo === 'function') ? toYahoo(code[1]) : `${code[1]}.${code[2]}`;
   if (HANGUL_RE.test(text)) {
     // Case-insensitive, as the upper-cased fallback below is: "sk하이닉스" resolves on the first pass, not on the second.
     const wanted = compact(text).toUpperCase();

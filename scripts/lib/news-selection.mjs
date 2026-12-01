@@ -88,7 +88,9 @@ export const NEWS_FEEDS = [
   { query: 'Nvidia OR Micron OR semiconductor OR AI stocks OR data center OR earnings guidance when:2d', source: 'Google News - AI/Semis', topic: 'semi', country: 'us', tier: 2 },
   { query: 'Iran OR Hormuz OR Red Sea OR oil prices OR geopolitics OR sanctions when:2d', source: 'Google News - Geopolitics/Energy', topic: 'geo', country: 'global', tier: 1 },
   { query: 'dollar OR yen OR Treasury yields OR bond market OR credit spreads OR gold when:2d', source: 'Google News - FX/Bonds', topic: 'fxbond', country: 'global', tier: 1 },
-  { query: 'LQD OR HYG OR corporate bonds OR credit spreads OR investment grade OAS OR rating downgrade OR AI capex funding OR data center financing when:2d', source: 'Google News - Credit/Funding', topic: 'credit', country: 'global', tier: 1 },
+  // Unquoted multi-word terms are AND-ed across the ORs ("corporate (bonds OR credit) spreads ..."): on 2026-12-01 the
+  // old query returned 3 items in 48 h and the watchdog reported the feed dead for 72 h; quoted phrases returned 54.
+  { query: '"corporate bonds" OR "credit spreads" OR "high-yield bonds" OR "junk bonds" OR "investment-grade bonds" OR "bond sale" OR "rating downgrade" OR "data center financing" OR "AI capex" when:2d', source: 'Google News - Credit/Funding', topic: 'credit', country: 'global', tier: 1 },
   { query: 'upgrade OR downgrade OR price target OR analyst rating OR earnings guidance stock when:2d', source: 'Google News - Analyst/Earnings', topic: 'analyst', country: 'us', tier: 2 },
   // The ko/KR edition was queried with English terms and returned no in-cycle items.
   { query: '코스피 OR 코스닥 OR 삼성전자 OR SK하이닉스 OR 외국인 순매수 OR 원달러 환율 when:2d', source: 'Google News - Korea markets', topic: 'korea', country: 'kr', tier: 2 },

@@ -20,7 +20,7 @@ export default {
         const served = new DOMParser().parseFromString(await (await fetch('./index.html', { cache: 'no-store' })).text(), 'text/html');
         return {
           verdictRequested: typeof window._aioTodayVerdict?.then === 'function',
-          stylePreload: !!served.head.querySelector('link[rel="preload"][as="style"][href$="responsive.css"]'),
+          stylePreload: !!served.head.querySelector('link[rel="preload"][as="style"][href*="/responsive"][href$=".css"]'),
           headScripts: served.head.querySelectorAll('script[src*="js/aio-"], link[rel="preload"][as="script"]').length
         };
       });

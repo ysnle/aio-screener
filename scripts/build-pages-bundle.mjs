@@ -12,8 +12,9 @@
 //   (index.html and sw.js name them). Every other src/**/*.js
 //   is removed from the staged copy: no browser code path reaches them (they serve Node CI scripts and the
 //   undeployed test harness).
-// - src/ui/styles/responsive.css (the one stylesheet index.html links) is rewritten with its @import files inlined
-//   and minified; the imported files stay in place.
+// - src/ui/styles/responsive.css (the one stylesheet index.html links) is bundled with its @import files inlined and
+//   minified into src/chunks/responsive-<HASH>.css; index.html's preload and stylesheet links are rewritten to it.
+//   The source sheet and the imported files stay in place.
 // - The manifest records the sha256 of every rewritten JS file plus index.html, so the live invariant check can
 //   prove the served bytes are exactly this build (R280 live re-check; the cross-file name scan cannot read
 //   minified files).
@@ -23,7 +24,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import * as esbuild from 'esbuild';
 
-import { GLOBAL_SCRIPTS, CLASSIC_BOOT_SCRIPTS, ESM_ENTRY, EARLY_ENTRY, ESM_ENTRIES, STYLE_ENTRY, GLOBAL_TARGET, esmBundleOptions, styleBundleOptions, bootOutputs, staticOutputs } from './lib/pages-bundle-config.mjs';
+import { GLOBAL_SCRIPTS, CLASSIC_BOOT_SCRIPTS, ESM_ENTRY, EARLY_ENTRY, ESM_ENTRIES, STYLE_ENTRY, HASHED_STYLE_RE, GLOBAL_TARGET, esmBundleOptions, styleBundleOptions, bootOutputs, staticOutputs } from './lib/pages-bundle-config.mjs';
 
 const TOP_LEVEL_FN_RE = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
 
@@ -98,14 +99,22 @@ const pruneEmpty = (dir) => {
 };
 pruneEmpty(srcDir);
 
-// 3. Stylesheet: inline the @import chain into the linked file. Written through a temp file because the entry is
-// also an input.
-const styleTemp = path.join(path.dirname(dist), `.aio-style-bundle-${process.pid}.css`);
-const styleBuild = await esbuild.build(styleBundleOptions({ absWorkingDir: dist, outfile: styleTemp }));
+// 3. Stylesheet: inline the @import chain and ship it as src/chunks/responsive-<HASH>.css (esbuild's content hash), so
+// the service worker serves it cache-first like the JS chunks instead of re-downloading it after every data deploy
+// (Pages resets ETags). Built into a temp dir because the entry is also an input. The unbundled STYLE_ENTRY and its
+// imports stay in place: only an index.html cached from before this deploy still names it, and it still renders.
+const styleOut = fs.mkdtempSync(path.join(path.dirname(dist), '.aio-style-bundle-'));
+const styleBuild = await esbuild.build(styleBundleOptions({ absWorkingDir: dist, outdir: styleOut }));
 if (styleBuild.errors.length) throw new Error(`esbuild stylesheet bundle failed with ${styleBuild.errors.length} errors`);
-const styleText = fs.readFileSync(styleTemp, 'utf8');
+const styleFiles = fs.readdirSync(styleOut).filter((name) => name.endsWith('.css'));
+if (styleFiles.length !== 1) throw new Error(`esbuild stylesheet bundle emitted ${styleFiles.length} sheets: ${styleFiles.join(', ')}`);
+const styleOutput = `src/chunks/${styleFiles[0]}`;
+if (!HASHED_STYLE_RE.test(styleOutput)) throw new Error(`bundled stylesheet ${styleOutput} is not named by its content hash`);
+const styleText = fs.readFileSync(path.join(styleOut, styleFiles[0]), 'utf8');
 if (/@import\b/.test(styleText)) throw new Error(`${STYLE_ENTRY}: bundled stylesheet still carries an @import`);
-fs.renameSync(styleTemp, path.join(dist, STYLE_ENTRY));
+fs.mkdirSync(path.join(dist, 'src/chunks'), { recursive: true });
+fs.copyFileSync(path.join(styleOut, styleFiles[0]), path.join(dist, styleOutput));
+fs.rmSync(styleOut, { recursive: true, force: true });
 
 // 4. Boot set = entry plus the chunks it imports statically (lazy page chunks load on navigation).
 const shipped = (file) => rel(path.join(srcDir, path.relative(bundleOut, path.resolve(dist, file))));
@@ -139,7 +148,18 @@ for (let i = 0; i < indexParts.length; i += 1) {
   const minified = await esbuild.transform(css, { loader: 'css', minify: true, logLevel: 'error' });
   indexParts[i] = `${open}${minified.code.trim()}</style>`;
 }
-const indexHtml = indexParts.join('');
+// The stylesheet's preload and its link name the hashed sheet; exactly those two tags carried the source name.
+const styleHrefRe = new RegExp(`\\bhref="(?:\\./)?${STYLE_ENTRY.replace(/[.]/g, '\\.')}"`, 'g');
+const styleTags = [];
+const indexHtml = indexParts.join('').replace(/<link\b[^>]*>/g, (tag) => {
+  const rewritten = tag.replace(styleHrefRe, `href="${styleOutput}"`);
+  if (rewritten !== tag) styleTags.push(rewritten);
+  return rewritten;
+});
+const styleRels = styleTags.map((tag) => (/\brel="(preload|stylesheet)"/.exec(tag) || [])[1]).sort().join(',');
+if (styleTags.length !== 2 || styleRels !== 'preload,stylesheet' || !/\bas="style"/.test(styleTags.find((tag) => /rel="preload"/.test(tag))))
+  throw new Error(`index.html: expected one preload (as="style") and one stylesheet link to ${STYLE_ENTRY}, found ${styleTags.length} (${styleRels})`);
+if (indexHtml.includes(STYLE_ENTRY)) throw new Error(`index.html: the bundled page still names ${STYLE_ENTRY}`);
 if (/rel="modulepreload"/.test(indexHtml)) throw new Error('index.html already carries modulepreload links (built twice?)');
 // The dispatcher's entry and its chunk first (taps wait on them), then the bootstrap entry and the rest.
 const earlyChunks = earlyModules.filter((file) => file !== EARLY_ENTRY).sort();
@@ -160,17 +180,18 @@ const publishedIndex = indexHtml.slice(0, insertAt) + preloadLinks + indexHtml.s
 fs.writeFileSync(indexPath, publishedIndex);
 
 // The worker uses the actual boot URL (including the classic script query) and bytes for mutable paths.
-// The split chunks already have content-addressed URLs and use a separate cache.
+// The split chunks and the hashed stylesheet already have content-addressed URLs and use a separate cache: offline
+// boot needs them present in CHUNK_CACHE (sw.js recoverAppDocument), and activation keeps only this build's sheet.
 const classicUrls = [...publishedIndex.matchAll(/<script\b[^>]*\ssrc="\.\/([^"]+)"/g)].map((match) => match[1]);
 const shellAssets = [...CLASSIC_BOOT_SCRIPTS.map((file) => {
   const matches = classicUrls.filter((url) => url.split('?')[0] === file);
   if (matches.length !== 1 || !matches[0].includes('?v=')) throw new Error(`Offline boot has no versioned script URL for ${file}`);
   return matches[0];
-}), STYLE_ENTRY, ...ESM_ENTRIES];
+}), ...ESM_ENTRIES];
 const offlineBoot = {
   document: sha256(publishedIndex),
   shell: Object.fromEntries(shellAssets.map((url) => [url, sha256(fs.readFileSync(path.join(dist, url.split('?')[0])))])),
-  chunks: preloadOrder.filter((file) => !ESM_ENTRIES.includes(file))
+  chunks: [...preloadOrder.filter((file) => !ESM_ENTRIES.includes(file)), styleOutput]
 };
 const workerPath = path.join(dist, 'sw.js');
 const worker = fs.readFileSync(workerPath, 'utf8');
@@ -178,12 +199,13 @@ const marker = /^const OFFLINE_BOOT = null;$/m;
 if (!marker.test(worker)) throw new Error('sw.js: offline boot placeholder missing');
 fs.writeFileSync(workerPath, worker.replace(marker, `const OFFLINE_BOOT = ${JSON.stringify(offlineBoot)};`));
 
-const builtFiles = [...GLOBAL_SCRIPTS, ...Object.keys(outputs).filter((file) => file.endsWith('.js')).sort(), STYLE_ENTRY, 'index.html'];
+const builtFiles = [...GLOBAL_SCRIPTS, ...Object.keys(outputs).filter((file) => file.endsWith('.js')).sort(), styleOutput, 'index.html'];
 const manifest = {
   schemaVersion: 'aio-pages-bundle.v1',
   tool: `esbuild@${esbuild.version}`,
   entry: ESM_ENTRY,
   entries: ESM_ENTRIES,
+  stylesheet: styleOutput,
   bootModules: [...bootModules].sort(),
   files: Object.fromEntries(builtFiles.map((file) => [file, sha256(fs.readFileSync(path.join(dist, file)))]))
 };
@@ -197,7 +219,7 @@ const after = {
   globals: sizeOf(GLOBAL_SCRIPTS.map((file) => path.join(dist, file))),
   modules: sizeOf(listFiles(srcDir, (file) => file.endsWith('.js'))),
   bootModules: sizeOf(manifest.bootModules.map((file) => path.join(dist, file))),
-  stylesheet: sizeOf([path.join(dist, STYLE_ENTRY)])
+  stylesheet: sizeOf([path.join(dist, styleOutput)])
 };
 const kb = (value) => `${Math.round(value / 1024)} KB`;
 const line = (label, value) => `${label}: ${value.files} files, ${kb(value.raw)} raw, ${kb(value.gzip)} gzip`;
@@ -208,4 +230,4 @@ console.log('  ' + line('src modules before   ', before.modules));
 console.log('  ' + line('src modules after    ', after.modules));
 console.log('  ' + line('boot module set after', after.bootModules));
 console.log('  ' + line('stylesheets before   ', before.styles));
-console.log('  ' + line('linked stylesheet    ', after.stylesheet));
+console.log('  ' + line('linked stylesheet    ', after.stylesheet) + ` (${styleOutput})`);

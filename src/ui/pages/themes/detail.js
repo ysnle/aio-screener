@@ -21,7 +21,7 @@ import { requestConsensusEstimates, CONSENSUS_KEY } from '../../../data/consensu
 import { isoDay, stampDay, latestSessionRows } from '../../../domain/shared/session-date.js';
 import { askRow } from '../../components/ask-row.js';
 import { noteFold } from '../../components/section-frame.js';
-import { dirColor, finiteOrNull, screenerRowMap } from './shared.js';
+import { dirColor, screenerRowMap } from './shared.js';
 import { shortSession, usCloseSession } from './rrg.js';
 import { EARNINGS_CALENDAR } from '../../../data/artifact-registry.js';
 import { themeDayMoveRead, themeSpreadRead, themeBreadthRead, themeBenchmarkRead } from '../../../domain/themes/theme-day-read.js';
@@ -32,7 +32,7 @@ const TONE_COLOR = Object.freeze({ muted: 'var(--color-text-secondary)', neutral
 // v58.75 (persona review): the theme's representative ETF against SPY over the produced 100 sessions (rotationHistory
 // relativeStrength, rebased to 100 on the first session) — the line an RRG point summarises. No ETF, no chart.
 export const stageWord = (state) => String(THEME_STATES[state] || '').split(' (')[0];
-export const pctText = (value) => (finiteOrNull(value) == null ? '—' : `${signedText(value, 1)}%`);
+export const pctText = (value) => (finite(value) == null ? '—' : `${signedText(value, 1)}%`);
 
 // v58.75 (persona review, teach-and-check A-3): the ETF's sector-rotation quadrant ten sessions ago (the produced trail)
 // against now — a move the trail records, not a forecast.
@@ -40,8 +40,8 @@ export const RRG_MOVE_SESSIONS = 10;
 export function rrgMoveOf(root, themeId) {
   const etf = (root?.THEME_MAP || []).find((theme) => theme?.id === themeId)?.etf || null;
   const item = etf ? selectProducedRotation(root?._serverDataMeta?.rotationHistory, etf, Date.now()) : null;
-  if (!item || finiteOrNull(item.rsRatio) == null || finiteOrNull(item.rsMomentum) == null) return null;
-  const points = (Array.isArray(item.trail) ? item.trail : []).filter((point) => finiteOrNull(point?.rsRatio) != null && finiteOrNull(point?.rsMomentum) != null && (!item.sessionDate || String(point.sessionDate) < String(item.sessionDate)));
+  if (!item || finite(item.rsRatio) == null || finite(item.rsMomentum) == null) return null;
+  const points = (Array.isArray(item.trail) ? item.trail : []).filter((point) => finite(point?.rsRatio) != null && finite(point?.rsMomentum) != null && (!item.sessionDate || String(point.sessionDate) < String(item.sessionDate)));
   const past = points[points.length - RRG_MOVE_SESSIONS];
   if (!past) return null;
   const from = rrgQuadrantOf(past.rsRatio, past.rsMomentum), to = rrgQuadrantOf(item.rsRatio, item.rsMomentum);
@@ -56,7 +56,7 @@ export function themeHeadlines(root, store, members, session) {
     ...(timeline.current?.headlines || []), ...(Array.isArray(timeline.slots) ? timeline.slots : []).flatMap((slot) => slot?.headlines || [])];
   const telegram = Array.isArray(root?.AIO_TELEGRAM_CURRENT_ITEMS) ? root.AIO_TELEGRAM_CURRENT_ITEMS : [];
   if (!news.length && !telegram.length) return [];
-  const movers = members.filter((member) => Math.abs(finiteOrNull(member.row?.ret1d) ?? 0) >= 2 && String(member.row?.factorSessionDate || '').slice(0, 10) === session)
+  const movers = members.filter((member) => Math.abs(finite(member.row?.ret1d) ?? 0) >= 2 && String(member.row?.factorSessionDate || '').slice(0, 10) === session)
     .sort((a, b) => Math.abs(b.row.ret1d) - Math.abs(a.row.ret1d)).slice(0, 4);
   const out = [];
   for (const member of movers) {

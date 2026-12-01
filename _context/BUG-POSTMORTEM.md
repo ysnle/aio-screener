@@ -60,6 +60,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2795 - v60.78 - 신용·자금 조달 뉴스 피드가 72시간 넘게 쓸 기사를 내지 못함 (2026-12-01)
+
+- symptom/reproduction: 2026-11-30 22:35Z 데이터 감시가 'Google News - Credit/Funding' 피드에 72시간 넘게 쓸 기사가 없다고 실패했다.
+- root_cause: 검색식이 따옴표 없는 여러 단어 구절을 OR로 이어, 실제로는 'corporate (bonds OR credit) spreads ...'처럼 단어들이 AND로 묶였다. 같은 시각 실측으로 48시간 내 3건만 나왔다.
+- fix: 구절마다 따옴표를 붙였다. 같은 시각 실측 25건. 같은 모양의 다른 다섯 피드는 26~66건으로 정상이었다.
+- violated_rule: 여러 단어 검색어는 따옴표로 묶는다
+- prevention: 데이터 감시의 pages-news-feeds-alive 검사가 피드별 72시간 무수신을 계속 본다.
+- verification/residual: node scripts/ci-external-pipeline-check.mjs (감시 작업에서 실행), 다음 데이터 갱신 뒤 피드별 기사 수
+- files: scripts/lib/news-selection.mjs
+
+## P2794 - v60.78 - 나스닥 100 종가가 늦게 들어오는 동안 홈의 시장 이야기 첫 블록이 통째로 빠짐 (2026-12-01)
+
+- symptom/reproduction: 11/30 장 마감 뒤 S&P 500은 21:41Z에 종가가 들어왔지만 나스닥 100과 반도체(SOX)는 23:21Z까지 11/27 값으로 유지됐고, 그동안 홈·시장 상태의 시장 이야기 첫 블록과 각 화면의 시장 이야기 줄이 사라졌다.
+- root_cause: buildMarketOpening은 가장 최근 세션에 나스닥 100과 S&P 500의 그 세션 종가가 모두 있어야만 읽었고, 하나가 이전 종가로 유지되면 아무것도 돌려주지 않았다.
+- fix: 기준 세션을 지정하지 않은 호출(화면과 채팅)은 주도 지수가 유지 중이면 직전 세션을 그 세션 날짜로 읽고, 새 세션에 속한 입력(당일 원장, 시간외, 국면)은 넣지 않는다. 대기 중인 세션은 pendingSession으로 남긴다.
+- violated_rule: 일부 값이 늦으면 화면은 날짜를 밝힌 직전 읽기를 보인다; 빈 화면으로 바뀌지 않는다
+- prevention: scripts/unit-cases/opening-held-session.mjs가 저장소 기록에 '나스닥 100 유지' 행을 덧붙여 직전 세션으로 읽히는지, 새 세션 원장이 섞이지 않는지 검사한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs, node scripts/ci-market-story-check.mjs
+- files: src/domain/market/story/market-story.js, scripts/unit-cases/opening-held-session.mjs
+
+## P2793 - v60.78 - 기록만 해 둔 반례 9건 수정: AI 수치 필터의 식별자·빈도, 부분 문자열 대조, 거래소 접미사, 출처 동점, 조사만 남는 문장, 같은 이름의 숫자 읽기, 경계의 벌점 (2026-12-01)
+
+- symptom/reproduction: AI 답변에서 '삼성전자(005930)'와 'US10Y'가 수치로 읽혀 정상 문장이 지워졌고 '과거 20번 중 15번'은 근거 없이 통과했다. 시장 읽기 검증기는 근거 '12.53'으로 '-2.5%'를 통과시켰다. '247540.KS'가 그대로 받아들여졌고, BTC 시세는 두 출처의 순위가 같아 입력 순서로 정해졌으며, 근거 ID를 지우면 '금리 는'이 남았다. finiteOrNull이라는 이름이 세 가지 계약으로 쓰였고, 보유 비중이 정확히 10%·25%일 때 벌점과 구간 문구가 갈렸다.
+- root_cause: 식별자에 든 숫자와 수치를 한 정규식 예외 목록으로 갈랐고, 검증기는 숫자를 토큰이 아닌 문자열로 찾았다. 접미사는 조회 전에 떼어 냈고, 출처 순위표에는 같은 값이 둘 있었으며, 숫자 읽기와 구간 비교는 파일마다 따로 적혀 있었다.
+- fix: 종목 코드와 영문자가 숫자를 감싼 계열 ID는 수치가 아니고, 빈도 주장은 두 횟수 모두 근거가 있어야 한다. 검증기는 부호와 소수 자리를 갖춘 숫자 토큰으로만 대조한다. 등록된 KRX 코드는 등록부의 거래소 접미사를 따르고, 암호화폐 쌍은 CoinGecko가 Yahoo보다 앞선다. 지운 ID 뒤의 조사는 앞말에 붙인다. 숫자 읽기는 shared/number.js 한 곳, 보유 구간 비교는 holdingTiersOver 한 곳이 맡는다.
+- violated_rule: 식별자는 수치가 아니다; 같은 이름은 한 계약만 갖는다; 판정과 문구는 같은 비교를 읽는다
+- prevention: scripts/unit-cases/properties-claims·text·identity·ordering·owners.mjs의 counterexamples가 모두 비었고, 각 항목이 깨진 변형을 잡는 속성으로 바뀌었다. 숫자 읽기 함수는 shared/number.js 밖에서 정의하면 검사가 실패한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs, node scripts/ci-data-pipeline-contract-check.mjs, node scripts/ci-domain-parity-check.mjs, node scripts/ci-pipeline-semantics-check.mjs
+- files: src/ai/response/publication.js, scripts/lib/market-analysis-validate.mjs, src/domain/briefing/evidence-text.js, src/domain/instruments/ticker-symbol.js, src/domain/instruments/resolve-name.js, src/data/quality/atomic-quote.js, src/domain/portfolio/concentration.js, src/domain/portfolio/concentration-bands.js, src/domain/macro/treasury-curve.js, src/domain/market/signal/trading-score.js
+
 ## P2792 - v60.77 - 속성 검사와 전 영역 검사가 찾은 경계 결함 묶음: 만기 달력 누락, 기준선을 넘는 표기, 빈 값을 0으로 읽기, 동점 정렬 (2026-12-01)
 
 - symptom/reproduction: 자금 달력이 2,192개 시점 중 41개에서 월물 만기를 빠뜨렸고, 0.6 아래 0.55가 '1'로, 50.4% 통화 비중이 '50%'로 찍혔으며, '-0.00%'·'-0.5억 → 1억'·'10,000억'·'-NaN억'·'최근 null번'이 나올 수 있었다. 동점인 순위·섹터·뉴스·최대 보유는 입력 순서에 따라 달라졌고, 미래 시각의 확인 기록이 '현재'로 등급 매겨졌으며, 휴대폰 차트 읽기 문장이 한 줄로 잘렸다.

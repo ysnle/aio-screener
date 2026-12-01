@@ -789,7 +789,10 @@
           "script": "scripts/ci-service-worker-cache-policy-check.mjs",
           "inputs": [
             "sw.js",
+            "scripts/build-pages-bundle.mjs",
+            "scripts/lib/pages-bundle-config.mjs",
             "index.html",
+            "offline.html",
             "js/**",
             "src/**",
             "public-data/**",
@@ -1114,6 +1117,19 @@
             "src/**",
             "scripts/**"
           ]
+        },
+        {
+          "id": "news-ticker-seed-model",
+          "inputClass": "code",
+          "script": "scripts/ci-news-ticker-seed-model-check.mjs",
+          "inputs": [
+            "src/**",
+            "scripts/**",
+            "js/aio-data.js",
+            "js/aio-core.js",
+            "public-data/data.json"
+          ],
+          "remedy": "The news ticker seed stamp (src/domain/news/ticker-seed-model.js) follows the ticker readings (article-tickers.js, stories.js, ticker-seed.js) and the KNOWN_TICKERS / KR_TICKER_MAP / AIO_TICKER_NAME_REGISTRY tables; commit the value the gate prints. Until the producer runs with the new stamp the browser reads tickers locally."
         },
         {
           "id": "judgement-rule-redesign",
@@ -3974,6 +3990,15 @@
       "gates": [
         "atlas-contract",
         "masters-contract"
+      ]
+    },
+    {
+      "patterns": [
+        "offline.html"
+      ],
+      "groups": [],
+      "gates": [
+        "service-worker-cache-policy"
       ]
     },
     {

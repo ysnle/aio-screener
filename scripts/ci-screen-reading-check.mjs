@@ -12,6 +12,7 @@ import { SHARED_AI_PURPOSES, requestSharedAnalysis, sharedAiPurpose } from './li
 import { estimateAiCostUsd } from '../src/domain/briefing/event-briefs.js';
 import { interpretationFromArtifacts } from './lib/market-interpretation-inputs.mjs';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
+import { buildMarketOpening } from '../src/domain/market/story/market-story.js';
 import { serverScreenReading } from '../src/data/server-screen-readings.js';
 import { readingLimitsOf } from '../src/domain/ai/reading-limits.js';
 import { renderScreenReading } from '../src/ui/components/screen-reading.js';
@@ -402,7 +403,11 @@ await section('repository data', async () => {
   const build = () => interpretationFromArtifacts({ data: json('public-data/data.json'), history, macroHistory: json('public-data/macro-history.json'), calendar: json('public-data/macro-calendar.json'), nowMs: Date.parse(`${history.at(-1)?.date}T23:30:00Z`) });
   const interpretation = build();
   const packet = buildScreenPacket('signal', interpretation);
-  {
+  // A provider can hold the Nasdaq 100 at its previous close for hours after the bell (2026-11-30); the story of that
+  // session cannot be read then, and the packets rightly carry none. The story checks need a complete latest session.
+  const sessionComplete = buildMarketOpening({ history, through: interpretation.regime?.asOf }).available;
+  if (!sessionComplete) console.log(`[screen-reading] NOTE the repository's latest session (${interpretation.regime?.asOf}) has a held leader index: the v60.55 ⑨ story checks are not run on this data`);
+  if (sessionComplete) {
     const ctx = { data: json('public-data/data.json') };
     const story = (screen) => (buildScreenPacket(screen, interpretation, ctx)?.lines || []).filter((line) => line.startsWith('시장 이야기 '));
     const has = (screen, head) => story(screen).some((line) => line.startsWith(`시장 이야기 ${head}`));
@@ -419,7 +424,7 @@ await section('repository data', async () => {
     !!packet && /^\d{4}-\d{2}-\d{2}$/.test(packet.basis) && axes.length === 6 && axisLines.length === 6 && axisLines.every((line) => /\d/.test(line))
       && axes.every((row) => ['양호', '중립', '부담', '확인 불가'].includes(row.stateLabel)), JSON.stringify(packet?.lines || null));
   check('v60.31 ⑨ the same history builds the same key twice (no clock or random input in the packet)', buildScreenPacket('signal', build())?.key === packet?.key);
-  {
+  if (sessionComplete) {
     // The cross-market rows reach the 시장 상태 packet with the axis's own state word, after the session and before the standing.
     const lines = packet?.lines || [];
     const word = (title) => (interpretation.regime.axes || []).find((row) => row.title === title)?.stateLabel;

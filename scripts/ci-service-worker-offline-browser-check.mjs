@@ -62,7 +62,11 @@ try {
         const cache = await caches.open((await caches.keys()).find((key) => key.startsWith('aio-shell-')));
         return Boolean(await cache.match(name));
       }, file);
-      assert.equal(await shellAsset('/src/ui/styles/responsive.css'), false, 'P2602 the first visit did not warm the stylesheet in CacheStorage');
+      // The deploy links its stylesheet under a content hash (src/chunks/responsive-<HASH>.css), kept in the chunk cache.
+      const sheet = await page.evaluate(() => document.querySelector('link[rel="stylesheet"][href^="src/chunks/responsive-"]')?.getAttribute('href'));
+      assert.match(sheet || '', /^src\/chunks\/responsive-[A-Z0-9]{8}\.css$/, 'the staged page must link the content-hashed stylesheet');
+      const cachedSheet = () => page.evaluate(async (href) => Boolean(await caches.match(new URL(href, location.href).href)), sheet);
+      assert.equal(await cachedSheet(), false, 'P2602 the first visit did not warm the stylesheet in CacheStorage');
 
       await context.setOffline(true);
       const cold = await page.reload({ waitUntil: 'domcontentloaded' });
@@ -75,13 +79,13 @@ try {
       await page.getByRole('button', { name: '다시 시도' }).click();
       await waitForMacro();
       assert.equal(page.url(), origin + path, 'P2602 retry must open the original route');
-      await page.waitForFunction(async () => {
-        const cache = await caches.open((await caches.keys()).find((key) => key.startsWith('aio-shell-')));
+      await page.waitForFunction(async (href) => {
+        const chunks = await caches.open('aio-chunks');
         const urls = [...document.querySelectorAll('script[src*="?v="], link[rel="stylesheet"][href^="src/"], script[type="module"][src], link[rel="modulepreload"]')]
           .map((node) => node.src || node.href);
         return urls.length > 8 && (await Promise.all(urls.map((url) => caches.match(url)))).every(Boolean)
-          && !!await cache.match('/src/ui/styles/responsive.css');
-      });
+          && !!await chunks.match(new URL(href, location.href).href);
+      }, sheet);
 
       await context.setOffline(true);
       const warmed = await page.goto(origin + '/?offline-check=2#macro?view=releases', { waitUntil: 'domcontentloaded' });
@@ -98,14 +102,25 @@ try {
       assert.deepEqual(errors, [], 'P2602 a partial outage must not execute another shell generation');
       documentDown = false;
       await context.setOffline(true);
+      // A content-hashed sheet missing from the chunk cache: the cached page must not boot unstyled.
+      await page.evaluate(async (href) => { await (await caches.open('aio-chunks')).delete(new URL(href, location.href).href); }, sheet);
+      const sheetless = await page.reload({ waitUntil: 'domcontentloaded' });
+      assert.equal(sheetless.status(), 503, 'a cached document whose hashed stylesheet is not cached must serve the offline recovery page');
+      await page.getByRole('heading', { name: '연결을 확인해 주세요' }).waitFor();
+      await context.setOffline(false);
+      await page.getByRole('button', { name: '다시 시도' }).click();
+      await waitForMacro();
+      await page.waitForFunction(async (href) => !!await (await caches.open('aio-chunks')).match(new URL(href, location.href).href), sheet);
+      await context.setOffline(true);
+      // Shell assets keep their byte check: the bootstrap entry with another release's bytes is insufficient.
       await page.evaluate(async () => {
         const shell = await caches.open((await caches.keys()).find((key) => key.startsWith('aio-shell-')));
-        await shell.put('/src/ui/styles/responsive.css', new Response('/* different release */', { headers: { 'Content-Type': 'text/css' } }));
+        await shell.put('/src/app/bootstrap.js', new Response('/* different release */', { headers: { 'Content-Type': 'text/javascript' } }));
       });
       const mismatched = await page.reload({ waitUntil: 'domcontentloaded' });
       assert.equal(mismatched.status(), 503, 'P2602 a cached URL with bytes from another release is insufficient');
       await page.getByRole('heading', { name: '연결을 확인해 주세요' }).waitFor();
-      console.log(JSON.stringify({ width, cold: cold.status(), warmed: warmed.status(), partialOutage: partialOutage.status(), mismatched: mismatched.status(), recoveredRoute: path, errors }));
+      console.log(JSON.stringify({ width, sheet, cold: cold.status(), warmed: warmed.status(), partialOutage: partialOutage.status(), sheetless: sheetless.status(), mismatched: mismatched.status(), recoveredRoute: path, errors }));
     } finally {
       await context.close();
     }

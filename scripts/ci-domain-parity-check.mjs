@@ -8,6 +8,7 @@ import { classifyMovingAverageStructure, deriveMultiTimeframeView, deriveTechnic
 import { computeNewsSentimentScore, computeNewsRiskSignals } from '../src/domain/news/scoring.js';
 import { deriveTreasuryCurveEvidence } from '../src/domain/macro/treasury-curve.js';
 import { deriveConcentrationRisk } from '../src/domain/portfolio/concentration.js';
+import { RULES } from '../src/domain/rules/thresholds.js';
 import { computeFactorRanks } from '../src/domain/screener/factor-ranks.js';
 import { technicalSnapshot, extensionHeat } from '../src/domain/technical/snapshot.js';
 import { TECHNICAL_SNAPSHOT_SCENARIOS, POSITION_RISK_SCENARIOS } from './fixtures/technical-snapshot-scenarios.mjs';
@@ -232,6 +233,7 @@ for (const fixture of macroCurveGolden.fixtures) {
 // concentration slice only — sellPressure isolated to 0 via empty-ohlcv riskItems in the dump) ──
 const portfolioGoldenPath = path.join(root, 'architecture/fixtures/portfolio-concentration-golden.json');
 const portfolioGolden = JSON.parse(readFileSync(portfolioGoldenPath, 'utf8'));
+const PORTFOLIO_TIER_LINES = RULES.portfolio.holdingPct;
 if (!Array.isArray(portfolioGolden.fixtures) || portfolioGolden.fixtures.length < 5) fail('portfolio-concentration golden fixture missing or too small — re-run scripts/dump-portfolio-concentration-fixtures.mjs');
 for (const fixture of portfolioGolden.fixtures) {
   const { positions, context } = fixture.inputs;
@@ -250,7 +252,11 @@ for (const fixture of portfolioGolden.fixtures) {
     }
     // sellPressure is isolated to score:0 in the dump (empty-ohlcv riskItems), so the legacy
     // item's own .score IS exactly its concentrationPenalty for every fixture here.
-    if (extracted.items[i].concentrationPenalty !== goldenItems[i].score) {
+    // The legacy ladder counted a tier at `>= line`; the penalty now reads the bands' strict "over", so a weight exactly
+    // on a tier line takes the tier below the dump's.
+    const onLine = PORTFOLIO_TIER_LINES.includes(goldenItems[i].weightPct);
+    const expectedPenalty = onLine ? { 5: 0, 10: 5, 18: 10 }[goldenItems[i].score] : goldenItems[i].score;
+    if (extracted.items[i].concentrationPenalty !== expectedPenalty) {
       fail(`PORTFOLIO_CONCENTRATION_PARITY_MISMATCH:${fixture.name}.items[${i}].concentrationPenalty extracted=${extracted.items[i].concentrationPenalty} golden(item.score)=${goldenItems[i].score}`);
     }
   }

@@ -235,7 +235,18 @@ if (/javascript|index\.html|aio-core\.js|sw\.js/.test(coreTable)) fail('the core
   const otherVersion = `${base}/js/aio-core.js?v=0.0`;
   await sw.dispatch(otherVersion); await sw.dispatch(otherVersion);
   if (log.filter((entry) => entry.url === otherVersion).length !== 2) fail('P1755 a classic script with a different ?v= was served cache-first');
-  for (const url of [`${base}/index.html`, `${base}/version.json`, `${base}/src/app/bootstrap.js`, `${base}/src/domain/news/stories.js`]) {
+  // A content-hashed name (the deploy's JS chunks and its bundled stylesheet) is fetched once and then served from
+  // CHUNK_CACHE, also offline; the plain responsive.css the repository and local server use stays network-first below.
+  for (const url of [`${base}/src/chunks/chunk-ABCD2345.js`, `${base}/src/chunks/responsive-MHTOKRPK.css`]) {
+    const hashedFirst = await sw.dispatch(url);
+    const hashedSecond = await sw.dispatch(url);
+    if (hashedFirst.status !== 200 || hashedSecond.text !== hashedFirst.text || log.filter((entry) => entry.url === url).length !== 1) fail(`a content-hashed asset is not served cache-first after the first fetch: ${url}`);
+    if (![...(stores.get('aio-chunks') || new Map()).keys()].includes(url)) fail(`a content-hashed asset is not kept in the chunk cache: ${url}`);
+    online.value = false;
+    if ((await sw.dispatch(url)).text !== hashedFirst.text) fail(`a cached content-hashed asset is unavailable offline: ${url}`);
+    online.value = true;
+  }
+  for (const url of [`${base}/index.html`, `${base}/version.json`, `${base}/src/app/bootstrap.js`, `${base}/src/domain/news/stories.js`, `${base}/src/ui/styles/responsive.css`, `${base}/src/chunks/responsive.css`]) {
     await sw.dispatch(url); await sw.dispatch(url);
     const hits = log.filter((entry) => entry.url === url);
     if (hits.length !== 2) fail(`P1755 an unversioned shell asset is not network-first: ${url}`);
@@ -309,6 +320,113 @@ const deployYml = fs.readFileSync('.github/workflows/pages-deploy.yml', 'utf8');
 if (!/code_hash=.*find index\.html offline\.html js src -type f/.test(deployYml) || !/s\/\^const SW_CODE_HASH = 'local';\$\//.test(deployYml)) fail('v57.54 pages-deploy no longer stamps the shipped-code hash into sw.js');
 
 console.log(`Service-worker cache policy OK: ${critical.length} critical assets; ${routedPaths.length} routed artifacts all have a client consumer; ${CORE_DATA_ARTIFACTS.length} consumed core artifacts are age-bounded with their own TTL; route modules are request-driven.`);
+}, 'code'],
+// ── section hashed-stylesheet: the real deploy bundle names its one stylesheet by content hash ──
+// Pages resets every ETag on each of the day's ~30 data deploys, so a sheet under a fixed name was downloaded again
+// after each one. The staged build must emit exactly one src/chunks/responsive-<HASH>.css, point index.html's preload
+// and stylesheet link at it (and nowhere at the source name), hand it to the worker's offline boot set, and the built
+// worker must serve it cache-first, need it for offline boot, and keep only this build's sheet on activation.
+['hashed-stylesheet', async () => {
+const fs = (await import('node:fs')).default;
+const os = (await import('node:os')).default;
+const path = (await import('node:path')).default;
+const vm = await import('node:vm');
+const { spawnSync } = await import('node:child_process');
+const { fileURLToPath } = await import('node:url');
+const { stagePagesCode, STYLE_ENTRY, HASHED_STYLE_RE } = await import('./lib/pages-bundle-config.mjs');
+const fail = (message) => { throw new Error(`[sw-hashed-stylesheet] ${message}`); };
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'aio-hashed-style-'));
+try {
+  const pages = stagePagesCode(root, path.join(stage, 'pages'));
+  const manifestPath = path.join(stage, 'manifest.json');
+  const built = spawnSync(process.execPath, ['scripts/build-pages-bundle.mjs', pages, '--manifest', manifestPath], { cwd: root, encoding: 'utf8' });
+  if (built.status !== 0) fail(`build-pages-bundle failed: ${(built.stderr || built.stdout).slice(0, 400)}`);
+  const sheets = fs.readdirSync(path.join(pages, 'src/chunks')).filter((name) => name.endsWith('.css')).map((name) => `src/chunks/${name}`);
+  if (sheets.length !== 1 || !HASHED_STYLE_RE.test(sheets[0])) fail(`the bundle must emit exactly one hashed stylesheet, found: ${sheets.join(', ') || 'none'}`);
+  const sheet = sheets[0];
+  const html = fs.readFileSync(path.join(pages, 'index.html'), 'utf8');
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map((match) => match[0]).filter((tag) => tag.includes(`href="${sheet}"`));
+  if (links.length !== 2 || !links.some((tag) => /rel="preload"/.test(tag) && /as="style"/.test(tag)) || !links.some((tag) => /rel="stylesheet"/.test(tag))) fail(`index.html must name ${sheet} in one preload and one stylesheet link: ${links.join(' ')}`);
+  const hrefs = [...html.matchAll(/\bhref="([^"]*)"/g)].map((match) => match[1]);
+  if (html.includes(STYLE_ENTRY) || hrefs.some((href) => href.endsWith('responsive.css'))) fail(`the bundled index.html still names the unhashed sheet ${STYLE_ENTRY}`);
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  if (manifest.stylesheet !== sheet || !manifest.files?.[sheet] || Object.hasOwn(manifest.files, STYLE_ENTRY)) fail(`the bundle manifest does not record ${sheet} as the shipped stylesheet`);
+  const worker = fs.readFileSync(path.join(pages, 'sw.js'), 'utf8');
+  const offlineBoot = JSON.parse(worker.match(/^const OFFLINE_BOOT = (.+);$/m)?.[1] || 'null');
+  if (!offlineBoot?.chunks?.includes(sheet) || Object.hasOwn(offlineBoot.shell || {}, STYLE_ENTRY)) fail(`OFFLINE_BOOT must list ${sheet} among its content-addressed chunks, not the source sheet among its shell assets`);
+
+  // Run the built worker over an in-memory CacheStorage.
+  const origin = 'https://example.test';
+  const scope = `${origin}/aio/`;
+  const stores = new Map();
+  // Like CacheStorage, a string or URL key is resolved against the scope.
+  const keyOf = (input) => (typeof input?.url === 'string' ? input.url : new URL(String(input), scope).href);
+  const caches = {
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name);
+      return { put: async (req, res) => { store.set(keyOf(req), res.clone()); }, match: async (req) => store.get(keyOf(req))?.clone(), keys: async () => [...store.keys()].map((url) => new Request(url)), delete: async (req) => store.delete(keyOf(req)), addAll: async () => {} };
+    },
+    async match(req) { for (const store of stores.values()) { const hit = store.get(keyOf(req)); if (hit) return hit.clone(); } return undefined; },
+    async keys() { return [...stores.keys()]; },
+    async delete(name) { return stores.delete(name); }
+  };
+  const handlers = {}; const fetched = []; let online = true;
+  const self = { addEventListener: (type, fn) => { handlers[type] = fn; }, registration: { scope }, location: { origin }, clients: { claim: async () => {} }, skipWaiting: async () => {} };
+  const fetchImpl = async (req) => {
+    if (!online) throw new TypeError('offline');
+    fetched.push(keyOf(req));
+    const file = path.join(pages, new URL(keyOf(req)).pathname.slice('/aio/'.length));
+    return fs.existsSync(file) ? new Response(fs.readFileSync(file), { status: 200 }) : new Response('missing', { status: 404 });
+  };
+  vm.runInNewContext(worker, { self, caches, fetch: fetchImpl, Request, Response, Headers, URL, console, setTimeout, Date, crypto: globalThis.crypto });
+  const dispatch = async (request) => {
+    let responded; const pending = [];
+    handlers.fetch({ request, respondWith: (p) => { responded = p; }, waitUntil: (p) => pending.push(p) });
+    const response = await responded; await Promise.all(pending);
+    return response;
+  };
+  const sheetUrl = new URL(sheet, scope).href;
+  await dispatch(new Request(sheetUrl)); await dispatch(new Request(sheetUrl));
+  if (fetched.filter((url) => url === sheetUrl).length !== 1) fail(`the built worker does not serve ${sheet} cache-first`);
+
+  // Offline boot: a cached document whose shell and chunks are all present boots; the same document without its
+  // hashed sheet in the chunk cache falls back to the offline recovery page instead of an unstyled app.
+  let installed; handlers.install({ waitUntil: (p) => { installed = p; } }); await installed;
+  const shellName = [...stores.keys()].find((name) => name.startsWith('aio-shell-'));
+  if (!shellName) fail('the built worker has no shell cache');
+  const shell = await caches.open(shellName);
+  const read = (rel) => fs.readFileSync(path.join(pages, rel.split('?')[0]));
+  await shell.put(new Request(new URL('./index.html', scope).href), new Response(html));
+  await shell.put(new Request(new URL('./offline.html', scope).href), new Response(read('offline.html')));
+  for (const rel of Object.keys(offlineBoot.shell)) await shell.put(new Request(new URL(rel, scope).href), new Response(read(rel)));
+  const chunks = await caches.open('aio-chunks');
+  for (const rel of offlineBoot.chunks) await chunks.put(new Request(new URL(rel, scope).href), new Response(read(rel)));
+  online = false;
+  const navigate = () => dispatch({ url: new URL('./index.html', scope).href, method: 'GET', mode: 'navigate' });
+  const warm = await navigate();
+  const warmHtml = await warm.text();
+  if (warm.status !== 200 || !warmHtml.includes(`href="${sheet}"`)) fail(`a complete cached release did not boot offline (status ${warm.status})`);
+  await chunks.delete(new Request(sheetUrl));
+  const missing = await navigate();
+  if (missing.status !== 503) fail(`a cached document whose hashed stylesheet is not cached booted offline (status ${missing.status})`);
+  await chunks.put(new Request(sheetUrl), new Response(read(sheet)));
+  online = true;
+
+  // Activation keeps the current sheet and every JS chunk, and drops sheets of earlier builds.
+  const oldSheet = new URL('./src/chunks/responsive-AAAAAAAA.css', scope).href;
+  const lazyChunk = new URL('./src/chunks/chunk-AAAAAAAA.js', scope).href;
+  await chunks.put(new Request(oldSheet), new Response('/* earlier build */'));
+  await chunks.put(new Request(lazyChunk), new Response('export {}'));
+  let activated; handlers.activate({ waitUntil: (p) => { activated = p; } }); await activated;
+  const kept = new Set(stores.get('aio-chunks')?.keys() || []);
+  if (kept.has(oldSheet)) fail('activation kept the hashed stylesheet of an earlier build');
+  if (!kept.has(sheetUrl) || !kept.has(lazyChunk)) fail('activation dropped the current stylesheet or a JS chunk');
+  console.log(`Hashed stylesheet OK: ${sheet} (${fs.statSync(path.join(pages, sheet)).size} bytes); index.html preload + link rewritten; cache-first, required for offline boot, earlier sheets evicted on activate.`);
+} finally {
+  fs.rmSync(stage, { recursive: true, force: true });
+}
 }, 'code'],
 // ── section reference-curriculum (was ci-reference-curriculum-contract-check.mjs) ──
 ['reference-curriculum', async () => {

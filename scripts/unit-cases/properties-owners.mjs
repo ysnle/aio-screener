@@ -11,8 +11,7 @@ import { exhaust, forAll, gen, report } from '../lib/property.mjs';
 import { RULES } from '../../src/domain/rules/thresholds.js';
 import { thresholdDigits, finiteNumber, readNumber } from '../../src/domain/shared/number.js';
 import { digitsApart } from '../../src/domain/shared/claim.js';
-import { finiteOrNull as validationFiniteOrNull } from '../../src/domain/screener/validation-summary.js';
-import { finiteOrNull as themesFiniteOrNull } from '../../src/ui/pages/themes/shared.js';
+import { meanTStat } from '../../src/domain/screener/validation-summary.js';
 import { creditState, creditCause, creditNeutralCause, creditReleaseText } from '../../src/domain/market/credit/credit-read.js';
 import { vixBand } from '../../src/domain/market/sentiment/narrative.js';
 import { renderHomeVix } from '../../src/ui/components/home-vix.js';
@@ -27,22 +26,7 @@ import { deriveScreenerSetupProfile } from '../../src/domain/screener/setup-prof
 import { TAYLOR_INFLATION_TARGET } from '../../src/domain/macro/macro-read.js';
 import { KOREA_MOVE_MENTION_PCT, LARGE_MOVE_ATTRIBUTION_PCT } from '../../scripts/lib/market-analysis-validate.mjs';
 
-export const counterexamples = [
-  {
-    name: 'two finiteOrNull helpers with different contracts',
-    input: '"12" (a numeric string)',
-    observed: 'src/domain/screener/validation-summary.js:12 finiteOrNull = readNumber -> 12; src/ui/pages/themes/shared.js:12 finiteOrNull -> null',
-    expected: 'one answer per name (or distinct names): a caller moving between the two silently starts or stops accepting strings',
-    cause: 'validation-summary.js:12 aliases readNumber (accepts numeric strings); themes/shared.js:12 is finiteNumber (numbers only).'
-  },
-  {
-    name: 'the concentration penalty and the holding band split at the tier lines',
-    input: 'a holding weight of exactly 25 (also 10)',
-    observed: 'concentrationPenaltyForWeight(25) = 18 (the top tier, the band of "주의"); holdingBand(25) = "info" and holdingTierText(25) says the 15% tier',
-    expected: 'one side of the line for both: the bands are strict (> 25), the penalty counts >= 25',
-    cause: 'src/domain/portfolio/concentration.js:44 `weight >= line` against src/domain/portfolio/concentration-bands.js:23 `value > ATTENTION_PCT`. The penalty model has no screen caller (compatibility facade only), so this is latent.'
-  }
-];
+export const counterexamples = [];
 
 // ---- 1. a value printed beside a line: claim.js digitsApart against number.js thresholdDigits --------------------------------
 const LINES = [0, 0.5, 0.6, 0.75, 1, 1.25, 1.5, 2, 2.5, 4.5, 18, 20, 25, 40, 45, 50, 60, 70, 350, 450];
@@ -64,8 +48,33 @@ const landingOnlyApart = (value, line, digits) => { let places = digits; while (
 
 // ---- 2. one name, one number reader ----------------------------------------------------------------------------------------
 const NUMBERISH = [0, -0, 1.5, -2, NaN, Infinity, -Infinity, '12', ' 7 ', '', ' ', 'abc', '1e3', null, undefined, true, false, [], {}, [3], new Number(4)];
-// The themes copy is finiteNumber exactly (numbers only); validation-summary's copy is readNumber (counterexamples[0]).
-const sameReader = (a, b) => (value) => Object.is(a(value), b(value)) || `${JSON.stringify(value)}: ${a(value)} vs ${b(value)}`;
+// Each reader name has one definition, in src/domain/shared/number.js: a local copy under a shared name (or the retired
+// finiteOrNull, once both a numbers-only and a numeric-string reader) lets a caller move between two contracts unseen.
+const READER_NAMES = ['finiteOrNull', 'finiteNumber', 'readNumber', 'isFiniteNumber'];
+const READER_DEF = new RegExp(String.raw`(?:^|[^\w.$])(?:function\s+(${READER_NAMES.join('|')})\s*\(|(?:const|let|var)\s+(${READER_NAMES.join('|')})\s*=)`, 'gm');
+const READER_OWNER = 'src/domain/shared/number.js';
+function productSources() {
+  const out = [];
+  const collect = (dir) => { for (const name of readdirSync(dir)) { const path = join(dir, name); if (statSync(path).isDirectory()) collect(path); else if (path.endsWith('.js')) out.push({ file: relative(ROOT, path).replace(/\\/g, '/'), text: readFileSync(path, 'utf8') }); } };
+  for (const dir of ['src', 'js']) collect(join(ROOT, dir));
+  return out;
+}
+const oneReaderOwner = ({ file, text }) => {
+  if (file === READER_OWNER) return true;
+  const names = [...text.matchAll(READER_DEF)].map((m) => m[1] || m[2]);
+  return !names.length || `${file} defines ${names.join(', ')} (import it from ${READER_OWNER})`;
+};
+// The pre-fix definitions: two finiteOrNull contracts and a readNumber copy named finiteNumber.
+const PRE_FIX_SOURCES = [
+  { file: 'src/ui/pages/themes/shared.js', text: "export const finiteOrNull =(value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);" },
+  { file: 'src/domain/screener/validation-summary.js', text: 'export const finiteOrNull = readNumber;' },
+  { file: 'src/domain/market/signal/trading-score.js', text: 'function finiteNumber(value) {\n  return null;\n}' }
+];
+// The validation summary reads published backtest numbers with readNumber's contract: a numeric string is its number.
+const readsLikeReadNumber = (stat) => (value) => {
+  const got = stat([value, 1, 2, 4]), want = meanTStat([readNumber(value), 1, 2, 4]);
+  return Object.is(got, want) || `${JSON.stringify(value)}: t ${got}, readNumber reading ${want}`;
+};
 
 // ---- 3. VIX band: the narrative band against the home card's colour ------------------------------------------------------------
 const V = RULES.volatility;
@@ -98,12 +107,15 @@ const holdingAgree = (band, text) => (pct) => {
   return band(pct) === TEXT_BAND(text(pct)) || `${pct}%: band ${band(pct)}, sentence "${text(pct)}"`;
 };
 const PENALTY_BAND = (points) => (points >= 18 ? 'attention' : points > 0 ? 'info' : 'ok');
-// The heat-score penalty tier and the band agree off the tier lines (on them they split: counterexamples[1]).
+// The heat-score penalty tier and the band agree for every share, exactly on a tier line included (both read "over").
 const penaltyAgree = (band, penalty) => (pct) => {
-  if (!(pct >= 0) || [TIER1, TIER2, TIER3].some((line) => Math.abs(pct - line) < 1e-9)) return true;
+  if (!(pct >= 0)) return true;
   return band(pct) === PENALTY_BAND(penalty(pct)) || `${pct}%: band ${band(pct)}, penalty ${penalty(pct)}`;
 };
-const inclusiveBand = (pct) => (pct >= TIER3 ? 'attention' : pct >= TIER1 ? 'info' : 'ok'); // the penalty's own reading of the lines
+// The pre-fix ladder: a tier counted from `weight >= line`, so 25% took the top penalty while the band said 참고.
+const inclusivePenalty = (weight) => [5, 10, 18][[TIER1, TIER2, TIER3].filter((line) => weight >= line).length - 1] || 0;
+const TIER_LINES = [0, TIER1, TIER2, TIER3, 100].flatMap((line) => [line - 1e-9, line, line + 1e-9]).filter((pct) => pct >= 0);
+const inclusiveBand = (pct) => (pct >= TIER3 ? 'attention' : pct >= TIER1 ? 'info' : 'ok'); // an inclusive reading of the lines
 // The exposure panel warns on a sector exactly when the sector band says 'over', and the share it prints is over the line
 // it names (thresholdText, as the 점검 card prints it: 40.3% is "40.3%", never "40%" beside ">40%").
 const sectorInput = gen.near([RULES.portfolio.sectorNear, RULES.portfolio.sectorOver, 50], { spread: 10 });
@@ -202,17 +214,20 @@ export default async function run({ fail }) {
   results.push(forAll('digitsApart and thresholdDigits print one figure', sideInput, sideAgree(digitsApart, thresholdDigits), { runs: 2000 }));
   mustFail('landing-only digitsApart', forAll('side (landing only)', sideInput, sideAgree(landingOnlyApart, thresholdDigits), { runs: 2000 }));
 
-  results.push(exhaust('themes finiteOrNull is finiteNumber', NUMBERISH, sameReader(themesFiniteOrNull, finiteNumber)));
-  mustFail('readNumber as finiteOrNull', exhaust('finiteOrNull (readNumber)', NUMBERISH, sameReader(validationFiniteOrNull, finiteNumber)));
-  if (validationFiniteOrNull !== readNumber) fail('validation-summary finiteOrNull is no longer readNumber: re-check counterexamples[0]');
+  results.push(exhaust('each number reader has one owner', productSources(), oneReaderOwner));
+  for (const source of PRE_FIX_SOURCES) mustFail(`local reader in ${source.file}`, exhaust('reader owner (pre-fix)', [source], oneReaderOwner));
+  results.push(exhaust('validation summary reads numbers with readNumber', NUMBERISH, readsLikeReadNumber(meanTStat)));
+  mustFail('numbers-only reader in the validation summary', exhaust('validation reader (finiteNumber)', NUMBERISH, readsLikeReadNumber((values) => meanTStat(values.map(finiteNumber)))));
 
   results.push(forAll('VIX band and home card agree', vixInput, vixAgree(vixBand, homeCard), { runs: 600 }));
   mustFail('legacy 16/35 VIX copy', forAll('VIX (legacy)', vixInput, vixAgree(legacyBand, homeCard), { runs: 600 }));
 
   results.push(forAll('holding band and tier sentence agree', weightInput, holdingAgree(holdingBand, holdingTierText), { runs: 1500 }));
   mustFail('inclusive holding band', forAll('holding (inclusive)', weightInput, holdingAgree(inclusiveBand, holdingTierText), { runs: 1500 }));
-  results.push(forAll('penalty tier and band agree off the lines', weightInput, penaltyAgree(holdingBand, concentrationPenaltyForWeight), { runs: 1500 }));
+  results.push(forAll('penalty tier and band agree', weightInput, penaltyAgree(holdingBand, concentrationPenaltyForWeight), { runs: 1500 }));
+  results.push(exhaust('penalty tier and band agree on the lines', TIER_LINES, penaltyAgree(holdingBand, concentrationPenaltyForWeight)));
   mustFail('penalty on a private ladder', forAll('penalty (private)', weightInput, penaltyAgree(holdingBand, (w) => (w > 30 ? 18 : w > 12 ? 5 : 0)), { runs: 1500 }));
+  mustFail('inclusive penalty ladder (>= line)', exhaust('penalty (inclusive)', TIER_LINES, penaltyAgree(holdingBand, inclusivePenalty)));
   results.push(forAll('exposure warning follows the sector band', sectorInput, exposureAgree(deriveExposurePanel), { runs: 800 }));
   mustFail('exposure on a 50% line', forAll('exposure (50%)', sectorInput, exposureAgree(strictlyOverOnly), { runs: 800 }));
 
@@ -239,17 +254,10 @@ export default async function run({ fail }) {
   }));
   if (overextension(E.indexHot, { subject: 'index' })?.hot !== true || overextension(E.extended)?.hot !== true) results.push('overextension hot lines moved off RULES.technical.extension');
 
-  // Each counterexample still reproduces (else it was fixed: widen the asserting domain and delete the entry).
   // The three fixed cases, asserted on their original inputs.
   if (/(^|[^\d.])40% 집중/.test(deriveExposurePanel({ rows: [{ sym: 'A', value: 40.3, stock: { sector: 'Technology' } }, { sym: 'B', value: 59.7, stock: null }], total: 100, posSum: 100 }).warnings.join(' '))) results.push('exposure warning prints 40.3% as "40%" beside ">40%"');
   if (creditState({ hyBp: 300, hy5: null }) === 'neutral' && creditNeutralCause({ hyBp: 300, hy5: null }).length === 0) results.push('credit 중립 with a missing 5-session change names no miss');
   if (realProfileState(-10, 3) !== 'below') results.push(`setup profile reads a close 10% under the 50-day line as ${realProfileState(-10, 3)}, not below`);
-
-  const reproduces = [
-    () => validationFiniteOrNull('12') === 12 && themesFiniteOrNull('12') === null,
-    () => concentrationPenaltyForWeight(TIER3) === 18 && holdingBand(TIER3) === 'info'
-  ];
-  reproduces.forEach((check, index) => { if (!check()) fail(`counterexample "${counterexamples[index].name}" no longer reproduces: widen the property and remove it`); });
   if (process.env.PROPERTY_DEBUG) for (const row of shadowLiterals()) console.log(`shadow ${row.at} ${row.literal} ~ ${row.shadows.join(',')}`);
 
   report(fail, results);

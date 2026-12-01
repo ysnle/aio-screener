@@ -7,6 +7,7 @@
 // corrections, order of operations) is transcribed unchanged — this is code motion, not a new
 // model (R352/F-03: legacy and native must not diverge into two different formulas).
 import { RULES } from '../../rules/thresholds.js';
+import { readNumber } from '../../shared/number.js';
 
 // v5: the trend component uses the market read's 1% noise buffer around the 50-day line.
 export const TRADING_SCORE_MODEL_VERSION = 'trading-score.v6';
@@ -20,12 +21,9 @@ export const SIGNAL_PRESENTATION_MODEL_VERSION = 'signal-presentation.v2';
 const PREDICTIVE_VALIDATION_NOT_ESTABLISHED = 'not-established';
 const PREDICTIVE_VALIDATION_ESTABLISHED = 'established';
 
-function finiteNumber(value) {
-  return !['number', 'string'].includes(typeof value) || String(value).trim() === '' || !Number.isFinite(Number(value)) ? null : Number(value);
-}
 
 function boundedNumber(value, minimum, maximum) {
-  const number = finiteNumber(value);
+  const number = readNumber(value);
   return number != null && number >= minimum && number <= maximum ? number : null;
 }
 
@@ -50,7 +48,7 @@ export function deriveTradingScoreComponents(score = {}) {
     ['volScore', '변동성', 25], ['trendScore', '추세', 20],
     ['momScore', '위험선호', 25], ['breadthScore', '시장 폭', 20], ['macroScore', '매크로', 10]
   ].map(([key, label, weight]) => {
-    const value = finiteNumber(score[key]);
+    const value = readNumber(score[key]);
     return Object.freeze({ key, label, weight, value, contribution: value == null ? null : Math.round(Math.max(0, Math.min(100, value)) * weight / 100) });
   }));
 }
@@ -207,7 +205,7 @@ export function computeTradingScoreModel(input = {}) {
   const availableWeight = weightedComponents.reduce((sum, row) => sum + (row.value == null ? 0 : row.weight), 0);
   const weightedSumRaw = weightedComponents.reduce((sum, row) => sum + (row.value == null ? 0 : row.value * row.weight), 0);
   const rawCompositeScore = availableWeight ? Math.round(weightedSumRaw / availableWeight) : null;
-  const configuredCoverageThreshold = finiteNumber(input.decisionCoverageThreshold);
+  const configuredCoverageThreshold = readNumber(input.decisionCoverageThreshold);
   const decisionCoverageThreshold = configuredCoverageThreshold != null
     ? Math.max(0, Math.min(100, configuredCoverageThreshold))
     : hasDecisionEvidence ? 80 : 0;
@@ -298,7 +296,7 @@ export function computeTradingScoreModel(input = {}) {
  * security-specific buy/sell prediction.
  */
 export function deriveSignalDecisionFromTradingScore({ score = {}, inputVersion = 'unknown' } = {}) {
-  const total = finiteNumber(score?.total ?? score?.score);
+  const total = readNumber(score?.total ?? score?.score);
   const missing = Array.isArray(score?.componentMissing) ? score.componentMissing.slice() : [];
   const predictiveValidation = score?.predictiveValidation === PREDICTIVE_VALIDATION_ESTABLISHED
     ? PREDICTIVE_VALIDATION_ESTABLISHED
@@ -344,7 +342,7 @@ export function deriveSignalDecisionFromTradingScore({ score = {}, inputVersion 
 const CONDITION_BAND_LABELS = Object.freeze({ favorable: '매우 양호', constructive: '양호', neutral: '중립', caution: '주의', defensive: '위험' });
 
 export function deriveTradingScoreDecisionPresentation({ score = {}, inputVersion = 'unknown' } = {}) {
-  const total = finiteNumber(score?.total ?? score?.score);
+  const total = readNumber(score?.total ?? score?.score);
   const missing = Array.isArray(score?.componentMissing) ? score.componentMissing.slice() : [];
   const components = deriveTradingScoreComponents(score);
   const optionalLabels = { vvix: 'VVIX', hyBp: '하이일드 스프레드', oilPrice: 'WTI' };

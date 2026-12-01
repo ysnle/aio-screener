@@ -14,15 +14,7 @@ import { parseRouteDeepLink, routeDeepLinkHash } from '../../src/app/router.js';
 import { ROUTE_IDS } from '../../src/app/routes.js';
 
 // Real behaviour that looks like a defect, kept out of the asserting domains and reported instead of failing the run.
-export const counterexamples = [
-  {
-    name: 'stripEvidenceIds leaves a particle standing alone',
-    input: '금리 [regime-context] 는 올랐다',
-    observed: '금리 는 올랐다',
-    expected: 'no standalone particle token ("금리는 올랐다" or the particle dropped with the id)',
-    cause: 'src/domain/briefing/evidence-text.js:16-35 removes the id and collapses spaces but never re-attaches or drops a particle that followed it (P2506 named this class: 조사 left after an id strip). The contract comment is silent on particles.'
-  }
-];
+export const counterexamples = [];
 
 const SRC = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8');
 // The exclusion table is module-private; read it from the source so the test follows the code's own list.
@@ -56,9 +48,25 @@ const stripDebris = (strip) => (text) => {
 // Contract note: the space clean-up runs over the whole text, so "a  b" and "a ." are normalised even without ids. The
 // unchanged-text property is stated for text already in that normal form.
 const stripKeepsPlain = (strip) => (text) => strip(text) === text || `plain text changed: "${text}" -> "${strip(text)}"`;
-// Particle remnant: an id followed by a spaced particle must not leave the particle standing alone (P2506). Real code
-// fails this (see counterexamples); it is checked on the variant side only through the debris property.
-const standaloneParticle = (text) => new RegExp(`(?:^|\\s)(?:${PARTICLES.join('|')})(?=\\s|$)`).test(text);
+// Particle remnant (P2506): a particle written after an id ("금리 [regime-context] 는") joins the word before the id
+// without guessing its form ("금리는"), and is dropped when no word precedes it. "이" also opens a phrase ("이 흐름은"):
+// it joins only a word ending in a final consonant or in a letter, digit or bracket that is not Hangul, and is never dropped.
+const NOUNS = ['금리', '달러', '시장', '반도체', '강세', '원화', 'NVDA', '-1.21%', '(S&P 500)', '유가'];
+const ALL_PARTICLES = ['은', '는', '이', '가', '을', '를', '의', '도', '와', '과', '에서', '에', '으로', '로'];
+const RESTS = ['', '올랐다', '시장 흐름', '봅니다.', '강세,'];
+const particleInput = gen.record({ noun: gen.pick(NOUNS), id: gen.pick(IDS), mode: gen.pick(['spaced', 'glued', 'start']), particle: gen.pick(ALL_PARTICLES), rest: gen.pick(RESTS) });
+const finalConsonant = (ch) => /[가-힣]/.test(ch) && (ch.charCodeAt(0) - 0xac00) % 28 !== 0;
+const particleProp = (strip) => ({ noun, id, mode, particle, rest }) => {
+  const tail = rest ? ` ${rest}` : '';
+  const text = mode === 'start' ? `${id} ${particle}${tail}` : `오늘 ${noun}${mode === 'spaced' ? ' ' : ''}${id} ${particle}${tail}`;
+  const last = noun.at(-1);
+  const opens = particle === '이' && /[가-힣]/.test(last) && !finalConsonant(last);
+  const want = mode === 'start' ? (particle === '이' ? `이${tail}` : rest) : `오늘 ${noun}${opens ? ' ' : ''}${particle}${tail}`;
+  const out = strip(text);
+  return out === want || `"${text}" -> "${out}", expected "${want}"`;
+};
+// Broken strip (the pre-fix behaviour): the id goes and the particle stays standing alone ("금리 는").
+const particleBlindStrip = (text) => text.replace(/[ \t]*(?:\[+[^\]\n]*\]+|\((?=[^)]*[.:])[^)\s]*(?:,\s*[^)\s]*)*\)+)/g, '').replace(/[ \t]{2,}/g, ' ').trim();
 
 // Broken strip (pre-v58.48 shape): removes what is inside the brackets but leaves "()" and only the first id of a list.
 const brokenStrip = (text) => String(text).replace(/\[[a-z0-9.:-]+(?=[,\]])/i, '[').replace(/[a-z]+(?:[.-][a-z0-9]+)+:[0-9a-f]{8}/gi, '').replace(/[ \t]{2,}/g, ' ');
@@ -204,8 +212,8 @@ export default async function run({ fail }) {
   mustFail('strip leaves ()', forAll('strip leaves no debris (broken)', stripInput, stripDebris(brokenStrip), { runs: 1500 }));
   results.push(forAll('strip keeps plain text', cleanText, stripKeepsPlain(stripEvidenceIds), { runs: 500 }));
   mustFail('strip that eats text', forAll('strip keeps plain text (broken)', cleanText, stripKeepsPlain((text) => brokenStrip(text).replace(/\(미국\)/g, '')), { runs: 500 }));
-  // The particle case is known to fail on real code (counterexamples[0]); confirm it still reproduces so the entry stays true.
-  if (!standaloneParticle(stripEvidenceIds(counterexamples[0].input))) fail('counterexample "particle alone" no longer reproduces: turn it into an asserting property');
+  results.push(forAll('a particle after an id joins the word before it', particleInput, particleProp(stripEvidenceIds), { runs: 1500 }));
+  mustFail('particle left alone', forAll('particle after an id (blind)', particleInput, particleProp(particleBlindStrip), { runs: 1500 }));
 
   // Keyword rule (P2367, P2126).
   results.push(forAll('keyword inside a word never hits', insideWord, keywordAsciiProp(keywordHit), { runs: 2500 }));

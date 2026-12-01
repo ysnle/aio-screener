@@ -87,11 +87,14 @@ export function atomicSourceRank(symbol, source) {
     if (s.indexOf('live:yahoo') === 0) return 30;
     if (s.indexOf('live:stooq') === 0) return 20;
   }
+  // A crypto pair trades around the clock, so the crypto-native feed is fresher than Yahoo's; elsewhere it ranks under
+  // every Yahoo leg. Each family has its own rank, so a tie never falls back to input order.
+  var crypto = /^[A-Z0-9]{2,10}-USD$/i.test(String(symbol || ''));
+  if (s.indexOf('live:coingecko') === 0) return crypto ? 110 : 80;
   if (s === 'live:yahoo-v7-batch') return 100;
   if (s === 'live:yahoo-direct') return 95;
   if (s === 'live:yahoo-proxy') return 90;
   if (s.indexOf('live:yahoo') === 0) return 85;
-  if (s.indexOf('live:coingecko') === 0) return 85;
   if (s.indexOf('live:stooq') === 0) return 50;
   return 10;
 }

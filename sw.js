@@ -1,12 +1,12 @@
 // AIO Screener Service Worker — offline-first v48.27 (P3-4 1단계)
-// 전략: shell (index.html/version.json/js)은 Network-First(HTTP 재검증), 이번 버전 ?v= 클래식 스크립트는 Cache-First(P1755), API는 Network-First + 캐시 폴백
+// 전략: shell (index.html/version.json/js)은 Network-First(HTTP 재검증), 이번 버전 ?v= 클래식 스크립트와 내용 해시 이름(src/chunks/*-HASH.js·.css)은 Cache-First(P1755), API는 Network-First + 캐시 폴백
 // 제약: GitHub Pages HTTPS + 정적 호스팅 (POST 캐싱 불가, CORS 프록시는 제3자 도메인)
 // v48.27 (QA-3): SW_VERSION을 APP_VERSION과 동기화 — activate 시 신규 캐시로 전환 (R1 7번째 동기화 지점)
 
 // R1: keep SW_VERSION in sync with APP_VERSION/version.json for reliable cache rotation.
 // v48.80/P150: operational hardening adds an explicit build marker and health message.
-const SW_VERSION = 'v60.77';
-const SW_BUILD = '2026-12-01T00:12:00+09:00';
+const SW_VERSION = 'v60.78';
+const SW_BUILD = '2026-12-01T08:48:00+09:00';
 // v57.54 review: code can ship without a version bump (post-deploy fixes), so the cache-first shell is also keyed
 // on the shipped code. pages-deploy.yml replaces 'local' with a hash of the staged index.html + js/ + src/; a data-only
 // deploy keeps the same hash (no cache churn), a code change renames SHELL_CACHE and the old one is deleted on activate.
@@ -20,9 +20,11 @@ const DATA_CACHE  = 'aio-data-'  + SW_VERSION;
 // pages-bundle-config chunkNames), so a chunk URL never changes content. GitHub Pages sets every file's ETag from the
 // deploy time, so the network-first path below re-downloaded every unchanged chunk after each of the day's ~30 data
 // deploys. Chunks are served cache-first from one cache that outlives versions; it is cleared past CHUNK_CACHE_MAX.
+// The deploy also ships the bundled stylesheet there under its content hash (src/chunks/responsive-<HASH>.css, written
+// by build-pages-bundle.mjs), so it rides the same rule; activation keeps only the sheet this build's OFFLINE_BOOT names.
 const CHUNK_CACHE = 'aio-chunks';
 const CHUNK_CACHE_MAX = 600;
-const HASHED_CHUNK_RE = /\/src\/chunks\/[^/?#]+-[A-Z0-9]{8}\.js$/;
+const HASHED_CHUNK_RE = /\/src\/chunks\/[^/?#]+-[A-Z0-9]{8}\.(?:js|css)$/;
 
 // Installation is bounded. The initial online visit can finish downloading classic scripts, CSS and
 // split modules before the worker takes control. CacheStorage warms on controlled requests.
@@ -277,7 +279,16 @@ self.addEventListener('activate', function(event) {
       }));
     }).then(function() {
       return caches.open(CHUNK_CACHE).then(function(c) {
-        return c.keys().then(function(entries) { if (entries.length > CHUNK_CACHE_MAX) return caches.delete(CHUNK_CACHE); });
+        return c.keys().then(function(entries) {
+          if (entries.length > CHUNK_CACHE_MAX) return caches.delete(CHUNK_CACHE);
+          // A code deploy ships a new hashed sheet (~650 KB each); the previous ones are never requested again.
+          if (!OFFLINE_BOOT) return;
+          var scope = self.registration.scope;
+          var current = OFFLINE_BOOT.chunks.map(function(p) { return new URL(p, scope).href; });
+          return Promise.all(entries.filter(function(req) {
+            return /\.css$/.test(new URL(req.url).pathname) && current.indexOf(req.url) < 0;
+          }).map(function(req) { return c.delete(req); }));
+        });
       }).catch(function() {});
     }).then(function() { self.clients.claim(); })
   );

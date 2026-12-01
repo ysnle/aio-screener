@@ -16,36 +16,7 @@ const NOW = Date.parse(`${TODAY}T00:00:00Z`);
 
 // Real behaviour that looks like a defect. The asserting generators stay out of these inputs; each entry is re-checked at
 // run time so it is removed (and the domain widened) once the code changes.
-export const counterexamples = [
-  {
-    name: 'a KRX code in parentheses is read as an unsupported figure and removes a supported sentence',
-    input: { sentence: '현재 삼성전자(005930)는 4.15%입니다.', evidence: [{ value: 4.153, unit: 'PERCENT' }] },
-    observed: 'withheld (figuresSupported false: "005930" read as the bare figure 5930)',
-    expected: 'kept: the only figure, 4.15%, is the evidence 4.153 printed with fewer decimals',
-    cause: 'src/ai/response/publication.js:614 NOT_A_FIGURE masks letter+digit codes (US10Y, H100) but not a six-digit KRX code; claimLabelAgrees (line 849) already strips the entity code for typed claims, the prose path does not.'
-  },
-  {
-    name: 'a Treasury code the reader documents as "not a figure" (US10Y) is read as the figure 10',
-    input: { sentence: '현재 US10Y 지표는 4.15%입니다.', evidence: [{ value: 4.153, unit: 'PERCENT' }] },
-    observed: 'withheld (figuresSupported false); also US2Y',
-    expected: 'kept: the comment above NOT_A_FIGURE names "US10Y" as a code with digits that is not a figure',
-    cause: 'src/ai/response/publication.js:614 the code alternative (?<![A-Za-z])(?!\\b(?:USD|KRW|US)\\d)[A-Za-z]+\\d… excludes every "US<digit>" code (meant for USD/KRW amounts), so US10Y and US2Y fall through to WRITTEN_FIGURE as a bare 10 / 2.'
-  },
-  {
-    name: 'an invented past frequency ("과거 20번 중 15번") passes without base-rate evidence',
-    input: { sentence: '이 신호는 과거 20번 중 15번 반등으로 이어졌습니다.', evidence: [] },
-    observed: 'kept (hasCurrentNumericContent is false: 번 is outside every unit list)',
-    expected: 'withheld or bound to a base-rate row, per the P2566 lesson (방향·우위 문장은 기저율과 표본 수가 붙은 빈도와 함께만)',
-    cause: 'src/ai/response/publication.js:56 and :67 — OBSERVED_PLAIN_NUMBER excludes 번/차례/회 and the count units cover 개/곳/건/명/종목 only. The contract comment (P1525) lists the covered units, so this is a contract gap, not a regression.'
-  },
-  {
-    name: 'validateAnalysisMetricMentions accepts a wrong change when its digits appear anywhere in the prompt text',
-    input: { text: 'S&P 500은 -2.5% 하락했습니다.', change: -1.25, context: 'VIX 12.53' },
-    observed: '[] (no issue): "2.5" is a substring of "12.53"',
-    expected: '["metric-change-mismatch:market.spx"]: the prompt carries no 2.5 figure',
-    cause: 'scripts/lib/market-analysis-validate.mjs:322 supported = (digits) => context.includes(digits) — a substring test, so "5" passes against any date ("2026-11-25") and "7" against "17배".'
-  }
-];
+export const counterexamples = [];
 
 // ---- evidence and printed figures ----------------------------------------------------------------------------------------
 // Each evidence unit: the row unit, whether values carry a sign, typical magnitudes (crowding 1,000 and the 1900–2099
@@ -202,8 +173,7 @@ const INDEX_NAMES = (() => {
   return match ? { names: ['S&P', ...match[1].split('|'), ...match[2].split('|')], numbers: match[3].split('|') } : null;
 })();
 const WINDOWS = ['10년물', '200일선', '3개월', '52주', '20거래일', '2분기', '5년간'];
-// US10Y is the comment's own example but fails (counterexamples[1]); DGS10 is the same kind of code and passes.
-const OTHER_NON_FIGURES = ['2026-11-27 기준', '11/27 종가', '11월 27일 기준', '09:30 기준', 'DGS10', '2s10s', 'RSI(14)', 'MACD(12,26,9)', 'H100'];
+const OTHER_NON_FIGURES = ['2026-11-27 기준', '11/27 종가', '11월 27일 기준', '09:30 기준', 'DGS10', 'US10Y', 'US2Y', 'T10Y2Y', '2s10s', 'RSI(14)', 'MACD(12,26,9)', 'H100', '삼성전자(005930)', 'SK하이닉스 (000660.KS)'];
 const nonFigureCases = () => {
   const labels = [...(INDEX_NAMES ? INDEX_NAMES.names.flatMap((name) => INDEX_NAMES.numbers.map((n) => `${name} ${n}`)) : []), ...WINDOWS, ...OTHER_NON_FIGURES];
   return cartesian({ label: labels, figure: [{ unit: 'PERCENT', value: 4.15, rows: [{ unit: 'PERCENT', value: 4.153 }] }, { unit: 'USD', value: 182.3, rows: [{ unit: 'USD', value: 182.25 }] }] });
@@ -215,25 +185,81 @@ const nonFigureProp = (check) => ({ label, figure }) => {
 // Broken reader: every digit run is a figure that needs a row (the "500" of "S&P 500" included).
 const everyDigitCheck = (sentence, rows) => (sentence.match(/\d[\d,]*(?:\.\d+)?/g) || []).every((token) => rows.some((row) => Math.abs(Math.abs(row.value) - Number(token.replace(/,/g, ''))) < 0.06));
 
+// ---- (f) identifiers with digits ----------------------------------------------------------------------------------------
+// A KRX listing code after its name ("삼성전자(005930)", "(000660.KS)") and a series id whose letters surround its digits
+// ("US10Y", "US2Y", "T10Y2Y") name a subject, not a figure: the sentence is judged on its other figures alone, so it is
+// kept when they are supported and withheld when one is not (the id never hides a figure).
+const KRX_NAMES = ['삼성전자', 'SK하이닉스', '현대차', 'NAVER', 'LG에너지솔루션', '카카오'];
+const krxId = gen.map(gen.record({ name: gen.pick(KRX_NAMES), digits: gen.array(gen.int(0, 9), 6, 6), space: gen.bool(), suffix: gen.pick(['', '', '.KS', '.KQ']) }),
+  ({ name, digits, space, suffix }) => `${name}${space ? ' ' : ''}(${digits.join('')}${suffix})`);
+const seriesId = gen.map(gen.record({ head: gen.text('ABDGSTUXY', 4), digits: gen.int(1, 30), tail: gen.text('YMQX', 2), more: gen.int(0, 12) }),
+  ({ head, digits, tail, more }) => `${head || 'US'}${digits}${tail || 'Y'}${more ? `${more}${tail || 'Y'}` : ''}`);
+const idGen = gen.record({ id: gen.oneOf(krxId, seriesId), supported: gen.bool(), unit: gen.pick(['PERCENT', 'USD']) });
+const idProp = (check) => ({ id, supported, unit }) => {
+  const rows = unit === 'PERCENT' ? [{ unit, value: 4.153 }] : [{ unit, value: 182.25 }];
+  const figure = unit === 'PERCENT' ? printFigure({ unit, value: supported ? 4.15 : 5.15, places: 2 }) : printFigure({ unit, value: supported ? 182.3 : 192.3, places: 1 });
+  const sentence = `현재 ${id} 지표는 ${figure}입니다.`;
+  return check(sentence, rows) === supported || `${supported ? 'withheld' : 'kept'} "${sentence}" against ${JSON.stringify(rows)}`;
+};
+// The reader before the fix: a six-digit code in parentheses and the digits of a "US" series id were read as figures.
+const codeAsFigureCheck = (sentence, rows) => realCheck(sentence.replace(/\(\s*(\d{6})(?:\.K[SQ])?\s*\)/g, ' $1 ').replace(/(?<![A-Za-z])([A-Za-z]+)(\d)/g, '$1 $2'), rows);
+
+// ---- (g) frequencies are figures ----------------------------------------------------------------------------------------
+// "과거 20번 중 15번" is a base rate (P2566): it is kept only when the evidence gives both counts as counts of times, and
+// withheld when either count is missing or comes from a row of another unit.
+const FREQUENCY_UNITS = ['번', '회', '차례'];
+const frequencyGen = gen.record({ total: gen.int(2, 60), share: gen.float(0, 1), unit: gen.pick(FREQUENCY_UNITS), among: gen.pick(['중', '가운데', '중에서']), evidence: gen.pick(['both', 'total', 'hits', 'none', 'percent']), subject: gen.pick(['이 신호는', '같은 조건에서 이 지수는', '이 패턴은']) });
+const frequencyProp = (filter) => ({ total, share, unit, among, evidence, subject }) => {
+  const hits = Math.max(1, Math.min(total, Math.round(total * share)));
+  const sentence = `${subject} 과거 ${total}${unit} ${among} ${hits}${unit} 반등으로 이어졌습니다.`;
+  const rows = { both: [{ unit: 'TIMES', value: total }, { unit: 'TIMES', value: hits }], total: [{ unit: 'TIMES', value: total }], hits: [{ unit: 'TIMES', value: hits }], none: [], percent: [{ unit: 'PERCENT', value: total }, { unit: 'PERCENT', value: hits }] }[evidence];
+  const given = evidence === 'both' || (hits === total && evidence !== 'none' && evidence !== 'percent');
+  const out = filter(sentence, rows);
+  return (out === sentence) === given || `${given ? 'withheld' : 'kept'} "${sentence}" against ${JSON.stringify(rows)}`;
+};
+// The filter before the fix: a sentence whose only numbers are counts of times is not a figure and always stays.
+const frequencyExempt = (text, rows) => (/\d+\s*(?:번|회|차례)\s*(?:중|가운데)/.test(text) ? text : realFilter(text, rows));
+
 // ---- the market-reading change check (validateAnalysisMetricMentions) -------------------------------------------------------
 const EVIDENCE = [{ metricId: 'market.spx', evidenceId: 'e1', value: 5432.1, unit: 'index' }];
-const moveGen = gen.record({ change: gen.float(-4, 4), mode: gen.pick(['close', 'far']), gap: gen.float(0.3, 3), places: gen.int(1, 2), context: gen.array(gen.float(0, 900), 0, 4) });
+const CONTEXT_KINDS = ['level', 'embed', 'same', 'opposite', 'coarse', 'near', 'far', 'date', 'clock'];
+const moveGen = gen.record({ change: gen.float(-4, 4), mode: gen.pick(['close', 'far']), gap: gen.float(0.3, 3), places: gen.int(1, 2), context: gen.array(gen.record({ kind: gen.pick(CONTEXT_KINDS), x: gen.float(0, 900), d: gen.int(0, 9) }), 0, 4) });
+// One prompt line and the figure it writes ({ sign, value }, or null when it writes none): a level, the stated digits
+// inside a longer number ("12.53" for 2.5), the stated figure, the same with the other sign, the same with one decimal
+// fewer (2.5 for 2.45), one that rounds to it (2.503 for 2.5) or one a last-place unit away (2.6 for 2.5), and a date
+// or a clock time whose parts are the stated digits.
+const statedPlaces = (stated) => (String(Math.abs(stated)).split('.')[1] || '').length;
+function contextLine({ kind, x, d }, stated) {
+  const size = Math.abs(stated), digits = String(size), whole = Math.round(size), places = statedPlaces(stated);
+  const written = (body, sign = 0, suffix = '') => ({ line: `지표 ${sign > 0 ? '+' : sign < 0 ? '-' : ''}${body}${suffix}`, figure: { sign, value: Number(body), places: (body.split('.')[1] || '').length } });
+  if (kind === 'level') return written(x.toFixed(2));
+  if (kind === 'embed') return written(`${d + 1}${digits}${d}`);
+  if (kind === 'same') return written(digits, 0, '%');
+  if (kind === 'opposite') return written(digits, stated < 0 ? 1 : -1, '%');
+  if (kind === 'coarse') return written(size.toFixed(Math.max(0, places - 1)), 0, '%');
+  if (kind === 'near' || kind === 'far') return written(String(Number((size + (d % 2 ? -1 : 1) * (kind === 'near' ? 0.03 : 1) * 10 ** -places).toFixed(places + 2))));
+  if (kind === 'date') return { line: `기준일 2026-${String(Math.min(12, Math.max(1, whole))).padStart(2, '0')}-2${d}`, figure: null };
+  return { line: `${String(whole % 24).padStart(2, '0')}:${digits.replace('.', '').padEnd(2, '0').slice(0, 2)} 기준`, figure: null };
+}
 // A stated one-session move within 0.15 of the evidence change passes; one further away is flagged unless the prompt
-// text carries that figure. The context here never contains the stated digits at all (the substring case is
-// counterexamples[3]). (P1645)
+// text writes that figure as a whole number that rounds to it at its decimals, with an agreeing sign: not its digits
+// inside another number and not the parts of a date or a clock time. (P1645)
 const moveProp = (validate) => ({ change, mode, gap, places, context }) => {
   const c = Number(change.toFixed(2)) || 0.37;
   const stated = mode === 'close' ? Number(c.toFixed(1)) : Number((c + Math.sign(c) * gap).toFixed(places));
   if (stated === 0) return true;
-  const digits = String(Math.abs(stated));
-  const lines = context.map((x) => `지표 ${x.toFixed(2)}`).filter((line) => !line.includes(digits));
-  const text = `S&P 500은 ${stated < 0 ? '-' : '+'}${digits}% ${stated < 0 ? '하락' : '상승'}했습니다.`;
-  const issues = validate(text, EVIDENCE, new Map([['e1', c]]), { context: lines.join('\n') });
+  const lines = context.map((item) => contextLine(item, stated));
+  const shown = statedPlaces(stated), half = 0.5 * 10 ** -shown;
+  const given = lines.some(({ figure }) => figure && (!figure.sign || figure.sign === Math.sign(stated)) && figure.places >= shown && Math.abs(figure.value - Math.abs(stated)) <= half + 1e-9);
+  const text = `S&P 500은 ${stated < 0 ? '-' : '+'}${Math.abs(stated)}% ${stated < 0 ? '하락' : '상승'}했습니다.`;
+  const issues = validate(text, EVIDENCE, new Map([['e1', c]]), { context: lines.map(({ line }) => line).join('\n') });
   const flagged = issues.includes('metric-change-mismatch:market.spx');
-  return flagged === (Math.abs(stated - c) > 0.15 + 1e-9) || `"${text}" against ${c}: issues ${JSON.stringify(issues)}`;
+  return flagged === (Math.abs(stated - c) > 0.15 + 1e-9 && !given) || `"${text}" against ${c} with ${JSON.stringify(lines.map(({ line }) => line))}: issues ${JSON.stringify(issues)}`;
 };
 const neverFlag = () => [];
 const exactMove = (text, evidence, changes) => { const m = text.match(/([+-])([\d.]+)%/); const v = (m[1] === '-' ? -1 : 1) * Number(m[2]); return v === changes.get('e1') ? [] : ['metric-change-mismatch:market.spx']; };
+// The check before the fix: the stated digits anywhere in the prompt text support it ("2.5" inside "12.53").
+const substringMove = (text, evidence, changes, { context }) => { const m = text.match(/([+-])([\d.]+)%/); const v = (m[1] === '-' ? -1 : 1) * Number(m[2]); return Math.abs(v - changes.get('e1')) > 0.15 + 1e-9 && !context.includes(m[2]) ? ['metric-change-mismatch:market.spx'] : []; };
 
 // ---- the screen-reading figure check (unsupportedFigures) --------------------------------------------------------------------
 const FAMILY_UNITS = { pct: '%', bp: 'bp', pp: '%p', plain: '' };
@@ -282,10 +308,17 @@ export default async function run({ fail }) {
   results.push(exhaust('fixed names are not figures', nonFigureCases(), nonFigureProp(realCheck)));
   mustFail('every digit is a figure', exhaust('fixed names (every digit)', nonFigureCases(), nonFigureProp(everyDigitCheck)));
 
+  // (f) listing codes and series ids are identifiers; (g) a frequency is a figure.
+  results.push(forAll('identifiers with digits are not figures', idGen, idProp(realCheck), { runs: 800 }));
+  mustFail('codes read as figures', forAll('identifiers (code as figure)', idGen, idProp(codeAsFigureCheck), { runs: 800 }));
+  results.push(forAll('a frequency needs its counts in the evidence', frequencyGen, frequencyProp(realFilter), { runs: 600 }));
+  mustFail('frequencies exempt', forAll('frequency (exempt)', frequencyGen, frequencyProp(frequencyExempt), { runs: 600 }));
+
   // The market-reading validator's change check.
-  results.push(forAll('a stated move agrees with the evidence change', moveGen, moveProp(validateAnalysisMetricMentions), { runs: 600 }));
+  results.push(forAll('a stated move agrees with the evidence change', moveGen, moveProp(validateAnalysisMetricMentions), { runs: 1200 }));
   mustFail('never flags', forAll('move (never)', moveGen, moveProp(neverFlag), { runs: 600 }));
   mustFail('exact change only', forAll('move (exact)', moveGen, moveProp(exactMove), { runs: 600 }));
+  mustFail('digits as a substring', forAll('move (substring)', moveGen, moveProp(substringMove), { runs: 1200 }));
 
   // The screen-reading figure check.
   results.push(forAll('screen-reading figures follow the packet', readingGen, readingProp(unsupportedFigures), { runs: 1500 }));
@@ -294,15 +327,6 @@ export default async function run({ fail }) {
   // A date-looking level without a separator is a figure: unsupported, it is withheld; supported, it is kept.
   if (realFilter('현재 이 지표는 2012.53포인트입니다.', [{ unit: 'POINT', value: 2500 }]) !== '') fail('"2012.53포인트" against 2500 was kept: a 1900–2099 decimal level read as a date');
   if (!realCheck('현재 이 지표는 2012.53포인트입니다.', [{ unit: 'POINT', value: 2012.53 }])) fail('"2012.53포인트" against 2012.53 was withheld');
-
-  // Each counterexample still reproduces (else it was fixed: widen the asserting domain and delete the entry).
-  const reproduces = [
-    () => !realCheck(counterexamples[0].input.sentence, [{ unit: 'PERCENT', value: 4.153 }]),
-    () => !realCheck(counterexamples[1].input.sentence, [{ unit: 'PERCENT', value: 4.153 }]),
-    () => realFilter(counterexamples[2].input.sentence, []) === counterexamples[2].input.sentence,
-    () => validateAnalysisMetricMentions(counterexamples[3].input.text, EVIDENCE, new Map([['e1', -1.25]]), { context: counterexamples[3].input.context }).length === 0
-  ];
-  reproduces.forEach((check, index) => { if (!check()) fail(`counterexample "${counterexamples[index].name}" no longer reproduces: widen the property and remove it`); });
 
   report(fail, results);
 }

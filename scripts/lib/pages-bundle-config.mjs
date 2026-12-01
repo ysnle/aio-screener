@@ -35,6 +35,10 @@ export const ESM_ENTRIES = [EARLY_ENTRY, ESM_ENTRY];
 // index.html links one stylesheet; it @imports the rest of src/ui/styles. Shipped as is, the browser finds those
 // imports only after the first file arrives (a second round trip before the page can paint); the deploy inlines them.
 export const STYLE_ENTRY = 'src/ui/styles/responsive.css';
+// The deploy ships the inlined sheet under its content hash, beside the hashed JS chunks, so the service worker's one
+// HASHED_CHUNK_RE rule serves it cache-first (GitHub Pages resets every ETag on each deploy). The repository and the
+// local server keep the plain STYLE_ENTRY name.
+export const HASHED_STYLE_RE = /^src\/chunks\/responsive-[A-Z0-9]{8}\.css$/;
 // Classic scripts already require ES2020 (optional chaining); the module graph already requires ES2021 (||=).
 // Pinning the targets keeps the minifier from introducing newer syntax than the source ships today.
 export const GLOBAL_TARGET = 'es2020';
@@ -80,11 +84,12 @@ export function bootOutputs(metafile) {
   return [...new Set(ESM_ENTRIES.flatMap((entry) => staticOutputs(metafile, entry)))];
 }
 
-export function styleBundleOptions({ absWorkingDir, outfile }) {
+export function styleBundleOptions({ absWorkingDir, outdir }) {
   return {
     absWorkingDir,
     entryPoints: [STYLE_ENTRY],
-    outfile,
+    outdir,
+    entryNames: '[name]-[hash]',
     bundle: true,
     minify: true,
     charset: 'utf8',

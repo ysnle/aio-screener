@@ -1,3 +1,5 @@
+import { normalizeTickerInput } from './ticker-symbol.js';
+
 // company-name → ticker resolution without guessing (memory rule: no ticker inference).
 // A registered ticker stays itself; an exact English/Korean company name resolves; registry aliases apply only
 // to input that is not ticker-shaped, so GOOG / HR / SQ are never rewritten to a different issuer.
@@ -65,7 +67,7 @@ export function resolveHoldingInput(raw, { entries = {}, krStockDb = {}, univers
   const typed = text.toUpperCase();
   const tickerShaped = /^[A-Z0-9.^=-]{1,10}$/.test(typed);
   const named = tickerShaped ? null : resolveRegisteredName(text, entries);
-  const symbol = named || typed;
+  const symbol = named || (/^\d{6}\.K[SQ]$/.test(typed) ? normalizeTickerInput(typed, { krStockDb, krToYahoo }) : typed);
   // The stored issuer key and its quote listing are separate identities. Only an exact registry resolves
   // a bare code; an unknown code is never assigned a guessed exchange or US dollar currency.
   let listingSymbol = symbol;

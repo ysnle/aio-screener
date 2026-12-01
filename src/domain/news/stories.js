@@ -242,8 +242,11 @@ function issuerIndex(entries) {
 // (오늘, 뉴스, 브리핑) and every rebuild asks about the same rows.
 const issuerResultCache = new WeakMap();
 
+/** The only text resolveNewsIssuers reads (the producer's ticker seed is keyed on it, ticker-seed.js). */
+export const newsIssuerText = (row) => `${value(row?.title || row?.headline)} ${value(row?.desc || row?.summary)}`;
+
 export function resolveNewsIssuers(row, candidates = [], entries = {}) {
-  const text = `${value(row?.title || row?.headline)} ${value(row?.desc || row?.summary)}`;
+  const text = newsIssuerText(row);
   const cacheable = row && typeof row === 'object' && entries && typeof entries === 'object';
   const requestKey = cacheable ? (Array.isArray(candidates) ? candidates.join('\u0000') : '') : '';
   if (cacheable) {
