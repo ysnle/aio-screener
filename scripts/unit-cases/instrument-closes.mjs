@@ -85,6 +85,20 @@ export default async function run({ root, load, fail }) {
   for (const sentence of ['코스피는 11월 2일 종가 5,861.11에서 11월 30일 5,221.17로 10.9% 하락했습니다.', '11월 원/달러 환율은 1,325.52원에서 1,331.47원으로 올랐습니다.']) ok(pub.hasCurrentNumericContent(sentence), `a past period's figures are figures: ${sentence}`);
   ok(!pub.hasCurrentNumericContent('금리가 오르면 달러가 강해질 수 있습니다.'), 'a sentence with no figure is not one');
   ok(header(['research-evidence-unavailable'], { figuresShown: true }) === '' && /수치 없이/.test(header(['research-evidence-unavailable'], { figuresShown: false })), 'the header says "수치 없이" only when the text shows none');
+  // The header was wrong about the body five times (P2702, P2714, P2797, P2803, P2812), each fix closing one branch.
+  // For every set of limitation reasons: beside shown figures it never says "수치 없이", and with nothing withheld it
+  // never says a figure was taken out.
+  const REASONS = ['answer-plan-claim-degraded', 'current-numeric-claim-unverified', 'typed-claim-validation', 'market-session-evidence-unavailable', 'current-evidence-limited', 'research-evidence-unavailable', 'research-freshness-unverified', 'suitability-context-missing', 'model-output-truncated', 'premise-contradicted', 'premise-conflict'];
+  const WITHHELD = REASONS.slice(0, 3);
+  let headerSets = 0;
+  for (let mask = 0; mask < 2 ** REASONS.length; mask += 1) {
+    const reasons = REASONS.filter((_, index) => mask & (1 << index));
+    const shown = header(reasons, { figuresShown: true });
+    if (/수치 없이/.test(shown)) fail(`"수치 없이" beside shown figures for ${reasons.join()}: ${shown}`);
+    if (!reasons.some((reason) => WITHHELD.includes(reason)) && /뺐습니다|빼고/.test(shown)) fail(`a withheld figure is announced with none withheld for ${reasons.join()}: ${shown}`);
+    headerSets += 1;
+  }
+  ok(headerSets === 2048, `every set of the 11 limitation reasons was read (${headerSets})`);
   const pipeline = readFileSync(path.join(root, 'src/ai/response/request-pipeline.js'), 'utf8');
   ok(/var figuresShown = [^;\n]*_aioHasCurrentNumericContent\(visible\)/.test(pipeline), 'the response pipeline reads figuresShown from the published text, not from the kind of question');
 }

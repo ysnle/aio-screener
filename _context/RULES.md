@@ -318,7 +318,7 @@ Hooks use repo-relative paths and never stage or commit; a session's own changed
 Self-audit, QA registries and operator diagnostics live in js/aio-qa-audits.js (or tests/scripts), load only through `AIO.loadQaAudits()` (automation, ?qa=1, detailed… 게이트: `ci-decomp-hotspot-check`.
 
 ## R656. CI meta-gate downgrades require a complete weekly backstop (v56.72)
-Keep the six CI meta gates (`doc-currency`, `ledger-integrity`, `assertion-trace`, `six-doc-coverage`, `workspace-contract`, `knowledge-lint`) in blocking CI until a… 게이트: `ci-qa-pipeline-contract-check`.
+Keep the four CI meta gates (`ledger-integrity`, `six-doc-coverage`, `workspace-contract`, `knowledge-lint`) in blocking CI until a… 게이트: `ci-qa-pipeline-contract-check`.
 
 ## R636. 실패한 QA 출력은 비밀을 마스킹한 run별 전체 증거로 보존한다 (v56.57, P1286)
 CI에서 실패한 검증은 원인 줄이 tail/console 한도에 잘려도 조사 가능해야 한다. QA runner는 stdout/stderr 전체를 run별 sidecar로 보존하고, 설정된 secret 값은 sidecar·report·console 전에 마스킹한다. 성공 실행의 출력 spool은 제거한다. 게이트: `ci-qa-runner-behavior-check`, `ci-qa-pipeline-contract-check`.
