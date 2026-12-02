@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-02T08:22:18.275Z",
-  "attemptedAt": "2026-12-02T08:22:18.275Z",
-  "lastSuccessfulAt": "2026-12-02T08:22:18.275Z",
+  "generatedAt": "2026-12-02T08:51:47.342Z",
+  "attemptedAt": "2026-12-02T08:51:47.342Z",
+  "lastSuccessfulAt": "2026-12-02T08:51:47.342Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-18T08:22:13.393Z",
-  "until": "2026-12-02T08:22:13.393Z",
+  "since": "2026-11-18T08:51:41.476Z",
+  "until": "2026-12-02T08:51:41.476Z",
   "current24hWindow": {
     "start": "2026-11-30T23:00:00.000Z",
     "end": "2026-12-01T23:00:00.000Z",
@@ -86,12 +86,12 @@
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 1052,
-      "freshCount": 37,
+      "freshCount": 38,
       "eligibleTextCount": 1009,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70754
+      "lastPostId": 70756
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 771,
-      "freshCount": 19,
-      "eligibleTextCount": 769,
+      "count": 773,
+      "freshCount": 33,
+      "eligibleTextCount": 771,
       "selectedCount": 124,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73211
+      "lastPostId": 73213
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2024,
-  "retainedItemCount": 405,
+  "count": 2026,
+  "retainedItemCount": 417,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2024,
-    "eligibleTextCount": 1979,
+    "observedCount": 2026,
+    "eligibleTextCount": 1981,
     "mediaOnlyCount": 45,
     "mediaAttachedCount": 773,
-    "photoPostCount": 675,
+    "photoPostCount": 676,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 327,
-    "broadSignalCount": 818,
+    "highSignalCount": 329,
+    "broadSignalCount": 820,
     "selectedRawCount": 365,
     "selectedEligibleCount": 365,
     "selectedRawCoveragePct": 18.4,
@@ -160,13 +160,13 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 736,
-    "earnings": 217,
+    "ai-policy": 136,
+    "credit": 82,
+    "macro": 327,
+    "earnings": 218,
     "semi": 590,
-    "ai-policy": 135,
-    "power": 191,
-    "credit": 81,
-    "macro": 324,
+    "power": 192,
+    "market-note": 735,
     "japan": 52,
     "geo": 225,
     "healthcare": 65,
@@ -179,13 +179,14 @@
     "crypto": 2
   },
   "tickerCounts": {
+    "AAPL": 7,
+    "KO": 2,
     "NVDA": 347,
     "AVGO": 11,
     "AMZN": 36,
     "017670.KS": 2,
     "005930.KS": 31,
     "TSLA": 34,
-    "AAPL": 6,
     "MSFT": 21,
     "000660.KS": 36,
     "MRVL": 8,
@@ -224,7 +225,6 @@
     "CRWV": 6,
     "DB": 2,
     "PG": 1,
-    "KO": 1,
     "KDP": 1,
     "285A.T": 3,
     "DELL": 2,
@@ -278,13 +278,13 @@
     "WDAY": 1
   },
   "themes": [
-    "Market Notes (736 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
+    "Market Notes (735 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
     "Semiconductors/Memory (590 posts in 14-day research window): >>OpenAI, SoftBank 계열 데이터센터에 자체 개발 칩 300MW 배치 추진…NVIDIA 의존도 축소 가속화 •NVIDIA GPU에 대한 의존도를 낮추기 위해 OpenAI는 SoftBank 산하 SB Energy의 텍사스 소재 부지에 자체 개발 추론 칩 Jalapeno를 약 300MW 규모로 배치하는...",
-    "Macro/Rates (324 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에...",
+    "Macro/Rates (327 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에...",
     "Geopolitics (225 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
-    "Earnings/Corporate (217 posts in 14-day research window): MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비...",
-    "AI Power/Grid (191 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "AI Policy/Export Controls (135 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
+    "Earnings/Corporate (218 posts in 14-day research window): 마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로...",
+    "AI Power/Grid (192 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Policy/Export Controls (136 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
     "Equity/Analyst (107 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
   ],
   "catalysts": [
@@ -356,7 +356,7 @@
       "topics": [
         "macro"
       ],
-      "count": 324,
+      "count": 327,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에..."
     },
     {
@@ -374,7 +374,7 @@
       "topics": [
         "credit"
       ],
-      "count": 81,
+      "count": 82,
       "focus": "어플라이드 디지털(APLD), 신용등급이 우량한 최상위 하이퍼스케일러와 150MW 임대 계약 체결 어플라이드 디지털(Applied Digital)은 투자적격 신용등급을 보유한 최상위(Tier-1)..."
     },
     {
@@ -401,7 +401,7 @@
       "topics": [
         "power"
       ],
-      "count": 191,
+      "count": 192,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -410,7 +410,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 135,
+      "count": 136,
       "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
     },
     {
@@ -446,8 +446,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 217,
-      "focus": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비..."
+      "count": 218,
+      "focus": "마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로..."
     },
     {
       "id": "healthcare",
@@ -491,7 +491,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 736,
+      "count": 735,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     }
   ],
@@ -1716,6 +1716,65 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73213",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73213",
+      "datetime": "2026-12-02T08:42:08.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "ai-policy",
+        "credit",
+        "macro"
+      ],
+      "lead": 1,
+      "score": 89,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 6,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌..."
+    },
+    {
+      "id": "HANAchina/73212",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73212",
+      "datetime": "2026-12-02T08:33:26.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "earnings"
+      ],
+      "score": 63,
+      "hasText": true,
+      "tickers": [
+        "AAPL",
+        "KO"
+      ],
+      "summary": ">>‘남들이 탐욕스러울 때 두려워하라’, 오늘날 더욱 귀중해진 버핏의 투자 철학 (중국언론) •워런 버핏이 남긴 것은 특정 종목이 아니라 기업을 판단하는 투자 방법론임. 지속 가능한 경쟁우위인 ‘경제적..."
+    },
+    {
+      "id": "insidertracking/70755",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70755",
+      "datetime": "2026-12-02T08:25:44.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "power",
+        "macro"
+      ],
+      "lead": 2,
+      "score": 76,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "디인포메이션에 따르면 엔비디아가 오픈AI의 SB에너지 미국 오하이오주 남부 데이터센터 단지 내 수 기가와트(GW) 규모 컴퓨팅 인프라 임차를 위해 최대 1,050억 달러 규모의 신용 지원을 제공하기로 합의...."
+    },
+    {
       "id": "HANAchina/73211",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73211",
@@ -2131,11 +2190,11 @@
       ],
       "score": 58,
       "hasText": true,
-      "summary": ">> 버핏 애도 물결…월가는 ‘이기는 방법’을 기리고, 기술업계는 ‘값을 매길 수 없는 선의’를 추모 (중국언론) •버크셔 해서웨이가 워런 버핏의 별세를 발표한 뒤 JPMorgan, BofA, 골드만삭스 등...",
       "tickers": [
         "AAPL",
         "MSFT"
-      ]
+      ],
+      "summary": ">> 버핏 애도 물결…월가는 ‘이기는 방법’을 기리고, 기술업계는 ‘값을 매길 수 없는 선의’를 추모 (중국언론) •버크셔 해서웨이가 워런 버핏의 별세를 발표한 뒤 JPMorgan, BofA, 골드만삭스 등..."
     },
     {
       "id": "HANAchina/73187",
@@ -2146,11 +2205,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
-      "summary": ">>샤오펑, 로봇 수출통제 신규 규정에 입장 발표…IRON, 2027년 하반기 글로벌 인도 개시 •샤오펑자동차은 웨이보를 통해 중국 상무부와 해관총서가 발표한 「일부 보행형 로봇 관련 품목에 대한 수출통제...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>샤오펑, 로봇 수출통제 신규 규정에 입장 발표…IRON, 2027년 하반기 글로벌 인도 개시 •샤오펑자동차은 웨이보를 통해 중국 상무부와 해관총서가 발표한 「일부 보행형 로봇 관련 품목에 대한 수출통제..."
     },
     {
       "id": "bornlupin/21382",
@@ -2184,13 +2243,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": "•백악관이 NVIDIA 문제와 관련해 지시를 내린 후, 미국 상무장관 하워드 러트닉이 입장을 바꿔 의회에 출석해 증언할 예정",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "•백악관이 NVIDIA 문제와 관련해 지시를 내린 후, 미국 상무장관 하워드 러트닉이 입장을 바꿔 의회에 출석해 증언할 예정"
     },
     {
       "id": "insidertracking/70727",
@@ -2291,7 +2350,7 @@
       "datetime": "2026-12-02T00:58:53.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -2301,8 +2360,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>모든 것에 영향…골드만삭스 주말 전화회의 “최근 6주간 ‘토큰 지출’ 증가세 정체”, AI 설비투자 우려 촉발 •골드만삭스는 최근 6주간 AI 토큰 지출 증가율이 월간 약 10% 수준에서 정체됐다고...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>모든 것에 영향…골드만삭스 주말 전화회의 “최근 6주간 ‘토큰 지출’ 증가세 정체”, AI 설비투자 우려 촉발 •골드만삭스는 최근 6주간 AI 토큰 지출 증가율이 월간 약 10% 수준에서 정체됐다고..."
     },
     {
       "id": "HANAchina/73178",
@@ -2363,12 +2422,9 @@
       "datetime": "2026-12-01T23:51:01.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "semi",
-        "optical",
-        "power",
-        "earnings"
+        "earnings",
+        "semi"
       ],
-      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -2377,11 +2433,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로...",
+      "lead": 2,
       "tickers": [
         "MRVL",
         "LITE"
-      ],
-      "summary": "마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로..."
+      ]
     },
     {
       "id": "bornlupin/21378",
@@ -6996,20 +7053,6 @@
       ]
     },
     {
-      "id": "HANAchina/72903",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72903",
-      "datetime": "2026-11-27T12:35:08.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "market-note"
-      ],
-      "score": 82,
-      "hasText": true,
-      "summary": "**12월 경제공작회의 기대 ••••••••••••••••••••••••••••••• >>중국 인민은행: 필요한 재정적자·부채 총규모 유지, 재정지출 범위 확대해 필요한 지출 강도 확보 •인민은행이 발표한...",
-      "tickers": []
-    },
-    {
       "id": "insidertracking/70361",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70361",
@@ -7028,26 +7071,6 @@
       ]
     },
     {
-      "id": "HANAchina/72901",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72901",
-      "datetime": "2026-11-27T12:23:46.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>구글, 10세대 TPU 칩에 512GB 커스텀 HBM5 메모리 탑재 계획 •보도에 따르면, 구글은 10세대 TPU 칩에 512GB의 커스텀 HBM5 메모리를 탑재할 계획인 것으로 알려짐. 현재 TPU...",
-      "lead": 1,
-      "tickers": [
-        "GOOG"
-      ],
-      "relatedTickers": [
-        "AVGO"
-      ]
-    },
-    {
       "id": "insidertracking/70359",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70359",
@@ -7059,22 +7082,6 @@
       "score": 51,
       "hasText": true,
       "summary": "엔비디아 상승분 거의 반납",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70357",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70357",
-      "datetime": "2026-11-27T11:57:11.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "엔비디아(Nvidia)의 블랙웰(Blackwell) AI 칩이 중국의 메가스피드(Megaspeed)와 관련된 한 장소에서 발견되었다는 보고.",
       "tickers": [
         "NVDA"
       ]
