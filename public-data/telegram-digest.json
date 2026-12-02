@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-02T00:52:08.887Z",
-  "attemptedAt": "2026-12-02T00:52:08.887Z",
-  "lastSuccessfulAt": "2026-12-02T00:52:08.887Z",
+  "generatedAt": "2026-12-02T01:22:12.586Z",
+  "attemptedAt": "2026-12-02T01:22:12.586Z",
+  "lastSuccessfulAt": "2026-12-02T01:22:12.586Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-18T00:52:04.988Z",
-  "until": "2026-12-02T00:52:04.988Z",
+  "since": "2026-11-18T01:22:07.627Z",
+  "until": "2026-12-02T01:22:07.627Z",
   "current24hWindow": {
     "start": "2026-11-30T23:00:00.000Z",
     "end": "2026-12-01T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1062,
-      "freshCount": 18,
-      "eligibleTextCount": 1017,
+      "count": 1060,
+      "freshCount": 37,
+      "eligibleTextCount": 1016,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70718
+      "lastPostId": 70721
     },
     {
       "channel": "bornlupin",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 770,
-      "freshCount": 38,
-      "eligibleTextCount": 768,
+      "count": 767,
+      "freshCount": 37,
+      "eligibleTextCount": 765,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73179
+      "lastPostId": 73184
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,21 +137,21 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2025,
-  "retainedItemCount": 410,
+  "count": 2020,
+  "retainedItemCount": 417,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2025,
-    "eligibleTextCount": 1978,
-    "mediaOnlyCount": 47,
-    "mediaAttachedCount": 789,
-    "photoPostCount": 686,
+    "observedCount": 2020,
+    "eligibleTextCount": 1974,
+    "mediaOnlyCount": 46,
+    "mediaAttachedCount": 788,
+    "photoPostCount": 685,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 330,
+    "highSignalCount": 331,
     "broadSignalCount": 811,
     "selectedRawCount": 366,
     "selectedEligibleCount": 366,
@@ -160,30 +160,31 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 742,
-    "earnings": 219,
-    "semi": 589,
+    "market-note": 738,
+    "flows": 79,
+    "macro": 324,
+    "semi": 588,
+    "ai-policy": 131,
+    "earnings": 220,
     "power": 187,
-    "macro": 322,
     "japan": 48,
     "geo": 224,
     "optical": 24,
     "credit": 83,
-    "healthcare": 66,
-    "ai-policy": 131,
+    "healthcare": 65,
     "kr-market": 108,
-    "flows": 78,
-    "equity": 110,
-    "media-only": 47,
+    "equity": 109,
+    "media-only": 46,
     "insider": 10,
     "crypto": 2
   },
   "tickerCounts": {
-    "NVDA": 346,
+    "AAPL": 5,
+    "NVDA": 347,
     "MRVL": 9,
     "LITE": 5,
     "MU": 34,
-    "MSFT": 21,
+    "MSFT": 20,
     "TSLA": 33,
     "OKTA": 5,
     "CRDO": 1,
@@ -191,9 +192,9 @@
     "AMZN": 34,
     "GOOG": 37,
     "BLK": 1,
-    "TSM": 52,
+    "TSM": 51,
     "005930.KS": 30,
-    "AMD": 39,
+    "AMD": 38,
     "SNDK": 3,
     "WDC": 1,
     "STX": 2,
@@ -202,7 +203,6 @@
     "BABA": 6,
     "JD": 1,
     "BE": 17,
-    "AAPL": 4,
     "RBRK": 2,
     "6981.T": 1,
     "COHR": 6,
@@ -280,29 +280,29 @@
     "WWD": 1
   },
   "themes": [
-    "Market Notes (742 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
-    "Semiconductors/Memory (589 posts in 14-day research window): 엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두...",
-    "Macro/Rates (322 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
+    "Market Notes (738 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:...",
+    "Semiconductors/Memory (588 posts in 14-day research window): 엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두...",
+    "Macro/Rates (324 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
     "Geopolitics (224 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
-    "Earnings/Corporate (219 posts in 14-day research window): MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비...",
+    "Earnings/Corporate (220 posts in 14-day research window): Marvell Technology 2027 회계연도 3분기 실적 요약 실적 • 매출 $31.6억, YoY +52%, 예상 $31.6억 부합 • 조정 EPS $1.11, YoY +46%, 예상 $1.09 상회 • 조정 매출총이익률 58.4%, YoY -130bps, 예상 57.7% 상회 • 조정 영업이익...",
     "AI Power/Grid (187 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "AI Policy/Export Controls (131 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
-    "Equity/Analyst (110 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
+    "Equity/Analyst (109 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 346,
+      "count": 347,
       "text": "엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두..."
     },
     {
       "key": "TSM",
-      "count": 52,
+      "count": 51,
       "text": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
       "key": "AMD",
-      "count": 39,
+      "count": 38,
       "text": "베센트 미 재무장관, CBS 인터뷰 1. 엔비디아(NVDA)와 AI 산업 전망 - 엔비디아는 미국의 위대한 기업 중 하나이며, 현재 CFO가 경영을 맡고 있다고 언급. - 엔비디아는 여전히 막대한 수익을..."
     },
     {
@@ -323,7 +323,7 @@
     {
       "key": "AMZN",
       "count": 34,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
+      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥: 24,800.05 (+1.31%) 러셀 2000: 2,771.37 (+0.73%) VIX: 19.26..."
     },
     {
       "key": "TSLA",
@@ -337,7 +337,7 @@
     },
     {
       "key": "MSFT",
-      "count": 21,
+      "count": 20,
       "text": "GF Securities - 서버 CPU 시장 전망 1. 메타·마이크로소프트의 서버 CPU 주문 축소 우려는 과장 최근 제기된 메타(META)와 마이크로소프트(MSFT)의 서버 CPU 주문 감축설은 과장된..."
     },
     {
@@ -358,7 +358,7 @@
       "topics": [
         "macro"
       ],
-      "count": 322,
+      "count": 324,
       "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
     },
     {
@@ -377,7 +377,7 @@
         "credit"
       ],
       "count": 83,
-      "focus": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물 CDS 스프레드는 여전히 1,300bp에 달해 신용시장이 평가하는 디폴트 위험이 여전히 높은 수준임을..."
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시. P7 Vera Rubin UltraServer는 기존 GB300 대비 2.3배, P7 Rubin 인스턴스는..."
     },
     {
       "id": "semi",
@@ -385,7 +385,7 @@
       "topics": [
         "semi"
       ],
-      "count": 589,
+      "count": 588,
       "focus": "엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두..."
     },
     {
@@ -430,7 +430,7 @@
       "topics": [
         "equity"
       ],
-      "count": 110,
+      "count": 109,
       "focus": "기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
     },
     {
@@ -448,8 +448,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 219,
-      "focus": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비..."
+      "count": 220,
+      "focus": "Marvell Technology 2027 회계연도 3분기 실적 요약 실적 • 매출 $31.6억, YoY +52%, 예상 $31.6억 부합 • 조정 EPS $1.11, YoY +46%, 예상 $1.09 상회 • 조정 매출총이익률 58.4%, YoY -130bps, 예상 57.7% 상회 • 조정 영업이익..."
     },
     {
       "id": "healthcare",
@@ -457,7 +457,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 66,
+      "count": 65,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · CorVel · Edgewise Therapeutics · Glaukos · Guardian Pharmacy Services · Kiniksa..."
     },
     {
@@ -475,7 +475,7 @@
       "topics": [
         "flows"
       ],
-      "count": 78,
+      "count": 79,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/11/01 ~ 2026/11/27 1위: DIREXION DAILY SEMICONDUCTORS BULL 3X SHS ETF (35.92%) 2위:..."
     },
     {
@@ -493,8 +493,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 742,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
+      "count": 738,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 01일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,822.66 (+0.09%) S&P 500: 7,344.45 (+0.64%) 나스닥:..."
     }
   ],
   "pageMap": {
@@ -793,12 +793,13 @@
       "datetime": "2026-12-01T21:07:07.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
+        "credit",
+        "geo",
         "semi",
-        "power"
+        "optical"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시....",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -812,7 +813,8 @@
         "ORCL",
         "PLTR",
         "SMCI"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시...."
     },
     {
       "id": "insidertracking/70690",
@@ -821,7 +823,10 @@
       "datetime": "2026-12-01T21:05:40.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "credit",
+        "macro",
+        "geo",
+        "semi"
       ],
       "score": 100,
       "hasText": true,
@@ -831,11 +836,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     },
     {
       "id": "insidertracking/70669",
@@ -1715,6 +1720,45 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/70719",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70719",
+      "datetime": "2026-12-02T01:05:31.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "semi",
+        "ai-policy",
+        "earnings"
+      ],
+      "score": 78,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "젠슨 황 성명 > 매스트 위원장님, 믹스 민주당 간사님, 물레나르 위원장님, 칸나 민주당 간사님, 그리고 의회 관계자 여러분, 오늘 이 자리에 출석할 기회를 주셔서 감사합니다. 제 이름은 젠슨 황이며,..."
+    },
+    {
+      "id": "HANAchina/73180",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73180",
+      "datetime": "2026-12-02T00:58:53.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>모든 것에 영향…골드만삭스 주말 전화회의 “최근 6주간 ‘토큰 지출’ 증가세 정체”, AI 설비투자 우려 촉발 •골드만삭스는 최근 6주간 AI 토큰 지출 증가율이 월간 약 10% 수준에서 정체됐다고..."
+    },
+    {
       "id": "HANAchina/73178",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73178",
@@ -1751,7 +1795,7 @@
         "documents": []
       },
       "tickers": [],
-      "summary": ">>미국 증시, ‘2018년 시나리오’ 재현될까? •골드만삭스 거래 책임자 리치 프리보로츠키는 앞서 현재 시장이 2018년 말과 놀라울 정도로 유사하다고 평가했음. 당시 연준은 2018년 연속 금리 인상을..."
+      "summary": ">>미국 증시, ‘2018년 시나리오’ 재현될까? (중국언론) •골드만삭스 거래 책임자 리치 프리보로츠키는 앞서 현재 시장이 2018년 말과 놀라울 정도로 유사하다고 평가했음. 당시 연준은 2018년 연속..."
     },
     {
       "id": "HANAchina/73174",
@@ -1999,6 +2043,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2007,10 +2052,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익...",
       "tickers": [
         "OKTA"
-      ]
+      ],
+      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익..."
     },
     {
       "id": "insidertracking/70696",
@@ -2021,6 +2066,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2029,10 +2075,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,...",
       "tickers": [
         "CRDO"
-      ]
+      ],
+      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,..."
     },
     {
       "id": "insidertracking/70695",
@@ -2041,8 +2087,10 @@
       "datetime": "2026-12-01T21:11:21.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "earnings"
+        "earnings",
+        "semi"
       ],
+      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -2051,10 +2099,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비...",
       "tickers": [
         "MDB"
-      ]
+      ],
+      "summary": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비..."
     },
     {
       "id": "insidertracking/70694",
@@ -2063,11 +2111,11 @@
       "datetime": "2026-12-01T21:10:03.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "power",
+        "healthcare"
       ],
       "score": 68,
       "hasText": true,
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Azenta · Bio-Techne · City Therapeutics · Glaukos · Kodiak Sciences · LakeShore...",
       "tickers": [],
       "listTickers": [
         "DIS",
@@ -2078,7 +2126,8 @@
         "SNY",
         "ROIV",
         "SN"
-      ]
+      ],
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Azenta · Bio-Techne · City Therapeutics · Glaukos · Kodiak Sciences · LakeShore..."
     },
     {
       "id": "insidertracking/70693",
@@ -2097,10 +2146,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도는 여전히 엔비디아와 앤트로픽에 집중",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 레딧 관심도는 여전히 엔비디아와 앤트로픽에 집중"
     },
     {
       "id": "insidertracking/70692",
@@ -2109,9 +2158,12 @@
       "datetime": "2026-12-01T21:08:06.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
+        "earnings",
         "semi",
-        "earnings"
+        "optical",
+        "power"
       ],
+      "lead": 2,
       "score": 93,
       "hasText": true,
       "media": {
@@ -2120,11 +2172,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Marvell Technology 2027 회계연도 3분기 실적 요약 실적 • 매출 $31.6억, YoY +52%, 예상 $31.6억 부합 • 조정 EPS $1.11, YoY +46%, 예상 $1.09 상회...",
       "tickers": [
         "MRVL",
         "LITE"
-      ]
+      ],
+      "summary": "Marvell Technology 2027 회계연도 3분기 실적 요약 실적 • 매출 $31.6억, YoY +52%, 예상 $31.6억 부합 • 조정 EPS $1.11, YoY +46%, 예상 $1.09 상회..."
     },
     {
       "id": "insidertracking/70691",
@@ -2133,12 +2185,13 @@
       "datetime": "2026-12-01T21:07:07.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
+        "credit",
+        "geo",
         "semi",
-        "power"
+        "optical"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시....",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2152,7 +2205,8 @@
         "ORCL",
         "PLTR",
         "SMCI"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시...."
     },
     {
       "id": "insidertracking/70690",
@@ -2161,7 +2215,10 @@
       "datetime": "2026-12-01T21:05:40.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "credit",
+        "macro",
+        "geo",
+        "semi"
       ],
       "score": 100,
       "hasText": true,
@@ -2171,11 +2228,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     },
     {
       "id": "insidertracking/70687",
@@ -2184,7 +2241,7 @@
       "datetime": "2026-12-01T21:01:36.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -2194,8 +2251,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "2026년 12월 2일 미장 마감 S&P 500 - 7,414.63 +0.95% 다우 30 - 50,976.26 +0.30% 나스닥 - 24,800.05 +1.31% 러셀 2000 - 2,771.37...",
-      "tickers": []
+      "tickers": [],
+      "summary": "2026년 12월 2일 미장 마감 S&P 500 - 7,414.63 +0.95% 다우 30 - 50,976.26 +0.30% 나스닥 - 24,800.05 +1.31% 러셀 2000 - 2,771.37..."
     },
     {
       "id": "insidertracking/70674",
@@ -6946,24 +7003,6 @@
       ]
     },
     {
-      "id": "HANAchina/72867",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72867",
-      "datetime": "2026-11-27T01:15:36.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "macro",
-        "earnings"
-      ],
-      "score": 78,
-      "hasText": true,
-      "summary": ">>Deutsche Bank, 2027년 세 차례 금리 인상과 S&P500 9,000pt 전망…배경에는 같은 동력 •Deutsche Bank는 AI 자본지출이 기업 실적을 뒷받침하면서 S&P500지수가...",
-      "lead": 2,
-      "tickers": [
-        "DB"
-      ]
-    },
-    {
       "id": "insidertracking/70310",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70310",
@@ -7179,23 +7218,6 @@
       "score": 83,
       "hasText": true,
       "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 11월 27일 트럼프·러시아·우크라이나 · 트럼프와 NATO 뤼터 사무총장, 러시아·우크라이나 전쟁과 이란 분쟁 논의 · 트럼프, 러시아·우크라이나 전쟁을...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70289",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70289",
-      "datetime": "2026-11-26T21:35:29.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "geo"
-      ],
-      "score": 83,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 27일 🇺🇸 아메리카 • 트럼프 미국 대통령은 NATO 뤼터 사무총장과 러시아·우크라이나 전쟁 및 이란 분쟁에 대해 논의. 러시아와 우크라이나가 전쟁을 확대하는...",
-      "lead": 1,
       "tickers": [
         "NVDA"
       ]
@@ -8573,6 +8595,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8581,10 +8604,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익...",
       "tickers": [
         "OKTA"
-      ]
+      ],
+      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익..."
     },
     {
       "id": "insidertracking/70696",
@@ -8595,6 +8618,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8603,10 +8627,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,...",
       "tickers": [
         "CRDO"
-      ]
+      ],
+      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,..."
     },
     {
       "id": "insidertracking/70695",
@@ -8615,8 +8639,10 @@
       "datetime": "2026-12-01T21:11:21.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "earnings"
+        "earnings",
+        "semi"
       ],
+      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -8625,10 +8651,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비...",
       "tickers": [
         "MDB"
-      ]
+      ],
+      "summary": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비..."
     },
     {
       "id": "insidertracking/70694",
@@ -8637,11 +8663,11 @@
       "datetime": "2026-12-01T21:10:03.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "power",
+        "healthcare"
       ],
       "score": 68,
       "hasText": true,
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Azenta · Bio-Techne · City Therapeutics · Glaukos · Kodiak Sciences · LakeShore...",
       "tickers": [],
       "listTickers": [
         "DIS",
@@ -8652,7 +8678,8 @@
         "SNY",
         "ROIV",
         "SN"
-      ]
+      ],
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Azenta · Bio-Techne · City Therapeutics · Glaukos · Kodiak Sciences · LakeShore..."
     },
     {
       "id": "insidertracking/70693",
@@ -8671,10 +8698,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도는 여전히 엔비디아와 앤트로픽에 집중",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 레딧 관심도는 여전히 엔비디아와 앤트로픽에 집중"
     },
     {
       "id": "insidertracking/70692",
@@ -8683,9 +8710,12 @@
       "datetime": "2026-12-01T21:08:06.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
+        "earnings",
         "semi",
-        "earnings"
+        "optical",
+        "power"
       ],
+      "lead": 2,
       "score": 93,
       "hasText": true,
       "media": {
@@ -8694,11 +8724,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Marvell Technology 2027 회계연도 3분기 실적 요약 실적 • 매출 $31.6억, YoY +52%, 예상 $31.6억 부합 • 조정 EPS $1.11, YoY +46%, 예상 $1.09 상회...",
       "tickers": [
         "MRVL",
         "LITE"
-      ]
+      ],
+      "summary": "Marvell Technology 2027 회계연도 3분기 실적 요약 실적 • 매출 $31.6억, YoY +52%, 예상 $31.6억 부합 • 조정 EPS $1.11, YoY +46%, 예상 $1.09 상회..."
     },
     {
       "id": "insidertracking/70691",
@@ -8707,12 +8737,13 @@
       "datetime": "2026-12-01T21:07:07.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
+        "credit",
+        "geo",
         "semi",
-        "power"
+        "optical"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시....",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8726,7 +8757,8 @@
         "ORCL",
         "PLTR",
         "SMCI"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) · 아마존 (AMZN) — AWS에서 Vera Rubin 기반 컴퓨팅 인스턴스의 정식 서비스를 개시...."
     },
     {
       "id": "insidertracking/70690",
@@ -8735,7 +8767,10 @@
       "datetime": "2026-12-01T21:05:40.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "credit",
+        "macro",
+        "geo",
+        "semi"
       ],
       "score": 100,
       "hasText": true,
@@ -8745,11 +8780,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     },
     {
       "id": "insidertracking/70687",
@@ -8758,7 +8793,7 @@
       "datetime": "2026-12-01T21:01:36.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -8768,8 +8803,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "2026년 12월 2일 미장 마감 S&P 500 - 7,414.63 +0.95% 다우 30 - 50,976.26 +0.30% 나스닥 - 24,800.05 +1.31% 러셀 2000 - 2,771.37...",
-      "tickers": []
+      "tickers": [],
+      "summary": "2026년 12월 2일 미장 마감 S&P 500 - 7,414.63 +0.95% 다우 30 - 50,976.26 +0.30% 나스닥 - 24,800.05 +1.31% 러셀 2000 - 2,771.37..."
     },
     {
       "id": "insidertracking/70674",
