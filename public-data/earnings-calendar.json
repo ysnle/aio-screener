@@ -7,7 +7,7 @@
  "allowedUse": "reference-only",
  "weekStart": "2026-11-30",
  "weekEnd": "2026-12-07",
- "generatedAt": "2026-12-01T22:27:33.910Z",
+ "generatedAt": "2026-12-02T03:41:55.510Z",
  "largeCapCoverage": {
   "basis": "S&P 500 top 30 by index weight + universe ADR listings",
   "watchCount": 36,
@@ -18,7 +18,6 @@
    "MU",
    "JNJ",
    "COST",
-   "BAC",
    "TSM",
    "ARM",
    "ASML",
@@ -35,16 +34,16 @@
     "accession": "0000320193-26-000024"
    },
    {
-    "symbol": "MSFT",
-    "date": "2026-10-28",
-    "source": "SEC EDGAR 8-K Item 2.02",
-    "accession": "0001193125-26-436122"
-   },
-   {
     "symbol": "NVDA",
     "date": "2026-11-17",
     "source": "SEC EDGAR 8-K Item 2.02",
     "accession": "0001045810-26-000088"
+   },
+   {
+    "symbol": "MSFT",
+    "date": "2026-10-28",
+    "source": "SEC EDGAR 8-K Item 2.02",
+    "accession": "0001193125-26-436122"
    },
    {
     "symbol": "AMZN",
@@ -171,6 +170,12 @@
     "date": "2026-10-20",
     "source": "SEC EDGAR 8-K Item 2.02",
     "accession": "0000040545-26-000063"
+   },
+   {
+    "symbol": "PANW",
+    "date": "2026-11-18",
+    "source": "SEC EDGAR 8-K Item 2.02",
+    "accession": "0001327567-26-000030"
    }
   ],
   "unconfirmedReasons": {
@@ -179,7 +184,6 @@
    "MU": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
    "JNJ": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
    "COST": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
-   "BAC": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
    "TSM": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
    "ARM": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
    "ASML": "not in the provider window and no results 8-K in the last 45 days: the date is not announced yet or the provider missed it",
@@ -193,7 +197,7 @@
   }
  },
  "upcomingWindow": {
-  "from": "2026-12-01",
+  "from": "2026-12-02",
   "to": "2027-01-08",
   "weeks": 6,
   "scope": "screener universe (US listings)",
@@ -202,12 +206,6 @@
  "upcomingGaps": [],
  "earningsDayGaps": [],
  "upcoming": {
-  "CPRT": "2026-12-01|bmo",
-  "GTLB": "2026-12-01|amc",
-  "MDB": "2026-12-01|amc",
-  "MRVL": "2026-12-01|amc",
-  "NTAP": "2026-12-01|amc",
-  "OKTA": "2026-12-01|amc",
   "AI": "2026-12-02|amc",
   "COO": "2026-12-02|amc",
   "CRDO": "2026-12-02|amc",
@@ -217,16 +215,16 @@
   "DG": "2026-12-03|bmo",
   "HRL": "2026-12-03|bmo",
   "KR": "2026-12-03|bmo",
-  "PATH": "2026-12-03|dmh",
+  "PATH": "2026-12-03|amc",
   "S": "2026-12-03|amc",
   "SNOW": "2026-12-03|amc",
   "ULTA": "2026-12-03|amc",
   "VEEV": "2026-12-03|amc",
   "GME": "2026-12-07|",
   "TOL": "2026-12-07|amc",
-  "AVAV": "2026-12-08|",
-  "AZO": "2026-12-08|",
-  "CASY": "2026-12-08|",
+  "AVAV": "2026-12-08|amc",
+  "AZO": "2026-12-08|bmo",
+  "CASY": "2026-12-08|amc",
   "SNPS": "2026-12-08|amc",
   "ADBE": "2026-12-09|amc",
   "AVGO": "2026-12-09|amc",
@@ -317,7 +315,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "BZYR",
@@ -401,7 +399,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "EESE",
@@ -593,7 +591,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-21T00:36:10.880Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SWVL",
@@ -641,7 +639,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "WELX",
@@ -722,8 +720,8 @@
    "epsEstimate": 0.0824,
    "revenueEstimate": 222510623,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.1,
+   "revenueActual": 219260000,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -749,7 +747,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "AXXA",
@@ -806,8 +804,8 @@
    "epsEstimate": 0.3929,
    "revenueEstimate": 332346186,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.44,
+   "revenueActual": 333050000,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -821,7 +819,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "BSPK",
@@ -914,8 +912,8 @@
    "epsEstimate": 0.2244,
    "revenueEstimate": 65101092,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": -0.02,
+   "revenueActual": 62910000,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1001,7 +999,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DRCT",
@@ -1013,7 +1011,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DREM",
@@ -1037,7 +1035,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DVLT",
@@ -1049,7 +1047,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "FEDU",
@@ -1166,8 +1164,8 @@
    "epsEstimate": 0.2036,
    "revenueEstimate": 288000702,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.24,
+   "revenueActual": 293610000,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1214,8 +1212,8 @@
    "epsEstimate": 1.1658,
    "revenueEstimate": 350815106,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 1.28,
+   "revenueActual": 350160000,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1325,7 +1323,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "LSMG",
@@ -1349,7 +1347,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "MDB",
@@ -1358,8 +1356,8 @@
    "epsEstimate": 1.6273,
    "revenueEstimate": 770134433,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 1.68,
+   "revenueActual": 781700000,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1394,8 +1392,8 @@
    "epsEstimate": 1.1133,
    "revenueEstimate": 3220033175,
    "indexWeight": 0.2,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 1.11,
+   "revenueActual": 3155200000,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1430,8 +1428,8 @@
    "epsEstimate": 0.3383,
    "revenueEstimate": 165823654,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.27,
+   "revenueActual": 163550000,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1481,7 +1479,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "NTAP",
@@ -1490,8 +1488,8 @@
    "epsEstimate": 2.6603,
    "revenueEstimate": 2150060835,
    "indexWeight": 0.05,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 2.84,
+   "revenueActual": 2300000000,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1501,9 +1499,9 @@
    "hour": "amc",
    "epsEstimate": 0.9528,
    "revenueEstimate": 832257300,
-   "indexWeight": 0.05,
-   "epsActual": null,
-   "revenueActual": null,
+   "indexWeight": 0.06,
+   "epsActual": 1.04,
+   "revenueActual": 834000000,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1514,8 +1512,8 @@
    "epsEstimate": 0.3503,
    "revenueEstimate": 85699522,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.36,
+   "revenueActual": 86120000,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
    "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
   },
@@ -1589,7 +1587,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "PXHI",
@@ -1877,7 +1875,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "ZIVO",
@@ -1889,7 +1887,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "ZVSA",
@@ -1913,7 +1911,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "AI",
@@ -1925,7 +1923,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "AOUT",
@@ -1937,7 +1935,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "BLBD",
@@ -1949,7 +1947,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CBRL",
@@ -1961,7 +1959,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "COO",
@@ -1973,7 +1971,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CRDO",
@@ -1985,7 +1983,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CRM",
@@ -1993,11 +1991,11 @@
    "hour": "amc",
    "epsEstimate": 3.4723,
    "revenueEstimate": 11579922195,
-   "indexWeight": 0.26,
+   "indexWeight": 0.25,
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CRMT",
@@ -2009,7 +2007,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CXM",
@@ -2021,7 +2019,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DCI",
@@ -2033,7 +2031,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "FIVE",
@@ -2045,7 +2043,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "HUCK",
@@ -2057,7 +2055,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "KEN",
@@ -2093,7 +2091,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "PHR",
@@ -2105,7 +2103,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "REX",
@@ -2117,7 +2115,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SBSAA",
@@ -2141,7 +2139,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SPWH",
@@ -2153,7 +2151,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SY",
@@ -2165,7 +2163,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "TLYS",
@@ -2177,7 +2175,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "VFS",
@@ -2189,7 +2187,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "WDH",
@@ -2225,7 +2223,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "AGX",
@@ -2237,7 +2235,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "BF.B",
@@ -2249,7 +2247,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "BWTL",
@@ -2273,7 +2271,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CSIQ",
@@ -2285,7 +2283,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "CURV",
@@ -2297,7 +2295,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DG",
@@ -2309,7 +2307,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DOCU",
@@ -2321,19 +2319,19 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DSC",
    "date": "2026-12-03",
-   "hour": null,
+   "hour": "bmo",
    "epsEstimate": -0.0404,
    "revenueEstimate": 28588827,
    "indexWeight": null,
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "DXLG",
@@ -2345,7 +2343,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "FIZZ",
@@ -2357,7 +2355,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "GCO",
@@ -2369,7 +2367,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "GWRE",
@@ -2381,7 +2379,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "HOV",
@@ -2393,7 +2391,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "HQL",
@@ -2417,7 +2415,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "IDT",
@@ -2429,7 +2427,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "IOT",
@@ -2441,7 +2439,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "JANL",
@@ -2465,7 +2463,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "LE",
@@ -2477,12 +2475,12 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "LX",
    "date": "2026-12-03",
-   "hour": null,
+   "hour": "amc",
    "epsEstimate": null,
    "revenueEstimate": null,
    "indexWeight": null,
@@ -2501,7 +2499,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "MEI",
@@ -2513,7 +2511,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "MNY",
@@ -2525,7 +2523,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "MPU",
@@ -2542,14 +2540,14 @@
   {
    "symbol": "PATH",
    "date": "2026-12-03",
-   "hour": "dmh",
+   "hour": "amc",
    "epsEstimate": 0.1954,
    "revenueEstimate": 451950780,
    "indexWeight": null,
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "PAVS",
@@ -2573,7 +2571,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "PNBI",
@@ -2597,7 +2595,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "S",
@@ -2609,7 +2607,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SAIC",
@@ -2621,7 +2619,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SNOW",
@@ -2633,7 +2631,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "SWBI",
@@ -2645,7 +2643,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "TORO",
@@ -2669,7 +2667,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "ULTA",
@@ -2681,7 +2679,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "VEEV",
@@ -2693,7 +2691,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "VSXY",
@@ -2705,7 +2703,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "WLTH",
@@ -2717,7 +2715,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "WYTC",
@@ -2741,7 +2739,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "BGI",
@@ -2813,12 +2811,12 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "JFIN",
    "date": "2026-12-04",
-   "hour": null,
+   "hour": "bmo",
    "epsEstimate": null,
    "revenueEstimate": null,
    "indexWeight": null,
@@ -2837,7 +2835,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "MCCK",
@@ -2897,7 +2895,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "RHCO",
@@ -2981,7 +2979,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "ARQQ",
@@ -3029,7 +3027,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "COE",
@@ -3077,7 +3075,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "ECF",
@@ -3101,7 +3099,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "GENC",
@@ -3113,7 +3111,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "GME",
@@ -3125,7 +3123,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "GWLL",
@@ -3161,7 +3159,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "NMEX",
@@ -3197,7 +3195,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "PPYA",
@@ -3221,7 +3219,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-01T22:27:38.700Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "VIRC",
@@ -3233,7 +3231,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "VNCE",
@@ -3245,7 +3243,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   },
   {
    "symbol": "YQ",
@@ -3257,7 +3255,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-11-28T03:36:06.489Z",
-   "estimateLastSeenAt": "2026-12-01T22:27:38.700Z"
+   "estimateLastSeenAt": "2026-12-02T03:41:59.998Z"
   }
  ],
  "ipos": [],
