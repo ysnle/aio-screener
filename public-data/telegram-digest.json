@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-02T06:52:19.748Z",
-  "attemptedAt": "2026-12-02T06:52:19.748Z",
-  "lastSuccessfulAt": "2026-12-02T06:52:19.748Z",
+  "generatedAt": "2026-12-02T07:22:03.820Z",
+  "attemptedAt": "2026-12-02T07:22:03.820Z",
+  "lastSuccessfulAt": "2026-12-02T07:22:03.820Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-18T06:52:14.767Z",
-  "until": "2026-12-02T06:52:14.767Z",
+  "since": "2026-11-18T07:21:57.605Z",
+  "until": "2026-12-02T07:21:57.605Z",
   "current24hWindow": {
     "start": "2026-11-30T23:00:00.000Z",
     "end": "2026-12-01T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1047,
-      "freshCount": 19,
-      "eligibleTextCount": 1004,
+      "count": 1053,
+      "freshCount": 36,
+      "eligibleTextCount": 1010,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70744
+      "lastPostId": 70751
     },
     {
       "channel": "bornlupin",
@@ -117,7 +117,7 @@
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73203
+      "lastPostId": 73207
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2021,
-  "retainedItemCount": 407,
+  "count": 2027,
+  "retainedItemCount": 422,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2021,
-    "eligibleTextCount": 1976,
+    "observedCount": 2027,
+    "eligibleTextCount": 1982,
     "mediaOnlyCount": 45,
-    "mediaAttachedCount": 778,
-    "photoPostCount": 680,
+    "mediaAttachedCount": 780,
+    "photoPostCount": 682,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 328,
-    "broadSignalCount": 817,
+    "highSignalCount": 327,
+    "broadSignalCount": 821,
     "selectedRawCount": 366,
     "selectedEligibleCount": 366,
     "selectedRawCoveragePct": 18.5,
@@ -160,28 +160,28 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 733,
+    "semi": 594,
+    "market-note": 737,
+    "geo": 225,
+    "healthcare": 65,
     "japan": 51,
-    "semi": 592,
     "optical": 24,
     "power": 190,
-    "equity": 108,
-    "ai-policy": 134,
+    "equity": 107,
+    "ai-policy": 133,
     "macro": 323,
-    "geo": 224,
     "media-only": 45,
     "flows": 79,
     "earnings": 218,
-    "credit": 81,
-    "healthcare": 65,
+    "credit": 80,
     "kr-market": 107,
     "insider": 10,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 351,
+    "AMZN": 36,
     "017670.KS": 2,
-    "NVDA": 348,
-    "AMZN": 35,
     "005930.KS": 31,
     "TSLA": 34,
     "AAPL": 6,
@@ -193,7 +193,7 @@
     "OKTA": 5,
     "CRDO": 1,
     "MDB": 1,
-    "GOOG": 36,
+    "GOOG": 35,
     "BLK": 1,
     "TSM": 49,
     "AMD": 37,
@@ -278,19 +278,19 @@
     "WDAY": 1
   },
   "themes": [
-    "Market Notes (733 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
-    "Semiconductors/Memory (592 posts in 14-day research window): 엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두...",
+    "Market Notes (737 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
+    "Semiconductors/Memory (594 posts in 14-day research window): 엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두...",
     "Macro/Rates (323 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에...",
-    "Geopolitics (224 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
-    "Earnings/Corporate (218 posts in 14-day research window): 마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로...",
+    "Geopolitics (225 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
+    "Earnings/Corporate (218 posts in 14-day research window): MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비...",
     "AI Power/Grid (190 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "AI Policy/Export Controls (134 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
-    "Equity/Analyst (108 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
+    "AI Policy/Export Controls (133 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
+    "Equity/Analyst (107 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 348,
+      "count": 351,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에..."
     },
     {
@@ -304,19 +304,19 @@
       "text": "베센트 미 재무장관, CBS 인터뷰 1. 엔비디아(NVDA)와 AI 산업 전망 - 엔비디아는 미국의 위대한 기업 중 하나이며, 현재 CFO가 경영을 맡고 있다고 언급. - 엔비디아는 여전히 막대한 수익을..."
     },
     {
+      "key": "AMZN",
+      "count": 36,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에..."
+    },
+    {
       "key": "000660.KS",
       "count": 36,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가..."
     },
     {
       "key": "GOOG",
-      "count": 36,
-      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·..."
-    },
-    {
-      "key": "AMZN",
       "count": 35,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔 해서웨이를 인수한 이후 기업가치를 1조 2,000억 달러 이상으로 성장시켰으며, 생전 재산의 99%를 자선사업에..."
+      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·..."
     },
     {
       "key": "TSLA",
@@ -365,7 +365,7 @@
       "topics": [
         "geo"
       ],
-      "count": 224,
+      "count": 225,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·..."
     },
     {
@@ -374,8 +374,8 @@
       "topics": [
         "credit"
       ],
-      "count": 81,
-      "focus": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물 CDS 스프레드는 여전히 1,300bp에 달해 신용시장이 평가하는 디폴트 위험이 여전히 높은 수준임을..."
+      "count": 80,
+      "focus": "어플라이드 디지털(APLD), 신용등급이 우량한 최상위 하이퍼스케일러와 150MW 임대 계약 체결 어플라이드 디지털(Applied Digital)은 투자적격 신용등급을 보유한 최상위(Tier-1)..."
     },
     {
       "id": "semi",
@@ -383,7 +383,7 @@
       "topics": [
         "semi"
       ],
-      "count": 592,
+      "count": 594,
       "focus": "엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두..."
     },
     {
@@ -410,7 +410,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 134,
+      "count": 133,
       "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
     },
     {
@@ -428,7 +428,7 @@
       "topics": [
         "equity"
       ],
-      "count": 108,
+      "count": 107,
       "focus": "기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
     },
     {
@@ -447,7 +447,7 @@
         "earnings"
       ],
       "count": 218,
-      "focus": "마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로..."
+      "focus": "MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비..."
     },
     {
       "id": "healthcare",
@@ -491,7 +491,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 733,
+      "count": 737,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     }
   ],
@@ -1713,6 +1713,100 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73207",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73207",
+      "datetime": "2026-12-02T07:20:54.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi"
+      ],
+      "score": 56,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>DeepSeek, Ascend 950DT 추론 성능이 B200의 약 40% 수준이라고 공개 •12월 1일, DeepSeek는 Huawei Ascend를 지원하는 추론 프레임워크 DeepInfer를..."
+    },
+    {
+      "id": "insidertracking/70751",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70751",
+      "datetime": "2026-12-02T07:16:33.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "market-note"
+      ],
+      "score": 52,
+      "hasText": true,
+      "tickers": [
+        "AMZN"
+      ],
+      "summary": "아마존이 2030년 만기, 연이율 0.75%의 130억 달러 규모 전환사채 발행 조건을 확정. 전환가격은 주당 약 341달러로 화요일 종가인 262.48달러 대비 30%의 프리미엄이 적용되며, 매입자에게 최대..."
+    },
+    {
+      "id": "HANAchina/73205",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73205",
+      "datetime": "2026-12-02T07:15:40.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "•중국 중한 반도체 ETF(513310)의 거래대금이 4거래일 연속 400억위안(한화 8조원)을 상회 •최신 프리미엄율은 6%. 해당 ETF는 4거래일 연속 이례적으로 큰 거래량을 기록중"
+    },
+    {
+      "id": "insidertracking/70745",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70745",
+      "datetime": "2026-12-02T07:00:04.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "로 카나 미국 연방 하원의원은 CNN과의 인터뷰에서 젠슨 황 엔비디아 CEO가 밴스 부통령이 엔비디아 이사회에 직접 전화해 자신의 CEO직 복귀를 촉구했다고 의원들에게 밝혔다고 전함. 젠슨 황은 또한 트럼프..."
+    },
+    {
+      "id": "HANAchina/73204",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73204",
+      "datetime": "2026-12-02T06:54:59.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "healthcare"
+      ],
+      "lead": 1,
+      "score": 61,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>중국 국산 AI 컴퓨팅의 돌파구: 국산 컴퓨팅·메모리 지속적인 고도화? 연산 능력은 어떻게 돌파구를 맞이할 것인가? •11월 하순, 세 가지 소식이 나왔음. Huawei의 논문 4편이 ISSCC 2027..."
+    },
+    {
       "id": "HANAchina/73202",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73202",
@@ -2088,11 +2182,10 @@
       ],
       "score": 61,
       "hasText": true,
-      "summary": "닛케이아시아에 따르면 엔비디아가 미국의 수출통제 강화에 따른 추가 검증을 위해 기존 승인된 주문을 포함한 전 세계 모든 서버 출하를 중단하도록 공급업체에 지시. 고객들은 엔비디아의 출하 승인을 받기 전...",
-      "lead": 3,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "닛케이아시아에 따르면 엔비디아가 미국의 수출통제 강화에 따른 추가 검증을 위해 기존 승인된 주문을 포함한 전 세계 모든 서버 출하를 중단하도록 공급업체에 지시. 고객들은 엔비디아의 출하 승인을 받기 전..."
     },
     {
       "id": "insidertracking/70722",
@@ -2111,10 +2204,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "엔비디아 오버나잇",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아 오버나잇"
     },
     {
       "id": "insidertracking/70719",
@@ -2123,14 +2216,17 @@
       "datetime": "2026-12-02T01:05:31.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro",
+        "semi",
+        "ai-policy",
+        "earnings"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "젠슨 황 성명 > 매스트 위원장님, 믹스 민주당 간사님, 물레나르 위원장님, 칸나 민주당 간사님, 그리고 의회 관계자 여러분, 오늘 이 자리에 출석할 기회를 주셔서 감사합니다. 제 이름은 젠슨 황이며,...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "젠슨 황 성명 > 매스트 위원장님, 믹스 민주당 간사님, 물레나르 위원장님, 칸나 민주당 간사님, 그리고 의회 관계자 여러분, 오늘 이 자리에 출석할 기회를 주셔서 감사합니다. 제 이름은 젠슨 황이며,..."
     },
     {
       "id": "HANAchina/73180",
@@ -2213,9 +2309,12 @@
       "datetime": "2026-12-01T23:51:01.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "earnings",
-        "semi"
+        "semi",
+        "optical",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -2224,12 +2323,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로...",
-      "lead": 2,
       "tickers": [
         "MRVL",
         "LITE"
-      ]
+      ],
+      "summary": "마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로..."
     },
     {
       "id": "bornlupin/21378",
@@ -2346,13 +2444,12 @@
       "datetime": "2026-12-01T22:37:56.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "credit",
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물..."
+      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73166",
@@ -2362,15 +2459,14 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "semi",
-        "power",
         "equity"
       ],
       "score": 69,
       "hasText": true,
+      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음...."
+      ]
     },
     {
       "id": "HANAchina/73163",
@@ -6967,40 +7063,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/70350",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70350",
-      "datetime": "2026-11-27T10:15:10.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "엔비디아와 키옥시아가 한국산 반도체를 대체할 AI 서버용 메모리 개발을 위해 협력.",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70349",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70349",
-      "datetime": "2026-11-27T10:15:05.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": "월스트리트저널(WSJ)에 따르면 일론 머스크가 삼성전자로부터 테슬라에 필요한 메모리 반도체를 확보하는 데 어려움을 겪고 있는 것으로 전해짐. 캐피털그룹의 포트폴리오 매니저 칼 카와자는 지난 6월 콘퍼런스에서...",
-      "lead": 1,
-      "tickers": [
-        "TSLA",
-        "005930.KS"
-      ]
-    },
-    {
       "id": "HANAchina/72896",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/72896",
@@ -7014,61 +7076,6 @@
       "summary": ">>코드의 대이동: Anthropic은 어떻게 Agent로 소프트웨어 생산 프로세스를 개조했나 •Anthropic이 ‘AI가 AI를 만드는’ 혁명을 일으키고 있음. Claude가 코드의 80%를 담당하고, 단...",
       "lead": 1,
       "tickers": []
-    },
-    {
-      "id": "HANAchina/72893",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72893",
-      "datetime": "2026-11-27T08:01:41.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi",
-        "power"
-      ],
-      "score": 64,
-      "hasText": true,
-      "summary": ">>TrendForce : 수요 가시성 낮아지고 공급망 보수화, 2028년 DRAM 계약가격 하락 위험 확대 •TrendForce, 2026년 4분기 초부터 공급망은 미국 정책 환경 변화가 향후 데이터센터...",
-      "lead": 2,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/72892",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72892",
-      "datetime": "2026-11-27T07:58:21.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "market-note"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>이번 AI 대폭락, 왜 중국 자금이 가장 먼저 위험을 감지했고 이후 아시아, 마지막으로 월가와 실리콘밸리가 감지했나? •싱가포르 조사기관 Funda의 현장 조사에 따르면, 기업들의 2027년 AI 지출...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/72890",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72890",
-      "datetime": "2026-11-27T07:54:29.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "market-note"
-      ],
-      "score": 65,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "중화권 마감 시황 (26.11.27, 금) 🇨🇳 중국 본토 증시는 정오 무렵 발표된 국무원 상무회의의 파격적인 증시 부양 천명에 힘입어 폭발적인 대폭등장을 연출. 상하이종합지수는 3.73% 급등하며...",
-      "tickers": [
-        "TSM",
-        "2454.TW"
-      ]
     },
     {
       "id": "bornlupin/21317",
@@ -8458,13 +8465,12 @@
       "datetime": "2026-12-01T22:37:56.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "credit",
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물..."
+      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73166",
@@ -8474,15 +8480,14 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "semi",
-        "power",
         "equity"
       ],
       "score": 69,
       "hasText": true,
+      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음...."
+      ]
     },
     {
       "id": "HANAchina/73163",
