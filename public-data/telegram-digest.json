@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-02T03:52:29.033Z",
-  "attemptedAt": "2026-12-02T03:52:29.033Z",
-  "lastSuccessfulAt": "2026-12-02T03:52:29.033Z",
+  "generatedAt": "2026-12-02T04:22:10.660Z",
+  "attemptedAt": "2026-12-02T04:22:10.660Z",
+  "lastSuccessfulAt": "2026-12-02T04:22:10.660Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-18T03:52:23.511Z",
-  "until": "2026-12-02T03:52:23.511Z",
+  "since": "2026-11-18T04:22:05.631Z",
+  "until": "2026-12-02T04:22:05.631Z",
   "current24hWindow": {
     "start": "2026-11-30T23:00:00.000Z",
     "end": "2026-12-01T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1058,
-      "freshCount": 38,
-      "eligibleTextCount": 1016,
+      "count": 1060,
+      "freshCount": 37,
+      "eligibleTextCount": 1017,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70735
+      "lastPostId": 70739
     },
     {
       "channel": "bornlupin",
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 774,
-      "freshCount": 38,
-      "eligibleTextCount": 772,
+      "count": 772,
+      "freshCount": 18,
+      "eligibleTextCount": 770,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
@@ -138,20 +138,20 @@
     }
   ],
   "count": 2031,
-  "retainedItemCount": 423,
+  "retainedItemCount": 415,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
     "observedCount": 2031,
-    "eligibleTextCount": 1987,
-    "mediaOnlyCount": 44,
+    "eligibleTextCount": 1986,
+    "mediaOnlyCount": 45,
     "mediaAttachedCount": 784,
     "photoPostCount": 684,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 329,
+    "highSignalCount": 330,
     "broadSignalCount": 816,
     "selectedRawCount": 366,
     "selectedEligibleCount": 366,
@@ -160,16 +160,16 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "macro": 326,
+    "geo": 226,
     "semi": 593,
-    "market-note": 744,
-    "macro": 324,
-    "power": 188,
+    "power": 189,
+    "media-only": 45,
+    "market-note": 741,
     "ai-policy": 133,
     "japan": 50,
-    "media-only": 44,
     "flows": 79,
     "earnings": 218,
-    "geo": 224,
     "optical": 23,
     "credit": 82,
     "healthcare": 65,
@@ -179,8 +179,9 @@
     "crypto": 2
   },
   "tickerCounts": {
-    "005930.KS": 31,
     "NVDA": 349,
+    "AMZN": 34,
+    "005930.KS": 31,
     "TSLA": 34,
     "AAPL": 6,
     "MSFT": 21,
@@ -191,7 +192,6 @@
     "OKTA": 5,
     "CRDO": 1,
     "MDB": 1,
-    "AMZN": 33,
     "GOOG": 37,
     "BLK": 1,
     "TSM": 50,
@@ -280,12 +280,12 @@
     "WWD": 1
   },
   "themes": [
-    "Market Notes (744 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
+    "Market Notes (741 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
     "Semiconductors/Memory (593 posts in 14-day research window): 엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두...",
-    "Macro/Rates (324 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
-    "Geopolitics (224 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
+    "Macro/Rates (326 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) • 나스닥100: 27,323.60 (-0.73%) • 러셀2000: 2,763.00 (-0.11%) • VIX:...",
+    "Geopolitics (226 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
     "Earnings/Corporate (218 posts in 14-day research window): MongoDB 2027 회계연도 3분기 실적 요약 실적 • 매출 $7.82억, YoY +24%, 예상 $7.62억 대비 2.6% 상회 • 조정 EPS $1.68, YoY +27.3%, 예상 $1.61 대비...",
-    "AI Power/Grid (188 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Power/Grid (189 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "AI Policy/Export Controls (133 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
     "Equity/Analyst (108 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
   ],
@@ -293,7 +293,7 @@
     {
       "key": "NVDA",
       "count": 349,
-      "text": "엔비디아( $NVDA ) UBS 글로벌 기술·AI 컨퍼런스 콜레트 크레스(Colette Kress) CFO 경영진 및 사업 정상화 최근 몇 주간 임직원과 경영진은 신속하게 대응했으며, 고객·파트너·공급업체들도 적극적으로 지원. 기존 성장 계획과 베라 루빈(Vera Rubin)을 비롯한 향후 제품 로드맵은 모두..."
+      "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) • 나스닥100: 27,323.60 (-0.73%) • 러셀2000: 2,763.00 (-0.11%) • VIX:..."
     },
     {
       "key": "TSM",
@@ -316,6 +316,11 @@
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가..."
     },
     {
+      "key": "AMZN",
+      "count": 34,
+      "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) • 나스닥100: 27,323.60 (-0.73%) • 러셀2000: 2,763.00 (-0.11%) • VIX:..."
+    },
+    {
       "key": "TSLA",
       "count": 34,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 정부는 엔비디아 젠슨 황 CEO의 의회 증언을 앞두고 대중국 정책 강화를 시사하며 미국 기업들에 중국 내..."
@@ -324,11 +329,6 @@
       "key": "MU",
       "count": 34,
       "text": "마이크론( $MU ) UBS 글로벌 테크놀로지·AI 컨퍼런스 (12/1) 메모리 수급 및 가격 전망 메모리 수요는 여전히 강력하며 공급 부족 지속 2027년과 2028년 공급 부족은 2026년보다 더욱 심화될 전망 2026년 4분기 가격도 견조한 수급 펀더멘털에 부합하는 흐름 최근 AI 투자심리 악화에도 고객..."
-    },
-    {
-      "key": "AMZN",
-      "count": 33,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     },
     {
       "key": "005930.KS",
@@ -358,8 +358,8 @@
       "topics": [
         "macro"
       ],
-      "count": 324,
-      "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
+      "count": 326,
+      "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) • 나스닥100: 27,323.60 (-0.73%) • 러셀2000: 2,763.00 (-0.11%) • VIX:..."
     },
     {
       "id": "geo",
@@ -367,7 +367,7 @@
       "topics": [
         "geo"
       ],
-      "count": 224,
+      "count": 226,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·..."
     },
     {
@@ -377,7 +377,7 @@
         "credit"
       ],
       "count": 82,
-      "focus": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물 CDS 스프레드는 여전히 1,300bp에 달해 신용시장이 평가하는 디폴트 위험이 여전히 높은 수준임을..."
+      "focus": "어플라이드 디지털(APLD), 신용등급이 우량한 최상위 하이퍼스케일러와 150MW 임대 계약 체결 어플라이드 디지털(Applied Digital)은 투자적격 신용등급을 보유한 최상위(Tier-1)..."
     },
     {
       "id": "semi",
@@ -403,7 +403,7 @@
       "topics": [
         "power"
       ],
-      "count": 188,
+      "count": 189,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -493,7 +493,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 744,
+      "count": 741,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     }
   ],
@@ -746,6 +746,32 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/70739",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70739",
+      "datetime": "2026-12-02T04:10:41.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA",
+        "AMZN"
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •..."
+    },
     {
       "id": "bornlupin/21378",
       "channel": "bornlupin",
@@ -1354,28 +1380,6 @@
       ]
     },
     {
-      "id": "insidertracking/70326",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70326",
-      "datetime": "2026-11-27T05:14:36.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "macro"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 27일 > 오전 7시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 추수감사절 메시지를 통해 미국 GDP 성장률이 기존 3.4%에서 4.3%로 상향 조정된...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "MSFT",
-        "GOOG",
-        "AMZN",
-        "005930.KS",
-        "000660.KS"
-      ]
-    },
-    {
       "id": "bornlupin/21273",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21273",
@@ -1713,6 +1717,32 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/70739",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70739",
+      "datetime": "2026-12-02T04:10:41.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA",
+        "AMZN"
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •..."
+    },
+    {
       "id": "insidertracking/70732",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70732",
@@ -1988,16 +2018,15 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "earnings",
-        "semi",
-        "power"
+        "semi"
       ],
-      "lead": 2,
       "score": 77,
       "hasText": true,
+      "summary": ">>(요약) NVIDIA CFO “경영진 논란에도 성장 경로 영향 없어…차기 회계연도 매출 가이던스 유지, 기업 AI 지출 정점 지나지 않아” •코렛 크레스 CFO의 발언 중 NVIDIA 주가는 한때 약 5%...",
+      "lead": 2,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>(요약) NVIDIA CFO “경영진 논란에도 성장 경로 영향 없어…차기 회계연도 매출 가이던스 유지, 기업 AI 지출 정점 지나지 않아” •코렛 크레스 CFO의 발언 중 NVIDIA 주가는 한때 약 5%..."
+      ]
     },
     {
       "id": "HANAchina/73177",
@@ -2016,8 +2045,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>미국 증시, ‘2018년 시나리오’ 재현될까? (중국언론) •골드만삭스 거래 책임자 리치 프리보로츠키는 앞서 현재 시장이 2018년 말과 놀라울 정도로 유사하다고 평가했음. 당시 연준은 2018년 연속..."
+      "summary": ">>미국 증시, ‘2018년 시나리오’ 재현될까? (중국언론) •골드만삭스 거래 책임자 리치 프리보로츠키는 앞서 현재 시장이 2018년 말과 놀라울 정도로 유사하다고 평가했음. 당시 연준은 2018년 연속...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73174",
@@ -2026,13 +2055,12 @@
       "datetime": "2026-12-02T00:07:05.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "macro",
-        "geo"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
-      "tickers": [],
-      "summary": "• 10월 대만 증시가 2,700pt 이상 급락하면서 3대 연기금(노동·국민·퇴직연금)은 한 달간 총 2,833억 6,000만 대만달러의 손실을 기록. 다만 1~10월 누적 수익은 여전히 2조 7,000억..."
+      "summary": "• 10월 대만 증시가 2,700pt 이상 급락하면서 3대 연기금(노동·국민·퇴직연금)은 한 달간 총 2,833억 6,000만 대만달러의 손실을 기록. 다만 1~10월 누적 수익은 여전히 2조 7,000억...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70715",
@@ -2090,7 +2118,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2099,8 +2126,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "•중국 빅테크 CapEx / GDP 비중 전망"
+      "summary": "•중국 빅테크 CapEx / GDP 비중 전망",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73172",
@@ -2109,16 +2137,15 @@
       "datetime": "2026-12-01T23:30:51.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "semi",
-        "ai-policy",
-        "healthcare"
+        "semi"
       ],
       "score": 66,
       "hasText": true,
+      "summary": ">>젠슨 황, 미 하원 비공개 면담 사전 발언 전문 요약: 미국 AI 패권 위해 중국 전략 재검토 및 개방형 모델 중요성 강조 (대만경제일보) •젠슨 황 NVIDIA CEO는 미국이 글로벌 AI 경쟁에서...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>젠슨 황, 미 하원 비공개 면담 사전 발언 전문 요약: 미국 AI 패권 위해 중국 전략 재검토 및 개방형 모델 중요성 강조 (대만경제일보) •젠슨 황 NVIDIA CEO는 미국이 글로벌 AI 경쟁에서..."
+      ]
     },
     {
       "id": "bornlupin/21376",
@@ -2147,13 +2174,12 @@
       "datetime": "2026-12-01T23:08:57.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "kr-market",
-        "flows"
+        "market-note"
       ],
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "• 대만 입법원 재정위원회가 2000년 제정 이후 5,000억 대만달러로 고정되어 온 국안기금의 증액안을 심의할 예정. 민진당은 1조 대만달러로 늘리고 차입 한도 제한을 없애는 안을, 국민당은 2조..."
+      "summary": "• 대만 입법원 재정위원회가 2000년 제정 이후 5,000억 대만달러로 고정되어 온 국안기금의 증액안을 심의할 예정. 민진당은 1조 대만달러로 늘리고 차입 한도 제한을 없애는 안을, 국민당은 2조...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70704",
@@ -2176,13 +2202,12 @@
       "datetime": "2026-12-01T22:37:56.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "credit",
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물..."
+      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73166",
@@ -2192,15 +2217,14 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "semi",
-        "power",
         "equity"
       ],
       "score": 69,
       "hasText": true,
+      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음...."
+      ]
     },
     {
       "id": "HANAchina/73163",
@@ -2210,14 +2234,14 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "earnings",
-        "ai-policy",
-        "power"
+        "power",
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>OpenAI, 올해 현금 소진액 450억달러 전망…내년 매출 1,050억달러까지 급증 가능 •OpenAI는 Anthropic과의 치열한 경쟁으로 칩, 데이터센터 등에 대한 투자가 크게 늘면서 올해 현금..."
+      "summary": ">>OpenAI, 올해 현금 소진액 450억달러 전망…내년 매출 1,050억달러까지 급증 가능 •OpenAI는 Anthropic과의 치열한 경쟁으로 칩, 데이터센터 등에 대한 투자가 크게 늘면서 올해 현금...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "HANAchina/73161",
@@ -2227,18 +2251,17 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "earnings",
-        "power",
         "semi",
-        "optical"
+        "power"
       ],
-      "lead": 2,
       "score": 68,
       "hasText": true,
+      "summary": ">>마벨 테크놀로지 3분기 매출 사상 최고치, 데이터센터 사업 75% 성장, 4분기 가이던스 시장 예상 상회 •Marvell의 3분기 매출은 31억5,500만달러로 전년 동기 대비 52% 증가했으며, 회사가...",
+      "lead": 3,
       "tickers": [
         "MRVL",
         "LITE"
-      ],
-      "summary": ">>마벨 테크놀로지 3분기 매출 사상 최고치, 데이터센터 사업 75% 성장, 4분기 가이던스 시장 예상 상회 •Marvell의 3분기 매출은 31억5,500만달러로 전년 동기 대비 52% 증가했으며, 회사가..."
+      ]
     },
     {
       "id": "insidertracking/70701",
@@ -2265,7 +2288,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2274,10 +2296,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익...",
       "tickers": [
         "OKTA"
-      ],
-      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익..."
+      ]
     },
     {
       "id": "insidertracking/70696",
@@ -2288,7 +2310,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2297,10 +2318,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,...",
       "tickers": [
         "CRDO"
-      ],
-      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,..."
+      ]
     },
     {
       "id": "insidertracking/70695",
@@ -2588,13 +2609,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
+      "summary": ">>NVIDIA CFO : AI 지출이 정점에 도달하고 있다는 증거 없음 •NVIDIA CFO 콜레트 크레스는 UBS 투자자 행사에서 AI 지출이 정점에 도달하고 있다는 증거가 없다고 밝혔음. •AI 기업들의...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA CFO : AI 지출이 정점에 도달하고 있다는 증거 없음 •NVIDIA CFO 콜레트 크레스는 UBS 투자자 행사에서 AI 지출이 정점에 도달하고 있다는 증거가 없다고 밝혔음. •AI 기업들의..."
+      ]
     },
     {
       "id": "bornlupin/21373",
@@ -7092,28 +7113,6 @@
       ]
     },
     {
-      "id": "insidertracking/70313",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70313",
-      "datetime": "2026-11-27T02:15:20.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "엔비디아 오버나잇",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21314",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21314",
@@ -8471,13 +8470,12 @@
       "datetime": "2026-12-01T22:37:56.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "credit",
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물..."
+      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73166",
@@ -8487,15 +8485,14 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "semi",
-        "power",
         "equity"
       ],
       "score": 69,
       "hasText": true,
+      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음...."
+      ]
     },
     {
       "id": "HANAchina/73163",
@@ -8505,14 +8502,14 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "earnings",
-        "ai-policy",
-        "power"
+        "power",
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>OpenAI, 올해 현금 소진액 450억달러 전망…내년 매출 1,050억달러까지 급증 가능 •OpenAI는 Anthropic과의 치열한 경쟁으로 칩, 데이터센터 등에 대한 투자가 크게 늘면서 올해 현금..."
+      "summary": ">>OpenAI, 올해 현금 소진액 450억달러 전망…내년 매출 1,050억달러까지 급증 가능 •OpenAI는 Anthropic과의 치열한 경쟁으로 칩, 데이터센터 등에 대한 투자가 크게 늘면서 올해 현금...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "HANAchina/73161",
@@ -8522,18 +8519,17 @@
       "localDateKst": "2026-12-02",
       "tags": [
         "earnings",
-        "power",
         "semi",
-        "optical"
+        "power"
       ],
-      "lead": 2,
       "score": 68,
       "hasText": true,
+      "summary": ">>마벨 테크놀로지 3분기 매출 사상 최고치, 데이터센터 사업 75% 성장, 4분기 가이던스 시장 예상 상회 •Marvell의 3분기 매출은 31억5,500만달러로 전년 동기 대비 52% 증가했으며, 회사가...",
+      "lead": 3,
       "tickers": [
         "MRVL",
         "LITE"
-      ],
-      "summary": ">>마벨 테크놀로지 3분기 매출 사상 최고치, 데이터센터 사업 75% 성장, 4분기 가이던스 시장 예상 상회 •Marvell의 3분기 매출은 31억5,500만달러로 전년 동기 대비 52% 증가했으며, 회사가..."
+      ]
     },
     {
       "id": "insidertracking/70701",
@@ -8560,7 +8556,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8569,10 +8564,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익...",
       "tickers": [
         "OKTA"
-      ],
-      "summary": "Okta 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.34억, YoY +12%, 예상 $8.16억 상회 • 조정 EPS $1.04, YoY +27%, 예상 $0.93 상회 • 조정 영업이익..."
+      ]
     },
     {
       "id": "insidertracking/70696",
@@ -8583,7 +8578,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8592,10 +8586,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,...",
       "tickers": [
         "CRDO"
-      ],
-      "summary": "Credo Technology 2027 회계연도 2분기 실적 요약 실적 • 매출 $5.40억, YoY +101.5%, QoQ +12.8%, 예상 $5.32억 대비 1.6% 상회 • 조정 EPS $1.36,..."
+      ]
     },
     {
       "id": "insidertracking/70695",
@@ -8883,13 +8877,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
+      "summary": ">>NVIDIA CFO : AI 지출이 정점에 도달하고 있다는 증거 없음 •NVIDIA CFO 콜레트 크레스는 UBS 투자자 행사에서 AI 지출이 정점에 도달하고 있다는 증거가 없다고 밝혔음. •AI 기업들의...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA CFO : AI 지출이 정점에 도달하고 있다는 증거 없음 •NVIDIA CFO 콜레트 크레스는 UBS 투자자 행사에서 AI 지출이 정점에 도달하고 있다는 증거가 없다고 밝혔음. •AI 기업들의..."
+      ]
     },
     {
       "id": "bornlupin/21373",
