@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-02T10:51:49.496Z",
-  "attemptedAt": "2026-12-02T10:51:49.496Z",
-  "lastSuccessfulAt": "2026-12-02T10:51:49.496Z",
+  "generatedAt": "2026-12-02T11:21:55.124Z",
+  "attemptedAt": "2026-12-02T11:21:55.124Z",
+  "lastSuccessfulAt": "2026-12-02T11:21:55.124Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-18T10:51:45.609Z",
-  "until": "2026-12-02T10:51:45.609Z",
+  "since": "2026-11-18T11:21:49.008Z",
+  "until": "2026-12-02T11:21:49.008Z",
   "current24hWindow": {
     "start": "2026-11-30T23:00:00.000Z",
     "end": "2026-12-01T23:00:00.000Z",
@@ -82,25 +82,25 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1055,
-      "freshCount": 19,
-      "eligibleTextCount": 1012,
+      "count": 1060,
+      "freshCount": 37,
+      "eligibleTextCount": 1017,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70763
+      "lastPostId": 70769
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 201,
+      "count": 199,
       "freshCount": 17,
-      "eligibleTextCount": 201,
+      "eligibleTextCount": 199,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 773,
+      "count": 774,
       "freshCount": 38,
-      "eligibleTextCount": 771,
+      "eligibleTextCount": 772,
       "selectedCount": 124,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73222
+      "lastPostId": 73223
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2029,
-  "retainedItemCount": 408,
+  "count": 2033,
+  "retainedItemCount": 420,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2029,
-    "eligibleTextCount": 1984,
+    "observedCount": 2033,
+    "eligibleTextCount": 1988,
     "mediaOnlyCount": 45,
-    "mediaAttachedCount": 773,
-    "photoPostCount": 676,
+    "mediaAttachedCount": 774,
+    "photoPostCount": 677,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 330,
-    "broadSignalCount": 819,
+    "highSignalCount": 332,
+    "broadSignalCount": 822,
     "selectedRawCount": 365,
     "selectedEligibleCount": 365,
     "selectedRawCoveragePct": 18.4,
@@ -160,17 +160,17 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 591,
-    "power": 193,
-    "market-note": 738,
+    "semi": 594,
+    "power": 197,
+    "macro": 327,
+    "healthcare": 66,
+    "market-note": 739,
+    "geo": 225,
+    "credit": 83,
+    "ai-policy": 136,
     "kr-market": 105,
     "japan": 53,
-    "ai-policy": 136,
-    "credit": 82,
-    "macro": 325,
     "earnings": 216,
-    "geo": 225,
-    "healthcare": 65,
     "optical": 24,
     "equity": 107,
     "media-only": 45,
@@ -179,15 +179,17 @@
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 349,
+    "GFI": 1,
+    "AMD": 39,
+    "AAPL": 8,
+    "AMZN": 38,
+    "PLTR": 13,
     "285A.T": 4,
-    "AMD": 38,
-    "AMZN": 37,
-    "AAPL": 7,
     "KO": 2,
-    "NVDA": 345,
     "AVGO": 11,
     "017670.KS": 2,
-    "005930.KS": 31,
+    "005930.KS": 30,
     "TSLA": 34,
     "MSFT": 21,
     "000660.KS": 36,
@@ -203,7 +205,6 @@
     "SNDK": 3,
     "WDC": 1,
     "STX": 2,
-    "PLTR": 12,
     "BABA": 6,
     "JD": 1,
     "BE": 17,
@@ -278,20 +279,20 @@
     "WDAY": 1
   },
   "themes": [
-    "Market Notes (738 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔...",
-    "Semiconductors/Memory (591 posts in 14-day research window): >>OpenAI, SoftBank 계열 데이터센터에 자체 개발 칩 300MW 배치 추진…NVIDIA 의존도 축소 가속화 •NVIDIA GPU에 대한 의존도를 낮추기 위해 OpenAI는 SoftBank 산하 SB Energy의 텍사스 소재 부지에 자체 개발 추론 칩 Jalapeno를 약 300MW 규모로 배치하는...",
-    "Macro/Rates (325 posts in 14-day research window): >>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%...",
+    "Market Notes (739 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:...",
+    "Semiconductors/Memory (594 posts in 14-day research window): >>OpenAI, SoftBank 계열 데이터센터에 자체 개발 칩 300MW 배치 추진…NVIDIA 의존도 축소 가속화 •NVIDIA GPU에 대한 의존도를 낮추기 위해 OpenAI는 SoftBank 산하 SB Energy의 텍사스 소재 부지에 자체 개발 추론 칩 Jalapeno를 약 300MW 규모로 배치하는...",
+    "Macro/Rates (327 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오후 2시~오후 8시 기준 🇺🇸 아메리카 • 엔비디아 젠슨 황 CEO는 미국 하원의 비공개 의회 증언에서 자사 AI 반도체 일부가 중국으로 우회 유입된 사실을 인정했다고 그레고리 믹스 하원의원이 밝혀. 이는 반도체 밀수 및 우회 수출의 증거가 없다는 기존 입장을...",
     "Geopolitics (225 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
     "Earnings/Corporate (216 posts in 14-day research window): 마벨 테크놀로지(MRVL) Q3 2027 어닝콜 요약 긍정 요인: • 사상 최대 3분기 실적. 매출은 31억5,500만달러로 전분기 대비 15%, 전년 대비 52% 증가. 비GAAP EPS는 1.11달러로...",
-    "AI Power/Grid (193 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Power/Grid (197 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "AI Policy/Export Controls (136 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
     "Equity/Analyst (107 posts in 14-day research window): 기술 공급업체들, 계약 체결 수개월 후에도 AI 서버 가격 최대 45% 인상 1. AI 서버 공급업체, 계약 체결 후에도 가격 최대 45% 인상 요구 델(DELL), HPE, 레노버, 슈퍼마이크로(SMCI)..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 345,
-      "text": ">>OpenAI, SoftBank 계열 데이터센터에 자체 개발 칩 300MW 배치 추진…NVIDIA 의존도 축소 가속화 •NVIDIA GPU에 대한 의존도를 낮추기 위해 OpenAI는 SoftBank 산하 SB Energy의 텍사스 소재 부지에 자체 개발 추론 칩 Jalapeno를 약 300MW 규모로 배치하는..."
+      "count": 349,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오후 2시~오후 8시 기준 🇺🇸 아메리카 • 엔비디아 젠슨 황 CEO는 미국 하원의 비공개 의회 증언에서 자사 AI 반도체 일부가 중국으로 우회 유입된 사실을 인정했다고 그레고리 믹스 하원의원이 밝혀. 이는 반도체 밀수 및 우회 수출의 증거가 없다는 기존 입장을..."
     },
     {
       "key": "TSM",
@@ -300,13 +301,13 @@
     },
     {
       "key": "AMD",
-      "count": 38,
-      "text": "베센트 미 재무장관, CBS 인터뷰 1. 엔비디아(NVDA)와 AI 산업 전망 - 엔비디아는 미국의 위대한 기업 중 하나이며, 현재 CFO가 경영을 맡고 있다고 언급. - 엔비디아는 여전히 막대한 수익을..."
+      "count": 39,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW 규모의 컴퓨팅 인프라를 임차할 수 있도록 최대 1,050억 달러 규모의 신용 지원을 제공하기로 합의. •..."
     },
     {
       "key": "AMZN",
-      "count": 37,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔..."
+      "count": 38,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW 규모의 컴퓨팅 인프라를 임차할 수 있도록 최대 1,050억 달러 규모의 신용 지원을 제공하기로 합의. •..."
     },
     {
       "key": "000660.KS",
@@ -330,7 +331,7 @@
     },
     {
       "key": "005930.KS",
-      "count": 31,
+      "count": 30,
       "text": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에..."
     },
     {
@@ -345,8 +346,8 @@
     },
     {
       "key": "PLTR",
-      "count": 12,
-      "text": "네비우스가 글로벌 파트너 생태계를 통해 기업용 AI 클라우드 접근성을 확대하고, 엔비디아 GTC에서 신규 고객 계약을 발표. • 유통망 확대: CDW, 월드와이드 테크놀로지, TD 시넥스, AIXIA,..."
+      "count": 13,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW 규모의 컴퓨팅 인프라를 임차할 수 있도록 최대 1,050억 달러 규모의 신용 지원을 제공하기로 합의. •..."
     }
   ],
   "categories": [
@@ -356,8 +357,8 @@
       "topics": [
         "macro"
       ],
-      "count": 325,
-      "focus": ">>美 반도체주 강한 반등, 이번 주 고용보고서·젠슨 황 증언·기술주 실적이 반등 지속 여부 시험 (대만경제일보) •반도체주가 27일 강하게 반등하며 미국 증시 상승을 견인. 나스닥 종합지수는 주간 6.7%..."
+      "count": 327,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오후 2시~오후 8시 기준 🇺🇸 아메리카 • 엔비디아 젠슨 황 CEO는 미국 하원의 비공개 의회 증언에서 자사 AI 반도체 일부가 중국으로 우회 유입된 사실을 인정했다고 그레고리 믹스 하원의원이 밝혀. 이는 반도체 밀수 및 우회 수출의 증거가 없다는 기존 입장을..."
     },
     {
       "id": "geo",
@@ -374,8 +375,8 @@
       "topics": [
         "credit"
       ],
-      "count": 82,
-      "focus": "어플라이드 디지털(APLD), 신용등급이 우량한 최상위 하이퍼스케일러와 150MW 임대 계약 체결 어플라이드 디지털(Applied Digital)은 투자적격 신용등급을 보유한 최상위(Tier-1)..."
+      "count": 83,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW 규모의 컴퓨팅 인프라를 임차할 수 있도록 최대 1,050억 달러 규모의 신용 지원을 제공하기로 합의. •..."
     },
     {
       "id": "semi",
@@ -383,7 +384,7 @@
       "topics": [
         "semi"
       ],
-      "count": 591,
+      "count": 594,
       "focus": ">>OpenAI, SoftBank 계열 데이터센터에 자체 개발 칩 300MW 배치 추진…NVIDIA 의존도 축소 가속화 •NVIDIA GPU에 대한 의존도를 낮추기 위해 OpenAI는 SoftBank 산하 SB Energy의 텍사스 소재 부지에 자체 개발 추론 칩 Jalapeno를 약 300MW 규모로 배치하는..."
     },
     {
@@ -401,7 +402,7 @@
       "topics": [
         "power"
       ],
-      "count": 193,
+      "count": 197,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -455,7 +456,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 65,
+      "count": 66,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · CorVel · Edgewise Therapeutics · Glaukos · Guardian Pharmacy Services · Kiniksa..."
     },
     {
@@ -491,8 +492,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 738,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔..."
+      "count": 739,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,976.26 (+0.30%) S&P 500: 7,414.63 (+0.95%) 나스닥:..."
     }
   ],
   "pageMap": {
@@ -745,6 +746,49 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "insidertracking/70765",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70765",
+      "datetime": "2026-12-02T11:10:34.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GFI"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오후 2시~오후 8시 기준 🇺🇸 아메리카 • 엔비디아 젠슨 황 CEO는 미국 하원의 비공개 의회 증언에서 자사 AI 반도체 일부가 중국으로 우회 유입된..."
+    },
+    {
+      "id": "insidertracking/70764",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70764",
+      "datetime": "2026-12-02T11:07:19.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "credit",
+        "semi",
+        "power",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "AAPL",
+        "AMZN",
+        "PLTR"
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW..."
+    },
+    {
       "id": "HANAchina/73209",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73209",
@@ -772,15 +816,18 @@
       "datetime": "2026-12-02T04:41:29.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔..."
     },
     {
       "id": "insidertracking/70739",
@@ -789,7 +836,10 @@
       "datetime": "2026-12-02T04:10:41.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
@@ -799,11 +849,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •..."
     },
     {
       "id": "bornlupin/21378",
@@ -1331,66 +1381,6 @@
       ]
     },
     {
-      "id": "insidertracking/70380",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70380",
-      "datetime": "2026-11-27T22:17:06.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "flows",
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/11/01 ~ 2026/11/27 1위: DIREXION DAILY SEMICONDUCTORS BULL 3X SHS ETF (35.92%) 2위:...",
-      "lead": 1,
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "AMD",
-        "CAT",
-        "GOOG",
-        "META",
-        "SNDK",
-        "GOOGL",
-        "LLY",
-        "V",
-        "MA",
-        "CSCO",
-        "GS",
-        "PANW",
-        "CRWD",
-        "IONQ",
-        "SHOP",
-        "APP",
-        "STT",
-        "QQQ",
-        "SOXX"
-      ]
-    },
-    {
-      "id": "insidertracking/70370",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70370",
-      "datetime": "2026-11-27T22:00:55.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 28일 🇺🇸 아메리카 • 미국의 10월 상품 무역적자는 1,495억 달러로 확대되며 시장 예상치인 1,360억 달러를 상회. 상품 수입은 전월 대비 6.1%,...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21273",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21273",
@@ -1709,6 +1699,100 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/70769",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70769",
+      "datetime": "2026-12-02T11:19:20.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 64,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "로이터는 소식통 4명을 인용해 미국의 새로운 수출 규제 영향으로 텐센트, 알리바바, 바이트댄스가 2027년 엔비디아 반도체 및 컴퓨팅 서비스 관련 예산 일부를 중국산 대체 솔루션으로 전환하고 있다고 보도...."
+    },
+    {
+      "id": "insidertracking/70768",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70768",
+      "datetime": "2026-12-02T11:19:05.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": "뱅크오브아메리카는 높은 밸류에이션과 인플레이션 고착화라는 이중 압박에도 불구하고 생산성 회복과 견조한 소비를 바탕으로 2027년 말 S&P500 지수가 7,800포인트까지 상승할 것으로 전망. 현재 수준 대비..."
+    },
+    {
+      "id": "HANAchina/73223",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73223",
+      "datetime": "2026-12-02T11:13:50.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "semi",
+        "power",
+        "healthcare"
+      ],
+      "score": 69,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "하나증권 중국테마전략 김성은(T.02-3771-7520) [중국 테마 전략] 엔비디아 없는 중국 AI 자료: [美 대중 AI 규제, 물리적 수출 제한에서 해외 연산 자원 접근 제한으로 확대] 미국의 대중 AI..."
+    },
+    {
+      "id": "insidertracking/70765",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70765",
+      "datetime": "2026-12-02T11:10:34.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GFI"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오후 2시~오후 8시 기준 🇺🇸 아메리카 • 엔비디아 젠슨 황 CEO는 미국 하원의 비공개 의회 증언에서 자사 AI 반도체 일부가 중국으로 우회 유입된..."
+    },
+    {
+      "id": "insidertracking/70764",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70764",
+      "datetime": "2026-12-02T11:07:19.000Z",
+      "localDateKst": "2026-12-02",
+      "tags": [
+        "credit",
+        "semi",
+        "power",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "AAPL",
+        "AMZN",
+        "PLTR"
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW..."
+    },
     {
       "id": "HANAchina/73222",
       "channel": "HANAchina",
@@ -2043,8 +2127,10 @@
       "datetime": "2026-12-02T04:51:51.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "macro"
+        "macro",
+        "geo"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
       "media": {
@@ -2053,9 +2139,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "관세 덕분에 미국 역사상 그 어느 때보다 많은 자금이 미국으로 유입되고 있다. 외국 기업과 국가들이 내가 부과한 관세를 내고 싶어 하지 않기 때문에 공장, 산업시설, 기업들이 기록적인 규모와 속도로 들어서고...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "관세 덕분에 미국 역사상 그 어느 때보다 많은 자금이 미국으로 유입되고 있다. 외국 기업과 국가들이 내가 부과한 관세를 내고 싶어 하지 않기 때문에 공장, 산업시설, 기업들이 기록적인 규모와 속도로 들어서고..."
     },
     {
       "id": "insidertracking/70742",
@@ -2064,15 +2149,18 @@
       "datetime": "2026-12-02T04:41:29.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔..."
     },
     {
       "id": "insidertracking/70741",
@@ -2081,15 +2169,16 @@
       "datetime": "2026-12-02T04:30:11.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "semi"
+        "semi",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 66,
       "hasText": true,
-      "summary": "미 하원의 젠슨 황 엔비디아 CEO 대상 질의가 약 12시간 만에 끝났습니다. 질의에 참여한 의원들이 전한 주요 내용은 다음과 같습니다. 1. 로 카나 의원에 따르면, 황 CEO는 블랙웰(Blackwell)...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미 하원의 젠슨 황 엔비디아 CEO 대상 질의가 약 12시간 만에 끝났습니다. 질의에 참여한 의원들이 전한 주요 내용은 다음과 같습니다. 1. 로 카나 의원에 따르면, 황 CEO는 블랙웰(Blackwell)..."
     },
     {
       "id": "insidertracking/70739",
@@ -2098,7 +2187,10 @@
       "datetime": "2026-12-02T04:10:41.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
@@ -2108,11 +2200,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •...",
       "tickers": [
         "NVDA",
         "AMZN"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •..."
     },
     {
       "id": "insidertracking/70732",
@@ -2123,11 +2215,11 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "메모리 가격이 심하면 70~80% 떨어질 수 있다 ― GS(11/30) 골드만삭스에 따르면 홍콩에서 만난 투자자들이 심한 메모리 다운사이클에서는 메모리 가격이 20~30% 하락하는 선에서 그치지 않고, 심하면...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "메모리 가격이 심하면 70~80% 떨어질 수 있다 ― GS(11/30) 골드만삭스에 따르면 홍콩에서 만난 투자자들이 심한 메모리 다운사이클에서는 메모리 가격이 20~30% 하락하는 선에서 그치지 않고, 심하면..."
     },
     {
       "id": "bornlupin/21389",
@@ -2156,13 +2248,13 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 1,
       "score": 61,
       "hasText": true,
-      "summary": "블룸버그에 따르면 미국 당국이 중국으로의 첨단 반도체 밀반출 의혹에 대한 형사 수사의 일환으로 최근 수주간 엔비디아에 소환장을 발부. 소식통에 따르면 엔비디아는 수사 대상이 아니며, 검찰의 수출통제 규정 위반...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "블룸버그에 따르면 미국 당국이 중국으로의 첨단 반도체 밀반출 의혹에 대한 형사 수사의 일환으로 최근 수주간 엔비디아에 소환장을 발부. 소식통에 따르면 엔비디아는 수사 대상이 아니며, 검찰의 수출통제 규정 위반..."
     },
     {
       "id": "HANAchina/73197",
@@ -2417,8 +2509,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>미국 증시, ‘2018년 시나리오’ 재현될까? (중국언론) •골드만삭스 거래 책임자 리치 프리보로츠키는 앞서 현재 시장이 2018년 말과 놀라울 정도로 유사하다고 평가했음. 당시 연준은 2018년 연속..."
+      "summary": ">>미국 증시, ‘2018년 시나리오’ 재현될까? (중국언론) •골드만삭스 거래 책임자 리치 프리보로츠키는 앞서 현재 시장이 2018년 말과 놀라울 정도로 유사하다고 평가했음. 당시 연준은 2018년 연속...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73174",
@@ -6738,20 +6830,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/72912",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72912",
-      "datetime": "2026-11-27T23:01:34.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "market-note"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>골드만삭스 Molavi : AI 쏠림 거래 후퇴 이후 시장 ‘취약한 균형’, 신용 리스크가 향방 결정 •골드만삭스 Molavi는 현재 시장이 ‘미묘한 균형’ 상태에 있다고 평가함. 기술주가 S&P500에서...",
-      "tickers": []
-    },
-    {
       "id": "insidertracking/70383",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70383",
@@ -6993,84 +7071,6 @@
       "score": 100,
       "hasText": true,
       "summary": "글로벌 뉴스 브리핑 - 2026년 11월 28일 🇺🇸 아메리카 • 미국의 10월 상품 무역적자는 1,495억 달러로 확대되며 시장 예상치인 1,360억 달러를 상회. 상품 수입은 전월 대비 6.1%,...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70365",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70365",
-      "datetime": "2026-11-27T13:11:19.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 95,
-      "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — Claude Fable 5.2에서 발생한 오류율 상승의 원인을 파악했으며, 문제 해결을 위한 수정 작업을...",
-      "tickers": [
-        "NVDA",
-        "TSLA",
-        "GOOG",
-        "005930.KS"
-      ],
-      "relatedTickers": [
-        "AVGO"
-      ]
-    },
-    {
-      "id": "insidertracking/70364",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70364",
-      "datetime": "2026-11-27T13:07:46.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 27일 > 오후 3시~오후 10시 기준 🇺🇸 아메리카 • 미국 정부가 베네수엘라와 이라크에 석유수출국기구(OPEC) 탈퇴를 검토하도록 압박한 것으로 전해져. 러시아...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "TSLA",
-        "MSFT",
-        "GOOG",
-        "AMZN",
-        "PLTR"
-      ]
-    },
-    {
-      "id": "insidertracking/70362",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70362",
-      "datetime": "2026-11-27T12:39:57.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "macro"
-      ],
-      "score": 56,
-      "hasText": true,
-      "summary": "소비자 재정 부담에도 블랙프라이데이 지출 증가 전망 – 월마트·코스트코·아마존 블룸버그에 따르면 PwC는 2026년 미국 연말 쇼핑 시즌 소비 지출이 5.4% 증가할 것으로 전망. 다만 인플레이션을 반영한...",
-      "tickers": [
-        "AMZN"
-      ]
-    },
-    {
-      "id": "insidertracking/70361",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70361",
-      "datetime": "2026-11-27T12:31:17.000Z",
-      "localDateKst": "2026-11-27",
-      "tags": [
-        "semi",
-        "power"
-      ],
-      "score": 59,
-      "hasText": true,
-      "summary": "중국 기업 2곳, 앨리스 황과 연계된 데이터센터에 엔비디아 블랙웰 서버 설치. 블룸버그가 검토한 문서에 따르면 중국 기업 2곳이 앨리스 황과 연계된 상하이 데이터센터에 엔비디아 블랙웰 기반 GB300...",
-      "lead": 2,
       "tickers": [
         "NVDA"
       ]
