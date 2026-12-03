@@ -1969,7 +1969,7 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   {
     const { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } = await import('../src/data/artifact-registry.js');
     const { leaderAheadItems } = await import('../src/domain/briefing/leader-earnings.js');
-    const { buildBriefingSchedule } = await import('../src/domain/briefing/schedule.js');
+    const { buildBriefingSchedule, marketStructureEvents } = await import('../src/domain/briefing/schedule.js');
     const { rallyAttemptRead } = await import('../src/domain/market/regime/rally-attempt.js');
     const { rallyBaseRateFactLines } = await import('../src/domain/market/regime/rally-base-rates.js');
     const weekday = (from, step) => { let ms = from; do ms += step * DAY; while ([0, 6].includes(new Date(ms).getUTCDay())); return new Date(ms).toISOString().slice(0, 10); };
@@ -1985,7 +1985,12 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     check(`v60.79 macro week lists the leader's report with 오늘's why and symbol, and the release at the schedule's Korean time with its why (${week.text})`,
       week.ok === true && !!leader && !!cpi && lineOf(week.text, '[AVGO]').includes(leader.why) && lineOf(week.text, '[AVGO]').includes(leader.when)
         && lineOf(week.text, cpi.label).includes(cpi.when) && lineOf(week.text, cpi.label).includes(cpi.why) && week.entities.includes('AVGO'));
-    const empty = await registry.runTool('macro', '{"topic":"week"}', { root: fixtureRoot({ [EARNINGS_CALENDAR.key]: { earnings: [] }, AIO_MACRO_CALENDAR: { releases: {} } }), now: nowMs + 400 * DAY });
+    // A week with no schedule row: the schedule derives option-expiry days from the calendar, so a fixed offset from today
+    // lands inside an expiry week one week in five (2026-12-03 + 400 days sat six days before a KRX expiry and CI went red).
+    // Take the first day from there with no derived structure row (expiry, holiday, registered event).
+    let quietMs = nowMs + 400 * DAY;
+    while (marketStructureEvents({ nowMs: quietMs }).length) quietMs += DAY;
+    const empty = await registry.runTool('macro', '{"topic":"week"}', { root: fixtureRoot({ [EARNINGS_CALENDAR.key]: { earnings: [] }, AIO_MACRO_CALENDAR: { releases: {} } }), now: quietMs });
     check(`v60.79 macro week with no schedule row fails plainly instead of guessing a date (${empty.text})`, empty.ok === false && /일정을 추정하지 않는다/.test(empty.text));
     const sessions = [];
     for (let ms = nowMs - DAY; sessions.length < 12; ms -= DAY) if (![0, 6].includes(new Date(ms).getUTCDay())) sessions.unshift(new Date(ms).toISOString().slice(0, 10));
