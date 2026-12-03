@@ -149,17 +149,22 @@ let retsChecked = 0;
   }
 }
 
-// 3. Warm-up sufficiency: today's market reading must not depend on history buckets older than the documented need — a
-// 200-session average plus the 60-session latch and a 20-session slope, about 280 sessions, so 330 buckets with margin.
-const WARMUP_ROWS = 330;
+// 3. Warm-up sufficiency: today's market reading must not depend on history older than the documented need. The longest
+// chain is the rates speed leg and the HY record: a 252-change record (RECORD_FULL_YEAR) behind each of the 60 latch
+// sessions, each change reaching 5 to 20 sessions back, about 330 sessions. Counted in sessions, not buckets: the file
+// also keeps weekend and holiday buckets, so 330 buckets held only ~274 sessions and cut the record short (12/2: every
+// refresh failed for 16 hours on a 10-year close that sat between the short record's cap and the full record's line).
+const WARMUP_SESSIONS = 330;
 {
   const date = spxDates.at(-1);
+  const from = spxDates.at(-WARMUP_SESSIONS) || '';
   const full = axesOf(regimeAt(rows, macroHistory, date));
-  const trimmed = axesOf(regimeAt(rows.slice(-WARMUP_ROWS), macroHistory, date));
+  const trimmed = axesOf(regimeAt(rows.filter((row) => row.date >= from), macroHistory, date));
   for (const axis of full) {
     const other = trimmed.find((item) => item.id === axis.id);
-    if (!same(axis, other)) fail(`warm-up: ${axis.id} reads ${axis.state} on the full file but ${other?.state} with the last ${WARMUP_ROWS} buckets`);
+    if (!same(axis, other)) fail(`warm-up: ${axis.id} reads ${axis.state} on the full file but ${other?.state} with the last ${WARMUP_SESSIONS} sessions`);
   }
+  if (spxDates.length < WARMUP_SESSIONS) notes.push(`history holds ${spxDates.length} sessions (< ${WARMUP_SESSIONS}): the record-based lines still depend on how much history exists`);
   // The HY 20-session record wants 252 changes plus its 60-session latch; until the macro file holds that many, its
   // threshold still moves as history accrues (recordMin keeps it usable). Reported, not failed.
   if (hyObs.length < 252 + 60 + 21) notes.push(`HY OAS record has ${hyObs.length} observations (< ${252 + 60 + 21}): its stress threshold still depends on how much history exists`);
@@ -171,4 +176,4 @@ if (failures.length) {
   for (const message of failures) console.error(`  - ${message}`);
   process.exit(1);
 }
-console.log(`ci-lookahead-check: PASS — ${checkDates.length} sessions as-of invariant (credit evaluated on ${creditEvaluated}), ${backfillChecked} backfill sessions future-blind, ${retsChecked} rets windows future-blind, warm-up ${WARMUP_ROWS} buckets sufficient`);
+console.log(`ci-lookahead-check: PASS — ${checkDates.length} sessions as-of invariant (credit evaluated on ${creditEvaluated}), ${backfillChecked} backfill sessions future-blind, ${retsChecked} rets windows future-blind, warm-up ${WARMUP_SESSIONS} sessions sufficient`);
