@@ -1,19 +1,19 @@
 {
- "generatedAt": "2026-12-02T15:52:09.085Z",
+ "generatedAt": "2026-12-03T13:41:41.851Z",
  "note": "Phase 3 [C3] P599 — computeTradingScore 재구성 검증 하네스. RM-03(2026-07-19)부터 src/domain/market/signal/trading-score.js 단일 구현을 호출한다. breadth/pcr/뉴스감성은 history.json에 구조적으로 없어 라이브의 현재 fail-closed 미수신 처리(null/false)를 그대로 따른다 — 예전의 중립 상수 근사(57/0.95)는 제거됨(F-11 드리프트였음). 과거 행은 발행 당시 값이 아니라 실행마다 history.json 창으로 다시 계산한 값이다(restatement). summary의 sampleSizeSufficient는 관측 수 바닥일 뿐이며, 이 하네스는 CI/p-value를 계산하지 않아 statistical significance는 UNKNOWN, statisticallyMeaningful은 false로 fail-closed한다.",
  "summary": {
   "n5d": 283,
-  "corr5d": -0.218,
+  "corr5d": -0.223,
   "n21d": 267,
-  "corr21d": -0.337,
+  "corr21d": -0.329,
   "nEff5d": 57,
   "nEff21d": 13,
   "sample5d": "sufficient",
   "sample21d": "insufficient",
   "minIndependent": 30,
   "sampleBasis": "non-overlapping windows counted from session positions: a kept window starts at or after the previous kept window's closing session",
-  "corr5dLag1": -0.201,
-  "corr21dLag1": -0.317,
+  "corr5dLag1": -0.213,
+  "corr21dLag1": -0.315,
   "sampleSizeSufficient": false,
   "significanceStatus": "UNKNOWN",
   "statisticallyMeaningful": false
@@ -25,37 +25,10 @@
  },
  "restatement": {
   "pastRows": "recomputed",
-  "recomputedFrom": "2025-10-09",
+  "recomputedFrom": "2025-10-10",
   "rule": "every run recomputes rows from recomputedFrom on; earlier rows keep the run that last computed them"
  },
  "records": [
-  {
-   "date": "2026-03-17",
-   "reconstructedScore": 38,
-   "subScores": {
-    "vol": 42,
-    "mom": null,
-    "trend": null,
-    "breadth": null,
-    "macro": 47
-   },
-   "fwd5dReturn": -2.37816944085026,
-   "fwd21dReturn": 4.841954172740383,
-   "fwd5dReturnLag1": -0.4951167600042294,
-   "fwd21dReturnLag1": 7.568040816942663,
-   "dataCompleteness": {
-    "vix": true,
-    "dxy": true,
-    "tnx": true,
-    "wti": true,
-    "vvix": true,
-    "hyOas": false,
-    "trend200maAvailable": false,
-    "breadthPcrFellBackToUnavailable": true,
-    "newsSentimentOmitted": true,
-    "componentCoveragePct": 35
-   }
-  },
   {
    "date": "2026-03-18",
    "reconstructedScore": 38,
@@ -2488,11 +2461,11 @@
   },
   {
    "date": "2026-07-28",
-   "reconstructedScore": 58,
+   "reconstructedScore": 57,
    "subScores": {
     "vol": 62,
     "mom": null,
-    "trend": 59,
+    "trend": null,
     "breadth": null,
     "macro": 45
    },
@@ -2507,10 +2480,10 @@
     "wti": true,
     "vvix": true,
     "hyOas": false,
-    "trend200maAvailable": true,
+    "trend200maAvailable": false,
     "breadthPcrFellBackToUnavailable": true,
     "newsSentimentOmitted": true,
-    "componentCoveragePct": 55
+    "componentCoveragePct": 35
    }
   },
   {
@@ -4308,7 +4281,7 @@
    "fwd5dReturn": -2.680845955248435,
    "fwd21dReturn": -2.320163270260036,
    "fwd5dReturnLag1": 0.1132415731826977,
-   "fwd21dReturnLag1": null,
+   "fwd21dReturnLag1": -1.8582756517357444,
    "dataCompleteness": {
     "vix": true,
     "dxy": true,
@@ -4333,7 +4306,7 @@
     "macro": 37
    },
    "fwd5dReturn": 0.1132415731826977,
-   "fwd21dReturn": null,
+   "fwd21dReturn": -1.8582756517357444,
    "fwd5dReturnLag1": -0.6340402593765,
    "fwd21dReturnLag1": null,
    "dataCompleteness": {
@@ -4739,7 +4712,7 @@
    },
    "fwd5dReturn": 2.3079463381404577,
    "fwd21dReturn": null,
-   "fwd5dReturnLag1": null,
+   "fwd5dReturnLag1": 2.7797180704587787,
    "fwd21dReturnLag1": null,
    "dataCompleteness": {
     "vix": true,
@@ -4764,7 +4737,7 @@
     "breadth": null,
     "macro": 37
    },
-   "fwd5dReturn": null,
+   "fwd5dReturn": 2.7797180704587787,
    "fwd21dReturn": null,
    "fwd5dReturnLag1": null,
    "fwd21dReturnLag1": null,
@@ -4864,6 +4837,33 @@
   },
   {
    "date": "2026-12-01",
+   "reconstructedScore": 55,
+   "subScores": {
+    "vol": 62,
+    "mom": null,
+    "trend": 50,
+    "breadth": null,
+    "macro": 45
+   },
+   "fwd5dReturn": null,
+   "fwd21dReturn": null,
+   "fwd5dReturnLag1": null,
+   "fwd21dReturnLag1": null,
+   "dataCompleteness": {
+    "vix": true,
+    "dxy": true,
+    "tnx": true,
+    "wti": true,
+    "vvix": true,
+    "hyOas": false,
+    "trend200maAvailable": true,
+    "breadthPcrFellBackToUnavailable": true,
+    "newsSentimentOmitted": true,
+    "componentCoveragePct": 55
+   }
+  },
+  {
+   "date": "2026-12-02",
    "reconstructedScore": 55,
    "subScores": {
     "vol": 62,
