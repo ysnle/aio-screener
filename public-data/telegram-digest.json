@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-04T09:52:02.240Z",
-  "attemptedAt": "2026-12-04T09:52:02.240Z",
-  "lastSuccessfulAt": "2026-12-04T09:52:02.240Z",
+  "generatedAt": "2026-12-04T10:21:58.744Z",
+  "attemptedAt": "2026-12-04T10:21:58.744Z",
+  "lastSuccessfulAt": "2026-12-04T10:21:58.744Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-20T09:51:56.682Z",
-  "until": "2026-12-04T09:51:56.682Z",
+  "since": "2026-11-20T10:21:53.641Z",
+  "until": "2026-12-04T10:21:53.641Z",
   "current24hWindow": {
     "start": "2026-12-02T23:00:00.000Z",
     "end": "2026-12-03T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 1032,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 992,
       "selectedCount": 120,
       "error": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 792,
-      "freshCount": 39,
-      "eligibleTextCount": 789,
+      "count": 793,
+      "freshCount": 37,
+      "eligibleTextCount": 790,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73358
+      "lastPostId": 73359
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,18 +137,18 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2028,
-  "retainedItemCount": 426,
+  "count": 2029,
+  "retainedItemCount": 409,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2028,
-    "eligibleTextCount": 1984,
+    "observedCount": 2029,
+    "eligibleTextCount": 1985,
     "mediaOnlyCount": 44,
-    "mediaAttachedCount": 785,
-    "photoPostCount": 707,
+    "mediaAttachedCount": 786,
+    "photoPostCount": 708,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
     "highSignalCount": 341,
@@ -160,6 +160,7 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "flows": 68,
     "macro": 333,
     "semi": 593,
     "power": 198,
@@ -168,7 +169,6 @@
     "market-note": 761,
     "optical": 23,
     "ai-policy": 137,
-    "flows": 67,
     "equity": 91,
     "geo": 205,
     "credit": 86,
@@ -272,7 +272,7 @@
   "themes": [
     "Market Notes (761 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선...",
     "Semiconductors/Memory (593 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고...",
-    "Macro/Rates (333 posts in 14-day research window): >>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정...",
+    "Macro/Rates (333 posts in 14-day research window): >>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이...",
     "Geopolitics (205 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
     "Earnings/Corporate (200 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
     "AI Power/Grid (198 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
@@ -349,7 +349,7 @@
         "macro"
       ],
       "count": 333,
-      "focus": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정..."
+      "focus": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이..."
     },
     {
       "id": "geo",
@@ -465,8 +465,8 @@
       "topics": [
         "flows"
       ],
-      "count": 67,
-      "focus": "하나 중국/신흥국 전략 김경환 pinned « 하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한 재정-내수-AI 병목 관련 ‘보릿고개’, 향후 6개월 세 가지..."
+      "count": 68,
+      "focus": ">>미국 증시 연말 랠리 기대할 만한가? Citadel, 83년간의 역사 분석: S&P 500이 10월과 11월 연속 하락한 10차례 모두 12월에는 상승 •Citadel은 11월 급락 이후 미국 증시의 기술적 측면에서 여러 회복 신호가 나타나고 있다고 지적함. 역사적으로 S&P 500이 연중 10월과 11월 연속..."
     },
     {
       "id": "insider",
@@ -769,18 +769,16 @@
       "localDateKst": "2026-12-04",
       "tags": [
         "macro",
-        "credit",
-        "semi",
-        "power"
+        "credit"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "CRWV"
-      ],
-      "summary": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이..."
+      ]
     },
     {
       "id": "insidertracking/70878",
@@ -2083,13 +2081,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "CNN은 소식통을 인용해 미국 에너지부가 엔비디아 CEO 젠슨 황의 보안 인가를 최근 취소했으며, 현재 해당 인가의 효력이 상실된 상태라고 보도. 보안 인가 취소 사유는 아직 불분명한 상황.",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "CNN은 소식통을 인용해 미국 에너지부가 엔비디아 CEO 젠슨 황의 보안 인가를 최근 취소했으며, 현재 해당 인가의 효력이 상실된 상태라고 보도. 보안 인가 취소 사유는 아직 불분명한 상황."
+      ]
     },
     {
       "id": "bornlupin/21420",
@@ -2160,8 +2158,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "현재 백악관에 건설 중인 연회장은 도널드 트럼프 대통령이 아닌 미국에 대한 기부다! 이 연회장은 내가 아닌 우리나라의 영구적인 소유가 될 것이다. 이 놀라운 프로젝트에 기부한 사람들은 나나 다른 누군가에게..."
+      "summary": "현재 백악관에 건설 중인 연회장은 도널드 트럼프 대통령이 아닌 미국에 대한 기부다! 이 연회장은 내가 아닌 우리나라의 영구적인 소유가 될 것이다. 이 놀라운 프로젝트에 기부한 사람들은 나나 다른 누군가에게...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73325",
@@ -2214,10 +2212,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 대통령은 뉴욕타임즈와의 인터뷰에서 공화당 의원들이 젠슨 황과 엔비디아에 대해 자유롭게 조사하기를 바라며, 새로운 정보가 드러날 경우 기존 지지를 철회할 권리를 유보하겠다고 밝힘.",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 대통령은 뉴욕타임즈와의 인터뷰에서 공화당 의원들이 젠슨 황과 엔비디아에 대해 자유롭게 조사하기를 바라며, 새로운 정보가 드러날 경우 기존 지지를 철회할 권리를 유보하겠다고 밝힘."
+      ]
     },
     {
       "id": "bornlupin/21417",
@@ -2283,13 +2281,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "젠슨 황의 미국 상원 공개 청문회 주요 질의응답과 중국으로의 반도체 밀수 문제, 앨리스 황과의 관계, 트럼프 대통령의 반응, 엔비디아의 향후 반도체 수출 정책에 대한 입장까지 영상으로 정리했습니다. 시간이...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "젠슨 황의 미국 상원 공개 청문회 주요 질의응답과 중국으로의 반도체 밀수 문제, 앨리스 황과의 관계, 트럼프 대통령의 반응, 엔비디아의 향후 반도체 수출 정책에 대한 입장까지 영상으로 정리했습니다. 시간이..."
+      ]
     },
     {
       "id": "HANAchina/73322",
@@ -2333,18 +2331,16 @@
       "localDateKst": "2026-12-04",
       "tags": [
         "macro",
-        "credit",
-        "semi",
-        "power"
+        "credit"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "CRWV"
-      ],
-      "summary": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이..."
+      ]
     },
     {
       "id": "HANAchina/73314",
@@ -2431,8 +2427,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "젠슨 황 청문회 요약 영상도 만들어드리겠습니다"
+      "summary": "젠슨 황 청문회 요약 영상도 만들어드리겠습니다",
+      "tickers": []
     },
     {
       "id": "insidertracking/70894",
@@ -8486,18 +8482,16 @@
       "localDateKst": "2026-12-04",
       "tags": [
         "macro",
-        "credit",
-        "semi",
-        "power"
+        "credit"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "CRWV"
-      ],
-      "summary": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이..."
+      ]
     },
     {
       "id": "HANAchina/73314",
@@ -8584,8 +8578,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "젠슨 황 청문회 요약 영상도 만들어드리겠습니다"
+      "summary": "젠슨 황 청문회 요약 영상도 만들어드리겠습니다",
+      "tickers": []
     },
     {
       "id": "insidertracking/70894",
@@ -10980,7 +10974,10 @@
       "unconfirmed": false,
       "date": "2026-12-04",
       "at": "2026-12-04T09:41:51.000Z",
-      "post": "HANAchina/73358"
+      "post": "HANAchina/73358",
+      "posts": [
+        "HANAchina/73358"
+      ]
     },
     {
       "kind": "event",
