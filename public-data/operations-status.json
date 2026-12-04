@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-04T17:21:31.655Z",
+  "generatedAt": "2026-12-04T21:19:52.388Z",
   "appRevision": "v60.85",
   "dataRevision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
@@ -189,9 +189,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-04T17:21:03.970Z",
-        "ageHours": 0.01,
+        "ageHours": 3.98,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-04T17:21:31.655Z",
+        "evaluatedAt": "2026-12-04T21:19:52.388Z",
         "reason": null
       },
       "readiness": {
@@ -214,11 +214,11 @@
         "revision": "fast-quotes:c56607fb",
         "sourceSha": "7c19097769790e53cada41bf69516a60f7c34dbf",
         "observedAt": "2026-12-04T17:21:31.655Z",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-04T17:21:31.655Z"
+        "evidenceEvaluatedAt": "2026-12-04T21:19:52.388Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -282,11 +282,11 @@
         "providerSmokeBoundary": "blocking-deployment-workflow-only",
         "ready": true,
         "note": "Periodic live health observed; provider smoke remains a blocking deployment-workflow gate.",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-04T17:21:31.655Z"
+        "evidenceEvaluatedAt": "2026-12-04T21:19:52.388Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -329,8 +329,8 @@
     "categoryCount": 22,
     "overall": "PARTIAL",
     "counts": {
-      "PARTIAL": 13,
-      "MATCH": 5,
+      "PARTIAL": 14,
+      "MATCH": 4,
       "BLOCKED": 4
     },
     "closure": {
@@ -352,6 +352,7 @@
         "news",
         "commodities-fx",
         "global-indices",
+        "crypto",
         "kr-macro-vkospi-supply"
       ],
       "partialCategories": [
@@ -367,7 +368,8 @@
         "macro-calendar",
         "news",
         "commodities-fx",
-        "global-indices"
+        "global-indices",
+        "crypto"
       ],
       "operatorRequiredCategories": [
         "put-call",
