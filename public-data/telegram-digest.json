@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-04T13:52:20.224Z",
-  "attemptedAt": "2026-12-04T13:52:20.224Z",
-  "lastSuccessfulAt": "2026-12-04T13:52:20.224Z",
+  "generatedAt": "2026-12-04T14:22:20.362Z",
+  "attemptedAt": "2026-12-04T14:22:20.362Z",
+  "lastSuccessfulAt": "2026-12-04T14:22:20.362Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-20T13:52:15.306Z",
-  "until": "2026-12-04T13:52:15.306Z",
+  "since": "2026-11-20T14:22:14.980Z",
+  "until": "2026-12-04T14:22:14.980Z",
   "current24hWindow": {
     "start": "2026-12-02T23:00:00.000Z",
     "end": "2026-12-03T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 1046,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 1008,
       "selectedCount": 120,
       "error": null,
@@ -95,11 +95,11 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 206,
-      "freshCount": 39,
+      "freshCount": 19,
       "eligibleTextCount": 205,
       "selectedCount": 122,
       "error": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 792,
-      "freshCount": 18,
-      "eligibleTextCount": 789,
+      "count": 793,
+      "freshCount": 37,
+      "eligibleTextCount": 790,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73368
+      "lastPostId": 73370
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2044,
-  "retainedItemCount": 416,
+  "count": 2045,
+  "retainedItemCount": 403,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2044,
-    "eligibleTextCount": 2002,
+    "observedCount": 2045,
+    "eligibleTextCount": 2003,
     "mediaOnlyCount": 42,
     "mediaAttachedCount": 791,
     "photoPostCount": 710,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
     "highSignalCount": 344,
-    "broadSignalCount": 842,
+    "broadSignalCount": 844,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 18.4,
@@ -160,12 +160,12 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "macro": 338,
+    "semi": 596,
     "market-note": 771,
     "geo": 205,
-    "macro": 337,
     "equity": 89,
-    "earnings": 202,
-    "semi": 595,
+    "earnings": 201,
     "power": 201,
     "flows": 72,
     "kr-market": 97,
@@ -179,7 +179,7 @@
     "crypto": 2
   },
   "tickerCounts": {
-    "000660.KS": 33,
+    "000660.KS": 34,
     "NVDA": 348,
     "TSLA": 46,
     "GOOG": 45,
@@ -271,10 +271,10 @@
   },
   "themes": [
     "Market Notes (771 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •...",
-    "Semiconductors/Memory (595 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 인텔 (INTC) — 데이비드 진스너 CFO는 일부 파운드리 고객들이 생산능력을 확보하기 위해 선급금 지급 또는 지분 투자를 제안하고 있다고 밝힘. 현재 약 700억 달러의 유동성을 확보하고 있어 추가 자금 조달은 필요하지 않지만, 매력적인 전략적...",
-    "Macro/Rates (337 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의 미국 단기 국채 보유액 합계 대비 43%에 해당하는 규모로, 6월 32%에서 상승. 스테이블코인 환매가 미국...",
+    "Semiconductors/Memory (596 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 인텔 (INTC) — 데이비드 진스너 CFO는 일부 파운드리 고객들이 생산능력을 확보하기 위해 선급금 지급 또는 지분 투자를 제안하고 있다고 밝힘. 현재 약 700억 달러의 유동성을 확보하고 있어 추가 자금 조달은 필요하지 않지만, 매력적인 전략적...",
+    "Macro/Rates (338 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의 미국 단기 국채 보유액 합계 대비 43%에 해당하는 규모로, 6월 32%에서 상승. 스테이블코인 환매가 미국...",
     "Geopolitics (205 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
-    "Earnings/Corporate (202 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
+    "Earnings/Corporate (201 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
     "AI Power/Grid (201 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "AI Policy/Export Controls (137 posts in 14-day research window): >>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌...",
     "Korea Market (97 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
@@ -307,7 +307,7 @@
     },
     {
       "key": "000660.KS",
-      "count": 33,
+      "count": 34,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 1일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 트럼프 미국 대통령은 미국 정부가 엔비디아의 지분을 인수하는 방안을 진지하게 검토 중이라고 세마포르가..."
     },
     {
@@ -348,7 +348,7 @@
       "topics": [
         "macro"
       ],
-      "count": 337,
+      "count": 338,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의 미국 단기 국채 보유액 합계 대비 43%에 해당하는 규모로, 6월 32%에서 상승. 스테이블코인 환매가 미국..."
     },
     {
@@ -367,7 +367,7 @@
         "credit"
       ],
       "count": 83,
-      "focus": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의 50%를 차지하며, 향후 1~2년 내 60%까지 확대될 전망. 과거 NAND 시장을 판단했던 지표들을 현재..."
+      "focus": "1) 존슨황 청문회 2) 오픈AI 자금조달 3) 3일간 랠리(?) 차익실현"
     },
     {
       "id": "semi",
@@ -375,7 +375,7 @@
       "topics": [
         "semi"
       ],
-      "count": 595,
+      "count": 596,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 인텔 (INTC) — 데이비드 진스너 CFO는 일부 파운드리 고객들이 생산능력을 확보하기 위해 선급금 지급 또는 지분 투자를 제안하고 있다고 밝힘. 현재 약 700억 달러의 유동성을 확보하고 있어 추가 자금 조달은 필요하지 않지만, 매력적인 전략적..."
     },
     {
@@ -438,7 +438,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 202,
+      "count": 201,
       "focus": "미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러..."
     },
     {
@@ -457,7 +457,7 @@
         "japan"
       ],
       "count": 49,
-      "focus": "메타 뮤즈, 이달 韓 상륙 …국내 AI 에이전트 시장 지각변동 예고 메타의 인공지능(AI) 에이전트 서비스 '뮤즈'가 이르면 이달 한국에서 서비스를 시작한다. 몇몇 국내 기업과 서비스 제휴 등을 논의하고 있는 것으로 파악된다 . 네이버와 카카오가 연내 AI 에이전트 서비스를 시작할 예정인 만큼 국내 AI 에이전트..."
+      "focus": "일본 마운자로(스시자로) 원정 규제 팩트 정리 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 정부 경고, 제약사 공급..."
     },
     {
       "id": "flows",
@@ -919,17 +919,17 @@
       "datetime": "2026-12-02T23:54:51.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "credit",
         "macro",
         "semi",
         "power"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의...",
+      "lead": 2,
       "tickers": [
         "SNDK"
-      ],
-      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의..."
+      ]
     },
     {
       "id": "insidertracking/70790",
@@ -1569,12 +1569,15 @@
       "datetime": "2026-12-04T05:02:54.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한...",
-      "tickers": []
+      "tickers": [],
+      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한..."
     },
     {
       "id": "bornlupin/21326",
@@ -1646,16 +1649,15 @@
       "localDateKst": "2026-12-03",
       "tags": [
         "semi",
-        "power",
-        "ai-policy"
+        "power"
       ],
-      "lead": 1,
       "score": 94,
       "hasText": true,
+      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인..."
+      ]
     },
     {
       "id": "bornlupin/21345",
@@ -1676,6 +1678,38 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73370",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73370",
+      "datetime": "2026-12-04T14:02:08.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>미국 비농업 고용지표 예상 밖 부진, 미 국채금리 하락·달러 급락…현물 금 하락폭 0.6%로 축소 (중국언론) •미국의 11월 비농업 고용자 수가 시장 예상치인 9만 명 증가와 달리 6,000명 감소한..."
+    },
+    {
+      "id": "HANAchina/73369",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73369",
+      "datetime": "2026-12-04T14:00:22.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "000660.KS"
+      ],
+      "summary": ">>SK하이닉스 자회사 Solidigm, 미국 뉴욕주 450억 달러 규모 NAND 공장 건설 계획 철회 (로이터) •관계자에 따르면 SK하이닉스 자회사 Solidigm이 미국 뉴욕주 북부에 450억 달러..."
+    },
     {
       "id": "insidertracking/70963",
       "channel": "insidertracking",
@@ -1957,7 +1991,7 @@
       "datetime": "2026-12-04T11:18:15.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -1967,8 +2001,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "양자보안 및 AI의 발전과 관련해 요 며칠 사이버 인프라에 대한 다양한 논의들이 오가고 있습니다. 그런데 대규모 사이버 공격의 위험 자체가 금융시장에서 거래되고 있다는 사실을 알고 계셨나요? Cyber..."
+      "summary": "양자보안 및 AI의 발전과 관련해 요 며칠 사이버 인프라에 대한 다양한 논의들이 오가고 있습니다. 그런데 대규모 사이버 공격의 위험 자체가 금융시장에서 거래되고 있다는 사실을 알고 계셨나요? Cyber...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73362",
@@ -2030,10 +2064,10 @@
       ],
       "score": 59,
       "hasText": true,
+      "summary": "구글 크롬이 2027년 3월 15일부터 ECDSA P-256 키를 사용하는 인증기관이 발급한 웹사이트 보안 인증서에 대한 신뢰를 중단할 예정. 해당 날짜 이후 크롬은 영향을 받는 웹사이트가 인증서를 교체할...",
       "tickers": [
         "GOOG"
-      ],
-      "summary": "구글 크롬이 2027년 3월 15일부터 ECDSA P-256 키를 사용하는 인증기관이 발급한 웹사이트 보안 인증서에 대한 신뢰를 중단할 예정. 해당 날짜 이후 크롬은 영향을 받는 웹사이트가 인증서를 교체할..."
+      ]
     },
     {
       "id": "HANAchina/73357",
@@ -2127,10 +2161,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아 오버나잇 -5%",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 오버나잇 -5%"
+      ]
     },
     {
       "id": "bornlupin/21424",
@@ -2201,12 +2235,15 @@
       "datetime": "2026-12-04T05:02:54.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한...",
-      "tickers": []
+      "tickers": [],
+      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한..."
     },
     {
       "id": "HANAchina/73347",
@@ -2215,15 +2252,17 @@
       "datetime": "2026-12-04T04:58:52.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": ">>Anthropic, 12월 21일 나스닥100 편입…패시브 매수 수요 120억 달러 상회 전망 •Anthropic이 12월 21일 미국 증시 개장 전 나스닥100 지수에 공식 편입. JPMorgan은...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>Anthropic, 12월 21일 나스닥100 편입…패시브 매수 수요 120억 달러 상회 전망 •Anthropic이 12월 21일 미국 증시 개장 전 나스닥100 지수에 공식 편입. JPMorgan은..."
     },
     {
       "id": "insidertracking/70922",
@@ -2232,18 +2271,15 @@
       "datetime": "2026-12-04T04:46:15.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 92,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 법무부는 기업의 AI 규제 준수를 위한 지침을 발표하면서 법무부가 AI 전반을 규제하는 일반 규제기관...",
       "tickers": [
         "NVDA",
         "005930.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 법무부는 기업의 AI 규제 준수를 위한 지침을 발표하면서 법무부가 AI 전반을 규제하는 일반 규제기관..."
+      ]
     },
     {
       "id": "HANAchina/73346",
@@ -2254,11 +2290,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": ">>인도 중앙은행, 예상 밖 기준금리 50bp 인상 •인도 중앙은행이 기준금리를 기존 5.5%에서 6%로 50bp 인상. 시장 예상치는 5.75%(+25bp) •총재는 인도 경제가 견조한 성장세를 유지하고...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>인도 중앙은행, 예상 밖 기준금리 50bp 인상 •인도 중앙은행이 기준금리를 기존 5.5%에서 6%로 50bp 인상. 시장 예상치는 5.75%(+25bp) •총재는 인도 경제가 견조한 성장세를 유지하고..."
     },
     {
       "id": "HANAchina/73345",
@@ -2267,16 +2303,17 @@
       "datetime": "2026-12-04T04:30:50.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 60,
       "hasText": true,
-      "summary": ">>2026년 3분기 YMTC NAND 비트 출하량 세계 3위…시장점유율 16% (Counterpoint) •최신 「2026년 3분기 글로벌 메모리 시장 추적 보고서」에 따르면, 삼성전자가 비트 출하량 기준...",
-      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": ">>2026년 3분기 YMTC NAND 비트 출하량 세계 3위…시장점유율 16% (Counterpoint) •최신 「2026년 3분기 글로벌 메모리 시장 추적 보고서」에 따르면, 삼성전자가 비트 출하량 기준..."
     },
     {
       "id": "insidertracking/70920",
@@ -2309,6 +2346,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 76,
       "hasText": true,
       "media": {
@@ -2317,11 +2355,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>Polymarket: 젠슨 황의 엔비디아 CEO 사임 가능성 상승 (중국언론) •12월 3일(현지시간) 젠슨 황이 미국 상원 청문회에 출석한 이후, Polymarket에서 그가 엔비디아 CEO직을 더 이상...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>Polymarket: 젠슨 황의 엔비디아 CEO 사임 가능성 상승 (중국언론) •12월 3일(현지시간) 젠슨 황이 미국 상원 청문회에 출석한 이후, Polymarket에서 그가 엔비디아 CEO직을 더 이상..."
     },
     {
       "id": "HANAchina/73342",
@@ -2332,11 +2369,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
-      "summary": "•OpenAI 소식 발표후 중국 증시 상승폭 축소 •나스닥 선물과 홍콩, 대만 증시 하락 전환",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "•OpenAI 소식 발표후 중국 증시 상승폭 축소 •나스닥 선물과 홍콩, 대만 증시 하락 전환"
     },
     {
       "id": "HANAchina/73339",
@@ -2349,8 +2386,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "summary": ">>젠슨 황 청문회서 “엘비스 프레슬리가 아직 살아 있다고 생각하나?”, “밤에 출발하면 태양에 착륙할 수 있다고 생각하나?” 질문 받아…중국 네티즌들 “지능을 모욕하는 수준” 분노 •미 동부시간 12월...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>젠슨 황 청문회서 “엘비스 프레슬리가 아직 살아 있다고 생각하나?”, “밤에 출발하면 태양에 착륙할 수 있다고 생각하나?” 질문 받아…중국 네티즌들 “지능을 모욕하는 수준” 분노 •미 동부시간 12월..."
     },
     {
       "id": "bornlupin/21421",
@@ -2378,11 +2415,11 @@
         "ai-policy",
         "equity"
       ],
+      "lead": 2,
       "score": 70,
       "hasText": true,
-      "summary": ">>OpenAI의 11월 매출이 내부 목표치보다 약 20% 낮았음 (WSJ) •OpenAI가 4분기 내부 매출 목표를 달성하지 못하고 있는 것으로 보도. 이에 따라 잠재적인 IPO를 앞두고 재무실적을 개선해야...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>OpenAI의 11월 매출이 내부 목표치보다 약 20% 낮았음 (WSJ) •OpenAI가 4분기 내부 매출 목표를 달성하지 못하고 있는 것으로 보도. 이에 따라 잠재적인 IPO를 앞두고 재무실적을 개선해야..."
     },
     {
       "id": "insidertracking/70913",
@@ -3725,17 +3762,15 @@
       "datetime": "2026-12-03T03:02:03.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "earnings",
         "semi",
-        "ai-policy"
+        "earnings"
       ],
-      "lead": 2,
       "score": 66,
       "hasText": true,
+      "summary": "엔비디아, 중국 기업들로부터 RTX Pro 5500 1,000만 개 이상 주문 확보…660억 달러 매출 잠재력 - The Information • 바이트댄스를 비롯한 중국 AI 기업들은 엔비디아의 데스크톱용...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아, 중국 기업들로부터 RTX Pro 5500 1,000만 개 이상 주문 확보…660억 달러 매출 잠재력 - The Information • 바이트댄스를 비롯한 중국 AI 기업들은 엔비디아의 데스크톱용..."
+      ]
     },
     {
       "id": "bornlupin/21405",
@@ -3748,8 +3783,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "중국 AI 전문가들, 앤트로픽·오픈AI의 최첨단 연구 ‘속도 조절’ 요구 거부 중국 측 반박: 중국의 주요 AI 전문가들이 오픈AI와 앤트로픽 수장들의 최첨단 AI 개발 ‘속도 조절’ 요구를 거부하며, 중국이..."
+      "summary": "중국 AI 전문가들, 앤트로픽·오픈AI의 최첨단 연구 ‘속도 조절’ 요구 거부 중국 측 반박: 중국의 주요 AI 전문가들이 오픈AI와 앤트로픽 수장들의 최첨단 AI 개발 ‘속도 조절’ 요구를 거부하며, 중국이...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70824",
@@ -3796,17 +3831,16 @@
       "datetime": "2026-12-03T01:29:56.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy"
+        "semi"
       ],
       "score": 83,
       "hasText": true,
+      "summary": "IDC- AWS re:Invent 2026 핵심 평가 – From Silicon to Agents(반도체에서 AI 에이전트까지) 1. AWS의 풀스택 반도체 전략 AWS는 Nitro v7, Graviton...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMZN"
-      ],
-      "summary": "IDC- AWS re:Invent 2026 핵심 평가 – From Silicon to Agents(반도체에서 AI 에이전트까지) 1. AWS의 풀스택 반도체 전략 AWS는 Nitro v7, Graviton..."
+      ]
     },
     {
       "id": "HANAchina/73263",
@@ -3834,7 +3868,6 @@
       "tags": [
         "power"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
       "media": {
@@ -3843,8 +3876,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국 데이터센터 건설 지출, 사상 최초 연 환산 1,000억 달러 돌파 2026년 10월 미국 데이터센터 건설 지출이 사상 처음으로 연율 1,000억 달러를 돌파. AI 투자 붐이 미국 경제성장의 핵심..."
+      "summary": "미국 데이터센터 건설 지출, 사상 최초 연 환산 1,000억 달러 돌파 2026년 10월 미국 데이터센터 건설 지출이 사상 처음으로 연율 1,000억 달러를 돌파. AI 투자 붐이 미국 경제성장의 핵심...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/70820",
@@ -3895,7 +3929,6 @@
         "ai-policy",
         "equity"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -3904,8 +3937,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "OpenAI 공식 발표 개발자들에게 좋은 소식입니다. OpenAI와 SpaceX 양사 팀은 긴밀히 협력해 Astra를 포함한 OpenAI의 모델을 Build(구 Cursor)에서 제공하는 새로운 계약을..."
+      "summary": "OpenAI 공식 발표 개발자들에게 좋은 소식입니다. OpenAI와 SpaceX 양사 팀은 긴밀히 협력해 Astra를 포함한 OpenAI의 모델을 Build(구 Cursor)에서 제공하는 새로운 계약을...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21399",
@@ -3914,17 +3948,17 @@
       "datetime": "2026-12-02T23:54:51.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "credit",
         "macro",
         "semi",
         "power"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의...",
+      "lead": 2,
       "tickers": [
         "SNDK"
-      ],
-      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의..."
+      ]
     },
     {
       "id": "HANAchina/73252",
@@ -4007,16 +4041,14 @@
       "datetime": "2026-12-02T23:37:41.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "power",
-        "macro"
+        "power"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
+      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia...",
       "tickers": [
         "GOOG"
-      ],
-      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia..."
+      ]
     },
     {
       "id": "bornlupin/21397",
@@ -4026,16 +4058,15 @@
       "localDateKst": "2026-12-03",
       "tags": [
         "semi",
-        "power",
-        "ai-policy"
+        "power"
       ],
-      "lead": 1,
       "score": 94,
       "hasText": true,
+      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인..."
+      ]
     },
     {
       "id": "insidertracking/70811",
@@ -4068,7 +4099,6 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -4077,8 +4107,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "앤트로픽(Anthropic), Claude Opus 5.6 및 Sonnet 5.6 출시 임박 클로드 사용자들에게 매우 반가운 소식입니다. Opus 5.6과 Sonnet 5.6의 테스트가 일단 공식적으로..."
+      "summary": "앤트로픽(Anthropic), Claude Opus 5.6 및 Sonnet 5.6 출시 임박 클로드 사용자들에게 매우 반가운 소식입니다. Opus 5.6과 Sonnet 5.6의 테스트가 일단 공식적으로...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73250",
@@ -4149,13 +4180,13 @@
       ],
       "score": 73,
       "hasText": true,
+      "summary": "메타, 구글·블랙스톤 합작사와 수십억 달러를 넘어서는 대규모 AI 칩 임대 계약 임박 메타의 대규모 TPU 확보 계약 구글과 블랙스톤의 합작 AI 클라우드 기업인 크럭스 AI(Crux AI)로부터 약...",
       "tickers": [
         "GOOG"
       ],
       "relatedTickers": [
         "AVGO"
-      ],
-      "summary": "메타, 구글·블랙스톤 합작사와 수십억 달러를 넘어서는 대규모 AI 칩 임대 계약 임박 메타의 대규모 TPU 확보 계약 구글과 블랙스톤의 합작 AI 클라우드 기업인 크럭스 AI(Crux AI)로부터 약..."
+      ]
     },
     {
       "id": "insidertracking/70808",
@@ -4399,13 +4430,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "테슬라, 인텔과 AI 반도체 생산 협의 중 • 소식통에 따르면 테슬라가 자체 설계한 AI 반도체를 인텔의 파운드리 서비스를 통해 생산하는 방안을 논의한 것 으로 알려짐. • 이번 논의는 테슬라의 반도체 생산...",
+      "lead": 1,
       "tickers": [
         "TSLA"
-      ],
-      "summary": "테슬라, 인텔과 AI 반도체 생산 협의 중 • 소식통에 따르면 테슬라가 자체 설계한 AI 반도체를 인텔의 파운드리 서비스를 통해 생산하는 방안을 논의한 것 으로 알려짐. • 이번 논의는 테슬라의 반도체 생산..."
+      ]
     },
     {
       "id": "HANAchina/73237",
@@ -4466,16 +4497,15 @@
       "datetime": "2026-12-02T12:53:43.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "웰스파고, 엔비디아( $NVDA ) , Overweight 등급 ,목표주가 $250 1. 베라 루빈(Vera Rubin) 생산 확대 가속화 현재 월 1,000대 이상의 베라 루빈 랙을 출하하고 있으며 출하량은...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "웰스파고, 엔비디아( $NVDA ) , Overweight 등급 ,목표주가 $250 1. 베라 루빈(Vera Rubin) 생산 확대 가속화 현재 월 1,000대 이상의 베라 루빈 랙을 출하하고 있으며 출하량은..."
+      ]
     },
     {
       "id": "bornlupin/21392",
@@ -4484,14 +4514,14 @@
       "datetime": "2026-12-02T12:46:48.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 79,
       "hasText": true,
+      "summary": "키뱅크(KeyBanc), 아마존( $AMZN ) 투자의견 비중확대(Overweight) , 목표주가 345달러 “AWS re:Invent 2026은 아마존이 에이전틱 AI 시대에 맞춰 시스템 아키텍처를 어떻게...",
       "tickers": [
         "AMZN"
-      ],
-      "summary": "키뱅크(KeyBanc), 아마존( $AMZN ) 투자의견 비중확대(Overweight) , 목표주가 345달러 “AWS re:Invent 2026은 아마존이 에이전틱 AI 시대에 맞춰 시스템 아키텍처를 어떻게..."
+      ]
     },
     {
       "id": "HANAchina/73233",
@@ -4972,14 +5002,14 @@
       "datetime": "2026-12-02T06:02:20.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "japan"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
+      "summary": "메타 뮤즈, 이달 韓 상륙 …국내 AI 에이전트 시장 지각변동 예고 메타의 인공지능(AI) 에이전트 서비스 '뮤즈'가 이르면 이달 한국에서 서비스를 시작한다. 몇몇 국내 기업과 서비스 제휴 등을 논의하고 있는...",
       "tickers": [
         "017670.KS"
-      ],
-      "summary": "메타 뮤즈, 이달 韓 상륙 …국내 AI 에이전트 시장 지각변동 예고 메타의 인공지능(AI) 에이전트 서비스 '뮤즈'가 이르면 이달 한국에서 서비스를 시작한다. 몇몇 국내 기업과 서비스 제휴 등을 논의하고 있는..."
+      ]
     },
     {
       "id": "HANAchina/73202",
@@ -5171,13 +5201,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "메모리 재고 10일 미만으로 급감…2027년 공급 부족 심화, 삼성전자 HBM 가격 150% 인상 전망 시장 분석에 따르면 메모리 수요는 여전히 둔화 조짐을 보이지 않고 있으며, 재고 수준은 10일 미만으로...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "메모리 재고 10일 미만으로 급감…2027년 공급 부족 심화, 삼성전자 HBM 가격 150% 인상 전망 시장 분석에 따르면 메모리 수요는 여전히 둔화 조짐을 보이지 않고 있으며, 재고 수준은 10일 미만으로..."
+      ]
     },
     {
       "id": "insidertracking/70730",
@@ -6991,38 +7020,6 @@
       "hasText": true,
       "summary": ">>미국 지역은행 또 파산…59억 달러 규모 은행 인수, 아파트 대출 리스크 부각 •United Trust Bank가 다가구 주택 상업용 부동산 대출 부실이 집중적으로 악화되면서 금융당국에 의해 폐쇄됐음....",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/73079",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73079",
-      "datetime": "2026-11-30T22:48:23.000Z",
-      "localDateKst": "2026-12-01",
-      "tags": [
-        "market-note"
-      ],
-      "score": 57,
-      "hasText": true,
-      "summary": ">>중국 타이어 업계, 집단 가격 인상…“내년 1월 추가 인상 가능성” (대만경제일보) •중국 타이어 업계 10여 개 업체가 12월 1일부터 잇따라 가격을 2~5% 인상하며, 일부 품목은 최대 10%....",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73078",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73078",
-      "datetime": "2026-11-30T22:44:48.000Z",
-      "localDateKst": "2026-12-01",
-      "tags": [
-        "geo",
-        "semi"
-      ],
-      "score": 66,
-      "hasText": true,
-      "summary": ">>NVIDIA, 이스라엘 AI 인프라 대규모 구축…20만 개 이상 GPU 배치 계획 (대만경제일보) •NVIDIA는 이스라엘에서 관련 파트너들과 대규모로 AI 인프라를 구축하고 있으며, 해당 AI 시설에...",
-      "lead": 2,
-      "tickers": [
-        "NVDA"
-      ]
     },
     {
       "id": "bornlupin/21355",
@@ -9516,17 +9513,15 @@
       "datetime": "2026-12-03T03:02:03.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "earnings",
         "semi",
-        "ai-policy"
+        "earnings"
       ],
-      "lead": 2,
       "score": 66,
       "hasText": true,
+      "summary": "엔비디아, 중국 기업들로부터 RTX Pro 5500 1,000만 개 이상 주문 확보…660억 달러 매출 잠재력 - The Information • 바이트댄스를 비롯한 중국 AI 기업들은 엔비디아의 데스크톱용...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아, 중국 기업들로부터 RTX Pro 5500 1,000만 개 이상 주문 확보…660억 달러 매출 잠재력 - The Information • 바이트댄스를 비롯한 중국 AI 기업들은 엔비디아의 데스크톱용..."
+      ]
     },
     {
       "id": "bornlupin/21405",
@@ -9539,8 +9534,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "중국 AI 전문가들, 앤트로픽·오픈AI의 최첨단 연구 ‘속도 조절’ 요구 거부 중국 측 반박: 중국의 주요 AI 전문가들이 오픈AI와 앤트로픽 수장들의 최첨단 AI 개발 ‘속도 조절’ 요구를 거부하며, 중국이..."
+      "summary": "중국 AI 전문가들, 앤트로픽·오픈AI의 최첨단 연구 ‘속도 조절’ 요구 거부 중국 측 반박: 중국의 주요 AI 전문가들이 오픈AI와 앤트로픽 수장들의 최첨단 AI 개발 ‘속도 조절’ 요구를 거부하며, 중국이...",
+      "tickers": []
     },
     {
       "id": "insidertracking/70824",
@@ -9587,17 +9582,16 @@
       "datetime": "2026-12-03T01:29:56.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy"
+        "semi"
       ],
       "score": 83,
       "hasText": true,
+      "summary": "IDC- AWS re:Invent 2026 핵심 평가 – From Silicon to Agents(반도체에서 AI 에이전트까지) 1. AWS의 풀스택 반도체 전략 AWS는 Nitro v7, Graviton...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMZN"
-      ],
-      "summary": "IDC- AWS re:Invent 2026 핵심 평가 – From Silicon to Agents(반도체에서 AI 에이전트까지) 1. AWS의 풀스택 반도체 전략 AWS는 Nitro v7, Graviton..."
+      ]
     },
     {
       "id": "HANAchina/73263",
@@ -9625,7 +9619,6 @@
       "tags": [
         "power"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
       "media": {
@@ -9634,8 +9627,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국 데이터센터 건설 지출, 사상 최초 연 환산 1,000억 달러 돌파 2026년 10월 미국 데이터센터 건설 지출이 사상 처음으로 연율 1,000억 달러를 돌파. AI 투자 붐이 미국 경제성장의 핵심..."
+      "summary": "미국 데이터센터 건설 지출, 사상 최초 연 환산 1,000억 달러 돌파 2026년 10월 미국 데이터센터 건설 지출이 사상 처음으로 연율 1,000억 달러를 돌파. AI 투자 붐이 미국 경제성장의 핵심...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/70820",
@@ -9686,7 +9680,6 @@
         "ai-policy",
         "equity"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -9695,8 +9688,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "OpenAI 공식 발표 개발자들에게 좋은 소식입니다. OpenAI와 SpaceX 양사 팀은 긴밀히 협력해 Astra를 포함한 OpenAI의 모델을 Build(구 Cursor)에서 제공하는 새로운 계약을..."
+      "summary": "OpenAI 공식 발표 개발자들에게 좋은 소식입니다. OpenAI와 SpaceX 양사 팀은 긴밀히 협력해 Astra를 포함한 OpenAI의 모델을 Build(구 Cursor)에서 제공하는 새로운 계약을...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21399",
@@ -9705,17 +9699,17 @@
       "datetime": "2026-12-02T23:54:51.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "credit",
         "macro",
         "semi",
         "power"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의...",
+      "lead": 2,
       "tickers": [
         "SNDK"
-      ],
-      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의..."
+      ]
     },
     {
       "id": "HANAchina/73252",
@@ -9798,16 +9792,14 @@
       "datetime": "2026-12-02T23:37:41.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "power",
-        "macro"
+        "power"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
+      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia...",
       "tickers": [
         "GOOG"
-      ],
-      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia..."
+      ]
     },
     {
       "id": "bornlupin/21397",
@@ -9817,16 +9809,15 @@
       "localDateKst": "2026-12-03",
       "tags": [
         "semi",
-        "power",
-        "ai-policy"
+        "power"
       ],
-      "lead": 1,
       "score": 94,
       "hasText": true,
+      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인..."
+      ]
     },
     {
       "id": "insidertracking/70811",
@@ -9859,7 +9850,6 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -9868,8 +9858,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "앤트로픽(Anthropic), Claude Opus 5.6 및 Sonnet 5.6 출시 임박 클로드 사용자들에게 매우 반가운 소식입니다. Opus 5.6과 Sonnet 5.6의 테스트가 일단 공식적으로..."
+      "summary": "앤트로픽(Anthropic), Claude Opus 5.6 및 Sonnet 5.6 출시 임박 클로드 사용자들에게 매우 반가운 소식입니다. Opus 5.6과 Sonnet 5.6의 테스트가 일단 공식적으로...",
+      "lead": 1,
+      "tickers": []
     }
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
