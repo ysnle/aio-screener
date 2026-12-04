@@ -157,6 +157,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/sec-fundamentals-store.mjs restore --match-manifest
+      - name: Fetch the pinned browser data
+        # The reflection sweep (group daily) judges code on the pinned public-data snapshot (architecture/browser-data-
+        # fixture.json) and its own data day, so a data refresh cannot turn a source push red; it materializes the pin
+        # into the temp dir itself (scripts/lib/reflection-browser-plan.mjs fixtureDataRoot), which needs the pinned
+        # commit in this shallow clone. public-data/ stays the checkout's: the shard's other gates read it.
+        if: matrix.group == 'daily'
+        run: git fetch --no-tags --depth=1 origin "$(node scripts/browser-data-fixture.mjs sha)"
       - name: Run all gates in shard
         env:
           # Keep the runner reports and redacted failure sidecars outside the checkout.

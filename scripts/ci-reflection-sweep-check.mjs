@@ -16,12 +16,21 @@
 //             (never copied), each driven with the clock point as both its `nowMs` and the process wall clock.
 // Invariants I1–I7 (see INVARIANTS) are counted per cell with up to five examples each.
 //
+// Data: the pinned browser fixture (architecture/browser-data-fixture.json, read through reflection-browser-plan.mjs
+// fixtureDataRoot: materialized into the temp dir, or installed over public-data/ as CI does), so the clock matrix is the
+// pin's (the data day comes from the data) and a data refresh cannot turn a source push red; `--live` reads the working
+// tree's public-data/ instead (the owner's daily report, a check of today's data). The watchdog judges live data.
+//
 // Exit: structural violations that do not depend on today's data values fail (a reader throws or fails to load, text
-// garbage, a reader that reads the wall clock although it is given nowMs). Data-dependent counts are held to the ratchet
-// scripts/reflection-sweep-baseline.json (per rule, the most allowed) and fail only when a count rises.
-//   node scripts/ci-reflection-sweep-check.mjs [--report] [--update-baseline] [--json <file>] [--full] [--verbose]
+// garbage, a reader that reads the wall clock although it is given nowMs), and so does any rule the baseline lists under
+// `mustBeZero` (readers disagreeing with each other or with a recomputation: a code defect on any data). The other
+// counts are held to the ratchet scripts/reflection-sweep-baseline.json (per rule, the most allowed) and fail only when
+// a count rises on the data the baseline names (`data`, the pinned commit, screen-structure.mjs sameBaselineData); on
+// any other data a rise is reported, not failed.
+//   node scripts/ci-reflection-sweep-check.mjs [--report] [--update-baseline] [--live] [--json <file>] [--full] [--verbose]
 //   --report           print everything, never fail
-//   --update-baseline  rewrite the ratchet from this run's counts
+//   --update-baseline  rewrite the ratchet from this run's counts (refused on data other than the pinned fixture)
+//   --live             read the working tree's public-data/ instead of the pinned fixture
 //   --full             heavy readers on the whole universe at every clock point (slow; default: whole universe at
 //                      three clock points, the stratified sample at all of them); the DOM tier at every clock point
 //   --daily <file>     write the owner's daily Korean report (markdown) as well
@@ -51,6 +60,8 @@ import { routeBlocks, sourceOf, lineOf } from './lib/reflection-routes.mjs';
 import { readThemeMap, readKrThemeMap } from './lib/classic-registries.mjs';
 import { loadArtifacts, perSymbolArtifacts, coverageTable, issuerKey, slashDay, dayOf } from './lib/reflection-universe.mjs';
 import { buildClockMatrix, openDayOracle, sessionsAfter, reportPassedMs, zonedDate, zonedInstant, addDays, ZONE } from './lib/reflection-clock.mjs';
+import { fixtureDataRoot } from './lib/reflection-browser-plan.mjs';
+import { sameBaselineData } from './lib/screen-structure.mjs';
 
 const started = Date.now();
 const argv = process.argv.slice(2);
@@ -68,7 +79,14 @@ const REPLAY_DIR = valueOf('--replay-child');
 const REPLAY_CLOCK = valueOf('--clock') ? Number(valueOf('--clock')) : null;
 const REPLAY_PHASE = valueOf('--phase');
 const NO_DOM = flag('--no-dom');
+const LIVE = flag('--live');
 const BASELINE = join(root, 'scripts/reflection-sweep-baseline.json');
+// The data this run reads and its identity: a replay child its commit's directory; --live the working tree; otherwise
+// the pinned fixture (sha set), or the working tree with sha null when the pin is not in this clone.
+const DATA = REPLAY_DIR ? { dir: REPLAY_DIR, sha: null, note: `replay ${REPLAY_DIR}` }
+  : LIVE ? { dir: join(root, 'public-data'), sha: null, note: 'working-tree public-data (--live)' }
+  : fixtureDataRoot({ log: (line) => console.log(line) });
+const DATA_DIR = DATA.dir;
 const DAY = 86400000;
 
 // ---- readers, imported by path; a module that does not load is a structural violation, reported, never patched ----
@@ -186,7 +204,7 @@ function withWallClock(ms, run) {
 }
 
 // ---- data ----
-const A = loadArtifacts({ expand: M.expand, readHistoryRows: M.historyRows.readHistoryRows, readThemeMap, readKrThemeMap, dataDir: REPLAY_DIR });
+const A = loadArtifacts({ expand: M.expand, readHistoryRows: M.historyRows.readHistoryRows, readThemeMap, readKrThemeMap, dataDir: DATA_DIR });
 const calendar = A.calendar;
 const briefsArtifact = A.briefs;
 const briefs = Array.isArray(briefsArtifact?.briefs) ? briefsArtifact.briefs : [];
@@ -200,6 +218,9 @@ const secDefaults = A.secSummary?.recordDefaults || {};
 const profileByKey = new Map(Object.values(A.profiles).filter(Boolean).map((profile) => [issuerKey(profile.symbol), profile]));
 const sicOf = (sym) => { const n = Number(String(A.fiscal?.issuerSic?.[sym] || '').split('|')[0]); return Number.isFinite(n) && n > 0 ? n : null; };
 
+// The instant the screener artifact was written (its asOf); a row cannot hold a session completed after it.
+const SCREENER_WRITTEN_MS = Date.parse(A.screener?.asOf || '') || 0;
+const completedWhenWritten = (market, t, writtenMs = SCREENER_WRITTEN_MS) => M.calendar.latestCompletedSession?.(market, Math.max(t, writtenMs))?.date || null;
 const dataDay = zonedDate(Math.max(...[A.screener?.asOf, calendar?.generatedAt, briefsArtifact?.generatedAt, A.consensus?.generatedAt].map((v) => Date.parse(v || '')).filter(Number.isFinite)), ZONE.US);
 const registry = M.calendar.MARKET_CALENDAR_REGISTRY;
 const isOpen = openDayOracle(registry);
@@ -287,6 +308,10 @@ const INVARIANTS = {
   S: 'structural (reader load failure, throw, wall-clock read despite nowMs)'
 };
 const STRUCTURAL = new Set(['S:load', 'S:throw', 'S:wall-clock', 'I5:garbage']);
+// Rules that compare readers with each other or with a recomputation from the same data: a violation is a code defect
+// on any data, so --update-baseline lists them under `mustBeZero` once they are at zero. A KR weight row and the
+// screener's RS benchmark field are producer data, judged by the ratchet like the other data-dependent rules.
+const ZERO_ON_ANY_DATA = (id) => /^I[567]:/.test(id) || (/^I1:/.test(id) && !/KR weight row|screener RS benchmark/.test(id));
 const tally = new Map(); // `${inv}:${rule}` → { inv, rule, reader, cells, violations, examples, symbols:Set }
 const cell = (inv, rule, reader) => {
   const id = `${inv}:${rule}`;
@@ -573,7 +598,7 @@ const domDir = join(tmpdir(), `aio-reflection-dom-${process.pid}`);
 const domRuns = DOM_CLOCKS.map((clock, i) => {
   mkdirSync(domDir, { recursive: true });
   const config = join(domDir, `config-${i}.json`), out = join(domDir, `out-${i}.json`);
-  writeFileSync(config, JSON.stringify({ clockMs: clock.ms, routes: DOM_ROUTES, subjects: { ticker: tickerSubjects, fundamental: tickerSubjects.filter((s) => !/\.K[SQ]$/.test(s)).slice(0, 3), ...(themeSubject ? { 'theme-detail': [themeSubject] } : {}) }, dataDir: REPLAY_DIR, interact: true, toolSymbols }));
+  writeFileSync(config, JSON.stringify({ clockMs: clock.ms, routes: DOM_ROUTES, subjects: { ticker: tickerSubjects, fundamental: tickerSubjects.filter((s) => !/\.K[SQ]$/.test(s)).slice(0, 3), ...(themeSubject ? { 'theme-detail': [themeSubject] } : {}) }, dataDir: DATA_DIR, interact: true, toolSymbols }));
   const t0 = RealDate.now();
   return new Promise((resolve) => {
     // stderr goes to a file: this process is busy in the synchronous symbol sweep and would not drain a pipe.
@@ -620,7 +645,7 @@ for (const key of REPLAY_CLOCK != null ? keys.filter((k) => SAMPLE.has(k)) : key
       if (themeLeg) {
         const theme = st.catalog.find((item) => item.id === themeLeg.id);
         const members = new Set((theme?.leaders?.length ? theme.leaders : (theme?.subThemes || []).flatMap((sub) => sub?.tickers || [])).map((s) => String(s).toUpperCase()));
-        const values = rowList.filter((r) => members.has(String(r.sym).toUpperCase()) && dayOf(r.factorSessionDate) === session).map((r) => Number(r.ret1d)).filter(Number.isFinite);
+        const values = rowList.filter((r) => members.has(String(r.sym).toUpperCase()) && dayOf(r.factorSessionDate) === session).map((r) => finiteOrNull(r.ret1d)).filter((v) => v != null); // a missing return is no return, never 0
         const m = median(values);
         check('I6', 'session-tie theme median differs from recomputed same-session median', reader, m != null && Math.abs(m - themeLeg.change) < 0.05, { symbol: sym, session, theme: themeLeg.id, printed: +themeLeg.change.toFixed(2), recomputed: m == null ? null : +m.toFixed(2), members: values.length });
       }
@@ -739,7 +764,11 @@ for (const key of REPLAY_CLOCK != null ? keys.filter((k) => SAMPLE.has(k)) : key
       const held = dayOf(A.screener?.factorSessionDateByMarket?.[market]);
       const expect = [completed, held].filter(Boolean).sort()[0];
       if (expect && row._source === 'core') check('I4', 'row session behind its market\'s session in the same artifact', 'screener row factorSessionDate', session >= expect, { ...where, session, expected: expect, market });
-      if (completed) check('I4', 'row session ahead of its market\'s last completed session', 'screener row factorSessionDate', session <= completed, { ...where, session, completed, market });
+      // "Ahead" is judged when the row could exist: at a clock before the artifact was written (the matrix's same-day
+      // pre-market and regular points on data cut after that day's close) the row naturally holds a session not yet
+      // complete at the clock, which is the clock preceding the data, not a row claiming a future session.
+      const written = completedWhenWritten(market, t);
+      if (written) check('I4', 'row session ahead of its market\'s last completed session', 'screener row factorSessionDate', session <= written, { ...where, session, completed: written, market });
     }
   }
   timing.symbols = (timing.symbols || 0) + (RealDate.now() - t0);
@@ -856,7 +885,7 @@ const SECTOR_NAMES = { XLK: ['기술'], XLF: ['금융'], XLE: ['에너지'], XLV
 const modelSubjects = [...allThemes.filter((t) => t?.id && t?.name).map((t) => [`theme:${t.id}`, 'theme', String(t.name)]),
   ...Object.entries(SECTOR_NAMES).map(([etf, names]) => [`sector:${etf}`, 'sector', ...names])];
 const extractor = createFactExtractor({ tickers: [...universeKeys], dataDay, modelSubjects });
-const readPublic = (name) => { try { const p = REPLAY_DIR ? join(REPLAY_DIR, name) : join(root, 'public-data', name); return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null; } catch (_) { return null; } };
+const readPublic = (name) => { try { const p = join(DATA_DIR, name); return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null; } catch (_) { return null; } };
 // The screens whose per-screen AI reading a route shows (src/ui renderScreenReading call sites), and the packet each was given.
 const ROUTE_SCREENS = { signal: ['signal'], breadth: ['breadth'], macro: ['macro'], fxbond: ['fxbond'], sentiment: ['sentiment'], charts: ['charts'], technical: ['charts'], themes: ['themes', 'korea'], 'market-news': ['news'] };
 const packetsByRoute = {};
@@ -910,23 +939,32 @@ for (const run of domResults) {
 }
 // I4: in a pending-close phase (page-close.js pendingClose: the topbar's US close has not arrived for every index column),
 // a face header dated an older close ("11/27 미국 종가 기준", "11/27 기준") names the close still arriving.
+// The older-close header in a block's text, or null: { index } of the match when it is dated before `page`.
+function olderCloseHeader(text, page) {
+  const m = /(?:^|[\s,(])(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(?:미국\s*)?(?:종가\s*)?기준/.exec(text || '');
+  // A header: "M/D (미국) 종가 기준" anywhere, or a bare "M/D 기준" opening the block; a per-value date inside a row
+  // ("하이일드 368bp, 11/27 기준") is that value's own date, also when the row opens the block ("1일 0bp, 12/3 기준").
+  if (!m || (!/종가/.test(m[0]) && (m.index > 30 || /,\s*$/.test(text.slice(0, m.index + 1))))) return null;
+  // The pending close is the US index close: a basis of the Korean market ("한국 증시와 원화 12/1 기준") or of an official
+  // fixing with its own cut ("공식 국채 곡선, 11/30 기준"; its page subtitle names the close still arriving) is not it.
+  if (/한국|코스피|원화|공식/.test(text.slice(Math.max(0, m.index - 25), m.index))) return null;
+  // A stock card without daily bars ("12/3 종가 기준 일봉 값 없음", market-candles.js) dates that stock's missing value on
+  // the grid's own close; the index closes still arriving say nothing about the stock, so the card does not name them.
+  if (/^\s*일봉 값 없음/.test(text.slice(m.index + m[0].length))) return null;
+  const iso = [Number(page.slice(0, 4)) - 1, Number(page.slice(0, 4))].map((y) => `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`).filter((d) => d <= page).at(-1);
+  return iso && iso < page ? { index: m.index } : null;
+}
+// Named in the block's own words: arriving, delayed, waiting, "최신 거래일 12/1 반영 전", or a 순위 보류 that says why.
+const NAMES_PENDING_CLOSE = /반영 중|반영 전|수집 지연|대기|보류/;
 for (const run of domResults) {
   const t = run.clock.ms;
   const pending = M.pageClose.pendingClose(A.history, t);
   if (!pending) continue;
   const page = pending.date;
   for (const [route, passes] of Object.entries(run.result?.routes || {})) for (const pass of passes) for (const block of pass.variants?.[0]?.blocks || []) {
-    const m = /(?:^|[\s,(])(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(?:미국\s*)?(?:종가\s*)?기준/.exec(block.text || '');
-    // A header: "M/D (미국) 종가 기준" anywhere, or a bare "M/D 기준" opening the block; a per-value date inside a row
-    // ("하이일드 368bp, 11/27 기준") is that value's own date.
-    if (!m || (!/종가/.test(m[0]) && m.index > 30)) continue;
-    // The pending close is the US index close: a basis of the Korean market ("한국 증시와 원화 12/1 기준") or of an official
-    // fixing with its own cut ("공식 국채 곡선, 11/30 기준"; its page subtitle names the close still arriving) is not it.
-    if (/한국|코스피|원화|공식/.test(block.text.slice(Math.max(0, m.index - 25), m.index))) continue;
-    const iso = [Number(page.slice(0, 4)) - 1, Number(page.slice(0, 4))].map((y) => `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`).filter((d) => d <= page).at(-1);
-    if (!iso || iso >= page) continue;
-    // Named in the block's own words: arriving, delayed, waiting, "최신 거래일 12/1 반영 전", or a 순위 보류 that says why.
-    check('I4', 'pending close: an older-close face header names the close still arriving', 'page-close.js otherCloseLabel / face headers', /반영 중|반영 전|수집 지연|대기|보류/.test(block.text), { route, block: block.id, clock: run.clock.id, page, text: block.text.slice(Math.max(0, m.index - 20), m.index + 60) });
+    const header = olderCloseHeader(block.text, page);
+    if (!header) continue;
+    check('I4', 'pending close: an older-close face header names the close still arriving', 'page-close.js otherCloseLabel / face headers', NAMES_PENDING_CLOSE.test(block.text), { route, block: block.id, clock: run.clock.id, page, text: block.text.slice(Math.max(0, header.index - 20), header.index + 60) });
   }
   // Lag by cause: each US column still behind the page close, with the producer's reason (history.mjs fieldMeta
   // notTaken, else the classifier's session label) and the provider's own print time.
@@ -958,6 +996,30 @@ for (const run of domResults) {
   check('S', 'self-test', 'replay phase classifier', phaseOf(Date.parse('2026-11-28T17:00:00Z'), PH) === 'US closed · KR closed' && /^US open/.test(phaseOf(Date.parse('2026-12-01T16:00:00Z'), PH)), { what: phaseOf(Date.parse('2026-11-28T17:00:00Z'), PH) });
   const capTest = capabilityMatrix({ rows: { ZZZZ: { valuationPrice: 1 }, YYYY: { valuationPrice: 1 } }, profileKeys: new Set(['YYYY']), briefKeys: new Set(), themeKeys: new Set(), listing: new Map(), nextEarnings: () => null, krStoryLines: () => 0, issuerKey });
   check('S', 'self-test', 'capability matrix finds a symbol with nothing', capTest.nothing.join() === 'ZZZZ', { what: capTest.nothing.join() });
+  // I4 pending close: a face header on an older close is caught, a stock card's own missing-bars line and a per-value
+  // date inside a row are not, and a header on the pending close itself is not older.
+  const hdr = (text) => !!olderCloseHeader(text, '2026-12-04');
+  check('S', 'self-test', 'I4 pending-close header detector', hdr('12/3 종가 기준. 반등 단계는 확인 상승일(3/6) 그대로입니다.') && !hdr('Apple AAPL 값 없음 12/3 종가 기준 일봉 값 없음 원자료 표')
+    && !hdr('하이일드 스프레드와 변동성 지수의 상태는 양호합니다, 하이일드 368bp, 12/3 기준') && !hdr('국채 10년 5.08% 보합, 1일 0bp, 12/3 기준 달러지수 104.84') && hdr('12/3 기준 국채 10년 5.08%') && !hdr('12/4 종가 기준.'), { what: 'header / missing-bars card / per-value date / page close' });
+  // I4 row session: judged when the artifact was written, so a clock before the data (the same day's pre-market on data
+  // cut after that day's close) does not count the row's own session as "ahead"; a row a session past that still does.
+  const preMarket = Date.parse('2026-12-03T13:00:00Z'), writtenAfterClose = Date.parse('2026-12-03T22:30:00Z');
+  const atWrite = completedWhenWritten('US', preMarket, writtenAfterClose);
+  // Data identity: a rise fails only on the pinned data the baseline names; a must-be-zero rule fails on any data; a
+  // baseline taken on unpinned data never enforces.
+  {
+    const pin = 'a'.repeat(40);
+    const base = { data: `pinned fixture ${pin}`, mustBeZero: ['I1:x'], max: { 'I2:y': 1, 'I1:x': 0 } };
+    const same = ratchetVerdict({ baseline: base, counts: { 'I2:y': 2, 'I1:x': 0 }, runSha: pin });
+    const other = ratchetVerdict({ baseline: base, counts: { 'I2:y': 2, 'I1:x': 0 }, runSha: 'b'.repeat(40) });
+    const live = ratchetVerdict({ baseline: base, counts: { 'I2:y': 9, 'I1:x': 0 }, runSha: null });
+    const zeroLive = ratchetVerdict({ baseline: base, counts: { 'I2:y': 0, 'I1:x': 1 }, runSha: null });
+    const unpinned = ratchetVerdict({ baseline: { ...base, data: 'pinned commit not in clone; working-tree public-data' }, counts: { 'I2:y': 2 }, runSha: null });
+    const ok = same.fail && same.enforced && !other.fail && other.rises.length === 1 && !live.fail && !live.enforced && zeroLive.fail && zeroLive.zero.length === 1 && !unpinned.fail && !unpinned.enforced
+      && ZERO_ON_ANY_DATA('I1:next earnings date') && !ZERO_ON_ANY_DATA('I1:KR weight row weight is a share') && !ZERO_ON_ANY_DATA('I2:last report day behind the newest report on file');
+    check('S', 'self-test', 'ratchet verdict by data identity (pinned / other pin / live / must-be-zero / unpinned baseline)', ok, { what: JSON.stringify({ same, other, live, zeroLive, unpinned }).slice(0, 300) });
+  }
+  check('S', 'self-test', 'I4 row session judged at the artifact\'s write time', atWrite === '2026-12-03' && completedWhenWritten('US', preMarket, 0) === '2026-12-02' && !('2026-12-03' > atWrite) && '2026-12-04' > atWrite, { what: `${atWrite} / ${completedWhenWritten('US', preMarket, 0)}` });
 }
 // The not-covered list, for the browser-tier sweep and the gate's own count.
 const UNCOVERED_FILE = join(root, 'scripts/reflection-sweep-uncovered.json');
@@ -978,7 +1040,7 @@ const pad = (v, n) => String(v ?? '').padEnd(n);
 const lpad = (v, n) => String(v ?? '').padStart(n);
 const seconds = ((RealDate.now() - started) / 1000).toFixed(1);
 const heavyCount = FULL ? keys.length : SAMPLE.size;
-console.log(`Reflection sweep: ${keys.length} symbols (${universeKeys.size} canonical screener rows, ${keys.length - universeKeys.size} more from per-symbol artifacts) x ${CLOCKS.length} clock points; data day ${dataDay}; ${readerCalls} reader results; next-report finder ${FINDER.file}.`);
+console.log(`Reflection sweep: ${keys.length} symbols (${universeKeys.size} canonical screener rows, ${keys.length - universeKeys.size} more from per-symbol artifacts) x ${CLOCKS.length} clock points; data ${DATA.note}, data day ${dataDay}; ${readerCalls} reader results; next-report finder ${FINDER.file}.`);
 console.log(`Heavy readers (company model, subject packet): ${FULL ? 'whole universe at every clock' : `whole universe at ${CORE_CLOCKS.size} clocks (${[...CORE_CLOCKS].join(', ')}), stratified sample of ${heavyCount} at all ${CLOCKS.length}`}. Strata: ${[...strata].map(([name, list]) => `${name} ${list.length}`).join(', ')}.`);
 console.log('\nClock points:'); for (const c of CLOCKS) console.log(`  ${new RealDate(c.ms).toISOString().slice(0, 16)}Z  ${c.label}`);
 console.log('\nInvariant summary:');
@@ -1095,16 +1157,37 @@ if (DAILY) {
   console.log(`\nDaily report written: ${DAILY}`);
 }
 
-// ---- verdict: structural classes fail outright; data classes are ratcheted ----
+// ---- verdict: structural classes and must-be-zero rules fail on any data; the other counts are ratcheted on the
+// baseline's own data ----
 const structural = rows.filter((r) => r.violations && (r.inv === 'S' || STRUCTURAL.has(`${r.inv}:${r.rule}`)));
 const counts = Object.fromEntries(rows.filter((r) => !(r.inv === 'S' || STRUCTURAL.has(`${r.inv}:${r.rule}`))).map((r) => [`${r.inv}:${r.rule}`, r.violations]));
-if (UPDATE) {
-  writeFileSync(BASELINE, `${JSON.stringify({ note: 'Ratchet of scripts/ci-reflection-sweep-check.mjs: per data-dependent rule, the most violations allowed. A count may only fall; rewrite with --update-baseline after a fix lowers it.', dataDay, max: counts }, null, 1)}\n`);
-  console.log(`\nBaseline written: ${Object.keys(counts).length} rules.`);
+let updateRefused = false;
+if (UPDATE && !DATA.sha) {
+  updateRefused = true;
+  console.log(`\nBaseline NOT written: this run read ${DATA.note}; the ratchet is taken on the pinned fixture only (drop --live, or fetch the pinned commit).`);
+} else if (UPDATE) {
+  const mustBeZero = Object.keys(counts).filter((id) => ZERO_ON_ANY_DATA(id) && counts[id] === 0).sort();
+  const notZero = Object.keys(counts).filter((id) => ZERO_ON_ANY_DATA(id) && counts[id] > 0);
+  writeFileSync(BASELINE, `${JSON.stringify({ note: 'Ratchet of scripts/ci-reflection-sweep-check.mjs, taken on the pinned browser fixture named in `data`: per data-dependent rule, the most violations allowed on that data (a count may only fall; rewrite with --update-baseline on the pinned data after a fix lowers it or after a re-pin). On other data the counts are reported, not failed. `mustBeZero` rules fail on any data.', data: `pinned fixture ${DATA.sha}`, dataDay, mustBeZero, max: counts }, null, 1)}\n`);
+  console.log(`\nBaseline written on ${DATA.note}: ${Object.keys(counts).length} rules, ${mustBeZero.length} must be zero.${notZero.length ? ` Not marked (counts above zero): ${notZero.join('; ')}` : ''}`);
 }
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')).max || {} : null;
-const rises = baseline ? Object.entries(counts).filter(([id, n]) => n > (baseline[id] ?? 0)).map(([id, n]) => `${id}: ${n} > ${baseline[id] ?? 0}`) : [];
+const baselineFile = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
+const verdict = ratchetVerdict({ baseline: baselineFile, counts, runSha: DATA.sha });
 if (structural.length) console.log(`\nSTRUCTURAL: ${structural.map((r) => `${r.inv}:${r.rule} ${r.violations}`).join('; ')}`);
-if (!baseline && !UPDATE) console.log('\nNo ratchet file yet (scripts/reflection-sweep-baseline.json): run with --update-baseline once.');
-if (rises.length) console.log(`\nRATCHET ROSE: ${rises.join('; ')}`);
-if (!REPORT && (structural.length || rises.length || (!baseline && !UPDATE))) process.exitCode = 1;
+if (!baselineFile && !UPDATE) console.log('\nNo ratchet file yet (scripts/reflection-sweep-baseline.json): run with --update-baseline once on the pinned data.');
+if (verdict.zero.length) console.log(`\nMUST BE ZERO: ${verdict.zero.join('; ')}`);
+if (verdict.rises.length) console.log(`\n${verdict.enforced ? 'RATCHET ROSE' : `RATCHET (reported, not failed: the baseline was taken on ${baselineFile?.data || 'unknown data'}, this run read ${DATA.note})`}: ${verdict.rises.join('; ')}`);
+else if (baselineFile && !verdict.enforced) console.log(`\nRatchet compared for the report only: the baseline was taken on ${baselineFile.data || 'unknown data'}, this run read ${DATA.note}.`);
+if (!REPORT && (structural.length || verdict.fail || updateRefused || (!baselineFile && !UPDATE))) process.exitCode = 1;
+
+/**
+ * The ratchet's verdict for one run: `rises` (counts above the baseline's max), `zero` (must-be-zero rules above zero),
+ * `enforced` (the run read the data the baseline was taken on: screen-structure.mjs sameBaselineData), `fail`.
+ */
+function ratchetVerdict({ baseline, counts: now, runSha }) {
+  const max = baseline?.max || null;
+  const enforced = !!max && sameBaselineData(baseline.data, runSha);
+  const rises = max ? Object.entries(now).filter(([id, n]) => n > (max[id] ?? 0)).map(([id, n]) => `${id}: ${n} > ${max[id] ?? 0}`) : [];
+  const zero = (Array.isArray(baseline?.mustBeZero) ? baseline.mustBeZero : []).filter((id) => (now[id] || 0) > 0).map((id) => `${id}: ${now[id]}`);
+  return { enforced, rises, zero, fail: zero.length > 0 || (enforced && rises.length > 0) };
+}

@@ -338,10 +338,12 @@ export function latestBriefFor(artifact, symbol, { nowMs = Date.now(), days = 10
  * The day (YYYY-MM-DD) of the symbol's newest earnings report on file, published by `nowMs`, or null. A report day is a
  * fact that never expires: latestBriefFor's quarter window is the brief card's, so a reader of "the last report" that
  * went through it fell back to an older date once the brief aged out (v60.85 sweep: NNE 8/12 after its 11/30 brief).
+ * A pending brief counts: it is the results filing found with its summary not yet written (PATH and S on 12/3, the
+ * summary provider out of credit), so the report happened on its day although no card shows it yet.
  */
 export function latestEarningsDay(artifact, symbol, { nowMs = Date.now() } = {}) {
   const key = String(symbol || '').toUpperCase();
-  return briefsOf(artifact).filter((brief) => String(brief.symbol || '').toUpperCase() === key && brief.kind === 'earnings' && brief.status !== 'pending'
+  return briefsOf(artifact).filter((brief) => String(brief.symbol || '').toUpperCase() === key && brief.kind === 'earnings'
     && hasLeadingIsoDay(String(brief.eventDate || '')) && publishedMs(brief) <= nowMs + 3600000)
     .map((brief) => String(brief.eventDate).slice(0, 10)).sort().at(-1) || null;
 }

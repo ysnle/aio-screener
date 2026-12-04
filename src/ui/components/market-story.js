@@ -321,7 +321,10 @@ function paintHeadRead(doc, opening, history) {
     const a = stageOf(now), b = stageOf(then);
     const stage = !a ? '' : !b ? `반등 단계는 ${a.name}(${a.k}/${a.n})입니다.`
       : a.k === b.k ? `반등 단계는 ${a.name}(${a.k}/${a.n}) 그대로입니다.` : `반등 단계는 ${b.name}에서 ${a.name}(${a.k}/${a.n})로 ${a.k > b.k ? '올라섰습니다' : '내려왔습니다'}.`;
-    const text = [shape ? `${shortDate(asOf)} ${shape}` : `${shortDate(asOf)} 종가 기준.`, stage].filter(Boolean).join(' ');
+    // Without a shape the line is a basis header: an older close than the latest completed one names the close still
+    // coming in (page-close.js otherCloseLabel), the topbar's own close keeps its date.
+    const basis = otherCloseLabel(asOf, '종가 기준', undefined, history) || `${shortDate(asOf)} 종가 기준`;
+    const text = [shape ? `${shortDate(asOf)} ${shape}` : `${basis}.`, stage].filter(Boolean).join(' ');
     node.textContent = text;
     node.hidden = !shape && !stage;
   }).catch(() => { headStages = null; });

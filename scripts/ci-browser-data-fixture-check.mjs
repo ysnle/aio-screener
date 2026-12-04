@@ -146,6 +146,13 @@ check('v59.70 ci.yml browser job reads the pin and sets the page clock', /browse
 check('v59.70 the snapshot cache key is the pinned commit plus the manifest hash', cacheStep?.with?.key?.includes('steps.browser-data.outputs.sha') && cacheStep.with.key.includes(`hashFiles('${MANIFEST}')`));
 check('v59.70 a cache miss fetches the pinned commit and materializes it', /git fetch --no-tags --depth=1 origin "\$PINNED_SHA"/.test(steps[index('Materialize the pinned browser data')]?.run || '') && /cache-hit != 'true'/.test(steps[index('Materialize the pinned browser data')]?.if || ''));
 check('v59.70 the pin is installed before the gates run', /install --from "\$SNAPSHOT_DIR" --overwrite-public-data/.test(installStep?.run || '') && index('Install the pinned browser data') < index('Run all gates in shard'));
+// The reflection sweep's ratchet holds only on the pinned data (ci-reflection-sweep-check.mjs, group daily): its contract
+// shard fetches the pinned commit before the gates run, so fixtureDataRoot can materialize it.
+{
+  const cSteps = ci.jobs.contracts?.steps || [];
+  const fetchAt = cSteps.findIndex((step) => /git fetch --no-tags --depth=1 origin "\$\(node scripts\/browser-data-fixture\.mjs sha\)"/.test(step.run || ''));
+  check('the daily contract shard fetches the pinned commit before its gates', fetchAt >= 0 && /matrix\.group == 'daily'/.test(cSteps[fetchAt].if || '') && fetchAt < cSteps.findIndex((step) => step.name === 'Run all gates in shard'));
+}
 const watchdog = loadYaml(readFileSync(join(root, '.github/workflows/watchdog-browser.yml'), 'utf8'));
 const crons = (watchdog.on?.schedule || []).map((entry) => entry.cron);
 const hours = crons.flatMap((cron) => String(cron.split(' ')[1]).split(','));

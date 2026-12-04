@@ -68,6 +68,18 @@ export default async function run({ load, fail }) {
   ok(!companyReports('ZS', { calendar: zsCal, consensus: zsRow, nowMs: at }).some((r) => r.date === '2026-11-23'), 'v60.85 the story does not count the contradicted day as a report');
   const zsView = consensusView({ factorSessionDate: '2026-12-01', valuationPrice: 150 }, zsRow, { now: at, calendar: zsCal });
   ok(zsView?.reportUnconfirmed === '2026-11-23' && zsView.trailingPe == null && zsView.growth == null && zsView.fwdPe != null, `v60.85 the consensus view holds the trailing figures of a contradicted row: ${JSON.stringify(zsView)}`);
+  // A calendar row with a result is a report day of its own (BF-B 12/3 under the dot spelling, no brief, consensus row
+  // still on 9/2); a row dated after the New York day is not yet one.
+  const bfRow = { sym: 'BF-B', asOf: '2026-12-02T22:29:52Z', fwd: { from: '2026-10', to: '2027-07', eps: 1.6, minEstimates: 8 }, trailing: { eps: 1.55, lastReportedAt: '9/2/2026' } };
+  const bfCal = { status: 'current-reference', earnings: [{ symbol: 'BF.B', date: '2026-12-03', hour: 'bmo', epsEstimate: 0.47, epsActual: 0.48, revenueActual: 1015000000 }], upcoming: { 'BF-B': '2026-12-03|bmo' } };
+  ok(corroboratedReportDay(bfRow, { calendar: bfCal, symbol: 'BF-B', nowMs: Date.parse('2026-12-04T03:00:00Z') }) === '2026-12-03', 'a calendar result row is the last report day when no brief exists');
+  ok(corroboratedReportDay(bfRow, { calendar: bfCal, symbol: 'BF-B', nowMs: Date.parse('2026-12-02T20:00:00Z') }) === '2026-09-02', 'a result row dated after the New York day is not a report yet');
+  ok(buildEarningsSchedule({ symbol: 'BF-B', calendar: bfCal, consensus: null, nowMs: Date.parse('2026-12-04T03:00:00Z') })?.lastReported === '2026-12-03', '재무 공시 without a consensus row reads the calendar result too');
+  // A pending brief (the results filing found, its summary not written) still dates the report.
+  const { latestEarningsDay, EVENT_BRIEFS_SCHEMA } = await load('src/domain/briefing/event-briefs.js');
+  const pendingBriefs = { schemaVersion: EVENT_BRIEFS_SCHEMA, briefs: [{ id: 'earnings-PATH-1', kind: 'earnings', symbol: 'PATH', eventDate: '2026-12-03', publishedAt: '2026-12-03T21:13:11Z', status: 'pending' }] };
+  ok(latestEarningsDay(pendingBriefs, 'PATH', { nowMs: Date.parse('2026-12-03T22:05:00Z') }) === '2026-12-03', 'a pending earnings brief dates the report');
+  ok(latestEarningsDay(pendingBriefs, 'PATH', { nowMs: Date.parse('2026-12-03T19:00:00Z') }) === null, 'a brief published in the future is not on file yet');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -7,7 +7,8 @@ import { readRowNumber } from '../../data/contracts/screener.js';
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { kstShortDate } from '../content/kst-stamp.js';
-import { AWAITING_RESULT_DAYS } from './earnings-schedule.js';
+import { AWAITING_RESULT_DAYS, calendarKey as calendarKeyOf } from './earnings-schedule.js';
+import { dateInTimezone } from '../market/session/market-calendar.js';
 
 import { CONSENSUS_MAX_AGE_DAYS, CONSENSUS_PRICE_MAX_AGE_DAYS, CONSENSUS_NET_REVISION_FLOOR, revisionDirOf } from './consensus-limits.js';
 export { CONSENSUS_MAX_AGE_DAYS, CONSENSUS_PRICE_MAX_AGE_DAYS, CONSENSUS_NET_REVISION_FLOOR };
@@ -73,7 +74,6 @@ const shortMd = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}
 // A brief or a calendar result this many days either side of the row's day is that report (local filing day, provider
 // day convention).
 const CORROBORATE_DAYS = 3;
-const calendarKeyOf = (symbol) => String(symbol || '').trim().toUpperCase().replace(/[./]/g, '-'); // earnings-schedule.js calendarKey
 const hasResult = (row) => [row?.epsActual, row?.revenueActual].some((v) => finite(v) !== null);
 
 /**
@@ -102,14 +102,21 @@ export function consensusReportDay(estimate, { calendar = null, briefDay = null,
 }
 
 /**
- * The company's last report day the screens state (YYYY-MM-DD) or null: the later of the newest earnings brief's day and
- * the consensus row's day, the row's day dropped when the calendar contradicts it (consensusReportDay). One owner for
- * 재무 공시, the story's freshness and the consensus view.
+ * The company's last report day the screens state (YYYY-MM-DD) or null: the latest of the newest earnings brief's day,
+ * the consensus row's day (dropped when the calendar contradicts it, consensusReportDay) and the newest earnings-calendar
+ * row that carries a result, dated on or before the New York day of `nowMs`. The calendar row is the only record of a
+ * report when no brief is written for the company and the consensus row has not rolled yet (BF-B's 12/3 result beside
+ * its 9/2 consensus day). One owner for 재무 공시, the story's freshness and the consensus view.
  */
 export function corroboratedReportDay(estimate, { calendar = null, briefDay = null, symbol = estimate?.sym, nowMs = Date.now() } = {}) {
   const row = consensusReportDay(estimate, { calendar, briefDay, symbol, nowMs });
   const brief = isIsoDay(String(briefDay || '')) ? String(briefDay) : null;
-  return [row && row.state !== 'contradicted' ? row.day : null, brief].filter(Boolean).sort().at(-1) || null;
+  const key = calendarKeyOf(symbol);
+  const today = dateInTimezone(nowMs, 'America/New_York');
+  const result = key && today && Array.isArray(calendar?.earnings)
+    ? calendar.earnings.filter((r) => calendarKeyOf(r?.symbol) === key && hasResult(r) && isIsoDay(String(r?.date || '')) && r.date <= today).map((r) => r.date).sort().at(-1) || null
+    : null;
+  return [row && row.state !== 'contradicted' ? row.day : null, brief, result].filter(Boolean).sort().at(-1) || null;
 }
 
 /** True when `reportDay` (the earnings brief's day) is a report the consensus row has not absorbed yet. */

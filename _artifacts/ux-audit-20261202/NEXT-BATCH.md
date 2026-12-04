@@ -116,3 +116,7 @@ push 뒤 확인 (v60.85)
 - 실화면: 종목 머리, 한국 종목, 두 통화 포트폴리오, 한국 참여도 보기 전환, AI 채팅 실제 질문.
 - 실제 자료(2026-12-04)에서 설계 한도를 넘는 화면 다섯: 머리 숫자 2개 초과(시장 폭 4, 투자 심리 4, 금리 3), 숫자 3개 넘는 문장(오늘, 시장 폭, 투자 심리, 차트 지수, 금리). 고정 자료에서는 지켜져 `rebuilt`에 넣었다가 뺐다(home, breadth, sentiment, charts-indexes, fxbond-rates). N1·N2·N3에서 머리 문장을 다시 쓴 뒤 실제 자료와 고정 자료 양쪽에서 지켜지면 `rebuilt`에 되돌린다.
 - CI 브라우저 검사는 고정 자료와 그 시각으로, 로컬 chart-scale·touch-ergonomics는 작업 트리 자료와 실제 시각으로 돈다. push 전 `ci.yml`의 "Install the pinned browser data" 조건으로도 한 번 돌려야 같은 결과가 나온다.
+- 실적 요약 AI 공급자 크레딧 소진(2026-12-03): PATH·S 실적 brief가 `pending`(`provider-http-429-credit-balance-exhausted`). 크레딧이 복구될 때까지 새 실적의 요약 카드와 결과 줄이 비고, 화면은 실적일만 안다. 소유자 조치 필요.
+- brief 생산자는 큰 움직임 목록만 본다. 그 밖의 실적 발표 종목(12/3: BF-B, DG, KR, HRL, SAIC, CSIQ 등)은 달력에서 실적일만 오고 결과 줄이 없다. N4에서 달력 결과 값으로 결과 줄을 만든다.
+- 스크리너 행 일부가 한 세션 뒤처진다(AES 외 1종목, 12/01 세션). 반영성 검사 I4 "behind" 40건이 기준선에 남아 있다. 생산자 원인 미확인.
+- 반영성 검사는 push CI에서 고정 자료로 판정한다(`--live`는 건수 보고만, 0이어야 하는 규칙 17개와 구조 실패는 어디서나 실패). 고정 자료를 다시 잡으면 같은 커밋에서 `ci-reflection-sweep-check.mjs --update-baseline`.

@@ -27,12 +27,6 @@
   },
   {
    "route": "home",
-   "block": "home-hero-desc",
-   "owner": "src/ui/components/home-face.js:93",
-   "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
-  },
-  {
-   "route": "home",
    "block": "home-hero-first",
    "owner": "index.html:2728",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
@@ -54,6 +48,12 @@
    "block": "home-hero-headline",
    "owner": "src/ui/components/home-regime.js:81",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
+  },
+  {
+   "route": "home",
+   "block": "home-flow",
+   "owner": "src/ui/components/home-face.js:39",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "home",
@@ -196,7 +196,7 @@
   {
    "route": "briefing",
    "block": "briefing-report",
-   "owner": "src/ui/components/briefing-report.js:277",
+   "owner": "src/ui/components/briefing-report.js:283",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -226,7 +226,7 @@
   {
    "route": "briefing",
    "block": "briefing-week-section",
-   "owner": "src/ui/components/briefing-report.js:113",
+   "owner": "src/ui/components/briefing-report.js:114",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -238,7 +238,7 @@
   {
    "route": "briefing",
    "block": "briefing-earnings",
-   "owner": "src/ui/components/briefing-report.js:215",
+   "owner": "src/ui/components/briefing-report.js:216",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -249,12 +249,6 @@
   },
   {
    "route": "briefing",
-   "block": "briefing-sector-moves",
-   "owner": "src/ui/components/briefing-read.js:64",
-   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
-  },
-  {
-   "route": "briefing",
    "block": "briefing-drivers",
    "owner": "index.html:2956",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
@@ -262,7 +256,7 @@
   {
    "route": "briefing",
    "block": "briefing-tonight",
-   "owner": "src/ui/components/briefing-report.js:254",
+   "owner": "src/ui/components/briefing-report.js:260",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
@@ -423,6 +417,12 @@
   },
   {
    "route": "themes",
+   "block": "themes-rotation",
+   "owner": "src/ui/components/theme-playbook-view.js:437",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "themes",
    "block": "themes-screen-reading",
    "owner": "index.html:3201",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
@@ -450,6 +450,12 @@
    "block": "rrg-method-note",
    "owner": "src/ui/pages/themes/rrg.js:236",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
+  },
+  {
+   "route": "themes",
+   "block": "themes-day-splits",
+   "owner": "src/ui/pages/themes/sectors.js:29",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
@@ -507,6 +513,12 @@
   },
   {
    "route": "theme-detail",
+   "block": "themes-rotation",
+   "owner": "src/ui/components/theme-playbook-view.js:437",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "theme-detail",
    "block": "themes-screen-reading",
    "owner": "index.html:3201",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
@@ -534,6 +546,12 @@
    "block": "rrg-method-note",
    "owner": "src/ui/pages/themes/rrg.js:236",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
+  },
+  {
+   "route": "theme-detail",
+   "block": "themes-day-splits",
+   "owner": "src/ui/pages/themes/sectors.js:29",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
