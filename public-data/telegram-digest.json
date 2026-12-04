@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-03T23:51:59.693Z",
-  "attemptedAt": "2026-12-03T23:51:59.693Z",
-  "lastSuccessfulAt": "2026-12-03T23:51:59.693Z",
-  "collectionStatus": "partial",
-  "successfulChannelCount": 2,
+  "generatedAt": "2026-12-04T00:22:11.167Z",
+  "attemptedAt": "2026-12-04T00:22:11.167Z",
+  "lastSuccessfulAt": "2026-12-04T00:22:11.167Z",
+  "collectionStatus": "ok",
+  "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-19T23:51:55.339Z",
-  "until": "2026-12-03T23:51:55.339Z",
+  "since": "2026-11-20T00:22:06.170Z",
+  "until": "2026-12-04T00:22:06.170Z",
   "current24hWindow": {
     "start": "2026-12-02T23:00:00.000Z",
     "end": "2026-12-03T23:00:00.000Z",
@@ -82,29 +82,29 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 0,
+      "pages": 2,
       "reachedOlder": false,
-      "reachedKnown": false,
-      "count": 1027,
-      "freshCount": 0,
-      "eligibleTextCount": 988,
+      "reachedKnown": true,
+      "count": 1028,
+      "freshCount": 39,
+      "eligibleTextCount": 989,
       "selectedCount": 120,
-      "error": "fetch failed",
-      "failingSince": "2026-12-03T23:51:59.693Z",
-      "lastPostId": 70904
+      "error": null,
+      "failingSince": null,
+      "lastPostId": 70908
     },
     {
       "channel": "bornlupin",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 204,
+      "count": 203,
       "freshCount": 36,
-      "eligibleTextCount": 203,
+      "eligibleTextCount": 202,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21418
+      "lastPostId": 21419
     },
     {
       "channel": "HANAchina",
@@ -117,7 +117,7 @@
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73326
+      "lastPostId": 73327
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2024,
-  "retainedItemCount": 417,
+  "retainedItemCount": 438,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
@@ -147,12 +147,12 @@
     "observedCount": 2024,
     "eligibleTextCount": 1981,
     "mediaOnlyCount": 43,
-    "mediaAttachedCount": 777,
-    "photoPostCount": 699,
+    "mediaAttachedCount": 779,
+    "photoPostCount": 702,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
     "highSignalCount": 324,
-    "broadSignalCount": 819,
+    "broadSignalCount": 821,
     "selectedRawCount": 370,
     "selectedEligibleCount": 370,
     "selectedRawCoveragePct": 18.7,
@@ -160,15 +160,15 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 753,
-    "semi": 592,
-    "equity": 95,
+    "macro": 339,
+    "semi": 593,
+    "healthcare": 68,
+    "market-note": 750,
+    "equity": 94,
     "flows": 69,
-    "healthcare": 67,
     "optical": 22,
     "power": 199,
-    "earnings": 201,
-    "macro": 336,
+    "earnings": 200,
     "japan": 51,
     "credit": 86,
     "ai-policy": 131,
@@ -207,12 +207,12 @@
     "BAC": 1,
     "GS": 2,
     "AXP": 1,
-    "AMD": 30,
+    "AMD": 29,
     "GFI": 1,
     "PLTR": 11,
     "285A.T": 4,
     "AVGO": 8,
-    "017670.KS": 2,
+    "017670.KS": 1,
     "000660.KS": 34,
     "MRVL": 8,
     "LITE": 5,
@@ -272,11 +272,11 @@
     "INTU": 1
   },
   "themes": [
-    "Market Notes (753 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선...",
-    "Semiconductors/Memory (592 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고...",
-    "Macro/Rates (336 posts in 14-day research window): >>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정...",
+    "Market Notes (750 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선...",
+    "Semiconductors/Memory (593 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 바이트댄스를 비롯한 중국 기업들이 합법적으로 중국에 판매할 수 있는 RTX...",
+    "Macro/Rates (339 posts in 14-day research window): >>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정...",
     "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
-    "Earnings/Corporate (201 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
+    "Earnings/Corporate (200 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
     "AI Power/Grid (199 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "AI Policy/Export Controls (131 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
     "Korea Market (96 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
@@ -319,7 +319,7 @@
     },
     {
       "key": "AMD",
-      "count": 30,
+      "count": 29,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW..."
     },
     {
@@ -350,7 +350,7 @@
       "topics": [
         "macro"
       ],
-      "count": 336,
+      "count": 339,
       "focus": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정..."
     },
     {
@@ -369,7 +369,7 @@
         "credit"
       ],
       "count": 86,
-      "focus": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의 50%를 차지하며, 향후 1~2년 내 60%까지 확대될 전망. 과거 NAND 시장을 판단했던 지표들을 현재..."
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고 인정했으나, 엔비디아에서 직접 유출된 것은 아니라고 강조. 밀수에 관여한 시스템 제조업체 직원들에 대한 수사 및..."
     },
     {
       "id": "semi",
@@ -377,8 +377,8 @@
       "topics": [
         "semi"
       ],
-      "count": 592,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고..."
+      "count": 593,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 바이트댄스를 비롯한 중국 기업들이 합법적으로 중국에 판매할 수 있는 RTX..."
     },
     {
       "id": "optical",
@@ -422,7 +422,7 @@
       "topics": [
         "equity"
       ],
-      "count": 95,
+      "count": 94,
       "focus": "Adobe Analytics- AI 쇼핑 데이터 미국 블랙 프라이데이 온라인 매출 역대 최고치 경신 AI 챗봇 및 AI 브라우저를 활용한 쇼핑 증가 사이버 먼데이 온라인 매출 151억 달러 전망(+6.2%..."
     },
     {
@@ -440,7 +440,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 201,
+      "count": 200,
       "focus": "미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러..."
     },
     {
@@ -449,7 +449,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 67,
+      "count": 68,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amgen · Amneal Pharmaceuticals · argenx · Axogen · BeOne Medicines · Bio-Techne · CG..."
     },
     {
@@ -485,7 +485,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 753,
+      "count": 750,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선..."
     }
   ],
@@ -766,11 +766,13 @@
       "datetime": "2026-12-03T21:12:10.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi"
+        "credit",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -779,7 +781,8 @@
         "MSFT",
         "GOOG",
         "META"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고..."
     },
     {
       "id": "insidertracking/70864",
@@ -1687,6 +1690,41 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73327",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73327",
+      "datetime": "2026-12-04T00:15:55.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 62,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>글로벌 중앙은행, 금 적극 매수 •중앙은행들의 금 매입에서 주목할 점은 매입 시점임. UBS의 분기별 자금 흐름 자료에 따르면, 2026년 1분기 금 가격이 사상 최고치로 급등했을 당시 각국 중앙은행의 금..."
+    },
+    {
+      "id": "insidertracking/70906",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70906",
+      "datetime": "2026-12-03T23:59:12.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "현재 백악관에 건설 중인 연회장은 도널드 트럼프 대통령이 아닌 미국에 대한 기부다! 이 연회장은 내가 아닌 우리나라의 영구적인 소유가 될 것이다. 이 놀라운 프로젝트에 기부한 사람들은 나나 다른 누군가에게..."
+    },
+    {
       "id": "HANAchina/73325",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73325",
@@ -1703,6 +1741,28 @@
         "TSM"
       ],
       "summary": ">>테슬라와 인텔, AI 칩 제조 협력 논의 보도…Terafab, TSMC·ASML과도 접촉 •12월 4일 보도에 따르면, 테슬라는 최근 인텔의 파운드리 사업을 활용해 테슬라 AI 칩을 생산하는 방안을 놓고..."
+    },
+    {
+      "id": "insidertracking/70905",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70905",
+      "datetime": "2026-12-03T23:34:03.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "트럼프 대통령은 뉴욕타임즈와의 인터뷰에서 공화당 의원들이 젠슨 황과 엔비디아에 대해 자유롭게 조사하기를 바라며, 새로운 정보가 드러날 경우 기존 지지를 철회할 권리를 유보하겠다고 밝힘."
     },
     {
       "id": "bornlupin/21417",
@@ -1768,13 +1828,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": "젠슨 황의 미국 상원 공개 청문회 주요 질의응답과 중국으로의 반도체 밀수 문제, 앨리스 황과의 관계, 트럼프 대통령의 반응, 엔비디아의 향후 반도체 수출 정책에 대한 입장까지 영상으로 정리했습니다. 시간이...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "젠슨 황의 미국 상원 공개 청문회 주요 질의응답과 중국으로의 반도체 밀수 문제, 앨리스 황과의 관계, 트럼프 대통령의 반응, 엔비디아의 향후 반도체 수출 정책에 대한 입장까지 영상으로 정리했습니다. 시간이..."
     },
     {
       "id": "HANAchina/73322",
@@ -1875,11 +1935,11 @@
         "power",
         "geo"
       ],
+      "lead": 1,
       "score": 63,
       "hasText": true,
-      "summary": "영국의 도매 전력 가격이 12월 3일 인도분 기준 메가와트시(MWh)당 326.86파운드까지 급등하며 2022년 에너지 위기 이후 최고치 기록. 풍력 발전량 급감과 영하권 기온, 중동 지역의 가스 공급 차질로...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "영국의 도매 전력 가격이 12월 3일 인도분 기준 메가와트시(MWh)당 326.86파운드까지 급등하며 2022년 에너지 위기 이후 최고치 기록. 풍력 발전량 급감과 영하권 기온, 중동 지역의 가스 공급 차질로..."
     },
     {
       "id": "insidertracking/70893",
@@ -1892,12 +1952,12 @@
       ],
       "score": 57,
       "hasText": true,
-      "summary": "2026년 12월 3일 비트코인이 최대 15% 급락하며 50,800달러까지 하락, 2024년 8월 이후 최저치 기록. 인공지능(AI) 기반 암호 해독 기술의 획기적인 발전에 대한 우려가 커지는 가운데 미국...",
       "tickers": [
         "MSFT",
         "GOOG",
         "AMZN"
-      ]
+      ],
+      "summary": "2026년 12월 3일 비트코인이 최대 15% 급락하며 50,800달러까지 하락, 2024년 8월 이후 최저치 기록. 인공지능(AI) 기반 암호 해독 기술의 획기적인 발전에 대한 우려가 커지는 가운데 미국..."
     },
     {
       "id": "insidertracking/70885",
@@ -1906,11 +1966,12 @@
       "datetime": "2026-12-03T21:22:23.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "ai-policy"
+        "power",
+        "ai-policy",
+        "healthcare"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · Amplitude · Anthropic · AvePoint · CDW · Cloudflare · Commvault Systems · ePlus · Gen...",
       "tickers": [],
       "listTickers": [
         "PG",
@@ -1933,7 +1994,8 @@
         "ROIV",
         "USFD",
         "ELF"
-      ]
+      ],
+      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · Amplitude · Anthropic · AvePoint · CDW · Cloudflare · Commvault Systems · ePlus · Gen..."
     },
     {
       "id": "insidertracking/70884",
@@ -1944,6 +2006,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -1952,10 +2015,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도 엔비디아, 앤트로픽, 비트코인 그리고 금",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 레딧 관심도 엔비디아, 앤트로픽, 비트코인 그리고 금"
     },
     {
       "id": "insidertracking/70883",
@@ -1964,8 +2027,10 @@
       "datetime": "2026-12-03T21:18:57.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "earnings"
+        "earnings",
+        "power"
       ],
+      "lead": 1,
       "score": 73,
       "hasText": true,
       "media": {
@@ -1974,8 +2039,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Argan (AGX) 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.13억, YoY +64.4%, 예상 $3.63억 상회, 역대 최고 • GAAP EPS $4.35, YoY +100.5% • 순이익...",
-      "tickers": []
+      "tickers": [],
+      "summary": "Argan (AGX) 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.13억, YoY +64.4%, 예상 $3.63억 상회, 역대 최고 • GAAP EPS $4.35, YoY +100.5% • 순이익..."
     },
     {
       "id": "insidertracking/70882",
@@ -1986,6 +2051,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -1994,8 +2060,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "DocuSign (DOCU) 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.97억, YoY +9.6%, 예상 $8.89억 상회 • 조정 EPS $1.25, YoY +24%, 예상 $1.18 상회 •...",
-      "tickers": []
+      "tickers": [],
+      "summary": "DocuSign (DOCU) 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.97억, YoY +9.6%, 예상 $8.89억 상회 • 조정 EPS $1.25, YoY +24%, 예상 $1.18 상회 •..."
     },
     {
       "id": "insidertracking/70881",
@@ -2006,6 +2072,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2014,10 +2081,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Ulta Beauty (ULTA) 2026 회계연도 3분기 실적 요약 실적 • 매출 $30.82억, YoY +7.8%, 예상 $30억 상회 • EPS $5.90, YoY +14.8%, 예상 $5.68 상회 •...",
       "tickers": [
         "ULTA"
-      ]
+      ],
+      "summary": "Ulta Beauty (ULTA) 2026 회계연도 3분기 실적 요약 실적 • 매출 $30.82억, YoY +7.8%, 예상 $30억 상회 • EPS $5.90, YoY +14.8%, 예상 $5.68 상회 •..."
     },
     {
       "id": "insidertracking/70880",
@@ -2028,6 +2095,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2036,8 +2104,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "ServiceTitan (TTAN) 2027 회계연도 3분기 실적 요약 실적 • 매출 $2.96억, YoY +19%, 예상 $2.87억 상회 • GAAP EPS -$0.35, 전년 동기 -$0.42 •...",
-      "tickers": []
+      "tickers": [],
+      "summary": "ServiceTitan (TTAN) 2027 회계연도 3분기 실적 요약 실적 • 매출 $2.96억, YoY +19%, 예상 $2.87억 상회 • GAAP EPS -$0.35, 전년 동기 -$0.42 •..."
     },
     {
       "id": "insidertracking/70878",
@@ -2046,11 +2114,13 @@
       "datetime": "2026-12-03T21:12:10.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi"
+        "credit",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2059,7 +2129,8 @@
         "MSFT",
         "GOOG",
         "META"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고..."
     },
     {
       "id": "insidertracking/70877",
@@ -2068,7 +2139,10 @@
       "datetime": "2026-12-03T21:10:42.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 93,
       "hasText": true,
@@ -2078,10 +2152,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 4일 (금요일) 1. 미국 증시 마감 현황 S&P 500: 7,405.98 (+0.06%) 다우 30: 51,156.87 (-0.20%) 나스닥:...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 4일 (금요일) 1. 미국 증시 마감 현황 S&P 500: 7,405.98 (+0.06%) 다우 30: 51,156.87 (-0.20%) 나스닥:..."
     },
     {
       "id": "insidertracking/70873",
@@ -2090,7 +2164,7 @@
       "datetime": "2026-12-03T21:06:04.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -2100,8 +2174,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "2026년 12월 4일 미장 마감 S&P 500 - 7,405.98 +0.06% 다우 30 - 51,156.87 -0.20% 나스닥 - 24,773.02 +0.34% 러셀 2000 - 2,779.44...",
-      "tickers": []
+      "tickers": [],
+      "summary": "2026년 12월 4일 미장 마감 S&P 500 - 7,405.98 +0.06% 다우 30 - 51,156.87 -0.20% 나스닥 - 24,773.02 +0.34% 러셀 2000 - 2,779.44..."
     },
     {
       "id": "insidertracking/70872",
@@ -2110,7 +2184,10 @@
       "datetime": "2026-12-03T21:04:12.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "earnings"
       ],
       "score": 78,
       "hasText": true,
@@ -2120,10 +2197,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는..."
     },
     {
       "id": "insidertracking/70871",
@@ -2132,7 +2209,9 @@
       "datetime": "2026-12-03T21:02:35.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi"
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 76,
       "hasText": true,
@@ -2142,10 +2221,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록..."
     },
     {
       "id": "insidertracking/70870",
@@ -2154,7 +2233,10 @@
       "datetime": "2026-12-03T21:00:34.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "geo"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 88,
       "hasText": true,
@@ -2164,10 +2246,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우..."
     },
     {
       "id": "insidertracking/70869",
@@ -2176,7 +2258,10 @@
       "datetime": "2026-12-03T20:59:08.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "geo"
+        "macro",
+        "geo",
+        "power",
+        "ai-policy"
       ],
       "score": 89,
       "hasText": true,
@@ -2186,10 +2271,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고..."
     },
     {
       "id": "HANAchina/73304",
@@ -6885,44 +6970,6 @@
       ]
     },
     {
-      "id": "insidertracking/70539",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70539",
-      "datetime": "2026-11-30T04:16:31.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "market-note"
-      ],
-      "score": 91,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 11월 30일 (월요일) 1. 미국 증시 선물 현황 다우: 51,009.50 (+0.46%) S&P500: 7,355.10 (+0.79%) 나스닥100:...",
-      "tickers": [
-        "NVDA",
-        "TSLA",
-        "MU"
-      ]
-    },
-    {
-      "id": "insidertracking/70537",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70537",
-      "datetime": "2026-11-30T03:41:07.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "market-note"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": "템퍼스 AI, 아스트라제네카와 5년간 2억 달러 규모 계약 연장 템퍼스 AI와 아스트라제네카가 항암제 개발 관련 전략적 파트너십을 2031년 말까지 5년 연장. 총 계약 규모는 2억 달러(약 2,900억원)로...",
-      "tickers": []
-    },
-    {
       "id": "HANAchina/73036",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73036",
@@ -6970,20 +7017,6 @@
       "tickers": [
         "GOOG"
       ]
-    },
-    {
-      "id": "HANAchina/73029",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73029",
-      "datetime": "2026-11-30T02:47:05.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "market-note"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": ">>중국 AI 대형 모델 주간 호출량 전주 대비 약 50% 증가: DeepSeek 단일 모델 100조 Token으로 사상 최고치 경신 •OpenRouter 추산, 지난주(11월 23~29일) 전 세계 AI...",
-      "tickers": []
     },
     {
       "id": "bornlupin/21345",
@@ -8560,11 +8593,11 @@
         "power",
         "geo"
       ],
+      "lead": 1,
       "score": 63,
       "hasText": true,
-      "summary": "영국의 도매 전력 가격이 12월 3일 인도분 기준 메가와트시(MWh)당 326.86파운드까지 급등하며 2022년 에너지 위기 이후 최고치 기록. 풍력 발전량 급감과 영하권 기온, 중동 지역의 가스 공급 차질로...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "영국의 도매 전력 가격이 12월 3일 인도분 기준 메가와트시(MWh)당 326.86파운드까지 급등하며 2022년 에너지 위기 이후 최고치 기록. 풍력 발전량 급감과 영하권 기온, 중동 지역의 가스 공급 차질로..."
     },
     {
       "id": "insidertracking/70893",
@@ -8577,12 +8610,12 @@
       ],
       "score": 57,
       "hasText": true,
-      "summary": "2026년 12월 3일 비트코인이 최대 15% 급락하며 50,800달러까지 하락, 2024년 8월 이후 최저치 기록. 인공지능(AI) 기반 암호 해독 기술의 획기적인 발전에 대한 우려가 커지는 가운데 미국...",
       "tickers": [
         "MSFT",
         "GOOG",
         "AMZN"
-      ]
+      ],
+      "summary": "2026년 12월 3일 비트코인이 최대 15% 급락하며 50,800달러까지 하락, 2024년 8월 이후 최저치 기록. 인공지능(AI) 기반 암호 해독 기술의 획기적인 발전에 대한 우려가 커지는 가운데 미국..."
     },
     {
       "id": "insidertracking/70885",
@@ -8591,11 +8624,12 @@
       "datetime": "2026-12-03T21:22:23.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "ai-policy"
+        "power",
+        "ai-policy",
+        "healthcare"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · Amplitude · Anthropic · AvePoint · CDW · Cloudflare · Commvault Systems · ePlus · Gen...",
       "tickers": [],
       "listTickers": [
         "PG",
@@ -8618,7 +8652,8 @@
         "ROIV",
         "USFD",
         "ELF"
-      ]
+      ],
+      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · Amplitude · Anthropic · AvePoint · CDW · Cloudflare · Commvault Systems · ePlus · Gen..."
     },
     {
       "id": "insidertracking/70884",
@@ -8629,6 +8664,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -8637,10 +8673,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도 엔비디아, 앤트로픽, 비트코인 그리고 금",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 레딧 관심도 엔비디아, 앤트로픽, 비트코인 그리고 금"
     },
     {
       "id": "insidertracking/70883",
@@ -8649,8 +8685,10 @@
       "datetime": "2026-12-03T21:18:57.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "earnings"
+        "earnings",
+        "power"
       ],
+      "lead": 1,
       "score": 73,
       "hasText": true,
       "media": {
@@ -8659,8 +8697,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Argan (AGX) 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.13억, YoY +64.4%, 예상 $3.63억 상회, 역대 최고 • GAAP EPS $4.35, YoY +100.5% • 순이익...",
-      "tickers": []
+      "tickers": [],
+      "summary": "Argan (AGX) 2027 회계연도 3분기 실적 요약 실적 • 매출 $4.13억, YoY +64.4%, 예상 $3.63억 상회, 역대 최고 • GAAP EPS $4.35, YoY +100.5% • 순이익..."
     },
     {
       "id": "insidertracking/70882",
@@ -8671,6 +8709,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -8679,8 +8718,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "DocuSign (DOCU) 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.97억, YoY +9.6%, 예상 $8.89억 상회 • 조정 EPS $1.25, YoY +24%, 예상 $1.18 상회 •...",
-      "tickers": []
+      "tickers": [],
+      "summary": "DocuSign (DOCU) 2027 회계연도 3분기 실적 요약 실적 • 매출 $8.97억, YoY +9.6%, 예상 $8.89억 상회 • 조정 EPS $1.25, YoY +24%, 예상 $1.18 상회 •..."
     },
     {
       "id": "insidertracking/70881",
@@ -8691,6 +8730,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8699,10 +8739,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Ulta Beauty (ULTA) 2026 회계연도 3분기 실적 요약 실적 • 매출 $30.82억, YoY +7.8%, 예상 $30억 상회 • EPS $5.90, YoY +14.8%, 예상 $5.68 상회 •...",
       "tickers": [
         "ULTA"
-      ]
+      ],
+      "summary": "Ulta Beauty (ULTA) 2026 회계연도 3분기 실적 요약 실적 • 매출 $30.82억, YoY +7.8%, 예상 $30억 상회 • EPS $5.90, YoY +14.8%, 예상 $5.68 상회 •..."
     },
     {
       "id": "insidertracking/70880",
@@ -8713,6 +8753,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -8721,8 +8762,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "ServiceTitan (TTAN) 2027 회계연도 3분기 실적 요약 실적 • 매출 $2.96억, YoY +19%, 예상 $2.87억 상회 • GAAP EPS -$0.35, 전년 동기 -$0.42 •...",
-      "tickers": []
+      "tickers": [],
+      "summary": "ServiceTitan (TTAN) 2027 회계연도 3분기 실적 요약 실적 • 매출 $2.96억, YoY +19%, 예상 $2.87억 상회 • GAAP EPS -$0.35, 전년 동기 -$0.42 •..."
     },
     {
       "id": "insidertracking/70878",
@@ -8731,11 +8772,13 @@
       "datetime": "2026-12-03T21:12:10.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi"
+        "credit",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8744,7 +8787,8 @@
         "MSFT",
         "GOOG",
         "META"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · AI 인프라 • 엔비디아 (NVDA) — 젠슨 황 CEO는 미국 상원 은행위원회 청문회에서 엔비디아 칩이 탑재된 컴퓨터가 중국으로 밀수되고 있다고..."
     },
     {
       "id": "insidertracking/70877",
@@ -8753,7 +8797,10 @@
       "datetime": "2026-12-03T21:10:42.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 93,
       "hasText": true,
@@ -8763,10 +8810,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 4일 (금요일) 1. 미국 증시 마감 현황 S&P 500: 7,405.98 (+0.06%) 다우 30: 51,156.87 (-0.20%) 나스닥:...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 4일 (금요일) 1. 미국 증시 마감 현황 S&P 500: 7,405.98 (+0.06%) 다우 30: 51,156.87 (-0.20%) 나스닥:..."
     },
     {
       "id": "insidertracking/70873",
@@ -8775,7 +8822,7 @@
       "datetime": "2026-12-03T21:06:04.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -8785,8 +8832,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "2026년 12월 4일 미장 마감 S&P 500 - 7,405.98 +0.06% 다우 30 - 51,156.87 -0.20% 나스닥 - 24,773.02 +0.34% 러셀 2000 - 2,779.44...",
-      "tickers": []
+      "tickers": [],
+      "summary": "2026년 12월 4일 미장 마감 S&P 500 - 7,405.98 +0.06% 다우 30 - 51,156.87 -0.20% 나스닥 - 24,773.02 +0.34% 러셀 2000 - 2,779.44..."
     },
     {
       "id": "insidertracking/70872",
@@ -8795,7 +8842,10 @@
       "datetime": "2026-12-03T21:04:12.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "earnings"
       ],
       "score": 78,
       "hasText": true,
@@ -8805,10 +8855,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는..."
     },
     {
       "id": "insidertracking/70871",
@@ -8817,7 +8867,9 @@
       "datetime": "2026-12-03T21:02:35.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi"
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 76,
       "hasText": true,
@@ -8827,10 +8879,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록..."
     },
     {
       "id": "insidertracking/70870",
@@ -8839,7 +8891,10 @@
       "datetime": "2026-12-03T21:00:34.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "geo"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 88,
       "hasText": true,
@@ -8849,10 +8904,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우..."
     },
     {
       "id": "insidertracking/70869",
@@ -8861,7 +8916,10 @@
       "datetime": "2026-12-03T20:59:08.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "geo"
+        "macro",
+        "geo",
+        "power",
+        "ai-policy"
       ],
       "score": 89,
       "hasText": true,
@@ -8871,10 +8929,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고..."
     },
     {
       "id": "HANAchina/73304",
