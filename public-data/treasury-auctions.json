@@ -1,6 +1,6 @@
 {
  "schemaVersion": "treasury-auctions.v1",
- "generatedAt": "2026-11-27T07:26:55.222Z",
+ "generatedAt": "2026-12-03T22:27:08.537Z",
  "source": "TreasuryDirect TA_WS securities/auctioned",
  "method": "미 재무부 TreasuryDirect 경매 결과(명목 이표채, TIPS·변동금리채 제외). 응찰률 = 응찰 총액 ÷ 발행액. 간접 낙찰 = 경쟁 낙찰액 중 간접 응찰자(딜러를 거친 해외·국내 기관) 비중. 같은 만기의 직전 6회 평균과 비교하며(응찰률 ±0.1배, 간접 낙찰 ±5%p), 발행 직전 거래 금리(when-issued)가 없어 테일은 계산하지 않습니다.",
  "latestAuction": "2026-11-25",
@@ -998,11 +998,11 @@
    "indirectPct": 58.4,
    "directPct": 30,
    "dealerPct": 11.6,
-   "prior": 6,
+   "prior": 5,
    "btcMean": 2.47,
-   "indirectMean": 61.3,
+   "indirectMean": 61.8,
    "btcGap": 0.04,
-   "indirectGap": -2.9,
+   "indirectGap": -3.4,
    "read": "usual"
   },
   {
@@ -1018,11 +1018,11 @@
    "indirectPct": 56.5,
    "directPct": 31.6,
    "dealerPct": 11.9,
-   "prior": 6,
-   "btcMean": 2.6,
-   "indirectMean": 57.4,
+   "prior": 5,
+   "btcMean": 2.61,
+   "indirectMean": 58.2,
    "btcGap": 0.04,
-   "indirectGap": -0.9,
+   "indirectGap": -1.7,
    "read": "usual"
   },
   {
@@ -1038,11 +1038,11 @@
    "indirectPct": 72.3,
    "directPct": 15,
    "dealerPct": 12.7,
-   "prior": 6,
-   "btcMean": 2.35,
-   "indirectMean": 62.1,
-   "btcGap": -0.02,
-   "indirectGap": 10.2,
+   "prior": 5,
+   "btcMean": 2.34,
+   "indirectMean": 61.2,
+   "btcGap": -0.01,
+   "indirectGap": 11.1,
    "read": "strong"
   },
   {
@@ -1138,11 +1138,11 @@
    "indirectPct": 62.6,
    "directPct": 25,
    "dealerPct": 12.4,
-   "prior": 5,
+   "prior": 4,
    "btcMean": 2.48,
-   "indirectMean": 61,
+   "indirectMean": 61.5,
    "btcGap": -0.05,
-   "indirectGap": 1.6,
+   "indirectGap": 1.1,
    "read": "usual"
   },
   {
@@ -1158,11 +1158,11 @@
    "indirectPct": 61.9,
    "directPct": 22.5,
    "dealerPct": 15.6,
-   "prior": 5,
-   "btcMean": 2.36,
-   "indirectMean": 62.2,
-   "btcGap": -0.07,
-   "indirectGap": -0.3,
+   "prior": 4,
+   "btcMean": 2.35,
+   "indirectMean": 61,
+   "btcGap": -0.06,
+   "indirectGap": 0.9,
    "read": "usual"
   },
   {
@@ -1178,11 +1178,11 @@
    "indirectPct": 59.4,
    "directPct": 16.5,
    "dealerPct": 24.1,
-   "prior": 5,
-   "btcMean": 2.64,
-   "indirectMean": 57.1,
-   "btcGap": -0.2,
-   "indirectGap": 2.3,
+   "prior": 4,
+   "btcMean": 2.65,
+   "indirectMean": 57.9,
+   "btcGap": -0.21,
+   "indirectGap": 1.5,
    "read": "weak"
   },
   {
@@ -1278,11 +1278,11 @@
    "indirectPct": 63.6,
    "directPct": 26,
    "dealerPct": 10.4,
-   "prior": 4,
+   "prior": 3,
    "btcMean": 2.47,
-   "indirectMean": 60.4,
+   "indirectMean": 60.9,
    "btcGap": 0.03,
-   "indirectGap": 3.2,
+   "indirectGap": 2.7,
    "read": "usual"
   },
   {
@@ -1298,11 +1298,11 @@
    "indirectPct": 62.5,
    "directPct": 24.7,
    "dealerPct": 12.8,
-   "prior": 4,
+   "prior": 3,
    "btcMean": 2.37,
-   "indirectMean": 62.1,
+   "indirectMean": 60.5,
    "btcGap": -0.05,
-   "indirectGap": 0.4,
+   "indirectGap": 2,
    "read": "usual"
   },
   {
@@ -1318,11 +1318,11 @@
    "indirectPct": 55.9,
    "directPct": 34.3,
    "dealerPct": 9.8,
-   "prior": 4,
-   "btcMean": 2.64,
-   "indirectMean": 57.4,
-   "btcGap": -0.01,
-   "indirectGap": -1.5,
+   "prior": 3,
+   "btcMean": 2.66,
+   "indirectMean": 58.6,
+   "btcGap": -0.03,
+   "indirectGap": -2.7,
    "read": "usual"
   },
   {
@@ -1418,12 +1418,8 @@
    "indirectPct": 66.9,
    "directPct": 22.2,
    "dealerPct": 10.9,
-   "prior": 3,
-   "btcMean": 2.48,
-   "indirectMean": 58.2,
-   "btcGap": -0.03,
-   "indirectGap": 8.7,
-   "read": "strong"
+   "prior": 2,
+   "read": "thin"
   },
   {
    "date": "2026-01-27",
@@ -1438,12 +1434,8 @@
    "indirectPct": 60.7,
    "directPct": 28.5,
    "dealerPct": 10.8,
-   "prior": 3,
-   "btcMean": 2.38,
-   "indirectMean": 62.6,
-   "btcGap": -0.04,
-   "indirectGap": -1.9,
-   "read": "usual"
+   "prior": 2,
+   "read": "thin"
   },
   {
    "date": "2026-01-26",
@@ -1458,12 +1450,8 @@
    "indirectPct": 64.4,
    "directPct": 28.3,
    "dealerPct": 7.3,
-   "prior": 3,
-   "btcMean": 2.6,
-   "indirectMean": 55,
-   "btcGap": 0.15,
-   "indirectGap": 9.4,
-   "read": "strong"
+   "prior": 2,
+   "read": "thin"
   },
   {
    "date": "2026-01-21",
@@ -1542,7 +1530,7 @@
    "indirectPct": 59,
    "directPct": 31.6,
    "dealerPct": 9.3,
-   "prior": 2,
+   "prior": 1,
    "read": "thin"
   },
   {
@@ -1558,7 +1546,7 @@
    "indirectPct": 59.5,
    "directPct": 31.7,
    "dealerPct": 8.8,
-   "prior": 2,
+   "prior": 1,
    "read": "thin"
   },
   {
@@ -1574,7 +1562,7 @@
    "indirectPct": 53.2,
    "directPct": 34.1,
    "dealerPct": 12.7,
-   "prior": 2,
+   "prior": 1,
    "read": "thin"
   },
   {
@@ -1654,7 +1642,7 @@
    "indirectPct": 56.7,
    "directPct": 30.3,
    "dealerPct": 13.1,
-   "prior": 1,
+   "prior": 0,
    "read": "thin"
   },
   {
@@ -1670,7 +1658,7 @@
    "indirectPct": 61.4,
    "directPct": 27.6,
    "dealerPct": 11,
-   "prior": 1,
+   "prior": 0,
    "read": "thin"
   },
   {
@@ -1686,7 +1674,7 @@
    "indirectPct": 58.1,
    "directPct": 30.7,
    "dealerPct": 11.2,
-   "prior": 1,
+   "prior": 0,
    "read": "thin"
   },
   {
@@ -1750,54 +1738,6 @@
    "indirectPct": 63,
    "directPct": 27.3,
    "dealerPct": 9.7,
-   "prior": 0,
-   "read": "thin"
-  },
-  {
-   "date": "2025-10-28",
-   "tenor": 7,
-   "term": "7-Year",
-   "cusip": "91282CPF2",
-   "reopening": false,
-   "offeringBn": 44,
-   "highYield": 3.79,
-   "bidToCover": 2.46,
-   "allottedAtHighPct": 71.9,
-   "indirectPct": 59,
-   "directPct": 27.8,
-   "dealerPct": 13.1,
-   "prior": 0,
-   "read": "thin"
-  },
-  {
-   "date": "2025-10-27",
-   "tenor": 2,
-   "term": "2-Year",
-   "cusip": "91282CPE5",
-   "reopening": false,
-   "offeringBn": 69,
-   "highYield": 3.504,
-   "bidToCover": 2.59,
-   "allottedAtHighPct": 22.26,
-   "indirectPct": 53.7,
-   "directPct": 34.8,
-   "dealerPct": 11.6,
-   "prior": 0,
-   "read": "thin"
-  },
-  {
-   "date": "2025-10-27",
-   "tenor": 5,
-   "term": "5-Year",
-   "cusip": "91282CPD7",
-   "reopening": false,
-   "offeringBn": 70,
-   "highYield": 3.625,
-   "bidToCover": 2.38,
-   "allottedAtHighPct": 40.3,
-   "indirectPct": 66.8,
-   "directPct": 23.9,
-   "dealerPct": 9.3,
    "prior": 0,
    "read": "thin"
   }
