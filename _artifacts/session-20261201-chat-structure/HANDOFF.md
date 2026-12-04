@@ -95,3 +95,7 @@
 - 데이터 커밋이 CI 도중 들어오면 Pages 배포가 건너뛰어진다. CI 결과가 아니라 실제 `version.json`으로 확인한다.
 - 단위 케이스에서 history.json은 `readHistoryRows`로 읽는다(history-access 게이트).
 - 지연 로드 JS 예산은 CI에서 로컬보다 약 0.9 KB 높게 읽힌다.
+
+## 2026-12-04 v60.85 이후
+
+다음 작업은 `_artifacts/ux-audit-20261202/NEXT-BATCH.md`에서 시작한다(서술 구조 개편 v60.86, 묶음 N1~N5, v60.85 열린 항목 포함).

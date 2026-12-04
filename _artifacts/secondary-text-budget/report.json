@@ -6,12 +6,12 @@
     "signal": 115,
     "breadth": 41,
     "sentiment": 174,
-    "briefing": 103,
+    "briefing": 119,
     "charts": 5,
     "macro": 236,
-    "fxbond": 56,
+    "fxbond": 66,
     "fundamental": 5,
-    "themes": 50,
+    "themes": 59,
     "theme-detail": 503,
     "portfolio": 5,
     "ticker": 5,
@@ -28,23 +28,23 @@
   "failures": [],
   "routes": {
     "home": {
-      "total": 703,
-      "secondary": 131,
+      "total": 595,
+      "secondary": 146,
       "lines": [
         {
-          "chars": 53,
-          "classes": "home-ahead__why home-ahead__item home-ahead__list",
-          "text": "의회 구성이 정해집니다. 결과 전에는 변동성이 커지기 쉽고, 결과 뒤 되돌림이 나오는지 봅니다."
+          "chars": 90,
+          "classes": "home-guide__tag home-guide sx-card home-block daily-loop",
+          "text": "지금 조건이 이어지면 → 관망: 유가 상승이 멈추는 신호(20거래일 변화가 마이너스로 전환)를 기다리는 비용이 작은 시나리오입니다. 조건별 대응 전체 → 시나리오"
         },
         {
-          "chars": 30,
-          "classes": "home-ahead__why home-ahead__item home-ahead__list",
-          "text": "지수 비중이 커서 결과가 지수 방향에 바로 들어옵니다."
+          "chars": 17,
+          "classes": "home-korea__note home-korea__cell home-korea__cells",
+          "text": "지난 시세 10/31 12:30"
         },
         {
-          "chars": 26,
-          "classes": "home-ahead__why home-ahead__item home-ahead__list",
-          "text": "결과에 따라 지금 시나리오가 바뀔 수 있습니다."
+          "chars": 12,
+          "classes": "home-headline__kicker sx-lede home-hero-lede home-hero-main",
+          "text": "10/30 미국 정규장"
         },
         {
           "chars": 11,
@@ -52,9 +52,14 @@
           "text": "10월 31일 토요일"
         },
         {
-          "chars": 11,
-          "classes": "fall-bars__caption fall-bars sx-lede home-hero-lede",
-          "text": "종가 고점 대비 하락"
+          "chars": 8,
+          "classes": "home-korea__note home-korea__cell home-korea__cells",
+          "text": "10/30 종가"
+        },
+        {
+          "chars": 8,
+          "classes": "home-korea__note home-korea__cell home-korea__cells",
+          "text": "10/30 종가"
         }
       ],
       "frames": [
@@ -77,9 +82,14 @@
       ]
     },
     "signal": {
-      "total": 2499,
-      "secondary": 91,
+      "total": 1370,
+      "secondary": 100,
       "lines": [
+        {
+          "chars": 19,
+          "classes": "mk-tally__name mk-tally__legend mk-tally",
+          "text": "시장 상태 요인 6개 중 부담 1개"
+        },
         {
           "chars": 14,
           "classes": "regime-radar-legend",
@@ -107,18 +117,8 @@
         },
         {
           "chars": 11,
-          "classes": "fall-bars__caption fall-bars mk-opening",
+          "classes": "fall-bars__caption fall-bars mk-opening__rebound",
           "text": "종가 고점 대비 하락"
-        },
-        {
-          "chars": 5,
-          "classes": "sx-kicker mk-opening mk-hero__main",
-          "text": "하락 위치"
-        },
-        {
-          "chars": 5,
-          "classes": "sx-kicker mk-opening__session mk-opening",
-          "text": "직전 세션"
         },
         {
           "chars": 4,
@@ -129,8 +129,8 @@
       "frames": []
     },
     "breadth": {
-      "total": 2372,
-      "secondary": 35,
+      "total": 1401,
+      "secondary": 22,
       "lines": [
         {
           "chars": 15,
@@ -138,14 +138,9 @@
           "text": "S&P 500 499개 종목"
         },
         {
-          "chars": 15,
-          "classes": "fall-bars__caption fall-bars bb-falls",
-          "text": "52주 고점 대비 종목 비율"
-        },
-        {
-          "chars": 5,
-          "classes": "fall-bars__caption fall-bars bb-falls",
-          "text": "지수 하락"
+          "chars": 7,
+          "classes": "mk-sub-hero__kicker sx-card sx-card--hero mk-sub-hero",
+          "text": "시장 폭 판정"
         }
       ],
       "frames": [
@@ -160,8 +155,8 @@
       ]
     },
     "sentiment": {
-      "total": 1337,
-      "secondary": 165,
+      "total": 1031,
+      "secondary": 170,
       "lines": [
         {
           "chars": 20,
@@ -220,20 +215,20 @@
         },
         {
           "chars": 5,
-          "classes": "basis-chip ind-row__head ind-row",
-          "text": "10/30"
+          "classes": "mk-sub-hero__kicker sx-card sx-card--hero mk-sub-hero mk-senti-hero",
+          "text": "심리 판정"
         }
       ],
       "frames": []
     },
     "briefing": {
-      "total": 2786,
-      "secondary": 96,
+      "total": 1460,
+      "secondary": 111,
       "lines": [
         {
-          "chars": 41,
-          "classes": "br-caption br-seq br-section",
-          "text": "선 S&P 500, 숫자 미 10년 금리 · 5거래일 -0.6%, -6bp"
+          "chars": 25,
+          "classes": "page-subtitle br-kicker aio-section page-head page-head--stack br-masthead",
+          "text": "종가 기준 · 10/31(토) 미국 주말 휴장"
         },
         {
           "chars": 23,
@@ -241,14 +236,19 @@
           "text": "AI 해설 이어서 — 시나리오, 다음 확인"
         },
         {
+          "chars": 22,
+          "classes": "br-caption br-seq br-seq-wrap",
+          "text": "선 S&P 500, 숫자 미 10년 금리"
+        },
+        {
+          "chars": 14,
+          "classes": "br-seq-wrap__note br-seq-wrap",
+          "text": "10/23~10/30 종가"
+        },
+        {
           "chars": 12,
           "classes": "ai-analysis-scope basis-chip br-prose__ai br-section br-prose",
           "text": "코스피 10/30 종가"
-        },
-        {
-          "chars": 10,
-          "classes": "page-subtitle br-kicker aio-section page-head page-head--stack br-masthead",
-          "text": "· 미국 주말 휴장"
         },
         {
           "chars": 8,
@@ -256,27 +256,27 @@
           "text": "10/30(금)"
         },
         {
-          "chars": 2,
-          "classes": "br-section__note br-section__head br-section",
-          "text": "미국"
+          "chars": 7,
+          "classes": "br-seq-wrap__note br-seq-wrap",
+          "text": "5거래일 흐름"
         }
       ],
       "frames": []
     },
     "charts": {
-      "total": 1463,
+      "total": 1026,
       "secondary": 0,
       "lines": [],
       "frames": []
     },
     "macro": {
-      "total": 1462,
-      "secondary": 226,
+      "total": 1123,
+      "secondary": 89,
       "lines": [
         {
-          "chars": 189,
+          "chars": 52,
           "classes": "page-subtitle  page-head",
-          "text": "금리 경로 인상 반영. 매크로 6요인 중 부담은 3개(물가, 통화정책, 유가와 달러)이고, 성장·물가는 '물가 목표 위 · 속도 보류, 성장 경계, 연준 인상 국면'입니다. 다음 주요 발표는 11/6(금) 22:30 KST 고용보고서입니다. 지금 맞서는 시나리오를 가를 발표는 11/10"
+          "text": "채권 시장이 읽는 금리 경로는 인상 쪽이고, 매크로 요인 10개 중 4개가 증시에 부담입니다."
         },
         {
           "chars": 24,
@@ -292,9 +292,14 @@
       "frames": []
     },
     "fxbond": {
-      "total": 1815,
-      "secondary": 50,
+      "total": 1084,
+      "secondary": 59,
       "lines": [
+        {
+          "chars": 18,
+          "classes": "briefing-h2-note briefing-h2 briefing-block rates-block sx-card sx-card--hero mk-curve-card",
+          "text": "공식 국채 곡선, 10/30 기준"
+        },
         {
           "chars": 13,
           "classes": "macro-stat-meta macro-stat macro-stat-grid",
@@ -304,11 +309,6 @@
           "chars": 11,
           "classes": "rates-curve-key is-prev rates-curve-legend rates-curve-wrap",
           "text": "1개월 전, 10/1"
-        },
-        {
-          "chars": 9,
-          "classes": "fig__title fig fig-bars rates-guide rates-yields-box",
-          "text": "만기별 1주 변화"
         },
         {
           "chars": 5,
@@ -340,8 +340,8 @@
       "frames": []
     },
     "themes": {
-      "total": 1544,
-      "secondary": 44,
+      "total": 1674,
+      "secondary": 52,
       "lines": [
         {
           "chars": 28,
@@ -352,6 +352,16 @@
           "chars": 16,
           "classes": "sx-row__meta sx-row sx-card sx-card--flush v2-themes-top",
           "text": "S&P 500 1주 -0.6%"
+        },
+        {
+          "chars": 6,
+          "classes": "sx-kicker sx-card thp-strength-map",
+          "text": "단계별 테마"
+        },
+        {
+          "chars": 2,
+          "classes": "aio-basis-btn sx-card thp-strength-map",
+          "text": "근거"
         }
       ],
       "frames": [
@@ -366,28 +376,23 @@
       ]
     },
     "theme-detail": {
-      "total": 3123,
-      "secondary": 488,
+      "total": 1520,
+      "secondary": 279,
       "lines": [
         {
-          "chars": 119,
+          "chars": 113,
           "classes": "thp-why-list theme-detail-native-section thp-why",
-          "text": "최근 20거래일 거시 축: 10년물 금리 -0.31 (물가 둔화 + 고용 완만 쪽 움직임, 이 테마에 부담). 성격(정책, 지정학 수요, 경기 방어)과 시나리오를 잇는 사전 기준이며, 인과를 측정한 값은 아닙니다."
+          "text": "최근 20거래일 거시 축: 10년물 금리 (물가 둔화 + 고용 완만 쪽 움직임, 이 테마에 부담). 성격(정책, 지정학 수요, 경기 방어)과 시나리오를 잇는 사전 기준이며, 인과를 측정한 값은 아닙니다."
         },
         {
-          "chars": 91,
-          "classes": "xr-caveat theme-detail-native-section tp-detail thp-expert",
-          "text": "구성 종목의 43%가 50일선 위에 있습니다 — 이 비율이 50% 이상이면 테마 흐름이 여러 종목에 퍼져 있다는 뜻이고, 낮으면 소수 종목이 끌고 있다는 뜻입니다."
-        },
-        {
-          "chars": 68,
+          "chars": 59,
           "classes": "thp-why-list theme-detail-native-section thp-why",
-          "text": "이익 전망: 최근 4주 구성 종목 상향 57건, 하향 50건(21/23종목) — 가격 움직임에 전망 상향이 같이 있습니다."
+          "text": "이익 전망: 최근 4주 구성 종목 상향 57건, 하향 50건 — 가격 움직임에 전망 상향이 같이 있습니다."
         },
         {
-          "chars": 46,
-          "classes": "xr-basis theme-detail-native-section tp-detail thp-expert",
-          "text": "5거래일 +4.0%, 1개월 +0.1%, 6개월 -6.5%, 단계 조건 1/4 충족"
+          "chars": 47,
+          "classes": "thp-why-list theme-detail-native-section thp-why",
+          "text": "섹터 회전: 대표 ETF ITA가 10거래일 전과 같은 '개선' 자리(SPY 대비)."
         },
         {
           "chars": 44,
@@ -395,45 +400,25 @@
           "text": "선두 시나리오 '유가 충격'(조건 충족 2/4)에서 이 테마는 영향 작음입니다."
         },
         {
-          "chars": 43,
-          "classes": "thp-why-list theme-detail-native-section thp-why",
-          "text": "섹터 회전: 대표 ITA가 10거래일 전과 같은 '개선' 자리(SPY 대비)."
+          "chars": 7,
+          "classes": "aio-term  thp-why-list",
+          "text": "-0.31%p"
         },
         {
-          "chars": 37,
-          "classes": "xr-basis tp-detail-strip theme-detail-native-section tp-detail thp-expert",
-          "text": "단계 흐름: 지금 '약세 지속', 49거래일째('반등 시도'에서)."
-        },
-        {
-          "chars": 22,
-          "classes": "thp-perf-basis theme-detail-native-section",
-          "text": "10/30 종가 기준 전체 23종목 보기"
-        },
-        {
-          "chars": 8,
-          "classes": "thp-detail-heading theme-detail-native-section thp-why thp-expert",
-          "text": "이 흐름의 이유"
-        },
-        {
-          "chars": 5,
-          "classes": "thp-summary-meta thp-summary-title thp-summary-header",
-          "text": ", ITA"
+          "chars": 6,
+          "classes": "thp-summary-meta thp-summary-title",
+          "text": "-2.13%"
         },
         {
           "chars": 3,
-          "classes": "aio-term  thp-why-list",
-          "text": "ETF"
-        },
-        {
-          "chars": 2,
-          "classes": "aio-term  thp-why-list",
-          "text": "%p"
+          "classes": "thp-summary-meta thp-summary-title thp-summary-header thp-summary-head",
+          "text": "ITA"
         }
       ],
       "frames": []
     },
     "portfolio": {
-      "total": 116,
+      "total": 159,
       "secondary": 0,
       "lines": [],
       "frames": []
@@ -445,13 +430,13 @@
       "frames": []
     },
     "market-news": {
-      "total": 1720,
+      "total": 1591,
       "secondary": 101,
       "lines": [
         {
           "chars": 32,
           "classes": "page-subtitle  page-head",
-          "text": "10/30 08:00 ~ 10/31 08:00 KST 기사"
+          "text": "10/30 19:17 ~ 10/31 19:05 KST 기사"
         },
         {
           "chars": 18,
@@ -604,7 +589,7 @@
       "frames": []
     },
     "screener": {
-      "total": 1169,
+      "total": 1153,
       "secondary": 527,
       "lines": [
         {
@@ -671,7 +656,7 @@
       "frames": []
     },
     "technical": {
-      "total": 1463,
+      "total": 1026,
       "secondary": 0,
       "lines": [],
       "frames": []

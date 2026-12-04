@@ -90,3 +90,27 @@
 - 다음 분기 매출 예상치, 경제 지표 발표 예상치의 수집원 추가 여부.
 - 기업 프로필 274개 재조사 주기(지금은 일회성 조사).
 - 채팅 도구는 Worker 한도 12개라 새 도구 없이 기존 도구가 새 소유자를 읽게 한다.
+
+## v60.85에서 넘어온 열린 항목
+
+화면
+- 오늘 머리 문장이 18px로 블록 제목과 같은 크기가 됐다(글자 규격 12·14·18·28에 맞추며 22 → 18). 머리의 위계를 N5에서 다시 잡는다.
+- 오늘 "왜 움직였나": 연결된 원인 낱말이 없는 행은 "보도"가 이유 자리와 링크 자리에 두 번 나온다(`why-rows.js`, `home-face.js`). N1에서 행을 다시 쓸 때 고친다.
+- 브리핑 높이 데스크톱 약 3.7화면(목표 3), 금리 탭 첫 화면 숫자 22(기준 15), 화면 구조 한도 미충족 상태 23개(`scripts/screen-structure-baseline.json`의 `rebuilt`에 없는 키).
+- 브리핑 폰 칩 "S&P 500 0.0%"(오늘은 −0.04%): 부호와 자릿수 규칙 통일.
+- 폰(4배 감속) 최장 작업 889 → 1,202ms: 오늘 얼굴이 aio-data와 같은 작업에서 그려진다. 예산 없는 보고용 수치.
+- 지연 로딩 추가 절감 후보: `legacy-screen-bridges`의 동기 전역(news-progress, rrg-view, guide-chapters, fundamental-search, screener-fmp, 약 5KB).
+
+자료·생산자
+- 한국 종목 12/3 가격이 스크리너 행에 없던 것은 12/3 refresh-screener 4회 실패 때문(화면 결함 아님). 실패 원인은 미확인.
+- ETH 실시간 사실 없음(history 열 없음), SKEW·MOVE·VIX9D는 2시간 지연 한도 그대로.
+- `facts.js` 이름표("나스닥100", "반도체(SOXX)", "러셀2000")는 생산자·고정 자료와 함께 바꿔야 한다.
+
+검사
+- `ci-reflection-browser-sweep.mjs`(20~40분)는 수동 진단으로 등록. 기준선(`scripts/reflection-browser-baseline.json`)은 옛 고정 자료 기준이라 다음 실행 때 `--update-baseline`. CI 정기 실행 여부는 소유자 결정.
+- 기록 중 검사가 약한 것: P2833(용어 밑줄이 단위를 쪼갬, 검사 없음), P2841(bump-version이 public-data를 건드리지 않는지 검사 없음), P2834(소스 글자 검사).
+
+push 뒤 확인 (v60.85)
+- CI 전체와 배포, `daily` 조각(약 5분), refresh-data의 `kr-investor-flows`·`code-properties` 단계, `property-alert` 작업.
+- 생산자: 비트코인 12/3 일일 종가 행 복구, SOX·NDX 종가 제시간 반영.
+- 실화면: 종목 머리, 한국 종목, 두 통화 포트폴리오, 한국 참여도 보기 전환, AI 채팅 실제 질문.

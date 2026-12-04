@@ -85,7 +85,8 @@ try {
   await page.evaluate(() => window.showPage('ticker'));
   await page.locator('#page-ticker.active').waitFor({ state: 'visible' });
   await page.evaluate(() => window.openKrThemeDetail('semi'));
-  await page.waitForFunction(() => document.getElementById('page-themes')?.classList.contains('active') && document.getElementById('kr-theme-detail-panel')?.closest('details')?.open
+  // The 한국 view is a section rather than a fold now, so "open" means the detail panel is shown in its own place.
+  await page.waitForFunction(() => document.getElementById('page-themes')?.classList.contains('active') && (document.getElementById('kr-theme-detail-panel')?.getClientRects().length || 0) > 0
     && /반도체/.test(document.querySelector('#kr-theme-detail-content .krl-d-title')?.textContent || ''), null, { timeout: 8000 });
   // The jump scrolls smoothly; under a loaded runner it can settle after a fixed wait, so wait for it to land (or time out).
   await page.waitForFunction(() => { const t = document.getElementById('kr-theme-detail-panel').getBoundingClientRect().top; return t >= -4 && t < 400; }, null, { timeout: 5000 }).catch(() => {});

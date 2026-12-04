@@ -19,11 +19,11 @@ last_verified: 2026-12-04
 | Source | Lines | Bytes |
 |---|---:|---:|
 | `index.html` | 4,773 | 369,469 |
-| `js/aio-core.js` | 8,956 | 553,334 |
+| `js/aio-core.js` | 8,956 | 553,515 |
 | `js/aio-data.js` | 4,043 | 279,369 |
 | `js/aio-ui.js` | 1,052 | 58,961 |
 | `src/ui/chat/panel.js` | 2,443 | 176,304 |
-| `js/aio-tests.js` | 5,952 | 468,994 |
+| `js/aio-tests.js` | 5,952 | 469,285 |
 | `js/aio-glossary.js` | 424 | 123,807 |
 
 ## Workspace

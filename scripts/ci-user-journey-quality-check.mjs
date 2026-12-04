@@ -40,7 +40,10 @@ try {
       timeframe: '1d', priceBasis: 'adjusted-close', decisionUse: false, allowedUseCeiling: 'reference', latestCompletedSession: '2026-10-30',
       items: Object.fromEntries(['XLK', 'XLF', 'XLV', 'XLI', 'XLE', 'XLP'].map((symbol) => [symbol, { status: 'CURRENT', sessionDate: '2026-10-30',
         rsRatio: 101, rsMomentum: 101, quadrant: 'Leading', dailyPct: 1, weeklyPct: 2, alignedSessionCount: 60,
-        observedAt: '2026-10-30T20:00:00Z', fetchedAt: '2026-10-30T20:20:00Z' }])) } } };
+        observedAt: '2026-10-30T20:00:00Z', fetchedAt: '2026-10-30T20:20:00Z' }])) } },
+      // The block lists only movers a same-session report named (DESIGN §1.6), so the fixture carries one such report.
+      SCREENER_DB: [{ sym: 'AAA', name: 'AAA Corp' }],
+      _serverNewsIntraday: [{ title: 'AAA Corp shares rise 2% after record orders', pubDate: '2026-10-30T18:00:00Z', tier: 1, score: 80 }] };
     const flow = { available: true, session: '2026-10-30', themes: { available: true, memberSplits: [{ up: { sym: 'AAA', d1: 2 }, down: { sym: 'BBB', d1: -1 } }] } };
     renderSectorMoves({ documentRef: doc, root, host: sector, nowMs });
     renderMoveNews(doc, root, null, flow);
@@ -74,7 +77,8 @@ try {
     const mixed = host.querySelector('.temp-tile-state')?.textContent === '냉각·과열 혼재';
     root._aioMarketTemperature = make('2020-01-01');
     renderMarketTemperature({ documentRef: doc, root, anchor });
-    const unavailable = /판단하지 않습니다/.test(host.querySelector('.market-temperature > .regime-read')?.textContent || '');
+    // The lead sentence sits in the block's one body (.temp-main) under the heading, not as a direct child.
+    const unavailable = /판단하지 않습니다/.test(host.querySelector('.market-temperature .temp-main > .regime-read')?.textContent || '');
     host.remove();
     return { mixed, unavailable };
   });

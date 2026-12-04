@@ -104,7 +104,8 @@ function paintSequence(doc, sequence) {
     li.append(el(doc, 'span', point.tnx == null ? W.missing : `${point.tnx.toFixed(2)}%`, 'br-seq__value'), el(doc, 'span', dayName(point.date), 'br-seq__date'));
     row.append(li);
   }
-  const caption = el(doc, 'figcaption', `선 S&P 500, 숫자 미 10년 금리 · 5거래일 ${signedText(sequence.change, 1, '%')}${sequence.tnxChange == null ? '' : `, ${signedText(sequence.tnxChange, 0, 'bp')}`}`, 'br-caption');
+  // The legend only: the two five-session moves are the week sentence's (weekSaid), said once.
+  const caption = el(doc, 'figcaption', '선 S&P 500, 숫자 미 10년 금리', 'br-caption');
   doc.getElementById('briefing-sequence-figure').replaceChildren(sequencePlot(doc, points), row, caption);
 }
 
@@ -216,9 +217,13 @@ function paintEarnings(doc, all) {
   const host = doc.getElementById('briefing-earnings-table');
   if (!show(section, all.length > 0) || !host) return;
   const rows = all.slice(0, EARNINGS_ROWS);
-  const table = el(doc, 'table', null, 'br-earnings__table');
+  // One basis for every reaction ("첫 거래일") is said once in the column head instead of under each figure; the phone
+  // cards have no head, so there each row keeps it (briefing-report.css).
+  const bases = [...new Set(rows.filter((row) => row.reaction.value).map((row) => row.reaction.basis))];
+  const sharedBasis = bases.length === 1 && bases[0] ? bases[0] : '';
+  const table = el(doc, 'table', null, `br-earnings__table${sharedBasis ? ' is-shared-basis' : ''}`);
   const head = el(doc, 'tr');
-  for (const label of ['종목', '결과', '가이던스', '주가']) { const th = el(doc, 'th', label); th.scope = 'col'; head.append(th); }
+  for (const label of ['종목', '결과', '가이던스', sharedBasis ? `주가(${sharedBasis})` : '주가']) { const th = el(doc, 'th', label); th.scope = 'col'; head.append(th); }
   const thead = el(doc, 'thead');
   thead.append(head);
   const body = el(doc, 'tbody');
@@ -238,7 +243,8 @@ function paintEarnings(doc, all) {
     if (!(row.result && row.guidance)) told.colSpan = 2;
     const answer = el(doc, 'td', null, 'br-earnings__reaction');
     if (row.reaction.value) answer.append(el(doc, 'b', row.reaction.value, `br-earnings__move is-${row.reaction.value.startsWith('+') ? 'up' : /^[-−]/.test(row.reaction.value) ? 'down' : 'flat'}`), el(doc, 'small', row.reaction.basis, 'br-earnings__basis'));
-    tr.append(name, told, ...(row.result && row.guidance ? [el(doc, 'td', row.guidance, 'br-earnings__guide')] : []), answer);
+    // The guidance figure is content, not a hint: its class says so (the secondary-text words include "guide").
+    tr.append(name, told, ...(row.result && row.guidance ? [el(doc, 'td', row.guidance, 'br-earnings__guidance')] : []), answer);
     body.append(tr);
   }
   table.append(thead, body);

@@ -89,6 +89,7 @@
 #page-briefing .br-moved__figure.is-up { color: var(--color-data-up); }
 #page-briefing .br-moved__figure.is-down { color: var(--color-data-down); }
 #page-briefing .br-moved__cause { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+#page-briefing .br-moved__cause a { padding-block: 4px; } /* inline padding lifts the tap box to 24px without moving the line */
 #page-briefing .br-moved__more { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-accent); cursor: pointer; }
 #page-briefing .br-moved__after { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing .br-moved__cause a { color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
@@ -104,6 +105,7 @@
 #page-briefing .br-earnings__move.is-up { color: var(--color-data-up); }
 #page-briefing .br-earnings__move.is-down { color: var(--color-data-down); }
 #page-briefing .br-earnings__basis { display: block; font-size: 12px; color: var(--color-text-secondary); }
+#page-briefing .is-shared-basis .br-earnings__basis { display: none; } /* the column head names the one basis */
 #page-briefing .br-earnings__more { margin-top: 8px; }
 #page-briefing .br-day__more-title { margin: 8px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
 #page-briefing .br-day__more-list { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--color-text-secondary); }
@@ -203,8 +205,9 @@
   #page-briefing .br-earnings__table tr > th { grid-area: name; align-self: center; }
   #page-briefing .br-earnings__reaction { grid-area: move; align-self: center; display: flex; align-items: baseline; gap: 6px; text-align: right; }
   #page-briefing .br-earnings__reaction > .br-earnings__basis { order: -1; }
+  #page-briefing .is-shared-basis .br-earnings__basis { display: block; } /* no column head on a card */
   #page-briefing .br-earnings__result { grid-area: result; line-height: 1.55; }
-  #page-briefing .br-earnings__guide { grid-area: guide; font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
+  #page-briefing .br-earnings__guidance { grid-area: guide; font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
   #page-briefing .br-week__move { font-size: 14px; }
   #page-briefing .br-fine { gap: 0 16px; }
   #page-briefing .br-fine__value { font-size: clamp(20px, 6vw, 28px); }

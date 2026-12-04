@@ -1976,10 +1976,10 @@ if (typeof document !== 'undefined') {
         revision: snapshotMeta.revision || serverMeta.marketSnapshotRevision,
         generatedAt: snapshotMeta.generatedAt || serverMeta.generatedAt,
         marketSnapshotRevision: snapshotMeta.marketSnapshotRevision || serverMeta.marketSnapshotRevision,
-        marketSnapshotPublished: snapshotMeta.marketSnapshotPublished === true || serverMeta.marketSnapshotPublished === true,
+        marketSnapshotPublished: typeof snapshotMeta.marketSnapshotPublished === 'boolean' ? snapshotMeta.marketSnapshotPublished : serverMeta.marketSnapshotPublished === true, // own flag wins
         status: snapshotMeta.status || (serverMeta.marketSnapshotPublished === true ? 'published' : 'unpublished')
       });
-      if (_aioRenderMarketSnapshotTopbar(snapshot)) return true;
+      if (_aioRenderMarketSnapshotTopbar(snapshot)) return true; if (snapshotMeta.status || 'marketSnapshotPublished' in snapshotMeta) return false; // keep the fail-closed words
       _aioWriteQuoteStatus('unavailable', '시세 대기', '시세를 아직 받지 못함', '시세를 받는 중이거나 받지 못했습니다. 받기 전 숫자는 지금 판단에 쓰지 않습니다', 'none'); // Plain words
       return false;
     } catch (_) { return false; }

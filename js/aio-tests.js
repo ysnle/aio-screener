@@ -3036,7 +3036,7 @@
     _assert('T749 v502_news_surface_contracts: home/briefing/market-news policies exist',
       newsContracts.home && newsContracts.home.windowHours === 24 && newsContracts.home.newsCyclePolicy === 'kst-0800-completed-24h' && newsContracts.home.maxItems === 4 &&
         newsContracts.briefing && newsContracts.briefing.windowHours === 24 && newsContracts.briefing.newsCyclePolicy === 'kst-0800-completed-24h' && newsContracts.briefing.aiPolicy === 'verified-current-only' &&
-        newsContracts['market-news'] && newsContracts['market-news'].windowHours === 24 && newsContracts['market-news'].newsCyclePolicy === 'kst-0800-completed-24h' && newsContracts['market-news'].maxItems === 200,
+        newsContracts['market-news'] && newsContracts['market-news'].windowHours === 24 && newsContracts['market-news'].newsCyclePolicy === 'kst-0800-completed-24h' && newsContracts['market-news'].maxItems === 220,
       JSON.stringify(newsContracts));
 
     var nowT750 = Date.now();
@@ -3054,7 +3054,7 @@
     var briefingModel = window.AIO && window.AIO.buildNewsSurfaceModel ? window.AIO.buildNewsSurfaceModel('briefing', sampleNews, { nowMs: nowT750, windowStart: bwT750.start, windowEnd: bwT750.end, anchorDate: bwT750.anchorDate.toISOString().slice(0, 10) }) : null;
     var marketModel = window.AIO && window.AIO.buildNewsSurfaceModel ? window.AIO.buildNewsSurfaceModel('market-news', sampleNews, { nowMs: nowT750, countryFilter:'all', topicFilter:'all', typeTab:'all', sortMode:'score' }) : null;
     _assert('T750 v502_build_news_surface_model: same input produces role-specific surfaces',
-      homeModel && briefingModel && marketModel && homeModel.items.length <= 3 && briefingModel.contract.anchor === '08:00 KST' && marketModel.contract.maxItems === 200,
+      homeModel && briefingModel && marketModel && homeModel.items.length <= 3 && briefingModel.contract.anchor === '08:00 KST' && marketModel.contract.maxItems === 220,
       JSON.stringify({ home:homeModel && homeModel.visibleCount, briefing:briefingModel && briefingModel.visibleCount, market:marketModel && marketModel.visibleCount }));
 
     var expiredHome = window.AIO && window.AIO.buildNewsSurfaceModel ? window.AIO.buildNewsSurfaceModel('home', [], { nowMs: nowT750 }) : null;
@@ -3504,9 +3504,9 @@
       var ph804 = document.getElementById('page-home');
       var k804 = ph804 ? Array.from(ph804.children) : [];
       var hi = function(id){ var e=document.getElementById(id); return e?k804.indexOf(e):-1; };
-      var hero = hi('home-score-hero'), strip = hi('home-index-strip');
-      t804ok = hero >= 0 && strip > hero;
-      t804detail = 'hero=' + hero + ' strip=' + strip;
+      var hero = hi('home-score-hero'), strip = document.getElementById('home-index-strip'), lede = document.getElementById('home-hero-desc'); // the index cards sit inside the hero, after its lede
+      var inHero = hero >= 0 && !!strip && k804[hero].contains(strip), afterLede = !!(lede && strip && (lede.compareDocumentPosition(strip) & 4));
+      t804ok = inHero && afterLede; t804detail = 'hero=' + hero + ' inHero=' + inHero + ' afterLede=' + afterLede;
     } catch(e) { t804detail = 'ERR:' + e.message; }
     _assert('T804 v59.51 home_verdict_then_index_strip: 판정 히어로 다음에 지수 흐름', t804ok, t804detail);
 

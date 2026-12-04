@@ -301,6 +301,8 @@ try {
     yields: [...document.querySelectorAll('#rates-yields .rates-yield-value')].map((node) => node.textContent),
     spreads: document.getElementById('rates-spreads')?.textContent || '',
     curveFact: document.getElementById('rates-curve-fact')?.textContent || '',
+    // The face names the curve's movement; the level sentence ("…%p 높습니다") is the raw line under it.
+    curveRaw: document.getElementById('rates-spread-3m')?.textContent || '',
     impactAxes: [...document.querySelectorAll('#rates-axes .macro-axis')].map((node) => node.dataset.axis),
     fxCards: [...document.querySelectorAll('#rates-fx-grid .trend-card')].map((node) => node.dataset.metric),
     rawLiveSinkCount: document.querySelectorAll('#page-fxbond [data-live-price], #page-fxbond [data-live-chg]').length,
@@ -314,7 +316,7 @@ try {
     return RULES.credit.stressAtBp === 450 && RULES.credit.widen5dBp === 25;
   });
   if (!rulesShared) throw new Error('P1428 shared rule table missing or changed without updating the guide');
-  if (fxbondRoute.boardRenderer !== 'native' || !['4.85%', '4.99%', '5.11%', '5.45%', '5.40%'].every(((at) => (v) => (at = fxbondRoute.yields.indexOf(v, at) + 1) > 0)(0)) || fxbondRoute.yields.length > 12 /* P1685 key tenors in order; v58.56 curve carries up to 11 maturities */ || !/\+0\.26%p/.test(fxbondRoute.spreads) || !/\+0\.41%p/.test(fxbondRoute.spreads) || !/0\.26%p 높습니다/.test(fxbondRoute.curveFact) ||fxbondRoute.impactAxes.join(',') !== 'korea' /* P1505: duplicated macro axes removed */ || fxbondRoute.fxCards.join(',') !== 'dxy,usdkrw,usdjpy' /* v59.51: the 10-year close card left; the curve carries today's level */ || fxbondRoute.retired.length || fxbondRoute.rawLiveSinkCount !== fxbondRoute.nativeLiveSinkCount) throw new Error(`P1425 금리와 환율 board failed: ${JSON.stringify(fxbondRoute)}`);
+  if (fxbondRoute.boardRenderer !== 'native' || !['4.85%', '4.99%', '5.11%', '5.45%', '5.40%'].every(((at) => (v) => (at = fxbondRoute.yields.indexOf(v, at) + 1) > 0)(0)) || fxbondRoute.yields.length > 12 /* P1685 key tenors in order; v58.56 curve carries up to 11 maturities */ || !/\+0\.26%p/.test(fxbondRoute.spreads) || !/\+0\.41%p/.test(fxbondRoute.spreads) || !/^곡선 움직임: /.test(fxbondRoute.curveFact) || !/0\.26%p 높습니다/.test(fxbondRoute.curveRaw) ||fxbondRoute.impactAxes.join(',') !== 'korea' /* P1505: duplicated macro axes removed */ || fxbondRoute.fxCards.join(',') !== 'usdkrw,dxy,usdjpy' /* the won leads (the decomposition above reads it), the dollar index as its first factor; no 10-year close card */ || fxbondRoute.retired.length || fxbondRoute.rawLiveSinkCount !== fxbondRoute.nativeLiveSinkCount) throw new Error(`P1425 금리와 환율 board failed: ${JSON.stringify(fxbondRoute)}`);
   // v60.19 (Codex audit fx-refresh-focus): a normal refresh re-render rebuilds the 자산군 section; the reader's window and
   // focus survive it (the window on the section host, focus through behaviors/focus-continuity.js installed after boot).
   const assetRefresh = await page.evaluate(async () => {
@@ -325,7 +327,8 @@ try {
     const before = document.querySelector('#rates-assets .sx-seg button[data-window="m1"]');
     if (!before) return { missing: true };
     before.click();
-    const summary = () => document.querySelector('#rates-assets .rates-curve-fact')?.textContent || '';
+    // The window's summary is the view's headline sentence (the shared .rates-headline), not a caption line.
+    const summary = () => document.querySelector('#rates-assets .rates-headline')?.textContent || '';
     const summaryBefore = summary();
     before.focus();
     const focusedBefore = document.activeElement === before;
@@ -433,12 +436,12 @@ try {
   if (!tickerRoute.companyOverview) throw new Error(`v60.31 ticker company overview failed: ${JSON.stringify(tickerRoute)}`);
   const tickerLayout = await page.evaluate(() => ({
     innerTabs: document.querySelectorAll('#page-ticker [data-ticker-tab]').length,
-    // 개요 and 쟁점과 전망 are views of the ticker page, each a hub tab.
+    // 개요, 쟁점과 전망 and 사업 (the business account and value chain moved off 개요) are views of the ticker page, each a hub tab.
     hubTabs: [...document.querySelectorAll('#aio-hub-tabs .aio-hub-tab')].map((tab) => [tab.dataset.arg, tab.dataset.hubView].filter(Boolean).join(':')),
     // The 차트 tab is retired; the subject line links to 기술적 분석 instead.
     chartLink: document.querySelector('#aio-hub-tabs .aio-hub-subject-chart')?.dataset.action || ''
   }));
-  if (tickerLayout.innerTabs !== 0 || tickerLayout.hubTabs.join(',') !== 'ticker:overview,ticker:outlook,fundamental' || tickerLayout.chartLink !== 'aioOpenMarketChart') throw new Error(`P1430 ticker summary layout failed: ${JSON.stringify(tickerLayout)}`);
+  if (tickerLayout.innerTabs !== 0 || tickerLayout.hubTabs.join(',') !== 'ticker:overview,ticker:outlook,ticker:business,fundamental' || tickerLayout.chartLink !== 'aioOpenMarketChart') throw new Error(`P1430 ticker summary layout failed: ${JSON.stringify(tickerLayout)}`);
   // The 종목 reading and its theme line are retired; a theme opened from another screen (showThemeDetail, the
   // knowledge views' theme links) still hands the detail over to 테마 lazily. NVDA's own leader theme is the fixture.
   const relatedThemeId = await page.evaluate(() => (window.THEME_MAP || []).find((theme) => (theme.leaders || []).includes('NVDA'))?.id || null);
@@ -572,7 +575,9 @@ try {
       nativePrimarySinkCount: document.querySelectorAll(`#page-signal[data-aio-architecture-renderer="native"] ${primarySelectors}`).length,
       // P1628 · v60.31 (안 A): the flip condition is the row's second line on the face; the evidence rows are that axis's group
       // in the one raw-table fold (#regime-raw).
-      axes: axes.map((node) => ({ id: node.dataset.axis, state: node.dataset.state, flip: !!node.querySelector('.ind-row__line.is-flip')?.textContent.trim(), evidence: document.querySelectorAll(`#regime-raw [data-raw-axis="${node.dataset.axis}"] td`).length })),
+      // One cell per factor: the flip condition is the distance chip on the face ("중립까지 -3%p") with the condition as its
+      // hover; the 상태가 바뀌는 조건 row stays in the raw table.
+      axes: axes.map((node) => { const dist = node.querySelector('.ind-row__dist'); return { id: node.dataset.axis, state: node.dataset.state, flip: !!(dist?.textContent.trim() && dist.title.trim()), evidence: document.querySelectorAll(`#regime-raw [data-raw-axis="${node.dataset.axis}"] td`).length }; }),
       retired: ['score-gauge-val', 'score-adjustments-container', 'sig-sw-btn', 'entry-check-summary'].filter((id) => document.getElementById(id)),
       overall: before,
       fenceValue

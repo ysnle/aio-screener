@@ -469,6 +469,8 @@ Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioR
       return true;
     }
     const section = document.getElementById('kr-integrated-themes');
+    // The 한국 section belongs to one view of 테마; a link from elsewhere would otherwise fill a detail the reader cannot see.
+    if (section) window._aioShowViewOf?.(section);
     const details = section?.closest('details');
     if (details) details.open = true;
     if (typeof window.showKrThemeDetail === 'function') window.showKrThemeDetail(themeId);

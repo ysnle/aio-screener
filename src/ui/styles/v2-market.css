@@ -514,7 +514,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .rotation-heat__caption { caption-side: top; text-align: left; color: var(--color-text-secondary); padding-bottom: 4px; }
 .rotation-heat th, .rotation-heat td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--sx-ink-a07); white-space: nowrap; }
 .rotation-heat tbody th, .rotation-heat thead th:first-child { text-align: left; font-weight: 400; }
-.rotation-heat__rel { display: block; color: var(--color-text-secondary); }
+.rotation-heat__rel { display: block; font-size: 12px; color: var(--color-text-secondary); } /* <small> would shrink it to 10px */
 .rotation-heat td[data-side="lead"] { background: var(--sx-ink-a07); font-weight: 600; }
 .rotation-heat td[data-side="lag"] { box-shadow: inset 0 0 0 1px var(--sx-ink-a07); color: var(--color-text-secondary); }
 @media (max-width: 640px) { .rotation-strip__row { grid-template-columns: minmax(0, 1fr) auto; } .rotation-strip__track { grid-row: 2; grid-column: 1 / -1; } }
