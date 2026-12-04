@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-04T00:55:05.002Z",
-  "attemptedAt": "2026-12-04T00:55:05.002Z",
-  "lastSuccessfulAt": "2026-12-04T00:55:05.002Z",
+  "generatedAt": "2026-12-04T01:22:12.212Z",
+  "attemptedAt": "2026-12-04T01:22:12.212Z",
+  "lastSuccessfulAt": "2026-12-04T01:22:12.212Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-20T00:54:59.887Z",
-  "until": "2026-12-04T00:54:59.887Z",
+  "since": "2026-11-20T01:22:05.936Z",
+  "until": "2026-12-04T01:22:05.936Z",
   "current24hWindow": {
     "start": "2026-12-02T23:00:00.000Z",
     "end": "2026-12-03T23:00:00.000Z",
@@ -85,39 +85,39 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1029,
-      "freshCount": 40,
-      "eligibleTextCount": 990,
+      "count": 1026,
+      "freshCount": 39,
+      "eligibleTextCount": 986,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 70911
+      "lastPostId": 70913
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 202,
-      "freshCount": 19,
-      "eligibleTextCount": 201,
+      "count": 203,
+      "freshCount": 36,
+      "eligibleTextCount": 202,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21419
+      "lastPostId": 21420
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 791,
+      "count": 789,
       "freshCount": 39,
-      "eligibleTextCount": 788,
+      "eligibleTextCount": 786,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73329
+      "lastPostId": 73332
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2022,
-  "retainedItemCount": 432,
+  "count": 2018,
+  "retainedItemCount": 440,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2022,
-    "eligibleTextCount": 1979,
-    "mediaOnlyCount": 43,
-    "mediaAttachedCount": 777,
-    "photoPostCount": 700,
+    "observedCount": 2018,
+    "eligibleTextCount": 1974,
+    "mediaOnlyCount": 44,
+    "mediaAttachedCount": 775,
+    "photoPostCount": 698,
     "documentPostCount": 2,
-    "imageOnlyCount": 8,
-    "highSignalCount": 325,
-    "broadSignalCount": 820,
+    "imageOnlyCount": 9,
+    "highSignalCount": 324,
+    "broadSignalCount": 817,
     "selectedRawCount": 370,
     "selectedEligibleCount": 370,
     "selectedRawCoveragePct": 18.7,
@@ -160,41 +160,41 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "market-note": 749,
+    "semi": 591,
+    "media-only": 44,
+    "earnings": 200,
+    "ai-policy": 131,
     "kr-market": 97,
     "flows": 70,
-    "semi": 593,
-    "market-note": 750,
-    "macro": 338,
+    "macro": 336,
     "healthcare": 68,
-    "equity": 94,
+    "equity": 93,
     "optical": 22,
     "power": 199,
-    "earnings": 200,
     "japan": 50,
     "credit": 86,
-    "ai-policy": 131,
     "geo": 206,
-    "media-only": 43,
     "insider": 11,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 347,
     "005930.KS": 26,
     "000660.KS": 35,
     "005940.KS": 1,
     "TSLA": 43,
     "TSM": 44,
     "VZ": 1,
-    "NVDA": 347,
     "2454.TW": 9,
-    "CRWV": 7,
+    "CRWV": 6,
     "GOOG": 45,
     "SNDK": 6,
-    "MSFT": 23,
+    "MSFT": 22,
     "AMZN": 49,
     "ULTA": 1,
     "NET": 2,
-    "MU": 35,
+    "MU": 33,
     "WDC": 2,
     "STX": 3,
     "IONQ": 2,
@@ -269,13 +269,12 @@
     "ZS": 1,
     "IBN": 1,
     "GOOGL": 1,
-    "329180.KS": 1,
-    "INTU": 1
+    "329180.KS": 1
   },
   "themes": [
-    "Market Notes (750 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선...",
-    "Semiconductors/Memory (593 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 바이트댄스를 비롯한 중국 기업들이 합법적으로 중국에 판매할 수 있는 RTX...",
-    "Macro/Rates (338 posts in 14-day research window): >>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정...",
+    "Market Notes (749 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선...",
+    "Semiconductors/Memory (591 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 바이트댄스를 비롯한 중국 기업들이 합법적으로 중국에 판매할 수 있는 RTX...",
+    "Macro/Rates (336 posts in 14-day research window): >>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정...",
     "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
     "Earnings/Corporate (200 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
     "AI Power/Grid (199 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
@@ -315,7 +314,7 @@
     },
     {
       "key": "MU",
-      "count": 35,
+      "count": 33,
       "text": "마이크론( $MU ) UBS 글로벌 테크놀로지·AI 컨퍼런스 (12/1) 메모리 수급 및 가격 전망 메모리 수요는 여전히 강력하며 공급 부족 지속 2027년과 2028년 공급 부족은 2026년보다 더욱 심화될..."
     },
     {
@@ -330,7 +329,7 @@
     },
     {
       "key": "MSFT",
-      "count": 23,
+      "count": 22,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
     },
     {
@@ -351,7 +350,7 @@
       "topics": [
         "macro"
       ],
-      "count": 338,
+      "count": 336,
       "focus": ">>100억 달러 이상 자금 수요 확보…CoreWeave, 43억 달러 대출 조달금리 인하 •CoreWeave가 43억 달러 규모의 6년 만기 투자등급 대출을 추진한 가운데, 100억 달러 이상의 자금이 몰렸음. 초과 청약에 힘입어 대출금리를 25bp 인하했으며, 발행 가격은 액면가 1달러당 98.75센트로 결정..."
     },
     {
@@ -378,7 +377,7 @@
       "topics": [
         "semi"
       ],
-      "count": 593,
+      "count": 591,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 바이트댄스를 비롯한 중국 기업들이 합법적으로 중국에 판매할 수 있는 RTX..."
     },
     {
@@ -423,7 +422,7 @@
       "topics": [
         "equity"
       ],
-      "count": 94,
+      "count": 93,
       "focus": "Adobe Analytics- AI 쇼핑 데이터 미국 블랙 프라이데이 온라인 매출 역대 최고치 경신 AI 챗봇 및 AI 브라우저를 활용한 쇼핑 증가 사이버 먼데이 온라인 매출 151억 달러 전망(+6.2%..."
     },
     {
@@ -486,7 +485,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 750,
+      "count": 749,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선..."
     }
   ],
@@ -860,17 +859,17 @@
       "datetime": "2026-12-02T23:54:51.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
+        "credit",
         "macro",
         "semi",
         "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의...",
-      "lead": 2,
       "tickers": [
         "SNDK"
-      ]
+      ],
+      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의..."
     },
     {
       "id": "insidertracking/70790",
@@ -1691,6 +1690,40 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/70913",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/70913",
+      "datetime": "2026-12-04T01:09:07.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "CNN은 소식통을 인용해 미국 에너지부가 엔비디아 CEO 젠슨 황의 보안 인가를 최근 취소했으며, 현재 해당 인가의 효력이 상실된 상태라고 보도. 보안 인가 취소 사유는 아직 불분명한 상황."
+    },
+    {
+      "id": "bornlupin/21420",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21420",
+      "datetime": "2026-12-04T00:57:30.000Z",
+      "localDateKst": "2026-12-04",
+      "tags": [
+        "earnings",
+        "ai-policy",
+        "kr-market"
+      ],
+      "lead": 1,
+      "score": 63,
+      "hasText": true,
+      "tickers": [],
+      "summary": "울타뷰티(ULTA) 2026년 3분기 실적 및 어닝콜 [3분기 주요 실적] 매출: 31억 달러 (예상 30억 달러), YoY +7.8% EPS: 5.90달러 (예상 5.68달러), YoY +14.8% 동일점포..."
+    },
+    {
       "id": "HANAchina/73329",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73329",
@@ -2205,10 +2238,7 @@
       "datetime": "2026-12-03T21:04:12.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "earnings"
+        "market-note"
       ],
       "score": 78,
       "hasText": true,
@@ -2218,10 +2248,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는..."
+      ]
     },
     {
       "id": "insidertracking/70871",
@@ -2230,9 +2260,7 @@
       "datetime": "2026-12-03T21:02:35.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "geo",
-        "semi",
-        "ai-policy"
+        "semi"
       ],
       "score": 76,
       "hasText": true,
@@ -2242,10 +2270,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록..."
+      ]
     },
     {
       "id": "insidertracking/70870",
@@ -2254,10 +2282,7 @@
       "datetime": "2026-12-03T21:00:34.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 88,
       "hasText": true,
@@ -2267,10 +2292,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우..."
+      ]
     },
     {
       "id": "insidertracking/70869",
@@ -3028,17 +3053,17 @@
       "datetime": "2026-12-02T23:54:51.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
+        "credit",
         "macro",
         "semi",
         "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의...",
-      "lead": 2,
       "tickers": [
         "SNDK"
-      ]
+      ],
+      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의..."
     },
     {
       "id": "HANAchina/73252",
@@ -3121,14 +3146,16 @@
       "datetime": "2026-12-02T23:37:41.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "power"
+        "power",
+        "macro"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
-      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia..."
     },
     {
       "id": "bornlupin/21397",
@@ -3138,15 +3165,16 @@
       "localDateKst": "2026-12-03",
       "tags": [
         "semi",
-        "power"
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 74,
       "hasText": true,
-      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인..."
     },
     {
       "id": "insidertracking/70811",
@@ -3239,13 +3267,13 @@
       ],
       "score": 53,
       "hasText": true,
-      "summary": "메타, 구글·블랙스톤 합작사와 수십억 달러를 넘어서는 대규모 AI 칩 임대 계약 임박 메타의 대규모 TPU 확보 계약 구글과 블랙스톤의 합작 AI 클라우드 기업인 크럭스 AI(Crux AI)로부터 약...",
       "tickers": [
         "GOOG"
       ],
       "relatedTickers": [
         "AVGO"
-      ]
+      ],
+      "summary": "메타, 구글·블랙스톤 합작사와 수십억 달러를 넘어서는 대규모 AI 칩 임대 계약 임박 메타의 대규모 TPU 확보 계약 구글과 블랙스톤의 합작 AI 클라우드 기업인 크럭스 AI(Crux AI)로부터 약..."
     },
     {
       "id": "insidertracking/70808",
@@ -3489,13 +3517,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": "테슬라, 인텔과 AI 반도체 생산 협의 중 • 소식통에 따르면 테슬라가 자체 설계한 AI 반도체를 인텔의 파운드리 서비스를 통해 생산하는 방안을 논의한 것 으로 알려짐. • 이번 논의는 테슬라의 반도체 생산...",
-      "lead": 1,
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "테슬라, 인텔과 AI 반도체 생산 협의 중 • 소식통에 따르면 테슬라가 자체 설계한 AI 반도체를 인텔의 파운드리 서비스를 통해 생산하는 방안을 논의한 것 으로 알려짐. • 이번 논의는 테슬라의 반도체 생산..."
     },
     {
       "id": "HANAchina/73237",
@@ -3556,15 +3584,16 @@
       "datetime": "2026-12-02T12:53:43.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "semi"
+        "semi",
+        "power"
       ],
+      "lead": 1,
       "score": 89,
       "hasText": true,
-      "summary": "웰스파고, 엔비디아( $NVDA ) , Overweight 등급 ,목표주가 $250 1. 베라 루빈(Vera Rubin) 생산 확대 가속화 현재 월 1,000대 이상의 베라 루빈 랙을 출하하고 있으며 출하량은...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "웰스파고, 엔비디아( $NVDA ) , Overweight 등급 ,목표주가 $250 1. 베라 루빈(Vera Rubin) 생산 확대 가속화 현재 월 1,000대 이상의 베라 루빈 랙을 출하하고 있으며 출하량은..."
     },
     {
       "id": "bornlupin/21392",
@@ -3573,14 +3602,14 @@
       "datetime": "2026-12-02T12:46:48.000Z",
       "localDateKst": "2026-12-02",
       "tags": [
-        "market-note"
+        "ai-policy"
       ],
       "score": 79,
       "hasText": true,
-      "summary": "키뱅크(KeyBanc), 아마존( $AMZN ) 투자의견 비중확대(Overweight) , 목표주가 345달러 “AWS re:Invent 2026은 아마존이 에이전틱 AI 시대에 맞춰 시스템 아키텍처를 어떻게...",
       "tickers": [
         "AMZN"
-      ]
+      ],
+      "summary": "키뱅크(KeyBanc), 아마존( $AMZN ) 투자의견 비중확대(Overweight) , 목표주가 345달러 “AWS re:Invent 2026은 아마존이 에이전틱 AI 시대에 맞춰 시스템 아키텍처를 어떻게..."
     },
     {
       "id": "HANAchina/73233",
@@ -4244,12 +4273,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
-      "summary": "메모리 재고 10일 미만으로 급감…2027년 공급 부족 심화, 삼성전자 HBM 가격 150% 인상 전망 시장 분석에 따르면 메모리 수요는 여전히 둔화 조짐을 보이지 않고 있으며, 재고 수준은 10일 미만으로...",
       "tickers": [
         "005930.KS"
-      ]
+      ],
+      "summary": "메모리 재고 10일 미만으로 급감…2027년 공급 부족 심화, 삼성전자 HBM 가격 150% 인상 전망 시장 분석에 따르면 메모리 수요는 여전히 둔화 조짐을 보이지 않고 있으며, 재고 수준은 10일 미만으로..."
     },
     {
       "id": "insidertracking/70730",
@@ -4295,13 +4325,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": "젠슨 황 CEO의 오늘 비공개 청문회와 관련한 엔비디아 성명: \"젠슨 황은 투명성을 유지하고 정부와 열린 소통을 이어가려는 엔비디아의 지속적인 노력의 일환으로 오늘 의회에 출석했습니다. 당사의 입장과...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "젠슨 황 CEO의 오늘 비공개 청문회와 관련한 엔비디아 성명: \"젠슨 황은 투명성을 유지하고 정부와 열린 소통을 이어가려는 엔비디아의 지속적인 노력의 일환으로 오늘 의회에 출석했습니다. 당사의 입장과..."
     },
     {
       "id": "HANAchina/73188",
@@ -4344,6 +4374,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
       "media": {
@@ -4352,11 +4383,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "SK하이닉스 GTC 2026: 메모리 중심으로 패러다임 전환 메모리 장벽(Memory Wall) AI 메모리 수요는 빠르게 증가하지만 GPU 메모리 확장에는 물리적·경제적 한계 존재. 모델 대형화, 컨텍스트...",
-      "lead": 1,
       "tickers": [
         "000660.KS"
-      ]
+      ],
+      "summary": "SK하이닉스 GTC 2026: 메모리 중심으로 패러다임 전환 메모리 장벽(Memory Wall) AI 메모리 수요는 빠르게 증가하지만 GPU 메모리 확장에는 물리적·경제적 한계 존재. 모델 대형화, 컨텍스트..."
     },
     {
       "id": "HANAchina/73185",
@@ -6965,23 +6995,6 @@
       ]
     },
     {
-      "id": "insidertracking/70541",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70541",
-      "datetime": "2026-11-30T05:04:17.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 11월 30일 > 오전 7시~오후 2시 기준 🇺🇸 아메리카 • 스페이스X와 테슬라가 일론 머스크의 기업 제국을 통합하기 위한 합병 협상의 마무리 단계에 근접했다고...",
-      "tickers": [
-        "NVDA",
-        "TSLA"
-      ]
-    },
-    {
       "id": "HANAchina/73036",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73036",
@@ -8473,20 +8486,6 @@
         "TSM",
         "000660.KS"
       ]
-    },
-    {
-      "id": "bornlupin/21240",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21240",
-      "datetime": "2026-11-22T23:41:15.000Z",
-      "localDateKst": "2026-11-23",
-      "tags": [
-        "market-note"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": "초지능이 도래하고 있다 - Alexandr Wang 초지능이 도래하고 있다. 앞으로 1년 동안 인류가 어떻게 행동하느냐는 우리가 어떤 미래 세계에서 살게 될지에 막대한 영향을 미칠 것이다. 삶의 상당 부분을...",
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -8838,10 +8837,7 @@
       "datetime": "2026-12-03T21:04:12.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "earnings"
+        "market-note"
       ],
       "score": 78,
       "hasText": true,
@@ -8851,10 +8847,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 SNS 발언 모음 노벨상 위원회의 ‘수장’이 노르웨이 의원들과 정치인들에 의해 방금 축출됐다. 이는 오랫동안 그들이 주장해 온 것과 달리, 노벨위원회가 매우 정치적이며 정치권의 통제를 받고 있다는..."
+      ]
     },
     {
       "id": "insidertracking/70871",
@@ -8863,9 +8859,7 @@
       "datetime": "2026-12-03T21:02:35.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "geo",
-        "semi",
-        "ai-policy"
+        "semi"
       ],
       "score": 76,
       "hasText": true,
@@ -8875,10 +8869,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "젠슨 황 청문회 정리 - 2026년 12월 4일 미국 상원 은행위원회 청문회 · 젠슨 황, 미국 상원 은행위원회 공개 청문회 출석 · 팀 스콧 상원의원, 국가안보가 위협받았다며 엔비디아에 반도체 관련 기록..."
+      ]
     },
     {
       "id": "insidertracking/70870",
@@ -8887,10 +8881,7 @@
       "datetime": "2026-12-03T21:00:34.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 88,
       "hasText": true,
@@ -8900,10 +8891,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 4일 트럼프 발언 · 트럼프, 피트 헤그세스 국방장관 교체 검토 보도 부인 · 트럼프 “헤그세스가 하는 일에 매우 만족한다” · 트럼프 “이란 전쟁을 매우..."
+      ]
     },
     {
       "id": "insidertracking/70869",
@@ -9661,17 +9652,17 @@
       "datetime": "2026-12-02T23:54:51.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
+        "credit",
         "macro",
         "semi",
         "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의...",
-      "lead": 2,
       "tickers": [
         "SNDK"
-      ]
+      ],
+      "summary": "샌디스크(SNDK) – UBS 글로벌 테크놀로지 & AI 컨퍼런스 NAND 수요 및 현물가격 하락에 대한 견해 지난 1년 반 동안 NAND 시장 구조가 크게 변화. 데이터센터가 현재 전체 NAND 시장의..."
     },
     {
       "id": "HANAchina/73252",
@@ -9754,14 +9745,16 @@
       "datetime": "2026-12-02T23:37:41.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "power"
+        "power",
+        "macro"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
-      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "구글, 조지아주 신규 데이터센터 캠퍼스에 170억 달러 투자 투자 규모 및 위치: 알파벳 산하 구글(GOOGL.O)이 급증하는 컴퓨팅 수요에 대응하기 위해 미국 조지아주 컬럼비아 카운티(Columbia..."
     },
     {
       "id": "bornlupin/21397",
@@ -9771,15 +9764,16 @@
       "localDateKst": "2026-12-03",
       "tags": [
         "semi",
-        "power"
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 74,
       "hasText": true,
-      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아 젠슨 황 CEO, GTC Washington D.C. 주요 발언 (12/3) (기조 연설은 아니고 깜짝 방문, 패널 합류) 우주 데이터센터 및 우주 산업화 우주로 보내게 될 AI 슈퍼컴퓨터인..."
     },
     {
       "id": "insidertracking/70811",
