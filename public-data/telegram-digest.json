@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-04T12:21:49.569Z",
-  "attemptedAt": "2026-12-04T12:21:49.569Z",
-  "lastSuccessfulAt": "2026-12-04T12:21:49.569Z",
+  "generatedAt": "2026-12-04T12:51:55.572Z",
+  "attemptedAt": "2026-12-04T12:51:55.572Z",
+  "lastSuccessfulAt": "2026-12-04T12:51:55.572Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-20T12:21:44.231Z",
-  "until": "2026-12-04T12:21:44.231Z",
+  "since": "2026-11-20T12:51:51.235Z",
+  "until": "2026-12-04T12:51:51.235Z",
   "current24hWindow": {
     "start": "2026-12-02T23:00:00.000Z",
     "end": "2026-12-03T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1041,
-      "freshCount": 40,
-      "eligibleTextCount": 1003,
+      "count": 1040,
+      "freshCount": 20,
+      "eligibleTextCount": 1002,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 793,
-      "freshCount": 37,
-      "eligibleTextCount": 790,
+      "count": 790,
+      "freshCount": 18,
+      "eligibleTextCount": 787,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
@@ -137,38 +137,38 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2039,
-  "retainedItemCount": 425,
+  "count": 2035,
+  "retainedItemCount": 394,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "legacy-partial",
     "legacyReportedCount": 2074,
     "lineageCompleteAfter": "2026-12-05T04:51:57.246Z",
-    "observedCount": 2039,
-    "eligibleTextCount": 1997,
+    "observedCount": 2035,
+    "eligibleTextCount": 1993,
     "mediaOnlyCount": 42,
-    "mediaAttachedCount": 791,
-    "photoPostCount": 711,
+    "mediaAttachedCount": 789,
+    "photoPostCount": 709,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
     "highSignalCount": 343,
-    "broadSignalCount": 836,
+    "broadSignalCount": 835,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 18.4,
-    "selectedOfObservedPct": 18,
+    "selectedRawCoveragePct": 18.5,
+    "selectedOfObservedPct": 18.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 768,
-    "macro": 336,
+    "market-note": 766,
+    "macro": 335,
     "flows": 72,
     "geo": 205,
     "semi": 593,
     "earnings": 200,
-    "power": 201,
+    "power": 200,
     "kr-market": 98,
-    "equity": 89,
+    "equity": 88,
     "ai-policy": 137,
     "healthcare": 68,
     "optical": 23,
@@ -270,20 +270,20 @@
     "IBN": 1
   },
   "themes": [
-    "Market Notes (768 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선...",
+    "Market Notes (766 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •...",
     "Semiconductors/Memory (593 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 인텔 (INTC) — 데이비드 진스너 CFO는 일부 파운드리 고객들이 생산능력을 확보하기 위해 선급금 지급 또는 지분 투자를 제안하고 있다고 밝힘. 현재 약 700억 달러의 유동성을 확보하고 있어 추가 자금 조달은 필요하지 않지만, 매력적인 전략적...",
-    "Macro/Rates (336 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의 미국 단기 국채 보유액 합계 대비 43%에 해당하는 규모로, 6월 32%에서 상승. 스테이블코인 환매가 미국...",
+    "Macro/Rates (335 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의 미국 단기 국채 보유액 합계 대비 43%에 해당하는 규모로, 6월 32%에서 상승. 스테이블코인 환매가 미국...",
     "Geopolitics (205 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 2일 트럼프·이란 · 트럼프, 이란이 현재 매우 나쁜 상황에 있다고 발언 · 트럼프, 이란 문제를 단기적이 아닌 장기적으로 끝내길 원한다고 발언 ·...",
-    "AI Power/Grid (201 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "Earnings/Corporate (200 posts in 14-day research window): 미국 기업 실적 발표 정리 (12월 2일) AI · 클라우드 · 소프트웨어 세일즈포스 (CRM) — FY2027 3분기 [실적] • 매출: 116억 달러 (+13% YoY), 예상 114억6,000만 달러...",
-    "AI Policy/Export Controls (137 posts in 14-day research window): 미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로...",
+    "AI Power/Grid (200 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Policy/Export Controls (137 posts in 14-day research window): >>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌...",
     "Korea Market (98 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
       "count": 347,
-      "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) • 나스닥100: 27,098.9 (-1.85%) • 러셀2000: 2,768.0 (-0.39%) • VIX: 19.73..."
+      "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •..."
     },
     {
       "key": "AMZN",
@@ -348,7 +348,7 @@
       "topics": [
         "macro"
       ],
-      "count": 336,
+      "count": 335,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의 미국 단기 국채 보유액 합계 대비 43%에 해당하는 규모로, 6월 32%에서 상승. 스테이블코인 환매가 미국..."
     },
     {
@@ -367,7 +367,7 @@
         "credit"
       ],
       "count": 83,
-      "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) • 나스닥100: 27,098.9 (-1.85%) • 러셀2000: 2,768.0 (-0.39%) • VIX: 19.73..."
+      "focus": "1) 존슨황 청문회 2) 오픈AI 자금조달 3) 3일간 랠리(?) 차익실현"
     },
     {
       "id": "semi",
@@ -393,7 +393,7 @@
       "topics": [
         "power"
       ],
-      "count": 201,
+      "count": 200,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -403,7 +403,7 @@
         "ai-policy"
       ],
       "count": 137,
-      "focus": "미국 기업 섹터별 소식 정리 AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 다리오 아모데이 CEO는 AI 안전성과 보안 강화를 위해 차세대 프런티어 AI 모델의 사전학습 일정을 11월에서 1월로..."
+      "focus": ">>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌..."
     },
     {
       "id": "kr-market",
@@ -420,7 +420,7 @@
       "topics": [
         "equity"
       ],
-      "count": 89,
+      "count": 88,
       "focus": "뮤즈(Muse) 전용 최초의 기기, '뮤즈 참(Muse Charm)' 출시 1. 출시 및 가격 정보 출시 현황: 이번 주 초 뮤즈(Muse)를 통해 먼저 판매가 시작되었으며, 현재 메타 랩(Meta Lab) 오프라인 매장에서도 구매 가능 (초도 물량 한정 판매). 가격: 299달러 구매 대상 및 지역: 미국 내 만..."
     },
     {
@@ -483,8 +483,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 768,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 사이버보안 · 양자컴퓨팅 • 클라우드플레어 (NET) — 매튜 프린스 CEO는 AI 기술 발전에 따른 기존 암호화 체계의 심각한 위협을 경고하며 RSA 및 타원곡선..."
+      "count": 766,
+      "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •..."
     }
   ],
   "pageMap": {
@@ -788,10 +788,7 @@
       "datetime": "2026-12-04T04:21:26.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -801,10 +798,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •..."
+      ]
     },
     {
       "id": "HANAchina/73318",
@@ -2005,10 +2002,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아 오버나잇 -5%",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 오버나잇 -5%"
+      ]
     },
     {
       "id": "bornlupin/21424",
@@ -2115,18 +2112,15 @@
       "datetime": "2026-12-04T04:46:15.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 92,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 법무부는 기업의 AI 규제 준수를 위한 지침을 발표하면서 법무부가 AI 전반을 규제하는 일반 규제기관...",
       "tickers": [
         "NVDA",
         "005930.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 법무부는 기업의 AI 규제 준수를 위한 지침을 발표하면서 법무부가 AI 전반을 규제하는 일반 규제기관..."
+      ]
     },
     {
       "id": "HANAchina/73346",
@@ -2137,11 +2131,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>인도 중앙은행, 예상 밖 기준금리 50bp 인상 •인도 중앙은행이 기준금리를 기존 5.5%에서 6%로 50bp 인상. 시장 예상치는 5.75%(+25bp) •총재는 인도 경제가 견조한 성장세를 유지하고..."
+      "summary": ">>인도 중앙은행, 예상 밖 기준금리 50bp 인상 •인도 중앙은행이 기준금리를 기존 5.5%에서 6%로 50bp 인상. 시장 예상치는 5.75%(+25bp) •총재는 인도 경제가 견조한 성장세를 유지하고...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73345",
@@ -2150,17 +2144,16 @@
       "datetime": "2026-12-04T04:30:50.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
+      "summary": ">>2026년 3분기 YMTC NAND 비트 출하량 세계 3위…시장점유율 16% (Counterpoint) •최신 「2026년 3분기 글로벌 메모리 시장 추적 보고서」에 따르면, 삼성전자가 비트 출하량 기준...",
+      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>2026년 3분기 YMTC NAND 비트 출하량 세계 3위…시장점유율 16% (Counterpoint) •최신 「2026년 3분기 글로벌 메모리 시장 추적 보고서」에 따르면, 삼성전자가 비트 출하량 기준..."
+      ]
     },
     {
       "id": "insidertracking/70920",
@@ -2169,10 +2162,7 @@
       "datetime": "2026-12-04T04:21:26.000Z",
       "localDateKst": "2026-12-04",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2182,10 +2172,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 04일 (금요일) 1. 미국 증시 선물 현황 • 다우: 50,999.7 (-0.31%) • S&P500: 7,338.7 (-0.91%) •..."
+      ]
     },
     {
       "id": "HANAchina/73344",
@@ -2196,7 +2186,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
       "media": {
@@ -2205,10 +2194,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>Polymarket: 젠슨 황의 엔비디아 CEO 사임 가능성 상승 (중국언론) •12월 3일(현지시간) 젠슨 황이 미국 상원 청문회에 출석한 이후, Polymarket에서 그가 엔비디아 CEO직을 더 이상...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>Polymarket: 젠슨 황의 엔비디아 CEO 사임 가능성 상승 (중국언론) •12월 3일(현지시간) 젠슨 황이 미국 상원 청문회에 출석한 이후, Polymarket에서 그가 엔비디아 CEO직을 더 이상..."
+      ]
     },
     {
       "id": "HANAchina/73342",
@@ -2219,11 +2209,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "•OpenAI 소식 발표후 중국 증시 상승폭 축소 •나스닥 선물과 홍콩, 대만 증시 하락 전환"
+      "summary": "•OpenAI 소식 발표후 중국 증시 상승폭 축소 •나스닥 선물과 홍콩, 대만 증시 하락 전환",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73339",
@@ -2236,8 +2226,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>젠슨 황 청문회서 “엘비스 프레슬리가 아직 살아 있다고 생각하나?”, “밤에 출발하면 태양에 착륙할 수 있다고 생각하나?” 질문 받아…중국 네티즌들 “지능을 모욕하는 수준” 분노 •미 동부시간 12월..."
+      "summary": ">>젠슨 황 청문회서 “엘비스 프레슬리가 아직 살아 있다고 생각하나?”, “밤에 출발하면 태양에 착륙할 수 있다고 생각하나?” 질문 받아…중국 네티즌들 “지능을 모욕하는 수준” 분노 •미 동부시간 12월...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21421",
@@ -2265,11 +2255,11 @@
         "ai-policy",
         "equity"
       ],
-      "lead": 2,
       "score": 70,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>OpenAI의 11월 매출이 내부 목표치보다 약 20% 낮았음 (WSJ) •OpenAI가 4분기 내부 매출 목표를 달성하지 못하고 있는 것으로 보도. 이에 따라 잠재적인 IPO를 앞두고 재무실적을 개선해야..."
+      "summary": ">>OpenAI의 11월 매출이 내부 목표치보다 약 20% 낮았음 (WSJ) •OpenAI가 4분기 내부 매출 목표를 달성하지 못하고 있는 것으로 보도. 이에 따라 잠재적인 IPO를 앞두고 재무실적을 개선해야...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "insidertracking/70913",
@@ -2280,13 +2270,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "CNN은 소식통을 인용해 미국 에너지부가 엔비디아 CEO 젠슨 황의 보안 인가를 최근 취소했으며, 현재 해당 인가의 효력이 상실된 상태라고 보도. 보안 인가 취소 사유는 아직 불분명한 상황.",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "CNN은 소식통을 인용해 미국 에너지부가 엔비디아 CEO 젠슨 황의 보안 인가를 최근 취소했으며, 현재 해당 인가의 효력이 상실된 상태라고 보도. 보안 인가 취소 사유는 아직 불분명한 상황."
+      ]
     },
     {
       "id": "bornlupin/21420",
@@ -2313,17 +2303,16 @@
       "localDateKst": "2026-12-04",
       "tags": [
         "kr-market",
-        "flows",
-        "semi"
+        "flows"
       ],
-      "lead": 2,
       "score": 68,
       "hasText": true,
+      "summary": ">>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가...",
+      "lead": 2,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
+      ]
     },
     {
       "id": "HANAchina/73327",
@@ -2334,11 +2323,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>글로벌 중앙은행, 금 적극 매수 •중앙은행들의 금 매입에서 주목할 점은 매입 시점임. UBS의 분기별 자금 흐름 자료에 따르면, 2026년 1분기 금 가격이 사상 최고치로 급등했을 당시 각국 중앙은행의 금..."
+      "summary": ">>글로벌 중앙은행, 금 적극 매수 •중앙은행들의 금 매입에서 주목할 점은 매입 시점임. UBS의 분기별 자금 흐름 자료에 따르면, 2026년 1분기 금 가격이 사상 최고치로 급등했을 당시 각국 중앙은행의 금...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/70906",
@@ -11030,7 +11019,10 @@
       "unconfirmed": false,
       "date": "2026-12-04",
       "at": "2026-12-04T12:12:16.000Z",
-      "post": "HANAchina/73366"
+      "post": "HANAchina/73366",
+      "posts": [
+        "HANAchina/73366"
+      ]
     },
     {
       "kind": "event",
@@ -11043,7 +11035,10 @@
       "unconfirmed": false,
       "date": "2026-12-04",
       "at": "2026-12-04T12:12:16.000Z",
-      "post": "HANAchina/73366"
+      "post": "HANAchina/73366",
+      "posts": [
+        "HANAchina/73366"
+      ]
     },
     {
       "kind": "event",
