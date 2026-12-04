@@ -2,13 +2,17 @@
 // (domain/market/session/session-bridge.js) and the probabilistic lean (domain/market/regime/market-lean.js). Neither changes the
 // verdict; both say what they are built from.
 import { el } from './dom.js';
+import { signedText } from '../../domain/shared/number.js';
 import { kindFold, setFoldBody } from './indicator-face.js';
 import { buildSessionBridge, renderSessionBridgeContext } from '../../domain/market/session/session-bridge.js';
 import { buildMarketLean, renderMarketLeanContext } from '../../domain/market/regime/market-lean.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
 import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
+import { announceInput } from '../../data/input-landed.js';
+import { onRouteInputs } from '../route-inputs.js';
 import { selectNewsItems } from '../../state/selectors/news.js';
 import { usWeekendClosed } from '../../domain/market/session/market-calendar.js';
+import { vixBandRecord, vixBandLedeSaid } from '../../domain/market/signal/vix-band-record.js';
 import { EVENT_BRIEFS, KR_INDEX_WEIGHTS, MARKET_TEMPERATURE, STRESS_OUTCOMES, loadArtifact } from '../../data/artifact-registry.js';
 
 const VERDICT_WORDS = Object.freeze({ supports: '근거 맞음', partial: '일부 맞음', against: '근거 약함', unknown: '판단 보류' });
@@ -46,52 +50,105 @@ function exposeContextReaders(root, store, currentRegime) {
 
 // The published lean verdict (model-validation-status.json `marketLean`) is read here, in the lazy chunk, and passed
 // as it is; market-lean.js decides what it allows. Until it arrives, or when it cannot load, the lean is not validated.
-// The load is one in-flight request per root, and every caller that passes a rerender while it is in
-// flight is repainted when it lands. Before, the AI context reader's first call (no rerender) marked the key loaded,
-// so the card painted after it never repainted when the verdict arrived.
+// One request per root; its landing is announced (input-landed.js) and the painted blocks repaint through their
+// input registration below, whoever asked first.
 const LEAN_VALIDATION_KEY = '_aioLeanValidation';
-const leanValidationLoads = new WeakMap();
-function loadLeanValidation(root, rerender) {
-  if (!root) return;
-  if (root[LEAN_VALIDATION_KEY] === undefined) {
-    root[LEAN_VALIDATION_KEY] = null;
-    const listeners = new Set();
-    leanValidationLoads.set(root, listeners);
-    const settle = (status) => {
-      leanValidationLoads.delete(root);
-      root[LEAN_VALIDATION_KEY] = status || null;
-      if (status?.marketLean) for (const repaint of listeners) repaint();
-    };
-    loadArtifact(root, 'model-validation-status.json').then(settle, () => settle(null));
-  }
-  if (typeof rerender === 'function') leanValidationLoads.get(root)?.add(rerender);
+function loadLeanValidation(root) {
+  if (!root || root[LEAN_VALIDATION_KEY] !== undefined) return;
+  root[LEAN_VALIDATION_KEY] = null;
+  const settle = (status) => { root[LEAN_VALIDATION_KEY] = status || null; if (status) announceInput(root, LEAN_VALIDATION_KEY); };
+  loadArtifact(root, 'model-validation-status.json').then(settle, () => settle(null));
 }
 
-function leanModel(root, regime) {
-  // The VIX band is read on the same completed US close as the verdict, not the after-hours print.
+// A painted block repaints when an input it reads lands, on the route its anchor sits in (src/ui/route-inputs.js).
+function repaintOnInputs(root, anchor, id, keys, rerender) {
+  const route = String(anchor?.closest?.('.page')?.id || '').replace(/^page-/, '');
+  if (route && typeof rerender === 'function') onRouteInputs(root, route, keys, rerender, id);
+}
+
+// The VIX band is read on the same completed US close as the verdict, not the after-hours print.
+function vixClose(root, regime) {
   const history = root?._aioHistory || [];
-  const vix = buildCloseSeries(history, 'vix', { through: regime?.asOf || closeBasis(history) }).at(-1)?.value ?? null;
-  return buildMarketLean({ regime, stress: root?.[STRESS_OUTCOMES.key] || null, temperature: root?.[MARKET_TEMPERATURE.key] || null, vix, validation: root?.[LEAN_VALIDATION_KEY] || null });
+  return buildCloseSeries(history, 'vix', { through: regime?.asOf || closeBasis(history) }).at(-1)?.value ?? null;
+}
+function leanModel(root, regime) {
+  return buildMarketLean({ regime, stress: root?.[STRESS_OUTCOMES.key] || null, temperature: root?.[MARKET_TEMPERATURE.key] || null, vix: vixClose(root, regime), validation: root?.[LEAN_VALIDATION_KEY] || null });
 }
 
-export function paintSessionBridge(doc, root, store, anchor, rerender = null) {
+// The base rate as bars: days at today's VIX band against every day, the share that fell 5% or more within a month and the
+// share that was up a month later (vix-band-record.js; nothing under the sample floor).
+function baseBars(doc, record) {
+  if (record?.state !== 'current' || !record.risk?.strength?.figures) return [];
+  const band = String(record.label || record.band?.label || '');
+  const wrap = el(doc, 'div', null, 'mk-base__bars');
+  for (const [title, key] of [[`한 달 안 ${record.drawdownAtPct}% 이상 하락`, 'drawdownShare'], ['한 달 뒤 상승', 'upShare']]) {
+    const group = el(doc, 'div', null, 'mk-base__group');
+    group.append(el(doc, 'p', title, 'mk-base__title'));
+    for (const [label, value, cls] of [[`VIX ${band} 구간`, record.risk[key], 'is-now'], ['모든 날', record.baseRisk?.[key], 'is-base']]) {
+      if (!Number.isFinite(value)) continue;
+      const row = el(doc, 'div', null, `mk-base__row ${cls}`);
+      const track = el(doc, 'span', null, 'mk-base__track');
+      const fill = el(doc, 'span', null, 'mk-base__fill');
+      fill.style.width = `${Math.max(0, Math.min(100, value)).toFixed(1)}%`;
+      track.append(fill);
+      row.append(el(doc, 'span', label, 'mk-base__label'), track, el(doc, 'span', `${Math.round(value)}%`, 'mk-base__value'));
+      group.append(row);
+    }
+    wrap.append(group);
+  }
+  return [wrap];
+}
+
+const kstHm = (iso) => { const ms = Date.parse(iso || ''); return Number.isFinite(ms) ? new Date(ms + 9 * 3600000).toISOString().slice(11, 16) : ''; };
+const obsNote = (row) => (row?.observedAt ? `${kstHm(row.observedAt)} 관측` : '관측 시각 확인 안 됨');
+/** The bridge's three cells: US futures (the Nasdaq-100 contract, the S&P 500 beside it), WTI, the won — each with its time. */
+export function bridgeCells(model) {
+  const r = model?.readings || {};
+  const cells = [];
+  // v59.51: while CME is shut for the weekend (usWeekendClosed) there is no futures cell.
+  const fut = r.nq?.change != null ? r.nq : r.es?.change != null ? r.es : null;
+  if (fut && !usWeekendClosed()) cells.push({ id: 'futures', label: fut === r.nq ? '나스닥 100 선물' : 'S&P 500 선물', value: signedText(fut.change, 2, '%'),
+    note: `${fut === r.nq && r.es?.change != null ? `S&P 500 선물 ${signedText(r.es.change, 2, '%')} · ` : ''}${obsNote(fut)}`, stale: !!model.futuresStale });
+  if (r.wti?.change != null) cells.push({ id: 'oil', label: 'WTI 유가', value: signedText(r.wti.change, 1, '%'), note: `직전 정산 대비 · ${obsNote(r.wti)}` });
+  if (Number(r.usdkrw?.value) > 0) cells.push({ id: 'krw', label: '원/달러', value: `${Number(r.usdkrw.value).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}원`,
+    note: `${r.usdkrw.change != null ? `${signedText(r.usdkrw.change, 2, '%')} · ` : ''}${obsNote(r.usdkrw)}` });
+  return cells;
+}
+
+export function paintSessionBridge(doc, root, store, anchor, rerender = null, { id = 'home-session-bridge' } = {}) {
   if (!doc || !anchor) return null;
   for (const spec of [KR_INDEX_WEIGHTS, EVENT_BRIEFS]) {
-    if (sharedArtifactIsStale(root, spec.key, spec)) refreshSharedArtifact(root, spec).then(({ changed }) => { if (changed && typeof rerender === 'function') rerender(); }).catch(() => {});
+    if (sharedArtifactIsStale(root, spec.key, spec)) refreshSharedArtifact(root, spec).catch(() => {});
   }
+  // The KOSPI pull line reads the screener rows and quotes; the clock reads the snapshot and history.
+  repaintOnInputs(root, anchor, id, ['screenerRows', 'liveQuotes', 'serverData', '_aioHistory', KR_INDEX_WEIGHTS.key, EVENT_BRIEFS.key], rerender);
   const model = buildSessionBridge({ nowMs: Date.now(), snapshot: snapshotOf(root, store), attribution: attributionOf(root, store) });
-  let box = doc.getElementById('home-session-bridge');
+  let box = doc.getElementById(id);
   if (!model.available) { if (box) box.hidden = true; return model; }
   // v59.51 (two layers): the bridge is the expert layer of the one Korea line — it opens inside that line's fold.
-  if (!box) { box = el(doc, 'div', null, 'session-bridge'); box.id = 'home-session-bridge'; anchor.append(box); }
-  const nodes = [el(doc, 'p', model.clockLine, 'session-bridge__clock')];
-  // The line above (home-kr-line) is the last completed Korean close; during the session these checks read today's
-  // intraday move, so the head names the session it explains (date, 진행 중 with the observation time, or 마감).
-  if (model.koreaRead) {
-    const head = el(doc, 'p', null, 'session-bridge__head');
-    head.append(el(doc, 'strong', model.koreaHead ? `${model.koreaHead}.` : '한국장이 움직인 이유'), doc.createTextNode(` ${model.koreaRead}`));
-    nodes.push(head);
+  if (!box) { box = el(doc, 'div', null, 'session-bridge'); box.id = id; anchor.append(box); }
+  // 2026-12-04 (DESIGN §1): one sentence and a three-cell row (미국 선물, 유가, 원/달러), each cell with its observation
+  // time; the clock, the Korean session read and the cause checks are the fold's.
+  const sentence = model.next || (model.koreaRead ? `${model.koreaHead ? `${model.koreaHead}. ` : ''}${model.koreaRead}` : '');
+  const nodes = sentence ? [el(doc, 'p', sentence, 'session-bridge__head')] : [];
+  const cells = bridgeCells(model);
+  if (cells.length) {
+    const row = el(doc, 'div', null, 'session-bridge__cells');
+    for (const cell of cells) {
+      const box2 = el(doc, 'div', null, `session-bridge__cell${cell.stale ? ' is-stale' : ''}`);
+      box2.dataset.cell = cell.id;
+      box2.append(el(doc, 'span', cell.label, 'session-bridge__cell-label'), el(doc, 'b', cell.value, 'session-bridge__cell-value'), el(doc, 'span', cell.note, 'session-bridge__cell-note'));
+      row.append(box2);
+    }
+    nodes.push(row);
   }
+  const raw = [el(doc, 'p', model.clockLine, 'session-bridge__clock')];
+  if (model.koreaRead && model.next) {
+    const head = el(doc, 'p', null, 'session-bridge__line');
+    head.append(el(doc, 'strong', model.koreaHead ? `${model.koreaHead}.` : '한국장이 움직인 이유'), doc.createTextNode(` ${model.koreaRead}`));
+    raw.push(head);
+  }
+  if (model.oil) raw.push(el(doc, 'p', model.oil, 'session-bridge__line'));
   if (model.links.length) {
     const list = el(doc, 'ul', null, 'session-bridge__links');
     for (const link of model.links) {
@@ -101,17 +158,14 @@ export function paintSessionBridge(doc, root, store, anchor, rerender = null) {
       list.append(item);
     }
     // Live layout (owner reading standard, 3-5 lines a block): the four checks fold under one summary on the face.
-    const more = el(doc, 'details', null, 'session-bridge__more');
-    more.append(el(doc, 'summary', `원인 후보 ${model.links.length}가지 점검`), list);
-    nodes.push(more);
+    raw.push(list);
   }
-  // v59.51 (first-users run-6, home audit): one rule for weekend futures — while CME is shut for the weekend
-  // (usWeekendClosed, the rule the quote row uses) there is no futures line; Friday's settle-relative move printed
-  // "-1.81%, 14시간 전" beside a row that said 선물 주말 휴장.
-  const futures = model.futuresLine && !usWeekendClosed() ? `미국 선물: ${model.futuresLine}` : null;
-  for (const [text, className] of [[futures, model.futuresStale ? 'session-bridge__line is-stale' : 'session-bridge__line'], [model.next, 'session-bridge__line'], [model.oil, 'session-bridge__line']]) {
-    if (text) nodes.push(el(doc, 'p', text, className));
-  }
+  // One raw fold, one style (indicator-face kindFold), holding the clock, the session read and the cause checks.
+  const wasOpen = box.querySelector?.(':scope > details')?.open;
+  const more = kindFold(doc, 'raw-table', model.links.length ? `장 시계와 원인 후보 ${model.links.length}가지 점검` : '장 시계', raw);
+  more.classList.add('session-bridge__more');
+  if (wasOpen) more.open = true;
+  nodes.push(more);
   box.replaceChildren(...nodes);
   box.title = '판정(6개 지표)은 직전 미국 종가 기준입니다. 이 칸은 그 뒤 공개 시세(한국 종가, 미국 선물, 아시아 지수, 환율)를 이어 읽은 점검이며 판정 합계에 넣지 않습니다.';
   box.hidden = false;
@@ -121,17 +175,19 @@ export function paintSessionBridge(doc, root, store, anchor, rerender = null) {
 export function paintMarketLean(doc, root, regime, anchor, rerender = null) {
   if (!doc || !anchor) return null;
   for (const spec of [STRESS_OUTCOMES, MARKET_TEMPERATURE]) {
-    if (sharedArtifactIsStale(root, spec.key, spec)) refreshSharedArtifact(root, spec).then(({ changed }) => { if (changed && typeof rerender === 'function') rerender(); }).catch(() => {});
+    if (sharedArtifactIsStale(root, spec.key, spec)) refreshSharedArtifact(root, spec).catch(() => {});
   }
-  loadLeanValidation(root, rerender);
+  loadLeanValidation(root);
+  repaintOnInputs(root, anchor, 'market-lean', ['_aioHistory', 'serverData', STRESS_OUTCOMES.key, MARKET_TEMPERATURE.key, LEAN_VALIDATION_KEY], rerender);
   const model = leanModel(root, regime);
   let box = doc.getElementById('home-lean');
   if (!model.us.available) { if (box) box.hidden = true; return model; }
-  // v59.51 (two layers; owner 2026-10-26 element, renamed): "매수·매도 우위" read as a timing call, so the face is one line —
-  // the month-ahead tilt of the whole US market — and the base rate, the votes, what would change it and the Korea
-  // reference open under it. market-lean.js maps no lean to a choice, so there is no choice line to show.
-  // the state line is on the face; the votes, base rate, flip and the Korea reference are its raw-table fold.
+  // 시장 상태 › 지금's base-rate block (DESIGN 2026-12-02 §4): one sentence on days at today's VIX band against every day
+  // and its bars; the tilt's state, the votes, the risk line, what would change it and the Korea reference are the raw fold.
+  // market-lean.js maps no lean to a choice, so there is no choice line to show.
   if (!box) { box = el(doc, 'div', null, 'market-lean'); box.id = 'home-lean'; anchor.insertAdjacentElement('afterend', box); }
+  const record = vixBandRecord(root?.[STRESS_OUTCOMES.key] || null, vixClose(root, regime));
+  const lede = vixBandLedeSaid(record).text || model.us.risk?.text || model.us.read;
   const head = el(doc, 'p', null, 'market-lean__head');
   const chip = el(doc, 'span', model.us.label, 'market-lean__state');
   chip.dataset.score = model.us.key;
@@ -162,16 +218,15 @@ export function paintMarketLean(doc, root, regime, anchor, rerender = null) {
   }
   nodes.push(el(doc, 'p', disclaimer, 'market-lean__note'));
   let fold = box.querySelector?.(':scope > details');
-  if (!fold) fold = kindFold(doc, 'raw-table', '기울기의 근거와 바뀌는 조건');
-  setFoldBody(fold, nodes);
-  box.replaceChildren(head, fold);
+  if (!fold) fold = kindFold(doc, 'method', '기울기의 근거와 바뀌는 조건'); // the block's raw fold is the past-outcome table (stress-outcomes.js)
+  setFoldBody(fold, [head, ...nodes]);
+  box.replaceChildren(el(doc, 'p', lede, 'market-lean__lede'), ...baseBars(doc, record), fold);
   box.hidden = false;
   return model;
 }
 
-// The 오늘 hero call (src/ui/components/market-regime.js renderHomeRegime): clock and links inside the Korea line's fold.
-// The month tilt is painted on 시장 상태 under its leaders line.
+// The 오늘 hero call (src/ui/components/home-regime.js renderHomeRegime): the AI context's two readers only. 오늘's
+// 한국장 block is home-face.js's; the clock and the Korea↔US checks are 시장 상태 › 한국's.
 export function paintHome(doc, root, store, regime, rerender, currentRegime) {
   exposeContextReaders(root, store, currentRegime);
-  paintSessionBridge(doc, root, store, doc.getElementById('home-kr-line'), rerender);
 }

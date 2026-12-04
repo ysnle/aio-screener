@@ -17,7 +17,11 @@ import { THEME_STATES } from '../../domain/scenarios/analogs.js';
 import { WIND_LABELS } from '../../domain/scenarios/exposures.js';
 import { signedText, usdKoreanText, finiteNumber as finite } from '../../domain/shared/number.js';
 import { chooseAnswerVisuals } from '../../ai/response/answer-visual-choice.js';
+import { shapeVisuals } from '../../domain/ai/answer-shapes.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
+import { unfiledReportMark } from '../../domain/entity/company-overview.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
+import { EVENT_BRIEFS } from '../../data/artifact-registry.js';
 
 export { chooseAnswerVisuals };
 
@@ -134,9 +138,11 @@ export async function buildFundamentalsVisual({ documentRef: doc, root, symbol }
   });
   const first = rows[0], last = rows[rows.length - 1];
   const growth = (last.revenue / first.revenue - 1) * 100;
+  // A report after the last filed period (재무 한눈에's mark, the same owner) is not in these bars.
+  const unfiled = unfiledReportMark(latestReportDay(root?.[EVENT_BRIEFS.key] || null, symbol), last.periodEnd);
   const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(symbol)} ${unit}별 매출과 순이익률" class="aav-plot"><line x1="60" x2="${W - 6}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--chart-axis)"/>${bars}</svg>`;
   const { figure, body } = frame(doc, `${symbol} ${unit}별 매출과 순이익률`,
-    `막대는 매출(미국 달러), 기간 아래 숫자는 그 기간의 순이익률입니다. ${first.periodEnd} → ${last.periodEnd} 매출 ${signed(growth, 0)}. 공시 기준이며 마지막 기간 종료일은 ${last.periodEnd}입니다.`);
+    `막대는 매출(미국 달러), 기간 아래 숫자는 그 기간의 순이익률입니다. ${first.periodEnd} → ${last.periodEnd} 매출 ${signed(growth, 0)}. 공시 기준이며 마지막 기간 종료일은 ${last.periodEnd}입니다.${unfiled ? ` ${unfiled}.` : ''}`);
   body.innerHTML = svg;
   return figure;
 }
@@ -203,20 +209,27 @@ async function buildThemesVisual({ documentRef: doc, root }) {
   const { playbook } = themePlaybookForRoot(root, store);
   if (!playbook?.available) return null;
   const pct = (value) => `${signedText(value, 1)}%`;
+  // Each market's own close (the 테마 tool's dates): the US stages end on the US close, the Korean ones on the KRX close.
+  const byMarket = playbook.asOfByMarket || {};
+  const closes = [['US', '미국'], ['KR', '한국']].filter(([id]) => byMarket[id]).map(([id, word]) => `${word} ${esc(byMarket[id])}`).join(' · ') || esc(playbook.asOf || '');
   const { figure, body } = frame(doc, '테마 단계와 매크로 영향 (모든 테마, 같은 규칙)',
-    `${esc(playbook.asOf || '')} 확정 종가, 긴 추세(미국 6개월, 한국 3개월)와 1개월 움직임, 색은 중심 시나리오 기준 수혜(초록)·부담(빨강).`);
+    `${closes} 확정 종가, 긴 추세(미국 6개월, 한국 3개월)와 1개월 움직임, 색은 중심 시나리오 기준 수혜(초록)·부담(빨강).`);
   body.innerHTML = `<div class="aav-stages">${Object.keys(THEME_STATES).map((stage) => {
-    const list = playbook.themes.filter((row) => row.state === stage).sort((a, b) => b.ret1m - a.ret1m);
-    return `<div><div class="aav-stage-head">${esc(THEME_STATES[stage].split(' (')[0])}, ${list.length}</div>${list.slice(0, 6).map((row) => `<div class="aav-stage-row aav-wind--${row.wind.lead}" title="${esc(WIND_LABELS[row.wind.lead])}">${row.market === 'KR' ? '국내' : '미국'} ${esc(row.label)} ${pct(row.ret1m)}</div>`).join('')}${list.length > 6 ? `<div class="aav-stage-more">외 ${list.length - 6}개</div>` : ''}</div>`;
+    // US first, Korea after it (labelled 한국), each by its 1-month move.
+    const list = playbook.themes.filter((row) => row.state === stage).sort((a, b) => (a.market === 'KR') - (b.market === 'KR') || b.ret1m - a.ret1m);
+    return `<div><div class="aav-stage-head">${esc(THEME_STATES[stage].split(' (')[0])}, ${list.length}</div>${list.slice(0, 6).map((row) => `<div class="aav-stage-row aav-wind--${row.wind.lead}" title="${esc(WIND_LABELS[row.wind.lead])}">${row.market === 'KR' ? '한국' : '미국'} ${esc(row.label)} ${pct(row.ret1m)}</div>`).join('')}${list.length > 6 ? `<div class="aav-stage-more">외 ${list.length - 6}개</div>` : ''}</div>`;
   }).join('')}</div>`;
   return figure;
 }
 
 const BUILDERS = { price: buildPriceVisual, fundamentals: buildFundamentalsVisual, relative: buildRelativeVisual, crossroads: buildCrossroadsVisual, themes: buildThemesVisual };
 
-export async function renderAnswerVisuals({ documentRef: doc = globalThis.document, root = globalThis, container, query = '', mode = 'analysis', canonical = [], tickers = [], isCurrent = () => true } = {}) {
+// With the answer's shape (answer-shapes.js) at most one figure is drawn, the first chosen one that fits the shape.
+const picksFor = ({ query = '', mode = 'analysis', canonical = [], tickers = [], shape = null } = {}) => { const picks = chooseAnswerVisuals({ query, mode, canonical, tickers }); return shape ? shapeVisuals(picks, shape) : picks; };
+
+export async function renderAnswerVisuals({ documentRef: doc = globalThis.document, root = globalThis, container, query = '', mode = 'analysis', canonical = [], tickers = [], shape = null, isCurrent = () => true } = {}) {
   if (!doc || !container) return [];
-  const picks = chooseAnswerVisuals({ query, mode, canonical, tickers });
+  const picks = picksFor({ query, mode, canonical, tickers, shape });
   const drawn = [];
   for (const pick of picks) {
     let figure = null;
@@ -234,7 +247,7 @@ export async function attachAnswerVisuals({ documentRef: doc = globalThis.docume
   // An answer that holds a screen gets the 스크리너 조건 card (the one path that makes screener conditions).
   if (doc && parent) import('./screener-ai-conditions.js').then(({ attachScreenerConditions }) => attachScreenerConditions({ documentRef: doc, root: rest.root || globalThis, parent, before, query: rest.query }))
     .then((card) => { if (card && scroller) scroller.scrollTop = scroller.scrollHeight; }).catch(() => {});
-  if (!doc || !parent || !chooseAnswerVisuals(rest).length) return [];
+  if (!doc || !parent || !picksFor(rest).length) return [];
   const host = doc.createElement('div');
   host.className = 'aio-answer-visuals';
   parent.insertBefore(host, before);

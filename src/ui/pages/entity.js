@@ -1,5 +1,6 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { ensureResearchSnapshots } from '../components/research-snapshots.js';
+import { researchSnapshotStore } from '../../data/research-snapshots.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { parseKnowledgeTargetContext, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { selectEntityState } from '../../state/selectors/entity.js';
@@ -10,7 +11,6 @@ import { deriveSecReport } from '../../domain/fundamental/sec-report.js';
 import { canonicalEpochMs } from '../../domain/technical/chart-contract.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { setStockSubject, showStockView } from '../navigation/route-hubs.js';
-import { attachSectionIndex } from '../navigation/section-index.js';
 import { renderTickerStart } from '../components/ticker-start.js';
 import { renderFiscalRead, requestFiscalHistory, debtBasisFor, debtCurrentFor, issuerSic } from '../components/fiscal-read.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
@@ -35,17 +35,21 @@ import { emptyState } from '../components/empty-state.js';
 import { finiteNumber as finite, signedText, directionOf, usdKoreanText } from '../../domain/shared/number.js';
 import { latestCompletedKrSession, nyParts } from '../../domain/market/session/market-calendar.js';
 import { isPageClose } from '../../domain/market/session/page-close.js';
+import { listingCompletedClose } from '../../domain/market/session/listing-close.js';
 import { usSessionPhase } from '../../domain/market/session/session-phase.js';
 import { krIndexCloseOn, verifyKrQuoteOn } from '../../data/quote-basis.js';
-import { installStockLensGlobal, stockLensContext, peerLine, thesisTemplate, startThesisBuyRecord } from '../components/stock-lens-cards.js';
+import { installStockLensGlobal, stockLensContext, thesisTemplate, startThesisBuyRecord } from '../components/stock-lens-cards.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, TW_MONTHLY_REVENUE } from '../../data/artifact-registry.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
+import { companyReports } from '../../domain/entity/company-story.js';
 import { twRevenueLine } from '../../domain/briefing/tw-monthly-revenue.js';
 import { COMPANY_ALIASES } from '../../domain/entity/company-aliases.js';
 import { requestConsensusEstimates, consensusRowFor } from '../../data/consensus-estimates.js';
 import { buildPricedInRead } from '../../domain/fundamental/priced-in.js';
 import { requestResearchReference, researchReferenceView } from '../../data/research-reference.js';
 import { researchReferenceBlock, researchSignature } from '../components/research-reference.js';
+import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 
 // The official US listing name for a symbol none of AIO's registries name; cached per symbol, written once it arrives.
 // 2026-10-13 review S21: observation times read in Korean time, not "… 20:00:00 UTC".
@@ -105,17 +109,14 @@ function formatMoney(value, currency, { maximumFractionDigits = 2 } = {}) {
 // close the page dates elsewhere. The latest published close (entity history or the screener's valuation close) is
 // shown as that dated close — never a current price, never an estimate.
 export function lastPublishedClose(id, state, root) {
-  const candidates = [];
   const bars = state?.id === id && Array.isArray(state?.history) && state.history.length ? state.history : (root?._technicalOHLCV?.[id] || root?._tickerHistory?.[id] || []);
   const lastBar = latestBar(bars);
-  if (lastBar && finite(lastBar.close) > 0) candidates.push({ value: finite(lastBar.close), date: utcDayOf(lastBar.epochMs), currency: null });
   let rows = [];
   try { rows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { rows = []; }
-  const row = rows.find(item => item?.sym === id);
-  const rowClose = finite(row?._valuationPrice ?? row?._valuationPePrice ?? row?.valuationPrice);
-  const rowDate = String(row?.factorSessionDate || '').slice(0, 10);
-  if (rowClose > 0 && isIsoDay(rowDate)) candidates.push({ value: rowClose, date: rowDate, currency: String(row.instrumentRef?.currency || row.currency || '').trim().toUpperCase() || null });
-  return candidates.filter(item => isIsoDay(item.date)).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+  // Every loaded record that holds a completed close (listing-close.js): bars, the screener row, the market history's ETF
+  // closes, a KRX close already held as a quote.
+  return listingCompletedClose({ symbol: id, bars: lastBar && finite(lastBar.close) > 0 ? [{ close: finite(lastBar.close), date: utcDayOf(lastBar.epochMs) }] : [],
+    row: rows.find(item => item?.sym === id) || null, history: root?._aioHistory || [], quote: root?._liveData?.[id] || null });
 }
 
 export function renderTickerHero(documentRef, state, root) {
@@ -221,9 +222,14 @@ export function renderTickerHero(documentRef, state, root) {
 function renderOverview(documentRef, root, state, store = null) {
   const host = documentRef?.getElementById('ticker-company');
   const outlookHost = documentRef?.getElementById('ticker-outlook');
+  const businessHost = documentRef?.getElementById('ticker-business');
   const line = documentRef?.getElementById('ticker-hero-line');
   if (!host) return;
-  const clearOutlook = () => { if (outlookHost) { outlookHost.hidden = true; outlookHost.replaceChildren(); } };
+  const clearOutlook = () => {
+    for (const node of [outlookHost, businessHost]) if (node) { node.hidden = true; node.replaceChildren(); }
+    const now = documentRef.getElementById('ticker-now');
+    if (now) { now.hidden = true; now.replaceChildren(); delete now.dataset.renderKey; }
+  };
   const id = String(state?.id || root?._currentTickerId || '').trim().toUpperCase();
   // The screen's h1 (screen-reader heading; the hero shows the name visually).
   const title = documentRef.getElementById('ticker-page-title');
@@ -263,7 +269,9 @@ function renderOverview(documentRef, root, state, store = null) {
     return;
   }
   // The story, the company graph and the capital flows arrive once per tab; each repaints the overview when it lands.
-  requestCompanyStory(root, id, again);
+  // Only the caller that starts the story read hears it arrive, so this one also repaints the AI reading's facts
+  // (company-analysis.js reads the story's one line when the model has no business description).
+  requestCompanyStory(root, id, () => { again(); if (String(root?._currentTickerId || '').toUpperCase() === id) renderCompanyAnalysis({ documentRef, root, ...(root.__aioCompanyArgs || {}) }); });
   const story = companyStoryFor(root, id);
   requestFiscalHistory(root, again, 'overview');
   refreshSharedArtifact(root, EVENT_BRIEFS).then(({ changed }) => { if (changed) again(); }).catch(() => {});
@@ -280,16 +288,14 @@ function renderOverview(documentRef, root, state, store = null) {
   const history = series ? reconcileFiscalHistory(parseFiscalHistory(series), fundamentals, id) : [];
   const money = etf ? { rows: [] } : moneyGlance({ symbol: id, fundamentals, quarters: quarterText ? parseQuarterHistory(quarterText) : [],
     marginCash: history.length ? buildMarginCashRead(history, { debtBasis: debtBasisFor(root, id), debtCurrent: debtCurrentFor(root, id) }) : null,
-    story, financial: !!financialKind(id, listingRow.sector, issuerSic(root, id)) });
+    story, financial: !!financialKind(id, listingRow.sector, issuerSic(root, id)), reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, id) });
   // A SEC record still on its way, a failed load and a confirmed absence read differently (data-state.js).
   const secState = fundamentals ? 'ready' : onDemand?.status === 'ready' ? 'absent' : onDemand?.status === 'unavailable' ? 'failed'
     : entityFundamentalsState(state, { requestedId: id });
   const moneyEmpty = etf ? 'ETF는 기업 재무 공시가 없습니다' : kr ? '한국 공시(DART) 재무 자료 없음'
     : secState === 'ready' ? '재무 자료 없음' : dataStateText(secState, '재무 기록');
-  // One line of standing among named theme peers (the rank figure and the rest live on 재무 공시), and the thesis rules
-  // 쟁점과 전망's one table draws beside the researched readings.
+  // The thesis rules 쟁점과 전망's one table draws beside the researched readings (the peer standing is 재무 공시's).
   const lensCtx = etf || kr ? null : stockLensContext(root, id, { fundamentals });
-  const peer = peerLine(lensCtx);
   const thesis = lensCtx?.thesis || null;
   // 이 주가가 반영하는 것 — the US listing's price against its consensus (repaints when the estimates land).
   if (!etf && !kr) requestConsensusEstimates(root, again);
@@ -300,35 +306,46 @@ function renderOverview(documentRef, root, state, store = null) {
   const place = companyPlace({ symbol: id, story, graph, capital });
   // One line of what the company is: the story's own line, else the listing's sourced description, else its classification.
   const what = story?.oneLine || profile.description || [profile.kind, profile.sector ? sectorLabel(profile.sector) : null, profile.industry].filter(Boolean).join(', ');
-  if (line) { if (line.textContent !== what) line.textContent = what || ''; line.hidden = !what; }
+  // The one line of what the company is opens 개요's 사업 block, not the head (the head is the price and today's reason).
+  if (line) { line.hidden = true; line.textContent = ''; }
   yearLine(id);
-  renderTickerContext(documentRef, documentRef.getElementById('ticker-hero-context'), { root, store, symbol: id, name: profile.name, row: listingRow, rows, repaint: again });
-  const earnings = root?.[EARNINGS_CALENDAR.key]?.earnings || [];
-  const briefs = (root?._aioEventBriefs?.briefs || []).filter((brief) => brief?.kind === 'earnings' && String(brief?.symbol || '').toUpperCase() === id);
   const watched = (root?._aioWatchlistGet?.() || []).includes(id);
-  const signature = JSON.stringify([id, story?.researchedAt || null, profile.name, profile.description, profile.sourceUrl, profile.sector, profile.industry, profile.kind, !!graph, !!capital, place.inMap, place.capital.length, money.rows.map((item) => item.value), moneyEmpty, monthly?.text || null, peer?.strength || null, peer?.weakness || null, priced?.text || null,
+  // The page's actions sit in the head under the theme links: 관심 종목 (v58.80: says whether the stock is in a list and
+  // toggles the one store) and the AI hand-off.
+  const actions = [];
+  if (typeof root?._aioWLToggle === 'function') {
+    const watch = documentRef.createElement('button');
+    watch.type = 'button';
+    watch.className = 'aio-btn-table';
+    watch.textContent = watched ? '관심 종목에서 빼기' : '관심 종목에 추가';
+    watch.setAttribute('aria-pressed', watched ? 'true' : 'false');
+    watch.addEventListener('click', () => { root._aioWLToggle(id); again(); });
+    actions.push(watch);
+  }
+  actions.push(companyAskButton(documentRef, root, id, { fund: etf }));
+  // 2 이번 실적 · 3 다음 실적 · 4 회사 소식 sit between the head and the company blocks (#ticker-now, made once).
+  let nowHost = documentRef.getElementById('ticker-now');
+  if (!nowHost) {
+    nowHost = documentRef.createElement('div');
+    nowHost.id = 'ticker-now';
+    nowHost.className = 'company-overview ticker-now';
+    host.before(nowHost);
+  }
+  const openFundamental = () => root?.showPage?.('fundamental');
+  renderTickerContext(documentRef, documentRef.getElementById('ticker-hero-context'), { root, store, symbol: id, name: profile.name, row: listingRow, rows, repaint: again, nowHost, actions, openFundamental });
+  const reports = companyReports(id, { calendar: root?.[EARNINGS_CALENDAR.key], eventBriefs: root?.[EVENT_BRIEFS.key], consensus: consensusRowFor(root, id) });
+  const signature = JSON.stringify([id, story?.researchedAt || null, profile.name, profile.description, profile.sourceUrl, profile.sector, profile.industry, profile.kind, what, !!graph, !!capital, place.inMap, place.capital.length, money.rows.map((item) => item.value), moneyEmpty, monthly?.text || null, priced?.text || null,
     thesis ? [thesis.priced, ...thesis.conditions, ...thesis.paths.map((path) => path.holds)] : null,
-    earnings.filter((item) => String(item?.symbol || '').toUpperCase() === id).map((item) => `${item.date}:${item.epsActual ?? item.revenueActual ?? ''}`), briefs.map((brief) => brief.eventDate), String(quarterText || '').split(';').at(-1), watched, researchSignature(research)]);
+    reports.filter((item) => String(item?.symbol || '').toUpperCase() === id).map((item) => `${item.date}:${item.reported ? 'r' : item.epsActual ?? item.revenueActual ?? ''}`), String(quarterText || '').split(';').at(-1), researchSignature(research)]);
   if (host.dataset.signature !== signature) {
     // A repaint keeps the folds the reader opened (matched by their summary text).
-    const folds = (selector) => [host, outlookHost].flatMap((node) => [...(node?.querySelectorAll(selector) || [])]);
+    const folds = (selector) => [host, outlookHost, businessHost].flatMap((node) => [...(node?.querySelectorAll(selector) || [])]);
     const opened = new Set(folds('details[open] > summary').map((node) => node.textContent));
-    const actions = [];
-    if (typeof root?._aioWLToggle === 'function') {
-      // v58.80 (first-users run-3 B15): the button says whether the stock is in a 관심 종목 list and toggles the one store.
-      const watch = documentRef.createElement('button');
-      watch.type = 'button';
-      watch.className = 'aio-btn-table';
-      watch.textContent = watched ? '관심 종목에서 빼기' : '관심 종목에 추가';
-      watch.setAttribute('aria-pressed', watched ? 'true' : 'false');
-      watch.addEventListener('click', () => { root._aioWLToggle(id); again(); });
-      actions.push(watch);
-    }
-    actions.push(companyAskButton(documentRef, root, id, { fund: etf }));
-    renderCompanyOverview(documentRef, host, { symbol: id, story, profile, place, money, moneyEmpty, monthly, peer, priced, thesis, earnings, briefs, quarters: String(quarterText || ''), actions, outlookHost,
+    renderCompanyOverview(documentRef, host, { symbol: id, story, profile, what, place, money, moneyEmpty, monthly, priced, thesis, reports, quarters: String(quarterText || ''), outlookHost, businessHost,
       startBuyRecord: thesis ? () => startThesisBuyRecord(root, id, thesisTemplate(lensCtx)) : null,
       research: researchReferenceBlock(documentRef, research, { id: 'ticker-research-reference', titles: false }),
       openOutlook: () => showStockView({ root, documentRef, view: 'outlook' }),
+      openDetail: () => showStockView({ root, documentRef, view: 'business' }),
       openTicker: (symbol) => root?.showTicker?.(symbol),
       industry: story ? industryFor(story) : null,
       openIndustry: (domain) => navigateKnowledgeRoute({ root, page: 'atlas', params: { mode: 'taxonomy', domain, view: 'domain' } }),
@@ -338,6 +355,34 @@ function renderOverview(documentRef, root, state, store = null) {
     host.dataset.signature = signature;
   }
   host.hidden = false;
+}
+
+// 내 메모 sits on 쟁점과 전망, beside the thesis it records; 개요's 쟁점 block carries one line of it (the saved memo's first
+// line, else "메모 추가") that opens the editor there.
+function paintMemoEntry(documentRef, root, symbol) {
+  const at = documentRef?.querySelector?.('#ticker-company [data-company-section="issue"]') || documentRef?.querySelector?.('#ticker-company [data-company-section="business"]');
+  if (!at || !symbol) return;
+  // 쟁점's links are one row (company-overview.js issueSection .co-linkrow); without it the line closes the block.
+  const host = at.querySelector(':scope > .co-linkrow') || at;
+  let line = host.querySelector(':scope > [data-memo-entry]');
+  if (!line) {
+    line = documentRef.createElement('button');
+    line.type = 'button';
+    line.className = 'flow-next-link co-link co-memo-entry';
+    line.dataset.memoEntry = '';
+    line.dataset.openRoute = 'ticker-outlook';
+    line.addEventListener('click', () => {
+      showStockView({ root, documentRef, view: 'outlook' });
+      const note = documentRef.querySelector('[data-research-snapshots="stock"] textarea');
+      note?.scrollIntoView?.({ block: 'center' });
+      note?.focus?.();
+    });
+    host.append(line);
+  }
+  let saved = null;
+  try { saved = researchSnapshotStore(root).list('stock').find((row) => String(row?.content?.symbol || '').toUpperCase() === symbol) || null; } catch (_) { saved = null; }
+  const first = String(saved?.content?.note || '').split(/\r?\n/)[0].trim();
+  line.textContent = first ? `내 메모: ${first.length > 60 ? `${first.slice(0, 59)}…` : first} →` : '메모 추가 →';
 }
 
 function summaryState(root, state) {
@@ -690,6 +735,7 @@ function render({ root, documentRef, store, route }) {
     // The reader's own notes close the overview (a section on the face, not a fold or a view).
     ensureResearchSnapshots({ documentRef, root, host: routeNode, kind: 'stock', open: true, collect: () => ({ kind: 'stock',
       symbol: state?.id, name: state?.name, quote: { ...state?.quote, basis: state?.quote?.changeBasis || 'unknown' } }) });
+    paintMemoEntry(documentRef, root, String(state?.id || root?._currentTickerId || '').toUpperCase());
   }
   if (route === 'fundamental') {
     // 재무 공시 is the same company as 요약 · 차트.
@@ -732,13 +778,12 @@ function render({ root, documentRef, store, route }) {
     renderFiscalRead({ documentRef, root, state, close }); // P1436
     // The company's own account of the period, read from its researched story (asked for here when 재무 공시 opens first).
     const paintReport = () => renderCompanyReport(documentRef, documentRef?.getElementById('fund-company-report'), { story: analysisId ? companyStoryFor(root, analysisId) : null,
-      earnings: root?.[EARNINGS_CALENDAR.key]?.earnings || [], quarters: String(root?._aioSecQuarterHistory?.[analysisId] || ''),
-      briefs: (root?._aioEventBriefs?.briefs || []).filter((brief) => brief?.kind === 'earnings' && String(brief?.symbol || '').toUpperCase() === analysisId) });
+      reports: companyReports(analysisId, { calendar: root?.[EARNINGS_CALENDAR.key], eventBriefs: root?.[EVENT_BRIEFS.key], consensus: consensusRowFor(root, analysisId) }), quarters: String(root?._aioSecQuarterHistory?.[analysisId] || '') });
     if (analysisId && !companyStoryFor(root, analysisId)) requestCompanyStory(root, analysisId, paintReport);
     paintReport();
     // The latest earnings release of this company leads, then the company's own account, then the filings.
     const flow = documentRef?.getElementById('fund-company-report') || documentRef?.getElementById('fund-flow');
-    if (analysisId) paintTickerBrief(documentRef, root, analysisId, flow, () => render({ root, documentRef, store, route }));
+    if (analysisId) paintTickerBrief(documentRef, root, analysisId, flow, () => render({ root, documentRef, store, route }), store);
     else { const brief = documentRef?.getElementById('fund-event-brief'); if (brief) brief.hidden = true; }
   }
 }
@@ -760,6 +805,10 @@ export function createEntityPage({ root = globalThis, documentRef, store, route 
           const page = documentRef?.getElementById('page-ticker');
           if (page) page.dataset.summaryHydrationStatus = status;
           if (status !== 'unavailable') return;
+          // The summary's chart owns the quote on this route (app/bootstrap.js requestSelectedTickerQuote steps aside for
+          // it), so its failure asks the quote providers once: a KRX listing's Naver quote (and its daily KRX close, the
+          // hero's listing-close.js fallback) used to stay unasked and the hero read "—" beside a valid Naver answer.
+          if (!(root?._liveData?.[id]?.price > 0) && typeof root?.fetchLiveQuotes === 'function') Promise.resolve().then(() => root.fetchLiveQuotes([id])).catch(() => {});
           // A failure arrives without onReady, so the hero and chart re-render once to drop '불러오는 중'.
           Promise.resolve().then(() => {
             if (root?._currentTickerId && String(root._currentTickerId).toUpperCase() === id) renderNow();
@@ -804,7 +853,9 @@ export function createEntityPage({ root = globalThis, documentRef, store, route 
           bag.add(() => clearTimeout(timer));
         }
       }
-      ['aio:liveQuotes', 'aio:refresh:done', 'aio:sentimentUpdated', 'aio:serverDataLoaded', 'aio:rotationDetailLoaded', 'aio:entityChanged'].forEach((eventName) => {
+      // Every input the hero, the summary and the valuation read repaints through the one landing signal.
+      bag.add(onRouteInputs(root, route, [...OPENING_INPUTS, 'liveQuotes', 'serverData', 'rotationHistory', 'screenerRows', '_aioHistory', '_aioConsensusEstimates', '_aioCompanyProfileIndex', '_aioEarningsCalendarArtifact', '_aioEventBriefs', '_aioSecQuarterHistory', '_aioMarketDay'], refresh));
+      ['aio:refresh:done', 'aio:sentimentUpdated', 'aio:entityChanged'].forEach((eventName) => {
         eventTarget?.addEventListener?.(eventName, refresh);
         bag.add(() => eventTarget?.removeEventListener?.(eventName, refresh));
       });
@@ -825,11 +876,8 @@ export function createEntityPage({ root = globalThis, documentRef, store, route 
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge?.remove?.());
       }
-      // The company's name, price and one line come first; the index follows them.
-      if (route === 'ticker' && page) bag.add(attachSectionIndex(page, { after: page.querySelector(':scope > .ticker-head-section') }));
       if (route === 'fundamental') {
         const report = documentRef?.getElementById('page-fundamental');
-        if (report) bag.add(attachSectionIndex(report));
         bag.add(() => {
           if (report?.dataset.aioFundamentalReportRenderer === 'native') delete report.dataset.aioFundamentalReportRenderer;
           if (report?.dataset.aioSecReportModel) delete report.dataset.aioSecReportModel;

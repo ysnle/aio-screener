@@ -1,5 +1,5 @@
 // What the 포트폴리오 first screen computes: the book-vs-S&P 500 trend model (coverage, base-currency conversion, the
-// index in the book's currency, off-date holdings), the ① chart component, the ③ exposure bar and the plan check.
+// index in the book's currency, off-date holdings), the ① chart component and the plan check.
 export default async function run({ load, fail }) {
 const check = (label, ok, detail = '') => { if (!ok) fail(`${label}${detail ? ` — ${detail}` : ''}`); };
 const { buildBenchmarkTrend } = await load('src/domain/portfolio/benchmark-trend.js');
@@ -80,11 +80,6 @@ check('v60.16 ① S&P 500 is compared in the book\'s currency: an all-SPY won bo
   JSON.stringify({ won: [spyWon.bookPct, spyWon.indexPct, spyWon.gapPp], usd: spyUsd.indexPct, wonOnly: wonOnly.indexPct }));
 check('v59.70 ① and the model read no network', fetchCalls.length === 0, String(fetchCalls.length));
 globalThis.fetch = realFetch;
-const { portfolioExposure } = await load('src/ui/components/portfolio-exposure-bar.js');
-const sectors = ['Tech', 'Tech', 'Energy', 'Health', 'Utilities', 'Materials', 'Industrials', 'ETF'];
-const exp = portfolioExposure({ surface: { rows: sectors.map((sector, i) => ({ symbol: `S${i}`, sector, value: i === 0 ? 300 : 100 })) } });
-check('v59.70 ③ five sectors and 기타, largest holding and sector named', exp.available && exp.segments?.length === 6 && exp.segments.at(-1).label === '기타' && exp.topSymbol === 'S0' && exp.topSector?.label === 'Tech' && Math.abs(exp.topSector.pct - 40) < 1e-9 && Math.abs(exp.segments.reduce((sum, row) => sum + row.pct, 0) - 100) < 1e-9, JSON.stringify(exp));
-check('v59.70 ③ an empty book draws no bar', portfolioExposure({ surface: { rows: [] } }).reason === 'empty');
 
 // 6. The plan check keeps its refusal rules in the native module.
 const { planCheckLines } = await load('src/ui/components/portfolio-plan-check.js');

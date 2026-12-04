@@ -30,12 +30,7 @@ export const SCHEDULED_EVENTS = Object.freeze([
     source: 'U.S. Senate Committee on Banking, Housing, and Urban Affairs hearing notice (2026-12-03 10:00, open session, Dirksen 106)', reviewedAt: '2026-11-30',
     leadDays: 5, expiresAt: '2026-12-05', major: true, topics: Object.freeze(['ai-semis', 'policy']), subjects: Object.freeze(['NVDA']),
     checks: Object.freeze(['중국향 매출과 제3국 경유 물량에 대한 답변', '추가 수출 규제나 입법 언급', '엔비디아와 반도체 지수의 그날 종가']),
-    marketDate: '2026-12-03', storyTitle: '젠슨 황 상원 공개 청문회', storyWhy: '수출통제를 두고 처음 공개로 답합니다. 중국 매출과 추가 규제에 대한 답이 AI 반도체 실적 전망에 바로 닿습니다.' }),
-  Object.freeze({ id: 'us-midterm-2026', kind: 'election', atKst: '2026-11-04T09:00:00+09:00', label: '미국 중간선거 (11/3, 동부 투표 마감)',
-    why: '의회 다수당에 따라 재정·관세·규제 기대와 금리가 바뀔 수 있음. 개표 결과는 11/4 오전부터',
-    source: '2 U.S.C. 7 (U.S. general election, 2026-11-03)', reviewedAt: '2026-10-29', leadDays: 10, expiresAt: '2026-11-10', major: true,
-    // The US market day and the 시장 상태 week-ahead line (market-story.js read its own copy of this date before).
-    marketDate: '2026-11-03', storyTitle: '미국 중간선거', storyWhy: '의회 구성이 정해집니다. 결과 전에는 변동성이 커지기 쉽고, 결과 뒤 되돌림이 나오는지 봅니다.' })
+    marketDate: '2026-12-03', storyTitle: '젠슨 황 상원 공개 청문회', storyWhy: '수출통제를 두고 처음 공개로 답합니다. 중국 매출과 추가 규제에 대한 답이 AI 반도체 실적 전망에 바로 닿습니다.' })
 ]);
 
 const ACCESS_CAUTION = Object.freeze({
@@ -47,6 +42,9 @@ export function eventCaution(event) {
   const access = ACCESS_CAUTION[event?.access] || '';
   return [event?.basis === 'report' ? '일정은 보도 기준입니다.' : '', access].filter(Boolean).join(' ');
 }
+
+/** The US day an entry is dated by when only its day is known (clock 'unknown'), else null (dated by atKst). */
+export const dayOnlyOf = (event) => (event?.clock === 'unknown' ? event.marketDate || null : null);
 
 const DAY = 86400000;
 const expiryMs = (event) => Date.parse(`${event.expiresAt}T23:59:59+09:00`);

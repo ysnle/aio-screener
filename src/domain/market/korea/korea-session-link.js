@@ -64,6 +64,38 @@ function flowsSaid(flows, kospi) {
 
 // A KOSPI session this large carries what the data already has around it on the index line.
 export const KOREA_BIG_MOVE_PCT = 3;
+
+// The KOSPI's run and the round level it closed over (12/3: 6 sessions up, the first close over 5,500 since 11/4). A round
+// level is a multiple of KOSPI_ROUND_STEP; it is said only on the session that crossed it and only when the index had been
+// under it for at least KOSPI_LEVEL_AWAY_SESSIONS sessions (a level crossed back and forth all week is not news).
+export const KOSPI_ROUND_STEP = 500;
+export const KOSPI_LEVEL_AWAY_SESSIONS = 10;
+/**
+ * The 한국 view's head: "12/3 코스피는 6거래일 연속 올라 11/4 이후 처음 5,500 위에서 마감했습니다." — the run of closes in one
+ * direction and a round level the session crossed, each left out when it is not there. Every figure is a claim.
+ * @returns {{said: object, date: string, run: number, level: number|null}|null}
+ */
+export function koreaRunSaid(history = []) {
+  const kospi = closes(history, KOSPI, 'KR');
+  const last = kospi.at(-1), prev = kospi.at(-2);
+  if (!last || !prev || last.value === prev.value) return null;
+  const way = Math.sign(last.value - prev.value);
+  let run = 0;
+  for (let i = kospi.length - 1; i > 0 && Math.sign(kospi[i].value - kospi[i - 1].value) === way; i -= 1) run += 1;
+  const level = (way > 0 ? Math.floor(last.value / KOSPI_ROUND_STEP) : Math.ceil(last.value / KOSPI_ROUND_STEP)) * KOSPI_ROUND_STEP;
+  const crossed = way > 0 ? prev.value < level && last.value >= level : prev.value > level && last.value <= level;
+  const at = crossed ? kospi.slice(0, -1).findLastIndex((point) => (way > 0 ? point.value >= level : point.value <= level)) : -1;
+  const since = at >= 0 && kospi.length - 1 - at >= KOSPI_LEVEL_AWAY_SESSIONS ? kospi[at] : null;
+  const n = claim({ subject: 'kospi', measure: 'runSessions', asOf: last.date, figures: [{ value: run, unit: 'level', digits: 0, label: '연속 거래일' }] });
+  const l = claim({ subject: 'kospi', measure: 'roundLevel', asOf: last.date, figures: [{ value: level, unit: 'level', digits: 0, label: '코스피' }] });
+  const d = shortDate(last.date);
+  const up = way > 0;
+  const said = since
+    ? say(`{d} 코스피는 ${run >= 2 ? '{n}거래일 연속 ' : ''}${up ? '올라' : '내려'} {s} 이후 처음 {l} ${up ? '위' : '아래'}에서 마감했습니다.`, { d, n, s: shortDate(since.date), l })
+    : run >= 2 ? say(`{d} 코스피는 {n}거래일 연속 ${up ? '올랐습니다' : '내렸습니다'}.`, { d, n }) : NOTHING;
+  return said.text ? { said, date: last.date, run, level: since ? level : null } : null;
+}
+
 const WON = 'usdkrw';
 const INVESTORS = Object.freeze([['foreign', '외국인'], ['institution', '기관']]);
 
@@ -82,7 +114,9 @@ export function koreaBigMoveSaid({ history = [], flows = null, kr = null } = {})
   for (let index = 0; index < semis.length; index += 1) if (semis[index].date < kr.date) before = index;
   const us = before >= 0 ? moveAt(semis, before, 'US') : null;
   // Its own subject: the opening's 'sox' claims are of the US session the opening reads, this one of the session before KOSPI's.
-  const semisSaid = us ? say(B.semis, { usDay: shortDate(us.date), m: moveClaim(`${SEMIS}:before-kr`, '반도체(SOX)', us) }) : NOTHING;
+  const semisClaim = us ? moveClaim(`${SEMIS}:before-kr`, '반도체(SOX)', us) : null;
+  const against = us && printedSign(semisClaim) * Math.sign(kr.move) < 0;
+  const semisSaid = us ? say(against ? B.semisAgainst : B.semis, { usDay: shortDate(us.date), m: semisClaim }) : NOTHING;
   const market = flows?.state === 'ok' ? flows.markets.find((item) => item.id === 'kospi' && item.date === kr.date) : null;
   const flowParts = INVESTORS.map(([id, who]) => {
     const row = market?.rows.find((item) => item.id === id);

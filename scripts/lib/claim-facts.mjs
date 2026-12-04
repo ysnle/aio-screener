@@ -159,6 +159,9 @@ export function ledgerFacts(day) {
       put(fact.subjects[0], fact.date, { epsSurprise: fact.epsSurprise, revenueSurprise: fact.revenueSurprise });
     } else if (fact.kind === 'deal') {
       put(fact.subjects[0], fact.date, { dealValue: fact.valueUsd, dealPremium: fact.premiumPct });
+    } else if (fact.kind === 'brief' && fact.extended) {
+      // a report priced so far only outside the session (facts.js briefFacts)
+      put(fact.subjects[0], fact.date, { extendedPct: fact.extended.pct });
     }
   }
   // A group's members with a move of their own on the ledger count beside its leaders.

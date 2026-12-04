@@ -479,7 +479,7 @@ export const NEWS_SURFACE_CONTRACTS = {
     newsCyclePolicy: 'kst-0800-completed-24h',
     anchor: '08:00 KST',
     windowHours: 24,
-    maxItems: 200, // above the producer's seats (NEWS_BUNDLE_SIZE) plus the intraday slot; ci-news-ranking-check holds the two together
+    maxItems: 220, // above the producer's seats and AI-set event seats (NEWS_BUNDLE_SIZE) plus the intraday slot; ci-news-ranking-check holds the two together
     minScore: 30,
     allowFilters: true,
     sortMode: 'ui'

@@ -39,7 +39,7 @@ import { updateHistory } from './producer/history.mjs';
 import { SCREENER_OUT, enrichScreener } from './producer/screener.mjs';
 import { enrichScreenerExtended } from './producer/screener-extended.mjs';
 import { writeMacroHistory, MACRO_CALENDAR_OUT, MACRO_HISTORY_OUT, writeMacroCalendar } from './producer/macro-history.mjs';
-import { translateHeadlines, isCleanKoreanTitle, genMarketAnalysis, applyMarketAnalysis } from './producer/market-narrative.mjs';
+import { translateHeadlines, isCleanKoreanTitle, judgeKoreanTitle, genMarketAnalysis, applyMarketAnalysis } from './producer/market-narrative.mjs';
 import { collectAfterHours, nyParts as afterHoursNyParts } from './producer/after-hours.mjs';
 import { readPreviousPlanes, sourcePlanes, collectSourcePlanes, planeFresh } from './producer/source-planes.mjs';
 import { mergeMacroPlanes, buildMarketSurveys } from './producer/macro-merge.mjs';
@@ -205,7 +205,9 @@ async function main() {
     // marked titleKoFailed (the screen shows the original with that mark, or passes it over) and retried next run.
     let failedTitles = 0;
     for (const item of shownHeadlines) {
-      if (!item?.title || isCleanKoreanTitle(item.title) || isCleanKoreanTitle(item.titleKo)) { if (item) delete item.titleKoFailed; continue; }
+      // One judge with the day ledger (market-narrative.mjs judgeKoreanTitle): a Korean source title, or a translation that
+      // keeps the script, the market words, the names and the amounts.
+      if (!item?.title || judgeKoreanTitle(item.title, item.titleKo).ok) { if (item) delete item.titleKoFailed; continue; }
       item.titleKoFailed = true; failedTitles += 1;
     }
     data.meta.headlineTranslation = { ...headlineTranslation, failed: failedTitles };

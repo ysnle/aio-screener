@@ -15,6 +15,7 @@ import { fetchJSON } from '../lib/producer-http.mjs';
 import { readNumber } from '../../src/domain/shared/number.js';
 import { isoDay } from '../../src/domain/shared/session-date.js';
 import { readHistoryRows, compactHistoryRows } from '../../src/domain/market/indices/history-rows.js';
+import { closeSessionMarket } from '../../src/domain/market/session/close-series.js';
 
 // history.json 레코드 필드 ↔ Yahoo 심볼 매핑 (백필 대상). F&G/IV는 과거 무료 소스 없어 제외(해당 일자 null).
 const HIST_SYMBOLS = {
@@ -663,6 +664,164 @@ async function fetchProvisionalBars(targets, quotes = []) {
   return out;
 }
 
+// ── 24-hour instruments (v60.85, live 12/2-12/4 "BTC lag") ──
+// A field whose instrument trades around the clock (closeSessionMarket(field) === null: bitcoin) has one session per UTC
+// day: the provider's daily bar stamped D 00:00Z closes at D+1 00:00Z. The rule, in one place:
+//   - once D+1 00:00Z has passed, row D holds D's completed close from that bar, never a carried value once the bar exists;
+//   - before then row D holds the previous completed close, marked carried (the intraday price lives in the market
+//     snapshot, which facts.js liveObservations reads);
+//   - a completed bar the provider has not served keeps the carry, is re-checked every run (its check time advances) and,
+//     ALL_DAY_BAR_GAP_MS after the day ended, is a gap the history time contract counts.
+// The market lane alone missed it: it learns D's close only as the next day's previous close, and Yahoo leaves BTC's just
+// completed bar empty for up to seven hours after 00:00Z (12/2 00:20-06:51Z, 12/4 00:20Z+), so the 12/1 and 12/3 rows kept
+// the day before's close and the 12/2 and 12/4 rows had none; a refresh outage over a whole UTC day lost the close for good.
+export const ALL_DAY_HISTORY_FIELDS = Object.freeze(HIST_MARKET_FIELDS.filter((field) => closeSessionMarket(field) === null));
+export const ALL_DAY_LOOKBACK_DAYS = 7;
+export const ALL_DAY_BAR_GAP_MS = 12 * 3600000;
+const UTC_DAY_MS = 86400000;
+const utcDayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+const positive = (value) => { const number = readNumber(value); return number > 0 ? number : null; };
+
+/**
+ * The completed UTC-day closes in a provider daily chart of a 24-hour instrument ({timestamp: bar opens in seconds, open,
+ * close}), keyed by session date. A bar counts once its day has ended. Its close is the bar's own close or, while the provider
+ * has not filled the completed bar, the next bar's open: Yahoo's BTC-USD daily open equals the previous bar's close exactly
+ * (7 of 7 bars 11/26-12/2, read 2026-12-04 00:39Z while the 12/3 bar was still empty and the 12/4 bar opened at 52,761.32).
+ */
+export function allDayCompletedCloses(bars, nowMs) {
+  const stamps = Array.isArray(bars?.timestamp) ? bars.timestamp : [];
+  const opens = Array.isArray(bars?.open) ? bars.open : [];
+  const closes = Array.isArray(bars?.close) ? bars.close : [];
+  const indexByOpen = new Map(stamps.map((stamp, i) => [Number(stamp) * 1000, i]));
+  const out = new Map();
+  for (const [openMs, i] of indexByOpen) {
+    if (!Number.isFinite(openMs) || openMs % UTC_DAY_MS !== 0 || !(openMs + UTC_DAY_MS <= nowMs)) continue;
+    const own = positive(closes[i]);
+    const next = indexByOpen.get(openMs + UTC_DAY_MS);
+    const close = own ?? (next == null ? null : positive(opens[next]));
+    if (close == null) continue;
+    out.set(utcDayOf(openMs), { close: round(close, 2), observedAt: new Date(openMs).toISOString(), closeFrom: own != null ? 'daily-bar-close' : 'next-bar-open' });
+  }
+  return out;
+}
+
+/** True when the row's cell is a settled read of the row's own session (not carried, not provisional). */
+function ownsAllDaySession(row, field) {
+  const meta = row?.fieldMeta?.[field];
+  return typeof row?.[field] === 'number' && Number.isFinite(row[field]) && !!meta?.observedAt && meta.observationRelation !== 'carried-forward'
+    && !isProvisionalClose(meta) && historyObservationSession(meta, field) === row.date;
+}
+
+/** The completed UTC days of the lookback window before `nowMs`'s day, oldest first. */
+function completedAllDayDates(nowMs, lookbackDays = ALL_DAY_LOOKBACK_DAYS) {
+  const today = Date.parse(`${utcDayOf(nowMs)}T00:00:00Z`);
+  return Array.from({ length: lookbackDays }, (_, i) => utcDayOf(today - (lookbackDays - i) * UTC_DAY_MS));
+}
+
+/** The 24-hour fields with a completed day in the window whose row does not own its close and that `rec` does not bring. */
+export function allDayFieldsNeedingBars(hist, rec, nowMs, { fields = ALL_DAY_HISTORY_FIELDS, lookbackDays = ALL_DAY_LOOKBACK_DAYS } = {}) {
+  const rows = Array.isArray(hist) ? hist : [];
+  return fields.filter((field) => {
+    const brought = typeof rec?.[field] === 'number' && rec.fieldMeta?.[field] ? historyObservationSession(rec.fieldMeta[field], field) : null;
+    return completedAllDayDates(nowMs, lookbackDays).some((date) => date !== brought && !ownsAllDaySession(rows.find((row) => row?.date === date), field));
+  });
+}
+
+/**
+ * Writes each completed day's close (allDayCompletedCloses) into its own row wherever that row does not own it: a carried
+ * copy, an empty cell, a read of another session, or a missing row. A close taken from the next bar's open yields to the
+ * bar's own close once the provider fills it (the replaced value is kept in `revisions`). Runs before the market lane's
+ * keeper and upsert, so today's previous-close read of the same session is held, not filed again. Returns what it wrote.
+ */
+export function settleAllDayRows(hist, closesByField, { nowMs, fetchedAt = new Date(nowMs).toISOString(), fields = ALL_DAY_HISTORY_FIELDS, lookbackDays = ALL_DAY_LOOKBACK_DAYS } = {}) {
+  const rows = Array.isArray(hist) ? hist : [];
+  const written = [];
+  for (const field of fields) {
+    const closes = closesByField?.[field];
+    if (!(closes instanceof Map)) continue;
+    for (const date of completedAllDayDates(nowMs, lookbackDays)) {
+      const bar = closes.get(date);
+      if (!bar || !histValueWithinPlausibility(field, bar.close)) continue;
+      let row = rows.find((candidate) => candidate?.date === date);
+      const meta = row?.fieldMeta?.[field];
+      const owned = ownsAllDaySession(row, field);
+      const upgrade = owned && meta.closeFrom === 'next-bar-open' && bar.closeFrom === 'daily-bar-close' && row[field] !== bar.close;
+      if (owned && !upgrade) continue;
+      if (!row) { row = { date, fieldMeta: {} }; rows.push(row); }
+      row.fieldMeta = row.fieldMeta || {};
+      const replaced = typeof row[field] === 'number' ? { value: row[field], relation: meta?.observationRelation || null, sessionDate: meta?.sessionDate || null } : null;
+      row[field] = bar.close;
+      row.fieldMeta[field] = {
+        observedAt: bar.observedAt, fetchedAt, lastSuccessfulAt: fetchedAt,
+        source: 'Yahoo chart', sourceKind: 'T3_PUBLIC_DELAYED', allowedUse: 'research-history',
+        marketSession: 'COMPLETED', valueBasis: 'latest-completed-close',
+        observationRelation: 'latest-completed-close', observedAtSource: 'provider-current',
+        sessionDate: date, closeFrom: bar.closeFrom,
+        ...(upgrade ? { revisions: [...(Array.isArray(meta.revisions) ? meta.revisions : []), { value: replaced.value, observedAt: meta.observedAt || null, fetchedAt: meta.fetchedAt || null, revisedAt: fetchedAt, closeFrom: 'next-bar-open' }].slice(-5) } : {}),
+        ...(!owned && replaced?.relation === 'carried-forward' ? { replacedCarriedFrom: meta.carriedFrom || null } : {}),
+      };
+      written.push({ date, field, value: bar.close, closeFrom: bar.closeFrom, ...(replaced ? { replaced } : {}) });
+    }
+  }
+  rows.sort((a, b) => String(a?.date || '').localeCompare(String(b?.date || '')));
+  return written;
+}
+
+/**
+ * After the hold and alignment steps: today's row of a 24-hour field without a value takes the previous completed close as a
+ * carried copy (heldReason day-in-progress), and every completed day whose bar is still missing keeps its carry with this
+ * run as its check time (barPendingSince marks the first such run). Returns the pending days; `overdue` once
+ * ALL_DAY_BAR_GAP_MS has passed since the day ended.
+ */
+export function carryAllDayCells(hist, { nowMs, fetchedAt = new Date(nowMs).toISOString(), fields = ALL_DAY_HISTORY_FIELDS, lookbackDays = ALL_DAY_LOOKBACK_DAYS } = {}) {
+  const rows = (Array.isArray(hist) ? hist : []).filter((row) => row && isoDay(row.date)).sort((a, b) => a.date.localeCompare(b.date));
+  const today = utcDayOf(nowMs);
+  const pending = [];
+  for (const field of fields) {
+    const current = rows.find((row) => row.date === today);
+    const owner = rows.filter((row) => row.date < today && ownsAllDaySession(row, field)).at(-1);
+    // An empty cell, or this lane's own copy of a close older than the latest one on record (a bar settled after it was
+    // written); a copy of the market read stays as read, so the row matches the snapshot's previous close.
+    const stale = current?.fieldMeta?.[field]?.heldReason === 'day-in-progress' && owner && current.fieldMeta[field].carriedFrom !== owner.date;
+    if (current && (typeof current[field] !== 'number' || stale)) {
+      if (owner) {
+        const { revisions, keptFromRow, replacedCarriedFrom, closeFrom, barPendingSince, ...observation } = owner.fieldMeta[field];
+        current[field] = owner[field];
+        current.fieldMeta = current.fieldMeta || {};
+        current.fieldMeta[field] = {
+          ...observation, fetchedAt, lastSuccessfulAt: fetchedAt, marketSession: 'COMPLETED', valueBasis: observation.valueBasis || 'latest-completed-close',
+          allowedUse: 'reference-only', observationRelation: 'carried-forward', heldRelation: observation.observationRelation || null,
+          heldReason: 'day-in-progress', carriedFrom: owner.date, sessionDate: historyObservationSession(owner.fieldMeta[field], field),
+        };
+      }
+    }
+    for (const date of completedAllDayDates(nowMs, lookbackDays)) {
+      const row = rows.find((candidate) => candidate.date === date);
+      if (!row || ownsAllDaySession(row, field)) continue;
+      const meta = row.fieldMeta?.[field];
+      if (typeof row[field] === 'number' && meta) row.fieldMeta[field] = { ...meta, fetchedAt, lastSuccessfulAt: fetchedAt, barPendingSince: meta.barPendingSince || fetchedAt };
+      pending.push({ date, field, overdue: nowMs >= Date.parse(`${date}T00:00:00Z`) + UTC_DAY_MS + ALL_DAY_BAR_GAP_MS });
+    }
+  }
+  return pending;
+}
+
+/** The provider's recent daily bars (opens and closes) of each 24-hour field; a field the provider does not answer is left out. */
+async function fetchAllDayBars(fields) {
+  const out = {};
+  await mapLimit(fields, 2, async (field) => {
+    const symbol = Object.keys(HIST_SYMBOLS).find((sym) => HIST_SYMBOLS[sym] === field);
+    for (const host of YAHOO_CHART_HOSTS) {
+      try {
+        const res = (await fetchJSON(`${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=10d`, {}, 1))?.chart?.result?.[0];
+        const quote = res?.indicators?.quote?.[0];
+        if (res && Array.isArray(res.timestamp)) { out[field] = { timestamp: res.timestamp, open: quote?.open || [], close: quote?.close || [] }; return; }
+      } catch (_) { /* the other host */ }
+    }
+  });
+  return out;
+}
+
 export function usPreOpenIndexPrint(symbol, observedAt) {
   if (!/^\^(VIX|VIX3M|VVIX|GSPC|IXIC|NDX|DJI|RUT|TNX)$/.test(String(symbol || ''))) return false;
   const at = Date.parse(observedAt || '');
@@ -750,6 +909,9 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
         valueBasis: effectiveUsePreviousClose ? 'previous-completed-close' : 'latest-completed-close',
         allowedUse: 'completed-market-series',
         sessionDate: effectiveUsePreviousClose ? (q.previousCloseSessionDate || null) : null,
+        // Lag evidence (v60.85): the provider's own print time, and why its value was not taken as this session's close.
+        providerAt: q.observedAt || null,
+        ...(effectiveUsePreviousClose ? { notTaken: isOpenPoint ? 'classified-in-session' : 'pre-open-print' } : {}),
       };
       bySymQuote[q.symbol] = bySymQuoteEntry;
     }
@@ -789,6 +951,8 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
       observationRelation: quote?.observationRelation || fallback.observationRelation || 'latest-completed-close',
       observedAtSource: quote?.observedAtSource || fallback.observedAtSource || 'provider-current',
       ...(quote?.sessionDate ? { sessionDate: quote.sessionDate } : {}),
+      ...(quote?.providerAt ? { providerAt: quote.providerAt } : {}),
+      ...(quote?.notTaken ? { notTaken: quote.notTaken } : {}),
     });
     // 값과 증거를 **한 번의 열거**에서 만든다. 종전에는 `rec`의 명시적 pick 목록과 이 루프가
     // 같은 HIST_SYMBOLS 매핑을 두 번 나열해, 한쪽만 고치면 값과 fieldMeta가 서로 다른 필드 집합을
@@ -883,6 +1047,14 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
       const provisional = withProvisionalCloses(hist, rec, provisionalTargets, await fetchProvisionalBars(provisionalTargets, data.quotes), { fetchedAt });
       console.log(`[fetch-data] history: provisional ${provisionalTargets[0].session} close (17:00 ET print, settle pending) ${provisional.map((row) => `${row.field} ${row.value}`).join(', ') || 'none — hourly bars unavailable'}`);
     }
+    const runMs = Date.parse(fetchedAt) || Date.now();
+    const allDayFields = allDayFieldsNeedingBars(hist, rec, runMs);
+    if (allDayFields.length) {
+      const bars = await fetchAllDayBars(allDayFields);
+      const closesByField = Object.fromEntries(Object.entries(bars).map(([field, chart]) => [field, allDayCompletedCloses(chart, runMs)]));
+      const settled = settleAllDayRows(hist, closesByField, { nowMs: runMs, fetchedAt });
+      console.log(`[fetch-data] history: 24-hour daily closes ${settled.map((row) => `${row.field} ${row.date} ${row.value} (${row.closeFrom})`).join(', ') || `none served yet (${allDayFields.join(', ')})`}`);
+    }
     const sessionless = dropSessionlessReads(hist, today, rec);
     if (sessionless.length) console.log(`[fetch-data] history: ${sessionless.length} read(s) stamped on a day without a session kept out of today's row (${sessionless.join(', ')})`);
     const displaced = keepDisplacedSessions(hist, today, rec);
@@ -896,6 +1068,8 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
     if (held.held.length || held.revised.length) console.log(`[fetch-data] history: 같은 세션 반복 ${held.held.length}건 보류 표시, 재조회 갱신 ${held.revised.length}건`);
     const copies = alignHeldCopies(hist);
     if (copies.length) console.log(`[fetch-data] history: held copies set to their session's recorded close ${copies.length} (${copies.slice(0, 6).map((row) => `${row.field} ${row.date}`).join(', ')})`);
+    const allDayPending = carryAllDayCells(hist, { nowMs: runMs, fetchedAt });
+    if (allDayPending.length) console.log(`[fetch-data] history: 24-hour daily bar not served yet ${allDayPending.map((row) => `${row.field} ${row.date}${row.overdue ? ' (gap)' : ''}`).join(', ')}`);
     hist.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     if (hist.length > 420) hist = hist.slice(hist.length - 420);  // 14개월 cap
     await atomicWriteFile(HIST, JSON.stringify(compactHistoryRows(normalizeHistoryRows(hist)))); // history.v2

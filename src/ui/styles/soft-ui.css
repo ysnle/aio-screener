@@ -223,7 +223,7 @@ details > summary { cursor: pointer; }
 
 /* Verdict colours (README): 부담 is amber, never red — red is reserved for a falling price. Legacy is-burden rules
    in index.html and screen stylesheets drew it red; one override keeps every surface on the same meaning. */
-.regime-state.is-burden, .macro-regime-label.is-burden, .macro-tally-chip.is-burden, .guide-rules td.is-burden, #pf-trades .pf-trade-mirror-row.is-burden .pf-trade-mirror-state { color: var(--color-text-warning) !important; }
+.regime-state.is-burden, .macro-regime-label.is-burden, .guide-rules td.is-burden, #pf-trades .pf-trade-mirror-row.is-burden .pf-trade-mirror-state { color: var(--color-text-warning) !important; }
 .macro-chain-node.is-burden, .page .stock-read-point.is-burden, #pf-trades .pf-trade-notes li.is-burden { border-color: var(--color-text-warning) !important; }
 .page .pf-sector-bar.is-burden, .page .stock-read-bar.is-burden { background: var(--color-text-warning) !important; }
 .macro-quadrant-cell.is-current.is-burden { fill: var(--color-text-warning) !important; stroke: var(--color-text-warning) !important; }
@@ -451,6 +451,9 @@ body #update-banner { padding: 12px 64px 12px 20px; }
 }
 #ai-panel:not(.open) { transform: translateX(calc(100% + 24px)) !important; }
 #ai-panel.open { box-shadow:none !important; }
+/* v60.85: on a wide screen the open panel takes its own column instead of covering the route's right column (오늘's
+   다음 일정 at 1440 px); narrower screens keep the overlay. */
+@media (min-width: 1280px) { body:has(#ai-panel.open) :is(#main-content, .main > .topbar) { margin-right: 424px; } }
 #ai-panel .ai-ph { border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.06); padding: 18px 20px; }
 #ai-panel .ai-ph-title { font-size: 14px; }
 #ai-panel .ai-bubble { border-radius: var(--radius-container) !important; border: 0 !important; }
@@ -653,9 +656,3 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
 .zone-bar__edge.is-low { top: 14px; }
 .zone-bar.has-low-edge .zone-bar__edges { height: 28px; }
 .zone-bar.is-compact { max-width: 420px; margin: 4px 0 2px; }
-.release-guide__row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 4px 20px; align-items: center; padding: 8px 0 6px; }
-.release-guide__row + .release-guide__row { border-top: 1px solid rgba(var(--ink-rgb), 0.06); }
-.release-guide__name { display: grid; gap: 2px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
-.release-guide__state { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
-.release-guide__state.is-good { color: var(--color-text-success); } .release-guide__state.is-burden { color: var(--color-text-warning); } .release-guide__state.is-bad { color: var(--color-text-error); }
-@media (max-width: 600px) { .release-guide__row { grid-template-columns: minmax(0, 1fr); } .release-guide__name { grid-auto-flow: column; justify-content: start; gap: 8px; align-items: baseline; } }

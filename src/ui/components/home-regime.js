@@ -1,17 +1,16 @@
-// The 오늘 hero: the six-axis verdict word, its one sentence, the Korea close line and the F&G day change. Its own module
-// (moved unchanged out of market-regime.js) so 오늘 does not download the 시장 상태 board — the axis rows, radar,
+// The 오늘 hero: the kicker, the six-axis verdict tag, and the loader of the page's seven blocks (home-face.js). Its own
+// module (moved out of market-regime.js) so 오늘 does not download the 시장 상태 board — the axis rows, radar,
 // crossroads, guide and deep dives — which loads with the signal route (src/app/bootstrap.js).
-import { buildCloseSeries, closeBasis, sessionPointBack } from '../../domain/briefing/market-read.js';
-import { krSeparateCheckTone } from '../../domain/market/korea/kr-index-record.js';
+import { sessionPointBack } from '../../domain/briefing/market-read.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
 import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenarios.js';
-import { shortDate } from '../../domain/content/date-labels.js';
 import { sessionNoticeText, sessionNotices } from '../../domain/market/session/session-notice.js';
-import { isPageClose } from '../../domain/market/session/page-close.js';
+import { otherCloseLabel, headCloseLabel } from '../../domain/market/session/page-close.js';
 import { signedText } from '../../domain/shared/number.js';
 import { historyWaitText } from './data-state.js';
 import { MACRO_HISTORY } from '../../data/artifact-registry.js';
+import { factorTallyName } from '../../domain/content/display-names.js';
 
 export function summaryLine(regime) {
   const { favorable, neutral, burden, unknown } = regime.counts;
@@ -43,30 +42,8 @@ export function koreaIndexParts(history) {
   return { kospi: part('kospi', '코스피'), kosdaq: part('kosdaq', '코스닥') };
 }
 
-// Two layers: the face is one plain line (한국 m/d 마감: 코스피 -3.5%, 코스닥 -3.8%); the levels, the five-session
-// changes, the record check and the market-clock bridge (session-lean.js) open under it.
-function paintKoreaLine(doc, root) {
-  const line = doc.getElementById('home-kr-line');
-  if (!line) return;
-  const history = root._aioHistory || [];
-  const { kospi, kosdaq } = koreaIndexParts(history);
-  if (!kospi) { line.hidden = true; return; }
-  const [, month, day] = kospi.date.split('-').map(Number);
-  // The separate-check clause is the domain's reading (record tail first, then the 5-session line); the US tally is unchanged.
-  const tone = krSeparateCheckTone(history, kospi, { now: Date.now() });
-  const summary = line.querySelector(':scope > summary');
-  const detail = doc.getElementById('home-kr-detail');
-  if (summary) summary.textContent = `한국 ${month}/${day} 마감: ${[kospi, kosdaq].filter((part) => part?.d1).map((part) => `${part.title} ${part.d1}`).join(', ') || kospi.text}`;
-  if (detail) detail.textContent = `한국장 ${month}/${day} 마감, ${[kospi.text, kosdaq?.text].filter(Boolean).join(', ')}${tone}`;
-  line.dataset.observedAt = kospi.date;
-  line.dataset.market = 'KR';
-  line.title = '한국 정규장 확정 종가 기준입니다. 미국 6개 지표의 양호·중립·부담 합계에는 넣지 않습니다.';
-  line.hidden = false;
-}
-
 let sessionLean = null;
-let homeAhead = null;
-let homeOpening = null;
+let homeFace = null;
 
 // Home: one line plus the axis states, linking to the full board.
 // The market inputs are gathered once per render; the returned regime is handed to renderDailyLoop. The macro-history
@@ -90,7 +67,10 @@ export function renderHomeRegime({ documentRef: doc, root, store = null }) {
     try { today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()); } catch (_) { today = ''; }
     // A closure or short session in the next few days is said here: it is why the basis close stays where it is.
     // The topbar names the close; the kicker repeats it only when the verdict is on another close.
-    const text = [today, regime.available && regime.asOf && !isPageClose(regime.asOf) ? `${shortDate(regime.asOf)} 미국 종가 기준` : '', sessionNoticeText(sessionNotices())].filter(Boolean).join(', ');
+    // While a close is coming in, the head's own (page-close.js headCloseLabel: on the new close once the S&P 500 and the
+    // Nasdaq 100 hold it, the columns still out named) over the verdict's.
+    const basis = headCloseLabel(root?._aioHistory) || (regime.available && regime.asOf ? otherCloseLabel(regime.asOf, undefined, undefined, root?._aioHistory) : '');
+    const text = [today, basis, sessionNoticeText(sessionNotices())].filter(Boolean).join(', ');
     if (text) kicker.textContent = text;
   }
   if (!held) set('home-hero-total', regime.available ? regime.overall : '판정 대기');
@@ -101,33 +81,13 @@ export function renderHomeRegime({ documentRef: doc, root, store = null }) {
   if (!held) set('home-hero-headline', regime.available ? (regime.holdReason || (regime.overall === '판정 보류' ? `미국 6개 지표 ${summaryLine(regime)}` : '') || '') : historyWaitText(root));
   const verdictNode = held ? null : doc.getElementById('home-hero-total');
   if (verdictNode) verdictNode.title = regime.available && !regime.holdReason && regime.horizonLine ? `${regime.horizonLine.text} ${regime.horizonLine.detail || ''}`.trim() : '';
-  // The hero leads with the opening read (주도주 · 시장 전체 · 진단, market-story.js, the lazy
-  // chunk home-ahead loads anyway); the verdict word is a small tag with its counts, the entry to the six indicators.
-  if (!held) set('home-hero-counts', regime.available ? summaryLine(regime) : '');
-  if (!held) (homeOpening ||= import('./market-story.js')).then((mod) => mod.renderHomeOpening({ documentRef: doc, root, interpretation, regime })).catch(() => { homeOpening = null; });
-  // 오늘 keeps the verdict word and its sentence with one link to 시장 상태; the axis chips, 판정 근거, the leaders line and
-  // the month tilt live there (renderRegimePage).
-  paintKoreaLine(doc, root);
-  // The market clock with the Korea↔US link check, then the probabilistic lean, under the verdict.
-  // Loaded after first paint (boot budget); the module also hands the AI context its two readers.
-  // 다음 일정 beside the verdict: the dated items of 시장 상태's week list (a lazy chunk).
-  (homeAhead ||= import('./home-ahead.js')).then((mod) => mod.renderHomeAhead({ documentRef: doc, root, interpretation })).catch(() => { homeAhead = null; });
+  // The verdict word is a small tag with its counts in the hero's chip row, the entry to the six indicators.
+  // The chip names what it counts (display-names.js factorTallyName): "미국 요인 6개 중 부담 2개", not "양호 1, 중립 3, 부담 2".
+  if (!held) set('home-hero-counts', regime.available ? factorTallyName('미국', Object.values(regime.counts).reduce((sum, n) => sum + (Number(n) || 0), 0), regime.counts.burden) : '');
+  // The seven blocks (home-face.js, a lazy chunk): the session, why, the money, the rebound, 한국장, the schedule, the guide.
+  if (!held) (homeFace ||= import('./home-face.js')).then((mod) => mod.renderHomeFace({ documentRef: doc, root, interpretation, regime })).catch(() => { homeFace = null; });
+  // The AI context's session-bridge and lean readers (session-lean.js); 오늘 paints neither block.
   (sessionLean ||= import('./session-lean.js')).then((mod) => mod.paintHome(doc, root, store, regime, () => renderHomeRegime({ documentRef: doc, root, store }), () => marketInterpretation(root, { store }).regime)).catch(() => { sessionLean = null; });
-  // The index strip above carries the closes; a futures chip shows only a live quote on an open CME week
-  // (home-kpi-trend.js syncHomeQuoteRow).
-  // The F&G day change on home uses the completed-close history, the same basis as 투자 심리 (not CNN's previous_close).
-  const fgDelta = doc.getElementById('home-fg-delta');
-  if (fgDelta) {
-    const history = root._aioHistory || [];
-    const fg = buildCloseSeries(history, 'fg', { through: closeBasis(history) });
-    const change = fg.length > 1 ? Math.round(fg[fg.length - 1].value) - Math.round(fg[fg.length - 2].value) : null;
-    // A zero change reads 전일과 같음: '전일 0' read as a previous value of 0.
-    fgDelta.textContent = change == null ? '' : change === 0 ? '전일과 같음' : `전일 대비 ${signedText(change, 0)}`;
-    fgDelta.className = 'aio-metric-delta';
-    fgDelta.dataset.aioFgDeltaRenderer = 'native';
-  }
-  // The forward block and today's guide live on 시장 상태 (renderRegimePage); 오늘 keeps one link to it
-  // (daily-loop.js renderHomeLinks).
   hero.dataset.aioRegimeRenderer = 'native';
   hero.dataset.state = regime.available ? 'regime' : 'pending';
   return regime;

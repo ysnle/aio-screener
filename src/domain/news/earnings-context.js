@@ -1,5 +1,6 @@
 import { signedText, usdKoreanText, surprisePct } from '../shared/number.js';
 import { escapeRegExp as escape } from '../shared/regexp.js';
+import { earningsMoment } from '../fundamental/earnings-moment.js';
 // A headline-only earnings story ("Micron beats …") carries no numbers, and article
 // bodies are not retained (rights). The Finnhub earnings calendar the producer already
 // publishes supplies the structured context: estimate and, after the report, the actual.
@@ -53,7 +54,8 @@ export function earningsContextForHeadline(title, { earnings = [], names = {}, n
     if (!Number.isFinite(reportedMs) || nowMs - reportedMs > windowDays * DAY || reportedMs - nowMs > DAY) continue;
     const parts = [vsLine('EPS', row.epsActual, row.epsEstimate, (v) => v.toFixed(2)), vsLine('매출', row.revenueActual, row.revenueEstimate, money)].filter(Boolean);
     if (!parts.length) continue;
-    const when = `${Number(row.date.slice(5, 7))}/${Number(row.date.slice(8, 10))}${row.hour === 'amc' ? ' 장 마감 후' : row.hour === 'bmo' ? ' 장 시작 전' : ''}`;
+    // The report's moment in the owner wording (earnings-moment.js), gone by: '12/1(화) 장 마감 후 · 한국 12/2(수) 아침'.
+    const when = earningsMoment({ date: row.date, hour: row.hour || null })?.passed || row.date;
     // The line names its company — a Nike earnings story tagged with an analyst's
     // firm ($MS) read as Morgan Stanley's results.
     if (found.some((hit) => hit.symbol === row.symbol)) continue;

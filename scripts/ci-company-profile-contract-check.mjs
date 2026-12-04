@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AI_LAYERS, STORY_UNITS, moneyText, storyFreshness, storyPeriodEnd, isCompanyStory } from '../src/domain/entity/company-story.js';
+import { AI_LAYERS, STORY_UNITS, moneyText, storyFreshness, storyPeriodEnd, isCompanyStory, companyReports } from '../src/domain/entity/company-story.js';
 import { debateIssues } from '../src/domain/entity/company-debate.js';
 import { buildCompanyGraph, companyNeighbourhood, counterpartiesNamedIn, COMPANY_GRAPH_SCHEMA } from '../src/domain/entity/company-graph.js';
 import { companiesNamedIn } from '../src/domain/entity/company-aliases.js';
@@ -105,7 +105,26 @@ assert.deepEqual(storyFreshness(story, [{ symbol: 'AAA', date: '2026-11-05' }], 
 assert.deepEqual(storyFreshness(story, [{ symbol: 'AAA', date: '2026-11-05' }, { symbol: 'BBB', date: '2026-11-01' }], '2026-11-06'), { state: 'stale', researchedAt: '2026-10-28', newReport: '2026-11-05', newQuarterEnd: null }, 'v59.43 only reports for the story symbol age it');
 // A report the coming-week calendar no longer holds still ages the story — an earnings brief read from the filing,
 // or an SEC quarter ending after the story's own period.
-assert.deepEqual(storyFreshness(story, [], '2026-11-08', { briefs: [{ kind: 'earnings', symbol: 'AAA', eventDate: '2026-11-04' }, { kind: 'fomc', symbol: 'AAA', eventDate: '2026-11-05' }] }), { state: 'stale', researchedAt: '2026-10-28', newReport: '2026-11-04', newQuarterEnd: null }, 'v59.85 an earnings brief after the research day ages the story');
+{
+  // v60.85: one report list (companyReports) — the week rows, the calendar's recentlyReported (BRK-B researched 11/7,
+  // reported 11/9, read as current from the week rows alone) and the latest earnings brief (not an FOMC brief).
+  const nowMs = Date.parse('2026-11-08T12:00:00Z');
+  const briefs = { schemaVersion: 'event-briefs.v1', briefs: [{ kind: 'earnings', symbol: 'AAA', eventDate: '2026-11-04', publishedAt: '2026-11-04T22:00:00Z' }, { kind: 'fomc', symbol: 'AAA', eventDate: '2026-11-05', publishedAt: '2026-11-03T20:00:00Z' }] };
+  assert.deepEqual(storyFreshness(story, companyReports('AAA', { eventBriefs: briefs, nowMs }), '2026-11-08'), { state: 'stale', researchedAt: '2026-10-28', newReport: '2026-11-04', newQuarterEnd: null }, 'v59.85 an earnings brief after the research day ages the story');
+  const calendar = { earnings: [{ symbol: 'ZZZ', date: '2026-11-10' }], largeCapCoverage: { recentlyReported: [{ symbol: 'AAA', date: '2026-11-06', source: 'SEC EDGAR 8-K Item 2.02' }] } };
+  assert.deepEqual(storyFreshness(story, companyReports('AAA', { calendar, nowMs }), '2026-11-08'), { state: 'stale', researchedAt: '2026-10-28', newReport: '2026-11-06', newQuarterEnd: null }, 'v60.85 a recentlyReported 8-K day after the research day ages the story though the week rows no longer hold it');
+  assert.equal(storyFreshness(story, companyReports('AAA', { calendar: { earnings: [{ symbol: 'ZZZ', date: '2026-11-10' }] }, nowMs }), '2026-11-08').state, 'current', 'v60.85 a loaded calendar without a report for the symbol reads current');
+  assert.equal(storyFreshness(story, companyReports('AAA', { nowMs }), '2026-11-08').state, 'unknown', 'v60.85 no record loaded is unknown, never current');
+  // Reflection sweep I2: a report day never expires (AMAT's 11/12 brief past the brief card's quarter window read the
+  // story as current at 2027-03-15), and the consensus row's last report day is a report (ZS 11/23 after 10/30).
+  const later = Date.parse('2027-03-15T13:00:00Z');
+  assert.equal(storyFreshness(story, companyReports('AAA', { eventBriefs: briefs, nowMs: later }), '2027-03-15').newReport, '2026-11-04', 'v60.85 an earnings brief past the card window still ages the story');
+  assert.deepEqual(storyFreshness(story, companyReports('AAA', { calendar: { earnings: [{ symbol: 'AAA', date: '2027-02-25', epsActual: null }] }, consensus: { trailing: { lastReportedAt: '11/23/2026' } }, nowMs }), '2026-12-01'),
+    { state: 'stale', researchedAt: '2026-10-28', newReport: '2026-11-23', newQuarterEnd: null }, 'v60.85 the consensus row\'s last report day ages the story as 재무 공시\'s schedule counts it');
+  // ...unless the calendar contradicts it (consensus-read.js consensusReportDay): ZS's 11/23 row day with a result-less 12/2.
+  assert.equal(storyFreshness(story, companyReports('AAA', { calendar: { earnings: [{ symbol: 'AAA', date: '2026-12-02', epsActual: null }] }, consensus: { trailing: { lastReportedAt: '11/23/2026' } }, nowMs }), '2026-12-01').state, 'current',
+    'v60.85 a consensus day the calendar contradicts is no report');
+}
 const annual = { symbol: 'AAA', researchedAt: '2026-10-28', earnings: { period: 'FY2026 (ended 2026-01-25)' } };
 assert.equal(storyPeriodEnd(annual), '2026-01-25', 'v59.85 the period end is read from the period text');
 assert.equal(storyPeriodEnd({ earnings: { period: 'FY2026 (ended 2026-01-25)', periodEnd: '2026-07-26' } }), '2026-07-26', 'v59.85 an explicit periodEnd wins');

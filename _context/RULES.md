@@ -1427,7 +1427,7 @@ Korean names and nicknames resolve only through an exact alias registry; there i
 `snapshotId`처럼 "무엇을 관측했는가"를 식별하는 값은 그 관측 집합의 입력(artifact·universe의 revision과 그 필드)에서만 파생돼야 한다. 게이트: `ci-screener-workbench-contract`, `ci-screener-auto-refresh-browser-check`.
 
 ## R626. 생성 산출물의 병합은 필드 소유권으로 결정한다 (v55.21, P1141)
-같은 생성 문서를 두 생산자가 서로 다른 필드로 갱신하면 충돌은 의미 충돌이 아니라 필드 소유권 충돌이다. 게이트: `ci-version-check`, `ci-release-revision-check`.
+생성 문서 하나는 한 생산자만 쓴다. `public-data/`는 프로듀서만 쓰고 버전 범프는 그 안에 쓰지 않으므로, 병합 충돌이 나면 main 쪽 파일을 받는다(v60.85에서 `operations-status.json`의 버전 필드 기록과 필드 단위 해소 스크립트를 없앴다). 게이트: `ci-publish-data-commit-check`, `ci-release-revision-check`.
 
 ## R615. 참조·측정면·퇴역은 발행 시점에 함께 닫는다 (v55.03, P1109~P1114)
 발행물은 값이 맞는 것만으로 충분하지 않다. 그것이 가리키는 대상·그것을 세는 범위·그것을 만든 범위가 함께 닫혀야 한다. 게이트: `ci-artifact-semantics-check`, `ci-data-lineage-audit`, `ci-service-worker-cache-policy-check`.
@@ -1457,7 +1457,7 @@ Korean names and nicknames resolve only through an exact alias registry; there i
 **Superseded by R603 (v57.79)**: refresh commits no longer regenerate workspace state (R595/R603).
 
 ## R563. 자동 데이터 merge의 마지막 생성물은 current workspace state다 (v54.63, P997)
-main을 pull한 뒤 생성물 manifest 충돌이 나면 `node scripts/resolve-generated-conflicts.mjs`와 그것이 출력하는 게이트를 실행하고, `generate-workspace-state --write`는 마지막에 실행한다.
+main을 pull한 뒤 `public-data/` 아래에서 충돌이 나면 main 쪽 파일을 그대로 받는다(프로듀서만 쓰는 경로이고 버전 범프는 그 안에 쓰지 않는다). `generate-workspace-state --write`는 마지막에 실행한다.
 
 ## R562. producer 자동화 상태와 lineage 회귀 계약은 같은 변경에서 이동한다 (v54.63, P996)
 데이터 카테고리를 manual에서 scheduled/server-auto로 승격하거나 그 반대로 강등할 때 producer·source registry·runtime inventory만 수정하고 과거 상태를 고정한 headless/CI 기대값을 남겨두지 않는다.

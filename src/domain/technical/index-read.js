@@ -100,7 +100,7 @@ export function indexBoundary(closes, { window = R.boundaryWindow } = {}) {
 }
 
 // The indexes Dow's rule reads against one another (history.json fields).
-export const CONFIRM_INDEXES = Object.freeze([['spx', 'S&P 500'], ['ndx', '나스닥100'], ['dow', '다우'], ['rut', '러셀2000'], ['rsp', 'S&P 500 동일가중']]);
+export const CONFIRM_INDEXES = Object.freeze([['spx', 'S&P 500'], ['ndx', '나스닥 100'], ['dow', '다우'], ['rut', '러셀 2000'], ['rsp', '동일가중']]);
 
 /**
  * 2008895040068972869: two indexes that close above their prior secondary highs together confirm an advance, below their

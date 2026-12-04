@@ -125,7 +125,6 @@ export function handleShortcutKey(event, { root = globalThis, documentRef = root
 }
 
 export function installScreenShortcuts({ root = globalThis, documentRef = root?.document } = {}) {
-  if (root) root.AIO_SCREEN_SHORTCUT_ROUTE = screenShortcutRoute;
   if (root && documentRef?.addEventListener && !root._aioShortcutKeysBound) {
     root._aioShortcutKeysBound = true;
     const help = createKeyboardHelp({ root, documentRef });

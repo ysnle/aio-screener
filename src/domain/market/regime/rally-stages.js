@@ -17,6 +17,7 @@ import { buildCloseSeries } from '../session/close-series.js';
 import { openSessionDatesBetween } from '../session/market-calendar.js';
 import { rallyAttemptRead, RALLY_INDEX_LABEL } from './rally-attempt.js';
 import { shortDate as md } from '../../content/date-labels.js';
+import { digitsApart } from '../../shared/claim.js';
 
 // 2032423231362314290 (Quant Decoded, 2026-03-13; reread C-macro.jsonl): every number below is the article's.
 export const RALLY_STAGE_RULES = Object.freeze({
@@ -88,13 +89,15 @@ export function exitReturnRules(history, basis) {
   const above = (p, i, n) => i + 1 >= n && p.slice(i + 1 - n, i + 1).every((row) => row.close > row.sma);
   const sma = smaPoints.length ? { ...latched(smaPoints, (p, i) => below(p, i, R.smaOutMonths), (p, i) => above(p, i, R.smaBackMonths)), now: smaPoints.at(-1) } : null;
   const word = (rule) => (rule.state === 'out' ? RALLY_STAGE_WORDS.out : rule.state === 'in' ? RALLY_STAGE_WORDS.in : RALLY_STAGE_WORDS.none);
+  // The close and its average print at the digits that keep their order (7,344.7 under 7,344.8, not "7,345 · 7,345").
+  const smaDigits = sma ? digitsApart(sma.now.close, sma.now.sma, 0) : 0;
   return {
     vol: vol && Object.freeze({ ...vol, word: word(vol), name: `S&P 500 ${R.volSessions}거래일 실현 변동성 ÷ 12개월 중앙값`,
       rule: `월말 ${R.volOutMultiple.toFixed(1)}배 넘으면 이탈, ${R.volBackMultiple.toFixed(1)}배 아래면 복귀`,
       text: `${md(vol.now.date)} ${vol.now.value.toFixed(2)}배${vol.state ? ` · ${word(vol)}(${md(vol.since)} 월말부터)` : monthRatios.length ? ` · ${word(vol)}` : ' · 월말 판정 기록 전'}` }),
     sma: sma && Object.freeze({ ...sma, word: word(sma), name: `S&P 500 월말 종가 대 ${R.smaMonths}개월 평균`,
       rule: `월말 종가가 ${R.smaOutMonths}개월 연속 아래면 이탈, ${R.smaBackMonths}번 위면 복귀`,
-      text: `${md(sma.now.date)} 월말 ${fmt(sma.now.close)} · ${R.smaMonths}개월 평균 ${fmt(sma.now.sma)}${sma.state ? ` · ${word(sma)}(${md(sma.since)} 월말부터)` : ''}` })
+      text: `${md(sma.now.date)} 월말 ${fmt(sma.now.close, smaDigits)} · ${R.smaMonths}개월 평균 ${fmt(sma.now.sma, smaDigits)}${sma.state ? ` · ${word(sma)}(${md(sma.since)} 월말부터)` : ''}` })
   };
 }
 

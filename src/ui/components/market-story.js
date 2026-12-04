@@ -2,7 +2,7 @@
 // one reading (domain/market/story/market-story.js), the week-ahead list on the face, and one raw-table fold with the
 // asset-by-asset confirmation and the earnings reactions. The week-ahead list owns the next release on this page; the 다음에 확인할 것
 // card below keeps the two price checks.
-import { buildMarketStory, buildMarketOpening, fallStandings } from '../../domain/market/story/market-story.js';
+import { buildMarketStory, buildMarketOpening, fallStandings, koreaPlaceSaid } from '../../domain/market/story/market-story.js';
 import { LONGRUN_DEFINITION } from '../../domain/market/indices/long-run.js';
 import { fallBars } from './fall-bars.js';
 import { RULES } from '../../domain/rules/thresholds.js';
@@ -16,34 +16,43 @@ import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { el } from './dom.js';
 import { reboundTrackBlock } from './rebound-track.js';
 import { REBOUND_TRACK_WORDS } from '../../domain/market/story/rebound-track.js';
-import { askRow } from './ask-row.js';
 import { foldSummary, keepOpenFolds, markFold } from './indicator-face.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
-import { afterHoursRegularMoves, interpretationStore, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
-import { marketStoryInput } from '../../data/selectors/schedule-inputs.js';
+import { afterHoursRegularMoves, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
+import { marketStoryInput, macroReleasesLoaded } from '../../data/selectors/schedule-inputs.js';
+import { liveFactOf } from '../../domain/market/story/rebound-quality.js';
+import { kstMinute } from '../../domain/content/kst-stamp.js';
+import { outcomeLine } from '../../domain/briefing/watched-outcome.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { KOREA_BIG_MOVE_PCT } from '../../domain/market/korea/korea-session-link.js';
-import { causeBoard, CAUSE_EVENT_KINDS } from '../../domain/market/day/day-cause.js';
-import { oneSessionDay } from '../../domain/market/day/one-session.js';
-import { causeBoardBlock } from './cause-board.js';
-
-function ensure(root, artifact, rerender) {
-  refreshSharedArtifact(root, artifact).then(({ changed } = {}) => { if (changed) rerender(); }).catch(() => {});
+// Asks for an artifact and returns the copy in hand. Its arrival is announced (input-landed.js) and the screens repaint
+// through their input registration (route-inputs.js OPENING_INPUTS) with the interpretation of that moment — the old
+// per-call repaint closures re-ran a paint with the interpretation they were made with, so a late history.json could
+// leave the opening on an older read.
+function ensure(root, artifact) {
+  refreshSharedArtifact(root, artifact).catch(() => {});
   return root?.[artifact.key] || null;
 }
 
-function bars(doc, story) {
+function bars(doc, story, day = null) {
   const wrap = el(doc, 'div', null, 'mk-story__bars');
   wrap.append(el(doc, 'div', `등락(%), ${shortDate(story.start)} 종가 → ${shortDate(story.asOf)} 종가`, 'briefing-move-head'));
   const max = signedScale(story.bars.map((row) => row.pct), 5);
   for (const row of story.bars) {
     const line = el(doc, 'div', null, 'briefing-move-row');
     line.dataset.group = row.group;
+    // A 24-hour asset kept trading after the close: the ledger's live move since that close rides on its row with its time.
+    const live = liveFactOf(day, row.id, row.asOf || story.asOf);
     line.append(el(doc, 'span', row.label, 'briefing-move-label'),
       signedTrack(doc, [signedFill(doc, row.pct, max, { className: row.group === 'other' ? 'is-other' : '' })], 'briefing-move-track'),
-      el(doc, 'span', signedText(row.pct, 1, '%'), 'briefing-move-value'));
+      // A leg on its own market's sessions (the KRX ones end a day later) names its end date.
+      el(doc, 'span', `${signedText(row.pct, 1, '%')}${row.asOf && row.asOf !== story.asOf ? ` (${shortDate(row.asOf)})` : ''}`, 'briefing-move-value'));
+    if (live) {
+      line.dataset.live = 'true';
+      line.append(el(doc, 'span', `종가 뒤 지금 ${signedText(live.change, 1, '%')} (${kstMinute(live.observedAt)} 관측)`, 'briefing-move-live'));
+    }
     wrap.append(line);
   }
   return wrap;
@@ -52,13 +61,16 @@ function bars(doc, story) {
 function weekList(doc, root, story) {
   if (!story.week.length) return null;
   const box = el(doc, 'div', null, 'mk-story__week');
-  box.append(el(doc, 'h3', '다음 주 판단을 바꿀 일정', 'mk-story__sub'));
+  box.append(el(doc, 'h3', `${story.weekWord || '이번 주'} 판단을 바꿀 일정`, 'mk-story__sub'));
   const list = el(doc, 'ol', null, 'mk-watch__list');
   story.week.forEach((row, index) => {
     const item = el(doc, 'li', null, 'mk-watch__item');
     item.dataset.kind = row.kind;
     const text = el(doc, 'span', null, 'mk-watch__text');
-    text.append(el(doc, 'b', `${row.when} ${row.title}`), el(doc, 'span', row.why, 'mk-story__if'));
+    text.append(el(doc, 'b', `${row.when} ${row.title}`));
+    // A passed item: its result (or that it awaits one) first, then the question it carried (watched-outcome.js).
+    if (row.phase) { item.dataset.phase = row.phase; text.append(el(doc, 'span', outcomeLine(row), 'mk-story__result')); }
+    text.append(el(doc, 'span', row.why, 'mk-story__if'));
     if (row.caution) text.append(el(doc, 'span', row.caution, 'mk-story__if mk-story__caution'));
     item.append(el(doc, 'span', String(index + 1), 'mk-watch__num'), text);
     list.append(item);
@@ -79,22 +91,14 @@ function weekList(doc, root, story) {
   return box;
 }
 
-// Three questions that start from this card's own story (the shared _aioAskInPanel chips, as on the theme pages).
-function questionRow(doc, story) {
-  const fell = story.moves.ndx.pct < 0;
-  const events = story.week.filter((item) => item.kind !== 'daily').map((item) => item.names || item.title).slice(0, 4).join(', ');
-  const questions = [
-    [fell ? '하락 원인' : '상승 원인', `최근 ${story.sessions}거래일 대형 기술주가 왜 ${fell ? '빠졌는지' : '올랐는지'} 실적 발표와 뉴스를 근거로 설명해줘`],
-    ['AI 투자 흐름', '빅테크 설비투자 전망과 AI 투자 대비 수익 논쟁이 지금 어디까지 왔는지 정리해줘'],
-    events ? ['다음 주 시나리오', `다음 주 ${events}의 결과별로 시장이 어떻게 반응할 수 있는지 정리해줘`] : null
-  ].filter(Boolean);
-  return askRow(doc, questions, 'mk-story__ask');
-}
-
-function detailFold(doc, story) {
-  //  the rows behind the reading — the levels' reading itself is on the face (renderMarketStory).
+function detailFold(doc, root, story) {
+  // The rows behind the reading: the week's schedule (브리핑 owns it by date), where the indexes sit on the chart, the other
+  // assets and the earnings reactions.
   const fold = markFold(el(doc, 'details', null, 'mk-story__more'), 'raw-table');
-  fold.append(foldSummary(doc, 'raw-table', `${story.levels ? '차트 위치, ' : ''}금리·신용·유가·금·한국 확인과 실적 반응`));
+  fold.append(foldSummary(doc, 'raw-table', `일정, ${story.levels ? '차트 위치, ' : ''}금리·신용·유가·금·한국 확인과 실적 반응`));
+  const week = weekList(doc, root, story);
+  if (week) fold.append(week);
+  if (story.levels?.read) fold.append(el(doc, 'p', story.levels.read, 'mk-story__read'));
   if (story.levels) {
     fold.append(el(doc, 'h3', '차트 위 지수의 위치', 'mk-story__sub'));
     const list = el(doc, 'dl', null, 'mk-story__checks');
@@ -143,15 +147,17 @@ function detailFold(doc, story) {
 
 // The story with the artifacts it reads, and the key that changes when any of them does. 오늘's next-event line reads the
 // same story (home-ahead.js), so the two screens name the same week ahead.
-export function readMarketStory(root, interpretation, rerender) {
-  const briefs = ensure(root, EVENT_BRIEFS, rerender);
-  const calendar = ensure(root, EARNINGS_CALENDAR, rerender);
+export function readMarketStory(root, interpretation) {
+  const briefs = ensure(root, EVENT_BRIEFS);
+  const calendar = ensure(root, EARNINGS_CALENDAR);
   // The market-day stories' movers — a report one of them is about joins the week list whatever its weight.
-  const day = ensure(root, MARKET_DAY, rerender);
+  const day = ensure(root, MARKET_DAY);
   // One input assembly with the chat's `week` (schedule-inputs.js).
   const input = marketStoryInput(root, interpretation, { briefs, calendar, day });
   const { history, macroHistory, events } = input;
-  const key = [history.at?.(-1)?.date, briefs?.generatedAt, calendar?.generatedAt, macroHistory?.generatedAt || (macroHistory ? 'loaded' : ''), interpretation?.crossroads?.nextEvent?.id, events.map((e) => `${e.id}:${e.date}`).join(','), day?.generatedAt || ''].join('|');
+  const key = [history.at?.(-1)?.date, briefs?.generatedAt, calendar?.generatedAt, macroHistory?.generatedAt || (macroHistory ? 'loaded' : ''), interpretation?.crossroads?.nextEvent?.id, events.map((e) => `${e.id}:${e.date}`).join(','), day?.generatedAt || '',
+    // A watched item turns upcoming → awaiting → result with the clock and the after-hours prints (watched-outcome.js).
+    root?._aioAfterHours?.fetchedAt || '', macroReleasesLoaded() ? 'releases' : '', Math.floor(Date.now() / 600000)].join('|');
   // Built on demand: a render whose key has not changed keeps its card and skips the build.
   const build = () => buildMarketStory(input);
   return { key, build };
@@ -161,9 +167,8 @@ export function readMarketStory(root, interpretation, rerender) {
 // The domain (buildMarketOpening) owns every sentence; this paints its lines. The long-run tables (index-longrun.json,
 // weekly) join when published; without them the sentences fall back to the record history.json holds.
 let openingMemo = null;
-let awaitingRows = false;
-export function readMarketOpening(root, interpretation, rerender) {
-  const longrun = ensure(root, INDEX_LONGRUN, rerender);
+export function readMarketOpening(root, interpretation) {
+  const longrun = ensure(root, INDEX_LONGRUN);
   // A caller without the interpretation (기술적 분석's standings) reads the last one built, so the memo stays one opening.
   const shared = interpretation || latestMarketInterpretation(root);
   const regime = shared?.regime || null;
@@ -171,26 +176,24 @@ export function readMarketOpening(root, interpretation, rerender) {
   const history = shared?.inputs?.history || root?._aioHistory || [];
   const macroHistory = shared?.inputs?.macroHistory || root?._aioMacroHistory || null;
   // The session's ledger and after-close reports (market-day.json, event-briefs.json, data.json afterHours) join when loaded.
-  const day = ensure(root, MARKET_DAY, rerender);
-  const briefs = ensure(root, EVENT_BRIEFS, rerender);
+  const day = ensure(root, MARKET_DAY);
+  const briefs = ensure(root, EVENT_BRIEFS);
   const afterHours = root?._aioAfterHours || null;
   const regularMoves = afterHoursRegularMoves(root, afterHours);
+  // The session's 5-minute path, read where the page fetched the bars (home-index-strip.js; announced as an input).
+  const path = root?._aioSessionPath || null;
   // The earnings line reads the interpretation's index-earnings stage, which needs the consensus file (asked once, lazily).
-  if (!root?.[CONSENSUS_KEY]) requestConsensusEstimates(root, rerender);
+  if (!root?.[CONSENSUS_KEY]) requestConsensusEstimates(root);
   const earnings = shared?.indexEarnings || null;
-  // The screener rows arrive after the first paint: one repaint when they do, so the reporters' regular-session moves join.
-  const store = interpretationStore(root);
-  if (afterHours?.rows?.length && !Object.keys(regularMoves || {}).length && !awaitingRows && typeof store?.subscribe === 'function') {
-    awaitingRows = true;
-    const stop = store.subscribe(() => { if (Object.keys(afterHoursRegularMoves(root, afterHours) || {}).length) { stop(); awaitingRows = false; rerender(); } });
-  }
+  // The screener rows arrive after the first paint; their landing ('screenerRows') repaints the screens, so the reporters'
+  // regular-session moves join.
   // The KOSPI investor flows join the 한국 line only on a large KOSPI session, so they are asked for only then (below).
   const flows = krInvestorFlowView(root);
-  const key = [flows.state === 'ok' ? flows.markets.map((market) => market.date).join(',') : flows.state, Object.keys(regularMoves || {}).length, history.at?.(-1)?.date, history.length, macroHistory?.generatedAt || (macroHistory ? 'loaded' : ''), longrun?.generatedAt || '', day?.generatedAt || '', briefs?.generatedAt || '', afterHours?.fetchedAt || '', earnings?.available ? `${earnings.asOf}:${earnings.up}:${earnings.down}` : '',
+  const key = [flows.state === 'ok' ? flows.markets.map((market) => market.date).join(',') : flows.state, Object.keys(regularMoves || {}).length, history.at?.(-1)?.date, history.length, macroHistory?.generatedAt || (macroHistory ? 'loaded' : ''), longrun?.generatedAt || '', day?.generatedAt || '', briefs?.generatedAt || '', afterHours?.fetchedAt || '', path ? `${path.asOf}:${path.said.text.length}` : '', earnings?.available ? `${earnings.asOf}:${earnings.up}:${earnings.down}` : '',
     events.map((event) => `${event.id}:${event.date}`).join(',')].join('|');
-  if (openingMemo?.key !== key || openingMemo.history !== history || openingMemo.regime !== regime) openingMemo = { key, history, regime, opening: buildMarketOpening({ history, macroHistory, longrun, day, afterHours, briefs, regularMoves, regime, events, earnings, flows }) };
+  if (openingMemo?.key !== key || openingMemo.history !== history || openingMemo.regime !== regime) openingMemo = { key, history, regime, opening: buildMarketOpening({ history, macroHistory, longrun, day, afterHours, briefs, regularMoves, regime, events, earnings, flows, path, themes: Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [] }) };
   const kospi = openingMemo.opening?.rows?.kospi?.moves?.[1];
-  if (flows.state === 'loading' && Math.abs(kospi) >= KOREA_BIG_MOVE_PCT) requestKrInvestorFlows(root, rerender);
+  if (flows.state === 'loading' && Math.abs(kospi) >= KOREA_BIG_MOVE_PCT) requestKrInvestorFlows(root);
   return openingMemo.opening;
 }
 
@@ -209,7 +212,7 @@ const linesOf = (doc, opening, ids, options) => ids.map((id) => opening.lines.fi
 const trackHead = (track) => `${track.head.text} ${track.word}`;
 
 /** Where the fall stands, the same on both faces: the lede, the bars, the diagnosis with its state word as a small tag. */
-const fallBlock = (doc, opening) => [...linesOf(doc, opening, ['lede']), fallBars(doc, opening.bars, ['종가 고점 대비 하락', otherCloseLabel(opening.asOf, '기준')].filter(Boolean).join(', ')),
+const fallBlock = (doc, opening, history = null) => [...linesOf(doc, opening, ['lede']), fallBars(doc, opening.bars, ['종가 고점 대비 하락', otherCloseLabel(opening.asOf, '기준', undefined, history)].filter(Boolean).join(', ')),
   ...linesOf(doc, opening, ['diagnosis'], { tag: true })];
 
 /**
@@ -240,64 +243,38 @@ export function crossBlock(doc, lines) {
   return [box];
 }
 
-/**
- * 오늘's face into `host` (HOME_LINES, in order): the session sentence, why it moved (the cause `board`, or without one the
- * catalysts line), then where the fall stands. Returns whether it painted.
- */
-export function paintHomeFace(doc, host, opening, board = null) {
-  if (!host || !opening?.available || !opening.lines?.length) return false;
-  host.replaceChildren(...linesOf(doc, opening, ['session']), ...(board ? [board] : linesOf(doc, opening, ['catalysts'])), ...fallBlock(doc, opening));
-  host.dataset.asOf = opening.asOf;
-  host.hidden = false;
-  return true;
-}
+// 오늘's face is home-face.js's (DESIGN 2026-12-02 §4): it reads readMarketOpening and readMarketStory above.
 
-/** 오늘's 이어서 보기 rows (the shell's .next-rows): each owning screen's state in its own already-computed words. */
-function paintHomeNext(doc, opening) {
-  const live = opening?.available ? opening : null;
-  const signal = doc.getElementById('home-next-signal-state');
-  if (signal) signal.textContent = live?.track?.rows?.length ? trackHead(live.track) : '';
-  const top = live?.session?.gathered?.top?.text || '';
-  const themes = doc.getElementById('home-next-themes');
-  if (themes) { themes.hidden = !top; doc.getElementById('home-next-themes-state').textContent = top; }
-}
-
-/** 오늘: the face leads the hero. Until the closes load, the shell's #home-hero-first shows the produced record's lines;
- * a painted #home-hero-desc hides it (v2-today.css). */
-export function renderHomeOpening({ documentRef: doc, root, interpretation, regime }) {
-  const host = doc?.getElementById('home-hero-desc');
-  if (!host || !regime?.available) return;
-  const opening = readMarketOpening(root, interpretation, () => renderHomeOpening({ documentRef: doc, root, interpretation, regime }));
-  const sessionDay = oneSessionDay(root?.[MARKET_DAY.key] || null, root?._aioHistory);
-  const board = opening?.available ? causeBoardBlock(doc, causeBoard(sessionDay, opening.asOf, { kinds: CAUSE_EVENT_KINDS })) : null;
-  if (!paintHomeFace(doc, host, opening, board)) host.textContent = regime.heroLine || '';
-  paintHomeNext(doc, opening);
+/** A row to another screen or view (the shell's .next-row): its name and what it holds there. */
+function nextRow(doc, name, state, open) {
+  const row = el(doc, 'button', null, 'next-row');
+  row.type = 'button';
+  if (typeof open === 'string') { row.dataset.action = 'showPage'; row.dataset.arg = open; } else row.addEventListener?.('click', open);
+  row.append(el(doc, 'b', name, 'next-row__name'), el(doc, 'span', state, 'next-row__state'));
+  return row;
 }
 
 /**
- * 시장 상태's face under the verdict and its six-axis reasons (market-regime.js): what would change it — the rebound
- * tracker, whether the other markets confirm the rebound, where it split, the rebound's paragraph — then where the fall
- * stands (with the record line and the earnings outlook), and last the session under 직전 세션: its sentence and one row to
- * 브리핑, which paints the session's own lines (지수 안에서, the after-close reports) and why it moved.
- * A fold the reader opened (the stage ladder's raw table) stays open across the repaint a late artifact brings.
+ * 시장 상태 › 지금's rebound block (DESIGN 2026-12-02 §4): the tracker — 반등 시도 n일째, the six-stage bar, which groups led
+ * the rebound (one rotation sentence; the groups × windows table is 테마와 섹터's), the fail line and the 20/50/200-day
+ * ladder — with the other markets' confirmation, where the rebound split, the record and earnings lines in its raw fold.
+ * Where the fall stands and the last session are 오늘's, one row away; the rebound's stance is the 시나리오 guide's.
+ * Without a rebound the block is where the fall stands. A fold the reader opened stays open across a repaint.
  */
 export function paintSignalFace(doc, host, opening, history = null) {
   if (!host || !opening?.available || !opening.lines?.length) return false;
   const reopen = keepOpenFolds(host);
-  // The ladder (and its fold) arrives after this paint, so the reopening runs again once it is in.
-  // Each of the three blocks opens with a section heading (h2), so the screen's index follows the reader through them:
-  // the tracker's own head (반등 추적), 하락 위치 and 직전 세션.
-  const tracker = reboundTrackBlock(doc, opening.track, { history, asOf: opening.asOf, onFill: () => reopen(), heading: 'h2' });
+  const rotation = linesOf(doc, opening, ['rotation-rebound']);
+  const raw = [...crossBlock(doc, opening.lines), ...linesOf(doc, opening, ['spread', 'records', 'earnings'])];
+  const tracker = reboundTrackBlock(doc, opening.track, { history, asOf: opening.asOf, onFill: () => reopen(), lead: rotation, raw });
   const rebound = el(doc, 'div', null, 'mk-opening__rebound');
-  rebound.append(...(tracker ? [tracker] : []), ...crossBlock(doc, opening.lines), ...linesOf(doc, opening, ['spread', 'watch']));
-  const recap = el(doc, 'div', null, 'mk-opening__session');
-  const briefing = el(doc, 'button', null, 'next-row');
-  briefing.type = 'button';
-  briefing.dataset.action = 'showPage';
-  briefing.dataset.arg = 'briefing';
-  briefing.append(el(doc, 'b', '브리핑', 'next-row__name'), el(doc, 'span', shortDate(opening.asOf), 'next-row__state'));
-  recap.append(el(doc, 'h2', '직전 세션', 'sx-kicker'), ...linesOf(doc, opening, ['session']), briefing);
-  host.replaceChildren(...(rebound.children.length ? [rebound] : []), el(doc, 'h2', '하락 위치', 'sx-kicker'), ...fallBlock(doc, opening), ...linesOf(doc, opening, ['records', 'earnings']), recap);
+  if (tracker) rebound.append(tracker);
+  else rebound.append(el(doc, 'h2', '하락 위치', 'rebound-track__head'), ...fallBlock(doc, opening, history), ...rotation, ...raw);
+  const rows = el(doc, 'div', null, 'next-rows mk-opening__next');
+  rows.append(...(rotation.length ? [nextRow(doc, '테마와 섹터', '묶음별 자금 쏠림', 'themes')] : []),
+    nextRow(doc, '오늘', tracker ? '하락 위치와 직전 세션' : '직전 세션', 'home'),
+    ...(tracker ? [nextRow(doc, '시나리오와 전망', '조건별 대응', () => globalThis._aioShowPageView?.('page-signal', 'story', { byReader: true }))] : []));
+  host.replaceChildren(rebound, rows);
   reopen();
   host.dataset.asOf = opening.asOf;
   host.hidden = false;
@@ -305,13 +282,13 @@ export function paintSignalFace(doc, host, opening, history = null) {
 }
 
 function openingFolds(doc, opening) {
-  const raw = markFold(el(doc, 'details', null, 'mk-opening__more'), 'raw-table');
+  const raw = markFold(el(doc, 'details', null, 'ind-fold ind-fold--raw-table mk-opening__more'), 'raw-table');
   raw.append(foldSummary(doc, 'raw-table', '지수별 하루·2거래일·5거래일 등락과 고점 대비'));
   const list = el(doc, 'ul', null, 'mk-opening__table');
   for (const row of opening.table) list.append(el(doc, 'li', row.said.text));
   raw.append(list);
   const S = RULES.story, C = RULES.credit, G = RULES.growth, D = RULES.dollar, P = RULES.policy, X = RULES.crossMarket;
-  const method = markFold(el(doc, 'details', null, 'mk-opening__method'), 'method');
+  const method = markFold(el(doc, 'details', null, 'ind-fold ind-fold--method mk-opening__method'), 'method');
   method.append(foldSummary(doc, 'method', '단계·진단·반등·다른 시장을 정하는 규칙'),
     el(doc, 'p', `단계: 종가 고점 대비 -${S.correctionPct}% 이하 조정, -${S.bearPct}% 이하 약세장, -${S.bearPct}%까지 ${S.bearEdgePp}%p 안이면 약세장 문턱, -${S.correctionPct}%보다 얕으면 조정 전. 첫 문장의 '시장 전체'는 S&P 500의 단계입니다. 막대는 같은 눈금이고 점선이 -${S.correctionPct}%와 -${S.bearPct}%입니다. 반도체는 필라델피아 반도체 지수(SOX), 고점은 ${opening.longrun ? '장기 기록의 종가 고점' : '이 화면 기록(2025-09-30 이후)의 종가 고점'}입니다.`, 'mk-story__read'),
     el(doc, 'p', `진단: 하이일드 스프레드 ${C.stressAtBp}bp 이상이면 금융 불안형. 실업률 3개월 평균이 1년 저점보다 ${G.sahmRecessionAt}%p 이상 높거나 실업수당 청구가 1년 저점보다 ${G.claimsRiseAbovePct}% 이상 많고, 나스닥 100과 동일가중의 고점 대비 낙폭 차이가 ${S.unwindGapPp}%p 미만이거나 50일선 위 종목이 ${S.broadBelowPct}% 미만이면 침체형. 나스닥 100이 동일가중보다 ${S.unwindGapPp}%p 이상 더 내렸으면 쏠림 되돌림, 그 밖에는 판단 보류. 신용 스프레드(하이일드)가 5거래일 +${C.widen5dBp}bp 이상 벌어지면 '빠르게 확대 중'을 덧붙입니다. 나스닥 100이나 동일가중이 고점 뒤 -${S.correctionPct}%에 닿은 적이 없으면 진단하지 않습니다.`, 'mk-story__read'),
@@ -322,6 +299,35 @@ function openingFolds(doc, opening) {
 }
 
 /**
+ * 시장 상태 › 지금's head sentence (DESIGN §4: 판정과 바뀐 점): what the last session did in words — the session read's shape
+ * (session-read.js, figures stay on the index cards) — and whether the rebound stage moved that session (rally-stages.js,
+ * the same ladder the rebound block draws, read through the session and the one before). Under the verdict word, above
+ * the 5-session comparison. Hidden without a session.
+ */
+let headStages = null;
+function paintHeadRead(doc, opening, history) {
+  const prev = doc.getElementById('regime-previous');
+  if (!prev) return;
+  let node = doc.getElementById('regime-head-read');
+  if (!node) { node = el(doc, 'p', null, 'mk-hero__read'); node.id = 'regime-head-read'; node.hidden = true; prev.before(node); }
+  const asOf = opening?.available ? opening.asOf : null;
+  const shape = asOf ? opening.session?.shape?.text || '' : '';
+  if (!asOf || !Array.isArray(history)) { node.hidden = true; return; }
+  const before = history.filter((row) => row?.date < asOf && Number.isFinite(row.spx) && row.seriesMode === 'completed-market-cut').at(-1)?.date || null;
+  (headStages ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, RALLY_STAGE_NAMES }) => {
+    const now = rallyStages(history, { through: asOf });
+    const then = before ? rallyStages(history, { through: before }) : null;
+    const stageOf = (ladder) => (ladder?.at ? { k: ladder.stages.findIndex((row) => row.id === ladder.at) + 1, n: ladder.stages.length, name: RALLY_STAGE_NAMES[ladder.at] } : null);
+    const a = stageOf(now), b = stageOf(then);
+    const stage = !a ? '' : !b ? `반등 단계는 ${a.name}(${a.k}/${a.n})입니다.`
+      : a.k === b.k ? `반등 단계는 ${a.name}(${a.k}/${a.n}) 그대로입니다.` : `반등 단계는 ${b.name}에서 ${a.name}(${a.k}/${a.n})로 ${a.k > b.k ? '올라섰습니다' : '내려왔습니다'}.`;
+    const text = [shape ? `${shortDate(asOf)} ${shape}` : `${shortDate(asOf)} 종가 기준.`, stage].filter(Boolean).join(' ');
+    node.textContent = text;
+    node.hidden = !shape && !stage;
+  }).catch(() => { headStages = null; });
+}
+
+/**
  * 시장 상태 (지금 view): the face around the verdict (paintSignalFace), its table and rules folded after it; 한국 gets the
  * KOSPI line. `onWatch` hands the rebound to market-regime.js, whose 다음에 확인할 가격 조건 list leads with its rows (with
  * their distances) and whose guide takes its stance.
@@ -329,7 +335,7 @@ function openingFolds(doc, opening) {
 export function renderSignalOpening({ documentRef: doc, root, interpretation, onWatch = null }) {
   const host = doc?.getElementById('regime-opening');
   if (!host) return;
-  const opening = readMarketOpening(root, interpretation, () => renderSignalOpening({ documentRef: doc, root, interpretation, onWatch }));
+  const opening = readMarketOpening(root, interpretation);
   onWatch?.(opening?.available ? opening.rebound || null : null);
   const painted = paintSignalFace(doc, host, opening, interpretation?.inputs?.history || root?._aioHistory || null);
   if (painted) {
@@ -337,13 +343,28 @@ export function renderSignalOpening({ documentRef: doc, root, interpretation, on
     host.parentElement.querySelectorAll(':scope > .mk-opening__more, :scope > .mk-opening__method').forEach((fold) => fold.remove());
     const folds = openingFolds(doc, opening);
     folds.forEach((fold, i) => { if (wasOpen[i]) fold.open = true; });
-    host.after(...folds);
+    // One raw fold per block: the index table joins the rebound ladder's raw fold when the block has one.
+    const trackRaw = host.querySelector('details[data-fold-kind="raw-table"]');
+    if (trackRaw) {
+      const [raw, ...rest] = folds;
+      trackRaw.append(el(doc, 'h4', raw.querySelector('.ind-fold__what')?.textContent || '', 'mk-story__sub'), ...[...raw.children].filter((node) => node.tagName !== 'SUMMARY'));
+      host.after(...rest);
+    } else host.after(...folds);
   }
+  paintHeadRead(doc, opening, interpretation?.inputs?.history || root?._aioHistory || null);
   const board = doc.getElementById('regime-board-kr');
   if (board && opening?.korea?.text) {
+    // Under the run head (#regime-kr-summary): one sentence placing the close in the drawdown; the full read with the
+    // day, the record comparison and the SOX leg is the block's raw fold.
     let line = doc.getElementById('regime-opening-kr');
     if (!line) { line = el(doc, 'p', null, 'opening-line mk-opening-kr'); line.id = 'regime-opening-kr'; board.before(line); }
-    line.replaceChildren(el(doc, 'b', '한국', 'opening-line__label'), doc.createTextNode(` ${opening.korea.text}`));
+    line.textContent = koreaPlaceSaid(opening).text || '';
+    line.hidden = !line.textContent;
+    let raw = doc.getElementById('regime-kr-raw');
+    if (!raw) { raw = markFold(el(doc, 'details', null, 'ind-fold ind-fold--raw-table'), 'raw-table'); raw.id = 'regime-kr-raw'; board.after(raw); }
+    const open = raw.open;
+    raw.replaceChildren(foldSummary(doc, 'raw-table', '코스피 위치와 기록 비교'), el(doc, 'p', opening.korea.text, 'mk-story__read'));
+    raw.open = open;
   }
 }
 
@@ -353,7 +374,7 @@ export function renderSignalOpening({ documentRef: doc, root, interpretation, on
  */
 export function renderReboundLink({ documentRef: doc, root, host }) {
   if (!host) return;
-  const opening = readMarketOpening(root, null, () => renderReboundLink({ documentRef: doc, root, host }));
+  const opening = readMarketOpening(root, null);
   const track = opening?.available && opening.track?.rows?.length ? opening.track : null;
   host.hidden = !track;
   if (!track) { host.replaceChildren(); return; }
@@ -374,12 +395,13 @@ export function renderReboundLink({ documentRef: doc, root, host }) {
  */
 export function renderIndexStandings({ documentRef: doc, root, host }) {
   if (!host) return;
-  const opening = readMarketOpening(root, null, () => renderIndexStandings({ documentRef: doc, root, host }));
+  const opening = readMarketOpening(root, null);
   const standings = fallStandings(opening);
   host.hidden = !standings.length;
   if (!standings.length) { host.replaceChildren(); return; }
   const [lead, ...rest] = standings;
-  const strip = (row) => fallBars(doc, row.bars, `${row.label} 고점 대비 하락과 고점→저점 거래일, ${shortDate(row.asOf)} 종가 기준`);
+  // The close the strip stands on, with a newer close still arriving named (page-close.js otherCloseLabel).
+  const strip = (row) => fallBars(doc, row.bars, [`${row.label} 고점 대비 하락과 고점→저점 거래일`, otherCloseLabel(row.asOf, '종가 기준', undefined, root?._aioHistory)].filter(Boolean).join(', '));
   const wasOpen = host.querySelector('.charts-standings__more')?.open;
   const fold = markFold(el(doc, 'details', null, 'charts-standings__more'), 'raw-table');
   fold.append(foldSummary(doc, 'raw-table', '지수별 과거 하락 구간'), ...rest.map(strip));
@@ -404,7 +426,7 @@ export function renderMarketStory({ documentRef: doc, root, interpretation }) {
     section.hidden = true;
     depth.after(section);
   }
-  const { key, build } = readMarketStory(root, interpretation, () => renderMarketStory({ documentRef: doc, root, interpretation }));
+  const { key, build } = readMarketStory(root, interpretation);
   if (section.dataset.signature === key && section.childElementCount) return section;
   const story = build();
   section.hidden = !story.available;
@@ -412,13 +434,15 @@ export function renderMarketStory({ documentRef: doc, root, interpretation }) {
   const wasOpen = section.querySelector('.mk-story__more')?.open;
   const grid = el(doc, 'div', null, 'mk-story__grid');
   const reading = el(doc, 'div', null, 'mk-story__reading');
-  reading.append(frameReading(doc, story.lead));
-  if (story.levels?.read) reading.append(el(doc, 'p', story.levels.read, 'mk-story__read'));
-  grid.append(bars(doc, story), reading);
-  const fold = detailFold(doc, story);
+  // One sentence on the face (the bars carry the moves); the rest of the reading opens the raw fold.
+  const [first, ...more] = String(story.lead || '').split(/(?<=다\.)\s+/);
+  reading.append(frameReading(doc, first));
+  grid.append(bars(doc, story, root?.[MARKET_DAY.key] || null), reading);
+  const fold = detailFold(doc, root, story);
+  if (more.length) fold.querySelector('summary')?.after(el(doc, 'p', more.join(' '), 'mk-story__read'));
   if (wasOpen) fold.open = true;
   section.replaceChildren(frameHead(doc, { title: '무슨 일이 있었나', titleId: 'regime-story-title', asOf: `최근 ${story.sessions}거래일`, asOfDetail: `${story.start} 종가부터 ${story.asOf} 종가까지, 미국 정규장 기준` }),
-    grid, weekList(doc, root, story) || '', questionRow(doc, story), fold);
+    grid, fold);
   markFrame(section, 'signal.story');
   section.dataset.signature = key;
   return section;

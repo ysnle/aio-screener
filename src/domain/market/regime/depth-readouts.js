@@ -7,7 +7,8 @@ import { sessionCloses } from '../indices/index-levels.js';
 import { buildCloseSeries, closeBasis, recordPercentile, recordSide, sessionChanges } from '../../briefing/market-read.js';
 import { bp } from '../session/session-stats.js';
 import { fromCloseYearHigh } from '../session/year-high.js';
-import { commonDateSplit, hyDelta20Bp } from '../credit/credit-read.js';
+import { commonDateSplit, hyDelta20Bp, hyWindowName } from '../credit/credit-read.js';
+import { lagWindow } from '../session/lag-span.js';
 import { volatilityState } from '../sentiment/volatility-state.js';
 import { shortDate as md } from '../../content/date-labels.js';
 
@@ -63,7 +64,8 @@ export function creditEquityDivergence(history, macroHistory) {
   const fromHigh = fall.pct;
   const hy20 = hyDelta20Bp(macroHistory, last.date)?.value ?? null;
   if (hy20 === null) return null;
-  return { asOf: last.date, fromHigh, hy20, diverging: fromHigh > -RULES.technical.nearHighPct && hy20 >= RULES.credit.widen20dBp };
+  const window20 = lagWindow(macroHistory, 'hyOas', { sessions: 20, through: last.date });
+  return { asOf: last.date, fromHigh, hy20, window20, diverging: fromHigh > -RULES.technical.nearHighPct && hy20 >= RULES.credit.widen20dBp };
 }
 
 /** Pearson correlation of daily S&P 500 and TLT returns on their common sessions. */
@@ -185,7 +187,7 @@ export function depthReadout({ history = [], macroHistory = null, breadthScope =
   const credit = creditEquityDivergence(history, macroHistory);
   if (credit) {
     dates.push(credit.asOf);
-    const numbers = `S&P 500 1년 고점 대비 ${signedText(credit.fromHigh, 1, '%')}, 하이일드 20거래일 ${signedText(credit.hy20, 0, 'bp')}`;
+    const numbers = `S&P 500 1년 고점 대비 ${signedText(credit.fromHigh, 1, '%')}, 하이일드 ${hyWindowName(credit, 20)} ${signedText(credit.hy20, 0, 'bp')}`;
     parts.push(`신용·주가 엇갈림${credit.diverging ? '' : ' 없음'} — ${numbers}.`);
   }
   const corr = stockBondCorrelation(history);

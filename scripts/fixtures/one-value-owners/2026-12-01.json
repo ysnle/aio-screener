@@ -1,0 +1,3907 @@
+{
+ "note": "Excerpts of the 2026-12-01 session's public-data for scripts/unit-cases/one-value-owners.mjs: history.json (last 30 rows to 12/1, fields sox,soxx,smh,tnx,ndx,rsp,spx), event-briefs.json (MRVL, OKTA), data.json afterHours (MRVL, OKTA), market-day.json price facts, macro-calendar.json us-fed-rate, all from commit 50db9ffb7; badBriefs from 067743c58 (the event-briefs run that measured the after-close reaction against the 11/30 close).",
+ "commits": {
+  "good": "50db9ffb7",
+  "bad": "067743c58"
+ },
+ "history": [
+  {
+   "date": "2026-11-02",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-02T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-02T23:52:52.055Z:2d937032",
+   "sox": 10328.33,
+   "soxx": 151.22,
+   "smh": 508.31,
+   "tnx": 4.89,
+   "ndx": 27989.82,
+   "rsp": 219.98,
+   "spx": 7541.4,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-02T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "observedAt": "2026-11-02T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-02T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "checkedAt": "2026-11-02T23:52:52.795Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-02T19:59:51.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "checkedAt": "2026-11-02T23:52:52.282Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-02T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-02T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "checkedAt": "2026-11-02T23:52:52.768Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-02T21:50:59.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-02",
+     "checkedAt": "2026-11-02T23:52:52.233Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-02T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-03T12:55:11.996Z:16602032",
+   "sox": 10600.4,
+   "soxx": 155,
+   "smh": 518.52,
+   "tnx": 4.95,
+   "ndx": 28180.26,
+   "rsp": 219.26,
+   "spx": 7568.92,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-03T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "observedAt": "2026-11-03T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "observedAt": "2026-11-03T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T23:21:45.565Z"
+    },
+    "tnx": {
+     "observedAt": "2026-11-03T13:20:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.132Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-03T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "observedAt": "2026-11-03T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T23:21:45.601Z"
+    },
+    "spx": {
+     "observedAt": "2026-11-03T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-03",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:21.981Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-04T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-04T23:51:08.981Z:88db2b18",
+   "sox": 10268.65,
+   "soxx": 150.14,
+   "smh": 504.27,
+   "tnx": 4.89,
+   "ndx": 28437.17,
+   "rsp": 223.33,
+   "spx": 7688.62,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-04T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "observedAt": "2026-11-04T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-04T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "checkedAt": "2026-11-04T23:51:09.660Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-04T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "checkedAt": "2026-11-04T23:51:09.279Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-04T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-04T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "checkedAt": "2026-11-04T23:51:09.645Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-04T21:51:11.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-04",
+     "checkedAt": "2026-11-04T23:51:09.182Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-05",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-05T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-05T23:51:02.318Z:ed94500c",
+   "sox": 9011.14,
+   "soxx": 131.9,
+   "smh": 447.73,
+   "tnx": 4.84,
+   "ndx": 26629.81,
+   "rsp": 216.87,
+   "spx": 7353.73,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-05T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "observedAt": "2026-11-05T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-05T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "checkedAt": "2026-11-05T23:51:03.269Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-05T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "checkedAt": "2026-11-05T23:51:02.704Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-05T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-05T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "checkedAt": "2026-11-05T23:51:03.259Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-05T21:34:08.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-05",
+     "checkedAt": "2026-11-05T23:51:02.727Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-05T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-06T22:51:34.736Z:fea2d082",
+   "sox": 9390.25,
+   "soxx": 136.53,
+   "smh": 463.96,
+   "tnx": 4.86,
+   "ndx": 26989.99,
+   "rsp": 216.05,
+   "spx": 7376.86,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-06T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "checkedAt": "2026-11-06T22:51:35.574Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-06T19:59:56.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "checkedAt": "2026-11-06T22:51:35.072Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T23:21:45.601Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-06T21:37:09.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "checkedAt": "2026-11-06T22:51:34.914Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-07T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-07T23:24:44.677Z:a6ad2b58",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 9390.25,
+   "soxx": 136.53,
+   "smh": 463.96,
+   "tnx": 4.86,
+   "ndx": 26989.99,
+   "rsp": 216.05,
+   "spx": 7376.86,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 9390.25,
+      "observedAt": "2026-11-06T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 136.53,
+      "observedAt": "2026-11-06T21:00:01.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "checkedAt": "2026-11-07T23:24:45.432Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T19:59:56.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "checkedAt": "2026-11-07T23:24:45.013Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 26989.99,
+      "observedAt": "2026-11-06T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 216.05,
+      "observedAt": "2026-11-06T21:00:00.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T23:21:45.601Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T21:37:09.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "checkedAt": "2026-11-07T23:24:44.892Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-08T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-08T23:21:07.282Z:786a781b",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 9390.25,
+   "soxx": 136.53,
+   "smh": 463.96,
+   "tnx": 4.86,
+   "ndx": 26989.99,
+   "rsp": 216.05,
+   "spx": 7376.86,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 9390.25,
+      "observedAt": "2026-11-06T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 136.53,
+      "observedAt": "2026-11-06T21:00:01.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T21:21:22.469Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "checkedAt": "2026-11-08T23:21:07.956Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T19:59:56.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "checkedAt": "2026-11-08T23:21:07.549Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 26989.99,
+      "observedAt": "2026-11-06T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "heldRead": {
+      "value": 216.05,
+      "observedAt": "2026-11-06T21:00:00.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-20T23:21:45.601Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-06T21:37:09.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-06",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-06",
+     "checkedAt": "2026-11-08T23:21:07.432Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-09T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-09T23:21:05.635Z:7bafe783",
+   "sox": 10033.93,
+   "soxx": 146.76,
+   "smh": 487.41,
+   "tnx": 4.86,
+   "ndx": 27907.63,
+   "rsp": 220.95,
+   "spx": 7549.94,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-09T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-09T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "checkedAt": "2026-11-09T23:21:06.402Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-09T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "checkedAt": "2026-11-09T23:21:06.383Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-09T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "checkedAt": "2026-11-09T23:21:05.936Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-09T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-09T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "checkedAt": "2026-11-09T23:21:06.352Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-09T22:12:50.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-09",
+     "checkedAt": "2026-11-09T23:21:05.862Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-10",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-10T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-10T23:51:05.624Z:dfa4e300",
+   "sox": 9998.33,
+   "soxx": 146.59,
+   "smh": 483.63,
+   "tnx": 4.98,
+   "ndx": 27740.79,
+   "rsp": 220.88,
+   "spx": 7520.93,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-10T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-10T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "checkedAt": "2026-11-10T23:51:06.260Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-10T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "checkedAt": "2026-11-10T23:51:06.224Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-10T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "checkedAt": "2026-11-10T23:51:05.817Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-10T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-10T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "checkedAt": "2026-11-10T23:51:06.214Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-10T22:00:31.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-10",
+     "checkedAt": "2026-11-10T23:51:05.812Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-11",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-11T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-11T23:51:06.030Z:f53e326a",
+   "sox": 10564.11,
+   "soxx": 155.4,
+   "smh": 506.96,
+   "tnx": 5,
+   "ndx": 28374.25,
+   "rsp": 222.65,
+   "spx": 7619.38,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-11T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-11T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "checkedAt": "2026-11-11T23:51:07.787Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-11T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "checkedAt": "2026-11-11T23:51:06.835Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-11T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "checkedAt": "2026-11-11T23:51:06.314Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-11T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-11T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "checkedAt": "2026-11-11T23:51:06.826Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-11T21:42:03.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-11",
+     "checkedAt": "2026-11-11T23:51:06.240Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-12",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-12T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-12T23:51:39.732Z:bee262d3",
+   "sox": 10506.67,
+   "soxx": 154.99,
+   "smh": 501.73,
+   "tnx": 5.1,
+   "ndx": 28289.19,
+   "rsp": 220.72,
+   "spx": 7592.4,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-12T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-12T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "checkedAt": "2026-11-12T23:51:40.862Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-12T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "checkedAt": "2026-11-12T23:51:40.852Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-12T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "checkedAt": "2026-11-12T23:51:40.259Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-12T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-12T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "checkedAt": "2026-11-12T23:51:40.806Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-12T21:58:23.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-12",
+     "checkedAt": "2026-11-12T23:51:39.993Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-13T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-13T23:51:03.078Z:ab70a949",
+   "sox": 10146.32,
+   "soxx": 149.3,
+   "smh": 486.75,
+   "tnx": 5.15,
+   "ndx": 27943.74,
+   "rsp": 221.16,
+   "spx": 7561.67,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-13T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-13T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "checkedAt": "2026-11-13T23:51:03.858Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-13T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "checkedAt": "2026-11-13T23:51:03.770Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-13T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "checkedAt": "2026-11-13T23:51:03.382Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-13T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-13T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "checkedAt": "2026-11-13T23:51:03.763Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-13T21:43:19.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "checkedAt": "2026-11-13T23:51:03.280Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-14",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-14T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-14T23:21:00.446Z:162ede45",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 10146.32,
+   "soxx": 149.3,
+   "smh": 486.75,
+   "tnx": 5.15,
+   "ndx": 27943.74,
+   "rsp": 221.16,
+   "spx": 7561.67,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "heldRead": {
+      "value": 10146.32,
+      "observedAt": "2026-11-13T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-14T23:21:01.051Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-14T23:21:01.038Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-14T23:21:00.692Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "heldRead": {
+      "value": 27943.74,
+      "observedAt": "2026-11-13T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-14T23:21:01.032Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:43:19.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-14T23:21:00.629Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-15",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-14T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-15T16:21:02.280Z:5618da1e",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 10146.32,
+   "soxx": 149.3,
+   "smh": 486.75,
+   "tnx": 5.15,
+   "ndx": 27943.74,
+   "rsp": 221.16,
+   "spx": 7561.67,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "heldRead": {
+      "value": 10146.32,
+      "observedAt": "2026-11-13T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-15T16:21:03.181Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-15T16:21:03.122Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-15T16:21:02.728Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "heldRead": {
+      "value": 27943.74,
+      "observedAt": "2026-11-13T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-15T16:21:03.241Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-13T21:43:19.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-13",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-13",
+     "checkedAt": "2026-11-15T16:21:02.588Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-16",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-16T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-16T23:51:00.358Z:8dbd86ca",
+   "sox": 9610.65,
+   "soxx": 141.22,
+   "smh": 461.9,
+   "tnx": 5.12,
+   "ndx": 27197.15,
+   "rsp": 218.93,
+   "spx": 7416.59,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-16T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-16T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "checkedAt": "2026-11-16T23:51:00.979Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-16T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "checkedAt": "2026-11-16T23:51:00.963Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-16T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "checkedAt": "2026-11-16T23:51:00.605Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-16T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-16T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "checkedAt": "2026-11-16T23:51:00.962Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-16T22:22:10.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-16",
+     "checkedAt": "2026-11-16T23:51:00.522Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-17",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-17T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-17T23:51:14.890Z:c0b2391c",
+   "sox": 9642.88,
+   "soxx": 141.46,
+   "smh": 460.1,
+   "tnx": 5.1,
+   "ndx": 27001.78,
+   "rsp": 215.76,
+   "spx": 7340.53,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-17T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-17T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "checkedAt": "2026-11-17T23:51:16.079Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-17T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "checkedAt": "2026-11-17T23:51:16.046Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-17T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "checkedAt": "2026-11-17T23:51:15.523Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-17T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-17T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "checkedAt": "2026-11-17T23:51:16.019Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-17T21:42:12.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-17",
+     "checkedAt": "2026-11-17T23:51:15.335Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-18",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-18T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-18T23:51:01.456Z:6b6b7d34",
+   "sox": 9652.8,
+   "soxx": 141.85,
+   "smh": 459.54,
+   "tnx": 5.07,
+   "ndx": 27116.26,
+   "rsp": 215.43,
+   "spx": 7323.63,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-18T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-18T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "checkedAt": "2026-11-18T23:51:02.419Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-18T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "checkedAt": "2026-11-18T23:51:02.393Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-18T19:59:55.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "checkedAt": "2026-11-18T23:51:01.819Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-18T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-18T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "checkedAt": "2026-11-18T23:51:02.357Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-18T21:57:25.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-18",
+     "checkedAt": "2026-11-18T23:51:01.698Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-19T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-19T23:51:16.541Z:7c44d68b",
+   "sox": 9419.72,
+   "soxx": 137.95,
+   "smh": 447.48,
+   "tnx": 5.05,
+   "ndx": 26517.05,
+   "rsp": 211.63,
+   "spx": 7175.83,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-19T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-19T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "checkedAt": "2026-11-19T23:51:17.408Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-19T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "checkedAt": "2026-11-19T23:51:17.369Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-19T19:59:55.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "checkedAt": "2026-11-19T23:51:17.110Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-19T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-19T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "checkedAt": "2026-11-19T23:51:17.361Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-19T21:59:18.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-19",
+     "checkedAt": "2026-11-19T23:51:16.984Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-20T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-20T23:21:26.883Z:cb9bce6f",
+   "sox": 8408.59,
+   "soxx": 123.4,
+   "smh": 400.06,
+   "tnx": 4.91,
+   "ndx": 25028.98,
+   "rsp": 207.44,
+   "spx": 6910.39,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-20T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-20T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "checkedAt": "2026-11-20T23:21:27.557Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-20T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "checkedAt": "2026-11-20T23:21:27.556Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-20T19:59:55.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "checkedAt": "2026-11-20T23:21:27.194Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-20T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-20T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "checkedAt": "2026-11-20T23:21:27.591Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-20T21:35:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "checkedAt": "2026-11-20T23:21:27.197Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-21T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-21T23:21:00.784Z:f19ba0b1",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 8408.59,
+   "soxx": 123.4,
+   "smh": 400.06,
+   "tnx": 4.91,
+   "ndx": 25028.98,
+   "rsp": 207.44,
+   "spx": 6910.39,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "heldRead": {
+      "value": 8408.59,
+      "observedAt": "2026-11-20T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-21T23:21:01.373Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-21T23:21:01.379Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T19:59:55.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-21T23:21:01.074Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "heldRead": {
+      "value": 25028.98,
+      "observedAt": "2026-11-20T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-21T23:21:01.313Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:35:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-21T23:21:00.995Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-22T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-22T23:51:13.108Z:544f902b",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 8408.59,
+   "soxx": 123.4,
+   "smh": 400.06,
+   "tnx": 4.91,
+   "ndx": 25028.98,
+   "rsp": 207.44,
+   "spx": 6910.39,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "heldRead": {
+      "value": 8408.59,
+      "observedAt": "2026-11-20T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.219Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-22T23:51:13.998Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-22T23:51:13.976Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T19:59:55.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-22T23:51:13.501Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "heldRead": {
+      "value": 25028.98,
+      "observedAt": "2026-11-20T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-21T00:21:13.221Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-22T23:51:13.928Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-20T21:35:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-20",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-20",
+     "checkedAt": "2026-11-22T23:51:13.383Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-23T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-23T23:51:08.551Z:c71f97b6",
+   "sox": 9588.05,
+   "soxx": 140.22,
+   "smh": 460.18,
+   "tnx": 4.92,
+   "ndx": 26746.1,
+   "rsp": 212.82,
+   "spx": 7237.17,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-23T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-24T01:21:10.651Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-23T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "checkedAt": "2026-11-23T23:51:09.104Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-23T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "checkedAt": "2026-11-23T23:51:09.098Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-23T19:59:52.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "checkedAt": "2026-11-23T23:51:08.905Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-23T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-24T01:21:10.624Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-23T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "checkedAt": "2026-11-23T23:51:09.075Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-23T21:42:33.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-23",
+     "checkedAt": "2026-11-23T23:51:08.710Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-24",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-24T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-24T23:51:12.772Z:64beae87",
+   "sox": 8832.5,
+   "soxx": 128.62,
+   "smh": 426.75,
+   "tnx": 4.9,
+   "ndx": 26214.17,
+   "rsp": 213.96,
+   "spx": 7201.09,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-24T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-25T00:21:18.920Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-24T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "checkedAt": "2026-11-24T23:51:13.883Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-24T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "checkedAt": "2026-11-24T23:51:13.819Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-24T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "checkedAt": "2026-11-24T23:51:13.374Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-24T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-25T00:21:18.902Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-24T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "checkedAt": "2026-11-24T23:51:13.818Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-24T21:54:10.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-24",
+     "checkedAt": "2026-11-24T23:51:13.208Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-25",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-25T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-25T23:51:28.913Z:5e897381",
+   "sox": 8774.86,
+   "soxx": 127.98,
+   "smh": 422.46,
+   "tnx": 4.85,
+   "ndx": 26046.9,
+   "rsp": 215.74,
+   "spx": 7182.78,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-25T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-26T00:21:17.806Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-25T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "checkedAt": "2026-11-25T23:51:29.576Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-25T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "checkedAt": "2026-11-25T23:51:29.614Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-25T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "checkedAt": "2026-11-25T23:51:29.122Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-25T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-26T00:21:17.940Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-25T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "checkedAt": "2026-11-25T23:51:29.560Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-25T21:32:06.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "checkedAt": "2026-11-25T23:51:29.071Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-26",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-26T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-26T23:19:36.289Z:6d3a2ed5",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 8774.86,
+   "soxx": 127.98,
+   "smh": 422.46,
+   "tnx": 4.85,
+   "ndx": 26046.9,
+   "rsp": 215.74,
+   "spx": 7182.78,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "heldRead": {
+      "value": 8774.86,
+      "observedAt": "2026-11-25T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-26T00:21:17.806Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T21:00:01.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "checkedAt": "2026-11-26T23:19:37.052Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "checkedAt": "2026-11-26T23:19:37.038Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "checkedAt": "2026-11-26T23:19:36.646Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T14:30:00.000Z",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "heldRead": {
+      "value": 26046.9,
+      "observedAt": "2026-11-25T22:15:59.000Z",
+      "valueBasis": "latest-completed-close"
+     },
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-11-26T00:21:17.940Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "checkedAt": "2026-11-26T23:19:37.005Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-25T21:32:06.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-25",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-25",
+     "checkedAt": "2026-11-26T23:19:36.514Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-27T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-27T23:21:01.545Z:93286118",
+   "sox": 9186.71,
+   "soxx": 134.07,
+   "smh": 440.06,
+   "tnx": 4.94,
+   "ndx": 26726.39,
+   "rsp": 218.38,
+   "spx": 7297.49,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T19:15:59.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:03.457Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:02.643Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:02.657Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:01.933Z"
+    },
+    "ndx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T19:15:59.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:01.769Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:02.612Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-27T18:38:39.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "checkedAt": "2026-11-27T23:21:01.772Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-27T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-28T20:21:31.117Z:4e08a56a",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 9186.71,
+   "soxx": 134.07,
+   "smh": 440.06,
+   "tnx": 4.94,
+   "ndx": 26726.39,
+   "rsp": 218.38,
+   "spx": 7297.49,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T19:15:59.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:32.217Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:31.745Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:31.736Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:31.441Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T19:15:59.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:31.383Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:31.734Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:38:39.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-28T20:21:31.222Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-29T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-29T23:51:03.558Z:2c60a476",
+   "breadth20": null,
+   "breadth50": null,
+   "breadth200": null,
+   "advanceRatio": null,
+   "advanceDecline": null,
+   "breadth40": null,
+   "breadthUp4": null,
+   "breadthDown4": null,
+   "breadthNewHighs": null,
+   "breadthNewLows": null,
+   "breadthLow20": null,
+   "breadthLow63": null,
+   "distributionDays": null,
+   "rallyPhase": null,
+   "rallyDay": null,
+   "followThroughDay": null,
+   "breadth50Rising": null,
+   "sox": 9186.71,
+   "soxx": 134.07,
+   "smh": 440.06,
+   "tnx": 4.94,
+   "ndx": 26726.39,
+   "rsp": 218.38,
+   "spx": 7297.49,
+   "fieldMeta": {
+    "sox": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T19:15:59.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:04.866Z"
+    },
+    "soxx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:04.344Z"
+    },
+    "smh": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:04.319Z"
+    },
+    "tnx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T19:59:54.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:03.932Z"
+    },
+    "ndx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T19:15:59.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:03.909Z"
+    },
+    "rsp": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:04.302Z"
+    },
+    "spx": {
+     "allowedUse": "reference-only",
+     "observedAt": "2026-11-27T18:38:39.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "carried-forward",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-27",
+     "heldRelation": "latest-completed-close",
+     "heldReason": "session-already-recorded",
+     "carriedFrom": "2026-11-27",
+     "checkedAt": "2026-11-29T23:51:03.873Z"
+    }
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-11-30T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-11-30T23:51:03.340Z:e5b33b96",
+   "sox": 9438.71,
+   "soxx": 137.91,
+   "smh": 449.22,
+   "tnx": 4.92,
+   "ndx": 27065.43,
+   "rsp": 217.7,
+   "spx": 7344.73,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-11-30T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-12-01T00:21:19.914Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-30T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "checkedAt": "2026-11-30T23:51:03.827Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-30T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "checkedAt": "2026-11-30T23:51:03.820Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-30T19:59:53.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "checkedAt": "2026-11-30T23:51:03.559Z"
+    },
+    "ndx": {
+     "observedAt": "2026-11-30T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-12-01T00:21:19.900Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-30T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "checkedAt": "2026-11-30T23:51:03.818Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-11-30T21:41:30.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-11-30",
+     "checkedAt": "2026-11-30T23:51:03.529Z"
+    }
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "seriesMode": "completed-market-cut",
+   "cycleEnd": "2026-12-01T23:00:00.000Z",
+   "marketSnapshotRevision": "market-snapshot:2026-12-01T23:51:13.426Z:14ba45fe",
+   "sox": 9883.19,
+   "soxx": 144.86,
+   "smh": 467.13,
+   "tnx": 5.05,
+   "ndx": 27523.77,
+   "rsp": 218.59,
+   "spx": 7404.2,
+   "fieldMeta": {
+    "sox": {
+     "observedAt": "2026-12-01T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-12-02T00:21:17.376Z"
+    },
+    "soxx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-12-01T21:00:00.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "checkedAt": "2026-12-01T23:51:14.150Z"
+    },
+    "smh": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-12-01T21:00:01.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "checkedAt": "2026-12-01T23:51:14.134Z"
+    },
+    "tnx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-12-01T19:59:55.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "checkedAt": "2026-12-01T23:51:13.844Z"
+    },
+    "ndx": {
+     "observedAt": "2026-12-01T14:30:00.000Z",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "-": [
+      "marketSession"
+     ],
+     "checkedAt": "2026-12-02T00:21:17.368Z"
+    },
+    "rsp": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-12-01T21:00:00.000Z",
+     "observedMarketSession": "STALE_UNEXPECTED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "checkedAt": "2026-12-01T23:51:14.098Z"
+    },
+    "spx": {
+     "allowedUse": "completed-market-series",
+     "observedAt": "2026-12-01T21:50:35.000Z",
+     "observedMarketSession": "MARKET_CLOSED",
+     "valueBasis": "latest-completed-close",
+     "observationRelation": "latest-completed-close",
+     "observedAtSource": "provider-current",
+     "sessionDate": "2026-12-01",
+     "checkedAt": "2026-12-01T23:51:13.783Z"
+    }
+   }
+  }
+ ],
+ "briefs": [
+  {
+   "id": "earnings-MRVL-0001104659-26-133339",
+   "kind": "earnings",
+   "symbol": "MRVL",
+   "nameKo": "마벨",
+   "tier": 2,
+   "eventDate": "2026-12-01",
+   "publishedAt": "2026-12-01T21:06:11.000Z",
+   "source": {
+    "kind": "T1_OFFICIAL",
+    "title": "SEC 8-K EX-99.1",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/0001104659-26-133339-index.html",
+    "accession": "0001104659-26-133339",
+    "fetchedAt": "2026-12-01T21:25:54.277Z",
+    "sha256": "867fe6c15901ffcba3fda2ed42a74509e1b6407c9b775648ccaf591e5c3cbae1"
+   },
+   "ai": [
+    {
+     "purpose": "earnings-MRVL",
+     "at": "2026-12-01T21:25:54.277Z",
+     "inputTokens": 10389,
+     "outputTokens": 1860,
+     "searchCalls": 0,
+     "estimatedUsd": 0.00245
+    },
+    {
+     "purpose": "reasons-MRVL",
+     "at": "2026-12-01T22:25:54.523Z",
+     "inputTokens": 9080,
+     "outputTokens": 117,
+     "searchCalls": 1,
+     "estimatedUsd": 0.01231
+    },
+    {
+     "purpose": "reasons-MRVL",
+     "at": "2026-12-01T22:45:51.073Z",
+     "inputTokens": 15104,
+     "outputTokens": 226,
+     "searchCalls": 2,
+     "estimatedUsd": 0.0242
+    },
+    {
+     "purpose": "call-MRVL",
+     "at": "2026-12-01T23:26:02.358Z",
+     "inputTokens": 9127,
+     "outputTokens": 283,
+     "searchCalls": 2,
+     "estimatedUsd": 0.02341
+    }
+   ],
+   "status": "complete",
+   "basis": "primary-source",
+   "headline": "마벨(Marvell Technology) 회계연도 2027년 3분기 실적",
+   "figures": [
+    {
+     "label": "3분기 희석 EPS",
+     "value": "$0.75 GAAP; $1.11 non-GAAP",
+     "text": "비GAAP 희석 EPS는 전년 동기의 $0.76보다 높습니다.",
+     "metric": "eps_diluted",
+     "quote": "GAAP diluted net income per share $ 0.75 $ 0.33 $ 2.20 $ 1.14 $ 2.61 Non-GAAP diluted net income per share $ 1.11 $ 0.94 $ 0.76 $ 2.86 $ 2.05"
+    },
+    {
+     "label": "3분기 순이익",
+     "value": "$693.1 million GAAP; $1.025 billion non-GAAP",
+     "text": "전년 동기에는 사업 매각 이익이 반영돼 GAAP 순이익이 더 컸습니다.",
+     "metric": "net_income",
+     "quote": "GAAP net income for the third quarter of fiscal 2027 was $693.1 million, or $0.75 per diluted share. Non-GAAP net income for the third quarter of fiscal 2027 was $1.025 billion, or $1.11 per diluted share."
+    },
+    {
+     "label": "3분기 영업현금흐름",
+     "value": "$775.5 million",
+     "text": "회사 발표 기준으로 분기 최고 기록입니다.",
+     "metric": "operating_cash_flow",
+     "quote": "Cash flow from operations for the third quarter was $775.5 million, a record high."
+    }
+   ],
+   "details": [],
+   "detailTitle": "사업부문",
+   "guidance": [
+    {
+     "label": "회계연도 2027년 4분기 매출",
+     "value": "$3.900 billion +/- 5%",
+     "text": "회사는 4분기 매출 성장이 더 가속할 것으로 예상합니다.",
+     "quote": "Net revenue is expected to be $3.900 billion +/- 5%."
+    },
+    {
+     "label": "회계연도 2027년 4분기 매출총이익률",
+     "value": "55.3% to 56.3% GAAP; 59.0% to 60.0% non-GAAP",
+     "text": "비GAAP 기준은 조정 후 범위입니다.",
+     "quote": "GAAP gross margin is expected to be 55.3% to 56.3%. Non-GAAP gross margin is expected to be 59.0% to 60.0%."
+    },
+    {
+     "label": "회계연도 2027년 4분기 영업비용",
+     "value": "approximately $1.126 billion GAAP; approximately $760 million non-GAAP",
+     "text": "비GAAP 영업비용 전망에는 주식보상과 무형자산 상각 등 조정 항목이 포함됩니다.",
+     "quote": "GAAP operating expenses are expected to be approximately $1.126 billion. Non-GAAP operating expenses are expected to be approximately $760 million."
+    },
+    {
+     "label": "회계연도 2027년 4분기 희석 EPS",
+     "value": "$0.89 +/- $0.09 GAAP; $1.47 +/- $0.09 non-GAAP",
+     "text": "회사는 비GAAP EPS 산정에 희석 가중평균 주식수를 적용합니다.",
+     "quote": "GAAP diluted net income per share is expected to be $0.89 +/- $0.09 per share. Non-GAAP diluted net income per share is expected to be $1.47 +/- $0.09 per share."
+    }
+   ],
+   "watch": [
+    "회계연도 2027년 4분기 매출과 EPS 가이던스 달성 여부",
+    "데이터센터 매출 성장세와 AI 관련 수요",
+    "회계연도 2028년 매출 전망의 추가 변화",
+    "루멘텀(Lumentum) 인수 거래의 승인과 종결 일정"
+   ],
+   "dropped": [
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "3155.2",
+      "52"
+     ],
+     "text": "3분기 순매출 $3.155 billion; $3,155.2 million 전년 대비 52% 늘었고 분기 최고 기록입니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "20.4",
+      "37.5"
+     ],
+     "text": "3분기 영업이익 $643.9 million GAAP; $1,183.3 million non-GAAP 영업이익률은 GAAP 20.4%, 비GAAP 37.5%입니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "59.7"
+     ],
+     "text": "3분기 매출총이익률 52.8% GAAP; 58.4% non-GAAP 비GAAP 기준은 전년 동기의 59.7%보다 낮습니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "181.5m"
+     ],
+     "text": "3분기 설비투자 $181.5 million 유형자산 취득에 사용한 현금입니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "2650.4m"
+     ],
+     "text": "데이터센터(Data Center) $2,650.4 million; 전년 대비 75%, 전분기 대비 22% AI 관련 수요와 데이터센터 제품군의 강세가 성장을 이끌었습니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "504.8m"
+     ],
+     "text": "통신 및 기타(Communications and other) $504.8 million; 전년 대비 (9)%, 전분기 대비 (11)% 전체 매출에서 차지하는 비중은 전년 동기보다 낮아졌습니다."
+    }
+   ],
+   "reaction": {
+    "basis": "latest-trade",
+    "baseDate": "2026-12-01",
+    "baseClose": 153.6699981689453,
+    "extendedPct": -5.1,
+    "extendedAt": "2026-12-02T00:59:55.000Z",
+    "sessions": 0,
+    "settled": false,
+    "checkedAt": "2026-12-02T02:45:53.732Z"
+   },
+   "reasons": {
+    "basis": "news-report",
+    "points": [],
+    "done": false,
+    "attempts": 2,
+    "searchedAt": "2026-12-01T22:45:51.073Z",
+    "dropped": [],
+    "direction": -1
+   },
+   "callPoints": {
+    "title": "컨퍼런스콜 핵심",
+    "basis": "news-report",
+    "speaker": null,
+    "points": [
+     {
+      "text": "2026년 12월 1일은 마벨(Marvell)의 2027 회계연도 3분기 실적 발표일이지만, 확인 가능한 회사 자료는 컨퍼런스콜 개최 예정만 안내하고 있어 경영진의 콜 발언과 질의응답 쟁점을 확인할 수 없습니다.",
+      "url": "https://investor.marvell.com/news-events/ir-calendar/detail/20261201-q3-2027-marvell-technology-inc-earnings-conference-call"
+     },
+     {
+      "text": "따라서 수요·투자·마진·가이던스에 관한 발언을 컨퍼런스콜에서 강조한 내용으로 단정해 정리할 근거가 없습니다.",
+      "url": "https://investor.marvell.com/news-events/press-releases/detail/1041/marvell-technology-inc-announces-conference-call-to-review-third-quarter-of-fiscal-year-2027-financial-results"
+     }
+    ],
+    "attempts": 1,
+    "done": true,
+    "searchedAt": "2026-12-01T23:26:02.358Z",
+    "dropped": []
+   }
+  },
+  {
+   "id": "earnings-OKTA-0001660134-26-000086",
+   "kind": "earnings",
+   "symbol": "OKTA",
+   "nameKo": "옥타",
+   "tier": 2,
+   "scope": "release",
+   "layer": "software-applications",
+   "eventDate": "2026-12-01",
+   "publishedAt": "2026-12-01T21:02:42.000Z",
+   "source": {
+    "kind": "T1_OFFICIAL",
+    "title": "SEC 8-K EX-99.1",
+    "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000086/0001660134-26-000086-index.html",
+    "accession": "0001660134-26-000086",
+    "fetchedAt": "2026-12-01T21:05:56.097Z",
+    "sha256": "e266dee627ff5d11196426f2caf9b545562567161604312850de5971b16dce2f"
+   },
+   "ai": [
+    {
+     "purpose": "earnings-OKTA",
+     "at": "2026-12-01T21:05:56.097Z",
+     "inputTokens": 6737,
+     "outputTokens": 2168,
+     "searchCalls": 0,
+     "estimatedUsd": 0.00212
+    },
+    {
+     "purpose": "reasons-OKTA",
+     "at": "2026-12-01T22:05:52.780Z",
+     "inputTokens": 8818,
+     "outputTokens": 147,
+     "searchCalls": 1,
+     "estimatedUsd": 0.01229
+    },
+    {
+     "purpose": "reasons-OKTA",
+     "at": "2026-12-01T22:25:54.523Z",
+     "inputTokens": 21357,
+     "outputTokens": 304,
+     "searchCalls": 2,
+     "estimatedUsd": 0.0251
+    }
+   ],
+   "status": "complete",
+   "basis": "primary-source",
+   "headline": "옥타(Okta), 회계연도 2027년 3분기 실적 발표",
+   "figures": [
+    {
+     "label": "총매출",
+     "value": "$834 million",
+     "text": "대기업, 핵심 사업 및 신제품 전반의 강세가 매출 흐름을 이끌었습니다.",
+     "metric": "revenue",
+     "quote": "Total revenue was $834 million , an increase of 12% year-over-year.",
+     "estimate": {
+      "value": 833961873,
+      "surprisePct": 0,
+      "source": "Finnhub calendar/earnings + calendar/ipo",
+      "basis": "provider-consensus-reference",
+      "seenBeforeReportAt": "2026-12-01T10:16:42.121Z"
+     }
+    },
+    {
+     "label": "구독 매출",
+     "value": "$819 million",
+     "text": "구독 매출은 전년 대비 늘었습니다.",
+     "metric": "revenue",
+     "quote": "Subscription revenue was $819 million, an increase of 13% year-over-year."
+    },
+    {
+     "label": "GAAP 영업이익",
+     "value": "$103 million",
+     "text": "전년 동기보다 증가했고, 매출에서 차지하는 비중도 높아졌습니다.",
+     "metric": "operating_income",
+     "quote": "GAAP operating income was $103 million , or 12% of total revenue, compared to GAAP operating income of $23 million , or 3% of total revenue, in the third quarter of fiscal 2026."
+    },
+    {
+     "label": "비GAAP 영업이익",
+     "value": "$223 million",
+     "text": "전년 동기보다 증가했고 영업이익률도 높아졌습니다.",
+     "metric": "operating_income",
+     "quote": "Non-GAAP operating income was $223 million, or 27% of total revenue, compared to a non-GAAP operating income of $178 million, or 24% of total revenue, in the third quarter of fiscal 2026."
+    },
+    {
+     "label": "영업현금흐름",
+     "value": "$230 million",
+     "text": "전년 동기보다 늘었고, 매출 대비 비중은 낮아졌습니다.",
+     "metric": "operating_cash_flow",
+     "quote": "Net cash provided by operations was $230 million, or 28% of total revenue, compared to net cash provided by operations of $218 million, or 29% of total revenue, in the third qua rter of fiscal 2026."
+    },
+    {
+     "label": "잉여현금흐름",
+     "value": "$225 million",
+     "text": "전년 동기보다 늘었고, 매출 대비 비중은 낮아졌습니다.",
+     "metric": "free_cash_flow",
+     "quote": "Free cash flow was $225 million, or 27% of total revenue, compared to $211 million, or 28% of total revenue, in the third quarter of fiscal 2026."
+    }
+   ],
+   "details": [
+    {
+     "label": "구독 매출",
+     "value": "$819 million",
+     "text": "전년 대비 증가했습니다.",
+     "quote": "Subscription revenue was $819 million, an increase of 13% year-over-year."
+    }
+   ],
+   "detailTitle": "사업부문",
+   "guidance": [
+    {
+     "label": "4분기 총매출",
+     "value": "$837 million to $841 million",
+     "text": "회사는 전년 대비 성장률을 제시했습니다.",
+     "quote": "Total revenue of $837 million to $841 million, representing a growth rate of 10% to 11% year-over-year;"
+    },
+    {
+     "label": "4분기 현재 잔여수행의무",
+     "value": "$2.818 billion to $2.828 billion",
+     "text": "회사는 전년 대비 성장률을 제시했습니다.",
+     "quote": "Current RPO of $2.818 billion to $2.828 billion , representing a growth rate of 12% to 13% year-over-year;"
+    },
+    {
+     "label": "4분기 비GAAP 영업이익",
+     "value": "$206 million to $210 million",
+     "text": "회사는 비GAAP 영업이익률도 제시했습니다.",
+     "quote": "Non-GAAP operating income of $206 million to $210 million, which yields a non-GAAP operating margin of 24% to 25%;"
+    },
+    {
+     "label": "4분기 비GAAP 희석 EPS",
+     "value": "$0.97 to $0.99",
+     "text": "희석 가중평균 주식 수 약 184 million과 비GAAP 세율 21%를 가정했습니다.",
+     "quote": "Non-GAAP diluted net income per share of $0.97 to $0.99, assuming diluted weighted-average shares outstanding of approximately 184 million and a non-GAAP tax rate of 21%;"
+    }
+   ],
+   "watch": [
+    "다음 분기 매출 및 현재 잔여수행의무의 가이던스 부합 여부",
+    "전문 서비스 사업의 파트너 이전이 매출에 미치는 영향",
+    "자사주 매입과 채권 현금 상환에 따른 이자수익 변화"
+   ],
+   "dropped": [
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "12"
+     ],
+     "text": "향후 12개월 내 인식 예정 잔여수행의무 $2.671 billion 전년 동기보다 증가했습니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "15m"
+     ],
+     "text": "전문 서비스 및 기타 매출 $15 million 전년 동기보다 감소했습니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "3.241",
+      "3.245"
+     ],
+     "text": "회계연도 2027년 총매출 $3.241 billion to $3.245 billion 전문 서비스 사업을 파트너로 이전하는 속도를 높이는 결정이 매출 성장에 부담으로 반영됐습니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "960",
+      "970"
+     ],
+     "text": "회계연도 2027년 비GAAP 잉여현금흐름 $960 million to $970 million 자사주 매입 프로그램과 2026년 만기 채권의 현금 상환에 따른 이자수익 감소가 가이던스에 반영됐습니다."
+    }
+   ],
+   "reaction": {
+    "basis": "latest-trade",
+    "baseDate": "2026-12-01",
+    "baseClose": 206.27999877929688,
+    "extendedPct": -8.4,
+    "extendedAt": "2026-12-02T00:59:37.000Z",
+    "sessions": 0,
+    "settled": false,
+    "checkedAt": "2026-12-02T02:45:53.732Z"
+   },
+   "reasons": {
+    "basis": "news-report",
+    "points": [],
+    "done": false,
+    "attempts": 2,
+    "searchedAt": "2026-12-01T22:25:54.523Z",
+    "dropped": [],
+    "direction": -1
+   }
+  }
+ ],
+ "badBriefs": [
+  {
+   "id": "earnings-MRVL-0001104659-26-133339",
+   "kind": "earnings",
+   "symbol": "MRVL",
+   "nameKo": "마벨",
+   "tier": 2,
+   "eventDate": "2026-12-01",
+   "publishedAt": "2026-12-01T21:06:11.000Z",
+   "source": {
+    "kind": "T1_OFFICIAL",
+    "title": "SEC 8-K EX-99.1",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/0001104659-26-133339-index.html",
+    "accession": "0001104659-26-133339",
+    "fetchedAt": "2026-12-01T21:25:54.277Z",
+    "sha256": "867fe6c15901ffcba3fda2ed42a74509e1b6407c9b775648ccaf591e5c3cbae1"
+   },
+   "ai": [
+    {
+     "purpose": "earnings-MRVL",
+     "at": "2026-12-01T21:25:54.277Z",
+     "inputTokens": 10389,
+     "outputTokens": 1860,
+     "searchCalls": 0,
+     "estimatedUsd": 0.00245
+    },
+    {
+     "purpose": "reasons-MRVL",
+     "at": "2026-12-01T22:25:54.523Z",
+     "inputTokens": 9080,
+     "outputTokens": 117,
+     "searchCalls": 1,
+     "estimatedUsd": 0.01231
+    },
+    {
+     "purpose": "reasons-MRVL",
+     "at": "2026-12-01T22:45:51.073Z",
+     "inputTokens": 15104,
+     "outputTokens": 226,
+     "searchCalls": 2,
+     "estimatedUsd": 0.0242
+    },
+    {
+     "purpose": "call-MRVL",
+     "at": "2026-12-01T23:26:02.358Z",
+     "inputTokens": 9127,
+     "outputTokens": 283,
+     "searchCalls": 2,
+     "estimatedUsd": 0.02341
+    }
+   ],
+   "status": "complete",
+   "basis": "primary-source",
+   "headline": "마벨(Marvell Technology) 회계연도 2027년 3분기 실적",
+   "figures": [
+    {
+     "label": "3분기 희석 EPS",
+     "value": "$0.75 GAAP; $1.11 non-GAAP",
+     "text": "비GAAP 희석 EPS는 전년 동기의 $0.76보다 높습니다.",
+     "metric": "eps_diluted",
+     "quote": "GAAP diluted net income per share $ 0.75 $ 0.33 $ 2.20 $ 1.14 $ 2.61 Non-GAAP diluted net income per share $ 1.11 $ 0.94 $ 0.76 $ 2.86 $ 2.05"
+    },
+    {
+     "label": "3분기 순이익",
+     "value": "$693.1 million GAAP; $1.025 billion non-GAAP",
+     "text": "전년 동기에는 사업 매각 이익이 반영돼 GAAP 순이익이 더 컸습니다.",
+     "metric": "net_income",
+     "quote": "GAAP net income for the third quarter of fiscal 2027 was $693.1 million, or $0.75 per diluted share. Non-GAAP net income for the third quarter of fiscal 2027 was $1.025 billion, or $1.11 per diluted share."
+    },
+    {
+     "label": "3분기 영업현금흐름",
+     "value": "$775.5 million",
+     "text": "회사 발표 기준으로 분기 최고 기록입니다.",
+     "metric": "operating_cash_flow",
+     "quote": "Cash flow from operations for the third quarter was $775.5 million, a record high."
+    }
+   ],
+   "details": [],
+   "detailTitle": "사업부문",
+   "guidance": [
+    {
+     "label": "회계연도 2027년 4분기 매출",
+     "value": "$3.900 billion +/- 5%",
+     "text": "회사는 4분기 매출 성장이 더 가속할 것으로 예상합니다.",
+     "quote": "Net revenue is expected to be $3.900 billion +/- 5%."
+    },
+    {
+     "label": "회계연도 2027년 4분기 매출총이익률",
+     "value": "55.3% to 56.3% GAAP; 59.0% to 60.0% non-GAAP",
+     "text": "비GAAP 기준은 조정 후 범위입니다.",
+     "quote": "GAAP gross margin is expected to be 55.3% to 56.3%. Non-GAAP gross margin is expected to be 59.0% to 60.0%."
+    },
+    {
+     "label": "회계연도 2027년 4분기 영업비용",
+     "value": "approximately $1.126 billion GAAP; approximately $760 million non-GAAP",
+     "text": "비GAAP 영업비용 전망에는 주식보상과 무형자산 상각 등 조정 항목이 포함됩니다.",
+     "quote": "GAAP operating expenses are expected to be approximately $1.126 billion. Non-GAAP operating expenses are expected to be approximately $760 million."
+    },
+    {
+     "label": "회계연도 2027년 4분기 희석 EPS",
+     "value": "$0.89 +/- $0.09 GAAP; $1.47 +/- $0.09 non-GAAP",
+     "text": "회사는 비GAAP EPS 산정에 희석 가중평균 주식수를 적용합니다.",
+     "quote": "GAAP diluted net income per share is expected to be $0.89 +/- $0.09 per share. Non-GAAP diluted net income per share is expected to be $1.47 +/- $0.09 per share."
+    }
+   ],
+   "watch": [
+    "회계연도 2027년 4분기 매출과 EPS 가이던스 달성 여부",
+    "데이터센터 매출 성장세와 AI 관련 수요",
+    "회계연도 2028년 매출 전망의 추가 변화",
+    "루멘텀(Lumentum) 인수 거래의 승인과 종결 일정"
+   ],
+   "dropped": [
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "3155.2",
+      "52"
+     ],
+     "text": "3분기 순매출 $3.155 billion; $3,155.2 million 전년 대비 52% 늘었고 분기 최고 기록입니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "20.4",
+      "37.5"
+     ],
+     "text": "3분기 영업이익 $643.9 million GAAP; $1,183.3 million non-GAAP 영업이익률은 GAAP 20.4%, 비GAAP 37.5%입니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "59.7"
+     ],
+     "text": "3분기 매출총이익률 52.8% GAAP; 58.4% non-GAAP 비GAAP 기준은 전년 동기의 59.7%보다 낮습니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "181.5m"
+     ],
+     "text": "3분기 설비투자 $181.5 million 유형자산 취득에 사용한 현금입니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "2650.4m"
+     ],
+     "text": "데이터센터(Data Center) $2,650.4 million; 전년 대비 75%, 전분기 대비 22% AI 관련 수요와 데이터센터 제품군의 강세가 성장을 이끌었습니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "504.8m"
+     ],
+     "text": "통신 및 기타(Communications and other) $504.8 million; 전년 대비 (9)%, 전분기 대비 (11)% 전체 매출에서 차지하는 비중은 전년 동기보다 낮아졌습니다."
+    }
+   ],
+   "reaction": {
+    "basis": "latest-trade",
+    "baseDate": "2026-11-30",
+    "baseClose": 144.92999267578125,
+    "extendedPct": 0.6,
+    "extendedAt": "2026-12-02T00:59:55.000Z",
+    "sessions": 0,
+    "settled": false,
+    "checkedAt": "2026-12-02T01:45:53.085Z"
+   },
+   "reasons": {
+    "basis": "news-report",
+    "points": [],
+    "done": false,
+    "attempts": 2,
+    "searchedAt": "2026-12-01T22:45:51.073Z",
+    "dropped": [],
+    "direction": -1
+   },
+   "callPoints": {
+    "title": "컨퍼런스콜 핵심",
+    "basis": "news-report",
+    "speaker": null,
+    "points": [
+     {
+      "text": "2026년 12월 1일은 마벨(Marvell)의 2027 회계연도 3분기 실적 발표일이지만, 확인 가능한 회사 자료는 컨퍼런스콜 개최 예정만 안내하고 있어 경영진의 콜 발언과 질의응답 쟁점을 확인할 수 없습니다.",
+      "url": "https://investor.marvell.com/news-events/ir-calendar/detail/20261201-q3-2027-marvell-technology-inc-earnings-conference-call"
+     },
+     {
+      "text": "따라서 수요·투자·마진·가이던스에 관한 발언을 컨퍼런스콜에서 강조한 내용으로 단정해 정리할 근거가 없습니다.",
+      "url": "https://investor.marvell.com/news-events/press-releases/detail/1041/marvell-technology-inc-announces-conference-call-to-review-third-quarter-of-fiscal-year-2027-financial-results"
+     }
+    ],
+    "attempts": 1,
+    "done": true,
+    "searchedAt": "2026-12-01T23:26:02.358Z",
+    "dropped": []
+   }
+  },
+  {
+   "id": "earnings-OKTA-0001660134-26-000086",
+   "kind": "earnings",
+   "symbol": "OKTA",
+   "nameKo": "옥타",
+   "tier": 2,
+   "scope": "release",
+   "layer": "software-applications",
+   "eventDate": "2026-12-01",
+   "publishedAt": "2026-12-01T21:02:42.000Z",
+   "source": {
+    "kind": "T1_OFFICIAL",
+    "title": "SEC 8-K EX-99.1",
+    "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000086/0001660134-26-000086-index.html",
+    "accession": "0001660134-26-000086",
+    "fetchedAt": "2026-12-01T21:05:56.097Z",
+    "sha256": "e266dee627ff5d11196426f2caf9b545562567161604312850de5971b16dce2f"
+   },
+   "ai": [
+    {
+     "purpose": "earnings-OKTA",
+     "at": "2026-12-01T21:05:56.097Z",
+     "inputTokens": 6737,
+     "outputTokens": 2168,
+     "searchCalls": 0,
+     "estimatedUsd": 0.00212
+    },
+    {
+     "purpose": "reasons-OKTA",
+     "at": "2026-12-01T22:05:52.780Z",
+     "inputTokens": 8818,
+     "outputTokens": 147,
+     "searchCalls": 1,
+     "estimatedUsd": 0.01229
+    },
+    {
+     "purpose": "reasons-OKTA",
+     "at": "2026-12-01T22:25:54.523Z",
+     "inputTokens": 21357,
+     "outputTokens": 304,
+     "searchCalls": 2,
+     "estimatedUsd": 0.0251
+    }
+   ],
+   "status": "complete",
+   "basis": "primary-source",
+   "headline": "옥타(Okta), 회계연도 2027년 3분기 실적 발표",
+   "figures": [
+    {
+     "label": "총매출",
+     "value": "$834 million",
+     "text": "대기업, 핵심 사업 및 신제품 전반의 강세가 매출 흐름을 이끌었습니다.",
+     "metric": "revenue",
+     "quote": "Total revenue was $834 million , an increase of 12% year-over-year.",
+     "estimate": {
+      "value": 833961873,
+      "surprisePct": 0,
+      "source": "Finnhub calendar/earnings + calendar/ipo",
+      "basis": "provider-consensus-reference",
+      "seenBeforeReportAt": "2026-12-01T10:16:42.121Z"
+     }
+    },
+    {
+     "label": "구독 매출",
+     "value": "$819 million",
+     "text": "구독 매출은 전년 대비 늘었습니다.",
+     "metric": "revenue",
+     "quote": "Subscription revenue was $819 million, an increase of 13% year-over-year."
+    },
+    {
+     "label": "GAAP 영업이익",
+     "value": "$103 million",
+     "text": "전년 동기보다 증가했고, 매출에서 차지하는 비중도 높아졌습니다.",
+     "metric": "operating_income",
+     "quote": "GAAP operating income was $103 million , or 12% of total revenue, compared to GAAP operating income of $23 million , or 3% of total revenue, in the third quarter of fiscal 2026."
+    },
+    {
+     "label": "비GAAP 영업이익",
+     "value": "$223 million",
+     "text": "전년 동기보다 증가했고 영업이익률도 높아졌습니다.",
+     "metric": "operating_income",
+     "quote": "Non-GAAP operating income was $223 million, or 27% of total revenue, compared to a non-GAAP operating income of $178 million, or 24% of total revenue, in the third quarter of fiscal 2026."
+    },
+    {
+     "label": "영업현금흐름",
+     "value": "$230 million",
+     "text": "전년 동기보다 늘었고, 매출 대비 비중은 낮아졌습니다.",
+     "metric": "operating_cash_flow",
+     "quote": "Net cash provided by operations was $230 million, or 28% of total revenue, compared to net cash provided by operations of $218 million, or 29% of total revenue, in the third qua rter of fiscal 2026."
+    },
+    {
+     "label": "잉여현금흐름",
+     "value": "$225 million",
+     "text": "전년 동기보다 늘었고, 매출 대비 비중은 낮아졌습니다.",
+     "metric": "free_cash_flow",
+     "quote": "Free cash flow was $225 million, or 27% of total revenue, compared to $211 million, or 28% of total revenue, in the third quarter of fiscal 2026."
+    }
+   ],
+   "details": [
+    {
+     "label": "구독 매출",
+     "value": "$819 million",
+     "text": "전년 대비 증가했습니다.",
+     "quote": "Subscription revenue was $819 million, an increase of 13% year-over-year."
+    }
+   ],
+   "detailTitle": "사업부문",
+   "guidance": [
+    {
+     "label": "4분기 총매출",
+     "value": "$837 million to $841 million",
+     "text": "회사는 전년 대비 성장률을 제시했습니다.",
+     "quote": "Total revenue of $837 million to $841 million, representing a growth rate of 10% to 11% year-over-year;"
+    },
+    {
+     "label": "4분기 현재 잔여수행의무",
+     "value": "$2.818 billion to $2.828 billion",
+     "text": "회사는 전년 대비 성장률을 제시했습니다.",
+     "quote": "Current RPO of $2.818 billion to $2.828 billion , representing a growth rate of 12% to 13% year-over-year;"
+    },
+    {
+     "label": "4분기 비GAAP 영업이익",
+     "value": "$206 million to $210 million",
+     "text": "회사는 비GAAP 영업이익률도 제시했습니다.",
+     "quote": "Non-GAAP operating income of $206 million to $210 million, which yields a non-GAAP operating margin of 24% to 25%;"
+    },
+    {
+     "label": "4분기 비GAAP 희석 EPS",
+     "value": "$0.97 to $0.99",
+     "text": "희석 가중평균 주식 수 약 184 million과 비GAAP 세율 21%를 가정했습니다.",
+     "quote": "Non-GAAP diluted net income per share of $0.97 to $0.99, assuming diluted weighted-average shares outstanding of approximately 184 million and a non-GAAP tax rate of 21%;"
+    }
+   ],
+   "watch": [
+    "다음 분기 매출 및 현재 잔여수행의무의 가이던스 부합 여부",
+    "전문 서비스 사업의 파트너 이전이 매출에 미치는 영향",
+    "자사주 매입과 채권 현금 상환에 따른 이자수익 변화"
+   ],
+   "dropped": [
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "12"
+     ],
+     "text": "향후 12개월 내 인식 예정 잔여수행의무 $2.671 billion 전년 동기보다 증가했습니다."
+    },
+    {
+     "reason": "unit-not-in-quote",
+     "numbers": [
+      "15m"
+     ],
+     "text": "전문 서비스 및 기타 매출 $15 million 전년 동기보다 감소했습니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "3.241",
+      "3.245"
+     ],
+     "text": "회계연도 2027년 총매출 $3.241 billion to $3.245 billion 전문 서비스 사업을 파트너로 이전하는 속도를 높이는 결정이 매출 성장에 부담으로 반영됐습니다."
+    },
+    {
+     "reason": "number-not-in-source",
+     "numbers": [
+      "960",
+      "970"
+     ],
+     "text": "회계연도 2027년 비GAAP 잉여현금흐름 $960 million to $970 million 자사주 매입 프로그램과 2026년 만기 채권의 현금 상환에 따른 이자수익 감소가 가이던스에 반영됐습니다."
+    }
+   ],
+   "reaction": {
+    "basis": "latest-trade",
+    "baseDate": "2026-11-30",
+    "baseClose": 216.1999969482422,
+    "extendedPct": -12.6,
+    "extendedAt": "2026-12-02T00:59:37.000Z",
+    "sessions": 0,
+    "settled": false,
+    "checkedAt": "2026-12-02T01:45:53.085Z"
+   },
+   "reasons": {
+    "basis": "news-report",
+    "points": [],
+    "done": false,
+    "attempts": 2,
+    "searchedAt": "2026-12-01T22:25:54.523Z",
+    "dropped": [],
+    "direction": -1
+   }
+  }
+ ],
+ "afterHours": {
+  "schemaVersion": "after-hours.v1",
+  "sessionDate": "2026-12-01",
+  "fetchedAt": "2026-12-02T02:21:44.025Z",
+  "source": "Yahoo chart (5m, includePrePost)",
+  "sourceKind": "T3_PUBLIC_DELAYED",
+  "allowedUse": "reference-only",
+  "provisional": true,
+  "basis": "last, highest and lowest 16:00-20:00 ET prints vs regular-session close; earnings-calendar.json amc reporters",
+  "rows": [
+   {
+    "symbol": "MRVL",
+    "regularClose": 153.67,
+    "last": 145.79,
+    "changePct": -5.13,
+    "highPct": 2.49,
+    "highAt": "2026-12-01T21:05:00.000Z",
+    "lowPct": -6.83,
+    "lowAt": "2026-12-01T22:35:00.000Z",
+    "observedAt": "2026-12-02T00:59:55.000Z",
+    "indexWeight": 0.2,
+    "epsActual": null,
+    "epsEstimate": 1.1133,
+    "revenueActual": null,
+    "revenueEstimate": 3220033175
+   },
+   {
+    "symbol": "OKTA",
+    "regularClose": 206.28,
+    "last": 189.04,
+    "changePct": -8.36,
+    "highPct": 0.74,
+    "highAt": "2026-12-01T21:00:00.000Z",
+    "lowPct": -10.66,
+    "lowAt": "2026-12-01T21:05:00.000Z",
+    "observedAt": "2026-12-02T00:59:37.000Z",
+    "indexWeight": 0.05,
+    "epsActual": null,
+    "epsEstimate": 0.9528,
+    "revenueActual": null,
+    "revenueEstimate": 832257300
+   }
+  ]
+ },
+ "marketDay": {
+  "facts": [
+   {
+    "id": "price:tnx:2026-12-01",
+    "kind": "price",
+    "asset": "tnx",
+    "label": "미국 10년 금리",
+    "assetKind": "rate",
+    "date": "2026-12-01",
+    "value": 5.05,
+    "unit": "bp",
+    "valueUnit": "%",
+    "changeUnit": "bp",
+    "change": 13,
+    "week": 13,
+    "z": 2.27,
+    "zWeek": 1.03,
+    "weekCounts": true,
+    "topics": [
+     "rates"
+    ],
+    "subjects": [],
+    "weight": 57,
+    "materiality": 57,
+    "rank": "major",
+    "unusual": true,
+    "sizedBy": "day"
+   },
+   {
+    "id": "price:soxx:2026-12-01",
+    "kind": "price",
+    "asset": "soxx",
+    "label": "반도체(SOXX)",
+    "assetKind": "index",
+    "date": "2026-12-01",
+    "value": 144.86,
+    "unit": "pct",
+    "valueUnit": "level",
+    "changeUnit": "pct",
+    "change": 5.0395,
+    "week": 3.3091,
+    "z": 1.2,
+    "zWeek": 0.37,
+    "weekCounts": true,
+    "topics": [
+     "ai-semis"
+    ],
+    "subjects": [],
+    "weight": 53,
+    "materiality": 53,
+    "rank": "major",
+    "explains": {
+     "id": "group:theme:photonics:2026-12-01",
+     "basis": "driver",
+     "points": 66,
+     "own": 30
+    },
+    "unusual": false,
+    "sizedBy": "day"
+   }
+  ]
+ },
+ "fedSchedule": [
+  "2026-01-28",
+  "2026-03-18",
+  "2026-04-29",
+  "2026-06-17",
+  "2026-07-29",
+  "2026-09-16",
+  "2026-10-28",
+  "2026-12-09",
+  "2027-01-27",
+  "2027-03-17",
+  "2027-04-28",
+  "2027-06-09",
+  "2027-07-28",
+  "2027-09-15",
+  "2027-10-27",
+  "2027-11-17"
+ ]
+}

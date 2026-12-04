@@ -32,11 +32,11 @@ export function sectorMoves(artifact, nowMs = Date.now()) {
 }
 
 // One owner per fact: the eleven bars on 브리핑 repeated 테마와 섹터 › 요약. 브리핑 carries one
-// line — the session, how many sectors rose, the strongest and the weakest with their moves — and a link to that screen.
+// line — the session and how many sectors rose — and a link to that screen; the strongest and the weakest are the strip's
+// two labels.
 export function sectorMovesLine(model) {
   if (!model || model.rows.length < 6) return '';
-  const top = model.rows[0], bottom = model.rows.at(-1);
-  return `${md(model.session)} 종가, 미국 섹터 ETF ${model.rows.length}개 중 ${model.upCount}개 상승. 가장 강한 ${top.label} ${signedText(top.daily, 2)}%, 가장 약한 ${bottom.label} ${signedText(bottom.daily, 2)}%.`;
+  return `${md(model.session)} 종가, 미국 섹터 ETF ${model.rows.length}개 중 ${model.upCount}개 상승.`;
 }
 
 /**

@@ -1,11 +1,11 @@
 // Observed six-axis conditions, shared by the market screen and AI context.
 // This is a conditional reading of completed observations, never a forecast or a trade instruction.
-import { alignMarketInputs, buildMarketRegime, usdKrwWindow } from '../../briefing/market-read.js';
+import { alignMarketInputs, buildMarketRegime, koreaMoveRecord, usdKrwWindow } from '../../briefing/market-read.js';
 import { alignInput, buildCloseSeries } from '../session/close-series.js';
 import { RULES } from '../../rules/thresholds.js';
 import { latestCompletedKrSession, resolveMarketCalendarSession, countOpenSessionsBetween } from '../session/market-calendar.js';
 import { historyFieldSessionDate, isHeldHistoryValue, isProvisionalHistoryValue } from '../session/history-session.js';
-import { krIndexMoveRecord, krIndexMoveText, KR_MONTH_SESSIONS } from '../korea/kr-index-record.js';
+import { krIndexMoveText, KR_MONTH_SESSIONS } from '../korea/kr-index-record.js';
 import { signedText, finiteNumber as finite } from '../../shared/number.js';
 import { isoDay } from '../../shared/session-date.js';
 import { historyFieldMeta } from '../indices/history-meta.js';
@@ -212,7 +212,6 @@ function computeKoreaIndexSeries(history, field, completed) {
   return [...byDate].sort(([a], [b]) => a.localeCompare(b)).map(([stamp, value]) => ({ date: stamp, value }));
 }
 
-const observeOf = (change) => (change == null ? '지수 움직임이 참여 종목의 같은 방향 움직임으로 이어지는지' : change >= 0 ? '지수 상승이 참여 종목 확대로 이어지는지' : '지수 하락이 종목 전반으로 퍼지는지, 일부 대형주에 그치는지');
 export function buildKoreaRegimeObservations(input = {}, { nowMs = Date.now(), through = null } = {}) {
   const completed = latestCompletedKrSession(nowMs);
   const definitions = [['kospi', '코스피', '한국 대형주 중심 지수'], ['kosdaq', '코스닥', '코스닥 상장 종목 지수']];
@@ -222,15 +221,12 @@ export function buildKoreaRegimeObservations(input = {}, { nowMs = Date.now(), t
     // (when rare) is the same record the briefing reads (kr-index-record.js).
     const last = series.at(-1), prior = series.at(-(KR_MONTH_SESSIONS + 1));
     const change = last && prior?.value > 0 && countOpenSessionsBetween(prior.date, last.date, 'KR') === KR_MONTH_SESSIONS ? (last.value / prior.value - 1) * 100 : null;
-    const record = last ? krIndexMoveRecord(input.history, id, { now: nowMs }) : null;
+    const record = last ? koreaMoveRecord(input.history, { now: nowMs, field: id }) : null;
     const move = record?.date === last?.date ? krIndexMoveText(record) : '';
     return last ? { id, title, scope, series, asOf: last.date, last: last.value, change, unit: '지수 pt',
       stale: !!completed && last.date !== completed.date,
       read: change == null ? `${move ? `${move}. ` : ''}1개월 변화를 계산할 완료 세션 기록이 부족합니다.` : `최근 ${KR_MONTH_SESSIONS}거래일(한국) ${signedText(change, 1)}%${move ? `, ${move}` : ''}.`, record,
-      // T20 (expert review 2026-10-13): the follow-up names the direction the index actually moved (-8.7% read "지수 상승이…").
-      // The follow-up names the latest session's own direction (the card's day move); the month's direction only without it:
-      // a +8% day under a falling month read "지수 하락이 종목 전반으로 퍼지는지".
-      observe: `${observeOf(move && Number.isFinite(record?.d1) ? record.d1 : change)} 다음 한국 종가에서 확인합니다.` } : null;
+    } : null;
   }).filter(Boolean);
   const fx = buildCloseSeries(input.history, 'usdkrw', { through }).filter(point => {
     const weekday = new Date(`${point.date}T12:00:00Z`).getUTCDay(); return weekday !== 0 && weekday !== 6;
@@ -242,8 +238,7 @@ export function buildKoreaRegimeObservations(input = {}, { nowMs = Date.now(), t
   const cards = [...indices];
   if (lastFx) cards.push({ id: 'usdkrw', title: '원 / 달러', scope: '외환 관측일, 뉴욕 날짜', series: fx, asOf: lastFx.date, last: lastFx.value, change: fxChange, unit: 'KRW / USD', stale: !!through && alignInput(lastFx.date, through).status === 'stale', // v59.45 (PASS17): read against the basis, not fixed false
     // T20: a move small against the won's own volatility (move-size.js) is 보합권, not a currency direction.
-    read: fxChange == null ? '방향을 계산할 외환 관측 기록이 부족합니다.' : `20거래일 ${signedText(fxChange, 1)}%${fxWindow.meanShift != null ? `(20일 평균 ${signedText(fxWindow.meanShift, 1)}%)` : ''}. ${spanMoveGrade(fx, fxChange, 20) === 'small' ? '원/달러 평소 변동에 비해 작은 움직임이라 원화 방향을 말하기 어려운 보합권입니다.' : !fxWindow.agrees ? `20일 평균은 그만큼 움직이지 않아 시작점의 일시적 수준 영향이 큽니다 — 원화 ${fxChange > 0 ? '약세' : '강세'}로 단정하지 않습니다.` : fxChange > 0 ? '같은 달러에 더 많은 원화가 필요해 원화 약세 방향입니다.' : '같은 달러에 필요한 원화가 줄어 원화 강세 방향입니다.'} 외국인 수급이나 수출 실적의 실제 변화는 별도 자료로 확인합니다.`,
-    observe: '환율 움직임과 한국 주가를 같은 날짜·기간으로 확인합니다. 서로 관측일이 다르면 직접적인 인과나 상대강도로 단정하지 않습니다.' });
+    read: fxChange == null ? '방향을 계산할 외환 관측 기록이 부족합니다.' : `20거래일 ${signedText(fxChange, 1)}%${fxWindow.meanShift != null ? `(20일 평균 ${signedText(fxWindow.meanShift, 1)}%)` : ''}. ${spanMoveGrade(fx, fxChange, 20) === 'small' ? '원/달러 평소 변동에 비해 작은 움직임이라 원화 방향을 말하기 어려운 보합권입니다.' : !fxWindow.agrees ? `20일 평균은 그만큼 움직이지 않아 시작점의 일시적 수준 영향이 큽니다 — 원화 ${fxChange > 0 ? '약세' : '강세'}로 단정하지 않습니다.` : fxChange > 0 ? '원화 약세 방향입니다.' : '원화 강세 방향입니다.'}` });
   const dates = indices.map(item => item.asOf);
   return { available: cards.length > 0, cards, asOf: dates.length ? dates.sort().at(-1) : null,
     note: '한국 지수는 한국 정규장 확정 종가, 환율은 별도 외환 관측입니다. 미국 6개 지표의 양호·중립·부담 합계에 넣지 않습니다.' };

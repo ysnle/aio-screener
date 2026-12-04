@@ -160,7 +160,8 @@ export function renderPortfolioRead({ documentRef: doc, root, surface }) {
     // A hold is not an absence — the reason (currency mix without declared rates) is
     // user-facing content, printed here instead of silently removing the section.
     // With no holdings the table's own empty state is the one message; this section stays hidden.
-    host.hidden = read.empty === true;
+    // A book waiting for its base currency is not drawn here: the hero's currency note says it once, with the control.
+    host.hidden = read.empty === true || surface?.currencyState === 'mixed-without-conversion';
     host.replaceChildren(el(doc, 'h2', '내 포트폴리오와 시장', 'briefing-h2'), el(doc, 'p', read.reason, 'daily-empty'));
     renderNextSteps(doc, next, []);
     return read;

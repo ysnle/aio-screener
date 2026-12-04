@@ -36,6 +36,9 @@
 .charts-index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .charts-index-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .charts-index-chart { min-width: 0; }
+/* 12/3 replay: a card drawn from the history closes (no daily bars) letterboxed its line in a fixed box and left ~140px
+   blank under it; the closes chart takes its own height. */
+.charts-index-chart .trend-chart-wrap, .charts-index-chart .trend-chart { width: 100%; height: auto; }
 .charts-index-card > .charts-candle-chips:empty { display: none; }
 /* Chart-scale 2026-11-19: SPY's chips wrapped to two lines and pushed its chart and button below QQQ's and IWM's. The
    cards of one row share its seven tracks (head, facts, volume, chips, chart, raw table, button), so their charts start on
@@ -96,3 +99,18 @@
 @media (max-width: 743px), (pointer: coarse) {
   .stock-chart-controls-open, .stock-chart-active-chip, .stock-chart-controls-panel :is(button, input), .stock-chart-mtf-chip { min-height: 44px; }
 }
+/* 2026-12-02: the index check table and the stock raw table stack per row under 600px (each cell names its column), so
+   nothing scrolls sideways. */
+@media (max-width: 600px) {
+  #page-charts :is(#charts-confirm, #charts-stock-table) .aio-table-scroll, #charts-confirm.aio-table-scroll { overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+  #page-charts :is(.charts-confirm, #charts-stock-table table) thead { display: none; }
+  #page-charts .charts-confirm tr, #page-charts #charts-stock-table tr.charts-stock-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+  #page-charts :is(.charts-confirm, #charts-stock-table .charts-stock-row) :is(th, td) { display: block; padding: 0; border: 0; text-align: left; white-space: normal; }
+  #page-charts .charts-confirm th, #page-charts #charts-stock-table .charts-stock-row td:first-child { grid-column: 1 / -1; font-size: 14px; }
+  #page-charts :is(.charts-confirm, #charts-stock-table) td[data-label]::before { content: attr(data-label); display: block; color: var(--color-text-secondary); }
+  #page-charts .charts-confirm td:last-child { grid-column: 1 / -1; }
+}
+/* The slot's title stands on its own line above its status (a direct heading keeps the slot one block). */
+#stock-chart-section > .stock-chart-title { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.stock-chart-fallback { margin: 8px 0 0; }
+#stock-chart-state:empty { display: none; } /* no verdict chip while the slot draws a close-record line */

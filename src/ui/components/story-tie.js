@@ -7,6 +7,7 @@ import { screenTieOf } from '../../domain/market/story/screen-tie.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { openingLine, readMarketOpening } from './market-story.js';
 import { el } from './dom.js';
+import { MARKET_DAY } from '../../data/artifact-registry.js';
 
 /**
  * Paints `#<screen>-story` (made on first use, before `#<screen>-screen-reading`). Returns whether any line is shown.
@@ -25,10 +26,10 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {} })
   }
   let interpretation = null;
   try { interpretation = marketInterpretation(root); } catch (_) { interpretation = null; }
-  const opening = readMarketOpening(root, interpretation, () => renderStoryTie({ documentRef: doc, root, screen, context }));
+  const opening = readMarketOpening(root, interpretation);
   const inputs = interpretation?.inputs || {};
   const tie = screenTieOf(screen, { opening, regime: interpretation?.regime || null, history: inputs.history || root?._aioHistory || [],
-    macroHistory: inputs.macroHistory || root?._aioMacroHistory || null, playbook: context.playbook || null, readings: context.readings || null });
+    macroHistory: inputs.macroHistory || root?._aioMacroHistory || null, playbook: context.playbook || null, readings: context.readings || null, day: root?.[MARKET_DAY.key] || null });
   const face = screenFaceLine(screen, { opening, tie });
   const first = face ? openingLine(doc, face.line) : null;
   if (first && face.summary) {

@@ -18,17 +18,37 @@
 // data for every reader on a calendar rule or a code fixture (a weekday fixture blocked every refresh for hours).
 // A script that holds both kinds splits them into sections (scripts/lib/gate-sections.mjs): the runner sets DATA_RUN_ENV
 // for a data run and runSections skips the `code` sections there. Such a gate is declared `data`.
-export const GATE_INPUT_CLASSES = Object.freeze(['data', 'code']);
+//
+// 2026-12-03 (third class, `property`): a code property evaluated over the published data — a reading must not change when
+// later data is cut (as-of invariance), today's reading must not depend on how much history the file keeps (warm-up depth),
+// a bound measured against the wall clock. Its verdict can turn red with no code change, by one more session or one more
+// day, and it fails equally on any candidate data (from 12/02 21:22Z every refresh-data run failed 16 hours on the
+// lookahead warm-up). It never blocks a data commit: a data run skips it, and the producer runs it after the data gates as a
+// property report (PROPERTY_RUN_ENV) whose failure is reported and escalated (refresh-data.yml `code-properties` step and
+// the property-alert job). Push CI runs it like any gate, blocking. A gate that keeps data facts and property sections
+// side by side stays `data` and declares `propertySections: true`.
+export const GATE_INPUT_CLASSES = Object.freeze(['data', 'code', 'property']);
 export const DATA_RUN_ENV = 'AIO_QA_DATA_RUN';
+export const PROPERTY_RUN_ENV = 'AIO_QA_PROPERTY_RUN';
 
 /** true when this gate runs in a data run (a producer pre-push gate or the CI of a data-only commit). */
 export function runsInDataRun(gate) {
   return gate?.inputClass === 'data';
 }
 
+/** true when this gate runs in a producer's property report: a property gate, or a data gate with property sections. */
+export function runsInPropertyReport(gate) {
+  return gate?.inputClass === 'property' || (gate?.inputClass === 'data' && gate?.propertySections === true);
+}
+
 /** true inside a gate process the runner started for a data run. */
 export function isDataRun(env = process.env) {
   return env[DATA_RUN_ENV] === '1';
+}
+
+/** true inside a gate process the runner started for a property report (only property sections run). */
+export function isPropertyRun(env = process.env) {
+  return env[PROPERTY_RUN_ENV] === '1';
 }
 
 export const LIVE_DATA_KINDS = Object.freeze(['content']);
@@ -39,12 +59,9 @@ export function qaOrigin(env = process.env) {
   return env.AIO_QA_ORIGIN === CI_ORIGIN ? CI_ORIGIN : 'source';
 }
 
-// v59.78 (automation audit 2026-11-08): the data freshness watchdog is red only for what a reader sees — stale or
-// missing live data, a live site or Worker that diverged from the repository. Repository upkeep that it also runs
-// (context catalog/document age, the browser fixture's pinned data shape) declares `watchdogRole: "maintenance"`: in the
-// watchdog profile its failure is reported (ADVISORY) and still blocks CI and every local run. On 11/08 00:46-07:15Z every
-// watchdog run was red for a producer adding a field (fixture pin drift) and then a 17-byte catalog mismatch, so the
-// alert said "13 consecutive failures" while the data itself was current.
+// The data freshness watchdog is red only for what a reader sees: stale or missing live data, a live site or Worker
+// that diverged from the repository. It runs no repository upkeep (the browser fixture's pin follows live data in
+// watchdog-browser.yml's repin job).
 export const WATCHDOG_PROFILE = 'watchdog';
 
 /** The gates the watchdog profile runs: its own groups' gates and every gate flagged `watchdog` in another group. */
@@ -54,8 +71,7 @@ export function watchdogGates(manifest) {
 }
 
 /** true when a failure of this gate fails the run (false = reported as ADVISORY). */
-export function failureBlocks(gate, origin, profile = null) {
-  if (profile === WATCHDOG_PROFILE && gate?.watchdogRole === 'maintenance') return false;
+export function failureBlocks(gate, origin) {
   return !(origin === CI_ORIGIN && gate?.liveData === 'content');
 }
 

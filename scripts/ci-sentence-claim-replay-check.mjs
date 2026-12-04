@@ -55,7 +55,7 @@ const CONVERTED_STATEMENTS = Object.freeze(['narrow-rally', 'broad-rally', 'broa
   'credit-widening', 'credit-stress', 'vix-inversion', 'vix-spike']);
 const PRINTS_FIGURE_ANY = /\d[\d,.]*\s*(?:%|bp)/;
 // Korean template literals that interpolate a formatted number, per converted file. The count may only fall.
-const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/domain/briefing/market-read.js': 202,
+const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/domain/briefing/market-read.js': 196,
   'src/domain/fundamental/fiscal-read.js': 0, 'src/domain/fundamental/quarter-read.js': 0,
   'src/domain/fundamental/earnings-quality.js': 0, 'src/domain/fundamental/peer-read.js': 0,
   // market-story: the opening read is printed from claims; the 10 are the week card's older sentences (11 before).
@@ -64,6 +64,10 @@ const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/do
   'src/domain/market/story/cross-market.js': 0,
   // stock-session-tie: 종목 머리's market tie; leader-earnings: the leaders' next reports (names and dates only).
   'src/domain/entity/stock-session-tie.js': 0, 'src/domain/briefing/leader-earnings.js': 0,
+  // stock-report-tie: the latest earnings report line (종목 머리, the 종목 AI facts), printed from claims from the start.
+  'src/domain/entity/stock-report-tie.js': 0,
+  // v60.85: 종목 머리's earnings outlook line and the next-report finder's date words, both without a formatted number.
+  'src/domain/entity/stock-earnings-tie.js': 0, 'src/domain/fundamental/earnings-schedule.js': 0, 'src/domain/fundamental/earnings-moment.js': 0,
   // consensus-read: peMultipleText, the multiple formatter its unconverted consumers (screener table, company analysis, AI context) share.
   'src/domain/fundamental/consensus-read.js': 1 });
 

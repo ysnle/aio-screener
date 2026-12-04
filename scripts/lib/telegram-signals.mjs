@@ -4,6 +4,8 @@
 // Korean retail investors bought in US stocks. These pure extractors read the full text of freshly fetched posts once
 // and keep only the numbers, so the screener and the market reading can use them without redistributing the text.
 import { matchTickers } from './telegram-tickers.mjs';
+import { companyEventKind, counterpartyFor, EVENT_TOPICS } from '../../src/domain/market/day/company-events.js';
+import { aiLeadersNamedIn } from '../../src/domain/news/ai-leaders.js';
 
 // A ticker is kept only when the post writes it ($NVDA, (NVDA), [028050], 089890/KQ, 000660.KS) and, for the bracket
 // and code forms, the screener universe confirms it; a company named only in Korean prose gets no ticker (no guessing).
@@ -322,19 +324,55 @@ export function extractDeals(text, { universe, date, postId } = {}) {
     ratio: ratio ? Number(ratio) : null, valueUsd: Number.isFinite(valueUsd) ? valueUsd : null, premiumPct: premium ? Number(premium[1] || premium[2]) : null, date: date || null, post: postId || null }];
 }
 
+// v60.85 (owner 2026-12-02, 12/1): a company's own event told in a channel — "엔비디아와 스페이스X, 우주 궤도 데이터센터
+// … 파트너십 체결", "Nvidia, 한꺼번에 15건 발표", "젠슨 황 청문회" — as a typed fact: who (a ticker the curated table or the
+// post writes), the event (the one headline rule, src/domain/market/day/company-events.js companyEventKind), the
+// counterparty and topic from fixed vocabularies, and when. Read per line or bullet of the post's head; at most three a
+// post. The post's words are never kept.
+export const EVENT_RULE = 1;
+export function extractCompanyEvents(text, { universe, date, postId, at = null } = {}) {
+  const lines = String(text || '').slice(0, 1500).split(/\n|[•·▪◦]\s/).map((line) => line.trim()).filter((line) => line.length >= 8);
+  const out = [];
+  for (const line of lines) {
+    const event = companyEventKind({ title: line, titleKo: line });
+    if (!event) continue;
+    const people = PERSON_TICKERS.filter(([, re]) => re.test(line)).map(([sym]) => sym);
+    const tickers = [...new Set([...people, ...matchTickers(line), ...writtenTickers(line, universe)])].filter((sym) => !universe?.symbols || universe.symbols.has(sym));
+    // v60.85: an AI-set member named in the line (src/domain/news/ai-leaders.js) — a listed one by its registry symbol, an
+    // unlisted lab ("앤트로픽 (ANT) — 아모데이 CEO는 … 사전학습 일정을 1월로") by its company-graph node, never a guessed ticker.
+    const members = aiLeadersNamedIn(line);
+    const listed = members.filter((row) => row.sym && (!universe?.symbols || universe.symbols.has(row.sym))).map((row) => row.sym);
+    const subjects = [...new Set([...tickers, ...listed])];
+    const lab = !subjects.length ? members.find((row) => row.node) : null;
+    if (!subjects.length && !lab) continue;
+    const ticker = subjects[0] || null;
+    const entity = ticker ? null : lab.node;
+    const self = ticker || entity;
+    const counterparty = counterpartyFor(line, event, self)?.[0] || subjects.find((sym) => sym !== ticker) || null;
+    const topic = EVENT_TOPICS.find(([, re]) => re.test(line))?.[0] || null;
+    const key = `event|${self}|${event}|${counterparty || topic || '-'}|${date || ''}`;
+    if (out.some((row) => row.key === key)) continue;
+    out.push({ kind: 'event', rule: EVENT_RULE, key, ticker, ...(entity ? { entity } : {}), event, counterparty, topic, unconfirmed: /임박|협상\s?중|가능성|검토|추진|보도에 따르면|설\b/.test(line), date: date || null, at, post: postId || null });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+const PERSON_TICKERS = Object.freeze([['NVDA', /젠슨\s?황|jensen huang/i], ['AMD', /리사\s?수|lisa su/i]]);
+
 /** Every signal one post carries. */
 export function extractPostSignals(post, universe) {
   const text = String(post?.text || '');
   if (!text) return [];
   const meta = { universe, date: post.localDateKst || String(post.datetime || '').slice(0, 10) || null, postId: post.id || null };
-  return [...extractAnalystActions(text, meta), ...extractEarnings(text, meta), ...extractMacroReleases(text, meta), ...extractRetailFlows(text, meta), ...extractDeals(text, meta)];
+  return [...extractAnalystActions(text, meta), ...extractEarnings(text, meta), ...extractMacroReleases(text, meta), ...extractRetailFlows(text, meta), ...extractDeals(text, meta),
+    ...extractCompanyEvents(text, { ...meta, at: post.datetime || null })];
 }
 
 /**
  * New signals win over carried ones with the same key; signals older than the window are dropped. Each kind keeps a
  * bounded count, newest first, so the digest cannot grow without limit.
  */
-export const SIGNAL_LIMITS = Object.freeze({ pt: 240, earnings: 120, macro: 60, retail: 10, deal: 30 });
+export const SIGNAL_LIMITS = Object.freeze({ pt: 240, earnings: 120, macro: 60, retail: 10, deal: 30, event: 160 });
 export function mergeSignals(previous = [], fresh = [], { sinceDate } = {}) {
   const byKey = new Map();
   for (const signal of [...(Array.isArray(previous) ? previous : []), ...fresh]) {
@@ -343,6 +381,11 @@ export function mergeSignals(previous = [], fresh = [], { sinceDate } = {}) {
     // A deal read before the one-line rule (no `rule`) may pair two items of a roundup; it is not carried forward.
     if (signal.kind === 'deal' && signal.rule !== DEAL_RULE) continue;
     // One deal is told across several posts (terms in one, the premium in another): the terms add up, the first date stays.
+    // One company event relayed by several channels is one event; each post is counted (`posts`, the corroboration).
+    if (signal.kind === 'event') {
+      const prior = byKey.get(signal.key);
+      if (prior) { byKey.set(signal.key, { ...prior, posts: [...new Set([...(prior.posts || []), prior.post, signal.post].filter(Boolean))].slice(0, 12), at: [prior.at, signal.at].filter(Boolean).sort()[0] || null }); continue; }
+    }
     const before = signal.kind === 'deal' ? byKey.get(signal.key) : null;
     byKey.set(signal.key, before ? Object.fromEntries(Object.entries({ ...before, ...signal }).map(([k, v]) => [k, v ?? before[k] ?? null]).concat([['date', [before.date, signal.date].filter(Boolean).sort()[0] || null]])) : signal);
   }

@@ -3,7 +3,7 @@
 // guidance and estimate note (public-data/company-profiles). The US tools read SEC filings and an estimates feed the app
 // does not collect for KRX listings; each text says that in one line instead of refusing.
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { moneyText, pctText } from '../../domain/entity/company-story.js';
+import { moneyText, pctText, upcomingStoryItems } from '../../domain/entity/company-story.js';
 import { signedText } from '../../domain/shared/number.js';
 import { stampDay } from '../../domain/shared/session-date.js';
 
@@ -68,13 +68,16 @@ export function krFundamentalsText(symbol, { row = null, story = null } = {}) {
   return { text: [`【${symbol} 재무 — 한국 상장 종목, 앱에 있는 값】`, ...lines, KR_FUNDAMENTALS_GAP].join('\n'), held: lines.length };
 }
 
-/** The consensus tool's text for a KRX listing: the researched estimate note, company guidance and dated calendar notes. */
-export function krConsensusText(symbol, { story = null } = {}) {
+/**
+ * The consensus tool's text for a KRX listing: the researched estimate note, company guidance and the calendar notes still
+ * ahead (upcomingStoryItems, as 재무 공시 lists them; `reportDay` the storyFreshness newReport).
+ */
+export function krConsensusText(symbol, { story = null, today = new Date().toISOString().slice(0, 10), reportDay = null } = {}) {
   const lines = [];
   if (story?.estimates?.text) lines.push(`${symbol} 조사된 예상치 메모(AIO 조사 ${story.researchedAt}): ${story.estimates.text}`);
   const guidance = (story?.guidance?.latest || []).slice(0, 4).map((g) => `${g.period} ${g.metric} ${g.value}${g.givenOn ? `(${g.givenOn} 제시)` : ''}`);
   if (guidance.length) lines.push(`${symbol} 회사 가이던스: ${guidance.join(' / ')}`);
-  const calendar = (story?.trading?.calendar || []).slice(0, 3).map((item) => `${item.date} ${item.event}`);
+  const calendar = upcomingStoryItems(story?.trading?.calendar, { today, reportDay, researchedAt: story?.researchedAt }).slice(0, 3).map((item) => `${item.date} ${item.event}`);
   if (calendar.length) lines.push(`${symbol} 조사 시점의 일정 메모: ${calendar.join(' / ')}`);
   return { text: [`【${symbol} 시장 예상치 — 한국 상장 종목】`, ...lines, KR_CONSENSUS_GAP].join('\n'), held: lines.length };
 }

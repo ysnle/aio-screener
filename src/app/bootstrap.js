@@ -45,13 +45,10 @@ import { installAskPanel } from '../ui/panels/ask-panel.js';
 import { applyProducedMacroCalendar } from '../data/macro-calendar.js';
 import { installResponsiveShell } from '../ui/components/responsive-shell.js';
 import { installChatLoader } from './chat-loader.js'; // Roadmap 11: the AI panel script loads after boot
-import { installChatSessions } from '../ui/components/chat-sessions.js'; // Saved conversations
-import { installPanelContexts } from '../ai/context/panel-contexts.js'; // AI on masters/guide
 import { readMarketRegime } from '../data/selectors/interpretation.js';
 import { collectMarketInputs } from '../data/selectors/market-inputs.js';
 import { alignInput, buildCloseSeries, closeBasis, isUsable } from '../domain/briefing/market-read.js';
 import { createCloseBasisEvidenceReader, closeBasisSubstituteFor, renderCloseBasisEvidenceContext } from '../ai/context/close-basis-evidence.js';
-import { earningsContextForHeadline } from '../domain/news/earnings-context.js';
 import { normalizeSignalScoreMode, describeSignalScoreMode, SIGNAL_SCORE_MODE_STORAGE_KEY } from '../domain/market/signal/mode.js';
 import { computeRelativeRotation } from '../domain/themes/rrg.js';
 // The legacy snapshot's technical definitions, VCP read and MA classifier left with it
@@ -76,12 +73,12 @@ import { createNormalizedSync } from '../data/orchestrators/normalized-sync.js';
 import { createThemesProvider } from '../data/providers/themes.js';
 import { normalizeThemes } from '../data/normalize/themes.js';
 import { createEntityProvider } from '../data/providers/entity.js';
-import { createPublicEarningsReader } from '../data/providers/earnings.js';
 import { createEntityOrchestrator } from '../data/orchestrators/entity.js';
 import { createPortfolioProvider } from '../data/providers/portfolio.js';
 import { normalizePortfolio } from '../data/normalize/portfolio.js';
 import { createScreenerProvider } from '../data/providers/screener.js';
 import { createScreenerOrchestrator } from '../data/orchestrators/screener.js';
+import { announceInput } from '../data/input-landed.js';
 import { readUniverseScope } from '../data/screener-extended.js'; // v57.81
 import { createRuntimeReaders } from '../data/runtime-readers.js';
 import { installTermTooltips } from '../ui/components/term-tooltip.js';
@@ -102,11 +99,19 @@ if (typeof window !== 'undefined') {
   installDataEngineGlobals(window); // quote and chart provider names the classic scripts call
   installCompatibilityGlobals(window); // The window.* bridge assignments live in compatibility-globals.js
 // src/ui/chat/panel.js loads after boot (src/app/chat-loader.js); the panel's context and session glue
-// installs once it has, in the order it used to run at boot.
+// installs once it has, in the order it used to run at boot. v60.85 (boot budget): the glue itself (saved
+// conversations, the masters/guide panel contexts) loads alongside the panel, so it left the boot module set; the
+// loader runs onLoaded only after `alongside` settles, so both modules are present when it does.
+let chatGlue = null;
 installChatLoader(window, document, { onLoaded: () => {
+  const { installPanelContexts, installChatSessions } = chatGlue || {};
   try { installPanelContexts(window); } catch (_) { /* masters/guide keep the disabled panel */ }
   try { installChatSessions(window, document, { storage: (() => { try { return window.localStorage; } catch (_) { return null; } })() }); } catch (_) { /* the panel keeps working without saved conversations */ }
 }, alongside: () => Promise.all([
+  // AI on masters/guide and the saved conversations (read by onLoaded above).
+  Promise.all([import('../ai/context/panel-contexts.js'), import('../ui/components/chat-sessions.js')])
+    .then(([contexts, sessions]) => { chatGlue = { installPanelContexts: contexts.installPanelContexts, installChatSessions: sessions.installChatSessions }; })
+    .catch(() => { /* the panel works without its context and session glue */ }),
   // The answer orchestrator the panel dispatches through. An automated browser loads the panel at boot,
   // before createAIOArchitecture has installed AIO_ARCH, so this waits for it (20 s at most).
   new Promise((resolveArchitecture) => {
@@ -199,9 +204,9 @@ function reducer(state, action) {
 }
 
 export function createAIOArchitecture({ root = globalThis, documentRef = root.document, now = () => Date.now(), fetchImpl = root.fetch } = {}) {
+  root._aioAnnounceInput = (key) => announceInput(root, key);
   root._aioFinancialSecurity = financialSecurity;
   root._aioAIBudgetPolicy = aiBudgetPolicy;
-  root._aioEarningsContext = earningsContextForHeadline; // P1382 headline-only earnings news context
   const clock = createClock(now);
   const evidenceStore = createEvidenceStore();
   const defaultSavedScreens = createSavedScreenCollection(createDefaultScreenDefinitions().map((definition) => ({ definition })));
@@ -242,7 +247,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     return macroReader();
   };
   const renderMacroReleaseEvidenceContext = (rows) => (macroModule() && rows.length ? macroModule().renderMacroReleaseEvidenceContext(rows) : '');
-  root._aioMacroReleaseEvidence = readMacroReleaseEvidence;
   root._aioScreenBasisEvidence = () => {
     const close = readCloseBasisEvidence();
     const macro = readMacroReleaseEvidence();
@@ -312,7 +316,15 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   // The producer's sentence is the day's question, shown as 오늘의 질문.
   // It sits inside the home verdict card, which carries the verdict it questions, so it repeats no verdict.
   // The Korean close label needs the daily record, which loads after the first top-bar render.
-  root.addEventListener?.('aio:historyLoaded', () => { try { root.document?.dispatchEvent(new root.CustomEvent('aio:quoteTopbar', { detail: {} })); } catch (_) {} });
+  // 2026-12-03: the chip also says when the daily record has not collected the latest US close ("12/2 미국 종가 수집 지연",
+  // src/domain/market/session/page-close.js) — on 12/3 it read "12/2 종가 기준" from the live quotes while 오늘 stood on
+  // 12/1 with no word of the stalled collection. Loaded with the record, off the boot path.
+  root.addEventListener?.('aio:historyLoaded', () => {
+    const repaint = () => { try { root.document?.dispatchEvent(new root.CustomEvent('aio:quoteTopbar', { detail: {} })); } catch (_) {} };
+    import('../domain/market/session/page-close.js').then(({ closeCollectionDelayText }) => {
+      root._aioCloseCollectionDelay = () => { try { return closeCollectionDelayText(root._aioHistory, clock.now()); } catch (_) { return ''; } };
+    }).catch(() => {}).finally(repaint);
+  });
   loadQuoteBasis(root, clock.now);
   root._aioLatestCompletedSessionDate = (market = 'US') => latestCompletedSession(market, clock.now())?.date || null;
   // The portfolio stress panel (src/ui/panels/portfolio-stress.js) is imported by its lazy route component
@@ -467,7 +479,6 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     await Promise.all(missing.map((symbol) => root._aioRequestOnDemandSymbol(symbol)));
     return entityProvider.readFundamentals(symbols);
   };
-  if (root?.AIO) root.AIO.readPublicEarnings = createPublicEarningsReader(root);
   const syncEntity = createEntityOrchestrator({ provider: entityProvider, commands: entityCommands });
   // Only the ticker/fundamental pages read entity state, so boot and broadcast refreshes
   // skip the SEC fundamentals projection until one of them has been shown or a ticker selected.
@@ -532,7 +543,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
         try { return String(store.getState()?.route || router.active() || '').replace(/^page-/, '') === 'screener'; } catch (_) { return false; }
       }
     }),
-    commands: screenerCommands,
+    commands: { ...screenerCommands, setData: (result, meta) => { const out = screenerCommands.setData(result, meta); announceInput(root, 'screenerRows'); return out; } },
     getState: () => store.getState(),
     ranker: computeFactorRanks,
     rankingContext: () => {
@@ -910,8 +921,8 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       return null;
     });
     const stopScreenerShown = legacy.on('aio:pageShown', onCurrentRouteShown(new Set(['screener']), ({ scope }) => syncScreenerData({ scope, refresh: screenerArtifactReadDue() }), { withScope: true }));
-    // A screen that draws rows first, opened before the critical-data gate released the screener read, reads it now.
-    const stopRowsFirstShown = legacy.on('aio:pageShown', onCurrentRouteShown(new Set([...ROWS_FIRST_ROUTES].filter((route) => route !== 'screener')), () => (store.getState()?.screener?.rows?.length || criticalData.open ? null : syncScreenerData())));
+    // A rows-first screen reads the rows unless held: a read dropped by navigation (its scope ended) left it empty till the next refresh.
+    const stopRowsFirstShown = legacy.on('aio:pageShown', onCurrentRouteShown(new Set([...ROWS_FIRST_ROUTES].filter((route) => route !== 'screener')), () => (store.getState()?.screener?.rows?.length ? null : syncScreenerData())));
     const stopAnalysisRefresh = compatibilityEvents.on('aio:refresh:done', syncAnalysis.sync);
     const stopAnalysisChanged = legacy.on('aio:entityChanged', syncAnalysis.sync);
     const stopAnalysisShown = legacy.on('aio:pageShown', onCurrentRouteShown(new Set(['home', 'signal', 'charts']), syncAnalysis.sync));
@@ -919,8 +930,10 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     // The index strip on 오늘 loads with the route (lazy chunk; the boot module set stays unchanged).
     const renderIndexStrip = () => import('../ui/components/home-index-strip.js').then(({ renderHomeIndexStrip }) => renderHomeIndexStrip({ documentRef, root })).catch(() => {});
     const stopSourcesShown = legacy.on('aio:pageShown', (event) => { const route = normalizeShownRoute(event); queueMicrotask(() => { if (disposed) return; renderPageSources(documentRef, route); if (route === 'home') { syncHomeQuoteRow({ documentRef, root }); renderIndexStrip(); } }); });
-    const stopKpiTrendHistory = compatibilityEvents.on('aio:historyLoaded', () => { if (!disposed) syncHomeQuoteRow({ documentRef, root }); });
-    const stopQuoteHeading = legacy.on('aio:liveQuotes', () => { if (!disposed) syncHomeQuoteRow({ documentRef, root }); }); // run-5: the live chip's observation time
+    // Inputs landing repaint the fold and re-derive the row-reading projections (route-inputs.js, lazy: one render on attach).
+    let stopSourcesInputs = () => {};
+    const repaintSources = () => { if (!disposed) renderPageSources(documentRef, String(router.active() || '').replace(/^page-/, '')); };
+    import('../ui/route-inputs.js').then(({ attachShellInputs }) => { if (!disposed) stopSourcesInputs = attachShellInputs(root, repaintSources, () => { syncThemes.sync(); syncEntityForConsumers(); }, () => { if (!disposed) syncHomeQuoteRow({ documentRef, root }); }); }).catch(() => {});
     queueMicrotask(() => { if (disposed) return; const initial = String(router.active() || '').replace(/^page-/, ''); renderPageSources(documentRef, initial); if (initial === 'home') { syncHomeQuoteRow({ documentRef, root }); renderIndexStrip(); } });
     // E2/LC-26: a mode change is a score input change, so re-derive the analysis slice instead of
     // leaving the hero on the previous mode until the next refresh cycle. Deliberately its own
@@ -1118,8 +1131,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       stopAnalysisChanged();
       stopAnalysisShown();
       stopSourcesShown();
-      stopKpiTrendHistory();
-      stopQuoteHeading();
+      stopSourcesInputs();
       stopAnalysisModeChange();
       stopAnalysisHistory();
       stopAnalysisSentiment();

@@ -4,8 +4,11 @@
 // fetch-data.mjs imports and re-exports them.
 import { reportIsUnconfirmed } from '../../src/domain/news/report-verification.js';
 import { isQuestionHeadline, isListicleHeadline } from '../../src/domain/news/headline-form.js';
+import { headlineEventKind, isCompanyEventKind, isViewHeadline } from '../../src/domain/news/headline-event.js';
+import { AI_LEADERS, AI_INDUSTRY_RE, AI_LEADER_QUERY, aiLeadersNamedIn } from '../../src/domain/news/ai-leaders.js';
 import { UP_WORDS, DOWN_WORDS } from '../../src/domain/news/direction-words.js';
 import { round } from './producer-math.mjs';
+import { readNumber } from '../../src/domain/shared/number.js';
 import { _fetchRss, _fetchRssWithRetry } from './producer-http.mjs';
 import { newsArticleKey, issuerNameMentioned, isNewsRevisionRow, NEWS_INTRADAY_MAX } from '../../src/domain/news/stories.js';
 
@@ -143,8 +146,20 @@ export const NEWS_FEEDS = [
     ['Credit/Bonds', 'bonds OR credit OR "bond sale" OR downgrade OR Moody\'s OR "private credit" OR yields OR loans OR debt'],
     ['Economy/Policy', 'economy OR jobs OR inflation OR "central bank" OR tariffs OR GDP OR "interest rates"'],
     ['Crypto', 'bitcoin OR crypto OR stablecoin OR ether'],
+    // v60.85 (owner 2026-12-03): the AI set by name (src/domain/news/ai-leaders.js). On 12/3 the chips query returned
+    // the Muse, Amodei and encryption stories 2/2/6 times and this one 0/6/15, plus Apple's Siri deals and Amazon's Ergo.
+    ['AI labs/Big Tech', AI_LEADER_QUERY],
+    // The US permitting and grid bill (House 12/1) behind Korean power-equipment strength on 12/3: no feed asked for the grid.
+    ['Power/Grid', '"power grid" OR grid OR transmission OR permitting OR utilities OR electricity OR transformers'],
   ].map(([name, words]) => ({ query: `(${words}) (site:reuters.com OR site:bloomberg.com OR site:cnbc.com OR site:ft.com OR site:wsj.com OR site:apnews.com) when:2d`,
     source: `Google News - Wires: ${name}`, topic: 'macro', country: 'us', tier: 1, limit: 100 })),
+  // The AI set asked of any publisher, one query per member: the labs announce on their own sites and in the tech press
+  // (DeepMind's CellGemma, the Altman–Brockman essay and the OpenRouter usage figures had no wire story on 12/1-12/3), and
+  // one query naming all of them returned 100 rows of a few members (CellGemma 0, Siri deals 0; per member 2 and 1).
+  // Tier-3 publishers still need two subjects and hold at most a third of a lane.
+  // General feeds (topic 'macro'): each row is filed by its headline (newsHeadlineTopic), so a Seoul apartment listing that
+  // names Microsoft is not an AI story because the Microsoft query returned it.
+  ...AI_LEADERS.filter((member) => member.query).map((member) => ({ query: `${member.query} when:2d`, source: `Google News - AI set: ${member.id}`, topic: 'macro', country: 'us', tier: 2, limit: 100 })),
   // The Journal's own markets feed (free, about 20 items a day, 10 the queries above did not return on 11/27).
   { url: 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain', source: 'WSJ', topic: 'macro', country: 'us', tier: 1, limit: 100 },
   // An official publisher's own feed goes quiet for days (10/29 FOMC → nothing until after the weekend), which is
@@ -161,6 +176,11 @@ const SERVER_NEWS_PRIORITY_RULES = [
   // The narratives that moved the AI complex that week matched no rule, so a headline such as
   // "Anthropic IPO valuation cut" scored topicHits 0 and was dropped by the floor below before ranking.
   { label: 'ai-narrative-funding', points: 13, re: /\b(coreweave|crwv|nebius|neoclouds?|openai|anthropic|ai bubble|ai spending|ai capex|ai trade|hyperscalers?|data cent(?:er|re) (?:debt|bonds?|financing)|gpu[- ]backed)\b/i },
+  // v60.85: the AI industry itself — a lab, a model or assistant, an AI product (src/domain/news/ai-leaders.js). "Google
+  // DeepMind launches lightweight CellGemma model" and "Amazon releases its first open-weight model, Ergo" matched no subject.
+  { label: 'ai-industry', points: 13, re: AI_INDUSTRY_RE },
+  // v60.85: the grid and its permitting (the 12/1 House bill), the US side of the Korean power-equipment trade.
+  { label: 'power-grid', points: 10, re: /\b(power grids?|electric(?:ity)? grids?|grid (?:bill|upgrades?|investment|operators?|connections?|reliability)|transmission (?:lines?|bill|projects?|capacity)|permitting (?:bill|reform|overhaul)|transformers? (?:shortage|demand|makers?)|electricity demand|data cent(?:er|re)s? (?:power|electricity))\b/i },
   { label: 'memory-cycle', points: 12, re: /\b(memory (?:chips?|prices?|makers?|stocks?)|dram|nand|micron|sandisk|cxmt|ymtc|kioxia)\b/i },
   { label: 'deleveraging-positioning', points: 12, re: /\b(deleverag\w*|hedge funds?|margin calls?|forced selling|liquidations?|unwind(?:s|ing)?|crowded trades?|short squeeze|momentum (?:crash|unwind)|risk parity)\b/i },
   { label: 'sovereign-fiscal', points: 10, re: /\b(gilts?|bunds?|jgbs?|sovereign debt|fiscal deficit|debt crisis|bond vigilantes|term premium|(?:french|european|italian|japanese) (?:debt|bonds?))\b/i },
@@ -197,13 +217,16 @@ const SERVER_NEWS_VIDEO_REPOST_RE = /\([A-Za-z0-9_-]{10,11}\)\s*$/;
 export function newsHeadlineUnverified(text) {
   return reportIsUnconfirmed(text);
 }
-const SERVER_NEWS_TIER1_SOURCE_RE = /\b(Reuters|Bloomberg|Associated Press|AP News|Financial Times|Wall Street Journal|WSJ|CNBC|Federal Reserve)\b/i; // The Fed's own press-release feed is official
+// v60.85: the AI set's own newsrooms are the primary source of its launches and statements (blog.google announced
+// CellGemma on 12/1); Google News labels them by host.
+const SERVER_NEWS_TIER1_SOURCE_RE = /\b(Reuters|Bloomberg|Associated Press|AP News|Financial Times|Wall Street Journal|WSJ|CNBC|Federal Reserve|blog\.google|openai\.com|anthropic\.com|aboutamazon\.com|nvidianews\.nvidia\.com|news\.microsoft\.com|about\.fb\.com)\b/i; // The Fed's own press-release feed is official
 // The Korean-edition feed labels these same tier-2 publishers in Korean (연합뉴스 = Yonhap), which `\b` never
 // matches around Hangul, so a Yonhap headline ranked as tier 3. Same publishers, their Korean labels — not new sources.
 // v57.69 (2026-10-15 crash audit): the intraday slot admits tier 1-2 only, and every Korean economic daily ranked
 // tier 3 — on a -6% KOSPI morning the slot held one US headline. The national economic dailies, wire services and
 // broadcasters are tier 2 (as MarketWatch/Barron's are); regional and single-topic outlets stay tier 3.
-const SERVER_NEWS_TIER2_SOURCE_RE = /\b(?:MarketWatch|Barron's|Nikkei|Yonhap|Naver|Korea JoongAng|The Korea Herald|The Hill|Yahoo Finance|Chosunbiz)\b|^(?:연합뉴스|연합인포맥스|뉴스1|뉴시스|중앙일보|조선일보|동아일보|한겨레|코리아\s?헤럴드|한국경제|한경닷컴|매일경제|서울경제|머니투데이|이데일리|파이낸셜뉴스|헤럴드경제|아시아경제|조선비즈|이투데이|KBS\s?뉴스|MBC\s?뉴스|SBS\s?뉴스|YTN)$/i;
+// v60.85: the tech press of record for the AI labs (the Cursor → Grok Build rename and the Altman essay reached no wire).
+const SERVER_NEWS_TIER2_SOURCE_RE = /\b(?:MarketWatch|Barron's|Nikkei|Yonhap|Naver|Korea JoongAng|The Korea Herald|The Hill|Yahoo Finance|Chosunbiz|TechCrunch|The Information|The Verge|WIRED|Business Insider|Axios)\b|^(?:연합뉴스|연합인포맥스|뉴스1|뉴시스|중앙일보|조선일보|동아일보|한겨레|코리아\s?헤럴드|한국경제|한경닷컴|매일경제|서울경제|머니투데이|이데일리|파이낸셜뉴스|헤럴드경제|아시아경제|조선비즈|이투데이|KBS\s?뉴스|MBC\s?뉴스|SBS\s?뉴스|YTN)$/i;
 // The list missed the spellings Google News actually returns ("AD HOC NEWS") and several content farms
 // that filled the 2026-10-06 cycle (TradingKey ×4, livetradingnews, BBN Times, simplywall.st).
 const SERVER_NEWS_LOW_QUALITY_SOURCE_RE = /\b(Ad[- ]?hoc[- ]?news|MSN|GuruFocus|IndexBox|Pluang|Bitget|Stocktwits|TradingPedia|The Vibes|WBFF|Benzinga|Zacks|TradingKey|livetradingnews|BBN Times|simplywall\.st|Simply Wall St(?:reet)?|Telangana Today|Goodreturns|Startup Fortune|BigGo Finance|Eurasia Business News|bitcoinmagazine|GoldSilver|Motley Fool|FX Leaders|Coinpedia|Blockchain\.News|TMGM|VT Markets|Markets\.com|Admirals?|Action Forex|Moomoo|Invezz|Capital\.com|Plus500|XTB|FXOpen|Exness|AvaTrade|eToro|MarketBeat|24\/7 Wall St|Vietnam\.vn|Univest|scanx(?:\.trade)?|NextBigFuture(?:\.com)?|Press Release Distribution\w*|Unisba Media|StoneX|Quantisnow|Crypto Briefing)\b/i;
@@ -229,6 +252,7 @@ const SERVER_NEWS_PRIORITY_RULES_KO = [
   { label: 'ko-geo-trade', points: 12, re: /(관세|제재|수출통제|중동|이란|호르무즈|전쟁|대미\s*투자)/ },
   // The same narratives in Korean (the 10/18 intraday "하루 800억씩 강제 청산" headline scored as plain 지수).
   { label: 'ko-ai-narrative', points: 13, re: /(코어위브|네오클라우드|오픈\s?AI|앤트로픽|앤스로픽|AI\s*(?:버블|거품|수익성)|데이터센터\s*(?:채권|부채))/i },
+  { label: 'ko-power-grid', points: 11, re: /(전력망|송전망?|변압기|전력\s?(?:설비|기기|인프라)|초고압)/ },
   { label: 'ko-deleveraging', points: 12, re: /(디레버리징|헤지\s*펀드|반대\s*매매|마진\s*콜|강제\s*(?:청산|매도)|빚투|신용\s*융자|사모\s*(?:신용|대출))/ },
   { label: 'ko-sovereign-politics', points: 9, re: /(국채\s*발작|재정\s*적자|중간\s*선거|셧다운|부채\s*한도)/ },
   // v57.87 (10/15 KOSPI -7.6% audit): the three Korean slots went to won headlines (ko-fx+10 with macro words) while
@@ -269,7 +293,7 @@ const SERVER_NEWS_OFFTOPIC_RE = /(바카라|카지노\s*게임|슬롯\s*머신|�
 // Owner 2026-10-12 (뉴스 30건 vs 50건): more slots would add noise, not news. Pages that are not articles — quote
 // pages, auto-generated price-target "forecasts", filing-form listings — and reposts whose headline names a month
 // two or more months before the cycle are dropped before ranking.
-const SERVER_NEWS_NOT_ARTICLE_RE = /(Stock Price, News, Quote|Stock Quote|Quote Price and Forecast|Quote & History|Price Target\s*[—-]\s*Prediction|Forecast\s*[—-]\s*Price Target|^Form\s+\d|\bForm 4\b|Stock Price Today|Prices? Today\s*(?:\||$)|Price Prediction (?:for )?20\d\d|charts, data and news|Prediction for Tomorrow|^Opinion\s*\||Roundup: Market Talk|^Prediction:|^Final Trade:|\b401\(k\)|\bRoth IRA\b|^\[표\]|\[사설\]|\[인터뷰\]|\[부고\]|\[인사\]|초고수|코인 모닝콜)/i; // "Crude Oil Prices Today | OilPrice.com" is a quote page
+const SERVER_NEWS_NOT_ARTICLE_RE = /(Stock Price, News, Quote|Stock Quote|Quote Price and Forecast|Quote & History|Price Target\s*[—-]\s*Prediction|Forecast\s*[—-]\s*Price Target|^Form\s+\d|\bForm 4\b|Stock Price Today|interactive stock chart|Prices? Today\s*(?:\||$)|Price Prediction (?:for )?20\d\d|charts, data and news|Prediction for Tomorrow|^Opinion\s*\||Roundup: Market Talk|^Prediction:|^Final Trade:|\b401\(k\)|\bRoth IRA\b|^\[표\]|\[사설\]|\[인터뷰\]|\[부고\]|\[인사\]|초고수|코인 모닝콜)/i; // "Crude Oil Prices Today | OilPrice.com" is a quote page
 const NEWS_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 export function serverNewsHeadlineMonthStale(headline, nowMs = Date.now()) {
   const match = String(headline || '').toLowerCase().match(/\b(january|february|march|april|june|july|august|september|october|november|december)\s+\d{1,2}\b/);
@@ -291,13 +315,28 @@ const SERVER_NEWS_POLITICS_MARKET_RE = /\b(stocks?|markets?|investors?|wall stre
 //   11/14 through "dollar" + "market" and took a 거시 floor seat.
 // - A headline whose subject is the market as a whole moving (index, the market, yields) or that names a release scheduled
 //   for its day (the macro calendar) is what explains the session, and ranks above a single-name note.
-export const NEWS_RANKING_RULE = 'subject-session-v2'; // published as meta.newsRankingRule; v2: the subject rules changed (outlook alone is no earnings subject, financials is one), so a bundle cut under v1 is not held to them
+// v3 (12/1): a company event (deal, guidance, regulatory step; src/domain/news/headline-event.js) naming a mega-cap adds
+// COMPANY_EVENT_POINTS and a view or buy case loses VIEW_POINTS ("Cerebras Stock Jumps 25%. A Shock Nvidia Deal…" 64 sat
+// under "BlackRock turns bullish on US stocks…" 71). The page's pick adds the ledger's own weights on top (news-picks.js).
+// v4 (12/3): the five 중요 뉴스 were three yield wraps, a Wall Street wrap and "RBC Earnings Miss as Capital Markets Fall
+// Short" (74, a market-scope hit on a bank's division) while "Salesforce stock sinks 10% on weak earnings and revenue
+// forecast" (64) and four outlets' "Bitcoin crashes below $54K" (63-70) stayed in the later list. A company event whose
+// headline states its stock's own move of REACTION_MIN_PCT or more adds REACTION_POINTS (statedStockReaction), and a move
+// the day ledger calls unusual (a price fact's |z| past its usual daily range) reported by ASSET_MOVE_MIN_SOURCES
+// publishers adds ASSET_MOVE_POINTS to each of them (liftReportedAssetMoves) — either outranks a wrap's market-scope term.
+export const NEWS_RANKING_RULE = 'subject-session-v4'; // published as meta.newsRankingRule; v2: the subject rules changed (outlook alone is no earnings subject, financials is one), so a bundle cut under v1 is not held to them
+const COMPANY_EVENT_POINTS = 6;
+export const REACTION_POINTS = 14;
+export const REACTION_MIN_PCT = 5;
+export const ASSET_MOVE_POINTS = 14;
+export const ASSET_MOVE_MIN_SOURCES = 2;
+const VIEW_POINTS = 10;
 const CONTEXT_RULES = new Set(['market-general']);
 const CROSS_SUBJECT_POINTS = 4;
 const MARKET_SCOPE_POINTS = 10;
 const SCHEDULED_EVENT_POINTS = 8;
 const MARKET_SCOPE_RE = new RegExp([
-  String.raw`(?:(?:^|\b(?:u\.s\.|us|global|asian|european|world|chip|tech|bank)\s)stocks|\b(?:wall st(?:reet)?|s&p 500|nasdaq|dow(?: jones)?|equities|stock market|markets|treasur(?:y|ies)|bond yields?|(?:10|30)-year(?: treasury)? yields?))\b[^|]{0,40}\b(?:rall(?:y|ies|ied)|rebound(?:s|ed)?|u-turn|slump(?:s|ed)?|slides?|slid|tumble[sd]?|plunge[sd]?|surge[sd]?|sinks?|sank|falls?|fell|drops?|dropped|rises?|rose|climb(?:s|ed)?|gain(?:s|ed)?|jump(?:s|ed)?|mixed|sell-?off|rout|nears?|tops?|hits?|wrap)\b`,
+  String.raw`(?:(?:^|\b(?:u\.s\.|us|global|asian|european|world|chip|tech|bank)\s)stocks|\b(?:wall st(?:reet)?|s&p 500|nasdaq|dow(?: jones)?|equities|stock market|(?<!capital )markets|treasur(?:y|ies)|bond yields?|(?:10|30)-year(?: treasury)? yields?))\b[^|]{0,40}\b(?:rall(?:y|ies|ied)|rebound(?:s|ed)?|u-turn|slump(?:s|ed)?|slides?|slid|tumble[sd]?|plunge[sd]?|surge[sd]?|sinks?|sank|falls?|fell|drops?|dropped|rises?|rose|climb(?:s|ed)?|gain(?:s|ed)?|jump(?:s|ed)?|mixed|sell-?off|rout|nears?|tops?|hits?|wrap)\b`,
   // a group of stocks moving together ("sparks AI cloud stock rally", "chip stock selloff"), not one name rising
   String.raw`\bstocks? (?:rall(?:y|ies)|sell-?off|rout|slump|plunge|surge)\b`,
   String.raw`(?:뉴욕증시|美\s?증시|미\s?증시|코스피|코스닥|증시|국채\s?금리|장기\s?금리)[^|]{0,24}(?:급등|급락|반등|하락|상승|약세|강세|출렁|마감|최고|최저)`
@@ -430,9 +469,70 @@ export function scoreServerNewsItem(item) {
     score -= 10;
     reasons.push('listicle-10');
   }
+  const eventKind = headlineEventKind({ title: headline });
+  if (isViewHeadline({ title: headline }) && !isListicleHeadline(headline)) {
+    score -= VIEW_POINTS;
+    reasons.push(`view-${VIEW_POINTS}`);
+  } else if (isCompanyEventKind(eventKind) && (matched.some((rule) => rule.label === 'mega-cap') || aiLeadersNamedIn(headline).length)) {
+    score += COMPANY_EVENT_POINTS;
+    reasons.push(`event-${eventKind}+${COMPANY_EVENT_POINTS}`);
+  }
+  const reaction = isCompanyEventKind(eventKind) ? statedStockReaction(headline) : null;
+  if (reaction && Math.abs(reaction.pct) >= REACTION_MIN_PCT) {
+    score += REACTION_POINTS;
+    reasons.push(`reaction-${eventKind}+${REACTION_POINTS}`);
+  }
 
   score = Math.max(0, Math.min(100, Math.round(score)));
   return { score, selectionReason: reasons.slice(0, 10).join(' | ') };
+}
+
+// A single stock's own move the headline states with its figure: "Salesforce stock sinks 10%", "Macy's shares drop 15%",
+// "Cerebras Stock Jumps 25%", "주가 12% 급락". A market's move ("Stocks fall 2%") is no company's; the caller asks only of a
+// headline that reports a company event.
+const REACTION_VERB = String.raw`(?:sinks?|sank|slumps?|plunges?|plummets?|tumbles?|drops?|dropped|falls?|fell|slides?|slid|dives?|tanks?|craters?|sheds?|loses?|lost|sink|jumps?|soars?|surges?|spikes?|climbs?|rises?|rose|gains?|pops?|leaps?|rockets?|skyrockets?|rall(?:y|ies|ied)|down|up)`;
+const REACTION_EN = new RegExp(String.raw`\b(?:stock|shares)\b[^,;:|]{0,30}?\b${REACTION_VERB}\b\s+(?:as much as |more than |nearly |almost |over |about |by |roughly )?(\d+(?:\.\d+)?)\s?%`, 'i');
+const REACTION_KO = /주가[^,.]{0,16}?(\d+(?:\.\d+)?)\s?%\s?(급락|급등|폭락|폭등|하락|상승|떨어|올라|뛰)/;
+/** `{ pct, way }` for a stock's own stated move (way +1 a rise, -1 a fall), or null. */
+export function statedStockReaction(title) {
+  const text = String(title || '');
+  const en = text.match(REACTION_EN);
+  if (en) { const way = DOWN_WORDS.test(en[0]) && !UP_WORDS.test(en[0]) ? -1 : UP_WORDS.test(en[0]) && !DOWN_WORDS.test(en[0]) ? 1 : /\bdown\b/i.test(en[0]) ? -1 : 1; return { pct: way * Number(en[1]), way }; }
+  const ko = text.match(REACTION_KO);
+  if (ko) { const way = /급락|폭락|하락|떨어/.test(ko[2]) ? -1 : 1; return { pct: way * Number(ko[1]), way }; }
+  return null;
+}
+
+// The day ledger's price facts whose instrument a headline's asset class prices (newsHeadlineSignature `assets`).
+// Indexes are left out: an index's move is the market wraps' own subject (MARKET_SCOPE_POINTS).
+const LEDGER_ASSET_CLASS = Object.freeze({ btc: 'crypto', eth: 'crypto', wti: 'oil', brent: 'oil', gold: 'metal', silver: 'metal', tnx: 'rates', dgs2: 'rates', dxy: 'fx', usdjpy: 'fx', usdkrw: 'fx' });
+/** [{ asset, cls, way, date }] — the published market-day ledger's price moves beyond their usual daily range (`unusual`). */
+export function newsAssetMovesOf(day) {
+  return (Array.isArray(day?.facts) ? day.facts : [])
+    .filter((fact) => fact?.kind === 'price' && fact.unusual === true && LEDGER_ASSET_CLASS[fact.asset] && Boolean(readNumber(fact.change)))
+    .map((fact) => ({ asset: fact.asset, cls: LEDGER_ASSET_CLASS[fact.asset], way: Math.sign(readNumber(fact.change)), date: fact.date || null }));
+}
+/**
+ * Adds ASSET_MOVE_POINTS to each scored candidate that reports one of `moves` (its asset class, the move's direction and
+ * no other) when ASSET_MOVE_MIN_SOURCES or more publishers (tier 1-3) in `items` report it. Mutates and returns `items`.
+ */
+export function liftReportedAssetMoves(items, moves) {
+  const list = Array.isArray(items) ? items : [];
+  for (const move of Array.isArray(moves) ? moves : []) {
+    const reports = list.filter((it) => it && it.score > 0 && Number(it.tier) <= 3 && !String(it.selectionReason || '').includes(`asset-move-${move.cls}`)).filter((it) => {
+      const signature = newsHeadlineSignature(cleanNewsTitle(it.title, it.source, it._sourceRaw));
+      return signature.assets.has(move.cls) && signature.way === move.way;
+    });
+    const publishers = new Set(reports.map((it) => String(it.source || it.feedSource || '').trim().toLowerCase()).filter(Boolean));
+    if (publishers.size < ASSET_MOVE_MIN_SOURCES) continue;
+    // A wrap that names the move already holds MARKET_SCOPE_POINTS for it: the move is counted once.
+    for (const it of reports) {
+      const points = String(it.selectionReason || '').includes('market-scope+') ? ASSET_MOVE_POINTS - MARKET_SCOPE_POINTS : ASSET_MOVE_POINTS;
+      it.score = Math.min(100, it.score + points);
+      it.selectionReason = `${it.selectionReason} | asset-move-${move.cls}+${points}`;
+    }
+  }
+  return list;
 }
 
 function serverNewsSourceTierLabel(tier) {
@@ -569,10 +669,11 @@ const NEWS_KEY_ENTITIES = [
   ['tariff', /\btariffs?\b|관세/i],
   ['dollar-fx', /\b(?:dollar|dxy|yen|euro|yuan)\b|환율|원·?달러|엔화/i],
   ['treasury', /\b(?:treasur(?:y|ies)|bond yields?|10-year)\b|국채/i],
-  ['nvidia', /\bnvidia\b|엔비디아/i],
+  // v60.85: each member of the AI set is its own entity (src/domain/news/ai-leaders.js), so one company's events take their
+  // own event seats; OpenAI and Anthropic shared one key before.
+  ...AI_LEADERS.map((row) => [row.id, row.re]),
   ['semis', /\b(?:semiconductors?|chips?|chipmakers?)\b|반도체/i],
   ['coreweave', /\b(?:coreweave|crwv)\b|코어위브/i],
-  ['anthropic-openai', /\b(?:anthropic|openai)\b|앤트로픽|앤스로픽|오픈\s?AI/i],
   ['memory', /\b(?:dram|nand|hbm|memory chips?|memory prices?|cxmt)\b|메모리|D램|낸드/i],
   ['hedge-funds', /\b(?:hedge funds?|deleverag\w*)\b|헤지\s*펀드|디레버리징/i],
   ['ecb', /\b(?:ecb|european central bank|lagarde)\b|유럽중앙은행/i],
@@ -621,7 +722,7 @@ export function createNewsTopicCap({ caps = NEWS_ENTITY_SINGLE_CAP, fallback = N
 // A topical feed's rows, Korean rows and mover rows keep the feed's topic.
 const NEWS_GENERAL_TOPIC = 'macro';
 const NEWS_SUBJECT_TOPIC = Object.freeze({
-  'ai-semis': 'semi', 'ai-narrative-funding': 'semi', 'memory-cycle': 'semi',
+  'ai-semis': 'semi', 'ai-narrative-funding': 'semi', 'memory-cycle': 'semi', 'ai-industry': 'semi', 'power-grid': 'energy',
   'credit-funding': 'credit', 'deleveraging-positioning': 'credit', 'sovereign-fiscal': 'credit', 'fx-bonds-commodities': 'fxbond',
   'geopolitics-energy': 'geo', 'energy-commodities': 'energy',
   'corporate-action': 'equity', 'earnings-guidance': 'earnings', 'analyst-action': 'analyst', 'mega-cap': 'equity',
@@ -651,14 +752,18 @@ export const NEWS_LANES = Object.freeze([
   { id: 'world', seats: 10, feeds: ['Google News - Japan/China/Europe'] },
   { id: 'macro', seats: 36, topics: ['macro'] },
   { id: 'rates-credit', seats: 20, topics: ['fxbond', 'credit'] },
-  { id: 'ai-semis', seats: 20, topics: ['semi'] },
-  { id: 'companies', seats: 28, topics: ['equity', 'earnings', 'analyst'] },
+  // v60.85 (owner 2026-12-03): `eventSeats` are held for the AI set's own events (src/domain/news/ai-leaders.js: a launch, a
+  // model or chip release, a policy statement, a partnership) once the lane's seats are taken. On 12/2 01:51Z the AI lane
+  // passed 43 candidates as lane-full while its 20 seats held stock-move and market-wrap reports.
+  { id: 'ai-semis', seats: 20, eventSeats: 10, topics: ['semi'] },
+  { id: 'companies', seats: 28, eventSeats: 4, topics: ['equity', 'earnings', 'analyst'] },
   { id: 'financials', seats: 8, topics: ['financials'] },
   { id: 'energy-geo', seats: 20, topics: ['energy', 'geo'] },
   { id: 'healthcare', seats: 6, topics: ['healthcare'] },
   { id: 'crypto', seats: 6, topics: ['crypto'] },
 ].map((lane) => Object.freeze(lane)));
-export const NEWS_BUNDLE_SIZE = NEWS_LANES.reduce((sum, lane) => sum + lane.seats, 0);
+/** The most rows a bundle can hold: every lane's seats and its AI-set event seats. */
+export const NEWS_BUNDLE_SIZE = NEWS_LANES.reduce((sum, lane) => sum + lane.seats + (lane.eventSeats || 0), 0);
 const NEWS_GENERAL_LANE = NEWS_LANES.find((lane) => lane.id === 'macro');
 /** The lane a candidate competes in: its feed's own lane when the feed has one, else its topic's; null for neither. */
 export function newsLaneOf(item) {
@@ -790,6 +895,20 @@ export function carriedIntradayCandidates(intraday, cycle) {
 // The 08:00 bundle from scored candidates, lane by lane (NEWS_LANES): each lane fills its own seats in score order under
 // its own publisher, entity and tier-3 caps, and one event holds one seat across the whole bundle; published in rank
 // order. A lane short of candidates leaves its seats empty. Pure, so the expect suite can print what a fixed pool publishes.
+/** The event seat a headline may take past the entity caps: `<kind>|<entities>` for a company event, else null. */
+export function companyEventSeat(title) {
+  const kind = headlineEventKind({ title });
+  const entities = newsKeyEntities(title);
+  return isCompanyEventKind(kind) && entities.length ? `${kind}|${entities.join('+')}` : null;
+}
+/** The AI-set member whose own event a headline reports (for a lane's `eventSeats`): the first member named, else null. */
+export function aiLeaderEventSeat(title) {
+  const [member] = aiLeadersNamedIn(title);
+  return member && isCompanyEventKind(headlineEventKind({ title })) ? member.id : null;
+}
+/** Event seats one AI-set member may hold in a lane (12/1: Google's CellGemma and Gemini launches on one day). */
+export const NEWS_LEADER_EVENT_SEATS_PER_MEMBER = 2;
+
 export function selectNewsBundle(items, krItems) {
   const byScore = (a, b) => (b.score || 0) - (a.score || 0) || (a.tier || 9) - (b.tier || 9) || (b.ts || 0) - (a.ts || 0);
   const pool = new Map(NEWS_LANES.map((lane) => [lane.id, []]));
@@ -861,7 +980,7 @@ export function selectNewsBundle(items, krItems) {
   // earlier lane took a Bank of Japan story from Reuters in a later one).
   const lanes = new Map(NEWS_LANES.map((lane) => {
     const korean = lane.id === NEWS_KOREA_LANE;
-    const state = { lane, korean, taken: 0, tier3Taken: 0, source: new Map(), moverTaken: new Set(),
+    const state = { lane, korean, taken: 0, tier3Taken: 0, source: new Map(), moverTaken: new Set(), eventSeats: new Set(), leaderTaken: 0, leaderSeats: new Map(),
       // N11: paraphrases of one story share key entities ("oil" + "saudi"); see createNewsTopicCap.
       topicCap: createNewsTopicCap(),
       // Why a candidate did not take a seat, counted per lane (the run's receipt: meta.newsLaneHealth).
@@ -873,7 +992,9 @@ export function selectNewsBundle(items, krItems) {
   const admit = (it, state) => {
     const { lane, korean, health } = state;
     const pass = (why) => { health.passed[why] = (health.passed[why] || 0) + 1; return false; };
-    if (state.taken >= lane.seats) return pass('lane-full');
+    // A full lane still seats an AI-set member's own event in one of its event seats, at most two per member.
+    const leaderSeat = state.taken >= lane.seats && lane.eventSeats ? aiLeaderEventSeat(cleanTitle(it)) : null;
+    if (state.taken >= lane.seats && (!leaderSeat || state.leaderTaken >= lane.eventSeats || (state.leaderSeats.get(leaderSeat) || 0) >= NEWS_LEADER_EVENT_SEATS_PER_MEMBER)) return pass('lane-full');
     const k = newsArticleKey(it);
     if (seen.has(k)) return pass('same-event');
     const holder = eventHolder(it);
@@ -882,18 +1003,27 @@ export function selectNewsBundle(items, krItems) {
     if (it.mover && state.moverTaken.has(it.mover)) return pass('mover-second-headline');
     const laneCounted = Number(it.tier) <= (korean ? 2 : 1);
     if (laneCounted ? state.source.get(sourceKey(it)) >= newsLaneSourceCap(lane) : bundleSource.get(sourceKey(it)) >= NEWS_SOURCE_CAP) return pass('publisher-cap');
-    if (state.topicCap.full(cleanTitle(it))) return pass('entity-cap');
-    if (!korean && bundleEntities.full(cleanTitle(it))) return pass('entity-cap-bundle');
+    // v60.85 (owner 2026-12-02, 12/1): a company's own event (a deal, a product or roadmap announcement, a results print,
+    // a regulatory step: headline-event.js) is another story than the reports of its stock. Nvidia's four seats in the
+    // AI lane held its rebound, the Lutnick testimony, Cerebras and the CFO, and "Nvidia debuts supercomputer for space
+    // data centers" (Reuters, 71) and the SpaceX system (CNBC) were passed as entity-cap. One seat per entity and event
+    // kind may go past the entity caps; same-event, publisher and lane seats still apply.
+    const eventSeat = companyEventSeat(cleanTitle(it));
+    const overCap = state.topicCap.full(cleanTitle(it)) ? 'entity-cap' : !korean && bundleEntities.full(cleanTitle(it)) ? 'entity-cap-bundle' : null;
+    if (overCap && (!eventSeat || state.eventSeats.has(eventSeat))) return pass(overCap);
+    if (overCap) { state.eventSeats.add(eventSeat); health.eventSeats = (health.eventSeats || 0) + 1; }
     // Coverage pass (owner-approved): aggregators and trade sites (tier 3) held 18 of 40 slots on 10/27. At most three
     // seats in ten of a lane, and outside the Korean lane (few Korean outlets) a tier-3 headline needs two subject hits
     // (broad market vocabulary is context, scoreServerNewsItem CONTEXT_RULES).
-    if (Number(it.tier) >= 3 && state.tier3Taken >= newsLaneTier3Cap(lane)) return pass('tier3-share');
+    // An AI-set event seat is outside the share: the labs' launches are told by the tech press (DeepMind's CellGemma had
+    // its own blog and tier-3 outlets on 12/1, no wire); such a row still needs two subjects.
+    if (Number(it.tier) >= 3 && !leaderSeat && state.tier3Taken >= newsLaneTier3Cap(lane)) return pass('tier3-share');
     if (Number(it.tier) >= 3 && !korean && !((it.subjectHits ?? it.topicHits) >= 2)) return pass('tier3-one-subject');
     seen.add(k);
     admitted.add(it);
-    state.taken += 1;
-    health.taken = state.taken;
-    if (Number(it.tier) >= 3) state.tier3Taken += 1;
+    if (leaderSeat) { state.leaderTaken += 1; state.leaderSeats.set(leaderSeat, (state.leaderSeats.get(leaderSeat) || 0) + 1); health.leaderEventSeats = state.leaderTaken; } else state.taken += 1;
+    health.taken = state.taken + state.leaderTaken;
+    if (Number(it.tier) >= 3 && !leaderSeat) state.tier3Taken += 1;
     if (it.mover) state.moverTaken.add(it.mover);
     state.source.set(sourceKey(it), (state.source.get(sourceKey(it)) || 0) + 1);
     state.topicCap.add(cleanTitle(it));
@@ -930,7 +1060,7 @@ export function selectNewsBundle(items, krItems) {
 
 // The caller passes the run's attempt time so the collected cycle and meta.newsCycleEnd are one cut even when a
 // run straddles 08:00 KST (23:00Z); otherwise newsIntraday is picked against the previous cut and fails the gate.
-export async function fetchNews(nowMs = Date.now(), { carry = null, carryIntraday = null, schedules = null, movers = [] } = {}) {
+export async function fetchNews(nowMs = Date.now(), { carry = null, carryIntraday = null, schedules = null, movers = [], moves = [] } = {}) {
   const cycle = getKst0800NewsCycle(nowMs);
   const items = [];    // US/글로벌 피드
   const krItems = [];  // 한국 전용 (reserved slot)
@@ -1020,6 +1150,7 @@ export async function fetchNews(nowMs = Date.now(), { carry = null, carryIntrada
     if (!(row.topicHits > 0) || row.tier >= 4 || !(row.score > 0)) continue;
     (row.topic === 'kr' ? krItems : items).push(row);
   }
+  liftReportedAssetMoves(items, moves); // the ledger's unusual asset moves, counted over the whole pool (krItems are Korean outlets' own lane)
   const { out, carriedPicked, carriedRows, laneHealth } = selectNewsBundle(items, krItems);
   Object.defineProperty(out, 'laneHealth', { value: laneHealth, enumerable: false });
   // The provisional intraday slot rides on the same array without entering its JSON (non-enumerable), so every
@@ -1030,7 +1161,7 @@ export async function fetchNews(nowMs = Date.now(), { carry = null, carryIntrada
   // look productive because its earlier articles are carried until the cycle rolls over.
   for (const row of out) { if (carriedRows.has(row)) continue; const health = feedHealth.find((h) => h.source === row.feedSource); if (health) health.selected += 1; }
   Object.defineProperty(out, 'feedHealth', { value: feedHealth, enumerable: false });
-  Object.defineProperty(out, 'intraday', { value: selectNewsIntraday(intradayCandidates, { cycleEndMs: cycle.endMs, nowMs, canonical: out }), enumerable: false }); // The run's clock, as the cycle
+  Object.defineProperty(out, 'intraday', { value: selectNewsIntraday(intradayCandidates, { cycleEndMs: cycle.endMs, nowMs, canonical: out, moves }), enumerable: false }); // The run's clock, as the cycle
   Object.defineProperty(out, 'slotPool', { value: slotPool, enumerable: false }); // scripts/lib/market-timeline.mjs
   return out;
 }
@@ -1043,7 +1174,7 @@ export async function fetchNews(nowMs = Date.now(), { carry = null, carryIntrada
 export { NEWS_INTRADAY_MAX };
 export const NEWS_INTRADAY_POLICY = 'kst-0800-after-provisional';
 export const NEWS_INTRADAY_LABEL = '08:00 이후 장중 속보 · 잠정';
-export function selectNewsIntraday(candidates, { cycleEndMs, nowMs = Date.now(), canonical = [], max = NEWS_INTRADAY_MAX } = {}) {
+export function selectNewsIntraday(candidates, { cycleEndMs, nowMs = Date.now(), canonical = [], max = NEWS_INTRADAY_MAX, moves = [] } = {}) {
   if (!Number.isFinite(cycleEndMs)) return [];
   const scored = [];
   for (const raw of Array.isArray(candidates) ? candidates : []) {
@@ -1055,6 +1186,7 @@ export function selectNewsIntraday(candidates, { cycleEndMs, nowMs = Date.now(),
     if (!(item.topicHits > 0) || !(item.score > 0) || !(item.tier <= 2)) continue;
     scored.push(item);
   }
+  liftReportedAssetMoves(scored, moves);
   scored.sort((a, b) => (b.score || 0) - (a.score || 0) || b.ts - a.ts);
   const seen = new Set((Array.isArray(canonical) ? canonical : []).map((row) => newsArticleKey(row)));
   const signatures = (Array.isArray(canonical) ? canonical : []).map((row) => newsHeadlineSignature(row?.title));

@@ -77,20 +77,6 @@ try {
   if (!boot.navigationInstalled || !boot.hasNavigate) throw new Error(`typed navigation facade not installed: ${JSON.stringify(boot)}`);
   if (!boot.summaryBlocked) throw new Error('offline sentiment must remain blocked');
   await waitForTopbar('서버 ', 'initial snapshot', 15000);
-  // The native runtime skips the legacy home repaint after the snapshot, so the home VIX cell has its own
-  // sink; with a published VIX close it must not stay '—'.
-  // That sink (window._aioRenderHomeVix) is installed by src/app/legacy-screen-bridges.js, a lazy chunk outside
-  // the boot set, so the topbar can be ready before it. Asserting before it lands failed on slow runners (three threads
-  // on 11/08, each passing on rerun); the check now waits for the sink it tests.
-  await page.waitForFunction(() => typeof window._aioRenderHomeVix === 'function', null, { timeout: 15000 });
-  const homeVix = await page.evaluate(() => {
-    const cell = document.getElementById('home-vix-value');
-    if (!cell) return { cell: null, snap: null };
-    cell.textContent = '—';
-    window.applyDataSnapshot?.();
-    return { cell: cell.textContent.trim(), snap: Math.max(Number(window.DATA_SNAPSHOT?.vix) || 0, Number(window._liveData?.['^VIX']?.price) || 0) };
-  });
-  if (homeVix.cell != null && homeVix.snap > 0 && !/^\d+\.\d{2}$/.test(homeVix.cell)) throw new Error(`home VIX cell ignored the snapshot close: ${JSON.stringify(homeVix)}`);
   const quoteTopbar = await page.evaluate(() => {
     const el = document.getElementById('live-quote-ts');
     return {
@@ -321,21 +307,8 @@ try {
     nativeLiveSinkCount: document.querySelectorAll('#page-fxbond[data-aio-architecture-renderer="native"] [data-live-price], #page-fxbond[data-aio-architecture-renderer="native"] [data-live-chg]').length,
     retired: ['fxbond-risk-pill', 'yc-inversion-badge', 'carry-score-bar', 'cam-verdict-text', 'sc-2s10s', 'fxbond-tnx-trend', 'koreaCurveChart'].filter((id) => document.getElementById(id))
   }));
-  // The same measure must read the same on every screen. F&G's day change came from
-  // CNN's previous_close on home and from the completed-close history on 투자 심리 (+3 vs +2), and the
-  // sentiment summary used 350bp/+15bp beside cards using 450bp/+25bp.
-  await page.evaluate(() => window.AIO_ARCH.navigate('home'));
-  await page.waitForFunction(() => document.getElementById('page-home')?.classList.contains('active'));
-  const homeFg = await page.evaluate(() => document.getElementById('home-fg-delta')?.textContent || '');
-  await page.evaluate(() => window.AIO_ARCH.navigate('sentiment'));
-  await page.waitForFunction(() => document.getElementById('page-sentiment')?.dataset.aioSentimentBoardRenderer === 'native');
-  const sentimentFg = await page.evaluate(() => document.querySelector('#page-sentiment [data-metric="fg"] .trend-card-change')?.textContent || '');
-  const fgNumber = (text, label) => { const m = new RegExp(`${label}\\s*([+−-]?\\d+)`).exec(text); return m ? Number(m[1].replace('-', '-')) : null; };
-  // The change carries its own name; an unlabelled number read as a second score. Empty = no history yet.
-  if (homeFg.trim() && !/^(전일 대비 [+-]\d+|전일과 같음)$/.test(homeFg.trim())) throw new Error(`v59.74 QA-SENT-29 home F&G change lost its label: ${JSON.stringify(homeFg)}`);
-  const homeFgDelta = fgNumber(homeFg, '전일 대비');
-  const sentimentFgDelta = fgNumber(sentimentFg, '전일');
-  if (homeFgDelta != null && sentimentFgDelta != null && homeFgDelta !== sentimentFgDelta) throw new Error(`P1428 F&G day change differs across screens: home=${homeFg} sentiment=${sentimentFg}`);
+  // The same measure must read the same on every screen (P1428). v60.85: the home F&G chip left 오늘, so 투자 심리 is
+  // the one screen printing the day change; the shared rule table below is what both read.
   const rulesShared = await page.evaluate(async () => {
     const { RULES } = await import(new URL('src/domain/rules/thresholds.js', document.baseURI).href);
     return RULES.credit.stressAtBp === 450 && RULES.credit.widen5dBp === 25;
@@ -428,26 +401,12 @@ try {
     nativeLeadersExists: !!document.getElementById('theme-detail-native-leaders'),
     nativeLeadersHidden: document.getElementById('theme-detail-native-leaders')?.hidden ?? true,
     nativeLeaderCardCount: document.querySelectorAll('#theme-detail-native-leaders [data-action="showTicker"]').length,
-    nativeTemperatureExists: !!document.getElementById('theme-detail-native-temperature'),
-    nativeTemperatureHidden: document.getElementById('theme-detail-native-temperature')?.hidden ?? true,
-    nativeTemperatureText: document.getElementById('theme-detail-native-temperature')?.textContent || '',
-    nativeSpreadExists: !!document.getElementById('theme-detail-native-spread'),
-    nativeSpreadHidden: document.getElementById('theme-detail-native-spread')?.hidden ?? true,
-    nativeSpreadText: document.getElementById('theme-detail-native-spread')?.textContent || '',
-    nativeBreadthHealthExists: !!document.getElementById('theme-detail-native-breadth-health'),
-    nativeBreadthHealthHidden: document.getElementById('theme-detail-native-breadth-health')?.hidden ?? true,
-    nativeBreadthHealthText: document.getElementById('theme-detail-native-breadth-health')?.textContent || '',
-    nativeSubthemeGapExists: !!document.getElementById('theme-detail-native-subtheme-gap'),
-    nativeSubthemeGapHidden: document.getElementById('theme-detail-native-subtheme-gap')?.hidden ?? true,
-    nativeSubthemeGapText: document.getElementById('theme-detail-native-subtheme-gap')?.textContent || '',
-    nativeBenchmarkExists: !!document.getElementById('theme-detail-native-benchmark'),
-    nativeBenchmarkHidden: document.getElementById('theme-detail-native-benchmark')?.hidden ?? true,
-    nativeBenchmarkText: document.getElementById('theme-detail-native-benchmark')?.textContent || '',
+    nativePlaybookExists: !!document.getElementById('theme-detail-native-playbook'), // v60.85: the five same-day panels left the detail (the head's member median and the chips carry the day)
     legacyContentExists: !!document.getElementById('theme-detail-legacy-content'),
     legacyContentEmpty: (document.getElementById('theme-detail-legacy-content')?.textContent || '').trim().length === 0,
     renderer: document.getElementById('page-themes')?.dataset.aioArchitectureRenderer || null
   }));
-  if (!themeDetailRoute.panelExists || themeDetailRoute.panelRenderer !== 'native' || themeDetailRoute.panelDisplay !== 'block' || !themeDetailRoute.nativeSummaryExists || themeDetailRoute.nativeSummaryHidden || !themeDetailRoute.nativeCompositionExists || themeDetailRoute.nativeCompositionHidden || !themeDetailRoute.nativeCompositionText.trim() || !themeDetailRoute.nativeLeadersExists || themeDetailRoute.nativeLeadersHidden || themeDetailRoute.nativeLeaderCardCount < 1 || !themeDetailRoute.nativeTemperatureExists || themeDetailRoute.nativeTemperatureHidden || !themeDetailRoute.nativeTemperatureText.trim() || !themeDetailRoute.nativeSpreadExists || themeDetailRoute.nativeSpreadHidden || !themeDetailRoute.nativeSpreadText.trim() || !themeDetailRoute.nativeBreadthHealthExists || themeDetailRoute.nativeBreadthHealthHidden || !themeDetailRoute.nativeBreadthHealthText.trim() || !themeDetailRoute.nativeSubthemeGapExists || themeDetailRoute.nativeSubthemeGapHidden || !themeDetailRoute.nativeSubthemeGapText.trim() || !themeDetailRoute.nativeBenchmarkExists || themeDetailRoute.nativeBenchmarkHidden || !themeDetailRoute.nativeBenchmarkText.trim() || !themeDetailRoute.legacyContentExists || !themeDetailRoute.legacyContentEmpty || themeDetailRoute.renderer !== 'native') throw new Error(`theme-detail native panel/summary/composition/leaders/temperature/spread/breadth-health/subtheme-gap/benchmark/retired-legacy boundary failed: ${JSON.stringify(themeDetailRoute)}`);
+  if (!themeDetailRoute.panelExists || themeDetailRoute.panelRenderer !== 'native' || themeDetailRoute.panelDisplay !== 'block' || !themeDetailRoute.nativeSummaryExists || themeDetailRoute.nativeSummaryHidden || !themeDetailRoute.nativeCompositionExists || themeDetailRoute.nativeCompositionHidden || !themeDetailRoute.nativeCompositionText.trim() || !themeDetailRoute.nativeLeadersExists || themeDetailRoute.nativeLeadersHidden || themeDetailRoute.nativeLeaderCardCount < 1 || !themeDetailRoute.nativePlaybookExists || !themeDetailRoute.legacyContentExists || !themeDetailRoute.legacyContentEmpty || themeDetailRoute.renderer !== 'native') throw new Error(`theme-detail native panel/summary/composition/leaders/playbook/retired-legacy boundary failed: ${JSON.stringify(themeDetailRoute)}`);
   await page.evaluate(() => window.closeThemeDetail?.());
   await page.evaluate(() => window.showTicker('NVDA'));
   await page.waitForFunction(() => document.getElementById('page-ticker')?.dataset.aioArchitectureRoute === 'ticker');
@@ -493,7 +452,7 @@ try {
       && panel?.style.display === 'block'
       && panel?.dataset.currentTheme === themeId
       && summary?.hidden === false
-      && /구성 기준(일 미검증| \d{4}-\d{2}-\d{2})/.test(document.querySelector('#page-themes .thp-expert-title')?.title || '') /* P1588: reviewed membership states its date (hover) */;
+      && /구성 기준(일 미검증| \d{4}-\d{2}-\d{2})/.test(document.querySelector('#page-themes .thp-summary-title')?.title || '') /* P1588: reviewed membership states its date (hover) */;
   }, relatedThemeId, { timeout: 10000 });
   const tickerThemeBridge = await page.evaluate((themeId) => ({
     requestedThemeId: themeId,
@@ -658,14 +617,12 @@ try {
       homeRenderer: document.getElementById('page-home')?.dataset.aioHomeRenderer || null,
       rawPrimarySinkCount: document.querySelectorAll(`#page-home ${primarySelectors}`).length,
       nativePrimarySinkCount: document.querySelectorAll(`#page-home[data-aio-architecture-renderer="native"] ${primarySelectors}`).length,
-      fearGreedRenderer: document.getElementById('home-fg-score')?.dataset.aioHomeFearGreedRenderer || null,
-      fearGreedScore: document.getElementById('home-fg-score')?.textContent || '',
-      retiredScoreCards: ['home-trading-grid', 'home-trading-signal', 'home-quality-score', 'home-quality-label', 'home-quality-meter', 'home-risk-regime-badge'].filter((id) => document.getElementById(id)),
+      retiredScoreCards: ['home-fg-score', 'home-vix-value', 'home-kospi-chip', 'home-day', 'home-trading-grid', 'home-trading-signal', 'home-quality-score', 'home-quality-label', 'home-quality-meter', 'home-risk-regime-badge'].filter((id) => document.getElementById(id)),
       values: before,
       fenceValue
     };
   });
-  if (homeRoute.renderer !== 'native' || homeRoute.homeRenderer !== 'native' || homeRoute.rawPrimarySinkCount !== 3 || homeRoute.nativePrimarySinkCount !== 3 || homeRoute.fearGreedRenderer !== 'native' || !homeRoute.fearGreedScore.trim() || homeRoute.retiredScoreCards.length || Object.values(homeRoute.fenceValue).some((value) => value !== 'NATIVE-FENCE')) throw new Error(`home native summary/Fear & Greed/retired-card/fence failed: ${JSON.stringify(homeRoute)}`);
+  if (homeRoute.renderer !== 'native' || homeRoute.homeRenderer !== 'native' || homeRoute.rawPrimarySinkCount !== 3 || homeRoute.nativePrimarySinkCount !== 3 || homeRoute.retiredScoreCards.length || Object.values(homeRoute.fenceValue).some((value) => value !== 'NATIVE-FENCE')) throw new Error(`home native summary/retired-card (v60.85: F&G, VIX, KOSPI chips and 오늘의 핵심 left 오늘)/fence failed: ${JSON.stringify(homeRoute)}`);
   await page.evaluate(() => window.AIO_ARCH.navigate('briefing'));
   await page.waitForFunction(() => document.getElementById('page-briefing')?.dataset.aioArchitectureRoute === 'briefing');
   // P1431 (supersedes P1389 order): the connected read first (conclusion), then drivers, next checks, and the schedule.

@@ -8,12 +8,42 @@ import { buildReadingPrompt, coreReadingIssues, coreReadingWarnings, readingKey 
 import { readNumber as finite, signedText } from '../../domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
+import { researchDayLabel } from '../../domain/fundamental/research-text.js';
+import { stockReportLine } from '../../domain/entity/stock-report-tie.js';
 
 const iso = (value) => (hasLeadingIsoDay(value) ? String(value).slice(0, 10) : null);
 const pct = (value, digits = 1) => `${signedText(value, digits)}%`;
 const text = (value, max = 240) => (typeof value === 'string' && value.trim() ? value.trim().replace(/\s+/g, ' ').slice(0, max) : '');
 const pairs = (rows, max = 8) => (Array.isArray(rows) ? rows : []).filter((row) => Array.isArray(row) && row[0] && row[1] != null && row[1] !== '').slice(0, max).map(([label, value]) => `${label} ${value}`).join('; ');
 const regimeLine = (regime) => (regime?.available && regime.overall ? `미국 시장 상태 판정: ${regime.overall}` : '');
+
+// The screen's business text: the company model's description, else the researched story's one line (dated by its
+// research day, as the screen prints it), so the reading does not call missing what the page shows.
+function businessLine(company, story) {
+  if (company.business?.description) return `사업: ${text(company.business.description, 320)}`;
+  const one = text(story?.oneLine, 320);
+  return one ? `사업: ${one} (${researchDayLabel(story.researchedAt)})` : '사업: 사업 설명 자료 없음';
+}
+
+// 재무 한눈에's figures (company-overview.js moneyGlance) when the company model has no filed fiscal year (a KRX listing):
+// each row as the block prints it, the period said once, and the research day when they are the story's.
+function moneyLine(money, story) {
+  const rows = Array.isArray(money?.rows) ? money.rows : [];
+  if (!rows.length) return '';
+  const basis = String(money.basis || '');
+  const detail = (row) => String((row.lines || []).find(([kind]) => kind === 'period')?.[1] || '').replace(basis, '').replace(/^,\s*/, '');
+  const head = [basis, money.source === 'story' && story?.researchedAt ? `회사 발표, ${researchDayLabel(story.researchedAt)}` : ''].filter(Boolean).join(', ');
+  return `재무${head ? `(${head})` : ''}: ${rows.map((row) => `${row.title} ${row.value}${detail(row) ? `(${detail(row)})` : ''}`).join(' / ')}`;
+}
+
+// The latest earnings report (an event brief, stock-report-tie.js) with its day once, in front.
+function reportFact(brief, afterHours = null) {
+  // The one reaction every reader prints (event-briefs.js reportReaction through stockReportLine's afterHours).
+  const line = stockReportLine(brief, { afterHours });
+  if (!line) return '';
+  const head = `${md(line.day)} 실적 발표: `;
+  return `최근 실적 발표(${md(line.day)}): ${line.text.startsWith(head) ? line.text.slice(head.length) : line.text}`;
+}
 
 // ---- the registry: kind → { name, guide, facts(input) } ----------------------------------------------------------------------
 export const SUBJECT_READINGS = Object.freeze({
@@ -24,7 +54,8 @@ export const SUBJECT_READINGS = Object.freeze({
   stock: Object.freeze({
     name: '종목',
     guide: '- 이 회사가 무엇으로 돈을 벌고, 지금 주가가 무엇을 이미 기대하고 있는지로 엽니다(밸류에이션과 최근 실적을 함께). 추세와 시장 상태가 그 기대를 받치는지 짚고, 다음 실적이나 조건 중 무엇이 확인되면 판단이 굳어지고 무엇이 나오면 바뀌는지로 맺습니다. 자료가 없는 항목은 없다고 짧게 말하고 채워 넣지 않습니다.',
-    facts({ company = null, valuation = '', lens = null, regime = null } = {}) {
+    // `schedule`: 재무 공시's next-report text (analysis-read.js buildEarningsSchedule).
+    facts({ company = null, valuation = '', lens = null, regime = null, story = null, report = null, afterHours = null, money = null, schedule = '' } = {}) {
       if (!company?.available || !company.symbol) return null;
       const evidence = company.marketEvidence || {};
       const basis = iso(evidence.asOf) || iso(company.price?.observedAt);
@@ -39,10 +70,12 @@ export const SUBJECT_READINGS = Object.freeze({
       return {
         subject: company.symbol, basis,
         lines: [`기준일: ${md(basis)} 종가`, `종목: ${company.symbol} ${id.name && id.name !== company.symbol ? id.name : ''} · ${[id.market, id.sector, id.industry].filter(Boolean).join(' · ')}`.trim(),
-          company.business?.description ? `사업: ${text(company.business.description, 320)}` : '사업: 사업 설명 자료 없음',
+          businessLine(company, story),
           (company.associations || []).length ? `연결 테마: ${company.associations.map((item) => item.name).slice(0, 4).join(', ')}` : '',
           valuation ? `밸류에이션: ${text(valuation, 300)}` : '밸류에이션: 자료 없음',
-          fiscal.length ? `최근 회계연도(${company.financial?.periodEnd || '기준 미확인'}): ${fiscal.join(' / ')}` : '',
+          fiscal.length ? `최근 회계연도(${company.financial?.periodEnd || '기준 미확인'}): ${fiscal.join(' / ')}` : moneyLine(money, story),
+          reportFact(report, afterHours),
+          text(schedule, 160) ? `실적 일정: ${text(schedule, 160)}` : '',
           metrics.length ? `${lens.lens.name || '핵심 지표'}: ${metrics.join('; ')}` : '',
           trend.length || position.length ? `가격 추세: ${[...trend, ...position].join(' · ')}` : '',
           thesis?.priced ? `주가에 반영된 기대(규칙으로 계산): ${text(thesis.priced, 260)}` : '',

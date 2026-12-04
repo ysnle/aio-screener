@@ -13,7 +13,7 @@ import { screenerRowsState } from '../../../data/shared-artifacts.js';
 import { DATA_STATE_CHIPS } from '../../../domain/content/data-state.js';
 import { asOfChip } from '../../components/section-frame.js';
 import { legacyThemeDetailTarget } from '../../navigation/theme-detail.js';
-import { buildSectorEvidence, evidenceHead, evidenceMethodText } from '../../../domain/themes/sector-evidence.js';
+import { buildSectorEvidence, evidenceMethodText } from '../../../domain/themes/sector-evidence.js';
 import { evidenceTable, extremesTrack } from '../../components/evidence-table.js';
 import { el } from '../../components/dom.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../../data/consensus-estimates.js';
@@ -71,38 +71,9 @@ export function renderKrThemeArtifact({ documentRef, root, store }) {
   // Section frame: the title carries the close as its chip; the shown-rows rule and the click hint are its hover.
   const heading = el('h2', '한국 테마 흐름 ', 'briefing-h2');
   if (krClose) heading.append(asOfChip(documentRef, `${shortSession(krClose)} 종가`, `${shortSession(krClose)} 확정 종가 기준${read.usable.length > 12 ? `, 상위 6개와 하위 6개(전체 ${read.usable.length}개 중)` : ''}`));
-  host.replaceChildren(heading, el('p', read.read, 'flow-lead'));
-  const max = Math.max(1, ...read.usable.map((theme) => Math.abs(theme.ret1m)));
-  // The strongest and the weakest six both show (the reading names the weak ones), and bars
-  // grow from a zero line so a loss never looks like a long gain.
-  const shown = read.usable.length > 12 ? [...read.usable.slice(0, 6), ...read.usable.slice(-6)] : read.usable;
-  for (const theme of shown) {
-    const line = el('div', null, 'stock-read-bars');
-    const item = el('div', null, 'stock-read-bar-row');
-    const track = el('div', null, 'stock-read-track');
-    track.style.position = 'relative';
-    const direction = directionOf(theme.ret1m, 1);
-    const bar = el('div', null, `stock-read-bar is-stock${direction === 'up' ? ' is-up' : direction === 'down' ? ' is-down' : ''}`);
-    const half = `${(Math.abs(theme.ret1m) / max * 50).toFixed(1)}%`;
-    bar.classList.add('thp-strength-bar');
-    bar.style.width = `max(2px, ${half})`;
-    bar.style.left = direction === 'down' ? `calc(50% - ${half})` : '50%'; // a 0.0% bar starts at the zero line
-    const zero = el('span', null, 'thp-strength-zero');
-    track.append(zero, bar);
-    // The bar is the 1-month return; 3개월 and 50일선 위 are the theme list's detail below (and this row's hover).
-    const value = el('span', `1개월 ${signedText(theme.ret1m, 1)}%, ${theme.covered}/${theme.members}종목`, 'stock-read-bar-value');
-    value.title = `3개월 ${theme.ret3m == null ? '—' : `${signedText(theme.ret3m, 1)}%`}${theme.above50Pct != null ? `, 50일선 위 ${theme.above50Pct}%` : ''}`;
-    item.append(track, value);
-    // The Korean theme rows were not clickable, so a Korean theme's detail had no entry here.
-    const label = typeof root?.openKrThemeDetail === 'function' ? el('button', theme.label, 'stock-read-bar-label theme-strength-open') : el('span', theme.label, 'stock-read-bar-label');
-    if (label.tagName === 'BUTTON') {
-      label.type = 'button';
-      label.setAttribute('aria-label', `${theme.label} 테마 상세 열기`);
-      label.addEventListener('click', () => root.openKrThemeDetail(theme.id));
-    }
-    line.append(label, item);
-    host.append(line);
-  }
+  // One line of names, no bars (the stage list under it carries each theme's number).
+  const names = (list) => list.map((theme) => theme.label).join('·');
+  host.replaceChildren(heading, el('p', read.usable.length >= 4 ? `한 달 중앙값으로 강한 쪽은 ${names(read.usable.slice(0, 3))}, 약한 쪽은 ${names(read.usable.slice(-2).reverse())}입니다.` : read.read, 'flow-lead'));
   syncKrLiveBlocks(documentRef, root); // v58.75
 }
 
@@ -151,7 +122,10 @@ export function syncKrLiveBlocks(documentRef, root) {
   if (body) body.hidden = !live;
   const panel = krDetailPanelOf(documentRef);
   const panelOpen = !!panel && panel.style.display !== 'none' && panel.style.display !== '';
-  fold.hidden = !live && !panelOpen;
+  fold.hidden = !live; // the detail panel sits outside this fold, so the fold shows only with live quotes
+  // An open Korean theme is a view of its own, as a US theme is (themes-page.css steps the list aside).
+  const page = documentRef.getElementById('page-themes');
+  if (page) { if (panelOpen) page.dataset.krThemeDetail = 'open'; else delete page.dataset.krThemeDetail; }
   const summary = fold.querySelector(':scope > summary');
   if (summary) summary.textContent = live ? '장중 실시간 테마 등락 보기, 국내 시세가 들어올 때만 계산' : '한국 테마 상세';
   const liveFold = documentRef.getElementById('kr-theme-live-detail-fold');
@@ -207,7 +181,6 @@ export function renderThemePerformanceBars({ documentRef, root, store, route }) 
   // (and the rotation line's split) needs the consensus, which nothing else on this route loads before them.
   if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => { renderThemes({ documentRef, root, store, route }); renderThemePerformanceBars({ documentRef, root, store, route }); });
   const evidence = sectorEvidenceOf(root, store, viewItems(allItems, 'sectors'));
-  writeSectorHero(documentRef, root, evidence);
   const evidenceReady = view === 'sectors' && !!evidence && evidence.sectors.some((row) => row.extremes.share != null);
   if ((root?._aioSectorPeriod ?? EVIDENCE_TAB[0]) === EVIDENCE_TAB[0] && evidenceReady) {
     ensureSectorPeriodTabs(documentRef, root, store, route, EVIDENCE_TAB[0], { evidenceReady });
@@ -321,25 +294,6 @@ export function resolveThemeDetailId(root, item) {
   return theme?.id ? String(theme.id) : null;
 }
 
-// The screen head: where the 11 sectors' price and estimates point the same way and where they split (evidenceHead —
-// state words and names, the table's own cells). With no sector away from the index on both sides, the ~50-session
-// rotation reading stays the head (renderThemes) and its copy under the scatter hides.
-export function writeSectorHero(documentRef, root, evidence) {
-  const read = documentRef.getElementById('rrg-rotation-read');
-  const detail = documentRef.getElementById('rrg-rotation-detail');
-  if (!read) return;
-  const head = evidence ? evidenceHead(evidence.sectors) : '';
-  if (!head) {
-    if (read.dataset.sectorMoves) { delete read.dataset.sectorMoves; if (detail?.textContent) read.textContent = detail.textContent; }
-    if (detail) detail.hidden = true;
-    return;
-  }
-  // One side a line, the basis last (white-space: pre-line on the evidence head): the verdict reads before its window.
-  read.textContent = [...head.split(' · '), `${evidence.session ? `${shortSession(evidence.session)}까지 ` : ''}1개월 지수 대비 × 4주 이익 추정 기준`].join('\n');
-  read.dataset.sectorMoves = 'evidence';
-  if (detail) detail.hidden = !detail.textContent;
-}
-
 export function themeDetailDeepLink(hash, root) {
   // One parser with the boot route (src/ui/navigation/theme-detail.js); a retired id opens the plain list.
   const ids = Array.isArray(root?.THEME_MAP) ? root.THEME_MAP.map((theme) => String(theme?.id || '')) : null;
@@ -362,6 +316,8 @@ export function createChip(documentRef, item, root) {
   if (pct != null) {
     const change = documentRef.createElement('span');
     change.textContent = ` ${signedText(pct, 2)}%`;
+    change.dataset.quoteSym = symbol; // a quote tick repaints this cell only (themes.js paintThemeQuotes)
+    change.dataset.quotePrefix = ' ';
     change.style.color = dirColor(pct, 2);
     chip.append(change);
   }
@@ -450,7 +406,7 @@ export function renderThemes({ documentRef, root, store, route }) {
     if (viewTabs) viewTabs.hidden = false; // The scope also drives the bars, so it stays without a judged sector
     const read = documentRef.getElementById('rrg-rotation-read');
     const close = usCloseSession(root);
-    if (read) read.textContent = `섹터 회전은 최신 확정 종가의 상대강도 기록이 들어오면 표시합니다${close ? ` (지금 기록은 ${shortSession(close)} 종가까지)` : ''} — 그 전에는 아래 S&P 500 지도와 세부 테마 순위로 읽습니다.`;
+    if (read && !('headline' in read.dataset)) read.textContent = `섹터 회전은 최신 확정 종가의 상대강도 기록이 들어오면 표시합니다${close ? ` (지금 기록은 ${shortSession(close)} 종가까지)` : ''} — 그 전에는 아래 S&P 500 지도와 세부 테마 순위로 읽습니다.`;
     return;
   }
   if (chartBlock) chartBlock.hidden = false;
@@ -490,7 +446,9 @@ export function renderThemes({ documentRef, root, store, route }) {
   const flow = rotationFlow({ groups: Object.fromEntries(groups), regime: readMarketRegime(root), revisions });
   const read = documentRef.getElementById('rrg-rotation-read');
   const detail = documentRef.getElementById('rrg-rotation-detail');
-  if (read && !read.dataset.sectorMoves) read.textContent = flow.read; // the bars renderer writes the period line over it
-  if (detail) { detail.textContent = flow.read; detail.hidden = !read?.dataset.sectorMoves; }
+  // The head is the rotation block's day sentence (themes-rotation.js); this ~50-session reading heads only without it.
+  const headed = !!read && 'headline' in read.dataset;
+  if (read && !headed) read.textContent = flow.read;
+  if (detail) { detail.textContent = flow.read; detail.hidden = !headed; }
   renderNextSteps(documentRef, documentRef.getElementById('themes-next'), flow.next);
 }

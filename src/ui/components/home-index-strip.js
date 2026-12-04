@@ -8,6 +8,9 @@ import { fetchYahooChartData } from '../../data/providers/yahoo-chart.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { signedText } from '../../domain/shared/number.js';
 import { buildCloseSeries, closeSessionMarket, sessionPointBack } from '../../domain/briefing/market-read.js';
+import { sessionPathReadOf } from '../../domain/market/story/session-path.js';
+import { announceInput } from '../../data/input-landed.js';
+import { headClose } from '../../domain/market/session/page-close.js';
 
 // A change that rounds to 0.00% is neither up nor down (it read red when slightly negative).
 const toneOf = (pct) => (pct == null || !Number.isFinite(Number(pct)) || Math.abs(Number(pct)) < 0.005 ? '' : Number(pct) > 0 ? 'is-up' : 'is-down');
@@ -21,7 +24,9 @@ export const INDEX_STRIP = Object.freeze([
   // run-5 (breaker #2, owner-delegated): the semiconductor card read SOXX live and SMH on the close fallback, under a
   // reading that says 반도체(SMH) — one card, two funds by network luck. One fund: v59.70 made it SOXX, the
   // leadership proxy the verdict reads, so the card and 시장 상태 name the same fund.
-  Object.freeze({ sym: 'SOXX', label: '반도체', close: 'soxx', closeSym: 'SOXX', closeLabel: '반도체 ETF(SOXX)', closeChart: 'SOXX' }),
+  // One name, one value: the card prints the index the head sentence and the ladder name —
+  // 반도체(SOX), its close and change from the history; SOXX is only the source of the intraday spark (named in the hover).
+  Object.freeze({ sym: 'SOXX', label: '반도체', close: 'sox', closeSym: 'SOX', closeLabel: '필라델피아 반도체 지수(SOX)', closeChart: 'SOXX', spark: 'SOXX' }),
   Object.freeze({ sym: 'IWM', label: '러셀 2000', close: 'rut', closeSym: '지수', closeLabel: '러셀 2000 지수', closeChart: 'IWM' })
 ]);
 const REFRESH_MS = 5 * 60 * 1000;
@@ -114,7 +119,7 @@ export function closeFallback(history, spec) {
   // The week beside the day. On 11/7 the four cards read +0.3%~+3.5% (all up) for a week of S&P 500 -2.7%,
   // SOXX -13.1%; the week lived only on 브리핑 and 시장 상태. Five sessions back, the window of the verdict table's 5일 변화.
   const week = sessionPointBack(series, WEEK_SESSIONS, closeSessionMarket(spec.close) || 'US');
-  return { date: `${m}/${d}`, closeLabel: spec.closeLabel, value: last.value, changePct: prev?.value ? (last.value / prev.value - 1) * 100 : null,
+  return { date: `${m}/${d}`, iso: last.date, closeLabel: spec.closeLabel, value: last.value, changePct: prev?.value ? (last.value / prev.value - 1) * 100 : null,
     weekPct: week?.value ? (last.value / week.value - 1) * 100 : null };
 }
 
@@ -138,15 +143,24 @@ function card(doc, root, spec, model, failed) {
   node.addEventListener('click', () => root.aioOpenMarketChart?.(shown));
   const head = el(doc, 'div', null, 'home-index-head');
   const name = el(doc, 'span', null, 'home-index-name');
-  const sym = model ? spec.sym : close ? spec.closeSym || spec.sym : '';
+  // A closed session's card prints the index's own close change from the history (the value the sentences name); the
+  // ETF's 5-minute bars stay its spark. While the session runs the ETF's quote is the card's, named by its symbol.
+  const indexClose = model && !model.open ? closeFallback(root?._aioHistory, spec) : null;
+  const sameSession = !!indexClose && indexClose.date === `${model.session.month}/${model.session.day}`;
+  const sym = model ? (sameSession ? spec.closeSym || spec.sym : spec.sym) : close ? spec.closeSym || spec.sym : '';
   // The generic '지수' tag folds away on phones so the day's change stays on the name's line.
   name.append(el(doc, 'strong', spec.label), ' ', el(doc, 'span', sym, `home-index-sym${sym === '지수' ? ' is-generic' : ''}`));
   head.append(name);
   if (!model) {
     if (close) {
-      const dir = toneOf(close.changePct);
+      // A close the head's session does not have yet (page-close.js headClose: the S&P 500 and Nasdaq 100 are in, the SOX
+      // still carried) waits in its own cell: "대기", the older close greyed with its own date, never as the new session's.
+      const head0 = headClose(root?._aioHistory);
+      const waiting = !!head0?.landed && close.iso < head0.date;
+      const dir = waiting ? '' : toneOf(close.changePct);
       // v59.70 (re-review 7): no one-session change (나스닥100 has no 11/2 close) says so, in the intraday card's words.
-      head.append(' ', el(doc, 'span', close.changePct == null ? NO_PREVIOUS_CLOSE : signedText(close.changePct, 2, '%'), `home-index-change ${dir}`));
+      head.append(' ', el(doc, 'span', waiting ? '대기' : close.changePct == null ? NO_PREVIOUS_CLOSE : signedText(close.changePct, 2, '%'), `home-index-change ${dir}`));
+      if (waiting) node.classList.add('is-waiting');
       const box = el(doc, 'div', null, 'home-index-plot is-empty home-index-fallback');
       // v59.55 (owner 11/1, "쓸모없는 텍스트 다 없애"): the card shows the close and its date; the name repeated the card
       // title, and the missing-intraday note (every weekend, four times) stays in the label for screen readers only.
@@ -163,8 +177,10 @@ function card(doc, root, spec, model, failed) {
     node.setAttribute('aria-label', `${spec.label} ${spec.sym}, ${failed ? '장중 그래프를 받지 못했습니다' : '불러오는 중'}. 누르면 차트 화면으로 이동`);
     return node;
   }
-  const direction = toneOf(model.changePct ?? model.change);
-  const changeText = model.change == null ? NO_PREVIOUS_CLOSE : `${signedText(model.change, 2)} (${signedText(model.changePct, 2, '%')})`;
+  const direction = toneOf(sameSession ? indexClose.changePct : model.changePct ?? model.change);
+  const changeText = sameSession ? (indexClose.changePct == null ? NO_PREVIOUS_CLOSE : signedText(indexClose.changePct, 2, '%'))
+    : model.change == null ? NO_PREVIOUS_CLOSE : `${signedText(model.change, 2)} (${signedText(model.changePct, 2, '%')})`;
+  if (sameSession) node.title = `${spec.closeLabel} ${indexClose.date} 종가 ${price(indexClose.value)}, 장중 흐름은 ${spec.sym} 5분봉`;
   head.append(' ', el(doc, 'span', changeText, `home-index-change ${direction}`));
   const plot = el(doc, 'div', null, 'home-index-plot');
   const axis = el(doc, 'div', null, 'home-index-axis');
@@ -213,9 +229,36 @@ function paintPlaceholder(doc, root, host, failed = false) {
   host.lastChild.append(...INDEX_STRIP.map((spec) => card(doc, root, spec, null, failed)));
 }
 
+// SPY first: when no relay answers, the other three are not tried, so one unreachable chart path does not count four
+// failures against the shared proxy health (three flip it to error).
+function readModels(root) {
+  const read = (spec) => Promise.resolve().then(() => fetchYahooChartData(spec.sym, '1d', '5m', undefined, root)).then((payload) => sessionModel(payload)).catch(() => null);
+  return read(INDEX_STRIP[0]).then((first) => (first ? Promise.all(INDEX_STRIP.slice(1).map(read)).then((rest) => [first, ...rest]) : INDEX_STRIP.map(() => null)));
+}
+
+// The session's path read from these bars (session-path.js) is an input of the opening's lines on 오늘 and 브리핑 and of
+// the chat's 흐름 block: kept on the root and announced (input-landed.js) so the painted faces repaint with it.
+function storePath(root, models) {
+  const read = sessionPathReadOf(models, INDEX_STRIP);
+  if (!root || !read || (root._aioSessionPath?.asOf === read.asOf && root._aioSessionPath.said.text === read.said.text)) return;
+  root._aioSessionPath = read;
+  announceInput(root, '_aioSessionPath');
+}
+
+/** The same bars for a screen without the strip (브리핑): one read per root, the stored path when there is one. */
+export function loadSessionPath(root) {
+  if (!root) return Promise.resolve(null);
+  if (root._aioSessionPath) return Promise.resolve(root._aioSessionPath);
+  // A read that found no closed session (or no relay) is not asked again for five minutes by every repaint.
+  if (!root._aioSessionPathPending && Date.now() - (root._aioSessionPathTried || 0) < REFRESH_MS) return Promise.resolve(null);
+  root._aioSessionPathTried = Date.now();
+  root._aioSessionPathPending ||= readModels(root).then((models) => { storePath(root, oneStripBasis(models)); return root._aioSessionPath || null; })
+    .finally(() => { root._aioSessionPathPending = null; });
+  return root._aioSessionPathPending;
+}
+
 export async function renderHomeIndexStrip({ documentRef: doc, root }) {
   const host = doc?.getElementById('home-index-strip');
-  const fetchBars = (symbol, range, interval) => fetchYahooChartData(symbol, range, interval, undefined, root);
   if (!host) return null;
   // First-users run 4: paint at once (closes if loaded) and again when the history arrives, until 5-minute bars land.
   paintPlaceholder(doc, root, host);
@@ -228,13 +271,10 @@ export async function renderHomeIndexStrip({ documentRef: doc, root }) {
   // Section frame: the cards name themselves, so the head is a screen-reader title and one as-of chip; the
   // method (5-minute bars, the dashed previous close, delayed quotes) is the chip's hover.
   const head = (asOf, detail = '') => frameHead(doc, { title: '지수 하루 흐름', hiddenTitle: true, asOf, asOfDetail: detail });
-  // SPY first: when no relay answers, the other three are not tried, so one unreachable chart path does not count four
-  // failures against the shared proxy health (three flip it to error).
-  const read = (spec) => Promise.resolve().then(() => fetchBars(spec.sym, '1d', '5m')).then((payload) => sessionModel(payload)).catch(() => null);
-  host._aioIndexPending = read(INDEX_STRIP[0])
-    .then((first) => (first ? Promise.all(INDEX_STRIP.slice(1).map(read)).then((rest) => [first, ...rest]) : INDEX_STRIP.map(() => null)))
+  host._aioIndexPending = readModels(root)
     .then((read) => {
       const models = oneStripBasis(read);
+      storePath(root, models);
       const basis = models.find(Boolean);
       const when = basis ? `${basis.session.month}/${basis.session.day}(${WEEKDAY_KO[basis.session.weekday] || ''})` : '';
       const fallback = basis ? null : closeFallback(root?._aioHistory, INDEX_STRIP[0]);

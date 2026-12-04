@@ -4,8 +4,9 @@
 // host is emptied and hidden (an empty place, no stand-in text). Text goes in as text.
 import { serverInvestigation } from '../../data/server-investigation.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
-import { isPageClose } from '../../domain/market/session/page-close.js';
+import { isPageClose, pendingCloseText } from '../../domain/market/session/page-close.js';
 import { foldSummary, markFold } from './indicator-face.js';
+import { AI_BLOCK_NAME } from '../../domain/content/display-names.js';
 
 const KIND_LABEL = Object.freeze({ price: '가격 자료', official: '공식 발표', news: '보도', inference: '추론' });
 
@@ -16,12 +17,12 @@ function el(doc, tag, className, textContent) {
   return node;
 }
 
-function head(doc, investigation) {
+function head(doc, investigation, history = null) {
   const row = el(doc, 'p', 'screen-reading__head');
-  row.append(el(doc, 'span', 'screen-reading__tag', 'AI 조사'));
+  row.append(el(doc, 'span', 'screen-reading__tag', AI_BLOCK_NAME)); // one name for every AI block (display-names.js)
   // One date per page: the close shows only when it is not the one the topbar names; a kept earlier version always says so.
   const dated = !isPageClose(investigation.session.us);
-  if (dated || investigation.retained) row.append(el(doc, 'span', 'screen-reading__basis', [dated ? `${md(investigation.session.us)} 종가 기준` : '', investigation.retained ? '직전 검증본' : ''].filter(Boolean).join(' · ')));
+  if (dated || investigation.retained) row.append(el(doc, 'span', 'screen-reading__basis', [dated ? `${md(investigation.session.us)} 종가 기준` : '', dated ? pendingCloseText(history) : '', investigation.retained ? '직전 검증본' : ''].filter(Boolean).join(' · ')));
   return row;
 }
 
@@ -47,28 +48,32 @@ function evidenceFold(doc, investigation) {
 }
 
 /**
- * Paints `#home-investigation` (mode 'full') or `#signal-investigation` (mode 'line') for the close `basis`.
- * Returns whether something is shown.
+ * 오늘's "AI 읽기" line: the investigation's verdict only when it is confirmed — verified, every question answered, and a
+ * report or an official release behind it. An inference ("확인할 수 없어 추론으로 남는다") stays on 브리핑's 해설.
  */
-export function renderMarketInvestigation({ documentRef: doc, root, basis = null, mode = 'full' } = {}) {
-  const host = doc?.getElementById?.(mode === 'line' ? 'signal-investigation' : 'home-investigation');
+export function confirmedVerdict(root, basis) {
+  const investigation = basis ? serverInvestigation(root, { basis }) : null;
+  if (investigation?.status !== 'verified' || investigation.unknowns?.length || !investigation.causes?.some((cause) => cause.kind === 'news' || cause.kind === 'official')) return null;
+  return investigation.verdict || null;
+}
+
+/**
+ * Paints `#briefing-investigation` (브리핑's 해설) for the close `basis`. Returns whether something is shown.
+ * (There is no one-line 시장 상태 mode: no page carries a #signal-investigation host.)
+ */
+export function renderMarketInvestigation({ documentRef: doc, root, basis = null } = {}) {
+  const host = doc?.getElementById?.('briefing-investigation');
   if (!host) return false;
   const investigation = basis ? serverInvestigation(root, { basis }) : null;
-  if (!investigation || (mode === 'line' && investigation.status !== 'verified')) {
+  if (!investigation) {
     host.replaceChildren();
     host.hidden = true;
     return false;
   }
   if (investigation.status === 'quiet') {
-    host.replaceChildren(head(doc, investigation), el(doc, 'p', 'screen-reading__text', `${md(investigation.session.us)} 미국 종가에서는 평소 변동 범위를 벗어난 움직임이나 바뀐 판정이 없어 따로 조사하지 않았습니다.`));
-  } else if (mode === 'line') {
-    const more = el(doc, 'button', 'flow-next-link investigation__more', '왜 그런지 → 오늘');
-    more.type = 'button';
-    more.dataset.action = 'showPage';
-    more.dataset.arg = 'home';
-    host.replaceChildren(head(doc, investigation), el(doc, 'p', 'screen-reading__text investigation__verdict', investigation.verdict), more);
+    host.replaceChildren(head(doc, investigation, root?._aioHistory), el(doc, 'p', 'screen-reading__text', `${md(investigation.session.us)} 미국 종가에서는 평소 변동 범위를 벗어난 움직임이나 바뀐 판정이 없어 따로 조사하지 않았습니다.`));
   } else {
-    host.replaceChildren(head(doc, investigation), el(doc, 'p', 'screen-reading__text investigation__verdict', investigation.verdict),
+    host.replaceChildren(head(doc, investigation, root?._aioHistory), el(doc, 'p', 'screen-reading__text investigation__verdict', investigation.verdict),
       ...investigation.paragraphs.map((text) => el(doc, 'p', 'screen-reading__text investigation__paragraph', text)), evidenceFold(doc, investigation));
   }
   host.hidden = false;

@@ -8,7 +8,7 @@ import { dateInTimezone, resolveMarketCalendarSession, MARKET_HOLIDAY_NAMES } fr
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { buildMarketOpening, earningsMovers } from '../market/story/market-story.js';
 import { vixBand } from '../market/sentiment/narrative.js';
-import { hyObservation } from '../market/credit/credit-read.js';
+import { hyObservation, hyWindowName } from '../market/credit/credit-read.js';
 import { claim, say, sayJoin } from '../shared/claim.js';
 import { directionOf, signedText } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
@@ -19,6 +19,15 @@ const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const weekdayOf = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 export const dayName = (iso) => (iso ? `${shortDate(iso)}(${WEEKDAY[weekdayOf(iso)]})` : '');
+// The kicker after the title's close date: the US phase now (session-bridge marketClock().us) and the exchange notice.
+// The title is the last US close; a phase of a later New York day carries that day, and the title then reads as the close
+// ("11/30(월) · 미국 프리마켓" at 22:00 KST 12/1 put the 12/1 pre-market under the 11/30 close).
+export function briefingKicker(us, closeDate = null, notice = '') {
+  const later = us?.label && us.sessionDate && isIsoDay(closeDate) && us.sessionDate !== closeDate;
+  const phase = !us?.label ? null : later ? `${dayName(us.sessionDate)} ${us.label}` : us.label;
+  const parts = [phase, notice].filter(Boolean);
+  return parts.length ? `${later ? ' 종가 기준' : ''} · ${parts.join(' · ')}` : '';
+}
 const mondayOf = (iso) => addDays(iso, 1 - (weekdayOf(iso) || 7));
 /** The Friday of the week that holds `asOf` (null without a date): where the report's 이번 주 rows end. */
 export const weekFriday = (asOf) => (isIsoDay(asOf) ? addDays(mondayOf(asOf), 4) : null);
@@ -58,7 +67,7 @@ export function reportHero(opening, history = []) {
 
 // The opening's session lines 브리핑 owns beside its stories: where the move gathered (or how the index split), how the
 // index's sectors added up, and the after-close reports. The session sentence itself is the week's row for that date.
-const SESSION_DETAIL = Object.freeze(['gathered', 'split', 'spread', 'after-hours']);
+const SESSION_DETAIL = Object.freeze(['path', 'gathered', 'rotation', 'split', 'spread', 'after-hours']);
 
 /** The opening's session detail lines as written ({ id, label, text }), in SESSION_DETAIL order; empty without an opening. */
 export function sessionDetail(opening) {
@@ -97,12 +106,14 @@ export function sessionSequence(history = [], asOf = null, sessions = MARKET_WIN
   };
 }
 
-// One session's note: the rule-built session read of that date (session-read.js `moves`: the indexes' moves and their
-// shape, through the opening built as of that close), then a company's earnings reaction only when the day ledger of that
+// One session's note: the rule-built session read of that date (session-read.js `shape`, the indexes' moves when it has
+// none, through the opening built as of that close), then a company's earnings reaction only when the day ledger of that
 // same session ranks the company a lead or major move. No read, no note.
 function sessionNote(date, prevDate, { history, briefs, day }) {
   const read = buildMarketOpening({ history, through: date });
-  const moves = read.available && read.asOf === date ? read.session?.moves : null;
+  // The shape sentence (no figures: the row prints the S&P 500 move beside it); the indexes' moves when there is no shape.
+  const own = read.available && read.asOf === date ? read.session : null;
+  const moves = own?.shape?.text ? own.shape : own?.moves;
   if (!moves?.text) return null;
   const ranked = day?.sessions?.us === date ? new Set((day.facts || []).filter((fact) => fact?.kind === 'stock-move' && fact.date === date && ['lead', 'major'].includes(fact.rank)).map((fact) => fact.subjects?.[0]).filter(Boolean)) : new Set();
   const report = ranked.size ? earningsMovers(briefs, { from: prevDate, to: date }).find((row) => row.date === date && ranked.has(row.symbol)) : null;
@@ -151,7 +162,8 @@ const FINE = Object.freeze([
   { id: 'vix', label: 'VIX', level: (v) => v.toFixed(2), unit: 'pt' },
   { id: 'hy', label: '하이일드 스프레드' },
   { id: 'usdkrw', label: '원/달러', level: (v) => `${v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}원`, unit: '%' },
-  { id: 'btc', label: '비트코인', level: (v) => `${Math.round(v).toLocaleString('en-US')}달러`, unit: '%' }
+  // A 24-hour asset: the ledger's live move against the close wins over the close (market-day facts.js basis 'live').
+  { id: 'btc', label: '비트코인', level: (v) => `${Math.round(v).toLocaleString('en-US')}달러`, unit: '%', live: true }
 ]);
 
 // The fixed state word a figure already has elsewhere: the opening's cross-market rows (credit, dollar: the rule-decided
@@ -172,12 +184,18 @@ const glossOf = (word, change) => [word, change].filter(Boolean).join(', ');
  * is not the basis session, and the tile then names it. A figure with no close is { value: null } and prints as missing.
  * `cross`: the opening's cross-market rows (buildMarketOpening `cross`), for the credit and dollar words.
  */
-export function finePrint({ history = [], macroHistory = null, credit = null, asOf = null, cross = null } = {}) {
+export function finePrint({ history = [], macroHistory = null, credit = null, asOf = null, cross = null, day = null } = {}) {
   return FINE.map((spec) => {
+    const live = spec.live ? (Array.isArray(day?.facts) ? day.facts : []).find((fact) => fact?.kind === 'price' && fact.asset === spec.id && fact.basis === 'live' && Number.isFinite(fact.value) && Number.isFinite(fact.change)) : null;
+    if (live) {
+      const at = Date.parse(live.observedAt || '');
+      const hm = Number.isFinite(at) ? new Date(at + 9 * 3600000).toISOString().slice(11, 16) : '';
+      return { id: spec.id, label: spec.label, value: spec.level(live.value), gloss: `${shortDate(live.closeDate)} 종가 대비 지금 ${signedText(live.change, 1, '%')}${hm ? `, ${hm} 관측` : ''}`, date: live.date, behind: false };
+    }
     if (spec.id === 'hy') {
       const hy = hyObservation({ macroHistory, credit, through: asOf });
       if (!hy || !Number.isFinite(hy.level)) return { id: spec.id, label: spec.label, value: null };
-      return { id: spec.id, label: spec.label, value: `${Math.round(hy.level)}bp`, gloss: glossOf(stateWord('hy', { cross }), Number.isFinite(hy.change5) ? `5일 ${signedText(hy.change5, 0, 'bp')}` : ''), date: hy.asOf, behind: !!hy.asOf && hy.asOf !== asOf };
+      return { id: spec.id, label: spec.label, value: `${Math.round(hy.level)}bp`, gloss: glossOf(stateWord('hy', { cross }), Number.isFinite(hy.change5) ? `${hyWindowName(hy, 5)} ${signedText(hy.change5, 0, 'bp')}` : ''), date: hy.asOf, behind: !!hy.asOf && hy.asOf !== asOf };
     }
     const series = buildCloseSeries(history, spec.id);
     const last = series.at(-1), prev = series.at(-2);

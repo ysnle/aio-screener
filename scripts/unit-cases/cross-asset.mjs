@@ -95,6 +95,19 @@ export default async function run({ load, fail }) {
   const { buildRatesFx } = await load('src/domain/macro/rates-fx.js');
   const carry = buildRatesFx({ history: history({ spx: [100, 100], usdjpy: [150, 144], eurusd: [1.1, 1.12], audusd: [0.65, 0.65] }) }).carry;
   ok(carry.burden === true && carry.decomposition?.state === 'dollar-weak' && !('text' in carry), 'carry: burden rule, decomposition verdict, no assembled sentence');
+
+  // One 10-year per page (live 2026-11-30: official par 4.93 beside ^TNX close 4.923). The model's `ten` is tenYearClose;
+  // the curve heading names its basis when the two print differently, even on the page's own close date.
+  const { curveBasisNote } = await load('src/domain/macro/curve-basis.js');
+  const last = days.at(-1);
+  const macro = Object.fromEntries(['dgs2', 'dgs5', 'dgs10', 'dgs20', 'dgs30'].flatMap((id, i) => [[id, [4.4, 4.5, 4.93, 5.1, 5.2][i]], [`_asOf_${id}`, last]]));
+  const rf = buildRatesFx({ macro, history: history({ spx: [100, 100], tnx: [4.9, 4.923] }) });
+  ok(rf.ten?.value === 4.923 && rf.ten.date === last, `v60.85 the rates model carries the ^TNX close as its one 10-year (${JSON.stringify(rf.ten && { value: rf.ten.value, date: rf.ten.date })})`);
+  const note = curveBasisNote(rf.treasury, rf.ten, { onPageClose: true });
+  ok(note.includes('공식 국채 곡선') && note.includes('4.92%') && note.includes('계열이 다릅니다'), `v60.85 a curve 10-year printing apart from the market close names its basis on the page close (${note})`);
+  const same = buildRatesFx({ macro: { ...macro, dgs10: 4.92 }, history: history({ spx: [100, 100], tnx: [4.9, 4.923] }) });
+  ok(curveBasisNote(same.treasury, same.ten, { onPageClose: true }) === '', 'v60.85 the same printed 10-year on the page close needs no basis note');
+  ok(curveBasisNote(same.treasury, same.ten, { onPageClose: false }).startsWith('공식 국채 곡선'), 'v60.85 a cut off the page close still names its date');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

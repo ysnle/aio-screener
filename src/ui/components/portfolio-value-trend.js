@@ -79,8 +79,6 @@ export function portfolioValueTrend({ surface, rowOf, history = [] } = {}) {
 
 const offDateText = (pairs) => `${pairs.slice(0, 3).map(([symbol, date]) => `${symbol}(${shortDate(date)})`).join(', ')}${pairs.length > 3 ? ` 외 ${pairs.length - 3}종목` : ''}`;
 const HOLD_TEXT = Object.freeze({
-  currency: '통화가 다른 종목이 섞여 있고 환율이 없어 한 통화로 합치지 못했습니다. 설정에서 기준 통화와 환율을 넣으면 그립니다.',
-  'currency-base': '원화와 달러 종목이 섞여 있어 아직 한 통화로 합치지 않았습니다. 설정에서 기준 통화를 고르면 원/달러 종가로 환산해 그립니다.',
   coverage: '보유 평가액의 80% 이상이 1일 이상의 가격 기록을 갖추지 못해 비교를 보류합니다.'
 });
 
@@ -96,7 +94,8 @@ export function renderPortfolioValueTrend({ documentRef: doc, root, surface, row
   if (!model.available) {
     // No chart from this book: the width observer must not draw the previous one (the example preview's) again.
     body.__pfTrendArgs = null;
-    if (model.reason === 'empty') { host.hidden = true; return model; }
+    // A book that waits for its base currency draws nothing here: the hero's currency note says it once, with the control.
+    if (model.reason === 'empty' || model.reason === 'currency' || model.reason === 'currency-base') { host.hidden = true; return model; }
     host.hidden = false;
     if (model.reason === 'session-date') renderDataState(body, { state: 'empty', text: `${offDateText(model.offDate)}의 종가가 S&P 500 기준일(${shortDate(model.asOf)})과 달라 같은 기간으로 비교하지 못했습니다.` });
     else if (model.reason === 'fx-date') renderDataState(body, { state: 'empty', text: `원/달러 ${model.asOf} 종가가 아직 없어(마지막 ${model.fxAsOf || '없음'}) 환율을 포함한 비교를 보류합니다.` });

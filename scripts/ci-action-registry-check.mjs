@@ -28,6 +28,9 @@ const NAME = /^[A-Za-z_$][\w$]*$/;
 const RUNTIME_NAMED = [
   { site: 'src/ui/pages/portfolio.js', names: ['_aioTechnicalTicker', '_aioEditPosition', '_aioRemovePosition'], literalIn: 'src/ui/pages/portfolio.js' },
   { site: 'src/ui/components/chat-consent-choices.js', names: ['_aioHoldingsConsentAnswer'], literalIn: 'src/app/chat-globals.js' },
+  // A why row opens its stock, else the screen the row belongs to (`row.sym ? 'showTicker' : 'showPage'`).
+  { site: 'src/ui/components/home-face.js', names: ['showTicker', 'showPage'], literalIn: 'src/ui/components/home-face.js' },
+  { site: 'src/ui/pages/news.js', names: ['showTicker', 'showPage'], literalIn: 'src/ui/pages/news.js' },
 ];
 
 // ── Names markup uses ───────────────────────────────────────────────────────

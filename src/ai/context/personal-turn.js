@@ -10,7 +10,7 @@ import { portfolioCheckBlock, PORTFOLIO_CHECK_MAX_CHARS, PORTFOLIO_CHECK_OFFER }
 // What the reader gets by entering holdings: the 포트폴리오 screen's own checks, so the answer points there instead of an essay.
 const NO_HOLDINGS_OFFER = `맨 끝에 한 줄로, 포트폴리오 화면에 보유 종목을 넣으면(채팅 전송은 동의 후) 화면의 점검(${PORTFOLIO_CHECK_OFFER})으로 그 종목 기준으로 답한다고 알린다.`;
 
-const PERSONAL = /내\s*(?:포트폴리오|종목|보유|계좌|관심|주식|것)|(?:보유|관심)\s*(?:종목|주식)|포트폴리오|리밸런싱|복기/;
+const PERSONAL = /내가\s*(?:가진|보유한|산|들고\s*있는)|내\s*(?:포트폴리오|종목|보유|계좌|관심|주식|것)|(?:보유|관심)\s*(?:종목|주식)|포트폴리오|리밸런싱|복기/;
 
 /** True when the question is about the reader's own holdings or watchlist (always on the 포트폴리오 screen). */
 export const personalQuestion = (query, ctxId = '') => ctxId === 'portfolio' || PERSONAL.test(String(query || ''));

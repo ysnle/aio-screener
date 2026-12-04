@@ -1,0 +1,29 @@
+{
+  "p": {
+    "title": "VIX가 내린 주가 하락을 위험 회피로 판정",
+    "symptom": "12/2 S&P 500 20세션 -2.2%에 VIX가 내렸는데 위험 회피 분기로 판정했다.",
+    "root_cause": "위험 회피 분기가 주가 하락만 보고 변동성 방향을 보지 않았다.",
+    "fix": "위험 회피는 자기 부호(VIX 상승)를 요구하고, VIX 상승과 금 하락이 겹치면 안전자산 이탈로 읽는다.",
+    "violated_rule": "판정은 그 판정의 정의에 있는 모든 조건을 본다",
+    "prevention": "ci-scenario-guidance-fixture가 VIX 하락 주가 하락과 VIX 상승·금 하락 경우를 본다.",
+    "verification": "node scripts/ci-scenario-guidance-fixture.mjs",
+    "files": [
+      "src/domain/macro/cross-asset-breaks.js",
+      "src/domain/macro/cross-asset-relations.js",
+      "scripts/ci-scenario-guidance-fixture.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-24",
+      "text": "{P} VIX가 내린 주가 하락을 위험 회피로 판정 — 재발 검사",
+      "verify_by": "scripts/ci-scenario-guidance-fixture.mjs — '{VERSION} a stock fall with a falling VIX is not risk-off'"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "위험 회피 판정에 VIX 방향 요구({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

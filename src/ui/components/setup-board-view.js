@@ -1,8 +1,8 @@
-// The setup board on its three owning screens (technical/setup-board.js): 시장 폭's opening points and count tiles,
+// The setup board on its three owning screens (technical/setup-board.js): 시장 폭's count tiles,
 // 테마와 섹터's 테마 순위 tab (the theme evidence table, then the sector template bars), and the 스크리너's state cells and
 // 돌파 대기 cards. Every piece renders only from computed inputs; a host with nothing computed stays hidden.
 import { el } from './dom.js';
-import { buildSetupBoard, setupOf, setupText, setupCandidates, themeTiles, themeMembers, earningsAhead, setupBoardPoints } from '../../domain/technical/setup-board.js';
+import { buildSetupBoard, setupOf, setupText, setupCandidates, earningsAhead } from '../../domain/technical/setup-board.js';
 import { SETUP_STATE_WORDS, SETUP_REASON_WORDS, SETUP_BOARD_WORDS as W } from '../../domain/content/setup-board-words.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
@@ -40,39 +40,27 @@ function tile(doc, label, value, note) {
 // ── 시장 폭 ─────────────────────────────────────────────────────────────
 
 /**
- * 시장 폭: the opening points (#breadth-points) and the three count tiles (#breadth-setup).
- * @param {{ documentRef: Document, root: object, rows: object[], highsLows?: object|null }} input
+ * 시장 폭: the three count tiles (#breadth-setup).
+ * @param {{ documentRef: Document, rows: object[] }} input
  */
-export function renderBreadthSetup({ documentRef: doc, root, rows, highsLows = null }) {
-  const pointsHost = hostOf(doc, 'breadth-points');
+export function renderBreadthSetup({ documentRef: doc, rows }) {
   const tilesHost = hostOf(doc, 'breadth-setup');
-  if (!pointsHost && !tilesHost) return null;
+  if (!tilesHost) return null;
   const board = buildSetupBoard(rows);
-  const ai = (root?.THEME_MAP || []).find((theme) => theme?.id === 'ai_infra') || null;
-  const theme = ai ? { id: ai.id, name: ai.nameKr, tiles: themeTiles(board, themeMembers(ai)) } : null;
-  if (pointsHost) {
-    const points = setupBoardPoints({ highsLows, board, theme, calendar: calendarOf(root) });
-    const list = el(doc, 'ul', null, 'setup-points__list');
-    list.append(...points.map((point) => el(doc, 'li', point.text, 'setup-points__item')));
-    show(pointsHost, points.length ? [el(doc, 'h2', '오늘의 요점', 'setup-points__title'), list] : []);
+  const counts = board.counts;
+  const nodes = [];
+  if (counts) {
+    const grid = el(doc, 'div', null, 'setup-tiles');
+    grid.append(
+      tile(doc, W.tiles.template, `${counts.template}`, `${W.tileNotes.template} · ${board.judged}개 중${board.carried ? ` · 이전 종가 ${board.carried}개 제외` : ''}`),
+      tile(doc, W.tiles.base, `${counts.base}`, W.tileNotes.base),
+      tile(doc, W.tiles.ready, `${counts.ready}`, W.tileNotes.ready)
+    );
+    const title = el(doc, 'h2', `${W.templateLabel} — ${board.asOf ? `${shortDate(board.asOf)} 종가` : '종가 기준'}`, 'breadth-group-title');
+    title.dataset.indexLabel = W.indexLabel;
+    nodes.push(title, grid);
   }
-  if (tilesHost) {
-    const counts = board.counts;
-    const nodes = [];
-    if (counts) {
-      const grid = el(doc, 'div', null, 'setup-tiles');
-      grid.append(
-        tile(doc, W.tiles.template, `${counts.template}`, `${W.tileNotes.template} · ${board.judged}개 중${board.carried ? ` · 이전 종가 ${board.carried}개 제외` : ''}`),
-        tile(doc, W.tiles.base, `${counts.base}`, W.tileNotes.base),
-        tile(doc, W.tiles.ready, `${counts.ready}`, W.tileNotes.ready)
-      );
-      const title = el(doc, 'h2', `${W.templateLabel} — ${board.asOf ? `${shortDate(board.asOf)} 종가` : '종가 기준'}`, 'breadth-group-title');
-      title.dataset.indexLabel = W.indexLabel;
-      nodes.push(title, grid);
-    }
-    show(tilesHost, nodes);
-  }
-  if (calendarOf(root) == null) requestSetupCalendar(root, () => renderBreadthSetup({ documentRef: doc, root, rows, highsLows }));
+  show(tilesHost, nodes);
   return board;
 }
 
@@ -168,35 +156,9 @@ export function setupColumnContent(doc, row, key, { root = globalThis } = {}) {
   return node;
 }
 
-// A 20-session line from the published daily returns, ending at the last close, with the pivot and stop lines.
-function miniChart(doc, rets, setup) {
-  if (!Array.isArray(rets) || rets.length < 10 || rets.some((value) => value == null) || setup.pivotPct == null) return null;
-  const levels = [1];
-  for (let i = rets.length - 1; i > 0; i -= 1) levels.unshift(levels[0] / (1 + rets[i] / 100));
-  const pivot = 1 / (1 + setup.pivotPct / 100);
-  const stop = setup.stopPct != null ? pivot * (1 - setup.stopPct / 100) : null;
-  const all = [...levels, pivot, ...(stop != null ? [stop] : [])];
-  const lo = Math.min(...all); const hi = Math.max(...all);
-  const w = 140; const h = 44;
-  const y = (value) => (hi === lo ? h / 2 : h - 2 - ((value - lo) / (hi - lo)) * (h - 4));
-  const x = (index) => (index / (levels.length - 1)) * w;
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = doc.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.setAttribute('class', 'setup-card__chart');
-  svg.setAttribute('aria-hidden', 'true');
-  const line = (y0, cls) => { const node = doc.createElementNS(NS, 'line'); node.setAttribute('x1', '0'); node.setAttribute('x2', String(w)); node.setAttribute('y1', y0.toFixed(1)); node.setAttribute('y2', y0.toFixed(1)); node.setAttribute('class', cls); svg.append(node); };
-  line(y(pivot), 'setup-card__pivot');
-  if (stop != null) line(y(stop), 'setup-card__stop');
-  const path = doc.createElementNS(NS, 'path');
-  path.setAttribute('d', levels.map((value, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)} ${y(value).toFixed(1)}`).join(' '));
-  path.setAttribute('class', 'setup-card__line');
-  svg.append(path);
-  return svg;
-}
-
 /**
- * 스크리너: the 돌파 대기 cards (#scr-setup-cards), nearest the pivot first.
+ * 스크리너: the 돌파 대기 candidates (#scr-setup-cards), nearest the pivot first, as one compact table under the ranking
+ * table (one row per candidate, not a card of five label/number lines; a phone reads them as card rows, setup-board.css).
  * @param {{ documentRef: Document, root: object, rows: object[], rsPercentiles?: Map, onOpen?: (symbol:string) => void }} input
  */
 export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles = null, onOpen = null }) {
@@ -206,31 +168,35 @@ export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles =
   const ready = setupCandidates(board, 'ready').slice(0, 6);
   const bySymbol = new Map((rows || []).map((row) => [String(row?.sym || row?.symbol || '').toUpperCase(), row]));
   const calendar = calendarOf(root);
-  const cards = ready.map((setup) => {
+  const columns = ['종목', W.pivot, W.stop, 'RS', W.contractions, W.volume, W.earnings];
+  const table = el(doc, 'table', null, 'setup-table');
+  const head = el(doc, 'tr');
+  for (const label of columns) { const th = el(doc, 'th', label); th.scope = 'col'; head.append(th); }
+  const thead = el(doc, 'thead'), tbody = el(doc, 'tbody');
+  thead.append(head);
+  table.append(thead, tbody);
+  for (const setup of ready) {
     const row = bySymbol.get(setup.symbol);
-    const card = el(doc, onOpen ? 'button' : 'div', null, 'setup-card');
-    if (onOpen) { card.type = 'button'; card.addEventListener('click', () => onOpen(setup.symbol)); }
-    const head = el(doc, 'div', null, 'setup-card__head');
-    head.append(el(doc, 'strong', setup.symbol, 'setup-card__sym'), el(doc, 'span', row?.industry || row?.sector || '', 'setup-card__industry'));
-    card.append(head);
-    const chart = miniChart(doc, row?.rets, setup);
-    if (chart) card.append(chart);
-    const facts = el(doc, 'dl', null, 'setup-card__facts');
-    const fact = (label, value, className = null) => { if (value == null) return; facts.append(el(doc, 'dt', label), el(doc, 'dd', value, className)); };
-    fact(W.pivot, pct(setup.pivotPct));
-    fact(W.stop, setup.stopPct != null ? pct(-setup.stopPct) : null);
+    const tr = el(doc, 'tr');
+    const name = el(doc, 'th', null, 'setup-table__sym');
+    name.scope = 'row';
+    const sym = el(doc, onOpen ? 'button' : 'span', setup.symbol, onOpen ? 'flow-next-link' : null);
+    if (onOpen) { sym.type = 'button'; sym.dataset.symbol = setup.symbol; sym.addEventListener('click', () => onOpen(setup.symbol)); }
+    name.append(sym, el(doc, 'span', row?.industry || row?.sector || '', 'setup-table__industry'));
+    tr.append(name);
     const rs = rsPercentiles?.get?.(setup.symbol)?.rs6m;
-    fact('RS', rs != null ? String(rs) : null);
-    fact(W.contractions, depthsText(setup));
-    fact(W.volume, setup.volumeRatio != null ? `${setup.volumeRatio.toFixed(2)}배` : null);
     const next = earningsAhead(calendar, setup.symbol);
-    fact(W.earnings, next ? `${shortDate(next.date)} D-${next.days}` : null, next?.soon ? 'setup-earnings is-soon' : null);
-    card.append(facts);
-    return card;
-  });
-  const nodes = cards.length ? [Object.assign(el(doc, 'h2', `${W.candidatesTitle} ${cards.length}`, 'setup-block__title'), { title: W.candidatesCaption }), (() => { const list = el(doc, 'div', null, 'setup-cards'); list.append(...cards); return list; })()] : [];
+    const cells = [pct(setup.pivotPct), setup.stopPct != null ? pct(-setup.stopPct) : '—', rs != null ? String(rs) : '—', depthsText(setup) || '—',
+      setup.volumeRatio != null ? `${setup.volumeRatio.toFixed(2)}배` : '—', next ? `${shortDate(next.date)} D-${next.days}` : '—'];
+    cells.forEach((text, i) => { const td = el(doc, 'td', text, i === 5 && next?.soon ? 'setup-earnings is-soon' : null); td.dataset.label = columns[i + 1]; tr.append(td); });
+    tbody.append(tr);
+  }
+  const nodes = ready.length ? [Object.assign(el(doc, 'h2', `${W.candidatesTitle} ${ready.length}`, 'setup-block__title'), { title: W.candidatesCaption }), table] : [];
+  // Under the ranking table: the candidates are a narrower question than the ranking itself.
+  const tableEnd = doc.querySelector?.('#scr-tab-ranking .scr-split');
+  if (tableEnd && host.previousElementSibling !== tableEnd) tableEnd.after(host);
   show(host, nodes);
-  if (calendar == null && cards.length) requestSetupCalendar(root, () => renderSetupCards({ documentRef: doc, root, rows, rsPercentiles, onOpen }));
+  if (calendar == null && ready.length) requestSetupCalendar(root, () => renderSetupCards({ documentRef: doc, root, rows, rsPercentiles, onOpen }));
   return ready;
 }
 

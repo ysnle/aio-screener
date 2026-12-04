@@ -39,7 +39,6 @@ import { chooseAnswerVisuals } from '../ai/response/answer-visual-choice.js';
 import { buildChatPolicyLines } from '../ai/context/policy-lines.js';
 import { resolveChatTickers } from '../ai/entity/chat-tickers.js';
 import { portfolioRowsLine } from '../ai/context/portfolio-rows.js'; // Redacted holdings line (workbench + AI panel)
-import { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchStatusText, searchMustRun, nativeSearchOptions } from '../ai/research/native-search.js';
 import { isKnownSymbol, resolveHoldingInput, resolveRegisteredName, searchCandidates } from '../domain/instruments/resolve-name.js';
 import { hasFinalConsonant } from '../domain/content/korean-particle.js';
 import { isListedUsSymbol, usListingSymbol } from '../data/us-listings.js';
@@ -168,8 +167,6 @@ export function installCompatibilityGlobals(root = globalThis) {
   window.AIO.describeSharedConnection = describeSharedConnection;
   registerActions({ _aioOpenFeedback: () => import('../ui/components/feedback-form.js').then((m) => m.openFeedbackDialog({ documentRef: document, windowRef: window, version: typeof APP_VERSION === 'string' ? APP_VERSION : '' })).catch(() => null) }, window);
   window.AIO.formatSecResearchEvidence = formatSecResearchEvidence;
-  // research-channel numbers in the chat context; loaded after boot (the chat checks that it exists).
-  import('../ai/context/channel-signals.js').then((module) => { window.AIO.formatChannelSignalEvidence = module.formatChannelSignalEvidence; }).catch(() => {});
   // v59.48 (boot budget): buildMarketContentContext, buildQuestionDomainContext and the answer mode/principle helpers
   // install with the chat (src/app/chat-globals.js, loaded by src/app/chat-loader.js); only src/ui/chat/panel.js reads them.
   // data-drawn figures under an AI answer. v58.80 (bundle 4): the builders load with the first answer (both are async).
@@ -178,12 +175,8 @@ export function installCompatibilityGlobals(root = globalThis) {
   window.AIO.chooseAnswerVisuals = chooseAnswerVisuals;
   window.AIO.attachAnswerVisuals = (options) => answerVisuals().then((module) => module.attachAnswerVisuals(options));
 Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers, portfolioRowsLine });
-  window.AIO.selectNativeSearch = selectNativeSearch;
-  window.AIO.attachNativeSearch = attachNativeSearch;
-  window.AIO.searchStatusText = searchStatusText;
-  window.AIO.searchMustRun = searchMustRun;
-  window.AIO.nativeSearchOptions = nativeSearchOptions;
-  window.AIO.hasInternalCurrentEvidence = hasInternalCurrentEvidence;
+  // The native web-search decisions (selectNativeSearch, attachNativeSearch, ...) install with the chat chunk
+  // (chat-globals.js); only the chat panel reads them (boot budget, round 8).
   // v58.80 (boot budget): the backtest engine loads on demand, when the form is read (_aioReadBacktestInputs awaits it
   // before the shell's synchronous AIO.buildPortfolioBacktestLab call). v59.72: the idle warm on every route is gone —
   // it spent 28.6 KB of each route's post-boot budget on an engine only 포트폴리오's run button uses.

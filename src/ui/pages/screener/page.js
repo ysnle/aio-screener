@@ -5,6 +5,7 @@ import { consumeResearchHandoff } from '../../navigation/research-handoff.js';
 import { createSuppliedMaterialBridge } from '../../knowledge/supplied-material-bridge.js';
 import { renderKnowledgeArrival } from '../../components/knowledge-arrival.js';
 import { subscribeToSlices } from '../../../state/memoize.js';
+import { onRouteInputs } from '../../route-inputs.js';
 import { refreshSharedArtifact } from '../../../data/shared-artifacts.js';
 import { readUniverseScope } from '../../../data/screener-extended.js';
 import { SCREENER_COLUMN_REGISTRY } from './model.js';
@@ -180,11 +181,13 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       bag.add(() => page.removeEventListener('change', handleInput));
       bag.add(subscribeToSlices(store, ['screener'], renderWithControls));
       const eventTarget = documentRef || root;
-      const onDataEvent = (event) => {
-        if (event?.type === 'aio:historyLoaded') ctx.readSignature = '';
+      const onDataEvent = () => renderWithControls();
+      // Quotes and the history repaint through the one landing signal; a new history invalidates the read signature.
+      bag.add(onRouteInputs(root, 'screener', ['liveQuotes', '_aioHistory', '_aioConsensusEstimates', SCENARIO_STATE.key], (landed) => {
+        if (landed?.has?.('_aioHistory')) ctx.readSignature = '';
         renderWithControls();
-      };
-      ['aio:refresh:done', 'aio:liveQuotes', 'aio:historyLoaded'].forEach((eventName) => {
+      }));
+      ['aio:refresh:done'].forEach((eventName) => {
         eventTarget?.addEventListener?.(eventName, onDataEvent);
         bag.add(() => eventTarget?.removeEventListener?.(eventName, onDataEvent));
       });
@@ -192,11 +195,6 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       if (typeof root?.addEventListener === 'function' && root !== eventTarget) {
         root.addEventListener('aio:refresh:done', onDataEvent);
         bag.add(() => root.removeEventListener?.('aio:refresh:done', onDataEvent));
-      }
-      const windowTarget = root && root !== eventTarget ? root : null;
-      if (windowTarget?.addEventListener) {
-        windowTarget.addEventListener('aio:historyLoaded', onDataEvent);
-        bag.add(() => windowTarget.removeEventListener?.('aio:historyLoaded', onDataEvent));
       }
       mounted = true;
       ctx.setView('rank');

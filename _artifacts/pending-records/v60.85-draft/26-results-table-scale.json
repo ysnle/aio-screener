@@ -1,0 +1,29 @@
+{
+  "p": {
+    "title": "실적 표의 단위 캡션을 읽지 못해 인용 수치가 거부되거나 틀림",
+    "symptom": "12/1 Marvell 실적에서 \"단위: 백만 달러\" 캡션이 있는 결과 표의 값이 원 단위로 읽혀 인용 확인이 실패했고, 성장률 칸이 값으로 섞였다.",
+    "root_cause": "인용 확인이 표 캡션의 배율을 보지 않았고, 표가 인쇄한 퍼센트와 다시 계산한 퍼센트를 구별하지 않았다.",
+    "fix": "fetch-event-briefs.mjs 인용 확인이 표 캡션 배율을 적용하고, 표가 인쇄했거나 다시 계산한 퍼센트는 인정하며 진짜 거부는 유지한다.",
+    "violated_rule": "수치는 원천이 밝힌 단위로 읽는다",
+    "prevention": "ci-event-briefs-check가 캡션 배율·퍼센트 인정·거부 유지를 본다.",
+    "verification": "node scripts/ci-event-briefs-check.mjs",
+    "files": [
+      "scripts/fetch-event-briefs.mjs",
+      "src/domain/briefing/event-briefs.js",
+      "scripts/ci-event-briefs-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-26",
+      "text": "{P} 실적 표의 단위 캡션을 읽지 못해 인용 수치가 거부되거나 틀림 — 재발 검사",
+      "verify_by": "scripts/ci-event-briefs-check.mjs — '{VERSION} a table quote takes its caption scale; percents the exhibit prints or we recompute stand; true rejections stay'"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "실적 표 캡션 배율 적용({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

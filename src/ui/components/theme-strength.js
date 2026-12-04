@@ -173,7 +173,7 @@ function rankMoveFigure(doc, ranked) {
   const by = (sign) => moved.filter((group) => Math.sign(group.rank3m - group.rank1m) === sign).sort((a, b) => Math.abs(b.rank3m - b.rank1m) - Math.abs(a.rank3m - a.rank1m)).slice(0, 5);
   const items = [...by(1), ...by(-1)].map((group) => ({ label: group.name, from: group.rank3m, to: group.rank1m }));
   const total = Math.max(...ranked.map((group) => Math.max(group.rank1m ?? 0, group.rank3m ?? 0)));
-  return rankMoves(doc, items, { title: '순위가 크게 바뀐 테마 (3개월 순위 → 1개월 순위, 3개월에는 최근 1개월이 들어 있음)', total, fromLabel: '3개월', toLabel: '1개월' });
+  return rankMoves(doc, items, { title: '순위가 크게 바뀐 테마 (긴 기간 순위 → 최근 한 달 순위)', total, fromLabel: '3개월', toLabel: '1개월' });
 }
 
 function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggle, onCompare, onOrder) {
@@ -242,7 +242,10 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
     }
     list.append(li);
   });
-  host.append(list);
+  // The list and its 전체/상위 10개 toggle are one block.
+  const listBlock = el(doc, 'div', null, 'tsr-block');
+  listBlock.append(list);
+  host.append(listBlock);
   const footer = el(doc, 'div', null, 'theme-strength-footer');
   if (model.groups.length > 10) {
     const more = el(doc, 'button', expanded ? (weakestFirst ? '하위 10개만' : '상위 10개만') : `세부 테마 전체 ${model.groups.length}개`, 'news-sort-btn theme-strength-more');
@@ -250,14 +253,16 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
     more.addEventListener('click', onToggle);
     footer.append(more);
   }
-  host.append(footer);
+  listBlock.append(footer);
   const moves = rankMoveFigure(doc, ranked);
   if (moves) host.append(moves);
   // The full multi-window table is fold depth (expert view): every window, S&P gap, 50일선, rank movement, constituents.
+  // The list above carries the ranking; the every-window table is its raw table (one fold, open when the reader opened it).
   const fold = el(doc, 'details', null, 'sx-disclosure theme-strength-table-fold');
-  fold.open = true; // the table is the 테마 순위 view's content (page-views.css)
-  fold.dataset.viewOpen = '';
-  fold.append(el(doc, 'summary', '기간별 표와 순위 변화'));
+  fold.dataset.foldKind = 'raw-table';
+  fold.open = !!root._aioStrengthTableOpen;
+  fold.addEventListener('toggle', () => { root._aioStrengthTableOpen = fold.open; });
+  fold.append(el(doc, 'summary', '원자료 표 — 기간별 수익률과 순위 변화'));
   const { frame, scroll } = detailTable(doc, root, model, visible); // the same rows as the bars above; '전체' widens both
   host._aioScrollEdges?.disconnect?.();
   fold.append(frame);
@@ -267,7 +272,8 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
   const reference = model.groups.filter((group) => group.smallSample).length;
   if (model.excluded.length || reference) {
     const excluded = el(doc, 'details', null, 'theme-strength-unranked');
-    excluded.append(el(doc, 'summary', model.excluded.length ? '순위 밖·참고 테마와 그 이유' : '참고 테마와 그 이유'));
+    excluded.dataset.foldKind = 'method';
+    excluded.append(el(doc, 'summary', model.excluded.length ? '계산 방법 — 순위 밖·참고 테마와 그 이유' : '계산 방법 — 참고 테마와 그 이유'));
     if (model.excluded.length) excluded.append(el(doc, 'p', `수익률이 있는 구성 종목이 3개 미만인 ${model.excluded.length}개 세부 테마는 순위에서 뺐습니다.`, 'theme-strength-basis'));
     if (reference) excluded.append(el(doc, 'p', `3종목 세부 테마 ${reference}개는 중앙값이 한 종목에 크게 흔들려 순위 없이 '참고'로 표시합니다.`, 'theme-strength-basis'));
     for (const group of model.excluded) {
@@ -280,7 +286,8 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
       }
       line.append(symbols); excluded.append(line);
     }
-    host.append(excluded);
+    // Why some sub-themes have no rank sits with the table it explains (one fold on the face).
+    fold.append(excluded);
   }
 }
 

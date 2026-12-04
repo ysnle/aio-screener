@@ -28,7 +28,7 @@ export default async function run({ load, fail }) {
   // v60.72: the 시장 폭 tab's head reads this function — its word, the count, each axis's markers with the numbers that
   // decided them, the condition that changes the word — and each evidence card carries its marker's state.
   ok(/1개 이하로 줄면/.test(narrow.flip) && /2개 이상이면/.test(broad.flip), `v60.72 the flip is the count's own line: ${narrow.flip} / ${broad.flip}`);
-  ok(narrow.markers.find((row) => row.id === 'small-lag').card === 'rut' && /러셀2000 20거래일/.test(narrow.markers.find((row) => row.id === 'small-lag').value), 'v60.72 a marker names its evidence card and its numbers');
+  ok(narrow.markers.find((row) => row.id === 'small-lag').card === 'rut' && /러셀 2000 20거래일/.test(narrow.markers.find((row) => row.id === 'small-lag').value), 'v60.72 a marker names its evidence card and its numbers');
   const cut = rows({ adNet: -40, highs: (i) => 120 - i, rutStep: 0.001, rspStep: 0.001 });
   ok(breadthMarkers(cut, { through: days[30] })?.asOf === days[30], 'v60.72 the read stands on the close it is given');
   const { createFakeDocument } = await load('scripts/lib/fake-dom.mjs');

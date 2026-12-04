@@ -119,7 +119,7 @@ export function installGlossaryBridge({ root = globalThis, documentRef = root.do
   root._aioGlossaryAugment = () => {
     if (!Array.isArray(root.GLOSSARY) || root._aioGlossaryAugmented) return root._aioGlossaryAugmented || Promise.resolve();
     arrived = root.GLOSSARY.map((entry) => ({ ...entry }));
-    try { appendMarked(root.GLOSSARY, SCREEN_TERM_MARKED); root._aioGlossaryConceptMerge = mergeConceptCore(root.GLOSSARY); } catch (_) { /* legacy glossary absent */ }
+    try { appendMarked(root.GLOSSARY, SCREEN_TERM_MARKED); mergeConceptCore(root.GLOSSARY); } catch (_) { /* legacy glossary absent */ }
     return (root._aioGlossaryAugmented = deferred().then((terms) => { if (!root._aioGlossaryFullDone) appendMarked(root.GLOSSARY, terms); }).catch(() => {}));
   };
   root._aioGlossaryFull = () => {
@@ -129,8 +129,8 @@ export function installGlossaryBridge({ root = globalThis, documentRef = root.do
       .then(([{ appendScreenTerms }, terms]) => {
         if (!arrived) return;
         root.GLOSSARY.splice(0, root.GLOSSARY.length, ...arrived.map((entry) => ({ ...entry })));
-        root._aioGlossaryScreenTerms = appendScreenTerms(root.GLOSSARY);
-        root._aioGlossaryConceptMerge = mergeConceptCore(root.GLOSSARY);
+        appendScreenTerms(root.GLOSSARY);
+        mergeConceptCore(root.GLOSSARY);
         appendScreenTerms(root.GLOSSARY, terms);
         root._aioGlossaryFullDone = true;
       }).catch(() => {}));

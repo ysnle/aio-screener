@@ -117,8 +117,14 @@ export function usWeekendClosed(nowMs = Date.now()) {
   return parts.weekday === 'Sat' || (parts.weekday === 'Fri' && minute >= 17 * 60) || (parts.weekday === 'Sun' && minute < 18 * 60);
 }
 
+// One list each (an index missing here, e.g. ^NDX/^SOX/RSP, would read its settled close as a continuous quote for 2 h).
+export const US_CASH_INDEX = /^\^(GSPC|IXIC|NDX|DJI|RUT|SOX)$/; // close at the bell, no extended prints
+export const US_SESSION_FUND = /^(SOXX|SMH|RSP|TLT|XLP|XLU|XLV)$/; // history's US funds, NYSE session
+export const US_EXTENDED_INDEX = /^\^(VIX|VIX3M|TNX|IRX)$/; // regular close plus off-session prints
+
 export function isLatestUsRegularClose({ instrumentId, observedAt, now = Date.now() } = {}) {
-  if (!/^\^(GSPC|IXIC|DJI|RUT|VIX|VIX3M|TNX|IRX)$/.test(String(instrumentId || ''))) return false;
+  const id = String(instrumentId || '');
+  if (!US_CASH_INDEX.test(id) && !US_EXTENDED_INDEX.test(id)) return false;
   const observedMs = Date.parse(observedAt || '');
   const nowMs = Number(now);
   if (!Number.isFinite(observedMs) || !Number.isFinite(nowMs) || observedMs > nowMs) return false;

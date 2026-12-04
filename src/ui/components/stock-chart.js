@@ -25,6 +25,7 @@ import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { rsiWilder, smaLast } from '../../domain/technical/definitions.js';
 import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { signedText } from '../../domain/shared/number.js';
+import { setupOf, setupText } from '../../domain/technical/setup-board.js';
 // The bar helpers live in chart-bars.js so boot-time readers (AI visuals, compatibility globals) can import
 // them without pulling the chart module into the boot set; re-exported here for existing importers.
 import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
@@ -32,6 +33,45 @@ import { completedPeriodBars } from '../../data/chart-period-bars.js';
 import { requestDailyChartPayload, completedDailyBars } from '../../data/daily-chart-bars.js';
 import { completedSettledBars } from '../../data/settled-daily-bars.js';
 export { barsFromYahoo, completedBars };
+import { createTrendChart } from './trend-chart.js';
+import { readRowNumber } from '../../data/contracts/screener.js';
+const FALLBACK_FIELDS = Object.freeze([['pctSma50', '50일선 대비'], ['pctSma200', '200일선 대비'], ['ret1m', '1개월'], ['ret3m', '3개월']]);
+// The published screener row for a symbol whose quote did not arrive: dated close, 50/200-day position, 1/3-month
+// returns and the setup verdict. null when the row is not in the universe or carries none of those.
+function screenerFallback(doc, root, sym, held, retry) {
+  let rows = [];
+  try { rows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : []; } catch (_) { rows = []; }
+  const found = rows.find((item) => String(item?.sym || '').toUpperCase() === sym);
+  if (!found) return null;
+  const md = (date) => date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : null;
+  const cells = [held ? ['마지막 종가', `${formatScreenerPrice(held.value, held.currency || (/\.(KS|KQ)$/.test(sym) ? 'KRW' : 'USD'))} (${md(held.date)})`] : null];
+  for (const [key, label] of FALLBACK_FIELDS) {
+    const value = readRowNumber(found, key);
+    if (value != null) cells.push([label, `${signedText(value, 1)}%`]);
+  }
+  if (!cells.some((cell) => cell && cell[0] !== '마지막 종가')) return null;
+  const box = el(doc, 'div', null, 'stock-chart-fallback');
+  const basis = md(found.factorSessionDate || held?.date || null);
+  const setup = setupText(setupOf(found));
+  box.append(el(doc, 'p', `${sym}${basis ? ` ${basis} 기준` : ''}${setup ? ` · ${setup}` : ''}`, 'stock-chart-fallback__head'));
+  const list = el(doc, 'dl', null, 'stock-chart-fallback__cells');
+  for (const [label, value] of cells.filter(Boolean)) { const cell = el(doc, 'div'); cell.append(el(doc, 'dt', label), el(doc, 'dd', value)); list.append(cell); }
+  box.append(list);
+  const foot = el(doc, 'p', null, 'stock-chart-fallback__foot');
+  const again = el(doc, 'button', retry.label, 'aio-btn-table');
+  again.type = 'button';
+  again.addEventListener('click', retry.onClick);
+  const overview = el(doc, 'a', '종목 개요', 'stock-chart-fallback__link');
+  overview.href = `#ticker?sym=${encodeURIComponent(sym)}`;
+  foot.append(el(doc, 'span', '시세 서버 응답이 없어 일봉 대신 발행된 스크리너 값을 보여 줍니다.', 'stock-chart-fallback__note'), again, overview);
+  box.append(foot);
+  return box;
+}
+
+// The indexes and index funds whose daily closes history.json keeps: the slot's fallback line when no quote arrives.
+// A fund maps to its index's closes, so the line is named for the index (its level, not the fund's price).
+const CLOSE_FIELD = Object.freeze({ SPY: 'spx', '^GSPC': 'spx', QQQ: 'ndx', '^NDX': 'ndx', DIA: 'dow', IWM: 'rut', SOXX: 'soxx', TLT: 'tlt', RSP: 'rsp', XLP: 'xlp', XLU: 'xlu', XLV: 'xlv', '^KS11': 'kospi', '^KQ11': 'kosdaq' });
+const CLOSE_NAME = Object.freeze({ spx: 'S&P 500 지수', ndx: '나스닥 100 지수', dow: '다우 지수', rut: '러셀 2000 지수', kospi: '코스피', kosdaq: '코스닥' });
 
 // One RSI definition (definitions.rsiWilder); the name stays for existing importers.
 export const wilderRsi = rsiWilder;
@@ -317,6 +357,25 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     if (staleBadge) { staleBadge.textContent = ''; staleBadge.className = 'regime-state is-unknown'; }
     if (root.__aioStockChartInstance?.chart) { try { root.__aioStockChartInstance.layers?.dispose?.(); } catch (_) {} try { root.__aioStockChartInstance.chart.remove(); } catch (_) {} }
     root.__aioStockChartInstance = null;
+    // 2026-12-02 (DESIGN §4): with no quote, an index or index fund the app keeps daily closes for (history.json) still
+    // draws its dated close line in the slot, so the block is never a lone retry button.
+    const closes = payload == null && CLOSE_FIELD[sym] ? buildCloseSeries(root._aioHistory || [], CLOSE_FIELD[sym]).slice(-252) : [];
+    if (closes.length >= 20) {
+      const last = closes.at(-1); const day = `${Number(last.date.slice(5, 7))}/${Number(last.date.slice(8, 10))}`;
+      const name = CLOSE_NAME[CLOSE_FIELD[sym]] || sym;
+      set('stock-chart-status', `${name} ${day} 종가 기록`);
+      host.replaceChildren(createTrendChart(doc, { series: closes, format: (value) => Math.round(value).toLocaleString('en-US'), label: `${name} 종가 1년` }));
+      readHost.replaceChildren(emptyState(doc, { title: `${sym} 시세를 받지 못해 ${name} ${day} 종가 기록으로 그렸습니다`, reason: '시세가 오면 일봉과 판정이 이 자리에 다시 그려집니다.', action: retry, compact: true }));
+      setChartEmpty(doc, false);
+      const legend = doc.querySelector('#stock-chart-section .stock-chart-legend');
+      if (legend) legend.style.display = 'none'; // the candle legend does not describe a close line
+      return null;
+    }
+    // 12/3 replay (DESIGN §4): with the quote server down, a stock in the screener universe still shows what the
+    // app already holds for it — the published row's last close, moving-average position, returns and setup —
+    // and the failure is one muted line under it, with a retry and the way to 종목 개요.
+    const fallback = payload == null ? screenerFallback(doc, root, sym, held, retry) : null;
+    if (fallback) { readHost.replaceChildren(fallback); setChartEmpty(doc, true); return null; }
     setChartEmpty(doc, true);
     return null;
   }
@@ -411,7 +470,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const aiHost = el(doc, 'section', null, 'screen-reading');
   aiHost.id = 'chart-subject-reading';
   aiHost.hidden = true;
-  aiHost.setAttribute('aria-label', 'AI 분석');
+  aiHost.setAttribute('aria-label', 'AI 읽기'); // DESIGN §3 AI_BLOCK_NAME
   body.append(aiHost, visuals, learn);
   // Questions that start from this chart, sent to the shared AI panel.
   const ask = askRow(doc, [

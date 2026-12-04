@@ -107,7 +107,7 @@ function pin(rev) {
   }
   const manifest = {
     schemaVersion: 1,
-    note: `Pinned browser-gate data (scripts/browser-data-fixture.mjs). Re-pin with \`${PIN_HINT}\` after a producer changes an artifact's structure; until then the drift gate reports in CI and fails the data watchdog.`,
+    note: `Pinned browser-gate data (scripts/browser-data-fixture.mjs). Re-pin with \`${PIN_HINT}\` by hand only to move it early: watchdog-browser.yml re-pins when its shards pass on live data whose structure left the pin.`,
     sha,
     committedAt,
     schemaDepth: SCHEMA_DEPTH,
@@ -124,7 +124,7 @@ function pin(rev) {
 }
 
 // The pin's own consistency, independent of what the producers write now. CI
-// blocks on this (scripts/ci-browser-data-fixture-check.mjs); the drift below is live data and only reports in CI.
+// blocks on this (scripts/ci-browser-data-fixture-check.mjs); the drift below is live data and is no gate.
 // When the pinned commit is in this clone its tree must give exactly the pinned blob ids and be an ancestor of HEAD
 // (a squash or rebase would leave the pin unreachable on the remote); `install` also checks every blob id of the
 // fetched snapshot before the browser shards read it.
@@ -160,7 +160,7 @@ export function checkPinIntegrity(manifest = readManifest(), { head = 'HEAD', re
     const missing = [...tree.keys()].filter((path) => !manifest.files[path]);
     const extra = files.filter(([path]) => !tree.has(path)).map(([path]) => path);
     const wrong = files.filter(([path, entry]) => tree.has(path) && tree.get(path) !== entry.blob).map(([path]) => path);
-    if (missing.length || extra.length || wrong.length) problems.push(`the pinned commit's deployed files differ from the manifest: missing ${missing.slice(0, 3).join(', ') || '0'}; extra ${extra.slice(0, 3).join(', ') || '0'}; other blob ${wrong.slice(0, 3).join(', ') || '0'}`);
+    if (missing.length || extra.length || wrong.length) problems.push(`the pinned commit's deployed files differ from the manifest: missing ${missing.slice(0, 3).join(', ') || '0'}; extra ${extra.slice(0, 3).join(', ') || '0'}; other blob ${wrong.slice(0, 3).join(', ') || '0'} (after a PAGES_DATA_EXCLUDES change, re-pin the same commit: ${PIN_HINT} --sha ${manifest.sha})`);
     const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', manifest.sha, head], { cwd: repo });
     const shallow = commit === 'fetched' && String(spawnSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: repo, encoding: 'utf8' }).stdout).trim() === 'true';
     if (ancestor.status === 1 && shallow) console.log(`[browser-data-fixture] SKIP ancestry: shallow history (pin ${manifest.sha.slice(0, 12)})`);
@@ -171,7 +171,7 @@ export function checkPinIntegrity(manifest = readManifest(), { head = 'HEAD', re
 
 // The drift check. Every pinned JSON artifact is compared with the working tree's copy; a new deployed JSON artifact
 // that the pin does not have counts too (its consumers would read live data in the fixture run). This is live data:
-// scripts/ci-browser-data-pin-drift-check.mjs reports it in a CI shard and fails in the watchdog and locally.
+// only the repin job of watchdog-browser.yml asks (`check`), to decide whether the pin moves.
 export function checkFixture({ manifest = readManifest(), dataRoot = root, listCurrent = currentDeployedJson } = {}) {
   const problems = [];
   for (const [path, entry] of Object.entries(manifest.files)) {

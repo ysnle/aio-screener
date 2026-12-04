@@ -2,7 +2,13 @@
 // rows and the week's schedule, the long-history scenario, rebound and theme-stage records, and the news cache. Each wraps a reader the screens or the chat already use.
 import { buildChatMacroLines, kstStamp } from '../context/chat-macro-lines.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { EARNINGS_CALENDAR, EVENT_BRIEFS, SCENARIO_OUTCOMES, STRESS_OUTCOMES } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, SCENARIO_OUTCOMES, SCENARIO_STATE, STRESS_OUTCOMES } from '../../data/artifact-registry.js';
+import { themeStageDays, stageRun } from '../../domain/scenarios/theme-stage-history.js';
+import { memberRevision } from '../../domain/fundamental/consensus-limits.js';
+import { consensusRowFor } from '../../data/consensus-estimates.js';
+import { latestReportFor } from '../../domain/entity/stock-report-tie.js';
+import { resultVerdict } from '../../domain/briefing/reaction-read.js';
+import { shortDate } from '../../domain/content/date-labels.js';
 import { currentScenarioOutcomes } from '../../domain/scenarios/outcome-fingerprints.js';
 import { branchDecisionFrame, decisionFrameContext, themeDecisionFrame } from '../../domain/scenarios/decision-frame.js';
 import { correctionReading } from '../../domain/scenarios/correction-base-rates.js';
@@ -15,6 +21,7 @@ import { RALLY_STAGE_NAMES, rallyStages } from '../../domain/market/regime/rally
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { loadWeekInputs, weekSchedule, weekScheduleText } from '../context/week-schedule.js';
 import { screenReadingsText } from '../context/daily-readings.js';
+import { marketFlowFor } from '../context/market-flow.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { BRANCH_ANALOGS, THEME_STATES, THEME_OUTCOME_BENCHMARK, frequencyText, themeOutcomeCurrent } from '../../domain/scenarios/analogs.js';
@@ -131,6 +138,7 @@ const screen = {
 const FLOW_MARKETS = Object.freeze({ ALL: '미국·한국', US: '미국', KR: '한국' });
 const FLOW_MEMBER_LIMIT = 10;
 const FLOW_MEMBER_SORT = 'ret3m';
+const FLOW_STAGE_DAYS = 20;
 const flowPct = (value, digits = 1) => (value == null ? '—' : `${signedText(value, digits)}%`);
 const stageName = (state) => (THEME_STATES[state] ? THEME_STATES[state].split(' (')[0] : '판정 보류');
 const marketWord = (market) => (market === 'KR' ? '한국' : '미국');
@@ -159,14 +167,15 @@ function sectorFlowLines(root, { rows, items }) {
     measured.map((bar) => `${themeItemLabel(root, bar.item)} ${bar.symbol} ${flowPct(bar.pct, digits)}${bar.vsSpy != null ? `(SPY 대비 ${signedText(bar.vsSpy, 1)}%p)` : ''}`).join(', ')] };
 }
 
-function stageFlowLines(playbook, market) {
+function stageFlowLines(playbook, market, root = null) {
   const list = playbook.themes.filter((theme) => theme.market === market);
+  const since = (theme) => { const run = stageRunOf(root, theme); return run ? `, ${run}` : ''; };
   if (!list.length) return [];
   const versus = list.find((theme) => theme.relative)?.relative?.name;
   const lines = [`${marketWord(market)} 테마 단계 (${playbook.asOfByMarket?.[market] || '기준일 미확인'} 확정 종가, 긴 추세와 1개월 움직임을 ${versus ? `${versus} 대비로` : '절대 수익률로'} 판정${market === 'US' && playbook.lagging?.US ? ', 최근 거래일 종가 반영 전이라 참고용' : ''}):`];
   for (const state of [...Object.keys(THEME_STATES), null]) {
     const group = list.filter((theme) => (theme.state || null) === state).sort((a, b) => b.ret1m - a.ret1m);
-    if (group.length) lines.push(`- ${stageName(state)} ${group.length}: ${group.map((theme) => { const [name, trend] = trendOf(theme); return `${theme.label}[${theme.id}] 1개월 ${flowPct(theme.ret1m)}, ${name} ${flowPct(trend)}`; }).join('; ')}`);
+    if (group.length) lines.push(`- ${stageName(state)} ${group.length}: ${group.map((theme) => { const [name, trend] = trendOf(theme); return `${theme.label}[${theme.id}] 1개월 ${flowPct(theme.ret1m)}, ${name} ${flowPct(trend)}${since(theme)}`; }).join('; ')}`);
   }
   return lines;
 }
@@ -174,11 +183,12 @@ function stageFlowLines(playbook, market) {
 function flowOverview(root, view, market) {
   const markets = market === 'ALL' ? ['US', 'KR'] : [market];
   const sectors = market === 'KR' ? { lines: [], asOf: null } : sectorFlowLines(root, view);
-  const stages = view.playbook ? markets.flatMap((item) => stageFlowLines(view.playbook, item)) : [];
+  const stages = view.playbook ? markets.flatMap((item) => stageFlowLines(view.playbook, item, root)) : [];
   const dates = [sectors.asOf ? `미국 섹터 ${sectors.asOf}` : null, ...(stages.length ? markets.map((item) => (view.playbook.asOfByMarket?.[item] ? `${marketWord(item)} 테마 ${view.playbook.asOfByMarket[item]}` : null)) : [])].filter(Boolean);
   if (!dates.length) return { error: '섹터 성과와 테마 단계 자료를 아직 받지 못했습니다.' };
   const rotation = market !== 'KR' && view.playbook?.rotation?.text ? [`1개월 테마 강약: ${view.playbook.rotation.text}`] : [];
-  return { text: ['【섹터·테마 흐름 — 테마 화면과 같은 섹터 성과와 테마 단계, 가격 흐름 기준이며 자금 유출입 자료가 아님】', ...sectors.lines, ...stages, ...rotation,
+  const order = markets.length > 1 ? ['답에는 미국 테마를 먼저, 한국 테마는 "한국"이라고 밝혀 뒤에 쓴다. 기준일은 시장마다 다르니 각 시장 줄의 종가일을 그 시장 문장에 붙인다.'] : [];
+  return { text: ['【섹터·테마 흐름 — 테마 화면과 같은 섹터 성과와 테마 단계, 가격 흐름 기준이며 자금 유출입 자료가 아님】', ...order, ...sectors.lines, ...stages, ...rotation,
     '한 테마의 단계 근거와 구성 종목은 level theme, theme에 [ ] 안의 id를 넣어 요청한다.'].join('\n'), asOf: `${dates.join(', ')} 종가`, entities: [] };
 }
 
@@ -202,7 +212,36 @@ function resolveFlowTheme(candidates, asked) {
   return candidates.find((item) => names(item).includes(key)) || (key.length >= 2 ? candidates.find((item) => names(item).some((name) => name.includes(key))) : null) || null;
 }
 
-function flowTheme(root, view, market, asked) {
+// How long a theme has held its stage (theme-stage-history.js, the 테마 screen's 흐름 cell), '' without a record.
+function stageRunOf(root, row) {
+  if (!root || !row) return '';
+  const run = stageRun(themeStageDays(root?.[SCENARIO_STATE.key], row, FLOW_STAGE_DAYS));
+  if (!run || run.state !== row.state) return '';
+  return run.atLeast ? `${run.sessions}거래일 이상 유지` : `${run.sessions}거래일째, 그 전 '${stageName(run.from?.state)}'`;
+}
+
+// A member's evidence words and their sum (+1 an upward revision or a beat, -1 a downward one or a miss).
+const VERDICT_WORD = Object.freeze({ beat: '상회', miss: '하회', inline: '부합' });
+const KR_LISTING = /[.]K[SQ]$/;
+function memberEvidence(root, member, now) {
+  const parts = [];
+  let score = 0;
+  const kr = KR_LISTING.test(member.sym);
+  const revision = kr ? null : memberRevision(consensusRowFor(root, member.sym), now);
+  if (revision) { parts.push(`추정치 4주 ${{ up: '상향', down: '하향', flat: '변화 없음' }[revision]}`); score += revision === 'up' ? 1 : revision === 'down' ? -1 : 0; }
+  const brief = latestReportFor(root?.[EVENT_BRIEFS.key] || null, member.sym, { nowMs: now });
+  if (brief) {
+    const verdict = resultVerdict(brief.figures || [], { provisional: brief.status === 'provisional' });
+    const sides = [verdict.revenue, verdict.eps];
+    const said = [verdict.revenue ? `매출 ${VERDICT_WORD[verdict.revenue]}` : '', verdict.eps ? `EPS ${VERDICT_WORD[verdict.eps]}` : ''].filter(Boolean).join('·');
+    if (said) { parts.push(`${shortDate(brief.eventDate.slice(0, 10))} 실적 ${said}`); score += sides.includes('beat') && !sides.includes('miss') ? 1 : sides.includes('miss') && !sides.includes('beat') ? -1 : 0; }
+  }
+  // The SEC annual filing the row was built from (the producer's period end; the normalised row keeps it as _fundamentalPeriodEnd).
+  if (!kr && !(member.row?.fundamentalPeriodEnd || member.row?._fundamentalPeriodEnd)) parts.push('공시 재무 없음');
+  return { score, text: parts.join(' · ') };
+}
+
+function flowTheme(root, view, market, asked, now = Date.now()) {
   const candidates = flowCandidates(root, view.playbook, market);
   if (!candidates.length) return { error: '테마 목록을 아직 받지 못했습니다.' };
   const hit = resolveFlowTheme(candidates, asked);
@@ -212,7 +251,12 @@ function flowTheme(root, view, market, asked) {
   }
   const members = themeMembersFor(root, view.store, hit.market, hit.id);
   const value = (member, key) => readRowNumber(member.row, key, 'display');
-  const measured = members.filter((member) => member.row && value(member, FLOW_MEMBER_SORT) != null).sort((a, b) => value(b, FLOW_MEMBER_SORT) - value(a, FLOW_MEMBER_SORT));
+  // Each member's evidence beyond its price: the four-week estimate revisions (memberRevision, the 테마 screen's revision
+  // column) and its latest report against the estimate (reaction-read.js resultVerdict). Members rank by how much of that
+  // evidence points up, then by the 3-month return.
+  const evidence = new Map(members.map((member) => [member.sym, memberEvidence(root, member, now)]));
+  const score = (member) => evidence.get(member.sym)?.score || 0;
+  const measured = members.filter((member) => member.row && value(member, FLOW_MEMBER_SORT) != null).sort((a, b) => score(b) - score(a) || value(b, FLOW_MEMBER_SORT) - value(a, FLOW_MEMBER_SORT));
   const shown = measured.slice(0, FLOW_MEMBER_LIMIT);
   const stage = hit.row; // the playbook row (a theme's medians), not a screener row
   const basis = day(stage?.basis) || latest(shown.map((member) => member.row.factorSessionDate));
@@ -220,14 +264,15 @@ function flowTheme(root, view, market, asked) {
   const lines = [`【테마 상세 — ${marketWord(hit.market)} ${hit.label} [${hit.id}], 테마 화면과 같은 단계와 구성 종목】`];
   if (stage) {
     const [name, trend] = trendOf(stage);
-    lines.push(`단계: ${stage.stateLabel}`, `테마 중앙값(${basis} 종가): 1개월 ${flowPct(stage.ret1m)}, ${name} ${flowPct(trend)}${stage.above50 != null ? `, 50일선 위 종목 ${stage.above50}%` : ''}`);
+    const run = stageRunOf(root, stage);
+    lines.push(`단계: ${stage.stateLabel}${run ? ` (${run})` : ''}`, `테마 중앙값(${basis} 종가): 1개월 ${flowPct(stage.ret1m)}, ${name} ${flowPct(trend)}${stage.above50 != null ? `, 50일선 위 종목 ${stage.above50}%` : ''}`);
   } else lines.push('단계: 판정 보류(같은 날 종가가 있는 구성 종목이 부족함)');
-  lines.push(`구성 종목 ${members.length}개 중 3개월 수익률이 있는 ${measured.length}개, 3개월 수익률 높은 순 ${shown.length}개:`);
+  lines.push(`구성 종목 ${members.length}개 중 3개월 수익률이 있는 ${measured.length}개, 근거 순 ${shown.length}개(추정치 상향·실적 상회가 많은 순, 같으면 3개월 수익률 순; 추정치·실적·공시 재무가 없으면 없다고 적음):`);
   shown.forEach((member, index) => {
     const name = [member.label, member.row.name].find((text) => text && text !== member.sym);
     const cap = capReading(member.row);
     const date = day(member.row.factorSessionDate);
-    lines.push(`${index + 1}. ${member.sym}${name ? ` ${name}` : ''} · 1개월 ${flowPct(value(member, 'ret1m'))} · 3개월 ${flowPct(value(member, 'ret3m'))} · 52주 장중 고점 대비 ${flowPct(value(member, 'pctFrom52wHigh'))}${cap?.billions != null ? ` · 시총 $${cap.billions.toFixed(1)}B` : ''}${date && date !== basis ? ` · ${date} 종가` : ''}`);
+    lines.push(`${index + 1}. ${member.sym}${name ? ` ${name}` : ''} · 1개월 ${flowPct(value(member, 'ret1m'))} · 3개월 ${flowPct(value(member, 'ret3m'))} · 52주 장중 고점 대비 ${flowPct(value(member, 'pctFrom52wHigh'))}${cap?.billions != null ? ` · 시총 $${cap.billions.toFixed(1)}B` : ''}${date && date !== basis ? ` · ${date} 종가` : ''} · ${evidence.get(member.sym)?.text || '추정치·실적 자료 없음'}`);
   });
   return { text: lines.join('\n'), asOf: `${basis} 종가`, entities: shown.map((member) => member.sym) };
 }
@@ -236,7 +281,7 @@ const moneyFlow = {
   name: 'money_flow',
   description: '테마 화면과 같은 섹터·테마 흐름을 돌려준다. overview: 미국 11개 섹터의 기간 수익률 순위(화면 기본 기간, SPY 대비)와 미국·한국 테마를 단계(주도 지속, 추세 속 조정, 약세 지속 등)로 묶은 1개월·긴 추세 수익률. theme: 한 테마의 단계 근거와 구성 종목(3개월 수익률 높은 순, 1개월·3개월 수익률, 52주 고점 대비, 시총). 돈이 어디로 가는지는 overview로 섹터와 단계를 본 뒤 앞선 테마를 theme으로 내려가고, 종목 하나는 다른 도구로 본다.',
   parameters: objectSchema({
-    market: { type: 'string', enum: Object.keys(FLOW_MARKETS), description: 'ALL 미국 먼저 한국 뒤, US 미국, KR 한국. theme에서는 테마를 찾을 시장' },
+    market: { type: 'string', enum: Object.keys(FLOW_MARKETS), description: 'ALL 미국 먼저 한국 뒤, US 미국, KR 한국. 질문이 시장을 말하지 않으면 ALL(한국 종목·코스피를 물을 때만 KR). theme에서는 테마를 찾을 시장' },
     level: { type: 'string', enum: ['overview', 'theme'], description: 'overview 섹터와 모든 테마의 단계, theme 한 테마의 상세' },
     theme: nullable('string', 'level theme일 때 테마 id나 이름(overview 결과의 [ ] 안 id, 방산, 원전, semiconductor 등). overview면 null')
   }),
@@ -245,7 +290,8 @@ const moneyFlow = {
   async run({ market, level, theme }, { root, now }) {
     const view = flowView(root, now);
     const scope = FLOW_MARKETS[market] ? market : 'ALL';
-    return level === 'theme' ? flowTheme(root, view, scope, theme) : flowOverview(root, view, scope);
+    await Promise.all([refreshSharedArtifact(root, SCENARIO_STATE).catch(() => null), ...(level === 'theme' ? [refreshSharedArtifact(root, EVENT_BRIEFS).catch(() => null), scope !== 'KR' ? requestConsensusEstimates(root) : null] : [])]);
+    return level === 'theme' ? flowTheme(root, view, scope, theme, now) : flowOverview(root, view, scope);
   }
 };
 
@@ -260,8 +306,13 @@ const macro = {
     if (topic === FUNDING_TOPIC) return fundingTopic(root, now);
     if (topic === WEEK_TOPIC) return weekTopic(root, now);
     if (topic === READINGS_TOPIC) {
+      // Each screen's verified reading of the day, then the 흐름 block (the same one the prompt carries) they read from.
       const readings = screenReadingsText(root);
-      return readings ? { text: readings.text, asOf: `${readings.asOf} 기준 판독, 화면별 날짜는 괄호`, entities: [] } : { error: '오늘 검증을 통과한 화면별 판독이 없습니다. 판독을 추정하지 않는다.' };
+      const flow = marketFlowFor(root, { now });
+      if (!readings && !flow.available) return { error: '오늘 검증을 통과한 화면별 판독이 없습니다. 판독을 추정하지 않는다.' };
+      const text = [readings?.text || '', flow.available ? flow.text : ''].filter(Boolean).join('\n\n');
+      const asOf = readings ? `${readings.asOf} 기준 판독, 화면별 날짜는 괄호` : '시장 흐름, 줄마다 종가일';
+      return { text, asOf, entities: [] };
     }
     const lines = buildChatMacroLines({ ctxId: topic, root, timeLabel: kstStamp(now) });
     let rows = [];

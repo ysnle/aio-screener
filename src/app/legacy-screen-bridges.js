@@ -1,4 +1,3 @@
-import { renderHomeVix } from '../ui/components/home-vix.js';
 import { renderNewsProgress } from '../ui/components/news-progress.js';
 import { getNewsSurfaceControls } from '../ui/components/news-controls.js';
 import { setRRGView } from '../ui/components/rrg-view.js';
@@ -8,16 +7,12 @@ import { organizeGuideChapters } from '../ui/components/guide-chapters.js';
 import { createFundamentalSearch } from '../ui/components/fundamental-search.js';
 import { installGlossaryModal } from '../ui/knowledge/glossary-modal.js';
 import { bindRefreshProgress, createGlobalRefresh } from '../ui/components/refresh-progress.js';
-import { createEarningsCalendar } from '../ui/components/earnings-calendar.js';
 import { renderPipelineStatus } from '../ui/components/pipeline-status.js';
 import { registerActions } from '../ui/actions/registry.js';
 
 export function installLegacyScreenBridges(root, documentRef) {
   // The 한국 거시 기준일 badges (_aioRenderKrMacroFreshnessBadges) left with the 한국 거시 fold.
   const at = { documentRef, root };
-  // 오늘: home VIX card (legacy snapshot apply and home refresh call this name).
-  root._aioRenderHomeVix = (quote) => renderHomeVix({ documentRef, root, quote });
-  root._aioRenderHomeVix();
   // 뉴스: collection progress; the last step fetchAllNews reported is painted now.
   root._aioRenderNewsProgress = (state, d) => renderNewsProgress({ documentRef: d || documentRef, state });
   root._aioRenderNewsProgress(root._aioNewsProgressState);
@@ -29,6 +24,9 @@ export function installLegacyScreenBridges(root, documentRef) {
   // 테마 · 섹터: the 한국 테마 '테마 더 보기' toggle (initKoreaThemes calls it; idempotent).
   root._aioEnsureKrThemeProgressive = () => ensureKrThemeProgressive(at);
   root._aioEnsureKrThemeProgressive();
+  // 테마 · 섹터: the 한국 테마 cards' price caption (initKoreaThemes calls it after each paint; lazy, off the boot set).
+  root._aioPaintKrThemeQuoteCaption = () => import('../ui/components/quote-strip-caption.js')
+    .then((m) => m.paintKrThemeQuoteCaption({ documentRef, root })).catch(() => null);
   // 포트폴리오 (백테스트 랩, 리스크 지표, 익스포저·스트레스, 관심 종목): only that route draws them, so their renderers (with
   // the risk readout and the return statistics) install from their own chunk when it is shown, or at once for automated
   // browsers, as the AI panel and the glossary do. A refresh asked before that is marked pending and repeated on install.
@@ -78,9 +76,14 @@ export function installLegacyScreenBridges(root, documentRef) {
   // whole run state, so events before this install are not needed.
   bindRefreshProgress({ root, documentRef });
   root.globalRefresh = createGlobalRefresh({ root, documentRef });
-  // Roadmap 11 종목 · 실적 일정: the weekly earnings calendar and its 이전/이번주/다음 buttons (js/aio-pages.js).
-  const earningsCalendar = createEarningsCalendar({ root, documentRef });
-  root.loadEarningsCalendar = earningsCalendar.load;
-  registerActions({ _aioEarnCalWeekShift: earningsCalendar.shiftWeek }, root);
-  if (root._aioEarnCalPending) { root._aioEarnCalPending = false; earningsCalendar.load(); }
+  // Roadmap 11 종목 · 실적 일정: the weekly earnings calendar and its 이전/이번주/다음 buttons (js/aio-pages.js). Its renderer
+  // loads with the first call (the 재무 route's show), not in the first seconds of 오늘 (post-boot lazy budget);
+  // load() was already async, so its callers are unchanged.
+  let earningsCalendar = null;
+  const calendar = () => (earningsCalendar ||= import('../ui/components/earnings-calendar.js')
+    .then(({ createEarningsCalendar }) => createEarningsCalendar({ root, documentRef }))
+    .catch((error) => { earningsCalendar = null; throw error; }));
+  root.loadEarningsCalendar = () => calendar().then((cal) => cal.load()).catch(() => {});
+  registerActions({ _aioEarnCalWeekShift: (offset) => calendar().then((cal) => cal.shiftWeek(offset)).catch(() => {}) }, root);
+  if (root._aioEarnCalPending) { root._aioEarnCalPending = false; root.loadEarningsCalendar(); }
 }

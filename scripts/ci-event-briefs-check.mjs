@@ -14,7 +14,8 @@ import { buildEventBriefs, fixtureSources } from './fetch-event-briefs.mjs';
 import { earningsContextLines, earningsContextSignature, cashflowContextLines } from './producer/earnings-context.mjs';
 import { buildBigtechCashflow } from './fetch-bigtech-cashflow.mjs';
 import { issuerCashflow, quartersSpanned, HYPERSCALERS } from '../src/domain/fundamental/quarterly-cashflow.js';
-import { recentBriefs, latestBriefFor, numberTokens, verifyQuotedItems, unverifiedNumbers, sourceNumberSet, EVENT_BRIEFS_SCHEMA, preReportSeenAt, estimateSeenBeforeReport } from '../src/domain/briefing/event-briefs.js';
+import { recentBriefs, latestBriefFor, numberTokens, verifyQuotedItems, unverifiedNumbers, sourceNumberSet, EVENT_BRIEFS_SCHEMA, preReportSeenAt, estimateSeenBeforeReport,
+  withoutNoAnswerPoints, searchRetryDue, CALL_SEARCH_MAX_ATTEMPTS } from '../src/domain/briefing/event-briefs.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const fixtureDir = resolve(root, 'scripts/fixtures/event-briefs');
@@ -138,6 +139,66 @@ check('v59.56 a Korean-unit dollar amount matches its billion form, a won amount
   same(unverifiedNumbers('현금 자본지출을 약 2,200억 달러로 예상', numbers), []);
   same(unverifiedNumbers('영업이익 가이던스는 285억~335억 달러', numbers), []);
   same(unverifiedNumbers('설비투자 2,200억 원', numbers), ['2200']);
+});
+
+// v60.85 (owner 2026-12-02, MRVL 12/1): a results table states its unit in a caption; growth sits in its own columns.
+// The release below is the shape of MRVL's EX-99.1 (Revenue by End Market, In millions; the cash-flow table).
+check('v60.85 a table quote takes its caption scale; percents the exhibit prints or we recompute stand; true rejections stay', () => {
+  const release = [
+    'Net revenue for the third quarter of fiscal 2027 was $3.155 billion, up 52% year over year. Cash flow from operations for the third quarter was $775.5 million, a record high.',
+    'Condensed Consolidated Statements of Cash Flows (Unaudited) (In millions) Three Months Ended October 31, 2026 Purchases of property and equipment (181.5 ) (97.4 )',
+    'Quarterly Revenue Trend (Unaudited) Three Months Ended % Change Revenue by End Market (In millions) October 31, 2026 August 1, 2026 November 1, 2025 YoY QoQ',
+    'Data center $ 2,650.4 $ 2,171.5 $ 1,517.9 75 % 22 % Communications and other 504.8 567.8 556.6 (9 )% (11 )% Total Net Revenue $ 3,155.2 $ 2,739.3 $ 2,074.5 52 % 15 %',
+    'Non-GAAP gross margin 58.4 % 58.9 % 59.7 %',
+    'The company expects $5.2 million of other income. Headcount was 7,100.'
+  ].join(' ');
+  const row = 'Data center $ 2,650.4 $ 2,171.5 $ 1,517.9 75 % 22 %';
+  const items = [
+    { label: '데이터센터', value: '$2,650.4 million; 전년 대비 75%, 전분기 대비 22%', text: '', quote: row },
+    { label: '데이터센터', value: '$2.6504 billion', text: '', quote: row },
+    { label: '통신 및 기타', value: '$504.8 million; 전년 대비 (9)%, 전분기 대비 (11)%', text: '', quote: 'Communications and other 504.8 567.8 556.6 (9 )% (11 )%' },
+    { label: '설비투자', value: '$181.5 million', text: '', quote: 'Purchases of property and equipment (181.5 )' },
+    // 52% is printed in the quote's own sentence and in the Total Net Revenue row ($ 3,155.2 in millions rounds to $3.155 billion).
+    { label: '순매출', value: '$3.155 billion; $3,155.2 million', text: '전년 대비 52% 증가', quote: 'Net revenue for the third quarter of fiscal 2027 was $3.155 billion' },
+    // A percent-only quote: the row that prints 58.4% also prints the year-ago 59.7%.
+    { label: '비GAAP 매출총이익률', value: '58.4%', text: '전년 동기 59.7%', quote: 'Non-GAAP gross margin 58.4 %' },
+    // Recomputed from the quote's own columns (2,650.4 / 1,517.9 - 1 = 74.6%), the exhibit not printing it.
+    { label: '데이터센터 성장률', value: '$2,650.4 million, 전년 대비 74.6%', text: '', quote: 'Data center $ 2,650.4 $ 2,171.5 $ 1,517.9' },
+    // A fall we recompute (504.8 / 556.6 - 1 = -9.3%) stands when the body says it fell.
+    { label: '통신 및 기타', value: '$504.8 million, 전년 대비 9.3% 감소', text: '', quote: 'Communications and other 504.8 567.8 556.6' }
+  ];
+  const { kept, dropped } = verifyQuotedItems(items, release);
+  eq(kept.length, 8, JSON.stringify(dropped));
+  same(kept.at(-2).computed, [{ value: '74.6', basis: 'change', from: ['2650.4', '1517.9'] }]);
+  same(kept.at(-1).computed, [{ value: '-9.3', basis: 'change', from: ['504.8', '556.6'] }]);
+  // v60.85 review: an exhibit percent vouches only beside the quote's own amount, and a recomputed change keeps its sign.
+  const misattributed = verifyQuotedItems([
+    { label: '데이터센터', value: '$2,650.4 million; 전년 대비 52%', text: '', quote: 'Data center $ 2,650.4 $ 2,171.5 $ 1,517.9' },
+    { label: '순매출', value: '$3.155 billion', text: '전년 대비 58.4% 증가', quote: 'Net revenue for the third quarter of fiscal 2027 was $3.155 billion' },
+    { label: '통신 및 기타', value: '$504.8 million, 전년 대비 9.3% 증가', text: '', quote: 'Communications and other 504.8 567.8 556.6' },
+    { label: '통신 및 기타', value: '$504.8 million, 전년 대비 9.3%', text: '', quote: 'Communications and other 504.8 567.8 556.6' }
+  ], release);
+  same([misattributed.kept.length, misattributed.dropped.map((drop) => [drop.reason, drop.numbers])], [0, [
+    ['number-not-in-source', ['52']], ['number-not-in-source', ['58.4']], ['number-not-in-source', ['9.3']], ['number-not-in-source', ['9.3']]]]);
+  const wrong = verifyQuotedItems([
+    { label: 'scale', value: '$2,650.4 billion', text: '', quote: row },
+    { label: 'thousands', value: '$2,650.4 thousand', text: '', quote: row },
+    { label: 'invented growth', value: '$2,650.4 million; 전년 대비 81%', text: '', quote: row },
+    { label: 'prose has no caption', value: '$5.2 billion', text: '', quote: 'The company expects $5.2 million of other income.' },
+    { label: 'finer precision not in the exhibit', value: '$3,155.4 million', text: '', quote: 'Net revenue for the third quarter of fiscal 2027 was $3.155 billion' },
+    { label: 'a bare count is not a table amount', value: '7,100 million', text: '', quote: 'Headcount was 7,100.' }
+  ], release);
+  same(wrong.dropped.map((drop) => drop.reason), ['unit-not-in-quote', 'unit-not-in-quote', 'number-not-in-source', 'unit-not-in-quote', 'number-not-in-source', 'unit-not-in-quote']);
+});
+check('v60.85 a call point that only says the call could not be confirmed is not a point, and searches are spaced', () => {
+  const stored = { points: [
+    { text: '2026년 12월 1일은 마벨(Marvell)의 실적 발표일이지만, 확인 가능한 회사 자료는 컨퍼런스콜 개최 예정만 안내하고 있어 경영진의 콜 발언과 질의응답 쟁점을 확인할 수 없습니다.' },
+    { text: '따라서 수요·투자·마진·가이던스에 관한 발언을 컨퍼런스콜에서 강조한 내용으로 단정해 정리할 근거가 없습니다.' }], attempts: 1, done: true, searchedAt: '2026-12-01T23:26:02.358Z' };
+  const cleaned = withoutNoAnswerPoints(stored);
+  same([cleaned.points.length, cleaned.done, cleaned.status, cleaned.dropped.map((drop) => drop.reason)], [0, false, 'not-found', ['no-answer', 'no-answer']]);
+  const at = (iso) => Date.parse(iso);
+  same([searchRetryDue(cleaned, at('2026-12-02T00:00:00Z')), searchRetryDue(cleaned, at('2026-12-02T02:27:00Z')), searchRetryDue({ ...cleaned, attempts: CALL_SEARCH_MAX_ATTEMPTS }, at('2026-12-05T00:00:00Z'))], [false, true, false]);
+  eq(withoutNoAnswerPoints({ points: [{ text: '데이터센터 매출이 맞춤형 AI 칩 수요로 늘었다고 경영진이 말했다는 보도' }], done: true }).done, true);
 });
 
 check('v59.42 the producer does not write public-data outside Actions', () => {
@@ -270,7 +331,11 @@ check('v59.44 closes after the report, and the latest trade until a session has 
   const release = Date.parse('2026-10-29T20:05:00Z');
   const ext = earningsReaction(bars.slice(0, 3), { releaseDate: '2026-10-29', afterClose: true }, { extended: { price: 78.21, atMs: release + 3600000 }, releaseMs: release });
   same([ext.basis, ext.extendedPct, ext.sessions], ['latest-trade', -21, 0]);
-  eq(reactionText(ext), '발표 후 최근 체결가 -21.0%(직전 종가 대비)');
+  eq(reactionText(ext), '발표 후 최근 체결가 -21.0%(10/30 06:05 체결, 직전 종가 대비)');
+  // v60.85 (live RBRK 11/30): 브리핑's after-hours last print -15.2% and this latest trade -17.5% are one close's two
+  // moments; the latest trade names its own (12:05:55Z = 12/1 21:05 KST), and a trade without a time stays unstamped.
+  eq(reactionText({ basis: 'latest-trade', baseDate: '2026-11-30', baseClose: 116.73, extendedPct: -17.5, extendedAt: '2026-12-01T12:05:55.000Z', sessions: 0 }), '발표 후 최근 체결가 -17.5%(12/1 21:05 체결, 직전 종가 대비)');
+  eq(reactionText({ basis: 'latest-trade', extendedPct: -17.5, extendedAt: null }), '발표 후 최근 체결가 -17.5%(직전 종가 대비)');
   eq(earningsReaction(bars.slice(0, 3), { releaseDate: '2026-10-29', afterClose: true }, { extended: { price: 80, atMs: release - 60000 }, releaseMs: release }), null, 'a trade from before the release is not its reaction');
 });
 check('v59.44 the path after the first day from the third session (X bookmarks 10/30, 3-day rule)', () => {
@@ -370,6 +435,9 @@ check('P2138 a GAAP-labelled EPS is not compared with the adjusted consensus (v5
   eq(epsComparisonBasis(eps('희석 주당순이익, non-GAAP', ''))?.basis, 'adjusted');
   eq(epsComparisonBasis(eps('희석 EPS', '보통주 주주 귀속 순이익 기준'))?.basis, 'reported');
   eq(epsComparisonBasis(eps('희석 주당순이익, GAAP', '조정 전 기준')), null, "'조정 전' is the unadjusted figure");
+  // v60.85: a value carrying both bases names its adjusted amount; a prior-year amount in the note is not this quarter's.
+  eq(epsComparisonBasis(eps('3분기 희석 EPS', '비GAAP 희석 EPS는 전년 동기의 $0.76보다 높습니다.', '$0.75 GAAP; $1.11 non-GAAP'))?.actual, 1.11);
+  eq(epsComparisonBasis(eps('희석 EPS', '비GAAP 희석 EPS는 전년 동기의 $0.76보다 높습니다.', '$0.75'))?.actual, 0.75, 'the prior-year amount is not compared');
 });
 const storyMover = [{ sym: 'INTC', tier: 2, extended: true, nameKo: '인텔', irDomains: [] }];
 const watched = await buildEventBriefs({ ...base, previous: null, nowMs, earningsRows: [{ symbol: 'INTC', date: sources.manifest.now.slice(0, 10) }], extended: storyMover });
@@ -435,13 +503,17 @@ check('v59.44 live run: English release titles and raw thousands are rebuilt; "n
   ok(REACTION_REPORT_DOMAINS.length <= 10 && !REACTION_REPORT_DOMAINS.some((domain) => /aboutamazon|intc|ir\./.test(domain)), 'ten open domains, no company IR');
 });
 const junkStored = { ...withPrices, briefs: withPrices.briefs.map((row) => (row.id === msft.id ? { ...row, reasons: { ...row.reasons, points: [{ text: '이유를 확인할 근거는 찾지 못했습니다.', url: 'https://www.cnbc.com/x' }], done: true } } : row)) };
-const junkCleaned = await buildEventBriefs({ ...base, previous: junkStored, nowMs: nowMs + 2 * 3600000 });
+// v60.85: searched again after the first retry gap (3 h after the stored search), not on the next 20-minute run.
+const junkEarly = await buildEventBriefs({ ...base, previous: junkStored, nowMs: nowMs + 2 * 3600000 });
+const junkCleaned = await buildEventBriefs({ ...base, previous: junkStored, nowMs: nowMs + 4 * 3600000 });
 check('v59.44 a stored "not found" line is dropped and the reasons are searched again', () => {
   const brief = junkCleaned.briefs.find((row) => row.id === msft.id);
   same([brief.reasons.points.map((point) => point.text), brief.reasons.attempts], [['Azure 성장이 기대에 못 미쳤다는 보도'], 2]);
+  const early = junkEarly.briefs.find((row) => row.id === msft.id).reasons;
+  same([early.points.length, early.done, early.attempts], [0, false, 1]);
 });
 const irStored = { ...withPrices, briefs: withPrices.briefs.map((row) => (row.id === msft.id ? { ...row, reasons: { ...row.reasons, points: [{ text: '회사 자료는 가이던스 미달이 하락 원인이었다고 확인해 주지는 않습니다.', url: 'https://investor.example.com/q3' }, { text: '클라우드 매출 성장이 둔화했다는 보도', url: 'https://www.bloomberg.com/x' }], done: true } } : row)) };
-const irCleaned = await buildEventBriefs({ ...base, previous: irStored, nowMs: nowMs + 2 * 3600000 });
+const irCleaned = await buildEventBriefs({ ...base, previous: irStored, nowMs: nowMs + 4 * 3600000 });
 check('v59.44 (P2140) a stored reason from a company IR page or an outlet off the list is dropped and searched again', () => {
   eq(isNoReasonText('회사 자료는 가이던스 미달이 하락 원인이었다고 확인해 주지는 않습니다.'), true);
   ok(onReportDomain('https://finance.yahoo.com/markets/x') && onReportDomain('https://sg.finance.yahoo.com/news/x') && !onReportDomain('https://ir.aboutamazon.com/x') && !onReportDomain('https://www.bloomberg.com/x') && !onReportDomain('not a url'));
@@ -727,18 +799,18 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
 
 // v60.26 (cross-screen, live 2026-11-18): the four earnings cells are decided in the domain and agree with the brief.
 {
-  const { earningsCells, earningsCellLines } = await import('../src/domain/briefing/reaction-read.js');
+  const { earningsCells, earningsCellLines } = await import('../src/domain/briefing/earnings-cells.js');
   const { koreanReleaseText } = await import('../src/domain/briefing/event-briefs.js');
   const cellsOf = (brief) => Object.fromEntries((earningsCellLines(earningsCells(brief)) || []).map((cell) => [cell.term, cell]));
   const eps = (value, estimate, extra = {}) => ({ metric: 'eps_diluted', label: '희석 EPS', value, estimate: { value: estimate, surprisePct: 1, basis: 'provider-consensus-reference', actualBasis: 'reported', ...extra } });
   check('v60.26 a latest-trade reaction fills the 주가 반응 cell with its session word (NVDA 11/18 read 없음 beside +4.8%)', () => {
     const nvda = { kind: 'earnings', symbol: 'NVDA', figures: [eps('$1.30', 1.25)], reaction: { basis: 'latest-trade', baseDate: '2026-11-18', extendedPct: 4.8, extendedAt: '2026-11-18T22:30:00Z', sessions: 0 } };
     const cell = cellsOf(nvda)['주가 반응'];
-    same(cell?.lines, ['시간외 +4.8%']);
+    same(cell?.lines, ['시간외 +4.8%', '11/19 07:30 체결']); // v60.85: the latest trade names its moment (KST)
     eq(cell.direction, 'up');
     ok(earningsCells(nvda).reaction, 'the cell carries the move, so the reaction line under the card is not drawn again');
     const open = { ...nvda, reaction: { ...nvda.reaction, extendedPct: -2.1, extendedAt: '2026-11-19T15:00:00Z' } };
-    same(cellsOf(open)['주가 반응'].lines, ['장중 -2.1%']);
+    same(cellsOf(open)['주가 반응'].lines, ['장중 -2.1%', '11/20 00:00 체결']);
   });
   check('v60.26 with no estimate the 발표 cell shows the headline figure and 예상 says 비교 자료 없음 (삼성전자 10/29 read 없음/없음)', () => {
     const samsung = { kind: 'earnings', symbol: '005930.KS', headline: '2026년 3분기 잠정 실적: 영업이익 107.44조원(전분기 대비 +20.06%)',
@@ -754,6 +826,20 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
     same(cells['예상']?.lines, ['EPS -$0.07']);
     like(cells['발표']?.lines?.[0] || '', /^EPS -\$0\.12 \(.*조정 -\$0\.11 기준\)$/);
     eq(koreanReleaseText('희석 EPS $(0.12)'), '희석 EPS -$0.12');
+  });
+  // v60.85 (CRM 12/2 "Slightly above 12%" on a Korean face): a guided value keeps the release's notation, so the qualifier
+  // around its number is the reader's to say in Korean; a qualifier on a non-amount ("100 net new employees") stays.
+  check('v60.85 the qualifiers on a guided number read in Korean', () => {
+    eq(koreanReleaseText('Slightly above 12%'), '12% 약간 상회');
+    eq(koreanReleaseText('Slightly above 12% Y/Y'), '전년 대비 12% 약간 상회');
+    eq(koreanReleaseText('more than 40%'), '40% 초과');
+    eq(koreanReleaseText('at least $750 million'), '최소 7.5억 달러');
+    eq(koreanReleaseText('up to 15 bps'), '최대 15bp');
+    eq(koreanReleaseText('under 2%, GAAP'), '2% 미만, GAAP');
+    eq(koreanReleaseText('$1.300 billion, plus or minus 3%'), '13억 달러, ±3%');
+    eq(koreanReleaseText('exceeding 45% year over year'), '전년 대비 45% 초과');
+    eq(koreanReleaseText('high-single-digit revenue growth'), '한 자릿수 후반 성장');
+    eq(koreanReleaseText('more than 1.85 gigawatts'), 'more than 1.85 gigawatts');
   });
 }
 
@@ -776,6 +862,15 @@ console.log('[event-briefs] ok: fixtures');
     eq(published.provisionalWaitMs, PROVISIONAL_SUMMARY_WAIT_MS);
     same(overdue, []);
   });
+  // v60.85: no shown release value whose only English is a number's qualifier (the reader's to translate); a value with
+  // other English words (a product or unit noun the reader cannot translate) is listed, not failed.
+  const { koreanReleaseText, RELEASE_QUALIFIER_LEFT } = await import('../src/domain/briefing/event-briefs.js');
+  const values = (published.briefs || []).flatMap((brief) => ['figures', 'guidance', 'details'].flatMap((key) => (brief[key] || [])
+    .map((row) => ({ id: `${brief.symbol} ${row.label}`, text: koreanReleaseText(String(row.value || '').split(/;\s*/)[0]) }))));
+  const qualified = values.filter((row) => RELEASE_QUALIFIER_LEFT.test(row.text));
+  const onlyQualifier = qualified.filter((row) => !/[A-Za-z]{3,}/.test(row.text.replace(new RegExp(RELEASE_QUALIFIER_LEFT.source, 'gi'), '').replace(/\b(?:GAAP|EPS|RMB|US)\b/g, '')));
+  if (qualified.length > onlyQualifier.length) console.warn(`[event-briefs] ${qualified.length - onlyQualifier.length} value(s) keep an English qualifier beside an untranslatable noun: ${qualified.filter((row) => !onlyQualifier.includes(row)).map((row) => `${row.id}: ${row.text}`).slice(0, 5).join(' | ')}`);
+  check('v60.85 no shown release value keeps an untranslated number qualifier', () => same(onlyQualifier.map((row) => `${row.id}: ${row.text}`), []));
   report();
   console.log('[event-briefs] ok: published artifact');
 }, 'data'],

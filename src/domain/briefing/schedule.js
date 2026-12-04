@@ -1,6 +1,8 @@
 import { MARKET_CALENDAR_REGISTRY, MARKET_HOLIDAY_NAMES } from '../market/session/market-calendar.js';
-import { SCHEDULED_EVENTS, activeScheduledEvents, eventCaution } from './scheduled-events.js';
+import { SCHEDULED_EVENTS, activeScheduledEvents, eventCaution, dayOnlyOf } from './scheduled-events.js';
 import { isIsoDay } from '../shared/session-date.js';
+import { EARNINGS_FILTER_CLOCK, earningsFilterMs, etWallClockToMs, reportedNumber } from './et-clock.js';
+import { earningsMoment } from '../fundamental/earnings-moment.js';
 
 // The briefing opens with what is coming. Official release dates come from
 // AIO_MACRO_CALENDAR (advanced by AIO_MACRO_OFFICIAL_SCHEDULES); release clock times are the
@@ -31,38 +33,9 @@ const RELEASE_PROFILES = Object.freeze({
   'kr-bok': { label: '한국은행 기준금리 결정', kst: [10, 0], why: '원화·한국 금리의 기준', last: () => null }
 });
 
-// v57.91 (performance audit): toLocaleString built a new formatter per call — 1.2s of a phone boot. One cached
-// formatter and a (date, time) memo give the same instant.
-let NY_HOUR_FORMAT = null;
-let KST_DAY_FORMAT = null;
-const ET_WALL_MEMO = new Map();
-function etWallClockToMs(date, [hour, minute]) {
-  const key = `${date}|${hour}|${minute}`;
-  const memo = ET_WALL_MEMO.get(key);
-  if (memo !== undefined) return memo;
-  const [y, m, d] = String(date).split('-').map(Number);
-  NY_HOUR_FORMAT ||= new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false });
-  let out = Date.UTC(y, m - 1, d, hour + 4, minute);
-  if (!Number.isFinite(out)) return out; // Intl format throws on an invalid date; toLocaleString read it as NaN
-  for (const offset of [4, 5]) {
-    const ms = Date.UTC(y, m - 1, d, hour + offset, minute);
-    const nyHour = Number(NY_HOUR_FORMAT.format(new Date(ms)));
-    if (nyHour % 24 === hour) { out = ms; break; }
-  }
-  if (ET_WALL_MEMO.size >= 4000) ET_WALL_MEMO.clear();
-  ET_WALL_MEMO.set(key, out);
-  return out;
-}
-
-// v59.45 (pipeline review P26-EVENT-01): the placeholder clocks of an earnings row, one table for the schedule, the
-// previews and the week. The calendar names only a session; 08:00 / 16:05 ET are filter clocks, not announced times.
-export const EARNINGS_FILTER_CLOCK = Object.freeze({ bmo: [8, 0], amc: [16, 5], unknown: [16, 5] });
-export function earningsFilterMs(row) {
-  return isIsoDay(String(row?.date || '')) ? etWallClockToMs(row.date, EARNINGS_FILTER_CLOCK[row.hour] || EARNINGS_FILTER_CLOCK.unknown) : NaN;
-}
-
-/** An actual or estimate that was collected: '' / null / non-finite stay missing (never 0). */
-export const reportedNumber = (value) => (value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value));
+// The New York wall clock, the earnings filter clocks and the collected-number test live in a leaf (et-clock.js) that
+// the one earnings wording (earnings-schedule.js) reads too; re-exported here for this module's existing readers.
+export { EARNINGS_FILTER_CLOCK, earningsFilterMs, reportedNumber };
 
 /**
  * v59.45 (pipeline review P26-WEEK-01): one row per report. Rows of the same symbol and US date are one event when their
@@ -112,6 +85,21 @@ export function formatKstWhen(ms) {
   return { date, label: `${month}/${day}(${weekday}) ${time}` };
 }
 
+/**
+ * The one dating of an event on every screen: a timed event in Korean time ("12/10(목) 04:00 KST"), a day-only one by its
+ * US day ("12/1(화) 미국 시간, 시각 미정"). `date` is the KST day (timed) or the US day, for grouping by day.
+ * 시장 상태 and 오늘 printed the FOMC as "12/9(수)" (its ET date) while 브리핑 printed "12/10(목) 04:00 KST".
+ */
+export function eventWhen({ atMs = null, dayOnly = null } = {}) {
+  if (isIsoDay(dayOnly || '')) {
+    const [, month, day] = dayOnly.split('-').map(Number);
+    return { date: dayOnly, label: `${month}/${day}(${WEEKDAYS[new Date(`${dayOnly}T12:00:00Z`).getUTCDay()]}) 미국 시간, 시각 미정` };
+  }
+  if (!Number.isFinite(atMs)) return null;
+  const when = formatKstWhen(atMs);
+  return { date: when.date, label: `${when.label} KST` };
+}
+
 // P1501 (owner materials 2026-10-06): the week of 10/6 carried FOMC minutes, the KRX option expiry and a
 // KRX holiday, yet the schedule read "no events" — it listed only data releases. These dates follow fixed
 // rules, so they are derived rather than collected:
@@ -158,13 +146,13 @@ function previousNyseBusinessDay(date) {
 // name stays for existing readers.
 export const POLITICAL_EVENTS = SCHEDULED_EVENTS;
 
-export function marketStructureEvents({ fomcDecisions = [], nowMs = Date.now(), days = 7 } = {}) {
+export function marketStructureEvents({ fomcDecisions = [], nowMs = Date.now(), days = 7, registry = SCHEDULED_EVENTS } = {}) {
   const rows = [];
   const push = (id, atMs, label, why, extra = null) => {
     if (!Number.isFinite(atMs) || atMs < nowMs - 6 * 3600000 || atMs > nowMs + (extra?.leadDays ? Math.max(days, extra.leadDays) : days) * 86400000) return;
     rows.push({ id, kind: 'structure', atMs, label, why, last: null, ...(extra ? { eventKind: extra.kind, major: !!extra.major, sourceTitle: extra.source,
       // A hearing carries how far it can be checked and what to look at afterwards; a day-only entry prints no clock.
-      caution: eventCaution(extra) || null, checks: extra.checks || null, dayOnly: extra.clock === 'unknown' ? extra.marketDate || null : null } : {}) });
+      caution: eventCaution(extra) || null, checks: extra.checks || null, dayOnly: dayOnlyOf(extra) } : {}) });
   };
   for (const decision of fomcDecisions || []) {
     const minutes = new Date(Date.parse(`${decision}T12:00:00Z`) + 21 * 86400000).toISOString().slice(0, 10);
@@ -184,13 +172,13 @@ export function marketStructureEvents({ fomcDecisions = [], nowMs = Date.now(), 
       '대규모 옵션 포지션이 정리되며 만기 주간 지수 변동이 커지거나 오히려 줄 수 있음');
   }
   for (const date of registeredHolidays('KRX')) push(`krx-holiday-${date}`, Date.parse(`${date}T09:00:00+09:00`), holidayLabel('한국 증시 휴장', 'KRX', date), '한국 거래가 없는 날 — 해외 시장 변화는 다음 거래일에 한꺼번에 반영');
-  for (const event of activeScheduledEvents({ nowMs, days })) push(event.id, Date.parse(event.atKst), event.label, event.why, event);
+  for (const event of activeScheduledEvents({ nowMs, days, registry })) push(event.id, Date.parse(event.atKst), event.label, event.why, event);
   for (const date of registeredHolidays('NYSE')) push(`nyse-holiday-${date}`, etWallClockToMs(date, [9, 30]), holidayLabel('미국 증시 휴장', 'NYSE', date), '미국 거래가 없는 날 — 다음 거래일 갭에 유의');
   // The row sits at the open like any session; the label carries the early close in Korean time (a 13:00 ET close is
   // 03:00 KST the next day, which as the row's own time filed a Friday session under Saturday).
   for (const [date, close] of registeredHalfDays('NYSE')) {
-    const closeKst = formatKstWhen(etWallClockToMs(date, close.split(':').map(Number))).label;
-    push(`nyse-early-close-${date}`, etWallClockToMs(date, [9, 30]), `미국 증시 조기 마감, ${closeKst} KST에 끝남`, '거래 시간이 짧고 거래량이 얇은 날 — 작은 주문에도 가격이 평소보다 크게 움직일 수 있음');
+    const closeKst = eventWhen({ atMs: etWallClockToMs(date, close.split(':').map(Number)) }).label;
+    push(`nyse-early-close-${date}`, etWallClockToMs(date, [9, 30]), `미국 증시 조기 마감, ${closeKst}에 끝남`, '거래 시간이 짧고 거래량이 얇은 날 — 작은 주문에도 가격이 평소보다 크게 움직일 수 있음');
   }
   return rows;
 }
@@ -211,8 +199,7 @@ export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRang
   if (Array.isArray(fomcDecisions)) {
     for (const event of marketStructureEvents({ fomcDecisions, nowMs, days })) {
       const when = formatKstWhen(event.atMs);
-      const day = event.dayOnly ? `${Number(event.dayOnly.slice(5, 7))}/${Number(event.dayOnly.slice(8, 10))}(${WEEKDAYS[new Date(`${event.dayOnly}T12:00:00Z`).getUTCDay()]}) 미국 시간, 시각 미정` : null;
-      rows.push({ ...event, when: day || `${when.label} KST`, today: when.date === today, passed: event.atMs < nowMs, status: event.atMs < nowMs ? 'time-passed' : 'upcoming' });
+      rows.push({ ...event, when: eventWhen(event).label, today: when.date === today, passed: event.atMs < nowMs, status: event.atMs < nowMs ? 'time-passed' : 'upcoming' });
     }
   }
   const seenDates = new Set();
@@ -230,7 +217,7 @@ export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRang
     const when = formatKstWhen(atMs);
     // The economic-projection flag is shown only when the Fed calendar the producer read marks this meeting.
     const label = profile === RELEASE_PROFILES['us-fomc'] && release?.sepMeeting === true ? `${profile.label}, 경제전망 발표` : profile.label;
-    rows.push({ id: `macro:${key === 'us-fed-rate' ? 'us-fomc' : key}:${date}`, kind: 'macro', atMs, when: `${when.label} KST`, label, why: profile.why,
+    rows.push({ id: `macro:${key === 'us-fed-rate' ? 'us-fomc' : key}:${date}`, kind: 'macro', atMs, when: eventWhen({ atMs }).label, label, why: profile.why,
       originalTimeZone: profile.kst ? 'Asia/Seoul' : 'America/New_York', source: release.source || null,
       comparisonBasis: ['us-cpi', 'us-pce'].includes(key) ? '전년 동월 대비(%)' : key === 'us-retail' ? '전월 대비(%)' : null,
       last: profile.last(snapshot || {}, { policyRange }), today: when.date === today, passed: atMs < nowMs, status: atMs < nowMs ? 'time-passed' : 'upcoming' });
@@ -270,15 +257,9 @@ export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRang
     const epsContext = estimate || revenue ? [estimate, estimate && row.currency ? `주당 ${row.currency}` : null, revenue].filter(Boolean).join(', ') : null;
     // Codex browser audit H20: the calendar only says before-open / after-close; "21:00" was our placeholder hour
     // shown as if the company had announced it. Earnings rows show the US date and session, not a clock time.
-    const usDate = `${Number(row.date.slice(5, 7))}/${Number(row.date.slice(8, 10))}`;
-    // First-users F09: an after-close report sat under the next KST day with only its US date; the KST day is named too.
-    const kstMs = row.hour === 'amc' ? etWallClockToMs(row.date, [16, 0]) : row.hour === 'bmo' ? etWallClockToMs(row.date, [9, 30]) : null;
-    KST_DAY_FORMAT ||= new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
-    const kstDay = Number.isFinite(kstMs) ? KST_DAY_FORMAT.format(new Date(kstMs)) : null;
-    // first-users run-2 R2-24: the list is in Korean time, so a label led by the US date read out of order ("10/27 장 마감 후"
-    // under "10/28 05:00 KST"). The Korean day leads; the US date and session follow.
-    const whenLabel = (row.hour === 'bmo' || row.hour === 'amc') && kstDay ? `한국 ${kstDay} ${row.hour === 'amc' ? '새벽' : '밤'} (미국 ${usDate} ${session}, 시각 미정)`
-      : row.hour === 'bmo' || row.hour === 'amc' ? `${usDate} 미국 ${session} (시각 미정)` : `${usDate} 미국, 발표 시각 미정`;
+    // First-users F09 / run-2 R2-24: the list is in Korean time, so the Korean day leads and the US day and session
+    // follow — the one earnings wording (earnings-schedule.js earningsMoment), led by its Korean day.
+    const whenLabel = earningsMoment(row)?.kstLed || '';
     void when;
     // '장 전' has no announced clock time — the 08:00 ET placeholder made it read '예정 시각 지남' at
     // 08:10 ET. It is past only once the regular session has opened (09:30 ET).

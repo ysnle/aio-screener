@@ -13,7 +13,8 @@ import { buildTrailingYearRead } from '../fundamental/trailing-year.js';
 import { FISCAL_FLAT_BAND } from '../fundamental/fiscal-read.js';
 import { fiscalYearLabel } from '../fundamental/period.js';
 
-const ymd = (iso) => (hasLeadingIsoDay(iso) ? `${String(iso).slice(0, 4)}.${Number(String(iso).slice(5, 7))}.${Number(String(iso).slice(8, 10))}` : '');
+/** "2026.7.31": the period-end date as 재무 한눈에 prints it (price-to-sales.js reuses it). */
+export const ymd = (iso) => (hasLeadingIsoDay(iso) ? `${String(iso).slice(0, 4)}.${Number(String(iso).slice(5, 7))}.${Number(String(iso).slice(8, 10))}` : '');
 
 // ── 밸류체인 안의 자리 ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -75,6 +76,14 @@ const growthTone = (value) => (Math.abs(value) < FISCAL_FLAT_BAND ? 'neutral' : 
 const profitState = (value) => (value > 0 ? '흑자' : value < 0 ? '적자' : '손익 0');
 const profitTone = (value) => (value > 0 ? 'good' : value < 0 ? 'warn' : 'neutral');
 const pct = (value) => `${Number(value).toFixed(1)}%`;
+/** A report this many days after the last filed period's end is about a later period: the next quarter has ended by then
+ * and the longest annual filing deadline (90 days) for the earlier one has passed, so it cannot be that period's release. */
+export const UNFILED_REPORT_DAYS = 92;
+/** "11/30 발표 분기 미반영" when the report is about a period after `filedEnd`, else ''. One mark for 재무 한눈에 and the chat's quarterly figure. */
+export function unfiledReportMark(reportDay, filedEnd) {
+  return hasLeadingIsoDay(reportDay || '') && hasLeadingIsoDay(filedEnd || '') && Date.parse(reportDay.slice(0, 10)) - Date.parse(String(filedEnd).slice(0, 10)) > UNFILED_REPORT_DAYS * 86400000
+    ? `${Number(reportDay.slice(5, 7))}/${Number(reportDay.slice(8, 10))} 발표 분기 미반영` : '';
+}
 
 /**
  * The few figures that answer "does it make money", each a number with a fixed state word and the period it covers.
@@ -83,7 +92,7 @@ const pct = (value) => `${Number(value).toFixed(1)}%`;
  * no filing figure is loaded. `financial` (banks, insurers) leaves out free cash flow and net cash, which do not read for
  * them. Returns { rows, basis, source } — rows empty when nothing is known.
  */
-export function moneyGlance({ symbol, fundamentals = null, quarters = [], marginCash = null, story = null, financial = false } = {}) {
+export function moneyGlance({ symbol, fundamentals = null, quarters = [], marginCash = null, story = null, financial = false, reportDay = null } = {}) {
   const id = String(symbol || '').toUpperCase();
   const rows = [];
   const own = fundamentals && String(fundamentals.symbol || id).toUpperCase() === id ? fundamentals : null;
@@ -91,13 +100,21 @@ export function moneyGlance({ symbol, fundamentals = null, quarters = [], margin
   const fyLabel = fiscalYearLabel(fy) || (fy ? fy.slice(0, 4) : '');
   const ttm = buildTrailingYearRead(Array.isArray(quarters) ? quarters : []);
   const useTtm = !!ttm && (!fy || ttm.through > fy);
-  const through = ttm ? `${ymd(ttm.through)}까지 4개 분기` : '';
+  // `reportDay`: the latest earnings report's day (stock-report-tie.js latestReportDay). A report later than the filed
+  // period's end + UNFILED_REPORT_DAYS covers a quarter the SEC rows do not hold yet, and the basis says so.
+  const filedEnd = useTtm ? ttm.through : fy;
+  const mark = unfiledReportMark(reportDay, filedEnd);
+  const unfiled = mark ? `, ${mark}` : '';
+  const period = ttm ? `${ymd(ttm.through)}까지 4개 분기` : '';
+  const through = period ? `${period}${unfiled}` : '';
   const growth = useTtm && ttm.revenueYoy != null ? ttm.revenueYoy : readNumber(own?.revGrowth);
   const margin = useTtm && ttm.margin != null ? ttm.margin : readNumber(own?.margin);
+  // A cell's caption is its period only; the unfiled-report mark is the block's one date label
+  // (`unfiled`), not repeated in every cell, and the amounts behind a rate are 재무 공시's.
   if (growth != null) rows.push({ id: 'growth', title: '매출 성장', state: growthState(growth), tone: growthTone(growth), value: signedText(growth, 1, '%'),
-    lines: [['period', useTtm && ttm.revenueYoy != null ? `${through}, 1년 전 같은 기간 대비${ttm.revenue != null ? `, 매출 ${usdKoreanText(ttm.revenue)}` : ''}` : `${fyLabel} 회계연도, 전년 대비`]] });
+    lines: [['period', useTtm && ttm.revenueYoy != null ? `${period}, 1년 전 같은 기간 대비` : `${fyLabel} 회계연도, 전년 대비`]] });
   if (margin != null) rows.push({ id: 'margin', title: '순이익률', state: profitState(margin), tone: profitTone(margin), value: pct(margin),
-    lines: [['period', useTtm && ttm.margin != null ? `${through}${ttm.netIncome != null ? `, 순이익 ${usdKoreanText(ttm.netIncome)}` : ''}` : `${fyLabel} 회계연도`]] });
+    lines: [['period', useTtm && ttm.margin != null ? period : `${fyLabel} 회계연도`]] });
   if (!financial && marginCash?.state === 'ready') {
     const fcf = readNumber(marginCash.capital?.fcf);
     if (fcf != null) rows.push({ id: 'fcf', title: '잉여현금흐름', state: fcf > 0 ? '플러스' : fcf < 0 ? '마이너스' : '0', tone: profitTone(fcf), value: usdKoreanText(fcf),
@@ -111,7 +128,7 @@ export function moneyGlance({ symbol, fundamentals = null, quarters = [], margin
           ...(net == null && cash.investmentsMissing ? [['period', '전년에 있던 단기투자가 이번 연도 수집본에 없어 순현금을 계산하지 않음']] : [])] });
     }
   }
-  if (rows.length) return { rows, source: 'sec', basis: useTtm ? through : fyLabel ? `${fyLabel} 회계연도` : '' };
+  if (rows.length) return { rows, source: 'sec', unfiled: mark, basis: useTtm ? through : fyLabel ? `${fyLabel} 회계연도${unfiled}` : '' };
   // The company story's own earnings (a dated company report, named as such).
   const e = story?.earnings || null;
   if (e) {

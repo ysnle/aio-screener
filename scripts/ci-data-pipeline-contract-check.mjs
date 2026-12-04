@@ -1431,9 +1431,16 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
       check('v60.58 an exchange closure and an early close in the next days reach the reading\'s confirm/deny row; an ordinary week adds nothing',
         /- NEXT_CHECK \(확인·반증\):[^\n]*거래소 일정: 미국 11\/26 휴장\(추수감사절\)·11\/27 조기 마감\(현지 13:00\)/.test(thanksgiving) && sessionScheduleLine(Date.parse('2026-11-10T01:00:00Z')) === '', thanksgiving.match(/- NEXT_CHECK[^\n]*/)?.[0] || '');
     }
-    const electionWeek = marketDriversContext({ history: oilHistory, eventsLine: upcomingPoliticalLine(Date.parse('2026-10-29T02:00:00Z')) }); // The midterm row (Knesset row expired)
+    // v60.85: the 11/3 midterm left the registry after its expiry. The confirm/deny row is checked on its own line, and the
+    // producer's line against whatever rows the registry holds (named 2 days before, gone a week after the last).
+    const electionWeek = marketDriversContext({ history: oilHistory, eventsLine: '정치 일정: 11/4 KST 미국 중간선거' });
+    const { POLITICAL_EVENTS: politicalRows } = await import('../src/domain/briefing/schedule.js');
+    const politicalAt = politicalRows.map((event) => Date.parse(event.atKst)).filter(Number.isFinite).sort((a, b) => a - b);
+    const firstPolitical = politicalRows.find((event) => Date.parse(event.atKst) === politicalAt[0]);
     check('v58.74 an election inside the next week reaches the confirm/deny row; none after it',
-      /- NEXT_CHECK \(확인·반증\):[^\n]*정치 일정: 11\/4 KST 미국 중간선거/.test(electionWeek) && upcomingPoliticalLine(Date.parse('2026-11-10T00:00:00Z')) === '', electionWeek.match(/- NEXT_CHECK[^\n]*/)?.[0] || '');
+      /- NEXT_CHECK \(확인·반증\):[^\n]*정치 일정: 11\/4 KST 미국 중간선거/.test(electionWeek)
+      && (!firstPolitical || upcomingPoliticalLine(politicalAt[0] - 2 * 86400000).includes(` KST ${firstPolitical.label}`))
+      && upcomingPoliticalLine((politicalAt.at(-1) || 0) + 8 * 86400000) === '', electionWeek.match(/- NEXT_CHECK[^\n]*/)?.[0] || '');
     const idle = marketDriversContext({ history: oilHistory });
     check('v58.72 with no market in session the drivers block does not claim the completed session had no intraday move',
       !/장중 큰 움직임 없음/.test(idle) && /장중 큰 움직임이 없었다"고 쓰지 말 것/.test(idle), idle.match(/- LIVE_MOVE[^\n]*/)?.[0] || idle.slice(0, 300));
@@ -1532,6 +1539,16 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
     JSON.stringify({ tue, mon, none, bound }));
   check('P1721 Brent futures (BZ=F) get the same completed-close history column as WTI (CL=F)',
     /'BZ=F': 'brent'/.test(source) && /'wti','brent','gold'/.test(source) && Array.isArray(HIST_FIELD_PLAUSIBILITY.brent));
+  // v60.85 the browser kept Yahoo's FX previous close (KRW=X 12/1: −0.4% live, +0.1% snapshot). The browser applies the
+  // shared copy (src/domain/market/session/fx-session-cut.js); until the producer imports it, the two answer alike.
+  const shared = await import('../src/domain/market/session/fx-session-cut.js');
+  const stamps = [fri20, fri20 + 3600, mon22, mon22 + 3600], closes = [1340.02, null, 1334.2, 1334.63];
+  const clocks = Array.from({ length: 7 * 48 }, (_, i) => Date.parse('2026-10-09T00:00:00Z') + i * 1800000);
+  const apart = clocks.filter((ms) => JSON.stringify(shared.fxCloseAtCut(stamps, closes, ms)) !== JSON.stringify(fxCloseAtCut(stamps, closes, ms)));
+  const fields = shared.fxCutFields(1336.2, tue);
+  check('v60.85 the browser FX previous close is the producer\'s 23:00Z cut close at every half hour of a week',
+    !apart.length && fields?.regularMarketPreviousClose === 1334.2 && Math.abs(fields.regularMarketChangePercent - (1336.2 / 1334.2 - 1) * 100) < 1e-9 && fields.previousCloseSessionDate === '2026-10-12',
+    JSON.stringify({ apart: apart.slice(0, 3).map((ms) => new Date(ms).toISOString()), fields }));
 }
 {
   // A bare 기관 ("영국 기관: 호르무즈 … 선박 피격") is not the Korean institutional-investor flow.
@@ -2625,6 +2642,33 @@ try {
 } catch (error) {
   console.warn(`[data-pipeline] P1449 issuer identity cross-check could not read its artifacts: ${error.message}`);
 }
+// ── v60.85: the shipped SEC record and the fiscal history name one latest fiscal year. ──
+// 재무 공시 and the 종목 AI packet print the record's year (sec-fundamentals-summary.json observedAt) over figures 재무 한눈에
+// takes from the history (sec-fiscal-history.json); both are written by one build-sec-runtime-projection run, from the
+// record's top-level year and its PIT observations. A record older than its history would label one year's figures with
+// another's, so the count is reported (a warning: the cause is a producer run, not this checkout). The producer-only ledger
+// (sec-fundamentals.json, gitignored) is not what the page loads, so it is not compared.
+{
+  const lastHistoryEnd = (series) => String(series || '').split(';').map((part) => part.split(':')[0]).filter((end) => /^\d{4}-\d{2}-\d{2}$/.test(end)).sort().at(-1) || null;
+  const recordBehindHistory = (records = {}, history = {}) => Object.entries(records).filter(([symbol, record]) => {
+    const last = lastHistoryEnd(history[symbol]);
+    return last && /^\d{4}-\d{2}-\d{2}/.test(String(record?.observedAt || '')) && String(record.observedAt).slice(0, 10) < last;
+  }).map(([symbol, record]) => `${symbol} ${String(record.observedAt).slice(0, 10)}<${lastHistoryEnd(history[symbol])}`);
+  // Fixture: an AAPL-like record one fiscal year behind, an AEM-like record sixteen years behind, a current one, a record
+  // without history and a history without a record.
+  const fixture = recordBehindHistory({ AAPL: { observedAt: '2025-09-27' }, AEM: { observedAt: '2009-12-31' }, MSFT: { observedAt: '2026-06-30' }, NOHIST: { observedAt: '2025-12-31' } },
+    { AAPL: '2024-09-28:391035:93736;2025-09-27:416161:112010;2026-09-26:478834:132175', AEM: '2024-12-31:8285:1895;2025-12-31:11907:4461', MSFT: '2025-06-30:281724:101832;2026-06-30:330000:120000', ORPHAN: '2025-12-31:1:1' });
+  check('v60.85 the record-behind-history count names an issuer whose shipped FY record is older than its fiscal history (AAPL one year, AEM sixteen) and nothing else',
+    fixture.join('|') === 'AAPL 2025-09-27<2026-09-26|AEM 2009-12-31<2025-12-31', fixture.join('|'));
+  try {
+    const summary = JSON.parse(read('public-data/sec-fundamentals-summary.json'));
+    const history = JSON.parse(read('public-data/sec-fiscal-history.json'));
+    const behind = recordBehindHistory(summary.data || {}, history.data || {});
+    if (behind.length) console.warn(`[data-pipeline] v60.85 ${behind.length} of ${Object.keys(summary.data || {}).length} shipped SEC records name an older fiscal year than their fiscal history (warning): ${behind.slice(0, 8).join(' | ')}${behind.length > 8 ? ` (+${behind.length - 8} more)` : ''}`);
+  } catch (error) {
+    console.warn(`[data-pipeline] v60.85 record-vs-history fiscal year count could not read its artifacts: ${error.message}`);
+  }
+}
 
 check('data pipeline contract is wired into CI', qaPipeline.profiles?.full?.includes('core') && Object.values(qaPipeline.groups || {}).flatMap((group) => group.gates || []).some((gate) => gate.script === 'scripts/ci-data-pipeline-contract-check.mjs'));
 const lineageAuditSource = read('scripts/ci-data-lineage-audit.mjs');
@@ -3174,7 +3218,7 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   check('v58.59 the prompt orders pressure -> current move -> confirm/deny with dated headlines and the next large-cap earnings',
     /^MARKET_DRIVERS /m.test(prompt) && /^- CLOSE_MOVE \([^)]*\): 코스피 10\/20 종가 -3\.73%/m.test(prompt) && /^- LIVE_MOVE \([^)]*\): 코스피 10\/20 종가 -3\.73% 뒤 장중 11:01 KST 기준 \+4\.48%/m.test(prompt)
       && !/^- (?:압력|지금|확인·반증):/m.test(prompt)
-      && /WTI 장중 \d\d:\d\d KST 기준 -2\.62%/.test(prompt) && /^- NEXT_CHECK \([^)]*\): 다음 대형주 실적\(10\/21, 미국 시각\): 장 전 TMO \/ 장 마감 후 META·TSLA·LRCX/m.test(prompt)
+      && /WTI 장중 \d\d:\d\d KST 기준 -2\.62%/.test(prompt) && /^- NEXT_CHECK \([^)]*\): 다음 대형주 실적: 10\/21\(수\) 장 시작 전 · 한국 10\/21\(수\) 밤 TMO \/ 10\/21\(수\) 장 마감 후 · 한국 10\/22\(목\) 새벽 META·TSLA·LRCX/m.test(prompt)
       && /Stocks Make a U-Turn on Hopes of U\.S\.-Iran Diplomacy \[WSJ\] date=10\/21/.test(prompt) && /직전 미국 장 마감\(10\/20 16:00 ET\) 뒤/.test(prompt)
       && nextEarningsLine({ earnings: [] }, '2026-10-20') === '', prompt.match(/^MARKET_DRIVERS[\s\S]{0,900}/m)?.[0] || 'no MARKET_DRIVERS');
 }

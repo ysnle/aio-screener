@@ -5,10 +5,12 @@ import { readNumber, signedText } from '../../shared/number.js';
 
 const md = (iso) => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${Number(m[1])}/${Number(m[2])}` : ''; };
 
+const exportPeriod = (ref) => String(ref?.periodLabel || '공식 잠정치').replace(/^\d{4}-(\d{2})-(\d{2})~(\d{2})$/, (m, mo, d1, d2) => `${Number(mo)}/${Number(d1)}~${Number(d2)}`);
+
 export function koreaExportText(ref) {
   const billion = readNumber(ref?.exportsBillionUsd);
   if (!ref || ref.status === 'stale-reference' || billion == null) return '';
-  const period = String(ref.periodLabel || '공식 잠정치').replace(/^\d{4}-(\d{2})-(\d{2})~(\d{2})$/, (m, mo, d1, d2) => `${Number(mo)}/${Number(d1)}~${Number(d2)}`);
+  const period = exportPeriod(ref);
   const yoy = readNumber(ref.exportsYoyPct);
   const amount = Math.round(billion * 10).toLocaleString('ko-KR');
   const change = yoy != null ? `, 전년 같은 기간 대비 ${signedText(yoy, 1, '%')}` : '';
@@ -33,5 +35,14 @@ export function koreaPolicyCard(snapshot) {
     lines.push(`소비자물가 전년 대비 ${signedText(cpi, 1, '%')}, ${Math.abs(gap) < 0.05 ? '목표 2%와 같은 수준' : `목표 2%보다 ${Math.abs(gap).toFixed(1)}%p ${gap > 0 ? '높음' : '낮음'}`}`);
   }
   if (exportText) lines.push(exportText);
-  return { title: '한국 금리·물가·수출', caption, value: rate != null ? `기준금리 ${rate.toFixed(2)}%` : '기준금리 기한 지남', lines };
+  // The face is one row of three cells (기준금리, 물가, 수출): value and one short note each.
+  const billion = readNumber(s.krExportReference?.exportsBillionUsd);
+  const yoy = readNumber(s.krExportReference?.exportsYoyPct);
+  const cells = [
+    { id: 'rate', label: '기준금리', value: rate != null ? `${rate.toFixed(2)}%` : '기한 지남', note: [basis ? `${basis} 결정` : '', s.bokNext ? `다음 ${s.bokNext}` : ''].filter(Boolean).join(' · ') },
+    cpi != null ? { id: 'cpi', label: '물가', value: signedText(cpi, 1, '%'), note: Math.abs(cpi - 2) < 0.05 ? '목표 2%와 같음' : `목표 2%보다 ${cpi > 2 ? '높음' : '낮음'}` } : null,
+    exportText && billion != null ? { id: 'exports', label: '수출', value: `${Math.round(billion * 10).toLocaleString('ko-KR')}억 달러`,
+      note: `${exportPeriod(s.krExportReference).replace(/^\d{4}-(\d{2})$/, (m, mo) => `${Number(mo)}월`)} 잠정${yoy != null ? `, 전년 대비 ${signedText(yoy, 0, '%')}${Math.abs(yoy) >= 30 ? '(조업일수 차이 포함)' : ''}` : ''}` } : null
+  ].filter(Boolean);
+  return { title: '한국 금리·물가·수출', caption, value: rate != null ? `기준금리 ${rate.toFixed(2)}%` : '기준금리 기한 지남', lines, cells };
 }

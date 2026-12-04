@@ -614,7 +614,7 @@ const { readFileSync } = await import('node:fs');
 const { describeSharedConnection } = await import('../src/domain/ai/shared-connection.js');
 const { formatSecResearchEvidence } = await import('../src/ai/context/sec-fundamentals.js');
 const { createEntityProvider } = await import('../src/data/providers/entity.js');
-const { selectPublicEarnings } = await import('../src/data/providers/earnings.js');
+const { nextEarningsFor } = await import('../src/domain/fundamental/earnings-schedule.js');
 const { assessWorkerSetup } = await import('./check-worker-setup.mjs');
 
 // Execute the actual keyless AI consumer (the chat's fundamentals tool), not a parallel implementation.
@@ -641,8 +641,8 @@ assert.equal(describeSharedConnection({...connection,ai:{...connection.ai,appTok
 assert.equal(describeSharedConnection({ai:{ready:true}}).ok,false,'P1607 malformed health cannot certify a route');
 assert.equal(/googleapis\.com\/customsearch|aio_google_cse/.test(chat),false,'P1655 browser-side Google search path is removed');
 const calendar = {status:'current-reference',weekStart:'2026-10-12',weekEnd:'2026-10-16',earnings:[{symbol:'A',date:'2026-10-15'},{symbol:'AA',date:'2026-10-14'}]};
-assert.equal(selectPublicEarnings(calendar,'A','2026-10-12','2026-10-16').length,1,'P1607 calendar matches exact issuer');
-assert.equal(selectPublicEarnings(calendar,'A','2026-10-20','2026-11-01'),null,'P1607 unknown future window is not an empty certified calendar');
+assert.equal(nextEarningsFor(calendar,'A',{nowMs:Date.parse('2026-10-12T12:00:00Z')})?.date,'2026-10-15','v60.85 (P1607) the next-report finder matches the exact issuer');
+assert.equal(nextEarningsFor(calendar,'A',{nowMs:Date.parse('2026-10-20T12:00:00Z')}),null,'v60.85 (P1607) past the calendar\'s dates there is no next report, never an invented one');
 assert.equal(assessWorkerSetup({ai:{ready:true}},{}).dispatchConfigured,false,'P1607 AI readiness does not certify scheduler token');
 console.log('PASS P1607 shared connections, keyless SEC AI, no browser search path and calendar boundaries');
 }, 'code'],

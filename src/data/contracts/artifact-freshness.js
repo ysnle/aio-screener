@@ -81,7 +81,7 @@ export const ARTIFACT_FRESHNESS = Object.freeze({
   // Monthly numbers fetched every run: the producer writes on every successful fetch and the publisher keeps the bytes
   // when only the clock moved, so the row's checkedAt says the fetch worked (a producer-side skip left it late for weeks).
   'tw-monthly-revenue.json': auto('refresh-screener.yml', 'scripts/fetch-tw-monthly-revenue.mjs', 6 * 60, 62 * 24 * 60, DERIVED),
-  'kr-investor-flows.json': auto('refresh-screener.yml', 'scripts/fetch-kr-investor-flows.mjs', 6 * 60, 4 * 24 * 60, DERIVED),
+  'kr-investor-flows.json': auto('refresh-data.yml', 'scripts/fetch-kr-investor-flows.mjs', 30, 4 * 24 * 60, DERIVED), // 2026-12-03: refresh-data, --if-due
   'breadth-contributors.json': auto('refresh-screener.yml', 'scripts/producer/screener-breadth.mjs', 6 * 60, 8 * 24 * 60),
   'theme-stage-history.json': auto('refresh-screener.yml', 'scripts/build-scenario-state.mjs', 6 * 60, 8 * 24 * 60),
   // A row's date is the run day (weekend rows exist), not a US session, so it declares no session basis.

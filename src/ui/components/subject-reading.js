@@ -111,7 +111,7 @@ export function mountSubjectReading({ documentRef: doc, root = globalThis, hostI
   if (!host || !POLICY[kind]) return null;
   let regime = null;
   try { regime = marketInterpretation(root).regime || null; } catch (_) { regime = null; }
-  const packet = buildSubjectPacket(kind, { ...input, regime });
+  const packet = buildSubjectPacket(kind, { afterHours: root?._aioAfterHours || null, ...input, regime });
   if (!packet) { host.replaceChildren(); host.hidden = true; delete host.dataset.readingKey; return null; }
   if (host.dataset.readingKey === packet.key && host.childElementCount) return packet;
   host.dataset.readingKey = packet.key;

@@ -2,8 +2,8 @@
 // v59.70 (wave 2 A′): the pinned browser data (scripts/browser-data-fixture.mjs) stays a faithful copy of what the
 // producers write, CI's browser shards read it, and watchdog-browser.yml still runs them on live data.
 //   1. the pin is internally consistent (checkPinIntegrity: commit id, counts, blob ids, stored structures, and — when
-//      the pinned commit is in this clone — its tree and ancestry); drift against live data is its own gate,
-//      scripts/ci-browser-data-pin-drift-check.mjs (liveData: content);
+//      the pinned commit is in this clone — its tree and ancestry); drift against live data is not a gate: the repin
+//      job of watchdog-browser.yml reads it (`browser-data-fixture.mjs check`) and moves the pin;
 //   2. replays: a new or dropped key is drift; an array empty on one refresh, a renamed map key, or null against a
 //      number is not; checkFixture names a new artifact and the failure says `browser-data-fixture.mjs pin`;
 //   3. the page clock: start-local-node with AIO_BROWSER_CLOCK_AT serves the clock script first in <head>, and the
@@ -26,9 +26,7 @@ const failures = [];
 const check = (label, ok) => { if (!ok) failures.push(label); };
 
 // 1. The pin's own consistency (blocks everywhere). Whether live data still has the pinned structures is drift, a
-// live-data judgement: scripts/ci-browser-data-pin-drift-check.mjs (liveData: content — reports in CI, fails in the
-// data watchdog twin and locally). v59.70: this gate used to fail the next source push
-// as soon as refresh-data wrote a new structure (history.v2, putCall removed, rotation-detail.json).
+// live-data judgement no gate makes: watchdog-browser.yml re-pins once its shards pass on the live data.
 const manifest = readManifest();
 const integrity = checkPinIntegrity(manifest);
 for (const problem of integrity.problems) check(`v59.70 pin integrity: ${problem}`, false);
@@ -43,7 +41,6 @@ check('v59.70 every pinned JSON structure is stored', Object.values(manifest.fil
   const orphanProblems = checkPinIntegrity(orphan).problems;
   check('v59.70 integrity replay: an orphan or mis-hashed structure fails', orphanProblems.some((line) => line.includes('0000000000000000 does not hash')) && orphanProblems.some((line) => line.includes('0000000000000000 is stored but no file uses it')));
   check('v59.70 integrity replay: a count that disagrees fails', checkPinIntegrity({ ...manifest, fileCount: manifest.fileCount + 1 }).problems.some((line) => line.startsWith('fileCount')));
-  check('v59.70 the drift gate is a separate live-data gate', readFileSync(join(root, 'scripts/ci-browser-data-pin-drift-check.mjs'), 'utf8').includes('checkFixture('));
 }
 {
   // A shallow clone without the pin fetches it from origin and still compares its tree with the manifest.

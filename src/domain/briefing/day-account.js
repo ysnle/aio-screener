@@ -9,11 +9,12 @@ import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
 import { CLAIM_WORDS, claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
 import { shortDate } from '../content/date-labels.js';
+import { earningsMoment } from '../fundamental/earnings-moment.js';
 import { RULES } from '../rules/thresholds.js';
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { readIndexLongrun } from '../market/indices/long-run.js';
 import { publishedAfterClose, reportAboutMove } from './news-picks.js';
-import { unattributedHeadlines } from '../market/day/day-cause.js';
+import { unattributedHeadlines, moverCauses } from '../market/day/day-cause.js';
 // Every figure, date and judgement word of the account is printed from a claim (src/domain/shared/claim.js), so the
 // replay gate (scripts/ci-sentence-claim-replay-check.mjs) can check each word against the ledger it came from.
 const md = (date) => { const text = String(date || ''); return text.length >= 10 ? `${Number(text.slice(5, 7))}/${Number(text.slice(8, 10))}` : text; };
@@ -42,7 +43,7 @@ const legSize = (fact) => Math.abs((fact.sizedBy === 'week' ? fact.zWeek : fact.
 // The stories' date label. Index bars and the stock and group moves come from different sources, so the index can be
 // one session ahead of the movers; then the label names both sessions instead of dating the index by the movers.
 function sessionLabel(day, facts) {
-  const movers = day.sessions?.us || null;
+  const movers = day.moverSessions?.us || day.sessions?.us || null;
   const index = facts.find((fact) => fact.kind === 'price' && fact.asset === 'spx')?.date || null;
   const session = (subject, asOf) => claim({ subject, measure: 'session', asOf });
   if (!movers) return NOTHING;
@@ -221,6 +222,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
   const stories = [];
   // A headline the cause model held or excluded (an opinion, a rumour, a variable cited both ways) is never a move's face report.
   const unattributed = unattributedHeadlines(day);
+  const causes = moverCauses(day);
   const assign =(story, list) => { for (const fact of list) if (fact && !claimed.has(fact.id)) claimed.set(fact.id, story.id); };
   const groupMembers = (fact) => new Set(fact.members || []);
   // The stock that leads a fact's market-day thread (its largest move), when that is another stock move.
@@ -229,13 +231,17 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
     return lead?.kind === 'stock-move' && lead.id !== id ? lead.subjects?.[0] || null : null;
   };
 
-  for (const seed of facts.filter((fact) => SEED_KINDS.has(fact.kind) && fact.kind !== 'price' || (fact.kind === 'price' && FAMILY_OF.get(fact.asset)?.id !== 'us' && FAMILY_OF.get(fact.asset)?.id !== 'kr')).sort(byMateriality)) {
+  // A series whose last observation is older than the movers' session did not move that day: FRED's 11/27 spread stood
+  // among the 11/30 movers as "신용 스프레드 축소 (11/27 종가 -9bp)". It stays wherever it is shown as a dated level.
+  const session = day.sessions?.us || null;
+  const priorSession = (fact) => fact.kind === 'price' && !!session && !!fact.date && fact.date < session;
+  for (const seed of facts.filter((fact) => !priorSession(fact) && (SEED_KINDS.has(fact.kind) && fact.kind !== 'price' || (fact.kind === 'brief' && fact.extended) || (fact.kind === 'price' && FAMILY_OF.get(fact.asset)?.id !== 'us' && FAMILY_OF.get(fact.asset)?.id !== 'kr'))).sort(byMateriality)) {
     if (claimed.has(seed.id) || !['lead', 'major', 'minor'].includes(seed.rank)) continue;
     // Direction is the lead fact's own sign (a spread widening is +), for the story's weight bar; not a tone.
     const story = { id: `story:${seed.id}`, rank: seed.rank, materiality: seed.materiality || 0, direction: Math.sign(Number(seed.change) || 0), kind: seed.kind, title: '', line: '', why: [], evidence: [], related: [], claims: [] };
     if (seed.kind === 'price') {
       const family = FAMILY_OF.get(seed.asset);
-      const kin = facts.filter((fact) => fact.kind === 'price' && FAMILY_OF.get(fact.asset) === family && fact.rank !== 'context' && !claimed.has(fact.id)).sort(byMateriality);
+      const kin = facts.filter((fact) => fact.kind === 'price' && FAMILY_OF.get(fact.asset) === family && fact.rank !== 'context' && !claimed.has(fact.id) && !priorSession(fact)).sort(byMateriality);
       const ids = kin.map((fact) => fact.id);
       const driven = [...new Map(ids.flatMap((id) => out(id).filter((link) => link.basis === 'driver').map((link) => byId.get(link.to)))
         .filter((fact) => fact?.kind === 'group-move' && !claimed.has(fact.id)).map((fact) => [fact.id, fact])).values()]
@@ -254,7 +260,10 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
         : Number.isFinite(largest.z) ? say('평소 하루 변동의 {z}입니다.', { z: figureClaim(largest, 'z1d', Math.abs(largest.z), 'x', '평소 하루 변동') }) : NOTHING;
       // The close date leads, so this day move is not read against a live quote chip or a week figure.
       const tail = !times.text ? NOTHING : kin.length > 1 ? say(' {largest.word}: {name}, {times}', { largest: largestClaim(largest, family), name: largest.label, times }) : say(' {times}', { times });
-      tell(story, 'line', say('{date}{kin}.{tail}', { date: seed.date ? say('{seed.date} 종가 ', { seed: changeClaim(seed) }) : NOTHING, kin: sayJoin(kin.map((fact) => named(fact, null, seed.date)), ', '), tail }));
+      // A 24-hour asset's open bucket (basis 'live', facts.js liveObservations) is measured from its last close, not a close itself.
+      const dateHead = !seed.date ? NOTHING : seed.basis === 'live' ? say('{base.date} 종가 대비 지금 ', { base: claim({ subject: subjectOf(seed), measure: 'close', asOf: seed.closeDate }) })
+        : say('{seed.date} 종가 ', { seed: changeClaim(seed) });
+      tell(story, 'line', say('{date}{kin}.{tail}', { date: dateHead, kin: sayJoin(kin.map((fact) => named(fact, null, seed.date)), ', '), tail }));
       if (groups.length) {
         const moved = groups.slice(0, 2).map((fact) => changeClaim(fact, { word: 'moved-with', unit: 'pct', compare: { against: subjectOf(seed) } }));
         tell(story, 'why', say('{first.word} 업종은 {list}입니다.', { first: moved[0], list: sayJoin(moved.map((group, i) => say('{name}({group})', { name: groups[i].label, group })), ', ') }));
@@ -309,6 +318,15 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
       story.evidence = reports.map(evidenceOf);
       story.faceFrom ??= reports;
       assign(story,[seed, stock, ...reports]);
+    } else if (seed.kind === 'brief') {
+      // A report filed after the close and priced so far only outside the session (facts.js briefFacts `extended`); its
+      // regular-session reaction becomes a stock move with the next close.
+      tell(story, 'title', say('{name} 실적', { name: seed.label }));
+      tell(story, 'line', say('장 마감 뒤 발표, 장외 거래 주가 {move}.', { move: figureClaim(seed, 'extendedPct', seed.extended.pct, 'pct', '장외 거래 주가') }));
+      story.direction = Math.sign(seed.extended.pct);
+      const reports = headlinesAbout(seed.subjects || [], seed.extended.pct).slice(0, 3);
+      story.evidence = reports.map(evidenceOf);
+      assign(story, [seed, ...reports]);
     } else if (seed.kind === 'deal') {
       // A deal fact carries acquirer/target/terms but no label, so the generic branch told it
       // as an empty title and line under its reports.
@@ -352,8 +370,24 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
     if (!story.title) continue; // a seed kind with no wording here is not shown as a bare weight bar
     // A lead story's top linked report (byReportOrder) is shown on the face under the move, as written.
     story.report = story.rank === 'lead' ? faceReport(seed, (story.faceFrom || []).filter((fact) => !unattributed.has(fact.id))) : null;
+    // A named mover on any rank carries its attributed cause (day-cause.js moverCauses); a group's leaders are read below.
+    const own = seed.kind === 'stock-move' ? causes.get(seed.subjects?.[0]) : null;
+    if (!story.report && own) story.report = { title: own.title, word: own.word, original: null, at: null, date: seed.date || null };
+    story.seed = seed;
     delete story.faceFrom;
     stories.push(story);
+  }
+
+  // A group's named leaders: the first one whose attributed cause no story prints yet and that has no story of its own
+  // (NVDA's report is NVDA's line, not 반도체's).
+  const ownStory = new Set(stories.filter((story) => story.seed.kind === 'stock-move').map((story) => story.seed.subjects?.[0]));
+  const printed = new Set(stories.map((story) => story.report?.title).filter(Boolean));
+  for (const story of stories) {
+    const seed = story.seed;
+    delete story.seed;
+    if (story.report || seed.kind !== 'group-move') continue;
+    const sym = (Array.isArray(seed.leaders) ? seed.leaders : []).slice(0, 3).map((lead) => lead?.sym).find((item) => item && causes.has(item) && !ownStory.has(item) && !printed.has(causes.get(item).title));
+    if (sym) { story.report = { title: `${sym} ${causes.get(sym).title}`, word: causes.get(sym).word, original: null, at: null, date: seed.date || null }; printed.add(causes.get(sym).title); }
   }
 
   // v59.70 (re-review N7): the same US → Korea order as 오늘's names, no third market.
@@ -373,7 +407,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
   const unexplained = unexplainedFacts.slice(0, 6).map(rowOf);
   const ahead = facts.filter((fact) => fact.kind === 'upcoming' && ['lead', 'major'].includes(fact.rank))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)) || byMateriality(a, b))
-    .map((fact) => ({ date: fact.date, label: fact.label, why: fact.why || (fact.hour === 'amc' ? '장 마감 후 실적' : fact.hour === 'bmo' ? '장 시작 전 실적' : ''), rank: fact.rank }));
+    .map((fact) => ({ date: fact.date, label: fact.label, why: fact.why || (fact.hour === 'amc' || fact.hour === 'bmo' ? `실적 ${earningsMoment({ date: fact.date, hour: fact.hour })?.text || ''}`.trim() : ''), rank: fact.rank }));
   const face = stories.filter((story) => story.rank !== 'minor').slice(0, 6);
   const counts = facts.reduce((acc, fact) => { acc[fact.rank] = (acc[fact.rank] || 0) + 1; return acc; }, {});
   const opening = indexSaid(facts, { history, longrun });

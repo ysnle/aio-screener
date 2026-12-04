@@ -9,6 +9,7 @@
 import { selectAtomicQuotes } from './quality/atomic-quote.js';
 import { canonicalEpochMs } from '../domain/technical/chart-contract.js';
 import { finiteNumber as finite } from '../domain/shared/number.js';
+import { announceInput } from './input-landed.js';
 
 export function installPriceState(root = globalThis) {
   root._liveData = root._liveData || {};
@@ -471,6 +472,7 @@ export function writeQuoteBatch(quotes, sinks, root = globalThis) {
   } catch(e) { /* root.localStorage 용량 초과 등 무시 */ }
 
   // Dispatch event for page-specific refresh
+  announceInput(root, 'liveQuotes');
   root.document.dispatchEvent(new root.Event('aio:liveQuotes'));
   try { root.dispatchEvent(new root.CustomEvent('aio:liveQuotes', { detail: { count: quotes.length, timestamp: Date.now() } })); } catch(_) {}
 
@@ -534,7 +536,9 @@ export function setLiveData(sym, data, meta, root = globalThis) {
     allowedUse: data.allowedUse != null ? data.allowedUse : meta.allowedUse != null ? meta.allowedUse : data.decisionUse != null ? data.decisionUse : meta.decisionUse
   };
   if (source.indexOf('live:') === 0 && !meta.bypassPriceStore && root.PriceStore && typeof root.PriceStore.set === 'function') {
-    return root.PriceStore.set(sym, price, pct, source, provenanceOpts);
+    const accepted = root.PriceStore.set(sym, price, pct, source, provenanceOpts);
+    if (accepted) announceInput(root, 'liveQuotes');
+    return accepted;
   }
   var operationalQuoteSource = root.AIO && typeof root.AIO.isOperationalQuoteSource === 'function'
     ? root.AIO.isOperationalQuoteSource(source)
@@ -587,6 +591,7 @@ export function setLiveData(sym, data, meta, root = globalThis) {
   if (root.AIO && typeof root.AIO.annotateLiveDataSinks === 'function') {
     root.AIO.annotateLiveDataSinks(root.document, { symbol: sym, force: true });
   }
+  announceInput(root, 'liveQuotes');
   return true;
 }
 
@@ -599,6 +604,7 @@ export function writeEntityQuote(root, symbol, quote) {
   const nextAt = canonicalEpochMs(quote.observedAt);
   if (!existing || positive(existing.price) == null || oldAt == null || nextAt >= oldAt) {
     root._liveData[symbol] = { ...existing, ...quote, quoteEnvelope: { ...quote } };
+    announceInput(root, 'liveQuotes'); // one store, one signal: every place that prints this quote repaints
   }
 }
 

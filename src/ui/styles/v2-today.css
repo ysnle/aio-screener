@@ -8,9 +8,8 @@
 
 /* ═══ 1. 오늘 hero (2b) ══════════════════════════════════════════════════ */
 #page-home > #home-score-hero.home-hero {
-  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: stretch;
-  padding: 28px var(--sx-card-pad-x); margin: 0 0 16px; border: 0;
-}
+  display: block; padding: 24px var(--sx-card-pad-x); margin: 0 0 16px; border: 0;
+} /* v60.85: one column — 다음 일정 left the hero for its own block */
 #page-home .home-hero-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* The opening read leads (lede, fall bars, diagnosis — v2-market.css); the verdict word is a small tag. */
 #page-home .home-hero-lede { display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; max-width: 62ch; }
@@ -28,14 +27,8 @@
 #page-home .home-hero-counts:empty { display: none; }
 #page-home .home-hero-lede:empty { display: none; }
 #page-home #home-hero-desc:not(:empty) + #home-hero-first { display: none; } /* the shell's first paint steps aside for the read */
-/* The cause board under the session line (cause-board.js): attributed rows, then the held and excluded ones in one smaller line. */
-#page-home .day-cause { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 400; line-height: 1.6; }
-#page-home .day-cause__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-#page-home .day-cause__aside { margin: 0; font-size: 12px; color: var(--color-text-secondary); }
-#page-home .day-cause__aside > b { margin-right: 2px; color: var(--color-text-primary); }
 #page-home .home-hero-basis { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-home .home-hero-basis:empty { display: none; } /* v58.79: speaks only when the verdict is held */
-#page-home .home-kr-line { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 /* Axis capsules: the six US axes + the Korea reference, 28px pills, verdict colours only (red is never a verdict). */
 
 /* Right tile: "판단이 바뀌는 조건" — three rows with a 26px direction badge, link to the axis board at the foot. */
@@ -49,17 +42,15 @@
 #page-home #home-score-hero #home-operator-note .aio-operator-note-meta { display: flex; gap: 8px; align-items: baseline; margin: 0 0 2px; font-size: 12px; color: var(--color-text-secondary); }
 #page-home #home-score-hero #home-operator-note .aio-operator-note-title { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.6; color: var(--color-text-primary); } /* index.html sets the stand-alone card's 18px/1.34 with !important */
 #page-home #home-score-hero #home-operator-note { margin: 0; }
-/* The Korea line and the month tilt: one line each, their readings open in place (expert layer). */
-#page-home .home-kr-line[hidden] { display: none; }
-#page-home .home-kr-line > summary, :is(#page-home, #page-signal) .market-lean > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-#page-home .home-kr-line > summary::-webkit-details-marker, :is(#page-home, #page-signal) .market-lean > summary::-webkit-details-marker { display: none; }
-#page-home .home-kr-line > summary, :is(#page-home, #page-signal) .market-lean > summary { list-style: none; }
-#page-home .home-kr-line > summary::after, :is(#page-home, #page-signal) .market-lean > summary::after, :is(#page-briefing, #page-market-news) summary.market-slot-head::after {
+/* The month tilt: one line, its reading opens in place (expert layer). */
+#page-home .market-lean > summary, #page-signal .market-lean > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+:is(#page-home, #page-signal) .market-lean > summary::-webkit-details-marker { display: none; }
+#page-home .market-lean > summary, #page-signal .market-lean > summary { list-style: none; }
+:is(#page-home, #page-signal) .market-lean > summary::after, :is(#page-briefing, #page-market-news) summary.market-slot-head::after {
   content: ''; display: inline-block; flex: none; align-self: center; width: 7px; height: 7px; margin-right: 3px; color: var(--color-text-secondary);
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); font-size: 0;
 } /* the sx-disclosure chevron (soft-ui.css) */
-#page-home .home-kr-line[open] > summary::after, :is(#page-home, #page-signal) .market-lean[open] > summary::after, :is(#page-briefing, #page-market-news) details[open] > summary.market-slot-head::after { content: ''; transform: translateY(2px) rotate(-135deg); }
-#page-home .home-kr-detail { margin: 4px 0 6px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+:is(#page-home, #page-signal) .market-lean[open] > summary::after, :is(#page-briefing, #page-market-news) details[open] > summary.market-slot-head::after { content: ''; transform: translateY(2px) rotate(-135deg); }
 
 /* ═══ 3. One quote row (v59.51: the KPI tiles, the "지금 시세" heading, gold and BTC left) ═══════════ */
 #page-home #home-cross-assets.home-cross-assets { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0 0 16px; padding: 4px 0; border-block: 0.5px solid rgba(var(--ink-rgb), 0.12); }
@@ -74,8 +65,6 @@
    14px !important, so the name outweighed the number it labels. */
 #page-home #home-cross-assets .sh-ink-figure { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #page-home #home-cross-assets .sh-semi-figure, #page-home #home-cross-assets .sh-soft-text, #page-home #home-cross-assets .sh-muted-text { font-size: 12px; }
-#page-home #home-fg-delta.aio-metric-delta { display: inline !important; font-size: 12px !important; } /* the static markup hides it inline until filled */
-#page-home #home-fg-delta:empty { display: none !important; }
 
 /* ═══ 4. 내 종목 + 다가오는 일정 cards (2b) ═════════════════════════════════ */
 #page-home #home-daily-loop.daily-loop {
@@ -303,11 +292,12 @@
 #page-home .home-index-body.is-down { fill: var(--color-data-down); }
 #page-home .home-index-axis { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
 #page-home .home-index-last { font-weight: 600; }
+#page-home .home-index-card.is-waiting .home-index-fallback { color: var(--color-text-secondary); opacity: .7; }
 #page-home .home-index-times { position: relative; height: 16px; margin-right: 58px; font-size: 12px; line-height: 16px; color: var(--color-text-secondary); }
 #page-home .home-index-times > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 #page-home .home-index-times > span:last-child { transform: translateX(-100%); }
 @media (max-width: 1100px) { #page-home .home-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { #page-home .home-index-grid { gap: 8px; } #page-home .home-index-card { padding: 10px 10px 8px; } #page-home .home-index-plot { height: 64px; grid-template-columns: minmax(0, 1fr) 46px; } #page-home .home-index-times { margin-right: 52px; } #page-home .home-index-times > span:nth-child(2), #page-home .home-index-times > span:nth-child(3) { display: none; } #page-home .home-index-head { flex-wrap: wrap; row-gap: 2px; } #page-home .home-index-sym.is-generic { display: none; } }
+@media (max-width: 520px) { #page-home .home-index-grid { gap: 8px; } #page-home .home-index-card { padding: 10px 10px 8px; } #page-home .home-index-plot { height: 64px; } #page-home .home-index-times { margin-right: 52px; } #page-home .home-index-times > span:nth-child(2), #page-home .home-index-times > span:nth-child(3) { display: none; } #page-home .home-index-head { flex-wrap: wrap; row-gap: 2px; } #page-home .home-index-sym.is-generic { display: none; } }
 
 /* v58.80 (first-users F05): the AI panel takes 400px beside the page, so a 1440px window leaves the page about 800px while
    the viewport breakpoints above still drew two columns — the verdict and its flip list squeezed to one word per line and
@@ -322,18 +312,95 @@
 #page-home .home-index-week b.is-up { color: var(--color-data-up); }
 #page-home .home-index-week b.is-down { color: var(--color-data-down); }
 
-/* ═══ 다음 일정 — the hero's second column (home-ahead.js). Now on the left, next on the right;
-   one column below 1024px, where it follows the verdict. ═══════════════════════════════════════════════════════ */
-#page-home #home-ahead.home-ahead { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-left: 28px; border-left: 1px solid var(--sx-ink-a08); }
-#page-home #home-ahead.home-ahead[hidden] { display: none; }
-#page-home .home-ahead__label { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); letter-spacing: 0; }
-#page-home .home-ahead__list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-#page-home .home-ahead__item { display: grid; gap: 2px; }
+/* ═══ v60.85 오늘's seven blocks (DESIGN 2026-12-02 §4, home-face.js): a title, one sentence, one visual, one onward link. ═══ */
+#page-home > .home-block:not(#home-score-hero) { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding: 20px var(--sx-card-pad-x); border: 0; }
+#page-home > .home-block[hidden] { display: none; }
+#page-home .home-block__title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--color-text-primary); }
+#page-home .home-block__line { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+#page-home .home-block__link { align-self: flex-start; min-height: 32px; margin: 2px 0 0; font-size: 12px; }
+/* 1 어젯밤: the kicker, the shape sentence (the page's headline), the four index cards compact under it. */
+#page-home .home-headline__kicker { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+#page-home .home-headline { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); max-width: 52ch; }
+#page-home #home-score-hero .home-index-strip { margin: 4px 0 0; }
+#page-home #home-score-hero .home-index-week, #page-home #home-score-hero .home-index-axis, #page-home #home-score-hero .home-index-times { display: none; }
+#page-home #home-score-hero .home-index-plot { grid-template-columns: minmax(0, 1fr); height: 56px; }
+#page-home #home-score-hero .home-index-card { gap: 4px; padding: 10px 12px 8px; background: var(--sx-ink-a03, var(--color-background-card)); }
+#page-home #home-score-hero .home-index-fallback { padding: 4px 0; }
+#page-home #home-score-hero .home-index-fallback strong { font-size: 18px; }
+#page-home #home-score-hero .home-cross-assets { margin: 12px 0 0; }
+/* The rates chip's "평소의 N배" on an unusual day: a small outlined tag beside the change. */
+#page-home .home-rates-chip__usual { padding: 0 6px; border-radius: var(--radius-element); box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.3); font-size: 12px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; }
+/* 2 왜: one row per company — the name (to its 종목), what happened, the move, the report. */
+#page-home .home-why__rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+#page-home .home-why__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.12); font-size: 14px; line-height: 1.5; }
+#page-home .home-why__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
+#page-home .home-why__what { flex: 1 1 0; min-width: 0; color: var(--color-text-secondary); }
+#page-home .home-why__move { font-variant-numeric: tabular-nums; }
+#page-home .home-why__num { display: inline-flex; flex-direction: column; align-items: flex-end; margin-left: auto; text-align: right; }
+#page-home .home-why__basis { font-size: 12px; line-height: 1.3; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#page-home .home-why__move.is-up, #page-home .home-korea__chg.is-up { color: var(--color-data-up); }
+#page-home .home-why__move.is-down, #page-home .home-korea__chg.is-down { color: var(--color-data-down); }
+#page-home a.home-why__news { font-size: 12px; color: var(--color-accent); }
+#page-home .home-why__more { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-accent); cursor: pointer; }
+#page-home .home-why__after { flex: 1 0 100%; font-size: 12px; color: var(--color-text-secondary); }
+#page-home .home-why__ai { margin: 0; font-size: 14px; line-height: 1.6; }
+#page-home .home-why__ai[hidden] { display: none; }
+#page-home .home-why__ai-tag { margin-right: 4px; font-size: 12px; color: var(--color-text-secondary); }
+/* 3 자금 쏠림: the groups as one compact strip — name, the day's median, its bar, 20 sessions. */
+#page-home .rotation-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+#page-home .rotation-chips__cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 8px 10px; border-radius: var(--radius-element); background: var(--sx-ink-a03, transparent); font-size: 12px; }
+#page-home .rotation-chips__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
+#page-home .rotation-chips__value { font-size: 14px; font-variant-numeric: tabular-nums; }
+#page-home .rotation-chips__value.is-up { color: var(--color-data-up); }
+#page-home .rotation-chips__value.is-down { color: var(--color-data-down); }
+#page-home .rotation-chips__track { grid-column: 1 / -1; }
+#page-home .rotation-chips__long { grid-column: 1 / -1; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+#page-home .rotation-chips__cell[data-side="ref"] { background: none; box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.18); }
+/* 4 반등 단계: the head, the stage bar, the ladder table (위 / 아래), the confirm and fail lines. */
+#page-home .home-rebound__head { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
+#page-home .home-rebound__state { color: var(--color-text-primary); }
+#page-home .home-rebound__stages[hidden] { display: none; }
+#page-home .home-ladder { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+#page-home .home-ladder th, #page-home .home-ladder td { padding: 4px 14px 4px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+#page-home .home-ladder thead th { color: var(--color-text-secondary); }
+#page-home .home-ladder tbody th { font-weight: 600; color: var(--color-text-primary); }
+#page-home .home-ladder__cell.is-over .home-ladder__mark { color: var(--color-data-up); font-weight: 600; }
+#page-home .home-ladder__cell.is-under .home-ladder__mark { color: var(--color-text-secondary); }
+#page-home .home-rebound__cond { margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+#page-home .home-rebound__cond > b { margin-right: 2px; color: var(--color-text-primary); }
+/* 5 한국장: the index and won cells. */
+#page-home .home-korea__cells { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 8px 28px; margin: 0; padding: 0; list-style: none; }
+#page-home .home-korea__cell { display: grid; grid-template-columns: auto auto; gap: 0 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
+#page-home .home-korea__label { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-secondary); }
+#page-home .home-korea__value { font-size: 18px; font-weight: 600; }
+#page-home .home-korea__chg { font-size: 12px; font-weight: 600; }
+#page-home .home-korea__note { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-secondary); }
+/* 6 오늘 밤과 다음 일정: tonight's sentence, the passed results, the next dated items. */
+#page-home .home-ahead__tonight { font-weight: 600; }
+#page-home .home-ahead__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; padding: 0; list-style: none; }
+#page-home .home-ahead__list.is-passed { padding-bottom: 10px; border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+#page-home .home-ahead__item { display: grid; align-content: start; gap: 2px; }
 #page-home .home-ahead__when { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-home .home-ahead__title { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); }
-#page-home .home-ahead__why { font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
-@media (max-width: 1023px) {
-  #page-home #home-ahead.home-ahead { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--sx-ink-a08); }
+#page-home .home-ahead__result { font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
+/* 7 내 종목과 조건부로 볼 것. */
+#page-home #home-daily-loop.home-block { padding: 20px var(--sx-card-pad-x); }
+#page-home #home-daily-loop > .home-block__title { margin: 0 0 4px; }
+#page-home #home-daily-loop > .daily-block { padding: 0; }
+#page-home .home-guide { margin: 0 0 6px; font-size: 14px; line-height: 1.6; }
+#page-home .daily-empty-line { margin: 0 0 8px; font-size: 14px; color: var(--color-text-secondary); }
+#page-home .daily-add-button { min-height: 36px; padding: 6px 14px; border: 0.5px solid rgba(var(--ink-rgb), 0.3); border-radius: var(--radius-element); background: var(--color-background-card); color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+#page-home #home-my-names { padding-top: 10px; border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+#page-home .home-guide[hidden] { display: none; }
+#page-home .home-guide__tag { margin-right: 4px; font-size: 12px; color: var(--color-text-secondary); }
+@media (max-width: 743px) {
+  #page-home .home-headline { font-size: 18px; }
+  /* One rates chip and the verdict tag: a wrapping row, not the old two-column tile grid. */
+  #page-home #home-score-hero #home-cross-assets.home-cross-assets { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  #page-home #home-score-hero .home-hero-tag { white-space: nowrap; flex-wrap: wrap; }
+  #page-home .home-korea__cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #page-home .home-block__link, #page-home .home-why__name { min-height: 44px; }
+  #page-home .rotation-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 743px) {
   /* The quote row on a phone: two columns of small tiles (name over value) instead of one pill per line. */
@@ -341,5 +408,5 @@
   #page-home #home-cross-assets > span:not([hidden]) { flex-wrap: wrap; align-content: center; gap: 2px 6px; padding: 8px 12px 8px 0; border-inline-end: 0; min-width: 0; }
   #page-home #home-cross-assets > span:not([hidden]) > .sh-muted-text:first-child { flex-basis: 100%; }
   #page-home #home-cross-assets > span:not([hidden]) .sh-ink-figure { font-size: 15px; }
-  #page-home #home-cross-assets > span:not([hidden]) :is(.sh-semi-figure, .sh-soft-text, .aio-metric-delta) { font-size: 12px; } /* #home-fg-delta sets 12px !important above */
+  #page-home #home-cross-assets > span:not([hidden]) :is(.sh-semi-figure, .sh-soft-text, .aio-metric-delta) { font-size: 12px; }
 }

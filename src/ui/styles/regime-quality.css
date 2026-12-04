@@ -42,6 +42,12 @@
 .page .regime-scenario-card li + li { margin-top: 6px; }
 .page .regime-quality-korea { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .page .regime-korea-value { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--color-text-primary); margin: 8px 0; }
+/* 12/3 replay (시장 폭): the open structure card stood in the third column beside two one-line cards, leaving a tall blank
+   under them; the open card takes the wide column and the others stack beside it. */
+@media (min-width: 1100.02px) {
+  .page .regime-scenario-grid:has(> [data-lead="true"]) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-auto-flow: row dense; align-items: start; }
+  .page .regime-scenario-grid:has(> [data-lead="true"]) > [data-lead="true"] { grid-column: 2; grid-row: 1 / span 6; }
+}
 @media (max-width: 1100px) {
   .page .regime-scenario-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -189,7 +195,6 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 /* Layout review 2026-10-18: reading paragraphs keep the page's 920px measure (.flow-lead) instead of running the full width. */
 .page :is(.xr-lead, .xr-basis, .xr-caveat, .xr-reading) { max-width: 920px; }
 .page .xr-tension { font-size: 14px; line-height: 1.75; color: var(--color-text-primary); margin: 10px 0; padding: 10px 14px;  background: var(--color-background-emphasized); border-radius: var(--radius-inner); }
-.page .xr-scope-note { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 .page .xr-h3 { font-size: 14px; margin: 18px 0 6px; color: var(--color-text-primary); }
 .page .xr-h4 { font-size: 14px; margin: 16px 0 6px; color: var(--color-text-primary); }
 .page .xr-map { margin: 8px 0 18px; }
@@ -214,6 +219,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .page .df-legs dd { margin: 0; overflow-wrap: anywhere; }
 .page .df-sub { color: var(--color-text-secondary); }
 .page .df-conds { margin: 0 0 2px; padding-left: 1.2em; }
+.page .df-legs .df-conds li { font-size: 12px; line-height: 1.6; }
 .page .df-cost { margin: 0; }
 @media (max-width: 600px) { .page .df-legs { grid-template-columns: 1fr; } .page .df-legs dd { margin-bottom: 6px; } }
 .page .xr-meter { display: inline-flex; gap: 4px; align-items: center; }
@@ -228,6 +234,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .page .xr-path-state { font-size: 12px; color: var(--color-text-secondary); }
 .page .xr-path.is-met .xr-path-state { color: var(--color-text-success); }
 .page .xr-path-evidence { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); }
+.page .xr-path-next { margin-top: auto; padding-top: 4px; font-size: 12px; }
 .page .xr-branch { margin: 10px 0; padding: 12px 14px; border: 0.5px solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-card); }
 .page .xr-branch[data-lead="true"] { border-color: var(--color-text-primary); }
 .page .xr-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
@@ -357,17 +364,20 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .page .mk-cross__item > .regime-read-more { margin: 4px 0 0; }
 .page .regime-read-more summary { cursor: pointer; min-height: 28px; display: list-item; font-size: 12px; color: var(--color-text-secondary); }
 .page .regime-read-more p { margin-top: 4px; }
-/* Owner 2026-10-19: 오늘의 가이드 (src/ui/components/market-guide.js) — situation, choices across scenarios, lean/avoid, principles. */
+/* 조건별 대응 (src/ui/components/market-guide.js): one sentence, up to three 조건 → 대응 rows, the tally folded, the principles as links. */
 .page .mg-guide { margin-top: 24px; padding-top: 6px; border-top: 0.5px solid var(--color-border); }
 .page .mg-choices { border-collapse: collapse; width: 100%; max-width: 920px; font-size: 14px; margin: 6px 0 8px; }
 .page .mg-choices caption { text-align: left; font-size: 12px; color: var(--color-text-secondary); padding-bottom: 4px; }
 .page .mg-choices th, .page .mg-choices td { text-align: left; padding: 6px 10px; border-bottom: 0.5px solid var(--color-border-muted); vertical-align: top; }
 .page .mg-choices thead th { font-size: 12px; color: var(--color-text-secondary); font-weight: 600; }
 .page .mg-choices tr[data-robust="true"] th, .page .mg-choices tr[data-robust="true"] td { color: var(--color-text-primary); font-weight: 600; box-shadow:none; }
-.page .mg-costs-label { font-size: 14px; font-weight: 600; color: var(--color-text-primary); margin: 10px 0 4px; }
-.page .mg-costs { margin: 0 0 12px; padding-left: 18px; font-size: 14px; line-height: 1.65; color: var(--color-text-secondary); max-width: 920px; }
+.page .mg-conds { display: grid; grid-template-columns: minmax(8em, max-content) minmax(0, 1fr); gap: 0; margin: 8px 0 12px; max-width: 920px; font-size: 14px; line-height: 1.6; }
+.page .mg-conds > :is(dt, dd) { margin: 0; padding: 10px 12px 10px 0; border-top: 0.5px solid var(--color-border-muted); }
+.page .mg-conds > dt { font-weight: 600; color: var(--color-text-primary); }
+.page .mg-conds > dd { color: var(--color-text-primary); }
+@media (max-width: 743px) { .page .mg-conds { grid-template-columns: minmax(0, 1fr); } .page .mg-conds > dd { border-top: 0; padding-top: 0; } }
 /* today's principles: one link line each, opening the principle in 리서치 라이브러리 › 참여 원칙 */
-.page .mg-lessons { list-style: none; margin: 6px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.page .mg-lessons { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
 /* v58.37: portfolio stress panel (src/ui/panels/portfolio-stress.js) — classes, never below the 12px floor. */
 .pf-stress-head { font-size: var(--fs-min); font-weight: 600; color: var(--color-text-secondary); margin-bottom: 6px; }
 .pf-stress-sub { font-weight: 400; color: var(--color-text-secondary); }
@@ -419,7 +429,8 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .market-lean__risk { flex-basis: 100%; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .session-bridge__more summary { cursor: pointer; font-size: 12px; color: var(--color-text-secondary); }
 .mk-watch__item.is-more, .mk-watch__item.is-release { display: block; }
-#page-signal .regime-depth-body { padding: 0 24px 20px; }
+/* 12/3 replay (phone): the side padding set the lead and the guide 24px in from the 시나리오 title above them. */
+#page-signal .regime-depth-body { padding: 0 0 20px; }
 #page-signal .regime-depth-body #home-guide { margin-top: 20px; padding-top: 20px; border-top: 0.5px solid rgba(var(--ink-rgb), 0.06); }
 
 /* v59.42: event briefs (오늘 '주요 발표 요약', 종목 '최근 실적 발표 요약'). */
@@ -510,6 +521,45 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .event-brief__cell dd[data-direction="up"] { color: var(--color-data-up); }
 .event-brief__cell dd[data-direction="down"] { color: var(--color-data-down); }
 @media (max-width: 600px) { .event-brief__cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* v60.85: the results summary table (항목 | 발표 | 전년 대비 | 전분기 대비) and its read lines (earnings-summary.js). */
+.event-brief__summary { margin: 6px 0 8px; }
+.event-brief__summary-table { width: 100%; max-width: 600px; border-collapse: collapse; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.event-brief__summary-table th, .event-brief__summary-table td { padding: 4px 0 4px 12px; border-bottom: 0.5px solid var(--color-border-muted); text-align: right; white-space: nowrap; color: var(--color-text-primary); }
+.event-brief__summary-table thead th { font-weight: 600; color: var(--color-text-secondary); border-bottom-color: var(--color-border); }
+.event-brief__summary-table :is(thead, tbody) th:first-child { padding-left: 0; text-align: left; white-space: normal; }
+.event-brief__summary-table tbody th:first-child { font-weight: 600; }
+.event-brief__summary-line { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-primary); }
+/* The gap line's report (earnings-summary.js reactionGap): the page's quiet link, not the browser's blue. */
+.event-brief__gap a { color: inherit; text-decoration-color: var(--color-border); text-underline-offset: 2px; }
+@media (max-width: 600px) {
+  .event-brief__summary-table { table-layout: fixed; }
+  .event-brief__summary-table :is(thead, tbody) th:first-child { width: 28%; }
+  .event-brief__summary-table th, .event-brief__summary-table td { padding-left: 6px; white-space: normal; overflow-wrap: anywhere; }
+}
+/* v60.85: 주도 기업 소식 / 회사 소식 (leader-events.js) — date | event line | the company's move | 보도 n건 as columns;
+   on a phone the line takes its own row and the move and count sit under it. The ' · ' separators are for text readers. */
+.leader-events { margin: 12px 0 8px; max-width: 760px; }
+.leader-events__title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.leader-events__group { margin: 8px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
+.leader-events__list { list-style: none; margin: 0; padding: 0; }
+.leader-events__row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto 5.2em; align-items: baseline; column-gap: 12px; padding: 5px 0; border-top: 0.5px solid var(--color-border-muted); font-size: 12px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.leader-events__sep { display: none; }
+.leader-events__date { grid-column: 1; color: var(--color-text-secondary); }
+.leader-events__line { grid-column: 2; min-width: 0; overflow-wrap: anywhere; color: var(--color-text-primary); }
+.leader-events__move { grid-column: 3; text-align: right; white-space: nowrap; font-weight: 600; color: var(--color-text-primary); }
+.leader-events__move[data-tone="up"] { color: var(--color-data-up); }
+.leader-events__move[data-tone="down"] { color: var(--color-data-down); }
+.leader-events__count { grid-column: 4; text-align: right; white-space: nowrap; color: var(--color-text-secondary); }
+/* "외 n건" (perCompany rows) is a fifth column on the row, not a grid item wrapped onto a line of its own. */
+.leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) auto 5.2em auto; }
+.leader-events__more { grid-column: 5; white-space: nowrap; color: var(--color-text-secondary); text-decoration: none; }
+@media (hover: hover) { .leader-events__more:hover { color: var(--color-text-primary); text-decoration: underline; } }
+@media (max-width: 600px) {
+  .leader-events__row, .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr); row-gap: 1px; }
+  .leader-events__move { grid-column: 2; grid-row: 2; justify-self: start; text-align: left; }
+  .leader-events__count { grid-column: 2; grid-row: 2; justify-self: end; }
+  .leader-events__more { grid-column: 2; grid-row: 2; justify-self: center; }
+}
 
 /* v59.70: 데이터 출처와 읽는 범위 — one row per lens (question · basis · reading · limit · evidence screen). */
 .page-sources .page-lenses { list-style: none; margin: 8px 0 12px; padding: 0 var(--sx-card-pad-x, 22px); display: grid; gap: 10px; }
@@ -586,3 +636,8 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 #page-signal .leaders-line > .leaders-line__summary { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 32px; }
 #page-signal .market-lean__head { margin: 0; cursor: default; }
 #page-signal .market-lean > .ind-fold { margin-top: 4px; }
+
+/* 시장 상태 › 지금: a factor cell whose state changed in five sessions carries a small chip (market-regime.js markChanges). */
+.mk-change-chip { margin-left: 6px; padding: 0 5px; border-radius: var(--radius-inner); font-size: 12px; font-weight: 500; line-height: 1.6; white-space: nowrap; color: var(--color-text-secondary); background: rgba(var(--ink-rgb), 0.05); }
+.mk-change-chip.is-up { color: var(--color-text-success, var(--color-text-secondary)); }
+.mk-change-chip.is-down { color: var(--color-text-warning); }

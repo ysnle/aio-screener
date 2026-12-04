@@ -24,9 +24,12 @@ export function evidenceTable(doc, groups, { nameOf, quadrant = false, ariaLabel
   const heads = [quadrant ? '섹터' : '테마', ...(quadrant ? ['회전(약 50일)'] : []), '1개월 지수 대비', ...SECTOR_SMA_FIELDS.map(([, label]) => `${label} 위`), '52주 저점·고점 근처', '4주 추정 상향·하향 종목', '가격×추정'];
   const rows = [...groups].sort((a, b) => (b.rel1m ?? -Infinity) - (a.rel1m ?? -Infinity));
   const max = signedScale(rows.flatMap((row) => [row.extremes.share, row.extremes.lowShare]), 10);
-  const table = el(doc, 'table', null, 'thp-member-table');
+  const table = el(doc, 'table', null, 'thp-member-table thp-evidence-table');
   const hr = el(doc, 'tr');
-  for (const label of heads) hr.append(el(doc, 'th', label));
+  // data-phone: the columns a phone keeps (name, rotation, the 1-month gap, the price × estimates cell); the breadth and
+  // estimate counts stay on wider screens, so the table fits without a sideways scroll.
+  const PHONE = new Set([heads[0], '회전(약 50일)', '1개월 지수 대비', '가격×추정']);
+  for (const label of heads) { const th = el(doc, 'th', label); if (PHONE.has(label)) th.dataset.phone = ''; hr.append(th); }
   const body = el(doc, 'tbody');
   const shareCell = (part) => { const td = el(doc, 'td', part.share == null ? '—' : `${part.share}% ${part.hit}/${part.measured}`, 'is-num'); td.title = `측정 ${part.measured}종목`; return td; };
   for (const row of rows) {
@@ -45,7 +48,7 @@ export function evidenceTable(doc, groups, { nameOf, quadrant = false, ariaLabel
     const rev = el(doc, 'td', count ? `${GROUP_REVISION_WORDS[count.dir]} ${count.up}·${count.down}/${count.measured}` : '—', `is-num${toneOf(count?.dir)}`);
     if (count) rev.title = `상향 ${count.up}종목, 하향 ${count.down}종목, 방향 없음 ${count.flat}종목 / 측정 ${count.measured}종목`;
     cells.push(rel, ...SECTOR_SMA_FIELDS.map(([field]) => shareCell(row.sma[field])), extCell, rev, el(doc, 'td', row.cell ? PRICE_ESTIMATE_WORDS[row.cell] : '—', 'thp-member-flag'));
-    cells.forEach((td, index) => { td.dataset.label = heads[index]; });
+    cells.forEach((td, index) => { td.dataset.label = heads[index]; if (PHONE.has(heads[index])) td.dataset.phone = ''; });
     tr.append(...cells);
     body.append(tr);
   }

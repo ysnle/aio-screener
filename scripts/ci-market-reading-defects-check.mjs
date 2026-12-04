@@ -17,7 +17,6 @@ import { chapterToday } from '../src/domain/macro/macro-chapters.js';
 import * as marketCharts from '../src/domain/technical/market-charts.js';
 import { describeOtherFx, renderRatesFxBoard } from '../src/ui/components/macro-board.js';
 import { createFakeDocument } from './lib/fake-dom.mjs';
-import { writeSectorHero } from '../src/ui/pages/themes/sectors.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,7 +82,7 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   const korea = reading(at1123, 'korea-won');
   const text = korea?.text || '';
   check('v60.50 B7: the 11/23 KOSPI day is not paired with the won\'s 11/20 close', !/코스피 하루 -3\.3%, 원\/달러/.test(text), text);
-  check('v60.50 B7: the pair is 11/20 against 11/20 and the 11/23 KOSPI move stands alone', /^11\/20 코스피 하루 -5\.2%, 원\/달러 \+0\.9%/.test(text) && /11\/23 코스피는 하루 -3\.3%/.test(text) && korea?.asOf === '2026-11-20', `${korea?.asOf} ${text}`);
+  check('v60.50 B7: the pair is 11/20 against 11/20 and the 11/23 KOSPI move stands alone', /^11\/20 코스피 하루 -5\.2%, 원\/달러 \+0\.9%/.test(text) && /11\/23 코스피는 하루 -3\.3%/.test(text) && korea?.pairAsOf === '2026-11-20' && korea?.asOf === '2026-11-23', `${korea?.pairAsOf}/${korea?.asOf} ${text}`); // v60.85: the heading dates the newest value (12/3 replay: '12/2 기준' over a 12/3 close)
 }
 
 // B9 — the Zweig figure is a 10-day exponential average and says so.
@@ -110,7 +109,7 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   const text = reading(at1120, 'volatility-sentiment')?.text || '';
   check('v60.50 B13: the stress-and-fear pair makes no uncounted frequency claim', !/자주/.test(text), text);
   // Exact again on the frozen rows (11/20 HY 3.76, five sessions after 3.23 on 11/13).
-  check('v60.50 B13: on 11/20 the credit condition reads as met (HY 5거래일 +53bp, 부담)', /하이일드 스프레드 부담\(5거래일 \+53bp, 20거래일 \+38bp\)/.test(text), text);
+  check('v60.50 B13: on 11/20 the credit condition reads as met (HY 5거래일 +53bp, 부담)', /하이일드 스프레드 부담\(5거래일\(11\/13 → 11\/20\) \+53bp, 20거래일\(10\/23 → 11\/20\) \+38bp\)/.test(text), text); // v60.85: each window names its dates
 }
 
 // B15 — the transition's confirmation says which weakness conditions are met and which remain.
@@ -167,7 +166,8 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   renderRatesFxBoard({ documentRef: doc, root: { _aioHistory: at1120 } });
   const assets = doc.getElementById('rates-assets').textContent;
   check('v60.50 B18: 자산군 (11/20) reads the same word and band as 시장 상태',
-    assets.includes('S&P 500과 미 장기채의 최근 60거래일 상관은 -0.06 — 뚜렷한 관계 없음(±0.26 안은 표본 오차).'), assets.slice(0, 200));
+    // v60.85 rebuild: the chart title carries the word; its ±band is the method fold's (one sentence, same correlationFlatBand).
+    assets.includes(`상관 -0.06, ${depth.stockBondCorrelationWord?.(-0.06, 60).split('(')[0].trim()}`), assets.slice(0, 200));
 }
 
 // A4 — a currency without a live quote shows its own last close, dated.
@@ -176,20 +176,6 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   const cell = (symbol) => fx.closes?.[symbol];
   check('v60.50 A4: with EUR/USD live, GBP/USD, USD/CNY and AUD/USD fall back to their 11/20 closes',
     cell('GBPUSD=X')?.value === 1.3082 && cell('GBPUSD=X')?.date === '2026-11-20' && cell('AUDUSD=X')?.value === 0.6619 && cell('CNY=X')?.date === '2026-11-20' && !cell('EURUSD=X'), JSON.stringify(fx.closes));
-}
-
-// Themes summary — the head is the evidence table's cells (where price and estimates agree, where they split), not a
-// price-only sentence; with no cell the ~50-session rotation reading stays the head.
-{
-  const hero = (cells) => {
-    const nodes = { 'rrg-rotation-read': { dataset: {}, textContent: 'rotation' }, 'rrg-rotation-detail': { hidden: false, textContent: 'rotation' } };
-    writeSectorHero({ getElementById: (id) => nodes[id] || null }, {}, { session: '2026-11-27', sectors: cells.map((cell, i) => ({ label: `S${i}`, cell })) });
-    return nodes['rrg-rotation-read'];
-  };
-  const split = hero(['both', 'price', null]);
-  check('v60.71 themes: the head names the same-side and split sectors by their state words', /같은 쪽 — 가격·추정 함께 강함 S0/.test(split.textContent) && /엇갈림 — 가격만 강함 S1/.test(split.textContent) && !/강한 섹터는/.test(split.textContent), split.textContent);
-  const none = hero([null, null]);
-  check('v60.71 themes: no cell leaves the rotation reading as the head', none.textContent === 'rotation' && !none.dataset.sectorMoves, none.textContent);
 }
 
 // v60.52 rebound terms — on 11/23 the story (나스닥 100, +5% off the low) and the follow-through count (나스닥 종합)

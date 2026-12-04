@@ -25,6 +25,11 @@ export function describeParsed(parsed) {
   return { conditions, labels: conditions.map(conditionLabel).filter(Boolean), unsupported, why };
 }
 
+/** Whether the card is drawn: always when a condition was read, otherwise only when the question asked for a screen. */
+export function showsCard(parsed, question = '') {
+  return !!parsed?.labels?.length || SCREEN_REQUEST.test(String(question || ''));
+}
+
 const el = (doc, tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };
 
 /** Writes the conditions to the screener and opens it; resolves to the table's shown count (null when unknown). */
@@ -65,15 +70,21 @@ export async function attachScreenerConditions({ documentRef: doc = globalThis.d
   if (!doc || !parent) return null;
   const source = conditionSource({ question: query, answer: answer || parent.textContent || '' });
   if (!source) return null;
-  const card = el(doc, 'section', 'aio-answer-screen');
-  card.setAttribute('aria-label', '스크리너 조건');
-  card.dataset.from = source.from;
-  parent.insertBefore(card, before && before.parentNode === parent ? before : null);
   let parsed;
   try {
     const { parseConditionText } = await import('../../domain/screener/condition-text-parser.js');
     parsed = describeParsed(parseConditionText(source.text));
   } catch (_) {
+    parsed = null;
+  }
+  // A card that reads nothing is said only to a reader who asked for a screen; under a theme or stock answer whose text
+  // happened to carry a 스크리너 조건 line it is noise ("요즘 뜨는 테마 뭐야?" drew "읽은 것이 없습니다").
+  if (!showsCard(parsed, query)) return null;
+  const card = el(doc, 'section', 'aio-answer-screen');
+  card.setAttribute('aria-label', '스크리너 조건');
+  card.dataset.from = source.from;
+  parent.insertBefore(card, before && before.parentNode === parent ? before : null);
+  if (!parsed) {
     card.append(el(doc, 'p', 'aio-answer-screen-note is-error', '조건 해석을 불러오지 못했습니다. 스크리너의 조건 추가에서 골라 주세요.'));
     card.dataset.state = 'error';
     return card;

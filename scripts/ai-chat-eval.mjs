@@ -11,6 +11,9 @@
 //   node scripts/ai-chat-eval.mjs --dry [--base <url>]                                validate + resolve figures, no model call
 //   options: --ids a,b  --task 3|screen  --situation korea  --limit n  --gap <seconds between questions, default 5>
 //            --out <dir, default _artifacts/ai-chat-eval>  --headed
+//   node scripts/ai-chat-eval.mjs --shapes [--live <answers.json>]                  answer-shape eval, no model call
+//            (scripts/lib/ai-chat-shape-eval.mjs): routing of 49 questions to their shape, then the synthetic good/bad
+//            answers, or recorded answers ({answers:[{id,question,answer}]}, {id: answer} or a report.json above)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,20 +23,24 @@ import { REPORT_SCHEMA, SET_PATH, coverage, loadEvalData, resolveQuestions, scor
 import { latestCompletedUsSession } from '../src/domain/market/session/market-calendar.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node scripts/ai-chat-eval.mjs [--base <url> | --port <n>] [--dry] [--ids a,b] [--task 1-5|id] [--situation id] [--limit n] [--gap s] [--out dir] [--headed]';
+const USAGE = 'usage: node scripts/ai-chat-eval.mjs [--base <url> | --port <n>] [--dry] [--ids a,b] [--task 1-5|id] [--situation id] [--limit n] [--gap s] [--out dir] [--headed] | --shapes [--live answers.json]';
 const WORKER_LIMIT_PER_MIN = 20; // OPENAI_RATE_LIMIT in cloudflare-worker-proxy.js
 const REQUESTS_PER_QUESTION = 3;
 const POLL_MS = 250;
 
 let args;
 try {
-  args = parseCliArgs(process.argv.slice(2), { usage: USAGE, flags: ['--dry', '--headed'], options: ['--base', '--port', '--ids', '--task', '--situation', '--limit', '--gap', '--out'], positional: { max: 0 } });
+  args = parseCliArgs(process.argv.slice(2), { usage: USAGE, flags: ['--dry', '--headed', '--shapes'], options: ['--base', '--port', '--ids', '--task', '--situation', '--limit', '--gap', '--out', '--live'], positional: { max: 0 } });
 } catch (error) {
   if (error instanceof CliArgsError) { console.error(error.message); process.exit(2); }
   throw error;
 }
 if (args.help) { console.log(USAGE); process.exit(0); }
 const opt = args.options;
+if (args.flags.has('--shapes')) {
+  const { runShapeEval } = await import('./lib/ai-chat-shape-eval.mjs');
+  process.exit(await runShapeEval({ root, live: opt['--live'] ? resolve(root, opt['--live']) : null, readJson: (file) => JSON.parse(readFileSync(file, 'utf8')) }));
+}
 const dry = args.flags.has('--dry');
 const outDir = resolve(root, opt['--out'] || '_artifacts/ai-chat-eval');
 const gapMs = Math.max(0, Number(opt['--gap'] ?? 5)) * 1000;

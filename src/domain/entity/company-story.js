@@ -7,6 +7,8 @@ import { readNumber as finite } from '../shared/number.js';
 import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { debateContextLines } from './company-debate.js';
 import { datedStory } from '../fundamental/research-text.js';
+import { latestEarningsDay } from '../briefing/event-briefs.js';
+import { consensusReportDay } from '../fundamental/consensus-read.js';
 
 export const AI_LAYERS = Object.freeze([
   ['power-energy', '전력·에너지'], ['cooling-electrical', '냉각·전기 설비'], ['data-center-real-estate', '데이터센터 부동산'],
@@ -75,36 +77,62 @@ export function storyPeriodEnd(profile) {
 
 const DAY_MS = 86400000;
 /**
+ * The report rows storyFreshness reads, one list from every record that a company has reported: the earnings
+ * calendar's week rows (with results or a past date count), its `largeCapCoverage.recentlyReported` (SEC 8-K 2.02 days,
+ * weeks back), the day of the symbol's newest earnings brief (event-briefs.js latestEarningsDay) and the consensus row's
+ * last report day (`consensus`: its consensus-estimates.json row). The week rows
+ * alone missed BRK-B's 11/9 report after its 11/7 research day. `calendar`: earnings-calendar.json; `eventBriefs`:
+ * event-briefs.json. A recorded report is `{ symbol, date, reported: true }`.
+ */
+export function companyReports(symbol, { calendar = null, eventBriefs = null, consensus = null, nowMs = Date.now() } = {}) {
+  const sym = String(symbol || '').toUpperCase();
+  const recent = calendar?.largeCapCoverage?.recentlyReported;
+  // The newest earnings brief with no age window (a report stays reported), and the consensus row's last report
+  // day, which 재무 공시's schedule already counts as the last report (ZS 11/23 after its 10/30 research day).
+  const brief = eventBriefs ? latestEarningsDay(eventBriefs, sym, { nowMs }) : null;
+  // The row's day only when the calendar does not contradict it (consensus-read.js consensusReportDay: ZS's 11/23).
+  const row = consensusReportDay(consensus, { calendar, briefDay: brief, symbol: sym, nowMs });
+  const consensusDay = row && row.state !== 'contradicted' ? row.day : null;
+  return [
+    ...(Array.isArray(calendar?.earnings) ? calendar.earnings : []),
+    ...(Array.isArray(recent) ? recent : []).map((row) => ({ symbol: row?.symbol, date: row?.date, reported: true })),
+    ...(brief ? [{ symbol: sym, date: brief, reported: true }] : []),
+    ...(consensusDay ? [{ symbol: sym, date: consensusDay, reported: true }] : [])
+  ];
+}
+
+/**
+ * The day storyFreshness compares report rows with: the UTC date of `nowMs`. One rule for the 종목 screen (company-overview.js,
+ * the default) and the chat (stock-connections.js, stock-tools.js), so the two never call the same story stale and current.
+ */
+export function storyToday(nowMs = Date.now()) {
+  return new Date(Number.isFinite(nowMs) ? nowMs : Date.now()).toISOString().slice(0, 10);
+}
+/**
  * Whether the story still describes the latest report. A profile is researched on one date; once the company has
  * reported again after that date, the story is the older quarter's (cadence-relative freshness, AGENTS Freshness).
  * v59.45 (pipeline review P25-STORY-01): no report found is not proof of current — without a research date or with no
- * calendar rows at all (not loaded / failed) the state is 'unknown', so a consumer cannot read it as checked.
- * The earnings calendar holds the coming week only, so it cannot see a report one to three weeks after the research day.
- * Three records count, each a fact that
- * a report is out: a calendar row with actuals or a past date, an earnings brief read from the company's own filing
- * (event-briefs, about a quarter), and an SEC quarter that ends after the story's own period (`quarters`, the
+ * report rows at all (not loaded / failed) the state is 'unknown', so a consumer cannot read it as checked.
+ * Two records count, each a fact that a report is out: a row of `reports` (companyReports: a calendar row with actuals
+ * or a past date, or a recorded report), and an SEC quarter that ends after the story's own period (`quarters`, the
  * sec-fiscal-history string for this symbol) — the last one also catches a story whose numbers were already a fiscal
  * year old when it was written.
  * @returns {{ state: 'current'|'stale'|'unknown', researchedAt: string|null, newReport: string|null, newQuarterEnd: string|null }}
  */
-export function storyFreshness(profile, earnings = [], today = new Date().toISOString().slice(0, 10), { briefs = [], quarters = '' } = {}) {
+export function storyFreshness(profile, reports = [], today = storyToday(), { quarters = '' } = {}) {
   const researchedAt = isIsoDay(profile?.researchedAt || '') ? profile.researchedAt : null;
   const symbol = String(profile?.symbol || '').toUpperCase();
-  const calendar = Array.isArray(earnings) ? earnings : [];
-  const filed = (Array.isArray(briefs) ? briefs : []).filter((b) => b?.kind === 'earnings' && String(b?.symbol || '').toUpperCase() === symbol && hasLeadingIsoDay(b?.eventDate || ''));
+  const calendar = Array.isArray(reports) ? reports : [];
   const periodEnd = storyPeriodEnd(profile);
   // A quarter whose end is more than two weeks past the story's period (fiscal calendars end a few days apart).
   const newQuarterEnd = periodEnd ? String(quarters || '').split(';').map((part) => part.split(':')[0]).filter((end) => isIsoDay(end)
     && Date.parse(end) - Date.parse(periodEnd) > 15 * DAY_MS && end <= today).sort().at(-1) || null : null;
-  if (!researchedAt || (!calendar.length && !filed.length && !(periodEnd && String(quarters || '').trim()))) return { state: 'unknown', researchedAt, newReport: null, newQuarterEnd: null };
-  const dates = [
-    ...calendar.filter((row) => String(row?.symbol || '').toUpperCase() === symbol && hasLeadingIsoDay(row?.date || ''))
-      // Already reported: the calendar carries the actual figures, or the report day is over. A row dated today with no
-      // actuals has not been released yet (AMZN 2026-10-29 after the close).
-      .filter((row) => row.epsActual != null || row.revenueActual != null || String(row.date).slice(0, 10) < today)
-      .map((row) => String(row.date).slice(0, 10)),
-    ...filed.map((b) => String(b.eventDate).slice(0, 10))
-  ];
+  if (!researchedAt || (!calendar.length && !(periodEnd && String(quarters || '').trim()))) return { state: 'unknown', researchedAt, newReport: null, newQuarterEnd: null };
+  const dates = calendar.filter((row) => String(row?.symbol || '').toUpperCase() === symbol && hasLeadingIsoDay(row?.date || ''))
+    // Already reported: a recorded report, the calendar's actual figures, or a report day that is over. A row dated today
+    // with no actuals has not been released yet (AMZN 2026-10-29 after the close).
+    .filter((row) => row.reported === true || row.epsActual != null || row.revenueActual != null || String(row.date).slice(0, 10) < today)
+    .map((row) => String(row.date).slice(0, 10));
   const newer = dates
     // On or after the research day. The calendar gives the US report date and stories are researched in KST, so a
     // report dated on the research day (MSFT/GOOGL 2026-10-28, after the close) is not in it.
@@ -112,6 +140,31 @@ export function storyFreshness(profile, earnings = [], today = new Date().toISOS
     .sort()
     .at(-1) || null;
   return { state: newer || newQuarterEnd ? 'stale' : 'current', researchedAt, newReport: newer, newQuarterEnd };
+}
+
+// Reports come about a quarter apart, so a story's earnings item dated within half a quarter after a report made since
+// the research day is that report (RBRK's "2026-12 (회사 미공지) Q3 FY2027 실적" after its 11/30 release).
+const HALF_QUARTER_DAYS = 45;
+const EARNINGS_EVENT = /실적|earnings/i;
+/**
+ * The story's calendar items still ahead (trading.calendar shape { date, event }): a full day before `today` is past, a
+ * month-only date ('2026-11 하순') before today's month is past, and an earnings item within HALF_QUARTER_DAYS after
+ * `reportDay` (the newest report, storyFreshness newReport) is that report when it came after `researchedAt`. Undated items
+ * ('분기마다', '2026 H2') stay.
+ */
+export function upcomingStoryItems(items, { today, reportDay = null, researchedAt = null } = {}) {
+  const day = isIsoDay(String(today || '')) ? today : null;
+  const reported = isIsoDay(String(reportDay || '')) && isIsoDay(String(researchedAt || '')) && reportDay > researchedAt;
+  const covered = reported ? new Date(Date.parse(`${reportDay}T00:00:00Z`) + HALF_QUARTER_DAYS * DAY_MS).toISOString().slice(0, 10) : null;
+  return (Array.isArray(items) ? items : []).filter((item) => {
+    const text = String(item?.date || '').trim();
+    if (!String(item?.event || '').trim()) return false;
+    const full = hasLeadingIsoDay(text) ? text.slice(0, 10) : null;
+    const month = full ? full.slice(0, 7) : /^(\d{4}-\d{2})(?![\d-])/.exec(text)?.[1] || null;
+    if (day && (full ? full < day : month && month < day.slice(0, 7))) return false;
+    // A month-only date is read at month grain against the window's end.
+    return !(covered && month && EARNINGS_EVENT.test(item.event) && (full ? full <= covered : month <= covered.slice(0, 7)));
+  });
 }
 
 /** True when the file is a usable story for this symbol (shape checked by scripts/ci-company-profile-contract-check.mjs). */

@@ -4,7 +4,8 @@ name: Browser live-data watchdog
 # (ci.yml), so a data refresh can no longer turn a source push red. This workflow runs the same browser groups on the
 # live data the main branch holds now, twice a day: after the Korean close and after the US close. A failure turns the
 # run red and operations-alert.yml opens (or updates) its issue; nothing here blocks a release or a data refresh.
-# The clock-shift sweep (qa-pipeline.json group `daily`, ~3 min) runs once a day, on the 22:47 run, and on manual dispatch.
+# The clock-shift sweep (qa-pipeline.json group `daily`, ~5 min, eight shifted days up to +35) runs once a day, on the 22:47
+# run, and on manual dispatch; since 2026-12-03 every source push runs it too (ci.yml contract shard `daily`).
 on:
   schedule:
     - cron: '47 7 * * *'
@@ -98,7 +99,7 @@ jobs:
           TESTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if node scripts/ci-browser-data-pin-drift-check.mjs; then
+          if node scripts/browser-data-fixture.mjs check; then
             echo "The pinned browser data already matches the tested live data; nothing to re-pin."
             exit 0
           fi

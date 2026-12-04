@@ -8,7 +8,6 @@ import { withObjectParticle } from '../../domain/content/korean-particle.js';
 import { el } from './dom.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { shortDate } from '../../domain/content/date-labels.js';
-import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenarios.js';
 import { deriveQuotePresentation } from '../../domain/market/session/quote-presentation.js';
 import { formatScreenerPrice, screenerMarket } from '../../domain/instruments/listing-market.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
@@ -43,29 +42,7 @@ export function koreaQuoteChip({ live = null, closes = [] } = {}) {
   return { basis: 'live', reason: 'live', date: when.date, time: when.time, value: price, pct: shown, delayed: /DELAYED/i.test(String(live?.marketState || live?.session || '')) };
 }
 
-// The chip shows only a live KOSPI quote — the completed KRX close is the hero's Korea line, so a close chip was the
-// third 코스피 on the page.
-function renderKoreaQuote(doc, root) {
-  const chip = doc.getElementById('home-kospi-chip');
-  if (!chip) return null;
-  const model = koreaQuoteChip({ live: root?._liveData?.['^KS11'] || null, closes: buildKoreaIndexSeries(root?._aioHistory || [], 'kospi') });
-  chip.hidden = model?.basis !== 'live';
-  if (chip.hidden) return model;
-  const [, month, day] = model.date.split('-').map(Number);
-  const set = (id, text) => { const node = doc.getElementById(id); if (node) node.textContent = text; return node; };
-  set('home-kospi-label', `코스피 ${month}/${day} ${model.time}${model.delayed ? ' 지연' : ''}`);
-  set('home-kospi-value', model.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-  const change = set('home-kospi-chg', model.pct == null ? '' : signedText(model.pct, 2, '%'));
-  if (change) {
-    change.classList.remove('pos', 'neg', 'a11y-up', 'a11y-dn', 'a11y-hold');
-    const direction = directionOf(model.pct, 2);
-    if (model.pct != null) change.classList.add(...(direction === 'up' ? ['pos', 'a11y-up'] : direction === 'down' ? ['neg', 'a11y-dn'] : ['a11y-hold']));
-  }
-  chip.title = '코스피 실시간·지연 시세(한국 시간), 등락은 직전 한국 종가 대비, 위 한국 줄은 마감 종가 기준입니다';
-  chip.dataset.basis = model.basis;
-  chip.dataset.reason = model.reason;
-  return model;
-}
+// The KOSPI and KOSDAQ cells of 오늘's 한국장 block read koreaQuoteChip (home-face.js).
 
 function renderMyNames(doc, host, root, store, regime = null) {
   const state = store?.getState?.() || {};
@@ -75,14 +52,16 @@ function renderMyNames(doc, host, root, store, regime = null) {
   const rows = Array.isArray(storeRows) && storeRows.length ? storeRows : call(root, '_aioGetCanonicalScreenerRows', undefined, []);
   const breadthState = (regime || readMarketRegime(root))?.axes?.find((axis) => axis.id === 'breadth')?.state || null;
   const model = buildMyNames({ symbols, rows, live: root?._liveData || {}, holdings, breadthState });
-  const head = frameHead(doc, { title: '내 종목', titleClass: 'briefing-h2', asOf: model.names.length ? `${model.names.length}개` : '' });
+  // The block's own heading (index.html #home-mine-title) names it; this head carries the count.
+  const head = frameHead(doc, { title: '내 종목', hiddenTitle: true, titleClass: 'briefing-h2', asOf: model.names.length ? `${model.names.length}개` : '' });
   head.classList.add('daily-card-head');
   markFrame(host, 'home.my-names');
   host.replaceChildren(head);
   host.dataset.empty = model.names.length ? 'false' : 'true';
   if (!model.names.length) {
-    // An empty list is one action, not a sentence about two screens.
-    const add = el(doc, 'button', '관심·보유 종목 추가 → 포트폴리오', 'flow-next-link daily-card-more');
+    // An empty list: one sentence and one clear action.
+    host.append(el(doc, 'p', '등록한 관심·보유 종목이 없습니다.', 'daily-headline daily-empty-line'));
+    const add = el(doc, 'button', '종목 추가하기', 'aio-btn daily-add-button');
     add.type = 'button';
     add.dataset.action = 'showPage';
     add.dataset.arg = 'portfolio';
@@ -179,16 +158,12 @@ export function renderDailyLoop({ documentRef: doc, root, store, regime = null }
   const host = doc?.getElementById('home-daily-loop');
   if (!host) return null;
   const current = regime || readMarketRegime(root);
-  renderKoreaQuote(doc, root);
   // v59.68 (owner 2026-11-03, 홈 = prices, stocks, news): the flip conditions and next events (시장 상태, 브리핑 own them),
-  // the AI supply chain (테마와 섹터) and the link row left 오늘.
+  // the AI supply chain (테마와 섹터) and the link row left 오늘. v60.85: 오늘의 핵심 (home-day.js) merged into the 왜 block.
   const namesHost = doc.getElementById('home-my-names');
   const names = namesHost ? renderMyNames(doc, namesHost, root, store, current) : null;
   const newsHost = doc.getElementById('home-my-news');
-  const myNews = newsHost ? renderMyNews(doc, newsHost, root, store, names?.names || []) : [];
-  // v59.67 (phase 5): 오늘의 핵심 — the day's top stories, movers and headlines (a lazy chunk; market-day.json loads on first use).
-  // Its headline pick leaves out the stories 내 종목 뉴스 already lists, so one page never names the same article twice.
-  import('./home-day.js').then(({ renderHomeDay }) => renderHomeDay({ documentRef: doc, root, store, shownElsewhere: myNews })).catch(() => {});
+  if (newsHost) renderMyNews(doc, newsHost, root, store, names?.names || []);
   host.dataset.aioDailyLoopRenderer = 'native';
   return { names };
 }

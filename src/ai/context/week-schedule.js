@@ -5,8 +5,11 @@
 // and joins a row the week list and the briefing schedule both carry into one line.
 import { buildMarketStory } from '../../domain/market/story/market-story.js';
 import { buildBriefingSchedule } from '../../domain/briefing/schedule.js';
-import { leaderAheadItems, nextEarnings, whenText } from '../../domain/briefing/leader-earnings.js';
+import { leaderAheadItems } from '../../domain/briefing/leader-earnings.js';
+import { nextEarningsFor, whenText } from '../../domain/fundamental/earnings-schedule.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
 import { SCHEDULED_EVENTS, activeScheduledEvents, eventCaution } from '../../domain/briefing/scheduled-events.js';
+import { outcomeLine } from '../../domain/briefing/watched-outcome.js';
 import { MARKET_MOVERS } from '../../domain/briefing/market-movers.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { isIsoDay, stampDay } from '../../domain/shared/session-date.js';
@@ -52,7 +55,7 @@ function sameScheduleRow(item, schedule, registered) {
 export function weekSchedule(root, { nowMs = Date.now() } = {}) {
   const interpretation = marketInterpretation(root, { nowMs });
   const calendar = root?.[EARNINGS_CALENDAR.key] || null;
-  const story = buildMarketStory({ ...marketStoryInput(root, interpretation, { briefs: root?.[EVENT_BRIEFS.key] || null, calendar, day: root?.[MARKET_DAY.key] || null }), nowMs });
+  const story = buildMarketStory({ ...marketStoryInput(root, interpretation, { briefs: root?.[EVENT_BRIEFS.key] || null, calendar, day: root?.[MARKET_DAY.key] || null, nowMs }), nowMs });
   const schedule = buildBriefingSchedule(briefingScheduleInput(root, { nowMs, earnings: calendarSnapshot(root) }));
   const leaders = leaderAheadItems(calendar, { nowMs });
   const used = new Set();
@@ -64,7 +67,7 @@ export function weekSchedule(root, { nowMs = Date.now() } = {}) {
     const same = sameScheduleRow({ ...item, symbols }, schedule, registered);
     if (same) used.add(same.id);
     rows.push({ source: 'week', kind: item.kind, date: item.date, usWhen: item.when, kstWhen: same?.when || null, title: item.title, why: item.why, symbols,
-      caution: item.caution || same?.caution || null, checks: same?.checks || null, last: same?.last || null });
+      caution: item.caution || same?.caution || null, checks: same?.checks || null, last: same?.last || null, result: outcomeLine(item) || null });
   }
   const named = new Set(rows.flatMap((row) => row.symbols));
   for (const item of leaders) {
@@ -90,8 +93,10 @@ const briefOf = (briefs, sym, date) => (Array.isArray(briefs?.briefs) ? briefs.b
 // The owners' own day labels: a release the crossroads already dates in Korean time stands alone, and a day-only Korean
 // label ("미국 시간, 시각 미정") adds nothing beside the US day.
 const KST_LABEL = /(?<![A-Za-z])KST(?![A-Za-z])|(?<![가-힣])한국 /;
+// The week list's events and releases carry the one event dating (schedule.js eventWhen), which already names its zone.
+const ZONED = /미국 시간/;
 function whenOf(row) {
-  if (row.usWhen && KST_LABEL.test(row.usWhen)) return row.usWhen;
+  if (row.usWhen && (KST_LABEL.test(row.usWhen) || ZONED.test(row.usWhen))) return row.usWhen;
   return [row.usWhen ? `미국 ${row.usWhen}` : null, row.kstWhen && (!row.usWhen || KST_LABEL.test(row.kstWhen)) ? row.kstWhen : null].filter(Boolean).join(' · ');
 }
 
@@ -99,7 +104,8 @@ function rowLine(row, briefs) {
   const when = whenOf(row);
   const tags = row.symbols?.length ? ` [${row.symbols.join(', ')}]` : '';
   const brief = row.symbols?.map((sym) => briefOf(briefs, sym, row.date)).find(Boolean);
-  return `- ${when} | ${row.title}${tags} — ${row.why}${row.last ? ` (${row.last})` : ''}${row.caution ? ` ${row.caution}` : ''}${row.checks?.length ? ` 확인: ${row.checks.join(', ')}` : ''}${brief ? ` 실적 브리프: ${brief.headline}` : ''}`;
+  // A passed watched item says its result (or that it awaits one) before the question it carried.
+  return `- ${when} | ${row.title}${tags}${row.result ? ` — ${row.result}.` : ''} — ${row.why}${row.last ? ` (${row.last})` : ''}${row.caution ? ` ${row.caution}` : ''}${row.checks?.length ? ` 확인: ${row.checks.join(', ')}` : ''}${brief ? ` 실적 브리프: ${brief.headline}` : ''}`;
 }
 
 /** The week as tool text: the week list with its frame, the leaders' reports, then the rest of the briefing schedule. */
@@ -119,12 +125,9 @@ export function weekScheduleText(week, { briefs = null } = {}) {
   return lines.join('\n');
 }
 
-// A US report session in Korean time, so an answer says when a Korean reader sees it rather than picking a zone itself.
-const KST_SESSION = Object.freeze({ bmo: '한국 시간 같은 날 밤', amc: '한국 시간 다음 날 아침', dmh: '한국 시간 그날 밤~다음 날 새벽' });
-
 /**
  * Each named company's own dated events within SYMBOL_EVENT_DAYS: registered hearings that name it, its next report in the
- * earnings calendar (leader-earnings.js nextEarnings, the stock page's finder), and the brief of a report it made in the
+ * earnings calendar (earnings-schedule.js nextEarningsFor, the stock page's finder), and the brief of a report it made in the
  * last SYMBOL_EVENT_DAYS. One line per company that has any; [] otherwise.
  */
 export function symbolEventLines(root, symbols, { nowMs = Date.now(), days = SYMBOL_EVENT_DAYS } = {}) {
@@ -136,8 +139,8 @@ export function symbolEventLines(root, symbols, { nowMs = Date.now(), days = SYM
   const out = [];
   for (const sym of [...new Set((Array.isArray(symbols) ? symbols : []).map((item) => String(item || '').toUpperCase()).filter(Boolean))]) {
     const parts = events.filter((event) => (event.subjects || []).includes(sym)).map((event) => `${event.label} — ${event.why}. ${eventCaution(event)}`.trim());
-    const next = calendar ? nextEarnings(calendar, sym, { nowMs }) : null;
-    if (next) parts.push(`다음 실적 발표 미국 ${whenText(next)}${KST_SESSION[next.hour] ? `(${KST_SESSION[next.hour]})` : ''}${Date.parse(`${next.date}T23:59:00Z`) > horizon ? `(${days}일 이후)` : ''}`);
+    const next = nextEarningsFor(calendar, sym, { nowMs, reportDay: latestReportDay(briefs, sym, { nowMs }) });
+    if (next) parts.push(`다음 실적 발표 ${whenText(next)}${Date.parse(`${next.date}T23:59:00Z`) > horizon ? `(${days}일 이후)` : ''}`);
     const recent = (Array.isArray(briefs?.briefs) ? briefs.briefs : []).filter((brief) => brief?.symbol === sym && brief.headline && stampDay(brief.eventDate) && brief.eventDate >= since)
       .sort((a, b) => b.eventDate.localeCompare(a.eventDate))[0];
     if (recent) parts.push(`최근 실적 브리프(${shortDate(recent.eventDate)} 발표): ${recent.headline}`);

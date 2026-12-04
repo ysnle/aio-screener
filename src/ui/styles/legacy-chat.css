@@ -40,4 +40,11 @@ details.lch-disc { margin: 5px 0; padding: 5px 7px; background: var(--gold-3); c
 #ai-panel-msgs .lch-note-warn { color: var(--color-text-warning); margin-bottom: 0; }
 #ai-panel-msgs .lch-model-badge { font-size: 12px; color: var(--color-text-secondary); font-family: var(--font-mono); text-align: right; margin: 2px 0 0; opacity: 0.6; }
 #ai-panel-msgs .lch-model-badge.is-primary { color: var(--color-text-primary); }
+/* The app-drawn parts around an answer (src/ui/chat/answer-chrome.js): what the app read, and the screens that show it. */
+#ai-panel-msgs .ai-answer-read { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 6px; }
+#ai-panel-msgs .ai-answer-read__label { color: var(--color-text-primary); margin-right: 4px; }
+#ai-panel-msgs .ai-answer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 12px; }
+#ai-panel-msgs .ai-answer-links__head { color: var(--color-text-secondary); }
+#ai-panel-msgs .ai-answer-link { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px solid var(--color-border-secondary, rgba(var(--ink-rgb), 0.2)); border-radius: var(--radius-inner); color: var(--color-text-primary); text-decoration: none; }
+#ai-panel-msgs .ai-answer-link:hover, #ai-panel-msgs .ai-answer-link:focus-visible { background: var(--surface-1); }
 #ai-panel-msgs .lch-src-badge { font-size: 12px; color: var(--color-text-secondary); display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0; padding: 3px 6px; background: var(--surface-1); border-radius: var(--radius-inner); }

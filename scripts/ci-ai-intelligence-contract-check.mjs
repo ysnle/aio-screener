@@ -1627,14 +1627,15 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   // `kr-macro` survives only as the question-selected Korean domain block (market-content.js) — not a context.
   const chatSource = read('src/ui/chat/panel.js') + '\n' + read('src/ai/response/request-pipeline.js');
   const block = (start) => { const at = chatSource.indexOf(start); return at < 0 ? '' : chatSource.slice(at, chatSource.indexOf('};', at)); };
+  const { SCREEN_QUESTIONS } = await import('../src/domain/ai/screen-questions.js');
   const contexts = block('const CHAT_CONTEXTS = {'), panelMap = block('var _aiCtxMap = {'), chips = block('var _aiDefaultChips = {');
   const live = [['CHAT_CONTEXTS', contexts], ['_aiCtxMap', panelMap], ['_aiDefaultChips', chips]].filter(([, text]) => /['"]kr-(?:macro|themes)['"]\s*:/.test(text)).map(([name]) => name);
-  check(`v57.54 retired kr-macro/kr-themes chat contexts have no context, panel key or chip set (${live.join(', ') || 'none'})`, live.length === 0 && contexts.length > 0 && panelMap.length > 0 && chips.length > 0);
+  check(`v57.54 retired kr-macro/kr-themes chat contexts have no context, panel key or chip set (${live.join(', ') || 'none'})`, live.length === 0 && contexts.length > 0 && panelMap.length > 0 && chips.length > 0 && !Object.keys(SCREEN_QUESTIONS).some((route) => /^kr-/.test(route)));
   const tiers = read('js/aio-ui.js'), audit = read('js/aio-core.js'), taxonomy = read('src/ai/intent/taxonomy.js');
   check('v57.54 retired kr-macro/kr-themes have no model tier, answer-quality audit slot or intent route', !/ctxId === 'kr-(?:macro|themes)'/.test(tiers)
     && !/var ctxIds = \[[^\]]*kr-(?:macro|themes)/.test(audit) && !/kr-(?:macro|themes)/.test(taxonomy));
-  check('v57.54 the 거시/테마 screens keep their own AI contexts and chips (where the KR sections live)', /'macro':'macro'/.test(panelMap) && /'themes':'themes'/.test(panelMap)
-    && /\n  macro: \{ title: '/.test(contexts) && /\n  themes: \{ title: '/.test(contexts) && /'macro':\[/.test(chips) && /'themes':\[/.test(chips));
+  check('v60.85 the 거시/테마 screens keep their own AI contexts and screen questions (where the KR sections live)', /'macro':'macro'/.test(panelMap) && /'themes':'themes'/.test(panelMap)
+    && /\n  macro: \{ title: '/.test(contexts) && /\n  themes: \{ title: '/.test(contexts) && SCREEN_QUESTIONS.macro?.length === 3 && SCREEN_QUESTIONS.themes?.length === 3);
   check('v57.54 a Korean policy question still selects the Korean macro domain block (P1740)', /contexts\.add\('kr-macro'\)/.test(read('src/ai/context/market-content.js')) && /ctxId === 'macro' \|\| ctxId === 'kr-macro'/.test(chatSource));
 }
 
@@ -1985,10 +1986,22 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     check(`v60.79 macro week lists the leader's report with 오늘's why and symbol, and the release at the schedule's Korean time with its why (${week.text})`,
       week.ok === true && !!leader && !!cpi && lineOf(week.text, '[AVGO]').includes(leader.why) && lineOf(week.text, '[AVGO]').includes(leader.when)
         && lineOf(week.text, cpi.label).includes(cpi.when) && lineOf(week.text, cpi.label).includes(cpi.why) && week.entities.includes('AVGO'));
-    const empty = await registry.runTool('macro', '{"topic":"week"}', { root: fixtureRoot({ [EARNINGS_CALENDAR.key]: { earnings: [] }, AIO_MACRO_CALENDAR: { releases: {} } }), now: nowMs + 400 * DAY });
-    check(`v60.79 macro week with no schedule row fails plainly instead of guessing a date (${empty.text})`, empty.ok === false && /일정을 추정하지 않는다/.test(empty.text));
-    const sessions = [];
-    for (let ms = nowMs - DAY; sessions.length < 12; ms -= DAY) if (![0, 6].includes(new Date(ms).getUTCDay())) sessions.unshift(new Date(ms).toISOString().slice(0, 10));
+    // v60.85 (clock-shift): an empty week needs a day whose next seven days hold no row at all. Rule-dated rows recur every
+    // month (KRX option expiry on the second Thursday, US expiry on the third Friday, registered holidays), so a fixed
+    // distance from the wall clock (+400 days) held on 2026-12-01 and failed from 2026-12-06 on, when the window reached
+    // the 2028-01-13 KRX expiry. The clock is the first day from +400 days that the owner (weekSchedule, same empty root)
+    // finds empty, so the verdict does not move with the clock.
+    const { weekSchedule } = await import('../src/ai/context/week-schedule.js');
+    const emptyRoot = () => fixtureRoot({ [EARNINGS_CALENDAR.key]: { earnings: [] }, AIO_MACRO_CALENDAR: { releases: {} } });
+    let emptyAt = nowMs + 400 * DAY;
+    while (emptyAt < nowMs + 460 * DAY && weekSchedule(emptyRoot(), { nowMs: emptyAt }).available) emptyAt += DAY;
+    const empty = await registry.runTool('macro', '{"topic":"week"}', { root: emptyRoot(), now: emptyAt });
+    check(`v60.79 macro week with no schedule row fails plainly instead of guessing a date (at ${new Date(emptyAt).toISOString()}: ${empty.text})`, empty.ok === false && /일정을 추정하지 않는다/.test(empty.text));
+    // v60.85 (clock-shift): the rows sit on Nasdaq sessions, not on UTC weekdays — a weekday row on an NYSE holiday
+    // (12/25, 1/1) is dropped by the reader and shifted the rally day count, so the check failed in the two weeks after each.
+    const { previousHistorySession } = await import('../src/domain/market/session/history-session.js');
+    const sessions = [previousHistorySession(new Date(nowMs).toISOString().slice(0, 10), 'nasdaq')];
+    while (sessions.length < 12) sessions.unshift(previousHistorySession(sessions[0], 'nasdaq'));
     const history = sessions.map((date, i) => ({ date, spx: 6000 + i, nasdaq: 20000 + i * 10, rallyPhase: i < 6 ? 0 : 1, rallyDay: i < 6 ? null : i - 6, followThroughDay: 0 }));
     const rally = await registry.runTool('scenario_record', '{"id":"rebound"}', { root: fixtureRoot({ _aioHistory: history }), now: nowMs });
     const read = rallyAttemptRead(history, { through: sessions.at(-1) });

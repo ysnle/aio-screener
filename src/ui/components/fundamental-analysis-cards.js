@@ -8,12 +8,15 @@ import { el } from './dom.js';
 import { fiscalBarGeometry, debtBasisFor, debtCurrentFor } from './fiscal-read.js';
 import { debtLabel } from '../../domain/fundamental/sec-earnings.js';
 import { peMultipleText } from '../../domain/fundamental/consensus-read.js';
+import { psMultipleText } from '../../domain/fundamental/price-to-sales.js';
 import { kindFold } from './indicator-face.js';
 import { signedText, median as medianOf } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { peerBasisText } from '../../domain/fundamental/stock-lens.js';
 import { stockLensContext, lensCard, peerStandingCard, situationCard } from './stock-lens-cards.js';
+import { reportDayFor } from '../../domain/entity/stock-report-tie.js';
+import { EVENT_BRIEFS } from '../../data/artifact-registry.js';
 
 export const COLLECTION_PENDING_LABEL = '수집 대기, 다음 SEC 갱신 후 표시';
 const pct = (value, digits = 1) => `${(value * 100).toFixed(digits)}%`;
@@ -237,9 +240,13 @@ const usd2 = (value) => `${value < 0 ? '-' : ''}$${Math.abs(value).toFixed(2)}`;
 // One line under the annual headline: the last four filed quarters against the same four a year earlier (null = omit).
 export function trailingYearLine(read) {
   if (!read) return null;
-  const yoy = [read.revenueYoy != null ? `매출 ${signedText(read.revenueYoy, 1, '%')}` : null, read.netIncomeYoy != null ? `순이익 ${signedText(read.netIncomeYoy, 1, '%')}` : null].filter(Boolean);
-  return `최근 4개 분기(${quarterLabel(read.through)} 분기까지) 매출 ${formatUsdShort(read.revenue)}, 순이익 ${formatUsdShort(read.netIncome)}, 순이익률 ${read.margin == null ? '—' : `${read.margin.toFixed(1)}%`}`
-    + `${yoy.length ? ` — 전년 같은 4개 분기 대비 ${yoy.join(', ')}${read.priorMargin != null && read.margin != null ? `, 순이익률 ${read.priorMargin.toFixed(1)}%에서 ${read.margin.toFixed(1)}%` : ''}` : ''}.${read.hasDerived ? ' (4분기 하나는 연간에서 1~3분기를 뺀 값)' : ''}`;
+  // Three short sentences of at most three numbers each: revenue, net income, then the margin; the change is against the
+  // same four quarters a year earlier.
+  const yoy = (value) => (value != null ? `(1년 전 대비 ${signedText(value, 1, '%')})` : '');
+  return [`최근 4개 분기(${quarterLabel(read.through)} 분기까지) 매출 ${formatUsdShort(read.revenue)}${yoy(read.revenueYoy)}.`,
+    `순이익 ${formatUsdShort(read.netIncome)}${yoy(read.netIncomeYoy)}.`,
+    read.margin == null ? null : read.priorMargin != null ? `순이익률 ${read.priorMargin.toFixed(1)}%에서 ${read.margin.toFixed(1)}%.` : `순이익률 ${read.margin.toFixed(1)}%.`,
+    read.hasDerived ? '(4분기 하나는 연간에서 1~3분기를 뺀 값)' : null].filter(Boolean).join(' ');
 }
 
 // Reported adjusted EPS against the consensus before each report: paired bars on one zero line, the surprise under each.
@@ -250,7 +257,8 @@ export function surpriseCard(doc, read) {
   card.setAttribute('aria-label', '실적 발표, 예상 대비 실제 EPS');
   card.append(cardHead(doc, '예상 대비 실제 EPS', `최근 ${read.rows.length}개 분기, 조정 EPS`));
   const n = read.rows.length;
-  const lede = `최근 ${n}개 분기 중 ${read.beats}번 예상보다 높았고 ${read.misses}번 낮았습니다${read.average != null ? `, 차이 평균 ${signedText(read.average, 1, '%')}` : ''}. 직전 분기(${read.latest.quarter}) 실제 ${usd2(read.latest.actual)}, 예상 ${usd2(read.latest.estimate)}.`;
+  // The bars below carry each quarter's two EPS; the lede counts the beats and names the last quarter's gap.
+  const lede = `최근 ${n}개 분기 중 ${read.beats}번 예상을 넘었습니다${read.average != null ? `, 차이 평균 ${signedText(read.average, 1, '%')}` : ''}. 직전 분기 실제 ${usd2(read.latest.actual)}, 예상 ${usd2(read.latest.estimate)}.`;
   card.append(el(doc, 'p', lede, 'v2-analysis-lede'));
   const scale = fiscalBarGeometry(read.rows.flatMap((row) => [row.estimate, row.actual]));
   const box = el(doc, 'div', null, 'fiscal-bars');
@@ -356,11 +364,13 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
   const own = read.rows[0];
   const peers = read.rows.slice(1);
   const median = (field) => medianOf(peers.map((row) => row[field]).filter((v) => v != null));
-  const parts = [['growth', '매출 성장'], ['margin', '순이익률'], ['roe', 'ROE']].map(([field, label]) => {
+  // The lede says which way the company sits against the theme median on each measure; the numbers are the table's.
+  const sides = [['growth', '매출 성장'], ['margin', '순이익률'], ['roe', 'ROE'], ['ps', 'PSR']].map(([field, label]) => {
     const mid = median(field);
-    return own[field] != null && mid != null ? `${label} ${own[field].toFixed(1)}%(같은 테마 중앙값 ${mid.toFixed(1)}%)` : null;
+    return own[field] != null && mid != null && own[field] !== mid ? [label, own[field] > mid] : null;
   }).filter(Boolean);
-  if (parts.length) card.append(el(doc, 'p', `${own.name} ${parts.join(', ')}.`, 'v2-analysis-lede'));
+  const above = sides.filter(([, high]) => high).map(([label]) => label), below = sides.filter(([, high]) => !high).map(([label]) => label);
+  if (sides.length) card.append(el(doc, 'p', `${own.name}, 같은 테마 중앙값보다 ${[above.length ? `높은 것 ${above.join('·')}` : null, below.length ? `낮은 것 ${below.join('·')}` : null].filter(Boolean).join(', ')}.`, 'v2-analysis-lede'));
   const region = el(doc, 'div', null, 'fiscal-table-scroll');
   region.tabIndex = 0;
   region.setAttribute('role', 'region');
@@ -370,7 +380,7 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
   // them, ROE on each fiscal year; the period column names each company's own basis.
   table.append(el(doc, 'caption', `${peerBasisText(read.basis)} 자료 없음은 0이 아닙니다`));
   const head = el(doc, 'thead'); const headRow = el(doc, 'tr');
-  for (const label of ['기업', '기준', '매출 성장', '순이익률', 'ROE', 'PER']) { const th = el(doc, 'th', label); th.scope = 'col'; headRow.append(th); }
+  for (const label of ['기업', '기준', '매출 성장', '순이익률', 'ROE', 'PER', 'PSR']) { const th = el(doc, 'th', label); th.scope = 'col'; headRow.append(th); }
   head.append(headRow); table.append(head);
   const body = el(doc, 'tbody');
   const pctCell = (value) => (value == null ? '—' : `${value.toFixed(1)}%`);
@@ -387,11 +397,12 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
     const period = row.trailingThrough ? `${shortDate(row.trailingThrough)}까지 4개 분기` : fiscalYearShortLabel(row.periodEnd) || row.periodEnd || '—';
     tr.append(name, el(doc, 'td', period),
       el(doc, 'td', pctCell(row.growth), row.growth < 0 ? 'is-loss' : null), el(doc, 'td', pctCell(row.margin), row.margin < 0 ? 'is-loss' : null),
-      el(doc, 'td', pctCell(row.roe), row.roe < 0 ? 'is-loss' : null), el(doc, 'td', row.pe == null ? '—' : peMultipleText(row.pe)));
+      el(doc, 'td', pctCell(row.roe), row.roe < 0 ? 'is-loss' : null), el(doc, 'td', row.pe == null ? '—' : peMultipleText(row.pe)),
+      el(doc, 'td', row.ps == null ? '—' : psMultipleText(row.ps)));
     body.append(tr);
   }
   table.append(body); region.append(table);
-  card.append(region, el(doc, 'p', '테마는 AIO의 투자 분류이며 사업 비중이 같다는 뜻은 아닙니다. 회계연도 마감 시점이 회사마다 달라, 차이가 큰 회사는 같은 시기로 읽지 않습니다. PER은 스크리너의 공시 이익 기준이며 적자 회사는 표시하지 않습니다.', 'theme-strength-basis'));
+  card.append(region, el(doc, 'p', '테마는 AIO의 투자 분류이며 사업 비중이 같다는 뜻은 아닙니다. 회계연도 마감 시점이 회사마다 달라, 차이가 큰 회사는 같은 시기로 읽지 않습니다. PER은 스크리너의 공시 이익 기준이며 적자 회사는 표시하지 않습니다. PSR은 시가총액을 최근 4개 분기 공시 매출로 나눈 값입니다.', 'theme-strength-basis'));
   return card;
 }
 
@@ -402,7 +413,7 @@ export function fiscalExtras(doc, { root, symbol, quarters, history, consensus, 
   const hero = [];
   const recent = trailingYearLine(buildTrailingYearRead(quarters));
   if (recent) hero.push(el(doc, 'p', recent, 'fiscal-period-basis v2-fiscal-recent'));
-  const schedule = buildEarningsSchedule({ symbol, calendar, consensus, calendarState });
+  const schedule = buildEarningsSchedule({ symbol, calendar, consensus, calendarState, reportDay: reportDayFor(root?.[EVENT_BRIEFS.key] || null, consensus, symbol) });
   if (schedule) { const line = el(doc, 'p', schedule.text, 'fiscal-period-basis sx-meta v2-fiscal-schedule'); if (schedule.title) line.title = schedule.title; hero.push(line); }
   const cards = [series ? marginCashCard(doc, buildMarginCashRead(history, { debtBasis: debtBasisFor(root, symbol), debtCurrent: debtCurrentFor(root, symbol) }), { financial }) : null, surpriseCard(doc, buildSurpriseRead(consensus, { quarters }))].filter(Boolean);
   const fiscal = root?._aioSecFiscalHistory;

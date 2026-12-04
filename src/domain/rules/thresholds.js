@@ -30,6 +30,8 @@ export const RULES = Object.freeze({
   commodities: Object.freeze({ latchSessions: 60, oilExit20dPct: 5, oilRangeExitAt: 0.75, dollarExit20dPct: 1.5, edgeSessions: 1 }),
   crossAsset: Object.freeze({ window: 20, oil20dPct: 5, rate20dBp: 10, stock20dPct: 1, bond20dPct: 1, gold20dPct: 2, dollar20dPct: 1, vixRise20dPct: 15, semisLeadPp: 5 }),
   fx: Object.freeze({ krwMove20dPct: 2, yenRally20dPct: 3, meanShareOfBar: 0.5, kospiContradict20dPct: 5, krwFlatPct: 0.5 }),
+  // 리포트 '한 주 흐름': KOSPI's 5-session change reads 미국과 비슷 when within similar5dGapPp of the S&P 500's.
+  kospiVsUs: Object.freeze({ similar5dGapPp: 2 }),
   sentiment: Object.freeze({ fearRankAtOrBelow: 20, greedRankAtOrAbove: 80 }),
   // Breakeven (10Y inflation compensation) weekly move used as the chain's inflation-expectation link.
   breakeven: Object.freeze({ move5dBp: 5 }),
@@ -60,6 +62,9 @@ export const RULES = Object.freeze({
   // Since a rebound's low: a theme's best and worst sub-themes are named when gapPp apart; namesMax of its most material stocks.
   reboundSpread: Object.freeze({ gapPp: 3, namesMax: 4 }),
   sessionRead: Object.freeze({ movePct: 1, leadGapPp: 1, giveBackShare: 50, giveBackMinShare: 25, groupsMax: 3, namesMax: 4, afterHoursMax: 3, afterHoursSwingPct: 3, afterHoursFadePp: 2, partGapPp: 1, splitCoverage: 95, splitGapPp: 0.2, splitAgainstPct: 0.5, splitAgainstWeight: 2, splitAgainstMax: 3, ranks: Object.freeze(['lead', 'major']) }),
+  // The session's 5-minute path (session-path.js): a gap of gapPct off the previous close, a day range under narrowPct
+  // of it, a close at or past edgeShare of the range from its far end, turnShare for a recovery or fade, earlyMinutes.
+  sessionPath: Object.freeze({ gapPct: 0.3, narrowPct: 0.6, edgeShare: 0.8, turnShare: 0.5, earlyMinutes: 60 }),
   inflation: Object.freeze({ targetPct: 2, nearTargetPct: 2.5, missPct: 3, reaccelPp: 0.5, holdPp: 0.25, latchMonths: 6, edgePp: 0.1 }),
   policy: Object.freeze({ pricedMovePp: 0.25, neutralRealPct: 1, restrictiveRealPct: 2 }),
   briefing: Object.freeze({ rateMove5dBp: 8, stocksDown5dPct: 1, yearExtremeAt: 0.95, curveMove5dBp: 8, dollarSoft5dPct: 0.3,

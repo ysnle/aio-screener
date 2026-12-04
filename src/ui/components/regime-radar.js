@@ -2,6 +2,7 @@
 // follows the theme tokens; numbers are one-year positions of each series, not a composite score.
 import { buildRegimeRadar } from '../../domain/market/regime/regime-radar.js';
 import { el } from './dom.js';
+import { kindFold } from './indicator-face.js';
 import { signedText } from '../../domain/shared/number.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -92,7 +93,8 @@ export function renderRegimeRadar({ documentRef: doc, root, inputs, anchor, verd
     if (gapIds.has(axis.id)) { dt.classList.add('is-gap'); dd.classList.add('is-gap'); dd.title = '판정과 1년 중 위치가 엇갈림'; }
     table.append(dt, dd);
   }
-  side.append(table);
+  // The six numbers repeat the drawing and the factor cells above: they are the radar's raw table (12/3 replay).
+  side.append(kindFold(doc, 'raw-table', '지표별 1년 중 위치와 5·20일 변화', [table]));
   body.append(side);
   section.append(body, ...notes);
   // 개편 v2: on 시장 상태 the radar is a lower card's content (host element); other anchors keep the old placement.

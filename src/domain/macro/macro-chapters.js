@@ -9,6 +9,7 @@ import { dayLabel, ratesLegsOffset } from '../market/story/market-story.js';
 import { buildCloseSeries, closeBasis, observationSessionsBack } from '../market/session/close-series.js';
 import { closeYearRange } from '../market/session/year-high.js';
 import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js';
+import { windowPeak } from '../market/session/window-peak.js';
 import { rateDifferential, wonMoveSentence } from './rates-fx.js';
 import { RULES } from '../rules/thresholds.js';
 import { withTopicParticle } from '../content/korean-particle.js';
@@ -202,7 +203,8 @@ function rates(macroHistory, events, history = [], earnings = null) {
   const through = splitThrough(macroHistory);
   const ten = macroChange(macroHistory, 'dgs10', through); const real = macroChange(macroHistory, 'realYield10', through);
   const be = macroChange(macroHistory, 'breakeven10', through); const term = macroChange(macroHistory, 'termPremium10');
-  const two = macroChange(macroHistory, 'dgs2', through);
+  // The 2-year is no leg of that split: its own last date, as 금리와 환율 (curveDynamics) reads it (11/30 +18bp, not 11/27 +8bp).
+  const two = macroChange(macroHistory, 'dgs2');
   if (!ten || !real || !be) return null;
   const tnx = closeChange(history, 'tnx', WINDOW, { through: closeBasis(history) });
   const market = tnx ? { from: tnx.from.value, to: tnx.to.value, fromDate: tnx.from.date, date: tnx.to.date, bp: (tnx.to.value - tnx.from.value) * 100 } : null;
@@ -330,7 +332,8 @@ function metals(history, macroHistory) {
   if (!gold) return null;
   const silver = historySpan(history, 'silver');
   const real = macroChange(macroHistory, 'realYield10', splitThrough(macroHistory)); const dollar = historySpan(history, 'dxy');
-  const peak = buildCloseSeries(history, 'gold').slice(-MARKET_WINDOWS.half).reduce((best, row) => (row.value > best.value ? row : best), { date: '', value: -Infinity });
+  // The six-month peak 시장 상태 names (window-peak.js, exchange sessions); 126 rows of history was a second count.
+  const peak = windowPeak(history, 'gold', MARKET_WINDOWS.half);
   const fromPeak = (gold.to / peak.value - 1) * 100;
   const read = goldRead(gold, real, dollar);
   const ratio = silver ? gold.to / silver.to : null;
@@ -606,7 +609,7 @@ function growthKorea(macroHistory, history, events) {
   const cpiSame = cpiSameMoM == null ? null : { date: retail.date, value: cpiSameMoM };
   const realRetail = cpiSame ? retail.value - cpiSame.value : null;
   if (!kospi && !sentiment) return null;
-  const korea = kospi && semis && Math.abs(kospi.pct - semis.pct) < 4 && Math.abs(semis.pct) >= 5 ? `코스피(${signed(kospi.pct, 1)})가 미국 반도체(SOXX ${signed(semis.pct, 1)})와 같은 폭으로 움직여, 한국은 AI 반도체 업황에 묶여 있습니다`
+  const korea = kospi && semis && Math.abs(kospi.pct - semis.pct) < 4 && Math.abs(semis.pct) >= 5 ? `코스피(${signed(kospi.pct, 1)})가 미국 반도체 ETF SOXX(${signed(semis.pct, 1)})와 같은 폭으로 움직여, 한국은 AI 반도체 업황에 묶여 있습니다`
     : kospi ? `코스피는 20거래일 ${signed(kospi.pct, 1)}입니다` : '';
   const won = krw ? wonMoveSentence(krw.pct, { dxy20: historySpan(history, 'dxy')?.pct ?? null, grade: krw.grade }) : '';
   const next = nextOf(events, ['us-retail']);

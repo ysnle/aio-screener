@@ -1,20 +1,24 @@
-// 브리핑's 움직인 것 section: the last session's stories as a timeline. The face carries the opening line (both markets,
-// with the equal-weight index read against the index) and the lead/major stories — the rank and weight on the left, the
-// title, what moved in small type and why on an indented line; the largest of the smaller stories follow, smaller, under
-// 그 밖에 움직인 것; the reports behind a story and the after-report moves open in folds.
+// 브리핑's 움직인 것 section (DESIGN 2026-12-02 §4 브리핑): the session's five largest events as rows — what happened,
+// one number, one cause phrase and the link to the screen that owns it. The companies' own events come first (why-rows.js,
+// the rows 오늘's 왜 block prints shorter), then the ledger's group and price stories (day-account.js) by materiality.
+// The rest of the ledger — the smaller stories, the cause verdicts, the leaders' events by theme and the after-report
+// moves — is the section's raw table (#briefing-day-more).
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { buildDayAccount } from '../../domain/briefing/day-account.js';
 import { oneSessionDay } from '../../domain/market/day/one-session.js';
-import { signedText } from '../../domain/shared/number.js';
+import { whyRows } from '../../domain/market/day/why-rows.js';
+import { signedText, directionOf } from '../../domain/shared/number.js';
+import { say } from '../../domain/shared/claim.js';
 import { el } from './dom.js';
-import { storyWeight } from './story-weight.js';
 import { repeatsPageClose } from './section-frame.js';
-import { reportLine } from './home-day.js';
 import { causeRow } from './cause-board.js';
-import { dayCause, CAUSE_WORDS } from '../../domain/market/day/day-cause.js';
+import { leaderEventsNode } from './leader-events.js';
+import { dayCause, CAUSE_WORDS, NO_EVENT_REASONS } from '../../domain/market/day/day-cause.js';
 import { BRIEFING_REPORT_WORDS as W } from '../../domain/content/briefing-report-words.js';
-import { EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
+import { EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN, EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 
+/** The rows 움직인 것 shows. */
+export const MOVED_ROWS = 5;
 const MORE_ON_FACE = 3;
 
 function fold(doc, summary, children, className = 'sx-disclosure briefing-day-fold') {
@@ -23,33 +27,68 @@ function fold(doc, summary, children, className = 'sx-disclosure briefing-day-fo
   return node;
 }
 
-// `said` holds the why lines earlier stories already printed: three stories tied to the same index move said
-// "→ 반도체(SOXX) +4.8%와 같은 방향입니다." three times; it stands under the first one only.
-function storyItem(doc, story, said = new Set()) {
-  const item = el(doc, 'li', null, `br-timeline__item is-${story.rank}`);
-  item.dataset.story = story.id;
-  const when = el(doc, 'div', null, 'br-timeline__when');
-  when.append(el(doc, 'span', W.rank[story.rank] || '', 'br-timeline__rank'), storyWeight(doc, story));
-  const body = el(doc, 'div', null, 'br-timeline__body');
-  body.append(el(doc, 'h3', story.title, 'br-timeline__title'));
-  if (story.line) body.append(el(doc, 'p', story.line, 'br-timeline__context'));
-  const why = story.why.filter((line) => !said.has(line));
-  why.forEach((line) => said.add(line));
-  if (why.length) body.append(el(doc, 'p', `→ ${why.join(' ')}`, 'br-timeline__why'));
-  item.append(when, body);
-  // A lead story's top linked report stands on the face under the move, as written; the rest stay folded.
-  if (story.report) body.append(reportLine(doc, story.report, 'br-timeline__report', 'p'));
-  const folded = story.report ? story.evidence.slice(1) : story.evidence;
-  if (folded.length) {
-    const list = el(doc, 'ul', null, 'briefing-day-evidence');
-    for (const report of folded) {
-      const row = el(doc, 'li', report.title);
-      if (report.original) row.title = report.original;
-      list.append(row);
-    }
-    body.append(fold(doc, `${story.report ? '다른 보도' : '관련 보도'} ${folded.length}건`, [list], 'briefing-day-evidence-fold'));
+const firstSentence = (text) => String(text || '').split(/(?<=[다.])\s+/)[0] || '';
+// The screen a ledger story belongs to: a theme's to 테마와 섹터, a price's to 금리와 환율 (rates and the dollar) or
+// 매크로, a company's to its 종목 screen.
+function storyRoute(story) {
+  if (story.kind === 'group-move') return { page: 'themes' };
+  // A price story's id is story:price:<asset>:<date>; the 10-year, the dollar index and the usd/krw pairs are 금리와 환율's.
+  if (story.kind === 'price') return { page: String(story.id).split(':').some((part) => /^(?:tnx|dxy|usd[a-z]*|[a-z]*krw)$/i.test(part)) ? 'fxbond' : 'macro' };
+  const sym = String(story.id).match(/^story:(?:stock|brief:earnings)[:-]([A-Z0-9.]+)/)?.[1];
+  return sym ? { ticker: sym } : {};
+}
+
+/**
+ * The five rows: { key, name, what, figure: {text, dir}|null, cause: {text, link?}|null, action: {page|ticker} }, in the
+ * ledger's order (materiality): the 왜 rows (whyRows — companies, the session's ranked reports, a 24-hour asset's live
+ * move), then the account's stories those rows do not already tell (a rate, a theme).
+ */
+export function movedRows(day, account, { briefs = null, calendar = null, limit = MOVED_ROWS } = {}) {
+  const why = whyRows(day, { limit, briefs, calendar });
+  const companies = why.map((row) => ({
+    key: row.sym ? `company:${row.sym}` : `asset:${row.asset}`, materiality: row.materiality, name: row.label, what: row.what.text, more: row.more, others: row.others,
+    after: row.after?.text || '', figure: row.move ? { text: say('{m}', { m: row.move }).text, dir: directionOf(row.change, 1) } : null,
+    cause: row.cause?.link || /[가-힣]/.test(row.cause?.title || '') ? { text: /[가-힣]/.test(row.cause.title || '') ? row.cause.title : '관련 보도', link: row.cause.link } : null, action: row.listed === false ? {} : row.sym ? { ticker: row.sym } : { page: row.page, view: row.view } }));
+  const told = new Set(why.flatMap((row) => row.ids || []).map((id) => `story:${id}`));
+  const names = companies.map((row) => row.what).join(' ');
+  const stories = (account?.stories || []).filter((story) => !told.has(story.id) && !(story.kind === 'event' && names.includes(story.title))).map((story) => {
+    const first = story.claims?.[0];
+    const figure = first ? say('{c}', { c: first }).text : '';
+    const why = story.report ? `${story.report.word || '관련 보도'}: ${story.report.title}` : story.why[0] || firstSentence(story.line).split(', ')[0].replace(/[.]$/, ''); // one clause: the raw table has the rest
+    return { key: story.id, materiality: story.materiality, name: story.title, what: '',
+      figure: figure && !story.title.includes(figure) ? { text: figure, dir: story.direction > 0 ? 'up' : story.direction < 0 ? 'down' : 'flat' } : null,
+      cause: why && why !== figure ? { text: why, link: story.report?.link || null } : null, action: storyRoute(story) };
+  });
+  return [...companies, ...stories].sort((a, b) => b.materiality - a.materiality).slice(0, limit);
+}
+
+function movedItem(doc, row) {
+  const li = el(doc, 'li', null, 'br-moved__row');
+  li.dataset.story = row.key;
+  // A row with no screen of its own (an unlisted lab) is a plain name, not a disabled grey button.
+  const name = el(doc, row.action.ticker || row.action.page ? 'button' : 'span', row.name, 'br-moved__name');
+  if (row.action.ticker) { name.type = 'button'; name.dataset.action = 'showTicker'; name.dataset.arg = row.action.ticker; name.title = `${row.name}(${row.action.ticker}) 종목 화면`; }
+  else if (row.action.page) { name.type = 'button'; name.dataset.action = 'showPage'; name.dataset.arg = row.action.page; if (row.action.view) name.dataset.view = row.action.view; }
+  li.append(name);
+  if (row.what) li.append(el(doc, 'span', row.what, 'br-moved__what'));
+  if (row.more && row.action.ticker) {
+    const more = el(doc, 'button', `외 ${row.more}건`, 'br-moved__more');
+    more.type = 'button'; more.dataset.action = 'showTicker'; more.dataset.arg = row.action.ticker; more.title = row.others.join(', ');
+    li.append(more);
   }
-  return item;
+  if (row.figure) li.append(el(doc, 'b', row.figure.text, `br-moved__figure is-${row.figure.dir || 'flat'}`));
+  // A report after the session's close: its own line and reaction, never the reason for the move (why-rows.js).
+  if (row.after) li.append(el(doc, 'p', row.after, 'br-moved__after'));
+  if (row.cause) {
+    const cause = el(doc, 'p', null, 'br-moved__cause source-headline');
+    if (row.cause.link && /^https?:\/\//.test(row.cause.link)) {
+      const a = el(doc, 'a', row.cause.text);
+      a.href = row.cause.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      cause.append(a);
+    } else cause.textContent = row.cause.text;
+    li.append(cause);
+  }
+  return li;
 }
 
 export function renderBriefingDay({ documentRef: doc, root }) {
@@ -79,14 +118,15 @@ export function renderBriefingDay({ documentRef: doc, root }) {
     if (!chip) { chip = el(doc, 'span', null, 'br-section__note'); title.after(chip); }
     chip.textContent = account.asOf;
   } else chip?.remove();
-  const opening = doc.getElementById('briefing-day-opening');
-  if (opening) opening.textContent = account.opening;
-  const said = new Set();
-  doc.getElementById('briefing-day-stories')?.replaceChildren(...account.stories.map((story) => storyItem(doc, story, said)));
+  const rows = movedRows(sessionDay || day, account, { briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null });
+  doc.getElementById('briefing-day-stories')?.replaceChildren(...rows.map((row) => movedItem(doc, row)));
+  const shown = new Set(rows.map((row) => row.key));
   const folds = [];
   // The cause verdicts the stories do not already show: each release with the yields, a theme that was one sub-theme's
-  // move, and the headlines held or excluded as causes (with why).
-  const causes = dayCause(sessionDay).candidates.filter((row) => row.kind === 'release' || row.reason === 'part-only' || (row.kind === 'headline' && row.result !== 'attributed' && row.title));
+  // move, and the headlines held or excluded as causes (with why). A question, explainer, view or buy case tells no
+  // event of its own and is no verdict to print (day-cause.js NO_EVENT_REASONS; 12/1 "마이크로소프트 주식을 지금부터 매수해야 하는 이유").
+  const causes = dayCause(sessionDay).candidates.filter((row) => row.kind === 'release' || row.reason === 'part-only'
+    || (row.kind === 'headline' && row.result !== 'attributed' && row.title && !NO_EVENT_REASONS.includes(row.reason)));
   if (causes.length) {
     const list = el(doc, 'ul', null, 'br-day__more-list');
     list.append(...causes.map((row) => causeRow(doc, row)));
@@ -96,7 +136,12 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   // Analysis, so on the face: the largest few of the smaller stories (account.more is in materiality order), then the
   // large moves no report or price explains, told as moves. The ledger's bookkeeping ("이유가
   // 확인되지 않은 큰 움직임 N건", how many facts it read) is not drawn.
-  const others = [...account.more.slice(0, MORE_ON_FACE).map((story) => `${story.title}: ${[story.line, ...story.why].filter(Boolean).join(' ')}`),
+  // The leaders' own events (company-events.js), grouped by theme, on the face.
+  const leaders = leaderEventsNode(doc, sessionDay || day, { grouped: true, limit: 12, className: 'br-day__leaders' });
+  if (leaders) folds.push(leaders);
+  // The stories the five rows left out lead the raw table.
+  const others = [...account.stories.filter((story) => !shown.has(story.id)).map((story) => `${story.title}: ${[story.line, ...story.why].filter(Boolean).join(' ')}`),
+    ...account.more.slice(0, MORE_ON_FACE).map((story) => `${story.title}: ${[story.line, ...story.why].filter(Boolean).join(' ')}`),
     ...account.unexplained.map((row) => `${nameOf(row)} ${signedText(row.change, 1, '%')}${row.rvol != null ? `, 거래량 ${row.rvol.toFixed(1)}배` : ''}`)];
   if (others.length) {
     const list = el(doc, 'ul', null, 'br-day__more-list');
@@ -109,4 +154,6 @@ export function renderBriefingDay({ documentRef: doc, root }) {
     folds.push(fold(doc, `실적 발표 뒤 움직임 ${account.reported.length}건`, [list]));
   }
   doc.getElementById('briefing-day-folds')?.replaceChildren(...folds);
+  const more = doc.getElementById('briefing-day-more');
+  if (more) more.hidden = !folds.length;
 }

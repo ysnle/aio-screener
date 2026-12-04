@@ -15,7 +15,11 @@ import { consensusRowFor, requestConsensusEstimates } from '../../data/consensus
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { themeStagesFor } from '../../domain/scenarios/theme-stage.js';
-import { EARNINGS_CALENDAR, SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { themeCatalogFor, stockThemes } from '../../domain/entity/primary-theme.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { awaitingText, reportDueFor, whenText } from '../../domain/fundamental/earnings-schedule.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
+import { dateInTimezone } from '../../domain/market/session/market-calendar.js';
 import { holdingListingKey } from '../../domain/portfolio/fx.js';
 import { portfolioSpread, criterionStateWord } from '../../domain/portfolio/spread.js';
 import { holdingBand, sectorBand, HOLDING_LINE_PCT, SECTOR_LINE_PCT } from '../../domain/portfolio/concentration-bands.js';
@@ -113,26 +117,18 @@ export function renderPortfolioCriteria({ documentRef: doc, root, surface, check
   return model;
 }
 
-// Earnings date for a symbol from the shared calendar artifact: the six-week `upcoming` map when the producer has it, else
-// the collected week rows. Only dates from today on.
-function nextEarnings(root, key, todayIso) {
-  const cal = root?.[EARNINGS_CALENDAR.key];
-  if (!cal) return null;
-  const up = cal.upcoming?.[key];
-  const fromUp = typeof up === 'string' ? up : up?.date || null;
-  if (fromUp && fromUp >= todayIso) return fromUp;
-  const rows = Array.isArray(cal.earnings) ? cal.earnings : [];
-  return rows.filter((row) => row?.symbol === key && row.date >= todayIso).map((row) => row.date).sort()[0] || null;
-}
-
 // One row per holding: its trend, thesis and plan states (holding-state.js) and the condition the reader wrote at the buy
 // (the newest open buy lot's note in the trade journal; the holding's own memo stands in only when no lot note exists).
 // `openLots` are the journal's open buy lots (realizeTrades().open); the sample preview passes none.
 export function thesisRows({ surface, root, holdings = [], bySymbol = new Map(), closeOf = () => null, openLots = [], nowMs = Date.now() }) {
   const memoOf = new Map((holdings || []).map((holding) => [String(holding?.symbol || holding?.ticker || '').toUpperCase(), String(holding?.memo || '').trim()]));
-  const themeMap = Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [];
-  const todayIso = new Date(nowMs).toISOString().slice(0, 10);
-  const soonIso = new Date(nowMs + EARNINGS_SOON_DAYS * 86400000).toISOString().slice(0, 10);
+  // A holding is read against its own market's themes (primary-theme.js): a KRX listing against the Korean groups, as its
+  // 종목 page lists them; the US THEME_MAP never names one, which read as "no theme" and counted the check as done.
+  let screenRows = []; try { screenRows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { screenRows = []; }
+  const maps = { themeMap: root?.THEME_MAP, krThemeMap: root?.KR_THEME_MAP, rows: screenRows };
+  // The report window counts New York calendar days, the calendar's own dates.
+  const todayNy = dateInTimezone(nowMs, 'America/New_York');
+  const soonIso = todayNy ? new Date(Date.parse(`${todayNy}T00:00:00Z`) + EARNINGS_SOON_DAYS * 86400000).toISOString().slice(0, 10) : '';
   // Each of the four checks is either looked at or unknown: `checked` counts the checks that had data and `unknown` names
   // the rest, so a row with no data never reads like four clean checks.
   const calendarKnown = !!root?.[EARNINGS_CALENDAR.key];
@@ -149,10 +145,11 @@ export function thesisRows({ surface, root, holdings = [], bySymbol = new Map(),
     const trend = trendState ? { state: trendState, label: TREND_LABEL[trendState] } : null;
     if (!trend) unknown.push('추세');
     else if (TREND_BREAK_STATES.includes(trendState)) signals.push(trend.label);
-    const themes = themeMap.filter((theme) => (theme.leaders || []).includes(key) || (theme.subThemes || []).some((sub) => (sub.tickers || []).includes(key)));
+    const catalog = themeCatalogFor(key, maps);
+    const themes = stockThemes(catalog, key);
     // Not in any theme is a checked fact (no theme signal can apply); a theme without a published stage is unknown.
-    const stages = themes.length ? themeStagesFor(root, { market: 'US', themeIds: themes.map((theme) => theme.id) }) : [];
-    if (!themeMap.length || (themes.length && !stages.length)) unknown.push('테마 단계');
+    const stages = themes.length ? themeStagesFor(root, { symbol: key, themeIds: themes.map((theme) => theme.id), nowMs }) : [];
+    if (!catalog.length || (themes.length && !stages.length)) unknown.push('테마 단계');
     const weak = stages.filter((state) => ['weak', 'fading'].includes(state.state));
     if (weak.length) signals.push(`테마 단계 약함(${weak.map((state) => state.label).join(', ')})`);
     const estimate = consensusRowFor(root, key);
@@ -160,8 +157,11 @@ export function thesisRows({ surface, root, holdings = [], bySymbol = new Map(),
     if (!thesis) unknown.push('이익 전망');
     else if (thesis.state === 'damaged') signals.push(`${thesis.label}(${THESIS_BASIS})`);
     if (!calendarKnown) unknown.push('실적일');
-    const earnings = nextEarnings(root, key, todayIso);
-    if (earnings && earnings <= soonIso) signals.push(`실적 발표 ${shortDate(earnings)}`);
+    // The briefs are read when another screen loaded them; the report clock alone already drops a passed report.
+    // A report whose time passed with no result yet is still the holding's signal (the finder alone drops it that evening).
+    const earnings = reportDueFor(root?.[EARNINGS_CALENDAR.key] || null, key, { nowMs, reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, key, { nowMs }) });
+    if (earnings?.kind === 'awaiting') signals.push(`실적 ${awaitingText(earnings)}`);
+    else if (earnings && earnings.date <= soonIso) signals.push(`실적 발표 ${whenText(earnings)}`);
     const close = closeOf(key);
     const plan = holdingPlan(openLots.filter((lot) => lot.symbol === key || lot.symbol === symbol),
       close ? { ...close, currency: row.currency || row.listingCurrency || null } : null);

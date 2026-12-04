@@ -5,7 +5,7 @@ import { percentileOf } from '../shared/percentile.js';
 import { buildCloseSeries, closeBasis } from '../market/session/close-series.js';
 import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js';
 import { RULES } from '../rules/thresholds.js';
-import { formatKstWhen, releaseAtMs } from '../briefing/schedule.js';
+import { eventWhen, releaseAtMs } from '../briefing/schedule.js';
 import { dayLabel } from '../market/story/market-story.js';
 import { vixBandRow } from '../market/sentiment/narrative.js';
 import { volatilityState } from '../market/sentiment/volatility-state.js';
@@ -17,8 +17,7 @@ const historySpan = (history, field) => { const change = closeChange(history, fi
 const nextOf = (events, ids) => (events || []).find((event) => ids.includes(event.id)) || null;
 const whenOf = (event) => {
   if (!event) return '';
-  const at = releaseAtMs(event.id, event.date);
-  return Number.isFinite(at) ? `${formatKstWhen(at).label} KST ${event.name}` : `${dayLabel(event.date)} ${event.name}`;
+  return `${eventWhen({ atMs: releaseAtMs(event.id, event.date) })?.label || dayLabel(event.date)} ${event.name}`;
 };
 
 // The volatility complex (owner 11/7: "VIX, VVIX, MOVE … 채권시장과 환율시장 모두 반영"). VIX keeps the 시장 상태 volatility edges (RULES.volatility);

@@ -4,12 +4,12 @@
 import { releaseZoneBar } from './release-zone-bar.js';
 import { releaseZones } from '../../domain/macro/release-zones.js';
 import { alignInput } from '../../domain/briefing/market-read.js';
-import { buildBriefingSchedule } from '../../domain/briefing/schedule.js';
+import { buildBriefingSchedule, eventWhen } from '../../domain/briefing/schedule.js';
 import { ensureResearchSnapshots } from './research-snapshots.js';
 import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
 import { briefingFlow } from '../../domain/market/story/page-flow.js';
 import { renderNextSteps } from './page-flow.js';
-import { crossroadsForRoot, themeLinkRow } from './macro-crossroads.js';
+import { crossroadsForRoot } from './macro-crossroads.js';
 import { el } from './dom.js';
 import { asOfChip } from './section-frame.js';
 import { moveNewsList, moveNewsRows, symbolNames } from './move-news.js';
@@ -17,34 +17,53 @@ import { renderSectorMoves } from './sector-moves.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 export { collectMarketInputs } from '../../data/selectors/market-inputs.js';
 import { marketInterpretation, screenerRowsForRoot } from '../../data/selectors/interpretation.js';
-import { buildEarningsWeek, eventPreviews } from '../../domain/briefing/event-guide.js';
+import { buildEarningsWeek } from '../../domain/briefing/event-guide.js';
 import { historyWaitText } from './data-state.js';
-import { MACRO_HISTORY } from '../../data/artifact-registry.js';
+import { MACRO_HISTORY, EVENT_BRIEFS, EARNINGS_CALENDAR, MARKET_DAY } from '../../data/artifact-registry.js';
 import { signedText } from '../../domain/shared/number.js';
 import { moveStrip } from './sector-moves.js';
 import { weekFriday } from '../../domain/briefing/briefing-report.js';
-// Only S&P 500 members (universeNames): the weekly calendar lists hundreds of micro-caps.
-import { briefingScheduleInput, universeNames } from '../../data/selectors/briefing-schedule-input.js';
+import { briefingScheduleInput } from '../../data/selectors/briefing-schedule-input.js';
+import { SCHEDULED_EVENTS, dayOnlyOf } from '../../domain/briefing/scheduled-events.js';
+import { watchedPhase, earningsOutcome, eventOutcome, releaseOutcome, outcomeLine } from '../../domain/briefing/watched-outcome.js';
+import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
 
-
-// The observation and its interpretation are shown apart; the interpretation is tagged.
-function statementNode(doc, tag, { text, reading }, className) {
-  const node = el(doc, tag, null, className);
-  node.append(doc.createTextNode(text));
-  // The observation stays on the first line and its reading sits under it in the secondary colour; one
-  // '해석' tag on the headline labels the convention instead of a tag on every line.
-  if (reading) node.append(el(doc, 'span', `→ ${reading}`, 'br-points__reading'));
-  return node;
+/**
+ * The schedule's passed rows with their outcome (watched-outcome.js): a report's result or awaiting line, a release's
+ * printed figures, a registered event's record; and a registered event the schedule's six-hour grace already dropped,
+ * kept until the first session trading on it closes. A row the owner has nothing for stays "예정 시각 지남".
+ */
+export function withOutcomes(schedule, root, nowMs) {
+  const briefs = root?.[EVENT_BRIEFS.key] || null;
+  const afterHours = root?._aioAfterHours || null;
+  const calendar = root?._aioEarningsSnapshot || root?.[EARNINGS_CALENDAR.key] || null;
+  let releases = null;
+  const outcomeOf = (row) => {
+    const [kind, id, date, hour] = String(row.id).split(':');
+    if (row.kind === 'earnings' && kind === 'earnings') return earningsOutcome({ symbol: id, date, hour: hour === 'unknown' ? null : hour }, { briefs, afterHours, calendar });
+    if (row.kind === 'macro' && kind === 'macro') return releaseOutcome({ id, date }, releases ||= macroReleasesFor(root, { nowMs }));
+    const registered = SCHEDULED_EVENTS.find((event) => event.id === row.id);
+    return registered ? eventOutcome(registered) : null;
+  };
+  const rows = schedule.map((row) => (row.passed ? { ...row, outcome: outcomeOf(row) } : row));
+  const kept = SCHEDULED_EVENTS.filter((event) => !schedule.some((row) => row.id === event.id) && event.marketDate && watchedPhase(Date.parse(event.atKst), event.marketDate, nowMs) === 'passed')
+    .map((event) => ({ id: event.id, kind: 'event', eventKind: event.kind, atMs: Date.parse(event.atKst), when: eventWhen({ atMs: Date.parse(event.atKst), dayOnly: dayOnlyOf(event) }).label,
+      label: event.label, why: event.why, passed: true, status: 'time-passed', outcome: eventOutcome(event) }));
+  const out = [...kept, ...rows].sort((a, b) => a.atMs - b.atMs);
+  out.omittedEarnings = schedule.omittedEarnings;
+  return out;
 }
+
+
 
 // v58.75 (persona review): "왜 움직였나" — after the sector line, the session's named movers (the stocks and themes 오늘
 // shows) with the headline that named each the same day. No movers, no block.
-// The face is never folded: the block is on the face — the movers with a same-day headline
-// (at most five), then the rest in one line.
+// The face is never folded and says only what was confirmed (DESIGN §1.6): the movers with a same-day headline (at most
+// five); a move no report covered is not listed.
 export function renderMoveNews(doc, root, store, flow) {
   const sector = doc.getElementById('briefing-sector-moves');
   if (!sector) return;
-  const rows = moveNewsRows(root, store, flow);
+  const rows = moveNewsRows(root, store, flow).filter((row) => row.headline);
   let block = doc.getElementById('briefing-move-news');
   if (!rows.length) { if (block) block.hidden = true; return; }
   if (!block) {
@@ -55,9 +74,7 @@ export function renderMoveNews(doc, root, store, flow) {
   const head = el(doc, 'h3', `움직인 이유, 종목·테마 ${rows.length}곳 `, 'briefing-move-news-title');
   // Date chip; what the list compares is its hover.
   head.append(asOfChip(doc, `${shortDate(flow.session)} 종가`, '미국 종가, 같은 업종·테마 안에서 갈린 종목과 테마. 보도는 그 세션 안에 나와 움직임의 방향을 말한 기사이며 원인을 확정하지는 않습니다.'));
-  const missing = rows.filter((row) => !row.headline);
-  const rest = missing.length ? el(doc, 'p', `움직임을 다룬 보도 없음: ${missing.map((row) => `${row.label} ${signedText(row.move, 1, '%')}`).join(', ')}`, 'briefing-read-reading') : null;
-  block.replaceChildren(head, ...[moveNewsList(doc, root, rows, { max: 5 }), rest].filter(Boolean));
+  block.replaceChildren(head, moveNewsList(doc, root, rows, { max: 5 }));
   block.hidden = false;
 }
 
@@ -81,15 +98,16 @@ export function weekStripDays(schedule = [], nowMs = Date.now(), days = 7) {
 }
 
 // `after`: the last date the report's 이번 주 rows already carry; the strip starts after it, so no day is listed twice.
+// v60.85 (14-1 follow-up): the strip is the schedule fold's first table, not part of the section's face.
 function renderWeekStrip(doc, schedule, nowMs, after = '') {
-  const anchor = doc.getElementById('briefing-check-list');
+  const anchor = doc.getElementById('briefing-schedule-rows');
   if (!anchor) return;
   let strip = doc.getElementById('briefing-week');
   if (!strip) {
     strip = el(doc, 'ol', null, 'briefing-week');
     strip.id = 'briefing-week';
     strip.setAttribute('aria-label', '앞으로 7일 공식 일정, 한국 시간');
-    anchor.insertAdjacentElement('afterend', strip);
+    anchor.insertAdjacentElement('beforebegin', strip);
   }
   // A Saturday or Sunday with no release and no report was a blank '—' column; it is left out.
   const days = weekStripDays(schedule, nowMs).filter((day) => day.date > after && !((day.weekday === 0 || day.weekday === 6) && !day.today && !day.events.length && !day.earnings));
@@ -134,11 +152,11 @@ function renderEarningsWeek(doc, root, store, snapshot) {
   }
   const wasOpen = !!box.querySelector('details')?.open;
   const range = week.weekStart && week.weekEnd ? `${shortDate(week.weekStart)}~${shortDate(week.weekEnd)} ` : '';
-  const lead = el(doc, 'p', `${range ? range : '이번 주 '}실적 발표 ${week.total.toLocaleString('en-US')}건, 그중 S&P 500 ${week.sp500}건${watched.size || held.size ? `, 관심·보유 ${week.mine.length}건` : ''}`, 'briefing-earnings-lead');
+  // The count is the fold's own label (a lead line over a one-line fold stood as an extra row of the section).
   const fold = el(doc, 'details', null, 'sx-disclosure briefing-earnings-fold');
   fold.dataset.foldKind = 'raw-table';
   fold.open = wasOpen;
-  fold.append(el(doc, 'summary', '날짜별 실적 발표, 큰 기업 순'));
+  fold.append(el(doc, 'summary', `${range ? range : '이번 주 '}실적 발표 ${week.total.toLocaleString('en-US')}건(S&P 500 ${week.sp500}건${watched.size || held.size ? `, 관심·보유 ${week.mine.length}건` : ''}), 날짜별 큰 기업 순`));
   for (const day of week.days) {
     const weekday = WEEKDAY[new Date(`${day.date}T12:00:00Z`).getUTCDay()];
     // v59.55 (flow 7): a day is a label inside the one fold, not one of eight page headings.
@@ -161,43 +179,12 @@ function renderEarningsWeek(doc, root, store, snapshot) {
   }
   fold.append(el(doc, 'p', '예상치는 수집한 실적 일정 자료의 컨센서스이며, 발표 시각은 회사가 알린 장 전·장 마감 후 구분만 있습니다.', 'briefing-event-meta'));
   if (snapshot.source) fold.title = `일정·예상치: ${snapshot.source}`;
-  box.replaceChildren(lead, fold);
+  box.replaceChildren(fold);
   box.hidden = false;
 }
 
-// v58.75 ('고르는 법' E2·E3): the next market events — what is priced (where collected), what each live scenario needs from
-// the result, under 다음 확인 포인트. The face is never folded: the previews are on the face under the
-// fork, the nearest three.
-const EVENT_PREVIEWS_SHOWN = 3;
-function renderEventPreview(doc, root, store, { xr, schedule, flow, nowMs }) {
-  const anchor = doc.getElementById('briefing-checks');
-  if (!anchor) return;
-  let section = doc.getElementById('briefing-events');
-  const previews = eventPreviews({ xr, schedule, earnings: root._aioEarningsSnapshot?.earnings || [], names: universeNames(root), themeMap: root.THEME_MAP, nowMs }).slice(0, EVENT_PREVIEWS_SHOWN);
-  if (!previews.length) { if (section) section.hidden = true; return; }
-  if (!section) {
-    section = el(doc, 'div', null, 'briefing-events');
-    section.id = 'briefing-events';
-    anchor.append(section);
-  }
-  const heading = el(doc, 'h3', '다음 이벤트, 예상과 결과 갈래', 'briefing-events-title');
-  heading.id = 'briefing-events-title';
-  heading.title = '시장이 예상하는 것, 결과 갈래, 지금 시나리오와의 연결';
-  // The nearest release is the fork above (forkNode); the previews do not repeat it as a sentence.
-  const list = el(doc, 'div', null, 'briefing-events-list');
-  for (const preview of previews) {
-    const card = el(doc, 'div', null, 'briefing-event-preview');
-    card.dataset.kind = preview.kind;
-    card.append(el(doc, 'div', `${preview.when}, ${preview.title}`, 'briefing-event-preview-title'));
-    if (preview.expect.length) card.append(el(doc, 'div', `예상: ${preview.expect.join(', ')}`, 'briefing-event-preview-line'));
-    for (const branch of preview.branches) card.append(el(doc, 'div', branch, 'briefing-event-preview-line is-branch'));
-    if (preview.note) card.title = preview.note;
-    list.append(card);
-  }
-  // The rule paragraphs and sample cases left; each earnings card reads its own move.
-  section.replaceChildren(heading, list);
-  section.hidden = false;
-}
+// The checks under the next release's gauge: what the tape itself asks to confirm, three at most.
+const BRIEFING_CHECKS = 2;
 
 // The next release as a fork — the release on top, one branch per leading scenario.
 function forkNode(doc, split) {
@@ -229,7 +216,8 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   }
   const interpretation = marketInterpretation(root);
   const read = interpretation.marketRead || { available: false, statements: [], drivers: [] }; // The shared read
-  ensureResearchSnapshots({ documentRef: doc, root, host: page, kind: 'briefing', collect: () => ({
+  // The saved copies close the last section (오늘 밤과 다음 확인), not an eighth block of their own.
+  ensureResearchSnapshots({ documentRef: doc, root, host: doc.getElementById('briefing-checks') || page, kind: 'briefing', collect: () => ({
     kind: 'briefing', sessionDate: read.asOf, publishedAt: root._serverDataMeta?.generatedAt || null,
     version: root.AIO?.version || null, headline: read.headline || (read.available ? '두드러진 교차 신호 없음' : null),
     interpretation: read.headlineReading, facts: read.facts || [],
@@ -251,7 +239,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
     });
   }
   // One input assembly with the chat's `week` (schedule-inputs.js).
-  const schedule = buildBriefingSchedule(briefingScheduleInput(root, { nowMs }));
+  const schedule = withOutcomes(buildBriefingSchedule(briefingScheduleInput(root, { nowMs })), root, nowMs);
   // The strip starts the day after this week's rows end (their Friday, plus the Korean Saturday an evening release lands on).
   const friday = weekFriday(read.asOf);
   renderWeekStrip(doc, schedule, nowMs, friday ? new Date(Date.parse(`${friday}T12:00:00Z`) + 86400000).toISOString().slice(0, 10) : '');
@@ -262,9 +250,11 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       item.dataset.kind = row.kind;
       item.dataset.eventId = row.id;
       if (row.sourceTitle) item.title = row.sourceTitle;
-      const when = el(doc, 'span', row.status === 'received' ? `${row.when}, 발표 완료` : row.status === 'time-passed' ? `${row.when}, 예정 시각 지남` : row.when, 'briefing-event-when');
+      const when = el(doc, 'span', row.outcome ? row.when : row.status === 'received' ? `${row.when}, 발표 완료` : row.status === 'time-passed' ? `${row.when}, 예정 시각 지남` : row.when, 'briefing-event-when');
       const body = el(doc, 'div', null, 'briefing-event-body');
       body.append(el(doc, 'span', row.label, 'briefing-event-label'));
+      // A passed item's result line (watched-outcome.js), the same words 오늘 and 시장 상태 print.
+      if (row.outcome) { item.dataset.phase = row.outcome.phase; body.append(el(doc, 'span', outcomeLine(row.outcome), 'briefing-event-meta briefing-event-result')); }
       const meta = [row.why && !String(row.when || '').includes(row.why) ? row.why : null, row.comparisonBasis, row.last].filter(Boolean).join(', ');
       if (meta) body.append(el(doc, 'span', meta, 'briefing-event-meta'));
       // A hearing: how far reports of it can be trusted, then what to look at afterwards.
@@ -284,8 +274,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   if (headline) headline.textContent = read.available ? (read.headline || '눈에 띄는 신호가 없는 평범한 하루입니다.') : historyWaitText(root);
   const headlineReading = doc.getElementById('briefing-read-reading');
   if (headlineReading) headlineReading.replaceChildren(...(read.headlineReading ? [el(doc, 'span', '해석', 'briefing-hypothesis-tag'), doc.createTextNode(` ${read.headlineReading}`)] : []));
-  const points = doc.getElementById('briefing-read-points');
-  if (points) points.replaceChildren(...(read.points || []).map((row) => statementNode(doc, 'li', row)));
+  // 이번 주's sentences under the day bars are the report chunk's (briefing-report.js weekSaid: two sentences at most).
 
   // 2b. The day's sectors as one line with a link to 테마와 섹터, then the named movers and their same-day headlines.
   renderSectorMoves({ documentRef: doc, root, host: doc.getElementById('briefing-sector-moves'), nowMs });
@@ -293,7 +282,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
 
   // 3. Drivers — one line and a link to 매크로 (bars here repeated the price rows of 오늘 and 매크로); the
   // per-asset numbers are the raw table. The axis readings left with the bars: 시장 상태 and 매크로 own them.
-  renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), read.moves || []);
+  renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), [...(read.moves || []), ...liveMoves(root?.[MARKET_DAY.key])]);
   const drivers = doc.getElementById('briefing-driver-rows');
   const observedOn = Object.fromEntries((read.facts || []).map((fact) => {
     const alignment = fact.observedAt ? alignInput(fact.observedAt, read.asOf) : null;
@@ -339,19 +328,17 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       if (event) split = { when: event.when || (m && d ? `${m}/${d}` : ''), name: event.name, sides, zone: releaseZones(event.id, root._aioMacroHistory || null) };
     } catch (_) { split = null; }
     // The next release leads the section; the tape's own checks follow it.
-    const lines = [...(split ? [forkNode(doc, split)] : []), ...items.map((text) => el(doc, 'li', text))];
+    const lines = [...(split ? [forkNode(doc, split)] : []), ...items.slice(0, BRIEFING_CHECKS).map((text) => el(doc, 'li', text))];
     checks.replaceChildren(...(lines.length ? lines : [el(doc, 'li', '특별히 확인할 변화가 없습니다.')]));
-    renderEventPreview(doc, root, store, { xr: interpretation?.crossroads, schedule, flow: interpretation?.flow, nowMs });
-    // The two paths the next release splits link to the themes each one favours.
-    // The theme links close the event previews.
+    // v60.85 (14-1 follow-up): the branch lists of the next events and the themes each path favours are 시장 상태 ›
+    // 시나리오's and 테마's; this section keeps tonight, the next release's gauge and three checks, then one link.
     doc.getElementById('briefing-xr-themes')?.remove();
-    const rows = split && xr ? (xr.items || []).filter((item) => item.id === xr.leadId || item.id === xr.altId).map((item) => themeLinkRow(doc, root, item)).filter(Boolean) : [];
-    if (rows.length) {
-      const box = el(doc, 'div', null, 'briefing-xr-themes');
-      box.id = 'briefing-xr-themes';
-      box.append(...rows);
-      const fold = doc.getElementById('briefing-events');
-      if (fold && !fold.hidden) fold.append(box); else checks.insertAdjacentElement('afterend', box);
+    if (split) {
+      const go = el(doc, 'button', '예상과 결과 갈래 전체 → 시장 상태 › 시나리오', 'flow-next-link briefing-branches-link');
+      go.type = 'button';
+      go.id = 'briefing-xr-themes';
+      go.addEventListener('click', () => globalThis._aioShowPageView?.('page-signal', 'story', { byReader: true }));
+      checks.insertAdjacentElement('afterend', go);
     }
   }
   // I21: the checks and asset groups continue to the screens that explain them (#briefing-next, hidden while empty).
@@ -368,18 +355,33 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
 // One owner per fact: 1·5-day bars here repeated the price rows of 오늘 and 매크로. The section
 // says the session's strongest and weakest priced asset (the dollar and the won have no good or bad side and stay out)
 // and the 10-year yield's move, each dated, then links to 매크로.
+// A row closed on another date than the line's first row names it — in the sentence and on the strip's ticks alike (the
+// strip printed "코스피 +1.2%", the 12/1 move, under "11/30 종가 1일").
+const movedName = (row, base) => `${row.label}${row.basis ? `(${row.basis})` : row.asOf && base && row.asOf !== base ? `(${shortDate(row.asOf)})` : ''}`;
+// A 24-hour asset's live move against the close, from the ledger (market-day facts.js basis 'live'): its own basis words
+// ("12/2 종가 대비 지금, 22:40 관측"), never read as a close.
+export function liveMoves(day) {
+  return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'price' && fact.basis === 'live' && Number.isFinite(fact.change)).map((fact) => {
+    const at = Date.parse(fact.observedAt || '');
+    const hm = Number.isFinite(at) ? new Date(at + 9 * 3600000).toISOString().slice(11, 16) : '';
+    return { label: fact.label, unit: '%', asOf: fact.date, d1: fact.change, d5: null, basis: `${shortDate(fact.closeDate)} 종가 대비 지금${hm ? `, ${hm} 관측` : ''}` };
+  });
+}
 export function movesLine(moves = []) {
   const base = moves[0]?.asOf || null;
-  const name = (row) => `${row.label}${row.asOf && base && row.asOf !== base ? `(${shortDate(row.asOf)})` : ''}`; // A row closed on another date names it
+  const name = (row) => movedName(row, base);
   const priced = moves.filter((row) => row.unit === '%' && !row.neutral && Number.isFinite(row.d1)).sort((a, b) => b.d1 - a.d1);
   const rate = moves.find((row) => row.unit === 'bp' && Number.isFinite(row.d1));
   const parts = priced.length > 1 ? [`가장 강한 ${name(priced[0])} ${fmtMove(priced[0].d1, '%')}`, `가장 약한 ${name(priced.at(-1))} ${fmtMove(priced.at(-1).d1, '%')}`]
     : priced.map((row) => `${name(row)} ${fmtMove(row.d1, '%')}`);
-  if (rate) parts.push(`${name(rate)} ${fmtMove(rate.d1, 'bp')}`);
-  return parts.length ? `${base ? `${shortDate(base)} 종가` : '최근 종가'} 1일, ${parts.join(', ')}.` : '';
+  // The rate is its own sentence, so no sentence carries more than three figures (DESIGN 2026-12-02 §5).
+  const lead = parts.length ? `${base ? `${shortDate(base)} 종가` : '최근 종가'}, ${parts.join(', ')}.` : '';
+  const after = rate ? `${lead ? '' : `${base ? `${shortDate(base)} 종가` : '최근 종가'} `}${name(rate)} ${fmtMove(rate.d1, 'bp')}.` : '';
+  return [lead, after].filter(Boolean).join(' ');
 }
 
-// One row: the label, one tick per priced asset on one scale (weakest and strongest named), the line and its link.
+// One row: the label, one tick per priced asset on one scale (weakest and strongest named, each with its own basis when
+// other) and the link. The section's one sentence is the sector row's; the 10-year is the head's chip.
 function renderMovesLine(doc, node, moves) {
   if (!node) return;
   const text = movesLine(moves);
@@ -389,11 +391,14 @@ function renderMovesLine(doc, node, moves) {
   link.type = 'button';
   link.dataset.action = 'showPage';
   link.dataset.arg = 'macro';
-  const line = el(doc, 'p', `${text} `, 'br-row__text');
+  const line = el(doc, 'p', null, 'br-row__text');
   line.append(link);
-  const priced = moves.filter((row) => row.unit === '%' && !row.neutral && Number.isFinite(row.d1)).map((row) => ({ label: row.label, value: row.d1 }));
-  node.replaceChildren(el(doc, 'span', '자산', 'br-row__label'), moveStrip(doc, priced, { name: '자산' }), line);
+  node.replaceChildren(el(doc, 'span', '자산', 'br-row__label'), moveStrip(doc, movesStripItems(moves), { name: '자산' }), line);
 }
+
+/** The strip's ticks: each priced asset's one-session move, named as the sentence names it (with its own date when other). */
+export const movesStripItems = (moves = []) => moves.filter((row) => row.unit === '%' && !row.neutral && Number.isFinite(row.d1))
+  .map((row) => ({ label: movedName(row, moves[0]?.asOf || null), value: row.d1 }));
 
 function fmtMove(value, unit) {
   if (!Number.isFinite(value)) return '—';

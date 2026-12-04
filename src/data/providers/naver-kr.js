@@ -55,6 +55,11 @@ export function installNaverKrCollector(window = globalThis) {
       return String(symbol || '').replace(/\.(KS|KQ)$/i, '');
     }).filter(function(code) { return /^\d{6}$/.test(code); })) : null;
     if (scopedCodes) allCodes = Array.from(scopedCodes);
+    // A requested listing keeps its own suffix: krTickerToYahoo knows ~50 KOSDAQ codes, so 38 of the screener's 91 .KQ names
+    // came back as .KS and their quote never reached the page that asked (round 11, the 종목 hero read "—").
+    var listingOf = {};
+    (Array.isArray(requestedSymbols) ? requestedSymbols : []).forEach(function(symbol) { var m = /^(\d{6})\.(KS|KQ)$/i.exec(String(symbol || '')); if (m) listingOf[m[1]] = m[1] + '.' + m[2].toUpperCase(); });
+    function yahooOf(code) { return listingOf[code] || krTickerToYahoo(code); }
     var BATCH_SIZE = 20; // polling API 배치 크기
 
     for (var bi = 0; bi < allCodes.length; bi += BATCH_SIZE) {
@@ -94,7 +99,7 @@ export function installNaverKrCollector(window = globalThis) {
               if (!isFinite(chgVal)) chgVal = null;
 
               if (code && batch.includes(String(code)) && price > 0) {
-                var yahooSym = krTickerToYahoo(code);
+                var yahooSym = yahooOf(code);
                 results.push({
                   symbol: yahooSym,
                   regularMarketPrice: price,
@@ -127,7 +132,7 @@ export function installNaverKrCollector(window = globalThis) {
 
             if (price > 0) {
               results.push({
-                symbol: krTickerToYahoo(code),
+                symbol: yahooOf(code),
                 regularMarketPrice: price,
                 regularMarketChangePercent: chgPct,
                 regularMarketChange: chgVal,
@@ -167,8 +172,8 @@ export function installNaverKrCollector(window = globalThis) {
     }
     var gotSyms = {};
     results.forEach(function(r) { gotSyms[r.symbol] = true; });
-    var missing = allCodesFlat.filter(function(c) { return !gotSyms[krTickerToYahoo(c)]; });
-    if (scopedCodes) missing = Array.from(scopedCodes).filter(function(c) { return !gotSyms[krTickerToYahoo(c)]; });
+    var missing = allCodesFlat.filter(function(c) { return !gotSyms[yahooOf(c)]; });
+    if (scopedCodes) missing = Array.from(scopedCodes).filter(function(c) { return !gotSyms[yahooOf(c)]; });
 
     if (missing.length > 0) {
       var today = new Date();
@@ -218,7 +223,7 @@ export function installNaverKrCollector(window = globalThis) {
 
             if (price > 0 && isFinite(price)) {
               siseResults.push({
-                symbol: krTickerToYahoo(code),
+                symbol: yahooOf(code),
                 regularMarketPrice: price,
                 regularMarketChangePercent: pct != null ? +pct.toFixed(2) : null,
                 regularMarketChange: prev ? (price - prev.close) : null,
@@ -234,7 +239,7 @@ export function installNaverKrCollector(window = globalThis) {
           // 성공 종목 제거
           var gotNow = {};
           siseResults.forEach(function(r) { gotNow[r.symbol] = true; });
-          topMissing = topMissing.filter(function(c) { return !gotNow[krTickerToYahoo(c)]; });
+          topMissing = topMissing.filter(function(c) { return !gotNow[yahooOf(c)]; });
         }
       }
     }

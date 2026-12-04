@@ -1893,12 +1893,13 @@ if (typeof document !== 'undefined') {
   }
   function _aioWriteQuoteStatus(kind, badge, detail, title, state) {
     var node = document.getElementById('live-quote-ts'); if (typeof window._aioWithKrClose === 'function') detail = window._aioWithKrClose(detail); // KR close label (src/app/bootstrap.js)
+    var delay = (state === 'close' || state === 'stale') && typeof window._aioCloseCollectionDelay === 'function' ? String(window._aioCloseCollectionDelay() || '') : ''; // an uncollected US close outranks a close/stale time (page-close.js)
     if (node) {
-      node.textContent = detail;
+      node.textContent = delay ? delay + ' · ' + detail : detail;
       // The topbar shows one chip (dot + data-compact, e.g. "10/20 종가 기준"); the full detail
       // (server time, quote count, KR close) moves into the tap/hover basis card with the title.
-      node.setAttribute('title', detail + ' — ' + title);
-      node.dataset.currentness = state; node.dataset.compact = _aioQuoteChipText(state, badge, detail);
+      node.setAttribute('title', (delay ? delay + ' · ' : '') + detail + ' — ' + title);
+      node.dataset.currentness = delay ? 'stale' : state; node.dataset.compact = delay || _aioQuoteChipText(state, badge, detail);
     }
     _aioRenderTopbarLiveBadge(kind, badge, title);
     return !!node;
@@ -1962,7 +1963,7 @@ if (typeof document !== 'undefined') {
         var observedMs = row ? _aioMetricTs(row.observedAt != null ? row.observedAt : row.ts) : null;
         if (row && row.price != null && /^(?:live:|fx:|quote:)/i.test(source) && observedMs != null) observations.push({ symbol: k, observedMs: observedMs });
       }
-      var snapshotMeta = window._aioMarketSnapshotMeta || {};
+      var snapshotMeta = opts.snapshot || window._aioMarketSnapshotMeta || {};
       var serverMeta = window._serverDataMeta || {};
       var _durableCoverage = snapshotMeta.coverage || serverMeta.marketSnapshotCoverage || {};
       var _durableCount = Number(snapshotMeta.count || _durableCoverage.observed || _durableCoverage.tier0Observed || 0);
@@ -1983,8 +1984,9 @@ if (typeof document !== 'undefined') {
       return false;
     } catch (_) { return false; }
   }
+  // A snapshot landing re-reads the one chooser (live first, the snapshot only without them), so every screen agrees.
   _aioPageBus.register('core-snapshot-topbar', 'aio:marketSnapshot', function(e) {
-    _aioRenderMarketSnapshotTopbar(e && e.detail);
+    _aioRenderQuoteTopbar({ snapshot: e && e.detail });
   });
   // Server metadata can settle before the native snapshot event or before the
   // legacy page bus subscribes. Re-evaluate both sinks after that boundary so
@@ -6642,9 +6644,6 @@ function applyDataSnapshot() {
     } catch(seedErr) { if (typeof _aioLog === 'function') _aioLog('warn', 'snap', '_liveData seed failed: ' + (seedErr && seedErr.message)); }
 
     if (typeof _aioApplySnapshotStaleWarning === 'function') _aioApplySnapshotStaleWarning(S);
-
-    // The CP1-CP8 detail writer and the risk-monitor stale badges left with their absent DOM.
-    if (typeof _aioRenderHomeVix === 'function') _aioRenderHomeVix(); // Home VIX cell repaints from every snapshot apply
   } catch (e) {
     if (typeof _aioLog === 'function') _aioLog('error', 'render', 'applyDataSnapshot failed: ' + e.message); else console.warn('[AIO] applyDataSnapshot error:', e.message);
   }

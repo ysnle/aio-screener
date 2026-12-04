@@ -19,10 +19,10 @@ const DAY_MS = 86400000;
 // v58.64 (DOMAIN #8): the close series lives in domain/market/session/close-series.js; these names stay exported from here.
 import { finite, closeSessionMarket, isCloseSessionDate, buildCloseSeries, closeBasis, alignInput, isUsable, alignmentLabel, sessionPointBack, RECORD_FULL_YEAR, recordPercentile } from '../market/session/close-series.js';
 import { buildLeadershipVerdict } from '../market/regime/leadership-verdict.js';
-import { MARKET_WINDOWS, seriesChange } from '../market/session/market-windows.js';
+import { MARKET_WINDOWS, seriesChange, fieldWindowChange, fieldThrough } from '../market/session/market-windows.js';
 import { signedText, quantile, thresholdText } from '../shared/number.js';
 import { seriesStats as stats, bp, recordEnterLine } from '../market/session/session-stats.js';
-import { oasDelta20Bp, commonDateSplit, hyDelta20Bp, hyObservation, hyWidening20Record, creditDispersion, creditState, creditCause, creditNeutralCause, creditReleaseText } from '../market/credit/credit-read.js';
+import { oasDelta20Bp, commonDateSplit, hyDelta20Bp, hyObservation, hyWidening20Record, creditDispersion, creditState, creditCause, creditNeutralCause, creditReleaseText, hyWindowName } from '../market/credit/credit-read.js';
 import { maOrder, MA_ORDER_WORD } from '../technical/ma-order.js';
 import { latchedState } from '../shared/latch.js';
 import { claim, say, NOTHING, digitsApart, figureDigits, printedValue } from '../shared/claim.js';
@@ -32,6 +32,7 @@ import { breadthScopeOf } from '../market/breadth/screener-breadth.js';
 import { AXIS_LABELS, STATE_LABELS } from '../shared/market-vocabulary.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { closeMoveGrade } from '../market/session/move-size.js';
+import { lagWindow } from '../market/session/lag-span.js';
 import { computeCompositeFearGreed } from '../market/sentiment/composite-fear-greed.js';
 import { fearGreedBand } from '../market/sentiment/metrics.js'; // v58.69: F&G 20 is 극단 공포 (CNN bands), not 공포
 import { volatilityState, termStateOf } from '../market/sentiment/volatility-state.js';
@@ -87,7 +88,6 @@ const SERIES_FIELDS = ['spx', 'nasdaq', 'ndx', 'rut', 'vix', 'vix3m', 'tnx', 'dx
 // P1651: a Korean index close belongs to its own KRX session (P1628). Capping it at the US basis showed the 10/8 KOSPI
 // on 10/12 evening while that day's KRX close (-3.6%) was already published; it is aligned to the latest completed
 // KRX session instead and carries its own date.
-const KR_SESSION_FIELDS = new Set(['kospi']);
 export function krSessionThrough(now = Date.now()) {
   return latestCompletedKrSession(now)?.date || null;
 }
@@ -289,11 +289,12 @@ export function oilCheckOf(history = [], through = null) {
 // placed. The US axis states are unchanged; this is description and ordering only.
 export const KR_SHOCK_TAIL_PCT = 5;
 const KR_RECORD_MEMO = new WeakMap();
-export function koreaMoveRecord(history = [], { now = Date.now() } = {}) {
+/** { date, d1, d5, rec1, rec5, tail1, tail5, tail, extreme } for a KRX index field (kospi, kosdaq), or null under two closes. */
+export function koreaMoveRecord(history = [], { now = Date.now(), field = 'kospi' } = {}) {
   const through = krSessionThrough(now);
-  const memo = Array.isArray(history) ? KR_RECORD_MEMO.get(history) : null;
+  const memo = Array.isArray(history) ? KR_RECORD_MEMO.get(history)?.[field] : null;
   if (memo && memo.through === through) return memo.result;
-  const series = buildCloseSeries(history, 'kospi', { through });
+  const series = buildCloseSeries(history, field, { through });
   let result = null;
   if (series.length >= 2) {
     const changes = (n) => {
@@ -307,8 +308,9 @@ export function koreaMoveRecord(history = [], { now = Date.now() } = {}) {
     const one = changes(1);
     const five = changes(5);
     const latest = (list) => list.at(-1)?.date === last.date ? list.at(-1).value : null;
-    const d1 = latest(one);
-    const d5 = latest(five);
+    // The printed moves are the one per-market window (fieldWindowChange) 시장 상태's story reads; the lists rank them.
+    const d1 = latest(one) == null ? null : fieldWindowChange(history, field, 1, { nowMs: now })?.pct ?? null;
+    const d5 = latest(five) == null ? null : fieldWindowChange(history, field, MARKET_WINDOWS.week, { nowMs: now })?.pct ?? null;
     const rec1 = d1 == null ? null : recordPercentile(one, d1);
     const rec5 = d5 == null ? null : recordPercentile(five, d5);
     const tailOf = (rec) => rec?.pct == null ? null : Math.min(rec.pct, 100 - rec.pct);
@@ -316,7 +318,7 @@ export function koreaMoveRecord(history = [], { now = Date.now() } = {}) {
     const tail = tails.length ? Math.min(...tails) : null;
     result = { date: last.date, d1, d5, rec1, rec5, tail1: tailOf(rec1), tail5: tailOf(rec5), tail, extreme: tail != null && tail <= KR_SHOCK_TAIL_PCT };
   }
-  if (Array.isArray(history)) KR_RECORD_MEMO.set(history, { through, result });
+  if (Array.isArray(history)) KR_RECORD_MEMO.set(history, { ...KR_RECORD_MEMO.get(history), [field]: { through, result } });
   return result;
 }
 /** "하위 6%" — the side of the record a change sits on, never a grade. */
@@ -346,7 +348,8 @@ export function alignMarketInputs({ history = [], credit = {}, rates = {}, now =
   const alignments = {};
   const s = {};
   for (const field of SERIES_FIELDS) {
-    if (KR_SESSION_FIELDS.has(field) && krThrough) {
+    // Every KRX field (closeSessionMarket), not a list of names, reads its own sessions: one owner for which market a field is.
+    if (closeSessionMarket(field) === 'KR' && krThrough) {
       const stat = stats(buildCloseSeries(history, field, { through: krThrough }), 'KR');
       const lag = stat?.date ? countOpenSessionsBetween(stat.date, krThrough, 'KR') : null;
       alignments[field] = !stat ? { status: 'missing', date: null, lag: null } : { status: lag === 0 ? 'aligned' : lag <= 2 ? 'lagged' : 'stale', date: stat.date, lag, market: 'KR' };
@@ -386,12 +389,22 @@ export function alignMarketInputs({ history = [], credit = {}, rates = {}, now =
   // v57.91: the date guard below blocks only the real-vs-breakeven split; the real yield's own 5-session change
   // stays readable (10/14 TIPS beside a 10/15 breakeven read as '실질금리 자료 미수신' in the gold sentence).
   r.realOwn5 = r.realYield10Delta5;
-  if (rates.realAsOf && rates.breakevenAsOf && day(rates.realAsOf) !== day(rates.breakevenAsOf)) {
+  // lag-span.js: with the published series loaded, the real yield's own change and the real/breakeven split are the
+  // series' five observations (on their common dates for the split), named with those dates; 금리와 환율's cards read the
+  // same windows, so the two screens print one number per change.
+  const realWin = r.realOwn5 == null ? null : lagWindow(macroHistory, 'realYield10', { sessions: 5, through: basis, scale: 1 });
+  if (realWin) { r.realOwn5 = realWin.bp; r.realOwnName = realWin.label; }
+  const sharedSplit = r.realYield10Delta5 != null && r.breakeven10Delta5 != null ? commonDateSplit(macroHistory, basis) : null;
+  if (sharedSplit) {
+    r.realYield10Delta5 = sharedSplit.real5; r.breakeven10Delta5 = sharedSplit.breakeven5;
+    r.splitDate = sharedSplit.date; r.splitName = sharedSplit.label;
+  } else if (rates.realAsOf && rates.breakevenAsOf && day(rates.realAsOf) !== day(rates.breakevenAsOf)) {
     // The two series publish a day apart: read the split on their latest common date.
     const common = commonDateSplit(macroHistory, basis);
     r.realYield10Delta5 = common ? common.real5 : null;
     r.breakeven10Delta5 = common ? common.breakeven5 : null;
     r.splitDate = common?.date;
+    r.splitName = common?.label;
     if (!common) r.splitHeld = `실질금리(${day(rates.realAsOf)})와 기대인플레이션(${day(rates.breakevenAsOf)})의 기준일이 달라 나누지 않았습니다.`;
   }
   // The split ends on the FRED date, usually a session before the 10-year quote; the sentence names that date.
@@ -473,7 +486,7 @@ export function buildMarketRead(input = {}) {
       ? (lead > 0 ? '실질금리 상승이 멈추는지 — 멈추지 않으면 성장주 밸류에이션 부담 지속' : '실질금리 하락이 이어지는지 — 성장 둔화가 함께인지는 경기 지표로 따로 확인')
       : (lead > 0 ? '유가와 다음 물가 지표가 기대인플레를 더 밀어 올리는지' : '유가와 다음 물가 지표가 기대인플레 하락을 이어 가는지');
     add(realLed ? 'real-yield-led' : 'breakeven-led', 78,
-      `10년물 ${shortDate(r.splitDate)}까지 5거래일 변화 중 실질금리 ${signed(real5, 0, 'bp')}·기대인플레 ${signed(bei5, 0, 'bp')}${r.realYield10 != null ? `(실질금리 ${fmt(r.realYield10)}%)` : ''}.`, 'rates',
+      `10년물 ${r.splitName || `${shortDate(r.splitDate)}까지 5거래일`} 변화 중 실질금리 ${signed(real5, 0, 'bp')}·기대인플레 ${signed(bei5, 0, 'bp')}.${r.realYield10 != null ? ` 실질금리 수준은 ${fmt(r.realYield10)}%입니다.` : ''}`, 'rates',
       { reading, check });
   }
   // (b) short vs long end — policy expectations or the long end itself;
@@ -592,9 +605,9 @@ export function buildMarketRead(input = {}) {
         // Codex browser audit H19: rate sensitivity is one possible path, not the established cause.
         : creditCalm ? `하이일드 스프레드(${fmt(hyBp, 0)}bp)가 낮고 5일·20거래일 모두 넓어지지 않아 신용 위험이 원인이라는 신호는 없습니다. 금리 부담이 그럴듯한 설명이지만, 실적 차이·업종 구성·유동성도 같은 결과를 만들 수 있습니다.`
           // v57.86 (live review): below the 350bp level the 부담 comes from the 20-session move, not the level — say which.
-          : credit === 'burden' ? `하이일드 스프레드가 ${hyBp != null && hyBp < RULES.credit.tightBelowBp ? `수준은 낮지만 빠르게 넓어지는 중(${fmt(hyBp, 0)}bp${c.hy20 != null ? `, 20거래일 ${signed(c.hy20, 0, 'bp')}` : ''})` : `부담 구간(${fmt(hyBp, 0)}bp${hyWeek != null ? `, 5일 ${signed(hyWeek, 0, 'bp')}` : ''})`}이라 자금 조달 부담이 중소형주를 누르고 있을 수 있습니다. 금리 부담, 실적 차이, 업종 구성도 함께 확인합니다.`
-            : credit === 'neutral' && widening20 ? `하이일드 스프레드는 ${fmt(hyBp, 0)}bp로 낮은 편이지만 20거래일 동안 ${signed(c.hy20, 0, 'bp')} 넓어지는 중이라 신용 원인을 배제하지 못합니다. 금리 부담, 실적 차이, 업종 구성도 같은 결과를 만들 수 있습니다.`
-              : credit === 'neutral' ? `신용 지표가 중립(하이일드 ${fmt(hyBp, 0)}bp${hyWeek != null ? `, 5일 ${signed(hyWeek, 0, 'bp')}` : ''})이라 신용 원인을 배제하지 못합니다. 금리 부담, 실적 차이, 업종 구성 중 무엇 때문인지는 이 숫자만으로 가려지지 않습니다.`
+          : credit === 'burden' ? `하이일드 스프레드가 ${hyBp != null && hyBp < RULES.credit.tightBelowBp ? `수준은 낮지만 빠르게 넓어지는 중(${fmt(hyBp, 0)}bp${c.hy20 != null ? `, ${hyWindowName(c.hyObservation, 20)} ${signed(c.hy20, 0, 'bp')}` : ''})` : `부담 구간(${fmt(hyBp, 0)}bp${hyWeek != null ? `, ${hyWindowName(c.hyObservation, 5)} ${signed(hyWeek, 0, 'bp')}` : ''})`}이라 자금 조달 부담이 중소형주를 누르고 있을 수 있습니다. 금리 부담, 실적 차이, 업종 구성도 함께 확인합니다.`
+            : credit === 'neutral' && widening20 ? `하이일드 스프레드는 ${fmt(hyBp, 0)}bp로 낮은 편이지만 ${hyWindowName(c.hyObservation, 20)} 동안 ${signed(c.hy20, 0, 'bp')} 넓어지는 중이라 신용 원인을 배제하지 못합니다. 금리 부담, 실적 차이, 업종 구성도 같은 결과를 만들 수 있습니다.`
+              : credit === 'neutral' ? `신용 지표가 중립(하이일드 ${fmt(hyBp, 0)}bp${hyWeek != null ? `, ${hyWindowName(c.hyObservation, 5)} ${signed(hyWeek, 0, 'bp')}` : ''})이라 신용 원인을 배제하지 못합니다. 금리 부담, 실적 차이, 업종 구성 중 무엇 때문인지는 이 숫자만으로 가려지지 않습니다.`
                 : '중소형주가 상대적으로 약합니다. 금리 부담, 실적 차이, 업종 구성 중 무엇 때문인지는 이 숫자만으로 가려지지 않습니다.'
     });
   }
@@ -623,7 +636,8 @@ export function buildMarketRead(input = {}) {
   // v57.81: a 20-session widening at the top of its own record is the credit axis's 부담 — not "경계선 아래".
   const fearBelow = RULES.fearGreed.fearBelow; // v57.84: one fear line with the F&G band (was a separate 35)
   if (fg != null && fg < fearBelow && hyBp != null && c.hy20Stress) {
-    add('fear-with-credit-widening', 80, `공포·탐욕 ${fmt(fg, 0)}(${fearGreedBand(fg).label})와 함께 하이일드 스프레드가 20거래일 ${signed(c.hy20, 0, 'bp')} 넓어졌습니다(${fmt(hyBp, 0)}bp${c.hy20Record?.pct != null ? `, ${hyRecordText(c.hy20Record)}` : ''}).`, 'risk', {
+    // Three sentences of at most three figures — the widening and its level, its rank, the fear.
+    add('fear-with-credit-widening', 80, `하이일드 스프레드가 ${hyWindowName(c.hyObservation, 20)} ${signed(c.hy20, 0, 'bp')} 넓어져 ${fmt(hyBp, 0)}bp입니다.${c.hy20Record?.pct != null ? ` ${hyRecordText(c.hy20Record)}입니다.` : ''} 공포·탐욕은 ${fmt(fg, 0)}(${fearGreedBand(fg).label})입니다.`, 'risk', {
       reading: hyBp < RULES.credit.tightBelowBp ? '수준은 아직 낮지만 확대 폭이 드문 수준이라, 공포가 신용 시장으로 번지는 중인지 확인할 단계입니다.' : '수준도 경계선을 넘었고 확대 폭이 드문 수준이라, 공포가 신용 시장으로 번지는 중입니다.',
       // This branch is the 20-session 부담, so there is no 양호 condition left to lose.
       check: `하이일드 스프레드의 20거래일 확대가 +${RULES.credit.widen20dBp}bp 아래로 줄어드는지(현재 ${signed(c.hy20, 0, 'bp')}), ${hyBp < RULES.credit.tightBelowBp ? `수준이 ${RULES.credit.tightBelowBp}bp 위로 올라서는지(현재 ${fmt(hyBp, 0)}bp, 지금 부담은 확대 속도에서 나옴)` : `수준이 ${RULES.credit.tightBelowBp}bp 아래로 내려오는지(현재 ${fmt(hyBp, 0)}bp, 내려와야 양호 조건 충족)`}` // v58.75 (persona review): "350bp를 넘는지" had no direction
@@ -633,7 +647,7 @@ export function buildMarketRead(input = {}) {
     const widening20 = c.hy20 != null && c.hy20 >= RULES.credit.widen20dBp; // T05
     add('fear-without-credit-stress', 80, `공포·탐욕 ${fmt(fg, 0)}(${fearGreedBand(fg).label})인데 하이일드 스프레드 ${fmt(hyBp, 0)}bp·VIX ${fmt(vix.value)}는 경계선 아래입니다${hyWeek != null ? ` (하이일드 5일 ${signed(hyWeek, 0, 'bp')}${c.hy20 != null ? `, 20거래일 ${signed(c.hy20, 0, 'bp')}` : ''})` : ''}.`, 'risk', {
       reading: widening || widening20
-        ? `아직 ${RULES.credit.tightBelowBp}bp 아래지만 ${widening ? `5일 ${signed(hyWeek, 0, 'bp')}` : `20거래일 ${signed(c.hy20, 0, 'bp')}`} 확대됐습니다 — 공포가 신용으로 번지지 않았다고 말하려면 확대가 멈추는지 확인이 필요합니다.`
+        ? `아직 ${RULES.credit.tightBelowBp}bp 아래지만 ${widening ? `${hyWindowName(c.hyObservation, 5)} ${signed(hyWeek, 0, 'bp')}` : `${hyWindowName(c.hyObservation, 20)} ${signed(c.hy20, 0, 'bp')}`} 확대됐습니다 — 공포가 신용으로 번지지 않았다고 말하려면 확대가 멈추는지 확인이 필요합니다.`
         : creditState({ hyBp, hy5: hyWeek, hy20: c.hy20, hy20Stress: c.hy20Stress, lowerRated: c.lowerRated }) === 'favorable' ? '공포가 아직 신용 시장으로 번지지 않았습니다.' : `아직 ${RULES.credit.tightBelowBp}bp 아래지만 5일 변화가 줄지 않아 신용 판정이 양호는 아닙니다 — 번지는지 확인할 단계입니다.`, /* v57.84: 'not spread' only when the shared credit verdict is 양호 */
       check: `하이일드 스프레드가 ${RULES.credit.tightBelowBp}bp 위로 올라서는지(현재 ${fmt(hyBp, 0)}bp${creditState({ hyBp, hy5: hyWeek, hy20: c.hy20, hy20Stress: c.hy20Stress, lowerRated: c.lowerRated }) === 'favorable' ? ', 올라서면 양호 조건 상실' : ''}), 5일 확대가 멈추는지(현재 ${hyWeek == null ? '—' : signed(hyWeek, 0, 'bp')})`
     });
@@ -677,9 +691,9 @@ export function buildMarketRead(input = {}) {
 
   const realOwn5 = r.realOwn5 == null ? null : r.realOwn5 * 100;
   if (gold20 != null && tnx20 != null && gold20 <= -B.goldFall20dPct && tnx20 >= B.goldRates20dBp && !statements.some((row) => row.id === 'gold-high')) add('gold-down-rates-up', 60, `금 20일 ${signed(gold20)}${win20(s.gold)}·10년물 20일 ${signed(tnx20, 0, 'bp')}${win20(tnx)}.`, 'commodities', {
-    reading: realOwn5 != null && realOwn5 > 0 ? `실질금리도 5일 ${signed(realOwn5, 0, 'bp')} 올라, 실질금리 상승이 금을 누르는 경로와 맞습니다.`
+    reading: realOwn5 != null && realOwn5 > 0 ? `실질금리도 ${r.realOwnName || '5일'} ${signed(realOwn5, 0, 'bp')} 올라, 실질금리 상승이 금을 누르는 경로와 맞습니다.`
       // v57.87 (10/16 audit): the published real-yield change is the 5-session one; say what it shows instead of '확인 필요'.
-      : realOwn5 != null ? `금 20일 하락은 10년물 금리 상승과 겹쳤지만, 실질금리는 최근 5일 ${signed(realOwn5, 0, 'bp')}로 ${realOwn5 < 0 ? '내렸습니다' : '제자리였습니다'}. 20일 동안의 실질금리 변화는 금리·환율 화면에서 봅니다.` : '실질금리 자료가 없어 금 하락이 실질금리 상승 때문인지는 가리지 않습니다.'
+      : realOwn5 != null ? `금 20일 하락은 10년물 금리 상승과 겹쳤지만, 실질금리는 최근 ${r.realOwnName || '5일'} ${signed(realOwn5, 0, 'bp')}로 ${realOwn5 < 0 ? '내렸습니다' : '제자리였습니다'}. 20일 동안의 실질금리 변화는 금리·환율 화면에서 봅니다.` : '실질금리 자료가 없어 금 하락이 실질금리 상승 때문인지는 가리지 않습니다.'
   });
   // 6. Oil and yields — the inflation channel.
   const wti20 = s.wti ? pct(s.wti.value, s.wti.d20) : null;
@@ -768,7 +782,7 @@ export function buildMarketRead(input = {}) {
   const creditFields = { '하이일드 스프레드': 'hy', 'F&G': 'fg' };
   const facts = drivers.flatMap((driver) => driver.values.map(([label, value]) => {
     const field = factFields[label];
-    const point = field ? buildCloseSeries(input.history, field, { through: KR_SESSION_FIELDS.has(field) ? (krSessionThrough(input.now ?? Date.now()) || basis) : basis, includeProvenance: true }).at(-1) : null;
+    const point = field ? buildCloseSeries(input.history, field, { through: fieldThrough(field, basis, input.now ?? Date.now()), includeProvenance: true }).at(-1) : null;
     const key = creditFields[label];
     return { label, value: withMoves[label] || value, observedAt: point?.observedAt || input.credit?.[`${key}AsOf`] || null,
       source: point?.source || (!point ? input.credit?.[`${key}Source`] : null) || null,
@@ -850,7 +864,7 @@ export function bottomWatchOf({ s = {}, c = {}, input = {}, basis = null } = {})
     item('나스닥 100이 50일선 위', above50(on(s.ndx)), s.ndx?.ma50 != null ? `나스닥 100 50일선 ${signed(pct(s.ndx.value, s.ndx.ma50))}` : null),
     item('SOXX가 50일선 위', above50(on(s.soxx)), s.soxx?.ma50 != null ? `SOXX 50일선 ${signed(pct(s.soxx.value, s.soxx.ma50))}` : null),
     item(`마감일 거래량 늘며 4% 이상 오른 종목이 내린 종목의 ${W.thrustRatio}배 이상`, movers ? movers.state === 'thrust' : null, movers ? `4% 상승 ${fmt(movers.day.up, 0)} / 하락 ${fmt(movers.day.down, 0)}` : null),
-    item('하이일드 스프레드 5일 확대 멈춤', c.hy5 == null ? null : c.hy5 <= 0, c.hy5 == null ? null : `하이일드 5일 ${signed(c.hy5, 0, 'bp')}`)
+    item('하이일드 스프레드 5일 확대 멈춤', c.hy5 == null ? null : c.hy5 <= 0, c.hy5 == null ? null : `하이일드 ${hyWindowName(c.hyObservation, 5)} ${signed(c.hy5, 0, 'bp')}`)
   ];
   const tally = (list) => ({ met: list.filter((row) => row.ok === true).length, known: list.filter((row) => row.ok != null).length, total: list.length });
   const ex = tally(exhaustion), cf = tally(confirmation);
@@ -1504,7 +1518,7 @@ export function buildMarketRegime(input = {}) {
       ['미 10년물', tnx ? `${fmt(tnx.value)}% (5거래일 ${signed(tnx5, 0, 'bp')}, 20일 ${signed(tnx20, 0, 'bp')})` : null],
       ['1년 범위 내 위치', tnx?.yearPosition == null ? null : `${fmt(tnx.yearPosition * 100, 0)}%`],
       ['5거래일 급등 기준', !tnx || !changes5.length ? null : `+${fmt(shockAt, 0)}bp 이상이면 부담${shockOn ? `, +${R.shock5dExitBp}bp 아래로 줄 때까지 유지` : ''}`],
-      ['실질금리 / 기대인플레 (5거래일)', real5 == null || bei5 == null ? null : `${signed(real5, 0, 'bp')} / ${signed(bei5, 0, 'bp')}`],
+      ['실질금리 / 기대인플레 (5거래일)', real5 == null || bei5 == null ? null : `${signed(real5, 0, 'bp')} / ${signed(bei5, 0, 'bp')}${r.splitName ? ` · ${r.splitName}` : ''}`],
       ['실질금리 (10년 TIPS)', r.realYield10 == null ? null : `${fmt(r.realYield10)}%`],
       reasonRow(...ratesReason)
     ], flip, alignments.tnx, [alignments.tnx, alignments.tnx, alignments.tnx, alignments.rates, alignments.rates]));
@@ -1530,7 +1544,8 @@ export function buildMarketRegime(input = {}) {
   {
     const { hyBp, hy5, hy20 } = c;
     const widening20 = hy20 != null && hy20 >= RULES.credit.widen20dBp;
-    const month = hy20 == null ? '' : `, 20거래일 ${signed(hy20, 0, 'bp')}`;
+    // Each change names its own observation window (lag-span.js): "5거래일(11/19 → 11/27)".
+    const month = hy20 == null ? '' : `, ${hyWindowName(c.hyObservation, 20)} ${signed(hy20, 0, 'bp')}`;
     const state = creditState({ hyBp, hy5, hy20, hy20Stress: c.hy20Stress, lowerRated: c.lowerRated });
     // the CCC leg alone keeps the verdict off 양호 (every other leg reads 양호).
     const cccHeld = state === 'neutral' && c.lowerRated && creditState({ hyBp, hy5, hy20, hy20Stress: c.hy20Stress }) === 'favorable';
@@ -1590,7 +1605,7 @@ export function buildMarketRegime(input = {}) {
         : state === 'favorable' ? `하이일드 스프레드 ${RULES.credit.tightBelowBp}bp 이상, 5일 확대, 20거래일 +${RULES.credit.widen20dBp}bp 이상 확대, CCC가 하이일드보다 60관측 ${RULES.credit.cccGap60dBp}bp 이상 더 확대 중 하나면 중립, ${RULES.credit.stressAtBp}bp 이상, 5일 +${RULES.credit.widen5dBp}bp 확대, 20거래일 확대가 자체 기록 상위 ${100 - RULES.credit.stress20dPct}% 중 하나면 부담`
           : `하이일드 스프레드 ${RULES.credit.tightBelowBp}bp 미만에 5일 축소·보합, 20거래일 확대 +${RULES.credit.widen20dBp}bp 미만이면 양호, ${RULES.credit.stressAtBp}bp 이상, 5일 +${RULES.credit.widen5dBp}bp 확대, 20거래일 확대가 자체 기록 상위 ${100 - RULES.credit.stress20dPct}% 중 하나면 부담`;
     axes.push(axis('credit', state, [
-      ['하이일드 스프레드', hyBp == null ? null : `${fmt(hyBp, 0)}bp${hy5 != null ? ` (5거래일 ${signed(hy5, 0, 'bp')}${month})` : ''}`],
+      ['하이일드 스프레드', hyBp == null ? null : `${fmt(hyBp, 0)}bp${hy5 != null ? ` (${hyWindowName(c.hyObservation, 5)} ${signed(hy5, 0, 'bp')}${month})` : ''}`],
       ['공포·탐욕 (참고)', c.fg == null ? null : fmt(c.fg, 0)],
       ['석 달 변화 (하이일드 / CCC / 투자등급)', dispersion ? dispersion.row : null],
       reasonRow(creditReason)
@@ -1800,11 +1815,11 @@ export function buildMarketRegime(input = {}) {
   // P1591 (M02): the HY clause follows the observed 5-day direction — "확대가 이어지면" read as already widening
   // when the spread had narrowed 9bp.
   const hyClause = c?.hy5 == null ? '하이일드 스프레드의 5일 방향은 아직 확인하지 못했습니다'
-    : c.hy5 > 0 ? `하이일드 스프레드가 5일간 ${Math.round(c.hy5)}bp 넓어졌습니다 — 확대가 계속되면 결론이 바뀔 수 있습니다`
+    : c.hy5 > 0 ? `하이일드 스프레드가 ${hyWindowName(c.hyObservation, 5)} ${Math.round(c.hy5)}bp 넓어졌습니다 — 확대가 계속되면 결론이 바뀔 수 있습니다`
       : c.hy20 != null && c.hy20 >= RULES.credit.widen20dBp
         // P1685: after a month of widening a 5-day narrowing is a pause, not "not widening".
-        ? `하이일드 스프레드는 20거래일 동안 ${Math.round(c.hy20)}bp 넓어진 뒤 최근 5일 ${Math.abs(Math.round(c.hy5))}bp ${c.hy5 < 0 ? '좁아졌습니다' : '멈췄습니다'} — 확대가 다시 이어지면 결론이 바뀔 수 있습니다`
-        : `하이일드 스프레드는 5일간 ${Math.abs(Math.round(c.hy5))}bp ${c.hy5 < 0 ? '좁아졌습니다' : '변화가 없습니다'} — 확대로 돌아서면 결론이 바뀔 수 있습니다`;
+        ? `하이일드 스프레드는 ${hyWindowName(c.hyObservation, 20)} 동안 ${Math.round(c.hy20)}bp 넓어진 뒤 최근 ${hyWindowName(c.hyObservation, 5)} ${Math.abs(Math.round(c.hy5))}bp ${c.hy5 < 0 ? '좁아졌습니다' : '멈췄습니다'} — 확대가 다시 이어지면 결론이 바뀔 수 있습니다`
+        : `하이일드 스프레드는 ${hyWindowName(c.hyObservation, 5)} ${Math.abs(Math.round(c.hy5))}bp ${c.hy5 < 0 ? '좁아졌습니다' : '변화가 없습니다'} — 확대로 돌아서면 결론이 바뀔 수 있습니다`;
   if (byId.volatility?.state === 'favorable' && byId.rates?.state === 'burden') addConflict('금리는 부담이지만 투매는 아직 없습니다.', `금리는 부담인데 변동성은 낮음 — 금리 부담에 따른 투매는 아직 없습니다. ${hyClause}.`);
   // Owner 2026-10-18: a weak tape shows the other side too — whether selling looks exhausted and whether a rebound is
   // confirmed (bottom-type note: 소진 → 반등의 질 → 확인). Counts of conventions, not a bottom call.
@@ -1958,7 +1973,8 @@ function leadershipAxis({ s, basis, leadership, axis, alignments, history, move 
   // v59.70 (screen review 10): no SOXX close yet (the column is new to the producer) — the row is not drawn until it has one.
   row.observed = !!semis;
   // The level beside the 5-session change column (the row's change5), so the two cells do not repeat one number.
-  row.faceValue = semis?.ma50 ? `${ticker} 50일선 대비 ${signed(pct(semis.value, semis.ma50))}` : null;
+  // The value is the fund's close (history 'soxx'), not the SOX index: the face says so beside the index-named rows.
+  row.faceValue = semis?.ma50 ? `${ticker}(ETF) 50일선 대비 ${signed(pct(semis.value, semis.ma50))}` : null;
   row.change5 = semis5 == null ? null : signed(semis5);
   return row;
 }

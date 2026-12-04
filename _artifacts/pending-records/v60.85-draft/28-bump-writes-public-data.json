@@ -1,0 +1,31 @@
+{
+  "p": {
+    "title": "버전 올림이 발행 데이터에 버전을 써 병합 충돌을 만듦",
+    "symptom": "병렬 브랜치 병합 때마다 public-data/operations-status.json에서 충돌이 났고 해소 스크립트 다섯 개가 필요했다.",
+    "root_cause": "bump-version이 생산자 산출물인 operations-status.json에 앱 버전을 써넣었다.",
+    "fix": "그 기록과 --align-generated, align-generated-version.mjs, post-merge-align.mjs, resolve-generated-conflicts.mjs, resolve-data-manifest-merge.mjs, ci-generated-conflict-fixture.mjs를 지웠다. 중복 핀 드리프트 경보(ci-browser-data-pin-drift-check)도 지웠다. 생산자·계약의 appRevision 제거는 전체 push CI 통과 뒤 2단계.",
+    "violated_rule": "public-data/는 생산자만 쓴다",
+    "prevention": "약함: bump-version이 public-data에 쓰지 않음을 단정하는 게이트는 없다. 지운 스크립트는 ci-qa-pipeline-contract-check의 도달성 검사로만 확인된다.",
+    "verification": "node scripts/ci-qa-pipeline-contract-check.mjs",
+    "files": [
+      "scripts/bump-version.mjs",
+      "scripts/post-merge-align.mjs",
+      "scripts/resolve-data-manifest-merge.mjs",
+      "scripts/ci-generated-conflict-fixture.mjs",
+      "scripts/ci-browser-data-pin-drift-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-28",
+      "text": "{P} 버전 올림이 발행 데이터에 버전을 써 병합 충돌을 만듦 — 재발 검사",
+      "verify_by": "WEAK — scripts/ci-qa-pipeline-contract-check.mjs 'every ci-* script is reachable or explicitly retired' only; no case asserts bump-version leaves public-data/ untouched"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "버전 올림이 발행 데이터를 건드리지 않음({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

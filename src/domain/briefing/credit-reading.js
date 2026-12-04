@@ -4,7 +4,7 @@ import { RULES } from '../rules/thresholds.js';
 import { readNumber, signedText } from '../shared/number.js';
 import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { RECORD_FULL_YEAR } from './market-read.js';
-import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseText, creditDispersion, oasDelta20Bp } from '../market/credit/credit-read.js';
+import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseText, creditDispersion, oasDelta20Bp, hyWindowName } from '../market/credit/credit-read.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 
 /**
@@ -20,7 +20,7 @@ export function creditJudgement(macroHistory, through = null) {
   const hy20Stress = record ? !!record.stress : (hy20Bp != null && hy20Bp >= RULES.credit.widen20dBp && hy20Bp >= RULES.credit.stress20dMultiple * RULES.credit.widen20dBp);
   const lowerRated = creditDispersion(macroHistory, through)?.lowerRated === true;
   const state = creditState({ hyBp, hy5, hy20: hy20Bp, hy20Stress, lowerRated });
-  return { state, lowerRated, cause: creditCause({ hyBp, hy5, hy20Record: hy20Stress ? { stress: true } : null }), hyBp, hy5, hy20: hy20Bp, record, date: obs.asOf };
+  return { state, lowerRated, cause: creditCause({ hyBp, hy5, hy20Record: hy20Stress ? { stress: true } : null }), hyBp, hy5, hy20: hy20Bp, record, date: obs.asOf, window5: obs.window5 || null, window20: obs.window20 || null };
 }
 
 /**
@@ -72,16 +72,16 @@ export function creditReading(j, { reach = null } = {}) {
   const tail = reach && reach.state !== 'quiet' ? ` 등급별 번짐: ${reach.label}.` : '';
   if (j.state === 'burden') {
     if (j.cause.level) return `하이일드가 ${pct(j.hyBp)}로 부담 기준 ${C.stressAtBp / 100}% 위입니다. 주가 조정이 신용 문제로 번질 수 있는 수준입니다.${tail}`;
-    if (j.cause.fast5) return `하이일드가 5거래일 ${move(j.hy5)} 빠르게 벌어졌습니다. ${levelNote}${tail}`;
+    if (j.cause.fast5) return `하이일드가 ${hyWindowName(j, 5)} ${move(j.hy5)} 빠르게 벌어졌습니다. ${levelNote}${tail}`;
     // under the record's entry line the 부담 is the latch holding — say so and since when, instead of calling
     // a 88th-percentile month '자체 기록에서 빠른 확대'.
     const rec = j.record;
     if (rec && j.hy20 != null && rec.enterBp != null && j.hy20 < rec.enterBp) {
-      return `하이일드 20거래일 확대(${move(j.hy20)})는 진입선(+${Math.round(rec.enterBp)}bp) 아래로 내려왔지만, ${rec.since ? `${Number(rec.since.slice(5, 7))}/${Number(rec.since.slice(8, 10))}에 시작된 ` : ''}확대 부담 판정이 이어지고 있습니다(5거래일 ${move(j.hy5)}). ${levelNote}${tail}`;
+      return `하이일드 ${hyWindowName(j, 20)} 확대(${move(j.hy20)})는 진입선(+${Math.round(rec.enterBp)}bp) 아래로 내려왔지만, ${rec.since ? `${Number(rec.since.slice(5, 7))}/${Number(rec.since.slice(8, 10))}에 시작된 ` : ''}확대 부담 판정이 이어지고 있습니다(${hyWindowName(j, 5)} ${move(j.hy5)}). ${levelNote}${tail}`;
     }
-    return `하이일드가 20거래일 ${move(j.hy20)} 벌어져 자체 기록에서 빠른 확대입니다. ${levelNote}${tail}`;
+    return `하이일드가 ${hyWindowName(j, 20)} ${move(j.hy20)} 벌어져 자체 기록에서 빠른 확대입니다. ${levelNote}${tail}`;
   }
-  if (j.hy20 != null && j.hy20 >= C.widen20dBp) return `하이일드가 20거래일 ${move(j.hy20)} 벌어져 경계 쪽으로 움직이고 있습니다.${tail}`;
+  if (j.hy20 != null && j.hy20 >= C.widen20dBp) return `하이일드가 ${hyWindowName(j, 20)} ${move(j.hy20)} 벌어져 경계 쪽으로 움직이고 있습니다.${tail}`;
   return `${j.state === 'favorable' ? '주가가 움직여도 스프레드가 넓어지지 않아 신용 문제는 아닙니다.' : '스프레드 수준·방향이 경계선입니다.'}${tail}`;
 }
 

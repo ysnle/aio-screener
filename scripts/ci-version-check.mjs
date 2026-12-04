@@ -110,11 +110,4 @@ check(
 report();
 console.log(`Version sync OK: ${version} (${cachebusters.length} cachebusters)`);
 }, 'code'],
-['operations-status-revision', async () => {
-const operationsStatus = JSON.parse(read('public-data/operations-status.json'));
-check('operations status appRevision', operationsStatus.appRevision === version, `expected ${version}`);
-check('operations status browser revision', operationsStatus.planes?.browser?.revision === version, `expected ${version}`);
-report();
-console.log(`Operations status revision OK: ${version}`);
-}, 'data'],
 ]);

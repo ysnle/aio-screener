@@ -209,7 +209,7 @@ export function installAnswerLinkClose(documentRef, close) {
   if (!msgs || msgs._aioAnswerLinks) return;
   msgs._aioAnswerLinks = true;
   msgs.addEventListener('click', (event) => {
-    const link = event.target?.closest?.('a.lch-ent');
+    const link = event.target?.closest?.('a.lch-ent, a.ai-answer-link');
     const panel = documentRef.getElementById('ai-panel');
     const view = documentRef.defaultView;
     if (link && panel && view && panel.getBoundingClientRect().width >= view.innerWidth * 0.9) setTimeout(close, 0);

@@ -304,6 +304,8 @@ try {
   // reader who lands on 오늘 and then opens 시장 신호 actually gets.
   await page.waitForFunction(() => document.getElementById('home-daily-loop')?.dataset.aioDailyLoopRenderer === 'native', null, { timeout: 10000 }).catch(() => {});
   const interactiveStart = Date.now();
+  // The page clock at the switch: the lazy dump (AIO_BOOT_LAZY_DUMP) marks which files 오늘 loaded before it.
+  const switchAtMs = await page.evaluate(() => Math.round(performance.now()));
   await page.evaluate(() => window.showPage('signal'));
   const routeMs = Date.now() - interactiveStart;
   // Deliberate post-boot observation window, not a settle guess: it spans the coordinator's 5000 ms
@@ -365,7 +367,7 @@ try {
   result.largestLazyFiles = lazyFiles.sort((a, b) => b.bytes - a.bytes).slice(0, 8).map(({ path, bytes, startMs }) => ({ path, bytes, startMs }));
   // AIO_BOOT_LAZY_DUMP=<file> writes every lazy file with its source inputs, so a budget miss can
   // be attributed to the inputs that grew (chunk names are content hashes and change between builds).
-  if (process.env.AIO_BOOT_LAZY_DUMP) writeFileSync(process.env.AIO_BOOT_LAZY_DUMP, JSON.stringify(lazyFiles.map(({ path, bytes }) => ({ path, bytes, inputs: chunkInputs[path] || [] })), null, 1) + '\n');
+  if (process.env.AIO_BOOT_LAZY_DUMP) writeFileSync(process.env.AIO_BOOT_LAZY_DUMP, JSON.stringify(lazyFiles.map(({ path, bytes, startMs }) => ({ path, bytes, startMs, beforeSwitch: startMs < switchAtMs, inputs: chunkInputs[path] || [] })), null, 1) + '\n');
   result.measuredBundle = measureSource ? 'source' : 'deploy';
   // Then a user reaches the AI button: the panel script and the corpus start loading on hover, before the click.
   if (!measureSource) {

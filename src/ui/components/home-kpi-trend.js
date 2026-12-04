@@ -23,6 +23,8 @@ export function syncHomeQuoteRow({ documentRef: doc, root, nowMs = Date.now() })
     chip.hidden = closed || !(price > 0);
     if (!chip.hidden) shown += 1;
   }
+  // The strip's moment on the face (quote-strip-caption.js, lazy): repainted with the values, after the chips settle.
+  import('./quote-strip-caption.js').then((caption) => caption.paintQuoteStripCaption({ documentRef: doc, root, nowMs })).catch(() => {});
   return shown;
 }
 

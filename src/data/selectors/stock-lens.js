@@ -18,6 +18,8 @@ import { themeCatalogFor, stockThemes } from '../../domain/entity/primary-theme.
 import { buildCloseSeries } from '../../domain/market/session/close-series.js';
 import { MARKET_WINDOWS, closeChange } from '../../domain/market/session/market-windows.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
+import { reportDayFor } from '../../domain/entity/stock-report-tie.js';
+import { EVENT_BRIEFS } from '../artifact-registry.js';
 
 const CALENDAR_KEY = '_aioEarningsCalendarArtifact';
 const consensusOf = (root, sym) => root?._aioConsensusEstimates?.rows?.[String(sym || '').toUpperCase()] || null;
@@ -72,7 +74,9 @@ export function stockLensContext(root, symbol, { fundamentals = null, bars = nul
   const quarterRead = quarters.length >= 2 ? buildQuarterRead(quarters, { symbol: sym }) : null;
   const debtBasis = debtBasisFor(root, sym);
   const marginCash = history.length ? buildMarginCashRead(history, { debtBasis, debtCurrent: debtCurrentFor(root, sym) }) : null;
-  const schedule = market === 'US' ? buildEarningsSchedule({ symbol: sym, calendar: root?.[CALENDAR_KEY], consensus, calendarState: sharedArtifactState(root, CALENDAR_KEY) }) : null;
+  // The report day from the earnings brief, which this selector does not load: the 종목 page and 재무 공시 load it.
+  const schedule = market === 'US' ? buildEarningsSchedule({ symbol: sym, calendar: root?.[CALENDAR_KEY], consensus, calendarState: sharedArtifactState(root, CALENDAR_KEY),
+    reportDay: reportDayFor(root?.[EVENT_BRIEFS.key] || null, consensus, sym) }) : null;
   const levels = givenLevels !== undefined ? givenLevels : typeof root?._aioPriceLevelsFor === 'function' ? root._aioPriceLevelsFor(sym) : null;
   const financial = financialKind(sym, row?.sector, sicCode);
   const close = Number(row?._valuationPrice ?? row?.valuationPrice) > 0 && hasLeadingIsoDay(String(row?.factorSessionDate || '')) ? { value: Number(row._valuationPrice ?? row.valuationPrice), date: String(row.factorSessionDate).slice(0, 10), shares: Number(row?._valuationSharesOutstanding) > 0 ? Number(row._valuationSharesOutstanding) : null, sharesObservedAt: row?._valuationSharesObservedAt || null } : null;

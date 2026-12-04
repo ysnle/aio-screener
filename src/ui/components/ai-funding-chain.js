@@ -48,8 +48,11 @@ function linkNode(doc, link) {
   if (link.stateWord) head.append(el(doc, 'span', link.stateWord, 'funding-chain__state'));
   li.append(head);
   if (link.empty) { li.append(el(doc, 'p', W.none, 'funding-chain__none')); return li; }
+  // Round 14-4: a link the rules judged reads as its state; a researched link without a state shows its first row.
+  // Every dated row is in the raw-table fold below (the face listed ~20 rows, one of them the 주문 column's capex again).
+  if (link.stateWord || !link.face.length) return li;
   const rows = el(doc, 'ul', null, 'funding-chain__rows');
-  rows.append(...link.face.map((row) => chainRowNode(doc, row)));
+  rows.append(chainRowNode(doc, link.face[0]));
   li.append(rows);
   return li;
 }

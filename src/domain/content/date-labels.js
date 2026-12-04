@@ -9,6 +9,8 @@ export function shortDate(date) {
   return month && day ? `${month}/${day}` : '';
 }
 
+// kstMinute and kstShortDate (a moment's Korean stamp) live in kst-stamp.js: only lazy readers use them.
+
 export function shortDateAgainst(date, latest) {
   const text = shortDate(date);
   const year = String(date || '').slice(0, 4);

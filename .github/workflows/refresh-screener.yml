@@ -90,13 +90,8 @@ jobs:
           SEC_FULL_REBUILD: ${{ steps.sec-ledger.outputs.source == 'none' && '1' || '' }}
         run: node scripts/fetch-sec-fundamentals.mjs
 
-      - name: Refresh Korean investor-type net buying (Naver, daily)
-        run: |
-          set -euo pipefail
-          # v59.70 (data-refactor): 코스피·코스닥 투자자별 순매수 from Naver, keyless; no BOK key is read here (the BOK/KOSIS
-          # Worker relay was removed in v60.39). On a fetch failure the script exits 0
-          # and keeps the artifact; the card on 시장 상태 then says 수집 전.
-          node scripts/fetch-kr-investor-flows.mjs
+      # 2026-12-03: Korean investor-type net buying moved to refresh-data.yml (every 30 minutes, --if-due): this workflow's
+      # post-KR-close run is 16:25 KST, before the day's figures are final at 18:00 KST.
 
       - name: Refresh Taiwan AI supply-chain monthly revenue (TWSE OpenAPI, no key)
         run: |

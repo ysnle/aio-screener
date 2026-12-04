@@ -353,7 +353,7 @@ try {
   {
     const sandbox = mkdtempSync(join(tmpdir(), 'aio-writer-args-'));
     tmpRoots.push(sandbox);
-    for (const rel of ['scripts/apply-pending-records.mjs', 'scripts/record-fix.mjs', 'scripts/bump-version.mjs', 'scripts/lib/cli-args.mjs', 'scripts/lib/align-generated-version.mjs', 'version.json']) {
+    for (const rel of ['scripts/apply-pending-records.mjs', 'scripts/record-fix.mjs', 'scripts/bump-version.mjs', 'scripts/lib/cli-args.mjs', 'version.json']) {
       if (!existsSync(join(repo, rel))) continue;
       mkdirSync(dirname(join(sandbox, rel)), { recursive: true });
       cpSync(join(repo, rel), join(sandbox, rel));

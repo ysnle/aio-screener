@@ -55,7 +55,7 @@ export function buildLeadershipVerdict({ history = [], leadership = null, soxx =
   const low20 = basis ? breadthCount(history, 'breadthLow20', basis) : null;
   const low63 = basis ? breadthCount(history, 'breadthLow63', basis) : null;
   const evidence = [
-    withName('반도체(SOXX)', semis, semisPosition),
+    withName('SOXX', semis, semisPosition),
     withName('나스닥 100', ndx, ''),
     low20 ? `20거래일 종가 신저가 ${low20.value}개(미국 종목의 ${Math.round(low20.share)}%)${low63 ? `, 3개월 신저가 ${low63.value}개` : ''}` : null,
     gap ? `직전 세션 기록이 없어 ${shortDate(gap.date)} 하루 변화는 일부 생략` : null

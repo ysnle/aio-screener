@@ -4,7 +4,7 @@
 // (instruments/listing-market.js). The chat's screen tool fills the spec. The sentence reader (the screener's own parser,
 // parseConditionText, plus a scope reader for market, size, sector and theme) only tells a screen question from a broad
 // "종목 추천해줘" ask, which gets a separate comparison sample (buildDiversifiedRecommendationRows): a day-seeded coverage
-// sample, not a rank. Pure apart from screenerInput(root), which reads the page's globals.
+// sample, not a rank. Pure apart from screenerInput(root), which reads the page's globals (and asks for the SEC quarters).
 
 import { listingCurrency } from '../../domain/portfolio/fx.js';
 import { formatScreenerPrice, screenerMarket, MARKET_LABELS } from '../../domain/instruments/listing-market.js';
@@ -19,6 +19,11 @@ import { consensusView } from '../../domain/fundamental/consensus-read.js';
 import { consensusRowFor } from '../../data/consensus-estimates.js';
 import { readNumber, signedText } from '../../domain/shared/number.js';
 import { setupOf, setupText } from '../../domain/technical/setup-board.js';
+import { priceToSalesView, priceToSalesText } from '../../domain/fundamental/price-to-sales.js';
+import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
+import { requestFiscalHistory } from '../../data/sec-fiscal-history.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
+import { EVENT_BRIEFS } from '../../data/artifact-registry.js';
 
 // v59.45 (pipeline review P13-SCREEN-01): a row copied quote.price and dropped its currency, and the prompt put "$" on every
 // price, so Samsung read "가격 $70000.00". A quote keeps its own currency (the listing's when the quote declares none; an
@@ -188,7 +193,7 @@ export const SCREEN_SORTS = Object.freeze({
 });
 const SORT_READERS = Object.freeze({ marketCap: (row) => capFilterValue(row), rank: (row) => visibleRank(row) });
 // The numbers every result row carries (beside the values of the conditions used).
-const FACT_KEYS = Object.freeze(['pe', 'ret1m', 'ret3m', 'rsi', 'dividendYieldPct', 'pctFrom52wHigh']);
+const FACT_KEYS = Object.freeze(['pe', 'ret1d', 'ret1m', 'ret3m', 'rsi', 'dividendYieldPct', 'pctFrom52wHigh']);
 // A screen of named stocks carries the rest of the row the 종목 screen shows.
 const DETAIL_KEYS = Object.freeze({ pb: 'PBR', roe: 'ROE(최근 회계연도)', margin: '순이익률', revGrowth: '매출 성장률(최근 4개 분기)', ret5d: '5거래일', ret6m: '6개월', pctSma50: '50일선 대비', pctSma200: '200일선 대비' });
 const DETAIL_PERCENT = new Set(['roe', 'margin', 'revGrowth']);
@@ -244,7 +249,7 @@ export function normalizeScreenSpec(spec = {}) {
 
 // What one result row carries: identity, size with its basis, the standard facts, every used condition's own fields, the
 // live quote in its own currency and the verified headline.
-function screenRowFacts(row, conditions, read, live, detail = false) {
+function screenRowFacts(row, conditions, read, live, detail = false, priceToSales = () => null) {
   const quote = live[row.sym] || {};
   const facts = Object.fromEntries(FACT_KEYS.map((key) => [key, read(row, key)]));
   // A value the table shows but the readiness contract keeps out of calculation (STALE, LAST_GOOD, CONFLICT) is named as
@@ -259,6 +264,8 @@ function screenRowFacts(row, conditions, read, live, detail = false) {
     cap: capReading(row), capBucket: capBucketOf(row), ...facts, rank: visibleRank(row), factorSessionDate: row.factorSessionDate || null,
     reference: reference.map(([key, value, status]) => ({ key, value, status })), conditionValues,
     detail: detail ? Object.fromEntries(Object.keys(DETAIL_KEYS).map((key) => [key, read(row, key)]).filter(([, value]) => readNumber(value) != null)) : null,
+    // A named stock's PSR as the 종목 시총 line prints it, so a comparison of loss-making companies has a multiple.
+    psText: detail ? priceToSalesText(priceToSales(row)) : '',
     // The same ladder the setup board shows; null until the template's fields are published for this row.
     setup: setupText(setupOf(row)),
     ...quoteFields(row.sym, quote), pct: readNumber(quote.pct),
@@ -274,7 +281,7 @@ function screenRowFacts(row, conditions, read, live, detail = false) {
  * coverage: per condition { id, label, pass, withData } over the scoped rows, so a 0 can say which condition removed
  * everything or lacks data.
  */
-export function runScreen(rawSpec = {}, { rows = [], live = {}, aliases = {}, read = conditionReader() } = {}) {
+export function runScreen(rawSpec = {}, { rows = [], live = {}, aliases = {}, read = conditionReader(), priceToSales = () => null } = {}) {
   const spec = normalizeScreenSpec(rawSpec);
   const quotes = live || {};
   // Named stocks are read from both markets and replace the market, size, sector, theme and index scope.
@@ -315,7 +322,7 @@ export function runScreen(rawSpec = {}, { rows = [], live = {}, aliases = {}, re
   return {
     matched: true, mode: 'conditions', spec, criteria, steps, coverage, sizeUnknown, sizeUnavailable, missing,
     totalMatched: matched.length, scopeCount: scope.length,
-    rows: matched.slice(0, spec.limit).map(({ row }) => screenRowFacts(row, spec.conditions, read, quotes, named))
+    rows: matched.slice(0, spec.limit).map(({ row }) => screenRowFacts(row, spec.conditions, read, quotes, named, priceToSales))
   };
 }
 
@@ -363,7 +370,10 @@ export function formatScreenResult(result) {
   // `fact` is a screenRowFacts entry: its numbers were already read through the condition reader.
   result.rows.forEach((fact, i) => {
     const live = readLiveQuotePrice(fact);
-    const parts = [`${i + 1}. ${fact.sym} (${fact.name})`, fact.sector || '섹터 미확인', `시총 ${capText(fact)}`, `PER ${fixed(fact.pe)}`, `1개월 ${signed(fact.ret1m)}`, `3개월 ${signed(fact.ret3m)}`,
+    // The last session's own move with its date (종목 머리's session line reads the same ret1d): every listing has it,
+    // with or without a live quote (a KOSDAQ row without one gave only its 1-month and 3-month returns).
+    const session = fact.ret1d != null && fact.factorSessionDate ? `직전 거래일(${fact.factorSessionDate}) ${signed(fact.ret1d, 2)}` : null;
+    const parts = [`${i + 1}. ${fact.sym} (${fact.name})`, fact.sector || '섹터 미확인', `시총 ${capText(fact)}`, `PER ${fixed(fact.pe)}`, ...(fact.psText ? [fact.psText] : []), ...(session ? [session] : []), `1개월 ${signed(fact.ret1m)}`, `3개월 ${signed(fact.ret3m)}`,
       `RSI ${fixed(fact.rsi, 0)}`, `배당수익률 ${fact.dividendYieldPct == null ? '미확인' : `${fixed(fact.dividendYieldPct, 2)}%`}`, `52주 장중 고점 대비 ${signed(fact.pctFrom52wHigh)}`];
     if (fact.rank != null) parts.push(`백분위 ${fact.rank}`);
     if (fact.setup) parts.push(fact.setup);
@@ -431,7 +441,14 @@ export function screenerInput(root = globalThis, { now = Date.now() } = {}) {
       cashMetrics: (symbol) => root?._aioScreenerCash?.map?.get(symbol),
       channelSignals: () => root?.AIO_TELEGRAM_SIGNALS
     }),
-    rankAsOf: typeof root?.AIO?.screenerFactorAsOf === 'function' ? root.AIO.screenerFactorAsOf() : null
+    rankAsOf: typeof root?.AIO?.screenerFactorAsOf === 'function' ? root.AIO.screenerFactorAsOf() : null,
+    // PSR needs the SEC quarters; a turn before they load asks for them and prints no PSR rather than waiting.
+    priceToSales: (row) => {
+      const sym = String(row?.sym || row?.symbol || '').toUpperCase();
+      const text = root?._aioSecQuarterHistory?.[sym];
+      if (!text) { if (!root?._aioSecQuarterHistory && root?.fetch) requestFiscalHistory(root, null, 'chat-screen'); return null; }
+      return priceToSalesView(row, parseQuarterHistory(text), { reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, sym), nowMs: now });
+    }
   };
 }
 

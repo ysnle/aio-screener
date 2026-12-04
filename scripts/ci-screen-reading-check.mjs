@@ -297,7 +297,7 @@ await section('lane A: the other screens', async () => {
   const trendOf = (packet, label) => packet?.lines.find((line) => line.startsWith(`${label}: `)) || '';
   check('v60.54 기술적 분석 builds its packet from the index cards\' readings (indexChartReadings, chartsConclusion) and the S&P 500 distribution days; the selloff and the quiet day read differently',
     !!chQuiet && !!chRates && chQuiet.lines.some((line) => line.startsWith('지수 추세 집계: 지수 4개 중')) && chRates.lines.some((line) => line.includes('분배일) 6회')) && chQuiet.lines.some((line) => line.includes('분배일) 1회'))
-      && trendOf(chQuiet, '반도체(SOXX)') !== trendOf(chRates, '반도체(SOXX)'), JSON.stringify([chQuiet?.lines, chRates?.lines]));
+      && trendOf(chQuiet, 'SOXX(ETF)') !== trendOf(chRates, 'SOXX(ETF)'), JSON.stringify([chQuiet?.lines, chRates?.lines]));
   const thAi = buildScreenPacket('themes', quiet);
   const thDef = buildScreenPacket('themes', rates);
   check('v60.54 테마와 섹터 builds its packet from the theme stages the screen draws (the playbook): the strong and weak US themes by one-month return; an AI-led and a defensive-led day lead with different themes',
@@ -359,6 +359,39 @@ await section('lane B: per-subject readings', async () => {
     mega?.lines.some((line) => line.startsWith('밸류에이션: 시총 약 3.5조 달러')) && mega.lines.some((line) => line.startsWith('최근 회계연도(2026-09-27): 매출: 4,160억 달러')) && mega.lines.some((line) => line.startsWith('가격 추세: 1개월 +3.2%'))
       && tiny?.lines.some((line) => line.includes('적자 지속')) && korean?.lines.includes('사업: 사업 설명 자료 없음') && korean.lines.includes('밸류에이션: 자료 없음') && korean.basis === '2026-11-19'
       && mega.lines.includes('미국 시장 상태 판정: 부담 우세'), JSON.stringify([mega?.lines, tiny?.lines, korean?.lines]));
+  // v60.85: without a business description the researched story's one line (dated by its research day) is the business
+  // line, and the latest earnings brief is a fact; its figures are packet figures a reading may quote.
+  const storied = buildSubjectPacket('stock', { company: KOREAN, valuation: null, regime, story: { oneLine: '메모리 반도체를 만드는 회사입니다.', researchedAt: '2026-10-28T03:00:00Z' } });
+  const reportBrief = { id: 'earnings-MEGA-1', kind: 'earnings', symbol: 'MEGA', status: 'complete', eventDate: '2026-11-17', publishedAt: '2026-11-17T21:05:00Z', reaction: { basis: 'close', firstPct: -4.2 },
+    figures: [{ label: '총매출', value: '$102.5 billion', metric: 'revenue', estimate: { value: 100e9, surprisePct: 2.5, basis: 'provider-consensus-reference', providerActual: 102.5e9 } }] };
+  const reported = buildSubjectPacket('stock', { company: MEGACAP, valuation: '시총 약 3.5조 달러(11/18 종가), 직전 4개 분기 PER 35.2배(조정 EPS)', regime, report: reportBrief });
+  const quoted = `${STOCK_GOOD.split('\n\n')[0]} 11/17 발표 매출은 예상 대비 +2.5%였고 발표 후 첫 거래일 -4.2%였습니다.\n\n${STOCK_GOOD.split('\n\n')[1]}`;
+  check('v60.85 the 종목 packet takes the story line for a missing business description and the latest earnings report as a fact; the report figures are packet figures',
+    storied?.lines.includes('사업: 메모리 반도체를 만드는 회사입니다. (10/28 조사 당시)') && !storied.lines.includes('사업: 사업 설명 자료 없음')
+      && buildSubjectPacket('stock', { company: MEGACAP, regime, story: { oneLine: '다른 줄', researchedAt: '2026-10-28' } }).lines.some((line) => line.startsWith('사업: 스마트폰과'))
+      && reported?.lines.includes('최근 실적 발표(11/17): 매출 예상 대비 +2.5%. 발표 후 첫 거래일 -4.2%.') && reported.key !== mega.key
+      && buildSubjectPacket('stock', { company: MEGACAP, regime, report: { kind: 'fomc', eventDate: '2026-11-17' } }).lines.every((line) => !line.startsWith('최근 실적 발표'))
+      && validateSubjectReading(quoted, reported).issues.length === 0, JSON.stringify([storied?.lines, reported?.lines, validateSubjectReading(quoted, reported)]));
+  // v60.85: a KRX listing has no filed fiscal year; its 재무 line is 재무 한눈에's own figures (moneyGlance on the researched
+  // story, with its research day) and its valuation line is the row's dividend (keyMetricsLine never prints a KRW cap).
+  const { moneyGlance } = await import('../src/domain/entity/company-overview.js');
+  const { keyMetricsLine } = await import('../src/ui/components/company-analysis.js');
+  const krStory = { researchedAt: '2026-11-08', oneLine: '메모리 반도체 회사입니다.', earnings: { period: '3Q26 (quarter ended 2026-09-30)', basis: 'quarter', revenue: { value: 195.3, unit: 'KRW tn', yoy: 127 }, operatingMargin: 55, freeCashFlow: { value: 71.7, unit: 'KRW tn' } } };
+  const krValuation = keyMetricsLine({ sym: '000000.KS', currency: 'KRW', factorSessionDate: '2026-11-19', dividendYieldPct: 3.06, dividendTtm: 5913, dividendBasis: 'yahoo-chart-events-ex-date', referenceMarketCap: { billions: 400 } }, null);
+  const krPacket = buildSubjectPacket('stock', { company: KOREAN, valuation: krValuation, regime, story: krStory, money: moneyGlance({ symbol: '000000.KS', story: krStory }) });
+  const krRead = '한국 소형주는 메모리 반도체 회사이고 3Q26 매출 성장 +127.0%, 영업이익률 55%로 조사됐습니다. 배당수익률 3.1%입니다.\n\n다음 분기 매출 성장이 이어지는지가 확인되면 판단이 굳어집니다.';
+  check('v60.85 a KRX 종목 packet carries 재무 한눈에\'s story figures with the research day and the row\'s dividend as its valuation; a US packet with a filed year keeps the fiscal line',
+    krPacket?.lines.includes('재무(3Q26, 회사 발표, 11/8 조사 당시): 매출 성장 +127.0%(1년 전 같은 분기 대비, 매출 195.3조 원) / 영업이익률 55% / 잉여현금흐름 71.7조 원')
+      && krPacket.lines.includes('밸류에이션: 배당수익률 3.1%(최근 12개월)') && !krPacket.lines.some((line) => line.includes('달러'))
+      && validateSubjectReading(krRead, krPacket).issues.length === 0
+      && buildSubjectPacket('stock', { company: MEGACAP, regime, money: moneyGlance({ symbol: 'MEGA', story: krStory }) }).lines.every((line) => !line.startsWith('재무(')),
+    JSON.stringify([krPacket?.lines, validateSubjectReading(krRead, krPacket)]));
+  // v60.85: the next report as 재무 공시 prints it (buildEarningsSchedule text) is a fact line; without one there is no line.
+  const scheduled = buildSubjectPacket('stock', { company: MEGACAP, regime, schedule: '다음 실적 12/9(장 마감 후), 6거래일 후' });
+  check('v60.85 the 종목 packet carries the next report as 재무 공시 prints it and changes its key',
+    scheduled?.lines.includes('실적 일정: 다음 실적 12/9(장 마감 후), 6거래일 후') && scheduled.key !== buildSubjectPacket('stock', { company: MEGACAP, regime }).key
+      && buildSubjectPacket('stock', { company: MEGACAP, regime, schedule: null }).lines.every((line) => !line.startsWith('실적 일정')),
+    JSON.stringify(scheduled?.lines));
   check('v60.54 the subject key is per subject per close and changes with any fact; the same facts give the same key',
     mega.key.startsWith('stock:MEGA:2026-11-18:') && buildSubjectPacket('stock', { company: MEGACAP, valuation: '시총 약 3.5조 달러(11/18 종가), 직전 4개 분기 PER 35.2배(조정 EPS)', regime }).key === mega.key
       && buildSubjectPacket('stock', { company: { ...MEGACAP, marketEvidence: { ...MEGACAP.marketEvidence, pctSma50: 4.2 } }, regime }).key !== mega.key);

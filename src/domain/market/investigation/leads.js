@@ -25,7 +25,9 @@ export function moveLine(fact) {
   const leaders = fact.kind === 'group-move' && Array.isArray(fact.leaders) && fact.leaders.length
     ? ` · 앞선 종목 ${fact.leaders.slice(0, 3).map((row) => `${row.sym} ${signedText(row.change, 1, '%')}`).join(', ')}` : '';
   const share = fact.kind === 'group-move' && shareValue != null ? ` · 같은 방향 ${shareValue}%` : '';
-  return `${name} ${md(fact.date)} 종가 ${signedText(change, digits, unit)}${week}${z}${share}${leaders}`;
+  // A 24-hour asset's open bucket (basis 'live') is measured from its last close, never called a close.
+  const when = fact.basis === 'live' ? `${md(fact.closeDate)} 종가 대비 ${String(fact.observedAt || '').slice(11, 16)}Z 기준` : `${md(fact.date)} 종가`;
+  return `${name} ${when} ${signedText(change, digits, unit)}${week}${z}${share}${leaders}`;
 }
 
 /** The latest session of the ledger per market (its own `sessions`, else the newest move date). */
@@ -37,7 +39,7 @@ function latestSessions(day) {
 
 /** A move is on the latest session of its market; a macro series (weekly-leg credit, rates) is read at its latest observation. */
 function onLatestSession(fact, sessions) {
-  if (fact.kind === 'price' && fact.assetKind === 'macro') return true;
+  if (fact.kind === 'price' && (fact.assetKind === 'macro' || fact.basis === 'live')) return true;
   const market = (fact.topics || []).includes('korea') && !(fact.topics || []).includes('equity-us') ? 'kr' : 'us';
   const session = sessions[market] || sessions.us;
   return !session || fact.date === session;

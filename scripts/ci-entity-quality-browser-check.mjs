@@ -119,7 +119,7 @@ try {
       await page.evaluate(()=>{ window.showTicker('AEHR'); });
       // 개요 is the company (사업 · 밸류체인 안의 자리 · 재무 한눈에); the price chart is 기술적 분석's.
       await page.waitForFunction(()=>document.getElementById('ticker-hero-price')?.textContent.includes('84.64')
-        && document.querySelectorAll('#ticker-company:not([hidden]) [data-company-section]').length>=3
+        && document.querySelectorAll('#ticker-company:not([hidden]) [data-company-section]').length>=2
         && document.querySelector('#ticker-company details[data-fold-kind="sources"] a'), null, {timeout:20000}); // the listing description (and its source link) arrives after the sections
       const summary = await page.evaluate(()=>({ price:document.getElementById('ticker-hero-price').textContent,
         basis:document.getElementById('ticker-summary-price-basis').textContent,
@@ -133,7 +133,7 @@ try {
       check(summary.active==='page-ticker' && /^\$84\.64$/.test(summary.price),`${label}: first summary price/currency absent (P1624)`,summary);
       check(/Aehr Test Systems/.test(summary.name) && summary.business.length>0 && /^https:\/\//.test(summary.source || '')
         && !/Palantir/.test(`${summary.name} ${summary.business}`),`${label}: selected issuer profile/source identity lost (P1624)`,summary);
-      check(summary.sections.join(',')==='business,place,money' && !summary.chart,`${label}: 개요 is not 사업 · 밸류체인 안의 자리 · 재무 한눈에 (쟁점과 전망 is its own view, v60.38), or it draws a chart other than the 1-year close line (2026-11-19, v60.35)`,summary);
+      check(['business,money','issue,business,money'].includes(summary.sections.join(',')) && !summary.chart,`${label}: 개요 is not (쟁점) · 사업 · 재무 한눈에 (v60.85: the value chain and the business account are 쟁점과 전망's), or it draws a chart other than the 1-year close line (2026-11-19, v60.35)`,summary);
       check(summary.basis.includes('2026-10-10 05:00 한국 시간') && !/UTC|실시간/.test(summary.basis),`${label}: observation basis lost/promoted or not in Korean time (P1624/S21)`,summary);
       await captureLayout(page,`${label}/summary`);
       await snap(page, `browser-${label}-summary.png`);
@@ -206,7 +206,8 @@ try {
         captions:[...host.querySelectorAll('.fiscal-amount-table caption')].map(el=>el.textContent),
         loss:[...host.querySelectorAll('.fiscal-bar.is-loss')].map(el=>({top:parseFloat(el.style.top),height:parseFloat(el.style.height),
           zero:parseFloat(el.closest('.fiscal-bars').style.getPropertyValue('--fiscal-zero'))})),
-        tableText:host.querySelector('.fiscal-amount-table')?.textContent,
+        // Round 14-5: the 재무 공시 tab opens on 업종이 평가받는 숫자, so the first amount-styled table is the indicator one; read the money table.
+        tableText:[...host.querySelectorAll('.fiscal-amount-table')].map(el=>el.textContent).find(text=>/달러/.test(text)&&/순이익/.test(text)),
         basis:host.querySelector('.fiscal-period-basis')?.textContent }));
       observations.push({label,fiscal});
       check(fiscal.rows>=2 && fiscal.captions.some(text=>/USD.*B=10억/.test(text)) /* P1687/S20: compact B/T units, exact amount in the cell title */,`${label}: fiscal period/amount table absent (P1627)`,fiscal);

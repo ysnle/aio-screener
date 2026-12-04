@@ -7,6 +7,7 @@ import { isIsoDay } from '../../shared/session-date.js';
 import { latchedState } from '../../shared/latch.js';
 import { signedText } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
+import { lagWindow, lagWindowLabel } from '../session/lag-span.js';
 
 // T05 (expert review 2026-10-13): the credit axis read only the level and the 5-day change, so +44bp in 20 sessions to the
 // top of the one-year range still read '양호·안정'. The 20-session change comes from the published daily HY OAS series.
@@ -30,8 +31,12 @@ export function commonDateSplit(macroHistory, through = null) {
   const real = read('realYield10'), bei = read('breakeven10');
   const dates = [...real.keys()].filter((d) => real.get(d) != null && bei.get(d) != null && (!through || d <= through)).sort();
   const last = dates.at(-1), base = dates.at(-6);
-  return base ? { date: last, from: base, real5: real.get(last) - real.get(base), breakeven5: bei.get(last) - bei.get(base) } : null;
+  return base ? { date: last, from: base, real5: real.get(last) - real.get(base), breakeven5: bei.get(last) - bei.get(base),
+    label: lagWindowLabel({ kind: 'observations', sessions: 5, fromDate: base, toDate: last }) } : null;
 }
+
+/** A HY change's face name with its own observation dates (lag-span.js): "5거래일(11/19 → 11/27)"; bare when undated. */
+export const hyWindowName = (obs, sessions) => obs?.[`window${sessions}`]?.label || `${sessions}거래일`;
 
 export function hyDelta20Bp(macroHistory, through = null) {
   return oasDelta20Bp(macroHistory, 'hyOas', through);
@@ -45,7 +50,9 @@ export function hyDelta20Bp(macroHistory, through = null) {
  */
 export function hyObservation({ macroHistory = null, credit = null, through = null } = {}) {
   const series = hyDelta20Bp(macroHistory, through);
-  if (series) return { level: series.level * 100, change5: series.d5 ?? null, change20: series.value, asOf: series.date, source: 'macro-history' };
+  // Each change carries its own window (lag-span.js): the face prints its from → to observation dates with the name.
+  if (series) return { level: series.level * 100, change5: series.d5 ?? null, change20: series.value, asOf: series.date, source: 'macro-history',
+    window5: lagWindow(macroHistory, 'hyOas', { sessions: 5, through }), window20: lagWindow(macroHistory, 'hyOas', { sessions: 20, through }) };
   const level = finite(credit?.hyBp);
   if (level == null) return null;
   return { level, change5: finite(credit.hyDelta5Bp), change20: finite(credit.hyDelta20Bp), asOf: credit.hyAsOf || null, source: 'snapshot' };

@@ -9,7 +9,9 @@ export default async function run({ load, fail }) {
   const reg = await load('src/data/artifact-registry.js');
   const { buildMarketStory, buildMarketOpening } = await load('src/domain/market/story/market-story.js');
   const { buildBriefingSchedule } = await load('src/domain/briefing/schedule.js');
-  const { leaderAheadItems, nextEarnings, whenText } = await load('src/domain/briefing/leader-earnings.js');
+  const { leaderAheadItems } = await load('src/domain/briefing/leader-earnings.js');
+  const { nextEarningsFor, whenText } = await load('src/domain/fundamental/earnings-schedule.js');
+  const { latestReportDay } = await load('src/domain/entity/stock-report-tie.js');
   const { SCHEDULED_EVENTS } = await load('src/domain/briefing/scheduled-events.js');
   const { MARKET_MOVERS } = await load('src/domain/briefing/market-movers.js');
   const { marketInterpretation } = await load('src/data/selectors/interpretation.js');
@@ -72,9 +74,9 @@ export default async function run({ load, fail }) {
     .filter(([, date]) => date > today).sort(([a], [b]) => Number(leaderSyms.has(b)) - Number(leaderSyms.has(a)))[0] || [];
   if (!sym) fail('v60.79 the committed earnings calendar has no upcoming report to test a named company on');
   else {
-    const report = nextEarnings(calendar, sym, { nowMs });
+    const report = nextEarningsFor(calendar, sym, { nowMs, reportDay: latestReportDay(data('event-briefs.json'), sym, { nowMs }) });
     const lines = week.symbolEventLines(rootFor(), [sym], { nowMs });
-    if (!report || lines.length !== 1 || !lines[0].includes(`다음 실적 발표 미국 ${whenText(report)}`) || !lines[0].startsWith(`- ${sym} `)) fail(`v60.79 a named ${sym} (${next}) gets its next report line: ${lines.join(' / ')}`);
+    if (!report || lines.length !== 1 || !lines[0].includes(`다음 실적 발표 ${whenText(report)}`) || !lines[0].startsWith(`- ${sym} `)) fail(`v60.79 a named ${sym} (${next}) gets its next report line: ${lines.join(' / ')}`);
   }
   if (week.symbolEventLines(rootFor(), ['ZZZQ'], { nowMs }).length) fail('v60.79 a company with no event gets no line');
 
@@ -97,5 +99,17 @@ export default async function run({ load, fail }) {
   if (opening.available) {
     const pending = openingContextLines({ ...opening, pendingSession: '2099-01-02' });
     if (!/^최근 세션 1\/2의 주도 지수/.test(pending[0]) || !pending[0].includes('종가 기준') || pending.length !== openingContextLines({ ...opening, pendingSession: null }).length + 1) fail(`v60.79 a pending session leads the opening block: ${pending[0]}`);
+  }
+  // Round 8 (1a): the consensus tool's next-report line is reportDueFor's, in the owner wording (earnings-moment.js) with
+  // both zones once. At KST 12/2 06:10 (21:10 UTC 12/1) a 12/1 amc report's time has passed with no result: awaiting.
+  {
+    const { nextEarningsLine } = await load('src/ai/tools/stock-tools.js');
+    const cal = { status: 'current-reference', weekEnd: '2026-12-07', earnings: [{ symbol: 'MRVL', date: '2026-12-01', hour: 'amc', epsEstimate: 0.73 }], upcoming: { MRVL: '2026-12-01|amc' } };
+    const root = { [reg.EARNINGS_CALENDAR.key]: cal };
+    const after = nextEarningsLine(root, 'MRVL', Date.parse('2026-12-01T21:10:00Z'), null);
+    if (after !== 'MRVL 실적 12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표 예정 시각 지남, 결과 반영 전') fail(`1a nextEarningsLine at KST 12/2 06:10 reads the awaiting state in the owner wording: ${after}`);
+    const before = nextEarningsLine(root, 'MRVL', Date.parse('2026-12-01T15:00:00Z'), null);
+    if (before !== 'MRVL 다음 실적 발표 12/1(화) 장 마감 후 · 한국 12/2(수) 아침, 예상 EPS $0.73 (일정은 바뀔 수 있음)') fail(`1a nextEarningsLine before the time names the US day once and the Korean day once: ${before}`);
+    if (/미국 시간 12\/1|\(미국 동부\)/.test(before + after)) fail('1a no second zone wording');
   }
 }

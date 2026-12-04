@@ -7,10 +7,18 @@ import { fundFactsText, isFundRow, krFundamentalsText, krConsensusText } from '.
 import { chatStockTrendLine, screenRowFor } from '../context/stock-trend-line.js';
 import { companyProfileEntry, companyStoryFor, requestCompanyStory } from '../../data/company-profiles.js';
 import { consensusRowFor, requestConsensusEstimates, CONSENSUS_KEY } from '../../data/consensus-estimates.js';
-import { COMPANY_PROFILE_INDEX, EARNINGS_CALENDAR, EVENT_BRIEFS, loadArtifact } from '../../data/artifact-registry.js';
+import { COMPANY_PROFILE_INDEX, EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, loadArtifact } from '../../data/artifact-registry.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { storyFreshness } from '../../domain/entity/company-story.js';
-import { buildConsensusPoint } from '../../domain/fundamental/consensus-read.js';
+import { companyReports, storyFreshness, storyToday } from '../../domain/entity/company-story.js';
+import { latestReportFor, reportDayFor, stockReportLine } from '../../domain/entity/stock-report-tie.js';
+import { reactionText, reportReaction } from '../../domain/briefing/event-briefs.js';
+import { earningsCells, earningsCellLines } from '../../domain/briefing/earnings-cells.js';
+import { earningsSummary, summaryTable } from '../../domain/briefing/earnings-summary.js';
+import { leaderEventRows } from '../../domain/market/day/company-events.js';
+import { awaitingText, reportDueFor, whenText } from '../../domain/fundamental/earnings-schedule.js';
+import { shortDate } from '../../domain/content/date-labels.js';
+import { kstShortDate } from '../../domain/content/kst-stamp.js';
+import { buildConsensusPoint, sameQuarterFilingOf } from '../../domain/fundamental/consensus-read.js';
 import { buildPricedInRead } from '../../domain/fundamental/priced-in.js';
 import { buildFiscalRead, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { cashChainFactLines } from '../../domain/fundamental/earnings-quality.js';
@@ -18,6 +26,8 @@ import { formatScreenerPrice } from '../../domain/instruments/listing-market.js'
 import { readNumber, signedText } from '../../domain/shared/number.js';
 import { priceUnitOf } from '../../domain/instruments/market-instruments.js';
 import { isoDay, stampDay as day } from '../../domain/shared/session-date.js';
+import { latestQuote } from '../context/latest-quote.js';
+import { stockConnectionsFor } from '../context/stock-connections.js';
 import { instrumentOnlyText, isKrSymbol, resolveToolSymbol, symbolLabel, unknownSymbolText } from './symbol.js';
 
 const SYMBOL = { type: 'string', description: '티커나 화면에 등록된 회사 이름. 한국 종목은 여섯 자리 코드나 회사 이름. 지수·금리·환율·원자재·코인은 이름(코스피, 나스닥 100, 원달러, 유가, 금, 비트코인)이나 차트 기호(^GSPC, KRW=X, CL=F, BTC-USD)' };
@@ -40,7 +50,7 @@ const rangeFor = (from, now) => { const years = (now - Date.parse(`${from}T00:00
 
 const priceHistory = {
   name: 'price_history',
-  description: '한 종목·지수·원자재·환율·코인의 완료된 일봉(종가·고가·저가)을 돌려준다. 최근 sessions 거래일(5~120), 또는 from~to 날짜 구간(과거 특정일·특정 기간 질문: "지난달", "작년 10월 이후", "3월 저점부터")을 준다. 구간을 주면 구간 첫 종가와 끝 종가, 변화율, 구간 고가·저가와 날짜를 함께 돌려준다. 진행 중인 오늘 봉은 빠진다.',
+  description: '한 종목·지수·원자재·환율·코인의 완료된 일봉(종가·고가·저가)을 돌려준다. 최근 sessions 거래일(5~120), 또는 from~to 날짜 구간(과거 특정일·특정 기간 질문: "지난달", "작년 10월 이후", "3월 저점부터")을 준다. 구간을 주면 구간 첫 종가와 끝 종가, 변화율, 구간 고가·저가와 날짜를 함께 돌려준다. 진행 중인 오늘 봉은 빠지고, 최근 거래일을 물으면 화면이 보여 주는 지금 시세(프리마켓·장중·시간외·서울 장중·24시간 거래, 관측 시각)나 지금 시세가 없다는 줄이 함께 온다. "지금 몇", "지금 가격"은 이 줄로 답한다.',
   parameters: objectSchema({ symbol: SYMBOL, sessions: { type: 'integer', description: '최근 거래일 수(5~120). from을 주면 무시된다' },
     from: { type: ['string', 'null'], description: '구간 시작일 YYYY-MM-DD. 최근 거래일만 볼 때는 null' }, to: { type: ['string', 'null'], description: '구간 끝일 YYYY-MM-DD. 오늘까지면 null' } }),
   maxChars: 6000,
@@ -60,7 +70,8 @@ const priceHistory = {
     // An instrument's closes are the app's recorded ones where the history holds the day (settled-daily-bars.js).
     const basis = closeBasisLine(data.basis);
     const head = `【${sym}${name !== sym ? ` ${name}` : ''} 완료된 일봉 ${bars.length}거래일】${basis ? `\n${basis}` : ''}`;
-    if (!start) return { text: `${head}\n${bars.map(row).join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
+    // Recent sessions carry the latest quote the screens show beside the closes (a "지금 몇" question reads it).
+    if (!start) return { text: `${head}\n${latestQuote(root, sym, { now }).text}\n${bars.map(row).join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
     // The period's own facts, so an answer about a past stretch reads them instead of working them out.
     const high = bars.reduce((best, bar) => (bar.high > best.high ? bar : best)), low = bars.reduce((best, bar) => (bar.low < best.low ? bar : best));
     const first = bars[0], last = bars.at(-1);
@@ -93,17 +104,23 @@ const technicals = {
 
 const trend = {
   name: 'trend',
-  description: '한 종목의 주가 추이 한 줄(50·200일선 추세, 5거래일·1개월·3개월 수익률, 52주 범위 위치, RSI)을 종목 화면과 같은 값으로, 50·200일선·52주 고점·저점·직전 스윙 저점의 가격 한 줄과 함께 돌려준다.',
+  description: '한 종목이 왜 움직였고 어떤 상태인지 묻는 질문의 첫 도구. 종목 화면 머리와 같은 연결 블록(직전 거래일 움직임과 날짜, 같은 날 그 종목의 테마 중앙값·시장 지수 대비, 그날 연결된 헤드라인, 최근 실적 줄, 이익 전망, 다음 실적일, 속한 테마의 단계와 기간, 기업 분석의 최신 여부)과 주가 추이 한 줄(50·200일선 추세, 5거래일·1개월·3개월 수익률, 52주 범위 위치, RSI), 50·200일선·52주 고점·저점·직전 스윙 저점의 가격 한 줄, 지금 시세(프리마켓·장중·시간외, 관측 시각) 한 줄을 돌려준다.',
   parameters: objectSchema({ symbol: SYMBOL }),
+  maxChars: 6000,
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 주가 추이`,
-  async run({ symbol }, { root }) {
+  async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
     if (instrumentOnlyText(sym)) return { error: instrumentOnlyText(sym) };
+    // The 연결 block (stock-connections.js) is read beside the trend: why it moved and how it stands, as 종목 머리 says it.
+    let connections = '';
+    const linked = stockConnectionsFor(root, sym, { now, load: false }).then((block) => { connections = block?.text || ''; }).catch(() => null);
     const [line, levels] = await Promise.all([chatStockTrendLine(sym, { root, timeoutMs: 6000 }), chatLevelSummary(sym, { root, timeoutMs: 6000 })]);
+    await waitFor((done) => linked.then(done, done), 3000);
     const session = day(screenRowFor(root, sym)?.row?.factorSessionDate);
     if (!line || !session) return { error: `${sym}의 주가 추이 자료가 없습니다(종목 화면에도 추세가 표시되지 않는 종목).` };
-    return { text: `[주가 추이] ${sym}: ${line}${levels ? `\n[${sym} ${levels}]` : ''}`, asOf: `${session} 종가`, entities: [sym] };
+    // The trend line stays first (the shared screen-row line every reader of this tool expects); the block follows.
+    return { text: `[주가 추이] ${sym}: ${line}${levels ? `\n[${sym} ${levels}]` : ''}\n${latestQuote(root, sym, { now }).text}${connections ? `\n${connections}` : ''}`, asOf: `${session} 종가`, entities: [sym] };
   }
 };
 
@@ -178,8 +195,8 @@ async function storyFreshnessFor(root, story, sym, now) {
     refreshSharedArtifact(root, EVENT_BRIEFS).catch(() => null),
     quarters ? null : loadArtifact(root, 'sec-fiscal-history.json').then((artifact) => { quarters = String(artifact?.quarters?.[sym] || ''); }).catch(() => null)
   ]).then(done, done), 5000);
-  const today = new Date(Number.isFinite(now) ? now : Date.now()).toISOString().slice(0, 10);
-  return storyFreshness(story, root?.[EARNINGS_CALENDAR.key]?.earnings || [], today, { briefs: root?.[EVENT_BRIEFS.key]?.briefs || [], quarters });
+  const today = storyToday(now); // the 종목 screen's day rule (company-story.js)
+  return storyFreshness(story, companyReports(sym, { calendar: root?.[EARNINGS_CALENDAR.key], eventBriefs: root?.[EVENT_BRIEFS.key], nowMs: Number.isFinite(now) ? now : Date.now() }), today, { quarters });
 }
 
 // A KRX listing's fundamentals or consensus: what the app holds (screener row, researched story) and one line naming what
@@ -191,49 +208,88 @@ async function krStockTool(root, sym, now, format) {
   const story = companyStoryFor(root, sym);
   const researched = day(story?.researchedAt);
   const row = screenRowFor(root, sym)?.row || null;
-  const { text, held } = format(sym, { row, story: researched ? story : null });
   const freshness = researched ? await storyFreshnessFor(root, story, sym, now) : null;
+  const today = new Date(Number.isFinite(now) ? now : Date.now()).toISOString().slice(0, 10);
+  const { text, held } = format(sym, { row, story: researched ? story : null, today, reportDay: freshness?.newReport || null });
   const stale = freshness?.state === 'stale' ? `${freshness.newReport ? `${freshness.newReport} 새 실적 발표` : `${freshness.newQuarterEnd}에 끝난 분기 공시`} 이전 조사라 아래 조사 숫자는 그 전 보고서 기준입니다.\n` : '';
   const session = day(row?.factorSessionDate);
-  const today = new Date(Number.isFinite(now) ? now : Date.now()).toISOString().slice(0, 10);
   const asOf = [session ? `${session} 종가` : '', researched ? `조사 ${researched}` : ''].filter(Boolean).join(' · ') || `${today} 조회, 수집 자료 없음`;
   return { text: `${stale}${text}`, asOf, entities: held ? [sym] : [] };
 }
 
-// The next scheduled earnings release within 60 days ('' when the calendar has none or cannot be read).
-async function nextEarningsLine(root, sym, now) {
-  try {
-    const from = new Date(now).toISOString().slice(0, 10);
-    const to = new Date(now + 60 * 86400000).toISOString().slice(0, 10);
-    const next = (await root?.AIO?.readPublicEarnings?.(sym, from, to))?.[0];
-    if (!next?.date) return '';
-    const hour = { bmo: '장 시작 전', amc: '장 마감 후', dmh: '장중' }[next.hour] || '시간 미정';
-    const estimate = readNumber(next.epsEstimate);
-    const eps = estimate == null ? '' : `, 예상 EPS $${estimate.toFixed(2)}`;
-    return `${sym} 다음 실적 발표 예정: ${next.date} ${hour}${eps} (일정은 바뀔 수 있음)`;
-  } catch (_) { return ''; }
+// The latest earnings report as 재무 공시, 종목 머리 and 브리핑 print it: the report line (stock-report-tie.js), the four cells
+// (예상 | 발표 | 다음 전망 | 주가 반응, reaction-read.js), every result figure and the release's segment rows. '' without a brief.
+const REPORT_DETAIL_LIMIT = 6;
+function reportFactText(root, sym, now) {
+  const brief = latestReportFor(root?.[EVENT_BRIEFS.key] || null, sym, { nowMs: now });
+  if (!brief) return '';
+  const day = brief.eventDate.slice(0, 10);
+  // A later filing on the quarter the consensus row already absorbed (TSM's 11/13 6-K of its 10/15 report) is named so,
+  // without the "M/D 실적 발표" line.
+  const earlier = sameQuarterFilingOf(consensusRowFor(root, sym), day);
+  // The reaction is the screens' one reaction (event-briefs.js reportReaction, the after-hours artifact beside the brief).
+  const afterHours = root?._aioAfterHours || null;
+  const line = earlier ? '' : stockReportLine(brief, { afterHours })?.text || '';
+  const cells = (earningsCellLines(earningsCells(brief, { afterHours, calendar: root?.[EARNINGS_CALENDAR.key] || null })) || []).filter((cell) => !cell.empty).map((cell) => `${cell.term}: ${cell.lines.join(', ')}`);
+  const reaction = reactionText(reportReaction(brief.reaction, afterHours, sym, { reportDay: day }));
+  const figures = (brief.figures || []).filter((figure) => figure?.label && figure.value).map((figure) => `${figure.label} ${figure.value}`);
+  const details = (brief.details || []).filter((row) => row?.label && row.value).slice(0, REPORT_DETAIL_LIMIT).map((row) => `${row.label} ${row.value}`);
+  // The earnings analysis summary the screens print (earnings-summary.js): growth table, guidance, the week's question.
+  const summary = earningsSummary(brief, { afterHours, calendar: root?.[EARNINGS_CALENDAR.key] || null });
+  const table = summaryTable(summary).map((cells) => `${cells[0]} ${cells[1]} (전년 대비 ${cells[2]}, 전분기 대비 ${cells[3]})`);
+  const analysis = summary ? [table.length ? `실적 분석 표: ${table.join(' · ')}` : '', summary.parts.guidance.text ? `가이던스: ${summary.parts.guidance.text}` : '', summary.parts.question.text ? `관심 질문 ${summary.parts.question.text}` : '', summary.parts.gap.text ? `결과와 반응: ${summary.parts.gap.text}` : ''].filter(Boolean) : [];
+  const rows = [brief.headline ? `제목: ${brief.headline}` : '', line, ...cells, ...analysis, reaction && !cells.some((cell) => cell.startsWith('주가 반응')) ? `주가 반응: ${reaction}` : '',
+    figures.length ? `발표 수치: ${figures.join(' · ')}` : '', details.length ? `부문·세부: ${details.join(' · ')}` : '', brief.status === 'provisional' ? '공시 원문을 읽기 전 잠정 집계입니다.' : ''].filter(Boolean);
+  // The company's own events of the session (market-day company-event facts), as 오늘 and 브리핑 print them.
+  const events = leaderEventRows(root?.[MARKET_DAY.key] || null, { symbol: sym, limit: 4 }).map((row) => row.said.text);
+  if (events.length) rows.push(`회사 이벤트: ${events.join(' / ')}`);
+  const title = earlier ? `${sym} 실적 관련 공시 ${day}(${earlier} 발표 분기의 후속 공시, 새 실적 발표 아님)` : `${sym} 최근 실적 발표 ${day}`;
+  return rows.length ? `【${title} — 재무 공시·브리핑과 같은 자료】\n${rows.join('\n')}` : '';
+}
+
+// The next report from the screens' finder and wording ('' when the calendar has none or did not load). On the report
+// evening (time passed, no result yet) it says so, as 종목 머리 and 재무 공시 do (earnings-schedule.js reportDueFor).
+export function nextEarningsLine(root, sym, now, reportDay) {
+  const next = reportDueFor(root?.[EARNINGS_CALENDAR.key] || null, sym, { nowMs: now, reportDay });
+  if (!next) return '';
+  if (next.kind === 'awaiting') return `${sym} 실적 ${awaitingText(next)}`;
+  const eps = next.estimate == null ? '' : `, 예상 EPS $${next.estimate.toFixed(2)}`;
+  // The owner wording names its own zones (US day and session, the Korean day when the session is known).
+  return `${sym} 다음 실적 발표 ${whenText(next)}${eps} (일정은 바뀔 수 있음)`;
 }
 
 const consensus = {
   name: 'consensus',
-  description: '미국 상장 종목의 애널리스트 컨센서스(향후 4개 분기 예상 EPS, Forward PER, 최근 4주 추정치 변경)와 다음 실적 발표 예정일을 돌려준다. 한국 종목은 조사된 예상치 메모·회사 가이던스와 수집하지 않는 항목을 돌려준다.',
+  description: '실적 질문의 도구. 최근 실적 발표(발표일, 매출·EPS 실제와 발표 전 예상, 가이던스, 발표 후 주가 반응과 그 시각, 부문 수치)를 재무 공시·브리핑 화면과 같은 값으로, 미국 상장 종목의 애널리스트 컨센서스(향후 4개 분기 예상 EPS, Forward PER, 최근 4주 추정치 변경)와 다음 실적 발표 예정일과 함께 돌려준다. 한국 종목은 조사된 예상치 메모·회사 가이던스와 수집하지 않는 항목을 돌려준다. 실적 수치와 발표 후 주가 반응은 웹 검색보다 이 도구를 먼저 쓴다.',
   parameters: objectSchema({ symbol: SYMBOL }),
+  maxChars: 6000,
   label: (args, root) => `${symbolLabel(root, resolveToolSymbol(root, args?.symbol) || args?.symbol)} 시장 예상치`,
   async run({ symbol }, { root, now }) {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
     if (instrumentOnlyText(sym)) return { error: instrumentOnlyText(sym) };
-    if (isKrSymbol(sym)) return krStockTool(root, sym, now, krConsensusText);
+    if (isKrSymbol(sym)) {
+      const kr = await krStockTool(root, sym, now, krConsensusText);
+      const krReport = reportFactText(root, sym, now);
+      return krReport ? { ...kr, text: `${kr.text}\n${krReport}`, entities: [sym] } : kr;
+    }
     if (!root?.[CONSENSUS_KEY]) await requestConsensusEstimates(root);
+    await waitFor((done) => Promise.all([refreshSharedArtifact(root, EARNINGS_CALENDAR).catch(() => null), refreshSharedArtifact(root, EVENT_BRIEFS).catch(() => null)]).then(done, done), 5000);
+    const reportDay = reportDayFor(root?.[EVENT_BRIEFS.key] || null, consensusRowFor(root, sym), sym, { nowMs: now });
+    const report = reportFactText(root, sym, now);
     const row = screenRowFor(root, sym)?.row || null;
-    const point = buildConsensusPoint(row, consensusRowFor(root, sym), { now });
+    const point = buildConsensusPoint(row, consensusRowFor(root, sym), { now, reportDay });
     // The 종목 개요 reading of what the price discounts (with the peak-earnings condition), the same facts.
     const priced = buildPricedInRead(row, consensusRowFor(root, sym), { now });
-    const earnings = await nextEarningsLine(root, sym, now);
+    const earnings = nextEarningsLine(root, sym, now, reportDay);
     const hasPoint = !!(point?.text && day(point.asOf));
-    if (!hasPoint && !earnings) return { error: `${sym}의 현재 컨센서스 자료가 없습니다(수집되지 않았거나 오래됨).` };
-    const text = [hasPoint ? `${sym} ${point.title}: ${point.text}` : '', hasPoint && priced ? `${sym} 이 주가가 반영하는 것: ${priced.text}` : '', earnings].filter(Boolean).join('\n');
-    return { text, asOf: hasPoint ? `예상치 수집 ${day(point.asOf)}` : `${new Date(now).toISOString().slice(0, 10)} 조회한 실적 일정`, entities: [sym] };
+    if (!hasPoint && !earnings && !report) return { error: `${sym}의 현재 컨센서스 자료가 없습니다(수집되지 않았거나 오래됨).` };
+    // The 종목 머리 earnings line's mark: estimates from before the latest report are not its outlook.
+    const preReport = hasPoint && point.preReport ? `${sym} 이익 전망: ${shortDate(point.reportDay)} 발표 전 예상치(${kstShortDate(point.fetchedAt)} 기준), 발표 반영 전` : '';
+    const text = [report, preReport, hasPoint ? `${sym} ${point.title}: ${point.text}` : '', hasPoint && priced ? `${sym} 이 주가가 반영하는 것: ${priced.text}` : '', earnings].filter(Boolean).join('\n');
+    // The estimate's Korean day, the date the screens print for it (kstShortDate), in full.
+    const asOf = hasPoint ? `예상치 수집 ${new Date(Date.parse(point.fetchedAt) + 9 * 3600000).toISOString().slice(0, 10)}` : report ? `실적 발표 ${reportDay || '자료'} 기준` : `${new Date(now).toISOString().slice(0, 10)} 조회한 실적 일정`;
+    return { text, asOf, entities: [sym] };
   }
 };
 

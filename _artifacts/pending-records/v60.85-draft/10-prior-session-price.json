@@ -1,0 +1,29 @@
+{
+  "p": {
+    "title": "지난 관측의 가격이 이번 세션 움직임으로 나옴",
+    "symptom": "11/30 움직임 목록에 FRED 11/27 신용 스프레드가 \"신용 스프레드 축소 (11/27 종가 -9bp)\"로 섰다.",
+    "root_cause": "day-account가 마지막 관측이 무버 세션보다 오래된 가격 사실도 이야기 씨앗으로 썼다.",
+    "fix": "원장 미국 세션보다 오래된 가격 사실은 이야기에서 빼고 날짜 있는 수준으로만 둔다.",
+    "violated_rule": "움직임은 그 세션의 관측만 말한다",
+    "prevention": "unit-cases/block-windows.mjs가 11/27 스프레드가 11/30 무버가 아니고 11/30 달러는 무버인지 본다.",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs",
+    "files": [
+      "src/domain/briefing/day-account.js",
+      "scripts/unit-cases/block-windows.mjs",
+      "scripts/ci-esm-core-unit-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-10",
+      "text": "{P} 지난 관측의 가격이 이번 세션 움직임으로 나옴 — 재발 검사",
+      "verify_by": "scripts/unit-cases/block-windows.mjs — '{VERSION} an 11/27 spread is not an 11/30 mover; the 11/30 dollar is'"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "지난 관측 가격을 이번 세션 움직임에서 제외({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

@@ -21,10 +21,12 @@ import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, indexB
 import { stampDay } from '../shared/session-date.js';
 import { closeSessionMarket } from '../market/session/close-series.js';
 import { shortDate, shortDate as md } from '../content/date-labels.js';
+import { withTopicParticle } from '../content/korean-particle.js';
 
 // [field, label, the fund whose daily bars the card draws]. The Korean indexes have no fund here; their cards draw the
 // published closes.
-export const CHART_INDEXES = Object.freeze([['ndx', '나스닥100', 'QQQ'], ['spx', 'S&P 500', 'SPY'], ['soxx', '반도체(SOXX)', 'SOXX'], ['rut', '러셀2000', 'IWM'], ['kospi', '코스피', null], ['kosdaq', '코스닥', null]]);
+// DESIGN §3 names (content/display-names.js): an index by its index name, the semiconductor fund's closes by its symbol.
+export const CHART_INDEXES = Object.freeze([['ndx', '나스닥 100', 'QQQ'], ['spx', 'S&P 500', 'SPY'], ['soxx', 'SOXX(ETF)', 'SOXX'], ['rut', '러셀 2000', 'IWM'], ['kospi', '코스피', null], ['kosdaq', '코스닥', null]]);
 // The index cards say the words the stock table under them, the 종목 page and the stock
 // chart say for the same position (bands.js classifyTrend). '단기 조정' and '하락 속 반등' were this screen's own words for
 // what every other screen calls 장기 추세 속 조정 and 장기 추세 아래 반등.
@@ -331,6 +333,29 @@ export function chartsConclusion(readings) {
   const words = [];
   for (const key of [...TREND_ORDER, ...list.map((r) => r.trend)]) for (const r of list) if (r.trend === key && !words.includes(r.trendWord)) words.push(r.trendWord);
   return `지수 ${list.length}개 중 ${words.map((word) => `${word} ${list.filter((r) => r.trendWord === word).length}개`).join(', ')}`;
+}
+
+// The boundary states in plain words for the lead sentence (the card heads keep INDEX_READ_WORDS; their definitions are
+// the method fold's).
+const LEAD_BOUNDARY = Object.freeze({ 'false-break': '깨졌던 스윙 저점 위로 돌아왔고', attempt: '스윙 고점 돌파를 시도 중이고', accepted: '스윙 고점 위에 자리 잡았고',
+  failed: '스윙 고점 돌파에 실패했고', breakdown: '스윙 저점 아래로 내려갔고', flipped: '깨진 스윙 저점 아래에 머물고' });
+const LEAD_CONFIRM = Object.freeze({ up: '지수들이 함께 직전 고점을 넘어 상승이 확인됐습니다.', down: '지수들이 함께 직전 저점을 깨 하락이 확인됐습니다.',
+  split: '지수끼리 방향이 갈려 아직 확인되지 않았습니다.', inside: '여러 지수를 함께 보면 아직 직전 고점과 저점 사이라 추세는 확인 전입니다.' });
+
+/**
+ * The 지수 view's lead (12/3 replay: "지수 상호 확인: 직전 고점·저점 사이" read as a label): ONE sentence on what the US index
+ * cards agree on — the line each last crossed, grouped, the biggest group first — and the cross-index confirmation.
+ */
+export function chartsLeadLine(readings, confirmation) {
+  const us = (Array.isArray(readings) ? readings : []).filter((r) => r && closeSessionMarket(r.field) === 'US');
+  const asOf = chartsPageBasis(us);
+  const groups = new Map();
+  for (const r of us) if (r.asOf === asOf && LEAD_BOUNDARY[r.boundary?.state]) groups.set(r.boundary.state, [...(groups.get(r.boundary.state) || []), r.label]);
+  const [state, names] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0] || [];
+  const tail = confirmation?.state ? LEAD_CONFIRM[confirmation.state] : '';
+  if (!asOf || (!state && !tail)) return '';
+  const head = state ? `${withTopicParticle(names.join('·'))} ${LEAD_BOUNDARY[state]}` : '';
+  return `${md(asOf)} 종가로 ${head ? `${head}, ` : ''}${tail || '추세 확인은 카드별로 다릅니다.'}`;
 }
 
 /**

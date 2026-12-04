@@ -1,0 +1,27 @@
+{
+  "p": {
+    "title": "빈 주 채팅 테스트가 날짜에 따라 실패해 배포가 막힘",
+    "symptom": "2026-12-03부터 매크로 주간 도구의 \"일정 없는 주\" 케이스가 모든 코드 리비전에서 실패했고, 배포가 확인되지 않은 데이터 커밋을 거부했다.",
+    "root_cause": "케이스가 오늘+400일을 일정 없는 날로 가정했는데, 일정은 달력에서 옵션 만기일을 파생하므로 고정 오프셋이 다섯 주에 한 번 만기 주에 걸린다.",
+    "fix": "+400일에서 시작해 파생 일정 행이 없는 첫 날을 고른다(hotfix 2c9b2909e). 로컬 배치에도 같은 목적의 수정(weekSchedule로 빈 날 탐색)이 있어 병합 때 한쪽만 남긴다.",
+    "violated_rule": "테스트 시계는 판정이 시계와 함께 움직이지 않게 고른다",
+    "prevention": "빈 주를 고르는 기준이 일정 owner 자체라 규칙으로 파생되는 행이 늘어도 케이스가 움직이지 않는다.",
+    "verification": "node scripts/ci-ai-intelligence-contract-check.mjs",
+    "files": [
+      "scripts/ci-ai-intelligence-contract-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-02",
+      "text": "{P} 빈 주 채팅 테스트가 날짜에 따라 실패해 배포가 막힘 — 재발 검사",
+      "verify_by": "scripts/ci-ai-intelligence-contract-check.mjs — 'v60.79 macro week with no schedule row fails plainly instead of guessing a date'"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "빈 주 채팅 테스트의 시계 의존 제거({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

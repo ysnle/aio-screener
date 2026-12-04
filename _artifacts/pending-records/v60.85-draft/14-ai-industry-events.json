@@ -1,0 +1,30 @@
+{
+  "p": {
+    "title": "AI 산업 사건(연구소·모델·제품 발표)이 수집되지 않음",
+    "symptom": "12/1 정리 기사의 Cursor → Grok Build 이름 변경, Altman 에세이 등 AI 연구소 소식이 어느 피드에도 들어오지 않았고, 칩 쿼리는 빈 결과였다.",
+    "root_cause": "뉴스 수집이 상장 종목 중심이라 비상장 연구소와 AI 제품 발표를 대상으로 잡지 못했다.",
+    "fix": "src/domain/news/ai-leaders.js에 AI·반도체·데이터센터 대표 기업 집합을 두고, 구성원별 피드·꽉 찬 레인 뒤의 사건 좌석·회사 그래프 링크·근거 등급으로 기업 사건 사실을 만든다.",
+    "violated_rule": "시장이 반응하는 주체는 상장 여부와 무관하게 수집한다",
+    "prevention": "unit-cases/ai-leader-events.mjs가 사건 종류·피드·점수·좌석·사실 등급을 본다.",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs",
+    "files": [
+      "src/domain/news/ai-leaders.js",
+      "scripts/lib/news-selection.mjs",
+      "scripts/lib/telegram-signals.mjs",
+      "scripts/unit-cases/ai-leader-events.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-14",
+      "text": "{P} AI 산업 사건(연구소·모델·제품 발표)이 수집되지 않음 — 재발 검사",
+      "verify_by": "scripts/unit-cases/ai-leader-events.mjs — 'AI set: feeds' 및 'AI set: lab facts, graph links and grades'"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "AI 산업 사건 수집({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

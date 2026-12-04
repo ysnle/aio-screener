@@ -59,13 +59,13 @@
 #ai-panel .ai-profile-status { margin: 0; }
 #ai-panel .ai-profile-form .ai-session-foot { position: sticky; bottom: 0; margin: 0 -14px; background: var(--color-background-surface); }
 #ai-panel .ai-profile-form .ai-session-foot .ai-session-meta { flex: 1; }
-/* Owner 2026-10-25: example questions on touch and narrow layouts (src/ui/components/ai-chip-fold.js) — one sideways
-   row before the first question, folded behind one button once a conversation has started, hidden while typing. */
+/* Owner 2026-10-25: example questions on touch and narrow layouts (src/ui/components/ai-chip-fold.js), folded behind one
+   button once a conversation has started, hidden while typing. 2026-12-03 (DESIGN, no sideways scroll at 390 px): the
+   three screen questions (screen-questions.js) wrap instead of the one sideways row. */
 #ai-panel .ai-chips-toggle { display: none; }
 @media (pointer: coarse), (max-width: 1100px) {
-  #ai-panel .ai-chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  #ai-panel .ai-chips::-webkit-scrollbar { display: none; }
-  #ai-panel .ai-chip { flex: 0 0 auto; white-space: nowrap; max-width: 85%; overflow: hidden; text-overflow: ellipsis; }
+  #ai-panel .ai-chips { flex-wrap: wrap; overflow: hidden; max-height: none; }
+  #ai-panel .ai-chip { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: left; }
   #ai-panel[data-convo="1"] .ai-chips-toggle:not([hidden]) { display: flex; align-items: center; align-self: flex-start; flex-shrink: 0; margin: 4px 14px 0; min-height: 32px; padding: 4px 12px; background: transparent; border: 0.5px solid var(--color-border); border-radius: var(--radius-full); color: var(--color-text-secondary); font-size: 12px; cursor: pointer; }
   #ai-panel[data-convo="1"]:not([data-chips-open="1"]) .ai-chips { display: none; }
   #ai-panel[data-convo="1"][data-chips-open="1"] .ai-chips { flex-wrap: wrap; max-height: 40vh; overflow-y: auto; }

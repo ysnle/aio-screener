@@ -15,7 +15,7 @@
 
 @media screen {
 /* 시장 상태: 지금 / 시나리오와 전망 / 한국 (v60.31: 지금 and 지표 are one flow; the method and source folds show in every view) */
-#page-signal:not([data-view="now"], [data-view="all"]) > :is(.mk-hero, #signal-screen-reading, #signal-investigation, .mk-axes, #regime-history, .mk-radar, #regime-cross, .mk-pair),
+#page-signal:not([data-view="now"], [data-view="all"]) > :is(.mk-hero, #signal-screen-reading, #regime-rebound, .mk-watch, #regime-cross, #regime-base, #regime-history),
 #page-signal:not([data-view="story"], [data-view="all"]) > :is(#regime-story, #regime-narratives, .mk-depth),
 #page-signal:not([data-view="korea"], [data-view="all"]) > .mk-korea,
 /* 테마와 섹터: 요약 / 지도 / 테마 순위 / 시나리오 / AI 공급망 / 한국 */
@@ -26,27 +26,30 @@
 #page-themes:not([data-view="ai"], [data-view="all"]) > #themes-ai-chain,
 #page-themes:not([data-view="korea"], [data-view="all"]) > #kr-integrated-themes,
 /* 뉴스: 주요 / 발표 / 시황 / 전체 뉴스 — 시장 신호 closes 발표; the filter and its count stay with the lists it filters */
-#page-market-news:not([data-view="main"], [data-view="all"]) > :is(#news-screen-reading, #news-important, #news-intraday),
+#page-market-news:not([data-view="main"], [data-view="all"]) > :is(#news-screen-reading, #news-events, #news-important, #news-intraday),
 #page-market-news:not([data-view="releases"], [data-view="all"]) > :is(#news-event-briefs, #news-tg-card),
 #page-market-news:not([data-view="timeline"], [data-view="all"]) > #news-timeline,
 #page-market-news:not([data-view="feed"], [data-view="all"]) > #news-feed-card,
-#page-market-news:is([data-view="releases"], [data-view="timeline"]) > #news-feed-panel,
+#page-market-news:is([data-view="main"], [data-view="releases"], [data-view="timeline"]) > #news-feed-panel,
 #page-market-news:is([data-view="releases"], [data-view="timeline"]) #market-news-count,
 /* 기술적 분석: 시장 지수 / 대표 종목 / 종목 분석 (the search shows in every view; a pick opens 종목 분석) */
 #page-charts:not([data-view="indexes"], [data-view="all"]) > #charts-indexes,
 #page-charts:not([data-view="stocks"], [data-view="all"]) > #charts-stocks,
 #page-charts:not([data-view="analysis"], [data-view="all"]) > #stock-chart-section,
 /* 금리와 환율: 금리 / 환율 / 자산군 */
-#page-fxbond:not([data-view="rates"], [data-view="all"]) > :is(.mk-curve-card, #rates-hub, .rates-levels-section, #rates-strip-fold),
+#page-fxbond:not([data-view="rates"], [data-view="all"]) > :is(.mk-curve-card, .ai-read-block, #rates-hub, .rates-levels-section, #rates-strip-fold),
 #page-fxbond:not([data-view="fx"], [data-view="all"]) > :is(.rates-fx-section, .rates-other-fold),
 #page-fxbond:not([data-view="assets"], [data-view="all"]) > #rates-assets,
 /* 매크로: 요약 / 주제별 / 지표와 발표 */
-#page-macro:not([data-view="summary"], [data-view="all"]) > :is(.mk-macro-top, #macro-screen-reading, .macro-chain-section, #index-earnings, #macro-crossroads),
+#page-macro:not([data-view="summary"], [data-view="all"]) > :is(.mk-macro-top, .ai-read-block, .macro-chain-section, .macro-next-section, #index-earnings, #macro-crossroads),
 #page-macro:not([data-view="topics"], [data-view="all"]) > #macro-chapters,
-#page-macro:not([data-view="releases"], [data-view="all"]) > :is(#macro-recent-releases, .release-guide, .macro-board-section, .macro-commodities-section),
-/* 종목: 개요 / 쟁점과 전망 (the search and the company head show in every view; 내 메모 is 개요's last section) */
-#page-ticker:not([data-view="overview"], [data-view="all"]) > :is(#ticker-ai-reading, #ticker-company, [data-research-snapshots]),
-#page-ticker:not([data-view="outlook"], [data-view="all"]) > #ticker-outlook { display: none; }
+#page-macro:not([data-view="releases"], [data-view="all"]) > :is(.macro-releases-block, .macro-board-section, .macro-commodities-section),
+/* 종목: 개요 / 쟁점과 전망 / 사업 (the search and the name and price show in every view; the year line, today's reason and
+   the actions are 개요's; 내 메모 closes 쟁점과 전망, beside the reader's thesis) */
+#page-ticker:not([data-view="overview"], [data-view="all"]) > :is(#ticker-ai-reading, #ticker-now, #ticker-company),
+#page-ticker:not([data-view="overview"], [data-view="all"]) .ticker-head-section :is(#ticker-hero-spark, #ticker-hero-valuation, #ticker-hero-context),
+#page-ticker:not([data-view="outlook"], [data-view="all"]) > :is(#ticker-outlook, [data-research-snapshots]),
+#page-ticker:not([data-view="business"], [data-view="all"]) > #ticker-business { display: none; }
 }
 /* The 종목 hub line shows the ticker page's views as its own tabs beside 재무 공시 (route-hubs.js viewTabs). */
 #page-ticker > .page-views { display: none; }
@@ -64,12 +67,9 @@ details[data-view-open] > summary::-webkit-details-marker { display: none; }
   [data-master-detail] details[open] > .md-pane { position: absolute; inset-block-start: 8px; inset-inline: calc(var(--md-list) + 16px) 8px; max-height: max(560px, calc(100dvh - 200px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 }
 
-/* 매크로 › 주제별: one topic at a time, picked from the row above it. */
-.mx-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.mx-topics > button { min-height: 36px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-background-card); color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.mx-topics > button[aria-selected="true"] { background: var(--color-text-primary); border-color: var(--color-text-primary); color: var(--color-background-card); }
-.mx-topics > button:focus-visible { outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: 2px; }
+/* 매크로 › 주제별: one topic at a time, opened from a 요약 row; its place in the list beside its title. */
 #page-macro .mx-chapters__grid.is-single { display: block; }
+.mx-ch__pos { margin-left: auto; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-macro div.mx-ch__more { margin: 16px 0 0; }
 .mx-ch__more-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 .mx-ch__step { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
@@ -93,27 +93,3 @@ details[data-view-open] > summary::-webkit-details-marker { display: none; }
 .mx-ch__tank.is-waiting { color: var(--color-text-secondary); }
 .mx-ch__tank-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 743px) { .mx-ch__tank { grid-template-columns: 52px minmax(0, 1fr); } .mx-ch__tank-val { grid-column: 2; white-space: normal; } }
-@media (max-width: 743px) {
-  .mx-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
-  .mx-topics > button { min-height: 44px; }
-}
-/* The index of a long screen (src/ui/navigation/section-index.js): the section names in one row under the page head,
-   held under the top bar like the view tabs, in the plain look of the hub row a step below it; the section in view
-   carries aria-current. On a phone the row scrolls sideways inside itself. */
-.section-index {
-  clear: both; position: sticky; top: calc(0px - var(--content-pad-top, 0px)); z-index: 3; margin: 0 0 16px;
-  background: var(--color-background-body); box-shadow: 0 0 0 100vmax var(--color-background-body); clip-path: inset(0 -100vmax -1px);
-  border-bottom: 0.5px solid var(--color-border-muted);
-}
-.section-index > ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.section-index > ul::-webkit-scrollbar { display: none; }
-.section-index > ul > li { flex: 0 0 auto; margin: 0; padding: 0; }
-.section-index button {
-  appearance: none; display: inline-flex; align-items: center; min-height: var(--size-element-md); padding: 0 10px; margin: 0;
-  border: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -2px 0 transparent;
-  font: inherit; font-size: 12px; font-weight: 400; color: var(--color-text-secondary); white-space: nowrap; cursor: pointer;
-}
-.section-index button[aria-current="true"] { color: var(--color-text-primary); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-text-primary); }
-@media (hover: hover) { .section-index button:hover { color: var(--color-text-primary); } }
-.section-index button:focus-visible { outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: -2px; }
-@media (max-width: 743px), (pointer: coarse) { .section-index button { min-height: var(--size-target-touch); } }

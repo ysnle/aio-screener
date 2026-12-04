@@ -33,13 +33,15 @@ export function favouredLine(doc, frame) {
  * @param {string} [options.method] the full past-frequency sentence (sample span, definition) for the fold
  * @param {boolean} [options.side] print the favoured side (false where the card prints it already)
  */
-export function decisionFrameBlock(doc, frame, { method = '', side = true } = {}) {
+export function decisionFrameBlock(doc, frame, { method = '', side = true, compact = false } = {}) {
   const text = decisionFrameText(frame);
   if (!text || frameHasNoLegs(frame)) return null;
   const box = el(doc, 'div', null, 'df-frame');
   box.dataset.ground = frame.favoured.ground;
-  const spreadOnFace = payoffOnFace(frame);
-  box.append(el(doc, 'p', text.likelihood, 'df-line'));
+  // `compact` (테마 상세 › 단계가 바뀌는 조건): the past frequency and 기회비용 are the record behind the stage
+  // block's one sentence, so they join the fold; the face keeps the side and 틀렸을 때.
+  const spreadOnFace = payoffOnFace(frame) && !compact;
+  if (!compact) box.append(el(doc, 'p', text.likelihood, 'df-line'));
   if (text.payoff && spreadOnFace) box.append(el(doc, 'p', text.payoff, 'df-line'));
   const sideLine = side ? favouredLine(doc, frame) : null;
   if (sideLine) box.append(sideLine);
@@ -53,10 +55,11 @@ export function decisionFrameBlock(doc, frame, { method = '', side = true } = {}
     for (const condition of text.wrong.conditions) list.append(el(doc, 'li', condition));
     wrong.append(el(doc, 'span', '빗나가는 조건', 'df-sub'), list);
   } else wrong.append(el(doc, 'p', text.wrong.conditionsLine, 'df-cost'));
-  wrong.append(el(doc, 'p', text.wrong.cost, 'df-cost'));
-  legs.append(el(doc, 'dt', '기회비용'), el(doc, 'dd', text.opportunity.join(' · ')), el(doc, 'dt', '틀렸을 때'), wrong);
+  if (!compact) wrong.append(el(doc, 'p', text.wrong.cost, 'df-cost'));
+  if (!compact) legs.append(el(doc, 'dt', '기회비용'), el(doc, 'dd', text.opportunity.join(' · ')));
+  legs.append(el(doc, 'dt', '틀렸을 때'), wrong);
   if (text.tradeoff) legs.append(el(doc, 'dt', '맞바꾸는 것'), el(doc, 'dd', text.tradeoff));
-  const folded = [['표본', text.sample], ...(text.payoff && !spreadOnFace ? [['이익·손실 폭', text.payoff.replace(/^이익·손실 폭: /, '')]] : []),
+  const folded = [...(compact ? [['과거 빈도', String(text.likelihood || '').replace(/^과거 빈도: /, '')], ['틀렸을 때의 폭', text.wrong.cost], ['기회비용', text.opportunity.join(' · ')]] : []), ['표본', text.sample], ...(text.payoff && !spreadOnFace ? [['이익·손실 폭', text.payoff.replace(/^이익·손실 폭: /, '')]] : []),
     ['근거 종류', text.ground || '선택지 비교 없음'], ['표본과 방법', method]];
   box.append(legs, kindFold(doc, 'raw-table', '표본과 근거 종류', rawTable(doc, folded)));
   return box;

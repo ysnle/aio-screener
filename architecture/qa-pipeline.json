@@ -215,6 +215,12 @@
       "status": "manual-diagnostic",
       "replacement": "scripts/ci-live-invariant-check.mjs",
       "reason": "Manual /health and /quotes diagnostic documented in worker/README.md; retained because the scheduled external health check does not replace its quote-payload assertions."
+    },
+    {
+      "script": "scripts/ci-reflection-browser-sweep.mjs",
+      "status": "manual-diagnostic",
+      "replacement": "scripts/ci-reflection-sweep-check.mjs",
+      "reason": "Browser tier of the reflection sweep (every route x 8 clock points, per-artifact 3 s delays, mocked live quotes): one clock point took 130 s locally (2026-12-04), so a full run is roughly 20-40 min and does not fit a push CI browser shard; run on demand against the pinned data, its ratchet is scripts/reflection-browser-baseline.json. The node tier (reflection-sweep, group daily) runs on every source push."
     }
   ],
   "groups": {
@@ -260,7 +266,7 @@
         },
         {
           "id": "version",
-          "inputClass": "data",
+          "inputClass": "code",
           "script": "scripts/ci-version-check.mjs",
           "remedy": "node scripts/bump-version.mjs <version>",
           "inputs": [
@@ -273,7 +279,6 @@
             "_context/**",
             "architecture/**",
             "public-config.json",
-            "public-data/operations-status.json",
             "scripts/bump-version.mjs",
             "worker/wrangler.proxy.toml"
           ]
@@ -418,7 +423,7 @@
           "script": "scripts/ci-metric-consistency-check.mjs",
           "inputs": [
             "src/domain/**",
-            "src/ui/components/home-day.js",
+            "src/ui/components/home-face.js",
             "public-data/history.json",
             "public-data/macro-history.json",
             "scripts/ci-metric-consistency-check.mjs"
@@ -434,7 +439,7 @@
             "scripts/producer/market-narrative.mjs",
             "src/domain/briefing/day-account.js",
             "src/ui/components/briefing-day.js",
-            "src/ui/components/home-day.js",
+            "src/ui/components/home-face.js",
             "public-data/data.json",
             "public-data/market-day.json",
             "public-data/event-briefs.json",
@@ -521,6 +526,18 @@
             "package.json",
             "package-lock.json"
           ]
+        },
+        {
+          "id": "display-names",
+          "inputClass": "code",
+          "script": "scripts/ci-display-names-check.mjs",
+          "remedy": "A spelling src/domain/content/display-names.js BANNED_SPELLINGS retires came back: print the name through display-names.js (fundName, the index's own name) instead of a literal; the per-rule counts in scripts/display-names-baseline.json may only fall",
+          "inputs": [
+            "src/**",
+            "scripts/ci-display-names-check.mjs",
+            "scripts/display-names-baseline.json",
+            "architecture/route-owners.json"
+          ]
         }
       ]
     },
@@ -572,6 +589,7 @@
         {
           "id": "telegram-channels",
           "inputClass": "data",
+          "propertySections": true,
           "script": "scripts/ci-telegram-channels-check.mjs",
           "remedy": "v60.18 Telegram registry: an active channel failing for 72h is fixed or retired in CHANNEL_CATALOG (retired:{since,reason}); collection status counts active channels only"
         },
@@ -1022,6 +1040,7 @@
             ".gitignore",
             "public-data/sec-fundamentals.json",
             "public-data/sec-fundamentals-summary.json",
+            "public-data/sec-fiscal-history.json",
             "public-data/screener-universe.json",
             "public-data/screener.json",
             "public-data/data.json",
@@ -1181,6 +1200,17 @@
           "script": "scripts/ci-interpretation-boundary-check.mjs"
         },
         {
+          "id": "route-inputs-ratchet",
+          "inputClass": "code",
+          "script": "scripts/ci-route-inputs-ratchet-check.mjs",
+          "remedy": "Round 11 arrival-order independence: a block repaints through onRouteInputs (src/ui/route-inputs.js) on the keys loaders announce (src/data/input-landed.js), not through its own aio:historyLoaded / aio:serverDataLoaded / aio:liveQuotes listener or a per-artifact .then(changed => render) chain; the per-file counts in scripts/route-inputs-ratchet.json may only fall (lower them with --update)",
+          "inputs": [
+            "src/ui/**",
+            "scripts/ci-route-inputs-ratchet-check.mjs",
+            "scripts/route-inputs-ratchet.json"
+          ]
+        },
+        {
           "id": "crash-replay-check",
           "inputClass": "code",
           "script": "scripts/ci-crash-replay-check.mjs"
@@ -1199,7 +1229,7 @@
         },
         {
           "id": "lookahead-check",
-          "inputClass": "data",
+          "inputClass": "property",
           "script": "scripts/ci-lookahead-check.mjs",
           "inputs": [
             "index.html",
@@ -1469,6 +1499,7 @@
           "id": "market-session-model",
           "inputClass": "code",
           "script": "scripts/ci-market-session-model-check.mjs",
+          "timeoutMs": 300000,
           "inputs": [
             "scripts/build-market-snapshot.mjs",
             "src/domain/market/session/market-calendar.js",
@@ -2225,16 +2256,6 @@
           "script": "scripts/ci-record-fix-check.mjs"
         },
         {
-          "id": "generated-conflict-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-generated-conflict-fixture.mjs",
-          "inputs": [
-            "scripts/ci-generated-conflict-fixture.mjs",
-            "scripts/resolve-generated-conflicts.mjs",
-            "scripts/resolve-data-manifest-merge.mjs"
-          ]
-        },
-        {
           "id": "text-pin-ratchet",
           "inputClass": "code",
           "script": "scripts/ci-text-pin-ratchet-check.mjs",
@@ -2262,7 +2283,6 @@
             "architecture/browser-data-fixture.json",
             "scripts/browser-data-fixture.mjs",
             "scripts/ci-browser-data-fixture-check.mjs",
-            "scripts/ci-browser-data-pin-drift-check.mjs",
             "scripts/lib/schema-fingerprint.mjs",
             "scripts/lib/pages-bundle-config.mjs",
             "scripts/lib/cli-args.mjs",
@@ -2364,6 +2384,7 @@
           "id": "ai-ledger-model",
           "inputClass": "code",
           "script": "scripts/ci-ai-ledger-model-check.mjs",
+          "timeoutMs": 300000,
           "inputs": [
             "cloudflare-worker-proxy.js",
             "scripts/ci-ai-ledger-model-check.mjs",
@@ -2865,6 +2886,14 @@
           "timeoutMs": 240000,
           "weight": 1,
           "remedy": "v59.70: a 종목 deep link (#technical/AAPL, #fundamental?sym=MSFT) must open that company on that hub tab; the boot route (src/app/bootstrap.js resolveInitialRoute) and the router (parseRouteDeepLink) read the same path and query forms"
+        },
+        {
+          "id": "browser-screen-structure",
+          "inputClass": "code",
+          "script": "scripts/ci-screen-structure-check.mjs",
+          "timeoutMs": 600000,
+          "weight": 2,
+          "remedy": "A screen state got worse than scripts/screen-structure-baseline.json (blocks, fold height, numbers per sentence, navigation layers, phone sideways scroll, retired display names) or a state in its `rebuilt` array broke a DESIGN §1 hard limit: fix the screen; lower the baseline only with --update-baseline after a deliberate improvement"
         }
       ]
     },
@@ -2951,13 +2980,6 @@
           "inputClass": "data",
           "script": "scripts/ci-web-research-contract-check.mjs",
           "cache": false
-        },
-        {
-          "id": "watchdog-browser-data-pin-drift",
-          "inputClass": "data",
-          "watchdogRole": "maintenance",
-          "script": "scripts/ci-browser-data-pin-drift-check.mjs",
-          "cache": false
         }
       ]
     },
@@ -2977,9 +2999,17 @@
           "id": "clock-shift",
           "inputClass": "code",
           "script": "scripts/ci-clock-shift-check.mjs",
-          "timeoutMs": 420000,
+          "timeoutMs": 720000,
           "exclusive": true,
           "remedy": "A fixture dated from the real clock reached a session calendar or freshness window: date its rows on sessions (previousHistorySession) or pass the check a fixed clock; never change product code to pass."
+        },
+        {
+          "id": "reflection-sweep",
+          "inputClass": "code",
+          "script": "scripts/ci-reflection-sweep-check.mjs",
+          "timeoutMs": 900000,
+          "exclusive": true,
+          "remedy": "A reader threw, read the wall clock although given nowMs, or an invariant count (I1-I7, R) rose over scripts/reflection-sweep-baseline.json: rerun with --report for the examples, fix the reader that owns the fact; lower the baseline only with --update-baseline after a fix"
         }
       ]
     },
@@ -3083,7 +3113,6 @@
         "public-data/**",
         "architecture/browser-data-fixture.json",
         "scripts/browser-data-fixture.mjs",
-        "scripts/ci-browser-data-pin-drift-check.mjs",
         "scripts/lib/schema-fingerprint.mjs",
         "scripts/lib/pages-bundle-config.mjs",
         "scripts/lib/cli-args.mjs",
@@ -3245,15 +3274,6 @@
     },
     {
       "patterns": [
-        "scripts/resolve-generated-conflicts.mjs",
-        "scripts/resolve-data-manifest-merge.mjs"
-      ],
-      "groups": [
-        "workspace"
-      ]
-    },
-    {
-      "patterns": [
         "scripts/ci-ledger-integrity-check.mjs",
         "scripts/ci-record-fix-check.mjs",
         "scripts/record-fix.mjs",
@@ -3410,7 +3430,8 @@
         "browser-entity-quality",
         "browser-touch-ergonomics",
         "browser-out-of-universe-ticker",
-        "browser-entity-deep-link"
+        "browser-entity-deep-link",
+        "browser-screen-structure"
       ]
     },
     {

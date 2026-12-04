@@ -27,8 +27,9 @@ export function renderMarkdownLight(text) {
       .replace(/`([^`]+)`/g, '<code class="lch-code">$1</code>');
     return linkify(htmlTokens(out), links, seen);
   }
-  function isTableSep(s) { return /^\|[\s\-:|]+\|$/.test(s.trim()); }
-  function isTableRow(s) { return /^\|.+\|$/.test(s.trim()); }
+  // A model row often drops its closing pipe ("| 항목 | A | B"); a line that opens with a pipe and holds another is a row.
+  function isTableSep(s) { return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(s.trim()); }
+  function isTableRow(s) { var v = s.trim(); return /^\|.+\|/.test(v) || (inTable && isTableSep(v)); }
   function parseTableCells(s) {
     return s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){ var cell = escLine(c.trim()); return isFigureCell(cell) ? cell : inlineFmt(cell); });
   }

@@ -22,6 +22,8 @@
 // outside KNOWN and on a KNOWN entry that no longer occurs (then delete it). Self-check: each VARIANT removes one
 // calendar guard and must produce mismatches outside KNOWN. When covered code changes: re-read this header against it,
 // update the oracle and variants, run, then `--sync` (commit the covered change first).
+// v60.85: ^NDX, ^SOX (settled 17:15:59 ET) and RSP joined the sweep with the shared US session lists
+// (market-calendar.js US_CASH_INDEX, US_SESSION_FUND); before, they fell to the continuous-quote branch.
 // Out of scope: FX/futures/commodities (weekday oracle in scripts/lib/market-session-sweep.mjs), ^VIX/^TNX/^IRX
 // extended hours, Tokyo/Hong Kong (no holiday calendar by design), PRE/POST provider hints, quoteQuality.
 import * as snapshot from './build-market-snapshot.mjs';
@@ -97,6 +99,10 @@ const INSTRUMENTS = [
   { id: '^DJI', market: 'US', delay: 0, stamp: 0 },
   { id: '^RUT', market: 'US', delay: 15, stamp: 30 },
   { id: 'SOXX', market: 'US', delay: 0, stamp: 0 },
+  // v60.85 (history.json 11/23–11/30): the provider settles ^NDX and ^SOX at 17:15:59 ET; RSP closes at the bell.
+  { id: '^NDX', market: 'US', delay: 0, stamp: 76 },
+  { id: '^SOX', market: 'US', delay: 0, stamp: 76 },
+  { id: 'RSP', market: 'US', delay: 0, stamp: 0 },
   // Both KRX indices arrive 20 minutes late (snapshot 11-02 00:21Z held 00:01Z); the Friday 10-30 close was stamped 20:05 KST.
   { id: '^KS11', market: 'KR', delay: 20, stamp: 0 },
   { id: '^KQ11', market: 'KR', delay: 20, stamp: 275 }
@@ -118,7 +124,9 @@ const VARIANTS = [
   { label: '관측일의 KRX 시간 대신 오늘 시간 사용', replacements: [["const krObserved = isKorea && observedDate !== dateInTimezone(nowMs, zone) ? resolveMarketCalendarSession({ market: 'KR', date: observedDate }) : krToday;", 'const krObserved = krToday;']] },
   { label: 'KRX 지연 개장 직전 종가 허용 제거', replacements: [['return ageMs <= DAY_MS || observedAtOrAfterLastKrSessionClose(symbol, observedMs, nowMs);', 'return ageMs <= DAY_MS;']] },
   { label: '다른 날 관측을 날짜만으로 직전 종가 취급(v59.60 리뷰 전)', replacements: [["if (observedLocal && isWeekday(observedLocal.weekday) && observedMinute != null && observedMinute >= ownOpen && observedMinute < ownClose) {", "if (observedDate === dateInTimezone(nowMs, zone) && observedLocal && isWeekday(observedLocal.weekday) && observedMinute != null && observedMinute >= ownOpen && observedMinute < ownClose) {"]] },
-  { label: 'SOXX 달력 확정 종가 제거', replacements: [["if (symbol === 'SOXX') return 'MARKET_CLOSED';", '']] },
+  { label: 'SOXX 달력 확정 종가 제거', replacements: [["if (US_SESSION_FUND.test(symbol)) return 'MARKET_CLOSED';", '']] },
+  // v60.85: ^NDX/^SOX/RSP were missing from the US session lists and read as continuous quotes for two hours after the close.
+  { label: '미국 세션 목록 v60.85 이전(RSP 등 펀드 누락)', replacements: [["import { US_CASH_INDEX, US_SESSION_FUND, US_EXTENDED_INDEX } from '../src/domain/market/session/market-calendar.js';", 'const US_CASH_INDEX = /^\^(GSPC|IXIC|DJI|RUT)$/, US_SESSION_FUND = /^SOXX$/, US_EXTENDED_INDEX = /^\^(VIX|VIX3M|TNX|IRX)$/;']] },
   { label: '개장 직후 지연 지수 종가 분기 제거', replacements: [["if (last.inSession) return 'PREVIOUS_CLOSE_EXPECTED';", '']] }
 ];
 

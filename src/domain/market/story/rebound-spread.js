@@ -46,7 +46,9 @@ export function reboundSpreadOf({ day = null, asOf, rebound = null, index = null
     whole,
     spread.length ? say('{theme} 안에서는 {best}로 가장 많이 되찾았고 {worst}로 가장 뒤처졌습니다.', { theme: theme.label, best: piece(spread[0], asOf), worst: piece(spread[1], asOf) }) : NOTHING,
     names.length >= 2 ? say('종목으로는 {list}.', { list: sayJoin(names.map((name) => piece(name, asOf)), ', ') }) : NOTHING,
-    korea.length ? say(sameSpan ? '한국은 {list}({from} 종가부터 {to}까지).' : '한국은 {list}.', { list: sayJoin(korea.map((item) => piece(item, asOf)), ', '),
+    // Each Korean figure names its window: once for the pair when both share it, else on each name.
+    korea.length ? say(sameSpan ? '한국은 {list}({from} 종가부터 {to}까지).' : '한국은 {list}.', { list: sayJoin(korea.map((item) => (sameSpan ? piece(item, asOf)
+      : say('{p}({from} 종가부터 {to}까지)', { p: piece(item, asOf), from: shortDate(item.read.from), to: shortDate(item.read.to) }))), ', '),
       from: sameSpan ? shortDate(korea[0].read.from) : '', to: sameSpan ? shortDate(korea[0].read.to) : '' }) : NOTHING
   ], ' ');
   return { label: '반등 뒤 갈린 곳', said, parts: spread.map((part) => part.label), names: names.map((name) => name.label), korea: korea.map((item) => item.symbol) };

@@ -16,27 +16,36 @@
 
 /* Masthead: the title and the quiet kicker line (basis close · US session now · exchange notice). */
 #page-briefing .br-masthead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border-bottom: 0; padding: 0; margin: 0 0 28px; }
-#page-briefing .br-masthead:has(+ .section-index:not([hidden])) { margin-bottom: 10px; }
 #page-briefing .br-masthead__title { margin: 0; }
 #page-briefing .br-kicker { margin: 0; font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 
 /* Hero: the S&P 500's session move as the one large figure, its state word and the leaders beside it. */
-#page-briefing .br-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 28px; margin: 0 0 22px; }
-#page-briefing .br-hero__figure { display: flex; flex-direction: column; gap: 2px; margin: 0; }
-#page-briefing .br-hero__label { font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); }
-#page-briefing .br-hero__number { font-family: var(--font-report-serif); font-size: clamp(56px, 15vw, 96px); font-weight: 400; line-height: 1; letter-spacing: -0.02em; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
-#page-briefing .br-hero__side { padding-bottom: 8px; min-width: 0; }
-#page-briefing .br-hero__state { margin: 0 0 6px; font-family: var(--font-report-serif); font-size: 18px; color: var(--color-text-primary); }
-#page-briefing .br-hero__state.is-up { color: var(--color-data-up); }
-#page-briefing .br-hero__state.is-down { color: var(--color-data-down); }
-#page-briefing .br-hero__subs { margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-#page-briefing .br-hero__subs b { font-weight: 600; color: var(--color-text-primary); }
+/* v60.85 (DESIGN 2026-12-02): the hero is the session's shape in one sentence over four small chips, not one large figure. */
+#page-briefing .br-hero { display: flex; flex-direction: column; gap: 8px; margin: 0 0 22px; }
+#page-briefing .br-hero__label { margin: 0; font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); }
+#page-briefing .br-hero__shape { margin: 0; font-family: var(--font-report-serif); font-size: 18px; line-height: 1.45; color: var(--color-text-primary); }
+#page-briefing .br-hero__chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+#page-briefing .br-hero__chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.05); font-size: 12px; font-variant-numeric: tabular-nums; }
+#page-briefing .br-hero__chip-label { color: var(--color-text-secondary); }
+#page-briefing .br-hero__chip-value { font-weight: 600; color: var(--color-text-primary); }
+#page-briefing .br-hero__chip-value.is-up { color: var(--color-data-up); }
+#page-briefing .br-hero__chip-value.is-down { color: var(--color-data-down); }
+/* 오늘 밤 heads the schedule section; the five-session figure sits inside 이번 주; the fine print is a raw-table fold. */
+#page-briefing .br-tonight { margin: 0 0 10px; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--color-text-primary); }
+#page-briefing .br-tonight[hidden], #page-briefing .br-seq-wrap[hidden], #page-briefing .br-investigation[hidden] { display: none; }
+#page-briefing .br-tonight__tag { margin-right: 6px; font-size: 12px; color: var(--color-text-secondary); }
+#page-briefing .br-seq-wrap__note { margin: 0 0 4px; font-size: 12px; color: var(--color-text-secondary); }
+#page-briefing .briefing-drivers-fold .br-fine { margin-top: 12px; }
+#page-briefing .br-investigation { margin-top: 14px; }
 
 /* 해설: the reading's lead lines, the rest in one fold; then the standing line that links to 시장 상태. */
 #page-briefing .br-prose { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 #page-briefing .br-prose__ai { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 /* The AI reading and the rule-built reading are never stacked: a shown AI paragraph takes the place. */
 #page-briefing .br-prose:has(> .br-prose__ai:not([hidden])) > .br-prose__rule { display: none; }
+/* v60.85 (14-1 follow-up): one reading per block — the investigation for the shown close is 해설's AI 읽기; the longer
+   market analysis and the rule-built reading stand in only while it is absent. */
+#page-briefing .br-prose:has(> .br-investigation:not([hidden])) > :is(.br-prose__ai, .br-prose__rule) { display: none; }
 #page-briefing .br-prose__text { margin: 0; }
 #page-briefing .br-prose__reading { margin: 6px 0 0; color: var(--color-text-secondary); }
 #page-briefing .br-prose__reading:empty { display: none; }
@@ -67,24 +76,35 @@
 #page-briefing .br-seq__date { color: var(--color-text-secondary); }
 
 /* 움직인 것: a timeline — rank and weight on the left, a dot on the line, title, context, the indented why. */
-#page-briefing .br-day__opening { margin: 0 0 20px; font-size: var(--fs-reading); line-height: 1.75; color: var(--color-text-primary); }
-#page-briefing .br-timeline { list-style: none; margin: 0; padding: 0; }
-#page-briefing .br-timeline__item { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 22px; padding: 0 0 22px; }
-#page-briefing .br-timeline__item::before { content: ''; position: absolute; left: 83px; top: 8px; bottom: 0; width: 1px; background: var(--br-rule); }
-#page-briefing .br-timeline__item:last-child::before { display: none; }
-#page-briefing .br-timeline__item::after { content: ''; position: absolute; left: 79px; top: 5px; width: 9px; height: 9px; border-radius: var(--radius-full); background: var(--color-text-secondary); }
-#page-briefing .br-timeline__item.is-lead::after { background: var(--br-accent); }
-#page-briefing .br-timeline__when { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 1px; font-size: 12px; color: var(--color-text-secondary); }
-#page-briefing .br-timeline__rank { font-weight: 600; }
-#page-briefing .br-timeline__body { min-width: 0; }
-#page-briefing .br-timeline__title { margin: 0; font-family: var(--font-report-serif); font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--color-text-primary); }
-#page-briefing .br-timeline__context { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
-#page-briefing .br-timeline__why { margin: 6px 0 0 14px; font-size: 14px; font-style: italic; line-height: 1.65; color: var(--color-text-primary); }
-#page-briefing .br-timeline__report { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing .briefing-day-evidence { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
-#page-briefing :is(.briefing-day-evidence-fold, .briefing-day-fold) > summary { font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
-#page-briefing .br-day__session { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.65; color: var(--color-text-primary); }
-#page-briefing .br-day__session b { font-weight: 600; }
+#page-briefing :is(.br-day__more, .briefing-day-fold) > summary { font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
+/* v60.85 움직인 것 (briefing-day.js movedRows): five rows — name, what happened, one number, one cause phrase. */
+#page-briefing h2.br-section__head { display: block; margin: 0 0 16px; }
+#page-briefing .br-moved { list-style: none; margin: 0; padding: 0; }
+#page-briefing .br-moved__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 0; border-top: 0.5px solid var(--br-rule); font-size: 14px; line-height: 1.55; }
+#page-briefing .br-moved__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
+#page-briefing .br-moved__name:disabled { cursor: default; text-decoration: none; }
+#page-briefing .br-moved__what { flex: 1 1 14em; min-width: 0; color: var(--color-text-secondary); }
+#page-briefing .br-moved__figure { font-variant-numeric: tabular-nums; }
+#page-briefing .br-moved__figure.is-up { color: var(--color-data-up); }
+#page-briefing .br-moved__figure.is-down { color: var(--color-data-down); }
+#page-briefing .br-moved__cause { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+#page-briefing .br-moved__more { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-accent); cursor: pointer; }
+#page-briefing .br-moved__after { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+#page-briefing .br-moved__cause a { color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
+#page-briefing .br-day__more { margin-top: 12px; }
+/* v60.85 실적: one table — company, result, guidance, the price's answer. */
+#page-briefing .br-earnings { overflow-x: auto; }
+#page-briefing .br-earnings__table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+#page-briefing .br-earnings__table th, #page-briefing .br-earnings__table td { padding: 8px 12px 8px 0; border-top: 0.5px solid var(--br-rule); text-align: left; vertical-align: baseline; font-weight: 400; }
+#page-briefing .br-earnings__table thead th { border-top: 0; font-size: 12px; color: var(--color-text-secondary); }
+#page-briefing .br-earnings__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#page-briefing .br-earnings__reaction { white-space: nowrap; }
+#page-briefing .br-earnings__move { display: block; font-weight: 600; }
+#page-briefing .br-earnings__move.is-up { color: var(--color-data-up); }
+#page-briefing .br-earnings__move.is-down { color: var(--color-data-down); }
+#page-briefing .br-earnings__basis { display: block; font-size: 12px; color: var(--color-text-secondary); }
+#page-briefing .br-earnings__more { margin-top: 8px; }
 #page-briefing .br-day__more-title { margin: 8px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
 #page-briefing .br-day__more-list { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--color-text-secondary); }
 
@@ -100,11 +120,9 @@
 #page-briefing .br-week__bar.is-empty { display: block; height: 6px; }
 #page-briefing .br-week__move { text-align: right; font-family: var(--font-report-serif); font-size: 18px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 /* The day's reading is the row's content, so it prints at body size and colour. */
-#page-briefing .br-week__read { grid-column: 3 / -1; margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
-#page-briefing .br-week__row.is-ahead .br-week__day, #page-briefing .br-week__row.is-closed .br-week__day { color: var(--color-text-secondary); }
+#page-briefing .br-week__row.is-closed .br-week__day { color: var(--color-text-secondary); }
 #page-briefing .br-points { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 #page-briefing .br-points > li { font-size: 14px; line-height: 1.7; color: var(--color-text-primary); }
-#page-briefing .br-points__reading { display: block; margin-top: 2px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 
 /* 섹터와 자산: one row each — label, one tick per sector or asset around the zero line (weakest and strongest named),
    then the line; the numbers stay in the raw-table fold. */
@@ -154,16 +172,10 @@
 #page-briefing .briefing-week-event { font-size: 12px; line-height: 1.5; color: var(--color-text-primary); overflow-wrap: anywhere; }
 #page-briefing .briefing-week-event.is-major { font-weight: 600; }
 #page-briefing :is(.briefing-week-event.is-passed, .briefing-week-earnings, .briefing-week-none) { font-size: 12px; color: var(--color-text-secondary); }
-#page-briefing .briefing-events-title { margin: 20px 0 6px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
-#page-briefing .briefing-event-preview { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 0.5px solid var(--br-rule); }
-#page-briefing .briefing-event-preview-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
-#page-briefing .briefing-event-preview-line { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); overflow-wrap: anywhere; }
-#page-briefing .briefing-event-preview-line.is-branch { color: var(--color-text-primary); }
-#page-briefing .briefing-xr-themes { margin-top: 12px; }
+#page-briefing .briefing-branches-link { margin-top: 10px; }
 #page-briefing .briefing-schedule-fold > summary, #page-briefing .briefing-earnings-fold > summary { font-size: 12px; color: var(--color-text-secondary); }
 #page-briefing #briefing-schedule-rows > .briefing-event-meta { padding: 8px 0 0; }
 #page-briefing .briefing-earnings-week { margin-top: 12px; }
-#page-briefing .briefing-earnings-lead { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
 #page-briefing .briefing-earnings-day { margin: 14px 0 4px; font-size: 14px; font-weight: 600; }
 #page-briefing .briefing-earnings-session { margin: 0 0 8px; }
 #page-briefing .briefing-earnings-session-head { margin: 0 0 2px; font-size: 12px; color: var(--color-text-secondary); }
@@ -178,14 +190,21 @@
   #page-briefing .br-masthead { margin-bottom: 22px; }
   #page-briefing .br-standing .flow-next-link { min-height: 44px; }
   #page-briefing .br-section { margin-top: 28px; padding-top: 22px; }
-  #page-briefing .br-timeline__item { grid-template-columns: 52px minmax(0, 1fr); gap: 0 16px; }
-  #page-briefing .br-timeline__item::before { left: 59px; }
-  #page-briefing .br-timeline__item::after { left: 55px; }
   /* v60.75: the weight bar fits its 52px column (the 72px bar ran into the context line), and the report folds are a 44px tap. */
-  #page-briefing .br-timeline__when .story-weight { width: 100%; }
-  #page-briefing .br-timeline__when .story-weight__bar { flex: 1 1 auto; width: auto; min-width: 0; }
-  #page-briefing :is(.briefing-day-evidence-fold, .briefing-day-fold) > summary { box-sizing: border-box; min-height: 44px; padding: 12px 0; line-height: 20px; }
-  #page-briefing .br-week__row { grid-template-columns: 60px 52px minmax(0, 1fr) 52px; gap: 4px 8px; }
+  #page-briefing :is(.br-day__more, .briefing-day-fold) > summary { box-sizing: border-box; min-height: 44px; padding: 12px 0; line-height: 20px; }
+  #page-briefing .br-week__row { grid-template-columns: 68px 52px minmax(0, 1fr) 52px; gap: 4px 8px; }
+  #page-briefing .br-week__day { white-space: nowrap; }
+  #page-briefing :is(.br-moved__name, .br-earnings__name) { min-height: 44px; }
+  /* 실적 as row cards: name and reaction on the first line, result, then guidance. */
+  #page-briefing .br-earnings__table { font-size: 14px; }
+  #page-briefing .br-earnings__table thead { display: none; }
+  #page-briefing .br-earnings__table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name move' 'result result' 'guide guide'; gap: 2px 12px; padding: 10px 0; border-top: 0.5px solid var(--br-rule); }
+  #page-briefing .br-earnings__table :is(th, td) { padding: 0; border-top: 0; }
+  #page-briefing .br-earnings__table tr > th { grid-area: name; align-self: center; }
+  #page-briefing .br-earnings__reaction { grid-area: move; align-self: center; display: flex; align-items: baseline; gap: 6px; text-align: right; }
+  #page-briefing .br-earnings__reaction > .br-earnings__basis { order: -1; }
+  #page-briefing .br-earnings__result { grid-area: result; line-height: 1.55; }
+  #page-briefing .br-earnings__guide { grid-area: guide; font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
   #page-briefing .br-week__move { font-size: 14px; }
   #page-briefing .br-fine { gap: 0 16px; }
   #page-briefing .br-fine__value { font-size: clamp(20px, 6vw, 28px); }

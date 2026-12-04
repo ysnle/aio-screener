@@ -20,6 +20,7 @@ import { auctionLine, latestByTenor } from '../../src/domain/macro/treasury-auct
 import { buildKrInvestorFlowView, formatEok } from '../../src/domain/market/korea/kr-investor-flows.js';
 import { expandShardRow } from '../../src/data/screener-extended.js';
 import { signedText } from '../../src/domain/shared/number.js';
+import { earningsMoment } from '../../src/domain/fundamental/earnings-moment.js';
 
 export const INVESTIGATION_TOOL_TEXT_MAX = 3500;
 const ASSET_IDS = Object.freeze([...ASSETS.map((row) => row.field), ...MACRO_SERIES.map((row) => row.id)]);
@@ -158,7 +159,6 @@ export const INVESTIGATION_FUNCTIONS = Object.freeze([
 ]);
 export const MARKET_DATA_SETS = Object.freeze(['treasury-auctions', 'korea-flows', 'channel-releases']);
 const CHANNEL_DAYS = 14;
-const HOUR_WORDS = Object.freeze({ bmo: '장 시작 전', amc: '장 마감 후', dmh: '장중' });
 
 /** The `company` lines for one US ticker from the published artifacts; [] when none carries the name. */
 export function companyLines(sym, { screener = null, consensus = null, briefs = null, calendar = null, telegram = null, nowMs = Date.now() } = {}) {
@@ -177,7 +177,7 @@ export function companyLines(sym, { screener = null, consensus = null, briefs = 
   const today = new Date(nowMs).toISOString().slice(0, 10);
   const next = String(calendar?.upcoming?.[sym] || '').split('|');
   // A date the filing summary already covers is the report just read, not the next one.
-  if (next[0] && next[0] >= today && !(brief && String(brief.eventDate) >= next[0])) lines.push(`${sym} 다음 실적 발표 예정 ${md(next[0])} ${HOUR_WORDS[next[1]] || '시간 미정'}(일정은 바뀔 수 있음)`);
+  if (next[0] && next[0] >= today && !(brief && String(brief.eventDate) >= next[0])) lines.push(`${sym} 다음 실적 발표 예정 ${earningsMoment({ date: next[0], hour: next[1] || null })?.text || md(next[0])}(일정은 바뀔 수 있음)`);
   const since = new Date(nowMs - CHANNEL_DAYS * 86400000).toISOString().slice(0, 10);
   lines.push(...channelClaimLines(telegram?.signals, { catalog: telegram?.sourceCatalog, subjects: [sym], since, max: 6 }));
   return lines;

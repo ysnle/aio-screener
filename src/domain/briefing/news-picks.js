@@ -5,32 +5,104 @@ import { finiteNumber as finite } from '../shared/number.js';
 import { channelLineFor } from '../news/channel-lines.js';
 import { issuerNameMentioned } from '../news/stories.js';
 import { COMPANY_NICKNAMES } from '../instruments/nicknames.js';
+import { marketInstrument } from '../instruments/market-instruments.js';
 import { marketOfSymbol } from '../market/session/session-time.js';
 import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
 import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
 import { escapeRegExp as escape } from '../shared/regexp.js';
+import { headlineEventKind, isCompanyEventKind, isPromotionalTitle } from '../news/headline-event.js';
 
 // The important list — the highest-scored story per topic inside the window (moved here
 // from the news page so 오늘's 밤사이 핵심 reads the same picks as the news screen).
-// stock-pick listicles ("5 Most Undervalued Dividend Growth Stocks…", "…Stock to Buy Hand Over
-// Fist") scored ≥50 on source and topic and became the 신용 pick; they are promotion, not news, and stay in the full feed.
-// "…a $677 Billion Reason to Buy Its Stock" passed as 홈's headline; a reason-to-buy title is promotion too.
-const PROMO_TITLES = [/\bstocks? to buy\b/i, /\breasons? to buy\b/i, /\breasons? to sell\b/i, /\bto buy hand over fist\b/i, /\bundervalued\b[^.]*\bstocks\b/i, /(?<![가-힣])사라고/, /(?<![가-힣])매수 추천/];
-export const isPromotionalTitle = (title) => PROMO_TITLES.some((pattern) => pattern.test(String(title || '')));
+// Stock-pick listicles and reason-to-buy titles are promotion, not news (news/headline-event.js isPromotionalTitle).
+export { isPromotionalTitle } from '../news/headline-event.js';
+
+/**
+ * The lift a dated company event (a deal, a guidance or results print, a regulatory step: headline-event.js) gets on
+ * the feed score when it names a company the day's ledger weighs: `top` an S&P 500 weight of topWeightPct or more, a lead
+ * theme group's leader or a lead stock move; `weighted` a weight of weightedPct or more, a major group's leader or a major
+ * stock move. 12/1: "Cerebras Stock Jumps 25%. A Shock Nvidia Deal…" (64) sat below "WSJ Dollar Index Rises 0.26%" (62)
+ * only by the one-per-topic cut and below a firm's view ("BlackRock turns bullish…", 71) by score.
+ */
+export const NEWS_EVENT_LIFT = Object.freeze({ top: 12, weighted: 8, topWeightPct: 3, weightedPct: 1 });
+
+/**
+ * `(story) => 'top' | 'weighted' | null`: the heaviest company of the `day` ledger (market-day.json stock-move facts and
+ * the theme groups' leaders) a story's title names (companyMatcher: ticker or the company's own name, never a guess).
+ */
+export function weightedSubjectNews(day) {
+  const facts = Array.isArray(day?.facts) ? day.facts : [];
+  const grade = new Map();
+  const raise = (sym, level) => { if (sym && grade.get(sym) !== 'top') grade.set(sym, level === 'top' ? 'top' : grade.get(sym) || level); };
+  const labels = new Map();
+  for (const fact of facts) {
+    const sym = fact?.kind === 'stock-move' ? String(fact.subjects?.[0] || '').toUpperCase() : '';
+    if (!sym) continue;
+    labels.set(sym, fact.label || '');
+    const weight = finite(fact.indexWeight) || 0;
+    if (weight >= NEWS_EVENT_LIFT.topWeightPct || fact.rank === 'lead') raise(sym, 'top');
+    else if (weight >= NEWS_EVENT_LIFT.weightedPct || fact.rank === 'major') raise(sym, 'weighted');
+  }
+  for (const fact of facts) {
+    if (fact?.kind !== 'group-move' || !['lead', 'major'].includes(fact.rank)) continue;
+    for (const leader of Array.isArray(fact.leaders) ? fact.leaders : []) raise(String(leader?.sym || '').toUpperCase(), fact.rank === 'lead' ? 'top' : 'weighted');
+  }
+  const matchers = [...grade].map(([sym, level]) => ({ level, matcher: companyMatcher(sym, labels.get(sym) || '') })).filter((row) => row.matcher)
+    .sort((a, b) => (a.level === 'top' ? 0 : 1) - (b.level === 'top' ? 0 : 1));
+  return (story) => {
+    const text = [story?.title, story?.originalTitle, story?.titleKo].filter(Boolean).join(' ‖ ');
+    return text ? matchers.find((row) => row.matcher.test(text))?.level || null : null;
+  };
+}
+
+/**
+ * `(story) => SYM | null`: the ledger stock (market-day.json stock-move facts) a story's title names, so the important
+ * list holds one story per company (12/3: two Salesforce results stories and two Nvidia testimony stories took four of
+ * five slots under different topics).
+ */
+export function newsSubjectOf(day) {
+  const matchers = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'stock-move')
+    .map((fact) => { const sym = String(fact.subjects?.[0] || '').toUpperCase(); return { sym, matcher: sym && companyMatcher(sym, fact.label || '') }; })
+    .filter((row) => row.matcher);
+  return (story) => {
+    const text = [story?.title, story?.originalTitle, story?.titleKo].filter(Boolean).join(' ‖ ');
+    return text ? matchers.find((row) => row.matcher.test(text))?.sym || null : null;
+  };
+}
+
+/**
+ * What a story is for the pick: its event kind (headline-event.js) and the lift a company event naming a weighted
+ * company gets (NEWS_EVENT_LIFT), read on the outlet's own title and the Korean one.
+ */
+export function newsPickClass(item, weighted = null) {
+  const kind = headlineEventKind({ title: item?.originalTitle || item?.title, titleKo: item?.titleKo });
+  const weight = isCompanyEventKind(kind) && typeof weighted === 'function' ? weighted(item) : null;
+  return { kind, weight, lift: weight ? NEWS_EVENT_LIFT[weight] : 0 };
+}
 
 /**
  * The important stories: corrections first, then one per topic in market-impact order: a story
- * `linked(item)` ties to the day's lead moves (leadLinkedNews) outranks an unrelated one, then the feed score decides.
+ * `linked(item)` ties to the day's lead moves (leadLinkedNews) outranks an unrelated one, then the feed score with the
+ * company-event lift (`weighted`: weightedSubjectNews) decides. An opinion (a view, a buy case, a question, an
+ * explainer) is never picked while the pool holds a company event that names a weighted company.
  */
-export function pickImportantNews(items = [], limit = 5, { linked = null } = {}) {
+export function pickImportantNews(items = [], limit = 5, { linked = null, weighted = null, subject = null } = {}) {
   const picked = items.filter((item) => item.storyHasRevision).slice(0, limit);
   const topics = new Set();
+  const subjects = new Set();
+  const subjectOf = (item) => (typeof subject === 'function' ? subject(item) : null);
   const impact = (item) => (typeof linked === 'function' && linked(item) ? 1 : 0);
-  for (const item of [...items].sort((a, b) => impact(b) - impact(a) || (finite(b?.score) || 0) - (finite(a?.score) || 0))) {
+  const classes = new Map(items.map((item) => [item, newsPickClass(item, weighted)]));
+  const ranked = (item) => (finite(item?.score) || 0) + classes.get(item).lift;
+  const eventHeld = [...classes.values()].some((row) => row.lift > 0);
+  for (const item of [...items].sort((a, b) => impact(b) - impact(a) || ranked(b) - ranked(a))) {
     const topic = item?.topic || item?.feedTopic || 'general';
+    const kind = classes.get(item).kind;
+    const promotion = isPromotionalTitle(item?.title) || isPromotionalTitle(item?.originalTitle);
     // Filler is worse than a shorter list: unclassified and low-score items stay in the full feed.
-    if (picked.includes(item) || item?._tgChannel || isPromotionalTitle(item?.title) || isPromotionalTitle(item?.originalTitle) || topic === 'general' || (finite(item?.score) || 0) < 50 || topics.has(topic) || picked.length >= limit) continue;
+    if (picked.includes(item) || item?._tgChannel || promotion || (kind === 'opinion' && eventHeld) || topic === 'general' || (finite(item?.score) || 0) < 50 || topics.has(topic) || subjects.has(subjectOf(item)) || picked.length >= limit) continue;
     topics.add(topic);
+    if (subjectOf(item)) subjects.add(subjectOf(item));
     picked.push(item);
     if (picked.length >= limit) break;
   }
@@ -212,6 +284,30 @@ export function reportAboutMove(report, { session, market = 'US', change = null 
  * earliest. With no such news, a channel post whose
  * producer-extracted tickers list the symbol, shown only as the fact the producer extracted.
  */
+// A title whose head clause opens on a rate, a currency, a commodity or a coin and does not name the company reports
+// that asset's move; the company named after it is the backdrop ("금 선물, 엔비디아 주도 랠리 이후 상승 반전" is gold's
+// rise). A head clause that names the company too is the company's move with the asset as its cause ("원화 강세에
+// 삼성전자 상승"). An index is not excluded: an index title often is the company's move ("나스닥, 엔비디아 급등에 상승").
+const OTHER_ASSET_KINDS = new Set(['rate', 'fx', 'commodity', 'crypto']);
+const HEAD_CLAUSE_END = /[,;…]|\s(?:after|as|amid|following)\s/i;
+// Headline words for those assets that the instrument table (a question vocabulary) does not carry: English wire words
+// and the generic Korean ones ("Oil prices jump", "10-year Treasury yield", "환율 1450원 돌파"). 'won' is left out: an
+// English verb more often than the currency.
+const HEADLINE_ASSET_WORDS = new Map([
+  ...['treasury', 'treasuries', 'yields', '국채', '미국채', '금리'].map((word) => [word, 'rate']),
+  ...['dollar', 'yen', 'euro', '달러', '환율'].map((word) => [word, 'fx']),
+  ...['oil', 'crude'].map((word) => [word, 'commodity']),
+  ...['bitcoin', 'ether', 'ethereum', 'crypto', '가상자산', '암호화폐'].map((word) => [word, 'crypto'])
+]);
+export function leadsWithOtherAsset(title, matcher) {
+  const head = String(title || '').normalize('NFKC').trim().split(HEAD_CLAUSE_END)[0];
+  const words = head.split(/[\s·:]+/).filter(Boolean).slice(0, 2).map((word) => word.replace(/(?<=[가-힣])(?:은|는|이|가|도|의)$/, '').replace(/['’]s$/i, ''));
+  if (!words.length) return false;
+  const hit = marketInstrument(words.join(' ')) || marketInstrument(words[0]);
+  const kind = hit ? hit.kind : words.map((word) => HEADLINE_ASSET_WORDS.get(word.toLowerCase())).find(Boolean);
+  return OTHER_ASSET_KINDS.has(kind) && !matcher?.test(head);
+}
+
 export function headlineForCompany({ symbol, name = '', move = null, aliases = [] }, { news = [], telegram = [], signals = [], session = null } = {}) {
   const matcher = companyMatcher(symbol, name, { aliases });
   const sym = String(symbol || '').toUpperCase();
@@ -227,6 +323,7 @@ export function headlineForCompany({ symbol, name = '', move = null, aliases = [
     const ms = stampOf(row);
     const titleKo = row?.titleKo || row?.ko_title || '';
     if (!Number.isFinite(ms) || !matcher.test([row?.title, titleKo].filter(Boolean).join(' ‖ '))) continue;
+    if (leadsWithOtherAsset(row?.title, matcher) || leadsWithOtherAsset(titleKo, matcher)) continue;
     const about = reportAboutMove({ title: row?.title, titleKo, at: new Date(ms).toISOString() }, { session, market, change });
     if (!about) continue;
     const hit = { kind: 'news', row, publishedMs: ms, recap: about.recap };

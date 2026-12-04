@@ -137,12 +137,36 @@ export function sharedAiIdempotencyKey(purpose, env = process.env) {
   return `${label}-${run}-${attempt}-${randomUUID()}`;
 }
 
+// v60.85 (12/3): every run from 10:20Z logged only "provider-http-429" for the translation and the market reading, so no
+// one could tell the Worker's per-minute rate limit (it passes in a minute) from its daily or monthly caps (they do not).
+// The Worker's short code rides on the reason ("provider-http-429-client-daily-cap"), and a 429 that names a wait of at
+// most SHARED_AI_RETRY_WAIT_MAX_MS (the rate limit, a spend share freeing up) is asked once more after that wait. A cap
+// without a Retry-After is final for the run, as before (P1421: no retry around the ledger).
+export const SHARED_AI_RETRY_WAIT_MAX_MS = 60000;
+const WORKER_RATE_LIMIT_WAIT_MS = 60000; // the Worker's per-minute window (cloudflare-worker-proxy.js OPENAI_RATE_LIMIT)
+/** The Worker's short error code of a failed response ('client-daily-cap', 'rate-limit', …) or '', never message text. */
+export function sharedAiErrorCode(payload) {
+  const error = payload?.error;
+  const raw = (error && typeof error === 'object' ? error.code || error.quotaReason : null) || payload?.aioAiError?.kind || '';
+  const code = String(raw).toLowerCase().replace(/_/g, '-');
+  return /^[a-z0-9-]{1,40}$/.test(code) ? code : '';
+}
+/** How long to wait before the one retry of a failed response, or null for none. */
+export function sharedAiRetryWaitMs(status, code, retryAfter) {
+  if (status !== 429) return null;
+  const seconds = Number(retryAfter);
+  const wait = retryAfter != null && retryAfter !== '' && Number.isFinite(seconds) ? seconds * 1000 : code === 'rate-limit' ? WORKER_RATE_LIMIT_WAIT_MS : null;
+  return wait != null && wait >= 0 && wait <= SHARED_AI_RETRY_WAIT_MAX_MS ? wait : null;
+}
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** Posts one budgeted body. Returns { payload } or { payload: null, reason } with a short reason code. */
-export async function postSharedAi(body, { env = process.env, fetchImpl = fetch, timeoutMs = SHARED_AI_TIMEOUT_MS.analysis, purpose = 'shared-ai' } = {}) {
+export async function postSharedAi(body, { env = process.env, fetchImpl = fetch, timeoutMs = SHARED_AI_TIMEOUT_MS.analysis, purpose = 'shared-ai', sleep = sleepMs, retry = true } = {}) {
   const config = resolveSharedAiConfig(env);
   if (!config) return { payload: null, reason: 'shared-ai-not-configured' };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  let again = null;
   try {
     const response = await fetchImpl(config.url, {
       method: 'POST',
@@ -151,11 +175,18 @@ export async function postSharedAi(body, { env = process.env, fetchImpl = fetch,
       signal: controller.signal,
       redirect: 'error',
     });
-    if (!response.ok) return { payload: null, reason: `provider-http-${response.status}` };
-    return { payload: await response.json(), reason: null };
+    if (!response.ok) {
+      const code = sharedAiErrorCode(await response.json().catch(() => null));
+      const reason = `provider-http-${response.status}${code ? `-${code}` : ''}`;
+      const wait = retry ? sharedAiRetryWaitMs(response.status, code, response.headers?.get?.('retry-after')) : null;
+      if (wait == null) return { payload: null, reason };
+      again = wait;
+    } else return { payload: await response.json(), reason: null };
   } catch (error) {
     return { payload: null, reason: error?.name === 'AbortError' || error?.name === 'TimeoutError' ? 'provider-timeout' : 'provider-error' };
   } finally { clearTimeout(timeout); }
+  await sleep(again);
+  return postSharedAi(body, { env, fetchImpl, timeoutMs, purpose, sleep, retry: false });
 }
 
 /** Completed text of one request, with its token usage when the provider answered. */

@@ -2,12 +2,12 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { renderKnowledgeArrival } from '../components/knowledge-arrival.js';
-import { subscribeToSlices } from '../../state/memoize.js';
+import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { renderThemeStrength } from '../components/theme-strength.js';
 import { renderThemePlaybook, renderThemeDetailPlaybook, pickTheme } from '../components/theme-playbook-view.js';
 import { renderSectorMap } from '../components/sector-map.js';
 import { renderScreenReading } from '../components/screen-reading.js';
-import { renderStoryTie } from '../components/story-tie.js';
+import { openingLine } from '../components/market-story.js';
 import { koreaSessionLink } from '../../domain/market/korea/korea-session-link.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { themePlaybookForRoot } from '../components/theme-playbook.js';
@@ -15,9 +15,24 @@ import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bri
 import { applyLegacyThemeDetailAddress, selectThemeDetail, takePendingThemeDetail } from '../navigation/theme-detail.js';
 import { renderRRGStatus, renderRRGCanvas, syncVerdictView } from './themes/rrg.js';
 import { renderThemeDaySplits, renderKrThemeArtifact, krDetailPanelOf, syncKrLiveBlocks, renderKrCloseDetail, renderThemePerformanceBars, themeDetailDeepLink, renderThemes } from './themes/sectors.js';
-import { themeCriteriaSummary, renderThemeDetailTeach, renderThemeDetailSummary, renderThemeDetailComposition, renderThemeDetailLeaders, renderThemeDetailTemperature, renderThemeDetailSpread, renderThemeDetailBreadthHealth, renderThemeDetailSubthemeGap, renderThemeDetailBenchmark, syncThemeDetailDayFold } from './themes/detail.js';
+import { themeCriteriaSummary, renderThemeDetailTeach, renderThemeDetailSummary, renderThemeDetailComposition, renderThemeDetailLeaders } from './themes/detail.js';
+import { dirColor } from './themes/shared.js';
+import { signedText } from '../../domain/shared/number.js';
 
 export { themeDayLine } from './themes/detail.js';
+
+// The quote cells ([data-quote-sym]: a sector chip's day move, a member chip's, the ETF beside the theme head) from the
+// themes slice — the one repaint a quote tick makes.
+function paintThemeQuotes(page, themes) {
+  const pctOf = new Map();
+  for (const item of themes?.items || []) if (item?.symbol != null && Number.isFinite(item.pct)) pctOf.set(String(item.symbol), item.pct);
+  for (const [sym, quote] of Object.entries(themes?.selectedDetail?.quotes || {})) if (Number.isFinite(quote?.pct)) pctOf.set(sym, quote.pct);
+  for (const cell of page?.querySelectorAll?.('[data-quote-sym]') || []) {
+    const pct = pctOf.get(cell.dataset.quoteSym);
+    const text = pct == null ? null : `${cell.dataset.quotePrefix || ''}${signedText(pct, 2)}%`;
+    if (text != null && cell.textContent !== text) { cell.textContent = text; cell.style.color = dirColor(pct, 2); }
+  }
+}
 
 export function createThemesPage({ root = globalThis, documentRef, store, route = 'themes' } = {}) {
   return {
@@ -46,7 +61,9 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         // Every native host in the panel (the summary, composition, the day hosts and the closing links) empties
         // and hides on close and on unmount.
         const clearDetailHosts = () => {
-          for (const node of detailPanel?.querySelectorAll?.('[data-aio-theme-detail-surface], #theme-detail-native-next') || []) { node.replaceChildren(); node.hidden = true; }
+          for (const node of detailPanel?.querySelectorAll?.('[data-aio-theme-detail-surface], #theme-detail-native-next') || []) {
+            if (node.tagName === 'DETAILS') node.hidden = true; else { node.replaceChildren(); node.hidden = true; }
+          }
         };
          const requestThemeDetail = (themeId) => {
            const id = String(themeId || '').trim();
@@ -87,19 +104,13 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         };
         verdictTabs?.addEventListener('click', onVerdictTab);
         bag.add(() => verdictTabs?.removeEventListener('click', onVerdictTab));
-        // v57.61 (perf): the nine detail renderers only fill hosts inside #theme-detail-panel. While the panel is
+        // v57.61 (perf): the detail renderers only fill hosts inside #theme-detail-panel. While the panel is
         // closed the close handler has emptied them, so they are skipped; opening the panel renders them once.
         const renderDetail = () => {
           if (detailPanel && detailPanel.style.display !== 'block') return;
           renderThemeDetailSummary({ documentRef, root, store });
           renderThemeDetailComposition({ documentRef, root, store });
           renderThemeDetailLeaders({ documentRef, root, store });
-          renderThemeDetailTemperature({ documentRef, root, store });
-          renderThemeDetailSpread({ documentRef, root, store });
-          renderThemeDetailBreadthHealth({ documentRef, root, store });
-          renderThemeDetailSubthemeGap({ documentRef, root, store });
-          renderThemeDetailBenchmark({ documentRef, root, store });
-          syncThemeDetailDayFold(documentRef, store);
           renderThemeDetailTeach({ documentRef, root, store }); // v58.75 (persona review, A-3·4·6)
         };
         // v57.61 (perf): event-driven renders coalesce into one per animation frame (one aio:liveQuotes tick used to
@@ -116,15 +127,29 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         // The AI readings of 요약 (US theme stages) and 한국 (Korean theme stages), each on the close its stages are read on.
         // 한국 opens on the US semiconductor session, the KOSPI session after it and foreign net buying; the flows file is
         // lazy, so its arrival repaints that tie.
-        const paintKoreaTie = (playbook) => {
-          requestKrInvestorFlows(root, () => { try { paintKoreaTie(themePlaybookForRoot(root, store).playbook); } catch (_) { /* a tie never takes the themes route down */ } });
-          const extra = koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })?.lines || [];
-          renderStoryTie({ documentRef, root, screen: 'korea', context: { playbook, extra } });
+        const paintKoreaTie = () => {
+          requestKrInvestorFlows(root, () => { try { paintKoreaTie(); } catch (_) { /* a tie never takes the themes route down */ } });
+          // 한국's own tie: the US semiconductor session, the KOSPI session after it and foreign flows. The session's US index
+          // sentence is 오늘's, so this block links there instead of repeating it.
+          const anchor = documentRef.getElementById('korea-screen-reading');
+          if (!anchor) return;
+          let host = documentRef.getElementById('korea-story');
+          if (!host) { host = documentRef.createElement('section'); host.id = 'korea-story'; host.className = 'story-tie'; host.setAttribute('aria-label', '미국장과 한국장'); anchor.insertAdjacentElement('beforebegin', host); }
+          const lines = (koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })?.lines || []).map((line) => openingLine(documentRef, line));
+          if (lines.length) {
+            const link = documentRef.createElement('button');
+            link.type = 'button'; link.className = 'flow-next-link'; link.dataset.action = 'showPage'; link.dataset.arg = 'home'; link.textContent = '미국장은 오늘에서 →';
+            lines.at(-1).append(' ', link);
+          }
+          host.replaceChildren(...lines);
+          host.hidden = !lines.length;
         };
         const paintScreenReadings = () => {
           const { playbook } = themePlaybookForRoot(root, store);
-          renderStoryTie({ documentRef, root, screen: 'themes', context: { playbook } });
-          paintKoreaTie(playbook);
+          // 요약 opens on where the money went: block 1 (the day) and block 2 (groups × windows), a lazy chunk. They are this
+          // screen's answer, so the story tie's "오른 곳" line is not painted here.
+          import('../components/themes-rotation.js').then(({ renderThemesRotation }) => renderThemesRotation({ documentRef, root })).catch(() => {});
+          paintKoreaTie();
           renderScreenReading({ documentRef, root, screen: 'themes', shownBasis: playbook.asOfByMarket?.US || null });
           renderScreenReading({ documentRef, root, screen: 'korea', shownBasis: playbook.asOfByMarket?.KR || null });
         };
@@ -139,7 +164,7 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
            renderThemeStrength({ documentRef, root, store }); // P1417
           // The sector template bars and the theme 200-day tiles (a lazy chunk, technical/setup-board.js).
           // The AI supply chain card (a lazy chunk) paints into its static #themes-ai-chain slot; creating the host here
-          // raced aio-core's verdict-after-header reorder. The 요약 tab opens on the evidence head (sectors.js writeSectorHero).
+          // raced aio-core's verdict-after-header reorder. The 요약 tab opens on the rotation block's day sentence (themes-rotation.js).
           if (route === 'themes') import('../components/setup-board-view.js').then(({ renderThemesSetup }) => renderThemesSetup({ documentRef, root, rows: store?.getState?.()?.screener?.rows || [] })).catch(() => {});
           if (route === 'themes') import('../components/ai-chain-flow.js').then(({ paintThemesAiChain }) => paintThemesAiChain(documentRef, root)).catch(() => {});
            try { renderThemePlaybook({ documentRef, root, store }); renderThemeDetailPlaybook({ documentRef, root }); if (detailPanel?.style.display === 'block') renderThemeDetailTeach({ documentRef, root, store }); } catch (_) { /* the forward read never takes the themes route down */ } // P1743; v58.75 the teach block reads the playbook just built
@@ -189,10 +214,23 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
           if (section) root._aioShowViewOf?.(section); // the section's view (page-views.js)
           section?.scrollIntoView?.({ block: 'start' });
         }
-        const unsubscribe = store && subscribeToSlices(store, ['themes', 'screener'], renderNow);
-        if (unsubscribe) bag.add(unsubscribe);
+        // Not settling (audit 12/2: the DOM kept changing every 20–35 s): bootstrap re-normalizes the themes slice on every
+        // aio:liveQuotes tick and this subscription rebuilt the whole page each time. A themes change whose shape (items,
+        // rotation points, the open theme and its members) is unchanged now repaints only the quote cells; a new screener
+        // slice or a changed shape still renders the page.
+        const shapeOf = (themes) => JSON.stringify([(themes?.items || []).map((item) => [item?.id, item?.quadrant, item?.rsRatio, item?.rsMomentum]),
+          themes?.selectedDetail?.id || null, themes?.selectedDetail?.leaders || null, themes?.selectedDetail?.quoteBasis?.session || null]);
+        let lastScreener = store?.getState?.()?.screener, lastThemes = store?.getState?.()?.themes, lastShape = shapeOf(lastThemes);
+        const unsubscribe = store?.subscribe?.((state) => {
+          if (state?.screener !== lastScreener) { lastScreener = state?.screener; lastThemes = state?.themes; lastShape = shapeOf(lastThemes); renderNow(); return; }
+          if (state?.themes === lastThemes) return;
+          lastThemes = state?.themes;
+          const shape = shapeOf(lastThemes);
+          if (shape !== lastShape) { lastShape = shape; renderNow(); } else paintThemeQuotes(page, lastThemes);
+        });
+        if (typeof unsubscribe === 'function') bag.add(unsubscribe);
         const eventTarget = documentRef || root;
-        ['aio:themesViewChanged', 'aio:rotationDetailLoaded', 'aio:historyLoaded', 'aio:refresh:done', 'aio:liveQuotes', 'aio:colorThemeChanged'].forEach((eventName) => {
+        ['aio:themesViewChanged', 'aio:refresh:done', 'aio:colorThemeChanged'].forEach((eventName) => {
           eventTarget?.addEventListener?.(eventName, scheduleRender);
           bag.add(() => eventTarget?.removeEventListener?.(eventName, scheduleRender));
         });
@@ -201,12 +239,11 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
           root.addEventListener('aio:refresh:done', scheduleRender);
           bag.add(() => root.removeEventListener?.('aio:refresh:done', scheduleRender));
         }
-        // history.json announces itself on window (js/aio-data.js), not on document.
-        const windowTarget = root && root !== eventTarget ? root : null;
-        if (windowTarget?.addEventListener) {
-          windowTarget.addEventListener('aio:historyLoaded', scheduleRender);
-          bag.add(() => windowTarget.removeEventListener?.('aio:historyLoaded', scheduleRender));
-        }
+        // Every input the page and its detail read repaints through the one landing signal (src/ui/route-inputs.js): the
+        // playbook's stage history and macro tie (data.json, macro-history), member quotes (live quotes, screener rows).
+        bag.add(onRouteInputs(root, 'themes', [...OPENING_INPUTS, '_aioHistory', 'serverData', 'rotationHistory', 'screenerRows', '_aioMacroHistory', '_aioScenarioState', '_aioEarningsCalendarArtifact', '_aioConsensusEstimates', '_aioKrInvestorFlows', '_aioMarketTemperature', '_aioMarketDay'], scheduleRender));
+        // Live quotes touch their own cells and the Korean live fold only.
+        bag.add(onRouteInputs(root, 'themes', ['liveQuotes'], () => { paintThemeQuotes(page, store?.getState?.()?.themes); syncKrLiveBlocks(documentRef, root); }));
         const onThemeDetailShown = (event) => {
           // The native detail surfaces consume the normalized store selection;
           // the legacy event payload remains a compatibility notification only.
@@ -282,7 +319,6 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
             delete detailPanel.dataset.currentTheme;
           }
           clearDetailHosts();
-          syncThemeDetailDayFold(documentRef, store);
         };
         // The trigger the reader clicked (sector cards, sub-theme ranking, CAPEX flow, stage table) is kept so
         // closing the detail returns to that row. v59.51: the detail is a view of its own, so the panel no longer moves
@@ -319,7 +355,13 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
             if (typeof root.closeThemeDetail === 'function') root.closeThemeDetail();
             else eventTarget?.dispatchEvent?.(new CustomEvent('aio:themeDetailClosed'));
           });
-          detailPanel.prepend(back);
+          // The way back and the close button share one head row (one row of chrome, not two blocks).
+          const bar = documentRef.createElement('div');
+          bar.className = 'thp-detail-head';
+          bar.append(back);
+          const close = detailPanel.querySelector(':scope > .btn-close');
+          if (close) bar.append(close);
+          detailPanel.prepend(bar);
         };
         const onDetailShownPlacement = () => {
           ensureReturnButton();

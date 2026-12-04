@@ -306,7 +306,6 @@ function renderKrThemeCardsFromMap() {
     var catalystHtml = catalyst ? '<div class="kr-theme-catalyst">' + escHtml(catalystLead) + '</div>' +
       (catalyst.length > catalystLead.length ? '<details class="kr-theme-card-more kr-theme-memo-more" data-stop="1"><summary>근거 메모 전체 보기</summary><div class="kr-theme-memo-full">' + escHtml(catalyst) + '</div></details>' : '') : '';
 
-    // 카드 HTML 조립
     html += '<div class="kr-theme-card" data-heat="' + heat + '" data-theme-id="' + tid + '">' +
       '<div class="kr-theme-header" role="button" tabindex="0" aria-label="' + escHtml(String(meta.name || tid) + ', ' + heatLabel + ' — 테마 자세히 보기') + '">' +
         '<span class="kr-theme-icon" style="background:' + meta.bg + ';"></span>' +
@@ -327,6 +326,7 @@ function renderKrThemeCardsFromMap() {
   var focusedCard = focusedEl && focusedEl.closest ? focusedEl.closest('[data-theme-id]') : null;
   var focusKey = focusedCard ? { id: focusedCard.getAttribute('data-theme-id'), self: focusedEl === focusedCard, cls: focusedEl.className, tag: focusedEl.tagName } : null;
   container.innerHTML = html;
+  if (typeof window._aioPaintKrThemeQuoteCaption === 'function') window._aioPaintKrThemeQuoteCaption(); // the pills' price moment, once above the cards (quote-strip-caption.js)
   _krApplyThemeFilter();
   if (focusKey) {
     var newCard = container.querySelector('[data-theme-id="' + String(focusKey.id).replace(/"/g, '') + '"]');

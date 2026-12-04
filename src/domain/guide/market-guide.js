@@ -16,11 +16,15 @@
 import { pastEvidence } from '../scenarios/analogs.js';
 import { CHOICES } from '../scenarios/macro-crossroads.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
-import { activeScheduledEvents } from '../briefing/scheduled-events.js';
+import { activeScheduledEvents, dayOnlyOf } from '../briefing/scheduled-events.js';
+import { eventWhen } from '../briefing/schedule.js';
 import { CHOICE_WORDS, GROUND_LABELS } from '../content/choice-words.js';
 import { selectLessons, LESSON_KINDS } from './lessons.js';
 import { hasFinalConsonant, withDirectionParticle, withObjectParticle } from '../content/korean-particle.js';
 import { shortDate as md } from '../content/date-labels.js';
+// The first event is dated by the one event dating (schedule.js eventWhen), as the release after it is (crossroads
+// eventWhenText): a bare US day "12/3" sat before "12/5(금) 22:30 KST" while the hearing is 12/4 00:00 KST.
+const firstEventWhen = (event) => eventWhen({ atMs: Date.parse(event.atKst), dayOnly: dayOnlyOf(event) })?.label || md(event.marketDate);
 
 export const MARKET_GUIDE_VERSION = 'market-guide.v1';
 export const CHOICE_KEYS = Object.freeze(Object.keys(CHOICES));
@@ -146,7 +150,7 @@ function stanceOf({ direction, leadPath, lessons }) {
  * @param {object} [input.indexEarnings] buildIndexEarnings() — revision breadth, for the lessons
  * @param {number} [input.nowMs]
  */
-export function buildMarketGuide({ regime = null, outlook = null, crossroads = null, curve = null, indexEarnings = null, nowMs = Date.now() } = {}) {
+export function buildMarketGuide({ regime = null, outlook = null, crossroads = null, curve = null, indexEarnings = null, nowMs = Date.now(), registry } = {}) {
   if (!regime?.available) return { available: false, version: MARKET_GUIDE_VERSION, reason: '종가 기록을 불러오는 중이라 가이드를 만들지 않았습니다.' };
   const items = crossroads?.available ? crossroads.items || [] : [];
   // MERGED #2 (run-6): a tie names every tied branch and gives no single-lead stance or decider (scenarioLead).
@@ -163,7 +167,7 @@ export function buildMarketGuide({ regime = null, outlook = null, crossroads = n
   // The fork named the 11/6 jobs report while the 11/3 midterm, a bigger repricing, came first.
   // A major dated event (scheduled-events.js) that lands before the next macro release is said first; no branch reads it,
   // so it does not change which release decides a scenario.
-  const firstEvent = activeScheduledEvents({ nowMs, days: 7 }).filter((event) => event.major && event.marketDate && (!nextEvent?.date || event.marketDate <= nextEvent.date))
+  const firstEvent = activeScheduledEvents({ nowMs, days: 7, registry }).filter((event) => event.major && event.marketDate && (!nextEvent?.date || event.marketDate <= nextEvent.date))
     .sort((a, b) => a.marketDate.localeCompare(b.marketDate))[0] || null;
   const decides = nextEvent ? [...live, ...watch].filter((path) => path.triggers.some((t) => t.id === nextEvent.id)).map((path) => path.short) : [];
   const counts = regime.counts || {};
@@ -172,7 +176,7 @@ export function buildMarketGuide({ regime = null, outlook = null, crossroads = n
     { id: 'flow', label: '지금 흐름', text: flow ? `'${flow.title}' (${flow.fit}) — ${String(flow.posture || '').split(/(?<=니다\.)\s+/)[0]}` : outlook?.headline || '시장 흐름을 판단할 관측이 부족합니다.' },
     { id: 'driver', label: '움직이는 힘', text: leadPath ? `'${leadPath.short}' 쪽 조건이 가장 많이 맞습니다(${leadPath.fit})${leadPath.title.includes(' — ') ? ` — ${leadPath.title.split(' — ')[1]}입니다` : ''}.`
       : tiedPaths.length ? `${tiedNames} 쪽 조건이 같은 수로 맞아(${tiedPaths[0].fit}) 어느 한쪽으로 정하지 않습니다.` : crossroads?.headline || '거시 시나리오 판단을 보류합니다.' },
-    { id: 'next', label: '다음 갈림길', text: `${firstEvent ? `${md(firstEvent.marketDate)} ${firstEvent.storyTitle || firstEvent.label} 결과 → ` : ''}${nextEvent ? `${nextEvent.when || md(nextEvent.date)} ${nextEvent.name}${decides.length ? ` — '${decides.slice(0, 3).join("', '")}' 쪽을 가릅니다` : ''}.` : crossroads?.available && Array.isArray(crossroads.events) ? '45일 안에 예정된 주요 발표가 없습니다.' : '발표 일정을 확인하지 못했습니다.'}` }
+    { id: 'next', label: '다음 갈림길', text: `${firstEvent ? `${firstEventWhen(firstEvent)} ${firstEvent.storyTitle || firstEvent.label} 결과 → ` : ''}${nextEvent ? `${nextEvent.when || md(nextEvent.date)} ${nextEvent.name}${decides.length ? ` — '${decides.slice(0, 3).join("', '")}' 쪽을 가릅니다` : ''}.` : crossroads?.available && Array.isArray(crossroads.events) ? '45일 안에 예정된 주요 발표가 없습니다.' : '발표 일정을 확인하지 못했습니다.'}` }
   ];
   // A live scenario whose past sample ran against its own conclusion (pastConflict) lost
   // that limit whenever other lessons filled the lesson slots. The conflict is not a lesson; it stays beside the
@@ -201,6 +205,20 @@ export function buildMarketGuide({ regime = null, outlook = null, crossroads = n
 
 /** The guide with a rebound's stance ({ word, stance: said }, rebound.js; given once the closes are read) as its lead. */
 export const withRebound = (guide, rebound) => (guide?.available && rebound?.stance?.text ? { ...guide, rebound: { word: rebound.word, text: rebound.stance.text } } : guide);
+
+/**
+ * The guide's 조건 → 대응 rows in order ([when, then] pairs): the rebound's stance, what holds while today's conditions
+ * hold, and what it costs if the market turns toward the next scenario. 시장 상태's guide prints the first three; 오늘's
+ * guide line prints the first.
+ */
+export function guideConditionRows(guide) {
+  if (!guide?.available) return [];
+  const rows = [];
+  if (guide.rebound) rows.push([guide.rebound.word, guide.rebound.text]);
+  if (guide.stance?.pursue?.[0]) rows.push(['지금 조건이 이어지면', guide.stance.pursue[0]]);
+  for (const cost of guide.direction?.costIfWrong || []) rows.push([`'${cost.short}' 쪽으로 가면`, `${cost.text}${cost.trigger ? ` 확인: ${cost.trigger}` : ''}`]);
+  return rows;
+}
 
 /** The same model as one AI context block (chat and the server narrative read this, so their answers follow the screens). */
 export function renderMarketGuideContext(guide) {

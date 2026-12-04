@@ -6,9 +6,18 @@
 // 'data' (artifacts a producer writes, public-data/**) or 'code' (code and pinned fixtures, including a code test that only
 // borrows a published file as input). In a data run (DATA_RUN_ENV, set by scripts/qa-runner.mjs) the `code` sections are
 // skipped and counted; everywhere else every section runs. A section that declares neither fails the gate.
-import { isDataRun } from './qa-live-data.mjs';
+// 2026-12-03: 'property' — a code property evaluated over the published data (as-of invariance, history depth, a wall-clock
+// bound; scripts/lib/qa-live-data.mjs). A data run skips it like a code section; a property report (PROPERTY_RUN_ENV) runs
+// only the property sections; everywhere else it runs with the rest.
+import { isDataRun, isPropertyRun } from './qa-live-data.mjs';
 
-export const SECTION_READS = Object.freeze(['code', 'data']);
+export const SECTION_READS = Object.freeze(['code', 'data', 'property']);
+
+/** The sections a run of this kind executes and the ones it skips. */
+export function sectionsFor(sections, env = process.env) {
+  const keep = isPropertyRun(env) ? (reads) => reads === 'property' : isDataRun(env) ? (reads) => reads === 'data' : () => true;
+  return { run: sections.filter(([, , reads]) => keep(reads)), skipped: sections.filter(([, , reads]) => !keep(reads)) };
+}
 
 class SectionExit extends Error {
   constructor(code) {
@@ -23,9 +32,9 @@ export async function runSections(gateName, sections, env = process.env) {
     console.error(`[${gateName}] section(s) declare no input (${SECTION_READS.join('|')}): ${undeclared.join(', ')}`);
     process.exit(1);
   }
-  const skipped = isDataRun(env) ? sections.filter(([, , reads]) => reads === 'code') : [];
-  const run = sections.filter((section) => !skipped.includes(section));
-  if (skipped.length) console.log(`[${gateName}] data run: ${skipped.length} code section(s) skipped: ${skipped.map(([label]) => label).join(', ')}`);
+  const { run, skipped } = sectionsFor(sections, env);
+  const runKind = isPropertyRun(env) ? 'property report' : 'data run';
+  if (skipped.length) console.log(`[${gateName}] ${runKind}: ${skipped.length} ${isPropertyRun(env) ? 'code/data' : 'code/property'} section(s) skipped: ${skipped.map(([label]) => label).join(', ')}`);
   const failed = [];
   const realExit = process.exit;
   for (const [label, body] of run) {
@@ -55,5 +64,5 @@ export async function runSections(gateName, sections, env = process.env) {
     console.error(`[${gateName}] ${failed.length}/${run.length} section(s) failed: ${failed.join(', ')}`);
     process.exit(1);
   }
-  console.log(`[${gateName}] OK: ${run.length} section(s): ${run.map(([label]) => label).join(', ')}${skipped.length ? ` (${skipped.length} code section(s) skipped in this data run)` : ''}`);
+  console.log(`[${gateName}] OK: ${run.length} section(s): ${run.map(([label]) => label).join(', ')}${skipped.length ? ` (${skipped.length} section(s) skipped in this ${runKind})` : ''}`);
 }

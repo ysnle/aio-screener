@@ -106,6 +106,7 @@ context._uniResearchRequired = false; context._uniResearchFailure = null;
 context._researchRequiredForChat = false; context._researchDecisionForChat = plan.researchDecision;
 context._uniResearchDecision = plan.researchDecision;
 for (const name of ['_uniTickerData', '_uniDomainData', '_uniNewsCtx']) context[name] = '';
+context.state = {}; // the turn's chat state (panel.js clears its question frame, state._turnFrame, before deciding)
 const helperStart = chat.indexOf('function _shouldUseClaudeWebSearch(');
 vm.runInContext(chat.slice(helperStart, chat.indexOf('\nwindow._shouldUseClaudeWebSearch', helperStart)), context);
 assert.ok(!chat.includes('var _useClaudeWebSearch = false;') && !chat.includes('async function chatSend('), 'v57.62 per-page chatSend caller retired');

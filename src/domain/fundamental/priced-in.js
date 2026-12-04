@@ -68,6 +68,6 @@ export function buildPricedInRead(row, estimate, { now = Date.now() } = {}) {
       where: high ? say('{high.date} 종가는 {high.label} {high}이고, ', { high }) : NOTHING }));
   }
   const all = sayJoin(lines, ' ');
-  return { state, label: PRICED_IN_STATES[state], lines, text: all.text, claims: all.claims, method: pricedInMethod(),
+  return { state, label: PRICED_IN_STATES[state], lines, text: all.text, claims: all.claims, method: pricedInMethod(), pe: { trailing: view.trailingPe, forward: view.fwdPe },
     term: state === 'ahead' && peakEarningsCaution(view) ? CYCLICAL_PER_TERM : null, asOf: view.asOf, priceDate: view.priceDate };
 }

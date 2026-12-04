@@ -1,7 +1,6 @@
 // A release on its bands — good / neutral / burden / bad segments at their numeric edges and a pin at the latest
 // value (release-zones.js owns the cut points and what each band means; the meaning stays on the hover).
 import { el } from './dom.js';
-import { releaseZones, RELEASE_ZONE_IDS } from '../../domain/macro/release-zones.js';
 import { signedText } from '../../domain/shared/number.js';
 
 const valueText = (zone, value) => (zone.unit === '천 명'
@@ -97,21 +96,4 @@ function fitWhenShown(doc, box) {
     width = next;
     view.requestAnimationFrame(run);
   }).observe(box);
-}
-
-/** 매크로: the four scheduled releases, each on its bands. */
-export function renderReleaseGuide(doc, root) {
-  const host = doc.getElementById('macro-release-guide');
-  if (!host) return;
-  const macroHistory = root?._aioMacroHistory || null;
-  const zones = RELEASE_ZONE_IDS.map((id) => releaseZones(id, macroHistory)).filter((zone) => zone?.latest);
-  const section = host.closest('section');
-  if (section) section.hidden = !zones.length;
-  host.replaceChildren(...zones.map((zone) => {
-    const row = el(doc, 'div', null, 'release-guide__row');
-    const name = el(doc, 'span', zone.name, 'release-guide__name');
-    name.append(el(doc, 'span', zone.latest.label, `release-guide__state is-${zone.latest.tone}`));
-    row.append(name, releaseZoneBar(doc, zone));
-    return row;
-  }));
 }

@@ -55,6 +55,9 @@ export function rankMoves(doc, items, { title = '', total, fromLabel = '', toLab
   if (!shown.length || !(total > 1)) return null;
   const at = (rank) => ((total - rank) / (total - 1) * 100).toFixed(2);
   const node = figure(doc, 'fig-ranks', `${title}: ${shown.map((item) => `${item.label} ${item.from}위에서 ${item.to}위`).join(', ')}`, title);
+  // The rows sit in one list box, so the figure reads as one picture (not ten loose rows) wherever it is placed.
+  const rows = el(doc, 'div', null, 'fig-ranks__rows');
+  node.append(rows);
   for (const item of shown) {
     const better = item.to < item.from;
     const line = el(doc, 'div', null, `fig-ranks__row ${better ? 'is-good' : 'is-burden'}`);
@@ -68,7 +71,7 @@ export function rankMoves(doc, items, { title = '', total, fromLabel = '', toLab
     to.style.left = `${at(item.to)}%`;
     track.append(span, from, to);
     line.append(el(doc, 'span', item.label, 'fig-ranks__label'), track, el(doc, 'span', `${item.from}위 → ${item.to}위`, 'fig-ranks__value'));
-    node.append(line);
+    rows.append(line);
   }
   const axis = el(doc, 'div', null, 'fig-ranks__axis');
   axis.append(el(doc, 'span', `${total}위`), el(doc, 'span', [fromLabel && `빈 점 ${fromLabel}`, toLabel && `찬 점 ${toLabel}`, '초록 상승, 갈색 하락'].filter(Boolean).join(', ')), el(doc, 'span', '1위'));

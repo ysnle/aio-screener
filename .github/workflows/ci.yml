@@ -57,7 +57,10 @@ jobs:
             refresh-screener|event-briefs) reduced=true; groups='["core","data"]' ;;
             # v59.80: watchdog-browser re-pinned the browser data; a source change, so the full scope tests the new pin.
             browser-repin) reduced=false; groups='["core","data","knowledge","workspace","cloudflare"]' ;;
-            *) reduced=false; groups='["core","data","knowledge","workspace","cloudflare"]'
+            # 2026-12-03: a source push also runs the clock-shift sweep (group `daily`, its own shard): a check that will
+            # flip within five weeks blocks the push that ships it (the 12/01 watchdog sweep saw the "today + 400 days"
+            # case two days ahead and nothing stopped it). A data commit never runs it; its data rides green code (overlay).
+            *) reduced=false; groups='["core","data","knowledge","workspace","cloudflare","daily"]'
                # Any other value validates the full scope, as before; name it so a typo in a dispatcher is visible.
                [ -n "$ORIGIN" ] && echo "::warning::unknown validation origin '$ORIGIN'; running the full scope" ;;
           esac

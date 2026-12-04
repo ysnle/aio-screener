@@ -9,6 +9,7 @@ import { RULES } from '../rules/thresholds.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { signedText, thresholdDigits, readNumber as finite } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
+import { lagWindow } from '../market/session/lag-span.js';
 import { yenDecomposition } from './cross-asset-relations.js';
 
 // MERGED #13 (run-6): the 10-year yield read 4.93 / 4.94 / 4.98 / 5.00 on one day — ^TNX close, Treasury par curve, FRED
@@ -215,11 +216,22 @@ function shortDate(date) {
   return month && day ? `${month}/${day}` : String(date || '');
 }
 
+// 원/달러 leads the cards: the decomposition above it reads the won, and the dollar index follows as its first factor.
 export const FX_SERIES = Object.freeze([
-  Object.freeze({ id: 'dxy', label: '달러 지수 (DXY)', digits: 2, unit: '' }),
   Object.freeze({ id: 'usdkrw', label: '원/달러', digits: 1, unit: '원' }),
+  Object.freeze({ id: 'dxy', label: '달러 지수 (DXY)', digits: 2, unit: '' }),
   Object.freeze({ id: 'usdjpy', label: '엔/달러', digits: 2, unit: '엔' })
 ]);
+
+// One formatter for an FX or dollar-index level on every screen (the 원/달러 card printed 1,325.5원 and the asset table
+// 1,325.47 for the same close): the series' own digits, with its unit unless asked without.
+const FX_SPEC = Object.freeze(Object.fromEntries(FX_SERIES.map((spec) => [spec.id, spec])));
+export function fxLevelText(id, value, { unit = true } = {}) {
+  const spec = FX_SPEC[id];
+  const n = Number(value);
+  if (!spec || !Number.isFinite(n)) return null;
+  return `${n.toLocaleString('en-US', { minimumFractionDigits: spec.digits, maximumFractionDigits: spec.digits })}${unit ? spec.unit : ''}`;
+}
 
 function isoDate(value) {
   const text = String(value ?? '').slice(0, 10);
@@ -284,16 +296,23 @@ function treasury(macro) {
   return { yields, asOf, sameCut, curve, fact, reading, basisLabel, source: '미 재무부 공식 수익률 곡선' };
 }
 
-function fredLevel(macro, key, label, { toBp = false, note }) {
+// The week change is the series' own five-observation window (lag-span.js) named with its dates,
+// "5거래일(11/19 → 11/27) -0.09%p"; the snapshot's Delta5 is read only when the series is not loaded.
+function fredLevel(macro, key, label, { toBp = false, note, macroHistory = null }) {
   const value = finite(macro[key]);
-  const week = finite(macro[`${key}Delta5`]);
+  const asOfDay = isoDate(macro[`_asOf_${key}`]);
+  // scale 1: the change stays in the series' unit (%p); the bp card converts it below like the snapshot value.
+  const win = lagWindow(macroHistory, key, { sessions: 5, through: asOfDay, scale: 1 });
+  const own = win && (!asOfDay || win.toDate === asOfDay) ? win : null;
+  const week = own ? own.bp : finite(macro[`${key}Delta5`]);
+  const weekName = own ? own.label : '5거래일';
   return {
     id: key,
     label,
     value,
     valueText: value == null ? '—' : toBp ? `${bp(value)}bp` : `${value.toFixed(2)}%`,
-    weekText: week == null ? null : toBp ? `5거래일 ${signed(bp(week), 0, 'bp')}` : `5거래일 ${signed(week, 2, '%p')}`,
-    asOf: isoDate(macro[`_asOf_${key}`]),
+    weekText: week == null ? null : toBp ? `${weekName} ${signed(bp(week), 0, 'bp')}` : `${weekName} ${signed(week, 2, '%p')}`,
+    asOf: asOfDay,
     stale: macro[`_freshness_${key}`] != null && macro[`_freshness_${key}`] !== 'observed',
     note
   };
@@ -311,7 +330,7 @@ function fxCard(history, basis, spec) {
     available: true,
     value: last.value,
     asOf: last.date,
-    valueText: `${last.value.toLocaleString('en-US', { minimumFractionDigits: spec.digits, maximumFractionDigits: spec.digits })}${spec.unit}`,
+    valueText: fxLevelText(spec.id, last.value),
     day: prior ? (last.value / prior.value - 1) * 100 : null,
     change20,
     series: series.slice(-CHART_SESSIONS)
@@ -397,8 +416,8 @@ export function buildRatesFx({ macro = null, history = [], macroHistory = null }
   // Codex browser audit H17: TIPS read 10/5 while the breakeven and nominal yields read 10/6, and the cards sat
   // side by side as if "명목 = 실질 + 기대물가" held on one date. A date mismatch is stated on both cards.
   const real = [
-    fredLevel(m, 'realYield10', '10년 실질금리 (TIPS)', { note: '물가를 뺀 금리입니다. 높을수록 미래 이익의 현재 가치가 낮아집니다.' }),
-    fredLevel(m, 'breakeven10', '10년 기대인플레이션', { note: '국채와 물가연동채 금리 차이로 본 시장의 물가 예상입니다.' })
+    fredLevel(m, 'realYield10', '10년 실질금리 (TIPS)', { macroHistory, note: '물가를 뺀 금리입니다. 높을수록 미래 이익의 현재 가치가 낮아집니다.' }),
+    fredLevel(m, 'breakeven10', '10년 기대인플레이션', { macroHistory, note: '국채와 물가연동채 금리 차이로 본 시장의 물가 예상입니다.' })
   ];
   const [realCard, beiCard] = real;
   if (realCard?.asOf && beiCard?.asOf && realCard.asOf !== beiCard.asOf) {
@@ -409,6 +428,7 @@ export function buildRatesFx({ macro = null, history = [], macroHistory = null }
   }
   return {
     basis,
+    ten,
     treasury: curve,
     real,
     credit: fredLevel(m, 'hyOAS', '하이일드 스프레드', { toBp: true, note: '투기등급 회사채가 국채보다 더 받는 금리입니다. 넓어질수록 신용 위험을 크게 봅니다.' }),

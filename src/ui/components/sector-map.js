@@ -83,7 +83,7 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
   // The as-of chip is the 테마 순위 and 시나리오 tabs' own label (session-lag.js): "11/16 종가, 11/17 반영 전".
   const chip = !model.basis ? '기준일 확인 필요' : sessionChipText(model.basis, model.current ? '' : model.expectedSession || '');
   tabs.before(asOfChip(doc, chip, `${sizeText}, 색 = ${model.periodLabel} 수익률, ${basisText}, 섹터 평균은 지도에 그린 종목의 비중 가중이라 섹터 ETF 수익률과 다를 수 있습니다`));
-  host.append(el(doc, 'p', model.lead, 'sector-map-lead'));
+  host.append(el(doc, 'p', model.head || model.lead, 'sector-map-lead'));
 
   const canvas = el(doc, 'div', null, 'sector-map-canvas');
   canvas.setAttribute('role', 'img');
@@ -100,6 +100,8 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
   const detail = el(doc, 'p', moverText, 'sector-map-detail');
   detail.setAttribute('aria-live', 'polite');
   host.append(detail, legend(doc, model.steps));
+  // The fallback (no index weights) keeps its missing-member note in the head's place, so only the weighted map splits.
+  if (model.head && model.more) host.append(el(doc, 'p', model.more, 'sector-map-detail sector-map-more'));
 
   const paint = () => {
     const width = Math.max(280, Math.floor(canvas.clientWidth || host.clientWidth || 960));
@@ -109,7 +111,8 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
     const { sectors, tiles } = layoutSectorMap(model, width, height, { header: width >= 720 ? 18 : 16 });
     const nodes = [];
     for (const sector of sectors) {
-      const box = el(doc, 'div', null, 'sector-map-sector');
+      // Sectors and tiles are spans (absolutely placed): the map is one picture, not a hundred blocks.
+      const box = el(doc, 'span', null, 'sector-map-sector');
       Object.assign(box.style, { left: `${sector.x}px`, top: `${sector.y}px`, width: `${sector.w}px`, height: `${sector.h}px` });
       // A narrow sector cut '산업재 +0…' with an ellipsis. The header shows the longest of
       // name + change, name, change that fits (12px bold, 8px inset); the full text stays in the hover.
@@ -124,7 +127,7 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
     let selected = null;
     for (const tile of tiles) {
       const shade = shadeOf(tile.ret, model.steps);
-      const node = el(doc, 'div', null, `sector-map-tile is-${shade}`);
+      const node = el(doc, 'span', null, `sector-map-tile is-${shade}`);
       Object.assign(node.style, { left: `${tile.x}px`, top: `${tile.y}px`, width: `${Math.max(0, tile.w - 1)}px`, height: `${Math.max(0, tile.h - 1)}px` });
       node.dataset.sym = tile.sym;
       // v57.81 (phone/iPad parity audit): labels never go below 11px; a tile too small to hold its ticker at that size

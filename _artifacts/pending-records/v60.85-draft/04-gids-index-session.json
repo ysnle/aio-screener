@@ -1,0 +1,29 @@
+{
+  "p": {
+    "title": "반도체(SOX)·나스닥 100 종가가 마감 3시간 뒤에야 기록됨",
+    "symptom": "12/1과 12/3에 sox·ndx 종가가 21:00Z 마감이 아니라 00:22Z에 history에 들어왔다. 마감 뒤 두 시간 동안 연속 시세로 읽혔다.",
+    "root_cause": "^NDX·^SOX(Nasdaq GIDS, 17:15:59 ET 확정)와 RSP가 미국 세션 목록(US_CASH_INDEX/펀드 목록)에 없어 deriveMarketSession이 연속 시세 규칙으로 판정했다.",
+    "fix": "market-calendar.js의 US_CASH_INDEX에 NDX·SOX를, 펀드 목록에 RSP 등을 더하고 build-market-snapshot.mjs가 같은 목록을 읽는다.",
+    "violated_rule": "세션이 있는 대상은 세션 목록 하나에서 판정한다",
+    "prevention": "ci-market-session-model-check 전수 탐색에 ^NDX/^SOX/RSP를 넣고 이전 목록을 돌연변이로 둔다. ci-history-field-time-contract-check가 기록된 관측 시각이 그 실행에서 완료 종가(MARKET_CLOSED)인지 본다.",
+    "verification": "node scripts/ci-market-session-model-check.mjs; node scripts/ci-history-field-time-contract-check.mjs",
+    "files": [
+      "src/domain/market/session/market-calendar.js",
+      "scripts/build-market-snapshot.mjs",
+      "scripts/ci-market-session-model-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-04",
+      "text": "{P} 반도체(SOX)·나스닥 100 종가가 마감 3시간 뒤에야 기록됨 — 재발 검사",
+      "verify_by": "scripts/ci-history-field-time-contract-check.mjs — '{VERSION} ${symbol} stamped … is the completed close at the … run'; scripts/ci-market-session-model-check.mjs mutation '미국 세션 목록 v60.85 이전(RSP 등 펀드 누락)' must be killed"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "SOX·NDX 종가를 마감 직후 완료 종가로 판정({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

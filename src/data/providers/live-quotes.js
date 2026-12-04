@@ -132,7 +132,12 @@ export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = glob
         });
       } catch(e) { root._aioLog('warn', 'fetch', 'Yahoo spark batch chunk error: ' + e.message); }
     }));
+    await _alignFx(Object.values(_yfBatch));
     if (Object.keys(_yfBatch).length > 0) console.log('[AIO] Yahoo spark 배치: ' + Object.keys(_yfBatch).length + '/' + syms.length + '개 수신 (' + chunks.length + '청크)');
+  }
+  // FX previous close = the producer's 23:00Z cut close, not Yahoo's (one rule for snapshot, history and live).
+  async function _alignFx(quotes) {
+    try { await (await import('./fx-cut-close.js')).alignFxQuotes(quotes, root); } catch (_) {}
   }
 
   async function fetchYFChart(symbol) {
@@ -146,7 +151,9 @@ export async function fetchLiveQuotesOnce(requestedSymbols, attempt, root = glob
           return meta && _validatePrice(symbol, meta.regularMarketPrice);
         }
       });
-      return _yfQuoteFromMeta(symbol, raw.chart.result[0].meta, raw._aioTransport);
+      const quote = _yfQuoteFromMeta(symbol, raw.chart.result[0].meta, raw._aioTransport);
+      await _alignFx([quote]);
+      return quote;
     } catch (_) {}
     return null;
   }

@@ -75,6 +75,18 @@ export function sessionsToRead(previous, nowMs) {
   return sessions.filter((date) => !have.has(date) || reread.has(date)).slice(-KR_FLOW_KEEP_SESSIONS);
 }
 
+/**
+ * The newest final KRX session the published series lacks, or null. 2026-12-03: the artifact ran in refresh-screener,
+ * whose post-KR-close run (06:53Z cron, 07:25Z Worker backup) is 16:25 KST, before today's figures are final (18:00 KST),
+ * so each session waited for the next morning's run (on 12/3 at 13:44Z the file still ended on 12/2). It now runs on
+ * every refresh-data cycle (30 minutes) with --if-due: no request until a final session is missing.
+ */
+export function krFlowsDue(previous, nowMs) {
+  const have = new Set(Object.values(previous?.markets || {}).flatMap((m) => (m?.investors?.foreign?.series || []).map((p) => p.date)));
+  const latest = sessionsToRead(null, nowMs).at(-1) || null;
+  return latest && !have.has(latest) ? latest : null;
+}
+
 /** Merged rows per market (new rows replace the same date) → the artifact payload. */
 export function buildKrInvestorFlows({ rowsByMarket = {}, previous = null, errors = [], generatedAt = new Date().toISOString() } = {}) {
   const markets = {};
@@ -149,6 +161,10 @@ async function main() {
   // Only a Naver-era artifact with numbers is merged into (the ECOS-era file was the 수집 전 marker).
   if (!(previous?.schemaVersion === KR_INVESTOR_FLOWS_SCHEMA && String(previous.sourceUrl || '').includes('naver') && Object.keys(previous.markets || {}).length)) previous = null;
   const nowMs = Date.now();
+  if (args.includes('--if-due') && previous && !fixture && !krFlowsDue(previous, nowMs)) {
+    console.log('[kr-flows] no final KRX session missing — nothing read, artifact unchanged');
+    return;
+  }
   const dates = sessionsToRead(previous, nowMs);
   const { rowsByMarket, errors } = fixture ? JSON.parse(await readFile(path.resolve(fixture), 'utf8')) : await readSessions(dates, fetch);
   const payload = buildKrInvestorFlows({ rowsByMarket, previous, errors, generatedAt: new Date(nowMs).toISOString() });

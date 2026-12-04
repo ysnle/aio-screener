@@ -12,6 +12,7 @@ import { createScreenDefinition } from '../src/data/contracts/screener.js';
 import { computeTradingScoreModel, deriveTradingScoreDecisionPresentation } from '../src/domain/market/signal/trading-score.js';
 import { sortRows, visibleRank, vcpStageLabel, createScreenerPage } from '../src/ui/pages/screener.js';
 import { createMarketSlicePage } from '../src/ui/pages/market.js';
+import { runLanded } from '../src/ui/route-inputs.js';
 import { createAnalysisPage } from '../src/ui/pages/analysis.js';
 import { createEntityPage } from '../src/ui/pages/entity.js';
 import { deriveQuotePresentation } from '../src/domain/market/session/quote-presentation.js';
@@ -35,9 +36,11 @@ const marketDoc = createFakeDocument({ queryAll: (element, selector) => {
 } });
 price.node = marketDoc.createElement('span'); price.node.setAttribute('data-live-price', 'AAA');
 pct.node = marketDoc.createElement('span'); pct.node.setAttribute('data-live-pct', 'AAA');
-const marketRoot = { fetch: () => Promise.reject(new Error('offline gate')), _liveData: {} };
+// The route repaints through the one landing signal (src/ui/route-inputs.js), so the gate lands 'liveQuotes' on the active route.
+const activePage = { id: 'page-fxbond', querySelectorAll: () => [] };
+const marketRoot = { fetch: () => Promise.reject(new Error('offline gate')), _liveData: {}, document: { querySelector: (sel) => (sel === '.page.active' ? activePage : null) } };
 createMarketSlicePage({ root: marketRoot, documentRef: marketDoc, route: 'fxbond' }).mount();
-const renderQuotes = (root) => { marketRoot._liveData = root._liveData; marketDoc.dispatchEvent(fakeEvent('aio:liveQuotes')); };
+const renderQuotes = (root) => { marketRoot._liveData = root._liveData; assert(runLanded(marketRoot, new Set(['liveQuotes'])) >= 1, 'fxbond repaints on a liveQuotes landing'); };
 renderQuotes({ _liveData: { AAA: { price: 100, pct: null, source: 'snapshot', observedAt: '2026-08-28' } } });
 assert.equal(price.node.textContent, '100.00'); assert.equal(pct.node.textContent, '—');
 assert.equal(price.node.attrs.get('data-source-kind'), 'reference');
@@ -158,32 +161,14 @@ assert.notEqual(ndxFallback?.value, 27366, 'v59.51 (content audit): P1619 Compos
 renderHomeRegime({ documentRef, root: { _aioHistory: [], DATA_SNAPSHOT: {} } });
 assert.equal(nodes.get('home-hero-total').textContent, '판정 대기');
 // The axis chips left 오늘 for 시장 상태; the verdict above is the fail-closed check that stays on this page.
-// The home Fear & Greed card: the mounted home page reads sentiment from the store and the completed close from history.
+// v60.85 (DESIGN 2026-12-02): the home Fear & Greed card left 오늘 (투자 심리 owns it); the mounted home page writes no
+// sentiment chip.
 const setState = (state, action) => (action.type === 'test:set' ? { ...state, ...action.patch } : state);
 const homeStore = createStore({ initialState: { sentiment: { values: {} } }, reducer: setState });
 const homeRoot = { fetch: () => Promise.reject(new Error('offline gate')), _aioHistory: [], DATA_SNAPSHOT: {}, _liveData: {} };
 createAnalysisPage({ root: homeRoot, documentRef, store: homeStore, route: 'home' }).mount();
-const renderHomeFearGreed = ({ sentimentValues, history = [] }) => {
-  homeRoot._aioHistory = history;
-  homeStore.dispatch({ type: 'test:set', patch: { sentiment: { values: { ...sentimentValues } } } });
-};
-renderHomeFearGreed({ sentimentValues: { fearGreed: 54 } });
-assert.equal(nodes.get('home-fg-label').textContent, '중립');
-renderHomeFearGreed({ sentimentValues: { fearGreed: null } });
-assert.equal(nodes.get('home-fg-score').textContent, '—');
-assert.equal(nodes.get('home-fg-label').textContent, '미수신');
-// T09/T11: the completed-close value wins over the intraday one, and label/colour share one band (24.6 rounds to 25 = 공포).
-renderHomeFearGreed({ sentimentValues: { fearGreed: 60 }, history: [{ date: '2026-10-12', spx: 7800, fg: 24.6 }] });
-assert.equal(nodes.get('home-fg-score').textContent, '25');
-assert.equal(nodes.get('home-fg-label').textContent, '공포');
-assert.equal(nodes.get('home-fg-score').style.color, 'var(--color-text-warning)', 'v60.07 fear reading takes the warning colour role');
-assert.equal(nodes.get('home-fg-score').getAttribute('data-observed-at'), '2026-10-12');
-renderHomeFearGreed({ sentimentValues: { fearGreed: 70 } });
-assert.equal(nodes.get('home-fg-score').style.color, 'var(--color-text-success)', 'v60.07 T11 greed uses the colour role, not #86efac');
-// Late snapshot hydration reaches visible home: aio:serverDataLoaded alone (no store change) repaints the card.
-homeRoot._aioHistory = [{ date: '2026-10-12', spx: 7800, fg: 24.6 }];
-documentRef.dispatchEvent(fakeEvent('aio:serverDataLoaded'));
-assert.equal(nodes.get('home-fg-score').textContent, '25', 'late snapshot hydration reaches visible home');
+homeStore.dispatch({ type: 'test:set', patch: { sentiment: { values: { fearGreed: 54 } } } });
+assert(!nodes.has('home-fg-score') || nodes.get('home-fg-score').textContent === '', 'v60.85 오늘 paints no Fear & Greed chip');
 
 // The ticker page's navigation: mounted once, re-rendered on aio:refresh:done after the entry route changes.
 const entityRoot = { fetch: () => Promise.reject(new Error('offline gate')), _liveData: {}, AIO: { state: {} }, _currentTickerId: 'NVDA' };

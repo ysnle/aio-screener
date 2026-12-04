@@ -265,8 +265,6 @@
   border: 0 !important; border-radius: var(--radius-container) !important; background: var(--color-background-card) !important; box-shadow:none;
 }
 .page .thp-subtheme-card { border: 0; border-radius: var(--radius-container); background: var(--sx-ink-a03); padding: 12px 14px; }
-.page .thp-leader-card { border: 0; border-radius: var(--radius-container); background: var(--sx-ink-a03); padding: 10px 12px;  }
-@media (hover: hover) { .page .thp-leader-card:hover { background: var(--sx-ink-a06); } }
 .page .thp-ticker-chip { border-radius: var(--radius-full); padding: 2px 8px; }
 .page .thp-summary-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 #theme-detail-panel .flow-next { box-shadow: none !important; background: var(--sx-ink-a03) !important; }
@@ -306,9 +304,10 @@
 .v2-margin-cash__lines > li::marker { color: var(--color-text-secondary); }
 .page .v2-theme-peers .fiscal-amount-table tr.is-self > * { background: var(--sx-ink-a03); font-weight: 600; color: var(--color-text-primary); }
 .page .v2-surprise .fiscal-bars { min-height: 160px; }
+/* The ladder renders only in #fund-flow on 재무 공시; the page id keeps the themes page's two-column bars rule from reaching it. */
 @media (max-width: 743px) {
-  .page .v2-margin-ladder .stock-read-bars { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .page .v2-margin-ladder .stock-read-bar-value { min-width: 0; }
+  #page-fundamental .v2-margin-ladder .stock-read-bars { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #page-fundamental .v2-margin-ladder .stock-read-bar-value { min-width: 0; }
 }
 
 /* 재무 공시 stock lens cards (stock-lens-cards.js): the business lens table, the peer rank figure, the thesis conditions and
@@ -390,3 +389,11 @@
 
 /* ═══ 8. Dark ════════════════════════════════════════════════════════════ */
 body.dark-theme #stock-chart-section .stock-chart-intervals.sx-seg > button[aria-pressed="true"] { background: var(--color-background-emphasized); box-shadow:none; }
+
+/* Quote-server fallback on 종목 분석: the published screener row as cells, the failure as one muted line. */
+#stock-chart-section .stock-chart-fallback__head { margin: 0 0 10px; font-size: 14px; }
+#stock-chart-section .stock-chart-fallback__cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 12px; }
+#stock-chart-section .stock-chart-fallback__cells dt { font-size: 12px; color: var(--color-text-secondary); }
+#stock-chart-section .stock-chart-fallback__cells dd { margin: 2px 0 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+#stock-chart-section .stock-chart-fallback__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: 12px; }
+#stock-chart-section .stock-chart-fallback__note { color: var(--color-text-secondary); }

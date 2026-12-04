@@ -8,6 +8,11 @@
 .company-overview { display:flex; flex-direction:column; gap:28px; margin:8px 0 24px; min-width:0; }
 .co-section { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .co-section__title { margin:0; font-size:18px; font-weight:700; line-height:1.4; }
+/* A block whose basis differs from the screen's names it beside its title (a research day, an unfiled report). */
+.co-section__head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
+.co-section__date { font-size:12px; color:var(--color-text-secondary); }
+.co-muted { margin:0; font-size:12px; line-height:1.6; color:var(--color-text-secondary); overflow-wrap:anywhere; }
+.co-linkrow { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:baseline; }
 .co-block { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .co-block__title { margin:0; font-size:12px; font-weight:600; color:var(--color-text-secondary); }
 .co-text { margin:0; max-width:46em; font-size:14px; line-height:1.75; overflow-wrap:anywhere; }
@@ -29,7 +34,10 @@
 .co-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px 20px; }
 .co-cell { display:flex; flex-direction:column; gap:6px; min-width:0; padding:12px 14px; border-radius:var(--radius-element); background:var(--sx-ink-a03); }
 .co-cell__title { margin:0; font-size:12px; font-weight:600; color:var(--color-text-secondary); }
-.co-block > .co-cell__title { margin-top:4px; }
+.co-block > .co-cell__title, .co-essay > .co-cell__title { margin-top:4px; }
+/* 사업 view: one body of headed paragraphs per section; a heading after a paragraph opens a new part. */
+.co-essay { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.co-essay > .co-block__title:not(:first-child) { margin-top:14px; }
 .co-lead { margin:0; max-width:46em; font-size:14px; font-weight:600; line-height:1.7; overflow-wrap:anywhere; }
 .co-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 button.co-chip { cursor:pointer; border:1px solid var(--chart-grid); background:var(--color-background-card); color:var(--color-text-primary); font:inherit; font-size:12px; min-height:32px; }
@@ -43,9 +51,6 @@ button.co-chip { cursor:pointer; border:1px solid var(--chart-grid); background:
 .co-capital__head b { font-variant-numeric:tabular-nums; margin-right:2px; }
 .co-capital__status { margin-left:6px; vertical-align:1px; }
 .co-capital__line { margin:2px 0 0; font-size:12px; color:var(--color-text-secondary); overflow-wrap:anywhere; }
-.co-peer li > b { margin-right: 4px; font-weight: 600; }
-.co-peer li.is-favorable > b { color: var(--color-text-success); }
-.co-peer li.is-burden > b { color: var(--color-text-warning); }
 .co-rows { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; }
 /* A card in this grid is narrower than the two-column indicator row, so its name and reading stack. */
 @media (min-width:744px) { .co-rows > .ind-row { grid-template-columns:minmax(0,1fr); } }
@@ -78,12 +83,21 @@ button.co-chip:focus-visible, .co-sources a:focus-visible { outline:2px solid va
   .co-bar .co-bar__track { grid-column:1 / -1; grid-row:2; }
   button.co-chip { min-height:44px; }
 }
-/* 종목 머리 아래: the last session's move with its report, its market tie and earnings outlook, and the themes that list the stock. */
-.ticker-context { display:flex; flex-direction:column; gap:4px; margin:8px 0 0; min-width:0; }
-.ticker-context__move { list-style:none; margin:0; padding:0; }
-.ticker-context__move li { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font-size:14px; line-height:1.5; }
-.ticker-context__when { flex:0 0 auto; color:var(--color-text-secondary); font-variant-numeric:tabular-nums; }
-.ticker-context__title { color:var(--color-text-primary); overflow-wrap:anywhere; min-width:0; }
-.ticker-context__tie { margin:0; font-size:14px; line-height:1.55; color:var(--color-text-primary); overflow-wrap:anywhere; }
-.ticker-context__earn { margin:0; font-size:14px; line-height:1.55; color:var(--color-text-secondary); overflow-wrap:anywhere; }
+/* 종목 머리 아래 (ticker-context.js): today's move in one sentence, its cause, the theme median and index as figures,
+   the themes and the actions; then 이번 실적 · 다음 실적 · 회사 소식 as 개요's own blocks (#ticker-now). */
+.ticker-context { display:flex; flex-direction:column; gap:6px; margin:10px 0 0; min-width:0; }
+.ticker-context__today { margin:0; font-size:14px; font-weight:600; line-height:1.55; overflow-wrap:anywhere; }
+.ticker-context__cause { margin:0; font-size:14px; line-height:1.55; color:var(--color-text-secondary); overflow-wrap:anywhere; }
+.ticker-context__cause a { color:var(--color-text-primary); }
+.ticker-context__tie { margin:0; font-size:14px; line-height:1.55; overflow-wrap:anywhere; }
 .ticker-context__themes { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin:0; font-size:12px; }
+.ticker-figs { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0; }
+.ticker-figs__cell { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ticker-figs dt { font-size:12px; color:var(--color-text-secondary); }
+.ticker-figs dd { margin:0; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+.ticker-figs dd.is-up { color:var(--color-data-up); }
+.ticker-figs dd.is-down { color:var(--color-data-down); }
+#page-ticker > .ticker-now { margin-top:16px; padding-inline:var(--sx-card-pad-x); }
+.ticker-now[hidden], #page-ticker.is-empty > .ticker-now { display:none; }
+.co-chiprow { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.co-chiprow__label { font-size:12px; font-weight:600; color:var(--color-text-secondary); }

@@ -191,22 +191,20 @@ await section('screen and chat', async () => {
   check(`v60.53 investigation: the screen admits the verified block on its own close only`, serverInvestigation(rootOf(block), { basis: US })?.verdict === GOOD.verdict && serverInvestigation(rootOf(block), { basis: '2031-03-13' }) === null
     && serverInvestigation(rootOf({ ...block, status: 'blocked' }), { basis: US }) === null && serverInvestigation({}, { basis: US }) === null);
   const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, dataset: {}, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
-  const hosts = { 'home-investigation': node('section'), 'signal-investigation': node('section') };
+  const hosts = { 'briefing-investigation': node('section'), 'signal-investigation': node('section') };
   const doc = { getElementById: (id) => hosts[id] || null, createElement: node };
   const shown = renderMarketInvestigation({ documentRef: doc, root: rootOf(block), basis: US, mode: 'full' });
-  const home = hosts['home-investigation'];
+  const home = hosts['briefing-investigation']; // v60.85: the full investigation moved from 오늘 to 브리핑's 해설
   const fold = home.children.find((child) => child.tag === 'details');
-  check(`v60.53 investigation: 오늘 paints the verdict first, the paragraphs, and the leads and sources in one fold`,
+  check(`v60.53 investigation: 브리핑 paints the verdict first, the paragraphs, and the leads and sources in one fold`,
     shown && !home.hidden && home.children[1].textContent === GOOD.verdict && home.children.filter((child) => /investigation__paragraph/.test(child.className)).length === 2
       && fold?.children[1]?.children.some((li) => li.textContent.startsWith('단서: 미국 10년 금리')) && fold.children[1].children.some((li) => li.children?.[0]?.href === CITED), JSON.stringify(home.children.map((child) => child.className)));
-  renderMarketInvestigation({ documentRef: doc, root: rootOf(block), basis: US, mode: 'line' });
-  const line = hosts['signal-investigation'];
-  check(`v60.53 investigation: 시장 상태 carries the verdict line and a link to 오늘 only`, !line.hidden && line.children.length === 3 && line.children[2].dataset.arg === 'home' && !line.children.some((child) => child.tag === 'details'));
-  check(`v60.53 investigation: an absent block (before the first Actions run) leaves both hosts empty and hidden`, !renderMarketInvestigation({ documentRef: doc, root: {}, basis: US, mode: 'full' }) && home.hidden && home.children.length === 0
-    && !renderMarketInvestigation({ documentRef: doc, root: {}, basis: US, mode: 'line' }) && line.hidden);
+  // v60.85: the one-line 시장 상태 mode is retired (no page has a #signal-investigation host); the host stays untouched.
+  check(`v60.85 investigation: only 브리핑's host is painted`, hosts['signal-investigation'].children.length === 0);
+  check(`v60.53 investigation: an absent block (before the first Actions run) leaves the host empty and hidden`, !renderMarketInvestigation({ documentRef: doc, root: {}, basis: US }) && home.hidden && home.children.length === 0);
   const quiet = (await gen({ day: QUIET_DAY, request: null })).result;
-  renderMarketInvestigation({ documentRef: doc, root: rootOf(quiet), basis: US, mode: 'full' });
-  check(`v60.53 investigation: a quiet session says it investigated nothing on 오늘 and shows nothing on 시장 상태`, home.children[1]?.textContent.includes('따로 조사하지 않았습니다') && !renderMarketInvestigation({ documentRef: doc, root: rootOf(quiet), basis: US, mode: 'line' }));
+  renderMarketInvestigation({ documentRef: doc, root: rootOf(quiet), basis: US });
+  check(`v60.53 investigation: a quiet session says it investigated nothing on 브리핑`, home.children[1]?.textContent.includes('따로 조사하지 않았습니다'));
   const context = investigationContext(rootOf(block));
   check(`v60.53 investigation: the chat reads the same investigation with each cause's evidence kind`, context.includes(GOOD.verdict) && context.includes('보도 · Reuters 3/12') && context.includes('추론'), context);
   const nextSession = '2031-03-13';
@@ -262,7 +260,7 @@ await section('channel claims and artifacts', async () => {
   const company = await tools('company', JSON.stringify({ subject: 'ZZZ' }));
   check(`v60.54 investigation: company reads consensus, the filing summary with company guidance, the next report date and the channel claims on the name`,
     company.ok && company.text.includes('Forward PER') && company.text.includes('최근 4주 추정치 상향 1, 하향 7') && company.text.includes('회사 가이던스 · 다음 분기 매출: $1.0 billion')
-      && company.text.includes('발표 뒤 주가 -24.6%') && company.text.includes('다음 실적 발표 예정 6/10 장 마감 후') && company.text.includes('[채널 주장 · 미확인 · 국내 증권사 리포트 요약 채널 · 3/12] Acme, ZZZ 목표주가 $50 → $30 하향')
+      && company.text.includes('발표 뒤 주가 -24.6%') && company.text.includes('다음 실적 발표 예정 6/10(화) 장 마감 후 · 한국 6/11(수) 새벽(일정은 바뀔 수 있음)') && company.text.includes('[채널 주장 · 미확인 · 국내 증권사 리포트 요약 채널 · 3/12] Acme, ZZZ 목표주가 $50 → $30 하향')
       && !company.text.includes('We expect'), company.text);
   const claimOnly = { ...GOOD, causes: [GOOD.causes[0], { claim: '목표주가가 $50에서 $30로 내려갔다', kind: 'price', outlet: null, date: null, url: null }] };
   const corpus = [withMsg, ledger.text, company.text];

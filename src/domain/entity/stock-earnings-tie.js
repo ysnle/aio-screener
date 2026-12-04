@@ -2,10 +2,13 @@
 // expected change of the next four quarters' EPS over the last four, whether the month's price moved with or against
 // those revisions, and the next report date. The consensus row is read through consensusView (its age, basis-gap and
 // coverage rules) and the price-against-revisions judgement is consensus-read.js priceVersusRevisions, the same one the
-// 재무 흐름 consensus point prints; the date is leader-earnings.js nextEarnings. A missing part is left out. Pure.
+// 재무 흐름 consensus point prints; the date is earnings-schedule.js reportDueFor (the next report, else the one awaiting its result). A missing part is left out. Estimates
+// from before the latest report (consensusView preReport) are named as such instead of read. Pure.
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { consensusView, priceVersusRevisions } from '../fundamental/consensus-read.js';
-import { nextEarnings, whenText } from '../briefing/leader-earnings.js';
+import { awaitingText, reportDueFor, whenText } from '../fundamental/earnings-schedule.js';
+import { shortDate } from '../content/date-labels.js';
+import { kstShortDate } from '../content/kst-stamp.js';
 
 // By the existing judgement's two directions (price, revisions).
 const MEANINGS = Object.freeze({
@@ -17,15 +20,24 @@ const MEANINGS = Object.freeze({
 
 /**
  * The line, or null when there is no fresh consensus row or nothing left to say.
- * @param {{ symbol: string, row: object, estimate: object|null, calendar?: object|null, nowMs?: number }} input
- *   `row`: the stock's screener row; `estimate`: its consensus-estimates.json row; `calendar`: earnings-calendar.json.
+ * @param {{ symbol: string, row: object, estimate: object|null, calendar?: object|null, nowMs?: number, reportDay?: string|null }} input
+ *   `row`: the stock's screener row; `estimate`: its consensus-estimates.json row; `calendar`: earnings-calendar.json;
+ *   `reportDay`: the latest earnings brief's day (stock-report-tie.js latestReportDay).
  * @returns {{ text: string, claims: object[] }|null}
  */
-export function stockEarningsTie({ symbol, row, estimate, calendar = null, nowMs = Date.now() } = {}) {
+export function stockEarningsTie({ symbol, row, estimate, calendar = null, nowMs = Date.now(), reportDay = null } = {}) {
   const sym = String(symbol || '').toUpperCase();
   if (!sym) return null;
-  const view = consensusView(row, estimate, { now: nowMs });
+  const view = consensusView(row, estimate, { now: nowMs, reportDay, calendar });
   if (!view) return null;
+  // The report evening (time passed, no result yet) is said, not dropped: the finder alone falls silent then.
+  const due = reportDueFor(calendar, sym, { nowMs, reportDay });
+  const date = due?.kind === 'next' ? say('다음 실적 {when}.', { when: whenText(due) })
+    : due?.kind === 'awaiting' ? say('실적 {a}.', { a: awaitingText(due) }) : NOTHING;
+  if (view.preReport) {
+    const pre = say('이익 전망: {r} 발표 전 예상치({a} 기준), 발표 반영 전.', { r: shortDate(view.reportDay), a: kstShortDate(view.fetchedAt) });
+    return { ...sayJoin([pre, date], ' '), parts: { pre, date } };
+  }
   const subject = `consensus:${sym}`;
   const count = (measure, value, basis, label) => claim({ subject, measure, asOf: view.asOf, figures: [{ value, unit: 'level', digits: 0, basis, label }] });
   // No revision either way reads as that, not as two zero counts (the 재무 흐름 point says the same).
@@ -38,8 +50,7 @@ export function stockEarningsTie({ symbol, row, estimate, calendar = null, nowMs
   const outlook = sayJoin([revisions, growth], ', ');
   const { revDir, priceDir } = priceVersusRevisions(row, view);
   const meaning = view.revisionsKnown && MEANINGS[`${priceDir}|${revDir}`] ? say(MEANINGS[`${priceDir}|${revDir}`]) : NOTHING;
-  const next = nextEarnings(calendar, sym, { nowMs });
-  const date = next ? say('다음 실적 {when}.', { when: whenText(next) }) : NOTHING;
   const said = sayJoin([outlook.text ? say('이익 전망: {o}.', { o: outlook }) : NOTHING, meaning, date], ' ');
-  return said.text ? said : null;
+  // `parts`: the same pieces apart, for a face that sets the counts as figures and the date as its own line (종목 개요).
+  return said.text ? { ...said, parts: { revisions, growth, meaning, date } } : null;
 }

@@ -16,7 +16,8 @@ import { myLineFacts } from './stock-chart-drawings.js';
 import { rewardRiskFacts, RR_GUIDE } from '../../domain/technical/chart-strategies.js';
 import { signedText } from '../../domain/shared/number.js';
 import { createStorageGateway } from '../../platform/storage.js';
-import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS } from '../../data/artifact-registry.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
 
 // The domain functions the sections use, passed as one object so stock-chart.js reads them through this lazy module.
 export const tools = Object.freeze({ buildPriceLevels, checkPricePlan, SETUP_STAGES, setupFacts, setupLifecycle, breakoutChecklist, timeframeAlignment, pastBreakouts, pastBreakoutsText, buildEarningsSchedule, chartLevelMap, levelMapView, setupCoachRead });
@@ -51,7 +52,8 @@ function marketContextLine(root, regime) {
 }
 
 function checklistBlock(doc, root, sym, analysis, regime, tools, facts) {
-  const earnings = /\.(KS|KQ)$/.test(sym) ? null : tools.buildEarningsSchedule({ symbol: sym, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key) });
+  const earnings = /\.(KS|KQ)$/.test(sym) ? null : tools.buildEarningsSchedule({ symbol: sym, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key),
+    reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, sym) });
   const list = tools.breakoutChecklist(analysis, { regime, earnings, facts });
   if (root.__aioSetupCoach?.symbol === sym) root.__aioSetupCoach.checklist = list;
   const box = el(doc, 'div', null, 'chart-breakout-check');
@@ -133,8 +135,9 @@ export function setupCoachSection(doc, root, sym, analysis, regime, tools, hasLe
     });
     section.append(next);
   }
-  // The earnings calendar is a shared artifact; when it arrives the checklist is redrawn in place.
-  if (!/\.(KS|KQ)$/.test(sym)) refreshSharedArtifact(root, EARNINGS_CALENDAR).then(({ changed } = {}) => {
+  // The earnings calendar and the earnings briefs (the last report day) are shared artifacts; when one arrives the
+  // checklist is redrawn in place.
+  if (!/\.(KS|KQ)$/.test(sym)) for (const artifact of [EARNINGS_CALENDAR, EVENT_BRIEFS]) refreshSharedArtifact(root, artifact).then(({ changed } = {}) => {
     const current = doc.getElementById('chart-breakout-check');
     if (changed && current && current.dataset.symbol === sym) current.replaceWith(checklistBlock(doc, root, sym, analysis, regime, tools, facts));
   }).catch(() => {});

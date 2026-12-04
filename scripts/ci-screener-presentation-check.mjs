@@ -310,9 +310,9 @@ check('v60.26 the data-basis fold says the newest US session volume is provision
     assert.equal(presentation.dividendYieldText(paid), '배당수익률 2.1%(최근 12개월)', 'v60.28 row basis and dividend text (4)');
     assert.equal(presentation.dividendYieldText({ dividendTtm: 0, dividendYieldPct: 0, dividendCount12m: 0, dividendBasis: 'yahoo-chart-events-ex-date' }), '배당 없음(최근 12개월)', 'v60.28 row basis and dividend text (5)');
     assert.equal(presentation.dividendYieldText(oldRow), null, 'v60.28 the pre-v60.28 artifact shows no dividend token');
-    const line = keyMetricsLine({ ...base, ...paid, factorSessionDate: '2026-11-16' }, null, [], '2026-11-17');
+    const line = keyMetricsLine({ ...base, ...paid, factorSessionDate: '2026-11-16' }, null);
     assert.match(line || '', /최근 4개 분기 PER .*, 배당수익률 2\.1%\(최근 12개월\)/, `v60.28 the token follows PER: ${line}`);
-    assert.doesNotMatch(keyMetricsLine({ ...base, factorSessionDate: '2026-11-16' }, null, [], '2026-11-17') || '', /배당/, 'v60.28 no token without the facts');
+    assert.doesNotMatch(keyMetricsLine({ ...base, factorSessionDate: '2026-11-16' }, null) || '', /배당/, 'v60.28 no token without the facts');
   });
   check('v60.28 the normalized screener row keeps the basis and dividend fields the page reads', () => {
     const [row] = normalizeScreener({ rows: [{ sym: 'AVGO', margin: 42.9, _marginBasis: 'ttm', _marginThrough: '2026-08-02', _revGrowthBasis: 'ttm', _revGrowthThrough: '2026-08-02', dividendTtm: 1.3, dividendYieldPct: 2.13, dividendLastExDate: '2026-10-20', dividendCount12m: 4, dividendBasis: 'yahoo-chart-events-ex-date' }] }).rows;

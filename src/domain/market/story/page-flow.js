@@ -190,7 +190,8 @@ export function themeStrengthLead(model = null, { stages = null } = {}) {
   // (group.recent, recent-check.js); otherwise the rank gain is said with the week that contradicts it.
   const rising = improving.filter((group) => !group.recent?.broken), held = improving.filter((group) => group.recent?.broken);
   if (rising.length) parts.push(`${cooling.length ? '반대로 ' : ''}${joined(rising)}${topic(label(rising[rising.length - 1]))} 1개월 순위가 크게 올라 최근 강해지는 곳입니다`);
-  if (held.length) parts.push(`${held.map((group) => `${group.name}(최근 5거래일 ${signed(group.recent.ret5d, 1, '%')})`).join(', ')}${topic(held[held.length - 1].name)} 1개월 순위는 올랐지만 최근 5거래일에 평소 1주 움직임의 2배를 넘게 밀려 강해지는 중으로 보지 않습니다`);
+  // At most three figures: the window and each group's week (the "twice the usual week" rule is said in words).
+  if (held.length) parts.push(`${held.map((group) => group.name).join(', ')}${topic(held[held.length - 1].name)} 한 달 순위는 올랐지만 최근 5거래일 ${held.map((group) => signed(group.recent.ret5d, 1, '%')).join(', ')}로 평소 한 주 움직임의 두 배 넘게 밀려 강해지는 중으로 보지 않습니다`);
   parts.push(healthy === top.length ? `상위 ${top.length}개 모두 구성 종목 대부분이 50일선 위에 있습니다` : healthy ? `상위 ${top.length}개 중 ${healthy}개는 구성 종목 대부분이 50일선 위에 있습니다` : `상위 ${top.length}개 중 구성 종목 대부분이 50일선 위인 곳은 없습니다`);
   // v58.74 (text audit 테마 C6): the sub-theme ranking tied to the theme stage — when two or more of the top five share a
   // parent theme, that theme's stage and its wind under the central scenario are named.

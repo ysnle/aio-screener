@@ -169,13 +169,6 @@ export const cases = [
       const flipped = buildMyNames({ symbols: ['A', 'B'], live: { A: { pct: 2 }, B: { pct: 100 } } });
       assert.deepEqual(flipped.names.map((row) => row.symbol), ['A', 'B']);
   } },
-  { id: 'P26-EVENT-01', name: '실적 반응·미리보기는 일정과 같은 DST·휴장 달력을 쓴다', run: async ({ load }) => {
-      const { eventPreviews } = await load('src/domain/briefing/event-guide.js');
-      const { buildBriefingSchedule } = await load('src/domain/briefing/schedule.js');
-      const row = { symbol: 'TEST', date: '2026-12-01', hour: 'bmo', indexWeight: 1, epsEstimate: 1 };
-      const nowMs = Date.parse('2026-12-01T18:30:00Z');
-      assert.equal(eventPreviews({ earnings: [row], names: { TEST: 'Test' }, nowMs }).length, buildBriefingSchedule({ earnings: [row], names: { TEST: 'Test' }, nowMs }).length);
-  } },
   { id: 'P26-NULL-01', name: '없는 실적·반응·매출은 0이나 수신으로 바뀌지 않는다', run: async ({ load }) => {
       const { buildBriefingSchedule, formatUsdRevenue } = await load('src/domain/briefing/schedule.js');
       const empty = buildBriefingSchedule({ earnings: [{ symbol: 'TEST', date: '2026-10-30', hour: 'bmo', epsActual: '' }], names: { TEST: 'Test' }, nowMs: Date.parse('2026-10-30T10:00:00Z') });

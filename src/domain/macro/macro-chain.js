@@ -3,7 +3,8 @@
 // set beside buildMacroRead, which the home interpretation needs. It reads the same inputs as buildMacroRead and the same
 // shared pieces (the 시장 상태 axes, ratesEvidence, policyPricing, creditObservation), so the chain and the factor rows above
 // it never disagree.
-import { creditCause, creditDispersion, creditNeutralCause, creditReleaseText, creditState, hyWidening20Record } from '../market/credit/credit-read.js';
+import { lagWindow } from '../market/session/lag-span.js';
+import { creditCause, creditDispersion, creditNeutralCause, creditReleaseText, creditState, hyWidening20Record, hyWindowName } from '../market/credit/credit-read.js';
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
 import { oilDivergence } from './macro-signals.js';
@@ -39,12 +40,16 @@ export function buildMacroChain({ macro = null, macroHistory = null, regime = nu
   // The breakeven node shows the breakeven's own 5-session move, which needs no real yield. Withholding
   // it ('기준일이 달라 보류') whenever the real yield posted a day later blanked the node while 주제별로 보기 printed the same
   // breakeven move; only the real-versus-breakeven comparison below needs one date.
-  const bei5 = finite(m.breakeven10Delta5);
+  // The series' own five observations, named with their dates (lag-span.js), as on 금리와 환율's card.
+  const beiWin = lagWindow(mh, 'breakeven10', { sessions: 5, through: asOfDay(m._asOf_breakeven10) || null, scale: 1 });
+  const bei5 = beiWin ? beiWin.bp : finite(m.breakeven10Delta5);
+  const beiName = beiWin?.label || '5거래일';
   // The same midpoint as the 통화정책 axis — upper − 0.125 assumed a 25bp-wide range.
   const pricing = policyPricing(m).pricing;
   // The rates node, its sentence and its legend line read the leg the verdict reported.
   const ratesRead = ratesEvidence(axisById.rates?.decidedBy || null, fx.tnx20 ?? null);
-  const real5 = splitReal ? null : finite(m.realYield10Delta5);
+  const realWin = beiWin ? lagWindow(mh, 'realYield10', { sessions: 5, through: asOfDay(m._asOf_realYield10) || null, scale: 1 }) : null;
+  const real5 = splitReal ? null : realWin ? realWin.bp : finite(m.realYield10Delta5);
   const dxy20 = fx.dxy20 ?? null;
   // The credit branch reads the one HY observation the 시장 상태 credit axis read (level and changes on one date).
   const hyObs = creditObservation({ regime, macro: m, macroHistory: mh });
@@ -68,9 +73,9 @@ export function buildMacroChain({ macro = null, macroHistory = null, regime = nu
     const spread = mh ? creditDispersion(mh, hyObs?.asOf || null) : null;
     const misses = creditNeutralCause({ hyBp: hyBpNow, hy5, hy20: hyObs?.change20 ?? null, lowerRated: spread?.lowerRated === true,
       cccGapBp: spread?.cccBp != null ? spread.cccBp - spread.hyBp : null });
-    const lead = hy5 != null && hy5 <= RULES.credit.calm5dBp ? `5거래일 ${signed(hy5, 0, 'bp')}에도 ` : '';
+    const lead = hy5 != null && hy5 <= RULES.credit.calm5dBp ? `${hyWindowName(hyObs, 5)} ${signed(hy5, 0, 'bp')}에도 ` : '';
     return misses.length ? `${lead}신용 지표는 중립입니다 — 양호 조건 중 ${misses.join(', ')}에 걸립니다`
-      : `신용 지표는 중립입니다 — 수준 ${hyBpNow == null ? '—' : `${Math.round(hyBpNow)}bp`}, 5거래일 ${hy5 == null ? '—' : signed(hy5, 0, 'bp')}`;
+      : `신용 지표는 중립입니다 — 수준 ${hyBpNow == null ? '—' : `${Math.round(hyBpNow)}bp`}, ${hyWindowName(hyObs, 5)} ${hy5 == null ? '—' : signed(hy5, 0, 'bp')}`;
   };
   const creditCalm = creditVerdict === 'favorable' ? '신용 시장은 안정적입니다'
     : creditVerdict === 'burden' ? burdenText
@@ -79,7 +84,7 @@ export function buildMacroChain({ macro = null, macroHistory = null, regime = nu
   const dir = (value, up, down) => value == null ? 'unknown' : value >= up ? 'up' : value <= down ? 'down' : 'flat';
   const nodes = [
     { id: 'oil', label: '유가 (WTI)', held: oilHeld, value: wti20 == null ? '—' : `20거래일 ${signed(wti20, 1, '%')}${oilShort}${oilHeld ? (oil?.abnormal ? ', 브렌트 비교 보류' : `, 브렌트 ${signed(oil.brent20, 1, '%')}`) : ''}`, dir: fx.wtiHigh && wti20 != null && wti20 > RULES.oil.fall20dPct ? 'up' : dir(wti20, RULES.oil.rise20dPct, RULES.oil.fall20dPct) },
-    { id: 'breakeven', label: '기대인플레이션', value: bei5 == null ? '—' : `5거래일 ${signed(bei5 * 100, 0, 'bp')}`, dir: dir(bei5 == null ? null : bei5 * 100, RULES.breakeven.move5dBp, -RULES.breakeven.move5dBp) },
+    { id: 'breakeven', label: '기대인플레이션', value: bei5 == null ? '—' : `${beiName} ${signed(bei5 * 100, 0, 'bp')}`, dir: dir(bei5 == null ? null : bei5 * 100, RULES.breakeven.move5dBp, -RULES.breakeven.move5dBp) },
     { id: 'policy', label: '연준 경로 (2년물)', value: pricing == null ? '—' : pricing >= P.pricedMovePp ? `기준금리 대비 ${signed(pricing, 2, '%p')}` : pricing <= -P.pricedMovePp ? `기준금리 대비 ${signed(pricing, 2, '%p')}` : '동결 근접', dir: dir(pricing, P.pricedMovePp, -P.pricedMovePp) },
     { id: 'rates', label: '장기금리 (10년물)', value: ratesRead.node, dir: ratesRead.dir },
     { id: 'valuation', label: '주식 밸류에이션 압력(해석)', inferred: true, value: axisById.rates ? `관측 아님, 금리 지표 ${axisById.rates.stateLabel}에서 추론` : '—', dir: axisById.rates?.state === 'burden' ? 'down' : axisById.rates?.state === 'favorable' ? 'up' : 'flat' }
@@ -111,7 +116,7 @@ export function buildMacroChain({ macro = null, macroHistory = null, regime = nu
   }
   const branches = [
     { id: 'dollar', label: '달러', value: dxy20 == null ? '—' : `20일 ${signed(dxy20, 1, '%')}`, dir: dir(dxy20, RULES.dollar.rise20dPct, RULES.dollar.fall20dPct), effect: dxy20 == null ? null : dxy20 >= RULES.dollar.rise20dPct ? '달러 강세 → 미국 다국적 기업의 해외 매출 환산 감소, 신흥국·원화 약세(외국인 순매도 압력)' : dxy20 <= RULES.dollar.fall20dPct ? '달러 약세 → 해외 매출 환산 증가, 신흥국·원화에 우호적' : '달러는 큰 방향 없이 움직이고 있습니다' },
-    { id: 'credit', label: '하이일드 스프레드', value: hy5 == null ? '—' : `5거래일 ${signed(hy5, 0, 'bp')}${cause.wide20 && finite(record20?.value) != null ? `, 20거래일 ${signed(record20.value, 0, 'bp')}` : ''}`, dir: dir(hy5, RULES.credit.widen5dBp, -RULES.credit.widen5dBp), effect: hy5 == null ? null : hy5 >= RULES.credit.widen5dBp ? '스프레드 확대 → 기업 자금 조달 비용 상승, 주식 위험 프리미엄 상승' : hy5 <= -RULES.credit.widen5dBp ? '스프레드 축소 → 자금 조달 여건 개선' : creditCalm }
+    { id: 'credit', label: '하이일드 스프레드', value: hy5 == null ? '—' : `${hyWindowName(hyObs, 5)} ${signed(hy5, 0, 'bp')}${cause.wide20 && finite(record20?.value) != null ? `, ${hyWindowName(hyObs, 20)} ${signed(record20.value, 0, 'bp')}` : ''}`, dir: dir(hy5, RULES.credit.widen5dBp, -RULES.credit.widen5dBp), effect: hy5 == null ? null : hy5 >= RULES.credit.widen5dBp ? '스프레드 확대 → 기업 자금 조달 비용 상승, 주식 위험 프리미엄 상승' : hy5 <= -RULES.credit.widen5dBp ? '스프레드 축소 → 자금 조달 여건 개선' : creditCalm }
   ];
   // Colour by effect on stocks: every node rising is a headwind except valuation, where a fall is.
   // A node whose fact has a 시장 상태 axis takes that axis's state (rates, credit), so the chain

@@ -13,9 +13,14 @@ import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { loadThemeMaps } from './build-scenario-state.mjs';
 import { buildMarketDay } from '../src/domain/market/day/facts.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
+import { companyEventLog } from '../src/domain/market/day/company-events.js';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // the ledger reads plain rows
-import { HEADLINE_TRANSLATION_MAX, headlineStyle, isCleanKoreanTitle, isFaithfulKoreanTitle } from './producer/market-narrative.mjs';
+import { HEADLINE_TRANSLATION_MAX, headlineStyle, isFaithfulKoreanTitle, judgeKoreanTitle } from './producer/market-narrative.mjs';
 import { requestWorkersAiTranslation } from './lib/ai-shared-analysis.mjs';
+import { readTickerNameRegistry, koreanTickerNames } from './lib/classic-registries.mjs';
+
+// The shared ticker-name table's Korean names, for the company-event lines (src/domain/market/day/company-events.js).
+const koreanNamesOr = (fallback) => { try { return koreanTickerNames(readTickerNameRegistry()); } catch { return fallback; } };
 import { detectNarratives, narrativeDayLog, publishedNarratives } from '../src/domain/narrative/narratives.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,11 +37,16 @@ export function marketDayInputs(read = readJson, root = ROOT) {
     screener: expandScreenerArtifact(read('screener.json')), universe: read('screener-universe.json')?.universe || [],
     news: [...(data.news || []), ...(data.newsIntraday || [])], signals: telegram?.signals || [], channels: telegram?.sourceCatalog || [], telegramDigest: telegram,
     calendar: read('earnings-calendar.json'), briefs: read('event-briefs.json'), macroHistory: read('macro-history.json'),
-    macroCalendar: read('macro-calendar.json'), themes: themeMaps.usThemes, krThemeMap: themeMaps.krThemeMap, indexWeights: read('sp500-weights.json')?.rows || []
+    macroCalendar: read('macro-calendar.json'), themes: themeMaps.usThemes, krThemeMap: themeMaps.krThemeMap, indexWeights: read('sp500-weights.json')?.rows || [], krWeights: read('kr-index-weights.json'), koreanNames: koreanNamesOr({}),
+    // The company graph (static, sync-company-profiles): which listed companies an unlisted AI lab's events concern.
+    companyGraph: read('company-profiles/graph.json'),
+    // This refresh's quote snapshot: the 24-hour instruments' latest observation beside their daily closes (facts.js liveObservations).
+    snapshot: read('market-snapshot.json')
   };
 }
 
-const hasKoreanTitle = (fact) => isCleanKoreanTitle(fact.title) || isCleanKoreanTitle(fact.titleKo);
+// The news bundle's judge (market-narrative.mjs judgeKoreanTitle), so a title passes or fails the same way in both files.
+const hasKoreanTitle = (fact) => judgeKoreanTitle(fact.title, fact.titleKo).ok;
 
 /** Korean titles for the ledger's headline facts: reused from the last ledger, else Workers AI; the rest are marked failed. */
 export async function translateDayHeadlines(day, { previous = null, translate = null } = {}) {
@@ -88,6 +98,8 @@ async function main() {
   // The stories the market is relaying, counts only (src/domain/narrative/narratives.js) — the same
   // detection the market reading's prompt uses, so 시장 상태 shows what the reading weighed.
   day.narratives = narrativesFor(inputs, nowMs, readJson('market-day.json')?.narratives || null);
+  // Five sessions of company events (the 종목 page's 회사 소식): this run's plus the previous file's log.
+  day.companyEvents = companyEventLog(readJson('market-day.json')?.companyEvents || null, day.facts, { history: inputs.history });
   await atomicWriteFile(PD('market-day.json'), JSON.stringify(day));
   console.log(`[market-day] facts=${day.facts.length} links=${day.links.length} threads=${day.threads.length} ${JSON.stringify(day.counts)}`);
 }

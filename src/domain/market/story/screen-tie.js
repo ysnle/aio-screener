@@ -4,15 +4,14 @@
 // the 심리 reference row of the shared regime, the policy path of the opening's rates row, the theme stages of the
 // playbook, the 나스닥100 card's trend. The words are a fixed table (content/screen-tie-words.js); every figure is a
 // claim. A missing shape, state or figure gives no sentence.
-import { RULES } from '../../rules/thresholds.js';
 import { claim, say } from '../../shared/claim.js';
 import { readNumber } from '../../shared/number.js';
 import { buildCloseSeries, sessionPointBack } from '../session/close-series.js';
 import { sentimentReadOf } from '../../briefing/market-read.js';
 import { policyPathOf } from './cross-market.js';
-import { SCREEN_TIE_SHAPES, SCREEN_TIE_WORDS } from '../../content/screen-tie-words.js';
+import { SCREEN_TIE_SHAPES, SCREEN_TIE_QUIET, SCREEN_TIE_WORDS } from '../../content/screen-tie-words.js';
+import { sessionShape, sessionParticipation, sessionAdvanceRatio } from './session-shape.js';
 
-const R = RULES.sessionRead;
 export const SCREEN_TIE_IDS = Object.freeze(Object.keys(SCREEN_TIE_WORDS));
 
 /**
@@ -21,12 +20,7 @@ export const SCREEN_TIE_IDS = Object.freeze(Object.keys(SCREEN_TIE_WORDS));
  * @returns {'leaders-down'|'leaders-up'|'leaders-more-down'|'leaders-more-up'|'broad-down'|'broad-up'|null}
  */
 export function sessionShapeOf(opening) {
-  const lead = opening?.rows?.ndx?.moves?.[1], rest = opening?.rows?.rsp?.moves?.[1];
-  if (!Number.isFinite(lead) || !Number.isFinite(rest) || Math.abs(lead) < R.movePct) return null;
-  const side = lead < 0 ? 'down' : 'up';
-  if (lead * rest <= 0) return `leaders-${side}`;
-  if (Math.abs(lead) - Math.abs(rest) >= R.leadGapPp) return `leaders-more-${side}`;
-  return `broad-${side}`;
+  return sessionShape(opening?.rows?.ndx?.moves?.[1], opening?.rows?.rsp?.moves?.[1]);
 }
 
 const figure = (subject, measure, asOf, value, unit, label, digits) => claim({ subject, measure, asOf,
@@ -40,13 +34,17 @@ const KNOWN = Object.freeze(['favorable', 'neutral', 'burden']);
 // ---- each screen's state ------------------------------------------------------------------------------------------------
 // A reader returns { state, slots } or null.
 
-/** 시장 폭: the breadth axis, with the share above the 50-day line of the session. */
-function breadthState({ regime, history, asOf }) {
+/** 시장 폭: the breadth axis and the session's participation (session-shape.js), with the share above the 50-day line and
+ *  the share of members that rose that session — a narrow day never reads "넓습니다" off the 50-day axis alone. */
+function breadthState({ regime, history, asOf, shape }) {
   const axis = axisOf(regimeOf(regime, asOf), 'breadth');
-  const point = buildCloseSeries(history, 'breadth50', { through: asOf }).at(-1);
-  const share = point?.date === asOf ? readNumber(point.value) : null;
-  if (!KNOWN.includes(axis?.state) || share === null) return null;
-  return { state: axis.state, slots: { b: figure('breadth50', 'level', asOf, share, 'share', '50일선 위 종목') } };
+  const sessionValue = (field) => { const point = buildCloseSeries(history, field, { through: asOf }).at(-1); return point?.date === asOf ? readNumber(point.value) : null; };
+  const share = sessionValue('breadth50');
+  const ratio = sessionAdvanceRatio(history, asOf);
+  if (!KNOWN.includes(axis?.state) || share === null || ratio === null) return null;
+  const narrow = sessionParticipation(shape, ratio) === 'narrow';
+  return { state: narrow ? `narrow-${axis.state}` : axis.state, slots: { b: figure('breadth50', 'level', asOf, share, 'share', '50일선 위 종목'),
+    a: figure('advanceRatio', 'advancers', asOf, ratio <= 1 ? ratio * 100 : ratio, 'share', '상승 종목') } };
 }
 
 /** 투자 심리: the 심리 reference row; its component counts from the same read the row is built from. */
@@ -68,15 +66,31 @@ function macroState({ macroHistory, asOf }) {
   return { state: path.move, slots: { d: figure('policy-path', 'twoYearOverMidChange', path.now.date, Math.round(path.now.gapBp) - Math.round(path.before.gapBp), 'bp', '2년물 − 기준금리 중간값 변화') } };
 }
 
-/** 금리와 환율: the rates axis (중립 held by a falling stock market reads growthScare), with the 10-year's 20-session change. */
-function fxbondState({ regime, history, asOf }) {
+// DESIGN §4 금리 탭: the day's own move leads when it is unusual for the 10-year — the market-day ledger's fact
+// `price:tnx:<asOf>` with |z| (against the sessions before, build-market-day) at least this, the line chapterToday
+// (macro-chapters.js) calls "평소 하루 변동의 n배". 12/1 +13bp led; 12/2 +3bp (z 0.5) did not.
+export const RATE_DAY_LEAD_Z = 1.5;
+// A 24-hour instrument's fact may be the live one (facts.js liveObservations: basis 'live', measured from the close of
+// `closeDate`); it answers for the session whose close it is measured from.
+export const dayFactOf = (day, asset, asOf) => (Array.isArray(day?.facts) ? day.facts : []).find((fact) => fact?.kind === 'price' && fact.asset === asset
+  && (fact.date === asOf || (fact.basis === 'live' && fact.closeDate === asOf))) || null;
+
+/** 금리와 환율: the rates axis (중립 held by a falling stock market reads growthScare), with the 10-year's 20-session change;
+ *  `lead: 'day'` with the day's change and its multiple of a usual day when the ledger marks the session's move unusual. */
+function fxbondState({ regime, history, asOf, day }) {
   const axis = axisOf(regimeOf(regime, asOf), 'rates');
   if (!KNOWN.includes(axis?.state)) return null;
   const series = buildCloseSeries(history, 'tnx', { through: asOf }).filter((point) => readNumber(point.value) !== null);
   const last = series.at(-1), from = last ? sessionPointBack(series, 20) : null;
   if (last?.date !== asOf || !from) return null;
   const state = axis.state === 'neutral' && axis.growthScare ? 'growthScare' : axis.state;
-  return { state, slots: { r: figure('tnx', 'change20d', asOf, (Number(last.value) - Number(from.value)) * 100, 'bp', '10년 금리 20거래일') } };
+  const r = figure('tnx', 'change20d', asOf, (Number(last.value) - Number(from.value)) * 100, 'bp', '10년 금리 20거래일');
+  const fact = dayFactOf(day, 'tnx', asOf);
+  if (fact && Number.isFinite(fact.change) && Number.isFinite(fact.z) && Math.abs(fact.z) >= RATE_DAY_LEAD_Z) {
+    return { state, lead: 'day', slots: { r, d: figure('tnx', 'change1d', asOf, fact.change, 'bp', '10년 금리 하루'), x: figure('tnx', 'z1d', asOf, Math.abs(fact.z), 'x', '평소 하루 변동', 1) } };
+  }
+  // The quiet read names the close it stands on (12/3 replay: the curve block is the official curve's 12/1, the head the 12/2 close).
+  return { state, slots: { r, l: figure('tnx', 'close', asOf, Number(last.value), 'rate', '10년 금리') } };
 }
 
 /** 테마와 섹터 / 한국: the playbook's theme stages of one market, on a basis that fits the session. */
@@ -113,7 +127,7 @@ const STATE_OF = Object.freeze({
 
 /** The states each screen's reader can return (the table's keys are shape class × these). */
 export const SCREEN_TIE_STATES = Object.freeze({
-  breadth: KNOWN, sentiment: Object.freeze(['fear', 'even', 'greed']), macro: Object.freeze(['down', 'flat', 'up']),
+  breadth: Object.freeze([...KNOWN, ...KNOWN.map((state) => `narrow-${state}`)]), sentiment: Object.freeze(['fear', 'even', 'greed']), macro: Object.freeze(['down', 'flat', 'up']),
   fxbond: Object.freeze(['favorable', 'neutral', 'growthScare', 'burden']), themes: Object.freeze(['lead', 'none']), korea: Object.freeze(['lead', 'none']),
   charts: Object.freeze(['above', 'near', 'pullback', 'under'])
 });
@@ -122,16 +136,20 @@ export const SCREEN_TIE_STATES = Object.freeze({
  * The screen's own sentence: { key, shape, state, said } or null.
  * @param {string} screen one of SCREEN_TIE_IDS
  * `sentiment`: the 심리 read (market-read.js sentimentReadOf) when the caller holds it; else it is read from history.
- * @param {{opening: object, regime?: object|null, history?: object[], macroHistory?: object|null, playbook?: object|null, readings?: object[]|null, sentiment?: object|null}} input
+ * `day`: market-day.json (금리와 환율 reads the 10-year's day fact from it).
+ * @param {{opening: object, regime?: object|null, history?: object[], macroHistory?: object|null, playbook?: object|null, readings?: object[]|null, sentiment?: object|null, day?: object|null}} input
  */
-export function screenTieOf(screen, { opening = null, regime = null, history = [], macroHistory = null, playbook = null, readings = null, sentiment = null } = {}) {
+export function screenTieOf(screen, { opening = null, regime = null, history = [], macroHistory = null, playbook = null, readings = null, sentiment = null, day = null } = {}) {
   const words = SCREEN_TIE_WORDS[screen];
   if (!words || !opening?.available || !opening.asOf) return null;
   const shape = sessionShapeOf(opening);
-  const shapeClass = shape ? SCREEN_TIE_SHAPES[screen][shape] : null;
-  if (!shapeClass) return null;
-  const read = STATE_OF[screen]({ regime, history, macroHistory, playbook, readings, sentiment, asOf: opening.asOf });
-  const key = read ? `${shapeClass}:${read.state}` : null;
+  // A screen whose own question does not turn on the stock session (금리와 환율) keeps its sentence on a quiet session.
+  const shapeClass = shape ? SCREEN_TIE_SHAPES[screen][shape] : SCREEN_TIE_QUIET[screen] || null;
+  const read = STATE_OF[screen]({ regime, history, macroHistory, playbook, readings, sentiment, shape, day, asOf: opening.asOf });
+  // A reader's own lead (the 10-year's unusual day) replaces the shape class: the day's move is the head, whatever stocks did.
+  const leadClass = read?.lead || shapeClass;
+  if (!leadClass) return null;
+  const key = read ? `${leadClass}:${read.state}` : null;
   if (!key || !words[key]) return null;
   return { key, shape, state: read.state, said: say(words[key], read.slots) };
 }

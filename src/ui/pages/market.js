@@ -1,4 +1,5 @@
 import { createResourceBag, createChartRegistry } from '../../platform/lifecycle.js';
+import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { renderBreadthBoard } from '../components/breadth-board.js';
 import { renderMacroBoard, renderRatesFxBoard } from '../components/macro-board.js';
 import { renderScreenReading } from '../components/screen-reading.js';
@@ -7,7 +8,6 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { deriveQuotePresentation, quoteDisplayKind } from '../../domain/market/session/quote-presentation.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
-import { attachSectionIndex } from '../navigation/section-index.js';
 import { clearKnowledgeArrival, renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { signedText, directionOf, readNumber as finite } from '../../domain/shared/number.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
@@ -325,13 +325,16 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
       if (route === 'breadth') {
         page.dataset.aioArchitectureRenderer = 'native';
         page.dataset.aioBreadthRenderer = 'native';
-        bag.add(attachSectionIndex(page));
       }
       const renderNow = () => {
         if (route === 'macro') renderMacro(documentRef, root, page);
         if (route === 'fxbond') renderFxbond(documentRef, root, page);
         if (route === 'breadth') renderBreadthBoard({ documentRef, root });
         if (route === 'macro' || route === 'breadth' || route === 'fxbond') { renderStoryTie({ documentRef, root, screen: route }); renderScreenReading({ documentRef, root, screen: route }); } // the AI reading under the first verdict
+        // 2026-12-02 (DESIGN §4): 매크로's tie line is the 금리 경로 block's sentence; 금리와 환율's follows the 금리 view's headline.
+        const tie = route === 'macro' || route === 'fxbond' ? documentRef.getElementById(`${route}-story`) : null;
+        const tieAt = tie && documentRef.getElementById(route === 'macro' ? 'macro-chain' : 'rates-treasury-title');
+        if (tieAt && tie.nextElementSibling !== tieAt) tieAt.before(tie);
       };
       renderNow();
       // What a research document sent the reader here to check. Every entry to this route mounts again; a
@@ -342,16 +345,19 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
       // M02: reloads when the copy is past its TTL or the server data was regenerated after it was loaded.
       let alive = true;
       bag.add(() => { alive = false; });
-      if (route === 'macro' || route === 'fxbond') refreshSharedArtifact(root, MACRO_HISTORY).then(({ changed }) => { if (alive && changed) renderNow(); });
+      if (route === 'macro' || route === 'fxbond') refreshSharedArtifact(root, MACRO_HISTORY).catch(() => {});
       // The breadth drilldown (which stocks made each count) is a separate small artifact.
       // Codex browser audit H10: both v1 and v2 contributor shapes render. A03: the drilldown reloads with the counts.
-      if (route === 'breadth') refreshSharedArtifact(root, BREADTH_CONTRIBUTORS).then(({ changed }) => { if (alive && changed) renderNow(); });
+      if (route === 'breadth') refreshSharedArtifact(root, BREADTH_CONTRIBUTORS).catch(() => {});
       const unsubscribe = store && subscribeToSlices(store, ['marketSnapshot', 'screener'], renderNow);
       if (unsubscribe) bag.add(unsubscribe);
       const eventTarget = documentRef || root;
       // The pages read quotes from the runtime, so these events are the render signal; aio:marketSnapshot is heard after
       // the snapshot reached the runtime quotes (the marketSnapshot slice changes just before).
-      ['aio:liveQuotes', 'aio:liveDataReceived', 'aio:refresh:done', 'aio:serverDataLoaded', 'aio:historyLoaded', 'aio:marketSnapshot'].forEach((eventName) => {
+      // Every input these pages read (quotes, data.json, history, the macro and breadth artifacts) repaints through the one
+      // landing signal (src/ui/route-inputs.js).
+      bag.add(onRouteInputs(root, route, [...OPENING_INPUTS, 'liveQuotes', 'serverData', '_aioHistory', 'screenerRows', MACRO_HISTORY.key, BREADTH_CONTRIBUTORS.key, '_aioTreasuryAuctions', '_aioMacroCalendar', '_aioMarketDay', '_aioKrInvestorFlows', '_aioResearchReference', '_aioEventBriefs'], () => { if (alive) renderNow(); }));
+      ['aio:liveDataReceived', 'aio:refresh:done', 'aio:marketSnapshot'].forEach((eventName) => {
         eventTarget?.addEventListener?.(eventName, renderNow);
         bag.add(() => eventTarget?.removeEventListener?.(eventName, renderNow));
       });
@@ -360,12 +366,6 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
         root.addEventListener(eventName, renderNow);
         bag.add(() => root.removeEventListener?.(eventName, renderNow));
       });
-        // history.json announces itself on window (js/aio-data.js), not on document.
-        const windowTarget = root && root !== eventTarget ? root : null;
-        if (windowTarget?.addEventListener) {
-          windowTarget.addEventListener('aio:historyLoaded', renderNow);
-          bag.add(() => windowTarget.removeEventListener?.('aio:historyLoaded', renderNow));
-        }
       bag.add(() => {
         if (page.dataset.aioArchitectureRoute === route) delete page.dataset.aioArchitectureRoute;
         if (page.dataset.aioArchitectureSlice === 'market') delete page.dataset.aioArchitectureSlice;

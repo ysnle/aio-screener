@@ -201,6 +201,8 @@ export function scanSource(src, file = '') {
   const push = (rule, literal, detail) => hits.push({ file, rule, line: lineOf(src, literal.start), text: literal.text.replace(/\u0000/g, '${…}').slice(-80), detail });
 
   for (const literal of literals) {
+    // A String.raw template is a regex source (new RegExp(String.raw`…`)), not text.
+    if (literal.kind === 'tpl' && /String\.raw\s*$/.test(src.slice(Math.max(0, literal.start - 16), literal.start))) continue;
     // literal: ".," or ".." inside one Korean literal (not "..." or "…").
     if (HANGUL.test(literal.text) && literal.pieces.some((piece) => /(?<![\d.])\.\s*,|(?<![\d.])\.\.(?![\d.])/.test(piece.text))) push('literal', literal, 'period followed by comma or period');
     // interp: `….${note}` where note starts with ". " or ", ".

@@ -1,39 +1,56 @@
-// The company model the AI panel reads (root.__aioCompanyAnalysis) and the 시총·PER line under the price. v59.51 retired the
-// second company summary; 2026-11-19 (종목 개요) moved the rest: the DART accounts are rows of 재무 한눈에, the latest
-// earnings brief sits on 재무 공시, and the AI hand-off is a button of the overview's action row (companyAskButton).
+// The company model the AI panel reads (root.__aioCompanyAnalysis), the 시총·PER·배당 line under the price, the inputs of
+// the 종목 AI reading (subject-reading.js) and the overview's AI hand-off button (companyAskButton). 재무 한눈에 is
+// company-overview.js's; a KRX listing's reading gets the same story-based figures that block shows (moneyGlance).
 import { buildCompanyAnalysis } from '../../domain/entity/company-analysis.js';
 import { businessProfileFor } from '../../domain/entity/business-profiles.js';
 import { requestFiscalHistory, issuerSic, debtBasisFor } from './fiscal-read.js';
 import { parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { koreanThemeGroups } from '../../domain/market/korea/korea-participation.js';
-import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
+import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
 import { consensusView, peMultipleText } from '../../domain/fundamental/consensus-read.js';
 import { requestConsensusEstimates, consensusRowFor } from '../../data/consensus-estimates.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { dividendYieldText } from '../../domain/screener/dividend-text.js';
-import { SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { buildEarningsSchedule } from '../../domain/fundamental/analysis-read.js';
+import { companyStoryFor } from '../../data/company-profiles.js';
+import { datedStory } from '../../domain/fundamental/research-text.js';
+import { latestReportFor, latestReportDay } from '../../domain/entity/stock-report-tie.js';
+import { kstMinute, kstShortDate } from '../../domain/content/kst-stamp.js';
+import { moneyGlance } from '../../domain/entity/company-overview.js';
+import { quotedMarketCap, priceToSalesView, priceToSalesText, psrLeadsHead } from '../../domain/fundamental/price-to-sales.js';
+import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 const mdOf = (date) => { const m = String(date || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${Number(m[1])}/${Number(m[2])}` : ''; };
-// Review (8m, semi-expert panel): the numbers a reader looks for first, on one line, each with its own date. US
-// listings only; a value that is not there is left out, never estimated.
-export function keyMetricsLine(row, consensus, earnings = [], today = new Date().toISOString().slice(0, 10), schedule = null) {
+// Review (8m, semi-expert panel): the numbers a reader looks for first, on one line, each with its own date. A value
+// that is not there is left out, never estimated: a KRX row has no cap or PER (no share-count or earnings source).
+// One clock (`now`) decides the estimates' age; the schedule text, when given, is the 재무 공시 schedule read.
+// `quarters`: the parsed SEC quarter series; with it a US row prints its PSR after the PER parts (the only multiple when
+// the company has no PER), on the same cap as 시총.
+export function keyMetricsLine(row, consensus, { now = Date.now(), schedule = null, reportDay = null, quarters = null, calendar = null } = {}) {
   if (!row) return null;
   const parts = [];
-  const close = mdOf(row.factorSessionDate);
-  const mcap = readRowNumber(row, 'mcap', 'display'), pe = readRowNumber(row, 'pe', 'display');
-  const cap = mcap != null && mcap > 0 ? mcap : Number(row.referenceMarketCap?.billions) > 0 ? Number(row.referenceMarketCap.billions) : null;
+  const pe = readRowNumber(row, 'pe', 'display');
+  // Each cap is dated by its own basis (price-to-sales.js quotedMarketCap, USD rows only): a live quote's cap by its quote
+  // time, the reference cap by the session close it multiplies (SEC cover shares × that close).
+  const quoted = quotedMarketCap(row);
+  const cap = quoted?.billions ?? null;
+  const capAt = quoted?.basis === 'live' ? (kstMinute(quoted.date) ? `(${kstMinute(quoted.date)} 시세)` : '') : mdOf(quoted?.date) ? `(${mdOf(quoted.date)} 종가)` : '';
   // $4.61T / $95B read as English units to a Korean reader; the same 조/억 달러 as the calendar.
-  if (cap) parts.push(`시총 약 ${cap >= 1000 ? `${Number((cap / 1000).toFixed(2))}조 달러` : `${Math.round(cap * 10).toLocaleString('en-US')}억 달러`}${close ? `(${close} 종가)` : ''}`);
-  const view = consensusView(row, consensus);
-  if (view?.trailingPe != null) parts.push(`직전 4개 분기 PER ${peMultipleText(view.trailingPe)}(조정 EPS)`);
+  if (cap) parts.push(`시총 약 ${cap >= 1000 ? `${Number((cap / 1000).toFixed(2))}조 달러` : `${Math.round(cap * 10).toLocaleString('en-US')}억 달러`}${capAt}`);
+  // Estimates from before the latest report (preReport): their four reported quarters miss it, so the adjusted trailing
+  // PER gives way to the filed one, and the Forward PER says whose estimates it divides by.
+  const view = consensusView(row, consensus, { now, reportDay, calendar });
+  if (view?.trailingPe != null && !view.preReport) parts.push(`직전 4개 분기 PER ${peMultipleText(view.trailingPe)}(조정 EPS)`);
   else if (pe != null && pe > 0) parts.push(row._valuationPeEarningsBasis === 'ttm' && row._valuationPeEarningsThrough ? `최근 4개 분기 PER ${peMultipleText(pe)}(공시 순이익, ${String(row._valuationPeEarningsThrough).slice(0, 7)} 분기까지)` : `최근 회계연도 PER ${peMultipleText(pe)}`);
-  if (view?.fwdPe != null) parts.push(`Forward PER ${peMultipleText(view.fwdPe)}(예상치 ${mdOf(view.asOf)})`);
+  if (view?.fwdPe != null) parts.push(`Forward PER ${peMultipleText(view.fwdPe)}(${view.preReport ? `${mdOf(view.reportDay)} 발표 전 ` : ''}예상치 ${kstShortDate(view.fetchedAt)})`);
+  // PSR on the head only when no trailing PER prints (price-to-sales.js psrLeadsHead); 재무 한눈에 keeps it for every company.
+  const trailingPe = view?.trailingPe != null && !view.preReport ? view.trailingPe : pe != null && pe > 0 ? pe : null;
+  const ps = psrLeadsHead([trailingPe]) ? priceToSalesText(priceToSalesView(row, quarters, { reportDay, nowMs: now })) : '';
+  if (ps) parts.push(ps);
   const dividend = dividendYieldText(row); // 2026-11-18 (owner: 배당수익률)
   if (dividend) parts.push(dividend);
-  const symbol = String(row.sym || row.symbol || '').toUpperCase();
-  const next = (Array.isArray(earnings) ? earnings : []).filter((item) => String(item?.symbol || '').toUpperCase() === symbol && String(item?.date || '') >= today).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
-  // v58.75 (persona review): the schedule read (next date with session count, or the last report and "미확정") when loaded.
+  // v58.75 (persona review): the schedule read (next date with session count, or the last report and "미확정") when given.
   if (schedule?.text) parts.push(schedule.text);
-  else if (next) parts.push(`다음 실적 발표 ${mdOf(next.date)}`);
   return parts.length ? parts.join(', ') : null;
 }
 
@@ -50,6 +67,8 @@ export function renderCompanyAnalysis({ documentRef: doc, root = globalThis, sta
   if (!id || root?._aioOnDemandSymbol?.(id)?.status === 'not-listed') { root.__aioCompanyAnalysis = null; return null; }
   // 2026-10-14 audit #5: the theme stage rows (scenario-state.json) are read here too, not only after 거시 opened them.
   refreshSharedArtifact(root, SCENARIO_STATE).then(({ changed }) => { if (changed) again(); }).catch(() => {});
+  // The latest earnings brief (재무 공시's) is a fact of the AI reading below.
+  refreshSharedArtifact(root, EVENT_BRIEFS).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   requestFiscalHistory(root, again, 'company');
   let rows = []; try { rows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { rows = []; }
   // An out-of-universe US listing reads its on-demand row and SEC record (same formulas, computed on request).
@@ -62,19 +81,31 @@ export function renderCompanyAnalysis({ documentRef: doc, root = globalThis, sta
   const history = root?._aioSecFiscalHistory?.[id];
   const model = buildCompanyAnalysis({ symbol: id, row, rows, summary, profile, fundamentals, fiscalHistory: typeof history === 'string' ? parseFiscalHistory(history) : Array.isArray(history) ? history : [], themes: [...(root?.THEME_MAP || []), ...koreanThemeGroups(root?.KR_THEME_MAP || {}, rows)], onDemand: onDemand?.status === 'ready' ? onDemand : null, sic: issuerSic(root, id), debtBasis: debtBasisFor(root, id) });
   root.__aioCompanyAnalysis = model;
+  const kr = /\.K[SQ]$/.test(id);
   let keys = null;
-  if (!/\.K[SQ]$/.test(id)) {
-    requestConsensusEstimates(root, again);
-    // The line under the price carries the valuation only.
-    keys = keyMetricsLine(row, consensusRowFor(root, id), []);
-  }
+  if (!kr) requestConsensusEstimates(root, again);
+  // The line under the price carries the valuation only. A KRX listing has no estimates feed; its row's own values.
+  const reportDay = latestReportDay(root?.[EVENT_BRIEFS.key] || null, id);
+  const quarterText = kr ? '' : root?._aioSecQuarterHistory?.[id];
+  keys = keyMetricsLine(row, kr ? null : consensusRowFor(root, id), { reportDay, quarters: quarterText ? parseQuarterHistory(quarterText) : null, calendar: root?.[EARNINGS_CALENDAR.key] || null });
   if (valuation) { if (valuation.textContent !== (keys || '')) valuation.textContent = keys || ''; valuation.hidden = !keys; }
   // The AI analysis of the company (subject-reading.js): the model above, the valuation line and the stock lens the AI
-  // panel reads. Each late repaint re-mounts it; the reading is asked once the facts have settled.
+  // panel reads, the researched story the overview prints (its one line stands in for a missing business description;
+  // the overview loads it and repaints this on arrival, entity.js) and the latest earnings brief. Each late repaint
+  // re-mounts it; the reading is asked once the facts have settled.
   if (doc?.getElementById('ticker-ai-reading') && model?.available) {
     let lens = null;
     try { lens = typeof root._aioStockLensFor === 'function' ? root._aioStockLensFor(id) : null; } catch (_) { lens = null; }
-    import('./subject-reading.js').then(({ mountSubjectReading }) => mountSubjectReading({ documentRef: doc, root, hostId: 'ticker-ai-reading', kind: 'stock', input: { company: model, valuation: keys, lens } })).catch(() => {});
+    const story = datedStory(companyStoryFor(root, id));
+    const report = latestReportFor(root?.[EVENT_BRIEFS.key] || null, id);
+    // A KRX listing has no SEC record: its figures are the ones 재무 한눈에 shows from the researched story (entity.js
+    // computes the same moneyGlance with no SEC inputs for it).
+    const money = kr ? moneyGlance({ symbol: id, story: companyStoryFor(root, id) }) : null;
+    // The next report as 재무 공시 prints it (null for a KRX listing).
+    if (!kr) refreshSharedArtifact(root, EARNINGS_CALENDAR).then(({ changed }) => { if (changed) again(); }).catch(() => {});
+    const schedule = kr ? null : buildEarningsSchedule({ symbol: id, calendar: root?.[EARNINGS_CALENDAR.key] || null, consensus: consensusRowFor(root, id),
+      calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key), reportDay })?.text || null;
+    import('./subject-reading.js').then(({ mountSubjectReading }) => mountSubjectReading({ documentRef: doc, root, hostId: 'ticker-ai-reading', kind: 'stock', input: { company: model, valuation: keys, lens, story, report, money, schedule } })).catch(() => {});
   }
   return model;
 }

@@ -4,6 +4,7 @@
 // when to reload: no copy yet, the copy is older than its TTL, or the server data was regenerated after the copy
 // was loaded. Concurrent callers share one request; a failed load keeps the last good copy and may retry later.
 import { keyedSlot, loadJsonArtifact, loadKeyed, stableFetcher } from './artifact-cache.js';
+import { announceInput } from './input-landed.js';
 
 const stateOf = (root) => (root.__aioSharedArtifacts ||= {});
 const serverGeneration = (root) => root?._serverDataMeta?.generatedAt || null;
@@ -53,6 +54,7 @@ export function refreshSharedArtifact(root, { key, url, schemas, maxAgeMs = 60 *
       const changed = !previous || (payload.generatedAt || null) !== (previous.generatedAt || null);
       root[key] = payload;
       entry.generation = generation;
+      if (changed) announceInput(root, key);
       return { payload, changed };
     }
   });

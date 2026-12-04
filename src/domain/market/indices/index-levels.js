@@ -8,8 +8,9 @@ import { signedText, mean } from '../../shared/number.js';
 import { withTopicParticle } from '../../content/korean-particle.js';
 import { buildCloseSeries } from '../session/close-series.js';
 import { shortDate as md } from '../../content/date-labels.js';
+import { seriesName } from '../../content/display-names.js';
 
-export const LEVEL_FIELDS = Object.freeze([['ndx', '나스닥100'], ['soxx', '반도체(SOXX)'], ['spx', 'S&P 500']]);
+export const LEVEL_FIELDS = Object.freeze(['ndx', 'soxx', 'spx'].map((field) => [field, seriesName(field)]));
 
 const pct = (value, base) => (value / base - 1) * 100;
 
@@ -67,7 +68,7 @@ export function indexLevels(history) {
 
 const signed = (value) => signedText(value, 1, '%');
 
-/** "나스닥100 고점 대비 -10.3% · 50일선 -5.9%" for one level. */
+/** "나스닥 100 고점 대비 -10.3% · 50일선 -5.9%" for one level. */
 export function levelValue(level) {
   return [`${level.label} 고점 대비 ${signed(level.fromHighPct)}`, level.vsMa50Pct != null ? `50일선 ${signed(level.vsMa50Pct)}` : null,
     level.vsMa200Pct != null ? `200일선 ${signed(level.vsMa200Pct)}` : null].filter(Boolean).join(', ');

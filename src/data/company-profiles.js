@@ -1,6 +1,7 @@
 // One owner for the researched company stories (public-data/company-profiles/). The index is small and shared;
 // each story (~15 KB) is fetched only when its stock page opens and kept for the tab's life.
 import { refreshSharedArtifact } from './shared-artifacts.js';
+import { announceInput } from './input-landed.js';
 import { keyedLoadBusy, keyedSlot, loadJsonArtifact, loadKeyed, stableFetcher } from './artifact-cache.js';
 // The story helpers and the renderer load with the first story, not at boot (architecture/boot-budget.json).
 const storyHelpers = () => import('../domain/entity/company-story.js');
@@ -49,7 +50,7 @@ export function requestCompanyStory(root, symbol, onChange) {
         if (!isCompanyStory(payload, id)) throw new Error('shape');
         // The AI context reads the story as text from the store, so its boot module imports none of this.
         // The index row it was read against travels with it; a newer index arriving mid-read is checked on the next call.
-        store.rows[id] = payload; store.entries[id] = { ...entry }; store.context[id] = companyStoryContext(payload); onChange?.();
+        store.rows[id] = payload; store.entries[id] = { ...entry }; store.context[id] = companyStoryContext(payload); announceInput(root, '_aioCompanyStory'); onChange?.();
       }
     });
   }).catch(() => {});

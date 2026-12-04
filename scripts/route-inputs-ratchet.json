@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "route-inputs-ratchet.v1",
+  "note": "Render entry points in src/ui that repaint from a private arrival hook outside src/ui/route-inputs.js. Counts may only fall (scripts/ci-route-inputs-ratchet-check.mjs).",
+  "total": 34,
+  "files": {
+    "src/ui/chat/panel.js": {
+      "event": 2,
+      "chain": 0
+    },
+    "src/ui/components/ai-chain-flow.js": {
+      "event": 0,
+      "chain": 2
+    },
+    "src/ui/components/briefing-day.js": {
+      "event": 0,
+      "chain": 3
+    },
+    "src/ui/components/data-state.js": {
+      "event": 2,
+      "chain": 0
+    },
+    "src/ui/components/data-status-surface.js": {
+      "event": 1,
+      "chain": 0
+    },
+    "src/ui/components/event-briefs.js": {
+      "event": 1,
+      "chain": 1
+    },
+    "src/ui/components/fiscal-read.js": {
+      "event": 0,
+      "chain": 3
+    },
+    "src/ui/components/home-day.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/home-index-strip.js": {
+      "event": 1,
+      "chain": 0
+    },
+    "src/ui/components/index-earnings.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/korea-participation.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/macro-board.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/macro-chapters.js": {
+      "event": 0,
+      "chain": 2
+    },
+    "src/ui/components/market-regime.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/portfolio-read.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/rate-hub.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/components/setup-board-view.js": {
+      "event": 0,
+      "chain": 3
+    },
+    "src/ui/components/ticker-context.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/pages/atlas.js": {
+      "event": 0,
+      "chain": 2
+    },
+    "src/ui/pages/themes/sectors.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/pages/themes.js": {
+      "event": 0,
+      "chain": 1
+    },
+    "src/ui/panels/connections.js": {
+      "event": 1,
+      "chain": 0
+    }
+  }
+}

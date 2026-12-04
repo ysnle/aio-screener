@@ -1,11 +1,11 @@
 // The cause verdicts (domain/market/day/day-cause.js): one row per candidate with its result and reason as a tag, and
 // the board 오늘 shows under the session line — the attributed causes, then the held and excluded ones in one line.
 import { el } from './dom.js';
-import { CAUSE_WORDS } from '../../domain/market/day/day-cause.js';
+import { CAUSE_WORDS, causeReasonWord } from '../../domain/market/day/day-cause.js';
 
 // The result and reason as a tag (`inline`: plain words after the figures, in a line that already says 보류·제외).
 function causeParts(doc, row, { inline = false } = {}) {
-  const words = `${CAUSE_WORDS.result[row.result]} · ${CAUSE_WORDS.reason[row.reason] || ''}`;
+  const words = `${CAUSE_WORDS.result[row.result]} · ${causeReasonWord(row)}`;
   // A headline is its title as written (the outlet's words); a release is named as the release beside its yields.
   const text = row.kind === 'headline' ? el(doc, 'span', row.title, 'source-headline') : el(doc, 'span', row.said.text);
   if (row.kind === 'release') text.prepend(el(doc, 'b', `${CAUSE_WORDS.release} `));

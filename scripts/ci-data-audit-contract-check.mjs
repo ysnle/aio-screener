@@ -202,7 +202,8 @@ const calendars = await import('./lib/official-calendars.mjs');
   const story = buildMarketStory({ history, nowMs: Date.parse('2026-11-03T14:00:00Z') });
   const ndx = story.bars?.find((bar) => bar.id === 'ndx');
   check('v59.70 story window is the table week (5 sessions)', STORY_SESSIONS === MARKET_WINDOWS.week && MARKET_WINDOWS.week === 5 && story.sessions === 5, `${STORY_SESSIONS}/${story.sessions}`);
-  check('v59.70 story moves read session-dated closes, not the value carried on the row date', ndx?.asOf === '2026-10-30' && Math.abs(ndx.pct - (400 / 20300) * 100) < 1e-9, JSON.stringify(ndx));
+  // v60.85: the leg is its own five sessions to its own last close (10/23 → 10/30), the verdict table's 5일 변화, dated 10/30.
+  check('v59.70 story moves read session-dated closes, not the value carried on the row date', ndx?.asOf === '2026-10-30' && Math.abs(ndx.pct - (500 / 20200) * 100) < 1e-9, JSON.stringify(ndx));
   const { interpretationFromArtifacts } = await import('./lib/market-interpretation-inputs.mjs');
   const pd = (file) => JSON.parse(read(`public-data/${file}`));
   // The published history.json is history.v2 once the producer runs; read it the way the producers do.
@@ -284,19 +285,20 @@ const calendars = await import('./lib/official-calendars.mjs');
   const bars = buildMarketStory({ history: storyRows, nowMs: Date.parse(`${days.at(-1)}T22:00:00Z`) })?.bars || [];
   // v59.70 (owner 11/4 "권장안대로"): one semiconductor gauge app-wide — the home card, index levels, charts, day account,
   // cross-asset moves, earnings reactions, the money-flow growth basket and market-day facts read SOXX; the smh history
-  // column stays data only. A domain or UI module that reads the 'smh' field again fails.
+  // column stays data only. A domain or UI module that reads the 'smh' field again fails. listing-close.js is outside the
+  // rule: it maps each listing to its own close column (the SMH page's own fallback close), never a semiconductor gauge.
   const { INDEX_STRIP } = await import('../src/ui/components/home-index-strip.js');
   const { LEVEL_FIELDS } = await import('../src/domain/market/indices/index-levels.js');
   const { CHART_INDEXES } = await import('../src/domain/technical/market-charts.js');
-  check('v59.70 SOXX: the home semiconductor card, index levels and charts are SOXX', INDEX_STRIP.some((row) => row.sym === 'SOXX' && row.close === 'soxx') && !INDEX_STRIP.some((row) => row.sym === 'SMH')
+  check('v59.70 SOXX: the home semiconductor card, index levels and charts are SOXX', INDEX_STRIP.some((row) => row.sym === 'SOXX' && row.close === 'sox' /* v60.85: the card prints the SOX index the sentences name; SOXX draws its spark */) && !INDEX_STRIP.some((row) => row.sym === 'SMH')
     && LEVEL_FIELDS.some(([field]) => field === 'soxx') && CHART_INDEXES.some(([field]) => field === 'soxx') && ![...LEVEL_FIELDS, ...CHART_INDEXES].some(([field]) => field === 'smh'));
   const SMH_FIELD = /['"]smh['"]|\.smh\b|\bsmh\s*:/;
   const jsFiles = (dir) => fs.readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((entry) => entry.isDirectory()
     ? jsFiles(`${dir}/${entry.name}`) : /\.(?:m?js)$/.test(entry.name) ? [`${dir}/${entry.name}`] : []);
-  const smhReads = [...jsFiles('src/domain'), ...jsFiles('src/ui')].filter((rel) => !/^src\/domain\/(?:research|knowledge)\/|history-session\.js$/.test(rel))
+  const smhReads = [...jsFiles('src/domain'), ...jsFiles('src/ui')].filter((rel) => !/^src\/domain\/(?:research|knowledge)\/|history-session\.js$|session\/listing-close\.js$/.test(rel))
     .flatMap((rel) => read(rel).split('\n').map((line, index) => ({ rel, line, index })).filter(({ line }) => !/^\s*(?:\/\/|\*)/.test(line) && SMH_FIELD.test(line)).map(({ rel, index }) => `${rel}:${index + 1}`));
   check('v59.70 SOXX: no screen reads the smh history column', smhReads.length === 0, smhReads.join(', '));
-  check('v59.70 SOXX: the 무슨 일이 있었나 semiconductor bar is SOXX', bars.some((bar) => bar.id === 'soxx' && bar.label === '반도체 SOXX') && !bars.some((bar) => bar.id === 'smh'), JSON.stringify(bars.map((bar) => bar.id)));
+  check('v59.70 SOXX: the 무슨 일이 있었나 semiconductor bar is SOXX (v60.85: named by its fund symbol, display-names.js seriesName)', bars.some((bar) => bar.id === 'soxx' && bar.label === 'SOXX(ETF)') && !bars.some((bar) => bar.id === 'smh'), JSON.stringify(bars.map((bar) => bar.id)));
 }
 
 // v59.70 (screen review 11/4 + X bookmarks #3): one 20-session HY change and one credit rule on every screen. 시장 상태 said
@@ -323,7 +325,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   const axisHy20 = hyDelta20Bp(mh)?.value;
   const chapter = buildMacroChapters({ macroHistory: mh, history: hist }).find?.((item) => item?.id === 'credit') || buildMacroChapters({ macroHistory: mh, history: hist }).chapters?.find((item) => item.id === 'credit');
   const pair = crossReadings({ history: hist, macroHistory: mh }).find((item) => item.id === 'rates-credit');
-  const quoted = (text) => Number((text || '').match(/하이일드 스프레드 ([+-]?\d+)bp/)?.[1]);
+  const quoted = (text) => Number((text || '').match(/하이일드 스프레드 (?:20거래일\([^)]*\) )?([+-]?\d+)bp/)?.[1]);
   check('v59.70 HY 20-session change: 매크로 and 연결해서 보면 quote the credit axis\'s number', Number.isFinite(axisHy20) && Math.round(axisHy20) === 45
     && new RegExp(`\\(\\+${Math.round(axisHy20)}bp\\)`).test(chapter?.now || '') && quoted(pair?.text) === Math.round(axisHy20), JSON.stringify({ axisHy20, now: chapter?.now, pair: pair?.text?.slice(0, 60) }));
   check('v59.70 매크로 credit chapter: +45bp at 345bp is the credit axis\'s 중립, not 위기', chapter?.state === 'neutral' && !/크게 벌어졌습니다/.test(chapter?.mean || '') && !/3\.5%/.test(chapter?.flip || '') && /4\.5%/.test(chapter?.flip || ''), JSON.stringify({ state: chapter?.state, mean: chapter?.mean?.slice(0, 40), flip: chapter?.flip }));

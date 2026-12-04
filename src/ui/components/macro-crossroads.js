@@ -7,7 +7,7 @@ import { CHOICES, EVENT_NAMES, fomcDecisionDate, macroTransitions } from '../../
 import { SCENARIO_ORDER_LABEL, orderedScenarios, scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
-import { foldSummary, markFold } from './indicator-face.js';
+import { foldSummary, kindFold, markFold, rawTable } from './indicator-face.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { themesForBranch } from '../../domain/scenarios/exposures.js';
 import { krThemeLabel } from '../../domain/themes/kr-themes.js';
@@ -114,8 +114,11 @@ function themeLinkRow(doc, root, item, { max = 4 } = {}) {
 // beside the list (below it on a narrow screen), the first one to start. No fold: the list is the comparison and the card is
 // the reading; each card's sample is its frame's raw-table fold. Three full cards stacked ran to 6,700px on a phone.
 // The order and the heading that names it are the domain's (scenario-lead.js orderedScenarios).
+// The top three in the order (and a branch another screen asked for) are the list; the rest are one raw table under it.
+const SHOWN = 3;
 function scenarioMap(doc, root, model, picked = null) {
-  const { lead, items } = orderedScenarios(model);
+  const { lead, items: ordered } = orderedScenarios(model);
+  const items = ordered.filter((item, index) => index < SHOWN || item.id === picked);
   const leadIds = new Set(lead.ids);
   const card = (item) => {
     const node = scenarioCard(doc, root, item, branchDecisionFrame(item, { cash: model.cash }));
@@ -124,8 +127,8 @@ function scenarioMap(doc, root, model, picked = null) {
     return node;
   };
   // Only a reader's choice is kept across re-renders: the default follows the order, which changes as data arrives.
-  return pickList(doc, {
-    items, picked, label: `시나리오 ${items.length}개`, key: 'branch',
+  const map = pickList(doc, {
+    items, picked, label: `시나리오 상위 ${items.length}개`, key: 'branch',
     classes: { wrap: 'xr-map', list: 'xr-picks', pick: 'xr-pick', detail: 'xr-pick-detail' },
     row: (item, button) => {
       if (leadIds.has(item.id)) button.dataset.lead = 'true';
@@ -136,6 +139,8 @@ function scenarioMap(doc, root, model, picked = null) {
     },
     detail: card
   });
+  const rest = ordered.filter((item) => !items.includes(item));
+  return [map, ...(rest.length ? [kindFold(doc, 'raw-table', `나머지 시나리오 ${rest.length}개`, rawTable(doc, rest.map((item) => [item.title, [`조건 ${item.met}/${item.total}`, item.gate && item.gate.met !== true ? '핵심 조건 미충족' : '', item.status || item.fit].filter(Boolean).join(' · ')]), '나머지 시나리오'))] : [])];
 }
 
 function showScenarioView(doc, root) {
@@ -163,6 +168,10 @@ export function openCrossroadsBranch(doc, root, branchId) {
     return true;
   };
   showScenarioView(doc, root);
+  if (reveal()) return;
+  // A branch outside the top three joins the list once asked for (renderMacroCrossroads reads the wish).
+  root.__aioScenarioWish = branchId;
+  doc?.getElementById?.('regime-depth-fold')?.__aioPaintDepth?.();
   if (reveal()) return;
   // The scenario map may still be mounting after the route change: try a few times, then give up quietly.
   const retry = (delays) => { if (!delays.length) return; setTimeout(() => { if (!reveal()) retry(delays.slice(1)); }, delays[0]); };
@@ -268,25 +277,28 @@ function changeLog(doc, state, open = false, checkedAt = null) {
 }
 
 /** Render the scenario map in the host which 시장 상태 mounts; `leadAside()` may add one line under the lead. */
-export function renderMacroCrossroads({ documentRef: doc, root, regime = null, host: target, leadAside = null } = {}) {
+export function renderMacroCrossroads({ documentRef: doc, root, regime = null, host: target, leadHost = null, leadAside = null } = {}) {
   if (!target) return null;
   const model = crossroadsForRoot(root, { regime });
   root.__aioMacroCrossroads = model;
   if (!target.dataset.aioScenarioLoad) {
     target.dataset.aioScenarioLoad = 'on';
-    const again = () => renderMacroCrossroads({ documentRef: doc, root, regime, host: target, leadAside });
+    const again = () => renderMacroCrossroads({ documentRef: doc, root, regime, host: target, leadHost, leadAside });
     refreshScenarioArtifacts(root, again);
     requestFundingChain(root, again); // the AI-capex branch's funding-chain line
   }
-  const picked = target.querySelector('.xr-map')?.dataset.picked || null;
+  const picked = target.querySelector('.xr-map')?.dataset.picked || root.__aioScenarioWish || null;
   const focused = target.contains?.(doc.activeElement) ? doc.activeElement?.closest?.('[data-branch]')?.dataset.branch : null;
   const changesOpen = !!target.querySelector('details.xr-changes')?.open;
   const aside = leadAside?.() || null;
-  if (!model.available) { target.replaceChildren(el(doc, 'p', model.headline, 'xr-lead'), ...(aside ? [aside] : [])); return model; }
+  // The lead and the deciding release head the view (in `leadHost` when the caller puts the guide between them and the list).
+  const lead = [el(doc, 'p', model.face || model.headline, 'xr-lead'), ...(aside ? [aside] : [])];
+  if (leadHost) leadHost.replaceChildren(...lead);
+  if (!model.available) { target.replaceChildren(...(leadHost ? [] : lead)); return model; }
   // v57.79 (UI review): the heading says what the list is, not how to use it; v60.50: in the words of the order's owner.
   const mapHead = el(doc, 'h3', `시나리오 ${model.items.length}개 — ${SCENARIO_ORDER_LABEL}`, 'xr-h3');
-  const basis = el(doc, 'p', '과거 빈도는 비슷한 시장 움직임으로 고른 비교입니다.', 'xr-reading');
-  target.replaceChildren(el(doc, 'p', model.headline, 'xr-lead'), ...(aside ? [aside] : []), mapHead, basis, scenarioMap(doc, root, model, picked), ...[changeLog(doc, root?.[SCENARIO_STATE.key], changesOpen, root?._aioArtifactFreshness?.('scenario-state.json')?.checkedAt)].filter(Boolean));
+  mapHead.title = '과거 빈도는 비슷한 시장 움직임으로 고른 비교입니다.';
+  target.replaceChildren(...(leadHost ? [] : lead), mapHead, ...scenarioMap(doc, root, model, picked), ...[changeLog(doc, root?.[SCENARIO_STATE.key], changesOpen, root?._aioArtifactFreshness?.('scenario-state.json')?.checkedAt)].filter(Boolean));
   target.dataset.aioCrossroads = 'native';
   if (focused) target.querySelector(`.xr-pick[data-branch="${focused}"]`)?.focus?.({ preventScroll: true }); // a repaint keeps keyboard focus
   return model;

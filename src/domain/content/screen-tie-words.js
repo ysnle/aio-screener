@@ -14,26 +14,36 @@ const BY_SIDE = Object.freeze({ 'leaders-down': 'down', 'leaders-more-down': 'do
 const BY_FALL_REACH = Object.freeze({ 'leaders-down': 'leadDown', 'leaders-more-down': 'leadDown', 'broad-down': 'broadDown',
   'leaders-up': 'up', 'leaders-more-up': 'up', 'broad-up': 'up' });
 
+// 시장 폭 keys on the session's side and its participation state (screen-tie.js breadthState), not on the leaders' reach:
+// "주도주가 더 오른 날 … 넓습니다" ran on 12/1 with 38% of members up.
 export const SCREEN_TIE_SHAPES = Object.freeze({
-  breadth: BY_REACH, sentiment: BY_FALL_REACH, macro: BY_SIDE, fxbond: BY_SIDE, themes: BY_REACH, korea: BY_SIDE, charts: BY_SIDE
+  breadth: BY_SIDE, sentiment: BY_FALL_REACH, macro: BY_SIDE, fxbond: BY_SIDE, themes: BY_REACH, korea: BY_SIDE, charts: BY_SIDE
 });
+
+// The class a screen's sentence takes on a quiet stock session (no shape). Only 금리와 환율: its head is the 10-year's own
+// read, which a quiet stock session does not remove (12/2: Nasdaq-100 -0.6% left the 금리 view with no rates sentence).
+export const SCREEN_TIE_QUIET = Object.freeze({ fxbond: 'flat' });
+// Classes a screen's reader sets itself (screen-tie.js `lead`), beside the shape classes: fxbond 'day' — the 10-year's
+// unusual session leads (DESIGN §4).
+export const SCREEN_TIE_LEADS = Object.freeze({ fxbond: Object.freeze(['day']) });
 
 /** screen → `${shapeClass}:${state}` → the sentence. */
 export const SCREEN_TIE_WORDS = Object.freeze({
-  // State: the 시장 폭 axis (favorable · neutral · burden). {b}: the share of S&P 500 members above their 50-day line.
+  // State: the 시장 폭 axis (favorable · neutral · burden), `narrow-` when fewer than half of the members moved with the
+  // session (session-shape.js). {b}: the share above the 50-day line; {a}: the share of members that rose that session.
   breadth: Object.freeze({
-    'leadDown:favorable': '주도주가 더 크게 내렸지만 종목 {b}가 50일선 위라, 하락이 시장 전체로 번지지 않았습니다.',
-    'leadDown:neutral': '주도주가 더 크게 내렸고 50일선 위 종목은 {b}로 절반 안팎이라, 하락이 넓게 번지진 않았지만 받치는 힘도 약합니다.',
-    'leadDown:burden': '주도주가 더 내린 데다 50일선 위 종목도 {b}에 그쳐, 지수를 받칠 종목이 적습니다.',
-    'broadDown:favorable': '시장 전체가 함께 내렸어도 종목 {b}는 아직 50일선 위에 남아 있습니다.',
-    'broadDown:neutral': '종목 대부분이 함께 내린 날이고, 50일선 위 종목은 {b}로 절반 안팎입니다.',
-    'broadDown:burden': '하락이 종목 전반에 걸쳤고 50일선 위 종목이 {b}로 적어, 약세가 넓게 퍼졌습니다.',
-    'leadUp:favorable': '주도주가 더 오른 날이고 종목 {b}도 50일선 위라, 상승을 받치는 종목이 넓습니다.',
-    'leadUp:neutral': '상승은 주도주 쪽이 컸고, 50일선 위 종목은 {b}로 아직 반쯤입니다.',
-    'leadUp:burden': '주도주가 더 오른 날이지만 50일선 위 종목은 {b}로 적어, 상승이 소수에 쏠렸습니다.',
-    'broadUp:favorable': '종목 전반이 함께 올랐고 {b}가 50일선 위라, 상승의 폭이 넓은 편입니다.',
-    'broadUp:neutral': '고르게 오른 날이지만 50일선 위 종목은 {b}로, 추세 회복은 아직 절반쯤입니다.',
-    'broadUp:burden': '종목 전반이 올랐어도 50일선 위는 {b}에 머물러, 하루 반등이 추세 회복까지 가진 않았습니다.'
+    'down:favorable': '오른 종목이 {a}에 그친 하락이었지만, 종목 {b}는 아직 50일선 위에 남아 있습니다.',
+    'down:neutral': '종목 절반 이상이 함께 내렸고(오른 종목 {a}), 50일선 위 종목은 {b}로 절반 안팎입니다.',
+    'down:burden': '하락이 종목 전반에 걸쳤고(오른 종목 {a}) 50일선 위 종목도 {b}로 적어, 약세가 넓게 퍼졌습니다.',
+    'down:narrow-favorable': '오른 종목이 {a}로 하락은 일부에 몰렸고, 종목 {b}가 50일선 위에 있습니다.',
+    'down:narrow-neutral': '하락은 일부 종목에 몰렸고(오른 종목 {a}), 50일선 위 종목은 {b}로 절반 안팎입니다.',
+    'down:narrow-burden': '오른 종목이 {a}였지만 50일선 위 종목은 {b}에 그쳐, 지수를 받칠 종목이 적습니다.',
+    'up:favorable': '종목 {a}가 오른 날이고 {b}가 50일선 위라, 상승을 받치는 종목이 넓습니다.',
+    'up:neutral': '종목 {a}가 함께 올랐지만 50일선 위 종목은 {b}로, 추세 회복은 아직 절반쯤입니다.',
+    'up:burden': '종목 {a}가 올랐어도 50일선 위는 {b}에 머물러, 하루 반등이 추세 회복까지 가진 않았습니다.',
+    'up:narrow-favorable': '50일선 위 종목은 {b}로 많지만 그날 오른 종목은 {a}라, 상승이 일부에 몰렸습니다.',
+    'up:narrow-neutral': '오른 종목이 {a}로 상승은 일부에 몰렸고, 50일선 위 종목은 {b}로 반쯤입니다.',
+    'up:narrow-burden': '오른 종목이 {a}이고 50일선 위 종목도 {b}로 적어, 상승이 소수에 쏠렸습니다.'
   }),
   // State: the 심리 reference row (fear · even · greed). {n}: components read; {f} on the fear side; {g} on the greed side.
   sentiment: Object.freeze({
@@ -56,8 +66,18 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:flat': '주가는 올랐고 금리 경로는 한 달 새 {d}로 거의 움직이지 않아, 상승이 정책 기대 변화 없이 나왔습니다.',
     'up:up': '주가는 올랐지만 금리 경로가 한 달 새 {d} 올라, 상승이 금리 부담을 안고 갑니다.'
   }),
-  // State: the 금리 axis (favorable · neutral · growthScare · burden). {r}: the 10-year's 20-session change.
+  // State: the 금리 axis (favorable · neutral · growthScare · burden). {r}: the 10-year's 20-session change. `day:` the
+  // 10-year's unusual session leads ({d} its change, {x} its multiple of a usual day), the 20-session read second; `flat:`
+  // a quiet stock session.
   fxbond: Object.freeze({
+    'day:favorable': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일 {r}로 부담은 덜었습니다.',
+    'day:neutral': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일 {r}로 중립입니다.',
+    'day:growthScare': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였고, 20거래일 {r} 하락에도 주가는 약합니다.',
+    'day:burden': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일 {r}로 부담 구간입니다.',
+    'flat:favorable': '{l.date} 10년 금리 {l}, 20거래일 {r}로 내려와 할인율 부담이 줄었습니다.',
+    'flat:neutral': '{l.date} 10년 금리 {l}, 20거래일 {r}로 중립이라 주가에 보태거나 덜지 않습니다.',
+    'flat:growthScare': '{l.date} 10년 금리 {l}, 20거래일 {r} 내렸는데 주가가 약해 성장 걱정 쪽입니다.',
+    'flat:burden': '{l.date} 10년 금리 {l}, 20거래일 {r}로 부담 구간이라 주가 할인율을 누릅니다.',
     'down:favorable': '주가가 내린 날, 10년 금리는 20거래일 {r}로 내려와 할인율 쪽 부담은 덜었습니다.',
     'down:neutral': '주가는 내렸지만 10년 금리는 20거래일 {r}로 중립이라, 금리 쪽에서 더해진 부담은 없습니다.',
     'down:growthScare': '10년 금리가 20거래일 {r} 내렸는데도 주가가 빠져, 성장 걱정이 금리 안도를 앞섭니다.',
@@ -85,16 +105,16 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:lead': '나스닥 100이 오른 뒤 한국 테마 {t} 중 {n}가 코스피보다 앞선 주도 단계입니다.',
     'up:none': '나스닥 100이 오른 뒤에도 한국 테마 {t} 중 주도 단계는 없어, 한국 쪽 주도 흐름은 아직 비어 있습니다.'
   }),
-  // State: the 나스닥100 card's trend (above both lines · near the 50-day · pullback above the 200-day · under the 200-day).
+  // State: the 나스닥 100 card's trend (above both lines · near the 50-day · pullback above the 200-day · under the 200-day).
   // {s50}, {s200}: the close against each line.
   charts: Object.freeze({
-    'down:above': '내린 날에도 나스닥100은 50일선 대비 {s50}로 위에 있어, 상승 추세가 꺾이진 않았습니다.',
-    'down:near': '내린 날 나스닥100은 50일선 대비 {s50}로 선 바로 곁이라, 추세가 갈리는 지점에 있습니다.',
-    'down:pullback': '하락으로 나스닥100은 50일선 아래({s50})지만 200일선 대비 {s200}로, 긴 추세 안의 조정에 머뭅니다.',
-    'down:under': '나스닥100은 200일선 대비 {s200}로 긴 추세선 아래라, 이날 하락이 약한 차트에 더해졌습니다.',
-    'up:above': '오른 날 나스닥100은 50일선 대비 {s50}로 두 추세선 위에 있어, 상승 추세를 이어 갑니다.',
-    'up:near': '올랐어도 나스닥100은 50일선 대비 {s50}로 아직 선 근처라, 추세 회복은 확인 전입니다.',
-    'up:pullback': '오른 날 나스닥100은 50일선 대비 {s50}로 아래지만, 200일선 대비 {s200}로 긴 추세는 살아 있습니다.',
-    'up:under': '나스닥100이 올랐어도 200일선 대비 {s200}로 아래라, 이번 상승은 긴 하락 추세 속 반등입니다.'
+    'down:above': '내린 날에도 나스닥 100은 50일선 대비 {s50}로 위에 있어, 상승 추세가 꺾이진 않았습니다.',
+    'down:near': '내린 날 나스닥 100은 50일선 대비 {s50}로 선 바로 곁이라, 추세가 갈리는 지점에 있습니다.',
+    'down:pullback': '하락으로 나스닥 100은 50일선 아래({s50})지만 200일선 대비 {s200}로, 긴 추세 안의 조정에 머뭅니다.',
+    'down:under': '나스닥 100은 200일선 대비 {s200}로 긴 추세선 아래라, 이날 하락이 약한 차트에 더해졌습니다.',
+    'up:above': '오른 날 나스닥 100은 50일선 대비 {s50}로 두 추세선 위에 있어, 상승 추세를 이어 갑니다.',
+    'up:near': '올랐어도 나스닥 100은 50일선 대비 {s50}로 아직 선 근처라, 추세 회복은 확인 전입니다.',
+    'up:pullback': '오른 날 나스닥 100은 50일선 대비 {s50}로 아래지만, 200일선 대비 {s200}로 긴 추세는 살아 있습니다.',
+    'up:under': '나스닥 100이 올랐어도 200일선 대비 {s200}로 아래라, 이번 상승은 긴 하락 추세 속 반등입니다.'
   })
 });

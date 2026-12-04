@@ -13,7 +13,7 @@
 //   4. version.json
 //   (5–6 retired v60.75: agent guides carry no version line)
 //   7. 런타임/배포 메타데이터 — public-config.json, architecture/*.json appRevision·workerRevision,
-//      worker/wrangler.proxy.toml AIO_APP_REVISION, public-data/operations-status.json
+//      worker/wrangler.proxy.toml AIO_APP_REVISION (public-data/ is the producers'; a bump writes nothing there)
 //   8. CHANGELOG.md — 새 버전 섹션 헤더 삽입
 //   9. _context/CURRENT-STATE.md + CONTEXT-CATALOG.json 재생성
 //
@@ -32,7 +32,6 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { alignGeneratedVersion, GENERATED_VERSION_FILES } from './lib/align-generated-version.mjs';
 import { parseCliArgs, CliArgsError } from './lib/cli-args.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -83,9 +82,9 @@ function canonicalizeVersion(raw) {
 }
 
 // An unknown argument fails before any file is touched, and --help only prints (scripts/lib/cli-args.mjs).
-const USAGE = '사용법: node scripts/bump-version.mjs <버전> [--resume-from <이전 버전>] [--align-generated]  (예: v51.65)';
+const USAGE = '사용법: node scripts/bump-version.mjs <버전> [--resume-from <이전 버전>]  (예: v51.65)';
 let cli;
-try { cli = parseCliArgs(process.argv.slice(2), { usage: USAGE, flags: ['--align-generated'], options: ['--resume-from'], positional: { max: 1 } }); }
+try { cli = parseCliArgs(process.argv.slice(2), { usage: USAGE, options: ['--resume-from'], positional: { max: 1 } }); }
 catch (error) { if (error instanceof CliArgsError) { console.error(error.message); process.exit(2); } throw error; }
 if (cli.help) { console.log(USAGE); process.exit(0); }
 const newVerInput = cli.positional[0];
@@ -131,20 +130,6 @@ try {
 } catch (e) {
   console.error('version.json 파싱 실패:', e.message);
   process.exit(1);
-}
-
-// Align only incoming producer metadata to this already-versioned local app.
-if (cli.flags.has('--align-generated')) {
-  try {
-    if (resumeFrom || prevVer !== newVer) throw new Error('--align-generated requires the existing current version, without --resume-from');
-    const documents = Object.fromEntries(GENERATED_VERSION_FILES.map((path) => [path, JSON.parse(read(path))]));
-    const aligned = alignGeneratedVersion(documents, { version: newVer, snapshotRevision: JSON.parse(read('public-data/market-snapshot.json')).revision });
-    const originals = Object.fromEntries(GENERATED_VERSION_FILES.map((path) => [path, read(path)]));
-    try { for (const path of GENERATED_VERSION_FILES) write(path, JSON.stringify(aligned[path], null, 2) + '\n'); }
-    catch (error) { for (const path of GENERATED_VERSION_FILES) { try { write(path, originals[path]); } catch (_) {} } throw error; }
-    console.log(`Generated version metadata aligned to ${newVer}; producer times and data identity preserved.`);
-    process.exit(0);
-  } catch (error) { console.error(error.message); process.exit(1); }
 }
 
 const parsedPrevVersion = parseVersion(prevVer);
@@ -193,8 +178,6 @@ try {
   // The deployed Worker reports AIO_APP_REVISION on /health. It sat at v54.37 while the
   // app moved on, so a live probe could not be trusted to identify the revision it served.
   requirePreflight('worker/wrangler.proxy.toml', new RegExp(`AIO_APP_REVISION\\s*=\\s*\"${escRe(prevVer)}\"`), 'proxy worker revision');
-  requirePreflight('public-data/operations-status.json', new RegExp(`(\"appRevision\"\\s*:\\s*\")${escRe(prevVer)}(\")`), 'operations appRevision');
-  requirePreflight('public-data/operations-status.json', new RegExp(`(\"browser\"[\\s\\S]*?\"revision\"\\s*:\\s*\")${escRe(prevVer)}(\")`), 'operations browser revision');
 } catch (error) {
   console.error(`버전 범프 사전 검증 실패: ${error.message}`);
   process.exit(1);
@@ -357,19 +340,6 @@ try {
       routeSoakCriterion.evidence = `Previous route-soak evidence predates ${newVer}; run ci-route-soak-check.mjs once at the release boundary.`;
     }
     write('architecture/public-readiness.json', `${JSON.stringify(publicReadiness, null, 2)}\n`);
-
-    let operations = read('public-data/operations-status.json');
-    operations = replaceOnce(operations,
-      new RegExp(`("appRevision"\\s*:\\s*")${escRe(prevVer)}(")`),
-      `$1${newVer}$2`,
-      'operations status appRevision'
-    );
-    operations = replaceOnce(operations,
-      new RegExp(`("browser"[\\s\\S]*?"revision"\\s*:\\s*")${escRe(prevVer)}(")`),
-      `$1${newVer}$2`,
-      'operations status browser revision'
-    );
-    write('public-data/operations-status.json', operations);
 
   } catch (e) {
     errors.push(`active metadata: ${e.message}`);

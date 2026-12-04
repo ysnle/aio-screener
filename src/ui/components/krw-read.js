@@ -8,12 +8,25 @@ import { markFold } from './indicator-face.js';
 import { signedText } from '../../domain/shared/number.js';
 
 const signed = (value) => signedText(value, 1, '%');
+// 환율 view headline (DESIGN §4, each tab its own sentence): which share drove the won, in words — the figures are the bars.
+const DRIVER_LINE = Object.freeze({
+  quiet: '원화는 최근 한 달 평소 범위 안에서 움직여, 환율이 한국 주식의 부담도 힘도 되지 않았습니다.',
+  dollar: '원화의 움직임은 대부분 달러 전체의 흐름이었고, 원화만의 이유는 약합니다.',
+  'korea+': '원화가 달러 흐름보다 더 약했습니다 — 외국인 매도나 수출 둔화 같은 원화 고유 요인을 볼 구간입니다.',
+  'korea-': '원화가 달러 흐름보다 더 강했습니다 — 원화를 받친 고유 요인이 있었을 수 있습니다.',
+  'offset-': '달러가 강했는데도 원화는 달러 흐름만큼 약해지지 않았습니다 — 원화 고유 요인이 달러 강세를 상쇄했을 수 있습니다.',
+  'offset+': '달러가 약했는데도 원화는 달러 흐름만큼 강해지지 않았습니다 — 원화 고유 약세 요인이 달러 약세를 상쇄했을 수 있습니다.',
+  both: '달러 흐름과 원화 고유 요인이 같은 방향으로 겹쳤습니다.'
+});
+const driverKey = (model) => (['korea', 'offset'].includes(model.driver) ? `${model.driver}${model.koreaPart > 0 ? '+' : '-'}` : model.driver);
 
 export function renderKrwRead({ documentRef: doc, root }) {
   const grid = doc?.getElementById('rates-fx-grid');
   if (!grid) return null;
   let block = doc.getElementById('rates-krw-read');
   const model = buildKrwDecomposition(root?._aioHistory || []);
+  const headline = doc.getElementById('rates-fx-headline');
+  if (headline) { headline.textContent = model.available ? DRIVER_LINE[driverKey(model)] || '' : ''; headline.hidden = !headline.textContent; }
   if (!model.available) { block?.remove(); return null; }
   if (!block) {
     block = el(doc, 'article', null, 'fx-krw');

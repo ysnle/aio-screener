@@ -88,7 +88,9 @@ export function buildCrossAssetRelations(history = [], options = {}) {
   // Long bonds usually cushion a stock fall; falling together means the cushion failed. Cash dash or real-rate move is
   // cashOrRealRate's verdict.
   const stocksDown = known(spx) && spx <= -C.stock20dPct;
-  const riskOff = stocksDown || (known(vix) && vix >= C.vixRise20dPct);
+  // Risk-off needs its own sign: a stock fall while the VIX fell over the same window is not one (12/2: S&P 500 20d
+  // -2.2% with VIX -11.8% was named "위험 회피 속 금 하락").
+  const riskOff = (stocksDown && !(known(vix) && vix < 0)) || (known(vix) && vix >= C.vixRise20dPct);
   if (stocksDown && known(tlt) && tlt <= -C.bond20dPct) add('stocks-bonds-down', ['spx', 'tlt']);
   // Risk-off usually lifts the havens; a falling haven is the break.
   if (riskOff && known(gold) && gold <= -C.gold20dPct) add('risk-off-gold-down', ['spx', 'vix', 'gold']);

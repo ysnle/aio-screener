@@ -126,7 +126,7 @@ const POLICIES = {
   'official-references.json': { kind: 'official-web-reference', timestamp: ['checkedAt'], maxAgeHours: 48 }, // page-verified KR references (NAAIM retired) (refresh-data, 12h heartbeat)
   'bigtech-cashflow.json': { kind: 'filing-reference', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // SEC companyfacts quarterly cash flow, 9 big-tech issuers (refresh-screener, 6-hourly)
   'treasury-auctions.json': { kind: 'filing-reference', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // TreasuryDirect note/bond auction results (refresh-screener, 6-hourly)
-  'kr-investor-flows.json': { kind: 'official-market-flow', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // 투자자별 순매수; v59.70 Naver Finance (refresh-screener, 6-hourly, no key)
+  'kr-investor-flows.json': { kind: 'official-market-flow', timestamp: ['generatedAt'], maxAgeHours: 24 * 4 }, // 투자자별 순매수; v59.70 Naver Finance, no key (2026-12-03: refresh-data, read once a KRX session is final)
   'tw-monthly-revenue.json': { kind: 'official-filing-monthly', timestamp: ['generatedAt'], maxAgeHours: 24 * 62 }, // TWSE 대만 AI 공급망 월매출 (refresh-screener; rewritten only when the month's numbers change)
   'market-snapshot.json': { kind: 'live-core', timestamp: ['generatedAt', 'lastSuccessfulAt', 'attemptedAt'], maxAgeHours: 24 },
   'market-snapshot-status.json': { kind: 'operational-status', timestamp: ['updatedAt', 'lastSuccessfulAt', 'attemptedAt'], maxAgeHours: 24 },

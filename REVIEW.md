@@ -18,7 +18,7 @@
 - `.github/workflows/**` — 배포·데이터 갱신·권한
 - `worker/**`, `cloudflare-worker-proxy.js` — AI 예산 원장·비밀
 - `sw.js`, `_headers` — 캐시·배포 경계
-- `scripts/bump-version.mjs`, `scripts/record-fix.mjs`, `scripts/resolve-generated-conflicts.mjs` — 원장·버전 기록
+- `scripts/bump-version.mjs`, `scripts/record-fix.mjs` — 원장·버전 기록
 - `.claude/settings*.json`, `scripts/agent-hook.mjs` — 에이전트 권한
 - `AGENTS.md`의 Product decisions
 

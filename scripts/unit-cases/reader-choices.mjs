@@ -8,25 +8,13 @@ export default async function run({ root, load, fail }) {
   const check = (ok, message, detail = '') => { if (!ok) fail(`${message}${detail ? ` — ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`); };
   const source = (file) => readFileSync(path.join(root, file), 'utf8');
 
-  // ── news: one filter for every list ──
-  const { keepFeedFiltered } = await load('src/ui/pages/news.js');
-  check(typeof keepFeedFiltered === 'function', 'v60.70 news.js exports the one filter every list passes (keepFeedFiltered)');
-  if (typeof keepFeedFiltered === 'function') {
-    const later = [
-      { title: 'Fed holds rates', link: 'https://a.example/1', country: 'us', topic: 'macro' },
-      { title: '코스피 반등', link: 'https://a.example/2', country: 'kr', topic: 'macro' },
-      { title: 'Nikkei slips', link: 'https://a.example/3', country: 'jp', topic: 'macro' }
-    ];
-    const read = (item) => ({ title: item.title, issuers: [], fact: null });
-    check(keepFeedFiltered(later, { region: 'all' }, { read }).length === 3, 'v60.70 with no choice every after-08:00 article stays');
-    const kr = keepFeedFiltered(later, { region: 'kr' }, { read });
-    check(kr.length === 1 && kr[0].link === 'https://a.example/2', 'v60.70 a 한국 filter keeps only the Korean after-08:00 article', kr.map((row) => row.title));
-    check(keepFeedFiltered(later, { query: 'fed' }, { read }).map((row) => row.link).join() === 'https://a.example/1', 'v60.70 a search word narrows the after-08:00 list too');
-  }
+  // ── news: the filter panel belongs to 전체 뉴스 ──
   const news = source('src/ui/pages/news.js');
-  check(/const later = keepFeedFiltered\(laterNews\(/.test(news), 'v60.70 the after-08:00 articles pass the panel filter once, where they are read');
-  check(!/filtered \? \[\] : later/.test(news) && /rollingNewsPool\([^\n]*, later\)/.test(news), 'v60.70 the important pool reads the same filtered after-08:00 list');
-  check(/renderIntradayNews\(documentRef, root, later, importantKeys, nowMs, \{ filtered \}\)/.test(news), 'v60.70 the breaking list draws the filtered list and is told the filter is on');
+  // v60.85 (14-1 follow-up): the filter panel belongs to 전체 뉴스; 주요 and 속보 read the whole after-08:00 window, so a
+  // filter choice never hides an important or breaking story.
+  check(/const later = laterNews\(root, items, nowMs\);/.test(news), 'v60.85 the after-08:00 articles are read once, unfiltered');
+  check(!/filtered \? \[\] : later/.test(news) && /rollingNewsPool\([^\n]*, later\)/.test(news), 'v60.70 the important pool reads the same after-08:00 list');
+  check(/renderIntradayNews\(documentRef, root, later, importantKeys, nowMs, \{ filtered: false/.test(news), 'v60.85 the breaking list draws the whole after-08:00 list and never says a filter is on');
   check(/이후 \$\{picked\.length\}건\$\{filtered \? ', 필터 적용' : ''\}/.test(news), 'v60.70 the breaking heading counts what it shows and says the filter is on');
 
   // ── chart compare: refuse beyond the cap ──

@@ -8,8 +8,12 @@
 //   4. the issuer's next report inside the next ten US sessions (earnings-calendar.json) — 일정.
 // No join, no line.
 import { newsStoryLinks } from '../briefing/news-story-link.js';
-import { koreanReleaseText, latestBriefFor, provisionalWaiting } from '../briefing/event-briefs.js';
-import { LEADER_EARNINGS_SESSIONS, nextEarnings, whenText } from '../briefing/leader-earnings.js';
+import { koreanReleaseText, latestBriefFor, provisionalWaiting, reportReaction } from '../briefing/event-briefs.js';
+import { reactionSaid } from '../briefing/earnings-summary.js';
+import { stockReportMeaning } from '../entity/stock-report-tie.js';
+import { kstMinute } from '../content/kst-stamp.js';
+import { LEADER_EARNINGS_SESSIONS } from '../briefing/leader-earnings.js';
+import { nextEarningsFor, whenText } from '../fundamental/earnings-schedule.js';
 import { shortDate } from '../content/date-labels.js';
 
 export const ARTICLE_FACT_KINDS = Object.freeze({ report: '보도', figure: '수치', schedule: '일정' });
@@ -22,7 +26,15 @@ const publishedMs = (item) => Date.parse(item?.pubDate || item?.publishedAt || i
  * `(item, { issuers, earningsText }) => { kind, text, source } | null` over one set of published artifacts.
  * `issuers` are the card's resolved symbols; `earningsText` is the calendar line the page already matched to the title.
  */
-export function articleFactReader({ day = null, briefs = null, calendar = null, nowMs = Date.now() } = {}) {
+function reportFact(brief, afterHours) {
+  const reaction = reactionSaid(brief, afterHours).text;
+  const r = reportReaction(brief.reaction || null, afterHours, brief.symbol, { reportDay: String(brief.eventDate || '').slice(0, 10) });
+  const at = reaction && r?.basis === 'latest-trade' ? kstMinute(r.extendedAt) : '';
+  const meaning = String(stockReportMeaning(brief, { afterHours, withReaction: false })?.text || '').replace(/\.$/, '');
+  return [reaction ? `${reaction}${at ? `, ${at} 체결` : ''}` : '', meaning].filter(Boolean).join(' · ');
+}
+
+export function articleFactReader({ day = null, briefs = null, calendar = null, afterHours = null, nowMs = Date.now() } = {}) {
   const movesOf = newsStoryLinks(day);
   return (item, { issuers = [], earningsText = '' } = {}) => {
     if (!item) return null;
@@ -34,6 +46,10 @@ export function articleFactReader({ day = null, briefs = null, calendar = null, 
         const brief = latestBriefFor(briefs, symbol, { nowMs: Math.min(nowMs, at + BRIEF_REACH_MS - HOUR), days: (2 * BRIEF_REACH_MS) / (24 * HOUR) });
         const published = Date.parse(brief?.publishedAt || brief?.eventDate || '');
         if (!brief?.headline || provisionalWaiting(brief) || !Number.isFinite(published) || Math.abs(published - at) > BRIEF_REACH_MS) continue;
+        // A report reads as the price's answer (event-briefs.js reportReaction, with a latest trade's time) and the result in
+        // the words 종목 uses (stock-report-tie.js stockReportMeaning), never the release's own headline.
+        const report = brief.kind === 'earnings' ? reportFact(brief, afterHours) : '';
+        if (report) return { kind: ARTICLE_FACT_KINDS.figure, text: report, source: 'brief' };
         const kind = Array.isArray(brief.figures) && brief.figures.length ? ARTICLE_FACT_KINDS.figure : ARTICLE_FACT_KINDS.report;
         return { kind, text: koreanReleaseText(brief.headline), source: 'brief' };
       }
@@ -50,7 +66,7 @@ export function articleFactReader({ day = null, briefs = null, calendar = null, 
     }
     if (calendar) {
       for (const symbol of symbols) {
-        const next = nextEarnings(calendar, symbol, { nowMs, sessions: LEADER_EARNINGS_SESSIONS });
+        const next = nextEarningsFor(calendar, symbol, { nowMs, sessions: LEADER_EARNINGS_SESSIONS });
         if (next) return { kind: ARTICLE_FACT_KINDS.schedule, text: `${symbol} 실적 발표 ${whenText(next)}`, source: 'calendar' };
       }
     }

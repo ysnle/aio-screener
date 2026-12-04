@@ -2920,7 +2920,7 @@
     // T187: KR 신용잔고는 런타임 값만
     _assert('T187 kr_credit_runtime_only', window.AIO_STATIC_DATA_POLICY && (DATA_SNAPSHOT.krCreditBalance == null || Number.isFinite(Number(DATA_SNAPSHOT.krCreditBalance))), 'policy=' + JSON.stringify(window.AIO_STATIC_DATA_POLICY || null));
 
-    // T189: F&G 점수 home과 sentiment 동일 (둘 다 비어있지 않은 경우)
+    // T189: F&G 점수 home과 sentiment 동일 (둘 다 비어있지 않은 경우). The home chip is not on 오늘, so this passes vacuously.
     var homeFG = document.getElementById('home-fg-score');
     var sentFG = document.getElementById('fg-score-big');
     if (typeof window._applyFearGreedScore === 'function' && isFinite(Number(window._lastFG))) {

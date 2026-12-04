@@ -79,9 +79,17 @@
 7. 앱에 있는 자료를 채팅이 읽지 못함(P2796, P2799, P2805, P2806, P2808). 방법: 화면 소유자의 사실·판독마다 채팅 주제가 있는지 세는 검사(`question-shapes.mjs`의 개수 확장).
 8. 실제 사이트에서만 보이는 결함. 방법: 로컬 미리보기용 차트 프록시 녹화 응답과, 저장소에 넣은 fetch 캡처 스니펫.
 
+## 2026-12-01 이어받은 세션이 F에서 한 것 (로컬 main, 커밋 전, 버전 올리지 않음)
+
+- F3 닫음(1단계): 충돌의 출처는 `bump-version`이 `public-data/operations-status.json`에 버전을 써넣는 것이었다. 그 기록과 버전 게이트의 해당 절, `--align-generated`, `scripts/lib/align-generated-version.mjs`, `post-merge-align.mjs`, `resolve-generated-conflicts.mjs`, `resolve-data-manifest-merge.mjs`, `ci-generated-conflict-fixture.mjs`를 지웠다. 앱 실행 코드는 이 필드를 읽지 않는다(계약 정규화만).
+- F3 2단계(남음): 프로듀서(`build-operations-status.mjs`)와 계약(`src/data/contracts/operations.js`)에서 `appRevision`·`planes.browser.revision`을 빼고 `build-data-overlay.mjs`의 재기록(RESTAMP_FILES)을 지운다. 이 변경이 든 릴리스가 전체 push CI를 통과한 뒤에 한다: 그 전에 빼면, 코드 CI가 빨간 동안 데이터가 옛 코드 위에 얹힐 때(overlay) 옛 버전 게이트가 없는 필드를 찾아 데이터 발행이 멈춘다.
+- F1 닫음: HEAD에서 드리프트 검사는 이미 데이터 감시 작업의 경고로만 남아 있었고, 재고정은 watchdog-browser.yml의 repin 작업이 한다. 중복 경보(`watchdog-browser-data-pin-drift`), 그 스크립트, 그 게이트 하나만 쓰던 maintenance 역할을 지웠다. 저장소 안 스냅숏 안은 하지 않는다(배포 데이터가 수백 MB).
+- F2 하지 않음: v60.75에서 "측정값 + 1%" 규칙으로 바꾼 뒤 v60.84까지 예산을 건드리지 않았다. 6.5초 안에 어떤 동적 import가 실행되는지는 실행 시점 동작이라, 정적으로 재려면 선언 목록을 새로 유지해야 한다.
+- F4~F8은 그대로 남았다.
+
 ## 반복해서 걸린 것
 
-- main 병합 때 `public-data/operations-status.json`이 매번 충돌한다: theirs를 받고 `node scripts/post-merge-align.mjs --write`.
+- main 병합 때 `public-data/` 아래에서 충돌이 나면 main 쪽 파일을 받는다(버전 범프는 이제 그 안에 쓰지 않는다. 이 변경 전에 버전을 올린 브랜치만 해당).
 - qa-runner는 실패가 있으면 종료 코드 1로 끝난다(`scripts/qa-runner.mjs` 끝). "종료 코드를 믿을 수 없다"는 앞선 기록은 출력을 파이프로 넘겨 코드를 가린 탓이었다. 실패 목록은 로그의 `[qa] FAIL`과 SUMMARY로 읽는다. 브라우저 게이트 뒤에는 `git checkout -- _artifacts`.
 - 실패를 고친 뒤에는 전체를 다시 돌리지 말고 `rerun-failed`를 쓴다. `git checkout -- _artifacts`는 커밋하지 않은 인수인계 문서 수정도 되돌린다(2026-12-01에 한 번 겪음): `_artifacts` 아래 문서를 고쳤으면 먼저 커밋하거나 보고서 파일만 골라 되돌린다. 브라우저 묶음(약 20분)을 돌리기 전에 `node scripts/qa-runner.mjs contracts`(브라우저 없는 묶음 전부)를 먼저 통과시킨다. 이번 세션은 v60.82와 v60.83에서 20분 실행을 각각 두 번 했다.
 - 데이터 커밋이 CI 도중 들어오면 Pages 배포가 건너뛰어진다. CI 결과가 아니라 실제 `version.json`으로 확인한다.

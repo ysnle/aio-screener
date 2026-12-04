@@ -18,6 +18,7 @@ import { renderNextSteps } from '../../components/page-flow.js';
 import { signedText, directionOf, finiteNumber as finite } from '../../../domain/shared/number.js';
 import { evidenceStrength } from '../../../domain/shared/evidence-strength.js';
 import { el } from './filters.js';
+import { kindFold } from '../../components/indicator-face.js';
 import { REGIME_DESCRIPTIONS, cell, currentOverlap, scopedRows, selectedValue, text, withThemeStages } from './model.js';
 // The backtest's reason codes for the factors it leaves out, in words; an unknown code reads as the generic reason.
 const EXCLUSION_REASON_WORDS = Object.freeze({
@@ -58,29 +59,21 @@ export function renderValidationState(documentRef, root, metadata, listingMarket
   if (banner) {
     banner.hidden = false;
     banner.dataset.validationState = read.state;
-    // v59.55 (alignment pass): one plain line on every device instead of two jargon chips (검증 요건 미충족, 판단 불가).
-    const plain = read.chips.includes('판단 불가') ? '과거 검증으로는 아직 효과를 판단할 수 없습니다' : read.chips.join(', ');
-    const chips = documentRef.createElement('span');
-    chips.className = 'scr-banner-chips scr-banner-text';
-    // One clause — the validation state; what the ranking is stays in the hover.
-    chips.textContent = plain || '순위는 확인할 후보 목록입니다';
-    // The 순위 view carries the state chips and the link; the sentence is the 사후 검증 hero's.
-    banner.title = read.sentence;
-    const link = documentRef.createElement('button');
-    link.type = 'button';
-    link.className = 'sx-link scr-banner-link';
-    link.dataset.aioScreenerAction = 'tab';
-    link.dataset.aioScreenerArg = 'backtest';
-    link.textContent = '검증 보기 ›';
-    // v58.56 (4b): the phone shows one line — the state words and what the ranking is — and the line itself opens 사후 검증.
-    const short = documentRef.createElement('button');
-    short.type = 'button';
-    short.className = 'scr-banner-short';
-    short.dataset.aioScreenerAction = 'tab';
-    short.dataset.aioScreenerArg = 'backtest';
-    short.textContent = `${plain || '순위는 확인할 후보 목록'} ›`;
-    short.title = read.sentence;
-    banner.replaceChildren(chips, link, short);
+    // v60.85 (DESIGN §4 스크리너): the validation state is a badge under the candidates, not the page's first line: one
+    // button on every device that opens 사후 검증, the full sentence in its hover.
+    const word = read.chips.includes('판단 불가') ? '효과 판단 보류' : read.chips.join(', ') || '후보 목록';
+    const badge = documentRef.createElement('button');
+    badge.type = 'button';
+    badge.className = 'scr-banner-link scr-validation-badge';
+    badge.dataset.aioScreenerAction = 'tab';
+    badge.dataset.aioScreenerArg = 'backtest';
+    badge.textContent = `사후 검증: ${word} ›`;
+    badge.title = read.sentence;
+    banner.replaceChildren(badge);
+    const split = documentRef.querySelector?.('#scr-tab-ranking .scr-split');
+    const setup = documentRef.getElementById('scr-setup-cards');
+    const after = setup && setup.previousElementSibling === split ? setup : split;
+    if (after && banner.previousElementSibling !== after) after.after(banner);
   }
   renderValidationHero({ documentRef, read });
 }
@@ -260,18 +253,26 @@ export function renderBacktest(documentRef, metadata, root = globalThis, rows = 
   const parity = fingerprintMatches ? `가격 요인(${factorNames(coverage.covered)})만 지금 순위와 같은 정의·같은 상대 가중으로 과거 시점을 다시 매긴 결과입니다${left}. 순위는 시장별로 매기지만 IC·분위 수익률은 미국·한국 합산 표본(${backtest.n ?? '—'}종목)입니다`
     : backtest.modelFingerprint == null ? '이 검증 기록은 계산 방식 기록이 생기기 전에 만들어져 지금 화면 순위와 같은 모델인지 확인할 수 없습니다 — 지금 순위의 검증으로 읽지 않습니다'
       : '저장된 검증 기록의 계산 방식이 지금 화면 순위와 다릅니다(다른 가중치 프로필이거나 이전 모델) — 이 기록은 지금 순위의 검증으로 읽지 않습니다';
+  // DESIGN §3 사후 검증: one reading sentence, the IC bars and one table; how the test was run is one method fold.
   const verdict = validationVerdict({ composite, net, rebalances });
-  panel.append(el('p', verdict, 'briefing-read-headline'), el('p', parity, 'theme-strength-basis'));
+  panel.append(el('p', verdict, 'briefing-read-headline'));
+  // A record not proven to be the live model says so on the face; the matching case's definition is method.
+  if (!fingerprintMatches) panel.append(el('p', `${parity}.`, 'theme-strength-basis'));
   panel.append(icBars(ic));
-  const facts = el('dl', null, 'regime-evidence');
-  const add = (k, v) => facts.append(el('dt', k), el('dd', v));
+  const facts = el('table', null, 'scr-validation-table');
+  facts.append(el('caption', '사후 검증 수치와 표본', 'sr-only'));
+  const body = el('tbody');
+  facts.append(body);
+  const add = (k, v) => { const tr = el('tr'); const th = el('th', k); th.scope = 'row'; tr.append(th, el('td', v)); body.append(tr); };
+  const method = fingerprintMatches ? [el('p', `${parity}.`, 'ind-method__text')] : [];
   if (marketIc.some((row) => row.composite != null)) add('시장별 종합 IC', marketIc.filter((row) => row.composite != null).map((row) => `${marketName[row.market] || row.market} ${signedText(row.composite, 3)}${sampleOf(row) ? `(${sampleOf(row)})` : ''}`).join(', '));
   add('상위−하위 20% (21거래일)', `비용 전 ${gross == null ? '—' : `${gross.toFixed(2)}%`}, 비용 후 ${net == null ? '—' : `${net.toFixed(2)}%`} (같은 ±1 노출 기준)`);
-  add('상위가 하위를 앞선 횟수', wins == null ? '—' : `${winBasis} 기준 ${rebalances}번 중 ${wins}번 — 종목별 방향 적중률이 아니라 분위 수익률 차이가 양수였던 리밸런스의 비율입니다`);
+  add('상위가 하위를 앞선 횟수', wins == null ? '—' : `${winBasis} 기준 ${rebalances}번 중 ${wins}번`);
+  method.push(el('p', '앞선 횟수는 종목별 방향 적중률이 아니라 분위 수익률 차이가 양수였던 리밸런스의 비율입니다.', 'ind-method__text'));
   add('표본', `미국·한국 합산 ${backtest.n ?? '—'}종목, 리밸런스 ${rebalances ?? '—'}회, 현재 종목 구성(생존 편향), 거래비용은 가정값`);
   add('검증하지 않은 요인', excludedFactorsText(backtest));
   add('가중치', `${WEIGHT_REGIME_WORDS[backtest.weightRegime] || WEIGHT_REGIME_WORDS.NEUTRAL} 고정 — 국면 틸트 후보는 검증·적용되지 않음`);
-  add('겹치는 근거', `${overlapSentence(currentOverlap(rows, metadata?.ranking))} 가중치는 바꾸지 않았습니다 — 겹침을 줄인 모델은 다른 모델이라 실제 순위 기록으로 따로 검증해야 합니다.`);
+  method.push(el('p', `${overlapSentence(currentOverlap(rows, metadata?.ranking))} 가중치는 바꾸지 않았습니다 — 겹침을 줄인 모델은 다른 모델이라 실제 순위 기록으로 따로 검증해야 합니다.`, 'ind-method__text'));
   panel.append(facts);
   const longrun = root?._aioFactorLongrun;
   const ref = longrun?.walkForward?.referencePeriod?.ic?.composite;
@@ -280,16 +281,17 @@ export function renderBacktest(documentRef, metadata, root = globalThis, rows = 
   if (longrun) {
     const age = longrunStudyAge(longrun);
     const studied = age.ageDays == null ? '' : `${String(longrun.generatedAt).slice(0, 10)} 계산${age.stale ? `, ${age.ageDays}일 지나 지금 모델·종목 구성과 다를 수 있음` : ''}, `;
-    panel.append(el('p', `10년 연구(${studied}시가총액 상위 현재 생존 ${longrun.universe?.fullUniverseSize ?? 120}종목, 이전 모델): 21거래일 종합 IC ${fwd21 == null ? '—' : Number(fwd21).toFixed(3)}, 기준 기간 ${ref == null ? '—' : Number(ref).toFixed(3)}, 따로 떼어 둔 검증 기간 ${hold == null ? '—' : Number(hold).toFixed(3)}. 기간이 길어도 현재 살아남은 대형주만 담은 실험이라 검증된 전략이라고 부를 수 없습니다.`, 'theme-strength-basis'));
+    method.push(el('p', `10년 연구(${studied}시가총액 상위 현재 생존 ${longrun.universe?.fullUniverseSize ?? 120}종목, 이전 모델): 21거래일 종합 IC ${fwd21 == null ? '—' : Number(fwd21).toFixed(3)}, 기준 기간 ${ref == null ? '—' : Number(ref).toFixed(3)}, 따로 떼어 둔 검증 기간 ${hold == null ? '—' : Number(hold).toFixed(3)}. 기간이 길어도 현재 살아남은 대형주만 담은 실험이라 검증된 전략이라고 부를 수 없습니다.`, 'ind-method__text'));
     const decay = longrunIcDecay(longrun);
-    if (decay.length) panel.append(el('p', `보유 기간별 종합 IC — ${decay.map((row) => `${row.horizonDays}거래일 ${signedText(row.meanIc, 3)}${row.hacTStat == null ? '' : `(t ${row.hacTStat.toFixed(1)})`}`).join(', ')}`, 'theme-strength-basis'));
+    if (decay.length) method.push(el('p', `보유 기간별 종합 IC — ${decay.map((row) => `${row.horizonDays}거래일 ${signedText(row.meanIc, 3)}${row.hacTStat == null ? '' : `(t ${row.hacTStat.toFixed(1)})`}`).join(', ')}`, 'ind-method__text'));
   }
-  renderCandidateRecord(panel, el, root?._aioCandidateArchive, metadata?.populationRanking || metadata?.ranking);
+  renderCandidateRecord(panel, el, root?._aioCandidateArchive, metadata?.populationRanking || metadata?.ranking, method);
+  panel.append(kindFold(documentRef, 'method', '검증을 한 방법과 한계', method));
 }
 
 // The forward record — what the default ranking listed each session, measured 21 of each
 // stock's own sessions later. Unlike the back-test, the list was written before the outcome existed.
-function renderCandidateRecord(panel, el, archive, populationRanking) {
+function renderCandidateRecord(panel, el, archive, populationRanking, method = null) {
   const box = el('section', null, 'scr-candidate-record');
   box.append(el('h3', '실제 순위 기록 — 앞으로 쌓이는 검증', 'stock-read-vis-title'));
   if (!archive || !Array.isArray(archive.entries)) { box.append(el('p', '기록 파일을 아직 받지 못했습니다.', 'theme-strength-basis')); panel.append(box); return; }
@@ -335,7 +337,8 @@ function renderCandidateRecord(panel, el, archive, populationRanking) {
   if (sameModel === false) notes.push('지금 화면의 순위 모델(선택한 프로필의 가중치나 계산에 들어간 팩터)이 기록한 모델과 달라, 이 기록은 지금 화면 순위의 검증이 아닙니다');
   if (summary.sameModelRecorded < summary.recorded) notes.push(`모델이 바뀐 뒤의 ${summary.sameModelRecorded}일만 평균에 넣었습니다`);
   notes.push('종목마다 자기 시장의 거래일로 21일을 세고, 수정주가 기준·같은 비중·거래비용 제외입니다');
-  box.append(el('p', `${notes.join(', ')}.`, 'theme-strength-basis'));
+  const note = el('p', `실제 순위 기록: ${notes.join(', ')}.`, method ? 'ind-method__text' : 'theme-strength-basis');
+  if (method) method.push(note); else box.append(note);
   panel.append(box);
 }
 

@@ -335,6 +335,9 @@ assert.ok(!host.textContent.includes('AEHR —'), 'P1627 the earlier pending iss
   assert.ok(scheduled.state === 'scheduled' && /거래일 후$/.test(scheduled.text) && scheduled.text.includes('장 마감 후'), 'v58.75 a dated row reads with its session count');
   const unconfirmed = read.buildEarningsSchedule({ symbol: 'CAPX', calendar: { status: 'current-reference', upcoming: {}, earnings: [{ symbol: 'CAPX', date: day(-30) }], weekEnd: day(5) }, consensus });
   assert.equal(unconfirmed.text, '직전 발표 8/26, 다음 실적 일정 미확정', 'v58.75 without a dated row the last report is stated and no date is projected');
+  // v60.85: an earnings brief newer than the consensus row's date is the last report; the calendar row of that day is not "next".
+  const briefed = read.buildEarningsSchedule({ symbol: 'CAPX', calendar: { status: 'current-reference', upcoming: { CAPX: `${day(0)}|bmo` }, earnings: [], weekEnd: day(5) }, consensus, reportDay: day(0) });
+  assert.ok(briefed.state === 'unconfirmed' && briefed.lastReported === day(0) && briefed.text === `직전 발표 ${Number(day(0).slice(5, 7))}/${Number(day(0).slice(8, 10))}, 다음 실적 일정 미확정`, `v60.85 the brief's report day leads the consensus date: ${briefed.text}`);
   assert.equal(read.buildEarningsSchedule({ symbol: '005930.KS', calendar: null, consensus: null }), null, 'v58.75 Korean listings are not read from the US calendar');
   const map = upcomingEarningsMap([{ symbol: 'CAPX', date: '2026-11-19', hour: 'amc' }, { symbol: 'CAPX', date: '2026-12-01' }, { symbol: 'BRK.B', date: '2026-11-02' }, { symbol: 'OTHER', date: '2026-11-02' }], new Set(['CAPX', 'BRK-B']), '2026-10-24');
   assert.deepEqual(map, { 'BRK-B': '2026-11-02|', CAPX: '2026-11-19|amc' }, 'v58.75 the upcoming map keeps the earliest universe date per listing');

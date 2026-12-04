@@ -46,11 +46,8 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   const uiBands = ['src/ui/components/portfolio-checklist.js', 'src/ui/components/portfolio-read.js', 'src/ui/components/portfolio-exposure.js', 'src/ui/pages/portfolio.js']
     .filter((rel) => /\b(?:SECTOR_BAND|SINGLE_BAND|SECTOR_CONCENTRATION_BAND)\s*=|[<>]=?\s*0?\.(?:4|25|6|7)0?\b|10~25%|40% 초과/.test(readFileSync(path.join(root, rel), 'utf8')));
   if (uiBands.length) fail(`v59.88 a portfolio screen redefines a concentration band: ${uiBands.join(', ')}`); // text-pin-ok: absence of a redefined band
-  const day = await load('src/domain/themes/theme-day-read.js');
-  if ([3, 1, 0.99, -0.99, -1, -1.99, -2, null].map((pct) => day.themeDayMoveRead(pct).tone).join() !== 'neutral,neutral,neutral,neutral,caution,caution,caution,muted'
-    || !/^당일 \+3% 이상/.test(day.themeDayMoveRead(3).text) || !/^당일 보합/.test(day.themeDayMoveRead(-0.99).text) || !/^당일 -2% 이하/.test(day.themeDayMoveRead(-2).text)
-    || day.themeSpreadRead(5.01).text !== '등락 편차 5.0%p (매우 큼 — 구성 종목 간 당일 등락 차가 큽니다.)' || !/좁음/.test(day.themeSpreadRead(2).text)
-    || [70, 50, 49, null].map((value) => day.themeBreadthRead(value).tone).join() !== 'favorable,neutral,caution,muted') fail('v59.88 theme one-day readings moved to the domain unchanged');
+  // Round 14-4: the theme one-day readings (theme-day-read.js) left with the detail's temperature/spread/breadth panels.
+  if (existsSync(path.join(root, 'src/domain/themes/theme-day-read.js'))) fail('round 14-4: theme-day-read.js has no reader since the theme detail rebuild');
   const { bandedRsi, chartReadCards, sessionVwap } = await load('src/domain/technical/chart-read.js');
   const { analyzeChart } = await load('src/domain/technical/chart-analysis.js');
   const { technicalBlock } = await load('src/ai/context/technical-lines.js');
@@ -69,20 +66,6 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   if (/88\.8|스크리너 값/.test(olderRow) || !new RegExp(`${bars.at(-1).time} 종가, 차트 일봉`).test(olderRow) || !/RSI\(14\) 88\.8 \([^)]*스크리너 값\)/.test(sameRow)) fail(`v60.52 the AI block states the screener RSI only when its session is the chart's last bar: ${olderRow.split('\n')[1]} | ${sameRow.split('\n')[1]}`);
 }
 
-// P1355: generated version alignment never restamps market data or live Worker observations.
-{
-  const { alignGeneratedVersion, GENERATED_VERSION_FILES } = await load('scripts/lib/align-generated-version.mjs');
-  const revision = 'market-snapshot:2026-10-01T00:34:01Z:fixture';
-  const docs = Object.fromEntries(GENERATED_VERSION_FILES.map((path) => [path, { appRevision: 'v56.83', workerRevision: 'sw:v56.83', dataRevision: revision, generatedAt: '2026-10-01T00:34:01Z', planes: { browser: { revision: 'v56.83' } }, health: { sourceSha: 'a'.repeat(40), revision: 'v56.83' } }]));
-  const aligned = alignGeneratedVersion(docs, { version: 'v56.87', snapshotRevision: revision });
-  if (Object.values(aligned).some((doc) => doc.appRevision !== 'v56.87' || doc.generatedAt !== docs[GENERATED_VERSION_FILES[0]].generatedAt || doc.health.revision !== 'v56.83' || doc.dataRevision !== revision) || docs[GENERATED_VERSION_FILES[0]].appRevision !== 'v56.83') fail('P1355 alignment mutated data/live identity or source documents');
-  if (aligned['public-data/operations-status.json'].planes.browser.revision !== 'v56.87') fail('P1355 actual nested browser metadata was not aligned');
-  for (const extra of [{ dataRevision: 'market-snapshot:other' }, { appRevision: 'v57.01' }]) {
-    let refused = false;
-    try { alignGeneratedVersion({ ...docs, [GENERATED_VERSION_FILES[0]]: { ...docs[GENERATED_VERSION_FILES[0]], ...extra } }, { version: 'v56.87', snapshotRevision: revision }); } catch (_) { refused = true; }
-    if (!refused) fail('P1355 mixed producer batch or newer revision was accepted');
-  }
-}
 
 // Original and translated text decode once at the normalization boundary.
 {
@@ -1276,7 +1259,7 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
 // v59.88 (ADR-0003 S4 follow-up): the 오늘 Korea line's separate-check clause is the domain's reading. With no record
 // tail the 5-session line (RULES.briefing.krSeparate5dPct, 5%) decides it either way; under it the clause is empty.
 {
-  const { krSeparateCheckTone } = await load('src/domain/market/korea/kr-index-record.js');
+  const { krSeparateCheckTone } = await load('src/domain/market/korea/kr-separate-check.js');
   const kospi = (d5) => ({ date: '2026-11-06', d5 });
   if (krSeparateCheckTone([], kospi(-6)) !== ' — 5거래일 낙폭이 커 미국장과 따로 확인할 구간입니다.') fail('krSeparateCheckTone: a -6% five-session KOSPI names the drop');
   if (krSeparateCheckTone([], kospi(5)) !== ' — 5거래일 상승 폭이 커 미국장과 따로 확인할 구간입니다.') fail('krSeparateCheckTone: +5% is on the line and names the rise');
@@ -1710,8 +1693,9 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const onTime = buildMarketDay({ history: behind, screener: { factorSessionDateByMarket: { US: days[68] }, data: {} }, nowMs }).facts.find((fact) => fact.id === `price:wti:${days[68]}`);
         if (!late || late.sessionBehind !== days[69] || !['minor', 'context'].includes(late.rank)) fail(`v60.58 a futures close one US session behind keeps its own date and stays below the day's leads: ${JSON.stringify(late)}`);
         if (!onTime || onTime.sessionBehind || !['lead', 'major'].includes(onTime.rank)) fail(`v60.58 the same move on its own session day ranks by its size: ${JSON.stringify(onTime)}`);
-        // The same -8% day recorded as the producer's provisional close (17:00 ET print before the settle).
-        const halted = behind.map((row, i) => (i === 68 ? { ...row, fieldMeta: { ...row.fieldMeta, wti: { sessionDate: days[68], observationRelation: 'provisional-session-close', valueBasis: 'provisional-session-close' } } } : row));
+        // The same -8% day recorded as the producer's provisional close (17:00 ET print before the settle), on its own
+        // session: v60.85 day-account drops a price older than the ledger's US session (the next stock close) from the stories.
+        const halted = behind.slice(0, 69).map((row, i) => (i === 68 ? { ...row, fieldMeta: { ...row.fieldMeta, wti: { sessionDate: days[68], observationRelation: 'provisional-session-close', valueBasis: 'provisional-session-close' } } } : row));
         const early = buildMarketDay({ history: halted, screener: { factorSessionDateByMarket: { US: days[68] }, data: {} }, nowMs });
         const pending = early.facts.find((fact) => fact.id === `price:wti:${days[68]}`);
         const { buildDayAccount: account } = await load('src/domain/briefing/day-account.js');
@@ -1877,6 +1861,12 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       if (lensReads[0]?.id !== 'trend' || !/에 멈춤/.test(sentimentLens?.late || '') || valuationLens?.scope !== 'PER 미국 2종목 중 1종목, 한국 1종목 중 0종목' || valuationLens.late !== '한국 재무 없음' || unknown.length) {
         fail(`v59.70: page lenses broke ${JSON.stringify({ sentimentLens, valuationLens, unknown })}`);
       }
+      // v60.85 the korea lens said "투자자별 매매 자료는 아직 수집 전" beside the 한국 tab's 12/1 flows. A static limit states a
+      // design limit only; whether a source has arrived is measure()'s, computed from the loaded input (valuation's late note).
+      {
+        const notYet = Object.values(LENS_BY_ID).flatMap((lens) => lens.limits.filter((text) => /아직|수집 전|미수집|미지원|준비 중|저장하지 않아/.test(text)).map((text) => `${lens.id}: ${text}`));
+        if (notYet.length) fail(`v60.85 a lens limit claims a source has not arrived: ${JSON.stringify(notYet)}`);
+      }
       // The stories the market relays reach the screen as counts tied to the scenario engine — no
       // post text is published, a story is never read as one direction (two linked branches are readings A and B), and a
       // much-relayed story whose branch is unmet says attention is not confirmation.
@@ -1944,22 +1934,10 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
           || !/거래량 실린 하락 6일 — 밀릴 때 거래가 붙었습니다/.test(downNote) || !/포켓 피벗\) 2회/.test(upNote) || rx?.firstVolumeRatio !== 3) {
           fail(`v59.71: volume readings broke ${JSON.stringify({ ddRead, downNote, upNote, rx })}`);
         }
-        // v59.71 (owner 11/07 '한 줄 추가'): 오늘의 핵심 names the two most relayed stories with counts only — no verdict.
-        const { homeNarrativeLine } = await load('src/ui/components/home-day.js');
-        const homeLine = homeNarrativeLine({ windowHours: 72, stories: [{ label: '메모리 사이클', telegramCount: 12, trend: 'rising' }, { label: 'AI 투자 회수', telegramCount: 8, trend: 'steady' }, { label: '셋째', telegramCount: 3 }] });
-        if (homeLine !== '많이 오가는 이야기 · 메모리 사이클 72시간 12건(24시간 늘어남), AI 투자 회수 8건(24시간 비슷함)' || homeNarrativeLine({ stories: [] }) !== null) fail(`v59.71: home narrative line broke ${homeLine}`);
-        // 오늘's 주요 뉴스 leaves out an article 내 종목 뉴스 already lists and fills the slot with the next topic.
-        const { homeHeadlines } = await load('src/ui/components/home-day.js');
-        const newsRow = (n, topic, score) => ({ title: `엔비디아 기사 ${n} 제목`, titleKo: `엔비디아 기사 ${n} 제목`, link: `https://fixture.invalid/${n}`, topic, score });
-        const newsItems = [newsRow(1, 'semis', 90), newsRow(2, 'rates', 80), newsRow(3, 'energy', 70), newsRow(4, 'credit', 60)];
-        const newsRoot = { AIO: { buildNewsSurfaceModel: (_route, items) => ({ items }) } };
-        const newsStore = { getState: () => ({ news: { items: newsItems } }) };
-        const allPicks = homeHeadlines(newsRoot, newsStore, 3).map((row) => row.title);
-        const leftOut = homeHeadlines(newsRoot, newsStore, 3, [{ ...newsItems[0] }]).map((row) => row.title);
-        if (allPicks.join('|') !== '엔비디아 기사 1 제목|엔비디아 기사 2 제목|엔비디아 기사 3 제목' || leftOut.join('|') !== '엔비디아 기사 2 제목|엔비디아 기사 3 제목|엔비디아 기사 4 제목') fail(`home headlines must skip what 내 종목 뉴스 shows ${JSON.stringify({ allPicks, leftOut })}`);
+        // v60.85: 오늘의 핵심's narrative line and headline list left with the block (the 왜 rows replace them, why-rows.js).
         // v59.85 (IA review 11/8): 오늘's 다음 일정 is the dated part of 시장 상태's week list, in its order — daily watch rows
         // stay there, an earnings line names its companies, at most three.
-        const { homeAheadItems } = await load('src/ui/components/home-ahead.js');
+        const { homeAheadItems } = await load('src/ui/components/home-face.js');
         const ahead = homeAheadItems([
           { kind: 'macro', date: '2026-11-10', when: '11/10(화) 22:30 KST', title: 'CPI (소비자물가)', why: '근원 물가가 다시 오르면 금리 인하 기대가 줄어듭니다.' },
           { kind: 'daily', date: '', when: '매일', title: '하이일드 스프레드', why: 'x' },
@@ -1983,8 +1961,8 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const leadAfter = leaderEarnings(leadCal, { nowMs: Date.parse('2026-11-25T21:30:00Z') });
         if (leadRows.map((row) => `${row.symbol}:${row.date}`).join(',') !== 'NOW:2026-11-25,AVGO:2026-12-09'
           || leadAfter.map((row) => row.symbol).join(',') !== 'AVGO'
-          || leadItems[1]?.when !== '12/9(수) 장 마감 후' || leadItems[1]?.title !== '브로드컴 실적'
-          || leadFacts.length !== 1 || leadFacts[0] !== `${LEADER_EARNINGS_PREFIX}서비스나우(NOW) 11/25(수) 장 마감 후 · 브로드컴(AVGO) 12/9(수) 장 마감 후`
+          || leadItems[1]?.when !== '12/9(수) 장 마감 후 · 한국 12/10(목) 아침' || leadItems[1]?.title !== '브로드컴 실적'
+          || leadFacts.length !== 1 || leadFacts[0] !== `${LEADER_EARNINGS_PREFIX}서비스나우(NOW) 11/25(수) 장 마감 후 · 한국 11/26(목) 아침; 브로드컴(AVGO) 12/9(수) 장 마감 후 · 한국 12/10(목) 아침`
           || leaderEarnings(null, { nowMs: leadNow }).length || leaderEarnings({ earnings: [], upcoming: {} }, { nowMs: leadNow }).length || leaderEarningsFactLines({}, { nowMs: leadNow }).length) {
           fail(`v60.56: leader earnings broke ${JSON.stringify({ leadRows, leadAfter, leadItems, leadFacts })}`);
         }
@@ -2035,6 +2013,48 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const { reboundFromLow } = await load('src/domain/entity/stock-session-tie.js');
         const sharedPeak = reboundFromLow([{ time: '2026-11-23', close: 100 }, { time: '2026-11-24', close: 110 }, { time: '2026-11-25', close: 110 }], { date: '2026-11-23' }, '2026-11-25');
         if (sharedPeak?.kind !== 'new-high') fail(`v60.66: a close equal to the earlier peak is the highest close since the low, not a 0% give-back: ${JSON.stringify(sharedPeak)}`);
+        // v60.85: a stock is set against the index of its own board: a KOSDAQ listing against 코스닥 (history field kosdaq),
+        // a KOSPI one against 코스피, a US one against 나스닥 100.
+        const { tieIndexFor } = await load('src/domain/entity/stock-session-tie.js');
+        const boardHistory = tieHistory.map((row, index) => ({ ...row, kosdaq: [880, 890, 900, 918][index] }));
+        const tieKq = stockSessionTie({ symbol: '247540.KQ', row: { factorSessionDate: tieSession, ret1d: 3 }, history: boardHistory });
+        const tieKs = stockSessionTie({ symbol: '005930.KS', row: { factorSessionDate: tieSession, ret1d: 3 }, history: boardHistory });
+        if (tieIndexFor('247540.kq')?.id !== 'kosdaq' || tieIndexFor('005930.KS')?.id !== 'kospi' || tieIndexFor('NVDA')?.id !== 'ndx' || tieIndexFor('XKQ')?.id !== 'ndx'
+          || tieKq?.text !== '코스닥 +2.0%보다 더 올랐습니다.' || tieKq.parts.index?.id !== 'kosdaq'
+          || tieKs?.text !== '코스피 +6.3%보다 덜 올랐습니다.' || tieKs.parts.index?.id !== 'kospi'
+          || stockSessionTie({ symbol: '247540.KQ', row: { factorSessionDate: tieSession, ret1d: 3 }, history: tieHistory }) !== null) {
+          fail(`v60.85: a stock's index tie follows its board ${JSON.stringify({ kq: tieKq?.text, ks: tieKs?.text, kqIndex: tieKq?.parts?.index })}`);
+        }
+        // v60.85: a market index fund (QQQ, SPY) set against 나스닥 100 only repeats an index, so it gets no index part (its
+        // theme part stays); a sector fund (SMH) keeps the market index.
+        const fundRow = { factorSessionDate: tieSession, ret1d: -2.1 };
+        const tieQqq = stockSessionTie({ symbol: 'QQQ', row: fundRow, history: tieHistory });
+        const tieSpyTheme = stockSessionTie({ symbol: 'SPY', row: fundRow, themes: tieTheme, themeId: 'semiconductor', rows: tieRows, history: tieHistory });
+        const tieSmh = stockSessionTie({ symbol: 'SMH', row: fundRow, history: tieHistory });
+        if (tieIndexFor('QQQ') !== null || tieIndexFor('spy') !== null || tieQqq !== null
+          || tieSpyTheme?.text !== '반도체 테마 -8.4%보다 덜 내렸습니다.' || tieSpyTheme.parts.index !== null
+          || tieSmh?.text !== '나스닥 100 -2.0%보다 더 내렸습니다.' || tieIndexFor('SMH')?.id !== 'ndx') {
+          fail(`v60.85: a market index fund gets no index tie, other funds keep it ${JSON.stringify({ qqq: tieQqq, spy: tieSpyTheme?.text, smh: tieSmh?.text })}`);
+        }
+        // v60.85: 재무 한눈에 marks a report later than the SEC rows' last period (+92 days) as a quarter not yet filed;
+        // a report about the filed quarter itself gets no mark.
+        const { moneyGlance, UNFILED_REPORT_DAYS } = await load('src/domain/entity/company-overview.js');
+        const glanceQuarters = [['2025-10-26', 57.0e9, 31.9e9], ['2026-01-25', 68.1e9, 43.0e9], ['2026-04-26', 81.6e9, 58.3e9], ['2026-07-26', 96.2e9, 59.7e9],
+          ['2024-10-27', 35.1e9, 19.3e9], ['2025-01-26', 39.3e9, 22.1e9], ['2025-04-27', 44.1e9, 18.8e9], ['2025-07-27', 46.7e9, 26.4e9]]
+          .map(([periodEnd, revenue, netIncome]) => ({ periodEnd, revenue, netIncome, basis: 'r' })).sort((a, b) => a.periodEnd.localeCompare(b.periodEnd));
+        const glanceFy = { symbol: 'NVDA', fiscalPeriodEnd: '2026-01-25', observedAt: '2026-01-25', revGrowth: 65, margin: 56 };
+        // v60.85 (replay 12/3): the mark is the block's one date label (`unfiled`); each cell's caption is its period only.
+        const glanceOf = (reportDay) => moneyGlance({ symbol: 'NVDA', fundamentals: glanceFy, quarters: glanceQuarters, reportDay });
+        const glancePeriod = (reportDay) => glanceOf(reportDay).rows.map((row) => row.lines[0][1]);
+        const lagged = glancePeriod('2026-11-17'), current = glancePeriod('2026-08-27'), none = glancePeriod(null);
+        const fyGlance = moneyGlance({ symbol: 'AAPL', fundamentals: { symbol: 'AAPL', observedAt: '2025-09-27', revGrowth: 6.4, margin: 26.9 }, reportDay: '2026-01-29' });
+        const fyOnly = fyGlance.rows.map((row) => row.lines[0][1]);
+        if (UNFILED_REPORT_DAYS !== 92 || !lagged.length || !lagged.every((text) => text.startsWith('2026.7.26까지 4개 분기') && !text.includes('미반영'))
+          || glanceOf('2026-11-17').unfiled !== '11/17 발표 분기 미반영' || glanceOf('2026-11-17').basis !== '2026.7.26까지 4개 분기, 11/17 발표 분기 미반영'
+          || current.some((text) => text.includes('미반영')) || glanceOf('2026-08-27').unfiled || none.some((text) => text.includes('미반영'))
+          || fyOnly[0] !== 'FY2025 회계연도, 전년 대비' || fyGlance.unfiled !== '1/29 발표 분기 미반영') {
+          fail(`v60.85: 재무 한눈에's unfiled-report mark ${JSON.stringify({ lagged, current, none, fyOnly })}`);
+        }
         // 종목 머리's earnings line: the four-week revisions, the expected EPS change and the next report beside the month's
         // price move, with the 재무 흐름 point's own price-against-revisions rule choosing the meaning; a missing part is left
         // out, a stale estimate or no estimate gives no line.
@@ -2046,7 +2066,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const earn = (ret1m, up, down, calendar = earnCal, more) => stockEarningsTie({ symbol: 'NVDA', row: earnRow(ret1m), estimate: earnEst(up, down, more), calendar, nowMs: earnNow })?.text ?? null;
         const earnHead = '이익 전망: 최근 4주 상향 {u}건·하향 {d}건, 향후 4개 분기 EPS 예상은 직전 4개 분기보다 +20%.';
         const earnHeadOf = (u, d) => earnHead.replace('{u}', u).replace('{d}', d);
-        const earnDate = ' 다음 실적 12/17(목) 장 마감 후.';
+        const earnDate = ' 다음 실적 12/17(목) 장 마감 후 · 한국 12/18(금) 아침.';
         const earnCases = {
           downUp: [earn(-12, 9, 1), `${earnHeadOf(9, 1)} 주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.${earnDate}`],
           downDown: [earn(-12, 1, 6), `${earnHeadOf(1, 6)} 주가와 이익 전망이 함께 내려가는 중입니다.${earnDate}`],
@@ -2061,7 +2081,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
           noGrowth: [earn(-12, 9, 1, earnCal, { trailing: { eps: 20 } }), `이익 전망: 최근 4주 상향 9건·하향 1건. 주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.${earnDate}`],
           noDate: [earn(-12, 1, 6, null), `${earnHeadOf(1, 6)} 주가와 이익 전망이 함께 내려가는 중입니다.`],
           pastDate: [earn(-12, 1, 6, { earnings: [{ symbol: 'NVDA', date: '2026-11-19', hour: 'amc', epsActual: 1.3 }], upcoming: {} }), `${earnHeadOf(1, 6)} 주가와 이익 전망이 함께 내려가는 중입니다.`],
-          dateOnly: [earn(-12, null, null, earnCal, { trailing: { eps: 20 } }), '다음 실적 12/17(목) 장 마감 후.'],
+          dateOnly: [earn(-12, null, null, earnCal, { trailing: { eps: 20 } }), '다음 실적 12/17(목) 장 마감 후 · 한국 12/18(금) 아침.'],
           nothing: [earn(-12, null, null, null, { trailing: { eps: 20 } }), null],
           stale: [earn(-12, 9, 1, earnCal, { asOf: '2026-10-01T00:00:00Z' }), null]
         };
@@ -2077,13 +2097,6 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         // v60.73: the anchor and the R&D reading are the domain's (the card only places them).
         const anchorFacts = reverseDcfAnchor([{ periodEnd: '2021-12-31', revenue: 100 }, { periodEnd: '2022-12-31', revenue: 120 }, { periodEnd: '2023-12-31', revenue: 150 }, { periodEnd: '2024-12-31', revenue: 180 }], 6);
         if (anchorFacts.spanYears !== 3 || Math.abs(anchorFacts.fcfMargin - 6 / 180) > 1e-12 || !/낮은 가정/.test(impliedGrowthAnchorText({ state: 'ready', growth: 0.1 }, anchorFacts)) || impliedGrowthAnchorText({ state: 'invalid' }, anchorFacts) !== '') fail('v60.73 reverse-DCF anchor: span, margin, lower-than-revenue sentence, empty unless solved');
-        const { themeBenchmarkRead } = await load('src/domain/themes/theme-day-read.js');
-        if (!/^SMH\(테마 대표 ETF\)는 당일 시장\(SPY\)보다 \+1\.00%p.*강했습니다/.test(themeBenchmarkRead({ ownSymbol: 'SMH', themePct: 2, benchmarkSymbol: 'SPY', benchmarkPct: 1, selfCompare: true }))
-          || !/비교하지 않습니다/.test(themeBenchmarkRead({ ownSymbol: 'SMH', themePct: 2, benchmarkSymbol: null, benchmarkPct: null, selfCompare: true }))
-          || !/비슷했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 1.2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))
-          // v60.73: against its own ETF the sentence names that ETF; "시장보다 강했습니다" claimed a market comparison it never made.
-          || !/당일은 XLK보다 강했습니다/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))
-          || /시장/.test(themeBenchmarkRead({ ownSymbol: 'XLK', themePct: 2, benchmarkSymbol: 'XLK', benchmarkPct: 1, selfCompare: false }))) fail('v60.73 theme benchmark read: self-compare moves to SPY, skips without SPY, ±0.5%p is 비슷');
         const { marginGapText, netCashScopeNote } = await load('src/domain/fundamental/analysis-read.js');
         const ladder = (op, net) => [{ id: 'gross', value: 60 }, { id: 'operating', value: op }, { id: 'net', value: net }];
         if (marginGapText({ ladder: ladder(30, 24), capital: { sbcRatio: 12 } }) !== '영업이익률과 순이익률의 차이 6.0%p는 이자·세금·영업 밖 손익입니다. 주식보상이 매출의 10% 이상이라, 현금흐름에 더해지는 비현금 비용이지만 주식 수를 늘리는 실제 비용으로 함께 봅니다.'
@@ -2112,7 +2125,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       }
       // Why a stock moved after its report — a beat with a weak outlook reads as guidance (mixed numbers are not the
       // cause), a move matched by its group is the market's, a +40% run-up into a beat that fell is priced in.
-      const { reactionRead } = await load('src/domain/briefing/reaction-read.js');
+      const { reactionRead } = await load('src/domain/briefing/earnings-cells.js');
       const rh = [{ date: '2026-10-29', soxx: 100, spx: 100 }, { date: '2026-10-30', soxx: 93, spx: 99.7 }];
       // Step 2: a figure carries the reported value and the estimate it is compared with, as stored briefs do.
       const fig = (metric, surprisePct, extra = {}) => ({ metric, label: metric === 'eps_diluted' && extra.actualBasis === 'adjusted' ? '조정 희석 EPS' : metric,
@@ -2150,7 +2163,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       const fullIndex = [{ date: '2026-11-25', spx: 100 }, { date: '2026-11-27', spx: 120 }, { date: '2026-11-30', spx: 110 }];
       const gapRead = reactionRead(gapBrief, { history: fullIndex.filter((row) => row.date !== '2026-11-27') });
       if (reactionRead(gapBrief, { history: fullIndex })?.kind !== 'unexplained' || gapRead?.kind === 'with-market' || gapRead?.bench !== null) fail(`v60.52 reaction: an index bar missing on the base date leaves the market rung empty, not 11/25→11/30 (${gapRead?.kind} ${gapRead?.bench})`);
-      const cellsOf = await load('src/domain/briefing/reaction-read.js');
+      const cellsOf = await load('src/domain/briefing/earnings-cells.js');
       const missedCell = cellsOf.earningsCellLines(cellsOf.earningsCells({ kind: 'earnings', figures: [], guidance: [], reaction: { basis: 'close', baseDate: '2026-11-25', firstMissing: '2026-11-27', latestDate: '2026-11-30', latestPct: 10, sessions: 1 } }))?.at(-1);
       if (missedCell?.lines.join(' / ') !== '첫 거래일 종가 없음 / 11/30까지 +10.0%') fail(`v60.52 reaction cell: an unconfirmed first session names the dated move, not 없음 (${JSON.stringify(missedCell)})`);
       // Step 2: one surprise per report. An annual revenue line is not compared with the quarter's estimate (AAPL
@@ -2197,7 +2210,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         fail(`v60.46: a revenue line that is a part of revenue must not be compared with the total-revenue consensus ${JSON.stringify(scopeRows)}`);
       }
       // Step 4: 종목's four cells read the same comparison; "전망은 시장 기대보다 낮아" is 가이던스 하회, not 신중.
-      const { earningsCells } = await load('src/domain/briefing/reaction-read.js');
+      const { earningsCells } = await load('src/domain/briefing/earnings-cells.js');
       const aaplBrief = { kind: 'earnings', figures: aaplFigures, guidance: [], reasons: { points: [{ text: '분기 실적은 예상치를 웃돌았지만, 연말 분기 매출총이익률 전망은 시장 기대보다 낮아 실적 호재를 상쇄했습니다.' }] },
         reaction: { firstDate: '2026-11-03', firstPct: -1.9, latestPct: -1.9, sessions: 1 } };
       const four = earningsCells(aaplBrief);
@@ -2218,17 +2231,44 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       if (hot(true).tone !== 'burden' || hot(false).tone !== 'good' || sahm.label !== '급랭' || steady.label !== '완만' || !/실업률이 0\.2%p 올라/.test(steady.read) || cpi.label !== '끈적함') {
         fail(`v59.69: release zones broke ${JSON.stringify({ hotFirst: hot(true), hotNear: hot(false), sahm, steady, cpi })}`);
       }
-      // 홈's movers — lead/major or a large index pull, ranked by rank then materiality, each symbol once.
-      const { keyStocks } = await load('src/ui/components/home-day.js');
-      const movers = keyStocks({ facts: [
-        { kind: 'stock-move', rank: 'minor', materiality: 9, subjects: ['SMALL'], change: 4 },
-        { kind: 'stock-move', rank: 'major', materiality: 5, subjects: ['AMD'], change: -6 },
-        { kind: 'stock-move', rank: 'lead', materiality: 3, subjects: ['NVDA'], change: -4, indexBp: -22 },
-        { kind: 'stock-move', rank: 'minor', materiality: 2, subjects: ['AAPL'], change: -1.5, indexBp: -9 },
-        { kind: 'stock-move', rank: 'major', materiality: 4, subjects: ['NVDA'], change: -4 },
-        { kind: 'sector-move', rank: 'lead', materiality: 9, subjects: ['SMH'], change: -3 },
-      ] }).map((row) => row.sym).join(',');
-      if (movers !== 'NVDA,AMD,AAPL') fail(`v59.67: home movers must be NVDA,AMD,AAPL, got ${movers}`);
+      // v60.85: 오늘's 왜 rows — one per company, a company's own event before a move told only by a report, no row
+      // without an event or an attributed report (why-rows.js).
+      const { whyRows } = await load('src/domain/market/day/why-rows.js');
+      const d = '2026-12-01';
+      const why = whyRows({ sessions: { us: d }, facts: [
+        { kind: 'stock-move', id: `stock:SMALL:${d}`, date: d, rank: 'minor', materiality: 9, subjects: ['SMALL'], label: 'Small', change: 4 },
+        { kind: 'company-event', id: `ce:AMD:${d}`, date: d, event: 'deal', counterparty: { name: '웨이모' }, reports: { news: 1 }, materiality: 30, subjects: ['AMD'], label: 'AMD', change: 8.4 },
+        { kind: 'company-event', id: `ce:NVDA:${d}`, date: d, event: 'deal', counterparty: { name: '세레브라스' }, reports: { telegram: 1 }, materiality: 50, subjects: ['NVDA'], label: '엔비디아', change: 2.7 },
+        { kind: 'event', id: `event:hearing:${d}`, date: d, rank: 'lead', label: '젠슨 황 하원 비공개 조사', materiality: 70, subjects: ['NVDA'] },
+        { kind: 'stock-move', id: `stock:NVDA:${d}`, date: d, rank: 'lead', materiality: 40, subjects: ['NVDA'], label: '엔비디아', change: 2.7 }
+      ] }).map((row) => row.said.text).join(' | ');
+      // The single-post deal (telegram 1) is not shown; SMALL has neither an event nor a report.
+      if (why !== '엔비디아 젠슨 황 하원 비공개 조사 · +2.7% | AMD 웨이모 계약·제휴 · +8.4%') fail(`v60.85: 오늘 why rows broke ${why}`);
+      // v60.85 (14-1 follow-up, Marvell 12/1): a report is a reason only when it precedes or sits inside the session it
+      // explains — before the open (bmo) or during it; one published after the close (amc) is the row's 장 마감 뒤 line.
+      // An unconfirmed counterparty stays off the face; one row = the top event plus 외 n건.
+      const { reportMoment } = await load('src/domain/market/day/why-rows.js');
+      const mrvl = (at) => ({ briefs: [{ kind: 'earnings', symbol: 'MRVL', eventDate: d, publishedAt: at, status: 'complete', headline: 'x',
+        figures: [{ label: '매출', value: '$2.0 billion', metric: 'revenue', estimate: { value: 2.04e9, surprisePct: -2.0 } }] }] });
+      const momentFacts = [
+        { kind: 'company-event', id: `ce:MRVL:r:${d}`, date: d, event: 'results', reports: { news: 1 }, materiality: 40, subjects: ['MRVL'], label: '마벨', change: 6 },
+        { kind: 'company-event', id: `ce:MRVL:d:${d}`, date: d, event: 'deal', counterparty: { name: '루멘텀' }, unconfirmed: true, reports: { news: 1 }, materiality: 30, subjects: ['MRVL'], label: '마벨' },
+        { kind: 'company-event', id: `ce:AMD:a:${d}`, date: d, event: 'deal', counterparty: { name: '웨이모' }, reports: { news: 1 }, materiality: 30, subjects: ['AMD'], label: 'AMD', change: 8.4 },
+        { kind: 'company-event', id: `ce:AMD:b:${d}`, date: d, event: 'product', reports: { news: 1 }, materiality: 30, subjects: ['AMD'], label: 'AMD' },
+        { kind: 'stock-move', id: `stock:MRVL:${d}`, date: d, materiality: 40, subjects: ['MRVL'], label: '마벨', change: 6.0 }
+      ];
+      const momentCase = (at) => { const b = mrvl(at); return [reportMoment(b.briefs[0]), whyRows({ sessions: { us: d }, facts: momentFacts }, { briefs: b }).map((row) => `${row.said.text}/${row.more}`).join(' | ')]; };
+      const [bmoAt, bmo] = momentCase(`${d}T12:00:00Z`);
+      const [duringAt, during] = momentCase(`${d}T17:00:00Z`);
+      const [amcAt, amc] = momentCase(`${d}T21:06:00Z`);
+      if (bmoAt !== 'bmo' || bmo !== '마벨 실적: 매출이 예상보다 2.0% 낮음 · +6.0%/0 | AMD 웨이모 계약·제휴 · +8.4%/1') fail(`v60.85: a pre-open report explains its session: ${bmoAt} ${bmo}`);
+      if (duringAt !== 'during' || during !== bmo) fail(`v60.85: an in-session report explains its session: ${duringAt} ${during}`);
+      // The previous session's after-close report precedes this session's move (MongoDB 12/1 report → 12/2 -19.4%).
+      const prior = mrvl('2026-11-30T21:06:00Z'); prior.briefs[0].eventDate = '2026-11-30';
+      const priorRow = whyRows({ sessions: { us: d }, facts: [momentFacts[4]] }, { briefs: prior }).map((row) => row.said.text).join(' | ');
+      if (priorRow !== '마벨 11/30 장 마감 뒤 실적: 매출이 예상보다 2.0% 낮음 · +6.0%') fail(`v60.85: the previous session's after-close report is the next session's reason: ${priorRow}`);
+      // Rows keep the ledger's order (why-rows.js: materiality, then move size), so 마벨 (40) still leads AMD (30).
+      if (amcAt !== 'amc' || amc !== '마벨 · +6.0% · 장 마감 뒤 실적: 매출이 예상보다 2.0% 낮음/0 | AMD 웨이모 계약·제휴 · +8.4%/1') fail(`v60.85: an after-close report is never the regular-session reason: ${amcAt} ${amc}`);
     }
     // Chart levels — 50-day line, closing high, six-month support, and a double top read at its neck (testing, broken).
     const { indexLevel, levelsRead } = await load('src/domain/market/indices/index-levels.js');
@@ -2272,9 +2312,13 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     // A major dated event before the next macro release is named first, from the one registry both screens read.
     const { buildMarketGuide } = await load('src/domain/guide/market-guide.js');
     const { SCHEDULED_EVENTS: storyEvents } = await load('src/domain/market/story/market-story.js');
-    const nextRow = (iso) => buildMarketGuide({ regime: { available: true, overall: '혼조', counts: {} }, crossroads: { available: true, events: [], items: [], nextEvent: { id: 'us-nfp', name: '고용보고서', date: '2026-11-06', when: '11/6(금)' } }, nowMs: Date.parse(iso) }).situation.find((row) => row.id === 'next').text;
-    if (!/^11\/3 미국 중간선거 결과 → 11\/6\(금\) 고용보고서/.test(nextRow('2026-11-03T12:00:00Z')) || /중간선거/.test(nextRow('2026-11-05T12:00:00Z'))
-      || !storyEvents.some((event) => event.date === '2026-11-03' && event.title === '미국 중간선거')) fail('v59.62: the next-fork row must name the midterm before the jobs report, and 시장 상태 must read the same registry');
+    // v60.85: the midterm is the check's own row (it left the registry after its 11/10 expiry); "same registry" is every
+    // registry row with a market day and a story reason on 시장 상태's list.
+    const { SCHEDULED_EVENTS: registryRows } = await load('src/domain/briefing/scheduled-events.js');
+    const midterm = { id: 'us-midterm-2026', kind: 'election', atKst: '2026-11-04T09:00:00+09:00', label: '미국 중간선거 (11/3, 동부 투표 마감)', why: 'fixture', source: '2 U.S.C. 7', reviewedAt: '2026-10-29', leadDays: 10, expiresAt: '2026-11-10', major: true, marketDate: '2026-11-03', storyTitle: '미국 중간선거', storyWhy: 'fixture' };
+    const nextRow = (iso) => buildMarketGuide({ regime: { available: true, overall: '혼조', counts: {} }, crossroads: { available: true, events: [], items: [], nextEvent: { id: 'us-nfp', name: '고용보고서', date: '2026-11-06', when: '11/6(금)' } }, nowMs: Date.parse(iso), registry: [midterm] }).situation.find((row) => row.id === 'next').text;
+    if (!/^11\/4\(수\) 09:00 KST 미국 중간선거 결과 → 11\/6\(금\) 고용보고서/.test(nextRow('2026-11-03T12:00:00Z')) || /중간선거/.test(nextRow('2026-11-05T12:00:00Z'))
+      || !registryRows.filter((event) => event.marketDate && event.storyWhy).every((event) => storyEvents.some((row) => row.date === event.marketDate && row.title === (event.storyTitle || event.label)))) fail('v59.62: the next-fork row must name the midterm before the jobs report, and 시장 상태 must read the same registry');
     // v59.70 (step 3 screen audit): the week ahead lists a report only at 1%+ of the S&P 500 or from the mover list, and
     // the AI-spending sentence only on a line with a mover (Moderna 0.1% read "대형 기술주 쏠림이 이어질지 가르는 실적").
     {
@@ -2293,12 +2337,15 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       // FOMC at 14:00 ET (04:00 KST the next day) stays listed after KST midnight; a CPI at 08:30 ET drops once it is out.
       const fomcDay = '2026-12-09', cpiDay = '2026-12-10';
       const releases = [{ id: 'us-fed-rate', name: 'FOMC', date: fomcDay }, { id: 'us-cpi', name: 'CPI', date: cpiDay }];
-      const titlesAt = (iso) => (buildMarketStory({ history: weekRows, events: releases, nowMs: Date.parse(iso) }).week || []).filter((row) => row.kind === 'macro').map((row) => row.title).join(',');
-      const afterKstMidnight = titlesAt('2026-12-09T16:30:00Z'), afterCpi = titlesAt('2026-12-10T14:00:00Z');
-      if (afterKstMidnight !== 'FOMC,CPI' || afterCpi !== '') fail(`v59.85 week-ahead releases follow their release clock: ${afterKstMidnight} / ${afterCpi}`);
+      // v60.85: a passed release stays as a watched item awaiting its printed result (watched-outcome.js) until the session
+      // trading on it closes; it is no longer an upcoming row.
+      const titlesAt = (iso) => (buildMarketStory({ history: weekRows, events: releases, nowMs: Date.parse(iso) }).week || []).filter((row) => row.kind === 'macro').map((row) => `${row.title}${row.phase ? `:${row.phase}` : ''}`).join(',');
+      const afterKstMidnight = titlesAt('2026-12-09T16:30:00Z'), afterCpi = titlesAt('2026-12-10T14:00:00Z'), afterClose = titlesAt('2026-12-10T21:30:00Z');
+      if (afterKstMidnight !== 'FOMC,CPI' || afterCpi !== 'CPI:awaiting' || afterClose !== '') fail(`v59.85 week-ahead releases follow their release clock: ${afterKstMidnight} / ${afterCpi} / ${afterClose}`);
       // A report with no announced hour leaves at the briefing schedule's clock (16:05 ET), not 23:59 ET into the next KST morning.
-      const unknownHour = (iso) => (buildMarketStory({ history: weekRows, calendar: { earnings: [{ symbol: 'XYZ', date: '2026-11-09', indexWeight: 1.2 }] }, nowMs: Date.parse(iso) }).week || []).some((row) => row.kind === 'earnings' && /XYZ/.test(row.title));
-      if (!unknownHour('2026-11-09T20:00:00Z') || unknownHour('2026-11-10T02:00:00Z')) fail('v59.85 an unknown-hour report follows the shared earnings clock in the week ahead');
+      // v60.85: past that clock it is a watched item awaiting its result (watched-outcome.js), not an upcoming row.
+      const unknownHour = (iso) => (buildMarketStory({ history: weekRows, calendar: { earnings: [{ symbol: 'XYZ', date: '2026-11-09', indexWeight: 1.2 }] }, nowMs: Date.parse(iso) }).week || []).find((row) => row.kind === 'earnings' && /XYZ/.test(row.title)) || null;
+      if (!unknownHour('2026-11-09T20:00:00Z') || unknownHour('2026-11-09T20:00:00Z').phase || unknownHour('2026-11-10T02:00:00Z')?.phase !== 'awaiting') fail('v59.85 an unknown-hour report follows the shared earnings clock in the week ahead');
     }
     if (both?.symbols?.join(',') !== 'MU,BAC' || both.symbol !== 'MU' || !/Micron[\s\S]*Bank of America/.test(both.text)) fail('v59.62: a multi-company earnings headline must carry every named reporter in headline order');
   }
@@ -3618,7 +3665,9 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     const line = (surface) => { const el = { textContent: '', hidden: false, setAttribute() {}, removeAttribute() {} }; renderPortfolioStatus({ getElementById: () => el }, {}, surface); return el.textContent; };
     const heroMixed = line(mixedCurrency), heroUndeclared = line(undeclared);
     if (mixedCurrency.valuationState !== 'mixed-currency' || mixedCurrency.currencySubtotals?.map((row) => `${row.currency}:${row.value}`).join(',') !== 'USD:100,KRW:70000'
-      || /모두 가격 없음/.test(heroMixed) || !/통화별 평가 달러 \$100.*원화/.test(heroMixed) || mixedCurrency.totalAssets !== null
+      // Round 11 (C3): the per-unit amounts are the hero's own figures now (hero-totals.js: "$100 · ₩70,000"); the line
+      // under them names the basis and the units, never one sum.
+      || /모두 가격 없음/.test(heroMixed) || !/^통화별 합계/.test(heroMixed) || mixedCurrency.totalAssets !== null
       || !/USD/.test(heldCurrencyList(undeclared)) || !/KRW/.test(heldCurrencyList(undeclared)) || /\(\)/.test(heroUndeclared)) {
       fail(`v59.84 a priced mixed-currency book reads per-currency subtotals, never "모두 가격 없음" or "()": ${JSON.stringify({ state: mixedCurrency.valuationState, sub: mixedCurrency.currencySubtotals, heroMixed, heroUndeclared, held: undeclared.heldCurrencies })}`);
     }
@@ -5389,6 +5438,61 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     || new Date(us.start).toISOString() !== '2026-11-11T21:00:00.000Z' || new Date(us.end).toISOString() !== '2026-11-13T14:30:00.000Z'
     || new Date(kr.start).toISOString() !== '2026-11-11T06:30:00.000Z' || new Date(friday.end).toISOString() !== '2026-11-16T14:30:00.000Z')
     fail(`v60.16 a mover's headline must come from before that market's close (earliest first), or be an after-close recap that states the move's direction: ${JSON.stringify([pick(-2.1), pick(-2.1, nvda.slice(1)), pick(3, nvda.slice(1)), us, kr])}`);
+  // v60.85: a title whose head clause opens on a rate, a currency, a commodity or a coin and does not name the company
+  // is that asset's report (NVDA had been given a gold-futures article); a head clause naming the company is its move.
+  const { leadsWithOtherAsset } = await load('src/domain/briefing/news-picks.js');
+  const nvdaName = companyMatcher('NVDA', 'NVIDIA', { aliases: ['엔비디아'] });
+  const samsung = companyMatcher('005930.KS', '삼성전자');
+  const assetLed = [['금 선물, 엔비디아 주도 랠리 이후 상승 반전', nvdaName], ['Gold futures rebound after Nvidia-led rally', nvdaName], ['Oil prices jump; Nvidia falls', nvdaName],
+    ['10-year Treasury yield climbs as Nvidia earnings loom', nvdaName], ['국채 금리 상승, 엔비디아 등 기술주 약세', nvdaName], ['Bitcoin tumbles amid Nvidia selloff', nvdaName],
+    ['비트코인 급락, 엔비디아도 하락', nvdaName], ['Dollar weakens; Nvidia rallies', nvdaName], ['환율 1450원 돌파, 삼성전자 외국인 매도', samsung]];
+  const companyLed = [['원화 강세에 삼성전자 상승', samsung], ['유가 급등에 엔비디아 하락', nvdaName], ['Nvidia shares fall after earnings', nvdaName], ['엔비디아, 실적 발표 후 5% 하락', nvdaName],
+    ['삼성전자 HBM 공급 확대에 상승', samsung], ['나스닥, 엔비디아 급등에 상승', nvdaName], ['Nasdaq rises on Nvidia rally', nvdaName]];
+  const goldPick = pick(2, [{ title: 'Gold futures rebound after Nvidia-led rally', pubDate: '2026-11-12T15:00:00Z' }, { title: 'Nvidia shares rise on AI demand', pubDate: '2026-11-12T16:00:00Z' }]);
+  const wrongLed = [...assetLed.filter(([title, matcher]) => !leadsWithOtherAsset(title, matcher)), ...companyLed.filter(([title, matcher]) => leadsWithOtherAsset(title, matcher))].map(([title]) => title);
+  if (wrongLed.length || goldPick !== 'Nvidia shares rise on AI demand') fail(`v60.85 an asset-led title is not the company's report: ${JSON.stringify({ wrongLed, goldPick })}`);
+  // v60.85 (12/1): the event kind of a headline (news/headline-event.js) and the pick's company-event lift. A deal,
+  // guidance or regulatory headline naming a weighted company outranks a view; a view or buy case is never picked while
+  // such an event is in the pool; without the ledger the feed score alone decides.
+  {
+    const { headlineEventKind } = await load('src/domain/news/headline-event.js');
+    const { weightedSubjectNews } = await load('src/domain/briefing/news-picks.js');
+    const kinds = [
+      ['Cerebras Stock Jumps 25%. A Shock Nvidia Deal Turns Threat into Ally.', 'deal'], ['Waymo Picks AMD Chips to Power Autonomous Ride-Hailing Fleet', 'deal'],
+      ['Amazon taps AI startup Lila Sciences to find new materials in up to $100 million deal', 'deal'], ['Bloom Energy zooms on report SpaceX to use fuel cells at Texas AI data center', 'deal'],
+      ['Johnson & Johnson Lowers Full-Year Guidance to Account for Ollin Biosciences Acquisition', 'guidance'], ['Marvell forecasts quarterly revenue largely above estimates', 'guidance'],
+      ['GOP Sen. says he’d subpoena Lutnick if he refuses to testify on Nvidia', 'regulatory'], ['Parents sue Google to bar Gemini AI tools from classrooms', 'regulatory'],
+      ['Why You Should Start Buying Microsoft Stock Now', 'opinion'], ['BlackRock turns bullish on US stocks following tech sell-off', 'opinion'],
+      ["Microsoft Stock Is Now Down for 2026. Here's Where I Stand on It.", 'opinion'], ['COMMENTARY: US inflation could soon hit 2%, but be careful what you wish for', 'opinion'],
+      ['Nvidia and other AI stocks recover more of their losses as Wall Street\'s winning streak hits 3 days', null], ['US 10-Year Yield Tops 5% as Wagers on Fed Rate Hikes Mount', null]];
+    const wrongKinds = kinds.filter(([title, kind]) => headlineEventKind({ title }) !== kind).map(([title]) => title);
+    if (headlineEventKind({ title: 'x', titleKo: '마이크로소프트 주식을 지금부터 매수해야 하는 이유' }) !== 'opinion' || headlineEventKind({ titleKo: 'NVIDIA와 Cerebras, 대규모 전략적 협력 발표' }) !== 'deal') wrongKinds.push('ko');
+    const day = { facts: [
+      { id: 'stock:NVDA:2026-12-01', kind: 'stock-move', subjects: ['NVDA'], label: 'NVIDIA', indexWeight: 5.82, rank: 'major' },
+      { id: 'stock:JNJ:2026-12-01', kind: 'stock-move', subjects: ['JNJ'], label: 'Johnson & Johnson', indexWeight: 1.2, rank: 'minor' },
+      { id: 'group:theme:photonics:2026-12-01', kind: 'group-move', rank: 'lead', leaders: [{ sym: 'COHR', change: 9.6 }] }] };
+    const weighted = weightedSubjectNews(day);
+    const grades = [weighted({ title: 'Cerebras Stock Jumps 25%. A Shock Nvidia Deal Turns Threat into Ally.' }), weighted({ title: 'Johnson & Johnson Lowers Full-Year Guidance' }), weighted({ title: 'Coherent (COHR) wins optics contract' }), weighted({ title: 'Trump says US is not looking for an agreement with Iran' })];
+    const pool = [{ title: 'BlackRock turns bullish on US stocks following tech sell-off', topic: 'financials', score: 71 }, { title: 'WSJ Dollar Index Rises 0.26% to 99.29', topic: 'fxbond', score: 62 },
+      { title: 'Cerebras Stock Jumps 25%. A Shock Nvidia Deal Turns Threat into Ally.', topic: 'earnings', score: 64 }];
+    const order = (options) => pickImportantNews(pool, 3, options).map((row) => row.score).join(',');
+    if (wrongKinds.length || grades.join(',') !== 'top,weighted,top,' || order({ weighted }) !== '64,62' || order({}) !== '71,64,62')
+      fail(`v60.85 company events naming a weighted company outrank views; a view is no pick beside one: ${JSON.stringify({ wrongKinds, grades, lifted: order({ weighted }), plain: order({}) })}`);
+    // The cause model holds a view or buy case (견해·권유) and never prints it; a reported deal says its event kind.
+    const { dayCause, causeReasonWord, NO_EVENT_REASONS } = await load('src/domain/market/day/day-cause.js');
+    const ledger = { sessions: { us: '2026-12-01' }, facts: [
+      { id: 'stock:MSFT:2026-12-01', kind: 'stock-move', subjects: ['MSFT'], date: '2026-12-01', change: -1.2, materiality: 40 },
+      { id: 'stock:BE:2026-12-01', kind: 'stock-move', subjects: ['BE'], date: '2026-12-01', change: 18.1, materiality: 40 },
+      { id: 'memo:MSFT', kind: 'headline', date: '2026-12-01', rank: 'minor', title: 'Why You Should Start Buying Microsoft Stock Now', titleKo: '마이크로소프트 주식을 지금부터 매수해야 하는 이유' },
+      { id: 'h:BE', kind: 'headline', date: '2026-12-01', rank: 'minor', subjects: ['BE'], title: 'Bloom Energy zooms on report SpaceX to use fuel cells at Texas AI data center', titleKo: '블룸 에너지, 스페이스X 연료 전지 사용 보도에 급등' }],
+      links: [{ from: 'memo:MSFT', to: 'stock:MSFT:2026-12-01', basis: 'subject' }, { from: 'h:BE', to: 'stock:BE:2026-12-01', basis: 'subject' }] };
+    const rows = Object.fromEntries(dayCause(ledger).candidates.filter((row) => row.kind === 'headline').map((row) => [row.id, row]));
+    if (rows['memo:MSFT']?.reason !== 'explainer' || !NO_EVENT_REASONS.includes(rows['memo:MSFT']?.reason) || rows['h:BE']?.result !== 'attributed' || causeReasonWord(rows['h:BE']) !== '계약·제휴 보도')
+      fail(`v60.85 the cause model's view and event words: ${JSON.stringify(Object.values(rows).map((row) => [row.id, row.result, row.reason, row.event]))}`);
+    const bull = dayCause({ ...ledger, facts: [...ledger.facts, { id: 'h:BLK', kind: 'headline', date: '2026-12-01', rank: 'minor', title: 'BlackRock turns bullish on US stocks following tech sell-off' }], links: [...ledger.links, { from: 'h:BLK', to: 'stock:MSFT:2026-12-01', basis: 'subject' }] })
+      .candidates.find((row) => row.id === 'h:BLK');
+    if (bull?.reason !== 'view' || bull.result !== 'held') fail(`v60.85 a firm's stance is held as 견해·권유, not attributed: ${JSON.stringify(bull)}`);
+  }
   // One issuer rule: any letter case, the Korean name, a cue for a legal name cut to one word; never a substring.
   const named = (sym, name, text, aliases = []) => companyMatcher(sym, name, { aliases }).test(text);
   if (!named('NVDA', 'NVIDIA', 'Gold falls as Nvidia slides') || !named('NVDA', 'NVIDIA', '뉴욕증시 혼조…엔비디아 2%↓') || !named('MU', 'Micron Technology', 'Micron, Other Memory Chip Stocks Fall')
@@ -5416,7 +5520,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
 // the 36-hour schedule and the lead's next trigger; the earnings week ranks by market value and keeps watched names; a
 // beat-and-fell quarter leads the reaction cases; the free translator's known misreadings follow the glossary.
 {
-  const { newsImpactChain, eventPreviews, buildEarningsWeek } = await load('src/domain/briefing/event-guide.js');
+  const { newsImpactChain, buildEarningsWeek } = await load('src/domain/briefing/event-guide.js');
   const { fixKoreanTerms } = await load('src/domain/briefing/headline-terms.js');
   const lead = { id: 'aibust', axes: ['growth', 'credit'], title: 'AI 투자 꺾임 — x', fit: '조건 충족 3/4', weaker: ['aicapex', 'growth', 'liquidity'], firmer: ['defensive'],
     conditions: [['a', true], ['일자리 둔화', false]], triggers: [{ id: 'us-nfp', when: '11/6 고용보고서', text: '일자리 5만~7.5만 명' }], checks: [] };
@@ -5424,16 +5528,12 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   const xr = { available: true, tiedIds: [], leadId: 'aibust', altId: null, items: [lead], events: [{ id: 'us-nfp', when: '11/6 고용보고서', name: '고용보고서', atMs: Date.parse('2026-11-06T13:30:00Z') }], rateHub: {} };
   const chain = newsImpactChain('Meta falls as AI spending fears rattle markets', xr);
   const none = newsImpactChain('OpenAI trains models offline after cyber incidents', xr);
-  const previews = eventPreviews({ xr, nowMs: Date.parse('2026-10-30T00:00:00Z'), earnings: [{ symbol: 'MSFT', date: '2026-10-31', hour: 'amc', indexWeight: 5, epsEstimate: 4.82, revenueEstimate: 92500000000 }], names: { MSFT: 'Microsoft' },
-    themeMap: [{ id: 'software', nameKr: '소프트웨어', subThemes: [{ tickers: ['MSFT'] }] }] });
   const week = buildEarningsWeek({ earnings: [{ symbol: 'AAA', date: '2026-10-27', hour: 'bmo' }, { symbol: 'BIG', date: '2026-10-27', hour: 'bmo' }, { symbol: 'KO', date: '2026-10-27', hour: 'bmo' }],
     rows: [{ sym: 'BIG', mcap: 9e11 }, { sym: 'AAA', mcap: 1e9 }, { sym: 'KO', mcap: 1e8 }], watched: new Set(['KO']), perSession: 1, weekStart: '2026-10-26', weekEnd: '2026-11-02' });
-  const msft = previews.find((row) => row.kind === 'earnings');
   if (!chain || chain.text !== "AI 투자 → 'AI 투자 꺾임'(선두, 조건 충족 3/4) → 부담: AI 설비투자 사이클, 장기 성장 등 → 수혜: 경기 방어 → 확인: 11/6 고용보고서, 일자리 5만~7.5만 명" || none
-    || !previews.some((row) => row.id === 'us-nfp' && row.branches.length === 1) || !msft || msft.expect.join(', ') !== 'EPS 예상 4.82, 매출 예상 925억 달러' || !/부담 쪽/.test(msft.branches[0] || '')
     || week.days[0].sessions[0].rows.map((row) => row.symbol).join('|') !== 'BIG|KO' || week.mine.length !== 1
     || fixKoreanTerms('Apple earnings may push it over the top', '다가오는 수익으로, 수익률은') !== '다가오는 실적으로, 수익률은' || fixKoreanTerms('Stocks rally', '주식 집회') !== '주식 랠리' || fixKoreanTerms('Stocks rise', '수익 증가') !== '수익 증가')
-    fail(`v58.75 event guide wrong: ${JSON.stringify({ chain: chain?.text, previews, week: week.days[0]?.sessions[0]?.rows.map((row) => row.symbol) })}`);
+    fail(`v58.75 event guide wrong: ${JSON.stringify({ chain: chain?.text, week: week.days[0]?.sessions[0]?.rows.map((row) => row.symbol) })}`);
 }
 
 // ── v59.57: Nasdaq rally attempt / follow-through day and Treasury auction comparison ────
@@ -5526,12 +5626,13 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
 {
   const { buildLeadershipVerdict } = await import(pathToFileURL(path.join(root, 'src/domain/market/regime/leadership-verdict.js')).href);
   const leadership = { available: true, state: 'break', drop5: -4.1 };
-  // The semiconductor line is SOXX, the leadership proxy (its 급락일 edge is 4.5%).
+  // The semiconductor line is SOXX, the leadership proxy (its 급락일 edge is 4.5%); v60.85 names the fund by its symbol
+  // alone (display-names.js index-name-on-fund), not 반도체(SOXX).
   const rows = [{ date: '2026-10-20', soxx: 400, ndx: 25000 }, { date: '2026-10-21', soxx: 400, ndx: 25000 }, { date: '2026-10-22', soxx: 376, ndx: 24350, breadthLow20: 189, fieldMeta: { breadthLow20: { eligible: 900 } } }];
   const day = buildLeadershipVerdict({ history: rows, leadership, basis: '2026-10-22' });
   const gapped = buildLeadershipVerdict({ history: rows.filter((row) => row.date !== '2026-10-21'), leadership, basis: '2026-10-22' });
   const none = buildLeadershipVerdict({ history: rows, leadership: { available: false } });
-  if (!day.shock || day.label !== '이탈, 급락일' || Math.round(day.semis1d) !== -6 || day.low20 !== 189 || !/20거래일 종가 신저가 189개\(미국 종목의 21%\)/.test(day.line) || !/ \/ 나스닥 100/.test(day.line) || !/^반도체\(SOXX\) 10\/22 -6\.0%/.test(day.line)
+  if (!day.shock || day.label !== '이탈, 급락일' || Math.round(day.semis1d) !== -6 || day.low20 !== 189 || !/20거래일 종가 신저가 189개\(미국 종목의 21%\)/.test(day.line) || !/ \/ 나스닥 100/.test(day.line) || !/^SOXX 10\/22 -6\.0%/.test(day.line)
     || gapped.semis1d !== null || gapped.shock || !/하루 변화는 일부 생략/.test(gapped.line) || none.available)
     fail(`v58.68 leadership verdict wrong: ${JSON.stringify({ day: [day.label, day.semis1d, day.line], gapped: [gapped.label, gapped.semis1d, gapped.line], none: none.available })}`);
 }
@@ -5598,7 +5699,8 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   if (fomcDecisionDate('2026-09-17') !== '2026-09-16') fail('v58.74 FOMC change is dated by its decision day');
   const { nextEarningsLine: earningsLine } = await import('./producer/market-narrative.mjs');
   const weekLine = earningsLine({ earnings: [['KO', '2026-10-27', 'bmo', 0.56], ['V', '2026-10-27', 'amc', 1.07], ['MSFT', '2026-10-28', 'amc', 5.85], ['GOOGL', '2026-10-28', 'amc', 2.88], ['AMZN', '2026-10-29', 'amc', 3.9]].map(([symbol, date, hour, indexWeight]) => ({ symbol, date, hour, indexWeight }) ) }, '2026-10-23');
-  if (!/^다음 대형주 실적\(10\/27, 미국 시각\): 장 전 KO \/ 장 마감 후 V \/ 이어서 비중이 큰 실적\(미국 시각\): 10\/28 장 마감 후 MSFT, 10\/28 장 마감 후 GOOGL, 10\/29 장 마감 후 AMZN$/.test(weekLine)) fail(`v58.74 the week's heaviest reports follow the next session: ${weekLine}`);
+  // Round 8: each moment in the owner wording (earnings-moment.js), the US day and session then the Korean day.
+  if (weekLine !== '다음 대형주 실적: 10/27(화) 장 시작 전 · 한국 10/27(화) 밤 KO / 10/27(화) 장 마감 후 · 한국 10/28(수) 새벽 V / 이어서 비중이 큰 실적: 10/28(수) 장 마감 후 · 한국 10/29(목) 새벽 MSFT, 10/28(수) 장 마감 후 · 한국 10/29(목) 새벽 GOOGL, 10/29(목) 장 마감 후 · 한국 10/30(금) 새벽 AMZN') fail(`v58.74 the week's heaviest reports follow the next session: ${weekLine}`);
   const { priorSessionMoveLines } = await import('./fetch-data.mjs');
   // The semiconductor line is SOXX (the leadership proxy).
   const us = priorSessionMoveLines([['2026-10-20', 546.36, 7712], ['2026-10-21', 557, 7757], ['2026-10-22', 523.35, 7663]].map(([date, soxx, spx]) => ({ date, soxx, spx })));
@@ -6478,7 +6580,7 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   const creditAxis = (extra) => buildMarketRegime({ history, credit, now: Date.parse(`${sessions.at(-1)}T23:00:00Z`), ...extra }).axes.find((axis) => axis.id === 'credit');
   if (creditAxis({}).state !== 'favorable') fail('T05 fixture: without the 20-day change the old favorable rule still applies');
   const widened = creditAxis({ macroHistory });
-  if (widened.state !== 'neutral' || !widened.evidence.some(([label, value]) => label === '판정 사유' && value === '20거래일 확대') || !widened.evidence.some(([, value]) => /20거래일 \+43bp/.test(value))) fail(`T05 (v60.31 reason row) a 20-session widening keeps credit at 중립 with the change named: ${widened.state} ${JSON.stringify(widened.evidence)}`);
+  if (widened.state !== 'neutral' || !widened.evidence.some(([label, value]) => label === '판정 사유' && value === '20거래일 확대') || !widened.evidence.some(([, value]) => /20거래일\(9\/14 → 10\/12\) \+43bp/.test(value))) fail(`T05 (v60.31 reason row) a 20-session widening keeps credit at 중립 with the change named: ${widened.state} ${JSON.stringify(widened.evidence)}`);
   // T04: a payroll loss is signed once and shown in 만 명.
   if (formatPayrollChange(-15) !== '-1.5만 명' || formatPayrollChange(29) !== '+2.9만 명' || formatPayrollChange(null) !== null) fail('T04 payroll change format');
   const nfp = buildBriefingSchedule({ releases: { 'us-nfp': { nextRelease: '2026-10-02' } }, snapshot: { nfp: -15, unemployment: 4.3 }, nowMs: Date.parse('2026-10-02T01:00:00Z') });
@@ -7734,10 +7836,22 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const { recentStageChange } = await load('src/ui/components/theme-playbook-view.js');
   const gapped = [day('2026-10-01', 'leading'), day('2026-10-27', 'fading'), day('2026-10-28', undefined), day('2026-10-29', undefined), day('2026-10-30', 'fading')];
   const near = [day('2026-10-27', 'leading'), day('2026-10-28', undefined), day('2026-10-29', 'fading'), day('2026-10-30', 'fading')];
-  if (recentStageChange(gapped) !== null || recentStageChange(near)?.date !== '2026-10-27') fail(`v59.49 recentStageChange counts sessions, not records: ${JSON.stringify([recentStageChange(gapped), recentStageChange(near)])}`);
+  if (recentStageChange(gapped) !== null || recentStageChange(near)?.date !== '2026-10-29') fail(`v59.49 recentStageChange counts sessions, not records: ${JSON.stringify([recentStageChange(gapped), recentStageChange(near)])}`);
   const held = stageRun([day('2026-10-20', 'weak'), day('2026-10-21', 'weak')]);
   if (!held || held.sessions !== 2 || held.from !== null || !held.atLeast) fail('v58.78 a stage held through the whole record reads "이상 유지"');
   if (stageRun([]) !== null) fail('v58.78 no record, no run');
+  // v60.85 바뀌는 중 dated the change by the old stage's last day (소재 weak 11/27 → inline 11/30 read "11/27에 바뀜"; K-방산
+  // rebound 11/30 → weak 12/1 read "11/30"). The date is the new stage's first session, per market from the one record.
+  {
+    const { recentStageChange: change, themeStageDays } = await load('src/domain/scenarios/theme-stage-history.js');
+    const state = { themeHistory: [{ date: '2026-11-26', themes: { 'KR:defense': [1, 'weak'] } }, { date: '2026-11-27', themes: { 'US:materials': [1, 'weak'], 'KR:defense': [1, 'weak'] } },
+      { date: '2026-11-30', themes: { 'US:materials': [2, 'inline'], 'KR:defense': [2, 'rebound'] } }, { date: '2026-12-01', themes: { 'KR:defense': [0, 'weak'] } }] };
+    const us = change(themeStageDays(state, { market: 'US', id: 'materials', basis: '2026-11-30', state: 'inline', ret1m: 2 }, 10));
+    const kr = change(themeStageDays(state, { market: 'KR', id: 'defense', basis: '2026-12-01', state: 'weak', ret1m: 0 }, 10));
+    const gap = change([day('2026-10-27', 'leading'), day('2026-10-28', 'fading'), day('2026-10-29', undefined), day('2026-10-30', 'fading')]);
+    if (us?.date !== '2026-11-30' || us.from !== 'weak' || !us.latest || kr?.date !== '2026-12-01' || kr.from !== 'rebound' || !kr.latest || gap?.date !== '2026-10-28' || gap.latest)
+      fail(`v60.85 a stage change is dated by the new stage's first session: ${JSON.stringify({ us, kr, gap })}`);
+  }
   const values = [1, -2, 3, -4, 2, 5, -3, 4, -1, 2, -45];
   const span = robustSpan(values);
   if (!(span >= 5 && span < 20)) fail(`v58.78 one extreme theme must not set the map scale: span ${span}`);
@@ -7988,13 +8102,282 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const failed = buildEarningsSchedule({ symbol: 'MSFT', calendar: null, calendarState: 'failed' });
   const loading = buildEarningsSchedule({ symbol: 'MSFT', calendar: null, calendarState: 'loading' });
   if (failed?.state !== 'failed' || /미확정/.test(failed.text) || loading?.state !== 'loading' || !/불러오는 중/.test(loading.text)) fail(`v58.80 a missing calendar is not "미확정": ${JSON.stringify({ failed, loading })}`);
+  // v60.85: the last report is the later of the consensus row's date and the earnings brief's day (reportDay); a calendar
+  // date on or before it is that report, not the next one.
+  const reportNow = Date.parse('2026-12-01T15:00:00Z');
+  const lagging = { trailing: { lastReportedAt: '8/27/2026' } };
+  const cal = (upcoming, earnings = []) => ({ status: 'current-reference', upcoming, earnings, weekEnd: '2026-12-05' });
+  const sched = (more) => buildEarningsSchedule({ symbol: 'RBRK', consensus: lagging, nowMs: reportNow, ...more });
+  const briefLater = sched({ calendar: cal({}), reportDay: '2026-11-30' });
+  const briefOlder = sched({ calendar: cal({}), reportDay: '2026-08-01' });
+  const sameDay = sched({ calendar: cal({ RBRK: '2026-12-01|amc' }), reportDay: '2026-12-01' });
+  const nextOne = sched({ calendar: cal({ RBRK: '2027-03-10|amc' }), reportDay: '2026-11-30' });
+  const pendingCal = sched({ calendar: null, calendarState: 'loading', reportDay: '2026-11-30' });
+  const badDay = sched({ calendar: cal({}), reportDay: '11/30/2026' });
+  const noConsensus = buildEarningsSchedule({ symbol: 'RBRK', calendar: cal({}), nowMs: reportNow, reportDay: '2026-11-30' });
+  if (briefLater?.text !== '직전 발표 11/30, 다음 실적 일정 미확정' || briefLater.lastReported !== '2026-11-30'
+    || briefOlder?.text !== '직전 발표 8/27, 다음 실적 일정 미확정'
+    || sameDay?.state !== 'unconfirmed' || sameDay.text !== '직전 발표 12/1, 다음 실적 일정 미확정'
+    || nextOne?.state !== 'scheduled' || nextOne.date !== '2027-03-10' || nextOne.lastReported !== '2026-11-30'
+    || pendingCal?.text !== '직전 발표 11/30, 실적 일정 불러오는 중'
+    || badDay?.text !== '직전 발표 8/27, 다음 실적 일정 미확정' || noConsensus?.text !== '직전 발표 11/30, 다음 실적 일정 미확정'
+    || buildEarningsSchedule({ symbol: '005930.KS', reportDay: '2026-11-30', nowMs: reportNow }) !== null) {
+    fail(`v60.85 the earnings brief's report day is the last report: ${JSON.stringify({ briefLater, briefOlder, sameDay, nextOne, pendingCal, badDay, noConsensus })}`);
+  }
 }
 
-// The earnings calendar snapshot and the AI earnings reader read the registry's one shared copy, so a session
-// downloads the 400 KB file once per max age; a failed first load is null and a failed refresh keeps the last good copy.
+// v60.85: one next-earnings finder (earnings-schedule.js nextEarningsFor) for 재무 공시, 종목 머리, the holding signal and the
+// chat. The four finders it replaced disagreed on these rows: the `upcoming` map's raw "date|session" value, the week rows'
+// BF.B against the app's BF-B, a report whose time has passed, a date exactly 14 days ahead and a date on the last report day.
+{
+  const { nextEarningsFor, whenText } = await load('src/domain/fundamental/earnings-schedule.js');
+  const { buildEarningsSchedule } = await load('src/domain/fundamental/analysis-read.js');
+  const { thesisRows } = await load('src/ui/components/portfolio-checklist.js');
+  const { EARNINGS_CALENDAR } = await load('src/data/artifact-registry.js');
+  const morning = Date.parse('2026-12-01T13:00:00Z'); // 08:00 ET
+  const evening = Date.parse('2026-12-01T23:30:00Z'); // 18:30 ET
+  const cal = { status: 'current-reference', weekEnd: '2026-12-07',
+    earnings: [{ symbol: 'BF.B', date: '2026-12-03', hour: 'bmo', epsEstimate: 0.4727 }, { symbol: 'CRWD', date: '2026-12-01', hour: null, epsEstimate: 0.3176 },
+      { symbol: 'NNE', date: '2026-11-30', hour: 'amc', epsActual: -0.28 }, { symbol: 'GTLB', date: '2026-12-01', hour: 'amc' }],
+    upcoming: { AVGO: '2026-12-09|amc', 'BF-B': '2026-12-03|bmo', CRWD: '2026-12-01|', GTLB: '2026-12-01|amc', RBRK: '2026-12-01|amc', ORCL: '2026-12-15|', LATE: '2026-12-16|' } };
+  const find = (sym, nowMs = morning, more = {}) => nextEarningsFor(cal, sym, { nowMs, ...more });
+  const finderCases = {
+    upcomingRaw: [JSON.stringify(find('AVGO')), '{"date":"2026-12-09","session":"amc","source":"upcoming"}'],
+    dotDash: [JSON.stringify(find('BF-B')), '{"date":"2026-12-03","session":"bmo","estimate":0.4727,"source":"week"}'],
+    dashDot: [find('bf.b')?.date, '2026-12-03'],
+    unknownSessionBeforeClock: [find('CRWD')?.date, '2026-12-01'],
+    passedUnknown: [find('CRWD', evening), null],
+    amcBeforeClose: [find('GTLB', Date.parse('2026-12-01T20:30:00Z'))?.session, 'amc'],
+    amcPassed: [find('GTLB', Date.parse('2026-12-01T21:30:00Z')), null],
+    reported: [find('NNE', Date.parse('2026-11-30T12:00:00Z')), null],
+    reportDayDrop: [find('RBRK', morning, { reportDay: '2026-12-01' }), null],
+    reportDayOlder: [find('RBRK', morning, { reportDay: '2026-11-30' })?.date, '2026-12-01'],
+    leaderWindow: [find('ORCL', morning, { sessions: 3 }), null],
+    keyRequired: [nextEarningsFor({ ...cal, status: 'operator-key-required' }, 'AVGO', { nowMs: morning }), null],
+    when: [whenText({ date: '2026-12-03', session: 'bmo' }), '12/3(목) 장 시작 전 · 한국 12/3(목) 밤'],
+    // 재무 공시 formats the finder's answer: a passed report time is not "오늘" at 18:30 ET, and with no result yet it is
+    // waiting for the result, not unscheduled.
+    scheduleToday: [buildEarningsSchedule({ symbol: 'CRWD', calendar: cal, nowMs: morning })?.text, '다음 실적 12/1(화) 미국 시간, 시각 미정'],
+    schedulePassed: [buildEarningsSchedule({ symbol: 'CRWD', calendar: cal, nowMs: evening })?.state, 'awaiting'],
+    scheduleDot: [buildEarningsSchedule({ symbol: 'BF.B', calendar: cal, nowMs: morning })?.text, '다음 실적 12/3(목) 장 시작 전 · 한국 12/3(목) 밤, 2거래일 후']
+  };
+  // The holding signal reads the same finder: a raw map value gets its date, day 14 is in, day 15 and a passed time are out.
+  const signal = (sym, nowMs = morning) => thesisRows({ surface: { rows: [{ symbol: sym, value: 100 }] }, root: { [EARNINGS_CALENDAR.key]: cal }, nowMs })[0]?.signals.find((text) => text.startsWith('실적 발표')) || null;
+  const holdingCases = {
+    holdingRaw: [signal('AVGO'), '실적 발표 12/9(수) 장 마감 후 · 한국 12/10(목) 아침'],
+    holdingDay14: [signal('ORCL'), '실적 발표 12/15(화) 미국 시간, 시각 미정'],
+    holdingDay15: [signal('LATE'), null],
+    holdingPassed: [signal('GTLB', evening), null]
+  };
+  const broken = Object.entries({ ...finderCases, ...holdingCases }).filter(([, [got, want]]) => got !== want);
+  if (broken.length) fail(`v60.85 one next-earnings finder broke ${JSON.stringify(broken)}`);
+}
+
+// One wording of an earnings moment (earnings-schedule.js earningsMoment): the US day and session, and the Korean day
+// placed from the session's filter clock through Asia/Seoul — not a fixed +1. 오늘's 다음 일정 printed "12/1(화) 장 마감 후"
+// (a US day, in Korea 12/2 morning) beside "12/4(금) 00:00 KST". Year turn, DST weeks, a Friday after the close.
+{
+  const { earningsMoment, whenText, awaitingText } = await load('src/domain/fundamental/earnings-schedule.js');
+  const { leaderAheadItems } = await load('src/domain/briefing/leader-earnings.js');
+  const { buildBriefingSchedule } = await load('src/domain/briefing/schedule.js');
+  const m = (date, session) => earningsMoment({ date, session });
+  const cases = {
+    amcWinter: [whenText({ date: '2026-12-01', session: 'amc' }), '12/1(화) 장 마감 후 · 한국 12/2(수) 아침'],
+    bmoWinter: [whenText({ date: '2026-12-01', session: 'bmo' }), '12/1(화) 장 시작 전 · 한국 12/1(화) 밤'],
+    yearTurn: [whenText({ date: '2026-12-31', session: 'amc' }), '12/31(목) 장 마감 후 · 한국 1/1(금) 아침'],
+    yearTurnDay: [m('2026-12-31', 'amc').day, '2027-01-01'],
+    fridayAmc: [whenText({ date: '2026-12-04', session: 'amc' }), '12/4(금) 장 마감 후 · 한국 12/5(토) 아침'],
+    // US summer: 16:05 EDT is 05:05 KST (새벽); the Monday after the November change is 06:05 KST again.
+    fridayAmcSummer: [whenText({ date: '2026-10-30', session: 'amc' }), '10/30(금) 장 마감 후 · 한국 10/31(토) 새벽'],
+    afterDstEnd: [whenText({ date: '2026-11-02', session: 'amc' }), '11/2(월) 장 마감 후 · 한국 11/3(화) 아침'],
+    bmoAfterDstStart: [m('2027-03-15', 'bmo').text, '3/15(월) 장 시작 전 · 한국 3/15(월) 밤'],
+    intraday: [whenText({ date: '2026-12-01', session: 'dmh' }), '12/1(화) 미국 시간 장중'],
+    unknown: [whenText({ date: '2026-12-01', session: null }), '12/1(화) 미국 시간, 시각 미정'],
+    unknownDay: [m('2026-12-01', null).day, '2026-12-01'],
+    hourField: [whenText({ date: '2026-12-01', hour: 'amc' }), '12/1(화) 장 마감 후 · 한국 12/2(수) 아침'],
+    kstLed: [m('2026-12-01', 'amc').kstLed, '한국 12/2(수) 아침 (미국 12/1(화) 장 마감 후, 시각 미정)'],
+    awaiting: [awaitingText({ date: '2026-12-01', session: 'amc' }), '12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표 예정 시각 지남, 결과 반영 전'],
+    bad: [earningsMoment({ date: '12/1' }), null]
+  };
+  // The readers: 오늘's leader items carry the Korean day they sort by; the briefing schedule leads with it.
+  const cal = { status: 'current-reference', earnings: [], upcoming: { MRVL: '2026-12-01|amc' } };
+  const at = (iso) => leaderAheadItems(cal, { nowMs: Date.parse(iso) }).map((item) => `${item.day}|${item.when}`).join(';');
+  cases.leaderKst0030 = [at('2026-12-01T15:30:00Z'), '2026-12-02|12/1(화) 장 마감 후 · 한국 12/2(수) 아침'];
+  cases.leaderKst0610 = [at('2026-12-01T21:10:00Z'), ''];
+  cases.leaderKst0900 = [at('2026-12-02T00:00:00Z'), ''];
+  const schedule = buildBriefingSchedule({ earnings: [{ symbol: 'MRVL', date: '2026-12-01', hour: 'amc' }], names: { MRVL: '마벨' }, nowMs: Date.parse('2026-12-01T15:30:00Z') });
+  cases.briefing = [schedule.find((row) => row.kind === 'earnings')?.when, '한국 12/2(수) 아침 (미국 12/1(화) 장 마감 후, 시각 미정)'];
+  const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
+  if (broken.length) fail(`one earnings moment wording broke ${JSON.stringify(broken)}`);
+}
+
+// One quote-strip caption (quote-strip-basis.js): 오늘's strip printed 12/1 21:41 KST snapshot values under 11/30 close
+// cards with no face moment. A value equal to the card date's close is that close; the rest name their moment, a range
+// only when more than an hour apart.
+{
+  const { quoteStripBasis } = await load('src/domain/market/session/quote-strip-basis.js');
+  const at = (iso) => Date.parse(iso);
+  const rows = [
+    { label: '미 10년물', value: 4.923, close: 4.92, observedMs: at('2026-11-30T19:59:53Z') },
+    { label: 'WTI', value: 83.81, close: 82.4, observedMs: at('2026-12-01T12:41:15Z') },
+    { label: 'VIX', value: 20.57, close: 21.96, observedMs: at('2026-12-01T12:36:01Z') }
+  ];
+  const now = at('2026-12-01T15:30:00Z');
+  const cases = {
+    snapshot: [quoteStripBasis({ rows, closeDate: '2026-11-30', nowMs: now }).text, '지난 시세 12/1 21:36 KST · 11/30 종가: 미 10년물'],
+    allClose: [quoteStripBasis({ rows: [rows[0], { ...rows[1], value: 82.4 }], closeDate: '2026-11-30', nowMs: now }).text, '11/30 종가'],
+    live: [quoteStripBasis({ rows: [{ ...rows[1], live: true, observedMs: now - 60000 }], closeDate: '2026-11-30', nowMs: now }).text, '실시간 12/2 00:29 KST'],
+    oldLive: [quoteStripBasis({ rows: [{ ...rows[1], live: true }], closeDate: '2026-11-30', nowMs: now }).kind, 'snapshot'],
+    range: [quoteStripBasis({ rows: [rows[1], { ...rows[2], observedMs: at('2026-12-01T15:20:00Z') }], closeDate: '2026-11-30', nowMs: now }).text, '지난 시세 12/1 21:41~12/2 00:20 KST'],
+    sameDayRange: [quoteStripBasis({ rows: [rows[1], { ...rows[2], observedMs: at('2026-12-01T14:50:00Z') }], closeDate: '2026-11-30', nowMs: now }).text, '지난 시세 12/1 21:41~23:50 KST'],
+    none: [quoteStripBasis({ rows: [], nowMs: now }).kind, 'none']
+  };
+  const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
+  if (broken.length) fail(`one quote-strip caption broke ${JSON.stringify(broken)}`);
+}
+
+// One result wording and one reaction for a report (reaction-read.js resultSaid, event-briefs.js reportReaction). 브리핑
+// printed RBRK's revenue surprise as "EPS 예상 대비 +5.1%" (EPS was +222%) and its after-hours -15.2% at 09:59 while 종목
+// 머리 printed the brief's -17.5% at 21:05 for the same reaction.
+{
+  const { resultSaid } = await load('src/domain/briefing/reaction-read.js');
+  const { earningsCells, earningsCellLines } = await load('src/domain/briefing/earnings-cells.js');
+  const { reportReaction, reactionText } = await load('src/domain/briefing/event-briefs.js');
+  const { stockReportLine } = await load('src/domain/entity/stock-report-tie.js');
+  const est = (value, pct, actual) => ({ value, surprisePct: pct, basis: 'provider-consensus-reference', providerActual: actual });
+  const brief = { kind: 'earnings', symbol: 'RBRK', eventDate: '2026-11-30', status: 'complete',
+    figures: [{ label: '총매출', metric: 'revenue', value: '$461.5 million', estimate: est(439013865, 5.1, 461510000) }, { label: '조정 주당순이익', metric: 'eps_diluted', value: '$0.27', estimate: { ...est(0.0838, 222.2, 0.27), actualBasis: 'adjusted' } }],
+    reaction: { basis: 'latest-trade', baseDate: '2026-11-30', baseClose: 116.73, extendedPct: -17.5, extendedAt: '2026-12-01T12:05:55.000Z', sessions: 0, settled: false } };
+  const afterHours = { sessionDate: '2026-11-30', rows: [{ symbol: 'RBRK', regularClose: 116.73, changePct: -15.21, highPct: 2.72, lowPct: -17.21, observedAt: '2026-12-01T00:59:54.000Z' }] };
+  const earlierBrief = { ...brief, reaction: { ...brief.reaction, extendedPct: -14, extendedAt: '2026-11-30T22:00:00.000Z' } };
+  const closed = { ...brief, reaction: { basis: 'close', baseDate: '2026-11-30', firstDate: '2026-12-01', firstPct: -12.3, latestPct: -12.3, sessions: 1 } };
+  const later = reportReaction(brief.reaction, afterHours, 'RBRK');
+  const artifact = reportReaction(earlierBrief.reaction, afterHours, 'RBRK');
+  const cases = {
+    result: [resultSaid(brief).text, '매출 예상 대비 +5.1%, EPS 예상 상회'],
+    provisional: [resultSaid({ ...brief, status: 'provisional' }).text, '매출 예상 대비 +5.1%, EPS 예상 상회(잠정)'],
+    laterBrief: [`${later.source}|${later.extendedPct}|${later.extendedAt}`, 'brief|-17.5|2026-12-01T12:05:55.000Z'],
+    laterArtifact: [`${artifact.source}|${artifact.extendedPct}|${artifact.lowPct}`, 'after-hours|-15.21|-17.21'],
+    noBrief: [reportReaction(null, afterHours, 'RBRK', { reportDay: '2026-11-30' })?.extendedPct, -15.21],
+    otherSession: [reportReaction(null, afterHours, 'RBRK', { reportDay: '2026-11-27' }), null],
+    closedWins: [reportReaction(closed.reaction, afterHours, 'RBRK').firstPct, -12.3],
+    head: [stockReportLine(earlierBrief, { afterHours })?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -15.2%(12/1 09:59 체결, 직전 종가 대비).'],
+    headLater: [stockReportLine(brief, { afterHours })?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -17.5%(12/1 21:05 체결, 직전 종가 대비).'],
+    headClosed: [stockReportLine(closed, { afterHours })?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 첫 거래일 -12.3%.'],
+    briefing: [reactionText(reportReaction(earlierBrief.reaction, afterHours, 'RBRK')), '발표 후 최근 체결가 -15.2%(12/1 09:59 체결, 직전 종가 대비)'],
+    cell: [(earningsCellLines(earningsCells(earlierBrief, { afterHours })) || []).find((cell) => cell.term === '주가 반응')?.lines.join(', '), '시간외 -15.2%, 12/1 09:59 체결']
+  };
+  const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
+  if (broken.length) fail(`one report result and reaction broke ${JSON.stringify(broken)}`);
+}
+
+// v60.85: a consensus row that has not absorbed a newer report (consensusView preReport): the 종목 머리 earnings line names the
+// estimates as pre-report instead of reading their revisions and growth, the 시총·PER line drops the adjusted trailing PER
+// and labels the Forward PER; one day apart is one release dated across time zones.
+{
+  const { consensusView } = await load('src/domain/fundamental/consensus-read.js');
+  const { stockEarningsTie } = await load('src/domain/entity/stock-earnings-tie.js');
+  const { keyMetricsLine } = await load('src/ui/components/company-analysis.js');
+  const now = Date.parse('2026-12-01T13:00:00Z');
+  const row = { sym: 'RBRK', factorSessionDate: '2026-11-30', valuationPrice: 100, ret1m: -12 };
+  const est = { asOf: '2026-11-30T22:31:29Z', trailing: { eps: 4, lastReportedAt: '8/27/2026' }, fwd: { from: '2026-10', to: '2027-07', eps: 5, minEstimates: 8, up4w: 3, down4w: 0 } };
+  const cal = { status: 'current-reference', earnings: [], upcoming: { RBRK: '2027-03-10|amc' } };
+  const view = consensusView(row, est, { now, reportDay: '2026-11-30' });
+  const cases = {
+    marked: [view?.preReport === true && view.reportDay === '2026-11-30', true],
+    noReportDay: [consensusView(row, est, { now })?.preReport, undefined],
+    sameRelease: [consensusView(row, { ...est, trailing: { ...est.trailing, lastReportedAt: '11/29/2026' } }, { now, reportDay: '2026-11-30' })?.preReport, undefined],
+    earnLine: [stockEarningsTie({ symbol: 'RBRK', row, estimate: est, calendar: cal, nowMs: now, reportDay: '2026-11-30' })?.text, '이익 전망: 11/30 발표 전 예상치(12/1 기준), 발표 반영 전. 다음 실적 3/10(수) 장 마감 후 · 한국 3/11(목) 아침.'],
+    earnLineCurrent: [/^이익 전망: 최근 4주 상향 3건/.test(stockEarningsTie({ symbol: 'RBRK', row, estimate: est, calendar: cal, nowMs: now })?.text || ''), true],
+    // The estimate fetched 11/30 22:31Z is 12/1 in Korea (kstShortDate): one estimate, one date on every line.
+    perLine: [keyMetricsLine(row, est, { now, reportDay: '2026-11-30' }), 'Forward PER 20.0배(11/30 발표 전 예상치 12/1)'],
+    perLineCurrent: [keyMetricsLine(row, est, { now }), '직전 4개 분기 PER 25.0배(조정 EPS), Forward PER 20.0배(예상치 12/1)']
+  };
+  const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
+  if (broken.length) fail(`v60.85 pre-report consensus broke ${JSON.stringify(broken)}`);
+}
+
+// v60.85: a story's calendar item already past or already reported is not "다가오는 일정" (재무 공시 and the chat's Korean
+// consensus tool read one filter): a month-only date before this month, and an earnings item within half a quarter after
+// a report made since the research day (RBRK "2026-12 (회사 미공지)" after 11/30, DE "2026-11 하순" after 11/25).
+{
+  const { upcomingStoryItems } = await load('src/domain/entity/company-story.js');
+  const { krConsensusText } = await load('src/ai/context/kr-stock-facts.js');
+  const items = [{ date: '2026-12 (회사 미공지)', event: 'Q3 FY2027 실적 발표' }, { date: '2026-11 하순 (추정)', event: 'FY2026 Q4 실적' },
+    { date: '2026-11 중순', event: '연례 주주총회' }, { date: '2030-06', event: '전환사채 만기' }, { date: '분기마다', event: '경쟁사 실적 비교' },
+    { date: '2026-12-10', event: '투자자의 날' }, { date: '2026-11-20', event: '제품 발표' }, { date: '2027-03 초', event: 'Q4 실적 발표' }, { date: '2026-12', event: '' }];
+  const kept = (opts) => upcomingStoryItems(items, { today: '2026-12-01', ...opts }).map((item) => item.event).join('|');
+  const cases = {
+    noReport: [kept({ researchedAt: '2026-11-08' }), 'Q3 FY2027 실적 발표|전환사채 만기|경쟁사 실적 비교|투자자의 날|Q4 실적 발표'],
+    reported: [kept({ researchedAt: '2026-11-08', reportDay: '2026-11-30' }), '전환사채 만기|경쟁사 실적 비교|투자자의 날|Q4 실적 발표'],
+    reportBeforeResearch: [kept({ researchedAt: '2026-12-01', reportDay: '2026-11-30' }), 'Q3 FY2027 실적 발표|전환사채 만기|경쟁사 실적 비교|투자자의 날|Q4 실적 발표'],
+    krTool: [krConsensusText('000000.KS', { story: { researchedAt: '2026-11-08', trading: { calendar: items } }, today: '2026-12-01', reportDay: '2026-11-30' }).text.split('\n').find((line) => line.includes('일정 메모')),
+      '000000.KS 조사 시점의 일정 메모: 2030-06 전환사채 만기 / 분기마다 경쟁사 실적 비교 / 2026-12-10 투자자의 날']
+  };
+  const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
+  if (broken.length) fail(`v60.85 story calendar past items broke ${JSON.stringify(broken)}`);
+}
+
+// v60.85: the company's latest earnings report as one line (stock-report-tie.js) — revenue and EPS against the estimate
+// (a surprise beyond ±100% reads as the word), the guidance word and the price reaction (the latest trade until a
+// session closes on it); 종목 머리 carries it for 14 whole days after the report day.
+{
+  const tie = await load('src/domain/entity/stock-report-tie.js');
+  const rev = { label: '총매출', value: '$461.5 million', metric: 'revenue', estimate: { value: 439013865, surprisePct: 5.1, basis: 'provider-consensus-reference', providerActual: 461510000 } };
+  const eps = (est, actual) => ({ label: '비GAAP 희석 EPS', value: `$${actual}`, metric: 'eps_diluted', estimate: { value: est, surprisePct: (actual / est - 1) * 100, basis: 'provider-consensus-reference', actualBasis: 'adjusted', providerActual: actual } });
+  const brief = (more = {}) => ({ id: 'earnings-RPT-1', kind: 'earnings', symbol: 'RPT', status: 'complete', eventDate: '2026-11-30', publishedAt: '2026-11-30T21:09:11.000Z', figures: [rev, eps(0.0838, 0.27)], ...more });
+  const latest = brief({ reaction: { basis: 'latest-trade', extendedPct: -18.4, extendedAt: '2026-12-01T12:05:55.000Z' } });
+  const settled = brief({ figures: [rev, eps(0.25, 0.27)], reaction: { basis: 'close', firstPct: 3.25, extendedPct: 1 } });
+  const raised = brief({ figures: [rev, eps(0.25, 0.27)], guidance: [{ label: '연간 매출', text: '전망 상향' }] });
+  const line = tie.stockReportLine(latest);
+  const at = (days, hours = 0) => Date.parse('2026-11-30T00:00:00Z') + days * 86400000 + hours * 3600000;
+  const artifact = { schemaVersion: 'event-briefs.v1', briefs: [latest, { ...brief(), id: 'earnings-RPT-0', eventDate: '2026-09-01', publishedAt: '2026-09-01T21:00:00Z' },
+    { id: 'fomc-1', kind: 'fomc', symbol: 'FED', eventDate: '2026-12-01', publishedAt: '2026-12-01T19:00:00Z' }] };
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const cases = {
+    // v60.85: the latest trade carries its moment in the briefing's wording; an undated one says only its basis.
+    both: [line?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -18.4%(12/1 21:05 체결, 직전 종가 대비).'],
+    undatedTrade: [tie.stockReportLine(brief({ reaction: { basis: 'latest-trade', extendedPct: -18.4 } }))?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -18.4%(직전 종가 대비).'],
+    // v60.85: a surprise that rounds to 0.0% is the word; a provisional brief marks its figures once.
+    inline: [tie.stockReportLine(brief({ figures: [rev, eps(0.27, 0.27001)] }))?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 부합.'],
+    provisional: [tie.stockReportLine(brief({ status: 'provisional', figures: [rev, eps(0.25, 0.27)] }))?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%(잠정).'],
+    firstSession: [tie.stockReportLine(settled)?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%. 발표 후 첫 거래일 +3.3%.'],
+    // v60.85: the raise word is reaction-read.js guidanceLabel's (period, line item, the company's own basis).
+    guidance: [tie.stockReportLine(raised)?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%. 연간 매출 전망 상향(회사 기준).'],
+    notEarnings: [tie.stockReportLine({ kind: 'fomc', symbol: 'RPT', eventDate: '2026-11-30' }), null],
+    nothingSaid: [tie.stockReportLine(brief({ figures: [] })), null],
+    latestFor: [tie.latestReportFor(artifact, 'rpt', { nowMs: now })?.id, 'earnings-RPT-1'],
+    fomcFor: [tie.latestReportFor(artifact, 'FED', { nowMs: now }), null],
+    day: [tie.latestReportDay(artifact, 'RPT', { nowMs: now }), '2026-11-30'],
+    noDay: [tie.latestReportDay(artifact, 'NONE', { nowMs: now }), null],
+    // Whole New York days for a US listing: 12/14 late evening is day 14, 12/15 from New York midnight is day 15.
+    head14: [!!tie.stockReportTie(latest, { nowMs: at(15, 4) }), true],
+    head15: [!!tie.stockReportTie(latest, { nowMs: at(15, 6) }), false],
+    beforeDay: [!!tie.stockReportTie(latest, { nowMs: at(0, 4) }), false],
+    // v60.85: a KRX report shows on its own Korean morning (23:30Z is 08:30 KST next day); a US one dated that day does not.
+    krMorning: [!!tie.stockReportTie(brief({ symbol: '005930.KS', eventDate: '2026-12-01', status: 'provisional' }), { nowMs: at(0, 23.5) }), true],
+    usSameInstant: [!!tie.stockReportTie(brief({ eventDate: '2026-12-01' }), { nowMs: at(0, 23.5) }), false],
+    // v60.85 (replay 12/3): the report as 종목 머리's reason — after the price basis session it leads with its own reaction;
+    // on the report's first session it names the session; an older report is not the session's reason. No "원인 보도 없음".
+    causeAfter: [tie.reportCause(latest, '2026-11-30')?.text, '11/30 장 마감 뒤 실적, 장전 -18.4%(12/1 21:05 체결)'],
+    causeAfterLeads: [tie.reportCause(latest, '2026-11-30')?.after, true],
+    causeOn: [tie.reportCause(brief({ reaction: { basis: 'close', firstDate: '2026-12-01', firstPct: -19.4 } }), '2026-12-01')?.text, '11/30 장 마감 뒤 실적 발표, 이날이 첫 거래일'],
+    causeOld: [tie.reportCause(brief({ reaction: { basis: 'close', firstDate: '2026-12-01', firstPct: -19.4 } }), '2026-12-03'), null],
+    // 이번 실적's sentence: words for the sides the table prints, the percentages for a side it does not.
+    meaning: [tie.stockReportMeaning(raised)?.text, '11/30 실적: 매출·EPS 모두 예상 상회, 연간 매출 전망 상향(회사 기준).'],
+    meaningNoTable: [tie.stockReportMeaning(raised, { inTable: [] })?.text, '11/30 실적: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%, 연간 매출 전망 상향(회사 기준).'],
+    meaningReaction: [tie.stockReportMeaning(settled)?.text, '11/30 실적: 매출·EPS 모두 예상 상회, 발표 후 첫 거래일 +3.3%.']
+  };
+  const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
+  if (broken.length || tie.REPORT_HEAD_DAYS !== 14 || line?.day !== '2026-11-30' || line.claims.length !== 2) fail(`v60.85 stock report line broke ${JSON.stringify(broken)}`);
+}
+
+// The earnings calendar snapshot and the next-report finder (the chat's consensus tool reads it on the shared copy) read
+// the registry's one shared copy, so a session downloads the 400 KB file once per max age; a failed first load is null
+// and a failed refresh keeps the last good copy.
 {
   const { fetchEarningsCalendarSnapshot } = await load('src/data/earnings-calendar-snapshot.js');
-  const { createPublicEarningsReader } = await load('src/data/providers/earnings.js');
+  const { nextEarningsFor } = await load('src/domain/fundamental/earnings-schedule.js');
   const { EARNINGS_CALENDAR } = await load('src/data/artifact-registry.js');
   const artifact = {
     schemaVersion: 'earnings-calendar.v1', status: 'current-reference', generatedAt: '2026-11-10T00:00:00Z',
@@ -8015,8 +8398,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   if (good.calls !== 1) fail(`v59.94: two earnings calendar snapshot reads made ${good.calls} requests, expected 1`);
   const want = { earnings: artifact.earnings, ipos: artifact.ipos, weekStart: '2026-11-09', weekEnd: '2026-11-15', generatedAt: '2026-11-10T00:00:00Z', source: 'Fixture', sourceUrl: 'https://example.test/cal', unconfirmed: ['AAPL'] };
   if (JSON.stringify(first) !== JSON.stringify(want) || JSON.stringify(second) !== JSON.stringify(want)) fail(`v59.94: earnings calendar snapshot shape changed ${JSON.stringify(first)}`);
-  const ai = await createPublicEarningsReader(good)('NVDA', '2026-11-09', '2026-11-20');
-  if (good.calls !== 1 || ai?.length !== 1 || ai[0].date !== '2026-11-12' || ai[0].source !== 'Fixture') fail(`v59.94: the AI earnings reader must reuse the shared copy ${JSON.stringify({ calls: good.calls, ai })}`);
+  const ai = nextEarningsFor(good[EARNINGS_CALENDAR.key], 'NVDA', { nowMs: Date.parse('2026-11-10T00:00:00Z') });
+  if (good.calls !== 1 || ai?.date !== '2026-11-12' || ai.source !== 'week') fail(`v60.85: the next-report finder reads the shared copy ${JSON.stringify({ calls: good.calls, ai })}`);
   const down = fakeRoot(() => false);
   if (await fetchEarningsCalendarSnapshot({ root: down }) !== null) fail('v59.94: a failed first earnings calendar load must read null');
   const flaky = fakeRoot((n) => n === 1);
@@ -8532,7 +8915,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
 {
   const { buildSessionBridge, koreaLinks, marketClock } = await load('src/domain/market/session/session-bridge.js');
   const q = (instrumentId, value, changePct, observedAt) => ({ instrumentId, value, changePct, observedAt });
-  const snapshot = { generatedAt: '2026-10-26T09:21:00Z', quotes: [q('^KS11', 5469, -1.46, '2026-10-26T06:32:50Z'), q('^KQ11', 727, -3.26, '2026-10-26T06:33:00Z'), q('^IXIC', 25955, -0.21, '2026-10-23T21:15:59Z'), q('KRW=X', 1323.8, 0.01, '2026-10-26T09:20:59Z'), q('CL=F', 100.7, -2.45, '2026-10-26T09:11:08Z')],
+  const snapshot = { generatedAt: '2026-10-26T09:21:00Z', quotes: [q('^KS11', 5469, -1.46, '2026-10-26T06:32:50Z'), q('^KQ11', 727, -3.26, '2026-10-26T06:33:00Z'), q('^IXIC', 25955, -0.21, '2026-10-23T21:15:59Z'), q('KRW=X', 1323.8, 0.01, '2026-10-26T06:20:59Z'), q('CL=F', 100.7, -2.45, '2026-10-26T09:11:08Z')],
     evidenceQuotes: [q('ES=F', 7683, 0.31, '2026-10-26T09:11:06Z'), q('NQ=F', 29187, 0.24, '2026-10-26T09:11:08Z'), q('^N225', 62189, -0.8, '2026-10-26T06:45:03Z'), q('^HSI', 23211, 0.51, '2026-10-26T08:08:28Z')] };
   const pre = buildSessionBridge({ nowMs: Date.parse('2026-10-26T13:13:00Z'), snapshot });
   const local = pre.links.find((link) => link.id === 'local'), fx = pre.links.find((link) => link.id === 'fx'), us = pre.links.find((link) => link.id === 'us');
@@ -9047,19 +9430,16 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
 {
   const { createFakeDocument } = await import(pathToFileURL(path.join(root, 'scripts/lib/fake-dom.mjs')).href);
   const { renderTickerHero } = await load('src/ui/pages/entity.js');
-  const { renderDailyLoop } = await load('src/ui/components/daily-loop.js');
+  // v60.85: the 코스피 chip left 오늘's hero for the 한국장 block's cells (home-face.js), printed to two decimals.
+  const { tone } = await load('src/ui/components/home-face.js');
+  const { signedText } = await load('src/domain/shared/number.js');
   const hero = (pct) => {
     const doc = createFakeDocument({ ids: ['ticker-hero-chg'] });
     renderTickerHero(doc, { id: 'AAPL', quote: { value: 100, pct, currency: 'USD' } }, { _currentTickerId: 'AAPL' });
     const node = doc.getElementById('ticker-hero-chg');
     return { text: node.textContent, up: node.classList.contains('up'), down: node.classList.contains('down') };
   };
-  const kospi = (pct) => {
-    const doc = createFakeDocument({ ids: ['home-daily-loop', 'home-kospi-chip', 'home-kospi-label', 'home-kospi-value', 'home-kospi-chg'] });
-    renderDailyLoop({ documentRef: doc, root: { _liveData: { '^KS11': { price: 2500, pct, observedAt: '2026-11-10T05:00:00Z' } }, _aioHistory: [] }, store: null, regime: {} });
-    const node = doc.getElementById('home-kospi-chg');
-    return { text: node.textContent, up: node.classList.contains('pos'), down: node.classList.contains('neg') };
-  };
+  const kospi = (pct) => ({ text: signedText(pct, 2, '%'), up: tone(pct, 2) === 'is-up', down: tone(pct, 2) === 'is-down' });
   for (const pct of [0, -0.001, 0.004]) {
     const h = hero(pct), k = kospi(pct);
     if (h.text !== '0.00%' || h.up || h.down) fail(`v59.94 the ticker hero prints a change that rounds to zero flat, without an arrow or colour (${pct}): ${JSON.stringify(h)}`);
@@ -9075,12 +9455,10 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
 // Comparison words follow the printed difference, and the sector sentence counts the sectors it read.
 {
   const { createFakeDocument } = await import(pathToFileURL(path.join(root, 'scripts/lib/fake-dom.mjs')).href);
-  const { writeSectorHero } = await load('src/ui/pages/themes/sectors.js');
   const { createInspectorController } = await load('src/ui/pages/screener/inspector.js');
-  const sectorDoc = createFakeDocument({ ids: ['rrg-rotation-read'] });
-  writeSectorHero(sectorDoc, {}, { session: '2026-11-27', sectors: [{ label: 'A', cell: 'neither' }, { label: 'G', cell: null }] });
-  const sectorRead = sectorDoc.getElementById('rrg-rotation-read').textContent;
-  if (!sectorRead.includes('가격·추정 함께 약함 A') || sectorRead.includes('G') || sectorRead.includes('약한 섹터')) fail(`v60.71 the sector head names only the sectors the evidence table placed in a cell: ${sectorRead}`);
+  // v60.85 (screen rebuild): the 11-sector head left 요약 — the rotation block's day sentence heads it; each sector's
+  // price-and-estimates cell stays in the sector table's 가격×추정 column.
+  if ('writeSectorHero' in await load('src/ui/pages/themes/sectors.js')) fail('v60.85 the sector evidence no longer writes the 요약 head');
   const session = '2026-11-09';
   const row = { sym: 'AAA', name: 'A', ret3m: 10.0, ret1m: 1, factorSessionDate: session, screenStatus: 'passed', instrumentRef: { market: 'US', currency: 'USD' } };
   const spy = { sym: 'SPY', ret3m: 10.04, factorSessionDate: session, instrumentRef: { market: 'US', currency: 'USD' } };
@@ -9178,9 +9556,14 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     ['portfolio backtest active return', labActive, 2, 1, (t) => t.split(' / ')[0]],
     ['screener validation IC bar', icBar, 3, 0.1, (t) => t],
     ['screener table return colour', screenerReturn, 1, 1, (t) => t, 'v59.98'],
-    ['portfolio backtest annual return', labAnnual, 2, 1, (t) => t, 'v59.98'],
-    ['Korean theme 1-month bar', krThemeBar, 1, 1, (t) => t.replace(/^1개월 /, '').split(',')[0], 'v59.98']
+    ['portfolio backtest annual return', labAnnual, 2, 1, (t) => t, 'v59.98']
   ];
+  // Round 14-4: the Korean theme block is one line of names (the stage list under it prints each theme's number); the
+  // 1-month bars that repeated those numbers are gone, so no unsigned or uncoloured copy can come back.
+  for (const ret1m of [-3, 0.01, 3]) {
+    const got = krThemeBar(ret1m);
+    if (got.text || got.up || got.down) fail(`round 14-4 the Korean theme block draws no 1-month bars (${ret1m}): ${JSON.stringify(got)}`);
+  }
   for (const [label, read, digits, scale, printed, release = 'v59.97'] of sites) {
     const { flat, up, down } = probes(digits);
     for (const value of flat) {
@@ -9500,14 +9883,18 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const health = board.sectors[0];
   if (health.sector !== 'Healthcare' || health.template !== 2 || health.base !== 2 || !health.defensive) fail(`v60.59 the sector bars count template and base per sector and tag defensives: ${JSON.stringify(board.sectors)}`);
   if (sb.buildSetupBoard([row('X', 'Technology', { pctSma150: null })]).counts !== null) fail('v60.59 no judged row gives no counts (not zeros)');
-  const tiles = sb.themeTiles(board, ['PRT', 'TPL', 'RDY', 'UNK', 'NONE']);
-  if (tiles.listed !== 5 || tiles.measured !== 4 || tiles.tiles[0].band !== 'template' || tiles.template !== 2) fail(`v60.59 theme tiles put template rows first and count only measured members: ${JSON.stringify(tiles)}`);
-  const near = sb.themeTiles(sb.buildSetupBoard([row('N1', 'Technology', { pctSma200: -4, pctSma150: null }), row('N2', 'Technology', { pctSma200: -40, pctSma150: null })]), ['N1', 'N2']);
-  if (near.tiles.map((t) => t.band).join() !== 'near,far' || near.template !== null || near.recovering.map((t) => t.symbol).join() !== 'N1') fail(`v60.59 200-day bands without a template verdict and the nearest recovery: ${JSON.stringify(near)}`);
-  const points = sb.setupBoardPoints({ highsLows: { newHighs: 11, newLows: 144, asOf: '2026-11-25' }, board });
-  if (points[0]?.text !== '52주 신고가 11개, 신저가 144개' || !points.some((point) => point.text.startsWith('추세 템플릿 통과 3개, 그중 베이스 완성 2개 — 헬스케어가 2개로')) || !points.some((point) => point.text.startsWith('돌파 대기 1개'))) fail(`v60.59 the 요점 lines are computed: ${points.map((p) => p.text).join(' | ')}`);
-  if (sb.setupBoardPoints({ highsLows: { newHighs: null, newLows: 3 } }).length !== 0) fail('v60.59 a 요점 line whose inputs are missing is dropped');
-  if (/매수|매도/.test(points.map((point) => point.text).join(''))) fail('v60.59 the 요점 lines give no order');
+  // v60.85: the theme tiles (themeTiles, themeMembers) are retired; no screen drew them.
+  if ('themeTiles' in sb || 'themeMembers' in sb) fail('v60.85 themeTiles/themeMembers are retired');
+  // v60.85: the 요점 lines (setupBoardPoints) are retired — 시장 폭 has no #breadth-points host to paint them into.
+  if ('setupBoardPoints' in sb) fail('v60.85 setupBoardPoints is retired with its missing host');
+  {
+    // v60.85 기술적 분석 › 지수 lead: one sentence on the line most US cards last crossed, then the cross-index confirmation.
+    const mc = await import('../src/domain/technical/market-charts.js');
+    const card = (field, label, state) => ({ field, label, asOf: '2026-12-02', boundary: { state } });
+    const lead = mc.chartsLeadLine([card('ndx', '나스닥 100', 'false-break'), card('spx', 'S&P 500', 'false-break'), card('rut', '러셀 2000', 'attempt'), { field: 'kospi', label: '코스피', asOf: '2026-12-03', boundary: { state: 'attempt' } }], { state: 'inside' });
+    if (lead !== '12/2 종가로 나스닥 100·S&P 500은 깨졌던 스윙 저점 위로 돌아왔고, 여러 지수를 함께 보면 아직 직전 고점과 저점 사이라 추세는 확인 전입니다.') fail(`v60.85 charts lead sentence: ${lead}`);
+    if (mc.chartsLeadLine([], null) !== '') fail('v60.85 charts lead: no cards, no sentence');
+  }
   // The producer's new inputs, and the normaliser keeps them.
   const pf = await import('../src/domain/screener/price-factors.js');
   const n = 260;

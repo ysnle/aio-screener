@@ -1,7 +1,7 @@
 // An expert's reading of this company — the business lens (which numbers matter for this kind
 // of business), standing against named theme peers with what to keep watching, the thesis conditions and the
 // favourable/unfavourable situations. 재무 공시 draws them on the face (lensCard, peerStandingCard, situationCard);
-// 종목 개요 reads one peer line (peerLine) and 쟁점과 전망 the thesis rules (company-overview.js); the AI panel reads the
+// 쟁점과 전망 reads the thesis rules (company-overview.js); the AI panel reads the
 // same data (window._aioStockLensFor).
 // Readings come from src/domain/fundamental/stock-lens.js. Loaded with the entity route (never the boot set).
 import { shortDate } from '../../domain/content/date-labels.js';
@@ -21,7 +21,7 @@ export function installStockLensGlobal(root) {
   root._aioStockLensFor = (symbol) => stockLensReading(root, symbol || root?._currentTickerId || '');
 }
 
-// ── Drawing (재무 공시 face; 종목 개요 reads peerLine only) ─────────────────────────────────────────────────────────────
+// ── Drawing (재무 공시 face; the peer standing is drawn here only) ─────────────────────────────────────────────────────────────
 function cardHead(doc, title, meta) {
   const head = el(doc, 'div', null, 'sx-card__head');
   head.append(el(doc, 'h3', title, 'sx-card__title'));
@@ -124,7 +124,7 @@ export function peerStandingCard(doc, ctx) {
     axis.append(el(doc, 'span', '1위'), el(doc, 'span', '마지막'));
     chart.append(labels, plot, values, axis);
     card.append(chart);
-    const line = (label, fact, tone) => { const p = el(doc, 'p', null, `v2-peer-line is-${tone}`); p.append(el(doc, 'b', label), doc.createTextNode(` ${fact.text}`)); return p; };
+    const line = (label, fact, tone) => { const p = el(doc, 'p', null, `v2-peer-line is-${tone}`); p.append(el(doc, 'b', label), doc.createTextNode(` ${fact.face || fact.text}`)); return p; };
     for (const fact of s.strengths) card.append(line('강한 점', fact, 'favorable'));
     for (const fact of s.weaknesses) card.append(line('약한 점', fact, 'burden'));
   }
@@ -143,13 +143,6 @@ export function peerStandingCard(doc, ctx) {
     ]));
   }
   return card;
-}
-
-/** 종목 개요's one peer line: the strongest and the weakest standing, or null without a peer group. */
-export function peerLine(ctx) {
-  const s = ctx?.strengths;
-  if (!s?.facts?.length || (!s.strengths.length && !s.weaknesses.length)) return null;
-  return { theme: ctx.peers.themeName, count: s.peers + 1, strength: s.strengths[0]?.text || null, weakness: s.weaknesses[0]?.text || null };
 }
 
 // The thesis conditions are drawn once, in 쟁점과 전망's table (company-overview.js), beside the researched readings.

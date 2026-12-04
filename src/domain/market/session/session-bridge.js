@@ -69,6 +69,8 @@ export function marketClock(nowMs = Date.now()) {
     // CME stops from 17:00 ET Friday to the 18:00 ET Sunday reopen (v58.74 usWeekendClosed).
     else us = { phase: 'overnight', label: usWeekendClosed(nowMs) ? '미국 장 마감(선물 주말 휴장)' : '미국 장 마감 후(선물만 거래)' };
   }
+  // The New York day the phase belongs to (the pre-market at 22:00 KST 12/1 is the 12/1 session's), for a dated label.
+  if (us.phase !== 'unknown') us.sessionDate = ny.date;
   const kst = kstParts(nowMs);
   const krDay = resolveMarketCalendarSession({ market: 'KR', date: kst.date });
   let kr;
@@ -125,6 +127,29 @@ const sameKstDate = (row, krDate) => {
   return krDate && Number.isFinite(ms) && kstParts(ms).date === krDate ? row : null;
 };
 
+// The won trades around the clock: a reading after the Korean close of that day is not a cause of the session (a 22:xx
+// KST quote "explained" the 15:30 close on 12/1). Only a reading of the session's KST date at or before its close counts;
+// history's FX row is the 08:00 KST cut, before the session, so after the close there is no reading and no won link.
+function wonBeforeKrClose(row, krDate) {
+  if (!sameKstDate(row, krDate)) return null;
+  const day = resolveMarketCalendarSession({ market: 'KR', date: krDate });
+  const closeMs = day.status === 'open' && day.close ? Date.parse(`${krDate}T${day.close}:00+09:00`) : NaN;
+  return Number.isFinite(closeMs) && Date.parse(row.observedAt) <= closeMs ? row : null;
+}
+
+// The won link's verdict and sentence for every Korea side × won direction × size (unit matrix: ci-market-session-contract-check).
+export function wonLink(krSide, fx) {
+  const { fxPct, fxFlatPct } = BRIDGE_RULES;
+  if (krSide === 0 || krSide == null) return { verdict: 'unknown', text: '한국 변화가 작아 비교하지 않습니다.' };
+  if (Math.abs(fx) < fxFlatPct) return { verdict: 'against', text: '환율은 거의 그대로라 환율발 움직임으로 볼 근거는 약합니다.' };
+  // USDKRW up = the won weaker; a weaker won with falling stocks is the foreign-selling channel.
+  const wonWord = fx > 0 ? '원화 약세' : '원화 강세';
+  const same = (krSide === -1 && fx > 0) || (krSide === 1 && fx < 0);
+  if (!same) return { verdict: 'against', text: `${wonWord}에도 주가는 ${krSide > 0 ? '올라' : '내려'} 환율과 반대 방향입니다.` };
+  if (Math.abs(fx) >= fxPct) return { verdict: 'supports', text: fx > 0 ? '원화 약세가 함께 나와 외국인 매도 압력과 같은 방향입니다.' : '원화 강세가 함께 나와 외국인 매수 흐름과 같은 방향입니다.' };
+  return { verdict: 'unknown', text: `${wonWord}가 주가와 같은 방향이지만 ${fxPct}% 미만이라 환율발로 보기엔 작습니다.` };
+}
+
 export function koreaLinks({ kospi, kosdaq: kosdaqRow, nasdaq: nasdaqRow, semis: semisRow, nikkei: nikkeiRow, hangseng: hangsengRow, usdkrw: usdkrwRow }, { krLeaders = null } = {}) {
   if (kospi?.change == null) return [];
   // Only cues the Korean session could have traded on: the US session completed before the KOSPI observation, and Asia
@@ -137,8 +162,7 @@ export function koreaLinks({ kospi, kosdaq: kosdaqRow, nasdaq: nasdaqRow, semis:
   const nasdaq = usSame(nasdaqRow), semis = usSame(semisRow);
   const krDate = Number.isFinite(kospiMs) ? kstParts(kospiMs).date : null;
   const sameDay = (row) => sameKstDate(row, krDate);
-  // The won trades around the clock: only a reading of the same KST date as the Korean session is a candidate.
-  const kosdaq = sameDay(kosdaqRow), nikkei = sameDay(nikkeiRow), hangseng = sameDay(hangsengRow), usdkrw = sameDay(usdkrwRow);
+  const kosdaq = sameDay(kosdaqRow), nikkei = sameDay(nikkeiRow), hangseng = sameDay(hangsengRow), usdkrw = wonBeforeKrClose(usdkrwRow, krDate);
   const kr = kospi.change;
   const krSide = sideOf(kr);
   const links = [];
@@ -158,13 +182,10 @@ export function koreaLinks({ kospi, kosdaq: kosdaqRow, nasdaq: nasdaqRow, semis:
     links.push({ id: 'asia', label: '아시아 동반', verdict, evidence: asia.map(([name, row]) => `${name} ${pct(row.change)}`).join(', '),
       text: verdict === 'supports' ? '아시아 증시가 함께 움직여 지역 공통 요인의 몫이 있습니다.' : verdict === 'partial' ? '아시아 일부만 같은 방향이라 공통 요인은 일부입니다.' : verdict === 'against' ? '아시아는 같은 방향이 아니어서 지역 공통 요인으로 보기 어렵습니다.' : '한국 변화가 작아 비교하지 않습니다.' });
   }
-  // 3. The won. USDKRW up = the won weaker; a weaker won with falling stocks is the foreign-selling channel.
+  // 3. The won.
   if (usdkrw?.change != null) {
-    const fx = usdkrw.change;
-    const verdict = krSide === -1 && fx >= BRIDGE_RULES.fxPct ? 'supports' : krSide === 1 && fx <= -BRIDGE_RULES.fxPct ? 'supports' : Math.abs(fx) < BRIDGE_RULES.fxFlatPct ? 'against' : 'unknown';
-    links.push({ id: 'fx', label: '원화 환율', verdict, evidence: `원/달러 ${usdkrw.value.toLocaleString('en-US', { maximumFractionDigits: 1 })}원 (${pct(fx)})`,
-      text: verdict === 'supports' ? (fx > 0 ? '원화 약세가 함께 나와 외국인 매도 압력과 같은 방향입니다.' : '원화 강세가 함께 나와 외국인 매수 흐름과 같은 방향입니다.')
-        : verdict === 'against' ? '환율은 거의 그대로라 환율발 움직임으로 볼 근거는 약합니다.' : '환율 변화가 주가와 같은 방향의 압력으로 읽히지 않습니다.' });
+    const { verdict, text } = wonLink(krSide, usdkrw.change);
+    links.push({ id: 'fx', label: '원화 환율', verdict, evidence: `원/달러 ${usdkrw.value.toLocaleString('en-US', { maximumFractionDigits: 1 })}원 (${pct(usdkrw.change)})`, text });
   }
   // 4. Korea-only: larger than every outside cue, and the KOSDAQ apart from the KOSPI.
   const outside = [nasdaq?.change, ...asia.map(([, row]) => row.change)].filter((value) => value != null).map(Math.abs);
@@ -213,7 +234,7 @@ export function buildSessionBridge({ nowMs = Date.now(), snapshot = null, attrib
   const krDown = (r.kospi?.change ?? 0) < 0;
   const leaderNames = krLeaders ? ` 코스피를 가장 많이 ${krDown ? '끌어내린' : '끌어올린'} 종목은 ${krLeaders.pieces.map((piece) => `${piece.name}${piece.dated?.kind === 'brief' ? `(${piece.dated.text})` : ''}`).join(', ')}입니다.` : '';
   const supportedText = supported.length === 2 ? `${withAndParticle(supported[0])} ${supported[1]}` : supported.join(' · ');
-  const koreaRead = !links.length ? (leaderNames.trim() || null) : (supported.length === 1 ? `가장 잘 맞는 설명은 ${supported[0]}입니다.`
+  const koreaRead = !links.length ? (leaderNames.trim() || null) : (supported.length === 1 ? `${krDate ? `${md(krDate)} 하루로는 ` : ""}가장 잘 맞는 설명이 ${supported[0]}입니다.`
     : supported.length > 1 ? `${withSubjectParticle(supportedText)} 함께 맞습니다. 한 가지 원인이 아니라 여러 요인이 겹친 날입니다.`
       : '확인한 바깥 요인 어느 것도 크게 맞지 않아 원인을 하나로 단정하지 않습니다.') + leaderNames;
   // Futures since the previous settlement — the market-implied direction into the US open.

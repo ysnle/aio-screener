@@ -35,7 +35,9 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 :is(#page-signal, #page-breadth, #page-sentiment, #page-macro, #page-fxbond) .regime-state.is-unknown { background: transparent; box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.16); color: var(--color-text-secondary); }
 
 /* ═══ 1. 시장 상태 · 국면 판정 (3b) ═══════════════════════════════════════ */
-#page-signal > .sx-card, #page-signal > .mk-pair { margin: 0 0 16px; }
+#page-signal > .sx-card { margin: 0 0 16px; }
+#page-signal > :is(.mk-rebound, .mk-watch, .mk-cross, .mk-base) { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; }
+#page-signal > :is(.mk-rebound, .mk-watch, .mk-cross, .mk-base)[hidden] { display: none; }
 
 /* ① Hero: one column at every width — the verdict word, its tally right under it, then the six rows (the tally once sat
    in a side column, which a phone stacked after the whole opening). */
@@ -47,10 +49,8 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .page .mk-hero__verdict { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em !important; line-height: 1.05; color: var(--color-text-primary); }
 /* The opening read (market-story.js paintHomeFace / paintSignalFace): 오늘 leads with the session sentence (large); on
    시장 상태 the verdict and its six rows lead, then the rebound, the fall, and the session under 직전 세션 at body size. */
-.mk-opening, .mk-opening__rebound, .mk-opening__session { display: flex; flex-direction: column; gap: 10px; }
-.mk-opening > .sx-kicker, .mk-opening__session > .sx-kicker { margin: 6px 0 0; }
-.mk-opening__session > .next-row { border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); }
-.mk-opening__session > .opening-line[data-part="session"] { font-size: 14px; font-weight: 400; line-height: 1.6; letter-spacing: 0; }
+.mk-opening, .mk-opening__rebound { display: flex; flex-direction: column; gap: 10px; }
+.mk-opening__next { margin-top: 4px; }
 .mk-opening[hidden] { display: none; }
 .opening-line { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 .opening-line[data-part="session"] { font-size: 18px; font-weight: 600; line-height: 1.45; letter-spacing: -0.01em; }
@@ -58,6 +58,23 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .opening-line[data-part="session"] ~ .opening-line[data-part="lede"] { margin-top: 4px; }
 .opening-line[data-part="records"] { font-size: 12px; color: var(--color-text-secondary); }
 .mk-opening-kr { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+/* 시장 상태 › 한국: the run sentence is the block head (지금's verdict size, one step down for a sentence), the date label under it. */
+.mk-kr-head { margin: 4px 0 2px; font-size: 18px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; color: var(--color-text-primary); text-wrap: pretty; }
+.mk-kr-head:empty { display: none; }
+.mk-kr-date { margin: 0 0 10px; font-size: 12px; color: var(--color-text-secondary); }
+#page-signal .mk-korea .regime-kr-policy { grid-column: 1 / -1; }
+/* 미국에서 한국으로 (session-lean.js paintSessionBridge): one sentence, then three cells with their observation times. */
+.session-bridge__cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; margin: 10px 0; }
+.session-bridge__cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.session-bridge__cell-label, .session-bridge__cell-note { font-size: 12px; color: var(--color-text-secondary); }
+.session-bridge__cell-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.session-bridge__cell.is-stale .session-bridge__cell-value { color: var(--color-text-secondary); }
+.regime-kr-policy__cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin-top: 8px; }
+.regime-kr-policy__cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.regime-kr-policy__label { font-size: 12px; color: var(--color-text-secondary); }
+.regime-kr-policy__value { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.regime-kr-policy__note { font-size: 12px; line-height: 1.45; color: var(--color-text-secondary); }
+@media (max-width: 640px) { .regime-kr-policy__cells { gap: 10px 12px; } }
 .opening-line__label { font-weight: 700; color: var(--color-text-primary); }
 /* Whether the other markets confirm the rebound: name and mark | its figures from the low (12px). */
 .opening-cross { display: flex; flex-direction: column; gap: 6px; }
@@ -75,17 +92,22 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 @media (max-width: 640px) { .opening-cross__row { grid-template-columns: minmax(0, 1fr); } }
 /* The rebound tracker (rebound-track.js): head, one row per session since the low (12px figures), the two conditions. */
 .rebound-track { display: flex; flex-direction: column; gap: 6px; }
-.rebound-track__head { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--color-text-primary); }
-.rebound-track__state { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+.rebound-track { gap: 10px; }
+.rebound-track__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); }
+.rebound-track__low { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
+.rebound-track__state { white-space: nowrap; }
 .rebound-track__state[data-state="failed"] { color: var(--color-text-warning); }
 /* v60.72: the stage ladder under the head — one line per known stage, the reached ones in full ink. */
 .rebound-track__ladder { display: flex; flex-direction: column; gap: 4px; }
 .rebound-track__ladder[hidden] { display: none; }
 .rebound-track__stage-head { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-primary); }
-.rebound-track__stages { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.rebound-track__stage > b { margin-right: 6px; font-weight: 600; }
-.rebound-track__stage[data-met="true"] { color: var(--color-text-primary); }
-.rebound-track__stage-state { margin-right: 4px; font-weight: 600; }
+/* The six stages as one bar: reached stages filled, the current one outlined. */
+.rebound-track__stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.3; color: var(--color-text-secondary); }
+.rebound-track__stage { position: relative; padding: 14px 2px 0; text-align: center; overflow-wrap: anywhere; }
+.rebound-track__stage::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.1); }
+.rebound-track__stage[data-met="true"]::before { background: var(--mk-favorable-bar); }
+.rebound-track__stage[aria-current="step"] { color: var(--color-text-primary); font-weight: 600; }
+.rebound-track__stage[aria-current="step"]::before { box-shadow: 0 0 0 2px var(--color-text-primary); }
 .rebound-track__scroll { overflow-x: auto; }
 .rebound-track__table { border-collapse: collapse; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .rebound-track__caption { caption-side: top; text-align: left; color: var(--color-text-secondary); }
@@ -95,7 +117,18 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .rebound-track__table td.is-up { color: var(--color-data-up); }
 .rebound-track__table td.is-down { color: var(--color-data-down); }
 .rebound-track__table td.is-missing { color: var(--color-text-secondary); }
-.rebound-track__conds { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; color: var(--color-text-primary); }
+/* The 20/50/200-day ladder fits a phone: its cells wrap instead of scrolling sideways. */
+.rebound-track__lines { width: 100%; }
+/* A phone reads each line cell as 위/아래 and the distance; the dates and the streak are the fold's dated lines. */
+.rebound-track__short, .rebound-track__dated { display: none; }
+@media (max-width: 743px) {
+  .rebound-track__lines th, .rebound-track__lines td { white-space: nowrap; padding-right: 6px; vertical-align: top; }
+  .rebound-track__lines .rebound-track__full, .rebound-track__lines .rebound-track__streak { display: none; }
+  .rebound-track__lines .rebound-track__short { display: inline; }
+  .rebound-track__dated { display: block; margin: 8px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+}
+.rebound-track__cond { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.rebound-track__cond > b { margin-right: 4px; }
 .rebound-track__cond[data-cond="fail"][data-met="true"] b { color: var(--color-text-warning); }
 .charts-rebound { margin-top: 12px; }
 .fall-bars { --fall-name: 9.5em; --fall-room: 52px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
@@ -131,29 +164,32 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .mk-hero__counts { font-size: 12px; color: var(--color-text-secondary); }
 .mk-hero__counts:empty { display: none; }
 .mk-hero__prev { margin: 0; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-secondary); }
+.mk-hero__read { margin: 0 0 4px; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
+.mk-hero__read[hidden] { display: none; }
+.mk-tally__legend .mk-tally__name { color: var(--color-text-primary); }
 
-/* ② v60.31 (안 A): the six-axis board is a list of never-folded rows (.ind-row, regime-quality.css); the reference rows follow under a rule. */
-.mk-axes { padding: 20px 22px; }
-#page-signal #regime-board.regime-quality-board, #page-signal #regime-board-watch.regime-quality-board { display: flex; flex-direction: column; gap: 0; grid-template-columns: none; }
+/* ② The factors as cells under the verdict (.ind-row, regime-quality.css): a grid on a wide screen, the two reference rows after. */
+#page-signal #regime-board.regime-quality-board, #page-signal #regime-board-watch.regime-quality-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 0 32px; }
+#page-signal #regime-board-watch > .regime-watch-head { grid-column: 1 / -1; margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 /* v59.70: 심리 and AI·반도체 집중 sit as a second block under a rule — not part of the six. */
 #page-signal #regime-board-watch.regime-quality-board { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid rgba(var(--ink-rgb), 0.12); }
 #page-signal #regime-board-watch[hidden] { display: none; }
 #page-signal .regime-quality-board .basis-chip { font-size: 12px; margin: 0; }
-/* A row is two lines: the title, state and value · 기준까지, then the flip condition, muted. On a phone the value runs on
-   beside the title and state (the body's lines join the row), so a row is about three text lines. */
-#page-signal .regime-quality-board > .ind-row { padding-block: 10px; }
-#page-signal .regime-quality-board .ind-row__line { font-size: 12px; line-height: 1.55; }
-@media (max-width: 743px) {
-  #page-signal .regime-quality-board > .ind-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-  #page-signal .regime-quality-board > .ind-row > .ind-row__body { display: contents; }
-  #page-signal .regime-quality-board .ind-row__head { flex: 0 0 auto; }
-  #page-signal .regime-quality-board .ind-row__value { flex: 1 1 14em; line-height: 1.45; }
-  #page-signal .regime-quality-board .ind-row__line { flex: 1 1 100%; }
-}
+#page-signal .regime-quality-board > .ind-row { padding-block: 8px; }
 .mk-axis__links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .mk-axis__links .flow-next-link { font-size: 12px; }
-#page-signal .mk-axes > .regime-stress-outcomes { margin: 12px 0 0; padding: 0; border-top: 0.5px solid rgba(var(--ink-rgb), 0.08); }
-#page-signal .mk-axes > .regime-stress-outcomes > summary { min-height: 44px; }
+#page-signal .mk-base > .regime-stress-outcomes { margin: 0; padding: 0; }
+/* The base rate: today's VIX band against every day, two pairs of bars. */
+.mk-base__bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 32px; }
+.mk-base__group { display: flex; flex-direction: column; gap: 6px; }
+.mk-base__title { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+.mk-base__row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 3em; align-items: center; gap: 8px; font-size: 12px; }
+.mk-base__track { height: 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.06); overflow: hidden; }
+.mk-base__fill { display: block; height: 100%; border-radius: var(--radius-full); background: var(--color-text-secondary); }
+.mk-base__row.is-now .mk-base__fill { background: var(--color-text-primary); }
+.mk-base__value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.market-lean__lede { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+#page-signal .market-lean { display: flex; flex-direction: column; gap: 12px; }
 /* The indicator chart card: an axis picker, then the axis's dated charts with their own series picker. */
 #page-signal .mk-history .regime-history-axes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 #page-signal .mk-history .regime-chart-selectors button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-full); background: var(--sx-ink-a06); color: var(--color-text-primary); font: inherit; font-size: 12px; cursor: pointer; }
@@ -162,12 +198,9 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-signal .mk-history .regime-chart-caption, #page-signal .mk-history .regime-chart-note { font-size: 12px; line-height: 1.6; }
 #page-signal .mk-history .regime-axis-history { margin: 0; }
 
-/* ③ 지금 어떤 흐름인가 (closest flow + conflicting combinations, v59.55) · 다음에 확인할 것 */
-.mk-pair { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
-.mk-pair > .sx-card { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; }
-.mk-combo__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.mk-combo__list li { font-size: 14px; line-height: 1.75; color: var(--color-text-primary); text-wrap: pretty; }
-.mk-combo__list li + li { padding-top: 10px; border-top: 0.5px solid rgba(var(--ink-rgb), 0.06); }
+/* ③ The prices that change the verdict; the conflicting combinations one line under them. */
+.mk-combo { margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+.mk-combo[hidden] { display: none; }
 .mk-watch__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .mk-watch__item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
 .mk-watch__num { width: 28px; height: 28px; border-radius: var(--radius-element); background: var(--sx-ink-a06); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
@@ -182,20 +215,28 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-signal .regime-radar { margin: 0; padding: 0; }
 /* 시장 폭's 지금 시장 구조 (market-structure.js): a card of its own after the verdict. */
 #page-breadth #regime-structure { margin: 0 0 16px; padding: 20px 22px; border-top: 0; }
+#page-breadth #regime-structure .regime-scenario-grid { align-items: start; }
 #page-breadth .mk-structure__lead { margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--color-text-primary); }
 #page-breadth .regime-scenario-card { border: 0; border-radius: var(--radius-container); }
 #page-breadth .regime-scenario-card[data-lead="true"] { box-shadow: inset 0 0 0 1.5px rgba(var(--ink-rgb), 0.35) !important; }
 #page-signal .mk-korea .regime-axis { padding: 16px 18px; }
 #page-signal .regime-kr-participation { margin-top: 16px; }
+.mk-kr-link { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.mk-kr-link__title { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+#regime-kr-fold > .session-bridge { margin: 0 0 16px; }
 
 
 /* Shared sub-page hero (5c/5d): verdict chip + one reading line, the rest folded. */
 .mk-sub-hero { margin: 0 0 16px; padding: 22px var(--sx-card-pad-x) !important; }
 .mk-sub-hero__row { display: flex; align-items: flex-start; gap: 16px; }
 .mk-sub-hero__row > .regime-state { flex: none; margin-top: 3px; }
+#sentiment-synthesis { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 500; }
 .mk-sub-hero__lede { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.6; letter-spacing: -0.01em; color: var(--color-text-primary); text-wrap: pretty; max-width: 60em; }
 .mk-sub-hero__flip { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 .mk-sub-hero__flip:empty { display: none; }
+/* v60.85: the hero's own small heading (시장 폭 판정, 심리 판정), visible like 지금's verdict head, so the hero reads as one block. */
+.mk-sub-hero__kicker { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
+.mk-senti-hero > .mk-sub-hero__kicker { grid-column: 1 / -1; margin: 0; }
 
 /* ═══ 2. 시장 폭 (5c) ═════════════════════════════════════════════════════ */
 #breadth-chart-grid { display: flex !important; flex-direction: column; gap: 16px; margin: 0 0 16px; }
@@ -270,7 +311,23 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .mk-macro-top.is-held > .mk-quad-card { order: 2; }
 .mk-macro-top.is-held { grid-template-columns: minmax(0, 7fr) minmax(300px, 5fr); }
 #page-macro .page-head > div:has(> .page-title) { flex-direction: column; flex: 1 1 0; min-width: 0; }
-#page-macro .page-head #macro-board-basis { max-width: 72ch; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+#page-macro .page-head #macro-board-basis, #page-fxbond .rates-headline { max-width: 72ch; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
+#page-fxbond .rates-headline { margin: 0 0 10px; font-weight: 600; }
+#page-fxbond .mk-curve-card > .story-tie { margin: 0 0 12px; }
+#page-fxbond .mk-curve-card .rates-curve-row > .ind-fold { margin: 0; }
+/* One AI 읽기 block per screen, hidden with its reading; the 다음 발표 rows (macro-board.js renderNextReleases). */
+:is(#page-macro, #page-fxbond) > .ai-read-block:has(> .screen-reading[hidden]), #page-macro > .macro-releases-block:has(> [hidden]) { display: none; }
+#page-macro > .macro-releases-block > .event-briefs { margin: 0; padding: 0; background: none; }
+.mx-next { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.mx-next > li { display: grid; grid-template-columns: minmax(7.5rem, max-content) minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 8px 0; border-top: 0.5px solid rgba(var(--ink-rgb), 0.06); font-size: 14px; }
+.mx-next__when { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.mx-next > li.is-today .mx-next__when { color: var(--color-text-primary); font-weight: 600; }
+/* A release still ahead today (the 브리핑 schedule's own today flag) moves the block under the page head. Only on the
+   active page: `#page-macro:has(…)` outranks `.page { display: none }`, so on a release morning the hidden 매크로 page
+   stayed laid out (content-visibility's 2000px placeholder) above every other 시장과 매크로 page (12/4 08:30 replay). */
+#page-macro > .macro-next-section.is-today { order: -1; }
+#page-macro.active:has(> .macro-next-section.is-today) { display: flex; flex-direction: column; }
+#page-macro:has(> .macro-next-section.is-today) > .page-head, #page-macro:has(> .macro-next-section.is-today) > .page-views { order: -2; }
 .mk-macro-top > .sx-card { margin: 0; padding: 22px; }
 .mk-factor-card { padding: 16px 8px 8px; }
 .mk-factor-card > .briefing-h2 { padding: 0 16px; }
@@ -285,16 +342,12 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-macro .macro-quadrant-sub, #page-macro .macro-quadrant-axis, #page-macro .macro-quadrant-now { font-size: 12px; }
 #page-macro .macro-regime-label { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
 #page-macro .macro-regime-label.is-burden { color: var(--color-text-warning); }
-#page-macro .macro-tally-chip { border: 0; padding: 0 8px; height: 24px; display: inline-flex; align-items: center; background: var(--sx-ink-a07); }
-#page-macro .macro-tally-chip.is-favorable { background: var(--sx-good-bg); }
-#page-macro .macro-tally-chip.is-burden { background: var(--sx-warn-bg); color: var(--amber-12); }
 #page-macro #macro-axes.regime-board { display: flex !important; flex-direction: column; gap: 0; margin: 6px 0 0; }
 /* 안 A: the factor rows are indicator-face rows (.ind-row, regime-quality.css); here only their inset, gauge and links. */
 #page-macro .mk-factor-card > .regime-board > .ind-row, #page-macro .mk-factor-card > .ind-fold { padding-inline: 16px; }
 :is(#page-macro, #page-fxbond) .macro-axis .macro-gauge-wrap { max-width: 420px; margin: 6px 0 0; }
 :is(#page-macro, #page-fxbond) .macro-axis .macro-gauge-note { font-size: 12px; margin: 0; color: var(--color-text-secondary); }
 :is(#page-macro, #page-fxbond) .macro-axis-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-#page-macro .macro-regime-lines { margin: 4px 0 0; }
 #page-macro .macro-board > .macro-group { margin: 0 0 18px; }
 #page-macro .macro-board > .macro-group > .ind-fold { margin-top: 6px; }
 :is(#page-macro, #page-signal, #page-breadth) .regime-axis-deep .flow-next-link, .mk-axis__links .flow-next-link { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }
@@ -323,6 +376,8 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-fxbond .mk-curve-card .rates-yield { border: 0; padding: 4px 6px; align-items: center; text-align: center; }
 #page-fxbond .mk-curve-card .rates-yield-value { font-size: 14px; }
 #page-fxbond .rates-spread { border-top: 0.5px solid rgba(var(--ink-rgb), 0.06); }
+#page-fxbond .rates-spreads { margin: 8px 0 12px; }
+#page-fxbond #rates-hub .xr-paths + .flow-next-link { margin-top: 12px; }
 #page-fxbond .rates-curve-dot { fill: var(--color-background-card); stroke: var(--color-text-primary); stroke-width: 1.5; }
 /* v58.55 (5e): the dashed curve one month (21 sessions) earlier, and its legend. */
 .rates-curve-prev { fill: none; stroke: var(--color-text-secondary); stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linejoin: round; }
@@ -347,7 +402,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
   .bb-pair, .mk-macro-top, .mk-macro-top.is-held { grid-template-columns: minmax(0, 1fr); }
   .mk-macro-top > .sx-card:first-child { position: static; }
   .mk-senti-hero { grid-template-columns: minmax(0, 1fr); }
-  .mk-pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 743px) {
   .page .mk-hero__verdict { font-size: 28px; }
@@ -359,7 +413,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
   .mk-rate-strip__grid { grid-template-columns: minmax(0, 1fr); }
   #page-macro > .macro-section, #page-fxbond > .rates-block, .mk-macro-top > .sx-card { padding: 18px !important; }
   .mk-hero { padding: 22px var(--sx-card-pad-x); }
-  .mk-pair > .sx-card, .mk-lower, .mk-axes { padding: 18px; }
+  .mk-lower, #page-signal > :is(.mk-rebound, .mk-watch, .mk-cross, .mk-base) { padding: 18px; }
 }
 
 /* v58.53 (owner 2026-10-20): 경제 지표 groups as disclosure rows — title + one-line fact always visible, cards on open. */
@@ -381,10 +435,14 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-signal .mk-story__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px 36px; align-items: start; }
 #page-signal .mk-story__bars .briefing-move-row { grid-template-columns: 112px minmax(0, 1fr) 56px; }
 #page-signal .mk-story .signed-fill.is-other { opacity: .5; }
+/* A 24-hour asset's live move since the close: one muted line under its row (market-story.js bars). */
+#page-signal .mk-story__bars .briefing-move-live { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-secondary); }
 #page-signal .mk-story__reading .aio-frame-reading { margin: 0; font-size: 15px; line-height: 1.75; color: var(--color-text-primary); }
 #page-signal .mk-story__week { margin-top: 18px; padding-top: 16px; border-top: 0.5px solid rgba(var(--ink-rgb), 0.06); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 #page-signal .mk-story__sub { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
 #page-signal .mk-story__if { font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
+/* A passed watched item's result line (watched-outcome.js). */
+#page-signal .mk-story__result { display: block; font-size: 12px; line-height: 1.55; font-weight: 600; color: var(--color-text-primary); }
 #page-signal .mk-story__caution { display: block; color: var(--color-text-primary); }
 #page-signal .mk-story__frame { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
 #page-signal .mk-story__chain { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--color-text-primary); }
@@ -435,7 +493,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 /* The screen's own sentence leads; the copied session lines under it read as support. */
 .story-tie .opening-line[data-part="tie"] { font-size: 14px; font-weight: 600; line-height: 1.6; }
 .story-tie .opening-line[data-part="tie"] ~ .opening-line { font-size: 12px; font-weight: 400; color: var(--color-text-secondary); }
-.screen-reading__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); }
+.screen-reading__head { font-weight: 400; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); }
 .screen-reading__tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--radius-full); background: var(--sx-ink-a07); font-weight: 600; }
 .screen-reading__text { margin: 0; max-width: 46em; font-size: 14px; line-height: 1.7; color: var(--color-text-primary); text-wrap: pretty; overflow-wrap: anywhere; }
 @media (max-width: 743px) { .screen-reading { padding: 14px var(--sx-card-pad-x); } }
@@ -445,4 +503,18 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .investigation__verdict { font-weight: 600; }
 .screen-reading .investigation__paragraph { margin-top: 8px; }
 .investigation__list { margin: 6px 0 0; padding-left: 18px; }
-.investigation__more { margin-top: 8px; }
+/* Rotation (rotation-block.js): 오늘's strip of group medians and 시장 상태's groups × windows heat rows. */
+.rotation-strip { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; font-size: 12px; }
+.rotation-strip__head { color: var(--color-text-secondary); }
+.rotation-strip__row { display: grid; grid-template-columns: 11em minmax(0, 1fr) 56px; align-items: center; gap: 0 8px; }
+.rotation-strip__row[data-side="lead"] .rotation-strip__label, .rotation-strip__row[data-side="lag"] .rotation-strip__label { font-weight: 600; }
+.rotation-strip__value { text-align: right; font-variant-numeric: tabular-nums; }
+.rotation-heat-wrap { overflow-x: auto; margin: 6px 0 8px; }
+.rotation-heat { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 100%; }
+.rotation-heat__caption { caption-side: top; text-align: left; color: var(--color-text-secondary); padding-bottom: 4px; }
+.rotation-heat th, .rotation-heat td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--sx-ink-a07); white-space: nowrap; }
+.rotation-heat tbody th, .rotation-heat thead th:first-child { text-align: left; font-weight: 400; }
+.rotation-heat__rel { display: block; color: var(--color-text-secondary); }
+.rotation-heat td[data-side="lead"] { background: var(--sx-ink-a07); font-weight: 600; }
+.rotation-heat td[data-side="lag"] { box-shadow: inset 0 0 0 1px var(--sx-ink-a07); color: var(--color-text-secondary); }
+@media (max-width: 640px) { .rotation-strip__row { grid-template-columns: minmax(0, 1fr) auto; } .rotation-strip__track { grid-row: 2; grid-column: 1 / -1; } }

@@ -2,15 +2,22 @@
 // map and setup checklist, the stock lens, the open theme with its criteria, and the criteria → count → cause → branches
 // answer order. Loaded on the first AI question (market-content.js loadChoosingBlocks), so none of it is in the boot set.
 // The app never picks a price, weight or time; every block is facts, conditions and met counts.
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, usdKoreanText } from '../../domain/shared/number.js';
+import { priceToSalesView, priceToSalesText, psrLeadsHead } from '../../domain/fundamental/price-to-sales.js';
+import { questionFrame } from '../prompt/question-frame.js';
+import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { consensusView, peMultipleText } from '../../domain/fundamental/consensus-read.js';
 import { consensusRowFor } from '../../data/consensus-estimates.js';
 import { screenRowFor } from './stock-trend-line.js';
-import { stampDay } from '../../domain/shared/session-date.js';
+import { isoDay, stampDay } from '../../domain/shared/session-date.js';
 import { stockLensReading } from '../../data/selectors/stock-lens.js';
+import { EVENT_BRIEFS } from '../../data/artifact-registry.js';
+import { reportDayFor } from '../../domain/entity/stock-report-tie.js';
+import { shortDate } from '../../domain/content/date-labels.js';
+import { kstShortDate } from '../../domain/content/kst-stamp.js';
 
-export function questionBlocks({ ctxId = '', text = '', root = {}, subjects = [] } = {}) {
+export function questionBlocks({ ctxId = '', text = '', root = {}, subjects = [], now = Date.now() } = {}) {
   const out = [];
   // v58.75 (persona review): support/resistance/stop/target questions read the chart's level map (the same table the
   // 차트 screen shows). With no daily chart for the asked company the model is told to say how to get one.
@@ -42,7 +49,9 @@ export function questionBlocks({ ctxId = '', text = '', root = {}, subjects = []
   // A valuation or dividend question gets how the 종목 screen forms its PER and the row's dividend fields.
   const valuationSymbol = subjects[0] || (ctxId === 'ticker' ? String(root._currentTickerId || '').toUpperCase() : '');
   if (valuationSymbol && VALUATION_ASKED.test(text)) {
-    const block = valuationContext(root, valuationSymbol);
+    let shape = null;
+    try { shape = questionFrame({ query: text, tickers: subjects, now }).shape || null; } catch (_) { shape = null; }
+    const block = valuationContext(root, valuationSymbol, { now, shape });
     if (block) out.push(block);
   }
   return out;
@@ -54,10 +63,13 @@ export function questionBlocks({ ctxId = '', text = '', root = {}, subjects = []
 // the consensus trailing EPS when fresh, else the filed TTM or fiscal-year earnings) with the close and its date, and the
 // row's dividend fields when the producer wrote them (dividendTtm, dividendYieldPct, dividendLastExDate,
 // dividendCount12m). Each line names the symbol, so its figures support that company's sentences.
-const VALUATION_ASKED = /(?<![A-Za-z])PER(?![A-Za-z])|\bP\/E\b|밸류에이션|\bvaluation\b|멀티플|주가\s*수익\s*비율|\bEPS\b|배당|\bdividends?\b|\byield\b/i;
+const VALUATION_ASKED = /(?<![A-Za-z])P[ES]R(?![A-Za-z])|\bP\/[ES]\b|주가\s*매출\s*비율|밸류에이션|\bvaluation\b|멀티플|주가\s*수익\s*비율|\bEPS\b|배당|\bdividends?\b|\byield\b/i;
 const money = (value, currency) => (currency === 'KRW' ? `${Math.round(value).toLocaleString('en-US')}원` : `$${value.toFixed(2)}`);
 const dayText = (value) => stampDay(String(value || '')) || '';
-export function valuationContext(root, symbol) {
+// PSR (price-to-sales.js psrLeadsHead): with no trailing PER it leads the block, as on the 종목 head; beside a PER it
+// follows the PERs only for a company-analysis or comparison answer.
+const PSR_BESIDE_PER_SHAPES = new Set(['company-analysis', 'comparison']);
+export function valuationContext(root, symbol, { now = Date.now(), shape = null } = {}) {
   const sym = String(symbol || '').toUpperCase();
   const row = screenRowFor(root, sym)?.row || null;
   if (!row) return '';
@@ -65,13 +77,15 @@ export function valuationContext(root, symbol) {
   const currency = kr ? 'KRW' : 'USD';
   const lines = [`【밸류에이션·배당 산식 — ${sym}, 종목 화면 시총·PER 줄과 같은 값】`];
   const estimate = kr ? null : consensusRowFor(root, sym);
-  const view = estimate ? consensusView(row, estimate) : null;
+  // The screen's mark for estimates from before the latest report (keyMetricsLine): the filed PER, a labelled Forward PER.
+  const reportDay = reportDayFor(root?.[EVENT_BRIEFS.key] || null, estimate, sym, { nowMs: now });
+  const view = estimate ? consensusView(row, estimate, { now, reportDay }) : null;
   const pe = readRowNumber(row, 'pe', 'display');
   const close = view?.price ?? (Number.isFinite(row._valuationPrice) ? row._valuationPrice : null);
   const closeDay = dayText(view?.priceDate || row.factorSessionDate);
   if (close != null) lines.push(`${sym} PER 계산에 쓴 종가 ${money(close, currency)}${closeDay ? ` (${closeDay} 종가)` : ''}`);
   const range = (from, to) => (from && to ? `${from}~${to}` : '');
-  if (view?.trailingPe != null) {
+  if (view?.trailingPe != null && !view.preReport) {
     const quarters = range(estimate.trailing?.from, estimate.trailing?.to);
     lines.push(`${sym} 직전 4개 분기 PER ${peMultipleText(view.trailingPe)} = 종가 ÷ 직전 4개 분기 조정 EPS 합 ${money(view.trailingEps, currency)}(조정 EPS, 컨센서스 자료의 실적치${quarters ? `, ${quarters} 분기` : ''})`);
   } else if (pe != null && pe > 0) {
@@ -79,7 +93,13 @@ export function valuationContext(root, symbol) {
       ? `${sym} 최근 4개 분기 PER ${peMultipleText(pe)} = 종가 ÷ 공시 순이익 기준 주당순이익(GAAP, ${String(row._valuationPeEarningsThrough).slice(0, 7)} 분기까지)`
       : `${sym} 최근 회계연도 PER ${peMultipleText(pe)} = 종가 ÷ 최근 회계연도 공시 순이익 기준 주당순이익(GAAP)`);
   }
-  if (view?.fwdPe != null) lines.push(`${sym} Forward PER ${peMultipleText(view.fwdPe)} = 종가 ÷ 향후 4개 분기 컨센서스 EPS 합 ${money(view.fwdEps, currency)}(조정 EPS, ${range(view.fwdFrom, view.fwdTo) ? `${range(view.fwdFrom, view.fwdTo)} 분기, ` : ''}예상치 ${view.asOf})`);
+  if (view?.fwdPe != null) lines.push(`${sym} Forward PER ${peMultipleText(view.fwdPe)} = 종가 ÷ 향후 4개 분기 컨센서스 EPS 합 ${money(view.fwdEps, currency)}(조정 EPS, ${range(view.fwdFrom, view.fwdTo) ? `${range(view.fwdFrom, view.fwdTo)} 분기, ` : ''}${view.preReport ? `${view.reportDay} 실적 발표 전 ` : ''}예상치 ${kstShortDate(view.fetchedAt)})`);
+  // The 시총 line's PSR (price-to-sales.js): a loss-making company's only multiple. Read only when the SEC quarters are loaded.
+  const quarterText = kr ? '' : root?._aioSecQuarterHistory?.[sym];
+  const ps = quarterText ? priceToSalesView(row, parseQuarterHistory(quarterText), { reportDay }) : null;
+  const trailingPe = view?.trailingPe != null && !view.preReport ? view.trailingPe : pe != null && pe > 0 ? pe : null;
+  const psLeads = psrLeadsHead([trailingPe]);
+  if (ps && (psLeads || PSR_BESIDE_PER_SHAPES.has(shape))) lines.splice(psLeads ? 1 : lines.length, 0, `${sym} ${priceToSalesText(ps)} = 시가총액 ${usdKoreanText(ps.cap.billions * 1e9)}(${ps.cap.basis === 'live' ? '시세 기준' : 'SEC 주식 수×종가'}) ÷ 최근 4개 분기 공시 매출 합 ${usdKoreanText(ps.revenueTtm.usd)}`);
   const number = (key) => { const value = readRowNumber(row, key, 'display'); return Number.isFinite(value) ? value : null; };
   const ttm = number('dividendTtm'), yieldPct = number('dividendYieldPct'), count = number('dividendCount12m');
   const exDate = dayText(row.dividendLastExDate);
@@ -87,7 +107,7 @@ export function valuationContext(root, symbol) {
     lines.push(`${sym} 배당(배당락일 기준 최근 12개월) 주당 ${ttm != null ? money(ttm, currency) : '미확인'}${count != null ? `, ${count}회` : ''}${yieldPct != null ? `, 배당수익률 ${yieldPct.toFixed(2)}%(최근 완료 종가 기준)` : ''}${exDate ? `, 최근 배당락일 ${exDate}` : ''}`);
   } else lines.push(`${sym} 배당: 앱 자료에 없음 — 배당 수치는 웹검색 출처가 있을 때만 쓰고 출처를 붙인다.`);
   if (lines.length < 3) return '';
-  lines.push('PER을 물으면 위 산식·EPS 기준·기준일로 화면 값이 어떻게 나왔는지 설명한다. 화면 산식을 모른다고 쓰지 않는다.');
+  lines.push('PER·PSR을 물으면 위 산식·EPS 기준·기준일로 화면 값이 어떻게 나왔는지 설명한다. 화면 산식을 모른다고 쓰지 않는다.');
   return lines.join('\n');
 }
 
@@ -294,6 +314,19 @@ export function teachForTurn({ ctxId = '', query = '', tickers = [], mode = 'ana
   return teachAndCheckBlock(subject, mode, ['【종목 렌즈', '【셋업 점검표', '테마 기준표', '【가격 레벨 지도'].filter((mark) => prompt.includes(mark)));
 }
 
+// Each market's own close (the close rows carry their market and session date): ", 종가 미국 11/30 · 한국 12/1", one date
+// when both markets closed the same day. The US close alone said "종가 11/30" under an answer about the 12/1 Korean close.
+export function closeDatesText(root, usFallback = null) {
+  let rows = [];
+  try { rows = typeof root?._aioScreenBasisEvidence === 'function' ? root._aioScreenBasisEvidence() || [] : []; } catch (_) { rows = []; }
+  const dayOf = (metric) => isoDay(rows.find((row) => row?.metric === metric && isoDay(row.asOf))?.asOf);
+  const us = dayOf('close.spx') || (usFallback ? String(usFallback).slice(0, 10) : null);
+  const kr = dayOf('close.kospi');
+  const md = (date) => shortDate(date);
+  if (us && kr && us !== kr) return `, 종가 미국 ${md(us)} · 한국 ${md(kr)}`;
+  return us || kr ? `, 종가 ${md(us || kr)}` : '';
+}
+
 // Only the evidence this answer actually read, plus the screen and the close it was asked on. Unused sources used to be
 // listed in grey on every answer, which read as "checked and empty".
 const BADGES = [['ticker', 'on', '종목 데이터'], ['fundamentals', 'on', '재무'], ['technical', 'cyan', '차트 지표'], ['screener', 'amber', '스크리너'], ['domain', 'on', '화면 데이터'], ['news', 'on', '뉴스'], ['flow', 'amber', '섹터·테마 흐름'], ['macro', 'on', '매크로 지표'], ['record', 'cyan', '과거 기록'], ['reference', 'on', '리서치 자료'], ['portfolio', 'on', '보유 내역'], ['web', 'purple', '웹검색'], ['aiWeb', 'purple', 'AI 웹검색'], ['deep', 'cyan', '심층']];
@@ -301,6 +334,8 @@ export function sourceBadge(root, ctxId, flags = {}) {
   let close = null;
   try { close = root._aioChatCloseMarketBasis?.(); } catch (_) { close = null; }
   const items = BADGES.filter(([key]) => flags[key]).map(([, tone, label]) => `<span class="lch-src-${tone}">${label}</span>`);
-  const basis = `${root.__aioChatSessions?.screenLabel?.(ctxId) || '이'} 화면 기준${close?.asOf ? `, 종가 ${String(close.asOf).slice(5).replace('-', '/')}` : ''}`;
+  // The live quote's moment when the answer read a 지금 시세 line (answer-chrome.js quoteMomentOf), beside the closes.
+  const quote = /^\d{1,2}\/\d{1,2} \d{2}:\d{2}$/.test(String(flags.quoteAt || '')) ? `, 시세 ${flags.quoteAt} KST` : '';
+  const basis = `${root.__aioChatSessions?.screenLabel?.(ctxId) || '이'} 화면 기준${closeDatesText(root, close?.asOf)}${quote}`;
   return `<span class="lch-muted">${basis.replace(/[&<>"']/g, '')}${items.length ? ', 사용한 근거' : ''}</span>${items.join('')}`;
 }

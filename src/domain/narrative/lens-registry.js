@@ -108,7 +108,7 @@ export const LENSES = Object.freeze([
     question: '예상 대비 실적과 주가의 반응',
     reading: '예상 | 발표 | 다음 전망 | 주가 반응을 나란히 두고, 같은 날 시장·업종 움직임과 비교한다.',
     data: ['기업 보도자료·공시(SEC 8-K, DART)', '실적 달력 컨센서스(조정 EPS·분기 매출)'],
-    limits: ['예상치의 취득 시각을 저장하지 않아 발표 직전 값인지 확인하지 못한다.', 'GAAP과 조정 기준, 연간과 분기는 서로 비교하지 않는다.'],
+    limits: ['예상치는 발표 전 마지막 확인 시각이 기록된 것만 발표 직전 값으로 본다.','GAAP과 조정 기준, 연간과 분기는 서로 비교하지 않는다.'],
     measure: ({ eventBriefs, nowMs }) => {
       const briefs = (eventBriefs?.briefs || []).filter((brief) => brief?.kind === 'earnings');
       if (!briefs.length) return null;
@@ -133,7 +133,7 @@ export const LENSES = Object.freeze([
     question: '이익·자본에 견준 가격 수준',
     reading: '직전 종가 × SEC 공시 주식 수로 PER·PBR을 계산한다. 분할 뒤 다음 공시 전에는 주식 수를 분할 비율로 보정한다.',
     data: ['SEC EDGAR XBRL(연간·분기)', '수정 종가'],
-    limits: ['PER 2 미만·PBR 0.1 미만은 주식 단위 불일치로 보고 표시하지 않는다.', '한국 종목은 재무 자료가 아직 없다.'],
+    limits: ['PER 2 미만·PBR 0.1 미만은 주식 단위 불일치로 보고 표시하지 않는다.', '한국 종목은 재무 자료가 없어 PER·PBR을 계산하지 않는다.'],
     measure: ({ screenerRows }) => {
       const us = share(usRows(screenerRows), (row) => readRowNumber(row, 'pe') !== null);
       const kr = share(krRows(screenerRows), (row) => readRowNumber(row, 'pe') !== null || readRowNumber(row, 'pb') !== null);
@@ -164,7 +164,8 @@ export const LENSES = Object.freeze([
     question: '미국과 견준 한국 증시와 원화의 방향',
     reading: '코스피·코스닥 마감과 원/달러를 함께 놓고, 원화 약세가 동반된 하락인지 본다.',
     data: ['코스피·코스닥 일별 종가', '원/달러 종가'],
-    limits: ['투자자별 매매(외국인·기관) 자료는 아직 수집 전이다.', '한국 종목 재무 자료가 없어 한국 밸류에이션은 계산하지 않는다.'],
+    // No investor-flow limit: kr-investor-flows.json feeds the 한국 tab.
+    limits: ['한국 종목 재무 자료가 없어 한국 밸류에이션은 계산하지 않는다.'],
     measure: ({ history }) => { const kospi = historyFieldLast(history, 'kospi'); return kospi ? { asOf: kospi.date, scope: `코스피 종가 ${kospi.count}거래일` } : null; }
   }
 ]);

@@ -132,7 +132,8 @@ export default async function run({ load, fail }) {
   const { BRANCH_NOTES } = await load('src/domain/scenarios/macro-crossroads.js');
   ok(!BRANCH_NOTES.slowdown.checks.some((text) => /노동 둔화 단계|재진입자/.test(text)), 'structure: the ladder is a rule, not a scenario reference note');
 
-  // ── Topic tabs keep keyboard focus across a repaint ──
+  // ── One topic at a time: 이전/다음 step through the topics and a repaint keeps the chosen one ──
+  // v60.85 (DESIGN §1.8): the sideways topic tab row is gone; the 요약 rows and each topic's 이전/다음 pick the topic.
   const { createFakeDocument } = await load('scripts/lib/fake-dom.mjs');
   const { renderMacroChapters } = await load('src/ui/components/macro-chapters.js');
   const doc = createFakeDocument();
@@ -143,21 +144,35 @@ export default async function run({ load, fail }) {
   doc.getElementById('page-macro').append(top);
   const chapterRoot = { _aioMacroHistory: { ...mh, generatedAt: 'a' }, _aioMarketDay: null, fetch: () => Promise.reject(new Error('offline')) };
   renderMacroChapters({ documentRef: doc, root: chapterRoot });
-  const tabs = () => doc.getElementById('macro-chapters').querySelectorAll('[role="tab"]');
-  const chosen = tabs().at(-1);
-  chosen.dispatchEvent({ type: 'click' });
-  chosen.focus();
-  focusCalls.length = 0;
+  const section = () => doc.getElementById('macro-chapters');
+  const shownCards = () => (section().querySelector('.mx-chapters__grid')?.children || []).filter((card) => !card.hidden);
+  ok(!section().querySelectorAll('[role="tab"]').length && shownCards().length === 1, `v60.85 no topic tab row; one topic card shows: ${shownCards().length}`);
+  // The fixture builds one topic, so its 이전/다음 are both hidden (no step to a topic that is not there).
+  const chosen = chapterRoot.__aioMacroTopic;
+  const steps = shownCards()[0]?.querySelector('.mx-ch__step')?.children || [];
+  ok(chosen && shownCards()[0]?.dataset.chapter === chosen && steps.length === 2 && steps.every((button) => button.hidden), `v60.85 the shown topic is the chosen one; a single topic has no 이전/다음: ${chosen}`);
   chapterRoot._aioMacroHistory = { ...mh, generatedAt: 'b' };
   renderMacroChapters({ documentRef: doc, root: chapterRoot });
-  const after = tabs().find((tab) => tab.getAttribute('aria-selected') === 'true');
-  ok(after && after !== chosen && after.dataset.chapter === chosen.dataset.chapter && doc.activeElement === after && focusCalls.at(-1)?.preventScroll === true, 'v60.70 a repaint returns focus that was on a topic tab to the chosen tab without scrolling');
-  doc.activeElement = doc.body;
-  focusCalls.length = 0;
-  chapterRoot._aioMacroHistory = { ...mh, generatedAt: 'c' };
-  renderMacroChapters({ documentRef: doc, root: chapterRoot });
-  ok(doc.activeElement === doc.body && !focusCalls.length, 'v60.70 a repaint leaves focus alone when it was outside the topic section');
+  ok(shownCards().length === 1 && shownCards()[0].dataset.chapter === chosen && !focusCalls.length, 'v60.85 a repaint keeps the chosen topic and leaves focus alone');
   await new Promise((resolve) => setTimeout(resolve, 0));
+
+  // v60.85 매크로 › 금리 printed 2년 +8bp (10/29→11/27, the real-yield cut) beside 금리와 환율's +18bp (10/30→11/30): only the
+  // 10-year split shares a cut; the 2-year reads its own last date, the same 20-session move as the curve.
+  {
+    const { buildMacroChapters: build } = await load('src/domain/macro/macro-chapters.js');
+    const { curveDynamics } = await load('src/domain/macro/rates-fx.js');
+    const span = sessions('2026-10-01', 30);
+    const legs = span.slice(0, -1);
+    const twoMh = mhOf({ dgs10: obs(legs, (i) => 4 + i / 200), realYield10: obs(legs, (i) => 1.8 + i / 300), breakeven10: obs(legs, (i) => 2.2 + i / 600),
+      dgs2: obs(span, (i) => 3.5 + i / 100) });
+    const chapter = build({ macroHistory: twoMh }).chapters?.find?.((row) => row.id === 'rates') ?? build({ macroHistory: twoMh }).find?.((row) => row.id === 'rates');
+    const bar = chapter?.viz?.points?.find((point) => point.x === '2년')?.value;
+    const curve = curveDynamics(twoMh);
+    const row = chapter?.detail?.find(([label]) => label === '2년 (FRED)')?.[1] || '';
+    const last = span.at(-1);
+    ok(curve && Math.round(bar) === curve.shortBp && row.includes(`(${Number(last.slice(5, 7))}/${Number(last.slice(8, 10))})`),
+      `v60.85 the rates chapter's 2-year reads its own last date and the curve's 20-session move: ${JSON.stringify({ bar, curve: curve?.shortBp, row })}`);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

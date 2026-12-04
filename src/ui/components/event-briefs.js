@@ -8,17 +8,28 @@
 import { fillOnOpen } from './lazy-fold.js';
 import { releaseZones } from '../../domain/macro/release-zones.js';
 import { releaseZoneBar } from './release-zone-bar.js';
-import { reactionRead, earningsCells, earningsCellLines, ZERO_AMOUNT } from '../../domain/briefing/reaction-read.js';
+import { reactionRead, earningsCells, earningsCellLines, ZERO_AMOUNT } from '../../domain/briefing/earnings-cells.js';
 import { el } from './dom.js';
 import { kindFold } from './indicator-face.js';
 import { directionOf } from '../../domain/shared/number.js';
 import { frameHead, markFrame } from './section-frame.js';
-import { homeBriefTiers, latestBriefFor, reactionText, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting } from '../../domain/briefing/event-briefs.js';
+import { homeBriefTiers, latestBriefFor, reactionText, reportReaction, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, MOVER_BY_SYMBOL, withoutNoAnswerPoints, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting } from '../../domain/briefing/event-briefs.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { eventAftermath, beatButFell } from '../../domain/briefing/event-aftermath.js';
 import { signedBar, signedScale } from './signed-bar.js';
-import { EVENT_BRIEFS } from '../../data/artifact-registry.js';
+import { EVENT_BRIEFS, EARNINGS_CALENDAR, MARKET_DAY } from '../../data/artifact-registry.js';
+import { koreanFaceTitle } from '../../domain/news/untranslated-title.js';
+import { EVENT_WORDS } from '../../domain/market/day/company-events.js';
+import { earningsSummary, filledBrief } from '../../domain/briefing/earnings-summary.js';
+import { say } from '../../domain/shared/claim.js';
+import { safeUrl } from './move-news.js';
+import { headlineText, sessionReports, symbolNames } from '../../state/selectors/company-move.js';
 
+// The reports a page holds for a brief's gap line (earnings-summary.js reactionGap): the news store when the caller has it.
+const reportsFor = (root, store, symbol) => ({ ...sessionReports(root, store), name: symbolNames(root)[symbol] || '' });
+
+const LEADER_CARDS = 4;
+const LEADER_CARD_MS = 2 * 86400000; // a leader's report is a card for two days after it was published
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 function whenText(brief) {
   const ms = Date.parse(brief.publishedAt || '');
@@ -91,7 +102,61 @@ function cellsNode(doc, cells) {
 // `open`: the whole brief on the face (재무 공시, where only 원자료 표 · 계산 방법 · 데이터 출처 fold); its source line is the
 // one fold, a 데이터 출처. `sources`: an array the source line goes into, named for the brief, so a view of several briefs
 // keeps one 데이터 출처 fold for all of them.
-export function briefNode(doc, brief, { showName = true, bodyOnly = false, cells = false, open = false, sources = null } = {}) {
+// The report's one reaction (event-briefs.js reportReaction): the later of the brief's latest trade and the after-hours
+// artifact's print, a closed session's own close once there — the value 브리핑's after-hours line and 종목 머리 print.
+const oneReaction = (brief, afterHours) => reportReaction(brief?.reaction || null, afterHours, brief?.symbol, { reportDay: String(brief?.eventDate || '').slice(0, 10) || null });
+const calendarOf = (doc) => { const root = doc?.defaultView || globalThis; return root?.[EARNINGS_CALENDAR.key] || null; };
+
+// The summary's figure table (항목 | 값 | 전년 대비 | 전분기 대비) and its read lines; null when it has neither. 종목 머리
+// (ticker-context.js) prints the same node under its report line.
+export function summaryNode(doc, summary, { besideCells = false, reactionShown = false } = {}) {
+  const rows = summary?.rows || [];
+  // The card prints the reaction on its own line and the four cells print result and reaction: neither is said twice.
+  const result = summary.parts.result.text ? say('결과 {r}', { r: summary.parts.result }) : null;
+  const lines = [besideCells ? null : result, summary.parts.guidance, summary.parts.question].filter((line) => line?.text);
+  if (!rows.length && !lines.length) return null;
+  const box = el(doc, 'div', null, 'event-brief__summary');
+  if (rows.length) {
+    // The surprise column beside the release's figures; a column every row leaves empty is dropped
+    // (CRM's 전분기 대비 read "-" in all four rows).
+    const cellOf = (value) => (value == null ? '' : typeof value === 'string' ? value : value.text != null && !value.figures ? value.text : say('{g}', { g: value }).text);
+    const columns = [['항목', (row) => row.label], ['발표', (row) => row.value], ['예상 대비', (row) => cellOf(row.est)], ['전년 대비', (row) => cellOf(row.yoy)], ['전분기 대비', (row) => cellOf(row.qoq)]]
+      .filter(([, read], index) => index < 2 || rows.some((row) => read(row)));
+    const grid = el(doc, 'table', null, 'event-brief__summary-table');
+    const headRow = el(doc, 'tr', null);
+    columns.forEach(([word]) => headRow.append(el(doc, 'th', word)));
+    const thead = el(doc, 'thead', null); thead.append(headRow);
+    const tbody = el(doc, 'tbody', null);
+    for (const row of rows) { const tr = el(doc, 'tr', null); columns.forEach(([, read], i) => tr.append(el(doc, i ? 'td' : 'th', read(row) || '-'))); tbody.append(tr); }
+    grid.append(thead, tbody);
+    box.append(grid);
+  }
+  lines.forEach((line) => box.append(el(doc, 'p', line.text, 'event-brief__summary-line')));
+  // A reaction against the result (earnings-summary.js reactionGap): its line, and the report about the move as 보도.
+  if (summary.gap?.said?.text) {
+    // The guidance line above already prints the guide; the gap line then carries the reaction and the report only.
+    // `reactionShown` (종목 머리 already prints the reaction's number): the line keeps the verdict and the report only.
+    const gap = el(doc, 'p', reactionShown ? '결과와 반대 방향의 반응입니다.' : (summary.parts.guidance?.text ? summary.gap.lead : summary.gap.said).text, 'event-brief__summary-line event-brief__gap');
+    const hit = summary.gap.report;
+    const href = hit ? safeUrl(hit.kind === 'telegram' ? hit.row?.url : hit.row?.link || hit.row?.url) : '';
+    const root = doc?.defaultView || globalThis;
+    // An untranslated headline is told as its event in Korean (the ledger's, else this report's); the original is the hover.
+    const title = hit ? koreanFaceTitle(headlineText(root, hit), { day: root?.[MARKET_DAY.key] || null, item: hit.row, issuers: [summary.symbol], fallback: `${summary.name} ${EVENT_WORDS.results}` }) : '';
+    if (title) {
+      const cite = el(doc, href ? 'a' : 'span', title);
+      if (href) { cite.href = href; cite.target = '_blank'; cite.rel = 'noopener noreferrer'; }
+      cite.title = hit.kind === 'telegram' ? '텔레그램 공개 채널, 앱이 확인한 사실이 아닙니다' : [hit.row?.source, hit.row?.title].filter(Boolean).join(', ');
+      gap.append(doc.createTextNode(` ${hit.kind === 'telegram' ? '채널 전언' : '보도'}: `), cite);
+    }
+    box.append(gap);
+  }
+  return box;
+}
+
+export function briefNode(doc, stored, { showName = true, bodyOnly = false, cells = false, open = false, sources = null, afterHours = null, store = null } = {}) {
+  // A brief assembled before its calendar estimate was read is compared with it here, by the producer's rule —
+  // the same fill the one-line outcome and the summary read (earnings-summary.js filledBrief).
+  const brief = stored?.kind === 'earnings' ? filledBrief(stored, calendarOf(doc)) : stored;
   const box = el(doc, 'article', null, 'event-brief');
   box.dataset.kind = brief.kind;
   const head = el(doc, 'p', null, 'event-brief__head');
@@ -100,13 +165,19 @@ export function briefNode(doc, brief, { showName = true, bodyOnly = false, cells
   if (brief.status === 'provisional') head.append(doc.createTextNode(' '), el(doc, 'span', BRIEF_BASIS_WORDS.provider, 'event-brief__basis'));
   box.append(head);
   if (brief.headline) box.append(el(doc, 'p', koreanReleaseText(brief.headline), 'event-brief__headline'));
-  const fourCells = cells && !bodyOnly ? earningsCells(brief) : null;
+  const fourCells = cells && !bodyOnly ? earningsCells(brief, { afterHours, calendar: calendarOf(doc) }) : null;
   if (fourCells) box.append(cellsNode(doc, earningsCellLines(fourCells)));
-  const reaction = reactionText(brief.reaction);
+  // The earnings analysis summary (earnings-summary.js) on the face — its figure table and read lines; beside the
+  // four cells (종목) only the lines the cells do not already print (guidance, the week list's question).
+  const root = doc?.defaultView || globalThis;
+  const summary = brief.kind === 'earnings' && !bodyOnly ? earningsSummary(brief, { afterHours, calendar: calendarOf(doc), reports: reportsFor(root, store, brief.symbol) }) : null;
+  if (summary) { const node = summaryNode(doc, summary, { besideCells: !!fourCells }); if (node) box.append(node); }
+  const moved = oneReaction(brief, afterHours);
+  const reaction = reactionText(moved);
   if (reaction && !fourCells?.reaction) {
     const line = el(doc, 'p', reaction, 'event-brief__reaction');
-    line.dataset.direction = directionOf(brief.reaction.extendedPct ?? brief.reaction.latestPct, 1) || 'flat'; // 0.0% is flat
-    line.title = brief.reaction.basis === 'latest-trade' ? '발표 직전 정규장 종가 대비 가장 최근 체결가(시간외 또는 마감 전 정규장)' : `발표 직전 종가(${brief.reaction.baseDate}) 대비 종가`;
+    line.dataset.direction = directionOf(moved.extendedPct ?? moved.latestPct, 1) || 'flat'; // 0.0% is flat
+    line.title = moved.basis === 'latest-trade' ? '발표 직전 정규장 종가 대비 가장 최근 체결가(시간외 또는 마감 전 정규장)' : `발표 직전 종가(${moved.baseDate}) 대비 종가`;
     box.append(line);
   }
   // v59.51 (owner 2026-10-31, two layers): the face is what happened and how the price took it — the headline, the reaction
@@ -137,7 +208,8 @@ export function briefNode(doc, brief, { showName = true, bodyOnly = false, cells
   section(brief.detailTitle || '세부', (brief.details || []).map(releaseLine));
   section('반대 의견', (brief.dissents || []).map((item) => item.text || item.label));
   section('가이던스', (brief.guidance || []).map(releaseLine));
-  const points = brief.callPoints;
+  // A stored point that only says the call could not be confirmed is not printed (MRVL).
+  const points = withoutNoAnswerPoints(brief.callPoints);
   if (points?.points?.length) section(`${points.title} (${basisWord(points)}${points.speaker ? `, ${points.speaker}` : ''})`, points.points.map((point) => point.text));
   else if (brief.status === 'provisional') { /* the source line says the figures await the filing */ }
   else if (brief.scope === 'release') more.append(el(doc, 'p', '실적 보도자료 기준 요약입니다. 컨퍼런스콜은 따로 정리하지 않습니다.', 'event-brief__note'));
@@ -245,10 +317,11 @@ function briefRow(doc, root, brief) {
     li.append(button);
   } else li.append(el(doc, 'strong', name, 'event-brief-row__name'));
   li.append(el(doc, 'span', shortDay(brief.eventDate || brief.publishedAt), 'event-brief__when'));
-  const reaction = reactionText(brief.reaction);
+  const moved = oneReaction(brief, root?._aioAfterHours || null);
+  const reaction = reactionText(moved);
   if (reaction) {
     const move = el(doc, 'span', reaction, 'event-brief-row__move');
-    move.dataset.direction = directionOf(brief.reaction.extendedPct ?? brief.reaction.latestPct, 1) || 'flat'; // 0.0% is flat
+    move.dataset.direction = directionOf(moved.extendedPct ?? moved.latestPct, 1) || 'flat'; // 0.0% is flat
     li.append(move);
   }
   if (brief.headline) li.append(el(doc, 'span', koreanReleaseText(brief.headline), 'event-brief-row__headline'));
@@ -260,7 +333,7 @@ function briefRow(doc, root, brief) {
   if (brief.kind === 'earnings') {
     const fold = el(doc, 'details', null, 'event-brief-row__fold');
     fold.dataset.foldKind = 'raw-table';
-    fold.append(el(doc, 'summary', '수치·이유·가이던스 펼치기'), briefNode(doc, brief, { showName: false, bodyOnly: true }));
+    fold.append(el(doc, 'summary', '수치·이유·가이던스 펼치기'), briefNode(doc, brief, { showName: false, bodyOnly: true, afterHours: root?._aioAfterHours || null }));
     li.append(fold);
   }
   return li;
@@ -338,15 +411,19 @@ function paintBriefs(doc, root, { rerender, macro, id, frame, className, limits 
   head.title = '시장 전체를 움직이는 발표(물가·고용 지표, FOMC, 대형주 실적)는 크게, 그 밖의 실적은 한 줄로 보여 줍니다. 원문 공시 기준, 시각은 한국 시간';
   markFrame(host, frame);
   const sources = [];
-  const parts = [head, ...macro.map((release) => macroNode(doc, release)), ...tiers.core.map((brief) => briefNode(doc, brief, { sources }))];
+  // A listed leader's report of the last two days (tier 2, e.g. MRVL) is a card with its earnings
+  // summary on the face, not one line inside the closed list; at most LEADER_CARDS of them, the rest stay lines.
+  const leaderCards = tiers.notable.filter((brief) => brief.kind === 'earnings' && MOVER_BY_SYMBOL[brief.symbol] && nowMs - (Date.parse(brief.publishedAt) || 0) <= LEADER_CARD_MS).slice(0, LEADER_CARDS);
+  const lines = tiers.notable.filter((brief) => !leaderCards.includes(brief));
+  const parts = [head, ...macro.map((release) => macroNode(doc, release)), ...[...tiers.core, ...leaderCards].map((brief) => briefNode(doc, brief, { sources, afterHours: root?._aioAfterHours || null }))];
   const flows = flowsNode(doc, root, tiers.core[0], [...tiers.core, ...tiers.notable, ...tiers.rest]);
   if (flows) parts.push(flows);
   // The second tier is one closed line; its rows (move, headline, reason, full summary) open in place.
-  if (tiers.notable.length) {
+  if (lines.length) {
     const fold = el(doc, 'details', null, 'event-briefs__all');
     fold.dataset.foldKind = 'raw-table'; // the smaller reports as one line each, under the market-moving cards
-    fold.append(el(doc, 'summary', `그 밖의 실적 ${tiers.notable.length}건`));
-    fillOnOpen(fold, () => [rowList(doc, root, tiers.notable)]); // Rows built when it first opens
+    fold.append(el(doc, 'summary', `그 밖의 실적 ${lines.length}건`));
+    fillOnOpen(fold, () => [rowList(doc, root, lines)]); // Rows built when it first opens
     parts.push(fold);
   }
   if (tiers.restTotal) {
@@ -382,15 +459,19 @@ export function paintMacroReleaseCards(doc, page, releases = []) {
 }
 
 /** 재무 공시: the latest brief of this symbol (about one quarter), open on the face above the filings. */
-export function paintTickerBrief(doc, root, symbol, anchor, rerender) {
+export function paintTickerBrief(doc, root, symbol, anchor, rerender, store = null) {
   if (!doc || !anchor) return null;
   const brief = latestBriefFor(ensureArtifact(root, rerender), symbol, { nowMs: Date.now() });
   let host = doc.getElementById('fund-event-brief');
   if (!brief) { if (host) host.hidden = true; return null; }
   if (!host) { host = el(doc, 'section', null, 'event-briefs event-briefs--ticker'); host.id = 'fund-event-brief'; anchor.insertAdjacentElement('beforebegin', host); }
-  if (host.dataset.signature === `${brief.id}|${root?.[EVENT_BRIEFS.key]?.generatedAt || ''}` && host.childElementCount) { host.hidden = false; return brief; }
-  host.dataset.signature = `${brief.id}|${root?.[EVENT_BRIEFS.key]?.generatedAt || ''}`;
-  host.replaceChildren(el(doc, 'h2', '최근 실적 발표 요약', 'briefing-h2'), briefNode(doc, brief, { showName: false, cells: true, open: true }));
+  // The held reports and the report's one reaction are in the key: the gap line's report arrives with the news store,
+  // and an after-hours print moves without a new briefs file.
+  const moved = oneReaction(brief, root?._aioAfterHours || null);
+  const signature = `${brief.id}|${root?.[EVENT_BRIEFS.key]?.generatedAt || ''}|${sessionReports(root, store).news.length}|${moved ? [moved.basis, moved.firstPct, moved.latestPct, moved.extendedPct, moved.extendedAt].join(',') : ''}`;
+  if (host.dataset.signature === signature && host.childElementCount) { host.hidden = false; return brief; }
+  host.dataset.signature = signature;
+  host.replaceChildren(el(doc, 'h2', '최근 실적 발표 요약', 'briefing-h2'), briefNode(doc, brief, { showName: false, cells: true, open: true, afterHours: root?._aioAfterHours || null, store }));
   host.hidden = false;
   return brief;
 }

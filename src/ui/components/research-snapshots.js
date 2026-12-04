@@ -10,6 +10,7 @@ export function ensureResearchSnapshots({ documentRef: doc, root, host, kind, co
   let panel = host.querySelector(`[data-research-snapshots="${kind}"]`);
   if (panel) { panel._update(collect); return panel; } // Preserve a draft only for its issuer/session.
   panel = doc.createElement(open ? 'section' : 'details'); panel.dataset.researchSnapshots = kind; // styles: src/ui/styles/entity-quality.css
+  if (!open) panel.className = 'sx-disclosure'; // the one fold chevron (soft-ui.css)
   const title = doc.createElement(open ? 'h2' : 'summary');
   title.textContent = kind === 'briefing' ? '브리핑 저장본, 날짜별 확인' : open ? '내 메모' : '이 종목의 메모, 당시 근거 저장';
   if (open) title.className = 'co-section__title';

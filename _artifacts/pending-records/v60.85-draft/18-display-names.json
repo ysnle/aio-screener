@@ -1,0 +1,31 @@
+{
+  "p": {
+    "title": "같은 대상이 화면마다 다른 이름으로 나옴(ETF 값에 지수 이름)",
+    "symptom": "SOXX 값이 \"반도체(SOXX)\"로, 나스닥 100이 \"나스닥100\"으로, 매크로 요인 수가 \"6요인\"으로 화면마다 달리 쓰였다.",
+    "root_cause": "이름표가 화면 코드마다 문자열로 흩어져 있었다.",
+    "fix": "src/domain/content/display-names.js 한 곳에 지수·ETF·판정 이름과 금지 표기를 두고 화면은 그것만 쓴다.",
+    "violated_rule": "같은 대상은 한 이름·한 값",
+    "prevention": "ci-display-names-check가 src 문자열의 금지 표기를 규칙별 기준선 ratchet으로 센다. 렌더 측은 ci-screen-structure-check의 names 측정.",
+    "verification": "node scripts/ci-display-names-check.mjs; node scripts/ci-data-audit-contract-check.mjs",
+    "files": [
+      "src/domain/content/display-names.js",
+      "src/domain/market/regime/leadership-verdict.js",
+      "src/domain/market/breadth/breadth-markers.js",
+      "scripts/ci-display-names-check.mjs",
+      "scripts/display-names-baseline.json"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-18",
+      "text": "{P} 같은 대상이 화면마다 다른 이름으로 나옴(ETF 값에 지수 이름) — 재발 검사",
+      "verify_by": "scripts/ci-display-names-check.mjs (rule counts <= display-names-baseline.json); scripts/ci-data-audit-contract-check.mjs — 'v59.70 SOXX: the 무슨 일이 있었나 semiconductor bar is SOXX…'"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "이름표 한 곳(display-names.js)({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

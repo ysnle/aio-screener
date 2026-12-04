@@ -24,7 +24,8 @@ import { readRowNumber } from '../../data/contracts/screener.js';
 import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
 import { closeBasisLine } from '../../data/settled-daily-bars.js';
 import { krDayChangeOn } from '../../data/quote-basis.js';
-import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS } from '../../data/artifact-registry.js';
+import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
 import { readMarketRegime } from '../../data/selectors/interpretation.js';
 import { stockLensReading } from '../../data/selectors/stock-lens.js';
@@ -264,6 +265,8 @@ async function stockReadInputs(root, list) {
   const [records] = await Promise.all([
     us.length && typeof root?.AIO?.readPublicFundamentals === 'function' ? Promise.resolve(root.AIO.readPublicFundamentals(us)).catch(() => null) : null,
     us.length ? refreshSharedArtifact(root, EARNINGS_CALENDAR).catch(() => null) : null,
+    // The earnings briefs: a report the consensus row has not caught up with is still the last report.
+    us.length ? refreshSharedArtifact(root, EVENT_BRIEFS).catch(() => null) : null,
     fiscal
   ]);
   return records || {};
@@ -294,7 +297,8 @@ export async function chatTechnicalBlock(symbols, { root = globalThis, signal = 
     // The 차트 screen's checklist reads the same earnings schedule (stock-chart-coach.js checklistBlock); none for a KRX listing.
     // An index, currency, commodity or coin has no earnings date, setup checklist or stock lens: its block is levels and trend only.
     const company = reads && !marketInstrument(symbol);
-    const earnings = company && !isKrSymbol(symbol) ? buildEarningsSchedule({ symbol, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key) }) : null;
+    const earnings = company && !isKrSymbol(symbol) ? buildEarningsSchedule({ symbol, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key),
+      reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, symbol) }) : null;
     const lensFor = company ? (view) => stockLensReading(root, symbol, { fundamentals: funds?.[symbol] || null, levels: view }) : null;
     try {
       return technicalBlock({ symbol, ...data, row: screenRowFor(root, symbol)?.row || null, krDayChange, history: root?._aioHistory || [], regime, earnings, lensFor, setup: company, short });

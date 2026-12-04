@@ -139,12 +139,16 @@ if (session && moduleArg <= 0) {
     let release;
     const gate = new Promise((resolve) => { release = resolve; });
     const verdict = block('PASS', true, true);
-    const root = { _aioHistory: [{ date: '2026-11-13', vix: 19.3 }], __aioSharedArtifacts: {},
-      fetch: async () => { await gate; const text = JSON.stringify(verdict); return { ok: true, status: 200, headers: { get: () => String(text.length) }, text: async () => text, json: async () => verdict }; } };
+    // The card repaints through the one landing signal (src/ui/route-inputs.js): the root is an event target and the
+    // card's anchor sits in the active 시장 상태 page.
     const doc = createFakeDocument();
+    const page = doc.createElement('section'); page.id = 'page-signal'; page.className = 'page active';
+    const anchor = doc.getElementById('regime-leaders'); page.append(anchor);
+    const root = Object.assign(new EventTarget(), { _aioHistory: [{ date: '2026-11-13', vix: 19.3 }], __aioSharedArtifacts: {}, document: { querySelector: (sel) => (sel === '.page.active' ? page : null) },
+      fetch: async () => { await gate; const text = JSON.stringify(verdict); return { ok: true, status: 200, headers: { get: () => String(text.length) }, text: async () => text, json: async () => verdict }; } });
     let repaints = 0;
     session.paintHome(doc, root, null, regimes.at(-1), () => {}, () => regimes.at(-1));
-    session.paintMarketLean(doc, root, regimes.at(-1), doc.getElementById('regime-leaders'), () => { repaints += 1; });
+    session.paintMarketLean(doc, root, regimes.at(-1), anchor, () => { repaints += 1; });
     release();
     for (let i = 0; i < 20 && !repaints; i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
     check(repaints === 1 && root._aioLeanValidation?.marketLean?.status === 'PASS', `review v60.19 a card painted after the context reader's request repaints once when the verdict lands (repaints ${repaints})`);

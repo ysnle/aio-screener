@@ -41,7 +41,7 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   await new Promise((done) => setTimeout(done, 300));
   check('v59.70 S15 재무 공시 renders on the fixture issuer', !error, error?.stack?.split('\n').slice(0, 3).join(' | '));
   const sections = all(host, (item) => item?.dataset?.entitySection);
-  check('v60.75 재무 공시 sections in order: trend, cash, value, sec, peers', sections.map((item) => item.dataset.entitySection).join(',') === 'trend,cash,value,sec,peers', sections.map((item) => item.dataset.entitySection).join(','));
+  check('v60.85 재무 공시 sections in order (DESIGN §4: industry numbers → cash → trend → valuation), one method fold last: industry, cash, trend, value, sec, peers, methods', sections.map((item) => item.dataset.entitySection).join(',') === 'industry,cash,trend,value,sec,peers,methods', sections.map((item) => item.dataset.entitySection).join(','));
   const groups = [...host.children].filter((child) => tag(child) === 'section' && !child.dataset?.entitySection);
   check('v60.75 재무 공시 is three titled groups: 재무 흐름, 기대와 공시, 비교와 환경', groups.map((group) => tag(group.children[0]) === 'h2' ? group.children[0].textContent : '?').join(',') === '재무 흐름,기대와 공시,비교와 환경', groups.map((group) => group.children[0]?.textContent).join(','));
   const [trend, cash, sec] = ['trend', 'cash', 'sec'].map((id) => sections.find((item) => item.dataset.entitySection === id));
@@ -56,7 +56,8 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   check('v60.75 no 재무 card outside a named section of a group', groups.length === host.children.length && groups.every((group) => [...group.children].every((child) => tag(child) === 'h2' || child?.dataset?.entitySection)));
   // The stock lens readings sit on the face: the business lens leads ①, the thesis conditions follow the reverse DCF in ②.
   const onFace = (node, id) => { const card = find(node, (item) => item?.dataset?.analysis === id); let up = card?.parentElement; while (up && up !== host) { if (tag(up) === 'details') return false; up = up.parentElement; } return !!card; };
-  check('v60.31 ① 매출과 이익률 추세 leads with the business lens on the face', onFace(trend, 'lens'));
+  check('v60.85 the business lens is its own section (업종이 평가받는 숫자) on the face', onFace(sections.find((item) => item.dataset.entitySection === 'industry'), 'lens'));
+  check('v60.85 재무 공시 carries one method fold: every card fold of kind method is hidden and gathered at the end', all(host, (item) => tag(item) === 'details' && item.dataset?.foldKind === 'method' && !item.hidden).length === 1);
   check('v60.69 재무 공시 carries no second thesis card under 현금흐름과 발생액', !find(cash, (item) => item?.dataset?.analysis === 'thesis'));
 }
 
@@ -70,23 +71,38 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   const money = moneyGlance({ symbol: 'NVDA', story });
   const doc = createFakeDocument();
   const host = doc.getElementById('ticker-company');
-  const peer = { theme: '반도체', count: 9, strength: '순이익률 55.6%로 이 회사 포함 9곳 중 1위', weakness: 'Forward PER 38.0배로 이 회사 포함 9곳 중 7위' };
   const outlookHost = doc.createElement('section');
-  renderCompanyOverview(doc, host, { symbol: 'NVDA', story, profile: { name: 'NVIDIA' }, place, money, peer, outlookHost, openTicker() {}, openMap() {}, openFundamental() {}, openOutlook() {} });
+  const businessHost = doc.createElement('section');
+  renderCompanyOverview(doc, host, { symbol: 'NVDA', story, profile: { name: 'NVIDIA' }, place, money, outlookHost, businessHost, openTicker() {}, openMap() {}, openFundamental() {}, openOutlook() {}, openDetail() {} });
   const sections = all(host, (item) => item?.dataset?.companySection);
-  check('v60.38 종목 개요 is three sections: business, place, money', sections.map((item) => item.dataset.companySection).join(',') === 'business,place,money', sections.map((item) => item.dataset.companySection).join(','));
-  const [business, where, figures] = sections;
+  // v60.85 (DESIGN §4 종목): 개요 is 쟁점 one line, 사업 three lines with chips, 재무 four cells; the business account and the
+  // value chain are 쟁점과 전망's (사업 자세히, 밸류체인 안의 자리).
+  check('v60.85 종목 개요 is three company sections: issue, business, money', sections.map((item) => item.dataset.companySection).join(',') === 'issue,business,money', sections.map((item) => item.dataset.companySection).join(','));
+  const [, glance, figures] = sections;
+  // Round 14-5: the business account and the value chain are the 사업 view's; 쟁점과 전망 keeps the business in three lines.
+  // Round 14-5 follow-up: the business account is three sections (what and to whom, the money, competition and the chain).
+  const business = businessHost;
+  const businessIds = [...businessHost.children].map((item) => item?.dataset?.companySection).filter(Boolean);
+  check('v60.85 사업 view is three business sections and 밸류체인 안의 자리, at most five blocks', ['business-detail', 'business-money', 'business-compete'].every((id) => businessIds.includes(id)) && businessIds.length <= 5, businessIds.join(','));
+  const where = find(businessHost, (item) => item?.dataset?.companySection === 'place');
   // 쟁점과 전망 is the next view, painted with 개요; 개요 ends on one line to it naming the issue.
   const outlook = find(outlookHost, (item) => item?.dataset?.companySection === 'outlook');
   const next = find(host, (item) => item?.dataset?.companyNext === 'outlook');
-  check('v60.38 쟁점과 전망 is its own view and 개요 ends on a link to it named by the issue', !!outlook && !!next && next.textContent.includes(story.debate.question)
+  check('v60.85 쟁점과 전망 is its own view; 개요 names the issue in one line with a link to it, and ends on 재무 한눈에', !!outlook && !!next && sections[0].textContent.includes(story.debate.question)
     && [...host.children].filter((child) => child?.dataset?.companySection).at(-1) === figures, next?.textContent);
+  check('v60.85 개요 사업 is a glance: the segment bars, named chips and one link to 사업 자세히', !!find(glance, (item) => item.getAttribute?.('role') === 'img') && glance.textContent.length < 900, glance?.textContent?.length);
   // The company analysis the story carries sits on the face of its section (folds hold only tables, methods, sources).
   const unfolded = (item, node) => { let up = item.parentElement; while (up && up !== node) { if (tag(up) === 'details') return false; up = up.parentElement; } return true; };
   const faceText = (node) => all(node, (item) => ['h3', 'h4'].includes(tag(item)) && unfolded(item, node)).map((item) => item.textContent).join('|');
   check('v60.69 쟁점과 전망 holds the thesis conditions as one table', !!find(outlook, (item) => String(item?.className || '').includes('co-verdicts__table')));
-  check('v60.31 사업 carries 경쟁 and AI on the face', /경쟁/.test(faceText(business)) && /지금 이기는 이유/.test(faceText(business)) && /AI가 실적에 닿는 길/.test(faceText(business)), faceText(business));
-  check('v60.34 쟁점과 전망 leads with 핵심 쟁점 and carries the outlook and the signals', ['핵심 쟁점', '잘 안 보이는 구조', '회사가 밝힌 전망과 계획'].every((title) => faceText(outlook).includes(title)) && ['이야기가 유지된다는 읽기', '판가름할 것', '회사가 내는 신호'].every((title) => outlook.textContent.includes(title)) && faceText(outlook).indexOf('핵심 쟁점') < faceText(outlook).indexOf('회사가 밝힌 전망과 계획'), faceText(outlook));
+  check('v60.85 사업 자세히 (사업 view) carries 경쟁 and AI on the face', /경쟁/.test(faceText(business)) && /지금 이기는 이유/.test(faceText(business)) && /AI가 실적에 닿는 길/.test(faceText(business)), faceText(business));
+  // Round 14-5 (DESIGN §2): 쟁점과 전망 is at most seven sections in the reader's order — the issue and its table, what the
+  // price discounts, what the next report is read on, the business in three lines, governance; the structures and the
+  // company's plan read with the business (사업 view).
+  const order = all(outlookHost, (item) => item?.dataset?.companySection && item.parentElement === outlookHost).map((item) => item.dataset.companySection);
+  check('v60.34 쟁점과 전망 leads with 쟁점 and its table, then the next report, the business and governance', order[0] === 'outlook' && ['watch', 'outlook-business', 'governance'].every((id) => order.includes(id)) && order.length <= 6
+    && ['이야기가 유지된다는 읽기', '판가름할 것', '회사가 내는 신호'].every((title) => outlook.textContent.includes(title))
+    && ['잘 안 보이는 구조', '회사가 밝힌 계획'].every((title) => faceText(business).includes(title)), order.join(','));
   // 실적과 현금 belongs to 재무 공시: the same story, drawn there with its cash bars, and absent from the overview.
   const reportHost = doc.createElement('div');
   renderCompanyReport(doc, reportHost, { story, today: '2026-11-19' });
@@ -94,16 +110,15 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
     // v60.75: once a report dated after the research day is out, 실적과 현금 says so and drops the pre-report consensus paragraph.
     const staleHost = doc.createElement('div');
     const after = new Date(Date.parse(story.researchedAt) + 3 * 86400000).toISOString().slice(0, 10);
-    renderCompanyReport(doc, staleHost, { story, today: new Date(Date.parse(after) + 5 * 86400000).toISOString().slice(0, 10), earnings: [{ symbol: 'NVDA', date: after, epsActual: 1 }] });
+    renderCompanyReport(doc, staleHost, { story, today: new Date(Date.parse(after) + 5 * 86400000).toISOString().slice(0, 10), reports: [{ symbol: 'NVDA', date: after, epsActual: 1 }] });
     check('v60.75 재무 공시 names a newer report and leaves the older consensus paragraph out', /새 실적 발표 이전 조사입니다/.test(staleHost.textContent) && !/시장 예상/.test(faceText(staleHost)) && /현금을 쓴 곳/.test(faceText(staleHost)), faceText(staleHost).slice(0, 200));
   }
-  check('v60.34 재무 공시 carries 실적과 현금 (현금을 쓴 곳 bars, 시장 예상, 분기마다 볼 숫자, 경영·지배구조) and the overview does not', ['현금을 쓴 곳', '시장 예상', '분기마다 볼 숫자', '경영·지배구조'].every((title) => faceText(reportHost).includes(title)) && !!find(reportHost, (item) => String(item.getAttribute?.('aria-label') || '').startsWith('현금을 쓴 곳')) && !/현금을 쓴 곳|시장 예상/.test(faceText(figures) + faceText(outlook)), faceText(reportHost));
+  check('v60.85 재무 공시 carries 실적과 현금 (현금을 쓴 곳 bars, 시장 예상) and the overview does not; 분기마다 볼 숫자 and 경영·지배구조 are on 쟁점과 전망', ['현금을 쓴 곳', '시장 예상'].every((title) => faceText(reportHost).includes(title)) && ['분기마다 볼 숫자', '경영·지배구조'].every((title) => outlookHost.textContent.includes(title)) && !!find(reportHost, (item) => String(item.getAttribute?.('aria-label') || '').startsWith('현금을 쓴 곳')) && !/현금을 쓴 곳|시장 예상/.test(faceText(figures) + faceText(outlook)), faceText(reportHost));
   check('v60.31 밸류체인 안의 자리 names the partners beside buyers, suppliers and rivals', /함께 일하는 곳/.test(faceText(where)), faceText(where));
   check('v60.31 사업 carries the segment revenue bars (a figure, role img)', !!find(business, (item) => item.getAttribute?.('role') === 'img'));
   check('v60.31 밸류체인 안의 자리 names the map layer and the companies on each side', /\d층 /.test(where?.textContent || '') && /사 주는 곳|공급하는 곳/.test(where?.textContent || ''), where?.textContent?.slice(0, 200));
   check('v60.31 재무 한눈에 is figure rows with a state word', all(figures, (item) => tag(item) === 'article').length >= 2);
-  const standing = find(figures, (item) => item?.dataset?.companyPeer != null);
-  check('v60.31 재무 한눈에 names the standing among theme peers in a strength and a weakness line', !!standing && /강한 점/.test(standing.textContent) && /약한 점/.test(standing.textContent), standing?.textContent);
+  check('v60.85 재무 한눈에 is at most four cells and leaves the peer standing to 재무 공시', all(figures, (item) => tag(item) === 'article').length <= 4 && !find(figures, (item) => item?.dataset?.companyPeer != null));
   const folds = all(host, (item) => tag(item) === 'details');
   check('v60.31 the overview folds only 원자료 표 · 계산 방법 · 데이터 출처', folds.length > 0 && folds.every((fold) => ['raw-table', 'method', 'sources'].includes(fold.dataset?.foldKind)), folds.map((fold) => fold.dataset?.foldKind).join(','));
   check('v60.31 no 읽는 법 card', !/읽는 법|보는 법/.test(host.textContent));

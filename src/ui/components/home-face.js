@@ -1,0 +1,442 @@
+// 오늘 (DESIGN 2026-12-02 §4): seven blocks, one question each, one sentence and one visual each, every block linking to
+// the screen that owns its question. 1 어젯밤 — the session's shape and its intraday path in words over the index cards
+// (home-index-strip.js) and the rates chip; 2 왜 — the session's events by company (why-rows.js) and the AI reading's
+// confirmed verdict; 3 자금 쏠림 — one plain sentence and the groups' strip (rotation-read.js); 4 반등 단계 — the
+// stage bar, the ladder and the confirm / fail lines (rebound-track.js); 5 한국장 — the KOSPI, KOSDAQ and won cells;
+// 6 오늘 밤과 다음 일정 — the next report or release, what just happened and the next three (the week list); 7 내 종목
+// (daily-loop.js) and the one conditional line. The order follows the clock (session-phase.js): during the Korean
+// session 한국장 leads; on a Korean evening before the US open the schedule leads. Every word is its owner's; this file
+// only picks and lays out. Loaded by home-regime.js after first paint, never at boot.
+import { readMarketOpening, readMarketStory } from './market-story.js';
+import { el } from './dom.js';
+import { rotationChips } from './rotation-block.js';
+import { paintReboundStages } from './rebound-track.js';
+import { koreaIndexParts } from './home-regime.js';
+import { koreaQuoteChip } from './daily-loop.js';
+import { claim, say, sayJoin } from '../../domain/shared/claim.js';
+import { signedText, directionOf, readNumber } from '../../domain/shared/number.js';
+import { buildCloseSeries } from '../../domain/market/session/close-series.js';
+import { quoteStripBasis } from '../../domain/market/session/quote-strip-basis.js';
+import { shortDate } from '../../domain/content/date-labels.js';
+import { withTopicParticle } from '../../domain/content/korean-particle.js';
+import { oneSessionDay } from '../../domain/market/day/one-session.js';
+import { whyRows, afterCloseReports } from '../../domain/market/day/why-rows.js';
+import { rotationPlainSaid } from '../../domain/market/rotation/rotation-read.js';
+import { withRebound, guideConditionRows } from '../../domain/guide/market-guide.js';
+import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenarios.js';
+import { krSeparateCheckTone } from '../../domain/market/korea/kr-separate-check.js';
+import { koreaRunSaid } from '../../domain/market/korea/korea-session-link.js';
+import { krxSessionPhase, usSessionPhase } from '../../domain/market/session/session-phase.js';
+import { leaderAheadItems, tonightReports, tonightLead } from '../../domain/briefing/leader-earnings.js';
+import { outcomeLine } from '../../domain/briefing/watched-outcome.js';
+import { universeNames } from '../../data/selectors/briefing-schedule-input.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
+
+export const HOME_AHEAD_LIMIT = 3;
+/** At most this many leader-report lines; the week's own items keep the rest of HOME_AHEAD_LIMIT + 1 lines (at least two). */
+export const HOME_AHEAD_LEADER_LIMIT = 2;
+/** The blocks in their morning order; the clock moves one of them to the top (homeOrder). */
+export const HOME_BLOCKS = Object.freeze(['home-score-hero', 'home-why', 'home-flow', 'home-rebound', 'home-korea', 'home-ahead', 'home-daily-loop']);
+
+/**
+ * The order of the blocks at `nowMs`: the Korean regular session puts 한국장 first; the Korean evening before the US open
+ * (the US pre-market, session-phase.js) puts the schedule first; otherwise the morning order.
+ */
+export function homeOrder(nowMs = Date.now()) {
+  const first = krxSessionPhase(nowMs) === 'open' ? 'home-korea' : usSessionPhase(nowMs) === 'pre' ? 'home-ahead' : null;
+  return first ? [first, ...HOME_BLOCKS.filter((id) => id !== first)] : [...HOME_BLOCKS];
+}
+
+// A passed item carries its result line (watched-outcome.js outcomeLine) in front of the question it carried.
+const asLine = (item) => ({ kind: item.kind, day: item.day || item.date, slot: item.slot, when: item.when, title: item.kind === 'earnings' && item.names ? `${item.names} 실적` : item.title, why: item.why || '',
+  ...(item.phase ? { phase: item.phase, result: outcomeLine(item) } : {}) });
+
+/**
+ * The dated items of the week list, as the one-line labels 오늘 shows, with the leaders' reports (`leaders`, from
+ * leaderAheadItems) the week does not already name: at most HOME_AHEAD_LEADER_LIMIT of them, in date order with the rest.
+ */
+export function homeAheadItems(week, limit = HOME_AHEAD_LIMIT, leaders = []) {
+  const dated = (Array.isArray(week) ? week : []).filter((item) => item && item.kind !== 'daily' && item.date && item.when);
+  // A leader the week list would show without the leaders is left out of its line; the others of the same slot stay
+  // (the week names AMD, the leaders' line is "AMD · MU": MU is still coming).
+  const shown = new Set(dated.slice(0, limit).filter((row) => row.kind === 'earnings').flatMap((row) => String(row.names || row.title || '').split(' · ')));
+  const unnamed = (item) => {
+    const names = String(item.names).split(' · ');
+    const keep = names.map((name, index) => !shown.has(name) && !shown.has(item.symbols?.[index]));
+    if (keep.every(Boolean)) return item;
+    return keep.some(Boolean) ? { ...item, names: names.filter((_, index) => keep[index]).join(' · '), ...(item.symbols ? { symbols: item.symbols.filter((_, index) => keep[index]) } : {}) } : null;
+  };
+  const extra = (Array.isArray(leaders) ? leaders : []).filter((item) => item?.date && item.when && item.names).map(unnamed).filter(Boolean).slice(0, HOME_AHEAD_LEADER_LIMIT);
+  const own = dated.slice(0, extra.length ? Math.max(2, limit + 1 - extra.length) : limit);
+  // By the Korean day each line prints (`day`, the week list's own sort key), then its slot in that day.
+  return [...own, ...extra].sort((a, b) => (a.day || a.date).localeCompare(b.day || b.date) || (a.slot ?? 1) - (b.slot ?? 1)).map(asLine);
+}
+
+const link = (doc, text, arg, view = null) => {
+  const node = el(doc, 'button', text, 'flow-next-link home-block__link');
+  node.type = 'button';
+  node.dataset.action = 'showPage';
+  node.dataset.arg = arg;
+  if (view) node.dataset.view = view;
+  return node;
+};
+const title = (doc, id, text) => { const node = el(doc, 'h2', text, 'home-block__title'); node.id = id; return node; };
+// The colour follows the printed value (number.js directionOf): a change that prints 0.0% is flat.
+export const tone = (value, digits = 1) => ({ up: 'is-up', down: 'is-down' })[directionOf(value, digits)] || '';
+// One block, one sentence (DESIGN §5: at most three numbers): the first sentence of an owner's paragraph; the rest stays
+// on the owner's screen, which the block links to.
+const firstSentence = (text) => String(text || '').split(/(?<=다\.)\s+/)[0] || '';
+const show = (host, nodes) => { if (!host) return; host.replaceChildren(...nodes); host.hidden = !nodes.length; };
+
+// ---- 1 어젯밤 ------------------------------------------------------------------------------------------------------
+function paintHeadline(doc, opening, path) {
+  const host = doc.getElementById('home-hero-desc');
+  if (!host) return false;
+  const session = opening.session;
+  const words = path?.asOf === opening.asOf ? path.words : null;
+  const said = sayJoin([session?.shape || say(''), words || say('')], ' ');
+  if (!said.text) return false;
+  const line = el(doc, 'p', said.text, 'opening-line home-headline');
+  line.dataset.headline = '';
+  line.dataset.part = 'session';
+  const kicker = el(doc, 'p', `${shortDate(opening.asOf)} 미국 정규장`, 'home-headline__kicker');
+  host.replaceChildren(kicker, line);
+  host.dataset.asOf = opening.asOf;
+  host.hidden = false;
+  return true;
+}
+
+// The 10-year chip under the session head: that session's own close and its change from the history (close-series.js),
+// never a quote observed before it (the live cell printed 4.92 at 04:59 KST under "12/1 미국 정규장" while the 12/1 close
+// was 5.05%, +13bp). On a day the ledger marks unusual (market-day price fact, RULES.moveMateriality.unusualZ — the line
+// 금리와 환율 heads with) the chip says how many usual days the move was.
+function paintRates(doc, history, day, asOf) {
+  const chip = doc.getElementById('home-rates-chip');
+  if (!chip) return;
+  const series = buildCloseSeries(history, 'tnx', { through: asOf });
+  const last = series.at(-1), prev = series.at(-2);
+  if (!last || last.date !== asOf) { chip.hidden = true; chip.replaceChildren(); return; }
+  const bp = prev ? Math.round((last.value - prev.value) * 100) : null;
+  const fact = (day?.facts || []).find((row) => row?.kind === 'price' && row.asset === 'tnx' && row.date === asOf);
+  const unusual = !!fact?.unusual && Number.isFinite(fact.z);
+  const figures = [{ value: last.value, unit: 'rate', basis: 'close', label: '미 10년물' }];
+  if (bp != null) figures.push({ value: bp, unit: 'bp', basis: 'change1d', label: '미 10년물 하루' });
+  const said = say(bp != null ? '{d} {d.1}' : '{d}', { d: claim({ subject: 'tnx', measure: 'close', asOf, figures }) });
+  const [level, change = ''] = said.text.split(' ');
+  chip.replaceChildren(el(doc, 'span', '미 10년물', 'sh-muted-text'), el(doc, 'b', level, 'sh-ink-figure'));
+  if (change) chip.append(el(doc, 'span', change, `sh-semi-figure ${tone(bp, 0)}`.trim()));
+  if (unusual) chip.append(el(doc, 'span', say('평소의 {z}', { z: claim({ subject: 'tnx', measure: 'z1d', asOf, figures: [{ value: Math.abs(fact.z), unit: 'x', basis: 'z1d', label: '평소 하루 변동' }] }) }).text, 'home-rates-chip__usual'));
+  chip.title = `미국 10년 국채 수익률 ${shortDate(asOf)} 종가${unusual ? ', 하루 변동이 평소보다 큼' : ''} (금리와 환율에서 자세히)`;
+  chip.hidden = false;
+}
+
+// ---- 2 왜 ----------------------------------------------------------------------------------------------------------
+function whyRow(doc, row) {
+  const li = el(doc, 'li', null, 'home-why__row');
+  li.dataset.symbol = row.sym || row.asset;
+  // A 24-hour asset's live row opens its owner screen (금리와 환율 › 자산군), a company's its 종목 screen; an unlisted lab
+  // has none (a plain name).
+  const name = el(doc, row.listed === false ? 'span' : 'button', row.label, 'home-why__name');
+  if (row.listed !== false) {
+    name.type = 'button';
+    name.dataset.action = row.sym ? 'showTicker' : 'showPage';
+    name.dataset.arg = row.sym || row.page;
+    if (row.view) name.dataset.view = row.view;
+    name.title = row.sym ? `${row.label}(${row.sym}) 종목 화면` : `${row.label} 자산군 화면`;
+  }
+  const news = row.cause?.link ? el(doc, 'a', '보도', 'home-why__news') : null;
+  if (news) {
+    news.href = row.cause.link;
+    news.target = '_blank';
+    news.rel = 'noopener noreferrer';
+    news.title = row.cause.title;
+  }
+  // A reason that is itself a report ("양자 암호 위험 보도") carries the link on its last word, not a second "보도".
+  const reported = news && /\s보도$/.test(row.what.text || '');
+  if (row.what.text) {
+    const what = el(doc, 'span', reported ? `${row.what.text.replace(/보도$/, '')}` : row.what.text, 'home-why__what');
+    if (reported) what.append(news);
+    li.append(name, what);
+  } else li.append(name);
+  if (row.more && row.sym && row.listed !== false) {
+    // The company's other events of the session: its 종목 screen tells them all.
+    const more = el(doc, 'button', `외 ${row.more}건`, 'home-why__more');
+    more.type = 'button';
+    more.dataset.action = 'showTicker';
+    more.dataset.arg = row.sym;
+    more.title = row.others.join(', ');
+    li.append(more);
+  }
+  if (news && !reported) li.append(news);
+  // One grammar for every row (why-rows.js): the number right-aligned, its basis under it when it is not the session's
+  // close-to-close change (a report's 장전 reaction, a 24-hour asset's "12/2 종가 대비 · 22:40").
+  if (row.move) {
+    const num = el(doc, 'span', null, 'home-why__num');
+    num.append(el(doc, 'b', say('{m}', { m: row.move }).text, `home-why__move ${tone(row.change)}`.trim()));
+    if (row.basis) num.append(el(doc, 'small', row.basis, 'home-why__basis'));
+    li.append(num);
+  }
+  // A session move with a report after its close: the report on its own line with its own reaction, not as its reason.
+  if (row.after?.text) li.append(el(doc, 'span', row.after.text, 'home-why__after'));
+  return li;
+}
+
+function paintWhy(doc, root, day, opening) {
+  const host = doc.getElementById('home-why');
+  const rows = whyRows(day, { briefs: root?.[EVENT_BRIEFS.key] || null, calendar: root?.[EARNINGS_CALENDAR.key] || null });
+  if (!rows.length) { show(host, []); return; }
+  const list = el(doc, 'ul', null, 'home-why__rows');
+  list.append(...rows.map((row) => whyRow(doc, row)));
+  const nodes = [title(doc, 'home-why-title', '왜 움직였나'), list];
+  const ai = el(doc, 'p', null, 'home-why__ai');
+  ai.hidden = true;
+  nodes.push(ai, link(doc, '그날의 사건과 해설 전체 → 브리핑', 'briefing'));
+  show(host, nodes);
+  // The AI reading's verdict, only when it is confirmed (market-investigation.js confirmedVerdict); loaded only when the
+  // data carries an investigation.
+  if (root?._aioMarketInvestigation) {
+    import('./market-investigation.js').then(({ confirmedVerdict }) => {
+      const verdict = confirmedVerdict(root, opening.asOf);
+      if (!verdict || !ai.isConnected) return;
+      ai.replaceChildren(el(doc, 'b', 'AI 읽기', 'home-why__ai-tag'), doc.createTextNode(` ${verdict}`));
+      ai.hidden = false;
+    }).catch(() => {});
+  }
+}
+
+// ---- 3 자금 쏠림 -----------------------------------------------------------------------------------------------------
+function paintFlow(doc, opening) {
+  const host = doc.getElementById('home-flow');
+  const said = rotationPlainSaid(opening.rotation);
+  const strip = rotationChips(doc, opening.rotation);
+  if (!said.text || !strip) { show(host, []); return; }
+  show(host, [title(doc, 'home-flow-title', '자금 쏠림'), el(doc, 'p', said.text, 'home-block__line'), strip, link(doc, '묶음별 기간 표 → 테마와 섹터', 'themes')]);
+}
+
+// ---- 4 반등 단계 -----------------------------------------------------------------------------------------------------
+const LADDER_MARK = Object.freeze({ true: '위', false: '아래', null: '자료 없음' });
+function ladderGrid(doc, ladder) {
+  if (!ladder?.rows?.length) return null;
+  const table = el(doc, 'table', null, 'home-ladder');
+  const head = el(doc, 'tr');
+  head.append(el(doc, 'th', ''), ...ladder.rows[0].cells.map((cell) => el(doc, 'th', `${cell.n}일선`)));
+  const thead = el(doc, 'thead');
+  thead.append(head);
+  const body = el(doc, 'tbody');
+  for (const row of ladder.rows) {
+    const tr = el(doc, 'tr');
+    tr.dataset.index = row.id;
+    const name = el(doc, 'th', row.label);
+    name.setAttribute('scope', 'row');
+    tr.append(name, ...row.cells.map((cell) => {
+      const td = el(doc, 'td', null, `home-ladder__cell is-${cell.over == null ? 'missing' : cell.over ? 'over' : 'under'}`);
+      td.title = `${row.label} ${cell.n}일선: ${cell.said.text}`;
+      td.append(el(doc, 'span', LADDER_MARK[String(cell.over)], 'home-ladder__mark'));
+      return td;
+    }));
+    body.append(tr);
+  }
+  table.append(thead, body);
+  return table;
+}
+
+export function ladderSaid(ladder) {
+  const row = ladder?.rows?.find((item) => item.id === 'ndx') || ladder?.rows?.[0];
+  if (!row?.cells?.length) return '';
+  const lines = (over) => row.cells.filter((cell) => cell.over === over).map((cell) => `${cell.n}일선`).join('·');
+  const above = lines(true), below = lines(false);
+  const streak = Number.isFinite(row.streak) && row.streak > 0 ? say('{k}일 연속 올랐', { k: String(row.streak) }).text : '';
+  const held = above ? `${above} 위에서 ${streak ? `${streak}고` : '버티고 있고'}` : streak ? `${streak}지만 이동평균선은 모두 아래이고` : '';
+  if (!held) return '';
+  return `${withTopicParticle(row.label)} ${held}, ${below ? `${withTopicParticle(below)} 아직 아래입니다.` : '확인한 선 모두 위입니다.'}`;
+}
+
+function paintRebound(doc, opening, history) {
+  const host = doc.getElementById('home-rebound');
+  const track = opening.track?.rows?.length ? opening.track : null;
+  if (!track) { show(host, []); return; }
+  const head = el(doc, 'p', null, 'home-rebound__head');
+  head.append(el(doc, 'b', say('{w} {k}일째', { w: track.word, k: String(track.day) }).text, 'home-rebound__state'), doc.createTextNode(` ${say('{d} 저점 뒤', { d: shortDate(track.low.date) }).text}`));
+  head.firstChild.dataset.state = track.state;
+  const stages = el(doc, 'div', null, 'home-rebound__stages');
+  stages.hidden = true;
+  // Where the rebound stands in one sentence: the lines it holds, its up-streak and what is not yet back (the ladder's
+  // 나스닥 100 row, rebound-track.js reboundLadderOf); the fall's lede when there is no ladder.
+  const ladderLine = ladderSaid(track.ladder);
+  const lede = ladderLine || firstSentence(opening.lines.find((line) => line.id === 'lede')?.said?.text);
+  const nodes = [title(doc, 'home-rebound-title', '반등 단계'), head, stages];
+  if (lede) nodes.push(el(doc, 'p', lede, 'home-block__line'));
+  const grid = ladderGrid(doc, track.ladder);
+  if (grid) nodes.push(grid);
+  const cond = (label, said) => { const p = el(doc, 'p', null, 'home-rebound__cond'); p.append(el(doc, 'b', label), doc.createTextNode(` ${said.text}`)); return p; };
+  if (track.confirm?.said?.text) nodes.push(cond(track.confirm.met ? '확인됨' : '아직 확인 전', track.confirm.said));
+  if (track.fail?.said?.text) nodes.push(cond(track.fail.met ? '실패' : '실패 조건', track.fail.said));
+  nodes.push(link(doc, '단계·판정·바뀌는 조건 → 시장 상태', 'signal'));
+  show(host, nodes);
+  // The stage bar's ladder is its own chunk (rally-stages.js): it loads when the block nears the viewport.
+  nearViewport(host, () => paintReboundStages(doc, stages, history, opening.asOf));
+}
+
+// ---- 5 한국장 --------------------------------------------------------------------------------------------------------
+function cell(doc, label, value, pct, note = '') {
+  const item = el(doc, 'li', null, 'home-korea__cell');
+  item.append(el(doc, 'span', label, 'home-korea__label'), el(doc, 'b', value, 'home-korea__value'));
+  if (pct != null) item.append(el(doc, 'span', signedText(pct, 2, '%'), `home-korea__chg ${tone(pct, 2)}`.trim()));
+  if (note) item.append(el(doc, 'span', note, 'home-korea__note'));
+  return item;
+}
+const level = (value) => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const KR_OPEN_MINUTE = 9 * 60; // 09:00 KST
+
+function paintKorea(doc, root, opening, nowMs) {
+  const host = doc.getElementById('home-korea');
+  const history = root?._aioHistory || [];
+  const { kospi } = koreaIndexParts(history);
+  if (!kospi) { show(host, []); return; }
+  const open = krxSessionPhase(nowMs) === 'open';
+  // Each index on one basis (daily-loop.js koreaQuoteChip): the live quote while it is newer than the close and agrees with
+  // it, else the completed close with its date.
+  const quote = (symbol, field) => koreaQuoteChip({ live: root?._liveData?.[symbol] || null, closes: buildKoreaIndexSeries(history, field) });
+  const kq = quote('^KS11', 'kospi'), dq = quote('^KQ11', 'kosdaq');
+  const live = open && kq?.basis === 'live';
+  const index = (label, model) => (model ? cell(doc, label, level(model.value), model.pct, model.basis === 'live' ? `${model.time}${model.delayed ? ' 지연' : ''}` : `${shortDate(model.date)} 종가`) : null);
+  // 원/달러 with the moment of its quote, in the quote strip's words (quote-strip-basis.js: 실시간 / 지난 시세 and the KST time).
+  const krw = root?._liveData?.['KRW=X'];
+  const krwMs = Date.parse(krw?.observedAt || '') || (Number(krw?.ts) > 0 ? (Number(krw.ts) < 1e12 ? Number(krw.ts) * 1000 : Number(krw.ts)) : null);
+  const krwBasis = Number(krw?.price) > 0
+    ? quoteStripBasis({ rows: [{ label: '원/달러', value: Number(krw.price), observedMs: krwMs, live: /^live/i.test(String(krw.source || root?._dataSource?.['KRW=X']?.source || '')) }], digits: 0, nowMs }).text.replace(/ KST$/, '')
+    : '';
+  const cells = [index('코스피', kq), index('코스닥', dq),
+    Number(krw?.price) > 0 ? cell(doc, '원/달러', Math.round(Number(krw.price)).toLocaleString('en-US'), readNumber(krw.pct), krwBasis) : null
+  ].filter(Boolean);
+  const list = el(doc, 'ul', null, 'home-korea__cells');
+  list.append(...cells);
+  // During the session the cells are the session; the line says so. After it, the close's own sentence (the opening's
+  // 한국 line, its standing and any large-move flows).
+  // The separate-check clause (kr-separate-check.js: a large five-session KOSPI move is checked apart from the US tally).
+  const separate = live || open ? '' : krSeparateCheckTone(history, kospi, { now: nowMs }).replace(/^\s*—\s*/, '');
+  // One sentence: the KOSPI run and the round level it crossed (korea-session-link.js, the 한국 view's own head), else the
+  // opening's 한국 line.
+  const closed = live || open ? '' : koreaRunSaid(history)?.said.text || firstSentence(opening?.korea?.text) || separate;
+  // Before the Korean open (the US-close morning), the block says when it opens (DESIGN §1.5).
+  const kstMinute = Math.floor(((nowMs + 9 * 3600000) % 86400000) / 60000);
+  const before = !live && !open && kstMinute < KR_OPEN_MINUTE && krxSessionPhase(nowMs + (KR_OPEN_MINUTE + 5 - kstMinute) * 60000) === 'open' ? '오늘 한국장은 09:00에 열립니다.' : '';
+  const line = live ? `한국 정규장 진행 중, ${kq.time} 시세입니다.` : open ? '한국 정규장 진행 중, 실시간 시세를 받는 중입니다.' : [closed, before].filter(Boolean).join(' ');
+  const head = title(doc, 'home-korea-title', live || open ? '한국장, 지금' : `한국장, ${shortDate(kospi.date)} 마감`);
+  show(host, [head, ...(line ? [el(doc, 'p', line, 'home-block__line')] : []), list, link(doc, '원화·수급·미국과의 연결 → 시장 상태 › 한국', 'signal', 'korea')]);
+  host.dataset.session = live || open ? 'open' : 'closed';
+}
+
+// ---- 6 오늘 밤과 다음 일정 ----------------------------------------------------------------------------------------------
+function aheadRow(doc, item) {
+  const li = el(doc, 'li', null, 'home-ahead__item');
+  li.dataset.kind = item.kind;
+  li.append(el(doc, 'span', item.when, 'home-ahead__when'), el(doc, 'b', item.title, 'home-ahead__title'));
+  // A passed item's result in its first two clauses (watched-outcome.js outcomeLine); 브리핑's schedule prints it whole.
+  if (item.result) { li.dataset.phase = item.phase; li.append(el(doc, 'span', item.whole ? item.result : item.result.split(', ').slice(0, 2).join(', '), 'home-ahead__result')); }
+  return li;
+}
+
+function paintAhead(doc, root, interpretation, nowMs) {
+  const host = doc.getElementById('home-ahead');
+  const { build } = readMarketStory(root, interpretation);
+  const calendar = root?.[EARNINGS_CALENDAR.key] || null;
+  const story = build();
+  const items = story.available ? homeAheadItems(story.week, HOME_AHEAD_LIMIT + 2, leaderAheadItems(calendar, { nowMs })) : [];
+  // The last session's after-close reports of S&P 500 members lead the results: their answer is the next session's (why-rows.js).
+  const reported = afterCloseReports(root?.[EVENT_BRIEFS.key] || null, root?.[MARKET_DAY.key]?.sessions?.us || null, { calendar, afterHours: root?._aioAfterHours || null })
+    .map((row) => ({ kind: 'earnings', when: row.when, title: row.title, result: row.result.text, whole: true, phase: 'reported' }));
+  const passed = [...reported, ...items.filter((item) => item.phase && !reported.some((row) => row.title === item.title))];
+  const next = items.filter((item) => !item.phase).slice(0, HOME_AHEAD_LIMIT);
+  const tonight = tonightReports(calendar, { nowMs, names: universeNames(root || {}) });
+  const nodes = [title(doc, 'home-ahead-title', '오늘 밤과 다음 일정')];
+  // Tonight's one item as a sentence: the heaviest report of the next session or the first dated item, whichever is first;
+  // the other one stays in the list.
+  const first = tonightLead(tonight, next);
+  if (first) nodes.push(el(doc, 'p', `다음은 ${first.when} ${first.title}입니다.`, 'home-block__line home-ahead__tonight'));
+  if (passed.length) {
+    const done = el(doc, 'ol', null, 'home-ahead__list is-passed');
+    done.setAttribute('aria-label', '지난 일정의 결과');
+    done.append(...passed.slice(0, 2).map((item) => aheadRow(doc, item)));
+    nodes.push(done);
+  }
+  const rest = [...(tonight && tonight !== first && !next.some((item) => item.title === tonight.title) ? [tonight] : []), ...next.filter((item) => item.title !== first?.title)];
+  if (rest.length) {
+    const list = el(doc, 'ol', null, 'home-ahead__list');
+    list.setAttribute('aria-label', '다음 일정');
+    list.append(...rest.map((item) => aheadRow(doc, item)));
+    nodes.push(list);
+  }
+  if (nodes.length === 1) { show(host, []); return; }
+  nodes.push(link(doc, '날짜별 전체 일정 → 브리핑', 'briefing'));
+  show(host, nodes);
+}
+
+// ---- 7 조건부로 볼 것 -------------------------------------------------------------------------------------------------
+function paintGuide(doc, opening, interpretation) {
+  const host = doc.getElementById('home-guide-line');
+  if (!host) return;
+  // The 시나리오 guide's first 조건 → 대응 row (market-guide.js guideConditionRows, the rows 시장 상태's 조건별 대응 prints).
+  let guide = null;
+  try { guide = interpretation?.guide || null; } catch { guide = null; }
+  const [when, then] = guideConditionRows(withRebound(guide || { available: false }, opening.rebound))[0]
+    || (opening.rebound?.stance?.text ? [opening.rebound.word, opening.rebound.stance.text] : []);
+  if (!when || !then) { host.hidden = true; host.replaceChildren(); return; }
+  const go = el(doc, 'button', '조건별 대응 전체 → 시나리오', 'flow-next-link home-block__link');
+  go.type = 'button';
+  go.addEventListener('click', () => globalThis._aioShowPageView?.('page-signal', 'story', { byReader: true }));
+  host.replaceChildren(el(doc, 'b', when, 'home-guide__tag'), doc.createTextNode(` → ${firstSentence(then)} `), go);
+  host.hidden = false;
+}
+
+// ---- near the viewport ---------------------------------------------------------------------------------------------
+function nearViewport(host, run) {
+  if (!host || host.dataset.nearDone) { if (host?.dataset.nearDone) run(); return; }
+  const fire = () => { if (host.dataset.nearDone) return; host.dataset.nearDone = '1'; host._aioNear?.disconnect?.(); run(); };
+  const IO = globalThis.IntersectionObserver;
+  if (typeof IO !== 'function') { fire(); return; }
+  host._aioNear?.disconnect?.();
+  host._aioNear = new IO((entries) => { if (entries.some((entry) => entry.isIntersecting)) fire(); }, { rootMargin: '0px 0px 100% 0px' });
+  host._aioNear.observe(host);
+}
+
+function order(doc, nowMs) {
+  const page = doc.getElementById('page-home');
+  const ids = homeOrder(nowMs);
+  if (!page || page.dataset.order === ids[0]) return;
+  const nodes = ids.map((id) => doc.getElementById(id)).filter(Boolean);
+  if (nodes.length !== ids.length) return;
+  // The blocks are consecutive children of the page: put them back, in order, after whatever precedes the first of them.
+  let first = doc.getElementById(HOME_BLOCKS[0]);
+  while (first.previousElementSibling && HOME_BLOCKS.includes(first.previousElementSibling.id)) first = first.previousElementSibling;
+  const before = first.previousElementSibling;
+  if (!before) return;
+  before.after(...nodes);
+  page.dataset.order = ids[0];
+}
+
+/** 오늘's face. `interpretation` and `regime` are home-regime.js's; nothing paints until the regime is available. */
+export function renderHomeFace({ documentRef: doc, root, interpretation, regime, nowMs = Date.now() }) {
+  if (!doc?.getElementById('home-score-hero') || !regime?.available) return;
+  const repaint = () => renderHomeFace({ documentRef: doc, root, interpretation, regime });
+  // The strip's session path lands after this paint (route-inputs.js; one entry, replaced each paint).
+  import('../route-inputs.js').then(({ onRouteInputs }) => onRouteInputs(root, 'home', ['_aioSessionPath'], repaint, 'home-opening-path')).catch(() => {});
+  const opening = readMarketOpening(root, interpretation);
+  if (!opening?.available) {
+    const host = doc.getElementById('home-hero-desc');
+    if (host && !host.childElementCount) host.textContent = regime.heroLine || '';
+    return;
+  }
+  paintHeadline(doc, opening, root?._aioSessionPath || null);
+  const day = oneSessionDay(root?.[MARKET_DAY.key] || null, root?._aioHistory);
+  const history = interpretation?.inputs?.history || root?._aioHistory || [];
+  paintRates(doc, history, day, opening.asOf);
+  paintWhy(doc, root, day, opening);
+  paintFlow(doc, opening);
+  paintRebound(doc, opening, history);
+  paintKorea(doc, root, opening, nowMs);
+  paintAhead(doc, root, interpretation, nowMs);
+  paintGuide(doc, opening, interpretation);
+  order(doc, nowMs);
+}

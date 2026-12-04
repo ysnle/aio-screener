@@ -76,8 +76,8 @@
         "#page-home #home-hero-desc"
       ],
       "nativeSecondarySurface": [
-        "#page-home #home-fg-score",
-        "#page-home #home-fg-label"
+        "#page-home #home-why",
+        "#page-home #home-ahead"
       ],
       "contestedIds": [],
       "legacyWriterEvidence": [
@@ -86,7 +86,7 @@
         "SHARED (v60.75, read): src/ui/components/live-quote-sinks.js (the classic shell's quote cells, called from src/app/data-engine-globals.js applyLiveQuotes) paints the home [data-live-price] quote cells; js/aio-ui.js writes #llm-quota (dev mode only)"
       ],
       "p787Boundary": "analysis.js owns the four home score/decision summary sinks from trading-score.v3/signal-presentation.v1. Quality meter, Fear & Greed, market regime, factor detail, chart, and narrative remain legacy secondary boundaries.",
-      "p820Boundary": "P1010: analysis.js owns both home Fear & Greed score and label from the same normalized sentiment slice; legacy writers are removed.",
+      "p820Boundary": "P1010: analysis.js owned both home Fear & Greed score and label; v60.85 (DESIGN 2026-12-02) the Fear & Greed, VIX and KOSPI chips left 오늘 (투자 심리 and 한국 own them) and src/ui/components/home-face.js paints the seven blocks (#home-why ... #home-ahead).",
       "p821Boundary": "analysis.js owns the complete home quality meter surface and fails closed until canonical five-input quality evidence exists; the legacy trading-score-as-quality writer is fenced.",
       "notes": "P1010: score components now derive from signal-presentation.v1 with null-preserving weights; the duplicate legacy home hero is retired. Market regime, charts and other narratives remain compatibility boundaries. No full-native completion claim.",
       "chartOwnerEvidence": "v59.54 chart audit (browser probe 2026-11-01): home charts are native SVG; v59.68 the participation card left 오늘 (breadth lives on 시장 상태) and the index strip (src/ui/components/home-index-strip.js) is the page's chart; no js/ chart writer is left."
@@ -329,11 +329,7 @@
         "#page-themes #theme-detail-native-summary",
         "#page-themes #theme-detail-native-composition",
         "#page-themes #theme-detail-native-leaders",
-        "#page-themes #theme-detail-native-temperature",
-        "#page-themes #theme-detail-native-spread",
-        "#page-themes #theme-detail-native-breadth-health",
-        "#page-themes #theme-detail-native-subtheme-gap",
-        "#page-themes #theme-detail-native-benchmark",
+        "#page-themes #theme-detail-native-playbook",
         "#page-themes #theme-detail-panel"
       ],
       "contestedIds": [],

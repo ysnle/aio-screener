@@ -41,12 +41,22 @@ export const cases = [
     const expected = JSON.parse(readFileSync(expectedUrl, 'utf8'));
     assert.deepEqual(scenarios.map((sc) => sc.id).sort(), Object.keys(expected).sort(), 'v60.75 every price-state scenario has a recorded expectation');
     const differing = [];
+    // v60.85 (round 11 route inputs): the store also announces each landing as one `aio:inputsLanded` { keys:
+    // ['liveQuotes'] } (src/data/input-landed.js), a signal the classic code never sent. It is set aside before the
+    // comparison and checked on its own: it only ever names liveQuotes, and every scenario that writes a quote sends it.
+    const LANDED = (entry) => Array.isArray(entry) && entry[0] === 'window.dispatchEvent' && entry[1] === 'aio:inputsLanded';
+    let landedScenarios = 0;
     for (const sc of scenarios) {
-      const actual = await runModules(load, sc);
+      const raw = await runModules(load, sc);
+      const landed = (raw?.log || []).filter(LANDED);
+      if (landed.some((entry) => JSON.stringify(entry[2]?.keys) !== '["liveQuotes"]')) differing.push(`${sc.id} announced another input: ${JSON.stringify(landed.map((entry) => entry[2]))}`);
+      if (landed.length) landedScenarios += 1;
+      const actual = raw && Array.isArray(raw.log) ? { ...raw, log: raw.log.filter((entry) => !LANDED(entry)) } : raw;
       const diff = firstDifference(actual, expected[sc.id]);
       if (diff) differing.push(`${sc.id} ${diff}`);
     }
     assert.deepEqual(differing, [], `v60.75 price state or quote-cell output differs from the recorded classic output:\n${differing.join('\n')}`);
+    assert.ok(landedScenarios > 0, 'v60.85 a quote write announces liveQuotes (aio:inputsLanded)');
   } },
   { id: 'v60.75', name: 'an index quote paints its futures note from the futures quote already stored when the index quote is painted, not from one later in the same batch', run: async () => {
     const rec = JSON.parse(readFileSync(expectedUrl, 'utf8'))['pre-and-post-market'];

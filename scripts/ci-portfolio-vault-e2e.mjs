@@ -188,7 +188,8 @@ async function runUsListingHoldingFixture(browser, check) {
     check('v57.81 every holding joins the quote request set (in or out of the universe)', state.requested.includes('HWKN') && state.requested.includes('GHC'), JSON.stringify(state));
     check('v57.81 listed out-of-universe holding values at the live quote (3 x (52.10 - 40))', /\$52\.10/.test(state.hwknPrice) && state.hwknPnl === '+$36.30' && Math.abs((state.live?.pct ?? 0) - 2.157) < 0.01, JSON.stringify(state));
     check('v57.81 listed holding with no quote shows 가격 없음 and keeps quantity and cost', state.ghcPrice === '가격 없음' && state.ghcQty === '3' && /^\$40\.00$/.test(state.ghcCost) && state.ghcPnl === '가격 없음' && state.hwknWeight === '합계 대기', JSON.stringify(state)); // Empty cells name why
-    check('v57.86 totals say they wait for the 가격 없음 holding', /가격 없음 1종목이 있어 총자산과 손익은 모든 종목 가격을 받은 뒤 표시합니다/.test(state.status), JSON.stringify(state));
+    // Round 11 (C3): the hero totals the priced holdings and this line names the one left out (never a silent partial).
+    check('v57.86 totals name the 가격 없음 holding they leave out', /^1\/2종목 평가, .*합계에서 제외 1종목: GHC\(가격 없음\)/.test(state.status), JSON.stringify(state));
     // With the unpriced holding removed every holding is valued: the hero total, weight and day change come from the quote.
     const solo = await page.evaluate(async () => {
       await window.savePortfolioData(window.getPortfolioData().filter((row) => row.ticker === 'HWKN'));

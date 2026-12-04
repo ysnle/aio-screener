@@ -20,6 +20,8 @@ import { RULES } from '../../rules/thresholds.js';
 import { sessionStep, sessionStepSd, spanStepSd, materialityRank } from '../session/move-size.js';
 import { channelRoleOf } from '../../news/channel-claims.js';
 import { WORD_TOPICS } from './word-topics.js';
+import { leaderSet, companyEventFacts } from './company-events.js';
+import { marketInstrument } from '../../instruments/market-instruments.js';
 
 export const MARKET_DAY_VERSION = 'market-day.v1';
 const HOUR = 3600000;
@@ -96,11 +98,46 @@ const PROVISIONAL_CLOSE = 'provisional-session-close';
 const provisionalCloseOn = (history, field, date) => history.some((row) => typeof row?.[field] === 'number'
   && historyFieldMeta(row, field)?.observationRelation === PROVISIONAL_CLOSE && historyFieldMeta(row, field).sessionDate === date);
 
-function priceFacts(history, usSession = null) {
+// A 24-hour instrument (closeSessionMarket null: bitcoin) keeps trading after its daily bucket, so the day's close is known
+// only after the UTC day ends; on 12/3 bitcoin fell 12% by 13:40Z while the ledger still held the 12/2 close (-1.3%).
+// The quote snapshot's latest observation (market-snapshot.json) stands in for the open bucket when its move against the
+// last daily close is beyond the usual daily range (|z| >= unusualZ on the same sd as a close): basis 'live', with its
+// observation time and the close it is measured from, never called a close. A move inside the usual range waits for the close.
+export const LIVE_OBSERVATION_MAX_AGE_MS = 6 * HOUR;
+/** field -> { value, observedAt, date } for the snapshot's 24-hour instruments observed in the last six hours, at or before nowMs. */
+export function liveObservations(snapshot, nowMs) {
+  const out = new Map();
+  for (const quote of Array.isArray(snapshot?.quotes) ? snapshot.quotes : []) {
+    const field = marketInstrument(String(quote?.instrumentId || ''))?.field;
+    const at = Date.parse(quote?.observedAt || '');
+    const value = readNumber(quote?.value);
+    if (!field || closeSessionMarket(field) !== null || value === null || !(value > 0) || !Number.isFinite(at) || at > nowMs || at < nowMs - LIVE_OBSERVATION_MAX_AGE_MS) continue;
+    out.set(field, { value, observedAt: new Date(at).toISOString(), date: new Date(at).toISOString().slice(0, 10) });
+  }
+  return out;
+}
+/** The open bucket's move (priceMove over the closes plus the observation) when it is the bucket right after the last close and unusual. */
+function liveMove(series, observation, unit) {
+  const last = series.at(-1);
+  if (!observation || !last || Date.parse(`${observation.date}T00:00:00Z`) - Date.parse(`${last.date}T00:00:00Z`) !== DAY) return null;
+  const move = priceMove([...series, { date: observation.date, value: observation.value }], unit);
+  return move && Math.abs(move.z ?? 0) >= MOVE.unusualZ ? move : null;
+}
+
+function priceFacts(history, usSession = null, live = new Map()) {
   const out = [];
   const rows = Array.isArray(history) ? history : [];
   for (const asset of ASSETS) {
     const series = buildCloseSeries(rows, asset.field, { includeProvisional: true });
+    const observation = live.get(asset.field);
+    const open = observation ? liveMove(series, observation, asset.unit) : null;
+    if (open) {
+      // One price fact per asset: the open bucket's move replaces the last close's, which it is measured from.
+      out.push({ id: `price:${asset.field}:${observation.date}`, kind: 'price', asset: asset.field, label: asset.label, assetKind: asset.kind, date: observation.date,
+        value: round(observation.value, 2), unit: asset.unit, valueUnit: 'level', changeUnit: asset.unit, ...open, topics: asset.topics, subjects: [], weight: priceMoveSize(open).size,
+        basis: 'live', observedAt: observation.observedAt, closeDate: series.at(-1).date, closeValue: round(series.at(-1).value, 2) });
+      continue;
+    }
     const move = priceMove(series, asset.unit);
     if (!move) continue;
     const last = series.at(-1);
@@ -323,11 +360,22 @@ function memoFacts(screener, symbols, nowMs, matchers = []) {
   return out;
 }
 
-function briefFacts(briefs, nowMs) {
+// A report filed after the session's close (CRM, SNOW on 12/2) is priced first outside the regular session: the brief's
+// latest-trade reaction (event-briefs reaction.basis 'latest-trade') against the stock's average daily range is its size,
+// on the same scale as a reported stock move (ownMateriality). The extended print is the brief's own, dated by extendedAt.
+function briefFacts(briefs, nowMs, screener = null) {
   return (Array.isArray(briefs?.briefs) ? briefs.briefs : [])
     .filter((brief) => brief?.symbol && Date.parse(`${brief.eventDate}T12:00:00Z`) >= nowMs - 3 * DAY)
-    .map((brief) => ({ id: `brief:${brief.id}`, kind: 'brief', subjects: [brief.symbol], label: brief.nameKo || brief.symbol, date: brief.eventDate, briefId: brief.id,
-      topics: ['earnings'], weight: 1, src: { kind: brief.source?.kind || 'official', title: brief.source?.title || null } }));
+    .map((brief) => {
+      const reaction = brief.reaction || {};
+      const extendedAt = Date.parse(reaction.extendedAt || '');
+      const pct = reaction.basis === 'latest-trade' && Number.isFinite(extendedAt) && extendedAt <= nowMs ? readNumber(reaction.extendedPct) : null;
+      const adr = readRowNumber(screener?.data?.[brief.symbol] || null, 'adrPct');
+      const extended = pct !== null && pct !== 0 ? { pct, at: new Date(extendedAt).toISOString(), z: adr > 0 ? round(pct / adr) : null } : null;
+      return { id: `brief:${brief.id}`, kind: 'brief', subjects: [brief.symbol], label: brief.nameKo || brief.symbol, date: brief.eventDate, briefId: brief.id, briefKind: brief.kind || null,
+        headline: brief.headline || null, ...(extended ? { extended } : {}),
+        topics: ['earnings'], weight: 1, src: { kind: brief.source?.kind || 'official', title: brief.source?.title || null } };
+    });
 }
 
 // The price a group's earnings depend on (theme ids of js/aio-pages.js THEME_MAP, sectors of screener-universe.json).
@@ -427,7 +475,9 @@ function ownMateriality(fact, nowMs) {
   switch (fact.kind) {
     case 'price': return priceMateriality(fact, fact.asset);
     case 'stock-move': {
-      const liquidity = Math.max(0.3, Math.min(1, Math.log10((fact.dollarVolume30d || 1e8) / 1e8) / 2));
+      // A move on the first session after the company's own report is that report's reaction, not a thin name's noise: its
+      // size counts in full (MDB -19.4%, z 3.3, $0.5B a day: 21 points, below a 3bp rate move, before this).
+      const liquidity = fact.reportReaction ? 1 : Math.max(0.3, Math.min(1, Math.log10((fact.dollarVolume30d || 1e8) / 1e8) / 2));
       return clamp(Math.max(Math.abs(fact.z) * 18 * liquidity, Math.abs(fact.indexBp || 0) * 3));
     }
     case 'group-move': return clamp(Math.abs(fact.change) * 10 * (fact.share / 100));
@@ -439,7 +489,10 @@ function ownMateriality(fact, nowMs) {
     case 'release': return 45;
     case 'positioning': return 30;
     case 'analyst': return clamp(8 * ((fact.raises || 0) + (fact.cuts || 0)));
-    case 'brief': return 20;
+    // A report priced outside the session: its extended move against the stock's daily range, as a reported stock move.
+    case 'brief': return clamp(Math.max(20, Math.abs(fact.extended?.z ?? 0) * 18));
+    // A leader's own event: more reports, more weight; a filing on record adds its own.
+    case 'company-event': return clamp(20 + 8 * Math.min(4, fact.corroboration || 0) + (fact.reports?.official ? 10 : 0));
     case 'headline': return fact.tier === 1 ? 25 : fact.tier === 2 ? 18 : fact.src?.kind === 'company-news' ? 15 : 10;
     default: return 10;
   }
@@ -447,7 +500,10 @@ function ownMateriality(fact, nowMs) {
 const SHARE_OF_MOVE = { subject: 0.8, member: 0.7, driver: 0.8, topic: 0.4 };
 // Credit flows from a move to what explains it: an event, or the price that drives it. Never from one move to a peer.
 const explainsLink = (cause, link) => !MOVE_KINDS.has(cause.kind) || (cause.kind === 'price' && link.basis === 'driver');
-function scoreMateriality(facts, links, nowMs) {
+// A dated event or release of an earlier session is that session's story: on the 12/2 session the 12/1 "젠슨 황 하원 비공개
+// 조사" (a major scheduled event, 70) led 오늘의 핵심 above MDB -19.4% on its own report. It stays listed, below the leads.
+const SESSION_DATED_KINDS = new Set(['event', 'release']);
+function scoreMateriality(facts, links, nowMs, usSession = null) {
   const byId = new Map(facts.map((fact) => [fact.id, fact]));
   for (const fact of facts) { fact.materiality = ownMateriality(fact, nowMs); delete fact.explains; }
   // Own points first for every fact, then the raise, read from the moves' own points (a raised price never raises again).
@@ -461,9 +517,24 @@ function scoreMateriality(facts, links, nowMs) {
     if (cause.kind === 'price') cause.explains = { id: move.id, basis: link.basis, points: own.get(move.id), own: own.get(cause.id) };
   }
   for (const fact of facts) {
-    if (fact.sessionBehind || fact.provisional) fact.materiality = Math.min(fact.materiality, MOVE.tiers.major - 1);
+    const priorSession = !!usSession && SESSION_DATED_KINDS.has(fact.kind) && !!fact.date && fact.date < usSession;
+    if (fact.sessionBehind || fact.provisional || priorSession) fact.materiality = Math.min(fact.materiality, MOVE.tiers.major - 1);
     fact.rank = materialityRank(fact.materiality);
   }
+}
+
+// The session each market's ledger reads. The screener's factor session named it alone, so the 12/3 13:44Z run (screener
+// last refreshed 12/2 22:31Z, then held by the lookahead stall) wrote sessions.kr 2026-12-02 beside its own 12/3 KOSPI and
+// KOSDAQ closes, and the investigation leads (leads.js onLatestSession) dropped the +3.2% KOSPI session. A market's session
+// is the latest of its movers' session (the screener's, kept as moverSessions) and its index closes in this ledger.
+const INDEX_SESSION_ASSETS = Object.freeze({ us: Object.freeze(['spx', 'ndx']), kr: Object.freeze(['kospi', 'kosdaq']) });
+/** { sessions, moverSessions } per market ('us', 'kr') from the ledger's price facts and the screener. */
+export function ledgerSessions(facts, screener) {
+  const moverSessions = { us: screener?.factorSessionDateByMarket?.US || null, kr: screener?.factorSessionDateByMarket?.KR || null };
+  const latest = (market) => [moverSessions[market], ...(Array.isArray(facts) ? facts : [])
+    .filter((fact) => fact?.kind === 'price' && INDEX_SESSION_ASSETS[market].includes(fact.asset) && !fact.provisional && !fact.basis).map((fact) => fact.date)]
+    .filter(Boolean).sort().at(-1) || null;
+  return { sessions: { us: latest('us'), kr: latest('kr') }, moverSessions };
 }
 
 /**
@@ -481,29 +552,38 @@ function scoreMateriality(facts, links, nowMs) {
  * @param {object[]} input.themes the theme map ({ id, nameKr, leaders })
  * @param {object} input.krThemeMap js/aio-kr-data.js KR_THEME_MAP ({ id: [{ code }] }) — the Korean names `recent` holds
  * @param {object[]} input.indexWeights sp500-weights.json rows ({ sym, weight in % })
+ * @param {object} [input.snapshot] market-snapshot.json — the 24-hour instruments' latest observations (liveObservations)
  */
 export function buildMarketDay({ history = [], screener = null, universe = [], news = [], signals = [], channels = [], calendar = null, briefs = null, macroHistory = null,
-  macroCalendar = null, themes = [], krThemeMap = {}, indexWeights = [], nowMs = Date.now() } = {}) {
+  macroCalendar = null, themes = [], krThemeMap = {}, indexWeights = [], krWeights = null, koreanNames = {}, companyGraph = null, snapshot = null, nowMs = Date.now() } = {}) {
   const themesBySymbol = new Map();
   for (const theme of themes) for (const sym of theme.leaders || []) themesBySymbol.set(sym, [...(themesBySymbol.get(sym) || []), theme.id]);
   const namesBySymbol = new Map(universe.map((item) => [item.sym, item.name || item.sym]));
   const weights = new Map((Array.isArray(indexWeights) ? indexWeights : []).map((row) => [String(row.sym || '').replace('.', '-'), readNumber(row.weight) || 0]));
   const matchers = matchersOf(universe);
   const candidates = [
-    ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights), ...groupFacts(screener, universe, themes),
-    ...briefFacts(briefs, nowMs), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs), ...headlineFacts(news, matchers, nowMs)
+    ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null, liveObservations(snapshot, nowMs)), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights), ...groupFacts(screener, universe, themes),
+    ...briefFacts(briefs, nowMs, screener), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs), ...headlineFacts(news, matchers, nowMs)
   ];
   const moved = new Set(candidates.filter((fact) => fact.kind === 'stock-move').flatMap((fact) => fact.subjects)
     .concat(candidates.filter((fact) => fact.kind === 'group-move').flatMap((fact) => fact.leaders.map((lead) => lead.sym))));
   candidates.push(...memoFacts(screener, [...moved], nowMs, matchers));
+  // The leaders' own events (company-events.js), one record per company, event and day across news, channels and filings.
+  // The AI set's unlisted labs name the listed companies the company graph links to them (companyGraph).
+  candidates.push(...companyEventFacts({ koreanNames, leaders: leaderSet({ themes, indexWeights, krWeights }), news, signals, briefs, screener, universe, graph: companyGraph, nowMs }));
   const reported = earningsFacts(calendar, nowMs, namesBySymbol);
   candidates.push(...reported.filter((fact) => fact.kind === 'upcoming'),
     ...reported.filter((fact) => fact.kind === 'earnings' && (fact.indexWeight >= 0.1 || moved.has(fact.subjects[0]))));
   // A report due from a company that is already moving (its stock or a group it leads) is the next test of that move.
   for (const fact of candidates) if (fact.kind === 'upcoming' && fact.event === 'earnings' && moved.has(fact.subjects[0])) fact.movingNow = true;
+  // A stock move on the first session after the company's own report (event-briefs reaction.firstDate) is its reaction.
+  const firstReactions = new Set((Array.isArray(briefs?.briefs) ? briefs.briefs : []).filter((brief) => brief?.kind === 'earnings' && brief.symbol && brief.reaction?.firstDate)
+    .map((brief) => `${String(brief.symbol).toUpperCase()}|${brief.reaction.firstDate}`));
+  for (const fact of candidates) if (fact.kind === 'stock-move' && firstReactions.has(`${fact.subjects[0]}|${fact.date}`)) fact.reportReaction = true;
   const noise = candidates.filter((fact) => fact.kind === 'headline' && HEADLINE_NOISE.test(fact.title));
   let facts = candidates.filter((fact) => !noise.includes(fact));
-  scoreMateriality(facts, linkFacts(facts), nowMs);
+  const usSession = ledgerSessions(facts, screener).sessions.us;
+  scoreMateriality(facts, linkFacts(facts), nowMs, usSession);
   // The most material of the open-ended kinds are kept; every price, group, event and upcoming item stays.
   const CAPS = { 'stock-move': 30, headline: 50, earnings: 30, analyst: 15 };
   const kept = new Set();
@@ -519,7 +599,7 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   }
   facts = facts.filter((fact) => !CAPS[fact.kind] || kept.has(fact.id));
   const links = linkFacts(facts);
-  scoreMateriality(facts, links, nowMs);
+  scoreMateriality(facts, links, nowMs, usSession);
   // explainedBy: how a move is tied to a reason — its own news (subject/member) or the price it runs on (driver). A move
   // with neither is kept and says so; a peer or topic link alone explains nothing.
   for (const fact of facts) if (fact.kind === 'stock-move' || fact.kind === 'group-move') {
@@ -531,7 +611,7 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   const recent = recentReturnsLedger(screener, { themes, krThemeMap });
   return {
     schemaVersion: MARKET_DAY_VERSION, generatedAt: new Date(nowMs).toISOString(),
-    sessions: { us: screener?.factorSessionDateByMarket?.US || null, kr: screener?.factorSessionDateByMarket?.KR || null },
+    ...ledgerSessions(facts, screener),
     rules: 'materiality 0-100 (lead>=60, major>=35, minor>=15); price z = last step / sd of the 60 before, or the 5-session change / (sd x sqrt 5) while the last step goes the same way (the larger counts); stock move |1d|>=4% and >=1.5x ADR on $200M+ volume, or >=5bp of the S&P 500; group median >=2% with 70% same sign; headlines 36h; machine-written stock-page items dropped',
     counts: Object.fromEntries([...new Set(facts.map((fact) => fact.kind))].map((kind) => [kind, facts.filter((fact) => fact.kind === kind).length])),
     dropped: { noise: noise.length },

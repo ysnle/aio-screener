@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 import { createMarketSnapshot, EVIDENCE_TIER_INSTRUMENTS, TIER_0_INSTRUMENTS, tier0Coverage, validateMarketSnapshot } from '../src/data/contracts/market-snapshot.js';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { isLatestUsRegularClose, latestCompletedKrSession, latestCompletedUsSession, nyParts } from '../src/ai/time/market-session.js';
+import { US_CASH_INDEX, US_SESSION_FUND, US_EXTENDED_INDEX } from '../src/domain/market/session/market-calendar.js';
 import { countOpenSessionsBetween, dateInTimezone, resolveMarketCalendarSession } from '../src/domain/market/session/market-calendar.js';
 import { buildCloseSeries } from '../src/domain/market/session/close-series.js';
 
@@ -93,7 +94,7 @@ const ASIA_VENUE_SESSIONS = Object.freeze({
 
 function scheduledSession(symbol, observedMs, nowMs) {
   const isKorea = /^\^(KS11|KQ11)$/.test(symbol);
-  const isUsSession = /^(?:\^(GSPC|IXIC|DJI|RUT|VIX|VIX3M|TNX|IRX)|SOXX)$/.test(symbol);
+  const isUsSession = US_CASH_INDEX.test(symbol) || US_EXTENDED_INDEX.test(symbol) || US_SESSION_FUND.test(symbol);
   const asia = ASIA_VENUE_SESSIONS[symbol] || null;
   if (isContinuousInstrument(symbol)) {
     const nowUtc = zoneParts(nowMs, 'UTC');
@@ -161,17 +162,17 @@ export function deriveMarketSession({ instrumentId, observedAt, providerSession 
   // Monday 09:30-09:45 ET; the previous completed session's close is exactly the expected previous close.
   // v59.60 (market-session model check): SOXX (then SMH) takes the same NYSE calendar. Its fixed 09:30-16:00 weekday schedule read
   // the 11-27 13:00 half-day close as in session, and a holiday's previous close as STALE_UNEXPECTED after 24 h.
-  if (/^(?:\^(GSPC|IXIC|DJI|RUT)|SOXX)$/.test(symbol)) {
+  if (US_CASH_INDEX.test(symbol) || US_SESSION_FUND.test(symbol)) {
     const last = latestCompletedUsSession(nowMs, { requirePrevious: false });
     const observed = nyParts(observedMs);
     if (last && observed.date === last.date && observed.minute >= nyParts(last.closeMs).minute - 5) {
       if (last.inSession) return 'PREVIOUS_CLOSE_EXPECTED';
-      if (symbol === 'SOXX') return 'MARKET_CLOSED';
+      if (US_SESSION_FUND.test(symbol)) return 'MARKET_CLOSED';
     }
   }
   // Evidence tier (SOXX, Tokyo, Hong Kong): the chart meta keeps the regular-session price and flags PRE/POST outside
   // the session, so the venue schedule — not the extended-hours flag — decides whether it is a completed close.
-  if ((symbol === 'SOXX' || ASIA_VENUE_SESSIONS[symbol]) && ['PREPRE', 'PRE', 'POST', 'POSTPOST'].includes(provider)) {
+  if ((US_SESSION_FUND.test(symbol) || ASIA_VENUE_SESSIONS[symbol]) &&['PREPRE', 'PRE', 'POST', 'POSTPOST'].includes(provider)) {
     const scheduled = scheduledSession(symbol, observedMs, nowMs);
     if (scheduled === 'MARKET_CLOSED') return ageMs <= CLOSED_VENUE_MAX_AGE_MS ? 'MARKET_CLOSED' : 'STALE_UNEXPECTED';
     if (scheduled === 'PREVIOUS_CLOSE_EXPECTED') return ageMs <= DAY_MS ? 'PREVIOUS_CLOSE_EXPECTED' : 'STALE_UNEXPECTED';
@@ -186,11 +187,11 @@ export function deriveMarketSession({ instrumentId, observedAt, providerSession 
   // v59.49 (refresh-data 10-30 13:36Z): a cash index has no extended hours, and Yahoo stamps ^RUT's close at 16:30 ET.
   // Once the next session opened, that close was read as an after-hours print (until the delayed feed caught up) and
   // the history gate wanted the close before it. A post-close cash-index print stays the completed close.
-  if (/^\^(GSPC|IXIC|DJI|RUT|VIX|VIX3M|TNX|IRX)$/.test(symbol)) {
+  if (US_CASH_INDEX.test(symbol) || US_EXTENDED_INDEX.test(symbol)) {
     const observedLocal = zoneParts(observedMs, 'America/New_York');
     const minute = minuteOfDay(observedLocal);
     const closeMinute = /^\^VIX/.test(symbol) ? 16 * 60 + 15 : 16 * 60;
-    const postClosePrintIsExtended = !/^\^(GSPC|IXIC|DJI|RUT)$/.test(symbol);
+    const postClosePrintIsExtended = !US_CASH_INDEX.test(symbol);
     if (observedLocal && isWeekday(observedLocal.weekday) && minute != null && (minute < 9 * 60 + 30 || (postClosePrintIsExtended && minute > closeMinute + 5)) && ageMs <= 24 * 60 * 60 * 1000) return 'AFTER_HOURS';
   }
   if (provider === 'REGULAR') {
@@ -222,7 +223,7 @@ export function deriveMarketSession({ instrumentId, observedAt, providerSession 
 
   if (/-USD$/i.test(symbol)) return ageMs <= 10 * 60 * 1000 ? 'CURRENT_SESSION' : ageMs <= 2 * 60 * 60 * 1000 ? 'DELAYED_IN_SESSION' : 'STALE_UNEXPECTED';
   const isKorea = /^\^(KS11|KQ11)$/.test(symbol);
-  const isUsSession = /^\^(GSPC|IXIC|DJI|RUT|VIX|VIX3M|TNX|IRX)$/.test(symbol);
+  const isUsSession = US_CASH_INDEX.test(symbol) || US_EXTENDED_INDEX.test(symbol);
   const observedLocal = zoneParts(observedMs, isKorea ? 'Asia/Seoul' : 'America/New_York');
   const nowLocal = zoneParts(Number(now), isKorea ? 'Asia/Seoul' : 'America/New_York');
   const openMinutes = isKorea ? 9 * 60 : 9 * 60 + 30;

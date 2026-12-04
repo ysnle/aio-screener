@@ -8,7 +8,7 @@ import { buildPeerRead } from '../../domain/fundamental/peer-read.js';
 import { buildQuarterRead, buildWorkingCapitalRead, parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { renderNextSteps } from './page-flow.js';
 import { emptyState } from './empty-state.js';
-import { EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS } from '../../data/artifact-registry.js';
 import { secFilingUrl } from '../../domain/fundamental/sec-report.js';
 import { buildConsensusPoint } from '../../domain/fundamental/consensus-read.js';
 import { requestConsensusEstimates, consensusRowFor } from '../../data/consensus-estimates.js';
@@ -384,6 +384,40 @@ function fiscalSection(doc, id, title) {
   return box;
 }
 
+// 재무 공시: every card's 계산 방법 fold and its 근거 line would repeat the same method text on every stock, so
+// the page carries them in one method fold at its end. The cards' own folds stay in the DOM hidden (the reverse-DCF and
+// DuPont pair is kept across repaints), so a repaint gathers them again.
+function oneMethodFold(doc, host) {
+  host.querySelector('[data-entity-section="methods"]')?.remove();
+  const folds = [...host.querySelectorAll('details[data-fold-kind="method"]')];
+  const evidence = [...host.querySelectorAll('.sx-evidence')];
+  if (!folds.length && !evidence.length) return;
+  const body = [];
+  // A document without cloneNode (the fixtures' fake DOM) copies the text.
+  const copy = (node) => (typeof node.cloneNode === 'function' ? node.cloneNode(true) : el(doc, 'p', node.textContent, 'ind-method__text'));
+  for (const fold of folds) {
+    const summary = fold.querySelector(':scope > summary');
+    body.push(el(doc, 'h4', (summary?.querySelector('.ind-fold__what') || summary)?.textContent || '계산 방법', 'fiscal-method-title'));
+    for (const child of fold.children) if (child !== summary) body.push(copy(child));
+    fold.hidden = true;
+  }
+  for (const line of evidence) { body.push(copy(line)); line.hidden = true; }
+  const box = el(doc, 'div', null, 'fiscal-methods');
+  box.dataset.entitySection = 'methods';
+  box.append(kindFold(doc, 'method', '이 화면의 지표들, 원리와 근거', body));
+  [...host.children].filter((child) => child.tagName === 'SECTION').at(-1)?.append(box);
+}
+
+// A table on a phone reads as card rows (fiscal-quality.css): each cell carries its column name.
+function labelTableCells(host) {
+  for (const table of host.querySelectorAll('table')) {
+    const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    if (!heads.length) continue;
+    table.classList.add('is-card-rows');
+    for (const tr of table.querySelectorAll('tbody tr')) [...tr.children].forEach((cell, i) => { if (heads[i]) cell.dataset.label = heads[i]; });
+  }
+}
+
 function sourceLink(doc, fundamentals, { filings = false } = {}) {
   const cik = String(fundamentals?.cik || '');
   const href = filings ? /^\d{1,10}$/.test(cik) && Number(cik) > 0 ? `https://www.sec.gov/edgar/browse/?CIK=${Number(cik)}&owner=exclude` : null
@@ -454,9 +488,10 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   // The forward view (consensus, reference only) follows the reported reading.
   if (!/\.K[SQ]$/.test(symbol)) {
     requestConsensusEstimates(root, () => renderFiscalRead({ documentRef: doc, root, state }));
-    refreshSharedArtifact(root, EARNINGS_CALENDAR).then(({ changed }) => { if (changed && doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) renderFiscalRead({ documentRef: doc, root, state }); }).catch(() => {});
+    // The earnings briefs give the schedule line its last report day before the consensus row catches up.
+    for (const artifact of [EARNINGS_CALENDAR, EVENT_BRIEFS]) refreshSharedArtifact(root, artifact).then(({ changed }) => { if (changed && doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) renderFiscalRead({ documentRef: doc, root, state }); }).catch(() => {});
   }
-  const consensusPoint = buildConsensusPoint(row, consensusRowFor(root, symbol));
+  const consensusPoint = buildConsensusPoint(row, consensusRowFor(root, symbol), { calendar: root?.[EARNINGS_CALENDAR.key] || null });
   // Quote ticks re-render the page; the folds the reader opened stay open (matched by their summary text).
   const reopen = sameSymbol ? keepOpenFolds(host) : () => {};
   // The raw SEC report fold (index.html, written by entity.js renderFundamentalReport) lives in section ③; kept across repaints.
@@ -564,6 +599,11 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
       cash.append(cashPair);
       flow.append(cash);
     }
+    // (재무 공시: result → guidance → the industry's key numbers → cash → trend → valuation): the business
+    // lens leads the group as its own section, then cash, then the trend.
+    const lens = trend.querySelector('[data-analysis="lens"]');
+    if (lens) { const industry = fiscalSection(doc, 'industry', '업종이 평가받는 숫자'); industry.append(lens); flow.insertBefore(industry, trend); }
+    if (cash.parentElement === flow) flow.insertBefore(cash, trend);
     // 기대와 공시: the reverse DCF ('가격이 가정한 성장') and the DuPont split of ROE, then the filing read. The thesis
     // conditions that quote that growth are 쟁점과 전망's table, beside the researched readings.
     const expectation = fiscalGroup(doc, '기대와 공시');
@@ -606,7 +646,9 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     // 재무 흐름 opens on the hero whose basis line names the filing; the other two groups name it in their head.
     hoistGroupPeriod(doc, flow, read.latest, { header: false });
     for (const group of [expectation, context]) hoistGroupPeriod(doc, group, read.latest);
+    oneMethodFold(doc, host);
   }
+  labelTableCells(host);
   // Without a reading (loading, KRX, no record) the raw report fold goes back under the host, where index.html put it.
   if (rawReport && rawReport.parentElement !== host && !host.contains?.(rawReport)) host.after(rawReport);
   reopen();

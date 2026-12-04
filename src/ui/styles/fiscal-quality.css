@@ -41,3 +41,18 @@
   .page .fiscal-quality .stock-read-point { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .page .fiscal-quality-chart .fiscal-legend { gap: 6px 12px; }
 }
+/* v60.85: one method fold for the page (fiscal-read.js oneMethodFold); the cards' own folds and 근거 lines stay hidden. */
+.page .fiscal-quality :is(details, .sx-evidence)[hidden] { display: none; }
+.fiscal-method-title { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+/* At 390 px nothing scrolls sideways: the bar charts keep their last four periods in the width, the tables read as card rows. */
+@media (max-width: 600px) {
+  .page .fiscal-quality-chart .fiscal-chart-scroll { overflow-x: visible; }
+  .page .fiscal-quality-chart .fiscal-bars { grid-auto-columns: minmax(0, 1fr); gap: 6px; font-size: 12px; }
+  .page .fiscal-quality-chart .fiscal-bars > :nth-last-child(n+5) { display: none; }
+  .page .fiscal-quality :is(.aio-table-scroll, .fiscal-table-scroll) { overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+  .page .fiscal-quality table.is-card-rows, .page .fiscal-quality table.is-card-rows :is(tbody, tr, th, td) { display: block; width: auto; min-width: 0; }
+  .page .fiscal-quality table.is-card-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .page .fiscal-quality table.is-card-rows tr { padding: 8px 0; border-top: 1px solid var(--chart-grid); }
+  .page .fiscal-quality table.is-card-rows :is(th, td) { padding: 2px 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .page .fiscal-quality table.is-card-rows td[data-label]::before { content: attr(data-label) " "; color: var(--color-text-secondary); font-size: 12px; margin-right: 6px; }
+}

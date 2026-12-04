@@ -54,7 +54,7 @@ export function renderStressOutcomes({ documentRef: doc, root, host }) {
   if (!doc || !host) return;
   let section = doc.getElementById('regime-stress-outcomes');
   if (!section) {
-    section = markFold(el(doc, 'details', null, 'regime-axis-details regime-stress-outcomes'), 'raw-table'); // a past-outcome table
+    section = markFold(el(doc, 'details', null, 'ind-fold ind-fold--raw-table regime-axis-details regime-stress-outcomes'), 'raw-table'); // a past-outcome table
     section.id = 'regime-stress-outcomes';
     section.hidden = true;
   }

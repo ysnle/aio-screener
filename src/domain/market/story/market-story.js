@@ -6,7 +6,8 @@
 import { MOVER_BY_SYMBOL } from '../../briefing/market-movers.js';
 import { readNumber, signedText } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
-import { earningsFilterMs, releaseAtMs } from '../../briefing/schedule.js';
+import { earningsFilterMs, releaseAtMs, eventWhen } from '../../briefing/schedule.js';
+import { earningsMoment } from '../../fundamental/earnings-schedule.js';
 import { policyCycle } from '../../macro/macro-signals.js';
 import { seriesOf, sahmGap, claimsTrend } from '../../macro/macro-read.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
@@ -19,22 +20,31 @@ import { FOLLOW_THROUGH_WORDS } from '../../content/rebound-words.js';
 import { sessionPointBack } from '../session/close-series.js';
 import { sessionStep } from '../session/move-size.js';
 import { shortDate, shortDateAgainst } from '../../content/date-labels.js';
-import { SCHEDULED_EVENTS as REGISTRY, eventCaution } from '../../briefing/scheduled-events.js';
+import { SCHEDULED_EVENTS as REGISTRY, eventCaution, dayOnlyOf } from '../../briefing/scheduled-events.js';
+import { watchedPhase, earningsOutcome, eventOutcome, releaseOutcome } from '../../briefing/watched-outcome.js';
 import { indexLevels, levelValue, levelsRead } from '../indices/index-levels.js';
 import { historyFieldMeta } from '../indices/history-meta.js';
 import { buildCloseSeries, closeSessionMarket, alignInput, isUsable } from '../session/close-series.js';
-import { MARKET_WINDOWS, closeChange } from '../session/market-windows.js';
+import { MARKET_WINDOWS, closeChange, fieldWindowChange, windowLabel } from '../session/market-windows.js';
+import { windowPeak } from '../session/window-peak.js';
 import { countOpenSessionsBetween } from '../session/market-calendar.js';
-import { oasDelta20Bp } from '../credit/credit-read.js';
 import { creditJudgement, creditReading, cccTailLine } from '../../briefing/credit-reading.js';
+import { hyWindowName } from '../credit/credit-read.js';
+import { lagWindow } from '../session/lag-span.js';
 import { vixBand } from '../sentiment/narrative.js';
 import { sessionReadOf } from './session-read.js';
+import { seriesName } from '../../content/display-names.js';
+import { sessionAdvanceRatio } from './session-shape.js';
 import { crossMarketRows } from './cross-market.js';
-import { reboundTrackOf, REBOUND_TRACK_INDEXES } from './rebound-track.js';
+import { reboundTrackOf, reboundLadderOf, REBOUND_TRACK_INDEXES } from './rebound-track.js';
 import { earningsReadOf } from './earnings-read.js';
 import { sessionCatalysts, sessionDivergences } from '../day/day-cause.js';
 import { koreaBigMoveSaid } from '../korea/korea-session-link.js';
 import { DAY_READ_WORDS } from '../../content/day-read-words.js';
+import { rotationReadOf, rotationLineSaid, rotationReboundSaid, rotationFacts, narrativeOf } from '../rotation/rotation-read.js';
+
+// The rotation line's label on the faces (오늘, 브리핑, 시장 상태).
+export const ROTATION_LABEL = '자금 쏠림';
 
 // One week, the same window as the verdict table's 5거래일 전 / 5일 변화 columns. The bars, the lead
 // sentence and every badge below read STORY_SESSIONS; the move thresholds are sized to that window (they were set for 15).
@@ -51,7 +61,11 @@ export const ratesLegsOffset = (real, be) => real.bp * be.bp < 0 && Math.max(Mat
 // file kept its own copy of the midterm, so a moved or added date had to be written twice.
 export const SCHEDULED_EVENTS = Object.freeze(REGISTRY.filter((event) => event.marketDate && event.storyWhy)
   .map((event) => Object.freeze({ date: event.marketDate, title: event.storyTitle || event.label, why: event.storyWhy,
-    access: event.access || null, caution: eventCaution(event), ai: (event.topics || []).includes('ai-semis') })));
+    // The registry's KST moment, or its US day when the clock is unknown — as the briefing schedule dates the same entry.
+    at: eventWhen({ atMs: Date.parse(event.atKst), dayOnly: dayOnlyOf(event) }),
+    access: event.access || null, caution: eventCaution(event), ai: (event.topics || []).includes('ai-semis'), atMs: Date.parse(event.atKst), outcome: eventOutcome(event) })));
+// A dated release in the one event dating (schedule.js eventWhen): Korean time when its clock is known, else its US day.
+const releaseWhen = (event) => eventWhen({ atMs: Number.isFinite(event.atMs) ? event.atMs : releaseAtMs(event.id, event.date) }) || { date: event.date, label: dayLabel(event.date) };
 
 const NON_AI_LAYERS = new Set(['ai-adopter', 'ai-exposed', 'limited']);
 const REPORT_WEIGHT_MIN = 1; // % of the S&P 500 — a smaller report outside the mover list does not change the week's read
@@ -66,7 +80,6 @@ const FED_LOOKAHEAD_DAYS = 7; // a rate decision up to this many days past the w
 const BIG_DAY_PCT = 2;
 const BROAD_SELL_ADVANCE = 0.25;
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const SESSION_WORDS = Object.freeze({ bmo: '장 전', amc: '장 마감 후', dmh: '장중' });
 
 const weekday = (date) => { const day = new Date(`${date}T12:00:00Z`).getUTCDay(); return day >= 1 && day <= 5; };
 export function dayLabel(date) {
@@ -84,20 +97,15 @@ function usSessions(history) {
     && (!historyFieldMeta(row, 'spx')?.sessionDate || historyFieldMeta(row, 'spx').sessionDate === row.date));
 }
 
-// A field's close on `from` (else the nearest earlier close) and its latest close on or before `to`.
-// Read from the session-keyed close series (buildCloseSeries), as the verdict table's 5일 변화 is. The row dates
-// carry a prior close forward (the 11/2 row held the 10/30 Nasdaq-100 and WTI), so a row-date read printed NDX -3.0% and
-// WTI +0.8% for the week the table measured at -4.4% and -6.6%.
-function span(history, field, from, to) {
-  let start = null; let end = null;
-  for (const point of buildCloseSeries(history, field, { market: closeSessionMarket(field) || 'US' })) {
-    if (readNumber(point.value) === null) continue;
-    if (point.date <= from) start = { date: point.date, value: Number(point.value) };
-    if (point.date <= to) end = { date: point.date, value: Number(point.value) };
-  }
-  if (!start || !end || start.date === end.date || !start.value) return null;
-  return { from: start.value, to: end.value, fromDate: start.date, toDate: end.date, pct: (end.value / start.value - 1) * 100 };
+// Each leg is `sessions` sessions of its own market (fieldWindowChange): a US field ends at the story's US close, a KRX
+// field at its own last KRX close (a US-dated cut read the KOSPI 11/20 → 11/30 as +7.2% while the 한국 tab's five KRX
+// sessions to 12/1 were +5.6%). A leg that ends on another day than the label prints that day (legUntil).
+function leg(history, field, sessions, asOf, nowMs) {
+  const change = fieldWindowChange(history, field, sessions, { through: asOf, nowMs });
+  return change ? { from: change.from.value, to: change.to.value, fromDate: change.from.date, toDate: change.to.date, pct: change.pct } : null;
 }
+const closeOn = (date) => claim({ subject: 'story-leg', measure: 'close', asOf: date });
+const legUntil = (toDate, asOf) => (toDate && toDate !== asOf ? say(' {c.date}까지', { c: closeOn(toDate) }).text : '');
 
 function macroAt(series, date) {
   let hit = null;
@@ -112,7 +120,7 @@ function macroSpan(macroHistory, id, from, to) {
 }
 
 const MOVE_ROWS = Object.freeze([
-  ['ndx', '나스닥 100', 'equity'], ['spx', 'S&P 500', 'equity'], ['rsp', '동일가중 S&P 500', 'equity'], ['soxx', '반도체 SOXX', 'equity'],
+  ['ndx', seriesName('ndx'), 'equity'], ['spx', seriesName('spx'), 'equity'], ['rsp', seriesName('rsp'), 'equity'], ['soxx', seriesName('soxx'), 'equity'],
   ['kospi', '코스피', 'equity'], ['kosdaq', '코스닥', 'equity'], ['tlt', '미국 장기 국채', 'other'], ['wti', 'WTI 유가', 'other'],
   ['gold', '금', 'other'], ['btc', '비트코인', 'other']
 ]);
@@ -163,18 +171,14 @@ function ratesOf(macroHistory, history, from, to, sessions) {
   return { ten, real, be, kind };
 }
 
-// The week's spread change is the five-session OAS reading of oasDelta20Bp — the same
-// observations, dates and session filter as the verdict table and 매크로 — not a calendar span cut at the stock dates.
-function oasWeek(macroHistory, id, from, to, sessions) {
-  const read = sessions === 5 ? oasDelta20Bp(macroHistory, id, to) : null;
-  if (!read || read.d5 == null) return macroSpan(macroHistory, id, from, to);
-  return { from: read.level - read.d5 / 100, to: read.level, toDate: read.date, bp: read.d5 };
-}
-
+// The spread legs are the story's own window (the observation in force at its first close → the last one on or before its
+// last close, dated by that observation). The axis's five-observation delta ended 11/27 but started 11/19, so the story
+// printed 3.52 → 3.68% (+16bp) under 11/20 → 11/30 while the window was 3.76 → 3.68% (-8bp); that delta stays on the axis row.
 function creditOf(macroHistory, from, to, sessions) {
-  const hy = oasWeek(macroHistory, 'hyOas', from, to, sessions);
+  // lag-span.js owns the window and its face name: "이야기 구간(11/20 → 11/27)", never "5거래일".
+  const hy = lagWindow(macroHistory, 'hyOas', { from, to });
   if (!hy) return null;
-  const ccc = oasWeek(macroHistory, 'cccOas', from, to, sessions);
+  const ccc = lagWindow(macroHistory, 'cccOas', { from, to });
   const C = RULES.credit;
   const judgement = creditJudgement(macroHistory, hy.toDate || to || null);
   // The weak tail is CCC's own record (cccTailLine), floored at the axis's five-session widening line.
@@ -268,25 +272,28 @@ function lead({ drivers, rates, asOf = null, bigDay = null }) {
 }
 
 // One line per asset: what it did and whether it agrees with the equity story.
-function confirmations({ moves, rates, credit, macroHistory, history, asOf, start }) {
+function confirmations({ moves, rates, credit, history, asOf, sessions, nowMs }) {
   const rows = [];
-  if (rates) rows.push({ id: 'rates', label: '금리', value: `10년 ${rates.ten.from.toFixed(2)} → ${rates.ten.to.toFixed(2)}% (${bpText(rates.ten.bp)}) · 실질 ${bpText(rates.real.bp)} · 기대인플레 ${bpText(rates.be.bp)}`,
+  // The FRED legs end on their own last observation, which can sit a session behind the 10-year close.
+  const fredUntil = rates ? legUntil(rates.real.toDate, rates.ten.toDate) : '';
+  if (rates) rows.push({ id: 'rates', label: '금리', value: `10년${legUntil(rates.ten.toDate, asOf)} ${rates.ten.from.toFixed(2)} → ${rates.ten.to.toFixed(2)}% (${bpText(rates.ten.bp)}) · 실질 ${bpText(rates.real.bp)} · 기대인플레 ${bpText(rates.be.bp)}${fredUntil ? ` (${fredUntil.trim()})` : ''}`,
     read: `${rateRead(rates)}.${moves.tlt ? ` 장기 국채는 ${pctText(moves.tlt.pct)}입니다.` : ''}` });
   if (credit) {
     const tail = credit.ccc ? ` · CCC ${bpText(credit.ccc.bp)}` : '';
     const read = credit.judgement ? creditReading(credit.judgement, { cccTail: credit.cccTail })
       : credit.kind === 'widening' ? '스프레드가 경계 쪽으로 벌어지고 있습니다.' : '주가가 움직여도 스프레드가 넓어지지 않아 신용 문제는 아닙니다.';
-    rows.push({ id: 'credit', label: '신용', value: `하이일드 ${credit.hy.from.toFixed(2)} → ${credit.hy.to.toFixed(2)}% (${bpText(credit.hy.bp)})${tail}`, read });
+    rows.push({ id: 'credit', label: '신용', value: `하이일드 ${credit.hy.label} ${credit.hy.from.toFixed(2)} → ${credit.hy.to.toFixed(2)}% (${bpText(credit.hy.bp)})${tail}`, read });
   }
   if (moves.wti) {
     const p = moves.wti.pct;
-    rows.push({ id: 'oil', label: '유가', value: `WTI $${moves.wti.from.toFixed(1)} → $${moves.wti.to.toFixed(1)} (${pctText(p)})`,
+    rows.push({ id: 'oil', label: '유가', value: `WTI${legUntil(moves.wti.toDate, asOf)} $${moves.wti.from.toFixed(1)} → $${moves.wti.to.toFixed(1)} (${pctText(p)})`,
       read: p >= STORY_RULE.oilPct ? '물가 경로에 부담입니다. 다음 달 헤드라인 물가에 먼저 들어옵니다.' : p <= -STORY_RULE.oilPct ? '물가 부담은 줄지만 수요 둔화 신호일 수 있습니다.' : '물가 경로를 바꿀 만큼 움직이지 않았습니다.' });
   }
   if (moves.gold) {
-    const peak = history.filter((row) => row?.date && row.date <= asOf && readNumber(row.gold) !== null).slice(-90).reduce((best, row) => (Number(row.gold) > (best?.value ?? -Infinity) ? { date: row.date, value: Number(row.gold) } : best), null);
+    // One peak reader with 매크로 (six months of sessions): 90 history rows counted weekend rows and named a 9/3 peak.
+    const peak = windowPeak(history, 'gold', MARKET_WINDOWS.half, { through: moves.gold.toDate });
     const fromPeak = peak ? (moves.gold.to / peak.value - 1) * 100 : null;
-    const dollar = span(history, 'dxy', start, asOf);
+    const dollar = leg(history, 'dxy', sessions, asOf, nowMs);
     const p = moves.gold.pct;
     const realDown = rates && rates.real.bp < -5;
     let read = '실질금리·달러와 크게 어긋나지 않았습니다.';
@@ -294,21 +301,21 @@ function confirmations({ moves, rates, credit, macroHistory, history, asOf, star
     if (p <= -G && realDown && dollar && Math.abs(dollar.pct) < 1.5) read = '실질금리가 내렸고 달러도 그대로인데 빠져 금리·달러로는 설명되지 않습니다. 많이 오른 자산부터 파는 포지션 정리일 수 있습니다(추정).';
     else if (p <= -G && rates && rates.real.bp > 5) read = '실질금리 상승과 같은 방향의 하락입니다.';
     else if (p >= G) read = '주식과 반대로 오르면 안전자산 수요, 같이 오르면 달러 약세 쪽입니다.';
-    rows.push({ id: 'gold', label: '금', value: `$${Math.round(moves.gold.to).toLocaleString('en-US')} (${pctText(p)}${Number.isFinite(fromPeak) && fromPeak <= -5 ? `, ${dayLabel(peak.date).split('(')[0]} 고점 대비 ${pctText(fromPeak)}` : ''})`, read });
+    rows.push({ id: 'gold', label: '금', value: `$${Math.round(moves.gold.to).toLocaleString('en-US')}${legUntil(moves.gold.toDate, asOf)} (${pctText(p)}${Number.isFinite(fromPeak) && fromPeak <= -5 ? `, ${windowLabel(MARKET_WINDOWS.half)} ${say('고점({c.date})', { c: closeOn(peak.date) }).text} 대비 ${pctText(fromPeak)}` : ''})`, read });
   }
   if (moves.kospi) {
-    const krw = span(history, 'usdkrw', start, asOf);
+    const krw = leg(history, 'usdkrw', sessions, asOf, nowMs);
     const soxx = moves.soxx?.pct;
-    const parts = [`코스피 ${pctText(moves.kospi.pct)}`, moves.kosdaq ? `코스닥 ${pctText(moves.kosdaq.pct)}` : null, krw ? `원/달러 ${pctText(krw.pct)}` : null].filter(Boolean);
+    const parts = [`코스피${legUntil(moves.kospi.toDate, asOf)} ${pctText(moves.kospi.pct)}`, moves.kosdaq ? `코스닥${legUntil(moves.kosdaq.toDate, asOf)} ${pctText(moves.kosdaq.pct)}` : null, krw ? `원/달러${legUntil(krw.toDate, asOf)} ${pctText(krw.pct)}` : null].filter(Boolean);
     let read = '미국과 다른 길을 갔습니다. 한국 쪽 요인을 따로 봐야 합니다.';
-    if (Number.isFinite(soxx) && Math.abs(moves.kospi.pct - soxx) < STORY_RULE.koreaSemisPct && Math.abs(soxx) >= STORY_RULE.koreaSemisPct) read = `미국 반도체(SOXX ${pctText(soxx)})와 같은 크기라 한국 고유 요인보다 반도체 업황이 옮겨 온 모양입니다.`;
+    if (Number.isFinite(soxx) && Math.abs(moves.kospi.pct - soxx) < STORY_RULE.koreaSemisPct && Math.abs(soxx) >= STORY_RULE.koreaSemisPct) read = `${windowLabel(MARKET_WINDOWS.week)}로는 SOXX(${pctText(soxx)})와 비슷한 폭이라, 이 기간 한국은 미국 반도체와 같이 움직였습니다.`;
     else if (Math.sign(moves.kospi.pct) === Math.sign(moves.spx?.pct || 0)) read = '미국과 같은 방향으로 움직였습니다.';
     if (krw && Math.abs(krw.pct) < 1.5) read += ' 원화는 안정적입니다.';
     else if (krw && krw.pct >= 1.5) read += ' 원화 약세가 함께 와 외국인 이탈 여부를 봐야 합니다.';
     rows.push({ id: 'korea', label: '한국', value: parts.join(' · '), read });
   }
-  const vix = span(history, 'vix', start, asOf); const fg = span(history, 'fg', start, asOf);
-  if (vix) rows.push({ id: 'mood', label: '심리', value: [`VIX ${vix.from.toFixed(1)} → ${vix.to.toFixed(1)}`, fg ? `공포·탐욕 ${Math.round(fg.from)} → ${Math.round(fg.to)}` : null].filter(Boolean).join(' · '),
+  const vix = leg(history, 'vix', sessions, asOf, nowMs); const fg = leg(history, 'fg', sessions, asOf, nowMs);
+  if (vix) rows.push({ id: 'mood', label: '심리', value: [`VIX${legUntil(vix.toDate, asOf)} ${vix.from.toFixed(1)} → ${vix.to.toFixed(1)}`, fg ? `공포·탐욕${legUntil(fg.toDate, asOf)} ${Math.round(fg.from)} → ${Math.round(fg.to)}` : null].filter(Boolean).join(' · '),
     // The band is narrative.vixBand (18/25/32, RULES.volatility); a 30/20 ladder here called 25.6 '경계' on its own edges.
     read: vix.to >= RULES.volatility.calmBelow ? `VIX ${vix.to.toFixed(1)}는 ${vixBand(vix.to).label}입니다.` : vix.to - vix.from >= 3 ? `VIX가 ${(vix.to - vix.from).toFixed(1)} 올랐지만 ${vixBand(vix.to).label}입니다.` : '조용한 편입니다.' });
   return rows;
@@ -328,8 +335,18 @@ const releaseWhy = (event, story, hiking = false) => (event.id === 'us-nfp'
 // one that decides the tied branches — that rule skipped the 11/10 CPI for the 11/17 retail sales, which fell outside the
 // eight days, and the list had no release at all. `storySymbols` (symbol → story label, from the market-day narratives)
 // lets a report the stories are about onto the list whatever its index weight (CoreWeave, outside the S&P 500).
-export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], storySymbols = null, story, nowMs, macroHistory = null, days = 8 }) {
+export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], storySymbols = null, story, nowMs, macroHistory = null, days = 8, briefs = null, afterHours = null, macroReleases = [] }) {
   const out = [];
+  // A watched item whose moment passed stays until the first session trading on it closes (watched-outcome.js), as a
+  // result row — or awaiting its result — with the question it carried (`why`) kept beside the answer.
+  const passed = (atMs, date) => watchedPhase(atMs, date, nowMs) === 'passed';
+  // A report line past its moment: each company's outcome; the line is a result once every company's brief is in.
+  const reportOutcome = (rows, nameOf) => {
+    if (!(earningsFilterMs(rows[0]) <= nowMs)) return {};
+    const read = rows.map((row) => ({ row, ...earningsOutcome({ symbol: row.symbol, date: row.date, hour: row.hour || null }, { briefs, afterHours, calendar }) }));
+    return { phase: read.every((item) => item.phase === 'result') ? 'result' : 'awaiting',
+      outcome: read.length === 1 ? read[0].said : sayJoin(read.map((item) => say('{n} {s}', { n: nameOf(item.row), s: item.said })), '; ') };
+  };
   const hiking = policyCycle(seriesOf(macroHistory, 'fedTargetUpper')).hiking;
   const horizon = nowMs + days * 86400000;
   // An item belongs to the week ahead from the reader's own day — the KST date. A US event dated
@@ -344,17 +361,23 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
   const aiLed = story.concentration.kind === 'narrow-down' || story.concentration.kind === 'narrow-up';
   // An event on the AI chain says where its result lands now: on the index while the leaders carry it, else on the group.
   for (const event of SCHEDULED_EVENTS) {
-    if (!inside(event.date)) continue;
+    const done = Number.isFinite(event.atMs) && event.atMs <= nowMs && passed(event.atMs, event.date);
+    if (!done && !inside(event.date)) continue;
+    if (done) { out.push({ kind: 'event', date: event.date, day: event.at?.date || event.date, when: event.at?.label || dayLabel(event.date), title: event.title, why: event.why, access: event.access, caution: event.caution, ai: event.ai, phase: event.outcome.phase, outcome: event.outcome.said }); continue; }
     const reach = !event.ai ? '' : aiLed ? ' 지금은 대형 기술주가 지수를 끌고 있어 결과가 지수로 바로 옮겨 옵니다.' : ' 영향은 반도체 업종에서 먼저 드러납니다.';
-    out.push({ kind: 'event', date: event.date, when: dayLabel(event.date), title: event.title, why: `${event.why}${reach}`, access: event.access, caution: event.caution, ai: event.ai });
+    out.push({ kind: 'event', date: event.date, day: event.at?.date || event.date, when: event.at?.label || dayLabel(event.date), title: event.title, why: `${event.why}${reach}`, access: event.access, caution: event.caution, ai: event.ai });
   }
   const releases = [...(Array.isArray(events) ? events : []), ...[nextEvent, decidingEvent].filter(Boolean)];
   const seenRelease = new Set();
   for (const event of releases) {
-    if (!event?.date || !event.id || !ahead(Number.isFinite(event.atMs) ? event.atMs : releaseAtMs(event.id, event.date), event.date) || seenRelease.has(`${event.id}|${event.date}`)) continue;
+    const atMs = event?.date && event.id ? (Number.isFinite(event.atMs) ? event.atMs : releaseAtMs(event.id, event.date)) : NaN;
+    const released = Number.isFinite(atMs) && atMs <= nowMs && passed(atMs, event.date) ? releaseOutcome(event, typeof macroReleases === 'function' ? macroReleases(event) : macroReleases) : null;
+    if (!event?.date || !event.id || (!released && !ahead(atMs, event.date)) || seenRelease.has(`${event.id}|${event.date}`)) continue;
     seenRelease.add(`${event.id}|${event.date}`);
+    if (released) { const at = releaseWhen(event); out.push({ kind: 'macro', fed: event.id === 'us-fed-rate', date: event.date, day: at.date, when: at.label, title: event.name, why: releaseWhy(event, story, hiking), phase: released.phase, outcome: released.said }); continue; }
     const decides = decidingEvent && decidingEvent.id === event.id && decidingEvent.date === event.date;
-    out.push({ kind: 'macro', fed: event.id === 'us-fed-rate', date: event.date, when: event.when || dayLabel(event.date), title: event.name,
+    const at = releaseWhen(event);
+    out.push({ kind: 'macro', fed: event.id === 'us-fed-rate', date: event.date, day: at.date, when: at.label, title: event.name,
       why: `${releaseWhy(event, story, hiking)}${decides ? ' 지금 맞서는 시나리오를 가르는 발표입니다.' : ''}` });
   }
   // The next rate decision is where the window's releases lead, so it is listed when it falls just past that horizon.
@@ -363,7 +386,8 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
     .sort((a, b) => a.atMs - b.atMs)[0];
   if (fedNext) {
     const jobs = out.some((item) => item.kind === 'macro' && /고용/.test(item.title));
-    out.push({ kind: 'macro', fed: true, date: fedNext.event.date, when: dayLabel(fedNext.event.date), title: fedNext.event.name,
+    const at = releaseWhen(fedNext.event);
+    out.push({ kind: 'macro', fed: true, date: fedNext.event.date, day: at.date, when: at.label, title: fedNext.event.name,
       why: `${jobs ? '그 전에 나오는 고용 결과가 이 결정의 근거가 됩니다. ' : ''}${releaseWhy(fedNext.event, story, hiking)}` });
   }
   const aiStory = aiLed;
@@ -371,7 +395,7 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
   // sentence followed the market's story, not the company, and any weight qualified. A report is on the list when its
   // index weight is at least REPORT_WEIGHT_MIN or it is on the market-mover list; the AI sentence needs a mover on the line.
   const pending = (Array.isArray(calendar?.earnings) ? calendar.earnings : [])
-    .filter((row) => row?.symbol && row.date && readNumber(row.epsActual) === null && ahead(reportAt(row), row.date));
+    .filter((row) => row?.symbol && row.date && (readNumber(row.epsActual) === null && ahead(reportAt(row), row.date) || reportAt(row) <= nowMs && passed(reportAt(row), row.date)));
   const byWeight = (a, b) => (Number(b.indexWeight) || 0) - (Number(a.indexWeight) || 0);
   let reports = pending.filter((row) => Number(row.indexWeight) >= REPORT_WEIGHT_MIN || (MOVER_BY_SYMBOL[row.symbol] && Number(row.indexWeight) > 0)).sort(byWeight).slice(0, 3);
   if (!reports.length) reports = pending.filter((row) => Number(row.indexWeight) >= REPORT_WEIGHT_FALLBACK).sort(byWeight).slice(0, 2);
@@ -398,7 +422,8 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
     // tickers for all ('애플 · PLTR' mixed the two; no Korean name is guessed for a company outside the mover list).
     const allKo = rows.every((row) => MOVER_BY_SYMBOL[row.symbol]?.nameKo);
     const nameOf = (row) => (allKo ? MOVER_BY_SYMBOL[row.symbol].nameKo : row.symbol);
-    out.push({ kind: 'earnings', date, slot: slotOf(rows[0]), when: `${dayLabel(date)}${SESSION_WORDS[hour] ? ` ${SESSION_WORDS[hour]}` : ''}`,
+    const moment = earningsMoment({ date, session: hour });
+    out.push({ kind: 'earnings', date, day: moment?.day || date, slot: moment?.slot ?? slotOf(rows[0]), when: moment?.text || dayLabel(date),
       names: rows.map(nameOf).join(' · '),
       title: `${rows.map(nameOf).join(' · ')} 실적 (S&P 500 비중 ${rows.length === 1 ? `${Number(rows[0].indexWeight).toFixed(1)}%`
         : rows.map((row) => `${nameOf(row)} ${Number(row.indexWeight).toFixed(1)}%`).join(' · ')})`,
@@ -409,26 +434,44 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
           : rows.reduce((sum, row) => sum + Number(row.indexWeight), 0) >= REPORT_WEIGHT_MIN ? '지수 비중이 커서 결과가 지수 방향에 바로 들어옵니다.' : '주도주 목록에 든 회사라 같은 업종 판단에 바로 쓰입니다.')
         : out.some((item) => item.kind === 'earnings' && item.ai) ? '앞 실적에서 나온 AI 투자 대비 수익 판단이 이어지는지, 다른 회사 가이던스로 한 번 더 확인합니다.'
           : '대형 기술주 쏠림이 이어질지 가르는 실적입니다. 가이던스가 AI 투자 대비 수익에 대한 의문을 키우는지 줄이는지 봅니다.',
-      ai: aiStory && rows.some((row) => MOVER_BY_SYMBOL[row.symbol]) });
+      ai: aiStory && rows.some((row) => MOVER_BY_SYMBOL[row.symbol]), ...reportOutcome(rows, nameOf) });
   }
   for (const row of storyReports) {
-    out.push({ kind: 'earnings', date: row.date, slot: slotOf(row), when: `${dayLabel(row.date)}${SESSION_WORDS[row.hour] ? ` ${SESSION_WORDS[row.hour]}` : ''}`,
+    const moment = earningsMoment({ date: row.date, session: row.hour });
+    out.push({ kind: 'earnings', date: row.date, day: moment?.day || row.date, slot: moment?.slot ?? slotOf(row), when: moment?.text || dayLabel(row.date),
       names: row.symbol, title: `${row.symbol} 실적`, story: storyOf(row),
-      why: `지금 많이 오가는 '${storyOf(row)}' 이야기의 당사자입니다. 그 이야기가 숫자로 맞는지 이 실적에서 확인합니다.` });
+      why: `지금 많이 오가는 '${storyOf(row)}' 이야기의 당사자입니다. 그 이야기가 숫자로 맞는지 이 실적에서 확인합니다.`, ...reportOutcome([row], (item) => item.symbol) });
   }
-  // One day's reports in session order — 장 전 before 장 마감 후 (QCOM after the close was listed first).
-  out.sort((a, b) => a.date.localeCompare(b.date) || (a.slot ?? 1) - (b.slot ?? 1));
+  // One day's reports in session order — 장 전 before 장 마감 후 (QCOM after the close was listed first). Items sort by
+  // the day they print in Korean time (`day`: a timed event's or a known-session report's KST day), like weekFrame groups.
+  out.sort((a, b) => (a.day || a.date).localeCompare(b.day || b.date) || (a.slot ?? 1) - (b.slot ?? 1));
   // A daily item names its last observation — FRED's ICE spreads post a business day behind the closes.
   if (story.credit?.kind !== 'calm' && story.credit) out.push({ kind: 'daily', date: '', when: '매일', title: `${story.credit.ccc ? 'CCC · ' : ''}하이일드 스프레드 (${dayLabel(story.credit.hy.toDate).split('(')[0]} 관측)`, asOf: story.credit.hy.toDate, why: '약한 등급부터 계속 벌어지면 주가 조정이 신용 경계로 바뀝니다.' });
   if (story.moves.wti && story.moves.wti.pct >= STORY_RULE.oilPct) out.push({ kind: 'daily', date: '', when: '매일', title: `유가 (${dayLabel(story.moves.wti.toDate).split('(')[0]} 종가)`, asOf: story.moves.wti.toDate, why: '더 오르면 물가 경로와 금리 인하 기대가 함께 바뀝니다.' });
   return out.slice(0, WEEK_ITEMS_MAX);
 }
 
+/**
+ * Which week the list's dated items fall in, from the reader's KST day (Monday-first weeks): '이번 주', '다음 주', or
+ * '이번 주·다음 주' when they span both. A Tuesday list of this week's hearings was headed "다음 주 판단을 바꿀 일정".
+ */
+export function weekWordOf(week, nowMs) {
+  const monday = (date) => { const t = Date.parse(`${date}T12:00:00Z`); return t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000; };
+  const thisWeek = monday(new Date(nowMs + 9 * 3600000).toISOString().slice(0, 10));
+  const offsets = new Set((Array.isArray(week) ? week : []).filter((item) => item.kind !== 'daily' && (item.day || item.date))
+    .map((item) => Math.round((monday(item.day || item.date) - thisWeek) / (7 * 86400000))));
+  if (!offsets.size) return '이번 주';
+  if ([...offsets].every((offset) => offset <= 0)) return '이번 주';
+  if ([...offsets].every((offset) => offset >= 1)) return '다음 주';
+  return '이번 주·다음 주';
+}
+
 // The week as one sequence: the order the results arrive in, what each kind of result is judged by, and how to move
 // through it. Built from the kinds on the list, so a week without a hearing or a rate decision does not mention one.
 const RUN_UP_PCT = 3; // a five-session Nasdaq-100 move this large is said to be partly in the price already
 export function weekFrame(week, story) {
-  const dated = (Array.isArray(week) ? week : []).filter((item) => item.kind !== 'daily' && item.date);
+  // The sequence ahead: a passed item (a result row) is not a step still to come.
+  const dated = (Array.isArray(week) ? week : []).filter((item) => item.kind !== 'daily' && item.date && !item.phase);
   if (dated.length < 2) return null;
   const some = (test) => dated.some(test);
   const criteria = [];
@@ -442,7 +485,8 @@ export function weekFrame(week, story) {
       : ` 나스닥 100이 5거래일 동안 ${RUN_UP_PCT}% 넘게 내린 뒤라 나쁜 결과는 일부 값에 들어 있습니다.`;
   // One step per US date, in the list's order: "12/1 하원 비공개 조사 · 마벨 실적 → 12/3 상원 공개 청문회".
   const days = new Map();
-  for (const item of dated) days.set(item.date, [...(days.get(item.date) || []), item.kind === 'earnings' && item.names ? `${item.names} 실적` : item.title.split(' (')[0]]);
+  // Grouped by the day the list prints (a timed event's KST day), so the chain and the list name the same date.
+  for (const item of dated) { const day = item.day || item.date; days.set(day, [...(days.get(day) || []), item.kind === 'earnings' && item.names ? `${item.names} 실적` : item.title.split(' (')[0]]); }
   return { chain: [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, names]) => `${shortDate(date)} ${names.join(' · ')}`), criteria,
     conduct: `결과가 며칠 간격으로 이어집니다. 결과 전에 비중을 크게 바꾸기보다 각 결과가 종가로 확인된 뒤 나눠서 움직이는 쪽이 맞습니다.${priced}` };
 }
@@ -458,13 +502,13 @@ export function weekFrame(week, story) {
  * @param {object[]} [input.events] v59.74: every collected release (crossroads.events)
  * @param {Map} [input.storySymbols] v59.74: symbol → market-day story label
  */
-export function buildMarketStory({ history = [], macroHistory = null, briefs = null, calendar = null, nextEvent = null, decidingEvent = null, events = [], storySymbols = null, nowMs = Date.now(), sessions = STORY_SESSIONS } = {}) {
+export function buildMarketStory({ history = [], macroHistory = null, briefs = null, calendar = null, nextEvent = null, decidingEvent = null, events = [], storySymbols = null, nowMs = Date.now(), sessions = STORY_SESSIONS, afterHours = null, macroReleases = [] } = {}) {
   const rows = usSessions(history);
   if (rows.length <= sessions) return { available: false };
   const asOf = rows.at(-1).date; const start = sessionPointBack(rows, sessions)?.date;
   if (!start) return { available: false };
   const moves = {};
-  for (const [id] of MOVE_ROWS) { const s = span(history, id, start, asOf); if (s) moves[id] = s; }
+  for (const [id] of MOVE_ROWS) { const s = leg(history, id, sessions, asOf, nowMs); if (s) moves[id] = s; }
   if (!moves.spx || !moves.ndx) return { available: false };
   const concentration = concentrationOf(moves);
   const rates = ratesOf(macroHistory, history, start, asOf, sessions);
@@ -477,12 +521,13 @@ export function buildMarketStory({ history = [], macroHistory = null, briefs = n
   story.bars = MOVE_ROWS.filter(([id]) => moves[id]).map(([id, label, group]) => ({ id, label, group, pct: moves[id].pct, asOf: moves[id].toDate }));
   story.bigDay = biggestDay(history, { from: start, to: asOf });
   story.lead = lead({ drivers, rates, asOf, bigDay: story.bigDay });
-  story.checks = confirmations({ moves, rates, credit, macroHistory, history, asOf, start });
+  story.checks = confirmations({ moves, rates, credit, history, asOf, sessions, nowMs });
   // The table: every index-moving core name, then the four largest other moves of 8% or more.
   story.earnings = [...reported.filter((row) => row.core).slice(0, 8),
     ...reported.filter((row) => !row.core && Math.abs(row.pct) >= 8).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 4)];
-  story.week = weekAhead({ calendar, nextEvent, decidingEvent, events, storySymbols, story, nowMs, macroHistory });
+  story.week = weekAhead({ calendar, nextEvent, decidingEvent, events, storySymbols, story, nowMs, macroHistory, briefs, afterHours, macroReleases });
   story.frame = weekFrame(story.week, story);
+  story.weekWord = weekWordOf(story.week, nowMs);
   // Where the indexes sit on their charts (index-levels.js) — distance from the high, the 50/200-day lines, the
   // support below and a double top at or through its neck. Not a cross-asset check, so it is its own block.
   const levels = indexLevels(history);
@@ -602,6 +647,17 @@ function standingSaid(row, { prefer = 'fall', skipDeep = false } = {}) {
 }
 
 // "반도체 지수(SOX)는 11/20 하루 -10.7%, 고점(6/22) 대비 -42.5%로 약세장입니다." The 2- and 5-session moves are in the table.
+/**
+ * 시장 상태 › 한국's second line under the run head: where the KOSPI's close stands against its high, one sentence with
+ * one figure (the run, the day and the record comparisons are the head's and the raw fold's). NOTHING above the high.
+ */
+export function koreaPlaceSaid(opening) {
+  const row = opening?.rows?.kospi;
+  if (!row || !(row.fall?.value < 0) || !row.claims?.fall) return NOTHING;
+  const slots = { lab: row.label, topic: row.topic, fall: fallSaid(row, row.asOf), st: row.claims.fall };
+  return row.stage ? say('{lab}{topic} 아직 {fall}로 {st.word}입니다.', slots) : say('{lab}{topic} 아직 {fall}입니다.', slots);
+}
+
 function indexSentence(row, { date = true } = {}) {
   const day = Number.isFinite(row.moves[1]) ? say(date ? '{d} 하루 {m}, ' : '하루 {m}, ', { d: shortDate(row.asOf), m: row.claims[1] }) : NOTHING;
   const slots = { lab: row.label, topic: row.topic, day, fall: fallSaid(row, row.asOf), st: row.claims.fall };
@@ -639,7 +695,7 @@ export function diagnoseFall({ ndx, rsp, credit = null, growth = null, breadth50
 function hyClaim(j, { speed = false } = {}) {
   const C = RULES.credit;
   return claim({ subject: 'hy', measure: 'level', asOf: j.date, compare: { threshold: C.stressAtBp, relation: j.hyBp >= C.stressAtBp ? 'atLeast' : 'below' },
-    figures: [{ value: j.hyBp, unit: 'spread', basis: 'level', label: '신용 스프레드' }, ...(speed && Number.isFinite(j.hy5) ? [{ value: j.hy5, unit: 'bp', basis: 'change5d', label: '5거래일' }] : [])] });
+    figures: [{ value: j.hyBp, unit: 'spread', basis: 'level', label: '신용 스프레드' }, ...(speed && Number.isFinite(j.hy5) ? [{ value: j.hy5, unit: 'bp', basis: 'change5d', label: hyWindowName(j, 5) }] : [])] });
 }
 
 // ---- the lede ------------------------------------------------------------------------------------------------------------
@@ -699,7 +755,7 @@ const hasLines = (...rows) => rows.every((row) => row?.episode?.ma50 != null && 
  * 아래라 추세 전환은 아직 확인 전입니다." — the deepest staged leader's bounce off its own low (하루 when that low is the
  * session before) and its fall, then the two centre indexes against their 200-day lines. 추세 회복: one sentence.
  */
-function reboundLedeSaid(leaders, { spx, ndx }, rebound) {
+function reboundLedeSaid(leaders, { spx, ndx }, rebound, ladder = null) {
   // The deepest staged leader that rebounded as far as the rule's own line, else the Nasdaq-100 (the index the rule reads).
   const staged = leaders.filter((row) => row.stage && row.episode?.bounce >= RULES.story.reboundPct);
   const carrier = staged.length ? staged.reduce((a, b) => (b.fall.value < a.fall.value ? b : a)) : ndx;
@@ -716,6 +772,12 @@ function reboundLedeSaid(leaders, { spx, ndx }, rebound) {
   const first = say(e.low.date === carrier.prevDate ? '{lab}{topic} 하루 {up} 반등했지만 고점 대비로는 아직 {depth} 아래{st}입니다.'
     : '{lab}{topic} 저점({d})에서 {up} 올라왔지만 고점 대비로는 아직 {depth} 아래{st}입니다.', slots);
   if (!hasLines(spx, ndx)) return first;
+  // A session on which the Nasdaq-100 or the S&P 500 crossed one of its lines says their whole ladder (rebound-track.js):
+  // "나스닥 100: 20일선 회복(12/1), 50일선·200일선 아래; S&P 500: 20일선·50일선·200일선 위."
+  if (['ndx', 'spx'].some((id) => ladder?.crossedOn?.includes(id))) {
+    const ladderRows = ['ndx', 'spx'].map((id) => ladder.rows.find((row) => row.id === id)).filter(Boolean);
+    return sayJoin([first, say('{list}. 추세 전환은 아직 확인 전입니다.', { list: sayJoin(ladderRows.map((row) => say('{lab}: {l}', { lab: row.label, l: row.linesSaid })), '; ') })], ' ');
+  }
   const under = [spx, ndx].filter((row) => row.episode.close <= row.episode.ma200);
   const second = under.length === 2 ? say('S&P 500과 나스닥 100이 모두 200일선 아래라 추세 전환은 아직 확인 전입니다.')
     : under.length === 1 ? say('{a}{ta} 200일선 위지만 {b}{tb} 아래라 추세 전환은 아직 확인 전입니다.', { a: (under[0] === spx ? ndx : spx).label, ta: (under[0] === spx ? ndx : spx).topic, b: under[0].label, tb: under[0].topic })
@@ -889,7 +951,7 @@ export function buildMarketOpening(input = {}) {
   return held.available ? { ...held, pendingSession: usSessions(input.history).at(-1).date } : read;
 }
 
-function openingAt({ history = [], macroHistory = null, longrun = null, through = null, day = null, afterHours = null, briefs = null, regularMoves = null, regime = null, events = [], earnings = null, flows = null } = {}) {
+function openingAt({ history = [], macroHistory = null, longrun = null, through = null, day = null, afterHours = null, briefs = null, regularMoves = null, regime = null, events = [], earnings = null, flows = null, path = null, themes = [] } = {}) {
   const asOf = through || usSessions(history).at(-1)?.date || null;
   if (!asOf) return { available: false };
   const rows = {};
@@ -906,7 +968,11 @@ function openingAt({ history = [], macroHistory = null, longrun = null, through 
   const leaders = [rows.sox, rows.ndx].filter(Boolean);
   // Inside a fall the rebound read (rebound.js) leads on a rebound; a failed one keeps the fall's lede.
   const rebound = reboundOf(rows);
-  const reboundLede = rebound && rebound.state !== 'failed' ? reboundLedeSaid(leaders, rows, rebound) : NOTHING;
+  // Each tracked index on its 20-, 50- and 200-day lines since the low, with its up-streak (rebound-track.js): the tracker's
+  // row set, the AI facts, and the lede's second sentence on a session that crossed a line.
+  const trackSpecs = OPENING_INDEXES.filter((spec) => REBOUND_TRACK_INDEXES.includes(spec.id));
+  const ladder = rebound ? reboundLadderOf({ history, rows, low: rebound.low, asOf, indexes: trackSpecs }) : null;
+  const reboundLede = rebound && rebound.state !== 'failed' ? reboundLedeSaid(leaders, rows, rebound, ladder) : NOTHING;
   const lede = reboundLede.text ? reboundLede : ledeSaid(leaders, rows.spx, diagnosis);
   const ledeSince = leaders.find((row) => row.deep?.inRange && lede.text.includes(' 이후 가장 깊은 하락으로'));
   // The small record line: at most one standing per group, never the since the lede already carries.
@@ -914,25 +980,37 @@ function openingAt({ history = [], macroHistory = null, longrun = null, through 
   // On a rebound the record line ends with how often rises this large came inside a fall (long-run tables only).
   const frequency = rebound && rebound.state !== 'failed' ? riseFrequencySaid(longrun, rows.ndx) : NOTHING;
   const records = sayJoin([leaderRecord, standingSaid(rows.spx, { prefer: 'week' }), frequency], ' ');
-  if (rebound) Object.assign(rebound, { checks: reboundChecks(rebound, rows), stance: reboundStanceSaid(rebound), quality: reboundQualityOf(rebound, { history, macroHistory, through: asOf }) });
+  if (rebound) Object.assign(rebound, { checks: reboundChecks(rebound, rows), stance: reboundStanceSaid(rebound), quality: reboundQualityOf(rebound, { history, macroHistory, through: asOf, day }) });
   // The latest session first (session-read.js), then where the fall stands.
-  const session = sessionReadOf({ rows, asOf, rebound, day, afterHours, briefs, regularMoves });
+  // The head moves to a session once the S&P 500 and the Nasdaq 100 hold it (page-close.js headClose); a SOX close still
+  // carried from the session before is named as not yet in, never read as this session's (2026-12-04 09:16 KST).
+  const semisPending = !rows.sox && buildCloseSeries(history, 'sox', { through: asOf }).length > 0;
+  const session = sessionReadOf({ rows, asOf, rebound, day, afterHours, briefs, regularMoves, advanceRatio: sessionAdvanceRatio(history, asOf), semisPending });
   // Whether the markets beside the index confirm the session, after it and before the fall's standing. On a rebound its
   // tally heads the rows (each row carries its own check's mark), so the confirmation is said in one place.
   const quality = rebound?.quality || null;
   const cross = crossMarketRows({ history, macroHistory, regime, events, asOf, quality });
   const ftd = rebound ? followThroughSaid(rebound, history, asOf) : NOTHING;
   // The rebound followed session by session since its low (시장 상태 prints it; 기술적 분석 and 오늘 link there with its head).
-  const track = reboundTrackOf({ history, rows, rebound, asOf, ftd, indexes: OPENING_INDEXES.filter((spec) => REBOUND_TRACK_INDEXES.includes(spec.id)) });
+  const track = reboundTrackOf({ history, rows, rebound, asOf, ftd, indexes: trackSpecs, ladder });
   // Under the diagnosis: whether the earnings the price rests on moved (the interpretation's index-earnings stage).
   // The headlines the ledger linked to this session's moves, under the session line; the divergences go to the AI facts.
   const catalysts = sessionCatalysts(day, asOf);
   const divergences = sessionDivergences(day, asOf);
   const earningsRead = earningsReadOf({ earnings, spx: rows.spx, diagnosis, fallSaid: (row) => fallSaid(row, asOf) });
+  // Which theme groups led the equal-weight reference and which trailed, over fixed windows (rotation-read.js), from the
+  // ledger's per-stock returns; the since-the-low window only on a live rebound.
+  const rotation = day?.sessions?.us === asOf ? rotationReadOf({ themes, recent: day?.recent || null, asOf, low: rebound && rebound.state !== 'failed' ? rebound.low?.date : null }) : null;
+  // The software-displacement story is a cause candidate only where a collected headline of the ledger states it.
+  if (rotation) rotation.narrative = narrativeOf((Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'headline').flatMap((fact) => [fact.title, fact.titleKo]));
   const lines = [
     { id: 'session', label: '', said: session?.said || NOTHING },
+    // The session's 5-minute path (session-path.js, read where the page fetched the bars), only for this session.
+    { id: 'path', label: path?.asOf === asOf ? path.label : '', said: path?.asOf === asOf && path.said?.text ? path.said : NOTHING },
     { id: 'catalysts', label: DAY_READ_WORDS.catalysts.label, said: catalysts.said },
     { id: 'gathered', label: session?.gathered?.label || '', said: session?.gathered?.said || NOTHING },
+    { id: 'rotation', label: rotation?.word ? ROTATION_LABEL : '', said: rotationLineSaid(rotation) },
+    { id: 'rotation-rebound', label: '', said: rotationReboundSaid(rotation, rebound) },
     { id: 'spread', label: session?.spread?.label || '', said: session?.spread?.said || NOTHING },
     { id: 'split', label: session?.split?.label || '', said: session?.split?.said || NOTHING },
     { id: 'after-hours', label: session?.afterHours?.label || '', said: session?.afterHours?.said || NOTHING },
@@ -956,47 +1034,66 @@ function openingAt({ history = [], macroHistory = null, longrun = null, through 
     const cells = OPENING_MOVES.filter((n) => row.claims[n]).map((n) => say(n === 1 ? '하루 {m}' : '{n}거래일 {m}', { n: String(n), m: row.claims[n] }));
     return { id: spec.id, part: spec.part, said: say('{lab}, {d}: {cells}, {fall}', { lab: spec.full || row.label, d: shortDate(row.asOf), cells: sayJoin(cells, ', '), fall: fallSaid(row, row.asOf) }) };
   });
-  return { available: true, asOf, rows, lines, bars: barsOf(rows), diagnosis, rebound, session, catalysts: catalysts.items, divergences, cross, track, earnings: earningsRead, korea, table, standings, longrun: !!longrun };
+  return { available: true, asOf, rows, lines, bars: barsOf(rows), diagnosis, rebound, session, catalysts: catalysts.items, divergences, cross, track, earnings: earningsRead, korea, table, standings, rotation, longrun: !!longrun };
 }
 
-/** The opening as typed fact lines for an AI reading or the chat (the text the screens print, and the rule word). */
-export function openingFactLines(opening) {
+/**
+ * The opening as typed facts for an AI reading or the chat (the text the screens print, and the rule word). `kind` is the
+ * part of the market's story a fact belongs to, said here where the line is written so no reader regroups it by wording:
+ * what (what happened, each market its own close), cause (the chain the screens state), confirm (the other markets),
+ * rebound (the rebound read), korea, open (not yet confirmed). The chat's 흐름 block groups by it (market-flow.js).
+ */
+export const OPENING_FACT_KINDS = Object.freeze(['what', 'rotation', 'cause', 'confirm', 'rebound', 'korea', 'open']);
+export function openingFacts(opening) {
   if (!opening?.available) return [];
   const d = opening.diagnosis;
   const said = (id) => opening.lines.find((line) => line.id === id)?.said.text || '';
   const reboundRule = say('나스닥 100 종가, 저점 대비 {p} 규칙', { p: claim({ subject: 'story-rule', measure: 'reboundPct', asOf: opening.asOf,
     figures: [{ value: RULES.story.reboundPct, unit: 'pct', digits: 0, basis: 'reboundPct', label: '반등 기준' }] }) });
+  const fact = (kind, text) => (text ? { kind, text } : null);
   return [
-    said('session') ? `최근 세션: ${said('session')}` : '',
-    said('catalysts') ? `${DAY_READ_WORDS.catalysts.fact}: ${said('catalysts')}` : '',
-    ...(opening.divergences || []).map((row) => `${DAY_READ_WORDS.divergence.fact}: ${row.said.text}`),
-    opening.track ? `반등 추적: ${opening.track.said.text}` : '',
-    said('gathered') ? `최근 세션에 ${opening.session.gathered.label}: ${said('gathered')}` : '',
-    said('spread') ? `반등 저점 뒤 갈린 곳: ${said('spread')}` : '',
-    said('split') ? `최근 세션 S&P 500 업종별 기여: ${said('split')}` : '',
-    said('after-hours') ? `최근 세션 ${opening.session.afterHours.label}(시간외 잠정값): ${said('after-hours')}` : '',
+    fact('what', said('session') ? `최근 세션: ${said('session')}` : ''),
+    fact('what', said('path') ? `최근 세션 장중 흐름(ETF 5분봉): ${said('path')}` : ''),
+    fact('cause', said('catalysts') ? `${DAY_READ_WORDS.catalysts.fact}: ${said('catalysts')}` : ''),
+    ...(opening.divergences || []).map((row) => fact('confirm', `${DAY_READ_WORDS.divergence.fact}: ${row.said.text}`)),
+    fact('rebound', opening.track ? `반등 추적: ${opening.track.said.text}` : ''),
+    fact('what', said('gathered') ? `최근 세션에 ${opening.session.gathered.label}: ${said('gathered')}` : ''),
+    fact('rebound', said('spread') ? `반등 저점 뒤 갈린 곳: ${said('spread')}` : ''),
+    // Which theme groups led and trailed the equal-weight reference by window, with membership and the cause boundary.
+    ...rotationFacts(opening.rotation, { narrative: opening.rotation?.narrative || null }).map((text) => fact('rotation', text)),
+    fact('rotation', said('rotation-rebound') ? `반등과 자금 쏠림: ${said('rotation-rebound')}` : ''),
+    fact('what', said('split') ? `최근 세션 S&P 500 업종별 기여: ${said('split')}` : ''),
+    fact('what', said('after-hours') ? `최근 세션 ${opening.session.afterHours.label}(시간외 잠정값): ${said('after-hours')}` : ''),
     // The cross-market rows: the state word is rule-decided (the 시장 상태 axis, the dollar leg), the clause a fixed word.
     ...(opening.cross || []).flatMap((row) => [
-      `다른 시장 ${row.label}(상태어는 규칙으로 정함, 바꾸지 말 것): ${row.word} — ${row.said.text}${row.since ? ` · 반등 저점 뒤 ${row.since.mark}` : ''} — 지금 뜻: ${row.meaning}`,
-      row.path ? `다른 시장 금리 경로(2년물로 어림한 값이라 기간·위험 프리미엄이 섞임, 인상·인하 횟수 아님): ${row.path.word} — ${row.path.said.text} — 지금 뜻: ${row.path.meaning}` : '',
-      row.next ? `다른 시장 금리 다음 확인(수집된 발표 일정): ${row.next.said.text}` : ''
+      fact('confirm', `다른 시장 ${row.label}(상태어는 규칙으로 정함, 바꾸지 말 것): ${row.word} — ${row.said.text}${row.since ? ` · 반등 저점 뒤 ${row.since.mark}` : ''} — 지금 뜻: ${row.meaning}`),
+      fact('confirm', row.path ? `다른 시장 금리 경로(2년물로 어림한 값이라 기간·위험 프리미엄이 섞임, 인상·인하 횟수 아님): ${row.path.word} — ${row.path.said.text} — 지금 뜻: ${row.path.meaning}` : ''),
+      fact('confirm', row.next ? `다른 시장 금리 다음 확인(수집된 발표 일정): ${row.next.said.text}` : '')
     ]),
-    said('lede') ? `요약: ${said('lede')}` : '',
-    said('diagnosis') ? `진단: ${d.word} — ${said('diagnosis')}` : '',
-    d && d.state !== 'none' ? `진단 상태어(규칙으로 정함, 바꾸지 말 것): ${d.word}` : '',
+    fact('cause', said('lede') ? `요약: ${said('lede')}` : ''),
+    fact('cause', said('diagnosis') ? `진단: ${d.word} — ${said('diagnosis')}` : ''),
+    fact('cause', d && d.state !== 'none' ? `진단 상태어(규칙으로 정함, 바꾸지 말 것): ${d.word}` : ''),
     // Revision counts trail the price, so the packet says what they are before the model reads them as a forecast.
-    opening.earnings ? `이익 대 주가(S&P 500 구성 종목의 4주 추정치 수정 건수, 주가보다 늦게 움직임; 상태어는 규칙으로 정함): ${opening.earnings.word} — ${opening.earnings.said.text}` : '',
+    fact('cause', opening.earnings ? `이익 대 주가(S&P 500 구성 종목의 4주 추정치 수정 건수, 주가보다 늦게 움직임; 상태어는 규칙으로 정함): ${opening.earnings.word} — ${opening.earnings.said.text}` : ''),
     // The rebound state, its line and its conditions (not the follow-through day: it is counted on the Composite):
     // each line names the index and rule, so the model cannot merge it with the Composite's 반등 확인 신호(FTD).
-    said('watch') ? `반등(${reboundRule.text}): ${opening.rebound.word} — ${said('watch')}` : '',
-    opening.rebound ? `반등 상태어(나스닥 100 규칙으로 정함, 바꾸지 말 것): ${opening.rebound.word}` : '',
-    ...(opening.rebound?.checks?.said || []).map((piece) => `반등 가격 조건(나스닥 100·S&P 500): ${piece.text}`),
-    opening.rebound ? `반등 대응(조건부, 지시 아님): ${opening.rebound.stance.text}` : '',
+    fact('rebound', said('watch') ? `반등(${reboundRule.text}): ${opening.rebound.word} — ${said('watch')}` : ''),
+    fact('rebound', opening.rebound ? `반등 상태어(나스닥 100 규칙으로 정함, 바꾸지 말 것): ${opening.rebound.word}` : ''),
+    // The lines (simple 20/50/200-session means of closes; the date is the session after the low that last crossed it) and
+    // the up-streaks, the tracker's row set.
+    fact('rebound', opening.track?.ladder ? `반등 추적 이동평균선·연속 상승(20·50·200일 단순 평균, 종가 기준, 괄호 날짜는 저점 뒤 마지막으로 선을 넘은 세션): ${opening.track.ladder.said.text}. ${opening.track.ladder.read.text}` : ''),
+    ...(opening.rebound?.checks?.said || []).map((piece) => fact('open', `반등 가격 조건(나스닥 100·S&P 500): ${piece.text}`)),
+    fact('rebound', opening.rebound ? `반등 대응(조건부, 지시 아님): ${opening.rebound.stance.text}` : ''),
     // The same cross-market checks the face prints under the rebound (rebound-quality.js); the word is rule-decided.
-    opening.rebound?.quality ? `반등의 다른 시장 확인(저점과 최근 종가를 같은 거래일끼리 비교, 원인 단정 아님): ${opening.rebound.quality.word} — ${opening.rebound.quality.said.text}` : '',
-    ...(opening.rebound?.quality?.items || []).map((piece) => `반등의 다른 시장 항목: ${piece.text}`),
-    opening.korea?.text ? `한국: ${opening.korea.text}` : '',
-    ...opening.standings.map((piece) => `기록 비교: ${piece.text}`),
-    ...opening.table.map((row) => `지수 낙폭: ${row.said.text}`)
+    fact('confirm', opening.rebound?.quality ? `반등의 다른 시장 확인(저점과 최근 종가를 같은 거래일끼리 비교, 원인 단정 아님): ${opening.rebound.quality.word} — ${opening.rebound.quality.said.text}` : ''),
+    ...(opening.rebound?.quality?.items || []).map((piece) => fact('confirm', `반등의 다른 시장 항목: ${piece.text}`)),
+    fact('what', opening.korea?.text ? `한국: ${opening.korea.text}` : ''),
+    ...opening.standings.map((piece) => fact('what', `기록 비교: ${piece.text}`)),
+    ...opening.table.map((row) => fact('what', `지수 낙폭: ${row.said.text}`))
   ].filter(Boolean);
+}
+
+/** The opening's fact lines as text (openingFacts without the kinds), for the AI reading and the investigation. */
+export function openingFactLines(opening) {
+  return openingFacts(opening).map((item) => item.text);
 }

@@ -1,0 +1,27 @@
+{
+  "p": {
+    "title": "용어 표시가 숫자와 단위를 갈라 놓음",
+    "symptom": "12/3 재연에서 포트폴리오 오늘 변화의 \"1.2%p\"가 \"%p\"만 밑줄로 표시되어 숫자와 떨어졌고, 폰의 넓은 탭 영역이 숫자를 덮었다. 머리 문장 안의 용어도 표시되었다.",
+    "root_cause": "markTerms가 용어 문자열만 잘라 표시했고, 머리 문장 클래스는 건너뛰기 목록에 없었다.",
+    "fix": "단위 용어가 숫자에 붙어 있으면 숫자까지 함께 표시하고, 머리 문장(.home-headline, .opening-line, .br-hero, .source-headline)은 표시하지 않는다.",
+    "violated_rule": "숫자와 단위는 한 덩어리로 읽힌다",
+    "prevention": "게이트 없음: term-marks.js의 숫자+단위 표시와 머리 문장 건너뛰기를 단정하는 케이스가 아직 없다(추가 필요).",
+    "verification": "NONE — no gate asserts it yet",
+    "files": [
+      "src/ui/components/term-marks.js"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-20",
+      "text": "{P} 용어 표시가 숫자와 단위를 갈라 놓음 — 재발 검사",
+      "verify_by": "MISSING — no gate asserts number+unit marking or the headline skip; add a case (e.g. scripts/unit-cases/) before recording"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "용어 표시가 숫자와 단위를 함께({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

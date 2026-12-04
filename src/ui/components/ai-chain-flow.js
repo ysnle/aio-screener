@@ -5,6 +5,7 @@
 // like the release summaries; the rows and themes are the screener's and the 테마 screen's, already loaded.
 import { el } from './dom.js';
 import { signedText } from '../../domain/shared/number.js';
+import { claim, say } from '../../domain/shared/claim.js';
 import { signedBar } from './signed-bar.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { aiChainFlow } from '../../domain/briefing/ai-chain-flow.js';
@@ -12,7 +13,12 @@ import { keepOpenFolds, kindFold } from './indicator-face.js';
 import { buildTwRevenueView, signedPct } from '../../domain/briefing/tw-monthly-revenue.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
-import { BIGTECH_CASHFLOW, TW_MONTHLY_REVENUE } from '../../data/artifact-registry.js';
+import { BIGTECH_CASHFLOW, MARKET_DAY, TW_MONTHLY_REVENUE } from '../../data/artifact-registry.js';
+import { leaderEventRows } from '../../domain/market/day/company-events.js';
+import { leaderEventRowNode } from './leader-events.js';
+
+// The ledger's company-event groups this view reads (company-events.js companyEventGroup).
+const AI_EVENT_GROUPS = new Set(['AI 대표 기업', '반도체', 'AI 인프라']);
 import { bigtechGroupFor } from '../../data/bigtech-cashflow.js';
 import { aiDemandRead, aiOrderRows, drawdownKind, DRAWDOWN_WORDS, ORDER_SIDE_WORDS } from '../../domain/briefing/ai-demand-read.js';
 import { AI_LAYER_RULES, AI_LAYER_WORDS, aiLayerRead } from '../../domain/themes/ai-layer-read.js';
@@ -22,6 +28,7 @@ import { FUNDING_CHAIN_WORDS as W } from '../../domain/content/funding-chain-wor
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { aiMapRouteParams } from '../../domain/knowledge/ai-map.js';
 import { chainRowNode, fundingChainBlock, fundingChainFor } from './ai-funding-chain.js';
+import { onRouteInputs } from '../route-inputs.js';
 import { AI_PROFIT_SHARE, aiProfitShareMethod, aiProfitShareSaid } from '../../domain/themes/ai-profit-share.js';
 import { shortDate as monthDay } from '../../domain/content/date-labels.js';
 
@@ -106,10 +113,11 @@ function layerTable(doc, read) {
   scroll.setAttribute('role', 'region');
   scroll.setAttribute('aria-label', '층별 추정치·실적·PER 표, 가로 스크롤');
   scroll.tabIndex = 0;
-  scroll.append(table);
   const quarter = read.layers.map((layer) => layer.beats.quarter).filter(Boolean).sort().at(-1);
   const legend = el(doc, 'p', `컨센서스 ${monthDay(read.asOf)}${quarter ? ` · 최근 분기 ${Number(quarter.slice(5, 7))}월 끝까지` : ''} · PER 빈 점 지난 4분기, 찬 점 다음 4분기, 로그 축`, 'ai-chain__scale');
-  return [legend, scroll];
+  // The legend sits with its table (one block).
+  scroll.append(legend, table);
+  return [scroll];
 }
 
 function memberFold(doc, flow, tw) {
@@ -181,17 +189,34 @@ export function paintThemesAiChain(doc, root) {
   head.classList.add('daily-card-head');
   const verdict = kind ? el(doc, 'p', null, 'briefing-read-headline ai-chain__verdict') : null;
   if (verdict) {
+    // One sentence, two figures (the layers down over the month): the kind as its tag, then the order side and the
+    // judged funding links in words (was a " · " bundle of five labels).
     verdict.append(tag(doc, kind.word, kind.kind));
     const link = (id) => chain.links.find((item) => item.id === id);
-    const parts = [ORDER_SIDE_WORDS[kind.side], `한 달 하락 층 ${flow.down1m}/${flow.groups.length}`,
-      ...kind.judged.map((id) => `${W.links[id]} ${link(id).stateWord}`)];
-    verdict.append(doc.createTextNode(` ${parts.join(' · ')}`));
+    const count = (value, label) => claim({ subject: 'group:ai-chain-layers', measure: 'layerCount', asOf: session, figures: [{ value, unit: 'level', digits: 0, basis: 'layerCount', label }] });
+    const links = kind.judged.map((id) => `${W.links[id]} 고리는 ${link(id).stateWord}`).join(', ');
+    const said = say(`{o}, 층 {n}개 중 {d}개가 한 달 새 내렸습니다${links ? `. ${links}` : ''}.`, { o: ORDER_SIDE_WORDS[kind.side], n: count(flow.groups.length, '층'), d: count(flow.down1m, '하락 층') });
+    verdict.append(doc.createTextNode(` — ${said.text}`));
   }
   const price = column(doc, '가격', [
     el(doc, 'p', '층별 막대 1개월 · 숫자 1일', 'ai-chain__scale'), layerBars(doc, flow, session)]);
   const orderRows = aiOrderRows({ tw, pace });
   const orders = column(doc, '주문', orderRows.length ? [(() => { const ul = el(doc, 'ul', null, 'funding-chain__rows'); ul.append(...orderRows.map((row) => chainRowNode(doc, row))); return ul; })(),
     el(doc, 'p', `빅테크 설비투자 최근 4분기 합계는 ${W.title} 1번 고리`, 'ai-chain__scale')] : [el(doc, 'p', W.none, 'funding-chain__none')]);
+  // The AI set's own events of the basis session (launches, chips, deals; unlisted labs by plain name)
+  // sit under the order figures — what the companies did beside what they ordered.
+  const day = root?.[MARKET_DAY.key] || null;
+  // The ledger lands through the one input signal (shared-artifacts.js announceInput); the card repaints on it.
+  if (!day) refreshSharedArtifact(root, MARKET_DAY).catch(() => {});
+  onRouteInputs(root, 'themes', [MARKET_DAY.key], repaint, 'themes-ai-chain-events');
+  const events = day ? leaderEventRows(day, { limit: 500, perCompany: true }).filter((row) => AI_EVENT_GROUPS.has(row.group)).slice(0, 4) : [];
+  if (events.length) {
+    const list = el(doc, 'ul', null, 'leader-events__list');
+    events.forEach((row) => list.append(leaderEventRowNode(doc, row, 'leader-events')));
+    const box = el(doc, 'div', null, 'leader-events ai-chain__events');
+    box.append(el(doc, 'p', 'AI 대표 기업 소식', 'leader-events__title'), list);
+    orders.append(box);
+  }
   const funding = column(doc, '자금', [fundingChainBlock(doc, chain, { id: 'themes-ai-chain-funding' }) || el(doc, 'p', W.none, 'funding-chain__none')]);
   const grid = el(doc, 'div', null, 'fig-group ai-chain__grid');
   grid.append(price, orders, funding);

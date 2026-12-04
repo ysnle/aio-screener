@@ -9,10 +9,12 @@ import { hasFinalConsonant, withTopicParticle } from '../content/korean-particle
 import { FUNDAMENTAL_BASIS, trailingRowFundamentals } from './trailing-year.js';
 import { fiscalMetrics as fiscalMetricsOf } from './peer-read.js';
 import { countOpenSessionsBetween, dateInTimezone } from '../market/session/market-calendar.js';
-import { consensusView, CONSENSUS_PRICE_MAX_AGE_DAYS } from './consensus-read.js';
+import { consensusView, corroboratedReportDay, CONSENSUS_PRICE_MAX_AGE_DAYS } from './consensus-read.js';
+import { awaitingEarningsFor, awaitingText, nextEarningsFor, SESSION_WORDS, whenText } from './earnings-schedule.js';
 import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { formatUsdShort } from './fiscal-read.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
+import { priceToSalesView } from './price-to-sales.js';
 
 const subject = (word) => `${word}${hasFinalConsonant(word) ? '이' : '가'}`;
 // v58.74 (text audit): the DuPont sentence names the driver; one clause says what that driver's change means.
@@ -280,39 +282,37 @@ export function reverseDcfInputs({ history, fundamentals, close, financial = fal
 
 export { buildTrailingYearRead } from './trailing-year.js';
 
-// The next report: the provider calendar's dated row (the week rows or the six-week `upcoming` map) when one is on or after
-// today (New York date), else the last reported date from the consensus row and "not yet scheduled". No date is projected
-// from the last report (no "+91 days").
-const HOUR_LABELS = Object.freeze({ bmo: '장 시작 전', amc: '장 마감 후', dmh: '장중' });
+// The next report as 재무 공시 prints it: the one finder's date (earnings-schedule.js nextEarningsFor) with the US sessions
+// to it, else the last reported date and "not yet scheduled". No date is projected from the last report (no "+91 days").
+// The last report is the later of the consensus row's date and `reportDay` (YYYY-MM-DD, the caller's earnings brief), so
+// a report the consensus row has not caught up with still counts, and a calendar date on or before it is not next.
 const monthDay = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
-export function usDateFromSlash(text) {
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(text || '').trim());
-  return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : null;
-}
-export function buildEarningsSchedule({ symbol, calendar = null, consensus = null, nowMs = Date.now(), calendarState = null } = {}) {
+export function buildEarningsSchedule({ symbol, calendar = null, consensus = null, nowMs = Date.now(), calendarState = null, reportDay = null } = {}) {
   const sym = String(symbol || '').trim().toUpperCase();
   if (!sym || /\.K[SQ]$/.test(sym)) return null;
   const today = dateInTimezone(nowMs, 'America/New_York');
-  const key = sym.replace(/[./]/g, '-');
   const usable = !!calendar && calendar.status !== 'operator-key-required';
-  const candidates = [];
-  if (usable) {
-    const mapped = String(calendar.upcoming?.[key] || '').split('|');
-    if (isIsoDay(mapped[0] || '')) candidates.push({ date: mapped[0], hour: mapped[1] || null });
-    for (const row of Array.isArray(calendar.earnings) ? calendar.earnings : []) {
-      if (String(row?.symbol || '').toUpperCase().replace(/[./]/g, '-') === key && isIsoDay(String(row?.date || ''))) candidates.push({ date: row.date, hour: row.hour || null });
-    }
-  }
-  const next = candidates.filter((item) => today && item.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
-  const lastReported = usDateFromSlash(consensus?.trailing?.lastReportedAt);
+  // The consensus day counts only when the calendar does not contradict it (consensus-read.js corroboratedReportDay).
+  const lastReported = corroboratedReportDay(consensus, { calendar: usable ? calendar : null, briefDay: reportDay, symbol: sym, nowMs });
+  const next = today ? nextEarningsFor(calendar, sym, { nowMs, reportDay: lastReported }) : null;
   const windowEnd = String(calendar?.upcomingWindow?.to || calendar?.weekEnd || '').slice(0, 10) || null;
   // Days the producer failed to read are listed; a missing date then is not "no report in the window".
   const gaps = Array.isArray(calendar?.upcomingGaps) ? calendar.upcomingGaps.length : 0;
   if (next) {
     const sessions = next.date === today ? 0 : countOpenSessionsBetween(today, next.date, 'US');
-    const hour = HOUR_LABELS[next.hour] || null;
+    const hour = SESSION_WORDS[next.session] || null;
+    // The moment in the one earnings wording (US day and session, the Korean day when the session is known); "오늘" was
+    // the US day, which in Korea is often yesterday.
+    const moment = whenText(next);
     return { state: 'scheduled', date: next.date, hour, sessions, lastReported,
-      text: `다음 실적 ${next.date === today ? '오늘' : monthDay(next.date)}${hour ? `(${hour})` : ''}${next.date === today ? '' : `, ${sessions}거래일 후`}` };
+      text: `다음 실적 ${moment}${next.date === today ? '' : `, ${sessions}거래일 후`}` };
+  }
+  // The report evening: the calendar's time passed, no result row and no brief yet. It is not "nothing scheduled".
+  const awaiting = today ? awaitingEarningsFor(calendar, sym, { nowMs, reportDay: lastReported }) : null;
+  if (awaiting) {
+    // No next date: the passed one is `awaitingDate`, never an upcoming item.
+    return { state: 'awaiting', date: null, awaitingDate: awaiting.date, hour: SESSION_WORDS[awaiting.session] || null, lastReported,
+      text: awaitingText(awaiting) };
   }
   // v58.80 (first-users bundle 3): without the calendar the date is not "미확정" — the list is on its way or did not arrive.
   const pending = !calendar && (calendarState === 'loading' || calendarState === 'failed') ? calendarState : null;
@@ -461,8 +461,10 @@ export function buildThemePeers({ symbol, themes = [], rows = [], seriesFor = ()
     const fwdPe = consensusView(row, consensusFor(ticker), { now })?.fwdPe ?? null;
     const quarters = quartersFor(ticker);
     const ttm = Array.isArray(quarters) && quarters.length ? trailingRowFundamentals(quarters, { observedAt: metrics.periodEnd }) : null;
+    // PSR places a loss-making company among its peers where PER cannot (the 종목 시총 line's own value).
+    const ps = priceToSalesView(row, quarters, { nowMs: now })?.ps ?? null;
     return { sym: ticker, name: row?.name || ticker, self, periodEnd: metrics.periodEnd, growth: metrics.growth, margin: metrics.margin, roe: metrics.roe, pe: pe != null && pe > 0 ? pe : null,
-      fcfMargin: metrics.fcfMargin, fwdPe: fwdPe != null && fwdPe > 0 ? fwdPe : null, ret3m: readRowNumber(row, 'ret3m', 'calculation'), _ttm: ttm };
+      fcfMargin: metrics.fcfMargin, fwdPe: fwdPe != null && fwdPe > 0 ? fwdPe : null, ps, ret3m: readRowNumber(row, 'ret3m', 'calculation'), _ttm: ttm };
   };
   const own = line(sym, true);
   if (!own) return null;

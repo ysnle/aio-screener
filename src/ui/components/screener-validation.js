@@ -219,7 +219,10 @@ export function renderValidationHero({ documentRef: doc, read }) {
     el(doc, 'p', `요인 점수의 예측력은 정보 계수(IC) — 점수 순위와 이후 수익률 순위의 상관 — 로 잽니다. 학술 연구에서도 '발견된' 요인 상당수가 데이터 마이닝의 산물일 수 있어, 새 요인에는 t 값 3 이상을 요구해야 한다는 제안이 있습니다. ${rule}${undecided}`, 'sx-disclosure__text'),
     evidence]);
   principle.classList.add('scr-vh-principle');
-  parts.push(principle);
-  host.replaceChildren(...parts);
+  // Round 14-5 follow-up: the tiles, the per-date card and the gate line are one 검증 결과 block under its heading, then
+  // the method fold — one block where three stood.
+  const result = el(doc, 'div', null, 'scr-vh-result');
+  result.append(el(doc, 'h3', '검증 결과', 'sx-card__title scr-vh-result-title'), ...parts);
+  host.replaceChildren(result, principle);
   host.dataset.validationState = read.state;
 }

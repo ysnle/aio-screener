@@ -57,6 +57,7 @@ export const DATA_PUBLISH_SETS = Object.freeze({
       'public-data/index-longrun.json', // Weekly long-run drawdowns and tail moves (daily lane)
       'public-data/market-day.json', // v59.63
       'public-data/market-temperature.json', // v57.54
+      'public-data/kr-investor-flows.json', // v59.70; 2026-12-03 moved from refresh-screener (the day's session is final at 18:00 KST)
       'public-data/official-references.json', // P1734
       'public-data/market-snapshot.json',
       'public-data/market-snapshot-status.json',
@@ -120,7 +121,6 @@ export const DATA_PUBLISH_SETS = Object.freeze({
       'public-data/sp500-weights.json',
       'public-data/us-listings.json', // v57.81
       'public-data/consensus-estimates.json', // v57.54
-      'public-data/kr-investor-flows.json', // v59.70
       'public-data/tw-monthly-revenue.json', // v59.56
       'public-data/backtest-history.json',
       'public-data/breadth-contributors.json', // P1416

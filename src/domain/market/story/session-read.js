@@ -7,29 +7,67 @@
 import { RULES } from '../../rules/thresholds.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
+import { kstMinute } from '../../content/kst-stamp.js';
 import { readNumber } from '../../shared/number.js';
+import { resultSaid } from '../../briefing/reaction-read.js';
+import { reportReaction, latestTradeWord } from '../../briefing/brief-read.js';
 import { sectorLabel } from '../../screener/sector-label.js';
 import { reboundSpreadOf } from './rebound-spread.js';
+import { sessionShape, sessionParticipation, PARTICIPATION_HALF } from './session-shape.js';
+import { moverCauses, sessionCatalysts } from '../day/day-cause.js';
 
 const R = RULES.sessionRead;
 const dayClaim = (row) => row?.claims?.[1] || null;
 const pctClaim = (subject, measure, value, asOf, label) => claim({ subject, measure, asOf, figures: [{ value, unit: 'pct', basis: measure, label }] });
 
-/** The sign pattern of the leaders (Nasdaq-100) against everything else (the equal weight), as one closing clause. */
-function shapeSaid(ndx, rsp) {
-  const lead = ndx.moves[1], rest = rsp?.moves?.[1];
-  if (!Number.isFinite(lead) || !Number.isFinite(rest) || Math.abs(lead) < R.movePct) return NOTHING;
-  const side = lead < 0 ? '하락' : '상승';
-  if (lead * rest <= 0) return say(`${side}이 주도주에 몰린 날입니다.`);
-  if (Math.abs(lead) - Math.abs(rest) >= R.leadGapPp) return say(lead < 0 ? '주도주가 시장 전체보다 더 내렸습니다.' : '주도주가 시장 전체보다 더 올랐습니다.');
+/** The session's shape and participation (session-shape.js, the rule and advance ratio 시장 폭's tie reads), as one closing clause. */
+function shapeSaid(ndx, rsp, advanceRatio, sox = null, semisPending = false) {
+  const lead = ndx.moves[1];
+  const shape = sessionShape(lead, rsp?.moves?.[1]);
+  // The split clause needs the semiconductors' own close: while it is still being collected the head says so.
+  if (!shape) return semisPending ? say('반도체 지수는 집계 전입니다.') : splitSaid(sox, ndx, rsp, advanceRatio);
+  if (sessionParticipation(shape, advanceRatio) === 'narrow') return say(`${lead < 0 ? '하락' : '상승'}이 주도주에 몰린 날입니다.`);
+  if (shape.startsWith('leaders-more-')) return say(lead < 0 ? '주도주가 시장 전체보다 더 내렸습니다.' : '주도주가 시장 전체보다 더 올랐습니다.');
   return say(lead < 0 ? '시장 전체가 함께 내렸습니다.' : '시장 전체가 함께 올랐습니다.');
 }
 
+/**
+ * A session the Nasdaq-100 rule calls quiet (under RULES.sessionRead.movePct) can still split: the semiconductors (the
+ * leaders' own index) moved at least movePct one way, the Nasdaq-100 and the equal weight closed on opposite sides at least
+ * leadGapPp apart, and most members went the equal weight's way. 12/2: 반도체(SOX) -2.6%, 나스닥 100 -0.6%, 동일가중 +0.5%,
+ * 65% of members up — the opening printed only the four moves.
+ */
+function splitSaid(sox, ndx, rsp, advanceRatio) {
+  const semis = sox?.moves?.[1], lead = ndx?.moves?.[1], rest = rsp?.moves?.[1];
+  if (![semis, lead, rest].every(Number.isFinite) || Math.abs(semis) < R.movePct || semis * rest >= 0 || lead * rest >= 0 || Math.abs(lead - rest) < R.leadGapPp) return NOTHING;
+  if (Number.isFinite(advanceRatio) && (rest > 0 ? advanceRatio < PARTICIPATION_HALF : advanceRatio > PARTICIPATION_HALF)) return NOTHING;
+  return say(rest > 0 ? '주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다.' : '주도주는 올랐지만 종목 다수는 내려, 상승이 주도주에 그친 날입니다.');
+}
+
+// The headline while the semiconductors' close is still being collected and the leaders-against-the-market rule cannot
+// be read: which way the leaders' index and the equal weight went, in words (the cards carry the figures), and the wait.
+// "나스닥 100은 내렸고 동일가중은 올랐습니다. 반도체 지수는 집계 전입니다."
+function pendingShapeSaid(ndx, rsp) {
+  const way = (value) => (Number(value.toFixed(1)) > 0 ? '올랐' : Number(value.toFixed(1)) < 0 ? '내렸' : '보합이었');
+  const lead = ndx.moves[1], rest = rsp?.moves?.[1];
+  const said = Number.isFinite(rest) ? `나스닥 100은 ${way(lead)}고 동일가중은 ${way(rest)}습니다.` : `나스닥 100은 ${way(lead)}습니다.`;
+  return say(`${said} 반도체 지수는 집계 전입니다.`);
+}
+
+// A one-session move that rounds to 0.0% is 보합, printed with the two digits that show its side ("S&P 500 보합(-0.04%)").
+const FLAT_DIGITS = 2;
+function moveSaid(row) {
+  const c = dayClaim(row);
+  const value = c?.figures?.[0]?.value;
+  if (!Number.isFinite(value) || Number(value.toFixed(1)) !== 0) return say('{lab} {m}', { lab: row.label, m: c });
+  return say('{lab} 보합({m})', { lab: row.label, m: { ...c, figures: c.figures.map((figure, index) => (index ? figure : { ...figure, digits: FLAT_DIGITS })) } });
+}
+
 /** "11/24 반도체 -8.3%, 나스닥 100 -2.0%, S&P 500 -0.5%, 동일가중 +0.3%. 하락이 주도주에 몰린 날입니다." */
-function movesSaid(rows, asOf) {
-  const parts = ['sox', 'ndx', 'spx', 'rsp'].map((id) => rows[id]).filter((row) => dayClaim(row)).map((row) => say('{lab} {m}', { lab: row.label, m: dayClaim(row) }));
+function movesSaid(rows, asOf, advanceRatio, semisPending = false) {
+  const parts = ['sox', 'ndx', 'spx', 'rsp'].map((id) => rows[id]).filter((row) => dayClaim(row)).map(moveSaid);
   if (!parts.length) return NOTHING;
-  return sayJoin([say('{d} {list}.', { d: shortDate(asOf), list: sayJoin(parts, ', ') }), shapeSaid(rows.ndx, rows.rsp)], ' ');
+  return sayJoin([say('{d} {list}.', { d: shortDate(asOf), list: sayJoin(parts, ', ') }), shapeSaid(rows.ndx, rows.rsp, advanceRatio, rows.sox, semisPending)], ' ');
 }
 
 /**
@@ -76,7 +114,16 @@ function gatheredOf(day, asOf, direction) {
     const part = furthestPart(fact);
     return part ? say('{whole}({name} {m})', { whole, name: part.name, m: pctClaim(`${fact.id}/${part.name}`, 'groupChange1d', part.change, asOf, part.name) }) : whole;
   };
-  const nameSaid = (fact) => say('{sym} {m}', { sym: fact.subjects[0], m: pctClaim(`stock:${fact.subjects[0]}`, 'change1d', fact.change, asOf, fact.subjects[0]) });
+  // A named mover carries the headline the cause model attributed to it (day-cause.js moverCauses), and nothing without one.
+  // A cause the 촉매 line above already prints (sessionCatalysts) is not repeated.
+  const causes = names.length ? moverCauses(day, asOf) : new Map();
+  const onFace = new Set(names.length ? sessionCatalysts(day, asOf).items.map((item) => item.id) : []);
+  const nameSaid = (fact) => {
+    const move = say('{sym} {m}', { sym: fact.subjects[0], m: pctClaim(`stock:${fact.subjects[0]}`, 'change1d', fact.change, asOf, fact.subjects[0]) });
+    const cause = causes.get(fact.subjects[0]);
+    if (cause && onFace.has(cause.id)) return move;
+    return cause ? say('{move}({cause})', { move, cause: cause.said }) : move;
+  };
   const said = sayJoin([
     groups.length ? say('테마로는 {list}.', { list: sayJoin(groups.map(groupSaid), ', ') }) : NOTHING,
     names.length ? say('큰 종목으로는 {list}.', { list: sayJoin(names.map(nameSaid), ', ') }) : NOTHING,
@@ -111,21 +158,13 @@ function splitOf(day, asOf, spx) {
   return { label: '지수 안에서', said, lead: lead.sector, against: against.map((row) => row.sector) };
 }
 
-// The reported result beside the price reaction: the adjusted EPS against the estimate seen before the report (event-briefs.json).
-function surpriseOf(briefs, asOf) {
-  const out = new Map();
-  for (const brief of Array.isArray(briefs?.briefs) ? briefs.briefs : []) {
-    if (brief?.kind !== 'earnings' || brief.eventDate !== asOf || !brief.symbol) continue;
-    const pct = (brief.figures || []).map((figure) => readNumber(figure?.estimate?.surprisePct)).find((value) => value != null);
-    if (pct != null) out.set(brief.symbol, pct);
-  }
-  return out;
-}
-
 // An after-hours extreme the last print did not hold: " 한때 +12.4%까지 올랐다가 +0.9%" reads as "시간외 +0.9%, 한때 +12.4%".
+// The extremes are the after-hours artifact's; beside a later print (event-briefs.js reportReaction chose the brief's) one
+// is said only while it is still beyond that print by the same thresholds, on its own side.
 function fadeSaid(row, asOf) {
-  const last = Number(row.changePct);
-  const pick = (extreme, measure) => (readNumber(extreme) != null && Math.abs(extreme) >= R.afterHoursSwingPct && Math.abs(extreme - last) >= R.afterHoursFadePp
+  const last = Number(row.extendedPct);
+  const beyond = (extreme, measure) => (measure === 'afterHoursHigh' ? extreme > last : extreme < last);
+  const pick = (extreme, measure) => (readNumber(extreme) != null && beyond(extreme, measure) && Math.abs(extreme) >= R.afterHoursSwingPct && Math.abs(extreme - last) >= R.afterHoursFadePp
     ? say(', 한때 {x}', { x: pctClaim(`stock:${row.symbol}`, measure, Number(extreme), asOf, row.symbol) }) : NOTHING);
   const up = pick(row.highPct, 'afterHoursHigh'), down = pick(row.lowPct, 'afterHoursLow');
   // The larger departure from the last print is the one said.
@@ -145,35 +184,58 @@ function afterHoursOf(afterHours, briefs, day, asOf, regularMoves) {
   const rows = afterHours.rows.filter((row) => row?.symbol && readNumber(row.changePct) != null)
     .sort((a, b) => (Number(b.indexWeight) || 0) - (Number(a.indexWeight) || 0)).slice(0, R.afterHoursMax);
   if (!rows.length) return null;
-  const surprise = surpriseOf(briefs, asOf);
-  const piece = (row) => {
+  // Each company's report brief of this session (its result clause) and its one reaction (event-briefs.js reportReaction:
+  // the later of the brief's latest trade and this artifact's last print, with that print's moment).
+  const briefOf = (sym) => (Array.isArray(briefs?.briefs) ? briefs.briefs : []).find((brief) => brief?.kind === 'earnings' && brief.symbol === sym && brief.eventDate === asOf) || null;
+  const reads = rows.map((row) => {
+    const brief = briefOf(row.symbol);
+    const reaction = reportReaction(brief?.reaction || null, afterHours, row.symbol, { reportDay: asOf });
+    return { row, brief, reaction, atMs: Date.parse(reaction?.extendedAt || '') };
+  });
+  // One moment for the list when its prints are within an hour (the latest named), else each print names its own.
+  const times = reads.map((read) => read.atMs).filter(Number.isFinite);
+  const apart = times.length > 1 && Math.max(...times) - Math.min(...times) > 3600000;
+  const piece = ({ row, brief, reaction }) => {
     const name = nameOf.get(row.symbol) ? `${nameOf.get(row.symbol)}(${row.symbol})` : row.symbol;
-    const after = pctClaim(`stock:${row.symbol}`, 'afterHoursChange', Number(row.changePct), asOf, row.symbol);
+    const subject = `stock:${row.symbol}`;
     const session = regular.get(row.symbol);
-    const beat = surprise.get(row.symbol);
-    const result = beat != null ? say(' EPS 예상 대비 {s}에', { s: pctClaim(`stock:${row.symbol}`, 'epsSurprise', beat, asOf, row.symbol) }) : NOTHING;
-    const said = sayJoin([say('{name}', { name }), result, say(' 시간외 {a}', { a: after }), fadeSaid(row, asOf)], '');
-    return Number.isFinite(session) ? say('{said}(정규장 {r})', { said, r: pctClaim(`stock:${row.symbol}`, 'change1d', session, asOf, row.symbol) }) : said;
+    // The result in the one wording (reaction-read.js resultSaid): revenue and EPS each against its own estimate.
+    const result = brief ? resultSaid(brief, { asOf }) : NOTHING;
+    const closed = reaction?.basis === 'close' && Number.isFinite(reaction.firstPct);
+    const move = closed ? say(' 첫 거래일 {a}', { a: pctClaim(subject, 'reportReactionFirst', reaction.firstPct, asOf, row.symbol) })
+      : say(' {w} {a}', { w: latestTradeWord(reaction), a: pctClaim(subject, 'afterHoursChange', Number(reaction.extendedPct), asOf, row.symbol) });
+    const fade = closed ? NOTHING : fadeSaid({ ...reaction, symbol: row.symbol }, asOf);
+    // The print's own moment sits on the print; with no extreme between, it shares one bracket with the regular move.
+    const stamp = apart && !closed && kstMinute(reaction.extendedAt) ? `${kstMinute(reaction.extendedAt)} 체결` : '';
+    const regularMove = Number.isFinite(session) ? say('정규장 {r}', { r: pctClaim(subject, 'change1d', session, asOf, row.symbol) }) : NOTHING;
+    const lead = sayJoin([say('{name}', { name }), result.text ? say(' {r}에', { r: result }) : NOTHING, move], '');
+    const notes = (parts) => (parts.some((part) => part.text) ? say('({n})', { n: sayJoin(parts, ', ') }) : NOTHING);
+    return fade.text ? sayJoin([lead, notes([say(stamp)]), fade, notes([regularMove])], '') : sayJoin([lead, notes([say(stamp), regularMove])], '');
   };
-  return { label: '장 마감 뒤 실적', said: say('{list}. 시간외 가격은 잠정값입니다.', { list: sayJoin(rows.map(piece), ', ') }), symbols: rows.map((row) => row.symbol) };
+  const at = apart || !times.length ? '' : kstMinute(new Date(Math.max(...times)).toISOString());
+  return { label: '장 마감 뒤 실적', said: say(`{list}. 시간외 가격은 ${at ? `${at} 체결까지의 ` : ''}잠정값입니다.`, { list: sayJoin(reads.map(piece), ', ') }), symbols: rows.map((row) => row.symbol) };
 }
 
 /**
  * The session read of the opening's rows.
- * @param {{rows: object, asOf: string, rebound?: object|null, day?: object|null, afterHours?: object|null, briefs?: object|null, regularMoves?: object|null}} input
+ * @param {{rows: object, asOf: string, rebound?: object|null, day?: object|null, afterHours?: object|null, briefs?: object|null, regularMoves?: object|null, advanceRatio?: number|null}} input
+ *   `advanceRatio`: the session's share of members up (session-shape.js sessionAdvanceRatio), the participation input.
  * @returns {{said: object, moves: object, gathered: object|null, split: object|null, afterHours: object|null}|null} `said`: the session's own
  *   sentence(s); `moves`: its first sentence only (the indexes' moves and their shape); `gathered`, `split` and `afterHours`: { label, said } face lines, each null without its data
  *   (`gathered.top`: the first group's own move, the line 오늘 links to 테마와 섹터 with).
  */
-export function sessionReadOf({ rows, asOf, rebound = null, day = null, afterHours = null, briefs = null, regularMoves = null } = {}) {
+export function sessionReadOf({ rows, asOf, rebound = null, day = null, afterHours = null, briefs = null, regularMoves = null, advanceRatio = null, semisPending = false } = {}) {
   if (!rows?.ndx || !Number.isFinite(rows.ndx.moves?.[1])) return null;
-  const moves = movesSaid(rows, asOf);
+  const moves = movesSaid(rows, asOf, advanceRatio, semisPending);
   if (!moves.text) return null;
   const direction = Math.abs(rows.ndx.moves[1]) >= R.movePct ? Math.sign(rows.ndx.moves[1]) : 0;
   return {
     said: sayJoin([moves, giveBackSaid(rows, rebound)], ' '),
     // The moves alone: the one-line summary a screen without its own story line shows beside a link to 오늘.
     moves,
+    // The shape alone (leaders against the broad market, no figures): the headline 오늘 and 브리핑 lead with, the moves
+    // going to their index cards.
+    shape: semisPending && !sessionShape(rows.ndx.moves[1], rows.rsp?.moves?.[1]) ? pendingShapeSaid(rows.ndx, rows.rsp) : shapeSaid(rows.ndx, rows.rsp, advanceRatio, rows.sox, semisPending),
     gathered: direction ? gatheredOf(day, asOf, direction) : null,
     split: direction ? splitOf(day, asOf, rows.spx) : null,
     spread: reboundSpreadOf({ day, asOf, rebound, index: rows.sox }),

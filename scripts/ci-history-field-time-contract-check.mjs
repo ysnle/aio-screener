@@ -451,6 +451,149 @@ if (!/const officialDate = String\(officialFx\?\.observedAt/.test(fetchDataSourc
   if (barred[0].wti !== 82 || barred[0].fieldMeta.wti.observationRelation !== 'latest-completed-close') fail('v60.59 a backfill bar replaces a provisional close of its session');
 }
 
+// v60.85 (live 12/2-12/4 "BTC lag"): a 24-hour instrument's row D holds D's completed close once D's UTC day has ended
+// (bar stamped D 00:00Z, closing D+1 00:00Z), never a carried value once the provider has the bar. Three UTC days, a refresh
+// every 30 minutes, the run order of updateHistory. The provider leaves a just-completed BTC bar empty (and the quote's
+// previous close with it) for seven hours after 00:00Z while the next bar already opens at that close (Yahoo 12/2, 12/4).
+{
+  const H = await import('./producer/history.mjs');
+  const { withHistorySession: intake, dropSessionlessReads, keepDisplacedSessions, keepEarlierSessionReads, holdRepeatedSessions: hold, alignHeldCopies,
+    allDayFieldsNeedingBars, allDayCompletedCloses, settleAllDayRows, carryAllDayCells, ALL_DAY_HISTORY_FIELDS, ALL_DAY_BAR_GAP_MS } = H;
+  if (ALL_DAY_HISTORY_FIELDS.join() !== 'btc') fail(`v60.85 the 24-hour fields are the instrument table's (closeSessionMarket null): ${ALL_DAY_HISTORY_FIELDS}`);
+  const DAY = 86400000;
+  const CLOSE = { '2026-11-30': 59535.66, '2026-12-01': 59621.58, '2026-12-02': 58867.99, '2026-12-03': 52761.32, '2026-12-04': 53100 };
+  const day0 = (date) => Date.parse(`${date}T00:00:00Z`);
+  const iso = (ms) => new Date(ms).toISOString();
+  // emptyFor: how long after its day ended a bar stays empty; missing: dates whose bar and next open the provider never serves.
+  const provider = (nowMs, { emptyFor = 7 * 3600000, missing = [] } = {}) => {
+    const timestamp = []; const open = []; const close = [];
+    for (const date of Object.keys(CLOSE)) {
+      const start = day0(date);
+      if (start > nowMs) continue;
+      const prior = iso(start - DAY).slice(0, 10);
+      const done = start + DAY <= nowMs;
+      timestamp.push(start / 1000);
+      open.push(missing.includes(prior) ? null : CLOSE[prior] ?? null);
+      close.push(!done ? 52000 : missing.includes(date) || nowMs < start + DAY + emptyFor ? null : CLOSE[date]);
+    }
+    return { timestamp, open, close };
+  };
+  // The market lane's read at one run: the previous bar's close (fetchQuote), stamped by boundPreviousCloseToCut's rule.
+  const readAt = (nowMs, bars) => {
+    const cur = bars.timestamp.length - 1;
+    const prev = cur - 1;
+    const value = prev >= 0 ? bars.close[prev] : null;
+    if (value == null) return null;
+    const cut = Date.parse(`${iso(nowMs).slice(0, 10)}T23:00:00Z`) - (nowMs < Date.parse(`${iso(nowMs).slice(0, 10)}T23:00:00Z`) ? DAY : 0);
+    const boundary = bars.timestamp[cur] * 1000;
+    const observedAt = boundary <= cut ? iso(boundary) : iso(bars.timestamp[prev] * 1000);
+    return { value, meta: intake({ observedAt, fetchedAt: iso(nowMs), lastSuccessfulAt: iso(nowMs), source: 'Yahoo chart', sourceKind: 'T3_PUBLIC_DELAYED', allowedUse: 'completed-market-series',
+      marketSession: 'COMPLETED', valueBasis: 'previous-completed-close', observationRelation: 'previous-completed-close', observedAtSource: 'provider-previous-close',
+      sessionDate: iso(bars.timestamp[prev] * 1000).slice(0, 10) }, 'btc') };
+  };
+  const run = (hist, nowMs, opts, { lane = true } = {}) => {
+    const today = iso(nowMs).slice(0, 10);
+    const bars = provider(nowMs, opts);
+    const read = readAt(nowMs, bars);
+    const rec = { date: today, fieldMeta: {}, ...(read ? { btc: read.value } : {}) };
+    if (read) rec.fieldMeta.btc = read.meta;
+    if (lane && allDayFieldsNeedingBars(hist, rec, nowMs).length) settleAllDayRows(hist, { btc: allDayCompletedCloses(bars, nowMs) }, { nowMs, fetchedAt: iso(nowMs) });
+    dropSessionlessReads(hist, today, rec, { fields: ['btc'] });
+    keepDisplacedSessions(hist, today, rec, { fields: ['btc'] });
+    keepEarlierSessionReads(hist, today, rec, { fields: ['btc'] });
+    const idx = hist.findIndex((row) => row.date === today);
+    if (idx >= 0) hist[idx] = { ...hist[idx], ...rec, fieldMeta: { ...(hist[idx].fieldMeta || {}), ...rec.fieldMeta } }; else hist.push(rec);
+    hold(hist, { at: iso(nowMs), fields: ['btc'] });
+    alignHeldCopies(hist, { fields: ['btc'] });
+    hist.sort((a, b) => a.date.localeCompare(b.date));
+    return lane ? carryAllDayCells(hist, { nowMs, fetchedAt: iso(nowMs) }) : [];
+  };
+  const seed = () => [{ date: '2026-11-30', btc: CLOSE['2026-11-30'], fieldMeta: { btc: { observedAt: '2026-11-30T00:00:00.000Z', fetchedAt: '2026-12-01T00:21:00.000Z', lastSuccessfulAt: '2026-12-01T00:21:00.000Z',
+    source: 'Yahoo chart', sourceKind: 'T3_PUBLIC_DELAYED', allowedUse: 'research-history', observationRelation: 'latest-completed-close', observedAtSource: 'provider-current', sessionDate: '2026-11-30' } } }];
+  const owns = (row) => typeof row?.btc === 'number' && ['latest-completed-close', 'previous-completed-close'].includes(row.fieldMeta?.btc?.observationRelation) && row.fieldMeta.btc.sessionDate === row.date;
+  // I1: once a completed day's close is served (its own close or the next bar's open), its row owns it with that value.
+  // I2: before its day ends a row's value is the previous completed close, marked carried.
+  const walk = (opts, lane) => {
+    const hist = seed();
+    const violations = [];
+    let pending = [];
+    for (let at = Date.parse('2026-12-01T00:21:00Z'); at <= Date.parse('2026-12-04T23:51:00Z'); at += 30 * 60000) {
+      pending = run(hist, at, opts, { lane });
+      for (const date of Object.keys(CLOSE)) {
+        const row = hist.find((candidate) => candidate.date === date);
+        const ended = day0(date) + DAY <= at;
+        const served = ended && !(opts.missing || []).includes(date);
+        if (served && (!owns(row) || row.btc !== CLOSE[date])) violations.push(`I1 ${iso(at).slice(5, 16)} row ${date} = ${row?.btc} ${row?.fieldMeta?.btc?.observationRelation || 'empty'} (bar ${CLOSE[date]})`);
+        const prior = CLOSE[iso(day0(date) - DAY).slice(0, 10)];
+        if (!ended && date === iso(at).slice(0, 10) && lane && (row?.btc !== prior || row?.fieldMeta?.btc?.observationRelation !== 'carried-forward') && !(opts.missing || []).includes(iso(day0(date) - DAY).slice(0, 10))) {
+          violations.push(`I2 ${iso(at).slice(5, 16)} row ${date} = ${row?.btc} ${row?.fieldMeta?.btc?.observationRelation || 'empty'} (previous close ${prior})`);
+        }
+      }
+    }
+    return { hist, violations, pending };
+  };
+  const lag = walk({}, true);
+  if (lag.violations.length) fail(`v60.85 24-hour rows: ${lag.violations.length} violation(s): ${lag.violations.slice(0, 4).join('; ')}`);
+  for (const date of ['2026-12-01', '2026-12-02', '2026-12-03']) {
+    const row = lag.hist.find((candidate) => candidate.date === date);
+    if (row.btc !== CLOSE[date] || row.fieldMeta.btc.sessionDate !== date) fail(`v60.85 row ${date} holds its own UTC day's close ${CLOSE[date]}: ${row.btc} ${JSON.stringify(row.fieldMeta.btc)}`);
+  }
+  // The market lane alone (the code before v60.85) leaves the day's close invisible for hours: the check must fail on it.
+  const before = walk({}, false);
+  if (!before.violations.some((line) => line.startsWith('I1') && line.includes('row 2026-12-03'))) fail('v60.85 self-check: the pre-v60.85 run order must leave the 12/3 row on the 12/2 close after 12/4 00:00Z');
+  // A bar the provider never serves keeps the carry, is re-checked every run, and is a gap ALL_DAY_BAR_GAP_MS after its day ended.
+  const missing = walk({ missing: ['2026-12-03'] }, true);
+  const held = missing.hist.find((row) => row.date === '2026-12-03');
+  const gap = missing.pending.find((row) => row.date === '2026-12-03');
+  if (held.fieldMeta.btc.observationRelation !== 'carried-forward' || held.fieldMeta.btc.fetchedAt !== '2026-12-04T23:51:00.000Z' || !held.fieldMeta.btc.barPendingSince || !gap?.overdue
+    || ALL_DAY_BAR_GAP_MS !== 12 * 3600000 || missing.violations.length) {
+    fail(`v60.85 a missing 24-hour bar stays carried, re-checked and counted as a gap: ${JSON.stringify({ meta: held.fieldMeta.btc, gap, violations: missing.violations.slice(0, 3) })}`);
+  }
+  // The published 12/3 row (origin 383aa73b7, 12/4 00:22Z) repairs itself on the next refresh: the 12/4 bar's open is the 12/3 close.
+  const published = [
+    { date: '2026-12-02', btc: 58867.99, fieldMeta: { btc: { observedAt: '2026-12-02T00:00:00.000Z', fetchedAt: '2026-12-03T13:41:18.505Z', lastSuccessfulAt: '2026-12-03T13:41:18.505Z', source: 'Yahoo chart', sourceKind: 'T3_PUBLIC_DELAYED', allowedUse: 'research-history', observationRelation: 'latest-completed-close', observedAtSource: 'provider-current', sessionDate: '2026-12-02' } } },
+    { date: '2026-12-03', btc: 58867.99, fieldMeta: { btc: { allowedUse: 'reference-only', observedAt: '2026-12-02T00:00:00.000Z', fetchedAt: '2026-12-03T13:41:18.505Z', lastSuccessfulAt: '2026-12-03T13:41:18.505Z', source: 'Yahoo chart', sourceKind: 'T3_PUBLIC_DELAYED', observationRelation: 'carried-forward', observedAtSource: 'provider-current', sessionDate: '2026-12-02', heldRelation: 'previous-completed-close', heldReason: 'session-already-recorded', carriedFrom: '2026-12-02' } } },
+    { date: '2026-12-04', btc: null, fieldMeta: {} },
+  ];
+  const nextRun = Date.parse('2026-12-04T00:51:00Z');
+  const liveBars = { timestamp: [day0('2026-12-02') / 1000, day0('2026-12-03') / 1000, day0('2026-12-04') / 1000], open: [59621.58, null, 52761.3203125], close: [58867.9921875, null, 52974.26] };
+  settleAllDayRows(published, { btc: allDayCompletedCloses(liveBars, nextRun) }, { nowMs: nextRun, fetchedAt: iso(nextRun) });
+  carryAllDayCells(published, { nowMs: nextRun, fetchedAt: iso(nextRun) });
+  const [, repaired, today] = published;
+  if (repaired.btc !== 52761.32 || repaired.fieldMeta.btc.sessionDate !== '2026-12-03' || repaired.fieldMeta.btc.closeFrom !== 'next-bar-open' || repaired.fieldMeta.btc.replacedCarriedFrom !== '2026-12-02'
+    || today.btc !== 52761.32 || today.fieldMeta.btc.observationRelation !== 'carried-forward' || today.fieldMeta.btc.carriedFrom !== '2026-12-03' || today.fieldMeta.btc.heldReason !== 'day-in-progress') {
+    fail(`v60.85 the published 12/3 row repairs on the next refresh: ${JSON.stringify(published.map((row) => [row.date, row.btc, row.fieldMeta.btc]))}`);
+  }
+}
+
+// v60.85 (live 12/1 and 12/3: the sox and ndx closes reached history at 00:22Z, three hours after the 21:00Z bell): Yahoo
+// stamps Nasdaq GIDS indices with their 17:16 ET official close (^SOX/^NDX regularMarketTime 22:15:59Z on 12/3). Outside
+// the cash-index list that print fell to the continuous-quote leash (two hours DELAYED_IN_SESSION), so the history lane took
+// the previous session's close until the print was two hours old. A post-close print of a cash index is its completed close.
+for (const [symbol, observedAt] of [['^SOX', '2026-12-03T21:16:00Z'], ['^SOX', '2026-12-03T22:15:59Z'], ['^NDX', '2026-12-03T22:15:59Z']]) {
+  for (const run of ['2026-12-03T21:22:00Z', '2026-12-03T22:22:00Z', '2026-12-03T23:52:00Z']) {
+    if (Date.parse(observedAt) > Date.parse(run)) continue;
+    const session = deriveMarketSession({ instrumentId: symbol, observedAt, now: Date.parse(run) });
+    if (session !== 'MARKET_CLOSED') fail(`v60.85 ${symbol} stamped ${observedAt} is the completed close at the ${run} run, not ${session}`);
+  }
+}
+
+// v60.85: the artifact itself — a completed UTC day of a 24-hour field still carried ALL_DAY_BAR_GAP_MS after it ended
+// (measured on the artifact's own latest check time) is a gap, so a bar the producer cannot get is counted, not silent.
+{
+  const { ALL_DAY_HISTORY_FIELDS, ALL_DAY_BAR_GAP_MS, ALL_DAY_LOOKBACK_DAYS } = await import('./producer/history.mjs');
+  const checkedMs = Math.max(...Object.values(latest?.fieldMeta || {}).map((meta) => Date.parse(meta?.fetchedAt || meta?.lastSuccessfulAt || '')).filter(Number.isFinite));
+  const gaps = [];
+  for (const field of ALL_DAY_HISTORY_FIELDS) for (const row of history.slice(-(ALL_DAY_LOOKBACK_DAYS + 1))) {
+    const meta = row.fieldMeta?.[field];
+    const endMs = Date.parse(`${row.date}T00:00:00Z`) + 86400000;
+    if (!(checkedMs >= endMs + ALL_DAY_BAR_GAP_MS)) continue;
+    const own = typeof row[field] === 'number' && meta && meta.observationRelation !== 'carried-forward' && (meta.sessionDate || row.date) === row.date;
+    if (!own) gaps.push(`${field} ${row.date} ${meta?.observationRelation || 'empty'}`);
+  }
+  if (gaps.length) fail(`v60.85 24-hour daily close missing ${ALL_DAY_BAR_GAP_MS / 3600000} h after its UTC day ended (gap): ${gaps.join(', ')}`);
+}
+
 console.log(JSON.stringify({
   ok: true,
   rows: history.length,

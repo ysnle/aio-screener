@@ -7,6 +7,7 @@ import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
 import { AXIS_LABELS, STATE_LABELS } from '../shared/market-vocabulary.js';
+import { whenText } from '../fundamental/earnings-schedule.js';
 
 // Boundary contract: member numbers are read through the screener readiness contract, not row[key].
 const value = (row, key) => readRowNumber(row, key, 'calculation');
@@ -63,7 +64,7 @@ export function revisionCounts(consensus, symbols = []) {
   return { up: rows.reduce((sum, fwd) => sum + fwd.up4w, 0), down: rows.reduce((sum, fwd) => sum + fwd.down4w, 0), covered: rows.length, total: symbols.length };
 }
 
-const HOUR = { bmo: '장전', amc: '장후', dmh: '장중' };
+// A report's moment is the one earnings wording (earnings-schedule.js whenText: US day and session, Korean day when known).
 
 /**
  * The six theme criteria. Returns { headline, items: [{ id, label, met, value, principle }], met, known, total, unmet, countText }.
@@ -95,7 +96,7 @@ export function themeCriteria({ row = null, members = [], benchmark = null, cons
   const due = upcomingEarnings(calendar, symbols, { after });
   const span = calendar?.weekStart && calendar?.weekEnd ? `${md(calendar.weekStart)}~${md(calendar.weekEnd)}` : '달력 주간';
   items.push({ id: 'catalyst', label: '촉매(다가오는 실적·일정)', principle: '실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.',
-    met: due == null ? null : due.length > 0, value: due == null ? '미확인' : due.length ? `${span} 실적 ${due.length}건(${due.slice(0, 3).map((item) => `${item.symbol} ${md(item.date)}${HOUR[item.hour] ? ` ${HOUR[item.hour]}` : ''}`).join(', ')}${due.length > 3 ? ' 외' : ''})` : `${span} 실적 예정 없음` });
+    met: due == null ? null : due.length > 0, value: due == null ? '미확인' : due.length ? `${span} 실적 ${due.length}건(${due.slice(0, 3).map((item) => `${item.symbol} ${whenText(item)}`).join('; ')}${due.length > 3 ? ' 외' : ''})` : `${span} 실적 예정 없음` });
   // 5. 과열 아님
   const heatKnown = stats.extensionCount >= R.minMembers && stats.ret5dCount >= R.minMembers && stats.ret5d != null;
   items.push({ id: 'heat', label: '과열 아님', principle: `50일선에서 하루 평균 변동폭의 ${R.extensionAtr}배 넘게 멀어지거나 1주 ${R.weekSurgePct}% 넘게 오르면 되돌림이 잦습니다.`,
@@ -161,7 +162,7 @@ export function memberRoles(members = [], { consensus = null, calendar = null, a
     const dollar = value(row, 'dollarVolume30d');
     const earning = dueOf.get(member.sym) || null;
     out.set(member.sym, { role, upRevision: fwd && finite(fwd.up4w) != null && finite(fwd.down4w) != null ? fwd.up4w > fwd.down4w : null,
-      thin: dollar != null && dollar < R.thinUsd, dollar, earnings: earning ? `${md(earning.date)}${HOUR[earning.hour] ? ` ${HOUR[earning.hour]}` : ''}` : null });
+      thin: dollar != null && dollar < R.thinUsd, dollar, earnings: earning ? whenText(earning) : null });
   }
   return { roles: out, stats, measured };
 }
@@ -212,7 +213,8 @@ export function themeReasons({ row = null, tags = [], moves = [], crossroads = n
     return wind === 'tail' || wind === 'head' ? `${move.text}(${shortTitle(branch.title)} 쪽 움직임, 이 테마에 ${WIND_LABELS[wind]})` : null;
   }).filter(Boolean);
   if (linked.length) lines.push({ id: 'macro', text: `최근 ${R.macroSessions}거래일 거시 축: ${linked.join(', ')}. 성격(${tags.map((tag) => EXPOSURE_TAGS[tag]).filter(Boolean).join(', ')})과 시나리오를 잇는 사전 기준이며, 인과를 측정한 값은 아닙니다.` });
-  if (revisions) lines.push({ id: 'revisions', text: `이익 전망: 최근 4주 구성 종목 상향 ${revisions.up}건, 하향 ${revisions.down}건(${revisions.covered}/${revisions.total}종목)${revisions.up > revisions.down ? ' — 가격 움직임에 전망 상향이 같이 있습니다' : revisions.down > revisions.up ? ' — 전망은 하향이 더 많습니다' : ''}.` });
+  // Three figures at most: the window and the two counts (the measured-member count left this face line, round 14-4).
+  if (revisions) lines.push({ id: 'revisions', text: `이익 전망: 최근 4주 구성 종목 상향 ${revisions.up}건, 하향 ${revisions.down}건${revisions.up > revisions.down ? ' — 가격 움직임에 전망 상향이 같이 있습니다' : revisions.down > revisions.up ? ' — 전망은 하향이 더 많습니다' : ''}.` });
   if (rrgMove) lines.push({ id: 'rrg', text: rrgMove.from === rrgMove.to ? `섹터 회전: 대표 ETF ${rrgMove.etf}가 ${rrgMove.sessions}거래일 전과 같은 '${rrgMove.toWord}' 자리(SPY 대비).` : `섹터 회전: 대표 ETF ${rrgMove.etf}가 ${rrgMove.sessions}거래일 전 '${rrgMove.fromWord}'에서 지금 ${withDirectionParticle(`'${rrgMove.toWord}'`)} 옮겼습니다(SPY 대비).` });
   // A tie has no single lead to read this theme against.
   const leadRead = scenarioLead(crossroads);

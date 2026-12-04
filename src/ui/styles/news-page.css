@@ -5,9 +5,31 @@
 #page-market-news .nws-stance { font-size: var(--fs-base); font-weight: 600; flex-shrink: 0; }
 #page-market-news .news-intraday-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 #page-market-news .news-intraday-list > li { display: flex; gap: 8px; align-items: baseline; font-size: var(--fs-base); line-height: 1.5; }
+/* A group of originals opens with the one fold chevron (soft-ui.css .sx-disclosure), after its label. */
+#page-market-news .news-intraday-list summary { display: inline-flex; align-items: center; gap: 0; cursor: pointer; list-style: none; }
+#page-market-news .news-intraday-list summary::-webkit-details-marker { display: none; }
+#page-market-news .news-intraday-list summary::after { content: ''; order: 9; width: 6px; height: 6px; margin-left: 10px; border: solid var(--color-text-secondary); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+#page-market-news .news-intraday-list details[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+#page-market-news .news-intraday-list details > .news-intraday-list { margin: 2px 0 6px 12px; }
 #page-market-news .news-intraday-list time { flex: 0 0 auto; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 /* P1739: padding keeps every headline link at least 24px tall; the text colour token passes 1.4.3 in both themes (v57.77) */
-#page-market-news .nws-intraday-link { display: inline-block; min-height: 24px; padding: 3px 0; box-sizing: border-box; color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 2px; }
+#page-market-news .nws-intraday-link { display: inline-block; min-height: 24px; padding: 3px 0; box-sizing: border-box; color: var(--color-text-primary); text-decoration: none; text-underline-offset: 2px; }
+@media (hover: hover) { #page-market-news a.nws-intraday-link:hover { text-decoration: underline; } }
+#page-market-news a.nws-intraday-link:focus-visible { text-decoration: underline; }
 #page-market-news .nws-empty { text-align: center; padding: 30px; color: var(--color-text-secondary); font-size: var(--fs-base); line-height: 1.7; }
 /* v59.70 (D6): the producer's translation failed; the original headline carries this mark. */
 .news-item-untranslated { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--sx-ink-a06, rgba(0,0,0,0.06)); color: var(--color-text-secondary); font-size: var(--fs-xs, 11px); font-weight: 600; vertical-align: middle; }
+/* v60.85 사건 (news.js renderNewsEvents): five event units — company, the event, the move. */
+#page-market-news .news-events__list { list-style: none; margin: 0; padding: 0 10px; } /* the card's heading inset */
+#page-market-news .news-events__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); font-size: var(--fs-base); line-height: 1.55; }
+#page-market-news .news-events__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+#page-market-news .news-events__title { flex: 1 1 18em; min-width: 0; color: var(--color-text-primary); }
+#page-market-news a.news-events__title { text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
+#page-market-news button.news-events__title { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
+#page-market-news .news-events__row--market .news-events__name { cursor: default; color: var(--color-text-secondary); }
+#page-market-news .news-events__more { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-accent); cursor: pointer; }
+#page-market-news .news-events__after { flex-basis: 100%; font-size: 12px; color: var(--color-text-secondary); }
+#page-market-news .news-events__move { font-variant-numeric: tabular-nums; }
+#page-market-news .news-events__move.is-up { color: var(--color-data-up); }
+#page-market-news .news-events__move.is-down { color: var(--color-data-down); }
+@media (max-width: 743px) { #page-market-news .news-events__name { min-height: 44px; } }

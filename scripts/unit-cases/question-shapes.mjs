@@ -198,4 +198,167 @@ export default async function run({ load, fail }) {
   // 9. A plain "지금" is not a gold question: the research gate reads gold only as a word of its own.
   const domain = (query) => createResearchDecision({ questionPlan: createQuestionPlan({ query, route: null, now: new Date(now), root: {} }), now: new Date(now) });
   ok(domain('지금 저녁 뭐 먹지').outOfScope === true && domain('금값 지금 얼마지').outOfScope === false && domain('비트코인 지금 얼마지').outOfScope === false, `"지금" alone is outside the investing domain; gold and a coin are inside (${domain('지금 저녁 뭐 먹지').outOfScope}, ${domain('금값 지금 얼마지').outOfScope})`);
+
+  // 10. v60.85 (nine live questions, 2026-12-01): the matrix grows by four axis values — time=now ("지금"), a KOSDAQ stock
+  //     by its Korean name, intent=earnings reaction and a theme question naming no market (plus one that names Korea) —
+  //     and the asks "가격 얼마야?" and "실적 어땠어?". On top of the readings above: a level asked now needs the latest
+  //     quote line, an earnings question about a company needs the report the 재무 공시 screen prints, a theme question
+  //     with no market needs both markets US first, and a company asked why it moved on one day needs its own session move.
+  const SUBJECTS2 = [...SUBJECTS, ['에코프로비엠', 'company', '247540.KQ'], ['요즘 뜨는 테마', 'sector', null], ['한국 반도체 섹터', 'sector', null]];
+  const ASKS2 = [...ASKS, ['가격 얼마야?', null], ['실적 어땠어?', null]];
+  const PERIODS2 = [...PERIODS, ['지금 ', 'current']];
+  const NEED_NOW = '지금 얼마인가', NEED_EARNINGS = '실적 발표가 어땠고 주가가 어떻게 반응했나', NEED_THEME_MARKET = '어느 시장의 섹터·테마인가', NEED_STOCK_DAY = '그 종목이 그날 얼마나 움직였는가';
+  let cells2 = 0;
+  const failures2 = [];
+  const counted = { now: 0, earnings: 0, themeMarket: 0, stockDay: 0 };
+  for (const [word, cls, symbol] of SUBJECTS2) for (const [ask, need] of ASKS2) for (const [phrase, kind] of PERIODS2) {
+    cells2 += 1;
+    const query = `${phrase}${word} ${ask}`;
+    const { frame, tickers, plan } = read(query);
+    const asked = frame.needs.map(([a]) => a);
+    const why = [];
+    if (cls === 'company' && !(frame.companies.includes(symbol) && [...tickers].join() === symbol)) why.push(`company ${symbol} not read (${frame.companies}; ${[...tickers]})`);
+    if (cls === 'instrument' && !(frame.instruments.some((item) => item.symbol === symbol) && !frame.companies.length)) why.push(`instrument ${symbol} not read`);
+    if (cls === 'sector' && !frame.sector) why.push('sector not read');
+    if ((cls === 'sector' || cls === 'market') && (frame.companies.length || frame.carried.length)) why.push('a subject was invented');
+    const wantKind = kind === 'none' && ask.includes('지금') ? 'current' : kind;
+    if (frame.span.kind !== wantKind) why.push(`period ${frame.span.kind}, want ${wantKind}`);
+    if (!frame.needs.length) why.push('no need named');
+    if (need && cls !== 'market' && !asked.includes(need)) why.push(`need "${need}" missing (${asked.join(' / ')})`);
+    // time=now × a level × a company or instrument
+    const nowLevel = frame.span.kind === 'current' && /얼마/.test(ask) && (cls === 'company' || cls === 'instrument');
+    if (nowLevel !== asked.includes(NEED_NOW)) why.push(`now-quote need ${asked.includes(NEED_NOW)}, want ${nowLevel}`);
+    if (nowLevel) counted.now += 1;
+    // intent=earnings × a company (an instrument has no report)
+    const earnings = ask.startsWith('실적') && cls === 'company';
+    if (earnings && !asked.includes(NEED_EARNINGS)) why.push('earnings need missing');
+    if (cls !== 'company' && asked.includes(NEED_EARNINGS)) why.push('earnings need on a non-company');
+    if (earnings) counted.earnings += 1;
+    // a theme with no market named
+    const noMarket = cls === 'sector' && !word.startsWith('한국');
+    if (noMarket !== asked.includes(NEED_THEME_MARKET)) why.push(`theme-market need ${asked.includes(NEED_THEME_MARKET)}, want ${noMarket}`);
+    if (noMarket) counted.themeMarket += 1;
+    // why × a company × one day
+    const oneDay = frame.span.kind === 'current' || (frame.span.kind === 'past' && frame.span.from === frame.span.to);
+    const stockDay = cls === 'company' && oneDay && (plan.intent?.intents || []).includes('MARKET_CAUSAL');
+    if (stockDay !== asked.includes(NEED_STOCK_DAY)) why.push(`stock-day need ${asked.includes(NEED_STOCK_DAY)}, want ${stockDay}`);
+    if (stockDay) counted.stockDay += 1;
+    if (why.length) failures2.push(`${query} → ${why.join('; ')}`);
+  }
+  ok(cells2 === 768 && !failures2.length, `v60.85 question matrix ${cells2 - failures2.length}/${cells2} read: ${failures2.slice(0, 6).join(' | ')}`);
+  ok(counted.now === 12 && counted.earnings === 30 && counted.themeMarket === 96 && counted.stockDay === 5,`v60.85 each new rule is exercised (${JSON.stringify(counted)})`);
+  // Control: the frame before v60.85 named none of these needs; a frame without the structural rules fails the counts.
+  const bare = questionFrame({ query: '지금 원달러 몇이야', plan: createQuestionPlan({ query: '지금 원달러 몇이야', route: null, now: new Date(now), root: {} }), tickers: [], now: Date.parse('2026-12-01T03:00:00Z') });
+  ok(bare.needs.some(([a]) => a === NEED_NOW) && !questionFrame({ query: '원달러 몇이야', plan: null, tickers: [], now }).needs.some(([a]) => a === NEED_NOW), 'v60.85 the now-quote need follows the period, not the word "몇" alone');
+  // A market's day with no instrument named reads the screens' headline indexes.
+  const day = read('어제 미국장이랑 오늘 한국장 어땠어?').frame;
+  ok(day.needs.some(([a]) => a === '각 시장의 그날이 어땠는가') && !day.companies.length && !day.instruments.length, `v60.85 a market-day question reads the headline indexes (${day.needs.map(([a]) => a).join(' / ')})`);
+
+  // 11. Answer shapes (src/domain/ai/answer-shapes.js): every cell of the matrix above, and the comparison, screening,
+  //     schedule and concept questions it does not build, gets exactly one shape; its "답의 구성" block reaches the
+  //     reading; and every section of that shape that needs a fact can be filled by a tool its needs name (or by the
+  //     prompt's own 흐름 block and stock rows). A shape whose section no named tool fills would ask the model to invent.
+  const shapes = await load('src/domain/ai/answer-shapes.js');
+  const shapeCount = {};
+  const shapeMisses = [];
+  const shapeOf = (query) => {
+    const { frame } = read(query);
+    const tools = [...new Set(frame.needs.flatMap(([, how]) => shapes.toolsNamedIn(how)))];
+    const unfilled = shapes.unfilledSections(frame.shape, tools, { companies: frame.companies.length + frame.carried.length });
+    if (!shapes.SHAPE_IDS.includes(frame.shape)) shapeMisses.push(`${query} → no shape (${frame.shape})`);
+    else if (!frame.text.includes(`답의 구성(${shapes.ANSWER_SHAPES[frame.shape].label}`)) shapeMisses.push(`${query} → composition block missing`);
+    if (unfilled.length) shapeMisses.push(`${query} [${frame.shape}] unfilled ${JSON.stringify(unfilled)} by ${tools.join(',') || 'no tool'}`);
+    return frame.shape;
+  };
+  for (const [word] of SUBJECTS2) for (const [ask] of ASKS2) for (const [phrase] of PERIODS2) {
+    const shape = shapeOf(`${phrase}${word} ${ask}`);
+    shapeCount[shape] = (shapeCount[shape] || 0) + 1;
+  }
+  const cellsShaped = Object.values(shapeCount).reduce((a, b) => a + b, 0);
+  ok(cellsShaped === 768 && !shapeMisses.length, `every matrix cell has one fillable shape (${cellsShaped}/768): ${shapeMisses.slice(0, 5).join(' | ')}`);
+  // The shapes the matrix reaches, by count: a reading rule that moves cells between shapes shows here.
+  // An index, commodity, coin or volatility gauge is its own flow (instrument); a rate or a currency is macro-fx.
+  const wantCount = { 'company-analysis': 90, outlook: 78, 'portfolio-action': 96, technical: 72, 'company-fact': 25, 'now-quote': 12, 'earnings-reaction': 30, 'market-causal': 46, instrument: 115, 'macro-fx': 46, theme: 126, schedule: 5, 'market-day': 27 };
+  ok(JSON.stringify(Object.keys(wantCount).sort().map((k) => [k, shapeCount[k]])) === JSON.stringify(Object.keys(wantCount).sort().map((k) => [k, wantCount[k]])), `matrix shape counts ${JSON.stringify(shapeCount)}`);
+  // The shapes the matrix does not build, each by a question of its own.
+  const direct = [['엔비디아랑 AMD 비교해줘', 'comparison'], ['삼성전자와 SK하이닉스 중 어디가 나아?', 'comparison'], ['PER 20배 이하이면서 ROE 15% 이상인 종목 찾아줘', 'screening'],
+    ['다음 주 시장 일정 알려줘', 'schedule'], ['보유 종목 실적 언제야?', 'holdings'], ['PER이 뭐야?', 'education'], ['오늘 시장 어땠어?', 'market-day'], ['엔비디아 지금 얼마야?', 'now-quote'],
+    // The live question set's misreadings: a concept by its question words, a universe index in a screen, a news ask, a verdict ask.
+    ['RSI가 뭐고 몇 이상이면 과열이라고 봐?', 'education'], ['공포탐욕지수 지금 숫자가 뭘 뜻해?', 'education'], ['RSI 30 이하인 S&P 500 종목 5개만 보여줘.', 'screening'],
+    ['단기 정배열이면서 52주 신고가인 종목 있어?', 'screening'], ['한국 종목 중에 3개월 수익률 20% 이상인 거 있어?', 'screening'], ['PER 20배 이하이면서 ROE 15% 이상인 미국 대형주 알려줘.', 'screening'],
+    ['시장 관련 뉴스 알려줘', 'market-day'], ['지금 미국 시장 위험한 상태야? 판정이랑 근거를 알려줘.', 'market-day'], ['지금 제일 강한 테마 하나 골라서 그 안의 대표 종목까지 알려줘.', 'theme'], ['엔비 RSI 지금 얼마야?', 'technical'],
+    // Where the money goes between groups: the flow block's rotation lines (rotation-read.js), not one theme's stage.
+    ['소프트웨어 왜 빠져?', 'rotation'], ['SaaS 다시 하락하는 거야?', 'rotation'], ['요즘 돈이 어디로 가?', 'rotation'], ['사이버보안은 왜 강세야?', 'rotation'],
+    // Control: a theme asked for its stage or members stays a theme.
+    ['소프트웨어 테마 요즘 어때?', 'theme']];
+  for (const [query, want] of direct) { const got = shapeOf(query); ok(got === want, `"${query}" → ${want}, got ${got}`); }
+  ok(!shapeMisses.length, `direct shape questions fillable: ${shapeMisses.slice(0, 5).join(' | ')}`);
+  ok(shapes.SHAPE_IDS.every((id) => [...Object.keys(shapeCount), ...direct.map(([, s]) => s)].includes(id)), `every registered shape is reached by some question (${shapes.SHAPE_IDS.filter((id) => !shapeCount[id] && !direct.some(([, s]) => s === id)).join(', ')})`);
+  // 12. The axes the review found mis-shaped, as cells: a quote asked with another ask, a figure in report words, a
+  //     release word with no company, every instrument by its kind, and two companies asked why or by chart.
+  const needsOf = (query) => read(query).frame.needs.map(([a]) => a);
+  const reviewCells = [];
+  const cell = (query, want, check = () => '') => { const got = shapeOf(query); const why = got !== want ? `${got}, want ${want}` : check(query); reviewCells.push(why ? `${query} → ${why}` : ''); };
+  for (const name of ['엔비디아', '삼성전자', '에코프로비엠', 'RBRK']) {
+    cell(`${name} 매출 얼마야?`, 'company-fact', (q) => (needsOf(q).includes(NEED_EARNINGS) ? '' : 'the report need is gone'));
+    cell(`${name} 영업이익 몇 조야?`, 'company-fact');
+    cell(`${name} 실적 어땠어?`, 'earnings-reaction');
+    cell(`${name} 지금 얼마야, 사도 돼?`, 'portfolio-action', (q) => (needsOf(q).includes(NEED_NOW) ? '' : 'the now need is gone'));
+    cell(`${name} 지금 얼마야, 앞으로 전망은?`, 'outlook', (q) => (needsOf(q).includes(NEED_NOW) ? '' : 'the now need is gone'));
+    cell(`${name} 지금 얼마야?`, 'now-quote');
+  }
+  const MARKET_EARNINGS = '시장 전체의 실적이 어땠는가';
+  for (const query of ['CPI 발표 언제야?', '다음 주 발표 일정 알려줘', 'FOMC 발표 결과는?', '고용지표 발표 어땠어?', '이번 달 매출 지표 발표는?']) reviewCells.push(needsOf(query).includes(MARKET_EARNINGS) ? `${query} → market earnings need on a release` : '');
+  for (const query of ['이번 주 실적 발표 어땠어?', '요즘 어닝 시즌 어때?', '빅테크 가이던스 어땠어?']) reviewCells.push(needsOf(query).includes(MARKET_EARNINGS) ? '' : `${query} → market earnings need missing`);
+  let instrumentCells = 0;
+  // Every name of every instrument but the one-letter ones (금, 은), which need a word beside them.
+  for (const item of MARKET_INSTRUMENTS) for (const name of item.names.filter((word) => word.length >= 2)) {
+    instrumentCells += 1;
+    const want = item.kind === 'rate' || item.kind === 'fx' ? 'macro-fx' : 'instrument';
+    cell(`${name} 요즘 어때?`, want, (q) => { const f = read(q).frame; const line = shapes.readingLine(f.shape, { subjects: f.subjects.map((symbol) => ({ symbol, name: symbol })) }); return line.endsWith(shapes.ANSWER_SHAPES[want].label) ? '' : `reading line ${line}`; });
+  }
+  for (const pair of ['삼성전자랑 SK하이닉스', '엔비디아랑 AMD']) {
+    cell(`${pair} 왜 올랐어?`, 'company-analysis', (q) => (read(q).frame.text.includes('대상이 둘 이상이다') ? '' : 'no per-subject line'));
+    cell(`${pair} 차트 지지선은?`, 'technical');
+    cell(`${pair} 비교해줘`, 'comparison', (q) => (read(q).frame.text.includes('대상이 둘 이상이다') ? 'a comparison got the per-subject line' : ''));
+    cell(`${pair} 중 뭐가 나아?`, 'comparison');
+  }
+  const reviewFails = reviewCells.filter(Boolean);
+  ok(reviewCells.length === 24 + 8 + instrumentCells + 8 && instrumentCells === 64 && !reviewFails.length, `review cells ${reviewCells.length - reviewFails.length}/${reviewCells.length}: ${reviewFails.slice(0, 6).join(' | ')}`);
+  ok(!shapeMisses.length, `review cells fillable: ${shapeMisses.slice(0, 5).join(' | ')}`);
+  // 13. Round 8: the reader's own holdings or watchlist with no subject named (6 wordings x 4 asks). A judgement asked
+  //     ("어때", "팔아야") is 대응 판단; a fact asked ("실적 언제야", "오늘 어땠어") lists the holdings' facts (holdings). Neither
+  //     is a market day or a market-earnings question, and neither carries the 개념 need. Consent and an empty list are the
+  //     chat gate's (personal-turn.js): no consent asks once in the chat, no holdings says so in the answer.
+  const HOLDING_WORDS = ['내가 가진 종목', '내 종목', '보유 종목', '내 포트폴리오', '관심 종목', '포트폴리오'];
+  const HOLDING_ASKS = [['어때?', 'portfolio-action'], ['지금 팔아야 해?', 'portfolio-action'], ['실적 언제야?', 'holdings'], ['오늘 어땠어?', 'holdings']];
+  const holdingCells = [];
+  const holdingCount = {};
+  for (const word of HOLDING_WORDS) for (const [ask, want] of HOLDING_ASKS) {
+    const query = `${word} ${ask}`;
+    const { frame } = read(query, {});
+    const got = shapeOf(query);
+    holdingCount[got] = (holdingCount[got] || 0) + 1;
+    const asks = frame.needs.map(([a]) => a);
+    const wrong = got !== want ? `${got}, want ${want}` : !frame.structural.has('holdings') ? 'not read as holdings'
+      : asks.some((a) => a === '개념이 무엇인가' || a === '시장 전체의 실적이 어땠는가' || a === '각 시장의 그날이 어땠는가') ? `market or concept need ${asks.join(' / ')}` : '';
+    holdingCells.push(wrong ? `${query} → ${wrong}` : '');
+  }
+  const holdingFails = holdingCells.filter(Boolean);
+  ok(holdingCells.length === 24 && !holdingFails.length && holdingCount['portfolio-action'] === 12 && holdingCount.holdings === 12, `holdings cells ${holdingCells.length - holdingFails.length}/${holdingCells.length} ${JSON.stringify(holdingCount)}: ${holdingFails.slice(0, 6).join(' | ')}`);
+  // A subject named beside the holdings word is that subject's question, not the portfolio's.
+  ok(read('내 종목 엔비디아 어때?').frame.shape !== 'holdings' && !read('내 종목 엔비디아 어때?').frame.structural.has('holdings'), 'a named company beside 내 종목 is that company');
+  // "알려줘" on a dated question asks for the dated facts: no 개념 need; an undated concept ask keeps it.
+  ok(!needsOf('다음 주 발표 일정 알려줘').includes('개념이 무엇인가') && needsOf('PER 알려줘').includes('개념이 무엇인가'), `a dated request is not a concept question (${needsOf('다음 주 발표 일정 알려줘').join(' / ')})`);
+  // Control: without the holdings reading the same questions were market days.
+  ok(shapes.answerShapeOf({ intents: ['UNKNOWN'] }) === 'market-day' && shapes.answerShapeOf({ intents: ['UNKNOWN'], structural: new Set(['holdings']) }) === 'holdings', 'holdings control');
+  // Controls: the earlier rules reproduce each defect — "now" first, every release word a market earnings word, every
+  // instrument a macro question, two companies always a comparison.
+  ok(shapes.answerShapeOf({ intents: ['ENTITY_ANALYSIS'], companies: 1, actionRequested: true, structural: new Set(['now']) }) === 'portfolio-action'
+    && shapes.answerShapeOf({ intents: ['ENTITY_ANALYSIS'], instruments: 1, instrumentKinds: ['index'] }) === 'instrument'
+    && shapes.answerShapeOf({ intents: ['ENTITY_ANALYSIS'], instruments: 1, instrumentKinds: ['fx'] }) === 'macro-fx'
+    && shapes.answerShapeOf({ intents: ['MARKET_CAUSAL'], companies: 2 }) === 'company-analysis'
+    && shapes.answerShapeOf({ intents: ['ENTITY_FACT'], companies: 1, structural: new Set(['earnings']) }) === 'earnings-reaction', 'the review rules decide, and the figure mark is what keeps a figure a figure');
+  // Control: with only the prompt's own blocks (no tool named), a company analysis cannot fill its earnings and schedule sections.
+  ok(shapes.unfilledSections('earnings-reaction', [], { companies: 1 }).length > 0 && shapes.unfilledSections('theme', ['news'], {}).length > 0, 'control: a shape without its tools reports unfilled sections');
 }

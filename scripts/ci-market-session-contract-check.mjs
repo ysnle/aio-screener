@@ -173,10 +173,14 @@ check('temporal evidence separates event/observed/collected/published', temporal
     check('v60.58 both markets are named when both have one', yearEnd === '미국 12/24 조기 마감(현지 13:00)·12/25 휴장(성탄절), 한국 12/25 휴장(성탄절)', yearEnd);
   }
   const chuseok2027 = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2027-09-12T00:00:00Z'), days: 5 }).filter((row) => row.id.startsWith('krx-holiday-')).map((row) => row.id);
-  const politics = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2026-10-24T02:00:00Z'), days: 7 }).map((row) => row.id);
-  const afterVote = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2026-10-29T00:00:00Z'), days: 7 }).map((row) => row.id);
-  // The expired Knesset row is removed (the registry check asked for it); the midterm carries the same three states.
-  const pastVote = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2026-11-04T07:00:00Z'), days: 7 }).map((row) => row.id);
+  // v60.85: the check states its own row (the 11/3 midterm left the registry after its 11/10 expiry); the three states
+  // are the registry rules', never a live row's.
+  const MIDTERM = { id: 'us-midterm-2026', kind: 'election', atKst: '2026-11-04T09:00:00+09:00', label: '미국 중간선거 (11/3, 동부 투표 마감)', why: 'fixture',
+    source: '2 U.S.C. 7', reviewedAt: '2026-10-29', leadDays: 10, expiresAt: '2026-11-10', major: true, marketDate: '2026-11-03', storyTitle: '미국 중간선거', storyWhy: 'fixture' };
+  const electionIds = (iso, days = 7) => marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse(iso), days, registry: [MIDTERM] }).map((row) => row.id);
+  const politics = electionIds('2026-10-24T02:00:00Z');
+  const afterVote = electionIds('2026-10-29T00:00:00Z');
+  const pastVote = electionIds('2026-11-04T07:00:00Z');
   check('v58.74 a scheduled election enters the schedule at its lead window and leaves it once the polls have closed', !politics.includes('us-midterm-2026') && afterVote.includes('us-midterm-2026') && !pastVote.includes('us-midterm-2026'), { politics, afterVote, pastVote });
   // The home schedule's 3-day window still lists the 11/3 midterm through its lead window;
   // an entry past its expiry is dropped and reported, and every entry carries its source and review date.
@@ -203,16 +207,18 @@ check('temporal evidence separates event/observed/collected/published', temporal
     check('v60.76 the week-ahead list carries both hearings, the Marvell report with its own reason, the jobs report and the rate decision just past its window, as one sequence with its criteria',
       titles.join('|') === '젠슨 황 하원 비공개 조사|마벨|젠슨 황 상원 공개 청문회|고용보고서|FOMC 회의'
       && /전언/.test(week[0].caution) && /맞춤형 AI 칩/.test(week[1].why) && week.at(-1).fed === true && /고용 결과/.test(week.at(-1).why)
-      && frame.chain.join(' → ') === '12/1 젠슨 황 하원 비공개 조사 · 마벨 실적 → 12/3 젠슨 황 상원 공개 청문회 → 12/4 고용보고서 → 12/9 FOMC 회의'
+      // v60.85: the chain groups by the day the list prints — a timed event's KST day (the 12/3 10:00 ET hearing is 12/4 KST),
+      // a report's Korean day (12/1 after the close is 12/2 morning in Korea).
+      && frame.chain.join(' → ') === '12/1 젠슨 황 하원 비공개 조사 → 12/2 마벨 실적 → 12/4 젠슨 황 상원 공개 청문회 · 고용보고서 → 12/10 FOMC 회의'
       && frame.criteria.map((row) => row.label).join() === '청문회,실적,지표,FOMC' && /전언/.test(frame.criteria[0].text) && /3% 넘게 오른/.test(frame.conduct)
       && weekFrame(week.slice(3, 4), story) === null && !weekFrame(week.slice(3), { moves: { ndx: { pct: 1 } } }).criteria.some((row) => row.label === '청문회')
       && !/나스닥/.test(weekFrame(week.slice(3), { moves: { ndx: { pct: 1 } } }).conduct), { titles, frame });
   }
-  const homeWindow = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2026-10-29T13:00:00Z'), days: 3 }).filter((row) => row.id === 'us-midterm-2026');
+  const homeWindow = marketStructureEvents({ fomcDecisions: [], nowMs: Date.parse('2026-10-29T13:00:00Z'), days: 3, registry: [MIDTERM] }).filter((row) => row.id === 'us-midterm-2026');
   const expired = activeScheduledEvents({ nowMs: Date.parse('2026-11-11T00:00:00Z'), days: 30, registry: [{ id: 'x', atKst: '2026-11-12T00:00:00+09:00', expiresAt: '2026-11-10', source: 's', reviewedAt: '2026-10-29' }] });
   check('v59.42 a major registered event shows through its lead window and expires', homeWindow.length === 1 && homeWindow[0].major === true && expired.length === 0
     && !scheduledEventProblems({ nowMs: registryReviewedMs }).some((problem) => problem.level === 'error')
-    && scheduledEventProblems({ nowMs: Date.parse('2026-11-11T00:00:00Z') }).some((problem) => problem.id === 'us-midterm-2026' && problem.level === 'warn'), { homeWindow, expired });
+    && scheduledEventProblems({ nowMs: Date.parse('2026-11-11T00:00:00Z'), registry: [MIDTERM] }).some((problem) => problem.id === 'us-midterm-2026' && problem.level === 'warn'), { homeWindow, expired });
   for (const problem of scheduledEventProblems()) if (problem.level === 'warn') console.warn(`[scheduled-events] ${problem.id}: ${problem.reason}`);
   // The shared clock functions against an Intl-based schedule oracle every 10 minutes from
   // 10/24 to 11/30 (US DST end 11/1, KRX exam-day 10:00-16:30 on 11/19, Thanksgiving and its 13:00 close). Two broken
@@ -233,6 +239,38 @@ check('temporal evidence separates event/observed/collected/published', temporal
     } };
     const caught = (broken) => sweepMarketClocks({ calendar: broken, clock, stepMinutes: 30 }).mismatches.length > 0;
     check('v59.50 the clock sweep catches a fixed-offset US close and a KR close without its grace', caught(fixedEdt) && caught(noGrace));
+    // 브리핑 kicker (live 12/1 22:00 KST read "11/30(월) · 미국 프리마켓"): a phase of a later New York day carries that day
+    // and the title reads as the close; a phase of the title's own day stays undated.
+    const { briefingKicker } = await import('../src/domain/briefing/briefing-report.js');
+    const kick = (iso, close) => briefingKicker(clock.marketClock(Date.parse(iso)).us, close);
+    const kicks = {
+      pre: kick('2026-12-01T13:00:00Z', '2026-11-30'), regular: kick('2026-12-01T15:00:00Z', '2026-11-30'),
+      postSame: kick('2026-12-01T22:00:00Z', '2026-12-01'), postLag: kick('2026-12-01T22:00:00Z', '2026-11-30'),
+      afterClose: kick('2026-12-02T02:00:00Z', '2026-12-01'), beforeOpen: kick('2026-12-02T06:00:00Z', '2026-12-01'),
+      weekend: kick('2026-11-29T03:00:00Z', '2026-11-27'), holiday: kick('2026-11-26T15:00:00Z', '2026-11-25'), noClose: kick('2026-12-01T13:00:00Z', null)
+    };
+    check('v60.85 the briefing kicker dates a US phase by its own session when it is not the title close',
+      kicks.pre === ' 종가 기준 · 12/1(화) 미국 프리마켓' && kicks.regular === ' 종가 기준 · 12/1(화) 미국 정규장'
+      && kicks.postSame === ' · 미국 애프터마켓' && kicks.postLag === ' 종가 기준 · 12/1(화) 미국 애프터마켓'
+      && kicks.afterClose === ' · 미국 장 마감 후(선물만 거래)' && kicks.beforeOpen === ' 종가 기준 · 12/2(수) 미국 장 시작 전(선물만 거래)'
+      && kicks.weekend === ' 종가 기준 · 11/28(토) 미국 주말 휴장' && kicks.holiday === ' 종가 기준 · 11/26(목) 미국 휴장일' && kicks.noClose === ' · 미국 프리마켓', kicks);
+  }
+  // v60.85 won link (오늘 › 한국 원인 후보, 12/1): a 21:51 KST quote "explained" the 15:30 close, and won strength with KOSPI
+  // up below the 0.5% rule read "같은 방향의 압력으로 읽히지 않습니다". Every Korea side × won direction × size has a true sentence.
+  {
+    const { wonLink, koreaLinks, BRIDGE_RULES } = await import('../src/domain/market/session/session-bridge.js');
+    const wrong = [];
+    for (const krSide of [-1, 0, 1]) for (const fx of [0.8, 0.4, 0.1, -0.1, -0.4, -0.8]) {
+      const { verdict, text } = wonLink(krSide, fx);
+      const same = (krSide === 1 && fx < 0) || (krSide === -1 && fx > 0);
+      const want = krSide === 0 ? ['unknown', /한국 변화가 작아/] : Math.abs(fx) < BRIDGE_RULES.fxFlatPct ? ['against', /거의 그대로/]
+        : !same ? ['against', /반대 방향/] : Math.abs(fx) >= BRIDGE_RULES.fxPct ? ['supports', /함께 나와/] : ['unknown', new RegExp(`같은 방향이지만 ${BRIDGE_RULES.fxPct}% 미만`)];
+      const wonWord = /원화 (강세|약세)/.exec(text)?.[1];
+      if (verdict !== want[0] || !want[1].test(text) || (wonWord && wonWord !== (fx < 0 ? '강세' : '약세'))) wrong.push({ krSide, fx, verdict, text });
+    }
+    check('v60.85 the won link prints a true sentence for every Korea side × won direction × size', wrong.length === 0, wrong);
+    const at = (usdkrwAt) => koreaLinks({ kospi: { change: 1.21, observedAt: '2026-12-01T06:35:00Z' }, usdkrw: { value: 1326.7, change: -0.36, observedAt: usdkrwAt } }).some((link) => link.id === 'fx');
+    check('v60.85 a won reading after the Korean close is not a cause of that session', !at('2026-12-01T12:51:00Z') && at('2026-12-01T06:00:00Z') && !at('2026-11-30T06:00:00Z'));
   }
   check('P1735 2027 KRX holidays come from the registry (Chuseok 9/14-16)', JSON.stringify(chuseok2027) === JSON.stringify(['krx-holiday-2027-09-14', 'krx-holiday-2027-09-15', 'krx-holiday-2027-09-16']), chuseok2027);
 }

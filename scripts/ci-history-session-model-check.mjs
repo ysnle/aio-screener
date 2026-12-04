@@ -36,6 +36,11 @@
 //   T3 no session  — a read stamped on a day without a session gains, loses or changes no session's owner value.
 //   T4 own rule    — a read stamped on a session day (every BTC day) is never held as one that names no session.
 //
+// The 24-hour lane (exploreAllDay, v60.85): BTC around three UTC day ends, the provider serving the bar that just ended, only
+// the next bar's open, or neither; A1 served close owned by its own row, A2 today carries the latest completed close, A3 one
+// owner, A4 time — defined at exploreAllDay. Its functions (allDayCompletedCloses, settleAllDayRows, carryAllDayCells) are in
+// the coverage list below; their fingerprints enter the record with the `--sync` after the commit that adds them.
+//
 // The provisional lane (exploreProvisional): a weekday week, a Friday into the weekend and Thanksgiving, every sequence
 // of up to three refreshes, each reading the newest or an older settled previous close and finding the hourly bars or
 // not, through updateHistory's order with the provisional step (provisionalCloseTargets → withProvisionalCloses) before
@@ -463,6 +468,113 @@ function exploreProvisional(mod) {
   return { violations, states: seen.size, transitions };
 }
 
+// ── The 24-hour lane (v60.85, live 12/2-12/4 "BTC lag") ──
+// BTC's session D is its UTC day: the bar stamped D 00:00Z closes at D+1 00:00Z. Run instants around three day ends; at
+// each run the provider is in one of three states for the day that ended last: its bar served, its bar still empty while the
+// next bar already opened at its close (Yahoo for up to seven hours after 00:00Z), or neither. Older days are served. The
+// quote's previous close exists only when the bar is served (fetchQuote reads the bar). Every sequence of up to three runs
+// goes through updateHistory's order with the lane's two steps (settleAllDayRows before the keeper, carryAllDayCells last).
+// Values sit inside the field's plausibility range (the producer drops a value outside it).
+//   A1 served      — a completed day whose close the provider serves (bar or next open) is owned by its own row at that value.
+//   A2 in progress — today's row holds the previous completed close, carried, when one is on record.
+//   A3 one owner   — no session has two non-carried rows.
+//   A4 time        — no row holds a value observed after the end of its UTC day.
+const ALL_DAY = { days: ['2026-12-01', '2026-12-02', '2026-12-03'], close: { '2026-11-30': 59000, '2026-12-01': 59100, '2026-12-02': 58800, '2026-12-03': 52700, '2026-12-04': 53100 },
+  runs: ['2026-12-01T13:21:00.000Z', '2026-12-01T23:21:00.000Z', '2026-12-02T00:21:00.000Z', '2026-12-02T07:21:00.000Z', '2026-12-02T23:51:00.000Z', '2026-12-03T00:21:00.000Z', '2026-12-03T13:21:00.000Z', '2026-12-04T00:21:00.000Z'] };
+const ALL_DAY_PROVIDER = ['봉 있음', '봉 비고 다음 봉 시가', '봉·시가 없음'];
+const ALL_DAY_VARIANTS = [
+  { label: 'v60.85 이전 실행 순서(시장 읽기만)', expect: ['A1', 'A2'], order: 'market-only', replacements: [] },
+  { label: '다음 봉 시가 대체 제거', expect: ['A1'], replacements: [['const close = own ?? (next == null ? null : positive(opens[next]));', 'const close = own;']] },
+  { label: '진행 중 날 이월 제거', expect: ['A2'], replacements: [["if (current && (typeof current[field] !== 'number' || stale)) {", 'if (false) {']] },
+];
+function exploreAllDay(mod, { order = 'lane' } = {}) {
+  const violations = new Map();
+  const seen = new Set();
+  let transitions = 0;
+  const DAY = 86400000;
+  const iso = (ms) => new Date(ms).toISOString();
+  const note = (kind, trail, rows) => {
+    const entry = violations.get(kind) || { count: 0, example: null };
+    entry.count++;
+    if (!entry.example) entry.example = { trail, rows };
+    violations.set(kind, entry);
+  };
+  const dates = Object.keys(ALL_DAY.close);
+  const barsAt = (nowMs, state) => {
+    const lastEnded = iso(Math.floor(nowMs / DAY) * DAY - DAY).slice(0, 10);
+    const timestamp = []; const open = []; const close = [];
+    for (const date of dates) {
+      const start = Date.parse(`${date}T00:00:00Z`);
+      if (start > nowMs) continue;
+      const prior = iso(start - DAY).slice(0, 10);
+      timestamp.push(start / 1000);
+      open.push(prior === lastEnded && state === 2 ? null : ALL_DAY.close[prior] ?? null);
+      close.push(start + DAY > nowMs ? 50000 : date === lastEnded && state > 0 ? null : ALL_DAY.close[date]);
+    }
+    return { timestamp, open, close };
+  };
+  const refreshAllDay = (rows, at, state) => {
+    const nowMs = Date.parse(at);
+    const today = at.slice(0, 10);
+    const bars = barsAt(nowMs, state);
+    const cur = bars.timestamp.length - 1;
+    const rec = { date: today, fieldMeta: {} };
+    if (cur >= 1 && bars.close[cur - 1] != null) {
+      const cut = Date.parse(`${today}T23:00:00Z`) - (nowMs < Date.parse(`${today}T23:00:00Z`) ? DAY : 0);
+      const boundary = bars.timestamp[cur] * 1000;
+      rec.btc = bars.close[cur - 1];
+      rec.fieldMeta.btc = mod.withHistorySession({ ...fieldMetaOf('previous-completed-close', iso(boundary <= cut ? boundary : bars.timestamp[cur - 1] * 1000)), fetchedAt: at, lastSuccessfulAt: at, sessionDate: iso(bars.timestamp[cur - 1] * 1000).slice(0, 10) }, 'btc');
+    }
+    if (order === 'lane' && mod.allDayFieldsNeedingBars(rows, rec, nowMs).length) mod.settleAllDayRows(rows, { btc: mod.allDayCompletedCloses(bars, nowMs) }, { nowMs, fetchedAt: at });
+    mod.dropSessionlessReads(rows, today, rec, { fields: ['btc'] });
+    mod.keepDisplacedSessions(rows, today, rec, { fields: ['btc'] });
+    mod.keepEarlierSessionReads(rows, today, rec, { fields: ['btc'] });
+    const idx = rows.findIndex((row) => row.date === today);
+    if (idx >= 0) rows[idx] = { ...rows[idx], ...rec, fieldMeta: { ...(rows[idx].fieldMeta || {}), ...rec.fieldMeta } }; else rows.push(rec);
+    mod.holdRepeatedSessions(rows, { at, fields: ['btc'] });
+    mod.alignHeldCopies(rows, { fields: ['btc'] });
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    if (order === 'lane') mod.carryAllDayCells(rows, { nowMs, fetchedAt: at });
+  };
+  const ownerOf = (rows, session) => rows.filter((row) => typeof row.btc === 'number' && row.fieldMeta?.btc && row.fieldMeta.btc.observationRelation !== 'carried-forward' && row.fieldMeta.btc.sessionDate === session);
+  const check = (rows, at, state, trail) => {
+    const nowMs = Date.parse(at);
+    const lastEnded = iso(Math.floor(nowMs / DAY) * DAY - DAY).slice(0, 10);
+    for (const date of dates) {
+      if (Date.parse(`${date}T00:00:00Z`) + DAY > nowMs || date < ALL_DAY.days[0]) continue;
+      if (date === lastEnded && state === 2) continue;
+      const owners = ownerOf(rows, date);
+      if (!owners.length || owners[0].date !== date || owners[0].btc !== ALL_DAY.close[date]) note(`A1:btc:served-close-not-owned`, trail, rows);
+    }
+    for (const session of dates) if (ownerOf(rows, session).length > 1) note('A3:btc:two-owners', trail, rows);
+    const today = rows.find((row) => row.date === at.slice(0, 10));
+    const previous = rows.filter((row) => row.date < at.slice(0, 10) && ownerOf(rows, row.date).includes(row)).at(-1);
+    if (previous && (today?.btc !== previous.btc || today.fieldMeta?.btc?.observationRelation !== 'carried-forward')) note('A2:btc:today-not-previous-close', trail, rows);
+    for (const row of rows) {
+      const meta = row.fieldMeta?.btc;
+      if (typeof row.btc === 'number' && meta && Date.parse(meta.observedAt) > Date.parse(`${row.date}T23:59:59.999Z`)) note('A4:btc:observed-after-row', trail, rows);
+    }
+  };
+  const walk = (rows, from, trail) => {
+    seen.add(JSON.stringify(rows));
+    if (trail.length === 4) return;
+    for (let i = from; i < ALL_DAY.runs.length; i++) {
+      const at = ALL_DAY.runs[i];
+      for (const state of [0, 1, 2]) {
+        const next = clone(rows);
+        refreshAllDay(next, at, state);
+        transitions++;
+        const step = [...trail, `${at.slice(5, 16)} ${ALL_DAY_PROVIDER[state]}`];
+        check(next, at, state, step);
+        walk(next, i + 1, step);
+      }
+    }
+  };
+  const seed = [{ date: '2026-11-30', btc: 59000, fieldMeta: { btc: fieldMetaOf('latest-completed-close', '2026-11-30T00:00:00.000Z', { sessionDate: '2026-11-30', valueBasis: undefined }) } }];
+  walk(seed, 0, ['11/30 기록']);
+  return { violations, states: seen.size, transitions };
+}
+
 const describe = (violations) => [...violations].map(([kind, { count, example }]) => `${kind} x${count}: ${JSON.stringify(example).slice(0, 900)}`);
 const chart = createStatechart({ title: 'history.json 한 세션의 기록 (실제 코드 전수 탐색)', nodes: CHART_NODES });
 
@@ -514,6 +626,21 @@ for (const variant of PROVISIONAL_VARIANTS) {
   variantResults.push({ variant: variant.label, broken });
 }
 
+const allDay = exploreAllDay(history);
+if (allDay.states < 150) fail(`24-hour state space collapsed: ${allDay.states} states`);
+if (allDay.violations.size) {
+  for (const line of describe(allDay.violations)) console.error(`[${GATE}] ${line}`);
+  fail(`${allDay.violations.size} 24-hour invariant(s) violated over ${allDay.states} states`);
+}
+for (const variant of ALL_DAY_VARIANTS) {
+  const mod = variant.replacements.length ? await importVariant(MODULE, variant.replacements, variant.label) : history;
+  const run = exploreAllDay(mod, { order: variant.order || 'lane' });
+  const broken = [...new Set([...run.violations.keys()].map((kind) => kind.split(':')[0]))].sort();
+  const missed = variant.expect.filter((id) => !broken.includes(id));
+  if (missed.length) fail(`variant "${variant.label}" should break ${missed.join(', ')} but the check passed it (broken: ${broken.join(', ') || 'none'}) — the model lost the power to fail`);
+  variantResults.push({ variant: variant.label, broken });
+}
+
 const SESSION_MODULE = 'src/domain/market/session/history-session.js';
 const sync = process.argv.includes('--sync');
 const drift = verifyCoverage(GATE, [
@@ -526,6 +653,9 @@ const drift = verifyCoverage(GATE, [
   { module: MODULE, name: 'provisionalCloseTargets', fn: history.provisionalCloseTargets },
   { module: MODULE, name: 'provisionalCloseBar', fn: history.provisionalCloseBar },
   { module: MODULE, name: 'withProvisionalCloses', fn: history.withProvisionalCloses },
+  { module: MODULE, name: 'allDayCompletedCloses', fn: history.allDayCompletedCloses },
+  { module: MODULE, name: 'settleAllDayRows', fn: history.settleAllDayRows },
+  { module: MODULE, name: 'carryAllDayCells', fn: history.carryAllDayCells },
   { module: SESSION_MODULE, name: 'observationSessionDate', fn: historySession.observationSessionDate },
   { module: SESSION_MODULE, name: 'historyObservationSession', fn: historySession.historyObservationSession },
   { module: SESSION_MODULE, name: 'historyHeldSessionDate', fn: historySession.historyHeldSessionDate },
@@ -544,4 +674,4 @@ if (dir) {
     ],
   });
 }
-console.log(JSON.stringify({ ok: true, states: real.states, transitions: real.transitions, offSession: { states: offSession.states, transitions: offSession.transitions }, provisional: { states: provisional.states, transitions: provisional.transitions }, invariants: ['H1', 'H2', 'H3', 'H4', 'H5', 'B1', 'T1', 'T2', 'T3', 'T4', 'P1', 'P2', 'P3', 'P4'], variants: variantResults, synced: sync, chartEdges: chart.edgeCount() }));
+console.log(JSON.stringify({ ok: true, states: real.states, transitions: real.transitions, offSession: { states: offSession.states, transitions: offSession.transitions }, provisional: { states: provisional.states, transitions: provisional.transitions }, allDay: { states: allDay.states, transitions: allDay.transitions }, invariants: ['H1', 'H2', 'H3', 'H4', 'H5', 'B1', 'T1', 'T2', 'T3', 'T4', 'P1', 'P2', 'P3', 'P4', 'A1', 'A2', 'A3', 'A4'], variants: variantResults, synced: sync, chartEdges: chart.edgeCount() }));

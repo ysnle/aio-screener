@@ -9,6 +9,8 @@ import { signedText } from '../../domain/shared/number.js';
 import { registerActions } from '../actions/registry.js';
 import { renderMarkdownLight } from './answer-markdown.js';
 import { installAnswerLinkClose } from './answer-links.js';
+import { attachAnswerChrome, paintShapeFollowUps, quoteMomentOf } from './answer-chrome.js';
+import { screenQuestions, screenSubjects } from '../../domain/ai/screen-questions.js';
 
 const window = globalThis;
 installChatGlobals(window);
@@ -1517,28 +1519,8 @@ var _aiCtxMap = {
   'market-news':'market-news','breadth':'breadth','sentiment':'sentiment',
   'principles':'principles','atlas':'atlas' // KR 테마·거시 sections live in themes/macro; their kr-* keys are retired
 };
-// Codex browser audit H13: chips promised timing, entry conditions and risk scores the product does not
-// produce. They now ask what the screen can answer — why signals disagree, what would prove a reading
-// wrong, what evidence is missing.
-var _aiDefaultChips = {
-  'home':['오늘 엇갈리는 신호','이 판단이 틀릴 조건','현재 빠진 근거','다른 화면과 맞춰 보기'],
-  'technical':['추세 상태 설명','이동평균 위치 해석','셋업이 없는 이유','이 차트를 반박하는 신호'],
-  'macro':['성장·물가 판정 근거','금리 경로에 주는 의미','유가가 물가로 번지는 조건','지표가 엇갈리는 이유'],
-  'fxbond':['금리 변화의 원인 분해','실질금리와 기대물가','수익률곡선 읽기','환율과 금리의 연결'],
-  'fundamental':['이익의 질 점검','밸류에이션의 전제','재무제표 연결','업종에 맞는 지표'],
-  'themes':['가격이 앞서는 업종','상대강도와 기간','테마 안의 차이','이 흐름이 꺾이는 신호'],
-  'portfolio':['포트폴리오 종합 분석','보유 종목 점검','매매 복기','다음 학습 과제'],
-  'signal':['지표가 엇갈리는 이유','이 해석이 틀릴 조건','현재 빠진 근거','매도 우위일(분배일) 해석'],
-  'screener':['조건이 고른 이유','섹터 쏠림 점검','결측·저신뢰 종목','검증 결과 읽기'],
-  'ticker':['투자 논지 점검','이 논지가 틀릴 조건','재무/뉴스 검증','17관점 리포트'],
-  'theme-detail':['이 테마가 강한 근거','밸류체인 해석','구성 종목 간 차이','깨지는 신호'],
-  'briefing':['오늘 시장 요약','주요 촉매','거시 리스크','포트폴리오 영향'],
-  'market-news':['오늘 핵심 뉴스','뉴스가 시장에 미친 영향','섹터별 뉴스 흐름','추가 확인할 이슈'],
-  'breadth':['시장 폭 건강도','상승/하락 종목 해석','시장 폭과 추세 비교','숨은 약세 신호'],
-  'sentiment':['공포탐욕 해석','VIX와 심리 연결','심리와 신용이 엇갈리는 이유','이 심리 판단이 틀릴 조건'],
-  'principles':['시장 원리 설명','경제에서 기업까지 연결','반대 시나리오','실제 데이터로 확인'],
-  'atlas':['AI 시스템 원리','AI 가치사슬','전력·메모리 병목','기업·현금흐름 연결']
-};
+// The chips are three questions from the open screen (screen-questions.js); this map holds only a screen's own (panel-contexts.js).
+var _aiDefaultChips = {};
 
 function toggleAIPanel() {
   var p = document.getElementById('ai-panel');
@@ -1693,7 +1675,7 @@ function updateAIPanelContext(pageId) {
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
   // 칩 복원
-  var chips = _aiDefaultChips[ctxId] || [];
+  var chips = _aiDefaultChips[ctxId] || screenQuestions(ctxId, screenSubjects(window));
   var chipsEl = document.getElementById('ai-panel-chips');
     if (chipsEl) {
     chipsEl.innerHTML = chips.map(function(c) {
@@ -1952,6 +1934,8 @@ async function chatSendUnified(_aioDispatchOptions) {
   var _uniUseClaudeWebSearch = false;
   var _uniWsDecided = false, _uniSearchInternalReady = false, _uniPolicy = null, _uniMode = 'analysis';
   var _uniScreenSubject = '', _uniPortfolioData = false, _uniToolScreen = false, _uniToolFlags = {};
+  var _uniFrame = null, _uniShape = null;
+  state._turnFrame = null;
   // One decision used before the status blocks are written (and again only if preparation threw before it). The
   // answer mode is chosen here: search is offered in every mode except quick.
   var _uniDecideWebSearch = function() {
@@ -2017,6 +2001,8 @@ async function chatSendUnified(_aioDispatchOptions) {
     state._turnEntities = window.AIO && typeof window.AIO.chatTurnEntities === 'function' ? window.AIO.chatTurnEntities({ tickers: detectedTickers, themeId: ctxId === 'theme-detail' ? window._currentThemeId : null }) : [];
     var _uniLeanBase = window.AIO.composeLeanPrompt({ screenTitle: ctx.title || ctxId, tickers: detectedTickers, screenBasis: typeof window._aioScreenBasisContext === 'function' ? window._aioScreenBasisContext() : '', profile: _buildUserProfileContext(), query: q, plan: _uniQuestionPlan, state: state });
     sysPrompt = _uniLeanBase.prompt; _uniTickerData = _uniLeanBase.stockRows;
+    // The question frame's answer shape (answer-shapes.js) lays the answer out and picks its app-drawn parts.
+    _uniFrame = state._turnFrame || null; _uniShape = _uniFrame && _uniFrame.shape || null;
     var _uniResearchDecision = _uniQuestionPlan && _uniQuestionPlan.researchDecision || null;
     var _uniResearchPlan = _uniQuestionPlan && _uniQuestionPlan.researchPlan || null;
     var _uniResearchRequired = !!(_uniResearchDecision && _uniResearchDecision.requirement === 'REQUIRED');
@@ -2165,10 +2151,13 @@ async function chatSendUnified(_aioDispatchOptions) {
   // What the answer's figures are checked against: the injected data blocks, without the earlier-conversation and
   // reader-note blocks (their numbers are as of another day) and without the instruction tail.
   var _uniReferenceText = window.AIO && typeof window.AIO.answerReferenceText === 'function' ? window.AIO.answerReferenceText(sysPrompt) : '';  var modelOpts = { modelKey: selectedModelKey, maxTokens: _uniMode === 'quick' ? 4000 : selectedModelKey === 'luna-medium' ? 12000 : 8000 }; // Reasoning tokens share this cap
-  sysPrompt += window.AIO && typeof window.AIO.answerModeGuide === 'function' ? window.AIO.answerModeGuide(_uniMode) : '';
+  // With an answer shape its "답의 구성" block (in the question reading) lays the answer out; the mode guide is kept only for
+  // the decision and outlook modes, which carry the decision frame.
+  if (!_uniShape || /^(decision|outlook)$/.test(_uniMode)) sysPrompt += window.AIO && typeof window.AIO.answerModeGuide === 'function' ? window.AIO.answerModeGuide(_uniMode) : '';
   // Tell the model which app-drawn figures will sit under its answer, so the prose can point to them.
   try {
-    sysPrompt += window.AIO.describeAnswerVisuals(window.AIO.chooseAnswerVisuals({ query: q, mode: _uniMode, canonical: (_uniQuestionPlan && _uniQuestionPlan.intent && _uniQuestionPlan.intent.intents) || [], tickers: detectedTickers }));
+    var _uniPicks = window.AIO.chooseAnswerVisuals({ query: q, mode: _uniMode, canonical: (_uniQuestionPlan && _uniQuestionPlan.intent && _uniQuestionPlan.intent.intents) || [], tickers: detectedTickers });
+    sysPrompt += window.AIO.describeAnswerVisuals(_uniShape && window.AIO.shapeVisuals ? window.AIO.shapeVisuals(_uniPicks, _uniShape) : _uniPicks);
   } catch (_) {}
   // The data tools (src/ai/tools/) travel with every turn. One block about them and the search leads the prompt, which
   // trimming never cuts; their results join the reference text the answer's figures are checked against.
@@ -2301,13 +2290,16 @@ async function chatSendUnified(_aioDispatchOptions) {
       // 데이터 신뢰도 배지
       var _srcBadge = document.createElement('div');
       _srcBadge.className = 'lch-src-badge';
-      _srcBadge.innerHTML = _aioChoosing ? _aioChoosing.sourceBadge(window, ctxId, { ..._uniToolFlags, ticker: _uniTickerData, fundamentals: _uniFundamentalsData, technical: _uniTechnicalData, screener: !!_uniScreenerStr || _uniToolScreen, domain: _uniDomainData, news: _uniNewsCtx, portfolio: _uniPortfolioData, web: !!_uniWebResult, aiWeb: _uniUseClaudeWebSearch }) : ''; // Used evidence only
+      _srcBadge.innerHTML = _aioChoosing ? _aioChoosing.sourceBadge(window, ctxId, { ..._uniToolFlags, ticker: _uniTickerData, fundamentals: _uniFundamentalsData, technical: _uniTechnicalData, screener: !!_uniScreenerStr || _uniToolScreen, domain: _uniDomainData, news: _uniNewsCtx, portfolio: _uniPortfolioData, web: !!_uniWebResult, aiWeb: _uniUseClaudeWebSearch, quoteAt: quoteMomentOf(_uniReferenceText) }) : ''; // Used evidence only
       if (_srcBadge.innerHTML) _bubbleParent.appendChild(_srcBadge);
 
       // Figures drawn by the app from completed bars and filings (never from the model's numbers), placed
       // directly under the answer text. Not drawn when the gate blocked the answer (returned above).
       if (window.AIO && typeof window.AIO.attachAnswerVisuals === 'function') window.AIO.attachAnswerVisuals({ parent: _bubbleParent, before: badgeEl, scroller: document.getElementById('ai-panel-msgs'), query: q, mode: _uniMode,
-        canonical: (_uniQuestionPlan && _uniQuestionPlan.intent && _uniQuestionPlan.intent.intents) || [], tickers: detectedTickers }).catch(function() {});
+        canonical: (_uniQuestionPlan && _uniQuestionPlan.intent && _uniQuestionPlan.intent.intents) || [], tickers: detectedTickers, shape: _uniShape }).catch(function() {});
+
+      var _uniChrome = window.AIO && typeof window.AIO.answerChromeModel === 'function' ? window.AIO.answerChromeModel({ frame: _uniFrame, query: q }) : null;
+      attachAnswerChrome(document, { parent: _bubbleParent, before: badgeEl, model: _uniChrome, glossary: window.GLOSSARY });
 
       // 피드백 버튼
       var _fbId = 'fb-' + Date.now();
@@ -2340,6 +2332,8 @@ async function chatSendUnified(_aioDispatchOptions) {
     var _uniRemembered = window.AIO && typeof window.AIO.rememberReaderNotes === 'function' ? window.AIO.rememberReaderNotes(_uniDoneResult.remember) : '';
     if (_uniRemembered) _appendAIMsg('ai', '<span class="lch-muted" role="status">' + escHtml(_uniRemembered) + '</span>');
 
+    // 이어서 물을 것: with a shape, the model's follow-ups then the shape's; without one, the older readers below.
+    if (paintShapeFollowUps(document, { model: typeof _uniChrome !== 'undefined' ? _uniChrome : null, modelFollowUps: _uniDoneResult.followUps, escape: escHtml })) { _releaseUnifiedRun(); return; }
     var newChips = (_uniDoneResult.followUps && _uniDoneResult.followUps.length)
       ? _uniDoneResult.followUps.slice(0, 3)
       : extractChips(visible);

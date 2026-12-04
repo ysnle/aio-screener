@@ -60,7 +60,7 @@ export function buildMarketFlow({ rotationHistory = null, history = [], themes =
     rose.length ? `오른 업종 ${rose.map(item).join(', ')}` : null,
     fell.length ? `내린 업종 ${fell.map(item).join(', ')}` : null,
     `${sectors.length}개 업종 중 ${up}개 상승`, // The denominator is the sectors observed
-    semisRow ? `반도체(SOXX) ${signed(semisRow.daily)}` : null,
+    semisRow ? `SOXX ${signed(semisRow.daily)}` : null,
     tenYearBp != null ? `미국 10년물 ${signedText(tenYearBp, 0, 'bp')}` : null,
     fear && !fear.blocked ? `공포·탐욕 ${Math.round(fear.score)}(${fear.label})` : null
   ].filter(Boolean);

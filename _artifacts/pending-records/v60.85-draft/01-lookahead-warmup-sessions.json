@@ -1,0 +1,27 @@
+{
+  "p": {
+    "title": "refresh-data가 16시간 동안 미래 참조 검사의 워밍업 구간에서 실패함",
+    "symptom": "12/2 21:22Z부터 모든 refresh-data 실행이 ci-lookahead-check 워밍업 절에서 실패했다. 10년물 종가 하나가 짧은 기록의 상한과 전체 기록의 선 사이에 있어 두 판정이 달랐다.",
+    "root_cause": "워밍업 자르기가 history의 마지막 330개 버킷을 남겼는데 버킷에는 주말·휴일이 섞여 실제 세션은 약 274개였다. 금리 속도 다리는 60개 래치 세션 각각 뒤에 252개 변화 기록이 필요하다.",
+    "fix": "워밍업을 버킷이 아니라 세션 330개로 자르고, 파일이 필요보다 짧으면 그 사실을 적는다(hotfix 5d82de756, origin에 push됨).",
+    "violated_rule": "기간은 버킷이 아니라 세션으로 센다",
+    "prevention": "ci-lookahead-check가 세션 기준 워밍업으로 전체 파일과 같은 판정을 내는지 본다.",
+    "verification": "node scripts/ci-lookahead-check.mjs",
+    "files": [
+      "scripts/ci-lookahead-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-V6085-01",
+      "text": "{P} refresh-data가 16시간 동안 미래 참조 검사의 워밍업 구간에서 실패함 — 재발 검사",
+      "verify_by": "scripts/ci-lookahead-check.mjs — 'warm-up: <axis> reads … on the full file but … with the last 330 sessions' (실데이터 검사; 고정 fixture 반례 없음)"
+    }
+  ],
+  "qa_section": "v60.85 화면 개편·종가 기록 배치",
+  "changelog": [
+    "미래 참조 검사의 워밍업을 세션 수로 셈({P})"
+  ],
+  "note": "화면 개편(DESIGN 2026-12-02)과 종가·세션 기록 수정"
+}

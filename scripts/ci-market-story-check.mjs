@@ -31,7 +31,7 @@ import * as aiChainDomain from '../src/domain/briefing/ai-chain-flow.js';
 import { indexSaid } from '../src/domain/briefing/day-account.js';
 import { openingFacts } from './lib/claim-facts.mjs';
 import { todayVerdictFrom } from './build-scenario-state.mjs';
-import { paintHomeFace, paintSignalFace } from '../src/ui/components/market-story.js';
+import { paintSignalFace } from '../src/ui/components/market-story.js';
 import { SCREEN_STORY, SCREEN_FACE, HOME_LINES, screenFaceLine } from '../src/domain/market/story/screen-story.js';
 import { sessionDivergences, DIVERGENCE_RULES } from '../src/domain/market/day/day-cause.js';
 import { koreaBigMoveSaid, KOREA_BIG_MOVE_PCT } from '../src/domain/market/korea/korea-session-link.js';
@@ -231,10 +231,10 @@ await runSections('market-story', [
   const line = (opening) => opening.lines.find((item) => item.id === 'diagnosis');
   check('v60.50 the diagnosis line: the state word as its label, one reason, the spread (its speed only when fast) and one flip condition', () => {
     assert.equal(line(fast).label, '쏠림 되돌림', 'v60.50 diagnosis-words');
-    assert.match(line(fast).said.text, /^나스닥 100이 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 352bp, 5거래일 \+32bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
+    assert.match(line(fast).said.text, /^나스닥 100이 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 352bp, 5거래일\([\d/ →]+\) \+32bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
     assert.match(line(calm).said.text, /^나스닥 100이 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 322bp\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
     assert.equal(line(stress).label, '금융 불안형', 'v60.50 diagnosis-words');
-    assert.match(line(stress).said.text, /^신용 스프레드가 490bp로 금융 불안 기준\(450bp\) 위, 5거래일 \+30bp로 빠르게 확대 중\. 450bp 아래로 돌아오면 다시 판단\.$/, 'v60.50 diagnosis-words');
+    assert.match(line(stress).said.text, /^신용 스프레드가 490bp로 금융 불안 기준\(450bp\) 위, 5거래일\([\d/ →]+\) \+30bp로 빠르게 확대 중\. 450bp 아래로 돌아오면 다시 판단\.$/, 'v60.50 diagnosis-words');
     assert.equal(line(recession).label, '침체형', 'v60.50 diagnosis-words');
     assert.match(line(recession).said.text, /^동일가중도 나스닥 100만큼 내렸고\(격차 [\d.]+%p\) 실업률 3개월 평균이 1년 저점보다 [\d.]+%p 높습니다\. 신용 스프레드는 380bp, 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
     assert.equal(line(hold).label, '판단 보류', 'v60.50 diagnosis-words');
@@ -272,7 +272,7 @@ await runSections('market-story', [
   check('v60.50 an old-shape today-verdict.json (no story) still paints its verdict, heroLine and counts', () => {
     assert.equal(before['home-hero-total'].textContent, '부담 우세', 'v60.50 verdict-record-shapes');
     assert.equal(before['home-hero-first'].textContent, old.heroLine, 'v60.50 verdict-record-shapes');
-    assert.equal(before['home-hero-counts'].textContent, '양호 0, 중립 3, 부담 3', 'v60.50 verdict-record-shapes');
+    assert.equal(before['home-hero-counts'].textContent, '미국 요인 6개 중 부담 3개', 'v60.50 verdict-record-shapes');
   });
   const after = await paint({ ...old, story: { asOf, diagnosis: '쏠림 되돌림', lines } });
   check('v60.50 a record with story paints the lede and the diagnosis line (its word first) on 오늘, the verdict stays a tag', () => {
@@ -423,9 +423,11 @@ await runSections('market-story', [
   check('v60.51 RULES.story.reboundPct is 5 (half the correction line)', () => assert.equal(S.reboundPct, S.correctionPct / 2, 'v60.51 rebound'));
   check('v60.51 the 11/23 shape: 반등 시도, the lede says the bounce and the fall (two numbers), then the 200-day lines', () => {
     assert.equal(rebound.rebound?.state, 'attempt', 'v60.51 rebound');
-    assert.equal(said(rebound, 'lede').text, '반도체(SOX)는 하루 14% 반등했지만 고점 대비로는 아직 35% 아래, 약세장입니다. S&P 500과 나스닥 100이 모두 200일선 아래라 추세 전환은 아직 확인 전입니다.', 'v60.51 rebound');
+    // v60.85: a session that crossed a line of the Nasdaq-100 or the S&P 500 says both ladders (rebound-track.js) in place of
+    // the 200-day sentence; the crossing sessions are dates, not figures.
+    assert.equal(said(rebound, 'lede').text, '반도체(SOX)는 하루 14% 반등했지만 고점 대비로는 아직 35% 아래, 약세장입니다. 나스닥 100: 20일선 회복(11/23), 50일선·200일선 아래; S&P 500: 20일선 회복(11/23), 50일선 회복(11/23), 200일선 아래. 추세 전환은 아직 확인 전입니다.', 'v60.51 rebound');
     assert.doesNotMatch(said(rebound, 'lede').text, /하락입니다/, 'v60.51 a rebound day is not read as a fall');
-    assert.ok((said(rebound, 'lede').text.replace(/나스닥 100|S&P 500|\d+일선/g, '').match(/\d+(?:\.\d+)?/g) || []).length <= 2, 'v60.51 at most two numbers in the lede');
+    assert.ok((said(rebound, 'lede').text.replace(/나스닥 100|S&P 500|\d+일선|\(\d{1,2}\/\d{1,2}\)/g, '').match(/\d+(?:\.\d+)?/g) || []).length <= 2, 'v60.51 at most two numbers in the lede');
     assert.deepEqual(rebound.lines.map((line) => line.id), ['session', 'lede', 'diagnosis', 'watch', 'records'], 'v60.51 the diagnosis line stays; the conditions line follows it');
     for (const id of ['lede', 'watch']) cleanSaid(said(rebound, id));
   });
@@ -524,6 +526,24 @@ await runSections('market-story', [
     assert.equal(track.day, 7, 'v60.56 rebound-track');
     assert.deepEqual(track.rows.map((row) => `${row.date}:${row.day}`), ['2026-11-24:2', '2026-11-25:3', '2026-11-27:4', '2026-11-30:5', '2026-12-01:6', '2026-12-02:7'], `v60.56 rebound-track: ${RULES.reboundTrack.sessionsMax} rows, oldest first`);
     assert.deepEqual({ met: track.confirm.met, text: track.confirm.said.text }, { met: true, text: '11/27 나스닥 종합 반등 확인 신호(FTD)가 나왔습니다.' }, 'v60.56 rebound-track');
+  });
+  check('v60.85 rebound ladder: each index on its 20/50/200-day lines with the session that crossed each since the low, the up-streak, the count line and the AI fact', () => {
+    const opening = build(day2);
+    const ladder = opening.track.ladder;
+    assert.deepEqual(ladder.rows.map((row) => row.id), ['sox', 'ndx', 'spx', 'rsp'], 'v60.85 ladder: the tracker\'s columns');
+    for (const row of ladder.rows) {
+      assert.deepEqual(row.cells.map((cell) => cell.n), [20, 50, 200], 'v60.85 ladder: one cell per line');
+      for (const line of row.lines) {
+        const e = opening.rows[row.id].episode;
+        assert.equal(line.over, e.close > e[`ma${line.n}`], `v60.85 ladder: ${row.id} ${line.n} side is the episode average's`);
+        if (line.since) assert.ok(line.since > '2026-11-20' && line.since <= '2026-11-24', 'v60.85 ladder: a crossing is a session after the low');
+      }
+      assert.ok(row.sessions === 2 && row.upDays <= 2 && row.streak <= 2, `v60.85 ladder: ${row.id} counts sessions after the low`);
+    }
+    assert.equal(ladder.said.text, '반도체(SOX): 20일선 회복(11/23), 50일선·200일선 아래 · 2일 연속 상승(저점 뒤 2일 중 2일 상승); 나스닥 100: 20일선 회복(11/23), 50일선·200일선 아래 · 2일 연속 상승(저점 뒤 2일 중 2일 상승); '
+      + 'S&P 500: 20일선 회복(11/23), 50일선 회복(11/23), 200일선 아래 · 2일 연속 상승(저점 뒤 2일 중 2일 상승); 동일가중: 20일선 회복(11/23), 50일선·200일선 아래 · 2일 연속 상승(저점 뒤 2일 중 2일 상승)', 'v60.85 ladder');
+    assert.match(ladder.read.text, /^11\/24 종가 기준 4개 지수 가운데 20일선 위 \d개, 50일선 위 \d개, 200일선 위 \d개입니다\.$/, 'v60.85 ladder: the count line');
+    assert.ok(openingFactLines(opening).some((line) => line.startsWith('반등 추적 이동평균선·연속 상승(') && line.includes(ladder.said.text)), 'v60.85 ladder: the chat\'s rebound group carries it');
   });
   check('v60.56 rebound-track: a close missing on a session is 자료 없음 in its cell, never the neighbouring close', () => {
     const gap = day2.map((row) => (row.date === '2026-11-23' ? (({ rsp, ...rest }) => rest)(row) : row));
@@ -636,7 +656,7 @@ await runSections('market-story', [
       '신용 확인 — 하이일드 스프레드 376bp(11/20) → 350bp(11/23)',
       '달러 확인 — 달러 지수 104.00(11/20) → 103.00(11/23)',
       '변동성 확인 — VIX 35.89(11/20) → 24.00(11/23), 3개월 VIX 26.00',
-      '참여 폭 확인 — 50일선 위 종목 43%(11/20) → 53%(11/23), 동일가중 +2.2%',
+      '참여 폭 확인 — 50일선 위 종목 43%(11/20) → 53%(11/23), 동일가중 11/20 저점 뒤 +2.2%',
       '비트코인 확인 — 비트코인 58,000(11/20) → 61,000(11/23)',
       '유가·금리 확인 — WTI 83.40(11/20) → 80.00(11/23), 미 10년물 4.91%(11/20) → 4.85%(11/23)'], 'v60.53 rebound quality: one row per check, both ends with their dates');
     assert.deepEqual(q.checks.map((row) => [row.id, row.label, row.met]), [['credit', '신용', true], ['dollar', '달러', true], ['volatility', '변동성', true], ['breadth', '참여 폭', true], ['crypto', '비트코인', true], ['crossAsset', '유가·금리', true]], 'v60.53 rebound quality: check shape');
@@ -645,6 +665,15 @@ await runSections('market-story', [
     const lines = openingFactLines(opening);
     assert.ok(lines.includes(`반등의 다른 시장 확인(저점과 최근 종가를 같은 거래일끼리 비교, 원인 단정 아님): 뒷받침됨 — ${q.said.text}`), 'v60.53 rebound quality: the AI gets the screen\'s verdict');
     assert.equal(lines.filter((line) => line.startsWith('반등의 다른 시장 항목: ')).length, 6, 'v60.53 rebound quality: and every row');
+  });
+  const { reboundQualityOf } = await import('../src/domain/market/story/rebound-quality.js');
+  check('v60.85 rebound quality: bitcoin carried forward past the latest close is not marked 확인 from the older close', () => {
+    const { history, macroHistory, opening } = crossMarket({ ends: CONFIRMING });
+    const later = { date: '2026-11-24', btc: 61000, fieldMeta: { btc: { observationRelation: 'carried-forward', carriedFrom: NOW } } };
+    const q = reboundQualityOf(opening.rebound, { history: [...history, later], macroHistory, through: NOW });
+    const crypto = q.checks.find((row) => row.id === 'crypto');
+    assert.equal(crypto.met, null, 'v60.85 rebound quality: a 24-hour market with no newer print is 자료 없음');
+    assert.equal(crypto.said.text, '비트코인 자료 없음 — 비트코인 58,000(11/20) → 61,000(11/23), 11/24 값 없음', 'v60.85 rebound quality: the row names the day without a value');
   });
   check('v60.53 rebound quality: one of four confirms — 확인 부족, not 지수만 반등, and no short-covering note', () => {
     const { opening } = crossMarket({ ends: { dxy: [103, 104], vix: [35.89, 27], vix3m: [30.94, 26], breadth50: [43, 53], rsp: [186, 190] }, hy: [3.5, 3.76] });
@@ -709,7 +738,7 @@ await runSections('market-story', [
     assert.equal(said(opening, 'lede').text, '반도체(SOX)는 고점에서 43% 내린 약세장이고 나스닥 100은 약세장 문턱입니다. 시장 전체는 조정에 그쳐, 쏠림이 되돌려지는 하락입니다.', 'v60.50 crash-11-20');
     assert.equal(opening.diagnosis.state, 'unwind', 'v60.50 crash-11-20');
     // The credit figure is whatever the published series holds for that close (it arrives a session late and is not pinned here).
-    assert.match(said(opening, 'diagnosis').text, /^나스닥 100이 동일가중보다 12\.7%p 더 내렸고 신용 스프레드는 \d+bp(?:.\d+\/\d+.)?, 5거래일 \+\d+bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 crash-11-20');
+    assert.match(said(opening, 'diagnosis').text, /^나스닥 100이 동일가중보다 12\.7%p 더 내렸고 신용 스프레드는 \d+bp(?:.\d+\/\d+.)?, 5거래일\([\d/ →]+\) \+\d+bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 crash-11-20');
     assert.equal(opening.rebound, null, 'v60.51 crash-11-20: no rebound read on the crash close');
     assert.deepEqual(opening.lines.map((line) => line.id), ['session', 'lede', 'diagnosis', 'records'], 'v60.51 crash-11-20: the 11/20 face keeps its three lines');
     assert.deepEqual(opening.bars.bars.map((bar) => `${bar.label} ${bar.valueText}`), ['반도체(SOX) -42.5%', '나스닥 100 -19.8%', 'S&P 500 -11.6%', '다우 -11.4%', '동일가중 -7.1%'], 'v60.50 crash-11-20');
@@ -737,7 +766,7 @@ await runSections('market-story', [
     { id: 'stock:AAPL:2026-11-24', kind: 'stock-move', subjects: ['AAPL'], date: '2026-11-24', change: 1.4, materiality: 90 },
     { id: 'stock:OLD:2026-11-23', kind: 'stock-move', subjects: ['OLD'], date: '2026-11-23', change: -30, materiality: 100 }] });
   const prints = (sessionDate) => ({ sessionDate, rows: [{ symbol: 'SMALL', changePct: -7.2, highPct: 1.1, lowPct: -8.0, indexWeight: 0.06 }, { symbol: 'DELL', changePct: 0.9, highPct: 12.4, lowPct: -0.4, indexWeight: 0.16 }, { symbol: 'NOPRINT', changePct: null, indexWeight: 0.5 }] });
-  const briefs = { briefs: [{ symbol: 'DELL', nameKo: '델테크놀로지스', kind: 'earnings', eventDate: '2026-11-24', figures: [{ label: 'EPS' }, { label: '비GAAP EPS', estimate: { surprisePct: 40.1 } }] }] };
+  const briefs = { briefs: [{ symbol: 'DELL', nameKo: '델테크놀로지스', kind: 'earnings', eventDate: '2026-11-24', figures: [{ label: 'EPS' }, { label: '비GAAP EPS', metric: 'eps_diluted', value: '$2.10', estimate: { surprisePct: 40.1, value: 1.5, providerActual: 2.1015 } }] }] };
   const build = (history, more = {}) => buildMarketOpening({ history, macroHistory: credit(3.2), ...more });
   const gave = build(day2, { day: ledger('2026-11-24'), afterHours: prints('2026-11-24'), briefs, regularMoves: { DELL: -11.8 } });
   check('v60.55 the session leads: its moves, what the signs say together, and the share of the rebound given back', () => {
@@ -751,6 +780,13 @@ await runSections('market-story', [
   });
   check('v60.55 after-close reporters by index weight with the regular session beside the extended print; a row without a print is left out', () => {
     assert.equal(said(gave, 'after-hours').text, '델테크놀로지스(DELL) EPS 예상 대비 +40.1%에 시간외 +0.9%, 한때 +12.4%(정규장 -11.8%), SMALL 시간외 -7.2%. 시간외 가격은 잠정값입니다.', 'v60.55 session-read: an extreme the last print left is said; one it stayed near is not');
+    // v60.85 (live RBRK 11/30: 브리핑 -15.2% beside 재무 공시 -17.5%): the prints carry their latest moment in KST, so a
+    // report's later latest trade (event-briefs reactionText, its own moment) reads as another time, not another value.
+    const stamped = prints('2026-11-24');
+    stamped.rows = stamped.rows.map((row, i) => ({ ...row, observedAt: ['2026-11-25T00:59:54.000Z', '2026-11-25T00:40:00.000Z', null][i] }));
+    const dated = build(day2, { day: ledger('2026-11-24'), afterHours: stamped, briefs, regularMoves: { DELL: -11.8 } });
+    assert.match(said(dated, 'after-hours').text, /시간외 가격은 11\/25 09:59 체결까지의 잠정값입니다\.$/, 'v60.85 session-read: the after-hours line names its last print time');
+    assert.deepEqual(unclaimedFigures(said(dated, 'after-hours')), [], 'v60.85 session-read: the time is not an unclaimed figure');
   });
   check('v60.55 why the S&P 500 moved less: the heaviest sector, the rest summed, the sectors that went the other way; silent when the split is another session or does not add up to the index', () => {
     assert.equal(said(gave, 'split').text, 'S&P 500 -0.5% 가운데 기술(비중 36%)이 1.0%p 끌어내렸고, 나머지 업종은 합쳐 0.5%p 끌어올렸습니다. 헬스케어 +2.9%, 금융 +0.9%가 올랐습니다. 동일가중과 다우는 기술 비중이 작아 그만큼 덜 움직였습니다.', 'v60.55 session-read: a sector under the weight or the move floor is not named');
@@ -772,6 +808,13 @@ await runSections('market-story', [
     const quiet = build(after(day1, '2026-11-24', { sox: 1.003, ndx: 1.002, spx: 1.001, rsp: 1.001 }), { day: ledger('2026-11-24') });
     assert.equal(said(quiet, 'session').text, '11/24 반도체(SOX) +0.3%, 나스닥 100 +0.2%, S&P 500 +0.1%, 동일가중 +0.1%.', 'v60.55 session-read');
     assert.equal(said(quiet, 'gathered').text, '', 'v60.55 session-read');
+  });
+  check('v60.85 a quiet Nasdaq-100 can still split: semis fell, the equal weight rose — the shape is said; a 0.0% move reads 보합 with its side', () => {
+    const split = build(after(day1, '2026-11-24', { sox: 0.974, ndx: 0.994, spx: 0.9996, rsp: 1.005 }));
+    assert.equal(said(split, 'session').text, '11/24 반도체(SOX) -2.6%, 나스닥 100 -0.6%, S&P 500 보합(-0.04%), 동일가중 +0.5%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다.', 'v60.85 session-read 12/2 shape');
+    assert.deepEqual(unclaimedFigures(said(split, 'session')), [], 'v60.85 session-read: the 보합 figure is still a claim');
+    const same = build(after(day1, '2026-11-24', { sox: 0.974, ndx: 0.994, spx: 0.997, rsp: 0.998 }));
+    assert.doesNotMatch(said(same, 'session').text, /버틴 날/, 'v60.85 session-read: a day the equal weight also fell is not a split');
   });
   check('v60.55 the AI fact lines carry the same three session lines, ahead of the standing', () => {
     const lines = openingFactLines(gave);
@@ -896,45 +939,49 @@ await runSections('market-story', [
   const doc = { createElement: node, createTextNode: (text) => ({ tag: '#text', textContent: text, children: [], dataset: {} }) };
   const all = (item) => [item, ...item.children.flatMap(all)];
   const textOf = (item) => all(item).map((part) => part.textContent).join('');
-  check('v60.75 faces: 오늘 paints the session, why it moved, where the fall stands — no other market, rebound, earnings or record line, each said once', () => {
-    const home = node('div');
-    assert.ok(paintHomeFace(doc, home, cross), 'v60.75 faces');
-    assert.deepEqual(home.children.map((child) => child.dataset.part || child.className).filter((part) => part !== 'fall-bars'), HOME_LINES.filter((id) => cross.lines.some((line) => line.id === id)), 'v60.75 faces: HOME_LINES in order');
-    assert.ok(!all(home).some((item) => /opening-cross|rebound-track/.test(item.className) || ['earnings', 'watch', 'records', 'gathered', 'spread', 'split'].includes(item.dataset.part)), 'v60.75 faces: the owners\' lines are not on 오늘');
-    const diagnosis = cross.lines.find((line) => line.id === 'diagnosis');
-    assert.equal(textOf(home).split(diagnosis.said.text).length - 1, 1, 'v60.75 faces: the diagnosis once');
-    assert.ok(all(home).some((item) => item.className === 'sx-chip sx-chip--sm' && item.textContent === diagnosis.label), 'v60.75 faces: its state word a small tag');
+  check('v60.85 faces (DESIGN 2026-12-02): 오늘 is seven blocks in order; its headline is the session shape with the intraday path, its why block the merged event rows; the opening paragraphs stay on their owners', () => {
+    const face = readFileSync(resolve(root, 'src/ui/components/home-face.js'), 'utf8');
+    assert.match(face, /HOME_BLOCKS = Object\.freeze\(\['home-score-hero', 'home-why', 'home-flow', 'home-rebound', 'home-korea', 'home-ahead', 'home-daily-loop'\]\)/, 'v60.85 faces: seven blocks');
+    assert.match(face, /session\?\.shape/, 'v60.85 faces: the headline is session-read\'s shape');
+    assert.match(face, /whyRows\(/, 'v60.85 faces: the why block reads why-rows.js');
+    assert.doesNotMatch(face, /crossBlock|openingFolds|id === '(session|diagnosis|catalysts|split|gathered)'/, 'v60.85 faces: no opening paragraph on 오늘 (the fall\'s lede line only)');
+    assert.doesNotMatch(readFileSync(resolve(root, 'src/ui/components/market-story.js'), 'utf8'), /export function paintHomeFace/, 'v60.85 faces: the old 오늘 face is gone');
   });
-  check('v60.75 faces: 시장 상태 — the six axes under the verdict (index.html), then the rebound section, where the fall stands, and the session under 직전 세션', () => {
+  check('v60.85 faces (DESIGN 2026-12-02): 시장 상태 — verdict, what changed and the factors (index.html), then the rebound block; the fall and the session are 오늘\'s, one row away', () => {
     const html = readFileSync(resolve(root, 'index.html'), 'utf8');
     const hero = html.slice(html.indexOf('class="mk-hero__main"'), html.indexOf('id="regime-leaders"'));
     const at = (id) => hero.indexOf(`id="${id}"`);
-    assert.ok(at('regime-overall') >= 0 && at('regime-overall') < at('regime-tally') && at('regime-tally') < at('regime-board') && at('regime-board') < at('regime-previous') && at('regime-previous') < at('regime-opening'), 'v60.76 faces: verdict, its tally right under it, its six-axis reasons, five sessions ago, then the opening');
+    assert.ok(at('regime-overall') >= 0 && at('regime-overall') < at('regime-previous') && at('regime-previous') < at('regime-tally') && at('regime-tally') < at('regime-board'), 'v60.85 faces: verdict, what changed, its tally, its factors');
+    assert.ok(html.indexOf('id="regime-rebound"') > html.indexOf('id="regime-leaders"') && html.indexOf('id="regime-opening"') > html.indexOf('id="regime-rebound"'), 'v60.85 faces: the rebound block after the hero');
     const host = node('div');
     assert.ok(paintSignalFace(doc, host, cross), 'v60.75 faces');
     const parts = host.children.map((child) => child.dataset.part || child.className);
     assert.equal(parts[0], 'mk-opening__rebound', 'v60.75 faces: what would change it first');
-    assert.deepEqual(host.children[0].children.map((child) => child.dataset.part).filter((part) => ['track', 'cross', 'watch'].includes(part)), ['track', 'cross', 'watch'], 'v60.75 faces: the tracker, the other markets, the rebound paragraph');
-    assert.ok(parts.indexOf('lede') < parts.indexOf('diagnosis') && parts.indexOf('diagnosis') < parts.indexOf('records'), 'v60.75 faces: then where the fall stands');
-    // The index follows the reader through the three blocks: each opens with an h2 named by its short label.
-    const headings = all(host).filter((item) => item.tag === 'h2');
-    assert.deepEqual(headings.map((item) => item.dataset.indexLabel || item.textContent), ['반등 추적', '하락 위치', '직전 세션'], 'v60.75 faces: the rebound, the fall and the session each open with a heading');
-    assert.ok(headings[0].className === 'rebound-track__head' && host.children.indexOf(headings[1]) === parts.indexOf('lede') - 1 && host.children.at(-1).children[0] === headings[2], 'v60.75 faces: the tracker\'s own head, 하락 위치 right before the lede, 직전 세션 heading the session');
-    const recap = host.children.at(-1);
-    assert.equal(recap.className, 'mk-opening__session', 'v60.75 faces: the session last');
-    assert.deepEqual(recap.children.slice(0, 2).map((child) => child.dataset.part || child.textContent), ['직전 세션', 'session'], 'v60.75 faces');
-    assert.ok(recap.children.some((child) => child.dataset.action === 'showPage' && child.dataset.arg === 'briefing'), 'v60.75 faces: one row to 브리핑');
+    const track = host.children[0].children[0];
+    assert.equal(track.dataset.part, 'track', 'v60.85 faces: the tracker heads the rebound block');
+    const head = all(host).find((item) => item.tag === 'h2');
+    assert.ok(head?.className === 'rebound-track__head' && /일째/.test(textOf(head)), 'v60.85 faces: one heading, 반등 시도 n일째');
+    const raw = all(track).find((item) => item.tag === 'details');
+    assert.ok(raw && all(raw).some((item) => item.className === 'opening-cross'), 'v60.85 faces: the other markets\' rows are the tracker\'s raw table');
     const rows = all(host).filter((item) => item.tag === 'tr' && item.dataset.date);
     assert.deepEqual(rows.map((row) => row.dataset.date), ['2026-11-23', '2026-11-24'], 'v60.56 rebound-track: one row per session, oldest first');
-    // 브리핑 paints the session's own lines (briefing-report.js SESSION_DETAIL): 지수 안에서 and the after-close reports.
-    const elsewhere = ['gathered', 'catalysts', 'split', 'after-hours'];
+    assert.ok(rows.every((row) => all(raw).includes(row)), 'v60.85 faces: the per-session table is folded');
+    const next = host.children.at(-1);
+    assert.ok(next.children.some((child) => child.dataset.action === 'showPage' && child.dataset.arg === 'home'), 'v60.85 faces: one row to 오늘 for the fall and the session');
+    for (const id of ['lede', 'diagnosis', 'session', 'watch']) {
+      const line = cross.lines.find((row) => row.id === id);
+      if (line?.said?.text) assert.equal(textOf(host).split(line.said.text).length - 1, 0, `v60.85 faces: ${id} is not on 시장 상태 › 지금 (오늘 or the guide owns it)`);
+    }
+    for (const id of ['spread', 'records', 'earnings']) {
+      const line = cross.lines.find((row) => row.id === id);
+      if (line?.said?.text) assert.equal(textOf(raw).split(line.said.text).length - 1, 1, `v60.85 faces: ${id} once, in the raw table`);
+    }
     const session = node('div');
     assert.ok(paintSignalFace(doc, session, gave), 'v60.76 faces');
-    for (const id of ['split', 'after-hours']) {
+    for (const id of ['split', 'after-hours', 'gathered', 'catalysts']) {
       const line = gave.lines.find((row) => row.id === id);
-      assert.ok(line && !textOf(session).includes(line.said.text), `v60.76 faces: ${id} is 브리핑's, not on 시장 상태`);
+      if (line?.said?.text) assert.ok(!textOf(session).includes(line.said.text), `v60.76 faces: ${id} is 브리핑's, not on 시장 상태`);
     }
-    for (const line of cross.lines.filter((row) => row.id !== 'cross' && row.id !== 'cross-head')) assert.equal(textOf(host).split(line.said.text).length - 1, elsewhere.includes(line.id) ? 0 : 1, `v60.75 faces: ${line.id} said ${elsewhere.includes(line.id) ? 'on its owner screen only' : 'once'}`);
   });
   check('v60.76 rebound confirmation: the rows are one compact block in the rebound section, the tally said once as its head; each row is what it is, its mark and its figures', () => {
     const host = node('div');
@@ -964,13 +1011,14 @@ await runSections('market-story', [
     assert.equal(screenFaceLine('breadth', { opening: gave, tie }).line.id, 'tie', 'v60.59 story-tie: 시장 폭 shows its own sentence');
     const summary = screenFaceLine('charts', { opening: gave, tie: null });
     assert.equal(summary.summary, true, 'v60.59 story-tie: no own line, the summary');
-    assert.equal(summary.line.said.text, '11/24 반도체(SOX) -8.0%, 나스닥 100 -2.0%, S&P 500 -0.5%, 동일가중 +0.5%. 하락이 주도주에 몰린 날입니다.', 'v60.59 story-tie: the summary is the moves sentence alone, not the give-back');
+    assert.equal(summary.line.said.text, '11/24 하락이 주도주에 몰린 날입니다.', 'v60.85 story-tie: the summary is the session\'s interpreting sentence with its date — the four index moves are 오늘\'s, not repeated on every screen');
     assert.equal(screenFaceLine('themes', { opening: { available: false }, tie }), null, 'v60.59 story-tie: no opening, no line');
     const painted = readFileSync(resolve(root, 'src/ui/components/story-tie.js'), 'utf8');
     assert.match(painted, /screenFaceLine\(screen, \{ opening, tie \}\)/, 'v60.59 story-tie: the tie paints the face rule');
     assert.match(painted, /dataset\.arg = 'home'/, 'v60.59 story-tie: the summary links to 오늘');
     assert.doesNotMatch(painted, /crossBlock|SCREEN_STORY/, 'v60.59 story-tie: no opening rows or packet lines on the face');
-    for (const file of ['src/ui/components/sentiment-board.js', 'src/ui/pages/market.js', 'src/ui/pages/themes.js']) assert.match(readFileSync(resolve(root, file), 'utf8'), /renderStoryTie\(/, `v60.55 story-tie: ${file} paints it`);
+    // v60.85: 테마 paints its own rotation block and 한국 its link lines (see the screen-tie check), not the tie.
+    for (const file of ['src/ui/components/sentiment-board.js', 'src/ui/pages/market.js']) assert.match(readFileSync(resolve(root, file), 'utf8'), /renderStoryTie\(/, `v60.55 story-tie: ${file} paints it`);
     assert.match(readFileSync(resolve(root, 'scripts/lib/screen-reading.mjs'), 'utf8'), /story: SCREEN_STORY\.themes/, 'v60.55 story-tie: the AI packet reads the registry');
   });
   check('v60.59 catalysts: the ledger\'s major+ headlines linked to a move of the session, by materiality, at most three, under the session line and in the AI facts', () => {
@@ -986,10 +1034,6 @@ await runSections('market-story', [
     assert.equal(opening.lines.find((line) => line.id === 'catalysts').label, '촉매', 'v60.59 catalysts');
     assert.ok(openingFactLines(opening).some((line) => line.startsWith('촉매(') && line.endsWith(said(opening, 'catalysts').text)), 'v60.59 catalysts: in the AI facts');
     assert.equal(said(build(day2, { day: base }), 'catalysts').text, '', 'v60.59 catalysts: none qualify, no line');
-    const stub = (tag) => ({ tag, className: '', textContent: '', dataset: {}, style: {}, hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, setAttribute() {} });
-    const face = stub('div');
-    paintHomeFace({ createElement: stub, createTextNode: (text) => ({ textContent: text, children: [], dataset: {} }) }, face, opening);
-    assert.deepEqual(face.children.slice(0, 2).map((child) => child.dataset.part), ['session', 'catalysts'], 'v60.75 faces: without a cause board, 오늘 paints the catalysts under the session line');
   });
   check('v60.59 divergence: each rule fires on two figures of the same session past their lines, and only then', () => {
     const D = '2026-11-24';
@@ -1036,7 +1080,9 @@ await runSections('market-story', [
   const sentimentRead = (state, fear, greed, overheated = false) => ({ state, overheated, ready: Array.from({ length: 6 }, (_, i) => i), fear: Array.from({ length: fear }), greed: Array.from({ length: greed }) });
   // One input per (screen, state): the screen's own verdict as the existing reader hands it.
   const INPUTS = {
-    breadth: (state) => ({ regime: regimeOf([{ id: 'breadth', state }]), history: tnxHistory(4, 4) }),
+    // v60.85: a `narrow-` state is fewer than half of the members moving with the session's side (shape passed by the loops).
+    breadth: (state, shape = 'leaders-down') => ({ regime: regimeOf([{ id: 'breadth', state: state.replace('narrow-', '') }]),
+      history: tnxHistory(4, 4).map((row) => ({ ...row, advanceRatio: state.startsWith('narrow-') === shape.endsWith('-up') ? 0.38 : 0.62 })) }),
     sentiment: (state) => {
       const axis = state === 'fear' ? 'burden' : 'neutral';
       return { regime: regimeOf([], [{ id: 'sentiment', state: axis }]), sentiment: sentimentRead(axis, state === 'fear' ? 4 : 1, state === 'greed' ? 4 : 0, state === 'greed') };
@@ -1048,7 +1094,13 @@ await runSections('market-story', [
     korea: (state) => ({ playbook: playbookOf('KR', state === 'lead' ? ['leading', 'weak'] : ['weak'], '2026-12-01') }),
     charts: (state) => ({ readings: [{ field: 'ndx', asOf: D, trend: { above: 'up', near: 'near50', pullback: 'pullback', under: 'down' }[state], s50: -1.2, s200: 3.4 }] })
   };
-  const keysOf = (screen) => [...new Set(Object.values(SCREEN_TIE_SHAPES[screen]))].flatMap((shapeClass) => SCREEN_TIE_STATES[screen].map((state) => `${shapeClass}:${state}`));
+  const { SCREEN_TIE_QUIET, SCREEN_TIE_LEADS } = await import('../src/domain/content/screen-tie-words.js');
+  const keysOf = (screen) => [...new Set([...Object.values(SCREEN_TIE_SHAPES[screen]), ...(SCREEN_TIE_QUIET[screen] ? [SCREEN_TIE_QUIET[screen]] : []), ...(SCREEN_TIE_LEADS[screen] || [])])]
+    .flatMap((shapeClass) => SCREEN_TIE_STATES[screen].map((state) => `${shapeClass}:${state}`));
+  // v60.85 (DESIGN §4 금리 탭): the 10-year's day fact of the market-day ledger; z 2.3 led on 12/1 (+13bp), z 0.5 did not on 12/2.
+  const tnxDay = (change, z, date = D) => ({ facts: [{ id: `price:tnx:${date}`, kind: 'price', asset: 'tnx', date, change, z }] });
+  // The extra classes each screen reaches beside the shapes: a quiet session (no shape) and a reader's own lead.
+  const EXTRA = { fxbond: [['flat', () => openingOf(-0.6, 0.4), {}], ['day', () => openingOf(-0.6, 0.4), { day: tnxDay(13, 2.3) }]] };
   check('v60.56 screen-tie: the session shape is the session read\'s, and a quiet or half-read session has none', () => {
     for (const shape of SHAPES) assert.equal(sessionShapeOf(openingOf(...MOVES[shape])), shape, `v60.56 screen-tie: ${shape}`);
     assert.equal(sessionShapeOf(openingOf(-0.6, 0.4)), null, 'v60.56 screen-tie: a Nasdaq-100 move under 1% has no shape');
@@ -1060,18 +1112,36 @@ await runSections('market-story', [
       assert.deepEqual(Object.keys(SCREEN_TIE_WORDS[screen]).sort(), keysOf(screen).sort(), `v60.56 screen-tie: ${screen} table keys`);
       const reached = new Set();
       for (const shape of SHAPES) for (const state of SCREEN_TIE_STATES[screen]) {
-        const tie = screenTieOf(screen, { opening: openingOf(...MOVES[shape]), ...INPUTS[screen](state) });
+        const tie = screenTieOf(screen, { opening: openingOf(...MOVES[shape]), ...INPUTS[screen](state, shape) });
         assert.ok(tie, `v60.56 screen-tie: ${screen} ${shape} ${state} gives a sentence`);
         assert.equal(tie.key, `${SCREEN_TIE_SHAPES[screen][shape]}:${state}`, `v60.56 screen-tie: ${screen} ${shape} ${state}`);
+        reached.add(tie.key);
+      }
+      for (const [cls, open, more] of EXTRA[screen] || []) for (const state of SCREEN_TIE_STATES[screen]) {
+        const tie = screenTieOf(screen, { opening: open(), ...INPUTS[screen](state), ...more });
+        assert.equal(tie?.key, `${cls}:${state}`, `v60.85 screen-tie: ${screen} ${cls} ${state}`);
+        assert.deepEqual(unclaimedFigures(tie.said), [], `v60.85 screen-tie: ${screen} ${cls} ${state} figures are claims`);
+        assert.ok(tie.said.text.length <= 70, `v60.85 screen-tie: ${screen} ${cls} ${state} length: ${tie.said.text}`);
         reached.add(tie.key);
       }
       assert.deepEqual([...reached].sort(), keysOf(screen).sort(), `v60.56 screen-tie: ${screen} reaches every key`);
     }
   });
+  check('v60.85 screen-tie: 금리와 환율 leads with the 10-year\'s day when |z| >= 1.5 (12/1 +13bp), else the 20-session read (12/2 +3bp), on a quiet or shaped session', () => {
+    const burden = INPUTS.fxbond('burden');
+    const lead = screenTieOf('fxbond', { opening: openingOf(...MOVES['leaders-up']), ...burden, day: tnxDay(13, 2.3) });
+    assert.equal(lead.key, 'day:burden', 'v60.85 screen-tie fxbond 12/1');
+    assert.match(lead.said.text, /^\d+\/\d+ 10년 금리가 하루 \+13bp, 평소의 2\.3배 움직였습니다\. 20거래일 \+\d+bp로 부담 구간입니다\.$/, 'v60.85 screen-tie fxbond 12/1 text');
+    const usual = screenTieOf('fxbond', { opening: openingOf(-0.6, 0.4), ...burden, day: tnxDay(3, 0.5) });
+    assert.equal(usual.key, 'flat:burden', 'v60.85 screen-tie fxbond 12/2: an ordinary day leaves the 20-session read first');
+    assert.match(usual.said.text, /^\d+\/\d+ 10년 금리 \d+\.\d\d%, 20거래일 [+-]\d+bp로 부담 구간이라/, 'v60.85 screen-tie fxbond 12/2: the quiet read names its close and level');
+    assert.equal(screenTieOf('fxbond', { opening: openingOf(-0.6, 0.4), ...burden, day: tnxDay(13, 2.3, SESSIONS.at(-2)) }).key, 'flat:burden', 'v60.85 screen-tie fxbond: a day fact of another session does not lead');
+    assert.equal(screenTieOf('breadth', { opening: openingOf(-0.6, 0.4), ...INPUTS.breadth('neutral') }), null, 'v60.85 screen-tie: only 금리와 환율 keeps a sentence on a quiet session');
+  });
   check('v60.56 screen-tie: every figure is a claim, no sentence passes 70 characters, and no ending repeats more than twice in a screen', () => {
     for (const screen of SCREEN_TIE_IDS) {
       for (const state of SCREEN_TIE_STATES[screen]) for (const shape of SHAPES) {
-        const { said } = screenTieOf(screen, { opening: openingOf(...MOVES[shape]), ...INPUTS[screen](state) });
+        const { said } = screenTieOf(screen, { opening: openingOf(...MOVES[shape]), ...INPUTS[screen](state, shape) });
         assert.deepEqual(unclaimedFigures(said), [], `v60.56 screen-tie: ${screen} ${state}: ${said.text}`);
         assert.ok(said.text.length <= 70, `v60.56 screen-tie: ${screen} ${state} length ${said.text.length}: ${said.text}`);
         assert.doesNotMatch(said.text, /뜻합니다|읽습니다|자리/, `v60.56 screen-tie: ${screen} no lecture: ${said.text}`);
@@ -1084,7 +1154,8 @@ await runSections('market-story', [
     const down = openingOf(...MOVES['leaders-down']);
     const none = (screen, input, label) => assert.equal(screenTieOf(screen, input), null, `v60.56 screen-tie: ${screen} ${label}`);
     for (const screen of SCREEN_TIE_IDS) {
-      none(screen, { opening: openingOf(0.4, 0.2), ...INPUTS[screen](SCREEN_TIE_STATES[screen][0]) }, 'quiet session');
+      // v60.85: 금리와 환율 keeps its own read on a quiet session (SCREEN_TIE_QUIET), checked above.
+      if (!SCREEN_TIE_QUIET[screen]) none(screen, { opening: openingOf(0.4, 0.2), ...INPUTS[screen](SCREEN_TIE_STATES[screen][0]) }, 'quiet session');
       none(screen, { opening: { available: false }, ...INPUTS[screen](SCREEN_TIE_STATES[screen][0]) }, 'no opening');
       none(screen, { opening: down }, 'no state input');
     }
@@ -1104,10 +1175,30 @@ await runSections('market-story', [
     const tie = readFileSync(resolve(root, 'src/ui/components/story-tie.js'), 'utf8');
     assert.match(tie, /replaceChildren\(\.\.\.\(first \? \[first\] : \[\]\), \.\.\.\(context\.extra/, 'v60.59 story-tie: the one face line leads, the page\'s own lines after it');
     const themesPage = readFileSync(resolve(root, 'src/ui/pages/themes.js'), 'utf8');
-    assert.match(themesPage, /renderStoryTie\(\{ documentRef, root, screen: 'themes', context: \{ playbook \} \}\)/, 'v60.56 screen-tie: 테마 passes the playbook');
-    assert.match(themesPage, /renderStoryTie\(\{ documentRef, root, screen: 'korea', context: \{ playbook, extra \} \}\)/, 'v60.57 korea-link: 한국 passes the playbook and its link lines');
-    assert.match(readFileSync(resolve(root, 'src/ui/pages/charts.js'), 'utf8'), /renderStoryTie\(\{ documentRef, root, screen: 'charts', context: \{ readings: list \} \}\)/, 'v60.56 screen-tie: 기술적 분석 passes its drawn cards');
+    // v60.85 (screen rebuild): 테마 › 요약 opens on its own rotation block (where the money went), not the tie's line; 한국
+    // paints only its US-to-KOSPI link lines and links to 오늘 for the session's index sentence.
+    assert.doesNotMatch(themesPage, /renderStoryTie\(/, 'v60.85 테마 and 한국 paint their own blocks, not the story tie');
+    assert.match(themesPage, /koreaSessionLink\([^\n]*\.lines[^\n]*openingLine\(documentRef, line\)/, 'v60.85 korea-link: 한국 paints its link lines');
+    assert.match(themesPage, /'미국장은 오늘에서 →'/, 'v60.85 korea-link: the US index sentence is a link to 오늘');
+    assert.match(readFileSync(resolve(root, 'src/ui/pages/charts.js'), 'utf8'), /renderStoryTie\(\{ documentRef, root, screen: 'charts', context: \{ readings \} \}\)/, 'v60.56 screen-tie: 기술적 분석 passes its drawn cards');
     assert.match(readFileSync(resolve(root, 'src/ui/styles/v2-market.css'), 'utf8'), /\.story-tie \.opening-line\[data-part="tie"\] \{ font-size: 14px; font-weight: 600;/, 'v60.56 screen-tie: primary 14px weight 600');
+  });
+  // v60.85 12/1: 시장 폭 said "주도주가 더 오른 날이고 종목 64%도 50일선 위라, 상승을 받치는 종목이 넓습니다" with 38% of members up
+  // and the equal weight -0.3%, while 오늘 said "상승이 주도주에 몰린 날". Shape × participation × 50-day axis: a narrow
+  // session never reads 넓/고르게/전반, a broad one never 몰렸/쏠렸, and 오늘's clause and the tie read one judgement.
+  check('v60.85 screen-tie: the 시장 폭 sentence follows the session\'s participation as well as the 50-day axis', () => {
+    for (const shape of SHAPES) for (const ratio of [0.3, 0.45, 0.55, 0.7]) for (const axis of ['favorable', 'neutral', 'burden']) {
+      const up = shape.endsWith('-up');
+      const history = tnxHistory(4, 4).map((row) => ({ ...row, breadth50: 64, advanceRatio: ratio }));
+      const tie = screenTieOf('breadth', { opening: openingOf(...MOVES[shape]), regime: regimeOf([{ id: 'breadth', state: axis }]), history });
+      const narrow = up ? ratio < 0.5 : ratio > 0.5;
+      assert.equal(tie?.key, `${up ? 'up' : 'down'}:${narrow ? 'narrow-' : ''}${axis}`, `v60.85 screen-tie: breadth ${shape} ${ratio} ${axis}`);
+      assert.ok(tie.said.text.includes(`${Math.round(ratio * 100)}%`), `v60.85 screen-tie: the sentence prints the advancing share: ${tie.said.text}`);
+      if (narrow) assert.doesNotMatch(tie.said.text, /넓습니다|넓은|고르게|전반/, `v60.85 screen-tie: a narrow ${shape} day: ${tie.said.text}`);
+      else assert.doesNotMatch(tie.said.text, /몰렸|쏠렸/, `v60.85 screen-tie: a broad ${shape} day: ${tie.said.text}`);
+    }
+    const dec1 = screenTieOf('breadth', { opening: openingOf(1.3, -0.3), regime: regimeOf([{ id: 'breadth', state: 'favorable' }]), history: tnxHistory(4, 4).map((row) => ({ ...row, breadth50: 63.5, advanceRatio: 0.3808 })) });
+    assert.equal(dec1?.said.text, '50일선 위 종목은 64%로 많지만 그날 오른 종목은 38%라, 상승이 일부에 몰렸습니다.', 'v60.85 screen-tie: the 12/1 breadth sentence');
   });
   report('screen-tie');
 }, 'code'],
@@ -1159,14 +1250,14 @@ await runSections('market-story', [
   });
   check('v60.57 korea-link: the foreign-flow line and its meaning by the day, the 5- and 20-session sums and the KOSPI move', () => {
     const flows = (krMove, value, sum5, sum20) => lineOf(koreaSessionLink({ history: linkHistory({ krMoves: [krMove] }), flows: flowsOf('2026-11-20', value, sum5, sum20) }), 'korea-flows')?.text || '';
-    assert.equal(flows(1, 8130, -12877, -147073), `외국인은 코스피에서 11/20 +8,130억, 5거래일 합 -1.3조, 20거래일 합 -15조입니다. ${W.meaning['buy-early']}`, 'v60.57 korea-link: buy day inside a 20-session sell');
+    assert.equal(flows(1, 8130, -12877, -147073), `외국인은 코스피에서 11/20 +8,130억, 한 주 합 -1.3조, 한 달 합 -15조입니다. ${W.meaning['buy-early']}`, 'v60.57 korea-link: buy day inside a 20-session sell');
     assert.ok(flows(1, 8130, 3000, -147073).endsWith(W.meaning['buy-turning']), 'v60.57 korea-link: the 5-session sum turned');
     assert.ok(flows(1, -5000, -9000, -40000).endsWith(W.meaning['sell-up']), 'v60.57 korea-link: KOSPI up without foreign buying');
     assert.ok(flows(-1, -5000, -9000, -40000).endsWith(W.meaning['sell-down']), 'v60.57 korea-link: foreign selling with the fall');
     assert.ok(flows(1, 5000, 9000, 40000).endsWith(W.meaning['buy-ongoing']), 'v60.57 korea-link: buying on a 20-session buy');
     assert.ok(flows(-1, -5000, 9000, 40000).endsWith(W.meaning['sell-holding']), 'v60.57 korea-link: a sell day inside a 20-session buy');
-    assert.equal(flows(1, 8130, -12877, null), '외국인은 코스피에서 11/20 +8,130억, 5거래일 합 -1.3조입니다.', 'v60.57 korea-link: no 20-session sum, no meaning and no sum printed');
-    assert.equal(flows(1, 8130, null, -147073), '외국인은 코스피에서 11/20 +8,130억, 20거래일 합 -15조입니다.', 'v60.57 korea-link: a missing 5-session sum is omitted');
+    assert.equal(flows(1, 8130, -12877, null), '외국인은 코스피에서 11/20 +8,130억, 한 주 합 -1.3조입니다.', 'v60.57 korea-link: no 20-session sum, no meaning and no sum printed');
+    assert.equal(flows(1, 8130, null, -147073), '외국인은 코스피에서 11/20 +8,130억, 한 달 합 -15조입니다.', 'v60.57 korea-link: a missing 5-session sum is omitted');
     const link = koreaSessionLink({ history: linkHistory({ krMoves: [1] }), flows: flowsOf('2026-11-20', 8130, -12877, -147073) });
     assert.deepEqual(unclaimed(link), [], 'v60.57 korea-link: the amounts are claims');
     assert.deepEqual(link.factLines.map((line) => line.split(': ')[0]), ['미국장과 한국장', '외국인 수급'], 'v60.57 korea-link: AI fact prefixes');
@@ -1178,7 +1269,7 @@ await runSections('market-story', [
     assert.match(text, /^외국인은 코스피에서 11\/19 -5,000억/, 'v60.57 korea-link: the flow line states 11/19');
     assert.ok(text.endsWith(W.meaning['sell-up']), 'v60.57 korea-link: read against KOSPI 11/19 (up), not 11/20 (down)');
     const gap = koreaSessionLink({ history: linkHistory({ krMoves: [1, -2] }).map(({ kospi, ...row }) => (row.date === '2026-11-18' ? row : { ...row, kospi })), flows: flowsOf('2026-11-19', -5000, -9000, -40000) });
-    assert.equal(lineOf(gap, 'korea-flows').text, '외국인은 코스피에서 11/19 -5,000억, 5거래일 합 -9,000억, 20거래일 합 -4.0조입니다.', 'v60.57 korea-link: no KOSPI move that day, no sign-dependent meaning');
+    assert.equal(lineOf(gap, 'korea-flows').text, '외국인은 코스피에서 11/19 -5,000억, 한 주 합 -9,000억, 한 달 합 -4.0조입니다.', 'v60.57 korea-link: no KOSPI move that day, no sign-dependent meaning');
   });
   check('v60.57 korea-link: without flows (missing, loading, or no current foreign value) only the session lines remain', () => {
     for (const flows of [null, { state: 'loading' }, flowsOf('2026-11-20', null, null, null)]) {

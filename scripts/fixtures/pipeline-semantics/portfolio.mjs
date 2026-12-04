@@ -362,6 +362,19 @@ export const cases = [
     assert.equal(checks.breakdowns.sectors[0].name, '기술');
     assert.equal(checks.breakdowns.holdings[0].name, '005930', 'the holding keeps its stored name');
   } },
+  { id: 'v60.85', name: 'a Korean holding\'s theme stage is read against the Korean theme groups, not counted done for want of a US theme', run: async ({ load }) => {
+    const { thesisRows } = await load('src/ui/components/portfolio-checklist.js');
+    const nowMs = Date.parse('2026-12-01T03:00:00Z');
+    const scenario = { status: 'current', playbookVersion: 'theme-playbook.v3', basis: { themeAsOfByMarket: { US: '2026-11-28', KR: '2026-11-30' } },
+      themes: [{ market: 'KR', id: 'shipbuilding', label: '조선', state: 'weak', basis: '2026-11-30' }, { market: 'KR', id: 'semi', label: '반도체', state: null, basis: '2026-11-30' }] };
+    const root = { THEME_MAP: [{ id: 'semis', leaders: ['NVDA'] }], KR_THEME_MAP: { shipbuilding: [{ code: '009540' }], semi: [{ code: '005930' }] }, _aioScenarioState: scenario,
+      _aioGetCanonicalScreenerRows: () => [{ sym: '009540.KS', listingMarket: 'KR' }, { sym: '005930.KS', listingMarket: 'KR' }, { sym: '000270.KS', listingMarket: 'KR' }] };
+    const surface = { rows: [{ symbol: '009540', listingSymbol: '009540.KS', value: 100 }, { symbol: '005930', listingSymbol: '005930.KS', value: 100 }, { symbol: '000270', listingSymbol: '000270.KS', value: 100 }] };
+    const [weak, unstaged, none] = thesisRows({ surface, root, nowMs });
+    assert.ok(weak.signals.includes('테마 단계 약함(조선)') && !weak.unknown.includes('테마 단계'), JSON.stringify(weak));
+    assert.ok(unstaged.unknown.includes('테마 단계'), `a Korean theme without a published stage is unknown: ${JSON.stringify(unstaged)}`);
+    assert.ok(!none.unknown.includes('테마 단계') && !none.signals.length, `a Korean holding in no Korean theme is a checked fact: ${JSON.stringify(none)}`);
+  } },
   { id: 'v60.28', name: 'a second buy merges into one row by weighted price; a currency mix is refused; imports merge duplicates', run: async ({ load }) => {
     const { mergeHoldingPair, mergeDuplicatePositions } = await load('src/domain/portfolio/holding-merge.js');
     const { parsePortfolioBackup } = await load('src/data/portfolio-backup.js');

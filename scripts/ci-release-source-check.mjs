@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { RESTAMP_FILES, restampOverlayRevision } from './build-data-overlay.mjs';
 import { PRODUCER_WRITTEN_PATHS } from './lib/data-publish-sets.mjs';
-import { failureBlocks, WATCHDOG_PROFILE } from './lib/qa-live-data.mjs';
+import { failureBlocks } from './lib/qa-live-data.mjs';
 
 const sha = (n) => String(n).padStart(40, '0');
 // chain[0] = refresh commit (newest); sha(5) is the red code merge; sha(8) the previous green code.
@@ -118,14 +118,7 @@ for (const file of ['refresh-data.yml', 'refresh-screener.yml']) {
 }
 assert.ok(!/':\(exclude\)public-data'/.test(ci), 'v59.78 the generated path list lives in scripts/lib/data-publish-sets.mjs only');
 
-// The data watchdog reports repository upkeep instead of going red on it; every other run still fails on it.
-const maintenance = { id: 'watchdog-browser-data-pin-drift', watchdogRole: 'maintenance' };
-assert.equal(failureBlocks(maintenance, 'source', WATCHDOG_PROFILE), false, 'v59.78 release-source contract');
-assert.equal(failureBlocks(maintenance, 'source', 'group'), true, 'v59.78 release-source contract');
-assert.equal(failureBlocks(maintenance, 'ci', 'group'), true, 'v59.78 release-source contract');
-assert.equal(failureBlocks({ id: 'external-pipeline' }, 'source', WATCHDOG_PROFILE), true, 'v59.78 live-data gates keep the watchdog red');
-const pipeline = JSON.parse(readFileSync(new URL('../architecture/qa-pipeline.json', import.meta.url), 'utf8'));
-const roles = Object.values(pipeline.groups).flatMap((group) => group.gates || []).filter((gate) => gate.watchdogRole).map((gate) => `${gate.id}:${gate.watchdogRole}`).sort();
-assert.deepEqual(roles, ['watchdog-browser-data-pin-drift:maintenance'], 'v59.78 only repository-upkeep twins are maintenance; data and live gates stay blocking');
+// Every gate the data watchdog runs keeps it red on failure: it holds no repository-upkeep gate.
+assert.equal(failureBlocks({ id: 'external-pipeline' }, 'source'), true, 'v59.78 live-data gates keep the watchdog red');
 
-console.log('release source contract PASS: direct, treesame, wait, overlay, refuse decisions; overlay restamp; workflow wiring; preflight overlay; converge budget; watchdog maintenance roles');
+console.log('release source contract PASS: direct, treesame, wait, overlay, refuse decisions; overlay restamp; workflow wiring; preflight overlay; converge budget; watchdog gates block');

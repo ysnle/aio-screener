@@ -9,7 +9,7 @@
 // Rates, credit and oil/dollar reuse the 시장 상태 axes, so the two screens never disagree.
 // What a regime has tended to mean for stocks is labelled 해석 (a historical tendency, not a forecast).
 import { AXIS_REASON_LABEL } from '../briefing/market-read.js';
-import { creditCause, creditState, hyObservation, hyWidening20Record } from '../market/credit/credit-read.js';
+import { creditCause, creditState, hyObservation, hyWidening20Record, hyWindowName } from '../market/credit/credit-read.js';
 import { buildCloseSeries, closeBasis, sessionPointBack } from '../market/session/close-series.js';
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
@@ -530,9 +530,9 @@ function sharedGauges({ rateFx, regime, hyObs }) {
   const lowTone = creditVerdict === 'favorable' ? 'favorable' : 'neutral';
   const record20 = rateFx?.hy20Record;
   const credit = creditBy20
-    ? gauge({ label: '하이일드 스프레드 20거래일 변화', value: record20.value, unit: 'bp', digits: 0, ...cuts(-50, Math.max(150, Math.ceil(record20.value / 50) * 50 + 50), [RULES.credit.widen20dBp, record20.enterBp], ['favorable', 'neutral', 'burden'], [[RULES.credit.widen20dBp, `+${RULES.credit.widen20dBp}`], [record20.enterBp, `+${Math.round(record20.enterBp)} 1년 상위`]]) })
+    ? gauge({ label: `하이일드 스프레드 ${hyWindowName(hyObs, 20)} 변화`, value: record20.value, unit: 'bp', digits: 0, ...cuts(-50, Math.max(150, Math.ceil(record20.value / 50) * 50 + 50), [RULES.credit.widen20dBp, record20.enterBp], ['favorable', 'neutral', 'burden'], [[RULES.credit.widen20dBp, `+${RULES.credit.widen20dBp}`], [record20.enterBp, `+${Math.round(record20.enterBp)} 1년 상위`]]) })
     : creditByChange
-    ? gauge({ label: '하이일드 스프레드 5거래일 변화', value: hy5, unit: 'bp', digits: 0, ...cuts(-50, 100, [0, RULES.credit.widen5dBp], ['favorable', 'neutral', 'burden'], [[0, '0'], [RULES.credit.widen5dBp, `+${RULES.credit.widen5dBp} 급확대`]]) })
+    ? gauge({ label: `하이일드 스프레드 ${hyWindowName(hyObs, 5)} 변화`, value: hy5, unit: 'bp', digits: 0, ...cuts(-50, 100, [0, RULES.credit.widen5dBp], ['favorable', 'neutral', 'burden'], [[0, '0'], [RULES.credit.widen5dBp, `+${RULES.credit.widen5dBp} 급확대`]]) })
     : gauge({ label: '하이일드 스프레드', value: hyBp, unit: 'bp', digits: 0, ...cuts(200, 700, [RULES.credit.tightBelowBp, RULES.credit.stressAtBp], [lowTone, 'neutral', 'burden'], [[RULES.credit.tightBelowBp, `${RULES.credit.tightBelowBp}`], [RULES.credit.stressAtBp, `${RULES.credit.stressAtBp}`]]) });
   // The gauge and headline draw the leg the rates verdict reported (decidedBy), never a re-derived one.
   const ratesDecided = decidedOf('rates');
@@ -569,11 +569,15 @@ function sharedGauges({ rateFx, regime, hyObs }) {
   const { krw20 = null, jpy20 = null } = { ...rateFx, ...koreaDecided };
   const yenLeg = koreaDecided ? koreaDecided.leg === 'yen' && jpy20 != null
     : stateOf('korea') === 'burden' && (krw20 == null || krw20 < RULES.fx.krwMove20dPct) && jpy20 != null && jpy20 <= -RULES.fx.yenRally20dPct;
+  // The VIX reading the 시장 상태 volatility verdict printed (level, 5-session change); without it the 매크로 row read
+  // "최신 관측 없음" above VIX 21.96 (12/1).
+  const vixRead = axisOf('volatility')?.evidence?.find(([label]) => label === 'VIX')?.[1] || null;
   return {
+    volatility: { gauge: null, headline: vixRead ? `VIX ${vixRead}` : null },
     rates: { gauge: rates, headline: ratesRead.headline, evidence: ratesRead },
     // The 5-session WTI move is named when it runs against the 20-session direction; v60.18: a 부담 from the WTI range names it.
     commodities: { gauge: commodities, headline: wti20 == null ? null : `WTI ${commodityTrigger === 'oil-range' && wtiPosition != null ? `1년 범위 ${Math.round(wtiPosition * 100)}%, ` : ''}20거래일 ${signed(wti20, 1, '%')}${wti5 != null && Math.abs(wti5) >= RULES.oil.turn5dPct && Math.sign(wti5) !== Math.sign(wti20) ? `(최근 5일 ${signed(wti5, 1, '%')})` : ''}, 달러 ${signed(dxy20, 1, '%')}` },
-    credit: { gauge: credit, headline: hyBp == null ? null : `하이일드 ${hyBp.toFixed(0)}bp${hy5 == null ? '' : ` (5거래일 ${signed(hy5, 0, 'bp')}${creditBy20 ? `, 20거래일 ${signed(record20.value, 0, 'bp')}` : ''})`}` },
+    credit: { gauge: credit, headline: hyBp == null ? null : `하이일드 ${hyBp.toFixed(0)}bp${hy5 == null ? '' : ` (${hyWindowName(hyObs, 5)} ${signed(hy5, 0, 'bp')}${creditBy20 ? `, ${hyWindowName(hyObs, 20)} ${signed(record20.value, 0, 'bp')}` : ''})`}` },
     korea: yenLeg
       ? { gauge: gauge({ label: '엔화 20일 강세 폭 (엔/달러 하락률)', value: -jpy20, unit: '%', digits: 1, ...cuts(-5, 8, [RULES.fx.yenRally20dPct], ['neutral', 'burden'], [[RULES.fx.yenRally20dPct, `+${RULES.fx.yenRally20dPct}% 엔 급강세`]]) }), headline: `엔/달러 20거래일 ${signed(jpy20, 1, '%')}, 엔 강세` } /* v59.45 (P18-FX-01): the USD/JPY fall, not the yen's own return */
       // v57.86 (live review): a won past -2% held at 중립 (KOSPI contradicts, last-day turn, endpoint-only) drew its pin in the
@@ -734,6 +738,7 @@ export function buildMacroRead({ macro = null, macroHistory = null, regime = nul
   const m = macro && typeof macro === 'object' ? macro : {};
   const mh = macroHistory?.schemaVersion === 'macro-history.v1' ? macroHistory : null;
   const gauges = sharedGauges({ rateFx: { ...(rateFx || {}), hy20Record: mh ? hyWidening20Record(mh) : null }, regime, hyObs: creditObservation({ regime, macro: m, macroHistory: mh }) });
+  const head = (id) => (regime?.axes?.some((row) => row.id === id) ? reuse(regime, id, null, gauges[id]) : null);
   const oil = brentWtiCheck(macroHistory, Array.isArray(history) ? history : []);
   const growth = growthAxis({ macro: m, mh });
   const inflation = inflationAxis({ macro: m, mh });
@@ -761,6 +766,9 @@ export function buildMacroRead({ macro = null, macroHistory = null, regime = nul
     // The market regime's leadership-break test, so the scenario gates read the same AI-leadership verdict (aibust).
     leadership: regime?.leadership || null,
     sharedGauges: gauges,
+    // The 변동성 chapter's and the 금리와 환율 FX row's heads: the 시장 상태 row with its shared headline, as the three in `axes`.
+    volatilityHead: head('volatility'),
+    koreaHead: head('korea'),
     labels: { monthDay, monthLabel }
   };
 }

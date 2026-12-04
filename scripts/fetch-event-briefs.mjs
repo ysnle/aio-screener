@@ -35,7 +35,8 @@ export { EARNINGS_SCHEMA, FOMC_SCHEMA, POINTS_SCHEMA, TRANSCRIPT_SCHEMA, REASONS
 import {
   EVENT_BRIEFS_SCHEMA, withoutTradeMarks, MARKET_MOVERS, NEWS_REPORT_DOMAINS, REACTION_REPORT_DOMAINS, isNoReasonText, onReportDomain, normalizeSourceText, verifyQuotedItems, verifyFreeText, unverifiedNumbers, sourceNumberSet,
   parseDartPreliminaryResults, formatKrw, parseUsdAmount, parseUsdPerShare, surprisePct, epsComparisonBasis, estimateAiCostUsd, AI_RATE_CARD,
-  MOVER_BY_SYMBOL, briefHeadline, isKoreanHeadline, provisionalHeadline, PROVISIONAL_SUMMARY_WAIT_MS, releaseSession, earningsReaction, reactionPct, CALL_SEARCH_MAX_ATTEMPTS, statedReportingCurrency, consensusComparable, consensusQuantityMatches, preReportSeenAt, watchItem
+  MOVER_BY_SYMBOL, briefHeadline, isKoreanHeadline, provisionalHeadline, PROVISIONAL_SUMMARY_WAIT_MS, releaseSession, earningsReaction, reactionPct, CALL_SEARCH_MAX_ATTEMPTS, statedReportingCurrency, consensusComparable, consensusQuantityMatches, preReportSeenAt, watchItem, figureWithEstimate,
+  searchRetryDue, withoutNoAnswerPoints, isNoAnswerPoint, revenueAmount
 } from '../src/domain/briefing/event-briefs.js';
 import { readNumber, usdScaleWords } from '../src/domain/shared/number.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
@@ -53,6 +54,14 @@ const LOOKBACK_DAYS = 4;
 const CALL_SEARCH_AFTER_MS = 2 * 3600000; // the call starts ~1.5 h after an after-close release
 const PRESSER_AFTER_MS = 105 * 60000; // 14:30 ET start, about an hour long
 const MAX_SEARCH_ATTEMPTS = CALL_SEARCH_MAX_ATTEMPTS; // shared with the screen, which says "not found" after the last try
+// v60.85 (owner 2026-12-02, MRVL 12/1): the quote check read a results table's caption scale and the exhibit's percents
+// from this version (src/domain/briefing/quote-scale.js). A brief summarised under the earlier check inside the fetch
+// lookback, with rows dropped for a figure or its scale, is summarised once more (one call without search, about $0.003).
+const VERIFIER_VERSION = 2;
+const needsReverify = (brief) => brief?.kind === 'earnings' && !brief.source?.rcpNo && (brief.verifier || 1) < VERIFIER_VERSION
+  && (brief.dropped || []).some((drop) => drop.reason === 'number-not-in-source' || drop.reason === 'unit-not-in-quote');
+// v60.85: a call not found is searched again (searchRetryDue's gaps) only while it is this recent.
+const CALL_SEARCH_WINDOW_MS = 36 * 3600000;
 const FED = 'https://www.federalreserve.gov';
 
 const REACTION_DAYS = 12; // closes are followed until five sessions have traded on the report
@@ -292,23 +301,8 @@ export function assembleEarningsSections(json, sourceText, estimate = null) {
   const segments = verifyQuotedItems(json?.segments, sourceText);
   const guidance = verifyQuotedItems(json?.guidance, sourceText);
   const strip = ({ quote, ...rest }) => ({ ...rest, quote });
-  const outFigures = figures.kept.map(strip).map((figure) => {
-    // An annual or cumulative (9개월) row is not compared with the quarter's consensus.
-    if (!estimate || !consensusQuantityMatches(figure)) return figure;
-    if (figure.metric === 'revenue' && readNumber(estimate.revenueEstimate) != null) {
-      const actual = parseUsdAmount(figure.value);
-      const pct = surprisePct(actual, Number(estimate.revenueEstimate));
-      if (pct != null) return { ...figure, estimate: { value: Number(estimate.revenueEstimate), surprisePct: pct, source: estimate.source || 'Finnhub', basis: 'provider-consensus-reference', seenBeforeReportAt: estimate.estimateLastSeenAt || null } };
-    }
-    if (figure.metric === 'eps_diluted' && readNumber(estimate.epsEstimate) != null) {
-      // v59.45 (P21-AMOUNT-01): one per-share amount, its sign kept ("$(0.12)" is a loss), or no comparison.
-      // The amount the adjusted consensus is compared with (epsComparisonBasis), named on the estimate.
-      const comparison = epsComparisonBasis(figure, figures.kept);
-      const pct = comparison ? surprisePct(comparison.actual, Number(estimate.epsEstimate)) : null;
-      if (pct != null) return { ...figure, estimate: { value: Number(estimate.epsEstimate), surprisePct: pct, source: estimate.source || 'Finnhub', basis: 'provider-consensus-reference', seenBeforeReportAt: estimate.estimateLastSeenAt || null, actualBasis: comparison.basis, ...(comparison.amount ? { comparedAmount: comparison.amount } : {}) } };
-    }
-    return figure;
-  });
+  // One comparison rule with the screens' read-time fill (event-briefs.js figureWithEstimate).
+  const outFigures = figures.kept.map(strip).map((figure, _, all) => figureWithEstimate(figure, all, estimate));
   // The cash lines (at most two) survive the cap of six, so a capex-heavy quarter keeps what the market priced.
   const cash = outFigures.filter((figure) => CASH_METRICS.includes(figure.metric)).slice(0, 2);
   return {
@@ -412,12 +406,13 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
           } else if (brief.callPoints) brief = { ...brief, callPoints: { ...brief.callPoints, transcriptAttempts: tries, transcriptUrl: transcript.url } };
         } else if (transcript && brief.callPoints && !brief.callPoints.transcriptUrl) brief = { ...brief, callPoints: { ...brief.callPoints, transcriptUrl: transcript.url } };
       }
-      if (!brief.callPoints?.done && nowMs >= statementAt + PRESSER_AFTER_MS && (brief.callPoints?.attempts || 0) < MAX_SEARCH_ATTEMPTS) {
+      if (nowMs >= statementAt + PRESSER_AFTER_MS && searchRetryDue(brief.callPoints, nowMs)) {
         const domains = ['federalreserve.gov', ...NEWS_REPORT_DOMAINS];
         const body = presserSearchBody(date, domains);
         const result = await runAi(body, 'fomc-presser');
         const statementText = brief.source ? (await sources.fedStatement(date))?.text || '' : '';
-        const accepted = result.json ? acceptPoints(result.json, { sourceText: statementText, domains }) : { points: [], dropped: [], speaker: null };
+        const raw = result.json ? acceptPoints(result.json, { sourceText: statementText, domains }) : { points: [], dropped: [], speaker: null };
+        const accepted = { ...raw, ...withoutNoAnswerPoints({ points: raw.points, dropped: raw.dropped }) };
         brief = { ...brief, ai: result.usage ? [...brief.ai, aiLedger('fomc-presser', result.usage)] : brief.ai,
           callPoints: { title: '의장 기자회견', basis: 'news-report', speaker: accepted.speaker, points: accepted.points, attempts: (brief.callPoints?.attempts || 0) + 1,
             done: accepted.points.length > 0, searchedAt: nowIso, dropped: accepted.dropped, transcriptUrl: brief.callPoints?.transcriptUrl || null,
@@ -458,9 +453,13 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
         const id = `earnings-${mover.sym}-${filing.accession}`;
         if (skipped.has(filing.accession)) continue;
         let brief = briefs.get(id);
-        if (!brief || brief.status === 'pending') {
+        const prior = brief && brief.status !== 'pending' && needsReverify(brief) ? brief : null;
+        if (!brief || brief.status === 'pending' || prior) {
           const exhibit = await sources.secExhibit(cik, filing.accession);
-          if (!exhibit?.text || (filing.form === '6-K' && !looksLikeQuarterlyResults(exhibit.text))) { skipped.add(filing.accession); continue; }
+          if (!exhibit?.text || (filing.form === '6-K' && !looksLikeQuarterlyResults(exhibit.text))) {
+            if (prior) briefs.set(id, { ...prior, verifier: VERIFIER_VERSION }); else skipped.add(filing.accession);
+            continue;
+          }
           const estimate = earningsRows.find((row) => row?.symbol === mover.sym && Math.abs(Date.parse(row.date) - Date.parse(filing.filingDate)) <= 3 * DAY) || null;
           const result = await runAi(earningsReleaseBody(mover, { kind: `SEC ${filing.form} ${exhibit.type}`, text: exhibit.text }), `earnings-${mover.sym}`);
           const sourceText = capSourceText(exhibit.text);
@@ -469,6 +468,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
             ...(filing.acceptedAt ? {} : { publishedDateOnly: true }),
             source: { kind: 'T1_OFFICIAL', title: `SEC ${filing.form} ${exhibit.type}`, url: exhibit.url, accession: filing.accession, fetchedAt: nowIso, sha256: sha256(exhibit.text) },
             ai: [...(brief?.ai || []), ...(result.usage ? [aiLedger(`earnings-${mover.sym}`, result.usage)] : [])] };
+          // A failed re-verification keeps the stored brief (stamped, so it is not paid for again).
+          if (!result.json && prior) { briefs.set(id, { ...prior, verifier: VERIFIER_VERSION, ai: base.ai }); continue; }
           if (!result.json) { briefs.set(id, { ...base, status: 'pending', aiReason: result.reason }); continue; }
           // v59.59 (CCJ): a foreign issuer's home-currency release is not compared with the USD consensus.
           const reportingCurrency = statedReportingCurrency(exhibit.text);
@@ -477,7 +478,9 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
           const sections = assembleEarningsSections(result.json, sourceText, estimate && comparable ? { ...estimate, source: earningsSource, estimateLastSeenAt: preReportSeenAt(estimate, base.publishedAt) } : null);
           brief = { ...base, status: 'partial', basis: 'primary-source', headline: briefHeadline(result.json.headline, { nameKo: mover.nameKo, figures: sections.figures, sourceNumbers: sourceNumberSet(sourceText) }),
             figures: sections.figures, details: sections.segments, detailTitle: '사업부문', guidance: sections.guidance, watch: sections.watch, dropped: sections.dropped,
-            checkText: sourceText, ...(reportingCurrency ? { reportingCurrency } : {}), ...(estimate && !comparable ? { consensusSkipped: 'currency-not-usd' } : {}) };
+            checkText: sourceText, verifier: VERIFIER_VERSION, ...(reportingCurrency ? { reportingCurrency } : {}), ...(estimate && !comparable ? { consensusSkipped: 'currency-not-usd' } : {}) };
+          // A re-verified brief keeps what later runs gathered (price, reasons, call points) and its status.
+          if (prior) brief = { ...brief, status: prior.status, ...Object.fromEntries(['reaction', 'reasons', 'callPoints', 'firstSeenAt'].filter((key) => prior[key] !== undefined).map((key) => [key, prior[key]])) };
         }
         // A story name's release is summarised without a call search (tier 2, owner 2026-10-29).
         if (mover.extended) brief = brief.status === 'pending' ? brief : { ...brief, status: 'complete' };
@@ -586,7 +589,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
         const named = { actualBasis: comparison.basis, ...(comparison.amount ? { comparedAmount: comparison.amount } : {}) };
         return next.estimate.actualBasis === named.actualBasis && next.estimate.comparedAmount === named.comparedAmount ? next : { ...next, estimate: { ...next.estimate, ...named } };
       }
-      if (figure.metric === 'revenue') return recompared(figure, parseUsdAmount(figure.value));
+      if (figure.metric === 'revenue') return recompared(figure, revenueAmount(figure.value));
       return figure;
     });
     if (headline !== brief.headline || figures.some((figure, i) => figure !== brief.figures[i])) briefs.set(id, { ...brief, headline, figures });
@@ -639,7 +642,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
       ? { ...stored, reasons: { ...stored.reasons, points: cleanPoints, done: cleanPoints.length > 0 } } : stored;
     if (brief !== stored) briefs.set(id, brief);
     const reversed = !!brief.reasons?.done && !brief.reasons.redone && Number.isFinite(brief.reasons.direction) && sign(brief) !== 0 && sign(brief) !== brief.reasons.direction;
-    if (brief.kind !== 'earnings' || brief.status === 'pending' || !brief.reaction || (!reversed && (brief.reasons?.done || (brief.reasons?.attempts || 0) >= MAX_SEARCH_ATTEMPTS))) continue;
+    if (brief.kind !== 'earnings' || brief.status === 'pending' || !brief.reaction || (!reversed && !searchRetryDue(brief.reasons, nowMs))) continue;
     const published = Date.parse(brief.publishedAt) || 0;
     if (nowMs - published > 4 * DAY || nowMs < published + 3600000) continue;
     const mover = listed.get(brief.symbol) || MOVER_BY_SYMBOL[brief.symbol] || { irDomains: [] };
@@ -647,8 +650,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     const known = [brief.checkText || '', ...['figures', 'details', 'guidance'].flatMap((key) => (brief[key] || []).map((item) => `${item.label || ''} ${item.value || ''} ${item.text || ''} ${item.quote || ''}`))].join('\n');
     const result = await runAi(reasonsSearchBody(brief, domains), `reasons-${brief.symbol}`);
     const checked = result.json ? acceptPoints({ points: result.json.reasons }, { sourceText: known, domains }) : { points: [], dropped: [] };
-    const accepted = { points: checked.points.filter((point) => !isNoReasonText(point.text)),
-      dropped: [...checked.dropped, ...checked.points.filter((point) => isNoReasonText(point.text)).map((point) => ({ reason: 'no-reason-found', text: point.text }))] };
+    const accepted = { points: checked.points.filter((point) => !isNoAnswerPoint(point.text)),
+      dropped: [...checked.dropped, ...checked.points.filter((point) => isNoAnswerPoint(point.text)).map((point) => ({ reason: 'no-reason-found', text: point.text }))] };
     briefs.set(id, { ...brief, reasons: { basis: 'news-report', points: accepted.points.slice(0, 4), done: accepted.points.length > 0 || reversed, attempts: (brief.reasons?.attempts || 0) + 1, searchedAt: nowIso, dropped: accepted.dropped,
       direction: sign(brief), ...(reversed || brief.reasons?.redone ? { redone: true } : {}) },
       ai: [...(brief.ai || []), ...(result.usage ? [aiLedger(`reasons-${brief.symbol}`, result.usage)] : [])] });
@@ -682,18 +685,22 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
   };
 }
 
-async function withCallPoints(brief, { mover, nowMs, nowIso, sourceText, sources, runAi }) {
-  if (!brief || brief.status === 'pending' || brief.callPoints?.done || (brief.callPoints?.attempts || 0) >= MAX_SEARCH_ATTEMPTS) return brief;
+async function withCallPoints(stored, { mover, nowMs, nowIso, sourceText, sources, runAi }) {
+  // v60.85: a stored point that only says the call could not be confirmed is dropped; with none left the call is searched again.
+  const cleaned = stored?.callPoints ? withoutNoAnswerPoints(stored.callPoints) : null;
+  const brief = cleaned && cleaned !== stored.callPoints ? { ...stored, callPoints: cleaned, status: cleaned.done ? stored.status : 'partial' } : stored;
+  if (!brief || brief.status === 'pending' || !searchRetryDue(brief.callPoints, nowMs)) return brief;
   const releasedMs = Date.parse(brief.firstSeenAt || brief.publishedAt) || nowMs;
-  if (nowMs < releasedMs + CALL_SEARCH_AFTER_MS) return brief;
+  if (nowMs < releasedMs + CALL_SEARCH_AFTER_MS || nowMs - releasedMs > CALL_SEARCH_WINDOW_MS) return brief;
   const domains = [...mover.irDomains, ...NEWS_REPORT_DOMAINS];
   const body = callSearchBody(mover, brief.eventDate, domains);
   const result = await runAi(body, `call-${mover.sym}`);
   // The call's figures are checked against the fetched release, kept on the brief until the call summary is settled.
   const checkText = sourceText || '';
-  const accepted = result.json ? acceptPoints(result.json, { sourceText: checkText, domains }) : { points: [], dropped: [], speaker: null };
-  const callPoints = { title: '컨퍼런스콜 핵심', basis: 'news-report', speaker: accepted.speaker, points: accepted.points, attempts: (brief.callPoints?.attempts || 0) + 1,
-    done: accepted.points.length > 0, searchedAt: nowIso, dropped: accepted.dropped };
+  const raw = result.json ? acceptPoints(result.json, { sourceText: checkText, domains }) : { points: [], dropped: [], speaker: null };
+  const accepted = withoutNoAnswerPoints({ points: raw.points, dropped: raw.dropped }) || raw;
+  const callPoints = { title: '컨퍼런스콜 핵심', basis: 'news-report', speaker: raw.speaker, points: accepted.points, attempts: (brief.callPoints?.attempts || 0) + 1,
+    done: accepted.points.length > 0, ...(accepted.points.length ? {} : { status: 'not-found' }), searchedAt: nowIso, dropped: accepted.dropped || [] };
   return { ...brief, callPoints, status: callPoints.done ? 'complete' : 'partial', ai: [...(brief.ai || []), ...(result.usage ? [aiLedger(`call-${mover.sym}`, result.usage)] : [])] };
 }
 

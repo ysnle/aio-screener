@@ -17,14 +17,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspect } from 'node:util';
 import { buildDayAccount, byReportOrder } from '../src/domain/briefing/day-account.js';
-import { leadLinkedNews, pickImportantNews, reportAboutMove, rollingNewsPool } from '../src/domain/briefing/news-picks.js';
+import { leadLinkedNews, newsSubjectOf, pickImportantNews, reportAboutMove, rollingNewsPool } from '../src/domain/briefing/news-picks.js';
 import { newsStoryLinks } from '../src/domain/briefing/news-story-link.js';
 import { renderTickerContext } from '../src/ui/components/ticker-context.js';
 import { holdingCauseRow } from '../src/ui/components/portfolio-move-cause.js';
-import { holdingMoveFacts } from '../src/domain/portfolio/holding-moves.js';
-import { eventPreviews } from '../src/domain/briefing/event-guide.js';
+import { holdingMoveFacts, afterCloseReport, holdingReason } from '../src/domain/portfolio/holding-moves.js';
 import { isBlacklistedNewsText } from '../src/domain/news/selection.js';
-import { renderHomeDay } from '../src/ui/components/home-day.js';
 import { renderBriefingDay } from '../src/ui/components/briefing-day.js';
 import { EVENT_BRIEFS, INDEX_LONGRUN, MARKET_DAY } from '../src/data/artifact-registry.js';
 import { saidIssues, isClaimError } from './lib/claim-validate.mjs';
@@ -133,14 +131,14 @@ check('v60.51 C3 every figure of the told account is a claim that holds against 
   assert.deepEqual(errors, [], 'v60.51 C3 claim errors');
 });
 check('v60.51 C3 오늘 and 브리핑 show the lead report on the face, not folded', () => {
-  const home = fakeDocument(['home-day']);
-  renderHomeDay({ documentRef: home, root: { [MARKET_DAY.key]: ledger(true) } });
-  assert.match(faceText(home.byId['home-day']), /관련 보도: 황의 엔비디아 복귀가 AI 베팅에 불을 지피며 주가 급등/, 'v60.51 C3 오늘 face');
+  // v60.85: 오늘's 오늘의 핵심 merged into its 왜 block (why-rows.js, one row per company with the report's link).
   const brief = fakeDocument(['briefing-day', 'briefing-day-title', 'briefing-day-opening', 'briefing-day-stories', 'briefing-day-folds']);
   renderBriefingDay({ documentRef: brief, root: { [MARKET_DAY.key]: ledger(true), [EVENT_BRIEFS.key]: { briefs: [] }, [INDEX_LONGRUN.key]: {} } });
   const stories = brief.byId['briefing-day-stories'];
-  assert.match(faceText(stories), /관련 보도: 황의 엔비디아 복귀가 AI 베팅에 불을 지피며 주가 급등/, 'v60.51 C3 브리핑 face');
-  assert.match(stories.textContent, /다른 보도 2건/, 'v60.51 C3 브리핑 folds the other reports');
+  // v60.85: 브리핑's rows are 오늘's why rows (why-rows.js): the report's Korean cause title on the face, linked.
+  assert.match(faceText(stories), /NVIDIA\s+보도\s+[+]31[.]5%\s+엔비디아 주가 급등/u, 'v60.51 C3 브리핑 face');
+  // v60.85: one cause phrase per row; the other reports are not listed on the face.
+  assert.equal(/다른 보도/.test(stories.textContent), false, 'v60.85 브리핑 rows carry one report');
 });
 
 check('v60.51 C3 an outlet column label leaves the headline and its stored translation, a colon inside stays', () => {
@@ -175,6 +173,8 @@ check('v60.51 the 종목 header shows a report only when it is about the move, a
   assert.match(nv, /11\/23 \+31\.5%/, 'v60.51 NVDA move');
   assert.match(nv, /황의 엔비디아 복귀가 AI 베팅에 불을 지피며 주가 급등/, 'v60.51 NVDA report about the move');
   assert.equal(/베선트/.test(nv), false, 'v60.51 a report that states no move is not the move\'s report');
+  // v60.85 (replay 12/3, DESIGN §1.6): with no report about the move the head prints the move only; "원인 보도 없음" is
+  // never on the face.
   assert.equal(header('MU', 'Micron Technology', 19.04), '11/23 +19.0%', 'v60.51 MU: the move prints, no report line');
   assert.equal(reportAboutMove({ title: 'Nvidia shares fall', at: '2026-11-23T18:00:00Z' }, { session: D, change: null })?.recap, false, 'v60.51 unknown move, before the close');
   assert.equal(reportAboutMove({ title: 'Nvidia shares fall', at: '2026-11-23T22:00:00Z' }, { session: D, change: null }), null, 'v60.51 unknown move, after the close');
@@ -190,9 +190,24 @@ check('v60.59 포트폴리오 a held stock\'s ledger move carries the report abo
   const line = holdingCauseRow(doc, { _serverNewsIntraday: rows }, null, { symbol: 'NVDA', move: moves.get('NVDA'), colSpan: 10 });
   assert.ok(line, 'v60.59 holding cause row drawn');
   const text = line.textContent.replace(/\s+/g, ' ').trim();
-  assert.match(text, /^움직인 이유 11\/23 \+31\.5% 11\/24 06:11 황의 엔비디아 복귀가/, 'v60.59 holding cause line: label, move, dated report');
+  // v60.85 (replay 12/3 phone): a short reason phrase — the session, the move, at most 40 characters of the event with the
+  // link on the phrase only.
+  assert.match(text, /^11\/23 \+31\.5% 황의 엔비디아 복귀가/, 'v60.59 holding cause line: move, then the event phrase');
+  assert.ok(text.length <= '11/23 +31.5% '.length + 40, `v60.85 holding cause phrase at most 40 characters: ${text}`);
   assert.equal(holdingCauseRow(doc, { _serverNewsIntraday: rows }, null, { symbol: 'AAPL', move: moves.get('AAPL'), colSpan: 10 }), null, 'v60.59 holding cause no report about the move, no line');
   assert.equal(holdingMoveFacts(day, []).size, 0, 'v60.59 holding cause no holding, nothing');
+  // Round 14-5: a report day whose move did not stand out (MRVL 12/1 +6.0%) is a company-event fact; the row still names it.
+  const event = holdingMoveFacts({ sessions: { us: D }, facts: [{ kind: 'company-event', subjects: ['MRVL'], date: D, change: 6.03, label: '마벨' }] }, ['MRVL']).get('MRVL');
+  assert.equal(event?.change, 6.03, 'v60.85 holding cause a company event on the basis session carries the move');
+  // MRVL 12/1: the +6.0% regular session came before its after-close report; a headline published after that close
+  // (12/2 07:39 KST, the report's) is no reason for it. A headline inside the session still is.
+  const mrvlBriefs = { briefs: [{ kind: 'earnings', symbol: 'MRVL', eventDate: '2026-12-01', publishedAt: '2026-12-01T21:06:11.000Z' }] };
+  const afterClose = afterCloseReport(mrvlBriefs, 'mrvl', '2026-12-01');
+  assert.equal(afterClose?.symbol, 'MRVL', 'v60.85 holding cause an after-close report of the session is found');
+  assert.equal(afterCloseReport(mrvlBriefs, 'MRVL', '2026-11-28'), null, 'v60.85 holding cause another day has no after-close report');
+  assert.equal(holdingReason({ kind: 'news', recap: true }, afterClose), null, 'v60.85 holding cause a headline after the close of an after-close report is not the reason');
+  assert.equal(holdingReason({ kind: 'news', recap: false }, afterClose)?.recap, false, 'v60.85 holding cause a headline inside the session stays the reason');
+  assert.equal(holdingReason({ kind: 'news', recap: true }, null)?.recap, true, 'v60.85 holding cause a recap without a report after the close stays');
   assert.equal(holdingMoveFacts({ ...day, sessions: { us: '2026-11-24' } }, held).size, 0, 'v60.59 holding cause another session\'s move is not the basis session\'s');
   // One definition: the cause-line helpers live in move-news.js only.
   assert.equal(/export function (?:moveNewsList|companyMoveRow|symbolNames)\b/.test(source('src/ui/components/market-timeline.js')), false, 'v60.59 move-news helpers left market-timeline.js');
@@ -207,6 +222,16 @@ check('v60.51 C7 a story tied to a lead move outranks a higher-scored unrelated 
   assert.equal(pickImportantNews([unrelated, huang], 1)[0]?.link, unrelated.link, 'v60.51 C7 without the ledger the score decides');
   assert.equal(pickImportantNews([unrelated, huang], 1, { linked: leadLinkedNews(ledger(true)) })[0]?.link, huang.link, 'v60.51 C7 with the ledger the linked story leads');
   assert.equal(pickImportantNews([unrelated, huang], 1, { linked: leadLinkedNews(ledger(false)) })[0]?.link, unrelated.link, 'v60.51 C7 no link, no lift');
+});
+check('v60.85 C8 the important list holds one story per ledger company across topics', () => {
+  const day = { facts: [{ id: 'm:CRM', kind: 'stock-move', subjects: ['CRM'], label: 'Salesforce' }] };
+  const pool = [
+    { title: 'Salesforce stock sinks 10% on weak forecast', link: 'https://fixture.invalid/1', topic: 'earnings', score: 78 },
+    { title: 'Salesforce guidance cut weighs on software', link: 'https://fixture.invalid/2', topic: 'equity', score: 74 },
+    { title: 'Treasury yields rise', link: 'https://fixture.invalid/3', topic: 'macro', score: 70 }
+  ];
+  assert.deepEqual(pickImportantNews(pool, 3).map((row) => row.link.slice(-1)), ['1', '2', '3'], 'v60.85 C8 without the ledger topics alone decide');
+  assert.deepEqual(pickImportantNews(pool, 3, { subject: newsSubjectOf(day) }).map((row) => row.link.slice(-1)), ['1', '3'], 'v60.85 C8 the second Salesforce story leaves; the producer score keeps the first');
 });
 check('v60.51 C7 a CEO-return headline is not dropped as entertainment; a celebrity comeback still is', () => {
   assert.equal(isBlacklistedNewsText('Stocks Soar as Huang’s Nvidia Return Fuels AI Bets 황의 엔비디아 복귀가 AI 베팅에 불을 지피며 주가 급등'), false, 'v60.51 C7 CEO 복귀');
@@ -230,21 +255,17 @@ check('v60.51 D1 importance rolls past the 08:00 cut to the newest article', () 
 check('v60.51 D1 the 뉴스 shell no longer says the list stops at 08:00', () => {
   assert.equal(/id="news-window-label">24시간 · 08:00 KST</.test(source('index.html')), false, 'v60.51 D1 news subtitle');
 });
+check('v60.85 the 뉴스 subtitle states the range of the pool 중요 뉴스 ranks, not the 08:00 cycle', async () => {
+  const { newsWindowText } = await import('../src/ui/pages/news.js');
+  const pool = rollingNewsPool([{ pubDate: '2026-11-30T23:30:00Z' }, { pubDate: '2026-11-30T05:00:00Z' }], [{ publishedAt: '2026-12-01T12:27:00Z' }]);
+  assert.equal(newsWindowText(pool, { cycle: '11/30 08:00 ~ 12/1 08:00 KST 기사' }), '12/1 08:30 ~ 12/1 21:27 KST 기사', 'v60.85 the newest article ends the stated window');
+  assert.equal(newsWindowText([], { cycle: '11/30 08:00 ~ 12/1 08:00 KST 기사', note: ' — 이번 12/2 08:00 수집본은 아직 없습니다' }), '11/30 08:00 ~ 12/1 08:00 KST 기사 — 이번 12/2 08:00 수집본은 아직 없습니다', 'v60.85 no pool: the cycle and its note');
+});
 
 // ── 5. Bookkeeping lines and the stock row title.
 check('v60.51 C6 브리핑 draws no "이유가 확인되지 않은" heading and no fact count', () => {
   const day = source('src/ui/components/briefing-day.js');
   assert.equal(/이유가 확인되지 않은|확인한 발표·기사/.test(day), false, 'v60.51 C6 briefing-day.js');
-});
-check('v60.51 C6 a macro preview does not say the consensus is not collected', () => {
-  const nowMs = Date.parse('2026-11-24T00:00:00Z');
-  const previews = eventPreviews({ xr: { events: [{ id: 'us-pce', name: 'PCE', when: '11/26', atMs: nowMs + 2 * 86400000 }], items: [] }, schedule: [{ kind: 'macro', id: 'macro:us-pce:2026-11-26', last: '지난 발표 2.8%' }], nowMs });
-  assert.deepEqual(previews[0]?.expect, ['지난 발표 2.8%'], 'v60.51 C6 PCE expect');
-});
-check('v60.51 C2 오늘\'s stock row is titled for its material moves, not "크게 움직인"', () => {
-  const home = source('src/ui/components/home-day.js');
-  // v60.75 (owner 2026-11-30, secondary labels cut): the visible label is gone; the row's group name keeps the word.
-  assert.equal(/'크게 움직인 종목'/.test(home) || !/'aria-label', '주요 종목'/.test(home), false, 'v60.51 C2 home-day.js label');
 });
 
 // ── 6. A card's tie to the day's story (뉴스): the moves its headline is linked to.
@@ -327,15 +348,17 @@ check('v60.59 local-venue: a local market\'s price report (MCX gold rate, Nikkei
 });
 
 // ── 브리핑 as one report (owner 2026-11-26): the timeline face, the assembled figures and the one-paragraph rule.
-check('v60.59 briefing-report: 움직인 것 is a timeline — rank on the left, why on its own indented line, the lead report on the face', () => {
-  const brief = fakeDocument(['briefing-day', 'briefing-day-title', 'briefing-day-opening', 'briefing-day-stories', 'briefing-day-folds']);
+check('v60.85 briefing-report: 움직인 것 is at most five rows — what moved, one number, one cause phrase, a link', () => {
+  const brief = fakeDocument(['briefing-day', 'briefing-day-title', 'briefing-day-stories', 'briefing-day-folds', 'briefing-day-more']);
   renderBriefingDay({ documentRef: brief, root: { [MARKET_DAY.key]: ledger(true), [EVENT_BRIEFS.key]: { briefs: [] }, [INDEX_LONGRUN.key]: {} } });
   const items = brief.byId['briefing-day-stories'].children;
-  assert.ok(items.length > 0 && items.every((item) => /br-timeline__item/.test(item.className)), 'v60.59 briefing-report timeline items');
-  const lead = items.find((item) => /is-lead/.test(item.className));
-  assert.match(lead.children[0].textContent, /핵심/, 'v60.59 briefing-report the lead story names its rank on the left');
-  const why = lead.children[1].children.find((node) => node.className === 'br-timeline__why');
-  assert.ok(!why || /^→ /.test(why._text), 'v60.59 briefing-report the why line is its own indented line');
+  assert.ok(items.length > 0 && items.length <= 5 && items.every((item) => /br-moved__row/.test(item.className)), 'v60.85 briefing-report rows');
+  for (const item of items) {
+    const name = item.children.find((node) => /br-moved__name/.test(node.className));
+    assert.ok(name && (name.dataset.action || name.disabled), `v60.85 briefing-report the row's name links to its screen: ${item.textContent}`);
+    assert.ok(item.children.filter((node) => /br-moved__figure/.test(node.className)).length <= 1, 'v60.85 briefing-report one number per row');
+    assert.ok(item.children.filter((node) => /br-moved__cause/.test(node.className)).length <= 1, 'v60.85 briefing-report one cause phrase per row');
+  }
 });
 check('v60.59 briefing-report: the hero is the S&P 500 move or nothing; the standing line is 시장 상태\'s verdict and the lede\'s first sentence as written', async () => {
   const { reportHero, reportStanding, sessionDetail, finePrint, weekRows, weekFriday } = await import('../src/domain/briefing/briefing-report.js');
@@ -375,6 +398,49 @@ check('v60.59 briefing-report: one centred column; the AI paragraph and the rule
   assert.ok(html.indexOf('id="briefing-hero"') < html.indexOf('id="briefing-day"') && html.indexOf('id="briefing-day"') < html.indexOf('id="briefing-read"') && html.indexOf('id="briefing-read"') < html.indexOf('id="briefing-sequence"'),
     'v60.75 briefing-report what moved comes right after the session figure, then the reading, then the five sessions');
   assert.match(html, /id="briefing-ai-analysis"[^>]*data-analysis-lead="\d"[^>]*data-analysis-fold="[^"]+"/, 'v60.75 briefing-report the AI reading shows its first lines and folds the rest under a titled fold');
+});
+
+check('v60.85 why rows: one grammar (subject, one reason, the number with its basis); a live asset reads its linked topic; 브리핑\'s lead takes the list\'s first two rows', async () => {
+  const { whyRows, assetCauseTopic } = await import('../src/domain/market/day/why-rows.js');
+  const { readingLead } = await import('../src/ui/components/briefing-report.js');
+  const { say } = await import('../src/domain/shared/claim.js');
+  const us = '2026-12-02';
+  const headline = (id, title, link) => ({ id, kind: 'headline', title, titleKo: null, at: '2026-12-03T10:00:00Z', date: '2026-12-03', subjects: [], topics: ['crypto'], src: { link }, materiality: 40, rank: 'major' });
+  const day = {
+    sessions: { us, kr: '2026-12-03' },
+    facts: [
+      { id: 'price:btc:2026-12-03', kind: 'price', asset: 'btc', label: '비트코인', date: '2026-12-03', change: -12.3178, basis: 'live', observedAt: '2026-12-03T13:40:53.000Z', closeDate: us, materiality: 100, rank: 'lead' },
+      { id: 'price:eth:2026-12-03', kind: 'price', asset: 'eth', label: '이더리움', date: '2026-12-03', change: -9.1, basis: 'live', observedAt: '2026-12-03T13:40:53.000Z', closeDate: us, materiality: 50, rank: 'major' },
+      headline('headline:q', 'Quantum stocks surge as encryption risk fears grip crypto market', 'https://example.com/q'),
+      headline('headline:w', 'Stock Market Today: Bitcoin Tumbles on Fears AI Could Crack Crypto', 'https://example.com/w'),
+      headline('headline:r', 'Stocks Fall as Bitcoin Rout Spurs Flight From Risk', 'https://example.com/r'),
+      { id: `brief:AI:${us}`, kind: 'brief', briefKind: 'earnings', subjects: ['AI'], label: 'C3AI', date: us, materiality: 70, rank: 'lead' }
+    ],
+    links: [{ from: 'headline:q', to: 'price:btc:2026-12-03', basis: 'topic' }, { from: 'headline:w', to: 'price:btc:2026-12-03', basis: 'topic' }, { from: 'headline:r', to: 'price:btc:2026-12-03', basis: 'topic' }]
+  };
+  const briefs = { schemaVersion: 'event-briefs.v1', briefs: [{ kind: 'earnings', symbol: 'AI', nameKo: 'C3AI', eventDate: us, status: 'complete', publishedAt: '2026-12-02T21:05:00.000Z',
+    figures: [{ label: '매출', value: '$70.3 million', metric: 'revenue', estimate: { value: 72250000, surprisePct: -2.7, basis: 'provider-consensus-reference' } }],
+    reaction: { basis: 'latest-trade', baseDate: us, extendedPct: -18.9, extendedAt: '2026-12-03T13:30:00.000Z' } }] };
+  const rows = whyRows(day, { briefs });
+  const btc = rows.find((row) => row.asset === 'btc');
+  // (b) the reason is the linked topic, the basis is the number's label, not the reason.
+  assert.equal(btc?.what.text, '양자 암호 위험 보도', 'v60.85 why rows: a live asset\'s reason is the topic most of its linked headlines name');
+  assert.equal(btc.basis, '12/2 종가 대비 · 22:40', 'v60.85 why rows: the live basis sits under the number');
+  assert.ok(!/종가 대비/.test(btc.what.text) && btc.cause?.link === 'https://example.com/q', 'v60.85 why rows: the basis is never the reason; the 보도 link opens a headline of that topic');
+  const eth = rows.find((row) => row.asset === 'eth');
+  assert.equal(eth?.what.text, '', 'v60.85 why rows: without a linked cause the reason is omitted, not replaced by the basis');
+  assert.equal(assetCauseTopic([{ title: 'Bitcoin slides' }]), null, 'v60.85 why rows: a headline naming no topic gives no reason word');
+  // (a) an after-close report without a session move: the result is the reason, the reaction the number with its 장전 label.
+  const c3 = rows.find((row) => row.sym === 'AI');
+  assert.equal(c3?.what.text, '장 마감 뒤 실적: 매출이 예상보다 2.7% 낮음', 'v60.85 why rows: the report row\'s reason is its result');
+  assert.equal(say('{m}', { m: c3.move }).text, '-18.9%', 'v60.85 why rows: the report row\'s number is its reaction');
+  assert.equal(c3.basis, '장전', 'v60.85 why rows: the reaction\'s own word labels the number');
+  assert.equal(c3.after.text, '', 'v60.85 why rows: no second line for the report');
+  for (const row of rows) assert.ok(row.move && row.label && !/\n/.test(row.what.text || ''), `v60.85 why rows: every row has a subject and a number (${row.label})`);
+  // (c) 브리핑's lead follows the rows' order: the first two rows of the one list, the live asset included.
+  assert.deepEqual(rows.map((row) => row.label).slice(0, 2), ['비트코인', 'C3AI'], 'v60.85 why rows: the ledger\'s order');
+  assert.equal(readingLead({ session: { shape: { text: '12/2 미국은 내렸습니다.' } } }, rows), '12/2 미국은 내렸습니다. 큰 움직임은 비트코인 -12.3%(양자 암호 위험 보도)·C3AI 장전 -18.9%(실적)입니다.',
+    'v60.85 briefing-report the lead takes the first two rows of 오늘\'s list');
 });
 
 await Promise.all(pending);

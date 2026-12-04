@@ -1,5 +1,5 @@
 // 종목 머리의 한 줄: the stock's last session placed in the market's — its move against its primary theme's median move
-// and against its market's centre index (Nasdaq-100 for a US listing, 코스피 for a KRX one) on that same session, and,
+// and against its own market's index (Nasdaq-100 for a US listing, 코스피 for a KOSPI one, 코스닥 for a KOSDAQ one) on that same session, and,
 // while the opening reads a rebound, what the stock did from the rebound's low: how far it rose to its highest close
 // since and what share of that it has given back. A value of another session is never compared: a member's return, the
 // index close and the stock's bars count only when they are of the stock's own session. Pure: the caller passes the
@@ -10,12 +10,29 @@ import { buildCloseSeries } from '../market/session/close-series.js';
 import { countOpenSessionsBetween } from '../market/session/market-calendar.js';
 import { shortDate } from '../content/date-labels.js';
 import { readNumber } from '../shared/number.js';
-import { themeMarketOf } from '../scenarios/theme-stage.js';
+import { listingMarketOfSymbol } from '../market/session/session-time.js';
+import { SP500_TRACKERS } from '../portfolio/look-through.js';
 
 /** A theme's median is read from at least this many members with a return of the same session. */
 export const TIE_MIN_MEMBERS = 3;
-/** The index each market's stock is set against, by its history.json field. */
-export const TIE_INDEX = Object.freeze({ US: Object.freeze({ id: 'ndx', label: '나스닥 100' }), KR: Object.freeze({ id: 'kospi', label: '코스피' }) });
+/** The index a stock is set against, by its history.json field; `market` is the calendar its sessions follow. */
+export const TIE_INDEX = Object.freeze({
+  US: Object.freeze({ id: 'ndx', label: '나스닥 100', market: 'US' }),
+  KOSPI: Object.freeze({ id: 'kospi', label: '코스피', market: 'KR' }),
+  KOSDAQ: Object.freeze({ id: 'kosdaq', label: '코스닥', market: 'KR' })
+});
+/** Funds that track a broad market index (S&P 500, Nasdaq-100, Dow, Russell 2000, total market). Set against a market
+ * index they only repeat it (QQQ against its own index), so no index is drawn for them; other funds keep the market's. */
+export const MARKET_INDEX_FUNDS = Object.freeze([...SP500_TRACKERS, 'QQQ', 'QQQM', 'DIA', 'IWM', 'VTI']);
+/** The index of the board the symbol is listed on (a .KQ listing is read against 코스닥, never 코스피); null for a
+ * market index fund and for a listing whose market has no tie index (8035.T, 2454.TW were set against 나스닥 100). */
+export function tieIndexFor(symbol) {
+  const sym = String(symbol || '').toUpperCase();
+  const market = listingMarketOfSymbol(sym);
+  if (MARKET_INDEX_FUNDS.includes(sym) || market === 'INTL') return null;
+  if (market !== 'KR') return TIE_INDEX.US;
+  return /\.KQ$/.test(sym) ? TIE_INDEX.KOSDAQ : TIE_INDEX.KOSPI;
+}
 
 const day = (value) => String(value || '').slice(0, 10);
 const round1 = (value) => Math.round(value * 10) / 10;
@@ -38,14 +55,14 @@ export function themeSessionMove(theme, rows, session) {
 /**
  * The index's change on `session` from history.json's closes: its close of that date over the previous session's close of
  * its own market. Null when the index has no close of that date or the close before it is not the previous session.
+ * @param {{ id: string, label: string, market: string }} index a TIE_INDEX row (tieIndexFor)
  * @returns {{ id: string, label: string, change: number }|null}
  */
-export function indexSessionMove(history, market, session) {
-  const index = TIE_INDEX[market];
-  if (!index || !session) return null;
+export function indexSessionMove(history, index, session) {
+  if (!index?.id || !session) return null;
   const series = buildCloseSeries(history, index.id, { through: session });
   const last = series.at(-1), prior = series.at(-2);
-  if (!last || !prior || last.date !== session || countOpenSessionsBetween(prior.date, last.date, market) !== 1) return null;
+  if (!last || !prior || last.date !== session || countOpenSessionsBetween(prior.date, last.date, index.market) !== 1) return null;
   return { id: index.id, label: index.label, change: (last.value / prior.value - 1) * 100 };
 }
 
@@ -76,7 +93,7 @@ export function reboundFromLow(bars, low, session) {
 const pctClaim = (subject, measure, value, asOf, label) => claim({ subject, measure, asOf, figures: [{ value, unit: 'pct', basis: measure, label }] });
 
 // How the stock's move stands to another of the same session, on the values as printed (one decimal).
-function relationStem(stock, other) {
+export function relationStem(stock, other) {
   const s = round1(stock), o = round1(other);
   if (s === o) return '와 같은 폭으로 움직였';
   if (s < 0 && o < 0) return s > o ? '보다 덜 내렸' : '보다 더 내렸';
@@ -90,7 +107,7 @@ function compareSaid(stock, other, subject, measure, session) {
   return say(`{lab} {m}${relationStem(stock, other.change)}`, { lab: other.label, m: pctClaim(subject, measure, other.change, session, other.label) });
 }
 
-function reboundSaid(read, symbol) {
+export function reboundSaid(read, symbol) {
   if (!read) return NOTHING;
   const slots = { d: shortDate(read.lowDate) };
   if (read.kind === 'no-rise') return say('{d} 저점 뒤로는 그날 종가를 넘어 마감한 적이 없습니다.', slots);
@@ -115,9 +132,8 @@ export function stockSessionTie({ symbol, row, themes = [], themeId = null, rows
   const session = day(row?.factorSessionDate);
   const change = readNumber(row?.ret1d);
   if (!sym || !session || change == null) return null;
-  const market = themeMarketOf(sym) === 'KR' ? 'KR' : 'US';
   const theme = themeId ? themeSessionMove((Array.isArray(themes) ? themes : []).find((item) => item?.id === themeId), rows, session) : null;
-  const index = indexSessionMove(history, market, session);
+  const index = indexSessionMove(history, tieIndexFor(sym), session);
   const rebound = low ? reboundFromLow(bars, low, session) : null;
   const pieces = [theme ? compareSaid(change, { ...theme, label: `${theme.label} 테마` }, `theme:${theme.id}`, 'groupChange1d', session) : null,
     index ? compareSaid(change, index, index.id, 'change1d', session) : null].filter(Boolean);

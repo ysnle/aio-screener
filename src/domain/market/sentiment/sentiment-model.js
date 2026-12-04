@@ -11,6 +11,7 @@ import { RULES } from '../../rules/thresholds.js';
 import { fearGreedBand as publishedFearGreedBand } from './metrics.js';
 import { shortRankSample } from './composite-fear-greed.js';
 import { VOLATILITY_STATE_RULES, volatilityState } from './volatility-state.js';
+import { currentRetest, episodeLowOf } from '../story/rebound.js';
 import { signedText, readNumber as finite } from '../../shared/number.js';
 import { shortDate } from '../../content/date-labels.js';
 
@@ -169,7 +170,7 @@ export function buildSentimentModel({ history = [], credit = {}, rates = {}, mac
       series: ratioSeries, refLines: [invertedRatioAt], format: (value) => value.toFixed(2),
       distance: shown.ratio == null ? '' : termRatioDistance(shown.ratio),
       change: [ratio5 ? `5일 ${ratio5}` : '', impliedDaily, range].filter(Boolean).join(', '),
-      range: vol?.range || null, spike: vol?.spike || null, retest: vol?.retest || null,
+      range: vol?.range || null, spike: vol?.spike || null, retest: currentRetest(vol?.retest, episodeLowOf(history, vixDate)?.date),
       flip: `${calmRatioBelow.toFixed(2)} 미만 정상, ${calmRatioBelow.toFixed(2)}~${invertedRatioAt.toFixed(2)} 평탄, ${invertedRatioAt.toFixed(2)} 이상 역전, 1 미만이어도 9일 VIX가 VIX보다 높으면 앞쪽 역전`,
       note: '1 미만이면 단기 공포가 중기보다 작은 정상 상태, 1을 넘으면 당장의 충격을 크게 반영하는 역전' },
     // The high-yield spread is read on the 시장 상태 credit axis (one copy of the number and its verdict); the put/call card

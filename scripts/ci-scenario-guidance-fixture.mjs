@@ -34,6 +34,20 @@ const breadth = regime.axes.find((axis) => axis.id === 'breadth');
 assert.ok(breadth.evidence.some(([label]) => /20일선 위 종목/.test(label)), 'P1633: breadth shows the 20-day participation next to 50/200');
 const trend = regime.axes.find((axis) => axis.id === 'trend');
 assert.ok(trend.evidence.some(([label]) => /단기 추세/.test(label)) && trend.evidence.some(([label]) => /장기 추세/.test(label)), 'P1633: trend shows short and long order');
+// v60.85 매크로 › 변동성 printed "최신 관측 없음" above VIX 21.96 (no headline in the shared-axis extras). Every 시장 상태 axis
+// a 매크로 chapter heads (CHAPTER_AXES ∩ US_AXIS_IDS) and every shared gauge carries a headline when its axis is known.
+{
+  const { buildMacroRead } = await import('../src/domain/macro/macro-read.js');
+  const { CHAPTER_AXES } = await import('../src/domain/macro/macro-chapters.js');
+  const { US_AXIS_IDS } = await import('../src/domain/shared/market-vocabulary.js');
+  const macroRead = buildMacroRead({ macroHistory: JSON.parse(readFileSync(new URL('../public-data/macro-history.json', import.meta.url), 'utf8')), regime, history: rows });
+  const heads = new Map([...macroRead.axes, macroRead.volatilityHead].filter(Boolean).map((row) => [row.id, row]));
+  const known = (id) => (regime.axes.find((axis) => axis.id === id)?.state || 'unknown') !== 'unknown';
+  const shared = [...new Set(Object.values(CHAPTER_AXES).flat())].filter((id) => US_AXIS_IDS.includes(id) && known(id));
+  const missing = [...shared.filter((id) => !heads.get(id)?.headline), ...Object.entries(macroRead.sharedGauges).filter(([id, extra]) => (known(id) || id === 'korea') && !extra.headline).map(([id]) => `gauge:${id}`)];
+  assert.ok(shared.includes('volatility') && missing.length === 0, `v60.85 every shared 매크로 axis has a headline: missing ${JSON.stringify(missing)}`);
+  assert.match(heads.get('volatility').headline, /^VIX \d+\.\d+ \(5일 [+−-]?\d+%\)$/, 'v60.85 the volatility headline is the verdict\'s VIX level and 5-session change');
+}
 
 // Each path carries a likelihood from met conditions, posture, opportunity, check/caution/ignore.
 const scenarios = buildMarketScenarios(input, { regime });
@@ -656,7 +670,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   const record = hyWidening20Record({ series: { hyOas: { observations: hyObs(rise) } } }, days.at(-1));
   assert.ok(record.stress && record.value >= 35 && record.pct >= 90, `v57.81 HY +40bp in 20 sessions at the top of its record enters 부담 (${JSON.stringify(record)})`);
   const credit = axisOf(build(), 'credit', { credit: { hyBp: 340, hyAsOf: days.at(-1), hyDelta5Bp: 8 }, macroHistory: { series: { hyOas: { observations: hyObs(rise) } } } });
-  assert.ok(credit.state === 'burden' && /^20거래일 확대 기록 상위 \(지난 \d+번의 20거래일 변화 중 (가장 큰 폭|상위 \d+%)\)$/.test(reasonOf(credit)) && /20거래일 \+\d+bp/.test(evidenceOf(credit, '하이일드 스프레드')), `v57.81 (v57.91 rank words, v60.31 reason row) the credit axis says the 20-session condition fired (${reasonOf(credit)})`);
+  assert.ok(credit.state === 'burden' && /^20거래일 확대 기록 상위 \(지난 \d+번의 20거래일 변화 중 (가장 큰 폭|상위 \d+%)\)$/.test(reasonOf(credit)) && /20거래일(?:\(\d+\/\d+ → \d+\/\d+\))? \+\d+bp/.test(evidenceOf(credit, '하이일드 스프레드')), `v57.81 (v57.91 rank words, v60.31 reason row; v60.85 the window names its dates) the credit axis says the 20-session condition fired (${reasonOf(credit)} | ${evidenceOf(credit, '하이일드 스프레드')})`);
   assert.equal(creditState({ hyBp: 316, hy5: 13, hy20: 40 }), 'neutral', 'v57.81 without the record flag a +40bp month stays 중립 (the record decides)');
   assert.equal(creditState({ hyBp: 316, hy5: 13, hy20: 40, hy20Stress: true }), 'burden');
   {
@@ -667,7 +681,7 @@ console.log('scenario guidance fixture (basis card): PASS');
     const macroRead = buildMacroRead({ macro: { hyOAS: 3.16, hyOASDelta5: 0.13 }, macroHistory: mh, regime: { axes: [{ id: 'credit', state: 'burden' }] } });
     const branch = buildMacroChain({ macro: { hyOAS: 3.16, hyOASDelta5: 0.13 }, macroHistory: mh, regime: { axes: [{ id: 'credit', state: 'burden' }] } }).branches.find((b) => b.id === 'credit');
     assert.ok(/20거래일 \+\d+bp 확대/.test(branch.effect) && !/수준이 부담/.test(branch.effect), `v57.83 the credit chain names the 20-session widening (${branch.effect})`);
-    assert.match(macroRead.sharedGauges.credit.gauge.label, /20거래일 변화/, 'v57.83 the credit gauge draws the input that decided the burden');
+    assert.match(macroRead.sharedGauges.credit.gauge.label, /20거래일(?:\(\d+\/\d+ → \d+\/\d+\))? 변화/, 'v57.83 the credit gauge draws the input that decided the burden (v60.85: the window may name its dates)');
     // The level is the observation the axis read (its `observation`), never a snapshot beside another observation's change.
     const levelAxis = { id: 'credit', state: 'burden', observation: { level: 480, change5: 2, change20: null, asOf: days.at(-1), source: 'snapshot' } };
     assert.match(buildMacroChain({ macroHistory: mh, regime: { axes: [levelAxis] } }).branches.find((b) => b.id === 'credit').effect, /스프레드 수준\(480bp\)이 부담 구간/, 'v57.83 a level burden still says the level');
@@ -1115,7 +1129,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   const noise = weeklyNoiseFromVol(50, { members: 8 });
   const sub = (id, name, ret5d, direction) => ({ id, name, direction, above50Pct: 40, recent: recentMove({ ret5d, noise }) });
   const lead = themeStrengthLead({ windowLabel: '3개월', groups: [sub('a', '정유', 1, 'steady'), sub('b', '서버', 1, 'steady'), sub('c', '소프트', 1, 'steady'), sub('d', '네트워킹', -13.8, 'improving'), sub('e', '전력장비', 1.0, 'improving')] });
-  assert.ok(/전력장비는 1개월 순위가 크게 올라 최근 강해지는 곳입니다/.test(lead) && /네트워킹\(최근 5거래일 -13\.8%\)은 1개월 순위는 올랐지만/.test(lead), `v57.81 sub-theme lead (${lead})`);
+  assert.ok(/전력장비는 1개월 순위가 크게 올라 최근 강해지는 곳입니다/.test(lead) && /네트워킹은 한 달 순위는 올랐지만 최근 5거래일 -13\.8%로 평소 한 주 움직임의 두 배 넘게 밀려/.test(lead), `v57.81 sub-theme lead (${lead})`);
   assert.ok(!/상위는/.test(lead), `v58.75 the sub-theme lead does not repeat the top names the table shows (${lead})`);
   {
     // v58.75 (persona review, teach-and-check A-4·5): six criteria as a count with values, roles by the theme medians,
@@ -1243,6 +1257,17 @@ console.log('scenario guidance fixture (basis card): PASS');
   const oct = buildCrossAssetRelations(rows, { through: '2026-10-23' });
   assert.equal(oct.asOf, '2026-10-23', 'v58.80 relations read on the asked close');
   assert.deepEqual(oct.breaks.map((item) => item.id), ['risk-off-gold-down', 'rates-down-stocks-down', 'oil-up-rates-down'], 'v60.70 10/23 relations against the usual direction, in story order: havens, rates→stocks, oil→rates');
+  // v60.85: risk-off needs its own sign — a 20-session stock fall while the VIX fell is not risk-off (12/2: S&P 500 -2.2%,
+  // VIX -11.8% was named "위험 회피 속 금 하락").
+  {
+    const days = [];
+    for (let at = Date.parse('2026-03-02T00:00:00Z'); days.length < 30; at += 86400000) if (![0, 6].includes(new Date(at).getUTCDay())) days.push(new Date(at).toISOString().slice(0, 10));
+    const day = (date, spx, vix, gold) => ({ date, spx, vix, gold, tnx: 4, tlt: 90, dxy: 100, wti: 70, soxx: 100 });
+    const fallWith = (vix) => days.map((date, i) => (i < days.length - 1 ? day(date, 100, 20, 100) : day(date, 97, vix, 96)));
+    const broke = (vix) => buildCrossAssetRelations(fallWith(vix), { through: days.at(-1) }).breaks.some((item) => item.id === 'risk-off-gold-down');
+    assert.ok(!broke(17), 'v60.85 a stock fall with a falling VIX is not risk-off');
+    assert.ok(broke(24), 'v60.85 a stock fall with a rising VIX and gold down is the haven break');
+  }
   assert.ok(oct.breaks.every((item) => item.state === item.id && item.label === CROSS_ASSET_STATES[item.id] && Object.values(item.legs).some(Boolean)), 'v60.70 each break is a verdict: id, fixed state word, legs');
   assert.deepEqual(Object.keys(oct.breaks.find((item) => item.id === 'oil-up-rates-down').legs), ['wti', 'tnx'], 'v60.70 oil-up-rates-down reads the WTI and 10-year legs');
   assert.ok(oct.driver.state === 'semis-lead-down' && oct.driver.legs.soxx && oct.flow.state === 'bond-cushion' && Math.abs(oct.flow.legs.tlt.value - 2.5) < 0.05, 'v60.70 semiconductor lead and long-bond cushion are verdicts with their legs');

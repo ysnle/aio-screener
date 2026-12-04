@@ -13,8 +13,6 @@ import { thresholdDigits, finiteNumber, readNumber } from '../../src/domain/shar
 import { digitsApart } from '../../src/domain/shared/claim.js';
 import { meanTStat } from '../../src/domain/screener/validation-summary.js';
 import { creditState, creditCause, creditNeutralCause, creditReleaseText } from '../../src/domain/market/credit/credit-read.js';
-import { vixBand } from '../../src/domain/market/sentiment/narrative.js';
-import { renderHomeVix } from '../../src/ui/components/home-vix.js';
 import { holdingBand, holdingTierText, sectorBand, HOLDING_LINE_PCT, SECTOR_LINE_PCT } from '../../src/domain/portfolio/concentration-bands.js';
 import { concentrationPenaltyForWeight } from '../../src/domain/portfolio/concentration.js';
 import { deriveExposurePanel } from '../../src/domain/portfolio/exposure-panel.js';
@@ -76,26 +74,7 @@ const readsLikeReadNumber = (stat) => (value) => {
   return Object.is(got, want) || `${JSON.stringify(value)}: t ${got}, readNumber reading ${want}`;
 };
 
-// ---- 3. VIX band: the narrative band against the home card's colour ------------------------------------------------------------
-const V = RULES.volatility;
-const vixInput = gen.near([V.calmBelow, V.stressAt, V.highAt, 0.01, 60], { spread: 8 });
-const COLOUR_OF_LABEL = { '고변동 구간': 'var(--color-text-error)', '변동성 경계 구간': 'var(--color-text-warning)', '통상 범위': 'var(--color-text-secondary)', '저변동 구간': 'var(--color-text-success)' };
-function homeCard(value) {
-  const element = () => ({ style: {}, textContent: '', title: '' });
-  const nodes = { 'home-vix-value': element(), 'home-vix-status': element() };
-  renderHomeVix({ documentRef: { getElementById: (id) => nodes[id] }, root: { _liveData: { '^VIX': { price: value } }, _aioHistory: [] } });
-  return { colour: nodes['home-vix-value'].style.color, status: nodes['home-vix-status'].textContent };
-}
-// The home card's colour and status word are the narrative band for every positive level (P625, P1509: two copies of 18/25/32).
-const vixAgree = (band, card) => (value) => {
-  if (!(value > 0)) return true;
-  const label = band(value).label;
-  const { colour, status } = card(value);
-  if (colour !== COLOUR_OF_LABEL[label]) return `VIX ${value}: band "${label}" but colour ${colour}`;
-  return status.startsWith(label) || `VIX ${value}: band "${label}" but status "${status}"`;
-};
-// The legacy regime alert's own copy: 16 / 35 edges and strict comparisons.
-const legacyBand = (value) => ({ label: value > 35 ? '고변동 구간' : value > 25 ? '변동성 경계 구간' : value > 16 ? '통상 범위' : '저변동 구간' });
+// ---- 3. (v60.85: the home VIX card and its band pair left with 오늘's quote strip; 투자 심리 owns VIX.) --------------------
 
 // ---- 4. portfolio concentration ----------------------------------------------------------------------------------------------
 const [TIER1, TIER2, TIER3] = RULES.portfolio.holdingPct;
@@ -219,8 +198,6 @@ export default async function run({ fail }) {
   results.push(exhaust('validation summary reads numbers with readNumber', NUMBERISH, readsLikeReadNumber(meanTStat)));
   mustFail('numbers-only reader in the validation summary', exhaust('validation reader (finiteNumber)', NUMBERISH, readsLikeReadNumber((values) => meanTStat(values.map(finiteNumber)))));
 
-  results.push(forAll('VIX band and home card agree', vixInput, vixAgree(vixBand, homeCard), { runs: 600 }));
-  mustFail('legacy 16/35 VIX copy', forAll('VIX (legacy)', vixInput, vixAgree(legacyBand, homeCard), { runs: 600 }));
 
   results.push(forAll('holding band and tier sentence agree', weightInput, holdingAgree(holdingBand, holdingTierText), { runs: 1500 }));
   mustFail('inclusive holding band', forAll('holding (inclusive)', weightInput, holdingAgree(inclusiveBand, holdingTierText), { runs: 1500 }));

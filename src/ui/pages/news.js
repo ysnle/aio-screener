@@ -1,6 +1,6 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
+import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
-import { attachSectionIndex } from '../navigation/section-index.js';
 import { renderBriefingRead } from '../components/briefing-read.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 import { crossroadsForRoot } from '../components/macro-crossroads.js';
@@ -14,11 +14,15 @@ import { newsFlow } from '../../domain/market/story/page-flow.js';
 import { renderNextSteps } from '../components/page-flow.js';
 import { renderChannelData } from '../components/channel-data.js';
 import { krIndexCloseNote } from '../../domain/news/kr-close-note.js';
-import { leadLinkedNews, pickImportantNews, rollingNewsPool } from '../../domain/briefing/news-picks.js';
+import { leadLinkedNews, newsSubjectOf, pickImportantNews, rollingNewsPool, weightedSubjectNews } from '../../domain/briefing/news-picks.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
 import { getNewsSurfaceControls, resetNewsFeedFilter, setNewsFeedFilter } from '../components/news-controls.js';
 import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
 import { articleFactReader } from '../../domain/news/article-facts.js';
+import { whyRows } from '../../domain/market/day/why-rows.js';
+import { koreanFaceTitle, ledgerEventTitle } from '../../domain/news/untranslated-title.js';
+import { say } from '../../domain/shared/claim.js';
+import { directionOf } from '../../domain/shared/number.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { newsImpactChain } from '../../domain/briefing/event-guide.js';
 import { fixKoreanTerms } from '../../domain/briefing/headline-terms.js';
@@ -26,6 +30,8 @@ import { renderMarketTimeline } from '../components/market-timeline.js';
 import { symbolNames } from '../components/move-news.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
 import { channelLineFor } from '../../domain/news/channel-lines.js';
+// Headline-only earnings context: only this page reads it, so it ships in the news chunk, not the boot set.
+import { earningsContextForHeadline } from '../../domain/news/earnings-context.js';
 
 function text(documentRef, value, fallback = '—') {
   const node = documentRef.createElement('span');
@@ -101,9 +107,9 @@ function renderNewsSummary(documentRef, root, model, status) {
   const cycleStart = hasModelWindow ? modelStart : Date.parse(root?._serverDataMeta?.newsCycleStart || '');
   const cycleEnd = hasModelWindow ? modelEnd : Date.parse(root?._serverDataMeta?.newsCycleEnd || '');
   const olderCycle = Number.isFinite(cycleEnd) && newsWindow.end != null && cycleEnd < newsWindow.end - 60000;
-  if (olderCycle && Number.isFinite(cycleStart)) set('news-window-label', `직전 수집본, ${fmt(cycleStart)} ~ ${fmt(cycleEnd)} KST 기사 — 이번 ${fmt(newsWindow.end)} 수집본은 아직 없습니다`);
-  else if (hasModelWindow) set('news-window-label', `${fmt(cycleStart)} ~ ${fmt(cycleEnd)} KST 기사`);
-  else if (newsWindow.start != null) set('news-window-label', `${fmt(newsWindow.start)} ~ ${fmt(newsWindow.end)} KST 기사`);
+  // The subtitle itself is set once by the caller from the list's own window (newsWindowText); this is its fallback and note.
+  const cycle = olderCycle && Number.isFinite(cycleStart) ? `직전 수집본, ${fmt(cycleStart)} ~ ${fmt(cycleEnd)} KST 기사`
+    : hasModelWindow ? `${fmt(cycleStart)} ~ ${fmt(cycleEnd)} KST 기사` : newsWindow.start != null ? `${fmt(newsWindow.start)} ~ ${fmt(newsWindow.end)} KST 기사` : null;
   // A quarantined news lane is an earlier publish (scripts/lib/lane-quarantine.mjs); name that collection time.
   const heldNews = (root?._serverDataMeta?.laneQuarantine || []).find((lane) => lane?.lane === 'news');
   const heldStamp = heldNews?.previousGeneratedAt ? compactKstTime(heldNews.previousGeneratedAt) : null;
@@ -111,6 +117,17 @@ function renderNewsSummary(documentRef, root, model, status) {
   else set('last-fetch-time', cut?.status === 'stale' || status === 'stale'
     ? `수집 지연, 마지막 수집 ${generatedLabel || '확인 필요'}`
     : generatedLabel ? `마지막 수집 ${generatedLabel}` : (status === 'current' ? '정상 수신' : '수신 대기'));
+  return { cycle, note: olderCycle ? ` — 이번 ${fmt(newsWindow.end)} 수집본은 아직 없습니다` : '' };
+}
+
+// The 08:00 cycle range ("11/30 08:00 ~ 12/1 08:00 KST") misstated 중요 뉴스 up to 12/1 21:27: the list ranks the rolling pool (24 hours
+// to its newest article, news-picks.js rollingNewsPool), so the subtitle states that range; the 08:00 cycle only without one.
+export function newsWindowText(pool, { cycle = null, note = '', hours = 24 } = {}) {
+  const stamps = (pool || []).map((row) => Date.parse(row.pubDate || row.publishedAt || '')).filter(Number.isFinite);
+  if (!stamps.length) return cycle ? `${cycle}${note}` : null;
+  const end = Math.max(...stamps), start = Math.max(Math.min(...stamps), end - hours * 3600000);
+  const fmt = (ms) => { const t = compactKstTime(new Date(ms).toISOString()); return t ? `${t.date} ${t.time}` : ''; };
+  return `${fmt(start)} ~ ${fmt(end)} KST 기사${note}`;
 }
 
 function safeUrl(value) {
@@ -242,26 +259,32 @@ function liveScenarioFor(root, item, shownTitle = '') {
 // One reading of an article per render, shared by the filter rows and the card so a chip's count and the card it counts
 // never disagree: the shown title, the original, the issuers (the same resolver the badges always used), the
 // earnings-calendar line and the one extracted fact (article-facts.js).
-function createArticleReader(root, factOf) {
+// A headline the producer could not translate is told as the day ledger's event unit (untranslated-title.js
+// koreanFaceTitle: "AMD 웨이모 계약·제휴"); the original stays on the card under it and on the hover.
+function createArticleReader(root, factOf, day = null) {
   const memo = new Map();
   return (item) => {
     const key = newsArticleKey(item);
     if (memo.has(key)) return memo.get(key);
     // The free translator's known misreadings (earnings → 수익) are corrected against the shared glossary.
-    const title = fixKoreanTerms(item?.title, displayValue(root, 'getDisplayTitle', item, '') || realTitle(root, item));
+    const shownTitle = fixKoreanTerms(item?.title, displayValue(root, 'getDisplayTitle', item, '') || realTitle(root, item));
     const original = typeof root?._aioTitleWithoutSource === 'function' ? root._aioTitleWithoutSource(item) : String(item?.title || '');
     // Earnings headlines carry the structured estimate/actual line. It is resolved first so an earnings story is tagged
     // with the reporting company only — a mentioned analyst's firm (Morgan Stanley on a Nike story) is not its subject.
     let earnings = null;
     try {
-      if (root?._aioEarningsSnapshot && typeof root._aioEarningsContext === 'function') earnings = root._aioEarningsContext(item?.title, { earnings: root._aioEarningsSnapshot.earnings, names: symbolNames(root) });
+      if (root?._aioEarningsSnapshot) earnings = earningsContextForHeadline(item?.title, { earnings: root._aioEarningsSnapshot.earnings, names: symbolNames(root) });
     } catch (_) { earnings = null; }
     const extracted = displayValue(root, 'getDisplayTickers', item, []);
     const tickers = earnings?.symbols?.length ? [...earnings.symbols] : earnings?.symbol ? [earnings.symbol] : extracted;
     // One badge per company — '$$삼성전자' and '$삼성전자' were the same symbol with a doubled marker.
     const entries = root?.AIO_TICKER_NAME_REGISTRY?.entries || {};
     const issuers = resolveNewsIssuers(item, tickers, entries);
+    // An earnings story with no ledger event reads as its company's results ("세일즈포스 실적 발표"), the original under it.
+    const reporter = earnings ? entries[issuers[0]]?.kr : '';
     const names = Object.fromEntries(issuers.filter((symbol) => entries[symbol]?.kr).map((symbol) => [symbol, entries[symbol].kr]));
+    // With no ledger event, the headline's kind on its companies ("메타 계약·제휴 보도") or its topic; never English alone.
+    const title = koreanFaceTitle(shownTitle, { day, item, issuers, fallback: reporter ? `${reporter} 실적 발표` : '', names, topic: topicGroupLabel(topicGroupOf(item, shownTitle)) });
     const read = { title, original, issuers, names, earnings, fact: null };
     read.fact = typeof factOf === 'function' ? factOf(item, { issuers, earningsText: earnings?.text || '' }) : null;
     memo.set(key, read);
@@ -387,7 +410,8 @@ function createNewsCard(documentRef, root, item, index, readArticle) {
     if (hover) plain.title = hover;
     headline.appendChild(plain);
   }
-  const untranslated = untranslatedMark(documentRef, item);
+  // A ledger event unit stands in Korean for an untranslated headline; the mark is for an original shown as is.
+  const untranslated = /[가-힣]/.test(title || '') ? null : untranslatedMark(documentRef, item);
   if (untranslated) headline.appendChild(untranslated);
   body.appendChild(headline);
   // The original headline under a translated one, small; the same words twice are said once.
@@ -692,13 +716,7 @@ function renderMineChannelPosts(documentRef, card, root, symbols, active) {
 // The scored articles published after the 08:00 cut: they join the 중요 뉴스 pool (rollingNewsPool), and the ones it
 // does not pick stay in this provisional list.
 const laterNews = (root, canonicalItems, nowMs) => selectIntradayNews(root?._serverNewsIntraday, { cycleEndMs: Date.parse(root?._serverDataMeta?.newsCycleEnd || ''), canonical: canonicalItems, nowMs });
-/** The articles that pass the panel's choices, by the same rows the chips count (all of them when nothing is chosen). */
-export function keepFeedFiltered(items, filter, { read, mine = new Set() } = {}) {
-  const list = Array.isArray(items) ? items : [];
-  if (!isFeedFiltered(filter)) return list;
-  return applyFeedFilter(describeFeedRows(list, { read, mine, keyOf: newsKey }), filter).map((row) => row.item);
-}
-function renderIntradayNews(documentRef, root, later, important = new Set(), nowMs = Date.now(), { filtered = false } = {}) {
+function renderIntradayNews(documentRef, root, later, important = new Set(), nowMs = Date.now(), { filtered = false, readArticle = null } = {}) {
   const anchor = documentRef?.getElementById('news-important');
   let section = documentRef?.getElementById('news-intraday');
   const cycleEndMs = Date.parse(root?._serverDataMeta?.newsCycleEnd || '');
@@ -726,9 +744,8 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
   note.textContent = `${end ? `${end.date} ${end.time}` : '08:00'} 이후 ${picked.length}건${filtered ? ', 필터 적용' : ''}`;
   note.title = '다음 08:00 수집본 전까지의 헤드라인'; note.classList.add('aio-asof'); // Chip
   heading.append(note);
-  const list = documentRef.createElement('ul');
-  list.className = 'news-intraday-list';
-  picked.forEach((item) => {
+  const readOf = typeof readArticle === 'function' ? readArticle : createArticleReader(root, null);
+  const rowOf = (item, title) => {
     const row = documentRef.createElement('li');
     const stampParts = kst(item.publishedMs);
     const time = documentRef.createElement('time');
@@ -736,8 +753,7 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
     time.textContent = stampParts ? (stampParts.date === today ? stampParts.time : `${stampParts.date} ${stampParts.time}`) : '';
     const href = safeUrl(item.link || item.url);
     const titleNode = documentRef.createElement(href ? 'a' : 'span');
-    // The intraday headlines read in Korean like the cards (same display/translation path).
-    titleNode.textContent = `${item.verification === 'unconfirmed' ? '[미확인] ' : ''}${fixKoreanTerms(item.title, displayValue(root, 'getDisplayTitle', item, '') || realTitle(root, item)) || String(item.title || '')}`;
+    titleNode.textContent = `${item.verification === 'unconfirmed' ? '[미확인] ' : ''}${title || String(item.title || '')}`;
     if (href) { titleNode.href = href; titleNode.target = '_blank'; titleNode.rel = 'noopener noreferrer'; }
     // A 12px/1.5 link was an 18-21px target; padding keeps every headline link at least 24px tall.
     // The browser-default link blue measured 1.94:1 in dark; the text colour token passes in both themes.
@@ -745,10 +761,44 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
     // Sources stay off the screen text: publisher and full time live in the hover.
     titleNode.title = [item.source, formatAbsoluteTime(item.publishedMs ? new Date(item.publishedMs) : null)].filter(Boolean).join(', ');
     row.append(time, titleNode);
-    const untranslatedRow = untranslatedMark(documentRef, item);
-    if (untranslatedRow) row.append(untranslatedRow);
-    list.appendChild(row);
-  });
+    return row;
+  };
+  // The headlines read in Korean like the cards (createArticleReader: the translation, else the ledger's event unit).
+  // The ones still in the original are gathered per company into one row, "엔비디아 보도 4건", whose originals open
+  // under it marked 원문 (12/3: eleven English Nvidia testimony headlines filled the list).
+  const reads = picked.map((item) => ({ item, read: readOf(item) }));
+  // Translated means the outlet's or the producer's Korean; a ledger event title stands for an original (four Nvidia
+  // testimony headlines all read "엔비디아 규제·법적 절차"), so those gather too.
+  const korean = ({ item, read }) => /[가-힣]/.test(item.titleKo || '') || /[가-힣]/.test(read.original || '');
+  const groups = new Map();
+  for (const row of reads) if (!korean(row)) { const key = row.read.issuers[0] || ''; groups.set(key, [...(groups.get(key) || []), row]); }
+  const list = documentRef.createElement('ul');
+  list.className = 'news-intraday-list';
+  for (const row of reads) {
+    if (korean(row)) { list.append(rowOf(row.item, row.read.title)); continue; }
+    const key = row.read.issuers[0] || '';
+    const members = groups.get(key);
+    if (members[0] !== row) continue;
+    if (members.length === 1) {
+      const one = rowOf(row.item, row.read.title);
+      if (!/[가-힣]/.test(row.read.title || '')) one.append(untranslatedMark(documentRef, { titleKoFailed: true }));
+      list.append(one);
+      continue;
+    }
+    const holder = documentRef.createElement('li');
+    const fold = documentRef.createElement('details');
+    const summary = documentRef.createElement('summary');
+    summary.className = 'nws-intraday-link';
+    const event = members.every((member) => member.read.title === row.read.title) && /[가-힣]/.test(row.read.title || '') ? row.read.title : '';
+    summary.textContent = `${event || (key ? row.read.names[key] || key : '해외')} 보도 ${members.length}건`;
+    summary.append(untranslatedMark(documentRef, { titleKoFailed: true }));
+    const inner = documentRef.createElement('ul');
+    inner.className = 'news-intraday-list';
+    inner.append(...members.map((member) => rowOf(member.item, member.read.original || member.item.title)));
+    fold.append(summary, inner);
+    holder.append(fold);
+    list.append(holder);
+  }
   section.replaceChildren(heading, list);
   section.hidden = false;
   return picked;
@@ -804,6 +854,94 @@ function appendMarketNews(documentRef, root, container, model, status, visibleLi
   }
 }
 
+// 사건 (DESIGN 2026-12-02 §4 뉴스): the session's five events as units — the company's own top event (its attributed
+// report's Korean title when that report tells the event, else the ledger's event words) with 외 n건, the company's move
+// that session, a report after the close on its own line, and a link on every row (the report, else the 종목 screen).
+// A headline the ledger tied to a company's move that does not tell the company's event is market-wide: it is the
+// 시장 row's (why-rows.js marketCause). Hidden while the ledger has none.
+export const NEWS_EVENTS = 5;
+function eventLink(documentRef, text, link, sym, label) {
+  if (link) {
+    const a = documentRef.createElement('a');
+    a.className = 'news-events__title';
+    a.textContent = text;
+    a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    return a;
+  }
+  const button = documentRef.createElement('button');
+  button.type = 'button';
+  button.className = 'news-events__title news-events__title--screen';
+  button.textContent = text;
+  if (sym) { button.dataset.action = 'showTicker'; button.dataset.arg = sym; button.title = `${label}(${sym}) 종목 화면`; }
+  return button;
+}
+function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } = {}) {
+  const section = documentRef?.getElementById('news-events');
+  const list = documentRef?.getElementById('news-events-list');
+  if (!section || !list) return [];
+  const rows = day ? whyRows(day, { limit: NEWS_EVENTS, briefs, calendar }) : [];
+  section.hidden = !rows.length;
+  const items = rows.filter((row) => row.what.text || row.cause || row.after?.text).map((row) => {
+    const li = documentRef.createElement('li');
+    li.className = 'news-events__row';
+    li.dataset.symbol = row.sym || row.asset;
+    // A company opens its 종목 screen, a 24-hour asset its owner screen; an unlisted lab is a plain name (no stock page).
+    const linked = row.listed !== false;
+    const name = documentRef.createElement(linked ? 'button' : 'span');
+    name.className = 'news-events__name';
+    name.textContent = row.label;
+    if (linked) {
+      name.type = 'button';
+      name.dataset.action = row.sym ? 'showTicker' : 'showPage';
+      name.dataset.arg = row.sym || row.page;
+      if (row.view) name.dataset.view = row.view;
+      name.title = row.sym ? `${row.label}(${row.sym}) 종목 화면` : `${row.label} 자산군 화면`;
+    }
+    li.append(name);
+    // The report's own Korean title when it tells the event, else the ledger's event words (never an English headline).
+    const text = (/[가-힣]/.test(row.cause?.title || '') ? row.cause.title : '') || row.what.text;
+    if (text) li.append(eventLink(documentRef, text, row.cause?.link || null, linked ? row.sym : null, row.label));
+    if (row.more && row.sym && linked) {
+      const more = documentRef.createElement('button');
+      more.type = 'button';
+      more.className = 'news-events__more';
+      more.dataset.action = 'showTicker';
+      more.dataset.arg = row.sym;
+      more.textContent = `외 ${row.more}건`;
+      more.title = row.others.join(', ');
+      li.append(more);
+    }
+    if (row.move) {
+      const move = documentRef.createElement('b');
+      const dir = directionOf(row.change, 1);
+      move.className = `news-events__move${dir === 'up' || dir === 'down' ? ` is-${dir}` : ''}`;
+      move.textContent = say('{m}', { m: row.move }).text;
+      li.append(move);
+    }
+    if (row.after?.text) {
+      const after = documentRef.createElement('span');
+      after.className = 'news-events__after';
+      after.textContent = row.after.text;
+      li.append(after);
+    }
+    return li;
+  });
+  // The market-wide headlines the rows set aside, once each.
+  const market = [...new Map(rows.filter((row) => row.marketCause?.title).map((row) => [row.marketCause.title, row.marketCause])).values()].slice(0, 2);
+  for (const cause of market) {
+    const li = documentRef.createElement('li');
+    li.className = 'news-events__row news-events__row--market';
+    const name = documentRef.createElement('span');
+    name.className = 'news-events__name';
+    name.textContent = '시장';
+    li.append(name, eventLink(documentRef, cause.title, cause.link, null, ''));
+    if (!cause.link) li.lastChild.disabled = true;
+    items.push(li);
+  }
+  list.replaceChildren(...items);
+  return rows;
+}
+
 function render({ documentRef, root, store, route }) {
   const state = store?.getState?.() || {};
   const items = selectNewsItems(state);
@@ -848,7 +986,8 @@ function render({ documentRef, root, store, route }) {
   if (root && !day) repaintWhenReady(MARKET_DAY, 'news-market-day-ready');
   if (root && !briefs) repaintWhenReady(EVENT_BRIEFS, 'news-briefs-ready');
   // One reading per article for this render: the rows the chips count and the cards read the same issuers and fact.
-  const readArticle = createArticleReader(root, articleFactReader({ day, briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null, nowMs }));
+  const readArticle = createArticleReader(root, articleFactReader({ day, briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null, afterHours: root?._aioAfterHours || null, nowMs }), day);
+  renderNewsEvents(documentRef, day, { briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null });
   const rows = describeFeedRows(baseModel.eligibleItems || baseModel.items || [], { read: readArticle, mine, keyOf: newsKey });
   const shownKeys = new Set(applyFeedFilter(rows, filter).map((row) => row.key));
   const filtered = isFeedFiltered(filter);
@@ -858,22 +997,26 @@ function render({ documentRef, root, store, route }) {
   const configuredLimit = Number(root?._aioNewsVisibleLimit);
   const visibleLimit = Number.isFinite(configuredLimit) && configuredLimit > 0 ? configuredLimit : 12;
   // The 데이터 출처 fold counts the collection, not the reader's cut of it.
-  renderNewsSummary(documentRef, root, baseModel, selectNewsStatus(state));
+  const cycleWindow = renderNewsSummary(documentRef, root, baseModel, selectNewsStatus(state));
   // After the Korean close (15:30 KST) until the next 08:00 bundle, the header says where the session's articles are.
-  const importantModel = narrow(build('score'));
-  // The after-08:00 articles pass the same choices once, so the important pool and the breaking list read one cut.
-  const later = keepFeedFiltered(laterNews(root, items, nowMs), filter, { read: readArticle, mine });
+  // 주요 reads the whole window. The filter panel belongs to 전체 뉴스, so its choices never hide
+  // an important story or a breaking one (no filter state the 주요 view cannot see).
+  const importantModel = build('score');
+  const later = laterNews(root, items, nowMs);
   // Importance rolls to the newest article and puts the stories the day's lead moves are
   // tied to first (the same pool and pick as 오늘's 주요 뉴스).
   const pool = rollingNewsPool(importantModel?.eligibleItems || importantModel?.items || [], later);
-  const important = pickImportantNews(groupNewsStories(pool), 5, { linked: day ? leadLinkedNews(day) : null });
+  const important = pickImportantNews(groupNewsStories(pool), 5, { linked: day ? leadLinkedNews(day) : null, weighted: day ? weightedSubjectNews(day) : null, subject: day ? newsSubjectOf(day) : null });
   const importantKeys = new Set(important.flatMap((story) => (story.storyArticles || [story]).map(newsKey)));
   // The pool's own end: the newest article it ranked over, not the 08:00 cut.
   // One window per page (owner 2026-11-30): the subtitle says it; the heading's hover keeps the pool's own end.
   const importantTitle = documentRef?.getElementById('news-important-title');
   const poolEnd = compactKstTime(new Date(Math.max(0, ...pool.map((row) => Date.parse(row.pubDate || row.publishedAt || '')).filter(Number.isFinite))).toISOString());
   if (importantTitle && important.length && poolEnd) importantTitle.title = `주제별 핵심, 가장 새 기사(${poolEnd.date} ${poolEnd.time})까지 24시간`;
-  const intraday = renderIntradayNews(documentRef, root, later, importantKeys, nowMs, { filtered });
+  const windowText = newsWindowText(pool, cycleWindow);
+  const windowNode = documentRef?.getElementById('news-window-label');
+  if (windowNode && windowText) windowNode.textContent = windowText;
+  const intraday = renderIntradayNews(documentRef, root, later, importantKeys, nowMs, { filtered: false, readArticle });
   const intradayCount = intraday.length;
   const kstMinutes = ((new Date(nowMs).getUTCHours() + 9) % 24) * 60 + new Date(nowMs).getUTCMinutes();
   const windowLabel = documentRef?.getElementById('news-window-label');
@@ -966,7 +1109,7 @@ export function createNewsPage({ root = globalThis, documentRef, store, route = 
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge.remove());
       }
-      if (route === 'briefing' && page) bag.add(attachSectionIndex(page, { after: page.querySelector('.br-masthead') }));
+      // 브리핑: no section index — seven sections read top to bottom.
       // A ticker handed over from 재무 공시 opens the feed with that company's entity chip pressed; a later plain visit
       // releases a chip a hand-off pressed, while the reader's own choices last for the session.
       // P1730 (R2 next-step links): a link that names a topic or country opens the list with that chip pressed.
@@ -993,8 +1136,9 @@ export function createNewsPage({ root = globalThis, documentRef, store, route = 
       if (unsubscribe) bag.add(unsubscribe);
       const eventTarget = documentRef || root;
       // The news cards read the close history too (krIndexCloseNote), so both routes redraw when it loads.
-      ['aio:newsUpdated', 'aio:newsSurfaceInvalidated', 'aio:refresh:done', 'aio:serverDataLoaded', 'aio:historyLoaded',
-        ...(route === 'briefing' ? ['aio:sentimentUpdated', 'aio:liveQuotes', 'aio:marketSnapshot'] : [])].forEach((eventName) => {
+      bag.add(onRouteInputs(root, route, [...OPENING_INPUTS, 'serverData', '_aioHistory', 'screenerRows', '_aioEventBriefs', '_aioMacroHistory', '_aioMacroCalendar', '_aioEarningsCalendarArtifact', '_aioConsensusEstimates', '_aioMarketDay', ...(route === 'briefing' ? ['liveQuotes'] : [])], renderNow));
+      ['aio:newsUpdated', 'aio:newsSurfaceInvalidated', 'aio:refresh:done',
+        ...(route === 'briefing' ? ['aio:sentimentUpdated', 'aio:marketSnapshot'] : [])].forEach((eventName) => {
         eventTarget?.addEventListener?.(eventName, renderNow);
         bag.add(() => eventTarget?.removeEventListener?.(eventName, renderNow));
       });

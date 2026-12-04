@@ -5,7 +5,7 @@
 import { readNumber, signedText } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { sessionCloses } from '../indices/index-levels.js';
-import { hyDelta20Bp } from '../credit/credit-read.js';
+import { hyDelta20Bp, hyWindowName } from '../credit/credit-read.js';
 import { fearGreedBand } from '../sentiment/metrics.js';
 import { depthReadout } from './depth-readouts.js';
 import { creditJudgement } from '../../briefing/credit-reading.js';
@@ -13,6 +13,7 @@ import { volatilityState } from '../sentiment/volatility-state.js';
 import { buildCloseSeries } from '../session/close-series.js';
 import { shortDate as md } from '../../content/date-labels.js';
 import { equalWeightGap } from '../breadth/equal-weight-gap.js';
+import { lagWindow } from '../session/lag-span.js';
 
 const pct = (value, digits = 1) => signedText(value, digits, '%');
 const unit = (value) => Math.max(0.04, Math.min(0.96, value));
@@ -57,6 +58,9 @@ function equalWeightGapText(history, asOf) {
 }
 
 export const TREND_BREADTH_WORDS = Object.freeze({ narrowPullback: '좁은 조정', broadFall: '넓은 하락', narrowRise: '좁은 상승', broadRise: '넓은 상승', middle: '폭 방향 미정' });
+// Each cell in words, without its figures (시장 상태 › 지금's face line; the figures are `text`, its raw fold).
+const TREND_BREADTH_FACE = Object.freeze({ '좁은 조정': '지수는 50일선 아래지만 종목 다수는 선 위에 있습니다.', '넓은 하락': '지수도 종목 다수도 50일선 아래입니다.',
+  '좁은 상승': '지수는 50일선 위지만 선 위 종목은 소수입니다.', '넓은 상승': '지수와 종목 다수가 함께 50일선 위입니다.', '폭 방향 미정': '종목 참여가 어느 쪽으로도 기울지 않았습니다.' });
 function trendAndBreadth(history) {
   const spx = sessionCloses(history, 'spx');
   const breadth = lastValue(history, 'breadth50');
@@ -74,14 +78,14 @@ function trendAndBreadth(history) {
   if (rising !== null && b - rising >= 15) text += ` 50일선 위 ${b}% 중 오르는 선 위 ${Math.round(rising)}%.`;
   text += equalWeightGapText(history, spx.at(-1).date);
   const map = quad(0.5 + vs50 / 10, b / 100, ['지수 50일선 아래', '50일선 위'], ['종목 참여 적음', '종목 참여 많음'], [W.broadFall, W.narrowRise, W.narrowPullback, W.broadRise]);
-  return { id: 'trend-breadth', title: '추세와 시장 폭', axes: ['trend', 'breadth'], asOf: spx.at(-1).date || null, word, text, map };
+  return { id: 'trend-breadth', title: '추세와 시장 폭', axes: ['trend', 'breadth'], asOf: spx.at(-1).date || null, word, text, face: `${word} — ${TREND_BREADTH_FACE[word]}`, map };
 }
 
 // The credit leg of a stressed, fearful pair: the credit judgement of the same close, as its word and HY moves.
 function creditSpread(macroHistory, through) {
   const credit = macroHistory ? creditJudgement(macroHistory, through) : null;
   if (!credit) return '';
-  const moves = [credit.hy5 != null ? `5거래일 ${bp(credit.hy5)}` : '', credit.hy20 != null ? `20거래일 ${bp(credit.hy20)}` : ''].filter(Boolean).join(', ');
+  const moves = [credit.hy5 != null ? `${hyWindowName(credit, 5)} ${bp(credit.hy5)}` : '', credit.hy20 != null ? `${hyWindowName(credit, 20)} ${bp(credit.hy20)}` : ''].filter(Boolean).join(', ');
   return ` 하이일드 스프레드 ${credit.state === 'burden' ? '부담' : '부담 아님'}${moves ? `(${moves})` : ''}.`;
 }
 
@@ -115,7 +119,9 @@ function ratesAndCredit(history, macroHistory) {
   const spreadBp = hyDelta20Bp(macroHistory, end.date)?.value ?? null;
   if (spreadBp === null) return null;
   const widening = spreadBp >= RULES.credit.widen20dBp;
-  const numbers = `20거래일 동안 미국 10년 금리 ${bp(yieldBp)}, 하이일드 스프레드 ${bp(spreadBp)}.`;
+  // Each leg names its own window: the 10-year's closes, the spread's own observations (lag-span.js).
+  const hyWindow = lagWindow(macroHistory, 'hyOas', { sessions: WINDOW, through: end.date });
+  const numbers = `미국 10년 금리 ${WINDOW}거래일(${md(start.date)} → ${md(end.date)}) ${bp(yieldBp)}, 하이일드 스프레드 ${hyWindow?.label || `${WINDOW}거래일`} ${bp(spreadBp)}.`;
   let read;
   if (yieldBp <= -10 && widening) read = '국채 금리는 내리고 회사채 스프레드는 벌어진, 성장 걱정과 맞는 조합입니다. 금리 하락이 호재로 읽히지 않는 이유입니다.';
   else if (yieldBp <= -10) read = '금리와 신용이 함께 안정돼, 돈 빌리는 비용이 전반적으로 낮아지는 완화형 조합입니다.';
@@ -126,7 +132,7 @@ function ratesAndCredit(history, macroHistory) {
   const weekBp = tnx.length > 5 ? (end.value - tnx.at(-6).value) * 100 : null;
   if (weekBp != null && Math.abs(weekBp) >= RULES.rates.move20dBp / 2 && Math.abs(weekBp) > Math.abs(yieldBp)) read += ` 다만 최근 5거래일에만 10년 금리가 ${bp(weekBp)} 움직여, 변화는 이번 주에 몰려 있습니다.`;
   const map = quad(0.5 + yieldBp / 80, 0.5 + spreadBp / 80, ['금리 하락', '금리 상승'], ['스프레드 축소', '스프레드 확대'], ['완화', '경기·물가', '성장 걱정', '긴축 부담']);
-  return { id: 'rates-credit', title: '금리와 신용', axes: ['rates', 'credit'], asOf: end.date || null, text: `${numbers} ${read}`, map };
+  return { id: 'rates-credit', title: '금리와 신용', axes: ['rates', 'credit'], asOf: end.date || null, text: `${numbers} ${read}`, face: read, map };
 }
 
 // The pair reads both series through the last date they share. On 11/23 the KOSPI close (-3.3%) was
@@ -155,7 +161,11 @@ function koreaAndWon(history) {
   const map = quad(0.5 + k / (daily ? 8 : 10), 0.5 + w / (daily ? 2 : 4), ['코스피 하락', '코스피 상승'], ['원화 강세', '원화 약세'], ['업종 요인 하락', '원화 강세 속 상승', '원화 약세 동반 하락', '환율 부담 속 상승']);
   const laterMove = later ? change(kospiAll, 1) : null;
   const after = later && Number.isFinite(laterMove) ? ` ${md(later.date)} 코스피는 하루 ${pct(laterMove)}였고, 같은 날 원/달러 종가는 아직 없어 둘을 묶어 읽지 않습니다.` : '';
-  return { id: 'korea-won', title: '한국 증시와 원화', axes: ['korea'], asOf: anchor, text: `${numbers} ${read}${after}`, map };
+  // The face is one sentence over the pair's own date (three figures at most); a later KOSPI session without the won's
+  // close is the heading's date label ("12/2 기준 · 12/3 원/달러 종가 대기"), the full text the raw table's.
+  const face = `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 코스피 ${pct(k)}·원/달러 ${pct(w)}, ${read}`;
+  const asOfLabel = later ? `${md(anchor)} 기준 · ${md(later.date)} 원/달러 종가 대기` : null;
+  return { id: 'korea-won', title: '한국 증시와 원화', axes: ['korea'], asOf: after ? later.date : anchor, asOfLabel, pairAsOf: anchor, text: `${numbers} ${read}${after}`, face, map };
 }
 
 /** The pairs that have their inputs, in reading order; each carries asOf, its last close's session. */

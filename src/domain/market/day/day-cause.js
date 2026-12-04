@@ -14,6 +14,7 @@ import { RULES } from '../../rules/thresholds.js';
 import { sectorLabel } from '../../screener/sector-label.js';
 import { reportVerification } from '../../news/report-verification.js';
 import { isExplainerHeadline } from '../../news/headline-form.js';
+import { headlineEventKind, isCompanyEventKind, OPINION_EN, OPINION_KO } from '../../news/headline-event.js';
 import { UP_WORDS, DOWN_WORDS } from '../../news/direction-words.js';
 import { WORD_TOPICS } from './word-topics.js';
 
@@ -38,20 +39,23 @@ export const CAUSE_WORDS = Object.freeze({
   result: Object.freeze({ attributed: '귀속', held: '보류', excluded: '제외' }),
   reason: Object.freeze({
     'rates-with': '금리 같은 방향', 'rates-against': '금리 반대', 'rates-flat': '금리 변화 작음', 'rates-missing': '금리 자료 대기', 'no-forecast': '예상치 없음', 'in-line': '예상 부합',
-    opinion: '발언', unconfirmed: '미확인 보도', explainer: '해설·요약', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
+    opinion: '발언', unconfirmed: '미확인 보도', explainer: '해설·요약', view: '견해·권유', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
     'part-only': '하위 테마만', whole: '테마 전반', contribution: '지수 기여'
-  })
+  }),
+  // The event a reported headline states (news/headline-event.js), said in place of the bare '보도'.
+  event: Object.freeze({ deal: '계약·제휴 보도', guidance: '실적·가이던스 보도', regulatory: '규제·소송 보도', product: '제품·로드맵 발표 보도', capital: '자금 조달·자본 보도', statement: '입장 발표 보도', research: '연구 발표 보도' })
 });
+
+/** A verdict's reason word: a reported headline's event kind when it has one, else the check's own reason. */
+export const causeReasonWord = (row) => (row?.reason === 'reported' && CAUSE_WORDS.event[row.event]) || CAUSE_WORDS.reason[row?.reason] || row?.reason || '';
+/** Reasons that tell no event of their own (a question, an explainer, a view or a buy case): never a face's cause row. */
+export const NO_EVENT_REASONS = Object.freeze(['explainer', 'view']);
 
 const MOVE_KINDS = new Set(['price', 'stock-move', 'group-move']);
 const RATE_LEGS = Object.freeze(['tnx', 'dgs2']);
 // The variables a headline can cite as a reason (the ledger's own word topics) and the prices that are those variables:
 // a headline linked only to its variable's own price reports that move, it does not explain another.
 const VARIABLE_ASSETS = Object.freeze({ rates: ['tnx', 'dgs2'], inflation: ['breakeven10'], energy: ['wti', 'brent'], metals: ['gold', 'silver'], credit: ['hyOas', 'igOas', 'cccOas'], fx: ['dxy', 'usdjpy', 'usdkrw'], crypto: ['btc'], jobs: [] });
-// An interview or a person's remark, not an announcement: a view verb, or "says" after a person's role ("Russia says"
-// and "minister says" are a government's statement and stay reports).
-const OPINION_EN = /\b(?:thinks?|believes?|interview|podcast|op-ed)\b|\b(?:ceo|chief executive|founder|chairman|analyst|strategist|investor|billionaire)\b[^,;:]{0,40}\b(?:says?|said)\b/i;
-const OPINION_KO = /(?<![가-힣])인터뷰(?:에서|서)?(?![가-힣])|(?:라고|다고)\s?말했다(?![가-힣])/;
 // Labour figures where a higher print is the weaker economy.
 const WEAKER_WHEN_HIGHER = /\b(?:unemployment|jobless)\b|(?<![가-힣])실업/i;
 
@@ -154,6 +158,7 @@ function statementOf(fact) {
   const text = titleOf(fact);
   if (reportVerification(text) !== 'reported' || fact.verification === 'unconfirmed') return 'unconfirmed';
   if (isExplainerHeadline(fact)) return 'explainer';
+  if (headlineEventKind(fact) === 'opinion') return 'view';
   return OPINION_EN.test(fact.title || '') || OPINION_KO.test(fact.titleKo || '') ? 'opinion' : 'reported';
 }
 // A headline's clauses ("Stocks fall | as oil prices rise"): its English joints and punctuation.
@@ -196,8 +201,11 @@ function headlineCandidates(day, asOf, heldTopics) {
     const twoWay = !!cited && ways.get(`${cited.variable}:${cited.side}`).size > 1;
     const rideHeld = (fact.wordTopics || []).some((topic) => heldTopics.has(topic));
     const reason = twoWay ? 'two-way' : statement !== 'reported' ? statement : rideHeld ? 'release-held' : 'reported';
+    const event = headlineEventKind(fact);
     return {
       id: fact.id, kind: 'headline', subject: fact.subjects?.[0] || null, date: fact.date, rank: fact.rank, materiality: fact.materiality,
+      // A company's event only: an agreement between governments ("…not looking for an agreement with Iran") is no deal.
+      event: isCompanyEventKind(event) && fact.subjects?.length ? event : null,
       title: fact.titleKo && !fact.titleKoFailed ? String(fact.titleKo).trim() : '', moves: moves.map((move) => move.id),
       checks: [{ id: 'statement', outcome: statement }, { id: 'two-way', outcome: twoWay ? 'two-way' : cited ? 'one-way' : 'none', variable: cited?.variable || null }, { id: 'release', outcome: rideHeld ? 'release-held' : 'none' }],
       result: twoWay ? 'excluded' : reason === 'reported' ? 'attributed' : 'held', reason
@@ -287,7 +295,7 @@ export function causeBoard(day, asOf = day?.sessions?.us, { max = CATALYSTS_MAX,
   const rows = model.candidates.filter((row) => named(row) && kinds.includes(row.kind));
   // A question or a session check-in tells no event of its own, so it is no candidate the face sets aside (브리핑's fold
   // lists it with the rest).
-  const setAside = rows.filter((row) => row.result !== 'attributed' && row.reason !== 'explainer');
+  const setAside = rows.filter((row) => row.result !== 'attributed' && !NO_EVENT_REASONS.includes(row.reason));
   return { asOf: model.asOf, attributed: boardOrder(rows.filter((row) => row.result === 'attributed')).slice(0, max), setAside: boardOrder(setAside).slice(0, max) };
 }
 
@@ -297,7 +305,7 @@ export function causeBoardFactLines(board) {
     // A release's figures carry their own date.
     const text = row.kind === 'headline' ? `${shortDate(row.date)} “${row.title}”` : row.kind === 'release' ? row.said?.text || '' : `${shortDate(row.date)} ${row.said?.text || ''}`;
     const alt = row.alternative?.said?.text ? `, ${CAUSE_WORDS.alternative} ${row.alternative.said.text}` : '';
-    return `${CAUSE_WORDS.label}(${CAUSE_WORDS.result[row.result]}·${CAUSE_WORDS.reason[row.reason] || row.reason}): ${text}${alt}`;
+    return `${CAUSE_WORDS.label}(${CAUSE_WORDS.result[row.result]}·${causeReasonWord(row)}): ${text}${alt}`;
   });
 }
 
@@ -307,6 +315,37 @@ export function sessionCatalysts(day, asOf, { max = CATALYSTS_MAX } = {}) {
     .sort(byMateriality).slice(0, max)
     .map((row) => ({ id: row.id, date: row.date, title: row.title, materiality: row.materiality, moves: row.moves }));
   return items.length ? { items, said: sayJoin(items.map((item) => say(WC.item, { d: shortDate(item.date), title: item.title })), ' · ') } : { items: [], said: NOTHING };
+}
+
+/**
+ * Each named mover's cause candidate: the attributed headline linked to its stock move (market-day links, basis subject)
+ * on `asOf`, the most material when several are, with a Korean title. Symbol → { id, title, word, said }; a mover with no
+ * attributed link is absent, so a face says nothing of a cause it does not hold. BE +18.1% 12/1 stood on 오늘 and 브리핑
+ * with no cause while the ledger linked "Bloom Energy zooms on report SpaceX to use fuel cells …" to it.
+ */
+// An analyst's target or rating change states a side too ("Mizuho cuts Broadcom stock price target" under AVGO +5.4%).
+const TARGET_DOWN = /\b(?:cuts?|lowers?|slashes?|trims?)\b[^.]{0,40}\btarget\b|\bdowngrades?\b|목표\s*(?:주)?가[^.]{0,12}하향/i;
+const TARGET_UP = /\b(?:raises?|lifts?|boosts?|hikes?)\b[^.]{0,40}\btarget\b|\bupgrades?\b|목표\s*(?:주)?가[^.]{0,12}상향/i;
+export function moverCauses(day, asOf = day?.sessions?.us) {
+  const out = new Map();
+  const model = dayCause(day, asOf);
+  const byId = new Map((Array.isArray(day?.facts) ? day.facts : []).map((fact) => [fact?.id, fact]));
+  // A headline whose own words point the other way from the move ("목표주가 하향" under +5.4%) is no cause of it.
+  const against = (headline, move) => {
+    const text = `${headline?.title || ''} ${headline?.titleKo || ''}`;
+    const up = UP_WORDS.test(text) || TARGET_UP.test(text), down = DOWN_WORDS.test(text) || TARGET_DOWN.test(text), sign = Math.sign(Number(move?.change) || 0);
+    return up !== down && !!sign && (sign > 0) !== up;
+  };
+  const rows = model.candidates.filter((row) => row.kind === 'headline' && row.result === 'attributed' && row.title).sort(byMateriality);
+  for (const row of rows) {
+    for (const id of row.moves || []) {
+      const [kind, sym, date] = String(id).split(':');
+      if (kind !== 'stock' || date !== model.asOf || !sym || out.has(sym) || against(byId.get(row.id), byId.get(id))) continue;
+      const word = causeReasonWord(row);
+      out.set(sym, { id: row.id, title: row.title, word, said: say('{w}: {t}', { w: word, t: row.title }) });
+    }
+  }
+  return out;
 }
 
 /** The headlines of the ledger's session the model did not attribute (held or excluded): never a move's face report. */

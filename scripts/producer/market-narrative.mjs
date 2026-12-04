@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { RULES } from '../../src/domain/rules/thresholds.js';
+import { earningsMoment } from '../../src/domain/fundamental/earnings-moment.js';
 import { SHARED_AI_MODEL, requestSharedAnalysis, resolveSharedAiConfig } from '../lib/ai-shared-analysis.mjs';
 import { buildCloseSeries } from '../../src/domain/briefing/market-read.js';
 import { completedSessionMoves, formatCompletedMove, inSessionMoves, moveSizeGrades, moveSizeLine, signedMove } from '../lib/market-analysis-moves.mjs';
@@ -210,7 +211,9 @@ export function nextEarningsLine(calendar, afterDate, { max = 6 } = {}) {
     .filter((row) => row?.symbol && afterDate && String(row.date || '') > afterDate && Number(row.indexWeight) >= NEXT_EARNINGS_MIN_WEIGHT && row.epsActual == null);
   const date = rows.map((row) => row.date).sort()[0];
   if (!date) return '';
-  const when = { bmo: '장 전', amc: '장 마감 후' };
+  const when = { bmo: true, amc: true };
+  // Round 8: each moment in the owner wording (earnings-moment.js): the US day and session, then the Korean day.
+  const moment = (day, hour) => earningsMoment({ date: day, hour: when[hour] ? hour : null })?.text || mdOf(day);
   const day = rows.filter((row) => row.date === date).sort((a, b) => Number(b.indexWeight) - Number(a.indexWeight)).slice(0, max);
   const groups = ['bmo', 'amc', null].map((hour) => [hour, day.filter((row) => (when[row.hour] ? row.hour : null) === hour).map((row) => row.symbol)]).filter(([, symbols]) => symbols.length);
   // The first session alone (10/27 KO·V) let the reading call 10/27 the large-cap day while MSFT·GOOGL
@@ -218,8 +221,8 @@ export function nextEarningsLine(calendar, afterDate, { max = 6 } = {}) {
   const weekEnd = new Date(Date.parse(`${date}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
   const later = rows.filter((row) => row.date > date && row.date <= weekEnd).sort((a, b) => Number(b.indexWeight) - Number(a.indexWeight)).slice(0, 4)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)) || Number(b.indexWeight) - Number(a.indexWeight));
-  const laterText = later.map((row) => `${mdOf(row.date)} ${when[row.hour] || '시간 미정'} ${row.symbol}`).join(', ');
-  return `다음 대형주 실적(${mdOf(date)}, 미국 시각): ${groups.map(([hour, symbols]) => `${hour ? when[hour] : '시간 미정'} ${symbols.join('·')}`).join(' / ')}${laterText ? ` / 이어서 비중이 큰 실적(미국 시각): ${laterText}` : ''}`;
+  const laterText = later.map((row) => `${moment(row.date, row.hour)} ${row.symbol}`).join(', ');
+  return `다음 대형주 실적: ${groups.map(([hour, symbols]) => `${moment(date, hour)} ${symbols.join('·')}`).join(' / ')}${laterText ? ` / 이어서 비중이 큰 실적: ${laterText}` : ''}`;
 }
 // v58.72 (live review 10/23): with no market in session the fallback read "장중 큰 움직임 없음", and the 16:27 KST reading
 // wrote "장중 큰 움직임은 없고" on a day KOSPI fell 4% intraday and closed +0.30%. The packet has no completed session's
@@ -366,17 +369,35 @@ const HEADLINE_TERMS = Object.freeze([
 // v58.75 (persona review): the shared model is told the market words up front (the validator above only rejects a miss
 // afterwards). The free Workers AI path takes no instructions; its misses fall to this prompt through the validator.
 export const HEADLINE_GLOSSARY = HEADLINE_GLOSSARY_PAIRS.map(([en, ko]) => `${en} → ${ko}`).join(', '); // shared with the browser's after-translation fixes
-export const isFaithfulKoreanTitle = (title, ko) => {
-  if (!isCleanKoreanTitle(ko)) return false;
+// The one judge of a headline's Korean title, for the news bundle (fetch-data.mjs) and the day ledger
+// (build-market-day.mjs) alike: { ok, reason }. A title written in Korean is its own title; otherwise the translation must
+// pass every rule above, and the first rule it fails is the reason (a failed title is marked titleKoFailed and the screens
+// show the ledger's event words or the original with its mark).
+export const KOREAN_TITLE_REASONS = Object.freeze(['missing', 'few-hangul', 'other-script', 'unfinished-verb', 'market-term', 'accented-word', 'company-name', 'scaled-amount', 'amount-mismatch']);
+// A Korean outlet's own title keeps the press's one-character Hanja abbreviations (美 증시, 中 수출, 반도체株, KB證); four stored
+// Korean titles were marked failed for 美 alone. Those characters are not another script in a source title.
+const PRESS_HANJA = /[美中日韓北英獨佛株銀證]/g;
+const isKoreanSource = (title) => isCleanKoreanTitle(String(title || '').replace(PRESS_HANJA, ''));
+// `translation`: judge `ko` as a translation even when the source title is Korean (isFaithfulKoreanTitle).
+export function judgeKoreanTitle(title, ko, { translation = false } = {}) {
+  if (!translation && isKoreanSource(title)) return { ok: true, reason: 'source-korean' };
+  const text = String(ko || '');
+  if (!text.trim()) return { ok: false, reason: 'missing' };
+  if ((text.match(/[가-힣]/g) || []).length < 2) return { ok: false, reason: 'few-hangul' };
+  if (!isCleanKoreanTitle(text)) return { ok: false, reason: 'other-script' };
   // A dictionary-form verb left mid-headline ('소식통은 말하다') is an unfinished translation, not a title.
-  if (/(?:말하|밝히|전하|보도하)다(?=\s|[,.·]|$)/.test(String(ko || ''))) return false;
-  if (!HEADLINE_TERMS.every(([en, kr]) => !en.test(String(title || '')) || kr.test(String(ko || '')))) return false;
-  if ((String(ko || '').match(ACCENTED_WORD) || []).some((word) => !String(title || '').includes(word))) return false;
-  if (!HEADLINE_NAMES.every(([en, kr]) => !en.test(String(title || '')) || kr.test(String(ko || '')))) return false;
-  if (/multi-?billion|\bbillions?\b/i.test(String(title || '')) && !/trillion/i.test(String(title || '')) && /수천억|수조/.test(String(ko || ''))) return false;
+  if (/(?:말하|밝히|전하|보도하)다(?=\s|[,.·]|$)/.test(text)) return { ok: false, reason: 'unfinished-verb' };
+  const source = String(title || '');
+  if (!HEADLINE_TERMS.every(([en, kr]) => !en.test(source) || kr.test(text))) return { ok: false, reason: 'market-term' };
+  if ((text.match(ACCENTED_WORD) || []).some((word) => !source.includes(word))) return { ok: false, reason: 'accented-word' };
+  if (!HEADLINE_NAMES.every(([en, kr]) => !en.test(source) || kr.test(text))) return { ok: false, reason: 'company-name' };
+  if (/multi-?billion|\bbillions?\b/i.test(source) && !/trillion/i.test(source) && /수천억|수조/.test(text)) return { ok: false, reason: 'scaled-amount' };
   const stated = titleAmounts(title);
-  return !stated.length || koreanAmounts(ko).every((amount) => stated.some((value) => Math.abs(amount - value) <= value * 0.01));
-};
+  if (stated.length && !koreanAmounts(ko).every((amount) => stated.some((value) => Math.abs(amount - value) <= value * 0.01))) return { ok: false, reason: 'amount-mismatch' };
+  return { ok: true, reason: 'translated' };
+}
+// A translation that passes the judge on its own (the source title's language aside).
+export const isFaithfulKoreanTitle = (title, ko) => judgeKoreanTitle(title, ko, { translation: true }).ok;
 // v59.74 (site QA 11/7: '… market eyes Fed policy : Finance : JKN' was translated with its feed tail): trailing
 // ' : Section : Outlet' / ' | Outlet' segments are the feed's labels, not the headline, and are not sent for translation.
 export const headlineForTranslation = (title) => stripColumnLabel(title).replace(/(?:\s+[:|]\s+[A-Z][\w.&'-]*(?:\s[A-Z][\w.&'-]*){0,2}){1,3}$/, '').trim().slice(0, 300);

@@ -183,9 +183,17 @@ var LEAD_LINE = /^\s*(?:\*\*[^*\n]+\*\*|__[^_\n]+__)\s*[:\uFF1A]?\s*$|[:\uFF1A]\
 // \uACFC\uB294/\uC5D0\uB294). Anything with its own subject or figure stays: the rule removes only what has nothing left to stand on.
 var QUALIFIER_OPENING = /^(?:\uB2E4\uB9CC|\uB2E8(?=[,\s])|\uADF8\uB7EC\uB098|\uD558\uC9C0\uB9CC|\uBC18\uBA74(?:\uC5D0)?|\uB610\uD55C|\uB530\uB77C\uC11C|\uC774\uB294|\uC774\s*\uC218\uCE58\uB294|\uC774\s*\uAC12\uC740|\uC774\uAC83\uC740)[,\s]*/;
 var POINTER_SUBJECT = /^(?:\uC774\uB294|\uC774\s*\uC218\uCE58\uB294|\uC774\s*\uAC12\uC740|\uC774\uAC83\uC740)[,\s]*/;
+// A demonstrative that points back (\uC774\uB294, \uC774\uAC83\uC740, \uC774 \uC804\uB9DD\uC740, \uC704 \uC218\uCE58\uB294, \uD574\uB2F9 \uAE30\uC5C5\uC740): whatever subject words follow, the sentence is about the one before
+// it ("\uC774\uB294 \uC804\uB9DD\uC774\uC9C0 \uD655\uC815 \uC2E4\uC801\uC740 \uC544\uB2D9\uB2C8\uB2E4." was left alone once its antecedent was withheld).
+var POINTER_BACK = /^(?:\uC774\uB294|\uC774\uAC83(?:\uC740|\uC774)|\uC774\s*(?:\uC218\uCE58|\uAC12|\uC22B\uC790|\uC804\uB9DD|\uC608\uC0C1|\uCD94\uC815|\uB0B4\uC6A9)(?:\uC740|\uB294|\uC774|\uAC00)|\uC704\s*(?:\uC218\uCE58|\uAC12|\uB0B4\uC6A9|\uC804\uB9DD)(?:\uC740|\uB294)|\uD574\uB2F9\s+[\uAC00-\uD7A3]{1,8}(?:\uC740|\uB294|\uC774|\uAC00))[,\s]*/;
 var COMPOUND_PARTICLE = /(?:\uACFC|\uC640|\uC5D0|\uC5D0\uC11C|\uB85C|\uC73C\uB85C|\uC5D0\uAC8C|\uAE4C\uC9C0|\uBCF4\uB2E4|\uBD80\uD130|\uB9CC|\uB3C4|\uC9C0)(?:\uC740|\uB294|\uC774|\uAC00)$/;
 export function qualifiesPrevious(sentence, matchers) {
   var bare = normaliseForDetection(String(sentence || '').replace(CITED_URL, ' ')).replace(/^\s*(?:[-*+\u2022]\s+|\d+[.)]\s+)/, '').trim();
+  var pointer = bare.match(POINTER_BACK);
+  if (pointer) {
+    var tail = bare.slice(pointer[0].length);
+    return !(/\d/.test(tail) || /\b[A-Z]{2,5}\b/.test(tail) || (matchers && namedEntities(tail, matchers).length));
+  }
   var opening = bare.match(QUALIFIER_OPENING);
   if (!opening) return false;
   var rest = bare.slice(opening[0].length).replace(POINTER_SUBJECT, '');
@@ -1102,7 +1110,13 @@ function currentEventSentenceUnbound(value, rows) {
 // the plan block broke. With zero publishable evidence on a current-sensitive question, the fallback applies the same
 // current-event rule as the plan path. `options.evidenceCount` omitted keeps the old two-argument behaviour.
 // The result carries what the filters removed: { text, removedNumericSentences, removedEventSentences, sentencesTotal }.
+// A model table row often drops its closing pipe ("| 항목 | A | B"); it is closed here so the row filters below keep it as
+// a row instead of reading it as a sentence (answer-markdown.js renders the same lines as rows).
+export function closeTableRows(text) {
+  return String(text || '').split('\n').map((line) => (/^\s*\|.*\|/.test(line) && !/\|\s*$/.test(line) ? `${line.replace(/\s+$/, '')} |` : line)).join('\n');
+}
 function guardFallback(text, currentSensitive, options) {
+  text = closeTableRows(text);
   var units = wholeUnits(text);
   var result = { text: units.text, removedNumericSentences: 0, removedEventSentences: 0, searchedSentences: 0, toolDates: 0, derivedSentences: 0, brokenSentences: units.broken, withheldTopics: {}, sentencesTotal: countSentences(text) };
   if (!currentSensitive) return result;

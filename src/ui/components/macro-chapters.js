@@ -8,7 +8,7 @@ import { buildMacroChapters, topicName } from '../../domain/macro/macro-chapters
 import { earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
 import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
 import { STATE_LABELS } from '../../domain/shared/market-vocabulary.js';
-import { axisRawGroup, axisRow, indicatorCards, reasonOf } from './macro-board.js';
+import { axisRawGroup, axisRow, indicatorCards, paintMacroHead } from './macro-board.js';
 import { markFrame } from './section-frame.js';
 import { el } from './dom.js';
 import { keepOpenFolds, kindFold } from './indicator-face.js';
@@ -198,7 +198,7 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
   next.append(el(doc, 'dt', '다음 발표'), el(doc, 'dd', chapter.next));
   if (chapter.calendar) next.append(el(doc, 'dt', '겹치는 날'), el(doc, 'dd', chapter.calendar));
   next.append(el(doc, 'dt', chapter.heads?.length ? '근거가 바뀌는 조건' : '바뀌는 조건'), el(doc, 'dd', chapter.flip));
-  // One topic shows at a time (the picker above the cards), so its numbers are on the face instead of behind a fold.
+  // One topic shows at a time (이전/다음 and the 요약 rows pick it), so its numbers are on the face instead of behind a fold.
   const fold = el(doc, 'div', null, 'mx-ch__more');
   const rows = el(doc, 'dl', null, 'mx-ch__detail');
   for (const [label, value] of chapter.detail) rows.append(el(doc, 'dt', label), el(doc, 'dd', value));
@@ -217,6 +217,11 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
 // The 요약 view's list of chapter heads, grouped by the screen's question: each chapter's name, the state word of the axis it
 // owns (or its own rule judgement when it owns no axis) and why — the axis's reason row, or the chapter's latest numbers
 // when it owns no axis; a row opens its topic.
+// The chips a head row shows: its axes' states, else its own first rule judgement. The page headline counts these rows.
+const headWords = (chapter) => (chapter.heads?.length ? chapter.heads.map((axis) => ({ text: `${axis.title} ${axis.stateLabel || STATE_LABELS.unknown}`, tone: { favorable: 'good', burden: 'warn' }[axis.state] || 'neutral' }))
+  : chapter.verdicts?.length ? chapter.verdicts.slice(0, 1).map((verdict) => ({ text: `${verdict.name} ${verdict.label}`, tone: verdict.tone || 'neutral' }))
+    : chapter.waiting ? [{ text: '판정 수집 대기', tone: 'neutral' }] : []);
+
 function headList(doc, model, open) {
   const nodes = [];
   for (const group of model.groups) {
@@ -229,12 +234,11 @@ function headList(doc, model, open) {
       button.type = 'button';
       button.dataset.chapter = chapter.id;
       button.append(el(doc, 'span', topicName(chapter.title), 'mx-heads__name'));
-      const words = chapter.heads?.length ? chapter.heads.map((axis) => ({ text: `${axis.title} ${axis.stateLabel || STATE_LABELS.unknown}`, tone: { favorable: 'good', burden: 'warn' }[axis.state] || 'neutral' }))
-        : chapter.verdicts?.length ? chapter.verdicts.slice(0, 1).map((verdict) => ({ text: `${verdict.name} ${verdict.label}`, tone: verdict.tone || 'neutral' }))
-          : chapter.waiting ? [{ text: '판정 수집 대기', tone: 'neutral' }] : [];
-      for (const word of words) button.append(el(doc, 'span', word.text, `sx-chip sx-chip--sm sx-chip--${word.tone}`));
-      const reasons = (chapter.heads || []).map((axis) => [axis.title, reasonOf(axis)]).filter(([, reason]) => reason);
-      const why = reasons.length ? reasons.map(([title, reason]) => (reasons.length > 1 ? `${title}: ${reason}` : reason)).join(' / ') : chapter.heads?.length ? '' : chapter.now;
+      for (const word of headWords(chapter)) button.append(el(doc, 'span', word.text, `sx-chip sx-chip--sm sx-chip--${word.tone}`));
+      // One value clause per row (DESIGN §1.2): each head axis's headline value, or the chapter's first latest number; the
+      // rule behind the state word (its 판정 사유) is the topic view's and the method fold's (12/3 replay: parenthetical rules).
+      const reasons = (chapter.heads || []).map((axis) => [axis.title, axis.headline || '']).filter(([, value]) => value);
+      const why = reasons.length ? reasons.map(([title, value]) => (reasons.length > 1 ? `${title} ${value}` : value)).join(' · ') : chapter.heads?.length ? '' : String(chapter.now || '').split(' · ')[0];
       if (why) button.append(el(doc, 'span', why, 'mx-heads__reason'));
       button.addEventListener('click', () => open(chapter.id));
       item.append(button);
@@ -254,7 +258,7 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   // The heads read the interpretation the screen already built (macro read axes, the 시장 상태 volatility axis, the index
   // revisions); before it exists the chapters show without heads.
   const interpretation = root ? latestMarketInterpretation(root) : null;
-  const axes = [...(interpretation?.macroRead?.axes || []), ...(interpretation?.regime?.axes || []).filter((axis) => axis.id === 'volatility')];
+  const axes = [...(interpretation?.macroRead?.axes || []), interpretation?.macroRead?.volatilityHead].filter(Boolean);
   const nowMs = Date.now();
   const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day, axes, earnings: earningsTiltOf(interpretation?.indexEarnings), nowMs });
   if (!model.available) { section?.remove(); return null; }
@@ -275,32 +279,21 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
     top.after(section);
   }
   const grid = el(doc, 'div', null, 'mx-chapters__grid is-single');
-  const picker = el(doc, 'div', null, 'mx-topics');
-  picker.setAttribute('role', 'tablist');
-  picker.setAttribute('aria-label', '주제 고르기');
+  // 2026-12-02 (DESIGN §1.8): no chip row of topics (it ran sideways on a phone). The 요약 rows open a topic here; inside,
+  // a topic steps to the one before and after it.
   const names = model.chapters.map((chapter) => topicName(chapter.title));
   const pick = (id, { focus = false } = {}) => {
     root.__aioMacroTopic = id;
-    [...grid.children].forEach((card) => { card.hidden = card.dataset.chapter !== id; });
-    [...picker.children].forEach((tab) => {
-      const on = tab.dataset.chapter === id;
-      tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
-      if (on && focus) tab.focus({ preventScroll: true });
-      if (on) tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    });
+    [...grid.children].forEach((card) => { card.hidden = card.dataset.chapter !== id; if (!card.hidden && focus) card.querySelector('.mx-ch__title')?.focus?.({ preventScroll: true }); });
   };
+  root.__aioMacroTopicPick = (id) => pick(id);
   const cards = root ? indicatorCards(doc, root) : null;
   const oilNote = interpretation?.macroRead?.oil?.sentence || null;
   model.chapters.forEach((chapter, index) => {
     const card = chapterCard(doc, root, chapter, { research: research[chapter.id] || null, funding, oilNote, cards });
-    const tab = el(doc, 'button', names[index]);
-    tab.type = 'button';
-    tab.setAttribute('role', 'tab');
-    tab.dataset.chapter = chapter.id;
-    tab.addEventListener('click', () => pick(chapter.id));
-    picker.append(tab);
-    // The topic before and after, so a reader goes through them in order without returning to the picker.
+    card.querySelector('.mx-ch__title')?.setAttribute('tabindex', '-1');
+    card.querySelector('.mx-ch__head')?.append(el(doc, 'span', `${index + 1}/${model.chapters.length}`, 'mx-ch__pos'));
+    // The topic before and after, so a reader goes through them in order.
     const step = el(doc, 'div', null, 'mx-ch__step');
     for (const [to, label] of [[index - 1, '이전'], [index + 1, '다음']]) {
       const other = model.chapters[to];
@@ -313,15 +306,14 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
     card.append(step);
     grid.append(card);
   });
-  const title = el(doc, 'h2', '주제별로 보기', 'briefing-h2');
+  const title = el(doc, 'h2', '주제별로 보기', 'sr-only');
   title.id = 'macro-chapters-title';
   const reopen = keepOpenFolds(section);
-  // A repaint (data arrival, the lazy chunk landing) replaces the tabs; a reader who was inside the section keeps focus on the chosen tab.
-  const hadFocus = section.contains?.(doc.activeElement) || false;
-  section.replaceChildren(title, picker, grid);
+  section.replaceChildren(title, grid);
   reopen();
-  pick(model.chapters.some((chapter) => chapter.id === root.__aioMacroTopic) ? root.__aioMacroTopic : model.chapters[0].id, { focus: hadFocus });
-  // 요약: the heads in question order; a row switches to 주제별 on that topic.
+  pick(model.chapters.some((chapter) => chapter.id === root.__aioMacroTopic) ? root.__aioMacroTopic : model.chapters[0].id);
+  // 요약: the heads in question order; a row switches to 주제별 on that topic. The headline counts the same rows: a row is a
+  // burden when any chip it shows is (DESIGN §3, "매크로 요인 n개 중 부담 m개").
   if (headsHost) {
     const open = (id) => {
       doc.querySelector('#page-macro > .page-views > [data-view="topics"]')?.click?.();
@@ -330,6 +322,11 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
     };
     headsHost.classList.remove('regime-quality-board');
     headsHost.replaceChildren(...headList(doc, model, open));
+    const shown = model.chapters.filter((chapter) => model.groups.some((group) => group.id === chapter.group));
+    root.__aioMacroTally = { total: shown.length, burden: shown.filter((chapter) => headWords(chapter).some((word) => word.tone === 'warn')).length };
+    const heading = doc.getElementById('macro-axes-title');
+    if (heading) heading.textContent = `증시에 주는 영향 — 매크로 요인 ${shown.length}개`;
+    paintMacroHead(doc, root);
   }
   markFrame(section, 'macro.chapters');
   section.dataset.signature = key;

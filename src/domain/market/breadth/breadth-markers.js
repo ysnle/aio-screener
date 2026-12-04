@@ -72,8 +72,8 @@ export function breadthMarkers(history = [], { through = null } = {}) {
       value: highsChange == null ? '' : `52주 신고가 ${count(highsThen)} → ${count(highs.at(-1).value)}개, ${index}` }),
     marker({ id: 'sector-concentration', axis: 'participation', name: '1~2개 섹터 집중', lit: null, waiting: '섹터별 지수 기여 계열(섹터 ETF 일별 종가)' }),
     marker({ id: 'quality', axis: 'quality', name: '모멘텀 ETF 상대 약세(MTUM/SPY)', lit: null, counted: false, waiting: 'MTUM 일별 종가' }),
-    marker({ id: 'small-lag', axis: 'risk', name: '소형주(러셀2000) 대형주 대비 약세', lit: rutRet == null || spxRet == null ? null : rutRet < spxRet, waiting: '러셀2000 종가 20거래일', card: 'rut',
-      value: rutRet == null || spxRet == null ? '' : `러셀2000 ${R.window}거래일 ${pct(rutRet)}, S&P 500 ${pct(spxRet)}` }),
+    marker({ id: 'small-lag', axis: 'risk', name: '소형주(러셀 2000) 대형주 대비 약세', lit: rutRet == null || spxRet == null ? null : rutRet < spxRet, waiting: '러셀 2000 종가 20거래일', card: 'rut',
+      value: rutRet == null || spxRet == null ? '' : `러셀 2000 ${R.window}거래일 ${pct(rutRet)}, S&P 500 ${pct(spxRet)}` }),
     marker({ id: 'equal-weight-lag', axis: 'risk', name: '동일가중 S&P 500 시총가중 대비 약세', lit: ew ? ew.gapPp < 0 : null, counted: false, waiting: 'S&P 500 동일가중 종가 20거래일', card: 'rsp',
       value: ew ? `동일가중 ${R.window}거래일 ${pct(ew.equal)}, 시총가중 ${pct(ew.cap)}` : '' })
   ];

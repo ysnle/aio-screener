@@ -2,9 +2,10 @@
 // the shared macro-crossroads model (lead/alternative branches, their triggers, exposure lists), the schedule rows, the
 // theme map and the channel/screener rows already loaded. Nothing here predicts: each line is a stated condition, a
 // collected expectation or a recorded reaction, and an item without data is left out.
-import { EXPOSURE_TAGS, US_THEME_PROFILES, windFor, WIND_LABELS } from '../scenarios/exposures.js';
-import { formatUsdRevenue, earningsFilterMs, reportedNumber, dedupeEarningsRows } from './schedule.js';
+import { EXPOSURE_TAGS } from '../scenarios/exposures.js';
+import { formatUsdRevenue, reportedNumber, dedupeEarningsRows } from './schedule.js';
 import { isIsoDay } from '../shared/session-date.js';
+import { earningsMoment } from '../fundamental/earnings-schedule.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
 
 // A scenario is named only when the headline's own words are about what that branch tracks
@@ -54,64 +55,6 @@ export function newsImpactChain(words, xr, { axes = null } = {}) {
   return null;
 }
 
-// "2년물−기준금리 +0.82%p (금리 상단 쪽, <branch note>)" → "2년물−기준금리 +0.82%p (금리 상단 쪽)".
-function gaugeText(text) {
-  if (!text) return null;
-  const hit = String(text).match(/^(2년물−기준금리 \S+) \((금리 상단 쪽|금리 하단 쪽|동결 부근)/);
-  return hit ? `${hit[1]} (${hit[2]})` : String(text).split(' (')[0];
-}
-const MACRO_EVENT_IDS = new Set(['us-fed-rate', 'us-cpi', 'us-nfp', 'us-pce']);
-/** The US theme ids whose sub-themes list `symbol` (THEME_MAP). */
-function themesOf(themeMap, symbol) {
-  return (Array.isArray(themeMap) ? themeMap : []).filter((theme) => (theme?.subThemes || []).some((sub) => (sub.tickers || []).some((t) => String(t).toUpperCase() === symbol)));
-}
-
-/**
- * Previews of the next market events within `days`: up to two macro releases (what the market is pricing where it is
- * collected — 2-year yield against the policy rate for the Fed; the prior print otherwise — and what each branch needs
- * from the release) and up to three of the heaviest earnings reports (consensus EPS and revenue, and whether the lead
- * branch reads the company's themes as a tailwind or headwind).
- */
-export function eventPreviews({ xr = null, schedule = [], earnings = [], names = {}, themeMap = [], nowMs = Date.now(), days = 10 } = {}) {
-  const horizon = nowMs + days * 86400000;
-  const out = [];
-  const live = liveBranches(xr);
-  const roleOf = (id) => live.find((row) => row.item.id === id)?.role || null;
-  const lastFor = (id) => (Array.isArray(schedule) ? schedule : []).find((row) => row.kind === 'macro' && String(row.id || '').startsWith(`macro:${id === 'us-fed-rate' ? 'us-fomc' : id}:`))?.last || null;
-  for (const event of (xr?.events || []).filter((row) => MACRO_EVENT_IDS.has(row.id) && Number.isFinite(row.atMs) && row.atMs >= nowMs && row.atMs <= horizon).slice(0, 2)) {
-    // The Fed line: the current upper bound and the 2-year gauge as the branches read it ("2년물−기준금리 +0.82%p (금리 상단 쪽)").
-    const gauge = (xr.items || []).map((item) => item.pricing?.text).find((text) => /^2년물−기준금리/.test(String(text || '')));
-    const expect = event.id === 'us-fed-rate'
-      ? [String(xr.rateHub?.policy || '').split(/,| — /)[0] || null, gaugeText(gauge)].filter(Boolean)
-      // Consensus is not a source this site collects, so its absence is not a line.
-      : [lastFor(event.id)].filter(Boolean);
-    const branches = (xr.items || []).map((item) => ({ item, trigger: (item.triggers || []).find((row) => row.id === event.id) })).filter((row) => row.trigger)
-      .sort((a, b) => Number(!roleOf(a.item.id)) - Number(!roleOf(b.item.id)))
-      .slice(0, 3).map(({ item, trigger }) => `${trigger.text}이면 '${short(item)}'${roleOf(item.id) ? `(${roleOf(item.id)})` : ''} 쪽`);
-    out.push({ kind: 'macro', id: event.id, when: event.when, title: event.name, expect, branches,
-      note: event.id === 'us-fed-rate' && xr.rateHub?.now ? '2년물과 기준금리의 차이는 시장 예상을 어림한 값이며 기간 프리미엄이 섞여 있습니다.' : null });
-  }
-  const lead = live.find((row) => row.role === '선두')?.item || null;
-  // v59.45 (pipeline review P26-EVENT-01): the schedule's own DST-aware clock (12:00Z/20:05Z were summer-time only).
-  const reports = dedupeEarningsRows(earnings).filter((row) => row?.symbol && names[row.symbol] && row.date && Number(row.indexWeight) > 0)
-    .map((row) => ({ row, atMs: earningsFilterMs(row) }))
-    .filter(({ row, atMs }) => Number.isFinite(atMs) && atMs >= nowMs - 6 * 3600000 && atMs <= horizon && reportedNumber(row.epsActual) == null && reportedNumber(row.revenueActual) == null)
-    .sort((a, b) => Number(b.row.indexWeight) - Number(a.row.indexWeight)).slice(0, 3);
-  for (const { row } of reports) {
-    const eps = Number.isFinite(Number(row.epsEstimate)) && row.epsEstimate !== null && row.epsEstimate !== '' ? `EPS 예상 ${Number(row.epsEstimate).toFixed(2)}` : null;
-    const revenue = formatUsdRevenue(row.revenueEstimate) ? `매출 예상 ${formatUsdRevenue(row.revenueEstimate)}` : null;
-    const themes = themesOf(themeMap, row.symbol);
-    const tags = [...new Set(themes.flatMap((theme) => US_THEME_PROFILES[theme.id]?.tags || []))];
-    const wind = lead ? windFor(tags, lead) : 'none';
-    const link = lead && wind !== 'none' && themes.length
-      ? `선두 시나리오 '${short(lead)}'에서 이 회사의 테마(${themes.slice(0, 2).map((theme) => theme.nameKr || theme.id).join(', ')})는 ${WIND_LABELS[wind]} 쪽 — 실적과 가이던스가 그 가정을 확인하는지 봅니다.` : null;
-    const [, m, d] = row.date.split('-').map(Number);
-    out.push({ kind: 'earnings', id: `earnings:${row.symbol}`, when: `${m}/${d} 미국 ${row.hour === 'bmo' ? '장 전' : row.hour === 'amc' ? '장 마감 후' : '시간 미정'}`,
-      title: `${names[row.symbol]} (${row.symbol}) 실적`, expect: [eps, revenue].filter(Boolean), branches: link ? [link] : [], note: null });
-  }
-  return out;
-}
-
 const SESSION_ORDER = Object.freeze({ bmo: 0, dmh: 1, amc: 2 });
 const SESSION_LABEL = Object.freeze({ bmo: '장 전', dmh: '장중', amc: '장 마감 후' }); // dmh = Finnhub's during-market-hours, '장중' on the stock pages too
 /**
@@ -143,7 +86,11 @@ export function buildEarningsWeek({ earnings = [], weekStart = null, weekEnd = n
       const all = list.filter((row) => row.date === date && row.session === key).sort(rank);
       if (!all.length) return null;
       const shown = [...all.slice(0, perSession), ...all.slice(perSession).filter((row) => row.watched || row.held)];
-      return { key, label: SESSION_LABEL[key] || '시간 미정', count: all.length, rows: shown, hidden: all.length - shown.length };
+      // Round 8: the group names its moment in the owner wording without the US day the heading already prints
+      // ('장 마감 후 · 한국 12/2(수) 아침', '미국 시간 장중', '미국 시간, 시각 미정').
+      const moment = earningsMoment({ date, session: SESSION_LABEL[key] ? key : null });
+      const label = moment ? moment.text.slice(moment.text.indexOf(' ') + 1) : SESSION_LABEL[key] || '시간 미정';
+      return { key, label, count: all.length, rows: shown, hidden: all.length - shown.length };
     }).filter(Boolean).sort((a, b) => (SESSION_ORDER[a.key] ?? 3) - (SESSION_ORDER[b.key] ?? 3));
     return { date, count: sessions.reduce((sum, row) => sum + row.count, 0), sessions };
   });

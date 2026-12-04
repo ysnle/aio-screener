@@ -94,3 +94,19 @@ export function buildKoreaParticipation({ rows=[], themes={}, nowMs=Date.now(), 
 export function koreaParticipationContext(model) {
   return model?.available ? `한국 시장 표본, ${model.date} KRX 확정 종가. ${model.session?.text ? `${model.session.text} ` : ''}${model.headline} 200일선 위 ${model.breadth200.pct==null?'미확인':model.breadth200.pct.toFixed(1)+'%'}. 모집단 ${model.observed}/${model.population}. 전 시장 지표가 아니며 미수집 수급/공시를 추정하지 않는다. 관찰: ${model.watch.join(' ')}` : '';
 }
+
+// The participation lead's two divergence lines: a five-session KOSPI move of 3% either way against half the sample
+// above its 50-day line.
+export const LEAD_INDEX_MOVE_PCT = 3;
+export const LEAD_SHARE_PCT = 50;
+/** The participation block's one sentence: the index's five-session move against the share above the 50-day line. */
+export function participationLead(model, kr) {
+  const share = model?.breadth50?.pct; if (share == null) return '';
+  const pct = `${share.toFixed(0)}%`; const d5 = finite(kr?.d5);
+  // The KOSPI move is named with its figure only when it is of the sample's own close (the flows and the sample lag a session).
+  const move = d5 != null && kr?.date === model.date ? ` ${signedText(d5, 1, '%')}` : '';
+  const wide = share >= LEAD_SHARE_PCT;
+  if (d5 != null && d5 >= LEAD_INDEX_MOVE_PCT && !wide) return `코스피는 5거래일${move} 올랐지만 추적 종목 중 50일선 위는 ${pct}라, 오름세가 일부 종목에 몰려 있습니다.`;
+  if (d5 != null && d5 <= -LEAD_INDEX_MOVE_PCT && wide) return `코스피는 5거래일${move} 내렸지만 추적 종목 중 50일선 위가 ${pct}라, 종목 다수는 아직 버티고 있습니다.`;
+  return `추적 종목 중 50일선 위는 ${pct}로, ${wide ? '종목 절반 이상이 중기 상승 흐름에 있습니다' : '종목 절반 넘게 중기 흐름 아래에 있습니다'}.`;
+}

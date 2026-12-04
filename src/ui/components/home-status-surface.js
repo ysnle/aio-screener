@@ -28,6 +28,15 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
       ? { text: String(note.sentence), day: note.updated, by: '운영자' } : null;
     var produced = window._aioMarketSentence;
     var line = manual || (produced && produced.text && (produced.day === day || produced.day === yesterday) ? { text: String(produced.text), day: produced.day, by: null } : null);
+    // The produced line reads the US close before its writing day; once a later close is on the
+    // page (12/2 shown, the 12/2-written line read 12/1's "반도체의 반등"), it is not this close's reading.
+    if (line && !line.by) {
+      var hist = window._aioHistory;
+      var shownClose = Array.isArray(hist) && hist.length ? String(hist[hist.length - 1].date || '') : '';
+      var read = new Date(line.day + 'T12:00:00Z');
+      do read.setUTCDate(read.getUTCDate() - 1); while (read.getUTCDay() === 0 || read.getUTCDay() === 6);
+      if (shownClose && read.toISOString().slice(0, 10) < shownClose) line = null;
+    }
     // Questions stay in long prose; a line written as a question (the producer's older prompt asked for one)
     // is not shown as the day's line. The producer now writes a statement (scripts/lib/market-analysis-prompt.mjs).
     if (line && /[?？]|(?:까요?|는가|인가|나요)[\s.。]*$/.test(String(line.text).trim())) line = null;
@@ -36,7 +45,9 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
     el.innerHTML =
       '<div class="aio-operator-note-card aio-operator-note-priority aio-market-sentence" data-source-kind="REFERENCE" data-operational-use="reference-only" data-sentence-day="' + escHtml(line.day) + '">' +
         '<div class="aio-operator-note-meta">' +
-          '<span class="aio-operator-note-date">' + escHtml(md) + ' 작성' + (line.by ? ', ' + escHtml(line.by) : '') + '</span>' + // v58.80 (first-users run-4): the writing day, not the close it reads
+          // The line has its name (display-names.js AI_BLOCK_NAME; an operator's line says so), then the writing day.
+          '<b class="aio-operator-note-name">' + (line.by ? escHtml(line.by) : 'AI 읽기') + '</b> ' +
+          '<span class="aio-operator-note-date">' + escHtml(md) + ' 작성</span>' + // the writing day, not the close it reads
         '</div>' +
         '<div class="aio-operator-note-title">' + escHtml(line.text) + '</div>' + // The note sits inside the home verdict card, which already leads with the verdict it questions
       '</div>';

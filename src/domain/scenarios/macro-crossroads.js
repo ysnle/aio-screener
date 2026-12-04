@@ -10,7 +10,7 @@
 import { CHOICE_WORDS } from '../content/choice-words.js';
 import { dollarRiseBurden } from '../briefing/market-read.js';
 import { buildCloseSeries, sessionPointBack } from '../market/session/close-series.js';
-import { releaseAtMs, formatKstWhen } from '../briefing/schedule.js';
+import { releaseAtMs, eventWhen } from '../briefing/schedule.js';
 import { seriesOf, yoySeries, annualised3m, realYoyLatest, policyLean } from '../macro/macro-read.js';
 import { RULES } from '../rules/thresholds.js';
 import { changeBand, bandDirection, changeOverDays, inflationDirection, oilDivergence, sentimentRank, MACRO_SIGNAL_RULES } from '../macro/macro-signals.js';
@@ -50,8 +50,7 @@ const bpChange = (value) => value == null ? '—' : signed(value * 100, 0, 'bp')
 // an id without a known release time keeps its calendar date.
 export function eventWhenText(event) {
   if (!event?.date) return '';
-  const ms = releaseAtMs(event.id, event.date);
-  return Number.isFinite(ms) ? `${formatKstWhen(ms).label} KST` : md(event.date);
+  return eventWhen({ atMs: releaseAtMs(event.id, event.date) })?.label || md(event.date);
 }
 const has = (value) => value != null;
 const all = (...values) => values.every(has);
@@ -372,7 +371,7 @@ export const BRANCHES = Object.freeze([
   // 2026-10-19 screen audit: so does the regime's leadership break — the briefing named the AI-leader correction the central
   // variable while this gate (20-session lags only) stayed shut and the home and AI text led with the 2/4 oil branch.
   { id: 'aibust', shape: 'weakness', axes: ['growth', 'credit'], title: 'AI 투자 꺾임 — 이익과 고용이 함께 식는 시나리오',
-    gate: [0], conditions: [[`반도체(SOXX)가 S&P 500보다 20거래일 ${L.aiLagSemis20dPp}%p 이상 뒤처짐, 또는 시장 상태의 주도 영역 이탈 확인 (AI 주도 약화)`, (s) => s.leadershipBreak === true || (has(s.soxxRel20) && s.soxxRel20 <= -L.aiLagSemis20dPp) ? true : has(s.soxxRel20) || s.leadershipBreak === false ? false : null], ['일자리 3개월 평균이 그 전 3개월보다 적음', (s) => all(s.payroll3, s.payrollPrior3) ? s.payroll3 < s.payrollPrior3 : null], [`하이일드 스프레드 20회 관측 +${RULES.credit.widen20dBp}bp 이상 확대`, (s) => has(s.hy20) ? s.hy20 >= RULES.credit.widen20dBp : null], [`실업수당 청구 4주 평균이 1년 저점보다 ${G.claimsWatchAbovePct}% 이상 높음`, (s) => has(s.claimsUp) ? s.claimsUp >= G.claimsWatchAbovePct : null]],
+    gate: [0], conditions: [[`SOXX가 S&P 500보다 20거래일 ${L.aiLagSemis20dPp}%p 이상 뒤처짐, 또는 시장 상태의 주도 영역 이탈 확인 (AI 주도 약화)`, (s) => s.leadershipBreak === true || (has(s.soxxRel20) && s.soxxRel20 <= -L.aiLagSemis20dPp) ? true : has(s.soxxRel20) || s.leadershipBreak === false ? false : null], ['일자리 3개월 평균이 그 전 3개월보다 적음', (s) => all(s.payroll3, s.payrollPrior3) ? s.payroll3 < s.payrollPrior3 : null], [`하이일드 스프레드 20회 관측 +${RULES.credit.widen20dBp}bp 이상 확대`, (s) => has(s.hy20) ? s.hy20 >= RULES.credit.widen20dBp : null], [`실업수당 청구 4주 평균이 1년 저점보다 ${G.claimsWatchAbovePct}% 이상 높음`, (s) => has(s.claimsUp) ? s.claimsUp >= G.claimsWatchAbovePct : null]],
     chain: ['AI 설비투자 기대 후퇴', '반도체·데이터센터 이익 하향', '투자·고용 둔화', '금리 인하 압력 + 신용 스프레드 확대', '정책 대응은 연쇄를 막아도 이익 전망은 못 바꿈'],
     firmer: ['defensive'], weaker: ['aicapex', 'growth', 'liquidity', 'cyclical'], mixed: ['yield'],
     triggers: [['us-nfp', `일자리 ${JOB.cold / 10}만~${JOB.slow / 10}만 명 (채용 둔화)`, (a) => a.payroll >= JOB.cold && a.payroll < JOB.slow]],
@@ -580,7 +579,12 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
   // Which record the items' past lines are read from: the published long record (by its build time) or AIO's own closes.
   // A screen that drew the branch frames before the long record arrived repaints when this changes.
   const pastRecord = `${[...new Set(items.map((item) => item.past.source || 'none'))].sort().join('+')}${outcomes?.branches ? `@${outcomes.generatedAt || ''}` : ''}`;
-  return { available: items.some((item) => item.known >= 2), version: MACRO_CROSSROADS_VERSION, asOf: s.asOf, pastRecord, held, headline,
+  // The face's lead (12/3 replay: the headline carried 11 numbers): the leading scenario and the release that decides next.
+  // The alternative, the pricing tone and a tie's detail stay the headline's (the AI packet and the cards read it).
+  const facing = decidingEvent || nextEvent;
+  const face = held || tied.length >= 2 ? headline
+    : `조건이 가장 많이 맞는 시나리오는 '${short(lead)}'(${lead.fit})${facing ? `이고, ${facing.when} ${facing.name} 발표가 다음 갈림길입니다.` : '입니다.'}`;
+  return { available: items.some((item) => item.known >= 2), version: MACRO_CROSSROADS_VERSION, asOf: s.asOf, pastRecord, held, headline, face,
     leadId: held ? null : lead.id, altId: alt?.id || null, altTag, tiedIds: tied.length >= 2 ? tied.map((item) => item.id) : [], items, rateHub, events, nextEvent, decidingEvent, cash: s.cash ? { value: s.cash.value, date: s.cash.date } : null };
 }
 

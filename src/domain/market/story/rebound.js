@@ -9,6 +9,7 @@ import { RULES } from '../../rules/thresholds.js';
 import { say } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
 import { REBOUND_WORDS } from '../../content/rebound-words.js'; // shared with the follow-through count's words
+import { buildCloseSeries } from '../session/close-series.js';
 
 export { REBOUND_WORDS };
 
@@ -21,8 +22,9 @@ export const REBOUND_STANCE = Object.freeze({
 
 /**
  * An index's fall on its closes from `highDate`: the lowest close, the close's bounce off it (%), the low the last
- * rebound rose from (`from`), the highest close since the low (`peak`), the 50- and 200-session averages at the close, and each session's place against them
- * (`lines`: date → { over50, over200 }; every session, so the S&P 500's are read over the Nasdaq-100's fall).
+ * rebound rose from (`from`), the highest close since the low (`peak`), the 20-, 50- and 200-session averages at the close
+ * (simple means of closes, as session-stats.js seriesStats ma20/ma50/ma200), and each session's place against them
+ * (`lines`: date → { over20, over50, over200 }; every session, so the S&P 500's are read over the Nasdaq-100's fall).
  * @param {Array<{date:string, value:number}>} series ascending closes
  */
 export function episodeOf(series, highDate) {
@@ -37,13 +39,13 @@ export function episodeOf(series, highDate) {
   const average = (i, n) => (i + 1 >= n ? (sums[i + 1] - sums[i + 1 - n]) / n : null);
   const lines = new Map();
   for (let i = 49; i < series.length; i += 1) {
-    const a50 = average(i, 50), a200 = average(i, 200);
-    lines.set(series[i].date, { over50: a50 != null && series[i].value > a50, over200: a200 != null && series[i].value > a200 });
+    const a20 = average(i, 20), a50 = average(i, 50), a200 = average(i, 200);
+    lines.set(series[i].date, { over20: series[i].value > a20, over50: a50 != null && series[i].value > a50, over200: a200 != null && series[i].value > a200 });
   }
   const last = series.length - 1;
   const peak = low ? series.filter((point) => point.date >= low.date).reduce((best, point) => (point.value > best.value ? point : best), low) : null;
   return { low, from, peak, close: series[last].value, prev: series[last - 1]?.value ?? null, bounce: low ? (series[last].value / low.value - 1) * 100 : null,
-    ma50: average(last, 50), ma200: average(last, 200), lines };
+    ma20: average(last, 20), ma50: average(last, 50), ma200: average(last, 200), lines };
 }
 
 /** The rebound state of the opening's rows ({ ndx, spx } with `episode` and `fall`), or null outside one. */
@@ -59,6 +61,23 @@ export function reboundOf({ ndx, spx }) {
   const state = recovered ? 'recovered' : 'attempt';
   return { state, word: REBOUND_WORDS[state], low: e.low };
 }
+
+/**
+ * The low of the current episode on the Nasdaq-100 closes through `through` (episodeOf from the record's closing high, the
+ * low a rebound counts from), or null. For readers without the opening's rows (심리).
+ */
+export function episodeLowOf(history, through = null) {
+  const series = buildCloseSeries(history, 'ndx', { through }).filter((point) => point.value > 0);
+  if (!series.length) return null;
+  const high = series.reduce((best, point) => (point.value >= best.value ? point : best), series[0]);
+  return episodeOf(series, high.date).low;
+}
+
+/**
+ * The S&P 500 low retest (volatility-state.js) when it belongs to the episode whose low is `lowDate`, else null: a retest
+ * dated before that low is an earlier leg of the fall (11/17 under the 11/5 low, printed after the 11/20 low).
+ */
+export const currentRetest = (retest, lowDate) => (retest && lowDate && retest.date >= lowDate ? retest : null);
 
 /** The state's stance sentence (the guide and 시장 상태 print it). */
 export const reboundStanceSaid = (rebound) => say(REBOUND_STANCE[rebound.state], { d: shortDate(rebound.low.date) });

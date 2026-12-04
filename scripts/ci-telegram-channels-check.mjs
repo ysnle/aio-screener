@@ -54,6 +54,9 @@ check(`v60.18 no active channel in the published digest has failed for more than
 });
 
 report();
-}, 'data'],
+// A wall-clock bound on collection health, not a fact the candidate data gets wrong: the digest marks the failing channel
+// honestly, and every refresh would fail the same way until the fetch or the registry is fixed (a code change). It is a
+// property section (scripts/lib/qa-live-data.mjs): reported and escalated by the producer, blocking in push CI.
+}, 'property'],
 ]);
 console.log('telegram-channels: all checks passed');

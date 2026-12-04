@@ -13,7 +13,8 @@ export default async function run({ load, fail }) {
   const { readFileSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
   const source = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
-  for (const file of ['src/app/chat-globals.js', 'src/ui/components/market-story.js']) {
+  // The chat's opening inputs moved with its 흐름 block to src/ai/context/market-flow.js (marketOpeningFor).
+  for (const file of ['src/ai/context/market-flow.js', 'src/ui/components/market-story.js']) {
     if (!/afterHoursRegularMoves\(root, afterHours\)/.test(source(file))) fail(`v60.70 ${file} reads the reporters' regular-session moves through the shared selector`);
   }
 }

@@ -55,16 +55,15 @@
 .page .thp-summary-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
 /* v59.51: the one reading under the header (one idea per line) and the expert fold that holds the analysis behind it. */
 .page .thp-reading { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 4px; font-size: var(--fs-base); line-height: 1.6; color: var(--color-text-primary); }
-.page .thp-expert { margin: 16px 0 10px; }
-.page .thp-expert-title { margin: 0; font-size: var(--fs-base); font-weight: 600; color: var(--color-text-secondary); padding: 4px 0; }
-.page .thp-expert > :not(.thp-expert-title) { margin-top: 8px; }
+/* v60.85: the detail's blocks (stage, split, why) each open on their heading. */
+.page .thp-block { margin: 14px 0 6px; display: grid; gap: 6px; }
+.page .thp-block > .thp-detail-heading { margin: 0; }
 
 /* Theme detail: section headings, bodies and empty states */
 .page .thp-detail-heading { font-size: var(--fs-base); font-weight: 600; color: var(--color-text-secondary); margin: 8px 0 4px; }
 .page .thp-detail-heading.thp-detail-heading--loose { margin: 8px 0 6px; }
 .page .thp-detail-body { font-size: var(--fs-sm); line-height: 1.7; color: var(--color-text-secondary); }
 .page .thp-detail-empty { font-size: var(--fs-sm); color: var(--color-text-secondary); }
-.page .thp-spread-leaders { color: var(--color-text-secondary); margin-top: 2px; }
 
 /* Theme detail: sub-theme day cards (inside the 당일 상세 fold's 세부 테마 panel) */
 .page .thp-subtheme-list { display: grid; gap: 6px; }
@@ -76,14 +75,10 @@
 .page .thp-ticker-chips { display: flex; gap: 4px; flex-wrap: wrap; }
 .page .thp-ticker-chip { font-size: var(--fs-xs); font-family: var(--font-mono); color: var(--color-text-secondary); background: var(--surface-2); padding: 2px 6px; border-radius: var(--radius-inner); cursor: pointer; }
 
-/* Theme detail: leader cards */
-.page .thp-leader-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
-.page .thp-leader-card { text-align: left; background: var(--surface-2); border: 0.5px solid var(--surface-5); border-radius: var(--radius-inner); padding: 7px 8px; cursor: pointer; color: var(--color-text-primary); }
-.page .thp-leader-ticker { display: block; font-size: var(--fs-base); font-weight: 600; font-family: var(--font-mono); color: var(--color-accent); }
-.page .thp-leader-price { display: block; font-size: var(--fs-sm); font-family: var(--font-mono); color: var(--color-text-secondary); margin-top: 2px; }
-.page .thp-leader-pct { display: block; font-size: var(--fs-sm); font-family: var(--font-mono); font-weight: 600; margin-top: 2px; }
 
 /* Existing classes on the detail return link and deep-link hint; (0,3,0) outranks `.page .flow-next-link` 14px */
+#theme-detail-legacy-content:empty { display: none; }
+.page .thp-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .page .flow-next-link.theme-detail-return { font-size: var(--fs-base); margin-bottom: 8px; }
 .page .theme-detail-deep-link-hint { font-size: var(--fs-base); color: var(--color-text-secondary); margin: 0; }
 /* v58.52: a Korean theme bar's name opens that theme's detail (src/ui/pages/themes.js). */
@@ -129,6 +124,8 @@
 /* Ten-session stage strip: one cell per recorded session; the colour is also written in each cell's title and the
    strip's accessible name. Red stays for falling prices, never a stage. */
 .page .tp-detail-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* 단계가 바뀌는 조건's four figures, label over number (company-overview.css .ticker-figs). */
+.page .tp-detail-figs { margin: 6px 0 12px; }
 
 /* RRG tail-length control above the scatter. */
 .page .rrg-trail-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 6px; }
@@ -160,16 +157,31 @@
 .page .thp-member-table td.is-down { color: var(--color-data-down); }
 .page .thp-member-table td.is-sorted { font-weight: 600; }
 .page .thp-member-table .thp-member-sort { font: inherit; font-weight: 600; min-height: 24px; min-width: 24px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; white-space: nowrap; }
+/* Phone: the member table keeps the name, 1개월, 3개월 and the sorted column, so it fits without a sideways scroll; the
+   other windows are one sort tap away on a wider screen. */
+@media (max-width: 600px) {
+  .page .thp-member-table { min-width: 0; }
+  .page .thp-member-table :is(th, td) { padding: 4px 3px; }
+  .page .thp-member-table :is(th, td):last-child { white-space: normal; max-width: 7em; }
+  .page .thp-member-table :is(th, td)[data-col]:not([data-col="ret1m"]):not([data-col="ret3m"]):not(.is-sorted):not([aria-sort="ascending"]):not([aria-sort="descending"]) { display: none; }
+  .page .thp-member-table .thp-member-group { display: none; }
+  .page .thp-evidence-table :is(th, td):not([data-phone]) { display: none; }
+  .page .thp-evidence-table :is(th, td) { white-space: normal; }
+  #theme-strength-board .theme-strength-table > tbody > tr > td { white-space: normal; overflow-wrap: anywhere; }
+  #theme-strength-board .theme-strength-table td:nth-child(2) { min-width: 0; }
+  #theme-strength-board .theme-strength-table .regime-state { white-space: normal; max-width: 100%; }
+}
 .page .thp-member-table .thp-member-sort:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .page .thp-member-group { color: var(--color-text-secondary); white-space: nowrap; }
 .page .thp-member-flag { font-size: 12px; white-space: nowrap; color: var(--color-text-secondary); }
 .page .thp-member-flag.is-top { color: var(--color-text-success); font-weight: 600; }
 .page .thp-member-flag.is-bottom { color: var(--color-text-warning); font-weight: 600; }
 .page .thp-catalysts { margin: 10px 0 4px; }
-.page .theme-detail-day-fold, .page .kr-theme-live-detail-fold { margin: 8px 0; }
-.page .theme-detail-day-fold > summary, .page .kr-theme-live-detail-fold > summary { cursor: pointer; font-size: var(--fs-base); font-weight: 600; color: var(--color-text-secondary); padding: 4px 0; }
-.page .theme-detail-day-fold[hidden] { display: none; }
+.page .kr-theme-live-detail-fold { margin: 8px 0; }
+.page .kr-theme-live-detail-fold > summary { cursor: pointer; font-size: var(--fs-base); font-weight: 600; color: var(--color-text-secondary); padding: 4px 0; }
 .page .kr-theme-close-detail { margin-bottom: 10px; }
+/* v60.85: an open Korean theme is a view of its own (sectors.js syncKrLiveBlocks sets the page flag). */
+#page-themes[data-kr-theme-detail="open"] #kr-integrated-themes > .aio-page-advanced-body > :not(#kr-theme-detail-panel) { display: none; }
 /* The shared `.page button` 36px floor doubled each member row; 26px keeps the AA 24px target (0,3,1 outranks it). */
 .page .thp-member-table td button.breadth-drill-symbol { min-height: 26px; }
 /* Phone: the SPY gap column took the bar's room; the ticker column (the Korean name stays) gives it back. */
@@ -180,7 +192,17 @@
 }
 /* v58.75 (persona review, teach-and-check): the strength-map conclusion under the rotation verdict, the theme detail's
    reasons, criteria table, role line/fold and the AI chips. */
-.page .thp-strength-map { margin-top: 10px; display: grid; gap: 4px; }
+.page .thp-strength-map { display: grid; gap: 4px; }
+/* v60.85: the rotation table — names open their theme; on a phone the names wrap so the four windows fit. */
+#themes-rotation .rotation-heat__open { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 3px; }
+#themes-rotation .rotation-heat tbody th { white-space: normal; }
+/* The pairs under the table: one quiet line each, the gaps on hover. */
+#themes-rotation .rotation-heat__pairs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
+#themes-rotation .rotation-heat__pairs b { font-weight: 600; color: var(--color-text-primary); }
+#page-themes :is(.themes-day, .thp-block) .stock-read-bars { grid-template-columns: 11em minmax(0, 1fr); }
+@media (max-width: 600px) { #page-themes :is(.themes-day, .thp-block) .stock-read-bars { grid-template-columns: 7.5em minmax(0, 1fr); } }
+#page-themes :is(.themes-day, .thp-block) .stock-read-bar-value { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 600px) { #themes-rotation .rotation-heat { font-size: 12px; min-width: 0; width: 100%; } #themes-rotation .rotation-heat :is(th, td) { padding: 3px 3px; white-space: normal; } #themes-rotation .rotation-heat__rel { display: none; } }
 .page .thp-strength-line { margin: 0; font-size: var(--fs-base); line-height: 1.6; color: var(--color-text-secondary); }
 /* v58.79: 강한 쪽 / 약한 쪽 / 바뀌는 중 as three columns instead of one sentence. */
 .page .thp-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 20px; margin: 10px 0 4px; }
@@ -322,3 +344,13 @@
 #themes-ai-chain .ai-chain-per__dot { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--color-text-secondary); box-sizing: border-box; }
 #themes-ai-chain .ai-chain-per__dot--trailing { background: var(--color-background-card); }
 #themes-ai-chain .ai-chain-per__dot--forward { background: var(--color-text-secondary); }
+/* Phone: each layer is a card (name on top, the five values as labelled pairs), so the table needs no sideways scroll. */
+@media (max-width: 600px) {
+  #themes-ai-chain .ai-chain__layers, #themes-ai-chain .ai-chain__layers > tbody { display: block; }
+  #themes-ai-chain .ai-chain__layers > thead { display: none; }
+  #themes-ai-chain .ai-chain__layers > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-muted); }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td { display: block; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td:not(:first-child)::before { content: attr(data-label); display: block; color: var(--color-text-secondary); font-size: 12px; }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td:last-child { grid-column: 1 / -1; }
+}

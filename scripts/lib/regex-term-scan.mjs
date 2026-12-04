@@ -18,8 +18,13 @@ export const KOREAN_TRAPS = Object.freeze({
 });
 
 const LITERAL = /(?<=[=:(,|&!?[]\s*)\/((?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+)\/([dgimsuvy]*)/g;
-const LEFT_BOUND = /(?:\\b|\(\?<[!=][^)]*\)|\^)$/;
-const RIGHT_BOUND = /^(?:s\??)?(?:\\b|\(\?[!=]|\$|\\d|\\s|[,.:;)\]]|$)/;
+// A required non-letter next to a group bounds that side as surely as \b: an escaped punctuation mark (\.(KS|KQ)$ is
+// a ticker suffix, never the inside of a word), a literal space, colon, slash or hyphen (story:(?:stock|…), 'reasons
+// to (?:buy|sell)'), a required \s, or a character class with no letters or digits ([:-]). An optional \s* or \s? is
+// not a bound and still counts.
+const PUNCT_CLASS = String.raw`\[[^\]A-Za-z0-9\\]*\]`;
+const LEFT_BOUND = new RegExp(String.raw`(?:\\b|\(\?<[!=][^)]*\)|\^|\\[^A-Za-z0-9]|(?<!\\)[ :/-]|\\s\+?|${PUNCT_CLASS})$`);
+const RIGHT_BOUND = new RegExp(String.raw`^(?:s\??)?(?:\\b|\(\?[!=]|\$|\\d|\\s|[,.:;)\]]|\\[^A-Za-z0-9]| |${PUNCT_CLASS}|$)`);
 const BARE_LATIN = /^[A-Za-z]{2,5}(?:s\??)?$/;
 
 // Splits a regex source into its alternatives with each one's left/right context, descending into groups. A group's

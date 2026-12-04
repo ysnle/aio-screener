@@ -383,7 +383,14 @@ for (const [groupName, group] of Object.entries(manifest.groups || {})) {
     // v60.46 (static-dynamic audit rec. 8): every gate says whether its verdict depends on the data a producer writes.
     // The class is `code` or `data`; `mixed` and an undeclared gate are refused (a script holding both kinds
     // splits them into sections, scripts/lib/gate-sections.mjs, and is declared `data`).
-    check(`v60.50 ${groupName}/${gate.id} declares inputClass code or data (${GATE_INPUT_CLASSES.join('|')}), never mixed`, GATE_INPUT_CLASSES.includes(gate.inputClass) && gate.inputClass !== 'mixed');
+    check(`v60.50 ${groupName}/${gate.id} declares inputClass code, data or property (${GATE_INPUT_CLASSES.join('|')}), never mixed`, GATE_INPUT_CLASSES.includes(gate.inputClass) && gate.inputClass !== 'mixed');
+    // 2026-12-03: a data gate with property sections says so (`propertySections: true`) so the producer's property report
+    // selects it; the flag and the script's sections agree both ways, and only a data gate carries it.
+    if (existsSync(gate.script) && gate.inputClass !== 'code') {
+      const declaresProperty = /,\s*'property'\s*\]/.test(readFileSync(gate.script, 'utf8'));
+      check(`2026-12-03 ${groupName}/${gate.id} propertySections matches its property sections`, (gate.propertySections === true) === (gate.inputClass === 'data' && declaresProperty));
+    }
+    if ('propertySections' in gate) check(`2026-12-03 ${groupName}/${gate.id} propertySections only on a data gate`, gate.inputClass === 'data' && gate.propertySections === true);
     // Optional `remedy`: a one-line next action printed by qa-runner on FAIL (never part of the fingerprint).
     if ('remedy' in gate) check(`R690 ${groupName}/${gate.id} remedy is a non-empty one-line string`, typeof gate.remedy === 'string' && gate.remedy.trim().length > 0 && !/[\r\n]/.test(gate.remedy));
     // Optional `weight`: pool budget units for heavy browser gates (default 1).
@@ -622,7 +629,7 @@ check('v57.92 W06 default convergence branch propagates a settled CI failure',
   check('v58.70 refresh-origin CI skips the browser shards and attest accepts that skip only for a refresh origin',
     /refresh-data\) reduced=true; groups='\["core","data","knowledge"\]'/.test(scopeStep)
       && /refresh-screener\|event-briefs\) reduced=true; groups='\["core","data"\]'/.test(scopeStep)
-      && /\*\) reduced=false; groups='\["core","data","knowledge","workspace","cloudflare"\]'/.test(scopeStep)
+      && /\*\) reduced=false; groups='\["core","data","knowledge","workspace","cloudflare","daily"\]'/.test(scopeStep)
       && /reduced_scope: \$\{\{ steps\.scope\.outputs\.reduced_scope \}\}/.test(ciSource)
       && /group: \$\{\{ fromJSON\(needs\.preflight\.outputs\.contract_groups\) \}\}/.test(ciSource)
       && /if: needs\.preflight\.outputs\.reduced_scope != 'true'/.test(browserJob)
@@ -884,7 +891,7 @@ for (const group of Object.values(manifest.groups)) {
     Object.values(laneSelections).flat().every((gate) => allGates.get(gate.id)?.inputClass === 'data'));
 
   // (b) the sectioned fixture gate through the real runner, data run and full run.
-  check('v60.50 a section declares code or data', JSON.stringify(SECTION_READS) === JSON.stringify(['code', 'data']));
+  check('v60.50 a section declares code, data or property', JSON.stringify(SECTION_READS) === JSON.stringify(['code', 'data', 'property']));
   const dir = mkdtempSync(join(tmpdir(), 'aio-data-path-'));
   try {
     const marker = (name) => join(dir, `${name}.ran`);
@@ -895,23 +902,36 @@ for (const group of Object.values(manifest.groups)) {
       `await runSections('sectioned-fixture', [`,
       `  ['code-part', () => writeFileSync(${JSON.stringify(marker('code'))}, '1'), 'code'],`,
       `  ['data-part', () => writeFileSync(${JSON.stringify(marker('data'))}, '1'), 'data'],`,
+      `  ['property-part', () => { writeFileSync(${JSON.stringify(marker('property'))}, '1'); if (process.env.FIXTURE_PROPERTY_FAILS === '1') process.exit(1); }, 'property'],`,
       `]);`,
     ].join('\n'));
+    // A whole-gate property fixture: the lookahead shape (no sections), failing on demand.
+    const propertyGate = join(dir, 'property-gate.mjs');
+    writeFileSync(propertyGate, `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(marker('whole'))}, '1'); if (process.env.FIXTURE_PROPERTY_FAILS === '1') process.exit(1);\n`);
     const fixtureManifest = join(dir, 'manifest.json');
     writeFileSync(fixtureManifest, JSON.stringify({ schemaVersion: manifest.schemaVersion, cacheVersion: manifest.cacheVersion, profiles: { full: ['data'] },
-      impactRules: [], groups: { data: { phase: 1, kind: 'static', cache: false, inputs: [], gates: [{ id: 'sectioned-fixture', inputClass: 'data', script: resolve(fixtureGate) }] } } }));
-    const fixtureRun = (extra) => {
-      rmSync(marker('code'), { force: true });
-      rmSync(marker('data'), { force: true });
-      const run = runner(['--group', 'data', '--no-cache', ...extra], { AIO_QA_MANIFEST_PATH: fixtureManifest, AIO_QA_CACHE_DIR: join(dir, 'cache') });
-      return { status: run.status, out: `${run.stdout}\n${run.stderr}`, code: existsSync(marker('code')), data: existsSync(marker('data')) };
+      impactRules: [], groups: { data: { phase: 1, kind: 'static', cache: false, inputs: [], gates: [
+        { id: 'sectioned-fixture', inputClass: 'data', propertySections: true, script: resolve(fixtureGate) },
+        { id: 'property-fixture', inputClass: 'property', script: resolve(propertyGate) }] } } }));
+    const fixtureRun = (extra, env = {}) => {
+      for (const name of ['code', 'data', 'property', 'whole']) rmSync(marker(name), { force: true });
+      const run = runner(['--group', 'data', '--no-cache', ...extra], { AIO_QA_MANIFEST_PATH: fixtureManifest, AIO_QA_CACHE_DIR: join(dir, 'cache'), ...env });
+      return { status: run.status, out: `${run.stdout}\n${run.stderr}`, code: existsSync(marker('code')), data: existsSync(marker('data')), property: existsSync(marker('property')), whole: existsSync(marker('whole')) };
     };
     const dataRun = fixtureRun(['--data-run']);
     check('v60.50 a data run executes the data section and skips the code section', dataRun.status === 0 && dataRun.data && !dataRun.code);
+    // 2026-12-03 (refresh-data stalled 16 h on the lookahead warm-up): a data run never runs a code property, so a failing
+    // property cannot block the data — whole gate or section.
+    const dataRunFailingProperty = fixtureRun(['--data-run'], { FIXTURE_PROPERTY_FAILS: '1' });
+    check('2026-12-03 a failing code property does not run in, or fail, a data run', dataRunFailingProperty.status === 0 && dataRunFailingProperty.data && !dataRunFailingProperty.property && !dataRunFailingProperty.whole, dataRunFailingProperty.out.slice(-400));
+    const propertyRun = fixtureRun(['--properties'], { FIXTURE_PROPERTY_FAILS: '1' });
+    check('2026-12-03 the property report runs only the property gate and sections and reports their failure', propertyRun.status === 1 && propertyRun.property && propertyRun.whole && !propertyRun.data && !propertyRun.code, propertyRun.out.slice(-400));
     const direct = spawnSync(process.execPath, [fixtureGate], { encoding: 'utf8', env: { ...process.env, AIO_QA_DATA_RUN: '1' } });
-    check('v60.50 a gate names the code sections a data run skipped', direct.status === 0 && /data run: 1 code section\(s\) skipped: code-part/.test(direct.stdout));
+    check('v60.50 a gate names the code sections a data run skipped', direct.status === 0 && /data run: 2 code\/property section\(s\) skipped: code-part, property-part/.test(direct.stdout), direct.stdout.slice(-300));
     const fullRun = fixtureRun([]);
-    check('v60.50 outside a data run the same gate executes both sections', fullRun.status === 0 && fullRun.data && fullRun.code, fullRun.out.slice(-400));
+    check('v60.50 outside a data run the same gate executes every section', fullRun.status === 0 && fullRun.data && fullRun.code && fullRun.property && fullRun.whole, fullRun.out.slice(-400));
+    const fullRunFailingProperty = fixtureRun([], { FIXTURE_PROPERTY_FAILS: '1' });
+    check('2026-12-03 outside a data run (push CI) a failing code property fails the run', fullRunFailingProperty.status === 1, fullRunFailingProperty.out.slice(-300));
     const undeclared = spawnSync(process.execPath, ['--input-type=module', '-e',
       `import { runSections } from ${JSON.stringify(new URL('./lib/gate-sections.mjs', import.meta.url).href)}; await runSections('undeclared', [['x', () => {}]]);`], { encoding: 'utf8' });
     check('v60.50 a section that declares no input fails its gate', undeclared.status === 1 && /declare no input/.test(undeclared.stderr), undeclared.stderr.slice(-200));
@@ -923,6 +943,30 @@ for (const group of Object.values(manifest.groups)) {
   const aiIntelligence = allGates.get('ai-intelligence');
   check('v60.50 P2749 negative control: ai-intelligence (the Monday VIX fixture) is a code gate, absent from every lane\'s data run',
     aiIntelligence?.inputClass === 'code' && Object.values(laneSelections).every((gates) => !gates.some((gate) => gate.id === 'ai-intelligence')));
+
+  // (d) 2026-12-03 negative control: from 12/02 21:22Z every refresh-data run failed 16 hours on the lookahead warm-up (a code
+  // property over history depth). No lane's data run selects it; refresh-data's property report does, in a step that
+  // reports and escalates and that the commit step does not wait on.
+  const lookahead = allGates.get('lookahead-check');
+  check('2026-12-03 negative control: lookahead-check is a property gate, absent from every lane\'s data run',
+    lookahead?.inputClass === 'property' && Object.values(laneSelections).every((gates) => !gates.some((gate) => gate.id === 'lookahead-check')));
+  const propertyListed = runner(['data-commit', '--origin', 'refresh-data', '--properties', '--list']);
+  let propertySelection = null;
+  try { propertySelection = JSON.parse(propertyListed.stdout); } catch (_) { /* reported below */ }
+  const propertyIds = (propertySelection?.gates || []).map((gate) => gate.id);
+  check('2026-12-03 the refresh-data property report selects the property gates and data gates with property sections, nothing else',
+    propertyListed.status === 0 && propertySelection?.propertyRun === true && propertySelection?.dataRun === false && propertyIds.includes('lookahead-check')
+      && propertyIds.every((id) => allGates.get(id)?.inputClass === 'property' || allGates.get(id)?.propertySections === true), `status=${propertyListed.status} ids=${propertyIds.join(',')}`);
+  const refreshWorkflow = load(readFileSync('.github/workflows/refresh-data.yml', 'utf8'));
+  const refreshSteps = Object.values(refreshWorkflow.jobs || {}).flatMap((job) => job.steps || []);
+  const propertyStep = refreshSteps.find((step) => step.id === 'code-properties');
+  const commitStep = refreshSteps.find((step) => step.id === 'commit');
+  check('2026-12-03 refresh-data runs the property report in its own non-blocking step',
+    /qa-runner\.mjs data-commit --origin refresh-data --properties\b/.test(String(propertyStep?.run || '')) && propertyStep?.['continue-on-error'] === true
+      && !/qa-runner\.mjs[^\n]*--properties/.test(refreshSteps.filter((step) => step !== propertyStep).map((step) => String(step.run || '')).join('\n')));
+  check('2026-12-03 the data commit does not wait on the property report', !!commitStep && !/code-properties/.test(String(commitStep.if || '')));
+  check('2026-12-03 a failed property report is escalated (property-alert job reads its outcome)',
+    /code-properties/.test(JSON.stringify(refreshWorkflow.jobs?.refresh?.outputs || {})) && !!refreshWorkflow.jobs?.['property-alert']);
 }
 
 if (errors.length) {

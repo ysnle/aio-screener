@@ -105,7 +105,8 @@ export const TERM_MARKS = Object.freeze([
 ]);
 
 const PROSE = 'p, li, dd';
-const SKIP = 'button, a, summary, input, textarea, select, label, h1, h2, h3, h4, th, td, svg, canvas, code, script, style, .aio-term, .basis-chip, .tip-body, .sr-only, [aria-hidden="true"], [contenteditable]';
+// A headline is read whole, so no word inside it is marked (오늘's and 브리핑's 주도주 lede).
+const SKIP = '.home-headline, .opening-line, .br-hero, .source-headline, button, a, summary, input, textarea, select, label, h1, h2, h3, h4, th, td, svg, canvas, code, script, style, .aio-term, .basis-chip, .tip-body, .sr-only, [aria-hidden="true"], [contenteditable]';
 const patternFor = (text) => new RegExp(/^[A-Za-z]/.test(text) ? `(?<![A-Za-z])${escape(text)}(?![A-Za-z])` : escape(text));
 
 /** First sentence of a glossary definition (the popover is one line; the glossary keeps the rest). */
@@ -173,9 +174,13 @@ export function markTerms(page, glossary, documentRef = page?.ownerDocument) {
     const index = nodes.findIndex((node) => accepts(node, text, pattern));
     if (index < 0) continue;
     const node = nodes[index];
-    const at = node.nodeValue.search(pattern);
+    const found = node.nodeValue.search(pattern);
+    // (포트폴리오 오늘 변화): a unit term written onto its number ('1.2%p', '25bp') marks the number with
+    // it; marking the unit alone underlined '%p' apart from '1.2' and let the phone's wide tap box sit over the digits.
+    const number = node.nodeValue.slice(0, found).match(/[-+−]?\d[\d.,]*$/);
+    const at = number ? found - number[0].length : found;
     const target = node.splitText(at);
-    const after = target.splitText(text.length);
+    const after = target.splitText(found - at + text.length);
     // The text before and after the mark stay candidates for the later terms, in document order.
     nodes.splice(index, 1, node, after);
     // A <button> always lays out inline-block; a span with the button role stays part of the sentence (WCAG 2.5.8 inline).

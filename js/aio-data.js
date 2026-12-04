@@ -2525,6 +2525,7 @@ async function _aioLoadHistory() {
     window._aioHistory = arr; window.__aioHistoryLoadState = 'ready';
     window._aioHistoryMeta = { days: arr.length, first: arr[0] && arr[0].date, last: arr[arr.length - 1] && arr[arr.length - 1].date, loadedAt: Date.now() };
     try { _aioUpdateVixBadge(_aioLiveVixValue()); } catch (_vixBadgeErr) {}
+    try { if (typeof window._aioAnnounceInput === 'function') window._aioAnnounceInput('_aioHistory'); } catch (_) {}
     try { window.dispatchEvent(new CustomEvent('aio:historyLoaded', { detail: window._aioHistoryMeta })); } catch(_) {}
     if (typeof _aioLog === 'function') _aioLog('info', 'data', 'history.json 로드: ' + arr.length + '일');
     return arr;
@@ -3932,8 +3933,7 @@ function toggleSignalMode(mode) {
 // 아이보리 리디자인 1b: 종합 거래 점수 히어로 (레거시 _aioDiagram score-breakdown/market-regime
 // 원형게이지+2x2쿼드런트 완전 대체). P787 transfers the four score/decision summary sinks to
 // the native analysis renderer; factor details, quality meter, and other home surfaces remain legacy.
-// v58.91 (legacy decomposition 3/8 오늘): the home VIX card renderer moved to src/ui/components/home-vix.js;
-// window._aioRenderHomeVix is installed by src/app/compatibility-globals.js once that module loads.
+// v60.85: the home VIX card left 오늘 (투자 심리 owns VIX), with its renderer.
 function refreshHomeDashboard() {
   try { if (typeof _aioRenderOperatorNote === 'function') _aioRenderOperatorNote(); } catch(_) {}
   // The unused F&G read with a default of 35 is removed — the native home card owns F&G, and a
@@ -3946,12 +3946,7 @@ function refreshHomeDashboard() {
     try { window._tradingScore = computeTradingScore().total; } catch(_) {}
   }
   // I16 / v57.77: the retired home trading grid and the S&P 500 distance-from-high risk badge
-  // left index.html, and v57.77 deleted their writers. The remaining home sinks are
-  // the VIX card (v57.76: the heatmap and the home news list are retired; v59.51: the action items and
-  // their writer _aioRefreshActionPlan too).
-
-  // VIX status
-  if (typeof window._aioRenderHomeVix === 'function') window._aioRenderHomeVix((window._liveData || {})['^VIX'] || {});
+  // left index.html, and v57.77 deleted their writers (v60.85: the VIX card too).
 }
 
 // Page activation은 canonical aio:pageShown 이벤트만 구독한다.

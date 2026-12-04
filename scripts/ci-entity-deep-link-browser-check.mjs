@@ -26,8 +26,8 @@ for (const route of stockHub.routes) {
   for (const sym of ['AAPL', 'MSFT']) for (const form of ['path', 'query']) cases.push({ route: route.id, tab: route.label, sym, form, hash: form === 'path' ? `#${route.id}/${sym}` : `#${route.id}?sym=${sym}` });
 }
 const tickerTab = stockHub.routes.find((route) => route.id === 'ticker');
-// The retired 메모 view's address (2026-11-19: the notes are a section of 개요) still opens the company, with the notes on
-// the face, and settles on the plain address.
+// The retired 메모 view's address still opens the company and settles on the plain address; the notes are one tab away,
+// on 쟁점과 전망 (round 14-5; they were a section of 개요 from 2026-11-19).
 cases.push({ route: 'ticker', tab: tickerTab.label, sym: 'NVDA', form: 'path', memo: true, hash: '#ticker/NVDA?view=memo' });
 // 쟁점과 전망 is a view of the ticker page shown as a hub tab; its address opens it, keeps it,
 // and 개요's sections are off the face there.
@@ -77,10 +77,12 @@ try {
     const actual = new URLSearchParams(state.hash.split('?')[1]);
     if (!state.hash.startsWith(`#${item.route}?`) || actual.size !== expected.size || [...expected].some(([key, value]) => actual.get(key) !== value)) problems.push(`address ${state.hash}`);
     if (item.memo) {
-      // The notes are on the face of 개요 (no view, no fold), and a draft survives the page's repaints.
+      // Round 14-5 (DESIGN §2 종목): the notes moved from 개요 to 쟁점과 전망 (개요 keeps the day, the next report and the company
+      // in at most seven blocks); they sit unfolded on that view, and a draft survives the page's repaints.
+      await page.locator('[role=tab]', { hasText: '쟁점과 전망' }).first().click();
       const note = page.getByRole('textbox', { name: '종목 근거 메모' });
       await note.waitFor();
-      if (!await note.isVisible()) problems.push('the notes are not on the face of 개요');
+      if (!await note.isVisible()) problems.push('the notes are not on the face of 쟁점과 전망');
       await note.fill('아직 저장하지 않은 NVDA 초안');
       await page.evaluate(() => document.dispatchEvent(new CustomEvent('aio:liveQuotes')));
       if (await note.inputValue() !== '아직 저장하지 않은 NVDA 초안') problems.push('a repaint dropped the unsaved draft');
@@ -152,4 +154,4 @@ if (failures.length) {
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exit(1);
 }
-console.log(`v60.21 entity deep link PASS: ${cases.length} links, the notes on 개요 without after-boot, and a cold 재무 공시-to-company address with history and subject continuity.`);
+console.log(`v60.21 entity deep link PASS: ${cases.length} links, the notes on 쟁점과 전망 without after-boot, and a cold 재무 공시-to-company address with history and subject continuity.`);

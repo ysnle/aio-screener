@@ -32,6 +32,20 @@ check('v60.18 a retail FX-rate page does not pass as a two-subject tier-3 headli
   assert.equal(out.length, 0, 'v60.18 the FX floor does not seat it');
 });
 
+// 1b. v3 (12/1 bundle): a company event naming a mega-cap outranks a firm's stance; a buy case loses its points.
+check('v60.85 a deal naming a mega-cap outranks a view; a view or buy case is marked down', () => {
+  const nowMs = at('2026-12-01T23:00:00Z');
+  const deal = scored({ title: 'Cerebras Stock Jumps 25%. A Shock Nvidia Deal Turns Threat into Ally.', source: "Barron's", at: '2026-12-01T22:13:57Z', country: 'us', scoringNowMs: nowMs });
+  const view = scored({ title: 'BlackRock turns bullish on US stocks following tech sell-off', source: 'Bloomberg.com', at: '2026-12-01T19:50:34Z', country: 'us', scoringNowMs: nowMs });
+  const buy = scored({ title: 'Why You Should Start Buying Microsoft Stock Now', source: 'Yahoo Finance', at: '2026-12-01T15:00:00Z', country: 'us', scoringNowMs: nowMs });
+  const plain = scored({ title: 'Iran says talks are off as tankers wait', source: 'Reuters', at: '2026-12-01T19:00:00Z', country: 'us', scoringNowMs: nowMs });
+  assert.match(deal.selectionReason, /event-deal\+6/, 'v60.85 the deal carries its event points');
+  assert.match(view.selectionReason, /view-10/, 'v60.85 the stance carries its view points');
+  assert.match(buy.selectionReason, /view-10/, 'v60.85 the buy case carries its view points');
+  assert.ok(deal.score > view.score, `v60.85 deal ${deal.score} > view ${view.score}`);
+  assert.doesNotMatch(plain.selectionReason, /event-|view-/, 'v60.85 a report naming no mega-cap event keeps its score');
+});
+
 // 2. Keyword stacking: on the CPI day (b49aa1f38) a single-name analyst note outranked the market story by 15-25 points.
 check('v60.18 the CPI-day market story outranks a single-name note that names more keywords', () => {
   const nowMs = at('2026-11-10T23:00:00Z');
@@ -83,7 +97,7 @@ check('v60.18 the bundle is published in rank order', () => {
 // the whole bundle, and a lane's empty seats are not handed to another lane.
 check('v60.62 lanes: every feed has a lane; publisher seats are per lane for wires and bundle-wide for the rest', () => {
   for (const feed of ns.NEWS_FEEDS) assert.ok(feed.country === 'kr' || ns.newsLaneOf({ feedSource: feed.source, topic: feed.topic }), `v60.62 lanes: ${feed.source} competes in a lane`);
-  assert.equal(ns.NEWS_BUNDLE_SIZE, ns.NEWS_LANES.reduce((sum, lane) => sum + lane.seats, 0), 'v60.62 lanes: the bundle size is the sum of the seats');
+  assert.equal(ns.NEWS_BUNDLE_SIZE, ns.NEWS_LANES.reduce((sum, lane) => sum + lane.seats + (lane.eventSeats || 0), 0), 'v60.62 lanes: the bundle size is the sum of the seats (v60.85: and the AI-set event seats)');
   const word = (n) => [...n.toString(26)].map((c) => String.fromCharCode(97 + parseInt(c, 26))).join('');
   const row = (i, source, tier, topic) => ({ title: [0, 1, 2, 3, 4].map((k) => `z${word(30000 + i * 5 + k)}`).join(' '), link: `https://e.test/l${i}`, source, tier, score: 90 - i * 0.1, topicHits: 2, subjectHits: 2, topic, country: 'us',
     ts: at('2026-11-26T20:00:00Z') - i * 60000, eventTime: new Date(at('2026-11-26T20:00:00Z') - i * 60000).toISOString() });

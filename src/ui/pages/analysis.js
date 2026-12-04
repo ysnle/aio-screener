@@ -1,17 +1,12 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { selectTechnical, selectSignal, selectHomeSummary } from '../../state/selectors/analysis.js';
 import { subscribeToSlices } from '../../state/memoize.js';
-import { selectSentimentValues } from '../../state/selectors/sentiment.js';
+import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { renderHomeRegime } from '../components/home-regime.js';
 import { createLiveQuoteSinks } from '../components/live-quote-sinks.js';
 import { renderDailyLoop } from '../components/daily-loop.js';
-import { renderKoreaParticipation } from '../components/korea-participation.js';
-import { alignInput, buildCloseSeries, closeBasis, isUsable } from '../../domain/briefing/market-read.js';
-import { fearGreedBand } from '../../domain/market/sentiment/metrics.js';
 import { renderKnowledgeArrival, clearKnowledgeArrival } from '../components/knowledge-arrival.js';
-import { renderHomeVix } from '../components/home-vix.js';
-import { readNumber as finite } from '../../domain/shared/number.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 
 // The stock chart is a route-only chunk. Like createLazyPage, a failed load (GitHub Pages 429, a
@@ -41,46 +36,12 @@ export function loadRegimeBoard() {
 // ../components/home-regime.js. A static import of the board put its whole tree (axis rows, radar, crossroads, guide,
 // deep dives) in 오늘 and 차트 as well.
 
-// T09/T11 (expert review 2026-10-13): the home score was the intraday value beside a close-based '전일 대비', its label
-// banded the rounded value while the colour banded the raw one ('극단적 공포' vs the sentiment card's '극단 공포'), and
-// greed used a hard-coded #b1f1cb (1.3:1 on ivory). The score is now the completed-close value (fgClose, computed by the
-// caller from the shared series), banded once by fearGreedBand, coloured with theme tokens.
-const FEAR_GREED_COLOR = Object.freeze({ '극단 공포': 'var(--color-text-error)', '공포': 'var(--color-text-warning)', '중립': 'var(--color-text-secondary)', '탐욕': 'var(--color-text-success)', '극단 탐욕': 'var(--color-text-success)' });
-function renderHomeFearGreed({ documentRef, sentimentValues, fgClose = null, fgStale = false }) {
-  const element = documentRef?.getElementById('home-fg-score');
-  if (!element) return;
-  const score = fgStale ? null : fgClose ? finite(fgClose.value) : finite(sentimentValues?.fearGreed);
-  const band = score == null ? null : fearGreedBand(score);
-  const known = band && !band.blocked;
-  const label = documentRef?.getElementById('home-fg-label');
-  if (label) label.textContent = known ? band.label : fgStale ? '오래됨' : '미수신';
-  element.textContent = known ? String(Math.round(score)) : '—';
-  element.style.color = known ? FEAR_GREED_COLOR[band.label] : 'var(--color-text-secondary)';
-  element.dataset.aioHomeFearGreedRenderer = 'native';
-  element.setAttribute('data-source-kind', !known ? 'unavailable' : fgClose ? 'completed-close-history' : (sentimentValues?.fearGreedSourceKind || 'legacy-runtime'));
-  element.setAttribute('data-source-label', !known ? 'sentiment unavailable' : fgClose ? 'completed-close history' : (sentimentValues?.fearGreedSource || 'sentiment state'));
-  element.setAttribute('data-operational-use', 'reference-only');
-  const observedAt = fgClose ? fgClose.date : sentimentValues?.fearGreedObservedAt;
-  if (observedAt) element.setAttribute('data-observed-at', observedAt);
-  else element.removeAttribute('data-observed-at');
-}
-
-// The investigation painter and its reader load only when data.json carries an investigation (the boot loader keeps the
-// raw block on root._aioMarketInvestigation); without one the host is emptied and hidden, as the painter itself does.
-function paintInvestigation({ documentRef, root, basis, mode }) {
-  if (!root?._aioMarketInvestigation) {
-    const host = documentRef?.getElementById?.(mode === 'line' ? 'signal-investigation' : 'home-investigation');
-    if (host) { host.replaceChildren(); host.hidden = true; }
-    return;
-  }
-  import('../components/market-investigation.js').then(({ renderMarketInvestigation }) => renderMarketInvestigation({ documentRef, root, basis, mode })).catch(() => {});
-}
+// The Fear & Greed and VIX chips (T09/T11) are on 투자 심리, which owns them, not on 오늘.
 
 function render({ root, documentRef, store, route, renderRegimePage }) {
   const technical = selectTechnical(store.getState());
   const signal = selectSignal(store.getState());
   const home = selectHomeSummary(store.getState());
-  const sentimentValues = selectSentimentValues(store.getState());
   const page = documentRef?.getElementById(`page-${route}`);
   if (page) {
     // Reference quotes remain useful even when the decision score is blocked.
@@ -92,27 +53,30 @@ function render({ root, documentRef, store, route, renderRegimePage }) {
     if (route === 'home') {
       page.dataset.aioArchitectureRenderer = 'native';
       page.dataset.aioHomeRenderer = 'native';
-      // Perf: one market-input read per home render; the daily loop reuses the regime home just computed.
+      // Perf: one market-input read per home render; the daily loop reuses the regime home just computed. The VIX, F&G and
+      // dollar chips left 오늘 (투자 심리 and 금리와 환율 own them); the day's investigation is 브리핑's 해설.
       const homeRegime = renderHomeRegime({ documentRef, root, store });
       renderDailyLoop({ documentRef, root, store, regime: homeRegime }); // P1432
-      const history = root?._aioHistory || [];
-      const basis = closeBasis(history);
-      const fgClose = buildCloseSeries(history, 'fg', { through: basis }).at(-1) || null;
-      // T09 + review: the close value counts only when it is aligned with the basis (same rule as the sentiment card);
-      // a stalled F&G series shows as held, not as today's score.
-      renderHomeFearGreed({ documentRef, sentimentValues, fgClose, fgStale: !!fgClose && !isUsable(alignInput(fgClose.date, basis)) });
-      renderHomeVix({ documentRef, root });
-      paintInvestigation({ documentRef, root, basis, mode: 'full' }); // the day's investigation, verdict first
     }
     if (route === 'signal') {
       page.dataset.aioArchitectureRenderer = 'native';
       page.dataset.aioSignalRenderer = 'native';
       renderRegimePage?.({ documentRef, root, store });
       renderScreenReading({ documentRef, root, screen: 'signal' }); // the AI reading under the hero
-      paintInvestigation({ documentRef, root, basis: closeBasis(root?._aioHistory || []), mode: 'line' }); // its verdict, owned by 오늘
-      renderKoreaParticipation({ documentRef, root, store });
+      // The day's investigation is 브리핑's 해설; 시장 상태 does not repeat its verdict line.
+      // The participation and flows blocks live in the 한국 view only: their code loads when that view is shown
+      // (G, 12/3: ~16 KB the 지금 landing never paints).
+      if (KOREA_VIEWS.has(page.dataset.view)) loadKoreaParticipation().then(({ renderKoreaParticipation }) => {
+        if (page.dataset.aioSignalRenderer === 'native') renderKoreaParticipation({ documentRef, root, store });
+      }).catch(() => {});
     }
   }
+}
+
+const KOREA_VIEWS = new Set(['korea', 'all']); // src/ui/styles/page-views.css shows .mk-korea in these views
+let koreaParticipationModule = null;
+function loadKoreaParticipation() {
+  return (koreaParticipationModule ||= import('../components/korea-participation.js').catch((error) => { koreaParticipationModule = null; throw error; }));
 }
 
 export function createAnalysisPage({ root = globalThis, documentRef, store, route = 'home', renderRegimePage = null } = {}) {
@@ -124,20 +88,21 @@ export function createAnalysisPage({ root = globalThis, documentRef, store, rout
       renderNow();
       bag.add(subscribeToSlices(store, ['analysis', 'sentiment', 'marketSnapshot'], renderNow));
       const eventTarget = documentRef || globalThis;
-      eventTarget?.addEventListener?.('aio:liveQuotes', renderNow);
       eventTarget?.addEventListener?.('aio:refresh:done', renderNow);
-      eventTarget?.addEventListener?.('aio:serverDataLoaded', renderNow);
-      eventTarget?.addEventListener?.('aio:historyLoaded', renderNow);
-      bag.add(() => eventTarget?.removeEventListener?.('aio:liveQuotes', renderNow));
       bag.add(() => eventTarget?.removeEventListener?.('aio:refresh:done', renderNow));
-      bag.add(() => eventTarget?.removeEventListener?.('aio:serverDataLoaded', renderNow));
-      bag.add(() => eventTarget?.removeEventListener?.('aio:historyLoaded', renderNow));
+      // Every input the verdict, its folds and the 오늘 blocks read repaints through the one landing signal.
+      bag.add(onRouteInputs(root, route, [...OPENING_INPUTS, 'liveQuotes', 'serverData', '_aioHistory', '_aioMacroHistory', 'screenerRows', 'rotationHistory', '_aioStressOutcomes', '_aioMarketTemperature', '_aioMarketDay', '_aioBreadthContributors', '_aioIndexLongrun', '_aioEventBriefs', '_aioMacroCalendar', '_aioScenarioState'], renderNow));
       // The refresh scheduler announces on window; the document registration above stays.
       if (typeof root?.addEventListener === 'function' && root !== eventTarget) {
         root.addEventListener('aio:refresh:done', renderNow);
         bag.add(() => root.removeEventListener?.('aio:refresh:done', renderNow));
       }
       const page = documentRef?.getElementById(`page-${route}`);
+      if (route === 'signal') {
+        const onView = (event) => { if (event?.detail?.page === page?.id && KOREA_VIEWS.has(event.detail.view)) renderNow(); };
+        documentRef?.addEventListener?.('aio:pageViewChanged', onView);
+        bag.add(() => documentRef?.removeEventListener?.('aio:pageViewChanged', onView));
+      }
       // A research document that links here (#signal?metric=… / #technical?metric=…) names what the reader
       // came to check; the note leaves with the route.
       renderKnowledgeArrival({ documentRef, root, routeId: route });
@@ -151,17 +116,8 @@ export function createAnalysisPage({ root = globalThis, documentRef, store, rout
         page.appendChild(suppliedMaterialBridge);
         bag.add(() => suppliedMaterialBridge?.remove?.());
       }
-      // 시장 상태's section index (a chunk of its own: this module also serves 오늘 at boot).
-      if (route === 'signal' && page) {
-        let detach = null;
-        let gone = false;
-        import('../navigation/section-index.js').then(({ attachSectionIndex }) => { if (!gone) detach = attachSectionIndex(page); }).catch(() => {});
-        bag.add(() => { gone = true; detach?.(); });
-      }
-      const homeFearGreed = route === 'home' ? documentRef?.getElementById('home-fg-score') : null;
-      if (homeFearGreed) homeFearGreed.dataset.aioHomeFearGreedRenderer = 'native';
+      // 시장 상태 has no section index: its hub tabs and view tabs are the two navigation layers (DESIGN 2026-12-02 §1.8).
       bag.add(() => {
-        if (homeFearGreed?.dataset.aioHomeFearGreedRenderer === 'native') delete homeFearGreed.dataset.aioHomeFearGreedRenderer;
         if (page?.dataset.aioArchitectureSlice === 'analysis') delete page.dataset.aioArchitectureSlice;
         if (route === 'signal' && page?.dataset.aioSignalRenderer === 'native') {
           delete page.dataset.aioSignalRenderer;

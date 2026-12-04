@@ -45,6 +45,9 @@ const selfTest = [
   ['(부담|안정|양호)', ['안정']], // '불안정'
   [String.raw`^(?:ok|fresh|live)$`, []],
   ['analy(?:st|sis)|report(?:s|ed)', []],
+  // A required punctuation mark bounds its side: a ticker suffix and a prefixed key are not word fragments; \s* is not.
+  [String.raw`\.(KS|KQ)$|^story:(?:stock|news)[:-]`, []],
+  [String.raw`x\s*(?:to|~)\s*y|z`, ['to']],
 ].filter(([source, want]) => JSON.stringify(unboundedTerms(source)) !== JSON.stringify(want));
 if (selfTest.length) {
   console.error(`FAIL regex-term scanner self-test: ${selfTest.map(([source, want]) => `${source} → ${JSON.stringify(unboundedTerms(source))}, want ${JSON.stringify(want)}`).join('; ')}`);

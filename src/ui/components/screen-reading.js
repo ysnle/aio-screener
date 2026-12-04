@@ -4,7 +4,7 @@
 import { serverScreenReading } from '../../data/server-screen-readings.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
-import { isPageClose } from '../../domain/market/session/page-close.js';
+import { isPageClose, pendingCloseText } from '../../domain/market/session/page-close.js';
 
 
 /** Paints `#<screen>-screen-reading`. `shownBasis` defaults to the close the shared interpretation is on (the 시장 상태,
@@ -21,7 +21,8 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
     host.hidden = true;
     return false;
   }
-  const head = doc.createElement('p');
+  // The tag row is the block's heading (h3), so the reading is one block with its paragraphs, not a paragraph per block.
+  const head = doc.createElement('h3');
   head.className = 'screen-reading__head';
   const tag = doc.createElement('span');
   tag.className = 'screen-reading__tag';
@@ -32,7 +33,8 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
   if (basisLabel === '종가 기준' && !isPageClose(reading.basis)) {
     const when = doc.createElement('span');
     when.className = 'screen-reading__basis';
-    when.textContent = `${md(reading.basis)} ${basisLabel}`;
+    // A close still arriving is named beside the older date (page-close.js pendingCloseText).
+    when.textContent = [`${md(reading.basis)} ${basisLabel}`, pendingCloseText(root?._aioHistory)].filter(Boolean).join(' · ');
     head.append(when);
   }
   const blocks = (reading.blocks || [reading.text]).map((text) => {

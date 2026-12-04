@@ -140,7 +140,7 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
     const extreme = current.filter((item) => item.state !== 'none').map((item) => `${item.label}(${STATE_LABEL[item.state]} ${item.streak}거래일째)`);
     // The face is the state line and the tiles; what the table measures opens with the detail fold.
     const lead = !current.length ? '최신 종가 자료가 없어 현재 냉각·과열 여부를 판단하지 않습니다.'
-      : extreme.length ? `지금 강한 과열·냉각 구간: ${extreme.join(', ')}.` : '강한 냉각·과열 기준에 해당하는 지수는 없습니다.';
+      : extreme.length ? `지금 강한 과열·냉각 구간: ${extreme.join(', ')}.${current.some((item) => item.state === 'cold') ? ' 냉각은 자기 과거 범위 안의 낮은 위치라, 반등이 진행 중이어도 이어집니다.' : ''}` : '강한 냉각·과열 기준에 해당하는 지수는 없습니다.';
 
     // The first thing a reader sees: one tile per market (state, streak, the five component ranks as a tiny bar
     // fingerprint). A tile is the selector for the detail below.
@@ -218,7 +218,10 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
     raw.classList.add('temp-raw');
     raw.open = detailOpen;
     raw.addEventListener('toggle', () => { detailOpen = raw.open; });
-    section.replaceChildren(el(doc, 'h2', '지수별 가격 온도', 'briefing-h2'), el(doc, 'p', lead, 'regime-read'), tabs, head, body, raw);
+    // One block: the sentence, the index tabs and the chart are one body under the heading (the raw fold after it).
+    const main = el(doc, 'div', null, 'temp-main');
+    main.append(el(doc, 'p', lead, 'regime-read'), tabs, head, body);
+    section.replaceChildren(el(doc, 'h2', '지수별 가격 온도', 'briefing-h2'), main, raw);
     section.title = `출처: ${payload.source || 'Yahoo Finance'}`; // T22: provider names in the hover
     section.hidden = false;
   };

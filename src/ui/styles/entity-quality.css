@@ -41,5 +41,9 @@
 #ticker-search-hint .ticker-search-picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .page [data-research-snapshots] { margin: 14px 0; padding: 14px var(--sx-card-pad-x); border: 0; border-radius: var(--radius-container); background: var(--color-background-card); font-size: var(--fs-base); }
 .page [data-research-snapshots] > textarea { display: block; width: 100%; margin: 8px 0; }
+/* The fold form: the summary row carries the disclosure's own padding and chevron (soft-ui.css .sx-disclosure). */
+.page details[data-research-snapshots].sx-disclosure { padding: 0 0 2px; }
+.page details[data-research-snapshots].sx-disclosure > :not(summary) { margin-inline: 16px; }
+.page details[data-research-snapshots].sx-disclosure > textarea { width: calc(100% - 32px); }
 /* v58.80 run-5 (newcomer #6): before a company is chosen the breadcrumb '종목' sat over the title '종목 분석' under the sidebar's '종목'. */
 #page-ticker #ticker-breadcrumb-main { display: none; } /* v59.55: the sidebar and the title already say 종목 */

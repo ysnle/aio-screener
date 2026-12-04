@@ -39,6 +39,32 @@ const { translateDayHeadlines } = await load('scripts/build-market-day.mjs');
     && headlineForTranslation('Fed holds : what it means for rates') === 'Fed holds : what it means for rates'
     && headlineForTranslation('Exclusive | Major Investors Are Skeptical') === 'Exclusive | Major Investors Are Skeptical');
 }
+// v60.85: one judge for both producers (market-narrative.mjs judgeKoreanTitle; fetch-data.mjs and build-market-day.mjs
+// mark titleKoFailed by it). Each rule has its case; a Korean outlet's 美/證 abbreviation is not another script (four
+// stored Korean titles were marked failed for it).
+{
+  const { judgeKoreanTitle, isFaithfulKoreanTitle } = await load('scripts/producer/market-narrative.mjs');
+  const cases = [
+    ['삼성전자 PBR 1배·美 공포지수 정점…DB증권 “증시 반등 여지”', '', 'source-korean'],
+    ['KB證 “11월 반도체 수출 사상 최대”', '', 'source-korean'],
+    ['Nvidia stock rises', '', 'missing'],
+    ['Nvidia stock rises', '엔 stock', 'few-hangul'],
+    ['Nvidia stock rises', '엔비디아 株価 상승', 'other-script'],
+    ['Sources say Fed will hold', '소식통은 말하다 연준 동결', 'unfinished-verb'],
+    ['Treasury haven demand rises', '재정 예금 안정성 수요 증가', 'market-term'],
+    ['Bessent dismisses AI bubble fears', '베선트, AI 버블 우려 bác함', 'accented-word'],
+    ['Anthropic and Nscale in talks', '인간형 AI와 엔스케일 협상', 'company-name'],
+    ['Firms plan multibillion-dollar deal', '기업들, 수천억 달러 규모 거래 계획', 'scaled-amount'],
+    ['Anthropic raises $45 billion', '앤트로픽, 4,500억 달러 조달', 'amount-mismatch'],
+    ['Anthropic raises $45 billion', '앤트로픽, 450억 달러 조달', 'translated']
+  ];
+  const wrong = cases.map(([title, ko, reason]) => [title, judgeKoreanTitle(title, ko).reason, reason]).filter(([, got, want]) => got !== want);
+  check('v60.85 judgeKoreanTitle names each rule', !wrong.length, JSON.stringify(wrong));
+  check('v60.85 isFaithfulKoreanTitle is the judge on the translation', isFaithfulKoreanTitle('Anthropic raises $45 billion', '앤트로픽, 450억 달러 조달') && !isFaithfulKoreanTitle('Anthropic raises $45 billion', '앤트로픽, 4,500억 달러 조달'));
+  for (const file of ['scripts/fetch-data.mjs', 'scripts/build-market-day.mjs']) {
+    check(`v60.85 ${file} marks titleKoFailed by judgeKoreanTitle`, /judgeKoreanTitle\(/.test(readFileSync(join(root, file), 'utf8')));
+  }
+}
 const { buildDayAccount } = await load('src/domain/briefing/day-account.js');
 
 // ── 1. The producer lane.
@@ -76,8 +102,9 @@ check('v59.70 2 the day account passes over the untranslated report', !cited.som
 {
   const dated = buildDayAccount({ facts, links: [], sessions: { us: '2026-11-16' } });
   const read = (file) => readFileSync(join(root, file), 'utf8');
-  const usesLabel = ['src/ui/components/home-day.js', 'src/ui/components/briefing-day.js'].filter((file) => /account\.asOf\b/.test(read(file)));
-  check('v60.26 the day account carries the one dated label both screens print', dated.asOf === '11/16 마감' && usesLabel.length === 2, JSON.stringify({ asOf: dated.asOf, usesLabel }));
+  // v60.85: 오늘의 핵심 left 오늘; 브리핑 is the one screen printing the account's label.
+  const usesLabel = ['src/ui/components/briefing-day.js'].filter((file) => /account\.asOf\b/.test(read(file)));
+  check('v60.26 the day account carries the one dated label 브리핑 prints', dated.asOf === '11/16 마감' && usesLabel.length === 1, JSON.stringify({ asOf: dated.asOf, usesLabel }));
 }
 
 report();

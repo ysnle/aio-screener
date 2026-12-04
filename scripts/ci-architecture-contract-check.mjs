@@ -349,8 +349,9 @@ if (sharedReadNumber(0) !== 0 || sharedReadNumber('0') !== 0 || sharedReadNumber
   // Ids created through a helper argument or a loop the literal patterns cannot see. `proof` must still match `file`.
   const indirectCreators = [
     { ids: ['ai-panel-loading', 'ai-panel-streaming'], file: 'src/ui/chat/panel.js', proof: /function _appendAIMsg\(role, html, id\)[\s\S]{0,300}?if \(id\) msg\.id = id;/, reason: '_appendAIMsg(role, html, id) assigns msg.id from its third argument' },
-    // v59.51 (content audit): the theme detail face/fold slots are built by a local make(tag, className, id) helper.
-    { ids: ['theme-detail-reading', 'theme-detail-native-why', 'theme-detail-native-criteria', 'theme-detail-native-criteria-table'], file: 'src/ui/pages/themes/detail.js', proof: /const make = \(tag, className, id = null\) => \{[\s\S]{0,200}?node\.id = id;[\s\S]*?make\('ul', 'thp-reading', 'theme-detail-reading'\)/, reason: 'renderThemeDetailSummary make(tag, className, id) assigns node.id from its third argument' },
+    // v59.51 (content audit): the theme detail face/fold slots are built by a local helper; v60.85: slot(tag, className, id)
+    // (the criteria headline left the face for the method fold, so its slot is gone).
+    { ids: ['theme-detail-reading', 'theme-detail-native-why', 'theme-detail-native-criteria-table'], file: 'src/ui/pages/themes/detail.js', proof: /const slot = \(tag, className, id\) => \{[\s\S]{0,120}?node\.id = id;[\s\S]*?slot\('ul', 'thp-reading', 'theme-detail-reading'\)/, reason: 'renderThemeDetailSummary slot(tag, className, id) assigns node.id from its third argument' },
   ];
   // Dead writers found in page files this change does not own (v57.79 parallel page work). Each entry fails once its
   // lookup is gone, so the list can only shrink.

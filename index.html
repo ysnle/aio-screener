@@ -873,7 +873,11 @@ body {
 /* P1507: positioning line */
 /* P1505: one folded source note per screen, quiet until opened */
 .page-sources { margin: 40px 0 8px; padding-top: 12px; border-top: 0.5px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); }
-.page-sources > summary { cursor: pointer; width: max-content; margin-left: var(--sx-card-pad-x, 22px); } /* v59.55: text on the page's text column; the rule above it stays full width */
+.page-sources > summary { cursor: pointer; width: max-content; margin-left: var(--sx-card-pad-x, 22px); list-style: none; } /* v59.55: text on the page's text column; the rule above it stays full width */
+.page-sources > summary::-webkit-details-marker { display: none; }
+/* v60.85: the one fold chevron (soft-ui.css .sx-disclosure), after the label, in place of the browser's triangle. */
+.page-sources > summary::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); }
+.page-sources[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
 .page-sources ul { margin: 8px 0 0; padding-left: calc(var(--sx-card-pad-x, 22px) + 18px); line-height: 1.7; }
 /* P1395/P1396: trend cards (시장 폭 · 투자 심리) */
 .trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; margin: 4px 0 16px; }
@@ -995,11 +999,6 @@ body {
 .macro-quadrant-dot.is-held { fill: var(--color-background-card); stroke: var(--color-text-primary); stroke-width: 1.5; stroke-dasharray: 2 2; }
 .macro-quadrant-now { font-size: 12px; font-weight: 600; fill: var(--color-text-primary); }
 .macro-overview-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.macro-tally { display: flex; gap: 6px; flex-wrap: wrap; }
-.macro-tally-chip { font-size: 12px; font-weight: 600; border-radius: var(--radius-full); padding: 2px 10px; border: 0.5px solid currentColor; font-variant-numeric: tabular-nums; }
-.macro-tally-chip.is-favorable { color: var(--color-text-success); }
-.macro-tally-chip.is-neutral { color: var(--color-text-secondary); }
-.macro-tally-chip.is-unknown { color: var(--color-text-secondary); }
 .macro-axis-headline { font-size: 18px; font-weight: 600; color: var(--color-text-primary); font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
 .macro-gauge-wrap { margin: 0 0 6px; }
 .macro-gauge-caption { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
@@ -2719,48 +2718,42 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <span id="llm-quota" style="font-size:12px;color:var(--color-text-secondary);font-family:var(--font-mono);" title="오늘 남은 AI 호출 / 일일 한도 (5명 공유 키)">10/10</span>
     </div>
   </div>
-  <!-- The read (market-story.js; #home-hero-first: the produced record's lines until the closes load), then 이어서 보기:
-       one row per owning screen with its state (the verdict tag, the rebound's head; the session's strongest group). -->
-  <section id="home-score-hero" class="sx-card sx-card--hero home-hero" aria-label="지금 시장">
+  <!-- 2026-12-02 (ux-audit DESIGN §4): seven blocks, one question each, painted by src/ui/components/home-face.js; the
+       order follows the clock (한국장 중 한국장이 맨 위, 미 개장 전 저녁 일정이 맨 위). 1 어젯밤: the session's shape and its
+       intraday path in words (#home-hero-desc; #home-hero-first is the produced record until the closes load), the four
+       index cards, the rates chip (live futures chips only while CME trades) and the 시장 상태 verdict tag. -->
+  <section id="home-score-hero" class="sx-card sx-card--hero home-hero home-block" aria-label="어젯밤">
     <div class="home-hero-main">
       <div id="home-hero-desc" class="sx-lede home-hero-lede"></div>
       <div id="home-hero-first" class="sx-lede home-hero-lede"></div>
-      <nav class="next-rows" aria-label="이어서 보기">
-        <button type="button" class="next-row" data-action="showPage" data-arg="signal"><b class="next-row__name">시장 상태</b><span class="home-hero-tag" title="미국 판정 지표 6개의 합계"><span id="home-hero-total" class="sx-verdict home-hero-verdict">판정 대기</span><span id="home-hero-counts" class="home-hero-counts"></span></span><span id="home-next-signal-state" class="next-row__state"></span></button>
-        <button type="button" class="next-row" id="home-next-themes" data-action="showPage" data-arg="themes" hidden><b class="next-row__name">테마와 섹터</b><span id="home-next-themes-state" class="next-row__state"></span></button>
-      </nav>
+      <section id="home-index-strip" class="home-index-strip" aria-label="지수 하루 흐름"></section>
+      <div id="home-cross-assets" class="home-cross-assets" role="group" aria-label="금리와 판정">
+        <span id="home-cross-assets-basis" class="sh-soft-text home-cross-assets__basis" hidden></span>
+        <span class="is-interactive sh-baseline-row" data-futures="ES=F" data-action="aioOpenMarketChart" data-arg="SPY" title="S&amp;P 500 선물(ES, CME), 등락은 직전 정산 대비" hidden><span class="sh-muted-text">S&amp;P 500 선물</span><b class="sh-ink-figure" data-live-price="ES=F">—</b><span class="sh-semi-figure" data-live-chg="ES=F" data-chg-unit="abs">—</span></span>
+        <span class="is-interactive sh-baseline-row" data-futures="NQ=F" data-action="aioOpenMarketChart" data-arg="QQQ" title="나스닥 100 선물(NQ, CME), 등락은 직전 정산 대비" hidden><span class="sh-muted-text">나스닥 100 선물</span><b class="sh-ink-figure" data-live-price="NQ=F">—</b><span class="sh-semi-figure" data-live-chg="NQ=F" data-chg-unit="abs">—</span></span>
+        <!-- v60.85: the 10-year's close of the session the head names (home-face.js paintRates, from the history), never a
+             quote observed before that close; an unusual day carries its size against a usual day. -->
+        <span id="home-rates-chip" class="is-interactive sh-baseline-row home-rates-chip" data-action="showPage" data-arg="fxbond" title="미국 10년 국채 수익률, 이 세션의 종가 (금리와 환율에서 자세히)" hidden></span>
+        <button type="button" class="home-hero-tag" data-action="showPage" data-arg="signal" title="미국 판정 지표 6개의 합계, 시장 상태에서 자세히"><span class="sh-muted-text">시장 상태</span><span id="home-hero-total" class="sx-verdict home-hero-verdict">판정 대기</span><span id="home-hero-counts" class="home-hero-counts"></span></button>
+      </div>
       <!-- 오늘의 질문 (owner 2026-10-15; js/aio-data.js _aioRenderOperatorNote fills it) sits beside the answer it questions. -->
       <div id="home-operator-note" style="display:none;"></div>
       <div id="home-hero-headline" class="home-hero-basis">종가 기록을 불러오는 중입니다.</div>
-      <!-- P1651 + v58.81 (owner): one Korea line; the market clock and the Korea-US link checks open under it. -->
-      <details id="home-kr-line" class="home-kr-line" hidden><summary></summary><p id="home-kr-detail" class="home-kr-detail"></p></details>
     </div>
-    <!-- The hero's second column: 다음 일정, 시장 상태's dated week items (home-ahead.js). -->
-    <aside id="home-ahead" class="home-ahead" aria-label="다음 일정" hidden></aside>
   </section>
-  <section class="screen-reading" id="home-investigation" aria-label="AI 조사" hidden></section>
-  <!-- Owner 2026-10-25: the four index ETFs' last regular session (5-minute candles), the page's market picture. -->
-  <section id="home-index-strip" class="home-index-strip" aria-label="지수 하루 흐름"></section>
-  <!-- v59.51: one quote row (the KPI tiles, the "지금 시세" heading, gold and BTC left). A futures chip shows only a live
-       quote on an open CME week (home-kpi-trend.js syncHomeQuoteRow); the strip above holds the closes. -->
-  <div id="home-cross-assets" class="home-cross-assets" role="group" aria-label="지금 시세">
-    <span class="is-interactive sh-baseline-row" data-futures="ES=F" data-action="aioOpenMarketChart" data-arg="SPY" title="S&amp;P 500 선물(ES, CME), 등락은 직전 정산 대비" hidden><span class="sh-muted-text">S&amp;P 500 선물</span><b class="sh-ink-figure" data-live-price="ES=F">—</b><span class="sh-semi-figure" data-live-chg="ES=F" data-chg-unit="abs">—</span></span>
-    <span class="is-interactive sh-baseline-row" data-futures="NQ=F" data-action="aioOpenMarketChart" data-arg="QQQ" title="나스닥 100 선물(NQ, CME), 등락은 직전 정산 대비" hidden><span class="sh-muted-text">나스닥 100 선물</span><b class="sh-ink-figure" data-live-price="NQ=F">—</b><span class="sh-semi-figure" data-live-chg="NQ=F" data-chg-unit="abs">—</span></span>
-    <span class="is-interactive sh-baseline-row" data-close-measure="tnx" data-action="showPage" data-arg="fxbond" title="미국 10년 국채 수익률, 미국 채권시장 마감(15시 ET) 후 고정"><span class="sh-muted-text">미 10년물</span><b class="sh-ink-figure" data-live-price="^TNX">—</b><span class="sh-semi-figure" data-live-chg="^TNX" data-chg-unit="bp">—</span></span>
-    <span class="is-interactive sh-baseline-row" data-close-measure="wti" data-action="showPage" data-arg="macro" data-view="releases" title="WTI 원유 선물(달러)"><span class="sh-muted-text">WTI</span><b class="sh-ink-figure" data-live-price="CL=F">—</b><span class="sh-semi-figure" data-live-chg="CL=F" data-chg-unit="abs">—</span></span>
-    <span class="is-interactive sh-baseline-row" data-close-measure="vix" data-action="showPage" data-arg="sentiment" title="VIX, 변동성 지수 (투자 심리에서 자세히)"><span class="sh-muted-text">VIX</span><b id="home-vix-value" class="sh-ink-figure" data-live-price="^VIX">—</b><span class="sh-semi-figure" data-live-chg="^VIX">—</span><span id="home-vix-status" class="sh-soft-text">—</span></span>
-    <span class="is-interactive sh-baseline-row" data-close-measure="fg" data-action="showPage" data-arg="sentiment" title="Fear &amp; Greed, 시장 심리 종합 (투자 심리에서 자세히)"><span class="sh-muted-text">공포·탐욕</span><b id="home-fg-score" class="sh-ink-figure">—</b><span id="home-fg-label" class="sh-soft-text">갱신 대기</span><span id="home-fg-delta" class="is-flat" style="display:none;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-mono);"></span></span>
-    <span class="is-interactive sh-baseline-row" data-close-measure="dxy" data-action="showPage" data-arg="fxbond" data-view="fx" title="달러 지수(DXY) — 주요 6개 통화 대비 달러 가치"><span class="sh-muted-text">달러 지수</span><b class="sh-ink-figure" data-live-price="DX-Y.NYB">—</b><span class="sh-semi-figure" data-live-chg="DX-Y.NYB">—</span></span>
-    <span class="is-interactive sh-baseline-row" id="home-kospi-chip" data-action="showPage" data-arg="signal" title="코스피 시세 확인 중" hidden><span id="home-kospi-label" class="sh-muted-text">코스피</span><b id="home-kospi-value" class="sh-ink-figure">—</b><span id="home-kospi-chg" class="sh-semi-figure"></span></span>
-  </div>
-  <!-- v59.67 (owner 2026-11-03, phase 5): 오늘의 핵심 — the three most material stories and the stocks that moved most, from
-       the same 24-hour account as 브리핑 (src/ui/components/home-day.js). -->
-  <section id="home-day" class="sx-card home-day" aria-labelledby="home-day-title" hidden></section>
-  <!-- P1432: 내 종목 and its news. -->
-  <div id="home-daily-loop" class="daily-loop">
-    <section class="daily-block" id="home-my-names" aria-label="내 종목"></section>
-    <section class="daily-block" id="home-my-news" aria-label="내 종목 뉴스" hidden></section>
-  </div>
+  <!-- 2 왜 · 3 자금 쏠림 · 4 반등 단계 · 5 한국장 · 6 오늘 밤과 다음 일정 (home-face.js). -->
+  <section id="home-why" class="sx-card home-block" aria-labelledby="home-why-title" hidden></section>
+  <section id="home-flow" class="sx-card home-block" aria-labelledby="home-flow-title" hidden></section>
+  <section id="home-rebound" class="sx-card home-block" aria-labelledby="home-rebound-title" hidden></section>
+  <section id="home-korea" class="sx-card home-block" aria-labelledby="home-korea-title" hidden></section>
+  <section id="home-ahead" class="sx-card home-block" aria-labelledby="home-ahead-title" hidden></section>
+  <!-- 7 the condition → response line leads (home-face.js), then 내 종목 and its news (daily-loop.js). -->
+  <section id="home-daily-loop" class="sx-card home-block daily-loop" aria-labelledby="home-mine-title">
+    <h2 class="home-block__title" id="home-mine-title">조건별 대응과 내 종목</h2>
+    <p class="home-guide" id="home-guide-line" hidden></p>
+    <div class="daily-block" id="home-my-names"></div>
+    <div class="daily-block" id="home-my-news" hidden></div>
+  </section>
 
   <!-- v51.65/P616: 파이프라인 상태 — 이슈 있을 때만(R234), 1줄 요약+펼치기; _aioUpdatePipelineStatusToggle()이 개수만 집계. -->
   <details class="aio-page-advanced-toggle" id="aio-pipeline-status-toggle" style="display:none;margin-bottom:8px;">
@@ -2782,51 +2775,41 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <header class="page-head"><div><h1 class="page-title">시장 상태</h1>
   <div class="page-subtitle" id="regime-basis">종가 기록을 불러오는 중입니다.</div></div></header>
   <div class="sx-seg page-views" role="tablist" aria-label="시장 상태 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="now">지금</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="story">시나리오와 전망</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="korea">한국</button></div>
-  <!-- Face unfolded; only raw table, method and sources fold (ci-fold-kind-check.mjs). -->
+  <!-- 지금 (ux-audit-20261202 DESIGN §4): verdict and what changed, the rebound stage, the prices that change the verdict, the
+       breadth·credit pair, the base rate, the indicators over time. Only raw table, method and sources fold (ci-fold-kind-check.mjs). -->
   <section class="sx-card sx-card--hero mk-hero regime-summary" aria-labelledby="regime-overall">
     <div class="mk-hero__main">
-      <div class="mk-hero__verdict-row"><h2 class="mk-hero__verdict" id="regime-overall" data-index-label="판정">판정 대기</h2><span class="mk-hero__shape" id="regime-shape"></span></div>
+      <div class="mk-hero__verdict-row"><h2 class="mk-hero__verdict" id="regime-overall">판정 대기</h2><span class="mk-hero__shape" id="regime-shape"></span></div>
+      <p class="mk-hero__prev" id="regime-previous" hidden></p>
       <div class="mk-hero__tally"><div class="mk-tally" id="regime-tally"></div><span class="mk-hero__counts" id="regime-counts"></span></div>
       <div class="regime-board" id="regime-board"></div>
-      <p class="mk-hero__prev" id="regime-previous" hidden></p>
-      <div id="regime-opening" class="mk-opening" hidden></div>
+      <div class="regime-board" id="regime-board-watch" hidden></div>
+      <div id="regime-leaders" class="leaders-line" hidden></div>
     </div>
-    <div id="regime-leaders" class="leaders-line" hidden></div>
   </section>
   <section class="screen-reading" id="signal-screen-reading" aria-label="AI 읽기" hidden></section>
-  <section class="screen-reading" id="signal-investigation" aria-label="AI 조사" hidden></section>
   <!-- F01: the produced verdict (build-scenario-state, same interpretation as the screen) paints both verdicts before the
        bundles run; each screen's own render (market-regime.js) replaces every field it sets. v59.51 (run-6 #19): it runs after
        this hero is parsed — inside the 오늘 hero it resolved before #regime-overall existed, so 시장 상태 read '판정 대기'. -->
-  <script>(window._aioTodayVerdict||Promise.resolve(null)).then(function(v){var t=document.getElementById('home-hero-total'),m=/^\d{4}-(\d\d)-(\d\d)$/.exec(v&&v.asOf||'');/* a record over five days old is not painted */if(!v||!v.overall||!m||!t||t.textContent!=='판정 대기'||Date.now()-Date.parse(v.asOf+'T21:00:00Z')>432e6)return;t.textContent=v.overall;t.dataset.firstPaint=v.asOf;var d=document.getElementById('home-hero-first'),h=document.getElementById('home-hero-headline'),k=document.getElementById('home-date-label'),r=document.getElementById('regime-overall'),c=v.counts,hc=document.getElementById('home-hero-counts');var L=v.story&&v.story.asOf===v.asOf&&Array.isArray(v.story.lines)?v.story.lines:[];if(d){if(L.length)L.forEach(function(x){var p=document.createElement('p');p.className='opening-line';p.dataset.part=x.id;p.textContent=(x.label?x.label+' — ':'')+x.text;d.append(p)});else d.textContent=v.heroLine||''}if(c&&hc)hc.textContent='양호 '+c.favorable+', 중립 '+c.neutral+', 부담 '+c.burden+(c.unknown?', 확인 불가 '+c.unknown:'');if(h)h.textContent=v.holdReason||'';if(r&&r.textContent==='판정 대기')r.textContent=v.overall;if(k){try{k.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date())}catch(e){}}});</script>
-  <section class="sx-card mk-axes" aria-labelledby="regime-axes-title">
-    <h2 class="sx-card__title" id="regime-axes-title" data-index-label="참고 지표">참고 지표와 관측값</h2>
-    <div class="regime-board" id="regime-board-watch" hidden></div>
+  <script>(window._aioTodayVerdict||Promise.resolve(null)).then(function(v){var t=document.getElementById('home-hero-total'),m=/^\d{4}-(\d\d)-(\d\d)$/.exec(v&&v.asOf||'');/* a record over five days old is not painted */if(!v||!v.overall||!m||!t||t.textContent!=='판정 대기'||Date.now()-Date.parse(v.asOf+'T21:00:00Z')>432e6)return;t.textContent=v.overall;t.dataset.firstPaint=v.asOf;var d=document.getElementById('home-hero-first'),h=document.getElementById('home-hero-headline'),k=document.getElementById('home-date-label'),r=document.getElementById('regime-overall'),c=v.counts,hc=document.getElementById('home-hero-counts');var L=v.story&&v.story.asOf===v.asOf&&Array.isArray(v.story.lines)?v.story.lines:[];if(d){if(L.length)L.forEach(function(x){var p=document.createElement('p');p.className='opening-line';p.dataset.part=x.id;p.textContent=(x.label?x.label+' — ':'')+x.text;d.append(p)});else d.textContent=v.heroLine||''}if(c&&hc)hc.textContent='미국 요인 '+((c.favorable||0)+(c.neutral||0)+(c.burden||0)+(c.unknown||0))+'개 중 부담 '+c.burden+'개';if(h)h.textContent=v.holdReason||'';if(r&&r.textContent==='판정 대기')r.textContent=v.overall;if(k){try{k.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date())}catch(e){}}});</script>
+  <section class="sx-card mk-rebound" id="regime-rebound" aria-label="반등 단계"><div id="regime-opening" class="mk-opening" hidden></div></section>
+  <section class="sx-card mk-watch" aria-labelledby="regime-watch-title">
+    <h2 class="sx-card__title" id="regime-watch-title">판정을 바꿀 가격 조건</h2>
+    <ol class="mk-watch__list" id="regime-watch"></ol>
+    <p class="mk-combo" id="regime-conflicts" hidden></p>
   </section>
-  <section class="sx-card mk-lower mk-history" id="regime-history" aria-labelledby="regime-history-title" hidden>
-    <h2 class="sx-card__title" id="regime-history-title">지표 추이</h2>
-    <div id="regime-history-host"></div>
-  </section>
-  <section class="sx-card mk-lower mk-radar" aria-labelledby="regime-radar-title"><!-- v59.55 (visual review): the screen's one picture, open -->
-    <div class="mk-lower__head"><h2 class="sx-card__title" id="regime-radar-title">1년 중 위치</h2></div><!-- the legend under it names the three dates -->
-    <div id="regime-radar-host"></div>
-  </section>
-  <!-- v59.66 (owner 2026-11-03, phase 4): breadth, sentiment and positioning read against the indicator they qualify
-       (src/domain/market/regime/cross-readings.js), on the face instead of a fold of their own. -->
   <section class="sx-card mk-cross" id="regime-cross" aria-labelledby="regime-cross-title" hidden>
-    <h2 class="sx-card__title" id="regime-cross-title" data-index-label="같이 보기">지표를 같이 놓고 보면</h2>
+    <h2 class="sx-card__title" id="regime-cross-title">시장 폭과 신용</h2>
     <div class="mk-cross__list" id="regime-cross-list"></div>
   </section>
-  <div class="mk-pair">
-    <section class="sx-card mk-combo" aria-labelledby="regime-combo-title">
-      <h2 class="sx-card__title" id="regime-combo-title" data-index-label="엇갈리는 조합">지표끼리 엇갈리는 조합</h2>
-      <ul class="mk-combo__list" id="regime-conflicts"></ul>
-    </section>
-    <section class="sx-card mk-watch" aria-labelledby="regime-watch-title">
-      <h2 class="sx-card__title" id="regime-watch-title" data-index-label="가격 조건">다음에 확인할 가격 조건</h2>
-      <ol class="mk-watch__list" id="regime-watch"></ol>
-    </section>
-  </div>
+  <section class="sx-card mk-base" id="regime-base" aria-labelledby="regime-base-title" hidden>
+    <h2 class="sx-card__title" id="regime-base-title">비슷한 날 뒤 한 달</h2>
+  </section>
+  <section class="sx-card mk-lower mk-history" id="regime-history" aria-labelledby="regime-history-title" hidden>
+    <h2 class="sx-card__title" id="regime-history-title">지표 추이와 1년 중 위치</h2>
+    <div id="regime-history-host"></div>
+    <div id="regime-radar-host"></div>
+  </section>
   <!-- 시나리오와 전망: the macro scenarios and today's guide (market-regime.js mounts them here when the view is shown); the
        stories and the five-session recap follow this card (market-narratives.js, market-story.js). -->
   <section class="sx-card mk-lower mk-depth" aria-labelledby="regime-depth-title">
@@ -2840,8 +2823,10 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        the summary carries the latest KRX close; a link to 한국 시장 opens it (market-regime.js handoff). -->
   <section class="sx-card mk-lower mk-korea" aria-labelledby="regime-kr-title">
     <div class="mk-fold-open" id="regime-kr-fold">
-      <div class="mk-lower__head"><h2 class="sx-card__title" id="regime-kr-title">한국 시장</h2><span class="sx-card__meta" id="regime-kr-summary"></span></div>
+      <div class="mk-lower__head"><h2 class="sx-card__title" id="regime-kr-title">한국 시장</h2></div>
+      <p class="mk-kr-head" id="regime-kr-summary"></p>
       <div class="regime-board" id="regime-board-kr"></div>
+      <div class="mk-kr-link" id="regime-kr-link"><h3 class="mk-kr-link__title">미국에서 한국으로</h3><div id="regime-kr-cross" hidden></div></div>
     </div>
   </section>
   <!-- P1628: owner removed weekly futures positioning from this current-market screen. -->
@@ -2854,15 +2839,16 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <header class="page-head"><div><h1 class="page-title">시장 폭</h1>
   <div class="page-subtitle" id="breadth-basis">종가 기록을 불러오는 중입니다.</div></div></header>
   <section class="sx-card sx-card--hero mk-sub-hero" aria-labelledby="breadth-state-title">
-    <div class="mk-sub-hero__row"><h2 class="sr-only" id="breadth-state-title">시장 폭 판정</h2><span class="regime-state is-unknown" id="breadth-state">판정 대기</span>
+    <h2 class="mk-sub-hero__kicker" id="breadth-state-title">시장 폭 판정</h2>
+    <div class="mk-sub-hero__row"><span class="regime-state is-unknown" id="breadth-state">판정 대기</span>
     <p class="mk-sub-hero__lede" id="breadth-read"></p></div>
-    <div class="bb-markers" id="breadth-markers" aria-label="시장 폭 표지" hidden></div>
-    <p class="regime-flip mk-sub-hero__flip" id="breadth-flip"></p>
+    <div class="mk-sub-hero__body"><div class="bb-markers" id="breadth-markers" aria-label="시장 폭 표지" hidden></div>
+    <p class="regime-flip mk-sub-hero__flip" id="breadth-flip"></p></div>
   </section>
-  <section class="setup-points" id="breadth-points" aria-label="오늘의 요점" hidden></section>
   <section class="screen-reading" id="breadth-screen-reading" aria-label="AI 읽기" hidden></section>
   <div class="trend-grid" id="breadth-chart-grid"></div>
   <section class="bb-group setup-board" id="breadth-setup" aria-label="추세 템플릿 통과 종목 수" hidden></section>
+  <p class="bb-screener-link"><button type="button" class="flow-next-link" data-action="showPage" data-arg="screener">추세 템플릿 통과 종목 → 스크리너</button></p>
   <nav class="flow-next" id="breadth-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
   <!-- v58.79: the population note became the subtitle's hover (breadth-board.js names S&P 500 members or the AIO universe). -->
 </div><!-- fix: page-breadth outer close -->
@@ -2875,10 +2861,10 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <header class="page-head"><div><h1 class="page-title">투자 심리</h1>
   <div class="page-subtitle" id="sentiment-basis">기록을 불러오는 중입니다.</div></div></header>
   <section class="sx-card sx-card--hero mk-sub-hero mk-senti-hero" aria-labelledby="sentiment-state-title">
+    <h2 class="mk-sub-hero__kicker" id="sentiment-state-title">심리 판정</h2>
     <div class="mk-senti-hero__main">
-      <div class="mk-sub-hero__row"><h2 class="sr-only" id="sentiment-state-title">심리 판정</h2><span class="regime-state is-unknown" id="sentiment-state">판정 대기</span>
-      <p class="mk-sub-hero__lede" id="sentiment-read"></p></div>
-      <p class="mk-sub-hero__tally" id="sentiment-synthesis"></p>
+      <div class="mk-sub-hero__row"><span class="regime-state is-unknown" id="sentiment-state">판정 대기</span>
+      <p class="mk-sub-hero__lede" id="sentiment-synthesis"></p></div>
       <p class="mk-hero__counter mk-sub-hero__counter" id="sentiment-counter" hidden></p>
     </div>
     <div class="mk-fg-gauge" id="sentiment-gauge" hidden></div>
@@ -2929,46 +2915,57 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <section class="br-hero" id="briefing-hero" aria-label="기준 세션 S&amp;P 500" hidden></section>
     <!-- The last session's stories from market-day.json in materiality order (src/ui/components/briefing-day.js). -->
     <section class="br-section briefing-day" id="briefing-day" aria-labelledby="briefing-day-title" hidden>
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-day-title">움직인 것</h2></div>
-      <p class="br-day__opening" id="briefing-day-opening"></p>
-      <ol class="br-timeline" id="briefing-day-stories"></ol>
-      <ul class="br-day__session" id="briefing-day-session" hidden></ul>
-      <div class="br-day__more" id="briefing-day-folds"></div>
+      <h2 class="br-section__title br-section__head" id="briefing-day-title">움직인 것</h2>
+      <!-- v60.85 (DESIGN 2026-12-02 §4 브리핑): five rows — the event, one number, one cause phrase, the link; the rest of
+           the ledger (smaller stories, cause verdicts, the leaders' events) is the raw table. -->
+      <ol class="br-moved" id="briefing-day-stories"></ol>
+      <details class="sx-disclosure br-day__more" id="briefing-day-more" data-fold-kind="raw-table" hidden>
+        <summary>그 밖의 움직임과 원인 판정</summary>
+        <div id="briefing-day-folds"></div>
+      </details>
     </section>
     <!-- The AI reading's first lines lead and the rest folds (the sink's data-analysis-lead); while it is absent or blocked
          the rule-built reading stands in its place (CSS). The standing line names 시장 상태's verdict and links there. -->
     <section class="br-section br-prose" id="briefing-read" aria-labelledby="briefing-read-title">
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-read-title">해설</h2></div>
+      <h2 class="br-section__title br-section__head" id="briefing-read-title">해설</h2>
       <div class="br-prose__ai" id="briefing-ai-analysis" data-market-analysis-sink="full" data-analysis-server-only data-analysis-lead="3" data-analysis-fold="AI 해설 이어서 — 시나리오, 다음 확인" hidden></div>
       <div class="br-prose__rule"><p class="br-prose__text" id="briefing-read-headline">종가 기록을 불러오는 중입니다.</p><p class="br-prose__reading" id="briefing-read-reading"></p></div>
       <p class="br-standing" id="briefing-standing" hidden></p>
+      <!-- v60.85: the AI market investigation's full paragraphs (market-investigation.js mode 'full'); 오늘 carries only its
+           confirmed verdict as "AI 읽기". -->
+      <section class="market-investigation br-investigation" id="briefing-investigation" aria-label="AI 읽기" hidden></section>
     </section>
-    <section class="br-section" id="briefing-sequence" aria-labelledby="briefing-sequence-title" hidden>
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-sequence-title">5거래일 흐름</h2><span class="br-section__note" id="briefing-sequence-note" hidden></span></div>
-      <figure class="br-seq" id="briefing-sequence-figure"></figure>
-    </section>
+    <!-- v60.85 (DESIGN 2026-12-02): the five-session figure and the week's rows are one section (이번 주). -->
     <section class="br-section" id="briefing-week-section" aria-labelledby="briefing-week-title">
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-week-title">이번 주</h2><span class="br-section__note" id="briefing-week-note"></span></div>
+      <h2 class="br-section__title br-section__head" id="briefing-week-title">이번 주</h2>
+      <div class="br-seq-wrap" id="briefing-sequence" hidden>
+        <p class="br-seq-wrap__note"><span id="briefing-sequence-title">5거래일 흐름</span> <span id="briefing-sequence-note"></span></p>
+        <figure class="br-seq" id="briefing-sequence-figure"></figure>
+      </div>
       <ol class="br-week" id="briefing-week-rows"></ol>
       <ul class="br-points" id="briefing-read-points"></ul>
     </section>
+    <!-- v60.85: the session's reports as one table (earnings-summary.js earningsSummary: result, guidance, reaction). -->
+    <section class="br-section" id="briefing-earnings" aria-labelledby="briefing-earnings-title" hidden>
+      <h2 class="br-section__title br-section__head" id="briefing-earnings-title">실적</h2>
+      <div class="br-earnings" id="briefing-earnings-table"></div>
+    </section>
     <section class="br-section" id="briefing-assets" aria-labelledby="briefing-assets-title">
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-assets-title">섹터와 자산</h2></div>
+      <h2 class="br-section__title br-section__head" id="briefing-assets-title">섹터와 자산</h2>
       <div class="br-rows sector-moves" id="briefing-sector-moves" hidden></div>
       <div class="br-rows" id="briefing-drivers">
         <div class="br-row" id="briefing-drivers-line" hidden></div>
+        <!-- v60.85: one raw-table fold — the asset rows, then the fine print (rates, credit, volatility). -->
         <details class="sx-disclosure briefing-drivers-fold" id="briefing-drivers-fold" data-fold-kind="raw-table">
-          <summary>지수, 금리, 원자재, 심리, 한국 — 수치</summary>
+          <summary>지수, 금리, 원자재, 심리, 신용, 변동성 — 수치</summary>
           <div class="briefing-driver-grid" id="briefing-driver-rows"></div>
+          <dl class="br-fine" id="briefing-fine-grid" aria-label="금리, 신용, 변동성 세부 수치"></dl>
         </details>
       </div>
     </section>
-    <section class="br-section" id="briefing-fine" aria-labelledby="briefing-fine-title">
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-fine-title">세부 수치</h2></div>
-      <dl class="br-fine" id="briefing-fine-grid"></dl>
-    </section>
     <section class="br-section" id="briefing-checks" aria-labelledby="briefing-checks-title">
-      <div class="br-section__head"><h2 class="br-section__title" id="briefing-checks-title">다음 확인 포인트</h2></div>
+      <h2 class="br-section__title br-section__head" id="briefing-checks-title">오늘 밤과 다음 확인</h2>
+      <p class="br-tonight" id="briefing-tonight" hidden></p>
       <ul class="br-checks briefing-check-list" id="briefing-check-list"></ul>
       <!-- The 7-day strip (briefing-read.js, after the list) carries the days after this week's rows; the rows by time and the
            week's earnings open in this one fold. -->
@@ -2988,65 +2985,37 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        summary left this shell; the shell stays empty for the route contracts. -->
   <div class="page" id="page-technical"></div>
 <div class="page" id="page-macro" data-view="summary">
-  <!-- P1425 (owner review 2026-10-03): 거시 경제 = 공식 발표 지표판(정책금리 · 물가 · 고용 · 소비·주택, 발표월·발표일·다음 발표·출처).
-       고정 임계값 서사(10년물 4.4% = 금리 부담 등)·레짐 배지·수기 경기 사이클 타임라인·체온계·인터커넥션 맵·시나리오 트리·
-       중복 금리/환율 카드는 퇴역했고, 금리·환율·신용은 금리 · 환율 탭이 맡는다. -->
-  <!-- P1426 (owner review 2026-10-03): 국면(성장×물가) → 증시 영향 6축(판정 기준 공개, 금리·유가달러·신용은 시장 상태와 같은 판정) →
-       유가→물가→연준→금리→밸류에이션 연결 지도 → 경제 지표(24개월 추이) → 유가·금 차트. 외부 매크로 글을 옮긴 전이 렌즈와
-       가격만 보이던 WTI/금 카드는 퇴역. -->
-  <!-- v57.76: 향후 시나리오(macro-crossroads.js가 만드는 구역)는 연결 지도 바로 뒤, 경제 지표 앞에 들어간다 — 지금 상태 다음에 시나리오. -->
+  <!-- 2026-12-02 (ux-audit DESIGN §4): 요약 = 국면 → 요인(실제 개수) → 금리 경로 → 다음 발표 → AI 읽기 → 이익 전망; 지표와 발표 = 최근 발표 → 24개월 지표 → 유가·금. -->
   <header class="page-head"><div><h1 class="page-title">매크로</h1>
-  <!-- v59.51 (area H, one next-release answer): the subtitle names the next release from crossroads.nextEvent; the separate
-       #macro-next-release line (its own calendar pick, 11/3 ISM beside 11/6 고용) left. -->
-  <div class="page-subtitle" id="macro-board-basis">공식 발표 자료를 불러오는 중입니다.</div></div></header>
+  <div class="page-subtitle" id="macro-board-basis" data-headline>공식 발표 자료를 불러오는 중입니다.</div></div></header>
   <div class="sx-seg page-views" role="tablist" aria-label="매크로 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="summary">요약</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="topics">주제별</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="releases">지표와 발표</button></div>
-  <!-- v59.55 (flow 6): the indicator board is the raw data behind 최근 공식 발표 (event-briefs.js puts that section after the
-       head), so it follows it as one closed line — the releases, the numbers behind them, then the reading below. -->
-  <!-- 안 A (2026-11-19): the always-open details shells of this page are plain sections; each group's cards are its raw-table
-       fold (macro-board.js groupSection), and the page folds only raw-table / method / sources (scripts/ci-fold-kind-check.mjs). -->
+  <section class="briefing-block macro-section macro-releases-block" id="macro-releases-block"><section class="event-briefs" id="macro-recent-releases" hidden></section></section>
   <section class="briefing-block macro-section macro-board-section" aria-labelledby="macro-board-title">
-    <div id="macro-board-fold">
     <h2 class="briefing-h2" id="macro-board-title">경제 지표 24개월 — 물가, 고용, 소비, 주택</h2>
     <div class="macro-board" id="macro-board" aria-label="미국 경제 지표"></div>
-    </div>
   </section>
-  <!-- v58.53 개편 v2 (3e): growth × inflation quadrant card beside the six factor rows (unfolded rows since 안 A; their
-       observations are the #macro-raw fold under them). v59.51: the rate strip moved to 금리와 환율 (#rates-strip). -->
   <div class="mk-macro-top">
   <section class="briefing-block macro-section sx-card sx-card--hero mk-quad-card" aria-labelledby="macro-regime-title">
     <h2 class="briefing-h2" id="macro-regime-title">성장 × 물가 사분면</h2>
     <div id="macro-regime"></div>
   </section>
   <section class="briefing-block macro-section sx-card sx-card--hero mk-factor-card" aria-labelledby="macro-axes-title">
-    <h2 class="briefing-h2" id="macro-axes-title" title="금리·유가와 달러·신용은 시장 상태 화면과 같은 판정입니다">증시에 주는 영향 — 매크로 6요인</h2>
+    <h2 class="briefing-h2" id="macro-axes-title" title="금리·유가와 달러·신용은 시장 상태 화면과 같은 판정입니다">증시에 주는 영향 — 매크로 요인</h2>
     <div class="regime-board" id="macro-axes"></div>
   </section>
   </div>
-  <section class="screen-reading" id="macro-screen-reading" aria-label="AI 읽기" hidden></section>
-  <!-- v59.69: each scheduled release on its bands, the latest value pinned (release-zones.js, release-zone-bar.js). -->
-  <section class="briefing-block macro-section sx-card release-guide" aria-labelledby="macro-release-guide-title" hidden>
-    <h2 class="briefing-h2" id="macro-release-guide-title">발표값의 위치 — 물가, 고용, 소비</h2>
-    <div id="macro-release-guide"></div>
-  </section>
-  <!-- The transmission chain (nodes and arrows; how to read them is in #macro-method; macro-crossroads.js still anchors
-       after this section). -->
   <section class="briefing-block macro-section macro-chain-section" aria-labelledby="macro-chain-title">
-    <h2 class="briefing-h2" id="macro-chain-title">어떻게 연결되나 — 유가에서 주가까지</h2>
+    <h2 class="briefing-h2" id="macro-chain-title">금리 경로 — 유가에서 주가까지</h2>
     <div id="macro-chain"></div>
   </section>
-  <!-- v59.51: S&P 500 이익 전망 (index-earnings.js, painted by renderMacroBoard) — from the economy to index earnings and the
-       equity risk premium against the real yield judged above. Moved from 테마. -->
+  <section class="briefing-block macro-section macro-next-section" id="macro-next-releases" aria-labelledby="macro-next-releases-title" hidden></section>
+  <section class="briefing-block macro-section ai-read-block" aria-label="AI 읽기"><section class="screen-reading" id="macro-screen-reading" aria-label="AI 읽기" hidden></section></section>
   <section class="briefing-block macro-section index-earnings" id="index-earnings" aria-label="S&P 500 이익 전망과 밸류에이션"></section>
   <section class="briefing-block macro-section macro-commodities-section" aria-labelledby="macro-commodities-title">
     <h2 class="briefing-h2" id="macro-commodities-title">유가, 금 — 최근 1년</h2>
     <div class="trend-grid" id="macro-commodities"></div>
   </section>
-
-  <!-- v59.70 (D5, owner decision): the folded 한국 매크로 section (#kr-integrated-macro) is retired — 기준금리·다음 금통위·물가·수출 moved to the 시장 상태 한국 board (src/domain/market/korea/korea-policy.js), 원/달러 1년 범위 is that board's won card. -->
-  <!-- 안 A: the page's one method fold (every view) — the quadrant's and each factor's principle, the chain's thresholds,
-       the earnings measures and every card's definition; macro-board.js fills it when it opens. -->
   <details class="ind-fold ind-fold--method" id="macro-method" data-fold-kind="method"><summary class="ind-fold__summary"><span class="ind-fold__kind">계산 방법</span><span class="ind-fold__what">사분면, 요인별 판정 기준, 지표 정의</span></summary></details>
-  <!-- v57.50 I04: 거시 경제 ends with where the same reading continues (macro-board.js renderMacroBoard). -->
   <nav class="flow-next" id="macro-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
 </div><!-- fix: page-macro outer close -->
   <!-- v59.64 (owner 2026-11-03): 기술적 분석 — index and core-stock chart readings (src/ui/pages/charts.js,
@@ -3064,8 +3033,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <section class="briefing-block charts-section" id="charts-indexes" aria-labelledby="charts-indexes-title">
     <h2 class="briefing-h2" id="charts-indexes-title">시장 지수</h2>
     <p class="charts-lead" id="charts-conclusion"></p>
+    <section class="charts-index-group" id="charts-index-cards"><h3 class="charts-group-title">지수별 차트와 확인</h3><div class="charts-index-grid" id="charts-index-grid"></div></section>
     <section class="screen-reading" id="charts-screen-reading" aria-label="AI 읽기" hidden></section>
-    <div class="charts-index-grid" id="charts-index-grid"></div>
   </section>
   <section class="briefing-block charts-section" id="charts-stocks" aria-labelledby="charts-stocks-title">
     <h2 class="briefing-h2" id="charts-stocks-title">대표 종목</h2>
@@ -3076,8 +3045,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   </section>
   <!-- 종목 분석 view, the analysis slot: a card, a row or the search above opens its symbol here (stock-chart.js showChartSubject); its heading names the symbol. -->
   <section class="briefing-block stock-chart" id="stock-chart-section" aria-labelledby="stock-chart-title">
+    <h2 class="briefing-h2 stock-chart-title" id="stock-chart-title">일봉</h2>
     <div class="stock-chart-head">
-      <h2 class="briefing-h2" id="stock-chart-title">일봉</h2>
       <span class="briefing-h2-note" id="stock-chart-status"></span>
       <span class="regime-state is-unknown" id="stock-chart-state">판정 대기</span>
     </div>
@@ -3112,45 +3081,29 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <!-- ═══════════════ PAGE: FX·BOND (환율 채권) ═══════════════ -->
 
   <div class="page" id="page-fxbond" data-view="rates">
-  <!-- P1425 (owner review 2026-10-03): 금리 · 환율 = 미 재무부 공식 수익률 곡선 · 실질금리/기대인플레/하이일드(FRED) ·
-       달러/원/엔/10년물 종가 추이(시장 상태와 같은 종가 기준). 고정 수준 판정 배지(DXY 107/10년물 5%), 4축 상승/하락 집계,
-       정적 브리핑 문장·자산군 영향 매트릭스·수기 금리 사이클 타임라인·미연결 글로벌 금리표는 퇴역. -->
+  <!-- 2026-12-02 (ux-audit DESIGN §4): each view opens with its own sentence. 금리: the day's move when unusual, then the 20-session read, the curve, AI 읽기, the conditions, the real-rate cards. 환율: the won split, then the dollar/won/yen. 자산군: returns, correlation, relations. -->
   <header class="page-head"><div><h1 class="page-title">금리와 환율</h1>
   <div class="page-subtitle" id="rates-basis">종가 기록을 불러오는 중입니다.</div></div></header>
   <div class="sx-seg page-views" role="tablist" aria-label="금리와 환율 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="rates">금리</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="fx">환율</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="assets">자산군</button></div>
-  <section class="screen-reading" id="fxbond-screen-reading" aria-label="AI 읽기" hidden></section>
-  <!-- v58.53 개편 v2 (5e) → v59.51 (content audit): the curve card leads alone. The 원/달러 · 엔/달러 · 2년물 − 기준금리 tiles
-       beside it repeated the FX cards below and the 거시 policy factor, and left; the eleven tenor values fold under the chart. -->
   <section class="briefing-block rates-block sx-card sx-card--hero mk-curve-card" aria-labelledby="rates-treasury-title">
     <h2 class="briefing-h2" id="rates-treasury-title">미 국채 수익률 곡선 <span class="briefing-h2-note" id="rates-curve-basis"></span></h2>
     <div class="rates-curve-row">
       <div class="rates-curve-wrap" id="rates-curve"></div>
-      <!-- 안 A (2026-11-19): the always-open tenor list is a plain block; the curve-shape guide that folded under the card
-           and the 해석 line beside the spreads moved to #rates-method (CURVE_METHOD in macro-board.js). -->
-      <div class="rates-guide rates-yields-box">
-        <h3 class="rates-guide__title sr-only">만기별 금리와 1일·1주 변화</h3>
-        <div class="rates-yields" id="rates-yields"></div>
-      </div>
-      <div class="rates-curve-side">
-        <div class="rates-spreads" id="rates-spreads"></div>
-        <p class="rates-curve-fact" id="rates-curve-fact"></p>
-        <p class="rates-curve-fact" id="rates-spread-3m"></p>
-      </div>
+      <div class="rates-curve-side"><p class="rates-curve-fact" id="rates-curve-fact"></p></div>
+      <details class="ind-fold ind-fold--raw-table" data-fold-kind="raw-table" id="rates-yields-fold"><summary class="ind-fold__summary"><span class="ind-fold__kind">원자료 표</span><span class="ind-fold__what">금리차, 만기별 금리와 1일·1주 변화, 곡선 20거래일 변화</span></summary>
+        <div class="rates-spreads" id="rates-spreads"></div><div class="rates-yields" id="rates-yields"></div><p class="rates-curve-fact" id="rates-spread-3m"></p></details>
     </div>
   </section>
+  <section class="briefing-block rates-block ai-read-block" aria-label="AI 읽기"><section class="screen-reading" id="fxbond-screen-reading" aria-label="AI 읽기" hidden></section></section>
   <section class="briefing-block rates-block rates-levels-section" aria-labelledby="rates-levels-title">
     <h2 class="briefing-h2" id="rates-levels-title">실질금리, 기대인플레이션, 기간 프리미엄, 채권 변동성</h2>
     <div class="macro-stat-grid" id="rates-levels"></div>
   </section>
-  <!-- v59.51 (content audit): the 10-year split (Fisher) and the Taylor-rule reference moved here from 거시 — computed values
-       behind the real-yield and breakeven cards, so a raw-table fold (macro-board.js renderRateStrip); the formula and its
-       limits are in #rates-method. -->
   <details class="ind-fold ind-fold--raw-table" id="rates-strip-fold" data-fold-kind="raw-table" hidden><summary class="ind-fold__summary"><span class="ind-fold__kind">원자료 표</span><span class="ind-fold__what">10년물 금리 분해와 테일러 준칙</span></summary>
     <div class="mk-rate-strip" id="rates-strip" aria-label="10년물 금리 분해와 테일러 준칙"></div>
   </details>
-  <!-- P1599 (A07/F103): the page opens with the yield curve it is named for. v59.51: the 원·엔 factor row (the one axis this
-       tab owns; P1505) heads the FX charts it reads instead of a section of its own. -->
   <section class="briefing-block rates-block rates-fx-section" aria-labelledby="rates-fx-title">
+    <p class="rates-headline" id="rates-fx-headline" data-headline hidden></p>
     <h2 class="briefing-h2" id="rates-fx-title">달러, 원화, 엔화 — 최근 6개월</h2>
     <div class="regime-board" id="rates-axes"></div>
     <div class="trend-grid" id="rates-fx-grid"></div>
@@ -3164,10 +3117,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <div class="rates-other-cell"><span class="rates-yield-label">AUD/USD</span><span class="rates-yield-value" data-live-price="AUDUSD=X">—</span><span class="rates-yield-change" data-live-chg="AUDUSD=X">—</span></div>
     </div>
   </div>
-  <!-- 안 A: the page's one method fold (every view) — curve shapes, the FX factor, the 10-year split, the Taylor rule, the
-       equity risk premium, every card's definition and the allocation principles; macro-board.js fills it when it opens. -->
   <details class="ind-fold ind-fold--method" id="rates-method" data-fold-kind="method"><summary class="ind-fold__summary"><span class="ind-fold__kind">계산 방법</span><span class="ind-fold__what">곡선, 환율 요인, 준칙, 지표 정의, 자산군 성과</span></summary></details>
-  <!-- v57.50 I04: 금리 · 환율 ends with where the same reading continues (macro-board.js renderRatesFxBoard). -->
   <nav class="flow-next" id="fxbond-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
 </div><!-- fix: page-fxbond outer close -->
 
@@ -3302,8 +3252,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        sub-theme ranking, the largest theme (the AI supply chain card), then the scenarios (theme-playbook-view.js
        inserts them after #themes-ai-chain) and 한국. The theme splits stay one fold under the map. -->
   <section class="aio-section sector-map" id="sector-map" aria-label="S&amp;P 500 지도"><div class="briefing-empty">스크리너 수익률 수신 대기</div></section>
-  <details class="sx-disclosure sh-fold-mt16" id="sector-map-fold" hidden>
-    <summary>지난 거래일 — 테마 안에서 갈린 곳</summary>
+  <details class="sx-disclosure sh-fold-mt16" id="sector-map-fold" data-fold-kind="raw-table" hidden>
+    <summary>원자료 표 — 지난 거래일 테마 안에서 갈린 곳</summary>
     <section class="aio-section" id="themes-day-splits" aria-label="테마 안에서 갈린 곳" hidden></section>
   </details>
   <section class="aio-section theme-strength" id="theme-strength-board" aria-label="세부 테마 상대강도 순위"><div class="briefing-empty">스크리너 수익률 수신 대기</div></section>
@@ -3314,27 +3264,33 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <div id="theme-detail-panel" style="display:none;background:var(--surface-1);border:0.5px solid var(--color-border);border-radius:var(--radius-inner);padding:16px;margin-top:12px;position:relative;">
         <button data-action="closeThemeDetail" class="btn-close" aria-label="테마 상세 닫기"></button>
         <div id="theme-detail-native-summary" class="theme-detail-native-section" data-aio-theme-detail-surface="native" aria-live="polite" hidden></div>
-        <div id="theme-detail-native-composition" class="theme-detail-native-section" data-aio-theme-detail-surface="native-composition" hidden></div>
         <div id="theme-detail-native-leaders" class="theme-detail-native-section" data-aio-theme-detail-surface="native-leaders" hidden></div>
-        <div id="theme-detail-native-temperature" class="theme-detail-native-section" data-aio-theme-detail-surface="native-temperature" hidden></div>
-        <div id="theme-detail-native-spread" class="theme-detail-native-section" data-aio-theme-detail-surface="native-spread" hidden></div>
-        <div id="theme-detail-native-breadth-health" class="theme-detail-native-section" data-aio-theme-detail-surface="native-breadth-health" hidden></div>
-        <div id="theme-detail-native-subtheme-gap" class="theme-detail-native-section" data-aio-theme-detail-surface="native-subtheme-gap" hidden></div>
-        <div id="theme-detail-native-benchmark" class="theme-detail-native-section" data-aio-theme-detail-surface="native-benchmark" hidden></div>
+        <div id="theme-detail-native-playbook" class="theme-detail-native-section tp-detail" data-aio-theme-detail-surface="native-playbook" hidden></div>
+        <div id="theme-detail-native-composition" class="theme-detail-native-section" data-aio-theme-detail-surface="native-composition" hidden></div>
         <div id="theme-detail-native-next" class="theme-detail-native-section" hidden></div>
         <div id="theme-detail-legacy-content"></div>
       </div>
 
   <!-- ═══ v53.7: 한국 시장 통합 섹션 (구 kr-themes) — 구 KR 전용 페이지를 접힌 섹션으로 이관, 요소 id 보존 ═══ -->
   <!-- v57.76: 교과서식 섹터 순환 지도(학습용)는 리서치 라이브러리 개념 사전(sector-rotation-cycle)으로 옮겼다. -->
-  <details class="aio-page-advanced-toggle sh-fold-mt16" id="kr-integrated-themes" data-user-fold data-view-open open>
-    <summary id="kr-themes-summary">한국 시장 — 국내 테마 (KRX 28개 테마)</summary>
+  <!-- v60.85: the 한국 view is a section, not one open fold; an opened Korean theme shows in its own place at its top. -->
+  <section class="sh-fold-mt16" id="kr-integrated-themes" data-user-fold data-view-open aria-labelledby="kr-themes-summary">
+    <h2 class="sr-only" id="kr-themes-summary">한국 테마</h2>
     <div class="aio-page-advanced-body">
+    <div id="kr-theme-detail-panel" style="display:none;background:var(--color-background-card);border:0.5px solid var(--color-accent);border-radius:var(--radius-inner);padding:18px;margin-bottom:14px;position:relative;">
+      <button data-action="_aioCloseThemeDetailPanel" aria-label="닫기" class="sh-themes-detail-btn">×</button>
+      <div id="kr-theme-close-detail" class="kr-theme-close-detail" hidden></div>
+      <details id="kr-theme-live-detail-fold" class="kr-theme-live-detail-fold" open>
+        <summary>장중 시세 기준 상세</summary>
+        <div id="kr-theme-detail-content"></div>
+      </details>
+    </div>
     <!-- P1444: 실시간 시세 커버리지와 무관하게 스크리너 확정 종가로 읽는 테마 흐름 (native) -->
     <section class="briefing-block" id="kr-themes-artifact-read" aria-label="국내 테마 흐름" hidden></section>
-    <section class="screen-reading" id="korea-screen-reading" aria-label="AI 읽기" hidden></section>
-    <!-- The Korean theme list, the picked theme's detail and the full stage table (theme-playbook-view.js). -->
+    <!-- The Korean theme list, the picked theme's detail and the full stage table (theme-playbook-view.js): the first
+         screen is the one sentence above and this picture; the US-Korea tie and the AI reading follow (round 14-4). -->
     <div id="kr-theme-stage-host"></div>
+    <section class="screen-reading" id="korea-screen-reading" aria-label="AI 읽기" hidden></section>
 
     <!-- Codex review 2026-10-05: the completed-close comparison above is the default read; the intraday block
          below (often "유효 0/28" outside Korean hours) is folded so it does not read as the whole view failing.
@@ -3397,20 +3353,10 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </div>
     </div><!-- /kr-themes-live-body -->
 
-    <!-- ═══ 테마 종목 상세 분석 패널 ═══ -->
-    <!-- v58.75 (persona review): the completed-close member table (themes.js) leads; the live-quote detail folds under it. -->
-    <div id="kr-theme-detail-panel" style="display:none;background:var(--color-background-card);border:0.5px solid var(--color-accent);border-radius:var(--radius-inner);padding:18px;margin-bottom:14px;position:relative;">
-      <button data-action="_aioCloseThemeDetailPanel" aria-label="닫기" class="sh-themes-detail-btn">×</button>
-      <div id="kr-theme-close-detail" class="kr-theme-close-detail" hidden></div>
-      <details id="kr-theme-live-detail-fold" class="kr-theme-live-detail-fold" open>
-        <summary>장중 시세 기준 상세</summary>
-        <div id="kr-theme-detail-content"></div>
-      </details>
-    </div>
     </details>
 
     </div>
-  </details>
+  </section>
   <!-- v57.50 I27: "이어서 볼 곳" closes the screen, after the folded Korea section (was between the ranking and the folds). -->
   <nav class="flow-next" id="themes-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
 
@@ -3439,13 +3385,13 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
            set while `input.click()` still works from the button's handler. -->
       <input id="pf-import-file" type="file" accept=".json" aria-hidden="true" tabindex="-1" class="sh-portfolio-import-file-field" data-on-change="_aioImportPortfolio">
     </div>
-    <div id="pf-backup-reminder" class="sh-muted-note" role="status" hidden></div>
   </div>
 
   <!-- 총 자산 가치 히어로 — v52.71 아이보리 4a: 시안 구조(serif44 + 3열 통계), 기존 pf-* id 재사용 -->
   <!-- 개편 v2 (3g): the hero is a row of KPI tiles (styles: v2-screener.css §9); 실질 종목 수·시장 민감도 β join it. -->
   <div id="pf-hero" class="pf-hero"><!-- v57.79: 보유 종목·현금이 없으면 '—' 8개 대신 한 줄 빈 상태 (portfolio.js가 is-empty 토글) -->
     <p id="pf-hero-empty" class="pf-hero-empty" hidden>보유 종목이나 현금을 넣으면 계산합니다.</p>
+    <h2 class="briefing-h2 pf-hero-title" id="pf-hero-title">합계</h2><!-- 2026-12-03: DESIGN §4 포트폴리오 1 — 합계 · 오늘 한 문장 · 종목별 기여 막대 (portfolio.js renderPortfolioDay) -->
     <div class="sh-portfolio-hero-noshrink">
       <div class="sh-portfolio-hero-text">총 자산 가치</div>
       <div id="pf-total-value" class="sh-portfolio-total-value-stat">—</div>
@@ -3458,6 +3404,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <div><div class="sh-dim-text-mb8">총 손익</div><div id="pf-total-pnl" class="sh-portfolio-total-pnl-stat">—</div><div id="pf-total-pnl-pct" class="sh-figure">—</div></div>
       <div><div class="sh-dim-text-mb8">현금</div><div id="pf-cash-hero" class="sh-portfolio-total-pnl-stat">—</div><div id="pf-cash-pct-hero" class="sh-portfolio-cash-pct-figure">—</div><div id="pf-currency-note" class="sh-portfolio-currency-note-text">—</div></div>
     </div>
+    <div id="pf-day" class="pf-day" hidden></div>
   </div>
 
     <!-- 포트폴리오 PIN 잠금 -->
@@ -3525,17 +3472,11 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </div>
     </div><!-- /aio-section 종목추가 -->
 
-    <!-- v59.70 (S16): ① 지금 구성과 S&P 500 — native trend chart from the published closes (portfolio-value-trend.js). -->
-    <section class="aio-section pf-first" id="pf-value-trend" aria-labelledby="pf-value-trend-title" hidden>
-      <div class="pf-first-head"><h2 class="briefing-h2" id="pf-value-trend-title">지금 구성과 S&amp;P 500</h2><span class="pf-first-badge" data-pf-trend-badge></span></div>
-      <div class="pf-trend-body" data-pf-trend-body></div>
-      <div class="pf-value-legend"><span><svg width="18" height="6" aria-hidden="true" class="sh-portfolio-benchmark-part-valign"><line x1="0" x2="18" y1="3" y2="3" stroke="var(--color-text-primary)" stroke-width="2"/></svg>지금 구성</span><span><svg width="18" height="6" aria-hidden="true" class="sh-portfolio-benchmark-part-valign"><line x1="0" x2="18" y1="3" y2="3" stroke="var(--color-text-secondary)" stroke-width="1.2" stroke-dasharray="4 3"/></svg>S&amp;P 500 (SPY)</span></div>
-    </section>
 
     <!-- 보유 종목 테이블 + 이 포트폴리오를 읽는 법 (개편 v2 3g; 읽는 법은 portfolio-read.js가 보유 종목이 있을 때만 채움) -->
     <div class="aio-widget sh-mb14" id="pf-holdings-table-section">
-      <div class="sh-portfolio-holdings-table-row">
-        <div class="widget-title sh-flush">보유 종목</div>
+      <div class="sh-portfolio-holdings-table-row pf-table-head">
+        <h2 class="widget-title sh-flush">보유 종목</h2>
         <div class="sh-row">
           <button class="aio-btn-table sh-btn-fs11" data-action="refreshPortfolioPrices">⟳ 시세 갱신</button>
           <button class="aio-btn-table sh-red-note" data-action="clearAllPositions" disabled>전체 삭제</button>
@@ -3578,13 +3519,14 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <!-- P1438 → v59.51: the one reading under the holdings — one visual (value share by trend state) and a short lead; the
          3-month gap to the index folds. The four prose points and the 읽는 법 cards (sector/index/single/bond) were the same
          facts as the hero, the table and 점검; their unique parts (index overlap, bond cushion) fold inside 점검. -->
+    <!-- v59.70 (S16): 시장 대비 — 지금 구성과 S&P 500 (2026-12-03: 보유 종목 표 다음, DESIGN §4 포트폴리오 3) — native trend chart from the published closes (portfolio-value-trend.js). -->
+    <section class="aio-section pf-first" id="pf-value-trend" aria-labelledby="pf-value-trend-title" hidden>
+      <div class="pf-first-head"><h2 class="briefing-h2" id="pf-value-trend-title">지금 구성과 S&amp;P 500</h2><span class="pf-first-badge" data-pf-trend-badge></span></div>
+      <div class="pf-trend-body" data-pf-trend-body></div>
+      <div class="pf-value-legend"><span><svg width="18" height="6" aria-hidden="true" class="sh-portfolio-benchmark-part-valign"><line x1="0" x2="18" y1="3" y2="3" stroke="var(--color-text-primary)" stroke-width="2"/></svg>지금 구성</span><span><svg width="18" height="6" aria-hidden="true" class="sh-portfolio-benchmark-part-valign"><line x1="0" x2="18" y1="3" y2="3" stroke="var(--color-text-secondary)" stroke-width="1.2" stroke-dasharray="4 3"/></svg>S&amp;P 500 (SPY)</span></div>
+    </section>
     <section class="briefing-block pf-read" id="pf-read" aria-label="내 포트폴리오와 시장" hidden></section>
     <section class="screen-reading" id="pf-ai-reading" aria-label="AI 분석" hidden></section>
-    <!-- v59.70 (S16): ③ 노출 — one stacked bar by sector and the largest holding (portfolio-exposure-bar.js). -->
-    <section class="aio-section pf-first" id="pf-exposure-bar" aria-labelledby="pf-exposure-bar-title" hidden>
-      <div class="pf-first-head"><h2 class="briefing-h2" id="pf-exposure-bar-title">노출</h2></div>
-      <div data-pf-exposure-body></div>
-    </section>
 
     <!-- v59.70 (S16): three folds — 기록 (what the reader wrote), 점검 (checks and calculators), 설정 (security and the
          calculation settings). The 도구 fold, its five nested folds and the header's 보안 fold were merged into these. -->
@@ -3815,6 +3757,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </section>
       </div>
     </details>
+    <div id="pf-backup-reminder" class="sh-muted-note" role="status" hidden></div>
     <details id="pf-settings-fold" class="aio-page-advanced-toggle sh-mb14" data-user-fold data-pf-fold="settings">
       <summary>설정 — 보안, 기준 통화, 현금 이자</summary>
       <div class="aio-page-advanced-body">
@@ -3893,7 +3836,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   </div>
     <!-- ═══════════════ PAGE: TICKER (종목 상세) ═══════════════ -->
   <div class="page" id="page-ticker" data-view="overview"><h1 class="sr-only" id="ticker-page-title">종목</h1><!-- v57.54: 화면 제목(보조기술용) — 보이는 종목 이름은 위 허브 줄이 맡는다 -->
-  <div class="sx-seg page-views" role="tablist" aria-label="종목 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="overview">개요</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="outlook">쟁점과 전망</button></div><!-- 2026-11-21: 허브 줄이 이 보기들을 탭으로 보인다(route-hubs.js viewTabs) -->
+  <div class="sx-seg page-views" role="tablist" aria-label="종목 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="overview">개요</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="outlook">쟁점과 전망</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="business">사업</button></div><!-- 2026-11-21: 허브 줄이 이 보기들을 탭으로 보인다(route-hubs.js viewTabs) -->
     <!-- v57.76: 검색이 먼저 — 종목을 고른 뒤 그 종목의 지금을 읽는다. v50.96: 직접 검색창 (page 진입 시에도 검색 가능) -->
     <div class="aio-section">
     <div class="aio-section-hd"><h2 class="aio-section-label sh-flush">종목 검색</h2></div>
@@ -3940,6 +3883,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <section class="screen-reading" id="ticker-ai-reading" aria-label="AI 분석" hidden></section>
     <section id="ticker-company" class="company-overview" aria-label="회사 개요" hidden></section><!-- 2026-11-19: 개요 — 사업 · 밸류체인 안의 자리 · 재무 한눈에 (company-overview.js); the price chart is 기술적 분석's -->
     <section id="ticker-outlook" class="company-overview" aria-label="쟁점과 전망" hidden></section><!-- 2026-11-21: 쟁점과 전망 보기 (page-views.css) -->
+    <section id="ticker-business" class="company-overview" aria-label="사업" hidden></section><!-- 2026-12-03: 사업 보기 — 사업 자세히 · 밸류체인 안의 자리 (company-overview.js) -->
   </div><!-- fix: page-ticker outer close -->
     <!-- ═══════════════ PAGE: MARKET-NEWS (시장 소식) ═══════════════ -->
   <div class="page" id="page-market-news" data-view="main">
@@ -3982,6 +3926,13 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </div>
 
     <!-- P1391 (owner review 2026-10-02): 중요 뉴스(주제별 최상위)와 전체 뉴스를 분리. 브리핑의 주요 뉴스가 여기로 통합됨. -->
+    <!-- v60.85 (DESIGN 2026-12-02 §4 뉴스): the session's five events first — the event (its report's title, or the ledger's
+         event words when the title has no Korean), the price's answer and the company's screen (src/ui/pages/news.js
+         renderNewsEvents over why-rows.js). -->
+    <section class="aio-section briefing-block sx-card news-card news-events" id="news-events" aria-labelledby="news-events-title" hidden>
+      <h2 class="briefing-h2" id="news-events-title">사건</h2>
+      <ol class="news-events__list" id="news-events-list"></ol>
+    </section>
     <section class="screen-reading" id="news-screen-reading" aria-label="AI 읽기" hidden></section>
     <section class="aio-section briefing-block sx-card news-card" id="news-important" aria-labelledby="news-important-title">
       <h2 class="briefing-h2" id="news-important-title">중요 뉴스</h2>
@@ -4295,10 +4246,11 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
          </div>
       </div>
       <!-- Info boxes (compact) -->
-      <div class="aio-info-box is-warn">
+      <details class="aio-info-box" data-fold-kind="method">
+        <summary>계산 방법 · 팩터 점수</summary>
         <span class="sh-screener-tab-factors-tone"><b>저변동은 거꾸로 읽습니다</b>: 가격 흔들림이 작을수록 점수가 높습니다.</span>
         <span class="sh-screener-tab-factors-tone-muted"><b>추세 속도</b>: 최근 90일 가격이 오르는 쪽(+)인지 내리는 쪽(−)인지, 얼마나 빠른지를 하루하루의 잡음을 걸러 내고 잰 값입니다. 추정이 불안정한 만큼 할인하지만 할인 폭은 1~9% 정도라 사실상 속도 그대로입니다.</span>
-      </div>
+      </details>
     </div>
 
     <!-- 탭: 과거 검증 — v57.77: one view; renderBacktest owns the verdict, #screener-validation adds the history curve only. -->
@@ -4319,7 +4271,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </div>
 
     <!-- P1431: 데이터 기준·식별·검증 상태 원문은 접어 둔다(값은 그대로, 사용자 기본 동선에서는 한 줄 요약만). -->
-    <details class="scr-data-status" id="scr-data-status">
+    <details class="scr-data-status" id="scr-data-status" data-fold-kind="sources">
       <summary>데이터 기준, 검증 상태</summary>
     <!-- v51.65: FMP 상태 노트 — js/aio-data.js가 fmpOk=false일 때 display:inline-flex로 전환 (개편 v2: 머리글에서 이 접힘으로) -->
     <span id="screener-fmp-status" class="scr-fmp-status" title="재무 팩터는 SEC 등 연결 원천의 필드 준비도에 따라 활성화됩니다">

@@ -68,33 +68,57 @@ const candidates = only ? only.map((script) => ({ id: script, script, args: [] }
     .filter((gate) => reachesClock(join(root, gate.script)));
 
 // Targets: the next Sunday at 01:00Z — Saturday evening in New York, Sunday in UTC and Seoul, so "now" is no
-// session anywhere and a lookback of one or two calendar days lands on the weekend (the v60.49 VIX fixture class) — and
-// 30 days ahead: a fixture with a fixed date turns stale once and stays stale, so the far day catches every such flip
-// within the next 30 days (the 11/16 close went "over a week old" eight days later). v60.49–v60.50 ran every day of the
-// next week and the nearest NYSE/KRX holidays; with every clock reader swept that cost ~10 minutes of parallel work and
-// starved the runner, so the sweep keeps the Sunday, one mid-week 01:00Z day, the next NYSE holiday and the far day;
-// Monday-only and KRX-holiday-only flips are no longer probed. A check whose today run took HEAVY_MS or longer (tooling
-// suites that read the clock for timings) runs on the far day only. JOBS: the gate is `exclusive` in qa-pipeline.json, so qa-runner runs nothing beside it, and
+// session anywhere and a lookback of one or two calendar days lands on the weekend (the v60.49 VIX fixture class) — then
+// the ladder below up to the far day: a fixture with a fixed date turns stale once and stays stale, so the far day catches
+// every such flip within the horizon (the 11/16 close went "over a week old" eight days later), and the rungs catch a
+// window that opens and closes again (an expiry week). v60.49–v60.50 ran every day of the next week and the nearest
+// NYSE/KRX holidays (~10 minutes of parallel work that starved the runner). A check whose today run took HEAVY_MS or longer
+// (tooling suites that read the clock for timings) runs on the far day only. JOBS: the gate is `exclusive` in qa-pipeline.json, so qa-runner runs nothing beside it, and
 // its own pool takes the runner's static budget (AIO_QA_JOBS, default 4) — never more, so it cannot starve the machine
 // (v60.51 first ran availableParallelism()-1 = 11 processes beside the runner's 4 and two model checks timed out).
-const HORIZON_DAYS = 30;
+//
+// 2026-12-03 (spread to +35 days, push CI too): the v60.79 chat case "today + 400 days" fell inside a KRX expiry week one
+// week in five. This sweep caught it on 12/01 11:17Z (Sun 12/06 and +30d red, two days ahead), but only in the daily
+// watchdog, where its red sat beside an unrelated browser failure; from 12/03 every code revision's push CI was red and
+// deploy refused the data commits. Two changes: (1) the far targets are a ladder every SPACING_DAYS from +SPACING_DAYS to
+// +HORIZON_DAYS at 01:00Z, so any flip window of SPACING_DAYS days or more that opens within HORIZON_DAYS is hit, and the
+// rungs fall on different weekdays (6 is one less than a week); (2) ci.yml runs this group on every source push (its own
+// contract shard), so a fixture that will flip within five weeks blocks the code push that ships it, not a later one.
+const HORIZON_DAYS = 35;
+const SPACING_DAYS = 6;
 const HEAVY_MS = 15000;
 const JOBS = Math.max(1, Number(process.env.AIO_CLOCK_SHIFT_JOBS) || Number(process.env.AIO_QA_JOBS) || 4);
 const addDays = (date, n) => new Date(Date.parse(`${date}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 const today = new Date(started).toISOString().slice(0, 10);
 const weekday = (date) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${date}T12:00:00Z`).getUTCDay()];
-const horizon = addDays(today, HORIZON_DAYS);
-const sunday = Array.from({ length: 7 }, (_, i) => addDays(today, i + 1)).find((date) => weekday(date) === 'Sun');
-// The next mid-week day at 01:00Z (Seoul's morning, New York's previous evening: the KST date is not the UTC or New York
-// date) and the next NYSE holiday at 15:00Z, both for the checks under HEAVY_MS (put back after the cut to two).
-const midweek = Array.from({ length: 7 }, (_, i) => addDays(today, i + 1)).find((date) => ['Tue', 'Wed', 'Thu'].includes(weekday(date)));
+// The next NYSE holiday at 15:00Z, for the checks under HEAVY_MS. 01:00Z is Seoul's morning and New York's previous
+// evening, so the KST date is not the UTC or New York date on every rung.
 const nyseHoliday = Object.values(MARKET_CALENDAR_REGISTRY.NYSE).flatMap((year) => year.holidays).filter((date) => date > today).sort()[0];
-const targets = [
-  { label: `Sun ${sunday} 01:00Z`, at: Date.parse(`${sunday}T01:00:00Z`), daily: true },
-  { label: `${weekday(midweek)} ${midweek} 01:00Z`, at: Date.parse(`${midweek}T01:00:00Z`), daily: true },
-  ...(nyseHoliday ? [{ label: `NYSE holiday ${nyseHoliday} 15:00Z`, at: Date.parse(`${nyseHoliday}T15:00:00Z`) }] : []),
-  { label: `+${HORIZON_DAYS}d ${weekday(horizon)} ${horizon} 01:00Z`, at: Date.parse(`${horizon}T01:00:00Z`), heavy: true, horizon: true }
-];
+/** The shifted days: the next Sunday, a rung every `spacing` days up to `horizon` (the last one is the far day), a holiday. */
+function clockShiftTargets(todayDate, { horizonDays = HORIZON_DAYS, spacingDays = SPACING_DAYS, holiday = null } = {}) {
+  const next = Array.from({ length: 7 }, (_, i) => addDays(todayDate, i + 1)).find((date) => weekday(date) === 'Sun');
+  const rungs = [];
+  for (let days = spacingDays; days < horizonDays; days += spacingDays) rungs.push(days);
+  rungs.push(horizonDays);
+  const at = (date, time = '01:00:00Z') => Date.parse(`${date}T${time}`);
+  return [
+    { label: `Sun ${next} 01:00Z`, at: at(next) },
+    ...rungs.map((days) => {
+      const date = addDays(todayDate, days);
+      return { label: `+${days}d ${weekday(date)} ${date} 01:00Z`, at: at(date), ...(days === horizonDays ? { heavy: true, horizon: true } : {}) };
+    }),
+    ...(holiday ? [{ label: `NYSE holiday ${holiday} 15:00Z`, at: at(holiday, '15:00:00Z') }] : [])
+  ];
+}
+const targets = clockShiftTargets(today, { holiday: nyseHoliday });
+{
+  // The ladder's own contract: at least five rungs inside +1..+HORIZON_DAYS, no gap wider than SPACING_DAYS, several weekdays.
+  const offsets = targets.filter((target) => !/holiday/.test(target.label)).map((target) => Math.round((target.at - Date.parse(`${today}T01:00:00Z`)) / DAY)).sort((a, b) => a - b);
+  const gaps = offsets.slice(1).map((value, i) => value - offsets[i]);
+  check('2026-12-03 the sweep shifts to at least five days inside +1..+35, no two rungs more than six days apart, on four or more weekdays',
+    offsets.length >= 5 && offsets[0] >= 1 && offsets.at(-1) === HORIZON_DAYS && gaps.every((gap) => gap <= SPACING_DAYS)
+      && new Set(targets.map((target) => new Date(target.at).getUTCDay())).size >= 4, `offsets ${offsets.join(',')}`);
+}
 
 const tmp = mkdtempSync(join(tmpdir(), 'aio-clock-shift-'));
 // Discovery control: a check whose own text never names the clock, loading (by a computed path, as the
@@ -109,6 +133,12 @@ const [{ CLOSE }, { ageDays }] = await Promise.all([load('fixture'), load('age')
 process.exit(ageDays(CLOSE) > 20 ? 1 : 0);\n`);
 const control = { id: 'v60.51-discovery-control', script: CONTROL, args: [], control: true };
 candidates.push(control);
+// Window control (the 2026-12-03 "today + 400 days" expiry-week shape): fails only while the clock is 19 to 24 days on, a
+// window that opens and closes again. Today and the far day pass it, so only a rung inside the window can catch it.
+const WINDOW_CONTROL = join(tmp, 'window-check.mjs');
+writeFileSync(WINDOW_CONTROL, `const days = (Date.now() - Date.parse(${JSON.stringify(`${today}T01:00:00Z`)})) / 864e5;
+process.exit(days >= 19 && days < 19 + ${SPACING_DAYS} ? 1 : 0);\n`);
+candidates.push({ id: '2026-12-03-window-control', script: WINDOW_CONTROL, args: [], control: true, window: true });
 const run = (argv, offset, readsFile = '') => new Promise((done) => {
   const env = { ...process.env, AIO_CLOCK_OFFSET_MS: String(offset), AIO_CLOCK_READS_FILE: readsFile, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${PRELOAD}`.trim() };
   const begun = Date.now();
@@ -144,8 +174,9 @@ process.exit(buildCloseSeries([{ date: iso(2), vix: 17 }, { date: iso(1), vix: 1
     canaryRuns[0] !== 0 && canaryRuns.at(-1) === 0, canaryTargets.map((target, i) => `${target.label}=${canaryRuns[i]}`).join(', '));
   const swept = candidates.map((gate, i) => ({ gate, today: baseline[i], heavy: baseline[i].ms >= HEAVY_MS })).filter((_, i) => existsSync(join(tmp, `reads-${i}.txt`)));
   const jobs = targets.flatMap((target) => swept.filter((entry) => !entry.heavy || target.heavy).map((entry) => ({ target, entry })));
-  const controlEntry = swept.find((entry) => entry.gate.control);
-  const controlJobs = jobs.filter(({ entry }) => entry.gate.control);
+  const controlEntry = swept.find((entry) => entry.gate.control && !entry.gate.window);
+  const controlJobs = jobs.filter(({ entry }) => entry.gate.control && !entry.gate.window);
+  const windowEntry = swept.find((entry) => entry.gate.window);
   const shifted = await pool(jobs.map(({ target, entry }) => () => run([entry.gate.script, ...(entry.gate.args || [])], target.at - started)));
   // A clock defect repeats; a check whose timer lost a race under this sweep's load does not. A differing verdict is run
   // again on its own before it counts (ci-esm-core's 30 ms lazy-router wait failed once that way, on no particular day).
@@ -154,10 +185,15 @@ process.exit(buildCloseSeries([{ date: iso(2), vix: 17 }, { date: iso(1), vix: 1
     shifted[i] = await run([entry.gate.script, ...(entry.gate.args || [])], target.at - started);
     if (shifted[i].status !== entry.today.status && !entry.rerun) { entry.rerun = true; entry.today = await run([entry.gate.script, ...(entry.gate.args || [])], 0); }
   }
-  const statusOn = (label) => shifted[jobs.findIndex(({ target, entry }) => entry.gate.control && target.label === label)]?.status;
-  check('v60.51 the discovery control (clock read only in a module it loads; a close fixed at today) is swept, passes today and fails 30 days on',
+  const statusOn = (label, gate = controlEntry?.gate) => shifted[jobs.findIndex(({ target, entry }) => entry.gate === gate && target.label === label)]?.status;
+  check('2026-12-03 the window control (red only 19 to 24 days on, the "today + 400 days" expiry-week shape) passes today and is caught by a rung',
+    windowEntry && windowEntry.today.status === 0 && targets.some((target) => statusOn(target.label, windowEntry.gate) === 1),
+    windowEntry ? targets.map((target) => `${target.label}=${statusOn(target.label, windowEntry.gate)}`).join(', ') : 'not swept');
+  // It fails exactly on the shifted days more than 20 days on (the far day among them) and passes on the others.
+  const controlExpected = (target) => ((target.at - started) / DAY > 20 ? 1 : 0);
+  check(`v60.51 the discovery control (clock read only in a module it loads; a close fixed at today) is swept, passes today and fails ${HORIZON_DAYS} days on`,
     controlEntry && controlEntry.today.status === 0 && statusOn(targets.find((target) => target.horizon).label) === 1
-      && controlJobs.filter(({ target }) => target.daily).every(({ target }) => statusOn(target.label) === 0),
+      && controlJobs.every(({ target }) => statusOn(target.label) === controlExpected(target)),
     controlEntry ? `today=${controlEntry.today.status} ${controlJobs.map(({ target }) => `${target.label}=${statusOn(target.label)}`).join(', ')}` : 'not swept: its clock read was not seen');
   jobs.forEach(({ target, entry }, i) => {
     if (entry.gate.control) return;
@@ -172,6 +208,6 @@ process.exit(buildCloseSeries([{ date: iso(2), vix: 17 }, { date: iso(1), vix: 1
     process.exitCode = 1;
   } else {
     const heavy = gates.filter((entry) => entry.heavy).map((entry) => entry.gate.id);
-    console.log(`Clock-shift check OK: ${gates.length} of ${candidates.length - 1} candidate checks (import graph reaches the clock) read it and keep their verdict on ${targets.map((target) => target.label).join(', ')}${heavy.length ? ` (${heavy.length} taking ${HEAVY_MS / 1000}s+ on +${HORIZON_DAYS}d only: ${heavy.join(', ')})` : ''}; the discovery control flipped on +${HORIZON_DAYS}d; ${JOBS} jobs (${seconds}s).`);
+    console.log(`Clock-shift check OK: ${gates.length} of ${candidates.filter((gate) => !gate.control).length} candidate checks (import graph reaches the clock) read it and keep their verdict on ${targets.map((target) => target.label).join(', ')}${heavy.length ? ` (${heavy.length} taking ${HEAVY_MS / 1000}s+ on +${HORIZON_DAYS}d only: ${heavy.join(', ')})` : ''}; the discovery control flipped on +${HORIZON_DAYS}d; ${JOBS} jobs (${seconds}s).`);
   }
 } finally { rmSync(tmp, { recursive: true, force: true }); }

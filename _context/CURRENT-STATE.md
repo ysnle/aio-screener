@@ -30,7 +30,7 @@ last_verified: 2026-12-01
 
 - Context documents: 31; preflight reads current state once; the AGENTS.md routing table names the rest.
 - Skills: 8; command wrappers: 8; agent profiles: 4.
-- Workflows: 20; CI scripts: 221.
+- Workflows: 20; CI scripts: 219.
 - Ledgers: latest rule R754; latest postmortem P2813; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 

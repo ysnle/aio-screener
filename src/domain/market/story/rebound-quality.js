@@ -9,6 +9,7 @@
 import { RULES } from '../../rules/thresholds.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
+import { kstMinute } from '../../content/kst-stamp.js';
 import { buildCloseSeries } from '../session/close-series.js';
 import { hyObservation } from '../credit/credit-read.js';
 import { REBOUND_QUALITY_WORDS as W } from '../../content/rebound-words.js';
@@ -34,6 +35,22 @@ const levelSaid = (id, label, unit, digits, point) => (point.value == null ? say
   : say('{lab} {c}', { lab: label, c: claim({ subject: `rebound-quality:${id}`, measure: 'atLatest', asOf: point.date, figures: [{ value: point.value, unit, digits, basis: 'atLatest', label }] }) }));
 const lower = (low, now) => (low.value == null || now.value == null ? null : now.value < low.value);
 
+/** The ledger's live price fact of a 24-hour asset measured from the `through` close (basis 'live'), else null. */
+export function liveFactOf(day, asset, through) {
+  const fact = (Array.isArray(day?.facts) ? day.facts : []).find((row) => row?.kind === 'price' && row.asset === asset && row.basis === 'live' && row.closeDate === through);
+  return fact && Number.isFinite(fact.value) && Number.isFinite(fact.change) && fact.observedAt ? fact : null;
+}
+// "비트코인 {low}({date}) → 지금 {value}({KST time}), {close date} 종가 대비 {change}".
+function liveSaid(low, fact) {
+  const c = claim({ subject: 'rebound-quality:btc', measure: 'live', asOf: fact.date, figures: [
+    ...(low.value == null ? [] : [{ value: low.value, unit: 'level', digits: 0, basis: 'atLow', label: '비트코인' }]),
+    { value: fact.value, unit: 'level', digits: 0, basis: 'live', label: '비트코인' },
+    { value: fact.change, unit: 'pct', basis: 'sinceClose', label: '비트코인' }] });
+  const i = low.value == null ? 0 : 1;
+  return say(`비트코인 {a} → 지금 {c.${i}}({t}), {cd} 종가 대비 {c.${i + 1}}`, { a: low.value == null ? say('{d} 값 없음', { d: shortDate(low.date) }) : say('{c.0}({d})', { c, d: shortDate(low.date) }),
+    c, t: kstMinute(fact.observedAt), cd: shortDate(fact.closeDate) });
+}
+
 // The two checks added to content/rebound-words.js's four keep their names here until that word table carries them.
 const CHECK_LABELS = W.checks;
 function checkOf(id, met, value) {
@@ -47,7 +64,7 @@ function checkOf(id, met, value) {
  * @param {{state:string, low:{date:string}}|null} rebound
  * @param {{history?: object[], macroHistory?: object|null, through: string}} input
  */
-export function reboundQualityOf(rebound, { history = [], macroHistory = null, through } = {}) {
+export function reboundQualityOf(rebound, { history = [], macroHistory = null, through, day = null } = {}) {
   if (!rebound || (rebound.state !== 'attempt' && rebound.state !== 'recovered') || !rebound.low?.date || !through || through <= rebound.low.date) return null;
   const from = rebound.low.date;
   const at = (field) => [{ date: from, value: closeOn(history, field, from, through) }, { date: through, value: closeOn(history, field, through, through) }];
@@ -60,6 +77,13 @@ export function reboundQualityOf(rebound, { history = [], macroHistory = null, t
 
   // Bitcoin trades every day: its close of each end session (close-series aligns it), never a neighbouring day's.
   const [btcLow, btcNow] = at('btc');
+  // A 24-hour market keeps trading after `through`. When a later row only carries its value forward (the producer had no
+  // newer print), the check is not marked from the older close: 12/3 bitcoin fell 11–15% intraday while the 12/2 close
+  // still read 확인 on the rebound's row. The row says which day has no value; the mark is 자료 없음.
+  // The market-day ledger's live observation (facts.js liveObservations, measured from this `through` close) is the
+  // check's latest end when it exists: the row says the move since the close and its Korean-time stamp.
+  const btcLive = liveFactOf(day, 'btc', through);
+  const btcGap = btcLive ? null : history.find((row) => row?.date > through && row.fieldMeta?.btc?.observationRelation === 'carried-forward')?.date || null;
   const [wtiLow, wtiNow] = at('wti');
   const [tnxLow, tnxNow] = at('tnx');
   const higher = (low, now) => (low.value == null || now.value == null ? null : now.value > low.value);
@@ -69,7 +93,8 @@ export function reboundQualityOf(rebound, { history = [], macroHistory = null, t
   const b50Up = b50Low.value == null || b50Now.value == null ? null : b50Now.value > b50Low.value;
   const rspUp = rspLow.value == null || rspNow.value == null ? null : rspNow.value > rspLow.value;
   const rspSaid = rspUp == null ? say('동일가중 {d} 값 없음', { d: shortDate((rspLow.value == null ? rspLow : rspNow).date) })
-    : say('동일가중 {c}', { c: claim({ subject: 'rebound-quality:rsp', measure: 'fromLow', asOf: through, figures: [{ value: (rspNow.value / rspLow.value - 1) * 100, unit: 'pct', basis: 'fromLow', label: '동일가중' }] }) });
+    // The move is measured from the low's close: the window is on the face ("동일가중 11/20 저점 뒤 +4.9%"), like 50일선 위 종목's two dated ends.
+    : say('동일가중 {d} 저점 뒤 {c}', { d: shortDate(from), c: claim({ subject: 'rebound-quality:rsp', measure: 'fromLow', asOf: through, figures: [{ value: (rspNow.value / rspLow.value - 1) * 100, unit: 'pct', basis: 'fromLow', label: '동일가중' }] }) });
   const both = (a, b) => (a == null || b == null ? null : a && b);
   const checks = [
     checkOf('credit', lower(hyLow, hyNow), pairSaid('hy', '하이일드 스프레드', 'spread', 0, hyLow, hyNow)),
@@ -77,7 +102,9 @@ export function reboundQualityOf(rebound, { history = [], macroHistory = null, t
     checkOf('volatility', both(vixDown, underTerm), sayJoin([pairSaid('vix', 'VIX', 'level', 2, vixLow, vixNow), levelSaid('vix3m', '3개월 VIX', 'level', 2, vix3m)], ', ')),
     checkOf('breadth', both(b50Up, rspUp), sayJoin([pairSaid('breadth50', '50일선 위 종목', 'share', 0, b50Low, b50Now), rspSaid], ', ')),
     // A rebound the other risk market shares (2125168540881920145: bitcoin giving the gain back is the short-cover case).
-    checkOf('crypto', higher(btcLow, btcNow), pairSaid('btc', '비트코인', 'level', 0, btcLow, btcNow)),
+    btcLive ? checkOf('crypto', higher(btcLow, { date: btcLive.date, value: btcLive.value }), liveSaid(btcLow, btcLive))
+      : checkOf('crypto', btcGap ? null : higher(btcLow, btcNow), btcGap ? sayJoin([pairSaid('btc', '비트코인', 'level', 0, btcLow, btcNow), say('{d} 값 없음', { d: shortDate(btcGap) })], ', ')
+        : pairSaid('btc', '비트코인', 'level', 0, btcLow, btcNow)),
     // The shock unwinding in the other assets: oil and the 10-year both under their level on the low's session
     // (2044229731869237544; direction only, the post gives no size).
     checkOf('crossAsset', both(lower(wtiLow, wtiNow), lower(tnxLow, tnxNow)), sayJoin([pairSaid('wti', 'WTI', 'level', 2, wtiLow, wtiNow), pairSaid('tnx', '미 10년물', 'rate', 2, tnxLow, tnxNow)], ', '))

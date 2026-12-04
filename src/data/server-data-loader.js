@@ -1,6 +1,7 @@
 import { refreshSharedArtifact } from './shared-artifacts.js';
 import { mergeRotationDetail, rotationDetailPending } from '../domain/themes/rotation-detail.js';
 import { ROTATION_DETAIL } from './artifact-registry.js';
+import { announceInput } from './input-landed.js';
 
 // v59.70 (data audit R11): data.json carries the rotation coordinates and rotation-detail.json the series. The one
 // loader merges them into _serverDataMeta.rotationHistory, so the stock, portfolio, screener and theme readers keep the
@@ -30,6 +31,7 @@ function attachRotationDetail(window) {
   });
 }
 function notifyRotationDetail(window) {
+  announceInput(window, 'rotationHistory');
   try { window.dispatchEvent(new CustomEvent('aio:rotationDetailLoaded')); } catch (_) {}
   try { window.document?.dispatchEvent?.(new CustomEvent('aio:rotationDetailLoaded')); } catch (_) {}
 }
@@ -334,6 +336,7 @@ export function installServerDataLoader(window = globalThis, { applyLiveQuotes }
         try { if (typeof window._aioRenderPipelineStatus === 'function') window._aioRenderPipelineStatus(); } catch(_) {}
         // 보이는 페이지 분석 텍스트도 새 데이터로 재생성 (숨은 페이지는 스킵)
         try { if (window.AIO && typeof window.AIO.refreshActivePageNarratives === 'function') window.AIO.refreshActivePageNarratives(); } catch(_) {}
+        announceInput(window, 'serverData'); // data.json and every record it fills (input-landed.js)
         try {
           window.dispatchEvent(new CustomEvent('aio:serverDataLoaded', { detail: window._serverDataMeta }));
           if (document && typeof document.dispatchEvent === 'function') document.dispatchEvent(new CustomEvent('aio:serverDataLoaded', { detail: window._serverDataMeta }));

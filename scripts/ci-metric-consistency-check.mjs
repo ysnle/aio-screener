@@ -29,7 +29,6 @@ const { buildMarketStory } = await load('src/domain/market/story/market-story.js
 const { crossReadings } = await load('src/domain/market/regime/cross-readings.js');
 const { buildMarketDay } = await load('src/domain/market/day/facts.js');
 const { buildDayAccount } = await load('src/domain/briefing/day-account.js');
-const { keyStocks } = await load('src/ui/components/home-day.js');
 const { homeBriefTiers, EVENT_BRIEFS_SCHEMA } = await load('src/domain/briefing/event-briefs.js');
 const { verdictModelFingerprint, verdictRecordStatus, inputsNewerThanRecord } = await load('scripts/lib/verdict-model.mjs');
 const report = () => {
@@ -70,9 +69,9 @@ if (ten20 != null) {
   check('v59.70 6 매크로 rates chapter quotes the verdict table\'s 10-year 20-session change', num(ratesNow, /10년 [\d.]+ → [\d.]+% \([^,]+, ([+-]?\d+)bp\)/) === ten20, `${ratesNow} vs ${ten20}`);
   const tenBar = chapters.find((chapter) => chapter.id === 'rates')?.viz?.points?.find((point) => point.x === '10년')?.value;
   check('v59.70 6 매크로 rates chapter draws the same 10-year bar', tenBar != null && Math.round(tenBar) === ten20, `${tenBar} vs ${ten20}`);
-  if (pair) check('v59.70 6 연결해서 보면 quotes the same 10-year change', num(pair, /미국 10년 금리 ([+-]?\d+)bp/) === ten20, pair.slice(0, 80));
+  if (pair) check('v59.70 6 연결해서 보면 quotes the same 10-year change', num(pair, /미국 10년 금리(?: \d+거래일\([\d/ →]+\))? ([+-]?\d+)bp/) === ten20, pair.slice(0, 80));
 }
-if (ten5 != null && storyRow('rates')) check('v59.70 6 시장 상태 story quotes the verdict table\'s 10-year 5-session change', num(storyRow('rates'), /10년 [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === ten5, `${storyRow('rates')} vs ${ten5}`);
+if (ten5 != null && storyRow('rates')) check('v59.70 6 시장 상태 story quotes the verdict table\'s 10-year 5-session change', num(storyRow('rates'), /10년(?: [\d/]+까지)? [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === ten5, `${storyRow('rates')} vs ${ten5}`);
 if (hy?.value != null) {
   const hy20 = Math.round(hy.value); const hy5 = Math.round(hy.d5);
   check('v59.70 5 매크로 credit chapter quotes the one 20-session OAS reading', num(creditNow, /하이일드 [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === hy20, `${creditNow} vs ${hy20}`);
@@ -81,8 +80,12 @@ if (hy?.value != null) {
   const pairOlder = pairRow?.asOf && pairRow.asOf < hy.date;
   if (pairOlder) console.log(`[metric-consistency] 연결해서 보면 rates-credit reads through ${pairRow.asOf} (HY observed ${hy.date}); its HY change is compared at that close`);
   const pairHy20 = pairOlder ? Math.round(oasDelta20Bp(macroHistory, 'hyOas', pairRow.asOf)?.value) : hy20;
-  if (pair) check('v59.70 5 연결해서 보면 quotes the same HY change', num(pair, /하이일드 스프레드 ([+-]?\d+)bp/) === pairHy20, `${pair.slice(0, 120)} vs ${pairHy20}`);
-  if (storyRow('credit')) check('v59.70 5 시장 상태 story quotes the one 5-session OAS reading', num(storyRow('credit'), /하이일드 [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === hy5, `${storyRow('credit')} vs ${hy5}`);
+  if (pair) check('v59.70 5 연결해서 보면 quotes the same HY change', num(pair, /하이일드 스프레드(?: \d+거래일\([\d/ →]+\))? ([+-]?\d+)bp/) === pairHy20, `${pair.slice(0, 120)} vs ${pairHy20}`);
+  // v60.85: the story's HY leg is the story's own window (the observation in force at its first close → the last on or
+  // before its last close); the axis's five-observation delta (hy5) started a day earlier and stays on the axis row.
+  const inForce = (date) => (macroHistory?.series?.hyOas?.observations || []).filter(([day, value]) => day <= date && value != null).at(-1);
+  const storyHy = story.available && inForce(story.start) && inForce(story.asOf) ? Math.round((inForce(story.asOf)[1] - inForce(story.start)[1]) * 100) : null;
+  if (storyRow('credit')) check('v60.85 시장 상태 story quotes the HY change over its own window', storyHy != null && num(storyRow('credit'), /하이일드(?: 이야기 구간\([\d/ →]+\))? [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === storyHy, `${storyRow('credit')} vs ${storyHy} (axis 5-observation ${hy5})`);
 }
 // A threshold is said as a threshold: every credit flip distance short label starts with 기준.
 const creditAxis = (regime.axes || []).find((axis) => axis.id === 'credit');
@@ -102,8 +105,11 @@ const priceLines = buildDayAccount({ ...day, facts: facts.map((fact) => (fact.ki
 check('v59.70 8 a price story names its close date first', priceLines.length > 0 && priceLines.every((row) => /^\d{1,2}\/\d{1,2} 종가 /.test(row.line)), priceLines.map((row) => row.line).join(' | '));
 
 // ── 3. '다음 주' starts at the reader's KST day (item 9): 11/3's vote at 11/4 01:00 KST is over.
-const before = buildMarketStory({ history, macroHistory, nowMs: Date.parse('2026-11-02T04:00:00Z') });
-const after = buildMarketStory({ history, macroHistory, nowMs: Date.parse('2026-11-03T16:00:00Z') });
+// v60.85: the vote is the check's own day-dated item (the registry's midterm row left after its 11/10 expiry); a day
+// without a clock follows the same KST-day rule as a registry event.
+const vote = [{ id: 'fixture-vote', name: '미국 중간선거', date: '2026-11-03' }];
+const before = buildMarketStory({ history, macroHistory, events: vote, nowMs: Date.parse('2026-11-02T04:00:00Z') });
+const after = buildMarketStory({ history, macroHistory, events: vote, nowMs: Date.parse('2026-11-03T16:00:00Z') });
 const kstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
 check('v59.70 9 the week-ahead list keeps a coming event', !before.available || (before.week || []).some((row) => row.date === '2026-11-03'));
 check('v59.70 9 the week-ahead list has no event before the KST day', !after.available || (after.week || []).every((row) => !row.date || row.date >= kstDay(Date.parse('2026-11-03T16:00:00Z'))), JSON.stringify((after.week || []).map((row) => row.date)));
@@ -112,9 +118,7 @@ check('v59.70 9 the week-ahead list has no event before the KST day', !after.ava
 const leadership = (buildMarketRegime({ history: rows, now: Date.parse(`${days.at(-1)}T22:00:00Z`) }).watchAxes || []).find((axis) => axis.id === 'leadership');
 check('v59.70 10 AI·반도체 집중 without a SOXX close is marked unobserved', leadership?.observed === false);
 
-// ── 5. 오늘's names (item 33) and the release marks (item 31).
-const stocks = keyStocks({ facts: [['285A.T', -15.8], ['BRK.B', 3], ['005930.KS', 4], ['NVDA', 2]].map(([sym, change]) => ({ kind: 'stock-move', rank: 'major', subjects: [sym], label: sym, change })) }).map((row) => row.sym);
-check('v59.70 33 오늘 lists US names first, Korean next, no third market', stocks.join(',') === 'BRK.B,NVDA,005930.KS', stocks.join(','));
+// ── 5. The release marks (item 31). (v60.85: 오늘's mover chips, item 33, left with 오늘의 핵심.)
 const nowMs = Date.parse('2026-11-04T00:00:00Z');
 const tiers = homeBriefTiers({ schemaVersion: EVENT_BRIEFS_SCHEMA, briefs: [{ kind: 'earnings', symbol: 'ALAB', status: 'complete', publishedAt: '2026-11-03T21:00:00Z', headline: 'Scorpio™ X와 PCIe® 6 매출', checkText: 'Scorpio™' }] }, { nowMs });
 const shown = [...tiers.core, ...tiers.notable, ...tiers.rest];
@@ -357,7 +361,7 @@ check('v59.74 the backfill bar replaces a carried placeholder stamped on its own
     check(`v60.18 [${name}] the credit axis reads one dated observation`, !!o && o.asOf === judgement?.date && Math.round(o.level) === Math.round(judgement.hyBp) && Math.round(o.change5) === Math.round(judgement.hy5), `${JSON.stringify(o)} vs ${JSON.stringify(judgement && { date: judgement.date, hyBp: judgement.hyBp, hy5: judgement.hy5 })}`);
     check(`v60.18 [${name}] 오늘·시장 상태 credit is the 매크로 credit judgement and chapter`, axis?.state === judgement?.state && chapter?.state === judgement?.state, `${axis?.state} / ${judgement?.state} / ${chapter?.state}`);
     check(`v60.18 [${name}] the 매크로 credit tile quotes the axis level`, num(tile?.headline, /하이일드 (\d+)bp/) === Math.round(judgement?.hyBp), `${tile?.headline} vs ${judgement?.hyBp}`);
-    check(`v60.18 [${name}] the 매크로 chain quotes the axis 5-session change`, num(branch?.value, /5거래일 ([+-−]?\d+)bp/) === Math.round(judgement?.hy5), `${branch?.value} vs ${judgement?.hy5}`);
+    check(`v60.18 [${name}] the 매크로 chain quotes the axis 5-session change`, num(branch?.value, /5거래일(?:\([\d/ →]+\))? ([+-−]?\d+)bp/) === Math.round(judgement?.hy5), `${branch?.value} vs ${judgement?.hy5}`);
   }
 }
 

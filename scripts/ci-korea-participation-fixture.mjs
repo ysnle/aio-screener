@@ -169,6 +169,25 @@ assert.deepEqual(payload.missingInvestors, [], 'v59.70 no investor type is missi
   assert.ok(!before.includes('2026-11-03') && before.includes('2026-11-02') && before.includes('2026-10-30') && !before.includes('2026-10-29') && !before.includes('2026-11-01'), `v59.70 before 18:00 KST today is not read; held sessions are not re-read except the last two (${before.slice(-4).join(',')})`);
   assert.ok(sessionsToRead(prev, Date.parse('2026-11-03T09:30:00Z')).includes('2026-11-03'), 'v59.70 after 18:00 KST today is read');
 }
+// 2026-12-03: the producer runs on every refresh-data cycle with --if-due; a run reads only when a final session is
+// missing. On 12/3 at 13:44Z the file still ended on 12/2: the post-KR-close screener run (16:25 KST) predates 18:00 KST.
+{
+  const { krFlowsDue } = await import('./fetch-kr-investor-flows.mjs');
+  const row = (date) => ({ date, individual: 1, foreign: 1, institution: 1 });
+  const through1202 = buildKrInvestorFlows({ rowsByMarket: { kospi: [row('2026-12-01'), row('2026-12-02')] } });
+  assert.equal(krFlowsDue(through1202, Date.parse('2026-12-03T07:25:00Z')), null, '2026-12-03 at 16:25 KST the 12/3 session is not final yet: nothing due');
+  assert.equal(krFlowsDue(through1202, Date.parse('2026-12-03T09:20:00Z')), '2026-12-03', '2026-12-03 after 18:00 KST the 12/3 session is due');
+  assert.equal(krFlowsDue(through1202, Date.parse('2026-12-03T13:44:00Z')), '2026-12-03', '2026-12-03 the 13:44Z state (file through 12/2) is a missing session');
+  const through1203 = buildKrInvestorFlows({ rowsByMarket: { kospi: [row('2026-12-02'), row('2026-12-03')] } });
+  assert.equal(krFlowsDue(through1203, Date.parse('2026-12-03T13:44:00Z')), null, '2026-12-03 once read, later cycles read nothing');
+  const through1204 = buildKrInvestorFlows({ rowsByMarket: { kospi: [row('2026-12-03'), row('2026-12-04')] } });
+  assert.equal(krFlowsDue(through1204, Date.parse('2026-12-05T03:00:00Z')), null, '2026-12-03 a weekend after a read Friday is not due');
+  assert.equal(krFlowsDue(null, Date.parse('2026-12-03T13:44:00Z')), '2026-12-03', '2026-12-03 no artifact: due');
+  const refreshData = readFileSync(new URL('../.github/workflows/refresh-data.yml', import.meta.url), 'utf8');
+  const refreshScreener = readFileSync(new URL('../.github/workflows/refresh-screener.yml', import.meta.url), 'utf8');
+  assert.ok(/node scripts\/fetch-kr-investor-flows\.mjs --if-due/.test(refreshData) && !/node scripts\/fetch-kr-investor-flows\.mjs/.test(refreshScreener),
+    '2026-12-03 refresh-data alone runs the producer, with --if-due');
+}
 
 const nowMs = Date.parse(`${dates.at(-1)}T09:00:00Z`);
 const view = buildKrInvestorFlowView(payload, { nowMs });

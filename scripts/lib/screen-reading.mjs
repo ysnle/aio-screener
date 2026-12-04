@@ -85,7 +85,8 @@ const historyOf = (interpretation) => (Array.isArray(interpretation?.inputs?.his
 // `session`: the latest session's ledger, after-close prints and filing summaries ({ day, afterHours, briefs }), when the producer read them.
 // The regime and the release calendar give the cross-market rows their axis states and the next inflation release.
 const openingOf = (interpretation, longrun, through, session = {}) => buildMarketOpening({ history: historyOf(interpretation), macroHistory: interpretation?.inputs?.macroHistory || null, longrun, through,
-  day: session.day || null, afterHours: session.afterHours || null, briefs: session.briefs || null, regime: interpretation?.regime || null, events: interpretation?.events || [], earnings: interpretation?.indexEarnings || null });
+  day: session.day || null, afterHours: session.afterHours || null, briefs: session.briefs || null, regime: interpretation?.regime || null, events: interpretation?.events || [], earnings: interpretation?.indexEarnings || null,
+  themes: interpretation?.artifacts?.usThemes || [] });
 const leadershipLine = (regime) => (LEADERSHIP_STATE[regime?.leadership?.state] ? `주도주 흐름: ${LEADERSHIP_STATE[regime.leadership.state]}` : '');
 // A theme's state label carries its window in parentheses; the head is the state word, the rest the basis.
 const stateHead = (theme) => String(theme.stateLabel || theme.state || '').split(/[,(]/)[0].trim();
@@ -107,7 +108,7 @@ const daysBefore = (isoDay, days) => new Date(Date.parse(`${isoDay}T00:00:00Z`) 
 // lines of the opening (market-story.js openingFactLines) it reads (`story`, screen-story.js — the screen's fixed tie shows the same ones), and one sentence on how to tie them to its
 // own question (`storyGuide`). The lines are the same ones 시장 상태 reads, so two screens cannot tell different days.
 const STORY_LINE = Object.freeze({
-  session: /^최근 세션: /, gathered: /^최근 세션에 /, spread: /^반등 저점 뒤 갈린 곳: /, split: /^최근 세션 S&P 500 업종별 기여: /,
+  session: /^최근 세션: /, gathered: /^최근 세션에 /, rotation: /^자금 쏠림 (?:하루|\d+거래일|저점 뒤)\(/, spread: /^반등 저점 뒤 갈린 곳: /, split: /^최근 세션 S&P 500 업종별 기여: /,
   credit: /^다른 시장 신용/, dollar: /^다른 시장 달러/, volatility: /^다른 시장 변동성/, rates: /^다른 시장 금리/
 });
 function storyLinesOf(spec, interpretation, context = {}) {

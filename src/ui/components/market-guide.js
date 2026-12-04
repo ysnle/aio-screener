@@ -8,10 +8,10 @@ import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { ALL_LESSONS, LESSON_KINDS } from '../../domain/guide/lessons.js';
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { el } from './dom.js';
-import { kindFold } from './indicator-face.js';
+import { kindFold, rawTable } from './indicator-face.js';
 import { refreshScenarioArtifacts } from './macro-crossroads.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
-import { withRebound } from '../../domain/guide/market-guide.js';
+import { withRebound, guideConditionRows } from '../../domain/guide/market-guide.js';
 
 // A principle today's data touches: its title, which opens it in 리서치 라이브러리 › 참여 원칙 (the principle and its
 // mechanism are written there); today's reason is the link's hover.
@@ -62,11 +62,14 @@ function choiceTable(doc, direction) {
   return table;
 }
 
-// The rebound's stance first: its state word, then what each stance costs (rebound.js).
-function reboundLine(doc, rebound) {
-  const p = el(doc, 'p', null, 'xr-reading mg-rebound');
-  p.append(el(doc, 'b', rebound.word), doc.createTextNode(` — ${rebound.text}`));
-  return p;
+// The guide's face (DESIGN 2026-12-02 §4 시나리오 2): at most three rows of 조건 → 대응 — the rebound's stance, what holds
+// while today's conditions hold, and what it costs if the market turns toward the next scenario.
+const ROWS_MAX = 3;
+function conditionRows(doc, guide) {
+  const rows = guideConditionRows(guide);
+  const list = el(doc, 'dl', null, 'mg-conds');
+  for (const [when, then] of rows.slice(0, ROWS_MAX)) list.append(el(doc, 'dt', when, 'mg-conds__when'), el(doc, 'dd', then, 'mg-conds__then'));
+  return { list, rest: rows.slice(ROWS_MAX) };
 }
 
 /** Renders (or hides) #home-guide after `anchor`; returns the model so callers and tests can read it. */
@@ -82,10 +85,10 @@ export function renderHomeGuide({ documentRef: doc, root, store = null, anchor =
   // The long-history outcomes and the per-refresh state can land after first paint; the guide is rebuilt with them.
   if (!box.dataset.aioScenarioLoad) { box.dataset.aioScenarioLoad = 'on'; refreshScenarioArtifacts(root, () => renderHomeGuide({ documentRef: doc, root, store, anchor, nowMs: Date.now() })); }
   if (!guide.available) return guide;
-  const title = el(doc, 'h2', '오늘의 가이드', 'xr-h3'); title.id = 'home-guide-title';
+  const title = el(doc, 'h2', '조건별 대응', 'xr-h3'); title.id = 'home-guide-title';
+  title.title = `${guide.note} 세부 종목 선택은 차트·기업·테마·스크리너에서 직접 합니다.`;
   const d = guide.direction;
-  const costs = d.costIfWrong.length ? el(doc, 'ul', null, 'mg-costs') : null;
-  for (const cost of d.costIfWrong) costs.append(el(doc, 'li', `'${cost.short}'(${cost.fit}) 쪽으로 가면 — ${cost.text}${cost.trigger ? ` 확인: ${cost.trigger}` : ''}`));
+  const conds = conditionRows(doc, guide);
   const lean = stance(doc, guide.stance, guide.note);
   const today = guide.lessons.filter((lesson) => lesson.reason).slice(0, 3); // the rest are in the library list linked below
   const lessons = today.length ? el(doc, 'ul', null, 'mg-lessons') : null;
@@ -94,19 +97,14 @@ export function renderHomeGuide({ documentRef: doc, root, store = null, anchor =
   library.type = 'button';
   library.addEventListener('click', () => navigateKnowledgeRoute({ root, page: 'principles', params: { mode: 'rules' } }));
   const tallyOpen = !!box.querySelector('.mg-choices-fold')?.open;
-  const tally = kindFold(doc, 'raw-table', '선택지별 집계', [choiceTable(doc, d)]);
+  // The raw table: the choice tally, the rows past the first three, the whole stance and the past-sample conflicts.
+  // 12/3 replay: the tally paragraph opened the block with three lines of counts; it is the raw table's lead now, and
+  // the face keeps the three conditional rows.
+  const tally = kindFold(doc, 'raw-table', '선택지별 집계와 기울일 쪽·피할 쪽', [el(doc, 'p', d.text, 'xr-reading'), choiceTable(doc, d), ...(conds.rest.length ? [rawTable(doc, conds.rest, '그 밖의 조건')] : []), ...(lean ? [lean] : []),
+    ...(guide.pastConflicts || []).map((text) => el(doc, 'p', `과거 표본과 어긋남: ${text}`, 'xr-reading mg-past-conflict'))]);
   tally.className += ' mg-choices-fold';
   tally.open = tallyOpen;
-  box.replaceChildren(
-    title,
-    ...(guide.pastConflicts || []).map((text) => el(doc, 'p', `과거 표본과 어긋남: ${text}`, 'xr-reading mg-past-conflict')),
-    ...(guide.rebound ? [reboundLine(doc, guide.rebound)] : []),
-    el(doc, 'h3', '여러 시나리오를 함께 놓고 보면', 'xr-h4'), el(doc, 'p', d.text, 'xr-reading'), tally,
-    ...(costs ? [el(doc, 'p', '이 판단이 빗나갈 때의 기회비용', 'mg-costs-label'), costs] : []),
-    ...(lean ? [lean] : []),
-    ...(lessons ? [el(doc, 'h3', '오늘 해당하는 원칙', 'xr-h4'), lessons] : []), library,
-    el(doc, 'p', `${guide.note} 세부 종목 선택은 차트·기업·테마·스크리너에서 직접 합니다.`, 'xr-scope-note')
-  );
+  box.replaceChildren(title, conds.list, tally, ...(lessons ? [lessons] : []), library);
   box.dataset.aioMarketGuide = guide.version;
   return guide;
 }

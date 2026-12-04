@@ -8,6 +8,8 @@
 /* Positions table. The id outranks `.content table tbody tr` (0,1,3) and `.page table td` (0,1,2), which the inline styles beat. */
 #pf-positions-tbody td.pfp-empty { padding: 28px 16px; text-align: center; color: var(--color-text-secondary); font-size: var(--fs-base); line-height: 1.8; }
 #pf-positions-tbody .pfp-empty-title { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 6px; }
+#pf-positions-tbody .pfp-empty-after { font-size: 12px; color: var(--color-text-tertiary); }
+#pf-currency-note .pf-currency-pick { display: block; margin-top: 6px; font-size: 12px; }
 /* Screen audit 2026-10-20: on a phone the empty state was centred across the 680px table, so the button sat past the
    313px scroller ("첫 종"). Below tablet width it is pinned to the visible left edge of the scroller. */
 @media (max-width: 743px) {
@@ -40,11 +42,9 @@
 #pf-positions-tbody .pfp-manage-btn { background: none; border: none; cursor: pointer; font-size: 12px; padding: 2px 4px; }
 /* A held stock's 움직인 이유 sits under its row, on the face, one line that wraps. */
 #pf-positions-tbody > tr.pfp-cause > td { padding: 0 10px 8px; font-size: var(--fs-sm); line-height: 1.6; color: var(--color-text-secondary); }
-#pf-positions-tbody .pfp-cause-label { margin-right: 6px; font-weight: 600; color: var(--color-text-primary); }
-#pf-positions-tbody .pfp-cause-list { display: inline; margin: 0; padding: 0; list-style: none; }
-#pf-positions-tbody .pfp-cause-list > li { display: inline; overflow-wrap: anywhere; }
 #pf-positions-tbody .pfp-cause-move { margin-right: 6px; font-family: var(--font-mono); }
-#pf-positions-tbody .pfp-cause-title { color: inherit; }
+#pf-positions-tbody .pfp-cause-title { color: inherit; overflow-wrap: anywhere; }
+#pf-positions-tbody a.pfp-cause-title { color: var(--color-text-primary); }
 
 /* Declared ledger coverage, ledger and FX-leg rows (src/ui/panels/portfolio-declarations.js) */
 #page-portfolio .pfp-decl-head { font-size: var(--fs-sm); color: var(--color-text-secondary); font-weight: 600; margin-bottom: 4px; }
@@ -117,7 +117,8 @@ input[aria-invalid="true"] { border-color: var(--color-text-error); }
 @media (max-width: 743px) {
   .page .sh-portfolio-holdings-table thead { display: none; }
   .page .sh-portfolio-holdings-table, .page .sh-portfolio-holdings-table tbody { display: block; width: 100%; }
-  .page .sh-portfolio-holdings-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--surface-1); }
+  /* v60.85 (replay 12/3): a holding card is the page's inner surface (soft-ui.css nested card: tint, no border), not a bordered card inside the card. */
+  .page .sh-portfolio-holdings-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px; margin-bottom: 8px; border: 0; border-radius: var(--radius-container); background: var(--sx-ink-a03); }
   .page .sh-portfolio-holdings-table tbody td { display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; position: static; min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
   .page .sh-portfolio-holdings-table tbody td[data-label]::before { content: attr(data-label); font-size: var(--fs-min); color: var(--color-text-secondary); font-weight: 400; }
   .page .sh-portfolio-holdings-table tbody td[headers="pf-th-ticker"], .page .sh-portfolio-holdings-table tbody td[headers="pf-th-manage"] { grid-column: 1 / -1; }
@@ -146,7 +147,6 @@ input[aria-invalid="true"] { border-color: var(--color-text-error); }
    (index.html: every child order 90; v2-screener.css: entry -8, holdings -7). */
 #page-portfolio #pf-main > #pf-value-trend { order: -7; }
 #page-portfolio #pf-main > #pf-read { order: -7; }
-#page-portfolio #pf-main > #pf-exposure-bar { order: -7; }
 #page-portfolio #pf-main > .pf-first { box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0 0 16px; padding: 18px 20px; border-radius: var(--radius-container); background: var(--color-background-card); }
 #page-portfolio .pf-first-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 #page-portfolio .pf-first-head .briefing-h2 { margin: 0; }
@@ -160,19 +160,6 @@ input[aria-invalid="true"] { border-color: var(--color-text-error); }
 #page-portfolio .pf-trend-note { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-portfolio .pf-value-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--color-text-secondary); }
 #page-portfolio .pf-value-legend svg { margin-right: 6px; vertical-align: middle; }
-#page-portfolio .pf-exposure-lead { margin: 0 0 10px; font-size: 14px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
-#page-portfolio .pf-exposure-track { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(var(--ink-rgb), 0.06); }
-#page-portfolio .pf-exposure-seg { display: block; height: 100%; min-width: 2px; box-shadow: inset -1px 0 0 var(--color-background-card); }
-#page-portfolio .pf-exposure-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; }
-#page-portfolio .pf-exposure-key { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); }
-#page-portfolio .pf-exposure-key b { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
-#page-portfolio .pf-exposure-swatch { width: 10px; height: 10px; border-radius: 2px; }
-#page-portfolio :is(.pf-exposure-seg, .pf-exposure-swatch).is-s1 { background: rgba(var(--ink-rgb), 0.82); }
-#page-portfolio :is(.pf-exposure-seg, .pf-exposure-swatch).is-s2 { background: rgba(var(--ink-rgb), 0.62); }
-#page-portfolio :is(.pf-exposure-seg, .pf-exposure-swatch).is-s3 { background: rgba(var(--ink-rgb), 0.45); }
-#page-portfolio :is(.pf-exposure-seg, .pf-exposure-swatch).is-s4 { background: rgba(var(--ink-rgb), 0.32); }
-#page-portfolio :is(.pf-exposure-seg, .pf-exposure-swatch).is-s5 { background: rgba(var(--ink-rgb), 0.22); }
-#page-portfolio :is(.pf-exposure-seg, .pf-exposure-swatch).is-other { background: rgba(var(--ink-rgb), 0.12); }
 /* Inside a fold each former fold is a titled part. */
 #page-portfolio .pf-fold-part { margin: 0 0 20px; }
 #page-portfolio .pf-fold-part + .pf-fold-part { padding-top: 16px; border-top: 0.5px solid var(--color-border); }
@@ -187,3 +174,18 @@ input[aria-invalid="true"] { border-color: var(--color-text-error); }
 #page-portfolio[data-pf-empty="true"] .page-head .sh-portfolio-row { display: none; }
 /* v59.90 layer split: the hero keeps three stat columns at every width (was an index.html important flag over .aio-responsive-card-grid). */
 #pf-hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 오늘 변화 (2026-12-03, DESIGN §4): the hero's heading, the day sentence and one contribution bar per holding. */
+#page-portfolio #pf-hero > .pf-hero-title, #page-portfolio #pf-hero > .pf-day { grid-column: 1 / -1; margin: 0; }
+.pf-day__lead { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+.pf-day__bars { display: grid; gap: 6px; }
+.pf-day__row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 12px; }
+.pf-day__name { font-weight: 600; }
+.pf-day__track { height: 8px; background: var(--color-border); border-radius: 4px; overflow: hidden; }
+.pf-day__fill { display: block; height: 100%; }
+.pf-day__fill.is-up { background: var(--color-data-up); }
+.pf-day__fill.is-down { background: var(--color-data-down); }
+.pf-day__value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A book in several units: one line per unit, label then value; the value never breaks from its sign or unit. */
+.pf-split { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.pf-split__label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
+.pf-split__value { white-space: nowrap; }
