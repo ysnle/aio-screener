@@ -10,13 +10,15 @@ import { repoRoot } from './repo-fs.mjs';
 import { buildClockMatrix, zonedDate, ZONE } from './reflection-clock.mjs';
 import { readThemeMap } from './classic-registries.mjs';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
+import { gitBlobId } from '../browser-data-fixture.mjs';
 
 const readJson = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch (_) { return null; } };
 
 /**
  * The data directory the page reads. Default: the pinned fixture (architecture/browser-data-fixture.json) materialized
  * under <tmp>/aio-reflection-browser/<sha>; reused when its marker names the same commit. Falls back to the working
- * tree's public-data/ (named in the result) when the pinned commit is not in this clone.
+ * tree's public-data/ (named in the result) when the pinned commit is not in this clone; that working tree counts as the
+ * pinned fixture (its clock included) when every pinned file in it has the pinned blob id.
  */
 export function fixtureDataRoot({ log = console.log } = {}) {
   const manifest = readJson(join(repoRoot, 'architecture/browser-data-fixture.json'));
@@ -27,6 +29,12 @@ export function fixtureDataRoot({ log = console.log } = {}) {
     mkdirSync(dir, { recursive: true });
     const run = spawnSync(process.execPath, ['scripts/browser-data-fixture.mjs', 'materialize', '--out', dir], { cwd: repoRoot, encoding: 'utf8' });
     if (run.status !== 0) {
+      // A CI checkout has no pinned commit but had the snapshot installed over public-data/ (browser-data-fixture.mjs
+      // install, which checks every blob id); the working tree then is the pinned data and the run keeps its clock.
+      const work = join(repoRoot, 'public-data');
+      if (Object.entries(manifest.files || {}).every(([path, entry]) => { try { return gitBlobId(readFileSync(join(repoRoot, path))) === entry.blob; } catch (_) { return false; } })) {
+        return { dir: work, overlay: null, sha: manifest.sha, clockAt: manifest.committedAt, note: `pinned fixture ${manifest.sha.slice(0, 12)} (${manifest.committedAt}) installed over public-data` };
+      }
       log(`[fixture] could not materialize ${manifest.sha.slice(0, 12)} (${String(run.stderr || run.stdout).trim().split('\n')[0]}); using working-tree public-data`);
       return { dir: join(repoRoot, 'public-data'), overlay: null, sha: null, clockAt: null, note: 'pinned commit not in clone; working-tree public-data' };
     }

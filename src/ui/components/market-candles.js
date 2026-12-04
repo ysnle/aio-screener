@@ -154,10 +154,11 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
       parts.close.className = 'charts-candle-close';
       if (card.state === 'closes') paintCloses(card, reading);
       // A stock without daily bars draws no empty chart: one line says there is no value, dated by the close label owner
-      // (otherCloseLabel: no date when the topbar's close is this one, the close still arriving when one is).
+      // (otherCloseLabel: no date when the topbar's close is this one). No history is passed: its "종가 반영 중" note names
+      // the index closes still arriving, which says nothing about this stock and split the date from "일봉 값 없음".
       if (card.state === 'missing') {
         parts.chart.style.minHeight = '';
-        const basis = asOf ? otherCloseLabel(asOf, '종가 기준', undefined, root?._aioHistory) : '';
+        const basis = asOf ? otherCloseLabel(asOf, '종가 기준') : '';
         parts.chart.replaceChildren(el(doc, 'p', `${basis ? `${basis} ` : ''}일봉 값 없음`, 'charts-card-missing'));
       }
     }

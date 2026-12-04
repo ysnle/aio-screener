@@ -89,7 +89,7 @@
 #page-briefing .br-moved__figure.is-up { color: var(--color-data-up); }
 #page-briefing .br-moved__figure.is-down { color: var(--color-data-down); }
 #page-briefing .br-moved__cause { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
-#page-briefing .br-moved__cause a { padding-block: 4px; } /* inline padding lifts the tap box to 24px without moving the line */
+#page-briefing .br-moved__cause a { padding-block: calc(12px - 0.5em); } /* inline padding lifts the tap box to 24px without moving the line; sized from the font, since a fixed 4px left Linux fonts' shorter inline box at 22px */
 #page-briefing .br-moved__more { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-accent); cursor: pointer; }
 #page-briefing .br-moved__after { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing .br-moved__cause a { color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }

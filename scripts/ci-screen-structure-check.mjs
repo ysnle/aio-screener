@@ -16,7 +16,8 @@
 // `technical` is the router's alias of 기술적 분석's analysis view and is not driven twice.
 //
 // Rule: a ratchet — no state may get worse than scripts/screen-structure-baseline.json on any measure (layout measures
-// carry a small tolerance, counts are exact), and the cross-route duplicate count may not rise. DESIGN §1 hard limits
+// carry a small tolerance, counts are exact), and the cross-route duplicate count may not rise; both compare only when this
+// run reads the pinned data the baseline names (sameBaselineData), since the counts move with the data. DESIGN §1 hard limits
 // (blocks <= 7, headline numbers <= 2, no sentence over 3 numbers, <= 2 navigation layers, phone sideways scroll 0) are
 // reported per state as met/unmet and fail only for states named in the baseline's `rebuilt` array.
 //
@@ -31,7 +32,7 @@ import { startLocalServer } from './lib/browser-gate.mjs';
 import { fixtureDataRoot, routeRegistry, symbolSample } from './lib/reflection-browser-plan.mjs';
 import { readThemeMap } from './lib/classic-registries.mjs';
 import { mutationCounterScript, settle } from './lib/reflection-browser-page.mjs';
-import { collectStructure, foldedOut, measureState, ratchetWorse, hardLimits, crossRouteDuplicates } from './lib/screen-structure.mjs';
+import { collectStructure, emptyStateText, foldedOut, measureState, ratchetWorse, sameBaselineData, hardLimits, crossRouteDuplicates } from './lib/screen-structure.mjs';
 import { renderedNameHits } from '../src/domain/content/display-names.js';
 import { FOLD_KINDS } from '../src/ui/components/indicator-face.js';
 
@@ -95,6 +96,7 @@ async function openHandle(vp) {
   if (data.clockAt) await context.clock.setFixedTime(new Date(data.clockAt));
   await context.addInitScript(mutationCounterScript);
   await context.addInitScript({ content: `window.__ssFoldedOut = ${foldedOut.toString()};` });
+  await context.addInitScript({ content: `window.__ssEmptyText = ${emptyStateText.toString()};` });
   const page = await context.newPage();
   const net = { inflight: 0, pageErrors: [] };
   const local = (url) => url.startsWith(base);
@@ -283,6 +285,8 @@ server.kill();
 const baseline = readJson(BASELINE) || { states: {}, rebuilt: [], duplicates: null };
 const rebuilt = new Set(baseline.rebuilt || []);
 const failures = [...structural.map((s) => `structural: ${s}`)];
+const ratchetOn = sameBaselineData(baseline.data, data.sha);
+if (!ratchetOn && !UPDATE) console.log(`[screen-structure] SKIP ratchet: the baseline was measured on ${baseline.data || 'unknown data'}, this run reads ${data.note}; hard limits of rebuilt states still judge`);
 const worse = [];
 const limitRows = [];
 for (const st of states) {
@@ -290,7 +294,7 @@ for (const st of states) {
     const now = results[st.key]?.[vp]?.metrics;
     if (!now) continue;
     const before = baseline.states?.[st.key]?.[vp];
-    for (const w of ratchetWorse(before, now)) worse.push({ key: st.key, vp, ...w });
+    if (ratchetOn) for (const w of ratchetWorse(before, now)) worse.push({ key: st.key, vp, ...w });
     const rows = hardLimits(now, vp);
     limitRows.push({ key: st.key, vp, rows });
     if (rebuilt.has(st.key)) for (const r of rows.filter((x) => !x.met)) failures.push(`hard limit (rebuilt state): ${st.key} ${vp} — ${r.limit}, measured ${r.value}`);
@@ -300,7 +304,7 @@ for (const w of worse) failures.push(`ratchet: ${w.key} ${w.vp} ${w.measure} ${w
 const fullRun = !ONLY_ROUTES && VIEWPORT_IDS.includes('desktop');
 const dupInput = states.filter((s) => s.route && results[s.key]?.desktop).map((s) => ({ key: s.key, route: s.route, segments: results[s.key].desktop.segments }));
 const duplicates = crossRouteDuplicates(dupInput);
-if (fullRun && baseline.duplicates != null && duplicates.length > baseline.duplicates) failures.push(`cross-route duplicates rose ${baseline.duplicates} → ${duplicates.length}`);
+if (ratchetOn && fullRun && baseline.duplicates != null && duplicates.length > baseline.duplicates) failures.push(`cross-route duplicates rose ${baseline.duplicates} → ${duplicates.length}`);
 for (const key of Object.keys(baseline.states || {})) if (fullRun && !states.some((s) => s.key === key)) console.log(`[screen-structure] note: baseline state ${key} is no longer driven (a view or subject left); remove it with --update-baseline`);
 for (const key of rebuilt) if (!states.some((s) => s.key === key) && fullRun) failures.push(`rebuilt state ${key} is not driven`);
 

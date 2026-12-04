@@ -114,3 +114,5 @@ push 뒤 확인 (v60.85)
 - CI 전체와 배포, `daily` 조각(약 5분), refresh-data의 `kr-investor-flows`·`code-properties` 단계, `property-alert` 작업.
 - 생산자: 비트코인 12/3 일일 종가 행 복구, SOX·NDX 종가 제시간 반영.
 - 실화면: 종목 머리, 한국 종목, 두 통화 포트폴리오, 한국 참여도 보기 전환, AI 채팅 실제 질문.
+- 실제 자료(2026-12-04)에서 설계 한도를 넘는 화면 다섯: 머리 숫자 2개 초과(시장 폭 4, 투자 심리 4, 금리 3), 숫자 3개 넘는 문장(오늘, 시장 폭, 투자 심리, 차트 지수, 금리). 고정 자료에서는 지켜져 `rebuilt`에 넣었다가 뺐다(home, breadth, sentiment, charts-indexes, fxbond-rates). N1·N2·N3에서 머리 문장을 다시 쓴 뒤 실제 자료와 고정 자료 양쪽에서 지켜지면 `rebuilt`에 되돌린다.
+- CI 브라우저 검사는 고정 자료와 그 시각으로, 로컬 chart-scale·touch-ergonomics는 작업 트리 자료와 실제 시각으로 돈다. push 전 `ci.yml`의 "Install the pinned browser data" 조건으로도 한 번 돌려야 같은 결과가 나온다.

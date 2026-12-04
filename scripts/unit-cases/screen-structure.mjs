@@ -37,6 +37,14 @@ export default async function run({ load, fail }) {
   eq(crossRouteDuplicates([{ key: 'home', route: 'home', segments: [s] }, { key: 'signal-now', route: 'signal', segments: [s] }]).length, 1, 'one sentence on two routes is one duplicate');
   eq(crossRouteDuplicates([{ key: 'ticker-A', route: 'ticker', segments: [s] }, { key: 'ticker-B', route: 'ticker', segments: [s] }]).length, 0, 'the same route under two subjects is not a duplicate');
 
+  // The ratchet compares only on the pinned data the baseline was measured on.
+  const { sameBaselineData } = await load('scripts/lib/screen-structure.mjs');
+  const pin = 'b9beb9a8df683c64d9bdab092e8dac4b59cebae6';
+  eq(sameBaselineData(`pinned fixture ${pin}`, pin), true, 'the same pinned commit keeps the ratchet');
+  eq(sameBaselineData(`pinned fixture ${pin}`, null), false, 'working-tree data (no pin) skips the ratchet');
+  eq(sameBaselineData(`pinned fixture ${pin}`, '0'.repeat(40)), false, 'another pin skips the ratchet');
+  eq(sameBaselineData('pinned commit not in clone; working-tree public-data', null), false, 'a baseline measured on unpinned data never ratchets');
+
   // A closed fold's body is not face content (Chromium keeps boxes for it); its summary is; an open fold's body is.
   const { foldedOut } = await load('scripts/lib/screen-structure.mjs');
   const node = (tagName, parentElement = null, open = false) => ({ tagName, parentElement, open });
@@ -55,6 +63,17 @@ export default async function run({ load, fail }) {
   eq(foldedOut(closed), false, 'a closed fold itself shows (its summary line)');
   eq(foldedOut(openBody), false, 'the body of an open fold is on the face');
   eq(foldedOut(node('B', node('DIV', nestedClosed))), true, 'a closed fold inside an open one still folds its body');
+
+  // Empty states: a short line saying nothing is there; a line carrying a figure, or a table cell, is not one.
+  const { emptyStateText } = await load('scripts/lib/screen-structure.mjs');
+  eq(emptyStateText('발표된 실적이 아직 없습니다'), true, 'a no-content line is an empty state');
+  eq(emptyStateText('12/3 이후 공시 없음'), true, 'a date does not make an empty line a reading');
+  eq(emptyStateText('11/18 종가 기준 일봉 값 없음'), true, 'a dated no-value line is an empty state');
+  eq(emptyStateText('불러오는 중'), true, 'a loading line is an empty state');
+  eq(emptyStateText('다음 분기 매출 가이던스 8.1억~8.2억 달러, 이번 분기 대비 +4.5%, 시장 예상과 비교 자료 없음'), false, 'a reading with figures that names one missing comparison is not an empty state');
+  eq(emptyStateText('미국 종목만, 순위와 21거래일 뒤 수익률의 순위상관, 0 = 관계 없음'), false, 'a legend with a figure is not an empty state');
+  eq(emptyStateText('규모(과거 발행주식 수 자료 없음)', true), false, 'a table cell is the row\'s value, not an empty state');
+  eq(emptyStateText('상위 20% 종목'), false, 'a line without an empty word is not an empty state');
 
   // Display names.
   eq(seriesName('sox'), '반도체(SOX)', 'the SOX index is named 반도체(SOX)');

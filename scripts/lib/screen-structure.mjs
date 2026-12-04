@@ -129,6 +129,17 @@ export function ratchetWorse(base, now) {
   return out;
 }
 
+/**
+ * True when the run read the data the baseline was measured on: the baseline's `data` names a pinned commit and the run's
+ * data root is that pin. The counts move with the data (a headline's figures, a news line's "자료 없음"), so the ratchet
+ * compares only on the same data; on other data (live data in watchdog-browser, a clone without the pin) only the hard
+ * limits of `rebuilt` states judge.
+ */
+export function sameBaselineData(baselineData, runSha) {
+  const pinned = String(baselineData || '').match(/\b[0-9a-f]{40}\b/)?.[0];
+  return !!pinned && pinned === String(runSha || '');
+}
+
 /** DESIGN.md §1 hard limits for one state at one viewport: [{ limit, value, met }]. Phone h-scroll is judged on phone only. */
 export function hardLimits(m, viewport) {
   const rows = [
@@ -175,6 +186,19 @@ export function foldedOut(el) {
     if (node !== el && node.tagName === 'DETAILS' && !node.open && !(child && child.tagName === 'SUMMARY' && child.parentElement === node)) return true;
   }
   return false;
+}
+
+/**
+ * True when a line of text reads as an empty state ("없습니다", "아직 … 않", "불러오는 중"): short, carries an empty word, sits
+ * outside a table cell (a cell's "자료 없음" is that row's value) and carries no figure other than dates (a line with a figure,
+ * "가이던스 8.1억 달러, 시장 예상과 비교 자료 없음" or a legend "0 = 관계 없음", is a reading naming one missing input, not a
+ * block without content). Pure; the check installs it in the page as window.__ssEmptyText, where collectStructure reads it.
+ */
+export function emptyStateText(text, inCell = false) {
+  const line = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!line || line.length > 80 || inCell) return false;
+  if (!/(없습니다|없어요|없음|비어 있|아직 .{0,20}(않|없)|불러오는 중|대기 중|준비 중|확인 중)/.test(line)) return false;
+  return !/\d/.test(line.replace(/\d{1,2}\/\d{1,2}|\d{1,2}:\d{2}|\d+\s?(년|월|일|분기|시)(?![가-힣])/g, ''));
 }
 
 /**
@@ -260,6 +284,7 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
 
   // Links, empty states, sideways scroll per block.
   const EMPTY = /(없습니다|없어요|없음|비어 있|아직 .{0,20}(않|없)|불러오는 중|대기 중|준비 중|확인 중)/;
+  const emptyText = window.__ssEmptyText || ((t) => !!t && t.length <= 80 && EMPTY.test(t));
   // A button navigates when a word of its action name says so (showPage, openTicker, _aioOpenThemeDetail, goToRoute).
   const NAV_WORDS = new Set(['show', 'open', 'go', 'nav', 'navigate', 'ticker', 'route', 'theme', 'page', 'jump', 'link']);
   const navAction = (name) => String(name || '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).some((w) => NAV_WORDS.has(w));
@@ -272,7 +297,7 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
       if (el.matches('button[data-action]')) return navAction(el.dataset.action);
       return true;
     }).length;
-    const empties = [b, ...b.querySelectorAll('*')].filter((el) => rendered(el) && (classWords(el).includes('empty') || (() => { const t = inlineText(el).replace(/\s+/g, ' ').trim(); return t && t.length <= 80 && EMPTY.test(t); })()));
+    const empties = [b, ...b.querySelectorAll('*')].filter((el) => rendered(el) && (classWords(el).includes('empty') || emptyText(inlineText(el).replace(/\s+/g, ' ').trim(), !!el.closest('td, th'))));
     const actions = b.querySelectorAll('a[href], button, [role=button], [role=link]').length;
     const hscroll = [b, ...b.querySelectorAll('*')].some((el) => { if (!rendered(el)) return false; const ox = getComputedStyle(el).overflowX; return (ox === 'auto' || ox === 'scroll') && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 4; });
     const cls = String(b.className || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.');
