@@ -1,7 +1,7 @@
 {
   "schemaVersion": "route-inputs-ratchet.v1",
   "note": "Render entry points in src/ui that repaint from a private arrival hook outside src/ui/route-inputs.js. Counts may only fall (scripts/ci-route-inputs-ratchet-check.mjs).",
-  "total": 34,
+  "total": 32,
   "files": {
     "src/ui/chat/panel.js": {
       "event": 2,
@@ -30,10 +30,6 @@
     "src/ui/components/fiscal-read.js": {
       "event": 0,
       "chain": 3
-    },
-    "src/ui/components/home-day.js": {
-      "event": 0,
-      "chain": 1
     },
     "src/ui/components/home-index-strip.js": {
       "event": 1,
@@ -69,7 +65,7 @@
     },
     "src/ui/components/setup-board-view.js": {
       "event": 0,
-      "chain": 3
+      "chain": 2
     },
     "src/ui/components/ticker-context.js": {
       "event": 0,

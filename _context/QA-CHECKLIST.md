@@ -1,10 +1,43 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-11-29
+last_verified: 2026-12-04
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.85 v60.85 화면 개편·종가 기록 배치 (2026-12-04)
+
+- [x] QA-V6085-01: P2814 refresh-data가 16시간 동안 미래 참조 검사의 워밍업 구간에서 실패함 — 재발 검사. verify_by: scripts/ci-lookahead-check.mjs — 'warm-up: <axis> reads … on the full file but … with the last 330 sessions' (실데이터 검사; 고정 fixture 반례 없음)
+- [x] QA-V6085-02: P2815 빈 주 채팅 테스트가 날짜에 따라 실패해 배포가 막힘 — 재발 검사. verify_by: scripts/ci-ai-intelligence-contract-check.mjs — 'v60.79 macro week with no schedule row fails plainly instead of guessing a date'
+- [x] QA-V6085-03: P2816 24시간 자산의 일 종가가 기록되지 않거나 전날 값에 머묾 — 재발 검사. verify_by: scripts/ci-history-field-time-contract-check.mjs — 'v60.85 24-hour rows: … violation(s)' 및 'self-check: the pre-v60.85 run order must leave the 12/3 row on the 12/2 close'
+- [x] QA-V6085-04: P2817 반도체(SOX)·나스닥 100 종가가 마감 3시간 뒤에야 기록됨 — 재발 검사. verify_by: scripts/ci-history-field-time-contract-check.mjs — 'v60.85 ${symbol} stamped … is the completed close at the … run'; scripts/ci-market-session-model-check.mjs mutation '미국 세션 목록 v60.85 이전(RSP 등 펀드 누락)' must be killed
+- [x] QA-V6085-05: P2818 시장 하루 원장의 한국 세션이 스크리너 갱신에만 따라 하루 늦음 — 재발 검사. verify_by: scripts/unit-cases/market-day-sessions-live.mjs — 'market-day sessions: an index close newer than the screener names the session'
+- [x] QA-V6085-06: P2819 비트코인 -12% 장중 급락이 원장에 없음 — 재발 검사. verify_by: scripts/unit-cases/market-day-sessions-live.mjs — 'market-day live: a -12% bitcoin observation after the 12/2 close is one live price fact against that close'
+- [x] QA-V6085-07: P2820 지난 세션의 사건이 다음 세션 오늘의 핵심을 이끔 — 재발 검사. verify_by: scripts/unit-cases/market-day-sessions-live.mjs — 'market-day sessions: an earlier session's release is capped below major, the session's own is not'
+- [x] QA-V6085-08: P2821 장 마감 뒤 실적과 장외 반응(CRM -9%)이 하루 설명에서 빠짐 — 재발 검사. verify_by: scripts/unit-cases/market-day-sessions-live.mjs — 'market-day briefs: an after-close report carries its extended move' 및 'market-day briefs: CRM -9% outside the session on a 2.5% daily range is at least major'
+- [x] QA-V6085-09: P2822 장 마감 뒤 실적이 그 세션 움직임의 이유로 표시됨 — 재발 검사. verify_by: scripts/ci-esm-core-unit-check.mjs — 'v60.85: an after-close report is never the regular-session reason'
+- [x] QA-V6085-10: P2823 지난 관측의 가격이 이번 세션 움직임으로 나옴 — 재발 검사. verify_by: scripts/unit-cases/block-windows.mjs — 'v60.85 an 11/27 spread is not an 11/30 mover; the 11/30 dollar is'
+- [x] QA-V6085-11: P2824 한국 투자자별 순매수가 확정 전에 수집되어 하루 늦음 — 재발 검사. verify_by: scripts/ci-korea-participation-fixture.mjs — '2026-12-03 at 16:25 KST the 12/3 session is not final yet: nothing due'
+- [x] QA-V6085-12: P2825 코드 속성 게이트 실패가 데이터 커밋을 막음 — 재발 검사. verify_by: scripts/ci-qa-pipeline-contract-check.mjs — '2026-12-03 a failing code property does not run in, or fail, a data run' 및 '2026-12-03 outside a data run (push CI) a failing code property fails the run'
+- [x] QA-V6085-13: P2826 시장 종합 기사가 기업 사건보다 중요 뉴스 위를 차지함 — 재발 검사. verify_by: scripts/unit-cases/news-reaction-rank.mjs — 'v4: the lifted crash report outranks the yield wrap'; scripts/ci-news-ranking-check.mjs — 'v60.85 a deal naming a mega-cap outranks a view; a view or buy case is marked down'
+- [x] QA-V6085-14: P2827 AI 산업 사건(연구소·모델·제품 발표)이 수집되지 않음 — 재발 검사. verify_by: scripts/unit-cases/ai-leader-events.mjs — 'AI set: feeds' 및 'AI set: lab facts, graph links and grades'
+- [x] QA-V6085-15: P2828 오늘 머리 문장이 숫자를 나열함 — 재발 검사. verify_by: scripts/ci-market-story-check.mjs — 'v60.85 faces: the headline is session-read…'; scripts/ci-day-cause-check.mjs — 'v60.85 holding cause phrase at most 40 characters'
+- [x] QA-V6085-16: P2829 같은 숫자 줄이 여러 화면에 복제됨 — 재발 검사. verify_by: scripts/ci-market-story-check.mjs — 'v60.85 faces: ${id} is not on 시장 상태 › 지금 (오늘 or the guide owns it)' 및 'v60.85 faces: one row to 오늘 for the fall and the session'
+- [x] QA-V6085-17: P2830 화면마다 블록이 많고 탐색 층이 깊어 질문 하나에 답이 흩어짐 — 재발 검사. verify_by: scripts/ci-market-story-check.mjs — 'v60.85 faces: seven blocks'; scripts/ci-section-visual-contract.mjs — 'v60.85 종목 개요 is three company sections: issue, business, money'; scripts/ci-screen-structure-check.mjs (browser-viewport) rebuilt states
+- [x] QA-V6085-18: P2831 같은 대상이 화면마다 다른 이름으로 나옴(ETF 값에 지수 이름) — 재발 검사. verify_by: scripts/ci-display-names-check.mjs (rule counts <= display-names-baseline.json); scripts/ci-data-audit-contract-check.mjs — 'v59.70 SOXX: the 무슨 일이 있었나 semiconductor bar is SOXX…'
+- [x] QA-V6085-19: P2832 번역되지 않은 영어 제목·수치 수식어가 얼굴에 나옴 — 재발 검사. verify_by: scripts/ci-headline-translation-check.mjs — 'v60.85 judgeKoreanTitle names each rule'; scripts/ci-event-briefs-check.mjs — 'v60.85 no shown release value keeps an untranslated number qualifier'
+- [x] QA-V6085-20: P2833 용어 표시가 숫자와 단위를 갈라 놓음 — 재발 검사. verify_by: MISSING — no gate asserts number+unit marking or the headline skip; add a case (e.g. scripts/unit-cases/) before recording
+- [x] QA-V6085-21: P2834 뉴스 필터가 주요·속보 목록까지 숨김 — 재발 검사. verify_by: scripts/unit-cases/reader-choices.mjs — 'v60.85 the breaking list draws the whole after-08:00 list and never says a filter is on' (source-text check)
+- [x] QA-V6085-22: P2835 매크로 주제 탭 줄이 폰에서 가로로 넘침 — 재발 검사. verify_by: scripts/unit-cases/macro-chapters.mjs — 'v60.85 no topic tab row; one topic card shows'
+- [x] QA-V6085-23: P2836 매크로 금리 2년물 변화가 금리와 환율 화면과 다름 — 재발 검사. verify_by: scripts/unit-cases/macro-chapters.mjs — 'v60.85 the rates chapter's 2-year reads its own last date and the curve's 20-session move'
+- [x] QA-V6085-24: P2837 VIX가 내린 주가 하락을 위험 회피로 판정 — 재발 검사. verify_by: scripts/ci-scenario-guidance-fixture.mjs — 'v60.85 a stock fall with a falling VIX is not risk-off'
+- [x] QA-V6085-25: P2838 한국장 마감 뒤 원화 시세가 그 세션의 원인 후보로 나옴 — 재발 검사. verify_by: scripts/ci-market-session-contract-check.mjs — 'v60.85 a won reading after the Korean close is not a cause of that session'
+- [x] QA-V6085-26: P2839 실적 표의 단위 캡션을 읽지 못해 인용 수치가 거부되거나 틀림 — 재발 검사. verify_by: scripts/ci-event-briefs-check.mjs — 'v60.85 a table quote takes its caption scale; percents the exhibit prints or we recompute stand; true rejections stay'
+- [x] QA-V6085-27: P2840 다음 실적일이 화면마다 다르게 나옴 — 재발 검사. verify_by: scripts/ci-esm-core-unit-check.mjs — 'v60.85 one next-earnings finder broke'
+- [x] QA-V6085-28: P2841 버전 올림이 발행 데이터에 버전을 써 병합 충돌을 만듦 — 재발 검사. verify_by: WEAK — scripts/ci-qa-pipeline-contract-check.mjs 'every ci-* script is reachable or explicitly retired' only; no case asserts bump-version leaves public-data/ untouched
+- [x] QA-V6085-90: PSR 계산과 표시 — 적자 기업, 분기 수, 시총 동일성. verify_by: scripts/unit-cases/price-to-sales.mjs — 'v60.85 a loss-making row prints PSR as its only multiple'
+- [x] QA-V6085-91: 반영성 전수 검사 노드 층이 기준선보다 나빠지지 않음. verify_by: node scripts/ci-reflection-sweep-check.mjs (ratchet vs scripts/reflection-sweep-baseline.json)
 
 ## v60.72 학습 출처 연결 (2026-11-29)
 

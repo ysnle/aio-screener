@@ -79,7 +79,8 @@ export default async function run({ load, fail }) {
   const flow = marketFlowFor(root, { now: nowMs });
   if (flow.available) {
     ok(flow.text.startsWith(FLOW_TITLE) && flow.groups.what.length > 0, `the flow block opens with its title and what happened (${flow.text.length} chars)`);
-    const order = ['무슨 일이 있었나', '자금 쏠림', '원인 사슬', '확인과 엇갈림', '반등 단계', '한국 연결', '아직 확인되지 않은 것'].map((head) => flow.text.indexOf(`${head}`)).filter((at) => at >= 0);
+    // A group title starts its own line; the same words inside a fact line ("반등 단계 3/6") are not a title.
+    const order = ['무슨 일이 있었나', '자금 쏠림', '원인 사슬', '확인과 엇갈림', '반등 단계', '한국 연결', '아직 확인되지 않은 것'].map((head) => `\n${flow.text}`.indexOf(`\n${head}`)).filter((at) => at >= 0);
     ok(order.every((at, i) => !i || at > order[i - 1]), 'the groups keep answer order');
     ok(!NO_SOURCE.test(flow.text), 'no provider or tool name in the flow block');
   } else ok(flow.text === '', 'no opening → no flow block');

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-01
+last_verified: 2026-12-04
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,286 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2841 - v60.85 - 버전 올림이 발행 데이터에 버전을 써 병합 충돌을 만듦 (2026-12-04)
+
+- symptom/reproduction: 병렬 브랜치 병합 때마다 public-data/operations-status.json에서 충돌이 났고 해소 스크립트 다섯 개가 필요했다.
+- root_cause: bump-version이 생산자 산출물인 operations-status.json에 앱 버전을 써넣었다.
+- fix: 그 기록과 --align-generated, align-generated-version.mjs, post-merge-align.mjs, resolve-generated-conflicts.mjs, resolve-data-manifest-merge.mjs, ci-generated-conflict-fixture.mjs를 지웠다. 중복 핀 드리프트 경보(ci-browser-data-pin-drift-check)도 지웠다. 생산자·계약의 appRevision 제거는 전체 push CI 통과 뒤 2단계.
+- violated_rule: public-data/는 생산자만 쓴다
+- prevention: 약함: bump-version이 public-data에 쓰지 않음을 단정하는 게이트는 없다. 지운 스크립트는 ci-qa-pipeline-contract-check의 도달성 검사로만 확인된다.
+- verification/residual: node scripts/ci-qa-pipeline-contract-check.mjs
+- files: scripts/bump-version.mjs, scripts/post-merge-align.mjs, scripts/resolve-data-manifest-merge.mjs, scripts/ci-generated-conflict-fixture.mjs, scripts/ci-browser-data-pin-drift-check.mjs
+
+## P2840 - v60.85 - 다음 실적일이 화면마다 다르게 나옴 (2026-12-04)
+
+- symptom/reproduction: 재무 공시, 종목 머리, 보유 종목 신호, AI 답이 다음 실적일을 각자 찾아 서로 다른 날짜나 지난 날짜를 보였다.
+- root_cause: 다음 실적을 찾는 코드가 네 곳에 복사되어 있었다.
+- fix: earnings-schedule.js nextEarningsFor 하나로 모으고 모두 그것을 읽는다. 시각이 지난 보고는 대기 상태로 읽는다.
+- violated_rule: 한 사실은 한 곳에서 정한다
+- prevention: ci-esm-core-unit-check가 네 소비자가 같은 찾기 함수의 결과를 쓰는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/fundamental/earnings-schedule.js, scripts/ci-esm-core-unit-check.mjs
+
+## P2839 - v60.85 - 실적 표의 단위 캡션을 읽지 못해 인용 수치가 거부되거나 틀림 (2026-12-04)
+
+- symptom/reproduction: 12/1 Marvell 실적에서 "단위: 백만 달러" 캡션이 있는 결과 표의 값이 원 단위로 읽혀 인용 확인이 실패했고, 성장률 칸이 값으로 섞였다.
+- root_cause: 인용 확인이 표 캡션의 배율을 보지 않았고, 표가 인쇄한 퍼센트와 다시 계산한 퍼센트를 구별하지 않았다.
+- fix: fetch-event-briefs.mjs 인용 확인이 표 캡션 배율을 적용하고, 표가 인쇄했거나 다시 계산한 퍼센트는 인정하며 진짜 거부는 유지한다.
+- violated_rule: 수치는 원천이 밝힌 단위로 읽는다
+- prevention: ci-event-briefs-check가 캡션 배율·퍼센트 인정·거부 유지를 본다.
+- verification/residual: node scripts/ci-event-briefs-check.mjs
+- files: scripts/fetch-event-briefs.mjs, src/domain/briefing/event-briefs.js, scripts/ci-event-briefs-check.mjs
+
+## P2838 - v60.85 - 한국장 마감 뒤 원화 시세가 그 세션의 원인 후보로 나옴 (2026-12-04)
+
+- symptom/reproduction: 12/1 오늘 › 한국 원인 후보가 21:51 KST 원/달러 시세를 그날 한국 세션의 원인으로 썼다.
+- root_cause: 원화 연결 문장이 시세 관측 시각과 한국장 마감 시각을 비교하지 않았다.
+- fix: 한국장 마감 뒤 원화 관측은 그 세션의 원인으로 쓰지 않고, 한국 쪽 방향 × 원화 방향 × 크기마다 참인 문장을 쓴다.
+- violated_rule: 원인은 결과보다 먼저 관측된다
+- prevention: ci-market-session-contract-check가 모든 조합의 문장과 마감 뒤 관측을 본다.
+- verification/residual: node scripts/ci-market-session-contract-check.mjs
+- files: src/domain/market/session/session-bridge.js, scripts/ci-market-session-contract-check.mjs
+
+## P2837 - v60.85 - VIX가 내린 주가 하락을 위험 회피로 판정 (2026-12-04)
+
+- symptom/reproduction: 12/2 S&P 500 20세션 -2.2%에 VIX가 내렸는데 위험 회피 분기로 판정했다.
+- root_cause: 위험 회피 분기가 주가 하락만 보고 변동성 방향을 보지 않았다.
+- fix: 위험 회피는 자기 부호(VIX 상승)를 요구하고, VIX 상승과 금 하락이 겹치면 안전자산 이탈로 읽는다.
+- violated_rule: 판정은 그 판정의 정의에 있는 모든 조건을 본다
+- prevention: ci-scenario-guidance-fixture가 VIX 하락 주가 하락과 VIX 상승·금 하락 경우를 본다.
+- verification/residual: node scripts/ci-scenario-guidance-fixture.mjs
+- files: src/domain/macro/cross-asset-breaks.js, src/domain/macro/cross-asset-relations.js, scripts/ci-scenario-guidance-fixture.mjs
+
+## P2836 - v60.85 - 매크로 금리 2년물 변화가 금리와 환율 화면과 다름 (2026-12-04)
+
+- symptom/reproduction: 매크로 › 금리가 2년 +8bp(10/29→11/27, 실질금리 자르기)를, 금리와 환율은 +18bp(10/30→11/30)를 보였다.
+- root_cause: 2년물이 10년물 분해의 공통 자르기 날짜를 따라갔다.
+- fix: 10년 분해만 자르기를 공유하고 2년물은 자기 마지막 날짜와 곡선의 20세션 변화를 읽는다.
+- violated_rule: 한 대상의 한 기간 변화는 한 곳에서 정한다
+- prevention: unit-cases/macro-chapters.mjs가 2년 막대와 curveDynamics shortBp, 행의 날짜를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/macro/macro-chapters.js, scripts/unit-cases/macro-chapters.mjs
+
+## P2835 - v60.85 - 매크로 주제 탭 줄이 폰에서 가로로 넘침 (2026-12-04)
+
+- symptom/reproduction: 매크로 › 주제별 위의 주제 칩 탭 줄이 폰에서 가로로 넘쳤다(DESIGN §1.8).
+- root_cause: 주제 선택이 가로 탭 줄 하나에 모든 주제를 늘어놓았다.
+- fix: 탭 줄을 없애고 요약 행이 주제를 열며, 주제 안에서 이전/다음과 n/N 위치로 이동한다. 머리는 "매크로 요인 n개 중 부담 m개"를 센다.
+- violated_rule: 화면 안 탐색은 두 층까지, 폰 가로 넘침 0
+- prevention: unit-cases/macro-chapters.mjs가 탭 줄이 없고 주제 카드 하나만 보이며 다시 그려도 고른 주제가 유지되는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/components/macro-chapters.js, scripts/unit-cases/macro-chapters.mjs
+
+## P2834 - v60.85 - 뉴스 필터가 주요·속보 목록까지 숨김 (2026-12-04)
+
+- symptom/reproduction: 전체 뉴스에서 지역·검색 필터를 고르면 주요 뉴스와 속보 목록에서도 중요한 기사가 사라졌다.
+- root_cause: 필터가 08:00 이후 목록을 읽는 곳에서 한 번 적용되어 주요·속보 풀이 걸러진 목록을 받았다.
+- fix: 필터 패널은 전체 뉴스에만 속하고 주요·속보는 08:00 이후 전체 창을 읽는다. 속보는 필터 적용을 말하지 않는다.
+- violated_rule: 독자의 선택은 그 선택이 속한 목록에만 적용된다
+- prevention: unit-cases/reader-choices.mjs가 news.js 소스에서 걸러지지 않은 목록 읽기와 속보 호출을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/pages/news.js, scripts/unit-cases/reader-choices.mjs
+
+## P2833 - v60.85 - 용어 표시가 숫자와 단위를 갈라 놓음 (2026-12-04)
+
+- symptom/reproduction: 12/3 재연에서 포트폴리오 오늘 변화의 "1.2%p"가 "%p"만 밑줄로 표시되어 숫자와 떨어졌고, 폰의 넓은 탭 영역이 숫자를 덮었다. 머리 문장 안의 용어도 표시되었다.
+- root_cause: markTerms가 용어 문자열만 잘라 표시했고, 머리 문장 클래스는 건너뛰기 목록에 없었다.
+- fix: 단위 용어가 숫자에 붙어 있으면 숫자까지 함께 표시하고, 머리 문장(.home-headline, .opening-line, .br-hero, .source-headline)은 표시하지 않는다.
+- violated_rule: 숫자와 단위는 한 덩어리로 읽힌다
+- prevention: 게이트 없음: term-marks.js의 숫자+단위 표시와 머리 문장 건너뛰기를 단정하는 케이스가 아직 없다(추가 필요).
+- verification/residual: NONE — no gate asserts it yet
+- files: src/ui/components/term-marks.js
+
+## P2832 - v60.85 - 번역되지 않은 영어 제목·수치 수식어가 얼굴에 나옴 (2026-12-04)
+
+- symptom/reproduction: 오늘·뉴스에 영어 제목이 그대로, 실적 가이던스 값에 "+/- 5%" 같은 영어 수식어가 그대로 나왔다.
+- root_cause: 두 생산자(fetch-data, build-market-day)가 번역 판정을 따로 했고 실패 표시(titleKoFailed)가 일관되지 않았다. 발표 값의 수식어는 번역 대상이 아니었다.
+- fix: market-narrative.mjs judgeKoreanTitle 하나로 판정하고 두 생산자가 그 결과로 titleKoFailed를 표시한다. 발표 값의 수치 수식어를 한국어(±, 이상, 이하)로 바꾼다.
+- violated_rule: 얼굴의 글은 한국어다
+- prevention: ci-headline-translation-check가 판정 규칙과 두 생산자의 사용을, ci-event-briefs-check가 발표 값의 영어 수식어 0건을 본다.
+- verification/residual: node scripts/ci-headline-translation-check.mjs; node scripts/ci-event-briefs-check.mjs
+- files: scripts/producer/market-narrative.mjs, scripts/fetch-data.mjs, scripts/build-market-day.mjs, src/domain/briefing/reaction-read.js
+
+## P2831 - v60.85 - 같은 대상이 화면마다 다른 이름으로 나옴(ETF 값에 지수 이름) (2026-12-04)
+
+- symptom/reproduction: SOXX 값이 "반도체(SOXX)"로, 나스닥 100이 "나스닥100"으로, 매크로 요인 수가 "6요인"으로 화면마다 달리 쓰였다.
+- root_cause: 이름표가 화면 코드마다 문자열로 흩어져 있었다.
+- fix: src/domain/content/display-names.js 한 곳에 지수·ETF·판정 이름과 금지 표기를 두고 화면은 그것만 쓴다.
+- violated_rule: 같은 대상은 한 이름·한 값
+- prevention: ci-display-names-check가 src 문자열의 금지 표기를 규칙별 기준선 ratchet으로 센다. 렌더 측은 ci-screen-structure-check의 names 측정.
+- verification/residual: node scripts/ci-display-names-check.mjs; node scripts/ci-data-audit-contract-check.mjs
+- files: src/domain/content/display-names.js, src/domain/market/regime/leadership-verdict.js, src/domain/market/breadth/breadth-markers.js, scripts/ci-display-names-check.mjs, scripts/display-names-baseline.json
+
+## P2830 - v60.85 - 화면마다 블록이 많고 탐색 층이 깊어 질문 하나에 답이 흩어짐 (2026-12-04)
+
+- symptom/reproduction: 12/2 감사(_artifacts/ux-audit-20261202)에서 오늘·브리핑·시장 상태·종목 등 화면 최상위 블록이 7개를 넘고, 앵커 칩 줄과 폰 가로 넘침이 있었다.
+- root_cause: 화면이 기능 추가 순서대로 블록을 쌓아 "블록 하나 = 질문 하나" 구조가 없었다.
+- fix: DESIGN.md §4에 따라 화면별 블록을 다시 짰다(오늘 7블록, 시장 상태 판정·반등 블록, 종목 개요 쟁점·사업·재무, 재무 공시 순서와 방법 폴드 하나). 대체된 블록·CSS는 지웠다.
+- violated_rule: 블록 하나는 질문 하나, 화면당 7개 이하
+- prevention: ci-screen-structure-check(브라우저)가 상태별 블록·숫자·탐색 층·가로 넘침을 기준선 ratchet으로 재고 rebuilt 상태는 DESIGN 한도를 강제한다. 소스 측은 ci-market-story-check·ci-section-visual-contract.
+- verification/residual: node scripts/ci-market-story-check.mjs; node scripts/ci-section-visual-contract.mjs; node scripts/ci-screen-structure-check.mjs
+- files: index.html, src/ui/components/home-face.js, src/ui/components/company-overview.js, scripts/ci-screen-structure-check.mjs, scripts/lib/screen-structure.mjs, scripts/screen-structure-baseline.json
+
+## P2829 - v60.85 - 같은 숫자 줄이 여러 화면에 복제됨 (2026-12-04)
+
+- symptom/reproduction: 하락·직전 세션 문단과 숫자 줄이 오늘과 시장 상태 › 지금에 같이 실려 화면 간 40자 이상 같은 문장이 반복됐다(cross-screen-repeats.txt).
+- root_cause: 사실마다 소유 화면이 없어 각 화면이 같은 문장 조립을 따로 불렀다.
+- fix: 질문 소유 지도(DESIGN §2)에 따라 소유 화면만 문단을 싣고 다른 화면은 한 줄 인용과 링크로 바꾼다.
+- violated_rule: 사실 하나는 화면 하나가 소유한다
+- prevention: ci-market-story-check가 시장 상태 › 지금에서 오늘 소유 블록이 빠지고 원자료 표에 한 번만 있는지 본다. 렌더된 화면 간 중복 수는 ci-screen-structure-check(브라우저) ratchet.
+- verification/residual: node scripts/ci-market-story-check.mjs
+- files: src/ui/components/market-story.js, src/ui/components/market-regime.js, index.html, scripts/ci-market-story-check.mjs
+
+## P2828 - v60.85 - 오늘 머리 문장이 숫자를 나열함 (2026-12-04)
+
+- symptom/reproduction: 오늘·브리핑 머리 문장이 지수 등락률을 줄지어 늘어놓아 무슨 일이었는지 한 문장으로 읽히지 않았다(DESIGN §1.2: 머리 문장 숫자 2개 이하).
+- root_cause: 머리 문장이 해석 owner 없이 화면에서 수치를 이어 붙여 만들어졌다.
+- fix: 머리 문장을 session-read(주도주 대 시장, 장중 흐름 단어)로 바꾸고 숫자는 지수 4칸 스파크가 싣는다. 이유 문구는 40자 이하 한 구절.
+- violated_rule: 문장은 뜻을 말하고 숫자는 시각물이 싣는다
+- prevention: ci-market-story-check가 오늘 머리가 session-read인지, ci-day-cause-check가 이유 구절 길이를 본다. 렌더 숫자 예산은 ci-screen-structure-check(브라우저, rebuilt 상태)가 잰다.
+- verification/residual: node scripts/ci-market-story-check.mjs; node scripts/ci-day-cause-check.mjs
+- files: src/ui/components/home-face.js, src/domain/market/story/session-read.js, scripts/ci-market-story-check.mjs, scripts/ci-day-cause-check.mjs
+
+## P2827 - v60.85 - AI 산업 사건(연구소·모델·제품 발표)이 수집되지 않음 (2026-12-04)
+
+- symptom/reproduction: 12/1 정리 기사의 Cursor → Grok Build 이름 변경, Altman 에세이 등 AI 연구소 소식이 어느 피드에도 들어오지 않았고, 칩 쿼리는 빈 결과였다.
+- root_cause: 뉴스 수집이 상장 종목 중심이라 비상장 연구소와 AI 제품 발표를 대상으로 잡지 못했다.
+- fix: src/domain/news/ai-leaders.js에 AI·반도체·데이터센터 대표 기업 집합을 두고, 구성원별 피드·꽉 찬 레인 뒤의 사건 좌석·회사 그래프 링크·근거 등급으로 기업 사건 사실을 만든다.
+- violated_rule: 시장이 반응하는 주체는 상장 여부와 무관하게 수집한다
+- prevention: unit-cases/ai-leader-events.mjs가 사건 종류·피드·점수·좌석·사실 등급을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/news/ai-leaders.js, scripts/lib/news-selection.mjs, scripts/lib/telegram-signals.mjs, scripts/unit-cases/ai-leader-events.mjs
+
+## P2826 - v60.85 - 시장 종합 기사가 기업 사건보다 중요 뉴스 위를 차지함 (2026-12-04)
+
+- symptom/reproduction: 12/3 13:52Z 뉴스 › 주요 다섯 칸을 금리 종합 3건, 월가 종합, "RBC Earnings Miss as Capital Markets Fall Short"가 차지했고 Salesforce -10%와 비트코인 급락 보도는 아래 목록에 있었다.
+- root_cause: 선택 점수가 종합 기사의 주제 폭에 가산하고, 주가 반응을 밝힌 기업 사건과 원장의 이상 자산 움직임 보도에는 가산이 없었다. 은행의 "capital markets"를 종합으로 읽었다.
+- fix: subject-session-v4: 주가 반응을 밝힌 기업 사건과 두 매체 이상이 보도한 원장 이상 움직임을 종합 기사 위로 올리고, 움직임을 부른 종합 기사는 차이만 받는다.
+- violated_rule: 중요 뉴스는 움직인 대상의 사건이 먼저다
+- prevention: unit-cases/news-reaction-rank.mjs가 12/3 묶음의 순위를, ci-news-ranking-check가 거래 대 의견 점수를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-news-ranking-check.mjs
+- files: scripts/lib/news-selection.mjs, scripts/unit-cases/news-reaction-rank.mjs, scripts/ci-news-ranking-check.mjs
+
+## P2825 - v60.85 - 코드 속성 게이트 실패가 데이터 커밋을 막음 (2026-12-04)
+
+- symptom/reproduction: 코드 CI가 빨간 동안 refresh-data의 데이터 실행이 코드 속성(as-of 불변, 기록 깊이, 시계 경계) 실패로 멈춰 데이터 발행이 끊겼다.
+- root_cause: 게이트 입력 종류가 code/data 둘뿐이라 후보 데이터로 평가하는 코드 속성이 data로 분류되어 데이터 실행을 막았다.
+- fix: property 입력 종류를 더하고 qa-runner --properties가 property 게이트·섹션만 돌리는 별도 비차단 보고를 만든다. 데이터 실행은 property를 건너뛰고, push CI는 그대로 실패시킨다.
+- violated_rule: 데이터 발행은 데이터에 대한 단정만 막는다
+- prevention: ci-qa-pipeline-contract-check가 데이터 실행·속성 보고·push CI 세 경우와 refresh-data 단계 배치를 본다.
+- verification/residual: node scripts/ci-qa-pipeline-contract-check.mjs
+- files: scripts/qa-runner.mjs, scripts/lib/qa-live-data.mjs, scripts/lib/gate-sections.mjs, architecture/qa-pipeline.json, .github/workflows/refresh-data.yml, scripts/ci-qa-pipeline-contract-check.mjs
+
+## P2824 - v60.85 - 한국 투자자별 순매수가 확정 전에 수집되어 하루 늦음 (2026-12-04)
+
+- symptom/reproduction: 12/3 13:44Z kr-investor-flows.json이 여전히 12/2에서 끝났다.
+- root_cause: refresh-screener의 한국 마감 뒤 실행(16:25 KST)이 수치 확정(18:00 KST) 전이라 그날 세션을 받지 못했고 다음 수집은 하루 뒤였다.
+- fix: 수집을 refresh-data(30분 주기)로 옮기고 --if-due로 확정된 KRX 세션이 빠졌을 때만 읽는다.
+- violated_rule: 수집 시각은 원천의 확정 시각 뒤다
+- prevention: ci-korea-participation-fixture가 krFlowsDue의 16:25·18:00 이후·읽은 뒤·주말·파일 없음과 워크플로 위치를 본다.
+- verification/residual: node scripts/ci-korea-participation-fixture.mjs
+- files: scripts/fetch-kr-investor-flows.mjs, .github/workflows/refresh-data.yml, .github/workflows/refresh-screener.yml, scripts/ci-korea-participation-fixture.mjs
+
+## P2823 - v60.85 - 지난 관측의 가격이 이번 세션 움직임으로 나옴 (2026-12-04)
+
+- symptom/reproduction: 11/30 움직임 목록에 FRED 11/27 신용 스프레드가 "신용 스프레드 축소 (11/27 종가 -9bp)"로 섰다.
+- root_cause: day-account가 마지막 관측이 무버 세션보다 오래된 가격 사실도 이야기 씨앗으로 썼다.
+- fix: 원장 미국 세션보다 오래된 가격 사실은 이야기에서 빼고 날짜 있는 수준으로만 둔다.
+- violated_rule: 움직임은 그 세션의 관측만 말한다
+- prevention: unit-cases/block-windows.mjs가 11/27 스프레드가 11/30 무버가 아니고 11/30 달러는 무버인지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/briefing/day-account.js, scripts/unit-cases/block-windows.mjs, scripts/ci-esm-core-unit-check.mjs
+
+## P2822 - v60.85 - 장 마감 뒤 실적이 그 세션 움직임의 이유로 표시됨 (2026-12-04)
+
+- symptom/reproduction: 12/1 Marvell의 장 마감 뒤 실적이 같은 날 정규장 +6.0%의 이유로 오늘 왜 행에 나왔다.
+- root_cause: 이유 행이 실적 발표 시점(장 전·장중·장 마감 뒤)을 보지 않고 같은 날 실적을 이유로 썼다.
+- fix: why-rows.js reportMoment로 장 전·장중 실적만 그 세션의 이유로 쓰고, 장 마감 뒤 실적은 행의 "장 마감 뒤" 줄로, 전날 장 마감 뒤 실적은 다음 세션의 이유(날짜 포함)로 쓴다.
+- violated_rule: 이유는 움직임보다 먼저이거나 같은 세션 안이다
+- prevention: ci-esm-core-unit-check가 bmo·during·amc·전날 amc 네 경우의 행을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/why-rows.js, scripts/ci-esm-core-unit-check.mjs
+
+## P2821 - v60.85 - 장 마감 뒤 실적과 장외 반응(CRM -9%)이 하루 설명에서 빠짐 (2026-12-04)
+
+- symptom/reproduction: 12/2 Salesforce가 장 마감 뒤 실적을 내고 장외 -9%였는데 오늘·브리핑 어디에도 없었다.
+- root_cause: 원장은 정규장 종가 움직임만 사실로 만들어, 다음 종가 전의 장외 반응은 사실이 아니었다.
+- fix: briefFacts가 장 마감 뒤 실적에 extended(장외 변화)를 붙이고, 평소 일간 범위 대비 크면 최소 major로 둔다. day-account는 "장 마감 뒤 발표, 장외 거래 주가 n%" 이야기로 쓴다.
+- violated_rule: 세션 밖 반응은 세션 밖이라고 밝혀 보여 준다
+- prevention: unit-cases/market-day-sessions-live.mjs가 extended 값과 CRM 중요도를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/facts.js, src/domain/briefing/day-account.js, scripts/unit-cases/market-day-sessions-live.mjs
+
+## P2820 - v60.85 - 지난 세션의 사건이 다음 세션 오늘의 핵심을 이끔 (2026-12-04)
+
+- symptom/reproduction: 12/2 세션의 오늘의 핵심이 12/1 사건 "젠슨 황 하원 비공개 조사"로 시작하고, 자기 실적 첫 세션의 MDB -19.4%는 minor 21이었다.
+- root_cause: 사건 사실의 중요도가 날짜와 무관하게 매겨졌고, 실적 첫 세션 움직임에 가산이 없었다.
+- fix: 이전 세션의 날짜 있는 사건은 major 아래로 묶고, 자기 실적 첫 세션의 주가 움직임은 최소 major로 올린다.
+- violated_rule: 사건은 자기 세션에서만 그 세션을 이끈다
+- prevention: unit-cases/market-day-sessions-live.mjs가 이전 세션 발표의 상한과 MDB 첫 세션 major를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/facts.js, scripts/unit-cases/market-day-sessions-live.mjs
+
+## P2819 - v60.85 - 비트코인 -12% 장중 급락이 원장에 없음 (2026-12-04)
+
+- symptom/reproduction: 12/3 13:40Z 비트코인이 12% 떨어졌는데 원장은 12/2 종가(-1.3%)만 들고 있었다.
+- root_cause: 24시간 자산의 열린 버킷 관측을 원장이 읽지 않았다.
+- fix: liveObservations가 평소 일간 범위를 넘는 열린 버킷 움직임을 마지막 종가 대비 가격 사실(basis live)로 만들고, day-account는 "종가 대비 지금"으로 쓴다. 세션을 정하지 않고, 실행 시각 뒤·6시간 넘은 관측은 읽지 않는다.
+- violated_rule: 종가가 아닌 관측은 종가로 쓰지 않고 기준을 밝힌다
+- prevention: unit-cases/market-day-sessions-live.mjs가 live 사실·세션 불변·범위 안 대기·as-of·나이 상한을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/facts.js, src/domain/briefing/day-account.js, scripts/unit-cases/market-day-sessions-live.mjs
+
+## P2818 - v60.85 - 시장 하루 원장의 한국 세션이 스크리너 갱신에만 따라 하루 늦음 (2026-12-04)
+
+- symptom/reproduction: 12/3 13:44Z 원장에 12/3 코스피·코스닥 종가가 있는데도 sessions.kr이 2026-12-02였다(스크리너가 12/2 22:31Z 뒤 갱신되지 않음).
+- root_cause: facts.js가 세션을 스크리너 factorSessionDateByMarket에서만 가져왔다.
+- fix: ledgerSessions가 시장별로 스크리너 세션(moverSessions로 보존)과 원장 자신의 지수 종가 중 늦은 것을 세션으로 삼는다.
+- violated_rule: 세션 날짜는 그날 관측된 종가가 정한다
+- prevention: unit-cases/market-day-sessions-live.mjs가 스크리너보다 새 지수 종가가 세션을 정하는지, 지수 종가가 없으면 스크리너가 정하는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/facts.js, scripts/unit-cases/market-day-sessions-live.mjs
+
+## P2817 - v60.85 - 반도체(SOX)·나스닥 100 종가가 마감 3시간 뒤에야 기록됨 (2026-12-04)
+
+- symptom/reproduction: 12/1과 12/3에 sox·ndx 종가가 21:00Z 마감이 아니라 00:22Z에 history에 들어왔다. 마감 뒤 두 시간 동안 연속 시세로 읽혔다.
+- root_cause: ^NDX·^SOX(Nasdaq GIDS, 17:15:59 ET 확정)와 RSP가 미국 세션 목록(US_CASH_INDEX/펀드 목록)에 없어 deriveMarketSession이 연속 시세 규칙으로 판정했다.
+- fix: market-calendar.js의 US_CASH_INDEX에 NDX·SOX를, 펀드 목록에 RSP 등을 더하고 build-market-snapshot.mjs가 같은 목록을 읽는다.
+- violated_rule: 세션이 있는 대상은 세션 목록 하나에서 판정한다
+- prevention: ci-market-session-model-check 전수 탐색에 ^NDX/^SOX/RSP를 넣고 이전 목록을 돌연변이로 둔다. ci-history-field-time-contract-check가 기록된 관측 시각이 그 실행에서 완료 종가(MARKET_CLOSED)인지 본다.
+- verification/residual: node scripts/ci-market-session-model-check.mjs; node scripts/ci-history-field-time-contract-check.mjs
+- files: src/domain/market/session/market-calendar.js, scripts/build-market-snapshot.mjs, scripts/ci-market-session-model-check.mjs
+
+## P2816 - v60.85 - 24시간 자산의 일 종가가 기록되지 않거나 전날 값에 머묾 (2026-12-04)
+
+- symptom/reproduction: 12/2~12/4 history.json의 BTC 등 24시간 자산 행이 그날 UTC 일 종가가 아니라 전날 종가에 머물렀고, 12/3 행은 12/4 00:00Z 뒤에도 12/2 종가였다.
+- root_cause: 생산자가 시장 읽기 실행 순서로만 24시간 필드를 채워, 방금 끝난 UTC 일봉을 받기 전에 행을 닫았고 다음 실행이 고치지 않았다.
+- fix: scripts/producer/history.mjs에 settleAllDayRows·carryAllDayCells·allDayCompletedCloses를 두어 끝난 UTC 일의 종가를 쓰고, 빠진 봉은 이월·재확인·공백으로 센다. 발행된 행도 다음 갱신에서 고친다.
+- violated_rule: 한 행의 값은 그 행 날짜의 관측이다
+- prevention: ci-history-field-time-contract-check가 24시간 행을 실행 순서별로 재연하고 실제 산출물에서 끝난 UTC 일이 ALL_DAY_BAR_GAP_MS 넘게 이월되면 실패한다. 이전 실행 순서는 자기 검사로 실패해야 한다.
+- verification/residual: node scripts/ci-history-field-time-contract-check.mjs; node scripts/ci-history-session-model-check.mjs
+- files: scripts/producer/history.mjs, scripts/ci-history-field-time-contract-check.mjs, scripts/ci-history-session-model-check.mjs, architecture/model-check-coverage.json
+
+## P2815 - v60.85 - 빈 주 채팅 테스트가 날짜에 따라 실패해 배포가 막힘 (2026-12-04)
+
+- symptom/reproduction: 2026-12-03부터 매크로 주간 도구의 "일정 없는 주" 케이스가 모든 코드 리비전에서 실패했고, 배포가 확인되지 않은 데이터 커밋을 거부했다.
+- root_cause: 케이스가 오늘+400일을 일정 없는 날로 가정했는데, 일정은 달력에서 옵션 만기일을 파생하므로 고정 오프셋이 다섯 주에 한 번 만기 주에 걸린다.
+- fix: +400일에서 시작해 파생 일정 행이 없는 첫 날을 고른다(hotfix 2c9b2909e). 로컬 배치에도 같은 목적의 수정(weekSchedule로 빈 날 탐색)이 있어 병합 때 한쪽만 남긴다.
+- violated_rule: 테스트 시계는 판정이 시계와 함께 움직이지 않게 고른다
+- prevention: 빈 주를 고르는 기준이 일정 owner 자체라 규칙으로 파생되는 행이 늘어도 케이스가 움직이지 않는다.
+- verification/residual: node scripts/ci-ai-intelligence-contract-check.mjs
+- files: scripts/ci-ai-intelligence-contract-check.mjs
+
+## P2814 - v60.85 - refresh-data가 16시간 동안 미래 참조 검사의 워밍업 구간에서 실패함 (2026-12-04)
+
+- symptom/reproduction: 12/2 21:22Z부터 모든 refresh-data 실행이 ci-lookahead-check 워밍업 절에서 실패했다. 10년물 종가 하나가 짧은 기록의 상한과 전체 기록의 선 사이에 있어 두 판정이 달랐다.
+- root_cause: 워밍업 자르기가 history의 마지막 330개 버킷을 남겼는데 버킷에는 주말·휴일이 섞여 실제 세션은 약 274개였다. 금리 속도 다리는 60개 래치 세션 각각 뒤에 252개 변화 기록이 필요하다.
+- fix: 워밍업을 버킷이 아니라 세션 330개로 자르고, 파일이 필요보다 짧으면 그 사실을 적는다(hotfix 5d82de756, origin에 push됨).
+- violated_rule: 기간은 버킷이 아니라 세션으로 센다
+- prevention: ci-lookahead-check가 세션 기준 워밍업으로 전체 파일과 같은 판정을 내는지 본다.
+- verification/residual: node scripts/ci-lookahead-check.mjs
+- files: scripts/ci-lookahead-check.mjs
 
 ## P2813 - v60.84 - 차트 화면과 지수 카드의 종가가 다른 화면과 다름 (2026-12-01)
 

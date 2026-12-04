@@ -2,7 +2,7 @@
   "schemaVersion": "aio-model-check-coverage.v1",
   "gates": {
     "history-session-model": {
-      "syncedAt": "2cc6a90fb",
+      "syncedAt": "bddebcef1",
       "covers": [
         {
           "module": "scripts/producer/history.mjs",
@@ -48,6 +48,21 @@
           "module": "scripts/producer/history.mjs",
           "name": "withProvisionalCloses",
           "fingerprint": "e6844e9c70f24e84"
+        },
+        {
+          "module": "scripts/producer/history.mjs",
+          "name": "allDayCompletedCloses",
+          "fingerprint": "9f3c561896bbbf16"
+        },
+        {
+          "module": "scripts/producer/history.mjs",
+          "name": "settleAllDayRows",
+          "fingerprint": "feaf5d82d921e3ee"
+        },
+        {
+          "module": "scripts/producer/history.mjs",
+          "name": "carryAllDayCells",
+          "fingerprint": "f8f0bcc353e4ab59"
         },
         {
           "module": "src/domain/market/session/history-session.js",
@@ -137,22 +152,22 @@
       ]
     },
     "market-session-model": {
-      "syncedAt": "3d5e61d1c",
+      "syncedAt": "bddebcef1",
       "covers": [
         {
           "module": "scripts/build-market-snapshot.mjs",
           "name": "deriveMarketSession",
-          "fingerprint": "cd6d8da2dca77de5"
+          "fingerprint": "82320f5ad3c09113"
         },
         {
           "module": "scripts/build-market-snapshot.mjs",
           "name": "scheduledSession",
-          "fingerprint": "b00f8bb6289e3419"
+          "fingerprint": "0603347257494a35"
         },
         {
           "module": "src/domain/market/session/market-calendar.js",
           "name": "isLatestUsRegularClose",
-          "fingerprint": "b3a01aedf1572441"
+          "fingerprint": "d2cb54efdf464eba"
         },
         {
           "module": "src/domain/market/session/market-calendar.js",

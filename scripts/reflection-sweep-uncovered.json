@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/ci-reflection-sweep-check.mjs (DOM tier, scripts/lib/reflection-dom.mjs): route blocks the node runtime could not read, with the owner (src/ui file:line naming the id, else the index.html shell line) and why. The browser-tier sweep reads this list.",
- "dataDay": "2026-12-01",
+ "dataDay": "2026-12-03",
  "clocks": [
   "us-after",
   "kr-pre",
@@ -27,6 +27,12 @@
   },
   {
    "route": "home",
+   "block": "home-hero-desc",
+   "owner": "src/ui/components/home-face.js:93",
+   "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
+  },
+  {
+   "route": "home",
    "block": "home-hero-first",
    "owner": "index.html:2728",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
@@ -42,6 +48,12 @@
    "block": "home-operator-note",
    "owner": "src/ui/components/home-status-surface.js:22",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "home",
+   "block": "home-hero-headline",
+   "owner": "src/ui/components/home-regime.js:81",
+   "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
   },
   {
    "route": "home",
@@ -83,6 +95,18 @@
    "route": "signal",
    "block": "regime-shape",
    "owner": "src/ui/components/market-regime.js:433",
+   "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
+  },
+  {
+   "route": "signal",
+   "block": "regime-previous",
+   "owner": "src/ui/components/market-regime.js:258",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "signal",
+   "block": "regime-counts",
+   "owner": "src/ui/components/market-regime.js:430",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
   },
   {
@@ -141,6 +165,12 @@
   },
   {
    "route": "breadth",
+   "block": "breadth-screen-reading",
+   "owner": "index.html:2848",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
+  },
+  {
+   "route": "breadth",
    "block": "breadth-next",
    "owner": "src/ui/components/breadth-board.js:375",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
@@ -150,6 +180,12 @@
    "block": "sentiment-counter",
    "owner": "src/ui/components/sentiment-board.js:120",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "sentiment",
+   "block": "sentiment-screen-reading",
+   "owner": "index.html:2872",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "sentiment",
@@ -180,6 +216,12 @@
    "block": "briefing-ai-analysis",
    "owner": "index.html:2931",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
+  },
+  {
+   "route": "briefing",
+   "block": "briefing-investigation",
+   "owner": "src/ui/components/market-investigation.js:65",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "briefing",
@@ -219,6 +261,12 @@
   },
   {
    "route": "briefing",
+   "block": "briefing-tonight",
+   "owner": "src/ui/components/briefing-report.js:254",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "briefing",
    "block": "briefing-schedule",
    "owner": "src/ui/components/briefing-read.js:139",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
@@ -240,6 +288,12 @@
    "block": "charts-indexes",
    "owner": "index.html:3033",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
+  },
+  {
+   "route": "charts",
+   "block": "charts-screen-reading",
+   "owner": "src/ui/pages/charts.js:160",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "charts",
@@ -327,9 +381,21 @@
   },
   {
    "route": "macro",
+   "block": "macro-screen-reading",
+   "owner": "index.html:3012",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
+  },
+  {
+   "route": "macro",
    "block": "macro-next",
    "owner": "src/ui/components/macro-board.js:768",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
+  },
+  {
+   "route": "fxbond",
+   "block": "fxbond-screen-reading",
+   "owner": "index.html:3097",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "fxbond",
@@ -354,6 +420,12 @@
    "block": "fund-next",
    "owner": "src/ui/components/fiscal-read.js:471",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
+  },
+  {
+   "route": "themes",
+   "block": "themes-screen-reading",
+   "owner": "index.html:3201",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "themes",
@@ -411,6 +483,12 @@
   },
   {
    "route": "themes",
+   "block": "korea-screen-reading",
+   "owner": "src/ui/pages/themes.js:134",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
+  },
+  {
+   "route": "themes",
    "block": "kr-theme-container",
    "owner": "src/ui/components/kr-theme-progressive.js:6",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
@@ -426,6 +504,12 @@
    "block": "themes-next",
    "owner": "src/ui/pages/themes/sectors.js:453",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
+  },
+  {
+   "route": "theme-detail",
+   "block": "themes-screen-reading",
+   "owner": "index.html:3201",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "theme-detail",
@@ -486,6 +570,12 @@
    "block": "kr-theme-detail-content",
    "owner": "index.html:3285",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "theme-detail",
+   "block": "korea-screen-reading",
+   "owner": "src/ui/pages/themes.js:134",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "theme-detail",
@@ -926,6 +1016,12 @@
    "reason": "needs a network fetch the node tier does not make (live quote, AI call, proxy); browser tier"
   },
   {
+   "route": "ticker",
+   "block": "ticker-now",
+   "owner": "src/ui/pages/entity.js:230",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
    "route": "market-news",
    "block": "news-status-strip",
    "owner": "index.html:3904",
@@ -942,6 +1038,12 @@
    "block": "news-events",
    "owner": "src/ui/pages/news.js:879",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
+  },
+  {
+   "route": "market-news",
+   "block": "news-screen-reading",
+   "owner": "index.html:3936",
+   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "market-news",

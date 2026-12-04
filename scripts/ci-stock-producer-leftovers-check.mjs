@@ -43,7 +43,8 @@ const { createFakeDocument } = await load('scripts/lib/fake-dom.mjs');
   const report = doc.createElement('div');
   renderCompanyReport(doc, report, { story, today: '2026-11-22' });
   const reportText = report.textContent;
-  check(/10\/28 조사 당시 상향 32건/.test(reportText) && !/현재 상향/.test(reportText), 'v60.51 A5 재무 공시 실적 때 함께 확인하는 것 reads the research day, not 현재', reportText.slice(0, 300));
+  // The report face no longer repeats trading.conditions (the numbers to watch and the guidance carry them); what it does draw never says 현재 beside a frozen figure.
+  check(!/현재 상향/.test(reportText), 'v60.51 A5 재무 공시 never shows a frozen figure as 현재', reportText.slice(0, 300));
   const host = doc.createElement('div'); const outlookHost = doc.createElement('section');
   renderCompanyOverview(doc, host, { symbol: 'MU', story, profile: { name: 'Micron' }, place: { inMap: false, rivals: [], partners: [], customers: [], suppliers: [], capital: [] }, money: { rows: [] }, outlookHost });
   check(/컨센서스는 10\/28 조사 당시 최근 4주 상향 32건/.test(outlookHost.textContent), 'v60.51 A5 쟁점과 전망 강세 읽기 dates its revision count', outlookHost.textContent.slice(0, 300));
