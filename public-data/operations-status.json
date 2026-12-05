@@ -23,11 +23,11 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-05T03:16:19.194Z",
+  "generatedAt": "2026-12-05T07:31:46.423Z",
   "appRevision": "v60.85",
   "dataRevision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
-  "overall": "OPERATOR_REQUIRED",
+  "overall": "BLOCKED",
   "overallBasis": {
     "planes": [
       "durable"
@@ -41,17 +41,17 @@
   },
   "featureAvailability": {
     "market-breadth": {
-      "availability": "AVAILABLE",
+      "availability": "UNAVAILABLE",
       "asOf": "2026-12-04T17:21:03.970Z",
-      "missingReason": null,
+      "missingReason": "durable-market-cycle-stale",
       "sources": [
         "durable"
       ]
     },
     "fundamental-ranking": {
-      "availability": "AVAILABLE",
+      "availability": "DEGRADED",
       "asOf": "2026-12-05T03:09:55.512Z",
-      "missingReason": null,
+      "missingReason": "durable-market-cycle-unavailable",
       "sources": [
         "durable"
       ]
@@ -170,8 +170,8 @@
   },
   "planes": {
     "durable": {
-      "status": "CURRENT",
-      "statusCode": "CONFIGURED_HEALTHY",
+      "status": "BLOCKED",
+      "statusCode": "CONFIGURED_BROKEN",
       "source": "github-actions",
       "lastSuccessfulAt": "2026-12-04T17:21:03.970Z",
       "coverage": {
@@ -183,22 +183,22 @@
         "tier1Observed": 5
       },
       "freshness": {
-        "fresh": true,
-        "withinSla": true,
+        "fresh": false,
+        "withinSla": false,
         "coverageComplete": true,
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-04T17:21:03.970Z",
-        "ageHours": 9.92,
+        "ageHours": 14.18,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-05T03:16:19.194Z",
-        "reason": null
+        "evaluatedAt": "2026-12-05T07:31:46.423Z",
+        "reason": "market-cycle-freshness-sla-exceeded"
       },
       "readiness": {
         "secretConfigured": "OPERATOR_REQUIRED",
         "workflowWired": "CURRENT",
-        "lastCallSucceeded": "CURRENT",
-        "dataCurrent": "CURRENT",
+        "lastCallSucceeded": "BLOCKED",
+        "dataCurrent": "BLOCKED",
         "licensedForUse": "REVIEW_REQUIRED"
       }
     },
@@ -218,7 +218,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-05T03:16:19.194Z"
+        "evidenceEvaluatedAt": "2026-12-05T07:31:46.423Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -286,7 +286,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-05T03:16:19.194Z"
+        "evidenceEvaluatedAt": "2026-12-05T07:31:46.423Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -320,10 +320,10 @@
   },
   "reconciliation": {
     "tier0": {
-      "status": "MATCH",
+      "status": "BLOCKED",
       "artifact": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
-      "uiEvidence": "same-revision-contract",
-      "observedAtComplete": true
+      "uiEvidence": null,
+      "observedAtComplete": false
     },
     "artifact": "public-data/reconciliation-status.json",
     "categoryCount": 22,
@@ -474,6 +474,8 @@
     "rawProducerClaimGate": "not_applicable_for_quote_plane"
   },
   "blockers": [
+    "durable_tier0_publish_blocked",
+    "durable_market_cycle_stale",
     "ai_provider_account_refused"
   ]
 }
