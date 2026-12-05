@@ -3304,7 +3304,7 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
       && ivIssues('코스피 10/20 하락의 원인은 아직 확인되지 않았습니다.', open).length === 0);
   const promptOf = async (investigation) => {
     const prompts = [];
-    const stub = async (prompt) => { prompts.push(prompt); return { text: `${attributed}\n${va.MARKET_SENTENCE_LABEL} 오늘의 반등은 AI 투자 기대의 복귀와 하락 뒤 숨 고르기 사이에 있다.` }; };
+    const stub = async (prompt) => { prompts.push(prompt); return { text: `${attributed.replace('-3.73%로', '-3.73%(중심 흐름은 아직 정하기 이릅니다)로')}\n${va.MARKET_SENTENCE_LABEL} 오늘의 반등은 AI 투자 기대의 복귀와 하락 뒤 숨 고르기 사이에 있다.` }; };
     const warn = console.warn; const log = console.log; console.warn = () => {}; console.log = () => {};
     let run;
     try { run = await genMarketAnalysis({ ...fx.data, marketInvestigation: investigation }, fx.snapshot, { previous: null, request: stub, nowMs: Date.parse(fx.nowMs), history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, recordRejections: null }); } finally { console.warn = warn; console.log = log; }

@@ -1031,7 +1031,7 @@ export function createPortfolioPage({ root = globalThis, documentRef, store } = 
       const renderNow = () => render({ root, documentRef, store });
       rerenderPortfolio = renderNow;
       // A row reveal belongs to the visit its holding was added in: one still pending when the reader leaves (the add's
-      // own render had already drawn the row) scrolled the page on the next visit (v60.86 screen-structure 583/705).
+      // own render had already drawn the row) scrolled the page on the next visit.
       bag.add(() => { if (rerenderPortfolio === renderNow) rerenderPortfolio = null; if (root) { root.__aioPortfolioPreview = false; root._aioRevealHolding = null; } });
       renderNow();
       listenCrossTab(documentRef, root);
