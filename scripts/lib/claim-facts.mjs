@@ -146,6 +146,9 @@ export function ledgerFacts(day) {
     const abs = (value) => (Number.isFinite(value) ? Math.abs(value) : undefined);
     if (fact.kind === 'price') {
       put(fact.asset, fact.date, { change1d: fact.change, week5d: fact.week, zWeek: abs(fact.zWeek), z1d: abs(fact.z), size: priceMoveSize(fact).size });
+      // A 24-hour asset's open bucket is measured from its last close (day-account.js dateHead): the close the account
+      // names carries that close's date, not the open bucket's.
+      if (fact.basis === 'live' && fact.closeDate) facts[fact.asset].asOfBy.close = fact.closeDate;
       const family = priceFamilyOf(fact.asset);
       // A price dated before the ledger's US session (a daily series published a day late) is not that session's move:
       // the account leaves it out of the family's ranking (day-account.js priorSession), and so does this.

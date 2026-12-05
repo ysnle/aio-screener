@@ -104,6 +104,9 @@ const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/do
     { kind: 'price', asset: 'tnx', date: '2026-12-04', change: -6, z: 1.0, rank: 'lead' },
     { kind: 'price', asset: 'realYield10', date: '2026-12-03', change: 8, z: 1.99, rank: 'major' }
   ] })['family:rates']?.members || {};
+  // A 24-hour asset's open bucket names the close it is measured from: that close keeps its own date.
+  const open = ledgerFacts({ sessions: { us: '2026-12-04' }, facts: [{ kind: 'price', asset: 'eth', date: '2026-12-05', change: -7.3, z: 1.2, basis: 'live', closeDate: '2026-12-04' }] }).eth;
+  if (open?.asOfBy?.close !== '2026-12-04' || open?.asOfBy?.change1d !== '2026-12-05') failures.push(`self-test: a live price's close must be dated by its close ${JSON.stringify(open?.asOfBy)}`);
   if (!('tnx' in lagged) || 'realYield10' in lagged) failures.push(`self-test: a prior-session price must stay out of its family's ranking ${JSON.stringify(lagged)}`);
   // A figure smuggled into the text as a plain name has no claim.
   const smuggled = say('{name} 하락', { name: 'S&P 500 -1.2%' });
