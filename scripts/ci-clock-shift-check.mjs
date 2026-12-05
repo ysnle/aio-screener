@@ -190,7 +190,9 @@ process.exit(buildCloseSeries([{ date: iso(2), vix: 17 }, { date: iso(1), vix: 1
     windowEntry && windowEntry.today.status === 0 && targets.some((target) => statusOn(target.label, windowEntry.gate) === 1),
     windowEntry ? targets.map((target) => `${target.label}=${statusOn(target.label, windowEntry.gate)}`).join(', ') : 'not swept');
   // It fails exactly on the shifted days more than 20 days on (the far day among them) and passes on the others.
-  const controlExpected = (target) => ((target.at - started) / DAY > 20 ? 1 : 0);
+  // The control ages its close from that day's 00:00Z, so the expectation counts from there too (counted from the run's
+  // start, a holiday exactly 20 calendar days ahead at 15:00Z read as under 20 days once the run began after 15:00Z).
+  const controlExpected = (target) => ((target.at - Date.parse(`${today}T00:00:00Z`)) / DAY > 20 ? 1 : 0);
   check(`v60.51 the discovery control (clock read only in a module it loads; a close fixed at today) is swept, passes today and fails ${HORIZON_DAYS} days on`,
     controlEntry && controlEntry.today.status === 0 && statusOn(targets.find((target) => target.horizon).label) === 1
       && controlJobs.every(({ target }) => statusOn(target.label) === controlExpected(target)),

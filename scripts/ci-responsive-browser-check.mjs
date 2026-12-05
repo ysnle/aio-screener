@@ -101,12 +101,23 @@ try {
     });
     check(basisTarget, `${viewport.name}: no explained element to tap on #macro (v57.81)`);
     if (basisTarget) {
-      await page.waitForTimeout(150);
+      // The page's late sections move the first explained element after the route settles (slower on the CI runner), so
+      // the point is measured once the layout has stopped moving, with the element brought inside the viewport.
+      await page.evaluate(async () => {
+        let last = -1;
+        for (let i = 0; i < 20; i += 1) {
+          const now = document.querySelector('.page.active')?.scrollHeight || 0;
+          if (now === last) return;
+          last = now;
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        }
+      });
       const point = await page.evaluate(() => {
         const focusable = 'a,button,input,select,textarea,[tabindex],summary,label';
         const el = [...document.querySelectorAll('.page.active [title], .page.active [data-basis]')].find((node) => !node.matches(focusable) && !node.closest(focusable) && !node.closest('details:not([open])') && !node.querySelector(focusable) && node.getBoundingClientRect().width > 8 && node.getBoundingClientRect().height > 8);
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
         const box = el.getBoundingClientRect();
-        return { x: box.left + Math.min(box.width / 2, 20), y: box.top + box.height / 2 };
+        return { x: box.left + Math.min(box.width / 2, 20), y: box.top + box.height / 2, text: el.textContent.slice(0, 40) };
       });
       for (const [name, at] of [['page', point], ['topbar', null]]) {
         const target = at || await page.locator('#live-quote-ts').boundingBox().then((box) => box && { x: box.x + box.width / 2, y: box.y + box.height / 2 });
@@ -114,7 +125,7 @@ try {
         await page.touchscreen.tap(target.x, target.y);
         await page.waitForTimeout(300);
         const card = await page.evaluate(() => { const el = document.getElementById('aio-basis-card'); const box = el?.getBoundingClientRect(); return el && { visible: !el.hidden && box.width > 0, left: box.left, right: box.right, top: box.top, bottom: box.bottom, text: el.textContent.slice(0, 60) }; });
-        check(!!card?.visible && card.left >= 0 && card.right <= viewport.width + 1 && card.top >= 0 && card.bottom <= viewport.height + 1, `${viewport.name}: a tap on an explained ${name} element must leave #aio-basis-card visible in the viewport (v57.81)`, card);
+        check(!!card?.visible && card.left >= 0 && card.right <= viewport.width + 1 && card.top >= 0 && card.bottom <= viewport.height + 1, `${viewport.name}: a tap on an explained ${name} element must leave #aio-basis-card visible in the viewport (v57.81)`, { card, target, hit: await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return el ? `${el.tagName}.${el.className}`.slice(0, 80) : null; }, target) });
         // The bottom-left corner sits 0.4px under the sidebar's 단축키 button on tablet1024 and Chromium's touch
         // adjustment snaps the tap onto it, so the outside tap goes to the first spot with nothing interactive within 24px.
         // v60.86: five fixed corners were all blocked on phone390 #macro when the late content let the page scroll (hub
