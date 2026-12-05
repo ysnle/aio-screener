@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-05T20:21:27.435Z",
+  "generatedAt": "2026-12-05T21:03:58.671Z",
   "appRevision": "v60.86",
   "dataRevision": "market-snapshot:2026-12-05T20:21:00.445Z:ae041497",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
@@ -189,9 +189,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-05T20:21:00.445Z",
-        "ageHours": 0.01,
+        "ageHours": 0.72,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-05T20:21:27.435Z",
+        "evaluatedAt": "2026-12-05T21:03:58.671Z",
         "reason": null
       },
       "readiness": {
@@ -214,11 +214,11 @@
         "revision": "fast-quotes:193da93b",
         "sourceSha": "aed06a95af053cd3bb1335de2d9291f63a21a3f9",
         "observedAt": "2026-12-05T20:21:27.435Z",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-05T20:21:27.435Z"
+        "evidenceEvaluatedAt": "2026-12-05T21:03:58.671Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -282,11 +282,11 @@
         "providerSmokeBoundary": "blocking-deployment-workflow-only",
         "ready": true,
         "note": "Periodic live health observed; provider smoke remains a blocking deployment-workflow gate.",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-05T20:21:27.435Z"
+        "evidenceEvaluatedAt": "2026-12-05T21:03:58.671Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -314,8 +314,8 @@
       "statusCode": "RIGHTS_REVIEW_REQUIRED",
       "use": "filing-evidence",
       "coveragePct": 98.9,
-      "stored": 846,
-      "eligible": 855
+      "stored": 844,
+      "eligible": 853
     }
   },
   "reconciliation": {
