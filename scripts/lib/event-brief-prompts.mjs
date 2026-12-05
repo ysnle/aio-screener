@@ -30,8 +30,11 @@ export const POINTS_SCHEMA = { type: 'object', additionalProperties: false, requ
 export const TRANSCRIPT_SCHEMA = { type: 'object', additionalProperties: false, required: ['speaker', 'points'], properties: { speaker: STR,
   points: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: STR } } } } };
 // v59.44 (owner 2026-10-30, "왜 빠졌는지 알아야 대응이라도"): why the stock moved after the report, as reported.
-export const REASONS_SCHEMA = { type: 'object', additionalProperties: false, required: ['reasons'], properties: {
-  reasons: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['text', 'url'], properties: { text: STR, url: STR } } } } };
+// `reason`: the one reason the reports give, as a clause the screens print inside "보도는 …고 전합니다" (event-briefs.js
+// acceptReactionReason checks it); an empty clause when no report names one.
+export const REASONS_SCHEMA = { type: 'object', additionalProperties: false, required: ['reasons', 'reason'], properties: {
+  reasons: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['text', 'url'], properties: { text: STR, url: STR } } },
+  reason: { type: 'object', additionalProperties: false, required: ['clause', 'url'], properties: { clause: STR, url: STR } } } };
 
 // ---- rules ---------------------------------------------------------------------------------------------------------
 // Structured summaries of a fetched source (earnings release, FOMC statement, transcript).
@@ -99,7 +102,8 @@ export function reasonsPrompt(brief) {
   const direction = move == null ? '움직인' : move < 0 ? '하락한' : '상승한';
   return [`${brief.nameKo}(${brief.symbol}) 주가가 ${brief.eventDate} 실적 발표 뒤 ${direction} 이유로 보도된 내용(가이던스와 시장 기대의 차이, 마진, 설비투자·현금흐름, 수요 설명, 경영진 발언)을 보도와 회사 자료에서 찾아 한 줄씩 2~4개로 정리하라. 각 줄에 근거 기사 url을 붙인다.`,
     searchPointRules(['숫자는 쓰지 않는다(수치는 따로 싣는다).', '보도에 없는 추측은 쓰지 않는다.',
-      '회사 보도자료만으로 주가 반응을 설명하지 말고, 이유를 다룬 보도를 찾지 못하면 빈 배열을 돌려준다.'])].join('\n');
+      '회사 보도자료만으로 주가 반응을 설명하지 말고, 이유를 다룬 보도를 찾지 못하면 빈 배열을 돌려준다.',
+      'reason.clause에는 보도가 가장 크게 다룬 이유 하나를 숫자 없이 "-다"로 끝나는 한 절(60자 이내)로 쓴다(예: "다음 분기 매출 전망이 시장 기대에 못 미쳤다"). reason.url은 그 절의 근거 기사다. 그런 보도가 없으면 둘 다 빈 문자열이다.'])].join('\n');
 }
 
 // ---- request bodies ------------------------------------------------------------------------------------------------

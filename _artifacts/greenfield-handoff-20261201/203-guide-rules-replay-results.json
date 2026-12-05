@@ -1,0 +1,2328 @@
+{
+  "revision": "29ed5e180fdb45b4810d9ce3743e35a2caecf161",
+  "sessions": 278,
+  "through": "2026-10-08",
+  "table": {
+    "trend": [
+      "시장 상태",
+      "추세 (S&P 500)",
+      "오르는 50일선보다 1% 이상 위, 50일선 > 200일선 (한 번 양호면 50일선 아래로 마감하기 전까지 유지, 그 밖의 ±1% 안은 중립)",
+      "200일선보다 1% 넘게 아래 또는 하락하는 50일선보다 1% 넘게 아래 또는 주도 영역 이탈(SOXX가 5거래일 -6% 이상 또는 50일선보다 2% 넘게 아래 + 신저가 우위·분배일 등 확인 신호)",
+      "이동평균 추세"
+    ],
+    "breadth": [
+      "시장 상태",
+      "시장 폭 (50·200일선 위 종목 비율)",
+      "둘 다 60% 이상",
+      "하나라도 40% 미만",
+      "참여 폭"
+    ],
+    "volatility": [
+      "시장 상태",
+      "변동성 (VIX, VIX÷3개월 VIX)",
+      "VIX 17 미만(또는 18 미만이면서 5일 상승 없음), 비율 0.95 미만",
+      "VIX 25 이상 또는 비율 1 이상 또는 VIX 20 이상에서 5일 +25% (VIX 20 아래로 내려올 때까지 유지)",
+      "기간 구조 역전"
+    ],
+    "rates": [
+      "시장 상태, 금리",
+      "10년물 20일·5일 변화",
+      "-25bp 이하",
+      "+25bp 이상 또는 1년 범위 90% 위에서 상승 또는 5거래일 상승이 자체 기록 상위 5%(+10bp 아래로 줄 때까지 유지)",
+      "할인율"
+    ],
+    "credit": [
+      "시장 상태, 신용",
+      "하이일드 스프레드 (ICE BofA)",
+      "350bp 미만, 5일 축소",
+      "450bp 이상 또는 5일 +25bp 또는 20일 확대 폭이 자체 기록 상위 10%(20일 +25bp 밑으로 줄고 5일 확대가 +15bp 밑일 때까지 유지)",
+      "신용 스트레스"
+    ],
+    "commodities": [
+      "시장 상태, 유가와 달러",
+      "WTI, 달러 지수 (20일)",
+      "WTI -5% 이하, 달러 하락",
+      "WTI +10% 또는 1년 범위 85% 또는 달러 +2.5%(1년 범위 80% 위면 +2%)",
+      "물가·금융 여건"
+    ],
+    "korea": [
+      "한국 참고",
+      "원/달러, 엔/달러 (20일)",
+      "원/달러 -2% 이하",
+      "원/달러 +2% 또는 엔 3% 이상 강세",
+      "2024년 8월 엔 캐리 청산"
+    ],
+    "growth": [
+      "매크로, 성장",
+      "Sahm 지표, 일자리 3개월 평균",
+      "Sahm 0.3%p 미만, 10만 명 이상",
+      "Sahm 0.5%p 이상 또는 3개월 평균 감소",
+      "Sahm (2019)"
+    ],
+    "inflation": [
+      "매크로, 물가",
+      "근원 PCE (전년 대비), 근원 PCE·CPI 3개월 속도",
+      "2.5% 이하, 3개월 속도가 1년치 이하, 근원 PCE·CPI 어느 쪽도 재가속 아님",
+      "3.1% 이상(3% 선 + 0.1%p) 또는 2.5% 이상에서 근원 PCE·CPI가 함께 재가속(3개월 속도가 1년치보다 0.5%p 이상 빠름, 한쪽만이면 엇갈림)",
+      "FOMC 목표 2%"
+    ],
+    "policy": [
+      "매크로, 통화정책",
+      "2년물 − 기준금리, 실질 기준금리",
+      "-0.25%p 이하",
+      "+0.25%p 이상 또는 실질 2% 이상",
+      "FOMC 장기 금리 전망"
+    ],
+    "fearGreed": [
+      "투자 심리",
+      "CNN 공포·탐욕 (참고 지표)",
+      "판정에 넣지 않음",
+      "판정에 넣지 않음",
+      "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75"
+    ]
+  },
+  "perAxis": {
+    "trend": 5,
+    "breadth": 4,
+    "volatility": 5,
+    "rates": 4,
+    "credit": 5,
+    "commodities": 4,
+    "korea": 4,
+    "growth": 4,
+    "inflation": 6,
+    "policy": 4,
+    "fearGreed": 12
+  },
+  "cases": [
+    {
+      "axis": "trend",
+      "name": "rising",
+      "input": {
+        "spx": "rising linear"
+      },
+      "guideImplication": "favorable",
+      "id": "trend",
+      "state": "favorable",
+      "observed": [
+        [
+          "S&P 500",
+          "7,662.00 (20일 +1.6%)"
+        ],
+        [
+          "50일선 대비",
+          "+1.96% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+        ],
+        [
+          "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+          "정배열, 종가 7,662 / 5일 7,650 / 10일 7,635 / 20일 7,605"
+        ],
+        [
+          "장기 추세 (20·50·100·200일 평균선의 순서)",
+          "정배열, 20일 7,605 / 50일 7,515 / 100일 7,365 / 200일 7,065"
+        ],
+        [
+          "50일선 / 200일선",
+          "7,515 / 7,065"
+        ],
+        [
+          "50일선 방향",
+          "상승"
+        ],
+        [
+          "1년 고점 대비",
+          "0.0%"
+        ],
+        [
+          "러셀 2000",
+          "2,554.00, 50일선 +2.0%, 200일선 +8.5%, 1년 고점 대비 0.0%, 5거래일 +0.4%"
+        ],
+        [
+          "반도체 (SOXX)",
+          "360.80, 50일선 +2.8%, 200일선 +12.4%, 1년 고점 대비 0.0%, 5거래일 +0.6%"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 +0.4% 상승"
+        ],
+        [
+          "판정 사유",
+          "상승하는 50일선 위, 50일선이 200일선 위"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "trend",
+      "name": "line-hold",
+      "input": {
+        "spx": "close returns to the rising 50-session line after entering"
+      },
+      "guideImplication": "favorable via hold",
+      "id": "trend",
+      "state": "favorable",
+      "observed": [
+        [
+          "S&P 500",
+          "7,518.00 (20일 -0.3%)"
+        ],
+        [
+          "50일선 대비",
+          "+0.08% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+        ],
+        [
+          "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+          "혼조, 종가 7,518 / 5일 7,621 / 10일 7,621 / 20일 7,598"
+        ],
+        [
+          "장기 추세 (20·50·100·200일 평균선의 순서)",
+          "정배열, 20일 7,598 / 50일 7,512 / 100일 7,364 / 200일 7,064"
+        ],
+        [
+          "50일선 / 200일선",
+          "7,512 / 7,064"
+        ],
+        [
+          "50일선 방향",
+          "상승"
+        ],
+        [
+          "1년 고점 대비",
+          "-1.8%"
+        ],
+        [
+          "러셀 2000",
+          "2,554.00, 50일선 +2.0%, 200일선 +8.5%, 1년 고점 대비 0.0%, 5거래일 +0.4%"
+        ],
+        [
+          "반도체 (SOXX)",
+          "360.80, 50일선 +2.8%, 200일선 +12.4%, 1년 고점 대비 0.0%, 5거래일 +0.6%"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 -1.5% 하락"
+        ],
+        [
+          "판정 사유",
+          "양호 유지(50일선 위 마감 동안) (7/16부터)"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "trend",
+      "name": "leadership-cap",
+      "input": {
+        "soxx5": -8,
+        "rutUnder200": true,
+        "spx": "unchanged favorable path"
+      },
+      "guideImplication": "no cap in favorable column",
+      "id": "trend",
+      "state": "neutral",
+      "observed": [
+        [
+          "S&P 500",
+          "7,662.00 (20일 +1.6%)"
+        ],
+        [
+          "50일선 대비",
+          "+1.96% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+        ],
+        [
+          "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+          "정배열, 종가 7,662 / 5일 7,650 / 10일 7,635 / 20일 7,605"
+        ],
+        [
+          "장기 추세 (20·50·100·200일 평균선의 순서)",
+          "정배열, 20일 7,605 / 50일 7,515 / 100일 7,365 / 200일 7,065"
+        ],
+        [
+          "50일선 / 200일선",
+          "7,515 / 7,065"
+        ],
+        [
+          "50일선 방향",
+          "상승"
+        ],
+        [
+          "1년 고점 대비",
+          "0.0%"
+        ],
+        [
+          "러셀 2000",
+          "2,273.06, 50일선 -9.1%, 200일선 -3.4%, 1년 고점 대비 -10.9%, 5거래일 -10.7%"
+        ],
+        [
+          "반도체 (SOXX)",
+          "330.10, 50일선 -5.8%, 200일선 +2.9%, 1년 고점 대비 -8.4%, 5거래일 -8.0%"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 +0.4% 상승"
+        ],
+        [
+          "판정 사유",
+          "반도체·러셀 2000 동반 약세로 양호 제한"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "trend",
+      "name": "negative-control",
+      "input": {
+        "spx": "falling; close just beyond 1% under the 200-session line"
+      },
+      "guideImplication": "burden",
+      "id": "trend",
+      "state": "burden",
+      "observed": [
+        [
+          "S&P 500",
+          "6,867.59 (20일 +6.3%)"
+        ],
+        [
+          "50일선 대비",
+          "+5.73% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+        ],
+        [
+          "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+          "혼조, 종가 6,868 / 5일 6,456 / 10일 6,418 / 20일 6,421"
+        ],
+        [
+          "장기 추세 (20·50·100·200일 평균선의 순서)",
+          "역배열, 20일 6,421 / 50일 6,496 / 100일 6,640 / 200일 6,938"
+        ],
+        [
+          "50일선 / 200일선",
+          "6,496 / 6,938"
+        ],
+        [
+          "50일선 방향",
+          "하락"
+        ],
+        [
+          "1년 고점 대비",
+          "-12.4%"
+        ],
+        [
+          "러셀 2000",
+          "2,554.00, 50일선 +2.0%, 200일선 +8.5%, 1년 고점 대비 0.0%, 5거래일 +0.4%"
+        ],
+        [
+          "반도체 (SOXX)",
+          "360.80, 50일선 +2.8%, 200일선 +12.4%, 1년 고점 대비 0.0%, 5거래일 +0.6%"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 +7.8% 상승"
+        ],
+        [
+          "판정 사유",
+          "200일선 아래"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "trend",
+      "name": "missing-long-average",
+      "input": {
+        "sessions": 110
+      },
+      "guideImplication": "no explicit missing-data rule",
+      "id": "trend",
+      "state": "unknown",
+      "observed": [
+        [
+          "S&P 500",
+          "7,662.00 (20일 +1.6%)"
+        ],
+        [
+          "50일선 대비",
+          "+1.96% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+        ],
+        [
+          "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+          "정배열, 종가 7,662 / 5일 7,650 / 10일 7,635 / 20일 7,605"
+        ],
+        [
+          "50일선 방향",
+          "상승"
+        ],
+        [
+          "1년 고점 대비",
+          "0.0%"
+        ],
+        [
+          "러셀 2000",
+          "2,554.00, 50일선 +2.0%, 1년 고점 대비 0.0%, 5거래일 +0.4%"
+        ],
+        [
+          "반도체 (SOXX)",
+          "360.80, 50일선 +2.8%, 1년 고점 대비 0.0%, 5거래일 +0.6%"
+        ],
+        [
+          "판정 사유",
+          "종가 기록 200거래일 미만"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "breadth",
+      "name": "entry-broad",
+      "input": {
+        "breadth50": 60,
+        "breadth200": 60
+      },
+      "guideImplication": "favorable",
+      "id": "breadth",
+      "state": "favorable",
+      "observed": [
+        [
+          "50일선 위 종목 (중기)",
+          "60%, 기록 252일 중 0백분위"
+        ],
+        [
+          "200일선 위 종목 (장기)",
+          "60%, 기록 252일 중 0백분위"
+        ],
+        [
+          "러셀 2000 vs S&P 500 (20일)",
+          "+1.6% vs +1.6%"
+        ],
+        [
+          "판정 사유",
+          "50일선·200일선 위 비율 모두 양호 기준 이상"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "breadth",
+      "name": "exit-not-yet",
+      "input": {
+        "breadth50": [
+          37,
+          42,
+          42
+        ],
+        "breadth200": 68
+      },
+      "guideImplication": "burden trigger no longer shown",
+      "id": "breadth",
+      "state": "burden",
+      "observed": [
+        [
+          "50일선 위 종목 (중기)",
+          "42%, 기록 252일 중 1백분위"
+        ],
+        [
+          "200일선 위 종목 (장기)",
+          "68%, 기록 252일 중 50백분위"
+        ],
+        [
+          "러셀 2000 vs S&P 500 (20일)",
+          "+1.6% vs +1.6%"
+        ],
+        [
+          "판정 사유",
+          "부담 유지(회복 기준 아래) (10/6부터)"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "breadth",
+      "name": "release",
+      "input": {
+        "breadth50": [
+          37,
+          42,
+          45
+        ],
+        "breadth200": 68
+      },
+      "guideImplication": "neutral",
+      "id": "breadth",
+      "state": "neutral",
+      "observed": [
+        [
+          "50일선 위 종목 (중기)",
+          "45%, 기록 252일 중 1백분위"
+        ],
+        [
+          "200일선 위 종목 (장기)",
+          "68%, 기록 252일 중 50백분위"
+        ],
+        [
+          "러셀 2000 vs S&P 500 (20일)",
+          "+1.6% vs +1.6%"
+        ],
+        [
+          "판정 사유",
+          "참여 비율 중간"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "breadth",
+      "name": "missing-pair",
+      "input": {},
+      "guideImplication": "no explicit missing-data rule",
+      "id": "breadth",
+      "state": "unknown",
+      "observed": [
+        [
+          "러셀 2000 vs S&P 500 (20일)",
+          "+1.6% vs +1.6%"
+        ],
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "basis": "미수신",
+      "basisStatus": "missing",
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "volatility",
+      "name": "plain-low",
+      "input": {
+        "vix": 14,
+        "vix3m": 23
+      },
+      "guideImplication": "favorable",
+      "id": "volatility",
+      "state": "favorable",
+      "observed": [
+        [
+          "VIX",
+          "14.00 (5일 0%)"
+        ],
+        [
+          "단기 불안 비율",
+          "0.61 (정상)"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 0% 횡보"
+        ],
+        [
+          "판정 사유",
+          "VIX 낮음, 기간 구조 정상"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "volatility",
+      "name": "acceleration-under-17",
+      "input": {
+        "vix5Back": 14,
+        "level": 16,
+        "vix3m": 23
+      },
+      "guideImplication": "favorable",
+      "id": "volatility",
+      "state": "neutral",
+      "observed": [
+        [
+          "VIX",
+          "16.00 (5일 +14%)"
+        ],
+        [
+          "단기 불안 비율",
+          "0.70 (정상)"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 +14% 상승"
+        ],
+        [
+          "판정 사유",
+          "양호 수준이지만 5거래일 상승 폭 큼 (5거래일 전 10/1 14.00)"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "volatility",
+      "name": "still-inverted-under-20",
+      "input": {
+        "vix": 19,
+        "vix3m": 19
+      },
+      "guideImplication": "burden via ratio",
+      "id": "volatility",
+      "state": "burden",
+      "observed": [
+        [
+          "VIX",
+          "19.00 (5일 +36%)"
+        ],
+        [
+          "단기 불안 비율",
+          "1.00 (역전, 단기 불안)"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "5거래일 +36% 상승"
+        ],
+        [
+          "판정 사유",
+          "기간 구조 역전"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "volatility",
+      "name": "recovery-composite",
+      "input": {
+        "previous": 26,
+        "now": 18,
+        "vix5Back": 14,
+        "vix3m": 23
+      },
+      "guideImplication": "only lists return under 20",
+      "id": "volatility",
+      "state": "burden",
+      "observed": [
+        [
+          "VIX",
+          "18.00 (5일 +29%)"
+        ],
+        [
+          "단기 불안 비율",
+          "0.78 (정상)"
+        ],
+        [
+          "최근 흐름 (5거래일)",
+          "10/1 14.00 → 10/7 26.00 +86%, 이후 하루 -31% 하락"
+        ],
+        [
+          "판정 사유",
+          "부담 유지(해제 조건 미충족) (10/7부터)"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "volatility",
+      "name": "missing-vix",
+      "input": {
+        "vix": null
+      },
+      "guideImplication": "no explicit missing-data rule",
+      "id": "volatility",
+      "state": "unknown",
+      "observed": [
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "basis": "미수신",
+      "basisStatus": "missing",
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "rates",
+      "name": "fall-no-stock-stress",
+      "input": {
+        "tnx20": -25,
+        "spx20": "positive"
+      },
+      "guideImplication": "favorable",
+      "id": "rates",
+      "state": "favorable",
+      "observed": [
+        [
+          "미 10년물",
+          "3.85% (5거래일 -25bp, 20일 -25bp)"
+        ],
+        [
+          "1년 범위 내 위치",
+          "0%"
+        ],
+        [
+          "5거래일 급등 기준",
+          "+15bp 이상이면 부담"
+        ],
+        [
+          "판정 사유",
+          "20거래일 하락 기준 이하"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "rates",
+      "name": "fall-with-stock-stress",
+      "input": {
+        "tnx20": -25,
+        "spx20": -4.5
+      },
+      "guideImplication": "favorable",
+      "id": "rates",
+      "state": "neutral",
+      "observed": [
+        [
+          "미 10년물",
+          "3.85% (5거래일 -25bp, 20일 -25bp)"
+        ],
+        [
+          "1년 범위 내 위치",
+          "0%"
+        ],
+        [
+          "5거래일 급등 기준",
+          "+15bp 이상이면 부담"
+        ],
+        [
+          "판정 사유",
+          "금리 하락에 S&P 500 20거래일 하락 동반"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "rates",
+      "name": "entry-boundary",
+      "input": {
+        "tnx20": 25
+      },
+      "guideImplication": "burden",
+      "id": "rates",
+      "state": "burden",
+      "observed": [
+        [
+          "미 10년물",
+          "4.35% (5거래일 +25bp, 20일 +25bp)"
+        ],
+        [
+          "1년 범위 내 위치",
+          "100%"
+        ],
+        [
+          "5거래일 급등 기준",
+          "+15bp 이상이면 부담, +10bp 아래로 줄 때까지 유지"
+        ],
+        [
+          "판정 사유",
+          "20거래일 상승 기준 이상 · 5거래일 급등 (지난 252번의 5거래일 변화 중 가장 큰 폭)"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "rates",
+      "name": "missing-20",
+      "input": {
+        "rows": 15
+      },
+      "guideImplication": "no explicit missing-data rule",
+      "id": "rates",
+      "state": "unknown",
+      "observed": [
+        [
+          "미 10년물",
+          "4.10% (5거래일 0bp, 20일 —)"
+        ],
+        [
+          "5거래일 급등 기준",
+          "+25bp 이상이면 부담"
+        ],
+        [
+          "판정 사유",
+          "20일 변화 계산 기록 부족"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "credit",
+      "name": "calm-positive-boundary",
+      "input": {
+        "hyBp": 340,
+        "hy5": 5,
+        "hy20": 10
+      },
+      "guideImplication": "favorable requirement not met",
+      "state": "favorable"
+    },
+    {
+      "axis": "credit",
+      "name": "twenty-day-widening",
+      "input": {
+        "hyBp": 340,
+        "hy5": -1,
+        "hy20": 25
+      },
+      "guideImplication": "favorable",
+      "state": "neutral"
+    },
+    {
+      "axis": "credit",
+      "name": "lower-rated-dispersion",
+      "input": {
+        "hyBp": 340,
+        "hy5": -1,
+        "hy20": 10,
+        "lowerRated": true
+      },
+      "guideImplication": "favorable",
+      "state": "neutral"
+    },
+    {
+      "axis": "credit",
+      "name": "stress-level-boundary",
+      "input": {
+        "hyBp": 450,
+        "hy5": 0
+      },
+      "guideImplication": "burden",
+      "state": "burden"
+    },
+    {
+      "axis": "credit",
+      "name": "missing-level",
+      "input": {
+        "hyBp": null,
+        "hy5": 40
+      },
+      "guideImplication": "no explicit missing-data rule",
+      "state": "unknown"
+    },
+    {
+      "axis": "commodities",
+      "name": "flat-dollar",
+      "input": {
+        "wti20": -7.5,
+        "brent20": -8.14,
+        "dxy20": 0
+      },
+      "guideImplication": "requires falling DXY",
+      "id": "commodities",
+      "state": "favorable",
+      "observed": [
+        [
+          "WTI",
+          "74.00달러 (20일 -7.5%)"
+        ],
+        [
+          "WTI 1년 범위 내 위치",
+          "0%"
+        ],
+        [
+          "달러 지수",
+          "100.00 (20일 0.0%)"
+        ],
+        [
+          "판정 사유",
+          "유가·달러 동반 하락"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "commodities",
+      "name": "split-crudes",
+      "input": {
+        "wti20": -7.5,
+        "brent20": 8.14,
+        "dxy20": 0
+      },
+      "guideImplication": "no Brent confirmation rule",
+      "id": "commodities",
+      "state": "neutral",
+      "observed": [
+        [
+          "WTI",
+          "74.00달러 (20일 -7.5%)"
+        ],
+        [
+          "WTI 1년 범위 내 위치",
+          "0%"
+        ],
+        [
+          "달러 지수",
+          "100.00 (20일 0.0%)"
+        ],
+        [
+          "브렌트",
+          "93.00달러 (20일 +8.1%, WTI와 같은 날 차이 19.0달러)"
+        ],
+        [
+          "판정 사유",
+          "유가·달러 중립 범위 · 브렌트·WTI 가격 차이 이례적, 유가 방향 판정 보류"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "commodities",
+      "name": "dollar-crosses-buffer",
+      "input": {
+        "dxy20": 3
+      },
+      "guideImplication": "burden",
+      "id": "commodities",
+      "state": "burden",
+      "observed": [
+        [
+          "WTI",
+          "80.00달러 (20일 0.0%)"
+        ],
+        [
+          "달러 지수",
+          "103.00 (20일 +3.0%, 1년 범위 100%)"
+        ],
+        [
+          "판정 사유",
+          "달러 강세"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "commodities",
+      "name": "missing-legs",
+      "input": {},
+      "guideImplication": "no explicit missing-data rule",
+      "id": "commodities",
+      "state": "unknown",
+      "observed": [
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "basis": "미수신",
+      "basisStatus": "missing",
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "korea",
+      "name": "confirmed-strength",
+      "input": {
+        "usdkrw20": -3,
+        "usdjpy20": 0
+      },
+      "guideImplication": "favorable",
+      "id": "korea",
+      "state": "favorable",
+      "observed": [
+        [
+          "원/달러",
+          "1,358.0원 (20거래일 -3.0%, 20일 평균 -1.6%)"
+        ],
+        [
+          "엔/달러",
+          "145.00엔 (20일 0.0%)"
+        ],
+        [
+          "판정 사유",
+          "원화 강세"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "korea",
+      "name": "only-the-endpoint",
+      "input": {
+        "usdkrw20": -3,
+        "remainder": "flat"
+      },
+      "guideImplication": "favorable",
+      "id": "korea",
+      "state": "neutral",
+      "observed": [
+        [
+          "원/달러",
+          "1,358.0원 (20거래일 -3.0%, 20일 평균 -0.1%)"
+        ],
+        [
+          "엔/달러",
+          "145.00엔 (20일 0.0%)"
+        ],
+        [
+          "판정 사유",
+          "20일 평균은 같은 방향 아님 (시작점 9/10)"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "korea",
+      "name": "strong-yen-overrides",
+      "input": {
+        "usdkrw20": -3,
+        "usdjpy20": -3.45
+      },
+      "guideImplication": "both shown without precedence",
+      "id": "korea",
+      "state": "burden",
+      "observed": [
+        [
+          "원/달러",
+          "1,358.0원 (20거래일 -3.0%, 20일 평균 -1.6%)"
+        ],
+        [
+          "엔/달러",
+          "140.00엔 (20일 -3.4%)"
+        ],
+        [
+          "판정 사유",
+          "엔 급강세"
+        ]
+      ],
+      "basis": "10/8",
+      "basisStatus": "aligned",
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "korea",
+      "name": "missing-legs",
+      "input": {},
+      "guideImplication": "no explicit missing-data rule",
+      "id": "korea",
+      "state": "unknown",
+      "observed": [
+        [
+          "엔/달러",
+          "수집 시작 대기"
+        ],
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "basis": "미수신",
+      "basisStatus": "missing",
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "growth",
+      "name": "solid-employment",
+      "input": {
+        "sahm": 0,
+        "avg3K": 150
+      },
+      "guideImplication": "favorable",
+      "id": "growth",
+      "state": "favorable",
+      "observed": [
+        [
+          "판정 사유",
+          "Sahm 지표 주의 기준 미만, 일자리 3개월 평균 기준 이상 (Sahm 0.00%p, 3개월 평균 +15만 명)"
+        ],
+        [
+          "실업률",
+          "4.1%"
+        ],
+        [
+          "Sahm 지표",
+          "0.00%p (0.3%p 이상이면 둔화, 0.5%p 이상이면 침체 신호)"
+        ],
+        [
+          "일자리 3개월 평균",
+          "+15만 명 (그 전 3개월 +15만 명)"
+        ]
+      ],
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "growth",
+      "name": "sahm-above-line-alone",
+      "input": {
+        "sahm": 0.6000000000000005,
+        "avg3K": 150
+      },
+      "guideImplication": "burden",
+      "id": "growth",
+      "state": "burden",
+      "observed": [
+        [
+          "판정 사유",
+          "Sahm 지표 침체 신호 기준 이상 (0.60%p, 기준 0.5%p)"
+        ],
+        [
+          "실업률",
+          "4.7%"
+        ],
+        [
+          "Sahm 지표",
+          "0.60%p (0.3%p 이상이면 둔화, 0.5%p 이상이면 침체 신호)"
+        ],
+        [
+          "일자리 3개월 평균",
+          "+15만 명 (그 전 3개월 +15만 명)"
+        ]
+      ],
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "growth",
+      "name": "layoffs-alternate",
+      "input": {
+        "sahm": 0,
+        "avg3K": 150,
+        "joltsLayoffs": "rising"
+      },
+      "guideImplication": "favorable",
+      "id": "growth",
+      "state": "burden",
+      "observed": [
+        [
+          "판정 사유",
+          "해고 급증 (고용 둔화 5단계) (JOLTS 해고 1년 전보다 증가)"
+        ],
+        [
+          "실업률",
+          "4.1%"
+        ],
+        [
+          "Sahm 지표",
+          "0.00%p (0.3%p 이상이면 둔화, 0.5%p 이상이면 침체 신호)"
+        ],
+        [
+          "일자리 3개월 평균",
+          "+15만 명 (그 전 3개월 +15만 명)"
+        ]
+      ],
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "growth",
+      "name": "no-labor-inputs",
+      "input": {},
+      "guideImplication": "no explicit missing-data rule",
+      "id": "growth",
+      "state": "unknown",
+      "observed": [
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "inflation",
+      "name": "level-threshold",
+      "input": {
+        "yoy": 3.1,
+        "acceleration": null
+      },
+      "guideImplication": "burden",
+      "id": "inflation",
+      "state": "burden",
+      "observed": [
+        [
+          "판정 사유",
+          "근원 PCE 수준 기준 이상 (3.1%, 기준 3.1%)"
+        ],
+        [
+          "근원 PCE (전년 대비)",
+          "3.1% (목표 2% 대비 +1.1%p)"
+        ]
+      ],
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "inflation",
+      "name": "level-below-threshold",
+      "input": {
+        "yoy": 3.099,
+        "acceleration": null
+      },
+      "guideImplication": "neutral",
+      "id": "inflation",
+      "state": "neutral",
+      "observed": [
+        [
+          "판정 사유",
+          "근원 PCE 수준 기준 미만 (3.1%, 기준 3.1%) · 재가속 신호 없음 · 3개월 속도 기록 부족"
+        ],
+        [
+          "근원 PCE (전년 대비)",
+          "3.1% (목표 2% 대비 +1.1%p)"
+        ]
+      ],
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "inflation",
+      "name": "two-measures-speed-up",
+      "input": {
+        "yoy": 3.015194478268035,
+        "pace": 5.499999999999994,
+        "direction": "up"
+      },
+      "guideImplication": "burden",
+      "id": "inflation",
+      "state": "burden",
+      "observed": [
+        [
+          "판정 사유",
+          "근원 물가 3개월 속도 재가속 (근원 PCE 10월 3개월 연율 5.5%, 1년치 3.0%)"
+        ],
+        [
+          "근원 PCE (전년 대비)",
+          "3.0% (목표 2% 대비 +1.0%p)"
+        ],
+        [
+          "근원 PCE 3개월 속도 (연율)",
+          "5.5% — 1년치(전년 대비)보다 빠름"
+        ],
+        [
+          "근원 CPI 3개월 속도 (연율)",
+          "4.9% (26년 10월, 전년 대비 2.9%)"
+        ],
+        [
+          "물가 방향 (PCE·CPI)",
+          "상승 — 근원 PCE(10월) 재가속(3개월 연율 5.5%, 전년 대비 3.0%), 근원 CPI(10월) 재가속(3개월 연율 4.9%, 전년 대비 2.9%)"
+        ],
+        [
+          "6개월 전 근원 PCE",
+          "2.2%"
+        ]
+      ],
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "inflation",
+      "name": "one-published-measure",
+      "input": {
+        "yoy": 3.015194478268035,
+        "pace": 5.499999999999994,
+        "direction": "up",
+        "single": true
+      },
+      "guideImplication": "both PCE and CPI must reaccelerate",
+      "id": "inflation",
+      "state": "burden",
+      "observed": [
+        [
+          "판정 사유",
+          "근원 물가 3개월 속도 재가속 (근원 PCE 10월 3개월 연율 5.5%, 1년치 3.0%)"
+        ],
+        [
+          "근원 PCE (전년 대비)",
+          "3.0% (목표 2% 대비 +1.0%p)"
+        ],
+        [
+          "근원 PCE 3개월 속도 (연율)",
+          "5.5% — 1년치(전년 대비)보다 빠름"
+        ],
+        [
+          "물가 방향 (근원 PCE만)",
+          "상승 — 근원 PCE(10월) 재가속(3개월 연율 5.5%, 전년 대비 3.0%)"
+        ],
+        [
+          "6개월 전 근원 PCE",
+          "2.2%"
+        ]
+      ],
+      "verdictLabel": "부담"
+    },
+    {
+      "axis": "inflation",
+      "name": "lower-level-snapshot-fallback",
+      "input": {
+        "yoy": 2.4,
+        "pace": null,
+        "lastChange": -0.1
+      },
+      "guideImplication": "needs 3-month pace",
+      "id": "inflation",
+      "state": "favorable",
+      "observed": [
+        [
+          "판정 사유",
+          "근원 PCE 목표 근처, 3개월 속도 1년치 이하 (2.4%)"
+        ],
+        [
+          "근원 PCE (전년 대비)",
+          "2.4% (목표 2% 대비 +0.4%p)"
+        ]
+      ],
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "inflation",
+      "name": "no-price-pair",
+      "input": {
+        "yoy": 2.4,
+        "pace": null
+      },
+      "guideImplication": "no explicit missing leg rule",
+      "id": "inflation",
+      "state": "neutral",
+      "observed": [
+        [
+          "판정 사유",
+          "근원 PCE 수준 기준 미만 (2.4%, 기준 3.1%) · 재가속 신호 없음 · 3개월 속도 기록 부족"
+        ],
+        [
+          "근원 PCE (전년 대비)",
+          "2.4% (목표 2% 대비 +0.4%p)"
+        ]
+      ],
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "policy",
+      "name": "cuts-priced",
+      "input": {
+        "pricing": -0.5,
+        "real": 1.225
+      },
+      "guideImplication": "favorable",
+      "id": "policy",
+      "state": "favorable",
+      "observed": [
+        [
+          "판정 사유",
+          "2년물이 기준금리 중간값보다 기준 이상 낮음 (-0.50%p)"
+        ],
+        [
+          "연준 목표 범위",
+          "3.50~3.75%"
+        ],
+        [
+          "2년물 − 기준금리 중간값",
+          "-0.50%p (기준금리보다 뚜렷이 낮은 수준)"
+        ],
+        [
+          "실질 기준금리 (중간값 − 근원 PCE)",
+          "1.2% (중립 약 1%)"
+        ]
+      ],
+      "verdictLabel": "양호"
+    },
+    {
+      "axis": "policy",
+      "name": "cuts-with-inflation-burden",
+      "input": {
+        "pricing": -0.5,
+        "inflation": "burden"
+      },
+      "guideImplication": "favorable",
+      "id": "policy",
+      "state": "neutral",
+      "observed": [
+        [
+          "판정 사유",
+          "2년물이 기준금리 중간값 부근 (-0.50%p)"
+        ],
+        [
+          "연준 목표 범위",
+          "3.50~3.75%"
+        ],
+        [
+          "2년물 − 기준금리 중간값",
+          "-0.50%p (기준금리보다 뚜렷이 낮은 수준)"
+        ],
+        [
+          "실질 기준금리 (중간값 − 근원 PCE)",
+          "0.4% (중립 약 1%)"
+        ]
+      ],
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "policy",
+      "name": "cuts-with-growth-burden",
+      "input": {
+        "pricing": -0.5,
+        "growth": "burden"
+      },
+      "guideImplication": "favorable",
+      "id": "policy",
+      "state": "neutral",
+      "observed": [
+        [
+          "판정 사유",
+          "2년물 인하 반영, 성장 부담으로 양호 제한 (-0.50%p)"
+        ],
+        [
+          "연준 목표 범위",
+          "3.50~3.75%"
+        ],
+        [
+          "2년물 − 기준금리 중간값",
+          "-0.50%p (기준금리보다 뚜렷이 낮은 수준)"
+        ],
+        [
+          "실질 기준금리 (중간값 − 근원 PCE)",
+          "1.2% (중립 약 1%)"
+        ]
+      ],
+      "verdictLabel": "중립"
+    },
+    {
+      "axis": "policy",
+      "name": "mismatched-target-range",
+      "input": {
+        "lowerDate": "2026-10-29",
+        "upperDate": "2026-10-30"
+      },
+      "guideImplication": "no explicit date gate",
+      "id": "policy",
+      "state": "unknown",
+      "observed": [
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "verdictLabel": "확인 불가"
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 24.99
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 24.99,
+        "label": "공포",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 25
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 25,
+        "label": "공포",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 44.99
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 44.99,
+        "label": "중립",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 45
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 45,
+        "label": "중립",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 55
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 55,
+        "label": "중립",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 55.01
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 55.01,
+        "label": "중립",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 56
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 56,
+        "label": "탐욕",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 75
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 75,
+        "label": "탐욕",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 75.01
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 75.01,
+        "label": "탐욕",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 76
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": 76,
+        "label": "극단 탐욕",
+        "blocked": false
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": null
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": null,
+        "label": "판정 보류",
+        "blocked": true
+      }
+    },
+    {
+      "axis": "fearGreed",
+      "name": "threshold-and-domain",
+      "input": {
+        "value": 101
+      },
+      "legend": "참고 구간: 극단 공포 <25, 공포 <45, 탐욕 >55, 극단 탐욕 >75",
+      "display": {
+        "score": null,
+        "label": "판정 보류",
+        "blocked": true
+      }
+    }
+  ],
+  "observed": [
+    {
+      "commit": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+      "when": "2026-12-04T11:53:04Z",
+      "hashes": {
+        "data": "d80edf0622ab4d210630d3c30e785f310938865a02101593f8595e9297b685f0",
+        "history": "96feea60f24ef1776a80ab7485b1dbca01ed8c2caa4681a70bf163431e24f509",
+        "macro-history": "95fe380efa08a4e626be41366cbc4df9a6a05dd7574209b20cdadfc01e03168e"
+      },
+      "historyRows": 420,
+      "asOf": "2026-12-03",
+      "latestCompletedUsSession": "2026-12-03",
+      "staleBasis": null,
+      "holdReason": null,
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "marketAxes": [
+        {
+          "id": "trend",
+          "state": "burden",
+          "observed": [
+            [
+              "S&P 500",
+              "7,405.98 (20일 -3.7%)"
+            ],
+            [
+              "50일선 대비",
+              "-2.16% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+            ],
+            [
+              "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+              "혼조, 종가 7,406 / 5일 7,371 / 10일 7,256 / 20일 7,361"
+            ],
+            [
+              "장기 추세 (20·50·100·200일 평균선의 순서)",
+              "혼조, 20일 7,361 / 50일 7,569 / 100일 7,599 / 200일 7,365"
+            ],
+            [
+              "50일선 / 200일선",
+              "7,569 / 7,365"
+            ],
+            [
+              "50일선 방향",
+              "하락"
+            ],
+            [
+              "1년 고점 대비",
+              "-5.3%"
+            ],
+            [
+              "나스닥 100",
+              "27,610.99, 50일선 -4.0%, 200일선 -1.9%, 1년 고점 대비 -11.6%, 5거래일 +6.0%"
+            ],
+            [
+              "러셀 2000",
+              "2,778.70, 50일선 0.0%, 200일선 -1.3%, 1년 고점 대비 -9.4%, 5거래일 +2.8%"
+            ],
+            [
+              "반도체 (SOXX)",
+              "147.30, 50일선 -9.0%, 200일선 -8.9%, 1년 고점 대비 -32.5%, 5거래일 +15.1%"
+            ],
+            [
+              "나스닥 종합 20일",
+              "-3.7%"
+            ],
+            [
+              "분배일 (최근 25거래일)",
+              "9회"
+            ],
+            [
+              "최근 흐름 (5거래일)",
+              "5거래일 +3.1% 반등"
+            ],
+            [
+              "판정 사유",
+              "하락하는 50일선 아래"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "breadth",
+          "state": "favorable",
+          "observed": [
+            [
+              "20일선 위 종목 (단기)",
+              "62%"
+            ],
+            [
+              "50일선 위 종목 (중기)",
+              "65%, 기록 252일 중 76백분위"
+            ],
+            [
+              "200일선 위 종목 (장기)",
+              "63%, 기록 252일 중 54백분위"
+            ],
+            [
+              "마감일 상승 종목 비율(보합 제외)",
+              "52%"
+            ],
+            [
+              "40일선 위 종목",
+              "63%"
+            ],
+            [
+              "52주 신고가 / 신저가",
+              "18 / 2"
+            ],
+            [
+              "거래량 늘며 4% 이상 상승 / 하락",
+              "20 / 10"
+            ],
+            [
+              "러셀 2000 vs S&P 500 (20일)",
+              "-2.7% vs -3.7%"
+            ],
+            [
+              "판정 사유",
+              "50일선·200일선 위 비율 모두 양호 기준 이상"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "양호"
+        },
+        {
+          "id": "volatility",
+          "state": "neutral",
+          "observed": [
+            [
+              "VIX",
+              "18.46 (5일 -35%)"
+            ],
+            [
+              "단기 불안 비율",
+              "0.91 (정상)"
+            ],
+            [
+              "최근 흐름 (5거래일)",
+              "11/25 28.29 → 12/2 18.38 -35%, 이후 하루 0% 횡보"
+            ],
+            [
+              "판정 사유",
+              "통상 범위"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "중립"
+        },
+        {
+          "id": "rates",
+          "state": "burden",
+          "observed": [
+            [
+              "미 10년물",
+              "5.08% (5거래일 +23bp, 20일 +19bp), 12/3"
+            ],
+            [
+              "1년 범위 내 위치",
+              "83%, 12/3"
+            ],
+            [
+              "5거래일 급등 기준",
+              "+18bp 이상이면 부담, +10bp 아래로 줄 때까지 유지, 12/3"
+            ],
+            [
+              "실질금리 / 기대인플레 (5거래일)",
+              "+12bp / +4bp · 5거래일(11/24 → 12/2), 12/2"
+            ],
+            [
+              "실질금리 (10년 TIPS)",
+              "2.91%, 12/2"
+            ],
+            [
+              "판정 사유",
+              "5거래일 급등 (지난 252번의 5거래일 변화 중 상위 2%)"
+            ]
+          ],
+          "basis": "12/2~12/3",
+          "basisStatus": "mixed",
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "credit",
+          "state": "neutral",
+          "observed": [
+            [
+              "하이일드 스프레드",
+              "348bp (5거래일(11/24 → 12/2) -24bp, 20거래일(11/3 → 12/2) +8bp), 12/2"
+            ],
+            [
+              "공포·탐욕 (참고)",
+              "47, 12/3"
+            ],
+            [
+              "석 달 변화 (하이일드 / CCC / 투자등급)",
+              "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp), 12/2"
+            ],
+            [
+              "판정 사유",
+              "CCC 등급 확대로 양호 제한"
+            ]
+          ],
+          "basis": "12/2~12/3",
+          "basisStatus": "mixed",
+          "verdictLabel": "중립"
+        },
+        {
+          "id": "commodities",
+          "state": "burden",
+          "observed": [
+            [
+              "WTI",
+              "84.36달러 (20일 -4.3%)"
+            ],
+            [
+              "WTI 1년 범위 내 위치",
+              "50%"
+            ],
+            [
+              "달러 지수",
+              "105.04 (20일 +3.5%, 1년 범위 100%)"
+            ],
+            [
+              "금",
+              "3,771달러 (20일 -7.4%)"
+            ],
+            [
+              "판정 사유",
+              "달러 강세"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "korea",
+          "state": "neutral",
+          "observed": [
+            [
+              "원/달러",
+              "1,317.6원 (20거래일 -1.6%, 20일 평균 +0.2%), 12/3"
+            ],
+            [
+              "엔/달러",
+              "160.86엔 (20일 +1.5%), 12/3"
+            ],
+            [
+              "코스피",
+              "5,241.55 (20일 +3.6%), 12/4"
+            ],
+            [
+              "판정 사유",
+              "원/달러·엔/달러 중립 범위"
+            ]
+          ],
+          "basis": "12/3~12/4",
+          "basisStatus": "mixed",
+          "verdictLabel": "중립"
+        }
+      ],
+      "macroAxes": [
+        {
+          "id": "growth",
+          "state": "favorable",
+          "observed": [
+            [
+              "판정 사유",
+              "Sahm 지표 주의 기준 미만, 일자리 3개월 평균 기준 이상 (Sahm 0.00%p, 3개월 평균 +13.7만 명)"
+            ],
+            [
+              "실업률",
+              "4.1% (전월 -0.1%p)"
+            ],
+            [
+              "Sahm 지표",
+              "0.00%p (0.3%p 이상이면 둔화, 0.5%p 이상이면 침체 신호)"
+            ],
+            [
+              "일자리 3개월 평균",
+              "+13.7만 명 (그 전 3개월 +2.8만 명)"
+            ],
+            [
+              "신규 실업수당 청구 (4주 평균)",
+              "19.4만 건 (1년 저점 대비 0%)"
+            ],
+            [
+              "소매판매 (전년 대비, 명목)",
+              "+6.8%"
+            ]
+          ],
+          "verdictLabel": "양호"
+        },
+        {
+          "id": "inflation",
+          "state": "burden",
+          "observed": [
+            [
+              "판정 사유",
+              "근원 PCE 수준 기준 이상 (3.3%, 기준 3.1%) · 3개월 속도가 1년치보다 빠른 지표 있음, 두 지표 동반 재가속 아님 (근원 CPI)"
+            ],
+            [
+              "근원 PCE (전년 대비)",
+              "3.3% (목표 2% 대비 +1.3%p)"
+            ],
+            [
+              "근원 PCE 3개월 속도 (연율)",
+              "3.6% — 1년치(전년 대비)보다 빠름"
+            ],
+            [
+              "근원 CPI 3개월 속도 (연율)",
+              "3.7% (26년 10월, 13개월 연율 2.6%, 25년 10월 지수가 없어 25년 9월 대비)"
+            ],
+            [
+              "물가 방향 (PCE·CPI)",
+              "방향 보류 — 근원 PCE(10월) 뚜렷한 방향 없음(3개월 연율 3.6%, 전년 대비 3.3%), 근원 CPI(10월) 재가속(3개월 연율 3.7%, 13개월 연율 2.6%, 25년 10월 지수가 없어 25년 9월 대비)"
+            ],
+            [
+              "6개월 전 근원 PCE",
+              "3.1%"
+            ],
+            [
+              "헤드라인 CPI, PCE",
+              "3.7%(9월분), 3.8%(10월분)"
+            ],
+            [
+              "10년 기대인플레이션",
+              "2.13%"
+            ]
+          ],
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "policy",
+          "state": "burden",
+          "observed": [
+            [
+              "판정 사유",
+              "2년물이 기준금리 중간값보다 기준 이상 높음 (+0.99%p, 2년물 4.86%, 중간값 3.88%) · 실질 기준금리 중립 추정 아래 (0.6%, 중립 약 1.2%)"
+            ],
+            [
+              "연준 목표 범위",
+              "3.75~4.00%"
+            ],
+            [
+              "2년물 − 기준금리 중간값",
+              "+0.99%p (기준금리보다 뚜렷이 높은 수준)"
+            ],
+            [
+              "실질 기준금리 (중간값 − 근원 PCE)",
+              "0.6% (중립 약 1.2%)"
+            ]
+          ],
+          "verdictLabel": "부담"
+        }
+      ],
+      "fearGreed": {
+        "score": 47,
+        "label": "중립",
+        "blocked": false
+      }
+    },
+    {
+      "commit": "29ed5e180fdb45b4810d9ce3743e35a2caecf161",
+      "when": "2026-12-05T05:46:02Z",
+      "hashes": {
+        "data": "fa2ce8f34e9dfdc3cbc8c1420496e84fb81230c0c6239ca13bda7b1ef16009aa",
+        "history": "6b722393798f0e5e4fb8c47376ff511c1fade6f82cf98536b6a75188d4ae4ec1",
+        "macro-history": "cca6ef5af38e2835c36eb574ea5a6d0cf114c935fd31da51e9d2b3e431f16933"
+      },
+      "historyRows": 420,
+      "asOf": "2026-12-03",
+      "latestCompletedUsSession": "2026-12-04",
+      "staleBasis": null,
+      "holdReason": null,
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "marketAxes": [
+        {
+          "id": "trend",
+          "state": "burden",
+          "observed": [
+            [
+              "S&P 500",
+              "7,405.98 (20일 -3.7%)"
+            ],
+            [
+              "50일선 대비",
+              "-2.16% (50일선보다 1% 넘게 위로 올라서면 양호, 그 뒤에는 50일선 위에 머무는 동안 유지)"
+            ],
+            [
+              "단기 추세 (종가와 5·10·20일 평균선의 순서)",
+              "혼조, 종가 7,406 / 5일 7,371 / 10일 7,256 / 20일 7,361"
+            ],
+            [
+              "장기 추세 (20·50·100·200일 평균선의 순서)",
+              "혼조, 20일 7,361 / 50일 7,569 / 100일 7,599 / 200일 7,365"
+            ],
+            [
+              "50일선 / 200일선",
+              "7,569 / 7,365"
+            ],
+            [
+              "50일선 방향",
+              "하락"
+            ],
+            [
+              "1년 고점 대비",
+              "-5.3%"
+            ],
+            [
+              "나스닥 100",
+              "27,610.99, 50일선 -4.0%, 200일선 -1.9%, 1년 고점 대비 -11.6%, 5거래일 +6.0%"
+            ],
+            [
+              "러셀 2000",
+              "2,778.70, 50일선 0.0%, 200일선 -1.3%, 1년 고점 대비 -9.4%, 5거래일 +2.8%"
+            ],
+            [
+              "반도체 (SOXX)",
+              "147.30, 50일선 -9.0%, 200일선 -8.9%, 1년 고점 대비 -32.5%, 5거래일 +15.1%"
+            ],
+            [
+              "나스닥 종합 20일",
+              "-3.7%"
+            ],
+            [
+              "분배일 (최근 25거래일)",
+              "9회"
+            ],
+            [
+              "최근 흐름 (5거래일)",
+              "5거래일 +3.1% 반등"
+            ],
+            [
+              "판정 사유",
+              "하락하는 50일선 아래"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "breadth",
+          "state": "favorable",
+          "observed": [
+            [
+              "20일선 위 종목 (단기)",
+              "62%"
+            ],
+            [
+              "50일선 위 종목 (중기)",
+              "65%, 기록 252일 중 76백분위"
+            ],
+            [
+              "200일선 위 종목 (장기)",
+              "63%, 기록 252일 중 54백분위"
+            ],
+            [
+              "마감일 상승 종목 비율(보합 제외)",
+              "52%"
+            ],
+            [
+              "40일선 위 종목",
+              "63%"
+            ],
+            [
+              "52주 신고가 / 신저가",
+              "18 / 2"
+            ],
+            [
+              "거래량 늘며 4% 이상 상승 / 하락",
+              "20 / 10"
+            ],
+            [
+              "러셀 2000 vs S&P 500 (20일)",
+              "-2.7% vs -3.7%"
+            ],
+            [
+              "판정 사유",
+              "50일선·200일선 위 비율 모두 양호 기준 이상"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "양호"
+        },
+        {
+          "id": "volatility",
+          "state": "neutral",
+          "observed": [
+            [
+              "VIX",
+              "18.46 (5일 -35%)"
+            ],
+            [
+              "단기 불안 비율",
+              "0.91 (정상)"
+            ],
+            [
+              "최근 흐름 (5거래일)",
+              "11/25 28.29 → 12/2 18.38 -35%, 이후 하루 0% 횡보"
+            ],
+            [
+              "판정 사유",
+              "통상 범위"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "중립"
+        },
+        {
+          "id": "rates",
+          "state": "burden",
+          "observed": [
+            [
+              "미 10년물",
+              "5.08% (5거래일 +23bp, 20일 +19bp), 12/3"
+            ],
+            [
+              "1년 범위 내 위치",
+              "83%, 12/3"
+            ],
+            [
+              "5거래일 급등 기준",
+              "+18bp 이상이면 부담, +10bp 아래로 줄 때까지 유지, 12/3"
+            ],
+            [
+              "실질금리 / 기대인플레 (5거래일)",
+              "+12bp / +4bp · 5거래일(11/24 → 12/2), 12/2"
+            ],
+            [
+              "실질금리 (10년 TIPS)",
+              "2.91%, 12/2"
+            ],
+            [
+              "판정 사유",
+              "5거래일 급등 (지난 252번의 5거래일 변화 중 상위 2%)"
+            ]
+          ],
+          "basis": "12/2~12/3",
+          "basisStatus": "mixed",
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "credit",
+          "state": "neutral",
+          "observed": [
+            [
+              "하이일드 스프레드",
+              "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+            ],
+            [
+              "공포·탐욕 (참고)",
+              "42"
+            ],
+            [
+              "석 달 변화 (하이일드 / CCC / 투자등급)",
+              "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+            ],
+            [
+              "판정 사유",
+              "CCC 등급 확대로 양호 제한"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "중립"
+        },
+        {
+          "id": "commodities",
+          "state": "burden",
+          "observed": [
+            [
+              "WTI",
+              "84.36달러 (20일 -4.3%)"
+            ],
+            [
+              "WTI 1년 범위 내 위치",
+              "50%"
+            ],
+            [
+              "달러 지수",
+              "105.04 (20일 +3.5%, 1년 범위 100%)"
+            ],
+            [
+              "금",
+              "3,771달러 (20일 -7.4%)"
+            ],
+            [
+              "판정 사유",
+              "달러 강세"
+            ]
+          ],
+          "basis": "12/3",
+          "basisStatus": "aligned",
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "korea",
+          "state": "neutral",
+          "observed": [
+            [
+              "원/달러",
+              "1,317.6원 (20거래일 -1.6%, 20일 평균 +0.2%), 12/3"
+            ],
+            [
+              "엔/달러",
+              "160.86엔 (20일 +1.5%), 12/3"
+            ],
+            [
+              "코스피",
+              "5,241.55 (20일 +3.6%), 12/4"
+            ],
+            [
+              "판정 사유",
+              "원/달러·엔/달러 중립 범위"
+            ]
+          ],
+          "basis": "12/3~12/4",
+          "basisStatus": "mixed",
+          "verdictLabel": "중립"
+        }
+      ],
+      "macroAxes": [
+        {
+          "id": "growth",
+          "state": "neutral",
+          "observed": [
+            [
+              "판정 사유",
+              "일자리 3개월 평균 기준 미만 (+4.7만 명, 기준 10만 명, Sahm -0.03%p)"
+            ],
+            [
+              "실업률",
+              "4.0% (전월 -0.1%p)"
+            ],
+            [
+              "Sahm 지표",
+              "-0.03%p (0.3%p 이상이면 둔화, 0.5%p 이상이면 침체 신호)"
+            ],
+            [
+              "일자리 3개월 평균",
+              "+4.7만 명 (그 전 3개월 +6.9만 명)"
+            ],
+            [
+              "신규 실업수당 청구 (4주 평균)",
+              "19.4만 건 (1년 저점 대비 0%)"
+            ],
+            [
+              "소매판매 (전년 대비, 명목)",
+              "+6.8%"
+            ]
+          ],
+          "verdictLabel": "중립"
+        },
+        {
+          "id": "inflation",
+          "state": "burden",
+          "observed": [
+            [
+              "판정 사유",
+              "근원 PCE 수준 기준 이상 (3.3%, 기준 3.1%) · 3개월 속도가 1년치보다 빠른 지표 있음, 두 지표 동반 재가속 아님 (근원 CPI)"
+            ],
+            [
+              "근원 PCE (전년 대비)",
+              "3.3% (목표 2% 대비 +1.3%p)"
+            ],
+            [
+              "근원 PCE 3개월 속도 (연율)",
+              "3.6% — 1년치(전년 대비)보다 빠름"
+            ],
+            [
+              "근원 CPI 3개월 속도 (연율)",
+              "3.7% (26년 10월, 13개월 연율 2.6%, 25년 10월 지수가 없어 25년 9월 대비)"
+            ],
+            [
+              "물가 방향 (PCE·CPI)",
+              "방향 보류 — 근원 PCE(10월) 뚜렷한 방향 없음(3개월 연율 3.6%, 전년 대비 3.3%), 근원 CPI(10월) 재가속(3개월 연율 3.7%, 13개월 연율 2.6%, 25년 10월 지수가 없어 25년 9월 대비)"
+            ],
+            [
+              "6개월 전 근원 PCE",
+              "3.1%"
+            ],
+            [
+              "헤드라인 CPI, PCE",
+              "3.7%(9월분), 3.8%(10월분)"
+            ],
+            [
+              "10년 기대인플레이션",
+              "2.13%"
+            ]
+          ],
+          "verdictLabel": "부담"
+        },
+        {
+          "id": "policy",
+          "state": "burden",
+          "observed": [
+            [
+              "판정 사유",
+              "2년물이 기준금리 중간값보다 기준 이상 높음 (+0.99%p, 2년물 4.86%, 중간값 3.88%) · 실질 기준금리 중립 추정 아래 (0.6%, 중립 약 1.2%)"
+            ],
+            [
+              "연준 목표 범위",
+              "3.75~4.00%"
+            ],
+            [
+              "2년물 − 기준금리 중간값",
+              "+0.99%p (기준금리보다 뚜렷이 높은 수준)"
+            ],
+            [
+              "실질 기준금리 (중간값 − 근원 PCE)",
+              "0.6% (중립 약 1.2%)"
+            ]
+          ],
+          "verdictLabel": "부담"
+        }
+      ],
+      "fearGreed": {
+        "score": 41,
+        "label": "공포",
+        "blocked": false
+      }
+    }
+  ]
+}

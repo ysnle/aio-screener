@@ -53,7 +53,7 @@ const GATE_BLOCKER_WORDS = Object.freeze({
   liveBacktestParity: '실제 순위와 검증 정의의 일치'
 });
 const signedPp = (value, digits = 2) => signedText(value, digits, '%p');
-const costWords = (stress) => `비용 두 배${stress.costBps != null ? `(편도 ${stress.costBps}bp)` : ''}`;
+const costWords = (stress) => `비용 두 배${stress.costBps != null ? `(편도 ${stress.costBps / 100}%)` : ''}`;
 // The doubled-cost line: its own sample and period, and a lead or a loss only when that series passes the same |t| rule.
 const costStressText = (stress) => `${costWords(stress)}면 ${stress.from}~${stress.to} ${stress.samples}회 시점 평균 ${signedPp(stress.mean)}, 상위가 앞선 것 ${stress.wins}회${stress.distinguishable ? (stress.leads ? ' — 앞섬 유지' : ' — 앞서지 못함') : ', 판단 불가'}`;
 
@@ -127,6 +127,21 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   };
 }
 
+// The 사후 검증 view's first line: what the record says about the ranking, in plain words, before the tiles that prove it.
+export function validationConclusion(read) {
+  if (!read) return null;
+  if (read.samples == null || read.state === 'kr' || read.state === 'none') return read.sentence;
+  // The head (DESIGN §6.1-1): two sentences, two figures at most — what the record says, then what it means for using the
+  // candidate list. The tiles below carry the record's numbers.
+  const record = read.wins == null ? '' : `(과거 ${read.samples}번 중 ${read.wins}번 앞섬)`;
+  if (read.modelMatch === false) return '아래 성적은 지금 순위와 다른 계산 방식의 기록입니다. 지금 순위의 성적으로 읽지 않고, 후보 목록은 차트와 재무로 하나씩 확인할 출발점으로 씁니다.';
+  // The first sentence is the verdict alone (head-sentence.js HEAD_MAX_CHARS); the record rides in its parenthesis.
+  if (!read.distinguishable) return `순위가 높을수록 더 올랐다고 말하기 이릅니다${record}. 그래서 후보 목록은 살 종목이 아니라 차트와 재무로 확인할 출발점으로 씁니다.`;
+  return read.state === 'favorable'
+    ? `과거 기록에서는 순위가 높은 종목이 더 나았습니다(평균 ${signedPp(read.net)} 앞섬). 다만 지금 살아남은 종목으로 계산해 실제보다 좋게 보일 수 있어, 후보는 차트와 재무로 한 번 더 확인합니다.`
+    : `과거 기록에서는 순위가 높은 종목이 오히려 못했습니다(평균 ${signedPp(read.net)}). 그래서 후보 목록은 순서보다 차트와 재무로 하나씩 확인하는 데 씁니다.`;
+}
+
 // The t printed beside the |t| line it was judged on: 1.996 never reads "t 2.00" beside 판단 불가.
 const tText = (t) => thresholdText(t, [-VALIDATION_MIN_ABS_T, VALIDATION_MIN_ABS_T], { digits: 2 });
 
@@ -145,7 +160,7 @@ export function renderValidationHero({ documentRef: doc, read }) {
     kpis.append(
       tile('상위 − 하위 평균', signedPp(read.net), `비용 반영, ${read.fwdDays}거래일 뒤, 같은 비중`, read.distinguishable ? `is-${read.state}` : ''),
       tile('상위가 앞선 횟수', read.wins == null ? '—' : `${read.wins} / ${read.samples}`, read.wins == null ? '기록 없음' : `${read.winsBasis}, 동전 던지기 기댓값 ${Number.isInteger(half) ? half : half.toFixed(1)}회${read.wins < half ? '보다 적음' : read.wins > half ? '보다 많음' : '와 같음'}`),
-      tile('표본 판단', read.distinguishable ? '판단 가능' : '판단 불가', `시점 ${read.samples}회, ${read.tStat != null ? `차이의 t ${tText(read.tStat)}` : '차이의 t 미계산'}, ${VALIDATION_MIN_REBALANCES}회·|t| ${VALIDATION_MIN_ABS_T} 이상에서 판단`)
+      tile('우연과 구별되나', read.distinguishable ? '구별됨' : '아직 구별 안 됨', `검증 ${read.samples}회, 차이의 뚜렷함 ${read.tStat != null ? tText(read.tStat) : '계산 전'}(t값), ${VALIDATION_MIN_REBALANCES}회 이상이고 뚜렷함 ±${VALIDATION_MIN_ABS_T}를 넘으면 구별`)
     );
     // The principles article's cost test on the same per-rebalance record; without per-date costs there is no tile.
     const stress = read.costStress;
@@ -222,7 +237,10 @@ export function renderValidationHero({ documentRef: doc, read }) {
   // Round 14-5 follow-up: the tiles, the per-date card and the gate line are one 검증 결과 block under its heading, then
   // the method fold — one block where three stood.
   const result = el(doc, 'div', null, 'scr-vh-result');
-  result.append(el(doc, 'h3', '검증 결과', 'sx-card__title scr-vh-result-title'), ...parts);
+  const conclusion = validationConclusion(read);
+  const lead = conclusion ? el(doc, 'p', conclusion, 'sx-lede scr-vh-conclusion') : null;
+  if (lead) lead.dataset.headline = ''; // 스크리너 › 사후 검증's head sentence (DESIGN §6.1-1)
+  result.append(el(doc, 'h3', '검증 결과', 'sx-card__title scr-vh-result-title'), ...(lead ? [lead] : []), ...parts);
   host.replaceChildren(result, principle);
   host.dataset.validationState = read.state;
 }

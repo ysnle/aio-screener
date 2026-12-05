@@ -12,6 +12,7 @@
 import { RULES } from '../rules/thresholds.js';
 import { countOpenSessionsBetween, latestCompletedKrSession, latestCompletedUsSession } from '../market/session/market-calendar.js';
 import { shortDate } from '../content/date-labels.js';
+import { fundName } from '../content/display-names.js';
 import { brentWtiFromSeries } from '../macro/macro-signals.js';
 
 const DAY_MS = 86400000;
@@ -588,7 +589,8 @@ export function buildMarketRead(input = {}) {
       reading: leaders.break && leaders.held ? `AI·반도체 주도 영역이 꺾였다는 판정을 유지하고 있습니다 — 시장 전반의 확인 신호는 ${n}개 중 ${leaders.met}개로 기준(${leaders.need}개) 아래로 내려왔지만, SOXX 약세가 풀릴 때까지 판정을 거두지 않습니다.${Number.isFinite(soxx?.ma50) ? ` SOXX가 50일선(${fmt(soxx.ma50, 0)})을 되찾고 5거래일 낙폭이 ${RULES.leadership.proxyDrop5dPct}% 안이면 풀립니다.` : ''}`
         : leaders.break ? `AI·반도체 주도 영역이 꺾였고 시장 전반의 확인 신호도 ${n}개 중 ${leaders.met}개가 겹쳐, 주도주 조정이 지금 시장의 중심 변수입니다.${Number.isFinite(soxx?.ma50) ? ` SOXX가 50일선(${fmt(soxx.ma50, 0)})을 되찾고 5거래일 낙폭이 ${RULES.leadership.proxyDrop5dPct}% 안이면 이 판단은 풀립니다.` : ''}`
         : `AI·반도체 주도 영역이 약해졌지만 시장 전반의 확인 신호는 ${n}개 중 ${leaders.met}개라 아직 동반 약세로 번지지 않았습니다.`,
-      check: `SOXX가 50일선(${fmt(soxx?.ma50, 0)})을 되찾는지` });
+      // The fund by its own name (display-names.js fundName), so it is not read as the index the head names 반도체(SOX).
+      check: `${fundName('SOXX')}가 50일선(${fmt(soxx?.ma50, 0)})을 되찾는지` });
   }
   const bottom = bottomWatchOf({ s, c, input, basis });
   if (bottom && (bottom.exhaustionMet >= 2 || bottom.confirmationMet >= 2)) add('bottom-watch', 64, bottom.text, 'risk');
@@ -829,10 +831,10 @@ export const MIN_KNOWN_AXES = 4; // of the six US axes, before an overall label 
 // extreme, short-term participation rebounding) and confirmation (the Nasdaq-100 and SOXX back over their
 // 50-day lines, an up-thrust session, credit widening paused). Each item is null when its input is missing.
 /**
- * 다음에 확인할 가격 조건, one ordered list: a rebound's two rows (its low, its 200-day lines; market-story.js, passed by
- * 시장 상태 once the opening loads) ahead of the three strongest statements' checks.
+ * 다음에 확인할 가격 조건, one ordered list: a rebound's rows (its low, then each index's 200-day line; market-story.js,
+ * passed by 시장 상태 once the opening loads) ahead of the three strongest statements' checks.
  */
-export const priceChecks = (statements, lead = []) => [...lead.slice(0, 2), ...new Set(statements.filter((row) => row.check).map((row) => row.check))].slice(0, Math.min(lead.length, 2) + 3);
+export const priceChecks = (statements, lead = []) => [...lead.slice(0, 3), ...new Set(statements.filter((row) => row.check).map((row) => row.check))].slice(0, Math.min(lead.length, 3) + 3);
 
 export function bottomWatchOf({ s = {}, c = {}, input = {}, basis = null } = {}) {
   const W = RULES.bottomWatch, V = RULES.volatility;

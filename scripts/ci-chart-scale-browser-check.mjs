@@ -200,7 +200,9 @@ try {
       check(stockCards.some((card) => card.source === 'bars') && stockCards.some((card) => card.source === 'missing'), `${label}: 대표 종목 should show both a stock with bars and one without`, stockCards.map((card) => `${card.sym}:${card.source}`));
       for (const card of stockCards) {
         if (card.source === 'bars') labelChecks(label, card.sym, card.geometry, card.lastValueVisible);
-        else check(!card.drawn && /^\d+\/\d+ 종가 기준 일봉 값 없음$/.test(card.missing) && card.verdict === '값 없음', `${label}: ${card.sym} without bars draws an empty chart or does not say the date and that there is no value`, card);
+        // Without bars a card either draws market-day's recent close line (head "최근 n거래일") or says the date and
+        // that there is no value; never an empty chart.
+        else check(card.drawn ? /^최근 \d+거래일$/.test(card.verdict) && !card.missing : /^\d+\/\d+ 종가 기준 일봉 값 없음$/.test(card.missing) && card.verdict === '값 없음', `${label}: ${card.sym} without bars draws an empty chart or does not say the date and that there is no value`, card);
       }
       for (const group of new Set(stockCards.map((card) => card.group))) {
         const inGroup = stockCards.filter((card) => card.group === group);

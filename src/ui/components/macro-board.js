@@ -33,11 +33,13 @@ import { principleLink } from './principle-link.js';
 import { indicatorRow, keepOpenFolds, kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { openSignalAxis } from '../navigation/open-signal-axis.js';
 import { INDEX_EARNINGS_METHOD } from './index-earnings.js';
-import { openCrossroadsBranch } from './macro-crossroads.js';
+import { openCrossroadsBranch } from './scenario-nav.js';
 import { BRANCHES } from '../../domain/scenarios/macro-crossroads.js';
 import { longHistoryRows } from '../../domain/macro/long-history.js';
 import { taylorRule, TAYLOR_R_STAR_OPTIONS, TAYLOR_R_STAR_SEP } from '../../domain/macro/taylor-rule.js';
 import { el } from './dom.js';
+import { faceUnits, faceCreditTerms } from '../../domain/content/face-terms.js';
+import { withSubjectParticle } from '../../domain/content/korean-particle.js';
 import { frameHead, repeatsPageClose } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
 import { isPageClose, otherCloseLabel } from '../../domain/market/session/page-close.js';
@@ -50,7 +52,9 @@ import { MARKET_WINDOWS, fieldThrough } from '../../domain/market/session/market
 import { RULES } from '../../domain/rules/thresholds.js';
 import { policyPathOf } from '../../domain/market/story/cross-market.js';
 import { dayFactOf, RATE_DAY_LEAD_Z } from '../../domain/market/story/screen-tie.js';
+import { factReasonSaid } from '../../domain/market/day/move-reason.js';
 import { kstMinute } from '../../domain/content/kst-stamp.js';
+import { liveBasis } from '../../domain/market/day/live-basis.js';
 import { MACRO_SIGNAL_RULES } from '../../domain/macro/macro-signals.js';
 import { volatilityChapter } from '../../domain/macro/volatility.js';
 import { renderIndexEarnings } from './index-earnings.js';
@@ -217,7 +221,10 @@ function gaugeDistance(g, state) {
   if (!near) return '';
   const digits = g.digits ?? 1;
   // A value on the line itself (3.1% against a 3.1% cut) has no distance to print.
-  return Number(near.gap.toFixed(digits)) === 0 ? `${TONE_WORD[near.tone]} 기준선에 걸침` : `${TONE_WORD[near.tone]}까지 ${near.gap.toFixed(digits)}${g.unit || ''}`;
+  if (Number(near.gap.toFixed(digits)) === 0) return `${TONE_WORD[near.tone]} 기준선에 걸침`;
+  // A payroll gauge counts thousands; its headline says 만 명 ("+4.7만 명"), so the distance does too ("부담까지 4.7만 명", not 47천 명).
+  if (g.unit === '천 명') return `${TONE_WORD[near.tone]}까지 ${(near.gap / 10).toFixed(1)}만 명`;
+  return `${TONE_WORD[near.tone]}까지 ${near.gap.toFixed(digits)}${g.unit || ''}`;
 }
 const alsoText = (d) => (d?.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('');
 export const reasonOf = (row) => row.evidence?.find(([label]) => label === AXIS_REASON_LABEL)?.[1] || '';
@@ -232,19 +239,34 @@ function flipLine(row) {
 
 // one factor on the face, never folded: title, state, headline · distance, its 판정 사유 and the condition that changes it,
 // its gauge, and where it continues (the 시장 상태 chart of a shared axis, the forward branches it tests).
+// A bp gauge drawn on the face speaks %p like the headline beside it (350 → 3.5%p, "+25 급확대" → "+0.25%p 급확대").
+export function faceGauge(g) {
+  if (!g || g.unit !== 'bp') return g;
+  const p = (value) => value / 100;
+  const word = (label) => String(label ?? '').replace(/^([+-]?)(\d+(?:\.\d+)?)/, (_, sign, num) => `${sign}${Number(p(Number(num)).toFixed(2))}%p`);
+  return { ...g, value: p(g.value), min: p(g.min), max: p(g.max), unit: '%p', digits: 2, label: String(g.label || '').replace(/하이일드\s?스프레드/g, '하이일드 추가 금리'),
+    bands: (g.bands || []).map((band) => ({ ...band, from: p(band.from), to: p(band.to) })),
+    markers: (g.markers || []).map((marker) => ({ ...marker, at: p(marker.at), label: word(marker.label) })) };
+}
+
 export function axisRow(doc, row, root = null, { flip = true } = {}) {
   const d = row.flipDistance;
-  const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: CHIP[row.state] || 'neutral', value: row.headline || '',
-    distance: d?.label || gaugeDistance(row.gauge, row.state), distanceTitle: d ? `종가 기준, ${d.short}` : '', lines: [['reason', reasonOf(row)], ['flip', row.state === 'unknown' || !flip ? '' : flipLine(row)]] });
+  // The face speaks %p (face-terms.js faceUnits); the raw table below keeps the owner's bp. A 매크로-owned rule without a
+  // measured lever is a rule paragraph: it stays in the raw table's 판정 기준 row, not on the face.
+  const flipped = row.state === 'unknown' || !flip || !d ? '' : flipLine(row);
+  const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: CHIP[row.state] || 'neutral', value: faceCreditTerms(row.headline || ''),
+    distance: faceUnits(d?.label || gaugeDistance(row.gauge, row.state)), distanceTitle: d ? `종가 기준, ${d.short}` : '', lines: [['reason', reasonOf(row) ? `판정 이유: ${faceUnits(faceCreditTerms(reasonOf(row)))}` : ''],['flip', faceUnits(faceCreditTerms(flipped))]] });
+  if (!d && row.flip && row.state !== 'unknown') card.title = String(row.flip);
   card.classList.add('macro-axis');
   card.id = `macro-axis-${row.id}`;
   card.dataset.axis = row.id;
   card.dataset.state = row.state;
   const body = card.querySelector('.ind-row__body');
   // The threshold gauge on the deciding variable; its label is the hover (the value is the row's headline).
-  const bar = row.gauge ? gaugeBar(doc, { ...row.gauge, caption: false }) : null;
+  const drawn = faceGauge(row.gauge);
+  const bar = drawn ? gaugeBar(doc, { ...drawn, caption: false }) : null;
   if (bar) {
-    bar.title = row.gauge.label;
+    bar.title = drawn.label;
     body.append(bar);
     const band = bandOf(row.gauge);
     if (band && row.state !== 'unknown' && band.tone !== row.state) body.append(el(doc, 'p', `막대는 ${TONE_WORD[band.tone]} 구간, 판정은 다른 조건으로 ${row.stateLabel}`, 'macro-gauge-note'));
@@ -331,6 +353,26 @@ function basisValue(doc, text, explanation, asOf) {
   return node;
 }
 
+// The one sentence above the level cards: which part of the 10-year moved this week and what that means for stocks, no
+// figure (the split's figures are the fold's).
+function paintLevelsLead(doc, week) {
+  const levels = doc.getElementById('rates-levels');
+  if (!levels) return;
+  let node = doc.getElementById('rates-levels-lead');
+  // The grid's first row (spanning it), so the sentence stays one block with the cards it reads (the level cards repaint
+  // the grid, and this runs after them).
+  if (!node) { node = el(doc, 'p', null, 'rates-curve-fact rates-levels-lead'); node.id = 'rates-levels-lead'; levels.prepend(node); }
+  const R = RULES.rates;
+  const up = week?.n > 0;
+  const real = Math.abs(week?.r ?? 0), expected = Math.abs(week?.b ?? 0);
+  const move = `최근 1주 10년물 ${up ? '상승' : '하락'}`;
+  node.textContent = !week ? '' : Math.abs(week.n) < R.splitMoveMinBp ? '최근 1주 10년물은 거의 움직이지 않았습니다. 실질금리와 기대 인플레이션 어느 쪽도 주가에 새 압력을 더하지 않았습니다.'
+    : real >= expected * R.splitLeadRatio ? `${move}은 기대 인플레이션보다 실질금리 쪽이 이끌었습니다. ${up ? '물가보다 성장·정책 쪽 금리 부담이라 비싼 성장주에 먼저 닿습니다.' : '실질금리가 내려 성장주 값에 여유가 생기는 쪽입니다.'}`
+      : expected >= real * R.splitLeadRatio ? `${move}은 실질금리보다 기대 인플레이션 쪽이 이끌었습니다. ${up ? '물가 걱정이 금리를 올린 쪽이라 다음 물가 발표가 갈림길입니다.' : '물가 걱정이 줄어 금리가 내린 쪽입니다.'}`
+        : `${move}은 실질금리와 기대 인플레이션이 함께 움직인 결과입니다.`;
+  node.hidden = !node.textContent;
+}
+
 function renderRateStrip(doc, root) {
   const host = doc.getElementById('rates-strip');
   if (!host) return;
@@ -370,6 +412,7 @@ function renderRateStrip(doc, root) {
     const moveFigure = figures.length ? el(doc, 'div', null, 'fig-group') : null;
     moveFigure?.append(...figures);
     const week = moves[0];
+    paintLevelsLead(doc, week);
     const driver = tenYearSplitDriver(week);
     tile.append(el(doc, 'span', '10년물 분해', 'mk-rate-tile__label'), value, ...(moveFigure ? [moveFigure] : []), ...(driver ? [el(doc, 'span', driver, 'mk-rate-tile__note')] : []),
       el(doc, 'span', `명목 ${pct(n)} = 국채 고정만기 10년(DGS10, ${shortDate(common)})`, 'mk-rate-tile__note'),
@@ -483,7 +526,7 @@ function taylorMethod(t) {
 function chainNode(doc, node) {
   // An inferred node (no direct observation) is drawn dashed so it never reads as a measured move.
   const box = el(doc, 'div', null, `macro-chain-node is-${node.impact || node.dir}${node.inferred ? ' is-inferred' : ''}`);
-  box.append(el(doc, 'span', node.label, 'macro-chain-label'), el(doc, 'span', node.value, 'macro-chain-value'));
+  box.append(el(doc, 'span', node.label, 'macro-chain-label'), el(doc, 'span', faceUnits(node.value), 'macro-chain-value'));
   // A held node (WTI not confirmed by Brent) draws no arrow — the rate hub says 혼재 for the same pair.
   if (node.held) box.append(el(doc, 'span', '방향 보류', 'macro-chain-arrow is-held'));
   else if (node.dir === 'up' || node.dir === 'down') box.append(el(doc, 'span', node.dir === 'up' ? '▲' : '▼', 'macro-chain-arrow'));
@@ -503,8 +546,9 @@ function renderChain(doc, chain) {
     if (index) row.append(el(doc, 'span', '→', 'macro-chain-sep'));
     row.append(chainNode(doc, node));
   });
-  // 안 A: the face is the nodes with their observed moves and arrows; the sentences the chain used to assemble on them (each
-  // link's reading, a branch's effect, the bridge to the scenarios) are not drawn, and the ▲▼ thresholds are in #macro-method.
+  // The one link sentence the chain owns (macro-chain.js lead) reads the nodes below it: how oil and the 10-year moved
+  // against each other and where the weight lands. The other links are the AI's; the ▲▼ thresholds are in #macro-method.
+  const lead = el(doc, 'p', chain.lead, 'macro-chain-lead');
   const branches = el(doc, 'div', null, 'macro-chain-branches');
   chain.branches.forEach((branch) => {
     const box = el(doc, 'div', null, 'macro-chain-branch');
@@ -522,7 +566,7 @@ function renderChain(doc, chain) {
     }
     branches.append(box);
   });
-  host.replaceChildren(row, branches);
+  host.replaceChildren(...(chain.lead ? [lead] : []), row, branches);
 }
 const CHAIN_METHOD = Object.freeze([
   '칸을 잇는 화살표는 교과서에서 말하는 가능한 전달 순서이고, 각 칸 안의 ▲▼는 그 지표가 실제로 움직인 방향입니다. 칸마다 관측 기간이 달라(20일·1주·현재 수준) 화살표가 지금의 인과를 확인해 주지는 않습니다. 점선 칸(주식 밸류에이션 압력)은 관측이 아니라 금리 지표에서 추론한 칸입니다.',
@@ -578,7 +622,7 @@ function quadrantChart(doc, regime) {
     const cx = col == null ? pad.left + cw : pad.left + col * cw + cw / 2;
     const cy = row == null ? pad.top + ch : pad.top + row * ch + ch / 2 + 32;
     add('circle', { cx, cy, r: 6, class: 'macro-quadrant-dot is-held' });
-    add('text', { x: cx + 11, y: cy + 4, class: 'macro-quadrant-now' }, '지금, 보류');
+    add('text', { x: cx + 11, y: cy + 4, class: 'macro-quadrant-now' }, '지금(경계선)');
   }
   add('text', { x: pad.left + cw, y: H - 6, 'text-anchor': 'middle', class: 'macro-quadrant-axis' }, '← 성장 둔화, 성장 견조 →');
   add('text', { x: 10, y: pad.top + ch, 'text-anchor': 'middle', transform: `rotate(-90 10 ${pad.top + ch})`, class: 'macro-quadrant-axis' }, '← 물가 속도 둔화, 물가 속도 상승 →');
@@ -595,9 +639,11 @@ function renderRegime(doc, root, read) {
   left.append(quadrantChart(doc, r));
   const right = el(doc, 'div', null, 'macro-overview-side');
   const head = el(doc, 'div', null, 'macro-regime-head');
-  // The head is the domain's verdict line (level, speed, growth, policy), never a bare '보류'.
+  // The head is the domain's verdict line as written (level, speed, growth, policy; a held speed is '경계선' there).
   head.append(el(doc, 'span', r.verdict, `macro-regime-label is-${r.tone}`));
-  if (r.near?.growth || r.near?.inflation) head.append(el(doc, 'span', '기준선 근처, 방향 보류', 'basis-chip is-off'));
+  // Which direction sits on its line, in plain words (the gap it fell short by is the raw table's).
+  const onLine = [r.near?.growth ? '성장' : '', r.near?.inflation ? '물가 속도' : ''].filter(Boolean).join('·');
+  if (onLine) head.append(el(doc, 'span', `${onLine}는 경계선 위`, 'basis-chip is-off'));
   if (r.available && r.provisional) head.append(el(doc, 'span', '잠정 — 월별 추세 일부 미반영', 'basis-chip is-off'));
   // 2026-12-02 (DESIGN §1.6): the card is the map and its verdict. The factor tally is the page headline's (paintMacroHead,
   // over the rows beside this card); the rule that settles a held direction (r.decider) is the method fold's.
@@ -655,6 +701,16 @@ function renderCommodities(doc, root) {
       box.append(tags, el(doc, 'div', `20일 ${signed(chg(20), 1, '%')}, 3개월 ${signed(chg(63), 1, '%')}${pos == null ? '' : `, 1년 범위의 ${pos.toFixed(0)}% 위치`}`, 'trend-card-change'));
     }
     box.append(createTrendChart(doc, { series: series.slice(-252), format: (value) => `${value.toFixed(0)}달러`, label: title }));
+    // What it means and why is the topic's (oil: the chain's clause; gold: the 금 · 은 topic), one line and a link.
+    const oilNode = field === 'wti' ? (root.__aioMacroChain?.nodes || []).find((node) => node.id === 'oil') : null;
+    const meaning = oilNode && !oilNode.held ? oilNode.effectOnStocks || '' : '';
+    if (meaning) box.append(el(doc, 'p', meaning, 'trend-card-change'));
+    const topic = field === 'wti' ? 'oil' : 'metals';
+    const go = el(doc, 'button', `${field === 'wti' ? '유가' : '금 · 은'} 주제에서 이유 보기 →`, 'flow-next-link');
+    go.type = 'button';
+    Object.assign(go.dataset, { action: 'showPage', arg: 'macro', view: 'topics' });
+    go.addEventListener('click', () => { root.__aioMacroTopic = topic; root.__aioMacroTopicPick?.(topic); }, true);
+    box.append(go);
     return box;
   };
   // The Brent–WTI comparison (oil.sentence) is a row of the commodities factor's raw table.
@@ -674,19 +730,41 @@ export function paintMacroHead(doc, root) {
   const count = (measure, value) => claim({ subject: 'macro-factors', measure, asOf: head.asOf, figures: [{ value, unit: 'count', label: '매크로 요인' }] });
   // 12/3 replay: "매크로 금리 경로 인상 반영. … 국면은 '물가 목표 위 · 속도 보류, 성장 견조, 연준 인상 국면'입니다." was a
   // fragment plus a three-clause name. One sentence, two numbers: the priced path and the tally; the regime name is the
-  // quadrant's, right under it.
-  const path = head.priced ? `채권 시장이 읽는 금리 경로는 ${head.priced.replace('반영', '쪽')}이고, ` : '';
-  const weigh = tally?.total ? say('매크로 요인 {n} 중 {m}가 증시에 부담입니다.', { n: count('factors', tally.total), m: count('burden', tally.burden) }).text : '';
-  node.textContent = head.text || (path || weigh ? `${path}${weigh || '요인 집계는 아직입니다.'}` : `국면은 '${head.verdict}'입니다.`);
+  // quadrant's, right under it. The priced path is its own first sentence: the head rank holds one short sentence and
+  // the tally reads as the lede (head-rank.js).
+  const path = head.priced ? `채권 시장이 읽는 금리 경로는 ${head.priced.replace('반영', '쪽')}입니다. ` : '';
+  // The tally names its burden rows ("10개 중 4개" said which four only on the list below it).
+  const names = tally?.names?.length ? `(${tally.names.join('·')})` : '';
+  const weigh = tally?.total ? say(`매크로 요인 {n} 중 {m}${names}가 증시에 부담입니다.`, { n: count('factors', tally.total), m: count('burden', tally.burden) }).text : '';
+  // 발표 view: its own head — the next release and what it decides, no figure (consensus is not collected).
+  const releases = doc.getElementById('page-macro')?.dataset?.view === 'releases' ? root.__aioMacroReleaseHead : '';
+  // The second sentence is the quadrant's so-what (macro-read.js regime.plain): what the state means for stocks.
+  const tail = head.plain ? ` ${head.plain}` : '';
+  node.textContent = head.text || releases || (path || weigh ? `${path}${weigh || '요인 집계는 아직입니다.'}${tail}` : `국면은 '${head.verdict}'입니다.`);
+  if (!node.__aioViewWatch) {
+    node.__aioViewWatch = true;
+    doc.addEventListener?.('aio:pageViewChanged', (event) => { if (event?.detail?.page === 'page-macro' || event?.detail?.page === 'macro') paintMacroHead(doc, root); });
+  }
 }
 
 // 다음 발표 (DESIGN §4): the next three scheduled US releases from the 브리핑 schedule's own rows (briefing/schedule.js
 // buildBriefingSchedule, eventWhen), so "다음" is one answer on both screens. A row still ahead today (that schedule's KST
 // today flag) moves the block under the page head (v2-market.css).
+// The stakes of each release follow the path the 2-year prices (rate-direction.js releaseStakes): with a hike priced the
+// FOMC line asked "인하 속도" beside a head that said "금리 경로는 인상 쪽".
+const OUTCOME_RELEASES = new Set(['us-nfp', 'us-cpi', 'us-pce', 'us-fomc']);
 function renderNextReleases(doc, root) {
   const host = doc.getElementById('macro-next-releases');
   if (!host) return;
-  Promise.all([import('../../domain/briefing/schedule.js'), import('../../data/selectors/briefing-schedule-input.js')]).then(([{ buildBriefingSchedule }, { briefingScheduleInput }]) => {
+  Promise.all([import('../../domain/briefing/schedule.js'), import('../../data/selectors/briefing-schedule-input.js'), import('../../domain/macro/rate-direction.js'), import('../../domain/macro/release-reading.js')]).then(([{ buildBriefingSchedule }, { briefingScheduleInput }, { fedPathRead, releaseStakes }, { leadReleaseReading, releaseInputsOf }]) => {
+    const lean = fedPathRead(root._aioMacroHistory || null)?.lean || 'hold';
+    const outcome = (row) => releaseStakes(row.id.split(':')[1], lean);
+    // A label that already ends in 발표 ("FOMC 금리 결정, 경제전망 발표") is not followed by a second 발표.
+    // The head names the release without its parts ("(비농업 고용·실업률)"): the card's first line under it keeps them,
+    // and the head stays one short sentence (54 characters with them, 12/4).
+    const releaseName = (label) => String(label || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*발표$/, '');
+    // A release of the last few days leads the 발표 head with its own reading (release-reading.js); the next crossroads after.
+    const recent = leadReleaseReading(releaseInputsOf(root));
     const rows = buildBriefingSchedule({ ...briefingScheduleInput(root), days: 21 }).filter((row) => row.kind === 'macro' && !row.passed).slice(0, 3);
     host.hidden = !rows.length;
     host.classList.toggle('is-today', !!rows[0]?.today);
@@ -700,9 +778,21 @@ function renderNextReleases(doc, root) {
     const go = el(doc, 'button', '브리핑 일정에서 모두 보기 →', 'flow-next-link');
     go.type = 'button';
     Object.assign(go.dataset, { action: 'showPage', arg: 'briefing' });
+    // The 발표 view's head: the next jobs or price release and which way each outcome pushes rates, direction only.
+    const lead = rows.find((row) => OUTCOME_RELEASES.has(row.id.split(':')[1])) || null;
+    // Dates on the face are Korean time with the weekday (the schedule row's own `when`, eventWhen).
+    // The reading itself is the card's first line under it, so the head is the figures and the kind only.
+    root.__aioMacroReleaseHead = recent ? recent.head
+      : lead ? `${lead.when} ${releaseName(lead.label)} 발표가 다음 갈림길입니다. ${outcome(lead)}` : '';
+    paintMacroHead(doc, root);
     const title = el(doc, 'h2', '다음 발표', 'briefing-h2');
     title.id = 'macro-next-releases-title';
-    host.replaceChildren(title, el(doc, 'p', `${rows[0].today ? '오늘' : '다음'} 발표는 ${rows[0].label}입니다.`, 'rates-curve-fact'), list, go);
+    // One "다음" on 매크로: the release the 발표 view calls the 갈림길; an earlier one on the list is named after it.
+    const first = rows[0];
+    // What the crossroads decides for stocks in one clause (every outcome release moves the rate path).
+    const said = lead ? `다음 갈림길은 ${lead.when} ${lead.label}입니다. ${outcome(lead)}${first !== lead ? ` 그 전에 ${withSubjectParticle(first.label)} 나옵니다.` : ''}`
+      : `${first.today ? '오늘' : '다음'} 발표는 ${first.label}입니다.`;
+    host.replaceChildren(title, el(doc, 'p', said, 'rates-curve-fact'), list, go);
   }).catch(() => {});
 }
 
@@ -715,7 +805,7 @@ export function renderMacroBoard({ documentRef: doc, root }) {
   const interpretation = marketInterpretation(root); // The shared macro read (same as the branches)
   const { regime, macroRead: read } = interpretation;
   const path = policyPathOf(macroHistory, regime?.asOf || null);
-  root.__aioMacroHead = { asOf: regime?.asOf || null, priced: path?.word || '', verdict: read?.regime?.verdict || '', text: board.available && read?.axes?.length ? '' : serverDataWaitText(root) };
+  root.__aioMacroHead = { asOf: regime?.asOf || null, priced: path?.word || '', verdict: read?.regime?.verdict || '', plain: read?.regime?.plain || '', text: board.available && read?.axes?.length ? '' : serverDataWaitText(root) };
   paintMacroHead(doc, root);
   renderNextReleases(doc, root);
   renderRegime(doc, root, read);
@@ -728,6 +818,7 @@ export function renderMacroBoard({ documentRef: doc, root }) {
   if (raw) { raw.__aioRawBody = rawBody; if (raw.open) setFoldBody(raw, rawBody()); else if (!raw.__aioRawWait) { raw.__aioRawWait = true; raw.addEventListener('toggle', () => { if (raw.open) setFoldBody(raw, raw.__aioRawBody()); }); } }
   // The chain reads the inputs the interpretation's macro read was built from (buildMacroRead's), on this route only.
   const chain = buildMacroChain({ macro: root._aioServerMacro || null, macroHistory: interpretation.inputs?.macroHistory || null, regime: regime?.available ? regime : null, history: interpretation.inputs?.history || [] });
+  root.__aioMacroChain = chain; // the topics read their oil and dollar words from it (macro-chapters.js)
   renderChain(doc, chain);
   // The S&P 500 earnings read (revision breadth, forward PER, equity risk premium) sits on 매크로, where the
   // real yield it is measured against is judged; the component owns its host (#index-earnings in the 매크로 shell).
@@ -840,10 +931,13 @@ function curveSvg(doc, yields, previous = null) {
   const minGap = narrow ? 52 : 30; // narrow labels render ~45 units wide after the phone font floor
   const PRIORITY = ['dgs30', 'dgs10', 'dgs2', 'dgs3mo', 'dgs5', 'dgs1mo', 'dgs1', 'dgs20', 'dgs6mo', 'dgs7', 'dgs3'];
   const rank = (row) => { const at = PRIORITY.indexOf(row.id); return at < 0 ? PRIORITY.length : at; };
+  const ANCHOR_TENORS = new Set(['dgs3mo', 'dgs2', 'dgs10', 'dgs30']);
   const labelled = new Set();
   yields.map((row, index) => ({ row, index })).sort((a, b) => rank(a.row) - rank(b.row)).forEach(({ index }) => {
     // On a phone the 1개월 label would sit against 3개월 (two-character Hangul labels), so only its dot is drawn there.
     if (narrow && yields[index].id === 'dgs1mo') return;
+    // The axis names the four tenors a reader anchors on (3개월·2년·10년·30년); every tenor is in the raw table below.
+    if (!ANCHOR_TENORS.has(yields[index].id)) return;
     if ([...labelled].every((other) => Math.abs(x(other) - x(index)) >= minGap)) labelled.add(index);
   });
   yields.forEach((row, index) => {
@@ -865,7 +959,8 @@ function curveSvg(doc, yields, previous = null) {
     // 20년 has 30년's label to its right, so it sits level with its point on the left, above the rising line.
     const side = !below ? { ...lean, dy: -8 } : edge === ' is-penult' && lowerThan(yields[index - 1]) ? { dx: -8, anchor: 'end', dy: 4 }
       : edge ? { ...lean, dy: 16 } : lowerThan(yields[index - 1]) ? { dx: 6, anchor: 'start', dy: 16 } : lowerThan(yields[index + 1]) ? { dx: -6, anchor: 'end', dy: 16 } : { ...lean, dy: 16 };
-    if (labelled.has(index)) add('text', { x: x(index) + side.dx, y: y(row.value) + side.dy, 'text-anchor': side.anchor, class: 'rates-curve-label' }, row.value.toFixed(2));
+    // One face value: the 10-year's (the other tenors' values are the raw table's and the chart's aria-label).
+    if (labelled.has(index) && row.id === 'dgs10') add('text', { x: x(index) + side.dx, y: y(row.value) + side.dy, 'text-anchor': side.anchor, class: 'rates-curve-label' }, row.value.toFixed(2));
   });
   // v59.70 (render hotfix): a value label that lands on an axis or tenor label moves vertically clear (svg-label-dodge.js);
   // on 11/3 the 1개월 4.03 label sat on the 3.9% axis label at every desktop width.
@@ -893,6 +988,14 @@ function curveLegend(doc, t) {
 }
 
 // A card's definition is in #rates-method (FX_DEFS), not under the chart.
+// What a clear 20-session yen move means for a Korean holder, one clause (the won's meaning is the 원화 split's above).
+const FX_MOVE_LINE_PCT = 1;
+export function fxMeaning(card) {
+  if (card?.id !== 'usdjpy' || !Number.isFinite(card.change20) || Math.abs(card.change20) < FX_MOVE_LINE_PCT) return null;
+  return card.change20 > 0 ? '엔 약세가 이어지면 일본 수출 기업과 겨루는 한국 수출주에 부담인 편입니다.'
+    : '엔 강세가 빠르면 싼 엔화로 빌려 산 자산을 되파는 흐름이 생길 수 있습니다.';
+}
+
 function trendCard(doc, { id, title, valueText, chip, chipOff, lines, series, format }) {
   const box = el(doc, 'section', null, 'trend-card');
   box.dataset.metric = id;
@@ -956,12 +1059,13 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
       else if (row.source === 'fred') cell.title = `${row.asOf} FRED H.15 국채 고정만기 금리 — 미 재무부 공식 곡선과 같은 값입니다.`;
       else if (row.id === 'dgs10' && t.basisLabel) cell.title = `${t.basisLabel}의 변화입니다. 시장 상태의 10년물 '5일' 변화는 일별 시장 종가 기준이라 기준일이 다를 수 있습니다.`;
       cell.append(el(doc, 'span', row.label, 'rates-yield-label'), el(doc, 'span', row.value == null ? '—' : `${row.value.toFixed(2)}%`, 'rates-yield-value'));
-      const changes = [row.day == null ? null : `1일 ${signed(row.day * 100, 0, 'bp')}`, row.week == null ? null : `1주 ${signed(row.week * 100, 0, 'bp')}`].filter(Boolean);
+      // The face's unit is %p (DESIGN §6.1-5); the raw tables keep bp.
+      const changes = [row.day == null ? null : `1일 ${signed(row.day, 2, '%p')}`, row.week == null ? null : `1주 ${signed(row.week, 2, '%p')}`].filter(Boolean);
       for (const change of changes) cell.append(el(doc, 'span', change, 'rates-yield-change'));
       return cell;
     }));
     // Which end of the curve moved this week: one bar per tenor on one scale, short end first.
-    const moves = signedBarList(doc, t.yields.filter((row) => row.week != null).map((row) => ({ label: row.label, value: row.week * 100 })), { title: '만기별 1주 변화', unit: 'bp', digits: 0 });
+    const moves = signedBarList(doc, t.yields.filter((row) => row.week != null).map((row) => ({ label: row.label, value: row.week })), { title: '만기별 1주 변화', unit: '%p', digits: 2, floor: 0.1 });
     doc.getElementById('rates-yield-moves')?.remove();
     if (moves) { moves.id = 'rates-yield-moves'; yieldRow.after(moves); }
   }
@@ -978,7 +1082,10 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
   // The face says how the curve moved (its shape word and an inversion that ended); the spread values, the 10-year minus
   // 3-month spread (the New York Fed recession model's) and each leg's 20-session change are the raw table under it.
   const d = t.dynamics;
-  set('rates-curve-fact', d ? [`곡선 움직임: ${d.label}.`, d.uninversionText, d.uninversion3mText].filter(Boolean).join(' ') : t.fact);
+  // The shape word with what it says about the market (its reading's first sentence, "추가 긴축 기대가 단기금리를 끌어올리는
+  // 모양입니다"), so the jargon is not left without its meaning.
+  const meaning = d?.reading ? String(d.reading).split(/(?<=다\.)\s/)[0] : '';
+  set('rates-curve-fact', d ? [`곡선 움직임: ${d.label}.`, meaning, d.uninversionText, d.uninversion3mText].filter(Boolean).join(' ') : t.fact);
   const t10y3m = seriesOf(root._aioMacroHistory, 't10y3m');
   const last3m = t10y3m[t10y3m.length - 1] || null;
   set('rates-spread-3m', [d ? t.fact : null, last3m ? `10년–3개월 금리차 ${signed(last3m.value, 2, '%p')} (${shortDate(last3m.date)}).` : null, d?.fact].filter(Boolean).join(' '));
@@ -1014,18 +1121,15 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
     const premium = premiumFull.slice(-260);
     const lastPremium = premium[premium.length - 1] || null;
     if (lastPremium) {
-      const tenYear = seriesOf(root._aioMacroHistory, 'dgs10').filter((point) => point.date <= lastPremium.date).pop() || null;
       const back63 = observationSessionsBack(premium, 63); // 63 sessions, not 63 rows
       const year = yearChange(premiumFull);
       const ageDays = (Date.now() - Date.parse(`${lastPremium.date}T00:00:00Z`)) / 86400000;
       const premiumLag = alignInput(lastPremium.date, model.basis).lag;
       levels.append(statCard(doc, {
-        label: '10년 기간 프리미엄', // The model is named in the meta (Kim-Wright), not the title
+        label: '10년 기간 프리미엄(장기채를 오래 들고 있는 대가)', // The model is named in the meta (Kim-Wright), not the title
         valueText: `${signedNumber(lastPremium.value, 2)}%`,
-        // v58.80 → v59.51 (area H, one 10-year reader): the split of the official constant-maturity 10-year
-        // on the model's own date is a line of the card, with its series and date.
-        lines: [back63 ? `3개월 ${signed(lastPremium.value - back63.value, 2, '%p')}` : null, year == null ? null : `1년 전보다 ${signed(year, 2, '%p')}`,
-          tenYear ? `${shortDate(tenYear.date)} 국채 10년(DGS10) ${tenYear.value.toFixed(2)}% 중 단기금리 예상분 약 ${(tenYear.value - lastPremium.value).toFixed(2)}%` : null],
+        // The 10-year's face value is the curve's alone; its split on the model's date is the 10년물 분해 fold's.
+        lines: [back63 ? `3개월 ${signed(lastPremium.value - back63.value, 2, '%p')}` : null, year == null ? null : `1년 전보다 ${signed(year, 2, '%p')}`],
         meta: [shortDate(lastPremium.date), premiumLag ? `${premiumLag}거래일 전` : null, 'FRED THREEFYTP10 (연준 이사회 Kim-Wright 모형)'].filter(Boolean).join(', '),
         status: ageDays > 30 ? 'stale' : 'observed',
         series: premium.length >= 20 ? premium : null,
@@ -1072,7 +1176,7 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
           // as figures; the sentence that read the gap against the currency's move is not drawn.
           // The card's value is its dated close (the chip says M/D 종가); a quote newer than that close is its own line with
           // its moment and the 08:00 KST cut change (fxLiveLine), never mixed into the close figure.
-          lines: card.available ? [[card.day == null ? null : `직전 거래일 종가 대비 ${signed(card.day, 1, '%')}`, card.change20 == null ? null : `20거래일 ${signed(card.change20, 1, '%')}${fxSideWord(card.id, card.change20)}`].filter(Boolean).join(', '), fxLiveLine(card.id, root?._liveData?.[FX_QUOTE_SYMBOL[card.id]], card.asOf)] : ['기록 수집 중'],
+          lines: card.available ? [[card.day == null ? null : `직전 거래일 종가 대비 ${signed(card.day, 1, '%')}`, card.change20 == null ? null : `20거래일 ${signed(card.change20, 1, '%')}${fxSideWord(card.id, card.change20)}`].filter(Boolean).join(', '), fxLiveLine(card.id, root?._liveData?.[FX_QUOTE_SYMBOL[card.id]], card.asOf), fxMeaning(card)] : ['기록 수집 중'],
           series: card.series,
           format: (value) => `${value.toFixed(card.digits === 1 ? 0 : 1)}${card.unit || ''}`
         });
@@ -1137,6 +1241,30 @@ const ASSET_ROWS = Object.freeze([
   ['kospi', '한국 코스피', true], ['btc', '비트코인', true], ['usdkrw', '한국 원/달러 (오르면 원화 약세)', false]
 ]);
 
+// What the strongest and weakest asset's kinds say for stocks: the 자산군 head's second clause (a head that named two
+// assets with no meaning read as a ranking, 12/3 replay).
+const ASSET_KIND = Object.freeze({ spx: 'stock', ndx: 'stock', rut: 'stock', rsp: 'stock', kospi: 'stock', tlt: 'safe', gold: 'safe', btc: 'crypto', wti: 'oil' });
+export function assetsMeaning(strong, weak) {
+  const a = ASSET_KIND[strong], b = ASSET_KIND[weak];
+  if (a === 'safe') return '돈이 지키는 쪽으로 기울어, 주식에는 바람이 약한 구간입니다';
+  if (a === 'crypto') return '가장 투기적인 자산이 앞서, 위험을 지려는 돈이 많은 구간입니다';
+  if (a === 'stock' && b === 'crypto') return '주식은 버티지만 가장 투기적인 자산부터 빠져, 위험 선호가 넓게 살아나지 못한 구간입니다';
+  if (a === 'stock' && b === 'safe') return '주식이 앞서고 안전자산이 뒤처져, 돈이 위험을 지는 쪽으로 움직였습니다';
+  if (a === 'oil') return '원유가 앞서 물가 부담이 금리를 통해 주식에 번질 수 있는 구간입니다';
+  return '';
+}
+
+// The open question the same strongest/weakest pair leaves: what would change the head's reading next.
+export function assetsWatch(strong, weak) {
+  const a = ASSET_KIND[strong], b = ASSET_KIND[weak];
+  if (a === 'safe') return '안전자산으로 쏠린 돈이 주식으로 돌아오는지';
+  if (a === 'crypto') return '투기 자산의 강세가 주식 전반으로 넓어지는지';
+  if (a === 'stock' && b === 'crypto') return '투기 자산의 약세가 주식으로 번지는지';
+  if (a === 'stock' && b === 'safe') return '위험 자산 쪽으로 간 돈이 이어지는지';
+  if (a === 'oil') return '유가 상승이 금리로 옮겨 가는지';
+  return '';
+}
+
 // A 24-hour asset's move since the page's close, when the market-day ledger holds its live observation (facts.js
 // liveObservations: basis 'live'); the ledger owns the figure and its z against a usual day.
 export function liveAssetMove(day, asset, basis) {
@@ -1145,9 +1273,28 @@ export function liveAssetMove(day, asset, basis) {
 }
 
 /** 자산군 view head: a 24-hour asset's live move leads when it is the day's unusual one (the rates tab's |z| rule). */
-export function assetsLeadLine(move) {
+export function assetsLeadLine(move, nowMs = Date.now()) {
   if (!move || !Number.isFinite(move.z) || Math.abs(move.z) < RATE_DAY_LEAD_Z) return '';
-  return `${move.label || '비트코인'}이 ${shortDate(move.closeDate)} 종가 대비 지금 ${signed(move.change, 1, '%')}로, 평소 하루 변동의 ${Math.abs(move.z).toFixed(1)}배입니다.`;
+  // "지금" only while the observation is inside the ledger's age limit (live-basis.js); past it the time is named.
+  const live = liveBasis(move, nowMs);
+  return `${move.label || '비트코인'}이 ${live.close} ${live.fresh ? '지금' : `${live.at} 관측`} ${signed(move.change, 1, '%')}로, 평소 하루 변동의 ${Math.abs(move.z).toFixed(1)}배입니다.`;
+}
+/**
+ * 자산군 head's first sentence (DESIGN §4: the day's event before the ranking): the bitcoin live move when it leads,
+ * else the asset row whose session close moved most against its usual day (|z| at the rates tab's lead line).
+ * No unusual move → '' (the ranking alone heads the view).
+ */
+export function assetsDayLine(day, basis, nowMs = Date.now()) {
+  // The move's reason comes from the ledger the way 브리핑's 왜 row says it (move-reason.js factReasonSaid): 12/4 the head
+  // gave bitcoin's -14.0% without the 암호화폐 보안 우려 report the ledger links to it.
+  const liveMove = liveAssetMove(day, 'btc', basis);
+  const live = assetsLeadLine(liveMove, nowMs);
+  if (live) return [live, factReasonSaid(day, liveMove)].filter(Boolean).join(' ');
+  const moves = Object.keys(ASSET_KIND).map((asset) => dayFactOf(day, asset, basis)).filter((fact) => fact && fact.basis !== 'live'
+    && Number.isFinite(fact.change) && Number.isFinite(fact.z) && Math.abs(fact.z) >= RATE_DAY_LEAD_Z).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+  const top = moves[0];
+  if (!top) return '';
+  return [`${withSubjectParticle(top.label || top.asset)} ${shortDate(top.date)} 하루 ${signed(top.change, 1, '%')}로, 평소 하루 변동의 ${Math.abs(top.z).toFixed(1)}배입니다.`, factReasonSaid(day, top)].filter(Boolean).join(' ');
 }
 const CORR_WINDOW = 60;
 
@@ -1179,10 +1326,17 @@ export function buildAssetPerformance(history = [], basis = closeBasis(history),
 
 // The one cross-asset block (cross-asset-breaks.js): each named verdict is a card with its state word and the legs it read;
 // the named shapes not met share one muted line, and when no usual relation broke one muted line names the assets checked.
-function relationsBlock(doc, relations) {
+// The state words that are market jargon carry a plain gloss on the face (DESIGN §6-5: no term without a gloss).
+const RELATION_GLOSS = Object.freeze({
+  'real-rate': '물가를 뺀 금리가 올라 주식·금·채권이 함께 눌리는 장', 'cash-dash': '무엇이든 팔아 현금을 쥐는 장',
+  'carry-unwind': '싼 엔화로 빌려 산 자산을 되파는 흐름', 'trust-steepening': '장기 금리만 올라 미국 국채 신뢰가 흔들리는 모습',
+  'bond-cushion': '주식이 빠질 때 장기채가 올라 받쳐 줌', 'tightening-cycle': '금리를 올리는 국면의 시작',
+  'easing-accepted': '금리 인하를 시장이 받아들임', haven: '안전자산으로 피하는 장', easing: '금리 인하 기대가 커지는 장' });
+
+function relationsBlock(doc, relations, chain = null) {
   const title = el(doc, 'h3', `자산 간 관계 — ${relations.window}거래일`, 'xr-h4');
   title.title = '종가 변화 기준 — 각 관계의 정의는 계산 방법에 있습니다.';
-  if (!relations.available) return [title, el(doc, 'p', '자산별 종가 기록 대기', 'xr-path-evidence')];
+  if (!relations.available) return [title, el(doc, 'p', '자산별 종가 기록 없음', 'xr-path-evidence')];
   const named = namedRelations(relations);
   const list = el(doc, 'ul', null, 'xr-paths');
   for (const item of named) {
@@ -1190,18 +1344,25 @@ function relationsBlock(doc, relations) {
     const row = el(doc, 'li', null, 'xr-path');
     row.dataset.crossRelation = item.id;
     row.append(el(doc, 'b', item.name || item.label, 'xr-path-label'));
-    if (item.name) row.append(el(doc, 'span', ` ${item.word}`, 'xr-path-state'));
-    const legs = crossAssetLegsText(item.legs);
-    if (legs) row.append(el(doc, 'p', legs, 'xr-path-evidence'));
+    // The plain words first, the market name in brackets ("물가를 뺀 금리가 올라 … 눌리는 장(실질금리 장세)").
+    if (item.name) row.append(el(doc, 'span', ` ${RELATION_GLOSS[item.state] ? `${RELATION_GLOSS[item.state]}(${item.word})` : item.word}`, 'xr-path-state'));
+    // Oil down with rates up is the transmission chain's question: this row keeps its own legs and quotes 매크로's
+    // conclusion in one labelled link line (the chain's lead sentence stands on 매크로 alone).
+    const said = crossAssetLegsText(item.legs);
+    if (said) row.append(el(doc, 'p', faceUnits(said), 'xr-path-evidence'));
+    if (item.id === 'oil-down-rates-up' && chain?.cite) {
+      const cite = el(doc, 'button', `매크로의 읽기: ${chain.cite} →`, 'flow-next-link');
+      cite.type = 'button';
+      Object.assign(cite.dataset, { action: 'showPage', arg: 'macro' });
+      cite.dataset.quote = 'macro-chain';
+      row.append(cite);
+    }
     list.append(row);
   }
-  const idle = relations.types.filter((row) => !row.named);
-  // The shapes not met are a could-not-classify note: the method fold's, not the face's (DESIGN §1.6).
-  const idleLine = idle.length ? kindFold(doc, 'method', '이름 붙은 유형이 아닌 관계', [el(doc, 'p', idle.map((row) => `${row.name}: ${row.word}`).join(' · '), 'xr-path-evidence')]) : null;
-  if (idleLine) idleLine.dataset.crossAssetIdle = String(idle.length);
+  // A shape not met is not drawn (its "아님" word was a could-not-classify marker).
   const quiet = relations.breaks.length ? null : el(doc, 'p', relationFactLines(relations).at(-1), 'xr-path-evidence');
   if (quiet) quiet.dataset.crossRelationIdle = String(relations.unchecked.length);
-  return [title, ...(named.length ? [list] : []), ...[idleLine, quiet].filter(Boolean)];
+  return [title, ...(named.length ? [list] : []), ...(quiet ? [quiet] : [])];
 }
 
 function renderAssetPerformance(doc, root, basis) {
@@ -1226,16 +1387,22 @@ function renderAssetPerformance(doc, root, basis) {
   // The state word is 시장 상태's own (depth-readouts.js), so the two screens name -0.06 the same way.
   // 자산군 view headline (DESIGN §4): the strongest and weakest asset of the chosen window; the stock-bond correlation is
   // its chart's title, and the sample-error band is the method fold's.
-  const corrText = nowCorr ? ` ${signed(nowCorr.value, 2, '')}, ${stockBondCorrelationWord(nowCorr.value, CORR_WINDOW).split('(')[0].trim()}` : '';
+  // What the correlation means for a stock holder first (does the bond cushion a fall), the coefficient after it.
+  const cushion = !nowCorr ? '' : nowCorr.value <= -RULES.faces.cushionCorr ? '주식이 빠질 때 장기채가 받쳐 주는 편' : nowCorr.value >= RULES.faces.cushionCorr ? '주식과 장기채가 같이 움직여 받쳐 주지 못하는 편'
+    : '장기채가 주식 하락을 받쳐 준다고 보기 어려움';
+  const corrText = nowCorr ? `: ${cushion} (${stockBondCorrelationWord(nowCorr.value, CORR_WINDOW).split('(')[0].trim()}, 상관 ${signed(nowCorr.value, 2, '')})` : '';
   const lead = el(doc, 'p', null, 'rates-headline');
   lead.dataset.headline = '';
   lead.setAttribute('aria-live', 'polite');
+  const watch = el(doc, 'p', null, 'rates-fx-watch rates-assets-watch');
   // Bitcoin trades through the night: its row carries the ledger's live move beside its close, with its own time.
   const btcLive = liveAssetMove(root?.[MARKET_DAY.key], 'btc', model.basis);
   const btcLead = assetsLeadLine(btcLive);
+  const dayLead = assetsDayLine(root?.[MARKET_DAY.key], model.basis);
   // Its basis label: the head already says the move when it leads, so the label keeps only the two dates.
+  const btcBasis = btcLive ? liveBasis(btcLive) : null;
   const liveLabel = btcLive ? el(doc, 'p', btcLead ? `비트코인 ${kstMinute(btcLive.observedAt)} 관측, 다른 자산은 ${shortDate(model.basis)} 종가`
-    : `비트코인 ${shortDate(btcLive.closeDate)} 종가 대비 지금 ${signed(btcLive.change, 1, '%')}, ${kstMinute(btcLive.observedAt)} 관측`, 'rates-curve-fact') : null;
+    : `비트코인 ${btcBasis.close}${btcBasis.fresh ? ' 지금' : ''} ${signed(btcLive.change, 1, '%')}, ${btcBasis.at} 관측`, 'rates-curve-fact') : null;
   if (liveLabel) liveLabel.dataset.liveAsset = 'btc';
   const table = el(doc, 'table', null, 'macro-regime-inputs');
   const head = el(doc, 'tr');
@@ -1247,7 +1414,7 @@ function renderAssetPerformance(doc, root, basis) {
     const tr = el(doc, 'tr');
     // A currency row prints its level with the one FX formatter (the same digits as the 원/달러 card); the rest keep two.
     const level = row.last ? fxLevelText(row.field, row.last.value) ?? row.last.value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : null;
-    const live = row.field === 'btc' && btcLive ? ` · 지금 ${btcLive.value.toLocaleString('en-US', { maximumFractionDigits: 0 })} (${kstMinute(btcLive.observedAt)})` : '';
+    const live = row.field === 'btc' && btcLive ? ` · ${btcBasis.fresh ? '지금 ' : ''}${btcLive.value.toLocaleString('en-US', { maximumFractionDigits: 0 })} (${btcBasis.at}${btcBasis.fresh ? '' : ' 관측'})` : '';
     tr.append(el(doc, 'td', row.label), el(doc, 'td', level ? `${level} (${shortDate(row.last.date)})${live}` : '—'), cell(row.m1), cell(row.m3), cell(row.ytd));
     table.append(tr);
   }
@@ -1271,10 +1438,15 @@ function renderAssetPerformance(doc, root, basis) {
     const order = [...assets, ...ranked.filter((row) => !row.investable)];
     const valueOf = (row) => row.label.split(' (')[0]; // the returns are the bars'
     const label = key === 'ytd' ? '올해' : `최근 ${period}`;
-    const summary = assets.length > 1 ? `${label} 가장 강한 자산은 ${valueOf(assets[0])}, 가장 약한 자산은 ${valueOf(assets.at(-1))}입니다.`
-      : assets.length === 1 ? `${label} 수익률을 계산할 수 있는 자산은 ${valueOf(assets[0])} 한 종목입니다.`
-        : `${label} 수익률을 비교할 자산 기록이 아직 없습니다.`;
-    lead.textContent = btcLead || summary;
+    const meaning = assets.length > 1 ? assetsMeaning(assets[0].field, assets.at(-1).field) : '';
+    const summary = assets.length > 1 ? `${label} 가장 강한 자산은 ${valueOf(assets[0])}입니다. 가장 약한 자산은 ${valueOf(assets.at(-1))}입니다.${meaning ? ` ${meaning}.` : ''}`
+      : assets.length === 1 ? `${label} 수익률이 있는 자산은 ${valueOf(assets[0])} 한 종목입니다.`
+        : `${label} 수익률 비교 없음`;
+    // The day's cross-asset event first, the window's ranking and what it means second.
+    lead.textContent = dayLead ? `${dayLead} ${summary}` : summary;
+    const next = assets.length > 1 ? assetsWatch(assets[0].field, assets.at(-1).field) : '';
+    watch.textContent = next ? `다음 확인: ${next}` : '';
+    watch.hidden = !next;
     const figure = signedBarList(doc, order.map((row) => ({ label: row.label.split(' (')[0], value: row[key], tone: row.investable ? 'dir' : 'flat' })),
       { title: `${period} 수익률, 높은 순 (회색은 환율 — 원/달러는 오르면 원화 약세)` });
     plot.replaceChildren(...(figure ? [figure] : []));
@@ -1288,9 +1460,9 @@ function renderAssetPerformance(doc, root, basis) {
   }
   bars.append(pick, plot);
   draw(windows.some((entry) => entry[1] === host.dataset.assetWindow) ? host.dataset.assetWindow : 'm3');
-  const parts = [title, lead, ...(liveLabel ? [liveLabel] : []), bars, fold];
+  const parts = [title, lead, watch, ...(liveLabel ? [liveLabel] : []), bars, fold];
   if (model.corr.length >= 5) {
-    const corrTitle = el(doc, 'h3', `S&P 500 – 미 장기채(TLT) ${CORR_WINDOW}거래일 상관${corrText}`, 'trend-card-title');
+    const corrTitle = el(doc, 'h3', `S&P 500 – 미 장기채(TLT), 최근 ${CORR_WINDOW}거래일${corrText}`, 'trend-card-title');
     corrTitle.title = `표본: 두 종가가 모두 있는 ${model.jointSessions}거래일(${shortDate(model.corrFrom)}부터), 상관 ${model.corr.length}개 시점. 일간 수익률의 피어슨 상관이며 TLT 기록이 쌓인 만큼만 그립니다.`; // Sample size as the title's hover
     // v59.55 (alignment pass): drawn at the card's width — scaled from the 360px default, its axis text grew to 30px.
     // A hidden view (자산군 painted behind another tab) measures 0, and the 360px default then scaled to the card's width
@@ -1300,12 +1472,21 @@ function renderAssetPerformance(doc, root, basis) {
     parts.push(corrTitle, createTrendChart(doc, { series: model.corr, refLines: [0], domain: [-1, 1], format: (value) => value.toFixed(2), label: `S&P 500과 TLT의 ${CORR_WINDOW}거래일 일간 수익률 상관`, width: cardWidth > 360 ? Math.min(cardWidth, 1100) : undefined }));
   } else parts.push(el(doc, 'p', `S&P 500과 TLT가 함께 기록된 날이 ${model.jointSessions}거래일이라 ${CORR_WINDOW}거래일 상관은 아직 그리지 않습니다.`, 'briefing-empty'));
   // What the same assets did against their usual relations over 20 sessions — the chart above leads into it.
-  parts.push(...relationsBlock(doc, buildCrossAssetRelations(root._aioHistory || [], { through: model.basis || null, macroHistory: root._aioMacroHistory || null, earnings: earningsTiltOf(latestMarketInterpretation(root)?.indexEarnings) })));
+  parts.push(...relationsBlock(doc, buildCrossAssetRelations(root._aioHistory || [], { through: model.basis || null, macroHistory: root._aioMacroHistory || null, earnings: earningsTiltOf(latestMarketInterpretation(root)?.indexEarnings) }), root.__aioMacroChain || null));
   // v58.75 (persona review, spec F3): the cash-like rate the allocation principles weigh waiting against (SOFR, the rate the
   // scenarios quote) — a figure; the principles themselves are in #rates-method.
   let cash = null;
   try { cash = marketInterpretation(root).crossroads?.cash || null; } catch (_) { cash = null; }
-  if (cash) parts.push(el(doc, 'p', `현금성 금리(SOFR) 연 ${cash.value.toFixed(2)}% (${shortDate(cash.date)})`, 'rates-curve-fact'));
+  // Read against the stock index over the same three months, so the line says what waiting in cash earned (a bare rate
+  // at the bottom of the card had no reading, 12/3 replay).
+  if (cash) {
+    const quarter = cash.value / 4;
+    const spx3 = model.rows.find((row) => row.field === 'spx')?.m3;
+    const versus = Number.isFinite(spx3) ? `, 같은 석 달 S&P 500 ${signed(spx3, 1, '%')}보다 ${quarter > spx3 ? '나았습니다' : '못했습니다'}` : '';
+    const line = el(doc, 'p', `현금으로 두면 연 ${cash.value.toFixed(2)}%라 석 달이면 약 ${quarter.toFixed(1)}%${versus ? `를 받아${versus}` : '를 받습니다'}.`, 'rates-curve-fact');
+    line.title = `현금성 금리(SOFR, 은행 간 하루짜리 담보 대출 금리) ${shortDate(cash.date)} 기준`;
+    parts.push(line);
+  }
   host.replaceChildren(...parts);
 }
 
@@ -1325,7 +1506,7 @@ function renderErpLine(doc, root) {
   link.dataset.arg = 'macro';
   // The two terms of the difference are the line's hover (one figure on the face; the formula is in #rates-method).
   line.title = `S&P 500 선행 이익수익률 ${(model.earningsYield * 100).toFixed(1)}% − 10년 실질금리 ${model.realYield10.toFixed(2)}%${model.realYieldAsOf ? `(${shortDate(model.realYieldAsOf)})` : ''}`;
-  line.replaceChildren(el(doc, 'strong', `주식위험프리미엄 ${model.erp.toFixed(1)}%p`), doc.createTextNode(' '), link);
+  line.replaceChildren(el(doc, 'strong', `주식위험프리미엄(주식이 실질금리보다 더 주는 몫) ${model.erp.toFixed(1)}%p`), doc.createTextNode(' '), link);
   line.hidden = false;
 }
 

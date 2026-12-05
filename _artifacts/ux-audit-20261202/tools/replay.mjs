@@ -44,11 +44,22 @@ try {
       await settle(page, null, { maxMs: 15000 });
       const views = await page.evaluate(() => [...document.querySelectorAll('.page.active > .page-views > [data-view]')].map((e) => e.dataset.view));
       const list = (rid === 'signal' || rid === 'macro' || rid === 'fxbond' || rid === 'charts') && views.length ? views : [''];
+      // 매크로 › 주제별 shows one chapter at a time: each chapter is its own key (macro-topics-1 … macro-topics-10).
+      const expanded = [];
       for (const v of list) {
-        const key = v ? `${rid}-${v}` : rid;
-        if (ONLY.length && !ONLY.includes(key)) continue;
+        if (rid === 'macro' && v === 'topics') {
+          await page.evaluate(() => document.querySelector('.page.active > .page-views > [data-view="topics"]')?.click());
+          await page.waitForTimeout(900); await settle(page, null, { maxMs: 15000 });
+          const ids = await page.evaluate(() => [...document.querySelectorAll('#macro-chapters .mx-ch')].map((e) => e.dataset.chapter));
+          ids.forEach((id, i) => expanded.push({ v, chapter: id, key: `macro-topics-${i + 1}` }));
+          if (!ids.length) expanded.push({ v, key: 'macro-topics' });
+        } else expanded.push({ v, key: v ? `${rid}-${v}` : rid });
+      }
+      for (const { v, key, chapter } of expanded) {
+        if (ONLY.length && !ONLY.includes(key) && !(chapter && ONLY.includes('macro-topics'))) continue;
         errors.length = 0;
         if (v) { await page.evaluate((val) => document.querySelector(`.page.active > .page-views > [data-view="${val}"]`)?.click(), v); await page.waitForTimeout(900); await settle(page, null, { maxMs: 15000 }); }
+        if (chapter) { await page.evaluate((id) => { const pick = window.__aioMacroTopicPick || window.AIO?.__aioMacroTopicPick; if (pick) pick(id); else document.querySelectorAll('#macro-chapters .mx-ch').forEach((c) => { c.hidden = c.dataset.chapter !== id; }); }, chapter); await page.waitForTimeout(400); }
         await warm(page); await scrollTop(page); await page.waitForTimeout(300);
         const o = await outline(page);
         const name = `${key}-${vp}-${DARK ? 'dark' : 'light'}-${ck}`;

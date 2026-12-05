@@ -248,7 +248,7 @@ export function buildConsensusPoint(row, estimate, options = {}) {
   const reportedPe = readRowNumber(row, 'pe', 'calculation');
   const gaapGap = reportedPe != null && view.trailingPe != null && reportedPe > 0 && reportedPe < view.trailingPe * 0.9
     ? say('공시 기준 PER({pe})이 조정 기준보다 낮아, 공시 이익에 일회성 이익이 섞였는지 10-Q에서 확인합니다', { pe: multiple(reportedPe, 'reportedPe', '공시 기준 PER') }) : NOTHING;
-  const said = say('{lead} — {body}. 예상치는 계속 바뀌는 참고값이라 점수에는 쓰지 않습니다({asOf} 수집).', { lead, asOf: kstShortDate(view.fetchedAt),
+  const said = say('{lead} — {body}. 예상치는 계속 바뀌는 참고값이라 점수에는 쓰지 않습니다({asOf} 기준).', { lead, asOf: kstShortDate(view.fetchedAt),
     body: sayJoin([basis, say('애널리스트 최소 {n}명, {revisions}', { n: String(view.minEstimates ?? '?'), revisions }), versus, gaapGap, ...cautions], '. ') });
   const text = said.text;
   // One revision either way is not a direction — the net count (up − down) must reach the floor (revDir).

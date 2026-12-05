@@ -27,9 +27,9 @@ export function renderThemePlaybookContext(model, { query = '', cash = null } = 
   const line = (theme) => `- [${theme.market}] ${theme.label}: ${theme.stateLabel} (5거래일 ${pct(theme.ret5d ?? null)}, 1개월 ${pct(theme.ret1m)}${theme.ret3m != null ? `, 3개월 ${pct(theme.ret3m)}` : ''}${theme.ret6m != null ? `, 6개월 ${pct(theme.ret6m)}` : ''}${theme.above50 != null ? `, 50일선 위 ${theme.above50}%` : ''}). 성격: ${theme.tagLabels.join(', ') || '미분류'}. 매크로: ${theme.windText}. ${theme.fit} [${theme.basisText.join(', ')}]. ${side(theme)}${theme.thesis ? ` 구조 가설: ${theme.thesis}. 가설이 깨지는 신호: ${theme.breaks.join(', ')}.` : ''}`;
   const withWeek = (theme) => `${marketWord(theme)} ${theme.label}(${theme.market === 'KR' ? '3개월' : '6개월'}·1개월 기준, ${recentMoveText(theme.recent, { benchmarkName: theme.relative?.name || '지수' }) || '최근 5거래일 —'})`;
   return [`【테마 시나리오 — 모든 테마를 같은 규칙으로(${model.asOfText || `${model.asOf || '기준일 미확인'} 확정 종가`}), 단계는 6개월(한국 3개월)·1개월 수익률을 같은 기간 지수(미국 S&P 500, 한국 코스피)와 비교하고 최근 5거래일로 점검】`, `가격 기준 강약 이동(자금 유출입 자료 아님): ${model.rotation.text}`,
-    model.highlights.structuralPullbacks.length ? `추세 속 조정 + 중심 시나리오에서 역풍 아님: ${model.highlights.structuralPullbacks.slice(0, 6).map((theme) => `${marketWord(theme)} ${theme.label}(${pct(theme.ret1m)})`).join(', ')}` : '',
+    model.highlights.structuralPullbacks.length ? `선도 속 조정 + 중심 시나리오에서 역풍 아님: ${model.highlights.structuralPullbacks.slice(0, 6).map((theme) => `${marketWord(theme)} ${theme.label}(${pct(theme.ret1m)})`).join(', ')}` : '',
     model.highlights.headwindLeaders.length ? `매크로 부담에도 주도: ${model.highlights.headwindLeaders.map(withWeek).join(', ')} — 업종 고유 동력(실적·구조 수요) 확인 필요` : '',
     ...picked.map(line),
-    '단계가 \'추세 약화 확인 중\'이거나 최근 5거래일이 1개월 판정과 반대인 테마는 \'주도\'라고 쓰지 마라 — 5거래일 움직임을 함께 써라.',
+    '단계가 \'선도 약화 확인 중\'이거나 최근 5거래일이 1개월 판정과 반대인 테마는 \'주도\'라고 쓰지 마라 — 5거래일 움직임을 함께 써라.',
     '레버리지·포지션 쏠림은 직접 자료가 없다 — 주장하려면 웹 출처를 붙이고, 없으면 가격 단서(낙폭·50일선 위 비율)로만 말하라. 세부 종목은 테마 상세·차트·기업·스크리너에서 사용자가 고른다.'].filter(Boolean).join('\n');
 }

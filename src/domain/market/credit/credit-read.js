@@ -157,13 +157,23 @@ export function creditNeutralCause({ hyBp = null, hy5 = null, hy20 = null, lower
 // The one release condition of a credit 부담, naming only the legs still to clear. While the 20-session widening latch
 // holds (hy20Stress) it lets go only with the 20-session change under +25bp and five sessions under +15bp; without the
 // latch the 부담 comes from the level or a five-session widening of +25bp, so those are the legs (creditState).
-export function creditReleaseText({ hyBp = null, hy5 = null, hy20 = null, latched = false } = {}) {
+/**
+ * The release legs still open, each `{ subject, line, when, must, now }`: "하이일드 스프레드" · "350bp 아래로" · "내려오고" ·
+ * "내려와야" · "(지금 +22bp)" — the joined condition (creditReleaseText) and one sentence per leg (creditFlip) read them.
+ */
+export function creditReleaseLegs({ hyBp = null, hy5 = null, hy20 = null, latched = false } = {}) {
   const C = RULES.credit;
   const legs = [];
   const fiveLimit = latched ? C.widenWatch5dBp : C.widen5dBp;
-  if (finite(hyBp) == null || hyBp >= C.stressAtBp) legs.push(`하이일드 스프레드가 ${C.stressAtBp}bp 아래로 내려오고`);
-  if (finite(hy5) == null || hy5 >= fiveLimit) legs.push(`5거래일 확대가 +${fiveLimit}bp 아래로 줄고${finite(hy5) != null ? `(지금 ${signedText(hy5, 0, 'bp')})` : ''}`);
-  if (latched && (finite(hy20) == null || hy20 >= C.widen20dBp)) legs.push(`20거래일 확대가 +${C.widen20dBp}bp 아래로 줄면${finite(hy20) != null ? `(지금 ${signedText(hy20, 0, 'bp')})` : ''}`);
+  const now = (value) => (finite(value) != null ? `(지금 ${signedText(value, 0, 'bp')})` : '');
+  if (finite(hyBp) == null || hyBp >= C.stressAtBp) legs.push({ subject: '하이일드 스프레드', line: `${C.stressAtBp}bp 아래로`, when: '내려오고', must: '내려와야', now: '' });
+  if (finite(hy5) == null || hy5 >= fiveLimit) legs.push({ subject: '5거래일 확대', line: `+${fiveLimit}bp 아래로`, when: '줄고', must: '줄어야', now: now(hy5) });
+  if (latched && (finite(hy20) == null || hy20 >= C.widen20dBp)) legs.push({ subject: '20거래일 확대', line: `+${C.widen20dBp}bp 아래로`, when: '줄고', must: '줄어야', now: now(hy20) });
+  return legs;
+}
+
+export function creditReleaseText({ hyBp = null, hy5 = null, hy20 = null, latched = false } = {}) {
+  const legs = creditReleaseLegs({ hyBp, hy5, hy20, latched }).map((leg) => `${leg.subject}가 ${leg.line} ${leg.when}${leg.now}`);
   if (!legs.length) return '해제 조건은 모두 충족 — 다음 종가에서 중립으로 바뀜';
   const text = legs.join(' ').replace(/고(\([^)]*\))?$/, '면$1');
   return `${text} 중립`;

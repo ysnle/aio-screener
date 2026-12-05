@@ -25,7 +25,36 @@ import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { rsiWilder, smaLast } from '../../domain/technical/definitions.js';
 import { isIndexSymbol } from '../../domain/technical/overextension.js';
 import { signedText } from '../../domain/shared/number.js';
-import { setupOf, setupText } from '../../domain/technical/setup-board.js';
+import { setupOf } from '../../domain/technical/setup-board.js';
+import { bufferedTrend } from '../../domain/technical/bands.js';
+import { withTopicParticle } from '../../domain/content/korean-particle.js';
+// The trend checks (trend-template.js) by plain names for the fallback's check rows; the inequality labels stay the
+// chart's evidence panel's.
+const TREND_CHECK_NAMES = Object.freeze({
+  aboveLongLines: '종가가 150·200일선 위', line150Over200: '150일선이 200일선 위', line200Rising: '200일선이 한 달 넘게 오름',
+  line50OverLong: '50일선이 150·200일선 위', above50: '종가가 50일선 위', offLow: '52주 저점에서 충분히 올라옴',
+  nearHigh: '52주 고점 가까이', relativeStrength: '6개월 수익률이 지수보다 높음'
+});
+import { SETUP_BOARD_WORDS } from '../../domain/content/setup-board-words.js';
+import { whyRows } from '../../domain/market/day/why-rows.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
+import { shortDate } from '../../domain/content/date-labels.js';
+
+/**
+ * The stock's own event of the session its last bar closes (오늘's 왜 rows, the session's close-to-close move only):
+ * "12/2 소식: 엔비디아 의회 청문회·AI 칩 규제·조사, 그날 -3.2%". '' for another session or without one.
+ */
+export function sessionEventLine(root, sym, asOf) {
+  const day = root?.[MARKET_DAY.key] || null;
+  if (!day || !asOf || day.sessions?.us !== asOf) return '';
+  const want = String(sym || '').toUpperCase();
+  const row = whyRows(day, { limit: 500, briefs: root[EVENT_BRIEFS.key] || null, calendar: root[EARNINGS_CALENDAR.key] || null })
+    .find((item) => String(item.sym || '').toUpperCase() === want && !item.basis && item.what?.text);
+  if (!row) return '';
+  // A reported cause or the group's move is the session's reason itself (move-reason.js), not one of its news items.
+  if (row.reason?.kind === 'group' || row.reason?.kind === 'own') return `${shortDate(asOf)} ${row.what.text}${Number.isFinite(row.change) ? `, 그날 ${signedText(row.change, 1)}%` : ''}.`;
+  return `${shortDate(asOf)} 소식: ${row.what.text}${Number.isFinite(row.change) ? `, 그날 ${signedText(row.change, 1)}%` : ''}${row.more ? ` 외 ${row.more}건` : ''}.`;
+}
 // The bar helpers live in chart-bars.js so boot-time readers (AI visuals, compatibility globals) can import
 // them without pulling the chart module into the boot set; re-exported here for existing importers.
 import { barsFromYahoo, completedBars } from '../../data/chart-bars.js';
@@ -36,6 +65,15 @@ export { barsFromYahoo, completedBars };
 import { createTrendChart } from './trend-chart.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 const FALLBACK_FIELDS = Object.freeze([['pctSma50', '50일선 대비'], ['pctSma200', '200일선 대비'], ['ret1m', '1개월'], ['ret3m', '3개월']]);
+/** The fallback's second line from the trend checks (relativeStrength, above50); '' when neither was judged. */
+export function fallbackNextLine(checks = []) {
+  const ok = (id) => checks.find((check) => check.id === id)?.ok ?? null;
+  const rs = ok('relativeStrength'), above50 = ok('above50');
+  const why = rs === true ? '6개월 성적이 지수보다 강해 추세를 받치는 쪽이고' : rs === false ? '6개월 성적이 지수보다 약해 추세를 누르는 쪽이고' : '';
+  const next = above50 === true ? '50일선을 지키는지가 다음 확인할 것입니다' : above50 === false ? '50일선을 되찾는지가 다음 확인할 것입니다' : '';
+  return why && next ? `${why}, ${next}.` : next ? `${next}.` : '';
+}
+
 // The published screener row for a symbol whose quote did not arrive: dated close, 50/200-day position, 1/3-month
 // returns and the setup verdict. null when the row is not in the universe or carries none of those.
 function screenerFallback(doc, root, sym, held, retry) {
@@ -52,18 +90,57 @@ function screenerFallback(doc, root, sym, held, retry) {
   if (!cells.some((cell) => cell && cell[0] !== '마지막 종가')) return null;
   const box = el(doc, 'div', null, 'stock-chart-fallback');
   const basis = md(found.factorSessionDate || held?.date || null);
-  const setup = setupText(setupOf(found));
-  box.append(el(doc, 'p', `${sym}${basis ? ` ${basis} 기준` : ''}${setup ? ` · ${setup}` : ''}`, 'stock-chart-fallback__head'));
+  const setup = setupOf(found);
+  // The view's head is one conclusion (DESIGN §6.1-1): the long-line side and the trend word it adds up to, then the
+  // trend checks met — the indicators below are its reasons, each check a row, never a comma chain.
+  const s200 = readRowNumber(found, 'pctSma200');
+  const trend = s200 == null ? null : bufferedTrend(found);
+  const total = setup?.checks?.length || 0;
+  const checks = setup?.state || setup?.checks?.some((check) => check.ok != null) ? setup.checks : [];
+  // The count in words (the rows below are the conditions), so the head keeps one figure.
+  const metWord = !total ? '' : setup.met === 0 ? '하나도 갖추지 못했습니다' : setup.met === 1 ? '하나만 갖췄습니다' : setup.met === total ? '모두 갖췄습니다'
+    : setup.met * 2 < total ? '절반도 갖추지 못했습니다' : '절반 넘게 갖췄습니다';
+  // The head sentence is the position (HEAD_MAX_CHARS); the close it is read on and the checks met are the sentence after it.
+  const metText = metWord && checks.length ? `${SETUP_BOARD_WORDS.templateLabel}(오르는 종목이 갖춘 가격 조건)은 ${metWord}` : '';
+  const second = [basis ? `${basis} 종가 기준` : '', metText].filter(Boolean).join(', ');
+  // The head names the company in Korean (the registry's name, else the ticker): "엔비디아는", not "NVDA는".
+  const nameKo = root?.AIO_TICKER_NAME_REGISTRY?.entries?.[sym]?.kr || sym;
+  const headText = s200 != null
+    ? `${withTopicParticle(nameKo)} 200일선(장기 평균선) ${s200 < 0 ? '아래' : '위'}${trend?.label ? `라 ${trend.label}입니다` : '에 있습니다'}.${second ? ` ${second}${metText ? '' : '입니다'}.` : ''}`
+    : `${sym}${basis ? ` ${basis} 종가` : ''} 기준 위치입니다.${metText ? ` ${metText}.` : ''}`;
+  const head = el(doc, 'p', headText, 'stock-chart-fallback__head');
+  head.dataset.headline = '';
+  box.append(head);
+  // Why and what next, from the same checks: the six-month return against the index backs or presses the trend, and the
+  // 50-day line is the next level to hold or win back (no figure; the cells below carry them).
+  const said = fallbackNextLine(checks);
+  if (said) box.append(el(doc, 'p', said, 'stock-chart-fallback__next'));
+  const event = sessionEventLine(root, sym, String(found.factorSessionDate || '').slice(0, 10));
+  if (event) box.append(el(doc, 'p', event, 'stock-chart-fallback__event'));
+  const unmet = checks.filter((item) => item.ok !== true);
+  if (unmet.length) {
+    // The unmet checks as rows: what keeps the stock out of an uptrend (the head says how many it has).
+    const table = el(doc, 'dl', null, 'stock-chart-fallback__checks');
+    for (const check of unmet) {
+      const row = el(doc, 'div', null, check.ok === true ? 'is-met' : check.ok === false ? 'is-unmet' : 'is-unknown');
+      row.append(el(doc, 'dt', TREND_CHECK_NAMES[check.id] || check.label), el(doc, 'dd', check.ok === true ? '충족' : check.ok === false ? '미충족' : '값 없음'));
+      table.append(row);
+    }
+    box.append(table);
+  }
   const list = el(doc, 'dl', null, 'stock-chart-fallback__cells');
   for (const [label, value] of cells.filter(Boolean)) { const cell = el(doc, 'div'); cell.append(el(doc, 'dt', label), el(doc, 'dd', value)); list.append(cell); }
   box.append(list);
   const foot = el(doc, 'p', null, 'stock-chart-fallback__foot');
-  const again = el(doc, 'button', retry.label, 'aio-btn-table');
+  const again = el(doc, 'button', '일봉 차트 다시 불러오기', 'aio-btn-table');
   again.type = 'button';
   again.addEventListener('click', retry.onClick);
   const overview = el(doc, 'a', '종목 개요', 'stock-chart-fallback__link');
   overview.href = `#ticker?sym=${encodeURIComponent(sym)}`;
-  foot.append(el(doc, 'span', '시세 서버 응답이 없어 일봉 대신 발행된 스크리너 값을 보여 줍니다.', 'stock-chart-fallback__note'), again, overview);
+  // The basis in one quiet label (the face says which close it reads, not what failed); why the candles are missing is
+  // the retry button's hover.
+  again.title = '시세 응답이 없어 일봉 대신 발행된 스크리너 값을 보여 줍니다';
+  foot.append(el(doc, 'span', `스크리너 종가 기준${basis ? `(${basis})` : ''}`, 'stock-chart-fallback__note'), again, overview);
   box.append(foot);
   return box;
 }
@@ -410,6 +487,11 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   // template) and the full evidence list folded underneath.
   const reading = chartReading(analysis, regime);
   const read = [el(doc, 'p', reading.headline, 'chart-read-headline')];
+  read[0].dataset.headline = ''; // 종목 분석's head sentence (DESIGN §6.1-1)
+  if (reading.state) read.push(el(doc, 'p', `${reading.state}.`, 'chart-read-state'));
+  // The session's own event for this stock (오늘's 왜 rows), when the chart's last bar is that session.
+  const event = sessionEventLine(root, sym, analysis.asOf);
+  if (event) read.push(el(doc, 'p', event, 'chart-read-event'));
   if (reading.why) read.push(el(doc, 'p', `근거: ${reading.why}.`, 'chart-read-why'));
   if (reading.flip) read.push(el(doc, 'p', `전환 조건: ${reading.flip}`, 'regime-flip'));
   if (reading.market) read.push(el(doc, 'p', `${reading.market}.`, 'chart-read-market'));
@@ -658,6 +740,7 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   const align = readBars === bars ? chartLayers.alignment : buildChartLayers(readBars).alignment;
   const headline = el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.closeAbove5 == null ? '' : `(종가 5선 ${align.closeAbove5 ? '위' : '아래'})`}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline');
   // One line of facts; what an intraday or weekly bar means is the hover.
+  headline.dataset.headline = '';
   const note = el(doc, 'p', `${bars.length}봉 · 이평 5·10·20·50·100·200${spec.intraday ? ' · 마지막 봉 진행 중' : readBars !== bars ? ' · 진행 중인 마지막 봉은 판정에서 뺌' : ''}`, 'stock-chart-interval-note');
   note.title = `${spec.intraday ? '분·시간봉은 정규장 기준, 짧은 주기는 일봉 추세와 같은 방향인지 함께 봅니다.' : '주·월봉의 마지막 봉은 기간이 끝나기 전까지 바뀝니다.'} 피벗·변동성 수축·추세 템플릿·신호·상대강도·가격 레벨은 일봉 기준입니다.`;
   const toDaily = el(doc, 'button', '일봉 셋업 분석 보기', 'aio-btn-table');

@@ -6,8 +6,12 @@ import { readMarketOpening } from './market-story.js';
 import { rotationHeat } from './rotation-block.js';
 import { signedBar } from './signed-bar.js';
 import { signedText } from '../../domain/shared/number.js';
-import { ROTATION_GROUPS, ROTATION_UNIONS } from '../../domain/market/rotation/rotation-read.js';
-import { rotationDaySaid, rotationWindowsSaid, rotationPairRows, rotationPairLead, rotationPairWindow } from '../../domain/market/rotation/rotation-pairs.js';
+import { withDirectionParticle, withSubjectParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
+import { ROTATION_GROUPS, ROTATION_UNIONS, rotationMembers } from '../../domain/market/rotation/rotation-read.js';
+import { themeFlowSaid, themeEventCause } from '../../domain/themes/theme-read.js';
+import { whyRows } from '../../domain/market/day/why-rows.js';
+import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
+import { rotationWindowsSaid, rotationPairRows, rotationPairLead, rotationPairWindow } from '../../domain/market/rotation/rotation-pairs.js';
 import { ROTATION_LABEL } from '../../domain/market/story/market-story.js';
 
 const themeOf = (groupId) => ROTATION_GROUPS.find((spec) => spec.id === groupId)?.theme || null;
@@ -18,6 +22,25 @@ const openLink = (doc, label, themeId) => {
   b.dataset.arg = themeId;
   return b;
 };
+
+/**
+ * The session's cause of a rotation group, by the same rule as the theme detail's 왜 (theme-read.js themeEventCause): the
+ * ledger's group move of the group's theme and its cause (move-reason.js groupReason, what 오늘 and 브리핑 say) first, else
+ * the session's 왜 rows of its members, a cause only one member had coming back as that member's (`member`). null without
+ * the market-day ledger.
+ */
+function groupCauseOf(root) {
+  const day = root?.[MARKET_DAY.key] || null;
+  if (!day) return null;
+  let rows = null;
+  const members = rotationMembers(root?.THEME_MAP || []);
+  return (groupId, dir) => {
+    rows ||= whyRows(day, { limit: 500, briefs: root[EVENT_BRIEFS.key] || null, calendar: root[EARNINGS_CALENDAR.key] || null });
+    const spec = ROTATION_GROUPS.find((item) => item.id === groupId);
+    const theme = (root?.THEME_MAP || []).find((item) => item?.id === spec?.theme);
+    return themeEventCause(rows, { members: members[groupId] || [], leaders: theme?.leaderHighlight || [], dir, day, group: spec?.theme ? `theme:${spec.theme}` : null });
+  };
+}
 
 /** Paints block 1 into the hero (#rrg-rotation-read and the strip under it) and block 2 (#themes-rotation). Returns whether it shows. */
 export function renderThemesRotation({ documentRef: doc, root }) {
@@ -35,11 +58,12 @@ export function renderThemesRotation({ documentRef: doc, root }) {
   card.querySelector('.themes-day')?.remove();
   const heat = rotationHeat(doc, read, { sortBy: 's20', link: themeOf, pairs: rotationPairRows(read) });
   if (!heat) { host.replaceChildren(); host.hidden = true; return false; }
-  // Block 1: the day's sentence is the screen's headline (the sector evidence head no longer writes it).
-  const day = rotationDaySaid(read);
+  // Block 1: where the session's money left and went (theme-read.js themeFlowSaid) is the screen's headline.
+  const day = themeFlowSaid(read, { causeOf: groupCauseOf(root) });
   if (day.text) {
     hero.textContent = day.text;
     hero.dataset.headline = '';
+    hero.dataset.rotationDay = ''; // the ~50-session reading (themes/sectors.js) then stays under the bars, not in the head
     // The card's kicker shows once the bars sit under the sentence, so sentence and bars read as one block.
     const kicker = card.querySelector('.sx-kicker');
     if (kicker) { kicker.textContent = '하루 자금 흐름'; kicker.classList.remove('sr-only'); }
@@ -53,9 +77,32 @@ export function renderThemesRotation({ documentRef: doc, root }) {
     hero.insertAdjacentElement('afterend', box);
   }
   const words = rotationWindowsSaid(read);
-  host.replaceChildren(el(doc, 'h2', ROTATION_LABEL, 'sx-kicker'), ...(words.text ? [el(doc, 'p', words.text, 'flow-lead')] : []), heat);
+  const flow = rotationWindowsLine(read) || words.text;
+  host.replaceChildren(el(doc, 'h2', ROTATION_LABEL, 'sx-kicker'), ...(flow ? [el(doc, 'p', flow, 'flow-lead')] : []), heat);
   host.hidden = false;
   return true;
+}
+
+/**
+ * Block 2's reading: the short and the long window compared — where five sessions sent the money against which groups
+ * lead over twenty, and the group behind on every window — so the table under it reads as one story (no figure; the
+ * table carries them). '' when the windows are missing.
+ */
+export function rotationWindowsLine(read) {
+  const win = (id) => read?.windows?.find((item) => item.id === id) || null;
+  const s5 = win('s5'), s20 = win('s20');
+  if (!s5 || !s20) return '';
+  const groups = ROTATION_GROUPS.map((spec) => spec.id);
+  const top5 = groups.filter((id) => s5.leaders?.includes(id)).sort((a, b) => (s5.rel[b] ?? -Infinity) - (s5.rel[a] ?? -Infinity))[0] || null;
+  const lead20 = groups.filter((id) => s20.leaders?.includes(id));
+  const names = (ids) => ids.map((id) => read.labelOf(id)).join('·');
+  const behind = groups.filter((id) => read.windows.every((item) => !item.cells?.[id] || item.laggards?.includes(id)) && read.windows.some((item) => item.cells?.[id]));
+  const parts = [];
+  if (top5 && lead20.length && !lead20.includes(top5)) parts.push(`5거래일로는 ${withDirectionParticle(read.labelOf(top5))} 돈이 몰렸지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 반등과 긴 흐름을 이끄는 쪽이 다릅니다.`);
+  else if (top5 && lead20.includes(top5)) parts.push(`5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 앞서, 돈이 한쪽으로 이어서 몰리고 있습니다.`);
+  else if (lead20.length) parts.push(`20거래일로 앞선 곳은 ${names(lead20)}입니다.`);
+  if (behind.length) parts.push(`${withTopicParticle(names(behind))} 모든 기간에서 테마 종목 전체보다 뒤처졌습니다.`);
+  return parts.join(' ');
 }
 
 // One bar per group: label with its member count, the signed bar, the value (one window, one label).

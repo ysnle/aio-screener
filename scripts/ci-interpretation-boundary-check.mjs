@@ -37,6 +37,7 @@ const EXCEPTIONS = {
   'src/domain/market/regime/regime-scenarios.js': ['buildMarketRegime', 'buildMarketScenarios'], // the stage's own default argument and its legacy render helper
   'scripts/producer/theme-stage-backfill.mjs': ['buildThemePlaybook'], // Past sessions' theme stages from past closes (no macro inputs), not today's interpretation
   'scripts/unit-cases/group-revisions.mjs': ['buildIndexEarnings'], // A unit case: the stage on a fixture, read beside the evidence table it feeds
+  'scripts/unit-cases/macro-faces.mjs': ['buildMacroRead'], // A unit case: the stage on a fixture history, its held quadrant's head words
   'scripts/unit-cases/macro-chapters.mjs': ['buildMacroRead'], // A unit case: the stage on a fixture, read beside the labour ladder whose last step it shares
   'scripts/unit-cases/read-owners.mjs': ['buildMacroRead'], // A unit case: the stage on a fixture regime, its FX and volatility heads against its shared gauges
   'scripts/backtest-market-lean.mjs': ['buildMarketRegime'] // The lean rule replayed on each past session's closes for its backtest, not today's interpretation

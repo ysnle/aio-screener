@@ -657,16 +657,24 @@ function buildRegime(growth, inflation, mh = null) {
     ...(dirFlag && !dirFlag.single ? [['물가 방향 (두 지표)', dirFlag.label, '두 지표가 같은 쪽이어야 방향, 반대면 엇갈림', inflationDir ? (inflationDir === 'up' ? '상승 방향' : '둔화 방향') : inflationHeld === '방향 보류' ? '방향 보류' : `${inflationHeld} — 방향 보류`]] : [])
   ];
   // The verdict line says what is known, level first — the price level against the
-  // target, then the speed (the quadrant's axis; '보류' only here), the growth direction and the policy cycle. A held
-  // quadrant still reads "물가 목표 위 · 속도 보류, 성장 견조, 연준 인상 국면", never a bare '보류'.
+  // target, then the speed (the quadrant's axis; a held speed sits on its line, '경계선'), the growth direction and the
+  // policy cycle. A held quadrant still reads "물가 목표 위 · 속도 경계선, 성장 견조, 연준 인상 국면", never a bare '보류'.
   const yoy = i?.yoy ?? null;
   const level = yoy == null ? '' : ` 목표 ${yoy > I.nearTargetPct ? '위' : yoy < I.targetPct ? '아래' : '근처'} ·`;
-  const speed = inflationDir ? (inflationDir === 'up' ? '상승' : '둔화') : splitShort ? `엇갈림(${splitShort})` : '보류';
+  const speed = inflationDir ? (inflationDir === 'up' ? '상승' : '둔화') : splitShort ? `엇갈림(${splitShort})` : '경계선';
   const growthWord = growthDir ? `성장 ${growthDir === 'up' ? '견조' : '둔화'}` : growthHeld && `성장 ${near.growth ? '경계' : growthHeld}`;
   const policy = { hiking: '인상', cutting: '인하', hold: '동결' }[policyCycle(seriesOf(mh, 'fedTargetUpper')).state];
   const verdict = [`물가${level} 속도 ${speed}${i?.direction?.edge ? '(경계)' : ''}`, growthWord, policy && `연준 ${policy} 국면`].filter(Boolean).join(', ');
+  // What the quadrant means for stocks in one clause (the 매크로 head's second sentence): the price level against the target
+  // with the growth direction, never the held speed. No level or no growth direction → no clause.
+  const side = yoy == null ? null : yoy > I.nearTargetPct ? 'above' : 'near';
+  const plain = !side || !growthDir ? ''
+    : side === 'above' && growthDir === 'up' ? '성장은 버티지만 물가가 목표 위에 있기 때문에, 금리가 쉽게 내려오기 어려운 국면입니다.'
+      : side === 'above' ? '성장은 식는데 물가는 목표 위라, 증시에 불편한 조합입니다.'
+        : growthDir === 'up' ? '물가는 목표 근처이고 성장은 버텨, 금리 부담이 줄어드는 쪽입니다.'
+          : '물가 부담은 줄었지만 성장이 식어, 이익이 버티는지가 관건입니다.';
   const picked = key ? table[key] : null;
-  if (picked) return { ...picked, available: true, provisional, growthDir, inflationDir, inputs, near, held, timing, verdict };
+  if (picked) return { ...picked, available: true, provisional, growthDir, inflationDir, inputs, near, held, timing, verdict, plain };
   // v58.74 (text audit C2): a held quadrant names what settles it — the cut each held input has to cross at the next release
   // (the payroll cuts move with the trailing 3 months once a new month arrives, so they are today's lines).
   const deciders = [
@@ -679,7 +687,7 @@ function buildRegime(growth, inflation, mh = null) {
   ].filter(Boolean);
   const decider = deciders.length ? deciders.join(' ') : null;
   // The held paragraph (reading) left — the verdict line says what is held and what is known.
-  return { available: false, label: '국면 판정 보류', tone: 'unknown', decider, provisional: true, growthDir, inflationDir, inputs, near, held, timing, verdict };
+  return { available: false, label: '국면 판정 보류', tone: 'unknown', decider, provisional: true, growthDir, inflationDir, inputs, near, held, timing, verdict, plain };
 }
 
 /** 20-session changes on the completed-close basis (the 시장 상태 basis). */

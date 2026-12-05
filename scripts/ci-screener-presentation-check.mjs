@@ -85,7 +85,9 @@ check('v60.26 the 백분위 sort follows the overall rank, not the active screen
 
 check('v60.26 header ranked count = rows carrying an overall rank', () => {
   const usRanked = presetRows.filter((row) => !row.sym.endsWith('.KS') && Number.isFinite(row._compositeZ) && Number.isFinite(row.rank)).length;
-  assert.match(kicker(), new RegExp(`, ${usRanked}종목 순위$`), `v60.26 kicker '${kicker()}' quotes ${usRanked}`);
+  // v60.86: the kicker carries the ranked count alone; the computed-count chain sits in its title.
+  assert.match(kicker(), new RegExp(`^${usRanked}종목 순위$`), `v60.26 kicker '${kicker()}' quotes ${usRanked}`);
+  assert.match(String(doc.getElementById('scr-kicker-counts').title || ''), /종목/, 'v60.86 the counts chain moved to the kicker title');
 });
 
 // ── Defect 2: P/B wording follows the data (latest filed balance sheet, quarter included) ──────────────────────────

@@ -110,4 +110,20 @@ check(
 report();
 console.log(`Version sync OK: ${version} (${cachebusters.length} cachebusters)`);
 }, 'code'],
+// P2841: public-data/ is the producers'. bump-version wrote the app version into operations-status.json, and every
+// parallel-branch merge conflicted there. The bump runs on a sandbox copy (R1 files, scripts/lib, the small public-data
+// artifacts) and must change R1 surfaces only; the script before that fix fails this (it rewrote operations-status.json
+// appRevision and browser revision).
+['bump-leaves-public-data', async () => {
+  const { runBumpInSandbox, BUMP_SANDBOX_FILES } = await import('./lib/bump-sandbox.mjs');
+  const run = runBumpInSandbox({ dataRoot: root });
+  check('bump sandbox run', run.status === 0, `bump-version exited ${run.status}: ${run.output.trim().split('\n').slice(-4).join(' | ')}`);
+  check('bump sandbox exercised', run.changed.includes('version.json') && run.changed.includes('index.html') && run.publicData.includes('public-data/operations-status.json'), `changed ${run.changed.join(', ') || 'nothing'}`);
+  const touchedData = run.changed.filter((rel) => rel.startsWith('public-data/'));
+  check('bump leaves public-data', touchedData.length === 0, `bump-version wrote ${touchedData.join(', ')} (producers own public-data/)`);
+  const outside = run.changed.filter((rel) => !BUMP_SANDBOX_FILES.includes(rel) && !rel.startsWith('public-data/'));
+  check('bump write set', outside.length === 0, `bump-version wrote outside the R1 surfaces: ${outside.join(', ')}`);
+  report();
+  console.log(`Version bump write set OK: ${run.changed.length} R1 file(s), ${run.publicData.length} public-data artifact(s) untouched`);
+}, 'code'],
 ]);

@@ -13,7 +13,7 @@ import { buildCloseSeries, sessionPointBack } from '../market/session/close-seri
 import { releaseAtMs, eventWhen } from '../briefing/schedule.js';
 import { seriesOf, yoySeries, annualised3m, realYoyLatest, policyLean } from '../macro/macro-read.js';
 import { RULES } from '../rules/thresholds.js';
-import { changeBand, bandDirection, changeOverDays, inflationDirection, oilDivergence, sentimentRank, MACRO_SIGNAL_RULES } from '../macro/macro-signals.js';
+import { changeBand, bandDirection, changeOverDays, inflationDirection, oilDivergence, sentimentRank, MACRO_SIGNAL_RULES, OIL_PATH_WORDS } from '../macro/macro-signals.js';
 import { BRANCH_ANALOGS, analogOutcome, frequencyText, BASE_RATE_SE, pastEvidence } from './analogs.js';
 import { EXPOSURE_TAGS } from './exposures.js';
 import { currentScenarioOutcomes } from './outcome-fingerprints.js';
@@ -21,6 +21,7 @@ import { signedText, finiteNumber as finite } from '../shared/number.js';
 import { crossAssetVerdicts } from '../macro/cross-asset-relations.js';
 import { isoDay } from '../shared/session-date.js';
 import { shortDate as md } from '../content/date-labels.js';
+import { fitsHead } from '../content/head-sentence.js';
 
 export const MACRO_CROSSROADS_VERSION = 'macro-crossroads.v2';
 
@@ -191,7 +192,7 @@ export function buildScenarioSignals({ read = null, macroHistory = null, history
     cash: macroHistory?.series?.sofr?.stale === true ? null : last(mh('sofr')), oil20, oilVsYear, brent20: finite(oilCheck?.brent20), brentBasis: oilCheck?.basis || null, oilHeld: oilDiv.held, oilHeldKind: oilDiv.kind, oilHeldText: oilDiv.text, wtiPosition,
     // A held pair still answers a test both 20-session moves pass — only a split answer is 확인 불가.
     oilSurging: oilDiv.held ? (bothOil((v) => v >= RULES.oil.rise20dPct) === true ? true : null) : oil20 == null ? null : oil20 >= RULES.oil.rise20dPct || (oilVsYear != null && oilVsYear >= RULES.oil.aboveYearAvgPct),
-    tnx: last(tnx), tnx20: changeOver(tnx, 20), spx5: pctOver(spx, 5), spx20, soxxRel20: soxxRel.value, soxxRelHeld: soxxRel.held, tnxOverBreakeven20: tnxOverBreakeven.value, dxy20: pctOver(dxy, 20), krw20: pctOver(krw, 20),
+    tnx: last(tnx), tnx20: changeOver(tnx, 20), spx5: pctOver(spx, 5), spx20, soxxRel20: soxxRel.value, soxxRelHeld: soxxRel.held, tnxOverBreakeven20: tnxOverBreakeven.value, dxy20: pctOver(dxy, 20), dxy1: pctOver(dxy, 1), dxyDate: last(dxy)?.date || null, krw20: pctOver(krw, 20),
     vix: vixLast?.value ?? null, vixRatio: vixLast && vix3mLast && vixLast.date === vix3mLast.date && vix3mLast.value ? vixLast.value / vix3mLast.value : null,
     pricing, mid: finite(policy.mid), lean: policyLean(pricing),
     credit: axis('credit')?.state || 'unknown', growthState: axis('growth')?.state || 'unknown',
@@ -488,7 +489,7 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
     const mixed = (branch.mixed || []).map((tag) => EXPOSURE_TAGS[tag]).join(', ');
     const past = pastFor(branch.id, { history, outcomes });
     // A chain link whose own condition is unmet this time (외국인 자금 유출 while the won is not weak) says so.
-    const chain = branch.chain.map((text, index) => (branch.chainNeeds?.[index] != null && conditions[branch.chainNeeds[index]]?.[1] === false ? `${text} (이번엔 미확인)` : text));
+    const chain = branch.chain.map((text, index) => (branch.chainNeeds?.[index] != null && conditions[branch.chainNeeds[index]]?.[1] === false ? `${text} (이번엔 나타나지 않음)` : text));
     return { id: branch.id, shape: branch.shape || null, axes: branch.axes || [], title: branch.title, chain, conditions, pricingInConditions: !!branch.pricingInConditions, choices, favored: branch.favored, favoredWhy: branch.favoredWhy, costly: branch.costly || [],
       firmer: branch.firmer, weaker: branch.weaker, mixed: branch.mixed || [],
       // A branch with only a split exposure (달러: 수출은 이익, 수입은 부담) is not "no beneficiary" — the split is named.
@@ -546,7 +547,7 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
       { id: 'disinflation', label: '물가 둔화', ok: disinflating(s),
         stateText: inflationOf(s).state === 'mixed' ? '엇갈림' : null,
         evidence: has(s.corePace) ? `근원 PCE 3개월 속도 ${fmt(s.corePace)}%, 1년 전 대비 ${fmt(s.coreYoy)}%${s.coreCpiPace != null ? `, 근원 CPI 3개월 속도 ${fmt(s.coreCpiPace)}%${s.coreCpiYoy != null ? `, 1년 전 대비 ${fmt(s.coreCpiYoy)}%` : ''}` : ''}${inflationOf(s).state === 'mixed' ? ` — ${[inflationOf(s).pce, inflationOf(s).cpi].map((row) => `${row.name}${row.month ? `(${row.month})` : ''} ${row.dir === 'up' ? '재가속' : '둔화'}`).join(', ')}: 두 지표가 엇갈려 둔화로 보지 않습니다` : ''}` : '물가 기록 대기', next: [when('us-cpi'), when('us-pce')].filter(Boolean).join(', ') },
-      { id: 'oil', label: '유가 하락', ok: oilSplit ? null : has(s.oil20) ? oilFalling && !(s.oilVsYear >= 10) : null, stateText: oilSplit ? '혼재' : oilFalling && s.oilVsYear >= 10 ? '내려도 높은 수준' : has(s.oil20) && s.oil20 < 0 && !oilFalling ? '뚜렷한 하락 아님' : null,
+      { id: 'oil', label: '유가 하락', ok: oilSplit ? null : has(s.oil20) ? oilFalling && !(s.oilVsYear >= 10) : null, stateText: oilSplit ? OIL_PATH_WORDS.held.word : oilFalling && s.oilVsYear >= 10 ? OIL_PATH_WORDS.highAfterFall.word : has(s.oil20) && s.oil20 < 0 && !oilFalling ? OIL_PATH_WORDS.shallow.word : null,
         evidence: has(s.oil20) ? `WTI 20거래일 ${signed(s.oil20, 1, '%')}${has(s.brent20) ? `, 브렌트${s.brentBasis === 'futures' ? '' : ' 현물'} ${signed(s.brent20, 1, '%')}` : ''}${s.oilVsYear != null ? `, WTI 1년 평균 대비 ${signed(s.oilVsYear, 0, '%')}` : ''}${oilSplit ? (s.oilHeldKind === 'unconfirmed' ? ' — 브렌트가 WTI 움직임을 따라가지 않아 하락으로 보지 않습니다' : s.oilHeldKind === 'abnormal' ? ' — 같은 날 두 유가의 차이가 비정상이라 하락으로 보지 않습니다' : ' — 두 유가의 방향이 달라 하락으로 보지 않습니다') : s.oil20 < 0 && !oilFalling ? ` — 하락 폭이 전달 경로 기준(${RULES.oil.fall20dPct}%)에 못 미쳐 하락 진행으로 보지 않습니다` : oilFalling && s.oilVsYear >= 10 ? ' — 최근엔 내렸지만 1년 평균보다 아직 높아 물가 부담이 풀렸다고 보지 않습니다' : ''}` : '유가 기록 대기', next: '매일 유가 종가' },
       { id: 'cooling', label: '고용·경기 둔화', ok: s.growthState === 'unknown' ? null : s.growthState === 'burden' ? true : s.growthState === 'favorable' ? false : null,
         stateText: s.growthState === 'neutral' ? '채용만 둔화' : null,
@@ -582,10 +583,34 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
   // The face's lead (12/3 replay: the headline carried 11 numbers): the leading scenario and the release that decides next.
   // The alternative, the pricing tone and a tie's detail stay the headline's (the AI packet and the cards read it).
   const facing = decidingEvent || nextEvent;
-  const face = held || tied.length >= 2 ? headline
-    : `조건이 가장 많이 맞는 시나리오는 '${short(lead)}'(${lead.fit})${facing ? `이고, ${facing.when} ${facing.name} 발표가 다음 갈림길입니다.` : '입니다.'}`;
-  return { available: items.some((item) => item.known >= 2), version: MACRO_CROSSROADS_VERSION, asOf: s.asOf, pastRecord, held, headline, face,
+  // What the scenario means in its own words ("해외 자금이 빠지기 쉬운 '달러 급등'"); the condition count is the list's.
+  const what = String(lead?.title || '').split(' — ')[1]?.replace(/\s*시나리오$/, '') || '';
+  // The first sentence is the conclusion (HEAD_MAX_CHARS); the names and the deciding release are the sentence after it.
+  // The head says how many conditions match, and a scenario read on a 20-session state says when
+  // its own gauge did not move that way on the day (12/4: '달러 급등' led while the dollar index was -0.1%). State vs day.
+  const count = Number.isFinite(lead?.met) && Number.isFinite(lead?.total) ? `(조건 ${lead.total}개 중 ${lead.met}개)` : '';
+  const named = `조건이 가장 많이 맞는 시나리오는 '${short(lead)}'${count}입니다.`;
+  const leadDay = held || tied.length >= 2 ? null : scenarioDayAgainst(lead?.id, s);
+  const face = held ? (partial ? `핵심 조건이 충족된 시나리오가 없어 판단을 보류합니다. ${headline.split(' — ')[1] || ''}`.trim() : headline)
+    : tied.length >= 2 ? `조건 충족이 같은 시나리오가 ${COUNT_WORDS[tied.length] || `${tied.length}개`}입니다. ${headline.split(' — ')[1] || ''}`.trim()
+      : `${fitsHead(named) ? named : `조건이 가장 많이 맞는 시나리오는 '${short(lead)}'입니다.`}${what ? ` ${what} 시나리오입니다.` : ''}${leadDay ? ` ${leadDay.text}` : ''}${facing ? ` ${facing.when} ${facing.name} 발표가 다음 갈림길입니다.` : ''}`;
+  return { available: items.some((item) => item.known >= 2), version: MACRO_CROSSROADS_VERSION, asOf: s.asOf, pastRecord, held, headline, face, leadDay,
     leadId: held ? null : lead.id, altId: alt?.id || null, altTag, tiedIds: tied.length >= 2 ? tied.map((item) => item.id) : [], items, rateHub, events, nextEvent, decidingEvent, cash: s.cash ? { value: s.cash.value, date: s.cash.date } : null };
+}
+
+// A scenario whose gate is a 20-session state, and the one-session gauge of that state with the way it must move.
+const SCENARIO_DAY_GAUGE = Object.freeze({ dollarsurge: Object.freeze({ change: 'dxy1', date: 'dxyDate', name: '달러 지수', way: 1 }) });
+/**
+ * The lead scenario's gauge on its last session when it did not move the scenario's way: { change, date, text } or null.
+ * "12/4 하루 달러 지수는 -0.1%로 오르지 않았습니다." (a printed 0.0% is not a move either way).
+ */
+export function scenarioDayAgainst(id, s) {
+  const gauge = SCENARIO_DAY_GAUGE[id];
+  const change = gauge ? finite(s?.[gauge.change]) : null;
+  if (change == null || !s?.[gauge.date]) return null;
+  const printed = Number(change.toFixed(1));
+  if (Math.sign(printed) === gauge.way) return null;
+  return { change, date: s[gauge.date], text: `${md(s[gauge.date])} 하루 ${gauge.name}는 ${signed(change, 1, '%')}로 ${gauge.way > 0 ? '오르지' : '내리지'} 않았습니다.` };
 }
 
 // MERGED #13 (run-6): the next release had three answers on one day (11/6 고용 on 시장 상태, 11/10 CPI on the lead's

@@ -35,6 +35,8 @@ const FIELD_CALENDAR = Object.freeze({
   xlp: 'US', xlu: 'US', xlv: 'US', sox: 'US', move: 'US', skew: 'US', vix9d: 'US',
   kospi: 'KR', kosdaq: 'KR',
 });
+// 24-hour columns: every UTC day is a session and a bar's day is its UTC date (close-series.js closeSessionMarket null).
+const ALL_DAY_FIELDS = new Set(['btc', 'eth']);
 
 const FORMATTERS = new Map();
 function localDate(ms, zone) {
@@ -47,7 +49,7 @@ function localDate(ms, zone) {
 }
 
 function isSessionDay(date, field) {
-  if (field === 'btc') return true;
+  if (ALL_DAY_FIELDS.has(field)) return true;
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
   if (weekday === 0 || weekday === 6) return false;
   const market = FIELD_CALENDAR[field];
@@ -156,7 +158,7 @@ function observationDay(field, observedAt) {
   const ms = Date.parse(text);
   if (!Number.isFinite(ms)) return null;
   if (FIELD_CALENDAR[field] === 'KR') return localDate(ms, 'Asia/Seoul');
-  if (field === 'btc' || /T00:00:00(\.000)?Z$/.test(text)) return new Date(ms).toISOString().slice(0, 10);
+  if (ALL_DAY_FIELDS.has(field) || /T00:00:00(\.000)?Z$/.test(text)) return new Date(ms).toISOString().slice(0, 10);
   return localDate(ms, 'America/New_York');
 }
 

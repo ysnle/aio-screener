@@ -1,0 +1,1091 @@
+{
+  "sourceRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "cardFileSha256": {
+    "pinned": "04992a2145d257b862d635e4b72b4e14d9ac8d13c7bf3c341a1be03dbaa232d3",
+    "workingTree": "ab4dc4c1e6a9867a1e709503b641b1964c1258f8070595678c47357e423f01e3"
+  },
+  "checks": {
+    "cardProjection": [
+      {
+        "id": "answer-priority",
+        "query": "RSI 40 이하 종목 찾아줘",
+        "answer": "의견의 이유\n스크리너 조건: PER 10 이하.\n다른 단락",
+        "source": {
+          "text": "PER 10 이하",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 10
+            }
+          ],
+          "labels": [
+            "PER 10배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "question-fallback",
+        "query": "RSI 40 이하 종목 찾아줘",
+        "answer": "비교할 종목입니다.",
+        "source": {
+          "text": "RSI 40 이하 종목 찾아줘",
+          "from": "question"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 40
+            }
+          ],
+          "unknown": ""
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 40
+            }
+          ],
+          "labels": [
+            "RSI(14일) 40 이하"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "no-screen",
+        "query": "오늘 달러가 왜 올랐지?",
+        "answer": "달러 설명입니다.",
+        "source": null,
+        "raw": null,
+        "display": null,
+        "workingTreeShowsCard": false
+      },
+      {
+        "id": "negative-mention",
+        "query": "오늘 달러가 왜 올랐지?",
+        "answer": "사용할 수 없는 스크리너 조건: RSI 30 이하\n여기서는 적용하지 않습니다.",
+        "source": {
+          "text": "RSI 30 이하",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "unknown": ""
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "labels": [
+            "RSI(14일) 30 이하"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "multiple-lines",
+        "query": "종목 찾아줘",
+        "answer": "이전 스크리너 조건: PER 30 이하\n수정 스크리너 조건: PER 10 이하",
+        "source": {
+          "text": "PER 30 이하",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 30
+            }
+          ],
+          "unknown": ""
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 30
+            }
+          ],
+          "labels": [
+            "PER 30배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "other-market",
+        "query": "한국 종목 찾아줘",
+        "answer": "스크리너 조건: 한국 RSI 45 이하",
+        "source": {
+          "text": "한국 RSI 45 이하",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 45
+            }
+          ],
+          "unknown": "한국"
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 45
+            }
+          ],
+          "labels": [
+            "RSI(14일) 45 이하"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "unsupported",
+        "query": "종목 찾아줘",
+        "answer": "스크리너 조건: PER 20 이상",
+        "source": {
+          "text": "PER 20 이상",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [],
+          "unknown": "",
+          "unsupported": [
+            "PER 20 이상"
+          ],
+          "reasons": [
+            "inverted"
+          ]
+        },
+        "display": {
+          "conditions": [],
+          "labels": [],
+          "unsupported": [
+            "PER 20 이상"
+          ],
+          "why": [
+            "반대 방향(예: PER 이상)은 목록에 없는 조건입니다"
+          ]
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "unknown-comparator",
+        "query": "종목 찾아줘",
+        "answer": "스크리너 조건: 거래량 2배 초과",
+        "source": {
+          "text": "거래량 2배 초과",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "rvol",
+              "value": 2
+            }
+          ],
+          "unknown": "초과"
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "rvol",
+              "value": 2
+            }
+          ],
+          "labels": [
+            "거래량 20일 평균의 2배 이상"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      },
+      {
+        "id": "blank-marker",
+        "query": "다음 이벤트는?",
+        "answer": "스크리너 조건:\nRSI 30 이하라는 예입니다.",
+        "source": {
+          "text": "RSI 30 이하라는 예입니다",
+          "from": "answer"
+        },
+        "raw": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "unknown": "라는 예입니다"
+        },
+        "display": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "labels": [
+            "RSI(14일) 30 이하"
+          ],
+          "unsupported": [],
+          "why": []
+        },
+        "workingTreeShowsCard": true
+      }
+    ],
+    "structuredScreen": {
+      "normalized": {
+        "market": "US",
+        "symbols": [
+          "ALFA"
+        ],
+        "sizes": [
+          "LARGE"
+        ],
+        "sector": null,
+        "theme": null,
+        "index": "nasdaq100",
+        "conditions": [],
+        "sort": "marketCap",
+        "order": "desc",
+        "limit": 12
+      },
+      "named": {
+        "ids": [
+          "005930.KS"
+        ],
+        "missing": [
+          "UNREGISTERED"
+        ],
+        "text": "【스크리너 조건 검색 — 스크리너 화면과 같은 조건 정의로 앱 종목 DB를 거른 결과】\n조건: 지정 종목 005930.KS, UNREGISTERED\n정렬: 시가총액 높은 순 · 일치 1종목 중 1종목 표시 (범위 지정 종목 1)\n종목 DB에 없는 종목: UNREGISTERED\n1. 005930.KS (005930.KS specimen) · 반도체 · 시총 미확인 · PER 13.0 · 1개월 +5.0% · 3개월 +12.0% · RSI 28 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · 가격 ₩70,000 (관측 2026-12-02T06:30:00Z) · 팩터 기준일 2026-12-02\n답변 지침: 이 목록은 스크리너 조건을 그대로 적용한 결과다. 목록 밖 종목을 더하지 말고, 조건을 충족한 근거(위 값)와 미확인 항목을 함께 말하라. 백분위는 같은 모델 안의 상대 위치이며 매수 순위가 아니다. 가격은 위 값 그대로 기준시각과 함께 인용하라."
+      },
+      "theme": [
+        "005930.KS"
+      ],
+      "sort": {
+        "ids": [
+          "BRAV",
+          "ALFA"
+        ],
+        "total": 3
+      },
+      "zeroReasons": [
+        "자료 없음: 잉여현금흐름 마진 10% 이상 (영업현금흐름 − 설비투자, 최근 회계연도, 미국) — 이 범위 종목 중 값이 있는 종목이 없습니다.",
+        "통과 0: PER 1배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)(자료 있는 4종목 중 0).",
+        "조건마다 통과한 종목은 있지만 모든 조건을 함께 만족하는 종목은 없습니다.",
+        "지정 종목에서 남은 종목이 0개입니다.",
+        "한국 종목에는 시가총액 자료가 없어 크기 조건을 판정할 수 없습니다."
+      ]
+    },
+    "broadSample": {
+      "source": "fixture",
+      "fixedDay": "2026-12-02",
+      "sample": [
+        "S23",
+        "S22",
+        "S21",
+        "S20",
+        "S25",
+        "S24",
+        "S9",
+        "S8",
+        "S3",
+        "S2"
+      ],
+      "excludedRecent": 1,
+      "sentence": {
+        "market": "KR",
+        "sizes": [
+          "MEGA",
+          "LARGE"
+        ],
+        "sector": "반도체",
+        "theme": null,
+        "index": null,
+        "conditions": [
+          {
+            "id": "rsi-max",
+            "value": 45
+          }
+        ],
+        "sort": "marketCap",
+        "order": "desc",
+        "limit": 12
+      }
+    },
+    "conditionReading": {
+      "CURRENT": {
+        "pe": 12,
+        "rsi": 49
+      },
+      "DELAYED": {
+        "pe": 12,
+        "rsi": 49
+      },
+      "INFERRED": {
+        "pe": 12,
+        "rsi": 49
+      },
+      "STALE": {
+        "pe": 12,
+        "rsi": null
+      },
+      "LAST_GOOD": {
+        "pe": 12,
+        "rsi": null
+      },
+      "CONFLICT": {
+        "pe": null,
+        "rsi": null
+      },
+      "MISSING": {
+        "pe": null,
+        "rsi": null
+      },
+      "BLOCKED_RIGHTS": {
+        "pe": null,
+        "rsi": null
+      },
+      "UNSUPPORTED": {
+        "pe": null,
+        "rsi": null
+      },
+      "separateSource": {
+        "forwardPe": 25,
+        "knownZeroCapex": 0,
+        "missingCapex": null
+      }
+    },
+    "toolCash": {
+      "cold": {
+        "text": "【스크리너 조건 검색 — 스크리너 화면과 같은 조건 정의로 앱 종목 DB를 거른 결과】\n적용한 조건 id: 없음\n적용하지 못한 조건(결과는 이 조건 없이 거른 것): fcf-margin-min — 현금흐름 지표는 스크리너 화면에서 이 조건을 켜야 계산되고, 아직 계산되지 않아 이 도구가 판정할 수 없음\n조건: 시장 미국\n정렬: 시가총액 높은 순 · 일치 5종목 중 5종목 표시 (범위 미국 종목 5)\n1. 8035.T (8035.T specimen) · Technology · 시총 미확인 · PER 12.0 · 1개월 +5.0% · 3개월 +12.0% · RSI 49 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · 팩터 기준일 2026-12-02\n2. ALFA (ALFA specimen) · Technology · 시총 미확인 · PER 20.0 · 1개월 +5.0% · 3개월 +12.0% · RSI 30 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · 팩터 기준일 2026-12-02\n   최신뉴스(제목만, 발행 주체 확인됨): Verified specimen headline\n3. BRAV (BRAV specimen) · Technology · 시총 미확인 · PER 12.0 · 1개월 +5.0% · 3개월 +12.0% · RSI 71 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · 팩터 기준일 2026-12-02\n4. CHAR (CHAR specimen) · Energy · 시총 미확인 · PER 16.0 · 1개월 +5.0% · 3개월 +12.0% · RSI 50 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · 팩터 기준일 2026-12-02\n5. DELT (DELT specimen) · Technology · 시총 미확인 · PER 미확인 · 1개월 +5.0% · 3개월 +12.0% · RSI 미확인 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · 팩터 기준일 2026-12-02\n답변 지침: 이 목록은 스크리너 조건을 그대로 적용한 결과다. 목록 밖 종목을 더하지 말고, 조건을 충족한 근거(위 값)와 미확인 항목을 함께 말하라. 백분위는 같은 모델 안의 상대 위치이며 매수 순위가 아니다. 가격은 위 값 그대로 기준시각과 함께 인용하라.",
+        "asOf": "팩터 2026-12-02 종가",
+        "entities": [
+          "8035.T",
+          "ALFA",
+          "BRAV",
+          "CHAR",
+          "DELT"
+        ]
+      },
+      "emptyCash": {
+        "text": "【스크리너 조건 검색 — 스크리너 화면과 같은 조건 정의로 앱 종목 DB를 거른 결과】\n적용한 조건 id: fcf-margin-min\n조건: 시장 미국 · 잉여현금흐름 마진 10% 이상 (영업현금흐름 − 설비투자, 최근 회계연도, 미국)\n정렬: 시가총액 높은 순 · 일치 0종목 (범위 미국 종목 5)\n조건별 통과(범위 5종목 중 자료 있는 종목 기준): 잉여현금흐름 마진 10% 이상 (영업현금흐름 − 설비투자, 최근 회계연도, 미국) 0/0\n결과 없음: 자료 없음: 잉여현금흐름 마진 10% 이상 (영업현금흐름 − 설비투자, 최근 회계연도, 미국) — 이 범위 종목 중 값이 있는 종목이 없습니다.\n답변 지침: 이 목록은 스크리너 조건을 그대로 적용한 결과다. 목록 밖 종목을 더하지 말고, 조건을 충족한 근거(위 값)와 미확인 항목을 함께 말하라. 백분위는 같은 모델 안의 상대 위치이며 매수 순위가 아니다. 가격은 위 값 그대로 기준시각과 함께 인용하라.",
+        "asOf": "팩터 2026-12-02 종가",
+        "entities": []
+      },
+      "warm": {
+        "text": "【스크리너 조건 검색 — 스크리너 화면과 같은 조건 정의로 앱 종목 DB를 거른 결과】\n적용한 조건 id: fcf-margin-min\n조건: 시장 미국 · 잉여현금흐름 마진 10% 이상 (영업현금흐름 − 설비투자, 최근 회계연도, 미국)\n정렬: 시가총액 높은 순 · 일치 1종목 중 1종목 표시 (범위 미국 종목 5)\n조건별 통과(범위 5종목 중 자료 있는 종목 기준): 잉여현금흐름 마진 10% 이상 (영업현금흐름 − 설비투자, 최근 회계연도, 미국) 1/2\n1. ALFA (ALFA specimen) · Technology · 시총 미확인 · PER 20.0 · 1개월 +5.0% · 3개월 +12.0% · RSI 30 · 배당수익률 미확인 · 52주 장중 고점 대비 미확인 · 백분위 70 · fcfMargin 12 · 팩터 기준일 2026-12-02\n   최신뉴스(제목만, 발행 주체 확인됨): Verified specimen headline\n답변 지침: 이 목록은 스크리너 조건을 그대로 적용한 결과다. 목록 밖 종목을 더하지 말고, 조건을 충족한 근거(위 값)와 미확인 항목을 함께 말하라. 백분위는 같은 모델 안의 상대 위치이며 매수 순위가 아니다. 가격은 위 값 그대로 기준시각과 함께 인용하라.",
+        "asOf": "팩터 2026-12-02 종가",
+        "entities": [
+          "ALFA"
+        ]
+      }
+    },
+    "listAndPopulation": {
+      "usListIncludes": "8035.T",
+      "declaredListing": "INTL",
+      "aiRowMarket": "US"
+    },
+    "sharedSourceRecovery": {
+      "initial503Joined": true,
+      "before60SecondsReads": 1,
+      "recoveredAt60Seconds": 1,
+      "staleCopyRejected": 1,
+      "unknownSchemaRejected": 1,
+      "newGenerationAccepted": 2,
+      "transportReads": 5
+    },
+    "storageCallbackFixtures": {
+      "browserDouble": true,
+      "openAttempts": 3,
+      "lateConnectionClosed": 1,
+      "blockedCanRetry": true,
+      "transactionErrorPropagated": true
+    },
+    "logicalBoundary": [
+      {
+        "id": "conjunction",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 0,
+        "witnesses": []
+      },
+      {
+        "id": "disjunction",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 0,
+        "witnesses": []
+      },
+      {
+        "id": "notConjunction",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 122,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              null,
+              15,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              15,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              15,
+              15,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          }
+        ]
+      },
+      {
+        "id": "notDisjunction",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 122,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              null,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              5,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              5,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          }
+        ]
+      },
+      {
+        "id": "notConjunctionWithDisjunction",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 198,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              15,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              15,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              null,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "pass"
+            ],
+            "expected": "pass",
+            "actual": "unknown"
+          }
+        ]
+      },
+      {
+        "id": "notDisjunctionWithConjunction",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 198,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              15,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              5,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              5,
+              15,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              null,
+              15,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "pass"
+            ],
+            "expected": "unknown",
+            "actual": "fail"
+          }
+        ]
+      },
+      {
+        "id": "conjunctionWithNot",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 86,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              null,
+              15
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "unknown"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              15,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "unknown"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              15,
+              null,
+              15
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "unknown"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              null,
+              null,
+              15
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          }
+        ]
+      },
+      {
+        "id": "disjunctionWithNot",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 86,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              null,
+              5
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "unknown"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          },
+          {
+            "values": [
+              5,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "unknown"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              5,
+              null,
+              5
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "unknown"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "reject",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "unknown"
+          }
+        ]
+      },
+      {
+        "id": "doubleNotWithGroup",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 0,
+        "witnesses": []
+      },
+      {
+        "id": "nestedNot",
+        "total": 729,
+        "controls": 343,
+        "controlDifferences": 0,
+        "differences": 50,
+        "witnesses": [
+          {
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              null,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              5,
+              null,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "unknown",
+            "actual": "pass"
+          },
+          {
+            "values": [
+              5,
+              5,
+              null
+            ],
+            "policies": [
+              "unknown",
+              "unknown",
+              "reject"
+            ],
+            "expected": "fail",
+            "actual": "pass"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": {
+    "negatedOrOldLineCanBecomeAction": {
+      "observed": [
+        {
+          "id": "negative-mention",
+          "source": {
+            "text": "RSI 30 이하",
+            "from": "answer"
+          },
+          "display": {
+            "conditions": [
+              {
+                "id": "rsi-max",
+                "value": 30
+              }
+            ],
+            "labels": [
+              "RSI(14일) 30 이하"
+            ],
+            "unsupported": [],
+            "why": []
+          },
+          "workingTreeShowsCard": true
+        },
+        {
+          "id": "multiple-lines",
+          "source": {
+            "text": "PER 30 이하",
+            "from": "answer"
+          },
+          "display": {
+            "conditions": [
+              {
+                "id": "pe-max",
+                "value": 30
+              }
+            ],
+            "labels": [
+              "PER 30배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)"
+            ],
+            "unsupported": [],
+            "why": []
+          },
+          "workingTreeShowsCard": true
+        },
+        {
+          "id": "blank-marker",
+          "source": {
+            "text": "RSI 30 이하라는 예입니다",
+            "from": "answer"
+          },
+          "display": {
+            "conditions": [
+              {
+                "id": "rsi-max",
+                "value": 30
+              }
+            ],
+            "labels": [
+              "RSI(14일) 30 이하"
+            ],
+            "unsupported": [],
+            "why": []
+          },
+          "workingTreeShowsCard": true
+        }
+      ],
+      "reproduced": true
+    },
+    "cardDropsUnknownMeaning": {
+      "observed": [
+        {
+          "id": "other-market",
+          "raw": {
+            "conditions": [
+              {
+                "id": "rsi-max",
+                "value": 45
+              }
+            ],
+            "unknown": "한국"
+          },
+          "display": {
+            "conditions": [
+              {
+                "id": "rsi-max",
+                "value": 45
+              }
+            ],
+            "labels": [
+              "RSI(14일) 45 이하"
+            ],
+            "unsupported": [],
+            "why": []
+          }
+        },
+        {
+          "id": "unknown-comparator",
+          "raw": {
+            "conditions": [
+              {
+                "id": "rvol",
+                "value": 2
+              }
+            ],
+            "unknown": "초과"
+          },
+          "display": {
+            "conditions": [
+              {
+                "id": "rvol",
+                "value": 2
+              }
+            ],
+            "labels": [
+              "거래량 20일 평균의 2배 이상"
+            ],
+            "unsupported": [],
+            "why": []
+          }
+        }
+      ],
+      "reproduced": true
+    },
+    "unsupportedBecomesBroadSample": {
+      "observed": {
+        "parsed": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            },
+            {
+              "id": "pe-max",
+              "value": 10
+            }
+          ],
+          "unknown": "",
+          "unsupported": [
+            "또는"
+          ],
+          "reasons": [
+            "or"
+          ]
+        },
+        "screenSpec": null,
+        "fallback": "diversified-recommendation",
+        "rows": [
+          "DELT",
+          "005930.KS",
+          "BRAV",
+          "CHAR",
+          "8035.T"
+        ]
+      },
+      "reproduced": true
+    },
+    "toolFallbackUsesOtherMarketDay": {
+      "observed": {
+        "asOf": "팩터 2026-12-02 종가",
+        "entities": [],
+        "krBasis": "2026-12-01",
+        "usBasis": "2026-12-02"
+      },
+      "reproduced": true
+    }
+  }
+}

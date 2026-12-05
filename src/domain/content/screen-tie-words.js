@@ -67,17 +67,17 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:up': '주가는 올랐지만 금리 경로가 한 달 새 {d} 올라, 상승이 금리 부담을 안고 갑니다.'
   }),
   // State: the 금리 axis (favorable · neutral · growthScare · burden). {r}: the 10-year's 20-session change. `day:` the
-  // 10-year's unusual session leads ({d} its change, {x} its multiple of a usual day), the 20-session read second; `flat:`
-  // a quiet stock session.
+  // 10-year's unusual session leads ({d} its change, {x} its multiple of a usual day), the 20-session read second in words
+  // (two figures per sentence); `flat:` a quiet stock session, dated by its close — the level is the curve's one value.
   fxbond: Object.freeze({
-    'day:favorable': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일 {r}로 부담은 덜었습니다.',
-    'day:neutral': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일 {r}로 중립입니다.',
-    'day:growthScare': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였고, 20거래일 {r} 하락에도 주가는 약합니다.',
-    'day:burden': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일 {r}로 부담 구간입니다.',
-    'flat:favorable': '{l.date} 10년 금리 {l}, 20거래일 {r}로 내려와 할인율 부담이 줄었습니다.',
-    'flat:neutral': '{l.date} 10년 금리 {l}, 20거래일 {r}로 중립이라 주가에 보태거나 덜지 않습니다.',
-    'flat:growthScare': '{l.date} 10년 금리 {l}, 20거래일 {r} 내렸는데 주가가 약해 성장 걱정 쪽입니다.',
-    'flat:burden': '{l.date} 10년 금리 {l}, 20거래일 {r}로 부담 구간이라 주가 할인율을 누릅니다.',
+    'day:favorable': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 내려와 부담을 덜었습니다.',
+    'day:neutral': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 중립입니다.',
+    'day:growthScare': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였고, 20거래일로는 내렸는데도 주가는 약합니다.',
+    'day:burden': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 부담 구간입니다.',
+    'flat:favorable': '{r.date}까지 10년 금리는 20거래일 {r}로 내려와 할인율 부담이 줄었습니다.',
+    'flat:neutral': '{r.date}까지 10년 금리는 20거래일 {r}로 중립이라 주가에 보태거나 덜지 않습니다.',
+    'flat:growthScare': '{r.date}까지 10년 금리는 20거래일 {r} 내렸는데 주가가 약해 성장 걱정 쪽입니다.',
+    'flat:burden': '{r.date}까지 10년 금리는 20거래일 {r}로, 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다.',
     'down:favorable': '주가가 내린 날, 10년 금리는 20거래일 {r}로 내려와 할인율 쪽 부담은 덜었습니다.',
     'down:neutral': '주가는 내렸지만 10년 금리는 20거래일 {r}로 중립이라, 금리 쪽에서 더해진 부담은 없습니다.',
     'down:growthScare': '10년 금리가 20거래일 {r} 내렸는데도 주가가 빠져, 성장 걱정이 금리 안도를 앞섭니다.',
@@ -87,23 +87,23 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:growthScare': '주가가 오른 날이지만 20거래일로는 10년 금리 {r} 하락에 주가 약세가 겹쳐, 성장 걱정이 남아 있습니다.',
     'up:burden': '주가는 올랐지만 10년 금리가 부담 구간(20거래일 {r})이라, 상승이 금리 부담을 이고 갑니다.'
   }),
-  // State: the US theme stages (lead: some theme in 주도 · none). {t}: US themes staged; {n}: themes in 주도.
+  // State: the US theme stages (lead: some theme in 선도 · none). {t}: US themes staged; {n}: themes in 선도.
   themes: Object.freeze({
-    'leadDown:lead': '주도주가 더 크게 내렸어도 미국 테마 {t} 중 {n}는 지수보다 앞선 주도 단계를 지킵니다.',
-    'leadDown:none': '주도주가 더 내린 날, 미국 테마 {t} 가운데 주도 단계에 남은 곳이 없습니다.',
-    'broadDown:lead': '시장 전체가 내린 가운데서도 미국 테마 {t} 중 {n}가 주도 단계에 남았습니다.',
-    'broadDown:none': '함께 내린 날이고, 미국 테마 {t} 중 지수보다 앞선 주도 단계는 하나도 없습니다.',
-    'leadUp:lead': '주도주가 더 오른 날, 미국 테마 {t} 중 {n}가 지수보다 앞선 주도 단계에 있습니다.',
-    'leadUp:none': '주도주가 더 올랐지만 미국 테마 {t} 중 주도 단계는 아직 비어 있습니다.',
-    'broadUp:lead': '고르게 오른 날이고, 미국 테마 {t} 중 {n}가 주도 단계입니다.',
-    'broadUp:none': '종목 전반이 올랐어도 미국 테마 {t} 중 주도 단계는 없어, 앞장선 테마가 아직 안 보입니다.'
+    'leadDown:lead': '주도주가 더 크게 내렸어도 미국 테마 {t} 중 {n}는 지수보다 앞선 선도 단계를 지킵니다.',
+    'leadDown:none': '주도주가 더 내린 날, 미국 테마 {t} 가운데 선도 단계에 남은 곳이 없습니다.',
+    'broadDown:lead': '시장 전체가 내린 가운데서도 미국 테마 {t} 중 {n}가 선도 단계에 남았습니다.',
+    'broadDown:none': '함께 내린 날이고, 미국 테마 {t} 중 지수보다 앞선 선도 단계는 하나도 없습니다.',
+    'leadUp:lead': '주도주가 더 오른 날, 미국 테마 {t} 중 {n}가 지수보다 앞선 선도 단계에 있습니다.',
+    'leadUp:none': '주도주가 더 올랐지만 미국 테마 {t} 중 선도 단계는 아직 비어 있습니다.',
+    'broadUp:lead': '고르게 오른 날이고, 미국 테마 {t} 중 {n}가 선도 단계입니다.',
+    'broadUp:none': '종목 전반이 올랐어도 미국 테마 {t} 중 선도 단계는 없어, 앞장선 테마가 아직 안 보입니다.'
   }),
   // State: the Korean theme stages, read on a Korean session after the US one (lead · none). {t}, {n} as for 테마.
   korea: Object.freeze({
-    'down:lead': '나스닥 100이 내린 뒤 한국 테마 {t} 중 {n}는 코스피보다 앞선 주도 단계에 있습니다.',
-    'down:none': '나스닥 100이 내린 뒤 한국 테마 {t} 중 주도 단계는 없어, 버팀목이 될 테마가 보이지 않습니다.',
-    'up:lead': '나스닥 100이 오른 뒤 한국 테마 {t} 중 {n}가 코스피보다 앞선 주도 단계입니다.',
-    'up:none': '나스닥 100이 오른 뒤에도 한국 테마 {t} 중 주도 단계는 없어, 한국 쪽 주도 흐름은 아직 비어 있습니다.'
+    'down:lead': '나스닥 100이 내린 뒤 한국 테마 {t} 중 {n}는 코스피보다 앞선 선도 단계에 있습니다.',
+    'down:none': '나스닥 100이 내린 뒤 한국 테마 {t} 중 선도 단계는 없어, 버팀목이 될 테마가 보이지 않습니다.',
+    'up:lead': '나스닥 100이 오른 뒤 한국 테마 {t} 중 {n}가 코스피보다 앞선 선도 단계입니다.',
+    'up:none': '나스닥 100이 오른 뒤에도 한국 테마 {t} 중 선도 단계는 없어, 한국 쪽 주도 흐름은 아직 비어 있습니다.'
   }),
   // State: the 나스닥 100 card's trend (above both lines · near the 50-day · pullback above the 200-day · under the 200-day).
   // {s50}, {s200}: the close against each line.

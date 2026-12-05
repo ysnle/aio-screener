@@ -1,0 +1,379 @@
+{
+  "codeRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "dataRevision": "a8990c996a4fa2dc165a46341bb5d1188d6fb530",
+  "clock": "2026-12-04T00:47:00.000Z",
+  "hashes": {
+    "kr-investor-flows": "3f8b6db0a940065c2a9a1062ed656df97962df261e9421794bb98452c61791f3",
+    "history": "7490e062015f78127f80739da8d5f427b980776722dfb14aecfb2e6dd1ef6095",
+    "screener": "64e8122b2c1aa10890d969c46aff9bf7578d7a493f661ea5e1becf3218aa8eb0",
+    "naver-KOSPI-20261202": "81a5386017ea8efa3aa6867123f3897594064e5242bcf59bb4cf0b3f1766f026",
+    "naver-KOSPI-20261203": "88f0a00da52e8853f42a1895216307eb037e6ff3ce5a57ed60446fbb1f482562",
+    "naver-KOSDAQ-20261202": "5cd8454bce9e763dd1cb60860424cc4d2891a2bf68e5e671a2494cfc26b4dfc0",
+    "naver-KOSDAQ-20261203": "df1e8c7bf325360e897cf79ba27420402c8babd2303476bdb837d34860b80a2b"
+  },
+  "verified": {
+    "source": "Naver Finance 투자자별 매매동향 (한국거래소 집계)",
+    "sourceStatus": "ok",
+    "publicCoverage": [
+      {
+        "market": "kospi",
+        "id": "individual",
+        "observations": 45,
+        "from": "2026-09-30",
+        "through": "2026-12-03",
+        "last": -22751,
+        "sum5": -91778,
+        "sum20": -113408
+      },
+      {
+        "market": "kospi",
+        "id": "foreign",
+        "observations": 45,
+        "from": "2026-09-30",
+        "through": "2026-12-03",
+        "last": 6572,
+        "sum5": 67561,
+        "sum20": -14142
+      },
+      {
+        "market": "kospi",
+        "id": "institution",
+        "observations": 45,
+        "from": "2026-09-30",
+        "through": "2026-12-03",
+        "last": 6814,
+        "sum5": -15336,
+        "sum20": 16564
+      },
+      {
+        "market": "kosdaq",
+        "id": "individual",
+        "observations": 45,
+        "from": "2026-09-30",
+        "through": "2026-12-03",
+        "last": -3619,
+        "sum5": -15206,
+        "sum20": -17464
+      },
+      {
+        "market": "kosdaq",
+        "id": "foreign",
+        "observations": 45,
+        "from": "2026-09-30",
+        "through": "2026-12-03",
+        "last": 1890,
+        "sum5": 7336,
+        "sum20": -8514
+      },
+      {
+        "market": "kosdaq",
+        "id": "institution",
+        "observations": 45,
+        "from": "2026-09-30",
+        "through": "2026-12-03",
+        "last": 1569,
+        "sum5": 7901,
+        "sum20": 26065
+      }
+    ],
+    "liveNaver": [
+      {
+        "date": "2026-12-02",
+        "market": "KOSPI",
+        "amounts": {
+          "individual": -9320,
+          "foreign": 10197,
+          "institution": -9737
+        }
+      },
+      {
+        "date": "2026-12-03",
+        "market": "KOSPI",
+        "amounts": {
+          "individual": -22751,
+          "foreign": 6572,
+          "institution": 6814
+        }
+      },
+      {
+        "date": "2026-12-02",
+        "market": "KOSDAQ",
+        "amounts": {
+          "individual": -413,
+          "foreign": 1863,
+          "institution": -1396
+        }
+      },
+      {
+        "date": "2026-12-03",
+        "market": "KOSDAQ",
+        "amounts": {
+          "individual": -3619,
+          "foreign": 1890,
+          "institution": 1569
+        }
+      }
+    ],
+    "valuation": {
+      "fx": {
+        "date": "2026-12-03",
+        "value": 1317.44,
+        "observedAt": "2026-12-03T23:00:00.000Z",
+        "source": "Yahoo chart"
+      },
+      "krCloseCut": "2026-12-03T06:30:00Z",
+      "localIndex": {
+        "date": "2026-12-03",
+        "value": 5518.27,
+        "observedAt": "2026-12-03T11:05:40.000Z",
+        "source": "Yahoo chart"
+      },
+      "fullWindow": "앞선 12/2 반도체(SOX) -2.6%, 12/3 순매수 외국인 +6,572억·기관 +6,814억, 원/달러 -0.8%.",
+      "claims": [
+        {
+          "subject": "sox:before-kr",
+          "measure": "change1d",
+          "word": null,
+          "asOf": "2026-12-02",
+          "figures": [
+            {
+              "value": -2.594202883886698,
+              "unit": "pct",
+              "basis": "change1d",
+              "label": "반도체(SOX)"
+            }
+          ]
+        },
+        {
+          "subject": "kr-flows:kospi:foreign",
+          "measure": "netPurchase",
+          "word": null,
+          "asOf": "2026-12-03",
+          "figures": [
+            {
+              "value": 6572,
+              "unit": "eok",
+              "basis": "netPurchase",
+              "label": "외국인"
+            }
+          ]
+        },
+        {
+          "subject": "kr-flows:kospi:institution",
+          "measure": "netPurchase",
+          "word": null,
+          "asOf": "2026-12-03",
+          "figures": [
+            {
+              "value": 6814,
+              "unit": "eok",
+              "basis": "netPurchase",
+              "label": "기관"
+            }
+          ]
+        },
+        {
+          "subject": "usdkrw",
+          "measure": "change1d",
+          "word": null,
+          "asOf": "2026-12-03",
+          "figures": [
+            {
+              "value": -0.7563202458794049,
+              "unit": "pct",
+              "basis": "change1d",
+              "label": "원/달러"
+            }
+          ]
+        }
+      ]
+    },
+    "foreignActivity": {
+      "buys": 9,
+      "sales": 11,
+      "trailingForeignWeek": [
+        {
+          "date": "2026-12-03",
+          "amount": 67561
+        },
+        {
+          "date": "2026-12-02",
+          "amount": 60109
+        },
+        {
+          "date": "2026-12-01",
+          "amount": 31719
+        },
+        {
+          "date": "2026-11-30",
+          "amount": 30278
+        }
+      ],
+      "statement": "외국인 수급: 외국인은 코스피에서 12/3 +6,572억, 5거래일 합 +6.8조, 20거래일 합 -1.4조입니다. 5거래일 합이 순매수로 돌아서, 20거래일 이어진 매도가 멈추는지 확인되는 중입니다."
+    },
+    "korea": {
+      "available": true,
+      "date": "2026-12-03",
+      "latestDate": "2026-12-03",
+      "delayed": false,
+      "population": 239,
+      "observed": 239,
+      "excluded": 0,
+      "breadth50": {
+        "count": 239,
+        "above": 106,
+        "pct": 44.35146443514644
+      },
+      "breadth200": {
+        "count": 239,
+        "above": 45,
+        "pct": 18.828451882845187
+      },
+      "returns": {
+        "ret1m": 3,
+        "ret3m": -13.81
+      },
+      "groups": [],
+      "headline": "AIO 추적 종목(한국) 239개 중 50일선 위 44.4%, 3개월 수익률 중앙값 -13.8%.",
+      "session": {
+        "count": 239,
+        "ret1d": 2.79,
+        "ret5d": 13.23,
+        "down3": 2,
+        "up3": 107,
+        "falling": 37,
+        "falling5": 31,
+        "down3_5": 15,
+        "spread": "up",
+        "spread5": "up",
+        "text": "코스피 12/3 +3.2% vs AIO 추적 코스피 종목 148개 하루 수익률 중앙값 +2.7%(+3% 이상 63개, 상승 122개) — 표본의 82%가 올라 표본 전반으로 번진 상승입니다. 5거래일은 지수 +17.1%, 표본 중앙값 +9.1%로, 표본의 82%가 올라 표본 전반으로 번진 상승입니다 — 지수 상승 폭이 표본 중앙값보다 훨씬 커 시가총액이 큰 종목에 상승이 더 몰렸습니다. 코스닥 종목 91개 중앙값은 하루 +2.9%, 5거래일 +17.2%.",
+        "kospi": {
+          "count": 148,
+          "ret1d": 2.6550000000000002,
+          "ret5d": 9.145
+        },
+        "kosdaq": {
+          "count": 91,
+          "ret1d": 2.89,
+          "ret5d": 17.2
+        }
+      },
+      "watch": [
+        "코스피·코스닥 방향과 50·200일선 위 종목 비율이 함께 개선되는지 확인합니다. 지수만 오르면 소수 종목 집중 가능성을 점검합니다.",
+        "원화 움직임과 3개월 수익률 상위 한국 테마의 최근 1개월 수익률을 함께 봅니다. 환율만으로 외국인 순매수·순매도를 추정하지 않습니다.",
+        "지수와 참여 종목이 함께 약해지면 보유 기업의 실적·유동성·투자 논지를 다시 확인합니다."
+      ],
+      "missing": [
+        "외국인·기관 순매수",
+        "한국 기업 공시 재무",
+        "전 거래소 전체 종목 시장 폭"
+      ],
+      "evidence": "한국 시장 표본, 2026-12-03 KRX 확정 종가. 코스피 12/3 +3.2% vs AIO 추적 코스피 종목 148개 하루 수익률 중앙값 +2.7%(+3% 이상 63개, 상승 122개) — 표본의 82%가 올라 표본 전반으로 번진 상승입니다. 5거래일은 지수 +17.1%, 표본 중앙값 +9.1%로, 표본의 82%가 올라 표본 전반으로 번진 상승입니다 — 지수 상승 폭이 표본 중앙값보다 훨씬 커 시가총액이 큰 종목에 상승이 더 몰렸습니다. 코스닥 종목 91개 중앙값은 하루 +2.9%, 5거래일 +17.2%. AIO 추적 종목(한국) 239개 중 50일선 위 44.4%, 3개월 수익률 중앙값 -13.8%. 200일선 위 18.8%. 모집단 239/239. 전 시장 지표가 아니며 미수집 수급/공시를 추정하지 않는다. 관찰: 코스피·코스닥 방향과 50·200일선 위 종목 비율이 함께 개선되는지 확인합니다. 지수만 오르면 소수 종목 집중 가능성을 점검합니다. 원화 움직임과 3개월 수익률 상위 한국 테마의 최근 1개월 수익률을 함께 봅니다. 환율만으로 외국인 순매수·순매도를 추정하지 않습니다. 지수와 참여 종목이 함께 약해지면 보유 기업의 실적·유동성·투자 논지를 다시 확인합니다.",
+      "index": {
+        "date": "2026-12-03",
+        "d1": 3.1672169396843586,
+        "d5": 17.1306309843968,
+        "rec1": {
+          "n": 252,
+          "pct": 86,
+          "provisional": false,
+          "lowest": false,
+          "highest": false,
+          "lowRank": 216,
+          "highRank": 37
+        },
+        "rec5": {
+          "n": 252,
+          "pct": 100,
+          "provisional": false,
+          "lowest": false,
+          "highest": false,
+          "lowRank": 251,
+          "highRank": 2
+        },
+        "tail1": 14,
+        "tail5": 0,
+        "tail": 0,
+        "extreme": true
+      },
+      "sequence": [
+        "미국장과 한국장: 12/3 미국 반도체(SOX) +3.9%는 아직 한국 장에 반영되지 않았습니다.",
+        "미국장과 한국장: 12/2 미국 반도체(SOX) -2.6% 뒤 12/3 코스피는 +3.2%로 반대로 움직였습니다.",
+        "외국인 수급: 외국인은 코스피에서 12/3 +6,572억, 5거래일 합 +6.8조, 20거래일 합 -1.4조입니다. 5거래일 합이 순매수로 돌아서, 20거래일 이어진 매도가 멈추는지 확인되는 중입니다."
+      ]
+    }
+  },
+  "synthetic": {
+    "generationCut": {
+      "before": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-12-02",
+        "2026-12-03"
+      ],
+      "after": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-12-03",
+        "2026-12-04"
+      ]
+    },
+    "unilateralGap": {
+      "date": "2026-11-06",
+      "scheduled": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-12-02",
+        "2026-12-03"
+      ]
+    },
+    "partial": {
+      "dataStatus": "ok",
+      "evidenceLevel": "decision-with-daily-delay",
+      "marketDate": "2026-12-03",
+      "marketShownAsDelayed": false
+    },
+    "stale": {
+      "dataStatus": "stale",
+      "allowedUse": "reference-only",
+      "factLines": [
+        "미국장과 한국장: 12/3 미국 반도체(SOX) +3.9%는 아직 한국 장에 반영되지 않았습니다.",
+        "미국장과 한국장: 12/2 미국 반도체(SOX) -2.6% 뒤 12/3 코스피는 +3.2%로 반대로 움직였습니다.",
+        "외국인 수급: 외국인은 코스피에서 12/3 +6,572억, 5거래일 합 +6.8조, 20거래일 합 -1.4조입니다. 5거래일 합이 순매수로 돌아서, 20거래일 이어진 매도가 멈추는지 확인되는 중입니다."
+      ]
+    },
+    "gap": {
+      "actualDates": [
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-03"
+      ],
+      "sum5": 56484
+    },
+    "future": {
+      "date": "2026-12-07",
+      "ageDays": -3,
+      "shownAsDelayed": false,
+      "dayFigures": [
+        null,
+        null,
+        null
+      ]
+    },
+    "parsedZero": null,
+    "parsedFailed": {
+      "error": "field:foreignValue"
+    },
+    "thinModel": {
+      "observed": 2,
+      "breadth50": {
+        "count": 1,
+        "above": 1,
+        "pct": 100
+      },
+      "headline": "AIO 추적 종목(한국) 2개 중 50일선 위 100.0%, 3개월 수익률 중앙값 -21.6%."
+    }
+  }
+}

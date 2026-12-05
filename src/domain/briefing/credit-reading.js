@@ -4,7 +4,7 @@ import { RULES } from '../rules/thresholds.js';
 import { readNumber, signedText } from '../shared/number.js';
 import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { RECORD_FULL_YEAR } from './market-read.js';
-import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseText, creditDispersion, oasDelta20Bp, hyWindowName } from '../market/credit/credit-read.js';
+import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseLegs, creditDispersion, oasDelta20Bp, hyWindowName } from '../market/credit/credit-read.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 
 /**
@@ -89,8 +89,13 @@ export function creditReading(j, { reach = null } = {}) {
 export function creditFlip(j) {
   if (!j || j.state === 'unknown') return null;
   const C = RULES.credit;
-  // The release legs are the axis's own (creditReleaseText): every leg still open, with the latch's +15bp five-session
-  // leg only while the 20-session latch holds.
-  if (j.state === 'burden') return `${creditReleaseText({ hyBp: j.hyBp, hy5: j.hy5, hy20: j.hy20, latched: !!j.cause?.wide20 }).replace(/ 중립$/, '')} 부담을 풉니다.`;
-  return `${j.lowerRated && j.state === 'neutral' ? `CCC와 하이일드의 60관측 확대 차이가 ${C.cccGap60dBp}bp 미만으로 줄면 양호로, ` : ''}하이일드 ${C.stressAtBp / 100}% 이상, 5거래일 +${C.widen5dBp}bp, 20거래일 확대가 자체 기록 상위 ${100 - C.stress20dPct}% 중 하나면 부담으로 바꿉니다.`;
+  // The release legs are the axis's own (creditReleaseLegs): every leg still open, with the latch's +15bp five-session
+  // leg only while the 20-session latch holds — one sentence per leg, three figures at most in each.
+  if (j.state === 'burden') {
+    const legs = creditReleaseLegs({ hyBp: j.hyBp, hy5: j.hy5, hy20: j.hy20, latched: !!j.cause?.wide20 });
+    if (!legs.length) return '해제 조건은 모두 충족해, 다음 종가에서 부담을 풉니다.';
+    return legs.map((leg, index) => `${index ? '' : '부담을 풀려면 '}${leg.subject}${index ? '도' : '가'} ${leg.line} ${leg.must} 합니다${leg.now}.`).join(' ');
+  }
+  const easier = j.lowerRated && j.state === 'neutral' ? `CCC와 하이일드의 60관측 확대 차이가 ${C.cccGap60dBp}bp 미만으로 줄면 양호로 바꿉니다. ` : '';
+  return `${easier}하이일드가 ${C.stressAtBp / 100}% 이상이거나 5거래일 +${C.widen5dBp}bp 벌어지면 부담으로 바꿉니다. 20거래일 확대가 자체 기록 상위 ${100 - C.stress20dPct}%에 들어도 부담입니다.`;
 }

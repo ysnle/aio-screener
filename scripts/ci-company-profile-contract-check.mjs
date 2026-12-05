@@ -13,6 +13,7 @@ import { debateIssues } from '../src/domain/entity/company-debate.js';
 import { buildCompanyGraph, companyNeighbourhood, counterpartiesNamedIn, COMPANY_GRAPH_SCHEMA } from '../src/domain/entity/company-graph.js';
 import { companiesNamedIn } from '../src/domain/entity/company-aliases.js';
 import { existsSync } from 'node:fs';
+import { segmentKoreanName } from '../src/domain/entity/segment-names.js';
 import { LAYER_INDUSTRY, SYMBOL_INDUSTRY } from '../src/domain/entity/industry-links.js';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -62,6 +63,11 @@ for (const file of files) {
     if (AI_LAYERS.some(([slug]) => new RegExp(`(^|[^A-Za-z-])${slug}($|[^A-Za-z-])`).test(lead))) fail(`${file}: aiChain.${key} leads with a layer slug: ${line.slice(0, 60)}`);
   }
   for (const row of story.guidance?.latest || []) if (!/[가-힣]/.test(row?.metric || '') && /\b[a-z]{4,}\b/.test(row?.metric || '')) fail(`${file}: guidance metric in English: ${row.metric}`);
+  // Every segment reaches the face with a Korean name: its `nameKo`, a Korean `name`, or segment-names.js's map.
+  for (const segment of story.earnings?.segments || []) {
+    if (segment?.nameKo != null && !/[가-힣]/.test(String(segment.nameKo))) fail(`${file}: segment nameKo is not Korean: ${segment.nameKo}`);
+    if (!segmentKoreanName(segment)) fail(`${file}: segment "${segment?.name}" has no Korean face name (add nameKo or a SEGMENT_NAME_KO entry in src/domain/entity/segment-names.js)`);
+  }
   // The face's four numbers are the latest reported quarter. A quarter is reported within about two months of
   // its end, so a period ending more than 150 days before the research day is a fiscal year (or an older quarter) shown
   // as current — 57 stories read 4-12 months back (NVDA FY2026 ended 2026-01-25 on 2026-10-28). A half-year filer
@@ -186,6 +192,12 @@ assert.equal(tiny.nodes.AMD.name, 'Advanced Micro Devices', 'v59.74 the short na
   }
   assert.equal(companyPlace({ symbol: 'NVDA', graph: { nodes: { NVDA: { name: 'NVIDIA' }, TSM: { name: 'TSMC' } }, edges: [{ kind: 'supply', from: 'NVDA', to: 'TSM', said: [{ by: 'NVDA', field: 'moneyFlow', text: 'NVIDIA → TSMC: 웨이퍼 대금' }] }] } }).suppliers[0].what, null,
     'v60.46 a graph written before the payment phrase existed reads without one');
+}
+// v60.86 (N4): an English-only segment has no Korean face name until a nameKo or a map entry gives it one.
+{
+  assert.equal(segmentKoreanName({ name: 'Imaginary Widgets' }), null, 'v60.86 an unmapped English segment fails the face-name rule');
+  assert.equal(segmentKoreanName({ name: 'Imaginary Widgets', nameKo: '가상 부품' }), '가상 부품', 'v60.86 nameKo names the segment');
+  assert.equal(segmentKoreanName({ name: 'EMEA' }), '유럽·중동·아프리카', 'v60.86 the map names a filed English segment');
 }
 
 if (failures.length) {

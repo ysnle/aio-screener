@@ -14,7 +14,7 @@ import { NARRATIVE_BY_ID } from '../../domain/narrative/narratives.js';
 import { MARKET_DAY, SCENARIO_OUTCOMES } from '../../data/artifact-registry.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
-import { openCrossroadsBranch } from './macro-crossroads.js';
+import { openCrossroadsBranch } from './scenario-nav.js';
 import { pickList } from './pick-list.js';
 
 const shortMd = (iso) => { const [, m, d] = String(iso || '').split('-'); return m && d ? `${Number(m)}/${Number(d)}` : ''; };
@@ -76,8 +76,7 @@ function storyItem(doc, root, card) {
 }
 
 export function renderMarketNarratives({ documentRef: doc, root, interpretation }) {
-  // Placed after the 시나리오 card, before 무슨 일이 있었나 when that card is already there.
-  const story = doc?.getElementById('regime-story');
+  // Placed after the 시나리오 card (무슨 일이 있었나 opens the view above it, market-story.js renderMarketStory).
   const depth = doc?.querySelector?.('#page-signal > .mk-depth');
   if (!depth) return null;
   let section = doc.getElementById('regime-narratives');
@@ -86,8 +85,7 @@ export function renderMarketNarratives({ documentRef: doc, root, interpretation 
     section.id = 'regime-narratives';
     section.setAttribute('aria-labelledby', 'regime-narratives-title');
     section.hidden = true;
-    if (story && story.parentNode === depth.parentNode) story.insertAdjacentElement('beforebegin', section);
-    else depth.insertAdjacentElement('afterend', section);
+    depth.insertAdjacentElement('afterend', section);
   }
   // A repaint reads the interpretation again: the one handed in was built before the artifact that triggered it arrived.
   const again = () => renderMarketNarratives({ documentRef: doc, root, interpretation: marketInterpretation(root) });

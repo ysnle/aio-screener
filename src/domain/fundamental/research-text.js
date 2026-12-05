@@ -39,8 +39,25 @@ export function datedResearchText(text, researchedAt) {
   return hit && !DATED.test(noNow) ? `${noNow.slice(0, hit.index)}${tag} ${noNow.slice(hit.index)}` : noNow;
 }
 
+// A researched note that a value was not found ("업체명은 이번 조사에서 미확인", "점유율은 확인하지 못했다") says nothing on
+// the face: the values the research could not find are listed once, in the sources fold (story.unverified). Removed in
+// this order: a bracketed note, a dashed tail, a comma clause, then the whole sentence; what is left of the text stays.
+const UNFOUND = /미확인|확인하지 못|미공시/;
+const UNFOUND_PAREN = /\s*\([^()]*(?:미확인|미공시|확인하지 못)[^()]*\)/g;
+const UNFOUND_TAIL = /\s+[-–]\s+[^-–]*?(?:미확인|확인하지 못(?:했다|함))\.?\s*$/;
+const UNFOUND_CLAUSE = /,\s*[^,.!?]*(?:미확인|확인하지 못(?:했다|함))(?=[.!?]|$)/g;
+const UNFOUND_SENTENCE = /[^.!?]*(?:미확인|확인하지 못(?:했다|함))[^.!?]*(?:[.!?]+|$)\s*/g;
+
+/** One researched text without its not-found notes ('' when the text was only such a note). */
+export function withoutUnfound(text) {
+  if (typeof text !== 'string' || !UNFOUND.test(text)) return text;
+  return text.replace(UNFOUND_PAREN, '').replace(UNFOUND_TAIL, '').replace(UNFOUND_CLAUSE, '').replace(UNFOUND_SENTENCE, '').trim();
+}
+
 // Fields that are not researched prose: dates, names, links and the source list.
 const NOT_PROSE = new Set(['symbol', 'name', 'researchedAt', 'fiscalYearEnd', 'sources', 'url', 'date', 'when', 'givenOn', 'period', 'unit']);
+// Fields that are about what was not found: they keep their words (the sources fold lists them; 시장 예상 reads them).
+const UNFOUND_KEPT = new Set(['unverified', 'estimates']);
 
 /** Every warning in a story's prose, with the field path (the producer's warn-only validation). */
 export function storyResearchWarnings(story) {
@@ -54,16 +71,19 @@ export function storyResearchWarnings(story) {
   return out;
 }
 
-/** The story with every prose string dated by its research day (a copy; the stored story is not changed). */
+/**
+ * The story with every prose string dated by its research day and without its not-found notes (a copy; the stored
+ * story is not changed). A list item that was only such a note is dropped.
+ */
 export function datedStory(story) {
   if (!story || typeof story !== 'object') return story;
   const day = stampDay(story.researchedAt);
-  const walk = (value, key) => {
+  const walk = (value, key, kept) => {
     if (NOT_PROSE.has(key)) return value;
-    if (typeof value === 'string') return datedResearchText(value, day);
-    if (Array.isArray(value)) return value.map((item) => walk(item, null));
-    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, k)]));
+    if (typeof value === 'string') { const dated = datedResearchText(value, day); return kept ? dated : withoutUnfound(dated); }
+    if (Array.isArray(value)) return value.map((item) => walk(item, null, kept)).filter((item) => item !== '');
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, k, kept || UNFOUND_KEPT.has(k))]));
     return value;
   };
-  return walk(story, null);
+  return walk(story, null, false);
 }

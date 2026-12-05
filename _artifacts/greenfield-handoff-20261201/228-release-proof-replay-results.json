@@ -1,0 +1,409 @@
+{
+  "revision": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "chain": [
+    "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+    "6f6253e10a8aa91fb7d7969cdde0fc71965a53c8",
+    "132fad49a0eec47400ebf19c65bbc5e715c52efc",
+    "60c9f68e5e74a86d643341f81ce5ed02da68d6bf"
+  ],
+  "sourceSha": "132fad49a0eec47400ebf19c65bbc5e715c52efc",
+  "modes": [
+    {
+      "name": "treesame successful push",
+      "mode": "direct",
+      "codeSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+      "testedOn": "6f6253e10a8aa91fb7d7969cdde0fc71965a53c8",
+      "reason": "code 132fad49a0ee has a successful full push CI on 6f6253e10a8a"
+    },
+    {
+      "name": "new code still running",
+      "mode": "wait",
+      "codeSha": null,
+      "testedOn": null,
+      "reason": "full push CI for 132fad49a0ee is still running"
+    },
+    {
+      "name": "red new code with green ancestor",
+      "mode": "overlay",
+      "codeSha": "60c9f68e5e74a86d643341f81ce5ed02da68d6bf",
+      "testedOn": "60c9f68e5e74a86d643341f81ce5ed02da68d6bf",
+      "reason": "code 132fad49a0ee has no successful full push CI; data rides on 60c9f68e5e74, the newest code that passed"
+    },
+    {
+      "name": "no discovery result",
+      "mode": "refuse",
+      "codeSha": null,
+      "testedOn": null,
+      "reason": "no successful full push CI in 4 first-parent commits"
+    },
+    {
+      "name": "only older page would contain the same green ancestor",
+      "mode": "refuse",
+      "codeSha": null,
+      "testedOn": null,
+      "reason": "no successful full push CI in 4 first-parent commits"
+    }
+  ],
+  "paths": {
+    "generated": 62,
+    "sets": [
+      {
+        "name": "refresh-data",
+        "required": 2,
+        "optional": 39
+      },
+      {
+        "name": "refresh-screener",
+        "required": 7,
+        "optional": 13
+      },
+      {
+        "name": "refresh-screener-extended",
+        "required": 0,
+        "optional": 3
+      },
+      {
+        "name": "event-briefs",
+        "required": 0,
+        "optional": 2
+      }
+    ]
+  },
+  "overlay": {
+    "report": {
+      "schemaVersion": "aio-data-overlay.v1",
+      "codeSha": "60c9f68e5e74a86d643341f81ce5ed02da68d6bf",
+      "dataSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+      "codeRevision": "v1.0",
+      "generatedPaths": [
+        "architecture/browser-data-fixture.json",
+        "public-data/atlas/index.json",
+        "public-data/backtest-history.json",
+        "public-data/bigtech-cashflow.json",
+        "public-data/breadth-contributors.json",
+        "public-data/consensus-estimates.json",
+        "public-data/data.json",
+        "public-data/earnings-calendar.json",
+        "public-data/event-briefs.json",
+        "public-data/freshness/refresh-data.json",
+        "public-data/freshness/refresh-screener.json",
+        "public-data/history.json",
+        "public-data/index-longrun.json",
+        "public-data/kr-index-weights.json",
+        "public-data/kr-investor-flows.json",
+        "public-data/macro-calendar.json",
+        "public-data/macro-history.json",
+        "public-data/market-day.json",
+        "public-data/market-snapshot-status.json",
+        "public-data/market-snapshot.json",
+        "public-data/market-temperature.json",
+        "public-data/masters/cusip-ticker-map.json",
+        "public-data/masters/filing-discovery.json",
+        "public-data/masters/filings.json",
+        "public-data/masters/history-holdings.json",
+        "public-data/masters/history-index.json",
+        "public-data/masters/history/managers",
+        "public-data/masters/holdings-summary.json",
+        "public-data/masters/holdings.json",
+        "public-data/masters/index.json",
+        "public-data/masters/issuer-aggregates.json",
+        "public-data/masters/manager-catalog.json",
+        "public-data/masters/managers-store.json",
+        "public-data/masters/security-master.json",
+        "public-data/masters/ticker-index-reference.json",
+        "public-data/objects/masters",
+        "public-data/official-references.json",
+        "public-data/operations-slo-window.json",
+        "public-data/operations-status.json",
+        "public-data/reconciliation-status.json",
+        "public-data/rotation-detail.json",
+        "public-data/scenario-outcomes.json",
+        "public-data/scenario-state.json",
+        "public-data/score-backtest-history.json",
+        "public-data/screener-candidate-archive.json",
+        "public-data/screener-extended-universe.json",
+        "public-data/screener-extended.json",
+        "public-data/screener-validation-gate.json",
+        "public-data/screener.json",
+        "public-data/sec-fiscal-history.json",
+        "public-data/sec-fundamentals-extended.json",
+        "public-data/sec-fundamentals-summary.json",
+        "public-data/sec-fundamentals-summary.manifest.json",
+        "public-data/sp500-weights.json",
+        "public-data/stress-outcomes.json",
+        "public-data/structural-data-research.json",
+        "public-data/telegram-digest.json",
+        "public-data/theme-stage-history.json",
+        "public-data/today-verdict.json",
+        "public-data/treasury-auctions.json",
+        "public-data/tw-monthly-revenue.json",
+        "public-data/us-listings.json"
+      ],
+      "restamped": [
+        "public-data/operations-status.json"
+      ],
+      "builtAt": "2026-12-05T10:56:41.737Z"
+    },
+    "app": "export const release = 1;",
+    "brief": {
+      "release": "C"
+    },
+    "knowledge": "green knowledge",
+    "ops": {
+      "appRevision": "v1.0",
+      "planes": {
+        "browser": {
+          "revision": "v1.0"
+        }
+      },
+      "state": "C"
+    },
+    "indexOps": {
+      "appRevision": "v2.0",
+      "planes": {
+        "browser": {
+          "revision": "v2.0"
+        }
+      },
+      "state": "C"
+    },
+    "removedOptionalOnDisk": true,
+    "optionalStillInIndex": true,
+    "head": "60c9f68e5e74a86d643341f81ce5ed02da68d6bf"
+  },
+  "validation": [
+    {
+      "name": "matching overlay and different dispatch head",
+      "explicit": {
+        "ok": true,
+        "sha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "output": "::notice::dispatched CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); deploying the attested SHA\naccepted=eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "unavailable": false
+      },
+      "watchdog": {
+        "trusted": true,
+        "reason": "attested=eb700a76fdb135b2545bfe87c00fb996c37ee0a1 event=workflow_dispatch head=132fad49a0eec47400ebf19c65bbc5e715c52efc (dispatched CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); deploying the attested SHA)"
+      }
+    },
+    {
+      "name": "other deployed data commit",
+      "explicit": {
+        "ok": false,
+        "sha": null,
+        "output": "::error::CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1, but the dispatch asked for 6f6253e10a8aa91fb7d7969cdde0fc71965a53c8 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); only the attested SHA deploys",
+        "unavailable": false
+      },
+      "watchdog": {
+        "trusted": false,
+        "reason": "CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1, but the dispatch asked for 6f6253e10a8aa91fb7d7969cdde0fc71965a53c8 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); only the attested SHA deploys"
+      }
+    },
+    {
+      "name": "same attested data with another overlay base",
+      "explicit": {
+        "ok": true,
+        "sha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "output": "::notice::dispatched CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); deploying the attested SHA\naccepted=eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "unavailable": false
+      },
+      "watchdog": {
+        "trusted": true,
+        "reason": "attested=eb700a76fdb135b2545bfe87c00fb996c37ee0a1 event=workflow_dispatch head=132fad49a0eec47400ebf19c65bbc5e715c52efc (dispatched CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); deploying the attested SHA)"
+      }
+    },
+    {
+      "name": "mode or code digest is absent from CI trust inputs",
+      "explicit": {
+        "ok": true,
+        "sha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "output": "::notice::dispatched CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); deploying the attested SHA\naccepted=eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "unavailable": false
+      },
+      "watchdog": {
+        "trusted": true,
+        "reason": "attested=eb700a76fdb135b2545bfe87c00fb996c37ee0a1 event=workflow_dispatch head=132fad49a0eec47400ebf19c65bbc5e715c52efc (dispatched CI run 701 attested eb700a76fdb135b2545bfe87c00fb996c37ee0a1 (run head 132fad49a0eec47400ebf19c65bbc5e715c52efc); deploying the attested SHA)"
+      }
+    }
+  ],
+  "convergence": [
+    {
+      "mode": "matched",
+      "report": {
+        "schemaVersion": "aio-live-convergence.v1",
+        "observedAt": "2026-12-05T10:56:44.192Z",
+        "dryRun": true,
+        "repository": "fixture-org/fixture-repo",
+        "liveBase": "https://fixture.invalid",
+        "targetSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "ciRunId": 701,
+        "liveSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "status": "CONVERGED",
+        "actions": [],
+        "notes": []
+      },
+      "reads": [
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/runs/701/artifacts",
+          "method": "GET"
+        },
+        {
+          "url": "/deployment.json?convergence=1796468204231",
+          "method": "GET"
+        }
+      ],
+      "proofTestedSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1"
+    },
+    {
+      "mode": "different-head",
+      "report": {
+        "schemaVersion": "aio-live-convergence.v1",
+        "observedAt": "2026-12-05T10:56:44.330Z",
+        "dryRun": true,
+        "repository": "fixture-org/fixture-repo",
+        "liveBase": "https://fixture.invalid",
+        "targetSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "ciRunId": null,
+        "liveSha": null,
+        "status": "AWAITING_CI_ATTESTATION",
+        "actions": [],
+        "notes": [
+          "waited 0.005min for an attested CI run without success; the next scheduled cycle converges"
+        ]
+      },
+      "reads": [
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?branch=main&event=workflow_dispatch&per_page=20",
+          "method": "GET"
+        }
+      ],
+      "proofTestedSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1"
+    },
+    {
+      "mode": "matched-head-but-other-proof",
+      "report": {
+        "schemaVersion": "aio-live-convergence.v1",
+        "observedAt": "2026-12-05T10:56:44.738Z",
+        "dryRun": true,
+        "repository": "fixture-org/fixture-repo",
+        "liveBase": "https://fixture.invalid",
+        "targetSha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1",
+        "ciRunId": 701,
+        "liveSha": "60c9f68e5e74a86d643341f81ce5ed02da68d6bf",
+        "status": "DISPATCHED_DEPLOY",
+        "actions": [
+          {
+            "action": "dispatch",
+            "workflow": "pages-deploy.yml",
+            "inputs": {
+              "ci_run_id": "701",
+              "expected_sha": "eb700a76fdb135b2545bfe87c00fb996c37ee0a1"
+            },
+            "dryRun": true
+          }
+        ],
+        "notes": [
+          "dry-run would dispatch pages-deploy.yml"
+        ]
+      },
+      "reads": [
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/workflows/ci.yml/runs?head_sha=eb700a76fdb135b2545bfe87c00fb996c37ee0a1&per_page=30",
+          "method": "GET"
+        },
+        {
+          "url": "/repos/fixture-org/fixture-repo/actions/runs/701/artifacts",
+          "method": "GET"
+        },
+        {
+          "url": "/deployment.json?convergence=1796468204767",
+          "method": "GET"
+        }
+      ],
+      "proofTestedSha": "6f6253e10a8aa91fb7d7969cdde0fc71965a53c8"
+    }
+  ]
+}

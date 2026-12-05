@@ -81,11 +81,15 @@ export function buildKoreaParticipation({ rows=[], themes={}, nowMs=Date.now(), 
   const breadth50=breadthCounts(observed,'pctSma50',read), breadth200=breadthCounts(observed,'pctSma200',read); // One counter
   const returns=Object.fromEntries(['ret1m','ret3m'].map(key=>[key,median(observed.map(row=>read(row,key)).filter(v=>v!=null))]));
   const typed=observed.map(row=>({...row,...Object.fromEntries(['ret1m','ret3m','ret6m','pctSma50'].map(key=>[key,read(row,key)]))}));
-  const groups=buildGroupStrength({rows:typed,themes:koreanThemeGroups(themes,typed),market:'KR'}).groups.filter(g=>g.ret3m!=null).slice(0,5);
+  const allGroups=buildGroupStrength({rows:typed,themes:koreanThemeGroups(themes,typed),market:'KR'}).groups;
+  const groups=allGroups.filter(g=>g.ret3m!=null).slice(0,5);
+  // The theme that led the sample's last five sessions (the 한국 view's head names it), from groups of a full sample only.
+  const lead5=allGroups.filter(g=>g.ret5d!=null&&!g.smallSample).sort((a,b)=>b.ret5d-a.ret5d)[0]||null;
+  const leader5=lead5&&date ? {name:lead5.themeName||lead5.name,ret5d:lead5.ret5d,date} : null;
   const headline=!date ? '한국 종가 표본의 기준일을 확인하지 못했습니다.' : breadth50.pct == null ? '한국 표본의 이동평균 자료가 부족합니다.'
     : `AIO 추적 종목(한국) ${observed.length}개 중 50일선 위 ${breadth50.pct.toFixed(1)}%${returns.ret3m!=null ? `, 3개월 수익률 중앙값 ${sgn(returns.ret3m)}` : ''}.`;
   const session=date ? sessionRead({observed,date,index}) : null;
-  return {available:!!date,date,latestDate:latest?.date||null,delayed:date!==latest?.date,population:population.length,observed:observed.length,excluded:population.length-observed.length,breadth50,breadth200,returns,groups,headline,session,
+  return {available:!!date,date,latestDate:latest?.date||null,delayed:date!==latest?.date,population:population.length,observed:observed.length,excluded:population.length-observed.length,breadth50,breadth200,returns,groups,leader5,headline,session,
     watch:['코스피·코스닥 방향과 50·200일선 위 종목 비율이 함께 개선되는지 확인합니다. 지수만 오르면 소수 종목 집중 가능성을 점검합니다.',
       '원화 움직임과 3개월 수익률 상위 한국 테마의 최근 1개월 수익률을 함께 봅니다. 환율만으로 외국인 순매수·순매도를 추정하지 않습니다.',
       '지수와 참여 종목이 함께 약해지면 보유 기업의 실적·유동성·투자 논지를 다시 확인합니다.'],

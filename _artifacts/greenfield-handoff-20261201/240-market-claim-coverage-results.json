@@ -1,0 +1,478 @@
+{
+  "firstPublishedSha": "d6dd80ba5b1bdc3de0d48d49ef53564f7306544e",
+  "currentSha": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "gate": {
+    "summary": "[sentence-claim-replay] OK: 441 market-read sessions (1180 claims), 283 opening reads (10236 claims, 336 cross-market rows), 421 day accounts (12923 claims), 795 filers (19480 fundamental sentences, 36050 claims), 0 fact errors, 7284 not compared (a-rank 0, b-index 0, c-size 0, d-relation 0, e-label 0, f-asof 0, g-period 0, h-across 0, direction 0, same-way 0, value 0, shape 0, unlinked 7284); 11 statement ids converted; 38699 ms",
+    "declared": 7284,
+    "parsed": 7284,
+    "logSha256": "118408902ff9ea56e366f8f500b2fb2d60556d2042228dbeef65e329764cf714",
+    "byReader": [
+      {
+        "key": "filer quality-fcf-bridge",
+        "count": 1292,
+        "example": {
+          "where": "filer A quality-fcf-bridge",
+          "detail": "filer:A/FY:2025-10-31/ocfChange: no fact for -1.9억 달러",
+          "text": "잉여현금흐름 변화 주로 영업현금 감소로 감소 11.5억 달러(전년 13.7억 달러), 영업현금흐름 -1.9억 달러, 설비투자 +2,900만 달러"
+        }
+      },
+      {
+        "key": "filer quality-shares",
+        "count": 1263,
+        "example": {
+          "where": "filer A quality-shares",
+          "detail": "filer:A/SPAN:2020-10-31~2025-10-31/sharesCagr: no fact for -1.6%",
+          "text": "희석과 성장 주식 수 감소 5년 동안 발행 주식 수 -7.6%(연 -1.6%), 주당 매출 연 +7.1%"
+        }
+      },
+      {
+        "key": "filer quality-goodwill",
+        "count": 1228,
+        "example": {
+          "where": "filer A quality-goodwill",
+          "detail": "filer:A/FY:2025-10-31/goodwill: no fact for 44.7억 달러",
+          "text": "영업권 인수 대가 중 장부 가치를 넘은 몫(무형자산 제외) 44.7억 달러, 총자산의 35%"
+        }
+      },
+      {
+        "key": "filer quality-depreciation",
+        "count": 1099,
+        "example": {
+          "where": "filer A quality-depreciation",
+          "detail": "filer:A/FY:2025-10-31/depreciationAmortization: no fact for 2.9억 달러",
+          "text": "감가상각 감가상각비 ÷ 설비투자 2.9억 달러, 설비투자의 0.71배"
+        }
+      },
+      {
+        "key": "filer quality-interest",
+        "count": 918,
+        "example": {
+          "where": "filer A quality-interest",
+          "detail": "filer:A/FY:2025-10-31/interestExpense: no fact for 1.1억 달러",
+          "text": "이자비용 영업이익 ÷ 이자비용 1.1억 달러, 이자보상 13.2배"
+        }
+      },
+      {
+        "key": "filer quality-rpo",
+        "count": 621,
+        "example": {
+          "where": "filer A quality-rpo",
+          "detail": "filer:A/FY:2025-10-31/remainingPerformanceObligation: no fact for 4.4억 달러",
+          "text": "남은 수행 의무 계약했지만 아직 매출로 잡지 않은 금액 4.4억 달러, 연매출의 0.1배, 전년 대비 +6.8%"
+        }
+      },
+      {
+        "key": "opening cross",
+        "count": 504,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:hy/lowToLatest has no facts to compare its date and figures with",
+          "text": "신용 확인 — 하이일드 스프레드 346bp(3/30) → 305bp(4/6)"
+        }
+      },
+      {
+        "key": "opening korea",
+        "count": 175,
+        "example": {
+          "where": "opening 2025-11-10 korea",
+          "detail": "usdkrw/change1d has no facts to compare its date and figures with",
+          "text": "코스피는 11/10 하루 +3.0%, 고점(11/3) 대비 -3.5%입니다. 코스피 하루 +3.0%는 기록(2025-10-13 이후) 중 가장 큰 하루 상승입니다. 원/달러 +0.4%."
+        }
+      },
+      {
+        "key": "filer quality-runway",
+        "count": 162,
+        "example": {
+          "where": "filer AAOI quality-runway",
+          "detail": "filer:AAOI/FY:2025-12-31/cash: no fact for 2.1억 달러",
+          "text": "현금이 버티는 기간 적자에 잉여현금 유출 현금 2.1억 달러 ÷ 잉여현금 유출 3.5억 달러 = 약 0.6년"
+        }
+      },
+      {
+        "key": "opening session",
+        "count": 22,
+        "example": {
+          "where": "opening 2026-08-24 session",
+          "detail": "sox/reboundRise: no fact for +20.8%",
+          "text": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+        }
+      }
+    ],
+    "byReason": [
+      {
+        "key": "filer:<symbol>/FY:<date>/capexChange: no fact for the printed value",
+        "count": 646,
+        "example": {
+          "where": "filer A quality-fcf-bridge",
+          "detail": "filer:A/FY:2025-10-31/capexChange: no fact for +2,900만 달러",
+          "text": "잉여현금흐름 변화 주로 영업현금 감소로 감소 11.5억 달러(전년 13.7억 달러), 영업현금흐름 -1.9억 달러, 설비투자 +2,900만 달러"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/ocfChange: no fact for the printed value",
+        "count": 646,
+        "example": {
+          "where": "filer A quality-fcf-bridge",
+          "detail": "filer:A/FY:2025-10-31/ocfChange: no fact for -1.9억 달러",
+          "text": "잉여현금흐름 변화 주로 영업현금 감소로 감소 11.5억 달러(전년 13.7억 달러), 영업현금흐름 -1.9억 달러, 설비투자 +2,900만 달러"
+        }
+      },
+      {
+        "key": "filer:<symbol>/SPAN:<date>~<date>/revenuePerShareCagr: no fact for the printed value",
+        "count": 630,
+        "example": {
+          "where": "filer A quality-shares",
+          "detail": "filer:A/SPAN:2020-10-31~2025-10-31/revenuePerShareCagr: no fact for +7.1%",
+          "text": "희석과 성장 주식 수 감소 5년 동안 발행 주식 수 -7.6%(연 -1.6%), 주당 매출 연 +7.1%"
+        }
+      },
+      {
+        "key": "filer:<symbol>/SPAN:<date>~<date>/sharesCagr: no fact for the printed value",
+        "count": 630,
+        "example": {
+          "where": "filer A quality-shares",
+          "detail": "filer:A/SPAN:2020-10-31~2025-10-31/sharesCagr: no fact for -1.6%",
+          "text": "희석과 성장 주식 수 감소 5년 동안 발행 주식 수 -7.6%(연 -1.6%), 주당 매출 연 +7.1%"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/goodwill: no fact for the printed value",
+        "count": 614,
+        "example": {
+          "where": "filer A quality-goodwill",
+          "detail": "filer:A/FY:2025-10-31/goodwill: no fact for 44.7억 달러",
+          "text": "영업권 인수 대가 중 장부 가치를 넘은 몫(무형자산 제외) 44.7억 달러, 총자산의 35%"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/goodwillToAssets: no fact for the printed value",
+        "count": 614,
+        "example": {
+          "where": "filer A quality-goodwill",
+          "detail": "filer:A/FY:2025-10-31/goodwillToAssets: no fact for 35%",
+          "text": "영업권 인수 대가 중 장부 가치를 넘은 몫(무형자산 제외) 44.7억 달러, 총자산의 35%"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/depreciationAmortization: no fact for the printed value",
+        "count": 582,
+        "example": {
+          "where": "filer A quality-depreciation",
+          "detail": "filer:A/FY:2025-10-31/depreciationAmortization: no fact for 2.9억 달러",
+          "text": "감가상각 감가상각비 ÷ 설비투자 2.9억 달러, 설비투자의 0.71배"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/interestExpense: no fact for the printed value",
+        "count": 535,
+        "example": {
+          "where": "filer A quality-interest",
+          "detail": "filer:A/FY:2025-10-31/interestExpense: no fact for 1.1억 달러",
+          "text": "이자비용 영업이익 ÷ 이자비용 1.1억 달러, 이자보상 13.2배"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/depreciationToCapex: no fact for the printed value",
+        "count": 517,
+        "example": {
+          "where": "filer A quality-depreciation",
+          "detail": "filer:A/FY:2025-10-31/depreciationToCapex: no fact for 0.71배",
+          "text": "감가상각 감가상각비 ÷ 설비투자 2.9억 달러, 설비투자의 0.71배"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/remainingPerformanceObligation: no fact for the printed value",
+        "count": 408,
+        "example": {
+          "where": "filer A quality-rpo",
+          "detail": "filer:A/FY:2025-10-31/remainingPerformanceObligation: no fact for 4.4억 달러",
+          "text": "남은 수행 의무 계약했지만 아직 매출로 잡지 않은 금액 4.4억 달러, 연매출의 0.1배, 전년 대비 +6.8%"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/interestCoverage: no fact for the printed value",
+        "count": 383,
+        "example": {
+          "where": "filer A quality-interest",
+          "detail": "filer:A/FY:2025-10-31/interestCoverage: no fact for 13.2배",
+          "text": "이자비용 영업이익 ÷ 이자비용 1.1억 달러, 이자보상 13.2배"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/rpoToRevenue: no fact for the printed value",
+        "count": 213,
+        "example": {
+          "where": "filer A quality-rpo",
+          "detail": "filer:A/FY:2025-10-31/rpoToRevenue: no fact for 0.1배",
+          "text": "남은 수행 의무 계약했지만 아직 매출로 잡지 않은 금액 4.4억 달러, 연매출의 0.1배, 전년 대비 +6.8%"
+        }
+      },
+      {
+        "key": "usdkrw/change1d has no facts to compare its date and figures with",
+        "count": 88,
+        "example": {
+          "where": "opening 2025-11-10 korea",
+          "detail": "usdkrw/change1d has no facts to compare its date and figures with",
+          "text": "코스피는 11/10 하루 +3.0%, 고점(11/3) 대비 -3.5%입니다. 코스피 하루 +3.0%는 기록(2025-10-13 이후) 중 가장 큰 하루 상승입니다. 원/달러 +0.4%."
+        }
+      },
+      {
+        "key": "sox:before-kr/change1d has no facts to compare its date and figures with",
+        "count": 87,
+        "example": {
+          "where": "opening 2025-11-14 korea",
+          "detail": "sox:before-kr/change1d has no facts to compare its date and figures with",
+          "text": "코스피는 11/14 하루 -3.8%, 고점(11/3) 대비 -5.0%입니다. 코스피 하루 -3.8%는 기록(2025-10-13 이후) 중 가장 큰 하루 하락입니다. 앞선 11/13 반도체(SOX) -3.7%, 원/달러 0.0%."
+        }
+      },
+      {
+        "key": "rebound-quality:breadth50/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:breadth50/lowToLatest has no facts to compare its date and figures with",
+          "text": "참여 폭 확인 — 50일선 위 종목 20%(3/30) → 35%(4/6), 동일가중 3/30 저점 뒤 +3.1%"
+        }
+      },
+      {
+        "key": "rebound-quality:btc/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:btc/lowToLatest has no facts to compare its date and figures with",
+          "text": "비트코인 확인 — 비트코인 66,691(3/30) → 68,860(4/6)"
+        }
+      },
+      {
+        "key": "rebound-quality:dxy/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:dxy/lowToLatest has no facts to compare its date and figures with",
+          "text": "달러 확인 — 달러 지수 100.51(3/30) → 99.98(4/6)"
+        }
+      },
+      {
+        "key": "rebound-quality:hy/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:hy/lowToLatest has no facts to compare its date and figures with",
+          "text": "신용 확인 — 하이일드 스프레드 346bp(3/30) → 305bp(4/6)"
+        }
+      },
+      {
+        "key": "rebound-quality:rsp/fromLow has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:rsp/fromLow has no facts to compare its date and figures with",
+          "text": "참여 폭 확인 — 50일선 위 종목 20%(3/30) → 35%(4/6), 동일가중 3/30 저점 뒤 +3.1%"
+        }
+      },
+      {
+        "key": "rebound-quality:tnx/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:tnx/lowToLatest has no facts to compare its date and figures with",
+          "text": "유가·금리 미확인 — WTI 102.88(3/30) → 112.41(4/6), 미 10년물 4.34%(3/30) → 4.34%(4/6)"
+        }
+      },
+      {
+        "key": "rebound-quality:vix/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:vix/lowToLatest has no facts to compare its date and figures with",
+          "text": "변동성 확인 — VIX 30.61(3/30) → 24.17(4/6), 3개월 VIX 24.77"
+        }
+      },
+      {
+        "key": "rebound-quality:vix3m/atLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:vix3m/atLatest has no facts to compare its date and figures with",
+          "text": "변동성 확인 — VIX 30.61(3/30) → 24.17(4/6), 3개월 VIX 24.77"
+        }
+      },
+      {
+        "key": "rebound-quality:wti/lowToLatest has no facts to compare its date and figures with",
+        "count": 56,
+        "example": {
+          "where": "opening 2026-04-06 cross",
+          "detail": "rebound-quality:wti/lowToLatest has no facts to compare its date and figures with",
+          "text": "유가·금리 미확인 — WTI 102.88(3/30) → 112.41(4/6), 미 10년물 4.34%(3/30) → 4.34%(4/6)"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/fcfOutflow: no fact for the printed value",
+        "count": 54,
+        "example": {
+          "where": "filer AAOI quality-runway",
+          "detail": "filer:AAOI/FY:2025-12-31/fcfOutflow: no fact for 3.5억 달러",
+          "text": "현금이 버티는 기간 적자에 잉여현금 유출 현금 2.1억 달러 ÷ 잉여현금 유출 3.5억 달러 = 약 0.6년"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/runwayYears: no fact for the printed value",
+        "count": 54,
+        "example": {
+          "where": "filer AAOI quality-runway",
+          "detail": "filer:AAOI/FY:2025-12-31/runwayYears: no fact for 0.6년",
+          "text": "현금이 버티는 기간 적자에 잉여현금 유출 현금 2.1억 달러 ÷ 잉여현금 유출 3.5억 달러 = 약 0.6년"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/cash: no fact for the printed value",
+        "count": 31,
+        "example": {
+          "where": "filer AAOI quality-runway",
+          "detail": "filer:AAOI/FY:2025-12-31/cash: no fact for 2.1억 달러",
+          "text": "현금이 버티는 기간 적자에 잉여현금 유출 현금 2.1억 달러 ÷ 잉여현금 유출 3.5억 달러 = 약 0.6년"
+        }
+      },
+      {
+        "key": "filer:<symbol>/FY:<date>/cashAndInvestments: no fact for the printed value",
+        "count": 23,
+        "example": {
+          "where": "filer AI quality-runway",
+          "detail": "filer:AI/FY:2026-04-30/cashAndInvestments: no fact for 5.8억 달러",
+          "text": "현금이 버티는 기간 적자에 잉여현금 유출 현금·단기투자 5.8억 달러 ÷ 잉여현금 유출 1.9억 달러 = 약 3.0년"
+        }
+      },
+      {
+        "key": "sox/reboundGivenBack: no fact for the printed value",
+        "count": 6,
+        "example": {
+          "where": "opening 2026-08-24 session",
+          "detail": "sox/reboundGivenBack: no fact for 55%",
+          "text": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+        }
+      },
+      {
+        "key": "sox/reboundRise: no fact for the printed value",
+        "count": 6,
+        "example": {
+          "where": "opening 2026-08-24 session",
+          "detail": "sox/reboundRise: no fact for +20.8%",
+          "text": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+        }
+      },
+      {
+        "key": "ndx/reboundGivenBack: no fact for the printed value",
+        "count": 5,
+        "example": {
+          "where": "opening 2026-08-24 session",
+          "detail": "ndx/reboundGivenBack: no fact for 37%",
+          "text": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+        }
+      },
+      {
+        "key": "ndx/reboundRise: no fact for the printed value",
+        "count": 5,
+        "example": {
+          "where": "opening 2026-08-24 session",
+          "detail": "ndx/reboundRise: no fact for +10.6%",
+          "text": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+        }
+      },
+      {
+        "key": "filer:<symbol>/SPAN:<date>~<date>/sharesSplitAdjusted: no fact for the printed value",
+        "count": 3,
+        "example": {
+          "where": "filer CLSK quality-shares",
+          "detail": "filer:CLSK/SPAN:2021-09-30~2025-09-30/sharesSplitAdjusted: no fact for +516.6%",
+          "text": "희석과 성장 성장이 앞서지만 희석이 큼 4년 동안 발행 주식 수 +516.6%(연 +57.6%), 주당 매출 연 +33.4%"
+        }
+      }
+    ]
+  },
+  "versions": [
+    {
+      "id": "data",
+      "first": {
+        "sha256": "fa2ce8f34e9dfdc3cbc8c1420496e84fb81230c0c6239ca13bda7b1ef16009aa",
+        "timestamp": "2026-12-04T17:21:03.970Z"
+      },
+      "current": {
+        "sha256": "fa2ce8f34e9dfdc3cbc8c1420496e84fb81230c0c6239ca13bda7b1ef16009aa",
+        "timestamp": "2026-12-04T17:21:03.970Z"
+      },
+      "same": true
+    },
+    {
+      "id": "telegram-digest",
+      "first": {
+        "sha256": "1f1c3aa4c2be87d7e1148860be1f8af33f7e7c208baa986b9df8092d2982031b",
+        "timestamp": "2026-12-04T17:21:38.712Z"
+      },
+      "current": {
+        "sha256": "1f1c3aa4c2be87d7e1148860be1f8af33f7e7c208baa986b9df8092d2982031b",
+        "timestamp": "2026-12-04T17:21:38.712Z"
+      },
+      "same": true
+    },
+    {
+      "id": "macro-history",
+      "first": {
+        "sha256": "cca6ef5af38e2835c36eb574ea5a6d0cf114c935fd31da51e9d2b3e431f16933",
+        "timestamp": "2026-12-04T17:21:03.978Z"
+      },
+      "current": {
+        "sha256": "cca6ef5af38e2835c36eb574ea5a6d0cf114c935fd31da51e9d2b3e431f16933",
+        "timestamp": "2026-12-04T17:21:03.978Z"
+      },
+      "same": true
+    },
+    {
+      "id": "market-snapshot",
+      "first": {
+        "sha256": "4225b5fa35ad413c359eeadf358d87616864e379e74b46217381fd3ebed3dfd4",
+        "timestamp": "2026-12-04T17:21:03.970Z"
+      },
+      "current": {
+        "sha256": "4225b5fa35ad413c359eeadf358d87616864e379e74b46217381fd3ebed3dfd4",
+        "timestamp": "2026-12-04T17:21:03.970Z"
+      },
+      "same": true
+    },
+    {
+      "id": "freshness/refresh-data",
+      "first": {
+        "sha256": "c4756542d297ffcbf3a8a24a42330c376d9d66926068ba0196dd5ca1bbec08c0",
+        "timestamp": "2026-12-04T17:21:45.371Z"
+      },
+      "current": {
+        "sha256": "c4756542d297ffcbf3a8a24a42330c376d9d66926068ba0196dd5ca1bbec08c0",
+        "timestamp": "2026-12-04T17:21:45.371Z"
+      },
+      "same": true
+    },
+    {
+      "id": "event-briefs",
+      "first": {
+        "sha256": "d7fa2167e293fab3ad2753a70bbce559a5b5ed28679cb78832bdbae9e8866fbf",
+        "timestamp": "2026-12-04T17:05:53.415Z"
+      },
+      "current": {
+        "sha256": "6071b65188efb35e11f34bfe9dbf26e44c88dce49a45480a436387fc6de906ff",
+        "timestamp": "2026-12-05T10:46:01.660Z"
+      },
+      "same": false
+    },
+    {
+      "id": "screener",
+      "first": {
+        "sha256": "ad9e7e946dd79ea5025ed1f17cdb2f1885270a4a983d33c20c3226e6fe3fd3e2",
+        "timestamp": "2026-12-04T10:55:52.528Z"
+      },
+      "current": {
+        "sha256": "964a531d25a5f81c47b285279a9e0fd4581827482504bbe791c4e35d441d3401",
+        "timestamp": "2026-12-05T08:36:24.973Z"
+      },
+      "same": false
+    }
+  ]
+}

@@ -1,0 +1,891 @@
+{
+  "run": "phone",
+  "base": "https://ysnle.github.io/aio-screener/",
+  "steps": [
+    {
+      "id": "00-boot",
+      "result": {
+        "title": "AIO Screener v60.30 — 올인원 투자 터미널",
+        "targets": [
+          [
+            "#sidebar-toggle-btn",
+            [
+              12,
+              6,
+              44,
+              44
+            ],
+            true,
+            "sidebar-toggle-btn"
+          ],
+          [
+            "#topbar-search-btn",
+            [
+              217,
+              6,
+              44,
+              44
+            ],
+            true,
+            "topbar-search-btn"
+          ],
+          [
+            "#aio-tabbar [data-tab=\"more\"]",
+            [
+              307,
+              787,
+              75,
+              57
+            ],
+            true,
+            "sx-tabbar-item"
+          ],
+          [
+            "#aio-first-visit-disclaimer",
+            [
+              16,
+              62,
+              358,
+              70
+            ],
+            true,
+            "lu-dc-text"
+          ]
+        ]
+      },
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "AIO Screener v60.30 — 올인원 투자 터미널",
+        "focus": [
+          "",
+          "BODY",
+          "메인 콘텐츠로 건너뛰기\n오늘\n시장\n스크리너\n종목\n더보기\n☰\n종가\n서버 11/18 마감 · 한국 11/19"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "glossary": false,
+        "history": 2,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      },
+      "screenshot": "00-boot.png"
+    },
+    {
+      "id": "01-more-open",
+      "result": {
+        "targets": [
+          [
+            ".aio-navigation-close",
+            [
+              19,
+              16,
+              96,
+              44
+            ],
+            true,
+            "aio-navigation-close"
+          ],
+          [
+            ".aio-navigation-backdrop",
+            [
+              0,
+              0,
+              390,
+              844
+            ],
+            true,
+            "aio-navigation-backdrop"
+          ],
+          [
+            "#topbar-search-btn",
+            [
+              217,
+              6,
+              44,
+              44
+            ],
+            false,
+            "aio-navigation-backdrop"
+          ],
+          [
+            "#aio-tabbar [data-tab=\"market\"]",
+            [
+              83,
+              787,
+              75,
+              57
+            ],
+            false,
+            "aio-navigation"
+          ]
+        ],
+        "trail": [
+          [
+            "sidebar-theme-btn",
+            "BUTTON",
+            "다크 모드로 전환"
+          ],
+          [
+            "",
+            "BUTTON",
+            "메뉴 닫기 ×"
+          ],
+          [
+            "",
+            "DIV",
+            "오늘 페이지"
+          ]
+        ]
+      },
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "AIO Screener v60.30 — 올인원 투자 터미널",
+        "focus": [
+          "",
+          "DIV",
+          "오늘 페이지"
+        ],
+        "more": "true",
+        "currentTab": "",
+        "currentHub": "요약",
+        "mainInert": true,
+        "glossary": false,
+        "history": 2,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "aio-navigation",
+            "메인 네비게이션"
+          ]
+        ]
+      },
+      "screenshot": "01-more-open.png"
+    },
+    {
+      "id": "02-more-esc",
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "AIO Screener v60.30 — 올인원 투자 터미널",
+        "focus": [
+          "",
+          "BUTTON",
+          "더보기"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "glossary": false,
+        "history": 2,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "03-more-backdrop",
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "AIO Screener v60.30 — 올인원 투자 터미널",
+        "focus": [
+          "",
+          "BUTTON",
+          "더보기"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "glossary": false,
+        "history": 2,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "04-drawer-route",
+      "state": {
+        "hash": "#macro",
+        "route": "page-macro",
+        "title": "매크로 - AIO Screener",
+        "focus": [
+          "page-macro-label",
+          "H1",
+          "매크로"
+        ],
+        "more": "false",
+        "currentTab": "더보기",
+        "currentHub": "개요",
+        "mainInert": false,
+        "glossary": false,
+        "history": 3,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      },
+      "screenshot": "04-drawer-route.png"
+    },
+    {
+      "id": "05-bar-route",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "page-signal-label",
+          "H1",
+          "시장 상태"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "glossary": false,
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "06-browser-back",
+      "state": {
+        "hash": "#macro",
+        "route": "page-macro",
+        "title": "매크로 - AIO Screener",
+        "focus": [
+          "page-macro-label",
+          "H1",
+          "매크로"
+        ],
+        "more": "false",
+        "currentTab": "더보기",
+        "currentHub": "개요",
+        "mainInert": false,
+        "glossary": false,
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "07-browser-forward",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "page-signal-label",
+          "H1",
+          "시장 상태"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "glossary": false,
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "08-glossary-from-more",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "glossary-search-open",
+          "BUTTON",
+          "용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "glossary": true,
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "glossary-modal",
+            "투자 용어사전"
+          ]
+        ]
+      },
+      "screenshot": "08-glossary-from-more.png"
+    },
+    {
+      "id": "09-glossary-search-open",
+      "result": [
+        [
+          "#aio-command-input",
+          [
+            12,
+            12,
+            311,
+            44
+          ],
+          true,
+          "aio-command-input"
+        ],
+        [
+          "#glossary-search-open",
+          [
+            22,
+            104,
+            346,
+            40
+          ],
+          false,
+          "aio-state is-empty"
+        ],
+        [
+          "#aio-tabbar [data-tab=\"more\"]",
+          [
+            307,
+            787,
+            75,
+            57
+          ],
+          false,
+          "aio-command-results"
+        ]
+      ],
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "aio-command-input",
+          "INPUT",
+          "종목, 화면, 용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": true,
+        "scope": "용어",
+        "glossary": true,
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "glossary-modal",
+            "투자 용어사전"
+          ],
+          [
+            "aio-command-search",
+            "명령 검색"
+          ]
+        ]
+      },
+      "screenshot": "09-glossary-search-open.png"
+    },
+    {
+      "id": "10-glossary-search-cancel",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "glossary-search-open",
+          "BUTTON",
+          "용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "용어",
+        "glossary": true,
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "glossary-modal",
+            "투자 용어사전"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "11-glossary-search-select",
+      "result": "PER (P/E Ratio)\n주가수익비율 = 주가 ÷ 주당순이익(EPS).",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "",
+          "SUMMARY",
+          "PER (P/E Ratio)\n기초"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "용어",
+        "glossary": true,
+        "term": "PER (P/E Ratio)\n기초",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "glossary-modal",
+            "투자 용어사전"
+          ]
+        ]
+      },
+      "screenshot": "11-glossary-search-select.png"
+    },
+    {
+      "id": "12-glossary-esc",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "sidebar-toggle-btn",
+          "BUTTON",
+          "메뉴 열기"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "용어",
+        "glossary": false,
+        "term": "PER (P/E Ratio)기초이익 1원에 시장이 지불하는 가격입니다.",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      },
+      "screenshot": "12-glossary-esc.png"
+    },
+    {
+      "id": "13-global-search-hotkey",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "aio-command-input",
+          "INPUT",
+          "종목, 화면, 용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": true,
+        "scope": "전체",
+        "glossary": false,
+        "term": "PER (P/E Ratio)기초이익 1원에 시장이 지불하는 가격입니다.",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "aio-command-search",
+            "명령 검색"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "14-global-search-keyboard",
+      "result": {
+        "before": [
+          "aio-cmd-opt-0",
+          "하이일드 스프레드\n신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다."
+        ],
+        "next": [
+          "aio-cmd-opt-1",
+          "HY 스프레드\n신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다."
+        ],
+        "returned": [
+          "aio-cmd-opt-0",
+          "하이일드 스프레드\n신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다."
+        ]
+      },
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "aio-command-input",
+          "INPUT",
+          "종목, 화면, 용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": true,
+        "scope": "전체",
+        "glossary": false,
+        "term": "PER (P/E Ratio)기초이익 1원에 시장이 지불하는 가격입니다.",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "aio-command-search",
+            "명령 검색"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "15-global-to-term",
+      "result": "하이일드 스프레드\n신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "",
+          "SUMMARY",
+          "하이일드 스프레드\n매크로"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "전체",
+        "glossary": true,
+        "term": "하이일드 스프레드\n매크로",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "glossary-modal",
+            "투자 용어사전"
+          ]
+        ]
+      },
+      "screenshot": "15-global-to-term.png"
+    },
+    {
+      "id": "16-global-term-close",
+      "state": {
+        "hash": "#signal",
+        "route": "page-signal",
+        "title": "시장 상태 - AIO Screener",
+        "focus": [
+          "topbar-search-btn",
+          "BUTTON",
+          "검색"
+        ],
+        "more": "false",
+        "currentTab": "시장",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "17-more-back-button",
+      "state": {
+        "hash": "#macro",
+        "route": "page-macro",
+        "title": "매크로 - AIO Screener",
+        "focus": [
+          "",
+          "BODY",
+          "메인 콘텐츠로 건너뛰기\n오늘\n시장\n스크리너\n종목\n더보기\n☰\n종가\n11/18 마감, 시세 16종, 실시간 "
+        ],
+        "more": "false",
+        "currentTab": "더보기",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      },
+      "screenshot": "17-more-back-button.png"
+    },
+    {
+      "id": "18-more-back-dismiss",
+      "state": {
+        "hash": "#macro",
+        "route": "page-macro",
+        "title": "매크로 - AIO Screener",
+        "focus": [
+          "",
+          "BODY",
+          "메인 콘텐츠로 건너뛰기\n오늘\n시장\n스크리너\n종목\n더보기\n☰\n종가\n11/18 마감, 시세 16종, 실시간 "
+        ],
+        "more": "false",
+        "currentTab": "더보기",
+        "currentHub": "개요",
+        "mainInert": false,
+        "search": false,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "19-global-search-back-button",
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "오늘 - AIO Screener",
+        "focus": [
+          "aio-command-input",
+          "INPUT",
+          "종목, 화면, 용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "search": true,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "aio-command-search",
+            "명령 검색"
+          ]
+        ]
+      },
+      "screenshot": "19-global-search-back-button.png"
+    },
+    {
+      "id": "20-global-search-back-dismiss",
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "오늘 - AIO Screener",
+        "focus": [
+          "topbar-search-btn",
+          "BUTTON",
+          "검색"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "search": false,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    },
+    {
+      "id": "21-search-invalid-symbol",
+      "result": {
+        "label": "ZZZZZZZZQ\n기호로 열기",
+        "status": "1건"
+      },
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "오늘 - AIO Screener",
+        "focus": [
+          "aio-command-input",
+          "INPUT",
+          "종목, 화면, 용어 검색"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "search": true,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": [
+          [
+            "aio-command-search",
+            "명령 검색"
+          ]
+        ]
+      },
+      "screenshot": "21-search-invalid-symbol.png"
+    },
+    {
+      "id": "22-search-dismiss",
+      "state": {
+        "hash": "#home",
+        "route": "page-home",
+        "title": "오늘 - AIO Screener",
+        "focus": [
+          "topbar-search-btn",
+          "BUTTON",
+          "검색"
+        ],
+        "more": "false",
+        "currentTab": "오늘",
+        "currentHub": "요약",
+        "mainInert": false,
+        "search": false,
+        "scope": "전체",
+        "glossary": false,
+        "term": "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인).",
+        "history": 4,
+        "viewport": [
+          390,
+          844,
+          390,
+          844
+        ],
+        "dialogs": []
+      }
+    }
+  ],
+  "appHTTP": [
+    [
+      404,
+      "https://ysnle.github.io/aio-screener/js/aio-qa-audits.js?v=60.30"
+    ]
+  ],
+  "errors": [],
+  "entry": {
+    "status": 200,
+    "lastModified": "Thu, 19 Nov 2026 07:30:52 GMT",
+    "etag": "W/\"6afea5ac-50340\"",
+    "browser": "157.0.8103.79"
+  }
+}

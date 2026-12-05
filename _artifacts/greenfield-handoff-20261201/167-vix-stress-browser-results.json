@@ -1,0 +1,159 @@
+{
+  "live": {
+    "views": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 950
+        },
+        "errors": [],
+        "stressDigest": "09aff59a6dc45c952e781beb3b670be0dfeacf1205f39c28ba2207d1484f2b1d",
+        "signal": {
+          "lede": "VIX 15~20이던 날 뒤 한 달 흐름은 평소와 구별되지 않았습니다.",
+          "risk": "VIX 18.5(15~20 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 16% (겹치지 않는 사례 236개 중 38개, 평소 16%)",
+          "riskState": "enough",
+          "bars": [
+            "한 달 안 -5% 이상 하락\n\nVIX 15~20 구간\n16%\n모든 날\n16%",
+            "한 달 뒤 상승\n\nVIX 15~20 구간\n61%\n모든 날\n63%"
+          ],
+          "currentBand": "15~20, 지금",
+          "meanText": "+0.6% ±0.7%p, 오른 비율 63%, 사례 약 137개",
+          "tableLead": "12/3 종가 VIX 18.46은 15~20 구간입니다. 1990년 이후 이 구간에 있던 날(사례 약 137개) 뒤 한 달 동안 S&P 500은 평균 +0.6% 움직였고 63%는 올랐습니다. 나쁜 쪽 10%는 -4.5% 이하였습니다. 이 구간 평균의 범위(±0.7%p)가 전체 평균 +0.8%의 범위와 겹쳐, 평균 차이는 구별되지 않습니다.",
+          "fold": true,
+          "methodFold": true,
+          "bandLabels": [
+            "VIX 15 미만",
+            "15~20, 지금",
+            "20~25",
+            "25~30",
+            "30~40",
+            "40 이상"
+          ],
+          "methodFocus": "SUMMARY",
+          "boxes": [
+            {
+              "name": ".mk-base__bars",
+              "client": 1084,
+              "scroll": 1084
+            },
+            {
+              "name": ".stress-bars",
+              "client": 1084,
+              "scroll": 1084
+            }
+          ],
+          "historyBandData": "2026-11-27",
+          "native": "native"
+        },
+        "sentiment": {
+          "term": "단기 불안 비율 (VIX ÷ 3개월 VIX)\n정상\n12/3\n\n0.91평탄 기준 0.95까지 +0.04",
+          "duplicatePastVix": false
+        }
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "errors": [],
+        "stressDigest": "09aff59a6dc45c952e781beb3b670be0dfeacf1205f39c28ba2207d1484f2b1d",
+        "signal": {
+          "lede": "VIX 15~20이던 날 뒤 한 달 흐름은 평소와 구별되지 않았습니다.",
+          "risk": "VIX 18.5(15~20 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 16% (겹치지 않는 사례 236개 중 38개, 평소 16%)",
+          "riskState": "enough",
+          "bars": [
+            "한 달 안 -5% 이상 하락\n\nVIX 15~20 구간\n16%\n모든 날\n16%",
+            "한 달 뒤 상승\n\nVIX 15~20 구간\n61%\n모든 날\n63%"
+          ],
+          "currentBand": "15~20, 지금",
+          "meanText": "+0.6% ±0.7%p, 오른 비율 63%, 사례 약 137개",
+          "tableLead": "12/3 종가 VIX 18.46은 15~20 구간입니다. 1990년 이후 이 구간에 있던 날(사례 약 137개) 뒤 한 달 동안 S&P 500은 평균 +0.6% 움직였고 63%는 올랐습니다. 나쁜 쪽 10%는 -4.5% 이하였습니다. 이 구간 평균의 범위(±0.7%p)가 전체 평균 +0.8%의 범위와 겹쳐, 평균 차이는 구별되지 않습니다.",
+          "fold": true,
+          "methodFold": true,
+          "bandLabels": [
+            "VIX 15 미만",
+            "15~20, 지금",
+            "20~25",
+            "25~30",
+            "30~40",
+            "40 이상"
+          ],
+          "methodFocus": "SUMMARY",
+          "boxes": [
+            {
+              "name": ".mk-base__bars",
+              "client": 322,
+              "scroll": 322
+            },
+            {
+              "name": ".stress-bars",
+              "client": 322,
+              "scroll": 322
+            }
+          ],
+          "historyBandData": "2026-11-27",
+          "native": "native"
+        },
+        "sentiment": {
+          "term": "단기 불안 비율 (VIX ÷ 3개월 VIX)\n정상\n12/3\n\n0.91평탄 기준 0.95까지 +0.04",
+          "duplicatePastVix": false
+        }
+      }
+    ],
+    "deploymentBefore": {
+      "appRevision": "v60.85",
+      "sourceSha": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+      "run": 47329547157,
+      "digest": "3fab18f626ebf0051f0814a7b53c099e2e1a0f2cfb63be2293cff6cc4350baaf"
+    },
+    "deploymentAfter": {
+      "appRevision": "v60.85",
+      "sourceSha": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+      "run": 47329547157,
+      "digest": "3fab18f626ebf0051f0814a7b53c099e2e1a0f2cfb63be2293cff6cc4350baaf"
+    }
+  },
+  "local": {
+    "served": 1,
+    "signal": {
+      "lede": "VIX 20~25이던 날 뒤에는 한 달 안에 크게 더 빠진 경우가 평소보다 잦았지만(24%), 한 달 뒤 올라 있던 비율은 평소와 구별되지 않았습니다.",
+      "risk": "VIX 23.8(20~25 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 24% (겹치지 않는 사례 189개 중 45개, 평소 16%)",
+      "riskState": "enough",
+      "bars": [
+        "한 달 안 -5% 이상 하락\n\nVIX 20~25 구간\n24%\n모든 날\n16%",
+        "한 달 뒤 상승\n\nVIX 20~25 구간\n67%\n모든 날\n63%"
+      ],
+      "currentBand": "20~25, 지금",
+      "meanText": "+0.4% ±1.1%p, 오른 비율 59.7%, 사례 약 87개",
+      "tableLead": "11/27 종가 VIX 23.81은 20~25 구간입니다. 1990년 이후 이 구간에 있던 날(사례 약 87개) 뒤 한 달 동안 S&P 500은 평균 +0.4% 움직였고 59.7%는 올랐습니다. 나쁜 쪽 10%는 -6.1% 이하였습니다. 이 구간 평균의 범위(±1.1%p)가 전체 평균 +0.8%의 범위와 겹쳐, 평균 차이는 구별되지 않습니다.",
+      "fold": true,
+      "methodFold": true,
+      "bandLabels": [
+        "VIX 15 미만",
+        "15~20",
+        "20~25, 지금",
+        "25~30",
+        "30~40",
+        "40 이상"
+      ],
+      "methodFocus": "SUMMARY",
+      "boxes": [
+        {
+          "name": ".mk-base__bars",
+          "client": 322,
+          "scroll": 322
+        },
+        {
+          "name": ".stress-bars",
+          "client": 322,
+          "scroll": 322
+        }
+      ],
+      "historyBandData": "2026-11-27",
+      "native": "native"
+    },
+    "volatilityAxisState": "unknown",
+    "errors": []
+  },
+  "errors": []
+}

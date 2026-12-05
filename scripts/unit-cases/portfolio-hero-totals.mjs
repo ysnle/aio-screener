@@ -21,8 +21,12 @@ export default async function run({ load, fail }) {
   const { fxLevelText } = await load('src/domain/macro/rates-fx.js');
   if (fxLevelText('usdkrw', 1325.47) !== '1,325.5원' || fxLevelText('usdkrw', 1325.47, { unit: false }) !== '1,325.5' || fxLevelText('nope', 1) !== null) fail('fx level: one formatter (1,325.47 and 1,325.5 were one close at two precisions)');
   const { fxLiveLine } = await load('src/domain/macro/fx-live-line.js');
-  const line = fxLiveLine('usdkrw', { price: 1331.1, pct: 0.4, observedAt: '2026-12-01T15:59:00Z' }, '2026-11-30');
+  const line = fxLiveLine('usdkrw', { price: 1331.1, pct: 0.4, observedAt: '2026-12-01T15:59:00Z' }, '2026-11-30', Date.parse('2026-12-01T16:30:00Z'));
   if (line !== '지금 1,331.1원, 12/2 00:59 한국 시간 관측, 08:00 기준 대비 +0.40%') fail(`fx live line: the quote with its moment and the 08:00 cut change (${line})`);
   if (fxLiveLine('usdkrw', { price: 1331.1, observedAt: '2026-11-30T15:00:00Z' }, '2026-11-30') !== null) fail('fx live line: a quote not newer than the dated close adds no line');
   if (!/관측$/.test(fxLiveLine('usdkrw', { price: 1331.1, pct: null, observedAt: '2026-12-01T15:59:00Z' }, '2026-11-30') || '')) fail('fx live line: no change without one (null is not 0%)');
+  if (!/^1,331\.1원, 12\/2 00:59/.test(fxLiveLine('usdkrw', { price: 1331.1, pct: 0.4, observedAt: '2026-12-01T15:59:00Z' }, '2026-11-30', Date.parse('2026-12-02T02:00:00Z')) || '')) fail('v60.86 fx live line: a quote past the live age limit is not "지금"');
+  // A Saturday print (12/5 12:30 KST, inside the age limit an hour later) was the weekend-shut quote: never "지금" (quote-now.js).
+  const weekend = fxLiveLine('usdkrw', { price: 1322.7, pct: 0.48, observedAt: '2026-12-05T03:30:00Z' }, '2026-12-04', Date.parse('2026-12-05T04:30:00Z'));
+  if (weekend !== '1,322.7원, 12/5 12:30 한국 시간 관측, 08:00 기준 대비 +0.48%') fail(`v60.86 fx live line: a weekend print is not "지금" (${weekend})`);
 }

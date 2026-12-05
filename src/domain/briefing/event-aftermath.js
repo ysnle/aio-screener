@@ -63,6 +63,19 @@ export function eventAftermath(history = [], release = {}, { rule = AFTERMATH_RU
   };
 }
 
+/**
+ * 뉴스 › 발표's head (DESIGN §6.1-1): the beatButFell record in two figures and what it says about the season — most
+ * beats closing lower is a market where a good quarter alone does not hold the price up; otherwise the beats held. The
+ * full counts with the all-report base stay the block's own rows.
+ */
+export function beatButFellSaid(beats) {
+  if (!beats?.beats) return '';
+  const most = beats.fell * 2 > beats.beats;
+  return most
+    ? `숫자가 좋아도 주가가 받쳐지지 않는 실적 시즌입니다. 예상을 넘긴 실적 ${beats.beats}건 중 ${beats.fell}건이 발표 뒤 첫 거래일에 내렸습니다.`
+    : `좋은 숫자가 주가로 이어지는 실적 시즌입니다. 예상을 넘긴 실적 ${beats.beats}건 중 ${beats.beats - beats.fell}건이 발표 뒤 첫 거래일에 올랐습니다.`;
+}
+
 /** Pure: the share of EPS beats that closed lower on the first session after the report, beside the share for all reports. */
 export function beatButFell(briefs = [], { minBeats = 8 } = {}) {
   const rows = (briefs || []).filter((brief) => brief?.kind !== 'fomc' && brief?.kind !== 'macro').map((brief) => {

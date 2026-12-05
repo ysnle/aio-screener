@@ -2,6 +2,7 @@
 // 테마와 섹터's 테마 순위 tab (the theme evidence table, then the sector template bars), and the 스크리너's state cells and
 // 돌파 대기 cards. Every piece renders only from computed inputs; a host with nothing computed stays hidden.
 import { el } from './dom.js';
+import { withTopicParticle, withSubjectParticle } from '../../domain/content/korean-particle.js';
 import { buildSetupBoard, setupOf, setupText, setupCandidates, earningsAhead } from '../../domain/technical/setup-board.js';
 import { SETUP_STATE_WORDS, SETUP_REASON_WORDS, SETUP_BOARD_WORDS as W } from '../../domain/content/setup-board-words.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
@@ -11,6 +12,7 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { buildThemeEvidence, evidenceHead, evidenceMethodText } from '../../domain/themes/sector-evidence.js';
 import { evidenceTable } from './evidence-table.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
+import { sectorLabel } from '../../domain/screener/sector-label.js';
 
 const pct = (value, digits = 1) => (value == null ? '—' : signedText(value, digits, '%'));
 const calendarOf = (root) => root?.[EARNINGS_CALENDAR.key] || null;
@@ -58,7 +60,10 @@ export function renderBreadthSetup({ documentRef: doc, rows }) {
     );
     const title = el(doc, 'h2', `${W.templateLabel} — ${board.asOf ? `${shortDate(board.asOf)} 종가` : '종가 기준'}`, 'breadth-group-title');
     title.dataset.indexLabel = W.indexLabel;
-    nodes.push(title, grid);
+    // One reading over the tiles: the share of the judged stocks the count is, and how many stand near their buy point.
+    const share = board.judged ? Math.round(counts.template / board.judged * 100) : null;
+    const line = share == null ? null : el(doc, 'p', `판정한 종목의 ${share}%가 상승 추세 조건을 모두 갖췄고, 그중 돌파 가격 가까이 온 종목은 ${counts.ready}개입니다.`, 'setup-board__read');
+    nodes.push(title, ...(line ? [line] : []), grid);
   }
   show(tilesHost, nodes);
   return board;
@@ -71,7 +76,13 @@ function sectorBars(doc, board) {
   if (!rows.length) return null;
   const max = Math.max(...rows.map((row) => row.template));
   const box = el(doc, 'div', null, 'setup-sectors');
-  box.append(el(doc, 'h3', W.sectorTitle, 'setup-block__title'), el(doc, 'p', W.sectorCaption, 'setup-block__caption'));
+  // The block's reading before its bars: where the trend-passing stocks sit and which sector has the most of them done
+  // basing (closest to a breakout), then the legend.
+  const byPass = [...rows].sort((a, b) => b.template - a.template);
+  const byBase = [...rows].sort((a, b) => b.base - a.base)[0];
+  const read = byPass.length >= 2
+    ? `상승 추세 조건을 통과한 종목은 ${byPass[0].label}(${byPass[0].template})·${byPass[1].label}(${byPass[1].template})에 가장 많고, 바닥 다지기까지 마친 종목은 ${byBase?.base ? `${withSubjectParticle(byBase.label)} ${byBase.base}개로 가장 많습니다` : '아직 없습니다'}.` : '';
+  box.append(el(doc, 'h3', W.sectorTitle, 'setup-block__title'), ...(read ? [el(doc, 'p', read, 'setup-block__caption flow-lead')] : []), el(doc, 'p', W.sectorCaption, 'setup-block__caption'));
   for (const row of rows) {
     const line = el(doc, 'div', null, 'setup-sector');
     const name = el(doc, 'span', row.label, 'setup-sector__name');
@@ -83,10 +94,24 @@ function sectorBars(doc, board) {
     based.style.width = `${(row.base / max) * 100}%`;
     track.append(all, based);
     line.append(name, track, el(doc, 'span', `${row.base} / ${row.template}`, 'setup-sector__count'));
-    line.title = `${row.label}: 판정 ${row.judged}개 중 템플릿 통과 ${row.template}개, 그중 베이스 완성 ${row.base}개`;
+    line.title = `${row.label}: 판정 ${row.judged}개 중 ${W.tiles.template} ${row.template}개, 그중 ${W.tileNotes.base} ${row.base}개`;
     box.append(line);
   }
   return box;
+}
+
+// The evidence table's reading: which themes have price and estimates on the same side, and what a split means — rising
+// estimates under a lagging price say something other than earnings presses it. At most two sentences, no figure.
+export function evidenceRead(list = []) {
+  const of = (cell) => list.filter((row) => row.cell === cell).map((row) => row.label);
+  const both = of('both'), estimates = of('estimates'), price = of('price'), neither = of('neither');
+  const names = (items) => items.slice(0, 3).join('·');
+  const parts = [];
+  if (both.length) parts.push(`주가와 이익 전망이 함께 강한 테마는 ${names(both)}${both.length > 3 ? ' 등' : ''}입니다.`);
+  if (estimates.length) parts.push(`${withTopicParticle(names(estimates))} 이익 전망이 오르는데 주가는 지수보다 약해, 실적 밖의 부담이 누르는 쪽입니다.`);
+  else if (price.length) parts.push(`${withTopicParticle(names(price))} 주가만 앞서고 이익 전망은 따라오지 않았습니다.`);
+  else if (neither.length) parts.push(`${withTopicParticle(names(neither))} 주가와 이익 전망이 함께 약합니다.`);
+  return parts.slice(0, 2).join(' ');
 }
 
 // The theme evidence table — the sector table's function on each theme's US members (sector-evidence.js
@@ -98,9 +123,9 @@ function themeEvidenceBlock(doc, root, rows) {
   if (!evidence.themes.some((row) => row.extremes.share != null)) return null;
   const box = el(doc, 'div', null, 'setup-theme');
   box.title = evidenceMethodText(evidence.minMeasured, '테마별 미국 구성 종목', '구성 종목 1개월 중앙값 − SPY');
-  const head = evidenceHead(evidence.themes);
-  const dates = [session && `${shortDate(session)} 종가`, evidence.revisionsAsOf && `추정 ${shortDate(evidence.revisionsAsOf)}`].filter(Boolean).join(' · ');
-  box.append(el(doc, 'h3', `테마 근거${dates ? ` — ${dates}` : ''}`, 'setup-block__title'), ...(head ? [el(doc, 'p', head, 'setup-block__caption')] : []),
+  const head = evidenceRead(evidence.themes) || evidenceHead(evidence.themes);
+  const dates = [session && `${shortDate(session)} 종가`, evidence.revisionsAsOf && `이익 전망 ${shortDate(evidence.revisionsAsOf)}`].filter(Boolean).join(' · ');
+  box.append(el(doc, 'h3', `테마별 주가와 이익 전망${dates ? ` — ${dates}` : ''}`, 'setup-block__title'), ...(head ? [el(doc, 'p', head, 'setup-block__caption flow-lead')] : []),
     evidenceTable(doc, evidence.themes, { rowKey: (row) => row.id, nameOf: (row) => row.label, ariaLabel: '테마별 가격 밖의 근거 표, 가로 스크롤' }));
   return box;
 }
@@ -112,7 +137,7 @@ function themeEvidenceBlock(doc, root, rows) {
 export function renderThemesSetup({ documentRef: doc, root, rows }) {
   const host = hostOf(doc, 'themes-setup-board');
   if (!host) return null;
-  host.setAttribute('aria-label', '테마 근거와 업종별 템플릿 통과');
+  host.setAttribute('aria-label', `테마 근거와 ${W.sectorTitle}`);
   if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => renderThemesSetup({ documentRef: doc, root, rows }));
   const board = buildSetupBoard(rows);
   show(host, [themeEvidenceBlock(doc, root, rows), sectorBars(doc, board)].filter(Boolean));
@@ -156,6 +181,14 @@ export function setupColumnContent(doc, row, key, { root = globalThis } = {}) {
   return node;
 }
 
+/** The table's one reading: the candidate nearest its breakout price, and how many already trade above their usual volume. */
+export function setupCardsRead(ready) {
+  const lead = ready[0];
+  if (!lead) return '';
+  const heavy = ready.filter((setup) => setup.volumeRatio != null && setup.volumeRatio >= 1).length;
+  return `${withSubjectParticle(lead.symbol)} 돌파 가격까지 ${Math.abs(lead.pivotPct ?? 0).toFixed(1)}%로 가장 가깝고, ${ready.length}곳 중 ${heavy ? `${heavy}곳은 거래가 평소보다 많아 돌파 직전 움직임에 가깝습니다` : '거래가 평소보다 많은 곳은 아직 없어 돌파를 확인하기 전입니다'}.`;
+}
+
 /**
  * 스크리너: the 돌파 대기 candidates (#scr-setup-cards), nearest the pivot first, as one compact table under the ranking
  * table (one row per candidate, not a card of five label/number lines; a phone reads them as card rows, setup-board.css).
@@ -168,7 +201,7 @@ export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles =
   const ready = setupCandidates(board, 'ready').slice(0, 6);
   const bySymbol = new Map((rows || []).map((row) => [String(row?.sym || row?.symbol || '').toUpperCase(), row]));
   const calendar = calendarOf(root);
-  const columns = ['종목', W.pivot, W.stop, 'RS', W.contractions, W.volume, W.earnings];
+  const columns = ['종목', W.pivot, W.stop, W.rs, W.contractions, W.volume, W.earnings];
   const table = el(doc, 'table', null, 'setup-table');
   const head = el(doc, 'tr');
   for (const label of columns) { const th = el(doc, 'th', label); th.scope = 'col'; head.append(th); }
@@ -182,7 +215,10 @@ export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles =
     name.scope = 'row';
     const sym = el(doc, onOpen ? 'button' : 'span', setup.symbol, onOpen ? 'flow-next-link' : null);
     if (onOpen) { sym.type = 'button'; sym.dataset.symbol = setup.symbol; sym.addEventListener('click', () => onOpen(setup.symbol)); }
-    name.append(sym, el(doc, 'span', row?.industry || row?.sector || '', 'setup-table__industry'));
+    // The Korean sector name; the filed industry (English) is the hover.
+    const sector = el(doc, 'span', row?.sector ? sectorLabel(row.sector) : '', 'setup-table__industry');
+    if (row?.industry) sector.title = row.industry;
+    name.append(sym, sector);
     tr.append(name);
     const rs = rsPercentiles?.get?.(setup.symbol)?.rs6m;
     const next = earningsAhead(calendar, setup.symbol);
@@ -191,7 +227,7 @@ export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles =
     cells.forEach((text, i) => { const td = el(doc, 'td', text, i === 5 && next?.soon ? 'setup-earnings is-soon' : null); td.dataset.label = columns[i + 1]; tr.append(td); });
     tbody.append(tr);
   }
-  const nodes = ready.length ? [Object.assign(el(doc, 'h2', `${W.candidatesTitle} ${ready.length}`, 'setup-block__title'), { title: W.candidatesCaption }), table] : [];
+  const nodes = ready.length ? [Object.assign(el(doc, 'h2', `${W.candidatesTitle} ${ready.length}`, 'setup-block__title'), { title: W.candidatesCaption }), el(doc, 'p', setupCardsRead(ready), 'setup-block__caption flow-lead'), table] : [];
   // Under the ranking table: the candidates are a narrower question than the ranking itself.
   const tableEnd = doc.querySelector?.('#scr-tab-ranking .scr-split');
   if (tableEnd && host.previousElementSibling !== tableEnd) tableEnd.after(host);

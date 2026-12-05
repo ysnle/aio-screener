@@ -20,15 +20,21 @@ export const extremesTrack = (doc, ext, max) => signedTrack(doc, [signedFill(doc
  * @param {{ nameOf: (row:object) => string, quadrant?: boolean, ariaLabel: string, rowKey: (row:object) => string }} options
  * @returns {HTMLElement} the scrolling table region
  */
+// The face words of the table's head and its price × estimates cell (the domain words stay for the AI fact lines). Each
+// column names its basis, so the 1-month gap here (%p against the S&P 500) never reads as a theme's own 1-month return.
+const HEAD_WORDS = Object.freeze({ rotation: '최근 약 50일 흐름', rel: '1개월, S&P 500보다(%p)', revisions: '4주 이익 전망 올린·내린 종목', cell: '주가와 이익 전망' });
+export const EVIDENCE_CELL_WORDS = Object.freeze({ both: '함께 강함', price: '주가만 강함', estimates: '전망만 강함', neither: '함께 약함' });
+
 export function evidenceTable(doc, groups, { nameOf, quadrant = false, ariaLabel, rowKey }) {
-  const heads = [quadrant ? '섹터' : '테마', ...(quadrant ? ['회전(약 50일)'] : []), '1개월 지수 대비', ...SECTOR_SMA_FIELDS.map(([, label]) => `${label} 위`), '52주 저점·고점 근처', '4주 추정 상향·하향 종목', '가격×추정'];
-  const rows = [...groups].sort((a, b) => (b.rel1m ?? -Infinity) - (a.rel1m ?? -Infinity));
+  const heads = [quadrant ? '섹터' : '테마', ...(quadrant ? [HEAD_WORDS.rotation] : []), HEAD_WORDS.rel, ...SECTOR_SMA_FIELDS.map(([, label]) => `${label} 위`), '52주 저점·고점 근처', HEAD_WORDS.revisions, HEAD_WORDS.cell];
+  // A group with no price gap and no breadth count is a row of dashes; it stays out of the face table.
+  const rows = [...groups].filter((row) => row.rel1m != null || row.extremes?.share != null).sort((a, b) => (b.rel1m ?? -Infinity) - (a.rel1m ?? -Infinity));
   const max = signedScale(rows.flatMap((row) => [row.extremes.share, row.extremes.lowShare]), 10);
   const table = el(doc, 'table', null, 'thp-member-table thp-evidence-table');
   const hr = el(doc, 'tr');
   // data-phone: the columns a phone keeps (name, rotation, the 1-month gap, the price × estimates cell); the breadth and
   // estimate counts stay on wider screens, so the table fits without a sideways scroll.
-  const PHONE = new Set([heads[0], '회전(약 50일)', '1개월 지수 대비', '가격×추정']);
+  const PHONE = new Set([heads[0], HEAD_WORDS.rotation, HEAD_WORDS.rel, HEAD_WORDS.cell]);
   for (const label of heads) { const th = el(doc, 'th', label); if (PHONE.has(label)) th.dataset.phone = ''; hr.append(th); }
   const body = el(doc, 'tbody');
   const shareCell = (part) => { const td = el(doc, 'td', part.share == null ? '—' : `${part.share}% ${part.hit}/${part.measured}`, 'is-num'); td.title = `측정 ${part.measured}종목`; return td; };
@@ -47,7 +53,7 @@ export function evidenceTable(doc, groups, { nameOf, quadrant = false, ariaLabel
     const count = row.revision;
     const rev = el(doc, 'td', count ? `${GROUP_REVISION_WORDS[count.dir]} ${count.up}·${count.down}/${count.measured}` : '—', `is-num${toneOf(count?.dir)}`);
     if (count) rev.title = `상향 ${count.up}종목, 하향 ${count.down}종목, 방향 없음 ${count.flat}종목 / 측정 ${count.measured}종목`;
-    cells.push(rel, ...SECTOR_SMA_FIELDS.map(([field]) => shareCell(row.sma[field])), extCell, rev, el(doc, 'td', row.cell ? PRICE_ESTIMATE_WORDS[row.cell] : '—', 'thp-member-flag'));
+    cells.push(rel, ...SECTOR_SMA_FIELDS.map(([field]) => shareCell(row.sma[field])), extCell, rev, Object.assign(el(doc, 'td', row.cell ? EVIDENCE_CELL_WORDS[row.cell] : '—', 'thp-member-flag'), { title: row.cell ? PRICE_ESTIMATE_WORDS[row.cell] : '' }));
     cells.forEach((td, index) => { td.dataset.label = heads[index]; if (PHONE.has(heads[index])) td.dataset.phone = ''; });
     tr.append(...cells);
     body.append(tr);

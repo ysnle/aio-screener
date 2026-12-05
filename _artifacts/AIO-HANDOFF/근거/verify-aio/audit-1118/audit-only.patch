@@ -1,0 +1,1620 @@
+diff --git a/.agents/skills/verify-aio/features/charts.md b/.agents/skills/verify-aio/features/charts.md
+index e5fdf59fe..ca3759e9e 100644
+--- a/.agents/skills/verify-aio/features/charts.md
++++ b/.agents/skills/verify-aio/features/charts.md
+@@ -22,9 +22,9 @@ Preconditions:
+ 
+ - **Open.** Click sidebar `기술적 분석`. `page-charts` active.
+ - **Basis.** `#charts-basis` leaves loading and matches `/종가 · 일봉/`.
+-- **Index cards.** At least 4 `#charts-index-grid [data-index]`, each with an `svg`; `#charts-conclusion` real text.
++- **Index cards.** From the initial `일봉` view, click `지수 추세`. At least 4 `#charts-index-grid [data-index]`, each with an `svg`; `#charts-conclusion` real text.
+ - **Fold.** Open the first card's `차트 읽기` fold; its body has text.
+-- **Stocks.** `#charts-stock-table` has a table row.
++- **Stocks.** Click the `대표 종목` view. The stock table has a visible row.
+ - **Proof.** `drive charts` evidence folder. Loading, empty and error states are proved by `scripts/ci-sa-02-outage-browser-fixture.mjs` (core-file failure/empty) and the ui-states screenshot matrix.
+ 
+ ## Gotchas
+diff --git a/.agents/skills/verify-aio/features/macro.md b/.agents/skills/verify-aio/features/macro.md
+index 07723ec27..49797511e 100644
+--- a/.agents/skills/verify-aio/features/macro.md
++++ b/.agents/skills/verify-aio/features/macro.md
+@@ -7,7 +7,7 @@
+ - `macro-next` — `#macro-board-basis` names the next major release from the shared scenario model.
+ - `macro-regime` — quadrant `#macro-regime`, six impact cards `#macro-axes`, chain `#macro-chain` (oil→inflation→Fed→rates→valuation).
+ - `macro-board` — official indicators with 24-month trends `#macro-board`; oil/gold `#macro-commodities`.
+-- `rates-yields` — five tenors `#rates-yields .rates-yield` (2/5/10/20/30y) with `%` and `bp`, basis `#rates-basis`.
++- `rates-yields` — published Treasury tenors in `#rates-yields .rates-yield` with `%` and `bp`, basis `#rates-basis`.
+ - `rates-curve` — `#rates-curve`, `#rates-spreads`, levels `#rates-levels`, axes `#rates-axes`.
+ - `rates-fx` — `#rates-fx-grid` (USD index, USDKRW, USDJPY); the 10-year yield is in the Treasury curve above. `그 밖의 통화` shows `시세 대기` locally.
+ 
+@@ -26,9 +26,9 @@ Preconditions:
+ - **Open.** Click sidebar `매크로`. `page-macro` active; tabs exactly `개요,금리와 환율`.
+ - **Next release.** `#macro-board-basis` leaves loading and matches `/다음 주요 발표는/`.
+ - **Regime.** `#macro-regime` and `#macro-axes` have children; `#macro-board` has children.
+-- **Rates.** Tab `금리와 환율` → `page-fxbond`; open `만기별 금리와 1일·1주 변화`. At least 5 `#rates-yields .rates-yield`, visible text has `%` and `bp`; `#rates-basis` matches `/종가|고시/`.
++- **Rates.** Tab `금리와 환율` → `page-fxbond`. The initial `금리` view already shows the tenor changes. At least 5 `#rates-yields .rates-yield`, visible text has `%` and `bp`; `#rates-basis` matches `/종가|고시/`.
+ - **Curve.** `#rates-curve` and `#rates-spreads` real text.
+-- **FX.** ≥3 `#rates-fx-grid` cards (the 10-year yield belongs to the Treasury curve above).
++- **FX.** Click the `환율` view. The visible `#rates-fx-grid` contains ≥3 cards.
+ - **Proof.** `drive macro` evidence folder.
+ 
+ ## Gotchas
+diff --git a/.agents/skills/verify-aio/features/themes.md b/.agents/skills/verify-aio/features/themes.md
+index 681f77b07..182b720a2 100644
+--- a/.agents/skills/verify-aio/features/themes.md
++++ b/.agents/skills/verify-aio/features/themes.md
+@@ -26,7 +26,7 @@ Preconditions:
+ 
+ - Doctor OK; theme snapshot present.
+ 
+-- **Open.** Click sidebar `테마와 섹터`. `page-themes` active (single-tab hub, no tab bar).
++- **Open.** Click sidebar `테마와 섹터`. The `요약` view opens on `page-themes`. Use the page tabs for each section: `요약` for sector bars and rotation, `테마 순위` for the member comparison, `지도` for the S&P 500 map and `AI 공급망` for layer PER and capital flow.
+ - **Cards.** `#rrg-quadrant-cards` has children; ≥1 detail chip.
+ - **Scope.** Click `세부 업종` pill, then `11섹터`; each becomes `.active` and the chip set differs.
+ - **Near high and layer PER.** Click `고점 근처` in `#sector-perf-tabs`; the bars carry `data-metric=near52` and the hero names `52주 고점`. `1주` returns to the period bars. Open `층별 PER` in `#themes-ai-chain`; each row's aria-label reads `지난 4분기 N배 → 다음 4분기 M배`.
+@@ -36,7 +36,7 @@ Preconditions:
+ - **To 종목.** Reopen that theme, then click its first visible `showTicker` chip. `page-ticker` active and `#ticker-hero-name` names that symbol.
+ - **S&P 500 map.** `#sector-map` is an open section (`#sector-map-fold` holds only the day's splits and is hidden without them); wait for >50 `#sector-map .sector-map-tile`, click the first tile and expect `.sector-map-detail` to start with its symbol (a second click opens the stock page).
+ - **Proof.** `drive themes` evidence folder.
+-- **AI capital flow.** Open `#ai-capex-fold > summary`; `#ai-capex-flow` contains the explanation and its reference basis (at least 80 visible characters).
++- **AI capital flow.** Select `AI 공급망`; the expanded `#ai-capex-flow` contains the explanation and its reference basis (at least 80 visible characters).
+ 
+ ## Gotchas
+ 
+diff --git a/.agents/skills/verify-aio/scripts/features/charts.mjs b/.agents/skills/verify-aio/scripts/features/charts.mjs
+index 70b5d91fc..01bf818d1 100644
+--- a/.agents/skills/verify-aio/scripts/features/charts.mjs
++++ b/.agents/skills/verify-aio/scripts/features/charts.mjs
+@@ -9,11 +9,18 @@ export default {
+       await p.waitForFunction(() => /종가 · 일봉/.test(document.querySelector('#charts-basis')?.innerText || ''), null, { timeout: 25000 });
+       return expectText(p, '#charts-basis', { pattern: /종가 · 일봉/ });
+     }],
+-    ['지수 카드 4개 이상 + 차트', async (p) => ({ ...(await expectCount(p, '#charts-index-grid [data-index]', 4)), ...(await expectCount(p, '#charts-index-grid [data-index] svg', 4)), ...(await expectText(p, '#charts-conclusion')) })],
++    ['지수 추세 → 지수 카드 4개 이상 + 차트', async (p) => {
++      await p.getByRole('tab', { name: '지수 추세', exact: true }).click();
++      return { ...(await expectCount(p, '#charts-index-grid [data-index]', 4)), ...(await expectCount(p, '#charts-index-grid [data-index] svg', 4)), ...(await expectText(p, '#charts-conclusion')) };
++    }],
+     ['첫 카드 차트 읽기 접기', async (p) => {
+       await p.locator('#charts-index-grid [data-index] details > summary').first().click();
+       return expectText(p, '#charts-index-grid [data-index] details[open]');
+     }],
+-    ['대표 종목 표', (p) => expectCount(p, '#charts-stock-table tr', 2)]
++    ['대표 종목 표', async (p) => {
++      await p.getByRole('tab', { name: '대표 종목', exact: true }).click();
++      await p.locator('#charts-stock-table tr').first().waitFor({ state: 'visible' });
++      return expectCount(p, '#charts-stock-table tr', 2);
++    }]
+   ]
+ };
+diff --git a/.agents/skills/verify-aio/scripts/features/macro.mjs b/.agents/skills/verify-aio/scripts/features/macro.mjs
+index 4a0e618ad..90f1c5d90 100644
+--- a/.agents/skills/verify-aio/scripts/features/macro.mjs
++++ b/.agents/skills/verify-aio/scripts/features/macro.mjs
+@@ -14,11 +14,14 @@ export default {
+     ['공식 지표 보드', (p) => expectCount(p, '#macro-board > *', 1)],
+     ['탭 금리와 환율', (p) => tabTo(p, '금리와 환율', 'page-fxbond')],
+     ['국채 5개 만기 (% · bp)', async (p) => {
+-      await p.locator('#page-fxbond details.rates-guide > summary', { hasText: '만기별 금리와 1일·1주 변화' }).click();
+       const r = await expectCount(p, '#rates-yields .rates-yield', 5);
+       return { ...r, ...(await expectText(p, '#rates-yields', { pattern: /%[\s\S]*bp/ })), ...(await expectText(p, '#rates-basis', { pattern: /종가|고시/ })) };
+     }],
+     ['곡선 · 스프레드', async (p) => ({ ...(await expectText(p, '#rates-curve')), ...(await expectText(p, '#rates-spreads')) })],
+-    ['환율 카드', (p) => expectCount(p, '#rates-fx-grid > *', 3)]
++    ['환율 카드', async (p) => {
++      await p.getByRole('tab', { name: '환율', exact: true }).click();
++      await p.locator('#rates-fx-grid > *').first().waitFor({ state: 'visible' });
++      return expectCount(p, '#rates-fx-grid > *', 3);
++    }]
+   ]
+ };
+diff --git a/.agents/skills/verify-aio/scripts/features/themes.mjs b/.agents/skills/verify-aio/scripts/features/themes.mjs
+index 217e7b037..885fdf22e 100644
+--- a/.agents/skills/verify-aio/scripts/features/themes.mjs
++++ b/.agents/skills/verify-aio/scripts/features/themes.mjs
+@@ -31,6 +31,7 @@ export default {
+       const bars = await p.$eval('#sector-perf-tabs button[aria-pressed="true"]', (n) => n.textContent.trim());
+       const hero = await p.$eval('#rrg-rotation-read', (n) => n.textContent);
+       if (pressed !== '1주' || bars !== '1주' || !hero.includes('1주,')) throw new Error(`default window differs: ranking ${pressed}, bars ${bars}, hero ${hero.slice(0, 40)}`);
++      await p.getByRole('tab', { name: '테마 순위', exact: true }).click();
+       // v59.70: one ranked bar list per window; a row opens its members (bar, gap to median, equal-weight share).
+       const tab = p.locator('#theme-strength-board .theme-strength-periods button', { hasText: '1일' });
+       if (await tab.isEnabled()) await tab.click();
+@@ -44,6 +45,7 @@ export default {
+     ['섹터 막대 고점 근처 → 1주 복귀, AI 공급망 층별 PER', async (p) => {
+       // v59.70 (X bookmarks #2, #7): the metric tab draws 11 share bars and dates the card chip on the screener session;
+       // 1주 brings the period bars back. The layer PER fold lists the covered layers with two multiples each.
++      await p.getByRole('tab', { name: '요약', exact: true }).click();
+       await p.click('#sector-perf-tabs button[data-period="near52"]');
+       await p.waitForFunction(() => document.getElementById('sector-perf-bars')?.dataset.metric === 'near52', null, { timeout: 8000 });
+       const shares = await p.$$eval('#sector-perf-bars .thp-perf-bar--share', (n) => n.length);
+@@ -52,6 +54,7 @@ export default {
+       await p.click('#sector-perf-tabs button[data-period="1w"]');
+       await p.waitForFunction(() => !document.getElementById('sector-perf-bars')?.dataset.metric, null, { timeout: 8000 });
+       const fold = p.locator('#themes-ai-chain details.ai-chain-per');
++      await p.getByRole('tab', { name: 'AI 공급망', exact: true }).click();
+       await fold.waitFor({ state: 'attached', timeout: 20000 });
+       await fold.locator('summary').click();
+       const layers = await p.$$eval('#themes-ai-chain .ai-chain-per__row', (n) => n.map((row) => row.getAttribute('aria-label')));
+@@ -61,6 +64,7 @@ export default {
+     ['S&P 500 지도 → 구성 종목 확인', async (p) => {
+       // 2026-11-02: #sector-map is an open section; #sector-map-fold now holds only the day's splits and is hidden without them.
+       // 2026-10-13: the map paints after the screener rows land; the tile detail line names the member.
++      await p.getByRole('tab', { name: '지도', exact: true }).click();
+       await p.waitForFunction(() => document.querySelectorAll('#sector-map .sector-map-tile').length > 50, null, { timeout: 20000 });
+       const tiles = await p.$$eval('#sector-map .sector-map-tile', (n) => n.length);
+       const tile = p.locator('#sector-map .sector-map-tile[data-sym]').first();
+@@ -71,12 +75,13 @@ export default {
+       return { tiles, sym, detail: detail.slice(0, 90) };
+     }],
+     ['AI 설비투자 흐름 펼치기 → 설명과 근거', async (p) => {
+-      await p.locator('#ai-capex-fold > summary').click();
++      await p.getByRole('tab', { name: 'AI 공급망', exact: true }).click();
+       return expectText(p, '#ai-capex-flow', { min: 80 });
+     }],
+     ['첫 테마 열기 → 같은 화면 안 상세 패널', async (p) => {
+       // v57.76: the quadrant chips sit in the 사분면별 섹터 fold under the scatter chart.
+       // v59.70: the sector card opens on its bars (등락); the scatter and its fold are the 회전 view.
++      await p.getByRole('tab', { name: '요약', exact: true }).click();
+       await p.locator('#themes-verdict-tabs [data-view="rrg"]').click();
+       await p.locator('#rrg-quadrant-fold > summary').click();
+       const t = p.locator(CHIP).first();
+diff --git a/.claude/skills/verify-aio/features/charts.md b/.claude/skills/verify-aio/features/charts.md
+index e5fdf59fe..ca3759e9e 100644
+--- a/.claude/skills/verify-aio/features/charts.md
++++ b/.claude/skills/verify-aio/features/charts.md
+@@ -22,9 +22,9 @@ Preconditions:
+ 
+ - **Open.** Click sidebar `기술적 분석`. `page-charts` active.
+ - **Basis.** `#charts-basis` leaves loading and matches `/종가 · 일봉/`.
+-- **Index cards.** At least 4 `#charts-index-grid [data-index]`, each with an `svg`; `#charts-conclusion` real text.
++- **Index cards.** From the initial `일봉` view, click `지수 추세`. At least 4 `#charts-index-grid [data-index]`, each with an `svg`; `#charts-conclusion` real text.
+ - **Fold.** Open the first card's `차트 읽기` fold; its body has text.
+-- **Stocks.** `#charts-stock-table` has a table row.
++- **Stocks.** Click the `대표 종목` view. The stock table has a visible row.
+ - **Proof.** `drive charts` evidence folder. Loading, empty and error states are proved by `scripts/ci-sa-02-outage-browser-fixture.mjs` (core-file failure/empty) and the ui-states screenshot matrix.
+ 
+ ## Gotchas
+diff --git a/.claude/skills/verify-aio/features/macro.md b/.claude/skills/verify-aio/features/macro.md
+index 07723ec27..49797511e 100644
+--- a/.claude/skills/verify-aio/features/macro.md
++++ b/.claude/skills/verify-aio/features/macro.md
+@@ -7,7 +7,7 @@
+ - `macro-next` — `#macro-board-basis` names the next major release from the shared scenario model.
+ - `macro-regime` — quadrant `#macro-regime`, six impact cards `#macro-axes`, chain `#macro-chain` (oil→inflation→Fed→rates→valuation).
+ - `macro-board` — official indicators with 24-month trends `#macro-board`; oil/gold `#macro-commodities`.
+-- `rates-yields` — five tenors `#rates-yields .rates-yield` (2/5/10/20/30y) with `%` and `bp`, basis `#rates-basis`.
++- `rates-yields` — published Treasury tenors in `#rates-yields .rates-yield` with `%` and `bp`, basis `#rates-basis`.
+ - `rates-curve` — `#rates-curve`, `#rates-spreads`, levels `#rates-levels`, axes `#rates-axes`.
+ - `rates-fx` — `#rates-fx-grid` (USD index, USDKRW, USDJPY); the 10-year yield is in the Treasury curve above. `그 밖의 통화` shows `시세 대기` locally.
+ 
+@@ -26,9 +26,9 @@ Preconditions:
+ - **Open.** Click sidebar `매크로`. `page-macro` active; tabs exactly `개요,금리와 환율`.
+ - **Next release.** `#macro-board-basis` leaves loading and matches `/다음 주요 발표는/`.
+ - **Regime.** `#macro-regime` and `#macro-axes` have children; `#macro-board` has children.
+-- **Rates.** Tab `금리와 환율` → `page-fxbond`; open `만기별 금리와 1일·1주 변화`. At least 5 `#rates-yields .rates-yield`, visible text has `%` and `bp`; `#rates-basis` matches `/종가|고시/`.
++- **Rates.** Tab `금리와 환율` → `page-fxbond`. The initial `금리` view already shows the tenor changes. At least 5 `#rates-yields .rates-yield`, visible text has `%` and `bp`; `#rates-basis` matches `/종가|고시/`.
+ - **Curve.** `#rates-curve` and `#rates-spreads` real text.
+-- **FX.** ≥3 `#rates-fx-grid` cards (the 10-year yield belongs to the Treasury curve above).
++- **FX.** Click the `환율` view. The visible `#rates-fx-grid` contains ≥3 cards.
+ - **Proof.** `drive macro` evidence folder.
+ 
+ ## Gotchas
+diff --git a/.claude/skills/verify-aio/features/themes.md b/.claude/skills/verify-aio/features/themes.md
+index 681f77b07..182b720a2 100644
+--- a/.claude/skills/verify-aio/features/themes.md
++++ b/.claude/skills/verify-aio/features/themes.md
+@@ -26,7 +26,7 @@ Preconditions:
+ 
+ - Doctor OK; theme snapshot present.
+ 
+-- **Open.** Click sidebar `테마와 섹터`. `page-themes` active (single-tab hub, no tab bar).
++- **Open.** Click sidebar `테마와 섹터`. The `요약` view opens on `page-themes`. Use the page tabs for each section: `요약` for sector bars and rotation, `테마 순위` for the member comparison, `지도` for the S&P 500 map and `AI 공급망` for layer PER and capital flow.
+ - **Cards.** `#rrg-quadrant-cards` has children; ≥1 detail chip.
+ - **Scope.** Click `세부 업종` pill, then `11섹터`; each becomes `.active` and the chip set differs.
+ - **Near high and layer PER.** Click `고점 근처` in `#sector-perf-tabs`; the bars carry `data-metric=near52` and the hero names `52주 고점`. `1주` returns to the period bars. Open `층별 PER` in `#themes-ai-chain`; each row's aria-label reads `지난 4분기 N배 → 다음 4분기 M배`.
+@@ -36,7 +36,7 @@ Preconditions:
+ - **To 종목.** Reopen that theme, then click its first visible `showTicker` chip. `page-ticker` active and `#ticker-hero-name` names that symbol.
+ - **S&P 500 map.** `#sector-map` is an open section (`#sector-map-fold` holds only the day's splits and is hidden without them); wait for >50 `#sector-map .sector-map-tile`, click the first tile and expect `.sector-map-detail` to start with its symbol (a second click opens the stock page).
+ - **Proof.** `drive themes` evidence folder.
+-- **AI capital flow.** Open `#ai-capex-fold > summary`; `#ai-capex-flow` contains the explanation and its reference basis (at least 80 visible characters).
++- **AI capital flow.** Select `AI 공급망`; the expanded `#ai-capex-flow` contains the explanation and its reference basis (at least 80 visible characters).
+ 
+ ## Gotchas
+ 
+diff --git a/.claude/skills/verify-aio/scripts/features/charts.mjs b/.claude/skills/verify-aio/scripts/features/charts.mjs
+index 70b5d91fc..01bf818d1 100644
+--- a/.claude/skills/verify-aio/scripts/features/charts.mjs
++++ b/.claude/skills/verify-aio/scripts/features/charts.mjs
+@@ -9,11 +9,18 @@ export default {
+       await p.waitForFunction(() => /종가 · 일봉/.test(document.querySelector('#charts-basis')?.innerText || ''), null, { timeout: 25000 });
+       return expectText(p, '#charts-basis', { pattern: /종가 · 일봉/ });
+     }],
+-    ['지수 카드 4개 이상 + 차트', async (p) => ({ ...(await expectCount(p, '#charts-index-grid [data-index]', 4)), ...(await expectCount(p, '#charts-index-grid [data-index] svg', 4)), ...(await expectText(p, '#charts-conclusion')) })],
++    ['지수 추세 → 지수 카드 4개 이상 + 차트', async (p) => {
++      await p.getByRole('tab', { name: '지수 추세', exact: true }).click();
++      return { ...(await expectCount(p, '#charts-index-grid [data-index]', 4)), ...(await expectCount(p, '#charts-index-grid [data-index] svg', 4)), ...(await expectText(p, '#charts-conclusion')) };
++    }],
+     ['첫 카드 차트 읽기 접기', async (p) => {
+       await p.locator('#charts-index-grid [data-index] details > summary').first().click();
+       return expectText(p, '#charts-index-grid [data-index] details[open]');
+     }],
+-    ['대표 종목 표', (p) => expectCount(p, '#charts-stock-table tr', 2)]
++    ['대표 종목 표', async (p) => {
++      await p.getByRole('tab', { name: '대표 종목', exact: true }).click();
++      await p.locator('#charts-stock-table tr').first().waitFor({ state: 'visible' });
++      return expectCount(p, '#charts-stock-table tr', 2);
++    }]
+   ]
+ };
+diff --git a/.claude/skills/verify-aio/scripts/features/macro.mjs b/.claude/skills/verify-aio/scripts/features/macro.mjs
+index 4a0e618ad..90f1c5d90 100644
+--- a/.claude/skills/verify-aio/scripts/features/macro.mjs
++++ b/.claude/skills/verify-aio/scripts/features/macro.mjs
+@@ -14,11 +14,14 @@ export default {
+     ['공식 지표 보드', (p) => expectCount(p, '#macro-board > *', 1)],
+     ['탭 금리와 환율', (p) => tabTo(p, '금리와 환율', 'page-fxbond')],
+     ['국채 5개 만기 (% · bp)', async (p) => {
+-      await p.locator('#page-fxbond details.rates-guide > summary', { hasText: '만기별 금리와 1일·1주 변화' }).click();
+       const r = await expectCount(p, '#rates-yields .rates-yield', 5);
+       return { ...r, ...(await expectText(p, '#rates-yields', { pattern: /%[\s\S]*bp/ })), ...(await expectText(p, '#rates-basis', { pattern: /종가|고시/ })) };
+     }],
+     ['곡선 · 스프레드', async (p) => ({ ...(await expectText(p, '#rates-curve')), ...(await expectText(p, '#rates-spreads')) })],
+-    ['환율 카드', (p) => expectCount(p, '#rates-fx-grid > *', 3)]
++    ['환율 카드', async (p) => {
++      await p.getByRole('tab', { name: '환율', exact: true }).click();
++      await p.locator('#rates-fx-grid > *').first().waitFor({ state: 'visible' });
++      return expectCount(p, '#rates-fx-grid > *', 3);
++    }]
+   ]
+ };
+diff --git a/.claude/skills/verify-aio/scripts/features/themes.mjs b/.claude/skills/verify-aio/scripts/features/themes.mjs
+index 217e7b037..885fdf22e 100644
+--- a/.claude/skills/verify-aio/scripts/features/themes.mjs
++++ b/.claude/skills/verify-aio/scripts/features/themes.mjs
+@@ -31,6 +31,7 @@ export default {
+       const bars = await p.$eval('#sector-perf-tabs button[aria-pressed="true"]', (n) => n.textContent.trim());
+       const hero = await p.$eval('#rrg-rotation-read', (n) => n.textContent);
+       if (pressed !== '1주' || bars !== '1주' || !hero.includes('1주,')) throw new Error(`default window differs: ranking ${pressed}, bars ${bars}, hero ${hero.slice(0, 40)}`);
++      await p.getByRole('tab', { name: '테마 순위', exact: true }).click();
+       // v59.70: one ranked bar list per window; a row opens its members (bar, gap to median, equal-weight share).
+       const tab = p.locator('#theme-strength-board .theme-strength-periods button', { hasText: '1일' });
+       if (await tab.isEnabled()) await tab.click();
+@@ -44,6 +45,7 @@ export default {
+     ['섹터 막대 고점 근처 → 1주 복귀, AI 공급망 층별 PER', async (p) => {
+       // v59.70 (X bookmarks #2, #7): the metric tab draws 11 share bars and dates the card chip on the screener session;
+       // 1주 brings the period bars back. The layer PER fold lists the covered layers with two multiples each.
++      await p.getByRole('tab', { name: '요약', exact: true }).click();
+       await p.click('#sector-perf-tabs button[data-period="near52"]');
+       await p.waitForFunction(() => document.getElementById('sector-perf-bars')?.dataset.metric === 'near52', null, { timeout: 8000 });
+       const shares = await p.$$eval('#sector-perf-bars .thp-perf-bar--share', (n) => n.length);
+@@ -52,6 +54,7 @@ export default {
+       await p.click('#sector-perf-tabs button[data-period="1w"]');
+       await p.waitForFunction(() => !document.getElementById('sector-perf-bars')?.dataset.metric, null, { timeout: 8000 });
+       const fold = p.locator('#themes-ai-chain details.ai-chain-per');
++      await p.getByRole('tab', { name: 'AI 공급망', exact: true }).click();
+       await fold.waitFor({ state: 'attached', timeout: 20000 });
+       await fold.locator('summary').click();
+       const layers = await p.$$eval('#themes-ai-chain .ai-chain-per__row', (n) => n.map((row) => row.getAttribute('aria-label')));
+@@ -61,6 +64,7 @@ export default {
+     ['S&P 500 지도 → 구성 종목 확인', async (p) => {
+       // 2026-11-02: #sector-map is an open section; #sector-map-fold now holds only the day's splits and is hidden without them.
+       // 2026-10-13: the map paints after the screener rows land; the tile detail line names the member.
++      await p.getByRole('tab', { name: '지도', exact: true }).click();
+       await p.waitForFunction(() => document.querySelectorAll('#sector-map .sector-map-tile').length > 50, null, { timeout: 20000 });
+       const tiles = await p.$$eval('#sector-map .sector-map-tile', (n) => n.length);
+       const tile = p.locator('#sector-map .sector-map-tile[data-sym]').first();
+@@ -71,12 +75,13 @@ export default {
+       return { tiles, sym, detail: detail.slice(0, 90) };
+     }],
+     ['AI 설비투자 흐름 펼치기 → 설명과 근거', async (p) => {
+-      await p.locator('#ai-capex-fold > summary').click();
++      await p.getByRole('tab', { name: 'AI 공급망', exact: true }).click();
+       return expectText(p, '#ai-capex-flow', { min: 80 });
+     }],
+     ['첫 테마 열기 → 같은 화면 안 상세 패널', async (p) => {
+       // v57.76: the quadrant chips sit in the 사분면별 섹터 fold under the scatter chart.
+       // v59.70: the sector card opens on its bars (등락); the scatter and its fold are the 회전 view.
++      await p.getByRole('tab', { name: '요약', exact: true }).click();
+       await p.locator('#themes-verdict-tabs [data-view="rrg"]').click();
+       await p.locator('#rrg-quadrant-fold > summary').click();
+       const t = p.locator(CHIP).first();
+diff --git a/.gitignore b/.gitignore
+index a743ae5d3..0b423a4f5 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -72,15 +72,6 @@ _artifacts/exhaustive-audit-20260831/static-current.json
+ _artifacts/deep-audit-20260831/inventory.json
+ _artifacts/deep-audit-20260831/qa-*/
+ 
+-# Exhaustive-audit raw inventories and QA caches are reproducible local working
+-# evidence. Commit the concise REPORT/verification/coverage ledger, but do not
+-# publish multi-megabyte parser dumps or runner caches with the GitHub Pages site.
+-_artifacts/exhaustive-audit-20260831/manifest.json
+-_artifacts/exhaustive-audit-20260831/static-audit.json
+-_artifacts/exhaustive-audit-20260831/static-current.json
+-_artifacts/deep-audit-20260831/inventory.json
+-_artifacts/deep-audit-20260831/qa-*/
+-
+ # CI-only tooling deps (Phase 2 B5 headless test runner). App itself ships
+ # zero dependencies — this is Playwright for scripts/ci-headless-tests.mjs only.
+ node_modules/
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f86fb2385..dad0483d1 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,3 +1,15 @@
++## v60.25 (2026-11-18)
++- **P2608** 검색 취소 뒤 종목 화면이 열림. 입력·선택·닫기 때 기존 선택을 무효화한다.
++- **P2609** 빠진 목표비중을 0%로 계산. 두 경로에서 공용 숫자 판독기를 쓰고 실제 0을 보존한다.
++- **P2610** SEC 랭킹의 기준 시각이 시세 갱신 때 변경됨. SEC 수집 영수증의 마지막 성공 관측 시각을 사용한다.
++- **P2611** 이전 분석을 재사용하면 공급자 거부가 운영 상태에서 사라짐. 재사용 사유를 검사해 공급자 거부와 의미 검증 보류를 구분한다.
++- **P2612** 일반 파일 편집에서 작업공간 알림 발생. 실제 편집 대상을 저장소 상대경로로 판정한다.
++- **P2613** Windows 체크아웃이 출시 후보 검사에서 거부됨. 검증된 작업 사본과 Git 인덱스 표현을 각각 대조한다.
++- **P2635** 같은 JSON을 비교해도 브라우저 자료 구조가 달라졌다고 보고. 양쪽 중 하나에만 있는 빈 배열 표식을 유지한다.
++- 차트·매크로·테마 브라우저 검증에서 현재 탭을 열고 화면에 표시된 내용을 확인하도록 수정했다. 중복된 gitignore 규칙과 감사 자료 링크도 정리했다.
++- **P2636** Windows 기본 PATH에서 데이터 발행 모의 검사 실패. Windows 픽스처가 Git에 설치된 셸 경로를 조회하여 테스트 프로세스의 PATH에 추가한다.
++- R1 7곳 v60.25
++
+ ## v60.24 (2026-11-17)
+ - 판단 틀 겉면에서 근거 꼬리표를 덜어냄 (소유자 2026-11-17: 모든 문장에 근거를 붙이기보다 연결·분석·설명이 중요): 선택 줄은 '관망, 방어 전환 — 이유'로 읽히고, 근거 종류(비용 가설/과거 기록)는 같은 틀의 접힘 '근거 종류' 행과 선택 줄의 title로 옮김. 매크로 시나리오 카드 머리의 '비용 가설' 태그와 이야기 카드 대체 줄의 '비용 가설 —' 접두를 없앰(정보는 접힘·title에 유지).
+ - 사례 10개 미만 기록은 겉면에 개수만 쓰고('비슷한 때 7번 중 5번 오름'), '사례가 적어 …' 문구와 빈 이익·손실 폭 줄 대신 접힘의 '표본' 행에 evidenceStrength 문장(R750)을 둠. AI 맥락 줄은 같은 문장을 그대로 받음. 10~29개의 '· 참고' 표시는 R750대로 겉면 수치 옆에 남김.
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 14738134f..77f6e77aa 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,7 +3,7 @@
+ AIO Screener는 GitHub Pages에서 제공되는 하이브리드 정적 셸 + native ESM 투자 리서치 터미널이다. 변동하는 버전·라우트·파일 크기·지식 상태의 정본은 `_context/CURRENT-STATE.md`이며, 이 문서에는 복제하지 않는다.
+ 
+ - 배포: `https://ysnle.github.io/aio-screener/`
+-- 현재 버전: **v60.24**
++- 현재 버전: **v60.25**
+ - **버전 이력 → CHANGELOG.md** (v52.62+ 상세, v52.61 이하는 압축 이력 + git 히스토리). 버그 계보 → `_context/BUG-POSTMORTEM.md`(반복 클래스 표 + 압축 원장), 검증 이력 → `_context/QA-CHECKLIST.md`(현행 항목은 상단, §6은 압축 보관).
+ - 버전별 작업 요약은 CHANGELOG.md에만 쓴다.
+ - 코드 구조: `index.html` 정적 셸 + `js/` 호환 모듈 + `src/` native ESM. 현재 집계는 `_context/CURRENT-STATE.md`, 구간 탐색은 `_context/CODE-MAP.md`를 사용한다.
+diff --git a/_context/BUG-POSTMORTEM.md b/_context/BUG-POSTMORTEM.md
+index 20e165cbc..c1c892b1f 100644
+--- a/_context/BUG-POSTMORTEM.md
++++ b/_context/BUG-POSTMORTEM.md
+@@ -1,5 +1,5 @@
+ ---
+-last_verified: 2026-11-17
++last_verified: 2026-11-18
+ confidence: medium
+ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
+ ---
+@@ -39,6 +39,86 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
+ 
+ ---
+ 
++## P2636 - v60.25 - Windows 기본 PATH에서 데이터 발행 모의 검사 실패 (2026-11-18)
++
++- symptom/reproduction: Git은 실행되지만 bash가 PATH에 없는 PowerShell에서 정상 발행·경합 등 6개 사례가 실패했다.
++- root_cause: 모의 저장소의 발행 훅도 Bash를 호출하지만 검사가 로컬 Git 설치의 셸 경로를 준비하지 않았다.
++- fix: Windows 픽스처가 Git에 설치된 셸 경로를 조회하여 테스트 프로세스의 PATH에 추가한다.
++- violated_rule: C3 검증은 실제 결과를 증명한다.
++- prevention: Git Bash가 PATH에 없는 Windows 환경에서 임시 원격 저장소 발행 사례가 통과해야 한다.
++- verification/residual: node scripts/ci-publish-data-commit-check.mjs
++- files: scripts/ci-publish-data-commit-check.mjs
++
++## P2635 - v60.25 - 같은 JSON을 비교해도 브라우저 자료 구조가 달라졌다고 보고 (2026-11-18)
++
++- symptom/reproduction: 시나리오 상태를 동일한 커밋에 다시 고정해도 eventOutcomes[].actual.missing 추가로 실패했다.
++- root_cause: 중첩된 빈 배열과 다음 행의 생략된 키를 합칠 때 undefined가 되어 JSON 직렬화 시 키가 사라졌다.
++- fix: 양쪽 중 하나에만 있는 빈 배열 표식을 유지한다.
++- violated_rule: C3 검증은 실제 결과를 증명한다.
++- prevention: 저장한 구조와 원본·역순 행을 비교하고 모든 행에서 키가 사라지는 변경을 검출한다.
++- verification/residual: node scripts/ci-browser-data-fixture-check.mjs
++- files: scripts/lib/schema-fingerprint.mjs, scripts/ci-browser-data-fixture-check.mjs
++
++## P2613 - v60.25 - Windows 체크아웃이 출시 후보 검사에서 거부됨 (2026-11-18)
++
++- symptom/reproduction: 동일한 스크립트의 인덱스 LF와 작업 사본 CRLF를 다른 내용으로 보고했다.
++- root_cause: Git의 체크아웃 줄바꿈 변환을 비교에 반영하지 않았다.
++- fix: 검증된 작업 사본과 Git 인덱스 표현을 각각 대조한다.
++- violated_rule: 작업 계약의 데이터 정직성과 검증 증거 일치
++- prevention: 기존 동작 검사에서 재현 입력과 정상 입력을 함께 확인한다.
++- verification/residual: node scripts/ci-qa-runner-behavior-check.mjs
++- files: scripts/qa-runner.mjs, scripts/ci-qa-runner-behavior-check.mjs
++
++## P2612 - v60.25 - 일반 파일 편집에서 작업공간 알림 발생 (2026-11-18)
++
++- symptom/reproduction: 임시 경로에 .codex가 있으면 일반 편집에도 알림이 발생했다.
++- root_cause: 절대 경로와 패치 본문 전체를 분류에 사용했다.
++- fix: 실제 편집 대상을 저장소 상대경로로 판정한다.
++- violated_rule: 작업 계약의 데이터 정직성과 검증 증거 일치
++- prevention: 기존 동작 검사에서 재현 입력과 정상 입력을 함께 확인한다.
++- verification/residual: node scripts/ci-workspace-contract-check.mjs
++- files: scripts/agent-hook.mjs, scripts/ci-workspace-contract-check.mjs
++
++## P2611 - v60.25 - 이전 분석을 재사용하면 공급자 거부가 운영 상태에서 사라짐 (2026-11-18)
++
++- symptom/reproduction: 계정 429 응답 이후 이전 문장을 유지할 때 경고가 사라졌다.
++- root_cause: 판독 사용 가능 여부를 이번 공급자 요청의 성공으로 해석했다.
++- fix: 재사용 사유를 검사해 공급자 거부와 의미 검증 보류를 구분한다.
++- violated_rule: 작업 계약의 데이터 정직성과 검증 증거 일치
++- prevention: 기존 동작 검사에서 재현 입력과 정상 입력을 함께 확인한다.
++- verification/residual: node scripts/ci-data-pipeline-contract-check.mjs
++- files: scripts/lib/operational-health.mjs, scripts/ci-data-pipeline-contract-check.mjs
++
++## P2610 - v60.25 - SEC 랭킹의 기준 시각이 시세 갱신 때 변경됨 (2026-11-18)
++
++- symptom/reproduction: 랭킹 갱신 없이 시세 갱신만으로 기준 시각이 앞당겨졌다.
++- root_cause: 운영 상태 생산자가 시세의 생성 시각을 랭킹에 복사했다.
++- fix: SEC 수집 영수증의 마지막 성공 관측 시각을 사용한다.
++- violated_rule: 작업 계약의 데이터 정직성과 검증 증거 일치
++- prevention: 기존 동작 검사에서 재현 입력과 정상 입력을 함께 확인한다.
++- verification/residual: node scripts/ci-operations-status-check.mjs
++- files: scripts/build-operations-status.mjs, scripts/ci-operations-status-check.mjs
++
++## P2609 - v60.25 - 빠진 목표비중을 0%로 계산 (2026-11-18)
++
++- symptom/reproduction: null과 공백을 입력한 포트폴리오가 위험 추정을 발행했다.
++- root_cause: 전략 입력과 계산에서 Number 변환이 결측을 0으로 바꿨다.
++- fix: 두 경로에서 공용 숫자 판독기를 쓰고 실제 0을 보존한다.
++- violated_rule: 작업 계약의 데이터 정직성과 검증 증거 일치
++- prevention: 기존 동작 검사에서 재현 입력과 정상 입력을 함께 확인한다.
++- verification/residual: node scripts/ci-esm-core-unit-check.mjs
++- files: src/domain/portfolio/risk.js, src/ui/panels/portfolio-risk-input.js, scripts/ci-esm-core-unit-check.mjs
++
++## P2608 - v60.25 - 검색 취소 뒤 종목 화면이 열림 (2026-11-18)
++
++- symptom/reproduction: 늦게 도착한 상장 응답이 취소된 선택을 실행했다.
++- root_cause: 목록 그리기와 별도로 비동기 선택의 유효성을 추적하지 않았다.
++- fix: 입력·선택·닫기 때 기존 선택을 무효화한다.
++- violated_rule: 작업 계약의 데이터 정직성과 검증 증거 일치
++- prevention: 기존 동작 검사에서 재현 입력과 정상 입력을 함께 확인한다.
++- verification/residual: node scripts/ci-search-surface-contract.mjs
++- files: src/ui/navigation/command-search.js, scripts/ci-search-surface-contract.mjs
++
+ ## P2607 - v60.24 - v60.24 searched figures beside an app trend date keep the 'AIO가 확인한 값 아님' notice (2026-11-17)
+ 
+ - symptom/reproduction: When an answer showed both an app trend date and searched figures, the limitation line read '주가 추이 기준일은 앱 자료, 웹검색 내용은 링크 원문 기준' and dropped 'AIO가 확인한 값 아님'.
+@@ -12882,7 +12962,7 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
+ - violated_rule: R630(동일 결과 ID는 실제 입력만 바꾸어야 함), LC-39 인수 조건.
+ - prevention: `ci-runtime-contract-check.mjs`가 legacy 셸 전체에서 폐기된 `deep-ticker-*` id 부재·단일 bridge 함수·`runDeepAnalysis(sym)` 호출을 소스로 고정한다.
+ - verification: `ci-runtime-contract-check`·`ci-syntax-check`·`ci-research-flow-contract-check` PASS. 실제 클릭(AAPL→기술→뒤로가기) 인수는 미실시다.
+-- residual_risk: 뒤로가기·새 탭 딥링크에서 같은 종목이 유지되는지는 실브라우저 과업이며, 상세는 [25](_artifacts/structural-handoff-20260919/25-CURRENT-FINDING-STATUS-CROSSWALK.md) LC-39에 남긴다.
++- residual_risk: 뒤로가기·새 탭 딥링크에서 같은 종목이 유지되는지는 실브라우저 과업이며, 상세는 [25](../_artifacts/structural-handoff-20260919/25-CURRENT-FINDING-STATUS-CROSSWALK.md) LC-39에 남긴다.
+ 
+ ## P1214 - v56.35 - 신호 점수 모드가 라벨만 바꾸고 실제 계산·판정·체크리스트에는 전달되지 않았다 (2026-09-25)
+ 
+diff --git a/_context/CLAUDE.md b/_context/CLAUDE.md
+index 06e27c501..1be268f6e 100644
+--- a/_context/CLAUDE.md
++++ b/_context/CLAUDE.md
+@@ -12,7 +12,7 @@ target_version: version.json
+ 
+ P1518 구조 재검토: 아래 canonical 경로·훅·미러·권한 경계를 workspace/skill/profile gate와 대조했다. 지식 본문 의미 검수나 배포 상태의 재인증은 아니다.
+ 
+-- **현재 버전**: v60.24
++- **현재 버전**: v60.25
+ - 공통 preflight: `CURRENT-STATE.md` 한 번 확인; `WORKFLOW-GOVERNANCE.md`·`INDEX.md`·스킬은 필요한 경우만 참조
+ - 대형 원장: `RULES.md`, `BUG-POSTMORTEM.md`, `QA-CHECKLIST.md`, `KNOWLEDGE-BASE.md`는 관련 용어/ID 범위만 읽는다.
+ 
+diff --git a/_context/CONTEXT-CATALOG.json b/_context/CONTEXT-CATALOG.json
+index ea2d45498..f93d6297f 100644
+--- a/_context/CONTEXT-CATALOG.json
++++ b/_context/CONTEXT-CATALOG.json
+@@ -155,9 +155,9 @@
+       "title": "결함 사후 분석 원장 (P 항목)",
+       "kind": "ledger",
+       "readPolicy": "targeted",
+-      "bytes": 3228835,
+-      "lines": 17496,
+-      "lastVerified": "2026-11-17",
++      "bytes": 3234642,
++      "lines": 17576,
++      "lastVerified": "2026-11-18",
+       "autoRefresh": false
+     },
+     {
+@@ -540,9 +540,9 @@
+       "title": "2026-07-18 통합/압축: 검증 완료된 버전별 원장(v34.x~v53.4)을 §6 압축 원장으로 축약, 퇴역 표면(KR 독립 5페이지 등) 항목 제거.",
+       "kind": "ledger",
+       "readPolicy": "targeted",
+-      "bytes": 613229,
+-      "lines": 3167,
+-      "lastVerified": "2026-11-16",
++      "bytes": 614594,
++      "lines": 3178,
++      "lastVerified": "2026-11-18",
+       "autoRefresh": false
+     },
+     {
+diff --git a/_context/CURRENT-STATE.md b/_context/CURRENT-STATE.md
+index 0bdcaf021..7d9131dca 100644
+--- a/_context/CURRENT-STATE.md
++++ b/_context/CURRENT-STATE.md
+@@ -1,8 +1,8 @@
+ ---
+ generated_by: scripts/generate-workspace-state.mjs
+-generated_from_build: 2026-11-17T11:10:00+09:00
++generated_from_build: 2026-11-18T17:42:00+09:00
+ auto_refresh: true
+-last_verified: 2026-11-17
++last_verified: 2026-11-18
+ ---
+ 
+ # AIO Current State
+@@ -11,7 +11,7 @@ last_verified: 2026-11-17
+ 
+ ## Application
+ 
+-- Version: `v60.24`
++- Version: `v60.25`
+ - Architecture: `hybrid-static-shell-native-esm`
+ - Active routes: 20 (source: `architecture/route-owners.json`)
+ - App shell: 5,383 lines / 409,411 bytes
+@@ -31,7 +31,7 @@ last_verified: 2026-11-17
+ - Context documents: 83; preflight reads current state once; governance and INDEX are targeted references.
+ - Skills: 11; command wrappers: 21; agent profiles: 4.
+ - Workflows: 20; CI scripts: 208.
+-- Ledgers: latest rule R753; latest postmortem P2607; open QA 98 unique IDs (98 rows, 0 explicitly superseded).
++- Ledgers: latest rule R753; latest postmortem P2636; open QA 98 unique IDs (98 rows, 0 explicitly superseded).
+ - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
+ 
+ ## Knowledge Boundary
+diff --git a/_context/QA-CHECKLIST.md b/_context/QA-CHECKLIST.md
+index 0595ce67c..eaec38346 100644
+--- a/_context/QA-CHECKLIST.md
++++ b/_context/QA-CHECKLIST.md
+@@ -1,9 +1,20 @@
+ ---
+ verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
+-last_verified: 2026-11-16
++last_verified: 2026-11-18
+ confidence: medium
+ ---
+ 
++## v60.25 프로젝트 감사 (2026-11-18)
++
++- [x] QA-AUDIT-6025-SEARCH: 검색 취소 뒤 종목 화면이 열림 회귀 검사. verify_by: node scripts/ci-search-surface-contract.mjs
++- [x] QA-AUDIT-6025-WEIGHT: 빠진 목표비중을 0%로 계산 회귀 검사. verify_by: node scripts/ci-esm-core-unit-check.mjs
++- [x] QA-AUDIT-6025-SEC: SEC 랭킹의 기준 시각이 시세 갱신 때 변경됨 회귀 검사. verify_by: node scripts/ci-operations-status-check.mjs
++- [x] QA-AUDIT-6025-RETAIN: 이전 분석을 재사용하면 공급자 거부가 운영 상태에서 사라짐 회귀 검사. verify_by: node scripts/ci-data-pipeline-contract-check.mjs
++- [x] QA-AUDIT-6025-HOOK: 일반 파일 편집에서 작업공간 알림 발생 회귀 검사. verify_by: node scripts/ci-workspace-contract-check.mjs
++- [x] QA-AUDIT-6025-CRLF: Windows 체크아웃이 출시 후보 검사에서 거부됨 회귀 검사. verify_by: node scripts/ci-qa-runner-behavior-check.mjs
++- [x] QA-AUDIT-OPTIONAL-EMPTY: 저장한 구조와 원본·역순 행을 비교하고 모든 행에서 키가 사라지는 변경을 검출한다. verify_by: node scripts/ci-browser-data-fixture-check.mjs
++- [x] QA-AUDIT-PUBLISH-BASH: Git Bash가 PATH에 없는 Windows 환경에서 임시 원격 저장소 발행 사례가 통과해야 한다. verify_by: node scripts/ci-publish-data-commit-check.mjs
++
+ ## v60.21 history 주말 재스탬프 (2026-11-16)
+ 
+ - [x] QA-HIST-WEEKEND-01: v60.21 주말·휴장일에 공급자가 다시 찍은 시각의 값은 어느 세션의 종가도 되지 않고(보류 행), 어떤 행도 그 행의 UTC 날짜가 끝난 뒤 관측한 값을 담지 않는다(FX·미국 지수·코스피·BTC 달력별 전수 탐색). verify_by: node scripts/ci-history-session-model-check.mjs
+diff --git a/architecture/asset-manifest.json b/architecture/asset-manifest.json
+index 6d7d34e4f..12229faf5 100644
+--- a/architecture/asset-manifest.json
++++ b/architecture/asset-manifest.json
+@@ -1,9 +1,9 @@
+ {
+   "schemaVersion": "asset-manifest-v1",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "dataRevision": "market-snapshot:2026-11-18T08:21:02.222Z:2b4fe672",
+   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
+-  "workerRevision": "sw:v60.24",
++  "workerRevision": "sw:v60.25",
+   "immutableRuntime": [
+     "index.html",
+     "js/aio-core.js",
+diff --git a/architecture/browser-data-fixture.json b/architecture/browser-data-fixture.json
+index dc7f5c8f2..104467977 100644
+--- a/architecture/browser-data-fixture.json
++++ b/architecture/browser-data-fixture.json
+@@ -1,8 +1,8 @@
+ {
+  "schemaVersion": 1,
+  "note": "Pinned browser-gate data (scripts/browser-data-fixture.mjs). Re-pin with `node scripts/browser-data-fixture.mjs pin` after a producer changes an artifact's structure; until then the drift gate reports in CI and fails the data watchdog.",
+- "sha": "51453c6d2b51e7374a14a809bd13e2244e5da747",
+- "committedAt": "2026-11-18T03:28:46Z",
++ "sha": "365c093d3a81b80fea7c94377bdf5e0b18568f93",
++ "committedAt": "2026-11-18T08:26:12Z",
+  "schemaDepth": 3,
+  "fileCount": 571,
+  "files": {
+@@ -13,7 +13,7 @@
+   "public-data/atlas/domain-source-packets.json": {"blob":"7aabfc4923aee350690ac30e29576cb109eecda9","shape":"6eae6b0ca65d052b"},
+   "public-data/atlas/foundation-lessons.json": {"blob":"ee44d1fbbe0439dcac3ab896216bfa31db481823","shape":"7e1129f0efa7f0e6"},
+   "public-data/atlas/foundations.json": {"blob":"7ba6db7511ecbfd500f8194b96d7677578055c7c","shape":"09e024e9c7ec6e6f"},
+-  "public-data/atlas/index.json": {"blob":"e51820b2f7792eda22a16012a7690b1f468402fd","shape":"02032e6727959083"},
++  "public-data/atlas/index.json": {"blob":"e10fbb4b00a0cd9026cbc92093524a26f416b58c","shape":"02032e6727959083"},
+   "public-data/atlas/industry-stories.json": {"blob":"bbfafc6abdaa7c3093a1cca09119327863709d1d","shape":"99a8dcbd848b3c1d"},
+   "public-data/atlas/page-copy.json": {"blob":"3f7d1cd4ff591b10047c30ec92bcc7c7f82650dd","shape":"707cf02c6328122b"},
+   "public-data/atlas/player-product-currentness.json": {"blob":"662ba8d3b6b559313cbcd89d659cbabed6c95339","shape":"1bf0e9ed748e5e3e"},
+@@ -300,13 +300,13 @@
+   "public-data/company-profiles/graph.json": {"blob":"65bf2a6fb6e99e8a312d7872ce07711bee4fdb6e","shape":"f09bdeb4e4bc1179"},
+   "public-data/company-profiles/index.json": {"blob":"af4270136806e0894598be829fa018b96d5b073a","shape":"2c90decc57fb0b97"},
+   "public-data/consensus-estimates.json": {"blob":"977a962d4cc114f4a057d894e6955c69b998ca42","shape":"fd6dea1f22f6ff19"},
+-  "public-data/data.json": {"blob":"bda3b4c06fb7cea388bcba15e7d390289ef473a5","shape":"e63a1bed722412b2"},
++  "public-data/data.json": {"blob":"785f8ecce8ab03c77a7fab5c9faec0e91b5f5a5a","shape":"fdeebfbfaf94fdcb"},
+   "public-data/earnings-calendar.json": {"blob":"774234e34417c29820d9112c467994308de14b0c","shape":"fa823260b2c9bd1b"},
+   "public-data/event-briefs.json": {"blob":"7567d3ac2ad872ff4ab143eb24c9b6da7c166b9e","shape":"48b190a297732091"},
+   "public-data/factor-backtest-longrun.json": {"blob":"86401de11c84c72959e1687bab70c65deac473cc","shape":"eafefc450b01d57a"},
+-  "public-data/freshness/refresh-data.json": {"blob":"b188a5d1326afb9c1715ec80611d2dd84fec5420","shape":"38a94fc42900e451"},
++  "public-data/freshness/refresh-data.json": {"blob":"b340afa4e899c24d313a0b8f5bd8f3c72fb27d00","shape":"38a94fc42900e451"},
+   "public-data/freshness/refresh-screener.json": {"blob":"3c74bc0c5c2f2dc51c75077d2a622fbc5452f012","shape":"98c5f56abe9d1e46"},
+-  "public-data/history.json": {"blob":"5248b509d4a97715709bcd0d325c73d50f5bbfaf","shape":"70c5ecc2cf8fd58b"},
++  "public-data/history.json": {"blob":"e4a5b49bd208b8d032191224bbd55ae35eeaaf33","shape":"70c5ecc2cf8fd58b"},
+   "public-data/knowledge/ai-retrieval-index.json": {"blob":"a05cfe0c331265e197f30f963babfc21fe1ee6d4","shape":"7572585ce223592d"},
+   "public-data/knowledge/aliases.json": {"blob":"0d44a80a914323a7f7ccc62760dc3f84ab122c87","shape":"d3dd5d93a89bf413"},
+   "public-data/knowledge/articles.json": {"blob":"cfb99f791e5ace1132f0d1b8f0e1c6cecb8583fa","shape":"fdec322398328f8b"},
+@@ -479,16 +479,16 @@
+   "public-data/knowledge/search-index.json": {"blob":"de26941fc91cd8e650abe75d921f5905a238ee5f","shape":"4d44188df3f8947e"},
+   "public-data/knowledge/sources.json": {"blob":"2bbefc1017d2d6f0bf759fd838e60e2efa1a54df","shape":"b964c03baa3aab83"},
+   "public-data/knowledge/status-summary.json": {"blob":"839b079921d175e26958f291269201abfdd7c6fe","shape":"dce0f98cfe66b4fe"},
+-  "public-data/kr-index-weights.json": {"blob":"82989eba1d9c33f3c3472f52626825033bbb4684","shape":"65a80de0db6db97f"},
++  "public-data/kr-index-weights.json": {"blob":"bc13964af94f83d1f15556a1ffbecd52d9f56dfd","shape":"65a80de0db6db97f"},
+   "public-data/kr-investor-flows.json": {"blob":"dc8ae8a47f4aef59b239ede6d8409288d01d9ffb","shape":"6fbd9d75672761a3"},
+   "public-data/macro-calendar.json": {"blob":"b4f300cadd392ab40d261453c89f10f9fb9661d3","shape":"1f1fa0c4c586f33b"},
+-  "public-data/macro-history.json": {"blob":"561deea839d9df128a20fec3597c5e4f9347bb6b","shape":"b1ba6466ffe1a912"},
+-  "public-data/market-day.json": {"blob":"52e4971d8f6d66ff0499032b4f3e2d22c1870af9","shape":"b17e7ac20a85222c"},
++  "public-data/macro-history.json": {"blob":"bdc07218ad0d42a71cd211b37fe31e666cbf7292","shape":"b1ba6466ffe1a912"},
++  "public-data/market-day.json": {"blob":"6984b726d8524a0c3607e90ee6ca8773ffd38467","shape":"b17e7ac20a85222c"},
+   "public-data/market-lean-backtest.json": {"blob":"d1b49d0c6015826ed2bfe985591c1cc22ba52014","shape":"2967d1fbac9a125d"},
+   "public-data/market-lean-risk.json": {"blob":"e964ab353dcf27e9e41e66574470efa622854901","shape":"70600cf10631f822"},
+-  "public-data/market-snapshot-status.json": {"blob":"80a537740127202fd575d30b6058db4ec8ce10cc","shape":"d44ccec0cd6f3b5d"},
+-  "public-data/market-snapshot.json": {"blob":"dfe7e8571df4858cda34abb65adb8880a00ae669","shape":"0589db6c9920a20b"},
+-  "public-data/market-temperature.json": {"blob":"286109a31ebed50d4b7b2b49b94235b7ead51b49","shape":"d950a45614bffdf8"},
++  "public-data/market-snapshot-status.json": {"blob":"8ad26cdeebeccaa0d3970cd78a15541cc7c0c166","shape":"d44ccec0cd6f3b5d"},
++  "public-data/market-snapshot.json": {"blob":"869cf840b5ef102cab9014094e0791c7994f3764","shape":"0589db6c9920a20b"},
++  "public-data/market-temperature.json": {"blob":"803fffbb5300625432511206f25e6966f5f0d67f","shape":"11bbdf103f37998e"},
+   "public-data/masters/filing-discovery.json": {"blob":"2d8a9d355b6e8f407aa389f11f1a489ffbe85e63","shape":"c29a436b2e03fd10"},
+   "public-data/masters/filings.json": {"blob":"6f93a1a6f66b4658f0d2d5291cc5c9ef636ac474","shape":"1a2b31482ce7c6bc"},
+   "public-data/masters/history-index.json": {"blob":"22bf34292ff7f59e6f52dda5dcbec653737138eb","shape":"c88c10f625788374"},
+@@ -546,7 +546,7 @@
+   "public-data/objects/masters/f8e394aa8ebb30bbc4d68416dd5c1e6e50df9d8eee596e6069ffd5cfb2dc5b06.json": {"blob":"af20d4c9e1f3db2f9841ce46edf9a8a2bf3f92a8","shape":"2e7f15cd03f79a06"},
+   "public-data/objects/masters/fdac5f30aa70fc40ff7f19b762a9bb921b396d987292a2c043717383e9633db2.json": {"blob":"2b5b4911e44e6b03edbee6ba56688ebc7666d92f","shape":"08f4d80fa7ebe08d"},
+   "public-data/official-references.json": {"blob":"e765c76a0298480ef190a9cbef7b404fe03ef7f8","shape":"b4f9776efd0dcea2"},
+-  "public-data/operations-status.json": {"blob":"a6b3505e09c7ee814560735cb2e0203b55480751","shape":"395eebde1054c4e0"},
++  "public-data/operations-status.json": {"blob":"ffb4f549f2572527009a5f5cdb99599dc423302a","shape":"395eebde1054c4e0"},
+   "public-data/operator-note.json": {"blob":"63daa31b13dcdf173bd89fa82414f782e263e33a","shape":"d1ddeef71ce536da"},
+   "public-data/principles/catalog.json": {"blob":"d10fb688e976243325dc7f0cc8dcb8eaf9f2ac31","shape":"a16885e4910711dc"},
+   "public-data/principles/chapters.json": {"blob":"2b20d9073580c3ead5fb777afe5e0dfb8f11fe11","shape":"881e8756b123b9ea"},
+@@ -555,10 +555,10 @@
+   "public-data/principles/narrative-journey.json": {"blob":"4cd056d5a39380897de9e846237b870357c75c4e","shape":"0dd3304052610bd2"},
+   "public-data/principles/node-guides.json": {"blob":"c416459ef108c63b7a304d8096cd396dfab7f8a4","shape":"921c22346a01bcab"},
+   "public-data/principles/reference-curriculum.json": {"blob":"7261f941537030529e13c168f7e8b397831cbd9e","shape":"9985eb1eeecb7a74"},
+-  "public-data/reconciliation-status.json": {"blob":"7f082b3518e62dff30d099a724d6139a586eb0e9","shape":"2fe3fbfcd16c5400"},
++  "public-data/reconciliation-status.json": {"blob":"5fb76d63fd35bf69e3980a5783e02998bddc584b","shape":"2fe3fbfcd16c5400"},
+   "public-data/rotation-detail.json": {"blob":"1ff6682c3c0a92f18856c1c8da59fac203316b34","shape":"834906929f1ac345"},
+   "public-data/scenario-outcomes.json": {"blob":"6789e2a7b3e9304f327197538540cfd41ae9dbbe","shape":"81ffc1c5c88c87a5"},
+-  "public-data/scenario-state.json": {"blob":"5644affdd02ac0c643c0431f083870d13b7d416e","shape":"c803de760bc0105d"},
++  "public-data/scenario-state.json": {"blob":"5644affdd02ac0c643c0431f083870d13b7d416e","shape":"4b26840c4ce9be55"},
+   "public-data/screener-candidate-archive.json": {"blob":"88c011d9f7619b3eedc949011b048280268eba2e","shape":"107216faa4ce9e03"},
+   "public-data/screener-extended.json": {"blob":"5264b3dd9fe34ff1a1b1473d31557105e2a1fdbf","shape":"d91a40cfff3454fa"},
+   "public-data/screener-universe.json": {"blob":"1f740e023bc7fb3af21104b5a70fa1f46099fe87","shape":"d7f8a42ab1c1fb8e"},
+@@ -570,7 +570,7 @@
+   "public-data/sp500-weights.json": {"blob":"874cf10815286c40564aedf447f3e2b6d467e93f","shape":"24deea2d3171bd85"},
+   "public-data/stress-outcomes.json": {"blob":"cc7550521c22124f25627bccbbd675edfeb31619","shape":"2ee8552e480de742"},
+   "public-data/structural-data-research.json": {"blob":"9e21140dd36d1864171823667c41b083e07e4e01","shape":"6b39c3a89de5958d"},
+-  "public-data/telegram-digest.json": {"blob":"94b218ecc067f688ceaf48a3b517551d2943bf69","shape":"602b2f565e799f72"},
++  "public-data/telegram-digest.json": {"blob":"a338e744f596237b297b429abbd48dd09a750540","shape":"602b2f565e799f72"},
+   "public-data/theme-stage-history.json": {"blob":"59770f73f97a98f6d8ceb8c0864692cc5748c4c2","shape":"d822405d699f4c9e"},
+   "public-data/today-verdict.json": {"blob":"f16cd2b3b13babe36c54839935197c46aad750d7","shape":"5479f6511f92b00d"},
+   "public-data/treasury-auctions.json": {"blob":"ddfe3f768405df53e462afe74b2033eea94c11ae","shape":"6863800aa51403de"},
+@@ -595,6 +595,7 @@
+   "0f3a51e4cb9aa772": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":"e"}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":"s","grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":"s","operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":"e","text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":"e"}],"conditions":["a","s"],"reaction":"s","src":["a","s"]},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "106c57d91071885a": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"basis":"s","freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","periodEnd":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":"e"}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "107216faa4ce9e03": {"allowedUse":"s","entries":["a",{"activeFactors":["a","s"],"bottom":"s","date":"s","identity":"s","outcome":{"bottomPct":"s","costs":"s","forwardDate":"s","fwdSessions":"s","listed":"…","measured":"…","rankIc":"…","spreadPct":"s","topPct":"s","topVsUniversePct":"s","universePct":"s"},"quintile":"s","ranked":"s","recordedAt":"s","sessionDates":{"KR":"s","US":"s"},"shadow":{"bottom":"s","identity":"s","model":"s","outcome":"…","quintile":"s","ranked":"s","top":"s","universe":"s"},"top":"s","universe":"s"}],"generatedAt":"s","policy":"s","repeatedKoreanSessions":["a","s"],"schemaVersion":"s","startedAt":"s","summary":{"firstDate":"s","identity":"s","independent":{"dates":"e","decision":"s","icKR":"…","icUS":"…","min":"s","n":"s","topVsUniverse":"…"},"latestDate":"s","meanSpreadPct":"s","meanTopVsUniversePct":"s","measured":"s","recorded":"s","sameModelRecorded":"s","shadow":{"identity":"s","meanSpreadPct":"s","meanTopVsUniversePct":"s","measured":"s","model":"s","recorded":"s","topBeatUniverse":"s"},"topBeatUniverse":"s"}},
++  "11bbdf103f37998e": {"allowedUse":"s","generatedAt":"s","markets":{"kosdaq":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"kospi":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"nasdaq":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"nikkei":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"spx":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"}},"retained":"e","returnBasis":"s","rules":{"clusterGapSessions":"s","coldAtOrBelow":"s","extremeMinComponents":"s","historySessions":"s","horizons":["a","s"],"hotAtOrAbove":"s","minRankSample":"s","rankWindow":"s"},"schemaVersion":"s","source":"s","sourceKind":"s","sourceLabel":"s","status":"s"},
+   "1437431fa1c89e53": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":"s","grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":"s","operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":"e","text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "16e8d9ba50efab57": {"artifactRole":"s","fiscalHistory":{"format":"s","path":"s","records":"s"},"generatedAt":"s","logicalArtifact":"s","records":"s","runtimeArtifact":"s","runtimeBytes":"s","runtimeSha256":"s","schemaVersion":"s","sourceBytes":"s","sourceSha256":"s"},
+   "18c7804aa94f592d": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":"s","grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+@@ -635,6 +636,7 @@
+   "44c283a6f17bacfc": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":"e","src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "47a32b94cc95c95a": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":"e","src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "48b190a297732091": {"aiReason":"s","allowedUse":"s","basis":"s","briefs":["a",{"ai":["a",{"at":"s","estimatedUsd":"s","inputTokens":"s","outputTokens":"s","purpose":"s","searchCalls":"s"}],"basis":"s","callPoints":{"attempts":"s","basis":"s","done":"s","dropped":["a","…"],"points":["a","…"],"preliminary":"s","searchedAt":"s","speaker":"s","title":"s","transcriptAttempts":"s","transcriptUrl":"s"},"consensusSkipped":"s","detailTitle":"s","details":["a",{"label":"s","quote":"s","text":"s","value":"s"}],"dissents":["a",{"label":"s","quote":"s","text":"s","value":"s"}],"dropped":["a",{"numbers":["a","s"],"reason":"s","text":"s"}],"eventDate":"s","figures":["a",{"derived":"s","estimate":"…","label":"s","metric":"s","quote":"s","text":"s","value":"s"}],"firstSeenAt":"s","guidance":["a",{"label":"s","quote":"s","text":"s","value":"s"}],"headline":"s","id":"s","kind":"s","layer":"s","nameKo":"s","period":"s","previousSource":{"date":"s","url":"s"},"publishedAt":"s","publishedDateOnly":"s","reaction":{"baseClose":"s","baseDate":"s","basis":"s","checkedAt":"s","extendedAt":"s","extendedPct":"s","firstDate":"s","firstPct":"s","firstVolumeRatio":"s","latestDate":"s","latestPct":"s","sessions":"s","settled":"s"},"reasons":{"attempts":"s","basis":"s","direction":"s","done":"s","dropped":["a","…"],"points":["a","…"],"redone":"s","searchedAt":"s"},"reportingCurrency":"s","scope":"s","source":{"accession":"s","fetchedAt":"s","kind":"s","rcpNo":"s","sha256":"s","title":"s","url":"s"},"status":"s","symbol":"s","tier":"s","watch":["a","s"]}],"cadence":"s","costLedger":{"estimatedUsd":"s","month":"s","perBriefEstimateUsd":{"withOneSearch":"s","withoutSearch":"s"},"rateCard":{"inputUsdPerToken":"s","outputUsdPerToken":"s","searchUsdPerCall":"s"},"requests":"s"},"errors":"e","generatedAt":"s","producer":"s","provisionalWaitMs":"s","reportWatch":{"*":"s"},"schemaVersion":"s","skippedFilings":["a","s"],"sourceKind":"s","status":{"ai":"s","dart":"s","fomc":"s","prices":"s","sec":"s"}},
++  "4b26840c4ce9be55": {"basis":{"macroAsOf":"s","outcomesAt":"s","themeAsOf":"s","themeAsOfByMarket":{"KR":"s","US":"s"}},"crossroads":{"altId":"s","asOf":"s","headline":"s","items":["a",{"conditions":["a",["a","s"]],"favored":["a","s"],"fit":"s","id":"s","known":"s","met":"s","pastN":"s","pastSource":"s","pricingTone":"s","title":"s","total":"s"}],"leadId":"s","nextEvent":{"atMs":"s","date":"s","id":"s","name":"s","when":"s"},"pathsDown":["a",{"id":"s","label":"s","ok":"s"}],"tension":"s","tiedIds":["a","s"]},"eventOutcomes":["a",{"actual":{"coreMoM":"s","headMoM":"s","missing":"e","mom":"s","payroll":"s","period":"s","prevMom":"s","unempDelta":"s","upperDelta":"s","wageMoM":"s"},"actualText":"s","at":"s","id":"s","matched":["a",{"branchId":"s","rule":"s","title":"s"}],"name":"s","period":"s"}],"generatedAt":"s","guide":{"asOf":"s","headline":"s","leadId":"s","lessonIds":["a","s"],"reasons":{"cheap-after-fall":"s","conditions-not-forecasts":"s","earnings-revisions":"s","one-day-move":"s","size-by-loss":"s","staged-entry":"s","survive-first":"s"},"robust":"s","situation":["a",{"id":"s","label":"s","text":"s"}],"split":"s","stance":{"avoid":["a","s"],"costAvoid":"s","pursue":["a","s"]},"tally":["a",{"costlyIn":["a","s"],"favoredIn":["a","s"],"key":"s"}],"tiedIds":["a","s"]},"highlights":{"headwindLeaders":"e","structuralPullbacks":"e","tailwindLaggards":"e"},"lastScored":{"us-cpi":"s","us-fed-rate":"s","us-nfp":"s","us-pce":"s","us-retail":"s"},"playbookVersion":"s","rotation":{"tags":["a",{"label":"s","n":"s","recent":"…","ret1m":"s","ret5d":"s","tag":"s"}],"text":"s","top":{"scope":"s","strong":"s","weak":"s"}},"schemaVersion":"s","sourceLabel":"s","status":"s","themeHistory":["a",{"date":"s","recomputed":"s","themes":{"*":["a","s"]}}],"themes":["a",{"above50":"s","basis":"s","benchmark":"s","favored":["a","s"],"fit":"s","id":"s","label":"s","market":"s","ret1m":"s","ret3m":"s","ret5d":"s","ret6m":"s","state":"s","stateLabel":"s","windAlt":"s","windLead":"s"}],"transitions":["a",{"at":"s","kind":"s","text":"s"}]},
+   "4d44188df3f8947e": {"boundary":"s","counts":{"atlas-foundation":"s","atlas-node":"s","column":"s","frame":"s","manager":"s","principles-lesson":"s","principles-node":"s"},"entries":["a",{"group":"s","id":"s","keys":["a","s"],"route":{"page":"s","params":"…"},"surface":"s","surfaceLabel":"s","text":"s","title":"s"}],"generatedFrom":["a","s"],"schemaVersion":"s"},
+   "4f52308a940fc473": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":"s","grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":"s","operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":"e"}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "5073019ef151771a": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":"e","text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+@@ -715,7 +717,6 @@
+   "c26c2eae87f19dde": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"basis":"s","freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","periodEnd":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "c29a436b2e03fd10": {"coverage":{"blocked":"s","discovered":"s","filerProfiles":"s","holdingsRowsCurrent":"s","holdingsRowsPending":"s","notices":"s","ownershipBlocked":"s","ownershipEvents":"s","ownershipManagers":"s","staleLastKnownGoodRows":"s"},"generatedAt":"s","latestAvailablePeriod":"s","managers":["a",{"checkedAt":"s","cik":"s","freshnessStatus":"s","holdingsLag":"s","latestHoldings":{"accession":"s","baseForm":"s","filedAt":"s","form":"s","periodOfReport":"s"},"latestSubmission":{"accession":"s","baseForm":"s","filedAt":"s","form":"s","periodOfReport":"s"},"managerId":"s","noticeStatus":"s","ownershipCheckedAt":"s","ownershipEvents":["a",{"acceptedAt":"s","accession":"s","baseForm":"s","filedAt":"s","form":"s","indexUrl":"s","isAmendment":"s","percentOfClass":"s","periodOfReport":"s","primaryDocDescription":"s","primaryDocument":"s","primaryDocumentUrl":"s","primaryDocumentXml":"s","subjectCik":"s","subjectCompany":"s"}],"ownershipStatus":"s","sourceKind":"s","sourceUrl":"s","status":"s"}],"ownershipCheckedAt":"s","reviewedAt":"s","schema":"s","sourceKind":"s","status":"s"},
+   "c59846efada18cf5": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":"s","grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":"s","operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":"e","src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+-  "c803de760bc0105d": {"basis":{"macroAsOf":"s","outcomesAt":"s","themeAsOf":"s","themeAsOfByMarket":{"KR":"s","US":"s"}},"crossroads":{"altId":"s","asOf":"s","headline":"s","items":["a",{"conditions":["a",["a","s"]],"favored":["a","s"],"fit":"s","id":"s","known":"s","met":"s","pastN":"s","pastSource":"s","pricingTone":"s","title":"s","total":"s"}],"leadId":"s","nextEvent":{"atMs":"s","date":"s","id":"s","name":"s","when":"s"},"pathsDown":["a",{"id":"s","label":"s","ok":"s"}],"tension":"s","tiedIds":["a","s"]},"eventOutcomes":["a",{"actual":{"coreMoM":"s","headMoM":"s","mom":"s","payroll":"s","period":"s","prevMom":"s","unempDelta":"s","upperDelta":"s","wageMoM":"s"},"actualText":"s","at":"s","id":"s","matched":["a",{"branchId":"s","rule":"s","title":"s"}],"name":"s","period":"s"}],"generatedAt":"s","guide":{"asOf":"s","headline":"s","leadId":"s","lessonIds":["a","s"],"reasons":{"cheap-after-fall":"s","conditions-not-forecasts":"s","earnings-revisions":"s","one-day-move":"s","size-by-loss":"s","staged-entry":"s","survive-first":"s"},"robust":"s","situation":["a",{"id":"s","label":"s","text":"s"}],"split":"s","stance":{"avoid":["a","s"],"costAvoid":"s","pursue":["a","s"]},"tally":["a",{"costlyIn":["a","s"],"favoredIn":["a","s"],"key":"s"}],"tiedIds":["a","s"]},"highlights":{"headwindLeaders":"e","structuralPullbacks":"e","tailwindLaggards":"e"},"lastScored":{"us-cpi":"s","us-fed-rate":"s","us-nfp":"s","us-pce":"s","us-retail":"s"},"playbookVersion":"s","rotation":{"tags":["a",{"label":"s","n":"s","recent":"…","ret1m":"s","ret5d":"s","tag":"s"}],"text":"s","top":{"scope":"s","strong":"s","weak":"s"}},"schemaVersion":"s","sourceLabel":"s","status":"s","themeHistory":["a",{"date":"s","recomputed":"s","themes":{"*":["a","s"]}}],"themes":["a",{"above50":"s","basis":"s","benchmark":"s","favored":["a","s"],"fit":"s","id":"s","label":"s","market":"s","ret1m":"s","ret3m":"s","ret5d":"s","ret6m":"s","state":"s","stateLabel":"s","windAlt":"s","windLead":"s"}],"transitions":["a",{"at":"s","kind":"s","text":"s"}]},
+   "c88c10f625788374": {"boundary":"s","compositionPolicy":"s","connectedManagers":"s","historicalRowsArtifact":"s","historyDepthTarget":"s","managerShards":{"appaloosa-management":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"},"baupost-group":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"},"berkshire-hathaway":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"},"duquesne-family-office":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"},"fisher-asset-management":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"},"pershing-square":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"},"scion-asset-management":{"aggregatePreviewRecords":"s","aggregateRecords":"s","historyRows":"s","reviewQueue":"s","url":"s"}},"managers":["a",{"cik":"s","historyDepthTarget":"s","latestConnectedPeriod":"s","managerId":"s","periods":["a",{"accession":"s","amendmentChain":["a","…"],"composition":"…","compositionSource":"s","compositionStatus":"s","countReconciled":"s","coverEntryTotal":"s","coverValueTotal":"s","filedAt":"s","form":"s","indexUrl":"s","informationTableHtml":"s","informationTableXml":"s","periodOfReport":"s","primaryDocumentXml":"s","reportedSharesTotal":"s","reportedValueTotal":"s","rowCount":"s","rowImportStatus":"s","shareHistoryStatus":"s","sourceKind":"s","submissionCount":"s","submissions":["a","…"]}],"periodsAvailable":"s"}],"pendingRowImportPeriods":"s","publication":"s","reviewRequiredPeriods":"s","reviewedAt":"s","revision":"s","rowImportedPeriods":"s","runtimeShardSchema":"s","schemaVersion":"s","status":"s","totalPeriods":"s"},
+   "cdd4dacf33cc5f9b": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"basis":"s","freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","periodEnd":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "d0418fe41165a8a1": {"claims":["a",{"asOf":"s","claimId":"s","claimType":"s","directness":"s","entityId":"s","invalidation":"s","publication":"s","reviewedAt":"s","sourceIds":["a","s"],"statement":"s","status":"s","surface":"s"}],"counts":{"claims":"s","unresolvedSourceReferences":"s"},"directnessPolicy":"s","generatedAt":"s","schemaVersion":"s","status":"s"},
+@@ -731,12 +732,10 @@
+   "d822405d699f4c9e": {"basis":"s","generatedAt":"s","history":["a",{"date":"s","themes":{"*":["a","s"]}}],"rule":"s","schemaVersion":"s","sessions":"s"},
+   "d899de5c1db22e9d": ["a",{"asOf":"s","date":"s","dates":"s","executionLag":{"dates":"s","icComposite":"s","meaning":"s","quantileSpread":"s","sessions":"s"},"executionModel":{"blockedReasons":["a","s"],"costBasis":"s","excludedCosts":["a","s"],"rebalance":"s","status":"s","transactionCostBps":"s","validationStatus":"s"},"hitRate":"s","ic":{"composite":"s","kalman":"s","lowvol":"s","momentum":"s","trend":"s"},"icBasis":"s","icByMarket":{"KR":{"dates":"s","ic":"…"},"US":{"dates":"s","ic":"…"}},"liquidity":{"allowedUse":"s","blockedReasons":["a","s"],"coveragePct":"s","eligibleRows":"s","executionFilterApplied":"s","minimumObservations":"s","observedRows":"s","selectedCoveragePct":"s","unitPolicy":"s","validationStatus":"s","windowDays":"s"},"modelFingerprint":"s","n":"s","netHitRate":"s","quantileSpread":"s","quantileSpreadNet":"s","transactionCostPct":"s","turnover":{"average":"s","maximum":"s","rebalanceCount":"s","unit":"s"},"universePolicy":{"allowedUse":"s","blockedReasons":["a","s"],"currentness":"s","generatedFrom":"s","lookaheadBias":"s","membership":"s","pointInTimeStatus":"s","selectionAsOf":"s","staleAfterDays":"s","survivorshipBias":"s","validationStatus":"s"},"weightRegime":"s"}],
+   "d91a40cfff3454fa": {"asOf":"s","coreMembership":{"*":["a","s"]},"coverage":{"floorPct":"s","fundamentalCount":"s","fundamentalCoveragePct":"s","pricePct":"s"},"data":{"*":{"*":["a","s"],"adrPct":"s","avgVolume30d":"s","baseCount":"s","baseCountLowerBound":"s","baseDepthPct":"s","baseForming":"s","climaxSigns":"s","dollarVolume":"s","dollarVolume30d":"s","downDayCount":"s","downDayExcessPp":"s","downDayHoldPct":"s","ema21":"s","ema60":"s","ema8":"s","heavyDownDays25":"s","kalmanInnovZ":"s","kalmanPt":"s","kalmanVel":"s","kalmanVelConf":"s","lastVolume":"s","pctFrom52wHigh":"s","pctFrom52wLow":"s","pctFromCloseHigh52w":"s","pctSma10":"s","pctSma20":"s","pctSma200":"s","pctSma5":"s","pctSma50":"s","ret10d":"s","ret12m":"s","ret1d":"s","ret1m":"s","ret3m":"s","ret5d":"s","ret6m":"s","rsi":"s","rvol20":"s","tradedValue30d":"s","vol":"s"}},"factorBarStartByMarket":{"US":"s"},"factorComputedAt":"s","factorObservedAt":"s","factorSessionDateByMarket":{"US":"s"},"factorTimeBasis":"s","fmpHasKey":"s","fundamentalCount":"s","fundamentalCoverageDenominator":"s","fundamentalCoveragePct":"s","fundamentalCoverageScope":"s","fundamentalModels":["a","s"],"identity":["a",{"exchange":"s","index":"s","membership":["a","s"],"name":"s","nasdaqFinancialStatus":"s","sector":"s","sic":"s","sym":"s"}],"membership":{"artifact":"s","asOf":{"nasdaq":"s","r2000":"s"},"counts":{"extended":"s","inCore":"s","nasdaqCommon":"s","r2000":"s","union":"s"},"generatedAt":"s","status":{"nasdaq":"s","r2000":"s"}},"ok":"s","rankingContract":{"allowedUse":"s","contract":"s","coreOnly":["a","s"],"label":"s","liveModelParity":"s","percentilePolicy":"s","population":"s","predictiveValidation":"s","reason":"s","tradingSignal":"s","validationReadiness":{"blockers":["a","s"],"status":"s"},"weightPolicy":"s"},"rowDefaults":{"adjustedCloseStatus":"s","allowedUse":"s","allowedUseCeiling":"s","backtestEligible":"s","baseCountLowerBound":"s","climaxSigns":"e","currency":"s","dollarVolumeCurrency":"s","downDayCount":"s","emaBasis":"s","factorAllowedUse":"s","factorBarCompleteness":"s","factorBarStart":"s","factorComputedAt":"s","factorObservedAt":"s","factorQuality":{"ageMs":"s","allowedUse":"s","basis":"s","decisionUse":"s","stale":"s","status":"s"},"factorSessionDate":"s","factorSessionTimezone":"s","factorSourceKind":"s","factorTimeBasis":"s","followThroughModel":"s","kalmanScale":"s","listingMarket":"s","newsStatus":"s","observedAt":"s","pocketPivotAgo":"s","pocketPivots10":"s","priceBasis":"s","rightsId":"s","source":"s","sourceKind":"s","tradedValueBasis":"s","tradedValueCurrency":"s"},"rowDefaultsWhen":["a",{"defaults":{"baseForming":"s","breakoutAgo":"s","fundamentalAllowedUse":"s","fundamentalModel":"s","fundamentalPeriod":"s","fundamentalPeriodEnd":"s","fundamentalQuality":"…","fundamentalRightsId":"s","fundamentalSourceKind":"s","valuationPriceBasis":"s","valuationSharesBasis":"s","valuationSharesCheck":"s","vcpContractions":"s","vcpPivot":"s","vcpShrinking":"s","vcpStage":"s"},"when":"s"}],"rowEncoding":"s","schemaVersion":"s","secFundamentalsCount":"s","secFundamentalsEligible":"s","secFundamentalsGeneratedAt":"s","secFundamentalsModel":"s","secFundamentalsOk":"s","secFundamentalsStored":"s","sicDescriptions":{"*":"s"},"source":"s","unfetchedSymbols":["a","s"],"universe":"s","universeLineage":{"allowedUse":"s","generatedFrom":"s","lookaheadBias":"s","membershipPolicy":"s","survivorshipBias":"s"}},
+-  "d950a45614bffdf8": {"allowedUse":"s","generatedAt":"s","markets":{"kosdaq":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"kospi":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"nasdaq":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"nikkei":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"},"spx":{"asOf":"s","change1d":"s","close":"s","cold":"s","coldPaths":"s","components":["a","…"],"from":"s","gaps":"e","history":["a",["a","s"]],"hot":"s","hotPaths":"s","label":"s","month":"…","outcomes":"…","region":"s","state":"s","streak":"s","symbol":"s","week":"…"}},"retained":["a","s"],"returnBasis":"s","rules":{"clusterGapSessions":"s","coldAtOrBelow":"s","extremeMinComponents":"s","historySessions":"s","horizons":["a","s"],"hotAtOrAbove":"s","minRankSample":"s","rankWindow":"s"},"schemaVersion":"s","source":"s","sourceKind":"s","sourceLabel":"s","status":"s"},
+   "dce0f98cfe66b4fe": {"articles":{"atlasFoundations":"s","principles":"s","total":"s"},"boundary":"s","coverage":{"coreLessons":"s","foundationLessons":"s","taxonomyNodes":"s","units":"s"},"domains":{"deepBranches":"s","taxonomyNodes":"s","total":"s"},"generatedAt":"s","humanReviewComplete":"s","publicationReady":"s","research":{"inProgress":"s","required":"s","researched":"s","total":"s"},"schemaVersion":"s","status":"s"},
+   "df7d51c2efb7009d": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "df943418cf6c0284": {"boundary":"s","criticalityScale":["a",{"id":"s","label":"s","meaning":"s"}],"guides":["a",{"asOf":"s","edges":["a",{"criticality":"s","from":"s","label":"s","to":"s","type":"s"}],"eyebrow":"s","groups":["a",{"id":"s","label":"s"}],"id":"s","nodes":["a",{"definition":"s","group":"s","id":"s","importance":"s","invalidation":"s","kind":"s","label":"s","mechanism":"s","metrics":["a","s"],"routeIds":["a","s"]}],"sourceIds":["a","s"],"summary":"s","ticker":"s","title":"s"}],"publication":"s","revision":"s","schemaVersion":"s","sourceMethod":"s","status":"s"},
+   "e54327fb6f25be52": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":"e","src":["a","s"],"text":"s"},"estimates":{"src":"e","text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+-  "e63a1bed722412b2": {"afterHours":{"allowedUse":"s","basis":"s","fetchedAt":"s","provisional":"s","rows":["a",{"changePct":"s","epsActual":"s","epsEstimate":"s","indexWeight":"s","last":"s","observedAt":"s","regularClose":"s","revenueActual":"s","revenueEstimate":"s","symbol":"s"}],"schemaVersion":"s","sessionDate":"s","source":"s","sourceKind":"s"},"fearGreed":{"_source":"s","asOf":"s","attemptedAt":"s","fetchedAt":"s","history":["a",{"observedAt":"s","rating":"s","score":"s"}],"previousScore":"s","previousWeek":"s","rating":"s","score":"s","sourceUrl":"s","status":"s"},"macro":{"*":["a","s"]},"marketAnalysis":{"causalEvidenceCount":"s","claims":["a",{"claimType":"s","evidenceIds":["a","s"],"id":"s","status":"s","text":"s"}],"disclosure":"s","drivers":["a",{"evidenceIds":["a","s"],"label":"s"}],"evidenceIds":["a","s"],"full":"s","generatedAt":"s","headlineContext":["a",{"allowedUse":"s","contentDepth":"s","evidenceBasis":"s","evidenceId":"s","link":"s","observedAt":"s","source":"s","status":"s","title":"s"}],"metricEvidence":["a",{"allowedUse":"s","asOf":"s","basis":"s","canonicalMetricId":"s","collectedAt":"s","evidenceId":"s","freshness":"s","label":"s","metricId":"s","observedAt":"s","session":"s","source":"s","sourceKind":"s","sourceTier":"s","status":"s","unit":"s","value":"s"}],"model":"s","narrativeSignature":"s","narrativeThemes":["a",{"id":"s","label":"s","recentCount":"s","telegramCount":"s","tickerCount":"s"}],"newsContentPolicy":{"causalNarrative":"s","excerptRetention":"s","rationale":"s","retainedDepth":"s","schemaVersion":"s"},"newsEvidence":"e","oneLine":"s","reason":"s","regime":{"evidenceIds":["a","s"],"label":"s","status":"s"},"risks":["a",{"evidenceIds":["a","s"],"label":"s"}],"salvaged":{"issues":["a","s"],"removed":"s"},"schemaVersion":"s","semanticIssues":"e","semanticStatus":"s","semanticWarnings":"e","sentence":{"day":"s","generatedAt":"s","replaced":"s","source":"s","text":"s"},"sentences":["a",{"evidenceIds":["a","s"],"text":"s"}],"status":"s","summary":"s","validatorVersion":"s","watch":["a",{"evidenceIds":["a","s"],"label":"s"}]},"marketSurveys":{"aaii":{"access":"s","allowedUse":"s","attemptedAt":"s","bearish":"s","bullish":"s","cacheHit":"s","decisionUse":"s","fetchedAt":"s","neutral":"s","note":"s","observedAt":"s","period":"s","relayUrl":"s","source":"s","sourceKind":"s","sourceUrl":"s","spread":"s","status":"s"},"automatedCheckedAt":"s","checkedAt":"s","investorsIntelligence":{"allowedUse":"s","note":"s","source":"s","sourceKind":"s","sourceUrl":"s","status":"s"},"policy":"s","schemaVersion":"s","webResearchCheckedAt":"s"},"marketTimeline":{"current":{"end":"s","endLabel":"s","headlines":["a","…"],"label":"s","marks":"…","start":"s","updatedAt":"s"},"macroBasis":"s","policy":"s","retainSlots":"s","schemaVersion":"s","slotHoursKst":["a","s"],"slots":["a",{"end":"s","endLabel":"s","headlineCount":"s","headlines":["a","…"],"id":"s","kstDate":"s","label":"s","late":"s","marks":"…","moves":["a","…"],"newsStatus":"s","observationPolicy":"s","sealedAt":"s","start":"s","summary":"…","thin":"s"}],"updatedAt":"s"},"meta":{"*":["a",{"countedSince":"s","dropped":"…","error":"s","firstSeenAt":"s","inWindow":"s","kept":"s","keptTotal":"s","lastHealthyAt":"s","lowQualitySources":"…","missStreak":"s","parsed":"s","runs":"s","selected":"s","selectedTotal":"s","source":"s","status":"s"}]},"news":["a",{"contentDepth":"s","country":"s","eventTime":"s","eventTimeKind":"s","feedSource":"s","fetchedAt":"s","guid":"s","independenceKey":"s","link":"s","newsCycleEnd":"s","newsCycleLabel":"s","newsCyclePolicy":"s","newsCycleStart":"s","pubDate":"s","score":"s","selectionReason":"s","source":"s","sourceArticleId":"s","sourceTierLabel":"s","tier":"s","title":"s","titleKo":"s","topic":"s"}],"newsIntraday":["a",{"contentDepth":"s","link":"s","market":"s","provisional":"s","publishedAt":"s","score":"s","selectionReason":"s","source":"s","sourceTierLabel":"s","tier":"s","title":"s","titleKo":"s","topic":"s"}],"officialWebReferences":"s","policyRates":{"fed":{"asOf":"s","changePp":"s","decision":"s","decisionDate":"s","lower":"s","previousUpper":"s","reason":"s","source":"s","status":"s","upper":"s"}},"providerCrossChecks":{"crypto":{"attemptedAt":"s","fetchedAt":"s","quotes":["a","…"],"source":"s","sourceKind":"s","sourceUrl":"s","status":"s"},"fx":{"allowedUse":"s","attemptedAt":"s","comparable":"s","dayGap":"s","decisionUse":"s","divergencePct":"s","fetchedAt":"s","latestProviderDate":"s","latestProviderValue":"s","official":"…","officialDate":"s","officialSource":"s","officialSourceUrl":"s","officialValue":"s","provider":"s","providerDate":"s","providerValue":"s","reason":"s","schemaVersion":"s","status":"s","tolerancePct":"s"}},"quotes":"e","rotationHistory":{"allowedUse":"s","allowedUseCeiling":"s","attemptedAt":"s","benchmark":"s","collectionStatus":"s","completionGraceMinutes":"s","counts":{"required":"s","retained":"s","updated":"s"},"decisionUse":"s","detailFile":"s","generatedAt":"s","items":{"*":"…"},"latestCompletedSession":"s","modelVersion":"s","priceBasis":"s","rightsStatus":"s","schemaVersion":"s","source":"s","sourceKind":"s","status":"s","timeframe":"s"}},
+   "e6c19a530879f51a": {"article":{"claimIds":["a","s"],"companyChannel":"s","financialStatementChannel":"s","formalModelOrRationale":{"kind":"s","text":"s"},"glossary":"e","intuition":"s","invalidation":"s","marketChannel":"s","realEconomyChannel":"s","researchCoverage":"s","researchEvidence":["a",{"asOf":"s","factId":"s","invalidation":"s","scope":"s","sourceId":"s","statement":"s"}],"sourceIds":["a","s"],"tradingApplication":"s","valuationChannel":"s","workedExampleOrRationale":{"assumptions":"e","failureBoundary":"s","inputs":["a","s"],"interpretation":"s","kind":"s","result":"s","steps":"e"}},"articleId":"s","authoringNote":"s","authoringStatus":"s","deepArticle":{"dossierId":"s","progressiveDisclosure":["a","s"],"requiredBeforePromotion":["a","s"],"status":"s","uniqueDraftSeed":{"counterScenario":"s","definition":"s","example":"s","mechanism":"s","verificationQuestion":"s","visualization":"s"}},"lessonId":"s","publication":"s","quality":{"contentForm":"s","coreTextCharacters":"s","semanticReview":"s","sourceDirectnessReview":"s","userValidation":"s"},"reviewedAt":"s","schemaVersion":"s","summary":{"counterScenario":"s","definition":"s","example":"s","mechanism":"s","visualization":"s"},"surface":"s","title":"s"},
+   "e82583e0176f80ac": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":"e","src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"basis":"s","freeCashFlow":"s","grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":"s","operatingMargin":"s","period":"s","periodEnd":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":["a","s"],"text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":["a","s"]}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "eafefc450b01d57a": {"caveats":["a","s"],"generatedAt":"s","methodology":{"excludedFactors":["a","s"],"excludedFactorsReason":"s","icIRNote":"s","liveModelParity":"s","scope":"s","subsetNotFullUniverse":"s","survivorshipBiasCaveat":"s"},"overallByHorizon":{"fwd1d":{"dates":"s","hitRate":"s","ic":"…","icIR":"…","n":"s","quantileSpread":"s"},"fwd21d":{"dates":"s","hitRate":"s","ic":"…","icIR":"…","n":"s","quantileSpread":"s"},"fwd5d":{"dates":"s","hitRate":"s","ic":"…","icIR":"…","n":"s","quantileSpread":"s"},"fwd63d":{"dates":"s","hitRate":"s","ic":"…","icIR":"…","n":"s","quantileSpread":"s"}},"rebalanceDates":{"comparedToProductionBacktest":"s","count":"s"},"regimes":["a",{"ic":{"composite":"s","kalman":"s","lowvol":"s","momentum":"s","trend":"s"},"icIR":{"composite":"…","kalman":"…","lowvol":"…","momentum":"…","trend":"…"},"label":"s","n":"s"}],"universe":{"dataRange":"s","fetchedTickers":"s","fullUniverseSize":"s","requestedTop":"s"},"walkForward":{"holdoutPeriod":{"ic":"…","icIR":"…","n":"s"},"referencePeriod":{"ic":"…","icIR":"…","n":"s"}}},
+@@ -758,6 +757,7 @@
+   "fa823260b2c9bd1b": {"allowedUse":"s","earnings":["a",{"date":"s","epsActual":"s","epsEstimate":"s","estimateFirstSeenAt":"s","estimateLastSeenAt":"s","hour":"s","indexWeight":"s","revenueActual":"s","revenueEstimate":"s","symbol":"s"}],"earningsDayGaps":"e","generatedAt":"s","ipos":["a",{"date":"s","exchange":"s","name":"s","symbol":"s"}],"iposAvailable":"s","largeCapCoverage":{"basis":"s","listedCount":"s","recentlyReported":["a",{"accession":"s","date":"s","source":"s","symbol":"s"}],"secCheck":{"lookbackDays":"s","source":"s"},"semantics":"s","unconfirmed":["a","s"],"unconfirmedReasons":{"*":"s"},"watchCount":"s"},"schemaVersion":"s","source":"s","sourceKind":"s","sourceUrl":"s","status":"s","upcoming":{"*":"s"},"upcomingGaps":"e","upcomingWindow":{"format":"s","from":"s","scope":"s","to":"s","weeks":"s"},"weekEnd":"s","weekStart":"s"},
+   "fbdbc6de05a66faa": {"aiChain":{"aiRevenue":"s","dependsOn":["a","s"],"layer":"s","position":"s","risk":"s","sellsTo":["a","s"],"src":["a","s"],"text":"s","upside":"s"},"competition":{"arenas":["a",{"arena":"s","position":"s","rivals":["a","s"],"share":"s","src":["a","s"]}],"edge":"s","src":["a","s"],"text":"s","threats":"s"},"confidence":"s","debate":{"bear":{"src":["a","s"],"text":"s"},"bull":{"src":["a","s"],"text":"s"},"decides":["a",{"src":["a","s"],"what":"s","when":"s"}],"question":"s"},"design":{"src":["a","s"],"text":"s"},"earnings":{"freeCashFlow":{"unit":"s","value":"s"},"grossMargin":"s","industryMetric":["a",{"name":"s","src":["a","s"],"value":"s"}],"netMargin":"s","operatingCashFlow":{"unit":"s","value":"s"},"operatingMargin":"s","period":"s","revenue":{"unit":"s","value":"s","yoy":"s"},"segments":["a",{"name":"s","operatingMargin":"s","revenue":"s","share":"s","src":["a","s"],"unit":"s","yoy":"s"}],"src":["a","s"],"text":"s"},"estimates":{"src":"e","text":"s"},"fiscalYearEnd":"s","governance":{"line":"s","src":["a","s"]},"guidance":{"latest":["a",{"givenOn":"s","metric":"s","period":"s","src":["a","s"],"value":"s"}],"src":["a","s"],"style":"s","track":"s"},"make":{"model":"s","partners":["a","s"],"src":["a","s"],"text":"s"},"moat":{"sources":["a","s"],"src":["a","s"],"text":"s"},"moneyFlow":{"pricing":"s","src":["a","s"],"steps":["a",{"from":"s","to":"s","what":"s"}],"text":"s"},"name":"s","oneLine":"s","researchedAt":"s","sell":{"channel":"s","concentration":"s","customers":["a","s"],"src":["a","s"],"text":"s"},"sources":["a",{"date":"s","id":"s","kind":"s","publisher":"s","title":"s","url":"s"}],"strategy":{"goal":"s","roadmap":["a",{"src":["a","s"],"what":"s","when":"s"}],"src":["a","s"],"text":"s","vision":"s"},"symbol":"s","trading":{"calendar":["a",{"date":"s","event":"s","src":"e"}],"conditions":["a","s"],"reaction":"s"},"underTheHood":["a",{"src":["a","s"],"text":"s","title":"s"}],"unverified":["a","s"],"useOfCash":{"items":["a",{"label":"s","src":["a","s"],"unit":"s","use":"s","value":"s"}],"period":"s","src":["a","s"],"text":"s"},"watch":{"breaks":["a","s"],"confirms":["a","s"],"keyNumbers":["a",{"name":"s","why":"s"}]}},
+   "fd6dea1f22f6ff19": {"allowedUse":"s","basis":"s","coverage":{"covered":"s","failedThisRun":"s","keptThisRun":"s","refreshedThisRun":"s","unavailable":"s","universeUs":"s"},"generatedAt":"s","histFormat":"s","note":"s","rows":{"*":{"asOf":"s","checkedAt":"s","fwd":"…","hist":"s","trailing":"…","unavailable":"s"}},"schemaVersion":"s","source":"s","sourceKind":"s","sourceUrl":"s","status":"s"},
+-  "fdec322398328f8b": {"articles":["a",{"article":{"claimIds":["a","s"],"companyChannel":"s","financialStatementChannel":"s","formalModelOrRationale":"…","glossary":"e","intuition":"s","invalidation":"s","marketChannel":"s","realEconomyChannel":"s","researchCoverage":"s","researchEvidence":["a","…"],"sourceIds":["a","s"],"tradingApplication":"s","valuationChannel":"s","workedExampleOrRationale":"…"},"articleId":"s","authoringNote":"s","authoringStatus":"s","deepArticle":{"dossierId":"s","progressiveDisclosure":["a","s"],"requiredBeforePromotion":["a","s"],"status":"s","uniqueDraftSeed":"…"},"lessonId":"s","publication":"s","quality":{"contentForm":"s","coreTextCharacters":"s","semanticReview":"s","sourceDirectnessReview":"s","userValidation":"s"},"reviewedAt":"s","schemaVersion":"s","summary":{"counterScenario":"s","definition":"s","example":"s","mechanism":"s","visualization":"s"},"surface":"s","title":"s"}],"boundary":"s","counts":{"atlasFoundations":"s","principles":"s","total":"s"},"generatedAt":"s","schemaVersion":"s","status":"s"}
++  "fdec322398328f8b": {"articles":["a",{"article":{"claimIds":["a","s"],"companyChannel":"s","financialStatementChannel":"s","formalModelOrRationale":"…","glossary":"e","intuition":"s","invalidation":"s","marketChannel":"s","realEconomyChannel":"s","researchCoverage":"s","researchEvidence":["a","…"],"sourceIds":["a","s"],"tradingApplication":"s","valuationChannel":"s","workedExampleOrRationale":"…"},"articleId":"s","authoringNote":"s","authoringStatus":"s","deepArticle":{"dossierId":"s","progressiveDisclosure":["a","s"],"requiredBeforePromotion":["a","s"],"status":"s","uniqueDraftSeed":"…"},"lessonId":"s","publication":"s","quality":{"contentForm":"s","coreTextCharacters":"s","semanticReview":"s","sourceDirectnessReview":"s","userValidation":"s"},"reviewedAt":"s","schemaVersion":"s","summary":{"counterScenario":"s","definition":"s","example":"s","mechanism":"s","visualization":"s"},"surface":"s","title":"s"}],"boundary":"s","counts":{"atlasFoundations":"s","principles":"s","total":"s"},"generatedAt":"s","schemaVersion":"s","status":"s"},
++  "fdeebfbfaf94fdcb": {"afterHours":{"allowedUse":"s","basis":"s","fetchedAt":"s","provisional":"s","rows":["a",{"changePct":"s","epsActual":"s","epsEstimate":"s","indexWeight":"s","last":"s","observedAt":"s","regularClose":"s","revenueActual":"s","revenueEstimate":"s","symbol":"s"}],"schemaVersion":"s","sessionDate":"s","source":"s","sourceKind":"s"},"fearGreed":{"_source":"s","asOf":"s","attemptedAt":"s","fetchedAt":"s","history":["a",{"observedAt":"s","rating":"s","score":"s"}],"previousScore":"s","previousWeek":"s","rating":"s","score":"s","sourceUrl":"s","status":"s"},"macro":{"*":["a","s"]},"marketAnalysis":{"causalEvidenceCount":"s","claims":["a",{"claimType":"s","evidenceIds":["a","s"],"id":"s","status":"s","text":"s"}],"disclosure":"s","drivers":["a",{"evidenceIds":["a","s"],"label":"s"}],"evidenceIds":["a","s"],"full":"s","generatedAt":"s","headlineContext":["a",{"allowedUse":"s","contentDepth":"s","evidenceBasis":"s","evidenceId":"s","link":"s","observedAt":"s","source":"s","status":"s","title":"s"}],"metricEvidence":["a",{"allowedUse":"s","asOf":"s","basis":"s","canonicalMetricId":"s","collectedAt":"s","evidenceId":"s","freshness":"s","label":"s","metricId":"s","observedAt":"s","session":"s","source":"s","sourceKind":"s","sourceTier":"s","status":"s","unit":"s","value":"s"}],"model":"s","narrativeSignature":"s","narrativeThemes":["a",{"id":"s","label":"s","recentCount":"s","telegramCount":"s","tickerCount":"s"}],"newsContentPolicy":{"causalNarrative":"s","excerptRetention":"s","rationale":"s","retainedDepth":"s","schemaVersion":"s"},"newsEvidence":"e","oneLine":"s","reason":"s","regime":{"evidenceIds":["a","s"],"label":"s","status":"s"},"risks":["a",{"evidenceIds":["a","s"],"label":"s"}],"schemaVersion":"s","semanticIssues":"e","semanticStatus":"s","semanticWarnings":"e","sentence":{"day":"s","generatedAt":"s","replaced":"s","source":"s","text":"s"},"sentences":["a",{"evidenceIds":["a","s"],"text":"s"}],"status":"s","summary":"s","validatorVersion":"s","watch":["a",{"evidenceIds":["a","s"],"label":"s"}]},"marketSurveys":{"aaii":{"access":"s","allowedUse":"s","attemptedAt":"s","bearish":"s","bullish":"s","cacheHit":"s","decisionUse":"s","fetchedAt":"s","neutral":"s","note":"s","observedAt":"s","period":"s","relayUrl":"s","source":"s","sourceKind":"s","sourceUrl":"s","spread":"s","status":"s"},"automatedCheckedAt":"s","checkedAt":"s","investorsIntelligence":{"allowedUse":"s","note":"s","source":"s","sourceKind":"s","sourceUrl":"s","status":"s"},"policy":"s","schemaVersion":"s","webResearchCheckedAt":"s"},"marketTimeline":{"current":{"end":"s","endLabel":"s","headlines":["a","…"],"label":"s","marks":"…","start":"s","updatedAt":"s"},"macroBasis":"s","policy":"s","retainSlots":"s","schemaVersion":"s","slotHoursKst":["a","s"],"slots":["a",{"end":"s","endLabel":"s","headlineCount":"s","headlines":["a","…"],"id":"s","kstDate":"s","label":"s","late":"s","marks":"…","moves":["a","…"],"newsStatus":"s","observationPolicy":"s","sealedAt":"s","start":"s","summary":"…","thin":"s"}],"updatedAt":"s"},"meta":{"*":["a",{"countedSince":"s","dropped":"…","firstSeenAt":"s","inWindow":"s","kept":"s","keptTotal":"s","lastHealthyAt":"s","lowQualitySources":"…","missStreak":"s","parsed":"s","runs":"s","selected":"s","selectedTotal":"s","source":"s","status":"s"}]},"news":["a",{"contentDepth":"s","country":"s","eventTime":"s","eventTimeKind":"s","feedSource":"s","fetchedAt":"s","guid":"s","independenceKey":"s","link":"s","newsCycleEnd":"s","newsCycleLabel":"s","newsCyclePolicy":"s","newsCycleStart":"s","pubDate":"s","score":"s","selectionReason":"s","source":"s","sourceArticleId":"s","sourceTierLabel":"s","tier":"s","title":"s","titleKo":"s","topic":"s"}],"newsIntraday":["a",{"contentDepth":"s","link":"s","market":"s","provisional":"s","publishedAt":"s","score":"s","selectionReason":"s","source":"s","sourceTierLabel":"s","tier":"s","title":"s","titleKo":"s","topic":"s"}],"officialWebReferences":"s","policyRates":{"fed":{"asOf":"s","changePp":"s","decision":"s","decisionDate":"s","lower":"s","previousUpper":"s","reason":"s","source":"s","status":"s","upper":"s"}},"providerCrossChecks":{"crypto":{"attemptedAt":"s","fetchedAt":"s","quotes":["a","…"],"source":"s","sourceKind":"s","sourceUrl":"s","status":"s"},"fx":{"allowedUse":"s","attemptedAt":"s","comparable":"s","dayGap":"s","decisionUse":"s","divergencePct":"s","fetchedAt":"s","latestProviderDate":"s","latestProviderValue":"s","official":"…","officialDate":"s","officialSource":"s","officialSourceUrl":"s","officialValue":"s","provider":"s","providerDate":"s","providerValue":"s","reason":"s","schemaVersion":"s","status":"s","tolerancePct":"s"}},"quotes":"e","rotationHistory":{"allowedUse":"s","allowedUseCeiling":"s","attemptedAt":"s","benchmark":"s","collectionStatus":"s","completionGraceMinutes":"s","counts":{"required":"s","retained":"s","updated":"s"},"decisionUse":"s","detailFile":"s","generatedAt":"s","items":{"*":"…"},"latestCompletedSession":"s","modelVersion":"s","priceBasis":"s","rightsStatus":"s","schemaVersion":"s","source":"s","sourceKind":"s","status":"s","timeframe":"s"}}
+  }
+ }
+diff --git a/architecture/operations-slo.json b/architecture/operations-slo.json
+index 8abf237bd..3e7526685 100644
+--- a/architecture/operations-slo.json
++++ b/architecture/operations-slo.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": "operations-slo-v1",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "generatedAt": "2026-07-29T20:18:00+09:00",
+   "targets": {
+     "artifactSuccessRate30d": 0.995,
+@@ -72,7 +72,7 @@
+         "report": "_artifacts/route-soak-report.json"
+       },
+       "evidenceStatus": "REMEASURE_REQUIRED",
+-      "reason": "Source revision changed from v60.23 to v60.24; route-soak evidence remains historical until rerun."
++      "reason": "Source revision changed from v60.24 to v60.25; route-soak evidence remains historical until rerun."
+     },
+     "visualStateMatrix": {
+       "status": "contracted",
+diff --git a/architecture/public-readiness.json b/architecture/public-readiness.json
+index 3cfd65813..d70df7cbd 100644
+--- a/architecture/public-readiness.json
++++ b/architecture/public-readiness.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": "public-readiness-v1",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "currentStage": "RESEARCH_BETA_CONDITIONAL",
+   "nextStage": "PUBLIC_BETA",
+   "criteria": [
+@@ -27,7 +27,7 @@
+     {
+       "id": "route-soak",
+       "status": "PENDING_LOCAL_GATE",
+-      "evidence": "Previous route-soak evidence predates v60.24; run ci-route-soak-check.mjs once at the release boundary."
++      "evidence": "Previous route-soak evidence predates v60.25; run ci-route-soak-check.mjs once at the release boundary."
+     },
+     {
+       "id": "boot-performance",
+diff --git a/architecture/release-manifest.json b/architecture/release-manifest.json
+index aeedc5659..58314aed8 100644
+--- a/architecture/release-manifest.json
++++ b/architecture/release-manifest.json
+@@ -1,12 +1,12 @@
+ {
+   "schemaVersion": "release-v1",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "dataRevision": "market-snapshot:2026-11-18T08:21:02.222Z:2b4fe672",
+   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
+   "generatedAt": "2026-11-18T08:21:44.734Z",
+   "publicSource": "public-artifact-manifest.json",
+   "assetManifest": "architecture/asset-manifest.json",
+-  "workerRevision": "sw:v60.24",
++  "workerRevision": "sw:v60.25",
+   "rollback": {
+     "strategy": "revision-pinned",
+     "appDataIndependent": true,
+diff --git a/architecture/visual-state-matrix.json b/architecture/visual-state-matrix.json
+index c0fd9c463..1d62c57c6 100644
+--- a/architecture/visual-state-matrix.json
++++ b/architecture/visual-state-matrix.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": "visual-state-matrix-v1",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "routes": [
+     "home",
+     "signal",
+diff --git a/index.html b/index.html
+index aef7efef6..4dca0cf0b 100644
+--- a/index.html
++++ b/index.html
+@@ -9,7 +9,7 @@
+   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+   <meta http-equiv="Pragma" content="no-cache">
+   <meta http-equiv="Expires" content="0">
+-  <title>AIO Screener v60.24 — 올인원 투자 터미널</title>
++  <title>AIO Screener v60.25 — 올인원 투자 터미널</title>
+   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="theme-color" content="#f4f0e8">
+@@ -5224,12 +5224,12 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
+        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
+        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
+   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
+-  <script src="./js/aio-workspace.js?v=60.24" defer></script>
+-  <script src="./js/aio-kr-data.js?v=60.24" defer></script>
+-  <script src="./js/aio-pages.js?v=60.24" defer></script>
+-  <script src="./js/aio-core.js?v=60.24" defer></script>
+-  <script src="./js/aio-data.js?v=60.24" defer></script>
+-  <script src="./js/aio-ui.js?v=60.24" defer></script>
++  <script src="./js/aio-workspace.js?v=60.25" defer></script>
++  <script src="./js/aio-kr-data.js?v=60.25" defer></script>
++  <script src="./js/aio-pages.js?v=60.25" defer></script>
++  <script src="./js/aio-core.js?v=60.25" defer></script>
++  <script src="./js/aio-data.js?v=60.25" defer></script>
++  <script src="./js/aio-ui.js?v=60.25" defer></script>
+ 
+ 
+   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
+@@ -5287,7 +5287,7 @@ body:not(.aio-dev-mode) .tg-live-feed .tg-card-inner { padding: 8px 10px; }
+ 
+ <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
+      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
+-<p class="sx-page-foot">모든 수치는 참고용이며 투자 권유가 아닙니다, 등락 색은 오르면 <span style="color:var(--color-data-up)">빨강</span>·내리면 <span style="color:var(--color-data-down)">파랑</span>, <button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v60.24</span></p>
++<p class="sx-page-foot">모든 수치는 참고용이며 투자 권유가 아닙니다, 등락 색은 오르면 <span style="color:var(--color-data-up)">빨강</span>·내리면 <span style="color:var(--color-data-down)">파랑</span>, <button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v60.25</span></p>
+ </div><!-- /content -->
+ </div><!-- /main -->
+ </div><!-- /app -->
+diff --git a/js/aio-core.js b/js/aio-core.js
+index c74565821..8adf7c9cf 100644
+--- a/js/aio-core.js
++++ b/js/aio-core.js
+@@ -1,5 +1,5 @@
+ 
+-const APP_VERSION = 'v60.24';
++const APP_VERSION = 'v60.25';
+ 
+ // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
+ // v48.27 (QA-5): unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
+diff --git a/public-config.json b/public-config.json
+index 140a18a1c..771cb6cf3 100644
+--- a/public-config.json
++++ b/public-config.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": "ai-public-config.v1",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "ai": {
+     "chatPolicy": "shared-worker-only",
+     "provider": "openai",
+diff --git a/public-data/operations-status.json b/public-data/operations-status.json
+index ffb4f549f..1f9904d17 100644
+--- a/public-data/operations-status.json
++++ b/public-data/operations-status.json
+@@ -24,7 +24,7 @@
+     "UNKNOWN"
+   ],
+   "generatedAt": "2026-11-18T08:21:34.785Z",
+-  "appRevision": "v60.24",
++  "appRevision": "v60.25",
+   "dataRevision": "market-snapshot:2026-11-18T08:21:02.222Z:2b4fe672",
+   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
+   "overall": "CURRENT",
+@@ -236,7 +236,7 @@
+       "status": "UNKNOWN",
+       "statusCode": "NOT_OBSERVED",
+       "source": "static-pages+service-worker",
+-      "revision": "v60.24",
++      "revision": "v60.25",
+       "configured": true,
+       "observed": "NOT_OBSERVED",
+       "lastAttemptAt": null,
+diff --git a/scripts/agent-hook.mjs b/scripts/agent-hook.mjs
+index 8efae63c0..5cf243e7b 100644
+--- a/scripts/agent-hook.mjs
++++ b/scripts/agent-hook.mjs
+@@ -154,14 +154,18 @@ if (mode === 'session-start') {
+ }
+ 
+ if (mode === 'post-edit') {
+-  const touchesWorkspace = /(AGENTS\.md|CLAUDE\.md|_context|\.claude|\.codex|\.agents|\.github[\\/]workflows|scripts[\\/](?:ci-|generate-workspace|sync-agent|agent-hook))/.test(editText);
+-  const touchesVersion = /(index\.html|version\.json|sw\.js|js[\\/]aio-core\.js|CHANGELOG\.md)/.test(editText);
++  const patchTargets = Array.from(command.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm), (match) => match[1].trim());
++  const targets = [...new Set([...editTargets.split('\n').filter(Boolean), ...patchTargets])];
++  const editCwd = input.cwd || process.cwd();
++  const relativeTargets = targets.map((target) => relative(root, resolve(editCwd, target)).replace(/\\/g, '/'));
++  const touchesWorkspace = relativeTargets.some((file) => /^(?:AGENTS\.md$|CLAUDE\.md$|(?:_context|\.claude|\.codex|\.agents|\.github\/workflows)\/|scripts\/(?:ci-|generate-workspace|sync-agent|agent-hook))/.test(file));
++  const touchesVersion = relativeTargets.some((file) => /^(?:index\.html|version\.json|sw\.js|js\/aio-core\.js|CHANGELOG\.md)$/.test(file));
+   // v59.70 (owner 2026-11-04): advisory only — a control character in the edited file is reported, never blocked. A
+   // heredoc ate `\b` into U+0008 in reaction-read.js (v59.69) and CI preflight held every release until it was found.
+   const controlWarnings = [];
+   const { controlCharSites } = await import('./lib/control-chars.mjs');
+   for (const target of editTargets.split('\n').filter(Boolean)) {
+-    const file = resolve(root, target);
++    const file = resolve(editCwd, target);
+     try {
+       if (!existsSync(file) || statSync(file).size > 8 * 1024 * 1024) continue;
+       const sites = controlCharSites(readFileSync(file, 'utf8'));
+@@ -180,7 +184,7 @@ if (mode === 'post-edit') {
+     const seenFile = join(seenDir, `${String(input.session_id || 'session').replace(/[^\w-]/g, '')}.json`);
+     let seen = [];
+     try { seen = JSON.parse(readFileSync(seenFile, 'utf8')); } catch { seen = []; }
+-    const fresh = editTargets.split('\n').filter(Boolean).map((target) => relative(root, resolve(root, target)).replace(/\\/g, '/'))
++    const fresh = editTargets.split('\n').filter(Boolean).map((target) => relative(root, resolve(editCwd, target)).replace(/\\/g, '/'))
+       .filter((file) => /^(?:src|js|scripts)\/.+\.m?js$/.test(file) && !/^scripts\/ci-/.test(file) && !seen.includes(file));
+     if (fresh.length) {
+       priorNote = priorFixesText(priorFixes(fresh, { root, limit: 5 }));
+diff --git a/scripts/build-operations-status.mjs b/scripts/build-operations-status.mjs
+index a6f516b83..982ece5b7 100644
+--- a/scripts/build-operations-status.mjs
++++ b/scripts/build-operations-status.mjs
+@@ -82,6 +82,16 @@ export function deriveSecCoverage(secFundamentals, fallbackPct = 0) {
+   return { stored: null, eligible: null, coveragePct: Number(fallbackPct) || 0 };
+ }
+ 
++export function deriveFundamentalRankingAvailability(secCoverage, receipt, durableOk) {
++  const covered = secCoverage.coveragePct >= 80;
++  return {
++    availability: covered ? (durableOk ? 'AVAILABLE' : 'DEGRADED') : 'UNAVAILABLE',
++    asOf: receipt?.lastSuccessfulObservation || null,
++    missingReason: covered ? (durableOk ? null : 'durable-market-cycle-unavailable') : `sec-fundamentals-coverage-${secCoverage.coveragePct}pct-below-80`,
++    sources: ['durable']
++  };
++}
++
+ async function fetchHealth(baseUrl, healthPath = '/health', headers = {}) {
+   if (!baseUrl) throw new Error('endpoint-not-configured');
+   const response = await fetch(`${String(baseUrl).replace(/\/$/, '')}${healthPath}`, {
+@@ -546,13 +556,12 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
+     dataRevision: snapshot.revision || `public-data:${data?.meta?.generatedAt || 'unknown'}`,
+     evidenceRevision: 'evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1',
+     overall: deriveOverall({ durableOk, blockers }),
+-    // P1173 (17 작업 단위 5): `overall`은 durable 한 축에서만 파생되므로 browser가 UNKNOWN이어도 바뀌지
+-    // 않는다. 그 사실을 숨기지 않도록 집계의 범위를 명시하고, 기능별로 사용 가능 범위·관측시각·누락
+-    // 이유를 따로 발행한다. 전역 정상 배지 대신 "무엇을 지금 쓸 수 있고 무엇이 왜 비었는지"를 남긴다.
++    // P1173: planes/excludes describe direct plane status inputs. The blockers list is a separate input.
+     overallBasis: {
+       planes: ['durable'],
+       excludes: ['fast', 'browser'],
+-      note: 'overall is derived from the durable data plane only; the fast quote plane and the browser shell plane are published separately and can be UNKNOWN while overall is unchanged'
++      includesBlockers: true,
++      note: 'A blocked durable data plane sets overall to BLOCKED. Otherwise any open blocker sets OPERATOR_REQUIRED, including fast quote and AI blockers. Browser observations are reported separately.'
+     },
+     featureAvailability: {
+       'market-breadth': {
+@@ -561,12 +570,7 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
+         missingReason: durableOk ? null : (!durableFreshness.fresh ? 'durable-market-cycle-stale' : 'durable-tier0-publish-blocked'),
+         sources: ['durable']
+       },
+-      'fundamental-ranking': {
+-        availability: secCoverage.coveragePct >= 80 ? (durableOk ? 'AVAILABLE' : 'DEGRADED') : 'UNAVAILABLE',
+-        asOf: data?.meta?.generatedAt || null,
+-        missingReason: secCoverage.coveragePct >= 80 ? null : `sec-fundamentals-coverage-${secCoverage.coveragePct}pct-below-80`,
+-        sources: ['durable']
+-      },
++      'fundamental-ranking': deriveFundamentalRankingAvailability(secCoverage, sec?.domainReceipt, durableOk),
+       quotes: {
+         availability: quoteAvailability.availability,
+         asOf: fastEvidence.fastHealthObserved || null,
+diff --git a/scripts/ci-browser-data-fixture-check.mjs b/scripts/ci-browser-data-fixture-check.mjs
+index d787ce56c..7da6374fb 100644
+--- a/scripts/ci-browser-data-fixture-check.mjs
++++ b/scripts/ci-browser-data-fixture-check.mjs
+@@ -94,6 +94,13 @@ check('v59.70 a map with other data keys is not drift', drift({ ...pinned, meta:
+ check('v59.70 null against a number is not drift', drift({ ...pinned, rows: [{ sym: 'NVDA', price: null, tags: [] }] }).length === 0);
+ check('v59.70 a scalar replaced by an object is drift', drift({ ...pinned, meta: { ...pinned.meta, asOf: { date: 'x' } } }).includes('meta.asOf'));
+ const scratch = mkdtempSync(join(tmpdir(), 'aio-browser-data-'));
++// P2635: a later row can omit a key that an earlier row supplied as an empty array.
++const optionalRows = [{ missing: [], value: 1 }, { value: 2 }];
++const persistedShape = JSON.parse(JSON.stringify(schemaShape(optionalRows)));
++check('P2635 an optional empty field survives a pin and row reordering',
++  schemaDrift(persistedShape, schemaShape(optionalRows)).length === 0
++  && schemaDrift(persistedShape, schemaShape([...optionalRows].reverse())).length === 0
++  && schemaDrift(persistedShape, schemaShape([{ value: 3 }])).includes('-[].missing'));
+ try {
+   mkdirSync(join(scratch, 'public-data'), { recursive: true });
+   writeFileSync(join(scratch, 'public-data', 'a.json'), JSON.stringify({ ...pinned, added: true }));
+diff --git a/scripts/ci-data-pipeline-contract-check.mjs b/scripts/ci-data-pipeline-contract-check.mjs
+index 92ca35ce6..a69da6f8f 100644
+--- a/scripts/ci-data-pipeline-contract-check.mjs
++++ b/scripts/ci-data-pipeline-contract-check.mjs
+@@ -107,6 +107,13 @@ check('v60.18 a provider refusal of the shared AI account is named as an operato
+   && /aiProviderRefusal\(data\)/.test(readFileSync(join(root, 'scripts/ci-external-pipeline-check.mjs'), 'utf8')));
+ check('P1596 operational summary preserves nonblocking failures', operationalSummary({ status: 'DEGRADED', gateStatus: 'PASS', warnings: ['analysis-unavailable'] }).includes('analysis-unavailable')
+   && /aio-operational-health/.test(read('.github/workflows/data-watchdog.yml')));
++const retainedReading = reason => ({
++  meta: { marketAnalysisOk: true, marketAnalysisRetained: { reason } },
++  marketAnalysis: { status: 'verified', retained: { reason } }
++});
++check('v60.25 preserving the prior reading retains the reason the new AI call failed',
++  aiProviderRefusal(retainedReading('provider-http-429')) === 'provider-http-429'
++  && aiProviderRefusal(retainedReading('metric-value-mismatch:market.vix')) === null);
+ {
+   const now = Date.parse('2026-10-10T12:00:00Z');
+   const run = minutes => ({ head_branch: 'main', event: 'schedule', created_at: new Date(now - minutes * 60000).toISOString() });
+diff --git a/scripts/ci-esm-core-unit-check.mjs b/scripts/ci-esm-core-unit-check.mjs
+index b622fc7d2..b540488b5 100644
+--- a/scripts/ci-esm-core-unit-check.mjs
++++ b/scripts/ci-esm-core-unit-check.mjs
+@@ -4652,6 +4652,25 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
+     declarations: { ...p1258Declarations, exposurePath: 'fixed_target_weight_strategy' },
+     positions: [{ ticker: 'AAA', qty: 10, targetWeight: 60 }, { ticker: 'BBB', qty: 5, targetWeight: 60 }]
+   });
++  const { deriveRiskEstimate } = await load('src/domain/portfolio/risk.js');
++  for (const targetWeight of [null, '', '  ', false, undefined, 0, '0']) {
++    const strategy = assembleRiskEstimateInput({
++      ...p1258Input,
++      declarations: { exposurePath: 'fixed_target_weight_strategy', rebalancePolicy: 'daily', cashReturn: 0 },
++      positions: [{ ticker: 'AAA', qty: 10, targetWeight: 50 }, { ticker: 'BBB', qty: 5, targetWeight }]
++    });
++    const direct = deriveRiskEstimate({
++      snapshot: strategy.snapshot, returnsMap: strategy.returnsMap,
++      exposureHistoryMode: strategy.exposurePath, rebalancePolicy: strategy.rebalancePolicy,
++      targetWeights: { AAA: 0.5, BBB: targetWeight }
++    });
++    const explicitZero = targetWeight === 0 || targetWeight === '0';
++    for (const estimate of [strategy.estimate, direct]) {
++      if (explicitZero ? estimate.status !== 'ready' : estimate.code !== 'strategy-target-weights-invalid') {
++        fail(`v60.25 a missing strategy target holds the risk estimate while declared zero remains valid: ${JSON.stringify(targetWeight)} → ${estimate.status}`);
++      }
++    }
++  }
+   const p1258Ok = p1258Happy.ok === true && p1258Happy.minLen === p1258Days.length - 1
+     && Array.isArray(p1258Happy.returnsMap?.AAA) && p1258Happy.returnsMap.AAA.length === p1258Days.length - 1
+     && p1258Happy.snapshot?.status === 'ready' && p1258Happy.estimate?.status === 'ready'
+diff --git a/scripts/ci-operations-contract-check.mjs b/scripts/ci-operations-contract-check.mjs
+index e2d6bb59b..b3095c2ef 100644
+--- a/scripts/ci-operations-contract-check.mjs
++++ b/scripts/ci-operations-contract-check.mjs
+@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { workflowPublishes } from './lib/data-publish-sets.mjs';
+ import { VERTICAL_SLICE_CONTRACTS } from '../src/app/vertical-slices.js';
+-import { FEATURE_AVAILABILITY, validateOperationsStatus } from '../src/data/contracts/operations.js';
++import { FEATURE_AVAILABILITY, createOperationsStatus, validateOperationsStatus } from '../src/data/contracts/operations.js';
+ 
+ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+ const read = (file) => readFileSync(join(root, file), 'utf8');
+@@ -91,14 +91,17 @@ check('public readiness FRED success branch mirrors durable artifact', readiness
+ check('durable plane exposes freshness evidence', operations.planes?.durable?.freshness && Number(operations.planes.durable.freshness.maxAgeHours) === Number(durableData.meta?.marketCycleFreshnessSlaHours || 12));
+ 
+ // ── P1173 (17 작업 단위 5): 집계의 범위와 기능별 사용 가능 범위 ────────────────────────────────
+-// `overall`은 durable 한 축에서 파생되므로 browser 평면이 UNKNOWN이어도 바뀌지 않는다. 집계가 무엇을
++// `overall`은 durable 평면 상태와 운영 차단 사유를 반영하며 browser 평면이 UNKNOWN이어도 바뀌지 않는다. 집계가 무엇을
+ // 포함/제외하는지와 기능별 상태·관측시각·누락 이유가 함께 발행되지 않으면, 소비자는 "전역 정상"과
+ // "브라우저 셸은 관측된 적 없음"을 구분할 수 없다.
+ const basis = operations.overallBasis || {};
+ const features = operations.featureAvailability || {};
+ check('P1173 overall declares which planes it aggregates', Array.isArray(basis.planes) && basis.planes.length > 0
+   && basis.planes.every((plane) => ['durable', 'fast', 'browser'].includes(plane)), JSON.stringify(basis.planes));
+-check('P1173 overall declares the planes it leaves out', Array.isArray(basis.excludes) && basis.excludes.includes('browser') && basis.excludes.includes('fast'), JSON.stringify(basis.excludes));
++check('P1173 overall declares the plane statuses it does not directly aggregate', Array.isArray(basis.excludes) && basis.excludes.includes('browser') && basis.excludes.includes('fast'), JSON.stringify(basis.excludes));
++check('v60.25 overall preserves its separate blocker input and supports prior artifacts without that declaration',
++  createOperationsStatus({ overallBasis: { includesBlockers: true } }).overallBasis.includesBlockers === true
++  && !Object.hasOwn(createOperationsStatus({ overallBasis: {} }).overallBasis, 'includesBlockers'));
+ check('P1173 a browser plane that was never observed cannot read as available',
+   operations.planes?.browser?.observed !== 'NOT_OBSERVED' || (features['browser-shell']?.availability === 'UNKNOWN'
+     && features['browser-shell']?.missingReason === 'browser-plane-not-observed'),
+diff --git a/scripts/ci-operations-status-check.mjs b/scripts/ci-operations-status-check.mjs
+index 306177672..4b4307ac4 100644
+--- a/scripts/ci-operations-status-check.mjs
++++ b/scripts/ci-operations-status-check.mjs
+@@ -10,7 +10,14 @@ const { default: fs } = await import('node:fs');
+ const { default: path } = await import('node:path');
+ const { fileURLToPath } = await import('node:url');
+ const { OPERATIONS_STATUS, DOMAIN_RECEIPT_PUBLICATION_STATUS, createOperationsStatus, validateOperationsStatus } = await import('../src/data/contracts/operations.js');
+-const { deriveDurableFreshness, deriveDomainStatus, deriveFastQuoteAvailability, deriveFredProviderStatus, derivePublicAiConfig, deriveRouteOwnership, reuseWorkerHealthEvidence, deriveOverall } = await import('./build-operations-status.mjs');
++const { deriveDurableFreshness, deriveDomainStatus, deriveFastQuoteAvailability, deriveFredProviderStatus, deriveFundamentalRankingAvailability, derivePublicAiConfig, deriveRouteOwnership, reuseWorkerHealthEvidence, deriveOverall } = await import('./build-operations-status.mjs');
++// v60.25: a later market refresh cannot renew the independent SEC observation.
++const secObserved = '2026-11-16T22:36:15.988Z';
++const secReceipt = { lastSuccessfulObservation: secObserved };
++const coveredSec = { coveragePct: 80 };
++const ranking = deriveFundamentalRankingAvailability(coveredSec, secReceipt, false);
++if (ranking.asOf !== secObserved || ranking.availability !== 'DEGRADED' || !ranking.missingReason) throw new Error('[operations-status] v60.25 retained SEC observation or degraded reason lost');
++if (deriveFundamentalRankingAvailability(coveredSec, null, true).asOf !== null) throw new Error('[operations-status] v60.25 unobserved SEC ranking was dated');
+ // v60.18: overall follows the blockers (it was OPERATOR_REQUIRED all week with blockers []); every combination of the two inputs.
+ for (const durableOk of [true, false]) for (const blockers of [[], ['ai_proxy_deploy_or_readiness_required']]) {
+   const expected = !durableOk ? 'BLOCKED' : blockers.length ? 'OPERATOR_REQUIRED' : 'CURRENT';
+diff --git a/scripts/ci-publish-data-commit-check.mjs b/scripts/ci-publish-data-commit-check.mjs
+index caf0c9328..2ea1c9b3b 100644
+--- a/scripts/ci-publish-data-commit-check.mjs
++++ b/scripts/ci-publish-data-commit-check.mjs
+@@ -6,7 +6,7 @@
+ import { spawnSync } from 'node:child_process';
+ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+-import { dirname, join } from 'node:path';
++import { delimiter, dirname, join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { publish } from './publish-data-commit.mjs';
+ import { DATA_PUBLISH_SETS, publishSetPaths, publishSetsForWorkflow, workflowPublishes } from './lib/data-publish-sets.mjs';
+@@ -31,6 +31,12 @@ writeFileSync(ghBin, `import { appendFileSync } from 'node:fs';\nappendFileSync(
+ const outFile = join(tmp, 'github-output');
+ const savedEnv = { ...process.env };
+ const savedCwd = process.cwd();
++// Release hooks use Bash on Actions. A Windows checkout can have Git's commands
++// on PATH without the Bash executable that ships alongside Git's own shell.
++if (process.platform === 'win32') {
++  const gitShellDir = dirname(git(root, 'var', 'GIT_SHELL_PATH'));
++  process.env.PATH = [gitShellDir, process.env.PATH].join(delimiter);
++}
+ Object.assign(process.env, { AIO_PUBLISH_GH: ghBin, AIO_PUBLISH_SLEEP_MS: '0', AIO_PUBLISH_NOW: '2026-11-08T15:00:00Z', GITHUB_OUTPUT: outFile,
+   GIT_AUTHOR_NAME: 'fixture', GIT_AUTHOR_EMAIL: 'f@x', GIT_COMMITTER_NAME: 'fixture', GIT_COMMITTER_EMAIL: 'f@x',
+   // The fixture repositories compare file bytes; a machine with core.autocrlf=true would rewrite LF as CRLF when the
+diff --git a/scripts/ci-qa-runner-behavior-check.mjs b/scripts/ci-qa-runner-behavior-check.mjs
+index 84503859a..2f2a68433 100644
+--- a/scripts/ci-qa-runner-behavior-check.mjs
++++ b/scripts/ci-qa-runner-behavior-check.mjs
+@@ -348,14 +348,20 @@ try {
+   git('init');
+   git('config', 'user.email', 'fixture@aio.test');
+   git('config', 'user.name', 'fixture');
++  const attributes = '*.cmd text eol=crlf\n';
++  // P3-QA-02 (v59.45): exercise the real candidate CLI with a blob larger than spawnSync's default buffer.
++  const largeBlob = Buffer.alloc(1024 * 1024 + 1);
++  writeFileSync(join(candidateRepo, 'large.bin'), largeBlob);
++  writeFileSync(join(candidateRepo, '.gitattributes'), attributes);
++  writeFileSync(join(candidateRepo, 'windows.cmd'), 'before\r\n');
+   writeFileSync(join(candidateRepo, 'task.txt'), 'v1\n');
+   writeFileSync(join(candidateRepo, 'dependency.txt'), 'base\n');
+-  git('add', 'task.txt', 'dependency.txt');
++  git('add', 'task.txt', 'dependency.txt', '.gitattributes', 'windows.cmd', 'large.bin');
+   const initCommit = git('commit', '-m', 'init');
+   if (initCommit.status !== 0) fail('candidate fixture could not create its isolated repo', initCommit);
+   const digest = (content) => createHash('sha256').update(content).digest('hex');
+   const writeVerifiedTree = (runLabel, files) => writeFileSync(join(cacheDir, 'verified-tree.json'), JSON.stringify({
+-    ...JSON.parse(fullEvidence), runId: runLabel, files: { 'dependency.txt': digest('base\n'), ...files }, taskFiles: files
++    ...JSON.parse(fullEvidence), runId: runLabel, files: { 'dependency.txt': digest('base\n'), '.gitattributes': digest(attributes), 'windows.cmd': digest('before\r\n'), 'large.bin': digest(largeBlob), ...files }, taskFiles: files
+   }, null, 2));
+   writeVerifiedTree('fixture-verify-1', { 'task.txt': digest('v2\n') });
+   writeFileSync(join(candidateRepo, 'task.txt'), 'v2\n');
+@@ -380,6 +386,16 @@ try {
+   writeVerifiedTree('fixture-clean', { 'task.txt': digest('v3\n') });
+   const cleanCandidate = runCandidate('candidate', '--files', 'task.txt');
+   if (cleanCandidate.status !== 0) fail('candidate rejected a staged tree identical to the QA-verified tree', cleanCandidate);
++  // P1518: both unchanged dependencies (above) and staged tasks may have a different checkout EOL.
++  writeFileSync(join(candidateRepo, 'windows.cmd'), 'after\r\n');
++  git('add', 'windows.cmd');
++  writeVerifiedTree('fixture-staged-crlf', { 'task.txt': digest('v3\n'), 'windows.cmd': digest('after\r\n') });
++  const stagedCrlf = runCandidate('candidate', '--files', 'windows.cmd');
++  if (stagedCrlf.status !== 0) fail('P1518 candidate rejected verified CRLF checkout with a normalized index', stagedCrlf);
++  writeFileSync(join(candidateRepo, 'windows.cmd'), 'after\n');
++  const changedEol = runCandidate('candidate', '--files', 'windows.cmd');
++  if (changedEol.status !== 1 || !/changed-after-qa-verification/.test(changedEol.stderr)) fail('P1518 candidate missed checkout byte drift after QA', changedEol);
++  git('restore', '--source=HEAD', '--staged', '--worktree', '--', 'windows.cmd');
+ 
+   writeVerifiedTree('fixture-unstaged-dependency', { 'task.txt': digest('v3\n'), 'dependency.txt': digest('qa-only\n') });
+   writeFileSync(join(candidateRepo, 'dependency.txt'), 'qa-only\n');
+diff --git a/scripts/ci-search-surface-contract.mjs b/scripts/ci-search-surface-contract.mjs
+index 5419f0e52..fac15da52 100644
+--- a/scripts/ci-search-surface-contract.mjs
++++ b/scripts/ci-search-surface-contract.mjs
+@@ -131,6 +131,49 @@ check('v59.70 the glossary ranks the term itself first', search.matchTerms('PER'
+ }
+ check('v59.70 a typed symbol is offered only when no candidate is already it', search.typedSymbol('nvda', [{ symbol: 'NVDA' }]) === null && search.typedSymbol('ZZZZQ', []) === 'ZZZZQ' && search.typedSymbol('애플 주식', []) === null && search.typedSymbol('005930', [{ symbol: '005930.KS' }]) === null);
+ 
++// A listing response can arrive after the reader dismisses the dialog, edits within the debounce,
++// or selects again. Only their latest selection is allowed to navigate or replace the status.
++{
++  const { createFakeDocument } = await import('./lib/fake-dom.mjs');
++  const doc = createFakeDocument();
++  const pending = [];
++  const opened = [];
++  const root = { document: doc, setTimeout, clearTimeout, showTicker: (symbol) => opened.push(symbol),
++    _aioAcceptSymbol: () => new Promise((resolve) => pending.push(resolve)) };
++  const cmd = search.createCommandSearch({ root, documentRef: doc });
++  cmd.install();
++  const dialog = doc.getElementById('aio-command-search');
++  const field = doc.getElementById('aio-command-input');
++  const status = doc.getElementById('aio-command-status');
++  dialog.showModal = () => { dialog.open = true; };
++  dialog.close = () => { dialog.open = false; };
++  const enter = () => field.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {} });
++  const settle = async (value) => { pending.shift()(value); await Promise.resolve(); await Promise.resolve(); };
++  cmd.open({ scope: 'stock', query: 'X' });
++  enter();
++  cmd.close();
++  await settle({ ok: true, id: 'X' });
++  check('v60.25 dismissing a pending symbol check cancels navigation', !opened.length);
++  cmd.open({ scope: 'stock', query: 'X' });
++  enter();
++  field.value = 'Y';
++  field.dispatchEvent({ type: 'input' });
++  await settle({ ok: true, id: 'X' });
++  check('v60.25 a new input immediately cancels a pending symbol check', !opened.length && dialog.open);
++  enter();
++  cmd.close();
++  cmd.open({ scope: 'stock', query: 'Z' });
++  dialog.dispatchEvent({ type: 'close' }); // queued by the previous close
++  enter();
++  await settle({ ok: false });
++  check('v60.25 an old rejection cannot replace the reopened search status', status.textContent.includes('Z') && !status.textContent.includes('Y'));
++  enter();
++  await settle({ ok: true, id: 'Z' });
++  check('v60.25 a superseded selection cannot open a stock', !opened.length);
++  await settle({ ok: true, id: 'Z' });
++  check('v60.25 the latest symbol selection still opens its stock once', opened.join() === 'Z');
++}
++
+ if (failures.length) {
+   console.error(`Search surface contract FAILED (${failures.length}):\n- ${failures.join('\n- ')}`);
+   process.exit(1);
+diff --git a/scripts/ci-workspace-contract-check.mjs b/scripts/ci-workspace-contract-check.mjs
+index 34f4a0242..6a3101459 100644
+--- a/scripts/ci-workspace-contract-check.mjs
++++ b/scripts/ci-workspace-contract-check.mjs
+@@ -121,7 +121,8 @@ check('destructive command hook fixture returns documented deny output', dangero
+ {
+   const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+   const { tmpdir } = await import('node:os');
+-  const dir = mkdtempSync(join(tmpdir(), 'aio-hook-'));
++  // Exercise hosts whose temporary-directory name includes ".codex".
++  const dir = mkdtempSync(join(tmpdir(), 'aio.codex-hook-'));
+   try {
+     const dirty = join(dir, 'dirty.js');
+     const clean = join(dir, 'clean.js');
+@@ -152,7 +153,7 @@ const { planBrowserLinks } = await import('./cloud-session-setup.mjs');
+ const plannedLinks = planBrowserLinks([{ name: 'chromium-headless-shell', revision: '1248' }, { name: 'chromium', revision: '1243' }, { name: 'ffmpeg', revision: '1013' }],
+   ['chromium-1243', 'chromium_headless_shell-1200', 'chromium_headless_shell-1243', 'ffmpeg']);
+ check('v59.56 cloud setup links only missing revisions to the newest installed one', JSON.stringify(plannedLinks) === JSON.stringify([{ link: 'chromium_headless_shell-1248', target: 'chromium_headless_shell-1243' }]), JSON.stringify(plannedLinks));
+-const unrelatedPostEdit = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_input: { command: '*** Update File: notes.txt' } });
++const unrelatedPostEdit = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_input: { command: '*** Update File: notes.txt\n@@\n+Document the version.json format.' } });
+ check('unrelated PostToolUse hook fixture passes silently', unrelatedPostEdit.status === 0 && unrelatedPostEdit.stdout === '', unrelatedPostEdit.stderr);
+ const advisoryPostEdit = runHook(
+   'post-edit',
+@@ -178,7 +179,7 @@ try { claudeBackupOutput = JSON.parse(claudeBackupGuard.stdout || '{}'); } catch
+ check('Claude file_path write fixture denies backup mutation', claudeBackupOutput.hookSpecificOutput?.permissionDecision === 'deny');
+ const claudeSafeGuard = runHook('guard-edit', { cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'src/app/bootstrap.js', old_string: 'a', new_string: 'b' } });
+ check('Claude file_path edit fixture allows normal source edits', claudeSafeGuard.status === 0 && claudeSafeGuard.stdout === '', claudeSafeGuard.stderr);
+-const claudeAdvisory = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: '_context/RULES.md', old_string: 'a', new_string: 'b' } });
++const claudeAdvisory = runHook('post-edit', { cwd: join(root, 'scripts'), hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: '../_context/RULES.md', old_string: 'a', new_string: 'b' } });
+ let claudeAdvisoryOutput = {};
+ try { claudeAdvisoryOutput = JSON.parse(claudeAdvisory.stdout || '{}'); } catch { claudeAdvisoryOutput = {}; }
+ check('Claude file_path post-edit fixture flags workspace surfaces', claudeAdvisory.status === 0 && /^AIO closeout reminder:/.test(String(claudeAdvisoryOutput.systemMessage || '')), claudeAdvisory.stderr || claudeAdvisory.stdout);
+diff --git a/scripts/fixtures/pipeline-semantics/qa.mjs b/scripts/fixtures/pipeline-semantics/qa.mjs
+index 69f6335d5..e12883c1e 100644
+--- a/scripts/fixtures/pipeline-semantics/qa.mjs
++++ b/scripts/fixtures/pipeline-semantics/qa.mjs
+@@ -1,9 +1,6 @@
+ // scripts/fixtures/pipeline-semantics/qa.mjs — v59.45 pipeline review regressions (QA runner candidate binding)
+ import assert from 'node:assert/strict';
+ import { spawnSync } from 'node:child_process';
+-import { createHash } from 'node:crypto';
+-import { readFileSync } from 'node:fs';
+-import vm from 'node:vm';
+ 
+ const root = process.cwd();
+ 
+@@ -14,17 +11,6 @@ export const cases = [
+         assert.equal(run.status, 1, `invalid selection ${args.join(' ')} must fail: ${run.stdout} ${run.stderr}`);
+       }
+   } },
+-  { id: 'P3-QA-02', name: 'staged blob over 1 MiB still gets a digest in candidate binding', run: async () => {
+-      const source = readFileSync('scripts/qa-runner.mjs', 'utf8');
+-      const fn = source.match(/const stagedDigest = \(file\) => \{[\s\S]*?\n  \};/)?.[0];
+-      assert.ok(fn, 'stagedDigest helper is present in qa-runner.mjs');
+-      const file = 'public-data/knowledge/research-dossiers.json';
+-      const size = Number(spawnSync('git', ['cat-file', '-s', `:${file}`], { cwd: root, encoding: 'utf8' }).stdout.trim());
+-      assert.ok(size > 1024 * 1024, `${file} is larger than the 1 MiB spawnSync default (${size})`);
+-      const digest = vm.runInNewContext(`${fn}\nstagedDigest(${JSON.stringify(file)})`, { spawnSync, candidateRepo: root, createHash, Buffer, Number, String });
+-      const full = spawnSync('git', ['show', `:${file}`], { cwd: root, encoding: 'buffer', maxBuffer: size + 1 });
+-      assert.equal(digest, createHash('sha256').update(full.stdout).digest('hex'));
+-  } },
+   { id: 'QA-01', name: 'a knowledge authoring helper change selects the knowledge generated-parity gate', run: async () => {
+       for (const file of ['scripts/lib/knowledge-authoring-contract.mjs', 'scripts/lib/principles-stories.mjs', 'scripts/lib/principles-worked.mjs']) {
+         const run = spawnSync(process.execPath, ['scripts/qa-runner.mjs', 'affected', '--files', file, '--explain'], { cwd: root, encoding: 'utf8', timeout: 20000 });
+diff --git a/scripts/lib/operational-health.mjs b/scripts/lib/operational-health.mjs
+index 2ace79536..232f1abc2 100644
+--- a/scripts/lib/operational-health.mjs
++++ b/scripts/lib/operational-health.mjs
+@@ -36,10 +36,10 @@ export function marketAnalysisDiagnostic(data) {
+ 
+ // v60.18: the AI provider refused the shared account (HTTP 401/402/403/429: exhausted credit, revoked key, billing). The
+ // analysis lane cannot heal that itself, so the watchdog raises it as an operator error with the real cause; a validator
+-// block, a retained or a salvaged reading is not a refusal.
++// block or a salvaged reading is not a refusal. A retained reading records why the new call failed.
+ export function aiProviderRefusal(data) {
+-  if (data?.meta?.marketAnalysisOk) return null;
+-  const reason = marketAnalysisDiagnostic(data);
++  const retained = data?.meta?.marketAnalysisRetained || data?.marketAnalysis?.retained;
++  const reason = retained?.reason || marketAnalysisDiagnostic(data);
+   return /^provider-http-(401|402|403|429)\b/.test(reason) ? reason : null;
+ }
+ 
+diff --git a/scripts/lib/schema-fingerprint.mjs b/scripts/lib/schema-fingerprint.mjs
+index 34673aa45..d364fc3e2 100644
+--- a/scripts/lib/schema-fingerprint.mjs
++++ b/scripts/lib/schema-fingerprint.mjs
+@@ -34,8 +34,9 @@ function shape(value, depth, maxDepth) {
+ 
+ // Union of two structures. A scalar and a container keep the container; 'e' adds nothing.
+ function merge(left, right) {
+-  if (left === undefined || left === 'e') return right;
++  if (left === undefined) return right;
+   if (right === undefined || right === 'e') return left;
++  if (left === 'e') return right;
+   if (typeof left === 'string') return typeof right === 'string' ? (left === '…' || right === '…' ? '…' : 's') : right;
+   if (typeof right === 'string') return left;
+   if (Array.isArray(left) && Array.isArray(right)) return ['a', merge(left[1], right[1])];
+diff --git a/scripts/qa-runner.mjs b/scripts/qa-runner.mjs
+index 8573c7045..c2ba74851 100644
+--- a/scripts/qa-runner.mjs
++++ b/scripts/qa-runner.mjs
+@@ -196,23 +196,17 @@ if (profile === 'session-start') {
+ // 통과하지 않는다. CI는 push 뒤 exact commit을 다시 검증한다(그 경계는 유지).
+ if (profile === 'candidate') {
+   const candidateRepo = process.env.AIO_QA_CANDIDATE_REPO ? resolve(process.env.AIO_QA_CANDIDATE_REPO) : root;
+-  const candidateGit = (args) => {
+-    const result = spawnSync('git', args, { cwd: candidateRepo, encoding: 'utf8' });
+-    return result.status === 0 ? String(result.stdout || '').split(/\r?\n/).map((value) => value.trim()).filter(Boolean).map((value) => value.replaceAll('\\', '/')) : [];
++  const candidateGit = (args, input) => {
++    const result = spawnSync('git', args, { cwd: candidateRepo, encoding: 'utf8', input, maxBuffer: 32 * 1024 * 1024 });
++    if (result.status !== 0) {
++      console.error(`[qa] CANDIDATE FAIL — git ${args[0]}: ${result.error?.message || result.stderr}`);
++      process.exit(2);
++    }
++    return result.stdout;
+   };
+   const candidateDigest = (file) => {
+     try { return createHash('sha256').update(readFileSync(join(candidateRepo, file))).digest('hex'); } catch { return null; }
+   };
+-  // v59.45 (P3-QA-02): spawnSync's default maxBuffer is 1 MiB, so a larger staged blob (js/aio-core.js sits just
+-  // under it) came back as ENOBUFS → null and read as "not verified". Size the buffer from the blob itself, as
+-  // verify-refresh-candidate.mjs digestGitTree does, and report a read failure separately from a content mismatch.
+-  const stagedDigest = (file) => {
+-    const size = spawnSync('git', ['cat-file', '-s', `:${file}`], { cwd: candidateRepo, encoding: 'utf8', maxBuffer: 4096 });
+-    const bytes = Number(String(size.stdout || '').trim());
+-    if (size.status !== 0 || !Number.isSafeInteger(bytes) || bytes < 0) return null;
+-    const result = spawnSync('git', ['show', `:${file}`], { cwd: candidateRepo, encoding: 'buffer', maxBuffer: bytes + 1 });
+-    return result.status === 0 && Buffer.isBuffer(result.stdout) && result.stdout.length === bytes ? createHash('sha256').update(result.stdout).digest('hex') : null;
+-  };
+   const verified = readJsonLogged(join(process.env.AIO_QA_CACHE_DIR ? resolve(process.env.AIO_QA_CACHE_DIR) : join(candidateRepo, '.cache', 'aio-qa'), 'verified-tree.json'), null, 'verified-tree', { strict: true });
+   if (!verified || !verified.files) {
+     console.error('[qa] CANDIDATE FAIL — QA 검증 트리(verified-tree.json)가 없습니다. 커밋 후보는 QA가 통과시킨 tree와만 결속됩니다 — 먼저 QA 런을 실행하세요.');
+@@ -232,7 +226,29 @@ if (profile === 'candidate') {
+   const taskFiles = explicitFilesOption != null
+     ? validateSelectedFiles(explicitFilesOption.split(',').map(normalizeFile).filter(Boolean), '--files')
+     : Object.keys(verified.taskFiles || {});
+-  const staged = new Set(candidateGit(['diff', '--cached', '--name-only', 'HEAD']));
++  const staged = new Set(candidateGit(['diff', '--cached', '--no-renames', '--name-only', '-z', 'HEAD']).split('\0').filter(Boolean));
++  const indexObjects = new Map();
++  for (const entry of candidateGit(['ls-files', '--stage', '-z']).split('\0').filter(Boolean)) {
++    const tab = entry.indexOf('\t');
++    const [mode, object, stage] = entry.slice(0, tab).split(' ');
++    if (stage !== '0' || !['100644', '100755'].includes(mode)) {
++      console.error(`[qa] CANDIDATE FAIL — unverified index mode or conflict: ${entry}`);
++      process.exit(2);
++    }
++    indexObjects.set(entry.slice(tab + 1), object);
++  }
++  // A checkout can contain CRLF while the index contains LF. Ask Git to apply the same per-path
++  // clean filters as staging, then separately check the exact working bytes from the QA receipt.
++  const present = [...indexObjects.keys()].filter((file) => existsSync(join(candidateRepo, file)));
++  const objectIds = present.length ? candidateGit(['hash-object', '--stdin-paths'], present.map((file) => JSON.stringify(file)).join('\n') + '\n').trimEnd().split('\n') : [];
++  if (objectIds.length !== present.length) {
++    console.error('[qa] CANDIDATE FAIL — Git returned an incomplete worktree object inventory');
++    process.exit(2);
++  }
++  const workObjects = new Map(present.map((file, index) => [file, objectIds[index].trim()]));
++  const matchesIndex = (file) => indexObjects.has(file)
++    ? workObjects.get(file) === indexObjects.get(file)
++    : !existsSync(join(candidateRepo, file));
+   const mismatches = [];
+   for (const file of taskFiles) {
+     const workDigest = candidateDigest(file);
+@@ -240,12 +256,11 @@ if (profile === 'candidate') {
+       mismatches.push({ file, reason: 'missing-from-staged', detail: '작업 파일이 staged에 없습니다 — 커밋에서 누락됩니다' });
+       continue;
+     }
+-    const indexDigest = stagedDigest(file);
+-    if (indexDigest !== workDigest) {
++    if (!matchesIndex(file)) {
+       mismatches.push({ file, reason: 'staged-differs-from-worktree', detail: 'staged 내용이 working tree와 다릅니다(부분 staging)' });
+       continue;
+     }
+-    if (!verified.files || verified.files[file] !== workDigest) {
++    if (verified.files[file] !== workDigest && !(workDigest === null && verified.taskFiles?.[file] === null)) {
+       mismatches.push({ file, reason: 'changed-after-qa-verification', detail: `QA 검증(${verified.runId || 'unknown'}) 이후 파일이 바뀌었습니다` });
+     }
+   }
+@@ -253,23 +268,19 @@ if (profile === 'candidate') {
+     if (taskFiles.includes(file)) continue;
+     const workDigest = candidateDigest(file);
+     // P1518: every staged file must match, including files outside the task list.
+-    if (stagedDigest(file) !== workDigest) {
++    if (!matchesIndex(file)) {
+       mismatches.push({ file, reason: 'staged-differs-from-worktree', detail: '추가 staged 파일이 working tree와 다릅니다(부분 staging)' });
+       continue;
+     }
+-    if (!verified.files || verified.files[file] !== workDigest) {
++    if (verified.files[file] !== workDigest && !(workDigest === null && verified.taskFiles?.[file] === null)) {
+       mismatches.push({ file, reason: 'staged-file-not-verified', detail: 'QA가 검증하지 않은 파일이 staged에 있습니다' });
+     }
+   }
+   // P1518: unchanged index entries are part of the commit too. A QA-only edit to
+   // tracked dependency B must not certify a commit that stages only caller A.
+-  const indexFiles = new Set(candidateGit(['ls-files', '--cached']));
+-  for (const file of indexFiles) {
++  for (const file of indexObjects.keys()) {
+     if (staged.has(file)) continue;
+-    const indexDigest = stagedDigest(file);
+-    if (indexDigest === null) {
+-      mismatches.push({ file, reason: 'index-read-failed', detail: 'git에서 이 파일의 staged 내용을 읽지 못했습니다(내용 불일치가 아님)' });
+-    } else if (verified.files[file] !== indexDigest) {
++    if (!matchesIndex(file) || verified.files[file] !== candidateDigest(file)) {
+       mismatches.push({ file, reason: 'index-dependency-not-verified', detail: '커밋의 의존 파일이 전체 QA가 읽은 내용과 다릅니다' });
+     }
+   }
+@@ -278,7 +289,7 @@ if (profile === 'candidate') {
+     return (group?.gates || []).flatMap(gate => [gate.script, ...(gate.inputs || group.inputs || [])]);
+   });
+   for (const [file, digest] of Object.entries(verified.files)) {
+-    if (digest != null && !indexFiles.has(file) && matches(file, certifiedInputs)) {
++    if (digest != null && !indexObjects.has(file) && matches(file, certifiedInputs)) {
+       mismatches.push({ file, reason: 'qa-input-missing-from-index', detail: 'QA가 사용한 새 의존 파일이 커밋에서 누락됩니다' });
+     }
+   }
+diff --git a/src/data/contracts/operations.js b/src/data/contracts/operations.js
+index 278662f31..27b31f771 100644
+--- a/src/data/contracts/operations.js
++++ b/src/data/contracts/operations.js
+@@ -4,8 +4,8 @@ export const OPERATIONS_STATUS = Object.freeze(['CURRENT', 'DEGRADED', 'BLOCKED'
+ export const RIGHTS_STATUS = Object.freeze(['VERIFIED', 'REVIEW_REQUIRED', 'OPERATOR_REQUIRED', 'UNAVAILABLE', 'UNKNOWN']);
+ export const OPERATIONAL_STATE_CODES = Object.freeze(['NOT_CONFIGURED', 'CONFIGURED_HEALTHY', 'CONFIGURED_BROKEN', 'STALE', 'NOT_OBSERVED', 'RIGHTS_REVIEW_REQUIRED']);
+ // P1173 (17 작업 단위 5): `overall`/`planes.*.status` says what an operator's pipeline is doing. It does
+-// not say which features a user can actually rely on right now, and it is derived from the durable plane
+-// alone — so a browser plane that was never observed leaves `overall` unchanged. Feature availability is
++// not say which features a user can actually rely on right now. Overall reflects durable health and
++// open operator blockers. A browser plane that was never observed leaves it unchanged. Feature availability is
+ // therefore a separate axis with its own closed vocabulary.
+ export const FEATURE_AVAILABILITY = Object.freeze(['AVAILABLE', 'DEGRADED', 'UNAVAILABLE', 'UNKNOWN']);
+ // P1256 (E5 O06 / 06 O06): 도메인 receipt의 발행 상태는 수집 성공의 어휘이다 —
+@@ -37,6 +37,7 @@ export function createOperationsStatus(input = {}) {
+       ? Object.freeze({
+         planes: Object.freeze(Array.isArray(input.overallBasis.planes) ? input.overallBasis.planes.map(String) : []),
+         excludes: Object.freeze(Array.isArray(input.overallBasis.excludes) ? input.overallBasis.excludes.map(String) : []),
++        ...(input.overallBasis.includesBlockers === true ? { includesBlockers: true } : {}),
+         note: input.overallBasis.note ? String(input.overallBasis.note) : null
+       })
+       : Object.freeze({ planes: Object.freeze([]), excludes: Object.freeze([]), note: null }),
+diff --git a/src/domain/portfolio/risk.js b/src/domain/portfolio/risk.js
+index 585f71420..e2d45aa83 100644
+--- a/src/domain/portfolio/risk.js
++++ b/src/domain/portfolio/risk.js
+@@ -14,6 +14,7 @@
+  */
+ 
+ import { calendarDate } from './trade-journal.js';
++import { readNumber } from '../shared/number.js';
+ 
+ const EXPOSURE_HISTORY_MODES = ['actual_account_history', 'current_composition_retrospective', 'fixed_target_weight_strategy'];
+ 
+@@ -184,8 +185,8 @@ function _pfResolveStrategyWeights(targetWeights, memberSeries) {
+   for (var i = 0; i < memberSeries.length; i += 1) {
+     var ticker = memberSeries[i].ticker;
+     if (!Object.prototype.hasOwnProperty.call(targetWeights, ticker)) return null;
+-    var weight = Number(targetWeights[ticker]);
+-    if (!isFinite(weight) || weight < 0 || weight > 1) return null;
++    var weight = readNumber(targetWeights[ticker]);
++    if (weight == null || weight < 0 || weight > 1) return null;
+     weights.push(weight);
+     declared[ticker] = weight;
+     sum += weight;
+diff --git a/src/ui/navigation/command-search.js b/src/ui/navigation/command-search.js
+index 1ed314c58..f9d9b6b47 100644
+--- a/src/ui/navigation/command-search.js
++++ b/src/ui/navigation/command-search.js
+@@ -163,6 +163,7 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+   let options = [];
+   let active = -1;
+   let seq = 0;
++  let selection = 0;
+   let timer = null;
+   let opener = null;
+   let painted = null; // the query the list shows
+@@ -174,6 +175,7 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+ 
+   let releaseLayer = () => {};
+   function close() {
++    selection += 1;
+     releaseLayer(); releaseLayer = () => {};
+     const node = dialog();
+     if (node?.open) node.close();
+@@ -190,11 +192,13 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+ 
+   async function chooseTyped(option) {
+     const typed = option.symbol;
++    const requested = selection;
+     const check = root._aioAcceptSymbol;
+     if (typeof check !== 'function') { openStock(typed); return; }
+     option.node?.setAttribute('aria-busy', 'true');
+     say(`${typed} 상장 목록 확인 중`);
+     const result = await Promise.resolve(check(typed)).catch(() => null);
++    if (requested !== selection || !dialog()?.open) return;
+     option.node?.removeAttribute('aria-busy');
+     if (result && (result.ok || result.reason === 'listing-unavailable')) { openStock(String(result.id || typed).toUpperCase()); return; }
+     // No guessing: a symbol neither AIO nor the official listing knows is refused where it was typed.
+@@ -205,6 +209,7 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+   function choose(index = active) {
+     const option = options[index];
+     if (!option || option.node?.getAttribute('aria-disabled') === 'true') return;
++    selection += 1;
+     if (option.kind === 'typed') { chooseTyped(option); return; }
+     opener = null; // the opened screen or entry takes focus; the dialog's close event fires after it and must not pull it back
+     close();
+@@ -289,6 +294,7 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+   }
+ 
+   async function run(raw) {
++    selection += 1;
+     const query = String(raw || '').trim();
+     const mine = ++seq;
+     const want = (group) => scope === 'all' || scope === group || (scope === 'term' && group === 'research');
+@@ -378,7 +384,11 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+     const field = input();
+     if (!node || !field || node._aioCommandBound) return Boolean(node);
+     node._aioCommandBound = true;
+-    field.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => run(field.value), 90); });
++    field.addEventListener('input', () => {
++      selection += 1;
++      clearTimeout(timer);
++      timer = setTimeout(() => run(field.value), 90);
++    });
+     field.addEventListener('keydown', (event) => {
+       // The keys and the order are the shared listbox's (behaviors/listbox.js): Home and End move the highlight once one
+       // exists and are the caret's keys before that. Only the arrows were handled here, so Home/End did nothing.
+@@ -400,6 +410,8 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
+     // A press on the backdrop (the dialog element itself, outside the panel) closes it.
+     node.addEventListener('click', (event) => { if (event.target === node) close(); });
+     node.addEventListener('close', () => {
++      if (node.open) return; // the browser queued this event before the dialog reopened
++      selection += 1;
+       releaseLayer(); releaseLayer = () => {};
+       clearTimeout(timer); seq += 1; options = []; active = -1; painted = null;
+       field.setAttribute('aria-expanded', 'false');
+diff --git a/src/ui/panels/portfolio-risk-input.js b/src/ui/panels/portfolio-risk-input.js
+index 33ce7edab..5c4febab4 100644
+--- a/src/ui/panels/portfolio-risk-input.js
++++ b/src/ui/panels/portfolio-risk-input.js
+@@ -6,7 +6,7 @@
+ import { createCompositionSnapshot, deriveRiskEstimate } from '../../domain/portfolio/risk.js';
+ import { convertWithDeclaredRates, listingCurrency } from '../../domain/portfolio/fx.js';
+ import { convertCashBalances, viaAppClose } from '../../domain/portfolio/cash.js';
+-import { finiteNumber as finite } from '../../domain/shared/number.js';
++import { finiteNumber as finite, readNumber } from '../../domain/shared/number.js';
+ 
+ // P1407 (Codex review 2026-10-03): quantity × price is in the holding's price currency. The listing
+ // market fixes it when the position does not declare one (a .KS quote is in won); it is not a guess
+@@ -178,8 +178,8 @@ export function assembleRiskEstimateInput({
+     let weightComplete = positions.length > 0;
+     strategyTargetWeights = {};
+     positions.forEach((p) => {
+-      const declaredWeight = Number(p.targetWeight);
+-      if (!isFinite(declaredWeight) || declaredWeight < 0) { weightComplete = false; return; }
++      const declaredWeight = readNumber(p.targetWeight);
++      if (declaredWeight == null || declaredWeight < 0) { weightComplete = false; return; }
+       strategyTargetWeights[p.ticker] = declaredWeight / 100;
+       declaredWeightSum += declaredWeight;
+     });
+diff --git a/sw.js b/sw.js
+index 624433a8c..cb8a3a059 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,8 +5,8 @@
+ 
+ // R1: keep SW_VERSION in sync with APP_VERSION/version.json for reliable cache rotation.
+ // v48.80/P150: operational hardening adds an explicit build marker and health message.
+-const SW_VERSION = 'v60.24';
+-const SW_BUILD = '2026-11-17T11:10:00+09:00';
++const SW_VERSION = 'v60.25';
++const SW_BUILD = '2026-11-18T17:42:00+09:00';
+ // v57.54 review: code can ship without a version bump (post-deploy fixes), so the cache-first shell is also keyed
+ // on the shipped code. pages-deploy.yml replaces 'local' with a hash of the staged index.html + js/ + src/; a data-only
+ // deploy keeps the same hash (no cache churn), a code change renames SHELL_CACHE and the old one is deleted on activate.
+diff --git a/version.json b/version.json
+index 58ed55ba4..737b14a5a 100644
+--- a/version.json
++++ b/version.json
+@@ -1 +1 @@
+-{"version":"v60.24","built":"2026-11-17T11:10:00+09:00","note":"v60.24: review-v6023 change 4 (paragraph-level search citation, chat likelihood prompt), change-only"}
++{"version":"v60.25","built":"2026-11-18T17:42:00+09:00","note":"v60.25 프로젝트 감사 · 검색 취소, 목표비중, SEC 관측 시각, 공급자 경고, 작업공간 및 출시 검사 수정; 브라우저 자료 구조 검사에서 빈 배열 보존"}
+diff --git a/worker/wrangler.proxy.toml b/worker/wrangler.proxy.toml
+index fb61af053..be1190205 100644
+--- a/worker/wrangler.proxy.toml
++++ b/worker/wrangler.proxy.toml
+@@ -39,7 +39,7 @@ AI_MAX_OUTPUT_TOKENS = "16000"
+ # Per-provider daily ceiling for /relay (operator-key server-side fetches).
+ RELAY_DAILY_CAP = "2000"
+ # Must equal version.json — enforced by ci-version-check.mjs and synchronized by bump-version.mjs.
+-AIO_APP_REVISION = "v60.24"
++AIO_APP_REVISION = "v60.25"
+ AIO_SOURCE_SHA = "__AIO_SOURCE_SHA__"
+ 
+ # 2026-10-14: Workers AI for headline translation (/workers-ai/translate, automation token only).

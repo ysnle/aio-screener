@@ -3,6 +3,8 @@
 export const RESEARCH_WORDS = Object.freeze({
   kicker: '조사 자료 · 기준일 각 행',
   stale: '갱신 전',
+  // The stale row's hover on the face (the date stays printed; the circumstance is not repeated per row).
+  staleHover: '이 기준일 뒤로 새 값을 아직 확인하지 못해, 다음 확인 전까지 이 값을 보여 줍니다',
   // The quiet mark on a researched row printed among automated ones (the AI funding chain).
   mark: '조사',
   forecast: '전망',

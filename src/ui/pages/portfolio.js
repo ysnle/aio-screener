@@ -10,7 +10,7 @@ import { selectPortfolioState } from '../../state/selectors/portfolio.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { derivePortfolioSurface } from '../../domain/portfolio/surface.js';
 import { appUsdKrwClose } from '../../domain/portfolio/cash.js';
-import { derivePortfolioChecks, checkLookups, checksHoldText, CHECK_STATE_WORD } from '../../domain/portfolio/checks.js';
+import { derivePortfolioChecks, checkLookups, checksHoldText, CHECK_STATE_WORD, portfolioRiskLine } from '../../domain/portfolio/checks.js';
 import { HOLDING_BAND_BASIS } from '../../domain/portfolio/concentration-bands.js';
 import { renderPortfolioRead, renderPortfolioLens, portfolioReadInput, loadedSp500Weights } from '../components/portfolio-read.js';
 import { renderPortfolioCriteria, renderThesisCheck } from '../components/portfolio-checklist.js';
@@ -28,6 +28,11 @@ import { signedText, signMark, directionColor, readNumber as finite } from '../.
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { holdingMoveFacts } from '../../domain/portfolio/holding-moves.js';
 import { holdingCauseRow } from '../components/portfolio-move-cause.js';
+import { stockCauseLine, holdingWhySentence } from '../../domain/entity/stock-read-lead.js';
+import { indexSessionMove, relationStem } from '../../domain/entity/stock-session-tie.js';
+import { withAndParticle } from '../../domain/content/korean-particle.js';
+
+const SPX_INDEX = Object.freeze({ id: 'spx', label: 'S&P 500', market: 'US' });
 import { WATCHLISTS_KEY } from '../../data/watchlist-store.js';
 
 // RM-01: this module used to fully repaint pf-total-value/pf-total-pnl/etc. and
@@ -42,6 +47,7 @@ import { WATCHLISTS_KEY } from '../../data/watchlist-store.js';
 export function renderPortfolioStatus(documentRef, state, surface, { pricesLoading = false, history = null } = {}) {
   const element = documentRef?.getElementById('pf-analysis-status');
   if (!element) return;
+  element.title = '';
   const readState = surface?.readState || state?.readState || 'unavailable';
   const valuation = surface?.valuationState || 'unavailable';
   if (readState === 'locked') {
@@ -61,10 +67,13 @@ export function renderPortfolioStatus(documentRef, state, surface, { pricesLoadi
     // Round 11 (C3): the hero totals the priced holdings (hero-totals.js); this line names the basis and every holding left out.
     const totals = portfolioHeroTotals(surface);
     element.textContent = `${surface?.valuedHoldingCount ?? 0}/${surface?.holdingCount ?? 0}종목 평가${heroTotalsNote(totals, history)}`; // Same words as the row state
+    element.title = excludedReasons(totals);
   } else if (valuation === 'mixed-currency') {
     // Each unit's own total, never one sum across units; the base currency setting adds them up.
     const appFxCovers = (surface.currencySubtotals || []).every((row) => row.currency === 'USD' || row.currency === 'KRW');
-    element.textContent = `통화별 합계${heroTotalsNote(portfolioHeroTotals(surface), history)}${appFxCovers ? '' : ', 기준 통화와 환율을 정하면 합산합니다'}`;
+    const totals = portfolioHeroTotals(surface);
+    element.textContent = `통화별 합계${heroTotalsNote(totals, history)}${appFxCovers ? '' : ', 기준 통화와 환율을 정하면 합산합니다'}`;
+    element.title = excludedReasons(totals);
   } else if (valuation === 'unavailable' && readState === 'ready' && (surface?.holdingCount ?? 0) > 0) {
     // Every holding is on 가격 없음 (no quote and no close yet), so no total is shown rather than a partial one.
     element.textContent = `${surface.holdingCount}종목 모두 가격 없음, 가격을 받으면 총자산과 손익을 계산합니다`;
@@ -98,9 +107,11 @@ function heroTotalsNote(totals, history = null) {
   if (!totals) return '';
   const arriving = closeArriving(totals.basis, history);
   const basis = [heroBasisText(totals.basis), arriving].filter(Boolean).join(' · ');
-  const left = totals.excluded.length ? `, 합계에서 제외 ${totals.excluded.length}종목: ${totals.excluded.map((row) => `${row.symbol}(${row.reason})`).join(', ')}` : '';
+  // Which holdings are left out is the face's; why (가격 없음, 통화 미확인) is the line's hover (excludedReasons).
+  const left = totals.excluded.length ? `, 합계에서 제외 ${totals.excluded.length}종목: ${totals.excluded.map((row) => row.symbol).join(', ')}` : '';
   return `${basis ? `, ${basis}` : ''}${left}`;
 }
+const excludedReasons = (totals) => (totals?.excluded || []).map((row) => `${row.symbol}: ${row.reason === '가격 없음' ? '종가가 아직 들어오지 않음' : row.reason}`).join(', ');
 
 // The totals are in the surface's base currency (the same rule as the holdings table: an
 // undeclared single basis is shown as USD, and the currency note says it was assumed).
@@ -168,7 +179,7 @@ function renderPortfolioHero(documentRef, surface) {
 
 // 오늘 변화 (DESIGN §4): one sentence — the day move and the holding that moved it most — and one bar per holding of its
 // contribution in percentage points (hero-totals.js portfolioDayMoves). Not drawn while the book mixes units.
-function renderPortfolioDay(documentRef, surface, history = null) {
+function renderPortfolioDay(documentRef, surface, history = null, root = null) {
   const host = documentRef?.getElementById('pf-day');
   if (!host) return;
   const day = surface?.readState === 'ready' ? portfolioDayMoves(surface) : null;
@@ -183,14 +194,24 @@ function renderPortfolioDay(documentRef, surface, history = null) {
   const top = claim({ subject: `portfolio:${day.top.symbol}`, measure: 'dayContribution', asOf, figures: [{ value: day.top.points, unit: 'pp', digits: 1 }] });
   // A day read over part of the book (another unit, or a holding with no quote) says what it covers.
   const partial = day.rows.length < (surface.holdingCount || 0) || surface.valuationState === 'mixed-currency';
-  const scope = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 보유 종목만 보면 ` : '';
+  // The scope opens the lede so the head stays the move alone (head-sentence.js HEAD_MAX_CHARS).
+  const scope = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 보유 종목 기준이고, ` : '';
   // A book read on one completed close is that session's move, dated, never "오늘"; the header is the dated-label owner's
   // (otherCloseLabel: empty when the topbar's close is this one, else the date and any close still arriving).
   const basis = asOf ? otherCloseLabel(asOf, '종가 기준', undefined, history) : '';
-  const said = say(`${basis ? `${basis}, ` : ''}${scope}${asOf ? '{pct.date} 하루' : '오늘'} {pct}, 가장 크게 ${day.top.points >= 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.`, { pct, sym: day.top.symbol, top });
+  // The book against S&P 500 on the same close, in words (its value is 시장 상태's): "S&P 500보다 더 내렸고".
+  const spx = asOf && day.unit === 'USD' ? indexSessionMove(history || root?._aioHistory || [], SPX_INDEX, asOf) : null;
+  const stem = spx ? relationStem(day.pct, spx.change) : '';
+  const versus = spx ? `로 ${stem.startsWith('와') ? `${withAndParticle(SPX_INDEX.label)}${stem.slice(1)}` : `${SPX_INDEX.label}${stem}`}습니다.` : '입니다.';
+  // The book's move is the head's one sentence (head-rank.js keeps one sentence at head rank); the holding that moved it
+  // and the dated basis follow as the lede.
+  const said = say(`${asOf ? '{pct.date} 하루' : '오늘'} {pct}${versus} ${scope}가장 크게 ${day.top.points >= 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.`, { pct, sym: day.top.symbol, top });
+  // Why that holding moved, in 종목 머리's words (stock-read-lead.js topHoldingWhy): the head's second sentence.
+  const why = topHoldingWhy(root, day.top.symbol, asOf);
   const lead = documentRef.createElement('p');
   lead.className = 'pf-day__lead';
-  lead.textContent = said.text;
+  lead.dataset.headline = ''; // the portfolio's head sentence (DESIGN §6.1-1)
+  lead.textContent = [said.text, why, basis ? `(${basis})` : ''].filter(Boolean).join(' ');
   const bars = documentRef.createElement('div');
   bars.className = 'pf-day__bars';
   bars.setAttribute('role', 'img');
@@ -216,6 +237,16 @@ function renderPortfolioDay(documentRef, surface, history = null) {
     bars.append(line);
   }
   host.replaceChildren(lead, bars);
+}
+
+// The cause of the holding that moved the book most, as one sentence without figures (its row carries the move): the
+// report after the session, else the ledger's cause; a matched headline stays on its row. '' without a cause.
+function topHoldingWhy(root, symbol, asOf) {
+  if (!root || !symbol) return '';
+  const day = root[MARKET_DAY.key] || null;
+  const session = asOf || day?.sessions?.[/\.K[SQ]$/i.test(symbol) ? 'kr' : 'us'] || null;
+  const cause = session ? stockCauseLine({ symbol, session, briefs: root[EVENT_BRIEFS.key] || null, calendar: root[EARNINGS_CALENDAR.key] || null, ledger: day, afterHours: root._aioAfterHours || null }) : null;
+  return cause ? holdingWhySentence(symbol, cause) : '';
 }
 
 // P1449 (LC-45 residual): surface writers stopped hard-coding `$`. A KRW cash or KRW daily
@@ -450,25 +481,26 @@ function renderPortfolioSurface(documentRef, page, surface) {
   // 않았고, 그 이유를 화면이 말해야 '값 소실'과 '의도된 보류'를 구분할 수 있다.
   // A USD/KRW conversion may use the app's own close instead of a declared leg; the note names which.
   const fxSources = new Set((surface.conversion?.legs || []).map((leg) => leg.source === 'app-close' ? 'app' : 'declared'));
-  const fxBasisLabel = fxSources.has('app') ? (fxSources.has('declared') ? '선언 rate·앱 USD/KRW 종가' : '앱 USD/KRW 종가') : '선언 rate';
+  const fxBasisLabel = fxSources.has('app') ? (fxSources.has('declared') ? '입력한 환율·앱의 달러/원 종가' : '앱의 달러/원 종가') : '입력한 환율';
   const currencyNoteBase = surface.readState !== 'ready' || !surface.holdingCount
     ? '—'
     : surface.currencyState === 'converted-with-declared-rates'
-      ? `통화 환산(${fxBasisLabel}) → ${surface.baseCurrency}`
+      ? `${CURRENCY_WORD[String(surface.baseCurrency || '').toUpperCase()] || surface.baseCurrency}로 환산(${fxBasisLabel})`
       : surface.currencyState === 'mixed-without-conversion'
         ? surface.currencyHeldReason === 'unknown-unit' ? `시세 통화 미확인 ${surface.unknownCurrencyCount}종목 — 합계 보류`
           // One line beside its button; what choosing does is the button's own hover (currencyControl).
-          : surface.baseChoiceConverts ? `통화 혼합(${heldCurrencyList(surface)})`
+          : surface.baseChoiceConverts ? `${heldCurrencyList(surface).split('/').map((code) => CURRENCY_WORD[code] || code).join('·')} 종목은 통화별로 더합니다`
             : `통화 혼합(${heldCurrencyList(surface)}) — 환산 없어 합계 보류`
         : surface.currencyState === 'declared-single' ? `통화 ${surface.baseCurrency}`
-          : '기준 통화를 따로 고르지 않아 종목의 시장 통화 그대로 계산';
+          // One market's currency, nothing to convert: the unit, not how it was chosen.
+          : `${CURRENCY_WORD[String(surface.baseCurrency || surface.valuationCurrency || 'USD').toUpperCase()] || surface.baseCurrency || '달러'} 기준`;
   // 원가/시세 불일치는 이제 두 갈래다 — 선언된 leg로 환산됐으면 P&L이 성립하고, 근거가
   // 없으면 예전처럼 보류한다. 화면이 둘을 구분해야 "값 소실"과 "의도된 보류"가 구분된다.
   // Expert review #23: a converted cost uses today's declared rate, not the rate on the purchase date —
   // the P&L then leaves out the currency move since purchase, and the note says so.
   const currencyHeld = (surface.costCurrencyState === 'cost-price-mismatch-held' ? ', 원가/시세 불일치 — P&L 보류'
     : surface.costCurrencyState === 'cost-price-mismatch-converted' ? `, 원가/시세 불일치 — ${fxBasisLabel}로 환산` : '')
-    + (surface.conversion?.costApplied ? ', 원가는 현재 환율로 환산 — 매수 이후 환율 효과 제외' : '');
+    + (surface.conversion?.costApplied ? ', 원가도 지금 환율로 바꿔 매수 이후 환율 변화는 손익에 들어 있지 않습니다' : '');
   const currencyHeldActive = (surface.currencyState === 'mixed-without-conversion' || surface.costCurrencyState === 'cost-price-mismatch-held') && surface.readState === 'ready' && !!surface.holdingCount;
   setSurfaceText(documentRef, 'pf-currency-note', currencyNoteBase === '—' ? '—' : currencyNoteBase + currencyHeld, surface.holdingCount || null, surface, currencyHeldActive ? 'var(--color-text-warning)' : 'var(--color-text-secondary)');
   // DESIGN §3 포트폴리오: the currency notice is said once, here, with the control that settles it; the readiness line, the cash
@@ -565,7 +597,22 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     return { ...item, holding, costValue, pnl, pnlPct };
   });
   const totalValue = surface.positionValue;
+  // A book in two currencies has no one total until it is converted: each holding's weight is then its share of the
+  // holdings priced in the same currency (named in the cell), instead of waiting on a total that never comes.
+  const unitTotals = new Map();
+  // A converted book with a holding still unpriced (no total yet) weighs the priced holdings among themselves, said so.
+  const partialBook = !(totalValue > 0) && surface.valuationState === 'partial';
+  if (!(totalValue > 0) && (surface.valuationState === 'mixed-currency' || partialBook)) {
+    for (const item of rows) if (item.value != null && item.valueUnit) unitTotals.set(item.valueUnit, (unitTotals.get(item.valueUnit) || 0) + item.value);
+  }
   const moves = holdingMoveFacts(root?.[MARKET_DAY.key] || null, rows.map((item) => item.listingSymbol || item.symbol));
+  // Each holding's session change on its screener row (ret1d on factorSessionDate): the dated move an unpriced holding shows.
+  const screenedMoves = new Map();
+  if (root) for (const [key, row] of screenerRowsBySymbol(root, store)) {
+    const day = String(row?.factorSessionDate || '').slice(0, 10);
+    const pct = finite(row?.ret1d);
+    if (isIsoDay(day) && pct != null) screenedMoves.set(key, { day, pct });
+  }
   tbody.replaceChildren();
   tbody.dataset.aioPortfolioTableRenderer = 'native';
   tbody.setAttribute('data-source-kind', rows.length ? 'portfolio-state' : 'unavailable');
@@ -580,13 +627,12 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     const cell = documentRef.createElement('td');
     cell.colSpan = PORTFOLIO_TABLE_COLUMNS;
     cell.className = 'pfp-empty';
+    // DESIGN §3 and §6.1-1: one head — what is missing and what the page shows once a holding is in — then the one main
+    // action. The head is the title itself, so nothing above it outranks it.
     const heading = documentRef.createElement('div');
-    heading.textContent = '포트폴리오가 비어 있습니다';
     heading.className = 'pfp-empty-title';
-    // DESIGN §3: two lines — what is missing, and what the page shows once a holding is in — then the one main action.
-    const after = documentRef.createElement('div');
-    after.className = 'pfp-empty-after';
-    after.textContent = '종목을 넣으면 오늘 손익과 보유 비중, S&P 500 대비 추세를 계산합니다.';
+    heading.dataset.headline = '';
+    heading.textContent = '포트폴리오가 비어 있습니다. 종목을 넣으면 오늘 손익과 비중, S&P 500 대비 흐름을 계산합니다.';
     const addButton = documentRef.createElement('button');
     addButton.className = 'aio-btn-table primary pfp-add';
     addButton.setAttribute('data-action', '_aioTogglePortfolioEntry');
@@ -607,7 +653,7 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     const actions = documentRef.createElement('div');
     actions.className = 'pfp-empty-actions';
     actions.append(addButton, importButton, previewButton);
-    cell.append(heading, after, actions);
+    cell.append(heading, actions);
     row.appendChild(cell);
     tbody.appendChild(row);
     return;
@@ -676,16 +722,18 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     costCell.title = costCurrency ? `원가 통화 ${costCurrency}${holding?.costCurrency ? '' : '(상장 시장 기준)'}` : '원가 통화 미확인';
     row.appendChild(costCell);
     // One failure state for a holding whose quote and close both came back empty (any listed symbol is requested).
-    const priceCellNode = tableCell(documentRef, 'pf-th-price', price == null ? (root && screenerRowsState(root) === 'loading' ? '가격 불러오는 중' : '가격 없음') : money(price, priceCurrency));
+    // An unpriced holding is no apology on the face (DESIGN §6.1-8): a quiet mark, the reason on the hover, and the day
+    // move its screener row holds, dated (the 하루 등락 cell).
+    const priceCellNode = tableCell(documentRef, 'pf-th-price', price == null ? (root && screenerRowsState(root) === 'loading' ? '가격 불러오는 중' : '—') : money(price, priceCurrency));
     priceCellNode.style.color = price == null ? 'var(--color-text-secondary)' : 'var(--color-text-primary)';
     const closeDated = rowData.sourceKind === 'completed-close' && rowData.closeDate ? `, 실시간 시세 대신 ${rowData.closeDate} 종가` : '';
     priceCellNode.title = price == null ? '시세와 종가를 받지 못했습니다, 총자산과 손익 합계에서 뺐습니다' : `시세 통화 ${priceCurrency || '미확인'}${closeDated}`;
     if (price == null) priceCellNode.dataset.priceState = 'missing';
     row.appendChild(priceCellNode);
     // v59.51 (first-users run-6 #9): a bare '—' read as a missing calculation; an empty cell names why it is empty.
-    const heldText = avgCost == null ? '매수가 없음' : price == null ? '가격 없음' : '보류';
+    const heldText = avgCost == null ? '매수가 없음' : price == null ? '—' : '보류';
     const pnlCell = tableCell(documentRef, 'pf-th-pnl', pnl == null ? heldText : `${signMark(pnl, 2)}${money(Math.abs(pnl), pnlCurrency)}`, 'pfp-cell is-bold');
-    if (pnl == null) pnlCell.title = '손익 보류, 원가/시세 통화 불일치 또는 시세 미수신';
+    if (pnl == null) pnlCell.title = price == null ? '종가가 아직 들어오지 않아 손익을 계산하지 않았습니다' : '손익 보류, 원가/시세 통화 불일치';
     pnlCell.style.color = pnl == null ? 'var(--color-text-secondary)' : directionColor(pnl, 2);
     row.appendChild(pnlCell);
     const pctCell = tableCell(documentRef, 'pf-th-pct', pnlPct == null ? heldText : `${signedText(pnlPct, 1)}%`, 'pfp-cell is-bold');
@@ -695,11 +743,14 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     // A holding valued on a close shows that close's own session change, dated, instead of a phrase.
     const dayPct = rowData.dailyPctEligible && Number.isFinite(rowData.dailyPct) ? rowData.dailyPct : null;
     const closeDay = dayPct == null && rowData.sourceKind === 'completed-close' && isIsoDay(String(rowData.closeDate || '')) ? rowData.closeDate : null;
-    const closePct = closeDay && Number.isFinite(rowData.closeChangePct) ? rowData.closeChangePct : null;
+    // Without a quote or a valued close, the session change of the holding's screener row (its close day), dated.
+    const screened = dayPct == null && closeDay == null ? screenedMoves.get(String(rowData.listingSymbol || symbol).toUpperCase()) || null : null;
+    const moveDay = closeDay || screened?.day || null;
+    const closePct = closeDay && Number.isFinite(rowData.closeChangePct) ? rowData.closeChangePct : screened?.pct ?? null;
     const shownPct = dayPct ?? closePct;
-    const dayCell = tableCell(documentRef, 'pf-th-day', shownPct == null ? (closeDay ? '종가 기준' : '시세 대기') : `${signedText(shownPct, 2)}%${closePct != null ? ` (${Number(closeDay.slice(5, 7))}/${Number(closeDay.slice(8, 10))})` : ''}`, 'pfp-cell');
+    const dayCell = tableCell(documentRef, 'pf-th-day', shownPct == null ? '—' : `${signedText(shownPct, 2)}%${closePct != null ? ` (${Number(moveDay.slice(5, 7))}/${Number(moveDay.slice(8, 10))})` : ''}`, 'pfp-cell');
     dayCell.style.color = shownPct == null ? 'var(--color-text-secondary)' : directionColor(shownPct, 2);
-    if (dayPct == null) dayCell.title = closeDay ? `${closeDay} 종가의 전 거래일 대비 변화 — 오늘 변화는 실시간 시세를 받으면 표시합니다` : '실시간 시세를 받으면 표시합니다';
+    if (dayPct == null) dayCell.title = moveDay ? `${moveDay} 종가의 전 거래일 대비 변화 — 오늘 변화는 실시간 시세를 받으면 표시합니다` : '실시간 시세와 종가를 받으면 표시합니다';
     row.appendChild(dayCell);
     // P1176 (22 PFR01): `finite(0)`은 0이라 미설정 표시를 통과하지 못했다. legacy 테이블은 이미
     // `target > 0`을 "설정됨"으로 정의하므로(js/aio-workspace.js), native도 같은 정의를 쓴다 —
@@ -720,10 +771,12 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     }
     row.appendChild(targetCell);
     // 개편 v2 (3g): the weight reads as a bar beside its number (same share of the stock part).
-    const weightPct = totalValue > 0 && value != null ? value / totalValue * 100 : null;
+    const unitTotal = totalValue > 0 ? null : unitTotals.get(rowData.valueUnit) || null;
+    const weightPct = value == null ? null : totalValue > 0 ? value / totalValue * 100 : unitTotal > 0 ? value / unitTotal * 100 : null;
     const weightCell = tableCell(documentRef, 'pf-th-weight', '', 'pfp-cell is-bold is-sans');
     // A priced holding's weight waits on the others' prices (the total); only an unpriced row is 가격 없음 itself.
-    if (weightPct == null) weightCell.textContent = value == null ? '가격 없음' : '합계 대기';
+    // The wait itself is no face word (DESIGN §6.1-8): an empty mark, the reason on hover.
+    if (weightPct == null) { weightCell.textContent = '–'; weightCell.title = value == null ? '종가가 들어오면 비중을 계산합니다' : '다른 보유 종목 가격이 들어오면 비중을 계산합니다'; }
     else {
       const wrap = documentRef.createElement('span');
       wrap.className = 'pf-weight-cell';
@@ -733,9 +786,10 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
       const fill = documentRef.createElement('span');
       fill.style.width = `${Math.max(1, Math.min(100, weightPct)).toFixed(1)}%`;
       bar.append(fill);
-      wrap.append(bar, documentRef.createTextNode(`${weightPct.toFixed(1)}%`));
+      const unitWord = !unitTotal ? '' : partialBook ? '가격 받은 종목' : CURRENCY_WORD[String(rowData.valueUnit).toUpperCase()] || rowData.valueUnit;
+      wrap.append(bar, documentRef.createTextNode(`${weightPct.toFixed(1)}%${unitWord ? ` (${unitWord} 안)` : ''}`));
       weightCell.append(wrap);
-      weightCell.title = '주식 평가액 중 비중';
+      weightCell.title = !unitWord ? '주식 평가액 중 비중' : partialBook ? '가격을 받은 보유 종목 평가액 중 비중(가격이 없는 종목은 합계에서 뺐습니다)' : `${unitWord} 보유 종목 평가액 중 비중(통화가 달라 전체 합계는 환산 뒤 계산)`;
     }
     row.appendChild(weightCell);
     const manageCell = documentRef.createElement('td');
@@ -755,7 +809,7 @@ function renderPortfolioTable(documentRef, page, state, surface, { preview = fal
     row.appendChild(manageCell);
     tbody.appendChild(row);
     const listing = String(rowData.listingSymbol || symbol).toUpperCase();
-    const cause = holdingCauseRow(documentRef, root, store, { symbol: listing, move: moves.get(listing), colSpan: PORTFOLIO_TABLE_COLUMNS });
+    const cause = holdingCauseRow(documentRef, root, store, { symbol: listing, move: moves.get(listing), change: shownPct, session: closeDay || rowData.closeDate || null, colSpan: PORTFOLIO_TABLE_COLUMNS });
     if (cause) tbody.appendChild(cause);
     tbody.appendChild(holdingDetailRow(documentRef, {
       symbol, holding, detailId, expanded,
@@ -815,6 +869,7 @@ function render({ root, documentRef, store }) {
     renderPortfolioStatus(documentRef, shownState, shown, { pricesLoading: screenerRowsState(root) === 'loading', history: root?._aioHistory });
     renderPortfolioTable(documentRef, page, shownState, shown, { preview: true, root, store });
     const shownChecks = renderPortfolioChecks(documentRef, root, shown);
+    renderRiskLine(documentRef, root, shown, shownChecks);
     renderPortfolioLens({ documentRef, root, surface: shown, checks: shownChecks, sectorLabel: portfolioSectorLabel });
     renderPortfolioRead({ documentRef, root, surface: shown });
     renderFirstScreen(documentRef, root, shown, bySymbol);
@@ -833,10 +888,11 @@ function render({ root, documentRef, store }) {
   if (root) root._aioPortfolioScreenFacts = () => ({ surface: root._aioPortfolioSurface || null, sp500: loadedSp500Weights(), read: buildPortfolioRead(portfolioReadInput({ root, surface: root._aioPortfolioSurface || null })) });
   renderPortfolioSurface(documentRef, page, surface);
   renderPortfolioHero(documentRef, surface);
-  renderPortfolioDay(documentRef, surface, root?._aioHistory);
+  renderPortfolioDay(documentRef, surface, root?._aioHistory, root);
   renderPortfolioStatus(documentRef, state, surface, { pricesLoading: screenerRowsState(root) === 'loading', history: root?._aioHistory });
   renderPortfolioTable(documentRef, page, state, surface, { root, store });
   const checks = renderPortfolioChecks(documentRef, root, surface);
+  renderRiskLine(documentRef, root, empty ? null : surface, checks);
   renderPortfolioLens({ documentRef, root, surface, checks, sectorLabel: portfolioSectorLabel }); // 개편 v2 (3g)
   renderPortfolioRead({ documentRef, root, surface }); // P1438
   renderFirstScreen(documentRef, root, surface, bySymbol);
@@ -908,6 +964,24 @@ function syncEmptyState(documentRef, root, page, { empty, preview }) {
   note.replaceChildren(documentRef.createTextNode(`예시 미리 보기 — ${PREVIEW_HOLDINGS.map(([symbol]) => symbol).join(', ')}를 최근 종가로 평가한 화면입니다. 저장되지 않고, 추천 구성이 아니며, 매수가가 없어 손익은 비워 둡니다. `), stop);
 }
 
+// The hero's risk sentence (checks.js portfolioRiskLine) under 오늘 변화, on the face; the 점검 fold holds the cards.
+function renderRiskLine(documentRef, root, surface, checks) {
+  const hero = documentRef?.getElementById('pf-hero');
+  if (!hero) return;
+  let line = documentRef.getElementById('pf-risk-line');
+  const risk = portfolioRiskLine({ surface, checks, sectorOf: checkLookups(root?.SCREENER_DB).sectorOf });
+  if (!risk) { if (line) line.hidden = true; return; }
+  if (!line) {
+    line = documentRef.createElement('p');
+    line.id = 'pf-risk-line';
+    const day = documentRef.getElementById('pf-day');
+    if (day?.parentElement === hero) day.after(line); else hero.append(line);
+  }
+  line.className = `pf-risk-line is-${risk.tone}`;
+  line.textContent = `위험: ${risk.text}`;
+  line.hidden = false;
+}
+
 // 점검 — only rules with a published default carry a verdict; the rest are shares.
 const CHECK_TONE = Object.freeze({ ok: [CHECK_STATE_WORD.ok, 'favorable'], attention: [CHECK_STATE_WORD.attention, 'burden'], info: [CHECK_STATE_WORD.info, 'neutral'], unknown: [CHECK_STATE_WORD.unknown, 'unknown'] });
 function renderPortfolioChecks(documentRef, root, surface) {
@@ -956,7 +1030,9 @@ export function createPortfolioPage({ root = globalThis, documentRef, store } = 
       bag.add(() => { portfolioMounted = false; });
       const renderNow = () => render({ root, documentRef, store });
       rerenderPortfolio = renderNow;
-      bag.add(() => { if (rerenderPortfolio === renderNow) rerenderPortfolio = null; if (root) root.__aioPortfolioPreview = false; });
+      // A row reveal belongs to the visit its holding was added in: one still pending when the reader leaves (the add's
+      // own render had already drawn the row) scrolled the page on the next visit (v60.86 screen-structure 583/705).
+      bag.add(() => { if (rerenderPortfolio === renderNow) rerenderPortfolio = null; if (root) { root.__aioPortfolioPreview = false; root._aioRevealHolding = null; } });
       renderNow();
       listenCrossTab(documentRef, root);
       paintCrossTabNotice(documentRef, root);

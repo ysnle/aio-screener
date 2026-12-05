@@ -1,0 +1,13 @@
+# screener-candidates-phone-light route=page-screener hash=#screener docOverflowX=0 blocks=12
+[number strip n=3 y=0.17] div.page-head :: 스크리너 918종목 중 912종목 계산, 818종목 순위 순위 사후 검증
+[chips n=5 y=0.33] section#scr-conditions.scr-conditions :: 균형 상대 순위: 여러 팩터(모멘텀·추세·저변동·밸류·퀄리티)를 섞어 한 가지 성질에 쏠리지 않게 줄을 세웁니다. 지금 시장 상태는 '부담 우세'(양호 1, 부담 3)입니다 — 이 조건은 특정 환경에 기대지 않습니다. 균형 상대 순위 모멘텀 지속 추세 정렬 저변동 방어 퀄리티 결합 피벗 근접·거래 적은 순 돌파·거래 증가 백분위 60 이상 × 조건 통과만 × 조건 추가 331종목 통과, 자료 부족 96
+[label n=0 y=0.65] div.scr-filterbar :: 미국 한국 전체 섹터 통신 경기소비재 필수소비재 ETF(여러 업종 묶음) 에너지 금융 헬스케어 산업재 소재 부동산 기술 유틸리티 보기 균형
+[list n=2 y=0.78] div#scr-table-status.scr-table-status.sx-meta :: 시총 큰 순 조건에서 빠진 대형주 11개 보기 빠진 대형주 11개
+[table n=40 y=0.84] table#screener-results-table.aio-table.is-mono :: 순서 ▼ 종목 1개월 백분위 1 AAPL Apple 저변동·퀄리티 강함 +3.8% 95 2 MSFT Microsoft 저변동·퀄리티 강함 -5.8% 91 3 AVGO Broadcom 퀄리티 강함 +5.6% 63 반대 조건 1 4 LLY Eli Lilly 퀄리티 강함 +0.1% 90 5 JPM JPMorgan Chase 고른 점수 -4.5% 72 반대 조건 3 6 V Visa 퀄리티·추세 강함 +2.0% 98 7 MU Micron Technology 모멘텀·퀄리티 강함 -13.7% 100 반대 조건 3 8 JNJ Johnson & Johnson 고른 점수 -0.6% 60 9 MA Mastercard 퀄리티·추세 강함 +2.1% 95 10 PLTR Palantir 퀄리티·추세 속도 강함 +3.1% 83 11 KO Coca-Cola 퀄리티·저변동 강함 -0.8% 95 12 PG Procter & Gamble 저변동 강함 +6.6% 84
+[number strip n=3 y=1.98] div#scr-load-more-wrap :: 미국, 331종목 중 12개 표시 12개 더 보기
+[heading n=1 y=2.07] h2.setup-block__title :: 돌파 대기 후보 6
+[table n=36 y=2.1] table.setup-table :: 종목 돌파 가격까지 틀렸을 때 손실 폭 시장 대비 강도 흔들림이 줄어든 정도 거래량(평소 대비) 다음 실적 TRV금융 -0.1% -5.5% 95 7 → 6% 1.20배 — CSX산업재 -0.1% -6.9% 70 7 → 7% 1.17배 — ALLE산업재 -1.0% -5.4% 98 6 → 5% 0.97배 — MAR경기소비재 -1.1% -6.2% 70 6 → 6% 1.11배 — WELL부동산 -1.8% -4.5% 82 10 → 5% 1.15배 — TTE에너지 -1.8% -7.7% 45 10 → 8% 0.70배 —
+[label n=0 y=2.7] button.scr-banner-link.scr-validation-badge :: 사후 검증: 효과 판단 보류 ›
+[fold FOLDED n=0 y=2.77] details.sx-disclosure.scr-reading-fold :: 순위 계산 기준 — 종목 수, 모집단, 추세 속도, 수축 구조
+[fold FOLDED n=0 y=2.85] details#scr-data-status.scr-data-status :: 데이터 기준, 검증 상태
+[fold FOLDED n=0 y=2.95] details.page-sources :: 데이터 출처

@@ -1,0 +1,17 @@
+{
+  "refreshRunId": 47511425940,
+  "jobId": 145647374571,
+  "result": "failure",
+  "failedSteps": [
+    "Validate evidence-derived 22-category reconciliation",
+    "Fail-closed promotion candidate gate before push"
+  ],
+  "logExcerpt": [
+    "2026-12-05T10:52:44.9664209Z [sentence-claim-replay] 7295 claim part(s) not compared (no facts):",
+    "2026-12-05T10:52:44.9708899Z - day-account 2026-12-04 [a-rank] \"가장 큰 변화\" (tnx) in family:rates, but realYield10 1.99 moved more — 금리 하락 12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+    "2026-12-05T10:52:44.9710641Z - day-account 2026-12-05 [a-rank] \"가장 큰 변화\" (tnx) in family:rates, but realYield10 1.99 moved more — 금리 하락 12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+    "2026-12-05T10:52:44.9711877Z - day-account published [a-rank] \"가장 큰 변화\" (tnx) in family:rates, but realYield10 1.99 moved more — 금리 하락 12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+    "2026-12-05T10:52:44.9726783Z [qa] SUMMARY profile=group run=2026-12-05T10-52-09-724Z-2710-d8a16r groups=data pass=28 cached=0 fail=1 skip=0 duration=34.6s",
+    "2026-12-05T10:52:45.7651779Z [refresh-candidate] no recorded candidate at /home/runner/work/_temp/aio-refresh-data-candidate.json — run --record after the last validated assembly first"
+  ]
+}

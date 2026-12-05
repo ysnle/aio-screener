@@ -1,0 +1,4298 @@
+{
+  "codeBasis": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "revision": "917f5c04b89b39c322657f0983e1ac41bd334da2",
+  "today": "2026-12-04",
+  "files": {
+    "company-profiles/graph.json": {
+      "sha256": "d295c8d838e63944d7ff23e1491c535c24dad5f429fcde1f216b082f124e460c",
+      "size": 265059
+    },
+    "company-profiles/index.json": {
+      "sha256": "306ac583ec51d99b0aea2b71503d140bdcef44a2ea850f1c2bd31445af0b2747",
+      "size": 54746
+    },
+    "atlas/capital-flows.json": {
+      "sha256": "4931ba9f53a8ea680315a5cef7a72548872141e28ccff7ea18fe6f611e58cca7",
+      "size": 42146
+    },
+    "atlas/taxonomy-node-coverage.json": {
+      "sha256": "ed55121098fa07df11a48a1ccffcf3b549f26e31ae2a2180934c5f19ec44e340",
+      "size": 150752
+    },
+    "atlas/source-packets.json": {
+      "sha256": "7da001746b03cd1a6294685d8e007b9753fa665ccb5fa45a08f54c8090c19c97",
+      "size": 34895
+    },
+    "atlas/player-product-registry.json": {
+      "sha256": "234a8ba2aff9422b626cc81b2a1feba62a9d4d2ebe1ce7bba5e4dc83e6dd7057",
+      "size": 31485
+    },
+    "knowledge/sources.json": {
+      "sha256": "1f2b7e9b4b37c5f2f14c588358d48e0efcd467c169f586fa101afefcf3e3ebb3",
+      "size": 148260
+    },
+    "atlas/domain-source-packets.json": {
+      "sha256": "a8b58c4f10a0bfa9c0f466601513e7a36f77af7c09cb1bae22d91352a145f20e",
+      "size": 27139
+    },
+    "atlas/foundation-lessons.json": {
+      "sha256": "aaa19e74b83f56b2a62e469718594beb9989c0c615cba0dbf8fb9c0ba10d2e5a",
+      "size": 126630
+    },
+    "atlas/current-evidence-ledger.json": {
+      "sha256": "76b7d9f33630e3f81451331f0003454059b70706e789e9fb8e8eb45d15a2376a",
+      "size": 56261
+    },
+    "knowledge/route-targets.json": {
+      "sha256": "8d4c342ab6b80cf996445262b0a66ac7170a6182f0015ab536710c95c680d4d4",
+      "size": 106017
+    },
+    "knowledge/relationship-guides.json": {
+      "sha256": "952bf7046ed35878565160ce4a73ae63e676614e7df2353fc24d6a811787cc8f",
+      "size": 38441
+    },
+    "bigtech-cashflow.json": {
+      "sha256": "a06275ac9294d742236634e2669c0ef317c67f258c2ccb7063ef5cfb3143ad69",
+      "size": 35678
+    }
+  },
+  "graph": {
+    "storyInputHash": "e16b95dcb5edfd61019c1bbc8518694ed0c4c5de5ef7d63f386e0b77a71488d8",
+    "storyFiles": 274,
+    "revision": "c87d63811ab02433",
+    "graphNodes": 277,
+    "byType": {
+      "supply": 257,
+      "partner": 116,
+      "rival": 580
+    },
+    "placements": {
+      "outside": 58,
+      "within": 46,
+      "upward": 130,
+      "downward": 23
+    },
+    "privateOutside": 20,
+    "directions": {
+      "one endpoint story": 241,
+      "both endpoint stories": 16
+    },
+    "layers": [
+      {
+        "n": 7,
+        "title": "애플리케이션",
+        "count": 38
+      },
+      {
+        "n": 6,
+        "title": "모델",
+        "count": 1
+      },
+      {
+        "n": 5,
+        "title": "클라우드",
+        "count": 10
+      },
+      {
+        "n": 4,
+        "title": "데이터센터, 전력",
+        "count": 46
+      },
+      {
+        "n": 3,
+        "title": "네트워크",
+        "count": 20
+      },
+      {
+        "n": 2,
+        "title": "반도체, 메모리",
+        "count": 24
+      },
+      {
+        "n": 1,
+        "title": "장비, 파운드리",
+        "count": 29
+      }
+    ],
+    "pairs": [
+      {
+        "supplier": "AMD",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AVGO",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "HUT",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SPCX",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "WULF",
+        "buyer": "@Anthropic",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMD",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AVGO",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SPOT",
+        "buyer": "@OpenAI",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "402340.KS",
+        "buyer": "000660.KS",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FORM",
+        "buyer": "000660.KS",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "LRCX",
+        "buyer": "000660.KS",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMAT",
+        "buyer": "005930.KS",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ASML",
+        "buyer": "005930.KS",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "LRCX",
+        "buyer": "005930.KS",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "QCOM",
+        "buyer": "005930.KS",
+        "link": "7-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMKR",
+        "buyer": "AAPL",
+        "link": "1-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "AAPL",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "QCOM",
+        "buyer": "AAPL",
+        "link": "7-7",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ROKU",
+        "buyer": "AAPL",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SITM",
+        "buyer": "AAPL",
+        "link": "3-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "AAPL",
+        "link": "1-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "APPN",
+        "buyer": "ACN",
+        "link": "7-7",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "ALAB",
+        "link": "5-3",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "ALAB",
+        "link": "1-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "ICHR",
+        "buyer": "AMAT",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "UCTT",
+        "buyer": "AMAT",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "005930.KS",
+        "buyer": "AMBA",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "@OpenAI",
+        "buyer": "AMD",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "CORZ",
+        "buyer": "AMD",
+        "link": "4-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GFS",
+        "buyer": "AMD",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "SANM",
+        "buyer": "AMD",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SNPS",
+        "buyer": "AMD",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "AMD",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VIAV",
+        "buyer": "AMD",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "@Anthropic",
+        "buyer": "AMZN",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "@OpenAI",
+        "buyer": "AMZN",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AAOI",
+        "buyer": "AMZN",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ALAB",
+        "buyer": "AMZN",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMD",
+        "buyer": "AMZN",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ARM",
+        "buyer": "AMZN",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CELH",
+        "buyer": "AMZN",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CIFR",
+        "buyer": "AMZN",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "AMZN",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FN",
+        "buyer": "AMZN",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GLW",
+        "buyer": "AMZN",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "IONQ",
+        "buyer": "AMZN",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NTAP",
+        "buyer": "AMZN",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "AMZN",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ON",
+        "buyer": "AMZN",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "QCOM",
+        "buyer": "AMZN",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RIVN",
+        "buyer": "AMZN",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ROKU",
+        "buyer": "AMZN",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SNOW",
+        "buyer": "AMZN",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VST",
+        "buyer": "AMZN",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VZ",
+        "buyer": "AMZN",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AVGO",
+        "buyer": "ANET",
+        "link": "2-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "JBL",
+        "buyer": "ANET",
+        "link": "2-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "SANM",
+        "buyer": "ANET",
+        "link": "2-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "APPN",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "ICHR",
+        "buyer": "ASML",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "AVGO",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ABNB",
+        "buyer": "AXP",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GE",
+        "buyer": "BA",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RTX",
+        "buyer": "BA",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "010120.KS",
+        "buyer": "BE",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "BKNG",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "BTDR",
+        "link": "2-4",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "CRWV",
+        "buyer": "CAT",
+        "link": "5-4",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "PEP",
+        "buyer": "CELH",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "CIEN",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VIAV",
+        "buyer": "CIEN",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ROKU",
+        "buyer": "CMCSA",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VZ",
+        "buyer": "CMCSA",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AXTI",
+        "buyer": "COHR",
+        "link": "1-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "JBL",
+        "buyer": "COHU",
+        "link": "2-1",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "CELH",
+        "buyer": "COST",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "@Anthropic",
+        "buyer": "CRM",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "CRWD",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "APLD",
+        "buyer": "CRWV",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CORZ",
+        "buyer": "CRWV",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GLXY",
+        "buyer": "CRWV",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "CRWV",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FN",
+        "buyer": "CSCO",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NTAP",
+        "buyer": "CSCO",
+        "link": "2-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VIAV",
+        "buyer": "CSCO",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CAT",
+        "buyer": "CVX",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "DELL",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "INTC",
+        "buyer": "DELL",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "DELL",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "ROKU",
+        "buyer": "DIS",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "JCI",
+        "buyer": "EME",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "JCI",
+        "buyer": "FIX",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "INTC",
+        "buyer": "FTNT",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "373220.KS",
+        "buyer": "GM",
+        "link": "4-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AAPL",
+        "buyer": "GOOGL",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "ARM",
+        "buyer": "GOOGL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AVGO",
+        "buyer": "GOOGL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CIFR",
+        "buyer": "GOOGL",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "GOOGL",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "INTC",
+        "buyer": "GOOGL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NEE",
+        "buyer": "GOOGL",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NTAP",
+        "buyer": "GOOGL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "GOOGL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SPCX",
+        "buyer": "GOOGL",
+        "link": "5-5",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SPOT",
+        "buyer": "GOOGL",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "WULF",
+        "buyer": "GOOGL",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "HPE",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RGTI",
+        "buyer": "HPE",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "005930.KS",
+        "buyer": "IBM",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMAT",
+        "buyer": "INTC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ASML",
+        "buyer": "INTC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FORM",
+        "buyer": "INTC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "INTC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "INTU",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "INTU",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "DELL",
+        "buyer": "IREN",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "IREN",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "LHX",
+        "buyer": "KTOS",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NOC",
+        "buyer": "KTOS",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AXTI",
+        "buyer": "LITE",
+        "link": "1-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RKLB",
+        "buyer": "LMT",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VIAV",
+        "buyer": "LMT",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ICHR",
+        "buyer": "LRCX",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "UCTT",
+        "buyer": "LRCX",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "005930.KS",
+        "buyer": "LSCC",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMKR",
+        "buyer": "LSCC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "ASX",
+        "buyer": "LSCC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "LSCC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "UMC",
+        "buyer": "LSCC",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "MDB",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "MDB",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "MDB",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMD",
+        "buyer": "META",
+        "link": "2-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ANET",
+        "buyer": "META",
+        "link": "3-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AVGO",
+        "buyer": "META",
+        "link": "2-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CEG",
+        "buyer": "META",
+        "link": "4-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CLS",
+        "buyer": "META",
+        "link": "3-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GLW",
+        "buyer": "META",
+        "link": "3-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NBIS",
+        "buyer": "META",
+        "link": "5-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NEE",
+        "buyer": "META",
+        "link": "4-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "OKLO",
+        "buyer": "META",
+        "link": "4-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "PYPL",
+        "buyer": "META",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SPOT",
+        "buyer": "META",
+        "link": "7-6",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VST",
+        "buyer": "META",
+        "link": "4-6",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GFS",
+        "buyer": "MPWR",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GFS",
+        "buyer": "MRVL",
+        "link": "1-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "@Anthropic",
+        "buyer": "MSFT",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "@OpenAI",
+        "buyer": "MSFT",
+        "link": null,
+        "placement": "outside",
+        "private": true,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AAOI",
+        "buyer": "MSFT",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMD",
+        "buyer": "MSFT",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ANET",
+        "buyer": "MSFT",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "APLD",
+        "buyer": "MSFT",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ARM",
+        "buyer": "MSFT",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CAT",
+        "buyer": "MSFT",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CEG",
+        "buyer": "MSFT",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CRWV",
+        "buyer": "MSFT",
+        "link": "5-5",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CVX",
+        "buyer": "MSFT",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FTNT",
+        "buyer": "MSFT",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "IREN",
+        "buyer": "MSFT",
+        "link": "5-5",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "MRVL",
+        "buyer": "MSFT",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NBIS",
+        "buyer": "MSFT",
+        "link": "5-5",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NTAP",
+        "buyer": "MSFT",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "MSFT",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RBRK",
+        "buyer": "MSFT",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "MSFT",
+        "link": "1-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "VST",
+        "buyer": "MSFT",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "LRCX",
+        "buyer": "MU",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SIMO",
+        "buyer": "MU",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "NBIS",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "PWR",
+        "buyer": "NEE",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "XOM",
+        "buyer": "NEE",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "NFLX",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "DIS",
+        "buyer": "NFLX",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MELI",
+        "buyer": "NFLX",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RKLB",
+        "buyer": "NOC",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "NOW",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "NOW",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "NOW",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "NOW",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "000660.KS",
+        "buyer": "NVDA",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMKR",
+        "buyer": "NVDA",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ARM",
+        "buyer": "NVDA",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "COHR",
+        "buyer": "NVDA",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FN",
+        "buyer": "NVDA",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GLW",
+        "buyer": "NVDA",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "IONQ",
+        "buyer": "NVDA",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "IREN",
+        "buyer": "NVDA",
+        "link": "5-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "LITE",
+        "buyer": "NVDA",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "MRVL",
+        "buyer": "NVDA",
+        "link": "3-2",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "MU",
+        "buyer": "NVDA",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ON",
+        "buyer": "NVDA",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "SNPS",
+        "buyer": "NVDA",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "NVDA",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMD",
+        "buyer": "ORCL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ARM",
+        "buyer": "ORCL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "BE",
+        "buyer": "ORCL",
+        "link": "4-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FTNT",
+        "buyer": "ORCL",
+        "link": "7-5",
+        "placement": "downward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "MRVL",
+        "buyer": "ORCL",
+        "link": "3-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "ORCL",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "CELH",
+        "buyer": "PEP",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "PINS",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "PLTR",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "PLTR",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MA",
+        "buyer": "PYPL",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "V",
+        "buyer": "PYPL",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "IONQ",
+        "buyer": "QBTS",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "005930.KS",
+        "buyer": "QCOM",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMKR",
+        "buyer": "QCOM",
+        "link": "1-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ARM",
+        "buyer": "QCOM",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ASX",
+        "buyer": "QCOM",
+        "link": "1-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GFS",
+        "buyer": "QCOM",
+        "link": "1-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "QCOM",
+        "link": "1-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "RBRK",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "RBRK",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "RBRK",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "S",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "S",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AFRM",
+        "buyer": "SHOP",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "SIMO",
+        "link": "1-2",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "TSM",
+        "buyer": "SITM",
+        "link": "1-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "UMC",
+        "buyer": "SITM",
+        "link": "1-3",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMD",
+        "buyer": "SMCI",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "SMCI",
+        "link": "2-2",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "034020.KS",
+        "buyer": "SMR",
+        "link": "4-4",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "SNOW",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "SNOW",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "MSFT",
+        "buyer": "SNOW",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NVDA",
+        "buyer": "SPCX",
+        "link": "2-5",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "CIEN",
+        "buyer": "T",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GLW",
+        "buyer": "T",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "QBTS",
+        "buyer": "T",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VIAV",
+        "buyer": "T",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FORM",
+        "buyer": "TER",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "005930.KS",
+        "buyer": "TSLA",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMAT",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ASML",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "ENTG",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "FORM",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GFS",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "KLAC",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "LRCX",
+        "buyer": "TSM",
+        "link": "1-1",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "005930.KS",
+        "buyer": "TTD",
+        "link": "2-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "NFLX",
+        "buyer": "TTD",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "UBER",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "LCID",
+        "buyer": "UBER",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "RIVN",
+        "buyer": "UBER",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "GLW",
+        "buyer": "VZ",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "VIAV",
+        "buyer": "VZ",
+        "link": "3-3",
+        "placement": "within",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      },
+      {
+        "supplier": "AMZN",
+        "buyer": "WDAY",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "GOOGL",
+        "buyer": "WDAY",
+        "link": "5-7",
+        "placement": "upward",
+        "private": false,
+        "biddersOwnEvidence": true,
+        "suppliersOwnEvidence": false
+      },
+      {
+        "supplier": "CEG",
+        "buyer": "WMT",
+        "link": null,
+        "placement": "outside",
+        "private": false,
+        "biddersOwnEvidence": false,
+        "suppliersOwnEvidence": true
+      }
+    ],
+    "sampleCompanies": [
+      {
+        "symbol": "NVDA",
+        "buyers": [
+          "AMZN",
+          "MSFT",
+          "ORCL",
+          "CRWV",
+          "NBIS",
+          "GOOGL",
+          "@OpenAI",
+          "SPCX",
+          "IREN",
+          "DELL",
+          "BTDR",
+          "NOW",
+          "SMCI"
+        ],
+        "suppliers": [
+          "MU",
+          "TSM",
+          "COHR",
+          "FN",
+          "LITE",
+          "GLW",
+          "MRVL",
+          "SNPS",
+          "IONQ",
+          "000660.KS",
+          "AMKR",
+          "ON",
+          "ARM",
+          "IREN"
+        ],
+        "layer": 2,
+        "pairs": [
+          [
+            "AMKR",
+            "NVDA",
+            "1-2"
+          ],
+          [
+            "SNPS",
+            "NVDA",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "NVDA",
+            "1-2"
+          ],
+          [
+            "NVDA",
+            "AMZN",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "CRWV",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "GOOGL",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "IREN",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "MSFT",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "NBIS",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "ORCL",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "SPCX",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "NOW",
+            "2-7"
+          ],
+          [
+            "COHR",
+            "NVDA",
+            "3-2"
+          ],
+          [
+            "FN",
+            "NVDA",
+            "3-2"
+          ],
+          [
+            "GLW",
+            "NVDA",
+            "3-2"
+          ],
+          [
+            "LITE",
+            "NVDA",
+            "3-2"
+          ],
+          [
+            "MRVL",
+            "NVDA",
+            "3-2"
+          ],
+          [
+            "NVDA",
+            "BTDR",
+            "2-4"
+          ],
+          [
+            "IREN",
+            "NVDA",
+            "5-2"
+          ],
+          [
+            "NVDA",
+            "DELL",
+            "2-2"
+          ],
+          [
+            "000660.KS",
+            "NVDA",
+            "2-2"
+          ],
+          [
+            "ARM",
+            "NVDA",
+            "2-2"
+          ],
+          [
+            "MU",
+            "NVDA",
+            "2-2"
+          ],
+          [
+            "NVDA",
+            "SMCI",
+            "2-2"
+          ],
+          [
+            "NVDA",
+            "@OpenAI",
+            null
+          ],
+          [
+            "IONQ",
+            "NVDA",
+            null
+          ],
+          [
+            "ON",
+            "NVDA",
+            null
+          ]
+        ]
+      },
+      {
+        "symbol": "MSFT",
+        "buyers": [
+          "@Anthropic",
+          "@OpenAI",
+          "NOW",
+          "RBRK",
+          "SNOW",
+          "PLTR",
+          "MDB"
+        ],
+        "suppliers": [
+          "NVDA",
+          "AMD",
+          "CVX",
+          "CEG",
+          "VST",
+          "CRWV",
+          "NBIS",
+          "IREN",
+          "ANET",
+          "APLD",
+          "AAOI",
+          "TSM",
+          "CAT",
+          "MRVL",
+          "FTNT",
+          "NTAP",
+          "ARM",
+          "RBRK",
+          "@Anthropic",
+          "@OpenAI"
+        ],
+        "layer": 5,
+        "pairs": [
+          [
+            "MSFT",
+            "MDB",
+            "5-7"
+          ],
+          [
+            "MSFT",
+            "NOW",
+            "5-7"
+          ],
+          [
+            "MSFT",
+            "PLTR",
+            "5-7"
+          ],
+          [
+            "MSFT",
+            "RBRK",
+            "5-7"
+          ],
+          [
+            "MSFT",
+            "SNOW",
+            "5-7"
+          ],
+          [
+            "AMD",
+            "MSFT",
+            "2-5"
+          ],
+          [
+            "ARM",
+            "MSFT",
+            "2-5"
+          ],
+          [
+            "NTAP",
+            "MSFT",
+            "2-5"
+          ],
+          [
+            "NVDA",
+            "MSFT",
+            "2-5"
+          ],
+          [
+            "APLD",
+            "MSFT",
+            "4-5"
+          ],
+          [
+            "CAT",
+            "MSFT",
+            "4-5"
+          ],
+          [
+            "CEG",
+            "MSFT",
+            "4-5"
+          ],
+          [
+            "CVX",
+            "MSFT",
+            "4-5"
+          ],
+          [
+            "VST",
+            "MSFT",
+            "4-5"
+          ],
+          [
+            "AAOI",
+            "MSFT",
+            "3-5"
+          ],
+          [
+            "ANET",
+            "MSFT",
+            "3-5"
+          ],
+          [
+            "MRVL",
+            "MSFT",
+            "3-5"
+          ],
+          [
+            "FTNT",
+            "MSFT",
+            "7-5"
+          ],
+          [
+            "RBRK",
+            "MSFT",
+            "7-5"
+          ],
+          [
+            "TSM",
+            "MSFT",
+            "1-5"
+          ],
+          [
+            "CRWV",
+            "MSFT",
+            "5-5"
+          ],
+          [
+            "IREN",
+            "MSFT",
+            "5-5"
+          ],
+          [
+            "NBIS",
+            "MSFT",
+            "5-5"
+          ],
+          [
+            "MSFT",
+            "@Anthropic",
+            null
+          ],
+          [
+            "MSFT",
+            "@OpenAI",
+            null
+          ],
+          [
+            "@Anthropic",
+            "MSFT",
+            null
+          ],
+          [
+            "@OpenAI",
+            "MSFT",
+            null
+          ]
+        ]
+      },
+      {
+        "symbol": "TSM",
+        "buyers": [
+          "NVDA",
+          "AMD",
+          "AVGO",
+          "MSFT",
+          "INTC",
+          "AAPL",
+          "QCOM",
+          "SIMO",
+          "SITM",
+          "LSCC",
+          "ALAB"
+        ],
+        "suppliers": [
+          "ASML",
+          "LRCX",
+          "GFS",
+          "ENTG",
+          "FORM",
+          "AMAT",
+          "KLAC"
+        ],
+        "layer": 1,
+        "pairs": [
+          [
+            "TSM",
+            "AMD",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "AVGO",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "INTC",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "LSCC",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "NVDA",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "SIMO",
+            "1-2"
+          ],
+          [
+            "TSM",
+            "ALAB",
+            "1-3"
+          ],
+          [
+            "TSM",
+            "SITM",
+            "1-3"
+          ],
+          [
+            "TSM",
+            "AAPL",
+            "1-7"
+          ],
+          [
+            "TSM",
+            "QCOM",
+            "1-7"
+          ],
+          [
+            "TSM",
+            "MSFT",
+            "1-5"
+          ],
+          [
+            "AMAT",
+            "TSM",
+            "1-1"
+          ],
+          [
+            "ASML",
+            "TSM",
+            "1-1"
+          ],
+          [
+            "ENTG",
+            "TSM",
+            "1-1"
+          ],
+          [
+            "FORM",
+            "TSM",
+            "1-1"
+          ],
+          [
+            "GFS",
+            "TSM",
+            "1-1"
+          ],
+          [
+            "KLAC",
+            "TSM",
+            "1-1"
+          ],
+          [
+            "LRCX",
+            "TSM",
+            "1-1"
+          ]
+        ]
+      }
+    ],
+    "unsignedExample": {
+      "kind": "supply",
+      "from": "NEE",
+      "to": "XOM",
+      "said": [
+        {
+          "by": "XOM",
+          "field": "customers",
+          "text": "데이터센터 개발사·하이퍼스케일러 (NextEra 발전소를 통한 잠재 고객, 계약 미체결)"
+        }
+      ]
+    },
+    "supplyEdgesWithUncertaintyWords": [
+      [
+        "AAPL",
+        "GOOGL"
+      ],
+      [
+        "AAPL",
+        "SITM"
+      ],
+      [
+        "AAPL",
+        "TSM"
+      ],
+      [
+        "META",
+        "OKLO"
+      ],
+      [
+        "MSFT",
+        "APLD"
+      ],
+      [
+        "MSFT",
+        "CEG"
+      ],
+      [
+        "NEE",
+        "XOM"
+      ],
+      [
+        "NVDA",
+        "IONQ"
+      ],
+      [
+        "NVDA",
+        "TSM"
+      ],
+      [
+        "ORCL",
+        "ARM"
+      ],
+      [
+        "ORCL",
+        "NVDA"
+      ],
+      [
+        "TSM",
+        "ASML"
+      ],
+      [
+        "UBER",
+        "RIVN"
+      ]
+    ]
+  },
+  "capital": {
+    "reviewedAt": "2026-11-19",
+    "stale": false,
+    "companies": 25,
+    "deals": 43,
+    "byType": {
+      "equity": 13,
+      "guarantee": 5,
+      "cloud-commit": 19,
+      "purchase": 3,
+      "debt": 2,
+      "lease": 1
+    },
+    "bySourceKind": {
+      "company": 12,
+      "filing": 30,
+      "report": 1
+    },
+    "amountsByUnit": {
+      "usd-bn": 39,
+      "gw": 3
+    },
+    "sourceLinks": 43,
+    "focuses": [
+      {
+        "id": "@OpenAI",
+        "name": "오픈AI",
+        "count": 15,
+        "incoming": [
+          {
+            "id": "nvda-sbenergy-ohio-guarantee",
+            "counterparty": "NVDA",
+            "other": "@SBEnergy",
+            "share": 1
+          },
+          {
+            "id": "amzn-openai-equity",
+            "counterparty": "AMZN",
+            "other": null,
+            "share": 0.47619047619047616
+          },
+          {
+            "id": "nvda-openai-equity-2026",
+            "counterparty": "NVDA",
+            "other": null,
+            "share": 0.2857142857142857
+          },
+          {
+            "id": "softbank-openai-followon",
+            "counterparty": "@SoftBank",
+            "other": null,
+            "share": 0.2857142857142857
+          },
+          {
+            "id": "msft-openai-equity",
+            "counterparty": "MSFT",
+            "other": null,
+            "share": 0.12380952380952381
+          },
+          {
+            "id": "amd-openai-warrant",
+            "counterparty": "AMD",
+            "other": null,
+            "share": null
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "openai-oracle-cloud",
+            "counterparty": "ORCL",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "openai-azure-250bn",
+            "counterparty": "MSFT",
+            "other": null,
+            "share": 0.8333333333333334
+          },
+          {
+            "id": "openai-aws-100bn-expansion",
+            "counterparty": "AMZN",
+            "other": null,
+            "share": 0.3333333333333333
+          },
+          {
+            "id": "openai-aws-38bn",
+            "counterparty": "AMZN",
+            "other": null,
+            "share": 0.12666666666666668
+          },
+          {
+            "id": "openai-crwv-22bn",
+            "counterparty": "CRWV",
+            "other": null,
+            "share": 0.07466666666666666
+          },
+          {
+            "id": "openai-cbrs-loan",
+            "counterparty": "CBRS",
+            "other": null,
+            "share": 0.0033333333333333335
+          },
+          {
+            "id": "openai-cbrs-750mw",
+            "counterparty": "CBRS",
+            "other": null,
+            "share": null
+          },
+          {
+            "id": "openai-avgo-10gw",
+            "counterparty": "AVGO",
+            "other": null,
+            "share": null
+          },
+          {
+            "id": "openai-amd-6gw",
+            "counterparty": "AMD",
+            "other": null,
+            "share": null
+          }
+        ],
+        "both": [
+          "AMD",
+          "AMZN",
+          "MSFT"
+        ]
+      },
+      {
+        "id": "@Anthropic",
+        "name": "앤트로픽",
+        "count": 14,
+        "incoming": [
+          {
+            "id": "avgo-anthropic-notes",
+            "counterparty": "AVGO",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "googl-anthropic-equity",
+            "counterparty": "GOOGL",
+            "other": null,
+            "share": 0.7142857142857143
+          },
+          {
+            "id": "googl-wulf-anthropic-backstop",
+            "counterparty": "GOOGL",
+            "other": "WULF",
+            "share": 0.4523809523809524
+          },
+          {
+            "id": "amzn-anthropic-equity",
+            "counterparty": "AMZN",
+            "other": null,
+            "share": 0.42857142857142855
+          },
+          {
+            "id": "nvda-anthropic-equity",
+            "counterparty": "NVDA",
+            "other": null,
+            "share": 0.23809523809523808
+          },
+          {
+            "id": "msft-anthropic-equity",
+            "counterparty": "MSFT",
+            "other": null,
+            "share": 0.11904761904761904
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "anthropic-avgo-tpu-lease",
+            "counterparty": "AVGO",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "anthropic-googl-cloud",
+            "counterparty": "GOOGL",
+            "other": null,
+            "share": 0.7524813895781638
+          },
+          {
+            "id": "anthropic-spcx-compute",
+            "counterparty": "SPCX",
+            "other": null,
+            "share": 0.7475186104218363
+          },
+          {
+            "id": "anthropic-amzn-cloud",
+            "counterparty": "AMZN",
+            "other": null,
+            "share": 0.6823821339950372
+          },
+          {
+            "id": "anthropic-msft-cloud",
+            "counterparty": "MSFT",
+            "other": null,
+            "share": 0.2928039702233251
+          },
+          {
+            "id": "anthropic-nscale-gpu",
+            "counterparty": "@Nscale",
+            "other": null,
+            "share": 0.27667493796526055
+          },
+          {
+            "id": "anthropic-lambda-gpu",
+            "counterparty": "@Lambda",
+            "other": null,
+            "share": 0.25620347394540943
+          },
+          {
+            "id": "anthropic-amd-helios",
+            "counterparty": "AMD",
+            "other": null,
+            "share": 0.12406947890818859
+          }
+        ],
+        "both": [
+          "AMZN",
+          "AVGO",
+          "GOOGL",
+          "MSFT"
+        ]
+      },
+      {
+        "id": "NVDA",
+        "name": "엔비디아",
+        "count": 7,
+        "incoming": [],
+        "outgoing": [
+          {
+            "id": "nvda-sbenergy-ohio-guarantee",
+            "counterparty": "@SBEnergy",
+            "other": "@OpenAI",
+            "share": 1
+          },
+          {
+            "id": "nvda-openai-equity-2026",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 0.2857142857142857
+          },
+          {
+            "id": "nvda-anthropic-equity",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 0.09523809523809523
+          },
+          {
+            "id": "nvda-crwv-capacity-backstop",
+            "counterparty": "CRWV",
+            "other": null,
+            "share": 0.06
+          },
+          {
+            "id": "nvda-intc-equity",
+            "counterparty": "INTC",
+            "other": null,
+            "share": 0.047619047619047616
+          },
+          {
+            "id": "nvda-crwv-equity",
+            "counterparty": "CRWV",
+            "other": null,
+            "share": 0.01904761904761905
+          },
+          {
+            "id": "nvda-sbenergy-equity",
+            "counterparty": "@SBEnergy",
+            "other": null,
+            "share": 0.014285714285714285
+          }
+        ],
+        "both": []
+      },
+      {
+        "id": "MSFT",
+        "name": "마이크로소프트",
+        "count": 6,
+        "incoming": [
+          {
+            "id": "openai-azure-250bn",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "anthropic-msft-cloud",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 0.18880000000000002
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "msft-nbis-17bn",
+            "counterparty": "NBIS",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "msft-openai-equity",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 0.7471264367816093
+          },
+          {
+            "id": "msft-iren-9bn",
+            "counterparty": "IREN",
+            "other": null,
+            "share": 0.5574712643678161
+          },
+          {
+            "id": "msft-anthropic-equity",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 0.2873563218390805
+          }
+        ],
+        "both": [
+          "@Anthropic",
+          "@OpenAI"
+        ]
+      },
+      {
+        "id": "GOOGL",
+        "name": "알파벳(구글)",
+        "count": 6,
+        "incoming": [
+          {
+            "id": "anthropic-googl-cloud",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "googl-anthropic-equity",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "googl-wulf-anthropic-backstop",
+            "counterparty": "WULF",
+            "other": "@Anthropic",
+            "share": 0.6333333333333333
+          },
+          {
+            "id": "googl-hut-fluidstack-backstop",
+            "counterparty": "HUT",
+            "other": "@Fluidstack",
+            "share": 0.23333333333333334
+          },
+          {
+            "id": "googl-wulf-fluidstack-backstop",
+            "counterparty": "WULF",
+            "other": "@Fluidstack",
+            "share": 0.10666666666666667
+          },
+          {
+            "id": "googl-cifr-fluidstack-backstop",
+            "counterparty": "CIFR",
+            "other": "@Fluidstack",
+            "share": 0.04666666666666666
+          }
+        ],
+        "both": [
+          "@Anthropic"
+        ]
+      },
+      {
+        "id": "META",
+        "name": "메타",
+        "count": 5,
+        "incoming": [
+          {
+            "id": "owl-meta-hyperion-jv",
+            "counterparty": "OWL",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "meta-nbis-27bn",
+            "counterparty": "NBIS",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "meta-crwv-21bn",
+            "counterparty": "CRWV",
+            "other": null,
+            "share": 0.7777777777777778
+          },
+          {
+            "id": "meta-crwv-14bn",
+            "counterparty": "CRWV",
+            "other": null,
+            "share": 0.5259259259259259
+          },
+          {
+            "id": "meta-nbis-3bn",
+            "counterparty": "NBIS",
+            "other": null,
+            "share": 0.10740740740740741
+          }
+        ],
+        "both": []
+      },
+      {
+        "id": "AMZN",
+        "name": "아마존",
+        "count": 5,
+        "incoming": [
+          {
+            "id": "anthropic-amzn-cloud",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "openai-aws-100bn-expansion",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 0.9090909090909091
+          },
+          {
+            "id": "openai-aws-38bn",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 0.34545454545454546
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "amzn-openai-equity",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "amzn-anthropic-equity",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 0.36
+          }
+        ],
+        "both": [
+          "@Anthropic",
+          "@OpenAI"
+        ]
+      },
+      {
+        "id": "CRWV",
+        "name": "코어위브",
+        "count": 5,
+        "incoming": [
+          {
+            "id": "openai-crwv-22bn",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "meta-crwv-21bn",
+            "counterparty": "META",
+            "other": null,
+            "share": 0.9375000000000001
+          },
+          {
+            "id": "meta-crwv-14bn",
+            "counterparty": "META",
+            "other": null,
+            "share": 0.6339285714285714
+          },
+          {
+            "id": "nvda-crwv-capacity-backstop",
+            "counterparty": "NVDA",
+            "other": null,
+            "share": 0.28125
+          },
+          {
+            "id": "nvda-crwv-equity",
+            "counterparty": "NVDA",
+            "other": null,
+            "share": 0.08928571428571429
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "NBIS",
+        "name": "네비우스",
+        "count": 3,
+        "incoming": [
+          {
+            "id": "meta-nbis-27bn",
+            "counterparty": "META",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "msft-nbis-17bn",
+            "counterparty": "MSFT",
+            "other": null,
+            "share": 0.6444444444444444
+          },
+          {
+            "id": "meta-nbis-3bn",
+            "counterparty": "META",
+            "other": null,
+            "share": 0.10740740740740741
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "AVGO",
+        "name": "브로드컴",
+        "count": 3,
+        "incoming": [
+          {
+            "id": "anthropic-avgo-tpu-lease",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "openai-avgo-10gw",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": null
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "avgo-anthropic-notes",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "both": [
+          "@Anthropic"
+        ]
+      },
+      {
+        "id": "@Fluidstack",
+        "name": "플루이드스택",
+        "count": 3,
+        "incoming": [
+          {
+            "id": "googl-hut-fluidstack-backstop",
+            "counterparty": "GOOGL",
+            "other": "HUT",
+            "share": 1
+          },
+          {
+            "id": "googl-wulf-fluidstack-backstop",
+            "counterparty": "GOOGL",
+            "other": "WULF",
+            "share": 0.4571428571428572
+          },
+          {
+            "id": "googl-cifr-fluidstack-backstop",
+            "counterparty": "GOOGL",
+            "other": "CIFR",
+            "share": 0.19999999999999998
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "AMD",
+        "name": "AMD",
+        "count": 3,
+        "incoming": [
+          {
+            "id": "anthropic-amd-helios",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "openai-amd-6gw",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": null
+          }
+        ],
+        "outgoing": [
+          {
+            "id": "amd-openai-warrant",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": null
+          }
+        ],
+        "both": [
+          "@OpenAI"
+        ]
+      },
+      {
+        "id": "CBRS",
+        "name": "세레브라스",
+        "count": 2,
+        "incoming": [
+          {
+            "id": "openai-cbrs-loan",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 1
+          },
+          {
+            "id": "openai-cbrs-750mw",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": null
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "WULF",
+        "name": "테라울프",
+        "count": 2,
+        "incoming": [
+          {
+            "id": "googl-wulf-anthropic-backstop",
+            "counterparty": "GOOGL",
+            "other": "@Anthropic",
+            "share": 1
+          },
+          {
+            "id": "googl-wulf-fluidstack-backstop",
+            "counterparty": "GOOGL",
+            "other": "@Fluidstack",
+            "share": 0.16842105263157894
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "@SBEnergy",
+        "name": "SB에너지",
+        "count": 2,
+        "incoming": [
+          {
+            "id": "nvda-sbenergy-ohio-guarantee",
+            "counterparty": "NVDA",
+            "other": "@OpenAI",
+            "share": 1
+          },
+          {
+            "id": "nvda-sbenergy-equity",
+            "counterparty": "NVDA",
+            "other": null,
+            "share": 0.014285714285714285
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "@Lambda",
+        "name": "람다",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "anthropic-lambda-gpu",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "OWL",
+        "name": "블루아울 캐피털",
+        "count": 1,
+        "incoming": [],
+        "outgoing": [
+          {
+            "id": "owl-meta-hyperion-jv",
+            "counterparty": "META",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "both": []
+      },
+      {
+        "id": "CIFR",
+        "name": "사이퍼 디지털",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "googl-cifr-fluidstack-backstop",
+            "counterparty": "GOOGL",
+            "other": "@Fluidstack",
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "@SoftBank",
+        "name": "소프트뱅크그룹",
+        "count": 1,
+        "incoming": [],
+        "outgoing": [
+          {
+            "id": "softbank-openai-followon",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "both": []
+      },
+      {
+        "id": "SPCX",
+        "name": "스페이스X(xAI 포함)",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "anthropic-spcx-compute",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "IREN",
+        "name": "아이렌",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "msft-iren-9bn",
+            "counterparty": "MSFT",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "@Nscale",
+        "name": "엔스케일",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "anthropic-nscale-gpu",
+            "counterparty": "@Anthropic",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "ORCL",
+        "name": "오라클",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "openai-oracle-cloud",
+            "counterparty": "@OpenAI",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "INTC",
+        "name": "인텔",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "nvda-intc-equity",
+            "counterparty": "NVDA",
+            "other": null,
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      },
+      {
+        "id": "HUT",
+        "name": "헛 8",
+        "count": 1,
+        "incoming": [
+          {
+            "id": "googl-hut-fluidstack-backstop",
+            "counterparty": "GOOGL",
+            "other": "@Fluidstack",
+            "share": 1
+          }
+        ],
+        "outgoing": [],
+        "both": []
+      }
+    ],
+    "sample": [
+      {
+        "id": "nvda-sbenergy-ohio-guarantee",
+        "from": "NVDA",
+        "to": "@SBEnergy",
+        "onBehalfOf": "@OpenAI",
+        "kind": "guarantee",
+        "what": "오하이오 PORTS-Pike 캠퍼스(오픈AI에 20년 임대, 엔비디아 장비 전용) 약 4.25GW의 토지·전력·건물 조성에 엔비디아가 신용 보증 제공. 건물이 가동 준비될 때마다 보증이 발효되며 첫 발효는 2029 회계연도 예상. 약 3.75~3.8GW 추가 보증 선택권 보유",
+        "amount": 105,
+        "unit": "usd-bn",
+        "amountBasis": "보증 최대 한도(단계적 발효, 2026-10-25 기준 지급액 0)",
+        "announced": "2026-08-17",
+        "dateBasis": "발표일",
+        "status": "계약 체결",
+        "sourceKind": "filing",
+        "sources": [
+          {
+            "publisher": "NVIDIA (SEC 10-Q)",
+            "title": "Form 10-Q for the quarter ended July 26, 2026",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+            "date": "2026-08-26"
+          },
+          {
+            "publisher": "NVIDIA (SEC 8-K Exhibit)",
+            "title": "CFO Commentary on Third Quarter Fiscal 2027 Results",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+            "date": "2026-11-17"
+          },
+          {
+            "publisher": "NVIDIA",
+            "title": "NVIDIA Guarantees SB Energy's PORTS-Pike Technology Campus in Ohio to Exclusively Host NVIDIA AI Compute",
+            "url": "https://nvidianews.nvidia.com/news/nvidia-guarantees-sb-energy-s-ports-pike-technology-campus-in-ohio-to-exclusively-host-nvidia-ai-compute",
+            "date": "2026-08-17"
+          }
+        ]
+      },
+      {
+        "id": "openai-aws-38bn",
+        "from": "@OpenAI",
+        "to": "AMZN",
+        "kind": "cloud-commit",
+        "what": "오픈AI가 AWS 인프라 사용에 380억 달러 약정. 7년에 걸쳐 확대, 전체 용량은 2026년 말 이전 배치 목표",
+        "amount": 38,
+        "unit": "usd-bn",
+        "amountBasis": "약정 총액",
+        "announced": "2025-11-03",
+        "dateBasis": "발표일",
+        "status": "집행 중",
+        "sourceKind": "company",
+        "sources": [
+          {
+            "publisher": "Amazon",
+            "title": "AWS and OpenAI announce multi-year strategic partnership",
+            "url": "https://www.aboutamazon.com/news/aws/aws-open-ai-workloads-compute-infrastructure",
+            "date": "2025-11-03"
+          }
+        ]
+      },
+      {
+        "id": "openai-aws-100bn-expansion",
+        "from": "@OpenAI",
+        "to": "AMZN",
+        "kind": "cloud-commit",
+        "what": "기존 380억 달러 AWS 약정을 8년간 1,000억 달러 확대. 트레이니엄3·4 기반 약 2GW 용량 사용",
+        "amount": 100,
+        "unit": "usd-bn",
+        "amountBasis": "증액분 약정(기존 380억 달러 별도)",
+        "announced": "2026-02-27",
+        "dateBasis": "발표일",
+        "status": "계약 체결",
+        "sourceKind": "filing",
+        "sources": [
+          {
+            "publisher": "Amazon (SEC 10-Q)",
+            "title": "Form 10-Q for the quarter ended September 30, 2026",
+            "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+            "date": "2026-10-30"
+          },
+          {
+            "publisher": "Amazon",
+            "title": "OpenAI and Amazon announce strategic partnership",
+            "url": "https://aboutamazon.com/news/aws/amazon-open-ai-strategic-partnership-investment",
+            "date": "2026-02-27"
+          }
+        ]
+      },
+      {
+        "id": "openai-azure-250bn",
+        "from": "@OpenAI",
+        "to": "MSFT",
+        "kind": "cloud-commit",
+        "what": "오픈AI가 애저 서비스 2,500억 달러 추가 구매 약정. 마이크로소프트는 컴퓨팅 우선협상권을 포기",
+        "amount": 250,
+        "unit": "usd-bn",
+        "amountBasis": "추가 구매 약정(기간 미공시)",
+        "announced": "2025-10-28",
+        "dateBasis": "발표일",
+        "status": "계약 체결",
+        "sourceKind": "company",
+        "sources": [
+          {
+            "publisher": "Microsoft",
+            "title": "The next chapter of the Microsoft–OpenAI partnership",
+            "url": "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/",
+            "date": "2025-10-28"
+          }
+        ]
+      }
+    ]
+  },
+  "taxonomy": {
+    "nodes": 95,
+    "explicit": 72,
+    "cross": 22,
+    "navigable": 188,
+    "grouped": 188,
+    "byType": {
+      "contains": 6,
+      "conditional": 54,
+      "requires": 10,
+      "basis": 6,
+      "constrains": 12,
+      "substitute": 10,
+      "property": 2,
+      "complement": 12,
+      "component": 12,
+      "next-step": 12,
+      "supplies": 10,
+      "measures": 20,
+      "learning": 22
+    },
+    "directedTypes": {
+      "contains": true,
+      "component": true,
+      "basis": true,
+      "property": true,
+      "next-step": true,
+      "supplies": true,
+      "substitute": false,
+      "complement": false,
+      "requires": true,
+      "constrains": true,
+      "conditional": true,
+      "measures": true,
+      "learning": true
+    },
+    "unmappedCrossSources": [],
+    "typedIsolates": [],
+    "referenceEntries": 43,
+    "referencePublication": {
+      "EDUCATIONAL_REFERENCE_ONLY": 43
+    },
+    "timestamps": {
+      "reviewed": "2026-08-18",
+      "currentEntries": 0
+    },
+    "routes": 227,
+    "chain": {
+      "stages": [
+        {
+          "id": "power",
+          "label": "전력",
+          "atlasNodes": [
+            "power-generation",
+            "power-transmission",
+            "power-interconnection",
+            "power-transformer",
+            "power-it-load"
+          ],
+          "guideNodes": [
+            {
+              "id": "generation-grid",
+              "label": "발전·송전망"
+            },
+            {
+              "id": "substation-distribution",
+              "label": "변전·배전 장비"
+            }
+          ],
+          "capex": [
+            {
+              "id": "power",
+              "label": "전력",
+              "share": 20,
+              "parts": "계통 연결·자가발전 10, 전력 분배 6.5, 현장 배전 3.5"
+            }
+          ],
+          "leadTimes": [
+            {
+              "item": "가스터빈",
+              "weeks": [
+                260,
+                420
+              ]
+            },
+            {
+              "item": "변압기",
+              "weeks": [
+                104,
+                260
+              ]
+            },
+            {
+              "item": "MW급 스위치기어",
+              "weeks": [
+                52,
+                104
+              ]
+            }
+          ],
+          "bigtech": null
+        },
+        {
+          "id": "site",
+          "label": "데이터센터 부지·건설",
+          "atlasNodes": [
+            "aidc-pue"
+          ],
+          "guideNodes": [
+            {
+              "id": "construction-electrical",
+              "label": "건설·전기 설비"
+            }
+          ],
+          "capex": [
+            {
+              "id": "facility",
+              "label": "시설·건설",
+              "share": 7.5,
+              "parts": "데이터센터 건물·부지·건설"
+            }
+          ],
+          "leadTimes": [],
+          "bigtech": null
+        },
+        {
+          "id": "cooling-server",
+          "label": "냉각·서버·네트워크",
+          "atlasNodes": [
+            "aidc-rack-density",
+            "aidc-liquid-cooling",
+            "aidc-thermal-design",
+            "aidc-server-platform",
+            "network-fabric"
+          ],
+          "guideNodes": [
+            {
+              "id": "thermal",
+              "label": "열관리·안전"
+            },
+            {
+              "id": "optical-network",
+              "label": "광·네트워크 연결망"
+            }
+          ],
+          "capex": [
+            {
+              "id": "cooling",
+              "label": "냉각",
+              "share": 7.5,
+              "parts": "액체·공랭 냉각 설비"
+            },
+            {
+              "id": "network",
+              "label": "네트워크",
+              "share": 15,
+              "parts": "광 트랜시버 5.5, 스위치 4.5, 네트워크 칩 3, 케이블 2"
+            }
+          ],
+          "leadTimes": [
+            {
+              "item": "800G 광 모듈",
+              "weeks": [
+                40,
+                60
+              ]
+            }
+          ],
+          "bigtech": null
+        },
+        {
+          "id": "chip",
+          "label": "칩",
+          "atlasNodes": [
+            "compute-gpu",
+            "compute-asic",
+            "memory-dram-hbm",
+            "package-2-5d"
+          ],
+          "guideNodes": [
+            {
+              "id": "rack-system",
+              "label": "AI 랙 시스템"
+            }
+          ],
+          "capex": [
+            {
+              "id": "semis",
+              "label": "반도체",
+              "share": 50,
+              "parts": "가속기 25, 메모리 15, CPU·서버 10 (이 중 반도체 장비 약 8)"
+            }
+          ],
+          "leadTimes": [
+            {
+              "item": "니어라인 HDD",
+              "weeks": [
+                50,
+                104
+              ]
+            },
+            {
+              "item": "CoWoS 패키징",
+              "weeks": [
+                40,
+                60
+              ]
+            },
+            {
+              "item": "ABF 기판",
+              "weeks": [
+                48,
+                56
+              ]
+            },
+            {
+              "item": "HBM",
+              "weeks": [
+                40,
+                52
+              ]
+            },
+            {
+              "item": "DRAM",
+              "weeks": [
+                20,
+                40
+              ]
+            },
+            {
+              "item": "GPU 시스템",
+              "weeks": [
+                20,
+                30
+              ]
+            },
+            {
+              "item": "NAND",
+              "weeks": [
+                16,
+                26
+              ]
+            },
+            {
+              "item": "MLCC",
+              "weeks": [
+                12,
+                30
+              ]
+            }
+          ],
+          "bigtech": null
+        },
+        {
+          "id": "cloud",
+          "label": "클라우드",
+          "atlasNodes": [
+            "cloud-hyperscaler",
+            "cloud-ai-service",
+            "cloud-commitments"
+          ],
+          "guideNodes": [
+            {
+              "id": "demand-offtake",
+              "label": "수요·장기 사용 계약"
+            }
+          ],
+          "capex": [],
+          "leadTimes": [],
+          "bigtech": {
+            "members": [
+              "MSFT",
+              "GOOGL",
+              "AMZN",
+              "META",
+              "ORCL"
+            ],
+            "capex": 691015000000,
+            "ocf": 723756000000,
+            "fcf": 32741000000,
+            "capexToOcfPct": 95.5,
+            "endRange": [
+              "2026-08-31",
+              "2026-09-30"
+            ],
+            "complete": true
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "power",
+          "to": "site",
+          "label": "부지 전력",
+          "criticality": "structural"
+        },
+        {
+          "from": "site",
+          "to": "cooling-server",
+          "label": "운영 시설",
+          "criticality": "structural"
+        },
+        {
+          "from": "cooling-server",
+          "to": "chip",
+          "label": "지속 랙 부하",
+          "criticality": "structural"
+        },
+        {
+          "from": "chip",
+          "to": "cloud",
+          "label": "토큰·서비스",
+          "criticality": "conditional"
+        }
+      ],
+      "guideAsOf": "2026-08-15"
+    }
+  },
+  "fixtures": {
+    "invalidCapitalFields": {
+      "showsEdges": [
+        "bad-guarantee",
+        "bad-amount",
+        "future-deal"
+      ],
+      "reviewedAt": "2027-01-01",
+      "stale": false
+    },
+    "invalidDeepLink": {
+      "requested": "UNKNOWN",
+      "selected": "@OpenAI",
+      "generatedParams": {
+        "mode": "aimap",
+        "map": "capital",
+        "node": "UNKNOWN"
+      }
+    },
+    "conflatedTextFlow": {
+      "kind": "supply",
+      "from": "MSFT",
+      "to": "NVDA",
+      "said": [
+        {
+          "by": "MSFT",
+          "field": "moneyFlow",
+          "text": "Microsoft → NVIDIA: 그래픽 칩 대금",
+          "what": "그래픽 칩 대금"
+        },
+        {
+          "by": "NVDA",
+          "field": "customers",
+          "text": "Microsoft — 가능성 검토 중"
+        }
+      ]
+    },
+    "mentionParsing": [
+      "MSFT"
+    ],
+    "datacenterUsesUndatedFreshness": {
+      "members": [
+        "MSFT",
+        "GOOGL",
+        "AMZN",
+        "META",
+        "ORCL"
+      ],
+      "capex": 691015000000,
+      "ocf": 723756000000,
+      "fcf": 32741000000,
+      "capexToOcfPct": 95.5,
+      "endRange": [
+        "2026-08-31",
+        "2026-09-30"
+      ],
+      "complete": true
+    },
+    "privateIdAcrossConsumers": {
+      "id": "@OpenAI",
+      "supplyPairs": 10,
+      "neighborhood": null
+    },
+    "sameRankDifferentUnits": [
+      [
+        "TSM",
+        {
+          "value": 320,
+          "unit": "TWD bn",
+          "period": "FY"
+        }
+      ],
+      [
+        "MSFT",
+        {
+          "value": 100,
+          "unit": "USD bn",
+          "period": "FY"
+        }
+      ]
+    ]
+  }
+}

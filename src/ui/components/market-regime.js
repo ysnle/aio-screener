@@ -9,18 +9,20 @@ import { principleLink } from './principle-link.js';
 import { AXIS_REASON_LABEL, alignInput, buildCloseSeries, isUsable, priceChecks, sessionPointBack } from '../../domain/briefing/market-read.js';
 import { hyObservation } from '../../domain/market/credit/credit-read.js';
 import { koreaIndexParts, requestRegimeMacroHistory } from './home-regime.js';
-import { koreaRunSaid } from '../../domain/market/korea/korea-session-link.js';
-import { factorTallyName } from '../../domain/content/display-names.js';
+import { koreaSessionHead } from '../../domain/market/korea/korea-session-link.js';
+import { quoteIsNow } from '../../domain/market/session/quote-now.js';
+import { verdictTallyName } from '../../domain/content/display-names.js';
+import { faceUnits } from '../../domain/content/face-terms.js';
+import { distanceFace } from '../../domain/market/regime/distance-face.js';
 import { previousRegime } from '../../domain/briefing/daily-diff.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
-import { regimeFlow } from '../../domain/market/story/page-flow.js';
 import { renderNextSteps, openRouteSection } from './page-flow.js';
 import { createTrendChart } from './trend-chart.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { buildRegimeAxisHistory, buildKoreaRegimeObservations } from '../../domain/market/regime/regime-scenarios.js';
 import { renderRegimeRadar } from './regime-radar.js';
-import { refreshScenarioArtifacts, renderMacroCrossroads } from './macro-crossroads.js';
+import { refreshScenarioArtifacts } from './scenario-nav.js';
 import { el } from './dom.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { signedText } from '../../domain/shared/number.js';
@@ -54,17 +56,6 @@ function chartPanel(doc, charts, range) {
   panel.append(caption, plot, note);
   show(charts[0]);
   return panel;
-}
-
-// The three market flows (고른 상승 / 소수 종목 주도 / 동반 약세) are 시장 폭's (market-structure.js); the scenario lead
-// carries one line to them.
-function structureLink(doc, root, outlook) {
-  const lead = (outlook?.items || []).find((item) => item.id === outlook?.leadId);
-  if (!lead) return null;
-  const button = el(doc, 'button', `시장 구조 '${lead.title}'에 가장 가까움 · ${lead.fit} → 시장 폭`, 'flow-next-link xr-structure-link');
-  button.type = 'button';
-  button.addEventListener('click', () => openRouteSection(doc, root, 'breadth', 'regime-structure'));
-  return button;
 }
 
 // 개편 v2 (3b): the axis table's row labels, the academic line under each opened row (authors · year only) and
@@ -122,8 +113,15 @@ function faceValue(row, close = '') {
     const widening = row.id === 'credit' && row.state === 'burden' ? String(value).match(/20거래일(?:\([^)]*\))? [+-]\d+bp/)?.[0] : null;
     return [head.trim(), ...(widening ? [widening] : []), ...rest.map((part) => part.trim()).filter((part) => DAY_PART.test(part) && part !== close)].join(', ');
   };
-  return headline(row).map(([label, value]) => `${label.replace(/\s*\(.*\)$/, '')} ${face(value)}`).join(', ');
+  // The face's unit is %p (bp stays in the raw table), and the high-yield spread is named for what it is.
+  return faceUnits(headline(row).map(([label, value]) => `${FACE_LABEL[label.replace(/\s*\(.*\)$/, '')] || label.replace(/\s*\(.*\)$/, '')} ${face(value)}`).join(', '));
 }
+
+// Evidence labels whose face name is a plain one (the raw table keeps the evidence label).
+const FACE_LABEL = Object.freeze({ '하이일드 스프레드': '하이일드 국채 대비 추가 금리' });
+
+// A factor's distance to its next state in plain words (distance-face.js, shared with 시장 폭's flip line).
+export { distanceFace };
 
 // The five-session change of each axis's headline series, from the same completed closes the axis reads.
 export function fiveDayChange(id, inputs, asOf) {
@@ -165,7 +163,7 @@ function axisFace(doc, row, close = '') {
   // One cell per factor (DESIGN §4 지금 1): title, state, headline value and the distance to the next state; the condition
   // behind that distance is its hover and the raw table's (axisRaw), the three nearest prices the 가격 조건 block's.
   const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: TONE[row.state] || 'neutral', value: faceValue(row, close),
-    distance: d?.label || '', distanceTitle: d ? `${d.condition}${alsoText(d)} ${row.title} → ${d.towardLabel}` : String(row.flip || '') });
+    distance: distanceFace(d), distanceTitle: d ? `${d.label} — ${d.condition}${alsoText(d)} ${row.title} → ${d.towardLabel}` : String(row.flip || '') });
   card.dataset.axis = row.id;
   card.dataset.state = row.state;
   // An observation on another date than the page's close says so on the row (a staleness fact); a row whose headline is of
@@ -249,8 +247,8 @@ function heroSide(doc, regime, previous) {
       for (let i = 0; i < counts[state]; i += 1) bar.append(el(doc, 'span', null, `mk-tally__seg is-${state}`));
     }
     const legend = el(doc, 'div', null, 'mk-tally__legend');
-    // DESIGN §3: the tally names what it counts — these six 시장 상태 indicators, not 매크로's factor list (macro-board.js).
-    legend.append(el(doc, 'span', factorTallyName('시장 상태', favorable + neutral + burden + unknown, burden), 'mk-tally__name'), el(doc, 'span', `양호 ${favorable}${favorable ? `(${names('favorable').replaceAll(', ', '·')})` : ''}`, 'is-favorable'), el(doc, 'span', `중립 ${neutral}${unknown ? `, 확인 불가 ${unknown}` : ''}`, 'is-neutral'), el(doc, 'span', `부담 ${burden}${burden ? `(${names('burden').replaceAll(', ', '·')})` : ''}`, 'is-burden'));
+    // DESIGN §3: the tally names what it counts — the verdict's six factors, one name with 오늘's chip, not 매크로's list.
+    legend.append(el(doc, 'span', verdictTallyName(favorable + neutral + burden + unknown, burden), 'mk-tally__name'), el(doc, 'span', `양호 ${favorable}${favorable ? `(${names('favorable').replaceAll(', ', '·')})` : ''}`, 'is-favorable'), el(doc, 'span', `중립 ${neutral}${unknown ? `, 확인 불가 ${unknown}` : ''}`, 'is-neutral'), el(doc, 'span', `부담 ${burden}${burden ? `(${names('burden').replaceAll(', ', '·')})` : ''}`, 'is-burden'));
     tally.replaceChildren(...(regime.available ? [bar, legend] : []));
   }
   // What changed since five sessions ago is a chip on each changed factor cell (markChanges); the hero keeps one short
@@ -281,13 +279,15 @@ function markChanges(doc, board, regime, previous) {
   }
 }
 
+// The combinations' face names (the raw table keeps the rule's own names).
+const COMBO_FACE = Object.freeze({ '주도 영역 이탈': '주도주 이탈', '매도 소진·회복 조건': '바닥 확인 신호' });
 function comboAndWatch(doc, root, regime, interpretation) {
   const conflicts = doc.getElementById('regime-conflicts');
   if (conflicts) {
     // each combination's name is on the face ("주도 영역 이탈"); the numbers, counts and rule behind every one
     // sit in one raw-table fold under the list.
     const parts = (regime.conflicts || []).map((text) => String(text).split(' — '));
-    conflicts.textContent = parts.length ? `지표끼리 엇갈리는 조합: ${parts.map(([head]) => head).join(', ')}` : '';
+    conflicts.textContent = parts.length ? `지표끼리 엇갈리는 곳: ${parts.map(([head]) => COMBO_FACE[head] || head).join(', ')}` : '';
     conflicts.hidden = !parts.length;
     let raw = doc.getElementById('regime-conflicts-raw');
     if (!raw) { raw = kindFold(doc, 'raw-table', '엇갈리는 조합의 근거 수치'); raw.id = 'regime-conflicts-raw'; conflicts.insertAdjacentElement('afterend', raw); }
@@ -467,7 +467,9 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
     const watchAxes = (regime.watchAxes || []).filter((row) => row.observed !== false);
     if (watchBoard) {
       watchBoard.classList.add('regime-quality-board');
-      const watchHead = watchAxes.length ? el(doc, 'h3', `참고 ${watchAxes.length}개, 판정 합계 밖`, 'regime-watch-head') : null;
+      // What these rows are not (the verdict's count) is the hover, not a face clause.
+      const watchHead = watchAxes.length ? el(doc, 'h3', `참고 지표 ${watchAxes.length}개`, 'regime-watch-head') : null;
+      if (watchHead) watchHead.title = '판정 요인 6개에는 넣지 않고 함께 보는 지표입니다.';
       watchBoard.replaceChildren(...[watchHead].filter(Boolean), ...watchAxes.map((row) => axisFace(doc, row, close)));
       watchBoard.hidden = !watchAxes.length;
     }
@@ -525,7 +527,9 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
         const record = item.record?.date === item.asOf ? item.record : null;
         const day = !fx && Number.isFinite(record?.d1) ? ` ${signedText(record.d1, 1, '%')}` : '';
         // 원/달러 leads with its latest quote (its moment), the dated close second.
-        const live = fx ? fxLiveParts('usdkrw', root?._liveData?.[FX_QUOTE_SYMBOL.usdkrw], item.series.at(-1)?.date || null) : null;
+        // "지금" only for a quote that is now (quote-now.js: fresh, not a weekend print); else the card is the dated close.
+        const quoted = fx ? fxLiveParts('usdkrw', root?._liveData?.[FX_QUOTE_SYMBOL.usdkrw], item.series.at(-1)?.date || null) : null;
+        const live = quoted && quoteIsNow(quoted.observedMs) ? quoted : null;
         const value = el(doc, 'p', null, 'regime-korea-value');
         value.append(doc.createTextNode(live ? `지금 ${live.level}` : `${level}${day}`));
         const date = el(doc, 'p', live ? `${live.when} 관측 · ${shortDate(item.asOf)} 종가 ${level}` : `${shortDate(item.asOf)} ${fx ? '종가' : '마감'}${item.stale ? ', 지연' : ''}`, 'regime-chart-caption');
@@ -586,8 +590,8 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
       if (krSummary) {
         const parts = koreaIndexParts(root._aioHistory || []);
         // DESIGN §4 한국: the view leads with the latest close in words — the run and a round level crossed (korea-session-link.js
-        // koreaRunSaid, dated by itself); the index values are the cards below.
-        const run = koreaRunSaid(root._aioHistory || []);
+        // koreaSessionHead, dated by itself), else the session in plain words; the index values are the cards below.
+        const run = koreaSessionHead(root._aioHistory || []);
         krSummary.textContent = run && run.date === parts.kospi?.date ? run.said.text : parts.kospi ? `${shortDate(parts.kospi.date)} 마감, ${parts.kospi.text}` : '';
         krSummary.title = '한국 정규장 확정 종가, 미국 6개 지표의 양호·중립·부담 합계에는 넣지 않는 참고입니다';
       }
@@ -604,8 +608,26 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
       if (!lead) { lead = el(doc, 'div', null, 'xr-lead-host'); lead.id = 'xr-lead-host'; depthAnchor.insertAdjacentElement('afterend', lead); }
       let host = depthAnchor.parentElement.querySelector(':scope > #macro-crossroads');
       if (!host) { host = el(doc, 'div', null, 'xr-section'); host.id = 'macro-crossroads'; depthAnchor.parentElement.append(host); }
-      renderMacroCrossroads({ documentRef: doc, root, regime, host, leadHost: lead, leadAside: () => structureLink(doc, root, root.__aioScenarioOutlook) });
-      renderHomeGuide({ documentRef: doc, root, store, anchor: lead, rebound: openingRebound });
+      // The head's second sentence: the lead held against the Korean market (market-story.js scenarioLeadBridge, a lazy
+      // chunk). The market-structure link is 시장 폭's own head now, not a line under this one.
+      const leadAside = () => {
+        const line = el(doc, 'p', null, 'xr-lead xr-lead--bridge');
+        line.hidden = true;
+        // 한국 owns the dollar-against-Korea sentence; this head says its own clause and links there (bridges.js owner).
+        import('./market-story.js').then(({ scenarioLeadBridge, bridgeLinkButton }) => {
+          const row = scenarioLeadBridge(root, interpretation);
+          const go = row ? bridgeLinkButton(doc, row.link) : null;
+          line.replaceChildren(doc.createTextNode(row?.said || ''), ...(go ? [doc.createTextNode(' '), go] : []));
+          line.hidden = !row?.said;
+        }).catch(() => {});
+        return line;
+      };
+      // The scenario map (with its decision frames and the AI funding chain) is the story view's own chunk: the default
+      // view never draws it, so it is not downloaded until this view is shown.
+      import('./macro-crossroads.js').then(({ renderMacroCrossroads }) => {
+        renderMacroCrossroads({ documentRef: doc, root, regime, host, leadHost: lead, leadAside });
+        renderHomeGuide({ documentRef: doc, root, store, anchor: lead, rebound: openingRebound });
+      }).catch(() => {});
     };
     const showsDepth = (view) => view === 'story' || view === 'all';
     const depthFold = depthAnchor.closest?.('#regime-depth-fold');
@@ -620,7 +642,8 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
     // the lead's tie-keeping read scenario-state.json); an arrival repaints the depth only while it is on screen.
     else refreshScenarioArtifacts(root, () => { if (showsDepth(page.dataset.view) && page.classList.contains('active')) paintDepth(); });
   }
-  renderNextSteps(doc, doc.getElementById('regime-next'), regimeFlow({ regime, groups: root.__aioScenarioOutlook?.rotation || {} }).next); // P1431, I02
+  // The next-steps host is retired (renderNextSteps empties and hides it), so no link list is computed for it.
+  renderNextSteps(doc, doc.getElementById('regime-next'));
   // A link that asked for a section of this page (the briefing's Korea sentence -> 한국 시장) shows it once.
   const handoff = consumeResearchHandoff({ root, routeId: 'signal' });
   const anchorId = handoff?.context?.anchor ? String(handoff.context.anchor) : '';
@@ -656,6 +679,18 @@ const FLOW_METHOD = '자금 흐름 판정 방법: 미국 섹터 ETF의 하루 �
 // the state words are the face ("주도주(AI·반도체) 이탈 · 돈의 방향 방어 업종 강세"); the numbers behind them
 // and the sector and theme splits are one raw-table fold. The leaders' and the money's reading sentences left the screen —
 // the AI reading interprets them.
+// What the leaders' state and the money's direction mean together, one sentence; nothing when neither says much.
+const LEAD_SAID = Object.freeze({ break: '주도주가 지수보다 먼저 꺾여, 지수가 다시 오르려면 이들이 돌아서야 합니다',
+  weak: '주도주 힘이 빠지는 중이라, 지수가 올라도 앞에서 끌 힘이 약합니다' });
+const FLOW_SAID = Object.freeze({ mixed: '돈은 한쪽으로 몰리지 않고 업종별로 갈려, 위험 회피로 번지지는 않았습니다',
+  defensive: '돈이 방어 업종으로 옮겨 가, 위험을 줄이는 쪽입니다', growth: '돈이 성장 업종으로 돌아와, 위험을 지는 쪽입니다',
+  broadDown: '업종 대부분이 함께 내려, 고를 곳 없이 빠진 하루입니다', broadUp: '업종 대부분이 함께 올라, 넓게 사들인 하루입니다' });
+export function leadershipSaid(leadState, flowKind) {
+  const a = LEAD_SAID[leadState], b = FLOW_SAID[flowKind];
+  if (a && b) return `${a}. ${b}.`;
+  return a || b ? `${a || b}.` : '';
+}
+
 function paintLeadershipLine(doc, id, verdict, flow = null, { flowOnFace = false } = {}) {
   const node = doc.getElementById(id);
   if (!node) return;
@@ -664,7 +699,8 @@ function paintLeadershipLine(doc, id, verdict, flow = null, { flowOnFace = false
   if (!lead && !money) { node.hidden = true; node.replaceChildren(); return; }
   const face = el(doc, 'p', null, 'leaders-line__summary');
   if (lead) face.append(headChip(doc, '주도주(AI·반도체)', lead.label, lead.state === 'break' || lead.state === 'weak' || lead.shock));
-  if (money && (flowOnFace || !lead)) face.append(headChip(doc, '돈의 방향', money.label));
+  // On 시장 상태 the reading under the chips says where the money went; the flow's own chip is the fallback without a lead.
+  if (money && !lead) face.append(headChip(doc, '돈의 방향', money.label));
   const rows = [];
   if (lead?.line) rows.push([`주도 영역 (AI·반도체) ${lead.label}`, lead.line]);
   if (money?.line) rows.push([`자금 흐름 ${money.label}`, money.line]);
@@ -678,7 +714,9 @@ function paintLeadershipLine(doc, id, verdict, flow = null, { flowOnFace = false
   const fold = rows.length ? kindFold(doc, 'raw-table', '주도 영역과 자금 흐름의 근거 수치', rawTable(doc, rows, '주도 영역과 자금 흐름')) : null;
   if (fold) fold.open = wasOpen;
   face.title = [lead ? LEAD_METHOD : '', money ? FLOW_METHOD : ''].filter(Boolean).join(' ');
-  node.replaceChildren(face, ...(fold ? [fold] : []));
+  // One reading under the state words (DESIGN §6: a block opens with what it means), on 시장 상태 where the flow shows too.
+  const said = flowOnFace ? leadershipSaid(lead?.state, money?.kind) : '';
+  node.replaceChildren(face, ...(said ? [el(doc, 'p', said, 'leaders-line__read')] : []), ...(fold ? [fold] : []));
   node.dataset.state = lead ? lead.state : 'unknown';
   node.hidden = false;
 }

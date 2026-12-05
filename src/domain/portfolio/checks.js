@@ -131,3 +131,37 @@ export function derivePortfolioChecks({ surface = null, assetTypeOf = () => null
     breakdowns: Object.freeze({ holdings: byHolding, currencies: byCurrency, regions: byRegion, types: byType, sectors: bySector })
   });
 }
+
+/**
+ * 포트폴리오 얼굴의 위험 한 문장 (DESIGN §4: 위험 한 줄을 얼굴에), from the 점검 result above and the same bands. A book the
+ * checks hold for its currencies is read per currency: the sector count over every holding and the largest holding inside
+ * the largest currency ("달러 보유 안에서 CRM 63%"). Null without a holding.
+ * @param {{ surface: object, checks?: object|null, sectorOf?: (symbol:string)=>string|null }} input
+ * @returns {{ text: string, tone: 'attention'|'ok' }|null}
+ */
+export function portfolioRiskLine({ surface = null, checks = null, sectorOf = () => null } = {}) {
+  const rows = Array.isArray(surface?.rows) ? surface.rows : [];
+  if (!rows.length) return null;
+  const symbolOf = (row) => String(row.symbol || row.ticker || '').toUpperCase();
+  const parts = [];
+  // The sector the most holdings share, by count (an unpriced holding still has its sector).
+  const sectors = shares(rows.map((row) => { const name = sectorOf(holdingListingKey(row)) || row.sector || ''; return [name ? sectorLabel(name) : '', 1]; }).filter(([name]) => name), rows.length);
+  const sector = sectors[0];
+  if (rows.length >= 2 && sector && sector.value === rows.length) parts.push(`${rows.length}종목 모두 ${sector.name} 섹터라 업종이 함께 움직이면 한꺼번에 흔들립니다`);
+  else if (rows.length >= 3 && sector && sector.pct > SECTOR_LINE_PCT) parts.push(`${rows.length}종목 중 ${sector.value}종목이 ${sector.name} 섹터입니다`);
+  let top = null, scope = '';
+  if (checks?.status === 'current') top = checks.breakdowns.holdings[0];
+  else {
+    const valued = rows.filter((row) => finite(row?.value) > 0);
+    const currencyOf = (row) => String(row.convertedFrom || row.currency || '').toUpperCase() || listingCurrency(holdingListingKey(row)) || '';
+    const byCurrency = shares(valued.map((row) => [currencyOf(row), finite(row.value)]), 1).filter((row) => row.name);
+    const unit = byCurrency[0]?.name;
+    const inUnit = valued.filter((row) => currencyOf(row) === unit);
+    const total = inUnit.reduce((sum, row) => sum + finite(row.value), 0);
+    top = inUnit.length >= 2 ? shares(inUnit.map((row) => [symbolOf(row), finite(row.value)]), total)[0] : null;
+    if (top && new Set(rows.map(currencyOf).filter(Boolean)).size > 1) scope = `${{ USD: '달러', KRW: '원화' }[unit] || unit} 보유 안에서 `;
+  }
+  if (top && holdingBand(top.pct) === 'attention') parts.push(`${scope}${top.name} 한 종목이 ${thresholdText(top.pct, [HOLDING_REFERENCE_PCT, HOLDING_LINE_PCT], { unit: '%' })}로 점검선 ${HOLDING_LINE_PCT}%를 넘습니다`);
+  if (!parts.length) return { text: '한 종목 비중과 한 섹터 쏠림이 점검선 아래입니다.', tone: 'ok' };
+  return { text: `${parts.join('. ')}.`, tone: 'attention' };
+}

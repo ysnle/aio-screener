@@ -66,7 +66,7 @@ export function tonightReports(calendar, { nowMs = Date.now(), names = {}, limit
 
 // The Korean minute an item prints: its "HH:MM KST" clock, else its slot (a Korean-morning report, a day item, a night one).
 const SLOT_MINUTE = [6 * 60, 12 * 60, 22 * 60];
-const aheadKey = (item) => {
+export const aheadKey = (item) => {
   const m = String(item?.when || '').match(/(\d{1,2}):(\d{2}) KST/);
   return `${item?.day || item?.date || ''}|${String(m ? Number(m[1]) * 60 + Number(m[2]) : SLOT_MINUTE[item?.slot ?? 1] ?? 720).padStart(4, '0')}`;
 };

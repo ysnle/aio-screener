@@ -1,0 +1,2207 @@
+{
+  "codeRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "dataRevision": "4dd8a6e8f3e92fd5910608c2cd9e7366043e8269",
+  "clock": "2026-12-04T00:27:00.000Z",
+  "sha256": {
+    "history": "7490e062015f78127f80739da8d5f427b980776722dfb14aecfb2e6dd1ef6095",
+    "breadth-contributors": "6044d1f05f72cb1f428ebab16edec850b9091309ebbb80310d88a01954fc4939",
+    "screener": "64e8122b2c1aa10890d969c46aff9bf7578d7a493f661ea5e1becf3218aa8eb0",
+    "sp500-weights": "1f6152222cb8abe18368b58ca356e204ebcdcc043afc60f8ad05c618fe95217c",
+    "screener-universe": "c1e6c0998e77404883f7eb24332de00eff4188f66f5a60ac65358f112be8351f"
+  },
+  "publicEvidence": {
+    "basis": "2026-12-03",
+    "historyRows": 420,
+    "countsCompared": 80,
+    "datesCompared": 20,
+    "mismatches": [
+      {
+        "date": "2026-11-05",
+        "key": "newHigh",
+        "history": 84,
+        "contributor": 85,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-13",
+        "key": "newHigh",
+        "history": 9,
+        "contributor": 8,
+        "historyEligible": 496,
+        "contributorEligible": 496,
+        "listCount": 8,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "newHigh",
+        "history": 24,
+        "contributor": 23,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 23,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "newHigh",
+        "history": 5,
+        "contributor": 4,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "up4",
+        "history": 14,
+        "contributor": 15,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 15,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "up4",
+        "history": 25,
+        "contributor": 24,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 24,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "newHigh",
+        "history": 2,
+        "contributor": 1,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "newHigh",
+        "history": 12,
+        "contributor": 13,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 13,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "down4",
+        "history": 8,
+        "contributor": 7,
+        "historyEligible": 500,
+        "contributorEligible": 498,
+        "listCount": 7,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "newHigh",
+        "history": 23,
+        "contributor": 24,
+        "historyEligible": 497,
+        "contributorEligible": 495,
+        "listCount": 24,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      }
+    ],
+    "eligibilityMismatches": [
+      {
+        "date": "2026-11-05",
+        "key": "up4",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-05",
+        "key": "down4",
+        "history": 102,
+        "contributor": 102,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-05",
+        "key": "newHigh",
+        "history": 84,
+        "contributor": 85,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-05",
+        "key": "newLow",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "up4",
+        "history": 8,
+        "contributor": 8,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 8,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "down4",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "newHigh",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "newLow",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "up4",
+        "history": 47,
+        "contributor": 47,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 47,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "down4",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "newHigh",
+        "history": 17,
+        "contributor": 17,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 17,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "newLow",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "up4",
+        "history": 4,
+        "contributor": 4,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "down4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "newHigh",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "newLow",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "up4",
+        "history": 27,
+        "contributor": 27,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 27,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "down4",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "newHigh",
+        "history": 17,
+        "contributor": 17,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 17,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "newLow",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "down4",
+        "history": 16,
+        "contributor": 16,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 16,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "newHigh",
+        "history": 21,
+        "contributor": 21,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 21,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "newLow",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "down4",
+        "history": 39,
+        "contributor": 39,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 39,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "newHigh",
+        "history": 24,
+        "contributor": 23,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 23,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "newLow",
+        "history": 7,
+        "contributor": 7,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 7,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "up4",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "down4",
+        "history": 23,
+        "contributor": 23,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 23,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "newHigh",
+        "history": 5,
+        "contributor": 4,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "newLow",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "up4",
+        "history": 14,
+        "contributor": 15,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 15,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "down4",
+        "history": 15,
+        "contributor": 15,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 15,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "newHigh",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "newLow",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "down4",
+        "history": 34,
+        "contributor": 34,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 34,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "newHigh",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "newLow",
+        "history": 12,
+        "contributor": 12,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 12,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "up4",
+        "history": 1,
+        "contributor": 1,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "down4",
+        "history": 94,
+        "contributor": 94,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "newHigh",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "newLow",
+        "history": 21,
+        "contributor": 21,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 21,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "up4",
+        "history": 25,
+        "contributor": 24,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 24,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "down4",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "newHigh",
+        "history": 2,
+        "contributor": 1,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "newLow",
+        "history": 4,
+        "contributor": 4,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "up4",
+        "history": 18,
+        "contributor": 18,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 18,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "down4",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "newHigh",
+        "history": 12,
+        "contributor": 13,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 13,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "newLow",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "up4",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 500,
+        "contributorEligible": 498,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "down4",
+        "history": 8,
+        "contributor": 7,
+        "historyEligible": 500,
+        "contributorEligible": 498,
+        "listCount": 7,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "newHigh",
+        "history": 23,
+        "contributor": 24,
+        "historyEligible": 497,
+        "contributorEligible": 495,
+        "listCount": 24,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "newLow",
+        "history": 10,
+        "contributor": 10,
+        "historyEligible": 497,
+        "contributorEligible": 495,
+        "listCount": 10,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      }
+    ],
+    "allPairs": [
+      {
+        "date": "2026-11-05",
+        "key": "up4",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-05",
+        "key": "down4",
+        "history": 102,
+        "contributor": 102,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-05",
+        "key": "newHigh",
+        "history": 84,
+        "contributor": 85,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-05",
+        "key": "newLow",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "up4",
+        "history": 8,
+        "contributor": 8,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 8,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "down4",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "newHigh",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-06",
+        "key": "newLow",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "up4",
+        "history": 47,
+        "contributor": 47,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 47,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "down4",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "newHigh",
+        "history": 17,
+        "contributor": 17,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 17,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-09",
+        "key": "newLow",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "up4",
+        "history": 4,
+        "contributor": 4,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "down4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "newHigh",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-10",
+        "key": "newLow",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "up4",
+        "history": 27,
+        "contributor": 27,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 27,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "down4",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "newHigh",
+        "history": 17,
+        "contributor": 17,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 17,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-11",
+        "key": "newLow",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "down4",
+        "history": 16,
+        "contributor": 16,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 16,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "newHigh",
+        "history": 21,
+        "contributor": 21,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 21,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-12",
+        "key": "newLow",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-13",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 499,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-13",
+        "key": "down4",
+        "history": 7,
+        "contributor": 7,
+        "historyEligible": 499,
+        "contributorEligible": 499,
+        "listCount": 7,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-13",
+        "key": "newHigh",
+        "history": 9,
+        "contributor": 8,
+        "historyEligible": 496,
+        "contributorEligible": 496,
+        "listCount": 8,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-13",
+        "key": "newLow",
+        "history": 1,
+        "contributor": 1,
+        "historyEligible": 496,
+        "contributorEligible": 496,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "down4",
+        "history": 39,
+        "contributor": 39,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 39,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "newHigh",
+        "history": 24,
+        "contributor": 23,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 23,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-16",
+        "key": "newLow",
+        "history": 7,
+        "contributor": 7,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 7,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "up4",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "down4",
+        "history": 23,
+        "contributor": 23,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 23,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "newHigh",
+        "history": 5,
+        "contributor": 4,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-17",
+        "key": "newLow",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "up4",
+        "history": 14,
+        "contributor": 15,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 15,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "down4",
+        "history": 15,
+        "contributor": 15,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 15,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "newHigh",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-18",
+        "key": "newLow",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "up4",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "down4",
+        "history": 34,
+        "contributor": 34,
+        "historyEligible": 500,
+        "contributorEligible": 499,
+        "listCount": 34,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "newHigh",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-19",
+        "key": "newLow",
+        "history": 12,
+        "contributor": 12,
+        "historyEligible": 497,
+        "contributorEligible": 496,
+        "listCount": 12,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "up4",
+        "history": 1,
+        "contributor": 1,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "down4",
+        "history": 94,
+        "contributor": 94,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 80,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "newHigh",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-20",
+        "key": "newLow",
+        "history": 21,
+        "contributor": 21,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 21,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "up4",
+        "history": 25,
+        "contributor": 24,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 24,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "down4",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "newHigh",
+        "history": 2,
+        "contributor": 1,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-23",
+        "key": "newLow",
+        "history": 4,
+        "contributor": 4,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 4,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "up4",
+        "history": 18,
+        "contributor": 18,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 18,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "down4",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 499,
+        "contributorEligible": 498,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "newHigh",
+        "history": 12,
+        "contributor": 13,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 13,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-24",
+        "key": "newLow",
+        "history": 3,
+        "contributor": 3,
+        "historyEligible": 496,
+        "contributorEligible": 495,
+        "listCount": 3,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "up4",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 500,
+        "contributorEligible": 498,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "down4",
+        "history": 8,
+        "contributor": 7,
+        "historyEligible": 500,
+        "contributorEligible": 498,
+        "listCount": 7,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "newHigh",
+        "history": 23,
+        "contributor": 24,
+        "historyEligible": 497,
+        "contributorEligible": 495,
+        "listCount": 24,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-25",
+        "key": "newLow",
+        "history": 10,
+        "contributor": 10,
+        "historyEligible": 497,
+        "contributorEligible": 495,
+        "listCount": 10,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-27",
+        "key": "up4",
+        "history": 1,
+        "contributor": 1,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-27",
+        "key": "down4",
+        "history": 1,
+        "contributor": 1,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 1,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-27",
+        "key": "newHigh",
+        "history": 12,
+        "contributor": 12,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 12,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-27",
+        "key": "newLow",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": true
+      },
+      {
+        "date": "2026-11-30",
+        "key": "up4",
+        "history": 22,
+        "contributor": 22,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 22,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-11-30",
+        "key": "down4",
+        "history": 13,
+        "contributor": 13,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 13,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-11-30",
+        "key": "newHigh",
+        "history": 10,
+        "contributor": 10,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 10,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-11-30",
+        "key": "newLow",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-01",
+        "key": "up4",
+        "history": 10,
+        "contributor": 10,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 10,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-01",
+        "key": "down4",
+        "history": 5,
+        "contributor": 5,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 5,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-01",
+        "key": "newHigh",
+        "history": 8,
+        "contributor": 8,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 8,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-01",
+        "key": "newLow",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-02",
+        "key": "up4",
+        "history": 6,
+        "contributor": 6,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 6,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-02",
+        "key": "down4",
+        "history": 5,
+        "contributor": 5,
+        "historyEligible": 498,
+        "contributorEligible": 498,
+        "listCount": 5,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-02",
+        "key": "newHigh",
+        "history": 19,
+        "contributor": 19,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 19,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-02",
+        "key": "newLow",
+        "history": 0,
+        "contributor": 0,
+        "historyEligible": 495,
+        "contributorEligible": 495,
+        "listCount": 0,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-03",
+        "key": "up4",
+        "history": 20,
+        "contributor": 20,
+        "historyEligible": 499,
+        "contributorEligible": 499,
+        "listCount": 20,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-03",
+        "key": "down4",
+        "history": 9,
+        "contributor": 9,
+        "historyEligible": 499,
+        "contributorEligible": 499,
+        "listCount": 9,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-03",
+        "key": "newHigh",
+        "history": 18,
+        "contributor": 18,
+        "historyEligible": 496,
+        "contributorEligible": 496,
+        "listCount": 18,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      },
+      {
+        "date": "2026-12-03",
+        "key": "newLow",
+        "history": 2,
+        "contributor": 2,
+        "historyEligible": 496,
+        "contributorEligible": 496,
+        "listCount": 2,
+        "sameScope": true,
+        "outsideRevisionWindow": false
+      }
+    ],
+    "current": {
+      "sp500Constituents": 502,
+      "scopedUniverse": 499,
+      "windows": [
+        {
+          "n": 20,
+          "pct": 61.3,
+          "eligible": 499,
+          "historyValue": 61.3,
+          "historyEligible": 499,
+          "candidateNumerators": [
+            306
+          ]
+        },
+        {
+          "n": 50,
+          "pct": 64.9,
+          "eligible": 498,
+          "historyValue": 64.9,
+          "historyEligible": 498,
+          "candidateNumerators": [
+            323
+          ]
+        },
+        {
+          "n": 200,
+          "pct": 63.3,
+          "eligible": 496,
+          "historyValue": 63.3,
+          "historyEligible": 496,
+          "candidateNumerators": [
+            314
+          ]
+        }
+      ],
+      "direction": {
+        "advances": 258,
+        "declines": 237,
+        "unchanged": 4,
+        "compared": 495,
+        "ratio": 0.5212,
+        "aiEligible": 499
+      },
+      "currentContributors": {
+        "up4": 20,
+        "down4": 9,
+        "newHigh": 18,
+        "newLow": 2
+      },
+      "generateTime": "2026-12-03T22:32:50.079Z",
+      "snapshot": {
+        "asOf": "2026-12-03",
+        "cards": [
+          {
+            "id": "advance",
+            "title": "상승, 하락 종목",
+            "first": "상승 52.1%",
+            "second": "하락 47.9%",
+            "share": 52.12,
+            "eligible": 499,
+            "universe": 499,
+            "detail": "전일 종가보다 오른 종목 / 상승·하락 종목 합계. 보합 제외. 원시 종목 수는 이 기록에 없어 비율에서 역산하지 않습니다."
+          },
+          {
+            "id": "high-low",
+            "title": "52주 신고가, 신저가",
+            "first": "신고가 18개",
+            "second": "신저가 2개",
+            "share": 90,
+            "eligible": 496,
+            "universe": 499,
+            "detail": "조정 고가·저가의 약 1년 범위. 막대는 신고·신저 발생 20건 중 비중이며 전체 종목 중 비율이 아닙니다."
+          },
+          {
+            "id": "breadth20",
+            "title": "20일선 위 종목",
+            "first": "위 61.3%",
+            "second": "나머지 38.7%",
+            "share": 61.3,
+            "eligible": 499,
+            "universe": 499,
+            "detail": "조정 종가가 20일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다."
+          },
+          {
+            "id": "breadth50",
+            "title": "50일선 위 종목",
+            "first": "위 64.9%",
+            "second": "나머지 35.1%",
+            "share": 64.9,
+            "eligible": 498,
+            "universe": 499,
+            "detail": "조정 종가가 50일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다."
+          },
+          {
+            "id": "breadth200",
+            "title": "200일선 위 종목",
+            "first": "위 63.3%",
+            "second": "나머지 36.7%",
+            "share": 63.3,
+            "eligible": 496,
+            "universe": 499,
+            "detail": "조정 종가가 200일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다."
+          }
+        ]
+      },
+      "axis": {
+        "id": "breadth",
+        "title": "시장 폭",
+        "state": "favorable",
+        "stateLabel": "양호",
+        "verdictLabel": "양호",
+        "flip": "50일선·200일선 위 비율 중 하나라도 60% 아래면 중립, 40% 아래면 부담",
+        "evidence": [
+          [
+            "20일선 위 종목 (단기)",
+            "61%"
+          ],
+          [
+            "50일선 위 종목 (중기)",
+            "65%, 기록 252일 중 76백분위"
+          ],
+          [
+            "200일선 위 종목 (장기)",
+            "63%, 기록 252일 중 54백분위"
+          ],
+          [
+            "마감일 상승 종목 비율(보합 제외)",
+            "52%"
+          ],
+          [
+            "40일선 위 종목",
+            "63%"
+          ],
+          [
+            "52주 신고가 / 신저가",
+            "18 / 2"
+          ],
+          [
+            "거래량 늘며 4% 이상 상승 / 하락",
+            "20 / 9"
+          ],
+          [
+            "러셀 2000 vs S&P 500 (20일)",
+            "-2.7% vs -3.7%"
+          ],
+          [
+            "판정 사유",
+            "50일선·200일선 위 비율 모두 양호 기준 이상"
+          ]
+        ],
+        "basis": "12/3",
+        "basisStatus": "aligned",
+        "flipDistance": {
+          "toward": "neutral",
+          "lever": "b200",
+          "subject": "200일선 위 종목이",
+          "short": "200일선 위 60%",
+          "threshold": 60,
+          "current": 63.3,
+          "value": -3,
+          "unit": "%p",
+          "text": "-3%p",
+          "condition": "200일선 위 종목이 60% 아래로 내려가면",
+          "parts": {
+            "subject": "200일선 위 종목이",
+            "mark": "60%",
+            "verb": "아래로 내려가면"
+          },
+          "sessions": 1.1,
+          "also": [],
+          "needsMore": false,
+          "direction": "worsen",
+          "towardLabel": "중립",
+          "label": "중립까지 -3%p"
+        },
+        "flipDistances": [
+          {
+            "toward": "neutral",
+            "lever": "b200",
+            "subject": "200일선 위 종목이",
+            "short": "200일선 위 60%",
+            "threshold": 60,
+            "current": 63.3,
+            "value": -3,
+            "unit": "%p",
+            "text": "-3%p",
+            "condition": "200일선 위 종목이 60% 아래로 내려가면",
+            "parts": {
+              "subject": "200일선 위 종목이",
+              "mark": "60%",
+              "verb": "아래로 내려가면"
+            },
+            "sessions": 1.1,
+            "also": [],
+            "needsMore": false,
+            "direction": "worsen",
+            "towardLabel": "중립",
+            "label": "중립까지 -3%p"
+          },
+          {
+            "toward": "burden",
+            "lever": "b50",
+            "subject": "50일선 위 종목이",
+            "short": "50일선 위 40%",
+            "threshold": 40,
+            "current": 64.9,
+            "value": -25,
+            "unit": "%p",
+            "text": "-25%p",
+            "condition": "50일선 위 종목이 40% 아래로 내려가면",
+            "parts": {
+              "subject": "50일선 위 종목이",
+              "mark": "40%",
+              "verb": "아래로 내려가면"
+            },
+            "sessions": 6.5,
+            "also": [
+              {
+                "subject": "200일선 위 종목이",
+                "short": "200일선 위 60%",
+                "text": "-3%p",
+                "condition": "200일선 위 종목이 60% 아래로 내려가면",
+                "value": -3,
+                "unit": "%p"
+              }
+            ],
+            "needsMore": false,
+            "direction": "worsen",
+            "towardLabel": "부담",
+            "label": "부담까지 -25%p"
+          }
+        ],
+        "narrow": false,
+        "record": {
+          "n": 252,
+          "pct": 76,
+          "provisional": false,
+          "lowest": false,
+          "highest": false,
+          "lowRank": 192,
+          "highRank": 60
+        },
+        "speed": {
+          "change": 5.200000000000003,
+          "typical": 4.4,
+          "dir": null,
+          "word": null
+        }
+      },
+      "publicAiContext": [
+        "S&P 500 구성 종목의 시장 폭 · 2026-12-03 종가 기준",
+        "상승, 하락 종목: 상승 52.1% / 하락 47.9%. 전일 종가보다 오른 종목 / 상승·하락 종목 합계. 보합 제외. 원시 종목 수는 이 기록에 없어 비율에서 역산하지 않습니다. 판정 499개 / 대상 499개.",
+        "52주 신고가, 신저가: 신고가 18개 / 신저가 2개. 조정 고가·저가의 약 1년 범위. 막대는 신고·신저 발생 20건 중 비중이며 전체 종목 중 비율이 아닙니다. 판정 496개 / 대상 499개.",
+        "20일선 위 종목: 위 61.3% / 나머지 38.7%. 조정 종가가 20일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다. 판정 499개 / 대상 499개.",
+        "50일선 위 종목: 위 64.9% / 나머지 35.1%. 조정 종가가 50일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다. 판정 498개 / 대상 499개.",
+        "200일선 위 종목: 위 63.3% / 나머지 36.7%. 조정 종가가 200일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다. 판정 496개 / 대상 499개.",
+        "",
+        "시장 폭 약화 신호(규칙으로 정함, 20거래일 방향, 상태어 바꾸지 말 것): 약화 신호 없음 — 약화 신호 4개 중 확인된 3개 가운데 0개 켜짐",
+        "참여 폭 · 지수 상승 중 A/D 라인 하락: 꺼짐 — 상승-하락 종목 수 20거래일 합 -204, S&P 500 20거래일 -3.7%",
+        "참여 폭 · 지수 상승 중 52주 신고가 수 감소: 꺼짐 — 52주 신고가 70 → 18개, S&P 500 20거래일 -3.7%"
+      ],
+      "factorRows": {
+        "secondary": [
+          [
+            "GOOG",
+            "GOOGL"
+          ],
+          [
+            "FOX",
+            "FOXA"
+          ],
+          [
+            "NWS",
+            "NWSA"
+          ]
+        ],
+        "counts": {
+          "pctSma20": {
+            "eligible": 499,
+            "up": 302,
+            "down": 196,
+            "same": 1,
+            "missing": []
+          },
+          "pctSma50": {
+            "eligible": 498,
+            "up": 319,
+            "down": 178,
+            "same": 1,
+            "missing": [
+              "VYLR"
+            ]
+          },
+          "pctSma200": {
+            "eligible": 496,
+            "up": 306,
+            "down": 190,
+            "same": 0,
+            "missing": [
+              "FDXF",
+              "HONA",
+              "VYLR"
+            ]
+          },
+          "ret1d": {
+            "eligible": 498,
+            "up": 257,
+            "down": 237,
+            "same": 4,
+            "missing": [
+              "SNDK"
+            ]
+          }
+        },
+        "priceLevelBasis": "raw-close per priceLevelFactors",
+        "breadthBasis": "adjusted-close per computeScreenerBreadth",
+        "sndk": {
+          "factorSessionDate": "2026-12-03",
+          "ret1d": null,
+          "providerMissingSessions": [
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-24",
+            "2026-11-25",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-01",
+            "2026-12-02"
+          ],
+          "up4": {
+            "symbol": "SNDK",
+            "dayChangePct": 7.13,
+            "assetType": "stock",
+            "corporateActionSuspected": false
+          }
+        }
+      }
+    },
+    "marker": {
+      "state": "none",
+      "word": "약화 신호 없음",
+      "count": "약화 신호 4개 중 확인된 3개 가운데 0개 켜짐"
+    }
+  },
+  "controlled": {
+    "breadthBoundaries": {
+      "exactBroad": "favorable",
+      "justBelowBroad": "neutral",
+      "exactWeak": "neutral",
+      "justBelowWeak": "burden",
+      "holdFromWeak": "burden",
+      "releaseAt45": "neutral"
+    },
+    "existingUnitCases": [
+      "breadth-markers",
+      "volatility-breadth"
+    ],
+    "scope": {
+      "laggedSnap": {
+        "asOf": "2026-11-30",
+        "cards": [
+          {
+            "id": "high-low",
+            "title": "52주 신고가, 신저가",
+            "first": "신고가 10개",
+            "second": "신저가 5개",
+            "share": 66.66666666666666,
+            "eligible": null,
+            "universe": null,
+            "detail": "조정 고가·저가의 약 1년 범위. 막대는 신고·신저 발생 15건 중 비중이며 전체 종목 중 비율이 아닙니다."
+          },
+          {
+            "id": "breadth50",
+            "title": "50일선 위 종목",
+            "first": "위 30.0%",
+            "second": "나머지 70.0%",
+            "share": 30,
+            "eligible": 450,
+            "universe": 500,
+            "detail": "조정 종가가 50일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다."
+          }
+        ],
+        "laggingFrom": "2026-12-01"
+      },
+      "laggedScope": {
+        "sp500": false,
+        "label": "AIO 미국 관찰 종목",
+        "eligible": 800,
+        "date": "2026-12-01"
+      },
+      "laggedAi": "AIO 미국 수집 표본의 시장 폭 · 2026-11-30 종가 기준\n52주 신고가, 신저가: 신고가 10개 / 신저가 5개. 조정 고가·저가의 약 1년 범위. 막대는 신고·신저 발생 15건 중 비중이며 전체 종목 중 비율이 아닙니다. 판정 미확인개 / 대상 미확인개.\n50일선 위 종목: 위 30.0% / 나머지 70.0%. 조정 종가가 50일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다. 판정 450개 / 대상 500개.",
+      "crossedAi": "AIO 미국 수집 표본의 시장 폭 · 2026-12-01 종가 기준\n200일선 위 종목: 위 65.0% / 나머지 35.0%. 조정 종가가 200일 단순이동평균보다 높은 종목의 동일 비중 비율. 나머지는 같은 가격과 아래를 포함합니다. 판정 440개 / 대상 500개."
+    },
+    "mixedDate": {
+      "axis": {
+        "id": "breadth",
+        "title": "시장 폭",
+        "state": "favorable",
+        "stateLabel": "양호",
+        "verdictLabel": "양호",
+        "flip": "50일선·200일선 위 비율 중 하나라도 60% 아래면 중립, 40% 아래면 부담",
+        "evidence": [
+          [
+            "50일선 위 종목 (중기)",
+            "65%"
+          ],
+          [
+            "200일선 위 종목 (장기)",
+            "65%"
+          ],
+          [
+            "52주 신고가 / 신저가",
+            "20 / 2"
+          ],
+          [
+            "판정 사유",
+            "50일선·200일선 위 비율 모두 양호 기준 이상"
+          ]
+        ],
+        "basis": "12/1",
+        "basisStatus": "aligned",
+        "flipDistance": {
+          "toward": "neutral",
+          "lever": "b50",
+          "subject": "50일선 위 종목이",
+          "short": "50일선 위 60%",
+          "threshold": 60,
+          "current": 65,
+          "value": -5,
+          "unit": "%p",
+          "text": "-5%p",
+          "condition": "50일선 위 종목이 60% 아래로 내려가면",
+          "parts": {
+            "subject": "50일선 위 종목이",
+            "mark": "60%",
+            "verb": "아래로 내려가면"
+          },
+          "sessions": null,
+          "also": [],
+          "needsMore": false,
+          "direction": "worsen",
+          "towardLabel": "중립",
+          "label": "중립까지 -5%p"
+        },
+        "flipDistances": [
+          {
+            "toward": "neutral",
+            "lever": "b50",
+            "subject": "50일선 위 종목이",
+            "short": "50일선 위 60%",
+            "threshold": 60,
+            "current": 65,
+            "value": -5,
+            "unit": "%p",
+            "text": "-5%p",
+            "condition": "50일선 위 종목이 60% 아래로 내려가면",
+            "parts": {
+              "subject": "50일선 위 종목이",
+              "mark": "60%",
+              "verb": "아래로 내려가면"
+            },
+            "sessions": null,
+            "also": [],
+            "needsMore": false,
+            "direction": "worsen",
+            "towardLabel": "중립",
+            "label": "중립까지 -5%p"
+          },
+          {
+            "toward": "burden",
+            "lever": "b50",
+            "subject": "50일선 위 종목이",
+            "short": "50일선 위 60%",
+            "threshold": 60,
+            "current": 65,
+            "value": -5,
+            "unit": "%p",
+            "text": "-5%p",
+            "condition": "50일선 위 종목이 60% 아래로 내려가면",
+            "parts": {
+              "subject": "50일선 위 종목이",
+              "mark": "60%",
+              "verb": "아래로 내려가면"
+            },
+            "sessions": null,
+            "also": [
+              {
+                "subject": "200일선 위 종목이",
+                "short": "200일선 위 40%",
+                "text": "-25%p",
+                "condition": "200일선 위 종목이 40% 아래로 내려가면",
+                "value": -25,
+                "unit": "%p"
+              }
+            ],
+            "needsMore": false,
+            "direction": "worsen",
+            "towardLabel": "부담",
+            "label": "부담까지 -5%p"
+          }
+        ],
+        "narrow": false,
+        "record": {
+          "n": 1,
+          "pct": null,
+          "provisional": true
+        },
+        "speed": null
+      },
+      "headline": "신고가 20, 신저가 2",
+      "latestPairedPoint": {
+        "date": "2026-11-30",
+        "value": 8
+      }
+    },
+    "producer": {
+      "gapDates": [
+        "2026-11-30",
+        "2026-12-02"
+      ],
+      "gapAdvances": 1,
+      "gapUp4": 1,
+      "duplicateCoverage": 200,
+      "stockOnlyUniverse": 1,
+      "stockOnlyEligible": 1
+    },
+    "movers": {
+      "days": [
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02"
+      ],
+      "pairedDates": [
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-27",
+        "2026-12-01",
+        "2026-12-02"
+      ],
+      "used": {
+        "n": 5,
+        "up": 10,
+        "down": 5,
+        "value": 2
+      },
+      "exactSignal": {
+        "mover": "up",
+        "moverEligible": true,
+        "change": 0.040000000000000036,
+        "newHigh": false,
+        "newLow": false,
+        "highLowEligible": false,
+        "above40": false,
+        "above40Eligible": false,
+        "low20": false,
+        "low20Eligible": false,
+        "low63": false,
+        "low63Eligible": false
+      },
+      "noVolume": {
+        "mover": null,
+        "moverEligible": false,
+        "change": 0.040000000000000036,
+        "newHigh": false,
+        "newLow": false,
+        "highLowEligible": false,
+        "above40": false,
+        "above40Eligible": false,
+        "low20": false,
+        "low20Eligible": false,
+        "low63": false,
+        "low63Eligible": false
+      }
+    }
+  }
+}

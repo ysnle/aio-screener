@@ -1,0 +1,358 @@
+{
+  "start": {
+    "digest": "0996b86a7e890c0224c8882641a360096728db466612f8eb9e0f56ec153f8c8a",
+    "appRevision": "v60.85",
+    "sourceSha": "5d03678e0155144da131c0be53e7184f393dc464",
+    "deploymentRunId": 47338872505,
+    "deployedAt": "2026-12-04T12:56:26.331Z"
+  },
+  "end": {
+    "digest": "0996b86a7e890c0224c8882641a360096728db466612f8eb9e0f56ec153f8c8a",
+    "appRevision": "v60.85",
+    "sourceSha": "5d03678e0155144da131c0be53e7184f393dc464",
+    "deploymentRunId": 47338872505,
+    "deployedAt": "2026-12-04T12:56:26.331Z"
+  },
+  "files": {
+    "company-profiles/graph.json": {
+      "digest": "d295c8d838e63944d7ff23e1491c535c24dad5f429fcde1f216b082f124e460c",
+      "matches": true
+    },
+    "company-profiles/index.json": {
+      "digest": "306ac583ec51d99b0aea2b71503d140bdcef44a2ea850f1c2bd31445af0b2747",
+      "matches": true
+    },
+    "atlas/capital-flows.json": {
+      "digest": "4931ba9f53a8ea680315a5cef7a72548872141e28ccff7ea18fe6f611e58cca7",
+      "matches": true
+    },
+    "atlas/taxonomy-node-coverage.json": {
+      "digest": "ed55121098fa07df11a48a1ccffcf3b549f26e31ae2a2180934c5f19ec44e340",
+      "matches": true
+    },
+    "knowledge/relationship-guides.json": {
+      "digest": "952bf7046ed35878565160ce4a73ae63e676614e7df2353fc24d6a811787cc8f",
+      "matches": true
+    },
+    "bigtech-cashflow.json": {
+      "digest": "a06275ac9294d742236634e2669c0ef317c67f258c2ccb7063ef5cfb3143ad69",
+      "matches": true
+    }
+  },
+  "views": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "pageErrors": [],
+      "step": "done",
+      "failure": null,
+      "unknownAddress": {
+        "hash": "#atlas?mode=aimap&node=UNKNOWN&map=capital",
+        "shown": "오픈AI",
+        "id": "@OpenAI"
+      },
+      "capital": {
+        "reviewedAt": "기준일 2026-11-19",
+        "columns": [
+          "들어오는 돈 6건",
+          "나가는 약정 9건"
+        ],
+        "companyPicker": 25,
+        "description": "들어오는 돈과 나가는 약정 양쪽에 있는 회사 3곳: 마이크로소프트, 아마존, AMD",
+        "guarantee": {
+          "text": "엔비디아\n1,050억 달러\n\n보증, 받는 곳 SB에너지\n계약 체결 · 2026-08-17\n\n보증 최대 한도(단계적 발효, 2026-10-25 기준 지급액 0)",
+          "hover": "오하이오 PORTS-Pike 캠퍼스(오픈AI에 20년 임대, 엔비디아 장비 전용) 약 4.25GW의 토지·전력·건물 조성에 엔비디아가 신용 보증 제공. 건물이 가동 준비될 때마다 보증이 발효되며 첫 발효는 2029 회계연도 예상. 약 3.75~3.8GW 추가 보증 선택권 보유",
+          "bar": "100%"
+        },
+        "dealAmounts": [
+          [
+            "openai-azure-250bn",
+            "마이크로소프트\n양쪽에 있음\n2,500억 달러\n\n클라우드 사용 약정\n계약 체결 · 2025-10-28\n\n추가 구매 약정(기간 미공시)",
+            "83.3%"
+          ],
+          [
+            "openai-aws-100bn-expansion",
+            "아마존\n양쪽에 있음\n1,000억 달러\n\n클라우드 사용 약정\n계약 체결 · 2026-02-27\n\n증액분 약정(기존 380억 달러 별도)",
+            "33.3%"
+          ],
+          [
+            "openai-aws-38bn",
+            "아마존\n양쪽에 있음\n380억 달러\n\n클라우드 사용 약정\n집행 중 · 2025-11-03\n\n약정 총액",
+            "12.7%"
+          ]
+        ],
+        "sourceLinks": [
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+            "text": "NVIDIA (SEC 10-Q), Form 10-Q for the quarter ended July 26, 2026"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+            "text": "NVIDIA (SEC 8-K Exhibit), CFO Commentary on Third Quarter Fiscal 2027 Results"
+          },
+          {
+            "href": "https://nvidianews.nvidia.com/news/nvidia-guarantees-sb-energy-s-ports-pike-technology-campus-in-ohio-to-exclusively-host-nvidia-ai-compute",
+            "text": "NVIDIA, NVIDIA Guarantees SB Energy's PORTS-Pike Technology Campus in Ohio to Exclusively Host NVIDIA AI Compute"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+            "text": "Amazon (SEC 10-Q), Form 10-Q for the quarter ended September 30, 2026"
+          },
+          {
+            "href": "https://aboutamazon.com/news/aws/amazon-open-ai-strategic-partnership-investment",
+            "text": "Amazon, OpenAI and Amazon announce strategic partnership"
+          },
+          {
+            "href": "https://www.storagenewsletter.com/2026/03/12/scaling-ai-for-everyone/",
+            "text": "OpenAI (StorageNewsletter 재게재), Scaling AI for everyone"
+          },
+          {
+            "href": "https://builtin.com/articles/openai-raises-110b-730b-valuation-20260227",
+            "text": "Built In, OpenAI Pulls in $110B From Nvidia, Amazon and SoftBank at $730B Valuation"
+          },
+          {
+            "href": "https://group.softbank/en/news/press/20260227",
+            "text": "SoftBank Group, Follow-on Investments in OpenAI"
+          },
+          {
+            "href": "https://group.softbank/en/news/press/20261001",
+            "text": "SoftBank Group, Execution of Follow-on Investment (Third Tranche) in OpenAI"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+            "text": "Microsoft (SEC 10-Q), Form 10-Q for the quarter ended September 30, 2026"
+          },
+          {
+            "href": "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/",
+            "text": "Microsoft, The next chapter of the Microsoft–OpenAI partnership"
+          },
+          {
+            "href": "https://newsroom.amd.com/news/amd-and-openai-announce-strategic-partnership-to-d/",
+            "text": "AMD, AMD and OpenAI Announce Strategic Partnership to Deploy 6 Gigawatts of AMD GPUs"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm",
+            "text": "AMD (SEC 10-Q), Form 10-Q for the quarter ended September 26, 2026"
+          },
+          {
+            "href": "https://the-decoder.com/openai-signs-300-billion-cloud-contract-with-oracle-according-to-wsj/",
+            "text": "The Decoder (WSJ 보도 인용), OpenAI signs $300 billion cloud contract with Oracle, according to WSJ"
+          },
+          {
+            "href": "https://www.aboutamazon.com/news/aws/aws-open-ai-workloads-compute-infrastructure",
+            "text": "Amazon, AWS and OpenAI announce multi-year strategic partnership"
+          },
+          {
+            "href": "https://www.coreweave.com/news/coreweave-expands-agreement-with-openai-by-up-to-6-5b",
+            "text": "CoreWeave, CoreWeave Expands Agreement with OpenAI by up to $6.5B"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026056357/cbrs-20260630.htm",
+            "text": "Cerebras (SEC 10-Q), Form 10-Q for the quarter ended June 30, 2026"
+          },
+          {
+            "href": "https://in.marketscreener.com/news/openai-and-broadcom-announce-strategic-collaboration-to-deploy-10-gigawatts-of-openai-designed-ai-ac-ce7d5ad8de89f225",
+            "text": "Broadcom (MarketScreener 재게재), OpenAI and Broadcom announce strategic collaboration to deploy 10 gigawatts of OpenAI-designed AI accelerators"
+          }
+        ],
+        "keyboardFocus": "SUMMARY",
+        "scroll": [
+          1440,
+          1440
+        ],
+        "picked": {
+          "hash": "#atlas?mode=aimap&node=NVDA&map=capital",
+          "shown": "엔비디아"
+        }
+      },
+      "supply": {
+        "layers": 7,
+        "link": "애플리케이션 23건",
+        "chosen": "5층 클라우드 → 7층 애플리케이션, 23건",
+        "legend": "아래층이 위층에 공급합니다. 공급하는 곳의 숫자는 회사 스토리에 적힌 공급 관계 수.",
+        "links": 17,
+        "pairs": [
+          "Alphabet\n→\nApple",
+          "Amazon\n→\nAppian",
+          "Amazon\n→\nCrowdStrike",
+          "Amazon\n→\nIntuit"
+        ],
+        "href": "#atlas?mode=aimap&layer=2"
+      },
+      "datacenter": {
+        "selected": "클라우드",
+        "stageLabels": [
+          "전력",
+          "데이터센터 부지·건설",
+          "냉각·서버·네트워크",
+          "칩",
+          "클라우드"
+        ],
+        "details": "클라우드\n\n산업 지도의 세부 영역\n\n하이퍼스케일러 클라우드\n관리형 AI 서비스\n클라우드 장기 약정\n\n빅테크 5개사 최근 4분기 합계, 분기 말 2026-08-31~2026-09-30\n\n설비투자\n6,910억 달러\n영업현금흐름\n7,238억 달러\n잉여현금흐름\n327억 달러\n설비투자 ÷ 영업현금흐름\n95.5%\n\n전력(GW)에서 토큰까지, 수요·장기 사용 계약",
+        "scroll": [
+          1440,
+          1440
+        ]
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageErrors": [],
+      "step": "done",
+      "failure": null,
+      "unknownAddress": {
+        "hash": "#atlas?mode=aimap&node=UNKNOWN&map=capital",
+        "shown": "오픈AI",
+        "id": "@OpenAI"
+      },
+      "capital": {
+        "reviewedAt": "기준일 2026-11-19",
+        "columns": [
+          "들어오는 돈 6건",
+          "나가는 약정 9건"
+        ],
+        "companyPicker": 25,
+        "description": "들어오는 돈과 나가는 약정 양쪽에 있는 회사 3곳: 마이크로소프트, 아마존, AMD",
+        "guarantee": {
+          "text": "엔비디아\n1,050억 달러\n\n보증, 받는 곳 SB에너지\n계약 체결 · 2026-08-17\n\n보증 최대 한도(단계적 발효, 2026-10-25 기준 지급액 0)",
+          "hover": "오하이오 PORTS-Pike 캠퍼스(오픈AI에 20년 임대, 엔비디아 장비 전용) 약 4.25GW의 토지·전력·건물 조성에 엔비디아가 신용 보증 제공. 건물이 가동 준비될 때마다 보증이 발효되며 첫 발효는 2029 회계연도 예상. 약 3.75~3.8GW 추가 보증 선택권 보유",
+          "bar": "100%"
+        },
+        "dealAmounts": [
+          [
+            "openai-azure-250bn",
+            "마이크로소프트\n양쪽에 있음\n2,500억 달러\n\n클라우드 사용 약정\n계약 체결 · 2025-10-28\n\n추가 구매 약정(기간 미공시)",
+            "83.3%"
+          ],
+          [
+            "openai-aws-100bn-expansion",
+            "아마존\n양쪽에 있음\n1,000억 달러\n\n클라우드 사용 약정\n계약 체결 · 2026-02-27\n\n증액분 약정(기존 380억 달러 별도)",
+            "33.3%"
+          ],
+          [
+            "openai-aws-38bn",
+            "아마존\n양쪽에 있음\n380억 달러\n\n클라우드 사용 약정\n집행 중 · 2025-11-03\n\n약정 총액",
+            "12.7%"
+          ]
+        ],
+        "sourceLinks": [
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+            "text": "NVIDIA (SEC 10-Q), Form 10-Q for the quarter ended July 26, 2026"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+            "text": "NVIDIA (SEC 8-K Exhibit), CFO Commentary on Third Quarter Fiscal 2027 Results"
+          },
+          {
+            "href": "https://nvidianews.nvidia.com/news/nvidia-guarantees-sb-energy-s-ports-pike-technology-campus-in-ohio-to-exclusively-host-nvidia-ai-compute",
+            "text": "NVIDIA, NVIDIA Guarantees SB Energy's PORTS-Pike Technology Campus in Ohio to Exclusively Host NVIDIA AI Compute"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+            "text": "Amazon (SEC 10-Q), Form 10-Q for the quarter ended September 30, 2026"
+          },
+          {
+            "href": "https://aboutamazon.com/news/aws/amazon-open-ai-strategic-partnership-investment",
+            "text": "Amazon, OpenAI and Amazon announce strategic partnership"
+          },
+          {
+            "href": "https://www.storagenewsletter.com/2026/03/12/scaling-ai-for-everyone/",
+            "text": "OpenAI (StorageNewsletter 재게재), Scaling AI for everyone"
+          },
+          {
+            "href": "https://builtin.com/articles/openai-raises-110b-730b-valuation-20260227",
+            "text": "Built In, OpenAI Pulls in $110B From Nvidia, Amazon and SoftBank at $730B Valuation"
+          },
+          {
+            "href": "https://group.softbank/en/news/press/20260227",
+            "text": "SoftBank Group, Follow-on Investments in OpenAI"
+          },
+          {
+            "href": "https://group.softbank/en/news/press/20261001",
+            "text": "SoftBank Group, Execution of Follow-on Investment (Third Tranche) in OpenAI"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+            "text": "Microsoft (SEC 10-Q), Form 10-Q for the quarter ended September 30, 2026"
+          },
+          {
+            "href": "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/",
+            "text": "Microsoft, The next chapter of the Microsoft–OpenAI partnership"
+          },
+          {
+            "href": "https://newsroom.amd.com/news/amd-and-openai-announce-strategic-partnership-to-d/",
+            "text": "AMD, AMD and OpenAI Announce Strategic Partnership to Deploy 6 Gigawatts of AMD GPUs"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm",
+            "text": "AMD (SEC 10-Q), Form 10-Q for the quarter ended September 26, 2026"
+          },
+          {
+            "href": "https://the-decoder.com/openai-signs-300-billion-cloud-contract-with-oracle-according-to-wsj/",
+            "text": "The Decoder (WSJ 보도 인용), OpenAI signs $300 billion cloud contract with Oracle, according to WSJ"
+          },
+          {
+            "href": "https://www.aboutamazon.com/news/aws/aws-open-ai-workloads-compute-infrastructure",
+            "text": "Amazon, AWS and OpenAI announce multi-year strategic partnership"
+          },
+          {
+            "href": "https://www.coreweave.com/news/coreweave-expands-agreement-with-openai-by-up-to-6-5b",
+            "text": "CoreWeave, CoreWeave Expands Agreement with OpenAI by up to $6.5B"
+          },
+          {
+            "href": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026056357/cbrs-20260630.htm",
+            "text": "Cerebras (SEC 10-Q), Form 10-Q for the quarter ended June 30, 2026"
+          },
+          {
+            "href": "https://in.marketscreener.com/news/openai-and-broadcom-announce-strategic-collaboration-to-deploy-10-gigawatts-of-openai-designed-ai-ac-ce7d5ad8de89f225",
+            "text": "Broadcom (MarketScreener 재게재), OpenAI and Broadcom announce strategic collaboration to deploy 10 gigawatts of OpenAI-designed AI accelerators"
+          }
+        ],
+        "keyboardFocus": "SUMMARY",
+        "scroll": [
+          390,
+          390
+        ],
+        "picked": {
+          "hash": "#atlas?mode=aimap&node=NVDA&map=capital",
+          "shown": "엔비디아"
+        }
+      },
+      "supply": {
+        "layers": 7,
+        "link": "애플리케이션 23건",
+        "chosen": "5층 클라우드 → 7층 애플리케이션, 23건",
+        "legend": "아래층이 위층에 공급합니다. 공급하는 곳의 숫자는 회사 스토리에 적힌 공급 관계 수.",
+        "links": 17,
+        "pairs": [
+          "Alphabet\n→\nApple",
+          "Amazon\n→\nAppian",
+          "Amazon\n→\nCrowdStrike",
+          "Amazon\n→\nIntuit"
+        ],
+        "href": "#atlas?mode=aimap&layer=2"
+      },
+      "datacenter": {
+        "selected": "클라우드",
+        "stageLabels": [
+          "전력",
+          "데이터센터 부지·건설",
+          "냉각·서버·네트워크",
+          "칩",
+          "클라우드"
+        ],
+        "details": "클라우드\n\n산업 지도의 세부 영역\n\n하이퍼스케일러 클라우드\n관리형 AI 서비스\n클라우드 장기 약정\n\n빅테크 5개사 최근 4분기 합계, 분기 말 2026-08-31~2026-09-30\n\n설비투자\n6,910억 달러\n영업현금흐름\n7,238억 달러\n잉여현금흐름\n327억 달러\n설비투자 ÷ 영업현금흐름\n95.5%\n\n전력(GW)에서 토큰까지, 수요·장기 사용 계약",
+        "scroll": [
+          390,
+          390
+        ]
+      }
+    }
+  ]
+}

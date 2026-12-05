@@ -10,7 +10,7 @@ import { otherCloseLabel, headCloseLabel } from '../../domain/market/session/pag
 import { signedText } from '../../domain/shared/number.js';
 import { historyWaitText } from './data-state.js';
 import { MACRO_HISTORY } from '../../data/artifact-registry.js';
-import { factorTallyName } from '../../domain/content/display-names.js';
+import { verdictTallyName } from '../../domain/content/display-names.js';
 
 export function summaryLine(regime) {
   const { favorable, neutral, burden, unknown } = regime.counts;
@@ -82,8 +82,8 @@ export function renderHomeRegime({ documentRef: doc, root, store = null }) {
   const verdictNode = held ? null : doc.getElementById('home-hero-total');
   if (verdictNode) verdictNode.title = regime.available && !regime.holdReason && regime.horizonLine ? `${regime.horizonLine.text} ${regime.horizonLine.detail || ''}`.trim() : '';
   // The verdict word is a small tag with its counts in the hero's chip row, the entry to the six indicators.
-  // The chip names what it counts (display-names.js factorTallyName): "미국 요인 6개 중 부담 2개", not "양호 1, 중립 3, 부담 2".
-  if (!held) set('home-hero-counts', regime.available ? factorTallyName('미국', Object.values(regime.counts).reduce((sum, n) => sum + (Number(n) || 0), 0), regime.counts.burden) : '');
+  // The chip names what it counts with 시장 상태's one name (display-names.js verdictTallyName): "판정 요인 6개 중 부담 2개".
+  if (!held) set('home-hero-counts', regime.available ? verdictTallyName(Object.values(regime.counts).reduce((sum, n) => sum + (Number(n) || 0), 0), regime.counts.burden) : '');
   // The seven blocks (home-face.js, a lazy chunk): the session, why, the money, the rebound, 한국장, the schedule, the guide.
   if (!held) (homeFace ||= import('./home-face.js')).then((mod) => mod.renderHomeFace({ documentRef: doc, root, interpretation, regime })).catch(() => { homeFace = null; });
   // The AI context's session-bridge and lean readers (session-lean.js); 오늘 paints neither block.

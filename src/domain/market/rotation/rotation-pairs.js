@@ -7,17 +7,6 @@ import { ROTATION_GROUPS, ROTATION_UNIONS, ROTATION_PAIRS, ROTATION_RULES, named
 
 const windowName = (read, win) => (win.id === 'd1' ? '하루' : win.id === 'low' && read.low ? `${shortDate(read.low)} 저점 뒤` : win.label);
 
-/** 테마와 섹터's first block: the session in one sentence with two figures (the group furthest ahead and the one furthest behind). */
-export function rotationDaySaid(read) {
-  const win = read?.windows?.find((item) => item.id === 'd1');
-  if (!win?.state) return NOTHING;
-  const d = shortDate(read.asOf);
-  if (win.state.startsWith('together')) return say('{d} 하루 {word} — 묶음이 모두 기준 {ref}와 같은 쪽으로 움직였습니다.', { d, word: win.word, ref: named(read, win, 'market') });
-  const shown = ROTATION_GROUPS.map((spec) => spec.id).filter((id) => win.cells[id]).sort((a, b) => win.rel[b] - win.rel[a]);
-  if (shown.length < 2) return NOTHING;
-  return say('{d} 하루 {word} — 가장 앞선 묶음은 {top}, 가장 뒤처진 묶음은 {bottom}입니다.', { d, word: win.word, top: named(read, win, shown[0]), bottom: named(read, win, shown.at(-1)) });
-}
-
 /** The state word of every window in one line, and the group behind the reference in every one of them (no figures). */
 export function rotationWindowsSaid(read) {
   const stated = (read?.windows || []).filter((win) => win.state && win.state !== 'none');
@@ -72,5 +61,8 @@ export function rotationPairLead(read, themeId) {
     const base = win.cells[id].median, way = Math.sign(base) || -1;
     return union.of.filter((p) => win.cells[p] && way * (win.cells[p].median - base) >= ROTATION_RULES.partGapPp).sort((a, b) => way * (win.cells[b].median - win.cells[a].median))[0] || id;
   };
-  return say('{w} {a}, {b} — {parent} 안에서 갈렸습니다.', { w: windowName(read, win), a: named(read, win, side(pair.a)), b: named(read, win, side(pair.b)), parent: pair.parent });
+  // The window with its sessions' dates (12/4: "20거래일 반도체 +8.4%" sat under the head's "한 달 새 -6.4%" of the
+  // same members — two windows, 11/6-12/4 against the month from 11/4, both read as "a month").
+  const dated = win.sessions > 1 && win.first && win.to ? `${shortDate(win.first)}~${shortDate(win.to)} ${windowName(read, win)}` : windowName(read, win);
+  return say('{w} {a}, {b} — {parent} 안에서 갈렸습니다.', { w: dated, a: named(read, win, side(pair.a)), b: named(read, win, side(pair.b)), parent: pair.parent });
 }

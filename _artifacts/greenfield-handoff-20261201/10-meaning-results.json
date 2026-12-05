@@ -1,0 +1,1203 @@
+{
+  "conditions": {
+    "snapshot": "2026-12-01T10:22:02.777Z",
+    "rows": 1157,
+    "availablePerTemplate": [
+      {
+        "id": "ma-short",
+        "fields": [
+          "pctSma5",
+          "pctSma10",
+          "pctSma20"
+        ],
+        "source": null,
+        "pass": 156,
+        "fail": 1000,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "ma-long",
+        "fields": [
+          "pctSma50",
+          "pctSma200"
+        ],
+        "source": null,
+        "pass": 272,
+        "fail": 879,
+        "unavailable": 6,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "new-high",
+        "fields": [
+          "pctFromCloseHigh52w"
+        ],
+        "source": null,
+        "pass": 8,
+        "fail": 1142,
+        "unavailable": 7,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "near-high",
+        "fields": [
+          "pctFrom52wHigh"
+        ],
+        "source": null,
+        "pass": 130,
+        "fail": 1020,
+        "unavailable": 7,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "vcp",
+        "fields": [
+          "vcpStage"
+        ],
+        "source": null,
+        "pass": 45,
+        "fail": 1110,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "vcp-breakout",
+        "fields": [
+          "vcpStage"
+        ],
+        "source": null,
+        "pass": 1,
+        "fail": 1154,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "tight",
+        "fields": [
+          "adrPct"
+        ],
+        "source": null,
+        "pass": 406,
+        "fail": 750,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "rvol",
+        "fields": [
+          "rvol20"
+        ],
+        "source": null,
+        "pass": 255,
+        "fail": 901,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "adr-min",
+        "fields": [
+          "adrPct"
+        ],
+        "source": null,
+        "pass": 751,
+        "fail": 405,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "not-extended",
+        "fields": [
+          "pctSma50",
+          "adrPct"
+        ],
+        "source": null,
+        "pass": 631,
+        "fail": 524,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "down-extended",
+        "fields": [
+          "pctSma50",
+          "adrPct"
+        ],
+        "source": null,
+        "pass": 47,
+        "fail": 1108,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "pocket-pivot",
+        "fields": [
+          "pocketPivots10"
+        ],
+        "source": null,
+        "pass": 473,
+        "fail": 683,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "early-base",
+        "fields": [
+          "baseCount"
+        ],
+        "source": null,
+        "pass": 484,
+        "fail": 666,
+        "unavailable": 7,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "few-heavy-down",
+        "fields": [
+          "heavyDownDays25"
+        ],
+        "source": null,
+        "pass": 664,
+        "fail": 491,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "down-day-hold",
+        "fields": [
+          "downDayHoldPct"
+        ],
+        "source": null,
+        "pass": 519,
+        "fail": 633,
+        "unavailable": 5,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "no-climax",
+        "fields": [
+          "climaxSigns"
+        ],
+        "source": null,
+        "pass": 1136,
+        "fail": 14,
+        "unavailable": 7,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "pe-max",
+        "fields": [
+          "pe"
+        ],
+        "source": null,
+        "pass": 263,
+        "fail": 384,
+        "unavailable": 510,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "fwdpe-max",
+        "fields": [
+          "fwdPe"
+        ],
+        "source": "consensus-estimates",
+        "pass": 520,
+        "fail": 156,
+        "unavailable": 481,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "pb-max",
+        "fields": [
+          "pb"
+        ],
+        "source": null,
+        "pass": 306,
+        "fail": 390,
+        "unavailable": 461,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "dividend-yield-min",
+        "fields": [
+          "dividendYieldPct"
+        ],
+        "source": null,
+        "pass": 363,
+        "fail": 789,
+        "unavailable": 5,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "roe-min",
+        "fields": [
+          "roe"
+        ],
+        "source": null,
+        "pass": 344,
+        "fail": 436,
+        "unavailable": 377,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "margin-min",
+        "fields": [
+          "margin"
+        ],
+        "source": null,
+        "pass": 478,
+        "fail": 335,
+        "unavailable": 344,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "growth-min",
+        "fields": [
+          "revGrowth"
+        ],
+        "source": null,
+        "pass": 407,
+        "fail": 408,
+        "unavailable": 342,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "fcf-margin-min",
+        "fields": [
+          "fcfMargin"
+        ],
+        "source": "sec-fiscal-history",
+        "pass": 327,
+        "fail": 285,
+        "unavailable": 545,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "capex-intensity-max",
+        "fields": [
+          "capexIntensity"
+        ],
+        "source": "sec-fiscal-history",
+        "pass": 519,
+        "fail": 93,
+        "unavailable": 545,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "liquidity-min",
+        "fields": [
+          "dollarVolume30d"
+        ],
+        "source": null,
+        "pass": 1004,
+        "fail": 152,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "rsi-max",
+        "fields": [
+          "rsi"
+        ],
+        "source": null,
+        "pass": 9,
+        "fail": 1147,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "rsi-min",
+        "fields": [
+          "rsi"
+        ],
+        "source": null,
+        "pass": 17,
+        "fail": 1139,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "ret1m-min",
+        "fields": [
+          "ret1m"
+        ],
+        "source": null,
+        "pass": 136,
+        "fail": 1020,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "ret1m-max",
+        "fields": [
+          "ret1m"
+        ],
+        "source": null,
+        "pass": 296,
+        "fail": 860,
+        "unavailable": 1,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "ret3m-min",
+        "fields": [
+          "ret3m"
+        ],
+        "source": null,
+        "pass": 58,
+        "fail": 1097,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "ret3m-max",
+        "fields": [
+          "ret3m"
+        ],
+        "source": null,
+        "pass": 450,
+        "fail": 705,
+        "unavailable": 2,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "tg-pt-raise",
+        "fields": [
+          "tgPtRaises",
+          "tgPtCuts"
+        ],
+        "source": null,
+        "pass": 11,
+        "fail": 17,
+        "unavailable": 1129,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "tg-upgrade",
+        "fields": [
+          "tgUpgrades"
+        ],
+        "source": null,
+        "pass": 5,
+        "fail": 23,
+        "unavailable": 1129,
+        "surfaceChatDifferences": 0
+      },
+      {
+        "id": "tg-earnings-beat",
+        "fields": [
+          "tgEarnings"
+        ],
+        "source": null,
+        "pass": 4,
+        "fail": 0,
+        "unavailable": 1153,
+        "surfaceChatDifferences": 0
+      }
+    ],
+    "equivalentBoundComparisons": [
+      {
+        "id": "rvol",
+        "fieldId": "price.rvol20",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "pe-max",
+        "fieldId": "valuation.pe",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "pb-max",
+        "fieldId": "valuation.pb",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "roe-min",
+        "fieldId": "quality.roe",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "margin-min",
+        "fieldId": "quality.margin",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "growth-min",
+        "fieldId": "quality.revGrowth",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "liquidity-min",
+        "fieldId": "price.dollarVolume30d",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "rsi-max",
+        "fieldId": "price.rsi14",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "rsi-min",
+        "fieldId": "price.rsi14",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "ret1m-min",
+        "fieldId": "price.ret1m",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "ret1m-max",
+        "fieldId": "price.ret1m",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "ret3m-min",
+        "fieldId": "price.ret3m",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      },
+      {
+        "id": "ret3m-max",
+        "fieldId": "price.ret3m",
+        "customPassAstUnknown": 0,
+        "customFailAstUnknown": 0,
+        "customUnknownAstPass": 0,
+        "customUnknownAstFail": 0,
+        "other": 0
+      }
+    ]
+  },
+  "fieldReadiness": [
+    {
+      "fieldId": "identity.symbol",
+      "unit": "text",
+      "known": 1157,
+      "display": 1157,
+      "calculation": 1157,
+      "byStatus": {
+        "CURRENT": 1157
+      }
+    },
+    {
+      "fieldId": "identity.name",
+      "unit": "text",
+      "known": 1157,
+      "display": 1157,
+      "calculation": 1157,
+      "byStatus": {
+        "CURRENT": 1157
+      }
+    },
+    {
+      "fieldId": "identity.market",
+      "unit": "market",
+      "known": 1157,
+      "display": 1157,
+      "calculation": 1157,
+      "byStatus": {
+        "CURRENT": 1157
+      }
+    },
+    {
+      "fieldId": "identity.mic",
+      "unit": "code",
+      "known": 1157,
+      "display": 0,
+      "calculation": 0,
+      "byStatus": {
+        "MISSING": 1157
+      }
+    },
+    {
+      "fieldId": "identity.currency",
+      "unit": "currency",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "CURRENT": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "identity.assetType",
+      "unit": "asset",
+      "known": 1157,
+      "display": 4,
+      "calculation": 4,
+      "byStatus": {
+        "MISSING": 1153,
+        "CURRENT": 4
+      }
+    },
+    {
+      "fieldId": "price.close",
+      "unit": "currency",
+      "known": 1157,
+      "display": 0,
+      "calculation": 0,
+      "byStatus": {
+        "MISSING": 1157
+      }
+    },
+    {
+      "fieldId": "price.ret1m",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "price.ret3m",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "price.ret6m",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1153,
+      "calculation": 1153,
+      "byStatus": {
+        "DELAYED": 1153,
+        "MISSING": 4
+      }
+    },
+    {
+      "fieldId": "price.ret12m",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1150,
+      "calculation": 1150,
+      "byStatus": {
+        "DELAYED": 1150,
+        "MISSING": 7
+      }
+    },
+    {
+      "fieldId": "price.volatility",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "price.rsi14",
+      "unit": "score",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "price.pctSma50",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "price.pctSma200",
+      "unit": "percent",
+      "known": 1157,
+      "display": 1151,
+      "calculation": 1151,
+      "byStatus": {
+        "DELAYED": 1151,
+        "MISSING": 6
+      }
+    },
+    {
+      "fieldId": "price.rvol20",
+      "unit": "ratio",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "price.dollarVolume30d",
+      "unit": "USD",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "technical.kalmanVelocity",
+      "unit": "score",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "technical.kalmanConfidence",
+      "unit": "score",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "technical.vcpScore",
+      "unit": "score",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "technical.vcpStage",
+      "unit": "stage",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "technical.breakoutAgo",
+      "unit": "sessions",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "technical.ema8",
+      "unit": "currency",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "technical.ema21",
+      "unit": "currency",
+      "known": 1157,
+      "display": 1156,
+      "calculation": 1156,
+      "byStatus": {
+        "DELAYED": 1156,
+        "MISSING": 1
+      }
+    },
+    {
+      "fieldId": "technical.ema60",
+      "unit": "currency",
+      "known": 1157,
+      "display": 1155,
+      "calculation": 1155,
+      "byStatus": {
+        "DELAYED": 1155,
+        "MISSING": 2
+      }
+    },
+    {
+      "fieldId": "valuation.marketCap",
+      "unit": "USD_bn",
+      "known": 1157,
+      "display": 0,
+      "calculation": 0,
+      "byStatus": {
+        "BLOCKED_RIGHTS": 825,
+        "MISSING": 332
+      }
+    },
+    {
+      "fieldId": "valuation.pe",
+      "unit": "multiple",
+      "known": 1157,
+      "display": 647,
+      "calculation": 647,
+      "byStatus": {
+        "CURRENT": 647,
+        "BLOCKED_RIGHTS": 332,
+        "MISSING": 178
+      }
+    },
+    {
+      "fieldId": "valuation.pb",
+      "unit": "multiple",
+      "known": 1157,
+      "display": 696,
+      "calculation": 696,
+      "byStatus": {
+        "CURRENT": 696,
+        "BLOCKED_RIGHTS": 332,
+        "MISSING": 129
+      }
+    },
+    {
+      "fieldId": "quality.roe",
+      "unit": "percent",
+      "known": 1157,
+      "display": 780,
+      "calculation": 780,
+      "byStatus": {
+        "CURRENT": 780,
+        "BLOCKED_RIGHTS": 332,
+        "MISSING": 45
+      }
+    },
+    {
+      "fieldId": "quality.margin",
+      "unit": "percent",
+      "known": 1157,
+      "display": 813,
+      "calculation": 813,
+      "byStatus": {
+        "CURRENT": 813,
+        "BLOCKED_RIGHTS": 332,
+        "MISSING": 12
+      }
+    },
+    {
+      "fieldId": "quality.revGrowth",
+      "unit": "percent",
+      "known": 1157,
+      "display": 815,
+      "calculation": 815,
+      "byStatus": {
+        "CURRENT": 815,
+        "BLOCKED_RIGHTS": 332,
+        "MISSING": 10
+      }
+    },
+    {
+      "fieldId": "fundamental.filedAt",
+      "unit": "date",
+      "known": 1157,
+      "display": 825,
+      "calculation": 825,
+      "byStatus": {
+        "CURRENT": 825,
+        "BLOCKED_RIGHTS": 332
+      }
+    },
+    {
+      "fieldId": "fundamental.availableAt",
+      "unit": "date",
+      "known": 1157,
+      "display": 825,
+      "calculation": 825,
+      "byStatus": {
+        "CURRENT": 825,
+        "BLOCKED_RIGHTS": 332
+      }
+    },
+    {
+      "fieldId": "fundamental.source",
+      "unit": "source",
+      "known": 1157,
+      "display": 825,
+      "calculation": 825,
+      "byStatus": {
+        "CURRENT": 825,
+        "BLOCKED_RIGHTS": 332
+      }
+    },
+    {
+      "fieldId": "news.latest",
+      "unit": "text",
+      "known": 1157,
+      "display": 409,
+      "calculation": 270,
+      "byStatus": {
+        "DELAYED": 270,
+        "STALE": 139,
+        "MISSING": 748
+      }
+    },
+    {
+      "fieldId": "news.observedAt",
+      "unit": "date",
+      "known": 1157,
+      "display": 409,
+      "calculation": 270,
+      "byStatus": {
+        "DELAYED": 270,
+        "STALE": 139,
+        "MISSING": 748
+      }
+    },
+    {
+      "fieldId": "breadth.marketAdvanceRatio",
+      "unit": "ratio",
+      "known": 1157,
+      "display": 0,
+      "calculation": 0,
+      "byStatus": {
+        "MISSING": 1157
+      }
+    },
+    {
+      "fieldId": "regime.label",
+      "unit": "regime",
+      "known": 1157,
+      "display": 0,
+      "calculation": 0,
+      "byStatus": {
+        "MISSING": 1157
+      }
+    }
+  ],
+  "staleFiling": {
+    "referencePass": true,
+    "execution": {
+      "state": "unknown",
+      "missingFields": [],
+      "conditions": [
+        {
+          "node": {
+            "type": "range",
+            "field": "quality.roe",
+            "min": 15
+          },
+          "negated": false,
+          "value": 20,
+          "pass": null
+        }
+      ]
+    }
+  },
+  "missingInNegation": {
+    "direct": {
+      "state": "rejected",
+      "missingFields": [],
+      "conditions": [
+        {
+          "node": {
+            "type": "range",
+            "field": "quality.roe",
+            "min": 15,
+            "nullPolicy": "reject"
+          },
+          "negated": true,
+          "value": null,
+          "pass": true
+        }
+      ]
+    },
+    "wrapped": {
+      "state": "passed",
+      "missingFields": [],
+      "conditions": [
+        {
+          "node": {
+            "type": "range",
+            "field": "quality.roe",
+            "min": 15,
+            "nullPolicy": "reject"
+          },
+          "negated": true,
+          "value": null,
+          "pass": true
+        }
+      ]
+    },
+    "directReason": "통과한 조건: ROE 15 이상 아님(현재 값 없음). 경계에 아슬아슬하게 걸친 조건은 없습니다.",
+    "unaryModel": {
+      "comparisons": 96,
+      "disagreements": [
+        {
+          "nullPolicy": "pass",
+          "readiness": null,
+          "roe": null,
+          "group": "and",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": null,
+          "roe": null,
+          "group": "or",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": "CURRENT",
+          "roe": null,
+          "group": "and",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": "CURRENT",
+          "roe": null,
+          "group": "or",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": "STALE",
+          "roe": null,
+          "group": "and",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": "STALE",
+          "roe": null,
+          "group": "or",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": "BLOCKED_RIGHTS",
+          "roe": null,
+          "group": "and",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "pass",
+          "readiness": "BLOCKED_RIGHTS",
+          "roe": null,
+          "group": "or",
+          "single": "passed",
+          "grouped": "rejected"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": null,
+          "roe": null,
+          "group": "and",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": null,
+          "roe": null,
+          "group": "or",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": "CURRENT",
+          "roe": null,
+          "group": "and",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": "CURRENT",
+          "roe": null,
+          "group": "or",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": "STALE",
+          "roe": null,
+          "group": "and",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": "STALE",
+          "roe": null,
+          "group": "or",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": "BLOCKED_RIGHTS",
+          "roe": null,
+          "group": "and",
+          "single": "rejected",
+          "grouped": "passed"
+        },
+        {
+          "nullPolicy": "reject",
+          "readiness": "BLOCKED_RIGHTS",
+          "roe": null,
+          "group": "or",
+          "single": "rejected",
+          "grouped": "passed"
+        }
+      ]
+    }
+  },
+  "strictDisplay": {
+    "state": "rejected",
+    "text": "못 넘은 조건: ROE 15 이상(현재 +15.0%, 경계까지 0.0). 경계에 가까운 조건(아슬아슬): ROE(경계까지 0.0) — 다음 갱신에서 결과가 바뀔 수 있습니다."
+  },
+  "fcfPeriod": {
+    "ocf": {
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "value": 100,
+      "basis": "reported",
+      "filed": "2026-05-04",
+      "concept": "NetCashProvidedByUsedInOperatingActivities"
+    },
+    "capex": {
+      "start": "2026-01-08",
+      "end": "2026-03-31",
+      "value": 30,
+      "basis": "reported",
+      "filed": "2026-05-04",
+      "concept": "PaymentsToAcquirePropertyPlantAndEquipment"
+    },
+    "published": {
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "ocf": 100,
+      "capex": 30,
+      "fcf": 70,
+      "basis": "reported",
+      "filed": "2026-05-04",
+      "concepts": {
+        "ocf": "NetCashProvidedByUsedInOperatingActivities",
+        "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
+      }
+    }
+  },
+  "ttmBoundary": {
+    "rawStringRevenue": "010101010",
+    "rawStringMargin": 0.021997800219978002,
+    "parsedRevenue": 40000000,
+    "parsedMargin": 20,
+    "publishedIssuerSeries": 758,
+    "publishedWithTtm": 734
+  },
+  "comparisonStaleEndpoint": {
+    "baseEnd": "2026-01-22",
+    "peerEnd": "2026-01-21",
+    "peerUsed": 240,
+    "return": 19.999999999999996
+  },
+  "account": {
+    "clean": {
+      "ticker": "SAMPLE",
+      "qty": 5,
+      "cost": 106,
+      "costCurrency": "USD",
+      "updatedAt": 0
+    },
+    "mixed": {
+      "ticker": "SAMPLE",
+      "qty": 5
+    },
+    "note": {
+      "ticker": "SAMPLE",
+      "rows": 2,
+      "priced": false
+    }
+  },
+  "sessionAndAddress": {
+    "before": "2026-11-25",
+    "after": "2026-11-27",
+    "deepRoute": [
+      "ticker",
+      "NVDA",
+      "fundamental"
+    ]
+  }
+}

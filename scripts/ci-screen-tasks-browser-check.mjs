@@ -25,7 +25,7 @@ const FOLD_NAME = /^(원자료 표|계산 방법|데이터 출처)/;
 
 // One row per screen: what its reader comes for. `read` on the first screen; `reasons` anywhere, folds closed.
 const SCREENS = [
-  { route: 'signal', name: '시장 상태', read: [/(양호|중립|부담) 우세|혼조/], reasons: [/까지 [+\-−]?\d/, /(양호|중립|부담)까지 [+\-−]?\d/, /추세/, /변동성/, /신용/], index: true },
+  { route: 'signal', name: '시장 상태', read: [/(양호|중립|부담) 우세|혼조/], reasons: [/\d(?:%p?)? 더 (?:오르면|내리면) (양호|중립|부담)/, /추세/, /변동성/, /신용/], index: true },
   { route: 'breadth', name: '시장 폭', read: [/양호|중립|부담/], reasons: [/50일선 위 종목/, /200일선 위 종목/, /\d+(\.\d+)?%/, /판정이 바뀌는 조건/], index: true },
   { route: 'sentiment', name: '투자 심리', read: [/공포|탐욕|중립/], reasons: [/공포·탐욕 지수/, /단기 불안 비율/, /AAII/] },
   // The rule text (판정 사유, 기준 이상·미만) is the method fold's; the face names each factor's state beside its figure.
@@ -38,7 +38,7 @@ const SCREENS = [
   // line with its link to 쟁점과 전망; the long business account is the 사업 view's.
   // The segment bars arrive with the company story, after the money cells; ready waits for both.
   { route: 'ticker', name: '종목', symbol: 'NVDA', ready: /(?=[\s\S]*순이익률)(?=[\s\S]*(억|조) 달러, \d+%)/, read: [/NVIDIA/, /GPU|데이터센터/],
-    reasons: [/사업/, /(억|조) 달러, \d+%/, /AI 밸류체인 \d층/, /사 주는 곳|공급하는 곳/, /재무 한눈에/, /매출 성장/, /순이익률/, /[+\-]?\d+(\.\d+)?%/, /^쟁점$/m, /쟁점과 전망 →/] },
+    reasons: [/사업/, /(억|조) 달러, \d+%/, /AI 밸류체인 안의 자리: \S/, /사 주는 곳|공급하는 곳/, /재무 한눈에/, /매출 성장/, /순이익률/, /[+\-]?\d+(\.\d+)?%/, /^쟁점$/m, /쟁점과 전망 →/] },
   // 쟁점과 전망 is 종목's second view, "무엇이 다투어지고 무엇이 보는 눈을 바꾸나"; the company head stays. The company's
   // stated plan moved to the 사업 view; here the stated figures are read under the next report.
   { route: 'ticker', view: 'outlook', name: '종목 쟁점과 전망', symbol: 'NVDA', ready: /이야기가 유지된다는 읽기/, read: [/NVIDIA/],

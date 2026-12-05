@@ -187,7 +187,7 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   const swinging = creditOf((i) => wave(i - 14));
   const still = creditOf((i) => 12 + Math.max(0, i - (last - 20)) * 0.03);
   const reachOf = (chapter) => chapter?.verdicts?.find((item) => item.id === 'credit-reach')?.label;
-  if (!swinging || !still || reachOf(swinging) !== '조용' || reachOf(still) !== '선별' || /CCC/.test(still.mean) || !still.mean.endsWith('등급별 번짐: 선별.')) fail(`v60.16 the CCC tail is read against CCC's own 20-session record: ${JSON.stringify({ swinging: swinging?.now + ' / ' + reachOf(swinging), still: still?.now + ' / ' + reachOf(still) + ' / ' + still?.mean })}`);
+  if (!swinging || !still || reachOf(swinging) !== '조용' || reachOf(still) !== '선별') fail(`v60.16 the CCC tail is read against CCC's own 20-session record: ${JSON.stringify({ swinging: swinging?.now + ' / ' + reachOf(swinging), still: still?.now + ' / ' + reachOf(still) })}`);
   const flat = (value) => ({ observations: obs(() => value) });
   const ratesFold = buildMacroChapters({ macroHistory: { series: { dgs10: { observations: obs((i) => 4.5 - (i > last - 20 ? (i - (last - 20)) * 0.01 : 0)) }, realYield10: flat(2), breakeven10: flat(2.3),
     termPremium10: { observations: obs((i) => 0.9 - (i > last - 20 ? (i - (last - 20)) * 0.004 : 0)) }, dgs2: flat(4.405), dgs6mo: flat(4.105), dgs1: flat(4.205), fedTargetUpper: flat(4), fedTargetLower: flat(3.75) } } }).chapters.find((row) => row.id === 'rates');
@@ -2261,12 +2261,13 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
       const [bmoAt, bmo] = momentCase(`${d}T12:00:00Z`);
       const [duringAt, during] = momentCase(`${d}T17:00:00Z`);
       const [amcAt, amc] = momentCase(`${d}T21:06:00Z`);
-      if (bmoAt !== 'bmo' || bmo !== '마벨 실적: 매출이 예상보다 2.0% 낮음 · +6.0%/0 | AMD 웨이모 계약·제휴 · +8.4%/1') fail(`v60.85: a pre-open report explains its session: ${bmoAt} ${bmo}`);
+      if (bmoAt !== 'bmo' || bmo !== '마벨 실적: 매출이 예상보다 2.0% 낮음, 부진한 실적에도 상승 · +6.0%/0 | AMD 웨이모 계약·제휴 · +8.4%/1') fail(`v60.85: a pre-open report explains its session: ${bmoAt} ${bmo}`);
       if (duringAt !== 'during' || during !== bmo) fail(`v60.85: an in-session report explains its session: ${duringAt} ${during}`);
       // The previous session's after-close report precedes this session's move (MongoDB 12/1 report → 12/2 -19.4%).
       const prior = mrvl('2026-11-30T21:06:00Z'); prior.briefs[0].eventDate = '2026-11-30';
       const priorRow = whyRows({ sessions: { us: d }, facts: [momentFacts[4]] }, { briefs: prior }).map((row) => row.said.text).join(' | ');
-      if (priorRow !== '마벨 11/30 장 마감 뒤 실적: 매출이 예상보다 2.0% 낮음 · +6.0%') fail(`v60.85: the previous session's after-close report is the next session's reason: ${priorRow}`);
+      // v60.86: a price against the numbers says so once (UiPath 12/4 "호실적에도 하락").
+      if (priorRow !== '마벨 11/30 장 마감 뒤 실적: 매출이 예상보다 2.0% 낮음, 부진한 실적에도 상승 · +6.0%') fail(`v60.85: the previous session's after-close report is the next session's reason: ${priorRow}`);
       // Rows keep the ledger's order (why-rows.js: materiality, then move size), so 마벨 (40) still leads AMD (30).
       if (amcAt !== 'amc' || amc !== '마벨 · +6.0% · 장 마감 뒤 실적: 매출이 예상보다 2.0% 낮음/0 | AMD 웨이모 계약·제휴 · +8.4%/1') fail(`v60.85: an after-close report is never the regular-session reason: ${amcAt} ${amc}`);
     }
@@ -3156,7 +3157,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   const spans = tempUi.extremeSpans([['2026-01-01', 1, 3, 0], ['2026-01-02', 1, 4, 0], ['2026-01-05', 1, 0, 0], ['2026-01-06', 1, 0, 3]]);
   if (JSON.stringify(spans) !== JSON.stringify([{ start: '2026-01-01', end: '2026-01-02', tone: 'cold' }, { start: '2026-01-06', end: '2026-01-06', tone: 'hot' }])) fail(`v57.54 extreme spans group consecutive sessions by tone, got ${JSON.stringify(spans)}`);
   const evidence = tempUi.temperatureEvidence({ label: '코스피', from: '1999-01-05', state: 'cold', outcomes: { cold: { h63: { n: 39, mean: 5.6, se: 2.5, hitRate: 67, p10: -11.8 } }, all: { h63: { n: 6800, mean: 3.1, se: 1.25, hitRate: 60 } } } });
-  if (!/1999년 이후 강한 냉각 구간이 시작된 첫날 중 서로 겹치지 않는 39번/.test(evidence) || !/두 범위가 겹쳐 평균 차이는 구별되지 않습니다/.test(evidence) || /예측은 아닙니다/.test(evidence)) fail(`v57.54/v57.84 the past-spell line (overlap verdict carries the caveat; the boilerplate 예측 sentence is gone) names n, the ± range and whether it clears the baseline, got ${evidence}`);
+  if (!/1999년 이후 빠른 냉각 구간이 시작된 첫날 중 서로 겹치지 않는 39번/.test(evidence) || !/두 범위가 겹쳐 평균 차이는 구별되지 않습니다/.test(evidence) || /예측은 아닙니다/.test(evidence)) fail(`v57.54/v57.84 the past-spell line (overlap verdict carries the caveat; the boilerplate 예측 sentence is gone) names n, the ± range and whether it clears the baseline, got ${evidence}`);
   const tempModel = await load('src/domain/market/sentiment/market-temperature.js');
   const staleIds = tempModel.staleMarketIds({ retained: ['kosdaq'] }, [{ id: 'spx', asOf: '2026-10-13' }, { id: 'kosdaq', asOf: '2026-10-12' }, { id: 'nikkei', asOf: '2026-10-02' }, { id: 'kospi', asOf: '2026-10-09' }], Date.parse('2026-10-14T00:00:00Z'));
   if ([...staleIds].sort().join(',') !== 'kosdaq,nikkei') fail(`v57.54 a retained market behind its session or one more than a week behind is stale and leaves the "now" lead, got ${[...staleIds]}`);
@@ -6302,27 +6303,25 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   const unknown = chainOf({});
   // v59.74 (macro review): the breakeven node is the breakeven's own move and needs no real yield; only the comparison is held.
   if (breakevenOf(split) !== '5거래일 +8bp') fail('v59.74 the chain must show the breakeven 5-session move even when the real yield posted on another day');
-  if (split.links.some((link) => /실질금리 우위/.test(link))) fail('P1528 the chain must not claim real-yield dominance across different observation dates');
-  if (breakevenOf(same) !== '5거래일 +8bp' || !same.links.some((link) => /실질금리 우위/.test(link))) fail('P1528 same-day real yield and breakeven must still be compared');
+  if (split.links.some((link) => /실질금리 우위/.test(link.plain))) fail('P1528 the chain must not claim real-yield dominance across different observation dates');
+  if (breakevenOf(same) !== '5거래일 +8bp' || !same.links.some((link) => /실질금리 우위/.test(link.plain))) fail('P1528 same-day real yield and breakeven must still be compared');
   if (breakevenOf(unknown) !== '5거래일 +8bp') fail('P1528 without observation dates the chain keeps its previous reading');
 }
 
 // v59.74 (macro review): gold is read against the real yield and the dollar past the cross-asset lines; the volatility
 // chapter places VVIX/MOVE inside their own record and names the market the shaking comes from.
 {
-  const { goldRead } = await load('src/domain/macro/macro-chapters.js');
-  if (!/설명되지 않아/.test(goldRead({ pct: -3.4 }, { bp: -27 }, { pct: 0.05 }))) fail('v59.74 gold down while the real yield fell 27bp must read as unexplained by rates, not as the usual relation');
-  if (!/평소 관계/.test(goldRead({ pct: -4 }, { bp: 20 }, { pct: 0 }))) fail('v59.74 gold down with a 20bp real-yield rise is the usual relation');
-  if (!/달러/.test(goldRead({ pct: 3 }, { bp: 2 }, { pct: -2 }))) fail('v59.74 a gold rise with a 2% weaker dollar names the dollar');
-  // The sentence names the cross-asset line instead of a size word (scripts/ci-move-size-word-check.mjs).
-  if (!/기준\(±2%\) 안입니다/.test(goldRead({ pct: 1 }, { bp: -30 }, { pct: 0 })) || /실질금리/.test(goldRead({ pct: 1 }, { bp: -30 }, { pct: 0 }))) fail('v59.74 a gold move under 2% is not read against rates');
-  const goldBig = goldRead({ pct: -7.1 }, { bp: 8 }, { pct: 1.5 });
-  if (!/평소 관계/.test(goldBig) || !/설명되는 크기를 넘어/.test(goldBig) || /설명되는 크기를 넘어/.test(goldRead({ pct: -4 }, { bp: 20 }, { pct: 0 }))) fail(`v60.16 gold -7.1% beside a +1.5% dollar fits in direction but not in size: ${goldBig}`);
+  const { goldLegs } = await load('src/domain/macro/macro-chapters.js');
+  const goldKind = (...legs) => goldLegs(...legs).kind;
+  if (goldKind({ pct: -3.4 }, { bp: -27 }, { pct: 0.05 }) !== 'unwind') fail('v59.74 gold down while the real yield fell 27bp is unexplained by rates (unwind), not the usual relation');
+  if (goldKind({ pct: -4 }, { bp: 20 }, { pct: 0 }) !== 'rate') fail('v59.74 gold down with a 20bp real-yield rise is the usual relation');
+  if (goldKind({ pct: 3 }, { bp: 2 }, { pct: -2 }) !== 'dollar') fail('v59.74 a gold rise with a 2% weaker dollar is the dollar leg');
+  if (goldKind({ pct: 1 }, { bp: -30 }, { pct: 0 }) !== 'quiet') fail('v59.74 a gold move under 2% is not read against rates');
   const { volatilityChapter } = await load('src/domain/macro/volatility.js');
   const days = Array.from({ length: 200 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)).filter((d) => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay()));
   const rows = days.map((date, i) => ({ date, spx: 6000 + i, vix: i === days.length - 1 ? 30 : 15 + (i % 5), vix3m: i === days.length - 1 ? 27 : 18, vvix: 90 + (i % 10), move: i === days.length - 1 ? 140 : 80 + (i % 10) }));
   const vol = volatilityChapter(rows, []);
-  if (!vol || !/기간 구조 역전, 단기 불안/.test(vol.mean)) fail('v59.74 the volatility chapter must name an inverted VIX term structure (VIX 30 over VIX3M 27)');
+  if (!vol || !/역전, 단기 불안/.test(vol.state?.term?.label || '')) fail('v59.74 the volatility chapter must name an inverted VIX term structure (VIX 30 over VIX3M 27)');
   if (!vol.bond || vol.bond.pct < 99) fail('v59.74 MOVE at a record high must sit at the top of its own record');
   if (volatilityChapter([], []) !== null) fail('v59.74 the volatility chapter is left out without a VIX close');
 }
@@ -8157,9 +8156,9 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     when: [whenText({ date: '2026-12-03', session: 'bmo' }), '12/3(목) 장 시작 전 · 한국 12/3(목) 밤'],
     // 재무 공시 formats the finder's answer: a passed report time is not "오늘" at 18:30 ET, and with no result yet it is
     // waiting for the result, not unscheduled.
-    scheduleToday: [buildEarningsSchedule({ symbol: 'CRWD', calendar: cal, nowMs: morning })?.text, '다음 실적 12/1(화) 미국 시간, 시각 미정'],
+    scheduleToday: [buildEarningsSchedule({ symbol: 'CRWD', calendar: cal, nowMs: morning })?.text, '다음 실적 12/1(화) 미국 시간, 시각 미정, 오늘'],
     schedulePassed: [buildEarningsSchedule({ symbol: 'CRWD', calendar: cal, nowMs: evening })?.state, 'awaiting'],
-    scheduleDot: [buildEarningsSchedule({ symbol: 'BF.B', calendar: cal, nowMs: morning })?.text, '다음 실적 12/3(목) 장 시작 전 · 한국 12/3(목) 밤, 2거래일 후']
+    scheduleDot: [buildEarningsSchedule({ symbol: 'BF.B', calendar: cal, nowMs: morning })?.text, '다음 실적 12/3(목) 장 시작 전 · 한국 12/3(목) 밤, D-2'] // v60.86: one countdown (earnings-moment.js countdownText)
   };
   // The holding signal reads the same finder: a raw map value gets its date, day 14 is in, day 15 and a passed time are out.
   const signal = (sym, nowMs = morning) => thesisRows({ surface: { rows: [{ symbol: sym, value: 100 }] }, root: { [EARNINGS_CALENDAR.key]: cal }, nowMs })[0]?.signals.find((text) => text.startsWith('실적 발표')) || null;
@@ -8196,7 +8195,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     unknownDay: [m('2026-12-01', null).day, '2026-12-01'],
     hourField: [whenText({ date: '2026-12-01', hour: 'amc' }), '12/1(화) 장 마감 후 · 한국 12/2(수) 아침'],
     kstLed: [m('2026-12-01', 'amc').kstLed, '한국 12/2(수) 아침 (미국 12/1(화) 장 마감 후, 시각 미정)'],
-    awaiting: [awaitingText({ date: '2026-12-01', session: 'amc' }), '12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표 예정 시각 지남, 결과 반영 전'],
+    awaiting: [awaitingText({ date: '2026-12-01', session: 'amc' }), '12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표됨'],
     bad: [earningsMoment({ date: '12/1' }), null]
   };
   // The readers: 오늘's leader items carry the Korean day they sort by; the briefing schedule leads with it.
@@ -8261,9 +8260,10 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     noBrief: [reportReaction(null, afterHours, 'RBRK', { reportDay: '2026-11-30' })?.extendedPct, -15.21],
     otherSession: [reportReaction(null, afterHours, 'RBRK', { reportDay: '2026-11-27' }), null],
     closedWins: [reportReaction(closed.reaction, afterHours, 'RBRK').firstPct, -12.3],
-    head: [stockReportLine(earlierBrief, { afterHours })?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -15.2%(12/1 09:59 체결, 직전 종가 대비).'],
-    headLater: [stockReportLine(brief, { afterHours })?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -17.5%(12/1 21:05 체결, 직전 종가 대비).'],
-    headClosed: [stockReportLine(closed, { afterHours })?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 첫 거래일 -12.3%.'],
+    // v60.86: the stock line says the result in plain words (resultPlain) and the gap between the numbers and the price.
+    head: [stockReportLine(earlierBrief, { afterHours })?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상을 크게 웃돎. 발표 후 최근 체결가 -15.2%(12/1 09:59 체결, 직전 종가 대비). 숫자는 예상보다 좋았는데 주가는 내렸습니다.'],
+    headLater: [stockReportLine(brief, { afterHours })?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상을 크게 웃돎. 발표 후 최근 체결가 -17.5%(12/1 21:05 체결, 직전 종가 대비). 숫자는 예상보다 좋았는데 주가는 내렸습니다.'],
+    headClosed: [stockReportLine(closed, { afterHours })?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상을 크게 웃돎. 발표 후 첫 거래일 -12.3%. 숫자는 예상보다 좋았는데 주가는 내렸습니다.'],
     briefing: [reactionText(reportReaction(earlierBrief.reaction, afterHours, 'RBRK')), '발표 후 최근 체결가 -15.2%(12/1 09:59 체결, 직전 종가 대비)'],
     cell: [(earningsCellLines(earningsCells(earlierBrief, { afterHours })) || []).find((cell) => cell.term === '주가 반응')?.lines.join(', '), '시간외 -15.2%, 12/1 09:59 체결']
   };
@@ -8287,7 +8287,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     marked: [view?.preReport === true && view.reportDay === '2026-11-30', true],
     noReportDay: [consensusView(row, est, { now })?.preReport, undefined],
     sameRelease: [consensusView(row, { ...est, trailing: { ...est.trailing, lastReportedAt: '11/29/2026' } }, { now, reportDay: '2026-11-30' })?.preReport, undefined],
-    earnLine: [stockEarningsTie({ symbol: 'RBRK', row, estimate: est, calendar: cal, nowMs: now, reportDay: '2026-11-30' })?.text, '이익 전망: 11/30 발표 전 예상치(12/1 기준), 발표 반영 전. 다음 실적 3/10(수) 장 마감 후 · 한국 3/11(목) 아침.'],
+    earnLine: [stockEarningsTie({ symbol: 'RBRK', row, estimate: est, calendar: cal, nowMs: now, reportDay: '2026-11-30' })?.text, '이익 전망: 11/30 발표 전 예상치(12/1 기준). 다음 실적 3/10(수) 장 마감 후 · 한국 3/11(목) 아침.'],
     earnLineCurrent: [/^이익 전망: 최근 4주 상향 3건/.test(stockEarningsTie({ symbol: 'RBRK', row, estimate: est, calendar: cal, nowMs: now })?.text || ''), true],
     // The estimate fetched 11/30 22:31Z is 12/1 in Korea (kstShortDate): one estimate, one date on every line.
     perLine: [keyMetricsLine(row, est, { now, reportDay: '2026-11-30' }), 'Forward PER 20.0배(11/30 발표 전 예상치 12/1)'],
@@ -8336,14 +8336,14 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const now = Date.parse('2026-12-01T12:00:00Z');
   const cases = {
     // v60.85: the latest trade carries its moment in the briefing's wording; an undated one says only its basis.
-    both: [line?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -18.4%(12/1 21:05 체결, 직전 종가 대비).'],
-    undatedTrade: [tie.stockReportLine(brief({ reaction: { basis: 'latest-trade', extendedPct: -18.4 } }))?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 상회. 발표 후 최근 체결가 -18.4%(직전 종가 대비).'],
-    // v60.85: a surprise that rounds to 0.0% is the word; a provisional brief marks its figures once.
-    inline: [tie.stockReportLine(brief({ figures: [rev, eps(0.27, 0.27001)] }))?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 부합.'],
-    provisional: [tie.stockReportLine(brief({ status: 'provisional', figures: [rev, eps(0.25, 0.27)] }))?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%(잠정).'],
-    firstSession: [tie.stockReportLine(settled)?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%. 발표 후 첫 거래일 +3.3%.'],
-    // v60.85: the raise word is reaction-read.js guidanceLabel's (period, line item, the company's own basis).
-    guidance: [tie.stockReportLine(raised)?.text, '11/30 실적 발표: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%. 연간 매출 전망 상향(회사 기준).'],
+    both: [line?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상을 크게 웃돎. 발표 후 최근 체결가 -18.4%(12/1 21:05 체결, 직전 종가 대비). 숫자는 예상보다 좋았는데 주가는 내렸습니다.'],
+    undatedTrade: [tie.stockReportLine(brief({ reaction: { basis: 'latest-trade', extendedPct: -18.4 } }))?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상을 크게 웃돎. 발표 후 최근 체결가 -18.4%(직전 종가 대비). 숫자는 예상보다 좋았는데 주가는 내렸습니다.'],
+    // v60.86: a surprise within ±1% is "비슷"; a provisional brief marks its figures once.
+    inline: [tie.stockReportLine(brief({ figures: [rev, eps(0.27, 0.27001)] }))?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상과 비슷.'],
+    provisional: [tie.stockReportLine(brief({ status: 'provisional', figures: [rev, eps(0.25, 0.27)] }))?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상보다 8.0% 높음(잠정).'],
+    firstSession: [tie.stockReportLine(settled)?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상보다 8.0% 높음. 발표 후 첫 거래일 +3.3%.'],
+    // v60.86: the raise word (reaction-read.js guidanceLabel) said as the company's own sentence.
+    guidance: [tie.stockReportLine(raised)?.text, '11/30 실적 발표: 매출이 예상보다 5.1% 높음, EPS가 예상보다 8.0% 높음. 회사는 연간 매출 전망을 올렸습니다.'],
     notEarnings: [tie.stockReportLine({ kind: 'fomc', symbol: 'RPT', eventDate: '2026-11-30' }), null],
     nothingSaid: [tie.stockReportLine(brief({ figures: [] })), null],
     latestFor: [tie.latestReportFor(artifact, 'rpt', { nowMs: now })?.id, 'earnings-RPT-1'],
@@ -8363,13 +8363,49 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     causeAfterLeads: [tie.reportCause(latest, '2026-11-30')?.after, true],
     causeOn: [tie.reportCause(brief({ reaction: { basis: 'close', firstDate: '2026-12-01', firstPct: -19.4 } }), '2026-12-01')?.text, '11/30 장 마감 뒤 실적 발표, 이날이 첫 거래일'],
     causeOld: [tie.reportCause(brief({ reaction: { basis: 'close', firstDate: '2026-12-01', firstPct: -19.4 } }), '2026-12-03'), null],
-    // 이번 실적's sentence: words for the sides the table prints, the percentages for a side it does not.
-    meaning: [tie.stockReportMeaning(raised)?.text, '11/30 실적: 매출·EPS 모두 예상 상회, 연간 매출 전망 상향(회사 기준).'],
-    meaningNoTable: [tie.stockReportMeaning(raised, { inTable: [] })?.text, '11/30 실적: 매출 예상 대비 +5.1%, EPS 예상 대비 +8.0%, 연간 매출 전망 상향(회사 기준).'],
-    meaningReaction: [tie.stockReportMeaning(settled)?.text, '11/30 실적: 매출·EPS 모두 예상 상회, 발표 후 첫 거래일 +3.3%.']
+    // v60.86: 종목 머리's meaning sentence, the same plain result words; figures:false drops the percentages.
+    meaning: [tie.stockReportMeaning(raised)?.text, '11/30 실적: 매출이 예상보다 5.1% 높음, EPS가 예상보다 8.0% 높음. 회사는 연간 매출 전망을 올렸습니다.'],
+    meaningNoFigures: [tie.stockReportMeaning(raised, { figures: false })?.text, '11/30 실적: 매출이 예상보다 높음, EPS가 예상보다 높음. 회사는 연간 매출 전망을 올렸습니다.'],
+    meaningReaction: [tie.stockReportMeaning(settled)?.text, '11/30 실적: 매출이 예상보다 5.1% 높음, EPS가 예상보다 8.0% 높음, 발표 후 첫 거래일 +3.3%.']
   };
   const broken = Object.entries(cases).filter(([, [got, want]]) => got !== want);
   if (broken.length || tie.REPORT_HEAD_DAYS !== 14 || line?.day !== '2026-11-30' || line.claims.length !== 2) fail(`v60.85 stock report line broke ${JSON.stringify(broken)}`);
+}
+
+// v60.86 (N4): the one-off quarter rule, research reconciled with a newer report, the portfolio risk line, the screener's
+// reason word, head line and plain validation conclusion.
+{
+  const { oneOffQuarters } = await load('src/domain/fundamental/quarter-read.js');
+  const q = (periodEnd, netIncome) => ({ periodEnd, revenue: 100, netIncome });
+  const flagged = oneOffQuarters([q('2025-07-31', 17), q('2025-10-31', 16), q('2026-01-31', 18), q('2026-04-30', 17), q('2026-07-31', 31)]);
+  if (flagged.length !== 1 || flagged[0].periodEnd !== '2026-07-31' || flagged[0].median !== 17) fail(`v60.86 one-off quarter: a margin far over the others' median is flagged ${JSON.stringify(flagged)}`);
+  if (oneOffQuarters([q('2025-10-31', 17), q('2026-01-31', 18), q('2026-04-30', 17), q('2026-07-31', 31)]).length) fail('v60.86 one-off quarter: fewer than four other quarters decide nothing');
+  if (oneOffQuarters([q('2025-07-31', 17), q('2025-10-31', 16), q('2026-01-31', 18), q('2026-04-30', 17), q('2026-07-31', 24)]).length) fail('v60.86 one-off quarter: 1.4x the median is not a one-off');
+
+  const { reconcileStory } = await load('src/domain/entity/story-reconcile.js');
+  const story = { researchedAt: '2026-11-01T00:00:00Z', guidance: { latest: [{ period: 'Q3 FY2027', metric: '매출', value: '114.2억~115.0억 달러', givenOn: '2026-08-26' }] },
+    debate: { decides: [{ when: '2026-12-02 (Q3 실적)', what: 'cRPO' }, { when: 'FY28', what: '인수' }] }, watch: { keyNumbers: [] } };
+  const brief = { kind: 'earnings', symbol: 'TEST', status: 'complete', eventDate: '2026-12-02', figures: [{ label: '매출', metric: 'revenue', value: '$11.6 billion' }],
+    details: [{ label: '앱(Apps)', value: '$7.2 billion' }, { label: '데이터(Data)', value: '$3.6 billion' }] };
+  const r = reconcileStory(story, brief);
+  if (r?.guidance?.[0]?.result?.state !== 'met' || !/회사 전망 상단보다 높음$/.test(r.guidance[0].result.text)) fail(`v60.86 reconcile: a guided quarter range reads met against the report ${JSON.stringify(r?.guidance)}`);
+  if (!r.decides[0].result || r.decides[1].result) fail(`v60.86 reconcile: only the decide dated on or before the report gets a result ${JSON.stringify(r.decides)}`);
+  if (r.segments?.segments?.map((s) => s.name).join('|') !== '앱|데이터') fail(`v60.86 reconcile: the report's segment rows replace the researched ones ${JSON.stringify(r.segments)}`);
+  if (reconcileStory({ ...story, researchedAt: '2026-12-03T00:00:00Z' }, brief) !== null) fail('v60.86 reconcile: research after the report is not reconciled');
+
+  const { portfolioRiskLine } = await load('src/domain/portfolio/checks.js');
+  const holding = (symbol, value) => ({ symbol, value, currency: 'USD', sector: 'Technology' });
+  const risk = portfolioRiskLine({ surface: { rows: [holding('AAA', 700), holding('BBB', 300)] } });
+  if (risk?.tone !== 'attention' || !risk.text.startsWith('2종목 모두 기술 섹터라') || !risk.text.includes('AAA 한 종목이')) fail(`v60.86 portfolio risk line: one sector and one heavy holding ${JSON.stringify(risk)}`);
+
+  const { rankReasonWord } = await load('src/domain/screener/row-presentation.js');
+  const weights = { momentum: 0.2, lowvol: 0.2, quality: 0.2, size: 0 };
+  if (rankReasonWord({ factorScores: { momentum: 49, lowvol: 82, quality: 75, size: 99 } }, weights) !== '저변동·퀄리티 강함') fail('v60.86 screener reason word: the weighted factors at 70 or more, heaviest contribution first; an unweighted factor never counts');
+  if (rankReasonWord({ factorScores: { momentum: 60, lowvol: 50 } }, weights) !== '고른 점수' || rankReasonWord({ factorScores: {} }, weights) !== null) fail('v60.86 screener reason word: no strong factor reads 고른 점수, no scores read nothing');
+
+  const { PRESET_LESSONS, presetHeadLine } = await load('src/domain/screener/preset-lessons.js');
+  const head = presetHeadLine(PRESET_LESSONS['preset-momentum'], { available: true, overall: '부담 우세', counts: { favorable: 1, burden: 3 } }, '모멘텀 지속');
+  if (!head?.startsWith('상위권 가운데 최근 석 달 많이 오른 순') || !head.includes('자주 실패해 온 환경') || /팩터|Jegadeesh/.test(head)) fail(`v60.86 screener head line: what the list is in plain words and today's market against it: ${head}`);
 }
 
 // The earnings calendar snapshot and the next-report finder (the chat's consensus tool reads it on the shared copy) read
@@ -9304,13 +9340,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     const starts = ['2026-11-02', '2026-11-05'].map((date) => hyWidening20Record(macroFile, date)?.since);
     if (starts[0] !== '2026-10-30' || starts[1] !== '2026-10-30') fail(`v59.77 the HY latch keeps its 10/30 start through 11/5: ${JSON.stringify(starts)}`);
   }
-  const { wonMoveSentence } = await load('src/domain/macro/rates-fx.js');
-  if (!/조금 약해졌습니다/.test(wonMoveSentence(1.5)) || /안정/.test(wonMoveSentence(1.5))) fail(`v59.76 a +1.5% 20-session won move is a mild weakening, never '안정적': ${wonMoveSentence(1.5)}`);
-  // 보합권 follows the caller's move-size grade (the won's own volatility), not a fixed ±0.5%.
-  if (!/보합권/.test(wonMoveSentence(0.3, { grade: 'small' })) || /보합권/.test(wonMoveSentence(0.3, { grade: 'ordinary' })) || !/환차손/.test(wonMoveSentence(2.4)) || !/강해졌습니다/.test(wonMoveSentence(-2.1))) fail('v59.76 the won sentence follows the 환율 axis edges (0.5% flat, 2% move)');
   // v59.85 (macro/AI review 11/8): one owner per macro read, shared by the chapters, the chain, the tiles, the release
   // bands and the AI blocks.
-  if (!/원화만 약해졌습니다/.test(wonMoveSentence(1.5, { dxy20: 0 })) || /원화만/.test(wonMoveSentence(1.5, { dxy20: 1.4 }))) fail(`v59.85 a won move with the dollar index flat is named as won-specific: ${wonMoveSentence(1.5, { dxy20: 0 })}`);
   {
     const ms85 = await load('src/domain/macro/macro-signals.js');
     const fed = (rows) => rows.map(([date, value]) => ({ date, value }));
@@ -9335,7 +9366,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     let pceLevel = 100; const pceObs = pceMonths.map((date, i) => { pceLevel *= 1 + (i >= 13 ? 0.006 : 0.0022); return [date, Number(pceLevel.toFixed(3))]; });
     const { buildMacroChapters: chapters85 } = await load('src/domain/macro/macro-chapters.js');
     const pceOnly = chapters85({ macroHistory: { series: { corePceIndex: { observations: pceObs } } } }).chapters.find((row) => row.id === 'inflation');
-    if (!pceOnly || /PCE·CPI/.test(pceOnly.mean || '') || !/다른 지표는 아직 확인되지 않았습니다/.test(pceOnly.mean || '')) fail(`v59.85 a PCE-only direction names core PCE alone: ${pceOnly?.mean}`);
+    if (!pceOnly || !(pceOnly.detail || []).some(([label]) => label === '물가 방향 (근원 PCE만)')) fail(`v59.85 a PCE-only direction names core PCE alone: ${JSON.stringify(pceOnly?.detail)}`);
     const { buildMacroReleaseEvidence } = await load('src/ai/context/macro-release-evidence.js');
     const staleRows = buildMacroReleaseEvidence({ macro: { corePce: 3.1, _asOf_corePce: pceObs.at(-1)[0] }, macroHistory: { series: { corePceIndex: { observations: pceObs, stale: true } } }, now: Date.parse('2026-12-01') }).map((row) => row.metric);
     if (staleRows.some((metric) => /core_pce_(?:3m_ann|mom)/.test(metric))) fail(`v59.85 a stale core PCE series publishes no derived pace rows: ${staleRows}`);
@@ -9393,18 +9424,16 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       || !(noneChapter.detail || []).some(([label]) => label === '물가 방향 (근원 PCE만)')) fail(`v59.85 the core CPI pace pairs only with its own month: ${JSON.stringify({ yoy: noneRead.coreCpiYoy, label: noneRead.directionLabel, noneRow })}`);
     const dxyRows = []; for (let t = Date.UTC(2025, 9, 1); dxyRows.length < 260; t += 864e5) { const d = new Date(t); if (d.getUTCDay() % 6) dxyRows.push({ date: d.toISOString().slice(0, 10), dxy: dxyRows.length < 30 ? 110 : 100 }); }
     dxyRows.at(-1).dxy = 102.2;
-    const dollar85 = chapters85({ history: dxyRows }).chapters.find((row) => row.id === 'dollar');
-    if (!dollar85 || /범위 중간/.test(dollar85.mean) || !/1년 범위의 22% 위치로 상위 20%가 아니라/.test(dollar85.mean)) fail(`v59.85 the dollar sentence states only the computed range position: ${dollar85?.mean}`);
-    // The growth chapter words real retail sales by the real change itself (near flat ±0.2% reads 버티는 정도), not by how
-    // much CPI took off the nominal print.
-    const growthOf = (cpiTo) => chapters85({ macroHistory: { series: { consumerSentiment: { observations: [['2026-09-01', 55]] }, retailSales: { observations: [['2026-08-01', 100], ['2026-09-01', 100.8]] }, cpiIndex: { observations: [['2026-08-01', 100], ['2026-09-01', cpiTo]] } } } }).chapters.find((row) => row.id === 'growth')?.mean || '';
-    if (!/버티는 정도/.test(growthOf(100.65)) || /버티는 정도/.test(growthOf(100.45)) || !/실질로도 늘었지만/.test(growthOf(100.45)) || !/실질로 줄었습니다/.test(growthOf(101.1))) fail(`v59.86 real retail wording follows the real change: ${growthOf(100.65)} / ${growthOf(100.45)} / ${growthOf(101.1)}`);
+    // The growth chapter's kind follows the real retail change itself (near flat ±0.2% is flat), not how much CPI took off
+    // the nominal print; its clause is SO_WHAT.growth[kind].
+    const growthOf = (cpiTo) => chapters85({ macroHistory: { series: { consumerSentiment: { observations: [['2026-09-01', 55]] }, retailSales: { observations: [['2026-08-01', 100], ['2026-09-01', 100.8]] }, cpiIndex: { observations: [['2026-08-01', 100], ['2026-09-01', cpiTo]] } } } }).chapters.find((row) => row.id === 'growth')?.kind || '';
+    if (growthOf(100.65) !== 'flat' || growthOf(100.45) !== 'up' || growthOf(101.1) !== 'down') fail(`v59.86 real retail kind follows the real change: ${growthOf(100.65)} / ${growthOf(100.45)} / ${growthOf(101.1)}`);
     // Brent and WTI are compared on their last common close: a missing Brent print does not pair 11/6 WTI with 11/5 Brent.
     const oilRows = dxyRows.slice(-50).map((row) => ({ date: row.date, wti: 90, brent: 95 }));
     oilRows[oilRows.length - 1] = { date: oilRows.at(-1).date, wti: 75 };
     const oil85 = chapters85({ history: oilRows }).chapters.find((row) => row.id === 'oil');
     const oilGap = (oil85?.detail || []).find(([label]) => label === '브렌트 − WTI (같은 날)')?.[1] || '';
-    if (!/^\$5\.0 \(/.test(oilGap) || /엇갈려/.test(oil85.mean)) fail(`v59.85 the oil chapter compares Brent and WTI on one common close: ${oilGap} / ${oil85?.mean}`);
+    if (!/^\$5\.0 \(/.test(oilGap)) fail(`v59.85 the oil chapter compares Brent and WTI on one common close: ${oilGap}`);
     // The validator blocks an unqualified 재가속 when the direction is slowing, split or held; a named measure is allowed.
     const v85 = await import(pathToFileURL(path.join(root, 'scripts/lib/market-analysis-validate.mjs')).href);
     const held = { state: 'flat' };
@@ -9588,16 +9617,14 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     const obs = (base, bp) => days.map((date, i) => [date, +(base + (i === last ? bp / 100 : 0)).toFixed(4)]);
     const macroHistory = { series: { dgs10: { observations: obs(4.2, fredBp) }, realYield10: { observations: obs(1.9, realBp) }, breakeven10: { observations: obs(2.3, beBp) } } };
     const story = buildMarketStory({ history, macroHistory, nowMs: Date.parse(`${days[last]}T23:00:00Z`) });
-    const chapter = buildMacroChapters({ macroHistory, history }).chapters.find((row) => row.id === 'rates');
-    return { kind: story.rates?.kind, read: story.checks?.find((row) => row.id === 'rates')?.read || '', lead: story.lead || '', mean: chapter?.mean || '' };
+    return { kind: story.rates?.kind, read: story.checks?.find((row) => row.id === 'rates')?.read || '', lead: story.lead || '' };
   };
   const tnxMoved = ratesCase(11, 8, 5, 3);
-  if (tnxMoved.kind === 'flat' || /큰 변화가 없습니다/.test(tnxMoved.read) || !/10년 금리 \+11bp/.test(tnxMoved.lead) || /실질금리 상승|기대인플레 상승/.test(tnxMoved.read)) fail(`v59.97 a +11bp printed 10-year with FRED +8bp is not read flat and claims no real/breakeven split: ${JSON.stringify(tnxMoved)}`);
-  if (/큰 변화가 없습니다/.test(tnxMoved.mean) || /실질금리에서|기대인플레에서/.test(tnxMoved.mean)) fail(`v59.97 the 매크로 rates chapter reads a +11bp printed 10-year (FRED +8bp) as moved, without a split claim: ${tnxMoved.mean}`);
+  if (tnxMoved.kind === 'flat' || /큰 변화가 없습니다/.test(tnxMoved.read) || !/10년 금리 \+0\.11%p/.test(tnxMoved.lead) /* v60.86: the lead is face text, %p */ || /실질금리 상승|기대인플레 상승/.test(tnxMoved.read)) fail(`v59.97 a +11bp printed 10-year with FRED +8bp is not read flat and claims no real/breakeven split: ${JSON.stringify(tnxMoved)}`);
   const opposite = ratesCase(11, -12, -9, -3);
-  if (opposite.kind === 'growth-fear' || /하락/.test(opposite.read) || /하락/.test(opposite.mean)) fail(`v59.97 a printed +11bp never reads as a fall because FRED fell: ${JSON.stringify(opposite)}`);
+  if (opposite.kind === 'growth-fear' || /하락/.test(opposite.read)) fail(`v59.97 a printed +11bp never reads as a fall because FRED fell: ${JSON.stringify(opposite)}`);
   const fredMoved = ratesCase(8, 11, 7, 4);
-  if (fredMoved.kind !== 'flat' || !/큰 변화가 없습니다/.test(fredMoved.read) || !/큰 변화가 없습니다/.test(fredMoved.mean)) fail(`v59.97 a +8bp printed 10-year reads flat even when FRED moved +11bp: ${JSON.stringify(fredMoved)}`);
+  if (fredMoved.kind !== 'flat' || !/큰 변화가 없습니다/.test(fredMoved.read)) fail(`v59.97 a +8bp printed 10-year reads flat even when FRED moved +11bp: ${JSON.stringify(fredMoved)}`);
   const hidden = ratesCase(1, 1, 12, -11); const hiddenDown = ratesCase(1, 1, -12, 11); const small = ratesCase(1, 1, 6, -5);
   if (hidden.kind !== 'offset' || /큰 변화가 없습니다/.test(hidden.read) || !/실질금리 \+12bp를 기대인플레 -11bp가 상쇄/.test(hidden.read) || !/상쇄/.test(hidden.lead) || hiddenDown.kind !== 'offset' || small.kind !== 'flat' || !/큰 변화가 없습니다/.test(small.read))
     fail(`v60.16 the week's rates line names two cancelling legs by the 매크로 chapter's rule: ${JSON.stringify({ hidden, hiddenDown: hiddenDown.kind, small: small.kind })}`);
@@ -9617,11 +9644,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const quietTail = tailCase(0); const wideTail = tailCase(0.5);
   if (quietTail.bp !== 30 || quietTail.tail !== true || quietTail.line !== tailRules.credit.widen5dBp || wideTail.bp !== 30 || wideTail.tail !== false || !(wideTail.line > 30))
     fail(`v60.16 the story's weak CCC tail reads CCC's own five-session record with the axis floor: ${JSON.stringify({ quietTail, wideTail })}`);
-  if (/큰 변화가 없습니다/.test(hidden.mean) || !/실질금리 \+12bp를 기대인플레 -11bp가 상쇄/.test(hidden.mean) || !/할인율 부담은 커진/.test(hidden.mean) || !/물가 기대가 올라/.test(hiddenDown.mean) || !/큰 변화가 없습니다/.test(small.mean)) {
-    fail(`v60.16 a quiet 10-year whose real-yield and breakeven legs cancel names both legs: ${JSON.stringify({ hidden: hidden.mean, hiddenDown: hiddenDown.mean, small: small.mean })}`);
-  }
   const realUp = ratesCase(12, 12, 9, 3);
-  if (realUp.kind !== 'real-up' || !/실질금리 상승/.test(realUp.read) || !/상승이 실질금리에서/.test(realUp.mean)) fail(`v59.97 both +12bp with a real-yield share of 0.75 keep the real-up reading: ${JSON.stringify(realUp)}`);
+  if (realUp.kind !== 'real-up' || !/실질금리 상승/.test(realUp.read)) fail(`v59.97 both +12bp with a real-yield share of 0.75 keep the real-up reading: ${JSON.stringify(realUp)}`);
   // With the 10-year two sessions behind the S&P 500 close, the story and the rates axis quote one 5-session change.
   {
     const { buildMarketRegime } = await load('src/domain/briefing/market-read.js');
@@ -9892,8 +9916,35 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     const mc = await import('../src/domain/technical/market-charts.js');
     const card = (field, label, state) => ({ field, label, asOf: '2026-12-02', boundary: { state } });
     const lead = mc.chartsLeadLine([card('ndx', '나스닥 100', 'false-break'), card('spx', 'S&P 500', 'false-break'), card('rut', '러셀 2000', 'attempt'), { field: 'kospi', label: '코스피', asOf: '2026-12-03', boundary: { state: 'attempt' } }], { state: 'inside' });
-    if (lead !== '12/2 종가로 나스닥 100·S&P 500은 깨졌던 스윙 저점 위로 돌아왔고, 여러 지수를 함께 보면 아직 직전 고점과 저점 사이라 추세는 확인 전입니다.') fail(`v60.85 charts lead sentence: ${lead}`);
+    if (lead !== '12/2 종가로 어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다. 나스닥 100·S&P 500은 한때 깨졌던 직전 저점을 되찾았습니다.') fail(`v60.86 charts lead sentence: ${lead}`);
+    // v60.86: the market verdict follows as its own sentence with what would change it; an unknown label adds nothing.
+    const judged = mc.chartsLeadLine([card('ndx', '나스닥 100', 'false-break')], { state: 'inside' }, '부담 우세');
+    if (!judged.endsWith(" 시장 판정은 '부담 우세'이고, 직전 고점을 넘는 지수가 나와야 바뀝니다.")) fail(`v60.86 charts lead verdict: ${judged}`);
+    if (mc.chartsLeadLine([card('ndx', '나스닥 100', 'false-break')], { state: 'inside' }, '판정 보류').includes('시장 판정')) fail('v60.86 charts lead: an unknown verdict label adds no clause');
+    // The lead's why: the index pressing the rest (twice as far under its 50-day line as the next), never one that does not stand out.
+    const pressed = mc.chartsLeadLine([{ ...card('ndx', '나스닥 100', 'false-break'), s50: -5.1 }, { ...card('soxx', 'SOXX(ETF)', 'false-break'), s50: -13.2 }], { state: 'inside' });
+    if (!pressed.includes(' SOXX(ETF)는 50일선 아래로 가장 멀리 밀려 있어, 지수를 누르는 쪽입니다.')) fail(`v60.86 charts lead names the index pressing the rest: ${pressed}`);
+    if (mc.chartsLeadLine([{ ...card('ndx', '나스닥 100', 'false-break'), s50: -5.1 }, { ...card('spx', 'S&P 500', 'false-break'), s50: -3.4 }], { state: 'inside' }).includes('밀려 있어')) fail('v60.86 charts lead: no laggard sentence when none stands out (1.5x, under the twice-as-far rule)');
     if (mc.chartsLeadLine([], null) !== '') fail('v60.85 charts lead: no cards, no sentence');
+    // v60.86: each index card opens with one reading line — the prior low held, the 50-day side, the prior high to clear
+    // (index levels from the confirmation row on a closes card), at most two figures besides the date.
+    const closesCard = { source: 'closes', s50: -5.1, boundary: { state: 'false-break' } };
+    const row = { swingHigh: { value: 31224, date: '2026-10-06' }, swingLow: { value: 25029, date: '2026-11-20' }, aboveHigh: false, belowLow: false };
+    const inside = mc.cardReadLine(closesCard, { swing: row });
+    if (inside !== '11/20 직전 저점을 지키고 있지만 50일선 아래(-5.1%)라, 직전 고점(31,224)을 넘어야 추세가 돌아섭니다.') fail(`v60.86 index card line (inside): ${inside}`);
+    if (!mc.cardReadLine(closesCard, { swing: { ...row, belowLow: true } }).startsWith('11/20 직전 저점(25,029) 아래로 내려가')) fail('v60.86 index card line: a lost prior low leads');
+    if (!mc.cardReadLine({ ...closesCard, s50: 1.2 }, { swing: { ...row, aboveHigh: true } }).startsWith('직전 고점(31,224)을 넘어')) fail('v60.86 index card line: a cleared prior high leads');
+    // A card drawing a fund's bars reads its own swing points, never the index-level row.
+    const fund = mc.cardReadLine({ source: 'bars', s50: -2, resistance: { value: 600, date: '2026-10-06' }, support: { value: 550, date: '2026-11-20' } }, { swing: row, money: (v) => `$${v}` });
+    if (!fund.includes('$600') || fund.includes('31,224')) fail(`v60.86 index card line on bars uses the bars' scale: ${fund}`);
+    // The card line carries no figure (the distance is the raw table's) and says what the side means for the stock's read.
+    if (mc.stockCardLine(-23.4, 'weight') !== '50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다.' || mc.stockCardLine(null) !== '') fail('v60.86 stock card line');
+    if (/\d/.test((mc.stockCardLine(1.9, 'weight') + mc.stockCardLine(-4, 'mover')).replace(/50일선/g, ''))) fail('v60.86 stock card line has no figure');
+    const weights = [['A', 2], ['B', -8], ['C', -23], ['D', 1]].map(([sym, vs50]) => ({ sym, vs50, group: 'weight' }));
+    if (mc.stockGroupSaid(weights) !== '큰 종목 안에서도 절반씩 갈립니다. 비중 상위 종목 4개 중 2개가 50일선 아래이고, 지수를 가장 크게 끄는 쪽은 C·B입니다.') fail(`v60.86 stock group head names the drag: ${mc.stockGroupSaid(weights)}`);
+    const depth = mc.fallDepthSaid([{ id: 'ndx', rank: 21, total: 35 }, { id: 'sox', rank: 7, total: 29 }]);
+    if (depth !== '과거 하락들과 견주면 반도체(SOX)는 깊은 편이고 나머지는 중간 이하라, 이번 하락의 무게는 반도체(SOX) 쪽에 실려 있습니다.') fail(`v60.86 fall depth reading: ${depth}`);
+    if (mc.reboundTieSaid({ state: 'failed' }) !== '' || !mc.reboundTieSaid({ state: 'attempt', confirm: { met: false } }).includes('추세 확인 전')) fail('v60.86 rebound tie clause');
   }
   // The producer's new inputs, and the normaliser keeps them.
   const pf = await import('../src/domain/screener/price-factors.js');

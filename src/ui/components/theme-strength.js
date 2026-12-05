@@ -16,6 +16,8 @@ import { signedText, directionOf } from '../../domain/shared/number.js';
 import { screenerRowsState } from '../../data/shared-artifacts.js';
 import { dataStateText } from '../../domain/content/data-state.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
+import { RULES } from '../../domain/rules/thresholds.js';
+import { fitsHead } from '../../domain/content/head-sentence.js';
 
 const SESSIONS = Object.freeze({ ret1d: 1, ret5d: 5, ret10d: 10, ret1m: 21, ret3m: 63, ret6m: 126 });
 // Audit 19: rank movement words, kept apart from the playbook's stage words (주도·조정·반등·약세).
@@ -43,7 +45,7 @@ export function basisOf(rows, metadata = null, history = []) {
       // X03: the date alone does not say whether the ranking may be read as today's leaders.
       const expected = latestCompletedUsSession(Date.now(), { requirePrevious: false })?.date || null;
       return expected && us < expected
-        ? { label: `${shortDate(us)} 미국 종가 기준(최신 거래일 ${shortDate(expected)} 반영 전 — 지금의 주도가 아닌 기준일 참고 순위)`, stale: true, chip: sessionChipText(us, expected) }
+        ? { label: `${shortDate(us)} 미국 종가 기준`, note: `최신 거래일 ${shortDate(expected)} 수익률은 아직 반영 전입니다`, stale: true, chip: sessionChipText(us, expected) }
         : { label: `${shortDate(us)} 미국 종가 기준`, chip: sessionChipText(us, '') };
     }
   }
@@ -176,6 +178,36 @@ function rankMoveFigure(doc, ranked) {
   return rankMoves(doc, items, { title: '순위가 크게 바뀐 테마 (긴 기간 순위 → 최근 한 달 순위)', total, fromLabel: '3개월', toLabel: '1개월' });
 }
 
+/**
+ * 테마 순위's head: the ranked list's two ends for the shown window and why they sit there — the parent theme most of
+ * the top ten belong to (money went there), the parent most of the bottom ten belong to, and, when the top three are
+ * small baskets, that a name or two moves them. Two sentences, at most one figure. '' with fewer than ten ranked groups.
+ */
+export function rankHead(model) {
+  const ranked = (model?.groups || []).filter((group) => group.rank != null && Number.isFinite(group[model.sortKey]));
+  if (ranked.length < 10) return '';
+  const top = ranked.slice(0, 10), bottom = ranked.slice(-10);
+  const mostOf = (list) => {
+    const counts = new Map();
+    for (const group of list) if (group.themeName) counts.set(group.themeName, (counts.get(group.themeName) || 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1])[0] || null;
+  };
+  const window = model.windowLabel || '';
+  const names = (list) => list.map((group) => group.name).join(', ');
+  const [upTheme, upCount] = mostOf(top) || [];
+  const [downTheme, downCount] = mostOf(bottom) || [];
+  // The top is the head (HEAD_MAX_CHARS: one name when two run long); the bottom is the sentence after it.
+  const topSaid = `${window} 상위는 ${names(top.slice(0, 2))}입니다.`;
+  const first = `${fitsHead(topSaid) ? topSaid : `${window} 1위는 ${names(top.slice(0, 1))}입니다.`} 하위는 ${names(ranked.slice(-2).reverse())}입니다.`;
+  // The second sentence carries no figure: the window is the head's one number (the list below has the counts).
+  const why = upCount >= 3 && downCount >= 3 && upTheme !== downTheme
+    ? `상위에 ${upTheme} 묶음이 많아 돈이 그쪽으로 몰렸고, 하위에는 ${downTheme} 묶음이 많습니다.`
+    : upCount >= 3 ? `상위에 ${upTheme} 묶음이 많아 돈이 그쪽으로 몰렸습니다.`
+      : top.slice(0, 3).every((group) => group.listed <= RULES.faces.smallBasketMax) ? '상위 셋은 종목이 적은 작은 묶음이라 한두 종목의 소식에 순위가 크게 흔들립니다.'
+        : downCount >= 3 ? `하위에는 ${downTheme} 묶음이 많습니다.` : '';
+  return [first, why].filter(Boolean).join(' ');
+}
+
 function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggle, onCompare, onOrder) {
   host.replaceChildren();
   // Section frame: title, the close as its chip (the full basis is the chip's hover), the period/order controls.
@@ -202,14 +234,14 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
   const hasKey = (key) => model.groups.some((group) => group[key] != null) || key === model.sortKey;
   controls.append(tabs('순위 기간', STRENGTH_TABS.map((key) => [key, GROUP_WINDOWS[key], !hasKey(key)]), model.sortKey, onSort),
     tabs('정렬 방향', [['desc', '강한 순'], ['asc', '약한 순']], weakestFirst ? 'asc' : 'desc', onOrder));
-  const basisText = `${basis ? basis.label : '스크리너 수익률 수신 대기'}, 구성 종목 ${model.windowLabel} 수익률의 중앙값으로 순위(${weakestFirst ? '약한 순' : '강한 순'}), S&P 500 ${model.windowLabel} ${pct(model.benchmark)}`;
+  const basisText = `${basis ? `${basis.label}${basis.note ? ` (${basis.note})` : ''}` : '스크리너 수익률 수신 대기'}, 구성 종목 ${model.windowLabel} 수익률의 중앙값으로 순위(${weakestFirst ? '약한 순' : '강한 순'}), S&P 500 ${model.windowLabel} ${pct(model.benchmark)}`;
   if (basis) head.append(asOfChip(doc, basis.chip || closeChipText(basis.label), basisText)); // One lag label (session-lag.js)
   head.append(controls);
   host.append(head);
-  // On a stale basis the list stays as a dated reference and the "now leading" reading is held.
-  const lead = basis?.stale ? '최신 거래일 종가가 아직 반영되지 않아 지금의 주도·개선 판단은 보류합니다. 아래 순위는 기준일 시점의 참고 값입니다.' : themeStrengthLead(model, { stages: root?.__aioThemePlaybook?.themes || null });
-  // The reading is about the strong side; with the list flipped it says so.
-  if (lead) host.append(sectionLead(doc, weakestFirst && !basis?.stale ? `강한 순으로 보면, ${lead}` : lead));
+  // The head is always the rank read (rankHead): why the top and the bottom are where they are. A stale basis is the
+  // dated chip above, its circumstance the chip's hover, never a sentence on the face (DESIGN §6.1-8).
+  const lead = rankHead(model) || themeStrengthLead(model, { stages: root?.__aioThemePlaybook?.themes || null });
+  if (lead) { const node = sectionLead(doc, lead); node.dataset.headline = ''; host.append(node); }
   if (!model.groups.length) { const load = screenerRowsState(root); host.append(el(doc, 'p', load === 'ready' ? '이 보기에서 비교할 테마 수익률이 없습니다.' : `${dataStateText(load, '스크리너 수익률')}.`, 'briefing-empty')); return; } // Bundle 3
   // Ranked rows flip with the order; reference rows (small samples, no rank) stay after them either way.
   const ranked = model.groups.filter((group) => group.rank != null);
@@ -255,6 +287,8 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
   }
   listBlock.append(footer);
   const moves = rankMoveFigure(doc, ranked);
+  const movesRead = moves && !basis?.stale && rankHead(model) ? themeStrengthLead(model, { stages: root?.__aioThemePlaybook?.themes || null }) : '';
+  if (movesRead) host.append(el(doc, 'p', movesRead, 'flow-lead theme-strength-moves-read'));
   if (moves) host.append(moves);
   // The full multi-window table is fold depth (expert view): every window, S&P gap, 50일선, rank movement, constituents.
   // The list above carries the ranking; the every-window table is its raw table (one fold, open when the reader opened it).
@@ -305,8 +339,17 @@ function renderTopSubthemes(doc, host, model, basis) {
   title.title = `구성 종목 ${model.windowLabel} 수익률 중앙값 순`;
   head.append(title);
   // A stale basis is a short chip (the full sentence is its hover), not a banner over the list.
-  if (basis?.stale) { const chip = el(doc, 'span', basis.chip, 'sx-chip sx-chip--date v2-themes-top__stale'); chip.title = basis.label; head.append(chip); }
+  if (basis?.stale) { const chip = el(doc, 'span', basis.chip, 'sx-chip sx-chip--date v2-themes-top__stale'); chip.title = `${basis.label}, ${basis.note}`; head.append(chip); }
   host.append(head);
+  // The card's reading: how far the top five ran ahead of the index and what they are — small baskets a name or two
+  // moves, or one parent theme the money went to.
+  const parents = [...new Set(top.map((group) => group.themeName).filter(Boolean))];
+  const F = RULES.faces;
+  const small = top.filter((group) => group.listed <= F.smallBasketMax).length;
+  // "앞섰고" only when every one of the five is past the index on this window; no size word without a size rule.
+  const ahead = Number.isFinite(model.benchmark) && top.every((group) => group[model.sortKey] > model.benchmark);
+  const reading = basis?.stale || !ahead ? '' : `${model.windowLabel} 상위 다섯은 모두 S&P 500(${pct(model.benchmark)})보다 앞섰고, ${small >= F.smallTopMin ? `그중 ${small}곳은 ${F.smallBasketMax}종목 이하의 작은 묶음이라 한두 종목 소식에 순위가 흔들리기 쉽습니다.` : parents.length <= 2 ? `${parents.join('·')} 쪽에 몰려 있습니다.` : `${parents.length}개 테마에 흩어져 있습니다.`}`;
+  if (reading && Number.isFinite(model.benchmark)) host.append(el(doc, 'p', reading, 'flow-lead v2-themes-top__read'));
   const list = el(doc, 'ol', null, 'v2-themes-top__list');
   for (const group of top) {
     const li = el(doc, 'li', null, 'v2-themes-top__row');

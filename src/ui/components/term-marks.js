@@ -4,8 +4,8 @@
  * Readers met PER · bp · Sahm · 하이일드 스프레드 in the reading text with no way to look them up except opening the
  * glossary and typing. The first time a listed term appears in the prose of the active screen it gets a dotted
  * underline; pressing it shows the glossary's first sentence and a link to the full entry. The text itself is not
- * changed (textContent stays the same), only prose is marked (p · li · dd — not headings, tables, buttons or chips),
- * and a term without a glossary entry is left alone.
+ * changed (textContent stays the same), only prose is marked (p · li · dd and sentence-long table cells — not headings,
+ * table heads, buttons or chips), once per view of the page, and a term without a glossary entry is left alone.
  */
 import { POPOVER_EDGE as EDGE, placePopover, claimPopover, releasePopover, watchScroll, hoverSuppressed } from './popover.js';
 import { escapeRegExp as escape } from '../../domain/shared/regexp.js';
@@ -69,6 +69,12 @@ export const TERM_MARKS = Object.freeze([
   // First-users run-6 (#5): words 오늘 · 시장 상태 · 종목 · 포트폴리오 printed with no entry (src/domain/knowledge/deferred-screen-terms.js).
   ['희석 EPS', '희석 EPS'],
   ['혼조', '혼조'],
+  // The plain-word layer: the terms of src/domain/content/face-terms.js that keep their name on the face are glossed here.
+  ['비GAAP', 'GAAP / 비GAAP'],
+  ['non-GAAP', 'GAAP / 비GAAP'],
+  ['중앙값', '중앙값 (중간값)'],
+  ['cRPO', 'cRPO (1년 안 매출이 될 계약 잔액)'],
+  ['IORB', 'IORB (지준 이자율)'],
   ['GAAP', 'GAAP / 비GAAP'],
   ['EMA', 'EMA (지수이동평균)'],
   ['FY', 'FY (회계연도)'],
@@ -104,9 +110,11 @@ export const TERM_MARKS = Object.freeze([
   ['VCP', 'VCP 패턴']
 ]);
 
-const PROSE = 'p, li, dd';
+// A table cell that holds a sentence is prose too (DESIGN §6.1-5: terms in tables are glossed; the length rule below keeps
+// short value cells unmarked).
+const PROSE = 'p, li, dd, td';
 // A headline is read whole, so no word inside it is marked (오늘's and 브리핑's 주도주 lede).
-const SKIP = '.home-headline, .opening-line, .br-hero, .source-headline, button, a, summary, input, textarea, select, label, h1, h2, h3, h4, th, td, svg, canvas, code, script, style, .aio-term, .basis-chip, .tip-body, .sr-only, [aria-hidden="true"], [contenteditable]';
+const SKIP = '.home-headline, .opening-line, .br-hero, .source-headline, [data-headline], button, a, summary, input, textarea, select, label, h1, h2, h3, h4, th, svg, canvas, code, script, style, .aio-term, .basis-chip, .tip-body, .sr-only, [aria-hidden="true"], [contenteditable]';
 const patternFor = (text) => new RegExp(/^[A-Za-z]/.test(text) ? `(?<![A-Za-z])${escape(text)}(?![A-Za-z])` : escape(text));
 
 /** First sentence of a glossary definition (the popover is one line; the glossary keeps the rest). */
@@ -129,7 +137,9 @@ export function markTerms(page, glossary, documentRef = page?.ownerDocument) {
   // Before js/aio-glossary.js has loaded (it loads on intent) the fixed list is trusted: every TERM_MARKS target names an
   // entry of the assembled glossary (pipeline-semantics RUN6-TERM-01). Once it has, a target without an entry is skipped.
   const entries = Array.isArray(glossary) ? new Set(glossary.map((entry) => entry?.term)) : null;
-  const pending = TERM_MARKS.filter(([text, term]) => (!entries || entries.has(term)) && !page.querySelector(`.aio-term[data-term="${CSS.escape(text)}"]`));
+  // A term is glossed once per view: a mark inside another view of the page (hidden now) does not count.
+  const shownMark = (text) => [...page.querySelectorAll(`.aio-term[data-term="${CSS.escape(text)}"]`)].some((mark) => mark.getClientRects().length > 0);
+  const pending = TERM_MARKS.filter(([text, term]) => (!entries || entries.has(term)) && !shownMark(text));
   if (!pending.length) return 0;
   const anyTerm = new RegExp(pending.map(([text]) => escape(text)).join('|'));
   const nodes = [];
@@ -296,7 +306,8 @@ export function installTermMarks(documentRef, { root = globalThis } = {}) {
   watchScroll(root);
   const observer = new MutationObserver(schedule);
   const content = documentRef.querySelector('.content') || documentRef.body;
-  observer.observe(content, { childList: true, subtree: true, characterData: true });
+  // A view switch (page-views.js sets data-view) shows text that was laid out nowhere when the page was last marked.
+  observer.observe(content, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-view'] });
   documentRef.addEventListener('click', onClick);
   documentRef.addEventListener('keydown', onKey);
   documentRef.addEventListener('pointerover', onOver);

@@ -1,0 +1,565 @@
+{
+  "revision": "19461eb4655a2bbe113204972ee5e03602aad201",
+  "workerSha256": "b30fcfda3dae747fbfc20f1c15416a4c751d19570cd6802afa1946767e6f7bb4",
+  "cases": [
+    {
+      "name": "explicit-404-then-offline",
+      "warm": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      },
+      "online": {
+        "status": 404,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "fixture",
+        "body": {
+          "state": "unavailable",
+          "status": 404
+        }
+      },
+      "retained": {
+        "body": {
+          "revision": "A",
+          "value": 348
+        },
+        "etag": "\"A\"",
+        "ageHeader": "1796467341007"
+      },
+      "offlineSecondTab": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "900",
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      }
+    },
+    {
+      "name": "explicit-410-then-offline",
+      "warm": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      },
+      "online": {
+        "status": 410,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "fixture",
+        "body": {
+          "state": "unavailable",
+          "status": 410
+        }
+      },
+      "retained": {
+        "body": {
+          "revision": "A",
+          "value": 348
+        },
+        "etag": "\"A\"",
+        "ageHeader": "1796467341030"
+      },
+      "offlineSecondTab": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "900",
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      }
+    },
+    {
+      "name": "explicit-451-then-offline",
+      "warm": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      },
+      "online": {
+        "status": 451,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "fixture",
+        "body": {
+          "state": "unavailable",
+          "status": 451
+        }
+      },
+      "retained": {
+        "body": {
+          "revision": "A",
+          "value": 348
+        },
+        "etag": "\"A\"",
+        "ageHeader": "1796467341047"
+      },
+      "offlineSecondTab": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "900",
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      }
+    },
+    {
+      "name": "no-store-maintenance-and-valid-replacement",
+      "warm": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      },
+      "outage": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "3600",
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      },
+      "replacement": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"B\"",
+        "body": {
+          "revision": "B",
+          "value": null,
+          "withdrawn": true
+        }
+      },
+      "offlineReplacement": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "3600",
+        "etag": "\"B\"",
+        "body": {
+          "revision": "B",
+          "value": null,
+          "withdrawn": true
+        }
+      }
+    },
+    {
+      "name": "older-response-finishes-after-replacement",
+      "fresh": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"B\"",
+        "body": {
+          "revision": "B",
+          "value": null,
+          "withdrawn": true
+        }
+      },
+      "late": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A"
+        }
+      },
+      "offlineAfterRace": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "900",
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A"
+        }
+      }
+    },
+    {
+      "name": "worker-clear-ack-then-delayed-response",
+      "acknowledged": {
+        "ok": true
+      },
+      "absent": null,
+      "oldReply": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A"
+        }
+      },
+      "reappeared": {
+        "body": {
+          "revision": "A"
+        },
+        "etag": "\"A\"",
+        "ageHeader": "1796467341224"
+      }
+    },
+    {
+      "name": "cache-age-59",
+      "ageMinutes": 59,
+      "result": {
+        "status": 200,
+        "arm": "worker-cache",
+        "ttl": "900",
+        "etag": null,
+        "body": {
+          "revision": "A",
+          "generatedAt": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "cache-age-61",
+      "ageMinutes": 61,
+      "result": {
+        "status": 503,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": null,
+        "body": {
+          "_offline": true,
+          "_stale": true,
+          "_sw_version": "v60.85",
+          "_cache_age_seconds": 3660,
+          "_cache_max_age_seconds": 3600,
+          "_message": "Cached copy exceeded its maximum age and is not served as current data"
+        }
+      }
+    },
+    {
+      "name": "cache-age-null",
+      "ageMinutes": null,
+      "result": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": null,
+        "body": {
+          "revision": "A",
+          "generatedAt": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro-history-not-in-worker-data-cache",
+      "liveMacro": {
+        "status": 200,
+        "arm": "network-or-worker-status",
+        "ttl": null,
+        "etag": "\"A\"",
+        "body": {
+          "revision": "A",
+          "value": 348
+        }
+      },
+      "macroCache": null,
+      "freshTabOfflineMacro": {
+        "error": "TypeError: Failed to fetch"
+      }
+    },
+    {
+      "name": "worker-clear-keeps-already-decoded-tab-copy",
+      "combined": {
+        "revision": "A",
+        "value": 348
+      },
+      "clearAck": {
+        "ok": true
+      },
+      "withoutForce": {
+        "revision": "A",
+        "value": 348
+      },
+      "forced": {
+        "revision": "B",
+        "value": null,
+        "withdrawn": true
+      }
+    },
+    {
+      "name": "real-hy-history-in-open-tab-after-410",
+      "original": {
+        "changed": true,
+        "notices": 1,
+        "stale": false,
+        "state": "ready",
+        "generatedAt": "2026-12-04T17:21:03.978Z",
+        "loadedUnderGeneration": "2026-12-05T05:00:00Z",
+        "lastFailure": null,
+        "hasHy": true,
+        "credit": {
+          "state": "neutral",
+          "evidence": [
+            [
+              "하이일드 스프레드",
+              "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+            ],
+            [
+              "공포·탐욕 (참고)",
+              "42"
+            ],
+            [
+              "석 달 변화 (하이일드 / CCC / 투자등급)",
+              "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+            ],
+            [
+              "판정 사유",
+              "CCC 등급 확대로 양호 제한"
+            ]
+          ]
+        }
+      },
+      "retainedTab": {
+        "changed": false,
+        "notices": 1,
+        "stale": true,
+        "state": "ready",
+        "generatedAt": "2026-12-04T17:21:03.978Z",
+        "loadedUnderGeneration": "2026-12-05T05:00:00Z",
+        "lastFailure": 1796467343577,
+        "hasHy": true,
+        "credit": {
+          "state": "neutral",
+          "evidence": [
+            [
+              "하이일드 스프레드",
+              "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+            ],
+            [
+              "공포·탐욕 (참고)",
+              "42"
+            ],
+            [
+              "석 달 변화 (하이일드 / CCC / 투자등급)",
+              "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+            ],
+            [
+              "판정 사유",
+              "CCC 등급 확대로 양호 제한"
+            ]
+          ]
+        }
+      },
+      "freshTab": {
+        "changed": false,
+        "notices": 0,
+        "stale": true,
+        "state": "failed",
+        "generatedAt": null,
+        "lastFailure": 1796467343575,
+        "hasHy": false,
+        "credit": {
+          "state": "unknown",
+          "evidence": [
+            [
+              "공포·탐욕 (참고)",
+              "42"
+            ],
+            [
+              "판정 사유",
+              "기록 없음"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "real-hy-history-same-vintage-removal-event",
+      "sameTimestamp": {
+        "changed": false,
+        "notices": 1,
+        "stale": false,
+        "state": "ready",
+        "generatedAt": "2026-12-04T17:21:03.978Z",
+        "loadedUnderGeneration": "2026-12-05T06:00:00Z",
+        "lastFailure": 1796467343577,
+        "hasHy": false,
+        "credit": {
+          "state": "unknown",
+          "evidence": [
+            [
+              "공포·탐욕 (참고)",
+              "42"
+            ],
+            [
+              "판정 사유",
+              "기록 없음"
+            ]
+          ]
+        }
+      },
+      "revised": {
+        "changed": true,
+        "notices": 2,
+        "stale": false,
+        "state": "ready",
+        "generatedAt": "2026-12-05T07:00:00Z",
+        "loadedUnderGeneration": "2026-12-05T07:00:00Z",
+        "lastFailure": 1796467343577,
+        "hasHy": false,
+        "credit": {
+          "state": "unknown",
+          "evidence": [
+            [
+              "공포·탐욕 (참고)",
+              "42"
+            ],
+            [
+              "판정 사유",
+              "기록 없음"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "requests": [
+    {
+      "key": "status-404",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=status-404&t=1"
+    },
+    {
+      "key": "status-404",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=status-404&t=2"
+    },
+    {
+      "key": "status-410",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=status-410&t=1"
+    },
+    {
+      "key": "status-410",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=status-410&t=2"
+    },
+    {
+      "key": "status-451",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=status-451&t=1"
+    },
+    {
+      "key": "status-451",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=status-451&t=2"
+    },
+    {
+      "key": "cache-directive",
+      "pathname": "/public-data/data.json",
+      "search": "?case=cache-directive&t=1"
+    },
+    {
+      "key": "cache-directive",
+      "pathname": "/public-data/data.json",
+      "search": "?case=cache-directive&t=2"
+    },
+    {
+      "key": "cache-directive",
+      "pathname": "/public-data/data.json",
+      "search": "?case=cache-directive&t=3"
+    },
+    {
+      "key": "old-finishes-last",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=old-finishes-last&t=1"
+    },
+    {
+      "key": "old-finishes-last",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=old-finishes-last&t=2"
+    },
+    {
+      "key": "late-after-clear",
+      "pathname": "/public-data/market-snapshot.json",
+      "search": "?case=late-after-clear&t=1"
+    },
+    {
+      "key": "unlisted-macro",
+      "pathname": "/public-data/macro-history.json",
+      "search": "?case=unlisted-macro"
+    },
+    {
+      "key": "merged-cache-layers",
+      "pathname": "/public-data/data.json",
+      "search": "?case=merged-cache-layers&t=1"
+    },
+    {
+      "key": "merged-cache-layers",
+      "pathname": "/public-data/data.json",
+      "search": "?case=merged-cache-layers&t=1"
+    },
+    {
+      "key": "shared-hy-oas",
+      "pathname": "/public-data/macro-history.json",
+      "search": "?case=shared-hy-oas"
+    },
+    {
+      "key": "shared-hy-oas",
+      "pathname": "/public-data/macro-history.json",
+      "search": "?case=shared-hy-oas"
+    },
+    {
+      "key": "shared-hy-oas",
+      "pathname": "/public-data/macro-history.json",
+      "search": "?case=shared-hy-oas&t=29941122"
+    },
+    {
+      "key": "shared-hy-oas",
+      "pathname": "/public-data/macro-history.json",
+      "search": "?case=shared-hy-oas&t=29941123"
+    },
+    {
+      "key": "shared-hy-oas",
+      "pathname": "/public-data/macro-history.json",
+      "search": "?case=shared-hy-oas&t=29941123"
+    }
+  ],
+  "pageErrors": [],
+  "artifactHashes": {
+    "macro-history": "cca6ef5af38e2835c36eb574ea5a6d0cf114c935fd31da51e9d2b3e431f16933",
+    "history": "6b722393798f0e5e4fb8c47376ff511c1fade6f82cf98536b6a75188d4ae4ec1",
+    "data": "fa2ce8f34e9dfdc3cbc8c1420496e84fb81230c0c6239ca13bda7b1ef16009aa"
+  },
+  "health": {
+    "version": "v60.85",
+    "build": "2026-12-04T11:32:00+09:00",
+    "shellCache": "aio-shell-v60.85-local",
+    "dataCache": "aio-data-v60.85",
+    "cacheNames": [
+      "aio-shell-v60.85-local",
+      "aio-chunks"
+    ]
+  }
+}

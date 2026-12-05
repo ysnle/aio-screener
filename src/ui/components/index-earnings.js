@@ -55,7 +55,7 @@ export function renderIndexEarnings({ documentRef: doc, root, store }) {
   if (model.erp != null) line(`주식위험프리미엄 ${model.erp.toFixed(1)}%p — 이익수익률 ${(model.earningsYield * 100).toFixed(1)}%에서 10년 실질금리 ${model.realYield10.toFixed(2)}%${model.realYieldAsOf ? `(${shortDate(model.realYieldAsOf)})` : ''}를 뺀 값.`);
   // 안 A: the numbers behind the headline are the section's raw table; the measure's definition and what the two figures
   // tend to mean are in the 매크로 method fold (INDEX_EARNINGS_METHOD, macro-board.js).
-  const detail = kindFold(doc, 'raw-table', '선행 PER, 위험프리미엄, 섹터별 수정', [facts]);
+  const detail = kindFold(doc, 'raw-table', '이익 대비 주가(선행 PER), 위험프리미엄, 섹터별 수정', [facts]);
   if (model.sectors.length) {
     detail.append(el(doc, 'h3', `섹터별 4주 추정 상향·하향 종목 (측정 ${SECTOR_MIN_MEMBERS}종목 이상)`, 'briefing-h3'));
     const list = el(doc, 'ul', null, 'briefing-read-reading');

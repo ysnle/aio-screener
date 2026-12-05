@@ -1,6 +1,8 @@
 // The screen's AI reading (owner 2026-11-18, text architecture) — one or two open paragraphs right under its first verdict, with a small
 // "AI 읽기" tag and the close it was written on. Shown only when the producer verified it and its basis is the close the
-// screen shows now; otherwise the host is emptied and hidden (an empty place, no stand-in text). Text goes in as text.
+// screen shows now. Without one the place holds the day narrative's rule clauses for the screen (`rule`, day-narrative.js
+// through story-tie.js), untagged — the screen still says what the day meant when the AI reading is empty — or, with
+// none, the host is emptied and hidden. Text goes in as text.
 import { serverScreenReading } from '../../data/server-screen-readings.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
@@ -10,15 +12,21 @@ import { isPageClose, pendingCloseText } from '../../domain/market/session/page-
 /** Paints `#<screen>-screen-reading`. `shownBasis` defaults to the close the shared interpretation is on (the 시장 상태,
  * 시장 폭 and 매크로 verdicts all read that regime's asOf). `basisLabel` names what the date is when it is not a close
  * (뉴스: the 08:00 cut). Returns whether a reading is shown. */
-export function renderScreenReading({ documentRef: doc, root, screen, shownBasis = undefined, basisLabel = '종가 기준' } = {}) {
+export function renderScreenReading({ documentRef: doc, root, screen, shownBasis = undefined, basisLabel = '종가 기준', rule = [] } = {}) {
   const host = doc?.getElementById?.(`${screen}-screen-reading`);
   if (!host) return false;
   const reading = serverScreenReading(root, screen);
   let basis = shownBasis;
   if (basis === undefined && reading) { try { basis = marketInterpretation(root).regime?.asOf || null; } catch (_) { basis = null; } }
   if (!reading || !basis || reading.basis !== basis) {
-    host.replaceChildren();
-    host.hidden = true;
+    const lines = (Array.isArray(rule) ? rule : []).filter(Boolean).map((text) => {
+      const body = doc.createElement('p');
+      body.className = 'screen-reading__text screen-reading__text--rule';
+      body.textContent = text;
+      return body;
+    });
+    host.replaceChildren(...lines);
+    host.hidden = !lines.length;
     return false;
   }
   // The tag row is the block's heading (h3), so the reading is one block with its paragraphs, not a paragraph per block.

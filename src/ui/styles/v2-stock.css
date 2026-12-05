@@ -88,7 +88,7 @@
 }
 #stock-chart-section .v2-chart-body { display: flex; flex-direction: column; gap: 10px; }
 #stock-chart-section .chart-read-headline { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--color-text-primary); }
-#stock-chart-section :is(.chart-read-why, .chart-read-market, .regime-flip) { margin: 0; font-size: var(--fs-reading); line-height: 1.7; color: var(--color-text-secondary); }
+#stock-chart-section :is(.chart-read-why, .chart-read-market, .regime-flip, .chart-read-state, .chart-read-event, .stock-chart-fallback__next, .stock-chart-fallback__event) { margin: 0; font-size: var(--fs-reading); line-height: 1.7; color: var(--color-text-secondary); }
 #stock-chart-section .chart-scenarios h3, #stock-chart-section .chart-volume-profile h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 #stock-chart-section .chart-scenario { padding: 10px 0 0; }
 #stock-chart-section .chart-volume-track { border-radius: var(--radius-full); background: var(--sx-ink-a05); overflow: hidden; }

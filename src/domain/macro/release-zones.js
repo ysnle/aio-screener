@@ -48,7 +48,6 @@ const RELEASES = Object.freeze({
   'us-nfp': { name: '고용보고서', measure: '비농업 일자리 증감', unit: '천 명', digits: 0, range: [-50, 300], value: (a) => a.payroll, zones: JOB_ZONES },
   'us-retail': { name: '소매판매', measure: '소매판매 전월 대비 (명목)', unit: '%', digits: 1, range: [-1.5, 1.5], value: (a) => a.mom, zones: RETAIL_ZONES }
 });
-export const RELEASE_ZONE_IDS = Object.freeze(Object.keys(RELEASES));
 
 /** Core PCE year over year, and whether inflation is the constraint the market reads every release through. */
 export function inflationRegime(macroHistory) {

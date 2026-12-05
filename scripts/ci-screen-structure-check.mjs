@@ -22,7 +22,7 @@
 // reported per state as met/unmet and fail only for states named in the baseline's `rebuilt` array.
 //
 //   node scripts/ci-screen-structure-check.mjs [--report] [--update-baseline] [--routes a,b] [--json <file>]
-//        [--viewports desktop,phone] [--concurrency 3] [--verbose]
+//        [--viewports desktop,phone] [--concurrency 3] [--live-data] [--verbose]
 import { chromium } from 'playwright';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -32,8 +32,9 @@ import { startLocalServer } from './lib/browser-gate.mjs';
 import { fixtureDataRoot, routeRegistry, symbolSample } from './lib/reflection-browser-plan.mjs';
 import { readThemeMap } from './lib/classic-registries.mjs';
 import { mutationCounterScript, settle } from './lib/reflection-browser-page.mjs';
-import { collectStructure, emptyStateText, foldedOut, measureState, ratchetWorse, sameBaselineData, hardLimits, crossRouteDuplicates } from './lib/screen-structure.mjs';
+import { collectStructure, collectFaceWords, faceWordFailures, emptyStateText, foldedOut, measureState, ratchetWorse, sameBaselineData, hardLimits, crossRouteDuplicates, crossViewDuplicates, headElementsMissing } from './lib/screen-structure.mjs';
 import { renderedNameHits } from '../src/domain/content/display-names.js';
+import { FACE_TERMS } from '../src/domain/content/face-terms.js';
 import { FOLD_KINDS } from '../src/ui/components/indicator-face.js';
 
 const started = Date.now();
@@ -43,6 +44,12 @@ const opt = (name, fallback = null) => (argv.includes(name) ? argv[argv.indexOf(
 const REPORT = flag('--report');
 const UPDATE = flag('--update-baseline');
 const VERBOSE = flag('--verbose');
+// --face-words (DESIGN §6.2): the same states, judged only on their face words, with every AI reading emptied (data.json
+// screenReadings served without text): (a) no term of src/domain/content/face-terms.js on a face without a gloss on that
+// view, (b) exactly one head sentence ([data-headline]) per view, (c) that head is a rule sentence, (d) the head-rank element
+// holds one sentence (the rest is its lede, src/ui/behaviors/head-rank.js), (e) that sentence is at most 45 characters
+// (a conclusion; its reason and numbers are the lede). Hard rules, no baseline.
+const FACE = flag('--face-words');
 const JSON_OUT = opt('--json');
 const ONLY_ROUTES = opt('--routes') ? opt('--routes').split(',').map((s) => s.trim()).filter(Boolean) : null;
 const VIEWPORT_IDS = (opt('--viewports', 'desktop,phone')).split(',').map((s) => s.trim()).filter(Boolean);
@@ -66,7 +73,11 @@ const log = (...a) => { if (VERBOSE) console.log(...a); };
 const readJson = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch (_) { return null; } };
 
 // ---------------------------------------------------------------- subjects (from the data, never a hand list)
-const data = fixtureDataRoot({ log });
+// --live-data: the working tree's public-data at the wall clock instead of the pinned fixture (a state joins `rebuilt` only
+// when it meets the hard limits on both). The ratchet is skipped (the baseline is the pinned data's) and no baseline is written.
+const LIVE = flag('--live-data');
+if (LIVE && UPDATE) { console.error('[screen-structure] FAIL: --update-baseline measures the pinned fixture; drop --live-data'); process.exit(1); }
+const data = LIVE ? { dir: join(root, 'public-data'), overlay: null, sha: null, clockAt: null, note: 'working-tree public-data (live, wall clock)' } : fixtureDataRoot({ log });
 const { sample } = await symbolSample(data.dir, 12);
 const firstOf = (stratum, n = 1) => sample.filter((s) => s.stratum === stratum).slice(0, n).map((s) => s.sym);
 const mega = firstOf('US mega-cap')[0];
@@ -105,8 +116,16 @@ async function openHandle(vp) {
   page.on('requestfinished', done);
   page.on('requestfailed', done);
   page.on('pageerror', (e) => net.pageErrors.push(String(e.message).slice(0, 200)));
-  await page.route('**/*', (route) => {
+  await page.route('**/*', async (route) => {
     const url = route.request().url();
+    if (FACE && local(url) && /\/public-data\/data\.json(\?|$)/.test(url)) {
+      try {
+        const res = await route.fetch();
+        const body = await res.json();
+        for (const r of Object.values(body?.screenReadings?.readings || {})) if (r) { r.text = null; r.status = 'blocked'; }
+        return route.fulfill({ response: res, json: body });
+      } catch (_) { return route.continue().catch(() => {}); }
+    }
     if (local(url) && !(route.request().method() === 'POST')) return route.continue().catch(() => {});
     if (/cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com/.test(url)) return route.continue().catch(() => {});
     return route.abort().catch(() => {});
@@ -176,8 +195,8 @@ for (const route of registry) {
     const views = await discoverViews(planHandle.page);
     const stem = `${route}${sym ? `-${sym}` : ''}`;
     if (route === 'portfolio') { add({ key: 'portfolio-empty', route, hash, pageIds: pageIdsOf(route) }); add({ key: 'portfolio-seeded', route, hash, pageIds: pageIdsOf(route), seed: seedHoldings }); continue; }
-    if (!views.length) add({ key: stem, route, hash, pageIds: pageIdsOf(route) });
-    for (const v of views) add({ key: `${stem}-${v.value}`, route, hash, pageIds: pageIdsOf(route), view: v });
+    if (!views.length) add({ key: stem, route, hash, pageIds: pageIdsOf(route), subject: sym });
+    for (const v of views) add({ key: `${stem}-${v.value}`, route, hash, pageIds: pageIdsOf(route), view: v, subject: sym });
   }
 }
 add({ key: 'ai-panel', route: null, hash: '#home', pageIds: ['page-home'], roots: ['#ai-panel'], panel: true });
@@ -253,7 +272,8 @@ async function driveState(h, st) {
   }
   if (st.panel) await page.click('#topbar-ai-btn').catch(() => {});
   const pageErrors = h.net.pageErrors.slice(errorsBefore);
-  return { raw, pageErrors };
+  const face = FACE ? await page.evaluate(collectFaceWords, { rootSelectors: st.roots || null, terms: FACE_TERMS.map(({ id, pattern }) => ({ id, pattern })) }) : null;
+  return { raw, pageErrors, face };
 }
 
 const results = {}; // key → { vp → { metrics, detail, segments } }
@@ -271,7 +291,7 @@ async function runViewport(vp) {
       try { out = await driveState(h, st); } catch (e) { out = { error: String(e.message).slice(0, 200) }; }
       if (out.error) { structural.push(`${st.key} (${vp}): ${out.error}`); continue; }
       for (const e of out.pageErrors) structural.push(`${st.key} (${vp}): uncaught page error ${e}`);
-      (results[st.key] ||= {})[vp] = measureState(out.raw, { names: renderedNameHits });
+      (results[st.key] ||= {})[vp] = { ...measureState(out.raw, { names: renderedNameHits }), face: out.face };
       log(`${st.key} ${vp} ${Date.now() - t0}ms`, JSON.stringify(results[st.key][vp].metrics));
     }
     await h.context.close();
@@ -281,10 +301,52 @@ await Promise.all(VIEWPORT_IDS.map(runViewport));
 await browser.close();
 server.kill();
 
+// DESIGN §6.1-2: a view never repeats another view's reading sentence. The one allowed pair is one owner's deliberate
+// quote: 매크로 › 주제별's credit sentence on 테마 › AI 공급망 (credit-reading.js). Hard, both modes.
+const VIEW_DUPLICATE_ALLOW = Object.freeze([Object.freeze(['macro-topics', 'themes-ai'])]);
+// One view is a route and its view tab (screen-structure.mjs crossViewDuplicates (i)): another ticker, theme or seeded book
+// is the same view; the entity (route + ticker) lets the ticker hero above its tabs count once (ii).
+const viewIdOf = (s) => `${s.route ?? 'panel'}:${s.krTheme ? 'kr' : s.view?.value || ''}`;
+const viewDuplicates = crossViewDuplicates(states.filter((s) => results[s.key]?.desktop).map((s) => ({ key: s.key, route: s.route ?? 'panel', view: viewIdOf(s),
+  entity: s.subject ? `${s.route}:${s.subject}` : null, sentences: results[s.key].desktop.readings })), { allow: VIEW_DUPLICATE_ALLOW });
+const viewDuplicateRows = viewDuplicates.map((d) => `view duplicate [${d.views.join(' + ')}] ${d.text.slice(0, 140)}`);
+// DESIGN §6.2 C5: the market views' first screen carries what, why, so-what and next (screen-structure.mjs
+// headElementsMissing). The views whose head owns a market reading; reference, stock and list views are outside.
+const HEAD_FOUR_VIEWS = Object.freeze(['home', 'briefing', 'market-news-main', 'signal-now', 'signal-story', 'signal-korea', 'breadth', 'sentiment',
+  'macro-summary', 'macro-topics', 'macro-releases', 'fxbond-rates', 'fxbond-fx', 'fxbond-assets',
+  // 테마와 섹터 and 기술적 분석: the views whose head reads the market or a theme (the map, the rank list and the stock
+  // cards are reference views).
+  'themes-summary', 'themes-scenario', 'themes-ai', 'theme-software', 'theme-hardware', 'charts-indexes', 'charts-analysis']);
+const headFourRows = [];
+for (const st of states) for (const vp of VIEWPORT_IDS) {
+  const r = results[st.key]?.[vp];
+  if (!r || !HEAD_FOUR_VIEWS.includes(st.key)) continue;
+  const missing = headElementsMissing(r.firstScreen, r.detail?.headline);
+  if (missing.length) headFourRows.push(`${st.key} ${vp} [c5-head-four] missing ${missing.join(', ')}${VERBOSE ? ` | first screen: ${String(r.firstScreen || '').replace(/\s+/g, ' ').slice(0, 600)}` : ''}`);
+}
+
+if (FACE) {
+  const rows = [...viewDuplicateRows, ...headFourRows];
+  for (const st of states) for (const vp of VIEWPORT_IDS) {
+    const r = results[st.key]?.[vp];
+    if (!r) continue;
+    // The knowledge library and the chat panel are reference and conversation, not market views: no head sentence.
+    const noHead = /^(ai-panel|principles|masters|atlas|guide)$/.test(st.key);
+    for (const f of faceWordFailures(r.face)) if (!(noHead && f.rule !== 'a-term')) rows.push(`${st.key} ${vp} [${f.rule}] ${f.detail}`);
+  }
+  const secsFace = ((Date.now() - started) / 1000).toFixed(0);
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ states: Object.fromEntries(states.map((s) => [s.key, Object.fromEntries(VIEWPORT_IDS.map((vp) => [vp, results[s.key]?.[vp]?.face || null]))])), structural, failures: rows }, null, 1));
+  const all = [...structural.map((s) => `structural: ${s}`), ...rows];
+  const byRule = ['a-term', 'b-head', 'c-rule-head', 'd-one-sentence', 'e-head-length'].map((rule) => `${rule} ${rows.filter((r) => r.includes(`[${rule}]`)).length}`).join(', ');
+  if (all.length) { console.error(`[face-words] FAIL (${secsFace}s): ${all.length} (${byRule})\n${all.map((f) => `  ${f}`).join('\n')}`); process.exit(1); }
+  console.log(`[face-words] PASS (${secsFace}s): ${states.length} states × ${VIEWPORT_IDS.length} viewports; every view has one rule head and no unglossed term.`);
+  process.exit(0);
+}
+
 // ---------------------------------------------------------------- judge
 const baseline = readJson(BASELINE) || { states: {}, rebuilt: [], duplicates: null };
 const rebuilt = new Set(baseline.rebuilt || []);
-const failures = [...structural.map((s) => `structural: ${s}`)];
+const failures = [...structural.map((s) => `structural: ${s}`), ...viewDuplicateRows];
 const ratchetOn = sameBaselineData(baseline.data, data.sha);
 if (!ratchetOn && !UPDATE) console.log(`[screen-structure] SKIP ratchet: the baseline was measured on ${baseline.data || 'unknown data'}, this run reads ${data.note}; hard limits of rebuilt states still judge`);
 const worse = [];

@@ -1,6 +1,7 @@
 import { median } from '../themes/theme-medians.js'; // v59.70 (R9)
 import { creditStable } from '../shared/market-vocabulary.js';
-import { withSubjectParticle, withDirectionParticle } from '../content/korean-particle.js';
+import { withSubjectParticle } from '../content/korean-particle.js';
+import { themeScenarioSaid } from '../themes/theme-scenario-said.js';
 import { EXPOSURE_TAGS, WIND_LABELS, themeProfile, windFor } from './exposures.js';
 import { THEME_STATES, THEME_OUTCOME_BENCHMARK, themeOutcomeCurrent, themeStateOf, frequencyText, pastEvidence, inlineDrift, INLINE_DRIFT_LABELS } from './analogs.js';
 import { scenarioLead } from '../market/regime/scenario-lead.js';
@@ -184,6 +185,9 @@ function themeRow({ market, id, label, ret1m, ret3m, ret6m, ret5d = null, vol = 
       : `${WINDOW_LABELS[trendKey]} 자체 수익률이 0 이하라 지수보다 덜 빠졌을 뿐 오르는 추세는 아닙니다. 1개월 낙폭이 멈추는지 확인하기 전까지 기다리는 쪽의 비용이 작습니다.`)
     // v58.74 (text audit): 추세 약화 named all three reasons even when only one failed; it names the ones that did.
     : state === 'fading' ? `긴 추세는 지수보다 앞서 있지만 ${withSubjectParticle([fadeReasons.length ? '50일선 위 종목 비율과 충족 조건 수' : null, recent?.broken ? '최근 5거래일 흐름' : null].filter(Boolean).join(', ') || '확인 조건')} 받쳐 주지 않습니다. 회복되는지 확인하기 전까지는 기다리는 쪽의 비용이 작습니다.`
+    // 동행 says its own gap to the index and how far it has to open, so two themes in the stage never print one sentence.
+    : state === 'inline' && wind.lead !== 'tail' && bench && finite(trendX) != null
+      ? `${WINDOW_LABELS[trendKey]} 수익률이 ${benchName} 대비 ${signedText(trendX, 1)}%p라 이 테마만의 우위는 아직 없고, 이 차이가 ${band}%p 넘게 벌어진 뒤에 새로 들어가는 쪽이 비용이 작습니다.`
     : state ? (WHY[state][wind.lead] || WHY[state].other) : '';
   // The proxy's past stages count only when they were classified on the live rule.
   // And on the same bands and benchmark (an artifact without a rule stamp predates both).
@@ -205,7 +209,7 @@ function themeRow({ market, id, label, ret1m, ret3m, ret6m, ret5d = null, vol = 
   return {
     heavyweightNote: !state && heavyHeld ? heavyweightNote || null : null,
     market, id, label, tags, tagLabels: tags.map((tag) => EXPOSURE_TAGS[tag]), thesis: profile?.thesis || null, breaks: profile?.breaks || [],
-    ret1m, ret3m, ret6m, ret5d, above50, basis, members, state, stateLabel, recent, contradicted, weeklyNoise,
+    ret1m, ret3m, ret6m, ret5d, above50, basis, members, memberCount, state, stateLabel, recent, contradicted, weeklyNoise,
     relative: bench ? { name: benchName, field: bench.field || null, trendKey, trend: trendX, recent: recentX, band, recentBand, reference } : null,
     // Withheld only because the benchmark's close is a session behind — the per-refresh state keeps the last stage.
     held: stage.lag ? { reason: 'benchmark-lag', benchmark: benchmark?.field || null, benchmarkAsOf: stage.lag } : null,
@@ -288,18 +292,11 @@ export function buildThemePlaybook({ usGroups = [], krThemes = [], crossroads = 
   }
   const usBench = benchmarks.US?.asOf && benchmarks.US.asOf === usBasis ? benchmarks.US : null;
   const rotation = rotationOf(rows, { period: usBench?.from?.ret1m ? { from: usBench.from.ret1m, to: usBasis } : null, benchRet5d: usBench?.ret5d ?? null });
-  const scenario = scenarioLead(crossroads);
-  const usUp = rotation.gainers.filter((row) => row.market !== 'KR'), usDown = rotation.losers.filter((row) => row.market !== 'KR');
-  if (scenario.items.length && usUp.length && usDown.length) {
-    const upTail = usUp.filter((row) => row.wind.lead === 'tail').length, downHead = usDown.filter((row) => row.wind.lead === 'head').length;
-    const upHead = usUp.filter((row) => row.wind.lead === 'head').length, downTail = usDown.filter((row) => row.wind.lead === 'tail').length;
-    const name = scenario.names.join('·');
-    const tie = upTail + downHead > upHead + downTail ? '시나리오와 가격이 같은 방향입니다'
-      : upHead + downTail > upTail + downHead ? '가격이 시나리오와 반대로 움직였습니다' : '시나리오와 가격의 방향이 뚜렷하게 겹치지 않습니다';
-    const upPart = upTail ? `1개월 상위 테마 ${usUp.length}개 중 ${upTail}개가 수혜 쪽` : `1개월 상위 테마 ${usUp.length}개 중 수혜 쪽은 없고`;
-    const downPart = downHead ? `하위 테마 ${usDown.length}개 중 ${downHead}개가 부담 쪽이라` : `하위 테마 ${usDown.length}개 중 부담 쪽은 없어`;
-    rotation.scenarioTie = `중심 시나리오 ${withDirectionParticle(name)} 보면${scenario.state === 'tie' ? '(동률인 시나리오들에서 영향이 같은 테마만 셈)' : ''} ${upPart}${upTail ? ',' : ''} ${downPart} ${tie}.`;
-    rotation.text = `${rotation.text} ${rotation.scenarioTie}`;
+  // The scenario tie is theme-scenario-said.js's one sentence (the 시나리오 view's head and the chat's copy of it).
+  const scenarioTie = themeScenarioSaid(crossroads, rows).text;
+  if (scenarioTie) {
+    rotation.scenarioTie = scenarioTie;
+    rotation.text = `${rotation.text} ${scenarioTie}`;
   }
   const highlights = {
     // Only well-supported pullbacks (most known conditions met, including the depth check) are surfaced.

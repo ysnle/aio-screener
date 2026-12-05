@@ -25,8 +25,10 @@ export const MEASURE_READS = Object.freeze({
 export const BREADTH_SPEED_METHOD = `방향: 50일선 위 비율의 ${B.speedSessions}거래일 변화가 지난 1년 같은 변화 크기 중앙값의 ${B.speedMultiple}배를 넘으면 '${BREADTH_SPEED_WORDS.down}'·'${BREADTH_SPEED_WORDS.up}', 그 안이면 표시 없음. 판정과 개수는 바꾸지 않습니다.`;
 
 // A gap that is not zero never prints as zero, and a value that would round onto (or across) a line it is not on prints the
-// decimals that keep it off (49.6 read "50%" under "50% 미만" beside "50%까지 0%p"); thresholdDigits holds the rule.
-const pp = (value) => thresholdText(value, [0], { digits: 0, unit: '%p', sign: true });
+// decimals that keep it off (49.6 read "50%" under "50% 미만" beside a 0%p gap); thresholdDigits holds the rule.
+// The share distance reads where the value sits against its line in words ("60% 선보다 6%p 위", "50% 선보다 0.4%p 아래"):
+// a signed "60%까지 -6%p" left the reader to work out the side.
+const shareGap = (line, gap) => `${line}% 선보다 ${thresholdText(Math.abs(gap), [0], { digits: 0, unit: '%p' })} ${gap > 0 ? '아래' : '위'}`;
 const exactOf = (value, lines, digits, unit = '') => (thresholdDigits(value, lines, digits) > digits ? thresholdText(value, lines, { digits, unit }) : '');
 const exactShare = (value, lines) => exactOf(value, lines, 0, '%');
 const nearest = (value, lines) => lines.map((line) => ({ line, gap: line - value })).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0] || null;
@@ -41,14 +43,14 @@ export function measureFace(id, value, { change20 = null } = {}) {
   if (kind === 'share') {
     const band = value >= B.broadAtLeast ? `${B.broadAtLeast}% 이상` : value < B.weakBelow ? `${B.weakBelow}% 미만` : `${B.weakBelow}~${B.broadAtLeast}%`;
     const near = nearest(value, [B.weakBelow, B.broadAtLeast]);
-    return { band, distance: near ? `${near.line}%까지 ${pp(near.gap)}` : '', exact: exactShare(value, [B.weakBelow, B.broadAtLeast]) };
+    return { band, distance: near && near.gap ? shareGap(near.line, near.gap) : '', exact: exactShare(value, [B.weakBelow, B.broadAtLeast]) };
   }
   if (kind === 'extreme') {
     const band = value > 80 ? '80% 초과' : value < 20 ? '20% 미만' : '20~80%';
     const near = nearest(value, [20, 80]);
-    return { band, distance: near ? `${near.line}%까지 ${pp(near.gap)}` : '', exact: exactShare(value, [20, 80]) };
+    return { band, distance: near && near.gap ? shareGap(near.line, near.gap) : '', exact: exactShare(value, [20, 80]) };
   }
-  if (kind === 'half') return { band: value >= 50 ? '50% 이상' : '50% 미만', distance: value === 50 ? '' : `50%까지 ${pp(50 - value)}`, exact: exactShare(value, [50]) };
+  if (kind === 'half') return { band: value >= 50 ? '50% 이상' : '50% 미만', distance: value === 50 ? '' : shareGap(50, 50 - value), exact: exactShare(value, [50]) };
   if (kind === 'ratio') {
     // A risers-over-fallers ratio against its 0.5 / 1 / 2 lines.
     const [low, even, high] = read.lines;

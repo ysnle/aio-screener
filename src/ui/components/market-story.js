@@ -16,6 +16,7 @@ import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { el } from './dom.js';
 import { reboundTrackBlock } from './rebound-track.js';
 import { REBOUND_TRACK_WORDS } from '../../domain/market/story/rebound-track.js';
+import { fallDepthSaid, reboundTieSaid } from '../../domain/market/story/fall-rebound-said.js';
 import { foldSummary, keepOpenFolds, markFold } from './indicator-face.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
@@ -23,10 +24,15 @@ import { afterHoursRegularMoves, latestMarketInterpretation } from '../../data/s
 import { marketStoryInput, macroReleasesLoaded } from '../../data/selectors/schedule-inputs.js';
 import { liveFactOf } from '../../domain/market/story/rebound-quality.js';
 import { kstMinute } from '../../domain/content/kst-stamp.js';
+import { quoteIsNow } from '../../domain/market/session/quote-now.js';
 import { outcomeLine } from '../../domain/briefing/watched-outcome.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { KOREA_BIG_MOVE_PCT } from '../../domain/market/korea/korea-session-link.js';
+import { dayNarrative, narrativeFor } from '../../domain/market/story/day-narrative.js';
+import { bridgesFor } from '../../domain/market/story/bridges.js';
+import { foreignFlowRead } from '../../domain/market/korea/foreign-flow-read.js';
+import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
 // Asks for an artifact and returns the copy in hand. Its arrival is announced (input-landed.js) and the screens repaint
 // through their input registration (route-inputs.js OPENING_INPUTS) with the interpretation of that moment — the old
 // per-call repaint closures re-ran a paint with the interpretation they were made with, so a late history.json could
@@ -51,7 +57,10 @@ function bars(doc, story, day = null) {
       el(doc, 'span', `${signedText(row.pct, 1, '%')}${row.asOf && row.asOf !== story.asOf ? ` (${shortDate(row.asOf)})` : ''}`, 'briefing-move-value'));
     if (live) {
       line.dataset.live = 'true';
-      line.append(el(doc, 'span', `종가 뒤 지금 ${signedText(live.change, 1, '%')} (${kstMinute(live.observedAt)} 관측)`, 'briefing-move-live'));
+      // "종가 뒤 지금 -12.3% (… 관측)" carried no close date and said "지금" for any age. The close it is measured
+      // from is named; "지금" only for an observation inside the live age limit (quote-now.js).
+      const now = quoteIsNow(live.observedAt, { allDay: true });
+      line.append(el(doc, 'span', `${shortDate(live.closeDate)} 종가 뒤 ${now ? '지금 ' : ''}${signedText(live.change, 1, '%')} (${kstMinute(live.observedAt)} 관측)`, 'briefing-move-live'));
     }
     wrap.append(line);
   }
@@ -298,21 +307,68 @@ function openingFolds(doc, opening) {
   return [raw, method];
 }
 
+// The bridge inputs 시장 상태 holds (bridges.js): each index's side of its 200-day line, and for the scenario and 한국
+// views the lead scenario beside the won's five sessions and foreigners' five-session KOSPI net.
+const WON_STRONG_5D_PCT = -0.5;
+function signalBridgeInput(root, interpretation, opening) {
+  const ma200 = ['spx', 'ndx'].map((id) => opening?.rows?.[id]).filter((row) => row?.episode?.ma200 != null)
+    .map((row) => ({ label: row.label, above: row.episode.close > row.episode.ma200 }));
+  const history = interpretation?.inputs?.history || root?._aioHistory || [];
+  const krw = history.filter((row) => Number.isFinite(row?.usdkrw));
+  const won5 = krw.length > 5 ? (krw.at(-1).usdkrw / krw.at(-6).usdkrw - 1) * 100 : null;
+  const flows = krInvestorFlowView(root);
+  const foreign5 = flows.state === 'ok' ? flows.markets.find((market) => market.id === 'kospi')?.trends.find((row) => row.id === 'foreign')?.sum5 : null;
+  // The dollar index's last session (the dollar-korea pair says the 20-session state and this day apart).
+  const dxy = history.filter((row) => Number(row?.dxy) > 0);
+  const dollarDay = dxy.length > 1 && dxy.at(-1).dxy !== dxy.at(-2).dxy ? (dxy.at(-1).dxy / dxy.at(-2).dxy - 1) * 100 : null;
+  return { ma200, leadScenario: interpretation?.crossroads?.leadId || null, wonStrong: won5 == null ? null : won5 <= WON_STRONG_5D_PCT, dollarDay,
+    foreignBuy: Number.isFinite(foreign5) ? foreign5 > 0 : null, foreign: foreignFlowRead(flows) };
+}
+const bridgeLines = (doc, rows, skip = []) => rows.filter((row) => !skip.includes(row.said)).map((row) => {
+  const line = el(doc, 'p', row.said, 'opening-line story-tie__bridge');
+  const go = bridgeLinkButton(doc, row.link);
+  if (go) line.append(doc.createTextNode(' '), go);
+  return line;
+});
+
 /**
- * 시장 상태 › 지금's head sentence (DESIGN §4: 판정과 바뀐 점): what the last session did in words — the session read's shape
- * (session-read.js, figures stay on the index cards) — and whether the rebound stage moved that session (rally-stages.js,
- * the same ladder the rebound block draws, read through the session and the one before). Under the verdict word, above
- * the 5-session comparison. Hidden without a session.
+ * 시장 상태 › 시나리오's second head sentence: the lead scenario held against the Korean market (bridges.js dollar-korea),
+ * so the head says at once whether the lead's Korean leg is in sight. Empty when the pair does not hold.
+ */
+export function scenarioLeadBridge(root, interpretation) {
+  return bridgesFor('signal-story', signalBridgeInput(root, interpretation, null)).find((row) => row.id === 'dollar-korea') || null;
+}
+
+/** A bridge's link line to the screen that owns the full sentence (bridges.js `link`): "한국: 외국인 5일 순매수·20일 순매도 →". */
+export function bridgeLinkButton(doc, link) {
+  if (!link?.label) return null;
+  const go = el(doc, 'button', link.label, 'flow-next-link story-tie__link');
+  go.type = 'button';
+  Object.assign(go.dataset, { action: 'showPage', arg: link.route, ...(link.view ? { view: link.view } : {}) });
+  return go;
+}
+
+/**
+ * 시장 상태 › 지금's head sentence (DESIGN §4: 판정과 바뀐 점): the day narrative's `changed` clause — the verdict against
+ * the session (day-narrative.js; the session's shape itself is 오늘's) — and whether the rebound stage moved that session
+ * (rally-stages.js, the same ladder the rebound block draws, read through the session and the one before), then the
+ * screen's bridges (bridges.js 'signal'). Under the verdict word, above the 5-session comparison. Hidden without a session.
  */
 let headStages = null;
-function paintHeadRead(doc, opening, history) {
+function paintHeadRead(doc, root, interpretation, opening, history) {
   const prev = doc.getElementById('regime-previous');
   if (!prev) return;
   let node = doc.getElementById('regime-head-read');
-  if (!node) { node = el(doc, 'p', null, 'mk-hero__read'); node.id = 'regime-head-read'; node.hidden = true; prev.before(node); }
+  if (!node) { node = el(doc, 'p', null, 'mk-hero__read'); node.id = 'regime-head-read'; node.hidden = true; node.dataset.headline = ''; prev.before(node); }
+  let tie = doc.getElementById('regime-head-bridges');
+  if (!tie) { tie = el(doc, 'div', null, 'mk-hero__bridges'); tie.id = 'regime-head-bridges'; tie.hidden = true; prev.before(tie); }
   const asOf = opening?.available ? opening.asOf : null;
-  const shape = asOf ? opening.session?.shape?.text || '' : '';
-  if (!asOf || !Array.isArray(history)) { node.hidden = true; return; }
+  if (!asOf || !Array.isArray(history)) { node.hidden = true; tie.hidden = true; return; }
+  const narrative = dayNarrative({ opening, day: root?.[MARKET_DAY.key] || null, regime: interpretation?.regime || null, briefs: root?.[EVENT_BRIEFS.key] || null,
+    calendar: root?.[EARNINGS_CALENDAR.key] || null, advanceRatio: sessionAdvanceRatio(history, asOf), bridge: signalBridgeInput(root, interpretation, opening) });
+  const shape = narrativeFor('signal', narrative).join(' ');
+  tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal', narrative.input), [shape]));
+  tie.hidden = !tie.childElementCount;
   const before = history.filter((row) => row?.date < asOf && Number.isFinite(row.spx) && row.seriesMode === 'completed-market-cut').at(-1)?.date || null;
   (headStages ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, RALLY_STAGE_NAMES }) => {
     const now = rallyStages(history, { through: asOf });
@@ -324,7 +380,7 @@ function paintHeadRead(doc, opening, history) {
     // Without a shape the line is a basis header: an older close than the latest completed one names the close still
     // coming in (page-close.js otherCloseLabel), the topbar's own close keeps its date.
     const basis = otherCloseLabel(asOf, '종가 기준', undefined, history) || `${shortDate(asOf)} 종가 기준`;
-    const text = [shape ? `${shortDate(asOf)} ${shape}` : `${basis}.`, stage].filter(Boolean).join(' ');
+    const text = [shape || `${basis}.`, stage].filter(Boolean).join(' ');
     node.textContent = text;
     node.hidden = !shape && !stage;
   }).catch(() => { headStages = null; });
@@ -354,7 +410,7 @@ export function renderSignalOpening({ documentRef: doc, root, interpretation, on
       host.after(...rest);
     } else host.after(...folds);
   }
-  paintHeadRead(doc, opening, interpretation?.inputs?.history || root?._aioHistory || null);
+  paintHeadRead(doc, root, interpretation, opening, interpretation?.inputs?.history || root?._aioHistory || null);
   const board = doc.getElementById('regime-board-kr');
   if (board && opening?.korea?.text) {
     // Under the run head (#regime-kr-summary): one sentence placing the close in the drawdown; the full read with the
@@ -363,6 +419,10 @@ export function renderSignalOpening({ documentRef: doc, root, interpretation, on
     if (!line) { line = el(doc, 'p', null, 'opening-line mk-opening-kr'); line.id = 'regime-opening-kr'; board.before(line); }
     line.textContent = koreaPlaceSaid(opening).text || '';
     line.hidden = !line.textContent;
+    let tie = doc.getElementById('regime-kr-bridges');
+    if (!tie) { tie = el(doc, 'div', null, 'mk-opening-kr__bridges'); tie.id = 'regime-kr-bridges'; line.after(tie); }
+    tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal-korea', signalBridgeInput(root, interpretation, opening))));
+    tie.hidden = !tie.childElementCount;
     let raw = doc.getElementById('regime-kr-raw');
     if (!raw) { raw = markFold(el(doc, 'details', null, 'ind-fold ind-fold--raw-table'), 'raw-table'); raw.id = 'regime-kr-raw'; board.after(raw); }
     const open = raw.open;
@@ -387,7 +447,8 @@ export function renderReboundLink({ documentRef: doc, root, host }) {
   link.dataset.arg = 'signal';
   const line = el(doc, 'p', null, 'charts-rebound__line');
   line.dataset.state = track.state;
-  line.append(el(doc, 'b', REBOUND_TRACK_WORDS.title), doc.createTextNode(` — ${trackHead(track)} `), link);
+  const tie = reboundTieSaid(track);
+  line.append(el(doc, 'b', REBOUND_TRACK_WORDS.title), doc.createTextNode(` — ${trackHead(track)}${tie ? `. ${tie}` : ''} `), link);
   host.replaceChildren(line);
 }
 
@@ -413,12 +474,32 @@ export function renderIndexStandings({ documentRef: doc, root, host }) {
   method.append(foldSummary(doc, 'method', '하락 구간을 세는 방법'),
     el(doc, 'p', `하락 구간: 종가 기준 사상 최고치에서 다시 그 값을 회복하기 전까지의 가장 낮은 종가가 ${LONGRUN_DEFINITION.drawdownMinPct}% 이상 아래였던 구간입니다. 순위는 이번 고점 대비 하락(마지막 종가)을 과거 구간의 가장 깊은 하락과 비교합니다. 막대 옆 거래일은 고점에서 저점까지입니다. 지수 가격만 쓰고 배당은 넣지 않습니다.`, 'mk-story__read'));
   const [first, ...lines] = standings.map((row) => { const p = el(doc, 'p', row.said.text, 'opening-line'); p.dataset.index = row.id; return p; });
-  host.replaceChildren(el(doc, 'h3', '지난 하락과 비교', 'charts-group-title'), first, strip(lead), ...lines, fold, method);
+  // The block's reading first: where this fall's weight sits among each index's past falls (fall-rebound-said.js fallDepthSaid).
+  const depth = fallDepthSaid(standings);
+  host.replaceChildren(el(doc, 'h3', '지난 하락과 비교', 'charts-group-title'), ...(depth ? [el(doc, 'p', depth, 'charts-standings__read')] : []), first, strip(lead), ...lines, fold, method);
+}
+
+/** 무슨 일이 있었나's head: the window's Nasdaq 100 and S&P 500, then the bar that moved most when it is another row. */
+export function storyWeekHead(story) {
+  const rows = Array.isArray(story?.bars) ? story.bars.filter((row) => Number.isFinite(row?.pct)) : [];
+  const by = (id) => rows.find((row) => row.id === id) || null;
+  const us = [by('ndx'), by('spx')].filter(Boolean);
+  if (!us.length || !story.sessions) return '';
+  const top = [...rows].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0];
+  // Words only: the bars beside the head carry the figures (a head of four numbers read as a table).
+  const way = (pct) => (Number(pct.toFixed(1)) > 0 ? '올랐' : Number(pct.toFixed(1)) < 0 ? '내렸' : '제자리였');
+  const same = us.every((row) => way(row.pct) === way(us[0].pct));
+  const usText = same ? `${us.map((row) => row.label).join('과 ')}${us.length > 1 ? '은 모두' : '은'} ${way(us[0].pct)}` : us.map((row) => `${row.label}은 ${way(row.pct)}`).join('지만 ');
+  const topWay = top ? (top.pct > 0 ? '상승' : '하락') : '';
+  // Two sentences: the US indexes are the head (head-rank keeps one sentence of at most 45 characters), the row that
+  // moved most is its lede.
+  const tail = top && !us.includes(top) ? ` 가장 크게 움직인 것은 ${top.label}${top.asOf && top.asOf !== story.asOf ? `(${shortDate(top.asOf)}까지)` : ''}의 ${topWay}입니다.` : '';
+  return `최근 ${story.sessions}거래일 ${usText}습니다.${tail}`;
 }
 
 export function renderMarketStory({ documentRef: doc, root, interpretation }) {
-  // The card is built here (not in the shell) and closes the 시나리오와 전망 view: the scenarios, the guide and the stories
-  // come first, the recap of what moved after them.
+  // The card is built here (not in the shell) and opens the 시나리오와 전망 view (DESIGN §4 추론 순서: 무슨 일 → 왜 → 다음):
+  // what moved over the five sessions, then the scenarios that read it, the guide and the stories.
   let section = doc?.getElementById('regime-story');
   if (!section) {
     const depth = doc?.querySelector?.('#page-signal > .mk-depth');
@@ -427,7 +508,7 @@ export function renderMarketStory({ documentRef: doc, root, interpretation }) {
     section.id = 'regime-story';
     section.setAttribute('aria-labelledby', 'regime-story-title');
     section.hidden = true;
-    depth.after(section);
+    depth.before(section);
   }
   const { key, build } = readMarketStory(root, interpretation);
   if (section.dataset.signature === key && section.childElementCount) return section;
@@ -439,7 +520,16 @@ export function renderMarketStory({ documentRef: doc, root, interpretation }) {
   const reading = el(doc, 'div', null, 'mk-story__reading');
   // One sentence on the face (the bars carry the moves); the rest of the reading opens the raw fold.
   const [first, ...more] = String(story.lead || '').split(/(?<=다\.)\s+/);
-  reading.append(frameReading(doc, first));
+  // The dollar-against-Korea clause is the view's head (scenarioLeadBridge); the recap keeps the rates one.
+  // The card opened on the bars and a rate clause with no head. The head says the week on the US indexes first and
+  // the row that moved most (the bars' own values, the same window).
+  const headText = storyWeekHead(story);
+  const head = headText ? el(doc, 'p', headText, 'aio-frame-reading mk-story__head') : null;
+  // The card's own head, not the view's: the view's one head sentence is the scenario lead (macro-crossroads.js leadHost),
+  // the conclusion the five sessions lead into (DESIGN §6.1-1, one [data-headline] per view).
+  // An empty lead adds nothing (append(null) printed "null" under the head on 12/5).
+  reading.append(...[head, frameReading(doc, first), ...bridgeLines(doc, bridgesFor('signal-story', { ...signalBridgeInput(root, interpretation, null),
+    ratesKind: story.rates?.kind || null, creditCalm: story.credit ? story.credit.kind === 'calm' : null }).filter((row) => row.id !== 'dollar-korea'))].filter(Boolean));
   grid.append(bars(doc, story, root?.[MARKET_DAY.key] || null), reading);
   const fold = detailFold(doc, root, story);
   if (more.length) fold.querySelector('summary')?.after(el(doc, 'p', more.join(' '), 'mk-story__read'));

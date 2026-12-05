@@ -1,0 +1,259 @@
+{
+  "schemaVersion": "aio-qa-run.v1",
+  "runId": "2026-11-21T13-43-00-814Z-38128-uowd0i",
+  "manifestVersion": "aio-qa-pipeline.v1",
+  "profile": "affected",
+  "groups": [
+    "preflight"
+  ],
+  "changeSource": "explicit-files",
+  "changedFiles": [
+    "_artifacts/AIO-HANDOFF/13-데이터-정확성과-최신성.md",
+    "_artifacts/AIO-HANDOFF/README.md"
+  ],
+  "startedAt": "2026-11-21T13:43:00.819Z",
+  "completedAt": "2026-11-21T13:43:15.350Z",
+  "durationMs": 14531,
+  "noCache": false,
+  "keepGoing": false,
+  "concurrency": {
+    "static": 4,
+    "browser": 1,
+    "external": 2
+  },
+  "counts": {
+    "CACHED": 12,
+    "PASS": 8
+  },
+  "targets": {},
+  "results": [
+    {
+      "id": "syntax",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 2721,
+      "fingerprint": "46e036357b3786bfc0dde010e10518c6090eb154e73def1cb46f4ca404c44ad2"
+    },
+    {
+      "id": "release-source",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 4286,
+      "fingerprint": "db01072f7d7a2a147bd9dde7476a1f8fda0fb29fc25361a13e0a2b511ca77392"
+    },
+    {
+      "id": "version",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 186,
+      "fingerprint": "bc3f618c1b013da132f2e737eec0fea27f9d044f8c0c5391cf37be6837b05568",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Version sync OK: v60.41 (6 cachebusters)",
+      "error": ""
+    },
+    {
+      "id": "portfolio-native-chart",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 199,
+      "fingerprint": "cf44a012776af042fe3fb937c4b672c9c3b25d4c68c7166ed83583d62122417b"
+    },
+    {
+      "id": "section-visual-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 717,
+      "fingerprint": "38cc3798e23cdda0082ce643ff9456a727a129efa5725f1def221adebdded372"
+    },
+    {
+      "id": "fold-kind",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 236,
+      "fingerprint": "3fb89ad869bbbf0aef425885cf37c3a58c6826e584b3b764a291f2801ee097c0"
+    },
+    {
+      "id": "capital-flows-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 288,
+      "fingerprint": "dab3e9528a6d10ad4f0439065dd87d878fd0fc30183d732c9e7528336e558129"
+    },
+    {
+      "id": "ai-chat-question-set",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 380,
+      "fingerprint": "4346536b8a97fdbac1e1dd0102740039c80a9a2f28e45751e34c3977fc5fc39e"
+    },
+    {
+      "id": "metric-consistency",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 2977,
+      "fingerprint": "5c25be870d419057769324cec3afa9aafa31b92104188960854c491cbc66713c"
+    },
+    {
+      "id": "product-charter",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 994,
+      "fingerprint": "44d475e5e8b24932f39cd74c91d8de4ca1985ca7df1bd4408b8a9533b9918836",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Product charter OK: self-directed-investment-research-and-decision-support, 7 trust planes, 14 audited domains, execution=NONE.\n{\"ok\":true,\"contract\":\"human-validation.v1\",\"sessions\":0,\"participantsByPersona\":{\"novice-investor\":0,\"experienced-investor\":0,\"assistive-technology-user\":0},\"qualified\":false,\"certification\":\"OPERATOR_REQUIRED\"}\n[product-charter] OK: 2 section(s): product-charter, human-validation",
+      "error": ""
+    },
+    {
+      "id": "native-decision",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 317,
+      "fingerprint": "72168d0ff5007b764e3e14805442c484ada0c494cd66d5a9d9a5a8758e41fc93"
+    },
+    {
+      "id": "capability-claims",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 117,
+      "fingerprint": "4ca5d768004bfd50e180596f7ea721516d8524ae33a4deb4bfdf042a1b8a49f9"
+    },
+    {
+      "id": "operations-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 159,
+      "fingerprint": "a14212f9c6142622db2ab8ffa64fdf248a618cad3c0ddd9ebb8677bb83d3840d",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "{\n  \"ok\": true,\n  \"version\": \"v60.41\",\n  \"workflowCount\": 20,\n  \"actionCount\": 93,\n  \"routeCount\": 20,\n  \"stateCount\": 5,\n  \"routeSoak\": \"pending\",\n  \"errors\": []\n}",
+      "error": ""
+    },
+    {
+      "id": "route-registry",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 119,
+      "fingerprint": "1b469ac290c07dd8109122cbdb2bc92be0b5c400e12d81ffc6635b70587c601d"
+    },
+    {
+      "id": "headline-translation",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 434,
+      "fingerprint": "899b4403c9485960fcaa227f65c3b0dc97776a9af39c19cf519c8f6b0ec56d7c",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "[headline-translation] OK — producer lane (reuse, free path, failure mark, no paid fallback), account passes over English, artifacts clean; market-day 0 marked",
+      "error": ""
+    },
+    {
+      "id": "generated-state",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 261,
+      "fingerprint": "2122232a1194164bbe78f98ef027a898086a9c53e5ddfc6c06e2023772d1748c",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Workspace state OK: v60.41, 20 routes, 84 context documents.",
+      "error": ""
+    },
+    {
+      "id": "qa-runner-behavior",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 28625,
+      "fingerprint": "ef90b9e7413ee883d73285b5410bcf584cdf004042784c193e24671095bf7b04"
+    },
+    {
+      "id": "architecture",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 3652,
+      "fingerprint": "c9a419a5ea04e039b62e55da9ef04ecf2a1857b8603821e8f01f5e2b159a110d",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "{\"ok\":true,\"routes\":20,\"firstVerticalSlice\":\"sentiment\",\"baseline\":{\"generatedAt\":\"2026-07-27\",\"version\":\"v53.97\",\"observedRevision\":\"v53.97\",\"observedAt\":\"2026-08-10T00:00:00+09:00\",\"observationSource\":\"local-working-tree\",\"revisionLanes\":{\"local\":{\"revision\":\"v53.97\",\"status\":\"observed\",\"source\":\"version.json\"},\"release\":{\"revision\":\"v53.97\",\"status\":\"observed-local\",\"source\":\"architecture/release-manifest.json\"},\"live\":{\"revision\":null,\"status\":\"unverified\",\"source\":\"external-observation-required\"}},\"routeGraph\":{\"ownerManifest\":\"architecture/route-owners.json\",\"supportedRoutesCount\":20,\"supportedRoutesSource\":\"architecture/route-owners.json.routes\",\"dependencyRule\":\"dependencies must reference route IDs or explicit external gates; local/release/live observations remain separate\"},\"scope\":[\"index.html\",\"js/aio-core.js\",\"js/aio-data.js\",\"js/aio-ui.js\",\"js/aio-chat.js\"],\"explicitWindowWrites\":1097,\"directFetch\":42,\"directStorage\":187,\"htmlSinks\":409,\"burnDown\":{\"explicitWindowWritesMax\":1097,\"retiredDataShowPageMonkeyPatch\":true,\"retiredSentimentLegacyInitHook\":true,\"retiredSentimentLegacyBadgeWriter\":true,\"retiredWeinsteinCompositeDeadCode\":true,\"retiredMtfCompositeDeadCode\":true,\"retiredOrphanedBreadthWsAnalysisWriter\":true,\"retiredBreadthStageSummaryInnerHtmlReset\":true}},\"current\":{\"explicitWindowWrites\":420,\"directFetch\":16,\"directStorage\":53,\"htmlSinks\":25},\"perfScreenerDispatchP95Ms\":0.058}\nBaseline contract check OK: 20 supported routes, graph dependencies and local/release/live lanes are explicit.\n{\"ok\":true,\"slices\":[{\"id\":\"vs01-home-signal\",\"routes\":[\"home\",\"signal\"],\"requiredData\":[\"quotes\",\"sentiment\",\"breadth\",\"technicals\",\"vixHistory\",\"hySpread\"]},{\"id\":\"vs02-ticker\",\"routes\":[\"ticker\"],\"requiredData\":[\"quotes\",\"technicals\",\"news\"]},{\"id\":\"vs03-macro-fxbond\",\"routes\":[\"macro\",\"fxbond\"],\"requiredData\":[\"quotes\",\"fred\",\"hySpread\"]},{\"id\":\"vs04-themes-detail\",\"routes\":[\"themes\",\"theme-detail\"],\"requiredData\":[\"quotes\",\"technicals\"]},{\"id\":\"vs05-fundamental-screener\",\"routes\":[\"fundamental\",\"screener\"],\"requiredData\":[\"quotes\",\"screenerArtifact\"]},{\"id\":\"vs06-breadth-sentiment\",\"routes\":[\"breadth\",\"sentiment\"],\"requiredData\":[\"breadth\",\"quotes\",\"sentiment\",\"vixHistory\",\"hySpread\"]},{\"id\":\"vs07-briefing-news\",\"routes\":[\"briefing\",\"market-news\"],\"requiredData\":[\"news\",\"quotes\",\"sentiment\",\"breadth\"]},{\"id\":\"vs08-portfolio\",\"routes\":[\"portfolio\"],\"requiredData\":[\"quotes\"]},{\"id\":\"vs10-guide\",\"routes\":[\"guide\"],\"requiredData\":[]},{\"id\":\"vs11-principles\",\"routes\":[\"principles\"],\"requiredData\":[]},{\"id\":\"vs12-masters\",\"routes\":[\"masters\"],\"requiredData\":[]},{\"id\":\"vs13-atlas\",\"routes\":[\"atlas\"],\"requiredData\":[]},{\"id\":\"vs14-charts\",\"routes\":[\"charts\",\"technical\"],\"requiredData\":[\"quotes\",\"technicals\"]}],\"routes\":20}\n{\"ok\":true,\"section\":\"import-resolution\",\"checked\":2576}\n[architecture] OK: 4 section(s): architecture, baseline, vertical-slice, import-resolution",
+      "error": ""
+    },
+    {
+      "id": "workflow-yaml",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 9167,
+      "fingerprint": "a621b61a6307aadb98bb65d7ca6c659b65655f35986ff7291dbab511e91bf68f",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Control character check OK: 20 workflow YAML(s) clean+parseable, 0 file(s) with baseline-tracked pre-existing control chars, 0 regressions.",
+      "error": ""
+    },
+    {
+      "id": "workspace-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 9264,
+      "fingerprint": "d96e9c98d5781feba5004e36eeef25c9d78ef09c3cf28e7362578e68cf2a01c6",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Workspace contract OK: v60.41, 84 context docs, 11 skills, 4 agent profiles, 20 workflows.\nLive header policy contract OK: github.io=operator-required/WARN, custom=enforce/FAIL, matching=PASS.\n[workspace-contract] OK: 2 section(s): workspace, live-header-policy",
+      "error": ""
+    }
+  ]
+}

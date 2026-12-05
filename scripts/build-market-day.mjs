@@ -91,7 +91,7 @@ async function main() {
   const inputs = marketDayInputs();
   if (!inputs.history.length || !inputs.screener?.data) { console.warn('[market-day] history or screener unreadable — artifact unchanged'); return; }
   const nowMs = Date.now();
-  const day = buildMarketDay({ ...inputs, nowMs });
+  const day = buildMarketDay({ ...inputs, previous: readJson('market-day.json'), nowMs });
   day.headlineTranslation = await translateDayHeadlines(day, { previous: readJson('market-day.json'), translate: (titles) => requestWorkersAiTranslation(titles) })
     .catch((error) => ({ failed: null, reason: `error:${String(error?.message || error).slice(0, 60)}` }));
   console.log(`[market-day] headline translation ${JSON.stringify(day.headlineTranslation)}`);

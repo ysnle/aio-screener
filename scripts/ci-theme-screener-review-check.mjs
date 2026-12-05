@@ -70,7 +70,9 @@ try {
       const axis = boxes('.tp-axis-label'), quads = boxes('.tp-quad');
       const mapOverlaps = axis.flatMap((a) => quads.filter((q) => overlap(a, q))).length;
       const cut = [...document.querySelectorAll('.sector-map-sector-label')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent);
-      return { lead: lead?.textContent || '', leadLines: lead ? lines(lead) : 0, mapOverlaps, cut };
+      // The head rank holds the lead's first sentence; the rest is its lede right after it (head-rank.js). Both are the lead.
+      const lede = lead?.nextElementSibling?.matches('[data-head-lede]') && !lead.nextElementSibling.hidden ? lead.nextElementSibling : null;
+      return { lead: [lead?.textContent || '', lede?.textContent || ''].join(' ').trim(), leadLines: (lead ? lines(lead) : 0) + (lede ? lines(lede) : 0), mapOverlaps, cut };
     });
     if (view.mobile) {
       if (read.leadLines > 3) fail(view.id, `테마 시나리오 lead runs ${read.leadLines} lines: ${read.lead.slice(0, 80)}`);

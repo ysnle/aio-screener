@@ -1,0 +1,39 @@
+[screen-structure] 9 states × 2 viewports; app e4a17715d + 204 uncommitted app files (index.html, src/, js/); data pinned fixture 8142b3a5a4e3 (2026-12-01T11:06:02Z); subjects AAPL, RBRK, NNE, 005930.KS; themes hardware, software, KR of 005930.KS
+| state | vp | blocks | screens | chars↑fold | chars | nums↑fold | nums | sent>3 | head# | nav | h-scroll | bad folds | no link | empty/no act | names | limits unmet |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| charts-indexes | desktop | 11→5 | 3→2.8 | 846→512 | 3536→3655 | 24→25 | 197 | 0 | 1 | 1 | 0 | 0 | 10→3 | 0 | 6→3 | none |
+| charts-indexes | phone | 13→7 | 6.5→6.6 | 590→172 | 3530→3627 | 20→7 | 197 | 0 | 1 | 1 | 1→0 | 0 | 11→4 | 0 | 6→3 | none |
+| charts-stocks | desktop | 2 | 1.7 | 351→408 | 917 | 0 | 51 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | none |
+| charts-stocks | phone | 2 | 3.9 | 116 | 911→887 | 0 | 51→50 | 0 | 0 | 1 | 1→0 | 0 | 0 | 0 | 0 | none |
+| charts-analysis | desktop | 2 | 1 | 104 | 104 | 5 | 5 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | none |
+| charts-analysis | phone | 3→2 | 1.1 | 98 | 98 | 5 | 5 | 0 | 0 | 1 | 0 | 0 | 2→1 | 0 | 0 | none |
+| macro-summary | desktop | 7→6 | 2.4→2.9 | 632→565 | 2651→2761 | 28→23 | 140→135 | 2 | 2→1 | 2 | 0 | 0 | 6→3 | 0 | 1→0 | sentences |
+| macro-summary | phone | 7→6 | 4.4→4.9 | 301→304 | 2651→2761 | 14 | 140→135 | 2 | 2→1 | 2 | 0 | 0 | 6→3 | 0 | 1→0 | sentences |
+| macro-topics | desktop | 2→1 | 2.5→2.4 | 445→432 | 2096→2061 | 30 | 116→115 | 2 | 6 | 2 | 0 | 0 | 1→0 | 0 | 0 | headline, sentences |
+| macro-topics | phone | 2→1 | 4.1 | 261→246 | 2096→2061 | 14 | 116→115 | 2 | 6 | 2 | 1→0 | 0 | 1→0 | 0 | 0 | headline, sentences |
+| macro-releases | desktop | 11→3 | 2.5→2 | 453→466 | 904→694 | 30→31 | 69→52 | 2 | 4 | 2 | 0 | 0 | 11→3 | 0 | 0 | headline, sentences |
+| macro-releases | phone | 11→3 | 3.4→2.8 | 259 | 880→682 | 18 | 69→52 | 2 | 4 | 2 | 0 | 0 | 11→3 | 0 | 0 | headline, sentences |
+| fxbond-rates | desktop | 6→4 | 3→2.3 | 594→820 | 3939→3884 | 15→101 | 286→282 | 12→10 | 2 | 2 | 0 | 0 | 4→2 | 0 | 0 | sentences |
+| fxbond-rates | phone | 6→4 | 6.2→4.5 | 577→229 | 3939→3884 | 14→16 | 286→282 | 12→10 | 2 | 2 | 0 | 0 | 4→2 | 0 | 0 | sentences |
+| fxbond-fx | desktop | 5→2 | 2.4→2 | 796→1321 | 1867→1501 | 31→60 | 80→68 | 3→2 | 2→0 | 2 | 0 | 0 | 5→2 | 0 | 0 | sentences |
+| fxbond-fx | phone | 10→8 | 3.4→2.9 | 501→529 | 1867→1501 | 11→30 | 80→68 | 3→2 | 2→0 | 2 | 0 | 0 | 10→8 | 0 | 0 | blocks, sentences |
+| fxbond-assets | desktop | 8→1 | 2.5→1.8 | 765→577 | 1557→1020 | 25→44 | 81→67 | 1→0 | 2→1 | 2 | 0 | 0 | 8→1 | 0 | 0 | none |
+| fxbond-assets | phone | 10→1 | 3.4→2 | 643→343 | 1557→1020 | 16→20 | 81→67 | 1→0 | 2→1 | 2 | 0 | 0 | 10→1 | 0 | 0 | none |
+
+Hard limits: 8/18 state×viewport rows meet all; per limit: top-level blocks <= 7: 17 met / 1 unmet; headline numbers <= 2: 14 met / 4 unmet; sentences with > 3 numbers = 0: 8 met / 10 unmet; navigation layers <= 2: 18 met / 0 unmet; phone horizontal scroll = 0: 9 met / 0 unmet
+
+Cross-route duplicate sentences (>= 40 chars, desktop): 0 (baseline 45)
+[screen-structure] FAIL (60s): 13
+  ratchet: charts-indexes desktop charsTotal 3536 → 3655
+  ratchet: charts-stocks desktop charsAbove 351 → 408
+  ratchet: macro-summary desktop screens 2.4 → 2.9
+  ratchet: macro-summary desktop charsTotal 2651 → 2761
+  ratchet: macro-summary phone screens 4.4 → 4.9
+  ratchet: macro-summary phone charsTotal 2651 → 2761
+  ratchet: fxbond-rates desktop charsAbove 594 → 820
+  ratchet: fxbond-rates desktop numbersAbove 15 → 101
+  ratchet: fxbond-fx desktop charsAbove 796 → 1321
+  ratchet: fxbond-fx desktop numbersAbove 31 → 60
+  ratchet: fxbond-fx phone numbersAbove 11 → 30
+  ratchet: fxbond-assets desktop numbersAbove 25 → 44
+  ratchet: fxbond-assets phone numbersAbove 16 → 20

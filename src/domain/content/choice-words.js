@@ -4,7 +4,10 @@
 export const CHOICE_WORDS = Object.freeze({
   favored: '비용이 작은 쪽',
   favoredState: '비용이 작음',
-  costlyState: '비용이 큼'
+  costlyState: '비용이 큼',
+  // The scenario card's face name for `favored` (DESIGN §6.1-5 plain words; the hover keeps the definition).
+  favoredFace: '이 경우 덜 불리한 선택',
+  favoredFlag: '덜 불리함'
 });
 // The kind of ground a favoured or costly choice stands on (the decision frame's labels), here so boot readers
 // such as the market guide can name it without importing the lazy frame (src/domain/scenarios/decision-frame.js).

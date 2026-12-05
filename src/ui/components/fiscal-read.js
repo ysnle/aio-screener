@@ -23,6 +23,11 @@ import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-ar
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { debtLabel } from '../../domain/fundamental/sec-earnings.js';
 import { requestFiscalHistory, issuerSic, debtBasisFor, debtCurrentFor } from '../../data/sec-fiscal-history.js';
+import { fundamentalVerdicts, verdictHead } from '../../domain/fundamental/verdicts.js';
+import { buildMarginCashRead } from '../../domain/fundamental/analysis-read.js';
+import { consensusView, peakEarningsCaution } from '../../domain/fundamental/consensus-read.js';
+import { reportOf } from '../../domain/entity/stock-read-lead.js';
+import { stockLensContext } from '../../data/selectors/stock-lens.js';
 
 export { requestFiscalHistory, issuerSic, debtBasisFor, debtCurrentFor };
 
@@ -234,7 +239,7 @@ function earningsQualityCard(doc, read, analysis) {
   const { latest } = quality;
   const card = el(doc, 'div', null, 'sx-card v2-fiscal-quality');
   const head = el(doc, 'div', null, 'sx-card__head');
-  head.append(el(doc, 'h3', '현금 사슬', 'sx-card__title'), el(doc, 'span', `회계연도 말 ${latest.periodEnd}`, 'sx-card__meta'));
+  head.append(Object.assign(el(doc, 'h3', '순이익에서 남는 현금까지', 'sx-card__title'), { title: '현금 사슬: 순이익 → 영업현금 → 설비투자 뒤 남는 현금' }), el(doc, 'span', `회계연도 말 ${latest.periodEnd}`, 'sx-card__meta'));
   card.append(head);
   const rows = el(doc, 'div', null, 'v2-fiscal-rows');
   const row = (name, detail, value, extra = null) => {
@@ -460,6 +465,51 @@ export function annualAgeText(periodEnd, today = Date.now()) {
   return { days, text: '다음 연간 공시가 늦거나 아직 수집되지 않았습니다, 공시 원문 목록에서 확인합니다' };
 }
 
+// 재무 공시's head: the three verdicts (verdicts.js) right under the page title, above the report and the filings. Its
+// own node (the brief and the company report are painted before #fund-company-report by other owners).
+/**
+ * The three verdicts (verdicts.js) from the page's caches, for 재무 공시's head and 개요's 재무 한눈에 line: `history` the
+ * filed years, `row` the screener row, `quarters` parseQuarterHistory, `consensus` the estimates row. [] without years.
+ */
+export function verdictsFor(root, symbol, { history = [], row = null, quarters = [], consensus = null } = {}) {
+  if (!symbol || !history?.length) return [];
+  let lens = null;
+  try { lens = stockLensContext(root, symbol); } catch (_) { lens = null; }
+  return fundamentalVerdicts({ symbol, history, row, quarters,
+    marginCash: buildMarginCashRead(history, { debtBasis: debtBasisFor(root, symbol), debtCurrent: debtCurrentFor(root, symbol) }),
+    strengths: lens?.strengths || null, peakEarnings: peakEarningsCaution(consensus ? consensusView(row, consensus) : null),
+    report: reportOf({ symbol, briefs: root?.[EVENT_BRIEFS.key] || null, calendar: root?.[EARNINGS_CALENDAR.key] || null }), afterHours: root?._aioAfterHours || null });
+}
+
+function renderVerdicts(doc, root, { symbol, read, row, quarters, consensus }) {
+  const page = doc.getElementById('page-fundamental');
+  let box = doc.getElementById('fund-verdicts');
+  const verdicts = symbol && read?.available ? verdictsFor(root, symbol, { history: read.history, row, quarters, consensus }) : [];
+  if (!verdicts.length) { if (box) { box.hidden = true; box.replaceChildren(); } return; }
+  if (!box) {
+    box = el(doc, 'section', null, 'fund-verdicts fiscal-quality');
+    box.id = 'fund-verdicts';
+    box.setAttribute('aria-labelledby', 'fund-verdicts-title');
+    const head = page?.querySelector(':scope > .page-head');
+    if (head) head.after(box); else doc.getElementById('fund-company-report')?.before(box);
+  }
+  const title = el(doc, 'h2', `${row?.name || symbol} 재무 판단`, 'briefing-h2');
+  title.id = 'fund-verdicts-title';
+  // The view's head sentence (DESIGN §6.1-1): the three verdict words in one line; a held verdict says nothing here.
+  const headText = verdictHead(verdicts);
+  const head = headText ? el(doc, 'p', headText, 'fund-verdicts__head') : null;
+  if (head) head.dataset.headline = '';
+  const list = el(doc, 'ul', null, 'stock-read-points');
+  for (const verdict of verdicts) {
+    const li = el(doc, 'li', null, `stock-read-point is-${verdict.tone}`);
+    li.dataset.verdict = verdict.id;
+    li.append(el(doc, 'span', `${verdict.question} — ${verdict.word}`, 'stock-read-point-title'), el(doc, 'div', verdict.said.text, 'stock-read-point-text'));
+    list.append(li);
+  }
+  box.replaceChildren(title, ...(head ? [head] : []), list);
+  box.hidden = false;
+}
+
 export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   const host = doc?.getElementById('fund-flow');
   if (!host) return null;
@@ -469,7 +519,7 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   host.dataset.aioFiscalReadRenderer = 'native';
   const symbol = String(state?.id || '').toUpperCase();
   const next = doc.getElementById('fund-next');
-  if (!symbol) { host.hidden = true; host.replaceChildren(); renderNextSteps(doc, next, []); return null; }
+  if (!symbol) { host.hidden = true; host.replaceChildren(); renderNextSteps(doc, next, []); renderVerdicts(doc, root, {}); return null; }
   host.hidden = false;
   const sameSymbol = host.dataset.fiscalSymbol === symbol;
   if (!sameSymbol) { delete host.dataset.fiscalView; host._aioAnalysisPair = null; }
@@ -492,6 +542,7 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     for (const artifact of [EARNINGS_CALENDAR, EVENT_BRIEFS]) refreshSharedArtifact(root, artifact).then(({ changed }) => { if (changed && doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) renderFiscalRead({ documentRef: doc, root, state }); }).catch(() => {});
   }
   const consensusPoint = buildConsensusPoint(row, consensusRowFor(root, symbol), { calendar: root?.[EARNINGS_CALENDAR.key] || null });
+  renderVerdicts(doc, root, { symbol, read, row, quarters: quarterText ? parseQuarterHistory(quarterText) : [], consensus: consensusRowFor(root, symbol) });
   // Quote ticks re-render the page; the folds the reader opened stay open (matched by their summary text).
   const reopen = sameSymbol ? keepOpenFolds(host) : () => {};
   // The raw SEC report fold (index.html, written by entity.js renderFundamentalReport) lives in section ③; kept across repaints.
@@ -500,7 +551,7 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   if (!read.available) {
     // 2026-10-13 review S12: a KRX listing is read from Korean filings (DART), not as "SEC 미수신".
     if (/\.K[SQ]$/.test(symbol)) {
-      host.append(emptyState(doc, { title: '한국 공시(DART) 재무', reason: `${symbol} — 한국 상장 종목의 연간 재무는 한국 공시(DART) 사업보고서 원문에서 확인합니다.`, compact: true }));
+      host.append(emptyState(doc, { title: '한국 공시(DART) 재무', reason: '위 실적은 회사 발표 기준입니다. 연간 재무 원문은 한국 공시(DART) 사업보고서에 있습니다.', compact: true }));
       const dart = dartLink(doc, root?._aioKrFundamentals?.companies?.[symbol]);
       if (dart) host.append(dart);
     // On a slow phone NVDA read "SEC 공시 대상이 아니거나…" while the history file was still on its
@@ -588,7 +639,7 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     }
     // v59.70 (S15 ②): cash against earnings (accruals) and the working capital behind a cash swing, then the reverse DCF and
     // the DuPont split (the same deferred analysis chunk).
-    const cash = fiscalSection(doc, 'cash', '현금흐름과 발생액');
+    const cash = fiscalSection(doc, 'cash', '이익이 현금으로 들어오나');
     const quality = earningsQualityCard(doc, read, analysis);
     if (quality) quality.dataset.sectionVisual = 'accruals';
     const working = quarterText ? workingCapitalCard(doc, parseQuarterHistory(quarterText), symbol) : null;

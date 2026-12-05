@@ -82,4 +82,18 @@ export default async function run({ load, fail }) {
   eq(reboundStageName(3, 6, '확인 상승일'), '반등 단계 3/6: 확인 상승일', 'the rebound stage name');
   const hits = renderedNameHits({ texts: ['나스닥100 +1.7%', '반도체(SOXX) +5.0%', '매크로 6요인 중', 'SOXX +5.0%', '반도체(SOX) +4.7%'], headings: ['AI 조사', 'AI 읽기'] });
   eq(hits.map((h) => h.id).join(), 'ndx-spacing,index-name-on-fund,bare-factor-count,ai-block-name', 'each retired spelling is found once, the registry names are not');
+
+  // v60.86 head rank: the [data-headline] element holds one sentence; the head-rank split cuts where the harness counts.
+  const { faceWordFailures } = await load('scripts/lib/screen-structure.mjs');
+  const two = '12/2 미국 정규장은 주도주만 내렸습니다. 다음 확인은 12/4 고용보고서입니다.';
+  eq(faceWordFailures({ heads: [two], terms: {} }).map((f) => f.rule).join(), 'd-one-sentence', 'a head-rank element with two sentences fails');
+  eq(faceWordFailures({ heads: ['12/2 미국 정규장은 주도주만 내렸습니다.'], terms: {} }).length, 0, 'one sentence passes');
+  eq(faceWordFailures({ heads: ['예상을 넘긴 실적 14건 중 13건이 발표 뒤 첫 거래일에 내려, 숫자가 좋아도 주가가 받쳐지지 않는 실적 시즌입니다.'], terms: {} }).map((f) => f.rule).join(), 'e-head-length', 'v60.86 a head sentence over 45 characters fails (the reason belongs in the lede)');
+  eq(faceWordFailures({ heads: ["지금 가장 가까운 시나리오는 '달러 급등'입니다(조건 4개 중 3개)."], terms: {} }).length, 0, 'a closing parenthetical after the predicate is part of the sentence');
+  eq(faceWordFailures({ heads: ['나스닥 100 -0.6%, S&P 500 -0.04% (12/2)'], terms: {} }).map((f) => f.rule).join(), 'c-rule-head', 'a figure strip is not a rule sentence');
+  const { firstSentenceEnd } = await load('src/ui/behaviors/head-rank.js');
+  const at = firstSentenceEnd(two);
+  eq(sentencesOf(two.slice(0, at)).length === 1 && sentencesOf(two.slice(at)).length === 1, true, 'the split leaves one sentence at head rank and the rest for the lede');
+  eq(firstSentenceEnd('S&P 500 +0.8%. 나스닥 100 +1.7%'), -1, 'no split before a Hangul sentence of 12 characters');
+  eq(firstSentenceEnd('금리 3.1%로 올랐고 부담이 커졌습니다.'), -1, 'a decimal point is not a sentence end; one sentence is not split');
 }

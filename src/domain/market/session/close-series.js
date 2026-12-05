@@ -22,7 +22,7 @@ function nyDate(iso) {
 }
 
 const KR_CLOSE_FIELDS = new Set(['kospi', 'kosdaq']);
-const ALL_DAY_FIELDS = new Set(['btc']);
+const ALL_DAY_FIELDS = new Set(['btc', 'eth']);
 export const closeSessionMarket = (field) => KR_CLOSE_FIELDS.has(field) ? 'KR' : ALL_DAY_FIELDS.has(field) ? null : 'US';
 const SESSION_MEMO = new Map();
 export function isCloseSessionDate(date, market) {

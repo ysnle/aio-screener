@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "aio-qa-run.v1",
+  "runId": "2026-11-21T01-28-20-918Z-8608-6xs1mn",
+  "manifestVersion": "aio-qa-pipeline.v1",
+  "profile": "affected",
+  "groups": [
+    "preflight",
+    "workspace"
+  ],
+  "changeSource": "explicit-files",
+  "changedFiles": [
+    "_artifacts/AIO-HANDOFF/13-데이터-정확성과-최신성.md"
+  ],
+  "startedAt": "2026-11-21T01:28:20.937Z",
+  "completedAt": "2026-11-21T01:28:43.708Z",
+  "durationMs": 22771,
+  "noCache": false,
+  "keepGoing": false,
+  "concurrency": {
+    "static": 4,
+    "browser": 1,
+    "external": 2
+  },
+  "counts": {
+    "CACHED": 7,
+    "PASS": 11,
+    "FAIL": 1,
+    "SKIP": 1
+  },
+  "targets": {},
+  "results": [
+    {
+      "id": "release-source",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 3550,
+      "fingerprint": "bf2689da3ae2eb2cdc9f39cfa559c241c1516093e8719fa9ff848aadc5473d97"
+    },
+    {
+      "id": "version",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 175,
+      "fingerprint": "914dfa8454d35772c447e075346efbb9270476e395ce05a6864f4e64dce79eb2"
+    },
+    {
+      "id": "syntax",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 2691,
+      "fingerprint": "465800a27145c3107ad8af056a9583593c8c4162edc46f5580d6e7b951ef1eca",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Syntax check OK: 1203 JS/ESM files (13 checked, 1190 unchanged since a cached pass; 8 workers).",
+      "error": ""
+    },
+    {
+      "id": "portfolio-native-chart",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 335,
+      "fingerprint": "ce60375d27f7519079838241f65ff1ec9a9ce35d10433483610fb072fb8233d6"
+    },
+    {
+      "id": "product-charter",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 581,
+      "fingerprint": "fe1a9ca57be7196c043aa7a61339c26d5e8a2617e83169a9d1b7e9d380266c2c",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Product charter OK: self-directed-investment-research-and-decision-support, 7 trust planes, 14 audited domains, execution=NONE.\n{\"ok\":true,\"contract\":\"human-validation.v1\",\"sessions\":0,\"participantsByPersona\":{\"novice-investor\":0,\"experienced-investor\":0,\"assistive-technology-user\":0},\"qualified\":false,\"certification\":\"OPERATOR_REQUIRED\"}\n[product-charter] OK: 2 section(s): product-charter, human-validation",
+      "error": ""
+    },
+    {
+      "id": "fold-kind",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 281,
+      "fingerprint": "d833411321f9cc9ebd1c61baffcee648d903a10d36fc4ef0cb1341628bcc8db1",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "[fold-kind] PASS: signal (14 modules + index.html section), breadth (4 modules + index.html section), sentiment (7 modules + index.html section), macro (8 modules + index.html section), fxbond (4 modules + index.html section), charts (12 modules + index.html section), atlas-ai-map (3 modules), ticker (7 modules + index.html section), fundamental (5 modules + index.html section) fold only as raw-table / method / sources; self-test 9 cases (v60.31).",
+      "error": ""
+    },
+    {
+      "id": "capital-flows-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 288,
+      "fingerprint": "dab3e9528a6d10ad4f0439065dd87d878fd0fc30183d732c9e7528336e558129"
+    },
+    {
+      "id": "section-visual-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 968,
+      "fingerprint": "52660abd961b601bc54386fc28efcdd3448ae773d426099624ee3db5135188df",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Section visual contract OK: 개요 사업 · 밸류체인 안의 자리 · 쟁점과 전망 · 재무 한눈에, 재무 추세 · 현금흐름 · 공시가 말하는 것 · 시장 환경.",
+      "error": ""
+    },
+    {
+      "id": "headline-translation",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 645,
+      "fingerprint": "e9f20ffffadf08711cdc93e5cfcb72933cb1066e2bd2358964a126201686ffbd",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "[headline-translation] OK — producer lane (reuse, free path, failure mark, no paid fallback), account passes over English, artifacts clean; market-day 3 marked",
+      "error": ""
+    },
+    {
+      "id": "native-decision",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 348,
+      "fingerprint": "6db70a69a1ba3821bc1d43fec609f5f733c19491d3bc6ce3a024fb60136043fa",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "{\"ok\":true,\"snapshotTotal\":null,\"snapshotDecisionBlocked\":true,\"liveTotal\":null,\"undatedNewsTotal\":0,\"evidenceKeys\":[\"vix\",\"vvix\",\"dxy\",\"tnx\",\"oilPrice\",\"fg\",\"spxPrice\",\"breadth200\",\"hyBp\",\"spx50ma\",\"spx200ma\"],\"atomicFallback\":true}\nScreener observation coverage: freshness/duplicate parity and bounded timestamp parsing OK.\nCanonical observation cache: no rescans, expiry/future/rollback/replacement parity OK.",
+      "error": ""
+    },
+    {
+      "id": "capability-claims",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 167,
+      "fingerprint": "a1029a6ed0df24d9f6bc931a622fc7952e477830d70c3c10bd1fab2ae70732e1"
+    },
+    {
+      "id": "operations-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 271,
+      "fingerprint": "9c004dda724a0b46c95bebef5d40296a13dcd4ead086e7cbac347a5df43697c0",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "{\n  \"ok\": true,\n  \"version\": \"v60.35\",\n  \"workflowCount\": 20,\n  \"actionCount\": 91,\n  \"routeCount\": 20,\n  \"stateCount\": 5,\n  \"routeSoak\": \"pending\",\n  \"errors\": []\n}",
+      "error": ""
+    },
+    {
+      "id": "route-registry",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 192,
+      "fingerprint": "11395e10291e4bc8c7d9fc9232d130a5215ed8fd4e3171d58a5287b16cc98f61"
+    },
+    {
+      "id": "generated-state",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "FAIL",
+      "durationMs": 454,
+      "fingerprint": "cf1c3dc7eb8a7c9b6d20100055085c421de850554b54d64a01caed0327c211a6",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "",
+      "error": "Workspace state generation check failed:\n - _context/CURRENT-STATE.md is stale\nRun: node scripts/generate-workspace-state.mjs --write",
+      "failureOutput": {
+        "stdout": "C:\\Projects\\AIO\\.cache\\aio-qa\\runs\\2026-11-21T01-28-20-918Z-8608-6xs1mn\\failure-output\\generated-state-c8d20c67f1.stdout.txt",
+        "stderr": "C:\\Projects\\AIO\\.cache\\aio-qa\\runs\\2026-11-21T01-28-20-918Z-8608-6xs1mn\\failure-output\\generated-state-c8d20c67f1.stderr.txt"
+      },
+      "remedy": "node scripts/generate-workspace-state.mjs --write"
+    },
+    {
+      "id": "architecture",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 5766,
+      "fingerprint": "7791630a0da3b0705b9f2e16619a01e331aec3bbf5af86388d860de7443a0f53",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "{\"ok\":true,\"routes\":20,\"firstVerticalSlice\":\"sentiment\",\"baseline\":{\"generatedAt\":\"2026-07-27\",\"version\":\"v53.97\",\"observedRevision\":\"v53.97\",\"observedAt\":\"2026-08-10T00:00:00+09:00\",\"observationSource\":\"local-working-tree\",\"revisionLanes\":{\"local\":{\"revision\":\"v53.97\",\"status\":\"observed\",\"source\":\"version.json\"},\"release\":{\"revision\":\"v53.97\",\"status\":\"observed-local\",\"source\":\"architecture/release-manifest.json\"},\"live\":{\"revision\":null,\"status\":\"unverified\",\"source\":\"external-observation-required\"}},\"routeGraph\":{\"ownerManifest\":\"architecture/route-owners.json\",\"supportedRoutesCount\":20,\"supportedRoutesSource\":\"architecture/route-owners.json.routes\",\"dependencyRule\":\"dependencies must reference route IDs or explicit external gates; local/release/live observations remain separate\"},\"scope\":[\"index.html\",\"js/aio-core.js\",\"js/aio-data.js\",\"js/aio-ui.js\",\"js/aio-chat.js\"],\"explicitWindowWrites\":1097,\"directFetch\":42,\"directStorage\":187,\"htmlSinks\":409,\"burnDown\":{\"explicitWindowWritesMax\":1097,\"retiredDataShowPageMonkeyPatch\":true,\"retiredSentimentLegacyInitHook\":true,\"retiredSentimentLegacyBadgeWriter\":true,\"retiredWeinsteinCompositeDeadCode\":true,\"retiredMtfCompositeDeadCode\":true,\"retiredOrphanedBreadthWsAnalysisWriter\":true,\"retiredBreadthStageSummaryInnerHtmlReset\":true}},\"current\":{\"explicitWindowWrites\":421,\"directFetch\":16,\"directStorage\":53,\"htmlSinks\":24},\"perfScreenerDispatchP95Ms\":0.11}\nBaseline contract check OK: 20 supported routes, graph dependencies and local/release/live lanes are explicit.\n{\"ok\":true,\"slices\":[{\"id\":\"vs01-home-signal\",\"routes\":[\"home\",\"signal\"],\"requiredData\":[\"quotes\",\"sentiment\",\"breadth\",\"technicals\",\"vixHistory\",\"hySpread\"]},{\"id\":\"vs02-ticker\",\"routes\":[\"ticker\"],\"requiredData\":[\"quotes\",\"technicals\",\"news\"]},{\"id\":\"vs03-macro-fxbond\",\"routes\":[\"macro\",\"fxbond\"],\"requiredData\":[\"quotes\",\"fred\",\"hySpread\"]},{\"id\":\"vs04-themes-detail\",\"routes\":[\"themes\",\"theme-detail\"],\"requiredData\":[\"quotes\",\"technicals\"]},{\"id\":\"vs05-fundamental-screener\",\"routes\":[\"fundamental\",\"screener\"],\"requiredData\":[\"quotes\",\"screenerArtifact\"]},{\"id\":\"vs06-breadth-sentiment\",\"routes\":[\"breadth\",\"sentiment\"],\"requiredData\":[\"breadth\",\"quotes\",\"sentiment\",\"vixHistory\",\"hySpread\"]},{\"id\":\"vs07-briefing-news\",\"routes\":[\"briefing\",\"market-news\"],\"requiredData\":[\"news\",\"quotes\",\"sentiment\",\"breadth\"]},{\"id\":\"vs08-portfolio\",\"routes\":[\"portfolio\"],\"requiredData\":[\"quotes\"]},{\"id\":\"vs10-guide\",\"routes\":[\"guide\"],\"requiredData\":[]},{\"id\":\"vs11-principles\",\"routes\":[\"principles\"],\"requiredData\":[]},{\"id\":\"vs12-masters\",\"routes\":[\"masters\"],\"requiredData\":[]},{\"id\":\"vs13-atlas\",\"routes\":[\"atlas\"],\"requiredData\":[]},{\"id\":\"vs14-charts\",\"routes\":[\"charts\",\"technical\"],\"requiredData\":[\"quotes\",\"technicals\"]}],\"routes\":20}\n{\"ok\":true,\"section\":\"import-resolution\",\"checked\":2519}\n[architecture] OK: 4 section(s): architecture, baseline, vertical-slice, import-resolution",
+      "error": ""
+    },
+    {
+      "id": "qa-runner-behavior",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "CACHED",
+      "durationMs": 48909,
+      "fingerprint": "b63ee7011c5f0fe46192ded29e7f1b1b3a2c0e5cea9c1a009ceea63dbae18921"
+    },
+    {
+      "id": "metric-consistency",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 5512,
+      "fingerprint": "530c0e75a067aaf8263937d7a52406468b3b6fea42fa2d91a5dea83e8c0ae1d4",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "[metric-consistency] SKIP v59.97 credit state table [stale (HY three sessions behind the S&P close)] judgement and 매크로 chapter vs the axis: credit withheld (input 3 sessions behind 2026-04-28)\n[metric-consistency] STALE-MODEL today-verdict.json (2026-11-20T23:22:42.862Z) was written by today-verdict:a14dac69d6b772f1; live code is today-verdict:5d1a4f2ccef92aa6. Published 2026-11-20 부담 우세 0/3/3 \"주도주와 지수 모두 추세선 아래에서 하락 중입니다.\" · live 2026-11-20 부담 우세 0/3/3 \"주도주와 지수 모두 추세선 아래에서 하락 중입니다.\" (same verdict) — the next refresh-data run rewrites it\n[metric-consistency] OK — 10-year -24/-8bp and HY 32/12bp agree across 시장 상태, 매크로 and 연결해서 보면; day-move, week-ahead, 오늘 and brief rules hold",
+      "error": ""
+    },
+    {
+      "id": "workflow-yaml",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 13638,
+      "fingerprint": "11bdf5e1643503734c11e995aa3304f5552a6876505ad9d21ce7128ca6be9425",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Control character check OK: 20 workflow YAML(s) clean+parseable, 0 file(s) with baseline-tracked pre-existing control chars, 0 regressions.",
+      "error": ""
+    },
+    {
+      "id": "workspace-contract",
+      "group": "preflight",
+      "phase": 0,
+      "kind": "static",
+      "status": "PASS",
+      "durationMs": 15872,
+      "fingerprint": "e57b991d4e62c4d750b71f4e1683c6a408715eab4f522364f84f519193e8a8ff",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "evidenceLevel": "static",
+      "output": "Workspace contract OK: v60.35, 84 context docs, 11 skills, 4 agent profiles, 20 workflows.\nLive header policy contract OK: github.io=operator-required/WARN, custom=enforce/FAIL, matching=PASS.\n[workspace-contract] OK: 2 section(s): workspace, live-header-policy",
+      "error": ""
+    },
+    {
+      "id": "artifact-image",
+      "group": "workspace",
+      "phase": 1,
+      "kind": "static",
+      "status": "SKIP",
+      "durationMs": 0,
+      "blockedBy": [
+        "generated-state"
+      ]
+    }
+  ]
+}

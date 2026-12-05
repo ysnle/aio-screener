@@ -97,10 +97,12 @@ export function nextQuarterGuide(brief, calendar = null) {
   const estimate = next ? Number(next.revenueEstimate) : null;
   return { row, mid, estimate, vsPct: mid && estimate ? (mid / estimate - 1) * 100 : null };
 }
-/** The guide against the market's expectation: the difference when there is an estimate, else that there is none to hold it against. */
+/**
+ * The guide against the market's expectation: the difference when there is an estimate, else nothing — a missing estimate
+ * is a collection fact, not face text (DESIGN §6.1-8).
+ */
 export function expectationSaid(next, subject, asOf) {
-  if (!next) return NOTHING;
-  if (next.vsPct == null) return say('시장 예상과 비교 자료 없음');
+  if (!next || next.vsPct == null) return NOTHING;
   return say('다음 분기 컨센서스 대비 {p}', { p: claim({ subject, measure: 'guidanceMidVsConsensus', asOf, figures: [{ value: next.vsPct, unit: 'pct', basis: 'guidanceMidVsConsensus', label: '가이던스 중간값 / 다음 분기 매출 컨센서스' }] }) });
 }
 

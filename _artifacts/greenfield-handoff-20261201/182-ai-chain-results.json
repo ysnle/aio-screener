@@ -1,0 +1,2298 @@
+{
+  "code": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "revision": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "files": {
+    "screener.json": {
+      "bytes": 2306958,
+      "sha256": "ad9e7e946dd79ea5025ed1f17cdb2f1885270a4a983d33c20c3226e6fe3fd3e2"
+    },
+    "consensus-estimates.json": {
+      "bytes": 263911,
+      "sha256": "0e20fe9bd6ba6e253d9229dce809d7cad904988a3aeafed3f2c025974ea00184"
+    },
+    "bigtech-cashflow.json": {
+      "bytes": 35678,
+      "sha256": "a06275ac9294d742236634e2669c0ef317c67f258c2ccb7063ef5cfb3143ad69"
+    },
+    "tw-monthly-revenue.json": {
+      "bytes": 9768,
+      "sha256": "152b8bec93ed6f5d094516f5f82a3542c4f6c554a340b6499d06374afa01a44d"
+    },
+    "macro-history.json": {
+      "bytes": 333010,
+      "sha256": "95fe380efa08a4e626be41366cbc4df9a6a05dd7574209b20cdadfc01e03168e"
+    },
+    "research-reference.json": {
+      "bytes": 14664,
+      "sha256": "6d57c2983584d4ddcbf5b3371e5b4ff6ed9d8ea0bdf300d83e6223281cf04855"
+    }
+  },
+  "price": {
+    "date": "2026-12-03",
+    "flowCounts": [
+      16,
+      0,
+      14
+    ],
+    "registeredLayers": 16,
+    "registeredUnique": 97,
+    "pricedUnique": 97,
+    "repeated": [
+      {
+        "symbol": "NVDA",
+        "layers": [
+          "semiconductor:AI 칩/커스텀 ASIC",
+          "ai_infra:AI 칩/CPU"
+        ]
+      },
+      {
+        "symbol": "AVGO",
+        "layers": [
+          "semiconductor:AI 칩/커스텀 ASIC",
+          "photonics:광전자 플랫폼",
+          "ai_infra:AI 칩/CPU"
+        ]
+      },
+      {
+        "symbol": "AMD",
+        "layers": [
+          "semiconductor:AI 칩/커스텀 ASIC",
+          "ai_infra:AI 칩/CPU"
+        ]
+      },
+      {
+        "symbol": "MRVL",
+        "layers": [
+          "semiconductor:AI 칩/커스텀 ASIC",
+          "photonics:광전자 플랫폼",
+          "ai_infra:네트워킹/인터커넥트"
+        ]
+      },
+      {
+        "symbol": "ARM",
+        "layers": [
+          "semiconductor:AI 칩/커스텀 ASIC",
+          "ai_infra:AI 칩/CPU"
+        ]
+      },
+      {
+        "symbol": "INTC",
+        "layers": [
+          "semiconductor:파운드리",
+          "ai_infra:AI 칩/CPU"
+        ]
+      },
+      {
+        "symbol": "ANET",
+        "layers": [
+          "photonics:광섬유/광네트워크",
+          "ai_infra:네트워킹/인터커넥트"
+        ]
+      },
+      {
+        "symbol": "ALAB",
+        "layers": [
+          "photonics:광전자 플랫폼",
+          "ai_infra:네트워킹/인터커넥트"
+        ]
+      }
+    ],
+    "reading": "AI 공급망 16개 묶음 중 0개가 지난 거래일에 내렸고, 한 달로 보면 14개가 내렸습니다. 한 달 가장 약한 곳은 GPU 클라우드/AI 호스팅 -11.2%, 메모리/스토리지 -9.6%입니다.",
+    "layers": [
+      {
+        "id": "semiconductor:AI 칩/커스텀 ASIC",
+        "registered": 5,
+        "artifactRows": 5,
+        "priceMeasured": [
+          "NVDA",
+          "AVGO",
+          "AMD",
+          "MRVL",
+          "ARM"
+        ],
+        "per": [
+          49.8,
+          26.8
+        ],
+        "perMeasured": 4,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "NVDA",
+            "session": "2026-12-03",
+            "forward": 10.463516330785266,
+            "trailing": 18.053956834532375,
+            "stockForward": 10.463516330785266,
+            "stockTrailing": 18.053956834532375,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AVGO",
+            "session": "2026-12-03",
+            "forward": 21.95788130185067,
+            "trailing": 40.149358226371056,
+            "stockForward": 21.95788130185067,
+            "stockTrailing": 40.149358226371056,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AMD",
+            "session": "2026-12-03",
+            "forward": 36.62658700522778,
+            "trailing": 87.1101243339254,
+            "stockForward": 36.62658700522778,
+            "stockTrailing": 87.1101243339254,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MRVL",
+            "session": "2026-12-03",
+            "forward": 31.533203124999996,
+            "trailing": 59.35661764705881,
+            "stockForward": 31.533203124999996,
+            "stockTrailing": 59.35661764705881,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 4,
+          "down": 0,
+          "flat": 1,
+          "measured": 5
+        },
+        "beats": {
+          "beat": 3,
+          "measured": 3,
+          "quarter": "2026-10"
+        },
+        "tag": "compression",
+        "beatTag": "confirmed",
+        "returns": [
+          3.3,
+          14.4,
+          -6.1
+        ]
+      },
+      {
+        "id": "semiconductor:메모리/스토리지",
+        "registered": 6,
+        "artifactRows": 6,
+        "priceMeasured": [
+          "MU",
+          "SNDK",
+          "WDC",
+          "STX",
+          "NTAP",
+          "SIMO"
+        ],
+        "per": [
+          21.5,
+          12.2
+        ],
+        "perMeasured": 5,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "MU",
+            "session": "2026-12-03",
+            "forward": 4.350385824521292,
+            "trailing": 10.17921626320717,
+            "stockForward": 4.350385824521292,
+            "stockTrailing": 10.17921626320717,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "SNDK",
+            "session": "2026-12-03",
+            "forward": 3.2981082844096545,
+            "trailing": 6.930774503084304,
+            "stockForward": 3.2981082844096545,
+            "stockTrailing": 6.930774503084304,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "WDC",
+            "session": "2026-12-03",
+            "forward": 12.155547364541098,
+            "trailing": 26.361310951239005,
+            "stockForward": 12.155547364541098,
+            "stockTrailing": 26.361310951239005,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "STX",
+            "session": "2026-12-03",
+            "forward": 13.338454482916763,
+            "trailing": 29.617617107942976,
+            "stockForward": 13.338454482916763,
+            "stockTrailing": 29.617617107942976,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "NTAP",
+            "session": "2026-12-03",
+            "forward": 20.930704898446837,
+            "trailing": 21.49570552147239,
+            "stockForward": 20.930704898446837,
+            "stockTrailing": 21.49570552147239,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 2,
+          "down": 0,
+          "flat": 4,
+          "measured": 6
+        },
+        "beats": {
+          "beat": 5,
+          "measured": 5,
+          "quarter": "2026-10"
+        },
+        "tag": "compression",
+        "beatTag": "confirmed",
+        "returns": [
+          3.3,
+          22.5,
+          -9.6
+        ]
+      },
+      {
+        "id": "semiconductor:장비/소재",
+        "registered": 15,
+        "artifactRows": 15,
+        "priceMeasured": [
+          "ASML",
+          "AMAT",
+          "LRCX",
+          "KLAC",
+          "ENTG",
+          "ACLS",
+          "UCTT",
+          "ONTO",
+          "MKSI",
+          "PLAB",
+          "AEIS",
+          "ICHR",
+          "CAMT",
+          "NVMI",
+          "ACMR"
+        ],
+        "per": [
+          28.5,
+          17.8
+        ],
+        "perMeasured": 12,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "AMAT",
+            "session": "2026-12-03",
+            "forward": 18.128556375131716,
+            "trailing": 26.672868217054262,
+            "stockForward": 18.128556375131716,
+            "stockTrailing": 26.672868217054262,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "LRCX",
+            "session": "2026-12-03",
+            "forward": 20.74139626352016,
+            "trailing": 31.20414201183432,
+            "stockForward": 20.74139626352016,
+            "stockTrailing": 31.20414201183432,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "KLAC",
+            "session": "2026-12-03",
+            "forward": 25.08780487804878,
+            "trailing": 37.72371638141809,
+            "stockForward": 25.08780487804878,
+            "stockTrailing": 37.72371638141809,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ENTG",
+            "session": "2026-12-03",
+            "forward": 31.802607076350093,
+            "trailing": 45.90860215053763,
+            "stockForward": 31.802607076350093,
+            "stockTrailing": 45.90860215053763,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ACLS",
+            "session": "2026-12-03",
+            "forward": 21.758349705304518,
+            "trailing": 28.109137055837564,
+            "stockForward": 21.758349705304518,
+            "stockTrailing": 28.109137055837564,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "UCTT",
+            "session": "2026-12-03",
+            "forward": 7.567415730337078,
+            "trailing": 20.61734693877551,
+            "stockForward": 7.567415730337078,
+            "stockTrailing": 20.61734693877551,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ONTO",
+            "session": "2026-12-03",
+            "forward": 17.526315789473685,
+            "trailing": 28.812765957446807,
+            "stockForward": 17.526315789473685,
+            "stockTrailing": 28.812765957446807,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MKSI",
+            "session": "2026-12-03",
+            "forward": 11.677301255230125,
+            "trailing": 18.22612244897959,
+            "stockForward": 11.677301255230125,
+            "stockTrailing": 18.22612244897959,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "PLAB",
+            "session": "2026-12-03",
+            "forward": 13.724137931034484,
+            "trailing": 13.07981220657277,
+            "stockForward": 13.724137931034484,
+            "stockTrailing": 13.07981220657277,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AEIS",
+            "session": "2026-12-03",
+            "forward": 17.281638624725677,
+            "trailing": 26.24888888888889,
+            "stockForward": 17.281638624725677,
+            "stockTrailing": 26.24888888888889,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ICHR",
+            "session": "2026-12-03",
+            "forward": 11.083969465648854,
+            "trailing": 40.333333333333336,
+            "stockForward": 11.083969465648854,
+            "stockTrailing": 40.333333333333336,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ACMR",
+            "session": "2026-12-03",
+            "forward": 25.247252747252748,
+            "trailing": 34.54887218045113,
+            "stockForward": 25.247252747252748,
+            "stockTrailing": 34.54887218045113,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 8,
+          "down": 0,
+          "flat": 7,
+          "measured": 15
+        },
+        "beats": {
+          "beat": 10,
+          "measured": 11,
+          "quarter": "2026-10"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          4,
+          14.3,
+          -0.7
+        ]
+      },
+      {
+        "id": "semiconductor:테스트/패키징",
+        "registered": 6,
+        "artifactRows": 6,
+        "priceMeasured": [
+          "TER",
+          "AMKR",
+          "FORM",
+          "COHU",
+          "KLIC",
+          "ASX"
+        ],
+        "per": [
+          28,
+          24.2
+        ],
+        "perMeasured": 5,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "TER",
+            "session": "2026-12-03",
+            "forward": 24.208926875593544,
+            "trailing": 27.951754385964914,
+            "stockForward": 24.208926875593544,
+            "stockTrailing": 27.951754385964914,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AMKR",
+            "session": "2026-12-03",
+            "forward": 14.612903225806452,
+            "trailing": 14.612903225806452,
+            "stockForward": 14.612903225806452,
+            "stockTrailing": 14.612903225806452,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "FORM",
+            "session": "2026-12-03",
+            "forward": 24.26610644257703,
+            "trailing": 33.97254901960785,
+            "stockForward": 24.26610644257703,
+            "stockTrailing": 33.97254901960785,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "COHU",
+            "session": "2026-12-03",
+            "forward": 28.412121212121214,
+            "trailing": 334.85714285714283,
+            "stockForward": 28.412121212121214,
+            "stockTrailing": 334.85714285714283,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "KLIC",
+            "session": "2026-12-03",
+            "forward": 9.587278106508876,
+            "trailing": 18.256338028169015,
+            "stockForward": 9.587278106508876,
+            "stockTrailing": 18.256338028169015,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 1,
+          "down": 1,
+          "flat": 4,
+          "measured": 6
+        },
+        "beats": {
+          "beat": 4,
+          "measured": 5,
+          "quarter": "2026-09"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          4.9,
+          20,
+          -7.4
+        ]
+      },
+      {
+        "id": "semiconductor:아날로그/전원 IC·MCU/RF",
+        "registered": 8,
+        "artifactRows": 8,
+        "priceMeasured": [
+          "TXN",
+          "ADI",
+          "QCOM",
+          "NXPI",
+          "MCHP",
+          "ON",
+          "MPWR",
+          "VSH"
+        ],
+        "per": [
+          29,
+          20.2
+        ],
+        "perMeasured": 8,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "TXN",
+            "session": "2026-12-03",
+            "forward": 26.760217983651227,
+            "trailing": 38.21400778210117,
+            "stockForward": 26.760217983651227,
+            "stockTrailing": 38.21400778210117,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ADI",
+            "session": "2026-12-03",
+            "forward": 21.535609181871692,
+            "trailing": 28.01607963246554,
+            "stockForward": 21.535609181871692,
+            "stockTrailing": 28.01607963246554,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "QCOM",
+            "session": "2026-12-03",
+            "forward": 25.004437869822485,
+            "trailing": 21.866752910737386,
+            "stockForward": 25.004437869822485,
+            "stockTrailing": 21.866752910737386,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "NXPI",
+            "session": "2026-12-03",
+            "forward": 17.563992651561545,
+            "trailing": 22.727416798732172,
+            "stockForward": 17.563992651561545,
+            "stockTrailing": 22.727416798732172,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MCHP",
+            "session": "2026-12-03",
+            "forward": 18.88135593220339,
+            "trailing": 29.973094170403588,
+            "stockForward": 18.88135593220339,
+            "stockTrailing": 29.973094170403588,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ON",
+            "session": "2026-12-03",
+            "forward": 16.006711409395972,
+            "trailing": 24.503424657534246,
+            "stockForward": 16.006711409395972,
+            "stockTrailing": 24.503424657534246,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MPWR",
+            "session": "2026-12-03",
+            "forward": 42.4109947643979,
+            "trailing": 76.70120988953181,
+            "stockForward": 42.4109947643979,
+            "stockTrailing": 76.70120988953181,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "VSH",
+            "session": "2026-12-03",
+            "forward": 15.33529411764706,
+            "trailing": 42.04838709677419,
+            "stockForward": 15.33529411764706,
+            "stockTrailing": 42.04838709677419,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 5,
+          "down": 1,
+          "flat": 2,
+          "measured": 8
+        },
+        "beats": {
+          "beat": 5,
+          "measured": 8,
+          "quarter": "2026-10"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          3.7,
+          14.5,
+          -2.7
+        ]
+      },
+      {
+        "id": "semiconductor:파운드리",
+        "registered": 5,
+        "artifactRows": 5,
+        "priceMeasured": [
+          "TSM",
+          "INTC",
+          "GFS",
+          "UMC",
+          "TSEM"
+        ],
+        "per": null,
+        "perMeasured": 1,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "INTC",
+            "session": "2026-12-03",
+            "forward": 67.80645161290323,
+            "trailing": 68.54347826086956,
+            "stockForward": 67.80645161290323,
+            "stockTrailing": 68.54347826086956,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 2,
+          "down": 2,
+          "flat": 1,
+          "measured": 5
+        },
+        "beats": {
+          "beat": 1,
+          "measured": 1,
+          "quarter": "2026-09"
+        },
+        "tag": null,
+        "beatTag": null,
+        "returns": [
+          3.2,
+          13.6,
+          -7.1
+        ]
+      },
+      {
+        "id": "semiconductor:IP·인터페이스/FPGA·타이밍",
+        "registered": 5,
+        "artifactRows": 5,
+        "priceMeasured": [
+          "RMBS",
+          "LSCC",
+          "SITM",
+          "CEVA",
+          "AMBA"
+        ],
+        "per": [
+          93.6,
+          35.9
+        ],
+        "perMeasured": 3,
+        "excludedLossMakers": [
+          "CEVA",
+          "AMBA"
+        ],
+        "stocks": [
+          {
+            "sym": "RMBS",
+            "session": "2026-12-03",
+            "forward": 27.930232558139533,
+            "trailing": 33.628,
+            "stockForward": 27.930232558139533,
+            "stockTrailing": 33.628,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "LSCC",
+            "session": "2026-12-03",
+            "forward": 56.23828125,
+            "trailing": 148.42268041237114,
+            "stockForward": 56.23828125,
+            "stockTrailing": 148.42268041237114,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "SITM",
+            "session": "2026-12-03",
+            "forward": 35.90425531914894,
+            "trailing": 93.56435643564357,
+            "stockForward": 35.90425531914894,
+            "stockTrailing": 93.56435643564357,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 3,
+          "down": 1,
+          "flat": 1,
+          "measured": 5
+        },
+        "beats": {
+          "beat": 3,
+          "measured": 5,
+          "quarter": "2026-10"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          4.4,
+          22.1,
+          -4.7
+        ]
+      },
+      {
+        "id": "photonics:광부품/모듈",
+        "registered": 6,
+        "artifactRows": 6,
+        "priceMeasured": [
+          "LITE",
+          "COHR",
+          "AAOI",
+          "VIAV",
+          "FN",
+          "AXTI"
+        ],
+        "per": [
+          48.3,
+          18.9
+        ],
+        "perMeasured": 5,
+        "excludedLossMakers": [
+          "AAOI"
+        ],
+        "stocks": [
+          {
+            "sym": "LITE",
+            "session": "2026-12-03",
+            "forward": 25.484193011647253,
+            "trailing": 64.3529411764706,
+            "stockForward": 25.484193011647253,
+            "stockTrailing": 64.3529411764706,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "COHR",
+            "session": "2026-12-03",
+            "forward": 25.71809523809524,
+            "trailing": 48.307692307692314,
+            "stockForward": 25.71809523809524,
+            "stockTrailing": 48.307692307692314,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "VIAV",
+            "session": "2026-12-03",
+            "forward": 17.108808290155444,
+            "trailing": 29.74774774774775,
+            "stockForward": 17.108808290155444,
+            "stockTrailing": 29.74774774774775,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "FN",
+            "session": "2026-12-03",
+            "forward": 17.884539147670964,
+            "trailing": 24.804810996563575,
+            "stockForward": 17.884539147670964,
+            "stockTrailing": 24.804810996563575,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AXTI",
+            "session": "2026-12-03",
+            "forward": 18.89041095890411,
+            "trailing": 91.93333333333332,
+            "stockForward": 18.89041095890411,
+            "stockTrailing": 91.93333333333332,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 4,
+          "down": 1,
+          "flat": 1,
+          "measured": 6
+        },
+        "beats": {
+          "beat": 4,
+          "measured": 6,
+          "quarter": "2026-09"
+        },
+        "tag": "compression",
+        "beatTag": "confirmed",
+        "returns": [
+          3.3,
+          26.6,
+          -5.3
+        ]
+      },
+      {
+        "id": "photonics:광섬유/광네트워크",
+        "registered": 3,
+        "artifactRows": 3,
+        "priceMeasured": [
+          "CIEN",
+          "GLW",
+          "ANET"
+        ],
+        "per": [
+          55.9,
+          33.1
+        ],
+        "perMeasured": 3,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "CIEN",
+            "session": "2026-12-03",
+            "forward": 33.11512415349887,
+            "trailing": 59.03420523138833,
+            "stockForward": 33.11512415349887,
+            "stockTrailing": 59.03420523138833,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "GLW",
+            "session": "2026-12-03",
+            "forward": 29.249388753056234,
+            "trailing": 38.466237942122184,
+            "stockForward": 29.249388753056234,
+            "stockTrailing": 38.466237942122184,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ANET",
+            "session": "2026-12-03",
+            "forward": 38.460803059273424,
+            "trailing": 55.875,
+            "stockForward": 38.460803059273424,
+            "stockTrailing": 55.875,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 1,
+          "down": 0,
+          "flat": 2,
+          "measured": 3
+        },
+        "beats": {
+          "beat": 3,
+          "measured": 3,
+          "quarter": "2026-09"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          1.1,
+          20.9,
+          -2.2
+        ]
+      },
+      {
+        "id": "photonics:광전자 플랫폼",
+        "registered": 3,
+        "artifactRows": 3,
+        "priceMeasured": [
+          "AVGO",
+          "MRVL",
+          "ALAB"
+        ],
+        "per": [
+          59.4,
+          31.5
+        ],
+        "perMeasured": 3,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "AVGO",
+            "session": "2026-12-03",
+            "forward": 21.95788130185067,
+            "trailing": 40.149358226371056,
+            "stockForward": 21.95788130185067,
+            "stockTrailing": 40.149358226371056,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MRVL",
+            "session": "2026-12-03",
+            "forward": 31.533203124999996,
+            "trailing": 59.35661764705881,
+            "stockForward": 31.533203124999996,
+            "stockTrailing": 59.35661764705881,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ALAB",
+            "session": "2026-12-03",
+            "forward": 44.6611909650924,
+            "trailing": 95.39473684210527,
+            "stockForward": 44.6611909650924,
+            "stockTrailing": 95.39473684210527,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 2,
+          "down": 0,
+          "flat": 1,
+          "measured": 3
+        },
+        "beats": {
+          "beat": 2,
+          "measured": 2,
+          "quarter": "2026-10"
+        },
+        "tag": "compression",
+        "beatTag": null,
+        "returns": [
+          4.8,
+          14.4,
+          -6.1
+        ]
+      },
+      {
+        "id": "ai_infra:AI 칩/CPU",
+        "registered": 5,
+        "artifactRows": 5,
+        "priceMeasured": [
+          "NVDA",
+          "AVGO",
+          "AMD",
+          "ARM",
+          "INTC"
+        ],
+        "per": [
+          54.3,
+          29.3
+        ],
+        "perMeasured": 4,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "NVDA",
+            "session": "2026-12-03",
+            "forward": 10.463516330785266,
+            "trailing": 18.053956834532375,
+            "stockForward": 10.463516330785266,
+            "stockTrailing": 18.053956834532375,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AVGO",
+            "session": "2026-12-03",
+            "forward": 21.95788130185067,
+            "trailing": 40.149358226371056,
+            "stockForward": 21.95788130185067,
+            "stockTrailing": 40.149358226371056,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "AMD",
+            "session": "2026-12-03",
+            "forward": 36.62658700522778,
+            "trailing": 87.1101243339254,
+            "stockForward": 36.62658700522778,
+            "stockTrailing": 87.1101243339254,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "INTC",
+            "session": "2026-12-03",
+            "forward": 67.80645161290323,
+            "trailing": 68.54347826086956,
+            "stockForward": 67.80645161290323,
+            "stockTrailing": 68.54347826086956,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 3,
+          "down": 0,
+          "flat": 2,
+          "measured": 5
+        },
+        "beats": {
+          "beat": 3,
+          "measured": 3,
+          "quarter": "2026-10"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          3.3,
+          14.4,
+          1.4
+        ]
+      },
+      {
+        "id": "ai_infra:서버/HW",
+        "registered": 7,
+        "artifactRows": 7,
+        "priceMeasured": [
+          "DELL",
+          "SMCI",
+          "HPE",
+          "CLS",
+          "FLEX",
+          "JBL",
+          "SANM"
+        ],
+        "per": [
+          15.6,
+          12.9
+        ],
+        "perMeasured": 7,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "DELL",
+            "session": "2026-12-03",
+            "forward": 11.848188976377953,
+            "trailing": 15.570364238410596,
+            "stockForward": 11.848188976377953,
+            "stockTrailing": 15.570364238410596,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "SMCI",
+            "session": "2026-12-03",
+            "forward": 4.3800675675675675,
+            "trailing": 5.686403508771931,
+            "stockForward": 4.3800675675675675,
+            "stockTrailing": 5.686403508771931,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "HPE",
+            "session": "2026-12-03",
+            "forward": 10.505470459518598,
+            "trailing": 13.33611111111111,
+            "stockForward": 10.505470459518598,
+            "stockTrailing": 13.33611111111111,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "CLS",
+            "session": "2026-12-03",
+            "forward": 12.89579831932773,
+            "trailing": 24.698497854077253,
+            "stockForward": 12.89579831932773,
+            "stockTrailing": 24.698497854077253,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "FLEX",
+            "session": "2026-12-03",
+            "forward": 13.491582491582491,
+            "trailing": 22.323119777158777,
+            "stockForward": 13.491582491582491,
+            "stockTrailing": 22.323119777158777,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "JBL",
+            "session": "2026-12-03",
+            "forward": 15.583434099153568,
+            "trailing": 21.769425675675677,
+            "stockForward": 15.583434099153568,
+            "stockTrailing": 21.769425675675677,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "SANM",
+            "session": "2026-12-03",
+            "forward": 13.358870967741936,
+            "trailing": 14.243336199484093,
+            "stockForward": 13.358870967741936,
+            "stockTrailing": 14.243336199484093,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 3,
+          "down": 0,
+          "flat": 4,
+          "measured": 7
+        },
+        "beats": {
+          "beat": 7,
+          "measured": 7,
+          "quarter": "2026-10"
+        },
+        "tag": "compression",
+        "beatTag": "confirmed",
+        "returns": [
+          1.4,
+          19.2,
+          -9
+        ]
+      },
+      {
+        "id": "ai_infra:네트워킹/인터커넥트",
+        "registered": 7,
+        "artifactRows": 7,
+        "priceMeasured": [
+          "ANET",
+          "CSCO",
+          "ALAB",
+          "CRDO",
+          "MRVL",
+          "MTSI",
+          "SMTC"
+        ],
+        "per": [
+          56.7,
+          30.3
+        ],
+        "perMeasured": 7,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "ANET",
+            "session": "2026-12-03",
+            "forward": 38.460803059273424,
+            "trailing": 55.875,
+            "stockForward": 38.460803059273424,
+            "stockTrailing": 55.875,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "CSCO",
+            "session": "2026-12-03",
+            "forward": 23.05708245243129,
+            "trailing": 26.796068796068795,
+            "stockForward": 23.05708245243129,
+            "stockTrailing": 26.796068796068795,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ALAB",
+            "session": "2026-12-03",
+            "forward": 44.6611909650924,
+            "trailing": 95.39473684210527,
+            "stockForward": 44.6611909650924,
+            "stockTrailing": 95.39473684210527,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "CRDO",
+            "session": "2026-12-03",
+            "forward": 15.662068965517241,
+            "trailing": 33.594674556213015,
+            "stockForward": 15.662068965517241,
+            "stockTrailing": 33.594674556213015,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MRVL",
+            "session": "2026-12-03",
+            "forward": 31.533203124999996,
+            "trailing": 59.35661764705881,
+            "stockForward": 31.533203124999996,
+            "stockTrailing": 59.35661764705881,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "MTSI",
+            "session": "2026-12-03",
+            "forward": 30.336597307221542,
+            "trailing": 57.50580046403713,
+            "stockForward": 30.336597307221542,
+            "stockTrailing": 57.50580046403713,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "SMTC",
+            "session": "2026-12-03",
+            "forward": 21.230337078651687,
+            "trailing": 56.685,
+            "stockForward": 21.230337078651687,
+            "stockTrailing": 56.685,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 6,
+          "down": 0,
+          "flat": 1,
+          "measured": 7
+        },
+        "beats": {
+          "beat": 5,
+          "measured": 7,
+          "quarter": "2026-10"
+        },
+        "tag": "compression",
+        "beatTag": "confirmed",
+        "returns": [
+          4.9,
+          22,
+          -6.1
+        ]
+      },
+      {
+        "id": "ai_infra:DC 전력/냉각/건설",
+        "registered": 11,
+        "artifactRows": 11,
+        "priceMeasured": [
+          "VRT",
+          "ETN",
+          "GEV",
+          "APH",
+          "EME",
+          "PWR",
+          "NVT",
+          "POWL",
+          "HUBB",
+          "FIX",
+          "STRL"
+        ],
+        "per": [
+          27.4,
+          22.3
+        ],
+        "perMeasured": 11,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "VRT",
+            "session": "2026-12-03",
+            "forward": 22.26868905742145,
+            "trailing": 32.83386581469649,
+            "stockForward": 22.26868905742145,
+            "stockTrailing": 32.83386581469649,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "ETN",
+            "session": "2026-12-03",
+            "forward": 22.390566037735848,
+            "trailing": 27.448727833461835,
+            "stockForward": 22.390566037735848,
+            "stockTrailing": 27.448727833461835,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "GEV",
+            "session": "2026-12-03",
+            "forward": 35.57674418604651,
+            "trailing": 37.147461368653424,
+            "stockForward": 35.57674418604651,
+            "stockTrailing": 37.147461368653424,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "APH",
+            "session": "2026-12-03",
+            "forward": 23.318181818181817,
+            "trailing": 32.832,
+            "stockForward": 23.318181818181817,
+            "stockTrailing": 32.832,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "EME",
+            "session": "2026-12-03",
+            "forward": 17.16575682382134,
+            "trailing": 21.16182318751912,
+            "stockForward": 17.16575682382134,
+            "stockTrailing": 21.16182318751912,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "PWR",
+            "session": "2026-12-03",
+            "forward": 35.97461660497091,
+            "trailing": 45.656375838926174,
+            "stockForward": 35.97461660497091,
+            "stockTrailing": 45.656375838926174,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "NVT",
+            "session": "2026-12-03",
+            "forward": 18.176923076923078,
+            "trailing": 23.820564516129032,
+            "stockForward": 18.176923076923078,
+            "stockTrailing": 23.820564516129032,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "POWL",
+            "session": "2026-12-03",
+            "forward": 24.28779840848806,
+            "trailing": 30.3698175787728,
+            "stockForward": 24.28779840848806,
+            "stockTrailing": 30.3698175787728,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "HUBB",
+            "session": "2026-12-03",
+            "forward": 20.272727272727273,
+            "trailing": 22.644101543056248,
+            "stockForward": 20.272727272727273,
+            "stockTrailing": 22.644101543056248,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "FIX",
+            "session": "2026-12-03",
+            "forward": 20.3228794280143,
+            "trailing": 27.000647668393785,
+            "stockForward": 20.3228794280143,
+            "stockTrailing": 27.000647668393785,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "STRL",
+            "session": "2026-12-03",
+            "forward": 13.241547861507128,
+            "trailing": 16.773993808049536,
+            "stockForward": 13.241547861507128,
+            "stockTrailing": 16.773993808049536,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 5,
+          "down": 1,
+          "flat": 5,
+          "measured": 11
+        },
+        "beats": {
+          "beat": 11,
+          "measured": 11,
+          "quarter": "2026-09"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          0.7,
+          13.9,
+          -2.6
+        ]
+      },
+      {
+        "id": "ai_infra:DC 냉각/공조",
+        "registered": 4,
+        "artifactRows": 4,
+        "priceMeasured": [
+          "MOD",
+          "JCI",
+          "TT",
+          "CARR"
+        ],
+        "per": [
+          27.1,
+          21.2
+        ],
+        "perMeasured": 4,
+        "excludedLossMakers": [],
+        "stocks": [
+          {
+            "sym": "MOD",
+            "session": "2026-12-03",
+            "forward": 17.9623786407767,
+            "trailing": 25.607266435986155,
+            "stockForward": 17.9623786407767,
+            "stockTrailing": 25.607266435986155,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "JCI",
+            "session": "2026-12-03",
+            "forward": 23.472178060413352,
+            "trailing": 28.61240310077519,
+            "stockForward": 23.472178060413352,
+            "stockTrailing": 28.61240310077519,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "TT",
+            "session": "2026-12-03",
+            "forward": 25.219313554392084,
+            "trailing": 29.57162346521146,
+            "stockForward": 25.219313554392084,
+            "stockTrailing": 29.57162346521146,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "CARR",
+            "session": "2026-12-03",
+            "forward": 18.813333333333333,
+            "trailing": 21.378787878787875,
+            "stockForward": 18.813333333333333,
+            "stockTrailing": 21.378787878787875,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 1,
+          "down": 1,
+          "flat": 2,
+          "measured": 4
+        },
+        "beats": {
+          "beat": 3,
+          "measured": 4,
+          "quarter": "2026-09"
+        },
+        "tag": null,
+        "beatTag": "confirmed",
+        "returns": [
+          3,
+          7.8,
+          2.9
+        ]
+      },
+      {
+        "id": "ai_infra:GPU 클라우드/AI 호스팅",
+        "registered": 11,
+        "artifactRows": 11,
+        "priceMeasured": [
+          "CRWV",
+          "NBIS",
+          "ORCL",
+          "IREN",
+          "WULF",
+          "CIFR",
+          "APLD",
+          "CORZ",
+          "HUT",
+          "BTDR",
+          "GLXY"
+        ],
+        "per": null,
+        "perMeasured": 2,
+        "excludedLossMakers": [
+          "CRWV",
+          "IREN",
+          "WULF",
+          "CIFR",
+          "APLD",
+          "HUT",
+          "GLXY"
+        ],
+        "stocks": [
+          {
+            "sym": "ORCL",
+            "session": "2026-12-03",
+            "forward": 15.23196605374823,
+            "trailing": 15.836764705882352,
+            "stockForward": 15.23196605374823,
+            "stockTrailing": 15.836764705882352,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          },
+          {
+            "sym": "CORZ",
+            "session": "2026-12-03",
+            "forward": 32.41025641025641,
+            "trailing": 48.61538461538461,
+            "stockForward": 32.41025641025641,
+            "stockTrailing": 48.61538461538461,
+            "stockBasisGap": false,
+            "stockPriceBasisHeld": false
+          }
+        ],
+        "revisions": {
+          "up": 5,
+          "down": 4,
+          "flat": 2,
+          "measured": 11
+        },
+        "beats": {
+          "beat": 6,
+          "measured": 9,
+          "quarter": "2026-09"
+        },
+        "tag": "compression",
+        "beatTag": "confirmed",
+        "returns": [
+          0.3,
+          28.3,
+          -11.2
+        ]
+      }
+    ]
+  },
+  "spending": {
+    "fileGenerated": "2026-11-26T07:27:04.835Z",
+    "groupedCash": {
+      "members": [
+        "MSFT",
+        "GOOGL",
+        "AMZN",
+        "META",
+        "ORCL"
+      ],
+      "missing": [],
+      "complete": true,
+      "ends": {
+        "MSFT": "2026-09-30",
+        "GOOGL": "2026-09-30",
+        "AMZN": "2026-09-30",
+        "META": "2026-09-30",
+        "ORCL": "2026-08-31"
+      },
+      "endSpreadDays": 30,
+      "endRange": [
+        "2026-08-31",
+        "2026-09-30"
+      ],
+      "ocf": 723756000000,
+      "capex": 691015000000,
+      "fcf": 32741000000,
+      "capexToOcfPct": 95.5,
+      "yearAgo": {
+        "ocf": 558262000000,
+        "capex": 357172000000,
+        "fcf": 201090000000,
+        "capexToOcfPct": 64
+      },
+      "capexYoyPct": 93.5
+    },
+    "quarterly": [
+      {
+        "end": "2024-12-31",
+        "endRange": [
+          "2024-11-30",
+          "2024-12-31"
+        ],
+        "ocf": 136332000000,
+        "capex": 76309000000,
+        "fcf": 60023000000
+      },
+      {
+        "end": "2025-03-31",
+        "endRange": [
+          "2025-02-28",
+          "2025-03-31"
+        ],
+        "ocf": 120168000000,
+        "capex": 77764000000,
+        "fcf": 42404000000
+      },
+      {
+        "end": "2025-06-30",
+        "endRange": [
+          "2025-05-31",
+          "2025-06-30"
+        ],
+        "ocf": 134627000000,
+        "capex": 97326000000,
+        "fcf": 37301000000
+      },
+      {
+        "end": "2025-09-30",
+        "endRange": [
+          "2025-08-31",
+          "2025-09-30"
+        ],
+        "ocf": 167135000000,
+        "capex": 105773000000,
+        "fcf": 61362000000
+      },
+      {
+        "end": "2025-12-31",
+        "endRange": [
+          "2025-11-30",
+          "2025-12-31"
+        ],
+        "ocf": 180899000000,
+        "capex": 130665000000,
+        "fcf": 50234000000
+      },
+      {
+        "end": "2026-03-31",
+        "endRange": [
+          "2026-02-28",
+          "2026-03-31"
+        ],
+        "ocf": 157878000000,
+        "capex": 148385000000,
+        "fcf": 9493000000
+      },
+      {
+        "end": "2026-06-30",
+        "endRange": [
+          "2026-05-31",
+          "2026-06-30"
+        ],
+        "ocf": 186379000000,
+        "capex": 181543000000,
+        "fcf": 4836000000
+      },
+      {
+        "end": "2026-09-30",
+        "endRange": [
+          "2026-08-31",
+          "2026-09-30"
+        ],
+        "ocf": 198600000000,
+        "capex": 230422000000,
+        "fcf": -31822000000
+      }
+    ],
+    "pace": {
+      "asOf": "2026-09-30",
+      "endRange": [
+        "2026-08-31",
+        "2026-09-30"
+      ],
+      "priorEnd": "2026-06-30",
+      "latestYoy": 117.8,
+      "priorYoy": 86.5,
+      "state": "rising"
+    },
+    "turn": {
+      "asOf": "2026-09-30",
+      "endRange": [
+        "2026-08-31",
+        "2026-09-30"
+      ],
+      "priorEnd": "2026-06-30",
+      "fcf": -31822000000,
+      "priorFcf": 4836000000,
+      "ocfYoy": 18.8,
+      "capexYoy": 117.8,
+      "state": "notYet"
+    },
+    "tw": {
+      "state": "ok",
+      "month": "2026-10",
+      "tableDate": "2026-11-17",
+      "generatedAt": "2026-11-22T19:59:51.965Z",
+      "reported": 16,
+      "listed": 16,
+      "up": 16,
+      "totalYoy": 62.3,
+      "late": false,
+      "groups": [
+        {
+          "id": "foundry-design",
+          "name": "파운드리·칩 설계",
+          "yoyPct": 55.5,
+          "reported": 4,
+          "listed": 4,
+          "members": [
+            {
+              "code": "2330",
+              "name": "TSMC",
+              "yoyPct": 59.7,
+              "momPct": 14.7
+            },
+            {
+              "code": "2454",
+              "name": "미디어텍",
+              "yoyPct": 5.8,
+              "momPct": -0.7
+            },
+            {
+              "code": "3661",
+              "name": "알칩",
+              "yoyPct": 515.8,
+              "momPct": 2.8
+            },
+            {
+              "code": "3443",
+              "name": "GUC",
+              "yoyPct": 127,
+              "momPct": 18
+            }
+          ]
+        },
+        {
+          "id": "packaging-test",
+          "name": "패키징·테스트",
+          "yoyPct": 46.2,
+          "reported": 2,
+          "listed": 2,
+          "members": [
+            {
+              "code": "3711",
+              "name": "ASE",
+              "yoyPct": 47.1,
+              "momPct": 0.6
+            },
+            {
+              "code": "2449",
+              "name": "KYEC",
+              "yoyPct": 29.5,
+              "momPct": 8.7
+            }
+          ]
+        },
+        {
+          "id": "substrate-pcb",
+          "name": "기판·PCB·소재",
+          "yoyPct": 113.2,
+          "reported": 3,
+          "listed": 3,
+          "members": [
+            {
+              "code": "3037",
+              "name": "유니마이크론",
+              "yoyPct": 67.6,
+              "momPct": 1.8
+            },
+            {
+              "code": "2368",
+              "name": "골드서킷",
+              "yoyPct": 76.2,
+              "momPct": 6.4
+            },
+            {
+              "code": "2383",
+              "name": "EMC",
+              "yoyPct": 203.1,
+              "momPct": 13.7
+            }
+          ]
+        },
+        {
+          "id": "server-odm",
+          "name": "AI 서버 조립",
+          "yoyPct": 65.5,
+          "reported": 4,
+          "listed": 4,
+          "members": [
+            {
+              "code": "2317",
+              "name": "폭스콘",
+              "yoyPct": 45.7,
+              "momPct": 12.7
+            },
+            {
+              "code": "2382",
+              "name": "콴타",
+              "yoyPct": 104,
+              "momPct": 8.6
+            },
+            {
+              "code": "3231",
+              "name": "위스트론",
+              "yoyPct": 117.6,
+              "momPct": 5.7
+            },
+            {
+              "code": "6669",
+              "name": "위윈",
+              "yoyPct": 80.9,
+              "momPct": -4.3
+            }
+          ]
+        },
+        {
+          "id": "power-cooling-network",
+          "name": "전력·냉각·네트워크",
+          "yoyPct": 45.5,
+          "reported": 3,
+          "listed": 3,
+          "members": [
+            {
+              "code": "2308",
+              "name": "델타",
+              "yoyPct": 30.1,
+              "momPct": 14.2
+            },
+            {
+              "code": "3017",
+              "name": "AVC",
+              "yoyPct": 34.4,
+              "momPct": 5.2
+            },
+            {
+              "code": "2345",
+              "name": "액톤",
+              "yoyPct": 91.2,
+              "momPct": 10.6
+            }
+          ]
+        }
+      ],
+      "reading": "대만 AI 공급망 16개사의 10월 매출 합계는 1년 전보다 +62.3%이고, 16개사 모두 늘었습니다. 가장 크게 늘어난 묶음은 기판·PCB·소재 +113.2%입니다.",
+      "source": "대만증권거래소(TWSE) OpenAPI t187ap05_L · 상장회사 월매출(MOPS 신고)"
+    },
+    "comparableTwCompanies": 16,
+    "funding": [
+      {
+        "id": "capex",
+        "state": "tighter",
+        "empty": false,
+        "n": 1,
+        "visible": [
+          {
+            "id": "capex-ttm",
+            "date": "2026-09-30",
+            "text": "빅테크 5개사 설비투자(최근 4분기) 6,910억 달러, 1년 전 대비 +93.5%"
+          }
+        ]
+      },
+      {
+        "id": "cash",
+        "state": "tighter",
+        "empty": false,
+        "n": 6,
+        "visible": [
+          {
+            "id": "capex-to-ocf",
+            "date": "2026-09-30",
+            "text": "설비투자 ÷ 영업현금흐름(5개사 합계) 95.5%, 1년 전 64.0%, 영업현금흐름 1년 전 대비 +29.6%"
+          },
+          {
+            "id": "fcf-quarter-group",
+            "date": "2026-09-30",
+            "text": "잉여현금흐름(5개사 합계, 최근 분기) -318억 달러, 직전 분기(6/30) 48.4억 달러, 영업현금흐름 1년 전 대비 +18.8%, 바닥 통과 전"
+          },
+          {
+            "id": "fcf-negative-quarter",
+            "date": "2026-09-30",
+            "text": "잉여현금흐름 마이너스(최근 분기) GOOGL -90.7억 달러 · AMZN -348억 달러 · META -11.6억 달러 · ORCL -54억 달러"
+          }
+        ]
+      },
+      {
+        "id": "funding",
+        "state": null,
+        "empty": false,
+        "n": 5,
+        "visible": [
+          {
+            "id": "ai-compute-debt-issuance-fed",
+            "date": "2026-11-13",
+            "text": "첨단 연산 인프라 관련 부채 발행(연준 집계) 2026년 들어 10월까지 6,800억 달러"
+          },
+          {
+            "id": "hyperscaler-bonds-2026-goldman",
+            "date": "2026-11-20",
+            "text": "빅테크 회사채 발행 누계(골드만삭스 집계) 2026년 들어 2,960억 달러"
+          },
+          {
+            "id": "orcl-bond-deal-nov",
+            "date": "2026-11-25",
+            "text": "오라클 회사채 추가 발행 11월 100억 달러"
+          }
+        ]
+      },
+      {
+        "id": "credit",
+        "state": "flat",
+        "empty": false,
+        "n": 12,
+        "visible": [
+          {
+            "id": "hyYield",
+            "date": "2026-12-02",
+            "text": "하이일드 채권 금리 8.40%, 20거래일 +26bp"
+          },
+          {
+            "id": "orcl-cds-5y",
+            "date": "2026-11-25",
+            "text": "오라클 5년 CDS 356bp, 사상 최고"
+          },
+          {
+            "id": "crwv-cds-5y",
+            "date": "2026-11-25",
+            "text": "코어위브 5년 CDS 1,314bp, 10/25 대비 +147bp, 사상 최고"
+          }
+        ]
+      },
+      {
+        "id": "lending",
+        "state": null,
+        "empty": false,
+        "n": 2,
+        "visible": [
+          {
+            "id": "datacenter-abs-cost",
+            "date": "2026-11-09",
+            "text": "데이터센터 ABS 조달 비용 상승폭(최소) 올해 들어 100bp"
+          },
+          {
+            "id": "hyperscaler-10y-spread-widening",
+            "date": "2026-11-20",
+            "text": "빅테크 10년 회사채 가산 금리 상승폭 올해 들어 50bp"
+          }
+        ]
+      },
+      {
+        "id": "hardware",
+        "state": null,
+        "empty": false,
+        "n": 5,
+        "visible": [
+          {
+            "id": "h100-rent-median",
+            "date": "2026-11-23",
+            "text": "H100 시간당 임대료 중앙값(온디맨드) $4.12"
+          },
+          {
+            "id": "b300-lead-time",
+            "date": "2026-11-25",
+            "text": "엔비디아 B300 신규 주문 리드타임(주) 26~40"
+          },
+          {
+            "id": "nand-contract-q1",
+            "date": "2026-11-19",
+            "text": "낸드 계약가 전분기 대비 2027년 1분기 전망 -0~5%"
+          }
+        ]
+      },
+      {
+        "id": "rates",
+        "state": "tighter",
+        "empty": false,
+        "n": 4,
+        "visible": [
+          {
+            "id": "dgs10",
+            "date": "2026-12-03",
+            "text": "미국 10년 국채 금리 5.08%, 20거래일 +18bp"
+          },
+          {
+            "id": "fed-target",
+            "date": "2026-12-03",
+            "text": "연준 기준금리 목표 범위 3.75~4.00%"
+          },
+          {
+            "id": "fomc-dec-priced-move",
+            "date": "2026-11-25",
+            "text": "12/9 FOMC에 금리 선물이 반영한 인상폭 25bp"
+          }
+        ]
+      }
+    ],
+    "orders": [
+      "대만 공급망 16개사 10월 매출 1년 전 대비 +62.3%",
+      "빅테크 설비투자(최근 분기) 1년 전 대비 +117.8%, 직전 분기(6/30) +86.5%, 증가율 확대"
+    ],
+    "demand": {
+      "side": "priceOnly",
+      "text": "주문 쪽은 대만 공급망 10월 매출 1년 전보다 +62.3%, 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 16개 묶음 중 14개가 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다."
+    },
+    "drawdown": {
+      "kind": "funding",
+      "word": "조달·할인율 주도 하락",
+      "side": "priceOnly",
+      "tight": [
+        "rates"
+      ],
+      "judged": [
+        "credit",
+        "rates"
+      ]
+    },
+    "ai": {
+      "demand": "AI 공급망 주문 대 주가(대만 월매출은 신고 금액, 설비투자는 SEC 현금흐름표 최근 4분기; 원인 단정 아님): 주문 쪽은 대만 공급망 10월 매출 1년 전보다 +62.3%, 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 16개 묶음 중 14개가 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다.",
+      "funding": [
+        "AI 자금 조달 사슬(규칙 판정, 자동 집계 고리만): 자동 집계 고리 4개 중 3개 부담 커짐",
+        "AI 자금 조달 사슬 1.투자(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 빅테크 5개사 설비투자(최근 4분기) 6,910억 달러, 1년 전 대비 +93.5%",
+        "AI 자금 조달 사슬 2.현금(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 설비투자 ÷ 영업현금흐름(5개사 합계) 95.5%, 1년 전 64.0%, 영업현금흐름 1년 전 대비 +29.6%",
+        "AI 자금 조달 사슬 2.현금(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 잉여현금흐름(5개사 합계, 최근 분기) -318억 달러, 직전 분기(6/30) 48.4억 달러, 영업현금흐름 1년 전 대비 +18.8%, 바닥 통과 전",
+        "AI 자금 조달 사슬 2.현금(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 잉여현금흐름 마이너스(최근 분기) GOOGL -90.7억 달러 · AMZN -348억 달러 · META -11.6억 달러 · ORCL -54억 달러",
+        "AI 자금 조달 사슬 2.현금(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 코어위브 잉여현금흐름(최근 4분기) -204억 달러, 설비투자 ÷ 영업현금흐름 383.7%",
+        "AI 자금 조달 사슬 2.현금(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 잉여현금흐름 마이너스(최근 4분기) AMZN -469억 달러 · ORCL -287억 달러",
+        "AI 자금 조달 사슬 2.현금(자동 집계, 고리 상태 부담 커짐; 기준일 2026-09-30): 잉여현금흐름(5개사 합계, 최근 4분기) 327억 달러, 1년 전 2,011억 달러",
+        "AI 자금 조달 사슬 3.조달(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-13): 첨단 연산 인프라 관련 부채 발행(연준 집계) 2026년 들어 10월까지 6,800억 달러 — 2023년 한 해 1,300억 달러의 약 다섯 배",
+        "AI 자금 조달 사슬 3.조달(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-20): 빅테크 회사채 발행 누계(골드만삭스 집계) 2026년 들어 2,960억 달러 — 연간 전망 2,500억 달러를 이미 넘어섬",
+        "AI 자금 조달 사슬 3.조달(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 오라클 회사채 추가 발행 11월 100억 달러 — 설비투자 자금을 회사채로 더 빌림",
+        "AI 자금 조달 사슬 3.조달(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 오라클 신규 회사채 쿠폰 11월 발행분 7.00~8.65% — 새로 빌리는 돈의 금리",
+        "AI 자금 조달 사슬 3.조달(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-06): 미국 데이터센터 ABS·CMBS 발행, 최근 3개월 전년 대비 11/6까지 3개월 -19.90% — 데이터센터 담보 증권 발행이 줄어듦",
+        "AI 자금 조달 사슬 4.신용 가격(자동 집계, 고리 상태 변화 없음; 기준일 2026-12-02): 하이일드 채권 금리 8.40%, 20거래일 +26bp",
+        "AI 자금 조달 사슬 4.신용 가격(자동 집계, 고리 상태 변화 없음; 기준일 2026-12-02): CCC 채권 금리 18.29%, 20거래일 +50bp",
+        "AI 자금 조달 사슬 4.신용 가격(자동 집계, 고리 상태 변화 없음; 기준일 2026-12-02): 투자등급 채권 금리 5.99%, 20거래일 +17bp",
+        "AI 자금 조달 사슬 4.신용 가격(자동 집계, 고리 상태 변화 없음; 기준일 2026-12-02): 하이일드 스프레드 3.48%, 20거래일 +8bp",
+        "AI 자금 조달 사슬 4.신용 가격(자동 집계, 고리 상태 변화 없음; 기준일 2026-12-02): CCC 스프레드 13.46%, 20거래일 +30bp",
+        "AI 자금 조달 사슬 4.신용 가격(자동 집계, 고리 상태 변화 없음; 기준일 2026-12-02): 투자등급 스프레드 0.94%, 20거래일 +1bp",
+        "AI 자금 조달 사슬 4.신용 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 오라클 5년 CDS 356bp, 사상 최고 — 부도 대비 보험료가 사상 최고, 1년 전보다 네 배 넘게 오름",
+        "AI 자금 조달 사슬 4.신용 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 코어위브 5년 CDS 1,314bp, 10/25 대비 +147bp, 사상 최고 — 부도 대비 보험료가 사상 최고, 시장이 본 5년 부도 확률 68%",
+        "AI 자금 조달 사슬 4.신용 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 코어위브 2031년 만기 채권 금리 17.91% — 채권 가격이 액면의 4분의 3 수준까지 내려감",
+        "AI 자금 조달 사슬 4.신용 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-24): 오라클 2056년 만기 채권 금리 9.01% — 장기채 가격이 액면보다 크게 낮음",
+        "AI 자금 조달 사슬 4.신용 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-24): 오라클 2056년 만기 채권 국채 대비 가산 금리 373bp, 사상 최고 — 국채보다 더 얹어 주는 금리가 사상 최고",
+        "AI 자금 조달 사슬 4.신용 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 소프트뱅크 5년 CDS 501bp, 2022년 10월 이후 최고 — 부도 대비 보험료가 3년여 만에 최고",
+        "AI 자금 조달 사슬 5.대출 여건(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-09): 데이터센터 ABS 조달 비용 상승폭(최소) 올해 들어 100bp — 데이터센터를 담보로 빌리는 금리가 올해 1%p 넘게 오름",
+        "AI 자금 조달 사슬 5.대출 여건(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-20): 빅테크 10년 회사채 가산 금리 상승폭 올해 들어 50bp — AI와 무관한 우량 제조 기업(약 20bp)의 두 배 반",
+        "AI 자금 조달 사슬 6.장비 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음, 갱신 전; 기준일 2026-11-23): H100 시간당 임대료 중앙값(온디맨드) $4.12 — 임대료는 오르는 중, 4주·12개월 모두 상승",
+        "AI 자금 조달 사슬 6.장비 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 엔비디아 B300 신규 주문 리드타임(주) 26~40 — 리드타임은 늘어남, 직전 세대 GB300은 14~26주",
+        "AI 자금 조달 사슬 6.장비 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-19): 낸드 계약가 전분기 대비 2027년 1분기 전망 -0~5% — 보합에서 하락 전망",
+        "AI 자금 조달 사슬 6.장비 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-19): 낸드 계약가 전분기 대비 2026년 4분기 전망 +8~13%, 이전 +15~20%(9/30) — 상승 전망은 낮아졌지만 여전히 상승",
+        "AI 자금 조달 사슬 6.장비 가격(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-11): PC D램 계약가 전분기 대비 2026년 4분기 전망 +13~18% — 계약가 상승 전망",
+        "AI 자금 조달 사슬 7.금리·유동성(자동 집계, 고리 상태 부담 커짐; 기준일 2026-12-03): 미국 10년 국채 금리 5.08%, 20거래일 +18bp",
+        "AI 자금 조달 사슬 7.금리·유동성(자동 집계, 고리 상태 부담 커짐; 기준일 2026-12-03): 연준 기준금리 목표 범위 3.75~4.00%",
+        "AI 자금 조달 사슬 7.금리·유동성(자동 집계, 고리 상태 부담 커짐; 기준일 2026-12-02): 순유동성(연준 자산 − TGA − 역레포) 5.79조 달러, 4주 -194억 달러",
+        "AI 자금 조달 사슬 7.금리·유동성(조사 자료, 사람이 공개 자료에서 확인한 값, 행마다 기준일, 점수에 넣지 않음; 기준일 2026-11-25): 12/9 FOMC에 금리 선물이 반영한 인상폭 25bp — 9월 인상, 10월 동결 뒤 12월 추가 인상이 반영됨"
+      ],
+      "profitShare": "AI 스택 총이익 몫 기준선(2026년 4월 외부 분석의 추정치, 정적): 반도체 79%(2년 전 87%) · 인프라 14% · 앱 7%"
+    }
+  },
+  "packet": {
+    "files": {
+      "data.json": {
+        "bytes": 598558,
+        "sha256": "d80edf0622ab4d210630d3c30e785f310938865a02101593f8595e9297b685f0"
+      },
+      "history.json": {
+        "bytes": 4235629,
+        "sha256": "96feea60f24ef1776a80ab7485b1dbca01ed8c2caa4681a70bf163431e24f509"
+      },
+      "macro-calendar.json": {
+        "bytes": 7337,
+        "sha256": "ad2be67e5285983c1d8411ad9c1db0ea490f1dd39fa56bf626abba51e4d567bc"
+      },
+      "scenario-outcomes.json": {
+        "bytes": 45924,
+        "sha256": "61623662ba976836916c611eb2a4ef219c38c90eccbaaac736573f18562017f7"
+      },
+      "scenario-state.json": {
+        "bytes": 213131,
+        "sha256": "211e1fd3c3305b094b62d361429e125d6177c2b414cb183cab5c76212676a105"
+      }
+    },
+    "key": "576bb205b1745cfe",
+    "priceBasis": "2026-12-03",
+    "totalLines": 14,
+    "actualLines": [
+      "AI 공급망 주문 대 주가(대만 월매출은 신고 금액, 설비투자는 SEC 현금흐름표 최근 4분기; 원인 단정 아님): 주문 쪽은 대만 공급망 10월 매출 1년 전보다 +62.3%, 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 16개 묶음 중 14개가 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다.",
+      "AI 공급망 하락 유형(규칙 판정): 조달·할인율 주도 하락",
+      "AI 스택 총이익 몫 기준선(2026년 4월 외부 분석의 추정치, 정적): 반도체 79%(2년 전 87%) · 인프라 14% · 앱 7%"
+    ],
+    "cashflowAgeFixture": {
+      "artifactGeneratedAt": "2026-01-01T00:00:00Z",
+      "clock": "2026-12-04T13:00:00.000Z",
+      "browserCashflowAcceptedWithoutFreshnessLedger": false,
+      "serverLineWithOldFile": "AI 공급망 주문 대 주가(대만 월매출은 신고 금액, 설비투자는 SEC 현금흐름표 최근 4분기; 원인 단정 아님): 주문 쪽은 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 16개 묶음 중 14개가 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다."
+    }
+  },
+  "fixtures": {
+    "demandCases": [
+      {
+        "name": "all prices rise, revenue falls",
+        "side": "ordersTurn",
+        "kind": {
+          "kind": "demand",
+          "word": "수요 주도 하락",
+          "side": "ordersTurn",
+          "tight": [],
+          "judged": []
+        },
+        "text": "주문 쪽은 대만 공급망 10월 매출 1년 전보다 -5.0%이고, 주가는 3개 묶음 중 0개가 한 달 새 내렸습니다. 주문 쪽 숫자가 줄기 시작해, 주가 하락을 값만의 문제로 보기 어렵습니다."
+      },
+      {
+        "name": "hard flat revenue, most prices fall",
+        "side": "ordersTurn",
+        "kind": {
+          "kind": "demand",
+          "word": "수요 주도 하락",
+          "side": "ordersTurn",
+          "tight": [],
+          "judged": []
+        },
+        "text": "주문 쪽은 대만 공급망 10월 매출 1년 전보다 0.0%이고, 주가는 3개 묶음 중 2개가 한 달 새 내렸습니다. 주문 쪽 숫자가 줄기 시작해, 주가 하락을 값만의 문제로 보기 어렵습니다."
+      },
+      {
+        "name": "late revenue only, all prices fall, funding absent",
+        "side": "priceOnly",
+        "kind": {
+          "kind": "price",
+          "word": "가격만 하락",
+          "side": "priceOnly",
+          "tight": [],
+          "judged": []
+        },
+        "text": "주문 쪽은 대만 공급망 10월 매출 1년 전보다 +10.0%이고, 주가는 묶음 모두 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다."
+      },
+      {
+        "name": "revenue falls but capex rises",
+        "side": "ordersTurn",
+        "kind": {
+          "kind": "demand",
+          "word": "수요 주도 하락",
+          "side": "ordersTurn",
+          "tight": [],
+          "judged": []
+        },
+        "text": "주문 쪽은 대만 공급망 10월 매출 1년 전보다 -1.0%, 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 묶음 모두 한 달 새 내렸습니다. 주문 쪽 숫자가 줄기 시작해, 주가 하락을 값만의 문제로 보기 어렵습니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다."
+      },
+      {
+        "name": "cheap financing unclear, mixed rates",
+        "side": "priceOnly",
+        "kind": {
+          "kind": "price",
+          "word": "가격만 하락",
+          "side": "priceOnly",
+          "tight": [],
+          "judged": [
+            "rates"
+          ]
+        },
+        "text": "주문 쪽은 대만 공급망 10월 매출 1년 전보다 +10.0%이고, 주가는 묶음 모두 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다."
+      }
+    ],
+    "missingTaiwanBaseline": {
+      "code": "2330",
+      "displayed": 16,
+      "measured": 15,
+      "before": 62.3,
+      "after": 62.9
+    },
+    "lateTaiwanStillUsed": {
+      "month": "2026-10",
+      "late": true
+    },
+    "sameLayerDifferentPopulations": {
+      "per": {
+        "id": "semiconductor:synthetic",
+        "name": "synthetic",
+        "listed": 4,
+        "measured": 3,
+        "lossMakers": [],
+        "trailingPe": 0.1,
+        "forwardPe": 0.1,
+        "members": [
+          {
+            "sym": "AA",
+            "trailingPe": 0.1,
+            "forwardPe": 0.1
+          },
+          {
+            "sym": "BB",
+            "trailingPe": 0.1,
+            "forwardPe": 0.1
+          },
+          {
+            "sym": "CC",
+            "trailingPe": 0.1,
+            "forwardPe": 0.1
+          }
+        ]
+      },
+      "flowGroups": 0,
+      "stockPe": null
+    },
+    "missingHistForecast": {
+      "beats": {
+        "beat": 3,
+        "measured": 3,
+        "quarter": "2026-10"
+      },
+      "tag": "confirmed"
+    },
+    "reusedQuarter": [
+      {
+        "end": "2026-02-15",
+        "endRange": [
+          "2026-01-01",
+          "2026-02-15"
+        ],
+        "ocf": 50,
+        "capex": 4,
+        "fcf": 46
+      },
+      {
+        "end": "2026-03-31",
+        "endRange": [
+          "2026-02-15",
+          "2026-03-31"
+        ],
+        "ocf": 60,
+        "capex": 4,
+        "fcf": 56
+      }
+    ],
+    "roundedPriceThreshold": {
+      "raw": -4.96,
+      "displayed": -5,
+      "tag": "compression"
+    },
+    "fundingAtEarlierClock": {
+      "requested": "2026-11-20T23:00:00.000Z",
+      "ratesAsOf": "2026-12-03"
+    },
+    "profitBaseline": {
+      "roundedRevenueTimesGrossMarginBn": [
+        219,
+        41.25,
+        19.8
+      ],
+      "ratioPct": [
+        78.20032137118372,
+        14.729512587038029,
+        7.070166041778253
+      ],
+      "quotedPct": [
+        79,
+        14,
+        7
+      ],
+      "method": "이익 몫 기준선: 층별 연환산 매출 × 총이익률(반도체 약 3,000억 달러 × 73%, 인프라 약 750억 달러 × 55%, 앱 약 600억 달러 × 33%)을 층 전체 총이익에 대한 비중으로 나타낸 2026년 4월 외부 분석의 추정치입니다. 비교 기준인 클라우드 스택에서는 앱이 총이익의 약 70%, 반도체가 약 6%를 가져갑니다. 회사 공시로 다시 계산하지 않았고, 한 시점의 추정이라 상태어를 붙이지 않습니다."
+    }
+  }
+}

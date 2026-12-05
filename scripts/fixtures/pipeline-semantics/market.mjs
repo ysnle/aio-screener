@@ -17,8 +17,9 @@ export const cases = [
     assert.equal(temperatureStateLabel(mixed), '냉각·과열 혼재');
     assert.equal(temperatureStateLabel({ state: 'none', cold: 1, hot: 0 }), '일부 냉각');
     assert.equal(temperatureStateLabel({ state: 'none', cold: 0, hot: 0 }), '극단 요소 없음');
-    assert.equal(temperatureStateLabel({ state: 'cold', cold: 3, hot: 0 }), '강한 냉각');
-    assert.equal(temperatureStateLabel({ state: 'hot', cold: 0, hot: 3 }), '강한 과열');
+    // v60.86: the extreme states name the pace they measure, not a level (a cold market sat at 72% of its 52-week range).
+    assert.equal(temperatureStateLabel({ state: 'cold', cold: 3, hot: 0 }), '빠른 냉각');
+    assert.equal(temperatureStateLabel({ state: 'hot', cold: 0, hot: 3 }), '빠른 과열');
   } },
   { id: 'RUN6-SMH-01', name: 'the money-flow SMH move is the completed history close the 주도 영역 line prints, not a later rotation bar', run: async ({ load }) => {
     const { buildMarketFlow } = await load('src/domain/market/regime/market-flow.js');

@@ -1,0 +1,325 @@
+{
+  "revision": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "scenario": "Original Git closes and market snapshot; substitute BTC tick matches the rounded move from the failed runner log, not its missing raw quote",
+  "originalQuote": {
+    "evidenceId": "market.crypto.btc:e83c8262",
+    "metricId": "market.crypto.btc",
+    "metricIdBasis": "supplied",
+    "valueKind": "price",
+    "valueKindBasis": "supplied",
+    "instrumentId": "BTC-USD",
+    "value": 50541.55,
+    "previousValue": 52760.890625,
+    "changePct": -4.206412360955094,
+    "unit": "USD",
+    "source": "Yahoo chart",
+    "sourceKind": "T3_PUBLIC_DELAYED",
+    "observedAt": "2026-12-04T17:20:59.000Z",
+    "fetchedAt": "2026-12-04T17:21:04.818Z",
+    "lastSuccessfulAt": "2026-12-04T17:20:59.000Z",
+    "session": "CURRENT_SESSION",
+    "quality": "CURRENT",
+    "changeBasis": "provider-previous-value",
+    "valueBasis": "provider-current-value",
+    "allowedUse": "current-with-session-and-delay-gate",
+    "delayedByMs": 5818,
+    "venue": "CCC"
+  },
+  "replayAt": "2026-12-04T17:22:03.970Z",
+  "syntheticPrice": 50228.78,
+  "cases": [
+    {
+      "name": "published quote stays below the live materiality threshold",
+      "text": "12/3 종가 비트코인 -10.4%. 평소 하루 변동의 5.3배입니다.",
+      "fact": {
+        "id": "price:btc:2026-12-03",
+        "kind": "price",
+        "asset": "btc",
+        "label": "비트코인",
+        "assetKind": "crypto",
+        "date": "2026-12-03",
+        "value": 52761.32,
+        "unit": "pct",
+        "valueUnit": "level",
+        "changeUnit": "pct",
+        "change": -10.3735,
+        "week": -11.0586,
+        "z": -5.26,
+        "zWeek": -2.5,
+        "weekCounts": true,
+        "topics": [
+          "crypto"
+        ],
+        "subjects": [],
+        "weight": 92,
+        "materiality": 92,
+        "rank": "lead",
+        "unusual": true,
+        "sizedBy": "day"
+      },
+      "evidence": {
+        "asOf": "2026-12-03",
+        "asOfBy": {
+          "change1d": "2026-12-03",
+          "week5d": "2026-12-03",
+          "zWeek": "2026-12-03",
+          "z1d": "2026-12-03",
+          "size": "2026-12-03"
+        },
+        "values": {
+          "change1d": -10.3735,
+          "week5d": -11.0586,
+          "zWeek": 2.5,
+          "z1d": 5.26,
+          "size": 5.26
+        }
+      },
+      "claim": null,
+      "issues": []
+    },
+    {
+      "name": "observed BTC and previous close through current producer/validator",
+      "text": "12/3 종가 대비 지금 비트코인 -4.8%. 5거래일 -16.2%로 평소 5거래일 변동의 3.6배입니다.",
+      "fact": {
+        "id": "price:btc:2026-12-04",
+        "kind": "price",
+        "asset": "btc",
+        "label": "비트코인",
+        "assetKind": "crypto",
+        "date": "2026-12-04",
+        "value": 50228.78,
+        "unit": "pct",
+        "valueUnit": "level",
+        "changeUnit": "pct",
+        "change": -4.8,
+        "week": -16.2288,
+        "z": -2.08,
+        "zWeek": -3.64,
+        "weekCounts": true,
+        "topics": [
+          "crypto"
+        ],
+        "subjects": [],
+        "weight": 64,
+        "basis": "live",
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "closeDate": "2026-12-03",
+        "closeValue": 52761.32,
+        "materiality": 64,
+        "rank": "lead",
+        "unusual": true,
+        "sizedBy": "week"
+      },
+      "evidence": {
+        "asOf": "2026-12-04",
+        "asOfBy": {
+          "change1d": "2026-12-04",
+          "week5d": "2026-12-04",
+          "zWeek": "2026-12-04",
+          "z1d": "2026-12-04",
+          "size": "2026-12-04"
+        },
+        "values": {
+          "change1d": -4.8,
+          "week5d": -16.2288,
+          "zWeek": 3.64,
+          "z1d": 2.08,
+          "size": 3.64
+        }
+      },
+      "claim": {
+        "subject": "btc",
+        "measure": "close",
+        "word": null,
+        "asOf": "2026-12-03",
+        "figures": []
+      },
+      "issues": [
+        {
+          "check": "f-asof",
+          "level": "error",
+          "subject": "btc",
+          "message": "btc/close dated 2026-12-03, its data is 2026-12-04"
+        }
+      ]
+    },
+    {
+      "name": "add ticker close date/value from the same ledger fact",
+      "text": "12/3 종가 대비 지금 비트코인 -4.8%. 5거래일 -16.2%로 평소 5거래일 변동의 3.6배입니다.",
+      "fact": {
+        "id": "price:btc:2026-12-04",
+        "kind": "price",
+        "asset": "btc",
+        "label": "비트코인",
+        "assetKind": "crypto",
+        "date": "2026-12-04",
+        "value": 50228.78,
+        "unit": "pct",
+        "valueUnit": "level",
+        "changeUnit": "pct",
+        "change": -4.8,
+        "week": -16.2288,
+        "z": -2.08,
+        "zWeek": -3.64,
+        "weekCounts": true,
+        "topics": [
+          "crypto"
+        ],
+        "subjects": [],
+        "weight": 64,
+        "basis": "live",
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "closeDate": "2026-12-03",
+        "closeValue": 52761.32,
+        "materiality": 64,
+        "rank": "lead",
+        "unusual": true,
+        "sizedBy": "week"
+      },
+      "evidence": {
+        "asOf": "2026-12-04",
+        "asOfBy": {
+          "change1d": "2026-12-04",
+          "week5d": "2026-12-04",
+          "zWeek": "2026-12-04",
+          "z1d": "2026-12-04",
+          "size": "2026-12-04",
+          "close": "2026-12-03"
+        },
+        "values": {
+          "change1d": -4.8,
+          "week5d": -16.2288,
+          "zWeek": 3.64,
+          "z1d": 2.08,
+          "size": 3.64,
+          "close": 52761.32
+        }
+      },
+      "claim": {
+        "subject": "btc",
+        "measure": "close",
+        "word": null,
+        "asOf": "2026-12-03",
+        "figures": []
+      },
+      "issues": []
+    },
+    {
+      "name": "same-day close claimed against an explicitly previous close",
+      "text": "12/3 종가 대비 지금 비트코인 -4.8%. 5거래일 -16.2%로 평소 5거래일 변동의 3.6배입니다.",
+      "fact": {
+        "id": "price:btc:2026-12-04",
+        "kind": "price",
+        "asset": "btc",
+        "label": "비트코인",
+        "assetKind": "crypto",
+        "date": "2026-12-04",
+        "value": 50228.78,
+        "unit": "pct",
+        "valueUnit": "level",
+        "changeUnit": "pct",
+        "change": -4.8,
+        "week": -16.2288,
+        "z": -2.08,
+        "zWeek": -3.64,
+        "weekCounts": true,
+        "topics": [
+          "crypto"
+        ],
+        "subjects": [],
+        "weight": 64,
+        "basis": "live",
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "closeDate": "2026-12-03",
+        "closeValue": 52761.32,
+        "materiality": 64,
+        "rank": "lead",
+        "unusual": true,
+        "sizedBy": "week"
+      },
+      "evidence": {
+        "asOf": "2026-12-04",
+        "asOfBy": {
+          "change1d": "2026-12-04",
+          "week5d": "2026-12-04",
+          "zWeek": "2026-12-04",
+          "z1d": "2026-12-04",
+          "size": "2026-12-04",
+          "close": "2026-12-03"
+        },
+        "values": {
+          "change1d": -4.8,
+          "week5d": -16.2288,
+          "zWeek": 3.64,
+          "z1d": 2.08,
+          "size": 3.64,
+          "close": 52761.32
+        }
+      },
+      "claim": {
+        "subject": "btc",
+        "measure": "close",
+        "word": null,
+        "asOf": "2026-12-04",
+        "figures": []
+      },
+      "issues": [
+        {
+          "check": "f-asof",
+          "level": "error",
+          "subject": "btc",
+          "message": "btc/close dated 2026-12-04, its data is 2026-12-03"
+        }
+      ]
+    },
+    {
+      "name": "original completed BTC without a current reading",
+      "text": "12/3 종가 비트코인 -10.4%. 평소 하루 변동의 5.3배입니다.",
+      "fact": {
+        "id": "price:btc:2026-12-03",
+        "kind": "price",
+        "asset": "btc",
+        "label": "비트코인",
+        "assetKind": "crypto",
+        "date": "2026-12-03",
+        "value": 52761.32,
+        "unit": "pct",
+        "valueUnit": "level",
+        "changeUnit": "pct",
+        "change": -10.3735,
+        "week": -11.0586,
+        "z": -5.26,
+        "zWeek": -2.5,
+        "weekCounts": true,
+        "topics": [
+          "crypto"
+        ],
+        "subjects": [],
+        "weight": 92,
+        "materiality": 92,
+        "rank": "lead",
+        "unusual": true,
+        "sizedBy": "day"
+      },
+      "evidence": {
+        "asOf": "2026-12-03",
+        "asOfBy": {
+          "change1d": "2026-12-03",
+          "week5d": "2026-12-03",
+          "zWeek": "2026-12-03",
+          "z1d": "2026-12-03",
+          "size": "2026-12-03"
+        },
+        "values": {
+          "change1d": -10.3735,
+          "week5d": -11.0586,
+          "zWeek": 2.5,
+          "z1d": 5.26,
+          "size": 5.26
+        }
+      },
+      "claim": null,
+      "issues": []
+    }
+  ]
+}

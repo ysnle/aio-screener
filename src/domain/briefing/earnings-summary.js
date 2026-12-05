@@ -9,7 +9,7 @@
 //   - guidance: the next quarter's revenue guidance midpoint against this quarter's revenue (computed here, basis named),
 //     and against the next quarter's consensus only when the calendar holds that quarter's estimate — else "자료 없음";
 //   - the reaction (event-briefs.js reportReaction);
-//   - what the week list asked of the report (market-movers.js aheadWhy) and the brief's own answer, or "자료 없음".
+//   - what the week list asked of the report (market-movers.js aheadWhy) and the brief's own answer; unanswered, no line.
 // Shape: a small figure table (rows) and at most three read lines — the house rule "one visual + short reading".
 // watched-outcome.js composes its one-line outcome from this module's parts; no reader composes its own.
 import { say, sayJoin, claim, NOTHING } from '../shared/claim.js';
@@ -21,6 +21,8 @@ import { MOVER_BY_SYMBOL } from './market-movers.js';
 const pct = (subject, measure, value, asOf, label, digits = 1) => claim({ subject, measure, asOf, figures: [{ value, unit: 'pct', basis: measure, label, digits }] });
 const subjectOf = (brief) => `stock:${String(brief?.symbol || '').toUpperCase()}`;
 const dayOf = (brief) => String(brief?.eventDate || '').slice(0, 10) || null;
+// The guide's face name (src/domain/content/face-terms.js: 가이던스 → 회사 전망).
+const GUIDE_NEXT_QUARTER = '다음 분기 매출 회사 전망';
 
 /** The brief with the calendar estimate filled at read time (a brief assembled before its calendar row was read). */
 export function filledBrief(stored, calendar = null) {
@@ -99,7 +101,7 @@ export { guidanceMidpoint };
 /**
  * Next quarter's revenue guidance: its midpoint against this quarter's reported revenue (ours, basis named), and against
  * the next quarter's consensus when the calendar holds a later report of the same company with a revenue estimate
- * (reaction-read.js nextQuarterGuide; without one, "시장 예상과 비교 자료 없음" — never a verdict word).
+ * (reaction-read.js nextQuarterGuide; without one, no comparison clause — never a verdict word).
  */
 export function guidanceRead(brief, calendar = null) {
   const next = nextQuarterGuide(brief, calendar);
@@ -111,7 +113,7 @@ export function guidanceRead(brief, calendar = null) {
   const revenue = (brief.figures || []).find((figure) => figure?.metric === 'revenue');
   const reported = revenue ? guidanceMidpoint(String(revenue.value).split(/;\s*/)[0]) : null;
   const vsQuarter = mid && reported ? say('이번 분기 대비 {p}', { p: pct(subject, 'guidanceMidVsReported', (mid / reported - 1) * 100, day, '가이던스 중간값 / 이번 분기 매출') }) : NOTHING;
-  return sayJoin([say('{l} {v}', { l: '다음 분기 매출 가이던스', v: releaseValue(guide.value) }), vsQuarter, expectationSaid(next, subject, day)], ', ');
+  return sayJoin([say('{l} {v}', { l: GUIDE_NEXT_QUARTER, v: releaseValue(guide.value) }), vsQuarter, expectationSaid(next, subject, day)], ', ');
 }
 
 /** What the release said about next: the guidance label when the brief states a direction, else its first guidance row. */
@@ -119,7 +121,7 @@ export function guidanceSaid(brief) {
   const label = guidanceLabel(brief);
   if (label) return say(label);
   const row = (Array.isArray(brief?.guidance) ? brief.guidance : []).find((item) => item?.label && item.value);
-  return row ? say(/가이던스|전망/.test(row.label) ? '{l} {v}' : '가이던스 {l} {v}', { l: row.label, v: koreanReleaseText(row.value) }) : NOTHING;
+  return row ? say(/가이던스|전망/.test(row.label) ? '{l} {v}' : '회사 전망 {l} {v}', { l: row.label, v: koreanReleaseText(row.value) }) : NOTHING;
 }
 
 /** The one reaction (event-briefs.js reportReaction): the first session's close once it is in, else the latest trade. */
@@ -185,7 +187,7 @@ export function reactionGap(brief, { afterHours = null, calendar = null, reports
   const subject = subjectOf(brief);
   const reaction = reactionSaid(brief, afterHours, brief.symbol, day);
   const next = nextQuarterGuide(brief, calendar);
-  const guide = next ? sayJoin([say('다음 분기 매출 가이던스 {v}', { v: releaseValue(next.row.value) }), expectationSaid(next, subject, day)], ', ') : NOTHING;
+  const guide = next ? sayJoin([say('{l} {v}', { l: GUIDE_NEXT_QUARTER, v: releaseValue(next.row.value) }), expectationSaid(next, subject, day)], ', ') : NOTHING;
   const lead = say('결과와 반대 방향의 반응: {r}.', { r: reaction });
   const said = sayJoin([lead, guide.text ? say('{g}.', { g: guide }) : NOTHING], ' ');
   const session = r?.firstDate || day;
@@ -216,7 +218,8 @@ export function earningsSummary(stored, { afterHours = null, calendar = null, wh
   const subject = asked ? questionSubject(asked) : '';
   const answer = subject ? questionAnswer(brief, asked) : null;
   const question = subject ? { subject, answer } : null;
-  const questionLine = question ? say('{s}: {a}', { s: subject, a: answer || '자료 없음' }) : NOTHING;
+  // An unanswered question stays off the face (DESIGN §6.1-8: no "자료 없음" line); `question` keeps it for the folds.
+  const questionLine = question && answer ? say('{s}: {a}', { s: subject, a: answer }) : NOTHING;
   const lines = [result.text ? say('결과 {r}', { r: result }) : NOTHING, guidance, sayJoin([reaction.text ? say('주가 {r}', { r: reaction }) : NOTHING, questionLine], ' · ')].filter((line) => line.text);
   const gap = reactionGap(brief, { afterHours, calendar, reports });
   return { symbol: brief.symbol, name: brief.nameKo || brief.symbol, day, rows, lines, question, gap, said: sayJoin(gap ? [...lines, gap.said] : lines, ' / '),

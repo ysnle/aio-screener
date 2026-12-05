@@ -45,7 +45,11 @@ assert.ok(trend.evidence.some(([label]) => /단기 추세/.test(label)) && trend
   const known = (id) => (regime.axes.find((axis) => axis.id === id)?.state || 'unknown') !== 'unknown';
   const shared = [...new Set(Object.values(CHAPTER_AXES).flat())].filter((id) => US_AXIS_IDS.includes(id) && known(id));
   const missing = [...shared.filter((id) => !heads.get(id)?.headline), ...Object.entries(macroRead.sharedGauges).filter(([id, extra]) => (known(id) || id === 'korea') && !extra.headline).map(([id]) => `gauge:${id}`)];
-  assert.ok(shared.includes('volatility') && missing.length === 0, `v60.85 every shared 매크로 axis has a headline: missing ${JSON.stringify(missing)}`);
+  // Every macro-read axis has an owning chapter (oil and dollar were split into chapters; the shared 유가와 달러 axis stays owned).
+  const owned = new Set(Object.values(CHAPTER_AXES).flat());
+  const orphaned = [...heads.keys()].filter((id) => !owned.has(id));
+  assert.deepEqual(orphaned, [], `v60.86 every 매크로 axis has an owning chapter: orphaned ${JSON.stringify(orphaned)}`);
+  assert.ok(shared.includes('volatility') && missing.length === 0,`v60.85 every shared 매크로 axis has a headline: missing ${JSON.stringify(missing)}`);
   assert.match(heads.get('volatility').headline, /^VIX \d+\.\d+ \(5일 [+−-]?\d+%\)$/, 'v60.85 the volatility headline is the verdict\'s VIX level and 5-session change');
 }
 
@@ -342,7 +346,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   // Audit 6: WTI and Brent 20-session moves in opposite directions are 엇갈림, not "유가 하락 진행 중".
   const wtiDown = /WTI 20거래일 -/.test(model.rateHub.pathsDown.find((path) => path.id === 'oil').evidence);
   const split = buildMacroCrossroads({ read: { ...read, oil: { brent20: wtiDown ? 0.9 : -0.9, basis: 'futures', abnormal: false } }, macroHistory, history: rows, events }).rateHub.pathsDown.find((path) => path.id === 'oil');
-  if (/WTI 20거래일 [+-]/.test(split.evidence)) assert.ok(split.stateText === '혼재' && split.ok == null && /브렌트 [+-]0\.9%/.test(split.evidence), 'audit 6: the WTI/Brent split is labelled 혼재 with both moves');
+  if (/WTI 20거래일 [+-]/.test(split.evidence)) assert.ok(split.stateText === '두 유가 엇갈림' && split.ok == null && /브렌트 [+-]0\.9%/.test(split.evidence), 'audit 6: the WTI/Brent split is labelled 혼재 with both moves');
   // Audit D4: the rate hub's "유가 하락" path uses the chain's -5% line, not any decline below zero.
   {
     const withWti = (pct) => { const out = rows.map((row) => ({ ...row })); const idx = out.map((row, i) => (Number(row.wti) > 0 ? i : -1)).filter((i) => i >= 0); const tail = idx.slice(-21); idx.forEach((i) => { out[i].wti = 70; }); tail.forEach((i, k) => { out[i].wti = 70 * (1 + pct / 100 * k / 20); }); return out; };
@@ -423,7 +427,7 @@ console.log('scenario guidance fixture (basis card): PASS');
     assert.match(usFirst.text, / 한국은 가장 오른 곳이 k1\(\+20\.0%\), k2\(\+12\.0%\)이고, 가장 내린 곳이 k4\(-23\.0%\)/, 'v57.54: Korea follows as one short secondary line');
   }
   const themeText = renderThemePlaybookContext(playbook, { query: '반도체 지금 분할로 들어가도 돼?' });
-  assert.match(themeText, /반도체: 추세 속 조정/, 'P1743: a named theme is always in the AI block');
+  assert.match(themeText, /반도체: 선도 속 조정/, 'P1743: a named theme is always in the AI block');
   assert.match(themeText, /가설이 깨지는 신호/);
   assert.doesNotMatch(themeText, noProbability); assert.doesNotMatch(themeText, noInstruction);
   assert.match(themeText, /레버리지·포지션 쏠림은 직접 자료가 없다/, 'P1743: positioning claims need a web source');
@@ -466,18 +470,40 @@ console.log('scenario guidance fixture (basis card): PASS');
   // Live 2026-10-21: a held theme (state null, 판정 보류) is not a stage move by design, and the first live theme was one;
   // the fixture moves the first theme that has a stage. v59.49 (CI 10-30 07:37Z): on a day every live theme was held there
   // was none and the gate failed on the market, so the baseline gives the first theme a stage when none has one.
-  const baseline = JSON.parse(JSON.stringify(state1));
-  assert.ok(baseline.themes.length > 0, 'P1743: the state carries theme rows');
-  // Move between two single leaders; reordering the same tied set is intentionally not a transition.
-  baseline.crossroads.tiedIds = [];
-  baseline.crossroads.leadId ||= baseline.crossroads.items[0].id;
-  if (!baseline.themes.some((row) => row.state)) baseline.themes[0].state = 'leading';
-  const moved = JSON.parse(JSON.stringify(baseline));
-  moved.crossroads.leadId = moved.crossroads.items.find((item) => item.id !== baseline.crossroads.leadId).id;
-  const stagedTheme = moved.themes.find((row) => row.state);
-  stagedTheme.state = stagedTheme.state === 'leading' ? 'weak' : 'leading';
-  const diffs = diffSnapshots(moved, baseline, 'T');
-  assert.ok(diffs.some((row) => row.kind === 'lead') && diffs.some((row) => row.kind === 'theme'), 'P1743: lead and theme-stage changes are logged');
+  // refresh-screener failed 3 times on 12/3 07:25-09:25Z: diffSnapshots compares a stage only on a row that names
+  // its benchmark, and a withheld row has none (benchmark: relative?.field). On 12/3 every US theme waited for RSP and the
+  // fresh KR screener rows for KOSPI, so the fallback above gave themes[0] a stage without a benchmark and no move was
+  // logged. The fallback now stages a row the way the producer would (stage and benchmark together), and the check also
+  // runs on an all-withheld copy of the live state, so the data of the day no longer decides whether this branch is read.
+  assert.ok(state1.themes.length > 0, 'P1743: the state carries theme rows');
+  const stagedSnapshot = (state) => {
+    const baseline = JSON.parse(JSON.stringify(state));
+    // Move between two single leaders; reordering the same tied set is intentionally not a transition.
+    baseline.crossroads.tiedIds = [];
+    baseline.crossroads.leadId ||= baseline.crossroads.items[0].id;
+    if (!baseline.themes.some((row) => row.state && row.benchmark)) Object.assign(baseline.themes[0], { state: 'leading', benchmark: baseline.themes[0].market === 'KR' ? 'kospi' : 'rsp' });
+    return baseline;
+  };
+  const moveOf = (baseline) => {
+    const moved = JSON.parse(JSON.stringify(baseline));
+    moved.crossroads.leadId = moved.crossroads.items.find((item) => item.id !== baseline.crossroads.leadId).id;
+    const stagedTheme = moved.themes.find((row) => row.state && row.benchmark);
+    stagedTheme.state = stagedTheme.state === 'leading' ? 'weak' : 'leading';
+    return diffSnapshots(moved, baseline, 'T');
+  };
+  const withheld = { ...state1, themes: state1.themes.map((row) => ({ ...row, state: null, stateLabel: '판정 보류', benchmark: null })) };
+  for (const [label, state] of [['live state', state1], ['every theme withheld', withheld]]) {
+    const diffs = moveOf(stagedSnapshot(state));
+    assert.ok(diffs.some((row) => row.kind === 'lead') && diffs.some((row) => row.kind === 'theme'), `P1743: lead and theme-stage changes are logged (${label})`);
+  }
+  {
+    // The 12/3 fallback (a stage with no benchmark) is not comparable by design, so it can never prove the theme branch.
+    const bare = JSON.parse(JSON.stringify(withheld));
+    bare.themes[0].state = 'leading';
+    const moved = JSON.parse(JSON.stringify(bare));
+    moved.themes[0].state = 'weak';
+    assert.ok(!diffSnapshots(moved, bare, 'T').some((row) => row.kind === 'theme'), 'v60.86 a stage without a benchmark is never logged as a move (why the fallback stages both)');
+  }
   {
     // v60.52: a swap of met conditions at the same count, and price evidence lost, are logged; a date roll alone is not.
     const branch = (conditions, pricingTone) => ({ crossroads: { items: [{ id: 'aibust', title: 'AI 주도 약화 — x', met: conditions.filter(([, ok]) => ok).length, total: 3, known: 3, conditions, pricingTone }] } });
@@ -680,19 +706,19 @@ console.log('scenario guidance fixture (basis card): PASS');
     const mh = { schemaVersion: 'macro-history.v1', series: { hyOas: { observations: hyObs(rise) } } };
     const macroRead = buildMacroRead({ macro: { hyOAS: 3.16, hyOASDelta5: 0.13 }, macroHistory: mh, regime: { axes: [{ id: 'credit', state: 'burden' }] } });
     const branch = buildMacroChain({ macro: { hyOAS: 3.16, hyOASDelta5: 0.13 }, macroHistory: mh, regime: { axes: [{ id: 'credit', state: 'burden' }] } }).branches.find((b) => b.id === 'credit');
-    assert.ok(/20거래일 \+\d+bp 확대/.test(branch.effect) && !/수준이 부담/.test(branch.effect), `v57.83 the credit chain names the 20-session widening (${branch.effect})`);
+    assert.ok(/20거래일 \+\d+bp 확대/.test(branch.plain) && !/수준이 부담/.test(branch.plain), `v57.83 the credit chain names the 20-session widening (${branch.plain})`);
     assert.match(macroRead.sharedGauges.credit.gauge.label, /20거래일(?:\(\d+\/\d+ → \d+\/\d+\))? 변화/, 'v57.83 the credit gauge draws the input that decided the burden (v60.85: the window may name its dates)');
     // The level is the observation the axis read (its `observation`), never a snapshot beside another observation's change.
     const levelAxis = { id: 'credit', state: 'burden', observation: { level: 480, change5: 2, change20: null, asOf: days.at(-1), source: 'snapshot' } };
-    assert.match(buildMacroChain({ macroHistory: mh, regime: { axes: [levelAxis] } }).branches.find((b) => b.id === 'credit').effect, /스프레드 수준\(480bp\)이 부담 구간/, 'v57.83 a level burden still says the level');
+    assert.match(buildMacroChain({ macroHistory: mh, regime: { axes: [levelAxis] } }).branches.find((b) => b.id === 'credit').plain, /스프레드 수준\(480bp\)이 부담 구간/, 'v57.83 a level burden still says the level');
     // A 중립 names the 양호 condition it misses with its value, and never calls a -19bp week small.
     const quiet = Array.from({ length: 70 }, (_, i) => [`2026-${String(8 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`, 3.2]);
     const cccWide = quiet.map(([day], i) => [day, 6 + i * 0.05]);
     const neutralMh = { schemaVersion: 'macro-history.v1', series: { hyOas: { observations: quiet }, cccOas: { observations: cccWide } } };
     const neutralAxis = { id: 'credit', state: 'neutral', observation: { level: 323, change5: -19, change20: 0, asOf: quiet.at(-1)[0], source: 'macro-history' } };
-    const neutralEffect = buildMacroChain({ macroHistory: neutralMh, regime: { axes: [neutralAxis] } }).branches.find((b) => b.id === 'credit').effect;
+    const neutralEffect = buildMacroChain({ macroHistory: neutralMh, regime: { axes: [neutralAxis] } }).branches.find((b) => b.id === 'credit').plain;
     assert.ok(/5거래일 -19bp/.test(neutralEffect) && /CCC와 하이일드의 60관측 확대 차이 \d+bp\(양호는 150bp 미만\)/.test(neutralEffect) && !/작지만|수준이나/.test(neutralEffect), `v60.30 a credit 중립 names its own cause and figure (${neutralEffect})`);
-    const levelNeutral = buildMacroChain({ regime: { axes: [{ ...neutralAxis, observation: { level: 372, change5: 2, change20: 4, asOf: '2026-11-13', source: 'snapshot' } }] } }).branches.find((b) => b.id === 'credit').effect;
+    const levelNeutral = buildMacroChain({ regime: { axes: [{ ...neutralAxis, observation: { level: 372, change5: 2, change20: 4, asOf: '2026-11-13', source: 'snapshot' } }] } }).branches.find((b) => b.id === 'credit').plain;
     assert.match(levelNeutral, /수준 372bp\(양호는 350bp 미만\)/, 'v60.30 a level-held 중립 names the level');
   }
   const latch = latchedState([{ date: 'a', value: 40 }, { date: 'b', value: 30 }, { date: 'c', value: 26 }], (p) => p.value >= 35, (p) => p.value < 25);
@@ -954,7 +980,9 @@ console.log('scenario guidance fixture (basis card): PASS');
   const oilNode = (await import('../src/domain/macro/macro-chain.js')).buildMacroChain({ history: oilHistory }).nodes.find((node) => node.id === 'oil');
   const oilModel = buildMacroCrossroads({ read: oilRead, history: oilHistory });
   const hubOil = oilModel.rateHub.pathsDown.find((path) => path.id === 'oil');
-  assert.ok(oilRead.oil.held && oilNode.held && oilNode.impact === 'unknown' && hubOil.stateText === '혼재' && hubOil.ok == null
+  const { OIL_PATH_WORDS } = await import('../src/domain/macro/macro-signals.js');
+  // v60.86: the hub's chip and the chain's oil clause are the one oil vocabulary's (macro-signals.js OIL_PATH_WORDS).
+  assert.ok(oilRead.oil.held && oilNode.held && oilNode.impact === 'unknown' && hubOil.stateText === OIL_PATH_WORDS.held.word && oilNode.plain === OIL_PATH_WORDS.held.said && hubOil.ok == null
     // v57.86 (live review): both moves sit below the 유가 안정 line, so the held pair still answers it; a split answer stays null.
     && oilModel.items.find((item) => item.id === 'softland').conditions[2][1] === true && oilRead.axes.find((axis) => axis.id === 'commodities').caveat,
     `v57.81 one oil read when the Brent−WTI spread breaks (node ${oilNode.value}; hub ${hubOil.stateText}; ${oilRead.oil.sentence})`);
@@ -971,7 +999,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   // The index is a row of the 신용 chapter (the liquidity cards are gone); the chapter needs a high-yield spread to exist.
   const { buildMacroChapters } = await import('../src/domain/macro/macro-chapters.js');
   const hyObs = Array.from({ length: 60 }, (_, i) => [new Date(Date.parse(nfciObs.at(-1)[0]) - (59 - i) * 86400000).toISOString().slice(0, 10), 3]);
-  const creditRow = buildMacroChapters({ macroHistory: mhOf({ financialConditions: nfciObs, hyOas: hyObs }) }).chapters.find((chapter) => chapter.id === 'credit').detail.find(([name]) => name === '금융여건 지수')[1];
+  const creditRow = buildMacroChapters({ macroHistory: mhOf({ financialConditions: nfciObs, hyOas: hyObs }) }).chapters.find((chapter) => chapter.id === 'credit').detail.find(([name]) => name.startsWith('금융여건 지수'))[1];
   const card = { changeText: creditRow.match(/4주 [+-][0-9.]+/)?.[0] };
   assert.ok(card.changeText === '4주 +0.05' && Math.abs(buildScenarioSignals({ macroHistory: nfciMh }).nfci4 - 0.05) < 1e-9, `v57.81 the NFCI card and the credit-stress condition share one 4-week window (${card.changeText})`);
   console.log('scenario guidance fixture (v57.81 macro gates, dead zones, PCE·CPI direction, one oil rule, ties, NFCI window): PASS');
@@ -1005,7 +1033,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   for (const id of ['semiconductor', 'ai_infra']) {
     assert.notEqual(row(id).state, 'leading', `v57.81 ${id} is not 주도 지속 during a -12.6% week with 50일선 위 ${row(id).above50}% (${row(id).stateLabel})`);
     assert.equal(row(id).state, 'fading', `v57.81 ${id} reads 추세 약화 확인 중`);
-    assert.match(row(id).stateLabel, /^추세 약화 확인 중 \(6개월·1개월, S&P 500 대비/, 'v57.81 the slow verdict names its windows and its index');
+    assert.match(row(id).stateLabel, /^선도 약화 확인 중 \(6개월·1개월, S&P 500 대비/, 'v57.81 the slow verdict names its windows and its index');
     assert.match(row(id).stateLabel, /최근 5거래일 -12\.\d%\(S&P 500 대비 -11\.\d%p\).*1개월 판정 보류/, `v57.81 the week that contradicts the month is printed (${row(id).stateLabel})`);
     assert.ok(!row(id).favored.includes('hold'), 'v57.81 보유 유지 is not favoured once the stage does not hold');
   }
@@ -1100,7 +1128,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   assert.ok(relativeBand('ret1m') === 4.3 && relativeBand('ret6m') === 10.6, 'audit 2026-10-17 D4: the band scales with the window (15%/yr tracking error ≈ 4.3%p a month)');
   // Clean case: ahead of the S&P on both windows, a positive week and most members above the 50-day line stays 주도.
   assert.equal(row('software').state, 'leading', `v57.81 a confirmed index-relative leader stays 주도 지속 (${row('software').stateLabel})`);
-  assert.match(row('software').stateLabel, /^주도 지속 \(6개월·1개월, S&P 500 대비\)$/);
+  assert.match(row('software').stateLabel, /^선도 지속 \(6개월·1개월, S&P 500 대비\)$/);
   assert.match(row('software').choices.stage, /65%가 50일선 위/, 'v57.81 the stage choice text follows above50');
   assert.match(row('semiconductor').basisText.find((text) => text.startsWith('신용 안정')), /미충족$/, 'v57.81 neutral, widening credit does not meet 신용 안정 (shared creditStable rule)');
   assert.match(buildThemePlaybook({ usGroups: usGroups.slice(4), crossroads: cross, credit: 'favorable', benchmarks: { US: spx } }).themes[0].basisText.find((text) => text.startsWith('신용 안정')), /충족$/);
@@ -1109,7 +1137,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   assert.match(row('semi', 'KR').stateLabel, /코스피 대비/, 'v57.81 KR themes are read against KOSPI');
   const ai = renderThemePlaybookContext(pb, { query: '반도체' });
   assert.match(ai, /미국 10\/14, 한국 10\/15 확정 종가/);
-  assert.match(ai, /\[US\] 반도체: 추세 약화 확인 중[^\n]*\(5거래일 -12\.6%/, 'v57.81 the AI line names the window and the five-session move');
+  assert.match(ai, /\[US\] 반도체: 선도 약화 확인 중[^\n]*\(5거래일 -12\.6%/, 'v57.81 the AI line names the window and the five-session move');
   assert.doesNotMatch(ai, /매크로 부담에도 주도:[^\n]*반도체/, 'v57.81 the AI cannot be told semis lead during the break');
   // Rotation headline: dated window, no tag claim on thin tags, a broken strong side carries its week.
   assert.match(pb.rotation.text, /^최근 1개월\(9\/15~10\/14\) 미국 테마/, `v57.81 the rotation names its window (${pb.rotation.text})`);
@@ -1138,7 +1166,9 @@ console.log('scenario guidance fixture (basis card): PASS');
     const m = (sym, ret1m, ret3m, pctSma50, pctFrom52wHigh) => ({ sym, row: { ret1m, ret3m, ret5d: 1, pctSma50, adrPct: 2, pctFrom52wHigh, dollarVolume30d: sym === 'D' ? 5e6 : 5e8 } });
     const members = [m('A', 10, 30, 8, -3), m('B', 5, 20, 4, -10), m('C', 2, 5, 2, -20), m('D', -8, -15, -6, -40), m('E', 1, 6, 1, -18)];
     const criteria = themeCriteria({ row: { ret1m: 5, ret3m: 12, ret6m: 20, above50: 80, wind: { lead: 'head' } }, members, benchmark: { ret1m: 1, ret3m: 2, ret6m: 5, name: '지수' },
-      consensus: { rows: { A: { fwd: { up4w: 3, down4w: 0 } }, B: { fwd: { up4w: 2, down4w: 1 } }, C: { fwd: { up4w: 0, down4w: 1 } } } }, calendar: null, lead: { title: '시나리오 — 설명' } });
+      // v60.86: revisions count members by the stock page's rule (group-revisions.js), so each row carries its estimate date.
+      consensus: { rows: { A: { asOf: '2026-11-19T00:00:00Z', fwd: { up4w: 3, down4w: 0 } }, B: { asOf: '2026-11-19T00:00:00Z', fwd: { up4w: 2, down4w: 1 } }, C: { asOf: '2026-11-19T00:00:00Z', fwd: { up4w: 0, down4w: 1 } } } }, calendar: null, lead: { title: '시나리오 — 설명' }, nowMs: Date.parse('2026-11-20T00:00:00Z') });
+    assert.match(criteria.items.find((item) => item.id === 'revisions').value, /^최근 4주 상향 우위 1종목, 하향 우위 0종목\(전망 확인 3\/5종목\)$/, 'v60.86 the revisions criterion counts members leaning each way, not summed analyst counts');
     assert.equal(criteria.items.length, 6, 'v58.75 six theme criteria');
     assert.ok(criteria.items.every((item) => typeof item.label === 'string' && typeof item.value === 'string' && typeof item.principle === 'string' && [true, false, null].includes(item.met)), 'v58.75 criteria item shape');
     assert.deepEqual(criteria.items.map((item) => item.met), [true, true, true, null, true, false], 'v58.75 criteria results (calendar missing = null)');
@@ -1161,7 +1191,7 @@ console.log('scenario guidance fixture (basis card): PASS');
   assert.ok(/1개월 순위는 장비\/소재가 올랐지만 최근 5거래일 -12\.9%로 크게 밀렸습니다/.test(detail.read) && !/옮겨 가는 중/.test(detail.read), `v57.81 theme detail (${detail.read})`);
   // Stage chips: the producer's 'current' status renders them.
   const state = { status: SCENARIO_STATE_CURRENT, themes: [{ market: 'US', id: 'semiconductor', label: '반도체', state: 'fading', windLead: 'head', favored: ['wait'] }] };
-  assert.equal(themeStagesFor({ _aioScenarioState: state }, { symbol: 'NVDA', themeIds: ['semiconductor'] })[0]?.stateLabel, '추세 약화 확인 중', "v57.81 stage chips render with status 'current'");
+  assert.equal(themeStagesFor({ _aioScenarioState: state }, { symbol: 'NVDA', themeIds: ['semiconductor'] })[0]?.stateLabel, '선도 약화 확인 중', "v57.81 stage chips render with status 'current'");
   assert.deepEqual(themeStagesFor({ _aioScenarioState: { ...state, status: 'pending' } }, { symbol: 'NVDA', themeIds: ['semiconductor'] }), []);
   assert.match(readFileSync(new URL('./build-scenario-state.mjs', import.meta.url), 'utf8'), /status: SCENARIO_STATE_CURRENT/, 'v57.81 the producer writes the same constant the readers check');
   // Narrative: no "주도" for a theme/sector the packet shows down 3%+ over five sessions.

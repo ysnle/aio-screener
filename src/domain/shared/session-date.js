@@ -22,6 +22,11 @@ export function stampDay(value) {
   return text.length === 10 || text[10] === 'T' ? isoDay(text.slice(0, 10)) : null;
 }
 
+/** The first 'YYYY-MM-DD' inside a text ('2026-12-03 실적 발표' or 'Q3 (2026-12-03)'), else null. */
+export function firstIsoDay(value) {
+  return /\d{4}-\d{2}-\d{2}/.exec(value == null ? '' : String(value))?.[0] || null;
+}
+
 /**
  * The rows that sit on the latest session among them. `sessionOf` reads a row's session (default factorSessionDate);
  * rows without a readable session never count. Returns { basis, rows, older } — basis null when no row has a session.

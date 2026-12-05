@@ -1,0 +1,2423 @@
+{
+  "mode": "knowledge URL liveness observation",
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "start": "2026-12-02T07:39:39.782Z",
+  "end": "2026-12-02T07:40:05.661Z",
+  "sourceIds": 271,
+  "distinctUrls": 214,
+  "totals": {
+    "reachable": 203,
+    "missing-at-probe": 4,
+    "inconclusive": 7
+  },
+  "rows": [
+    {
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "sourceIds": [
+        "FND-NIST-AI-RMF-CORE",
+        "WEB-NIST-AI-RMF-CORE-2023"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://apac.kioxia.com/en-apac/about/news/2026/20260703-1.html",
+      "sourceIds": [
+        "PS-05"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://apac.kioxia.com/en-apac/about/news/2026/20260703-1.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/1704.04760",
+      "sourceIds": [
+        "FND-TPU-PAPER",
+        "SRC-TPU-PAPER"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/1704.04760",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.03762",
+      "sourceIds": [
+        "FND-GOOGLE-TRANSFORMER",
+        "WEB-ARXIV-TRANSFORMER-2017"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/1706.03762",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/1803.10122",
+      "sourceIds": [
+        "WEB-ARXIV-WORLD-MODELS-2018"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/1803.10122",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/1805.06822",
+      "sourceIds": [
+        "WEB-ARXIV-GENERALIZE-MEMORIZE-2018"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/1805.06822",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/1807.05140",
+      "sourceIds": [
+        "WEB-ARXIV-3DNAND-RETENTION-2018"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/1807.05140",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/1811.04551",
+      "sourceIds": [
+        "FND-PLANET"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/1811.04551",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2005.11401",
+      "sourceIds": [
+        "WEB-ARXIV-RAG-2020"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2005.11401",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2005.14165",
+      "sourceIds": [
+        "FND-GPT3"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2005.14165",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2107.06499",
+      "sourceIds": [
+        "WEB-ARXIV-DEDUP-2021"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2107.06499",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2210.03629",
+      "sourceIds": [
+        "FND-REACT",
+        "WEB-ARXIV-REACT-2022"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2210.03629",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2307.03172",
+      "sourceIds": [
+        "FND-LOST-IN-MIDDLE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2307.03172",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2309.06180",
+      "sourceIds": [
+        "FND-VLLM-PAGEDATTENTION",
+        "WEB-ARXIV-PAGEDATTENTION-2023"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2309.06180",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2311.18677",
+      "sourceIds": [
+        "FND-SPLITWISE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2311.18677",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://arxiv.org/abs/2403.14123",
+      "sourceIds": [
+        "FND-ARXIV-MEMORY-WALL"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://arxiv.org/abs/2403.14123",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://assets.micron.com/adobe/assets/urn%3Aaaid%3Aaem%3A275edf31-79e3-4b6c-8bbd-a233babe9281/renditions/original/as/micron-hbm2e-memory-wp.pdf",
+      "sourceIds": [
+        "WEB-MICRON-HBM2E-2020"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://assets.micron.com/adobe/assets/urn%3Aaaid%3Aaem%3A275edf31-79e3-4b6c-8bbd-a233babe9281/renditions/original/as/micron-hbm2e-memory-wp.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://aws.amazon.com/machine-learning/trainium/",
+      "sourceIds": [
+        "PP-04"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://aws.amazon.com/ai/machine-learning/trainium/",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://aws.amazon.com/what-is-cloud-computing/",
+      "sourceIds": [
+        "AT-CL-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://aws.amazon.com/what-is-cloud-computing/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://cloud.google.com/tpu",
+      "sourceIds": [
+        "PP-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://cloud.google.com/tpu",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://comptroller.war.gov/Budget-Materials/",
+      "sourceIds": [
+        "SRC-DOD-BUDGET"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://comptroller.war.gov/Budget-Materials/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://csrc.nist.gov/glossary/term/supply_chain_risk_management",
+      "sourceIds": [
+        "WEB-NIST-SCRM-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://csrc.nist.gov/glossary/term/supply_chain_risk_management",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://developer.nvidia.com/deep-learning",
+      "sourceIds": [
+        "AT-CS-02",
+        "FND-NVIDIA-TENSOR"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://developer.nvidia.com/deep-learning",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml",
+      "sourceIds": [
+        "FND-GOOGLE-ML-INTRO",
+        "WEB-GOOGLE-ML-TYPES-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=ar",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+      "sourceIds": [
+        "WEB-GOOGLE-TPU-ARCHITECTURE-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+      "sourceIds": [
+        "WEB-NVIDIA-CUDA-PROGRAMMING-GUIDE-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://fiscaldata.treasury.gov/americas-finance-guide/",
+      "sourceIds": [
+        "SRC-TREASURY-FINANCE-GUIDE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://fiscaldata.treasury.gov/americas-finance-guide/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://fred.stlouisfed.org/release?rid=500",
+      "sourceIds": [
+        "WEB-FRED-INFLATION-EXPECTATIONS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://fred.stlouisfed.org/release?rid=500",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://fred.stlouisfed.org/series/DFII10",
+      "sourceIds": [
+        "SRC-FRED-DFII10"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://fred.stlouisfed.org/series/DFII10",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://fred.stlouisfed.org/series/T10Y2Y",
+      "sourceIds": [
+        "SRC-FRED-T10Y2Y"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://fred.stlouisfed.org/series/T10Y2Y",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://fred.stlouisfed.org/series/USNIM",
+      "sourceIds": [
+        "SRC-FRED-USNIM"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://fred.stlouisfed.org/series/USNIM",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://fred.stlouisfed.org/series/WALCL",
+      "sourceIds": [
+        "SRC-FRED-WALCL"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://fred.stlouisfed.org/series/WALCL",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
+      "sourceIds": [
+        "AT-CM-02",
+        "MP-TREASURY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://huggingface.co/docs/transformers/main/en/tokenizer_summary",
+      "sourceIds": [
+        "FND-HF-TOKENIZERS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://huggingface.co/docs/transformers/main/en/tokenizer_summary",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://ifr.org/worldrobotics/",
+      "sourceIds": [
+        "SRC-IFR"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://ifr.org/worldrobotics/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-announces-sampling-bics10-1tb-tlc-3d-nand-flash-memory",
+      "sourceIds": [
+        "PP-22",
+        "WEB-SANDISK-BICS10-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-announces-sampling-bics10-1tb-tlc-3d-nand-flash-memory",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-collaborate-sk-hynix-drive-standardization-high",
+      "sourceIds": [
+        "PP-23",
+        "WEB-SANDISK-HBF-SKHYNIX-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-collaborate-sk-hynix-drive-standardization-high",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://investor.sandisk.com/static-files/c050c0a0-91fe-4186-bb34-3b331378060f",
+      "sourceIds": [
+        "PP-21",
+        "WEB-SANDISK-INVESTOR-DAY-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://investor.sandisk.com/static-files/c050c0a0-91fe-4186-bb34-3b331378060f",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn.pdf",
+      "sourceIds": [
+        "PS-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn.pdf",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
+      "sourceIds": [
+        "PS-02"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://leonardo-boquillon.com/",
+      "sourceIds": [
+        "WEB-LEONARDO-VISUAL-ATLAS-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://leonardo-boquillon.com/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://libertystreeteconomics.newyorkfed.org/2025/08/are-financial-markets-good-predictors-of-r-star/",
+      "sourceIds": [
+        "WEB-NYFED-RSTAR-MARKETS-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://libertystreeteconomics.newyorkfed.org/2025/08/are-financial-markets-good-predictors-of-r-star/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://netl.doe.gov/sites/default/files/Smartgrid/Provides-Power-Quality-for-the-Digital-Economy--Oct-2009-.pdf",
+      "sourceIds": [
+        "SRC-NETL-POWER-QUALITY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://netl.doe.gov/sites/default/files/Smartgrid/Provides-Power-Quality-for-the-Digital-Economy--Oct-2009-.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+      "sourceIds": [
+        "FND-NIST-GENAI-PROFILE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://nvmexpress.org/specification/nvm-express-revision-changes/",
+      "sourceIds": [
+        "WEB-NVME-SPEC-REV"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://nvmexpress.org/specification/nvm-express-revision-changes/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://oecd.ai/en/",
+      "sourceIds": [
+        "AT-AA-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://oecd.ai/en/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://open.krx.co.kr/contents/OPN/01/01030100/OPN01030100.jsp",
+      "sourceIds": [
+        "WEB-KRX-SECURITIES-INTRO"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://open.krx.co.kr/contents/OPN/01/01030100/OPN01030100.jsp",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://openstax.org/books/principles-economics-3e/pages/7-1-explicit-and-implicit-costs-and-accounting-and-economic-profit",
+      "sourceIds": [
+        "SRC-OPENSTAX-ECON-PROFIT"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://openstax.org/books/principles-economics-3e/pages/7-1-explicit-and-implicit-costs-and-accounting-and-economic-profit",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+      "sourceIds": [
+        "FND-OPENSTAX-CONTRIBUTION-MARGIN"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage",
+      "sourceIds": [
+        "SRC-OPENSTAX-OPERATING-LEVERAGE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf",
+      "sourceIds": [
+        "FND-NYU-ROIC"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/valuesurvey.pdf",
+      "sourceIds": [
+        "SRC-NYU-VALUATION-SURVEY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/valuesurvey.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html",
+      "sourceIds": [
+        "FND-PYTORCH-AUTOGRAD"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://rocketlabcorp.com/space-systems/spacecraft/",
+      "sourceIds": [
+        "AT-SA-02",
+        "PP-15",
+        "PS-18"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://rocketlabcorp.com/space-systems/spacecraft/",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://science.osti.gov/",
+      "sourceIds": [
+        "AT-FT-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://science.osti.gov/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://science.osti.gov/ascr",
+      "sourceIds": [
+        "AT-CS-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://science.osti.gov/ascr",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://semiconductor.samsung.com/dram/hbm/",
+      "sourceIds": [
+        "PP-18",
+        "PS-22"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://semiconductor.samsung.com/dram/hbm/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://shield.ai/hivemind/",
+      "sourceIds": [
+        "AT-DD-02",
+        "PP-14",
+        "PS-17"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://shield.ai/hivemind/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.amd.com/en/products/accelerators/instinct.html",
+      "sourceIds": [
+        "PP-02"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.amd.com/en/products/accelerators/instinct.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.arm.com/markets/edge-ai",
+      "sourceIds": [
+        "AT-OD-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.arm.com/markets/edge-ai",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.ashrae.org/technical-resources/bookstore/datacom-series",
+      "sourceIds": [
+        "AT-AC-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.ashrae.org/technical-resources/bookstore/datacom-series",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.asml.com/en/en/products/euv-lithography-systems",
+      "sourceIds": [
+        "WEB-ASML-EUV-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.asml.com/en/en/products/euv-lithography-systems",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.asml.com/en/products/euv-lithography-systems",
+      "sourceIds": [
+        "AT-FE-02",
+        "PP-06"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.asml.com/en/products/euv-lithography-systems",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.asml.com/en/technology/lithography-principles",
+      "sourceIds": [
+        "SRC-ASML-LITHO"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.asml.com/en/technology/lithography-principles",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bea.gov/data/consumer-spending/main",
+      "sourceIds": [
+        "SRC-BEA-CONSUMER"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bea.gov/data/consumer-spending/main",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bea.gov/resources/learning-center/what-to-know-industries",
+      "sourceIds": [
+        "SRC-BEA-INDUSTRIES"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bea.gov/resources/learning-center/what-to-know-industries",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bis.gov/",
+      "sourceIds": [
+        "AT-GP-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bis.gov/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bis.org/committees/bcbs/standards",
+      "sourceIds": [
+        "SRC-BIS-BASEL3"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bis.org/committees/bcbs/standards",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bis.org/publ/arpdf/ar2014e4.htm",
+      "sourceIds": [
+        "SRC-BIS-AR2014-CYCLE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bis.org/publications/iv-8",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bis.org/publications/bulletin-90-market-turbulence-and-carry-trade-unwind-august-2024",
+      "sourceIds": [
+        "SRC-BIS-BULL90"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bis.org/publications/bulletin-90-market-turbulence-and-carry-trade-unwind-august-2024",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bls.gov/cpi/",
+      "sourceIds": [
+        "MP-BLS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bls.gov/cpi/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bls.gov/news.release/archives/cpi_07142026.htm",
+      "sourceIds": [
+        "PS-10",
+        "WEB-BLS-CPI-2026-06"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bls.gov/news.release/archives/cpi_07142026.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bls.gov/opub/hom/cpi/concepts.htm",
+      "sourceIds": [
+        "WEB-BLS-CPI-CONCEPTS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bls.gov/opub/hom/cpi/concepts.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bls.gov/opub/ted/2022/consumer-prices-up-9-1-percent-over-the-year-ended-june-2022-largest-increase-in-40-years.htm",
+      "sourceIds": [
+        "SRC-BLS-CPI-2022"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bls.gov/opub/ted/2022/consumer-prices-up-9-1-percent-over-the-year-ended-june-2022-largest-increase-in-40-years.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bostonfed.org/publications/research-department-working-paper/2017/monetary-policy-through-production-networks-evidence-from-the-stock-market.aspx",
+      "sourceIds": [
+        "SRC-BOSFED-NETWORKS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bostonfed.org/publications/research-department-working-paper/2017/monetary-policy-through-production-networks-evidence-from-the-stock-market.aspx",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.broadcom.com/products/ethernet-connectivity/switching",
+      "sourceIds": [
+        "AT-NP-02",
+        "PP-10"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.broadcom.com/products/ethernet-connectivity/switching",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.bts.gov/",
+      "sourceIds": [
+        "SRC-BTS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.bts.gov/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.census.gov/construction/c30/c30index.html",
+      "sourceIds": [
+        "SRC-CENSUS-CONSTRUCTION"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.census.gov/construction/c30/c30index.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.cisa.gov/cybersecurity-performance-goals",
+      "sourceIds": [
+        "AT-GP-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.cisa.gov/cross-sector-cybersecurity-performance-goals",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.coherent.com/networking",
+      "sourceIds": [
+        "AT-NP-03",
+        "PP-11"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.coherent.com/datacenter-communications-applications",
+      "redirects": 2,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.congress.gov/crs_external_products/R/PDF/R47508/R47508.3.pdf",
+      "sourceIds": [
+        "SRC-CRS-SEMI"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.congress.gov/crs_external_products/R/PDF/R47508/R47508.3.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.defense.gov/Topics/Technology/",
+      "sourceIds": [
+        "AT-DD-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.war.gov/Topics/Technology/",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.eia.gov/energyexplained/",
+      "sourceIds": [
+        "SRC-EIA-ENERGY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.eia.gov/energyexplained/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php",
+      "sourceIds": [
+        "SRC-EIA-DELIVERY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.eia.gov/outlooks/steo/report/petro_prod.php",
+      "sourceIds": [
+        "PS-11"
+      ],
+      "verdict": "inconclusive",
+      "status": 503,
+      "finalUrl": "https://www.eia.gov/outlooks/steo/report/petro_prod.php",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers",
+      "sourceIds": [
+        "AT-AC-01",
+        "AT-CL-01",
+        "WEB-DOE-DATACENTER-DEMAND-2024"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/ceser/articles/ceser-releases-new-testbed-advance-llm-and-agentic-ai-evaluation-critical",
+      "sourceIds": [
+        "PS-13"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/ceser/articles/ceser-releases-new-testbed-advance-llm-and-agentic-ai-evaluation-critical",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/cmei/buildings/data-centers-and-servers",
+      "sourceIds": [
+        "SRC-DOE-DATACENTER"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/cmei/buildings/data-centers-and-servers",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/cmei/femp/articles/best-practices-guide-energy-efficient-data-center-design",
+      "sourceIds": [
+        "WEB-DOE-DATACENTER-DESIGN-2024"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/cmei/femp/articles/best-practices-guide-energy-efficient-data-center-design",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/cmei/femp/cooling-water-efficiency-opportunities-federal-data-centers",
+      "sourceIds": [
+        "WEB-DOE-DATACENTER-PUE-2019"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/cmei/femp/cooling-water-efficiency-opportunities-federal-data-centers",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update",
+      "sourceIds": [
+        "FND-DOE-DC-ENERGY-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/documents/united-states-data-center-energy-usage-report-2025-update",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/oe/activities/technology-development/grid-modernization-and-smart-grid",
+      "sourceIds": [
+        "AT-PG-02"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/oe/grid-modernization-and-smart-grid",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.energy.gov/oe/grid-modernization-and-smart-grid",
+      "sourceIds": [
+        "MP-DOE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.energy.gov/oe/grid-modernization-and-smart-grid",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.ers.usda.gov/data-products/food-dollar-series",
+      "sourceIds": [
+        "SRC-USDA-ERS-FOOD-DOLLAR"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.ers.usda.gov/data-products/food-dollar",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.faa.gov/space",
+      "sourceIds": [
+        "AT-SA-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.faa.gov/space",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.fcc.gov/document/fcc-releases-2024-communications-marketplace-report",
+      "sourceIds": [
+        "SRC-FCC-CMR-2024"
+      ],
+      "verdict": "inconclusive",
+      "status": 503,
+      "finalUrl": "https://www.fcc.gov/document/fcc-releases-2024-communications-marketplace-report",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.fda.gov/medical-devices/products-and-medical-procedures/device-approvals-and-clearances",
+      "sourceIds": [
+        "SRC-FDA-DEVICE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.fda.gov/medical-devices/products-and-medical-procedures/device-approvals-and-clearances",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.fda.gov/patients/learn-about-drug-and-device-approvals/drug-development-process",
+      "sourceIds": [
+        "SRC-FDA-DRUG-DEV"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.fda.gov/patients/learn-about-drug-and-device-approvals/drug-development-process",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/econres/feds/a-stock-return-decomposition-using-observables.htm",
+      "sourceIds": [
+        "SRC-FED-RETURN-DECOMP"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/econres/feds/a-stock-return-decomposition-using-observables.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/econres/feds/what-explains-the-stock-market39s-reaction-to-federal-reserve-policy.htm",
+      "sourceIds": [
+        "SRC-FED-POLICY-SURPRISE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/econres/feds/what-explains-the-stock-market39s-reaction-to-federal-reserve-policy.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-international-role-of-the-u-s-dollar-20211006.html",
+      "sourceIds": [
+        "SRC-FED-DOLLAR-ROLE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/econres/notes/feds-notes/the-international-role-of-the-u-s-dollar-20211006.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/recession-risk-and-the-excess-bond-premium-20160408.html",
+      "sourceIds": [
+        "SRC-FED-EBP"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/recession-risk-and-the-excess-bond-premium-20160408.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/financial-stability/what-is-financial-stability.htm",
+      "sourceIds": [
+        "WEB-FED-FINANCIAL-STABILITY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/financial-stability/what-is-financial-stability.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/monetarypolicy.htm",
+      "sourceIds": [
+        "AT-CM-03",
+        "AT-NC-03",
+        "MP-FED-MP"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/monetarypolicy.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/monetarypolicy/2026-07-mpr-summary.htm",
+      "sourceIds": [
+        "PS-09",
+        "WEB-FED-MPR-JULY-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/monetarypolicy/2026-07-mpr-summary.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/monetarypolicy/files/fomcprojtabl20260617.pdf",
+      "sourceIds": [
+        "MP-FED-SEP-2026-06",
+        "WEB-FED-SEP-2026-06"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/monetarypolicy/files/fomcprojtabl20260617.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+      "sourceIds": [
+        "WEB-FED-FOMC-2026-06"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/newsevents/speech/powell20150803a.htm",
+      "sourceIds": [
+        "SRC-FED-POWELL-TREASURY"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/newsevents/speech/powell20150803a.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/newsevents/speech/stein20131004a.htm",
+      "sourceIds": [
+        "SRC-FED-STEIN-FIRESALES"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/newsevents/speech/stein20131004a.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserve.gov/releases/g17/about.htm",
+      "sourceIds": [
+        "FND-FED-G17"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserve.gov/releases/g17/about.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserveeducation.org/",
+      "sourceIds": [
+        "MP-FED-ED"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserveeducation.org/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserveeducation.org/resources/lessons/lesson--keys-6-2-what-is-credit.pdf",
+      "sourceIds": [
+        "SRC-FEDED-CREDIT"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserveeducation.org/resources/lessons/lesson--keys-6-2-what-is-credit.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreserveeducation.org/teaching-resources/personal-finance/investing/growing-money-compound-interest",
+      "sourceIds": [
+        "SRC-FEDED-COMPOUND"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreserveeducation.org/teaching-resources/personal-finance/investing/growing-money-compound-interest",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+      "sourceIds": [
+        "SRC-FRH-GREAT-RECESSION"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.ferc.gov/electric-transmission-markets",
+      "sourceIds": [
+        "AT-PG-03"
+      ],
+      "verdict": "missing-at-probe",
+      "status": 404,
+      "finalUrl": "https://www.ferc.gov/electric-transmission-markets",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.ferc.gov/sites/default/files/2024-01/24_Energy-Markets-Primer_0117_DIGITAL_0.pdf",
+      "sourceIds": [
+        "SRC-FERC-PRIMER"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.ferc.gov/sites/default/files/2024-01/24_Energy-Markets-Primer_0117_DIGITAL_0.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.finra.org/investors/insights/concentration-risk",
+      "sourceIds": [
+        "SRC-FINRA-CONCENTRATION"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.finra.org/investors/insights/concentration-risk",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.finra.org/investors/investing/investment-products/options",
+      "sourceIds": [
+        "SRC-FINRA-OPTIONS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.finra.org/investors/investing/investment-products/options",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.finra.org/investors/investing/investment-products/stocks/order-types",
+      "sourceIds": [
+        "WEB-FINRA-ORDER-TYPES"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.finra.org/investors/investing/investment-products/stocks/order-types",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.gao.gov/defense-acquisition",
+      "sourceIds": [
+        "AT-DD-03"
+      ],
+      "verdict": "missing-at-probe",
+      "status": 404,
+      "finalUrl": "https://www.gao.gov/defense-acquisition",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.gao.gov/products/gao-25-107632",
+      "sourceIds": [
+        "SRC-GAO-F35-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.gao.gov/products/gao-25-107632",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.ibm.com/quantum/products",
+      "sourceIds": [
+        "AT-FT-01",
+        "PP-19",
+        "PS-23"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.ibm.com/quantum/products",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.ibm.com/think/topics/semiconductors/jcr%3Acontent",
+      "sourceIds": [
+        "WEB-IBM-SEMICONDUCTOR-DOPING"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.ibm.com/think/topics/semiconductors/jcr%3Acontent",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.iea.org/reports/electricity-2025",
+      "sourceIds": [
+        "AT-PG-01",
+        "MP-IEA"
+      ],
+      "verdict": "inconclusive",
+      "status": 403,
+      "finalUrl": "https://www.iea.org/reports/electricity-2025",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.iea.org/topics/critical-minerals",
+      "sourceIds": [
+        "AT-RM-01"
+      ],
+      "verdict": "inconclusive",
+      "status": 403,
+      "finalUrl": "https://www.iea.org/topics/critical-minerals",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.imf.org/en/blogs/articles/2024/03/28/the-fiscal-and-financial-risks-of-a-high-debt-slow-growth-world",
+      "sourceIds": [
+        "SRC-IMF-DEBT-GROWTH"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/blogs/articles/2024/03/28/the-fiscal-and-financial-risks-of-a-high-debt-slow-growth-world",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/blogs/articles/2026/02/18/stock-bond-diversification-offers-less-protection-from-market-selloffs",
+      "sourceIds": [
+        "SRC-IMF-STOCK-BOND"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/blogs/articles/2026/02/18/stock-bond-diversification-offers-less-protection-from-market-selloffs",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/news/articles/2023/12/11/sp121123-cold-war-ii-preserving-economic-cooperation-amid-geoeconomic-fragmentation",
+      "sourceIds": [
+        "SRC-IMF-FRAGMENTATION"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/news/articles/2023/12/11/sp121123-cold-war-ii-preserving-economic-cooperation-amid-geoeconomic-fragmentation",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/news/articles/2025/11/21/pr-25385-republic-of-korea-imf-executive-board-concludes-2025-article-iv-consultation",
+      "sourceIds": [
+        "SRC-IMF-KOREA-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/news/articles/2025/11/21/pr-25385-republic-of-korea-imf-executive-board-concludes-2025-article-iv-consultation",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/banks",
+      "sourceIds": [
+        "SRC-IMF-B2B-BANKS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/banks",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/capitalism",
+      "sourceIds": [
+        "SRC-IMF-B2B-CAPITALISM"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/capitalism",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/fiscal-policy",
+      "sourceIds": [
+        "SRC-IMF-B2B-FISCAL"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/fiscal-policy",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/inflation",
+      "sourceIds": [
+        "SRC-IMF-B2B-INFLATION"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/inflation",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/real-exchange-rates",
+      "sourceIds": [
+        "SRC-IMF-B2B-REAL-FX"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/publications/fandd/issues/series/back-to-basics/real-exchange-rates",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.imf.org/en/Topics",
+      "sourceIds": [
+        "MP-IMF"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.imf.org/en/topics",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.intel.com/content/www/us/en/foundry/advanced-packaging.html",
+      "sourceIds": [
+        "AT-PA-02"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.intel.com/content/www/us/en/foundry/overview.html",
+      "redirects": 4,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.intel.com/content/www/us/en/newsroom/resources/intel-process-technology.html",
+      "sourceIds": [
+        "AT-FE-03"
+      ],
+      "verdict": "missing-at-probe",
+      "status": 404,
+      "finalUrl": "https://www.intel.com/content/www/us/en/404.html?ref=https://www.intel.com/content/www/us/en/newsroom/resources/intel-process-technology.html",
+      "redirects": 2,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing",
+      "sourceIds": [
+        "AT-CM-01",
+        "MP-SEC"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-17",
+      "sourceIds": [
+        "SRC-SEC-IPO-BULLETIN"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-17",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/international-investing",
+      "sourceIds": [
+        "SRC-SEC-INTL-INVESTING"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/international-investing",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments",
+      "sourceIds": [
+        "SRC-SEC-RESEARCHING"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/getting-started/researching-investments",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
+      "sourceIds": [
+        "WEB-SEC-INVESTOR-10K-2020"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders",
+      "sourceIds": [
+        "SRC-SEC-ORDER-TYPES"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4",
+      "sourceIds": [
+        "SRC-SEC-INDEX-FUNDS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+      "sourceIds": [
+        "SRC-SEC-STOCKS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.jedec.org/standards-documents",
+      "sourceIds": [
+        "AT-MS-01",
+        "AT-PA-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.jedec.org/standards-documents",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.justice.gov/d9/2023-12/2023%20Merger%20Guidelines.pdf",
+      "sourceIds": [
+        "SRC-DOJ-MERGER-2023"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.justice.gov/d9/2023-12/2023%20Merger%20Guidelines.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/event/asset/Kioxia-Investor-Day-2026-en.pdf",
+      "sourceIds": [
+        "PS-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/event/asset/Kioxia-Investor-Day-2026-en.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.kioxia-holdings.com/en-jp/news/2026/20260602-1.html",
+      "sourceIds": [
+        "PS-04"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.kioxia-holdings.com/en-jp/news/2026/20260602-1.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.kioxia.com/en-jp/business/ssd.html",
+      "sourceIds": [
+        "AT-MS-03",
+        "PP-08"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.kioxia.com/en-jp/business/ssd.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.meti.go.jp/english/press/2026/0218_002.html",
+      "sourceIds": [
+        "PS-15"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.meti.go.jp/english/press/2026/0218_002.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.meti.go.jp/english/press/2026/0415_001.html",
+      "sourceIds": [
+        "AT-GP-02",
+        "PS-14"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.meti.go.jp/english/press/2026/0415_001.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.micron.com/products/memory/hbm",
+      "sourceIds": [
+        "AT-MS-02",
+        "PP-07",
+        "SRC-MICRON-HBM"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.micron.com/products/memory/hbm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view",
+      "sourceIds": [
+        "SRC-MOTIR-GRID-ACT"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170290/view",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172360/view",
+      "sourceIds": [
+        "SRC-MOTIR-EXPORTS-2026-10"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172360/view",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.mpmaterials.com/",
+      "sourceIds": [
+        "AT-RM-03",
+        "PP-17",
+        "PS-21"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.mpmaterials.com/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nasa.gov/",
+      "sourceIds": [
+        "SRC-NASA"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nasa.gov/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nasa.gov/humans-in-space/artemis/",
+      "sourceIds": [
+        "AT-SA-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nasa.gov/humans-in-space/artemis/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nature.com/articles/323533a0",
+      "sourceIds": [
+        "WEB-NATURE-BACKPROP-1986"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://idp.nature.com/transit?redirect_uri=https%3A%2F%2Fwww.nature.com%2Farticles%2F323533a0&code=76fb1498-4e59-4b9b-be10-ad7e7d33b418",
+      "redirects": 2,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nber.org/research/business-cycle-dating",
+      "sourceIds": [
+        "SRC-NBER-CYCLE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nber.org/research/business-cycle-dating",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.newyorkfed.org/newsevents/speeches/2023/wil230519",
+      "sourceIds": [
+        "WEB-NYFED-RSTAR-KALMAN-2023"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.newyorkfed.org/newsevents/speeches/2023/wil230519",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.newyorkfed.org/research/policy/rstar",
+      "sourceIds": [
+        "MP-NYFED-RSTAR",
+        "WEB-NYFED-RSTAR-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.newyorkfed.org/research/policy/rstar",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.newyorkfed.org/research/staff_reports/sr1063.html",
+      "sourceIds": [
+        "WEB-NYFED-HLW-2023"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.newyorkfed.org/research/staff_reports/sr1063.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nhtsa.gov/vehicle-safety/automated-vehicle-safety",
+      "sourceIds": [
+        "SRC-NHTSA-AV"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nhtsa.gov/vehicle-safety/automated-vehicle-safety",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nist.gov/ai",
+      "sourceIds": [
+        "AT-AA-01",
+        "AT-CS-03"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nist.gov/super-intelligence",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "sourceIds": [
+        "FND-NIST-AI-RMF"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nist.gov/news-events/news/2026/02/new-report-expanding-ai-evaluation-toolbox-statistical-models",
+      "sourceIds": [
+        "PS-12"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nist.gov/news-events/news/2026/02/new-report-expanding-ai-evaluation-toolbox-statistical-models",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
+      "sourceIds": [
+        "WEB-NIST-AI-RMF-2023"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nist.gov/quantum-information-science",
+      "sourceIds": [
+        "AT-FT-02"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nist.gov/quantum-information-science",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nist.gov/robotics",
+      "sourceIds": [
+        "AT-OD-01",
+        "AT-RB-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nist.gov/robotics",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nobelprize.org/prizes/economic-sciences/2013/popular-information/",
+      "sourceIds": [
+        "SRC-NOBEL-2013"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nobelprize.org/prizes/economic-sciences/2013/popular-information/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nts.go.kr/",
+      "sourceIds": [
+        "SRC-NTS"
+      ],
+      "verdict": "inconclusive",
+      "status": 400,
+      "finalUrl": "https://www.nts.go.kr/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nvidia.com/en-us/data-center/",
+      "sourceIds": [
+        "PP-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nvidia.com/en-us/data-center/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.nvidia.com/en-us/networking/",
+      "sourceIds": [
+        "SRC-NVIDIA-NETWORKING"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.nvidia.com/en-us/networking/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/oecd-supply-chain-resilience-review_9930d256/94e3a8ea-en.pdf",
+      "sourceIds": [
+        "SRC-OECD-SUPPLY-CHAIN-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/oecd-supply-chain-resilience-review_9930d256/94e3a8ea-en.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.oecd.org/en/topics/productivity.html",
+      "sourceIds": [
+        "MP-OECD"
+      ],
+      "verdict": "missing-at-probe",
+      "status": 404,
+      "finalUrl": "https://www.oecd.org/en/topics/productivity.html",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.oecd.org/sdd/productivity-stats/OECD-Productivity-Statistics-Methodological-note.pdf",
+      "sourceIds": [
+        "WEB-OECD-PRODUCTIVITY-METHODS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.oecd.org/content/dam/oecd/en/data/methods/OECD-Productivity-Statistics-Methodological-note.pdf",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.ofcconference.org/",
+      "sourceIds": [
+        "AT-NP-01"
+      ],
+      "verdict": "inconclusive",
+      "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    },
+    {
+      "url": "https://www.oiforum.com/wp-content/uploads/OIF-Co-Packaging-FD-01.0.pdf",
+      "sourceIds": [
+        "WEB-OIF-COPACKAGING-2022"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.oiforum.com/wp-content/uploads/OIF-Co-Packaging-FD-01.0.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.palantir.com/platforms/aip/",
+      "sourceIds": [
+        "AT-AA-02",
+        "PP-16",
+        "PS-19"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.palantir.com/platforms/aip/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.qualcomm.com/artificial-intelligence",
+      "sourceIds": [
+        "AT-OD-02"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.qualcomm.com/artificial-intelligence",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.reit.com/sites/default/files/2018-FFO-white-paper-(11-27-18).pdf",
+      "sourceIds": [
+        "SRC-NAREIT-FFO"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.reit.com/sites/default/files/2018-FFO-white-paper-(11-27-18).pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.reit.com/what-reit",
+      "sourceIds": [
+        "SRC-NAREIT"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.reit.com/what-reit",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+      "sourceIds": [
+        "SRC-CRM-10K-FY2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/meta-20260331.htm",
+      "sourceIds": [
+        "AT-AE-02",
+        "PS-07"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/meta-20260331.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526101045/orcl-20260228.htm",
+      "sourceIds": [
+        "AT-AE-03",
+        "AT-NC-02",
+        "PS-08"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526101045/orcl-20260228.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "sourceIds": [
+        "WEB-SEC-GOOGLE-10K-2025"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "sourceIds": [
+        "FND-MICRON-10K-FY2026",
+        "SRC-MICRON-10K-FY2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
+      "sourceIds": [
+        "AT-AE-01",
+        "AT-CL-02",
+        "PS-06",
+        "SRC-MSFT-10Q-2026Q1"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/edgar/search-and-access",
+      "sourceIds": [
+        "AT-NC-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/search-filings",
+      "redirects": 1,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf",
+      "sourceIds": [
+        "SRC-SEC-GME-2021"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/newsroom/press-releases/2024-120",
+      "sourceIds": [
+        "WEB-SEC-FINANCIAL-STATEMENTS-2024"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/newsroom/press-releases/2024-120",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/resources-small-businesses/capital-raising-building-blocks/common-startup-securities",
+      "sourceIds": [
+        "SRC-SEC-STARTUP-SECURITIES"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/resources-small-businesses/capital-raising-building-blocks/common-startup-securities",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.sec.gov/rss/ask_investor_ed/saveinvest.htm",
+      "sourceIds": [
+        "SRC-SEC-SAVE-INVEST"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.sec.gov/rss/ask_investor_ed/saveinvest.htm",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.semiconductors.org/ecosystem/",
+      "sourceIds": [
+        "WEB-SIA-ECOSYSTEM-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.semiconductors.org/ecosystem/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.semiconductors.org/semiconductors-101/how-are-semiconductors-made/",
+      "sourceIds": [
+        "WEB-SIA-MANUFACTURING-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.semiconductors.org/semiconductors-101/how-are-semiconductors-made/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.siemens.com/en-us/company/insights/generative-ai-industrial-copilot/",
+      "sourceIds": [
+        "AT-RB-03",
+        "PP-20",
+        "PS-20"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.siemens.com/en-us/company/insights/generative-ai-industrial-copilot/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/open-vault/2020/january/real-life-examples-opportunity-cost/",
+      "sourceIds": [
+        "SRC-STLFED-OPPORTUNITY-COST"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/open-vault/2020/january/real-life-examples-opportunity-cost/",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/open-vault/2021/december/what-is-money",
+      "sourceIds": [
+        "SRC-STLFED-MONEY-FUNCTIONS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/open-vault/2021/december/what-is-money",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2020/11/02/examining-the-lump-of-labor-fallacy-using-a-simple-economic-model",
+      "sourceIds": [
+        "SRC-STLFED-CIRCULAR-FLOW"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/publications/page-one-economics/2020/11/02/examining-the-lump-of-labor-fallacy-using-a-simple-economic-model",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2023/01/03/adjusting-for-inflation",
+      "sourceIds": [
+        "SRC-STLFED-REAL-RATE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/publications/page-one-economics/2023/01/03/adjusting-for-inflation",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2023/11/03/why-do-bond-prices-and-interest-rates-move-in-opposite-directions",
+      "sourceIds": [
+        "SRC-STLFED-BOND-PRICE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/publications/page-one-economics/2023/11/03/why-do-bond-prices-and-interest-rates-move-in-opposite-directions",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/publications/page-one-economics/2024/oct/baseball-700-million-bet-on-time-value-of-money",
+      "sourceIds": [
+        "SRC-STLFED-TIME-VALUE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/publications/page-one-economics/2024/oct/baseball-700-million-bet-on-time-value-of-money",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/publications/regional-economist/april-2010/economic-hangover--recovery-is-likely-to-be-prolonged-painful",
+      "sourceIds": [
+        "SRC-STLFED-LEVERAGE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/publications/regional-economist/april-2010/economic-hangover--recovery-is-likely-to-be-prolonged-painful",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.stlouisfed.org/publications/regional-economist/october-1997/yielding-clues-about-recessions-the-yield-curve-as-a-forecasting-tool",
+      "sourceIds": [
+        "SRC-STLFED-YIELD-CURVE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.stlouisfed.org/publications/regional-economist/october-1997/yielding-clues-about-recessions-the-yield-curve-as-a-forecasting-tool",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.synopsys.com/glossary/what-is-electronic-design-automation.html",
+      "sourceIds": [
+        "PP-09"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.synopsys.com/glossary/what-is-electronic-design-automation.html",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.tesla.com/SI",
+      "sourceIds": [
+        "AT-RB-02",
+        "PP-13",
+        "PS-16"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.tesla.com/SI",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.tsmc.com/english/dedicatedFoundry/services/advanced-packaging",
+      "sourceIds": [
+        "WEB-TSMC-3DFABRIC-2026"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.tsmc.com/english/dedicatedFoundry/services/advanced-packaging",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.tsmc.com/english/dedicatedFoundry/technology",
+      "sourceIds": [
+        "AT-FE-01"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.tsmc.com/english/dedicatedFoundry/technology",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.tsmc.com/english/dedicatedFoundry/technology/3dfabric",
+      "sourceIds": [
+        "AT-PA-01",
+        "PP-05"
+      ],
+      "verdict": "inconclusive",
+      "status": 403,
+      "finalUrl": "https://www.tsmc.com/english/dedicatedFoundry/technology/3dfabric",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report",
+      "sourceIds": [
+        "SRC-USDA-WASDE"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries",
+      "sourceIds": [
+        "AT-RM-02",
+        "SRC-USGS-MCS"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries",
+      "redirects": 0,
+      "method": "HEAD"
+    },
+    {
+      "url": "https://www.vertiv.com/en-us/solutions/artificial-intelligence/",
+      "sourceIds": [
+        "AT-AC-02",
+        "PP-12"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.vertiv.com/en-us/solutions/artificial-intelligence/",
+      "redirects": 0,
+      "method": "GET"
+    },
+    {
+      "url": "https://www.w3.org/TR/prov-o/",
+      "sourceIds": [
+        "FND-W3C-PROV",
+        "WEB-W3C-PROV-O-2013"
+      ],
+      "verdict": "reachable",
+      "status": 200,
+      "finalUrl": "https://www.w3.org/TR/prov-o/",
+      "redirects": 0,
+      "method": "HEAD"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { scaleEvidence, exhibitSegments } from './quote-scale.js';
 import { provisionalWaiting, PROVISIONAL_WAITING } from './brief-read.js';
 // The brief readers the session faces load on their own (brief-read.js); every existing import of them keeps working.
-export { provisionalWaiting, revenueAmount, parseUsdAmount, parseUsdPerShare, FOREIGN_ISSUER_FORM, statedReportingCurrency, consensusComparable, epsComparisonBasis, figurePeriod, CONSENSUS_PERIOD, figureScope, consensusQuantityMatches, figureWithEstimate, figureSurprise, koreanReleaseText, RELEASE_QUALIFIER_LEFT, releaseSession, latestTradeWord, reportReaction, reportMoment, weekdayBefore, plainResult } from './brief-read.js';
+export { provisionalWaiting, revenueAmount, parseUsdAmount, parseUsdPerShare, FOREIGN_ISSUER_FORM, statedReportingCurrency, consensusComparable, epsComparisonBasis, figurePeriod, CONSENSUS_PERIOD, figureScope, consensusQuantityMatches, figureWithEstimate, figureSurprise, koreanReleaseText, RELEASE_QUALIFIER_LEFT, releaseSession, latestTradeWord, reportReaction, reportMoment, weekdayBefore } from './brief-read.js';
 
 /** How many times a call or press-conference summary (or a report's reasons) is searched for before it is left as not found. */
 export const CALL_SEARCH_MAX_ATTEMPTS = 4;
@@ -108,6 +108,21 @@ export function onReportDomain(url, domains = REACTION_REPORT_DOMAINS) {
   return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
+/** A reason clause is at most this many characters. */
+export const REACTION_REASON_MAX = 60;
+/**
+ * The one reason the reports give for the price's reaction, as a clause the screens print inside "보도는 …고 전합니다":
+ * Korean, no figures (the numbers are the brief's own), ends in 다, from a current outlet. `{ clause, url }` or null. The
+ * event-briefs stage stores it as `reactionReason`; 종목 머리, 포트폴리오 and the chat read it (stock-report-tie.js).
+ */
+export function acceptReactionReason(reason, { domains = REACTION_REPORT_DOMAINS } = {}) {
+  const clause = String(reason?.clause || '').replace(/\s+/g, ' ').trim().replace(/[.。]+$/, '');
+  if (!clause || clause.length > REACTION_REASON_MAX || !/[가-힣]/.test(clause) || !/다$/.test(clause) || /\d/.test(clause) || isNoReasonText(clause) || isNoAnswerPoint(clause)) return null;
+  return onReportDomain(reason?.url, domains) ? { clause, url: String(reason.url) } : null;
+}
+/** The stored reason of a brief, read through the same check (a stored one from before an outlet change is dropped). */
+export const reactionReasonOf = (brief) => acceptReactionReason(brief?.reactionReason);
+
 // ---- the number check ---------------------------------------------------------------------------------------------
 // A figure counts as present when its digits (commas dropped) stand as a whole number in the source. Quarter ordinals
 // (Q3, 3분기) are words, not figures, and are not checked.
@@ -171,25 +186,11 @@ const squash = (text) => normalizeSourceText(text).toLowerCase();
 // v59.45 (pipeline review P21-NUMBER-01): the digits alone let "$5 million … declined 5 percent" stand behind "$5 billion,
 // 매출이 5% 증가". An amount's scale word and a change's direction must also agree with the quote. Still a check that the
 // item says what its quote says — not a parse of the accounts (period, GAAP basis and line item stay the model's reading).
-const SCALE_OF = Object.freeze({ trillion: 't', tn: 't', 조: 't', billion: 'b', bn: 'b', b: 'b', 십억: 'b', million: 'm', mn: 'm', m: 'm', 백만: 'm', 억: 'e', thousand: 'k', k: 'k', 천: 'k', 만: 'w' });
-const SCALED_RE = /(\d[\d,]*(?:\.\d+)?)\s*(trillion|billion|million|thousand|tn|bn|mn|조|십억|억|백만|천|만|[bmk](?![a-z]))/gi;
-function scaledAmounts(text) {
-  return [...String(text || '').matchAll(SCALED_RE)].map((m) => `${Number(m[1].replace(/,/g, ''))}${SCALE_OF[m[2].toLowerCase()] || m[2].toLowerCase()}`);
-}
 const UP_RE = /\b(?:increase[sd]?|increasing|rose|rise[sn]?|grew|grow(?:th|s)?|up|gain(?:ed|s)?|higher|jump(?:ed|s)?|surge[sd]?)\b|증가|상승|늘(?=[어었])|성장|개선|확대/i;
 const DOWN_RE = /\b(?:decrease[sd]?|decreasing|declin(?:e|ed|es|ing)|fell|fall(?:s|en)?|down|drop(?:ped|s)?|lower|loss(?:es)?|shr[ai]nk|contract(?:ed|ion)?)\b|감소|하락|줄(?=[어었])|축소|악화|적자/i;
 function directionOf(text) {
   const up = UP_RE.test(text), down = DOWN_RE.test(text);
   return up && !down ? 'up' : down && !up ? 'down' : null;
-}
-/** Why `body` says something its quote does not (a scale or a direction), or null. */
-export function quoteMeaningMismatch(body, quote) {
-  const quoteScaled = new Set(scaledAmounts(quote));
-  const wrongScale = scaledAmounts(body).filter((amount) => !quoteScaled.has(amount));
-  if (wrongScale.length) return { reason: 'unit-not-in-quote', numbers: wrongScale.slice(0, 6) };
-  const said = directionOf(body), quoted = directionOf(quote);
-  if (said && quoted && said !== quoted) return { reason: 'direction-not-in-quote' };
-  return null;
 }
 
 /**

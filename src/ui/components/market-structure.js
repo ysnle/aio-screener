@@ -38,6 +38,19 @@ function listBlock(doc, title, items) {
   return box;
 }
 
+// "… 단계입니다. 확인: … 반증: … 다음 확인: …" → ['… 단계입니다.', [['확인', '…'], ['반증', '…'], ['다음 확인', '…']]].
+// "다음 확인:" holds a space before its "확인:", so a split there needs the word before it not to be 다음.
+const POSTURE_LABELS = /(?<!다음)\s(?=(?:확인|반증|다음 확인): )/;
+export function postureParts(text) {
+  const [first, ...rest] = String(text || '').split(POSTURE_LABELS);
+  return [first, rest.map((part) => { const at = part.indexOf(': '); return [part.slice(0, at), part.slice(at + 2)]; })];
+}
+
+// The reading's labels in plain words (the posture text keeps its own labels for the AI packet).
+const ROW_FACE = Object.freeze({ 확인: '남은 조건', 반증: '되돌아가는 조건' });
+/** A flow's condition count in plain words: "조건 3개 중 1개" (held: its status word). */
+export const countWords = (view) => (Number.isInteger(view?.met) && Number.isInteger(view?.total) && view.fit !== '판단 보류' ? `조건 ${view.total}개 중 ${view.met}개` : view?.fit || '');
+
 /** The flows card: `model` is the interpretation's scenarios stage, `outlook` its outlook. */
 export function marketStructureSection(doc, root, model, outlook) {
   const section = el(doc, 'section', null, 'sx-card regime-scenarios');
@@ -50,7 +63,8 @@ export function marketStructureSection(doc, root, model, outlook) {
   const leadView = (outlook?.items || []).find((item) => item.id === outlook?.leadId);
   const lead = el(doc, 'p', !model.available ? '세 흐름 판단 보류' : leadView ? `'${leadView.title}'에 가장 가까움 · ${leadView.fit}` : `${model.asOf ? `${shortDate(model.asOf)} 종가` : ''}`, 'mk-structure__lead');
   lead.title = '맞는 조건 수이며 확률이 아닙니다';
-  section.append(lead);
+  // The outlook's headline names the same flow with its reason; the short label is the fallback without it.
+  if (!model.available || !outlook?.available) section.append(lead);
   markFrame(section, 'breadth.structure');
   if (!model.available) { section.append(el(doc, 'p', model.reason, 'regime-scenario-hold')); return section; }
   if (model.reason) section.append(el(doc, 'p', model.reason, 'regime-scenario-hold'));
@@ -65,15 +79,20 @@ export function marketStructureSection(doc, root, model, outlook) {
     if (view) card.dataset.likelihood = view.likelihood;
     const head = el(doc, 'div', null, 'regime-scenario-head');
     // While the leadership break holds, the weakness card is titled as the transition and its count names 동반 약세.
-    head.append(el(doc, 'b', view?.transition ? view.title : scenario.title), el(doc, 'span', view ? `${view.transition ? '동반 약세 ' : ''}${view.fit}${view.shortfall ? ', 아직 성립 아님' : ''}` : scenario.status, 'regime-scenario-status'));
+    // The count in plain words ("조건 3개 중 1개"); what is still missing is its hover (DESIGN §6.1-8).
+    head.append(el(doc, 'b', view?.transition ? view.title : scenario.title), el(doc, 'span', view ? `${view.transition ? '동반 약세 ' : ''}${countWords(view)}` : scenario.status, 'regime-scenario-status'));
     if (view?.shortfall) head.lastChild.title = view.shortfall; // what is still missing
     card.append(head);
     // The closest flow is read in full; the other two are their name and count (their conditions are in the method fold).
-    if (scenario.id === leadId || !leadId) card.append(el(doc, 'p', view ? view.posture : scenario.interpretation, 'regime-scenario-reading'));
+    // The reading's first sentence leads; its labelled parts (확인 / 반증 / 다음 확인) and the counter-evidence are rows, so
+    // no paragraph carries the whole argument (DESIGN §6: one reading line, then labelled rows).
+    const [reading, rows] = postureParts(view ? view.posture : scenario.interpretation);
+    if (scenario.id === leadId || !leadId) card.append(el(doc, 'p', reading, 'regime-scenario-reading'));
     if (scenario.id === leadId && view) {
       card.dataset.lead = 'true';
-      card.append(opportunityNode(doc, root, view, 'regime-scenario-opportunity'), listBlock(doc, '확인할 것', view.check), listBlock(doc, '조심할 것', view.caution),
-        el(doc, 'p', `이 해석이 틀렸다는 신호: ${scenario.counterEvidence}`, 'regime-scenario-reading'));
+      const facts = el(doc, 'dl', null, 'regime-scenario-facts');
+      for (const [label, text] of [...rows, ['틀렸다는 신호', scenario.counterEvidence]]) if (text) facts.append(el(doc, 'dt', ROW_FACE[label] || label), el(doc, 'dd', text));
+      card.append(facts, opportunityNode(doc, root, view, 'regime-scenario-opportunity'), listBlock(doc, '확인할 것', view.check), listBlock(doc, '조심할 것', view.caution));
     }
     list.append(card);
   }

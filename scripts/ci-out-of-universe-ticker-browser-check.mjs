@@ -7,7 +7,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
-import { closeAll, startLocalServer, freePort, gateNowMs } from './lib/browser-gate.mjs';
+import { closeAll, startLocalServer, freePort, gateNowMs, servedDataPath } from './lib/browser-gate.mjs';
 import { chartFixture, companyFactsFixture, submissionsFixture, listingFixture } from './lib/out-of-universe-fixtures.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +24,7 @@ mkdirSync(out, { recursive: true });
 
 const nowMs = gateNowMs(); // the page clock under a pinned-data run
 const CIK = { UFPT: '0000914156', MLI: '0000089439' };
-const universe = new Set((JSON.parse(readFileSync(resolve(root, 'public-data/screener-universe.json'), 'utf8')).universe || []).map((row) => String(row.sym || row.symbol || '').toUpperCase()));
+const universe = new Set((JSON.parse(readFileSync(servedDataPath('screener-universe.json'), 'utf8')).universe || []).map((row) => String(row.sym || row.symbol || '').toUpperCase()));
 for (const sym of ['UFPT', 'HALO', 'MLI', 'BUFX']) if (universe.has(sym)) throw new Error(`${sym} joined the published universe; pick another out-of-universe fixture symbol`);
 const charts = {
   UFPT: chartFixture('UFPT', { nowMs, name: 'UFP Technologies', start: 180, drift: 0.0012 }),
@@ -146,10 +146,11 @@ try {
 
       // 2. 재무 공시 tab reads the same on-demand SEC record.
       await page.locator('#aio-hub-tabs [data-arg="fundamental"]').click();
-      await page.waitForFunction(() => /SEC 연간 공시/.test(document.getElementById('fund-data-status')?.textContent || ''), null, { timeout: 20000 }).catch(() => {});
+      // The loaded-filing badge names the regulator in plain words: '미국 증권 당국(SEC) 연간 공시 기준'.
+      await page.waitForFunction(() => /SEC\)? 연간 공시 기준/.test(document.getElementById('fund-data-status')?.textContent || ''), null, { timeout: 20000 }).catch(() => {});
       const fund = await page.evaluate(() => document.getElementById('fund-data-status')?.textContent || '');
       observations.push({ label, fund });
-      check(/SEC 연간 공시/.test(fund), `${label}: UFPT 재무 공시 status did not read the on-demand filing (v57.81)`, fund);
+      check(/SEC\)? 연간 공시 기준/.test(fund), `${label}: UFPT 재무 공시 status did not read the on-demand filing (v57.81)`, fund);
       await layout(page, `${label}/fundamental-ufpt`);
 
       // 3. No CIK: the record is placed without fundamentals (quality missing) and 재무 status says why.

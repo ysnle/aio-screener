@@ -31,7 +31,7 @@ export const MARKET_INSTRUMENTS = Object.freeze([
   row('NG=F', '천연가스 선물', 'commodity', 'USD', null, ['천연가스', '가스값']),
   row('HG=F', '구리 선물', 'commodity', 'USD', null, ['구리', 'copper']),
   row('BTC-USD', '비트코인', 'crypto', 'USD', 'btc', ['비트코인', '코인', 'btc']),
-  row('ETH-USD', '이더리움', 'crypto', 'USD', null, ['이더리움', 'eth'])
+  row('ETH-USD', '이더리움', 'crypto', 'USD', 'eth', ['이더리움', 'eth'])
 ]);
 
 const bySymbol = new Map(MARKET_INSTRUMENTS.map((item) => [item.symbol, item]));

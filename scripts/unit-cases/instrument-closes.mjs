@@ -74,7 +74,11 @@ export default async function run({ root, load, fail }) {
   const published = readHistoryRows(JSON.parse(readFileSync(path.join(root, 'public-data/history.json'), 'utf8')));
   const held = (field) => published.some((entry) => entry?.[field] > 0);
   const fields = MARKET_INSTRUMENTS.filter((item) => item.field);
-  ok(fields.length === 19 && fields.every((item) => held(item.field)), `19 instruments name a history column that exists (${fields.length}; missing ${fields.filter((item) => !held(item.field)).map((item) => item.field).join() || 'none'})`);
+  // A column the producer collects but no published row holds yet (eth before its first backfill run) is
+  // pending, not missing: it must be in the producer's HIST_FIELDS and absent from every row, never present-but-empty.
+  const collected = JSON.parse(readFileSync(path.join(root, 'scripts/producer/history.mjs'), 'utf8').match(/const HIST_FIELDS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
+  const pending = (field) => collected.includes(field) && !published.some((entry) => entry?.[field] != null);
+  ok(fields.length === 20 && fields.every((item) => held(item.field) || pending(item.field)), `20 instruments name a history column that exists or awaits its first collection (${fields.length}; missing ${fields.filter((item) => !held(item.field) && !pending(item.field)).map((item) => item.field).join() || 'none'})`);
   ok(/조건별 분석/.test(pub.summarizeAnswerLimitations(['current-evidence-limited'], { figuresShown: true })), 'a personal decision without decision-grade evidence still opens with that, beside shown figures');
   const files = (dir) => readdirSync(dir).flatMap((name) => { const file = path.join(dir, name); return statSync(file).isDirectory() ? files(file) : [file]; });
   // A daily payload becomes bars in one place (completedSettledBars), for the screens as for the chat. The readers that

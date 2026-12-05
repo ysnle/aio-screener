@@ -19,7 +19,9 @@ import { latestReportFor, latestReportDay } from '../../domain/entity/stock-repo
 import { kstMinute, kstShortDate } from '../../domain/content/kst-stamp.js';
 import { moneyGlance } from '../../domain/entity/company-overview.js';
 import { quotedMarketCap, priceToSalesView, priceToSalesText, psrLeadsHead } from '../../domain/fundamental/price-to-sales.js';
-import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
+import { parseQuarterHistory, oneOffInTrailing } from '../../domain/fundamental/quarter-read.js';
+import { stockLensContext } from '../../data/selectors/stock-lens.js';
+import { peerValuationWord } from '../../domain/fundamental/stock-lens.js';
 const mdOf = (date) => { const m = String(date || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${Number(m[1])}/${Number(m[2])}` : ''; };
 // Review (8m, semi-expert panel): the numbers a reader looks for first, on one line, each with its own date. A value
 // that is not there is left out, never estimated: a KRX row has no cap or PER (no share-count or earnings source).
@@ -27,31 +29,84 @@ const mdOf = (date) => { const m = String(date || '').match(/^\d{4}-(\d{2})-(\d{
 // `quarters`: the parsed SEC quarter series; with it a US row prints its PSR after the PER parts (the only multiple when
 // the company has no PER), on the same cap as 시총.
 export function keyMetricsLine(row, consensus, { now = Date.now(), schedule = null, reportDay = null, quarters = null, calendar = null } = {}) {
-  if (!row) return null;
+  const parts = keyMetrics(row, consensus, { now, reportDay, quarters, calendar }).map((part) => part.text);
+  // v58.75 (persona review): the schedule read (next date with session count, or the last report and "미확정") when given.
+  if (schedule?.text) parts.push(schedule.text);
+  return parts.length ? parts.join(', ') : null;
+}
+
+// A multiple's value and its bracketed caveat apart ("200배 초과(이익이 작아 의미 낮음)" → value, note).
+const splitNote = (text) => { const m = /^([^(]+)\((.+)\)$/.exec(String(text || '')); return m ? [m[1].trim(), m[2]] : [String(text || ''), '']; };
+
+/**
+ * The head's valuation figures, each { id, label, value, note, text }: the face cell (plain label, the value) with its
+ * basis as the hover (`note`), and `text`, the line keyMetricsLine joins for the AI reading and the checks.
+ */
+export function keyMetrics(row, consensus, { now = Date.now(), reportDay = null, quarters = null, calendar = null } = {}) {
+  if (!row) return [];
   const parts = [];
   const pe = readRowNumber(row, 'pe', 'display');
   // Each cap is dated by its own basis (price-to-sales.js quotedMarketCap, USD rows only): a live quote's cap by its quote
   // time, the reference cap by the session close it multiplies (SEC cover shares × that close).
   const quoted = quotedMarketCap(row);
   const cap = quoted?.billions ?? null;
-  const capAt = quoted?.basis === 'live' ? (kstMinute(quoted.date) ? `(${kstMinute(quoted.date)} 시세)` : '') : mdOf(quoted?.date) ? `(${mdOf(quoted.date)} 종가)` : '';
+  const capWhen = quoted?.basis === 'live' ? (kstMinute(quoted.date) ? `${kstMinute(quoted.date)} 시세` : '') : mdOf(quoted?.date) ? `${mdOf(quoted.date)} 종가` : '';
   // $4.61T / $95B read as English units to a Korean reader; the same 조/억 달러 as the calendar.
-  if (cap) parts.push(`시총 약 ${cap >= 1000 ? `${Number((cap / 1000).toFixed(2))}조 달러` : `${Math.round(cap * 10).toLocaleString('en-US')}억 달러`}${capAt}`);
+  if (cap) {
+    const value = `${cap >= 1000 ? `${Number((cap / 1000).toFixed(2))}조 달러` : `${Math.round(cap * 10).toLocaleString('en-US')}억 달러`}`;
+    parts.push({ id: 'cap', label: '시가총액', value: `약 ${value}`, note: capWhen ? `${capWhen} 기준` : '', text: `시총 약 ${value}${capWhen ? `(${capWhen})` : ''}` });
+  }
   // Estimates from before the latest report (preReport): their four reported quarters miss it, so the adjusted trailing
   // PER gives way to the filed one, and the Forward PER says whose estimates it divides by.
   const view = consensusView(row, consensus, { now, reportDay, calendar });
-  if (view?.trailingPe != null && !view.preReport) parts.push(`직전 4개 분기 PER ${peMultipleText(view.trailingPe)}(조정 EPS)`);
-  else if (pe != null && pe > 0) parts.push(row._valuationPeEarningsBasis === 'ttm' && row._valuationPeEarningsThrough ? `최근 4개 분기 PER ${peMultipleText(pe)}(공시 순이익, ${String(row._valuationPeEarningsThrough).slice(0, 7)} 분기까지)` : `최근 회계연도 PER ${peMultipleText(pe)}`);
-  if (view?.fwdPe != null) parts.push(`Forward PER ${peMultipleText(view.fwdPe)}(${view.preReport ? `${mdOf(view.reportDay)} 발표 전 ` : ''}예상치 ${kstShortDate(view.fetchedAt)})`);
+  const per = (id, multiple, note, text) => { const [value, caveat] = splitNote(multiple); parts.push({ id, label: id === 'fwdPe' ? '예상 이익 대비 주가(Forward PER)' : '이익 대비 주가(PER)', value, note: [note, caveat].filter(Boolean).join(', '), text }); };
+  if (view?.trailingPe != null && !view.preReport) per('pe', peMultipleText(view.trailingPe), '직전 4개 분기 조정 EPS 기준', `직전 4개 분기 PER ${peMultipleText(view.trailingPe)}(조정 EPS)`);
+  else if (pe != null && pe > 0) {
+    // A one-off quarter inside the four (quarter-read.js oneOffInTrailing) makes the filed PER read lower than the business.
+    const through = String(row._valuationPeEarningsThrough || '').slice(0, 10);
+    const oneOff = oneOffInTrailing(quarters, through);
+    const ttm = row._valuationPeEarningsBasis === 'ttm' && through;
+    const note = ttm ? `최근 4개 분기 공시 순이익, ${through.slice(0, 7)} 분기까지${oneOff ? `, ${oneOff.label} 분기 일회성 이익 포함` : ''}` : '최근 회계연도 공시 순이익';
+    per('pe', peMultipleText(pe), note, ttm ? `최근 4개 분기 PER ${peMultipleText(pe)}(${note.replace('최근 4개 분기 ', '')})` : `최근 회계연도 PER ${peMultipleText(pe)}`);
+  }
+  if (view?.fwdPe != null) {
+    const basis = `${view.preReport ? `${mdOf(view.reportDay)} 발표 전 ` : ''}예상치 ${kstShortDate(view.fetchedAt)}`;
+    per('fwdPe', peMultipleText(view.fwdPe), `앞으로 4개 분기 ${basis}`, `Forward PER ${peMultipleText(view.fwdPe)}(${basis})`);
+  }
   // PSR on the head only when no trailing PER prints (price-to-sales.js psrLeadsHead); 재무 한눈에 keeps it for every company.
   const trailingPe = view?.trailingPe != null && !view.preReport ? view.trailingPe : pe != null && pe > 0 ? pe : null;
-  const ps = psrLeadsHead([trailingPe]) ? priceToSalesText(priceToSalesView(row, quarters, { reportDay, nowMs: now })) : '';
-  if (ps) parts.push(ps);
+  const psView = psrLeadsHead([trailingPe]) ? priceToSalesView(row, quarters, { reportDay, nowMs: now }) : null;
+  const ps = psView ? priceToSalesText(psView) : '';
+  if (ps) { const [value, note] = splitNote(ps.replace(/^PSR /, '')); parts.push({ id: 'ps', label: '매출 대비 주가(PSR)', value, note, text: ps }); }
   const dividend = dividendYieldText(row); // 2026-11-18 (owner: 배당수익률)
-  if (dividend) parts.push(dividend);
-  // v58.75 (persona review): the schedule read (next date with session count, or the last report and "미확정") when given.
-  if (schedule?.text) parts.push(schedule.text);
-  return parts.length ? parts.join(', ') : null;
+  if (dividend) { const [value, note] = splitNote(dividend.replace(/^배당수익률 |^배당 /, '')); parts.push({ id: 'dividend', label: '배당', value, note, text: dividend }); }
+  return parts;
+}
+
+// The head's valuation strip: one labelled cell per figure (the basis on its hover), then the one line of what they mean.
+function paintValuation(doc, host, cells, read) {
+  const key = JSON.stringify([cells.map((cell) => [cell.label, cell.value, cell.note]), read || '']);
+  if (host.dataset.renderKey === key) return;
+  host.dataset.renderKey = key;
+  const nodes = [];
+  if (cells.length) {
+    const box = doc.createElement('dl');
+    box.className = 'ticker-figs';
+    box.setAttribute('aria-label', '가격 수준');
+    for (const cell of cells) {
+      const item = doc.createElement('div');
+      item.className = 'ticker-figs__cell';
+      const dt = doc.createElement('dt'); dt.textContent = cell.label;
+      const dd = doc.createElement('dd'); dd.textContent = cell.value;
+      if (cell.note) item.title = cell.note;
+      item.append(dt, dd);
+      box.append(item);
+    }
+    nodes.push(box);
+  }
+  if (read && cells.length) { const p = doc.createElement('p'); p.className = 'ticker-valuation__read'; p.textContent = read; nodes.push(p); }
+  host.replaceChildren(...nodes);
+  host.hidden = !nodes.length;
 }
 
 // This renderer reads existing issuer-keyed caches only; no provider or paid calls. Late repaints (DART accounts,
@@ -62,7 +117,7 @@ export function renderCompanyAnalysis({ documentRef: doc, root = globalThis, sta
   const id = String(state?.id || root?._currentTickerId || '').trim().toUpperCase();
   const again = () => { if (root?._currentTickerId === id && doc.getElementById('page-ticker')?.classList.contains('active')) renderCompanyAnalysis({ documentRef: doc, root, ...root.__aioCompanyArgs }); };
   const valuation = doc?.getElementById('ticker-hero-valuation');
-  if (valuation && valuation.dataset.symbol !== id) { valuation.dataset.symbol = id; valuation.textContent = ''; valuation.hidden = true; }
+  if (valuation && valuation.dataset.symbol !== id) { valuation.dataset.symbol = id; valuation.replaceChildren(); delete valuation.dataset.renderKey; valuation.hidden = true; }
   // First-users run 4 (breaker #11): a symbol the US listing refused has no company to summarise.
   if (!id || root?._aioOnDemandSymbol?.(id)?.status === 'not-listed') { root.__aioCompanyAnalysis = null; return null; }
   // 2026-10-14 audit #5: the theme stage rows (scenario-state.json) are read here too, not only after 거시 opened them.
@@ -87,8 +142,15 @@ export function renderCompanyAnalysis({ documentRef: doc, root = globalThis, sta
   // The line under the price carries the valuation only. A KRX listing has no estimates feed; its row's own values.
   const reportDay = latestReportDay(root?.[EVENT_BRIEFS.key] || null, id);
   const quarterText = kr ? '' : root?._aioSecQuarterHistory?.[id];
-  keys = keyMetricsLine(row, kr ? null : consensusRowFor(root, id), { reportDay, quarters: quarterText ? parseQuarterHistory(quarterText) : null, calendar: root?.[EARNINGS_CALENDAR.key] || null });
-  if (valuation) { if (valuation.textContent !== (keys || '')) valuation.textContent = keys || ''; valuation.hidden = !keys; }
+  const metricInputs = { reportDay, quarters: quarterText ? parseQuarterHistory(quarterText) : null, calendar: root?.[EARNINGS_CALENDAR.key] || null };
+  const cells = keyMetrics(row, kr ? null : consensusRowFor(root, id), metricInputs);
+  keys = cells.length ? cells.map((cell) => cell.text).join(', ') : null;
+  // What the multiple means: its place among the peers (stock-lens.js), after the numbers it reads.
+  let peerWord = null;
+  // The burden word is the head's (ticker-context.js, stock-lens.js peerValuationMeaning): the strip says the place.
+  try { peerWord = keys ? peerValuationWord(stockLensContext(root, id)?.strengths, { meaning: false }) : null; } catch (_) { peerWord = null; }
+  if (peerWord) keys = `${keys}. ${peerWord}`;
+  if (valuation) paintValuation(doc, valuation, cells, peerWord);
   // The AI analysis of the company (subject-reading.js): the model above, the valuation line and the stock lens the AI
   // panel reads, the researched story the overview prints (its one line stands in for a missing business description;
   // the overview loads it and repaints this on arrival, entity.js) and the latest earnings brief. Each late repaint

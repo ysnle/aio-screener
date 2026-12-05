@@ -459,7 +459,8 @@ if (!/const officialDate = String\(officialFx\?\.observedAt/.test(fetchDataSourc
   const H = await import('./producer/history.mjs');
   const { withHistorySession: intake, dropSessionlessReads, keepDisplacedSessions, keepEarlierSessionReads, holdRepeatedSessions: hold, alignHeldCopies,
     allDayFieldsNeedingBars, allDayCompletedCloses, settleAllDayRows, carryAllDayCells, ALL_DAY_HISTORY_FIELDS, ALL_DAY_BAR_GAP_MS } = H;
-  if (ALL_DAY_HISTORY_FIELDS.join() !== 'btc') fail(`v60.85 the 24-hour fields are the instrument table's (closeSessionMarket null): ${ALL_DAY_HISTORY_FIELDS}`);
+  // Ether is a 24-hour column beside bitcoin (ETH-USD, the same UTC daily bar).
+  if (ALL_DAY_HISTORY_FIELDS.join() !== 'btc,eth') fail(`v60.86 the 24-hour fields are the instrument table's (closeSessionMarket null): ${ALL_DAY_HISTORY_FIELDS}`);
   const DAY = 86400000;
   const CLOSE = { '2026-11-30': 59535.66, '2026-12-01': 59621.58, '2026-12-02': 58867.99, '2026-12-03': 52761.32, '2026-12-04': 53100 };
   const day0 = (date) => Date.parse(`${date}T00:00:00Z`);
@@ -584,7 +585,10 @@ for (const [symbol, observedAt] of [['^SOX', '2026-12-03T21:16:00Z'], ['^SOX', '
   const { ALL_DAY_HISTORY_FIELDS, ALL_DAY_BAR_GAP_MS, ALL_DAY_LOOKBACK_DAYS } = await import('./producer/history.mjs');
   const checkedMs = Math.max(...Object.values(latest?.fieldMeta || {}).map((meta) => Date.parse(meta?.fetchedAt || meta?.lastSuccessfulAt || '')).filter(Number.isFinite));
   const gaps = [];
-  for (const field of ALL_DAY_HISTORY_FIELDS) for (const row of history.slice(-(ALL_DAY_LOOKBACK_DAYS + 1))) {
+  // A column the producer has not collected yet (eth before its first backfill run) has no row with a value; the
+  // gap rule starts with the column, so the artifact before that run is not a gap.
+  const collected = ALL_DAY_HISTORY_FIELDS.filter((field) => history.some((row) => typeof row?.[field] === 'number'));
+  for (const field of collected) for (const row of history.slice(-(ALL_DAY_LOOKBACK_DAYS + 1))) {
     const meta = row.fieldMeta?.[field];
     const endMs = Date.parse(`${row.date}T00:00:00Z`) + 86400000;
     if (!(checkedMs >= endMs + ALL_DAY_BAR_GAP_MS)) continue;

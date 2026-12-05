@@ -7,7 +7,6 @@ import { MARKET_WINDOWS, closeChange } from '../market/session/market-windows.js
 import { RULES } from '../rules/thresholds.js';
 import { eventWhen, releaseAtMs } from '../briefing/schedule.js';
 import { dayLabel } from '../market/story/market-story.js';
-import { vixBandRow } from '../market/sentiment/narrative.js';
 import { volatilityState } from '../market/sentiment/volatility-state.js';
 import { shortDate } from '../content/date-labels.js';
 import { AXIS_LABELS } from '../shared/market-vocabulary.js';
@@ -35,11 +34,8 @@ function closeRange(history, field, label, basis) {
   const pct = Math.round(percentileOf(sorted, now)); // shared/percentile.js: today left out of its own record
   return { id: field, label, now, p10: at(0.1), p50: at(0.5), p90: at(0.9), min: sorted[0], max: sorted.at(-1), pct, from: recent[0].date, to: recent.at(-1).date, n: recent.length, display: `${now.toFixed(1)} · ${pct}%` };
 }
-const place = (pct) => (pct >= 90 ? '상위 10% 안' : pct >= 75 ? '높은 편' : pct <= 10 ? '하위 10% 안' : pct <= 25 ? '낮은 편' : '중간쯤');
 
-// Which market the shaking sits in, from MOVE's and VIX's places in their own records (fixed words; the reading is the AI's).
-const SOURCE_WORDS = Object.freeze({ bond: '채권 변동성이 더 높은 자리', equity: '주식 변동성만 높은 자리', bothEasing: '함께 높음, 채권 쪽 20거래일 진정', both: '함께 높음' });
-const VVIX_WORDS = Object.freeze({ quietHigh: 'VIX 낮은데 VVIX 높음', high: 'VVIX 높은 편', loudLow: 'VIX 높은데 VVIX 낮음' });
+// Which market the shaking sits in, from MOVE's and VIX's places in their own records.
 export function volatilitySource(mv, vx, move20 = null, vix20 = null) {
   if (!mv || !vx) return null;
   const gap = mv.pct - vx.pct;
@@ -61,19 +57,9 @@ export function volatilityChapter(history = [], events = []) {
   const byId = Object.fromEntries(ranges.map((range) => [range.id, range]));
   const span = (field) => historySpan(history, field);
   const vix20 = span('vix'); const vvix20 = span('vvix'); const move20 = span('move');
-  const row = vixBandRow(vix.value);
-  const band = `${row.to == null ? `${row.from} 이상` : row.from == null ? `${row.to} 아래` : `${row.from}~${row.to}`} ${row.label}`;
   const vv = byId.vvix;
-  const vvWord = !vv ? null : vv.pct >= 75 && vix.value < V.calmBelow ? 'quietHigh' : vv.pct >= 75 ? 'high' : vv.pct <= 25 && vix.value >= V.stressAt ? 'loudLow' : null;
   const mv = byId.move; const vx = byId.vix;
   const source = volatilitySource(mv, vx, move20, vix20);
-  // Numbers and fixed words only, one clause per measure.
-  const parts = [
-    `VIX ${vix.value.toFixed(1)} ${band}`,
-    state.term ? `기간 구조 ${state.term.label}, VIX ÷ 3개월 ${ratio.toFixed(2)}${state.term.vix9d != null ? `, 9일 VIX ${state.term.vix9d.toFixed(1)}` : ''}` : null,
-    vv ? `VVIX ${vv.now.toFixed(0)} 1년 ${vv.pct}% 위치${vvWord ? ` — ${VVIX_WORDS[vvWord]}` : ''}` : null,
-    mv && vx ? `MOVE ${mv.now.toFixed(0)} 1년 ${mv.pct}% 위치, VIX ${vx.pct}% 위치${source ? ` — ${SOURCE_WORDS[source]}` : ` — MOVE ${place(mv.pct)}`}` : null
-  ].filter(Boolean);
   const next = nextOf(events, ['us-cpi', 'us-fed-rate', 'us-nfp']);
   const fmtPct = (move) => (move ? signed(move.pct, 1) : '—');
   return {
@@ -82,7 +68,6 @@ export function volatilityChapter(history = [], events = []) {
     id: 'volatility', title: `${AXIS_LABELS.volatility} — 주식 · 채권 · 변동성의 변동성`, question: '흔들림의 크기와 출처, 주식인지 금리인지',
     viz: { caption: '20거래일 등락 (%)', unit: '%', points: [vix20 ? { x: 'VIX', value: vix20.pct, hot: true } : null, vvix20 ? { x: 'VVIX', value: vvix20.pct } : null, move20 ? { x: 'MOVE', value: move20.pct } : null].filter(Boolean) },
     now: [`VIX ${vix.value.toFixed(1)}${vix20 ? ` (${fmtPct(vix20)})` : ''}`, ratio != null ? `3개월 대비 ${ratio.toFixed(2)}` : null, vv ? `VVIX ${vv.now.toFixed(1)}` : null, mv ? `MOVE ${mv.now.toFixed(1)}${move20 ? ` (${fmtPct(move20)})` : ''}` : null].filter(Boolean).join(' · '),
-    mean: `${parts.join(' · ')}.`,
     next: whenOf(next) || '매일',
     flip: `VIX가 3개월 VIX의 ${V.calmRatioBelow}배 아래로 내려오고 VVIX가 1년 중앙값${vv ? `(${vv.p50.toFixed(0)})` : ''} 아래로 오면 진정으로, MOVE가 1년 상위 10%${mv ? `(${mv.p90.toFixed(0)})` : ''}를 넘으면 금리발 불안으로 읽습니다.`,
     ranges: ranges.length ? { ranges, label: '변동성 지수 기록 범위', since: `최근 ${ranges[0].n}거래일`, line: ranges.map((range) => `${range.label} ${range.now.toFixed(1)}(${range.pct}%)`).join(' · ') + ' — 각자의 최근 1년 기록 안 위치입니다.' } : null,

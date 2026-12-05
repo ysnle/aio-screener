@@ -1,0 +1,315 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "cases": [
+    {
+      "id": "TOOL-01",
+      "unit": "completed output wins over the streamed copy, which is a fallback for missing output",
+      "expected": [
+        [
+          "end"
+        ],
+        [
+          "event"
+        ]
+      ],
+      "actual": [
+        [
+          "end"
+        ],
+        [
+          "event"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "TOOL-02",
+      "unit": "second request forces hosted search after a required first turn only called a data function",
+      "expected": [
+        true,
+        "required",
+        [
+          "web_search"
+        ]
+      ],
+      "actual": [
+        true,
+        "required",
+        [
+          "web_search"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "TOOL-03",
+      "unit": "failed hosted search does not satisfy required search",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "TOOL-04",
+      "unit": "after the answer used the search allowance, later data-tool requests get zero remaining hosted searches",
+      "expected": [
+        2,
+        0,
+        "none"
+      ],
+      "actual": [
+        2,
+        2,
+        "none"
+      ],
+      "match": false
+    },
+    {
+      "id": "TOOL-05",
+      "unit": "an intentionally cancelled request does not start queued data functions",
+      "expected": [
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        1
+      ],
+      "match": false
+    },
+    {
+      "id": "TOOL-06",
+      "unit": "deduplicate function call IDs before spending calls and joining outputs",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        2,
+        2
+      ],
+      "match": false
+    },
+    {
+      "id": "TOOL-07",
+      "unit": "calls beyond remaining budget are not run and still get a typed response item",
+      "expected": [
+        1,
+        2,
+        false
+      ],
+      "actual": [
+        1,
+        2,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "TOOL-08",
+      "unit": "timeout aborts the operation it no longer owns",
+      "expected": [
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        false,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "TOOL-09",
+      "unit": "compaction drops old chat history before the current question or a paired tool item",
+      "expected": [
+        3,
+        "공개 근거로 엔비디아 재무를 확인해 줘."
+      ],
+      "actual": [
+        3,
+        "공개 근거로 엔비디아 재무를 확인해 줘."
+      ],
+      "match": true
+    },
+    {
+      "id": "TOOL-10",
+      "unit": "no oversized provider input even when the function items alone exceed the cap",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "TOOL-11",
+      "unit": "empty incomplete result rewrites once and disables further tools",
+      "expected": [
+        true,
+        false,
+        "none"
+      ],
+      "actual": [
+        true,
+        false,
+        "none"
+      ],
+      "match": true
+    },
+    {
+      "id": "TOOL-12",
+      "unit": "user opt-out and exhausted hosted-search availability are enforced at both boundaries",
+      "expected": [
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "TOOL-13",
+      "unit": "at least one permitted search without a source reports the missing citation",
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    {
+      "id": "TOOL-14",
+      "unit": "explicit user search survives both app-data coverage and function availability",
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    {
+      "id": "TOOL-15",
+      "unit": "a dated price alone is not coverage for a causal market question",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "TOOL-16",
+      "unit": "a single covered price cannot claim both requested tickers are covered",
+      "expected": false,
+      "actual": false,
+      "match": true
+    }
+  ],
+  "interpreted": [
+    {
+      "query": "NVDA 주가가 오늘 왜 떨어졌어?",
+      "intent": {
+        "taxonomyVersion": "ai-intent-taxonomy.v2",
+        "primary": "MARKET_CAUSAL",
+        "intents": [
+          "MARKET_CAUSAL",
+          "ENTITY_FACT",
+          "ENTITY_ANALYSIS"
+        ],
+        "scores": {
+          "MARKET_STATUS": 0,
+          "MARKET_CAUSAL": 9,
+          "OUTLOOK": 0,
+          "SECTOR_ANALYSIS": 0,
+          "ENTITY_ANALYSIS": 4,
+          "ENTITY_FACT": 7,
+          "COMPARISON": 0,
+          "TECHNICAL_ANALYSIS": 0,
+          "OPTIONS_ANALYSIS": 0,
+          "MACRO_ANALYSIS": 0,
+          "FX_ANALYSIS": 0,
+          "SCREENING": 0,
+          "NEWS_SUMMARY": 0,
+          "PORTFOLIO_ACTION": 0,
+          "EDUCATION": 0,
+          "UNKNOWN": 0
+        },
+        "confidence": "high",
+        "actionRequested": false,
+        "actionVocabularyPresent": false,
+        "personalizedActionRequested": false,
+        "currentSensitive": true,
+        "explicitCurrent": true,
+        "inherentlyCurrent": true,
+        "requestedDepth": "standard"
+      },
+      "requiredEvidence": [
+        "market-session",
+        "market-snapshot",
+        "news",
+        "entity-quote",
+        "fundamentals",
+        "filing"
+      ],
+      "priceAlone": true
+    },
+    {
+      "query": "NVDA의 오늘 주가와 움직인 이유를 설명해 줘.",
+      "intent": {
+        "taxonomyVersion": "ai-intent-taxonomy.v2",
+        "primary": "MARKET_CAUSAL",
+        "intents": [
+          "MARKET_CAUSAL",
+          "ENTITY_ANALYSIS",
+          "ENTITY_FACT",
+          "EDUCATION"
+        ],
+        "scores": {
+          "MARKET_STATUS": 0,
+          "MARKET_CAUSAL": 9,
+          "OUTLOOK": 0,
+          "SECTOR_ANALYSIS": 0,
+          "ENTITY_ANALYSIS": 4,
+          "ENTITY_FACT": 2,
+          "COMPARISON": 0,
+          "TECHNICAL_ANALYSIS": 0,
+          "OPTIONS_ANALYSIS": 0,
+          "MACRO_ANALYSIS": 0,
+          "FX_ANALYSIS": 0,
+          "SCREENING": 0,
+          "NEWS_SUMMARY": 0,
+          "PORTFOLIO_ACTION": 0,
+          "EDUCATION": 2,
+          "UNKNOWN": 0
+        },
+        "confidence": "high",
+        "actionRequested": false,
+        "actionVocabularyPresent": false,
+        "personalizedActionRequested": false,
+        "currentSensitive": true,
+        "explicitCurrent": true,
+        "inherentlyCurrent": true,
+        "requestedDepth": "standard"
+      },
+      "requiredEvidence": [
+        "market-session",
+        "market-snapshot",
+        "news",
+        "entity-quote",
+        "fundamentals",
+        "filing"
+      ],
+      "priceAlone": true
+    }
+  ],
+  "totals": {
+    "cases": 16,
+    "match": 9,
+    "differing": 7
+  }
+}

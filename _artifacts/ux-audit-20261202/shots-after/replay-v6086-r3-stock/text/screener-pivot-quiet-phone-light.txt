@@ -1,0 +1,14 @@
+# screener-pivot-quiet-phone-light route=page-screener hash=#screener docOverflowX=0 blocks=13
+[label n=1 y=0.17] div.page-head :: 스크리너 818종목 순위 순위 사후 검증
+[chips n=2 y=0.33] section#scr-conditions.scr-conditions :: 흔들림이 줄며 직전 고점(돌파 가격) 가까이 온 종목을, 거래가 적은 순으로 놓았습니다. 지금 시장은 '부담 우세' 쪽이라, 이 조건이 자주 실패해 온 환경입니다. 균형 상대 순위 모멘텀 지속 추세 정렬 저변동 방어 퀄리티 결합 피벗 근접·거래 적은 순 돌파·거래 증가 VCP 단계 피벗 근접 × 조건 통과만 × 조건 추가 33종목 통과, 자료 부족 2
+[label n=0 y=0.62] div.scr-filterbar :: 미국 한국 전체 섹터 통신 경기소비재 필수소비재 ETF(여러 업종 묶음) 에너지 금융 헬스케어 산업재 소재 부동산 기술 유틸리티 보기 균형
+[list n=2 y=0.75] div#scr-table-status.scr-table-status.sx-meta :: 조건 순위 순 조건에서 빠진 대형주 20개 보기 빠진 대형주 20개
+[table n=37 y=0.81] table#screener-results-table.aio-table.is-mono :: 순서 종목 1개월 백분위 1 TRI Thomson Reuters 고른 점수 -9.5% 37 2 WHD Cactus Inc 고른 점수 +0.7% 23 3 ROP Roper Technologies 저변동·추세 강함 +1.9% 97 4 PAYX Paychex 퀄리티 강함 +0.5% 80 5 TTE TotalEnergies 고른 점수 -3.9% 54 6 LUV Southwest Airlines 고른 점수 +5.2% 68 7 CINF Cincinnati Financial 고른 점수 +3.1% 79 8 FDS FactSet Research 추세 강함 -3.8% 45 9 GE GE Aerospace 고른 점수 +7.1% 68 10 GD General Dynamics 고른 점수 -0.5% 85 11 ECL Ecolab 저변동 강함 +0.7% 62 12 OKE ONEOK 고른 점수 -1.3% 50
+[number strip n=3 y=1.95] div#scr-load-more-wrap :: 미국, 33종목 중 12개 표시 12개 더 보기
+[heading n=1 y=2.04] h2.setup-block__title :: 돌파 대기 후보 6
+[headline sentence n=3 y=2.07] p.setup-block__caption.flow-lead :: TRV가 돌파 가격까지 0.1%로 가장 가깝고, 6곳 중 4곳은 거래가 평소보다 많아 돌파 직전 움직임에 가깝습니다.
+[table n=36 y=2.14] table.setup-table :: 종목 돌파 가격까지 틀렸을 때 손실 폭 시장 대비 강도 흔들림이 줄어든 정도 거래량(평소 대비) 다음 실적 TRV금융 -0.1% -5.5% 95 7 → 6% 1.20배 — CSX산업재 -0.1% -6.9% 70 7 → 7% 1.17배 — ALLE산업재 -1.0% -5.4% 98 6 → 5% 0.97배 — MAR경기소비재 -1.1% -6.2% 70 6 → 6% 1.11배 — WELL부동산 -1.8% -4.5% 82 10 → 5% 1.15배 — TTE에너지 -1.8% -7.7% 45 10 → 8% 0.70배 —
+[label n=0 y=2.86] button.scr-banner-link.scr-validation-badge :: 사후 검증: 효과 판단 보류 ›
+[fold FOLDED n=0 y=2.92] details.sx-disclosure.scr-reading-fold :: 순위 계산 기준 — 종목 수, 모집단, 추세 속도, 수축 구조
+[fold FOLDED n=0 y=3] details#scr-data-status.scr-data-status :: 데이터 기준, 검증 상태
+[fold FOLDED n=0 y=3.1] details.page-sources :: 데이터 출처

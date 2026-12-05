@@ -8,6 +8,7 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { ROTATION_GROUPS, ROTATION_REFERENCE_LABEL } from '../../domain/market/rotation/rotation-read.js';
 
 const ROWS = [...ROTATION_GROUPS.map((spec) => spec.id), 'market'];
+export const ROTATION_REFERENCE_FACE = '추적 종목 가운데값';
 
 /**
  * 오늘: one horizontal strip, a cell per group and the reference in the session's order (furthest ahead first): its name,
@@ -28,7 +29,8 @@ export function rotationChips(doc, rotation) {
     cell.dataset.group = id;
     cell.dataset.side = id === 'market' ? 'ref' : day.leaders.includes(id) ? 'lead' : day.laggards.includes(id) ? 'lag' : '';
     const value = day.cells[id].median;
-    cell.append(el(doc, 'span', rotation.labelOf(id), 'rotation-chips__label'),
+    // The reference cell in plain words on 오늘 ("추적 종목 가운데값"): the median of every tracked stock, not a group.
+    cell.append(el(doc, 'span', id === 'market' ? ROTATION_REFERENCE_FACE : rotation.labelOf(id), 'rotation-chips__label'),
       el(doc, 'b', signedText(value, 1, '%'), `rotation-chips__value ${value > 0 ? 'is-up' : value < 0 ? 'is-down' : ''}`.trim()),
       signedTrack(doc, [signedFill(doc, value, max, { tone: id === 'market' ? 'bench' : 'dir' })], 'rotation-chips__track'));
     if (long?.cells[id]) cell.append(el(doc, 'span', `20거래일 ${signedText(long.cells[id].median, 1, '%')}`, 'rotation-chips__long'));

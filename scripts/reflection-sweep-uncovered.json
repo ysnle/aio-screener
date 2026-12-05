@@ -22,7 +22,7 @@
   {
    "route": "home",
    "block": "home-score-hero",
-   "owner": "src/ui/components/home-face.js:39",
+   "owner": "src/ui/components/home-face.js:44",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -52,7 +52,7 @@
   {
    "route": "home",
    "block": "home-flow",
-   "owner": "src/ui/components/home-face.js:39",
+   "owner": "src/ui/components/home-face.js:44",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
@@ -100,7 +100,7 @@
   {
    "route": "signal",
    "block": "regime-previous",
-   "owner": "src/ui/components/market-regime.js:258",
+   "owner": "src/ui/components/market-regime.js:256",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
@@ -130,25 +130,25 @@
   {
    "route": "signal",
    "block": "regime-history",
-   "owner": "src/ui/components/market-regime.js:216",
+   "owner": "src/ui/components/market-regime.js:214",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "signal",
    "block": "regime-radar-host",
-   "owner": "src/ui/components/market-regime.js:514",
+   "owner": "src/ui/components/market-regime.js:516",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "signal",
    "block": "regime-depth-fold",
-   "owner": "src/ui/components/fiscal-read.js:661",
+   "owner": "src/ui/components/fiscal-read.js:712",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "signal",
    "block": "regime-depth-anchor",
-   "owner": "src/ui/components/market-regime.js:599",
+   "owner": "src/ui/components/market-regime.js:603",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
@@ -160,8 +160,14 @@
   {
    "route": "signal",
    "block": "regime-next",
-   "owner": "src/ui/components/market-regime.js:509",
+   "owner": "src/ui/components/market-regime.js:511",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
+  },
+  {
+   "route": "breadth",
+   "block": "breadth-hero",
+   "owner": "src/ui/pages/market.js:336",
+   "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "breadth",
@@ -172,13 +178,19 @@
   {
    "route": "breadth",
    "block": "breadth-next",
-   "owner": "src/ui/components/breadth-board.js:375",
+   "owner": "src/ui/components/breadth-board.js:416",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "sentiment",
+   "block": "sentiment-hero",
+   "owner": "src/ui/components/sentiment-board.js:135",
+   "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
+  },
+  {
+   "route": "sentiment",
    "block": "sentiment-counter",
-   "owner": "src/ui/components/sentiment-board.js:120",
+   "owner": "src/ui/components/sentiment-board.js:126",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
@@ -190,13 +202,13 @@
   {
    "route": "sentiment",
    "block": "sentiment-next",
-   "owner": "src/ui/components/sentiment-board.js:150",
+   "owner": "src/ui/components/sentiment-board.js:173",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "briefing",
    "block": "briefing-report",
-   "owner": "src/ui/components/briefing-report.js:283",
+   "owner": "src/ui/components/briefing-report.js:291",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -208,37 +220,43 @@
   {
    "route": "briefing",
    "block": "briefing-read",
-   "owner": "index.html:2929",
+   "owner": "index.html:2917",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "briefing",
    "block": "briefing-ai-analysis",
-   "owner": "index.html:2931",
+   "owner": "index.html:2919",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "briefing",
+   "block": "briefing-read-reading",
+   "owner": "src/ui/components/briefing-read.js:293",
+   "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
+  },
+  {
+   "route": "briefing",
    "block": "briefing-investigation",
-   "owner": "src/ui/components/market-investigation.js:65",
+   "owner": "src/ui/components/market-investigation.js:58",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "briefing",
    "block": "briefing-week-section",
-   "owner": "src/ui/components/briefing-report.js:114",
+   "owner": "src/ui/components/briefing-report.js:139",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "briefing",
    "block": "briefing-sequence",
-   "owner": "src/ui/components/briefing-report.js:96",
+   "owner": "src/ui/components/briefing-report.js:121",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "briefing",
    "block": "briefing-earnings",
-   "owner": "src/ui/components/briefing-report.js:216",
+   "owner": "src/ui/components/briefing-report.js:232",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -255,62 +273,62 @@
   },
   {
    "route": "briefing",
-   "block": "briefing-tonight",
-   "owner": "src/ui/components/briefing-report.js:260",
-   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
-  },
-  {
-   "route": "briefing",
    "block": "briefing-schedule",
-   "owner": "src/ui/components/briefing-read.js:139",
+   "owner": "src/ui/components/briefing-read.js:140",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "briefing",
    "block": "briefing-next",
-   "owner": "src/ui/components/briefing-read.js:345",
+   "owner": "src/ui/components/briefing-read.js:365",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "charts",
    "block": "charts-search",
-   "owner": "index.html:3028",
+   "owner": "index.html:3027",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "charts",
    "block": "charts-indexes",
-   "owner": "index.html:3033",
+   "owner": "index.html:3032",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "charts",
+   "block": "charts-story",
+   "owner": "dynamic (no literal owner)",
+   "reason": "drawn on a canvas or chart only; browser tier"
+  },
+  {
+   "route": "charts",
    "block": "charts-screen-reading",
-   "owner": "src/ui/pages/charts.js:160",
+   "owner": "src/ui/pages/charts.js:163",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "charts",
    "block": "charts-stocks",
-   "owner": "index.html:3039",
+   "owner": "index.html:3038",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "charts",
    "block": "charts-mover-grid",
-   "owner": "index.html:3043",
+   "owner": "index.html:3042",
    "reason": "drawn on a canvas or chart only; browser tier"
   },
   {
    "route": "charts",
    "block": "stock-chart-reading",
-   "owner": "index.html:3054",
+   "owner": "index.html:3053",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
    "route": "charts",
    "block": "stock-chart-mtf",
-   "owner": "src/ui/components/stock-chart.js:251",
+   "owner": "src/ui/components/stock-chart.js:328",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
@@ -322,7 +340,7 @@
   {
    "route": "charts",
    "block": "stock-chart-controls",
-   "owner": "index.html:3065",
+   "owner": "index.html:3064",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
@@ -340,103 +358,121 @@
   {
    "route": "charts",
    "block": "stock-chart-controls-layers",
-   "owner": "index.html:3071",
+   "owner": "index.html:3070",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
    "route": "charts",
    "block": "stock-chart-controls-draw",
-   "owner": "index.html:3072",
+   "owner": "index.html:3071",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
    "route": "charts",
    "block": "stock-chart-controls-compare",
-   "owner": "index.html:3073",
+   "owner": "index.html:3072",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
    "route": "charts",
    "block": "stock-chart-evidence",
-   "owner": "src/ui/components/stock-chart.js:257",
+   "owner": "src/ui/components/stock-chart.js:334",
    "reason": "the 종목 chart slot: fills after the symbol's daily bars arrive (on-demand network fetch); browser tier"
   },
   {
    "route": "macro",
    "block": "macro-releases-block",
-   "owner": "index.html:2992",
+   "owner": "index.html:2991",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "macro",
+   "block": "macro-story",
+   "owner": "dynamic (no literal owner)",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "macro",
    "block": "macro-next-releases",
-   "owner": "src/ui/components/macro-board.js:687",
+   "owner": "src/ui/components/macro-board.js:756",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "macro",
    "block": "macro-screen-reading",
-   "owner": "index.html:3012",
+   "owner": "index.html:3011",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "macro",
    "block": "macro-next",
-   "owner": "src/ui/components/macro-board.js:768",
+   "owner": "src/ui/components/macro-board.js:858",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "fxbond",
+   "block": "fxbond-story",
+   "owner": "dynamic (no literal owner)",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "fxbond",
+   "block": "rates-next-watch",
+   "owner": "src/ui/components/rate-hub.js:77",
+   "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
+  },
+  {
+   "route": "fxbond",
    "block": "fxbond-screen-reading",
-   "owner": "index.html:3097",
+   "owner": "index.html:3096",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "fxbond",
    "block": "rates-axes",
-   "owner": "src/ui/components/macro-board.js:918",
+   "owner": "src/ui/components/macro-board.js:1020",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "fxbond",
    "block": "fxbond-next",
-   "owner": "src/ui/components/macro-board.js:1089",
+   "owner": "src/ui/components/macro-board.js:1192",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "fundamental",
    "block": "fund-arrival-question",
-   "owner": "src/ui/pages/entity.js:618",
+   "owner": "src/ui/pages/entity.js:647",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "fundamental",
    "block": "fund-next",
-   "owner": "src/ui/components/fiscal-read.js:471",
+   "owner": "src/ui/components/fiscal-read.js:521",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "themes",
    "block": "themes-rotation",
-   "owner": "src/ui/components/theme-playbook-view.js:437",
+   "owner": "src/ui/components/theme-playbook-view.js:464",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
    "block": "themes-screen-reading",
-   "owner": "index.html:3201",
+   "owner": "index.html:3200",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "themes",
    "block": "sector-perf-panel",
-   "owner": "index.html:3221",
+   "owner": "index.html:3220",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "themes",
    "block": "rrg-chart-block",
-   "owner": "src/ui/pages/themes/sectors.js:397",
+   "owner": "src/ui/pages/themes/sectors.js:458",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -454,43 +490,43 @@
   {
    "route": "themes",
    "block": "themes-day-splits",
-   "owner": "src/ui/pages/themes/sectors.js:29",
+   "owner": "src/ui/pages/themes/sectors.js:33",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
    "block": "theme-detail-native-next",
-   "owner": "src/ui/pages/themes/detail.js:219",
+   "owner": "src/ui/pages/themes/detail.js:224",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "themes",
    "block": "theme-detail-legacy-content",
-   "owner": "index.html:3271",
+   "owner": "index.html:3270",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
    "block": "kr-integrated-themes",
-   "owner": "src/ui/components/theme-playbook-view.js:738",
+   "owner": "src/ui/components/theme-playbook-view.js:776",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "themes",
    "block": "kr-theme-close-detail",
-   "owner": "src/ui/pages/themes/sectors.js:116",
+   "owner": "src/ui/pages/themes/sectors.js:130",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
    "block": "kr-theme-detail-content",
-   "owner": "index.html:3285",
+   "owner": "index.html:3284",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
    "block": "korea-screen-reading",
-   "owner": "src/ui/pages/themes.js:134",
+   "owner": "src/ui/pages/themes.js:135",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
@@ -502,37 +538,37 @@
   {
    "route": "themes",
    "block": "kr-theme-perf-bars",
-   "owner": "index.html:3345",
+   "owner": "index.html:3344",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "themes",
    "block": "themes-next",
-   "owner": "src/ui/pages/themes/sectors.js:453",
+   "owner": "src/ui/pages/themes/sectors.js:518",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "theme-detail",
    "block": "themes-rotation",
-   "owner": "src/ui/components/theme-playbook-view.js:437",
+   "owner": "src/ui/components/theme-playbook-view.js:464",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
    "block": "themes-screen-reading",
-   "owner": "index.html:3201",
+   "owner": "index.html:3200",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
    "route": "theme-detail",
    "block": "sector-perf-panel",
-   "owner": "index.html:3221",
+   "owner": "index.html:3220",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "theme-detail",
    "block": "rrg-chart-block",
-   "owner": "src/ui/pages/themes/sectors.js:397",
+   "owner": "src/ui/pages/themes/sectors.js:458",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -550,49 +586,49 @@
   {
    "route": "theme-detail",
    "block": "themes-day-splits",
-   "owner": "src/ui/pages/themes/sectors.js:29",
+   "owner": "src/ui/pages/themes/sectors.js:33",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
    "block": "theme-detail-native-next",
-   "owner": "src/ui/pages/themes/detail.js:219",
+   "owner": "src/ui/pages/themes/detail.js:224",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "theme-detail",
    "block": "theme-detail-next",
-   "owner": "src/ui/components/theme-playbook-view.js:756",
+   "owner": "src/ui/components/theme-playbook-view.js:796",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "theme-detail",
    "block": "theme-detail-legacy-content",
-   "owner": "index.html:3271",
+   "owner": "index.html:3270",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
    "block": "kr-integrated-themes",
-   "owner": "src/ui/components/theme-playbook-view.js:738",
+   "owner": "src/ui/components/theme-playbook-view.js:776",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "theme-detail",
    "block": "kr-theme-close-detail",
-   "owner": "src/ui/pages/themes/sectors.js:116",
+   "owner": "src/ui/pages/themes/sectors.js:130",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
    "block": "kr-theme-detail-content",
-   "owner": "index.html:3285",
+   "owner": "index.html:3284",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
    "block": "korea-screen-reading",
-   "owner": "src/ui/pages/themes.js:134",
+   "owner": "src/ui/pages/themes.js:135",
    "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
   },
   {
@@ -604,37 +640,37 @@
   {
    "route": "theme-detail",
    "block": "kr-theme-perf-bars",
-   "owner": "index.html:3345",
+   "owner": "index.html:3344",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "theme-detail",
    "block": "themes-next",
-   "owner": "src/ui/pages/themes/sectors.js:453",
+   "owner": "src/ui/pages/themes/sectors.js:518",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
    "route": "portfolio",
    "block": "pf-import-file",
-   "owner": "index.html:3386",
+   "owner": "index.html:3385",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-cash-pct-hero",
-   "owner": "src/ui/pages/portfolio.js:448",
+   "owner": "src/ui/pages/portfolio.js:479",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
   },
   {
    "route": "portfolio",
    "block": "pf-pin-input",
-   "owner": "index.html:3415",
+   "owner": "index.html:3414",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-main",
-   "owner": "index.html:3425",
+   "owner": "index.html:3424",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -658,37 +694,37 @@
   {
    "route": "portfolio",
    "block": "pf-add-target",
-   "owner": "index.html:3454",
+   "owner": "index.html:3453",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-add-cost-currency",
-   "owner": "index.html:3458",
+   "owner": "index.html:3457",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-add-memo",
-   "owner": "index.html:3462",
+   "owner": "index.html:3461",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-cash-krw-input",
-   "owner": "src/ui/pages/portfolio.js:393",
+   "owner": "src/ui/pages/portfolio.js:424",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-cash-usd-input",
-   "owner": "src/ui/pages/portfolio.js:393",
+   "owner": "src/ui/pages/portfolio.js:424",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-freshness-dot",
-   "owner": "index.html:3508",
+   "owner": "index.html:3507",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
   },
   {
@@ -778,49 +814,49 @@
   {
    "route": "portfolio",
    "block": "pf-ledger-date",
-   "owner": "index.html:3559",
+   "owner": "index.html:3558",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-ledger-amount",
-   "owner": "index.html:3563",
+   "owner": "index.html:3562",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-ledger-valuation-date",
-   "owner": "index.html:3570",
+   "owner": "index.html:3569",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-ledger-valuation-amount",
-   "owner": "index.html:3574",
+   "owner": "index.html:3573",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-fx-from",
-   "owner": "index.html:3589",
+   "owner": "index.html:3588",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-fx-to",
-   "owner": "index.html:3593",
+   "owner": "index.html:3592",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-fx-rate",
-   "owner": "index.html:3597",
+   "owner": "index.html:3596",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-fx-date",
-   "owner": "index.html:3601",
+   "owner": "index.html:3600",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
@@ -874,7 +910,7 @@
   {
    "route": "portfolio",
    "block": "wl-content",
-   "owner": "index.html:3678",
+   "owner": "index.html:3677",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -886,7 +922,7 @@
   {
    "route": "portfolio",
    "block": "pf-ledger-performance",
-   "owner": "index.html:3715",
+   "owner": "index.html:3714",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
@@ -922,61 +958,61 @@
   {
    "route": "portfolio",
    "block": "pf-backup-reminder",
-   "owner": "index.html:3760",
+   "owner": "index.html:3759",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "portfolio",
    "block": "vault-pin-input",
-   "owner": "index.html:3776",
+   "owner": "index.html:3775",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "vault-pin-confirm",
-   "owner": "index.html:3779",
+   "owner": "index.html:3778",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "vault-pin-msg",
-   "owner": "index.html:3782",
+   "owner": "index.html:3781",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "portfolio",
    "block": "vault-unlock-input",
-   "owner": "index.html:3786",
+   "owner": "index.html:3785",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "vault-unlock-msg",
-   "owner": "index.html:3789",
+   "owner": "index.html:3788",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "portfolio",
    "block": "vault-public-mode",
-   "owner": "index.html:3792",
+   "owner": "index.html:3791",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "vault-public-label",
-   "owner": "index.html:3793",
+   "owner": "index.html:3792",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "portfolio",
    "block": "pf-base-currency-input",
-   "owner": "src/ui/pages/portfolio.js:489",
+   "owner": "src/ui/pages/portfolio.js:521",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "portfolio",
    "block": "pf-cash-return-input",
-   "owner": "index.html:3806",
+   "owner": "index.html:3805",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
@@ -1000,73 +1036,67 @@
   {
    "route": "ticker",
    "block": "ticker-detail-name",
-   "owner": "index.html:3864",
+   "owner": "index.html:3863",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "ticker",
    "block": "ticker-hero-ext",
-   "owner": "src/ui/pages/entity.js:456",
+   "owner": "src/ui/pages/entity.js:485",
    "reason": "needs a network fetch the node tier does not make (live quote, AI call, proxy); browser tier"
   },
   {
    "route": "ticker",
    "block": "ticker-hero-spark",
-   "owner": "src/ui/pages/entity.js:237",
+   "owner": "src/ui/pages/entity.js:258",
    "reason": "needs a network fetch the node tier does not make (live quote, AI call, proxy); browser tier"
   },
   {
    "route": "ticker",
-   "block": "ticker-hero-valuation",
-   "owner": "src/ui/components/company-analysis.js:64",
-   "reason": "needs a network fetch the node tier does not make (live quote, AI call, proxy); browser tier"
+   "block": "ticker-hero-context",
+   "owner": "src/ui/pages/entity.js:361",
+   "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "ticker",
-   "block": "ticker-hero-line",
-   "owner": "src/ui/pages/entity.js:226",
+   "block": "ticker-hero-read",
+   "owner": "index.html:3881",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "ticker",
+   "block": "ticker-hero-valuation",
+   "owner": "src/ui/components/company-analysis.js:119",
+   "reason": "needs a network fetch the node tier does not make (live quote, AI call, proxy); browser tier"
+  },
+  {
+   "route": "ticker",
    "block": "ticker-ai-reading",
-   "owner": "src/ui/components/company-analysis.js:96",
+   "owner": "src/ui/components/company-analysis.js:158",
    "reason": "needs a network fetch the node tier does not make (live quote, AI call, proxy); browser tier"
   },
   {
    "route": "ticker",
    "block": "ticker-now",
-   "owner": "src/ui/pages/entity.js:230",
+   "owner": "src/ui/pages/entity.js:251",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "market-news",
    "block": "news-status-strip",
-   "owner": "index.html:3904",
+   "owner": "src/ui/pages/news.js:989",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "market-news",
    "block": "news-filter-query",
-   "owner": "src/ui/pages/news.js:628",
+   "owner": "src/ui/pages/news.js:641",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "market-news",
-   "block": "news-events",
-   "owner": "src/ui/pages/news.js:879",
-   "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
-  },
-  {
-   "route": "market-news",
-   "block": "news-screen-reading",
-   "owner": "index.html:3936",
-   "reason": "the screen's AI reading: shown after its Worker call answers (network); browser tier"
-  },
-  {
-   "route": "market-news",
    "block": "news-important",
-   "owner": "src/ui/components/event-briefs.js:350",
+   "owner": "src/ui/components/event-briefs.js:353",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -1090,7 +1120,7 @@
   {
    "route": "market-news",
    "block": "news-tg-card",
-   "owner": "src/ui/pages/news.js:1034",
+   "owner": "src/ui/pages/news.js:1067",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -1102,13 +1132,13 @@
   {
    "route": "market-news",
    "block": "tg-feed-market-news",
-   "owner": "src/ui/pages/news.js:678",
+   "owner": "src/ui/pages/news.js:691",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
   },
   {
    "route": "market-news",
    "block": "news-next",
-   "owner": "src/ui/pages/news.js:1053",
+   "owner": "src/ui/pages/news.js:1086",
    "reason": "retired host: src/ui/components/page-flow.js renderNextSteps empties and hides every \"-next\" host (v59.68)"
   },
   {
@@ -1144,25 +1174,25 @@
   {
    "route": "screener",
    "block": "scr-conditions",
-   "owner": "index.html:4021",
+   "owner": "src/ui/pages/screener/workbench.js:50",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
    "route": "screener",
    "block": "scr-rsi-min",
-   "owner": "src/ui/pages/screener/filters.js:18",
-   "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
-  },
-  {
-   "route": "screener",
-   "block": "scr-rsi-max",
    "owner": "src/ui/pages/screener/filters.js:19",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "screener",
+   "block": "scr-rsi-max",
+   "owner": "src/ui/pages/screener/filters.js:20",
+   "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
+  },
+  {
+   "route": "screener",
    "block": "scr-min-mom",
-   "owner": "src/ui/pages/screener/filters.js:44",
+   "owner": "src/ui/pages/screener/filters.js:45",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
@@ -1174,7 +1204,7 @@
   {
    "route": "screener",
    "block": "scr-passed-only",
-   "owner": "src/ui/pages/screener/filters.js:132",
+   "owner": "src/ui/pages/screener/filters.js:133",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
@@ -1186,13 +1216,13 @@
   {
    "route": "screener",
    "block": "scr-custom-text",
-   "owner": "src/ui/pages/screener/filters.js:394",
+   "owner": "src/ui/pages/screener/filters.js:395",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "screener",
    "block": "scr-text-search",
-   "owner": "src/ui/pages/screener/filters.js:37",
+   "owner": "src/ui/pages/screener/filters.js:38",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
@@ -1210,25 +1240,25 @@
   {
    "route": "screener",
    "block": "scr-definition-editor",
-   "owner": "src/ui/pages/screener/workbench.js:67",
+   "owner": "src/ui/pages/screener/workbench.js:86",
    "reason": "form control (input, select, button): holds the reader's input, prints no text by design"
   },
   {
    "route": "screener",
    "block": "scr-definition-error-detail",
-   "owner": "src/ui/pages/screener/workbench.js:166",
+   "owner": "src/ui/pages/screener/workbench.js:185",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "screener",
    "block": "scr-universe-status",
-   "owner": "src/ui/pages/screener/filters.js:340",
+   "owner": "src/ui/pages/screener/filters.js:341",
    "reason": "hidden by its renderer in every pass (nothing to show in this data state)"
   },
   {
    "route": "screener",
    "block": "scr-regime-display",
-   "owner": "index.html:4233",
+   "owner": "index.html:4237",
    "reason": "container: owns no text of its own, its text is in the nested blocks listed separately"
   },
   {
@@ -1240,7 +1270,7 @@
   {
    "route": "technical",
    "block": "page-technical",
-   "owner": "index.html:2986",
+   "owner": "index.html:2985",
    "reason": "rendered empty in every pass (no text in node; renderer not reached or needs browser layout)"
   }
  ]

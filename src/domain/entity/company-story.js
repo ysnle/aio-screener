@@ -9,6 +9,7 @@ import { debateContextLines } from './company-debate.js';
 import { datedStory } from '../fundamental/research-text.js';
 import { latestEarningsDay } from '../briefing/event-briefs.js';
 import { consensusReportDay } from '../fundamental/consensus-read.js';
+import { segmentFaceName } from './segment-names.js';
 
 export const AI_LAYERS = Object.freeze([
   ['power-energy', '전력·에너지'], ['cooling-electrical', '냉각·전기 설비'], ['data-center-real-estate', '데이터센터 부동산'],
@@ -167,6 +168,38 @@ export function upcomingStoryItems(items, { today, reportDay = null, researchedA
   });
 }
 
+/**
+ * What the company is, in one short line under its name (DESIGN §4 종목 개요; owner 2026-11-19: the first screen says what
+ * the company is): its industry word (`kind`: the stock's primary theme, else its sector), then the researched story's
+ * reported segments by revenue share, each at least a sixth of revenue, in their Korean face names (segment-names.js) —
+ * "반도체 · 데이터센터·게이밍" — at most IDENTITY_MAX characters (the second segment, then the industry word, gives way).
+ * The industry word alone ("반도체 업종") without segments; '' with neither.
+ */
+export const IDENTITY_MAX = 24;
+export function storyIdentityLine(story, kind = '') {
+  const all = storySegmentNames(story);
+  // A segment that already says the industry ("반도체(DS)" under 반도체) leaves the word out rather than repeat it.
+  const word = all.some((name) => name.includes(String(kind || '').trim())) ? '' : String(kind || '').trim();
+  const names = all;
+  if (!names.length) return word ? `${word} 업종` : '';
+  const line = (list) => (word ? `${word} · ${list.join('·')}` : `${list.join('·')} 사업`);
+  for (const list of [names, names.slice(0, 1)]) if (line(list).length <= IDENTITY_MAX) return line(list);
+  const bare = `${names[0]} 사업`;
+  return bare.length <= IDENTITY_MAX ? bare : '';
+}
+
+// The reported segments worth naming under the name: the largest, then any other of at least a sixth of revenue (two at most).
+function storySegmentNames(story) {
+  const segments = (Array.isArray(story?.earnings?.segments) ? story.earnings.segments : [])
+    .map((segment) => ({ name: segmentFaceName(segment), revenue: finite(segment?.revenue), share: finite(segment?.share) }))
+    .filter((segment) => segment.name && segment.name !== '기타' && (segment.share ?? segment.revenue) > 0);
+  if (!segments.length) return [];
+  const total = segments.reduce((sum, segment) => sum + (segment.revenue || 0), 0);
+  const shareOf = (segment) => segment.share ?? (total > 0 ? (segment.revenue / total) * 100 : 0);
+  const ranked = segments.sort((a, b) => shareOf(b) - shareOf(a));
+  return [ranked[0].name, ...ranked.slice(1).filter((segment) => shareOf(segment) >= 100 / 6).slice(0, 1).map((segment) => segment.name)];
+}
+
 /** True when the file is a usable story for this symbol (shape checked by scripts/ci-company-profile-contract-check.mjs). */
 export function isCompanyStory(profile, symbol) {
   return !!profile && typeof profile === 'object' && String(profile.symbol || '').toUpperCase() === String(symbol || '').toUpperCase()
@@ -183,7 +216,7 @@ export function companyStoryContext(stored) {
     story.oneLine,
     story.moat?.text ? `기술·해자: ${story.moat.text}` : null,
     (story.moneyFlow?.steps || []).length ? `돈의 흐름: ${story.moneyFlow.steps.map((h) => `${h.from}→${h.to}(${h.what})`).join(' / ')}` : null,
-    e.revenue ? `실적: 매출 ${moneyText(e.revenue.value, e.revenue.unit)}${e.revenue.yoy != null ? `(전년 대비 ${e.revenue.yoy}%)` : ''}, 영업이익률 ${pctText(e.operatingMargin) || '미확인'}. 사업부: ${(e.segments || []).map((s) => `${s.name} ${moneyText(s.revenue, s.unit) || '미확인'}`).join(', ')}` : null,
+    e.revenue ? `실적: 매출 ${moneyText(e.revenue.value, e.revenue.unit)}${e.revenue.yoy != null ? `(전년 대비 ${e.revenue.yoy}%)` : ''}, 영업이익률 ${pctText(e.operatingMargin) || '미확인'}. 사업부: ${(e.segments || []).map((s) => `${segmentFaceName(s)} ${moneyText(s.revenue, s.unit) || '미확인'}`).join(', ')}` : null,
     ai.layer ? `AI 밸류체인: ${layerLabel(ai.layer) || ai.layer}. ${ai.position || ''}` : null,
     (story.competition?.arenas || []).length ? `경쟁: ${story.competition.arenas.map((a) => `${a.arena}(${POSITION_LABEL[a.position] || a.position || '위치 미상'}; ${(a.rivals || []).join(', ')})`).join(' / ')}` : null,
     (st.roadmap || []).length ? `로드맵: ${st.roadmap.map((m) => `${m.when} ${m.what}`).join(' / ')}` : null,

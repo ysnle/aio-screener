@@ -46,13 +46,25 @@ const identity = buildPopulationRankingIdentity(ranking);
 if (!identity) fail('ranking identity missing');
 // 2026-10-17 audit: the entry pools every market's ranked rows, so a model change in any one market (here KR alone)
 // must change the identity; a single-market ranking keeps the plain buildRankingIdentity string.
+// refresh-screener 12/3 21:13Z: the check changed the first non-US market even when that market was unavailable
+// (its rows a session behind, so it ranked nothing and is rightly left out of the identity), and failed on the data of the
+// day. It now changes an available market of the live ranking, and always runs on a fixed two-market ranking too.
 {
-  const markets = Object.keys(ranking.byMarket || {});
-  if (markets.length > 1) {
-    const other = markets.find((market) => market !== 'US') || markets[1];
-    const changed = { ...ranking, byMarket: { ...ranking.byMarket, [other]: { ...ranking.byMarket[other], appliedFactorWeights: { momentum: 1 }, activeFactors: ['momentum'] } } };
-    if (buildPopulationRankingIdentity(changed) === identity) fail(`a ${other}-only model change left the pooled identity unchanged`);
-  }
+  const pooledChangeMoves = (pooled, label) => {
+    const available = Object.keys(pooled.byMarket || {}).filter((market) => pooled.byMarket[market]?.available !== false);
+    if (available.length < 2) return false;
+    const other = available.find((market) => market !== 'US') || available[1];
+    const changed = { ...pooled, byMarket: { ...pooled.byMarket, [other]: { ...pooled.byMarket[other], appliedFactorWeights: { momentum: 1 }, activeFactors: ['momentum'] } } };
+    if (buildPopulationRankingIdentity(changed) === buildPopulationRankingIdentity(pooled)) fail(`${label}: a ${other}-only model change left the pooled identity unchanged`);
+    return true;
+  };
+  const model = (weights) => ({ available: true, appliedFactorWeights: weights, activeFactors: Object.keys(weights) });
+  const fixed = { byMarket: { US: model({ momentum: 0.5, trend: 0.5 }), KR: model({ momentum: 0.4, trend: 0.3, lowvol: 0.3 }) } };
+  if (!pooledChangeMoves(fixed, 'fixed two-market ranking')) fail('the fixed two-market ranking must exercise the pooled identity');
+  const liveExercised = pooledChangeMoves(ranking, 'published ranking');
+  const unavailable = { byMarket: { ...fixed.byMarket, KR: { ...fixed.byMarket.KR, available: false } } };
+  if (buildPopulationRankingIdentity(unavailable) !== buildRankingIdentity(fixed.byMarket.US)) fail('an unavailable market must stay out of the pooled identity');
+  if (!liveExercised) console.log(`[candidate-archive] published ranking has ${Object.keys(ranking.byMarket || {}).filter((m) => ranking.byMarket[m]?.available !== false).length} available market(s); pooled-identity property checked on the fixed ranking only`);
   const single = { appliedFactorWeights: { momentum: 0.5, trend: 0.5 }, activeFactors: ['momentum', 'trend'] };
   if (buildPopulationRankingIdentity({ ...single, byMarket: { US: single } }) !== buildRankingIdentity(single)) fail('a single-market identity must keep the buildRankingIdentity string');
 }
@@ -116,7 +128,9 @@ if (!shadow || shadow.model !== CANDIDATE_SHADOW_MODEL.id || !shadow.identity.st
 // a Korean-only weight change or a formula change starts a new shadow record (it read the US weights alone).
 {
   const shadowWith = (market, patch) => ({ ...shadowRanking, byMarket: { ...(shadowRanking.byMarket || { US: shadowRanking }), [market]: { ...(shadowRanking.byMarket?.[market] || shadowRanking), ...patch } } });
-  const krChanged = buildShadowRecord({ shadowRanking: shadowWith('KR', { appliedFactorWeights: { momentum: 1 }, activeFactors: ['momentum'] }) });
+  // The changed KR model is an available one: on a day the published KR rows are a session behind, KR ranks nothing and
+  // the unchanged record leaves it out, which is not the case this asks about (refresh-screener 12/3 21:13Z).
+  const krChanged = buildShadowRecord({ shadowRanking: shadowWith('KR', { available: true, appliedFactorWeights: { momentum: 1 }, activeFactors: ['momentum'] }) });
   const formulaChanged = buildShadowRecord({ shadowRanking: shadowWith('US', { factorDefinitions: { ...shadowRanking.factorDefinitions, momentum: 'twelve-minus-one' } }) });
   if (!/^legacy-blend-v\d+:[0-9a-f]{16}$/.test(shadow.identity) || krChanged?.identity === shadow.identity || formulaChanged?.identity === shadow.identity
     || buildShadowRecord({ shadowRanking })?.identity !== shadow.identity) fail(`v60.19 the shadow identity must fingerprint every market's applied weights and formulas: ${JSON.stringify({ shadow: shadow.identity, kr: krChanged?.identity, formula: formulaChanged?.identity })}`);

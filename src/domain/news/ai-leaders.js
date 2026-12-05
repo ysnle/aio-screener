@@ -27,8 +27,6 @@ export const AI_LEADERS = Object.freeze([
   { id: 'xai', sym: null, node: '@xAI', ko: 'xAI', query: 'xAI OR Grok', re: /\bxai\b|\bgrok\b|그록/i }
 ].map((row) => Object.freeze(row)));
 
-export const AI_LEADER_BY_ID = Object.freeze(Object.fromEntries(AI_LEADERS.map((row) => [row.id, row])));
-
 /** The members a text names, in table order (each once). */
 export function aiLeadersNamedIn(text) {
   const value = String(text || '');

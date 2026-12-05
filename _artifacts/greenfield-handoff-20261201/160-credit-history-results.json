@@ -1,0 +1,1954 @@
+{
+  "codeRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "dataRevision": "901152b43631555e9e4b06ad72108927b18b3c35",
+  "clock": "2026-12-04T01:54:00Z",
+  "hashes": {
+    "macro-history": "9da77967396da42ab4ca9540890c29b22afb810d6b6a077c6853a5bf38085252",
+    "data": "2fb1a61488cb983a19d578ac48b63a2721d0e1dd7dff0cc72b6118dbb3bec0a5",
+    "history": "5a886907903b83bda553b6f9fab102a2f7979e77d6abbe502d5b94f95a2dae3c"
+  },
+  "series": {
+    "hyOas": {
+      "sourceId": "BAMLH0A0HYM2",
+      "originalCount": 786,
+      "equityCount": 759,
+      "from": "2023-12-04",
+      "to": "2026-12-02",
+      "duplicateDates": 0,
+      "removedByEquityCalendar": 27
+    },
+    "cccOas": {
+      "sourceId": "BAMLH0A3HYC",
+      "originalCount": 786,
+      "equityCount": 759,
+      "from": "2023-12-04",
+      "to": "2026-12-02",
+      "duplicateDates": 0,
+      "removedByEquityCalendar": 27
+    },
+    "bOas": {
+      "sourceId": "BAMLH0A2HYB",
+      "originalCount": 786,
+      "equityCount": 759,
+      "from": "2023-12-04",
+      "to": "2026-12-02",
+      "duplicateDates": 0,
+      "removedByEquityCalendar": 27
+    },
+    "bbOas": {
+      "sourceId": "BAMLH0A1HYBB",
+      "originalCount": 786,
+      "equityCount": 759,
+      "from": "2023-12-04",
+      "to": "2026-12-02",
+      "duplicateDates": 0,
+      "removedByEquityCalendar": 27
+    },
+    "igOas": {
+      "sourceId": "BAMLC0A0CM",
+      "originalCount": 785,
+      "equityCount": 758,
+      "from": "2023-12-04",
+      "to": "2026-12-02",
+      "duplicateDates": 0,
+      "removedByEquityCalendar": 27
+    }
+  },
+  "calendar": {
+    "dates": 763,
+    "unknown": 394
+  },
+  "counts": {
+    "available": 739,
+    "burden": 102,
+    "neutral": 175,
+    "favorable": 462,
+    "latchOn": 87,
+    "stateMatchesJudgement": 739
+  },
+  "recordWarmup": [
+    {
+      "date": "2024-01-02",
+      "haveChange": true,
+      "haveRecord": false
+    }
+  ],
+  "officialCalendarReplay": {
+    "appWeekdayClosures": [
+      {
+        "date": "2023-12-25",
+        "app": "unknown",
+        "oasObserved": false
+      },
+      {
+        "date": "2024-01-01",
+        "app": "unknown",
+        "oasObserved": false
+      },
+      {
+        "date": "2024-01-15",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-02-19",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-03-29",
+        "app": "unknown",
+        "oasObserved": false
+      },
+      {
+        "date": "2024-05-27",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-06-19",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-07-04",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-09-02",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-11-28",
+        "app": "unknown",
+        "oasObserved": true
+      },
+      {
+        "date": "2024-12-25",
+        "app": "unknown",
+        "oasObserved": false
+      }
+    ],
+    "dates": 752,
+    "compared": 732,
+    "changedState": [
+      {
+        "date": "2024-05-29",
+        "app": {
+          "state": "favorable",
+          "d20": -6,
+          "d5": 4,
+          "from": "2024-05-01",
+          "fiveFrom": "2024-05-22"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-04-30",
+          "fiveFrom": "2024-05-21",
+          "d5": 8,
+          "d20": -3
+        }
+      },
+      {
+        "date": "2024-06-03",
+        "app": {
+          "state": "favorable",
+          "d20": 14,
+          "d5": 5,
+          "from": "2024-05-06",
+          "fiveFrom": "2024-05-27"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-05-03",
+          "fiveFrom": "2024-05-24",
+          "d5": 6,
+          "d20": 9
+        }
+      },
+      {
+        "date": "2024-06-20",
+        "app": {
+          "state": "favorable",
+          "d20": 13,
+          "d5": 3,
+          "from": "2024-05-23",
+          "fiveFrom": "2024-06-13"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-05-21",
+          "fiveFrom": "2024-06-12",
+          "d5": 14,
+          "d20": 16
+        }
+      },
+      {
+        "date": "2024-09-06",
+        "app": {
+          "state": "burden",
+          "d20": -10,
+          "d5": 26,
+          "from": "2024-08-09",
+          "fiveFrom": "2024-08-30"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-08-08",
+          "fiveFrom": "2024-08-29",
+          "d5": 24,
+          "d20": -9
+        }
+      },
+      {
+        "date": "2024-12-02",
+        "app": {
+          "state": "favorable",
+          "d20": -19,
+          "d5": 4,
+          "from": "2024-11-04",
+          "fiveFrom": "2024-11-25"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-11-01",
+          "fiveFrom": "2024-11-22",
+          "d5": 7,
+          "d20": -15
+        }
+      },
+      {
+        "date": "2024-12-26",
+        "app": {
+          "state": "favorable",
+          "d20": 17,
+          "d5": -5,
+          "from": "2024-11-28",
+          "fiveFrom": "2024-12-19"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-11-26",
+          "fiveFrom": "2024-12-18",
+          "d5": 13,
+          "d20": 18
+        }
+      },
+      {
+        "date": "2024-12-30",
+        "app": {
+          "state": "burden",
+          "d20": 26,
+          "d5": 9,
+          "from": "2024-12-02",
+          "fiveFrom": "2024-12-23"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-11-29",
+          "fiveFrom": "2024-12-20",
+          "d5": 8,
+          "d20": 22
+        }
+      },
+      {
+        "date": "2024-12-31",
+        "app": {
+          "state": "burden",
+          "d20": 26,
+          "d5": 6,
+          "from": "2024-12-03",
+          "fiveFrom": "2024-12-24"
+        },
+        "withCalendar": {
+          "state": "neutral",
+          "from": "2024-12-02",
+          "fiveFrom": "2024-12-23",
+          "d5": 7,
+          "d20": 24
+        }
+      }
+    ],
+    "changedWindows": 170
+  },
+  "archive": {
+    "rollDifferences": {
+      "count": 0,
+      "samples": []
+    },
+    "continuousDifferences": {
+      "count": 0,
+      "samples": []
+    },
+    "fixedPointDifferences": {
+      "count": 0,
+      "samples": []
+    },
+    "releases": {
+      "count": 9,
+      "samples": [
+        {
+          "date": "2024-08-15",
+          "from": "2024-07-18",
+          "d5": -17,
+          "d20": 22,
+          "line": 25,
+          "reportedPct": 92,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2024-08-08",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2024-08-02"
+        },
+        {
+          "date": "2024-12-24",
+          "from": "2024-11-26",
+          "d5": 11,
+          "d20": 18,
+          "line": 25,
+          "reportedPct": 91,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2024-12-17",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2024-12-19"
+        },
+        {
+          "date": "2025-01-02",
+          "from": "2024-12-04",
+          "d5": 2,
+          "d20": 22,
+          "line": 25,
+          "reportedPct": 93,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2024-12-24",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2024-12-30"
+        },
+        {
+          "date": "2025-03-05",
+          "from": "2025-02-04",
+          "d5": 7,
+          "d20": 17,
+          "line": 25,
+          "reportedPct": 86,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2025-02-26",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2025-03-03"
+        },
+        {
+          "date": "2025-04-29",
+          "from": "2025-03-31",
+          "d5": -25,
+          "d20": 19,
+          "line": 50,
+          "reportedPct": 76,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2025-04-22",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2025-03-06"
+        },
+        {
+          "date": "2026-03-31",
+          "from": "2026-03-03",
+          "d5": 9,
+          "d20": 20,
+          "line": 36,
+          "reportedPct": 74,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2026-03-24",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2026-03-30"
+        },
+        {
+          "date": "2026-10-27",
+          "from": "2026-09-29",
+          "d5": -15,
+          "d20": 10,
+          "line": 33.9,
+          "reportedPct": 69,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2026-10-20",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2026-09-25"
+        },
+        {
+          "date": "2026-11-09",
+          "from": "2026-10-12",
+          "d5": -9,
+          "d20": 23,
+          "line": 34.9,
+          "reportedPct": 79,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2026-11-02",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2026-10-30"
+        },
+        {
+          "date": "2026-11-30",
+          "from": "2026-10-30",
+          "d5": -16,
+          "d20": 16,
+          "line": 37.9,
+          "reportedPct": 73,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2026-11-20",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "previousSince": "2026-11-20"
+        }
+      ]
+    },
+    "entries": {
+      "count": 9,
+      "samples": [
+        {
+          "date": "2024-08-02",
+          "from": "2024-07-05",
+          "d5": 62,
+          "d20": 45,
+          "line": 25,
+          "reportedPct": 100,
+          "state": "burden",
+          "reason": "fast5",
+          "fiveFrom": "2024-07-26",
+          "currentSince": "2024-08-02",
+          "continuousSince": "2024-08-02",
+          "integerSince": "2024-08-02"
+        },
+        {
+          "date": "2024-12-19",
+          "from": "2024-11-21",
+          "d5": 25,
+          "d20": 30,
+          "line": 25,
+          "reportedPct": 96,
+          "state": "burden",
+          "reason": "fast5",
+          "fiveFrom": "2024-12-12",
+          "currentSince": "2024-12-19",
+          "continuousSince": "2024-12-19",
+          "integerSince": "2024-12-19"
+        },
+        {
+          "date": "2024-12-30",
+          "from": "2024-12-02",
+          "d5": 9,
+          "d20": 26,
+          "line": 25,
+          "reportedPct": 95,
+          "state": "burden",
+          "reason": "wide20",
+          "fiveFrom": "2024-12-23",
+          "currentSince": "2024-12-30",
+          "continuousSince": "2024-12-30",
+          "integerSince": "2024-12-30"
+        },
+        {
+          "date": "2025-03-03",
+          "from": "2025-01-31",
+          "d5": 16,
+          "d20": 26,
+          "line": 25,
+          "reportedPct": 94,
+          "state": "burden",
+          "reason": "wide20",
+          "fiveFrom": "2025-02-24",
+          "currentSince": "2025-03-03",
+          "continuousSince": "2025-03-03",
+          "integerSince": "2025-03-03"
+        },
+        {
+          "date": "2025-03-06",
+          "from": "2025-02-05",
+          "d5": 18,
+          "d20": 30,
+          "line": 25,
+          "reportedPct": 96,
+          "state": "burden",
+          "reason": "wide20",
+          "fiveFrom": "2025-02-27",
+          "currentSince": "2025-03-06",
+          "continuousSince": "2025-03-06",
+          "integerSince": "2025-03-06"
+        },
+        {
+          "date": "2026-03-30",
+          "from": "2026-03-02",
+          "d5": 27,
+          "d20": 43,
+          "line": 37.8,
+          "reportedPct": 92,
+          "state": "burden",
+          "reason": "fast5",
+          "fiveFrom": "2026-03-23",
+          "currentSince": "2026-03-30",
+          "continuousSince": "2026-03-30",
+          "integerSince": "2026-03-30"
+        },
+        {
+          "date": "2026-09-25",
+          "from": "2026-08-27",
+          "d5": 25,
+          "d20": 30,
+          "line": 27.9,
+          "reportedPct": 92,
+          "state": "burden",
+          "reason": "fast5",
+          "fiveFrom": "2026-09-18",
+          "currentSince": "2026-09-25",
+          "continuousSince": "2026-09-25",
+          "integerSince": "2026-09-25"
+        },
+        {
+          "date": "2026-10-30",
+          "from": "2026-10-02",
+          "d5": 6,
+          "d20": 34,
+          "line": 34,
+          "reportedPct": 90,
+          "state": "burden",
+          "reason": "wide20",
+          "fiveFrom": "2026-10-23",
+          "currentSince": "2026-10-30",
+          "continuousSince": "2026-10-30",
+          "integerSince": "2026-10-30"
+        },
+        {
+          "date": "2026-11-20",
+          "from": "2026-10-23",
+          "d5": 53,
+          "d20": 38,
+          "line": 35.9,
+          "reportedPct": 92,
+          "state": "burden",
+          "reason": "fast5",
+          "fiveFrom": "2026-11-13",
+          "currentSince": "2026-11-20",
+          "continuousSince": "2026-11-20",
+          "integerSince": "2026-11-20"
+        }
+      ]
+    },
+    "inheritedOutsideOwnTail": {
+      "count": 0,
+      "samples": []
+    },
+    "belowDecileWithCap": {
+      "count": 0,
+      "samples": []
+    },
+    "inflatedSpans": {
+      "count": 7,
+      "samples": [
+        {
+          "date": "2024-01-08",
+          "from": "2023-12-11",
+          "d5": 29,
+          "d20": -16,
+          "line": 50,
+          "reportedPct": null,
+          "state": "burden",
+          "reason": "fast5",
+          "fiveFrom": "2023-12-29",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 20,
+          "span5": 6
+        },
+        {
+          "date": "2024-01-22",
+          "from": "2023-12-22",
+          "d5": -5,
+          "d20": 10,
+          "line": 50,
+          "reportedPct": null,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2024-01-15",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 21,
+          "span5": 5
+        },
+        {
+          "date": "2024-01-29",
+          "from": "2023-12-29",
+          "d5": -8,
+          "d20": 7,
+          "line": 50,
+          "reportedPct": null,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2024-01-22",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 21,
+          "span5": 5
+        },
+        {
+          "date": "2024-04-05",
+          "from": "2024-03-08",
+          "d5": 6,
+          "d20": -8,
+          "line": 50,
+          "reportedPct": 69,
+          "state": "neutral",
+          "reason": null,
+          "fiveFrom": "2024-03-28",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 20,
+          "span5": 6
+        },
+        {
+          "date": "2024-04-26",
+          "from": "2024-03-28",
+          "d5": -21,
+          "d20": 4,
+          "line": 50,
+          "reportedPct": 73,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2024-04-19",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 21,
+          "span5": 5
+        },
+        {
+          "date": "2025-01-02",
+          "from": "2024-12-04",
+          "d5": 2,
+          "d20": 22,
+          "line": 25,
+          "reportedPct": 93,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2024-12-24",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 20,
+          "span5": 6
+        },
+        {
+          "date": "2025-01-27",
+          "from": "2024-12-24",
+          "d5": 2,
+          "d20": -20,
+          "line": 25,
+          "reportedPct": 24,
+          "state": "favorable",
+          "reason": null,
+          "fiveFrom": "2025-01-17",
+          "currentSince": null,
+          "continuousSince": null,
+          "integerSince": null,
+          "span20": 21,
+          "span5": 5
+        }
+      ]
+    }
+  },
+  "dispersion": {
+    "reported": 92,
+    "lowerRated": 67,
+    "unequalDates": 5,
+    "statusDisagreement": 0,
+    "example": [
+      {
+        "day": "2025-03-10",
+        "perLeg": {
+          "hyOas": {
+            "from": "2024-12-12",
+            "to": "2025-03-10",
+            "delta": 50
+          },
+          "cccOas": {
+            "from": "2024-12-12",
+            "to": "2025-03-10",
+            "delta": 112
+          },
+          "igOas": {
+            "from": "2024-12-11",
+            "to": "2025-03-10",
+            "delta": 13
+          }
+        },
+        "shared": {
+          "from": "2024-12-11",
+          "to": "2025-03-10",
+          "lowerRated": false
+        },
+        "reported": false
+      },
+      {
+        "day": "2025-03-11",
+        "perLeg": {
+          "hyOas": {
+            "from": "2024-12-13",
+            "to": "2025-03-11",
+            "delta": 54
+          },
+          "cccOas": {
+            "from": "2024-12-13",
+            "to": "2025-03-11",
+            "delta": 124
+          },
+          "igOas": {
+            "from": "2024-12-12",
+            "to": "2025-03-11",
+            "delta": 15
+          }
+        },
+        "shared": {
+          "from": "2024-12-12",
+          "to": "2025-03-11",
+          "lowerRated": false
+        },
+        "reported": false
+      },
+      {
+        "day": "2025-03-12",
+        "perLeg": {
+          "hyOas": {
+            "from": "2024-12-16",
+            "to": "2025-03-12",
+            "delta": 51
+          },
+          "cccOas": {
+            "from": "2024-12-16",
+            "to": "2025-03-12",
+            "delta": 125
+          },
+          "igOas": {
+            "from": "2024-12-13",
+            "to": "2025-03-12",
+            "delta": 18
+          }
+        },
+        "shared": {
+          "from": "2024-12-13",
+          "to": "2025-03-12",
+          "lowerRated": false
+        },
+        "reported": false
+      },
+      {
+        "day": "2025-03-13",
+        "perLeg": {
+          "hyOas": {
+            "from": "2024-12-17",
+            "to": "2025-03-13",
+            "delta": 65
+          },
+          "cccOas": {
+            "from": "2024-12-17",
+            "to": "2025-03-13",
+            "delta": 152
+          },
+          "igOas": {
+            "from": "2024-12-16",
+            "to": "2025-03-13",
+            "delta": 19
+          }
+        },
+        "shared": {
+          "from": "2024-12-16",
+          "to": "2025-03-13",
+          "lowerRated": false
+        },
+        "reported": false
+      },
+      {
+        "day": "2025-03-14",
+        "perLeg": {
+          "hyOas": {
+            "from": "2024-12-18",
+            "to": "2025-03-14",
+            "delta": 52
+          },
+          "cccOas": {
+            "from": "2024-12-18",
+            "to": "2025-03-14",
+            "delta": 140
+          },
+          "igOas": {
+            "from": "2024-12-17",
+            "to": "2025-03-14",
+            "delta": 15
+          }
+        },
+        "shared": {
+          "from": "2024-12-17",
+          "to": "2025-03-14",
+          "lowerRated": false
+        },
+        "reported": false
+      }
+    ],
+    "states": {
+      "multiConditionNeutral": 8,
+      "onlyCcc": 10
+    }
+  },
+  "contagion": {
+    "absent": 25,
+    "compared": 738,
+    "samePrecisionCalendarDisagreement": 4,
+    "stageDisagreement": 5,
+    "examples": [
+      {
+        "day": "2024-09-16",
+        "window": [
+          "2024-08-19",
+          "2024-09-16"
+        ],
+        "production": "quiet",
+        "samePrecision": "quiet",
+        "alternative": "contagion",
+        "legs": {
+          "ig": {
+            "current": 1,
+            "ownObservations": 6.999999999999995,
+            "equityWindows": 7,
+            "samePrecision": false,
+            "equityFloating": 6.999999999999995,
+            "alternative": false
+          },
+          "bb": {
+            "current": 15,
+            "ownObservations": 15.999999999999993,
+            "equityWindows": 15,
+            "samePrecision": false,
+            "equityFloating": 15.000000000000014,
+            "alternative": true
+          },
+          "b": {
+            "current": 31,
+            "ownObservations": 20.999999999999996,
+            "equityWindows": 19,
+            "samePrecision": true,
+            "equityFloating": 18.999999999999993,
+            "alternative": true
+          },
+          "ccc": {
+            "current": -62,
+            "ownObservations": 50,
+            "equityWindows": 50,
+            "samePrecision": false,
+            "equityFloating": 50,
+            "alternative": false
+          }
+        }
+      },
+      {
+        "day": "2025-01-13",
+        "window": [
+          "2024-12-12",
+          "2025-01-13"
+        ],
+        "production": "quiet",
+        "samePrecision": "quiet",
+        "alternative": "broad",
+        "legs": {
+          "ig": {
+            "current": 5,
+            "ownObservations": 4.0000000000000036,
+            "equityWindows": 5,
+            "samePrecision": true,
+            "equityFloating": 4.999999999999993,
+            "alternative": true
+          },
+          "bb": {
+            "current": 16,
+            "ownObservations": 16.999999999999993,
+            "equityWindows": 16,
+            "samePrecision": false,
+            "equityFloating": 16.000000000000014,
+            "alternative": true
+          },
+          "b": {
+            "current": 25,
+            "ownObservations": 21.999999999999975,
+            "equityWindows": 22,
+            "samePrecision": true,
+            "equityFloating": 21.999999999999975,
+            "alternative": true
+          },
+          "ccc": {
+            "current": 24,
+            "ownObservations": 50,
+            "equityWindows": 50,
+            "samePrecision": false,
+            "equityFloating": 50,
+            "alternative": false
+          }
+        }
+      },
+      {
+        "day": "2025-03-07",
+        "window": [
+          "2025-02-06",
+          "2025-03-07"
+        ],
+        "production": "contagion",
+        "samePrecision": "contagion",
+        "alternative": "broad",
+        "legs": {
+          "ig": {
+            "current": 5,
+            "ownObservations": 5.000000000000004,
+            "equityWindows": 5,
+            "samePrecision": false,
+            "equityFloating": 5.000000000000004,
+            "alternative": true
+          },
+          "bb": {
+            "current": 25,
+            "ownObservations": 17.000000000000014,
+            "equityWindows": 18,
+            "samePrecision": true,
+            "equityFloating": 18.000000000000014,
+            "alternative": true
+          },
+          "b": {
+            "current": 30,
+            "ownObservations": 23,
+            "equityWindows": 23,
+            "samePrecision": true,
+            "equityFloating": 23,
+            "alternative": true
+          },
+          "ccc": {
+            "current": 82,
+            "ownObservations": 50,
+            "equityWindows": 50,
+            "samePrecision": true,
+            "equityFloating": 50,
+            "alternative": true
+          }
+        }
+      },
+      {
+        "day": "2026-03-13",
+        "window": [
+          "2026-02-12",
+          "2026-03-13"
+        ],
+        "production": "broad",
+        "samePrecision": "quiet",
+        "alternative": "quiet",
+        "legs": {
+          "ig": {
+            "current": 15,
+            "ownObservations": 8.999999999999996,
+            "equityWindows": 11,
+            "samePrecision": true,
+            "equityFloating": 10.999999999999998,
+            "alternative": true
+          },
+          "bb": {
+            "current": 31,
+            "ownObservations": 27,
+            "equityWindows": 32,
+            "samePrecision": false,
+            "equityFloating": 32.00000000000001,
+            "alternative": false
+          },
+          "b": {
+            "current": 41,
+            "ownObservations": 39.000000000000014,
+            "equityWindows": 51,
+            "samePrecision": false,
+            "equityFloating": 50.99999999999998,
+            "alternative": false
+          },
+          "ccc": {
+            "current": 81,
+            "ownObservations": 81.00000000000006,
+            "equityWindows": 126,
+            "samePrecision": false,
+            "equityFloating": 125.99999999999997,
+            "alternative": false
+          }
+        }
+      },
+      {
+        "day": "2026-03-20",
+        "window": [
+          "2026-02-20",
+          "2026-03-20"
+        ],
+        "production": "broad",
+        "samePrecision": "quiet",
+        "alternative": "contagion",
+        "legs": {
+          "ig": {
+            "current": 10,
+            "ownObservations": 9.999999999999998,
+            "equityWindows": 11,
+            "samePrecision": false,
+            "equityFloating": 10.999999999999998,
+            "alternative": false
+          },
+          "bb": {
+            "current": 30,
+            "ownObservations": 27,
+            "equityWindows": 30,
+            "samePrecision": false,
+            "equityFloating": 30.000000000000004,
+            "alternative": true
+          },
+          "b": {
+            "current": 45,
+            "ownObservations": 38.99999999999997,
+            "equityWindows": 43,
+            "samePrecision": true,
+            "equityFloating": 42.99999999999997,
+            "alternative": true
+          },
+          "ccc": {
+            "current": 92,
+            "ownObservations": 76.99999999999996,
+            "equityWindows": 96,
+            "samePrecision": false,
+            "equityFloating": 96.00000000000009,
+            "alternative": false
+          }
+        }
+      }
+    ],
+    "stages": {
+      "quiet": 616,
+      "contagion": 40,
+      "selective": 21,
+      "broad": 61
+    }
+  },
+  "asPublished": [
+    {
+      "revision": "8a642bfcf8fc7266ad8d9a6b4de612e4f52212a5",
+      "when": "2026-12-02T11:53:03Z",
+      "generatedAt": "2026-12-02T11:51:04.689Z",
+      "artifacts": {
+        "macro": "37e6869f08265cab7b27680f325109a918d977deb7021d0e9b3248469b0ddb08",
+        "data": "c406a3ff99ece1c8ba1a59dac52dcd2b11fcb41c339e507b517e931021afb3bb",
+        "history": "33c6808cbe913bf3e1dd71c971d09b939c4a6b81d5874eddac1597336d1ab136"
+      },
+      "latest": {
+        "hyOas": "2026-11-30",
+        "cccOas": "2026-11-30",
+        "bOas": "2026-11-30",
+        "bbOas": "2026-11-30",
+        "igOas": "2026-11-30"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 360,
+        "change5": -16,
+        "change20": 16,
+        "asOf": "2026-11-30",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-01",
+      "snapshotDate": "2026-11-30"
+    },
+    {
+      "revision": "051c784b5dda78672b03fa3a8fe73b2d85f22dc6",
+      "when": "2026-12-02T18:52:44Z",
+      "generatedAt": "2026-12-02T18:51:03.651Z",
+      "artifacts": {
+        "macro": "57ebe91b2f31e9fad8651184f86bc11db53bbccebb72a559d99089fc118f9738",
+        "data": "99b4f39d51c5c5d6852f2021d6fac289f7ad4d16335adb348a95b3e4922f4cc7",
+        "history": "375b36743277e9969577f82bfba8d9611b47f608f18e376b9e3ccf88edb32520"
+      },
+      "latest": {
+        "hyOas": "2026-12-01",
+        "cccOas": "2026-12-01",
+        "bOas": "2026-12-01",
+        "bbOas": "2026-12-01",
+        "igOas": "2026-12-01"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 351,
+        "change5": -12,
+        "change20": 8,
+        "asOf": "2026-12-01",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-01",
+      "snapshotDate": "2026-12-01"
+    },
+    {
+      "revision": "3056f7a1f673077c230d6ea227d4d942d717a632",
+      "when": "2026-12-03T13:45:06Z",
+      "generatedAt": "2026-12-03T13:40:59.709Z",
+      "artifacts": {
+        "macro": "f597c6e0c7b1e419b35a3e70d42ed6a88ac37c9c1bf491d5e0def594060fd86c",
+        "data": "c5fa1f2b22aad9474651a68ef19528f56ba3cbe6cdeebc5436d84dc3371a5e3f",
+        "history": "f06ed5f5503fa52a2384c963ff3a038d8ff765ee68dea2f2e445fc2638b8a0ec"
+      },
+      "latest": {
+        "hyOas": "2026-12-01",
+        "cccOas": "2026-12-01",
+        "bOas": "2026-12-01",
+        "bbOas": "2026-12-01",
+        "igOas": "2026-12-01"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 351,
+        "change5": -12,
+        "change20": 8,
+        "asOf": "2026-12-01",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-02",
+      "snapshotDate": "2026-12-01"
+    },
+    {
+      "revision": "42b760b7934755b3db0748d0b63086f9b5f9a7df",
+      "when": "2026-12-03T16:52:25Z",
+      "generatedAt": "2026-12-03T16:51:00.962Z",
+      "artifacts": {
+        "macro": "f3a9e88b66a20961c867ae1b651a092f9c7e1dd6d603bec77787d2aa1f49cd45",
+        "data": "e03b05e952face11ffeb0e40f42ddea1a079e1ce84d532bbec26db31e8acc961",
+        "history": "d4fb8fa57f5ffd734dff65b2b15079ffa08c728e1f25df2a4ad46a3d8b91587b"
+      },
+      "latest": {
+        "hyOas": "2026-12-02",
+        "cccOas": "2026-12-02",
+        "bOas": "2026-12-02",
+        "bbOas": "2026-12-02",
+        "igOas": "2026-12-02"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 348,
+        "change5": -24,
+        "change20": 8,
+        "asOf": "2026-12-02",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-02",
+      "snapshotDate": "2026-12-02"
+    },
+    {
+      "revision": "6c11e136921cba3f57fb2ee6a29a71848e29678e",
+      "when": "2026-12-03T19:54:26Z",
+      "generatedAt": "2026-12-03T19:51:38.540Z",
+      "artifacts": {
+        "macro": "8153b4ded79939a6081e41af30a75b823a3933587023d595ae04751a720635e6",
+        "data": "c214e99bd4ee8af7a2df8149c40274ff0a0bb67c8e540eba8eb361b7b2e27beb",
+        "history": "15966371d1b3f842ab1f79000391844140c676fe3ca225514831c4a9099bda1e"
+      },
+      "latest": {
+        "hyOas": "2026-12-02",
+        "cccOas": "2026-12-02",
+        "bOas": "2026-12-02",
+        "bbOas": "2026-12-02",
+        "igOas": "2026-12-02"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 348,
+        "change5": -24,
+        "change20": 8,
+        "asOf": "2026-12-02",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-02",
+      "snapshotDate": "2026-12-02"
+    },
+    {
+      "revision": "57893000a762bed48c863202a51fbb4bba577bf0",
+      "when": "2026-12-03T23:22:40Z",
+      "generatedAt": "2026-12-03T23:21:00.133Z",
+      "artifacts": {
+        "macro": "48a5157047ea22760bddedddbdd11a81e737344db293ec2ff6c4585bb992ae6a",
+        "data": "bc230e5ae4652b6c33be985a33f5c22a7154086cee89a950799e02279dea653c",
+        "history": "d1774208b3245eebba2452db234b343109e79e60b5412bacd9730200175ec1b9"
+      },
+      "latest": {
+        "hyOas": "2026-12-02",
+        "cccOas": "2026-12-02",
+        "bOas": "2026-12-02",
+        "bbOas": "2026-12-02",
+        "igOas": "2026-12-02"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 348,
+        "change5": -24,
+        "change20": 8,
+        "asOf": "2026-12-02",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-03",
+      "snapshotDate": "2026-12-02"
+    },
+    {
+      "revision": "7046e93fc25e3ee2164dbfb7530d074773c27f2f",
+      "when": "2026-12-04T01:26:13Z",
+      "generatedAt": "2026-12-03T23:21:00.133Z",
+      "artifacts": {
+        "macro": "48a5157047ea22760bddedddbdd11a81e737344db293ec2ff6c4585bb992ae6a",
+        "data": "6c710e24ebe9d2ae593d05e54d3905f09e24255c5feb5fef73b9e5749ce1a0e1",
+        "history": "1ef3e0981c1be450f2441aca62951d226c15430ac3fcd3805c8dd3096465ff64"
+      },
+      "latest": {
+        "hyOas": "2026-12-02",
+        "cccOas": "2026-12-02",
+        "bOas": "2026-12-02",
+        "bbOas": "2026-12-02",
+        "igOas": "2026-12-02"
+      },
+      "state": "neutral",
+      "observed": {
+        "level": 348,
+        "change5": -24,
+        "change20": 8,
+        "asOf": "2026-12-02",
+        "source": "macro-history"
+      },
+      "marketBasis": "2026-12-03",
+      "snapshotDate": "2026-12-02"
+    }
+  ],
+  "latest": {
+    "axis": {
+      "id": "credit",
+      "title": "신용",
+      "state": "neutral",
+      "stateLabel": "중립",
+      "verdictLabel": "중립",
+      "flip": "CCC와 하이일드의 60관측 확대 차이가 150bp 미만으로 줄면 양호, 하이일드 450bp 이상, 5일 +25bp 확대, 20거래일 확대가 자체 기록 상위 10% 중 하나면 부담",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일 -24bp, 20거래일 +8bp), 12/2"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "47, 12/3"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp), 12/2"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/2~12/3",
+      "basisStatus": "mixed",
+      "flipDistance": {
+        "toward": "burden",
+        "lever": "hy",
+        "subject": "하이일드 스프레드가",
+        "short": "기준 378bp(20일 전 340bp 대비)",
+        "threshold": 377.9,
+        "current": 348,
+        "value": 30,
+        "unit": "bp",
+        "text": "+30bp",
+        "condition": "하이일드 스프레드가 378bp(20거래일 +38bp, 자체 기록 상위 10%) 이상이면",
+        "parts": {
+          "subject": "하이일드 스프레드가",
+          "mark": "378bp(20거래일 +38bp, 자체 기록 상위 10%)",
+          "verb": "이상이면"
+        },
+        "sessions": 3.8,
+        "also": [],
+        "needsMore": false,
+        "direction": "worsen",
+        "towardLabel": "부담",
+        "label": "부담까지 +30bp"
+      },
+      "flipDistances": [
+        {
+          "toward": "burden",
+          "lever": "hy",
+          "subject": "하이일드 스프레드가",
+          "short": "기준 378bp(20일 전 340bp 대비)",
+          "threshold": 377.9,
+          "current": 348,
+          "value": 30,
+          "unit": "bp",
+          "text": "+30bp",
+          "condition": "하이일드 스프레드가 378bp(20거래일 +38bp, 자체 기록 상위 10%) 이상이면",
+          "parts": {
+            "subject": "하이일드 스프레드가",
+            "mark": "378bp(20거래일 +38bp, 자체 기록 상위 10%)",
+            "verb": "이상이면"
+          },
+          "sessions": 3.8,
+          "also": [],
+          "needsMore": false,
+          "direction": "worsen",
+          "towardLabel": "부담",
+          "label": "부담까지 +30bp"
+        }
+      ],
+      "dispersion": {
+        "sessions": 60,
+        "from": "2026-09-09",
+        "hyBp": 77,
+        "cccBp": 282,
+        "igBp": 12.99999999999999,
+        "igCalm": true,
+        "lowerRated": true,
+        "row": "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp)"
+      },
+      "decidedBy": {
+        "leg": "level",
+        "hyBp": 348,
+        "hy5": -24
+      },
+      "observation": {
+        "level": 348,
+        "change5": -24,
+        "change20": 8,
+        "asOf": "2026-12-02",
+        "source": "macro-history"
+      },
+      "widening": false
+    },
+    "macroAxis": {
+      "id": "credit",
+      "title": "신용",
+      "state": "neutral",
+      "stateLabel": "중립",
+      "verdictLabel": "중립",
+      "flip": "CCC와 하이일드의 60관측 확대 차이가 150bp 미만으로 줄면 양호, 하이일드 450bp 이상, 5일 +25bp 확대, 20거래일 확대가 자체 기록 상위 10% 중 하나면 부담",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일 -24bp, 20거래일 +8bp), 12/2"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "47, 12/3"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp), 12/2"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/2~12/3",
+      "basisStatus": "mixed",
+      "flipDistance": {
+        "toward": "burden",
+        "lever": "hy",
+        "subject": "하이일드 스프레드가",
+        "short": "기준 378bp(20일 전 340bp 대비)",
+        "threshold": 377.9,
+        "current": 348,
+        "value": 30,
+        "unit": "bp",
+        "text": "+30bp",
+        "condition": "하이일드 스프레드가 378bp(20거래일 +38bp, 자체 기록 상위 10%) 이상이면",
+        "parts": {
+          "subject": "하이일드 스프레드가",
+          "mark": "378bp(20거래일 +38bp, 자체 기록 상위 10%)",
+          "verb": "이상이면"
+        },
+        "sessions": 3.8,
+        "also": [],
+        "needsMore": false,
+        "direction": "worsen",
+        "towardLabel": "부담",
+        "label": "부담까지 +30bp"
+      },
+      "flipDistances": [
+        {
+          "toward": "burden",
+          "lever": "hy",
+          "subject": "하이일드 스프레드가",
+          "short": "기준 378bp(20일 전 340bp 대비)",
+          "threshold": 377.9,
+          "current": 348,
+          "value": 30,
+          "unit": "bp",
+          "text": "+30bp",
+          "condition": "하이일드 스프레드가 378bp(20거래일 +38bp, 자체 기록 상위 10%) 이상이면",
+          "parts": {
+            "subject": "하이일드 스프레드가",
+            "mark": "378bp(20거래일 +38bp, 자체 기록 상위 10%)",
+            "verb": "이상이면"
+          },
+          "sessions": 3.8,
+          "also": [],
+          "needsMore": false,
+          "direction": "worsen",
+          "towardLabel": "부담",
+          "label": "부담까지 +30bp"
+        }
+      ],
+      "dispersion": {
+        "sessions": 60,
+        "from": "2026-09-09",
+        "hyBp": 77,
+        "cccBp": 282,
+        "igBp": 12.99999999999999,
+        "igCalm": true,
+        "lowerRated": true,
+        "row": "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp)"
+      },
+      "decidedBy": {
+        "leg": "level",
+        "hyBp": 348,
+        "hy5": -24
+      },
+      "observation": {
+        "level": 348,
+        "change5": -24,
+        "change20": 8,
+        "asOf": "2026-12-02",
+        "source": "macro-history"
+      },
+      "widening": false,
+      "link": "하이일드 스프레드가 넓어지면 기업 자금 조달이 어려워지고, 주식 하락이 신용 위험으로 번지고 있다는 신호가 됩니다.",
+      "shared": true,
+      "gauge": {
+        "label": "하이일드 스프레드",
+        "value": 348,
+        "min": 200,
+        "max": 700,
+        "unit": "bp",
+        "digits": 0,
+        "bands": [
+          {
+            "from": 200,
+            "to": 350,
+            "tone": "neutral"
+          },
+          {
+            "from": 350,
+            "to": 450,
+            "tone": "neutral"
+          },
+          {
+            "from": 450,
+            "to": 700,
+            "tone": "burden"
+          }
+        ],
+        "markers": [
+          {
+            "at": 350,
+            "label": "350"
+          },
+          {
+            "at": 450,
+            "label": "450"
+          }
+        ],
+        "clipped": false
+      },
+      "headline": "하이일드 348bp (5거래일 -24bp)"
+    },
+    "chapter": {
+      "id": "credit",
+      "title": "신용 — 위기 신호 점검",
+      "question": "주가 조정이 신용 위기로 번질 위험",
+      "state": "neutral",
+      "verdicts": [
+        {
+          "id": "credit-reach",
+          "name": "등급별 번짐",
+          "label": "조용",
+          "tone": "good"
+        }
+      ],
+      "viz": {
+        "caption": "스프레드 20거래일 변화 (bp)",
+        "unit": "bp",
+        "points": [
+          {
+            "x": "투자등급",
+            "value": 1
+          },
+          {
+            "x": "하이일드",
+            "value": 8
+          },
+          {
+            "x": "BB",
+            "value": 1
+          },
+          {
+            "x": "B",
+            "value": 19
+          },
+          {
+            "x": "CCC",
+            "value": 30,
+            "hot": true
+          }
+        ]
+      },
+      "now": "하이일드 3.40 → 3.48% (+8bp) · CCC +30bp",
+      "mean": "스프레드 수준·방향이 경계선입니다. 금융여건 지수는 -0.41으로 아직 완화 쪽입니다.",
+      "next": "매일",
+      "flip": "CCC와 하이일드의 60관측 확대 차이가 150bp 미만으로 줄면 양호로, 하이일드 4.5% 이상, 5거래일 +25bp, 20거래일 확대가 자체 기록 상위 10% 중 하나면 부담으로 바꿉니다.",
+      "ranges": {
+        "ranges": [
+          {
+            "id": "igOas",
+            "label": "투자등급",
+            "now": 0.94,
+            "p10": 0.76,
+            "p50": 0.84,
+            "p90": 1.0060000000000002,
+            "min": 0.73,
+            "max": 1.21,
+            "pct": 78,
+            "from": "2023-12-04",
+            "to": "2026-12-02",
+            "n": 785
+          },
+          {
+            "id": "hyOas",
+            "label": "하이일드",
+            "now": 3.48,
+            "p10": 2.69,
+            "p50": 3.02,
+            "p90": 3.47,
+            "min": 2.59,
+            "max": 4.61,
+            "pct": 90,
+            "from": "2023-12-04",
+            "to": "2026-12-02",
+            "n": 786
+          },
+          {
+            "id": "bbOas",
+            "label": "BB",
+            "now": 2.04,
+            "p10": 1.61,
+            "p50": 1.82,
+            "p90": 2.11,
+            "min": 1.5,
+            "max": 3.06,
+            "pct": 84,
+            "from": "2023-12-04",
+            "to": "2026-12-02",
+            "n": 786
+          },
+          {
+            "id": "bOas",
+            "label": "B",
+            "now": 3.81,
+            "p10": 2.78,
+            "p50": 3.04,
+            "p90": 3.57,
+            "min": 2.54,
+            "max": 4.86,
+            "pct": 95,
+            "from": "2023-12-04",
+            "to": "2026-12-02",
+            "n": 786
+          },
+          {
+            "id": "cccOas",
+            "label": "CCC",
+            "now": 13.46,
+            "p10": 7.405,
+            "p50": 9.08,
+            "p90": 10.405000000000001,
+            "min": 6.9,
+            "max": 14.17,
+            "pct": 99,
+            "from": "2023-12-04",
+            "to": "2026-12-02",
+            "n": 786
+          }
+        ],
+        "since": "2023년 12월 이후",
+        "line": "CCC 13.46%, 2023년 12월 이후 기록의 99% 위치 — 투자등급 범위 안, 하이일드 기록 상위 10% 안, BB 범위 안, B 기록 상위 10% 안."
+      },
+      "yields": [
+        {
+          "label": "하이일드",
+          "value": "8.40% (20거래일 +26bp)"
+        },
+        {
+          "label": "CCC",
+          "value": "18.29% (20거래일 +50bp)"
+        },
+        {
+          "label": "투자등급",
+          "value": "5.99% (20거래일 +17bp)"
+        }
+      ],
+      "detail": [
+        [
+          "하이일드",
+          "3.48%"
+        ],
+        [
+          "BB",
+          "2.04%"
+        ],
+        [
+          "B",
+          "3.81%"
+        ],
+        [
+          "CCC",
+          "13.46%"
+        ],
+        [
+          "투자등급",
+          "0.94%"
+        ],
+        [
+          "등급별 20거래일 (11/3→12/2)",
+          "투자등급 +1bp · BB +1bp · B +19bp · CCC +30bp"
+        ],
+        [
+          "금융여건 지수",
+          "-0.41 (11/27, 4주 +0.05)"
+        ]
+      ],
+      "group": "risk",
+      "heads": [
+        {
+          "id": "credit",
+          "title": "신용",
+          "state": "neutral",
+          "stateLabel": "중립",
+          "verdictLabel": "중립",
+          "flip": "CCC와 하이일드의 60관측 확대 차이가 150bp 미만으로 줄면 양호, 하이일드 450bp 이상, 5일 +25bp 확대, 20거래일 확대가 자체 기록 상위 10% 중 하나면 부담",
+          "evidence": [
+            [
+              "하이일드 스프레드",
+              "348bp (5거래일 -24bp, 20거래일 +8bp), 12/2"
+            ],
+            [
+              "공포·탐욕 (참고)",
+              "47, 12/3"
+            ],
+            [
+              "석 달 변화 (하이일드 / CCC / 투자등급)",
+              "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp), 12/2"
+            ],
+            [
+              "판정 사유",
+              "CCC 등급 확대로 양호 제한"
+            ]
+          ],
+          "basis": "12/2~12/3",
+          "basisStatus": "mixed",
+          "flipDistance": {
+            "toward": "burden",
+            "lever": "hy",
+            "subject": "하이일드 스프레드가",
+            "short": "기준 378bp(20일 전 340bp 대비)",
+            "threshold": 377.9,
+            "current": 348,
+            "value": 30,
+            "unit": "bp",
+            "text": "+30bp",
+            "condition": "하이일드 스프레드가 378bp(20거래일 +38bp, 자체 기록 상위 10%) 이상이면",
+            "parts": {
+              "subject": "하이일드 스프레드가",
+              "mark": "378bp(20거래일 +38bp, 자체 기록 상위 10%)",
+              "verb": "이상이면"
+            },
+            "sessions": 3.8,
+            "also": [],
+            "needsMore": false,
+            "direction": "worsen",
+            "towardLabel": "부담",
+            "label": "부담까지 +30bp"
+          },
+          "flipDistances": [
+            {
+              "toward": "burden",
+              "lever": "hy",
+              "subject": "하이일드 스프레드가",
+              "short": "기준 378bp(20일 전 340bp 대비)",
+              "threshold": 377.9,
+              "current": 348,
+              "value": 30,
+              "unit": "bp",
+              "text": "+30bp",
+              "condition": "하이일드 스프레드가 378bp(20거래일 +38bp, 자체 기록 상위 10%) 이상이면",
+              "parts": {
+                "subject": "하이일드 스프레드가",
+                "mark": "378bp(20거래일 +38bp, 자체 기록 상위 10%)",
+                "verb": "이상이면"
+              },
+              "sessions": 3.8,
+              "also": [],
+              "needsMore": false,
+              "direction": "worsen",
+              "towardLabel": "부담",
+              "label": "부담까지 +30bp"
+            }
+          ],
+          "dispersion": {
+            "sessions": 60,
+            "from": "2026-09-09",
+            "hyBp": 77,
+            "cccBp": 282,
+            "igBp": 12.99999999999999,
+            "igCalm": true,
+            "lowerRated": true,
+            "row": "하이일드 +77bp(271→348bp) / CCC +282bp / 투자등급 +13bp(94bp)"
+          },
+          "decidedBy": {
+            "leg": "level",
+            "hyBp": 348,
+            "hy5": -24
+          },
+          "observation": {
+            "level": 348,
+            "change5": -24,
+            "change20": 8,
+            "asOf": "2026-12-02",
+            "source": "macro-history"
+          },
+          "widening": false,
+          "link": "하이일드 스프레드가 넓어지면 기업 자금 조달이 어려워지고, 주식 하락이 신용 위험으로 번지고 있다는 신호가 됩니다.",
+          "shared": true,
+          "gauge": {
+            "label": "하이일드 스프레드",
+            "value": 348,
+            "min": 200,
+            "max": 700,
+            "unit": "bp",
+            "digits": 0,
+            "bands": [
+              {
+                "from": 200,
+                "to": 350,
+                "tone": "neutral"
+              },
+              {
+                "from": 350,
+                "to": 450,
+                "tone": "neutral"
+              },
+              {
+                "from": 450,
+                "to": 700,
+                "tone": "burden"
+              }
+            ],
+            "markers": [
+              {
+                "at": 350,
+                "label": "350"
+              },
+              {
+                "at": 450,
+                "label": "450"
+              }
+            ],
+            "clipped": false
+          },
+          "headline": "하이일드 348bp (5거래일 -24bp)"
+        }
+      ],
+      "indicators": [],
+      "waiting": false,
+      "today": null
+    },
+    "ratesFx": {
+      "id": "hyOAS",
+      "label": "하이일드 스프레드",
+      "value": 3.48,
+      "valueText": "348bp",
+      "weekText": "5거래일 -24bp",
+      "asOf": "2026-12-02",
+      "stale": false,
+      "note": "투기등급 회사채가 국채보다 더 받는 금리입니다. 넓어질수록 신용 위험을 크게 봅니다."
+    },
+    "ai": {
+      "evidenceId": "ev-close-hy-oas-2026-12-02",
+      "metric": "close.hy_oas",
+      "entity": "HY_OAS",
+      "label": "하이일드 스프레드",
+      "value": 348,
+      "unit": "bp",
+      "scale": "raw",
+      "asOf": "2026-12-02",
+      "observedAt": "2026-12-02",
+      "basisDate": "2026-12-03",
+      "alignment": "lagged",
+      "market": "US",
+      "source": "close-basis",
+      "sourceKind": "SNAPSHOT",
+      "status": "reference",
+      "allowedUse": "reference",
+      "currentSensitive": true,
+      "version": "close-basis-evidence.v1"
+    },
+    "levelBoundary": [
+      {
+        "level": 377,
+        "state": "neutral",
+        "hy20": 37,
+        "recomputedEntry": 37.900000000000006
+      },
+      {
+        "level": 377.9,
+        "state": "neutral",
+        "hy20": 37.9,
+        "recomputedEntry": 37.989999999999995
+      },
+      {
+        "level": 378,
+        "state": "burden",
+        "hy20": 38,
+        "recomputedEntry": 38
+      }
+    ],
+    "aiText": "Close-basis evidence (completed closes; cite these with their evidenceId, value, unit, asOf and source=\"close-basis\"):\n- 하이일드 스프레드 348bp · 2026-12-02 종가 · evidenceId=ev-close-hy-oas-2026-12-02"
+  },
+  "counterexamples": {
+    "futureSnapshot": {
+      "level": 488,
+      "change5": null,
+      "change20": null,
+      "asOf": "2026-12-04",
+      "source": "snapshot"
+    },
+    "delayed": {
+      "axis": {
+        "id": "credit",
+        "title": "신용",
+        "state": "unknown",
+        "stateLabel": "확인 불가",
+        "verdictLabel": "확인 불가",
+        "flip": null,
+        "evidence": [
+          [
+            "공포·탐욕 (참고)",
+            "47, 12/3"
+          ],
+          [
+            "석 달 변화 (하이일드 / CCC / 투자등급)",
+            "하이일드 +111bp(266→377bp) / CCC +364bp / 투자등급 +18bp(99bp), 11/25"
+          ],
+          [
+            "판정 사유",
+            "기준일과 다른 관측이라 판정 제외 (최근 관측 11/25, 오래됨(판정 제외))"
+          ]
+        ],
+        "basis": "11/25~12/3",
+        "basisStatus": "mixed",
+        "flipDistance": null,
+        "flipDistances": [],
+        "dispersion": {
+          "sessions": 60,
+          "from": "2026-09-02",
+          "hyBp": 110.99999999999999,
+          "cccBp": 364.00000000000006,
+          "igBp": 17.999999999999993,
+          "igCalm": true,
+          "lowerRated": true,
+          "row": "하이일드 +111bp(266→377bp) / CCC +364bp / 투자등급 +18bp(99bp)"
+        },
+        "decidedBy": null,
+        "observation": null,
+        "widening": false
+      },
+      "chapterState": "burden",
+      "chapterLine": "하이일드 3.14 → 3.77% (+63bp) · CCC +110bp"
+    },
+    "gradeGap": {
+      "removed": "2026-12-02",
+      "viz": {
+        "caption": "스프레드 20거래일 변화 (bp)",
+        "unit": "bp",
+        "points": [
+          {
+            "x": "투자등급",
+            "value": 1
+          },
+          {
+            "x": "하이일드",
+            "value": 8
+          },
+          {
+            "x": "BB",
+            "value": 1
+          },
+          {
+            "x": "B",
+            "value": 19
+          },
+          {
+            "x": "CCC",
+            "value": 34,
+            "hot": true
+          }
+        ]
+      },
+      "caption": "스프레드 20거래일 변화 (bp)"
+    },
+    "incorrectFlip": {
+      "condition": "CCC와 하이일드의 60관측 확대 차이가 150bp 미만으로 줄면 양호로, 하이일드 4.5% 이상, 5거래일 +25bp, 20거래일 확대가 자체 기록 상위 10% 중 하나면 부담으로 바꿉니다.",
+      "stateAfterCccRecovers": "neutral"
+    },
+    "longMemory": {
+      "observed": {
+        "value": 30,
+        "date": "2025-10-16",
+        "enterBp": 50,
+        "pct": 53,
+        "n": 252,
+        "highest": false,
+        "stress": false,
+        "since": null
+      },
+      "continuousSince": "2025-02-12",
+      "closeCount": 480
+    },
+    "changedCollectionStatus": "accepted at consumer despite stale source metadata"
+  }
+}

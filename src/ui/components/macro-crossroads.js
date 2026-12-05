@@ -6,9 +6,7 @@
 import { CHOICES, EVENT_NAMES, fomcDecisionDate, macroTransitions } from '../../domain/scenarios/macro-crossroads.js';
 import { SCENARIO_ORDER_LABEL, orderedScenarios, scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
-import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { foldSummary, kindFold, markFold, rawTable } from './indicator-face.js';
-import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { themesForBranch } from '../../domain/scenarios/exposures.js';
 import { krThemeLabel } from '../../domain/themes/kr-themes.js';
 import { el } from './dom.js';
@@ -17,27 +15,17 @@ import { branchDecisionFrame } from '../../domain/scenarios/decision-frame.js';
 import { withDirectionParticle } from '../../domain/content/korean-particle.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
 import { pickList } from './pick-list.js';
-import { SCENARIO_OUTCOMES, SCENARIO_STATE } from '../../data/artifact-registry.js';
+import { SCENARIO_STATE } from '../../data/artifact-registry.js';
+// The links into the scenario map and the scenario artifacts live with 시장 상태's default view (scenario-nav.js).
+import { crossroadsForRoot, refreshScenarioArtifacts } from './scenario-nav.js';
+export { crossroadsForRoot, refreshScenarioArtifacts, showCrossroadsSection, openCrossroadsBranch } from './scenario-nav.js';
 import { fundingChainFor, fundingChainPointer, requestFundingChain } from './ai-funding-chain.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
 
-const TONE = { same: '시장 가격 같은 방향', against: '시장 가격 반대 방향', neutral: '시장 가격 중립', unknown: '시장 가격 확인 불가' };
+const TONE = { same: '시장 가격도 이쪽', against: '시장 가격은 반대쪽', neutral: '시장 가격은 중립', unknown: '시장 가격 확인 불가' };
 
 export { themeLinkRow };
 
-// The branches come from the shared interpretation, so 거시, 오늘, 브리핑, 테마 and the AI read one
-// model: the same regime (breadth condition), the published previous lead (a tie keeps it) and the same release dates.
-// `regime` is accepted for older callers and ignored — the interpretation builds it from the same inputs.
-export function crossroadsForRoot(root, { nowMs = Date.now() } = {}) {
-  return marketInterpretation(root, { nowMs }).crossroads;
-}
-
-/** P1743: load the weekly long-history outcomes and the per-refresh state once; repaint when either arrives. */
-export function refreshScenarioArtifacts(root, repaint) {
-  for (const spec of [SCENARIO_OUTCOMES, SCENARIO_STATE]) {
-    refreshSharedArtifact(root, spec).then(({ changed }) => { if (changed) repaint?.(); }).catch(() => {});
-  }
-}
 
 const pastConflictTag = (doc, item) => {
   const tag = el(doc, 'span', '과거 표본과 어긋남', 'xr-tag is-past-conflict');
@@ -143,40 +131,6 @@ function scenarioMap(doc, root, model, picked = null) {
   return [map, ...(rest.length ? [kindFold(doc, 'raw-table', `나머지 시나리오 ${rest.length}개`, rawTable(doc, rest.map((item) => [item.title, [`조건 ${item.met}/${item.total}`, item.gate && item.gate.met !== true ? '핵심 조건 미충족' : '', item.status || item.fit].filter(Boolean).join(' · ')]), '나머지 시나리오'))] : [])];
 }
 
-function showScenarioView(doc, root) {
-  const page = doc?.getElementById?.('page-signal');
-  const isCurrent = page?.classList.contains('active');
-  root?._aioShowPageView?.('page-signal', 'story', { byReader: isCurrent });
-  if (!isCurrent) root?.showPage?.('signal');
-}
-
-/** Open 시장 상태 at the scenario map. The blocks above can still grow after the route change, so the scroll repeats. */
-export function showCrossroadsSection(doc, root) {
-  showScenarioView(doc, root);
-  for (const delay of [80, 400, 1200]) setTimeout(() => doc?.getElementById?.('macro-crossroads')?.scrollIntoView?.({ block: 'start' }), delay);
-}
-
-/** Open one branch's detail on 시장 상태 (from the 매크로 factor cards or another screen) and bring it into view. */
-export function openCrossroadsBranch(doc, root, branchId) {
-  const reveal = () => {
-    const pick = doc?.querySelector?.(`#regime-depth-fold .xr-pick[data-branch="${branchId}"]`);
-    if (pick) pick.click();
-    const card = doc?.querySelector?.(`#regime-depth-fold .xr-branch[data-branch="${branchId}"]`);
-    if (!card) return false;
-    card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-    (pick || card).focus?.({ preventScroll: true });
-    return true;
-  };
-  showScenarioView(doc, root);
-  if (reveal()) return;
-  // A branch outside the top three joins the list once asked for (renderMacroCrossroads reads the wish).
-  root.__aioScenarioWish = branchId;
-  doc?.getElementById?.('regime-depth-fold')?.__aioPaintDepth?.();
-  if (reveal()) return;
-  // The scenario map may still be mounting after the route change: try a few times, then give up quietly.
-  const retry = (delays) => { if (!delays.length) return; setTimeout(() => { if (!reveal()) retry(delays.slice(1)); }, delays[0]); };
-  retry([80, 300, 900]);
-}
 
 // One scenario on the face: name, met-condition dots, status, the price direction and favoured choice, then its body.
 function scenarioCard(doc, root, item, frame = null) {
@@ -188,7 +142,8 @@ function scenarioCard(doc, root, item, frame = null) {
   head.append(el(doc, 'span', name, 'xr-map-title'), meter(doc, item), el(doc, 'span', item.status || item.fit, 'xr-map-fit'));
   const tags = el(doc, 'p', null, 'xr-map-tags');
   tags.append(el(doc, 'span', TONE[item.pricing.tone] || TONE.unknown, `xr-tag is-${item.pricing.tone}`),
-    el(doc, 'span', `${CHOICE_WORDS.favored}: ${item.favored.map((key) => CHOICES[key]).join(', ')}`, 'xr-tag is-choice'));
+    el(doc, 'span', `${CHOICE_WORDS.favoredFace}: ${item.favored.map((key) => CHOICES[key]).join(', ')}`, 'xr-tag is-choice'));
+  tags.lastChild.title = `${CHOICE_WORDS.favored} — 이 시나리오가 맞을 때 기회비용이 작은 선택지(비용 가설), 확률이나 지시가 아닙니다.`;
   // Favored stays; a conflict with the past frequency is named beside it.
   if (item.pastConflict) tags.append(pastConflictTag(doc, item));
   // The picked row above already says what the scenario is; the card keeps it as the head's hover, not a second line.
@@ -216,7 +171,7 @@ function scenarioCard(doc, root, item, frame = null) {
   if (funding) { const li = el(doc, 'li'); li.append(funding); evidence.append(li); }
   body.append(evidence);
   // The past frequency is the frame's 가능성 line; the full sentence (span, definition, bridge) sits in its fold.
-  const frameBlock = decisionFrameBlock(doc, frame, { method: `${item.past.text}${item.pastBridge ? ` ${item.pastBridge}` : ''}`, side: false });
+  const frameBlock = decisionFrameBlock(doc, frame, { method: `${item.past.text}${item.pastBridge ? ` ${item.pastBridge}` : ''}`, side: false, rows: true });
   if (frameBlock) body.append(el(doc, 'h4', '과거 기록으로 본 득실', 'xr-h4'), frameBlock);
   else body.append(el(doc, 'p', `과거 빈도: ${item.past.text}`, 'xr-reading'));
   if (item.triggers.length) {
@@ -231,7 +186,7 @@ function scenarioCard(doc, root, item, frame = null) {
     const row = el(doc, 'div', null, 'xr-choice');
     if (item.favored.includes(key)) row.dataset.favored = 'true';
     row.append(el(doc, 'span', CHOICES[key], 'xr-choice-name'), el(doc, 'span', text, 'xr-choice-text'));
-    if (item.favored.includes(key)) row.append(el(doc, 'span', CHOICE_WORDS.favored, 'xr-choice-flag'));
+    if (item.favored.includes(key)) row.append(el(doc, 'span', CHOICE_WORDS.favoredFlag, 'xr-choice-flag'));
     table.append(row);
   }
   body.append(table, favouredLine(doc, frame) || el(doc, 'p', item.favoredWhy, 'xr-reading'));
@@ -292,7 +247,10 @@ export function renderMacroCrossroads({ documentRef: doc, root, regime = null, h
   const changesOpen = !!target.querySelector('details.xr-changes')?.open;
   const aside = leadAside?.() || null;
   // The lead and the deciding release head the view (in `leadHost` when the caller puts the guide between them and the list).
-  const lead = [el(doc, 'p', model.face || model.headline, 'xr-lead'), ...(aside ? [aside] : [])];
+  const leadLine = el(doc, 'p', model.face || model.headline, 'xr-lead');
+  // In 시장 상태 › 시나리오 (the caller's lead host) the lead is the view's head sentence; on 매크로 the page head leads.
+  if (leadHost) leadLine.dataset.headline = '';
+  const lead = [leadLine, ...(aside ? [aside] : [])];
   if (leadHost) leadHost.replaceChildren(...lead);
   if (!model.available) { target.replaceChildren(...(leadHost ? [] : lead)); return model; }
   // v57.79 (UI review): the heading says what the list is, not how to use it; v60.50: in the words of the order's owner.

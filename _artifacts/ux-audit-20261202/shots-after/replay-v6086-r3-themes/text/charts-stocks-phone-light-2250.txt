@@ -1,0 +1,54 @@
+# charts-stocks-phone-light-2250 route=page-charts hash=#charts?view=stocks docOverflowX=0 blocks=53
+[heading n=0 y=0.18] h1#page-charts-label.page-title :: 기술적 분석
+[label n=0 y=0.23] button#charts-search-open.aio-cmd-field :: 종목 이름이나 기호
+[chips n=0 y=0.3] div.sx-seg.page-views :: 시장 지수 대표 종목 종목 분석
+[heading n=0 y=0.38] h2#charts-stocks-title.briefing-h2 :: 대표 종목
+[headline sentence n=3 y=0.43] p#charts-stocks-lead.charts-lead :: 비중 상위 종목 10개 중 4개가 50일선 아래라, 큰 종목은 대체로 지수를 받치는 쪽입니다. 지수를 가장 크게 끄는 쪽은 NVDA·MSFT입니다.
+[heading n=1 y=0.53] h3.charts-group-title :: S&P 500 비중 상위
+[number strip n=4 y=0.59] div.charts-candle-head :: Apple AAPL 최근 20거래일 12/2까지 +5.8%
+[label n=1 y=0.63] p.charts-card-conclusion :: 50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다. 종목 화면 →
+[chart n=9 y=0.72] div.trend-chart-wrap :: 100 105 110 11/10 11/18 11/25
+[label n=0 y=1.09] button.charts-open :: AAPL 분석 열기
+[number strip n=4 y=1.2] div.charts-candle-head :: NVIDIA NVDA 최근 20거래일 12/2까지 -26.6%
+[headline sentence n=2 y=1.24] p.charts-card-conclusion :: 50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다. 종목 화면 →
+[chart n=9 y=1.33] div.trend-chart-wrap :: 60 80 100 11/10 11/18 11/25
+[label n=0 y=1.69] button.charts-open :: NVDA 분석 열기
+[number strip n=4 y=1.8] div.charts-candle-head :: Microsoft MSFT 최근 20거래일 12/2까지 -8.3%
+[headline sentence n=2 y=1.84] p.charts-card-conclusion :: 50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다. 종목 화면 →
+[chart n=9 y=1.94] div.trend-chart-wrap :: 90 100 110 11/10 11/18 11/25
+[label n=0 y=2.3] button.charts-open :: MSFT 분석 열기
+[number strip n=4 y=2.41] div.charts-candle-head :: Amazon AMZN 최근 20거래일 12/2까지 +4.7%
+[label n=1 y=2.45] p.charts-card-conclusion :: 50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다. 종목 화면 →
+[chart n=9 y=2.54] div.trend-chart-wrap :: 90 100 110 11/10 11/18 11/25
+[label n=0 y=2.91] button.charts-open :: AMZN 분석 열기
+[number strip n=4 y=3.02] div.charts-candle-head :: Alphabet GOOGL 최근 20거래일 12/2까지 +4.2%
+[headline sentence n=2 y=3.06] p.charts-card-conclusion :: 50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다. 종목 화면 →
+[chart n=9 y=3.15] div.trend-chart-wrap :: 90 100 110 11/10 11/18 11/25
+[label n=0 y=3.51] button.charts-open :: GOOGL 분석 열기
+[number strip n=4 y=3.62] div.charts-candle-head :: Broadcom AVGO 최근 20거래일 12/2까지 +2.5%
+[label n=1 y=3.66] p.charts-card-conclusion :: 50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다. 종목 화면 →
+[chart n=9 y=3.75] div.trend-chart-wrap :: 80 100 120 11/10 11/18 11/25
+[label n=0 y=4.12] button.charts-open :: AVGO 분석 열기
+[number strip n=4 y=4.23] div.charts-candle-head :: Meta Platforms META 최근 20거래일 12/2까지 +4.1%
+[headline sentence n=2 y=4.3] p.charts-card-conclusion :: 50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다. 종목 화면 →
+[chart n=9 y=4.39] div.trend-chart-wrap :: 90 100 110 11/10 11/18 11/25
+[label n=0 y=4.76] button.charts-open :: META 분석 열기
+[number strip n=4 y=4.87] div.charts-candle-head :: Tesla TSLA 최근 20거래일 12/2까지 +6.5%
+[label n=1 y=4.91] p.charts-card-conclusion :: 50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다. 종목 화면 →
+[chart n=9 y=5] div.trend-chart-wrap :: 80 100 120 11/10 11/18 11/25
+[label n=0 y=5.36] button.charts-open :: TSLA 분석 열기
+[number strip n=4 y=5.47] div.charts-candle-head :: Eli Lilly LLY 최근 20거래일 12/2까지 +0.2%
+[label n=1 y=5.51] p.charts-card-conclusion :: 50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다. 종목 화면 →
+[chart n=9 y=5.61] div.trend-chart-wrap :: 95 100 105 11/10 11/18 11/25
+[label n=0 y=5.97] button.charts-open :: LLY 분석 열기
+[number strip n=4 y=6.08] div.charts-candle-head :: Berkshire Hathaway B BRK-B 최근 20거래일 12/2까지 +3.4%
+[label n=1 y=6.15] p.charts-card-conclusion :: 50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다. 종목 화면 →
+[chart n=9 y=6.25] div.trend-chart-wrap :: 100 105 110 11/10 11/18 11/25
+[label n=0 y=6.61] button.charts-open :: BRK-B 분석 열기
+[heading n=2 y=6.71] h3.charts-group-title :: 12/2 크게 움직인 종목
+[number strip n=4 y=6.77] div.charts-candle-head :: MongoDB MDB 최근 20거래일 12/2까지 -19.2%
+[label n=2 y=6.81] p.charts-card-conclusion :: 50일선 아래라, 이 움직임이 추세를 바꾸려면 50일선을 되찾아야 합니다. 종목 화면 →
+[chart n=9 y=6.9] div.trend-chart-wrap :: 80 100 120 11/10 11/18 11/25
+[label n=0 y=7.26] button.charts-open :: MDB 분석 열기
+[fold FOLDED n=0 y=7.36] details#charts-stock-raw.ind-fold.ind-fold--raw-table :: 원자료 표 종목 지표 (스크리너 기준)
+[fold FOLDED n=0 y=7.49] details.page-sources :: 데이터 출처

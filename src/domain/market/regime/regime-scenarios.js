@@ -135,7 +135,7 @@ export function buildMarketScenarios(input = {}, { regime = buildMarketRegime(in
     { id: 'expansion', title: '고른 상승', confirmed: confirmed(byId.trend?.state === 'favorable' && byId.breadth?.state === 'favorable' && calmRisk),
       interpretation: '이 조건들이 함께 충족되면 지수의 상승 추세를 다수 종목의 참여가 뒷받침하는 흐름으로 읽습니다. 반등이 이어질지는 참여도와 자금 조달 여건의 다음 관측으로 확인합니다.',
       conditions: [`S&P 500이 상승하는 50일선 위이고 50일선이 200일선 위인 상태.`, `50일선·200일선 위 종목 비율이 모두 ${RULES.breadth.broadAtLeast}% 이상.`, `신용 지표가 양호(HY ${RULES.credit.tightBelowBp}bp 미만, 5일·20거래일 확대 없음)이고 변동성이 부담 판정이 아닌 상태.`],
-      counterEvidence: `지수의 추세가 약해지거나 참여도 둘 중 하나가 ${RULES.breadth.broadAtLeast}% 아래로 내려오면 확산 해석을 다시 확인합니다. HY 확대나 VIX 기간 구조 역전이 동반되면 회복의 근거가 약해집니다.`,
+      counterEvidence: `지수의 추세가 약해지거나 참여도 둘 중 하나가 ${RULES.breadth.broadAtLeast}% 아래로 내려오면 확산 해석을 다시 확인합니다. 회사채 추가 금리가 오르거나 단기 VIX가 장기보다 높아지면 회복의 근거가 약해집니다.`,
       observe: ['지수만 상승하는지, 50일·200일 참여도도 동행하는지', '신고가가 신저가보다 많아지는지', '하이일드 스프레드가 급격히 넓어지는지'] },
     { id: 'concentration', title: '소수 종목 주도', confirmed: confirmed(byId.trend?.state === 'favorable' && byId.breadth?.state === 'burden' && calmRisk && leadersHolding),
       interpretation: '이 조건들이 함께 보이면 지수 추세와 표본 종목의 참여도가 갈라진 흐름으로 읽습니다. 일부 종목에 상승이 집중됐을 가능성을 살피되, 실제 지수 구성 종목의 기여도를 확인하기 전에는 대형주가 원인이라고 단정하지 않습니다.',
@@ -146,8 +146,8 @@ export function buildMarketScenarios(input = {}, { regime = buildMarketRegime(in
     { id: 'weakness', title: '동반 약세', confirmed: confirmed(byId.trend?.state === 'burden' && byId.breadth?.state === 'burden' && (byId.credit?.state === 'burden' || byId.volatility?.state === 'burden')),
       interpretation: '이 조건들이 함께 보이면 지수·참여도 약화가 신용 또는 변동성의 스트레스와 동반된 흐름으로 읽습니다. 한 지표의 일시적 급등과 여러 지표의 동시 변화를 구분합니다.',
       conditions: ['S&P 500이 200일선 아래이거나 하락하는 50일선 아래로 마감.', `50일선·200일선 위 종목 비율 중 하나가 ${RULES.breadth.weakBelow}% 미만.`, `HY ${RULES.credit.stressAtBp}bp 이상 또는 5일 +${RULES.credit.widen5dBp}bp 확대, 혹은 VIX ${RULES.volatility.stressAt} 이상·기간 구조 역전·5일 +${RULES.volatility.spike5dPct}% 급등 중 실제 부담 신호가 동반.`],
-      counterEvidence: '지수가 이동평균을 회복하고 참여도가 넓어지며 HY 확대와 변동성 스트레스가 함께 진정되면 동반 약세의 근거를 다시 확인합니다. 금리 하락만으로 이 조건들이 충족됐다고 보지 않습니다.',
-      observe: ['지수 회복이 하루 움직임에 그치는지', '시장 폭과 신고가·신저가도 동시에 회복하는지', 'HY 확대·VIX 역전이 실제로 완화되는지'] }
+      counterEvidence: '지수가 이동평균을 되찾고 오르는 종목이 넓어지며, 회사채 추가 금리와 변동성이 함께 가라앉으면 동반 약세로 볼 근거가 약해집니다. 금리가 내리는 것만으로는 그렇게 보지 않습니다.',
+      observe: ['지수 회복이 하루 움직임에 그치는지', '시장 폭과 신고가·신저가도 동시에 회복하는지', '회사채 추가 금리 상승과 단기 VIX 역전이 실제로 가라앉는지'] }
   ].map(item => ({ ...item, held: hold, status: hold ? '판단 보류' : item.confirmed ? '현재 조건 충족' : '관찰할 조건',
     facts, missing: missing.map(id => byId[id]?.title || (id === 'basis' ? '최신 종가 기록' : id)),
     // An unconfirmed weakness card reads as the transition while the leadership break holds.

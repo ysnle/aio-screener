@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.85';
+const APP_VERSION = 'v60.86';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -3947,7 +3947,15 @@ window.AIO_TICKER_NAME_REGISTRY = {
     'APLD':  { en: 'Applied Digital',       kr: '어플라이드디지털', alt: ['applied digital', 'apld'] },
     'HUT':   { en: 'Hut 8',                 kr: '헛8',           alt: ['hut 8'] },
     'BTDR':  { en: 'Bitdeer',               kr: '비트디어',      alt: ['bitdeer', 'btdr'] },
-    'GLXY':  { en: 'Galaxy Digital',        kr: '갤럭시디지털',  alt: ['galaxy digital', 'glxy'] }
+    'GLXY':  { en: 'Galaxy Digital',        kr: '갤럭시디지털',  alt: ['galaxy digital', 'glxy'] },
+    // Names the 12/4 ledger printed in English (movers, the week's reports): a Korean reader knows them by these.
+    'ULTA':  { en: 'Ulta Beauty',           kr: '울타뷰티',      alt: ['ulta beauty', 'ulta'] },
+    'GME':   { en: 'GameStop',              kr: '게임스톱',      alt: ['gamestop', 'gme'] },
+    'TOL':   { en: 'Toll Brothers',         kr: '톨브라더스',    alt: ['toll brothers'] },
+    'AZO':   { en: 'AutoZone',              kr: '오토존',        alt: ['autozone', 'azo'] },
+    'CASY':  { en: "Casey's General Stores", kr: '케이시스',     alt: ["casey's", 'casy'] },
+    'CPB':   { en: "Campbell's",            kr: '캠벨',          alt: ["campbell's", 'campbell soup'] },
+    '6702.T': { en: 'Fujitsu',              kr: '후지쯔',        alt: ['fujitsu'] }
   }
 };
 

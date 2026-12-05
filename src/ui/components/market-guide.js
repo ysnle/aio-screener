@@ -9,7 +9,7 @@ import { ALL_LESSONS, LESSON_KINDS } from '../../domain/guide/lessons.js';
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { el } from './dom.js';
 import { kindFold, rawTable } from './indicator-face.js';
-import { refreshScenarioArtifacts } from './macro-crossroads.js';
+import { refreshScenarioArtifacts } from './scenario-nav.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
 import { withRebound, guideConditionRows } from '../../domain/guide/market-guide.js';
 

@@ -776,7 +776,7 @@ function renderPortfolio() {
   // The holdings rows are built by the native page only (renderPortfolioTable, which flags the tbody 'native').
   // The legacy row builder painted first on every portfolio entry and showed each holding as "(시세 미수신)" with no
   // price, P&L or weight for ~0.7-1.4 s until native replaced it, so before native mounts a neutral row stands in.
-  if (!_nativePortfolioTable) tbody.innerHTML = '<tr><td colspan="10" class="pfp-empty">보유 ' + positions.length + '종목을 불러오는 중입니다</td></tr>';
+  if (!_nativePortfolioTable) { var waitRow = tbody.ownerDocument.createElement('tr'), waitCell = waitRow.insertCell(); waitCell.colSpan = 10; waitCell.className = 'pfp-empty'; waitCell.textContent = '보유 ' + positions.length + '종목을 불러오는 중입니다'; tbody.replaceChildren(waitRow); }
 
   // The per-currency cash boxes are restored by the native portfolio page from the same balances it totals.
   // 선언 필드 복원 — 저장된 원문(코드/퍼센트)을 그대로 되돌린다.

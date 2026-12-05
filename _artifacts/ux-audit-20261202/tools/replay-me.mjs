@@ -23,23 +23,30 @@ const view = (v) => async (page) => page.evaluate((val) => { const el = document
 const tab = (label) => async (page) => page.evaluate((l) => { const el = [...document.querySelectorAll('.page.active [role=tab]')].find((e) => e.textContent.trim().startsWith(l)); if (el) { el.click(); return true; } return false; }, label);
 const S = [];
 const add = (key, hash, o = {}) => S.push({ key, hash, ...o });
-for (const sym of ['CRM', 'MDB', 'SNOW', 'NVDA', '005930.KS', 'KO']) {
-  add(`ticker-${sym}-overview`, `#ticker?sym=${sym}`, { act: view('overview') });
-  if (['CRM', 'NVDA', '005930.KS'].includes(sym)) {
-    add(`ticker-${sym}-outlook`, `#ticker?sym=${sym}`, { act: view('outlook') });
-    add(`ticker-${sym}-business`, `#ticker?sym=${sym}`, { act: view('business') });
-    add(`fundamental-${sym}`, `#fundamental?sym=${sym}`);
-  }
+for (const sym of ['CRM', 'NVDA', 'PATH', 'MDB', 'KO', 'SNOW', 'BF-B', 'AAPL', 'S', '005930.KS']) {
+  for (const v of ['overview', 'outlook', 'business']) add(`ticker-${sym}-${v}`, `#ticker?sym=${sym}`, { act: view(v) });
+  add(`fundamental-${sym}`, `#fundamental?sym=${sym}`);
 }
-add('screener-candidates', '#screener', { act: tab('후보') });
-add('screener-breakout', '#screener', { act: tab('돌파') });
+// Every preset through the condition select (the select's change handler re-runs the screen).
+const preset = (id) => async (page) => { await tab('후보')(page); return page.evaluate((v) => { const s = document.getElementById('scr-screen-select'); if (!s || ![...s.options].some((o) => o.value === v)) return false; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return true; }, id); };
+for (const id of ['preset-balanced', 'preset-momentum', 'preset-trend', 'preset-lowvol', 'preset-quality', 'preset-pivot-quiet', 'preset-breakout-volume']) add(`screener-${id.replace('preset-', '')}`, '#screener', { act: preset(id) });
 add('screener-validation', '#screener', { act: tab('사후 검증') });
-for (const v of ['summary', 'map', 'rank', 'scenario', 'ai', 'korea']) add(`themes-${v}`, '#themes', { act: view(v) });
-add('theme-software', '#themes?theme=software', { extra: ['#theme-detail-panel'] });
-add('theme-semiconductor', '#themes?theme=semiconductor', { extra: ['#theme-detail-panel'] });
-add('theme-kr-semi', '#themes', { act: async (p) => { await view('korea')(p); await p.waitForTimeout(1200); return p.evaluate(() => { window.openKrThemeDetail && window.openKrThemeDetail('semi', { settle: true }); return !!document.getElementById('kr-theme-detail-panel'); }); } });
+if (argv.includes('--themes')) {
+  for (const v of ['summary', 'map', 'rank', 'scenario', 'ai', 'korea']) add(`themes-${v}`, '#themes', { act: view(v) });
+  add('theme-software', '#themes?theme=software', { extra: ['#theme-detail-panel'] });
+  add('theme-semiconductor', '#themes?theme=semiconductor', { extra: ['#theme-detail-panel'] });
+}
+const openFolds = (...ids) => async (page) => page.evaluate((list) => { for (const id of list) { const d = document.getElementById(id); if (d) d.open = true; } return true; }, ids);
 add('portfolio-empty', '#portfolio');
+add('portfolio-usd', '#portfolio', { seed: [['NVDA', 3, 100], ['CRM', 4, 250]] });
 add('portfolio-seeded', '#portfolio', { seed: [['NVDA', 3, 100], ['CRM', 4, 250], ['005930.KS', 5, 50000]] });
+add('portfolio-folds', '#portfolio', { act: openFolds('pf-records-fold', 'pf-check-fold', 'pf-settings-fold') });
+// The two-currency state with a base chosen: the settings input converts the mixed holdings at the app's close.
+add('portfolio-krw-base', '#portfolio', { act: async (page) => page.evaluate(() => { const d = document.getElementById('pf-settings-fold'); if (d) d.open = true; const i = document.getElementById('pf-base-currency-input'); if (!i) return false; i.value = 'KRW'; i.dispatchEvent(new Event('change', { bubbles: true })); return true; }) });
+for (const r of ['principles', 'masters', 'atlas', 'guide']) add(`library-${r}`, `#${r}`);
+const panel = async (page) => { await page.evaluate(() => { const p = document.getElementById('ai-panel'); if (p && p.getAttribute('aria-hidden') !== 'false') (document.getElementById('topbar-ai-btn') || {}).click?.(); }); await page.waitForTimeout(900); return true; };
+for (const [k, h] of [['home', '#home'], ['ticker-CRM', '#ticker?sym=CRM'], ['ticker-005930', '#ticker?sym=005930.KS'], ['fundamental-NVDA', '#fundamental?sym=NVDA'], ['screener', '#screener'], ['portfolio', '#portfolio'], ['signal', '#signal'], ['themes', '#themes'], ['macro', '#macro'], ['principles', '#principles']]) add(`ai-panel-${k}`, h, { act: panel, extra: ['#ai-panel'] });
+add('glossary', '#home', { act: async (page) => page.evaluate(() => { const b = document.querySelector('[data-action="openGlossary"]'); b?.click(); return !!b; }), extra: ['#glossary-modal'] });
 
 const server = await startLocalServer(0, { label: 'replay-me', timeoutMs: 30000, env: { AIO_BROWSER_DATA_ROOT: DATA } });
 const base = `http://127.0.0.1:${server.port}`;
@@ -64,6 +71,8 @@ try {
       try {
         if (st.seed) {
           await page.evaluate(() => { location.hash = '#portfolio'; }); await page.waitForTimeout(1200); await settle(page, null, { maxMs: 12000 });
+          await page.evaluate(async () => { if (typeof window.savePortfolioData === 'function') { await window.savePortfolioData([], { replace: true }); window.renderPortfolio?.(); } });
+          await page.waitForTimeout(800);
           for (const [sym, qty, cost] of st.seed) {
             const open = page.locator('#page-portfolio button[data-action="_aioTogglePortfolioEntry"]:visible').first();
             if (!(await page.locator('#pf-entry-section.is-open #pf-add-ticker').isVisible().catch(() => false)) && await open.count()) await open.click();

@@ -107,7 +107,7 @@ export default async function run({ load, fail }) {
     const cal = { status: 'current-reference', weekEnd: '2026-12-07', earnings: [{ symbol: 'MRVL', date: '2026-12-01', hour: 'amc', epsEstimate: 0.73 }], upcoming: { MRVL: '2026-12-01|amc' } };
     const root = { [reg.EARNINGS_CALENDAR.key]: cal };
     const after = nextEarningsLine(root, 'MRVL', Date.parse('2026-12-01T21:10:00Z'), null);
-    if (after !== 'MRVL 실적 12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표 예정 시각 지남, 결과 반영 전') fail(`1a nextEarningsLine at KST 12/2 06:10 reads the awaiting state in the owner wording: ${after}`);
+    if (after !== 'MRVL 실적 12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표됨') fail(`1a nextEarningsLine at KST 12/2 06:10 reads the awaiting state in the owner wording: ${after}`);
     const before = nextEarningsLine(root, 'MRVL', Date.parse('2026-12-01T15:00:00Z'), null);
     if (before !== 'MRVL 다음 실적 발표 12/1(화) 장 마감 후 · 한국 12/2(수) 아침, 예상 EPS $0.73 (일정은 바뀔 수 있음)') fail(`1a nextEarningsLine before the time names the US day once and the Korean day once: ${before}`);
     if (/미국 시간 12\/1|\(미국 동부\)/.test(before + after)) fail('1a no second zone wording');

@@ -14,7 +14,7 @@ import { SESSION_WORDS, earningsMoment } from './earnings-moment.js';
 export const calendarKey = (symbol) => String(symbol || '').trim().toUpperCase().replace(/[./]/g, '-');
 
 // The moment wording lives in a leaf the boot-time briefing schedule reads too; this module is its owner surface.
-export { SESSION_WORDS, earningsMoment, whenText } from './earnings-moment.js';
+export { SESSION_WORDS, countdownText, earningsMoment, whenText } from './earnings-moment.js';
 
 const sessionOf = (hour) => (SESSION_WORDS[hour] ? hour : null);
 
@@ -37,6 +37,24 @@ export function nextEarningsFor(calendar, symbol, { nowMs = Date.now(), reportDa
   return { date: next.date, session: next.session, ...(next.estimate != null ? { estimate: next.estimate } : {}), source: next.source };
 }
 
+/**
+ * The company's latest calendar row that carries a result (epsActual or revenueActual), dated on or before the New York
+ * today: { date, session, revenueActual, revenueEstimate, epsActual, epsEstimate } or null. The result line of a company
+ * the event-briefs producer does not summarise (12/3: BF-B, DG, KR, HRL) reads it (stock-report-tie.js calendarReportFor).
+ */
+export function reportedCalendarRow(calendar, symbol, { nowMs = Date.now() } = {}) {
+  const key = calendarKey(symbol);
+  const today = dateInTimezone(nowMs, 'America/New_York');
+  if (!key || !today) return null;
+  const row = (Array.isArray(calendar?.earnings) ? calendar.earnings : [])
+    .filter((item) => calendarKey(item?.symbol) === key && isIsoDay(String(item?.date || '')) && item.date <= today
+      && (reportedNumber(item.epsActual) != null || reportedNumber(item.revenueActual) != null))
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!row) return null;
+  const n = (value) => reportedNumber(value);
+  return { date: row.date, session: sessionOf(row.hour), revenueActual: n(row.revenueActual), revenueEstimate: n(row.revenueEstimate), epsActual: n(row.epsActual), epsEstimate: n(row.epsEstimate) };
+}
+
 /** A calendar report stays "awaiting its result" this many days after its time passed; later it is not read at all. */
 export const AWAITING_RESULT_DAYS = 5;
 
@@ -54,9 +72,10 @@ export function awaitingEarningsFor(calendar, symbol, { nowMs = Date.now(), repo
 
 /**
  * The awaiting state in words, one wording for every reader that names the next report, its moment in the one wording:
- * '12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표 예정 시각 지남, 결과 반영 전'.
+ * '12/1(화) 장 마감 후 · 한국 12/2(수) 아침 발표됨'. The face states the fact; that the result has not reached the app
+ * yet is no sentence of its own (DESIGN §6.1-8): its arrival turns the line into the result.
  */
-export const awaitingText = (awaiting) => say('{when} 발표 예정 시각 지남, 결과 반영 전', { when: earningsMoment(awaiting)?.passed || '' }).text;
+export const awaitingText = (awaiting) => say('{when} 발표됨', { when: earningsMoment(awaiting)?.passed || '' }).text;
 
 /** A line naming the next report: { kind: 'next' } (nextEarningsFor), else { kind: 'awaiting' }, else null. Upcoming lists keep nextEarningsFor. */
 export function reportDueFor(calendar, symbol, options = {}) {

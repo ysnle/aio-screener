@@ -1,5 +1,5 @@
 // Screener workbench: saved screens, ScreenDefinition preview/run/replay (developer surface).
-import { PRESET_LESSONS, presetMarketLine } from '../../../domain/screener/preset-lessons.js';
+import { PRESET_LESSONS, presetMarketLine, presetHeadLine } from '../../../domain/screener/preset-lessons.js';
 import { readMarketRegime } from '../../../data/selectors/interpretation.js';
 import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { createSavedScreen, exportSavedScreen, importSavedScreen } from '../../../domain/screener/saved-screens.js';
@@ -12,6 +12,7 @@ import { BUILDER_FIELDS, FILTER_LABELS, RUN_CONDITION_FIELDS, SCREENER_COLUMN_RE
 // and one line on today's shared market state. The open/closed state survives re-renders.
 function renderPresetLesson(documentRef, root, editor, screenId, screenName) {
   const lesson = PRESET_LESSONS[screenId];
+  renderHeadLine(documentRef, root, lesson, screenName);
   let block = documentRef.getElementById('scr-preset-lesson');
   if (!lesson) { if (block) block.hidden = true; return; }
   if (!block) {
@@ -42,6 +43,24 @@ function renderPresetLesson(documentRef, root, editor, screenId, screenName) {
   note.textContent = '조건을 고르는 기준과 원리를 적은 것이며, 이 조건으로 고른 종목이 오른다는 뜻이 아닙니다.';
   block.replaceChildren(summary, list, note);
   block.open = open;
+}
+
+// The 순위 view's head sentence, above the condition chips: the applied screen's principle and today's market against it.
+function renderHeadLine(documentRef, root, lesson, screenName) {
+  const host = documentRef.getElementById('scr-conditions');
+  if (!host) return;
+  let line = documentRef.getElementById('scr-head-line');
+  const text = presetHeadLine(lesson, readMarketRegime(root), screenName);
+  if (!text) { if (line) line.hidden = true; return; }
+  if (!line) {
+    line = documentRef.createElement('p');
+    line.id = 'scr-head-line';
+    line.className = 'scr-head-line';
+    line.dataset.headline = '';
+    host.prepend(line);
+  }
+  line.hidden = false;
+  line.textContent = text;
 }
 
 // LC-64: the builder chips show only the conditions that enter the run definition (rank, RSI, 3-month return). RSI is

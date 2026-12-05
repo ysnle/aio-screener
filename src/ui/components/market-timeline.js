@@ -47,11 +47,27 @@ function headlineList(doc, rows) {
   return list;
 }
 
+// The producer's rule summary ends on how many headlines it gathered ("…, 이 시간대 주요 헤드라인 6건이 수집됐습니다.");
+// the count is the slot's own line, so the face keeps only what moved. With nothing left but moves the chips show, the
+// rule summary is not drawn: the chips are the slot's reading.
+const COLLECTED_TAIL = /(?:,\s*|^)\s*이 시간대 주요 헤드라인 \d+건이 수집됐습니다\.?\s*$/;
+export function slotSummaryText(slot) {
+  const text = dropReaderDuty(slot?.summary);
+  if (slot?.summarySource === 'ai') return text;
+  const kept = text.replace(COLLECTED_TAIL, '').replace(/고$/, '습니다.').trim();
+  // A rule summary that only says nothing moved ("주요 지표는 직전 회차와 같은 값이었습니다") tells the reader nothing:
+  // the headlines under it are the slot's reading.
+  if (!kept || /마감 시점 지표 값이 기록되지 않았|^주요 지표는 직전 회차와 같은 값이었/.test(kept)) return '';
+  if (/로 움직였습니다\.$/.test(kept) && slot.moves?.length) return '';
+  return kept;
+}
+
 function slotBody(doc, slot) {
   const body = el(doc, 'div', null, 'market-slot-body');
-  if (slot.summary) {
+  const said = slot.summary ? slotSummaryText(slot) : '';
+  if (said) {
     const summary = el(doc, 'p', null, 'market-slot-summary');
-    summary.append(el(doc, 'span', slot.summarySource === 'ai' ? 'AI 요약' : '자동 요약', 'market-slot-tag'), doc.createTextNode(` ${dropReaderDuty(slot.summary)}`));
+    summary.append(el(doc, 'span', slot.summarySource === 'ai' ? 'AI 요약' : '자동 요약', 'market-slot-tag'), doc.createTextNode(` ${said}`));
     body.append(summary);
   }
   if (slot.moves.length) {
@@ -65,7 +81,12 @@ function slotBody(doc, slot) {
     body.append(moves);
   }
   if (slot.headlines.length) body.append(headlineList(doc, slot.headlines));
-  else body.append(el(doc, 'p', slot.newsUnavailable ? '이 회차는 헤드라인 수집에 실패했습니다.' : '이 시간대에 수집된 주요 헤드라인이 없습니다.', 'briefing-empty'));
+  else {
+    // No headlines in the slot; why (a failed fetch) is the hover, not face text.
+    const empty = el(doc, 'p', '이 시간대 주요 헤드라인 없음', 'briefing-empty');
+    if (slot.newsUnavailable) empty.title = '이 회차는 헤드라인을 받지 못했습니다';
+    body.append(empty);
+  }
   const foot = [slot.sealedAt ? `${slot.sealedAt} 집계` : null, slot.late ? '지연 집계, 지표는 집계 시점 값' : null, slot.marksMissing ? '지표 기록 없음' : null].filter(Boolean).join(', ');
   if (foot) body.append(el(doc, 'p', foot, 'market-slot-foot'));
   return body;

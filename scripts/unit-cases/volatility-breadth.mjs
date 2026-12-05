@@ -34,8 +34,8 @@ export default async function run({ load, fail }) {
   const chapter = volatilityChapter(front, []);
   const { crossReadings } = await load('src/domain/market/regime/cross-readings.js');
   const pair = crossReadings({ history: front }).find((row) => row.id === 'volatility-sentiment');
-  ok(card?.state?.label === term.label && chapter?.mean.includes(term.label) && pair?.text.includes(term.label),
-    `투자 심리, 매크로 and the pair name one term state: ${JSON.stringify({ card: card?.state, mean: chapter?.mean, pair: pair?.text })}`);
+  ok(card?.state?.label === term.label && chapter?.state?.term?.label === term.label && pair?.text.includes(term.label),
+    `투자 심리, 매크로 and the pair name one term state: ${JSON.stringify({ card: card?.state, chapter: chapter?.state?.term, pair: pair?.text })}`);
   const { volatilityStructure } = await load('src/domain/market/regime/depth-readouts.js');
   ok(volatilityStructure(front)?.term?.state === 'front', 'the depth row reads the same term state');
 

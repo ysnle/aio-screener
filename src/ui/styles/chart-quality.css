@@ -113,4 +113,12 @@
 /* The slot's title stands on its own line above its status (a direct heading keeps the slot one block). */
 #stock-chart-section > .stock-chart-title { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
 .stock-chart-fallback { margin: 8px 0 0; }
+/* The fallback's trend checks as label/value rows, unmet first (the head is their conclusion). */
+.stock-chart-fallback__checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; margin: 0 0 12px; }
+.stock-chart-fallback__checks > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); font-size: 14px; }
+.stock-chart-fallback__checks dt { min-width: 0; }
+.stock-chart-fallback__checks dd { margin: 0; flex: none; color: var(--color-text-secondary); }
+.stock-chart-fallback__checks .is-unmet dd { color: var(--color-data-down); font-weight: 600; }
+/* 지난 하락과 비교: the block's reading line above the per-index lines. */
+.charts-standings__read { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--color-text-primary); }
 #stock-chart-state:empty { display: none; } /* no verdict chip while the slot draws a close-record line */

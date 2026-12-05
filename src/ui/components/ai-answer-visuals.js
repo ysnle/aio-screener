@@ -7,7 +7,7 @@ import { analyzeChart } from '../../domain/technical/chart-analysis.js';
 import { completedSettledBars } from '../../data/settled-daily-bars.js';
 import { requestFiscalHistory } from './fiscal-read.js';
 import { parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
-import { crossroadsForRoot } from './macro-crossroads.js';
+import { crossroadsForRoot } from './scenario-nav.js';
 import { themePlaybookForRoot } from './theme-playbook.js';
 import { readMarketRegime } from '../../data/selectors/interpretation.js';
 import { CHOICES } from '../../domain/scenarios/macro-crossroads.js';

@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { closeAll, startLocalServer, freePort } from './lib/browser-gate.mjs';
+import { closeAll, startLocalServer, freePort, servedDataPath } from './lib/browser-gate.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,7 +98,7 @@ try {
 
   // Fail closed: an unreconciled cover total withholds every totals-based reading.
   // Which manager's cover total fails to reconcile depends on the pinned quarter; a quarter where every filing reconciles has none.
-  const unreconciled = JSON.parse(readFileSync(resolve(root, 'public-data/masters/holdings-summary.json'), 'utf8')).managers
+  const unreconciled = JSON.parse(readFileSync(servedDataPath('masters/holdings-summary.json'), 'utf8')).managers
     .find((manager) => manager.verification?.valueReconciliationStatus === 'MISMATCH')?.id;
   if (unreconciled) {
     await page.locator(`#page-masters .rl-nav [data-masters-action="select-manager"][data-masters-value="${unreconciled}"]`).click();

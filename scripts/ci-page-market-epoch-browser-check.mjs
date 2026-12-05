@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { closeAll, startLocalServer, freePort } from './lib/browser-gate.mjs';
+import { closeAll, startLocalServer, freePort, servedDataPath } from './lib/browser-gate.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ try {
   // Fixed artifact-relative clock tests epoch propagation, not live freshness.
   // The screener browser gate separately advances ten days and asserts stale
   // display/calculation separation; data-lineage owns wall-clock freshness.
-  const fixtureEpoch = Date.parse(JSON.parse(readFileSync(resolve(root, 'public-data/screener.json'), 'utf8')).asOf) + 3600000;
+  const fixtureEpoch = Date.parse(JSON.parse(readFileSync(servedDataPath('screener.json'), 'utf8')).asOf) + 3600000;
   await page.clock.setFixedTime(new Date(fixtureEpoch));
   const runtimeErrors = [];
   page.on('pageerror', (error) => runtimeErrors.push(error.message));

@@ -10,7 +10,7 @@ import { registerActions } from '../actions/registry.js';
 import { renderMarkdownLight } from './answer-markdown.js';
 import { installAnswerLinkClose } from './answer-links.js';
 import { attachAnswerChrome, paintShapeFollowUps, quoteMomentOf } from './answer-chrome.js';
-import { screenQuestions, screenSubjects } from '../../domain/ai/screen-questions.js';
+import { paintScreenChips, installScreenChipRefresh } from './screen-chips.js';
 
 const window = globalThis;
 installChatGlobals(window);
@@ -1674,15 +1674,12 @@ function updateAIPanelContext(pageId) {
     });
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
-  // 칩 복원
-  var chips = _aiDefaultChips[ctxId] || screenQuestions(ctxId, screenSubjects(window));
-  var chipsEl = document.getElementById('ai-panel-chips');
-    if (chipsEl) {
-    chipsEl.innerHTML = chips.map(function(c) {
-      return '<button type="button" class="ai-chip" data-action="aiChipClick" data-pass-el="1">' + escHtml(c) + '</button>';
-    }).join('');
-  }
+  paintScreenChips(ctxId, _aiDefaultChips[ctxId]);
 }
+try {
+  installScreenChipRefresh({ contextOf: (pid) => _aiCtxMap[pid], current: () => _aiCurrentCtx, isEmpty: (ctx) => !getChatState(ctx).messages.length,
+    switchTo: updateAIPanelContext, repaint: (ctx) => paintScreenChips(ctx, _aiDefaultChips[ctx]) });
+} catch (_) {}
 
 // First-users run-6 (breaker #8): a 5,000-character paste was accepted silently. The box's maxlength (index.html) is the
 // one limit; the count appears once a question passes 80% of it, so a paste cut at the limit is never cut unseen.

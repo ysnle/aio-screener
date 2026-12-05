@@ -99,6 +99,12 @@ const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/do
   const looseFigure = claimIssues(claim({ subject: 'spx', measure: 'change1d', asOf: D, figures: [{ value: 3.3, unit: 'pct', basis: 'change60d', label: 'S&P 500 60일' }] }), facts);
   if (!loose.some((issue) => issue.check === 'unlinked' && !isClaimError(issue)) || loose.some(isClaimError) || !looseFigure.some((issue) => issue.check === 'unlinked'))
     failures.push(`self-test: an unlinked claim must be its own warning outcome ${JSON.stringify({ loose, looseFigure })}`);
+  // A family ranks only the session's own moves: a series a day behind (the real yield) is not a member.
+  const lagged = ledgerFacts({ sessions: { us: '2026-12-04' }, facts: [
+    { kind: 'price', asset: 'tnx', date: '2026-12-04', change: -6, z: 1.0, rank: 'lead' },
+    { kind: 'price', asset: 'realYield10', date: '2026-12-03', change: 8, z: 1.99, rank: 'major' }
+  ] })['family:rates']?.members || {};
+  if (!('tnx' in lagged) || 'realYield10' in lagged) failures.push(`self-test: a prior-session price must stay out of its family's ranking ${JSON.stringify(lagged)}`);
   // A figure smuggled into the text as a plain name has no claim.
   const smuggled = say('{name} 하락', { name: 'S&P 500 -1.2%' });
   if (!saidIssues(smuggled, facts).some((issue) => issue.check === 'e-label')) failures.push('self-test: a printed figure without a claim was not flagged');

@@ -7,7 +7,10 @@
 // strength moved and which combinations stand out), then one line per theme where the reader picks one and only that
 // theme's detail opens (its choices, opportunity cost, evidence lines, structural hypothesis and what would break it); the
 // full stage × theme table is a raw-table fold. Stock selection stays on 테마 상세 and 스크리너.
-import { kindFold, markFold } from './indicator-face.js';
+import { kindFold, markFold, rawTable } from './indicator-face.js';
+import { firstSentenceEnd } from '../behaviors/head-rank.js';
+import { stagePlainClause, stageConditionPlain } from '../../domain/content/theme-stage-words.js';
+import { withTopicParticle } from '../../domain/content/korean-particle.js';
 import { pickList } from './pick-list.js';
 import { sessionChipText } from './session-lag.js';
 import { THEME_STATES } from '../../domain/scenarios/analogs.js';
@@ -20,7 +23,7 @@ import { CHOICES } from '../../domain/scenarios/macro-crossroads.js';
 import { scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
 import { LEAD_CONFIRM_MET, ABOVE50_FLOOR } from '../../domain/scenarios/theme-playbook.js';
-import { GROUND_NOTES, themeDecisionFrame } from '../../domain/scenarios/decision-frame.js';
+import { GROUND_NOTES, themeDecisionFrame, decisionFrameText } from '../../domain/scenarios/decision-frame.js';
 import { decisionFrameBlock, favouredLine } from './decision-frame.js';
 
 const CREDIT_CONDITION = '신용 안정';
@@ -43,6 +46,16 @@ export function pickTheme(doc, root, market, key, { reveal = false } = {}) {
 // so the same name read +9.9% in the sector line and +7.0% here. Where the names collide the theme says '테마'.
 const SECTOR_NAMES = new Set(Object.values(SECTOR_ETF_LABELS));
 export const themeBasketLabel = (label) => (SECTOR_NAMES.has(String(label || '')) ? `${label} 테마` : label);
+// The month's best US theme by one-month return (null without two measured themes).
+const usMonthEnds = (themes) => {
+  // Playbook theme aggregates (theme medians), not screener rows: their ret1m is the playbook's own figure.
+  const ranked = (themes || []).filter((theme) => theme.market !== 'KR' && Number.isFinite(theme.ret1m)).sort((a, b) => b.ret1m - a.ret1m);
+  return ranked.length >= 2 ? { top: ranked[0] } : null;
+};
+// One phone line: the return basis and the stage, said on the month's top theme (its name and figure are the list's first row).
+const stageReturnLine = (ends) => (ends
+  ? `1개월 수익률 1위 테마${ends.top.state === 'leading' ? '는 주도 단계입니다' : '도 주도 단계는 아닙니다'}.`
+  : '');
 /** The stage header's definition and favoured-choice tally; the tally's ground kind (a cost hypothesis) is its title. */
 export function stageNote(doc, stage, choiceLine = '') {
   const definition = THEME_STATES[stage]?.match(/\((.*)\)$/)?.[1];
@@ -52,7 +65,7 @@ export function stageNote(doc, stage, choiceLine = '') {
 }
 
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { refreshScenarioArtifacts, showCrossroadsSection } from './macro-crossroads.js';
+import { refreshScenarioArtifacts, showCrossroadsSection } from './scenario-nav.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { themePlaybookForRoot } from './theme-playbook.js';
 import { themeMembersFor } from '../../data/selectors/theme-flow.js';
@@ -114,8 +127,8 @@ function momentumMap(doc, themes, size = 'wide', onPick = null) {
   const box = svg(doc, 'svg', { viewBox: `0 0 ${W} ${H}`, class: `tp-map is-${size}`, role: 'img', 'aria-label': `${market === 'KR' ? '한국' : '미국'} 테마 ${points.length}개의 긴 추세와 최근 1개월 움직임 지도` });
   box.append(svg(doc, 'line', { x1: X(0), x2: X(0), y1: pad / 2, y2: H - pad / 2, class: 'tp-axis' }), svg(doc, 'line', { x1: pad / 2, x2: W - pad / 2, y1: Y(0), y2: Y(0), class: 'tp-axis' }));
   const corner = (text, x, y, anchor) => { const t = svg(doc, 'text', { x, y, 'text-anchor': anchor, class: 'tp-quad' }); t.textContent = text; box.append(t); };
-  corner('주도 지속', W - pad / 2, pad / 2 + 4, 'end'); corner('추세 속 조정', W - pad / 2, H - pad / 2 - 2, 'end');
-  corner('반등 시도', pad / 2, pad / 2 + 4, 'start'); corner('약세 지속', pad / 2, H - pad / 2 - 2, 'start');
+  corner(stageName('leading'), W - pad / 2, pad / 2 + 4, 'end'); corner(stageName('pullback'), W - pad / 2, H - pad / 2 - 2, 'end');
+  corner(stageName('rebound'), pad / 2, pad / 2 + 4, 'start'); corner(stageName('weak'), pad / 2, H - pad / 2 - 2, 'start');
   // On a phone the full x title ran into the bottom captions on the same row; the narrow
   // map names the window and the comparison only (the quadrant words already say 추세).
   const relativeAxis = points.some((row) => row.relative), trendWindow = market === 'KR' ? '3개월' : '6개월';
@@ -216,8 +229,8 @@ export function themeTeachFor({ root, store, market = 'US', themeId, playbook = 
   const after = benchmark?.asOf || null;
   const scenario = scenarioLead(crossroads);
   const lead = scenario.state === 'lead' ? scenario.items[0] : null;
-  const criteria = themeCriteria({ row, members: measured, benchmark, consensus, calendar, regime: mi?.regime || null, lead, after });
-  const roles = memberRoles(measured, { consensus, calendar, after });
+  const criteria = themeCriteria({ row, members: measured, benchmark, consensus, calendar, regime: mi?.regime || null, lead });
+  const roles = memberRoles(measured, { consensus, calendar });
   return { row, members, measured, criteria, roles, examples: roleExamples(measured, roles.roles), split: themeScenarioSplit(row.tags || [], crossroads), crossroads, regime: mi?.regime || null, lead, scenario, consensus, calendar, after };
 }
 /** 조건부 시나리오: the crossroads branches under which this theme's exposure turns favourable or burdensome. */
@@ -299,7 +312,7 @@ function returnSpark(doc, days, tag = 'td') {
   const box = svg(doc, 'svg', { viewBox: `0 0 ${W} ${H}`, class: 'tp-spark', 'aria-hidden': 'true', focusable: 'false' });
   box.append(svg(doc, 'line', { x1: 0, x2: W, y1: y(0), y2: y(0), class: 'tp-spark-zero' }));
   box.append(svg(doc, 'polyline', { points: points.map(([index, value]) => `${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(' '), class: `tp-spark-line ${last >= first ? 'is-up' : 'is-down'}` }));
-  cell.append(box, el(doc, 'span', `${pct(first)} → ${pct(last)}`, 'tp-spark-text'));
+  cell.append(box, el(doc, 'span', `${tag === 'div' ? '1개월 수익률 흐름 ' : ''}${pct(first)} → ${pct(last)}`, 'tp-spark-text'));
   cell.title = `최근 ${days.length}거래일의 1개월 수익률: ${pct(first)}에서 ${pct(last)}`;
   return cell;
 }
@@ -321,6 +334,7 @@ function rrgStageConflict(root, row) {
   const conflict = (rrg.zone === 'Leading' && !RRG_UP.has(row.state)) || ((rrg.zone === 'Lagging' || rrg.zone === 'Weakening') && RRG_UP.has(row.state));
   return conflict ? { ...rrg, word: RRG_QUADRANT_WORDS[rrg.zone], stage: stageName(row.state) } : null;
 }
+const rrgConflictText = (conflict, row) => `섹터 회전 그래프의 ${conflict.etf}는 '${conflict.word}' 자리라 단계와 다르게 읽힙니다. ${rrgBasisText(row.relative?.name)}.`;
 const rrgBasisText = (benchName = 'S&P 500 동일가중') => `기준이 달라 다를 수 있습니다: RRG는 대표 ETF의 SPY 대비 상대가격을 최근 ${RRG_RATIO_SESSIONS}거래일 평균·${RRG_MOMENTUM_LAG}거래일 전과 비교하고, 단계는 구성 종목 수익률 중앙값의 6개월·1개월(한국 3개월·1개월)을 같은 기간 ${benchName}(한국 코스피)와 비교합니다`;
 
 // The picked theme's detail under the theme list: its stage and run, its numbers once (each with its name), the stage's
@@ -328,57 +342,77 @@ const rrgBasisText = (benchName = 'S&P 500 동일가중') => `기준이 달라 �
 function themeCard(doc, root, row, screenerSector = null, { days = [], change = null, teach = null, teachPending = false, stageLine = null } = {}) {
   const card = el(doc, 'div', null, 'tp-card');
   card.dataset.theme = `${row.market}:${row.id}`;
-  const head = el(doc, 'p', null, 'tp-pick-flow');
-  head.append(el(doc, 'b', row.state ? stageName(row.state) : '판정 보류'), doc.createTextNode(', '), stageFlowCell(doc, days, change, 'span'));
-  const drift = row.stateLabel && row.state ? row.stateLabel.split(' (')[0].split(', ').slice(1).join(', ') : '';
-  if (drift) head.append(doc.createTextNode(' '), el(doc, 'span', drift, 'tp-row-drift'));
-  head.title = row.stateLabel || '';
-  const stats = el(doc, 'p', null, 'tp-pick-stats');
-  const stat = (label, ...value) => { const item = el(doc, 'span', null, 'tp-stat'); item.append(el(doc, 'span', label, 'tp-stat-label'), ...value); stats.append(item); };
-  for (const [label, value] of [['1주', row.ret5d], ['1개월', row.ret1m], ['3개월', row.ret3m], ['6개월', row.ret6m]]) if (value != null) stat(label, el(doc, 'span', pct(value), dirClass(value) || null));
-  if (row.above50 != null) stat('50일선 위', el(doc, 'span', `${row.above50}%`));
-  if (teach?.criteria) {
-    stat('전문가 기준 충족', criteriaDots(doc, teach.criteria), el(doc, 'span', teachPending && teach.criteria.known < teach.criteria.total ? `${teach.criteria.met}/${teach.criteria.total}, 확인 중` : criteriaCellText(teach.criteria)));
-    stats.lastChild.title = teach.criteria.headline;
-  }
-  card.append(head, stats, returnSpark(doc, days.slice(-SPARK_DAYS), 'div'));
-  if (stageLine) card.append(stageLine);
-  if (row.tagLabels.length) card.append(el(doc, 'p', `성격: ${row.tagLabels.join(', ')}`, 'xr-basis'));
-  const conflict = rrgStageConflict(root, row);
-  // One short fact; why the two measures can differ is the line's hover (and the table's RRG fold).
-  if (conflict) { const line = el(doc, 'p', `RRG ${conflict.etf} '${conflict.word}', 단계 '${conflict.stage}'`, 'xr-reading tp-rrg-fact'); line.title = rrgBasisText(row.relative?.name); card.append(line); }
-  if (row.heavyweightNote) card.append(el(doc, 'p', row.heavyweightNote, 'xr-reading'));
-  card.append(el(doc, 'p', `매크로 영향: ${row.windText}.`, 'xr-reading'));
-  // v58.75 (persona review, A-4·6): the expert-criteria count and the branches that would turn the wind either way.
-  const split = scenarioSplitText(teach?.split);
-  if (split) card.append(el(doc, 'p', split, 'xr-reading'));
-  const evidence = el(doc, 'ul', null, 'xr-evidence');
-  // The stage's past record is the frame's 가능성 line, beside its payoff, cost and ground.
+  // The card's face: one plain conclusion (the stage in ordinary words and the cheaper side's reason, no figure), the
+  // 1-month line, then label/value rows grouped 지금 단계 / 왜 / 과거에는 / 바뀌는 조건. Every count behind them (the
+  // stage conditions, the expert criteria, the four choices, the record's sample and 기회비용) is the raw-table fold.
+  const name = themeBasketLabel(row.label);
+  // The theme's own returns and participation (the playbook model's medians), read once; not a screener row.
+  const { ret1m, ret3m, ret5d, ret6m, above50 } = row;
+  const plain = stagePlainClause(row.state, row.market);
   const frame = themeDecisionFrame(row, { cash: marketInterpretation(root)?.crossroads?.cash || null });
-  const frameBlock = frame ? decisionFrameBlock(doc, frame, { method: row.past, side: false }) : null;
-  evidence.append(el(doc, 'li', stageConditionText(row)));
-  if (!frameBlock) evidence.append(pastLine(doc, row));
-  card.append(el(doc, 'h4', '판단 근거', 'xr-h4'), evidence);
-  if (frameBlock) card.append(frameBlock);
-  if (row.thesis) {
-    card.append(el(doc, 'h4', '핵심 논리와 점검 신호', 'xr-h4'), el(doc, 'p', `${row.thesis}. 논리가 깨지는 신호: ${row.breaks.join(', ')}.`, 'xr-reading'));
+  const frameText = frame ? decisionFrameText(frame) : null;
+  const sideReason = row.state && row.favoredWhy ? String(row.favoredWhy).replace(/\.$/, '') : '';
+  const lead = el(doc, 'p', null, 'tp-card-lead');
+  const heldWhy = !row.state ? String(row.stateLabel || '').split(' — ')[1] || '' : '';
+  if (row.state) lead.append(el(doc, 'b', `${withTopicParticle(name)} '${stageName(row.state)}' 단계입니다`), doc.createTextNode(plain ? ` — ${plain}.` : '.'));
+  else lead.append(el(doc, 'b', heldWhy ? `${withTopicParticle(name)} 단계를 매기지 않았습니다` : `${withTopicParticle(name)} 한 달 새 ${pct(ret1m)}입니다`), doc.createTextNode(heldWhy ? ` — ${heldWhy}.` : '.'));
+  if (sideReason && frameText?.tag) lead.append(doc.createTextNode(` ${sideReason}.`));
+  const conflict = rrgStageConflict(root, row);
+  lead.title = [row.stateLabel || '', conflict ? rrgConflictText(conflict, row) : '', recomputedNote(days)].filter(Boolean).join('\n');
+  card.append(lead, returnSpark(doc, days.slice(-SPARK_DAYS), 'div'));
+  const rows = el(doc, 'div', null, 'tp-card-rows');
+  const group = (title, pairs) => {
+    const shown = pairs.filter(([, value]) => value);
+    if (!shown.length) return;
+    const box = el(doc, 'section', null, 'tp-card-group');
+    const dl = el(doc, 'dl', null, 'tp-card-dl');
+    for (const [label, value] of shown) dl.append(el(doc, 'dt', label), el(doc, 'dd', value));
+    box.append(el(doc, 'h4', title, 'xr-h4'), dl);
+    rows.append(box);
+  };
+  const run = stageRun(days);
+  const runText = !row.state ? '' : run ? (run.from ? `${run.sessions}거래일째, '${stageName(run.from.state)}'에서 바뀜` : `${run.sessions}거래일 넘게 이어짐`) : '';
+  const longWindow = ret6m != null ? ['6개월', ret6m] : ret3m != null ? ['3개월', ret3m] : null;
+  group('지금 단계', [
+    ['얼마나 됐나', runText],
+    ['수익률', [ret1m != null ? `1개월 ${pct(ret1m)}` : null, longWindow ? `${longWindow[0]} ${pct(longWindow[1])}` : null].filter(Boolean).join(' · ')],
+    ['참여', above50 != null ? `구성 종목 ${above50}%가 50일선 위` : '']
+  ]);
+  group('왜', [
+    ['성격', row.tagLabels.join(', ')],
+    ['매크로', row.windText ? `${row.windText}` : ''],
+    ['핵심 논리', row.thesis || '']
+  ]);
+  // The stage's own record: one plain verdict and the two shares beside their base; a stage without a record has no
+  // group on the face (the fold says why).
+  const L = frame?.likelihood, cost = frame?.wrong?.cost;
+  const pastRows = [];
+  if (L?.strength?.figures && L.upShare != null && L.baseUpShare != null) {
+    pastRows.push([`${L.horizon || 63}거래일 뒤 지수를 앞섬`, `${L.upShare}%, 평소 ${L.baseUpShare}%${L.distinct === false ? ' — 평소와 비슷' : L.upShare > L.baseUpShare ? ' — 평소보다 자주' : ' — 평소보다 드묾'}`]);
+    if (cost?.baseDrawdownShare != null) pastRows.push([`중간에 ${cost.threshold}% 넘게 빠짐`, `${cost.drawdownShare}%, 평소 ${cost.baseDrawdownShare}%`]);
   }
-  // One theme's detail shows at a time, so its four choices (the stage's texts with this theme's own where they differ)
-  // print in full here; the stage's tally is the stage line above.
-  if (!row.state) { card.append(el(doc, 'p', '단계가 정해지면 대응별 득실을 표시합니다.', 'xr-reading')); return themeCardTail(doc, root, row, card, screenerSector); }
-  const choices = Object.entries(row.choices);
-  if (choices.length) card.append(el(doc, 'h4', '대응별 득실', 'xr-h4'));
-  const table = el(doc, 'div', null, 'xr-choices');
-  for (const [key, text] of choices) {
-    const line = el(doc, 'div', null, 'xr-choice');
-    if (row.favored.includes(key)) line.dataset.favored = 'true';
-    line.append(el(doc, 'span', CHOICES[key], 'xr-choice-name'), el(doc, 'span', text, 'xr-choice-text'));
-    if (row.favored.includes(key)) line.append(el(doc, 'span', CHOICE_WORDS.favored, 'xr-choice-flag'));
-    table.append(line);
-  }
-  if (choices.length) card.append(table);
-  // The comparison rests on the scenario; where the stage's own record did not differ from an ordinary day, it says so.
-  card.append(favouredLine(doc, frame) || el(doc, 'p', `${CHOICE_WORDS.favored}: 보류 — ${row.favoredWhy}`, 'xr-reading'));
+  group('과거에는', pastRows);
+  const split = teach?.split || null;
+  const open = (row.basisText || []).filter((text) => / 미충족$/.test(text)).map((text) => stageConditionPlain(text, row.market));
+  group('바뀌는 조건', [
+    ['아직 못 채운 조건', open.length ? open.join(', ') : ''],
+    ['유리해지는 경우', split?.favorable?.length ? split.favorable.join(', ') : ''],
+    ['불리해지는 경우', split?.unfavorable?.length ? split.unfavorable.join(', ') : ''],
+    ['논리가 깨지는 신호', (row.breaks || []).join(', ')]
+  ]);
+  card.append(rows);
+  // The record behind the face: counts, conditions, the four choices and the frame's sample, cost and ground.
+  const raw = [
+    ['1주', ret5d != null ? pct(ret5d) : null], ['3개월', ret3m != null && ret6m != null ? pct(ret3m) : null],
+    ['단계 이름의 정의', row.stateLabel || null], ['단계 조건', stageConditionText(row).replace(/^단계 조건: /, '')],
+    ['전문가 기준', teach?.criteria ? `${teachPending && teach.criteria.known < teach.criteria.total ? `${teach.criteria.met}/${teach.criteria.total}, 확인 중` : criteriaCellText(teach.criteria)} — ${teach.criteria.headline || ''}` : null],
+    ['같은 단계 테마', stageLine?.textContent || null],
+    ['과거 빈도', frameText ? String(frameText.likelihood || '').replace(/^(과거 빈도|가능성): /, '') : row.past],
+    ['틀렸을 때의 폭', frameText?.wrong?.cost || null], ['기회비용', frameText?.opportunity?.join(' · ') || null],
+    ...Object.entries(row.state ? row.choices || {} : {}).map(([key, text]) => [`대응: ${CHOICES[key]}`, `${text}${row.favored.includes(key) ? ` (${CHOICE_WORDS.favored})` : ''}`]),
+    ['표본', frameText?.sample || null], ['근거 종류', frameText?.ground || null], ['표본과 방법', row.past || null]
+  ];
+  card.append(kindFold(doc, 'raw-table', '단계 조건·과거 기록·대응별 득실', rawTable(doc, raw)));
   return themeCardTail(doc, root, row, card, screenerSector);
 }
 
@@ -389,13 +423,6 @@ export function stageConditionText(row) {
   if (!row?.state) return '단계 조건: 단계가 보류돼 조건을 세지 않습니다.';
   const listed = (row.basisText || []).map((text) => text.replace(/ \([^)]*\)/, text.startsWith(CREDIT_CONDITION) ? '(시장 전체)' : ''));
   return `단계 조건: ${stageFitText(row)}${listed.length ? ` — ${listed.join(', ')}` : ''}`;
-}
-
-// A record that did not differ from an ordinary day is one short line; the counts behind it are its hover.
-function pastLine(doc, row) {
-  const line = el(doc, 'li', row.pastInformative === false ? '과거 빈도: 이 단계의 과거 기록은 평소와 구별되지 않았습니다.' : `과거 빈도: ${row.past}`);
-  if (row.pastInformative === false) line.title = row.past;
-  return line;
 }
 
 function themeCardTail(doc, root, row, card, screenerSector) {
@@ -438,10 +465,10 @@ function renderThemeStrengthMap(doc, root, playbook) {
   if (box.previousElementSibling !== after) after.insertAdjacentElement('afterend', box);
   const rows = playbook.themes;
   const name = (row) => `${row.market === 'KR' ? '한국 ' : ''}${themeBasketLabel(row.label)}`;
-  // The number beside a stage is the stage's own basis: the 1-month median against the benchmark in %p (not the return).
-  const rel = (row) => row.relative?.recent;
-  const relText = (row) => (rel(row) == null ? '—' : `${signedText(rel(row), 1)}%p`);
-  const fact = (row) => `${name(row)}: 1개월 지수 대비 ${relText(row)}, 1개월 수익률 ${pct(row.ret1m)}${row.above50 != null ? `, 50일선 위 ${row.above50}%` : ''}`;
+  // The number beside a theme is its one face figure on every view: the members' one-month median return. The stage's
+  // own basis (the same month against the index, %p) is the row's hover.
+  const relText = (row) => (row.relative?.recent == null ? '—' : `${signedText(row.relative.recent, 1)}%p`);
+  const fact = (row) => `${name(row)}: 1개월 수익률 ${pct(row.ret1m)}, 1개월 지수 대비 ${relText(row)}${row.above50 != null ? `, 50일선 위 ${row.above50}%` : ''}`;
   const us = rows.filter((row) => row.market === 'US');
   const strong = us.filter((row) => row.state === 'leading').sort((a, b) => (b.ret1m ?? -1e9) - (a.ret1m ?? -1e9)).slice(0, 3);
   const weak = us.filter((row) => row.state === 'weak').sort((a, b) => (a.ret1m ?? 1e9) - (b.ret1m ?? 1e9)).slice(0, 3);
@@ -468,23 +495,31 @@ function renderThemeStrengthMap(doc, root, playbook) {
     col.append(list);
     return col;
   };
-  const retRow = (row) => [name(row), relText(row), dirClass(rel(row)), fact(row), row];
+  // A playbook theme row (its members' one-month median), not a screener row.
+  const retRow = (theme) => [name(theme), pct(theme.ret1m), dirClass(theme.ret1m), fact(theme), theme];
   const cols = el(doc, 'div', null, 'thp-cols');
   cols.append(
-    // "강한 쪽, 1개월: 헬스케어 +5.6%" sat above a sector table led by energy +10.8%; the column is
-    // the themes in the leading stage (with their 1-month return), not the month's biggest movers, and now says so.
-    column('주도 단계 · 1개월 지수 대비', strong.map(retRow), '주도 단계 테마 없음'),
-    column('약세 단계 · 1개월 지수 대비', weak.map(retRow), '약세 지속 단계 테마 없음'),
+    // The column is the themes in the leading stage (with their 1-month return), not the month's biggest movers.
+    column(`${stageName('leading')} · 1개월 수익률`, strong.map(retRow), `${stageName('leading')} 테마 없음`),
+    column(`${stageName('weak')} · 1개월 수익률`, weak.map(retRow), `${stageName('weak')} 테마 없음`),
     column('바뀌는 중', changing.map(({ row, change }) => [name(row), `${stageName(change.from)} → ${stageName(change.to)}`, '', `${shortMd(change.date)}에 바뀜`, row]), '최근 3거래일 단계 변화 없음', true));
-  // One line names the basis, so a leading theme with a falling month and a top month that is not leading stop reading
-  // as a contradiction: the stage compares with the index over two windows, the ranking is the plain return.
-  const basis = el(doc, 'p', `단계는 긴 추세와 최근 한 달의 구성 종목 중앙값을 ${playbook.benchmarks?.US?.name || 'S&P 500 동일가중'}와 견준 판정이고, 숫자는 한 달 지수 대비 차이입니다. 수익률 순서는 테마 순위에서 봅니다.`, 'thp-strength-line');
+  // What the leading stage says about the market: led only by defensive themes, the market is cautious. Otherwise the
+  // line only links to the ranking (the stage's basis is the card's hover).
+  const defensive = strong.length > 0 && strong.every((row) => (row.tags || []).some((tag) => tag === 'defensive' || tag === 'yield'));
+  // The block's reading before its columns: the long view after the short windows above it — which themes lead and
+  // trail on both the six months and the month, and what a defensive-only lead says about the market.
+  const listNames = (list) => list.map((row) => themeBasketLabel(row.label)).join('·');
+  const reading = defensive
+    ? `긴 추세로 보면 지수보다 앞선 테마가 ${listNames(strong)}처럼 경기 방어 성격뿐이라, 시장이 조심스러운 쪽입니다.${weak.length ? ` 뒤처진 쪽은 ${listNames(weak)}입니다.` : ''}`
+    : strong.length || weak.length ? `긴 추세로 보면 6개월과 최근 한 달 모두 지수보다 앞선 테마는 ${strong.length ? `${listNames(strong)}이고` : '없고'}, 둘 다 뒤처진 테마는 ${weak.length ? `${listNames(weak)}입니다` : '없습니다'}.` : '';
+  const basis = el(doc, 'p', reading, 'thp-strength-line flow-lead');
   const toRank = el(doc, 'button', '테마 순위 →', 'flow-next-link');
   toRank.type = 'button';
   toRank.setAttribute('role', 'link');
   toRank.addEventListener('click', () => root?._aioShowPageView?.('page-themes', 'rank', { byReader: true }));
-  basis.append(' ', toRank);
-  const parts = [el(doc, 'h2', '단계별 테마', 'sx-kicker'), cols, basis];
+  const more = el(doc, 'p', null, 'thp-strength-more');
+  more.append(toRank);
+  const parts = [el(doc, 'h2', '단계별 테마', 'sx-kicker'), ...(reading ? [basis] : []), cols, more];
   box.title = `${playbook.asOfText || '확정 종가'}, 단계 = 구성 종목 수익률 중앙값의 6개월(한국 3개월)·1개월을 ${playbook.benchmarks?.US?.name || 'S&P 500 동일가중'}(한국 코스피)와 비교, 50일선 위 = 참여 폭. 강한 쪽·약한 쪽은 미국 테마, 바뀌는 중은 최근 3거래일 기록.`;
   box.replaceChildren(...parts);
 }
@@ -544,7 +579,7 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   setAsOf(doc, host.parentElement?.querySelector(':scope > .aio-frame-head'), playbook.lagging?.US ? `미국 ${sessionChipText(playbook.asOfByMarket?.US)}` : closeChipText(playbook.asOfText || (playbook.asOf ? `${playbook.asOf} 확정 종가` : '')), basis.textContent);
   const rulesFold = markFold(el(doc, 'details', null, 'tp-rules'), 'method');
   rulesFold.append(el(doc, 'summary', '기준과 판정 규칙'), basis, ...caveats.map((text) => el(doc, 'p', text, 'xr-basis')), el(doc, 'p', `단계는 6개월(한국 3개월)·1개월 수익률을 같은 기간 지수(미국 S&P 500 동일가중 — 기록이 없으면 S&P 500, 한국 코스피)와 비교해 정하고(1개월 ±${relativeBand('ret1m')}%p, 6개월 ±${relativeBand('ret6m')}%p 안의 차이는 앞선 것으로 보지 않음), 최근 5거래일이 평소 1주 움직임의 2배를 넘게 반대로 움직이면 1개월 판정을 보류합니다. 수혜·부담은 테마 성격이 중심 시나리오에 유리한지 불리한지로 정합니다. 확률 숫자·가격·종목 지시는 쓰지 않습니다. 레버리지·포지션 쏠림을 직접 재는 자료는 없어 가격 단서(1개월 낙폭·50일선 위 비율)로만 봅니다.`, 'xr-basis'),
-    el(doc, 'p', `조건 충족 수의 조건: 긴 추세 앞섬(긴 추세 중앙값이 같은 기간 지수보다 밴드 넘게 높음), 조정이 무너지지 않음(50일선 위 종목 ${ABOVE50_FLOOR}% 이상), 중심 시나리오에서 수혜 또는 중립, 신용 안정(신용 지표 양호, 시장 전체에 하나). 추세 속 조정은 조정 깊이(1개월 지수 대비 낙폭이 그 전까지 앞선 폭의 절반 이하)를 더 봅니다. 주도 지속은 50일선 위 비율이 ${ABOVE50_FLOOR}% 이상이거나 조건 ${LEAD_CONFIRM_MET}개 이상이어야 유지됩니다.`, 'xr-basis'));
+    el(doc, 'p', `조건 충족 수의 조건: 긴 추세 앞섬(긴 추세 중앙값이 같은 기간 지수보다 밴드 넘게 높음), 조정이 무너지지 않음(50일선 위 종목 ${ABOVE50_FLOOR}% 이상), 중심 시나리오에서 수혜 또는 중립, 신용 안정(신용 지표 양호, 시장 전체에 하나). ${stageName('pullback')}은 조정 깊이(1개월 지수 대비 낙폭이 그 전까지 앞선 폭의 절반 이하)를 더 봅니다. ${stageName('leading')}은 50일선 위 비율이 ${ABOVE50_FLOOR}% 이상이거나 조건 ${LEAD_CONFIRM_MET}개 이상이어야 유지됩니다.`, 'xr-basis'));
   const screenerSector = screenerSectorFor(root, store);
   const mapWrap = el(doc, 'div', null, 'tp-map-wrap');
   const pick = el(doc, 'p', null, 'tp-pick');
@@ -624,7 +659,7 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
       const name = el(doc, 'span', item.row.label, 'tp-pick-name');
       for (const flag of flags(item)) name.append(doc.createTextNode(' '), Object.assign(el(doc, 'span', flag, 'tp-row-flag'), flag === ODD_FLAG ? { title: ODD_TITLE } : {}));
       const { ret1m } = item.row;
-      return [name, el(doc, 'span', item.stage === 'held' ? '판정 보류' : stageName(item.stage), 'tp-pick-stage-name'), el(doc, 'span', pct(ret1m), `tp-pick-ret ${dirClass(ret1m)}`.trim())];
+      return [name, el(doc, 'span', item.stage === 'held' ? '단계 없음' : stageName(item.stage), 'tp-pick-stage-name'), el(doc, 'span', pct(ret1m), `tp-pick-ret ${dirClass(ret1m)}`.trim())];
     },
     detail: (item) => themeCard(doc, root, item.row, screenerSector, { days: item.days, change: item.change, teach: teachOf.get(item.id), teachPending, stageLine: stageLine(item) })
   });
@@ -718,16 +753,19 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   // whose stage and macro wind disagree). The RRG-vs-stage conflict is each theme's own fact (tp-rrg-fact).
   // The map (capped at 760px) and its reading share one row on a wide screen; a narrow screen
   // stacks them in the same order.
-  // The lead is one line on the 1-month return, saying whether the top theme is also in the
-  // leading stage; without both ends it is the rotation read's first sentence.
-  const topMover = playbook.rotation.gainers?.[0], bottomMover = playbook.rotation.losers?.[0];
-  const lead = topMover && bottomMover
-    ? `1개월 수익률 선두는 ${themeBasketLabel(topMover.label)} ${pct(topMover.ret1m)}${topMover.state === 'leading' ? '(주도 단계)' : '(주도 단계 아님)'}, 꼴찌는 ${themeBasketLabel(bottomMover.label)} ${pct(bottomMover.ret1m)}입니다.`
-    : sentences[0];
+  // The head is the scenario sentence (theme-read.js themeScenarioSaid, the playbook's scenarioTie): the lead scenario, the
+  // themes it burdens and favours, and whether the month agreed. Without a lead scenario, the rotation read's first sentence.
+  // At head rank only the scenario's first sentence; right under it (the head's lede) the one line DESIGN §4 asks for — the
+  // stage and the return basis, said on the month's top and bottom US theme; the scenario's reason and next check open the
+  // map's reading.
+  const tie = playbook.rotation.scenarioTie || sentences[0];
+  const cut = firstSentenceEnd(tie);
+  const scenarioRest = cut > 0 ? tie.slice(cut).trim() : '';
+  const lead = [cut > 0 ? tie.slice(0, cut).trim() : tie, stageReturnLine(usMonthEnds(playbook.themes))].filter(Boolean).join(' ');
   const mapRow = el(doc, 'div', null, 'tp-map-row');
   const mapSide = el(doc, 'div', null, 'tp-map-side');
-  const rotationRead = faceSentences.filter((text) => text !== lead).join(' ');
-  mapSide.append(legend(doc), ...[rotationRead, ...reading].filter(Boolean).map((text) => el(doc, 'p', text, 'xr-reading')));
+  const rotationRead = faceSentences.filter((text) => text !== tie && !tie.includes(text)).join(' ');
+  mapSide.append(legend(doc), ...[scenarioRest, rotationRead, ...reading].filter(Boolean).map((text) => el(doc, 'p', text, 'xr-reading')));
   mapRow.append(mapWrap, mapSide);
   const usThemes = playbook.themes.filter((row) => row.market !== 'KR'), krThemes = playbook.themes.filter((row) => row.market === 'KR');
   // Korea's themes are the 한국 view's; this view keeps one link there.
@@ -738,7 +776,9 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
     button.addEventListener('click', () => { root?._aioShowPageView?.('page-themes', 'korea', { byReader: true }); doc.getElementById('kr-integrated-themes')?.scrollIntoView?.({ block: 'start' }); });
     krLink.append(button);
   }
-  host.replaceChildren(Object.assign(el(doc, 'p', lead, 'xr-lead'), { title: '수익률은 절대 수익률, 단계는 6개월·1개월을 지수와 견준 판정이라 둘이 다를 수 있습니다' }), rulesFold, mapRow, ...(usThemes.length ? stageList('US', usThemes) : []), ...(krLink ? [krLink] : []));
+  const leadLine = el(doc, 'p', lead, 'xr-lead');
+  leadLine.dataset.headline = ''; // 테마와 섹터 › 시나리오's head sentence (DESIGN §6.1-1)
+  host.replaceChildren(Object.assign(leadLine, { title: '수혜·부담은 테마 성격이 중심 시나리오에 유리한지 불리한지, 한 달 성적은 수혜 테마와 부담 테마의 1개월 수익률 중앙값 비교' }), rulesFold, mapRow, ...(usThemes.length ? stageList('US', usThemes) : []), ...(krLink ? [krLink] : []));
   if (krHost) krHost.replaceChildren(...(krThemes.length ? stageList('KR', krThemes) : []));
   host.dataset.aioThemePlaybook = 'native';
   renderThemeStrengthMap(doc, root, playbook);
@@ -783,9 +823,10 @@ export function renderThemeDetailPlaybook({ documentRef: doc, root } = {}) {
   // figures as cells, then the side and 틀렸을 때; the past frequency and 기회비용 are the frame's fold (compact).
   const stripLine = el(doc, 'p', null, 'xr-reading tp-detail-strip');
   const run = stageRun(days);
-  const open = (row.basisText || []).filter((text) => / 미충족$/.test(text)).map((text) => text.replace(/ 미충족$/, '').replace(/ \([^)]*\)/, '')).slice(0, 2);
-  stripLine.textContent = `지금 '${stageName(row.state)}'${run ? (run.from ? `, ${run.sessions}거래일째('${stageName(run.from.state)}'에서)` : `, ${run.sessions}거래일 이상 유지`) : ''}${open.length ? `이고, ${open.join('·')} 쪽이 채워지면 단계가 바뀝니다` : ''}.`;
-  stripLine.title = recomputedNote(days);
+  const open = (row.basisText || []).filter((text) => / 미충족$/.test(text)).map((text) => stageConditionPlain(text, row.market)).slice(0, 2);
+  stripLine.textContent = `'${stageName(row.state)}'${run ? (run.from ? ` ${run.sessions}거래일째('${stageName(run.from.state)}'에서 바뀜)` : ` ${run.sessions}거래일 넘게 이어짐`) : ''}입니다.${open.length ? ` ${open.join(', ')} — 이 조건이 채워지면 단계가 오릅니다.` : ''}`;
+  const conflict = rrgStageConflict(root, row);
+  stripLine.title = [recomputedNote(days), conflict ? rrgConflictText(conflict, row) : ''].filter(Boolean).join('\n');
   const cells = el(doc, 'dl', null, 'ticker-figs tp-detail-figs');
   cells.title = row.stateLabel;
   for (const [label, value] of [['5거래일', row.ret5d != null ? pct(row.ret5d) : null], ['1개월', pct(row.ret1m)], ['6개월', row.ret6m != null ? pct(row.ret6m) : null], ['단계 조건', row.state ? stageFitText(row) : null]]) {
@@ -794,10 +835,7 @@ export function renderThemeDetailPlaybook({ documentRef: doc, root } = {}) {
     cell.append(el(doc, 'dt', label), el(doc, 'dd', value));
     cells.append(cell);
   }
-  const conflict = rrgStageConflict(root, row);
   host.replaceChildren(el(doc, 'h3', '단계가 바뀌는 조건', 'thp-detail-heading'), stripLine, cells,
-    // v59.51 (two layers): this read sits in the expert fold, so the RRG-vs-stage basis is printed, not a hover.
-    ...(conflict ? [el(doc, 'p', `RRG ${conflict.etf} '${conflict.word}', 단계 '${conflict.stage}' — ${rrgBasisText(row.relative?.name)}.`, 'xr-reading tp-rrg-fact')] : []),
     // v60.85 (replay 12/3): 매크로 영향 and 핵심 논리 are the scenario card's sentences (one owner); here the first link
     // carries them, and the 왜 block above already names the leading scenario's wind.
     (detailFrame && decisionFrameBlock(doc, detailFrame, { method: row.past, compact: true })) || favouredLine(doc, detailFrame) || el(doc, 'p', `${CHOICE_WORDS.favored}: 판단 보류 — ${row.favoredWhy}`, 'xr-reading'),

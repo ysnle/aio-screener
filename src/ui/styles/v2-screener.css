@@ -9,7 +9,7 @@
 
 /* ═══ 2. Header: kicker (counts · close basis once) + view seg ═══ */
 #page-screener .scr-kicker { display: flex; flex-wrap: wrap; gap: 0 4px; }
-#page-screener .scr-kicker #scr-kicker-counts:not(:empty)::after { content: ","; } /* v59.55: one line, "920종목 중 915종목 계산, 미국 10/30 종가 기준" */
+#page-screener .scr-kicker #scr-kicker-counts:not(:empty):has(+ [data-factor-asof]:not(:empty))::after { content: ","; } /* one line, "818종목 순위, 한국 12/2 종가 기준"; no comma when the close is the topbar's */
 #page-screener .scr-kicker #scr-kicker-counts:empty { display: none; }
 #page-screener .scr-head-end { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 #page-screener .scr-view-seg > button { min-width: 72px; }
@@ -27,6 +27,7 @@
    in place), the pass count; then the bar that narrows the table (찾기 · 시장 · 섹터 · 보기) and the 보기 panel under it. */
 #page-screener .scr-conditions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 14px 16px; border-radius: var(--radius-container); background: var(--sx-ink-a03); }
 #page-screener .scr-screen-select { max-width: 100%; font-weight: 600; }
+#page-screener .scr-head-line { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--color-text-primary); }
 #page-screener .scr-conditions .scr-condition-editor { align-self: stretch; margin: 0; box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.08); }
 #page-screener .scr-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
 #page-screener .scr-search-field { flex: 0 1 240px; min-width: 0; height: var(--size-element-md); min-height: var(--size-element-md); padding: 0 12px; border-radius: var(--radius-element); font-size: 12px; }
@@ -136,6 +137,8 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
 #page-screener #screener-results-table td[data-column-key="sym"] > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 #page-screener .scr-sym-code { font-family: var(--font-sans); font-weight: 600; font-size: 14px; }
 #page-screener .scr-sym-name { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+#page-screener #screener-results-table td[data-column-key="sym"] > div:has(> .scr-sym-reason) { flex-wrap: wrap; row-gap: 2px; }
+#page-screener .scr-sym-reason { flex-basis: 100%; font-size: var(--fs-min); color: var(--color-text-secondary); }
 #page-screener .scr-ordinal { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-screener .scr-rank-value { font-family: var(--font-sans); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #page-screener td[data-column-key="rank"] .scr-rank-bar { display: none; }
@@ -422,6 +425,8 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
   #page-screener .scr-conditions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 12px; }
   #page-screener .scr-conditions > .scr-chip-row, #page-screener .scr-conditions > .scr-condition-editor { grid-column: 1 / -1; }
   #page-screener .scr-conditions > .scr-result-count { grid-row: 1; grid-column: 2; font-size: 12px; text-align: right; }
+  #page-screener .scr-conditions > .scr-head-line { grid-column: 1 / -1; grid-row: 1; }
+  #page-screener .scr-conditions:has(> .scr-head-line:not([hidden])) > .scr-result-count { grid-row: 2; }
   #page-screener .scr-conditions #screener-result-count { font-size: 14px; }
   #page-screener .scr-chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   #page-screener .scr-chip-row::-webkit-scrollbar { display: none; }

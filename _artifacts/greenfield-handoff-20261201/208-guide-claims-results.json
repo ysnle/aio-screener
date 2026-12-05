@@ -1,0 +1,279 @@
+{
+  "reference": "f84e4a5423f38f534f2ffc7afc937d1b97433071",
+  "news": [
+    {
+      "name": "news",
+      "rows": 174,
+      "counts": {
+        "sourceKorean": 14,
+        "translated": 152,
+        "marked": 8,
+        "unmarkedRejected": 0,
+        "markWithValidKorean": 0
+      },
+      "problems": []
+    },
+    {
+      "name": "intraday-news",
+      "rows": 30,
+      "counts": {
+        "sourceKorean": 3,
+        "translated": 7,
+        "marked": 20,
+        "unmarkedRejected": 0,
+        "markWithValidKorean": 0
+      },
+      "problems": []
+    },
+    {
+      "name": "timeline-current",
+      "rows": 4,
+      "counts": {
+        "sourceKorean": 1,
+        "translated": 1,
+        "marked": 2,
+        "unmarkedRejected": 0,
+        "markWithValidKorean": 0
+      },
+      "problems": []
+    },
+    {
+      "name": "timeline-sealed",
+      "rows": 48,
+      "counts": {
+        "sourceKorean": 20,
+        "translated": 16,
+        "marked": 12,
+        "unmarkedRejected": 0,
+        "markWithValidKorean": 0
+      },
+      "problems": []
+    },
+    {
+      "name": "market-day",
+      "rows": 50,
+      "counts": {
+        "sourceKorean": 0,
+        "translated": 40,
+        "marked": 10,
+        "unmarkedRejected": 0,
+        "markWithValidKorean": 0
+      },
+      "problems": []
+    },
+    {
+      "name": "event-briefs",
+      "rows": 117,
+      "counts": {
+        "sourceKorean": 117,
+        "translated": 0,
+        "marked": 0,
+        "unmarkedRejected": 0,
+        "markWithValidKorean": 0
+      },
+      "problems": []
+    }
+  ],
+  "telegramSummaries": [
+    {
+      "key": "topItems",
+      "rows": 45,
+      "summaries": 45
+    },
+    {
+      "key": "broadItems",
+      "rows": 360,
+      "summaries": 360
+    },
+    {
+      "key": "current24hItems",
+      "rows": 77,
+      "summaries": 77
+    }
+  ],
+  "hashes": {
+    "data": "fa2ce8f34e9dfdc3cbc8c1420496e84fb81230c0c6239ca13bda7b1ef16009aa",
+    "market-day": "1a0bd604f6628bed3b2d56edfa20e98d1a16065e23f72ef59099d28a6e27cd89",
+    "event-briefs": "fe2a48b1f914f6a256a4b7b597e44b02404a4421e9dddac980404c7541bbdb94",
+    "telegram-digest": "1f1c3aa4c2be87d7e1148860be1f8af33f7e7c208baa986b9df8092d2982031b"
+  },
+  "translation": [
+    {
+      "id": "primary-free",
+      "calls": [
+        "workers-ai"
+      ],
+      "result": {
+        "reused": 0,
+        "translated": 1,
+        "pending": 1,
+        "provider": "workers-ai",
+        "model": "free-fixture",
+        "reason": null
+      },
+      "output": {
+        "title": "Oil jumps 5%",
+        "titleKo": "유가 5% 급등"
+      }
+    },
+    {
+      "id": "fallback-shared",
+      "calls": [
+        "workers-ai",
+        "shared-openai"
+      ],
+      "result": {
+        "reused": 0,
+        "translated": 1,
+        "pending": 1,
+        "provider": "shared-openai",
+        "reason": null,
+        "freeReason": "fixture-unavailable"
+      },
+      "output": {
+        "title": "Oil jumps 5%",
+        "titleKo": "유가 5% 급등"
+      }
+    },
+    {
+      "id": "invalid-shared",
+      "calls": [
+        "workers-ai",
+        "shared-openai"
+      ],
+      "result": {
+        "reused": 0,
+        "translated": 0,
+        "pending": 1,
+        "provider": "shared-openai",
+        "reason": null,
+        "freeReason": "fixture-unavailable"
+      },
+      "output": {
+        "title": "Oil jumps 5%"
+      }
+    },
+    {
+      "id": "both-unavailable",
+      "calls": [
+        "workers-ai",
+        "shared-openai"
+      ],
+      "result": {
+        "reused": 0,
+        "translated": 0,
+        "pending": 1,
+        "reason": "fixture-unavailable",
+        "freeReason": "fixture-unavailable"
+      },
+      "output": {
+        "title": "Oil jumps 5%"
+      }
+    },
+    {
+      "id": "low-yield-clears-accepted-translations-before-fallback",
+      "result": {
+        "reused": 0,
+        "translated": 0,
+        "pending": 5,
+        "reason": "fixture-shared-unavailable",
+        "freeReason": "workers-ai-low-yield"
+      },
+      "output": [
+        {
+          "title": "Oil jumps 5%"
+        },
+        {
+          "title": "Oil jumps 6%"
+        },
+        {
+          "title": "Oil jumps 7%"
+        },
+        {
+          "title": "Oil jumps 8%"
+        },
+        {
+          "title": "Oil jumps 9%"
+        }
+      ]
+    }
+  ],
+  "ledger": {
+    "receipt": {
+      "headlines": 1,
+      "reused": 0,
+      "translated": 0,
+      "pending": 1,
+      "failed": 1,
+      "provider": null,
+      "reason": "fixture-unavailable"
+    },
+    "mark": {
+      "name": "span",
+      "className": "news-item-untranslated",
+      "title": "한국어 번역에 실패해 원문 제목을 그대로 보여 줍니다",
+      "textContent": "원문"
+    },
+    "accountTitles": [
+      "알파 주가, 약한 전망에 하락"
+    ]
+  },
+  "privacy": {
+    "rawPortfolioFields": [
+      "symbol",
+      "sector",
+      "value",
+      "cost",
+      "qty",
+      "memo",
+      "account"
+    ],
+    "reduced": {
+      "available": true,
+      "baseCurrency": "USD",
+      "valuationCurrency": "USD",
+      "currencyState": null,
+      "asOf": "2026-12-03",
+      "cashPct": 20,
+      "cashCurrencies": [
+        "USD"
+      ],
+      "cashBasis": null,
+      "rows": [
+        {
+          "ticker": "AAPL",
+          "sector": "Information Technology",
+          "allocationPct": 80,
+          "returnPct": 128.6
+        }
+      ]
+    },
+    "without": {
+      "data": false,
+      "prompt": "\n\n[포트폴리오]\n이번 질문에는 사용자의 보유·관심 종목이 전송되지 않았다(사용자가 보유 종목 없이 답을 받기로 함). 보유 종목·비중·수익률을 추정하지 말고, 지금 시장 상태에서 보유·관심 종목을 점검하는 기준과 순서를 답한다. 맨 끝에 한 줄로, 포트폴리오 화면에 보유 종목을 넣으면(채팅 전송은 동의 후) 화면의 점검(한 종목·한 통화·섹터 쏠림, 상위 3종목 집중, 실질 종목 수, ETF 속 겹침(S&P 500 추적 ETF), 현금 비중, 보유 종목 추세와 지금 시장 상태의 연결)으로 그 종목 기준으로 답한다고 알린다.\n"
+    },
+    "withConsent": {
+      "data": true,
+      "prompt": "사용자 보유 종목(비식별, 종목·섹터·비중·수익률만): AAPL(Information Technology, 비중 80%, 수익률 +128.6%) [기준 통화 USD, 평가 기준일 2026-12-03, 비중은 현금 포함 총자산 대비, 현금 20%(USD)]\n사용자 관심 종목: FIXTUREWATCH\n보유·관심 종목 각각에 대해 도구로 종가·추세·실적 일정을 확인해 답하고, 목록에 없는 종목을 사용자의 것처럼 말하지 않는다. 보유 위험·쏠림은 아래 포트폴리오 점검 줄의 상태어와 숫자로 답한다.포트폴리오 점검(포트폴리오 화면과 같은 계산 — 상태어·숫자를 바꾸거나 새 판정을 만들지 말 것):\n- 이번 세션에서 포트폴리오 화면이 아직 계산되지 않아 점검·집중도·시장 연결 결과가 없다. 위험한 곳을 물으면 위 보유 목록만으로 판정하지 말고, 포트폴리오 화면을 한 번 열면 같은 점검으로 답할 수 있다고 알린다."
+    },
+    "packetLines": [
+      "기준일: 12/3 평가",
+      "보유 1종목, 기준 통화 USD, 현금 20.0%",
+      "상위 3종목 비중 합계 80.0%",
+      "보유: AAPL (Information Technology) 비중 80.0% · 수익률 +128.6%",
+      "평가액 기준 추세 상태: 상승 80%"
+    ],
+    "portfolioReadingStorage": "memory-only",
+    "memory": {
+      "savedPayloadIncludesFixtureText": true,
+      "relatedExcerptIncludesFixtureText": true,
+      "unrelatedExcerpt": "",
+      "learningContainsRawQuestion": false,
+      "finalKeys": [
+        "aio_chat_history_enabled",
+        "aio_ai_learn_enabled"
+      ],
+      "expiredPendingKeys": []
+    }
+  }
+}

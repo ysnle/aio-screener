@@ -1,0 +1,32 @@
+# sentiment-phone-light-2250 route=page-sentiment hash=#sentiment docOverflowX=0 blocks=31
+[heading n=0 y=0.24] h1#page-sentiment-label.page-title :: 투자 심리
+[headline sentence n=0 y=0.3] p.opening-line.story-tie__bridge :: 공포·탐욕 지수는 공포 쪽이지만, 다른 심리 지표가 그만큼 겁먹지 않았기 때문에 심리 판정은 중립입니다.
+[heading n=0 y=0.43] h2#sentiment-state-title.mk-sub-hero__kicker :: 심리 판정
+[chips n=8 y=0.47] div.mk-sub-hero__row :: 중립 구성 요소 공포 쪽 2/6 · 과열 쪽 1/6 공포·탐욕 지수 35 공포 단기 불안 비율 0.91 정상 AAII 약세 34.7%(장기 평균 대비 +3.7%p)
+[reading paragraph n=4 y=0.73] p#sentiment-verdict-link.regime-read.sentiment-verdict-link :: 심리 '중립'은 시장 상태 판정(요인 6개)에 넣지 않고 함께 보는 지표입니다. 판정은 '부담 우세', 그 요인 중 시장 폭은 '양호'입니다. 심리가 중립인 이유는 공포 쪽이 6개 중 2개로 절반을 넘지 않아서이고, 4개가 되는지가 다음 확인입니다. 시장 폭 →
+[heading n=0 y=0.94] h2#sentiment-rows-title.sx-card__title :: 심리 지표
+[number strip n=17 y=0.96] article.ind-row :: 심리 판정 구성 요소 한쪽 쏠림 없음 12/2, 요소 6/6 반영 공포 쪽 2/6 · 과열 쪽 1/6 최근 약 8개월 안에서의 위치 (0 가장 낮음, 100 가장 높음) 시장 모멘텀 7 공포 쪽 주가 강도 54 가운데 상승 종목 흐름 85 과열 쪽 변동성 60 가운데 안전자산 수요 31 가운데 고위험 회사채 수요 3 공포 쪽
+[number strip n=4 y=1.29] article.ind-row :: 공포·탐욕 지수 (F&G) 공포 12/2 35중립까지 +10
+[number strip n=6 y=1.38] article.ind-row :: 단기 불안 비율 (VIX ÷ 3개월 VIX) 정상 12/2 0.91평탄 기준 0.95까지 +0.04
+[number strip n=7 y=1.47] article.ind-row :: AAII 개인 설문 약세 장기 평균 대비 +3.7%p 주간 설문, 12/2 약세 34.7% 응답 비율 42.7% 강세 22.6% 중립 34.7% 약세
+[fold FOLDED n=0 y=1.7] details#sentiment-raw.ind-fold.ind-fold--raw-table :: 원자료 표 지표별 관측값 전체
+[heading n=0 y=1.82] h2.briefing-h2 :: 지수별 가격 온도
+[reading paragraph n=3 y=1.86] p.regime-read :: S&P 500·나스닥 종합·닛케이 225는 빠른 냉각 구간입니다. 가격은 1년 범위 위쪽인데 오름 속도와 변동은 평소보다 낮습니다. 주가는 버티고 속도만 식었습니다.
+[number strip n=9 y=2] div.temp-group.is-us :: 미국 S&P 500 빠른 냉각 12거래일째 12/2 종가 -0.04% 나스닥 종합 빠른 냉각 19거래일째 12/2 종가 -0.4%
+[chips n=11 y=2.21] div.temp-group.is-sub :: 한국, 일본 코스피 일부 냉각 12/3 종가 +3.2% 코스닥 일부 과열 12/3 종가 +3.3% 닛케이 225 빠른 냉각 13거래일째 12/3 종가 +1.6%
+[number strip n=3 y=2.58] div.temp-head :: S&P 500 7,401.26 빠른 냉각 12거래일째
+[number strip n=5 y=2.63] div.temp-bar-row :: 125일선 거리 -2.2% · 최근 3년 중 9%의 날보다 높음, 하위 10% 구간
+[number strip n=5 y=2.85] div.temp-bar-row :: 52주 범위 위치 72% 지점 · 최근 3년 중 8%의 날보다 높음, 하위 10% 구간
+[number strip n=4 y=3.07] div.temp-bar-row :: RSI 14일 49 · 최근 3년 중 25%의 날보다 높음
+[number strip n=4 y=3.12] div.temp-bar-row :: 낮은 변동성 일간 1.98% · 최근 3년 중 3%의 날보다 높음, 하위 10% 구간
+[number strip n=4 y=3.29] div.temp-bar-row :: 20일 수익률 -2.2% · 최근 3년 중 14%의 날보다 높음
+[chart n=9 y=3.36] div.temp-plot :: S&P 500 2년 종가 빠른 냉각 빠른 과열 4,000 6,000 8,000 25년 1월 26년 1월
+[fold FOLDED n=1 y=3.65] details.ind-fold.ind-fold--raw-table :: 원자료 표 S&P 500 상태와 과거 결과
+[heading n=0 y=3.77] h2#sentiment-charts-title.sx-card__title :: 지표 추이
+[chart n=8 y=3.8] section.trend-card :: 공포·탐욕 지수 (F&G) 0 50 100 7월 9월 11월 25 75
+[chart n=7 y=4.11] section.trend-card :: 단기 불안 비율 (VIX ÷ 3개월 VIX) 0.75 1.00 1.25 7월 9월 11월
+[heading n=0 y=4.47] h2#sentiment-research-flows-title.briefing-h2 :: 자금 흐름과 포지션
+[headline sentence n=2 y=4.51] p.regime-read.research-ref__lead :: 11/18까지 한 주, 들어온 곳은 글로벌 주식형·미국 주식형, 빠진 곳은 아시아 주식형·글로벌 머니마켓·채권형·하이일드 채권형입니다. 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.
+[list n=20 y=4.65] div.research-ref :: 글로벌 주식형 펀드 주간 자금 +592억 달러 · 9주 연속 유입 · 11/18 기준 — 주식형 펀드로 돈이 계속 들어옴, 6월 중순 이후 최대 미국 주식형 펀드 주간 자금 +457억 달러 · 11/18 기준 — 유입의 대부분이 미국 주식형 아시아 주식형 펀드 주간 자금 -27.8억 달러 · 11/18 기준 — 아시아 주식형은 유출 글로벌 머니마켓펀드 주간 자금 -139억 달러 · 11/18 기준 — 현금성 펀드에서 빠짐 채권형 펀드 주간 자금 -32억 달러 · 11/18 기준 — 채권형 펀드에서 빠짐 하이일드 채권형 펀드 주간 자금 -13.6억 달러 · 11/18 기준 — 하이일드 채권형에서도 빠짐 데이터 출처 조사 출처
+[fold FOLDED n=0 y=5] details#sentiment-method.ind-fold.ind-fold--method :: 계산 방법 지표별 정의와 판정 기준
+[fold FOLDED n=0 y=5.1] details.page-sources :: 데이터 출처

@@ -1,0 +1,18 @@
+# portfolio-seeded-phone-light route=page-portfolio hash=#portfolio docOverflowX=0 blocks=17
+[chips n=0 y=0.17] div.page-head :: 포트폴리오 종목 추가 내보내기 가져오기
+[heading n=0 y=0.3] h2#pf-hero-title.briefing-h2.pf-hero-title :: 오늘 변화
+[label n=0 y=0.37] div.sh-portfolio-hero-text :: 총 자산 가치
+[label n=1 y=0.4] div#pf-total-value.sh-portfolio-total-value-stat :: $1,225
+[label n=1 y=0.44] span#pf-holding-count :: 3종목
+[number strip n=4 y=0.47] div#pf-analysis-status.sh-portfolio-analysis-status-text :: 통화별 합계, 12/2 종가 기준, 합계에서 제외 1종목: 005930.KS(가격 없음)
+[label n=2 y=0.57] div :: 총 손익 -$75 -5.8%
+[label n=0 y=0.57] div :: 현금 입력 안 함 통화 혼합(KRW/USD) 기준 통화 고르기 ›
+[headline sentence n=8 y=0.78] div#pf-day.pf-day :: 달러 보유 종목만 보면 12/2 하루 -1.9%, 가장 크게 끌어내린 종목은 NVDA(1.2%p)입니다. CRM -0.7%p (-$8) NVDA -1.2%p (-$15)
+[headline sentence n=3 y=0.93] p#pf-risk-line.pf-risk-line.is-attention :: 위험: 3종목 모두 기술 섹터라 업종이 함께 움직이면 한꺼번에 흔들립니다. 달러 보유 안에서 CRM 한 종목이 62.8%로 점검선 25%를 넘습니다.
+[label n=0 y=1.05] div.sh-portfolio-holdings-table-row.pf-table-head :: 보유 종목 ⟳ 시세 갱신 전체 삭제
+[table n=31 y=1.12] table.sh-portfolio-holdings-table :: NVDA 3 $100.00 $151.72 +$155.16 +51.7% -3.16% (12/2) 미설정 37.2% (달러 안) 차트 수정 삭제 12/2 -3.2% 의회 청문회·AI 칩 규제·조사 CRM 4 $250.00 $192.37 -$230.52 -23.1% -1.09% (12/2) 미설정 62.8% (달러 안) 차트 수정 삭제 12/2 장 마감 뒤 실적, 장전 -9.0%(12/3 22:05 체결) 005930 5 ₩50,000 가격 없음 가격 없음 가격 없음 시세 대기 미설정 가격 없음 차트 수정 삭제
+[fold FOLDED n=0 y=2.28] details#pf-records-fold.aio-page-advanced-toggle.sh-mb14 :: 기록 — 매매일지, 논지, 입출금, 환율
+[fold FOLDED n=0 y=2.36] details#pf-check-fold.aio-page-advanced-toggle.sh-mb14 :: 점검 — 쏠림·통화, 내 계획, 위험 계산, 과거 성과, 관심 종목
+[label n=0 y=2.47] div#pf-backup-reminder.sh-muted-note :: 아직 백업이 없습니다. 기록을 지우면 사라지니 '내보내기'로 저장해 두세요.
+[fold FOLDED n=0 y=2.51] details#pf-settings-fold.aio-page-advanced-toggle.sh-mb14 :: 설정 — 보안, 기준 통화, 현금 이자
+[fold FOLDED n=0 y=2.63] details.page-sources :: 데이터 출처

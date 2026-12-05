@@ -27,6 +27,8 @@ const HIST_SYMBOLS = {
   // a different basis than the WTI futures beside it.
   'BZ=F': 'brent',
   '^KS11': 'kospi', '^KQ11': 'kosdaq', 'BTC-USD': 'btc',
+  // Ether, already a live quote (quotes.mjs), gets the same 24-hour completed-close column as bitcoin; old rows have none.
+  'ETH-USD': 'eth',
   // P1246 (E3/E4 FX 축): USD/KRW도 같은 producer 경로(Yahoo chart 일별 종가, worker 프록시가
   // CORS를 처리)로 일별 히스토리를 갖는다. 새 출처·새 키·새 약관이 없고, 백테스트 랩의 통화 축이
   // 요구하던 "과거 FX 시계열 공급원"이 이 열이다. 교차검증은 FRED DEXKOUS(공식 bilateral)가 한다.
@@ -56,14 +58,14 @@ const HIST_SYMBOLS = {
   // hidden. These four, already live quotes, get completed-close columns as the fold's fallback (the last close and its date).
   'EURUSD=X': 'eurusd', 'GBPUSD=X': 'gbpusd', 'CNY=X': 'usdcny', 'AUDUSD=X': 'audusd',
 };
-const HIST_FIELDS = ['spx','nasdaq','ndx','dow','rut','vix','vix3m','vvix','tnx','dxy','wti','brent','gold','silver','kospi','kosdaq','btc','usdkrw','usdjpy','tlt','smh','soxx','rsp','xlp','xlu','xlv','sox','move','skew','vix9d','eurusd','gbpusd','usdcny','audusd','fg'];
+const HIST_FIELDS = ['spx','nasdaq','ndx','dow','rut','vix','vix3m','vvix','tnx','dxy','wti','brent','gold','silver','kospi','kosdaq','btc','eth','usdkrw','usdjpy','tlt','smh','soxx','rsp','xlp','xlu','xlv','sox','move','skew','vix9d','eurusd','gbpusd','usdcny','audusd','fg'];
 // P1246 (data-refresh: 품질 경계): 히스토리 시장 필드의 **단일** 타당 범위 선언. producer가 이 범위를
 // 벗어난 값을 관측으로 승격하지 않고(null + fieldMeta 없음 = P1101의 무관측 표기), 게이트가 같은 선언을
 // 가져와 아티팩트를 검사한다 — 선언과 집행이 서로 다른 리터럴을 들고 어긋나는 경로를 만들지 않는다.
 export const HIST_FIELD_PLAUSIBILITY = Object.freeze({
   spx: [500, 50000], nasdaq: [500, 100000], ndx: [500, 100000], dow: [2000, 150000], rut: [100, 10000],
   vix: [5, 200], vvix: [20, 400], tnx: [0, 20], dxy: [50, 200], wti: [1, 400], brent: [1, 400],
-  gold: [100, 20000], kospi: [300, 20000], kosdaq: [100, 5000], btc: [1000, 2000000],
+  gold: [100, 20000], kospi: [300, 20000], kosdaq: [100, 5000], btc: [1000, 2000000], eth: [10, 200000],
   // 원/달러는 1997년 외환위기 이후 800~2000원대를 벗어난 적이 없다. 공급자 오류(예: 지수/배율
   // 혼동)로 한 자리·두 자리 수가 들어오면 그대로 히스토리에 남아 백테스트 환산을 오염시킨다.
   usdkrw: [800, 2000],
@@ -150,7 +152,7 @@ export function missingRecentUsSessions(hist, nowMs = Date.now(), lookbackDays =
 // Korean fields (KRX holidays), 24/7 BTC and FX (their own day boundary) are not US sessions and are not checked.
 // Derived from the column list (the hand-kept list missed sox, skew, vix3m, vvix and move, so their 11/13 close stayed
 // on the 11/14 row only).
-const NON_US_SESSION_FIELDS = new Set(['kospi', 'kosdaq', 'btc', 'usdkrw', 'usdjpy', 'eurusd', 'gbpusd', 'usdcny', 'audusd']);
+const NON_US_SESSION_FIELDS = new Set(['kospi', 'kosdaq', 'btc', 'eth', 'usdkrw', 'usdjpy', 'eurusd', 'gbpusd', 'usdcny', 'audusd']);
 export const US_SESSION_HISTORY_FIELDS = Object.freeze(HIST_MARKET_FIELDS.filter((field) => !NON_US_SESSION_FIELDS.has(field)));
 export function heldUsSessionFields(hist, nowMs = Date.now(), lookbackDays = 10, fields = US_SESSION_HISTORY_FIELDS) {
   const basis = latestCompletedUsSession(nowMs);

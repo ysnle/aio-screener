@@ -1,0 +1,1251 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "productVersion": "60.84",
+  "summary": {
+    "cases": 58,
+    "matched": 39,
+    "mismatched": 19
+  },
+  "liveInputs": {
+    "referenceRecords": 53,
+    "referenceUniqueCusips": 49,
+    "referenceConflicts": [],
+    "gdpRows": 24,
+    "gdpRepeatedOrBackwards": 0,
+    "capexMembers": 5,
+    "capexPublishedAlignedQuarters": 8,
+    "capexUniqueRowReuse": [],
+    "historyRows": 420,
+    "carried": {
+      "spx": {
+        "filledRows": 335,
+        "datedObservations": 301,
+        "countedByApp": 335
+      },
+      "vix": {
+        "filledRows": 336,
+        "datedObservations": 301,
+        "countedByApp": 336
+      },
+      "fg": {
+        "filledRows": 334,
+        "datedObservations": 334,
+        "countedByApp": 334
+      },
+      "kospi": {
+        "filledRows": 328,
+        "datedObservations": 293,
+        "countedByApp": 328
+      }
+    },
+    "shellTickerSamples": {
+      "HEI": true,
+      "HEI-A": false,
+      "BRK": false,
+      "BRK-B": true,
+      "LEN": false,
+      "LEN-B": false
+    },
+    "publishedRates": {
+      "from": "1986-01-02",
+      "to": "2026-11-27",
+      "n": 40,
+      "bear": 8,
+      "fastN": 32,
+      "fastBear": 4
+    }
+  },
+  "results": [
+    {
+      "id": "SCN-01",
+      "unit": "scenarios/correction-base-rates.js:correctionEpisodes",
+      "input": [
+        100,
+        93,
+        100
+      ],
+      "expected": [
+        {
+          "bear": false,
+          "sessionsToDepth": 1
+        }
+      ],
+      "actual": [],
+      "match": false
+    },
+    {
+      "id": "SCN-02",
+      "unit": "scenarios/correction-base-rates.js:correctionEpisodes",
+      "input": [
+        100,
+        92,
+        80,
+        100
+      ],
+      "expected": [
+        {
+          "bear": true,
+          "sessionsToDepth": 1
+        }
+      ],
+      "actual": [
+        {
+          "bear": false,
+          "sessionsToDepth": 1
+        }
+      ],
+      "match": false
+    },
+    {
+      "id": "SCN-03",
+      "unit": "scenarios/correction-base-rates.js:correctionEpisodes",
+      "input": [
+        [
+          100,
+          92.99,
+          100
+        ],
+        [
+          100,
+          92,
+          79.99,
+          100
+        ],
+        [
+          100,
+          93.01,
+          100
+        ]
+      ],
+      "expected": [
+        [
+          {
+            "bear": false,
+            "sessionsToDepth": 1
+          }
+        ],
+        [
+          {
+            "bear": true,
+            "sessionsToDepth": 1
+          }
+        ],
+        []
+      ],
+      "actual": [
+        [
+          {
+            "bear": false,
+            "sessionsToDepth": 1
+          }
+        ],
+        [
+          {
+            "bear": true,
+            "sessionsToDepth": 1
+          }
+        ],
+        []
+      ],
+      "match": true
+    },
+    {
+      "id": "SCN-04",
+      "unit": "scenarios/correction-base-rates.js:correctionEpisodes",
+      "input": [
+        100,
+        91
+      ],
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "SCN-05",
+      "unit": "scripts/build-scenario-outcomes.mjs:buildScenarioOutcomes",
+      "input": "10 sequential exact 7% corrections and recoveries",
+      "expected": [
+        10,
+        0
+      ],
+      "actual": null,
+      "match": false
+    },
+    {
+      "id": "SCN-06",
+      "unit": "scenarios/correction-base-rates.js:correctionReading",
+      "input": "current 93 against published high 100",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "match": false
+    },
+    {
+      "id": "MAC-01",
+      "unit": "macro/liquidity-growth.js:annualizedQuarterlySeries",
+      "input": [
+        [
+          "2026-01-01",
+          100
+        ],
+        [
+          "2026-02-01",
+          102
+        ]
+      ],
+      "expected": [],
+      "actual": [
+        8.243216
+      ],
+      "match": false
+    },
+    {
+      "id": "MAC-02",
+      "unit": "macro/liquidity-growth.js:annualizedQuarterlySeries",
+      "input": [
+        [
+          "2026-01-01",
+          100
+        ],
+        [
+          "2026-01-01",
+          102
+        ]
+      ],
+      "expected": [],
+      "actual": [
+        8.243216
+      ],
+      "match": false
+    },
+    {
+      "id": "MAC-03",
+      "unit": "macro/liquidity-growth.js:annualizedQuarterlySeries",
+      "input": [
+        [
+          "2026-04-01",
+          100
+        ],
+        [
+          "2026-01-01",
+          102
+        ]
+      ],
+      "expected": [],
+      "actual": [
+        8.243216
+      ],
+      "match": false
+    },
+    {
+      "id": "MAC-04",
+      "unit": "macro/liquidity-growth.js:annualizedQuarterlySeries",
+      "input": [
+        [
+          "2025-10-01",
+          100
+        ],
+        [
+          "2026-01-01",
+          102
+        ]
+      ],
+      "expected": [
+        8.243216
+      ],
+      "actual": [
+        8.243216
+      ],
+      "match": true
+    },
+    {
+      "id": "MAC-05",
+      "unit": "macro/liquidity-growth.js:annualizedQuarterlySeries",
+      "input": [
+        [
+          "2025-10-01",
+          100
+        ],
+        [
+          "2026-04-01",
+          102
+        ]
+      ],
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "MAC-06",
+      "unit": "macro/liquidity-growth.js:monthlyYoySeries",
+      "input": [
+        [
+          "2024-02-29",
+          100
+        ],
+        [
+          "2025-02-01",
+          112
+        ]
+      ],
+      "expected": [
+        12
+      ],
+      "actual": [
+        12
+      ],
+      "match": true
+    },
+    {
+      "id": "MAC-07",
+      "unit": "macro/liquidity-growth.js:netLiquiditySeries",
+      "input": "Fed 8,000,000m; TGA 500,000m; RRP 200bn, TGA lag 7d/8d/future 1d",
+      "expected": [
+        [
+          7300
+        ],
+        [],
+        []
+      ],
+      "actual": [
+        [
+          7300
+        ],
+        [],
+        []
+      ],
+      "match": true
+    },
+    {
+      "id": "THM-01",
+      "unit": "themes/ai-capex-quarters.js:hyperscalerQuarters",
+      "input": {
+        "anchors": [
+          "2026-03-31",
+          "2026-06-30"
+        ],
+        "secondIssuer": [
+          "2026-05-16"
+        ]
+      },
+      "expected": 1,
+      "actual": 2,
+      "match": false
+    },
+    {
+      "id": "THM-02",
+      "unit": "themes/ai-capex-quarters.js:hyperscalerQuarters",
+      "input": {
+        "anchors": [
+          "2026-03-31",
+          "2026-06-30"
+        ],
+        "secondIssuer": [
+          "2026-02-28",
+          "2026-05-31"
+        ]
+      },
+      "expected": [
+        [
+          "2026-03-31",
+          15
+        ],
+        [
+          "2026-06-30",
+          15
+        ]
+      ],
+      "actual": [
+        [
+          "2026-03-31",
+          15
+        ],
+        [
+          "2026-06-30",
+          15
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "ID-01",
+      "unit": "instruments/ticker-exact.js:buildReferenceTickerMap",
+      "input": [
+        "AAA",
+        "BBB"
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "actual": [
+        "BBB",
+        "AAA"
+      ],
+      "match": false
+    },
+    {
+      "id": "ID-02",
+      "unit": "instruments/ticker-exact.js:resolveExactTicker",
+      "input": "same mapping, cross-source conflict, preferred share",
+      "expected": [
+        "AAA",
+        null,
+        null
+      ],
+      "actual": [
+        "AAA",
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "NEWS-01",
+      "unit": "news/article-tickers.js:articleTickers",
+      "input": "$HEI-A shares rise",
+      "expected": [
+        "HEI-A"
+      ],
+      "actual": [
+        "HEI",
+        "HEI-A"
+      ],
+      "match": false
+    },
+    {
+      "id": "NEWS-02",
+      "unit": "news/article-tickers.js:articleTickers",
+      "input": [
+        "HEI-A shares rise",
+        "Former FTX COO joins NVDA",
+        "$ARM shares rise",
+        "ARM of a crane"
+      ],
+      "expected": [
+        [
+          "HEI-A"
+        ],
+        [
+          "NVDA"
+        ],
+        [
+          "ARM"
+        ],
+        []
+      ],
+      "actual": [
+        [
+          "HEI-A",
+          "HEI"
+        ],
+        [
+          "NVDA"
+        ],
+        [
+          "ARM"
+        ],
+        []
+      ],
+      "match": false
+    },
+    {
+      "id": "NEWS-03",
+      "unit": "scripts/lib/news-ticker-seeds.mjs:newsTickerReaders",
+      "input": "$HEI-A shares rise, HEI-A absent from the actual news symbol list",
+      "expected": [],
+      "actual": [
+        "HEI"
+      ],
+      "match": false
+    },
+    {
+      "id": "BRF-01",
+      "unit": "briefing/event-briefs.js:parseUsdPerShare",
+      "input": "-$-0.12",
+      "expected": null,
+      "actual": -0.12,
+      "match": false
+    },
+    {
+      "id": "BRF-02",
+      "unit": "briefing/event-briefs.js:parseUsdPerShare",
+      "input": [
+        "$(0.12)",
+        "$1.23",
+        "-$0.12",
+        "$0.12 to $0.15"
+      ],
+      "expected": [
+        -0.12,
+        1.23,
+        -0.12,
+        null
+      ],
+      "actual": [
+        -0.12,
+        1.23,
+        -0.12,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "BRF-03",
+      "unit": "briefing/event-briefs.js:parseUsdAmount/formatKrw",
+      "input": [
+        "$5 billion",
+        "$5 billion to $6 billion",
+        "$1,902,418",
+        "104,615,483 million KRW"
+      ],
+      "expected": [
+        5000000000,
+        null,
+        null,
+        "104.62조원"
+      ],
+      "actual": [
+        5000000000,
+        null,
+        null,
+        "104.62조원"
+      ],
+      "match": true
+    },
+    {
+      "id": "BRF-04",
+      "unit": "briefing/event-briefs.js:formatKrw",
+      "input": [
+        null,
+        0
+      ],
+      "expected": [
+        null,
+        "0원"
+      ],
+      "actual": [
+        "0원",
+        "0원"
+      ],
+      "match": false
+    },
+    {
+      "id": "BRF-05",
+      "unit": "briefing/event-briefs.js:releaseSession",
+      "input": "date-only 11/27 and 17:59Z/18:00Z around NY 13:00 half-day close",
+      "expected": [
+        [
+          "2026-11-27",
+          false
+        ],
+        [
+          "2026-11-27",
+          false
+        ],
+        [
+          "2026-11-27",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "2026-11-27",
+          false
+        ],
+        [
+          "2026-11-27",
+          false
+        ],
+        [
+          "2026-11-27",
+          true
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "PF-01",
+      "unit": "portfolio/cash.js:convertCashBalances",
+      "input": {
+        "currency": "USD",
+        "amount": true
+      },
+      "expected": [
+        false,
+        1,
+        null
+      ],
+      "actual": [
+        true,
+        0,
+        1
+      ],
+      "match": false
+    },
+    {
+      "id": "PF-02",
+      "unit": "portfolio/cash.js:convertCashBalances",
+      "input": [
+        "USD 100 + KRW bad",
+        "USD 100 + KRW 200 without FX",
+        "USD 100 + KRW 0"
+      ],
+      "expected": [
+        [
+          false,
+          1,
+          null
+        ],
+        [
+          false,
+          0,
+          null
+        ],
+        [
+          true,
+          0,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          false,
+          1,
+          null
+        ],
+        [
+          false,
+          0,
+          null
+        ],
+        [
+          true,
+          0,
+          100
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "PF-03",
+      "unit": "portfolio/cash.js:convertCashBalances",
+      "input": {
+        "amount": 100,
+        "target": "USD"
+      },
+      "expected": [
+        false,
+        null
+      ],
+      "actual": [
+        true,
+        100
+      ],
+      "match": false
+    },
+    {
+      "id": "PF-04",
+      "unit": "data/portfolio-cash.js:readCashBalances→portfolio/cash.js",
+      "input": {
+        "USD": true
+      },
+      "expected": [
+        false,
+        0,
+        null
+      ],
+      "actual": [
+        true,
+        0,
+        1
+      ],
+      "match": false
+    },
+    {
+      "id": "PF-05",
+      "unit": "data/portfolio-cash.js:readCashBalances",
+      "input": {
+        "USD": 0
+      },
+      "expected": [
+        true,
+        [
+          {
+            "currency": "USD",
+            "amount": 0
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "currency": "USD",
+            "amount": 0
+          }
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "ENT-01",
+      "unit": "entity/business-profiles.js:businessProfileFor",
+      "input": "a different issuer profile and exact issuer without a profile",
+      "expected": [
+        null,
+        "unavailable"
+      ],
+      "actual": [
+        null,
+        "unavailable"
+      ],
+      "match": true
+    },
+    {
+      "id": "ENT-02",
+      "unit": "entity/business-profiles.js:safeSourceUrl",
+      "input": [
+        "https://example.org/filing",
+        "http://example.org/filing",
+        "https://name@example.org/filing"
+      ],
+      "expected": [
+        "https://example.org/filing",
+        null,
+        null
+      ],
+      "actual": [
+        "https://example.org/filing",
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "FIN-01",
+      "unit": "fundamental/analysis-read.js:dcfValue",
+      "input": {
+        "fcf": 100,
+        "g": 0,
+        "r": 0.1,
+        "terminal": 0,
+        "years": 1
+      },
+      "expected": 1000,
+      "actual": 1000,
+      "match": true
+    },
+    {
+      "id": "FIN-02",
+      "unit": "fundamental/analysis-read.js:dcfValue",
+      "input": {
+        "fcf": 100,
+        "g": 0,
+        "r": 0.1,
+        "terminal": 0.1,
+        "years": 1
+      },
+      "expected": null,
+      "actual": null,
+      "match": true
+    },
+    {
+      "id": "MST-01",
+      "unit": "masters/corporate-actions.js:detectSplitSuspects",
+      "input": "2x shares, 0.5x price, 3 distinct or same filer IDs",
+      "expected": [
+        {
+          "shareRatio": 2,
+          "priceRatio": 0.5,
+          "filers": 3
+        },
+        null
+      ],
+      "actual": [
+        {
+          "shareRatio": 2,
+          "priceRatio": 0.5,
+          "filers": 3
+        },
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "NUM-01",
+      "unit": "shared/number.js:finiteNumber/readNumber",
+      "input": [
+        "12",
+        " ",
+        true,
+        0
+      ],
+      "expected": [
+        null,
+        12,
+        null,
+        null,
+        0
+      ],
+      "actual": [
+        null,
+        12,
+        null,
+        null,
+        0
+      ],
+      "match": true
+    },
+    {
+      "id": "NUM-02",
+      "unit": "shared/number.js:quantileSorted/pearson/surprisePct",
+      "input": "R7 90th; constant pair; loss -0.25 vs -0.50; zero basis",
+      "expected": [
+        28,
+        null,
+        50,
+        null
+      ],
+      "actual": [
+        28,
+        null,
+        50,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "RULE-01",
+      "unit": "shared/latch.js:latchedState",
+      "input": "enter >= 25; exit <= 18; 25, 20, then optionally 18",
+      "expected": [
+        {
+          "on": true,
+          "since": "a"
+        },
+        {
+          "on": false,
+          "since": null
+        }
+      ],
+      "actual": [
+        {
+          "on": true,
+          "since": "a"
+        },
+        {
+          "on": false,
+          "since": null
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "IS-01",
+      "unit": "knowledge/evidence.js:createEvidenceRegistry",
+      "input": "same ID and URL, conflicting permissions",
+      "expected": [
+        "allowedUse",
+        null
+      ],
+      "actual": [
+        "allowedUse",
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "CONTENT-01",
+      "unit": "content/capability-manifest.js:auditCapabilityClaims",
+      "input": "unregistered capability with no claim mode",
+      "expected": [
+        false,
+        [
+          "unknown-capability",
+          "claim-mode-missing"
+        ]
+      ],
+      "actual": [
+        false,
+        [
+          "unknown-capability",
+          "claim-mode-missing"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "NAR-01",
+      "unit": "narrative/lens-registry.js:historyFieldLast",
+      "input": "one market field carried forward from March 1 to March 2",
+      "expected": "2026-03-01",
+      "actual": "2026-03-01",
+      "match": true
+    },
+    {
+      "id": "NAR-02",
+      "unit": "narrative/lens-registry.js:historyFieldLast",
+      "input": "three rows, one explicitly carried original observation, two copies",
+      "expected": 1,
+      "actual": 3,
+      "match": false
+    },
+    {
+      "id": "GUIDE-01",
+      "unit": "guide/lessons.js:selectScreenLessons",
+      "input": "single-stock technical page, 2 items",
+      "expected": [
+        [
+          "breakout-without-volume",
+          null
+        ],
+        [
+          "extended-entry",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "breakout-without-volume",
+          null
+        ],
+        [
+          "extended-entry",
+          null
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "RES-01",
+      "unit": "research/reference.js:researchReference",
+      "input": "not loaded, failed, schema mismatch, empty valid",
+      "expected": [
+        "loading",
+        "unavailable",
+        "unavailable",
+        "empty"
+      ],
+      "actual": [
+        "loading",
+        "unavailable",
+        "unavailable",
+        "empty"
+      ],
+      "match": true
+    },
+    {
+      "id": "MKT-01",
+      "unit": "market/session/page-close.js:pageCloseDate/otherCloseLabel",
+      "input": [
+        "2026-07-06T15:00Z",
+        "2026-07-06T21:00Z",
+        "older close 2026-07-02"
+      ],
+      "expected": [
+        null,
+        "2026-07-06",
+        "7/2 미국 종가 기준"
+      ],
+      "actual": [
+        null,
+        "2026-07-06",
+        "7/2 미국 종가 기준"
+      ],
+      "match": true
+    },
+    {
+      "id": "DATA-01",
+      "unit": "data/contracts/source-kind.js:isDecisionEligibleSourceKind",
+      "input": [
+        "T1_OFFICIAL",
+        "T2_LICENSED",
+        "unregistered",
+        "T4_UNVERIFIED"
+      ],
+      "expected": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "DATA-02",
+      "unit": "data/contracts/source-kind.js:isReferenceEligibleSourceKind",
+      "input": [
+        "T1_OFFICIAL",
+        "T4_REFERENCE",
+        "unregistered"
+      ],
+      "expected": [
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "AI-01",
+      "unit": "ai/response/answer-envelope.js:splitAnswerText",
+      "input": [
+        "sentence + partial marker",
+        "sentence + truncated JSON",
+        "sentence + complete metadata"
+      ],
+      "expected": [
+        [
+          "끝났다.",
+          "missing"
+        ],
+        [
+          "끝났다.",
+          "incomplete"
+        ],
+        [
+          "끝났다.",
+          "ok"
+        ]
+      ],
+      "actual": [
+        [
+          "끝났다.",
+          "missing"
+        ],
+        [
+          "끝났다.",
+          "incomplete"
+        ],
+        [
+          "끝났다.",
+          "ok"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "AI-02",
+      "unit": "worker/openai-usage.mjs:createOpenAiReceiptObserver",
+      "input": "UTF-8 byte chunks, complete / max output / canceled / truncated tail",
+      "expected": [
+        15,
+        15,
+        null,
+        null
+      ],
+      "actual": [
+        15,
+        15,
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "NAV-01",
+      "unit": "platform/route-hash.js:splitRouteHash",
+      "input": "#ticker/BRK-B?note=a%2Bb&tag=x&tag=y",
+      "expected": [
+        "ticker",
+        "BRK-B",
+        "a+b",
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "actual": [
+        "ticker",
+        "BRK-B",
+        "a+b",
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "NAV-02",
+      "unit": "app/router.js:parseRouteDeepLink/routeDeepLinkHash",
+      "input": "update view on a path-form instrument link, and an unknown route",
+      "expected": [
+        [
+          "ticker",
+          "BRK-B",
+          "issues"
+        ],
+        null
+      ],
+      "actual": [
+        [
+          "ticker",
+          "BRK-B",
+          "issues"
+        ],
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "PLATFORM-01",
+      "unit": "platform/storage.js:createStorageGateway",
+      "input": "all Web Storage calls denied",
+      "expected": [
+        "fallback",
+        false,
+        false
+      ],
+      "actual": [
+        "fallback",
+        false,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "STATE-01",
+      "unit": "state/memoize.js:createSelector",
+      "input": "same selected array, changed unrelated field; then a fresh array",
+      "expected": [
+        true,
+        false,
+        2
+      ],
+      "actual": [
+        true,
+        false,
+        2
+      ],
+      "match": true
+    },
+    {
+      "id": "SCREEN-01",
+      "unit": "screener/factor-ranks.js:rankingPopulationExclusion",
+      "input": "ETF, SIC 6770, expanded stocks 999,999 / 1,000,000 USD, pinned 8% / 1%",
+      "expected": [
+        "fund",
+        "spac",
+        "illiquid",
+        null,
+        "pinned"
+      ],
+      "actual": [
+        "fund",
+        "spac",
+        "illiquid",
+        null,
+        "pinned"
+      ],
+      "match": true
+    },
+    {
+      "id": "TECH-01",
+      "unit": "technical/bands.js:recentDrop",
+      "input": "just on and below −2×ADR; ADR=0",
+      "expected": [
+        [
+          -2,
+          false
+        ],
+        [
+          -2,
+          true
+        ],
+        null
+      ],
+      "actual": [
+        [
+          -2,
+          false
+        ],
+        [
+          -2,
+          true
+        ],
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "OPS-01",
+      "unit": "scripts/lib/atomic-write.mjs:atomicWriteJsonSync",
+      "input": "write two revisions to one temporary fixture path",
+      "expected": [
+        {
+          "revision": 2
+        },
+        [
+          "release.json"
+        ]
+      ],
+      "actual": [
+        {
+          "revision": 2
+        },
+        [
+          "release.json"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "OPS-02",
+      "unit": "scripts/lib/data-publish-sets.mjs:outsideDataRoot",
+      "input": [
+        "public-data/data.json",
+        "public-data-old/data.json",
+        "src/app.js"
+      ],
+      "expected": [
+        "public-data-old/data.json",
+        "src/app.js"
+      ],
+      "actual": [
+        "public-data-old/data.json",
+        "src/app.js"
+      ],
+      "match": true
+    },
+    {
+      "id": "NAR-03",
+      "unit": "narrative/lens-registry.js:pageLensReads",
+      "input": "pinned 420 rows of published history, rendered source coverage for signal",
+      "expected": [
+        "S&P 500 종가 301거래일",
+        "VIX 종가 301거래일",
+        "코스피 종가 293거래일"
+      ],
+      "actual": [
+        "S&P 500 종가 335거래일",
+        "VIX 종가 336거래일",
+        "코스피 종가 328거래일"
+      ],
+      "match": false
+    }
+  ]
+}

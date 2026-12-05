@@ -1,22 +1,31 @@
-// A screen's tie to the market story, right above its AI reading: ONE line answering that screen's own question
-// (domain/market/story/screen-story.js SCREEN_FACE — the screen's own sentence from screen-tie.js, or an opening line the
-// screen owns). The full reading lives on 오늘 and 시장 상태; a screen with none of its lines today shows the session's
-// one-line summary and a link to 오늘, never the paragraph.
+// A screen's tie to the market story, right above its AI reading: the screen's own sentence (screen-tie.js, its verdict
+// beside the session's shape, or an opening line the screen owns — screen-story.js SCREEN_FACE) and the bridge clauses
+// that join its blocks when they read against each other (bridges.js). The day's other clauses are the day narrative's
+// (day-narrative.js); they fill the AI reading's place while it is empty (screen-reading.js `rule`), never this line.
 import { screenFaceLine } from '../../domain/market/story/screen-story.js';
 import { screenTieOf } from '../../domain/market/story/screen-tie.js';
+import { dayNarrative, narrativeFor } from '../../domain/market/story/day-narrative.js';
+import { bridgesFor } from '../../domain/market/story/bridges.js';
+import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
-import { openingLine, readMarketOpening } from './market-story.js';
+import { bridgeLinkButton, openingLine, readMarketOpening } from './market-story.js';
 import { el } from './dom.js';
-import { MARKET_DAY } from '../../data/artifact-registry.js';
+import { faceUnits } from '../../domain/content/face-terms.js';
+import { MARKET_DAY, EVENT_BRIEFS, EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
 
 /**
- * Paints `#<screen>-story` (made on first use, before `#<screen>-screen-reading`). Returns whether any line is shown.
+ * Paints `#<screen>-story` (made on first use, before `#<screen>-screen-reading`). Returns { shown, rule }: whether a line
+ * is shown, and the day narrative's clauses for the screen (the caller hands them to renderScreenReading as `rule`).
  * `context`: what only the page holds — `playbook` (테마와 섹터, 한국), `readings` (the index cards 기술적 분석 draws), `extra`
- * (lines of the screen's own, { id, label, said }, painted after its line: 한국's US-to-KOSPI link).
+ * (lines of the screen's own, { id, label, said }, painted after its line), `bridge` (bridges.js inputs the page holds),
+ * `headBefore` (an element id: the screen's line is the view's head sentence, DESIGN §6.1-1 — marked [data-headline] and
+ * the block placed before that element, at the top of the view, instead of above the AI reading), `head` (the line is the
+ * view's head and the page moves the block itself).
  */
-export function renderStoryTie({ documentRef: doc, root, screen, context = {} }) {
-  const anchor = doc?.getElementById?.(`${screen}-screen-reading`);
-  if (!anchor) return false;
+export function renderStoryTie({ documentRef: doc, root, screen, context = {}, nowMs = Date.now() }) {
+  const headAt = context.headBefore ? doc?.getElementById?.(context.headBefore) : null;
+  const anchor = headAt || doc?.getElementById?.(`${screen}-screen-reading`);
+  if (!anchor) return { shown: false, rule: [] };
   let host = doc.getElementById(`${screen}-story`);
   if (!host) {
     host = el(doc, 'section', null, 'story-tie');
@@ -28,18 +37,35 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {} })
   try { interpretation = marketInterpretation(root); } catch (_) { interpretation = null; }
   const opening = readMarketOpening(root, interpretation);
   const inputs = interpretation?.inputs || {};
-  const tie = screenTieOf(screen, { opening, regime: interpretation?.regime || null, history: inputs.history || root?._aioHistory || [],
-    macroHistory: inputs.macroHistory || root?._aioMacroHistory || null, playbook: context.playbook || null, readings: context.readings || null, day: root?.[MARKET_DAY.key] || null });
+  const history = inputs.history || root?._aioHistory || [];
+  const day = root?.[MARKET_DAY.key] || null;
+  const tie = screenTieOf(screen, { opening, regime: interpretation?.regime || null, history,
+    macroHistory: inputs.macroHistory || root?._aioMacroHistory || null, playbook: context.playbook || null, readings: context.readings || null, day });
   const face = screenFaceLine(screen, { opening, tie });
-  const first = face ? openingLine(doc, face.line) : null;
-  if (first && face.summary) {
-    const link = el(doc, 'button', '오늘에서 보기', 'flow-next-link');
-    link.type = 'button';
-    link.dataset.action = 'showPage';
-    link.dataset.arg = 'home';
-    first.append(doc.createTextNode(' '), link);
-  }
-  host.replaceChildren(...(first ? [first] : []), ...(context.extra || []).map((line) => openingLine(doc, line)));
+  const narrative = dayNarrative({ opening, day, regime: interpretation?.regime || null, briefs: root?.[EVENT_BRIEFS.key] || null, calendar: root?.[EARNINGS_CALENDAR.key] || null,
+    nowMs, advanceRatio: opening?.available ? sessionAdvanceRatio(history, opening.asOf) : null, bridge: context.bridge || {} });
+  // `context.elsewhere`: bridge ids another block of the screen prints as its own reading (투자 심리's cooling clause is the
+  // 가격 온도 block's line) — left out here unless it would leave the head empty.
+  const held = bridgesFor(screen, narrative.input);
+  const kept = held.filter((row) => !(context.elsewhere || []).includes(row.id));
+  // A pair owned by another screen comes as its clause plus a link line to the owner (bridges.js owner/link).
+  const bridges = (kept.length || face?.line ? kept : held).map((row) => {
+    const line = el(doc, 'p', row.said, 'opening-line story-tie__bridge');
+    const go = row.link ? bridgeLinkButton(doc, row.link) : null;
+    if (go) line.append(doc.createTextNode(' '), go);
+    return line;
+  });
+  // A screen with no line of its own (뉴스) heads with its first day clause; that clause then leaves the reading's stand-in.
+  const clauses = narrativeFor(screen, narrative);
+  const head = face?.line || (headAt && clauses.length ? { id: 'narrative', label: '', said: { text: clauses[0] } } : null);
+  // A view's head reads rate moves in %p, not bp (face-terms.js faceUnits); the claim keeps its bp figure for the AI.
+  const shownHead = head && (headAt || context.head) ? { ...head, said: { ...head.said, text: faceUnits(head.said.text) } } : head;
+  const faceNode = shownHead ? openingLine(doc, shownHead) : null;
+  // `head`: the line is the view's head where the page places the block itself (금리와 환율 › 금리, market.js).
+  const lines = [...(faceNode ? [faceNode] : []), ...bridges, ...(context.extra || []).map((line) => openingLine(doc, line))];
+  // Without a face line or a day clause (시장 폭 on a quiet day), the first bridge is the view's head.
+  if (lines.length && (headAt || context.head)) lines[0].dataset.headline = '';
+  host.replaceChildren(...lines);
   host.hidden = !host.childElementCount;
-  return !host.hidden;
+  return { shown: !host.hidden, rule: !face && head ? clauses.slice(1) : clauses };
 }

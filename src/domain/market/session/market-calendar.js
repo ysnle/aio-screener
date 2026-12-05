@@ -118,7 +118,9 @@ export function usWeekendClosed(nowMs = Date.now()) {
 }
 
 // One list each (an index missing here, e.g. ^NDX/^SOX/RSP, would read its settled close as a continuous quote for 2 h).
-export const US_CASH_INDEX = /^\^(GSPC|IXIC|NDX|DJI|RUT|SOX)$/; // close at the bell, no extended prints
+// Close at the bell, no extended prints. Cboe SKEW, VIX9D and ICE MOVE settle 15-70 minutes after the bell (history.json
+// 11/27-12/03: 21:15Z, 21:17Z, 22:00Z) and print nothing off session; outside this list they read as a 2-hour-late quote.
+export const US_CASH_INDEX = /^\^(GSPC|IXIC|NDX|DJI|RUT|SOX|SKEW|VIX9D|MOVE)$/;
 export const US_SESSION_FUND = /^(SOXX|SMH|RSP|TLT|XLP|XLU|XLV)$/; // history's US funds, NYSE session
 export const US_EXTENDED_INDEX = /^\^(VIX|VIX3M|TNX|IRX)$/; // regular close plus off-session prints
 
@@ -358,6 +360,15 @@ function datePoint(calendarKey, value) {
   if (cache.size >= 20000) cache.clear();
   cache.set(value, point);
   return point;
+}
+/** The first of the `sessions` open sessions that end on `date` (inclusive): the first session a return over that many
+ * sessions holds (ret1m's 21 → 12/4's month starts 11/5). null for a bad date. */
+export function firstOfSessionsEndingAt(date, sessions, market = 'US') {
+  const end = dateOnly(date);
+  if (!end || !(sessions >= 1)) return null;
+  const from = new Date(Date.parse(`${end}T12:00:00Z`) - Math.ceil(sessions * 1.6 + 14) * DAY_MS).toISOString().slice(0, 10);
+  const open = openSessionDatesBetween(from, end, { market, includeEnd: true, unknownYear: 'weekday' });
+  return open.length >= sessions ? open[open.length - sessions] : null;
 }
 export function countOpenSessionsBetween(fromDate, toDate, market = 'US') {
   const marketKey = String(market).toUpperCase();

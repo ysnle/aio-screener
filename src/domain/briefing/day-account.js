@@ -5,6 +5,7 @@
 // prices — and a fact belongs to one story only, in materiality order. What moved hard with nothing linked to it is kept
 // apart as unexplained; what is still ahead is a dated list. Nothing is scored here: rank and materiality are the ledger's.
 import { usThenKorea, marketOfSymbol } from '../market/session/session-time.js';
+import { liveBasis } from '../market/day/live-basis.js';
 import { UP_WORDS, DOWN_WORDS } from '../news/direction-words.js';
 import { CLAIM_WORDS, claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
@@ -207,7 +208,7 @@ export function reportFor(briefs, sym, date) {
     && (brief.reaction?.firstDate === date || (!brief.reaction?.firstDate && brief.eventDate === date))) || null;
 }
 
-export function buildDayAccount(day, { briefs = null, history = null, longrun = null } = {}) {
+export function buildDayAccount(day, { briefs = null, history = null, longrun = null, nowMs = Date.now() } = {}) {
   const facts = Array.isArray(day?.facts) ? day.facts : [];
   if (!facts.length) return { available: false, opening: '', claims: { opening: [], asOf: [] }, coverage: null, asOf: '', stories: [], more: [], unexplained: [], reported: [], ahead: [] };
   const byId = new Map(facts.map((fact) => [fact.id, fact]));
@@ -261,7 +262,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
       // The close date leads, so this day move is not read against a live quote chip or a week figure.
       const tail = !times.text ? NOTHING : kin.length > 1 ? say(' {largest.word}: {name}, {times}', { largest: largestClaim(largest, family), name: largest.label, times }) : say(' {times}', { times });
       // A 24-hour asset's open bucket (basis 'live', facts.js liveObservations) is measured from its last close, not a close itself.
-      const dateHead = !seed.date ? NOTHING : seed.basis === 'live' ? say('{base.date} 종가 대비 지금 ', { base: claim({ subject: subjectOf(seed), measure: 'close', asOf: seed.closeDate }) })
+      const dateHead = !seed.date ? NOTHING : seed.basis === 'live' ? say(liveBasis(seed, nowMs).fresh ? '{base.date} 종가 대비 지금 ' : '{base.date} 종가 대비 ', { base: claim({ subject: subjectOf(seed), measure: 'close', asOf: seed.closeDate }) })
         : say('{seed.date} 종가 ', { seed: changeClaim(seed) });
       tell(story, 'line', say('{date}{kin}.{tail}', { date: dateHead, kin: sayJoin(kin.map((fact) => named(fact, null, seed.date)), ', '), tail }));
       if (groups.length) {

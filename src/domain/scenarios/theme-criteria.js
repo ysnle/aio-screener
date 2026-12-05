@@ -1,13 +1,13 @@
 import { median } from '../themes/theme-medians.js'; // v59.70 (R9)
 import { finiteNumber as finite, signedText } from '../shared/number.js';
-import { windFor, WIND_LABELS, EXPOSURE_TAGS } from './exposures.js';
+import { windFor, WIND_LABELS } from './exposures.js';
 import { ABOVE50_FLOOR } from './theme-playbook.js';
-import { withDirectionParticle } from '../content/korean-particle.js';
 import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
-import { scenarioLead } from '../market/regime/scenario-lead.js';
 import { AXIS_LABELS, STATE_LABELS } from '../shared/market-vocabulary.js';
-import { whenText } from '../fundamental/earnings-schedule.js';
+import { whenText, earningsMoment } from '../fundamental/earnings-schedule.js';
+import { groupRevisions } from '../themes/group-revisions.js';
+import { memberRevision } from '../fundamental/consensus-limits.js';
 
 // Boundary contract: member numbers are read through the screener readiness contract, not row[key].
 const value = (row, key) => readRowNumber(row, key, 'calculation');
@@ -49,19 +49,38 @@ export function themeMemberStats(members = []) {
   };
 }
 
-/** Upcoming earnings of the members inside the published calendar week, after `after` (the close date). null = no calendar. */
-export function upcomingEarnings(calendar, symbols = [], { after = null } = {}) {
-  if (!Array.isArray(calendar?.earnings)) return null;
-  const wanted = new Set(symbols.map((symbol) => String(symbol).toUpperCase()));
-  return calendar.earnings.filter((row) => wanted.has(String(row?.symbol || '').toUpperCase()) && isIsoDay(String(row?.date || '')) && (!after || row.date > after))
-    .sort((a, b) => a.date.localeCompare(b.date) || String(a.symbol).localeCompare(String(b.symbol)));
+/** A calendar row's report is out at `nowMs`: its moment (earnings-moment.js atMs) has come, else its US day is before today's. */
+export function earningsPassed(row, nowMs = Date.now()) {
+  const at = earningsMoment(row)?.atMs;
+  return Number.isFinite(at) ? at <= nowMs : String(row?.date || '') < new Date(nowMs).toISOString().slice(0, 10);
 }
 
-/** Four-week estimate revisions summed over the members with a consensus row. null below minMembers. */
-export function revisionCounts(consensus, symbols = []) {
-  const rows = symbols.map((symbol) => consensus?.rows?.[String(symbol).toUpperCase()]?.fwd).filter((fwd) => fwd && finite(fwd.up4w) != null && finite(fwd.down4w) != null);
-  if (rows.length < R.minMembers) return null;
-  return { up: rows.reduce((sum, fwd) => sum + fwd.up4w, 0), down: rows.reduce((sum, fwd) => sum + fwd.down4w, 0), covered: rows.length, total: symbols.length };
+/**
+ * The members' reports in the published calendar week, split by the clock: `past` (out, latest first) and `ahead` (still to
+ * come, soonest first). null = no calendar. One split for the criteria, the member roles and the detail's 실적 발표 lines,
+ * so a report that came out never reads as upcoming in one place and as a result in another.
+ */
+export function themeEarnings(calendar, symbols = [], { nowMs = Date.now() } = {}) {
+  if (!Array.isArray(calendar?.earnings)) return null;
+  const wanted = new Set(symbols.map((symbol) => String(symbol).toUpperCase()));
+  const rows = calendar.earnings.filter((row) => wanted.has(String(row?.symbol || '').toUpperCase()) && isIsoDay(String(row?.date || '')))
+    .sort((a, b) => a.date.localeCompare(b.date) || String(a.symbol).localeCompare(String(b.symbol)));
+  return { past: rows.filter((row) => earningsPassed(row, nowMs)).reverse(), ahead: rows.filter((row) => !earningsPassed(row, nowMs)) };
+}
+
+/** Upcoming earnings of the members inside the published calendar week (themeEarnings ahead). null = no calendar. */
+export const upcomingEarnings = (calendar, symbols = [], options = {}) => themeEarnings(calendar, symbols, options)?.ahead ?? null;
+
+/**
+ * Four-week estimate revisions as members (themes/group-revisions.js, the rule the sector table, the AI layers and the
+ * stock page use): { up, down, dir, covered, total } — members leaning up, members leaning down, the group's side, members
+ * measured and members listed. Summed analyst counts (431 vs 69) let one heavily covered member outvote the theme. null
+ * below minMembers measured.
+ */
+export function revisionCounts(consensus, symbols = [], { nowMs = Date.now() } = {}) {
+  const group = groupRevisions({ symbols, consensus, now: nowMs, minMeasured: R.minMembers });
+  if (!group?.dir) return null;
+  return { up: group.up, down: group.down, dir: group.dir, covered: group.measured, total: group.listed };
 }
 
 // A report's moment is the one earnings wording (earnings-schedule.js whenText: US day and session, Korean day when known).
@@ -69,9 +88,9 @@ export function revisionCounts(consensus, symbols = []) {
 /**
  * The six theme criteria. Returns { headline, items: [{ id, label, met, value, principle }], met, known, total, unmet, countText }.
  * `benchmark` is the market's marketWindowReturns() result (ret1m/ret3m/ret6m, name); `regime` readMarketRegime(); `lead` the
- * crossroads lead item ({ title }).
+ * crossroads lead item ({ title }); `nowMs` the clock a report is judged out or ahead on.
  */
-export function themeCriteria({ row = null, members = [], benchmark = null, consensus = null, calendar = null, regime = null, lead = null, after = null } = {}) {
+export function themeCriteria({ row = null, members = [], benchmark = null, consensus = null, calendar = null, regime = null, lead = null, nowMs = Date.now() } = {}) {
   if (!row) return null;
   const stats = themeMemberStats(members);
   const symbols = members.map((member) => member.sym);
@@ -89,11 +108,11 @@ export function themeCriteria({ row = null, members = [], benchmark = null, cons
   items.push({ id: 'breadth', label: '참여 폭', principle: `구성 종목 ${ABOVE50_FLOOR}% 이상이 50일선 위에 있어야 소수 대형주가 아니라 테마 전체가 움직이는 것입니다.`,
     met: above == null ? null : above >= ABOVE50_FLOOR, value: above == null ? '미확인' : `50일선 위 ${above}%` });
   // 3. 이익 전망 방향
-  const rev = revisionCounts(consensus, symbols);
+  const rev = revisionCounts(consensus, symbols, { nowMs });
   items.push({ id: 'revisions', label: '이익 전망 방향', principle: '가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.',
-    met: rev ? rev.up > rev.down : null, value: rev ? `최근 4주 상향 ${rev.up}건, 하향 ${rev.down}건(${rev.covered}/${rev.total}종목)` : consensus ? `전망이 있는 종목 ${R.minMembers}개 미만` : '미확인' });
+    met: rev ? rev.dir === 'up' : null, value: rev ? `최근 4주 상향 우위 ${rev.up}종목, 하향 우위 ${rev.down}종목(전망 확인 ${rev.covered}/${rev.total}종목)` : consensus ? `전망이 있는 종목 ${R.minMembers}개 미만` : '미확인' });
   // 4. 촉매
-  const due = upcomingEarnings(calendar, symbols, { after });
+  const due = upcomingEarnings(calendar, symbols, { nowMs });
   const span = calendar?.weekStart && calendar?.weekEnd ? `${md(calendar.weekStart)}~${md(calendar.weekEnd)}` : '달력 주간';
   items.push({ id: 'catalyst', label: '촉매(다가오는 실적·일정)', principle: '실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.',
     met: due == null ? null : due.length > 0, value: due == null ? '미확인' : due.length ? `${span} 실적 ${due.length}건(${due.slice(0, 3).map((item) => `${item.symbol} ${whenText(item)}`).join('; ')}${due.length > 3 ? ' 외' : ''})` : `${span} 실적 예정 없음` });
@@ -143,9 +162,9 @@ export const MEMBER_ROLES = Object.freeze({
 });
 
 /** Roles per member: Map sym -> { role, upRevision, thin, earnings }. Roles need minMembers measured members. */
-export function memberRoles(members = [], { consensus = null, calendar = null, after = null } = {}) {
+export function memberRoles(members = [], { consensus = null, calendar = null, nowMs = Date.now() } = {}) {
   const stats = themeMemberStats(members);
-  const due = upcomingEarnings(calendar, members.map((member) => member.sym), { after }) || [];
+  const due = upcomingEarnings(calendar, members.map((member) => member.sym), { nowMs }) || [];
   const dueOf = new Map(due.map((item) => [String(item.symbol).toUpperCase(), item]));
   const out = new Map();
   const measured = stats.ret1mCount >= R.minMembers && stats.ret3mCount >= R.minMembers && stats.ret1m != null && stats.ret3m != null;
@@ -158,10 +177,10 @@ export function memberRoles(members = [], { consensus = null, calendar = null, a
       else if (p50 < 0 && r1 < stats.ret1m && r3 < stats.ret3m) role = 'dropout';
       else if (p50 >= 0 && r3 < stats.ret3m) role = 'laggard';
     }
-    const fwd = consensus?.rows?.[member.sym]?.fwd;
+    const lean = consensus?.rows?.[member.sym] ? memberRevision(consensus.rows[member.sym], nowMs) : null;
     const dollar = value(row, 'dollarVolume30d');
     const earning = dueOf.get(member.sym) || null;
-    out.set(member.sym, { role, upRevision: fwd && finite(fwd.up4w) != null && finite(fwd.down4w) != null ? fwd.up4w > fwd.down4w : null,
+    out.set(member.sym, { role, upRevision: lean ? lean === 'up' : null,
       thin: dollar != null && dollar < R.thinUsd, dollar, earnings: earning ? whenText(earning) : null });
   }
   return { roles: out, stats, measured };
@@ -199,30 +218,8 @@ export function macroMoves(history = [], regime = null) {
   return moves;
 }
 
-/**
- * '이 흐름의 이유' — only causes the data confirms: macro axes that moved × the theme's exposure tags (registry hypothesis),
- * estimate revisions, the ETF's RRG quadrant move, the lead scenario's wind, and same-day headlines naming members.
- * Returns [{ id, text }].
- */
-export function themeReasons({ row = null, tags = [], moves = [], crossroads = null, revisions = null, rrgMove = null, headlines = [] } = {}) {
-  const lines = [];
-  const items = Array.isArray(crossroads?.items) ? crossroads.items : [];
-  const linked = moves.map((move) => {
-    const branch = move.branch ? items.find((item) => item.id === move.branch) : null;
-    const wind = branch ? windFor(tags, branch) : 'none';
-    return wind === 'tail' || wind === 'head' ? `${move.text}(${shortTitle(branch.title)} 쪽 움직임, 이 테마에 ${WIND_LABELS[wind]})` : null;
-  }).filter(Boolean);
-  if (linked.length) lines.push({ id: 'macro', text: `최근 ${R.macroSessions}거래일 거시 축: ${linked.join(', ')}. 성격(${tags.map((tag) => EXPOSURE_TAGS[tag]).filter(Boolean).join(', ')})과 시나리오를 잇는 사전 기준이며, 인과를 측정한 값은 아닙니다.` });
-  // Three figures at most: the window and the two counts (the measured-member count left this face line, round 14-4).
-  if (revisions) lines.push({ id: 'revisions', text: `이익 전망: 최근 4주 구성 종목 상향 ${revisions.up}건, 하향 ${revisions.down}건${revisions.up > revisions.down ? ' — 가격 움직임에 전망 상향이 같이 있습니다' : revisions.down > revisions.up ? ' — 전망은 하향이 더 많습니다' : ''}.` });
-  if (rrgMove) lines.push({ id: 'rrg', text: rrgMove.from === rrgMove.to ? `섹터 회전: 대표 ETF ${rrgMove.etf}가 ${rrgMove.sessions}거래일 전과 같은 '${rrgMove.toWord}' 자리(SPY 대비).` : `섹터 회전: 대표 ETF ${rrgMove.etf}가 ${rrgMove.sessions}거래일 전 '${rrgMove.fromWord}'에서 지금 ${withDirectionParticle(`'${rrgMove.toWord}'`)} 옮겼습니다(SPY 대비).` });
-  // A tie has no single lead to read this theme against.
-  const leadRead = scenarioLead(crossroads);
-  const lead = leadRead.state === 'lead' ? leadRead.items[0] : null;
-  if (lead && row?.wind?.lead) lines.push({ id: 'scenario', text: `선두 시나리오 '${shortTitle(lead.title)}'(${lead.fit || `조건 ${lead.met}/${lead.total}`})에서 이 테마는 ${WIND_LABELS[row.wind.lead] || row.wind.lead}입니다.` });
-  if (headlines.length) lines.push({ id: 'news', text: `같은 날 보도: ${headlines.map((item) => `${item.sym} ${signedText(item.ret1d, 1)}% — ${item.title}`).join(' / ')}` });
-  return lines;
-}
+// A theme's '왜' is one sentence (src/domain/themes/theme-read.js themeReadSaid): price direction × estimate revisions ×
+// the representative stock's event × the rate state, from macroMoves and revisionCounts above.
 
 /** Which crossroads branches favour or burden this theme (the conditional scenarios), titles shortened. */
 export function themeScenarioSplit(tags = [], crossroads = null) {

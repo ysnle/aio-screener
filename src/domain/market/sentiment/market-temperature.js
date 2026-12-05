@@ -35,6 +35,9 @@ export const TEMPERATURE_PATHS = Object.freeze([
   Object.freeze({ id: 'momentum', label: '최근 속도(RSI·20일 수익률)' }),
   Object.freeze({ id: 'volatility', label: '변동성' })
 ]);
+// The extreme states in words that say what they measure: most components are the recent pace (RSI, 20-session return,
+// volatility), so a "cold" market can sit high in its 52-week range — "빠른 냉각" is the pace cooling, not a low price.
+export const TEMPERATURE_STATE_WORDS = Object.freeze({ cold: '빠른 냉각', hot: '빠른 과열' });
 export const TEMPERATURE_RULES = Object.freeze({
   rankWindow: 756, // three years of sessions: one year let a single long selloff redefine "normal"
   minRankSample: 252,

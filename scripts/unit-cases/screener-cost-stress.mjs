@@ -31,5 +31,5 @@ export default async function run({ load, fail }) {
     quantileSpreadNetByDate: points.map((p) => p.gross - p.cost), topQuintileMeanByDate: [1, 1, 1], bottomQuintileMeanByDate: [0, 0, 0]
   };
   const state = readValidationState({ metadata: { backtest }, root: {} });
-  if (state.costStress?.samples !== 3 || !/비용 두 배\(편도 40bp\)면 2026-02-02~2026-04-01 3회 시점 평균 -0\.23%p, 상위가 앞선 것 1회, 판단 불가/.test(state.sentence)) fail(`v60.72 the validation sentence carries the doubled-cost line: ${state.sentence}`);
+  if (state.costStress?.samples !== 3 || !/비용 두 배\(편도 0\.4%\)면 2026-02-02~2026-04-01 3회 시점 평균 -0\.23%p, 상위가 앞선 것 1회, 판단 불가/.test(state.sentence)) fail(`v60.72 the validation sentence carries the doubled-cost line: ${state.sentence}`);
 }

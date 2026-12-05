@@ -65,10 +65,7 @@ export default async function run({ load, fail }) {
   const tie = m.rotationReboundSaid(withLow, { word: '반등 시도' });
   ok(tie.text.includes('저점 뒤 반등은 반도체') && tie.text.includes('반등 단계는 반등 시도 그대로'), `rebound tie (${tie.text})`);
   ok(m.rotationReboundSaid(m.rotationReadOf({ themes, recent: recentOf(cases[0][1]), asOf, low: dates[13] }), { word: '반등 시도' }).text === '', 'no tie on a together state');
-  // 테마와 섹터: the day in one sentence with two figures, the windows' words with none, the pair rows by window.
-  const day = m.rotationDaySaid(tilt);
-  ok(day.text.startsWith('11/20 하루 반도체로 쏠림 — 가장 앞선 묶음은 반도체 +4.0%') && day.claims.length === 2, `day sentence (${day.text})`);
-  ok(m.rotationDaySaid(m.rotationReadOf({ themes, recent: recentOf(cases[0][1]), asOf })).claims.length === 1, 'together day: the reference only');
+  // 테마와 섹터: the windows' words with no figures, the pair rows by window.
   const words = m.rotationWindowsSaid(tilt);
   ok(words.text.startsWith('하루 반도체로 쏠림, 5거래일 반도체로 쏠림') && !words.claims.length, `window words (${words.text})`);
   const exitWords = m.rotationWindowsSaid(m.rotationReadOf({ themes, recent: recentOf(cases[4][1]), asOf })).text;
@@ -76,7 +73,9 @@ export default async function run({ load, fail }) {
   const pairs = m.rotationPairRows(tilt);
   ok(pairs.find((row) => row.id === 'semis-software')?.cells.d1.word === '반도체 우위' && pairs.find((row) => row.id === 'security-software')?.label === '보안 대 그 밖 소프트웨어', `pair rows (${JSON.stringify(pairs)})`);
   const lead = m.rotationPairLead(tilt, 'semiconductor');
-  ok(lead.text.startsWith('20거래일 반도체') && lead.text.endsWith('기술주 안에서 갈렸습니다.') && lead.claims.length === 2 && m.rotationPairLead(tilt, 'staples').text === '', `pair lead (${lead.text})`);
+  // v60.86: the pair's window carries its first and last session (the theme head's month is a different window).
+  const pw0 = m.rotationPairWindow(tilt, 'semiconductor');
+  ok(/^\d{1,2}\/\d{1,2}~\d{1,2}\/\d{1,2} 20거래일 반도체/.test(lead.text) && lead.text.startsWith(`${Number(pw0.win.first.slice(5, 7))}/${Number(pw0.win.first.slice(8))}~`) && lead.text.endsWith('기술주 안에서 갈렸습니다.') && lead.claims.length === 2 && m.rotationPairLead(tilt, 'staples').text === '', `pair lead (${lead.text})`);
   // The bars under the lead are on the lead's own window: the same values, furthest ahead first, the reference last.
   const pw = m.rotationPairWindow(tilt, 'semiconductor');
   const semisBar = pw?.bars.find((bar) => bar.id === 'semis');

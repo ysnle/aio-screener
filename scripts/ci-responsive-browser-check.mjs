@@ -117,10 +117,19 @@ try {
         check(!!card?.visible && card.left >= 0 && card.right <= viewport.width + 1 && card.top >= 0 && card.bottom <= viewport.height + 1, `${viewport.name}: a tap on an explained ${name} element must leave #aio-basis-card visible in the viewport (v57.81)`, card);
         // The bottom-left corner sits 0.4px under the sidebar's 단축키 button on tablet1024 and Chromium's touch
         // adjustment snaps the tap onto it, so the outside tap goes to the first spot with nothing interactive within 24px.
-        const outside = await page.evaluate(({ w, h }) => [[4, h - 4], [w - 4, h - 4], [w / 2, h - 4], [w - 4, 80], [w / 2, h / 2]].find(([x, y]) => [-24, 0, 24].every((dx) => [-24, 0, 24].every((dy) => {
-          const hit = document.elementFromPoint(Math.min(w - 1, Math.max(0, x + dx)), Math.min(h - 1, Math.max(0, y + dy)));
-          return !hit?.closest('a,button,input,select,textarea,summary,label,[role="button"],[tabindex],[data-action],#aio-basis-card');
-        }))) || [w - 4, h - 4], { w: viewport.width, h: viewport.height });
+        // v60.86: five fixed corners were all blocked on phone390 #macro when the late content let the page scroll (hub
+        // tabs, factor rows, tab bar), and the fallback corner was the tab bar's 더보기, so the "outside" tap opened the
+        // drawer. The point is now searched over the whole viewport, and no empty point is a failure, never a control tap.
+        const outside = await page.evaluate(({ w, h }) => {
+          const blocked = (x, y) => [-24, 0, 24].some((dx) => [-24, 0, 24].some((dy) => {
+            const hit = document.elementFromPoint(Math.min(w - 1, Math.max(0, x + dx)), Math.min(h - 1, Math.max(0, y + dy)));
+            return !hit || !!hit.closest('a,button,input,select,textarea,summary,label,[role="button"],[tabindex],[data-action],[title],[data-basis],[data-basis-zone],#aio-basis-card,#aio-tabbar');
+          }));
+          for (let y = h - 4; y >= 4; y -= 16) for (let x = 4; x <= w - 4; x += 16) if (!blocked(x, y)) return [x, y];
+          return null;
+        }, { w: viewport.width, h: viewport.height });
+        check(!!outside, `${viewport.name}: no empty point to tap outside the basis card`);
+        if (!outside) continue;
         await page.touchscreen.tap(outside[0], outside[1]);
         await page.waitForTimeout(150);
         check(await page.evaluate(() => document.getElementById('aio-basis-card')?.hidden === true), `${viewport.name}: a tap outside must close the basis card (v57.81)`);

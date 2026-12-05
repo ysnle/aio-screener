@@ -135,7 +135,7 @@ export function decisionFrameText(frame) {
   ].filter(Boolean);
   // windowDrawdown measures each later close against the case day's close, not against a peak inside the span.
   const cost = W.cost
-    ? `그 사이 -${W.cost.threshold}% 넘게 빠진 경우 ${has(W.cost.baseDrawdownShare) ? `${W.cost.drawdownShare}%(${W.cost.n}번 중 ${W.cost.drawdownCount}번), 평소 ${W.cost.baseDrawdownShare}%` : `${W.cost.n}번 중 ${W.cost.drawdownCount}번, 평소 비율 없음`}${has(W.cost.medianMaxDrawdown) ? ` · 사례일 종가 대비 가장 깊은 하락 중앙값 ${pct(W.cost.medianMaxDrawdown)}` : ''}${L?.relative ? ' (대표 ETF 자체 가격)' : ''}`
+    ? `그 사이 -${W.cost.threshold}% 넘게 빠진 경우 ${has(W.cost.baseDrawdownShare) ? `${W.cost.drawdownShare}%(${W.cost.n}번 중 ${W.cost.drawdownCount}번), 평소 ${W.cost.baseDrawdownShare}%` : `${W.cost.n}번 중 ${W.cost.drawdownCount}번, 평소 비율 없음`}${has(W.cost.medianMaxDrawdown) ? ` · 사례일 종가 대비 가장 깊은 하락 중간값 ${pct(W.cost.medianMaxDrawdown)}` : ''}${L?.relative ? ' (대표 ETF 자체 가격)' : ''}`
     : `과거 하락 폭: ${thin ? '사례가 적어 말하지 않음' : NO_DATA}`;
   const tradeoff = frame.tradeoff === 'better-odds-deeper-dips' ? '오른 경우와 중앙값은 평소보다 컸지만, 그 사이 크게 빠진 경우도 평소보다 많았습니다.' : '';
   const conflict = F.conflict ? `과거 표본과 어긋남 — 비슷한 때 ${F.conflict.sharePct}%, 평소 ${F.conflict.basePct}%(${F.conflict.n}번)` : '';
@@ -145,6 +145,32 @@ export function decisionFrameText(frame) {
     wrong: { conditions, conditionsLine: `빗나가는 조건: ${conditions.length ? conditions.join('; ') : '자료 없음'}`, cost },
     ground: GROUND_NOTES[F.ground] || ''
   };
+}
+
+/**
+ * The same legs as a face table: one plain conclusion line (no figure) and rows of { label, like, usual } — the case
+ * record beside the ordinary day — so no sentence carries the five or six figures decisionFrameText's lines hold.
+ * Null without a record.
+ */
+export function decisionFrameRows(frame) {
+  if (!frame?.likelihood) return null;
+  const { likelihood: L, opportunity: O, wrong: W } = frame;
+  const h = frame.horizon ? `${frame.horizon}거래일` : '같은 기간';
+  const moved = L.relative ? '지수를 앞선 비율' : '오른 비율';
+  const unit = L.relative ? '%p' : '%';
+  const conclusion = !L.strength.figures ? `과거 비슷한 때는 ${L.n}번뿐이라 비율보다 사례로 봅니다.`
+    : L.distinct === false ? '과거 비슷한 때 뒤의 흐름은 평소와 다르지 않았습니다.'
+      : L.upShare != null && L.baseUpShare != null ? `과거 비슷한 때 뒤에는 평소보다 ${L.upShare > L.baseUpShare ? '오른 경우가 많았습니다' : '오른 경우가 적었습니다'}.` : '과거 비슷한 때의 기록입니다.';
+  const rows = [];
+  if (L.strength.figures && L.upShare != null) rows.push({ label: `${h} 뒤 ${moved}`, like: `${L.upShare}% (${L.n}번 중 ${L.up}번)`, usual: L.baseUpShare != null ? `${L.baseUpShare}%` : '' });
+  else rows.push({ label: `${h} 뒤 ${moved}`, like: `${L.n}번 중 ${L.up ?? 0}번`, usual: '' });
+  if (W?.cost) {
+    rows.push({ label: `그 사이 -${W.cost.threshold}% 넘게 빠진 비율`, like: has(W.cost.drawdownShare) ? `${W.cost.drawdownShare}%` : `${W.cost.n}번 중 ${W.cost.drawdownCount}번`, usual: has(W.cost.baseDrawdownShare) ? `${W.cost.baseDrawdownShare}%` : '' });
+    if (has(W.cost.medianMaxDrawdown)) rows.push({ label: '가장 깊은 하락의 중간값', like: pct(W.cost.medianMaxDrawdown), usual: '' });
+  }
+  if (!O.relative && O.indexBaseMedian != null) rows.push({ label: `지수만 들고 있을 때 ${h} 수익 중간값`, like: '', usual: pct(O.indexBaseMedian, unit) });
+  if (O.pastCashMedian != null || O.cashReturn != null) rows.push({ label: '현금으로 둘 때', like: O.pastCashMedian != null ? signedText(O.pastCashMedian, 2, '%') : '', usual: O.cashReturn != null ? `지금 금리로 ${signedText(O.cashReturn, 2, '%')}` : '' });
+  return { conclusion, rows, head: ['항목', '비슷한 때', '평소·지금'] };
 }
 
 /** One line for the AI context: every leg, each title once, with its ground named. */

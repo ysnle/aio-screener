@@ -36,7 +36,7 @@ import {
   EVENT_BRIEFS_SCHEMA, withoutTradeMarks, MARKET_MOVERS, NEWS_REPORT_DOMAINS, REACTION_REPORT_DOMAINS, isNoReasonText, onReportDomain, normalizeSourceText, verifyQuotedItems, verifyFreeText, unverifiedNumbers, sourceNumberSet,
   parseDartPreliminaryResults, formatKrw, parseUsdAmount, parseUsdPerShare, surprisePct, epsComparisonBasis, estimateAiCostUsd, AI_RATE_CARD,
   MOVER_BY_SYMBOL, briefHeadline, isKoreanHeadline, provisionalHeadline, PROVISIONAL_SUMMARY_WAIT_MS, releaseSession, earningsReaction, reactionPct, CALL_SEARCH_MAX_ATTEMPTS, statedReportingCurrency, consensusComparable, consensusQuantityMatches, preReportSeenAt, watchItem, figureWithEstimate,
-  searchRetryDue, withoutNoAnswerPoints, isNoAnswerPoint, revenueAmount
+  searchRetryDue, withoutNoAnswerPoints, isNoAnswerPoint, revenueAmount, acceptReactionReason
 } from '../src/domain/briefing/event-briefs.js';
 import { readNumber, usdScaleWords } from '../src/domain/shared/number.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
@@ -480,7 +480,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
             figures: sections.figures, details: sections.segments, detailTitle: '사업부문', guidance: sections.guidance, watch: sections.watch, dropped: sections.dropped,
             checkText: sourceText, verifier: VERIFIER_VERSION, ...(reportingCurrency ? { reportingCurrency } : {}), ...(estimate && !comparable ? { consensusSkipped: 'currency-not-usd' } : {}) };
           // A re-verified brief keeps what later runs gathered (price, reasons, call points) and its status.
-          if (prior) brief = { ...brief, status: prior.status, ...Object.fromEntries(['reaction', 'reasons', 'callPoints', 'firstSeenAt'].filter((key) => prior[key] !== undefined).map((key) => [key, prior[key]])) };
+          if (prior) brief = { ...brief, status: prior.status, ...Object.fromEntries(['reaction', 'reasons', 'reactionReason', 'callPoints', 'firstSeenAt'].filter((key) => prior[key] !== undefined).map((key) => [key, prior[key]])) };
         }
         // A story name's release is summarised without a call search (tier 2, owner 2026-10-29).
         if (mover.extended) brief = brief.status === 'pending' ? brief : { ...brief, status: 'complete' };
@@ -534,7 +534,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     const real = brief.status === 'provisional' ? summaryOf(brief.symbol, brief.eventDate) : null;
     if (!real) continue;
     briefs.delete(id);
-    briefs.set(real.id, { ...real, reaction: real.reaction || brief.reaction, reasons: real.reasons || brief.reasons });
+    briefs.set(real.id, { ...real, reaction: real.reaction || brief.reaction, reasons: real.reasons || brief.reasons, ...(real.reactionReason || brief.reactionReason ? { reactionReason: real.reactionReason || brief.reactionReason } : {}) });
   }
   for (const row of earningsRows) {
     const mover = listed.get(row?.symbol);
@@ -652,7 +652,10 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     const checked = result.json ? acceptPoints({ points: result.json.reasons }, { sourceText: known, domains }) : { points: [], dropped: [] };
     const accepted = { points: checked.points.filter((point) => !isNoAnswerPoint(point.text)),
       dropped: [...checked.dropped, ...checked.points.filter((point) => isNoAnswerPoint(point.text)).map((point) => ({ reason: 'no-reason-found', text: point.text }))] };
-    briefs.set(id, { ...brief, reasons: { basis: 'news-report', points: accepted.points.slice(0, 4), done: accepted.points.length > 0 || reversed, attempts: (brief.reasons?.attempts || 0) + 1, searchedAt: nowIso, dropped: accepted.dropped,
+    // The one reason clause the screens quote (event-briefs.js acceptReactionReason); a new search replaces the old one.
+    const reason = result.json ? acceptReactionReason(result.json.reason, { domains }) : null;
+    const { reactionReason: _old, ...rest } = brief;
+    briefs.set(id, { ...rest, ...(reason ? { reactionReason: reason } : {}), reasons: { basis: 'news-report', points: accepted.points.slice(0, 4), done: accepted.points.length > 0 || reversed, attempts: (brief.reasons?.attempts || 0) + 1, searchedAt: nowIso, dropped: accepted.dropped,
       direction: sign(brief), ...(reversed || brief.reasons?.redone ? { redone: true } : {}) },
       ai: [...(brief.ai || []), ...(result.usage ? [aiLedger(`reasons-${brief.symbol}`, result.usage)] : [])] });
   }

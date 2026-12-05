@@ -242,12 +242,42 @@ export function buildPeerStrengths(rows = [], { max = 3, peakEarnings = false } 
     const burden = fact.id === 'fwdPe' ? (value < mid ? ', 이익 대비 가격 부담이 가벼운 편' : value > mid ? ', 이익 대비 가격 부담이 무거운 편' : '') : '';
     facts.push({ id: fact.id, label: fact.label, value, valueText: show(value), rank, tied: tied > 1, n: values.length, median: mid, side, vsMedian, healthy: fact.healthy != null && value >= fact.healthy,
       face: `${fact.label}, 동종 중앙값 ${show(mid)}${versus}${burden}`,
-      text: `${fact.label} ${show(value)}로 이 회사 포함 ${values.length}곳 중 ${tied > 1 ? '공동 ' : ''}${rank}위(동종 ${peerValues.length}곳 중앙값 ${show(mid)}${versus})${fact.id === 'fwdPe' ? (value < mid ? ', 이익 대비 가격 부담이 가벼운 편' : value > mid ? ', 이익 대비 가격 부담이 무거운 편' : '') : ''}` });
+      text: `${fact.label} ${show(value)}로 이 회사 포함 ${values.length}곳 중 ${tied > 1 ? '공동 ' : ''}${rank}위(이 회사를 뺀 ${peerValues.length}곳 중앙값 ${show(mid)}${versus})${fact.id === 'fwdPe' ? (value < mid ? ', 이익 대비 가격 부담이 가벼운 편' : value > mid ? ', 이익 대비 가격 부담이 무거운 편' : '') : ''}` });
   }
   if (!facts.length) return null;
   const strengths = facts.filter((f) => f.side < 0.5 && f.vsMedian > 0 && f.rank <= Math.ceil(f.n / 2) && !(peakEarnings && f.id === 'fwdPe')).sort((a, b) => a.side - b.side).slice(0, max);
   const weaknesses = facts.filter((f) => f.side > 0.5 && f.vsMedian < 0 && !f.healthy && !strengths.includes(f)).sort((a, b) => b.side - a.side).slice(0, max);
-  return { strengths, weaknesses, facts, peers: rows.length - 1 };
+  return { strengths, weaknesses, facts, peers: rows.length - 1, peakEarnings: !!peakEarnings };
+}
+
+/**
+ * 종목 머리's one line under the valuation strip, from buildPeerStrengths: where the Forward PER sits among the peers in
+ * plain words ("같은 업종 9곳 중 예상 이익 대비 주가가 4번째로 낮아, 이익에 비해 가격 부담이 가벼운 편입니다."); the
+ * low PER under the peak-earnings caution says what it rests on instead of a light burden, and null without the fact.
+ */
+export function peerValuationWord(read, { meaning = true } = {}) {
+  const pe = read?.facts?.find((fact) => fact.id === 'fwdPe');
+  if (!pe) return null;
+  const peak = pe.vsMedian > 0 && read.peakEarnings;
+  const light = pe.vsMedian > 0 && !peak, heavy = pe.vsMedian < 0;
+  if (peak) return `같은 업종 ${pe.n}곳 중 예상 이익 대비 주가가 ${pe.rank === 1 && !pe.tied ? '가장 낮' : `${pe.tied ? '공동 ' : ''}${pe.rank}번째로 낮`}지만, 이익이 크게 는다는 예상을 전제로 한 배수입니다.`;
+  // Above the median it is counted from the top ("5번째로 높아"), so the place and the burden read the same way.
+  const place = pe.rank === 1 && !pe.tied ? '가장 낮' : pe.rank === pe.n && !pe.tied ? '가장 높' : heavy ? `${pe.tied ? '공동 ' : ''}${pe.n - pe.rank + 1}번째로 높` : `${pe.tied ? '공동 ' : ''}${pe.rank}번째로 낮`;
+  // `meaning: false` (the head already says the burden, peerValuationMeaning): the place alone.
+  const tail = !meaning ? '습니다.' : light ? '아, 이익에 비해 가격 부담이 가벼운 편입니다.' : heavy ? '아, 이익에 비해 가격 부담이 무거운 편입니다.' : '습니다.';
+  return `같은 업종 ${pe.n}곳 중 예상 이익 대비 주가가 ${place}${tail}`;
+}
+
+/**
+ * The same place said without figures, the 종목 head's second sentence when no report or cause speaks ("예상 이익 대비
+ * 주가가 같은 업종보다 높은 편이라, 이익에 비해 가격 부담이 무거운 편입니다."); '' at the median, under the peak-earnings
+ * caution (peerValuationWord says what the multiple rests on) or without the fact.
+ */
+export function peerValuationMeaning(read) {
+  const pe = read?.facts?.find((fact) => fact.id === 'fwdPe');
+  if (!pe || !pe.vsMedian || (pe.vsMedian > 0 && read.peakEarnings)) return '';
+  return pe.vsMedian > 0 ? '예상 이익 대비 주가가 같은 업종보다 낮은 편이라, 이익에 비해 가격 부담이 가벼운 편입니다.'
+    : '예상 이익 대비 주가가 같은 업종보다 높은 편이라, 이익에 비해 가격 부담이 무거운 편입니다.';
 }
 
 // The time basis of the peer comparison (analysis-read.js buildThemePeers `basis`), for the '기준' fold line.
@@ -375,7 +405,7 @@ export function buildThesisFrame({ implied = null, trailing = null, marginCash =
   const paths = [
     { id: 'earnings', label: '이익 성장 경로', holds: '매출과 이익률이 유지돼 이익이 늘면, 배수가 그대로여도 이익만큼 가치가 커집니다.', fails: '성장 둔화나 이익률 하락이 겹치면 이 경로가 약해집니다.' },
     // Under the consensus peak-earnings caution a low forward multiple is not read as room to re-rate.
-    { id: 'multiple', label: '밸류에이션(배수) 경로', holds: peerPe?.value != null && peerPe?.median != null ? `Forward PER ${peerPe.value.toFixed(1)}배가 동종 중앙값 ${peerPe.median.toFixed(1)}배보다 ${peerPe.value >= peerPe.median ? '높아, 배수가 더 오르려면 동종보다 빠른 성장이 확인돼야 합니다'
+    { id: 'multiple', label: '밸류에이션(배수) 경로', holds: peerPe?.value != null && peerPe?.median != null ? `예상 이익 대비 주가(Forward PER) ${peerPe.value.toFixed(1)}배가 같은 업종 중앙값 ${peerPe.median.toFixed(1)}배보다 ${peerPe.value >= peerPe.median ? '높아, 배수가 더 오르려면 동종보다 빠른 성장이 확인돼야 합니다'
       : peakEarnings ? '낮지만, 큰 이익 증가를 전제로 한 배수라 경기순환 업종이면 이익 정점 근처에서 가장 낮게 보입니다 — 다시 매겨질 여지보다 이익 전망이 유지되는지가 먼저입니다'
         : '낮아, 전망이 계속 좋아질 때 배수가 동종 쪽으로 다시 매겨질 여지가 있습니다'}.` : '이익 전망이 좋아지고 시장 환경이 받쳐 주면 같은 이익에 더 높은 배수가 매겨질 수 있습니다.',
       fails: `금리 상승, 시장 부담 국면${situation?.lead?.wind === '부담' ? ', 지금처럼 선두 시나리오가 이 종목 테마에 부담인 환경' : ''}에서는 배수가 먼저 줄어듭니다.` }

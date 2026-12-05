@@ -9,7 +9,7 @@
   --br-accent: var(--color-text-warning);
   --br-rule: var(--color-border-muted);
 }
-#page-briefing .briefing-report { max-width: 720px; margin: 0 auto; padding: 4px 0 56px; }
+#page-briefing .briefing-report { max-width: 720px; margin: 0 auto; padding: 4px 0 28px; }
 #page-briefing .briefing-report [hidden] { display: none; }
 /* What the shell appends after the report (the 데이터 출처 fold, saved research snapshots) keeps the same column. */
 #page-briefing > :not(.briefing-report, script) { max-width: 720px; margin-inline: auto; }
@@ -23,17 +23,14 @@
 /* v60.85 (DESIGN 2026-12-02): the hero is the session's shape in one sentence over four small chips, not one large figure. */
 #page-briefing .br-hero { display: flex; flex-direction: column; gap: 8px; margin: 0 0 22px; }
 #page-briefing .br-hero__label { margin: 0; font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); }
-#page-briefing .br-hero__shape { margin: 0; font-family: var(--font-report-serif); font-size: 18px; line-height: 1.45; color: var(--color-text-primary); }
 #page-briefing .br-hero__chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 2px 0 0; padding: 0; list-style: none; }
 #page-briefing .br-hero__chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.05); font-size: 12px; font-variant-numeric: tabular-nums; }
 #page-briefing .br-hero__chip-label { color: var(--color-text-secondary); }
 #page-briefing .br-hero__chip-value { font-weight: 600; color: var(--color-text-primary); }
 #page-briefing .br-hero__chip-value.is-up { color: var(--color-data-up); }
 #page-briefing .br-hero__chip-value.is-down { color: var(--color-data-down); }
-/* 오늘 밤 heads the schedule section; the five-session figure sits inside 이번 주; the fine print is a raw-table fold. */
-#page-briefing .br-tonight { margin: 0 0 10px; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--color-text-primary); }
-#page-briefing .br-tonight[hidden], #page-briefing .br-seq-wrap[hidden], #page-briefing .br-investigation[hidden] { display: none; }
-#page-briefing .br-tonight__tag { margin-right: 6px; font-size: 12px; color: var(--color-text-secondary); }
+/* The five-session figure sits inside 이번 주; the fine print is a raw-table fold. */
+#page-briefing .br-seq-wrap[hidden], #page-briefing .br-investigation[hidden] { display: none; }
 #page-briefing .br-seq-wrap__note { margin: 0 0 4px; font-size: 12px; color: var(--color-text-secondary); }
 #page-briefing .briefing-drivers-fold .br-fine { margin-top: 12px; }
 #page-briefing .br-investigation { margin-top: 14px; }
@@ -43,10 +40,11 @@
 #page-briefing .br-prose__ai { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 /* The AI reading and the rule-built reading are never stacked: a shown AI paragraph takes the place. */
 #page-briefing .br-prose:has(> .br-prose__ai:not([hidden])) > .br-prose__rule { display: none; }
-/* v60.85 (14-1 follow-up): one reading per block — the investigation for the shown close is 해설's AI 읽기; the longer
-   market analysis and the rule-built reading stand in only while it is absent. */
-#page-briefing .br-prose:has(> .br-investigation:not([hidden])) > :is(.br-prose__ai, .br-prose__rule) { display: none; }
 #page-briefing .br-prose__text { margin: 0; }
+/* The head: the page's first block, no hairline above it; its sentence is the report's lead line. */
+#page-briefing .br-section.br-head { margin: 0 0 18px; padding: 0; border-top: 0; }
+#page-briefing .br-head .br-prose__text { font-family: var(--font-report-serif); font-size: 18px; line-height: 1.5; }
+#page-briefing .br-head .br-standing { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 #page-briefing .br-prose__reading { margin: 6px 0 0; color: var(--color-text-secondary); }
 #page-briefing .br-prose__reading:empty { display: none; }
 #page-briefing .ai-analysis-rest-fold { margin-top: 10px; }
@@ -56,7 +54,7 @@
 #page-briefing .br-standing__verdict { font-weight: 600; }
 
 /* Sections: a hairline, the serif title left and the tiny basis note right. */
-#page-briefing .br-section { margin: 36px 0 0; padding: 28px 0 0; border-top: 0.5px solid var(--br-rule); }
+#page-briefing .br-section { margin: 24px 0 0; padding: 20px 0 0; border-top: 0.5px solid var(--br-rule); }
 #page-briefing .br-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
 #page-briefing .br-section__title { margin: 0; font-family: var(--font-report-serif); font-size: 18px; font-weight: 600; color: var(--color-text-primary); }
 #page-briefing .br-section__note { font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
@@ -64,7 +62,7 @@
 
 /* 5거래일 흐름: one equal step per session — the line and its labelled points sit over the columns of the row beneath. */
 #page-briefing .br-seq { margin: 0; }
-#page-briefing .br-seq__plot { position: relative; height: 150px; }
+#page-briefing .br-seq__plot { position: relative; height: 124px; }
 #page-briefing .br-seq__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #page-briefing .br-seq__line { fill: none; stroke: var(--color-text-primary); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 #page-briefing .br-seq__dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: var(--radius-full); background: var(--color-text-primary); box-shadow: 0 0 0 2px var(--color-background-body); }
@@ -79,7 +77,7 @@
 #page-briefing .briefing-day-evidence { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing :is(.br-day__more, .briefing-day-fold) > summary { font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
 /* v60.85 움직인 것 (briefing-day.js movedRows): five rows — name, what happened, one number, one cause phrase. */
-#page-briefing h2.br-section__head { display: block; margin: 0 0 16px; }
+#page-briefing h2.br-section__head { display: block; margin: 0 0 12px; }
 #page-briefing .br-moved { list-style: none; margin: 0; padding: 0; }
 #page-briefing .br-moved__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 0; border-top: 0.5px solid var(--br-rule); font-size: 14px; line-height: 1.55; }
 #page-briefing .br-moved__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
@@ -97,14 +95,15 @@
 /* v60.85 실적: one table — company, result, guidance, the price's answer. */
 #page-briefing .br-earnings { overflow-x: auto; }
 #page-briefing .br-earnings__table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-#page-briefing .br-earnings__table th, #page-briefing .br-earnings__table td { padding: 8px 12px 8px 0; border-top: 0.5px solid var(--br-rule); text-align: left; vertical-align: baseline; font-weight: 400; }
+#page-briefing .br-earnings__table th, #page-briefing .br-earnings__table td { padding: 6px 12px 6px 0; border-top: 0.5px solid var(--br-rule); text-align: left; vertical-align: baseline; font-weight: 400; }
 #page-briefing .br-earnings__table thead th { border-top: 0; font-size: 12px; color: var(--color-text-secondary); }
 #page-briefing .br-earnings__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 #page-briefing .br-earnings__reaction { white-space: nowrap; }
-#page-briefing .br-earnings__move { display: block; font-weight: 600; }
+/* The move and its basis on one line ("-9.0% 장전 12/3 22:05"), so a row is one line tall where its text fits. */
+#page-briefing .br-earnings__move { font-weight: 600; }
 #page-briefing .br-earnings__move.is-up { color: var(--color-data-up); }
 #page-briefing .br-earnings__move.is-down { color: var(--color-data-down); }
-#page-briefing .br-earnings__basis { display: block; font-size: 12px; color: var(--color-text-secondary); }
+#page-briefing .br-earnings__basis { margin-left: 6px; font-size: 12px; color: var(--color-text-secondary); }
 #page-briefing .is-shared-basis .br-earnings__basis { display: none; } /* the column head names the one basis */
 #page-briefing .br-earnings__more { margin-top: 8px; }
 #page-briefing .br-day__more-title { margin: 8px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
@@ -112,7 +111,7 @@
 
 /* 이번 주: one row per weekday — day, state word, the move on one two-sided scale, the move, a note under it. */
 #page-briefing .br-week { list-style: none; margin: 0; padding: 0; }
-#page-briefing .br-week__row { display: grid; grid-template-columns: 72px 64px minmax(0, 1fr) 64px; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 0.5px solid var(--br-rule); }
+#page-briefing .br-week__row { display: grid; grid-template-columns: 72px 64px minmax(0, 1fr) 64px; align-items: center; gap: 4px 12px; padding: 7px 0; border-top: 0.5px solid var(--br-rule); }
 #page-briefing .br-week__row:first-child { border-top: 0; }
 #page-briefing .br-week__day { font-size: 14px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 #page-briefing .br-week__word { font-size: 12px; color: var(--color-text-secondary); }
@@ -123,13 +122,13 @@
 #page-briefing .br-week__move { text-align: right; font-family: var(--font-report-serif); font-size: 18px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 /* The day's reading is the row's content, so it prints at body size and colour. */
 #page-briefing .br-week__row.is-closed .br-week__day { color: var(--color-text-secondary); }
-#page-briefing .br-points { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#page-briefing .br-points { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 #page-briefing .br-points > li { font-size: 14px; line-height: 1.7; color: var(--color-text-primary); }
 
 /* 섹터와 자산: one row each — label, one tick per sector or asset around the zero line (weakest and strongest named),
    then the line; the numbers stay in the raw-table fold. */
 #page-briefing .br-rows { display: flex; flex-direction: column; }
-#page-briefing .br-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 6px 16px; padding: 10px 0; }
+#page-briefing .br-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 4px 16px; padding: 8px 0; }
 #page-briefing #briefing-drivers .br-row { border-top: 0.5px solid var(--br-rule); }
 #page-briefing .br-row__label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 #page-briefing .br-row__text { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.65; color: var(--color-text-primary); }

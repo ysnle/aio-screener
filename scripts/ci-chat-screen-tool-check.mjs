@@ -354,9 +354,10 @@ await check('v60.60 a screen row carries the setup board\'s trend-template line 
   const short = { ...pass, sym: 'CCC', pctSma50: -3 };
   const result = screenerQuery.runScreen({ market: 'US', symbols: ['AAA', 'BBB', 'CCC'], limit: 5 }, { rows: [base, pass, short] });
   const line = (sym) => screenerQuery.formatScreenResult(result).split('\n').find((text) => text.includes(`${sym} (`)) || '';
-  assert.ok(!line('AAA').includes('템플릿'), `v60.60 a row with unpublished template fields says nothing about the template: ${line('AAA')}`);
-  assert.match(line('BBB'), /추세 템플릿\(변형\) 8\/8 충족 · 템플릿 통과/, 'v60.60 a passing row names its rung');
-  assert.match(line('CCC'), /추세 템플릿\(변형\) 7\/8 충족 — 50일선 아래/, 'v60.60 a short row names the unmet check');
+  assert.ok(!line('AAA').includes('추세 조건'), `v60.60 a row with unpublished template fields says nothing about the template: ${line('AAA')}`);
+  // v60.86: the template's face name is 상승 추세 조건 (src/domain/content/setup-board-words.js).
+  assert.match(line('BBB'), /상승 추세 조건 8\/8 충족 · 추세 조건 통과/, 'v60.60 a passing row names its rung');
+  assert.match(line('CCC'), /상승 추세 조건 7\/8 충족 — 50일선 아래/, 'v60.60 a short row names the unmet check');
 });
 
 report();

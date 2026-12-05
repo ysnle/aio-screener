@@ -64,8 +64,7 @@ export function buildKrwDecomposition(history = [], { through = undefined, nowMs
   const koreaPart = krwMove - dollarPart;
   const kospiMove = kospi ? kospi.pct : null;
   const quiet = KRW_RULE.quietPct;
-  // A move the won makes on a quiet day (small against its own volatility, move-size.js) has no side, as wonMoveSentence
-  // reads the same move in the chapters.
+  // A move the won makes on a quiet day (small against its own volatility, move-size.js) has no side.
   const grade = (field, change, through = end.date) => closeMoveGrade(history, field, change, { sessions: n, through });
   const wonWord = grade('usdkrw', krwMove) === 'small' ? '보합권' :{ up: '원화 약세', down: '원화 강세' }[directionOf(Number(krwMove.toFixed(1)))] || '보합권';
   // Two parts past the quiet line with opposite signs cancel each other: neither 'mostly the dollar' nor 'both pushed'.
@@ -76,7 +75,9 @@ export function buildKrwDecomposition(history = [], { through = undefined, nowMs
   else if (Math.abs(koreaPart) < quiet || Math.abs(dollarPart) >= Math.abs(koreaPart) * 2) driver = 'dollar';
   else if (Math.abs(dollarPart) < quiet || Math.abs(koreaPart) >= Math.abs(dollarPart) * 2) driver = 'korea';
   else driver = 'both';
-  const lead = `${shortDate(start.date)}→${shortDate(end.date)} ${n}거래일, 원/달러 ${signed(krwMove)}(${wonWord}), 달러 지수 ${signed(dxyMove)}.`;
+  // The window's dates are the period label (`span`); the sentence keeps the two moves.
+  const lead = `최근 ${n}거래일 원/달러 ${signed(krwMove)}(${wonWord}), 달러 지수 ${signed(dxyMove)}.`;
+  const span = `${shortDate(start.date)}→${shortDate(end.date)}`;
   const why = {
     quiet: '원화는 평소 범위 안에서 움직였습니다. 환율이 한국 주식의 부담이나 힘이 되지 않은 구간입니다.',
     dollar: `원화가 평소 달러 지수에 반응하는 크기(${fit.beta.toFixed(2)}배)로 보면 대부분 달러 전체의 움직임입니다. 원화만의 이유로 읽을 근거는 약합니다.`,
@@ -103,7 +104,7 @@ export function buildKrwDecomposition(history = [], { through = undefined, nowMs
   return {
     available: true, from: start.date, to: end.date, sessions: n,
     krwMove, dxyMove, dollarPart, koreaPart, kospiMove, beta: fit.beta, r2: fit.r2, fitDays: fit.days, driver,
-    lead, why: `${why}${fitNote}`, stocks,
+    lead, span, why: `${why}${fitNote}`, stocks,
     method: `원/달러 5거래일 변화율을 달러 지수 5거래일 변화율에 회귀한 기울기입니다(직전 ${fit.days}거래일을 ${fit.windows}개 구간으로, 이번 ${n}거래일 제외). 두 종가의 마감 시각이 달라 하루 단위로는 관계가 흐려집니다. 달러 지수가 1% 움직일 때 원/달러는 평균 ${fit.beta.toFixed(2)}% 움직였고, 이 관계가 원/달러 5거래일 변화의 ${Math.round(fit.r2 * 100)}%를 설명했습니다. 달러 몫 = 기울기 × 달러 지수 ${n}거래일 변화, 달러로 설명되지 않는 몫 = 원/달러 변화 − 달러 몫(다른 통화의 움직임과 계산 오차도 들어 있습니다). 설명력이 낮을수록 나눈 값의 신뢰도도 낮습니다. 달러 지수에는 원화가 들어 있지 않아 달러 전체 흐름의 대리 지표로 씁니다. 달러로 설명되지 않는 몫이 어떤 이유(수출, 외국인 자금, 당국 대응 등)에서 나왔는지는 이 계산으로 가리지 않습니다.`
   };
 }

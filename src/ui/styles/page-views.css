@@ -32,6 +32,7 @@
 #page-market-news:not([data-view="feed"], [data-view="all"]) > #news-feed-card,
 #page-market-news:is([data-view="main"], [data-view="releases"], [data-view="timeline"]) > #news-feed-panel,
 #page-market-news:is([data-view="releases"], [data-view="timeline"]) #market-news-count,
+#page-market-news[data-view="releases"][data-releases-head] > #news-story,
 /* 기술적 분석: 시장 지수 / 대표 종목 / 종목 분석 (the search shows in every view; a pick opens 종목 분석) */
 #page-charts:not([data-view="indexes"], [data-view="all"]) > #charts-indexes,
 #page-charts:not([data-view="stocks"], [data-view="all"]) > #charts-stocks,
@@ -47,7 +48,10 @@
 /* 종목: 개요 / 쟁점과 전망 / 사업 (the search and the name and price show in every view; the year line, today's reason and
    the actions are 개요's; 내 메모 closes 쟁점과 전망, beside the reader's thesis) */
 #page-ticker:not([data-view="overview"], [data-view="all"]) > :is(#ticker-ai-reading, #ticker-now, #ticker-company),
-#page-ticker:not([data-view="overview"], [data-view="all"]) .ticker-head-section :is(#ticker-hero-spark, #ticker-hero-valuation, #ticker-hero-context),
+#page-ticker:not([data-view="overview"], [data-view="all"]) .ticker-head-section :is(#ticker-hero-spark, #ticker-hero-valuation),
+/* The stock's head sentence ([data-headline], ticker-context.js) and its lede (the reason, head-rank.js) head every view;
+   the rest of today's reason is 개요's. */
+#page-ticker:not([data-view="overview"], [data-view="all"]) .ticker-head-section #ticker-hero-context :is(#ticker-hero-read > :not([data-headline], [data-head-lede]), #ticker-hero-next),
 #page-ticker:not([data-view="outlook"], [data-view="all"]) > :is(#ticker-outlook, [data-research-snapshots]),
 #page-ticker:not([data-view="business"], [data-view="all"]) > #ticker-business { display: none; }
 }

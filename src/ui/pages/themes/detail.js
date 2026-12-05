@@ -3,33 +3,37 @@ import { signedBar } from '../../components/signed-bar.js';
 import { selectSelectedThemeDetail } from '../../../state/selectors/themes.js';
 import { renderThemeDetailPlaybook, themeTeachFor, scenarioSplitText } from '../../components/theme-playbook-view.js';
 import { themePlaybookForRoot } from '../../components/theme-playbook.js';
-import { MEMBER_ROLES, macroMoves, revisionCounts, themeReasons } from '../../../domain/scenarios/theme-criteria.js';
+import { MEMBER_ROLES, revisionCounts, themeEarnings } from '../../../domain/scenarios/theme-criteria.js';
 import { THEME_STATES } from '../../../domain/scenarios/analogs.js';
-import { headlineForCompany, sessionNewsWindow } from '../../../domain/briefing/news-picks.js';
-import { selectNewsItems } from '../../../state/selectors/news.js';
+import { stagePlainModifier, stageConditionPlain } from '../../../domain/content/theme-stage-words.js';
+import { withTopicParticle } from '../../../domain/content/korean-particle.js';
 import { themeDetailFlow } from '../../../domain/market/story/page-flow.js';
 import { buildGroupStrength } from '../../../domain/themes/group-strength.js';
 import { selectProducedRotation } from '../../../domain/themes/produced-rotation.js';
-import { RRG_QUADRANT_WORDS, rrgQuadrantOf } from '../../../domain/themes/rrg.js';
+import { themeReadSaid, themeRateState, themeEventCause, themeRevisionRead } from '../../../domain/themes/theme-read.js';
+import { whyRows } from '../../../domain/market/day/why-rows.js';
 import { benchmarkReturns, basisOf } from '../../components/theme-strength.js';
 import { renderNextSteps } from '../../components/page-flow.js';
 import { signedText, directionOf, finiteNumber as finite, median } from '../../../domain/shared/number.js';
 import { refreshSharedArtifact } from '../../../data/shared-artifacts.js';
 import { readRowNumber } from '../../../data/contracts/screener.js';
 import { requestConsensusEstimates, CONSENSUS_KEY } from '../../../data/consensus-estimates.js';
-import { isoDay, stampDay, latestSessionRows } from '../../../domain/shared/session-date.js';
+import { stampDay, latestSessionRows } from '../../../domain/shared/session-date.js';
 import { askRow } from '../../components/ask-row.js';
 import { noteFold } from '../../components/section-frame.js';
 import { kindFold } from '../../components/indicator-face.js';
 import { dirColor, screenerRowMap } from './shared.js';
 import { shortSession } from './rrg.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../../data/artifact-registry.js';
-import { leaderEventRows } from '../../../domain/market/day/company-events.js';
 import { leaderEventRowNode } from '../../components/leader-events.js';
-import { whenText, earningsMoment } from '../../../domain/fundamental/earnings-schedule.js';
+import { say } from '../../../domain/shared/claim.js';
+import { shortDate } from '../../../domain/content/date-labels.js';
+import { whenText } from '../../../domain/fundamental/earnings-schedule.js';
 import { latestBriefFor } from '../../../domain/briefing/event-briefs.js';
 import { reactionSaid } from '../../../domain/briefing/earnings-summary.js';
 import { otherCloseLabel } from '../../../domain/market/session/page-close.js';
+import { RULES } from '../../../domain/rules/thresholds.js';
+import { memberDayMove, dayLeadsWeek } from '../../../domain/themes/member-day.js';
 
 
 // v58.75 (persona review): the theme's representative ETF against SPY over the produced 100 sessions (rotationHistory
@@ -37,39 +41,34 @@ import { otherCloseLabel } from '../../../domain/market/session/page-close.js';
 export const stageWord = (state) => String(THEME_STATES[state] || '').split(' (')[0];
 export const pctText = (value) => (finite(value) == null ? '—' : `${signedText(value, 1)}%`);
 
-// v58.75 (persona review, teach-and-check A-3): the ETF's sector-rotation quadrant ten sessions ago (the produced trail)
-// against now — a move the trail records, not a forecast.
-export const RRG_MOVE_SESSIONS = 10;
-export function rrgMoveOf(root, themeId) {
-  const etf = (root?.THEME_MAP || []).find((theme) => theme?.id === themeId)?.etf || null;
-  const item = etf ? selectProducedRotation(root?._serverDataMeta?.rotationHistory, etf, Date.now()) : null;
-  if (!item || finite(item.rsRatio) == null || finite(item.rsMomentum) == null) return null;
-  const points = (Array.isArray(item.trail) ? item.trail : []).filter((point) => finite(point?.rsRatio) != null && finite(point?.rsMomentum) != null && (!item.sessionDate || String(point.sessionDate) < String(item.sessionDate)));
-  const past = points[points.length - RRG_MOVE_SESSIONS];
-  if (!past) return null;
-  const from = rrgQuadrantOf(past.rsRatio, past.rsMomentum), to = rrgQuadrantOf(item.rsRatio, item.rsMomentum);
-  return { etf, from, to, fromWord: RRG_QUADRANT_WORDS[from], toWord: RRG_QUADRANT_WORDS[to], sessions: RRG_MOVE_SESSIONS };
+
+// The session's 왜 rows (why-rows.js, the rows 오늘·브리핑·뉴스 print) with the reports they read; [] until market-day lands.
+function sessionWhyRows(root) {
+  const day = root?.[MARKET_DAY.key] || null;
+  if (!day) return [];
+  return whyRows(day, { limit: 500, briefs: root[EVENT_BRIEFS.key] || null, calendar: root[EARNINGS_CALENDAR.key] || null });
 }
 
-// Same-session headlines that name a member which moved 2% or more (news-picks.js matcher: ticker or the company's own name).
-export function themeHeadlines(root, store, members, session) {
-  if (!session || !sessionNewsWindow(session)) return [];
-  const timeline = root?._serverMarketTimeline || {};
-  const news = [...selectNewsItems(store?.getState?.() || {}), ...(Array.isArray(root?._serverNewsIntraday) ? root._serverNewsIntraday : []),
-    ...(timeline.current?.headlines || []), ...(Array.isArray(timeline.slots) ? timeline.slots : []).flatMap((slot) => slot?.headlines || [])];
-  const telegram = Array.isArray(root?.AIO_TELEGRAM_CURRENT_ITEMS) ? root.AIO_TELEGRAM_CURRENT_ITEMS : [];
-  if (!news.length && !telegram.length) return [];
-  const movers = members.filter((member) => Math.abs(finite(member.row?.ret1d) ?? 0) >= 2 && String(member.row?.factorSessionDate || '').slice(0, 10) === session)
-    .sort((a, b) => Math.abs(b.row.ret1d) - Math.abs(a.row.ret1d)).slice(0, 4);
-  const out = [];
-  for (const member of movers) {
-    const hit = headlineForCompany({ symbol: member.sym, name: member.row?.name || '', move: member.row.ret1d, aliases: [root?.AIO_TICKER_NAME_REGISTRY?.entries?.[member.sym]?.kr] },
-      { news, telegram, signals: root?.AIO_TELEGRAM_SIGNALS || [], session });
-    const title = hit ? String(hit.kind === 'telegram' ? hit.text : hit.row?.titleKo || hit.row?.ko_title || hit.row?.title || '').trim() : '';
-    if (title) out.push({ sym: member.sym, ret1d: member.row.ret1d, title: title.length > 90 ? `${title.slice(0, 87)}…` : title });
-    if (out.length >= 2) break;
-  }
-  return out;
+// The theme's members and its representative names by weight (THEME_MAP leaderHighlight, the heaviest few).
+const membersOf = (root, themeId) => {
+  const theme = (root?.THEME_MAP || []).find((item) => item?.id === themeId);
+  return { members: [...new Set([...(theme?.leaders || []), ...(theme?.subThemes || []).flatMap((sub) => sub.tickers || [])])], leaders: theme?.leaderHighlight || [] };
+};
+
+/**
+ * The theme's '왜' in one sentence (src/domain/themes/theme-read.js): the members' one-month median, the four-week estimate
+ * revisions, the representative member's event of the session (themeEventCause over the session's 왜 rows) and the
+ * 시장 상태 rates verdict on a rate-sensitive theme. `event` is returned too, for the 왜 block's revisions reading.
+ */
+export function themeWhySaid(root, teach) {
+  // The playbook's theme row (its members' one-month median), not a screener row.
+  const { row: theme } = teach;
+  const month = finite(theme.ret1m);
+  const event = theme.market === 'US' ? themeEventCause(sessionWhyRows(root), { ...membersOf(root, theme.id), dir: Math.sign(month ?? 0), day: root?.[MARKET_DAY.key] || null, group: `theme:${theme.id}` }) : null;
+  const said = themeReadSaid({ subject: `theme:${theme.market}:${theme.id}`, name: String(theme.label || '').split('/')[0].trim(), count: theme.memberCount, ret1m: month, asOf: teach.after, event,
+    revisions: revisionCounts(teach.consensus, teach.measured.map((member) => member.sym)),
+    rates: themeRateState(teach.regime, theme.tags || []) });
+  return { text: said.text, claims: said.claims, event };
 }
 
 /** The AI-readable summary of one theme: { headline, items: [{ label, met, value, principle }], reasons, roles, scenarios }. */
@@ -84,8 +83,7 @@ export function themeCriteriaSummary(root, store, themeId) {
   if (!row) return null;
   const teach = themeTeachFor({ root, store, market: row.market, themeId: row.id, playbook });
   if (!teach?.criteria) return null;
-  const reasons = themeReasons({ row, tags: row.tags || [], moves: macroMoves(root?._aioHistory || [], teach.regime), crossroads: teach.crossroads,
-    revisions: revisionCounts(teach.consensus, teach.measured.map((member) => member.sym)), rrgMove: row.market === 'US' ? rrgMoveOf(root, row.id) : null }).map((item) => item.text);
+  const reasons = [themeWhySaid(root, teach).text].filter(Boolean);
   return { market: row.market, themeId: row.id, label: row.label, stage: stageWord(row.state) || '판정 보류', asOf: teach.after,
     headline: teach.criteria.headline, items: teach.criteria.items.map(({ label, met, value, principle }) => ({ label, met, value, principle })),
     reasons, roles: Object.fromEntries(Object.entries(teach.examples).map(([key, list]) => [MEMBER_ROLES[key].name, list])),
@@ -106,26 +104,33 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
   const make = (tag, text, className) => { const node = documentRef.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
   if (!teach?.criteria) { for (const node of [readingHost, why, tableHost]) if (node) { node.hidden = true; node.replaceChildren(); } return; }
   const { row, criteria } = teach;
+  const said = themeWhySaid(root, teach);
   if (readingHost) {
-    const lines = [];
-    const definition = THEME_STATES[row.state]?.match(/\((.*)\)$/)?.[1];
-    lines.push(THEME_STATES[row.state] ? `지금 단계는 '${stageWord(row.state)}'입니다${definition ? ` — ${definition}` : ''}.` : '지금 단계는 판정 보류입니다 — 단계를 정하는 조건이 서로 엇갈립니다.');
-    const etf = (root?.THEME_MAP || []).find((theme) => theme?.id === themeId)?.etf || null;
-    const rel = relativeSeriesOf(root, etf);
-    // The chart carries the whole window; the sentence says the last 20 sessions against the market.
-    if (rel) lines.push(directionOf(rel.recent, 1) == null ? `대표 ETF ${etf}는 최근 20거래일 시장(SPY)과 비슷했습니다.` : `대표 ETF ${etf}는 최근 20거래일 시장(SPY)보다 ${Math.abs(rel.recent).toFixed(1)}% ${rel.recent > 0 ? '강했습니다' : '약했습니다'}.`);
+    // The head (DESIGN §6.1-1): the stage in plain words, then the theme read without its revision counts — what the month
+    // did and what presses or lifts it (one figure). The counts are the 왜 block's reading below.
+    // The stage name carries its plain gloss in the head sentence itself (stagePlainModifier), never a bare stage word.
+    const plain = stagePlainModifier(row.state, row.market);
+    const name = String(row.label || '').split('/')[0];
+    const stageLine = THEME_STATES[row.state] ? `${withTopicParticle(name)} ${plain ? `${plain} ` : ''}'${stageWord(row.state)}' 단계입니다.` : `${withTopicParticle(name)} 지금 단계를 매기지 않았습니다.`;
+    const whyLine = said.text ? said.text.replace(/\((상향|하향)[^)]*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1') : '';
+    const lines = [[stageLine, whyLine].filter(Boolean).join(' ')];
     readingHost.replaceChildren(...lines.map((text) => make('li', text)));
     readingHost.hidden = !lines.length;
+    // What comes next, under the head: the first stage condition still open and what holds until it is met.
+    let next = documentRef.getElementById('theme-detail-next-line');
+    if (!next) { next = make('p', null, 'thp-detail-body thp-next-line'); next.id = 'theme-detail-next-line'; readingHost.insertAdjacentElement('afterend', next); }
+    next.textContent = themeNextLine(row, name);
+    next.hidden = !next.textContent;
   }
   if (why) {
-    const reasons = themeReasons({ row, tags: row.tags || [], moves: macroMoves(root?._aioHistory || [], teach.regime), crossroads: teach.crossroads,
-      revisions: revisionCounts(teach.consensus, teach.measured.map((member) => member.sym)), rrgMove: rrgMoveOf(root, themeId), headlines: themeHeadlines(root, store, teach.measured, teach.after) });
-    const list = make('ul', null, 'thp-why-list');
-    reasons.forEach((item) => list.append(make('li', item.text)));
-    // Which causes qualify is the heading's hover, not a line under the list.
-    why.replaceChildren(...(reasons.length ? [list] : []));
-    why.title = '거시 축 이동, 이익 전망 수정, 섹터 회전 이동, 선두 시나리오, 같은 날 보도처럼 데이터로 확인되는 원인만 적습니다.';
-    why.hidden = !reasons.length;
+    // 왜's reading adds what the head leaves out: the revision counts and what they say about earnings.
+    const revRead = themeRevisionRead(revisionCounts(teach.consensus, teach.measured.map((member) => member.sym)), said.event) || said.text;
+    // The session's own move and its biggest member event in the same direction (the head reads the month).
+    const dayLine = themeDayCauseLine(root, store, themeId);
+    why.replaceChildren(...[dayLine, revRead].filter(Boolean).map((text) => make('p', text, 'thp-detail-body thp-why-read')));
+    // Which causes qualify is the block's hover, not a line under it.
+    why.title = '한 달 주가(구성 종목 중앙값), 4주 이익 전망 수정, 그날 대표 종목(비중 상위이거나 하루 5% 넘게 움직인 구성 종목)의 소식 가운데 한 달 흐름과 같은 쪽으로 움직인 것, 금리에 민감한 테마의 시장 상태 금리 판정만 원인으로 씁니다.';
+    why.hidden = !revRead;
   }
   if (tableHost) {
     const table = make('table', null, 'thp-criteria-table');
@@ -251,7 +256,7 @@ export function renderThemeDetailSummary({ documentRef, root, store, themeId = n
   const split = block('테마 안 갈림');
   if (flow.rows.length) {
     const basis = basisOf(rows, store?.getState?.()?.screener?.metadata || null, root?._aioHistory || []);
-    if (flow.read) split.append(make('p', 'flow-lead', basis?.stale ? `${basis.label}. ${flow.read}` : flow.read));
+    if (flow.read) { const lead = make('p', 'flow-lead', flow.read); if (basis?.stale) lead.title = `${basis.label}, ${basis.note}`; split.append(lead); }
     // One block, one basis: the sentence ranks the sub-themes on 3 months, so the bars are the 3-month values; the
     // 1-month column sits in the raw table under them.
     const bars = make('div', 'theme-detail-sub-bars');
@@ -337,13 +342,39 @@ function subthemeTable(documentRef, rows) {
 }
 
 // The theme's day as one value: the median of its members' one-day moves on their latest close (screener rows).
+/**
+ * The line under a theme detail's head: the first open stage condition (theme-playbook basisText, plain words) as the
+ * next fork, and that the stage holds until then. '' for a held stage or with every condition met.
+ */
+export function themeNextLine(row, name) {
+  if (!row?.state || !THEME_STATES[row.state]) return '';
+  const open = (row.basisText || []).filter((text) => / 미충족$/.test(text)).map((text) => stageConditionPlain(text, row.market))[0];
+  return open ? `${withTopicParticle(name)} '${open}' 조건이 채워지는지가 다음 갈림길이고, 그 전까지는 '${stageWord(row.state)}' 단계가 이어지는 쪽입니다.` : '';
+}
+
+/** The 왜 block's day line: "12/2 하루 -3.1%는 엔비디아 의회 청문회(-3.2%) 쪽이 컸습니다." '' without a qualifying event. */
+export function themeDayCauseLine(root, store, themeId) {
+  const detail = selectSelectedThemeDetail(store?.getState?.() || {});
+  if (!detail || String(detail.id) !== String(themeId)) return '';
+  const day = themeMedianDay(detail, screenerRowMap(store));
+  if (!day || !directionOf(day.median, 1)) return '';
+  const cause = themeEventCause(sessionWhyRows(root), { ...membersOf(root, themeId), dir: Math.sign(day.median), day: root?.[MARKET_DAY.key] || null, group: `theme:${themeId}` });
+  if (!cause) return '';
+  // A group's cause (move-reason.js): the members moved together under it ("12/4 하루 -6.4%는 오픈AI 매출 부진 보도에 엔비디아
+  // 등이 함께 내린 결과입니다.").
+  if (cause.group) return cause.who ? `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 ${cause.who} 등이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`
+    : `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 종목들이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`;
+  return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}(${signedText(cause.move, 1)}%) 쪽이 컸습니다.`;
+}
+
 export function themeMedianDay(detail, rowMap) {
   const syms = [...new Set([...(detail?.leaders || []), ...(detail?.subThemes || []).flatMap((sub) => sub.tickers || [])].map((sym) => String(sym).toUpperCase()))];
   const rows = syms.map((sym) => rowMap.get(sym)).filter((row) => finite(row?.ret1d) != null && row?.factorSessionDate);
   const session = rows.map((row) => String(row.factorSessionDate).slice(0, 10)).sort().at(-1);
   const values = rows.filter((row) => String(row.factorSessionDate).slice(0, 10) === session).map((row) => Number(row.ret1d));
   if (values.length < 3) return null;
-  return { median: median(values), n: values.length, session, label: `${String(detail.label).split('/')[0]} 테마(${values.length}종목 중앙값)` };
+  // The member count is the value's hover: the rotation bars count the whole membership, this the members priced that day.
+  return { median: median(values), n: values.length, session, label: `${String(detail.label).split('/')[0]} 테마 ${shortSession(session)} 하루` };
 }
 
 // v57.50 (W1 request): the theme detail continues where its reading points — themeDetailFlow().next (the screener search
@@ -491,7 +522,8 @@ export function memberRoleParts(documentRef, teach, members = []) {
   const count = (key) => [...roles.roles.values()].filter((info) => info.role === key).length;
   const sma = members.map((member) => readRowNumber(member.row, 'pctSma50', 'display')).filter((value) => value != null);
   const fold = make('details', null, 'thp-roles-fold');
-  fold.append(make('summary', '테마 안에서 종목 고르는 법 — 주도·후발·이탈'),
+  fold.dataset.foldKind = 'method'; // role rules and counts: method depth, named as such
+  fold.append(make('summary', '계산 방법 — 종목 역할(주도·후발·이탈) 나누는 기준'),
     make('p', `역할 분포: ${Object.entries(MEMBER_ROLES).map(([key, role]) => `${role.label} ${count(key)}`).join('·')}종목, 나머지는 중간(구성 종목 중앙값 1개월 ${pctText(roles.stats.ret1m)}, 3개월 ${pctText(roles.stats.ret3m)} 기준).${sma.length ? ` 50일선 위 ${sma.filter((value) => value > 0).length}/${sma.length}종목.` : ''}`, 'thp-detail-body'));
   for (const [key, role] of Object.entries(MEMBER_ROLES)) {
     const examples = teach.examples?.[key] || [];
@@ -506,12 +538,46 @@ export function memberRoleParts(documentRef, teach, members = []) {
   return fold;
 }
 
+/**
+ * A member list's head: the week's median and how many members rose, against the three months, and the two ends by the
+ * three months. Two sentences, two figures. '' with fewer than four members carrying both windows.
+ */
+// `recent`: the day ledger's per-stock daily returns (market-day.json recent.rows) — the client screener row carries no
+// `rets`, so the basket's own volatility is read from the ledger.
+export function memberHead(members, label, recent = null) {
+  const value = (member, key) => finite(member?.row ? readRowNumber(member.row, key, 'display') : null);
+  const both = (members || []).map((member) => ({ name: member.label, w: value(member, 'ret5d'), q: value(member, 'ret3m') })).filter((m) => m.w != null && m.q != null);
+  if (both.length < 4) return '';
+  const week = median(both.map((m) => m.w)), quarter = median(both.map((m) => m.q));
+  const up = both.filter((m) => m.w > 0).length, neg = both.filter((m) => m.q < 0).length;
+  const who = up === both.length ? '모두가' : up * 3 >= both.length * 2 ? '대부분이' : '절반 남짓이';
+  const longTail = quarter < 0 ? (neg === both.length ? '3개월로는 모두 아직 마이너스입니다' : '3개월로는 아직 회복 전입니다') : '3개월로도 앞서 있습니다';
+  const moved = RULES.faces.weekMovePct;
+  // A large latest session leads (member-day.js: the members' median day against their own volatility); the week follows.
+  const day = memberDayMove((members || []).map((member) => ({ d1: value(member, 'ret1d'), rets: Array.isArray(member?.row?.rets) ? member.row.rets : Array.isArray(recent?.rows?.[member?.sym]) ? recent.rows[member.sym] : null,
+    date: String(member?.row?.factorSessionDate || member?.row?.observedAt || '').slice(0, 10) || null })));
+  // A material day (minor tier or above) that went against the week leads too: the week figure alone hid it.
+  if (dayLeadsWeek(day, week)) {
+    const fell = day.median < 0;
+    const sameWay = (fell && week < 0) || (!fell && week > 0);
+    const ranked = [...both].sort((a, b) => b.q - a.q);
+    return `${withTopicParticle(label)} ${shortDate(day.date)} 하루 중간값 ${signedText(day.median, 1)}%로 ${day.large ? '크게 ' : ''}${fell ? '내렸습니다' : '올랐습니다'}. ${sameWay ? `그날까지 한 주 중간값도 ${signedText(week, 1)}%로 같은 방향입니다` : `그 하루를 넣고도 한 주 중간값은 아직 ${signedText(week, 1)}%입니다`}. 3개월로 앞선 쪽은 ${ranked.slice(0, 2).map((m) => m.name).join('·')}, 뒤처진 쪽은 ${ranked.slice(-2).reverse().map((m) => m.name).join('·')}입니다.`;
+  }
+  // The conclusion (the week's move) stands alone; who moved and the three months follow it.
+  const first = week >= moved ?`${withTopicParticle(label)} 이번 주 중간값 ${signedText(week, 1)}% 반등했습니다. 구성 종목 ${who} 올랐${quarter < 0 ? '지만' : '고'}, ${longTail}.`
+    : week <= -moved ?`${withTopicParticle(label)} 이번 주 중간값 ${signedText(week, 1)}%로 내렸습니다. ${quarter >= 0 ? '그래도 3개월로는 아직 앞서 있습니다' : '3개월로도 약한 흐름이 이어집니다'}.`
+      : `${withTopicParticle(label)} 이번 주 큰 움직임이 없었습니다. 3개월 중간값은 ${signedText(quarter, 1)}%입니다.`;
+  const ranked = [...both].sort((a, b) => b.q - a.q);
+  // The 3-month window is already named in the first sentence: the head keeps two figures.
+  return `${first} 그 기간 앞선 쪽은 ${ranked.slice(0, 2).map((m) => m.name).join('·')}, 뒤처진 쪽은 ${ranked.slice(-2).reverse().map((m) => m.name).join('·')}입니다.`;
+}
+
 export const MEMBER_COLUMNS = Object.freeze([['ret5d', '1주'], ['ret1m', '1개월'], ['ret3m', '3개월'], ['ret6m', '6개월'], ['pctSma50', '50일선 대비'], ['pctFrom52wHigh', '52주 장중 고점 대비'], ['rvol20', '거래량 배수']]);
 /**
  * Sortable member table from published screener rows. members: [{ sym, label, group?, row }]. The 3개월 top and bottom
  * third carry a plain flag (a rank fact, not a grade). Sort state lives on root so a repaint keeps it.
  */
-export function memberTable(documentRef, root, members, { onSort, showGroup = false, ariaLabel = '구성 종목 표', basisDate = null, roles = null } = {}) {
+export function memberTable(documentRef, root, members, { onSort, showGroup = false, ariaLabel = '구성 종목 표', basisDate = null, roles = null, headLead = false } = {}) {
   // v58.75 (persona review, A-5): with member roles (theme-criteria.js memberRoles) the last column names the role and its
   // liquidity / earnings flags instead of the 3개월 third.
   const roleMap = roles?.measured ? roles.roles : null;
@@ -592,16 +658,18 @@ export function memberTable(documentRef, root, members, { onSort, showGroup = fa
   const name = (member) => member.label;
   // One line over the table, names only (the numbers are in the table; the 50-day share is in the
   // roles fold).
-  const lead = make('p', ranked.length >= 4
-    ? `3개월 기준 앞선 종목은 ${ranked.slice(0, 3).map(name).join('·')}, 뒤처진 종목은 ${ranked.slice(-2).reverse().map(name).join('·')}입니다.`
-    : '구성 종목의 기간 수익률 기록이 적어 앞선·뒤처진 종목을 나누지 않습니다.', 'thp-detail-body');
+  const ends = ranked.length >= 4 ? `3개월 기준 앞선 종목은 ${ranked.slice(0, 3).map(name).join('·')}, 뒤처진 종목은 ${ranked.slice(-2).reverse().map(name).join('·')}입니다.` : '';
+  // The 한국 panel's head (headLead): the week against the three months in plain words — a rebound inside a longer fall,
+  // or a fall inside a rise — then the two ends (two figures at most); the US panel heads with its stage reading.
+  const lead = make('p', headLead ? memberHead(members, ariaLabel.replace(/ 구성 종목 표$/, ''), root?.[MARKET_DAY.key]?.recent || null) || ends : ends, 'thp-detail-body');
+  if (headLead) lead.dataset.headline = ''; // the 한국 theme panel's head sentence (DESIGN §6.1-1); the US panel heads with its reading
   const latestMemberSession = latestSessionRows(members, (member) => stampDay(member.row?.factorSessionDate)).basis;
   // The close date stays; how to read the columns is its hover. A US member close older than the close still arriving names
   // it (page-close.js otherCloseLabel, empty when the members' close is the topbar's).
   const usOnly = members.length > 0 && members.every((member) => !/\.K[SQ]$/i.test(String(member.sym || '')));
   const memberLabel = latestMemberSession ? (usOnly && otherCloseLabel(latestMemberSession, '종가 기준', undefined, root?._aioHistory)) || `${shortSession(latestMemberSession)} 종가 기준` : '종가 기준일 미확인';
   const basis = make('p', basisDate || memberLabel, 'thp-perf-basis');
-  basis.title = `거래량 배수 = 최근 거래량 ÷ 20일 평균, ${roleMap ? "역할은 아래 '테마 안에서 종목 고르는 법'의 정의" : `3개월 순위는 이 표 안에서의 위치(기록 ${ranked.length}종목)`}`;
+  basis.title = `거래량 배수 = 최근 거래량 ÷ 20일 평균, ${roleMap ? "역할은 아래 '계산 방법 — 종목 역할' 접힘의 정의" : `3개월 순위는 이 표 안에서의 위치(기록 ${ranked.length}종목)`}`;
   if (sorted.length > 18) {
     const more = make('button', root._aioMemberAll ? '정렬 순 상위 15종목만 보기' : `전체 ${sorted.length}종목 보기`, 'theme-strength-more thp-member-more');
     more.type = 'button';
@@ -617,30 +685,28 @@ export function memberTable(documentRef, root, members, { onSort, showGroup = fa
 export function themeCatalysts(documentRef, root, symbols) {
   if (!root[EARNINGS_CALENDAR.key]) refreshSharedArtifact(root, EARNINGS_CALENDAR).catch(() => {});
   if (!root[CONSENSUS_KEY]) requestConsensusEstimates(root);
-  const wanted = new Set(symbols.map((symbol) => String(symbol).toUpperCase()));
   const calendar = root[EARNINGS_CALENDAR.key];
   const briefs = root[EVENT_BRIEFS.key] || null;
   if (!briefs) refreshSharedArtifact(root, EVENT_BRIEFS).catch(() => {});
   const lines = [];
-  if (Array.isArray(calendar?.earnings)) {
-    const due = calendar.earnings.filter((row) => wanted.has(String(row?.symbol || '').toUpperCase()) && isoDay(row?.date))
-      .sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
-    // v60.85 (replay 12/3): the calendar week split by the clock — a report already out is 최근 실적 with the price's answer
-    // (earnings-summary.js reactionSaid, the one wording), one still ahead stays 다음 실적; three names a line, the rest counted.
-    const nowMs = Date.now();
-    const passed = (row) => { const at = earningsMoment(row)?.atMs; return Number.isFinite(at) ? at <= nowMs : row.date < new Date(nowMs).toISOString().slice(0, 10); };
-    const more = (list) => (list.length > 3 ? ` 외 ${list.length - 3}건` : '');
-    const past = due.filter(passed).reverse();
-    const ahead = due.filter((row) => !passed(row));
+  const nowMs = Date.now();
+  // The calendar week split by the clock (theme-criteria.js themeEarnings, the criteria's and the roles' split too): a
+  // report already out is 최근 실적 with the price's answer (earnings-summary.js reactionSaid, the one wording), one still
+  // ahead stays 다음 실적; three names a line, the rest counted.
+  const split = themeEarnings(calendar, symbols, { nowMs });
+  if (split) {
+    const { past, ahead } = split;
+    // One company a row: a sentence of three companies carried six figures.
+    const more = (list) => (list.length > 3 ? [`외 ${list.length - 3}건`] : []);
     const nameOf = (symbol) => root?.AIO_TICKER_NAME_REGISTRY?.entries?.[symbol]?.kr || symbol;
     if (past.length) {
-      lines.push(['최근 실적', `${past.slice(0, 3).map((row) => {
+      lines.push(['최근 실적', [...past.slice(0, 3).map((row) => {
         const brief = briefs ? latestBriefFor(briefs, row.symbol, { nowMs }) : null;
         const answer = brief?.kind === 'earnings' ? reactionSaid(brief, root?._aioAfterHours || null).text : '';
         return `${nameOf(row.symbol)} ${answer || shortSession(row.date)}`;
-      }).join(', ')}${more(past)}.`]);
+      }), ...more(past)]]);
     }
-    if (ahead.length) lines.push(['다음 실적', `${ahead.slice(0, 3).map((row) => `${nameOf(row.symbol)} ${whenText(row)}`).join('; ')}${more(ahead)}.`]);
+    if (ahead.length) lines.push(['다음 실적', [...ahead.slice(0, 3).map((row) => `${nameOf(row.symbol)} ${whenText(row)}`), ...more(ahead)]]);
   }
   // The four-week estimate-revision count left this box — the expert fold's '이 흐름의 이유' prints
   // the same count (theme-criteria.js revisionCounts); the consensus still loads here for that reason and the criteria.
@@ -650,7 +716,12 @@ export function themeCatalysts(documentRef, root, symbols) {
   const head = documentRef.createElement('div');
   head.className = 'thp-detail-heading';
   head.textContent = '실적 발표';
-  box.append(head, ...lines.map(([label, text]) => { const p = documentRef.createElement('p'); p.className = 'thp-detail-body'; const b = documentRef.createElement('b'); b.textContent = `${label} `; p.append(b, text); return p; }));
+  box.append(head, ...lines.flatMap(([label, rows]) => {
+    const name = documentRef.createElement('p'); name.className = 'thp-detail-body'; const b = documentRef.createElement('b'); b.textContent = label; name.append(b);
+    const list = documentRef.createElement('ul'); list.className = 'thp-catalysts__list';
+    list.append(...rows.map((text) => { const li = documentRef.createElement('li'); li.textContent = text; return li; }));
+    return [name, list];
+  }));
   return box;
 }
 
@@ -675,21 +746,27 @@ export function renderThemeDetailLeaders({ documentRef, root, store, themeId = n
   host.hidden = false;
 }
 
-// v60.85 review: each named leader with an event of the session carries its row (market-day company-event facts, the same
-// rows 오늘 and 브리핑 print). market-day.json loads once; its arrival is announced and the page's input registration
-// (themes.js onRouteInputs, every artifact key) repaints this panel.
-function leaderEventsFor(documentRef, root, symbols) {
+// The members' events of the session: the same 왜 rows 오늘, 브리핑 and 뉴스 print (why-rows.js — company events, the
+// scheduled events and the reports that drew a session move, so 몽고DB's report reaction is here as it is there), the
+// session's own moves only (a 장전 reaction is the next session's and sits under 최근 실적), the three largest moves. Each
+// row in the leader-events grammar: date · company and event · move. market-day.json loads once; its landing repaints
+// this panel through the page's input registration (themes.js onRouteInputs).
+function memberSessionRows(root, symbols) {
   const day = root?.[MARKET_DAY.key] || null;
   if (!day) {
-    if (root) refreshSharedArtifact(root, MARKET_DAY).catch(() => {}); // its landing repaints through the page's '_aioMarketDay' input
-    return null;
+    if (root) refreshSharedArtifact(root, MARKET_DAY).catch(() => {});
+    return [];
   }
-  // The day's rows by materiality, one per company (its other events as "외 n건"), the leaders' top three.
   const members = new Set(symbols.map((symbol) => String(symbol).toUpperCase()));
-  // v60.85 (round 15): an unlisted lab's event (subject "@Anthropic") belongs to the theme of the listed names the company
-  // graph links it to; its row names the lab as plain text (no stock page, no 외 n건 link).
-  const belongs = (row) => members.has(String(row.sym).toUpperCase()) || (row.listed === false && (row.linked || []).some((sym) => members.has(String(sym).toUpperCase())));
-  const rows = leaderEventRows(day, { limit: 500, perCompany: true }).filter(belongs).slice(0, 3);
+  const date = say('{d}', { d: shortDate(day.sessions?.us) });
+  return sessionWhyRows(root).filter((row) => row.sym && members.has(String(row.sym).toUpperCase()) && !row.basis && row.move && row.what?.text)
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 3)
+    .map((row) => ({ sym: row.sym, label: row.label, parts: { date, line: say('{n} {w}', { n: row.label, w: row.what }), move: say('{m}', { m: row.move }),
+      more: row.more ? { text: `외 ${row.more}건` } : null } }));
+}
+
+function leaderEventsFor(documentRef, root, symbols) {
+  const rows = memberSessionRows(root, symbols);
   if (!rows.length) return null;
   const box = documentRef.createElement('div');
   box.className = 'leader-events thp-leader-events';

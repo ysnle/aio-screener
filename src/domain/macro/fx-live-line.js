@@ -3,6 +3,7 @@
 import { fxLevelText } from './rates-fx.js';
 import { signedText } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
+import { quoteIsNow } from '../market/session/quote-now.js';
 
 /** The quote symbol behind each FX card. */
 export const FX_QUOTE_SYMBOL = Object.freeze({ dxy: 'DX-Y.NYB', usdkrw: 'KRW=X', usdjpy: 'JPY=X' });
@@ -22,12 +23,18 @@ export function fxLiveParts(id, quote, closeDate) {
   const when = `${Number(at.slice(5, 7))}/${Number(at.slice(8, 10))} ${at.slice(11, 16)}`;
   const rawPct = quote?.pct ?? quote?.quoteEnvelope?.pct;
   const pct = rawPct == null || rawPct === '' ? NaN : Number(rawPct);
-  return { price, level: fxLevelText(id, price), when, pct: Number.isFinite(pct) ? pct : null };
+  return { price, level: fxLevelText(id, price), when, observedMs, pct: Number.isFinite(pct) ? pct : null };
 }
 
-export function fxLiveLine(id, quote, closeDate) {
+/**
+ * "지금" only by the one currentness rule (quote-now.js quoteIsNow: inside the live age limit and not a weekend-shut
+ * print); any other quote names its moment only. Its change is always labelled with its own 08:00 cut, so it never reads
+ * as the card's close-to-close change.
+ */
+export function fxLiveLine(id, quote, closeDate, nowMs = Date.now()) {
   const live = fxLiveParts(id, quote, closeDate);
   if (!live) return null;
-  return `지금 ${live.level}, ${live.when} 한국 시간 관측${live.pct != null ? `, 08:00 기준 대비 ${signedText(live.pct, 2, '%')}` : ''}`;
+  const now = quoteIsNow(live.observedMs, { nowMs }) ? '지금 ' : '';
+  return `${now}${live.level}, ${live.when} 한국 시간 관측${live.pct != null ? `, 08:00 기준 대비 ${signedText(live.pct, 2, '%')}` : ''}`;
 }
 

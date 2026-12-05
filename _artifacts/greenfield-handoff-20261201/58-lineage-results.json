@@ -1,0 +1,4395 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "latest": "309f6f471c6dbbad34bacabf9e48ebdd3dcafec8",
+  "totals": {
+    "checks": 26,
+    "match": 13,
+    "differing": 13
+  },
+  "checks": [
+    {
+      "id": "LINE-01",
+      "unit": "same-domain post-close article is allowed as a recap",
+      "expected": {
+        "recap": true
+      },
+      "actual": {
+        "recap": true
+      },
+      "match": true
+    },
+    {
+      "id": "LINE-02",
+      "unit": "after-close record cannot be attributed as a cause of the prior close",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "LINE-03",
+      "unit": "notice with unknown publication time cannot be attributed as cause",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "LINE-04",
+      "unit": "an attributed cause survives to the board and catalysts by the same original identifier",
+      "expected": [
+        "headline:fixture",
+        "headline:fixture"
+      ],
+      "actual": [
+        "headline:fixture",
+        "headline:fixture"
+      ],
+      "match": true
+    },
+    {
+      "id": "LINE-05",
+      "unit": "retold report carries the original accepted fact ID and URL",
+      "expected": [
+        "headline:fixture",
+        "https://example.invalid/official-article"
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "match": false
+    },
+    {
+      "id": "LINE-06",
+      "unit": "attribution does not promote a headline with the opposite direction",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "LINE-07",
+      "unit": "unsupported number in the quoted fact is rejected",
+      "expected": [
+        "number-not-in-source"
+      ],
+      "actual": [
+        "number-not-in-source"
+      ],
+      "match": true
+    },
+    {
+      "id": "LINE-08",
+      "unit": "a matching number alone is not evidence for a different financial metric",
+      "expected": 0,
+      "actual": 1,
+      "match": false
+    },
+    {
+      "id": "LINE-09",
+      "unit": "an unquoted negation reversal cannot become a free-text cited finding",
+      "expected": 0,
+      "actual": 1,
+      "match": false
+    },
+    {
+      "id": "KNOW-01",
+      "unit": "unified source and assertion IDs resolve for the actual corpus",
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "match": true
+    },
+    {
+      "id": "KNOW-02",
+      "unit": "each generated lesson links to catalog evidence",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "KNOW-03",
+      "unit": "article claim lineage resolves in the published claim registry",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "KNOW-04",
+      "unit": "unsafe or cleartext links cannot surface as external sources",
+      "expected": [
+        null,
+        null
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "KNOW-05",
+      "unit": "contested source should use the conservative rights status whichever order arrives",
+      "expected": [
+        "REFERENCE_ONLY",
+        "REFERENCE_ONLY"
+      ],
+      "actual": [
+        "CURRENT_CONTEXT",
+        "REFERENCE_ONLY"
+      ],
+      "match": false
+    },
+    {
+      "id": "KNOW-06",
+      "unit": "unsourced claims are recorded apart from missing IDs",
+      "expected": [
+        [
+          "unsourced"
+        ],
+        [
+          {
+            "claimId": "unresolved",
+            "sourceIds": [
+              "absent"
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "unsourced"
+        ],
+        [
+          {
+            "claimId": "unresolved",
+            "sourceIds": [
+              "absent"
+            ]
+          }
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "KNOW-07",
+      "unit": "duplicate claim identifiers are ambiguous even at direct consumer access",
+      "expected": null,
+      "actual": "new",
+      "match": false
+    },
+    {
+      "id": "KNOW-08",
+      "unit": "reference-only retrieval stays educational",
+      "expected": [
+        "READY_REFERENCE_ONLY",
+        false
+      ],
+      "actual": [
+        "READY_REFERENCE_ONLY",
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "KNOW-09",
+      "unit": "genre match alone must not turn an unrelated article into a relevant result",
+      "expected": 0,
+      "actual": 1,
+      "match": false
+    },
+    {
+      "id": "KNOW-10",
+      "unit": "a too-large matching article does not block a smaller matching article that fits",
+      "expected": [
+        "short"
+      ],
+      "actual": [],
+      "match": false
+    },
+    {
+      "id": "KNOW-11",
+      "unit": "duplicate observation IDs and invalid dates cannot pass artifact validation",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "KNOW-12",
+      "unit": "carried and provisional index rows never replace the confirmed observation",
+      "expected": [
+        100,
+        "2026-11-27"
+      ],
+      "actual": [
+        100,
+        "2026-11-27"
+      ],
+      "match": true
+    },
+    {
+      "id": "KNOW-13",
+      "unit": "market observation without a valid session does not become current educational context",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "KNOW-14",
+      "unit": "last-known-good headline CPI retains reference-only status",
+      "expected": [
+        "reference-only",
+        false
+      ],
+      "actual": [
+        "reference-only",
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "KNOW-15",
+      "unit": "the composed Atlas runtime registry has no policy or link conflict",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "LINE-10",
+      "unit": "same opening lines in the compared fixed data artifacts",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "LINE-11",
+      "unit": "the serialized market-day facts uniquely identify each upcoming event",
+      "expected": [],
+      "actual": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "match": false
+    }
+  ],
+  "knowledge": {
+    "sourceRows": 271,
+    "sources": 271,
+    "claims": 274,
+    "claimKinds": {
+      "CONTEXT": 160,
+      "DISCOVERY": 14,
+      "REVIEW_REQUIRED": 57,
+      "STRUCTURAL": 43
+    },
+    "claimScopes": {
+      "EDUCATIONAL_REFERENCE_ONLY": 274
+    },
+    "sourceAuthorities": {
+      "ACADEMIC_PAPER": 7,
+      "ACADEMIC_STANDARD_REFERENCE": 1,
+      "ACADEMIC_STATISTICAL_METHOD_REFERENCE": 1,
+      "ACADEMIC_STORAGE_PAPER": 1,
+      "ACADEMIC_SYSTEMS_PAPER": 1,
+      "CENTRAL_BANK_RESEARCH_COMMENTARY": 1,
+      "CENTRAL_BANK_RESEARCH_METHOD_REFERENCE": 1,
+      "CENTRAL_BANK_RESEARCH_REFERENCE": 1,
+      "CENTRAL_BANK_STAFF_RESEARCH": 1,
+      "COMPANY_INVESTOR_PRESENTATION": 1,
+      "COMPANY_TECHNICAL_EXPLAINER": 1,
+      "COMPANY_TECHNICAL_REFERENCE": 5,
+      "COMPANY_TECHNICAL_RELEASE": 2,
+      "CONTEXT": 102,
+      "ENTITY_REFERENCE": 23,
+      "FOUNDATION_REFERENCE": 22,
+      "INDUSTRY_ECOSYSTEM_REFERENCE": 1,
+      "INDUSTRY_EDUCATION_REFERENCE": 1,
+      "INDUSTRY_STANDARD_FRAMEWORK": 1,
+      "INDUSTRY_STANDARD_REFERENCE": 2,
+      "OFFICIAL_DATA_REFERENCE": 1,
+      "OFFICIAL_EXCHANGE_REFERENCE": 1,
+      "OFFICIAL_FINANCIAL_STABILITY_REFERENCE": 1,
+      "OFFICIAL_FRAMEWORK_REFERENCE": 1,
+      "OFFICIAL_INFRASTRUCTURE_REFERENCE": 1,
+      "OFFICIAL_MACRO_DATA_RELEASE": 1,
+      "OFFICIAL_MACRO_POLICY_REFERENCE": 1,
+      "OFFICIAL_MACRO_PROJECTION": 1,
+      "OFFICIAL_ML_CONCEPT_REFERENCE": 1,
+      "OFFICIAL_POLICY_RELEASE": 1,
+      "OFFICIAL_RISK_FRAMEWORK_REFERENCE": 1,
+      "OFFICIAL_STATISTICAL_METHOD_REFERENCE": 1,
+      "OFFICIAL_TECHNICAL_GUIDE": 2,
+      "PRIMARY_REFERENCE": 76,
+      "REGULATORY_EDUCATION": 1,
+      "REGULATORY_FILING": 1,
+      "REGULATORY_INVESTOR_REFERENCE": 1,
+      "REGULATORY_MARKET_REFERENCE": 1,
+      "VISUAL_INFORMATION_ARCHITECTURE_REFERENCE": 1
+    },
+    "sourceUse": {
+      "REFERENCE_ONLY": 271
+    },
+    "claimIdsWithoutSources": [
+      "TG-C04"
+    ],
+    "articles": 160,
+    "indexed": 217,
+    "indexedBySurface": {
+      "atlas-foundations": 48,
+      "integrated-frameworks": 29,
+      "nathan-frameworks": 28,
+      "principles": 112
+    },
+    "indexedConceptStatus": {
+      "SOURCE_LINK": 105,
+      "UNMAPPED": 112
+    },
+    "indexedSources": 52,
+    "articleSourceCount": 410,
+    "lessons": 112,
+    "atlasLessons": 48,
+    "curriculumLessons": 23,
+    "routeTargets": 227,
+    "atlasRegistry": {
+      "sources": 271,
+      "conflicts": 0
+    },
+    "targetsWithoutArticle": [
+      {
+        "articleId": "nathan-frameworks:nathan-liquidity-extremes",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-leverage-survival",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-forecast-falsifiability",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-policy-second-order",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-etf-flow-channel",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-market-structure-execution",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-retail-flow-edge-decay",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-bubble-diagnostics",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-crypto-fundamentals",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-tokenomics-value-link",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-counterparty-custody",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-investor-protection",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-credit-stress-gates",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-product-monetization",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-treasury-supply-demand",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-macro-risk-asset-divergence",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-nonbank-regulatory-arbitrage",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-etf-nav-basket-integrity",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-market-impersonal-tail-risk",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-research-provenance",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-specialized-edge-luck",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-problem-friction-opportunity",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-analysis-workflow-clarity",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-asset-class-allocation",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-relative-value-hedging",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-institutional-intermediation",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-valuation-price-formation",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "nathan-frameworks:nathan-regulation-market-access",
+        "status": "ROUTE_TARGET"
+      },
+      {
+        "articleId": "compatibility:money-rates",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:bonds-dollar",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:valuation",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:ai-semiconductor",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:data-center-power",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:inference-storage",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:evidence-loop",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:scarcity-and-choice",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:productivity-and-wealth",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:money-and-purchasing-power",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:inflation-transmission",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:credit-and-debt",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:rates-and-central-bank",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:bonds-dollar-and-currency",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:fiscal-and-private-sector",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:company-and-stock",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:price-discovery",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:cycles-and-allocation",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:investing-and-survival",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:industry-value-pools",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:ai-market-bridge",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:electricity-system",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:generation-and-mix",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:grid-and-storage",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:data-center-demand",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:industrial-bottlenecks",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:adjacent-industry-chain",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:korea-market-bridge",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:cashflow-and-tax",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:physical-ai-loop",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:defense-autonomy-and-procurement",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:space-stack-economics",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:enterprise-ai-adoption",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:materials-chain-and-policy",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:hbm-package-economics",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:quantum-and-photonic-boundary",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:data-center-financing",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:ai-era-system-map",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      },
+      {
+        "articleId": "compatibility:robot-unit-economics",
+        "status": "ROUTE_TARGET",
+        "articleKind": "compatibility-lesson"
+      }
+    ],
+    "unsafeSources": [],
+    "coverage": {
+      "units": 455,
+      "coreLessons": 112,
+      "foundationLessons": 48,
+      "taxonomyNodes": 95
+    },
+    "research": {
+      "total": 455,
+      "researched": 228,
+      "inProgress": 59,
+      "required": 168
+    },
+    "humanReviewComplete": false,
+    "publicationReady": false
+  },
+  "fixedArtifacts": [
+    {
+      "revision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+      "available": [
+        true,
+        true
+      ],
+      "asOf": [
+        "2026-11-30",
+        "2026-11-30"
+      ],
+      "filteredIds": [],
+      "sameOpeningFacts": true,
+      "chatLineCount": 32,
+      "chatCatalystText": "촉매(수집된 헤드라인 중 원장이 이 세션의 움직임에 연결한 것, 원인 단정 아님): 11/30 “Nvidia가 아니다. 알파벳이 아니다. 이것은 인공 지능(AI) 스톡으로서 가장 Anthropic의 성공에 노출되어 있다.” · 11/30 “월 스트리트는 알파벳과 다른 AI 주식의 반등으로 상승”",
+      "catalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "moves": [
+            "price:spx:2026-11-30",
+            "price:rut:2026-11-30",
+            "price:rsp:2026-11-30",
+            "stock:NVDA:2026-11-30",
+            "stock:GOOGL:2026-11-30"
+          ]
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "moves": [
+            "stock:GOOGL:2026-11-30",
+            "stock:GOOG:2026-11-30"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "309f6f471c6dbbad34bacabf9e48ebdd3dcafec8",
+      "available": [
+        true,
+        true
+      ],
+      "asOf": [
+        "2026-12-01",
+        "2026-12-01"
+      ],
+      "filteredIds": [],
+      "sameOpeningFacts": true,
+      "chatLineCount": 30,
+      "chatCatalystText": "촉매(수집된 헤드라인 중 원장이 이 세션의 움직임에 연결한 것, 원인 단정 아님): 12/1 “Nvidia 등 AI 주식, 손실 만회 폭 확대…월가 상승세 3일째 이어져” · 12/1 “웨이모, 자율 주행 호출 서비스에 AMD 칩 사용”",
+      "catalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "moves": [
+            "price:ndx:2026-12-01",
+            "price:soxx:2026-12-01",
+            "stock:NVDA:2026-12-01"
+          ]
+        },
+        {
+          "id": "headline:CBMipwFBVV95cUxQNmR4YnBXZ3ZlYkh5eHY1d1o4VW1GdlZUUnpnWWlJczlDUlg0Zk1wNmFqU2dmaGtMbWlVU19hV3JPU3dWNnVOQ2JEcVhrcXh",
+          "moves": [
+            "stock:AMD:2026-12-01",
+            "group:theme:semiconductor:2026-12-01"
+          ]
+        }
+      ]
+    }
+  ],
+  "ledgerResults": [
+    {
+      "revision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+      "generatedAt": "2026-12-01T12:52:01.488Z",
+      "session": "2026-11-30",
+      "totalFacts": 132,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 6,
+      "referencesWithSourceLink": 0,
+      "attributed": 13,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "c2bc8e4b7d3438ee5d264560fc7e3dc9e18fa6f9",
+      "generatedAt": "2026-12-01T13:22:06.717Z",
+      "session": "2026-11-30",
+      "totalFacts": 132,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 5,
+      "referencesWithSourceLink": 0,
+      "attributed": 13,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "7a9bdfd722271b07e897995f82b1cab4c573cfd9",
+      "generatedAt": "2026-12-01T13:52:14.643Z",
+      "session": "2026-11-30",
+      "totalFacts": 132,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 7,
+      "referencesWithSourceLink": 0,
+      "attributed": 13,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "e0792d747c4b995a6e7b7ef6a5469ada99746464",
+      "generatedAt": "2026-12-01T14:22:08.919Z",
+      "session": "2026-11-30",
+      "totalFacts": 132,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 6,
+      "referencesWithSourceLink": 0,
+      "attributed": 13,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "9ba71e490d6db94a69af6e7fcd126f41ed6d41f7",
+      "generatedAt": "2026-12-01T14:53:08.420Z",
+      "session": "2026-11-30",
+      "totalFacts": 132,
+      "totalLinks": 97,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "7ee79ef92ea71696d650811ba3bcaeb807afa304",
+      "generatedAt": "2026-12-01T15:22:55.497Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 97,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "03295b8529e1a35642c897de0e5da722a54c54d6",
+      "generatedAt": "2026-12-01T15:52:22.993Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 97,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "23b81d0f8b2afaba273e018076af9a174f2e18dd",
+      "generatedAt": "2026-12-01T16:22:19.535Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "fe41459ae37ed1b19c3df7d1214371a2ab66ac56",
+      "generatedAt": "2026-12-01T16:52:24.755Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "d99c715daecf7c34a8a212140900e7b835dfbd72",
+      "generatedAt": "2026-12-01T17:22:20.652Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "c14fdc505b699edb8aaa20029ab6556286be2ab7",
+      "generatedAt": "2026-12-01T17:52:32.123Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "eeb3a1b596b3ac9d66eb9cad4c2f9f164ff8ec02",
+      "generatedAt": "2026-12-01T18:22:14.344Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "95948c6003dc23a1259c7b719365ecfda9ffeb15",
+      "generatedAt": "2026-12-01T18:53:34.140Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "140fa384aae69631ccba112cff9a310347ae0dfc",
+      "generatedAt": "2026-12-01T19:21:56.322Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 99,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "16caeb318259df8a12669a1a1169efd033888809",
+      "generatedAt": "2026-12-01T19:52:21.545Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 99,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "3c5c490304b28d34e8ef4a4bb94815b47ddb6f26",
+      "generatedAt": "2026-12-01T20:22:19.765Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 99,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 22,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "b1317f81b3c0299963720b4518fd73b62bba48ab",
+      "generatedAt": "2026-12-01T20:51:52.408Z",
+      "session": "2026-11-30",
+      "totalFacts": 131,
+      "totalLinks": 98,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 49,
+      "references": 9,
+      "referencesWithSourceLink": 0,
+      "attributed": 21,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTVN3N0xMTDNZWkFZaW5TYXdCQlVocGxDb3FwYV9uTW96X1dVMUZGVnlsWGhjbVcwUmJMdXpWMlFFWXBIdmdYZW5OQ2VuT0p",
+          "at": "2026-11-30T22:10:22.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisgFBVV95cUxNcFh6dUxDRVQ4NVNublAzWGE3a2U1WlBuYzM3ZjFLRGJfa3JVV3FfeHc1cjAzZVQ1WHRReEJjZGRsby1TcTM5WDhBdmY1X1h",
+          "at": "2026-11-30T22:00:06.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004102014",
+          "at": "2026-11-30T21:53:00.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "27f3ef7bd1c46174928f86c31e2f1bf7f7417e82",
+      "generatedAt": "2026-12-01T21:24:19.110Z",
+      "session": "2026-11-30",
+      "totalFacts": 132,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 16,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "d423adbc0dea4c50ebd9e15d2c90c69784a79a1b",
+      "generatedAt": "2026-12-01T21:52:16.246Z",
+      "session": "2026-11-30",
+      "totalFacts": 136,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 11,
+      "referencesWithSourceLink": 0,
+      "attributed": 17,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMinAFBVV95cUxOeXJ2cTF5QThhQmh5VkRfanZ6S3pxdFZSM3UwT2YyVlNiVHlMSDFETnNPZTJTLTNGQnBSb3dyZkxHOW40bHBUa2ZHem5wTks",
+          "at": "2026-11-30T22:50:58.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxNTDkwTDlhRmxQbU5fV3VxeFlnR0NlTEQwWlVLQ204UWNYTFlMQmY3NFB6dmJCLXZ4NFZmVjFFaTB0cFZyaWJWUVRxdUwxaHJ",
+          "at": "2026-11-30T21:37:33.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "d897e269d59bf7d4a2de837993499b9a1a3f8c29",
+      "generatedAt": "2026-12-01T22:22:05.288Z",
+      "session": "2026-11-30",
+      "totalFacts": 136,
+      "totalLinks": 105,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 50,
+      "references": 11,
+      "referencesWithSourceLink": 0,
+      "attributed": 12,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "at": "2026-11-30T22:25:02.000Z",
+          "date": "2026-11-30",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "at": "2026-11-30T21:01:02.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-11-30T22:06:09.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxPUHJXcGdZdF9aVFlIbzN4SkFpc1Nsb09FTmluNlFOWWFLeWlya05UdzVjZ19YWGhOOXB6ZkRKNjNqYnVqR0VQX3RwcXJIQVJ",
+          "at": "2026-11-30T21:16:52.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMixwFBVV95cUxNWDZpdXRxbzJRVnNXcVlUbGN0dnk5Q0xsSzhxZWlQTnRZZXBIWGwwckJvTXRLTFBxODA5OVllT0N5alk1WnZJUDdSWEZqSWI",
+          "at": "2026-11-30T22:53:32.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiiwFBVV95cUxPcGVlbXZ2TWZxdFcxM1VkVHg1MnVJMHAtNXhHNWdEdVI4c3pTYTZEdW5FQXlCdnVmaXRfendhUXY3T1FVcWxUTWREMEJ6NEp",
+          "at": "2026-11-30T21:32:11.000Z",
+          "date": "2026-11-30",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxQcVBCc2V5SU5sMTdPX1g2UlBzcHlRd1hWSVUtZUNjUi1xcHZKUHFFNjVyUHI4MzlFeGVhQmg1MHBpSVk5c0VnekxuTzdoLXN",
+          "at": "2026-11-30T21:16:15.000Z",
+          "date": "2026-11-30",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMivgFBVV95cUxPVDJuMkt5NDFxWkxXZ1BVNXEtNG45OHFFam9hd0pDRVFTUDNWaHRYQ3ZNTzBrYzBmakx3eGp5TVhfYkRaWFlYRUxDUUhncmR",
+          "at": "2026-11-30T21:32:56.000Z",
+          "date": "2026-11-30",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+          "date": "2026-11-30",
+          "at": "2026-11-30T22:25:02.000Z"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+          "date": "2026-11-30",
+          "at": "2026-11-30T21:01:02.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "42428d18847013200e3c086309ed6f66571674c6",
+      "generatedAt": "2026-12-01T22:52:33.443Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 111,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 46,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 6,
+      "lateAttributed": [
+        {
+          "id": "memo:MSFT:1:2026-12-01",
+          "at": "2026-12-01T21:54:37.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbF",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [],
+      "face": []
+    },
+    {
+      "revision": "3b9ef2be0083f65b14b0342b00a825e2493a6062",
+      "generatedAt": "2026-12-01T23:23:48.092Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 121,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 13,
+      "referencesWithSourceLink": 0,
+      "attributed": 23,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiaEFVX3lxTE8zX3RhM1pNNmk4aDRCOWFKcFZFWF9pRlpsUGlLajhIVDc1dDU4LWRZbXBnSGV6emxUYS03dm5Hbm9QME5BcDcxemlobHFUdWl",
+          "at": "2026-12-01T21:40:42.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:WP-WSJ-0004103295",
+          "at": "2026-12-01T22:21:00.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirgFBVV95cUxPZkt2bUQtb28yT0J1Y1dOcDVydDNsRG9zbEVuUFNVMzRvR25vNGRScm5CdEpsZlNNek9CT3VqX0txUGNlRk1PaFNXTlZ1TlJ",
+          "at": "2026-12-01T22:09:18.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMitAFBVV95cUxNeTVaWlF5b2JQLUpGbXlpRnJ2dWF1aXlSQXBhRUdIaHplaEI2ancxRnBoUEdyZWZ5YkE3NnBaYy1GNzlwWXcwZm1MX1BNNF9",
+          "at": "2026-12-01T21:32:48.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxOWGNmbS1OOTdtX0NvUnlEYnlFNi1ONXgtT0N2R2lHOVdSSHJOSnVSaTdGTTNaSl9CM1lkVUhJNWR2Q3RMU09OR0ZTazN6dzR",
+          "at": "2026-12-01T21:05:37.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:https://www.wsj.com/finance/investing/warren-buffett-the-oracle-of-omaha-dies-at-96-16de725d?mod=rss_markets_ma",
+          "at": "2026-12-01T23:19:00.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "813b4bed37921a94daa927fd3837efe35dde102b",
+      "generatedAt": "2026-12-01T23:52:34.456Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 124,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 15,
+      "referencesWithSourceLink": 0,
+      "attributed": 25,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYS04NnhqaEJacTVIVlA4Y21VRElPTm0xcDJUajZiaFNqTl9QQ3NhblpTMT",
+          "at": "2026-12-01T23:02:23.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMimgFBVV95cUxQd2x2UzRVRXE1OVJ4ajg0dWZDdzI0UUsyVDVad2F2alItY3k5NlQ1aFRHSFNfeW9aeGIzQ2JXWEdVSWJDUDBMb1ZxRGY2YmV",
+          "at": "2026-12-01T22:29:15.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004103295",
+          "at": "2026-12-01T22:21:00.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirgFBVV95cUxPZkt2bUQtb28yT0J1Y1dOcDVydDNsRG9zbEVuUFNVMzRvR25vNGRScm5CdEpsZlNNek9CT3VqX0txUGNlRk1PaFNXTlZ1TlJ",
+          "at": "2026-12-01T22:09:18.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMitAFBVV95cUxNeTVaWlF5b2JQLUpGbXlpRnJ2dWF1aXlSQXBhRUdIaHplaEI2ancxRnBoUEdyZWZ5YkE3NnBaYy1GNzlwWXcwZm1MX1BNNF9",
+          "at": "2026-12-01T21:32:48.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxOWGNmbS1OOTdtX0NvUnlEYnlFNi1ONXgtT0N2R2lHOVdSSHJOSnVSaTdGTTNaSl9CM1lkVUhJNWR2Q3RMU09OR0ZTazN6dzR",
+          "at": "2026-12-01T21:05:37.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "af92da6fd6b7f70117af3819df8991463a434f71",
+      "generatedAt": "2026-12-02T00:22:55.852Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 114,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 48,
+      "references": 15,
+      "referencesWithSourceLink": 0,
+      "attributed": 25,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMimgFBVV95cUxQdjJmM1FjMmZSazZoYUxBZDhvUXZvSFJUdXR4MTJqeENWMVFGV0stZUdFa2",
+          "at": "2026-12-01T23:39:02.000Z",
+          "date": "2026-12-01",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYS04NnhqaEJacTVIVlA4Y21VRElPTm0xcDJUajZiaFNqTl9QQ3NhblpTMT",
+          "at": "2026-12-01T23:02:23.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiuAFBVV95cUxQRXVCVUZpSjBqRVNRN1BFNTJVTVo0bHVhdUNkSlBYUEhjTUpPSXVJYWhMT0hkOXJOUTNQaEV3cVkyVXZPRGdlZWFLa3Z1Ykt",
+          "at": "2026-12-01T22:30:46.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMimgFBVV95cUxQd2x2UzRVRXE1OVJ4ajg0dWZDdzI0UUsyVDVad2F2alItY3k5NlQ1aFRHSFNfeW9aeGIzQ2JXWEdVSWJDUDBMb1ZxRGY2YmV",
+          "at": "2026-12-01T22:29:15.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004103295",
+          "at": "2026-12-01T22:21:00.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirgFBVV95cUxPZkt2bUQtb28yT0J1Y1dOcDVydDNsRG9zbEVuUFNVMzRvR25vNGRScm5CdEpsZlNNek9CT3VqX0txUGNlRk1PaFNXTlZ1TlJ",
+          "at": "2026-12-01T22:09:18.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "40088bd7dcc3670b237ace36d8729ecb97e01003",
+      "generatedAt": "2026-12-02T00:52:12.276Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 120,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 48,
+      "references": 15,
+      "referencesWithSourceLink": 0,
+      "attributed": 26,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMimgFBVV95cUxQdjJmM1FjMmZSazZoYUxBZDhvUXZvSFJUdXR4MTJqeENWMVFGV0stZUdFa2",
+          "at": "2026-12-01T23:39:02.000Z",
+          "date": "2026-12-01",
+          "source": "Yahoo Finance"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiuAFBVV95cUxQRXVCVUZpSjBqRVNRN1BFNTJVTVo0bHVhdUNkSlBYUEhjTUpPSXVJYWhMT0hkOXJOUTNQaEV3cVkyVXZPRGdlZWFLa3Z1Ykt",
+          "at": "2026-12-01T22:30:46.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMimgFBVV95cUxQd2x2UzRVRXE1OVJ4ajg0dWZDdzI0UUsyVDVad2F2alItY3k5NlQ1aFRHSFNfeW9aeGIzQ2JXWEdVSWJDUDBMb1ZxRGY2YmV",
+          "at": "2026-12-01T22:29:15.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004103295",
+          "at": "2026-12-01T22:21:00.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMirgFBVV95cUxPZkt2bUQtb28yT0J1Y1dOcDVydDNsRG9zbEVuUFNVMzRvR25vNGRScm5CdEpsZlNNek9CT3VqX0txUGNlRk1PaFNXTlZ1TlJ",
+          "at": "2026-12-01T22:09:18.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMitAFBVV95cUxNeTVaWlF5b2JQLUpGbXlpRnJ2dWF1aXlSQXBhRUdIaHplaEI2ancxRnBoUEdyZWZ5YkE3NnBaYy1GNzlwWXcwZm1MX1BNNF9",
+          "at": "2026-12-01T21:32:48.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxOWGNmbS1OOTdtX0NvUnlEYnlFNi1ONXgtT0N2R2lHOVdSSHJOSnVSaTdGTTNaSl9CM1lkVUhJNWR2Q3RMU09OR0ZTazN6dzR",
+          "at": "2026-12-01T21:05:37.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "3c302cd4aa0208a8a17f49e9f2608d0957b303ff",
+      "generatedAt": "2026-12-02T01:22:16.094Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 114,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 14,
+      "referencesWithSourceLink": 0,
+      "attributed": 23,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYS04NnhqaEJacTVIVlA4Y21VRElPTm0xcDJUajZiaFNqTl9QQ3NhblpTMT",
+          "at": "2026-12-01T23:02:23.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiuAFBVV95cUxQRXVCVUZpSjBqRVNRN1BFNTJVTVo0bHVhdUNkSlBYUEhjTUpPSXVJYWhMT0hkOXJOUTNQaEV3cVkyVXZPRGdlZWFLa3Z1Ykt",
+          "at": "2026-12-01T22:30:46.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMimgFBVV95cUxQd2x2UzRVRXE1OVJ4ajg0dWZDdzI0UUsyVDVad2F2alItY3k5NlQ1aFRHSFNfeW9aeGIzQ2JXWEdVSWJDUDBMb1ZxRGY2YmV",
+          "at": "2026-12-01T22:29:15.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:WP-WSJ-0004103295",
+          "at": "2026-12-01T22:21:00.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "20a6009283ffe7a16c8ca0eaf43585fda408d94f",
+      "generatedAt": "2026-12-02T01:52:00.344Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 111,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 48,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 23,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYS04NnhqaEJacTVIVlA4Y21VRElPTm0xcDJUajZiaFNqTl9QQ3NhblpTMT",
+          "at": "2026-12-01T23:02:23.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiuAFBVV95cUxQRXVCVUZpSjBqRVNRN1BFNTJVTVo0bHVhdUNkSlBYUEhjTUpPSXVJYWhMT0hkOXJOUTNQaEV3cVkyVXZPRGdlZWFLa3Z1Ykt",
+          "at": "2026-12-01T22:30:46.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "067743c5868ad9212e46df99d3e872432e24721c",
+      "generatedAt": "2026-12-02T02:22:08.901Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 113,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 48,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 23,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "fff0a3f7a166899ef75255de98c877eeea391bb5",
+      "generatedAt": "2026-12-02T02:53:19.891Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 112,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 48,
+      "references": 11,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiswFBVV95cUxOVldGUWxUUXlNdnpRZUI5TFhESDA0RmJSMlU3ZjVuZWdwRk5ndmcwenJHR0I1SmZCNGQzSDBOX1dxZkI5MldfUFpyZ0U5Zkl",
+          "at": "2026-12-01T21:45:25.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "cdda608a3e0b3a7f565eaa19723c516ef122d162",
+      "generatedAt": "2026-12-02T03:22:38.862Z",
+      "session": "2026-12-01",
+      "totalFacts": 142,
+      "totalLinks": 112,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 48,
+      "references": 11,
+      "referencesWithSourceLink": 0,
+      "attributed": 20,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "f6bc10ef4cf95c6a75f85cdf7000503c9fc1b6d2",
+      "generatedAt": "2026-12-02T03:52:34.694Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 113,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 19,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiigFBVV95cUxQeFFvVW40bHV2OXNYUHRDd2tjemFBanNCOEpSY2dQejgtYVMxeDVWaEgzLVh5SXZsczd6bGxGQmdjOWxFM01IWEZ5MXN5bHV",
+          "at": "2026-12-01T22:18:45.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "c5f7389287b9e4de68cae267bc8a4dea10ded1ec",
+      "generatedAt": "2026-12-02T04:22:13.724Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 116,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 19,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "b3286a8c34f2fb95579de02cbe0398131b2f8ff2",
+      "generatedAt": "2026-12-02T04:51:57.827Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 116,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 18,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "13f62f436031549d0ecc0e1393864857533e82d1",
+      "generatedAt": "2026-12-02T04:55:32.545Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 114,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 17,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "4f132444e67d1d2586e015ab157327cbfecda42b",
+      "generatedAt": "2026-12-02T05:21:55.827Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 116,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 12,
+      "referencesWithSourceLink": 0,
+      "attributed": 18,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "6a1bfab4f269b7dd07788dc795e876967eca9e90",
+      "generatedAt": "2026-12-02T05:51:52.327Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 114,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 11,
+      "referencesWithSourceLink": 0,
+      "attributed": 17,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    },
+    {
+      "revision": "309f6f471c6dbbad34bacabf9e48ebdd3dcafec8",
+      "generatedAt": "2026-12-02T06:22:06.995Z",
+      "session": "2026-12-01",
+      "totalFacts": 143,
+      "totalLinks": 115,
+      "duplicateFactIds": 1,
+      "danglingLinks": 0,
+      "duplicatedIds": [
+        "upcoming:us-fed-rate:2026-12-09"
+      ],
+      "headlineFacts": 50,
+      "headlineFactsWithSourceLink": 47,
+      "references": 10,
+      "referencesWithSourceLink": 0,
+      "attributed": 17,
+      "lateAttributed": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "at": "2026-12-01T22:02:00.000Z",
+          "date": "2026-12-01",
+          "source": "AP News"
+        },
+        {
+          "id": "headline:CBMiggFBVV95cUxNcm8tTjk0dm96cmh0bDZjd05fRGRCLTJmQmlCc2FRMFVlaEN5dGIyVWNmZUpTSWdyMlFPQWIzUXlwWkdXbFRIOW1LcEZjTWF",
+          "at": "2026-12-01T22:37:56.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "headline:CBMiqwFBVV95cUxOLVJJMzFqNlJMbFE3dzZrMkNKa1B6OXAyMExXMUpJcm1OSGZ4NTlELUZWMmotSWtwdWI1UmctMzVuNU9KNk9RMVo5LU9CNU9",
+          "at": "2026-12-01T22:49:08.000Z",
+          "date": "2026-12-01",
+          "source": "CNBC"
+        },
+        {
+          "id": "memo:AVGO:0:2026-12-01",
+          "at": "2026-12-01T21:31:54.000Z",
+          "date": "2026-12-01",
+          "source": null
+        },
+        {
+          "id": "headline:CBMilAFBVV95cUxNclNneTJUR195RHB5VlFsWE5VSklHR0p0RU5CWS1OQU8xTTRuNi11Q2RKbW1EZkJpUDJ2QVlxODdQZWJVRHcxVEVPQmRGTTZ",
+          "at": "2026-12-01T21:06:19.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPLVllSmtHb1NUXzRLODhFOUxOdzZaUGFsdnQwaF9XTDZPdVY3OHc5Z01oNG91anJtXzJiQ3ZuYmNEM2JJTUNObVduUzBXVVZ",
+          "at": "2026-12-01T21:06:15.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMirwFBVV95cUxPU19Bd0dmN3BFT28tM2tMYl80S011aDZPWTR5Q0xCdktwQWhYdEs3Yk1BbFRXY3BmM3RwTlc0X3dZTDJ0TGlEUlFHMWYxdXN",
+          "at": "2026-12-01T21:06:10.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        },
+        {
+          "id": "headline:CBMiyAFBVV95cUxONG9nWS1kRVB5ZWdRblNrdGxjTlJUa0hqaUVFdnNRUXpqZUM1bjJISHVIMjJrNEhfWEJXQ3JGeEFKQnkxRTFtcUFjbmlmTjJ",
+          "at": "2026-12-01T22:15:17.000Z",
+          "date": "2026-12-01",
+          "source": "WSJ"
+        },
+        {
+          "id": "headline:CBMisAFBVV95cUxONFNYRU1QXzd2TDV1bGZBclpLWEdTQU5vSV9hdDhrOEM3ZU9xV0Z6eGJGQjItSm0tWEpYMVZiR3BvVk9rT0RCLTlIQTRfdzB",
+          "at": "2026-12-01T22:42:00.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:CBMiwwFBVV95cUxNbmZ0a3hMcEpUSllXNy1WMFVsT3RCZUhZWlRjdWNZVXVoeXhzTC11UWhHdkw1VW1kLU1sUGFBWGNJd01XbWpYY0hXYVhVTzU",
+          "at": "2026-12-01T21:43:29.000Z",
+          "date": "2026-12-01",
+          "source": "Reuters"
+        },
+        {
+          "id": "headline:https://news.google.com/rss/articles/CBMitgFBVV95cUxNOFZISzBQckVjNVV5UnVLQmhBMUpZb3ZuQlJnal82dklJbDhWcGZIMzFHN3",
+          "at": "2026-12-01T23:45:23.000Z",
+          "date": "2026-12-01",
+          "source": "Bloomberg.com"
+        }
+      ],
+      "lateOpeningCatalysts": [
+        {
+          "id": "headline:CBMikwFBVV95cUxOVkxoYnVCckxrU25XWW1GUnFTZC1ER1ZhY3M5OEVrX1FwRmJfRXN6Ql9fdktwdk1kZzcwZ011YXZfckFUaDk5eElPUGNFRmI",
+          "date": "2026-12-01",
+          "at": "2026-12-01T22:02:00.000Z"
+        }
+      ],
+      "face": []
+    }
+  ]
+}

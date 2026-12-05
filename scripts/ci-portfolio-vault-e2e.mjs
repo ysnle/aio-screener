@@ -187,9 +187,10 @@ async function runUsListingHoldingFixture(browser, check) {
     }
     check('v57.81 every holding joins the quote request set (in or out of the universe)', state.requested.includes('HWKN') && state.requested.includes('GHC'), JSON.stringify(state));
     check('v57.81 listed out-of-universe holding values at the live quote (3 x (52.10 - 40))', /\$52\.10/.test(state.hwknPrice) && state.hwknPnl === '+$36.30' && Math.abs((state.live?.pct ?? 0) - 2.157) < 0.01, JSON.stringify(state));
-    check('v57.81 listed holding with no quote shows 가격 없음 and keeps quantity and cost', state.ghcPrice === '가격 없음' && state.ghcQty === '3' && /^\$40\.00$/.test(state.ghcCost) && state.ghcPnl === '가격 없음' && state.hwknWeight === '합계 대기', JSON.stringify(state)); // Empty cells name why
+    // v60.86: an unpriced holding is a quiet mark on the face, its reason on the hover (DESIGN §6.1-8).
+    check('v57.81 listed holding with no quote keeps quantity and cost, its empty cells a quiet mark', state.ghcPrice === '—' && state.ghcQty === '3' && /^\$40\.00$/.test(state.ghcCost) && state.ghcPnl === '—', JSON.stringify(state));
     // Round 11 (C3): the hero totals the priced holdings and this line names the one left out (never a silent partial).
-    check('v57.86 totals name the 가격 없음 holding they leave out', /^1\/2종목 평가, .*합계에서 제외 1종목: GHC\(가격 없음\)/.test(state.status), JSON.stringify(state));
+    check('v57.86 totals name the holding they leave out', /^1\/2종목 평가, .*합계에서 제외 1종목: GHC$/.test(state.status), JSON.stringify(state));
     // With the unpriced holding removed every holding is valued: the hero total, weight and day change come from the quote.
     const solo = await page.evaluate(async () => {
       await window.savePortfolioData(window.getPortfolioData().filter((row) => row.ticker === 'HWKN'));
@@ -788,7 +789,7 @@ async function main() {
     check('PFE2-19 declared_fx_leg_converts_and_reverts (P1194)',
       fxFlow.removedOk === true && fxFlow.listed === 1 && fxFlow.remaining === 0
       && fxFlow.stored.length === 1 && fxFlow.stored[0].from === 'USD' && fxFlow.stored[0].to === 'JPY' && fxFlow.stored[0].rate === 150
-      && fxFlow.convertedNote.includes('통화 환산(선언 rate) → USD')
+      && fxFlow.convertedNote.includes('달러로 환산(입력한 환율)')
       && fxFlow.heldNote.includes('통화 혼합') && fxFlow.heldNote.includes('환산 없어 합계 보류'),
       JSON.stringify(fxFlow));
 
@@ -829,7 +830,7 @@ async function main() {
     check('PFE2-20 declared_leg_enables_cost_axis_pnl (P1196)',
       costAxisFlow.legs === 1
       && costAxisFlow.held.note.includes('원가/시세 불일치 — P&L 보류') && costAxisFlow.held.pnl.trim() === '—'
-      && costAxisFlow.converted.note.includes('원가/시세 불일치 — 선언 rate로 환산')
+      && costAxisFlow.converted.note.includes('원가/시세 불일치 — 입력한 환율로 환산')
       && costAxisFlow.converted.pnl.trim() !== '—' && costAxisFlow.converted.pnl.includes('1,88'),
       JSON.stringify(costAxisFlow));
 

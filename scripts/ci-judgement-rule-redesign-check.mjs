@@ -84,8 +84,9 @@ const axisOf = (regime, id) => regime?.axes?.find((row) => row.id === id) || nul
     fedTargetUpper: [['2026-03-18', 3.75], ['2026-09-17', 4]]
   }).map(([key, observations]) => [key, { observations }])) };
   const quadrant = attempt('buildMacroRead', () => macroRead.buildMacroRead({ macro: { corePce: 3.1 }, macroHistory: mh }))?.regime;
-  check('v60.50 D4: a held quadrant still says the level, the growth direction and the policy cycle; 보류 is only the speed',
-    quadrant?.available === false && quadrant?.verdict === '물가 목표 위 · 속도 보류, 성장 견조, 연준 인상 국면', `${quadrant?.available} / ${quadrant?.verdict}`);
+  // The held speed's word is '경계선' (where it sits, the map's and chip's word), owned here, not rewritten by the UI.
+  check('v60.50 D4: a held quadrant still says the level, the growth direction and the policy cycle; the held word is only the speed',
+    quadrant?.available === false && quadrant?.verdict === '물가 목표 위 · 속도 경계선, 성장 견조, 연준 인상 국면', `${quadrant?.available} / ${quadrant?.verdict}`);
   const macroDoc = createFakeDocument();
   attempt('renderMacroBoard', () => renderMacroBoard({ documentRef: macroDoc, root: { _aioServerMacro: { corePce: 3.1 }, _aioMacroHistory: mh, _aioHistory: [] } }));
   const macroHead = descendants(macroDoc.getElementById('macro-regime'));

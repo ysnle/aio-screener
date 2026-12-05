@@ -1,6 +1,6 @@
 import { createResourceBag, createChartRegistry } from '../../platform/lifecycle.js';
 import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
-import { renderBreadthBoard } from '../components/breadth-board.js';
+import { renderBreadthBoard, breadthBridgeInput } from '../components/breadth-board.js';
 import { renderMacroBoard, renderRatesFxBoard } from '../components/macro-board.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 import { renderStoryTie } from '../components/story-tie.js';
@@ -10,7 +10,7 @@ import { deriveQuotePresentation, quoteDisplayKind } from '../../domain/market/s
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { clearKnowledgeArrival, renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { signedText, directionOf, readNumber as finite } from '../../domain/shared/number.js';
-import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
+import { macroReleasesFor, macroReleaseCards } from '../../domain/briefing/macro-releases.js';
 import { BREADTH_CONTRIBUTORS, MACRO_HISTORY } from '../../data/artifact-registry.js';
 
 function isPlaceholder(value) {
@@ -288,7 +288,7 @@ function renderMacro(documentRef, root, page) {
   renderMacroBoard({ documentRef, root });
   // v59.44 (owner 2026-10-30, "each screen too"): the latest PCE·CPI·jobs·retail release as cards above the board (a lazy
   // chunk shared with 오늘's release summaries), so 거시 opens with what came out and when the next one is.
-  import('../components/event-briefs.js').then(({ paintMacroReleaseCards }) => paintMacroReleaseCards(documentRef, page, macroReleasesFor(root, { days: 35 }))).catch(() => {});
+  import('../components/event-briefs.js').then(({ paintMacroReleaseCards }) => paintMacroReleaseCards(documentRef, page, macroReleaseCards(macroReleasesFor(root, { days: 35 })))).catch(() => {});
 }
 
 function renderFxbond(documentRef, root, page) {
@@ -330,7 +330,15 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
         if (route === 'macro') renderMacro(documentRef, root, page);
         if (route === 'fxbond') renderFxbond(documentRef, root, page);
         if (route === 'breadth') renderBreadthBoard({ documentRef, root });
-        if (route === 'macro' || route === 'breadth' || route === 'fxbond') { renderStoryTie({ documentRef, root, screen: route }); renderScreenReading({ documentRef, root, screen: route }); } // the AI reading under the first verdict
+        // The AI reading under the first verdict; while it is empty, the day narrative's clauses for the screen.
+        if (route === 'macro' || route === 'breadth' || route === 'fxbond') {
+          // 시장 폭's own line is its head sentence, at the top of the view (DESIGN §6.1-1).
+          const tie = renderStoryTie({ documentRef, root, screen: route, context: route === 'breadth' ? { bridge: breadthBridgeInput(root), headBefore: 'breadth-hero' } : route === 'fxbond' ? { head: true } : {} });
+          renderScreenReading({ documentRef, root, screen: route, rule: tie.rule });
+          // 금리 without a line of the day (no session read yet): the curve's own sentence is the view's head.
+          const curveFact = route === 'fxbond' ? documentRef.getElementById('rates-curve-fact') : null;
+          if (curveFact) { if (tie.shown) delete curveFact.dataset.headline; else curveFact.dataset.headline = ''; }
+        }
         // 2026-12-02 (DESIGN §4): 매크로's tie line is the 금리 경로 block's sentence; 금리와 환율's follows the 금리 view's headline.
         const tie = route === 'macro' || route === 'fxbond' ? documentRef.getElementById(`${route}-story`) : null;
         const tieAt = tie && documentRef.getElementById(route === 'macro' ? 'macro-chain' : 'rates-treasury-title');

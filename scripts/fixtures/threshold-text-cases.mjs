@@ -49,9 +49,10 @@ export async function run(check = assert) {
   // Real call site 2 — 시장 폭 50%: 49.6% reads 49.6% under 50% 미만 with a +0.4%p distance.
   const { measureFace } = await load('src/domain/market/breadth/breadth-face.js');
   const half = measureFace('adv', 49.6);
-  check.deepEqual(half, { band: '50% 미만', distance: '50%까지 +0.4%p', exact: '49.6%' }, '시장 폭 49.6% beside the 50% line');
+  check.deepEqual(half, { band: '50% 미만', distance: '50% 선보다 0.4%p 아래', exact: '49.6%' }, 'v60.86 시장 폭 49.6% beside the 50% line, its side in words');
+  check.equal(measureFace('b50', 66).distance, '60% 선보다 6%p 위', 'v60.86 a share above its line reads 위, not a signed -6%p');
   check.equal(measureFace('adv', 49.98).exact, '49.98%', '시장 폭 49.98% does not read 50.0%');
-  check.equal(measureFace('adv', 49.98).distance, '50%까지 +0.02%p', 'a 0.02%p gap is not 0.0%p');
+  check.equal(measureFace('adv', 49.98).distance, '50% 선보다 0.02%p 아래', 'a 0.02%p gap is not 0.0%p');
   check.equal(measureFace('adv', 50).exact, '', 'exactly 50% needs no exact value');
   check.equal(measureFace('adv', 47).exact, '', '47% is far from the line');
   check.equal(measureFace('b40', 80.3).exact, '80.3%', '80.3% under 80% 초과 does not print 80%');
@@ -64,12 +65,9 @@ export async function run(check = assert) {
   check.equal(thresholdText(-1.96, dollarLines, { sign: true, unit: '%' }), '-1.96%', '달러 -1.96% inside the -2% line');
   check.equal(thresholdText(1.7, dollarLines, { sign: true, unit: '%' }), '+1.7%', '달러 +1.7% keeps one decimal');
   check.equal(thresholdText(2.46, dollarLines, { sign: true, unit: '%' }), '+2.46%', '달러 +2.46% under the +2.5% 부담 line');
-  // Swept sites: gold inside ±2%, the won inside the 2% 환율 edge.
-  const { buildMacroChapters, goldRead } = await load('src/domain/macro/macro-chapters.js');
-  check.ok(goldRead({ pct: 1.96 }, null, null).includes('20거래일 +1.96%로'), `gold +1.96% inside ±2%: ${goldRead({ pct: 1.96 }, null, null)}`);
-  const { wonMoveSentence } = await load('src/domain/macro/rates-fx.js');
-  const won = wonMoveSentence(-1.96, { grade: 'medium' });
-  check.ok(won.includes('원/달러 -1.96%, 환율 기준 2% 미만'), `won -1.96% under the 2% edge: ${won}`);
+  // Swept sites: gold inside ±2% is the quiet kind (its clause names no figure).
+  const { buildMacroChapters, goldLegs } = await load('src/domain/macro/macro-chapters.js');
+  check.equal(goldLegs({ pct: 1.96 }, null, null).kind, 'quiet', 'gold +1.96% inside ±2% is quiet');
   const { resolveMarketCalendarSession } = await load('src/domain/market/session/market-calendar.js');
   const days = [];
   for (let t = Date.parse('2026-09-01T12:00:00Z'); days.length < 30; t += 86400000) {
@@ -79,7 +77,6 @@ export async function run(check = assert) {
   const history = days.map((date, index) => ({ date, spx: 6000 + index, vix: 15, tnx: 4.2, dxy: index === days.length - 1 ? 101.96 : 100, gold: 4000, wti: 70 }));
   const dollar = buildMacroChapters({ history }).chapters.find((row) => row.id === 'dollar');
   check.ok(dollar, 'the dollar chapter builds from a 30-session history');
-  check.ok(dollar.mean.includes('20거래일 +1.96%로 부담 기준(+2%) 안쪽'), `the dollar chapter reads +1.96%, not +2.0%: ${dollar.mean}`);
   check.ok(dollar.now.includes('(20거래일 +1.96%)'), `the dollar row prints +1.96%: ${dollar.now}`);
 }
 

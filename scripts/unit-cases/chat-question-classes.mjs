@@ -119,8 +119,9 @@ export default async function run({ load, fail }) {
   const calendar = { status: 'current-reference', earnings: [{ symbol: 'CRWD', date: '2026-12-01', hour: null, epsEstimate: 0.32, epsActual: null, revenueActual: null }], upcoming: { CRWD: '2026-12-01|' } };
   const consensusRow = { trailing: { lastReportedAt: '11/23/2026' } };
   const schedule = (at, reportDay = null) => buildEarningsSchedule({ symbol: 'CRWD', calendar, consensus: consensusRow, nowMs: Date.parse(at), reportDay });
-  ok(schedule('2026-12-01T13:00:00Z').text === '다음 실적 12/1(화) 미국 시간, 시각 미정', `K4 before the time: ${schedule('2026-12-01T13:00:00Z').text}`);
-  ok(schedule('2026-12-01T22:00:00Z').text === '12/1(화) 미국 시간 발표 예정 시각 지남, 결과 반영 전' && schedule('2026-12-01T22:00:00Z').state === 'awaiting', `K4 after the time: ${schedule('2026-12-01T22:00:00Z').text}`);
+  // v60.86: the one countdown (earnings-moment.js countdownText) ends the line.
+  ok(schedule('2026-12-01T13:00:00Z').text === '다음 실적 12/1(화) 미국 시간, 시각 미정, 오늘',`K4 before the time: ${schedule('2026-12-01T13:00:00Z').text}`);
+  ok(schedule('2026-12-01T22:00:00Z').text === '12/1(화) 미국 시간 발표됨' && schedule('2026-12-01T22:00:00Z').state === 'awaiting', `K4 after the time: ${schedule('2026-12-01T22:00:00Z').text}`);
   ok(schedule('2026-12-01T22:00:00Z', '2026-12-01').text === '직전 발표 12/1, 다음 실적 일정 미확정', `K4 the brief arrived: ${schedule('2026-12-01T22:00:00Z', '2026-12-01').text}`);
   ok(schedule('2026-12-08T22:00:00Z').text === '직전 발표 11/23, 다음 실적 일정 미확정', 'K4 five days on, no awaiting');
   const resulted = { ...calendar, earnings: [{ ...calendar.earnings[0], epsActual: 0.4 }] };

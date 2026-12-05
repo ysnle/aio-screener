@@ -1,0 +1,15 @@
+# fxbond-assets-desktop-dark-2250 route=page-fxbond hash=#fxbond?view=assets docOverflowX=0 blocks=14
+[heading n=0 y=0.16] h1#page-fxbond-label.page-title :: 금리와 환율
+[chips n=0 y=0.22] div.sx-seg.page-views :: 금리 환율 자산군
+[heading n=0 y=0.28] h2#rates-assets-title.briefing-h2 :: 자산군 성과와 주식·채권 상관
+[number strip n=4 y=0.31] p.rates-headline :: 비트코인이 12/2 종가 대비 지금 -12.3%로, 평소 하루 변동의 6.2배입니다.
+[number strip n=6 y=0.35] p.rates-curve-fact :: 비트코인 12/3 22:40 관측, 다른 자산은 12/2 종가
+[number strip n=18 y=0.39] div.rates-asset-bars :: 1개월 3개월 올해 3개월 수익률, 높은 순 (회색은 환율 — 원/달러는 오르면 원화 약세) S&P 500 동일가중 +0.5% 미 장기채 -2.6% S&P 500 -3.5% WTI 원유 -4.4% 러셀 2000 -5.8% 나스닥 100 -6.1% 금 -16.7% 한국 코스피 -19.3% 비트코인 -23.8% 달러 지수 +5.3% 한국 원/달러 -3.3%
+[fold FOLDED n=2 y=0.83] details.ind-fold.ind-fold--raw-table :: 원자료 표 자산별 최근 종가와 1개월·3개월·올해 수익률
+[heading n=3 y=0.85] h3.trend-card-title :: S&P 500 – 미 장기채(TLT) 60거래일 상관 -0.09, 뚜렷한 관계 없음
+[heading n=1 y=1.13] h3.xr-h4 :: 자산 간 관계 — 20거래일
+[list n=36 y=1.16] ul.xr-paths :: 주식·금·장기채·달러 실질금리 장세 S&P 500 -2.2%, 금 -6.6%, 장기채(TLT) -1.6%, 달러 지수 +2.9% (11/3→12/2); 10년 실질금리 +26bp (11/2→12/1) 반도체 주도 하락 반도체 ETF -8.9%, S&P 500 -2.2% (11/3→12/2) 주식·장기채 동반 하락 S&P 500 -2.2%, 장기채(TLT) -1.6% (11/3→12/2) 유가 하락 속 금리 상승 WTI -9.5%, 10년물 +13bp (11/3→12/2)
+[fold FOLDED n=0 y=1.42] details.ind-fold.ind-fold--method :: 계산 방법 이름 붙은 유형이 아닌 관계
+[number strip n=3 y=1.45] p.rates-curve-fact :: 현금성 금리(SOFR) 연 3.99% (12/2)
+[fold FOLDED n=0 y=1.53] details#rates-method.ind-fold.ind-fold--method :: 계산 방법 곡선, 환율 요인, 준칙, 지표 정의, 자산군 성과
+[fold FOLDED n=0 y=1.6] details.page-sources :: 데이터 출처

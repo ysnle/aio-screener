@@ -1,0 +1,1738 @@
+{
+  "observedAt": "2026-12-05T11:07:12.783Z",
+  "workflow": "refresh-data.yml",
+  "window": "Newest consecutive failures and the previous successful workflow status",
+  "source": "Public workflow list, exact job steps, decoded refresh job logs",
+  "failedRunArtifactListings": {
+    "checkedRuns": 36,
+    "availableArtifacts": 0
+  },
+  "rows": [
+    {
+      "id": 47511425940,
+      "createdAt": "2026-12-05T10:50:40Z",
+      "commitAtStart": "84bb753048e5eb03c08058f806733ec6f0e19658",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145647374571,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47508879828,
+      "createdAt": "2026-12-05T10:20:40Z",
+      "commitAtStart": "050efac530b0f82e760dd66bae6076669edddf67",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145639361762,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47506318735,
+      "createdAt": "2026-12-05T09:50:40Z",
+      "commitAtStart": "e384fe80567d287a7d5a9e0f5e276df764bccbb1",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145631362954,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47503762565,
+      "createdAt": "2026-12-05T09:20:40Z",
+      "commitAtStart": "51118294afdb0bd33fd6238e390da24ce767cd3c",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145623377972,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47501160327,
+      "createdAt": "2026-12-05T08:50:40Z",
+      "commitAtStart": "83abbc2c3811bab371493f1f4f251ac16a536a7d",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145615298321,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47498602497,
+      "createdAt": "2026-12-05T08:20:40Z",
+      "commitAtStart": "c31834d2804cf6c4c6354c4d9edd5557c14c89a4",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145607313673,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47495929300,
+      "createdAt": "2026-12-05T07:48:58Z",
+      "commitAtStart": "2c4f67d5751fb02ebe16e02fac86aa9c5fdc9601",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145598942542,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47493562728,
+      "createdAt": "2026-12-05T07:20:40Z",
+      "commitAtStart": "8d75558677cffe226dc24d9987563f842eb00515",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145591535922,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47491019900,
+      "createdAt": "2026-12-05T06:50:40Z",
+      "commitAtStart": "19461eb4655a2bbe113204972ee5e03602aad201",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145583548132,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47488428605,
+      "createdAt": "2026-12-05T06:20:40Z",
+      "commitAtStart": "cdfda6973f985438e0ea8a45a7c8d61ecf287380",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145575412020,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47485874285,
+      "createdAt": "2026-12-05T05:50:40Z",
+      "commitAtStart": "29ed5e180fdb45b4810d9ce3743e35a2caecf161",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145567297292,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47483339313,
+      "createdAt": "2026-12-05T05:20:40Z",
+      "commitAtStart": "bda2aafa69431efce1735601616910b1babd2981",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145559177634,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47480763055,
+      "createdAt": "2026-12-05T04:50:40Z",
+      "commitAtStart": "af133c62cde444334c253d9d8f811d08367eb5ee",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145550919606,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47478141045,
+      "createdAt": "2026-12-05T04:20:40Z",
+      "commitAtStart": "dbe2137fef612aa953669cbdf724327af9b40e0f",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145542422971,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47475453885,
+      "createdAt": "2026-12-05T03:50:40Z",
+      "commitAtStart": "94bf00cd867779026cd27dbbc2e6fb6df8182591",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145533731319,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47472717438,
+      "createdAt": "2026-12-05T03:20:40Z",
+      "commitAtStart": "ed997f174e242c47ef557694454ddfde6077c5b1",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145524906036,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47469892208,
+      "createdAt": "2026-12-05T02:50:40Z",
+      "commitAtStart": "9c7fe4efacbc6b198f9f2f118c4d4a84f373bf77",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145515697437,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47466957073,
+      "createdAt": "2026-12-05T02:20:40Z",
+      "commitAtStart": "a3e8e1e8c40135e1aa65d48ad2066b0e72d45a7d",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145506066245,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47463917296,
+      "createdAt": "2026-12-05T01:50:40Z",
+      "commitAtStart": "f489115e1ad9e083d12967ba2333bdf5f5b00e95",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145495917697,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47460709805,
+      "createdAt": "2026-12-05T01:20:40Z",
+      "commitAtStart": "fc8c2e180add830f6631127f058dcafe19810f08",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145485338196,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47457283679,
+      "createdAt": "2026-12-05T00:50:40Z",
+      "commitAtStart": "0fd3536ecc91a9f4b4d04479fcdc79f58215c258",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145473902011,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47453666294,
+      "createdAt": "2026-12-05T00:20:40Z",
+      "commitAtStart": "5419951db9447e8880b67214caaf09ff8e17a376",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145461610832,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47452640251,
+      "createdAt": "2026-12-05T00:12:17Z",
+      "commitAtStart": "5419951db9447e8880b67214caaf09ff8e17a376",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145458142386,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 3,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7294
+    },
+    {
+      "id": 47449920434,
+      "createdAt": "2026-12-04T23:50:40Z",
+      "commitAtStart": "2cd8b31512c086f8d33991a717ce9f160a01a93a",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145448849927,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 2,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47445959590,
+      "createdAt": "2026-12-04T23:20:40Z",
+      "commitAtStart": "0ebdc34d2e2e7384bfe43a6eab339f00e0888bad",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145435422071,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 2,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47441739357,
+      "createdAt": "2026-12-04T22:50:40Z",
+      "commitAtStart": "1b1ac692f7273a7ecd716f097aa55d46f0a1433b",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145421062509,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 2,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47437259310,
+      "createdAt": "2026-12-04T22:20:40Z",
+      "commitAtStart": "d84ef02b91151b2fc345c0e8b06ba67b7c9f4bd2",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145405575296,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 2,
+      "btcAsOfExcerpt": null,
+      "unlinked": 7295
+    },
+    {
+      "id": 47432513830,
+      "createdAt": "2026-12-04T21:50:40Z",
+      "commitAtStart": "27d06eb96b02f3c6d88248d4dee3461c1cafef2a",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145389232487,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T21:52:52.0579296Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -9.0%. 5거래일 -19.9%로 평소 5거래일 변동의 4.5배입니다.",
+      "unlinked": 7294
+    },
+    {
+      "id": 47427674282,
+      "createdAt": "2026-12-04T21:20:40Z",
+      "commitAtStart": "07567c86e3638c2383e9044ee8f770a843fb45a9",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145372430564,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T21:23:44.8159301Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -8.6%. 5거래일 -19.6%로 평소 5거래일 변동의 4.4배입니다.",
+      "unlinked": 7294
+    },
+    {
+      "id": 47422681480,
+      "createdAt": "2026-12-04T20:50:41Z",
+      "commitAtStart": "a768055cecea0ab141ddbd7eb5f5d379be82f0dc",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145355096206,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T20:53:08.8531862Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -8.4%. 5거래일 -19.4%로 평소 5거래일 변동의 4.3배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47417613108,
+      "createdAt": "2026-12-04T20:20:40Z",
+      "commitAtStart": "4bc5eebf89ac82ee749545c9f31a71cbafe16f34",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145337482050,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T20:23:12.7943734Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -8.5%. 5거래일 -19.5%로 평소 5거래일 변동의 4.4배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47412481272,
+      "createdAt": "2026-12-04T19:50:40Z",
+      "commitAtStart": "db8a52286884cd515edf9b162243c2c97f6defb1",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145319462212,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T19:52:26.3994094Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -7.7%. 5거래일 -18.8%로 평소 5거래일 변동의 4.2배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47407306449,
+      "createdAt": "2026-12-04T19:20:40Z",
+      "commitAtStart": "122f87d4a2e99d9a7317a252171b83a4ea82421a",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145301273024,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T19:22:32.1982723Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -6.4%. 5거래일 -17.6%로 평소 5거래일 변동의 4.0배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47402019683,
+      "createdAt": "2026-12-04T18:50:40Z",
+      "commitAtStart": "8b83c08a8fac90a903baa2417de91120afed8814",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145282704651,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T18:52:29.4457417Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -5.9%. 5거래일 -17.2%로 평소 5거래일 변동의 3.9배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47396703638,
+      "createdAt": "2026-12-04T18:20:40Z",
+      "commitAtStart": "e5a0d113701db99d4a139b4779fa75924062640e",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145264116208,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T18:22:28.1818362Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -6.3%. 5거래일 -17.5%로 평소 5거래일 변동의 3.9배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47391347838,
+      "createdAt": "2026-12-04T17:50:40Z",
+      "commitAtStart": "732f39d0789caa8f327a5c2512cf4c90593b38d8",
+      "workflowConclusion": "failure",
+      "refresh": {
+        "id": 145245326019,
+        "name": "refresh",
+        "conclusion": "failure",
+        "failed": [
+          "Validate evidence-derived 22-category reconciliation",
+          "Fail-closed promotion candidate gate before push"
+        ],
+        "publish": [
+          [
+            "Report code properties over the candidate data (never blocks the commit)",
+            "skipped"
+          ],
+          [
+            "Fail-closed promotion candidate gate before push",
+            "failure"
+          ],
+          [
+            "Commit refreshed public data if changed",
+            "skipped"
+          ]
+        ]
+      },
+      "convergence": "success",
+      "logReadable": true,
+      "failedGates": [
+        "sentence-claim-replay"
+      ],
+      "groupSummary": {
+        "profile": "group",
+        "groups": "data",
+        "passed": 28,
+        "cached": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "reconciliationPassed": true,
+      "candidateMissing": true,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": "2026-12-04T17:52:24.0712702Z - day-account published [f-asof] btc/close dated 2026-12-03, its data is 2026-12-04 — 비트코인 하락 12/3 종가 대비 지금 비트코인 -4.8%. 5거래일 -16.3%로 평소 5거래일 변동의 3.6배입니다.",
+      "unlinked": 7284
+    },
+    {
+      "id": 47387053303,
+      "createdAt": "2026-12-04T17:26:38Z",
+      "commitAtStart": "7e1e07f536158cd6d2ffc8280e8c49d72f257f08",
+      "workflowConclusion": "success",
+      "refresh": {
+        "id": 145230185424,
+        "name": "refresh",
+        "conclusion": "skipped",
+        "failed": [],
+        "publish": []
+      },
+      "convergence": "skipped",
+      "logReadable": false,
+      "failedGates": [],
+      "groupSummary": null,
+      "reconciliationPassed": false,
+      "candidateMissing": false,
+      "rankClaimFailures": 0,
+      "btcAsOfExcerpt": null,
+      "unlinked": null
+    }
+  ],
+  "rankExcerpt": "2026-12-05T10:52:44.9708899Z - day-account 2026-12-04 [a-rank] \"가장 큰 변화\" (tnx) in family:rates, but realYield10 1.99 moved more — 금리 하락 12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+  "counts": {
+    "tracked": 37,
+    "failures": 36,
+    "logs": 36,
+    "rankAffected": 27,
+    "rankClaimFailures": 77,
+    "btcAsOf": 9,
+    "reconciliationPasses": 36,
+    "candidateMissing": 36,
+    "commitSkipped": 36
+  }
+}

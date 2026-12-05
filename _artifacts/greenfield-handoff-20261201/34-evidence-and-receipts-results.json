@@ -1,0 +1,1231 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "main": "fff0a3f7a166899ef75255de98c877eeea391bb5",
+  "totals": {
+    "cases": 21,
+    "matched": 14,
+    "mismatched": 7
+  },
+  "cases": [
+    {
+      "id": "PUB-01",
+      "unit": "ai/publication:buildPublishableAnswerPlan",
+      "input": "correct entity/metric/source/day/value; published row supplies the display label",
+      "expected": [
+        "NVDA 종가",
+        "USD"
+      ],
+      "actual": [
+        "NVDA 종가",
+        "USD"
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-02",
+      "unit": "ai/publication:buildPublishableAnswerPlan",
+      "input": "same fact, three separate wrong identity/dimension/date cases",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-03",
+      "unit": "ai/publication:buildPublishableAnswerPlan",
+      "input": "verified claim asks for decision use; bound row is limited to reference",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "PUB-04",
+      "unit": "ai/publication:buildPublishableAnswerPlan",
+      "input": "two different same-day prices use the same evidence ID",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "match": false
+    },
+    {
+      "id": "PUB-05",
+      "unit": "ai/publication:evidenceCanPublish",
+      "input": "blocked rights, snippet, future, date-free reference metadata",
+      "expected": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-06",
+      "unit": "ai/publication:buildPublishableAnswerPlan",
+      "input": "only AAPL evidence and a NVDA question",
+      "expected": "",
+      "actual": "NVDA 종가는 123.45달러입니다.",
+      "match": false
+    },
+    {
+      "id": "PUB-07",
+      "unit": "ai/publication:buildPublishableAnswerPlan",
+      "input": "NVDA close with its own evidence",
+      "expected": "NVDA 종가는 123.45달러입니다.",
+      "actual": "NVDA 종가는 123.45달러입니다.",
+      "match": true
+    },
+    {
+      "id": "PUB-08",
+      "unit": "ai/publication:figuresSupported",
+      "input": "a stored close, a close named as current, and an intraday value named as close",
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-09",
+      "unit": "ai/renderer:renderAnswerPlan",
+      "input": "the same digits in percentage prose and a bound USD price must be separately labelled",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "PUB-10",
+      "unit": "ai/publication:claimSourceUrl",
+      "input": "HTTPS with tracking parameters and fragment; plain HTTP",
+      "expected": [
+        "https://example.org/source?a=1",
+        ""
+      ],
+      "actual": [
+        "https://example.org/source?a=1",
+        ""
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-11",
+      "unit": "ai/claim-ledger:validateClaimLedger",
+      "input": "one ledger repeated claim id with distinct meanings",
+      "expected": false,
+      "actual": true,
+      "match": false
+    },
+    {
+      "id": "PUB-12",
+      "unit": "ai/policy:evaluateEvidenceUse",
+      "input": "failed evidence, known reference evidence, declared decision grant",
+      "expected": [
+        false,
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        false,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-13",
+      "unit": "ai/request-pipeline:_aioCollectAIClaimEvidence",
+      "input": "ordinary request catches conflicting same-ID values before publication",
+      "expected": [
+        "conflict",
+        0
+      ],
+      "actual": [
+        "conflict",
+        0
+      ],
+      "match": true
+    },
+    {
+      "id": "PUB-14",
+      "unit": "ai/request-pipeline:_aioCollectAIClaimEvidence",
+      "input": "same evidence tuple, permission changes to blocked; either ordering",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        1,
+        0
+      ],
+      "match": false
+    },
+    {
+      "id": "AI-COST-01",
+      "unit": "worker/openai-budget:verifiedOpenAiCharge",
+      "input": "80 input and 20 output tokens at the pinned pricing constants",
+      "expected": 22,
+      "actual": 22,
+      "match": true
+    },
+    {
+      "id": "AI-COST-02",
+      "unit": "worker/openai-budget:verifiedOpenAiCharge",
+      "input": "total non-conserving, 1 output over budget, absent total, uncapped incomplete",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "AI-COST-03",
+      "unit": "worker/openai-budget:verifiedOpenAiCharge",
+      "input": "one completed billed search, three searches for a two-search request, missing output",
+      "expected": [
+        11022,
+        null,
+        null
+      ],
+      "actual": [
+        11022,
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "OPS-RECEIPT-01",
+      "unit": "scripts/lib/domain-receipt:buildDomainReceipt",
+      "input": "a fully failed refresh with one carried value",
+      "expected": [
+        "NO_REFRESH_RETAINED",
+        "2026-12-01T10:15:00Z",
+        1
+      ],
+      "actual": [
+        "NO_REFRESH_RETAINED",
+        "2026-12-01T10:15:00Z",
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "OPS-RECEIPT-02",
+      "unit": "scripts/lib/domain-receipt:buildDomainReceipt",
+      "input": "2 attempted, 1 updated, failure row carries another attempt timestamp",
+      "expected": [
+        "PARTIAL",
+        "2026-12-01T13:15:00Z",
+        1
+      ],
+      "actual": [
+        "PARTIAL",
+        "2026-12-01T13:15:00Z",
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "OPS-RECEIPT-03",
+      "unit": "scripts/producer/receipts:buildDomainReceipts",
+      "input": "a still-fresh BEA cache copied without another provider attempt",
+      "expected": [
+        "NOT_ATTEMPTED",
+        "2026-12-01T10:15:00Z",
+        1
+      ],
+      "actual": [
+        "SUCCESS",
+        "2026-12-01T13:15:00Z",
+        0
+      ],
+      "match": false
+    },
+    {
+      "id": "OPS-RECEIPT-04",
+      "unit": "scripts/lib/refresh-continuity:deriveFredCycle",
+      "input": "one failed expected series, last-known-good previous, one fresh series",
+      "expected": [
+        "partial",
+        "2026-12-01T10:15:00Z",
+        true
+      ],
+      "actual": [
+        "partial",
+        "2026-12-01T10:15:00Z",
+        true
+      ],
+      "match": true
+    }
+  ],
+  "receipts": {
+    "revisions": [
+      {
+        "revision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+        "generatedAt": "2026-12-01T12:51:16.155Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T12:51:16.216Z",
+            "sourceSuccess": "2026-12-01T12:51:16.216Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T12:51:16.155Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T12:51:16.155Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T12:21:07.632Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T12:51:16.155Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "c2bc8e4b7d3438ee5d264560fc7e3dc9e18fa6f9",
+        "generatedAt": "2026-12-01T13:21:04.928Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T13:21:05.064Z",
+            "sourceSuccess": "2026-12-01T13:21:05.064Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T13:21:04.928Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T13:21:04.928Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T13:21:05.065Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T13:21:04.928Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "7a9bdfd722271b07e897995f82b1cab4c573cfd9",
+        "generatedAt": "2026-12-01T13:51:06.578Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T13:51:06.748Z",
+            "sourceSuccess": "2026-12-01T13:51:06.748Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T13:51:06.578Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T13:51:06.578Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T13:21:05.065Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T13:51:06.578Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "e0792d747c4b995a6e7b7ef6a5469ada99746464",
+        "generatedAt": "2026-12-01T14:21:12.329Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "last-known-good",
+            "sourceFetchedAt": null,
+            "sourceSuccess": "2026-12-01T13:51:06.748Z",
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T13:51:06.578Z",
+            "updated": 0
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T14:21:12.329Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T14:21:12.756Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T14:21:12.329Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "9ba71e490d6db94a69af6e7fcd126f41ed6d41f7",
+        "generatedAt": "2026-12-01T14:51:41.415Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T14:51:41.470Z",
+            "sourceSuccess": "2026-12-01T14:51:41.470Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T14:51:41.415Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T14:51:41.415Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T14:21:12.756Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T14:51:41.415Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "7ee79ef92ea71696d650811ba3bcaeb807afa304",
+        "generatedAt": "2026-12-01T15:21:10.751Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T15:21:10.810Z",
+            "sourceSuccess": "2026-12-01T15:21:10.810Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T15:21:10.751Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T15:21:10.751Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T15:21:10.811Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T15:21:10.751Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "03295b8529e1a35642c897de0e5da722a54c54d6",
+        "generatedAt": "2026-12-01T15:51:06.572Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T15:51:06.709Z",
+            "sourceSuccess": "2026-12-01T15:51:06.709Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T15:51:06.572Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T15:51:06.572Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T15:21:10.811Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T15:51:06.572Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "23b81d0f8b2afaba273e018076af9a174f2e18dd",
+        "generatedAt": "2026-12-01T16:21:11.194Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": "2026-12-01T16:21:11.235Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T16:21:11.194Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T16:21:11.194Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T16:21:11.194Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "fe41459ae37ed1b19c3df7d1214371a2ab66ac56",
+        "generatedAt": "2026-12-01T16:51:10.729Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T16:51:10.772Z",
+            "sourceSuccess": "2026-12-01T16:51:10.772Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 1
+          }
+        }
+      },
+      {
+        "revision": "d99c715daecf7c34a8a212140900e7b835dfbd72",
+        "generatedAt": "2026-12-01T17:21:03.844Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T17:21:03.909Z",
+            "sourceSuccess": "2026-12-01T17:21:03.909Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T17:21:03.844Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T17:21:03.844Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "c14fdc505b699edb8aaa20029ab6556286be2ab7",
+        "generatedAt": "2026-12-01T17:51:38.097Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T17:51:38.139Z",
+            "sourceSuccess": "2026-12-01T17:51:38.139Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T17:51:38.097Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T17:51:38.097Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "eeb3a1b596b3ac9d66eb9cad4c2f9f164ff8ec02",
+        "generatedAt": "2026-12-01T18:21:00.171Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T18:21:00.215Z",
+            "sourceSuccess": "2026-12-01T18:21:00.215Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T18:21:00.171Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T18:21:00.171Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "95948c6003dc23a1259c7b719365ecfda9ffeb15",
+        "generatedAt": "2026-12-01T18:51:03.968Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T18:51:04.019Z",
+            "sourceSuccess": "2026-12-01T18:51:04.019Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T18:51:03.968Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T18:51:03.968Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "140fa384aae69631ccba112cff9a310347ae0dfc",
+        "generatedAt": "2026-12-01T19:21:09.414Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T19:21:09.558Z",
+            "sourceSuccess": "2026-12-01T19:21:09.558Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T19:21:09.414Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T19:21:09.414Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "16caeb318259df8a12669a1a1169efd033888809",
+        "generatedAt": "2026-12-01T19:51:16.073Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T19:51:16.296Z",
+            "sourceSuccess": "2026-12-01T19:51:16.296Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T19:51:16.073Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T19:51:16.073Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "3c5c490304b28d34e8ef4a4bb94815b47ddb6f26",
+        "generatedAt": "2026-12-01T20:21:09.674Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T20:21:09.843Z",
+            "sourceSuccess": "2026-12-01T20:21:09.843Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T20:21:09.674Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T20:21:09.674Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "b1317f81b3c0299963720b4518fd73b62bba48ab",
+        "generatedAt": "2026-12-01T20:51:03.700Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T20:51:03.745Z",
+            "sourceSuccess": "2026-12-01T20:51:03.745Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T20:51:03.700Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T20:51:03.700Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "27f3ef7bd1c46174928f86c31e2f1bf7f7417e82",
+        "generatedAt": "2026-12-01T21:21:36.999Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T21:21:37.052Z",
+            "sourceSuccess": "2026-12-01T21:21:37.052Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T21:21:36.999Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T21:21:36.999Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "d423adbc0dea4c50ebd9e15d2c90c69784a79a1b",
+        "generatedAt": "2026-12-01T21:51:01.705Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T21:51:01.766Z",
+            "sourceSuccess": "2026-12-01T21:51:01.766Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T21:51:01.705Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T21:51:01.705Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "d897e269d59bf7d4a2de837993499b9a1a3f8c29",
+        "generatedAt": "2026-12-01T22:21:11.206Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T22:21:11.268Z",
+            "sourceSuccess": "2026-12-01T22:21:11.268Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T22:21:11.206Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T22:21:11.206Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "42428d18847013200e3c086309ed6f66571674c6",
+        "generatedAt": "2026-12-01T22:51:03.579Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T22:51:03.639Z",
+            "sourceSuccess": "2026-12-01T22:51:03.639Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T22:51:03.579Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T22:51:03.579Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "3b9ef2be0083f65b14b0342b00a825e2493a6062",
+        "generatedAt": "2026-12-01T23:21:00.018Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T23:21:00.055Z",
+            "sourceSuccess": "2026-12-01T23:21:00.055Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T23:21:00.018Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T23:21:00.018Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "813b4bed37921a94daa927fd3837efe35dde102b",
+        "generatedAt": "2026-12-01T23:51:13.426Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-01T23:51:13.529Z",
+            "sourceSuccess": "2026-12-01T23:51:13.529Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T23:51:13.426Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T23:51:13.426Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "af92da6fd6b7f70117af3819df8991463a434f71",
+        "generatedAt": "2026-12-02T00:21:00.796Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-02T00:21:00.858Z",
+            "sourceSuccess": "2026-12-02T00:21:00.858Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T00:21:00.796Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T00:21:00.796Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "40088bd7dcc3670b237ace36d8729ecb97e01003",
+        "generatedAt": "2026-12-02T00:51:04.923Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-02T00:51:05.084Z",
+            "sourceSuccess": "2026-12-02T00:51:05.084Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T00:51:04.923Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T00:51:04.923Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "3c302cd4aa0208a8a17f49e9f2608d0957b303ff",
+        "generatedAt": "2026-12-02T01:21:01.564Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-02T01:21:01.606Z",
+            "sourceSuccess": "2026-12-02T01:21:01.606Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T01:21:01.564Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T01:21:01.564Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "20a6009283ffe7a16c8ca0eaf43585fda408d94f",
+        "generatedAt": "2026-12-02T01:51:04.158Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-02T01:51:04.321Z",
+            "sourceSuccess": "2026-12-02T01:51:04.321Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T01:51:04.158Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T01:51:04.158Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "067743c5868ad9212e46df99d3e872432e24721c",
+        "generatedAt": "2026-12-02T02:21:15.722Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-02T02:21:15.810Z",
+            "sourceSuccess": "2026-12-02T02:21:15.810Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T02:21:15.722Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T02:21:15.722Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      },
+      {
+        "revision": "fff0a3f7a166899ef75255de98c877eeea391bb5",
+        "generatedAt": "2026-12-02T02:51:16.451Z",
+        "domains": {
+          "macro-bea": {
+            "upstream": "ok",
+            "sourceFetchedAt": "2026-12-02T02:51:16.607Z",
+            "sourceSuccess": "2026-12-02T02:51:16.607Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T02:51:16.451Z",
+            "updated": 1
+          },
+          "macro-bls": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T22:51:03.637Z",
+            "sourceSuccess": "2026-12-01T22:51:03.637Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-02T02:51:16.451Z",
+            "updated": 8
+          },
+          "treasury-curve": {
+            "upstream": "stale",
+            "sourceFetchedAt": "2026-12-01T16:21:11.235Z",
+            "sourceSuccess": null,
+            "receipt": "NO_REFRESH_RETAINED",
+            "receiptObservation": "2026-12-01T16:51:10.729Z",
+            "updated": 0
+          }
+        }
+      }
+    ],
+    "cachedPromotions": {
+      "macro-bea": {
+        "cached": 0,
+        "countedAsNewerSuccessfulObservation": 0,
+        "first": null,
+        "max": null
+      },
+      "macro-bls": {
+        "cached": 28,
+        "countedAsNewerSuccessfulObservation": 28,
+        "first": {
+          "revision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+          "recorded": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T12:51:16.155Z",
+            "updated": 8
+          },
+          "deltaMinutes": 146
+        },
+        "max": {
+          "revision": "d897e269d59bf7d4a2de837993499b9a1a3f8c29",
+          "recorded": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T10:25:15.462Z",
+            "sourceSuccess": "2026-12-01T10:25:15.462Z",
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T22:21:11.206Z",
+            "updated": 8
+          },
+          "deltaMinutes": 715.9
+        }
+      },
+      "treasury-curve": {
+        "cached": 5,
+        "countedAsNewerSuccessfulObservation": 5,
+        "first": {
+          "revision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+          "recorded": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T12:21:07.632Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T12:51:16.155Z",
+            "updated": 1
+          },
+          "deltaMinutes": 30.1
+        },
+        "max": {
+          "revision": "9ba71e490d6db94a69af6e7fcd126f41ed6d41f7",
+          "recorded": {
+            "upstream": "cached-fresh",
+            "sourceFetchedAt": "2026-12-01T14:21:12.756Z",
+            "sourceSuccess": null,
+            "receipt": "SUCCESS",
+            "receiptObservation": "2026-12-01T14:51:41.415Z",
+            "updated": 1
+          },
+          "deltaMinutes": 30.5
+        }
+      }
+    }
+  }
+}

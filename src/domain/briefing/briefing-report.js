@@ -7,6 +7,8 @@ import { closeMoveGrade, sessionStep } from '../market/session/move-size.js';
 import { dateInTimezone, resolveMarketCalendarSession, MARKET_HOLIDAY_NAMES } from '../market/session/market-calendar.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 import { buildMarketOpening, earningsMovers } from '../market/story/market-story.js';
+import { sessionMoveDigits } from '../market/story/session-read.js';
+import { liveBasis } from '../market/day/live-basis.js';
 import { vixBand } from '../market/sentiment/narrative.js';
 import { hyObservation, hyWindowName } from '../market/credit/credit-read.js';
 import { claim, say, sayJoin } from '../shared/claim.js';
@@ -24,7 +26,9 @@ export const dayName = (iso) => (iso ? `${shortDate(iso)}(${WEEKDAY[weekdayOf(is
 // ("11/30(월) · 미국 프리마켓" at 22:00 KST 12/1 put the 12/1 pre-market under the 11/30 close).
 export function briefingKicker(us, closeDate = null, notice = '') {
   const later = us?.label && us.sessionDate && isIsoDay(closeDate) && us.sessionDate !== closeDate;
-  const phase = !us?.label ? null : later ? `${dayName(us.sessionDate)} ${us.label}` : us.label;
+  // A closed New York day is not dated by its US date on a Korean face ("12/6(일) 미국 주말 휴장" read on Monday morning in
+  // Korea); the phase alone says it, and the next open is the schedule's (KST).
+  const phase = !us?.label ? null : later && us.phase !== 'closed' ? `${dayName(us.sessionDate)} ${us.label}` : us.label;
   const parts = [phase, notice].filter(Boolean);
   return parts.length ? `${later ? ' 종가 기준' : ''} · ${parts.join(' · ')}` : '';
 }
@@ -58,11 +62,11 @@ export function reportHero(opening, history = []) {
   const subs = [];
   for (const id of ['ndx', 'sox']) {
     const row = opening.rows[id];
-    if (row && row.asOf === spx.asOf && Number.isFinite(row.moves?.[1])) subs.push({ id, label: row.label, text: signedText(row.moves[1], 1, '%') });
+    if (row && row.asOf === spx.asOf && Number.isFinite(row.moves?.[1])) subs.push({ id, label: row.label, text: signedText(row.moves[1], sessionMoveDigits(row.moves[1]), '%'), direction: directionOf(row.moves[1], 1) || 'flat' });
   }
   const tnx = yieldStep(history, spx.asOf);
   if (tnx) subs.push({ id: 'tnx', label: '미 10년', text: signedText(tnx.value, 0, 'bp') });
-  return { asOf: spx.asOf, value: move, text: signedText(move, 1, '%'), direction: directionOf(move, 1) || 'flat', word: dayWord(history, 'spx', move, spx.asOf), label: spx.label, subs };
+  return { asOf: spx.asOf, value: move, text: signedText(move, sessionMoveDigits(move), '%'), direction: directionOf(move, 1) || 'flat', word: dayWord(history, 'spx', move, spx.asOf), label: spx.label, subs };
 }
 
 // The opening's session lines 브리핑 owns beside its stories: where the move gathered (or how the index split), how the
@@ -184,13 +188,13 @@ const glossOf = (word, change) => [word, change].filter(Boolean).join(', ');
  * is not the basis session, and the tile then names it. A figure with no close is { value: null } and prints as missing.
  * `cross`: the opening's cross-market rows (buildMarketOpening `cross`), for the credit and dollar words.
  */
-export function finePrint({ history = [], macroHistory = null, credit = null, asOf = null, cross = null, day = null } = {}) {
+export function finePrint({ history = [], macroHistory = null, credit = null, asOf = null, cross = null, day = null, nowMs = Date.now() } = {}) {
   return FINE.map((spec) => {
     const live = spec.live ? (Array.isArray(day?.facts) ? day.facts : []).find((fact) => fact?.kind === 'price' && fact.asset === spec.id && fact.basis === 'live' && Number.isFinite(fact.value) && Number.isFinite(fact.change)) : null;
     if (live) {
-      const at = Date.parse(live.observedAt || '');
-      const hm = Number.isFinite(at) ? new Date(at + 9 * 3600000).toISOString().slice(11, 16) : '';
-      return { id: spec.id, label: spec.label, value: spec.level(live.value), gloss: `${shortDate(live.closeDate)} 종가 대비 지금 ${signedText(live.change, 1, '%')}${hm ? `, ${hm} 관측` : ''}`, date: live.date, behind: false };
+      // "지금" only inside the observation's age limit (live-basis.js); later the gloss names the moment.
+      const basis = liveBasis(live, nowMs);
+      return { id: spec.id, label: spec.label, value: spec.level(live.value), gloss: `${basis.close}${basis.fresh ? ' 지금' : ''} ${signedText(live.change, 1, '%')}${basis.at ? `, ${basis.at} 관측` : ''}`, date: live.date, behind: false };
     }
     if (spec.id === 'hy') {
       const hy = hyObservation({ macroHistory, credit, through: asOf });

@@ -14,6 +14,7 @@ import { buildCloseSeries } from '../session/close-series.js';
 import { shortDate as md } from '../../content/date-labels.js';
 import { equalWeightGap } from '../breadth/equal-weight-gap.js';
 import { lagWindow } from '../session/lag-span.js';
+import { faceUnits } from '../../content/face-terms.js';
 
 const pct = (value, digits = 1) => signedText(value, digits, '%');
 const unit = (value) => Math.max(0.04, Math.min(0.96, value));
@@ -122,17 +123,24 @@ function ratesAndCredit(history, macroHistory) {
   // Each leg names its own window: the 10-year's closes, the spread's own observations (lag-span.js).
   const hyWindow = lagWindow(macroHistory, 'hyOas', { sessions: WINDOW, through: end.date });
   const numbers = `미국 10년 금리 ${WINDOW}거래일(${md(start.date)} → ${md(end.date)}) ${bp(yieldBp)}, 하이일드 스프레드 ${hyWindow?.label || `${WINDOW}거래일`} ${bp(spreadBp)}.`;
+  // The read is face text on its own (faceUnits below): it names its window, so "금리는 올랐지만" never sits unlabelled beside
+  // a day the 10-year fell (12/4: -6bp on the day, +18bp over 20 sessions).
+  const span = `${WINDOW}거래일 동안`;
   let read;
-  if (yieldBp <= -10 && widening) read = '국채 금리는 내리고 회사채 스프레드는 벌어진, 성장 걱정과 맞는 조합입니다. 금리 하락이 호재로 읽히지 않는 이유입니다.';
-  else if (yieldBp <= -10) read = '금리와 신용이 함께 안정돼, 돈 빌리는 비용이 전반적으로 낮아지는 완화형 조합입니다.';
-  else if (yieldBp >= 10 && widening) read = '금리와 스프레드가 함께 올라, 긴축 부담이 위험자산으로 번지는 조합입니다.';
-  else if (yieldBp >= 10) read = '금리는 올랐지만 신용은 차분해, 경기나 물가 쪽 금리 상승으로 읽힙니다.';
-  else if (widening) read = '금리는 크게 움직이지 않았는데 스프레드만 벌어져, 신용 쪽 경계가 따로 커지고 있습니다.';
-  else read = '20거래일로는 금리와 신용 모두 큰 변화가 없습니다.';
+  if (yieldBp <= -10 && widening) read = `${span} 국채 금리는 내리고 회사채 스프레드는 벌어진, 성장 걱정과 맞는 조합입니다. 금리 하락이 호재로 읽히지 않는 이유입니다.`;
+  else if (yieldBp <= -10) read = `${span} 금리와 신용이 함께 안정돼, 돈 빌리는 비용이 전반적으로 낮아지는 완화형 조합입니다.`;
+  else if (yieldBp >= 10 && widening) read = `${span} 금리와 스프레드가 함께 올라, 긴축 부담이 위험자산으로 번지는 조합입니다.`;
+  else if (yieldBp >= 10) read = `${span} 금리는 올랐지만 신용은 차분해, 금리 부담이 위험자산으로 번지지는 않았습니다.`;
+  else if (widening) read = `${span} 금리는 크게 움직이지 않았는데 스프레드만 벌어져, 신용 쪽 경계가 따로 커지고 있습니다.`;
+  else read = `${WINDOW}거래일로는 금리와 신용 모두 큰 변화가 없습니다.`;
   const weekBp = tnx.length > 5 ? (end.value - tnx.at(-6).value) * 100 : null;
   if (weekBp != null && Math.abs(weekBp) >= RULES.rates.move20dBp / 2 && Math.abs(weekBp) > Math.abs(yieldBp)) read += ` 다만 최근 5거래일에만 10년 금리가 ${bp(weekBp)} 움직여, 변화는 이번 주에 몰려 있습니다.`;
+  // The last session against the window, when it went the other way by a visible amount (one-day line: rate-direction.js).
+  const dayBp = (end.value - tnx.at(-2).value) * 100;
+  if (Math.abs(yieldBp) >= 10 && Math.abs(dayBp) >= 3 && Math.sign(dayBp) !== Math.sign(yieldBp)) read += ` 마지막 거래일(${md(end.date)}) 하루는 ${bp(dayBp)}로 반대였습니다.`;
   const map = quad(0.5 + yieldBp / 80, 0.5 + spreadBp / 80, ['금리 하락', '금리 상승'], ['스프레드 축소', '스프레드 확대'], ['완화', '경기·물가', '성장 걱정', '긴축 부담']);
-  return { id: 'rates-credit', title: '금리와 신용', axes: ['rates', 'credit'], asOf: end.date || null, text: `${numbers} ${read}`, face: read, map };
+  // The face reads rate moves in %p (face-terms.js); the text keeps bp for the raw table and the AI.
+  return { id: 'rates-credit', title: '금리와 신용', axes: ['rates', 'credit'], asOf: end.date || null, text: `${numbers} ${read}`, face: faceUnits(read), map };
 }
 
 // The pair reads both series through the last date they share. On 11/23 the KOSPI close (-3.3%) was
@@ -162,9 +170,12 @@ function koreaAndWon(history) {
   const laterMove = later ? change(kospiAll, 1) : null;
   const after = later && Number.isFinite(laterMove) ? ` ${md(later.date)} 코스피는 하루 ${pct(laterMove)}였고, 같은 날 원/달러 종가는 아직 없어 둘을 묶어 읽지 않습니다.` : '';
   // The face is one sentence over the pair's own date (three figures at most); a later KOSPI session without the won's
-  // close is the heading's date label ("12/2 기준 · 12/3 원/달러 종가 대기"), the full text the raw table's.
-  const face = `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 코스피 ${pct(k)}·원/달러 ${pct(w)}, ${read}`;
-  const asOfLabel = later ? `${md(anchor)} 기준 · ${md(later.date)} 원/달러 종가 대기` : null;
+  // close is the heading's date label ("12/2 기준"), the full text the raw table's; the wait is no face word (DESIGN §6.1-8).
+  // With a later KOSPI close on the screen (its own 5-session figure on the index card), the face names the won only, so one
+  // screen shows one KOSPI 5-session figure (12/3: "+17.1%" on the card beside "12/2까지 5거래일 코스피 +13.9%").
+  const face = later ? `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 원/달러 ${pct(w)}, 코스피와 함께 보면 ${read}`
+    : `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 코스피 ${pct(k)}·원/달러 ${pct(w)}, ${read}`;
+  const asOfLabel = later ? `${md(anchor)} 기준` : null;
   return { id: 'korea-won', title: '한국 증시와 원화', axes: ['korea'], asOf: after ? later.date : anchor, asOfLabel, pairAsOf: anchor, text: `${numbers} ${read}${after}`, face, map };
 }
 

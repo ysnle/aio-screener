@@ -1,0 +1,256 @@
+{
+  "start": {
+    "sha256": "0996b86a7e890c0224c8882641a360096728db466612f8eb9e0f56ec153f8c8a",
+    "appRevision": "v60.85",
+    "sourceSha": "5d03678e0155144da131c0be53e7184f393dc464",
+    "deploymentRunId": 47338872505,
+    "deployedAt": "2026-12-04T12:56:26.331Z"
+  },
+  "end": {
+    "sha256": "0996b86a7e890c0224c8882641a360096728db466612f8eb9e0f56ec153f8c8a",
+    "appRevision": "v60.85",
+    "sourceSha": "5d03678e0155144da131c0be53e7184f393dc464",
+    "deploymentRunId": 47338872505,
+    "deployedAt": "2026-12-04T12:56:26.331Z"
+  },
+  "files": {
+    "screener.json": {
+      "sha256": "ad9e7e946dd79ea5025ed1f17cdb2f1885270a4a983d33c20c3226e6fe3fd3e2",
+      "matches": true
+    },
+    "consensus-estimates.json": {
+      "sha256": "0e20fe9bd6ba6e253d9229dce809d7cad904988a3aeafed3f2c025974ea00184",
+      "matches": true
+    },
+    "bigtech-cashflow.json": {
+      "sha256": "a06275ac9294d742236634e2669c0ef317c67f258c2ccb7063ef5cfb3143ad69",
+      "matches": true
+    },
+    "tw-monthly-revenue.json": {
+      "sha256": "152b8bec93ed6f5d094516f5f82a3542c4f6c554a340b6499d06374afa01a44d",
+      "matches": true
+    },
+    "macro-history.json": {
+      "sha256": "94f3f38b6bdded18e9cdbe9ab73ad9f07e1f7a33e768da06de3540f420bc5e55",
+      "matches": false
+    },
+    "research-reference.json": {
+      "sha256": "6d57c2983584d4ddcbf5b3371e5b4ff6ed9d8ea0bdf300d83e6223281cf04855",
+      "matches": true
+    }
+  },
+  "views": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "errors": [],
+      "failure": null,
+      "capture": {
+        "pickedView": "ai",
+        "heading": "AI 공급망: 가격 · 주문 · 자금",
+        "headline": "조달·할인율 주도 하락 — 주문 숫자 증가, 층 16개 중 14개가 한 달 새 내렸습니다. 신용 가격 고리는 변화 없음, 금리·유동성 고리는 부담 커짐.",
+        "tableHeaderVisible": true,
+        "layers": 16,
+        "peRows": 14,
+        "rows": [
+          {
+            "layer": "ai_infra:GPU 클라우드/AI 호스팅",
+            "cells": [
+              {
+                "text": "GPU 클라우드/AI 호스팅",
+                "title": "",
+                "label": "층"
+              },
+              {
+                "text": "5 · 4 / 11",
+                "title": "",
+                "label": "추정치 4주(상향·하향 종목)"
+              },
+              {
+                "text": "배수 압축",
+                "title": "",
+                "label": "주가 대 추정치"
+              },
+              {
+                "text": "6/9",
+                "title": "",
+                "label": "최근 분기 추정 상회"
+              },
+              {
+                "text": "실적 확인",
+                "title": "",
+                "label": "실적 대 기대"
+              },
+              {
+                "text": "—",
+                "title": "",
+                "label": "PER 지난 → 다음 4분기"
+              }
+            ],
+            "plotted": null
+          },
+          {
+            "layer": "semiconductor:AI 칩/커스텀 ASIC",
+            "cells": [
+              {
+                "text": "AI 칩/커스텀 ASIC",
+                "title": "",
+                "label": "층"
+              },
+              {
+                "text": "4 · 0 / 5",
+                "title": "",
+                "label": "추정치 4주(상향·하향 종목)"
+              },
+              {
+                "text": "배수 압축",
+                "title": "",
+                "label": "주가 대 추정치"
+              },
+              {
+                "text": "3/3",
+                "title": "",
+                "label": "최근 분기 추정 상회"
+              },
+              {
+                "text": "실적 확인",
+                "title": "",
+                "label": "실적 대 기대"
+              },
+              {
+                "text": " 49.8배 → 26.8배",
+                "title": "4/5종목",
+                "label": "PER 지난 → 다음 4분기"
+              }
+            ],
+            "plotted": "40.58%"
+          }
+        ],
+        "orderText": "주문\n대만 공급망 16개사 10월 매출 1년 전 대비 +62.3% · 11/17\n빅테크 설비투자(최근 분기) 1년 전 대비 +117.8% · 직전 분기(6/30) +86.5% · 증가율 확대 · 9/30\n\n빅테크 설비투자 최근 4분기 합계는 AI 자금 조달 사슬 1번 고리\n\nAI 대표 기업 소식\n\n12/3\n엔비디아·미 의회 규제·법적 절차 (의회 청문회)\n엔비디아 -0.8%\n보도 8건\n외 5건\n12/3\n앤트로픽 자금 조달·자본\n보도 2건\n12/4\n엔비디아·아마존 계약·제휴\n엔비디아 12/3 -0.8%\n채널 전언 2건\n12/3\n마이크론·AMD 실적 발표 (AI 기기)\n마이크론 +5.8%\n보도 1건",
+        "folds": [
+          {
+            "open": true,
+            "label": "원자료 표\n층별 종목과 대만 회사별 매출",
+            "preview": "원자료 표\n층별 종목과 대만 회사별 매출\n\nGPU 클라우드/AI 호스팅 (한 달, 괄호 안 지난 거래일)\n\nBTDR -44.4%(-6.1%), IREN -33.4%(+0.3%), GLXY -30.0%(-5.3%), NBIS -24.3%(+12.3%), ORCL -14.7%(+0.5%), CORZ -11.2%(-2.1%),"
+          },
+          {
+            "open": true,
+            "label": "계산 방법\n하락 판정, 층별 판정, 이익 몫 기준선",
+            "preview": "계산 방법\n하락 판정, 층별 판정, 이익 몫 기준선\n\n어떤 하락인가: 대만 월매출과 빅테크 설비투자(최근 4분기)가 모두 1년 전보다 늘고 층의 절반 넘게 한 달 새 내렸는데 자금 사슬의 신용 가격·금리·유동성 고리 중 하나라도 부담 커짐이면 조달·할인율 주도 하락, 둘 다 아니면 가격만 하락. 주문 숫자 하나라도 1년 "
+          }
+        ],
+        "focused": "SUMMARY",
+        "scrollWidth": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "failure": null,
+      "capture": {
+        "pickedView": "ai",
+        "heading": "AI 공급망: 가격 · 주문 · 자금",
+        "headline": "조달·할인율 주도 하락 — 주문 숫자 증가, 층 16개 중 14개가 한 달 새 내렸습니다. 신용 가격 고리는 변화 없음, 금리·유동성 고리는 부담 커짐.",
+        "tableHeaderVisible": false,
+        "layers": 16,
+        "peRows": 14,
+        "rows": [
+          {
+            "layer": "ai_infra:GPU 클라우드/AI 호스팅",
+            "cells": [
+              {
+                "text": "GPU 클라우드/AI 호스팅",
+                "title": "",
+                "label": "층"
+              },
+              {
+                "text": "5 · 4 / 11",
+                "title": "",
+                "label": "추정치 4주(상향·하향 종목)"
+              },
+              {
+                "text": "배수 압축",
+                "title": "",
+                "label": "주가 대 추정치"
+              },
+              {
+                "text": "6/9",
+                "title": "",
+                "label": "최근 분기 추정 상회"
+              },
+              {
+                "text": "실적 확인",
+                "title": "",
+                "label": "실적 대 기대"
+              },
+              {
+                "text": "—",
+                "title": "",
+                "label": "PER 지난 → 다음 4분기"
+              }
+            ],
+            "plotted": null
+          },
+          {
+            "layer": "semiconductor:AI 칩/커스텀 ASIC",
+            "cells": [
+              {
+                "text": "AI 칩/커스텀 ASIC",
+                "title": "",
+                "label": "층"
+              },
+              {
+                "text": "4 · 0 / 5",
+                "title": "",
+                "label": "추정치 4주(상향·하향 종목)"
+              },
+              {
+                "text": "배수 압축",
+                "title": "",
+                "label": "주가 대 추정치"
+              },
+              {
+                "text": "3/3",
+                "title": "",
+                "label": "최근 분기 추정 상회"
+              },
+              {
+                "text": "실적 확인",
+                "title": "",
+                "label": "실적 대 기대"
+              },
+              {
+                "text": " 49.8배 → 26.8배",
+                "title": "4/5종목",
+                "label": "PER 지난 → 다음 4분기"
+              }
+            ],
+            "plotted": "40.58%"
+          }
+        ],
+        "orderText": "주문\n대만 공급망 16개사 10월 매출 1년 전 대비 +62.3% · 11/17\n빅테크 설비투자(최근 분기) 1년 전 대비 +117.8% · 직전 분기(6/30) +86.5% · 증가율 확대 · 9/30\n\n빅테크 설비투자 최근 4분기 합계는 AI 자금 조달 사슬 1번 고리\n\nAI 대표 기업 소식\n\n12/3\n엔비디아·미 의회 규제·법적 절차 (의회 청문회)\n엔비디아 -0.8%\n보도 8건\n외 5건\n12/3\n앤트로픽 자금 조달·자본\n보도 2건\n12/4\n엔비디아·아마존 계약·제휴\n엔비디아 12/3 -0.8%\n채널 전언 2건\n12/3\n마이크론·AMD 실적 발표 (AI 기기)\n마이크론 +5.8%\n보도 1건",
+        "folds": [
+          {
+            "open": true,
+            "label": "원자료 표\n층별 종목과 대만 회사별 매출",
+            "preview": "원자료 표\n층별 종목과 대만 회사별 매출\n\nGPU 클라우드/AI 호스팅 (한 달, 괄호 안 지난 거래일)\n\nBTDR -44.4%(-6.1%), IREN -33.4%(+0.3%), GLXY -30.0%(-5.3%), NBIS -24.3%(+12.3%), ORCL -14.7%(+0.5%), CORZ -11.2%(-2.1%),"
+          },
+          {
+            "open": true,
+            "label": "계산 방법\n하락 판정, 층별 판정, 이익 몫 기준선",
+            "preview": "계산 방법\n하락 판정, 층별 판정, 이익 몫 기준선\n\n어떤 하락인가: 대만 월매출과 빅테크 설비투자(최근 4분기)가 모두 1년 전보다 늘고 층의 절반 넘게 한 달 새 내렸는데 자금 사슬의 신용 가격·금리·유동성 고리 중 하나라도 부담 커짐이면 조달·할인율 주도 하락, 둘 다 아니면 가격만 하락. 주문 숫자 하나라도 1년 "
+          }
+        ],
+        "focused": "SUMMARY",
+        "scrollWidth": 390,
+        "width": 390
+      }
+    }
+  ]
+}

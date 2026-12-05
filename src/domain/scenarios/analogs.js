@@ -75,15 +75,17 @@ export function summarise(outcomes, meta) {
  * 반등 (US energy +9.0% against the S&P 500's +10.0% read 약세 지속); 반등 시도·약세 지속 need the long trend more than the
  * band behind. A trend ahead of the index whose own return is 0 or below is 상대 방어 — falling less is not leading (KOSPI
  * -25.7%, batteries -2.6% read 주도 지속). The proxy outcomes use the same rule against ^GSPC.
+ * The names share the sector-rotation words (rrg.js RRG_QUADRANT_WORDS 선도 · 개선 · 약화 · 후행): one stage vocabulary on
+ * the themes screen, where the rotation chart and the stage table sit side by side.
  */
 export const THEME_STATES = Object.freeze({
-  leading: '주도 지속 (긴 추세가 지수보다 앞서고 1개월도 뒤처지지 않음)',
-  fading: '추세 약화 확인 중 (긴 추세는 앞서나 50일선 위 비율·조건·최근 5거래일이 받쳐 주지 않음)',
-  pullback: '추세 속 조정 (긴 추세는 앞서나 1개월은 뒤처짐)',
+  leading: '선도 지속 (긴 추세가 지수보다 앞서고 1개월도 뒤처지지 않음)',
+  fading: '선도 약화 확인 중 (긴 추세는 앞서나 50일선 위 비율·조건·최근 5거래일이 받쳐 주지 않음)',
+  pullback: '선도 속 조정 (긴 추세는 앞서나 1개월은 뒤처짐)',
   defensive: '상대 방어 (지수보다 앞서지만 긴 추세 수익률이 0 이하 — 덜 하락한 것, 1개월도 뒤처지지 않음)',
   inline: '동행 (긴 추세가 지수와 비슷함)',
-  rebound: '반등 시도 (긴 추세는 지수보다 뒤처지나 1개월은 앞섬)',
-  weak: '약세 지속 (긴 추세가 지수보다 뒤처지고 1개월도 앞서지 못함)'
+  rebound: '개선 시도 (긴 추세는 지수보다 뒤처지나 1개월은 앞섬)',
+  weak: '후행 지속 (긴 추세가 지수보다 뒤처지고 1개월도 앞서지 못함)'
 });
 /**
  * `trend`/`recent` are the long-window and 1-month returns less the index's (or own returns when band is 0); `band` /

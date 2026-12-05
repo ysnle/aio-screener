@@ -7,7 +7,21 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { auctionLine, latestByTenor, AUCTION_METHOD } from '../../domain/macro/treasury-auctions.js';
 import { TREASURY_AUCTIONS } from '../../data/artifact-registry.js';
+import { buildMacroChain } from '../../domain/macro/macro-chain.js';
+import { leadReleaseReading, releaseInputsOf } from '../../domain/macro/release-reading.js';
 import { el } from './dom.js';
+
+// What each condition's state means, one clause with no figure (macro-crossroads.js rateHub ids; oil is the chain's).
+const PATH_PLAIN = Object.freeze({
+  disinflation: { true: '근원 물가의 최근 속도가 내려오는 중입니다', false: '근원 물가의 최근 속도가 아직 내려오지 않았습니다' },
+  cooling: { true: '고용·경기가 식는 쪽이라 금리 인하 근거가 쌓입니다', false: '고용이 버텨 금리 인하를 서두를 이유가 적습니다' }
+});
+
+// The result that would start a condition that is not moving yet, one clause with no figure.
+const PATH_TURN = Object.freeze({
+  disinflation: '물가 상승 속도가 내려오면 이 조건이 움직이기 시작합니다',
+  cooling: '고용이 식으면 이 조건이 움직이기 시작합니다'
+});
 
 // Who is buying the new supply. The latest note and bond auction of each tenor
 // against its own previous six, one line on the face and the per-tenor rows one fold down; a reference, never a condition.
@@ -31,6 +45,20 @@ function auctionBlock(doc, root, open, lines = []) {
 }
 
 /** Renders (or hides) #rates-hub after the curve card of 금리와 환율. */
+/**
+ * "다음 확인: 12/4(금) 22:30 KST 고용보고서 — 고용이 식으면 …": the earliest first release among the conditions for lower
+ * rates that are not moving yet, with what result would start it. None pending → ''.
+ */
+export function ratesWatchLine(paths = []) {
+  const md = (text) => { const m = String(text).match(/(\d{1,2})\/(\d{1,2})/); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
+  const rows = paths.filter((path) => path.ok === false && path.next).map((path) => ({ path, first: String(path.next).split(/,\s*/)[0] }))
+    .filter((row) => md(row.first) !== Infinity).sort((a, b) => md(a.first) - md(b.first));
+  const top = rows[0];
+  if (!top) return '';
+  const turn = PATH_TURN[top.path.id];
+  return `다음 확인: ${top.first}${turn ? ` — ${turn.replace('이 조건이', '금리가 내려갈 조건이')}` : ''}`;
+}
+
 export function renderRateHub({ documentRef: doc, root }) {
   const curve = doc?.querySelector?.('#page-fxbond .mk-curve-card');
   if (!curve) return null;
@@ -46,25 +74,49 @@ export function renderRateHub({ documentRef: doc, root }) {
   const model = interpretation?.crossroads;
   const rate = model?.rateHub;
   hub.hidden = !model?.available || !rate;
-  if (hub.hidden) { hub.replaceChildren(); return null; }
+  if (hub.hidden) { hub.replaceChildren(); doc.getElementById('rates-next-watch')?.remove(); return null; }
   // A repaint (an artifact arriving) keeps a reader's open folds.
   const auctionsOpen = !!hub.querySelector('.xr-auctions-fold')?.open;
   const methodOpen = !!hub.querySelector(':scope > .ind-fold--method')?.open;
   // 2026-12-02 (DESIGN §1.2): the block is the conditions for lower rates — its count in the title, one row per condition.
   // The policy-path, level and tension sentences (the curve card and 매크로 carry the same values) are its raw table.
-  const moving = rate.pathsDown.filter((path) => path.ok === true).length;
-  const title = el(doc, 'h2', `금리가 내려가려면 — ${moving ? `조건 ${rate.pathsDown.length}가지 중 ${moving}가지 진행 중` : `조건 ${rate.pathsDown.length}가지, 아직 진행 중인 것 없음`}`, 'briefing-h2');
+  // The oil condition says what the transmission chain says about oil (macro-chain.js owns the word on every screen).
+  const chain = root.__aioMacroChain || buildMacroChain({ macro: root._aioServerMacro || null, macroHistory: interpretation.inputs?.macroHistory || null, regime: interpretation.regime?.available ? interpretation.regime : null, history: interpretation.inputs?.history || [] });
+  const oil = chain?.nodes?.find((node) => node.id === 'oil' && node.plain);
+  const pathsDown = rate.pathsDown.map((path) => (path.id === 'oil' && oil ? { ...path, ok: oil.state === 'favorable', stateText: oil.state === 'neutral' || oil.held ? oil.word || null : null, plain: oil.plain } : path));
+  const moving = pathsDown.filter((path) => path.ok === true).length;
+  const title = el(doc, 'h2', `금리가 내려가려면 — ${moving ? `조건 ${pathsDown.length}가지 중 ${moving}가지 진행 중` : `조건 ${pathsDown.length}가지, 아직 진행 중인 것 없음`}`, 'briefing-h2');
   title.id = 'rates-hub-title';
   const parts = [title];
   const paths = el(doc, 'ul', null, 'xr-paths');
-  for (const path of rate.pathsDown) {
+  for (const path of pathsDown) {
     const row = el(doc, 'li', null, `xr-path is-${path.stateText ? 'mixed' : path.ok == null ? 'unknown' : path.ok ? 'met' : 'unmet'}`);
+    // State + one clause; the figures behind it are the row's hover (three rows of figures put 13 numbers on the first screen).
+    const plain = path.plain || PATH_PLAIN[path.id]?.[String(path.ok)] || path.evidence;
+    if (plain !== path.evidence) row.title = path.evidence;
     row.append(el(doc, 'b', path.label, 'xr-path-label'), el(doc, 'span', ` ${path.stateText || (path.ok == null ? '확인 불가' : path.ok ? '진행 중' : '아직 아님')}`, 'xr-path-state'),
-      el(doc, 'p', path.evidence, 'xr-path-evidence'));
-    if (path.next) row.append(el(doc, 'p', `확인: ${path.next}`, 'xr-path-evidence xr-path-next'));
+      el(doc, 'p', plain, 'xr-path-evidence'));
+    // The release that checks it and which result moves the condition (direction only: consensus is not collected).
+    const turn = path.ok === false ? PATH_TURN[path.id] : '';
+    if (path.next) row.append(el(doc, 'p', `확인: ${path.next}${turn ? ` — ${turn}` : ''}`, 'xr-path-evidence xr-path-next'));
     paths.append(row);
   }
   parts.push(paths);
+  // The view's next check, under its head: the earliest release among the conditions not yet moving (the rows' own 확인).
+  let watch = doc.getElementById('rates-next-watch');
+  if (!watch) {
+    watch = el(doc, 'p', null, 'rates-fx-watch');
+    watch.id = 'rates-next-watch';
+    // Inside the curve card (the 금리 view's own block), under its title, so the other views never show it.
+    // (after the curve title: the view's head line is painted into the same card ahead of it)
+    const anchor = curve.querySelector('#rates-treasury-title');
+    if (anchor) anchor.insertAdjacentElement('afterend', watch); else curve.append(watch);
+  }
+  // A release of the last few days leads the line with what the 10-year did that day (release-reading.js), so the jobs
+  // report's -6bp is read on the rates view before the next check.
+  const recent = leadReleaseReading(releaseInputsOf(root));
+  watch.textContent = [recent?.rateLine || '', ratesWatchLine(pathsDown)].filter(Boolean).join(' ');
+  watch.hidden = !watch.textContent;
   // How rates moved against the other assets is the one cross-asset block of 자산군 (macro-board.js relationsBlock).
   const link = el(doc, 'button', '자산 간 관계 — 자산군에서 보기 →', 'flow-next-link');
   link.type = 'button';

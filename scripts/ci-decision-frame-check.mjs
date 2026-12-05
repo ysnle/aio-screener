@@ -61,7 +61,7 @@ const cash = { value: 3.88, date: '2026-11-13', label: 'SOFR' };
   check('v60.19frame: payoff is two magnitudes beside an ordinary day, never one ratio or an expected value', /좋았던 25%는 \+2\.7% 이상, 나빴던 25%는 -1\.2% 이하 \(평소 \+3\.1% \/ -1\.0%\)/.test(text.payoff) && !/손익비|기대값|배 유리/.test(JSON.stringify(text)), text.payoff);
   check('v60.19frame: cash over the same sessions from today\'s rate and the case months\' median', plain.opportunity.cashReturn === 0.31 && /현금 약 \+0\.31%/.test(text.opportunity[0]) && /\+0\.25%/.test(text.opportunity[1]), text.opportunity);
   check('v60.19frame: the cost of being wrong is the drawdown share beside the base', plain.wrong.cost.drawdownShare === 12 && /-5% 넘게 빠진 경우 12%\(73번 중 9번\), 평소 14%/.test(text.wrong.cost), text.wrong);
-  check('v60.52 frame: the drawdown median names its basis — the case day\'s close, not a peak inside the window', /사례일 종가 대비 가장 깊은 하락 중앙값 -1\.8%/.test(text.wrong.cost), text.wrong.cost);
+  check('v60.52 frame: the drawdown median names its basis — the case day\'s close, not a peak inside the window', /사례일 종가 대비 가장 깊은 하락 중간값 -1\.8%/.test(text.wrong.cost), text.wrong.cost);
   check('v60.52 frame: the conditions reach the renderer as a list; the AI line keeps them joined', Array.isArray(text.wrong.conditions) && text.wrong.conditions.join() === '물가 재가속' && text.wrong.conditionsLine === '빗나가는 조건: 물가 재가속', text.wrong);
   // Item 1: a base-less record of 10+ cases.
   const baseless = decisionFrameText(buildDecisionFrame({ record: { n: 12, up: 7, horizon: 20, p25: -2, p75: 5 }, favored: ['hold'], why: 'x' }));

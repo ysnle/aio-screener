@@ -167,7 +167,8 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   const assets = doc.getElementById('rates-assets').textContent;
   check('v60.50 B18: 자산군 (11/20) reads the same word and band as 시장 상태',
     // v60.85 rebuild: the chart title carries the word; its ±band is the method fold's (one sentence, same correlationFlatBand).
-    assets.includes(`상관 -0.06, ${depth.stockBondCorrelationWord?.(-0.06, 60).split('(')[0].trim()}`), assets.slice(0, 200));
+    // v60.86: the title leads with what it means (cushion clause), then "(word, 상관 x)".
+    assets.includes(`(${depth.stockBondCorrelationWord?.(-0.06, 60).split('(')[0].trim()}, 상관 -0.06)`), assets.slice(0, 200));
 }
 
 // A4 — a currency without a live quote shows its own last close, dated.

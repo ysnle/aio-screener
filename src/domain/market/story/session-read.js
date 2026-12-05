@@ -20,16 +20,26 @@ const R = RULES.sessionRead;
 const dayClaim = (row) => row?.claims?.[1] || null;
 const pctClaim = (subject, measure, value, asOf, label) => claim({ subject, measure, asOf, figures: [{ value, unit: 'pct', basis: measure, label }] });
 
-/** The session's shape and participation (session-shape.js, the rule and advance ratio 시장 폭's tie reads), as one closing clause. */
-function shapeSaid(ndx, rsp, advanceRatio, sox = null, semisPending = false) {
+/**
+ * The session's shape and participation (session-shape.js, the rule and advance ratio 시장 폭's tie reads) as one closing
+ * clause, with its key — the shape, `narrow-<side>` when the move was the leaders' alone, `split-up` / `split-down` on a
+ * quiet Nasdaq-100 day the semiconductors and the equal weight split (splitSaid). day-narrative.js and bridges.js read the key.
+ */
+function shapeOf(ndx, rsp, advanceRatio, sox = null, semisPending = false) {
   const lead = ndx.moves[1];
   const shape = sessionShape(lead, rsp?.moves?.[1]);
   // The split clause needs the semiconductors' own close: while it is still being collected the head says so.
-  if (!shape) return semisPending ? say('반도체 지수는 집계 전입니다.') : splitSaid(sox, ndx, rsp, advanceRatio);
-  if (sessionParticipation(shape, advanceRatio) === 'narrow') return say(`${lead < 0 ? '하락' : '상승'}이 주도주에 몰린 날입니다.`);
-  if (shape.startsWith('leaders-more-')) return say(lead < 0 ? '주도주가 시장 전체보다 더 내렸습니다.' : '주도주가 시장 전체보다 더 올랐습니다.');
-  return say(lead < 0 ? '시장 전체가 함께 내렸습니다.' : '시장 전체가 함께 올랐습니다.');
+  if (!shape) {
+    if (semisPending) return { key: null, said: say('반도체 지수는 집계 전입니다.') };
+    const split = splitSaid(sox, ndx, rsp, advanceRatio);
+    return { key: split.text ? `split-${rsp.moves[1] > 0 ? 'up' : 'down'}` : null, said: split };
+  }
+  const side = lead < 0 ? 'down' : 'up';
+  if (sessionParticipation(shape, advanceRatio) === 'narrow') return { key: `narrow-${side}`, said: say(`${lead < 0 ? '하락' : '상승'}이 주도주에 몰린 날입니다.`) };
+  if (shape.startsWith('leaders-more-')) return { key: shape, said: say(lead < 0 ? '주도주가 시장 전체보다 더 내렸습니다.' : '주도주가 시장 전체보다 더 올랐습니다.') };
+  return { key: shape, said: say(lead < 0 ? '시장 전체가 함께 내렸습니다.' : '시장 전체가 함께 올랐습니다.') };
 }
+const shapeSaid = (...args) => shapeOf(...args).said;
 
 /**
  * A session the Nasdaq-100 rule calls quiet (under RULES.sessionRead.movePct) can still split: the semiconductors (the
@@ -44,6 +54,16 @@ function splitSaid(sox, ndx, rsp, advanceRatio) {
   return say(rest > 0 ? '주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다.' : '주도주는 올랐지만 종목 다수는 내려, 상승이 주도주에 그친 날입니다.');
 }
 
+// The head of a day with no shape (the Nasdaq-100 inside the move line, no split): the semiconductors when they alone
+// passed the line, else the quiet index day. No figures; the cards carry them.
+function quietSaid(rows) {
+  const semis = rows.sox?.moves?.[1], lead = rows.ndx?.moves?.[1];
+  if (!Number.isFinite(lead) || Math.abs(lead) >= R.movePct) return NOTHING;
+  const band = `지수는 ${R.movePct}% 안에서 움직인 날입니다.`;
+  if (Number.isFinite(semis) && Math.abs(semis) >= R.movePct) return say(`반도체가 앞서 ${semis > 0 ? '올랐고' : '내렸고'}, ${band}`);
+  return say(`뚜렷한 방향 없이 ${band}`);
+}
+
 // The headline while the semiconductors' close is still being collected and the leaders-against-the-market rule cannot
 // be read: which way the leaders' index and the equal weight went, in words (the cards carry the figures), and the wait.
 // "나스닥 100은 내렸고 동일가중은 올랐습니다. 반도체 지수는 집계 전입니다."
@@ -56,6 +76,8 @@ function pendingShapeSaid(ndx, rsp) {
 
 // A one-session move that rounds to 0.0% is 보합, printed with the two digits that show its side ("S&P 500 보합(-0.04%)").
 const FLAT_DIGITS = 2;
+/** The one sign-and-decimal rule for a session move: one decimal, two when one would print 0.0% (브리핑's chips read it too). */
+export const sessionMoveDigits = (value) => (Number.isFinite(value) && Number(value.toFixed(1)) === 0 && value !== 0 ? FLAT_DIGITS : 1);
 function moveSaid(row) {
   const c = dayClaim(row);
   const value = c?.figures?.[0]?.value;
@@ -229,13 +251,16 @@ export function sessionReadOf({ rows, asOf, rebound = null, day = null, afterHou
   const moves = movesSaid(rows, asOf, advanceRatio, semisPending);
   if (!moves.text) return null;
   const direction = Math.abs(rows.ndx.moves[1]) >= R.movePct ? Math.sign(rows.ndx.moves[1]) : 0;
+  const pending = semisPending && !sessionShape(rows.ndx.moves[1], rows.rsp?.moves?.[1]);
+  const shaped = pending ? { key: null, said: pendingShapeSaid(rows.ndx, rows.rsp) } : shapeOf(rows.ndx, rows.rsp, advanceRatio, rows.sox, semisPending);
   return {
     said: sayJoin([moves, giveBackSaid(rows, rebound)], ' '),
     // The moves alone: the one-line summary a screen without its own story line shows beside a link to 오늘.
     moves,
     // The shape alone (leaders against the broad market, no figures): the headline 오늘 and 브리핑 lead with, the moves
-    // going to their index cards.
-    shape: semisPending && !sessionShape(rows.ndx.moves[1], rows.rsp?.moves?.[1]) ? pendingShapeSaid(rows.ndx, rows.rsp) : shapeSaid(rows.ndx, rows.rsp, advanceRatio, rows.sox, semisPending),
+    // going to their index cards. A quiet day has no shape clause in the moves line, but the head still says what it was.
+    shape: shaped.said.text ? shaped.said : quietSaid(rows),
+    shapeKey: shaped.key,
     gathered: direction ? gatheredOf(day, asOf, direction) : null,
     split: direction ? splitOf(day, asOf, rows.spx) : null,
     spread: reboundSpreadOf({ day, asOf, rebound, index: rows.sox }),

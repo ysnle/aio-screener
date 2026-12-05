@@ -1,0 +1,20 @@
+# charts-stocks-desktop-light-2250 route=page-charts hash=#charts?view=stocks docOverflowX=0 blocks=19
+[heading n=0 y=0.16] h1#page-charts-label.page-title :: 기술적 분석
+[label n=0 y=0.22] button#charts-search-open.aio-cmd-field :: 종목 이름이나 기호 Ctrl K
+[chips n=0 y=0.29] div.sx-seg.page-views :: 시장 지수 대표 종목 종목 분석
+[heading n=0 y=0.34] h2#charts-stocks-title.briefing-h2 :: 대표 종목
+[headline sentence n=3 y=0.39] p#charts-stocks-lead.charts-lead :: 비중 상위 종목 10개 중 4개가 50일선 아래라, 큰 종목은 대체로 지수를 받치는 쪽입니다. 지수를 가장 크게 끄는 쪽은 NVDA·MSFT입니다.
+[heading n=1 y=0.53] h3.charts-group-title :: S&P 500 비중 상위
+[chart n=15 y=0.56] section.charts-card.charts-index-card :: Apple AAPL 최근 20거래일 12/2까지 +5.8% 50일선 위(+1.9%) — 지수를 받치는 쪽입니다. 100 105 110 11/10 11/18 11/25 AAPL 분석 열기
+[chart n=15 y=0.56] section.charts-card.charts-index-card :: NVIDIA NVDA 최근 20거래일 12/2까지 -26.6% 50일선 아래(-23.4%) — 지수를 끄는 쪽입니다. 60 80 100 11/10 11/18 11/25 NVDA 분석 열기
+[chart n=15 y=0.56] section.charts-card.charts-index-card :: Microsoft MSFT 최근 20거래일 12/2까지 -8.3% 50일선 아래(-8.1%) — 지수를 끄는 쪽입니다. 90 100 110 11/10 11/18 11/25 MSFT 분석 열기
+[chart n=15 y=1.05] section.charts-card.charts-index-card :: Amazon AMZN 최근 20거래일 12/2까지 +4.7% 50일선 위(+2.7%) — 지수를 받치는 쪽입니다. 90 100 110 11/10 11/18 11/25 AMZN 분석 열기
+[chart n=15 y=1.05] section.charts-card.charts-index-card :: Alphabet GOOGL 최근 20거래일 12/2까지 +4.2% 50일선 아래(-7.0%) — 지수를 끄는 쪽입니다. 90 100 110 11/10 11/18 11/25 GOOGL 분석 열기
+[chart n=15 y=1.05] section.charts-card.charts-index-card :: Broadcom AVGO 최근 20거래일 12/2까지 +2.5% 50일선 위(+0.6%) — 지수를 받치는 쪽입니다. 80 100 120 11/10 11/18 11/25 AVGO 분석 열기
+[chart n=15 y=1.53] section.charts-card.charts-index-card :: Meta Platforms META 최근 20거래일 12/2까지 +4.1% 50일선 아래(-3.1%) — 지수를 끄는 쪽입니다. 90 100 110 11/10 11/18 11/25 META 분석 열기
+[chart n=15 y=1.53] section.charts-card.charts-index-card :: Tesla TSLA 최근 20거래일 12/2까지 +6.5% 50일선 위(+11.5%) — 지수를 받치는 쪽입니다. 80 100 120 11/10 11/18 11/25 TSLA 분석 열기
+[chart n=15 y=1.53] section.charts-card.charts-index-card :: Eli Lilly LLY 최근 20거래일 12/2까지 +0.2% 50일선 위(+8.4%) — 지수를 받치는 쪽입니다. 95 100 105 11/10 11/18 11/25 LLY 분석 열기
+[chart n=15 y=2.02] section.charts-card.charts-index-card :: Berkshire Hathaway B BRK-B 최근 20거래일 12/2까지 +3.4% 50일선 위(+5.5%) — 지수를 받치는 쪽입니다. 100 105 110 11/10 11/18 11/25 BRK-B 분석 열기
+[chart n=17 y=2.54] div#charts-stock-mover.charts-stock-group :: 12/2 크게 움직인 종목 MongoDB MDB 최근 20거래일 12/2까지 -19.2% 50일선 아래(-22.0%)라 아직 약한 쪽입니다. 80 100 120 11/10 11/18 11/25 MDB 분석 열기
+[fold FOLDED n=0 y=3.07] details#charts-stock-raw.ind-fold.ind-fold--raw-table :: 원자료 표 종목 지표 (스크리너 기준)
+[fold FOLDED n=0 y=3.17] details.page-sources :: 데이터 출처

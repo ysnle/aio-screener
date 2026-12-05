@@ -122,10 +122,11 @@ export function moneyGlance({ symbol, fundamentals = null, quarters = [], margin
     const cash = marginCash.cash;
     if (cash?.liquid != null) {
       const net = readNumber(cash.net);
-      rows.push({ id: 'net-cash', title: '현금과 부채', state: net == null ? '계산 보류' : net >= 0 ? '순현금' : '순부채', tone: net == null ? 'neutral' : net >= 0 ? 'good' : 'warn',
+      // DESIGN §6.1-8: without a net figure the row is the cash it holds; what the filing lacked is no face line.
+      const debtLabel = cash.debtBasis === 'lease-inclusive' ? '장기부채(리스 포함)' : '장기부채';
+      rows.push({ id: 'net-cash', title: net == null ? '보유 현금' : '현금과 부채', state: net == null ? '현금' : net >= 0 ? '순현금' : '순부채', tone: net == null ? 'neutral' : net >= 0 ? 'good' : 'warn',
         value: net == null ? usdKoreanText(cash.liquid) : usdKoreanText(Math.abs(net)),
-        lines: [['period', `${marginCash.label} 말, ${cash.shortTermInvestments != null ? '현금·단기투자' : '현금성 자산'} ${usdKoreanText(cash.liquid)}, ${cash.debtBasis === 'lease-inclusive' ? '장기부채(리스 포함)' : '장기부채'} ${cash.debt == null ? '자료 없음' : usdKoreanText(cash.debt)}`],
-          ...(net == null && cash.investmentsMissing ? [['period', '전년에 있던 단기투자가 이번 연도 수집본에 없어 순현금을 계산하지 않음']] : [])] });
+        lines: [['period', `${marginCash.label} 말, ${cash.shortTermInvestments != null ? '현금·단기투자' : '현금성 자산'} ${usdKoreanText(cash.liquid)}${cash.debt == null ? '' : `, ${debtLabel} ${usdKoreanText(cash.debt)}`}`]] });
     }
   }
   if (rows.length) return { rows, source: 'sec', unfiled: mark, basis: useTtm ? through : fyLabel ? `${fyLabel} 회계연도${unfiled}` : '' };
@@ -145,4 +146,23 @@ export function moneyGlance({ symbol, fundamentals = null, quarters = [], margin
     if (rows.length) return { rows, source: 'story', basis: period };
   }
   return { rows: [], source: null, basis: '' };
+}
+
+/**
+ * 재무 공시's head for a company with no filed series (a KRX listing): the period its own report covers, revenue's
+ * direction, then the operating margin, from the researched story's dated earnings ("3Q26 매출이 1년 전 같은 분기보다 127%
+ * 늘었습니다. 영업이익률은 55%로 흑자입니다(회사 발표 기준)."); null without those figures.
+ */
+export function storyResultHead(story) {
+  const e = story?.earnings || null;
+  if (!e) return null;
+  const period = String(e.period || '').replace(/\s*\(.*$/, '').trim();
+  const yoy = readNumber(e.revenue?.yoy);
+  const op = readNumber(e.operatingMargin);
+  const grew = yoy != null ? `매출이 ${e.basis === 'quarter' ? '1년 전 같은 분기' : '전년'}보다 ${Math.abs(yoy).toFixed(Math.abs(yoy) >= 10 ? 0 : 1)}% ${yoy >= 0 ? '늘었' : '줄었'}` : '';
+  const margin = op != null ? `영업이익률은 ${pctText(op)}로 ${op > 0 ? '흑자' : '적자'}` : '';
+  if (!grew && !margin) return null;
+  // The revenue direction is the head (HEAD_MAX_CHARS); the margin and the basis are the sentence after it.
+  const at = period ? `${period} ` : '';
+  return grew ? `${at}${grew}습니다.${margin ? ` ${margin}입니다(회사 발표 기준).` : ' 회사 발표 기준입니다.'}` : `${at}${margin}입니다(회사 발표 기준).`;
 }

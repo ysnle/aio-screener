@@ -1,0 +1,77 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "clock": "2026-12-02T05:52:00Z",
+  "cases": [
+    {
+      "id": "fallback-light",
+      "offline": {
+        "title": "연결을 확인해 주세요",
+        "addressPreserved": true,
+        "documentWidth": 320,
+        "status": 200,
+        "buttonHeight": 45.59375,
+        "focus": true
+      },
+      "notFound": {
+        "title": "페이지를 찾을 수 없습니다",
+        "homeHref": "/aio-screener/#home",
+        "robots": "noindex",
+        "focused": true,
+        "documentWidth": 320
+      },
+      "errors": []
+    },
+    {
+      "id": "fallback-dark",
+      "offline": {
+        "title": "연결을 확인해 주세요",
+        "addressPreserved": true,
+        "documentWidth": 320,
+        "status": 200,
+        "buttonHeight": 45.59375,
+        "focus": true
+      },
+      "notFound": {
+        "title": "페이지를 찾을 수 없습니다",
+        "homeHref": "/aio-screener/#home",
+        "robots": "noindex",
+        "focused": true,
+        "documentWidth": 320
+      },
+      "errors": []
+    },
+    {
+      "id": "public-history-failure-and-retry",
+      "before": {
+        "role": "alert",
+        "text": "종가 기록을 받지 못했습니다\n다시 시도",
+        "chartCards": 6,
+        "read": "종가 기록을 받지 못했습니다.",
+        "address": "#charts",
+        "keyboardReachable": true,
+        "moves": 1
+      },
+      "action": "keyboard Enter",
+      "after": {
+        "address": "#charts",
+        "chartCards": 6,
+        "basis": "11/30 종가",
+        "active": "page-charts",
+        "focus": {
+          "id": "",
+          "tag": "BODY"
+        }
+      },
+      "attempts": [
+        {
+          "allowed": false,
+          "kind": "fetch"
+        },
+        {
+          "allowed": true,
+          "kind": "fetch"
+        }
+      ]
+    }
+  ]
+}

@@ -147,7 +147,10 @@ export function ledgerFacts(day) {
     if (fact.kind === 'price') {
       put(fact.asset, fact.date, { change1d: fact.change, week5d: fact.week, zWeek: abs(fact.zWeek), z1d: abs(fact.z), size: priceMoveSize(fact).size });
       const family = priceFamilyOf(fact.asset);
-      if (family && fact.rank !== 'context') ((facts[`family:${family}`] ||= { values: {}, members: {} }).members[fact.asset] = priceMoveSize(fact).size);
+      // A price dated before the ledger's US session (a daily series published a day late) is not that session's move:
+      // the account leaves it out of the family's ranking (day-account.js priorSession), and so does this.
+      const prior = !!day.sessions?.us && !!fact.date && fact.date < day.sessions.us;
+      if (family && fact.rank !== 'context' && !prior) ((facts[`family:${family}`] ||= { values: {}, members: {} }).members[fact.asset] = priceMoveSize(fact).size);
     } else if (fact.kind === 'stock-move') {
       put(fact.subjects[0], fact.date, { change1d: fact.change, z1d: abs(fact.z), rvol20: fact.rvol, indexBp: fact.indexBp,
         // the pull printed as %p of the index move (day-account pullSaid), the same bp over 100.

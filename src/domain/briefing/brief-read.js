@@ -391,15 +391,3 @@ export function weekdayBefore(date) {
   return t.toISOString().slice(0, 10);
 }
 
-// The result clause as a plain phrase: "매출 예상 대비 -2.0%" → "매출이 예상보다 2.0% 낮음"; the claim stays (its value is
-// the signed figure; the phrase prints its size and says the direction in words).
-const RESULT_SUBJECT = (name) => `${name}${name === '매출' ? '이' : '가'}`;
-export function plainResult(said) {
-  const text = String(said?.text || '');
-  const claims = said?.claims || [];
-  let m = text.match(/^(매출|EPS) 예상 대비 ([+-])(\d+(?:\.\d+)?)%$/);
-  if (m) return { text: `${RESULT_SUBJECT(m[1])} 예상보다 ${m[3]}% ${m[2] === '+' ? '높음' : '낮음'}`, claims };
-  m = text.match(/^(매출|EPS) 예상 (부합|상회|하회)$/);
-  if (m) return { text: `${RESULT_SUBJECT(m[1])} ${{ 부합: '예상에 부합', 상회: '예상을 웃돎', 하회: '예상을 밑돎' }[m[2]]}`, claims };
-  return { text, claims };
-}

@@ -20,6 +20,8 @@
 // has a Hangul letter, is at least 12 characters, and ends with . ! ? or a predicate ending (다 요 음 됨 함 임 까 죠).
 // Other segments are fragments (labels, chips, number strips) and are not held to the sentence budget.
 
+import { HEAD_MAX_CHARS, headLength } from '../../src/domain/content/head-sentence.js';
+
 export const LIMITS = Object.freeze({ blocks: 7, headlineNumbers: 2, sentenceNumbers: 3, navLayers: 2, phoneHScroll: 0 });
 export const DUPLICATE_MIN_CHARS = 40;
 
@@ -83,10 +85,13 @@ export function measureState(raw, { names = null } = {}) {
   const sum = (list, f) => list.reduce((n, u) => n + f(u), 0);
   const long = [];
   const sentences = [];
+  // The sentences with where they stand (the block's selector, the opened fold's kind), for crossViewDuplicates.
+  const readings = [];
   for (const u of face) for (const seg of segmentsOf(u.text)) {
     if (!seg.sentence) continue;
     const n = countNumbers(seg.text);
     sentences.push(seg.text);
+    readings.push({ text: seg.text, block: raw.blocks[u.block]?.sel ?? null, fold: u.fold ?? null });
     if (n > LIMITS.sentenceNumbers) long.push({ n, text: seg.text.slice(0, 200), block: u.block });
   }
   const headline = raw.headline != null ? raw.headline : (face.map((u) => sentencesOf(u.text)[0]).find(Boolean) || '');
@@ -107,7 +112,63 @@ export function measureState(raw, { names = null } = {}) {
     emptyNoAction: raw.blocks.filter((b) => b.emptyNoAction).length,
     nameHits: nameHits.length
   };
-  return { metrics: m, detail: { headline, long, badFolds: raw.badFolds, nav: raw.nav, blocks: raw.blocks.map((b) => `${b.sel}${b.links ? '' : ' [no link]'}${b.hscroll ? ' [h-scroll]' : ''}${b.emptyNoAction ? ' [empty, no action]' : ''}`), nameHits }, segments: face.flatMap((u) => segmentsOf(u.text).map((s) => s.text)) };
+  return { metrics: m, detail: { headline, long, badFolds: raw.badFolds, nav: raw.nav, blocks: raw.blocks.map((b) => `${b.sel}${b.links ? '' : ' [no link]'}${b.hscroll ? ' [h-scroll]' : ''}${b.emptyNoAction ? ' [empty, no action]' : ''}`), nameHits },
+    segments: face.flatMap((u) => segmentsOf(u.text).map((s) => s.text)), sentences, readings, firstScreen: [raw.chromeHead || '', ...above.map((u) => u.text)].filter(Boolean).join(' ') };
+}
+
+/**
+ * Same reading sentence (>= DUPLICATE_MIN_CHARS, whitespace collapsed) on two different views — a view is a state key, so
+ * two views of one route count (시장 상태 › 시나리오 and › 한국). The policy (DESIGN §6.1-2): a screen never repeats another
+ * screen's sentence as its own reading; it quotes the neighbour's state in a short labelled link line. `allow`: view-key
+ * pairs whose shared sentence is one owner's deliberate quote ([[a, b]]).
+ * `states`: [{ key, route?, view?, entity?, sentences: [text | { text, block, fold }] }]. What one view is:
+ *   (i)   `view` names the view a state shows (route + view tab); states of one route with other parameters (another
+ *         ticker, theme or preset) share it and are one view. Without `view` the key is the view.
+ *   (ii)  `entity` names the subject a state shows (route + ticker); a sentence standing in the same block (`block`, the
+ *         block's selector) on two views of one entity is that entity's chrome (the ticker hero above 개요/사업/쟁점),
+ *         counted once — and once per route (`route`), by (i), whatever the entity.
+ *   (iii) a sentence inside an opened method or sources fold (`fold`) is a fixed note, not a reading.
+ * Returns [{ text, views }] (the state keys) for every sentence on two or more views outside an allowed pair.
+ */
+export const NOT_READING_FOLDS = Object.freeze(['method', 'sources']);
+export function crossViewDuplicates(states, { allow = [] } = {}) {
+  const rows = [];
+  for (const st of states) for (const raw of st.sentences || []) {
+    const item = typeof raw === 'string' ? { text: raw } : raw || {};
+    const text = String(item.text || '').replace(/\s+/g, ' ').trim();
+    if (text.length < DUPLICATE_MIN_CHARS || NOT_READING_FOLDS.includes(item.fold)) continue;
+    rows.push({ text, key: st.key, view: st.view || st.key, chrome: st.entity && item.block ? `${st.entity}\u0000${item.block}` : null, slot: `${st.route || st.entity}\u0000${item.block}` });
+  }
+  // A chrome slot is (entity, block, text) seen on two or more views of that entity.
+  const chromeViews = new Map();
+  for (const row of rows) if (row.chrome) { const id = `${row.chrome}\u0000${row.text}`; if (!chromeViews.has(id)) chromeViews.set(id, new Set()); chromeViews.get(id).add(row.view); }
+  const by = new Map();
+  for (const row of rows) {
+    const slot = row.chrome && chromeViews.get(`${row.chrome}\u0000${row.text}`).size > 1 ? `chrome:${row.slot}` : `view:${row.view}`;
+    if (!by.has(row.text)) by.set(row.text, { ids: new Set(), keys: new Set() });
+    by.get(row.text).ids.add(slot);
+    by.get(row.text).keys.add(row.key);
+  }
+  const allowed = (views) => allow.some((pair) => views.every((view) => pair.includes(view)));
+  return [...by].filter(([, seen]) => seen.ids.size > 1 && !allowed([...seen.keys])).map(([text, seen]) => ({ text, views: [...seen.keys].sort() }));
+}
+
+/**
+ * DESIGN §6.2 C5, the head's four elements on the first screen with the AI reading emptied: what (a head sentence), why (a
+ * cause word: 때문·이유·뒤에는·보도·이끌·눌렀·받쳐…), so-what (a consequence or state word: 판정·부담·쪽·구간·국면·유리·덜었…)
+ * and next (다음·확인·갈림길·지켜·…는지). Word classes over the rendered first-screen text; returns the missing elements.
+ */
+export const HEAD_ELEMENTS = Object.freeze({
+  why: /때문|이유|뒤에는|보도|이끌|눌렀|누르|받쳐|받치|밀렸|빠져|에 내렸|에 올랐|힘은|탓|덕분|영향|주도|끌어/,
+  soWhat: /판정|부담|쪽입니다|쪽이|구간|국면|유리|불리|덜었|덜어|키울|커질|어렵|버틴|우세|뜻입니다|가깝|조심|약세장|강세장|기대/,
+  next: /다음|확인|갈림길|지켜|볼 것|는지|남은|기다/
+});
+export function headElementsMissing(firstScreen, head) {
+  const text = String(firstScreen || '').replace(/\s+/g, ' ');
+  const missing = [];
+  if (!headSentence(head)) missing.push('what');
+  for (const [id, re] of Object.entries(HEAD_ELEMENTS)) if (!re.test(text)) missing.push(id);
+  return missing;
 }
 
 // A measure may not rise above its baseline. Layout-derived measures get a small tolerance (fonts and late images move a
@@ -202,6 +263,82 @@ export function emptyStateText(text, inCell = false) {
 }
 
 /**
+ * Runs in the page (serialized by page.evaluate). The face words of DESIGN §6.2 for one view: its head sentences (the
+ * rendered `[data-headline]` elements outside folds) and, per term of src/domain/content/face-terms.js FACE_TERMS, the
+ * face occurrences (folded text, the view tabs, navigation and the data-source fold are not face) with whether each is
+ * glossed: inside a term mark (.aio-term), followed by a parenthetical gloss, or itself the parenthesis after a plain name.
+ * Returns { heads: [text], terms: { id: { count, glossed, first } } }.
+ */
+export function collectFaceWords({ rootSelectors = null, terms = [] }) {
+  const roots = rootSelectors ? rootSelectors.map((s) => document.querySelector(s)).filter(Boolean) : [document.querySelector('.page.active')].filter(Boolean);
+  const SKIP = '.page-views, nav, details.page-sources, script, style, template, noscript, svg, [aria-hidden="true"], .sr-only, .aio-term-pop';
+  const folded = window.__ssFoldedOut || (() => false);
+  const shown = (el) => !folded(el) && !el.closest(SKIP) && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const heads = [];
+  for (const r of roots) for (const el of [r, ...r.querySelectorAll('[data-headline]')]) if (el.matches('[data-headline]') && shown(el)) { const t = (el.innerText || '').replace(/\s+/g, ' ').trim(); if (t) heads.push(t); }
+  const nodes = [];
+  for (const r of roots) {
+    const walker = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.nodeValue.trim() && n.parentElement && shown(n.parentElement)) nodes.push(n);
+  }
+  // The text after a node up to 24 characters, across inline siblings ("cRPO" + "(1년 안 …)" split by a mark).
+  const after = (i, end) => (nodes[i].nodeValue.slice(end) + (nodes[i + 1]?.nodeValue || '')).replace(/^\s+/, '').slice(0, 24);
+  const before = (i, start) => ((nodes[i - 1]?.nodeValue || '') + nodes[i].nodeValue.slice(0, start)).replace(/\s+$/, '').slice(-2);
+  // Inside a parenthesis the term is itself the gloss of the plain words before it ("단기 자금 금리 차(SOFR − IORB)").
+  const inParen = (i, start) => { const text = nodes[i].nodeValue.slice(0, start); return text.lastIndexOf('(') > text.lastIndexOf(')'); };
+  // Link and button text is a title that leads elsewhere (a news headline, a library entry), not a sentence of the view.
+  const titled = (node) => !!node.parentElement.closest('a, button');
+  const out = {};
+  for (const term of terms) {
+    const re = new RegExp(term.pattern, 'g');
+    let count = 0; let glossed = 0; let first = null;
+    nodes.forEach((n, i) => {
+      if (titled(n)) return;
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(n.nodeValue))) {
+        count += 1;
+        const marked = !!n.parentElement.closest('.aio-term');
+        const paren = /^[(（]/.test(after(i, m.index + m[0].length)) || /[(（]$/.test(before(i, m.index)) || inParen(i, m.index);
+        if (marked || paren) glossed += 1;
+        if (!first) first = { text: n.nodeValue.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' '), glossed: marked || paren };
+        if (!m[0]) re.lastIndex += 1;
+      }
+    });
+    if (count) out[term.id] = { count, glossed, first };
+  }
+  return { heads, terms: out };
+}
+
+/** A head is a rule sentence: it ends as a sentence ("…다." / "…요." / "…니다") and says something (15+ characters). */
+// A closing parenthetical after the predicate is part of the sentence ("…입니다(조건 4개 중 3개).").
+export const headSentence = (text) => String(text || '').replace(/\s+/g, ' ').trim().length >= 15 && /(다|요|니다)(\([^)]*\))?[.!?]?(\s|$)/.test(String(text || ''));
+
+
+/**
+ * Judges one view's face words: [{ rule, detail }] for (a) a term on the face with no gloss anywhere on the view,
+ * (b) a view with no head sentence or more than one, (c) a head that is not a rule sentence (run with the AI reading
+ * emptied, so the sentence is the rule's).
+ */
+export function faceWordFailures(face) {
+  const out = [];
+  if (!face) return [{ rule: 'b-head', detail: 'not measured' }];
+  if (face.heads.length !== 1) out.push({ rule: 'b-head', detail: `${face.heads.length} head sentences${face.heads.length ? `: ${face.heads.map((h) => h.slice(0, 50)).join(' | ')}` : ''}` });
+  if (!face.heads.length) out.push({ rule: 'c-rule-head', detail: 'no head carries a rule sentence while the AI reading is empty' });
+  else if (!headSentence(face.heads[0])) out.push({ rule: 'c-rule-head', detail: `head is not a sentence: ${face.heads[0].slice(0, 80)}` });
+  // (d) the head-rank element holds one sentence; what follows it is the lede (src/ui/behaviors/head-rank.js).
+  for (const head of face.heads) if (sentencesOf(head).length > 1) out.push({ rule: 'd-one-sentence', detail: `head holds ${sentencesOf(head).length} sentences: ${head.slice(0, 120)}` });
+  // (e) the head is a conclusion short enough to read at a glance; the reason and its numbers are the lede's.
+  // It measures the first sentence, so a two-sentence head is (d)'s failure alone.
+  for (const head of face.heads) {
+    const first = sentencesOf(head)[0] || head;
+    if (headLength(first) > HEAD_MAX_CHARS) out.push({ rule: 'e-head-length', detail: `head runs ${headLength(first)} > ${HEAD_MAX_CHARS} characters: ${head.slice(0, 120)}` });
+  }
+  for (const [id, t] of Object.entries(face.terms || {})) if (!t.glossed) out.push({ rule: 'a-term', detail: `${id} ×${t.count} unglossed, first: ${t.first?.text}` });
+  return out;
+}
+
+/**
  * Runs in the page (serialized by page.evaluate). Measures the route root (`.page.active`) or the given roots instead.
  * Returns { vw, vh, pageHeight, docOverflowX, blocks, units, headline, headings, nav, badFolds }.
  */
@@ -238,7 +375,10 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
   // heading child, two or more box children) or when it is taller than 1.5 viewports with three or more box children
   // (one card holding a whole screen); to depth 3.
   const blocks = [];
+  // A head's lede (head-rank.js: the head's sentences after the first) is the head's own block, never a block of its own.
+  const ledeHead = (el) => (el.matches('[data-head-lede]') && el.previousElementSibling?.matches('[data-headline]') ? el.previousElementSibling : null);
   const take = (el, depth) => {
+    if (depth > 0 && ledeHead(el)) return;
     const k = kids(el).filter((c) => !headOnly(c) && !allowedFold(c));
     if (depth === 0) { k.forEach((c) => take(c, 1)); return; }
     const boxes = boxKids(el);
@@ -248,7 +388,11 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
     blocks.push(el);
   };
   roots.forEach((r) => take(r, 0));
-  const blockOf = (el) => blocks.findIndex((b) => b === el || b.contains(el));
+  const blockOf = (el) => {
+    const lede = el.closest?.('[data-head-lede]');
+    const at = (lede && ledeHead(lede)) || el;
+    return blocks.findIndex((b) => b === at || b.contains(at));
+  };
 
   // Text units: each rendered non-inline element's own inline text (inline children folded in, svg/canvas skipped).
   const INLINE = /^(inline|inline-block|inline-flex|inline-grid|contents)$/;
@@ -267,13 +411,21 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
   const units = [];
   const headings = [];
   let headline = null;
+  const mainScroller = document.getElementById('main-content');
+  const scrolledFor = (el) => (mainScroller?.contains(el) ? mainScroller.scrollTop : 0) + (window.scrollY || 0);
   const walk = (el) => {
     if (isChrome(el) || el.closest('svg') || !rendered(el)) return;
     if (!INLINE.test(getComputedStyle(el).display)) {
       const text = inlineText(el).replace(/\s+/g, ' ').trim();
       if (text) {
         const r = el.getBoundingClientRect();
-        units.push({ text, above: r.top < vh, block: blockOf(el), tag: el.tagName.toLowerCase() });
+        // The kind of an opened fold the text sits in (method, sources, raw-table; 'details' for an untyped fold).
+        const fold = el.closest('details');
+        const named = fold && !fold.dataset.foldKind ? allowedFoldNames.findIndex((n) => (fold.querySelector(':scope > summary')?.innerText || '').trim().startsWith(n)) : -1;
+        // The fold is the first screen at scroll 0, whatever the page's scroll is when the read runs: a route's remembered
+        // position restored after a hash change (scroll-memory.js) put portfolio-seeded at 417px in some runs and every
+        // unit "above" (583 → 705).
+        units.push({ text, above: r.top + scrolledFor(el) < vh, block: blockOf(el), tag: el.tagName.toLowerCase(), fold: fold ? (fold.dataset.foldKind || allowedFoldKinds[named] || 'details') : null });
         if (headline == null && el.matches('[data-headline]')) headline = el.innerText.replace(/\s+/g, ' ').trim();
       }
     }
@@ -281,9 +433,23 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
     for (const c of el.children) walk(c);
   };
   roots.forEach((r) => { for (const c of r.children) walk(c); });
+  // A head inside the page head (chrome, e.g. 매크로's #macro-board-basis) is still the view's head, and the lede the
+  // head-rank split put after it (src/ui/behaviors/head-rank.js) is its rest: both are the first screen's head text.
+  let chromeHead = '';
+  for (const r of roots) {
+    const head = [r, ...r.querySelectorAll('[data-headline]')].find((el) => el.matches('[data-headline]') && rendered(el));
+    if (!head) continue;
+    if (headline == null) headline = head.innerText.replace(/\s+/g, ' ').trim();
+    if (head.closest(CHROME)) {
+      const lede = head.nextElementSibling?.matches('[data-head-lede]') && rendered(head.nextElementSibling) ? head.nextElementSibling : null;
+      chromeHead = `${head.innerText} ${lede ? lede.innerText : ''}`.replace(/\s+/g, ' ').trim();
+    }
+    break;
+  }
 
   // Links, empty states, sideways scroll per block.
-  const EMPTY = /(없습니다|없어요|없음|비어 있|아직 .{0,20}(않|없)|불러오는 중|대기 중|준비 중|확인 중)/;
+  // "아직 없지만, …" is a reading that goes on (a signal not seen yet, then what to watch), not an empty state.
+  const EMPTY = /(없습니다|없어요|없음|비어 있|아직 .{0,20}(않|없)(?!지만)|불러오는 중|대기 중|준비 중|확인 중)/;
   const emptyText = window.__ssEmptyText || ((t) => !!t && t.length <= 80 && EMPTY.test(t));
   // A button navigates when a word of its action name says so (showPage, openTicker, _aioOpenThemeDetail, goToRoute).
   const NAV_WORDS = new Set(['show', 'open', 'go', 'nav', 'navigate', 'ticker', 'route', 'theme', 'page', 'jump', 'link']);
@@ -337,5 +503,5 @@ export function collectStructure({ rootSelectors = null, allowedFoldKinds = [], 
   const main = document.getElementById('main-content');
   const pageHeight = rootSelectors ? Math.max(...roots.map((r) => r.scrollHeight), 0) : (main ? main.scrollHeight + main.getBoundingClientRect().top : document.documentElement.scrollHeight);
   const docOverflowX = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw;
-  return { vw, vh, pageHeight, docOverflowX, blocks: blockInfo, units, headline, headings, nav: { hub, views, anchors }, badFolds };
+  return { vw, vh, pageHeight, docOverflowX, blocks: blockInfo, units, headline, chromeHead, headings, nav: { hub, views, anchors }, badFolds };
 }

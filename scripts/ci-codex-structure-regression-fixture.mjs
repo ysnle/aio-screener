@@ -442,7 +442,8 @@ assert.ok((watchdogWf.on || watchdogWf[true]).workflow_run?.workflows?.includes(
   const failed = cpiCard({ macro: { ...macro, _comparatorGapSeries: [] }, macroHistory, schedules });
   assert.equal(failed.held?.kind, 'fetch-failed', 'v60.18 without a comparator gap a stale-reference value is a failed fetch');
   const release = recentMacroReleases({ macro, macroHistory, schedules }, { nowMs: Date.parse('2026-11-10T14:30:00Z') }).find((row) => row.id === 'us-cpi');
-  assert.equal(release?.items.at(-1)?.targetText, gap.held.sentence, 'v60.18 the 최근 공식 발표 block reads the board\'s reason');
+  assert.equal(release?.items.at(-1)?.note, gap.held.sentence, 'v60.18 the 최근 공식 발표 block reads the board\'s reason (v60.86: as the card\'s fold note, off the figure line)');
+  assert.ok(!release?.items.some((item) => item.targetText === gap.held.sentence), 'v60.86 the comparator-gap reason is not on the figure line');
   // The same class on the 통화정책 axis: a 부담 decided by the real policy rate is headed by that rate.
   const { buildMacroRead } = await import('../src/domain/macro/macro-read.js');
   const policy = buildMacroRead({ macro: { fedTargetUpper: 4, fedTargetLower: 3.75, dgs2: 3.9, corePce: 1.5 } }).axes.find((row) => row.id === 'policy');

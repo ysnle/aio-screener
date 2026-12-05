@@ -941,7 +941,9 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     const stopAnalysisModeChange = compatibilityEvents.on('aio:signalScoreModeChanged', syncAnalysis.sync);
     // Score inputs that land after boot (history.json MA fallback, F&G / put-call / HY spread) re-derive
     // the analysis slice; otherwise the hero stays 'held' on the boot-time snapshot until the next refresh.
-    const stopAnalysisHistory = compatibilityEvents.on('aio:historyLoaded', () => { applyHistoryMa(); syncAnalysis.sync(); });
+    // The record lands inside the classic loader's json() continuation with its other listeners; on a 4x-slowed phone the
+    // 오늘 face painted in that same task (1.2-1.6 s). The re-derivation runs in its own task right after.
+    const stopAnalysisHistory = compatibilityEvents.on('aio:historyLoaded', () => { deferredTasks.defer(() => { if (!disposed) { applyHistoryMa(); syncAnalysis.sync(); } }, 0); });
     const stopAnalysisSentiment = legacy.on('aio:sentimentUpdated', syncAnalysis.sync);
     const stopAnalysisSnapshot = legacy.on('aio:marketSnapshot', syncAnalysis.sync); // Late canonical quotes are analysis inputs.
     const stopShown = legacy.on('aio:navigationCommitted', (event) => {

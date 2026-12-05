@@ -1,0 +1,49 @@
+# ticker-SNOW-business-phone-light route=page-ticker hash=#ticker?sym=SNOW&view=business docOverflowX=0 blocks=48
+[chips n=6 y=0.31] div.mb-4 :: SNOW Snowflake $298.75 12/2 종가 12/2 장 마감 뒤 실적을 냈고, 장전 +4.7%입니다. 숫자는 예상에 못 미쳤는데 주가는 올랐습니다.
+[label n=2 y=0.55] div.co-section__head :: 무엇을 팔고 누구에게 12/2 새 실적 발표 이전 조사
+[heading n=0 y=0.59] h3.co-block__title :: 무엇을 파나
+[reading paragraph n=2 y=0.62] p.co-text :: Snowflake의 힘은 기업이 흩어진 데이터를 한곳에 옮겨 놓으면 그 위에서 분석·공유·AI까지 이어서 쓰게 되는 '데이터의 무게'에서 나온다. 데이터를 다시 옮기는 일은 비싸고 번거로워서, 기존 고객이 해마다 26% 더 쓰는 순매출유지율 126%가 나온다. 세 클라우드 어디서든 같은 방식으로 돌아간다는 점도 특정 클라우드에 묶이기 싫은 대기업에게 이유가 된다.
+[reading paragraph n=0 y=0.8] p.co-text :: 이 데이터 위에서 회사가 파는 것은 데이터 저장·처리(웨어하우스·데이터 레이크), 데이터 공유, 그리고 Cortex 계열 AI 기능이다. AI 쪽은 코딩·데이터 에이전트 CoCo(옛 Cortex Code), 업무용 AI 에이전트 CoWork(옛 Snowflake Intelligence), Cortex AI Gateway와 Cortex Sense로 구성되고, 관측성 업체 Observe와 TensorStax 인수로 영역을 넓혔다. 매출은 플랫폼 사용료인 제품 매출과 전문 서비스 매출로 나뉜다.
+[heading n=0 y=1.03] h3.co-block__title :: 누구에게 파나
+[reading paragraph n=6 y=1.06] p.co-text :: 이 플랫폼은 대기업 데이터 조직에 팔리며, 고객 1만 4천여 곳 가운데 연 100만 달러 이상 쓰는 828곳이 매출의 큰 몫을 차지하는 구조다. 판매는 직접 영업과 함께 AWS Marketplace를 통한 공동 판매가 커지고 있어, AWS 약정에도 마켓플레이스 판매 확대가 담겼다. 최근 분기 신규 고객은 692곳으로 32% 늘었다.
+[list n=13 y=1.21] ul.co-list :: 대기업 데이터·IT 조직 - 전체 고객 14,554곳 (2026-07-31, +32%) Forbes Global 2000 기업 829곳 연 100만 달러 이상 고객 828곳(+27%), 1,000만 달러 이상 65곳 공개된 사례 고객: BlackRock, 1Password, Indeed, Sayari 등
+[heading n=0 y=1.46] h3.co-block__title :: 잘 안 보이는 구조
+[heading n=0 y=1.49] h4.co-cell__title :: GAAP 적자와 비GAAP 흑자
+[headline sentence n=10 y=1.52] p.co-text :: Q2 GAAP 영업손실은 2.63억 달러인데 비GAAP 영업이익은 2.37억 달러(15.3%)다. 두 숫자의 격차 약 5억 달러가 이 회사의 이익 논쟁 전체이며, 손실률이 1년 전 -29.7%에서 -17.0%로 줄었어도 GAAP 흑자 목표를 FY2028 4분기로 잡은 이유가 여기에 있다.
+[heading n=0 y=1.68] h4.co-cell__title :: 사용량 과금과 AI 크레딧
+[headline sentence n=4 y=1.71] p.co-text :: 매출이 계약 금액이 아니라 실제 사용량에 연동된다. AI 기능이 같은 크레딧을 소모하므로 AI 수요는 제품 매출을 키우는 동시에 컴퓨팅 비용을 통해 총마진에도 영향을 주며, Q2 제품 총마진 70.9%가 FY2026의 72%보다 낮은 것도 같은 맥락에서 읽힌다.
+[heading n=0 y=1.84] h4.co-cell__title :: 분기 현금흐름의 쏠림
+[headline sentence n=5 y=1.87] p.co-text :: Q2 잉여현금흐름은 0.84억 달러(매출의 5.4%)였지만 상반기 합계는 3.17억 달러이고, 회사는 연간 조정 잉여현금흐름률 23%를 제시했다. 현금이 특정 분기에 몰리는 구조라 단일 분기 현금흐름으로 연간 현금 창출력을 판단하면 틀리기 쉽다.
+[heading n=0 y=2] h4.co-cell__title :: AWS 약정의 양면
+[headline sentence n=2 y=2.03] p.co-text :: 5년 60억 달러 AWS 약정은 Snowflake가 AWS 위에서 돌아가는 비용 구조를 고정한다. 한편 AWS 같은 클라우드 사업자는 경쟁자이기도 해서 협력 상대와 경쟁 상대가 겹친다.
+[heading n=0 y=2.15] h2#ticker-company-business-money.co-section__title :: 돈이 들어오는 길
+[heading n=0 y=2.19] h3.co-block__title :: 매출을 움직이는 것
+[reading paragraph n=1 y=2.22] p.co-text :: 돈은 고객이 쓴 연산·저장 사용량만큼 들어오기 때문에, 계약 금액보다 '실제로 얼마나 쓰느냐'가 매출을 정한다. AI 기능도 같은 크레딧을 소비하므로 AI 활용이 늘면 데이터 처리량과 함께 매출이 늘어나는 구조이고, 회사는 AI가 전체 플랫폼 사용을 끌어올린다고 설명한다. 들어온 돈의 상당 부분은 다시 클라우드 3사에 인프라 비용으로 나간다.
+[label n=2 y=2.41] p.co-figure-title :: 사업부별 매출, Q2 FY2027
+[number strip n=6 y=2.44] div.co-bars :: 제품 매출 14.9억 달러, 96%, +36.8% 컨설팅·도입 서비스 5,500만 달러, 4%, +0.8%
+[headline sentence n=0 y=2.54] p.co-text :: 과금 방식: 사용량 과금(consumption). 고객은 크레딧을 미리 약정하거나 쓴 만큼 내고, 매출은 실제 사용 시점에 인식된다. AI 기능도 같은 크레딧으로 과금된다.
+[fold FOLDED n=1 y=2.65] details.ind-fold.ind-fold--raw-table :: 원자료 표 돈이 들어오는 길 4단계
+[heading n=0 y=2.73] h3.co-block__title :: 회사가 밝힌 계획
+[headline sentence n=9 y=2.76] p.co-text :: FY2027 제품 매출 60.7억 달러(+36%), non-GAAP 영업이익률 14.5%, 조정 FCF 마진 23%. 경영진은 FY2028 4분기 GAAP 흑자를 향해 가고 있다고 말했다. 시장 규모는 FY2031 4,600억 달러로 제시.
+[list n=24 y=2.88] ul.co-list :: Q3 FY2027 (2026-10 분기) 제품 매출 15.88억~15.93억 달러(+37~38%), non-GAAP 영업이익률 15.5% FY2027 (2027-01 종료) 제품 매출 60.7억 달러(+36%, 58.4억에서 상향), non-GAAP 제품 총마진 74%, 영업이익률 14.5%, 조정 FCF 마진 23% 2026~2031 (5년) AWS Graviton 연산·AI에 60억 달러 사용 약정, AWS Marketplace 공동 판매 확대 Q4 FY2028 GAAP 흑자 전환 목표 (CEO 발언)
+[headline sentence n=0 y=3.17] p.co-text :: 기업 데이터가 있는 곳에서 AI 에이전트가 일하는 'AI 데이터 클라우드'를 만든다는 그림이다.
+[heading n=0 y=3.26] h2#ticker-company-business-compete.co-section__title :: 경쟁과 밸류체인
+[heading n=0 y=3.3] h3.co-block__title :: 누가 만드나
+[reading paragraph n=8 y=3.33] p.co-text :: Snowflake는 자체 데이터센터 없이 AWS·Azure·Google Cloud의 서버를 빌려 서비스를 만든다. 그래서 원가의 핵심은 클라우드 이용료이며, 2026-05에는 AWS에 5년간 60억 달러를 쓰겠다는 회사 역사상 최대 약정을 맺었다. 이 구조 때문에 제품 총마진은 GAAP 70.9%, non-GAAP 74.7%(Q2 FY2027)로 클라우드 원가에 좌우된다.
+[list n=6 y=3.51] ul.co-list :: Amazon Web Services - 주요 인프라, 5년간 Graviton 연산·AI에 60억 달러 사용 약정 (2026-05-27) Microsoft Azure·Google Cloud - 같은 플랫폼을 운영하는 다른 두 클라우드 Natoma - Cortex AI Gateway에 통합 Observe·TensorStax - FY2026에 인수한 관측성·AI 데이터 엔지니어링 기술
+[heading n=0 y=3.78] h3.co-block__title :: 경쟁
+[label n=1 y=3.82] div.co-pair :: 지금 이기는 이유 세 클라우드 어디서나 같은 플랫폼, 대기업 데이터가 이미 올라와 있다는 점, AI 기능을 같은 크레딧으로 바로 켤 수 있는 편의성. 점유율을 뺏길 수 있는 길 Databricks의 오픈 포맷·AI 중심 공세와, 클라우드 3사가 자기 데이터 서비스를 묶어 싸게 파는 것.
+[reading paragraph n=0 y=4.1] p.co-text :: 이 자리를 놓고 가장 직접 부딪치는 상대는 Databricks이고, 동시에 인프라를 빌려 주는 AWS·Microsoft·Google이 자기 데이터 서비스로 경쟁하는 '파트너이자 경쟁자' 구조다. Snowflake는 AWS와 대형 약정을 맺어 공동 판매를 넓히고, AI 에이전트 제품을 데이터 바로 옆에 두는 방식으로 맞선다. 점유율 대신 순매출유지율과 신규 고객 증가율이 경쟁 성과를 보여주는 숫자다.
+[heading n=0 y=4.33] h3.co-block__title :: AI
+[reading paragraph n=10 y=4.36] div.co-pair :: AI가 실적에 닿는 길 AI 질의와 에이전트 실행도 크레딧을 소비하므로, AI 활용이 늘면 데이터 처리량과 함께 사용료가 늘어난다. 회사는 시장 규모가 FY2026 2,250억 달러에서 FY2031 4,600억 달러로 커진다고 본다. AI가 위협이 되는 경우 Databricks나 클라우드 3사의 자체 데이터·AI 서비스로 고객이 옮겨 갈 수 있고, AI 연산 원가가 오르면 제품 총마진이 눌린다(Q2 FY2027 GAAP 제품 총마진 70.9%로 FY2026 72%보다 낮음).
+[headline sentence n=7 y=4.73] p.co-text :: 공개된 AI 관련 수치: AI 매출 금액은 공시되지 않음. CFO는 Q2 FY2027에 AI 매출이 의미 있게 늘었다고만 언급 (2026-09-02). CoCo 9,100개 이상, CoWork 5,800개 계정.
+[heading n=0 y=4.85] h2#ticker-company-place.co-section__title :: 밸류체인 안의 자리
+[label n=1 y=4.89] p.co-layer :: 7층 애플리케이션 (산업·업무 AI, 피지컬 AI, 방산·우주)
+[headline sentence n=0 y=4.93] p.co-text :: AI 모델을 직접 만들지 않고, 기업 데이터가 모인 플랫폼 안에서 외부 모델을 붙여 분석·에이전트를 돌리게 해 주는 데이터·AI 플랫폼. AI가 쓸 '기업 데이터'를 쥐고 있는 자리다.
+[chips n=2 y=5.03] div.co-pair :: 사 주는 곳 1 Amazon AMZN · 고객의 클라우드 약정 예산으로 Snowflake 구매 공급하는 곳 3 Amazon AMZN · 서버·저장소·AI 연산 이용료 Alphabet GOOGL · 서버·저장소·AI 연산 이용료 Microsoft MSFT · 서버·저장소·AI 연산 이용료
+[chips n=2 y=5.35] div.co-block :: 겨루는 곳 9 Amazon AMZN Alphabet GOOGL Microsoft MSFT IBM Cisco Systems CSCO Salesforce CRM 외 3곳
+[chips n=2 y=5.5] div.co-block :: 함께 일하는 곳 2 Okta OKTA C3.ai AI
+[label n=0 y=5.6] button.aio-btn-table.co-link :: AI 지도에서 보기
+[label n=0 y=5.67] button.flow-next-link.co-link :: 이 업종이 돌아가는 방식, 산업 지도에서 읽기 →
+[fold FOLDED n=2 y=5.75] details.ind-fold.ind-fold--raw-table :: 원자료 표 연결 근거 17건, 시장별 경쟁 3곳
+[fold FOLDED n=0 y=5.85] details.page-sources :: 데이터 출처

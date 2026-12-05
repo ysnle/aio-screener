@@ -1,0 +1,21 @@
+# screener-breakout-desktop-light route=page-screener hash=#screener docOverflowX=0 blocks=20
+[label n=1 y=0.16] div.page-head :: 스크리너 818종목 순위 순위 사후 검증
+[chips n=3 y=0.24] section#scr-conditions.scr-conditions :: 추세·덜 흔들림·싼 정도·이익의 질 등 여섯 가지 점수를 섞어, 한 성질에 쏠리지 않게 줄을 세웠습니다. 지금 시장은 '부담 우세' 쪽이지만, 이 순위는 특정 시장 환경에 기대지 않는 섞은 기준입니다. 균형 상대 순위 모멘텀 지속 추세 정렬 저변동 방어 퀄리티 결합 피벗 근접·거래 적은 순 돌파·거래 증가 백분위 60 이상 × 조건 통과만 × 조건 추가 331종목 통과, 자료 부족 96
+[label n=0 y=0.59] div.scr-filterbar :: 미국 한국 전체 섹터 통신 경기소비재 필수소비재 ETF(여러 업종 묶음) 에너지 금융 헬스케어 산업재 소재 부동산 기술 유틸리티 보기 균형
+[list n=1 y=0.64] div#scr-table-status.scr-table-status.sx-meta :: 시총 큰 순 조건에서 빠진 대형주 11개 보기
+[table n=66 y=0.68] table#screener-results-table.aio-table.is-mono :: 순서 ▼ 종목 가격 1개월 3개월 52주 위치 백분위 관심 1 AAPL Apple 저변동·퀄리티 강함 $350.95 +3.8% +8.1% 95 ☆ 2 MSFT Microsoft 저변동·퀄리티 강함 $476.54 -5.8% -3.9% 91 ☆ 3 AVGO Broadcom 퀄리티 강함 $340.36 +5.6% -7.2% 63 반대 조건 1 ☆ 4 LLY Eli Lilly 퀄리티 강함 $1,410.55 +0.1% +21.7% 90 ☆ 5 JPM JPMorgan Chase 고른 점수 $325.10 -4.5% -8.3% 72 반대 조건 3 ☆ 6 V Visa 퀄리티·추세 강함 $433.11 +2.0% +14.7% 98 ☆ 7 MU Micron Technology 모멘텀·퀄리티 강함 $719.51 -13.7% -24.7% 100 반대 조건 3 ☆ 8 JNJ Johnson & Johnson 고른 점수 $267.53 -0.6% -2.3% 60 ☆ 9 MA Mastercard 퀄리티·추세 강함 $672.19 +2.1% +14.5% 95 ☆ 10 PLTR Palantir 퀄리티·추세 속도 강함 $183.84 +3.1% +8.5% 83 ☆ 11 KO Coca-Cola 퀄리티·저변동 강함 $94.58 -0.8% +8.4% 95 ☆ 12 PG Procter & Gamble 저변동 강함 $174.32 +6.6% +18.9% 84 ☆
+[label n=2 y=0.7] div.scr-why-head :: AAPL Apple 순위 매긴 818종목 중 42위 닫기
+[number strip n=3 y=0.78] div.scr-why-quote :: $350.95 1개월 +3.8%
+[label n=1 y=0.84] div#scr-why-status.scr-why-status.sx-meta :: 조건 통과 · 자료 84% 확보
+[headline sentence n=7 y=0.87] div#scr-why-preview.sx-tile.scr-why-preview :: 종가가 50일선과 200일선 위에 있습니다. 3개월 수익률(+8.1%)은 S&P 500보다 11.3%p 높습니다. 빠진 필수값 없음, 걸린 반대 조건 1개.
+[number strip n=20 y=1.01] section.scr-why-section :: 점수를 만든 요인 같은 섹터 안 상대 점수 0~100, 비중 모멘텀 49 비중 20%, 기여 9.8 저변동 82 비중 20%, 기여 16.4 밸류 41 비중 20%, 기여 8.2 퀄리티 75 비중 20%, 기여 15.0 추세 67 비중 10%, 기여 6.7 추세 속도 45 비중 10%, 기여 4.5 점수 계산 순서, 팩터 정의, 요인 겹침, 연구 근거
+[number strip n=3 y=1.48] div#scr-load-more-wrap :: 미국, 331종목 중 12개 표시 12개 더 보기
+[number strip n=7 y=1.56] section#scr-why-excess.scr-why-section :: S&P 500 대비 수익률 종목 SPY 차이 1개월 +5.6%p 3개월 +11.3%p 6개월 +14.8%p
+[table n=37 y=1.66] section#scr-setup-cards.setup-board :: 돌파 대기 후보 6 종목 돌파 가격까지 틀렸을 때 손실 폭 시장 대비 강도 흔들림이 줄어든 정도 거래량(평소 대비) 다음 실적 TRV금융 -0.1% -5.5% 95 7 → 6% 1.20배 — CSX산업재 -0.1% -6.9% 70 7 → 7% 1.17배 — ALLE산업재 -1.0% -5.4% 98 6 → 5% 0.97배 — MAR경기소비재 -1.1% -6.2% 70 6 → 6% 1.11배 — WELL부동산 -1.8% -4.5% 82 10 → 5% 1.15배 — TTE에너지 -1.8% -7.7% 45 10 → 8% 0.70배 —
+[number strip n=4 y=1.74] section#scr-why-range.scr-why-section :: 52주 범위 안 위치 저점 대비 +44.2% 92% 지점 장중 고점 대비 -2.7%
+[fold FOLDED n=0 y=1.84] details.scr-why-more :: 반대 근거, 빠진 자료, 가격 기준
+[chips n=0 y=1.9] div.scr-why-actions :: 종목 분석 열기 차트·가격 레벨·내 계획 점검 관심 종목 추가 비교 추가
+[label n=0 y=1.97] button.scr-banner-link.scr-validation-badge :: 사후 검증: 효과 판단 보류 ›
+[fold FOLDED n=0 y=2.03] details.sx-disclosure.scr-reading-fold :: 순위 계산 기준 — 종목 수, 모집단, 추세 속도, 수축 구조
+[fold FOLDED n=0 y=2.09] details#scr-data-status.scr-data-status :: 데이터 기준, 검증 상태
+[fold FOLDED n=0 y=2.17] details.page-sources :: 데이터 출처

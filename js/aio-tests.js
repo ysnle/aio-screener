@@ -3119,7 +3119,8 @@
       return iso >= todayIso; // not stale-in-the-past
     }
     var nfpRelease = macroCal && macroCal['us-nfp'] && macroCal['us-nfp'].nextRelease;
-    var nfpIsFriday = nfpRelease && new Date(nfpRelease + 'T12:00:00Z').getUTCDay() === 5; // NFP는 항상 첫째주 금요일
+    var R759 = window.AIO.refreshMacroCalendarFromOfficialSchedule; R759(Date.UTC(2026, 10, 20)); var nfpPinned = macroCal['us-nfp'].nextRelease; R759();
+    var nfpIsFriday = new Date(nfpPinned + 'T12:00:00Z').getUTCDay() === 5; // 벽시계 요일·만료는 T859
     var ismMfgRelease = macroCal && macroCal['us-ism-mfg'] && macroCal['us-ism-mfg'].nextRelease;
     var ismSvcRelease = macroCal && macroCal['us-ism-svc'] && macroCal['us-ism-svc'].nextRelease;
     function _t759ArtifactState(key) {
@@ -4263,15 +4264,13 @@
     } catch(e) { t845detail = 'ERR:' + e.message; }
     _assert('T845 v5179_portfolio_backtest_lab: monthly returns, annual table, drawdown table, active risk, and attribution are produced', t845ok, t845detail);
 
-    // MACRO_CALENDAR 요일-고정 발표(monthly-first-friday)는 기계적 advance 후에도
-    // 실제 그 요일이어야 함 — 특정 날짜 리터럴이 아니라 구조적 요일 검증(달력 드리프트에 안전, T759와 별개).
+    // 첫째 금요일 발표의 다음 날짜는 금요일, 일정이 끝났으면 명시적 만료.
     var mcaWd = window.AIO_MACRO_CALENDAR && window.AIO_MACRO_CALENDAR.releases;
     var t859ok = false, t859detail = '';
     try {
       var wdEntries = mcaWd ? Object.keys(mcaWd).filter(function(k){ return mcaWd[k].frequency === 'monthly-first-friday'; }) : [];
       var wdBad = wdEntries.filter(function(k) {
-        var dow = new Date(mcaWd[k].nextRelease + 'T00:00:00Z').getUTCDay();
-        return dow !== 5; // 5 = Friday
+        return mcaWd[k].nextRelease ? new Date(mcaWd[k].nextRelease + 'T00:00:00Z').getUTCDay() !== 5 : mcaWd[k].scheduleState !== 'unavailable-expired';
       });
       t859ok = wdEntries.length > 0 && wdBad.length === 0;
       t859detail = wdEntries.map(function(k){ return k + '=' + mcaWd[k].nextRelease + '(dow=' + new Date(mcaWd[k].nextRelease + 'T00:00:00Z').getUTCDay() + ')'; }).join(', ');

@@ -1,0 +1,77 @@
+{
+  "observations": 2481,
+  "missingVix": 0,
+  "from": "2017-01-03",
+  "to": "2026-11-13",
+  "series": [
+    "SP500",
+    "VIXCLS"
+  ],
+  "horizon": 21,
+  "threshold": -5,
+  "rows": [
+    {
+      "band": "전체",
+      "total": 2460,
+      "events": 404,
+      "share": 0.16422764227642275,
+      "nonoverlap": 118,
+      "nonoverlapEvents": 22,
+      "nonoverlapShare": 0.1864406779661017
+    },
+    {
+      "band": "15 미만",
+      "total": 796,
+      "events": 88,
+      "share": 0.11055276381909548,
+      "nonoverlap": 54,
+      "nonoverlapEvents": 5,
+      "nonoverlapShare": 0.09259259259259259
+    },
+    {
+      "band": "15~20",
+      "total": 885,
+      "events": 122,
+      "share": 0.13785310734463277,
+      "nonoverlap": 71,
+      "nonoverlapEvents": 13,
+      "nonoverlapShare": 0.18309859154929578
+    },
+    {
+      "band": "20~25",
+      "total": 414,
+      "events": 100,
+      "share": 0.24154589371980675,
+      "nonoverlap": 54,
+      "nonoverlapEvents": 13,
+      "nonoverlapShare": 0.24074074074074073
+    },
+    {
+      "band": "25~30",
+      "total": 211,
+      "events": 65,
+      "share": 0.3080568720379147,
+      "nonoverlap": 34,
+      "nonoverlapEvents": 11,
+      "nonoverlapShare": 0.3235294117647059
+    },
+    {
+      "band": "30~40",
+      "total": 115,
+      "events": 16,
+      "share": 0.1391304347826087,
+      "nonoverlap": 18,
+      "nonoverlapEvents": 4,
+      "nonoverlapShare": 0.2222222222222222
+    },
+    {
+      "band": "40 이상",
+      "total": 39,
+      "events": 13,
+      "share": 0.3333333333333333,
+      "nonoverlap": 5,
+      "nonoverlapEvents": 2,
+      "nonoverlapShare": 0.4
+    }
+  ]
+}

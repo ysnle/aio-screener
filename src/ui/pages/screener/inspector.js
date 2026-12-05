@@ -197,7 +197,7 @@ export function createInspectorController(ctx) {
           // population ("조건 통과 종목 중") read as a second rank. The line keeps the state and the data coverage.
           setText('scr-why-status', [
             title,
-            readiness.coveragePct == null ? null : `자료 ${Math.round(readiness.coveragePct)}% 확보`
+            readiness.coveragePct == null ? null : `순위에 필요한 값 ${Math.round(readiness.coveragePct)}% 있음`
           ].filter(Boolean).join(' · '));
           if (statusEl) statusEl.title = `${filterLabel}, ${rankingLabel}, ${rankText}${percentileValue == null ? '' : `, 전체 백분위 ${percentileValue.toFixed(0)}`}, 팩터 근거 ${factorConfidence == null ? '—' : `${Math.round(factorConfidence * 100)}%`} (수익확률 아님)`;
          const uncheckedNote = modelContrary.unchecked.length ? ` 자료가 없어 점검하지 못한 항목: ${modelContrary.unchecked.join(', ')}.` : '';
@@ -252,7 +252,9 @@ export function createInspectorController(ctx) {
          setText('scr-why-preview', [
            trendWords ? `종가가 ${trendWords}에 있습니다.` : null,
            excess3m == null ? null : `3개월 수익률(${returnText(readRowNumber(row, 'ret3m', 'display'))})은 ${directionOf(excess3m, 1) == null ? 'S&P 500과 비슷합니다' : `S&P 500보다 ${Math.abs(excess3m).toFixed(1)}%p ${excess3m > 0 ? '높습니다' : '낮습니다'}`}.`,
-           `${missing.length ? `빠진 필수값 ${missing.length}개` : '빠진 필수값 없음'}, ${contrary.length ? `걸린 반대 조건 ${contrary.length}개` : row.screenStatus === 'unavailable' ? '판정 보류' : '걸린 반대 조건 없음'}.`
+           // Only what is wrong: a complete row with no warning is the status line's "조건 통과" already.
+           missing.length || contrary.length || row.screenStatus === 'unavailable'
+             ? `${missing.length ? `빠진 필수값 ${missing.length}개` : '빠진 필수값 없음'}, ${contrary.length ? `주의 신호 ${contrary.length}개` : row.screenStatus === 'unavailable' ? '판정 보류' : '주의 신호 없음'}.` : null
          ].filter(Boolean).join(' '));
          renderExcessBars(documentRef, row, benchmark);
          renderWhyRange(documentRef, row);
@@ -296,7 +298,7 @@ export function createInspectorController(ctx) {
              note.className = 'scr-why-factor-evidence';
              // v59.55 (visual audit): the bar line keeps weight and contribution; the study behind the factor moves to the fold below.
              if (share > 0 && FACTOR_EVIDENCE[key]) evidenceLines.push(`${FACTOR_LABELS[key]?.label || key}: ${FACTOR_EVIDENCE[key]}`);
-             note.textContent = share == null ? '비중 미수신 — 순위 합산에 쓰이지 않았습니다' : `비중 ${Math.round(share * 100)}%${contribution == null ? '' : `, 기여 ${contribution.toFixed(1)}`}`;
+             note.textContent = share == null ? '비중 미수신 — 순위 합산에 쓰이지 않았습니다' : `순위 반영 ${Math.round(share * 100)}%${contribution == null ? '' : `, ${contribution.toFixed(1)}점 더함`}`;
              item.title = `${description || key}, 정규화 점수 ${Number(value).toFixed(1)}, 적용 가중치 ${weight == null ? '미수신' : Number(weight).toFixed(3)}, 가중 기여 ${contribution == null ? '계산 불가' : contribution.toFixed(2)}`;
              item.append(head, track, note);
              // A P/E on a margin far above the company's own norm is still scored; the value bar names it (peak-earnings.js).

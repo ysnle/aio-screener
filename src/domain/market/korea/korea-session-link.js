@@ -6,8 +6,10 @@
 // A flow figure keeps its own date: on a day the flows lag the KOSPI session, the line says so by its date and its
 // meaning is read against the KOSPI move of that same day, never the session's.
 import { buildCloseSeries, sessionPointBack, closeSessionMarket } from '../session/close-series.js';
-import { sessionStep } from '../session/move-size.js';
+import { sessionStep, spanStepSd, materialityRank } from '../session/move-size.js';
+import { RULES } from '../../rules/thresholds.js';
 import { BRIDGE_RULES } from '../session/session-bridge.js';
+import { resolveMarketCalendarSession } from '../session/market-calendar.js';
 import { claim, say, sayJoin, NOTHING, printedValue } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
 import { KOREA_LINK_WORDS as W } from '../../content/korea-link-words.js';
@@ -52,7 +54,12 @@ function flowsSaid(flows, kospi) {
   const v = at(row.value, '외국인');
   const sums = [[trend?.sum5, '5거래일 합', W.sum5], [trend?.sum20, '20거래일 합', W.sum20]]
     .map(([value, label, words]) => (Number.isFinite(value) ? say(words, { s: at(value, label) }) : NOTHING));
-  const figure = say(W.flows, { parts: sayJoin([say(W.flowDay, { day: shortDate(market.date), v }), ...sums], ', ') });
+  const sumParts = sayJoin(sums, ', ');
+  // The institutions' net of the same day beside it when the source publishes it (12/4: 외국인 -9,958억, 기관 +4,635억).
+  const inst = market.rows.find((item) => item.id === 'institution');
+  const i = Number.isFinite(inst?.value) ? claim({ subject: 'kr-flows:kospi:institution', measure: '기관', asOf: market.date, figures: [{ value: inst.value, unit: 'eok', basis: 'netPurchase', label: '기관' }] }) : null;
+  const daySaid = i ? say(W.flowsWith, { day: shortDate(market.date), v, i }) : say(W.flows, { day: shortDate(market.date), v });
+  const figure = sayJoin([daySaid, sumParts.text ? say(W.flowSums, { parts: sumParts }) : NOTHING], ' ');
   // The KOSPI move of the flows' own day (null when that day has no KOSPI close).
   const index = kospi.findIndex((point) => point.date === market.date);
   const kospiMove = index >= 0 ? moveAt(kospi, index, 'KR') : null;
@@ -60,6 +67,21 @@ function flowsSaid(flows, kospi) {
   const printed = (value) => (Number.isFinite(value) ? Math.round(value) : null);
   const meaning = flowMeaning(printed(row.value), printed(trend?.sum5), printed(trend?.sum20), kospiSign);
   return meaning ? sayJoin([figure, say(W.meaning[meaning])], ' ') : figure;
+}
+
+const WEEKDAY = '일월화수목금토';
+/** "12/7(월)": a KRX session date with its weekday. */
+export const krDayName = (iso) => `${shortDate(iso)}(${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]})`;
+/** The next KRX open session after `date` (null when the calendar does not know the year). */
+export function nextKrSession(date) {
+  let cursor = date;
+  for (let i = 0; i < 12; i += 1) {
+    cursor = new Date(Date.parse(`${cursor}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    const day = resolveMarketCalendarSession({ market: 'KR', date: cursor });
+    if (day.status === 'unknown') return null;
+    if (day.status === 'open') return cursor;
+  }
+  return null;
 }
 
 // A KOSPI session this large carries what the data already has around it on the index line.
@@ -71,7 +93,7 @@ export const KOREA_BIG_MOVE_PCT = 3;
 export const KOSPI_ROUND_STEP = 500;
 export const KOSPI_LEVEL_AWAY_SESSIONS = 10;
 /**
- * The 한국 view's head: "12/3 코스피는 6거래일 연속 올라 11/4 이후 처음 5,500 위에서 마감했습니다." — the run of closes in one
+ * The 한국 view's head: "12/3 코스피는 5,500 위에서 마감했습니다. 11/4 이후 처음이고, 6거래일 연속 올랐습니다." — the run of closes in one
  * direction and a round level the session crossed, each left out when it is not there. Every figure is a claim.
  * @returns {{said: object, date: string, run: number, level: number|null}|null}
  */
@@ -90,10 +112,46 @@ export function koreaRunSaid(history = []) {
   const l = claim({ subject: 'kospi', measure: 'roundLevel', asOf: last.date, figures: [{ value: level, unit: 'level', digits: 0, label: '코스피' }] });
   const d = shortDate(last.date);
   const up = way > 0;
+  // The level is the head's conclusion; how long it had been away and the run are the sentence after it.
   const said = since
-    ? say(`{d} 코스피는 ${run >= 2 ? '{n}거래일 연속 ' : ''}${up ? '올라' : '내려'} {s} 이후 처음 {l} ${up ? '위' : '아래'}에서 마감했습니다.`, { d, n, s: shortDate(since.date), l })
+    ? say(`{d} 코스피는 {l} ${up ? '위' : '아래'}에서 마감했습니다. {s} 이후 처음${run >= 2 ? `이고, {n}거래일 연속 ${up ? '올랐습니다' : '내렸습니다'}` : '입니다'}.`, { d, n, s: shortDate(since.date), l })
     : run >= 2 ? say(`{d} 코스피는 {n}거래일 연속 ${up ? '올랐습니다' : '내렸습니다'}.`, { d, n }) : NOTHING;
   return said.text ? { said, date: last.date, run, level: since ? level : null } : null;
+}
+
+/**
+ * The 한국 view's head on a session with no run or level to tell (12/4: -5.0% after five days up): the session in plain
+ * words — which way the KOSPI went, with KOSDAQ beside it and which of the two moved more — in one sentence without a
+ * figure; the index cards below carry the values. "12/4 코스피가 크게 내렸고, 코스닥은 더 크게 내렸습니다."
+ * @returns {{said: object, date: string}|null}
+ */
+export function koreaQuietSaid(history = []) {
+  const kospi = closes(history, KOSPI, 'KR'), kosdaq = closes(history, 'kosdaq', 'KR');
+  const ks = moveAt(kospi, kospi.length - 1, 'KR');
+  if (!ks || !Number.isFinite(ks.move)) return null;
+  const kqLast = kosdaq.length - 1;
+  const kq = kqLast >= 0 && kosdaq[kqLast].date === ks.date ? moveAt(kosdaq, kqLast, 'KR') : null;
+  const sign = (move) => Math.sign(Number(move.toFixed(1)));
+  const way = (move) => (sign(move) > 0 ? '올랐' : sign(move) < 0 ? '내렸' : '보합이었');
+  // The size word is the move against the KOSPI's own recent sessions on the day ledger's tiers (move-size.js): a lead or
+  // major move is 크게 (12/4 -5.0% on a 3.2% sd is major, the ledger's own rank), a context one 소폭; without a
+  // measurable sd the fixed big-move line decides.
+  const sd = spanStepSd(kospi, 1);
+  const rank = sd ? materialityRank(Math.abs(ks.move) / sd * RULES.moveMateriality.pointsPerSd) : null;
+  const size = !sign(ks.move) ? '' : rank ? (rank === 'lead' || rank === 'major' ? '크게 ' : rank === 'context' ? '소폭 ' : '') : Math.abs(ks.move) >= KOREA_BIG_MOVE_PCT ? '크게 ' : '';
+  const ksWord = `${size}${way(ks.move)}`;
+  const d = shortDate(ks.date);
+  let text;
+  if (!kq || !Number.isFinite(kq.move)) text = `${d} 코스피가 ${ksWord}습니다.`;
+  // A comparative takes 은 ("코스닥은 더 크게"); 도 only when the two moved alike (12/4 read "코스닥도 더 크게").
+  else if (sign(kq.move) === sign(ks.move) && sign(ks.move) !== 0) text = Math.abs(kq.move) > Math.abs(ks.move) ? `${d} 코스피가 ${ksWord}고, 코스닥은 더 크게 ${way(kq.move)}습니다.` : `${d} 코스피가 ${ksWord}고, 코스닥도 ${way(kq.move)}습니다.`;
+  else text = `${d} 코스피는 ${ksWord}고, 코스닥은 ${way(kq.move)}습니다.`;
+  return { said: say(text), date: ks.date };
+}
+
+/** The 한국 view's head: the run or level when the session has one, else the session in plain words (koreaQuietSaid). */
+export function koreaSessionHead(history = []) {
+  return koreaRunSaid(history) || koreaQuietSaid(history);
 }
 
 const WON = 'usdkrw';
@@ -147,7 +205,15 @@ export function koreaSessionLink({ history = [], flows = null } = {}) {
   let before = -1;
   for (let index = 0; index < semis.length; index += 1) if (semis[index].date < krLast.date) before = index;
   const usBefore = before >= 0 ? moveAt(semis, before, 'US') : null;
-  const pending = state === 'pending' ? say(W.pending, { usDay: shortDate(usLast.date), m: moveClaim(SEMIS, '반도체(SOX)', usLast) }) : NOTHING;
+  // A pending US session ran after the KRX close (06:00 KST the next morning): the line says which KRX session first
+  // trades on it, with the Nasdaq 100 of the same US session beside the semis (12/4: SOX -6.4%, 나스닥 100 -2.6% → 12/7(월)).
+  const next = state === 'pending' ? nextKrSession(krLast.date) : null;
+  const ndx = state === 'pending' ? closes(history, 'ndx', 'US') : [];
+  const ndxIndex = ndx.findIndex((point) => point.date === usLast.date);
+  const ndxMove = ndxIndex >= 0 ? moveAt(ndx, ndxIndex, 'US') : null;
+  const usSign = state === 'pending' ? printedSign(moveClaim(SEMIS, '반도체(SOX)', usLast)) : 0;
+  const nextSaid = next && usSign ? say(ndxMove ? W.pendingNextWith : W.pendingNext, { nd: krDayName(next), way: usSign < 0 ? '하락' : '상승', ...(ndxMove ? { n: moveClaim('ndx', '나스닥 100', ndxMove) } : {}) }) : NOTHING;
+  const pending = state === 'pending' ? sayJoin([say(W.pending, { usDay: shortDate(usLast.date), m: moveClaim(SEMIS, '반도체(SOX)', usLast) }), nextSaid], ' ') : NOTHING;
   const lines = [
     { id: 'korea-pending', label: W.label.session, said: pending },
     { id: 'korea-pair', label: W.label.session, said: usBefore ? pairSaid(usBefore, krLast) : NOTHING },

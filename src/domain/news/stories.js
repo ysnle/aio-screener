@@ -1,6 +1,7 @@
 // Source identifiers and exact text evidence, never title similarity, own news identity.
 import { escapeRegExp as escaped } from '../shared/regexp.js';
 import { compareStableText } from '../knowledge/order.js';
+import { isMonthlySalesHeadline } from './monthly-sales.js';
 
 const value = (raw) => String(raw ?? '').trim();
 const stamp = (row) => value(row?.publishedAt || row?.pubDate || row?.date);
@@ -290,7 +291,10 @@ function resolveIssuers(text, candidates, entries) {
     if (explicit(symbol) || names.some(({ name, needle }) => (needle === null || foldedPlain.includes(needle)) && mentions(text, name, symbol))) result.add(symbol);
   }
   for (const symbol of [...result]) if (analystFirmOnly(text, symbol, entries[symbol])) result.delete(symbol);
-  return [...result];
+  // The company the text names first leads: "Snowflake …, deepens Microsoft partnership" is Snowflake's (12/3 read
+  // "마이크로소프트 실적" from registry order, on 뉴스 and in the ledger's company event).
+  const at = (symbol) => Math.min(...issuerNames(entries[symbol]).map((name) => foldedPlain.indexOf(issuerNeedle(name) ?? '\u0000')).filter((i) => i >= 0), Infinity);
+  return [...result].sort((a, b) => at(a) - at(b));
 }
 
 export function newsEvidence(row) {
@@ -308,11 +312,16 @@ export function newsEvidence(row) {
 // move it to metals (원자재). Every other row keeps its feed topic.
 const OIL_WORDS = /\bOPEC\+?|\bcrude\b|\boil (?:price|output|supply|production)s?\b|\bBrent\b|\bWTI\b|(?<![가-힣])(?:원유|유가|산유국|감산|증산)/i;
 const METAL_WORDS = /\bcopper\b|\baluminium\b|\baluminum\b|\bnickel\b|\biron ore\b|\blithium\b|(?<![가-힣])(?:구리|알루미늄|니켈|철광석|리튬)/i;
+// A results headline on the chip feed with no chip word is earnings (C3.ai read 반도체·AI on 12/3); a monthly sales print
+// is not a results report and keeps the feed (TSMC "November revenue" read 실적).
+const RESULT_WORDS = /\b(?:earnings|guidance|revenue|results|EPS|outlook|forecast)\b|실적|매출|가이던스/i;
+const CHIP_WORDS = /\b(?:chips?|semi\w*|GPUs?|wafers?|foundry|fabs?|memory|DRAM|NAND|HBM)\b|반도체|칩|메모리|파운드리/i;
 export function newsTopicOf(item, shownTitle = '') {
   const feed = value(item?.topic || item?.feedTopic);
   const text = `${value(item?.title || item?.headline)} ${value(item?.ko_title)} ${value(shownTitle)}`;
   const oil = OIL_WORDS.test(text);
   if (oil && (!feed || feed === 'macro' || feed === 'general')) return 'energy';
   if (!oil && METAL_WORDS.test(text) && (!feed || ['macro', 'general', 'energy'].includes(feed))) return 'metals';
+  if (feed === 'semi' && RESULT_WORDS.test(text) && !CHIP_WORDS.test(text) && !isMonthlySalesHeadline(text)) return 'earnings';
   return feed;
 }

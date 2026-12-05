@@ -2,16 +2,23 @@
 // session after it, and foreign investors' net purchases on KOSPI. Fixed text; every figure is a claim slot.
 export const KOREA_LINK_WORDS = Object.freeze({
   pending: '{usDay} 미국 반도체(SOX) {m}는 아직 한국 장에 반영되지 않았습니다.',
+  // The KRX session that first trades on the pending US session (12/4 → 12/7(월)), with the Nasdaq 100 of that session.
+  pendingNext: '{nd} 한국장 개장이 이 {way}을 처음 반영합니다.',
+  pendingNextWith: '{nd} 한국장 개장이 이 {way}을 처음 반영합니다(같은 미국장 나스닥 100 {n}).',
   pair: Object.freeze({
-    same: '{usDay} 미국 반도체(SOX) {m} 뒤 {krDay} 코스피는 {k}로 같은 방향이었습니다.',
-    opposite: '{usDay} 미국 반도체(SOX) {m} 뒤 {krDay} 코스피는 {k}로 반대로 움직였습니다.',
-    flat: '{usDay} 미국 반도체(SOX) {m} 뒤 {krDay} 코스피는 {k}로 거의 움직이지 않았습니다.'
+    // Two sentences of two figures each (a date and a move), not one of four.
+    same: '{usDay} 미국 반도체(SOX)는 {m}였습니다. 뒤이은 {krDay} 코스피도 {k}로 같은 방향이었습니다.',
+    opposite: '{usDay} 미국 반도체(SOX)는 {m}였습니다. 뒤이은 {krDay} 코스피는 {k}로 반대로 움직였습니다.',
+    flat: '{usDay} 미국 반도체(SOX)는 {m}였습니다. 뒤이은 {krDay} 코스피는 {k}로 거의 움직이지 않았습니다.'
   }),
-  flows: '외국인은 코스피에서 {parts}입니다.',
-  flowDay: '{day} {v}',
-  // The windows in words (한 주 = 5거래일, 한 달 = 20거래일), so the line keeps three figures: the day and the two sums.
-  sum5: '한 주 합 {s}',
-  sum20: '한 달 합 {s}',
+  // The day's figure, then the two sums in their own sentence.
+  // 순매매 (net, signed): "순매수 -9,958억" read as a buy of a negative amount on 12/4.
+  flows: '{day} 코스피 외국인 순매매는 {v}입니다.',
+  flowsWith: '{day} 코스피 외국인 순매매는 {v}, 기관은 {i}입니다.',
+  flowSums: '{parts}입니다.',
+  // The windows in words (한 주 = 5거래일, 한 달 = 20거래일).
+  sum5: '한 주 합은 {s}',
+  sum20: '한 달 합은 {s}',
   meaning: Object.freeze({
     'buy-early': '하루 순매수로는 한 달 이어진 매도 흐름이 바뀌었다고 보기 이릅니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
     'buy-turning': '한 주 합이 순매수로 돌아서, 한 달 이어진 매도가 멈추는지 확인되는 중입니다.',

@@ -102,8 +102,9 @@ await check('v60.50 the list row shows the contrary count beside MU\'s percentil
   const textOf = (node) => String(node?.textContent ?? '') + (node?.children || []).map(textOf).join('');
   const mu = textOf(createColumnContent(doc, normedRow('MU'), 'rank'));
   const aapl = textOf(createColumnContent(doc, normedRow('AAPL'), 'rank'));
-  expect(/100/.test(mu) && /반대 조건 6/.test(mu), `MU rank cell: ${mu}`);
-  expect(/98/.test(aapl) && !/반대 조건/.test(aapl), `AAPL rank cell: ${aapl}`);
+  // v60.86: the count reads as a plain warning count; the bare "반대 조건 6" label is gone.
+  expect(/100/.test(mu) && /주의 신호 6개/.test(mu) && !/반대 조건/.test(mu), `MU rank cell: ${mu}`);
+  expect(/98/.test(aapl) && !/주의 신호/.test(aapl), `AAPL rank cell: ${aapl}`);
 });
 
 // v60.51 (check-fixtures): the cross-section is frozen (eight normalized screener rows, 2026-11-24, in

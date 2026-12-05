@@ -1,0 +1,89 @@
+[
+  {
+    "r": "signal",
+    "t": "첫 진입",
+    "sel": "#page-signal>section:nth-of-type(1)>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "미국 6개 지표 상태 양호 0 · 중립 3 · 부담 3 VIX 24.6(20~25 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 26% (평소 17%, 겹치지 않는 사례 189",
+    "error": "locator.waitFor: Timeout 2500ms exceeded."
+  },
+  {
+    "r": "sentiment",
+    "t": "첫 진입",
+    "sel": "#page-sentiment>section:nth-of-type(1)>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "공포·탐욕 지수 원리",
+    "before": false,
+    "after": true,
+    "liveLabel": "공포·탐욕 지수 원리"
+  },
+  {
+    "r": "macro",
+    "t": "첫 진입",
+    "sel": "#page-macro>div:nth-of-type(3)>section:nth-of-type(2)>div:nth-of-type(1)>details:nth-of-type(5)>summary:nth-of-type(1)",
+    "label": "유가, 달러 부담 WTI 20거래일 -14.3%, 달러 +2.0%",
+    "error": "locator.waitFor: Timeout 2500ms exceeded."
+  },
+  {
+    "r": "macro",
+    "t": "요약",
+    "sel": "#page-macro>div:nth-of-type(3)>section:nth-of-type(2)>div:nth-of-type(1)>details:nth-of-type(4)>div:nth-of-type(1)>div:nth-of-type(4)>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "금리, 할인율 원리",
+    "error": "locator.click: Timeout 1600ms exceeded."
+  },
+  {
+    "r": "themes",
+    "t": "시나리오",
+    "sel": "#page-themes>section:nth-of-type(5)>div:nth-of-type(2)>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "기준과 판정 규칙",
+    "before": false,
+    "after": true,
+    "liveLabel": "기준과 판정 규칙"
+  },
+  {
+    "r": "themes",
+    "t": "시나리오",
+    "sel": "#page-themes>section:nth-of-type(5)>div:nth-of-type(2)>details:nth-of-type(2)>div:nth-of-type(1)>table:nth-of-type(1)>tbody:nth-of-type(1)>tr:nth-of-type(1)>th:nth-of-type(1)>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "이 단계의 대응별 득실",
+    "before": false,
+    "after": true,
+    "liveLabel": "이 단계의 대응별 득실"
+  },
+  {
+    "r": "themes",
+    "t": "시나리오",
+    "sel": "#page-themes>section:nth-of-type(5)>div:nth-of-type(2)>details:nth-of-type(2)>div:nth-of-type(1)>table:nth-of-type(1)>tbody:nth-of-type(2)>tr:nth-of-type(1)>th:nth-of-type(1)>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "이 단계의 대응별 득실",
+    "before": true,
+    "after": false,
+    "liveLabel": "이 단계의 대응별 득실"
+  },
+  {
+    "r": "themes",
+    "t": "시나리오",
+    "sel": "#page-themes>details:nth-of-type(4)>summary:nth-of-type(1)",
+    "label": "데이터 출처와 읽는 범위",
+    "before": false,
+    "after": true,
+    "liveLabel": "데이터 출처와 읽는 범위"
+  },
+  {
+    "r": "themes",
+    "t": "AI 공급망",
+    "sel": "#page-themes>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "묶음별 종목 보기",
+    "error": "locator.click: Timeout 2500ms exceeded."
+  },
+  {
+    "r": "themes",
+    "t": "AI 공급망",
+    "sel": "#page-themes>details:nth-of-type(4)>summary:nth-of-type(1)",
+    "label": "데이터 출처와 읽는 범위",
+    "error": "locator.evaluate: Timeout 4500ms exceeded."
+  },
+  {
+    "r": "themes",
+    "t": "AI 공급망",
+    "sel": "#page-themes>details:nth-of-type(1)>summary:nth-of-type(1)",
+    "label": "층별 PER, 지난 4분기에서 다음 4분기로",
+    "error": "locator.evaluate: Timeout 4500ms exceeded."
+  }
+]

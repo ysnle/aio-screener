@@ -139,6 +139,19 @@ export function brentWtiFromSeries({ brent = [], wti = [], pointBack = indexBack
 /** P1726: a same-day Brent − WTI futures gap above $15 is outside the range where the two have been comparable. */
 export const BRENT_WTI_SPREAD_HOLD_USD = 15;
 
+/**
+ * The oil path's states in words, one place for the 매크로 chain's oil node (macro-chain.js) and the scenario rate hub's
+ * 유가 하락 path (macro-crossroads.js): `word` the chip, `said` the clause.
+ */
+export const OIL_PATH_WORDS = Object.freeze({
+  held: Object.freeze({ word: '두 유가 엇갈림', said: '두 유가(브렌트·WTI)가 엇갈려 방향을 보류합니다' }),
+  shallow: Object.freeze({ word: '뚜렷한 하락 아님', said: '뚜렷한 하락은 아닙니다' }),
+  highAfterFall: Object.freeze({ word: '내려도 높은 수준', said: '내렸어도 아직 높은 수준입니다' }),
+  rangeTop: Object.freeze({ word: '1년 범위 상단', said: '유가가 1년 범위 상단에 있습니다' }),
+  rebound: Object.freeze({ word: '하락 뒤 반등' }),
+  flat: Object.freeze({ word: '뚜렷한 방향 없음' })
+});
+
 /** The one divergence rule every oil read uses (거시 chain, rate hub, scenario conditions, the commodities axis).
  *  held: WTI alone cannot stand for oil — its fall is not read as easing and its move is not counted as a condition.
  *  Accepts a brentWtiFromSeries()/brentWtiCheck() result (or any { basis, brent20, wti20, abnormal, diverges }). */

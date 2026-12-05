@@ -15,7 +15,10 @@ import { amountScale, moneyText, storyFreshness, upcomingStoryItems, CASH_USE_LA
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { readNumber, signedText } from '../../domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
-import { datedStory } from '../../domain/fundamental/research-text.js';
+import { datedStory, withoutUnfound } from '../../domain/fundamental/research-text.js';
+import { segmentFaceName } from '../../domain/entity/segment-names.js';
+import { reconcileStory, reconciledText } from '../../domain/entity/story-reconcile.js';
+import { storyResultHead } from '../../domain/entity/company-overview.js';
 
 const has = (value) => value != null && value !== '' && !(Array.isArray(value) && !value.length);
 const mdOf = (date) => (hasLeadingIsoDay(date) ? `${Number(String(date).slice(5, 7))}/${Number(String(date).slice(8, 10))}` : String(date || ''));
@@ -48,9 +51,13 @@ function datedList(doc, rows) {
     const when = hasLeadingIsoDay(row.when || row.date || '') ? mdOf(row.when || row.date) : (row.when || row.date || '');
     if (when) li.append(el(doc, 'b', when), doc.createTextNode(' '));
     li.append(doc.createTextNode(row.what || row.event));
+    // A past item reconciled with the newer report (story-reconcile.js) carries its result under it.
+    if (row.result?.text) li.append(el(doc, 'span', row.result.text, `co-result is-${row.result.state}`));
     return li;
   }));
 }
+// A researched line and, once a newer report decided it, its result after it (story-reconcile.js).
+const withResult = (text, result) => (result?.text ? `${text} → ${result.text}` : text);
 // Two (or more) titled readings side by side; text or a list each. Null when none has content.
 function pairOf(doc, parts) {
   const cells = parts.filter(([, value]) => has(value)).map(([title, value]) => {
@@ -77,7 +84,7 @@ export function segmentBars(doc, earnings) {
     : revenueScale > 0 ? (s.scale / revenueScale) * 100 : null);
   const box = el(doc, 'div', null, 'co-bars');
   box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', `사업부별 매출: ${segs.map((s) => `${s.name} ${moneyText(s.revenue, s.unit)}`).join(', ')}`);
+  box.setAttribute('aria-label', `사업부별 매출: ${segs.map((s) => `${segmentFaceName(s)} ${moneyText(s.revenue, s.unit)}`).join(', ')}`);
   for (const s of segs) {
     const row = el(doc, 'div', null, 'co-bar');
     const track = el(doc, 'span', null, 'co-bar__track');
@@ -85,7 +92,7 @@ export function segmentBars(doc, earnings) {
     fill.style.width = `${((s.scale / max) * 100).toFixed(1)}%`;
     track.append(fill);
     const share = shareOf(s);
-    row.append(el(doc, 'span', s.name, 'co-bar__name'), track, el(doc, 'span', `${moneyText(s.revenue, s.unit)}${share != null ? `, ${Math.round(share)}%` : ''}${s.yoy != null ? `, ${signed(s.yoy)}` : ''}`, 'co-bar__value'));
+    row.append(el(doc, 'span', segmentFaceName(s), 'co-bar__name'), track, el(doc, 'span', `${moneyText(s.revenue, s.unit)}${share != null ? `, ${Math.round(share)}%` : ''}${s.yoy != null ? `, ${signed(s.yoy)}` : ''}`, 'co-bar__value'));
     box.append(row);
   }
   return box;
@@ -124,7 +131,7 @@ function essay(doc, id, title, groups, lead = null) {
 }
 const paragraph = (doc, text, prefix = '') => (has(text) ? el(doc, 'p', `${prefix}${text}`, 'co-text') : null);
 
-function businessSection(doc, { story, profile, freshness, inMap = false }) {
+function businessSection(doc, { story, profile, freshness, inMap = false, earnings = story?.earnings }) {
   if (story) {
     const stale = staleLabel(freshness);
     // The design text sometimes opens on the moat paragraph before it ("이런 생태계 위에서 …"); then that paragraph leads.
@@ -133,7 +140,7 @@ function businessSection(doc, { story, profile, freshness, inMap = false }) {
     const sell = story.sell || {};
     const customers = (sell.customers || []).slice(0, 4);
     const hood = (story.underTheHood || []).filter((item) => has(item?.title) && has(item?.text));
-    const bars = segmentBars(doc, story.earnings);
+    const bars = segmentBars(doc, earnings);
     const flow = story.moneyFlow || {};
     const steps = flow.steps || [];
     const st = story.strategy || {};
@@ -151,7 +158,7 @@ function businessSection(doc, { story, profile, freshness, inMap = false }) {
       ]), stale),
       essay(doc, 'business-money', '돈이 들어오는 길', [
         ['매출을 움직이는 것', paragraph(doc, flow.text),
-          bars ? el(doc, 'p', `사업부별 매출${story.earnings?.period ? `, ${String(story.earnings.period).replace(/\s*\(.*$/, '')}` : ''}`, 'co-figure-title') : null, bars,
+          bars ? el(doc, 'p', `사업부별 매출${earnings?.period ? `, ${String(earnings.period).replace(/\s*\(.*$/, '')}` : ''}`, 'co-figure-title') : null, bars,
           paragraph(doc, flow.pricing, '과금 방식: ')],
         ['', steps.length ? kindFold(doc, 'raw-table', `돈이 들어오는 길 ${steps.length}단계`, [rawTable(doc, steps.map((hop) => [`${hop.from} → ${hop.to}`, hop.what]), '돈이 들어오는 길')]) : null],
         ['회사가 밝힌 계획', paragraph(doc, st.goal), roadmap.length ? datedList(doc, roadmap) : null, paragraph(doc, st.vision)]
@@ -175,13 +182,18 @@ function businessSection(doc, { story, profile, freshness, inMap = false }) {
 }
 
 // 개요's 사업: three lines and the named companies around it; the full account is one tap away (사업 자세히).
-function businessGlance(doc, { story, profile, place, what, freshness, openTicker, openDetail, id = 'business', title = '사업' }) {
+function businessGlance(doc, { story, profile, place, what, freshness, openTicker, openDetail, id = 'business', title = '사업', earnings = story?.earnings }) {
   // A profile written before the latest report says so as the block's date label; the result above is never held by it.
   const box = dateLabel(section(doc, id, title), story ? staleLabel(freshness) : '');
   box.append(el(doc, 'p', what || profile?.description || '사업 설명 자료 없음', what || profile?.description ? 'co-text' : 'co-empty'));
-  const bars = story ? segmentBars(doc, story.earnings) : null;
-  if (bars) box.append(bars);
-  if (place?.inMap && place.layer) box.append(el(doc, 'p', `AI 밸류체인 ${place.layer.n}층 ${place.layer.title}`, 'co-layer'));
+  const bars = story ? segmentBars(doc, earnings) : null;
+  if (bars) box.append(...[earnings !== story.earnings && earnings?.period ? el(doc, 'p', `사업부별 매출, ${earnings.period}`, 'co-figure-title') : null, bars].filter(Boolean));
+  if (place?.inMap && place.layer) {
+    // The layer by its name, its number and description on the hover (the 7-layer map is 사업's).
+    const layer = el(doc, 'p', `AI 밸류체인 안의 자리: ${place.layer.title}`, 'co-layer');
+    layer.title = `${place.layer.n}층${place.layer.desc ? `, ${place.layer.desc}` : ''}`;
+    box.append(layer);
+  }
   const groups = [['사 주는 곳', place?.customers], ['겨루는 곳', place?.rivals]].filter(([, rows]) => rows?.length);
   for (const [title, rows] of groups) {
     const row = el(doc, 'div', null, 'co-chiprow');
@@ -218,11 +230,15 @@ function issueSection(doc, story, openOutlook) {
 // ── 밸류체인 안의 자리 ────────────────────────────────────────────────────────────────────────────────────────────────
 function nameChips(doc, rows, openTicker, limit = 6) {
   const box = el(doc, 'div', null, 'co-chips');
+  // A listed company is named in Korean when the registry has it ("Advanced Micro Devices AMD" put English on the face).
+  const names = doc?.defaultView?.AIO_TICKER_NAME_REGISTRY?.entries || {};
   for (const row of rows.slice(0, limit)) {
-    const chip = el(doc, row.symbol && typeof openTicker === 'function' ? 'button' : 'span', row.symbol && row.name !== row.symbol ? `${row.name} ${row.symbol}` : row.name, 'sx-chip sx-chip--sm co-chip');
+    const name = (row.symbol && names[row.symbol]?.kr) || row.name;
+    const chip = el(doc, row.symbol && typeof openTicker === 'function' ? 'button' : 'span', row.symbol && name !== row.symbol ? `${name} ${row.symbol}` : name, 'sx-chip sx-chip--sm co-chip');
     // What the money pays for sits beside the name: one 사 주는 곳 list holds a foundry order and an ad-inventory payment.
-    if (row.what) chip.append(el(doc, 'span', ` · ${row.what}`, 'co-chip__what'));
-    if (chip.tagName === 'BUTTON') { chip.type = 'button'; chip.dataset.symbol = row.symbol; chip.setAttribute('aria-label', `${row.name}${row.what ? `(${row.what})` : ''} 종목 개요 열기`); chip.addEventListener('click', () => openTicker(row.symbol)); }
+    const what = withoutUnfound(row.what);
+    if (what) chip.append(el(doc, 'span', ` · ${what}`, 'co-chip__what'));
+    if (chip.tagName === 'BUTTON') { chip.type = 'button'; chip.dataset.symbol = row.symbol; chip.setAttribute('aria-label', `${name}${row.what ? `(${row.what})` : ''} 종목 개요 열기`); chip.addEventListener('click', () => openTicker(row.symbol)); }
     box.append(chip);
   }
   if (rows.length > limit) box.append(el(doc, 'span', `외 ${rows.length - limit}곳`, 'co-more'));
@@ -254,7 +270,8 @@ function placeSection(doc, { place, story, industry = null, openTicker, openMap,
     where.append(el(doc, 'b', `${place.layer.n}층 ${place.layer.title}`), doc.createTextNode(` (${place.layer.desc})`));
     box.append(where);
   }
-  if (has(place.position)) box.append(el(doc, 'p', place.position, 'co-text'));
+  const position = withoutUnfound(place.position);
+  if (has(position)) box.append(el(doc, 'p', position, 'co-text'));
   const pair = el(doc, 'div', null, 'co-pair');
   if (place.customers.length) pair.append(block(doc, `사 주는 곳 ${place.customers.length}`, nameChips(doc, place.customers, openTicker)));
   if (place.suppliers.length) pair.append(block(doc, `공급하는 곳 ${place.suppliers.length}`, nameChips(doc, place.suppliers, openTicker)));
@@ -348,17 +365,19 @@ function verdictTable(doc, rows) {
 }
 // 쟁점과 전망 3: what the next report is read on — the numbers to watch, the company's own targets, what moved the price
 // at past reports — and the dated events ahead (a past or already-reported one is not "다가오는"; an undated one stays).
-function watchSection(doc, story, freshness) {
-  const w = story?.watch || {}, t = story?.trading || {}, gd = story?.guidance || {};
-  const keyNumbers = (w.keyNumbers || []).filter((m) => has(m?.name)).map((m) => `${m.name}${m.why ? `: ${m.why}` : ''}`);
-  const guide = (gd.latest || []).filter((row) => has(row?.value)).map((row) => `${[row.period, row.metric].filter(Boolean).join(' ')}: ${row.value}${row.givenOn ? ` (${mdOf(row.givenOn)} 발표)` : ''}`);
+function watchSection(doc, story, freshness, reconciled = null) {
+  const w = story?.watch || {}, gd = story?.guidance || {};
+  const t = { ...story?.trading, reaction: reconciledText(story?.trading?.reaction, reconciled) };
+  const track = reconciledText(gd.track, reconciled);
+  const keyNumbers = (reconciled?.keyNumbers || w.keyNumbers || []).filter((m) => has(m?.name)).map((m) => withResult(`${m.name}${m.why ? `: ${m.why}` : ''}`, m.result));
+  const guide = (reconciled?.guidance || gd.latest || []).filter((row) => has(row?.value)).map((row) => withResult(`${[row.period, row.metric].filter(Boolean).join(' ')}: ${row.value}${row.givenOn ? ` (${mdOf(row.givenOn)} 발표)` : ''}`, row.result));
   const upcoming = upcomingStoryItems(t.calendar, { today: new Date().toISOString().slice(0, 10), reportDay: freshness?.newReport, researchedAt: story?.researchedAt });
   // 'what to check at the report' (trading.conditions) restates the numbers to watch and the guidance; it is not repeated.
   const parts = pairOf(doc, [['분기마다 볼 숫자', keyNumbers], ['회사가 밝힌 숫자', guide], ['발표 때 주가가 반응하는 것', t.reaction]]);
-  if (!parts && !upcoming.length && !has(gd.track)) return null;
+  if (!parts && !upcoming.length && !has(track)) return null;
   const box = section(doc, 'watch', '다음 실적에서 볼 것');
   if (parts) box.append(parts);
-  if (has(gd.track)) box.append(el(doc, 'p', gd.track, 'co-text'));
+  if (has(track)) box.append(el(doc, 'p', track, 'co-text'));
   if (upcoming.length) box.append(el(doc, 'h3', '다가오는 일정', 'co-block__title'), datedList(doc, upcoming));
   return box;
 }
@@ -394,21 +413,26 @@ function pricedSection(doc, priced) {
 }
 
 // 쟁점과 전망 1: the issue in one sentence and one table of what holds or breaks the story.
-function outlookSection(doc, { story, thesis = null, onBuyRecord = null }) {
+function outlookSection(doc, { story, thesis = null, onBuyRecord = null, reconciled = null, freshness = null }) {
   const rules = [...(thesis?.rules || []).map((rule) => ({ kind: 'rule', label: rule.label, cells: [rule.holds, rule.breaks, rule.check] })),
     ...(thesis?.paths || []).map((path) => ({ kind: 'rule', label: path.label, cells: [path.holds, path.fails, null] }))];
-  const d = story?.debate || {};
-  const w = story?.watch || {};
-  const decides = (d.decides || []).filter((item) => has(item?.what));
+  // The researched readings with the forward sentences a newer report decided read as its outcome (story-reconcile.js).
+  const prose = (value) => (Array.isArray(value) ? value.map((item) => reconciledText(item, reconciled)).filter(has) : reconciledText(value, reconciled));
+  const debate = story?.debate || {};
+  const d = { ...debate, bull: { text: prose(debate.bull?.text) }, bear: { text: prose(debate.bear?.text) } };
+  const w = { confirms: prose(story?.watch?.confirms), breaks: prose(story?.watch?.breaks) };
+  // The items a newer report decided lead with their result; the ones still ahead follow.
+  const decides = (reconciled?.decides || d.decides || []).filter((item) => has(item?.what)).sort((a, b) => (b.result ? 1 : 0) - (a.result ? 1 : 0));
   const rows = [
     has(d.bull?.text) || has(d.bear?.text) || decides.length ? { kind: 'story', label: '쟁점', cells: [d.bull?.text, d.bear?.text, decides.length ? datedList(doc, decides) : null] } : null,
     has(w.confirms) || has(w.breaks) ? { kind: 'story', label: '회사가 내는 신호', cells: [w.confirms, w.breaks, null] } : null,
     ...rules
   ].filter(Boolean);
   if (!rows.length && !has(d.question)) return null;
-  const box = section(doc, 'outlook', has(d.question) ? '쟁점' : '논지 조건');
-  const memo = typeof onBuyRecord === 'function' && rules.length ? el(doc, 'button', '이 조건으로 매수 기록 시작', 'aio-btn-table co-link') : null;
-  if (memo) { memo.type = 'button'; memo.addEventListener('click', onBuyRecord); }
+  // A newer report than the research dates the researched readings, small beside the title (its results are in the table).
+  const box = dateLabel(section(doc, 'outlook', has(d.question) ? '쟁점' : '논지 조건'), rows.some((row) => row.kind === 'story') ? staleLabel(freshness) : '');
+  const memo = typeof onBuyRecord === 'function' && rules.length ? el(doc, 'button', '이 조건을 내 매매 기록에 적어 두기', 'aio-btn-table co-link') : null;
+  if (memo) { memo.type = 'button'; memo.title = '포트폴리오 매매 기록에 이 표의 조건을 적어 두고, 나중에 조건이 유지됐는지 돌아봅니다'; memo.addEventListener('click', onBuyRecord); }
   // The reverse-DCF sentence (thesis.priced) is 재무 공시's valuation; the table reads the rules beside it.
   box.append(...[has(d.question) ? el(doc, 'p', d.question, 'co-lead') : null, rows.length ? verdictTable(doc, rows) : null, memo,
     kindFold(doc, 'method', '두 읽기와 신호의 근거', [el(doc, 'p', `${story?.researchedAt ? `${mdOf(story.researchedAt)} 조사한 ` : ''}회사 공시·발표 자료와 보도에 근거한 읽기입니다. 어느 쪽이 맞다는 판단이나 매매 의견이 아닙니다.`, 'ind-method__text'),
@@ -450,9 +474,12 @@ function cashBars(doc, useOfCash) {
 }
 
 // Four figure cells; the standing among theme peers and the valuation are 재무 공시's (one link).
-function moneySection(doc, { money, emptyText, monthly, openFundamental }) {
-  // A report after the filed rows is the block's one date label (company-overview.js moneyGlance `unfiled`).
-  const box = dateLabel(section(doc, 'money', '재무 한눈에'), money?.unfiled ? `${money.unfiled}, 분기 공시 뒤 반영` : '');
+function moneySection(doc, { money, emptyText, monthly, openFundamental, verdictLine = '' }) {
+  const box = section(doc, 'money', '재무 한눈에');
+  // What the four figures mean: 재무 공시's three verdicts in one line (fiscal-read.js verdictsFor), before the figures.
+  if (verdictLine && money?.rows?.length) box.append(el(doc, 'p', `재무 공시 판단: ${verdictLine}`, 'co-lead'));
+  // A report after the filed rows (moneyGlance `unfiled`) is the rows' basis, on the block title's hover.
+  if (money?.unfiled) box.querySelector(':scope > h2')?.setAttribute('title', `${money.unfiled}, 분기 공시 뒤 반영`);
   if (!money?.rows?.length) box.append(el(doc, 'p', emptyText || '재무 자료 없음', 'co-empty'));
   else {
     const list = el(doc, 'div', null, 'co-rows');
@@ -511,7 +538,7 @@ function dropCiteTags(node) {
  * Paints the overview (쟁점 · 사업 · 재무 한눈에) into `host` and 쟁점과 전망 (the issue table, what the price discounts,
  * 사업 자세히, 밸류체인 안의 자리, the researched credit figures) into `ctx.outlookHost` (children replaced). ctx: { symbol,
  * story, profile, what, place, money, moneyEmpty, monthly, priced, thesis (stock-lens.js buildThesisFrame), industry, reports
- * (company-story.js companyReports), quarters, outlookHost, openTicker, openMap, openIndustry, openFundamental, openOutlook,
+ * (company-story.js companyReports), brief (the latest earnings brief, story-reconcile.js), quarters, outlookHost, openTicker, openMap, openIndustry, openFundamental, openOutlook,
  * openDetail, startBuyRecord, research (a node or null) }.
  */
 export function renderCompanyOverview(doc, host, ctx) {
@@ -520,16 +547,19 @@ export function renderCompanyOverview(doc, host, ctx) {
   // Researched text speaks from its research day, never as "현재" (research-text.js); the live figures are the tables'.
   const story = datedStory(ctx.story || null);
   const freshness = story ? storyFreshness(story, reports, undefined, { quarters }) : null;
-  const outlook = outlookSection(doc, { story, thesis: ctx.thesis || null, onBuyRecord: ctx.startBuyRecord || null });
-  const detail = story ? businessSection(doc, { story, profile: ctx.profile, freshness, inMap: !!ctx.place?.inMap }) : null;
+  // A report after the research day decides the story's past items and gives the segment bars (story-reconcile.js).
+  const reconciled = story ? reconcileStory(story, ctx.brief || null) : null;
+  const earnings = reconciled?.segments || story?.earnings;
+  const outlook = outlookSection(doc, { story, thesis: ctx.thesis || null, onBuyRecord: ctx.startBuyRecord || null, reconciled, freshness });
+  const detail = story ? businessSection(doc, { story, profile: ctx.profile, freshness, inMap: !!ctx.place?.inMap, earnings }) : null;
   const place = story || ctx.place?.inMap ? placeSection(doc, { place: ctx.place, story, industry: ctx.industry, openTicker: ctx.openTicker, openMap: ctx.openMap, openIndustry: ctx.openIndustry }) : null;
   const openDetail = detail?.length || place ? ctx.openDetail : null;
-  const glance = (id, title) => businessGlance(doc, { story, profile: ctx.profile, place: ctx.place, what: ctx.what, freshness, openTicker: ctx.openTicker, openDetail, id, title });
+  const glance = (id, title) => businessGlance(doc, { story, profile: ctx.profile, place: ctx.place, what: ctx.what, freshness, openTicker: ctx.openTicker, openDetail, id, title, earnings });
   // 쟁점과 전망, in the reader's order: the issue and its table, what the price discounts, what the next report is read
   // on, the business in three lines, governance (내 메모 closes the view, entity.js). The full business account and
   // 밸류체인 안의 자리 are the 사업 view.
   if (outlookHost) {
-    const parts = [outlook, pricedSection(doc, ctx.priced || null), story ? watchSection(doc, story, freshness) : null,
+    const parts = [outlook, pricedSection(doc, ctx.priced || null), story ? watchSection(doc, story, freshness, reconciled) : null,
       story || ctx.place?.inMap ? glance('outlook-business', '사업과 밸류체인') : null, governanceSection(doc, story)].filter(Boolean);
     outlookHost.replaceChildren(...(parts.length ? parts : [el(doc, 'p', '쟁점과 전망 자료 없음', 'co-empty')]));
     outlookHost.hidden = false;
@@ -542,7 +572,7 @@ export function renderCompanyOverview(doc, host, ctx) {
   const nodes = [
     outlook && typeof ctx.openOutlook === 'function' ? issueSection(doc, story, ctx.openOutlook) : null,
     glance('business', '사업'),
-    moneySection(doc, { money: ctx.money, emptyText: ctx.moneyEmpty, monthly: ctx.monthly, openFundamental: ctx.openFundamental })
+    moneySection(doc, { money: ctx.money, emptyText: ctx.moneyEmpty, monthly: ctx.monthly, openFundamental: ctx.openFundamental, verdictLine: ctx.verdictLine || '' })
   ].filter(Boolean);
   const sources = sourcesFold(doc, { story, profile: ctx.profile, place: ctx.place });
   if (sources) nodes.push(sources);
@@ -558,10 +588,13 @@ export function renderCompanyOverview(doc, host, ctx) {
  * figures, where its cash went, what the market expects, what each report is read on and the dated events ahead.
  * Hidden for a company without a researched story.
  */
-export function renderCompanyReport(doc, host, { story: stored = null, today = new Date().toISOString().slice(0, 10), reports = [], quarters = '' } = {}) {
+export function renderCompanyReport(doc, host, { story: stored = null, today = new Date().toISOString().slice(0, 10), reports = [], quarters = '', head = false } = {}) {
   if (!doc || !host) return;
   const story = datedStory(stored);
   const box = section(doc, 'report', '실적과 현금');
+  // `head`: the page has no filed series to judge (a KRX listing), so the story's own period is its head (DESIGN §6.1-1).
+  const headText = head ? storyResultHead(story) : null;
+  if (headText) { const p = el(doc, 'p', headText, 'fund-verdicts__head'); p.dataset.headline = ''; box.prepend(p); }
   const e = story?.earnings || {};
   // The same freshness as the 종목 overview. Once a newer report is out, the researched consensus paragraph (estimates and
   // revision counts from before it) is left out: the live estimates are on the 종목 face and in 기대와 공시.
@@ -571,13 +604,24 @@ export function renderCompanyReport(doc, host, { story: stored = null, today = n
   // Once a newer report is out, the researched account of the quarter before it is a source, not the face.
   const told = has(e.text) ? block(doc, `회사가 발표한 실적${e.period ? `, ${String(e.period).replace(/\s*\(.*$/, '')}` : ''}`, el(doc, 'p', e.text, 'co-text')) : null;
   const metrics = has(e.industryMetric) ? block(doc, '이 업종이 평가받는 숫자', list(doc, e.industryMetric.map((m) => `${m.name}: ${m.value}`))) : null;
-  if (!stale) box.append(...[told, metrics].filter(Boolean));
+  // `filed`: the page has filed statements (a US listing): the period's figures are in its tables and the live estimates
+  // in 기대와 공시, so the research's own account, industry figures and estimate note are a source, folded (DESIGN
+  // §6.1-8; they ran to 14 figures in a sentence). A KRX listing (`head`) has no filed series, so they are its face.
+  const filed = !head;
+  const researchedAt = story?.researchedAt ? `, ${mdOf(story.researchedAt)} 조사` : '';
+  if (!stale && !filed) box.append(...[told, metrics].filter(Boolean));
   const cash = cashBars(doc, story?.useOfCash);
   if (cash || has(story?.useOfCash?.text)) box.append(block(doc, `현금을 쓴 곳${story.useOfCash.period ? `, ${String(story.useOfCash.period).replace(/\s*\(.*$/, '')}` : ''}`, cash, has(story.useOfCash.text) ? el(doc, 'p', story.useOfCash.text, 'co-text') : null));
-  if (!stale && has(story?.estimates?.text)) box.append(block(doc, '시장 예상', el(doc, 'p', story.estimates.text, 'co-text')));
-  if (stale && (told || metrics)) box.append(kindFold(doc, 'sources', `직전 분기 조사 글${story?.researchedAt ? `, ${mdOf(story.researchedAt)} 조사` : ''}`, [told, metrics].filter(Boolean)));
+  // A research note that says the estimate was not found is the method's, not the face's (DESIGN §6.1-8).
+  const estimate = !stale && has(story?.estimates?.text) ? el(doc, 'p', story.estimates.text, 'co-text') : null;
+  const unfound = !!estimate && /확인하지 못|확인되지 않|미확인|찾지 못/.test(story.estimates.text);
+  if (estimate && unfound) box.append(kindFold(doc, 'method', '시장 예상, 조사 메모', [estimate]));
+  else if (estimate && !filed) box.append(block(doc, '시장 예상', estimate));
+  const researched = !stale && filed ? [told, metrics, estimate && !unfound ? block(doc, '시장 예상', estimate) : null].filter(Boolean) : [];
+  if (researched.length) box.append(kindFold(doc, 'sources', `회사 발표·업종 숫자·시장 예상, 조사 글${researchedAt}`, researched));
+  if (stale && (told || metrics)) box.append(kindFold(doc, 'sources', `직전 분기 조사 글${researchedAt}`, [told, metrics].filter(Boolean)));
   // What each report is read on, the dated events ahead and the governance line are 쟁점과 전망's (watchBlocks).
-  if (box.childElementCount === (stale ? 2 : 1)) { host.hidden = true; host.replaceChildren(); return; }
+  if (box.childElementCount === (stale ? 2 : 1) + (headText ? 1 : 0)) { host.hidden = true; host.replaceChildren(); return; }
   dropCiteTags(box);
   box.querySelector('h2').id = 'fund-company-report-title';
   box.setAttribute('aria-labelledby', 'fund-company-report-title');

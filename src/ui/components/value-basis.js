@@ -95,6 +95,24 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
     releasePopover(doc, hide);
   };
 
+  const placeAt = (el) => {
+    card.removeAttribute('style'); // measured placement: one property at a time from a cleared style attribute
+    Object.assign(card.style, { left: '0', top: '0', visibility: 'hidden' });
+    const size = { width: card.offsetWidth || 280, height: card.offsetHeight || 60 };
+    const place = placeTooltipBody(el.getBoundingClientRect(), size, { width: root.innerWidth || 1024, height: root.innerHeight || 768 });
+    Object.assign(card.style, { visibility: '', left: `${place.left}px`, top: `${place.top}px`, maxWidth: `${place.width}px` });
+  };
+  // A scroll the reader did not make (a late render above the anchor moves the page by scroll anchoring) closed a card a
+  // tap had just opened (watchdog 12/1-12/4: phone390 and tablet768 on 매크로). The card follows its anchor while the
+  // anchor is still on screen, and closes when the anchor left the screen or the page.
+  const onScroll = () => {
+    if (!anchor) return;
+    const box = anchor.isConnected ? anchor.getBoundingClientRect() : null;
+    const height = root.innerHeight || 768;
+    if (!box || box.bottom <= 0 || box.top >= height || (!box.width && !box.height)) { hide(); return; }
+    placeAt(anchor);
+  };
+
   // U05: content is rebuilt on every show, so a reopened card reflects the element's current value and date.
   const show = (el, via) => {
     if (anchor && anchor !== el) describe(anchor, card.id, false);
@@ -112,11 +130,7 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
     }
     card.replaceChildren(...lines);
     card.hidden = false;
-    card.removeAttribute('style'); // measured placement: one property at a time from a cleared style attribute
-    Object.assign(card.style, { left: '0', top: '0', visibility: 'hidden' });
-    const size = { width: card.offsetWidth || 280, height: card.offsetHeight || 60 };
-    const place = placeTooltipBody(el.getBoundingClientRect(), size, { width: root.innerWidth || 1024, height: root.innerHeight || 768 });
-    Object.assign(card.style, { visibility: '', left: `${place.left}px`, top: `${place.top}px`, maxWidth: `${place.width}px` });
+    placeAt(el);
     describe(el, card.id, true);
     anchor = el;
     openedBy = via;
@@ -126,7 +140,7 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
   const onOver = (event) => { if (event.pointerType === 'touch' || hoverSuppressed(root)) return; const el = target(event); if (el) show(el, 'hover'); };
   // v57.81 (phone/iPad audit): a tap fires pointerout right after pointerup (relatedTarget null), which closed the
   // card inside the same tap, so no basis was readable on touch. Touch pointerout is ignored; a touch card closes on
-  // the next pointerdown outside its element, on scroll, or on Escape. Mouse hover and keyboard focus are unchanged.
+  // the next pointerdown outside its element, on a scroll that takes its element off screen, or on Escape. Mouse hover and keyboard focus are unchanged.
   const onOut = (event) => { if (event.pointerType === 'touch') return; if (anchor && !anchor.contains(event.relatedTarget)) hide(); };
   const onFocus = (event) => {
     const el = target(event);
@@ -152,7 +166,7 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
   doc.addEventListener('pointerout', onOut);
   doc.addEventListener('focusin', onFocus);
   doc.addEventListener('pointerdown', onPointerDown, true);
-  root.addEventListener?.('scroll', hide, true);
+  root.addEventListener?.('scroll', onScroll, true);
   doc.addEventListener('aio:pageShown', hide);
   // U01: explained cards (article/section with a basis) were unreachable by keyboard. Each gets one small
   // "근거" button, invisible until it has keyboard focus, so the card face does not change; the button sits inside
@@ -193,7 +207,7 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
     doc.removeEventListener('pointerout', onOut);
     doc.removeEventListener('focusin', onFocus);
     doc.removeEventListener('pointerdown', onPointerDown, true);
-    root.removeEventListener?.('scroll', hide, true);
+    root.removeEventListener?.('scroll', onScroll, true);
     doc.removeEventListener('aio:pageShown', hide);
     doc.removeEventListener('aio:pageShown', queueScan);
     doc.__aioValueBasis = false;

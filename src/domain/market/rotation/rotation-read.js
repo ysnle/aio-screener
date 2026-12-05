@@ -207,21 +207,6 @@ export function rotationLineSaid(read) {
   return sayJoin([day ? read.lines.d1 : NOTHING, longer ? read.lines[longer.id] : NOTHING], ' ');
 }
 
-/**
- * 오늘's one plain sentence (at most two figures): where the session's money went (its leaders, by name) and the group
- * furthest behind over twenty sessions with its median. The windows' figures are the strip's. NOTHING without a read.
- */
-export function rotationPlainSaid(read) {
-  const day = read?.windows?.find((win) => win.id === 'd1');
-  const long = read?.windows?.find((win) => win.id === 's20');
-  const names = (ids) => ids.slice(0, 2).map((id) => read.labelOf(id)).join('·');
-  const lagId = long?.laggards?.[0] || null;
-  const lag = lagId ? say('{g}는 20거래일 {m}로 빠져 있습니다', { g: read.labelOf(lagId), m: pctOf(read, long, lagId) }) : NOTHING;
-  if (day?.leaders?.length) return lag.text ? say('돈은 {l}로 몰렸고, {lag}.', { l: names(day.leaders), lag }) : say('돈은 {l}로 몰렸습니다.', { l: names(day.leaders) });
-  if (day?.laggards?.length) return lag.text ? say('{l}에서 돈이 빠졌고, {lag}.', { l: names(day.laggards), lag }) : say('{l}에서 돈이 빠졌습니다.', { l: names(day.laggards) });
-  if (day?.word) return lag.text ? say('하루는 {w}이었고, {lag}.', { w: day.word, lag }) : say('하루는 {w}이었습니다.', { w: day.word });
-  return lag.text ? say('{lag}.', { lag }) : NOTHING;
-}
 
 /**
  * 시장 상태's tie to the rebound: since the rebound's low, how many of the groups beat the reference and where it gathered.

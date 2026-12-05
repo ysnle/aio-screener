@@ -1,0 +1,179 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "clock": "2026-12-01T11:22:02.777Z",
+  "browser": "156.0.8078.4",
+  "totals": {
+    "cases": 11,
+    "match": 3,
+    "differing": 8
+  },
+  "rows": [
+    {
+      "id": "IDB-01",
+      "name": "two IDB connections save concurrently, then remove and keep each other’s input",
+      "expected": [
+        "two",
+        "one"
+      ],
+      "actual": [
+        "two",
+        "one"
+      ],
+      "match": true,
+      "pageErrors": []
+    },
+    {
+      "id": "IDB-02",
+      "name": "shape-invalid archive entry should be rejected and preserve a valid entry",
+      "expected": {
+        "writeRejected": true,
+        "listed": [
+          "saved-good"
+        ],
+        "listError": null
+      },
+      "actual": {
+        "writeRejected": false,
+        "listed": null,
+        "listError": "AbortError"
+      },
+      "match": false,
+      "pageErrors": [
+        "Cannot read properties of undefined (reading 'name')"
+      ]
+    },
+    {
+      "id": "IDB-03",
+      "name": "existing old-format news should be visible on the first read after migration begins",
+      "expected": {
+        "first": "old on disk",
+        "eventual": "old on disk"
+      },
+      "actual": {
+        "first": null,
+        "eventual": "old on disk"
+      },
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "IDB-04",
+      "name": "late legacy copy for a URL must not overwrite a newer news fetch",
+      "expected": {
+        "before": "current",
+        "after": "current"
+      },
+      "actual": {
+        "before": "current",
+        "after": "legacy"
+      },
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "TABS-01",
+      "name": "two genuine tabs with the same localStorage concurrently save research captures",
+      "expected": [
+        "AAA",
+        "BBB"
+      ],
+      "actual": [
+        "BBB"
+      ],
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "VAULT-BROWSER-01",
+      "name": "a real Chromium Web Storage record of 180,000 bytes also round-trips as v2 Vault media",
+      "expected": {
+        "browserStorage": 180000,
+        "vault": 180000
+      },
+      "actual": {
+        "browserStorage": 180000,
+        "vault": "RangeError"
+      },
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "SCHED-01",
+      "name": "revisiting another quote route cancels the prior route owner",
+      "expected": {
+        "cancelled": true,
+        "previousReason": "route-changed",
+        "pending": true
+      },
+      "actual": {
+        "cancelled": true,
+        "previousReason": "route-changed",
+        "pending": true
+      },
+      "match": true,
+      "pageErrors": []
+    },
+    {
+      "id": "SCHED-02",
+      "name": "moving from a quote route to a route with no refresh obligations still cancels the old route owner",
+      "expected": {
+        "cancelled": true,
+        "ambientWork": true
+      },
+      "actual": {
+        "cancelled": false,
+        "ambientWork": true
+      },
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "SCHED-03",
+      "name": "quotes and news run in parallel; the ongoing task must continue to appear active when the first finishes",
+      "expected": {
+        "getterActive": true,
+        "unfinished": true
+      },
+      "actual": {
+        "getterActive": false,
+        "unfinished": true
+      },
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "SCHED-04",
+      "name": "a no-update provider response must preserve the last acquisition time",
+      "expected": {
+        "lastOkUnchanged": true,
+        "markCalls": 0
+      },
+      "actual": {
+        "lastOkUnchanged": false,
+        "markCalls": 0
+      },
+      "match": false,
+      "pageErrors": []
+    },
+    {
+      "id": "APP-01",
+      "name": "actual Screener page stores a run, reloads and reopens it in the UI",
+      "expected": {
+        "persisted": true,
+        "replayButton": true,
+        "replayLabel": true,
+        "rowCountPositive": true,
+        "countsSame": true
+      },
+      "actual": {
+        "persisted": true,
+        "replayButton": true,
+        "replayLabel": true,
+        "rowCountPositive": true,
+        "countsSame": true
+      },
+      "match": true,
+      "pageErrors": []
+    }
+  ]
+}

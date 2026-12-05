@@ -8,7 +8,7 @@ import { drawChart, ensureChartLibrary } from './stock-chart.js';
 import { attachChartLayers, recentLogicalRange } from './stock-chart-layers.js';
 import { buildChartLayers } from '../../domain/technical/chart-layers.js';
 import { completedSettledBars } from '../../data/settled-daily-bars.js';
-import { CHART_INDEXES, barsChartReading, indexChartReading, latestBreadth } from '../../domain/technical/market-charts.js';
+import { CHART_INDEXES, barsChartReading, cardReadLine, indexChartReading, latestBreadth, recentCloseSeries, stockCardLine } from '../../domain/technical/market-charts.js';
 import { createTrendChart } from './trend-chart.js';
 import { kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { chartPalette } from './color-theme.js';
@@ -50,8 +50,9 @@ function shell(doc, spec) {
   const close = el(doc, 'span', '', 'charts-candle-close');
   head.append(title, source, verdict, close);
   const facts = el(doc, 'p', '', 'charts-card-conclusion');
-  // 2026-12-02 (DESIGN §4 기술적 분석): chart first, then the position line, then the prices that change the verdict
-  // (paintVerdict); the confirmation checks and the 자리 notes are the card's raw table.
+  // DESIGN §6.1: the card's one reading line (what its level means for the verdict) comes before the chart, then the
+  // price that changes the verdict (paintVerdict); the distances, the prior high and low, the confirmation checks and the
+  // 자리 notes are the card's raw table.
   const volume = el(doc, 'div', null, 'charts-card-volume');
   const chips = el(doc, 'div', null, 'stock-chart-layer-read charts-candle-chips');
   const chart = el(doc, 'div', null, 'charts-index-chart');
@@ -61,7 +62,7 @@ function shell(doc, spec) {
   // slot is an empty placeholder, since its index has no fund to open.
   const open = spec.symbol ? el(doc, 'button', `${spec.symbol} 분석 열기`, 'charts-open') : el(doc, 'span', null, 'charts-open-none');
   if (spec.symbol) open.type = 'button';
-  card.append(head, chart, facts, volume, chips, fold, open);
+  card.append(head, facts, chart, volume, chips, fold, open);
   return { card, source, verdict, close, facts, volume, chips, chart, fold, open };
 }
 
@@ -84,7 +85,15 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
   // A grid gets a box when its view is shown; the observer hears that change (and the first measure).
   const drawn = () => host.getClientRects().length > 0;
   const Watcher = lazy ? root?.ResizeObserver : null;
-  const watcher = Watcher ? new Watcher(() => { if (drawn()) cards.forEach(start); }) : null;
+  // The start paints the cards, which resizes the observed grid; painting inside the callback re-entered the observer in
+  // the same frame ("ResizeObserver loop completed with undelivered notifications", 24 on 차트 › 종목), so it runs next frame.
+  let startQueued = false;
+  const startShown = () => { startQueued = false; if (alive && drawn()) cards.forEach(start); };
+  const watcher = Watcher ? new Watcher(() => {
+    if (startQueued || !drawn()) return;
+    startQueued = true;
+    (typeof root?.requestAnimationFrame === 'function' ? root.requestAnimationFrame.bind(root) : (fn) => setTimeout(fn, 16))(startShown);
+  }) : null;
 
   const readingOf = (card) => {
     const { key, label, symbol, closes } = card.spec;
@@ -95,25 +104,22 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     return null;
   };
 
-  // The face keeps the prices that change the verdict (market-charts cardVerdict): the line the close last crossed — to
-  // reclaim above, to hold below — and the lower price that weakens it. The head word is the card's verdict chip (paint);
-  // the 확인 checks and the 자리 notes (30주 단계, FTD, 분배일, 변동폭 배수) are rows of the raw table (rawRows).
+  // The face keeps one price (market-charts cardVerdict): the close under which the verdict weakens, while it is near
+  // (CARD_LINE_RULES.farPct). The head word is the card's verdict chip (paint); the line the close last crossed (경계선), a
+  // far weakening price, the 확인 checks and the 자리 notes are rows of the raw table (rawRows).
   const paintVerdict = (host, reading) => {
-    const place = reading?.lines?.find((line) => line.key === 'place');
     const invalid = reading?.lines?.find((line) => line.key === 'invalid');
-    const edge = place?.rows.find(([label]) => label === '경계선');
-    const rows = [edge && [reading.boundary?.line > reading.close ? '넘어야 할 선' : '지켜야 할 선', edge[1], place.tone],
-      invalid && ['깨지면 약화', invalid.head, 'down']].filter(Boolean);
-    if (!rows.length) { host.replaceChildren(); return; }
+    if (!invalid?.head || invalid.far) { host.replaceChildren(); return; }
     const list = el(doc, 'dl', null, 'charts-card-lines');
-    for (const [label, text, tone] of rows) {
-      const value = el(doc, 'dd');
-      value.append(el(doc, 'b', text, `charts-card-lines__head is-tone-${tone}`));
-      list.append(el(doc, 'dt', label), value);
-    }
+    const value = el(doc, 'dd');
+    value.append(el(doc, 'b', Number.isFinite(invalid.pct) ? `${invalid.price}(지금보다 ${signedText(invalid.pct, 1, '%')})` : invalid.head, 'charts-card-lines__head is-tone-down'));
+    list.append(el(doc, 'dt', '아래로 마감하면 약화'), value);
     host.replaceChildren(list);
   };
-  const rawRows = (reading) => [...reading.numbers, ...reading.lines.flatMap((line) => line.rows.filter(([label]) => label !== '경계선').map(([label, text]) => [`${line.label} · ${label}`, text]))];
+  const rawRows = (reading, key) => [...(reading.facts ? [['위치', reading.facts]] : []), ...(context?.swing?.[key] ? [['직전 고점·저점', context.swing[key]]] : []),
+    ...reading.numbers, ...reading.lines.flatMap((line) => [
+    ...(line.key === 'invalid' && line.far ? [[`${line.label} · 약화 가격`, line.head]] : []),
+    ...line.rows.map(([label, text]) => [`${line.label} · ${label}`, text])])];
 
   const paintCloses = (card, reading) => {
     const { chart } = card.parts;
@@ -137,11 +143,23 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     parts.verdict.textContent = reading ? place?.head || reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
     parts.verdict.className = `charts-trend${reading ? ` is-tone-${place?.tone || reading.tone}` : ''}`;
     parts.card.dataset.trend = reading?.trend || '';
-    parts.facts.textContent = reading ? `${reading.facts}${reading.asOf && asOf && reading.asOf !== asOf ? ` · ${shortDate(reading.asOf)} 종가` : ''}` : '';
-    // The index's side of its prior swing high and low (context.swing, charts.js from crossConfirmation): the card's own
-    // check line, so chart, position and check read as one card.
-    const swing = reading ? context?.swing?.[spec.key] : '';
-    if (swing) parts.facts.append(el(doc, 'span', swing, 'charts-card-swing'));
+    // An index card reads its level against the prior high and low (context.swingRows, charts.js from crossConfirmation);
+    // a stock card reads its 50-day side for the index (a weight) or for its own trend (a mover).
+    const stockVs50 = Number.isFinite(reading?.s50) ? reading.s50 : context?.vs50?.[spec.key];
+    const line = spec.closes
+      ? cardReadLine(reading, { swing: context?.swingRows?.[spec.key] || null, money: card.state === 'bars' ? priceOf(spec.symbol) : whole })
+      : stockCardLine(stockVs50, spec.group);
+    // A card on another session already dates itself in its head (the close chip), so the line carries no date. A stock
+    // card's line ends on the way to that stock's screen, which owns its read (the head's reason and next check).
+    parts.facts.textContent = line || '';
+    if (line && !spec.closes && spec.symbol) {
+      const to = el(doc, 'button', '종목 화면 →', 'flow-next-link charts-card-to');
+      to.type = 'button';
+      to.dataset.action = 'showTicker';
+      to.dataset.arg = spec.symbol;
+      to.title = `${spec.label} 종목 화면`;
+      parts.facts.append(' ', to);
+    }
     paintVerdict(parts.volume, reading);
     if (card.state === 'bars') {
       const last = card.bars.at(-1), prev = card.bars.at(-2);
@@ -156,13 +174,22 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
       // A stock without daily bars draws no empty chart: one line says there is no value, dated by the close label owner
       // (otherCloseLabel: no date when the topbar's close is this one). No history is passed: its "종가 반영 중" note names
       // the index closes still arriving, which says nothing about this stock and split the date from "일봉 값 없음".
+      // With market-day's recent returns for the stock, the card draws that close line instead (recentCloseSeries).
       if (card.state === 'missing') {
         parts.chart.style.minHeight = '';
-        const basis = asOf ? otherCloseLabel(asOf, '종가 기준') : '';
-        parts.chart.replaceChildren(el(doc, 'p', `${basis ? `${basis} ` : ''}일봉 값 없음`, 'charts-card-missing'));
+        const line = recentCloseSeries(context?.recent, spec.key);
+        if (line) {
+          parts.verdict.textContent = `최근 ${line.sessions}거래일`;
+          parts.close.textContent = `${shortDate(line.asOf)}까지 ${signedText(line.change, 1, '%')}`;
+          parts.close.className = `charts-candle-close${line.change > 0 ? ' is-up' : line.change < 0 ? ' is-down' : ''}`;
+          parts.chart.replaceChildren(createTrendChart(doc, { series: line.series, format: (value) => value.toFixed(0), label: `${spec.label} 최근 ${line.sessions}거래일 종가 흐름(시작=100)` }));
+        } else {
+          const basis = asOf ? otherCloseLabel(asOf, '종가 기준') : '';
+          parts.chart.replaceChildren(el(doc, 'p', `${basis ? `${basis} ` : ''}일봉 값 없음`, 'charts-card-missing'));
+        }
       }
     }
-    setFoldBody(parts.fold, reading ? rawTable(doc, rawRows(reading), `${spec.label} 수치`) : []);
+    setFoldBody(parts.fold, reading ? rawTable(doc, rawRows(reading, spec.key), `${spec.label} 수치`) : []);
     parts.fold.style.visibility = reading ? '' : 'hidden';
   };
 

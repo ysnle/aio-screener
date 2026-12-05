@@ -7,6 +7,7 @@ import { latestCompletedUsSession, nyParts, resolveMarketCalendarSession, usWeek
 import { signedText } from '../../shared/number.js';
 import { withAndParticle, withSubjectParticle } from '../../content/korean-particle.js';
 import { koreaPull } from '../day/korea-pull.js';
+import { quoteIsNow } from './quote-now.js';
 import { shortDate as md } from '../../content/date-labels.js';
 
 // The KOSPI's pull candidates (the cause model's rule) as "SK하이닉스 +10.9%(기여 +2.5%p, 10/28 3분기 실적 발표)" pieces.
@@ -235,7 +236,8 @@ export function buildSessionBridge({ nowMs = Date.now(), snapshot = null, attrib
   const leaderNames = krLeaders ? ` 코스피를 가장 많이 ${krDown ? '끌어내린' : '끌어올린'} 종목은 ${krLeaders.pieces.map((piece) => `${piece.name}${piece.dated?.kind === 'brief' ? `(${piece.dated.text})` : ''}`).join(', ')}입니다.` : '';
   const supportedText = supported.length === 2 ? `${withAndParticle(supported[0])} ${supported[1]}` : supported.join(' · ');
   const koreaRead = !links.length ? (leaderNames.trim() || null) : (supported.length === 1 ? `${krDate ? `${md(krDate)} 하루로는 ` : ""}가장 잘 맞는 설명이 ${supported[0]}입니다.`
-    : supported.length > 1 ? `${withSubjectParticle(supportedText)} 함께 맞습니다. 한 가지 원인이 아니라 여러 요인이 겹친 날입니다.`
+    // Which checks matched, by name; a count of matching checks is not a cause ("여러 요인이 겹친 날" named none).
+    : supported.length > 1 ? `${withSubjectParticle(supportedText)} 이 움직임과 같은 방향으로 맞습니다.`
       : '확인한 바깥 요인 어느 것도 크게 맞지 않아 원인을 하나로 단정하지 않습니다.') + leaderNames;
   // Futures since the previous settlement — the market-implied direction into the US open.
   const futures = [['S&P 500 선물', r.es], ['나스닥 100 선물', r.nq]].filter(([, row]) => row?.change != null);
@@ -249,7 +251,9 @@ export function buildSessionBridge({ nowMs = Date.now(), snapshot = null, attrib
   if (futuresLine) lines.push(futuresLine);
   // How the Korean close and the US futures relate, and what decides the next Korean session.
   const krSide = sideOf(r.kospi?.change, 1);
-  const fSide = sideOf(r.nq?.change ?? r.es?.change, BRIDGE_RULES.futuresPct);
+  // The futures' direction counts only while their quote is now and postdates the last cash close (quote-now.js).
+  const futNow = [r.nq, r.es].find((row) => row?.change != null);
+  const fSide = futNow && quoteIsNow(futNow.observedAt, { nowMs, afterUsClose: true }) ? sideOf(futNow.change, BRIDGE_RULES.futuresPct) : null;
   let next = null;
   // Only between the Korean close and tonight's US open: the Korean session must be newer than the last completed US
   // close, and the US regular session must still be ahead today (not a weekend, holiday or a session already run).

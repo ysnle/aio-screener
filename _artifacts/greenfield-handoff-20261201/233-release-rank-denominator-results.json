@@ -1,0 +1,297 @@
+{
+  "revision": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "syntheticInputs": true,
+  "cases": [
+    {
+      "name": "older real yield remains in verifier family",
+      "inputs": [
+        {
+          "id": "price:tnx:2026-12-04",
+          "kind": "price",
+          "asset": "tnx",
+          "assetKind": "rate",
+          "label": "미국 10년 금리",
+          "date": "2026-12-04",
+          "change": -6,
+          "z": 1,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 4,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:breakeven10:2026-12-04",
+          "kind": "price",
+          "asset": "breakeven10",
+          "assetKind": "rate",
+          "label": "10년 기대인플레",
+          "date": "2026-12-04",
+          "change": -2,
+          "z": 0.6,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:realYield10:2026-12-03",
+          "kind": "price",
+          "asset": "realYield10",
+          "assetKind": "rate",
+          "label": "10년 실질금리",
+          "date": "2026-12-03",
+          "change": -8,
+          "z": 1.99,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        }
+      ],
+      "line": "12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+      "ranking": {
+        "subject": "tnx",
+        "measure": "size",
+        "word": "largest",
+        "asOf": "2026-12-04",
+        "figures": [],
+        "rank": {
+          "among": "family:rates"
+        }
+      },
+      "members": {
+        "tnx": 1,
+        "breakeven10": 0.6,
+        "realYield10": 1.99
+      },
+      "issues": [
+        {
+          "check": "a-rank",
+          "level": "error",
+          "subject": "tnx",
+          "message": "\"가장 큰 변화\" (tnx) in family:rates, but realYield10 1.99 moved more"
+        }
+      ]
+    },
+    {
+      "name": "real yield absent from both sets",
+      "inputs": [
+        {
+          "id": "price:tnx:2026-12-04",
+          "kind": "price",
+          "asset": "tnx",
+          "assetKind": "rate",
+          "label": "미국 10년 금리",
+          "date": "2026-12-04",
+          "change": -6,
+          "z": 1,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 4,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:breakeven10:2026-12-04",
+          "kind": "price",
+          "asset": "breakeven10",
+          "assetKind": "rate",
+          "label": "10년 기대인플레",
+          "date": "2026-12-04",
+          "change": -2,
+          "z": 0.6,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        }
+      ],
+      "line": "12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+      "ranking": {
+        "subject": "tnx",
+        "measure": "size",
+        "word": "largest",
+        "asOf": "2026-12-04",
+        "figures": [],
+        "rank": {
+          "among": "family:rates"
+        }
+      },
+      "members": {
+        "tnx": 1,
+        "breakeven10": 0.6
+      },
+      "issues": []
+    },
+    {
+      "name": "real yield in the same session",
+      "inputs": [
+        {
+          "id": "price:tnx:2026-12-04",
+          "kind": "price",
+          "asset": "tnx",
+          "assetKind": "rate",
+          "label": "미국 10년 금리",
+          "date": "2026-12-04",
+          "change": -6,
+          "z": 1,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 4,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:breakeven10:2026-12-04",
+          "kind": "price",
+          "asset": "breakeven10",
+          "assetKind": "rate",
+          "label": "10년 기대인플레",
+          "date": "2026-12-04",
+          "change": -2,
+          "z": 0.6,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:realYield10:2026-12-04",
+          "kind": "price",
+          "asset": "realYield10",
+          "assetKind": "rate",
+          "label": "10년 실질금리",
+          "date": "2026-12-04",
+          "change": -8,
+          "z": 1.99,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        }
+      ],
+      "line": "12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp, 10년 실질금리 -8bp. 가장 큰 변화: 10년 실질금리, 평소 하루 변동의 2.0배입니다.",
+      "ranking": {
+        "subject": "realYield10",
+        "measure": "size",
+        "word": "largest",
+        "asOf": "2026-12-04",
+        "figures": [],
+        "rank": {
+          "among": "family:rates"
+        }
+      },
+      "members": {
+        "tnx": 1,
+        "breakeven10": 0.6,
+        "realYield10": 1.99
+      },
+      "issues": []
+    },
+    {
+      "name": "older real yield marked context",
+      "inputs": [
+        {
+          "id": "price:tnx:2026-12-04",
+          "kind": "price",
+          "asset": "tnx",
+          "assetKind": "rate",
+          "label": "미국 10년 금리",
+          "date": "2026-12-04",
+          "change": -6,
+          "z": 1,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 4,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:breakeven10:2026-12-04",
+          "kind": "price",
+          "asset": "breakeven10",
+          "assetKind": "rate",
+          "label": "10년 기대인플레",
+          "date": "2026-12-04",
+          "change": -2,
+          "z": 0.6,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "major",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        },
+        {
+          "id": "price:realYield10:2026-12-03",
+          "kind": "price",
+          "asset": "realYield10",
+          "assetKind": "rate",
+          "label": "10년 실질금리",
+          "date": "2026-12-03",
+          "change": -8,
+          "z": 1.99,
+          "unit": "bp",
+          "changeUnit": "bp",
+          "rank": "context",
+          "materiality": 2,
+          "topics": [
+            "rates"
+          ],
+          "subjects": []
+        }
+      ],
+      "line": "12/4 종가 미국 10년 금리 -6bp, 10년 기대인플레 -2bp. 가장 큰 변화: 미국 10년 금리, 평소 하루 변동의 1.0배입니다.",
+      "ranking": {
+        "subject": "tnx",
+        "measure": "size",
+        "word": "largest",
+        "asOf": "2026-12-04",
+        "figures": [],
+        "rank": {
+          "among": "family:rates"
+        }
+      },
+      "members": {
+        "tnx": 1,
+        "breakeven10": 0.6
+      },
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,2601 @@
+{
+  "score": {
+    "span": [
+      "2025-09-29",
+      "2026-11-19"
+    ],
+    "scoreVintageCommit": "f519d346f",
+    "vintageSpan": [
+      "2025-09-26",
+      "2026-11-18"
+    ],
+    "rawRows": 420,
+    "exchangeRows": 289,
+    "presentCoverage": {
+      "35": 199,
+      "55": 90
+    },
+    "publishedRecordCount": 180,
+    "publishedSummary": {
+      "n5d": 284,
+      "corr5d": -0.237,
+      "n21d": 268,
+      "corr21d": -0.386,
+      "nEff5d": 56,
+      "nEff21d": 12,
+      "sampleBasis": "non-overlapping windows: rows / horizon sessions",
+      "corr5dLag1": -0.215,
+      "corr21dLag1": -0.367,
+      "sampleSizeSufficient": false,
+      "significanceStatus": "UNKNOWN",
+      "statisticallyMeaningful": false
+    },
+    "scoreMismatchesInPublished180": [
+      "2026-07-15"
+    ],
+    "vintageScoreMismatchesInPublished180": [],
+    "checks": [
+      {
+        "h": 5,
+        "lag": 0,
+        "recordsWithReturn": 175,
+        "returnMismatches": [],
+        "vintage": {
+          "n": 284,
+          "disjointN": 57,
+          "rho": -0.236579,
+          "basePositivePct": 53.521127
+        },
+        "latest": {
+          "n": 284,
+          "disjointN": 57,
+          "rho": -0.231431
+        }
+      },
+      {
+        "h": 21,
+        "lag": 0,
+        "recordsWithReturn": 159,
+        "returnMismatches": [],
+        "vintage": {
+          "n": 268,
+          "disjointN": 13,
+          "rho": -0.386146,
+          "basePositivePct": 61.19403
+        },
+        "latest": {
+          "n": 268,
+          "disjointN": 13,
+          "rho": -0.385011
+        }
+      },
+      {
+        "h": 5,
+        "lag": 1,
+        "recordsWithReturn": 174,
+        "returnMismatches": [],
+        "vintage": {
+          "n": 283,
+          "disjointN": 57,
+          "rho": -0.215379,
+          "basePositivePct": 53.35689
+        },
+        "latest": {
+          "n": 283,
+          "disjointN": 57,
+          "rho": -0.217859
+        }
+      },
+      {
+        "h": 21,
+        "lag": 1,
+        "recordsWithReturn": 158,
+        "returnMismatches": [],
+        "vintage": {
+          "n": 267,
+          "disjointN": 13,
+          "rho": -0.367121,
+          "basePositivePct": 61.048689
+        },
+        "latest": {
+          "n": 267,
+          "disjointN": 13,
+          "rho": -0.362134
+        }
+      }
+    ]
+  },
+  "factor": {
+    "generated": "2026-11-20T00:40:30.591Z",
+    "latestHistory": {
+      "date": "2026-11-19",
+      "session": "2026-11-19",
+      "asOf": "2026-11-19T23:38:21.836Z",
+      "modelFingerprint": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.1667,\"lowvol\":0.3333,\"momentum\":0.3333,\"trend\":0.1667},\"factorRanksModelVersion\":\"factor-ranks.v10\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"fwdDays\":21,\"populationPolicy\":\"market-separated.v1\",\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[231,210,189,168,147,126,105,84,63,42,21],\"transactionCostBps\":20}",
+      "n": 1150,
+      "dates": 11,
+      "ic": {
+        "momentum": -0.003,
+        "trend": 0.025,
+        "lowvol": 0.067,
+        "kalman": 0.043,
+        "composite": 0.035
+      },
+      "icBasis": "pooled-markets",
+      "icByMarket": {
+        "US": {
+          "dates": 11,
+          "ic": {
+            "momentum": 0.01,
+            "trend": 0.023,
+            "lowvol": 0.038,
+            "kalman": 0,
+            "composite": 0.033
+          }
+        },
+        "KR": {
+          "dates": 11,
+          "ic": {
+            "momentum": -0.018,
+            "trend": 0.016,
+            "lowvol": 0.084,
+            "kalman": 0.072,
+            "composite": 0.049
+          }
+        }
+      },
+      "executionLag": {
+        "sessions": 1,
+        "meaning": "entry one session after the ranking close, same holding length; beside the same-close figures, not instead of them",
+        "dates": 10,
+        "icComposite": 0.008,
+        "quantileSpread": 0.6
+      },
+      "quantileSpread": 1.46,
+      "quantileSpreadNet": 1.16,
+      "transactionCostPct": 0.293,
+      "hitRate": 54.5,
+      "netHitRate": 54.5,
+      "turnover": {
+        "rebalanceCount": 11,
+        "average": 1.4663,
+        "maximum": 2,
+        "unit": "absolute portfolio-weight change; ±1 gross long/short equal-weight quintiles"
+      },
+      "liquidity": {
+        "windowDays": 20,
+        "minimumObservations": 10,
+        "observedRows": 12534,
+        "eligibleRows": 12537,
+        "coveragePct": 100,
+        "selectedCoveragePct": 100,
+        "unitPolicy": "native-close-times-volume; USD and KRW are not cross-converted",
+        "executionFilterApplied": false,
+        "validationStatus": "BLOCKED",
+        "blockedReasons": [
+          "execution-liquidity-filter-not-applied",
+          "fill-capacity-and-market-impact-not-modeled"
+        ],
+        "allowedUse": "research-only; liquidity is diagnostic, not a fill guarantee"
+      },
+      "executionModel": {
+        "rebalance": "each supplied rebalance date; equal-weight long top quintile / short bottom quintile",
+        "transactionCostBps": 20,
+        "costBasis": "scenario one-way bps multiplied by absolute portfolio-weight turnover",
+        "excludedCosts": [
+          "bid-ask spread",
+          "market impact",
+          "borrow fee/availability",
+          "taxes",
+          "FX conversion"
+        ],
+        "status": "scenario-only-not-live-execution",
+        "validationStatus": "BLOCKED",
+        "blockedReasons": [
+          "transaction-costs-scenario-only",
+          "spread-impact-borrow-tax-and-fx-not-modeled"
+        ]
+      },
+      "universePolicy": {
+        "membership": "current-configured-universe-applied-retrospectively",
+        "selectionAsOf": "2026-11-13",
+        "staleAfterDays": 30,
+        "generatedFrom": "js/aio-data.js:SCREENER_DB",
+        "lookaheadBias": "historical-membership-not-available",
+        "survivorshipBias": "uncontrolled-current-membership-only",
+        "pointInTimeStatus": "BLOCKED",
+        "validationStatus": "BLOCKED",
+        "blockedReasons": [
+          "historical-universe-point-in-time-not-available",
+          "survivorship-bias-uncontrolled-current-membership"
+        ],
+        "allowedUse": "research-reference-not-predictive-validation"
+      },
+      "weightRegime": "NEUTRAL"
+    },
+    "priceOnlyLatestRows": [
+      "2026-11-18",
+      "2026-11-19"
+    ],
+    "historyRows": 100,
+    "historyByFingerprint": [
+      {
+        "id": "unknown",
+        "n": 62,
+        "from": "2026-07-03",
+        "to": "2026-10-04",
+        "windowCount": [
+          6
+        ]
+      },
+      {
+        "id": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.137,\"lowvol\":0.2192,\"momentum\":0.3699,\"trend\":0.274},\"factorRanksModelVersion\":\"factor-ranks.v6\",\"factorWeightsModelVersion\":\"factor-weights.v3\",\"fwdDays\":21,\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[147,126,105,84,63,42],\"transactionCostBps\":20}",
+        "n": 5,
+        "from": "2026-10-06",
+        "to": "2026-10-10",
+        "windowCount": [
+          6
+        ]
+      },
+      {
+        "id": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.137,\"lowvol\":0.2192,\"momentum\":0.3699,\"trend\":0.274},\"factorRanksModelVersion\":\"factor-ranks.v6\",\"factorWeightsModelVersion\":\"factor-weights.v3\",\"fwdDays\":21,\"populationPolicy\":\"market-separated.v1\",\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[147,126,105,84,63,42],\"transactionCostBps\":20}",
+        "n": 4,
+        "from": "2026-10-12",
+        "to": "2026-10-15",
+        "windowCount": [
+          6
+        ]
+      },
+      {
+        "id": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.137,\"lowvol\":0.2192,\"momentum\":0.3699,\"trend\":0.274},\"factorRanksModelVersion\":\"factor-ranks.v7\",\"factorWeightsModelVersion\":\"factor-weights.v3\",\"fwdDays\":21,\"populationPolicy\":\"market-separated.v1\",\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[147,126,105,84,63,42],\"transactionCostBps\":20}",
+        "n": 1,
+        "from": "2026-10-16",
+        "to": "2026-10-16",
+        "windowCount": [
+          6
+        ]
+      },
+      {
+        "id": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.137,\"lowvol\":0.2192,\"momentum\":0.3699,\"trend\":0.274},\"factorRanksModelVersion\":\"factor-ranks.v8\",\"factorWeightsModelVersion\":\"factor-weights.v4\",\"fwdDays\":21,\"populationPolicy\":\"market-separated.v1\",\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[147,126,105,84,63,42],\"transactionCostBps\":20}",
+        "n": 24,
+        "from": "2026-10-17",
+        "to": "2026-11-13",
+        "windowCount": [
+          6
+        ]
+      },
+      {
+        "id": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.1667,\"lowvol\":0.3333,\"momentum\":0.3333,\"trend\":0.1667},\"factorRanksModelVersion\":\"factor-ranks.v9\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"fwdDays\":21,\"populationPolicy\":\"market-separated.v1\",\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[147,126,105,84,63,42],\"transactionCostBps\":20}",
+        "n": 2,
+        "from": "2026-11-15",
+        "to": "2026-11-16",
+        "windowCount": [
+          6
+        ]
+      },
+      {
+        "id": "{\"activeFactors\":[\"momentum\",\"trend\",\"lowvol\",\"kalman\"],\"appliedWeights\":{\"kalman\":0.1667,\"lowvol\":0.3333,\"momentum\":0.3333,\"trend\":0.1667},\"factorRanksModelVersion\":\"factor-ranks.v10\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"fwdDays\":21,\"populationPolicy\":\"market-separated.v1\",\"priceBasis\":\"adjusted-close-required\",\"rebalanceOffsets\":[231,210,189,168,147,126,105,84,63,42,21],\"transactionCostBps\":20}",
+        "n": 2,
+        "from": "2026-11-18",
+        "to": "2026-11-19",
+        "windowCount": [
+          11
+        ]
+      }
+    ],
+    "localReported": {
+      "ic": {
+        "momentum": -0.003,
+        "trend": 0.025,
+        "lowvol": 0.067,
+        "kalman": 0.043,
+        "composite": 0.035
+      },
+      "gross": 1.46,
+      "net": 1.16,
+      "cost": 0.293,
+      "hit": 54.5,
+      "netHit": 54.5,
+      "oneSessionLag": {
+        "sessions": 1,
+        "meaning": "entry one session after the ranking close, same holding length; beside the same-close figures, not instead of them",
+        "dates": 10,
+        "icComposite": 0.008,
+        "quantileSpread": 0.6
+      },
+      "missingRebalanceRows": 11,
+      "missingForwardRows": 4
+    },
+    "recalc": {
+      "n": 11,
+      "disjointN": 11,
+      "ic": 0.035152,
+      "icUS": 0.033245,
+      "icKR": 0.049109,
+      "gross": 1.457273,
+      "net": 1.164091,
+      "cost": 0.293182,
+      "hit": 54.545455,
+      "netHit": 54.545455,
+      "spxMatchedN": 11,
+      "spxMean": 0.60754
+    },
+    "rebalanceRows": [
+      {
+        "start": "2025-12-18",
+        "end": "2026-01-21",
+        "krSessions": 23,
+        "top": 8.49,
+        "bottom": 10.01,
+        "cost": 0.4,
+        "gross": -1.52,
+        "net": -1.92,
+        "spx": 1.488761,
+        "ic": -0.0006464633332026677,
+        "icUS": -0.0015,
+        "icKR": -0.0059
+      },
+      {
+        "start": "2026-01-21",
+        "end": "2026-02-20",
+        "krSessions": 19,
+        "top": 7.98,
+        "bottom": -0.77,
+        "cost": 0.271,
+        "gross": 8.75,
+        "net": 8.479,
+        "spx": 0.492901,
+        "ic": 0.15589128168685254,
+        "icUS": 0.2321,
+        "icKR": -0.0149
+      },
+      {
+        "start": "2026-02-20",
+        "end": "2026-03-23",
+        "krSessions": 20,
+        "top": -4.44,
+        "bottom": -3,
+        "cost": 0.278,
+        "gross": -1.44,
+        "net": -1.718,
+        "spx": -4.754462,
+        "ic": -0.0617747288845972,
+        "icUS": -0.1162,
+        "icKR": 0.0888
+      },
+      {
+        "start": "2026-03-23",
+        "end": "2026-04-22",
+        "krSessions": 22,
+        "top": 11.23,
+        "bottom": 11.71,
+        "cost": 0.275,
+        "gross": -0.48,
+        "net": -0.755,
+        "spx": 8.46224,
+        "ic": 0.0383706488462563,
+        "icUS": 0.071,
+        "icKR": -0.031
+      },
+      {
+        "start": "2026-04-22",
+        "end": "2026-05-21",
+        "krSessions": 19,
+        "top": 6.71,
+        "bottom": -1.65,
+        "cost": 0.273,
+        "gross": 8.36,
+        "net": 8.087,
+        "spx": 4.312473,
+        "ic": 0.20034039237914975,
+        "icUS": 0.1935,
+        "icKR": 0.2273
+      },
+      {
+        "start": "2026-05-21",
+        "end": "2026-06-23",
+        "krSessions": 21,
+        "top": 0.84,
+        "bottom": -3.67,
+        "cost": 0.288,
+        "gross": 4.51,
+        "net": 4.222,
+        "spx": -1.077935,
+        "ic": 0.13767607160295736,
+        "icUS": 0.0943,
+        "icKR": 0.3352
+      },
+      {
+        "start": "2026-06-23",
+        "end": "2026-07-23",
+        "krSessions": 21,
+        "top": -3.44,
+        "bottom": -1.89,
+        "cost": 0.282,
+        "gross": -1.55,
+        "net": -1.832,
+        "spx": 0.581634,
+        "ic": -0.07229886614878608,
+        "icUS": -0.0798,
+        "icKR": -0.0939
+      },
+      {
+        "start": "2026-07-23",
+        "end": "2026-08-21",
+        "krSessions": 20,
+        "top": -1.34,
+        "bottom": 9.8,
+        "cost": 0.279,
+        "gross": -11.14,
+        "net": -11.419,
+        "spx": 3.591512,
+        "ic": -0.2923660652106083,
+        "icUS": -0.3419,
+        "icKR": -0.1555
+      },
+      {
+        "start": "2026-08-21",
+        "end": "2026-09-22",
+        "krSessions": 22,
+        "top": -1.39,
+        "bottom": -1.7,
+        "cost": 0.284,
+        "gross": 0.31,
+        "net": 0.026,
+        "spx": 1.176253,
+        "ic": 0.0416353942350882,
+        "icUS": 0.0821,
+        "icKR": -0.0528
+      },
+      {
+        "start": "2026-09-22",
+        "end": "2026-10-21",
+        "krSessions": 17,
+        "top": -2.23,
+        "bottom": -4.83,
+        "cost": 0.288,
+        "gross": 2.6,
+        "net": 2.312,
+        "spx": -0.096205,
+        "ic": 0.05623849994898656,
+        "icUS": 0.0769,
+        "icKR": -0.0179
+      },
+      {
+        "start": "2026-10-21",
+        "end": "2026-11-19",
+        "krSessions": 21,
+        "top": -4.43,
+        "bottom": -12.06,
+        "cost": 0.307,
+        "gross": 7.63,
+        "net": 7.323,
+        "spx": -7.494228,
+        "ic": 0.18360853018924916,
+        "icUS": 0.1552,
+        "icKR": 0.2608
+      }
+    ]
+  },
+  "candidate": {
+    "generatedAt": "2026-11-20T00:40:30.753Z",
+    "records": 33,
+    "measuredAcrossModels": 13,
+    "beforeAnchorUsClose": [],
+    "afterNextUsClose": [
+      "2026-10-13",
+      "2026-10-15",
+      "2026-10-19",
+      "2026-10-20"
+    ],
+    "krLaterThanUs": [
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-14",
+      "2026-10-15",
+      "2026-10-16",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-18"
+    ],
+    "repeatedKoreanSessions": [
+      "2026-10-08",
+      "2026-10-09",
+      "2026-10-21",
+      "2026-11-19"
+    ],
+    "byModel": [
+      {
+        "identity": {
+          "activeFactors": [
+            "kalman",
+            "lowvol",
+            "momentum",
+            "trend"
+          ],
+          "appliedWeights": {
+            "kalman": 0.137,
+            "lowvol": 0.2192,
+            "momentum": 0.3699,
+            "trend": 0.274
+          },
+          "factorRanksModelVersion": "factor-ranks.v6",
+          "factorWeightsModelVersion": "factor-weights.v3"
+        },
+        "from": "2026-10-05",
+        "to": "2026-10-08",
+        "recorded": 4,
+        "measured": 4,
+        "independentUSDateWindows": [
+          "2026-10-05"
+        ],
+        "meanTop": -6.53825,
+        "meanBottom": -5.366,
+        "meanUniverse": -1.89875,
+        "meanSpread": -1.17225,
+        "meanTopVsUniverse": -4.63925,
+        "dates": [
+          {
+            "date": "2026-10-05",
+            "sessionDates": {
+              "US": "2026-10-05",
+              "KR": "2026-10-06"
+            },
+            "recordedAt": "2026-10-06T18:36:33.493Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-05",
+            "topPct": -6.621,
+            "bottomPct": -2.899,
+            "universePct": -1.545,
+            "spreadPct": -3.722,
+            "topVsUniversePct": -5.075,
+            "measured": {
+              "top": 179,
+              "bottom": 180,
+              "universe": 903
+            },
+            "listed": {
+              "top": 183,
+              "bottom": 183,
+              "universe": 917
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.1302,
+                "measured": 775,
+                "listed": 778,
+                "unmeasuredPct": 0.4
+              },
+              "KR": {
+                "ic": -0.1211,
+                "measured": 128,
+                "listed": 139,
+                "unmeasuredPct": 7.9
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-06",
+            "sessionDates": {
+              "US": "2026-10-06",
+              "KR": "2026-10-07"
+            },
+            "recordedAt": "2026-10-07T13:58:04.860Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-06",
+            "topPct": -6.019,
+            "bottomPct": -4.336,
+            "universePct": -0.765,
+            "spreadPct": -1.683,
+            "topVsUniversePct": -5.254,
+            "measured": {
+              "top": 179,
+              "bottom": 180,
+              "universe": 903
+            },
+            "listed": {
+              "top": 183,
+              "bottom": 183,
+              "universe": 916
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.1273,
+                "measured": 775,
+                "listed": 777,
+                "unmeasuredPct": 0.3
+              },
+              "KR": {
+                "ic": -0.0759,
+                "measured": 128,
+                "listed": 139,
+                "unmeasuredPct": 7.9
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-07",
+            "sessionDates": {
+              "US": "2026-10-07",
+              "KR": "2026-10-08"
+            },
+            "recordedAt": "2026-10-08T14:00:24.266Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-09",
+            "topPct": -7.855,
+            "bottomPct": -6.905,
+            "universePct": -2.583,
+            "spreadPct": -0.95,
+            "topVsUniversePct": -5.272,
+            "measured": {
+              "top": 180,
+              "bottom": 180,
+              "universe": 903
+            },
+            "listed": {
+              "top": 183,
+              "bottom": 183,
+              "universe": 915
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.1039,
+                "measured": 775,
+                "listed": 776,
+                "unmeasuredPct": 0.1
+              },
+              "KR": {
+                "ic": -0.1226,
+                "measured": 128,
+                "listed": 139,
+                "unmeasuredPct": 7.9
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-08",
+            "sessionDates": {
+              "US": "2026-10-08",
+              "KR": "2026-10-08"
+            },
+            "recordedAt": "2026-10-09T13:46:13.384Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-06",
+            "topPct": -5.658,
+            "bottomPct": -7.324,
+            "universePct": -2.702,
+            "spreadPct": 1.666,
+            "topVsUniversePct": -2.956,
+            "measured": {
+              "top": 180,
+              "bottom": 179,
+              "universe": 901
+            },
+            "listed": {
+              "top": 183,
+              "bottom": 183,
+              "universe": 915
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.0122,
+                "measured": 773,
+                "listed": 776,
+                "unmeasuredPct": 0.4
+              },
+              "KR": {
+                "ic": -0.1542,
+                "measured": 128,
+                "listed": 139,
+                "unmeasuredPct": 7.9
+              }
+            },
+            "costs": "not-modelled"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "activeFactors": [
+            "kalman",
+            "lowvol",
+            "momentum",
+            "trend"
+          ],
+          "appliedWeights": {
+            "kalman": 0.137,
+            "lowvol": 0.2192,
+            "momentum": 0.3699,
+            "trend": 0.274
+          },
+          "factorRanksModelVersion": "factor-ranks.v6",
+          "factorWeightsModelVersion": "factor-weights.v3",
+          "populationPolicy": "market-separated.v1"
+        },
+        "from": "2026-10-09",
+        "to": "2026-10-14",
+        "recorded": 4,
+        "measured": 4,
+        "independentUSDateWindows": [
+          "2026-10-09"
+        ],
+        "meanTop": -2.858,
+        "meanBottom": -1.87475,
+        "meanUniverse": -0.25575,
+        "meanSpread": -0.98325,
+        "meanTopVsUniverse": -2.6025,
+        "dates": [
+          {
+            "date": "2026-10-09",
+            "sessionDates": {
+              "US": "2026-10-09",
+              "KR": "2026-10-08"
+            },
+            "recordedAt": "2026-10-12T16:03:58.735Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-09",
+            "topPct": -2.079,
+            "bottomPct": -0.222,
+            "universePct": 1.167,
+            "spreadPct": -1.857,
+            "topVsUniversePct": -3.246,
+            "measured": {
+              "top": 160,
+              "bottom": 160,
+              "universe": 803
+            },
+            "listed": {
+              "top": 161,
+              "bottom": 161,
+              "universe": 806
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.0562,
+                "measured": 803,
+                "listed": 806,
+                "unmeasuredPct": 0.4
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-12",
+            "sessionDates": {
+              "US": "2026-10-12",
+              "KR": "2026-10-13"
+            },
+            "recordedAt": "2026-10-13T19:35:59.056Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-10",
+            "topPct": -4.61,
+            "bottomPct": -3.489,
+            "universePct": -1.577,
+            "spreadPct": -1.121,
+            "topVsUniversePct": -3.033,
+            "measured": {
+              "top": 226,
+              "bottom": 227,
+              "universe": 1135
+            },
+            "listed": {
+              "top": 227,
+              "bottom": 227,
+              "universe": 1137
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.0076,
+                "measured": 896,
+                "listed": 898,
+                "unmeasuredPct": 0.2
+              },
+              "KR": {
+                "ic": -0.0507,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-13",
+            "sessionDates": {
+              "US": "2026-10-13",
+              "KR": "2026-10-14"
+            },
+            "recordedAt": "2026-10-15T00:14:28.610Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-11",
+            "topPct": -3.428,
+            "bottomPct": -2.429,
+            "universePct": -0.789,
+            "spreadPct": -0.999,
+            "topVsUniversePct": -2.64,
+            "measured": {
+              "top": 226,
+              "bottom": 227,
+              "universe": 1135
+            },
+            "listed": {
+              "top": 227,
+              "bottom": 227,
+              "universe": 1137
+            },
+            "rankIc": {
+              "US": {
+                "ic": -0.0186,
+                "measured": 896,
+                "listed": 898,
+                "unmeasuredPct": 0.2
+              },
+              "KR": {
+                "ic": -0.0077,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-14",
+            "sessionDates": {
+              "US": "2026-10-14",
+              "KR": "2026-10-15"
+            },
+            "recordedAt": "2026-10-15T17:29:02.201Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-12",
+            "topPct": -1.315,
+            "bottomPct": -1.359,
+            "universePct": 0.176,
+            "spreadPct": 0.044,
+            "topVsUniversePct": -1.491,
+            "measured": {
+              "top": 226,
+              "bottom": 227,
+              "universe": 1136
+            },
+            "listed": {
+              "top": 227,
+              "bottom": 227,
+              "universe": 1138
+            },
+            "rankIc": {
+              "US": {
+                "ic": 0.0195,
+                "measured": 897,
+                "listed": 899,
+                "unmeasuredPct": 0.2
+              },
+              "KR": {
+                "ic": -0.0127,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "activeFactors": [
+            "kalman",
+            "lowvol",
+            "momentum",
+            "quality",
+            "trend",
+            "value"
+          ],
+          "appliedWeights": {
+            "kalman": 0.1087,
+            "lowvol": 0.1739,
+            "momentum": 0.2935,
+            "quality": 0.0978,
+            "trend": 0.2174,
+            "value": 0.1087
+          },
+          "factorRanksModelVersion": "factor-ranks.v7",
+          "factorWeightsModelVersion": "factor-weights.v3",
+          "populationPolicy": "market-separated.v1"
+        },
+        "from": "2026-10-15",
+        "to": "2026-10-15",
+        "recorded": 1,
+        "measured": 1,
+        "independentUSDateWindows": [
+          "2026-10-15"
+        ],
+        "meanTop": -1.832,
+        "meanBottom": -4.827,
+        "meanUniverse": -2.011,
+        "meanSpread": 2.995,
+        "meanTopVsUniverse": 0.179,
+        "dates": [
+          {
+            "date": "2026-10-15",
+            "sessionDates": {
+              "US": "2026-10-15",
+              "KR": "2026-10-16"
+            },
+            "recordedAt": "2026-10-17T00:03:01.030Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-13",
+            "topPct": -1.832,
+            "bottomPct": -4.827,
+            "universePct": -2.011,
+            "spreadPct": 2.995,
+            "topVsUniversePct": 0.179,
+            "measured": {
+              "top": 207,
+              "bottom": 208,
+              "universe": 1038
+            },
+            "listed": {
+              "top": 208,
+              "bottom": 208,
+              "universe": 1040
+            },
+            "rankIc": {
+              "US": {
+                "ic": 0.1061,
+                "measured": 799,
+                "listed": 801,
+                "unmeasuredPct": 0.2
+              },
+              "KR": {
+                "ic": 0.0859,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "byMarket": {
+            "KR": "{\"activeFactors\":[\"kalman\",\"lowvol\",\"momentum\",\"trend\"],\"appliedWeights\":{\"kalman\":0.137,\"lowvol\":0.2192,\"momentum\":0.3699,\"trend\":0.274},\"factorRanksModelVersion\":\"factor-ranks.v8\",\"factorWeightsModelVersion\":\"factor-weights.v4\",\"populationPolicy\":\"market-separated.v1\"}",
+            "US": "{\"activeFactors\":[\"kalman\",\"lowvol\",\"momentum\",\"quality\",\"trend\",\"value\"],\"appliedWeights\":{\"kalman\":0.1087,\"lowvol\":0.1739,\"momentum\":0.2935,\"quality\":0.0978,\"trend\":0.2174,\"value\":0.1087},\"factorRanksModelVersion\":\"factor-ranks.v8\",\"factorWeightsModelVersion\":\"factor-weights.v4\",\"populationPolicy\":\"market-separated.v1\"}"
+          }
+        },
+        "from": "2026-10-16",
+        "to": "2026-11-12",
+        "recorded": 20,
+        "measured": 4,
+        "independentUSDateWindows": [
+          "2026-10-16"
+        ],
+        "meanTop": -2.6055,
+        "meanBottom": -9.41325,
+        "meanUniverse": -4.32475,
+        "meanSpread": 6.80775,
+        "meanTopVsUniverse": 1.7195,
+        "dates": [
+          {
+            "date": "2026-10-16",
+            "sessionDates": {
+              "US": "2026-10-16",
+              "KR": "2026-10-19"
+            },
+            "recordedAt": "2026-10-19T14:08:03.158Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-16",
+            "topPct": -1.735,
+            "bottomPct": -8.173,
+            "universePct": -3.492,
+            "spreadPct": 6.438,
+            "topVsUniversePct": 1.757,
+            "measured": {
+              "top": 207,
+              "bottom": 209,
+              "universe": 1046
+            },
+            "listed": {
+              "top": 209,
+              "bottom": 209,
+              "universe": 1049
+            },
+            "rankIc": {
+              "US": {
+                "ic": 0.1651,
+                "measured": 807,
+                "listed": 810,
+                "unmeasuredPct": 0.4
+              },
+              "KR": {
+                "ic": 0.124,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-19",
+            "sessionDates": {
+              "US": "2026-10-19",
+              "KR": "2026-10-20"
+            },
+            "recordedAt": "2026-10-21T00:16:13.191Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-17",
+            "topPct": -1.635,
+            "bottomPct": -8.293,
+            "universePct": -3.549,
+            "spreadPct": 6.658,
+            "topVsUniversePct": 1.915,
+            "measured": {
+              "top": 207,
+              "bottom": 209,
+              "universe": 1046
+            },
+            "listed": {
+              "top": 209,
+              "bottom": 209,
+              "universe": 1049
+            },
+            "rankIc": {
+              "US": {
+                "ic": 0.1574,
+                "measured": 807,
+                "listed": 810,
+                "unmeasuredPct": 0.4
+              },
+              "KR": {
+                "ic": 0.1783,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-20",
+            "sessionDates": {
+              "US": "2026-10-20",
+              "KR": "2026-10-21"
+            },
+            "recordedAt": "2026-10-22T00:22:39.512Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-18",
+            "topPct": -2.601,
+            "bottomPct": -9.263,
+            "universePct": -4.286,
+            "spreadPct": 6.662,
+            "topVsUniversePct": 1.685,
+            "measured": {
+              "top": 208,
+              "bottom": 210,
+              "universe": 1046
+            },
+            "listed": {
+              "top": 210,
+              "bottom": 210,
+              "universe": 1050
+            },
+            "rankIc": {
+              "US": {
+                "ic": 0.1676,
+                "measured": 807,
+                "listed": 811,
+                "unmeasuredPct": 0.5
+              },
+              "KR": {
+                "ic": 0.1398,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          },
+          {
+            "date": "2026-10-21",
+            "sessionDates": {
+              "US": "2026-10-21",
+              "KR": "2026-10-21"
+            },
+            "recordedAt": "2026-10-22T17:46:27.948Z",
+            "fwdSessions": 21,
+            "forwardDate": "2026-11-19",
+            "topPct": -4.451,
+            "bottomPct": -11.924,
+            "universePct": -5.972,
+            "spreadPct": 7.473,
+            "topVsUniversePct": 1.521,
+            "measured": {
+              "top": 208,
+              "bottom": 210,
+              "universe": 1046
+            },
+            "listed": {
+              "top": 210,
+              "bottom": 210,
+              "universe": 1050
+            },
+            "rankIc": {
+              "US": {
+                "ic": 0.1639,
+                "measured": 807,
+                "listed": 811,
+                "unmeasuredPct": 0.5
+              },
+              "KR": {
+                "ic": 0.1399,
+                "measured": 239,
+                "listed": 239,
+                "unmeasuredPct": 0
+              }
+            },
+            "costs": "not-modelled"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "byMarket": {
+            "KR": "{\"activeFactors\":[\"kalman\",\"lowvol\",\"momentum\",\"trend\"],\"appliedWeights\":{\"kalman\":0.1667,\"lowvol\":0.3333,\"momentum\":0.3333,\"trend\":0.1667},\"factorDefinitions\":{\"momentum\":\"twelve-minus-one\",\"quality\":\"profitability\",\"value\":\"positive-multiples\"},\"factorRanksModelVersion\":\"factor-ranks.v9\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"populationPolicy\":\"market-separated.v1\"}",
+            "US": "{\"activeFactors\":[\"kalman\",\"lowvol\",\"momentum\",\"quality\",\"trend\",\"value\"],\"appliedWeights\":{\"kalman\":0.1,\"lowvol\":0.2,\"momentum\":0.2,\"quality\":0.2,\"trend\":0.1,\"value\":0.2},\"factorDefinitions\":{\"momentum\":\"twelve-minus-one\",\"quality\":\"profitability\",\"value\":\"positive-multiples\"},\"factorRanksModelVersion\":\"factor-ranks.v9\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"populationPolicy\":\"market-separated.v1\"}"
+          }
+        },
+        "from": "2026-11-13",
+        "to": "2026-11-16",
+        "recorded": 2,
+        "measured": 0,
+        "independentUSDateWindows": [],
+        "meanTop": null,
+        "meanBottom": null,
+        "meanUniverse": null,
+        "meanSpread": null,
+        "meanTopVsUniverse": null,
+        "dates": []
+      },
+      {
+        "identity": {
+          "byMarket": {
+            "KR": "{\"activeFactors\":[\"kalman\",\"lowvol\",\"momentum\",\"trend\"],\"appliedWeights\":{\"kalman\":0.1667,\"lowvol\":0.3333,\"momentum\":0.3333,\"trend\":0.1667},\"factorDefinitions\":{\"momentum\":\"twelve-minus-one\",\"quality\":\"profitability\",\"value\":\"positive-multiples\"},\"factorRanksModelVersion\":\"factor-ranks.v10\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"populationPolicy\":\"market-separated.v1\"}",
+            "US": "{\"activeFactors\":[\"kalman\",\"lowvol\",\"momentum\",\"quality\",\"trend\",\"value\"],\"appliedWeights\":{\"kalman\":0.1,\"lowvol\":0.2,\"momentum\":0.2,\"quality\":0.2,\"trend\":0.1,\"value\":0.2},\"factorDefinitions\":{\"momentum\":\"twelve-minus-one\",\"quality\":\"profitability\",\"value\":\"positive-multiples\"},\"factorRanksModelVersion\":\"factor-ranks.v10\",\"factorWeightsModelVersion\":\"factor-weights.v5\",\"populationPolicy\":\"market-separated.v1\"}"
+          }
+        },
+        "from": "2026-11-18",
+        "to": "2026-11-19",
+        "recorded": 2,
+        "measured": 0,
+        "independentUSDateWindows": [],
+        "meanTop": null,
+        "meanBottom": null,
+        "meanUniverse": null,
+        "meanSpread": null,
+        "meanTopVsUniverse": null,
+        "dates": []
+      }
+    ],
+    "shadow": [
+      {
+        "model": "candidate-v1",
+        "identity": "candidate-v1:{\"activeFactors\":[\"lowvol\",\"momentum\",\"quality\",\"value\"],\"appliedWeights\":{\"lowvol\":0.15,\"momentum\":0.35,\"quality\":0.25,\"value\":0.25},\"factorRanksModelVersion\":\"factor-ranks.v7\",\"factorWeightsModelVersion\":\"factor-weights.v3\",\"populationPolicy\":\"market-separated.v1\"}",
+        "from": "2026-10-15",
+        "to": "2026-10-15",
+        "n": 1,
+        "measured": 1
+      },
+      {
+        "model": "candidate-v1",
+        "identity": "candidate-v1:{\"activeFactors\":[\"lowvol\",\"momentum\",\"quality\",\"value\"],\"appliedWeights\":{\"lowvol\":0.15,\"momentum\":0.35,\"quality\":0.25,\"value\":0.25},\"factorRanksModelVersion\":\"factor-ranks.v8\",\"factorWeightsModelVersion\":\"factor-weights.v4\",\"populationPolicy\":\"market-separated.v1\"}",
+        "from": "2026-10-16",
+        "to": "2026-10-16",
+        "n": 1,
+        "measured": 1
+      },
+      {
+        "model": "candidate-v3",
+        "identity": "candidate-v3:{\"activeFactors\":[\"lowvol\",\"momentum\",\"quality\",\"value\"],\"appliedWeights\":{\"lowvol\":0.15,\"momentum\":0.35,\"quality\":0.25,\"value\":0.25},\"factorRanksModelVersion\":\"factor-ranks.v8\",\"factorWeightsModelVersion\":\"factor-weights.v4\",\"populationPolicy\":\"market-separated.v1\"}",
+        "from": "2026-10-19",
+        "to": "2026-11-12",
+        "n": 19,
+        "measured": 3
+      },
+      {
+        "model": "legacy-blend-v8",
+        "identity": "legacy-blend-v8:2a1d4e3306b763b9",
+        "from": "2026-11-13",
+        "to": "2026-11-16",
+        "n": 2,
+        "measured": 0
+      },
+      {
+        "model": "legacy-blend-v8",
+        "identity": "legacy-blend-v8:7b27dce778116c79",
+        "from": "2026-11-18",
+        "to": "2026-11-19",
+        "n": 2,
+        "measured": 0
+      }
+    ],
+    "publishedSummary": {
+      "recorded": 33,
+      "sameModelRecorded": 2,
+      "measured": 0,
+      "firstDate": "2026-10-05",
+      "latestDate": "2026-11-19",
+      "meanSpreadPct": null,
+      "meanTopVsUniversePct": null,
+      "topBeatUniverse": 0,
+      "identity": "{\"byMarket\":{\"KR\":\"{\\\"activeFactors\\\":[\\\"kalman\\\",\\\"lowvol\\\",\\\"momentum\\\",\\\"trend\\\"],\\\"appliedWeights\\\":{\\\"kalman\\\":0.1667,\\\"lowvol\\\":0.3333,\\\"momentum\\\":0.3333,\\\"trend\\\":0.1667},\\\"factorDefinitions\\\":{\\\"momentum\\\":\\\"twelve-minus-one\\\",\\\"quality\\\":\\\"profitability\\\",\\\"value\\\":\\\"positive-multiples\\\"},\\\"factorRanksModelVersion\\\":\\\"factor-ranks.v10\\\",\\\"factorWeightsModelVersion\\\":\\\"factor-weights.v5\\\",\\\"populationPolicy\\\":\\\"market-separated.v1\\\"}\",\"US\":\"{\\\"activeFactors\\\":[\\\"kalman\\\",\\\"lowvol\\\",\\\"momentum\\\",\\\"quality\\\",\\\"trend\\\",\\\"value\\\"],\\\"appliedWeights\\\":{\\\"kalman\\\":0.1,\\\"lowvol\\\":0.2,\\\"momentum\\\":0.2,\\\"quality\\\":0.2,\\\"trend\\\":0.1,\\\"value\\\":0.2},\\\"factorDefinitions\\\":{\\\"momentum\\\":\\\"twelve-minus-one\\\",\\\"quality\\\":\\\"profitability\\\",\\\"value\\\":\\\"positive-multiples\\\"},\\\"factorRanksModelVersion\\\":\\\"factor-ranks.v10\\\",\\\"factorWeightsModelVersion\\\":\\\"factor-weights.v5\\\",\\\"populationPolicy\\\":\\\"market-separated.v1\\\"}\"}}",
+      "independent": {
+        "n": 0,
+        "dates": [],
+        "icUS": {
+          "n": 0,
+          "mean": null,
+          "t": null
+        },
+        "icKR": {
+          "n": 0,
+          "mean": null,
+          "t": null
+        },
+        "topVsUniverse": {
+          "n": 0,
+          "mean": null,
+          "t": null
+        },
+        "decision": "insufficient",
+        "min": 12
+      },
+      "shadow": {
+        "model": "legacy-blend-v8",
+        "identity": "legacy-blend-v8:7b27dce778116c79",
+        "recorded": 2,
+        "measured": 0,
+        "meanSpreadPct": null,
+        "meanTopVsUniversePct": null,
+        "topBeatUniverse": 0
+      }
+    }
+  },
+  "verdict": {
+    "snapshots": 430,
+    "uniquePostCloseDates": 20,
+    "selectedModelTally": {
+      "unstamped": 16,
+      "today-verdict:de8567bd6917c4b3": 2,
+      "today-verdict:6cf415f2ace82b28": 1,
+      "today-verdict:9a7a83e195cb3de1": 1
+    },
+    "sameSessionLabelDisagreements": [
+      {
+        "date": "2026-11-18",
+        "labels": [
+          "부담 우세",
+          "다소 부담"
+        ]
+      },
+      {
+        "date": "2026-11-09",
+        "labels": [
+          "혼조",
+          "다소 부담"
+        ]
+      },
+      {
+        "date": "2026-11-06",
+        "labels": [
+          "다소 부담",
+          "혼조"
+        ]
+      },
+      {
+        "date": "2026-10-30",
+        "labels": [
+          "혼조",
+          "다소 양호"
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "labels": [
+          "혼조",
+          "양호 우세",
+          "다소 양호"
+        ]
+      },
+      {
+        "date": "2026-10-28",
+        "labels": [
+          "다소 양호",
+          "양호 우세"
+        ]
+      },
+      {
+        "date": "2026-10-27",
+        "labels": [
+          "다소 양호",
+          "혼조"
+        ]
+      },
+      {
+        "date": "2026-10-26",
+        "labels": [
+          "혼조",
+          "다소 부담"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "h": 1,
+        "sameClose": 19,
+        "nextClose": 18,
+        "afterCommit": 18
+      },
+      {
+        "h": 5,
+        "sameClose": 15,
+        "nextClose": 14,
+        "afterCommit": 14
+      },
+      {
+        "h": 21,
+        "sameClose": 0,
+        "nextClose": 0,
+        "afterCommit": 0
+      }
+    ],
+    "firstByDay": [
+      {
+        "date": "2026-10-23",
+        "generatedAt": "2026-10-26T16:00:21.015Z",
+        "commit": "77dc9e3cb",
+        "availableAt": "2026-10-26T16:01:06.000Z",
+        "firstCloseAfterCommit": "2026-10-26",
+        "model": null,
+        "overall": "다소 부담",
+        "counts": {
+          "favorable": 0,
+          "neutral": 3,
+          "burden": 3,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 0.696383,
+            "nextClose": 0.596996,
+            "afterCommit": 0.596996
+          },
+          "h5": {
+            "sameClose": -0.572033,
+            "nextClose": -1.763372,
+            "afterCommit": -1.763372
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-10-26",
+        "generatedAt": "2026-10-26T20:51:51.983Z",
+        "commit": "ca2791799",
+        "availableAt": "2026-10-26T20:52:43.000Z",
+        "firstCloseAfterCommit": "2026-10-27",
+        "model": null,
+        "overall": "다소 부담",
+        "counts": {
+          "favorable": 1,
+          "neutral": 2,
+          "burden": 3,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 0.596996,
+            "nextClose": 0.27685,
+            "afterCommit": 0.27685
+          },
+          "h5": {
+            "sameClose": -1.763372,
+            "nextClose": -1.990003,
+            "afterCommit": -1.990003
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-10-27",
+        "generatedAt": "2026-10-27T20:21:38.460Z",
+        "commit": "6fde1321f",
+        "availableAt": "2026-10-27T20:22:30.000Z",
+        "firstCloseAfterCommit": "2026-10-28",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 2,
+          "neutral": 3,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 0.27685,
+            "nextClose": -0.304624,
+            "afterCommit": -0.304624
+          },
+          "h5": {
+            "sameClose": -1.990003,
+            "nextClose": -0.714878,
+            "afterCommit": -0.714878
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-10-28",
+        "generatedAt": "2026-10-28T20:22:30.749Z",
+        "commit": "acf2d403e",
+        "availableAt": "2026-10-28T20:23:22.000Z",
+        "firstCloseAfterCommit": "2026-10-29",
+        "model": null,
+        "overall": "양호 우세",
+        "counts": {
+          "favorable": 4,
+          "neutral": 1,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -0.304624,
+            "nextClose": -1.817525,
+            "afterCommit": -1.817525
+          },
+          "h5": {
+            "sameClose": -0.714878,
+            "nextClose": -4.749242,
+            "afterCommit": -4.749242
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-10-29",
+        "generatedAt": "2026-10-29T20:22:05.341Z",
+        "commit": "3d3930f6d",
+        "availableAt": "2026-10-29T20:22:55.000Z",
+        "firstCloseAfterCommit": "2026-10-30",
+        "model": null,
+        "overall": "다소 양호",
+        "counts": {
+          "favorable": 3,
+          "neutral": 2,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -1.817525,
+            "nextClose": -0.510154,
+            "afterCommit": -0.510154
+          },
+          "h5": {
+            "sameClose": -4.749242,
+            "nextClose": -2.680846,
+            "afterCommit": -2.680846
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-10-30",
+        "generatedAt": "2026-10-30T20:21:56.053Z",
+        "commit": "9edf4e5c6",
+        "availableAt": "2026-10-30T20:22:25.000Z",
+        "firstCloseAfterCommit": "2026-11-02",
+        "model": null,
+        "overall": "다소 양호",
+        "counts": {
+          "favorable": 3,
+          "neutral": 3,
+          "burden": 0,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -0.510154,
+            "nextClose": 0.364919,
+            "afterCommit": 0.364919
+          },
+          "h5": {
+            "sameClose": -2.680846,
+            "nextClose": 0.113242,
+            "afterCommit": 0.113242
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-02",
+        "generatedAt": "2026-11-02T21:22:03.604Z",
+        "commit": "fea57044c",
+        "availableAt": "2026-11-02T21:23:18.000Z",
+        "firstCloseAfterCommit": "2026-11-03",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 2,
+          "neutral": 2,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 0.364919,
+            "nextClose": 1.581467,
+            "afterCommit": 1.581467
+          },
+          "h5": {
+            "sameClose": 0.113242,
+            "nextClose": -0.63404,
+            "afterCommit": -0.63404
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-03",
+        "generatedAt": "2026-11-04T02:52:54.018Z",
+        "commit": "9da5c8ba2",
+        "availableAt": "2026-11-04T02:54:10.000Z",
+        "firstCloseAfterCommit": "2026-11-04",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 1,
+          "neutral": 4,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 1.581467,
+            "nextClose": -4.355658,
+            "afterCommit": -4.355658
+          },
+          "h5": {
+            "sameClose": -0.63404,
+            "nextClose": -0.900552,
+            "afterCommit": -0.900552
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-04",
+        "generatedAt": "2026-11-04T21:21:56.477Z",
+        "commit": "10c6d3819",
+        "availableAt": "2026-11-04T21:23:08.000Z",
+        "firstCloseAfterCommit": "2026-11-05",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 3,
+          "neutral": 1,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -4.355658,
+            "nextClose": 0.314534,
+            "afterCommit": 0.314534
+          },
+          "h5": {
+            "sameClose": -0.900552,
+            "nextClose": 3.245564,
+            "afterCommit": 3.245564
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-05",
+        "generatedAt": "2026-11-05T21:21:38.573Z",
+        "commit": "f7fc377c3",
+        "availableAt": "2026-11-05T21:22:20.000Z",
+        "firstCloseAfterCommit": "2026-11-06",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 1,
+          "neutral": 3,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 0.314534,
+            "nextClose": 2.346256,
+            "afterCommit": 2.346256
+          },
+          "h5": {
+            "sameClose": 3.245564,
+            "nextClose": 2.505266,
+            "afterCommit": 2.505266
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-06",
+        "generatedAt": "2026-11-06T21:21:47.900Z",
+        "commit": "a79d8b940",
+        "availableAt": "2026-11-06T21:23:01.000Z",
+        "firstCloseAfterCommit": "2026-11-09",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 1,
+          "neutral": 3,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 2.346256,
+            "nextClose": -0.384241,
+            "afterCommit": -0.384241
+          },
+          "h5": {
+            "sameClose": 2.505266,
+            "nextClose": -1.766239,
+            "afterCommit": -1.766239
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-09",
+        "generatedAt": "2026-11-09T21:21:51.267Z",
+        "commit": "b43898ddf",
+        "availableAt": "2026-11-09T21:23:26.000Z",
+        "firstCloseAfterCommit": "2026-11-10",
+        "model": null,
+        "overall": "다소 부담",
+        "counts": {
+          "favorable": 0,
+          "neutral": 4,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -0.384241,
+            "nextClose": 1.309014,
+            "afterCommit": 1.309014
+          },
+          "h5": {
+            "sameClose": -1.766239,
+            "nextClose": -2.39864,
+            "afterCommit": -2.39864
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-10",
+        "generatedAt": "2026-11-10T21:21:42.003Z",
+        "commit": "1b65baf2d",
+        "availableAt": "2026-11-10T21:23:42.000Z",
+        "firstCloseAfterCommit": "2026-11-11",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 3,
+          "neutral": 2,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": 1.309014,
+            "nextClose": -0.354097,
+            "afterCommit": -0.354097
+          },
+          "h5": {
+            "sameClose": -2.39864,
+            "nextClose": -3.881549,
+            "afterCommit": -3.881549
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-11",
+        "generatedAt": "2026-11-11T21:22:01.071Z",
+        "commit": "dd1c1be25",
+        "availableAt": "2026-11-11T21:24:05.000Z",
+        "firstCloseAfterCommit": "2026-11-12",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 2,
+          "neutral": 3,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -0.354097,
+            "nextClose": -0.404747,
+            "afterCommit": -0.404747
+          },
+          "h5": {
+            "sameClose": -3.881549,
+            "nextClose": -5.486671,
+            "afterCommit": -5.486671
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-12",
+        "generatedAt": "2026-11-12T21:22:16.422Z",
+        "commit": "b753da090",
+        "availableAt": "2026-11-12T21:24:21.000Z",
+        "firstCloseAfterCommit": "2026-11-13",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 2,
+          "neutral": 3,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -0.404747,
+            "nextClose": -1.918624,
+            "afterCommit": -1.918624
+          },
+          "h5": {
+            "sameClose": -5.486671,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-13",
+        "generatedAt": "2026-11-13T21:21:54.779Z",
+        "commit": "1fdccf8dc",
+        "availableAt": "2026-11-13T21:24:03.000Z",
+        "firstCloseAfterCommit": "2026-11-16",
+        "model": null,
+        "overall": "혼조",
+        "counts": {
+          "favorable": 2,
+          "neutral": 3,
+          "burden": 1,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -1.918624,
+            "nextClose": -1.025539,
+            "afterCommit": -1.025539
+          },
+          "h5": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-16",
+        "generatedAt": "2026-11-16T21:22:27.131Z",
+        "commit": "44c568c8c",
+        "availableAt": "2026-11-16T21:25:51.000Z",
+        "firstCloseAfterCommit": "2026-11-17",
+        "model": "today-verdict:de8567bd6917c4b3",
+        "overall": "다소 부담",
+        "counts": {
+          "favorable": 1,
+          "neutral": 3,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -1.025539,
+            "nextClose": -0.230229,
+            "afterCommit": -0.230229
+          },
+          "h5": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-17",
+        "generatedAt": "2026-11-17T21:21:58.253Z",
+        "commit": "cb247fc6c",
+        "availableAt": "2026-11-17T21:25:51.000Z",
+        "firstCloseAfterCommit": "2026-11-18",
+        "model": "today-verdict:de8567bd6917c4b3",
+        "overall": "부담 우세",
+        "counts": {
+          "favorable": 1,
+          "neutral": 2,
+          "burden": 3,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -0.230229,
+            "nextClose": -2.018125,
+            "afterCommit": -2.018125
+          },
+          "h5": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-18",
+        "generatedAt": "2026-11-18T21:21:48.712Z",
+        "commit": "6a2e9e591",
+        "availableAt": "2026-11-18T21:24:54.000Z",
+        "firstCloseAfterCommit": "2026-11-19",
+        "model": "today-verdict:6cf415f2ace82b28",
+        "overall": "다소 부담",
+        "counts": {
+          "favorable": 1,
+          "neutral": 3,
+          "burden": 2,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": -2.018125,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h5": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      },
+      {
+        "date": "2026-11-19",
+        "generatedAt": "2026-11-19T21:22:30.216Z",
+        "commit": "0fb749f96",
+        "availableAt": "2026-11-19T21:26:24.000Z",
+        "firstCloseAfterCommit": null,
+        "model": "today-verdict:9a7a83e195cb3de1",
+        "overall": "부담 우세",
+        "counts": {
+          "favorable": 0,
+          "neutral": 3,
+          "burden": 3,
+          "unknown": 0
+        },
+        "outcomes": {
+          "h1": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h5": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          },
+          "h21": {
+            "sameClose": null,
+            "nextClose": null,
+            "afterCommit": null
+          }
+        }
+      }
+    ]
+  },
+  "aggregateChecks": {
+    "lean": {
+      "span": {
+        "from": "2008-03-17",
+        "to": "2026-11-13",
+        "sessions": 4697,
+        "sufficientSessions": 4697,
+        "scoreDays": {
+          "0": 2498,
+          "1": 1130,
+          "-1": 1069
+        }
+      },
+      "coverage": {
+        "trend": {
+          "knownSessions": 4697,
+          "share": 1,
+          "from": "2008-03-17"
+        },
+        "breadth": {
+          "knownSessions": 0,
+          "share": 0,
+          "from": null
+        },
+        "volatility": {
+          "knownSessions": 4697,
+          "share": 1,
+          "from": "2008-03-17"
+        },
+        "rates": {
+          "knownSessions": 4697,
+          "share": 1,
+          "from": "2008-03-17"
+        },
+        "credit": {
+          "knownSessions": 733,
+          "share": 0.16,
+          "from": "2023-12-13"
+        },
+        "commodities": {
+          "knownSessions": 4697,
+          "share": 1,
+          "from": "2008-03-17"
+        }
+      },
+      "h21": {
+        "all": {
+          "spread": {
+            "point": -0.72,
+            "ci": [
+              -2.41,
+              0.87
+            ],
+            "used": 2000
+          },
+          "base": {
+            "days": 4676,
+            "cases": 223,
+            "effectiveN": 223,
+            "evidence": "사례 223개",
+            "level": "enough",
+            "hitRate": 65.02,
+            "median": 1.52,
+            "mean": 0.93,
+            "dailyMean": 0.9
+          },
+          "approximateBuyEdge": -0.36,
+          "approximateDefendEdge": 0.36
+        },
+        "inSample": {
+          "spread": {
+            "point": -0.86,
+            "ci": [
+              -3.14,
+              1.67
+            ],
+            "used": 2000
+          },
+          "base": {
+            "days": 3096,
+            "cases": 148,
+            "effectiveN": 148,
+            "evidence": "사례 148개",
+            "level": "enough",
+            "hitRate": 65.54,
+            "median": 1.51,
+            "mean": 0.78,
+            "dailyMean": 0.73
+          },
+          "approximateBuyEdge": -0.52,
+          "approximateDefendEdge": 0.34
+        },
+        "heldOut": {
+          "spread": {
+            "point": -0.65,
+            "ci": [
+              -2.94,
+              1.28
+            ],
+            "used": 2000
+          },
+          "base": {
+            "days": 1559,
+            "cases": 75,
+            "effectiveN": 75,
+            "evidence": "사례 75개",
+            "level": "enough",
+            "hitRate": 65.33,
+            "median": 1.81,
+            "mean": 1.23,
+            "dailyMean": 1.18
+          },
+          "approximateBuyEdge": -0.18,
+          "approximateDefendEdge": 0.48
+        }
+      },
+      "publishedVerdict": {
+        "ruleVersion": "market-lean.v1",
+        "horizon": 21,
+        "criteria": "architecture/validation-gate-criteria.json#marketLean",
+        "evidenceArtifact": "public-data/market-lean-backtest.json",
+        "status": "FAIL",
+        "directions": {
+          "buy": false,
+          "defend": false
+        },
+        "blockers": [],
+        "judged": {
+          "buy": {
+            "pass": false,
+            "checks": {
+              "heldOutCases": true,
+              "heldOutInterval": false,
+              "inSampleSign": false
+            },
+            "heldOut": {
+              "cases": 38,
+              "vsAll": {
+                "point": -0.18,
+                "ci": [
+                  -1.1,
+                  0.56
+                ],
+                "used": 2000
+              }
+            },
+            "inSample": {
+              "cases": 63,
+              "vsAll": {
+                "point": -0.52,
+                "ci": [
+                  -1.38,
+                  0.37
+                ],
+                "used": 2000
+              }
+            }
+          },
+          "defend": {
+            "pass": false,
+            "checks": {
+              "heldOutCases": true,
+              "heldOutInterval": false,
+              "inSampleSign": false
+            },
+            "heldOut": {
+              "cases": 33,
+              "vsAll": {
+                "point": 0.48,
+                "ci": [
+                  -0.86,
+                  2.17
+                ],
+                "used": 2000
+              }
+            },
+            "inSample": {
+              "cases": 60,
+              "vsAll": {
+                "point": 0.34,
+                "ci": [
+                  -1.5,
+                  1.94
+                ],
+                "used": 2000
+              }
+            }
+          }
+        },
+        "frequencies": {
+          "0": {
+            "rate": 67.58,
+            "base": 65.02,
+            "n": 182
+          },
+          "1": {
+            "rate": 65.35,
+            "base": 65.02,
+            "n": 101
+          },
+          "-1": {
+            "rate": 64.52,
+            "base": 65.02,
+            "n": 93
+          }
+        },
+        "span": {
+          "from": "2008-03-17",
+          "to": "2026-11-13",
+          "heldOutFrom": "2020-08-03"
+        },
+        "axesReconstructed": [
+          "trend",
+          "volatility",
+          "rates",
+          "commodities"
+        ],
+        "axesMissing": [
+          "breadth",
+          "credit"
+        ],
+        "evidenceGeneratedAt": "2026-11-15T13:02:42.200Z",
+        "risk": {
+          "ruleVersion": "market-lean.v1",
+          "horizon": 21,
+          "criteria": "architecture/validation-gate-criteria.json#marketLeanRisk",
+          "evidenceArtifact": "public-data/market-lean-risk.json",
+          "criterion": {
+            "drawdownPct": -5,
+            "lowBurden": 0,
+            "highBurdenMin": 2,
+            "minEffectiveN": 30,
+            "level": 0.95
+          },
+          "status": "FAIL",
+          "blockers": [],
+          "checks": {
+            "heldOutCases": true,
+            "heldOutLowerAboveZero": false,
+            "firstTwoThirdsPositive": true,
+            "halfAPositive": true,
+            "halfBPositive": true
+          },
+          "heldOut": {
+            "from": "2020-08-03",
+            "to": "2026-10-15",
+            "highCases": 48,
+            "lowCases": 41,
+            "point": 11.77,
+            "ci": [
+              -1.31,
+              23.9
+            ]
+          },
+          "evidenceGeneratedAt": "2026-11-15T13:06:56.661Z"
+        }
+      }
+    },
+    "risk": {
+      "verdict": {
+        "pass": false,
+        "checks": {
+          "heldOutCases": {
+            "high": 48,
+            "low": 41,
+            "ok": true
+          },
+          "heldOutLowerAboveZero": {
+            "ci": [
+              -1.31,
+              23.9
+            ],
+            "ok": false
+          },
+          "firstTwoThirdsPositive": {
+            "point": 17.6,
+            "ok": true
+          },
+          "halfAPositive": {
+            "point": 19.88,
+            "ok": true
+          },
+          "halfBPositive": {
+            "point": 9.06,
+            "ok": true
+          }
+        }
+      },
+      "heldOutBurden": {
+        "base": {
+          "days": 1559,
+          "cases": 75,
+          "evidence": "사례 75개",
+          "rvMedian": 13.57,
+          "mddMedian": -1.75,
+          "pDD5": 16.81,
+          "pDD8": 6.41,
+          "ret5th": -6.51,
+          "retMean": 1.18,
+          "retMedian": 1.58
+        },
+        "low": {
+          "days": 532,
+          "cases": 41,
+          "evidence": "사례 41개",
+          "rvMedian": 11.48,
+          "mddMedian": -1.37,
+          "pDD5": 11.47,
+          "pDD8": 2.82,
+          "ret5th": -5.4,
+          "retMean": 0.89,
+          "retMedian": 1.34
+        },
+        "mid": {
+          "days": 446,
+          "cases": 50,
+          "evidence": "사례 50개",
+          "rvMedian": 13.1,
+          "mddMedian": -1.83,
+          "pDD5": 14.8,
+          "pDD8": 4.04,
+          "ret5th": -5.53,
+          "retMean": 1.01,
+          "retMedian": 1.38
+        },
+        "high": {
+          "days": 581,
+          "cases": 48,
+          "evidence": "사례 48개",
+          "rvMedian": 17.2,
+          "mddMedian": -2.17,
+          "pDD5": 23.24,
+          "pDD8": 11.53,
+          "ret5th": -8.16,
+          "retMean": 1.58,
+          "retMedian": 2.13
+        }
+      },
+      "heldOutDiff": {
+        "point": 11.77,
+        "ci": [
+          -1.31,
+          23.9
+        ],
+        "used": 2000
+      }
+    },
+    "analogs": {
+      "fingerprintChecks": {
+        "branches": true,
+        "themes": true,
+        "corrections": true,
+        "stress": true
+      },
+      "branches": {
+        "reheat": {
+          "n": 139,
+          "up": 81,
+          "rate": 58.273381,
+          "basePct": 64,
+          "baseN": 9187
+        },
+        "softland": {
+          "n": 87,
+          "up": 62,
+          "rate": 71.264368,
+          "basePct": 64,
+          "baseN": 9187
+        },
+        "slowdown": {
+          "n": 94,
+          "up": 61,
+          "rate": 64.893617,
+          "basePct": 64,
+          "baseN": 9187
+        },
+        "oilshock": {
+          "n": 67,
+          "up": 43,
+          "rate": 64.179104,
+          "basePct": 64,
+          "baseN": 6524
+        },
+        "creditstress": {
+          "n": 70,
+          "up": 39,
+          "rate": 55.714286,
+          "basePct": 64,
+          "baseN": 9246
+        },
+        "dollarsurge": {
+          "n": 101,
+          "up": 58,
+          "rate": 57.425743,
+          "basePct": 64,
+          "baseN": 9242
+        },
+        "reflation": {
+          "n": 73,
+          "up": 41,
+          "rate": 56.164384,
+          "basePct": 64,
+          "baseN": 9187
+        },
+        "volshock": {
+          "n": 69,
+          "up": 49,
+          "rate": 71.014493,
+          "basePct": 64,
+          "baseN": 9246
+        },
+        "aibust": {
+          "n": 73,
+          "up": 41,
+          "rate": 56.164384,
+          "basePct": 64,
+          "baseN": 9187
+        },
+        "fiscalsteep": {
+          "n": 83,
+          "up": 54,
+          "rate": 65.060241,
+          "basePct": 64,
+          "baseN": 9187
+        }
+      },
+      "themes": {
+        "xluDefensive": {
+          "n": 10,
+          "up": 3,
+          "median": -6.4,
+          "p25": -12.2,
+          "p75": 1,
+          "from": "1998-12-22",
+          "to": "2026-11-13",
+          "horizon": 63,
+          "basis": "relative-banded",
+          "outcome": "excess",
+          "baseN": 5735,
+          "baseUpPct": 46,
+          "testableFrom": "2003-10-29",
+          "testableTo": "2026-08-17",
+          "dd5": 5,
+          "mddMedian": -6.1,
+          "baseP25": -5.7,
+          "baseMedian": -0.9,
+          "baseP75": 4.4,
+          "baseDd5Pct": 36,
+          "baseMddMedian": -3.3
+        },
+        "smhLeading": {
+          "n": 39,
+          "up": 26,
+          "median": 3.7,
+          "p25": -2.1,
+          "p75": 11,
+          "from": "2000-06-05",
+          "to": "2026-11-13",
+          "horizon": 63,
+          "basis": "relative-banded",
+          "outcome": "excess",
+          "baseN": 5735,
+          "baseUpPct": 57,
+          "testableFrom": "2003-10-29",
+          "testableTo": "2026-08-17",
+          "dd5": 21,
+          "mddMedian": -5.3,
+          "baseP25": -3.8,
+          "baseMedian": 1.2,
+          "baseP75": 6.8,
+          "baseDd5Pct": 53,
+          "baseMddMedian": -5.5
+        }
+      },
+      "corrections": {
+        "n": 40,
+        "bear": 8,
+        "events": 40
+      },
+      "stress": {
+        "all": {
+          "n": 9265,
+          "mean": 0.81,
+          "median": 1.23,
+          "hitRate": 63.9,
+          "p10": -4.48,
+          "p90": 5.42,
+          "sd": 4.46,
+          "nEff": 441.2,
+          "se": 0.21
+        },
+        "bands": [
+          {
+            "label": "VIX 15 미만",
+            "values": {
+              "n": 2962,
+              "mean": 0.65,
+              "median": 1,
+              "hitRate": 65.2,
+              "p10": -2.8,
+              "p90": 3.58,
+              "sd": 2.76,
+              "nEff": 141,
+              "se": 0.23
+            }
+          },
+          {
+            "label": "15~20",
+            "values": {
+              "n": 2875,
+              "mean": 0.61,
+              "median": 1.18,
+              "hitRate": 63.2,
+              "p10": -4.46,
+              "p90": 4.74,
+              "sd": 3.9,
+              "nEff": 136.9,
+              "se": 0.33
+            }
+          },
+          {
+            "label": "20~25",
+            "values": {
+              "n": 1827,
+              "mean": 0.44,
+              "median": 1.13,
+              "hitRate": 59.7,
+              "p10": -6.12,
+              "p90": 6.04,
+              "sd": 4.97,
+              "nEff": 87,
+              "se": 0.53
+            }
+          },
+          {
+            "label": "25~30",
+            "values": {
+              "n": 865,
+              "mean": 1.3,
+              "median": 1.97,
+              "hitRate": 64.3,
+              "p10": -6.03,
+              "p90": 7.46,
+              "sd": 5.5,
+              "nEff": 41.2,
+              "se": 0.86
+            }
+          },
+          {
+            "label": "30~40",
+            "values": {
+              "n": 528,
+              "mean": 2.48,
+              "median": 3.55,
+              "hitRate": 74.2,
+              "p10": -4.42,
+              "p90": 9.14,
+              "sd": 6.67,
+              "nEff": 25.1,
+              "se": 1.33
+            }
+          },
+          {
+            "label": "40 이상",
+            "values": {
+              "n": 208,
+              "mean": 2.8,
+              "median": 3.53,
+              "hitRate": 63.5,
+              "p10": -10.98,
+              "p90": 14.59,
+              "sd": 9.88,
+              "nEff": 9.9,
+              "se": 3.14
+            }
+          }
+        ]
+      }
+    }
+  }
+}

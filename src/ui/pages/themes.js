@@ -130,17 +130,25 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         const paintKoreaTie = () => {
           requestKrInvestorFlows(root, () => { try { paintKoreaTie(); } catch (_) { /* a tie never takes the themes route down */ } });
           // 한국's own tie: the US semiconductor session, the KOSPI session after it and foreign flows. The session's US index
-          // sentence is 오늘's, so this block links there instead of repeating it.
-          const anchor = documentRef.getElementById('korea-screen-reading');
+          // sentence is 오늘's, so this block links there instead of repeating it. It is the view's head: the day's story
+          // comes before the stage list and the AI reading.
+          const anchor = documentRef.getElementById('kr-themes-artifact-read') || documentRef.getElementById('korea-screen-reading');
           if (!anchor) return;
           let host = documentRef.getElementById('korea-story');
-          if (!host) { host = documentRef.createElement('section'); host.id = 'korea-story'; host.className = 'story-tie'; host.setAttribute('aria-label', '미국장과 한국장'); anchor.insertAdjacentElement('beforebegin', host); }
-          const lines = (koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })?.lines || []).map((line) => openingLine(documentRef, line));
+          if (!host) { host = documentRef.createElement('section'); host.id = 'korea-story'; host.className = 'story-tie'; host.setAttribute('aria-label', '미국장과 한국장'); }
+          if (host.nextElementSibling !== anchor) anchor.insertAdjacentElement('beforebegin', host);
+          // The flows line is 시장 상태 › 한국's (one owner per fact); this view keeps the session pair only.
+          const lines = (koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })?.lines || []).filter((line) => line.id !== 'korea-flows').map((line, i) => openingLine(documentRef, i ? line : { ...line, label: '' }));
+          // The first line is the view's head: a sentence, not "미국장과 한국장 — …" (the section's aria-label names it).
           if (lines.length) {
             const link = documentRef.createElement('button');
             link.type = 'button'; link.className = 'flow-next-link'; link.dataset.action = 'showPage'; link.dataset.arg = 'home'; link.textContent = '미국장은 오늘에서 →';
             lines.at(-1).append(' ', link);
           }
+          // The day comes first on 한국 (DESIGN §4): the session pair is the view's head; the
+          // theme block under it opens with its own reading (sectors.js renderKrThemeArtifact) and no longer heads.
+          if (lines.length) lines[0].dataset.headline = '';
+          documentRef.getElementById('kr-themes-artifact-read')?.querySelectorAll?.('[data-headline]').forEach((node) => { if (lines.length) delete node.dataset.headline; });
           host.replaceChildren(...lines);
           host.hidden = !lines.length;
         };
@@ -385,6 +393,12 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
           const wrappedShowKr = function showKrThemeDetailWithClose(themeId, ...rest) {
             const liveFold = documentRef.getElementById('kr-themes-live');
             if (liveFold) liveFold.hidden = false;
+            // An open US theme is a view of its own that covers 한국 and keeps its id in the address, so a Korean theme
+            // opened over it closes it first (without the close's return to the US trigger).
+            if (detailPanel?.style.display === 'block' && detailPanel.dataset.currentTheme) {
+              if (typeof root.closeThemeDetail === 'function') root.closeThemeDetail(); else onThemeDetailClosed();
+              stopCloseFollow?.();
+            }
             const out = originalShowKr.call(this, themeId, ...rest);
             try { renderKrCloseDetail({ documentRef, root, store, themeId }); } catch (_) { /* the close table never blocks the live detail */ }
             pickTheme(documentRef, root, 'KR', `KR:${themeId}`); // the 한국 theme list follows the opened theme

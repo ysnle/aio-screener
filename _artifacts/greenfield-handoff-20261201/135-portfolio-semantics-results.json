@@ -1,0 +1,489 @@
+{
+  "codeRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "dataRevision": "a85b4eb5b59f210387daf032087facf533821275",
+  "clock": "2026-12-03T14:54:00.000Z",
+  "publicEvidence": {
+    "sourceHash": {
+      "history": "d6c647d8d5e3238f222a7b9a89a06750e3884f1c0e414c7978f35d6a3aa3da60",
+      "indexWeights": "058f1fc9b1356a2e88b66a26d7c34b97cb7bf7bac0a599b6da5868feaba1e50c"
+    },
+    "historyRows": 420,
+    "settledUsdKrw": [
+      {
+        "date": "2026-11-30",
+        "value": 1325.47,
+        "observedAt": "2026-11-30T23:00:00.000Z",
+        "source": null
+      },
+      {
+        "date": "2026-12-01",
+        "value": 1326.74,
+        "observedAt": "2026-12-01T23:00:00.000Z",
+        "source": null
+      },
+      {
+        "date": "2026-12-02",
+        "value": 1327.48,
+        "observedAt": "2026-12-02T00:00:00.000Z",
+        "source": null
+      }
+    ],
+    "appFx": {
+      "pair": "USD/KRW",
+      "rate": 1327.48,
+      "date": "2026-12-02",
+      "prevRate": 1326.74,
+      "basis": "completed-close",
+      "label": "USD/KRW 12/2 종가 기준"
+    },
+    "weightRows": 504,
+    "weightAsOf": "2026-12-01",
+    "weightSum": 99.89999999999989,
+    "fundObservedWeight": 5.92
+  },
+  "controls": {
+    "inverse": {
+      "ok": true,
+      "rate": 1300,
+      "inverted": true,
+      "leg": {
+        "from": "KRW",
+        "to": "USD",
+        "rate": 0.0007692307692307692,
+        "observedAt": "2026-12-02T00:00:00.000Z",
+        "source": "previous"
+      }
+    },
+    "edgeHours": 72,
+    "mixedCostImport": {
+      "positions": [
+        {
+          "ticker": "AAPL",
+          "qty": 3
+        }
+      ],
+      "notes": [
+        {
+          "ticker": "AAPL",
+          "rows": 2,
+          "priced": false
+        }
+      ]
+    },
+    "olderTrendUnitFailures": []
+  },
+  "replay": {
+    "malformedFx": {
+      "booleanRate": [
+        {
+          "from": "USD",
+          "to": "KRW",
+          "rate": 1,
+          "observedAt": "2026-11-30T14:54:00.000Z",
+          "source": "fixture"
+        }
+      ],
+      "blankAmount": {
+        "ok": true,
+        "value": 0,
+        "rate": 1,
+        "leg": null,
+        "inverted": false
+      }
+    },
+    "fxDate": {
+      "futureFx": {
+        "pair": "USD/KRW",
+        "rate": 1700,
+        "date": "2026-12-04",
+        "prevRate": 1300,
+        "basis": "completed-close",
+        "label": "USD/KRW 12/4 종가 기준"
+      },
+      "lateFx": {
+        "pair": "USD/KRW",
+        "rate": 1700,
+        "date": "2026-12-04",
+        "prevRate": 1300,
+        "basis": "completed-close",
+        "label": "USD/KRW 12/4 종가 기준"
+      },
+      "staleFx": null
+    },
+    "holdingsFeed": {
+      "date": null,
+      "listedRows": 450,
+      "uniqueTickers": 449,
+      "visiblePreflightWouldPass": true,
+      "checkedPublishedUniqueTickers": 504,
+      "datedControl": {
+        "asOfDate": "2026-12-01",
+        "rows": [
+          {
+            "sym": "BRK-B",
+            "name": "BERKSHIRE HATHAWAY, INC",
+            "sector": "Financials",
+            "weight": 1.2
+          }
+        ]
+      }
+    },
+    "valuation": {
+      "usdOnly": {
+        "valuation": 132748,
+        "paid": null,
+        "pnl": null,
+        "cash": 132748,
+        "assets": 265496,
+        "currencyState": "converted-with-declared-rates"
+      },
+      "withUnknownCost": {
+        "valuation": null,
+        "paid": null,
+        "pnl": null,
+        "cash": 132748,
+        "assets": null,
+        "currencyState": "mixed-without-conversion"
+      },
+      "withExplicitYen": {
+        "valuation": 132748,
+        "paid": 81000,
+        "pnl": 51748,
+        "cash": 132748,
+        "assets": 265496,
+        "currencyState": "converted-with-declared-rates"
+      },
+      "costCase": {
+        "valuation": 132748,
+        "paid": 132748,
+        "pnl": 0,
+        "cash": 0,
+        "assets": 132748,
+        "currencyState": "converted-with-declared-rates"
+      }
+    },
+    "etf": {
+      "previousTicker": {
+        "available": true,
+        "viaApplied": 100.00000000000102,
+        "overlap": {
+          "symbol": "NVDA",
+          "direct": 100,
+          "via": 5.925925925925926,
+          "sector": "Technology",
+          "sectorFromIndex": true,
+          "etfs": [
+            "SPLG"
+          ],
+          "bond": false,
+          "total": 105.92592592592592,
+          "pct": 52.96296296296287,
+          "directPct": 49.99999999999991,
+          "viaPct": 2.962962962962957
+        },
+        "effectiveN": 3.508832748050907
+      },
+      "currentTicker": {
+        "available": false
+      },
+      "currentSpread": {
+        "ok": null,
+        "held": "ETF 구성 미확인",
+        "n": 2
+      },
+      "recognizedAlongsideCurrent": {
+        "trackers": [
+          "SPY"
+        ],
+        "unexpanded": [
+          "SPYM"
+        ]
+      }
+    },
+    "trend": {
+      "undated": {
+        "available": true,
+        "asOf": "2026-11-13",
+        "from": "2026-11-12",
+        "window": "1일",
+        "points": [
+          {
+            "date": "2026-11-12",
+            "label": "1일",
+            "bookPct": 0,
+            "indexPct": 0
+          },
+          {
+            "date": "2026-11-13",
+            "label": "현재",
+            "bookPct": 10.000000000000009,
+            "indexPct": 5.000000000000004
+          }
+        ],
+        "bookPct": 10.000000000000009,
+        "indexPct": 5.000000000000004,
+        "gapPp": 5.000000000000004,
+        "coveredShare": 1,
+        "holdings": 1,
+        "coveredHoldings": 1,
+        "missing": [],
+        "offDate": [],
+        "fxIncluded": false,
+        "indexFxIncluded": false,
+        "fxBehind": false,
+        "fxAsOf": null
+      },
+      "datedBehind": {
+        "available": false,
+        "reason": "session-date",
+        "asOf": "2026-11-13",
+        "offDate": [
+          [
+            "AAA",
+            "2026-11-12"
+          ]
+        ]
+      },
+      "datedSame": {
+        "available": true,
+        "asOf": "2026-11-13",
+        "from": "2026-11-12",
+        "window": "1일",
+        "points": [
+          {
+            "date": "2026-11-12",
+            "label": "1일",
+            "bookPct": 0,
+            "indexPct": 0
+          },
+          {
+            "date": "2026-11-13",
+            "label": "현재",
+            "bookPct": 10.000000000000009,
+            "indexPct": 5.000000000000004
+          }
+        ],
+        "bookPct": 10.000000000000009,
+        "indexPct": 5.000000000000004,
+        "gapPp": 5.000000000000004,
+        "coveredShare": 1,
+        "holdings": 1,
+        "coveredHoldings": 1,
+        "missing": [],
+        "offDate": [],
+        "fxIncluded": false,
+        "indexFxIncluded": false,
+        "fxBehind": false,
+        "fxAsOf": null
+      },
+      "asOfNotInIndex": {
+        "available": true,
+        "asOf": "2026-11-13",
+        "from": "2026-11-11",
+        "window": "1일",
+        "points": [
+          {
+            "date": "2026-11-11",
+            "label": "1일",
+            "bookPct": 0,
+            "indexPct": 0
+          },
+          {
+            "date": "2026-11-13",
+            "label": "현재",
+            "bookPct": 10.000000000000009,
+            "indexPct": 5.000000000000004
+          }
+        ],
+        "bookPct": 10.000000000000009,
+        "indexPct": 5.000000000000004,
+        "gapPp": 5.000000000000004,
+        "coveredShare": 1,
+        "holdings": 1,
+        "coveredHoldings": 1,
+        "missing": [],
+        "offDate": [],
+        "fxIncluded": false,
+        "indexFxIncluded": false,
+        "fxBehind": false,
+        "fxAsOf": null
+      }
+    },
+    "attribution": {
+      "unstampedAttribution": {
+        "available": true,
+        "window": "3개월(63거래일, 11/13 종가까지)",
+        "totalPct": 21,
+        "blendedPct": 5,
+        "blendedLabel": "SPY",
+        "excessPct": 16,
+        "components": [
+          {
+            "id": "market",
+            "label": "지수",
+            "pct": 5
+          },
+          {
+            "id": "sector",
+            "label": "섹터",
+            "pct": 0
+          },
+          {
+            "id": "stock",
+            "label": "종목 선택",
+            "pct": 5
+          },
+          {
+            "id": "fx",
+            "label": "환율",
+            "pct": 11
+          }
+        ],
+        "excess": [
+          {
+            "id": "sector",
+            "label": "섹터",
+            "pct": 0
+          },
+          {
+            "id": "stock",
+            "label": "종목 선택",
+            "pct": 5
+          },
+          {
+            "id": "fx",
+            "label": "환율",
+            "pct": 11
+          },
+          {
+            "id": "cash",
+            "label": "현금",
+            "pct": 0
+          }
+        ],
+        "cashSharePct": 0,
+        "cashDeclared": false,
+        "coveredPct": 100,
+        "sectorMappedPct": 0,
+        "fxAsOf": null,
+        "fxHoldingsPct": 100,
+        "topStock": [
+          {
+            "symbol": "AAA",
+            "stockPct": 5
+          }
+        ],
+        "sectorBasisHeld": [],
+        "skipped": []
+      },
+      "nullStampAttribution": {
+        "available": false,
+        "skipped": [
+          {
+            "symbol": "AAA",
+            "value": 100,
+            "reason": "fx-basis-mismatch",
+            "rBasis": "2026-11-13",
+            "fxBasis": null
+          }
+        ]
+      },
+      "alignedAttribution": {
+        "available": true,
+        "window": "3개월(63거래일, 11/13 종가까지)",
+        "totalPct": 21,
+        "blendedPct": 5,
+        "blendedLabel": "SPY",
+        "excessPct": 16,
+        "components": [
+          {
+            "id": "market",
+            "label": "지수",
+            "pct": 5
+          },
+          {
+            "id": "sector",
+            "label": "섹터",
+            "pct": 0
+          },
+          {
+            "id": "stock",
+            "label": "종목 선택",
+            "pct": 5
+          },
+          {
+            "id": "fx",
+            "label": "환율",
+            "pct": 11
+          }
+        ],
+        "excess": [
+          {
+            "id": "sector",
+            "label": "섹터",
+            "pct": 0
+          },
+          {
+            "id": "stock",
+            "label": "종목 선택",
+            "pct": 5
+          },
+          {
+            "id": "fx",
+            "label": "환율",
+            "pct": 11
+          },
+          {
+            "id": "cash",
+            "label": "현금",
+            "pct": 0
+          }
+        ],
+        "cashSharePct": 0,
+        "cashDeclared": false,
+        "coveredPct": 100,
+        "sectorMappedPct": 0,
+        "fxAsOf": "2026-11-13",
+        "fxHoldingsPct": 100,
+        "topStock": [
+          {
+            "symbol": "AAA",
+            "stockPct": 5
+          }
+        ],
+        "sectorBasisHeld": [],
+        "skipped": []
+      }
+    },
+    "accountLedger": {
+      "approximation": {
+        "twr": 0.10000000000000009,
+        "exact": false,
+        "convention": "time-weighted-boundary-approximation"
+      },
+      "markedFlow": {
+        "twr": 0.06666666666666665,
+        "exact": true,
+        "convention": "time-weighted-subperiod-chain"
+      },
+      "zeroFinalBalance": {
+        "retainedMarks": 1,
+        "code": "account-input-incomplete"
+      },
+      "endDateDepositOverEndingAssets": {
+        "twr": -2.6,
+        "status": "ready",
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-02-01",
+            "startValue": 100,
+            "endValue": 40,
+            "netFlow": 200,
+            "periodReturn": -2.6
+          }
+        ]
+      }
+    }
+  }
+}

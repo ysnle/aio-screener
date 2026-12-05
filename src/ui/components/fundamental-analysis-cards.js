@@ -68,7 +68,7 @@ export function dupontCard(doc, history, { financial = false, fundamentals = nul
   card.setAttribute('aria-label', '수익성의 구조, 듀폰 분해');
   const latest = read.columns?.at(-1);
   const basisWord = (basis) => (basis === 'average' ? '평균 자산·자본' : '기말 자산·자본');
-  card.append(cardHead(doc, '수익성의 구조, 듀폰 분해', latest ? `${latest.label}, ${basisWord(latest.basis)}` : 'SEC 연간 공시'));
+  card.append(cardHead(doc, 'ROE를 만든 세 요인(이익률·회전·부채)', latest ? `${latest.label}, ${basisWord(latest.basis)}` : 'SEC 연간 공시'));
   if (read.state === 'pending') { card.append(pendingNote(doc, '듀폰 분해')); return card; }
   if (read.state !== 'ready') { card.append(unavailable(doc, read.reason)); return card; }
   // The equation for the latest year (design 3d): 순이익률 × 자산회전율 × 재무 레버리지 = ROE.
@@ -121,7 +121,7 @@ export function reverseDcfCard(doc, root, { history, fundamentals, close, financ
   card.dataset.analysis = 'reverse-dcf';
   card.dataset.state = inputs.state;
   card.setAttribute('aria-label', '가격이 말하는 기대, 역 DCF');
-  card.append(cardHead(doc, '가격이 말하는 기대, 역 DCF', inputs.state === 'ready' ? `${inputs.label} 잉여현금흐름, ${inputs.priceDate} 종가` : null, { text: '가정에 따라 달라지는 계산', className: 'sx-chip--neutral' }));
+  card.append(cardHead(doc, '지금 주가에 담긴 성장 가정', inputs.state === 'ready' ? `${inputs.label} 잉여현금흐름, ${inputs.priceDate} 종가` : null, { text: '가정에 따라 달라지는 계산', className: 'sx-chip--neutral' }));
   if (inputs.state !== 'ready') { card.append(unavailable(doc, inputs.reason)); return card; }
   const assumptions = reverseDcfAssumptions(root?._aioReverseDcfAssumptions);
   const facts = el(doc, 'div', null, 'v2-rdcf-facts');
@@ -258,8 +258,11 @@ export function surpriseCard(doc, read) {
   card.append(cardHead(doc, '예상 대비 실제 EPS', `최근 ${read.rows.length}개 분기, 조정 EPS`));
   const n = read.rows.length;
   // The bars below carry each quarter's two EPS; the lede counts the beats and names the last quarter's gap.
-  const lede = `최근 ${n}개 분기 중 ${read.beats}번 예상을 넘었습니다${read.average != null ? `, 차이 평균 ${signedText(read.average, 1, '%')}` : ''}. 직전 분기 실제 ${usd2(read.latest.actual)}, 예상 ${usd2(read.latest.estimate)}.`;
+  const oneOff = read.rows.filter((row) => row.oneOff);
+  const lede = `최근 ${n}개 분기 중 ${read.beats}번 예상을 넘었습니다${read.average != null ? `, 차이 평균 ${signedText(read.average, 1, '%')}${oneOff.length ? '(표시한 분기 제외)' : ''}` : ''}. 직전 분기 실제 ${usd2(read.latest.actual)}, 예상 ${usd2(read.latest.estimate)}.`;
   card.append(el(doc, 'p', lede, 'v2-analysis-lede'));
+  // A quarter whose net income carried a gain outside the business (quarter-read.js oneOffQuarters) is named in words.
+  for (const row of oneOff) card.append(el(doc, 'p', `${row.quarter} 분기는 일회성 이익이 섞인 것으로 보입니다. 순이익률 ${row.oneOff.margin.toFixed(1)}%로 다른 분기(중앙값 ${row.oneOff.median.toFixed(1)}%)보다 크게 높아, 이 분기 EPS를 본업 이익으로 읽지 않습니다.`, 'v2-analysis-lede v2-surprise__one-off'));
   const scale = fiscalBarGeometry(read.rows.flatMap((row) => [row.estimate, row.actual]));
   const box = el(doc, 'div', null, 'fiscal-bars');
   box.style.setProperty('--fiscal-zero', `${scale.baseline.toFixed(3)}%`);
@@ -277,7 +280,7 @@ export function surpriseCard(doc, read) {
       bar.title = `${row.quarter} 분기 ${label} EPS ${usd2(row[field])}`;
       stack.append(bar);
     }
-    col.append(values, stack, el(doc, 'span', `${row.quarter} 분기`, 'fiscal-year'),
+    col.append(values, stack, el(doc, 'span', `${row.quarter} 분기${row.oneOff ? ', 일회성 포함' : ''}`, 'fiscal-year'),
       el(doc, 'span', row.surprise == null ? '차이 계산 불가' : `차이 ${signedText(row.surprise, 1, '%')}`, `fiscal-margin${row.actual < row.estimate ? ' is-loss' : ''}`));
     box.append(col);
   }
@@ -337,9 +340,13 @@ export function marginCashCard(doc, read, { financial = false } = {}) {
   if (cash && !financial) {
     const what = cash.shortTermInvestments != null ? '현금·단기투자' : '현금성 자산';
     const debt = debtLabel(cash.debtBasis);
-    lines.append(el(doc, 'li', cash.debt == null ? `${what} ${formatUsdShort(cash.liquid)}, ${debt} 자료 없음`
-      : cash.investmentsMissing ? `${what} ${formatUsdShort(cash.liquid)}, ${debt} ${formatUsdShort(cash.debt)} — 단기투자가 이번 연도에 수집되지 않아(전년에는 있음) 순현금 계산 보류(${read.label} 말)`
-        : `${what} ${formatUsdShort(cash.liquid)} 대 ${debt} ${formatUsdShort(cash.debt)} — ${cash.net >= 0 ? `순현금 ${formatUsdShort(cash.net)}` : `순부채 ${formatUsdShort(-cash.net)}`}(${read.label} 말)`));
+    // Without the year's debt or short-term investments the line prints what was filed; why there is no net line is the hover.
+    const line = el(doc, 'li', cash.debt == null ? `${what} ${formatUsdShort(cash.liquid)}(${read.label} 말)`
+      : cash.investmentsMissing ? `${what} ${formatUsdShort(cash.liquid)}, ${debt} ${formatUsdShort(cash.debt)}(${read.label} 말)`
+        : `${what} ${formatUsdShort(cash.liquid)} 대 ${debt} ${formatUsdShort(cash.debt)} — ${cash.net >= 0 ? `순현금 ${formatUsdShort(cash.net)}` : `순부채 ${formatUsdShort(-cash.net)}`}(${read.label} 말)`);
+    if (cash.debt == null) line.title = `${debt}이 이번 연도 공시 수집본에 없어 순현금을 계산하지 않았습니다.`;
+    else if (cash.investmentsMissing) line.title = '단기투자가 이번 연도 공시 수집본에 없어(전년에는 있음) 순현금을 계산하지 않았습니다.';
+    lines.append(line);
   }
   const cap = read.capital;
   const capital = [cap.sbcRatio != null ? `주식보상 매출의 ${cap.sbcRatio.toFixed(1)}%` : null, cap.buybacks != null ? `자사주 매입 ${formatUsdShort(cap.buybacks)}` : null, cap.dividends != null ? `배당 ${formatUsdShort(cap.dividends)}` : null].filter(Boolean);
@@ -365,7 +372,7 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
   const peers = read.rows.slice(1);
   const median = (field) => medianOf(peers.map((row) => row[field]).filter((v) => v != null));
   // The lede says which way the company sits against the theme median on each measure; the numbers are the table's.
-  const sides = [['growth', '매출 성장'], ['margin', '순이익률'], ['roe', 'ROE'], ['ps', 'PSR']].map(([field, label]) => {
+  const sides = [['growth', '매출 성장'], ['margin', '순이익률'], ['roe', '자기자본이익률'], ['ps', '매출 대비 주가']].map(([field, label]) => {
     const mid = median(field);
     return own[field] != null && mid != null && own[field] !== mid ? [label, own[field] > mid] : null;
   }).filter(Boolean);
@@ -380,7 +387,7 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
   // them, ROE on each fiscal year; the period column names each company's own basis.
   table.append(el(doc, 'caption', `${peerBasisText(read.basis)} 자료 없음은 0이 아닙니다`));
   const head = el(doc, 'thead'); const headRow = el(doc, 'tr');
-  for (const label of ['기업', '기준', '매출 성장', '순이익률', 'ROE', 'PER', 'PSR']) { const th = el(doc, 'th', label); th.scope = 'col'; headRow.append(th); }
+  for (const label of ['기업', '기준', '매출 성장', '순이익률', '자기자본이익률(ROE)', '이익 대비 주가(PER)', '매출 대비 주가(PSR)']) { const th = el(doc, 'th', label); th.scope = 'col'; headRow.append(th); }
   head.append(headRow); table.append(head);
   const body = el(doc, 'tbody');
   const pctCell = (value) => (value == null ? '—' : `${value.toFixed(1)}%`);

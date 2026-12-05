@@ -47,15 +47,8 @@ function evidenceFold(doc, investigation) {
   return fold;
 }
 
-/**
- * 오늘's "AI 읽기" line: the investigation's verdict only when it is confirmed — verified, every question answered, and a
- * report or an official release behind it. An inference ("확인할 수 없어 추론으로 남는다") stays on 브리핑's 해설.
- */
-export function confirmedVerdict(root, basis) {
-  const investigation = basis ? serverInvestigation(root, { basis }) : null;
-  if (investigation?.status !== 'verified' || investigation.unknowns?.length || !investigation.causes?.some((cause) => cause.kind === 'news' || cause.kind === 'official')) return null;
-  return investigation.verdict || null;
-}
+// 오늘's confirmed verdict line is read beside the admission rule (server-investigation.js confirmedVerdict).
+export { confirmedVerdict } from '../../data/server-investigation.js';
 
 /**
  * Paints `#briefing-investigation` (브리핑's 해설) for the close `basis`. Returns whether something is shown.

@@ -11,6 +11,7 @@ import { fearGreedBand as publishedFearGreedBand } from '../../domain/market/sen
 import { createTrendChart } from './trend-chart.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { sentimentNextCheck, sentimentVerdictLink } from '../../domain/market/sentiment/sentiment-link.js';
 import { renderNextSteps } from './page-flow.js';
 import { el } from './dom.js';
 import { gaugeBar } from './gauge-bar.js';
@@ -22,7 +23,7 @@ import { historyWaitText } from './data-state.js';
 import { indicatorRow, kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { renderScreenReading } from './screen-reading.js';
 import { renderStoryTie } from './story-tie.js';
-import { temperatureMethodNodes } from './market-temperature.js';
+import { temperatureBridgeInput, temperatureMethodNodes } from './market-temperature.js';
 
 const CHIP_TONE = Object.freeze({ favorable: 'good', burden: 'warn', neutral: 'neutral', unknown: 'neutral' });
 const shortTitle = (card) => card.title.replace(/ \(.*\)$/, '');
@@ -43,19 +44,24 @@ function cardRow(doc, card) {
 
 // The 심리 verdict's contributions (sentiment-model.js sentimentContributions): one bar per component from the middle of
 // its one-year rank (50) — left toward 공포 쪽, right toward 과열 쪽 — with the rank and the side it adds to the count.
+// The component's name on the face in plain words (the model keeps its own label for the AI and the raw table).
+const PART_FACE = Object.freeze({ '정크본드 수요': '고위험 회사채 수요' });
+/** A rank window in months, not sessions: 164 → "최근 약 8개월"; a full year of sessions or more, or unknown → "최근 1년". */
+export const sampleWords = (sessions) => (!Number.isFinite(sessions) || sessions >= RULES.technical.fullYearSessions ? '최근 1년' : `최근 약 ${Math.max(1, Math.round(sessions / 21))}개월`);
+
 function contributionBars(doc, c) {
   const rows = c.rows.filter((row) => Number.isFinite(row.score));
   if (!rows.length) return null;
   const node = el(doc, 'figure', null, 'fig fig-bars senti-parts');
   node.setAttribute('role', 'img');
   node.setAttribute('aria-label', `심리 판정 구성 요소: ${rows.map((row) => `${row.label} ${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`).join(', ')}`);
-  const caption = el(doc, 'figcaption', `${c.sample != null ? `최근 ${c.sample}거래일` : '1년'} 중 위치`, 'fig__title');
-  caption.title = `백분위, 가운데 50 · ${RULES.sentiment.fearRankAtOrBelow} 이하 ${SENTIMENT_SIDE_WORDS.fear}, ${RULES.sentiment.greedRankAtOrAbove} 이상 ${SENTIMENT_SIDE_WORDS.greed}`;
+  const caption = el(doc, 'figcaption', `${sampleWords(c.sample)} 안에서의 위치 (0 가장 낮음, 100 가장 높음)`, 'fig__title');
+  caption.title = `${c.sample != null ? `최근 ${c.sample}거래일 ` : ''}백분위, 가운데 50 · ${RULES.sentiment.fearRankAtOrBelow} 이하 ${SENTIMENT_SIDE_WORDS.fear}, ${RULES.sentiment.greedRankAtOrAbove} 이상 ${SENTIMENT_SIDE_WORDS.greed}`;
   node.append(caption);
   for (const row of rows) {
     const line = el(doc, 'div', null, 'fig-bars__row');
     line.dataset.side = row.side;
-    line.append(el(doc, 'span', row.label, 'fig-bars__label'), signedBar(doc, row.score - 50, 50, { tone: 'flat', digits: 0 }), el(doc, 'span', `${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`, 'fig-bars__value'));
+    line.append(el(doc, 'span', PART_FACE[row.label] || row.label, 'fig-bars__label'), signedBar(doc, row.score - 50, 50, { tone: 'flat', digits: 0 }), el(doc, 'span', `${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`, 'fig-bars__value'));
     node.append(line);
   }
   return node;
@@ -124,6 +130,19 @@ function paintCounter(doc, counter) {
   node.hidden = false;
 }
 
+// The line under the hero that ties 심리 to the verdict and 시장 폭 (sentiment-link.js), with a button to 시장 폭.
+function paintVerdictLink(doc, text) {
+  const hero = doc.getElementById('sentiment-hero');
+  let node = doc.getElementById('sentiment-verdict-link');
+  if (!text || !hero) { node?.remove(); return; }
+  if (!node) { node = el(doc, 'p', null, 'regime-read sentiment-verdict-link'); node.id = 'sentiment-verdict-link'; hero.insertAdjacentElement('afterend', node); }
+  const button = el(doc, 'button', '시장 폭 →', 'flow-next-link story-tie__link');
+  button.type = 'button';
+  button.dataset.action = 'showPage';
+  button.dataset.arg = 'breadth';
+  node.replaceChildren(doc.createTextNode(`${text} `), button);
+}
+
 export function renderSentimentBoard({ documentRef: doc, root }) {
   const page = doc?.getElementById('page-sentiment');
   if (!page) return null;
@@ -144,9 +163,13 @@ export function renderSentimentBoard({ documentRef: doc, root }) {
   const synthesis = doc.getElementById('sentiment-synthesis');
   if (synthesis) synthesis.replaceChildren(...(model.tally.length ? model.tally.map((text) => el(doc, 'span', text, 'sx-chip sx-chip--sm sx-chip--neutral')) : [doc.createTextNode('기준일에 맞는 심리 지표 관측 없음')]));
   paintCounter(doc, sentimentCounter({ model, regime }));
+  paintVerdictLink(doc, [sentimentVerdictLink(regime, axis), sentimentNextCheck(model.cards.find((card) => card.contributions)?.contributions)].filter(Boolean).join(' '));
   renderFearGreedGauge(doc, model.cards.find((card) => card.id === 'fg'));
-  renderStoryTie({ documentRef: doc, root, screen: 'sentiment' });
-  renderScreenReading({ documentRef: doc, root, screen: 'sentiment', shownBasis: model.asOf || null });
+  const bridge = { ...temperatureBridgeInput(root), fearGreedBand: model.cards.find((card) => card.id === 'fg')?.state?.label || null, sentimentState: axis?.state || null };
+  // The head is the verdict against the fear gauge (bridges.js fear-greed-verdict); the cooling clause is the 가격 온도
+  // block's own reading (market-temperature.js), beside the tiles it explains.
+  const tie = renderStoryTie({ documentRef: doc, root, screen: 'sentiment', context: { bridge, headBefore: 'sentiment-hero', elsewhere: ['cooling-range'] } });
+  renderScreenReading({ documentRef: doc, root, screen: 'sentiment', shownBasis: model.asOf || null, rule: tie.rule });
   renderNextSteps(doc, doc.getElementById('sentiment-next'));
   const board = doc.getElementById('sentiment-card-grid');
   if (board) board.replaceChildren(...model.cards.map((card) => cardRow(doc, card)));

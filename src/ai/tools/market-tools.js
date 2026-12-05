@@ -279,7 +279,7 @@ function flowTheme(root, view, market, asked, now = Date.now()) {
 
 const moneyFlow = {
   name: 'money_flow',
-  description: '테마 화면과 같은 섹터·테마 흐름을 돌려준다. overview: 미국 11개 섹터의 기간 수익률 순위(화면 기본 기간, SPY 대비)와 미국·한국 테마를 단계(주도 지속, 추세 속 조정, 약세 지속 등)로 묶은 1개월·긴 추세 수익률. theme: 한 테마의 단계 근거와 구성 종목(3개월 수익률 높은 순, 1개월·3개월 수익률, 52주 고점 대비, 시총). 돈이 어디로 가는지는 overview로 섹터와 단계를 본 뒤 앞선 테마를 theme으로 내려가고, 종목 하나는 다른 도구로 본다.',
+  description: '테마 화면과 같은 섹터·테마 흐름을 돌려준다. overview: 미국 11개 섹터의 기간 수익률 순위(화면 기본 기간, SPY 대비)와 미국·한국 테마를 단계(선도 지속, 선도 속 조정, 후행 지속 등)로 묶은 1개월·긴 추세 수익률. theme: 한 테마의 단계 근거와 구성 종목(3개월 수익률 높은 순, 1개월·3개월 수익률, 52주 고점 대비, 시총). 돈이 어디로 가는지는 overview로 섹터와 단계를 본 뒤 앞선 테마를 theme으로 내려가고, 종목 하나는 다른 도구로 본다.',
   parameters: objectSchema({
     market: { type: 'string', enum: Object.keys(FLOW_MARKETS), description: 'ALL 미국 먼저 한국 뒤, US 미국, KR 한국. 질문이 시장을 말하지 않으면 ALL(한국 종목·코스피를 물을 때만 KR). theme에서는 테마를 찾을 시장' },
     level: { type: 'string', enum: ['overview', 'theme'], description: 'overview 섹터와 모든 테마의 단계, theme 한 테마의 상세' },

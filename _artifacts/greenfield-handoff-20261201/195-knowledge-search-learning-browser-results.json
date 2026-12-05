@@ -1,0 +1,422 @@
+{
+  "before": {
+    "digest": "ee534a6e776636cb4eb5438e5ebb3198c3b7093f65438f225c198a1fac29b4cf",
+    "sourceSha": "bda2aafa69431efce1735601616910b1babd2981",
+    "appRevision": "v60.85",
+    "deploymentRunId": 47483536407,
+    "deployedAt": "2026-12-05T05:23:17.940Z"
+  },
+  "after": {
+    "digest": "ee534a6e776636cb4eb5438e5ebb3198c3b7093f65438f225c198a1fac29b4cf",
+    "sourceSha": "bda2aafa69431efce1735601616910b1babd2981",
+    "appRevision": "v60.85",
+    "deploymentRunId": 47483536407,
+    "deployedAt": "2026-12-05T05:23:17.940Z"
+  },
+  "files": {
+    "search-index.json": {
+      "digest": "eaefa225fa9d7985d6a9c0a4a3981d0e2cb32e31504f5a686178991f4dbcc0d0",
+      "matches": true
+    },
+    "ai-retrieval-index.json": {
+      "digest": "5b05027cc5aad83bfa3239de86c27ec10921b062d46e63bcb80076f2efc86fa4",
+      "matches": true
+    },
+    "articles.json": {
+      "digest": "0dc1bb053d6704ca216780998e13dfcf0758eeb76e2587b14c82328382c5ae78",
+      "matches": true
+    },
+    "learning-graph.json": {
+      "status": 404,
+      "distribution": "build-only"
+    },
+    "route-targets.json": {
+      "digest": "8d4c342ab6b80cf996445262b0a66ac7170a6182f0015ab536710c95c680d4d4",
+      "matches": true
+    }
+  },
+  "views": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "errors": [],
+      "failure": null,
+      "step": "done",
+      "queries": [
+        {
+          "query": "HBM이 뭐야",
+          "summary": "일치하는 항목이 없습니다.",
+          "rows": [],
+          "role": "listbox",
+          "expanded": "true"
+        },
+        {
+          "query": "ROIC/WACC",
+          "summary": "일치하는 항목이 없습니다.",
+          "rows": [],
+          "role": "listbox",
+          "expanded": "true"
+        },
+        {
+          "query": "PER",
+          "summary": "찾은 범위, 용어 사전 4, 분석 노트 8, 개념 6, 대가 보유 종목 2, 산업 지도 4, AI 기초 1 — 상위 12개 표시",
+          "rows": [
+            {
+              "id": "glossary:PER (P/E Ratio)",
+              "label": "PER (P/E Ratio)"
+            },
+            {
+              "id": "frame:contract-duration-multiple",
+              "label": "경기순환주의 낮은 PER을 이익 지속 기간의 할인으로 읽고, 장기 계약이 그 할인을 얼마나 줄이는지 계산"
+            },
+            {
+              "id": "frame:valuation-cycle",
+              "label": "낮은 PER과 넓은 일드갭이 상승으로 이어지지 않는 이유 — 이익 정점 의심"
+            },
+            {
+              "id": "concept:cyclical-per",
+              "label": "경기순환주의 PER 역설"
+            },
+            {
+              "id": "manager:appaloosa-management",
+              "label": "David Tepper"
+            },
+            {
+              "id": "frame:growth-acceleration-peak",
+              "label": "매출 증가율이 최고여도 그 증가율이 오르는 속도(가속도)가 꺾이면 주가가 먼저 꺾일 수 있고, 기저효과가 가속도를 마이너스로 만드는 구조와 첫 하락 뒤 조정과 약세장을 가르는 선"
+            },
+            {
+              "id": "frame:cycle-top-two-clocks",
+              "label": "사이클 업종 주가 고점의 두 시계"
+            },
+            {
+              "id": "frame:reit",
+              "label": "순영업소득 증가와 자산가치 하락 — 자본환원율"
+            },
+            {
+              "id": "frame:risk-weight-vs-cap-weight",
+              "label": "업종 노출을 비중 × 베타(위험 기여)로 재고, 지수 고점일을 기준점으로 하위 분야를 비교"
+            },
+            {
+              "id": "frame:price-revision-matrix",
+              "label": "조정의 질을 낙폭이 아니라 그 사이 이익 추정치 방향으로 판정"
+            },
+            {
+              "id": "frame:supply-relief-margin",
+              "label": "주가 조정·이익 정점·산업 둔화의 구분과 병목 해소의 이익 경로"
+            },
+            {
+              "id": "concept:pct-vs-pp",
+              "label": "%와 %p(퍼센트포인트)"
+            }
+          ],
+          "role": "listbox",
+          "expanded": "true"
+        },
+        {
+          "query": "HBM",
+          "summary": "찾은 범위, 분석 노트 5, 개념 1, 산업 지도 1, AI 기초 1, 개념 지도 2",
+          "rows": [
+            {
+              "id": "frame:memory-cycle-lead",
+              "label": "메모리 가격 수준과 주가의 선후 — 변화율·재고·추정치 수정"
+            },
+            {
+              "id": "frame:tech-claim-stages",
+              "label": "발표·샘플·양산·수율·고객 인증·점유율과 제품 시장의 구분"
+            },
+            {
+              "id": "frame:bottleneck-pricing-power",
+              "label": "AI 노출 비중보다 기존 고객의 가격민감도가 가격 인상을 정하는 구조"
+            },
+            {
+              "id": "frame:memory-optics",
+              "label": "HBM과 광 인터커넥트의 역할 분담"
+            },
+            {
+              "id": "concept:hbm",
+              "label": "HBM (고대역폭 메모리)"
+            },
+            {
+              "id": "atlas:memory-dram-hbm",
+              "label": "DRAM·HBM"
+            },
+            {
+              "id": "atlas-foundation:hbm",
+              "label": "HBM"
+            },
+            {
+              "id": "principles-node:hbm-system-bottleneck",
+              "label": "HBM 시스템 병목"
+            },
+            {
+              "id": "principles-node:memory-hbm",
+              "label": "메모리·HBM"
+            },
+            {
+              "id": "frame:ai-capex-payback",
+              "label": "설비투자 대비 매출, 자금 조달, 주문으로 이어지는 시차"
+            }
+          ],
+          "role": "listbox",
+          "expanded": "true"
+        }
+      ],
+      "keyboard": {
+        "active": "aio-listbox-2-option-0",
+        "expanded": "true",
+        "focused": true,
+        "destination": "#principles?mode=frames&node=memory-cycle-lead"
+      },
+      "lesson": {
+        "url": "#principles?lesson=A1",
+        "lesson": "A1",
+        "controls": 0,
+        "summary": "서가\n476편, 7개 컬렉션, 84개 주제, 2편 열어 봄\n펼치기",
+        "opened": [
+          "frame:memory-cycle-lead",
+          "principles-lesson:A1"
+        ],
+        "bounds": [
+          1440,
+          1440
+        ]
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "failure": null,
+      "step": "done",
+      "queries": [
+        {
+          "query": "HBM이 뭐야",
+          "summary": "일치하는 항목이 없습니다.",
+          "rows": [],
+          "role": "listbox",
+          "expanded": "true"
+        },
+        {
+          "query": "ROIC/WACC",
+          "summary": "일치하는 항목이 없습니다.",
+          "rows": [],
+          "role": "listbox",
+          "expanded": "true"
+        },
+        {
+          "query": "PER",
+          "summary": "찾은 범위, 용어 사전 4, 분석 노트 8, 개념 6, 대가 보유 종목 2, 산업 지도 4, AI 기초 1 — 상위 12개 표시",
+          "rows": [
+            {
+              "id": "glossary:PER (P/E Ratio)",
+              "label": "PER (P/E Ratio)"
+            },
+            {
+              "id": "frame:contract-duration-multiple",
+              "label": "경기순환주의 낮은 PER을 이익 지속 기간의 할인으로 읽고, 장기 계약이 그 할인을 얼마나 줄이는지 계산"
+            },
+            {
+              "id": "frame:valuation-cycle",
+              "label": "낮은 PER과 넓은 일드갭이 상승으로 이어지지 않는 이유 — 이익 정점 의심"
+            },
+            {
+              "id": "concept:cyclical-per",
+              "label": "경기순환주의 PER 역설"
+            },
+            {
+              "id": "manager:appaloosa-management",
+              "label": "David Tepper"
+            },
+            {
+              "id": "frame:growth-acceleration-peak",
+              "label": "매출 증가율이 최고여도 그 증가율이 오르는 속도(가속도)가 꺾이면 주가가 먼저 꺾일 수 있고, 기저효과가 가속도를 마이너스로 만드는 구조와 첫 하락 뒤 조정과 약세장을 가르는 선"
+            },
+            {
+              "id": "frame:cycle-top-two-clocks",
+              "label": "사이클 업종 주가 고점의 두 시계"
+            },
+            {
+              "id": "frame:reit",
+              "label": "순영업소득 증가와 자산가치 하락 — 자본환원율"
+            },
+            {
+              "id": "frame:risk-weight-vs-cap-weight",
+              "label": "업종 노출을 비중 × 베타(위험 기여)로 재고, 지수 고점일을 기준점으로 하위 분야를 비교"
+            },
+            {
+              "id": "frame:price-revision-matrix",
+              "label": "조정의 질을 낙폭이 아니라 그 사이 이익 추정치 방향으로 판정"
+            },
+            {
+              "id": "frame:supply-relief-margin",
+              "label": "주가 조정·이익 정점·산업 둔화의 구분과 병목 해소의 이익 경로"
+            },
+            {
+              "id": "concept:pct-vs-pp",
+              "label": "%와 %p(퍼센트포인트)"
+            }
+          ],
+          "role": "listbox",
+          "expanded": "true"
+        },
+        {
+          "query": "HBM",
+          "summary": "찾은 범위, 분석 노트 5, 개념 1, 산업 지도 1, AI 기초 1, 개념 지도 2",
+          "rows": [
+            {
+              "id": "frame:memory-cycle-lead",
+              "label": "메모리 가격 수준과 주가의 선후 — 변화율·재고·추정치 수정"
+            },
+            {
+              "id": "frame:tech-claim-stages",
+              "label": "발표·샘플·양산·수율·고객 인증·점유율과 제품 시장의 구분"
+            },
+            {
+              "id": "frame:bottleneck-pricing-power",
+              "label": "AI 노출 비중보다 기존 고객의 가격민감도가 가격 인상을 정하는 구조"
+            },
+            {
+              "id": "frame:memory-optics",
+              "label": "HBM과 광 인터커넥트의 역할 분담"
+            },
+            {
+              "id": "concept:hbm",
+              "label": "HBM (고대역폭 메모리)"
+            },
+            {
+              "id": "atlas:memory-dram-hbm",
+              "label": "DRAM·HBM"
+            },
+            {
+              "id": "atlas-foundation:hbm",
+              "label": "HBM"
+            },
+            {
+              "id": "principles-node:hbm-system-bottleneck",
+              "label": "HBM 시스템 병목"
+            },
+            {
+              "id": "principles-node:memory-hbm",
+              "label": "메모리·HBM"
+            },
+            {
+              "id": "frame:ai-capex-payback",
+              "label": "설비투자 대비 매출, 자금 조달, 주문으로 이어지는 시차"
+            }
+          ],
+          "role": "listbox",
+          "expanded": "true"
+        }
+      ],
+      "keyboard": {
+        "active": "aio-listbox-2-option-0",
+        "expanded": "true",
+        "focused": true,
+        "destination": "#principles?mode=frames&node=memory-cycle-lead"
+      },
+      "lesson": {
+        "url": "#principles?lesson=A1",
+        "lesson": "A1",
+        "controls": 0,
+        "summary": "서가\n476편, 7개 컬렉션, 84개 주제, 2편 열어 봄\n펼치기",
+        "opened": [
+          "frame:memory-cycle-lead",
+          "principles-lesson:A1"
+        ],
+        "bounds": [
+          390,
+          390
+        ]
+      }
+    }
+  ],
+  "recovery": {
+    "first": {
+      "query": "HBM",
+      "summary": "찾은 범위, 개념 1",
+      "rows": [
+        {
+          "id": "concept:hbm",
+          "label": "HBM (고대역폭 메모리)"
+        }
+      ],
+      "role": "listbox",
+      "expanded": "true"
+    },
+    "samePage": {
+      "query": "포토닉스",
+      "summary": "찾은 범위, 개념 3",
+      "rows": [
+        {
+          "id": "concept:silicon-photonics",
+          "label": "실리콘 포토닉스"
+        },
+        {
+          "id": "concept:optical-interconnect",
+          "label": "광 인터커넥트(광통신)"
+        },
+        {
+          "id": "concept:cpo",
+          "label": "CPO (공동 패키징 광학)"
+        }
+      ],
+      "role": "listbox",
+      "expanded": "true"
+    },
+    "afterReload": {
+      "query": "HBM",
+      "summary": "찾은 범위, 분석 노트 5, 개념 1, 산업 지도 1, AI 기초 1, 개념 지도 2",
+      "rows": [
+        {
+          "id": "frame:memory-cycle-lead",
+          "label": "메모리 가격 수준과 주가의 선후 — 변화율·재고·추정치 수정"
+        },
+        {
+          "id": "frame:tech-claim-stages",
+          "label": "발표·샘플·양산·수율·고객 인증·점유율과 제품 시장의 구분"
+        },
+        {
+          "id": "frame:bottleneck-pricing-power",
+          "label": "AI 노출 비중보다 기존 고객의 가격민감도가 가격 인상을 정하는 구조"
+        },
+        {
+          "id": "frame:memory-optics",
+          "label": "HBM과 광 인터커넥트의 역할 분담"
+        },
+        {
+          "id": "concept:hbm",
+          "label": "HBM (고대역폭 메모리)"
+        },
+        {
+          "id": "atlas:memory-dram-hbm",
+          "label": "DRAM·HBM"
+        },
+        {
+          "id": "atlas-foundation:hbm",
+          "label": "HBM"
+        },
+        {
+          "id": "principles-node:hbm-system-bottleneck",
+          "label": "HBM 시스템 병목"
+        },
+        {
+          "id": "principles-node:memory-hbm",
+          "label": "메모리·HBM"
+        },
+        {
+          "id": "frame:ai-capex-payback",
+          "label": "설비투자 대비 매출, 자금 조달, 주문으로 이어지는 시차"
+        }
+      ],
+      "role": "listbox",
+      "expanded": "true"
+    },
+    "callsBeforeReload": 1,
+    "callsAfterReload": 2
+  }
+}

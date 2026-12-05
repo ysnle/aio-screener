@@ -1,0 +1,2298 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "latest": "309f6f471c6dbbad34bacabf9e48ebdd3dcafec8",
+  "observedAt": "2026-12-02T07:30:00Z",
+  "autoArtifacts": 35,
+  "manualArtifacts": [
+    "operator-note.json",
+    "screener-validation-gate.json",
+    "model-validation-status.json",
+    "user-research-digest.json",
+    "screener-universe.json",
+    "factor-backtest-longrun.json",
+    "structural-data-research.json",
+    "research-reference.json"
+  ],
+  "staticBuilderCoverage": [
+    {
+      "file": "data.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/fetch-data.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "history.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/producer/history.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "market-snapshot.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/fetch-data.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "macro-history.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/producer/macro-history.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "rotation-detail.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/fetch-data.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "macro-calendar.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/fetch-data.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "telegram-digest.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/fetch-telegram-digest.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "official-references.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/refresh-web-research.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "market-temperature.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-market-temperature.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "scenario-state.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-scenario-state.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "today-verdict.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-scenario-state.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "market-day.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-market-day.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "stress-outcomes.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-stress-outcomes.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "scenario-outcomes.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-scenario-outcomes.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "index-longrun.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-index-longrun.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "reconciliation-status.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-reconciliation-status.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "operations-status.json",
+      "workflow": "refresh-data.yml",
+      "producer": "scripts/build-operations-status.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "screener.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "sec-fundamentals-summary.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "sec-fiscal-history.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "earnings-calendar.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-earnings-calendar.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "consensus-estimates.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-consensus-estimates.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "bigtech-cashflow.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-bigtech-cashflow.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "treasury-auctions.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-treasury-auctions.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "sp500-weights.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-sp500-weights.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "us-listings.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/build-us-listings.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "tw-monthly-revenue.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-tw-monthly-revenue.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "kr-investor-flows.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/fetch-kr-investor-flows.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "breadth-contributors.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener-breadth.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "theme-stage-history.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/build-scenario-state.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "backtest-history.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "screener-candidate-archive.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": true
+    },
+    {
+      "file": "screener-extended.json",
+      "workflow": "refresh-screener.yml",
+      "producer": "scripts/producer/screener-extended.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": false
+    },
+    {
+      "file": "event-briefs.json",
+      "workflow": "event-briefs.yml",
+      "producer": "scripts/fetch-event-briefs.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": false
+    },
+    {
+      "file": "kr-index-weights.json",
+      "workflow": "event-briefs.yml",
+      "producer": "scripts/fetch-kr-index-weights.mjs",
+      "producerExists": true,
+      "workflowExists": true,
+      "publishSet": true,
+      "ledger": false
+    }
+  ],
+  "dataObservations": [
+    {
+      "rev": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+      "ledgers": [
+        {
+          "workflow": "refresh-data.yml",
+          "rowCount": 17,
+          "writtenAt": "2026-12-01T12:52:01.848Z"
+        },
+        {
+          "workflow": "refresh-screener.yml",
+          "rowCount": 15,
+          "writtenAt": "2026-12-01T10:22:08.848Z"
+        }
+      ],
+      "scope": [
+        {
+          "file": "data.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:51:16.155Z",
+          "declaredContractDrift": [],
+          "rowState": "stale",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "history.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/producer/history.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-11-30",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-11-30T23:00:00.000Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "market-snapshot.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:51:16.155Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "macro-history.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/producer/macro-history.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:21:07.481Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "rotation-detail.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-30T21:51:03.470Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "macro-calendar.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:25:15.398Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "telegram-digest.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-telegram-digest.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:51:55.983Z",
+          "declaredContractDrift": [],
+          "rowState": "stale",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "official-references.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/refresh-web-research.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:51:59.803Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "market-temperature.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-market-temperature.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T09:52:11.958Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "scenario-state.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-scenario-state.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-11-30",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-01T10:26:48.194Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "today-verdict.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-scenario-state.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-11-30"
+          },
+          "actualProducedAt": "2026-12-01T02:52:32.051Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "market-day.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-market-day.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-11-30",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-01T12:52:01.488Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "stress-outcomes.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-stress-outcomes.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-30T13:51:42.932Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "scenario-outcomes.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-scenario-outcomes.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-29T16:28:44.796Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "index-longrun.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-index-longrun.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-24T10:26:40.627Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "reconciliation-status.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-reconciliation-status.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:51:47.440Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "operations-status.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-operations-status.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:51:47.456Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "screener.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-11-30",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-01T10:22:02.777Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "sec-fundamentals-summary.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:16:02.911Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "sec-fiscal-history.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:16:02.911Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "earnings-calendar.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-earnings-calendar.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:16:37.584Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "consensus-estimates.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-consensus-estimates.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:19:59.103Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "bigtech-cashflow.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-bigtech-cashflow.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-26T07:27:04.835Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "treasury-auctions.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-treasury-auctions.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-27T07:26:55.222Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "sp500-weights.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-sp500-weights.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-29T21:03:48.103Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "us-listings.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/build-us-listings.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-30T22:31:33.564Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "tw-monthly-revenue.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-tw-monthly-revenue.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-22T19:59:51.965Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "kr-investor-flows.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-kr-investor-flows.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:16:04.103Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "breadth-contributors.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener-breadth.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:21:52.889Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "theme-stage-history.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/build-scenario-state.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:21:52.908Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "backtest-history.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-30T22:32:42.609Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "screener-candidate-archive.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T10:22:03.007Z",
+          "declaredContractDrift": [],
+          "rowState": "late",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "screener-extended.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener-extended.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": false,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-30T22:45:29.884Z",
+          "declaredContractDrift": [],
+          "rowState": "unknown",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": null
+        },
+        {
+          "file": "event-briefs.json",
+          "workflow": "event-briefs.yml",
+          "producer": "scripts/fetch-event-briefs.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": false,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T12:05:52.808Z",
+          "declaredContractDrift": [],
+          "rowState": "unknown",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": null
+        },
+        {
+          "file": "kr-index-weights.json",
+          "workflow": "event-briefs.yml",
+          "producer": "scripts/fetch-kr-index-weights.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": false,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T07:25:51.833Z",
+          "declaredContractDrift": [],
+          "rowState": "unknown",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": null
+        }
+      ]
+    },
+    {
+      "rev": "309f6f471c6dbbad34bacabf9e48ebdd3dcafec8",
+      "ledgers": [
+        {
+          "workflow": "refresh-data.yml",
+          "rowCount": 17,
+          "writtenAt": "2026-12-02T06:22:07.296Z"
+        },
+        {
+          "workflow": "refresh-screener.yml",
+          "rowCount": 15,
+          "writtenAt": "2026-12-02T03:48:12.308Z"
+        }
+      ],
+      "scope": [
+        {
+          "file": "data.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T06:21:03.996Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "history.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/producer/history.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-12-01",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-01T23:00:00.000Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "market-snapshot.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T06:21:03.996Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "macro-history.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/producer/macro-history.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T04:54:26.302Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "rotation-detail.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T21:51:03.015Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "macro-calendar.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-data.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T22:51:03.627Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "telegram-digest.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/fetch-telegram-digest.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T06:21:56.868Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "official-references.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/refresh-web-research.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T00:22:49.523Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "market-temperature.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-market-temperature.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T06:22:04.468Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "scenario-state.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-scenario-state.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-12-01",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-02T03:52:34.199Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "today-verdict.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-scenario-state.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-02T00:22:55.154Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "market-day.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-market-day.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-12-01",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-02T06:22:06.995Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "stress-outcomes.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-stress-outcomes.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-30T13:51:42.932Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "scenario-outcomes.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-scenario-outcomes.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-29T16:28:44.796Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "index-longrun.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-index-longrun.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T17:52:24.402Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "reconciliation-status.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-reconciliation-status.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T06:21:49.443Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "operations-status.json",
+          "workflow": "refresh-data.yml",
+          "producer": "scripts/build-operations-status.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T06:21:49.459Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "screener.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": {
+            "US": "2026-12-01",
+            "KR": "2026-12-01"
+          },
+          "actualProducedAt": "2026-12-02T03:48:06.460Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "sec-fundamentals-summary.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:41:21.663Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "sec-fiscal-history.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:41:21.663Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "earnings-calendar.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-earnings-calendar.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:41:55.510Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "consensus-estimates.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-consensus-estimates.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:45:37.908Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "bigtech-cashflow.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-bigtech-cashflow.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-26T07:27:04.835Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "treasury-auctions.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-treasury-auctions.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-27T07:26:55.222Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "sp500-weights.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-sp500-weights.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T22:31:21.120Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "us-listings.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/build-us-listings.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T22:31:22.018Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "not-written"
+        },
+        {
+          "file": "tw-monthly-revenue.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-tw-monthly-revenue.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-11-22T19:59:51.965Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "kr-investor-flows.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/fetch-kr-investor-flows.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T22:27:00.518Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "unchanged"
+        },
+        {
+          "file": "breadth-contributors.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener-breadth.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:47:56.949Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "theme-stage-history.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/build-scenario-state.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:47:56.972Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "backtest-history.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:47:08.294Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "screener-candidate-archive.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": true,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T03:48:06.706Z",
+          "declaredContractDrift": [],
+          "rowState": "current",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": "updated"
+        },
+        {
+          "file": "screener-extended.json",
+          "workflow": "refresh-screener.yml",
+          "producer": "scripts/producer/screener-extended.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": false,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T22:46:09.063Z",
+          "declaredContractDrift": [],
+          "rowState": "unknown",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": null
+        },
+        {
+          "file": "event-briefs.json",
+          "workflow": "event-briefs.yml",
+          "producer": "scripts/fetch-event-briefs.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": false,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-02T04:05:50.966Z",
+          "declaredContractDrift": [],
+          "rowState": "unknown",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": null
+        },
+        {
+          "file": "kr-index-weights.json",
+          "workflow": "event-briefs.yml",
+          "producer": "scripts/fetch-kr-index-weights.mjs",
+          "present": true,
+          "missingRow": false,
+          "ledger": false,
+          "actualBasis": null,
+          "actualProducedAt": "2026-12-01T07:25:51.833Z",
+          "declaredContractDrift": [],
+          "rowState": "unknown",
+          "ledgerClockMatchesArtifact": true,
+          "ledgerBasisMatchesArtifact": true,
+          "lastAttempt": null
+        }
+      ]
+    }
+  ],
+  "sourcePlaneObservations": [
+    {
+      "setup": "cold",
+      "rows": [
+        {
+          "id": "quotes",
+          "fallback": {
+            "form": "array",
+            "rows": 86,
+            "errors": 86
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fred",
+          "fallback": {
+            "form": "object",
+            "status": "fred:unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fearGreed",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "news",
+          "fallback": {
+            "form": "array",
+            "rows": 0,
+            "errors": 0
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "bls",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": false
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "bea",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "treasury",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fredHyOas",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "cryptoCrossCheck",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "aaii",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fredDexkous",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        }
+      ]
+    },
+    {
+      "setup": "with-previous-artifact",
+      "rows": [
+        {
+          "id": "quotes",
+          "fallback": {
+            "form": "array",
+            "rows": 86,
+            "errors": 86
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fred",
+          "fallback": {
+            "form": "object",
+            "status": "fred:unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fearGreed",
+          "fallback": {
+            "form": "object",
+            "status": "stale-reference",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "news",
+          "fallback": {
+            "form": "array",
+            "rows": 155,
+            "errors": 0
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "bls",
+          "fallback": {
+            "form": "object",
+            "status": "stale",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "bea",
+          "fallback": {
+            "form": "object",
+            "status": "last-known-good",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "treasury",
+          "fallback": {
+            "form": "object",
+            "status": "stale",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fredHyOas",
+          "fallback": {
+            "form": "object",
+            "status": "stale",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "cryptoCrossCheck",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "aaii",
+          "fallback": {
+            "form": "object",
+            "status": "stale-reference",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        },
+        {
+          "id": "fredDexkous",
+          "fallback": {
+            "form": "object",
+            "status": "unavailable",
+            "hasFailureReason": true
+          },
+          "rejected": true,
+          "incorrectlyFresh": false
+        }
+      ]
+    }
+  ],
+  "live": {
+    "observedAt": "2026-12-02T07:51:32.085Z",
+    "results": [
+      {
+        "workflow": "refresh-data.yml",
+        "httpStatus": 200,
+        "writtenAt": "2026-12-02T07:22:07.597Z",
+        "rows": [
+          {
+            "file": "data.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:21:02.588Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "history.json",
+            "state": "current",
+            "producedAt": "2026-12-01T23:00:00.000Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": {
+              "US": "2026-12-01",
+              "KR": "2026-12-02"
+            },
+            "drift": []
+          },
+          {
+            "file": "market-snapshot.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:21:02.588Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "macro-history.json",
+            "state": "current",
+            "producedAt": "2026-12-02T04:54:26.302Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "rotation-detail.json",
+            "state": "current",
+            "producedAt": "2026-12-01T21:51:03.015Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "macro-calendar.json",
+            "state": "current",
+            "producedAt": "2026-12-01T22:51:03.627Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "telegram-digest.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:22:03.820Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "official-references.json",
+            "state": "current",
+            "producedAt": "2026-12-02T00:22:49.523Z",
+            "checkedAt": "2026-12-02T00:22:57.689Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "not-written"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "market-temperature.json",
+            "state": "current",
+            "producedAt": "2026-12-02T06:22:04.468Z",
+            "checkedAt": "2026-12-02T06:22:07.296Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "not-written"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "scenario-state.json",
+            "state": "current",
+            "producedAt": "2026-12-02T03:52:34.199Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "unchanged"
+            },
+            "basisSession": {
+              "US": "2026-12-01",
+              "KR": "2026-12-01"
+            },
+            "drift": []
+          },
+          {
+            "file": "today-verdict.json",
+            "state": "current",
+            "producedAt": "2026-12-02T00:22:55.154Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "unchanged"
+            },
+            "basisSession": {
+              "US": "2026-12-01"
+            },
+            "drift": []
+          },
+          {
+            "file": "market-day.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:22:07.133Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": {
+              "US": "2026-12-01",
+              "KR": "2026-12-01"
+            },
+            "drift": []
+          },
+          {
+            "file": "stress-outcomes.json",
+            "state": "current",
+            "producedAt": "2026-11-30T13:51:42.932Z",
+            "checkedAt": "2026-11-30T13:51:51.260Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "not-written"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "scenario-outcomes.json",
+            "state": "current",
+            "producedAt": "2026-11-29T16:28:44.796Z",
+            "checkedAt": "2026-11-29T16:29:01.780Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "not-written"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "index-longrun.json",
+            "state": "current",
+            "producedAt": "2026-12-01T17:52:24.402Z",
+            "checkedAt": "2026-12-01T17:52:32.488Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "not-written"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "reconciliation-status.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:21:56.206Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "operations-status.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:21:56.226Z",
+            "checkedAt": "2026-12-02T07:22:07.597Z",
+            "attempt": {
+              "at": "2026-12-02T07:22:07.597Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          }
+        ]
+      },
+      {
+        "workflow": "refresh-screener.yml",
+        "httpStatus": 200,
+        "writtenAt": "2026-12-02T07:31:57.156Z",
+        "rows": [
+          {
+            "file": "screener.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:31:51.960Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": {
+              "US": "2026-12-01",
+              "KR": "2026-12-02"
+            },
+            "drift": []
+          },
+          {
+            "file": "sec-fundamentals-summary.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:26:13.462Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "sec-fiscal-history.json",
+            "state": "current",
+            "producedAt": "2026-12-02T03:41:21.663Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "earnings-calendar.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:26:48.926Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "consensus-estimates.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:30:05.444Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "bigtech-cashflow.json",
+            "state": "current",
+            "producedAt": "2026-11-26T07:27:04.835Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "treasury-auctions.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:26:57.119Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "sp500-weights.json",
+            "state": "current",
+            "producedAt": "2026-12-01T22:31:21.120Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "us-listings.json",
+            "state": "current",
+            "producedAt": "2026-12-01T22:31:22.018Z",
+            "checkedAt": "2026-12-01T22:33:29.297Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "not-written"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "tw-monthly-revenue.json",
+            "state": "current",
+            "producedAt": "2026-11-22T19:59:51.965Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "kr-investor-flows.json",
+            "state": "current",
+            "producedAt": "2026-12-01T22:27:00.518Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "unchanged"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "breadth-contributors.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:31:43.465Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "theme-stage-history.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:31:43.482Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "backtest-history.json",
+            "state": "current",
+            "producedAt": "2026-12-01T22:32:34.346Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          },
+          {
+            "file": "screener-candidate-archive.json",
+            "state": "current",
+            "producedAt": "2026-12-02T07:31:52.180Z",
+            "checkedAt": "2026-12-02T07:31:57.156Z",
+            "attempt": {
+              "at": "2026-12-02T07:31:57.156Z",
+              "status": "updated"
+            },
+            "basisSession": null,
+            "drift": []
+          }
+        ]
+      }
+    ]
+  },
+  "totals": {
+    "checks": 19,
+    "match": 12,
+    "differing": 7
+  },
+  "checks": [
+    {
+      "id": "PIPE-01",
+      "unit": "all declared workflow and producer paths exist",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "PIPE-02",
+      "unit": "all declared auto artifacts have an authorized publish path",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "PIPE-03",
+      "unit": "declared missing artifact is unavailable before last-known-good policy",
+      "expected": "unknown",
+      "actual": "current",
+      "match": false
+    },
+    {
+      "id": "PIPE-04",
+      "unit": "unsupported market dates cannot become current from clock alone",
+      "expected": "unknown",
+      "actual": "current",
+      "match": false
+    },
+    {
+      "id": "PIPE-05",
+      "unit": "a future session and a future clock cannot become current",
+      "expected": [
+        "unknown",
+        "unknown"
+      ],
+      "actual": [
+        "unknown",
+        "unknown"
+      ],
+      "match": true
+    },
+    {
+      "id": "PIPE-06",
+      "unit": "a drifted required basis path leaves current unavailable",
+      "expected": "unknown",
+      "actual": "current",
+      "match": false
+    },
+    {
+      "id": "PIPE-07",
+      "unit": "a receipt from an unrelated schema and workflow is not valid for the target artifact",
+      "expected": "unknown",
+      "actual": "current",
+      "match": false
+    },
+    {
+      "id": "PIPE-08",
+      "unit": "preserve cached bytes only while unblocked and the own clock can be dated",
+      "expected": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "PIPE-09",
+      "unit": "order of properties must not make semantically unchanged JSON look updated",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "PIPE-10",
+      "unit": "not-written artifacts retain previous check time",
+      "expected": [
+        "not-written",
+        "2026-12-02T07:27:00.000Z"
+      ],
+      "actual": [
+        "not-written",
+        "2026-12-02T07:27:00.000Z"
+      ],
+      "match": true
+    },
+    {
+      "id": "PIPE-11",
+      "unit": "timestamp-only write confirms the read and restores exact prior bytes",
+      "expected": [
+        "unchanged",
+        "2026-12-02T07:30:00Z",
+        "2026-12-02T07:26:00.000Z",
+        "old bytes"
+      ],
+      "actual": [
+        "unchanged",
+        "2026-12-02T07:30:00Z",
+        "2026-12-02T07:26:00.000Z",
+        "old bytes"
+      ],
+      "match": true
+    },
+    {
+      "id": "PIPE-12",
+      "unit": "null market value with present shape and absent market shape are distinguished",
+      "expected": [
+        [],
+        [
+          "basis:US",
+          "basis:KR"
+        ]
+      ],
+      "actual": [
+        [],
+        [
+          "basis:US",
+          "basis:KR"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "PIPE-13",
+      "unit": "declared clock and basis are consistent with the compared publishing receipts",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "SOURCE-01",
+      "unit": "all declared source lanes return a diagnostic on an isolated upstream throw",
+      "expected": [
+        11,
+        11
+      ],
+      "actual": [
+        11,
+        11
+      ],
+      "match": true
+    },
+    {
+      "id": "SOURCE-02",
+      "unit": "none of the actual fallback values is considered a fresh read by its policy",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "SOURCE-03",
+      "unit": "a null result and a thrown result retain the unrelated successful lane",
+      "expected": [
+        7,
+        [
+          "empty",
+          "failed"
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          "empty",
+          "failed"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "SOURCE-04",
+      "unit": "a fallback failure cannot reject the independently healthy result",
+      "expected": 7,
+      "actual": "fallback error",
+      "match": false
+    },
+    {
+      "id": "SOURCE-05",
+      "unit": "without an input validator, a malformed non-null provider payload must be exposed as rejected",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "SOURCE-06",
+      "unit": "prior FX cross-check is read from the exact independently stored official row",
+      "expected": true,
+      "actual": true,
+      "match": true
+    }
+  ]
+}

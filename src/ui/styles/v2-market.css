@@ -313,6 +313,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-macro .page-head > div:has(> .page-title) { flex-direction: column; flex: 1 1 0; min-width: 0; }
 #page-macro .page-head #macro-board-basis, #page-fxbond .rates-headline { max-width: 72ch; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
 #page-fxbond .rates-headline { margin: 0 0 10px; font-weight: 600; }
+#page-fxbond .rates-fx-watch { margin: -4px 0 10px; font-size: var(--fs-meta, 13px); color: var(--color-text-secondary); }
 #page-fxbond .mk-curve-card > .story-tie { margin: 0 0 12px; }
 #page-fxbond .mk-curve-card .rates-curve-row > .ind-fold { margin: 0; }
 /* One AI 읽기 block per screen, hidden with its reading; the 다음 발표 rows (macro-board.js renderNextReleases). */

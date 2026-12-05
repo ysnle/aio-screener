@@ -1,0 +1,17 @@
+# portfolio-seeded-phone-light route=page-portfolio hash=#portfolio docOverflowX=0 blocks=15
+! [AIO:api] yahoo-quote: warn → error {errCount: 3}
+[chips n=0 y=0.17] div.page-head :: 포트폴리오 종목 추가 내보내기 가져오기
+[heading n=0 y=0.3] h2#pf-hero-title.briefing-h2.pf-hero-title :: 합계
+[label n=0 y=0.38] div.sh-portfolio-hero-text :: 총 자산 가치
+[label n=2 y=0.41] div#pf-total-value.sh-portfolio-total-value-stat :: 달러 보유 $1,225 원화 보유 ₩945,000
+[label n=1 y=0.49] span#pf-holding-count :: 3종목
+[label n=2 y=0.51] div#pf-analysis-status.sh-portfolio-analysis-status-text :: 통화별 합계, 12/2 종가 기준
+[number strip n=4 y=0.58] div :: 총 손익 달러 보유 -$75 원화 보유 +₩695,000 달러 보유 -5.8% 원화 보유 +278.0%
+[label n=0 y=0.58] div :: 현금 입력 안 함 통화 혼합(KRW/USD) 기준 통화 고르기 ›
+[label n=0 y=0.84] div.sh-portfolio-holdings-table-row.pf-table-head :: 보유 종목 ⟳ 시세 갱신 전체 삭제
+[table n=32 y=0.91] table.sh-portfolio-holdings-table :: NVDA 3 $100.00 $151.72 +$155.16 +51.7% -3.16% (12/2) 미설정 합계 대기 차트 수정 삭제 CRM 4 $250.00 $192.37 -$230.52 -23.1% -1.09% (12/2) 미설정 합계 대기 차트 수정 삭제 12/2 장 마감 뒤 실적, 장전 -9.0%(12/3 22:05 체결) 005930 5 ₩50,000 ₩189,000 +₩695,000 +278.0% +1.19% (12/2) 미설정 합계 대기 차트 수정 삭제
+[fold FOLDED n=0 y=2.03] details#pf-records-fold.aio-page-advanced-toggle.sh-mb14 :: 기록 — 매매일지, 논지, 입출금, 환율
+[fold FOLDED n=0 y=2.12] details#pf-check-fold.aio-page-advanced-toggle.sh-mb14 :: 점검 — 쏠림·통화, 내 계획, 위험 계산, 과거 성과, 관심 종목
+[label n=0 y=2.23] div#pf-backup-reminder.sh-muted-note :: 아직 백업이 없습니다. 기록을 지우면 사라지니 '내보내기'로 저장해 두세요.
+[fold FOLDED n=0 y=2.27] details#pf-settings-fold.aio-page-advanced-toggle.sh-mb14 :: 설정 — 보안, 기준 통화, 현금 이자
+[fold FOLDED n=0 y=2.39] details.page-sources :: 데이터 출처

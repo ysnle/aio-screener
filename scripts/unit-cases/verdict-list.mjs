@@ -26,10 +26,11 @@ export default async function run({ load, fail }) {
   const chapterOf = (series) => buildMacroChapters({ macroHistory: { schemaVersion: 'macro-history.v1', series } }).chapters.find((chapter) => chapter.id === 'plumbing');
   const waiting = chapterOf({ sofr: obs(() => 4.05), fedTargetUpper: obs(() => 4), fedTargetLower: obs(() => 3.75) });
   ok(waiting && !waiting.verdicts.some((item) => item.id === 'plumbing'), 'v60.71 the SOFR − IORB chip leaves the face while IORB is not collected');
-  ok(waiting.detail.some(([label, value]) => label === 'SOFR − IORB 판정' && /^수집 대기/.test(value)), 'v60.71 the waiting gauge is a 수집 대기 row among the numbers');
+  ok(waiting.waitingRows?.some(([label, value]) => label === '단기 자금 금리 차(SOFR − IORB) 판정' && /^수집 대기/.test(value)), 'v60.71 the waiting gauge is a 수집 대기 row of the raw table');
+  ok(!waiting.detail.some(([value]) => /판정$/.test(value)) && !waiting.detail.some(([, value]) => /수집 대기/.test(String(value))), 'v60.86 the waiting row leaves the face numbers for the raw-table fold');
   const model = buildMacroChapters({ macroHistory: { schemaVersion: 'macro-history.v1', series: { sofr: obs((i) => 3.9 + (i >= days.length - 2 ? 0.06 : 0)), iorb: obs(() => 3.9) } } });
   const lines = macroVerdictLines(model);
-  ok(lines.length === 1 && lines[0].startsWith('주제 판정(규칙으로 정함) 자금 배관: SOFR − IORB 스트레스') && lines[0].includes('지금: SOFR − IORB +6bp'), `v60.71 the chapter's judgement and its latest numbers are one AI fact line (${lines[0]})`);
+  ok(lines.length === 1 && lines[0].startsWith('주제 판정(규칙으로 정함) 단기 자금 시장: 단기 자금 금리 차(SOFR − IORB) 스트레스') && lines[0].includes('지금: SOFR − IORB +6bp'), `v60.71 the chapter's judgement and its latest numbers are one AI fact line (${lines[0]})`);
   ok(macroVerdictLines(buildMacroChapters({ macroHistory: { schemaVersion: 'macro-history.v1', series: { sofr: obs(() => 4.05) } } })).length === 0, 'v60.71 a waiting judgement has no AI fact line');
   // The head axis the screen draws on a chapter is in the same line: a caller that hands the axes gets the chapter's head.
   const headed = macroVerdictLines(buildMacroChapters({ macroHistory: { schemaVersion: 'macro-history.v1', series: { sofr: obs(() => 4.05), hyOas: obs((i) => 3 + i * 0.02), cccOas: obs((i) => 8 + i * 0.03) } },

@@ -9,6 +9,10 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { dataState } from './data-state.js';
 import { kindFold } from './indicator-face.js';
 import { onRouteInputs } from '../route-inputs.js';
+import { koreaSessionRead } from '../../domain/market/korea/korea-session-read.js';
+import { koreaPull } from '../../domain/market/day/korea-pull.js';
+import { EVENT_BRIEFS, KR_INDEX_WEIGHTS, MARKET_DAY } from '../../data/artifact-registry.js';
+import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
 // Perf: an optional `store` supplies the native screener rows in place (same rule as scenario-outlook: a
 // non-empty native set wins, an empty one defers to the bridge, which owns the pre-publication fallback).
 function participationRows(root,store){
@@ -22,6 +26,33 @@ function missingWithFlows(missing,flows){
 }
 export { participationLead };
 
+// The 한국 view's lede under the head (#regime-kr-summary, market-regime.js): the one Korean-session reading
+// (korea-session-read.js) — the day's foreign and institutional flow against the week and the month, the stocks that pulled
+// the index and the ledger's linked cause — at lede rank (.head-lede), then the order against the US sessions in its own
+// line. 12/4: the old line said "외국인 순매수가 받치는 가운데" on a day foreigners sold -9,958억.
+function koreaReadOf(root,store){
+  const history=root._aioHistory||[];
+  const rows=participationRows(root,store);
+  const last=koreaMoveRecord(history,{now:Date.now()});
+  const pull=last?.date?koreaPull({rows,krWeights:root[KR_INDEX_WEIGHTS.key]||null,sessionDate:last.date,indexChange:last.d1??null,sessionCloseMs:Date.parse(`${last.date}T15:30:00+09:00`),briefs:root[EVENT_BRIEFS.key]?.briefs||[]}):null;
+  const fact=(root[MARKET_DAY.key]?.facts||[]).find(row=>row?.kind==='price'&&row.asset==='kospi'&&row.date===last?.date);
+  return koreaSessionRead({history,flows:krInvestorFlowView(root),pull,cause:fact?.cause?.word||null});
+}
+function paintKoreaWhy(doc,root,store){
+  const head=doc.getElementById('regime-kr-summary');if(!head)return;
+  if(sharedArtifactIsStale(root,KR_INDEX_WEIGHTS.key,KR_INDEX_WEIGHTS))refreshSharedArtifact(root,KR_INDEX_WEIGHTS).catch(()=>{});
+  const read=koreaReadOf(root,store);
+  let line=doc.getElementById('regime-kr-why');
+  if(!line){line=el(doc,'p',null,'head-lede mk-kr-why');line.id='regime-kr-why';head.after(line);}
+  line.className='head-lede mk-kr-why';
+  line.textContent=read?.lede.text||'';
+  line.hidden=!line.textContent;
+  let order=doc.getElementById('regime-kr-order');
+  if(!order){order=el(doc,'p',null,'mk-kr-order');order.id='regime-kr-order';line.after(order);}
+  order.textContent=read?.order.text||'';
+  order.hidden=!order.textContent;
+}
+
 export function renderKoreaParticipation({documentRef:doc,root,store=null}) {
   const board=doc.getElementById('regime-board-kr');if(!board)return;
   let host=doc.getElementById('regime-kr-participation');
@@ -31,6 +62,9 @@ export function renderKoreaParticipation({documentRef:doc,root,store=null}) {
   // The KOSPI 1-/5-session change (same KRX close record as 시장 상태) goes beside the sample's own medians.
   const kr=koreaMoveRecord(root._aioHistory||[],{now:Date.now()});
   const model=buildKoreaParticipation({rows,themes:root.KR_THEME_MAP||{},index:kr?{date:kr.date,d1:kr.d1,d5:kr.d5}:null});root.__aioKoreaParticipation=model;
+  paintKoreaWhy(doc,root,store);
+  // The lede reads the flows, the KOSPI weights and the day ledger, which can land after this render.
+  onRouteInputs(root,'signal',['_aioKrInvestorFlows','_aioHistory','screenerRows',KR_INDEX_WEIGHTS.key,MARKET_DAY.key,EVENT_BRIEFS.key],()=>paintKoreaWhy(doc,root,store),'korea-session-lede');
   // The list is ranked by 3-month return, some of it negative and falling over the month — it is named by its window
   // (3개월 수익률 상위), with the 1-month return beside each theme, never as 강한 테마.
   // The sample's participation is 한국's; which Korean themes lead is 테마와 섹터 › 한국's, so the ranked list is this block's raw table.
@@ -41,8 +75,8 @@ export function renderKoreaParticipation({documentRef:doc,root,store=null}) {
   host.append(el(doc,'p',`${shortDate(model.date)} 한국 종가${model.delayed?', 지연':''}, ${model.observed === model.population ? `AIO 추적 종목(한국) ${model.population}개` : `AIO 추적 종목(한국) ${model.population}개 중 ${model.observed}개`}`,'mk-kr-date'));
   const metrics=el(doc,'dl');metrics.className='regime-kr-metrics';
   for(const [label,value] of [['50일선 위',model.breadth50],['200일선 위',model.breadth200]]) if(value.pct!=null)metrics.append(el(doc,'dt',label),el(doc,'dd',`${value.pct.toFixed(1)}% (${value.above}/${value.count}개)`));
-  if(model.returns.ret1m!=null)metrics.append(el(doc,'dt','1개월 수익률 중앙값'),el(doc,'dd',`${model.returns.ret1m.toFixed(1)}%`));host.append(metrics);
-  if(model.groups.length){const fold=kindFold(doc,'raw-table','3개월 수익률 상위 한국 테마, 표본 중앙값');const turnedOf=group=>{const recent=directionOf(group.ret1m,1),longer=directionOf(group.ret3m,1);return recent!=null&&longer!=null&&recent!==longer;};const turnedCount=model.groups.filter(turnedOf).length;if(turnedCount)fold.append(el(doc,'p',`${model.groups.length}개 중 ${turnedCount}개는 최근 1개월 방향이 3개월과 반대입니다.`,'regime-kr-heavy'));const list=el(doc,'ul');
+  if(model.returns.ret1m!=null)metrics.append(el(doc,'dt','1개월 수익률 중간값'),el(doc,'dd',`${model.returns.ret1m.toFixed(1)}%`));host.append(metrics);
+  if(model.groups.length){const fold=kindFold(doc,'raw-table','3개월 수익률 상위 한국 테마, 표본 중간값');const turnedOf=group=>{const recent=directionOf(group.ret1m,1),longer=directionOf(group.ret3m,1);return recent!=null&&longer!=null&&recent!==longer;};const turnedCount=model.groups.filter(turnedOf).length;if(turnedCount)fold.append(el(doc,'p',`${model.groups.length}개 중 ${turnedCount}개는 최근 1개월 방향이 3개월과 반대입니다.`,'regime-kr-heavy'));const list=el(doc,'ul');
     for(const group of model.groups){const item=el(doc,'li');const pc=v=>signedText(v,1,'%');const turned=turnedOf(group);
       item.append(el(doc,'strong',`${group.themeName} 3개월 ${pc(group.ret3m)}, 1개월 ${group.ret1m==null?'미확인':pc(group.ret1m)}, ${group.members}/${group.listed}개`));if(turned){const note=el(doc,'p',`1개월 ${group.ret1m<0?'하락':'상승'} 반전`);note.className='regime-kr-heavy';item.append(note);}
       // Beginners read company names, not 096770.KS codes; the exact registry name only (no guessing), code in the tooltip.
@@ -70,7 +104,7 @@ function koreaPendingNote(doc,root,kospiDate,participationDate){
   if(!behind.length){if(note)note.hidden=true;return;}
   if(!note){note=el(doc,'p',null,'mk-kr-date regime-kr-pending');note.id='regime-kr-pending';head.insertAdjacentElement('afterend',note);}
   const dates=[...new Set(behind.map(([,date])=>shortDate(String(date).slice(0,10))))];
-  note.textContent=`${behind.map(([name])=>name).join('·')} ${dates.join('·')} 기준, ${shortDate(kospiDate)} 집계 전`;
+  note.textContent=`${behind.map(([name])=>name).join('·')} ${dates.join('·')} 기준`;
   note.hidden=false;
 }
 

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UNIVERSE_PATH = resolve(ROOT, 'public-data/screener-universe.json');
+const LISTINGS_PATH = resolve(ROOT, 'public-data/us-listings.json');
 const DAY_MS = 86400000;
 
 function parseUtcDate(value, label) {
@@ -34,6 +35,21 @@ function parseDateOnly(value) {
 }
 
 /**
+ * The S&P 500/Nasdaq-100/Dow members of the universe that the exchange directory no longer lists
+ * (public-data/us-listings.json meta.coverage.coreMissing, written by scripts/build-us-listings.mjs): delisted or renamed.
+ */
+export function coreMissingOf(listings) {
+  const list = listings?.meta?.coverage?.coreMissing;
+  return Array.isArray(list) ? list.map((sym) => String(sym || '').trim().toUpperCase()).filter(Boolean) : [];
+}
+
+/** The coreMissing symbols still in the screener universe (a row the screener keeps for a ticker that no longer trades). */
+export function delistedInUniverse(listings, universe) {
+  const symbols = new Set((Array.isArray(universe) ? universe : []).map((row) => String(row?.sym || '').trim().toUpperCase()));
+  return coreMissingOf(listings).filter((sym) => symbols.has(sym));
+}
+
+/**
  * Summarize the generated universe using the same strict age boundaries as
  * ci-static-db-expiry-check.mjs: review when age > staleAfterDays, and the
  * existing hard boundary when age > replaceAfterDays.
@@ -41,7 +57,7 @@ function parseDateOnly(value) {
  * @param {{meta?: object, universe?: Array<{sym?: string}>}} payload
  * @param {{now?: Date|string|number}} options
  */
-export function buildUniverseReview(payload, { now = new Date() } = {}) {
+export function buildUniverseReview(payload, { now = new Date(), listings = null } = {}) {
   if (!payload || typeof payload !== 'object' || !payload.meta || typeof payload.meta !== 'object') {
     throw new Error('screener-universe payload.meta is required');
   }
@@ -72,8 +88,11 @@ export function buildUniverseReview(payload, { now = new Date() } = {}) {
   const recordCount = payload.universe.length;
   const uniqueCount = new Set(symbols).size;
   const ageDays = (nowDate.getTime() - lastBulkDate.getTime()) / DAY_MS;
+  const coreMissing = coreMissingOf(listings);
 
   return {
+    coreMissing,
+    coreMissingInUniverse: delistedInUniverse(listings, payload.universe),
     asOf: nowDate.toISOString().slice(0, 10),
     lastBulkUpdate,
     ageDays,
@@ -111,8 +130,15 @@ export function formatUniverseReviewIssue(review) {
     `| Duplicate symbols | ${review.duplicateCount} |`,
     `| Review threshold | ${review.staleAfterDays} days |`,
     `| Hard boundary | ${review.replaceAfterDays} days |`,
+    `| Index members no longer listed (us-listings coreMissing) | ${(review.coreMissing || []).length} |`,
     '',
     reviewStatus,
+    '',
+    '### Index members the exchange directory no longer lists',
+    '',
+    (review.coreMissing || []).length
+      ? (review.coreMissing || []).map((sym) => `- \`${sym}\`${(review.coreMissingInUniverse || []).includes(sym) ? ' — still in `SCREENER_DB`' : ' — already out of `SCREENER_DB`'}`).join('\n')
+      : 'None.',
     '',
     hardStatus,
     '',
@@ -143,7 +169,9 @@ async function main(args = process.argv.slice(2)) {
   const dateArg = parseArgs(args);
   const now = dateArg == null ? new Date() : parseDateOnly(dateArg);
   const payload = JSON.parse(await readFile(UNIVERSE_PATH, 'utf8'));
-  const review = buildUniverseReview(payload, { now });
+  let listings = null;
+  try { listings = JSON.parse(await readFile(LISTINGS_PATH, 'utf8')); } catch (_) { listings = null; }
+  const review = buildUniverseReview(payload, { now, listings });
   process.stdout.write(`${formatUniverseReviewIssue(review)}\n`);
 }
 

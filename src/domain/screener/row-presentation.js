@@ -20,6 +20,20 @@ export const FACTOR_LABELS = Object.freeze({
   kalman: { label: '추세 속도', color: 'var(--color-accent)', description: '칼만 필터로 추정한 최근 90거래일 추세의 하루 속도(불확실성만큼 소폭 할인)' }
 });
 
+// A row's reason word: the factors that carry its rank. A factor counts when the market's ranking weights it and its
+// sector-relative score is REASON_SCORE_MIN or more; the heaviest weighted contribution comes first, at most two.
+// A ranked row with none reads 고른 점수. Without factor scores or weights there is no word.
+export const REASON_SCORE_MIN = 70;
+export function rankReasonWord(row = {}, weights = {}) {
+  const scored = Object.entries(row?.factorScores || {})
+    .map(([key, value]) => ({ key, value: finite(value), weight: finite(weights?.[key]) ?? 0 }))
+    .filter((factor) => factor.value != null && factor.weight > 0 && FACTOR_LABELS[factor.key]);
+  if (!scored.length) return null;
+  const strong = scored.filter((factor) => factor.value >= REASON_SCORE_MIN)
+    .sort((a, b) => b.value * b.weight - a.value * a.weight).slice(0, 2);
+  return strong.length ? `${strong.map((factor) => FACTOR_LABELS[factor.key].label).join('·')} 강함` : '고른 점수';
+}
+
 // size-bucket value in USD billions — decision-grade live cap first, else the
 // plausibility-checked SEC reference cap; null means "size unknown" (never a zero).
 export function capFilterValue(row = {}) {

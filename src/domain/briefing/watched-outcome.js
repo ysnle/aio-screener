@@ -17,7 +17,8 @@ import { awaitingText } from '../fundamental/earnings-schedule.js';
 import { isIsoDay } from '../shared/session-date.js';
 
 const DAY = 86400000;
-export const OUTCOME_WORDS = Object.freeze({ awaiting: '결과 대기', result: '결과' });
+// An awaiting item carries no waiting tag on the face (DESIGN §6.1-8): it reads as the fact ("발표됨") until its result.
+export const OUTCOME_WORDS = Object.freeze({ awaiting: '', result: '결과' });
 
 /**
  * The close (16:00 ET) of the first US session that trades on a moment: the moment's own session when it falls before
@@ -65,14 +66,15 @@ export function eventOutcome(event) {
  */
 export function releaseOutcome({ id, date }, releases = []) {
   const row = (Array.isArray(releases) ? releases : []).find((item) => item?.id === id && item.date >= date) || null;
-  if (!row) return id && ['us-pce', 'us-cpi', 'us-nfp', 'us-retail'].includes(id) ? { phase: 'awaiting', said: say('발표 시각 지남, 결과 반영 전') } : null;
-  if (row.pending || !row.items?.length) return { phase: 'awaiting', said: say('발표 시각 지남, 결과 반영 전') };
+  if (!row) return id && ['us-pce', 'us-cpi', 'us-nfp', 'us-retail'].includes(id) ? { phase: 'awaiting', said: say('발표됨') } : null;
+  if (row.pending || !row.items?.length) return { phase: 'awaiting', said: say('발표됨') };
   return { phase: 'result', said: sayJoin(row.items.slice(0, 2).map((item) => say('{l} {v}', { l: item.label, v: item.valueText })), ', ') };
 }
 
-/** "결과 · …" / "결과 대기 · …": the one line every reader prints for a passed watched item. '' without an outcome. */
+/** "결과 · …" / "… 발표됨": the one line every reader prints for a passed watched item. '' without an outcome. */
 // Takes an outcome ({ phase, said }) or a week item carrying one ({ phase, outcome }).
 export function outcomeLine(item) {
   const text = (item?.said || item?.outcome)?.text;
-  return text && OUTCOME_WORDS[item.phase] ? `${OUTCOME_WORDS[item.phase]} · ${text}` : '';
+  if (!text || !(item.phase in OUTCOME_WORDS)) return '';
+  return OUTCOME_WORDS[item.phase] ? `${OUTCOME_WORDS[item.phase]} · ${text}` : text;
 }

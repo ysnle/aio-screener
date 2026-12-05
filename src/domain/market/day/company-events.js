@@ -72,6 +72,13 @@ export function leaderSet({ themes = [], indexWeights = [], krWeights = null, mo
 const aiMemberOf = (key) => AI_LEADERS.find((row) => upper(row.sym || row.node) === upper(key)) || null;
 
 /**
+ * The one name a ledger fact prints for a company: its Korean name (the movers table, the shared ticker-name registry
+ * `koreanNames`, the AI set), else the ticker — never the universe's English legal name ("Advanced Micro Devices" stood
+ * beside "엔비디아" in the 12/4 rows).
+ */
+export const companyDisplayName = (sym, koreanNames = {}) => MOVER_BY_SYMBOL[sym]?.nameKo || koreanNames?.[sym] || aiMemberOf(sym)?.ko || String(sym || '');
+
+/**
  * The listed companies the company graph (public-data/company-profiles/graph.json, entity/company-graph.js) links to an
  * unlisted lab — suppliers, buyers and partners its stories name, most-stated first — at most `max`. Rivals are no
  * beneficiaries. Empty without the graph: nothing is inferred.
@@ -143,6 +150,9 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
   const records = new Map();
   const from = nowMs - windowHours * 3600000;
   const put = (sym, { event, counterparty, topic, date, source, report, unconfirmed = false }) => {
+    // An unlisted lab files no results: "WSJ reports OpenAI fourth-quarter revenue weakness" is a report on its revenue
+    // (cause-topics.js ai-revenue), not its 실적 발표 (12/4 printed "오픈AI 실적 발표" as an event row).
+    if (event === 'results' && isUnlistedSubject(sym)) return;
     // One counterparty, one event that day: NVIDIA–SpaceX told as a partnership and as a product launch is one record, filed
     // under the kind most of its reports name.
     const key = counterparty?.id ? `${sym}|cp:${counterparty.id}|${date}` : `${sym}|${event}|${topic || '-'}|${date}`;
@@ -203,7 +213,7 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     // session's move as its own day's.
     const changeSession = String((/\.(KS|KQ)$/.test(row.sym) ? screener?.factorSessionDateByMarket?.KR : screener?.factorSessionDateByMarket?.US) || data?.factorSessionDate || '').slice(0, 10) || null;
     const mover = MOVER_BY_SYMBOL[row.sym];
-    const nameOf = (sym) => MOVER_BY_SYMBOL[sym]?.nameKo || koreanNames[sym] || aiMemberOf(sym)?.ko || names.get(sym) || sym;
+    const nameOf = (sym) => companyDisplayName(sym, koreanNames);
     const cp = row.counterparty ? { ...row.counterparty, name: row.counterparty.name || (row.counterparty.sym ? nameOf(row.counterparty.sym) : null) } : null;
     const unlisted = isUnlistedSubject(row.sym);
     out.push({ id: `company-event:${row.sym}:${row.event}:${row.counterparty?.id || row.topic || '-'}:${row.date}`, kind: COMPANY_EVENT_KIND, subjects: [row.sym, ...(cp?.sym ? [cp.sym] : [])],

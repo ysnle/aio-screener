@@ -20,8 +20,10 @@ import { RULES } from '../../rules/thresholds.js';
 import { sessionStep, sessionStepSd, spanStepSd, materialityRank } from '../session/move-size.js';
 import { channelRoleOf } from '../../news/channel-claims.js';
 import { WORD_TOPICS } from './word-topics.js';
-import { leaderSet, companyEventFacts } from './company-events.js';
+import { leaderSet, companyEventFacts, companyDisplayName } from './company-events.js';
 import { marketInstrument } from '../../instruments/market-instruments.js';
+import { LIVE_NOW_MAX_AGE_MS } from './live-basis.js';
+import { causeRecord } from './cause-topics.js';
 
 export const MARKET_DAY_VERSION = 'market-day.v1';
 const HOUR = 3600000;
@@ -38,7 +40,8 @@ export const ASSETS = Object.freeze([
   ['kosdaq', '코스닥', 'index', ['korea']], ['vix', 'VIX', 'volatility', ['volatility']],
   ['tnx', '미국 10년 금리', 'rate', ['rates'], 'bp'], ['dxy', '달러지수', 'fx', ['fx']], ['usdkrw', '원/달러', 'fx', ['fx', 'korea']],
   ['usdjpy', '엔/달러', 'fx', ['fx']], ['wti', 'WTI 유가', 'commodity', ['energy']], ['brent', '브렌트 유가', 'commodity', ['energy']],
-  ['gold', '금', 'commodity', ['metals']], ['silver', '은', 'commodity', ['metals']], ['btc', '비트코인', 'crypto', ['crypto']]
+  ['gold', '금', 'commodity', ['metals']], ['silver', '은', 'commodity', ['metals']], ['btc', '비트코인', 'crypto', ['crypto']],
+  ['eth', '이더리움', 'crypto', ['crypto']]
 ].map(([field, label, kind, topics, unit = 'pct']) => Object.freeze({ field, label, kind, topics, unit })));
 
 // FRED series (macro-history.json, observations [[day, value]]); every one is a percent level, read in bp.
@@ -103,7 +106,7 @@ const provisionalCloseOn = (history, field, date) => history.some((row) => typeo
 // The quote snapshot's latest observation (market-snapshot.json) stands in for the open bucket when its move against the
 // last daily close is beyond the usual daily range (|z| >= unusualZ on the same sd as a close): basis 'live', with its
 // observation time and the close it is measured from, never called a close. A move inside the usual range waits for the close.
-export const LIVE_OBSERVATION_MAX_AGE_MS = 6 * HOUR;
+export const LIVE_OBSERVATION_MAX_AGE_MS = LIVE_NOW_MAX_AGE_MS;
 /** field -> { value, observedAt, date } for the snapshot's 24-hour instruments observed in the last six hours, at or before nowMs. */
 export function liveObservations(snapshot, nowMs) {
   const out = new Map();
@@ -180,7 +183,7 @@ export function notableStockMove(row, indexWeight = 0) {
   const indexBp = indexWeight * ret; // weight in %, return in % -> basis points of the index
   return (Math.abs(ret) >= 4 && Math.abs(z) >= 1.5) || Math.abs(indexBp) >= 5 ? { ret, z, indexBp, dollarVolume } : null;
 }
-function stockFacts(screener, universe, themesBySymbol, indexWeights) {
+function stockFacts(screener, universe, themesBySymbol, indexWeights, namesBySymbol = new Map()) {
   const rows = [];
   const session = screener?.factorSessionDateByMarket?.US || null;
   for (const item of universe) {
@@ -190,7 +193,7 @@ function stockFacts(screener, universe, themesBySymbol, indexWeights) {
     const move = notableStockMove(row, indexWeight);
     if (!move) continue;
     const { ret, z, indexBp, dollarVolume: dv } = move;
-    rows.push({ id: `stock:${item.sym}:${session}`, kind: 'stock-move', subjects: [item.sym], label: item.name || item.sym, sector: item.sector || null,
+    rows.push({ id: `stock:${item.sym}:${session}`, kind: 'stock-move', subjects: [item.sym], label: namesBySymbol.get(item.sym) || item.sym, sector: item.sector || null,
       themes: themesBySymbol.get(item.sym) || [], date: session, change: round(ret), week: round(readRowNumber(row, 'ret5d')), z: round(z), rvol: round(readRowNumber(row, 'rvol20')),
       indexWeight: indexWeight || null, indexBp: indexWeight ? round(indexBp, 1) : null, dollarVolume30d: dv, topics: [], weight: Math.abs(z) });
   }
@@ -266,12 +269,27 @@ function earningsFacts(calendar, nowMs, namesBySymbol) {
   return [...out.filter((fact) => fact.kind === 'earnings'), ...upcoming];
 }
 
-function scheduleFacts(macroCalendar, nowMs) {
-  const out = [];
+// A held event of the previous ledger whose registry row is gone (the registry drops a row once it expires) still explains
+// the sessions inside the window: the ledger keeps its own past, so a cause never depends on the registry holding the row.
+function heldEventFacts(previous, nowMs, registered) {
+  const since = nowMs - 2 * DAY;
+  return (Array.isArray(previous?.facts) ? previous.facts : [])
+    .filter((fact) => fact?.kind === 'event' && String(fact.id || '').startsWith('event:') && !registered.has(fact.event)
+      && Date.parse(`${fact.date}T23:59:59Z`) >= since)
+    .map((fact) => ({ id: fact.id, kind: 'event', event: fact.event, label: fact.label, date: fact.date, why: fact.why,
+      subjects: [...(fact.subjects || [])], topics: [...(fact.topics || ['politics'])], weight: Number(fact.weight) >= 70 ? 3 : 1 }));
+}
+
+function scheduleFacts(macroCalendar, nowMs, previous = null) {
+  const out = heldEventFacts(previous, nowMs, new Set(SCHEDULED_EVENTS.map((event) => event.id)));
   const alias = { 'us-fomc': 'us-fed-rate' };
+  // The calendar lists the FOMC under both ids (us-fomc and us-fed-rate, the same dates): one fact per id and date.
+  const listed = new Set();
   for (const [rawId, dates] of Object.entries(macroCalendar?.schedules || {})) {
     const id = alias[rawId] || rawId;
     for (const date of Array.isArray(dates) ? dates : []) {
+      if (listed.has(`${id}:${date}`)) continue;
+      listed.add(`${id}:${date}`);
       // A release is listed until its own release time; 13:30 UTC only for an id without a known clock.
       const at = releaseAtMs(id, date) ?? Date.parse(`${date}T13:30:00Z`);
       if (!EVENT_NAMES[id] || !(at > nowMs && at <= nowMs + 10 * DAY)) continue;
@@ -523,6 +541,55 @@ function scoreMateriality(facts, links, nowMs, usSession = null) {
   }
 }
 
+/**
+ * The cause a move without reports of its own carries from the move it sits in, marked `via` (the fact it came from), so
+ * a reader tells a company's own story from its group's (12/4: two of fifteen movers carried a cause — "AI 업계 소식" —
+ * while the chip index, the groups and AMD, MU, the S&P 500 fell under the same OpenAI revenue reports). Same way only:
+ *  (1) a stock or a group takes the cause of the price it runs on (the driver link: chip names on the chip index);
+ *  (2) a group still without one takes the topic at least two of its same-way member moves carry;
+ *  (3) a stock still without one takes its same-way group's;
+ *  (4) a US index (S&P 500, 나스닥100, 러셀2000, 동일가중) ranked minor or above takes the topic that carries the most
+ *      materiality among the session's same-way ranked stock and group moves.
+ * Never a cause no linked headline names: every record here is a topic some report of the session stated.
+ */
+const RANKED_CAUSE = Object.freeze(['lead', 'major', 'minor']);
+const INDEX_INHERIT = Object.freeze(['spx', 'ndx', 'rut', 'rsp']);
+function inheritCauses(facts, links, usSession) {
+  const byId = new Map(facts.map((fact) => [fact.id, fact]));
+  const same = (a, b) => Number.isFinite(a?.change) && Number.isFinite(b?.change) && a.change !== 0 && Math.sign(a.change) === Math.sign(b.change);
+  const take = (fact, from) => { fact.cause = { ...from.cause, via: from.cause.via || from.id }; };
+  const linkedFrom = (fact, basis) => links.filter((link) => link.to === fact.id && link.basis === basis).map((link) => byId.get(link.from)).filter(Boolean);
+  const movers = facts.filter((fact) => fact.kind === 'stock-move' || fact.kind === 'group-move');
+  for (const fact of movers) if (!fact.cause) {
+    const driver = linkedFrom(fact, 'driver').find((price) => price.kind === 'price' && price.cause && same(price, fact));
+    if (driver) take(fact, driver);
+  }
+  for (const group of movers.filter((fact) => fact.kind === 'group-move' && !fact.cause)) {
+    const members = linkedFrom(group, 'member').filter((stock) => stock.kind === 'stock-move' && stock.cause && same(stock, group));
+    const counts = new Map();
+    for (const stock of members) counts.set(stock.cause.topic, [...(counts.get(stock.cause.topic) || []), stock]);
+    const top = [...counts.values()].sort((a, b) => b.length - a.length)[0];
+    if (top?.length >= 2) take(group, top[0]);
+  }
+  // A theme only: a sector of hundreds of names is no story of each of them; and a stock on the first session after its own
+  // report answers that report (UiPath −8.5% 12/4), not its group's news.
+  for (const stock of movers.filter((fact) => fact.kind === 'stock-move' && !fact.cause && !fact.reportReaction)) {
+    const group = links.filter((link) => link.from === stock.id && link.basis === 'member').map((link) => byId.get(link.to))
+      .filter((row) => row?.kind === 'group-move' && String(row.group || '').startsWith('theme:') && row.cause && same(row, stock)).sort((a, b) => (b.materiality || 0) - (a.materiality || 0))[0];
+    if (group) take(stock, group);
+  }
+  for (const index of facts.filter((fact) => fact.kind === 'price' && INDEX_INHERIT.includes(fact.asset) && !fact.cause && fact.date === usSession && RANKED_CAUSE.includes(fact.rank))) {
+    const weight = new Map();
+    for (const move of movers) if (move.cause && move.date === usSession && RANKED_CAUSE.includes(move.rank) && same(move, index)) {
+      const row = weight.get(move.cause.topic) || { points: 0, move };
+      row.points += move.materiality || 0;
+      weight.set(move.cause.topic, row);
+    }
+    const top = [...weight.values()].sort((a, b) => b.points - a.points)[0];
+    if (top) take(index, top.move);
+  }
+}
+
 // The session each market's ledger reads. The screener's factor session named it alone, so the 12/3 13:44Z run (screener
 // last refreshed 12/2 22:31Z, then held by the lookahead stall) wrote sessions.kr 2026-12-02 beside its own 12/3 KOSPI and
 // KOSDAQ closes, and the investigation leads (leads.js onLatestSession) dropped the +3.2% KOSPI session. A market's session
@@ -553,17 +620,19 @@ export function ledgerSessions(facts, screener) {
  * @param {object} input.krThemeMap js/aio-kr-data.js KR_THEME_MAP ({ id: [{ code }] }) — the Korean names `recent` holds
  * @param {object[]} input.indexWeights sp500-weights.json rows ({ sym, weight in % })
  * @param {object} [input.snapshot] market-snapshot.json — the 24-hour instruments' latest observations (liveObservations)
+ * @param {object} [input.previous] the last market-day.json — its held events outlive their registry rows (heldEventFacts)
  */
 export function buildMarketDay({ history = [], screener = null, universe = [], news = [], signals = [], channels = [], calendar = null, briefs = null, macroHistory = null,
-  macroCalendar = null, themes = [], krThemeMap = {}, indexWeights = [], krWeights = null, koreanNames = {}, companyGraph = null, snapshot = null, nowMs = Date.now() } = {}) {
+  macroCalendar = null, themes = [], krThemeMap = {}, indexWeights = [], krWeights = null, koreanNames = {}, companyGraph = null, snapshot = null, previous = null, nowMs = Date.now() } = {}) {
   const themesBySymbol = new Map();
   for (const theme of themes) for (const sym of theme.leaders || []) themesBySymbol.set(sym, [...(themesBySymbol.get(sym) || []), theme.id]);
-  const namesBySymbol = new Map(universe.map((item) => [item.sym, item.name || item.sym]));
+  // One printed name per company (company-events.js companyDisplayName: Korean name, else the ticker).
+  const namesBySymbol = new Map(universe.map((item) => [item.sym, companyDisplayName(item.sym, koreanNames)]));
   const weights = new Map((Array.isArray(indexWeights) ? indexWeights : []).map((row) => [String(row.sym || '').replace('.', '-'), readNumber(row.weight) || 0]));
   const matchers = matchersOf(universe);
   const candidates = [
-    ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null, liveObservations(snapshot, nowMs)), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights), ...groupFacts(screener, universe, themes),
-    ...briefFacts(briefs, nowMs, screener), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs), ...headlineFacts(news, matchers, nowMs)
+    ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null, liveObservations(snapshot, nowMs)), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights, namesBySymbol), ...groupFacts(screener, universe, themes),
+    ...briefFacts(briefs, nowMs, screener), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs, previous), ...headlineFacts(news, matchers, nowMs)
   ];
   const moved = new Set(candidates.filter((fact) => fact.kind === 'stock-move').flatMap((fact) => fact.subjects)
     .concat(candidates.filter((fact) => fact.kind === 'group-move').flatMap((fact) => fact.leaders.map((lead) => lead.sym))));
@@ -605,6 +674,14 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   for (const fact of facts) if (fact.kind === 'stock-move' || fact.kind === 'group-move') {
     fact.explainedBy = [...new Set(links.filter((link) => link.to === fact.id && ['subject', 'member', 'driver'].includes(link.basis)).map((link) => link.basis))];
   }
+  // A move's or event's cause as data (cause-topics.js): the topic its linked headlines name, in plain words, with the
+  // report and the stocks and groups it touches. None when no linked headline names a topic.
+  // A price inside its usual range (rank context) needs no reason.
+  for (const fact of facts) if (['price', 'stock-move', 'group-move', 'event', 'brief'].includes(fact.kind) && !(fact.kind === 'price' && fact.rank === 'context')) {
+    const cause = causeRecord(fact, facts, links);
+    if (cause) fact.cause = cause;
+  }
+  inheritCauses(facts, links, usSession);
   for (const fact of facts) { if (fact.kind === 'price') { fact.unusual = Math.abs(fact.z ?? 0) >= MOVE.unusualZ; fact.sizedBy = priceMoveSize(fact).leg; } fact.weight = fact.materiality; }
   facts.sort((a, b) => b.materiality - a.materiality);
   // The last 20 sessions' daily returns of the names the story can compare "since the low" (recent-returns.js).

@@ -1,5 +1,6 @@
 // Screener row model: column registry, presets, row readers and sort order (no DOM wiring).
 import { measureFactorOverlap } from '../../../domain/screener/factor-overlap.js';
+import { INDEX_NAMES } from '../../../domain/content/display-names.js';
 import { SCREENER_FIELD_REGISTRY, fieldValueForPurpose, readRowNumber } from '../../../data/contracts/screener.js';
 import { capFilterValue, numberText, visibleRank, rankGrade, vcpStageLabel, describeStaleDates, profileComputability, factorSessionLag, describeRankingHold } from '../../../domain/screener/row-presentation.js';
 import { screenerMarket, marketRows } from '../../../domain/instruments/listing-market.js';
@@ -43,7 +44,8 @@ export { capFilterValue, visibleRank, rankGrade, vcpStageLabel, describeStaleDat
 // Universe scope (기본/확장) and the ranking contract labels.
 
 // 2026-10-14 audit #18: index keys as the artifact writes them → the names a Korean reader uses.
-export const INDEX_LABELS = Object.freeze({ SP500: 'S&P 500', SP400: 'S&P 400', NASDAQ100: '나스닥100', NASDAQ: '나스닥', RUSSELL2000: '러셀2000' });
+// The index names are display-names.js INDEX_NAMES (the face's one spelling); S&P 400 has none there.
+export const INDEX_LABELS = Object.freeze({ SP500: INDEX_NAMES.spx, SP400: 'S&P 400', NASDAQ100: INDEX_NAMES.ndx, NASDAQ: '나스닥', RUSSELL2000: INDEX_NAMES.rut });
 // Exchange codes read as jargon in the 지수 filter — Korean name first, the code kept in brackets, a short
 // explanation on hover.
 export const INDEX_CODE_LABELS = Object.freeze({

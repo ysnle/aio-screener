@@ -1,0 +1,5940 @@
+{
+  "code": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "revision": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "files": {
+    "earnings-calendar.json": {
+      "sha256": "06696a6f1857d6be972316f9065cec65d16a5666a390e592d96a097fb055ea5e",
+      "bytes": 77780
+    },
+    "scenario-state.json": {
+      "sha256": "211e1fd3c3305b094b62d361429e125d6177c2b414cb183cab5c76212676a105",
+      "bytes": 213131
+    },
+    "theme-stage-history.json": {
+      "sha256": "7299c153d728ee4ec98c5d07c4c3d630a307be0ddb112fa9e7b207921806c44d",
+      "bytes": 160907
+    },
+    "consensus-estimates.json": {
+      "sha256": "0e20fe9bd6ba6e253d9229dce809d7cad904988a3aeafed3f2c025974ea00184",
+      "bytes": 263911
+    },
+    "sp500-weights.json": {
+      "sha256": "7eae814279a726a5f64e7f9d998e0345b80a32597d1c353d03cc8b3e9f30bab6",
+      "bytes": 40378
+    },
+    "data.json": {
+      "sha256": "d80edf0622ab4d210630d3c30e785f310938865a02101593f8595e9297b685f0",
+      "bytes": 598558
+    },
+    "history.json": {
+      "sha256": "96feea60f24ef1776a80ab7485b1dbca01ed8c2caa4681a70bf163431e24f509",
+      "bytes": 4235629
+    },
+    "macro-history.json": {
+      "sha256": "95fe380efa08a4e626be41366cbc4df9a6a05dd7574209b20cdadfc01e03168e",
+      "bytes": 333010
+    },
+    "macro-calendar.json": {
+      "sha256": "ad2be67e5285983c1d8411ad9c1db0ea490f1dd39fa56bf626abba51e4d567bc",
+      "bytes": 7337
+    },
+    "scenario-outcomes.json": {
+      "sha256": "61623662ba976836916c611eb2a4ef219c38c90eccbaaac736573f18562017f7",
+      "bytes": 45924
+    },
+    "screener.json": {
+      "sha256": "ad9e7e946dd79ea5025ed1f17cdb2f1885270a4a983d33c20c3226e6fe3fd3e2",
+      "bytes": 2306958
+    }
+  },
+  "consensus": {
+    "generatedAt": "2026-12-04T10:54:12.375Z",
+    "asOf": "2026-12-04",
+    "artifactCoverage": {
+      "universeUs": 914,
+      "covered": 806,
+      "unavailable": 108,
+      "refreshedThisRun": 238,
+      "keptThisRun": 2,
+      "failedThisRun": 0
+    },
+    "session": "2026-12-03",
+    "spy": -2.01,
+    "clock": "2026-12-04T12:40:00.000Z",
+    "universe": {
+      "listed": 911,
+      "flat": 368,
+      "up": 296,
+      "down": 139,
+      "measured": 803,
+      "oldest": "2026-12-02T22:27:55.982Z",
+      "newest": "2026-12-04T10:54:12.022Z",
+      "afterUsClose": 801,
+      "missing": [
+        "AEHR",
+        "AES",
+        "AGG",
+        "AMLP",
+        "ARKF",
+        "ARKG",
+        "ARKK",
+        "BBVA",
+        "BCS",
+        "BHP",
+        "BIRD",
+        "BITO",
+        "BKH",
+        "BND",
+        "BOTZ",
+        "BRK-B",
+        "BTI",
+        "CBOE",
+        "CCEP",
+        "COKE",
+        "DB",
+        "DE",
+        "DEO",
+        "DIA",
+        "DNA",
+        "EEM",
+        "EFA",
+        "ET",
+        "EWJ",
+        "EWY",
+        "FANUY",
+        "FDX",
+        "FDXF",
+        "FER",
+        "FERG",
+        "FXI",
+        "GDX",
+        "GFI",
+        "GLD",
+        "GRAB",
+        "GSAT",
+        "HACK",
+        "HL",
+        "HLN",
+        "HONA",
+        "HSBC",
+        "HYG",
+        "IBIT",
+        "ICLN",
+        "IGV",
+        "INDA",
+        "ING",
+        "ITA",
+        "IVV",
+        "IWM",
+        "JETS",
+        "L",
+        "LCID",
+        "LIT",
+        "LQD",
+        "LYG",
+        "MFC",
+        "MFG",
+        "MUFG",
+        "NGG",
+        "NWG",
+        "OIH",
+        "QQQ",
+        "RELX",
+        "RIO",
+        "ROIV",
+        "SHY",
+        "SLV",
+        "SMFG",
+        "SMH",
+        "VYLR",
+        "SPY",
+        "SPCX",
+        "VOO",
+        "SOXX",
+        "TLT",
+        "XLE",
+        "XLF",
+        "XBI",
+        "XLK",
+        "XLV",
+        "XLI",
+        "XLU",
+        "VTI",
+        "XLP",
+        "USO",
+        "XLY",
+        "XLC",
+        "XOP",
+        "XLB",
+        "VWO",
+        "XLRE",
+        "TIP",
+        "UL",
+        "VXX",
+        "URA",
+        "UVXY",
+        "UBS",
+        "TXNM",
+        "SONY",
+        "TM",
+        "TAK",
+        "XNDU"
+      ]
+    },
+    "themes": [
+      {
+        "id": "defense",
+        "label": "방산/항공우주",
+        "consensus": {
+          "listed": 23,
+          "flat": 9,
+          "up": 8,
+          "down": 5,
+          "measured": 22,
+          "oldest": "2026-12-03T22:30:03.097Z",
+          "newest": "2026-12-04T10:54:00.747Z",
+          "afterUsClose": 22,
+          "missing": [
+            "HONA"
+          ]
+        },
+        "legacy": {
+          "up": 82,
+          "down": 44,
+          "covered": 22,
+          "total": 23
+        },
+        "detailedMemberMeasure": {
+          "up": 8,
+          "down": 5,
+          "flat": 9,
+          "measured": 22,
+          "listed": 23,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 82건, 하향 44건(22/23종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 0.92,
+          "differential": 2.9299999999999997,
+          "side": "inline",
+          "cell": null,
+          "samples": 23,
+          "extremes": {
+            "listed": 23,
+            "measured": 22,
+            "near": 1,
+            "low": 0,
+            "share": 5,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "staples",
+        "label": "필수소비재",
+        "consensus": {
+          "listed": 24,
+          "flat": 6,
+          "up": 9,
+          "down": 7,
+          "measured": 22,
+          "oldest": "2026-12-03T22:30:11.607Z",
+          "newest": "2026-12-04T10:53:39.314Z",
+          "afterUsClose": 22,
+          "missing": [
+            "KVUE",
+            "BTI"
+          ]
+        },
+        "legacy": {
+          "up": 90,
+          "down": 72,
+          "covered": 22,
+          "total": 23
+        },
+        "detailedMemberMeasure": {
+          "up": 9,
+          "down": 7,
+          "flat": 6,
+          "measured": 22,
+          "listed": 23,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 90건, 하향 72건(22/23종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 2.68,
+          "differential": 4.6899999999999995,
+          "side": "ahead",
+          "cell": "both",
+          "samples": 23,
+          "extremes": {
+            "listed": 24,
+            "measured": 23,
+            "near": 10,
+            "low": 0,
+            "share": 43,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "fading"
+      },
+      {
+        "id": "healthcare",
+        "label": "헬스케어",
+        "consensus": {
+          "listed": 52,
+          "flat": 25,
+          "up": 19,
+          "down": 8,
+          "measured": 52,
+          "oldest": "2026-12-03T22:29:32.604Z",
+          "newest": "2026-12-04T10:54:11.208Z",
+          "afterUsClose": 52,
+          "missing": []
+        },
+        "legacy": {
+          "up": 191,
+          "down": 125,
+          "covered": 52,
+          "total": 52
+        },
+        "detailedMemberMeasure": {
+          "up": 19,
+          "down": 8,
+          "flat": 25,
+          "measured": 52,
+          "listed": 52,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 191건, 하향 125건(52/52종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 0.11499999999999999,
+          "differential": 2.125,
+          "side": "inline",
+          "cell": null,
+          "samples": 52,
+          "extremes": {
+            "listed": 52,
+            "measured": 52,
+            "near": 14,
+            "low": 1,
+            "share": 27,
+            "lowShare": 2
+          }
+        },
+        "priceStage": "leading"
+      },
+      {
+        "id": "utilities",
+        "label": "유틸리티",
+        "consensus": {
+          "listed": 39,
+          "flat": 21,
+          "up": 14,
+          "down": 4,
+          "measured": 39,
+          "oldest": "2026-12-03T22:29:19.707Z",
+          "newest": "2026-12-04T10:54:08.204Z",
+          "afterUsClose": 39,
+          "missing": []
+        },
+        "legacy": {
+          "up": 124,
+          "down": 97,
+          "covered": 39,
+          "total": 39
+        },
+        "detailedMemberMeasure": {
+          "up": 14,
+          "down": 4,
+          "flat": 21,
+          "measured": 39,
+          "listed": 39,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 124건, 하향 97건(39/39종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 0.34,
+          "differential": 2.3499999999999996,
+          "side": "inline",
+          "cell": null,
+          "samples": 39,
+          "extremes": {
+            "listed": 39,
+            "measured": 39,
+            "near": 6,
+            "low": 0,
+            "share": 15,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "energy",
+        "label": "에너지",
+        "consensus": {
+          "listed": 28,
+          "flat": 13,
+          "up": 13,
+          "down": 1,
+          "measured": 27,
+          "oldest": "2026-12-03T22:29:18.919Z",
+          "newest": "2026-12-04T10:53:49.778Z",
+          "afterUsClose": 27,
+          "missing": [
+            "ET"
+          ]
+        },
+        "legacy": {
+          "up": 186,
+          "down": 74,
+          "covered": 27,
+          "total": 28
+        },
+        "detailedMemberMeasure": {
+          "up": 13,
+          "down": 1,
+          "flat": 13,
+          "measured": 27,
+          "listed": 28,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 186건, 하향 74건(27/28종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -5.305,
+          "differential": -3.295,
+          "side": "inline",
+          "cell": null,
+          "samples": 28,
+          "extremes": {
+            "listed": 28,
+            "measured": 28,
+            "near": 2,
+            "low": 0,
+            "share": 7,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "semiconductor",
+        "label": "반도체",
+        "consensus": {
+          "listed": 50,
+          "flat": 20,
+          "up": 25,
+          "down": 5,
+          "measured": 50,
+          "oldest": "2026-12-03T22:29:20.715Z",
+          "newest": "2026-12-04T10:53:58.976Z",
+          "afterUsClose": 50,
+          "missing": []
+        },
+        "legacy": {
+          "up": 328,
+          "down": 66,
+          "covered": 50,
+          "total": 50
+        },
+        "detailedMemberMeasure": {
+          "up": 25,
+          "down": 5,
+          "flat": 20,
+          "measured": 50,
+          "listed": 50,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 328건, 하향 66건(50/50종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -5.51,
+          "differential": -3.5,
+          "side": "inline",
+          "cell": null,
+          "samples": 50,
+          "extremes": {
+            "listed": 50,
+            "measured": 50,
+            "near": 0,
+            "low": 0,
+            "share": 0,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "software",
+        "label": "소프트웨어/클라우드",
+        "consensus": {
+          "listed": 38,
+          "flat": 16,
+          "up": 16,
+          "down": 6,
+          "measured": 38,
+          "oldest": "2026-12-03T22:29:22.287Z",
+          "newest": "2026-12-04T10:53:54.909Z",
+          "afterUsClose": 38,
+          "missing": []
+        },
+        "legacy": {
+          "up": 284,
+          "down": 120,
+          "covered": 37,
+          "total": 37
+        },
+        "detailedMemberMeasure": {
+          "up": 15,
+          "down": 6,
+          "flat": 16,
+          "measured": 37,
+          "listed": 37,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 284건, 하향 120건(37/37종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -1.91,
+          "differential": 0.09999999999999987,
+          "side": "inline",
+          "cell": null,
+          "samples": 37,
+          "extremes": {
+            "listed": 38,
+            "measured": 37,
+            "near": 7,
+            "low": 1,
+            "share": 19,
+            "lowShare": 3
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "hardware",
+        "label": "하드웨어·기기",
+        "consensus": {
+          "listed": 7,
+          "flat": 2,
+          "up": 4,
+          "down": 1,
+          "measured": 7,
+          "oldest": "2026-12-04T07:27:23.796Z",
+          "newest": "2026-12-04T08:16:54.066Z",
+          "afterUsClose": 7,
+          "missing": []
+        },
+        "legacy": {
+          "up": 37,
+          "down": 14,
+          "covered": 7,
+          "total": 7
+        },
+        "detailedMemberMeasure": {
+          "up": 4,
+          "down": 1,
+          "flat": 2,
+          "measured": 7,
+          "listed": 7,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 37건, 하향 14건(7/7종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": null,
+          "differential": null,
+          "side": null,
+          "cell": null,
+          "samples": 7,
+          "extremes": {
+            "listed": 7,
+            "measured": 7,
+            "near": 3,
+            "low": 0,
+            "share": null,
+            "lowShare": null
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "industrials",
+        "label": "산업재",
+        "consensus": {
+          "listed": 38,
+          "flat": 16,
+          "up": 15,
+          "down": 5,
+          "measured": 36,
+          "oldest": "2026-12-03T22:29:18.124Z",
+          "newest": "2026-12-04T10:53:19.485Z",
+          "afterUsClose": 36,
+          "missing": [
+            "FDX",
+            "DE"
+          ]
+        },
+        "legacy": {
+          "up": 124,
+          "down": 42,
+          "covered": 36,
+          "total": 38
+        },
+        "detailedMemberMeasure": {
+          "up": 15,
+          "down": 5,
+          "flat": 16,
+          "measured": 36,
+          "listed": 38,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 124건, 하향 42건(36/38종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 2.05,
+          "differential": 4.06,
+          "side": "inline",
+          "cell": null,
+          "samples": 38,
+          "extremes": {
+            "listed": 38,
+            "measured": 38,
+            "near": 17,
+            "low": 0,
+            "share": 45,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "financials",
+        "label": "금융",
+        "consensus": {
+          "listed": 43,
+          "flat": 26,
+          "up": 13,
+          "down": 3,
+          "measured": 42,
+          "oldest": "2026-12-03T22:29:47.275Z",
+          "newest": "2026-12-04T10:52:56.610Z",
+          "afterUsClose": 42,
+          "missing": [
+            "BRK-B"
+          ]
+        },
+        "legacy": {
+          "up": 147,
+          "down": 78,
+          "covered": 42,
+          "total": 43
+        },
+        "detailedMemberMeasure": {
+          "up": 13,
+          "down": 3,
+          "flat": 26,
+          "measured": 42,
+          "listed": 43,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 147건, 하향 78건(42/43종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -0.31,
+          "differential": 1.6999999999999997,
+          "side": "inline",
+          "cell": null,
+          "samples": 43,
+          "extremes": {
+            "listed": 43,
+            "measured": 43,
+            "near": 15,
+            "low": 3,
+            "share": 35,
+            "lowShare": 7
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "reits",
+        "label": "부동산",
+        "consensus": {
+          "listed": 15,
+          "flat": 7,
+          "up": 8,
+          "down": 0,
+          "measured": 15,
+          "oldest": "2026-12-03T22:29:24.721Z",
+          "newest": "2026-12-04T10:53:38.497Z",
+          "afterUsClose": 15,
+          "missing": []
+        },
+        "legacy": {
+          "up": 41,
+          "down": 8,
+          "covered": 15,
+          "total": 15
+        },
+        "detailedMemberMeasure": {
+          "up": 8,
+          "down": 0,
+          "flat": 7,
+          "measured": 15,
+          "listed": 15,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 41건, 하향 8건(15/15종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -0.16,
+          "differential": 1.8499999999999999,
+          "side": "inline",
+          "cell": null,
+          "samples": 15,
+          "extremes": {
+            "listed": 15,
+            "measured": 15,
+            "near": 4,
+            "low": 2,
+            "share": 27,
+            "lowShare": 13
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "consumer_disc",
+        "label": "경기소비재",
+        "consensus": {
+          "listed": 37,
+          "flat": 15,
+          "up": 8,
+          "down": 12,
+          "measured": 35,
+          "oldest": "2026-12-03T22:29:31.086Z",
+          "newest": "2026-12-04T10:53:51.472Z",
+          "afterUsClose": 35,
+          "missing": [
+            "TM",
+            "GRAB"
+          ]
+        },
+        "legacy": {
+          "up": 108,
+          "down": 136,
+          "covered": 35,
+          "total": 37
+        },
+        "detailedMemberMeasure": {
+          "up": 8,
+          "down": 12,
+          "flat": 15,
+          "measured": 35,
+          "listed": 37,
+          "dir": "down",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": false,
+            "value": "최근 4주 상향 108건, 하향 136건(35/37종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 0.28,
+          "differential": 2.29,
+          "side": "inline",
+          "cell": null,
+          "samples": 37,
+          "extremes": {
+            "listed": 37,
+            "measured": 37,
+            "near": 5,
+            "low": 3,
+            "share": 14,
+            "lowShare": 8
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "materials",
+        "label": "소재",
+        "consensus": {
+          "listed": 23,
+          "flat": 12,
+          "up": 4,
+          "down": 7,
+          "measured": 23,
+          "oldest": "2026-12-03T22:29:42.254Z",
+          "newest": "2026-12-04T10:54:04.609Z",
+          "afterUsClose": 23,
+          "missing": []
+        },
+        "legacy": {
+          "up": 44,
+          "down": 51,
+          "covered": 23,
+          "total": 23
+        },
+        "detailedMemberMeasure": {
+          "up": 4,
+          "down": 7,
+          "flat": 12,
+          "measured": 23,
+          "listed": 23,
+          "dir": "down",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": false,
+            "value": "최근 4주 상향 44건, 하향 51건(23/23종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 2.1,
+          "differential": 4.109999999999999,
+          "side": "inline",
+          "cell": null,
+          "samples": 23,
+          "extremes": {
+            "listed": 23,
+            "measured": 23,
+            "near": 4,
+            "low": 0,
+            "share": 17,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "comm",
+        "label": "통신",
+        "consensus": {
+          "listed": 17,
+          "flat": 12,
+          "up": 3,
+          "down": 2,
+          "measured": 17,
+          "oldest": "2026-12-03T22:30:15.100Z",
+          "newest": "2026-12-04T10:53:35.541Z",
+          "afterUsClose": 17,
+          "missing": []
+        },
+        "legacy": {
+          "up": 26,
+          "down": 14,
+          "covered": 17,
+          "total": 17
+        },
+        "detailedMemberMeasure": {
+          "up": 3,
+          "down": 2,
+          "flat": 12,
+          "measured": 17,
+          "listed": 17,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 26건, 하향 14건(17/17종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": 4.97,
+          "differential": 6.9799999999999995,
+          "side": "ahead",
+          "cell": "both",
+          "samples": 17,
+          "extremes": {
+            "listed": 17,
+            "measured": 17,
+            "near": 2,
+            "low": 2,
+            "share": 12,
+            "lowShare": 12
+          }
+        },
+        "priceStage": "inline"
+      },
+      {
+        "id": "photonics",
+        "label": "광통신/포토닉스",
+        "consensus": {
+          "listed": 12,
+          "flat": 4,
+          "up": 7,
+          "down": 1,
+          "measured": 12,
+          "oldest": "2026-12-03T22:29:52.872Z",
+          "newest": "2026-12-04T10:52:35.914Z",
+          "afterUsClose": 12,
+          "missing": []
+        },
+        "legacy": {
+          "up": 124,
+          "down": 7,
+          "covered": 12,
+          "total": 12
+        },
+        "detailedMemberMeasure": {
+          "up": 7,
+          "down": 1,
+          "flat": 4,
+          "measured": 12,
+          "listed": 12,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 124건, 하향 7건(12/12종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -3.58,
+          "differential": -1.5700000000000003,
+          "side": "inline",
+          "cell": null,
+          "samples": 12,
+          "extremes": {
+            "listed": 12,
+            "measured": 12,
+            "near": 0,
+            "low": 0,
+            "share": 0,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "crypto",
+        "label": "크립토/블록체인",
+        "consensus": {
+          "listed": 9,
+          "flat": 4,
+          "up": 3,
+          "down": 0,
+          "measured": 7,
+          "oldest": "2026-12-04T07:27:22.121Z",
+          "newest": "2026-12-04T10:52:58.116Z",
+          "afterUsClose": 7,
+          "missing": [
+            "IBIT",
+            "BITO"
+          ]
+        },
+        "legacy": {
+          "up": 29,
+          "down": 14,
+          "covered": 7,
+          "total": 9
+        },
+        "detailedMemberMeasure": {
+          "up": 3,
+          "down": 0,
+          "flat": 4,
+          "measured": 7,
+          "listed": 9,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 29건, 하향 14건(7/9종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": null,
+          "differential": null,
+          "side": null,
+          "cell": null,
+          "samples": 9,
+          "extremes": {
+            "listed": 9,
+            "measured": 9,
+            "near": 0,
+            "low": 4,
+            "share": null,
+            "lowShare": null
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "ai_infra",
+        "label": "AI 인프라/데이터센터",
+        "consensus": {
+          "listed": 45,
+          "flat": 16,
+          "up": 23,
+          "down": 6,
+          "measured": 45,
+          "oldest": "2026-12-03T22:29:29.545Z",
+          "newest": "2026-12-04T10:54:12.022Z",
+          "afterUsClose": 45,
+          "missing": []
+        },
+        "legacy": {
+          "up": 369,
+          "down": 76,
+          "covered": 45,
+          "total": 45
+        },
+        "detailedMemberMeasure": {
+          "up": 23,
+          "down": 6,
+          "flat": 16,
+          "measured": 45,
+          "listed": 45,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 369건, 하향 76건(45/45종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -6.9,
+          "differential": -4.890000000000001,
+          "side": "behind",
+          "cell": "estimates",
+          "samples": 45,
+          "extremes": {
+            "listed": 45,
+            "measured": 45,
+            "near": 0,
+            "low": 0,
+            "share": 0,
+            "lowShare": 0
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "robotics",
+        "label": "로보틱스/자동화",
+        "consensus": {
+          "listed": 9,
+          "flat": 4,
+          "up": 4,
+          "down": 1,
+          "measured": 9,
+          "oldest": "2026-12-03T22:29:18.124Z",
+          "newest": "2026-12-04T08:16:48.304Z",
+          "afterUsClose": 9,
+          "missing": []
+        },
+        "legacy": {
+          "up": 45,
+          "down": 22,
+          "covered": 9,
+          "total": 9
+        },
+        "detailedMemberMeasure": {
+          "up": 4,
+          "down": 1,
+          "flat": 4,
+          "measured": 9,
+          "listed": 9,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": true,
+            "value": "최근 4주 상향 45건, 하향 22건(9/9종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": null,
+          "differential": null,
+          "side": null,
+          "cell": null,
+          "samples": 9,
+          "extremes": {
+            "listed": 9,
+            "measured": 9,
+            "near": 1,
+            "low": 0,
+            "share": null,
+            "lowShare": null
+          }
+        },
+        "priceStage": "weak"
+      },
+      {
+        "id": "global_adr",
+        "label": "해외 대형 ADR",
+        "consensus": {
+          "listed": 16,
+          "flat": 8,
+          "up": 1,
+          "down": 5,
+          "measured": 14,
+          "oldest": "2026-12-04T07:27:16.464Z",
+          "newest": "2026-12-04T10:54:01.630Z",
+          "afterUsClose": 14,
+          "missing": [
+            "TM",
+            "SONY"
+          ]
+        },
+        "legacy": {
+          "up": 12,
+          "down": 24,
+          "covered": 14,
+          "total": 16
+        },
+        "detailedMemberMeasure": {
+          "up": 1,
+          "down": 5,
+          "flat": 8,
+          "measured": 14,
+          "listed": 16,
+          "dir": "down",
+          "asOf": "2026-12-04"
+        },
+        "criteria": [
+          {
+            "id": "revisions",
+            "label": "이익 전망 방향",
+            "principle": "가격이 오를 때 애널리스트 이익 전망도 올라가야 강세에 실적 근거가 붙습니다.",
+            "met": false,
+            "value": "최근 4주 상향 12건, 하향 24건(14/16종목)"
+          },
+          {
+            "id": "catalyst",
+            "label": "촉매(다가오는 실적·일정)",
+            "principle": "실적 같은 일정이 가까이 있어야 흐름이 확인되거나 꺾입니다. 결과가 어느 쪽일지는 미리 알 수 없습니다.",
+            "met": false,
+            "value": "11/30~12/7 실적 예정 없음"
+          }
+        ],
+        "price": {
+          "median": -0.9600000000000001,
+          "differential": 1.0499999999999998,
+          "side": "inline",
+          "cell": null,
+          "samples": 16,
+          "extremes": {
+            "listed": 16,
+            "measured": 16,
+            "near": 1,
+            "low": 2,
+            "share": 6,
+            "lowShare": 13
+          }
+        },
+        "priceStage": "inline"
+      }
+    ],
+    "sectors": [
+      {
+        "sector": "Information Technology",
+        "symbol": "XLK",
+        "priced": 76,
+        "revision": {
+          "listed": 76,
+          "flat": 30,
+          "up": 39,
+          "down": 7,
+          "measured": 76,
+          "oldest": "2026-12-03T22:29:44.638Z",
+          "newest": "2026-12-04T10:53:30.846Z",
+          "afterUsClose": 76,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 76,
+          "measured": 76,
+          "near": 11,
+          "low": 0,
+          "share": 14,
+          "lowShare": 0
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": -3.33,
+        "cell": null
+      },
+      {
+        "sector": "Communication",
+        "symbol": "XLC",
+        "priced": 22,
+        "revision": {
+          "listed": 19,
+          "flat": 13,
+          "up": 4,
+          "down": 2,
+          "measured": 19,
+          "oldest": "2026-12-03T22:29:58.466Z",
+          "newest": "2026-12-04T10:53:52.917Z",
+          "afterUsClose": 19,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 22,
+          "measured": 22,
+          "near": 3,
+          "low": 1,
+          "share": 14,
+          "lowShare": 5
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "ahead",
+        "gap": 9.1,
+        "cell": "both"
+      },
+      {
+        "sector": "Consumer Discretionary",
+        "symbol": "XLY",
+        "priced": 48,
+        "revision": {
+          "listed": 48,
+          "flat": 17,
+          "up": 14,
+          "down": 17,
+          "measured": 48,
+          "oldest": "2026-12-03T22:29:37.292Z",
+          "newest": "2026-12-04T10:53:51.472Z",
+          "afterUsClose": 48,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 48,
+          "measured": 48,
+          "near": 10,
+          "low": 5,
+          "share": 21,
+          "lowShare": 10
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "ahead",
+        "gap": 4.9399999999999995,
+        "cell": "price"
+      },
+      {
+        "sector": "Consumer Staples",
+        "symbol": "XLP",
+        "priced": 33,
+        "revision": {
+          "listed": 33,
+          "flat": 13,
+          "up": 11,
+          "down": 8,
+          "measured": 32,
+          "oldest": "2026-12-03T22:30:11.607Z",
+          "newest": "2026-12-04T10:54:08.958Z",
+          "afterUsClose": 32,
+          "missing": [
+            "VYLR"
+          ]
+        },
+        "extremes": {
+          "listed": 33,
+          "measured": 32,
+          "near": 13,
+          "low": 1,
+          "share": 41,
+          "lowShare": 3
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "ahead",
+        "gap": 5.1,
+        "cell": "both"
+      },
+      {
+        "sector": "Health Care",
+        "symbol": "XLV",
+        "priced": 59,
+        "revision": {
+          "listed": 59,
+          "flat": 28,
+          "up": 23,
+          "down": 8,
+          "measured": 59,
+          "oldest": "2026-12-03T22:29:32.604Z",
+          "newest": "2026-12-04T10:54:11.208Z",
+          "afterUsClose": 59,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 59,
+          "measured": 59,
+          "near": 19,
+          "low": 2,
+          "share": 32,
+          "lowShare": 3
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": 1.19,
+        "cell": null
+      },
+      {
+        "sector": "Financials",
+        "symbol": "XLF",
+        "priced": 77,
+        "revision": {
+          "listed": 77,
+          "flat": 48,
+          "up": 20,
+          "down": 6,
+          "measured": 74,
+          "oldest": "2026-12-03T22:29:43.071Z",
+          "newest": "2026-12-04T10:54:07.260Z",
+          "afterUsClose": 74,
+          "missing": [
+            "BRK-B",
+            "CBOE",
+            "L"
+          ]
+        },
+        "extremes": {
+          "listed": 77,
+          "measured": 77,
+          "near": 23,
+          "low": 5,
+          "share": 30,
+          "lowShare": 6
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": 0.9799999999999998,
+        "cell": null
+      },
+      {
+        "sector": "Energy",
+        "symbol": "XLE",
+        "priced": 21,
+        "revision": {
+          "listed": 21,
+          "flat": 11,
+          "up": 7,
+          "down": 3,
+          "measured": 21,
+          "oldest": "2026-12-03T22:29:21.479Z",
+          "newest": "2026-12-04T10:53:49.778Z",
+          "afterUsClose": 21,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 21,
+          "measured": 21,
+          "near": 2,
+          "low": 0,
+          "share": 10,
+          "lowShare": 0
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": -3.76,
+        "cell": null
+      },
+      {
+        "sector": "Industrials",
+        "symbol": "XLI",
+        "priced": 83,
+        "revision": {
+          "listed": 83,
+          "flat": 34,
+          "up": 34,
+          "down": 10,
+          "measured": 78,
+          "oldest": "2026-12-03T22:29:18.124Z",
+          "newest": "2026-12-04T10:54:12.022Z",
+          "afterUsClose": 78,
+          "missing": [
+            "DE",
+            "FDX",
+            "HONA",
+            "FERG",
+            "FDXF"
+          ]
+        },
+        "extremes": {
+          "listed": 83,
+          "measured": 81,
+          "near": 26,
+          "low": 1,
+          "share": 32,
+          "lowShare": 1
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": 2.5799999999999996,
+        "cell": null
+      },
+      {
+        "sector": "Utilities",
+        "symbol": "XLU",
+        "priced": 30,
+        "revision": {
+          "listed": 30,
+          "flat": 13,
+          "up": 16,
+          "down": 1,
+          "measured": 30,
+          "oldest": "2026-12-03T22:29:27.099Z",
+          "newest": "2026-12-04T10:54:08.204Z",
+          "afterUsClose": 30,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 30,
+          "measured": 30,
+          "near": 10,
+          "low": 0,
+          "share": 33,
+          "lowShare": 0
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "ahead",
+        "gap": 4.84,
+        "cell": "both"
+      },
+      {
+        "sector": "Materials",
+        "symbol": "XLB",
+        "priced": 24,
+        "revision": {
+          "listed": 24,
+          "flat": 9,
+          "up": 6,
+          "down": 9,
+          "measured": 24,
+          "oldest": "2026-12-03T22:29:42.254Z",
+          "newest": "2026-12-04T10:54:04.609Z",
+          "afterUsClose": 24,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 24,
+          "measured": 24,
+          "near": 5,
+          "low": 0,
+          "share": 21,
+          "lowShare": 0
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": 1.2699999999999998,
+        "cell": null
+      },
+      {
+        "sector": "Real Estate",
+        "symbol": "XLRE",
+        "priced": 30,
+        "revision": {
+          "listed": 30,
+          "flat": 16,
+          "up": 10,
+          "down": 4,
+          "measured": 30,
+          "oldest": "2026-12-03T22:29:24.721Z",
+          "newest": "2026-12-04T10:53:40.199Z",
+          "afterUsClose": 30,
+          "missing": []
+        },
+        "extremes": {
+          "listed": 30,
+          "measured": 30,
+          "near": 6,
+          "low": 3,
+          "share": 20,
+          "lowShare": 10
+        },
+        "measuredWithoutLow": [],
+        "priceSide": "inline",
+        "gap": 2.51,
+        "cell": null
+      }
+    ],
+    "factLines": {
+      "sectors": "섹터 근거(규칙으로 정함, 1개월 S&P 500 대비 × 4주 이익 추정 상향·하향 종목, 2026-12-03 종가): 가격·추정 함께 강함 — 통신, 필수소비재, 유틸리티; 가격만 강함 — 경기소비재",
+      "themes": "테마 근거(규칙으로 정함, 1개월 S&P 500 대비 × 4주 이익 추정 상향·하향 종목, 2026-12-03 종가): 가격·추정 함께 강함 — 필수소비재, 통신; 추정만 강함 — AI 인프라/데이터센터"
+    },
+    "fixtures": {
+      "singleSide": {
+        "group": {
+          "up": 8,
+          "down": 0,
+          "flat": 0,
+          "measured": 8,
+          "listed": 8,
+          "dir": "up",
+          "asOf": "2026-12-04"
+        },
+        "indexSectorCount": 0
+      },
+      "evenAndBehind": "neither",
+      "noOriginalRevisionCounts": {
+        "from": "2027-01",
+        "to": "2027-10",
+        "eps": 8,
+        "hi": null,
+        "lo": null,
+        "minEstimates": 5,
+        "up4w": 0,
+        "down4w": 0
+      },
+      "duplicateQuarter": {
+        "from": "2027-01",
+        "to": "2027-07",
+        "eps": 8,
+        "hi": null,
+        "lo": null,
+        "minEstimates": 5,
+        "up4w": 0,
+        "down4w": 0
+      },
+      "sameDayAfterClose": {
+        "symbol": "MRVL",
+        "usDay": "2026-12-01",
+        "basedOnCalendarReceivedLater": true,
+        "probeAt": "2026-12-01T21:02:00Z",
+        "sessionFilterAt": "2026-12-01T21:05:00.000Z",
+        "reportedUpcomingFromNov30": 1,
+        "reportedUpcomingFromDec1": 0
+      }
+    }
+  },
+  "scenario": {
+    "asOf": {
+      "macroAsOf": "2026-12-03",
+      "themeAsOf": "2026-12-03",
+      "themeAsOfByMarket": {
+        "US": "2026-12-03",
+        "KR": "2026-12-04"
+      },
+      "outcomesAt": "2026-11-29T16:28:44.796Z",
+      "screenerComputedAt": "2026-12-04T10:54:16.817Z"
+    },
+    "generatedAt": "2026-12-04T11:00:04.767Z",
+    "states": 44,
+    "recomputedStates": 44,
+    "stageMismatches": [],
+    "historyPopulation": {
+      "US-only": 0,
+      "KR-only": 5,
+      "both": 115,
+      "recomputed": 80
+    },
+    "comparisonByType": {
+      "recomputed US": {
+        "compared": 1520,
+        "changedReturn": 425,
+        "changedStage": 49
+      },
+      "recomputed KR": {
+        "compared": 2000,
+        "changedReturn": 0,
+        "changedStage": 0
+      },
+      "forward US": {
+        "compared": 648,
+        "changedReturn": 184,
+        "changedStage": 55
+      },
+      "forward KR": {
+        "compared": 950,
+        "changedReturn": 540,
+        "changedStage": 275
+      }
+    },
+    "stageExamples": [
+      {
+        "date": "2026-06-18",
+        "key": "US:photonics",
+        "market": "US",
+        "recomputed": true,
+        "published": [
+          0.1,
+          "fading"
+        ],
+        "alternate": [
+          -2.1,
+          "pullback"
+        ]
+      },
+      {
+        "date": "2026-06-22",
+        "key": "US:healthcare",
+        "market": "US",
+        "recomputed": true,
+        "published": [
+          1.4,
+          "weak"
+        ],
+        "alternate": [
+          1.4,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-06-23",
+        "key": "US:photonics",
+        "market": "US",
+        "recomputed": true,
+        "published": [
+          0.9,
+          "fading"
+        ],
+        "alternate": [
+          -3.7,
+          "pullback"
+        ]
+      },
+      {
+        "date": "2026-06-24",
+        "key": "US:photonics",
+        "market": "US",
+        "recomputed": true,
+        "published": [
+          -0.2,
+          "leading"
+        ],
+        "alternate": [
+          -3.9,
+          "pullback"
+        ]
+      },
+      {
+        "date": "2026-06-25",
+        "key": "US:ai_infra",
+        "market": "US",
+        "recomputed": true,
+        "published": [
+          3.4,
+          "fading"
+        ],
+        "alternate": [
+          4,
+          "leading"
+        ]
+      },
+      {
+        "date": "2026-07-01",
+        "key": "US:semiconductor",
+        "market": "US",
+        "recomputed": true,
+        "published": [
+          10.1,
+          "fading"
+        ],
+        "alternate": [
+          7.8,
+          "leading"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "US:energy",
+        "market": "US",
+        "recomputed": false,
+        "published": [
+          -0.5,
+          "pullback"
+        ],
+        "alternate": [
+          -0.2,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "US:ai_infra",
+        "market": "US",
+        "recomputed": false,
+        "published": [
+          0.3,
+          "leading"
+        ],
+        "alternate": [
+          -0.2,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "US:healthcare",
+        "market": "US",
+        "recomputed": false,
+        "published": [
+          2.1,
+          "leading"
+        ],
+        "alternate": [
+          3.2,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "US:semiconductor",
+        "market": "US",
+        "recomputed": false,
+        "published": [
+          2.1,
+          "leading"
+        ],
+        "alternate": [
+          1,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "US:comm",
+        "market": "US",
+        "recomputed": false,
+        "published": [
+          2.2,
+          "rebound"
+        ],
+        "alternate": [
+          0.6,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "US:industrials",
+        "market": "US",
+        "recomputed": false,
+        "published": [
+          1.3,
+          "leading"
+        ],
+        "alternate": [
+          0,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "KR:defense",
+        "market": "KR",
+        "recomputed": false,
+        "published": [
+          -18.4,
+          "weak"
+        ],
+        "alternate": [
+          -15.9,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "KR:shipbuilding",
+        "market": "KR",
+        "recomputed": false,
+        "published": [
+          -20,
+          "weak"
+        ],
+        "alternate": [
+          -19.8,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "KR:ai-sw",
+        "market": "KR",
+        "recomputed": false,
+        "published": [
+          -13.1,
+          "weak"
+        ],
+        "alternate": [
+          -13.4,
+          "pullback"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "KR:power-grid",
+        "market": "KR",
+        "recomputed": false,
+        "published": [
+          -10.3,
+          "weak"
+        ],
+        "alternate": [
+          -10.3,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "KR:bio",
+        "market": "KR",
+        "recomputed": false,
+        "published": [
+          -15.7,
+          "weak"
+        ],
+        "alternate": [
+          -16.5,
+          "inline"
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "key": "KR:kbeauty",
+        "market": "KR",
+        "recomputed": false,
+        "published": [
+          -7.6,
+          "pullback"
+        ],
+        "alternate": [
+          -7.5,
+          "fading"
+        ]
+      }
+    ],
+    "history": [
+      {
+        "key": "US:software",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": -18.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -13.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -13.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -14.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": -11.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -9.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -5.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -5.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 1.91,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:healthcare",
+        "state": "leading",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "fading",
+            "ret1m": -3.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "leading",
+            "ret1m": 1.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "leading",
+            "ret1m": 1.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "leading",
+            "ret1m": 2.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "leading",
+            "ret1m": 2.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "leading",
+            "ret1m": 1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "leading",
+            "ret1m": -1.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "leading",
+            "ret1m": 0.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "leading",
+            "ret1m": 0.11499999999999999,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "leading",
+          "sessions": 8,
+          "from": {
+            "state": "fading",
+            "date": "2026-11-20"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:staples",
+        "state": "fading",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": 1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": 2.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": 5.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 8.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 8.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 1.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "leading",
+            "ret1m": 0.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "fading",
+            "ret1m": 2.68,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "fading",
+          "sessions": 1,
+          "from": {
+            "state": "leading",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "leading",
+          "date": "2026-12-03",
+          "to": "fading",
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "leading",
+          "date": "2026-12-03",
+          "to": "fading",
+          "latest": true
+        }
+      },
+      {
+        "key": "US:financials",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": -4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -0.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": 0.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 2.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 3.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 0.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 1.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 0.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -0.31,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:materials",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -13.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -7.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -8.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -9.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -5.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -0.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -2.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 2.1,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 1,
+          "from": {
+            "state": "weak",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "weak",
+          "date": "2026-12-03",
+          "to": "inline",
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "weak",
+          "date": "2026-12-03",
+          "to": "inline",
+          "latest": true
+        }
+      },
+      {
+        "key": "US:consumer_disc",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": -3.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": 1.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": 2.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 4.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 4.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 3.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 2.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -0.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 0.28,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:industrials",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": -3.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -0.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 0.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 2.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 0.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 2.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 2.05,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:global_adr",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -3.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": 0,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": 1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 7.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 4.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -0.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -0.9600000000000001,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 7,
+          "from": {
+            "state": "weak",
+            "date": "2026-11-23"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:defense",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -4.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -5.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -7.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -3.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -3.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -0.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": 0.92,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 3,
+          "from": {
+            "state": "inline",
+            "date": "2026-11-30"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-01",
+          "to": "weak",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-01",
+          "to": "weak",
+          "latest": false
+        }
+      },
+      {
+        "key": "US:utilities",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -6.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -2.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -1.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -0.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": 0.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": 0.34,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:reits",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": 1.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": 0.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": 1.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 1.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 3.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -0.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 0.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -1.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -0.16,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:semiconductor",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -18.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -11.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -21.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -22.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -22.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -19.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -7.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -6.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -5.51,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:energy",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "inline",
+            "ret1m": -10,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -13.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -13.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -11.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": -9.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -9.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -9.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -5.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -5.305,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:comm",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -13.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -2.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -1.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": 2.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": 7.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 8.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 7.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 6.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 4.97,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 6,
+          "from": {
+            "state": "weak",
+            "date": "2026-11-24"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:hardware",
+        "state": "inline",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "fading",
+            "ret1m": -3.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "fading",
+            "ret1m": 0.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -3.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -5.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": -1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -3.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 1.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 3.04,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 7,
+          "from": {
+            "state": "fading",
+            "date": "2026-11-23"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:ai_infra",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -18.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -10.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -18.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -22.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -25,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -19.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -5.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -2.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -6.9,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:robotics",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -14.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -3.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -6.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -3.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -4.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -2.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": 0,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -0.68,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:photonics",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -25.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -12.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -23.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -25.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -24.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -18.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -5.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -1.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -3.58,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "US:crypto",
+        "state": "weak",
+        "basis": "2026-12-03",
+        "benchmark": "rsp",
+        "otherMarketNonSessions": [
+          "2026-11-26"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-20",
+            "state": "weak",
+            "ret1m": -29.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -24.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -25.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -25.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "ret1m": null,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -26.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -28.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -21.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -22.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -32.64,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 9,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:defense",
+        "state": "rebound",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -29.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -19.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -21.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "weak",
+            "ret1m": -24.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -13.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "rebound",
+            "ret1m": -4.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -6.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -6.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "rebound",
+            "ret1m": 2.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "rebound",
+            "ret1m": 3.71,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "rebound",
+          "sessions": 2,
+          "from": {
+            "state": "weak",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "weak",
+          "date": "2026-12-03",
+          "to": "rebound",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "weak",
+          "date": "2026-12-03",
+          "to": "rebound",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:semi",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -21.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -11.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": null,
+            "ret1m": -23.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": null,
+            "ret1m": -29.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": null,
+            "ret1m": -24.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": null,
+            "ret1m": -11.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": null,
+            "ret1m": -14,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": null,
+            "ret1m": -6.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -4.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": 0.89,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 2,
+          "from": {
+            "state": null,
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": null,
+          "date": "2026-12-03",
+          "to": "inline",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": null,
+          "date": "2026-12-03",
+          "to": "inline",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:shipbuilding",
+        "state": "weak",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -21.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "weak",
+            "ret1m": -13.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -15.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "weak",
+            "ret1m": -21.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "rebound",
+            "ret1m": -7.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -6.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -9.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -1.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "weak",
+            "ret1m": -1.42,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 5,
+          "from": {
+            "state": "rebound",
+            "date": "2026-11-27"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:ai-sw",
+        "state": "defensive",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -16.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -12.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": -11.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "inline",
+            "ret1m": -14.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -5.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": 0.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "defensive",
+            "ret1m": 1.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "defensive",
+            "ret1m": 5.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "defensive",
+            "ret1m": 11,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "defensive",
+            "ret1m": 10.81,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "defensive",
+          "sessions": 6,
+          "from": {
+            "state": "inline",
+            "date": "2026-11-26"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:power-grid",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -19.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -10.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "weak",
+            "ret1m": -16,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "weak",
+            "ret1m": -20.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -13.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "rebound",
+            "ret1m": -4.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -5.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 5.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 14.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": 16.07,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 3,
+          "from": {
+            "state": "weak",
+            "date": "2026-12-01"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "weak",
+          "date": "2026-12-02",
+          "to": "inline",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "weak",
+          "date": "2026-12-02",
+          "to": "inline",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:nuclear",
+        "state": "weak",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -27.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": null,
+            "ret1m": -21.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": null,
+            "ret1m": -26.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "weak",
+            "ret1m": -28.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -19.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -12.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -13.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -9.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -0.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "weak",
+            "ret1m": -3.185,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 7,
+          "from": {
+            "state": null,
+            "date": "2026-11-25"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:battery",
+        "state": null,
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": null,
+            "ret1m": -17.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": null,
+            "ret1m": -6.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -14.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "inline",
+            "ret1m": -19.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -8.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -4.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -6.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -3.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": null,
+            "ret1m": -7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": null,
+            "ret1m": -10.21,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": null,
+          "sessions": 2,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-03",
+          "to": null,
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-03",
+          "to": null,
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:bio",
+        "state": null,
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -10.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": -5.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 4.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": 6.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": 11.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": 12.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "defensive",
+            "ret1m": 7.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": null,
+            "ret1m": 8.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "defensive",
+            "ret1m": 9.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": null,
+            "ret1m": -0.33,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": null,
+          "sessions": 1,
+          "from": {
+            "state": "defensive",
+            "date": "2026-12-03"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "defensive",
+          "date": "2026-12-04",
+          "to": null,
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "defensive",
+          "date": "2026-12-04",
+          "to": null,
+          "latest": true
+        }
+      },
+      {
+        "key": "KR:kbeauty",
+        "state": "defensive",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -6.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": -1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 6.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": 11.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": 9.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": 15.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 14.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "defensive",
+            "ret1m": 13.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "defensive",
+            "ret1m": 14.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "defensive",
+            "ret1m": 10.18,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "defensive",
+          "sessions": 3,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-01"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-02",
+          "to": "defensive",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-02",
+          "to": "defensive",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:kcontent",
+        "state": "fading",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "leading",
+            "ret1m": 12.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "leading",
+            "ret1m": 18.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "leading",
+            "ret1m": 18.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "leading",
+            "ret1m": 21.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "leading",
+            "ret1m": 27.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "leading",
+            "ret1m": 22.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "leading",
+            "ret1m": 19.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "fading",
+            "ret1m": 26,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "fading",
+            "ret1m": 28.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "fading",
+            "ret1m": 17.95,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "fading",
+          "sessions": 3,
+          "from": {
+            "state": "leading",
+            "date": "2026-12-01"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "leading",
+          "date": "2026-12-02",
+          "to": "fading",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "leading",
+          "date": "2026-12-02",
+          "to": "fading",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:auto",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -17.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -5.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -8.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "inline",
+            "ret1m": -12.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": -6.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 2.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -0.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 2.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": 0.5449999999999999,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 10,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:robot",
+        "state": "fading",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": 2.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": 13.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 12.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": 2.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "leading",
+            "ret1m": 15.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "leading",
+            "ret1m": 20.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "leading",
+            "ret1m": 16.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "fading",
+            "ret1m": 25.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "fading",
+            "ret1m": 28,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "fading",
+            "ret1m": 20.915,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "fading",
+          "sessions": 3,
+          "from": {
+            "state": "leading",
+            "date": "2026-12-01"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "leading",
+          "date": "2026-12-02",
+          "to": "fading",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "leading",
+          "date": "2026-12-02",
+          "to": "fading",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:finance",
+        "state": "defensive",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -5.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": 1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 0.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": -3.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -5.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": -2.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "defensive",
+            "ret1m": 2.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "defensive",
+            "ret1m": 4.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "defensive",
+            "ret1m": 4.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "defensive",
+            "ret1m": -0.48,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "defensive",
+          "sessions": 10,
+          "from": null,
+          "atLeast": true
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:kfood",
+        "state": "defensive",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": 0.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": 3.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 7.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": 6.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": 2.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": -0.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "defensive",
+            "ret1m": -1.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "defensive",
+            "ret1m": -1.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -0.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "defensive",
+            "ret1m": -3.48,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "defensive",
+          "sessions": 1,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-03"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-04",
+          "to": "defensive",
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-04",
+          "to": "defensive",
+          "latest": true
+        }
+      },
+      {
+        "key": "KR:crypto",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -6.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": -1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": -5.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": -10.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -3.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": 1.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 1.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": 3.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 9.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": 2.74,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 4,
+          "from": {
+            "state": "defensive",
+            "date": "2026-11-30"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:telecom",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -4.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": -0.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 2.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": 1.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -2.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -6.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -5.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -6.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": -8.24,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 5,
+          "from": {
+            "state": "defensive",
+            "date": "2026-11-27"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:construction",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -20.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -14,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -20.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "inline",
+            "ret1m": -24.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "weak",
+            "ret1m": -15.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "weak",
+            "ret1m": -5.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "weak",
+            "ret1m": -7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "weak",
+            "ret1m": -3.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -0.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": 1.1300000000000001,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 2,
+          "from": {
+            "state": "weak",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "weak",
+          "date": "2026-12-03",
+          "to": "inline",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "weak",
+          "date": "2026-12-03",
+          "to": "inline",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:retail",
+        "state": "pullback",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": 0.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": 4.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": 12.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": 6.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": 5.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "defensive",
+            "ret1m": 0.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "defensive",
+            "ret1m": -3.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "defensive",
+            "ret1m": -9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -10.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "pullback",
+            "ret1m": -10.68,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "pullback",
+          "sessions": 1,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-03"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-04",
+          "to": "pullback",
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-04",
+          "to": "pullback",
+          "latest": true
+        }
+      },
+      {
+        "key": "KR:steel_chem",
+        "state": "inline",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -12,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": -5.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -8.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": -11.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -5.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -5.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -6.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": -5.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "inline",
+            "ret1m": -10.16,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "inline",
+          "sessions": 5,
+          "from": {
+            "state": "defensive",
+            "date": "2026-11-27"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:logistics",
+        "state": "fading",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "leading",
+            "ret1m": 12.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "leading",
+            "ret1m": 20.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "leading",
+            "ret1m": 18.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "leading",
+            "ret1m": 10.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "leading",
+            "ret1m": 10.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "leading",
+            "ret1m": 16.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "fading",
+            "ret1m": 5.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "fading",
+            "ret1m": 4.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "fading",
+            "ret1m": 5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "fading",
+            "ret1m": 2.185,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "fading",
+          "sessions": 4,
+          "from": {
+            "state": "leading",
+            "date": "2026-11-30"
+          },
+          "atLeast": false
+        },
+        "recentChange": null,
+        "marketOnlyChange": null
+      },
+      {
+        "key": "KR:medtech_kr",
+        "state": "fading",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -9.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": null,
+            "ret1m": -9.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": -3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": -6.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "leading",
+            "ret1m": 0.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "leading",
+            "ret1m": 8.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "fading",
+            "ret1m": 9.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "fading",
+            "ret1m": 12.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "fading",
+            "ret1m": 8.195,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "fading",
+          "sessions": 3,
+          "from": {
+            "state": "leading",
+            "date": "2026-12-01"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "leading",
+          "date": "2026-12-02",
+          "to": "fading",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "leading",
+          "date": "2026-12-02",
+          "to": "fading",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:energy_kr",
+        "state": "weak",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "inline",
+            "ret1m": -24.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "inline",
+            "ret1m": -20.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "inline",
+            "ret1m": -19,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "inline",
+            "ret1m": -19.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": -16.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -15.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": -17.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -11.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "weak",
+            "ret1m": -9.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "weak",
+            "ret1m": -7.19,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "weak",
+          "sessions": 2,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-03",
+          "to": "weak",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-03",
+          "to": "weak",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:photonics_kr",
+        "state": "fading",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "leading",
+            "ret1m": -1.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "leading",
+            "ret1m": 7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "leading",
+            "ret1m": 1.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "leading",
+            "ret1m": 6.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "leading",
+            "ret1m": 20.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "leading",
+            "ret1m": 35.8,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "leading",
+            "ret1m": 26.7,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "leading",
+            "ret1m": 33.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "leading",
+            "ret1m": 34.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "fading",
+            "ret1m": 28.520000000000003,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "fading",
+          "sessions": 1,
+          "from": {
+            "state": "leading",
+            "date": "2026-12-03"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "leading",
+          "date": "2026-12-04",
+          "to": "fading",
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "leading",
+          "date": "2026-12-04",
+          "to": "fading",
+          "latest": true
+        }
+      },
+      {
+        "key": "KR:wind_solar",
+        "state": "defensive",
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "defensive",
+            "ret1m": -11.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": "defensive",
+            "ret1m": -1.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": "defensive",
+            "ret1m": -3.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "defensive",
+            "ret1m": -2.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "defensive",
+            "ret1m": -0.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": 0.2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "inline",
+            "ret1m": 0.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "inline",
+            "ret1m": -0.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "defensive",
+            "ret1m": 2,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": "defensive",
+            "ret1m": -0.76,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": "defensive",
+          "sessions": 2,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-02"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-03",
+          "to": "defensive",
+          "latest": false
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-03",
+          "to": "defensive",
+          "latest": false
+        }
+      },
+      {
+        "key": "KR:hydrogen",
+        "state": null,
+        "basis": "2026-12-04",
+        "benchmark": "kospi",
+        "otherMarketNonSessions": [
+          "2026-07-17",
+          "2026-08-17",
+          "2026-09-24",
+          "2026-09-25",
+          "2026-10-05",
+          "2026-10-09"
+        ],
+        "rendered": [
+          {
+            "date": "2026-11-23",
+            "state": "weak",
+            "ret1m": -22,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-24",
+            "state": null,
+            "ret1m": -11.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-25",
+            "state": null,
+            "ret1m": -20.4,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-26",
+            "state": "weak",
+            "ret1m": -23.6,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-27",
+            "state": "inline",
+            "ret1m": -11,
+            "recomputed": false
+          },
+          {
+            "date": "2026-11-30",
+            "state": "inline",
+            "ret1m": -1.5,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-01",
+            "state": "rebound",
+            "ret1m": -2.3,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-02",
+            "state": "rebound",
+            "ret1m": 1.1,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-03",
+            "state": "inline",
+            "ret1m": 2.9,
+            "recomputed": false
+          },
+          {
+            "date": "2026-12-04",
+            "state": null,
+            "ret1m": 0.7,
+            "live": true
+          }
+        ],
+        "renderedRun": {
+          "state": null,
+          "sessions": 1,
+          "from": {
+            "state": "inline",
+            "date": "2026-12-03"
+          },
+          "atLeast": false
+        },
+        "recentChange": {
+          "from": "inline",
+          "date": "2026-12-04",
+          "to": null,
+          "latest": true
+        },
+        "marketOnlyChange": {
+          "from": "inline",
+          "date": "2026-12-04",
+          "to": null,
+          "latest": true
+        }
+      }
+    ],
+    "fixtures": {
+      "malformedBasisAccepted": true,
+      "mixedSession": {
+        "union": null,
+        "usOnly": {
+          "from": "weak",
+          "date": "2026-11-27",
+          "to": "leading",
+          "latest": false
+        }
+      },
+      "priorBackfillWinsNewBackfill": {
+        "date": "2026-11-25",
+        "themes": {
+          "US:test": [
+            0,
+            "weak"
+          ]
+        },
+        "recomputed": true
+      }
+    }
+  }
+}

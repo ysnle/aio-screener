@@ -258,8 +258,8 @@ assert.ok(css.includes('grid-template-columns: repeat(2, minmax(0, 1fr))') && cs
     const d5 = `+${Math.round(rates.shock.d5)}bp`;
     assert.ok(tile.state === 'burden' && tile.headline === `10년물 5거래일 ${d5}` && /5거래일 변화/.test(tile.gauge?.label || ''),
       `v60.18 the 매크로 rates headline names the 5-session leg that decided 부담: ${tile.headline} | ${tile.gauge?.label}`);
-    assert.ok(node.value === `5거래일 ${d5}` && node.dir === 'up' && chain.links.some((line) => line.startsWith(`10년물 5거래일 ${d5}(20거래일 `)),
-      `v60.18 the chain node and its sentence read the same leg: ${node.value} ${node.dir} | ${chain.links.join(' / ')}`);
+    assert.ok(node.value === `5거래일 ${d5}` && node.dir === 'up' && chain.links.some((link) => link.plain.startsWith(`10년물 5거래일 ${d5}(20거래일 `)),
+      `v60.18 the chain node and its sentence read the same leg: ${node.value} ${node.dir} | ${chain.links.map((link) => link.plain).join(' / ')}`);
     assert.ok(new RegExp(`10년물 20일 ±25bp 또는 5거래일 \\+${Math.round(rates.decidedBy.shockAt)}bp 이상`).test(chain.legend),
       `v60.18 the chain legend names the 5-session leg, not only the 20-session rule: ${chain.legend}`);
     const calm = buildMacroRead({ regime: buildMarketRegime({ ...input, history: laid('tnx', ratePath, 25, (index) => index < 100 ? 4.5 : 4.1) }), history: shockRows });

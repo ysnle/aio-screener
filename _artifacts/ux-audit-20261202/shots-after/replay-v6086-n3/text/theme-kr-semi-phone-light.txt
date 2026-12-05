@@ -1,0 +1,11 @@
+# theme-kr-semi-phone-light route=page-themes hash=#themes?view=korea docOverflowX=0 blocks=10
+[heading n=0 y=0.18] h1#page-themes-label.page-title :: 테마와 섹터
+[chips n=0 y=0.23] div.sx-seg.page-views :: 요약 지도 테마 순위 시나리오 AI 공급망 한국
+[label n=0 y=0.33] button.sh-themes-detail-btn :: ×
+[label n=2 y=0.34] div.thp-detail-heading :: 반도체, 구성 종목 16개 중 확정 종가 기록 16개
+[headline sentence n=1 y=0.37] p.thp-detail-body :: 3개월 기준 앞선 종목은 주성엔지니어링·두산테스나·HPSP, 뒤처진 종목은 원익IPS·삼성전기입니다.
+[table n=34 y=0.42] table.thp-member-table :: 종목 1개월 3개월 ↓ 역할 주성엔지니어링 +6.7% -6.5% — 두산테스나 -7.0% -7.2% —, 거래대금 적음 HPSP +10.1% -12.8% — 동진쎄미켐 -5.5% -14.9% —, 거래대금 적음 DB하이텍 -19.9% -18.7% — SK스퀘어 -7.0% -19.4% — 리노공업 +0.2% -19.5% — 이오테크닉스 -9.2% -19.6% — 한미반도체 -1.9% -19.9% — ISC -13.8% -20.3% 이탈, 거래대금 적음 SK하이닉스 -5.9% -21.4% — 삼성전자 -10.9% -23.5% 이탈 테크윙 +8.3% -25.0% —, 거래대금 적음 이수페타시스 -0.3% -30.2% — 삼성전기 -9.9% -31.8% 이탈 원익IPS -11.8% -33.2% 이탈
+[label n=2 y=1.15] p.thp-perf-basis :: 12/2 한국 종가 기준
+[fold FOLDED n=0 y=1.19] details.thp-roles-fold :: 테마 안에서 종목 고르는 법 — 주도·후발·이탈
+[fold FOLDED n=0 y=1.25] details#kr-theme-live-detail-fold.kr-theme-live-detail-fold :: 장중 시세 기준 상세 — 지금은 국내 장중 시세가 없어 위 확정 종가 표로 봅니다
+[fold FOLDED n=0 y=1.43] details.page-sources :: 데이터 출처

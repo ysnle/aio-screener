@@ -1,0 +1,24 @@
+# sentiment-phone-light-0830 route=page-sentiment hash=#sentiment docOverflowX=0 blocks=23
+[label n=2 y=0.24] div :: 투자 심리 12/2 미국 종가 기준
+[chips n=8 y=0.35] div.mk-sub-hero__row :: 심리 판정 중립 구성 요소 공포 쪽 2/6 · 과열 쪽 1/6 공포·탐욕 지수 35 공포 단기 불안 비율 0.91 정상 AAII 약세 34.7%(장기 평균 대비 +3.7%p)
+[label n=2 y=0.61] p.opening-line :: 12/2 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 오늘에서 보기
+[heading n=0 y=0.72] h2#sentiment-rows-title.sx-card__title :: 심리 지표
+[number strip n=18 y=0.75] article.ind-row :: 심리 판정 구성 요소 한쪽 쏠림 없음 12/2, 요소 6/6 반영 공포 쪽 2/6 · 과열 쪽 1/6 최근 164거래일 백분위, 가운데 50 ·20 이하 공포 쪽, 80 이상 과열 쪽 시장 모멘텀 7 공포 쪽 주가 강도 54 가운데 상승 종목 흐름 85 과열 쪽 변동성 60 가운데 안전자산 수요 31 가운데 정크본드 수요 3 공포 쪽
+[number strip n=13 y=1.09] article.ind-row :: 공포·탐욕 지수 (F&G) 공포 12/2 35중립까지 +10 전일 대비 +3, 5일 전 대비 +24, 20일 전 대비 +11 (확정 종가 기준) 25 미만 극단 공포, 45 미만 공포, 55 초과 탐욕, 75 초과 극단 탐욕
+[number strip n=26 y=1.3] article.ind-row :: 단기 불안 비율 (VIX ÷ 3개월 VIX) 정상 12/2 0.91평탄 기준 0.95까지 +0.04 5일 -0.13, VIX 18.38 → S&P 500 하루 약 ±1.2% (1표준편차·정규 가정), 12/2 S&P 500 0.0% — 12/1 VIX 19.26 기준 ±1.2% 범위 안 0.95 미만 정상, 0.95~1.00 평탄, 1.00 이상 역전, 1 미만이어도 9일 VIX가 VIX보다 높으면 앞쪽 역전
+[number strip n=11 y=1.53] article.ind-row :: AAII 개인 설문 약세 장기 평균 대비 +3.7%p 주간 설문, 12/2 약세 34.7% 강세 42.7% (평균 대비 +5.2%p), 장기 평균 강세 37.5% / 약세 31.0% 응답 비율 42.7% 강세 22.6% 중립 34.7% 약세
+[fold FOLDED n=0 y=1.81] details#sentiment-raw.ind-fold.ind-fold--raw-table :: 원자료 표 지표별 관측값 전체
+[heading n=0 y=1.93] h2.briefing-h2 :: 지수별 가격 온도
+[headline sentence n=5 y=1.98] p.regime-read :: 지금 강한 과열·냉각 구간: S&P 500(강한 냉각 12거래일째), 나스닥 종합(강한 냉각 19거래일째), 닛케이 225(강한 냉각 13거래일째). 냉각은 자기 과거 범위 안의 낮은 위치라, 반등이 진행 중이어도 이어집니다.
+[number strip n=9 y=2.15] div.temp-group.is-us :: 미국 S&P 500 강한 냉각 12거래일째 12/2 종가 0.0% 나스닥 종합 강한 냉각 19거래일째 12/2 종가 -0.4%
+[chips n=11 y=2.36] div.temp-group.is-sub :: 한국, 일본 코스피 일부 냉각 12/3 종가 +3.2% 코스닥 일부 과열 12/3 종가 +3.3% 닛케이 225 강한 냉각 13거래일째 12/3 종가 +1.6%
+[number strip n=3 y=2.73] div.temp-head :: S&P 500 7,401.26 강한 냉각 12거래일째
+[number strip n=27 y=2.78] div.temp-bars :: 125일선 거리 -2.2% · 3년 순위 9/100, 하위 10% 구간 52주 범위 위치 72% 지점 · 3년 순위 8/100, 하위 10% 구간 RSI 14일 49 · 3년 순위 25/100 낮은 변동성 일간 1.98% · 3년 순위 3/100, 하위 10% 구간 20일 수익률 -2.2% · 3년 순위 14/100
+[chart n=9 y=3.14] div.temp-plot :: S&P 500 2년 종가 강한 냉각 강한 과열 4,000 6,000 8,000 25년 1월 26년 1월
+[fold FOLDED n=1 y=3.44] details.ind-fold.ind-fold--raw-table :: 원자료 표 S&P 500 상태와 과거 결과
+[heading n=0 y=3.55] h2#sentiment-charts-title.sx-card__title :: 지표 추이
+[chart n=8 y=3.58] section.trend-card :: 공포·탐욕 지수 (F&G) 0 50 100 7월 9월 11월 25 75
+[chart n=7 y=3.9] section.trend-card :: 단기 불안 비율 (VIX ÷ 3개월 VIX) 0.75 1.00 1.25 7월 9월 11월
+[list n=20 y=4.23] section#sentiment-research-flows.briefing-block.research-ref-section :: 자금 흐름과 포지션 글로벌 주식형 펀드 주간 자금 +592억 달러 · 9주 연속 유입 · 11/18 갱신 전 — 주식형 펀드로 돈이 계속 들어옴, 6월 중순 이후 최대 미국 주식형 펀드 주간 자금 +457억 달러 · 11/18 갱신 전 — 유입의 대부분이 미국 주식형 아시아 주식형 펀드 주간 자금 -27.8억 달러 · 11/18 갱신 전 — 아시아 주식형은 유출 글로벌 머니마켓펀드 주간 자금 -139억 달러 · 11/18 갱신 전 — 현금성 펀드에서 빠짐 채권형 펀드 주간 자금 -32억 달러 · 11/18 갱신 전 — 채권형 펀드에서 빠짐 하이일드 채권형 펀드 주간 자금 -13.6억 달러 · 11/18 갱신 전 — 하이일드 채권형에서도 빠짐 데이터 출처 조사 출처
+[fold FOLDED n=0 y=4.68] details#sentiment-method.ind-fold.ind-fold--method :: 계산 방법 지표별 정의와 판정 기준
+[fold FOLDED n=0 y=4.78] details.page-sources :: 데이터 출처

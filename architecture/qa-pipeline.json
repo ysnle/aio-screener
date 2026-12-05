@@ -1138,6 +1138,16 @@
           ]
         },
         {
+          "id": "narrative-bridges",
+          "inputClass": "code",
+          "script": "scripts/ci-narrative-bridges-check.mjs",
+          "inputs": [
+            "src/**",
+            "scripts/**",
+            "index.html"
+          ]
+        },
+        {
           "id": "news-ticker-seed-model",
           "inputClass": "code",
           "script": "scripts/ci-news-ticker-seed-model-check.mjs",
@@ -2894,6 +2904,17 @@
           "timeoutMs": 600000,
           "weight": 2,
           "remedy": "A screen state got worse than scripts/screen-structure-baseline.json (blocks, fold height, numbers per sentence, navigation layers, phone sideways scroll, retired display names) or a state in its `rebuilt` array broke a DESIGN §1 hard limit: fix the screen; lower the baseline only with --update-baseline after a deliberate improvement"
+        },
+        {
+          "id": "browser-face-words",
+          "inputClass": "code",
+          "script": "scripts/ci-screen-structure-check.mjs",
+          "args": [
+            "--face-words"
+          ],
+          "timeoutMs": 600000,
+          "weight": 2,
+          "remedy": "DESIGN §6.2 face words on the pinned data with the AI readings emptied: a face term without a gloss on its view (src/domain/content/face-terms.js), a view with no head sentence or more than one ([data-headline]), a head that is not a rule sentence, a market view's first screen missing what/why/so-what/next, or one reading sentence on two views (scripts/lib/screen-structure.mjs crossViewDuplicates): fix the screen's owner; there is no baseline"
         }
       ]
     },
@@ -3431,7 +3452,8 @@
         "browser-touch-ergonomics",
         "browser-out-of-universe-ticker",
         "browser-entity-deep-link",
-        "browser-screen-structure"
+        "browser-screen-structure",
+        "browser-face-words"
       ]
     },
     {

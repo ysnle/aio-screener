@@ -3,7 +3,7 @@ import { compileScreenDefinition } from '../../../domain/screener/screen-engine.
 import { syncScreenerNextLead } from '../../components/screener-read.js';
 import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, fieldValueForPurpose } from '../../../data/contracts/screener.js';
-import { FACTOR_LABELS, POPULATION_EXCLUSION_TEXT, capFilterValue, numberText, visibleRank, rankGrade, vcpStageLabel, factorSessionLag, describeRankingHold, followThroughSummary, sessionHoldLine, filingBasisLabel } from '../../../domain/screener/row-presentation.js';
+import { FACTOR_LABELS, POPULATION_EXCLUSION_TEXT, rankReasonWord, capFilterValue, numberText, visibleRank, rankGrade, vcpStageLabel, factorSessionLag, describeRankingHold, followThroughSummary, sessionHoldLine, filingBasisLabel } from '../../../domain/screener/row-presentation.js';
 import { overallRankedCount } from '../../../domain/screener/overall-rank.js';
 import { topPickGate } from '../../../domain/screener/top-pick-gate.js';
 import { MARKET_LABELS, screenerMarket, marketPopulation, formatScreenerPrice } from '../../../domain/instruments/listing-market.js';
@@ -74,7 +74,7 @@ function createRankNode(documentRef, row, hold = null) {
     if (gate.held && gate.contraryCount > 0) {
       const contrary = documentRef.createElement('span');
       contrary.className = 'scr-rank-contrary';
-      contrary.textContent = `반대 조건 ${gate.contraryCount}`;
+      contrary.textContent = `주의 신호 ${gate.contraryCount}개`;
       contrary.title = `${gate.hits.join(', ')} — 순위는 그대로이고, 종목 화면의 백분위 상위 목록에는 넣지 않습니다.`;
       wrap.append(contrary);
     }
@@ -82,7 +82,7 @@ function createRankNode(documentRef, row, hold = null) {
   return wrap;
 }
 
-export function createColumnContent(documentRef, row, key, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, compareSymbols, rankHold, capOrder, quoteRequestState } = {}) {
+export function createColumnContent(documentRef, row, key, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, compareSymbols, rankHold, capOrder, quoteRequestState, factorWeights } = {}) {
   const live = liveRow(row, readLiveData);
   row = live;
   const inWatchlist = (readWatchlist?.() || []).includes(row.sym);
@@ -133,6 +133,9 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
     name.textContent = row.name || '이름 미수신';
     name.className = 'scr-sym-name';
     identity.append(symbol, name);
+    // The rank's reason in one word under the name: which factors carry it (ranked rows only).
+    const reason = factorWeights && visibleRank(row) != null ? rankReasonWord(row, factorWeights) : null;
+    if (reason) identity.append(Object.assign(documentRef.createElement('div'), { className: 'scr-sym-reason', textContent: reason }));
     return identity;
   }
   if (key === 'sector') {
@@ -401,7 +404,7 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
 
 const MONO_COLUMNS = new Set(['price', 'pctFrom52wHigh', 'rank', 'momentum', 'trend', 'lowvol', 'value', 'quality', 'ret1m', 'ret3m', 'ret6m', 'rsi', 'pctSma50', 'kalman', 'vcpScore', 'mcap', 'fwdPe',
   'ret5d', 'rs6m', 'rs12m', 'rvol20', 'adrPct', 'dollarVolume30d', 'pivotDist', 'pe', 'pb', 'roe', 'margin', 'revGrowth']); // The new fact columns
-function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState } = {}) {
+function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState, factorWeights } = {}) {
   const tr = documentRef.createElement('tr');
   const symbol = row.sym || row.symbol;
   tr.className = `aio-hover-row${selectedSymbols?.has(symbol) ? ' is-selected' : ''}`;
@@ -430,7 +433,7 @@ function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatch
       td.style.fontFamily = 'var(--font-mono)';
       td.style.fontVariantNumeric = 'tabular-nums';
     }
-    const content = createColumnContent(documentRef, row, column.key, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, compareSymbols, rankHold, capOrder, quoteRequestState });
+    const content = createColumnContent(documentRef, row, column.key, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, compareSymbols, rankHold, capOrder, quoteRequestState, factorWeights });
     td.appendChild(content && content.nodeType ? content : text(documentRef, content));
     const fieldId = FIELD_BY_COLUMN.get(column.key);
     const field = fieldId && row.fieldReadiness?.fields?.[fieldId];
@@ -797,7 +800,7 @@ function renderTableStatus(documentRef, { status, scopeRows, filtered, condition
   note.replaceChildren(documentRef.createTextNode(`이 시장 시총 상위 ${DROPPED_CAP_POOL}개 중 지금 조건 화면을 통과하지 못한 종목입니다. `), showAll);
 }
 
-export function render({ documentRef, root = globalThis, store, readLiveData, readWatchlist, readAliases, sortState, visibleLimit, onWatchlistToggle, onExplain, onCompare, onVisibleSymbols, quoteRequestState, selectedSymbols, compareSymbols, columnPreset = 'discovery', customColumns = [], rowsOverride = null, workbenchResult = null, previewResult = null, onDataChange = null, onRetry = null, themeScope = null }) {
+export function render({ documentRef, root = globalThis, store, readLiveData, readWatchlist, readAliases, sortState, visibleLimit, onWatchlistToggle, onExplain, onCompare, onVisibleSymbols, quoteRequestState, selectedSymbols, compareSymbols, columnPreset = 'discovery', customColumns = [], rowsOverride = null, workbenchResult = null, previewResult = null, onDataChange = null, onRetry = null, themeScope = null, onOpenTicker = null }) {
   const rawState = selectScreenerState(store?.getState?.() || {});
   const listingMarket = selectedValue(documentRef, 'scr-listing-market') || 'US';
   const currentState = { ...rawState, metadata: { ...rawState?.metadata, populationRanking: rawState?.metadata?.ranking || null, ranking: marketRankingMetadata(rawState?.metadata, listingMarket) } };
@@ -851,7 +854,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   requestConditionSources(root, custom, onDataChange);
   if (visibleColumns.some((column) => column.key === 'earningsAhead')) requestSetupCalendar(root, onDataChange);
   // The 돌파 대기 cards over the table read the whole loaded universe, not the filtered rows.
-  renderSetupCards({ documentRef, root, rows: currentState.rows || rows, rsPercentiles: screenerRuntime.currentRsPercentiles });
+  renderSetupCards({ documentRef, root, rows: currentState.rows || rows, rsPercentiles: screenerRuntime.currentRsPercentiles, onOpen: onOpenTicker });
   const table = documentRef.getElementById('screener-results-table');
   renderTableHeader(documentRef, table, visibleColumns, sortState);
   // v58.56 (4b): the phone's one-line rows apply to the default columns only (screener-quality.css).
@@ -942,7 +945,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
       // rank, so "#" is the row's place in the order the table is sorted by; under the default 시총 sort that is the cap order.
       const capOrder = !visibleColumns.some((column) => column.key === 'capOrder') ? null
         : sortState.column === 'mcap' ? capOrderMap(filtered, readLiveData) : new Map(filtered.map((row, index) => [row.sym || row.symbol, index + 1]));
-      const nodes = tableRowNodes(documentRef, body, visible, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, capOrder, quoteRequestState, rankHold: currentState.metadata.ranking.available === false ? { reason: currentState.metadata.ranking.rankingUnavailableReason } : root._aioRankingHold || null });
+      const nodes = tableRowNodes(documentRef, body, visible, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, capOrder, quoteRequestState, factorWeights: currentState.metadata.ranking.appliedFactorWeights || null, rankHold: currentState.metadata.ranking.available === false ? { reason: currentState.metadata.ranking.rankingUnavailableReason } : root._aioRankingHold || null });
       const children = body.children;
       if (children.length !== nodes.length || nodes.some((node, index) => children[index] !== node)) body.replaceChildren(...nodes);
       shareCloseDay(documentRef, table, body);
@@ -1096,7 +1099,11 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   // count, and the status line's 조건 통과 is the subset of that.
   // The ranked count is the rows carrying an overall rank (the drawer's denominator); with none because the
   // market's close is behind, the reason replaces the bare 0.
-  if (kickerCounts) kickerCounts.textContent = state?.status === 'unavailable' || !allRows.length ? '' : `${readyCount === allRows.length ? '' : `${allRows.length}종목 중 `}${readyCount}종목 계산, ${sessionLine?.header || `${marketRankedCount}종목 순위`}`;
+  // The face keeps the ranked count (the drawer's denominator); the chain behind it is the hover.
+  if (kickerCounts) {
+    kickerCounts.textContent = state?.status === 'unavailable' || !allRows.length ? '' : sessionLine?.header || `${marketRankedCount}종목 순위`;
+    kickerCounts.title = state?.status === 'unavailable' || !allRows.length ? '' : `${readyCount === allRows.length ? '' : `${allRows.length}종목 중 `}${readyCount}종목 계산, ${marketRankedCount}종목 순위`;
+  }
   // 정적 유니버스가 MIC·assetType을 발행하지 않으면 식별 미확인 행이 남는다. 가격 조회
   // 성공과 식별 metadata 확인을 같은 것으로 읽지 않도록 미확인 수와 누락 필드를 함께 표시한다.
   // v58.74 (owner decision INTL, resolved on the recommended option): Tokyo/Taiwan listings stay in the table for their

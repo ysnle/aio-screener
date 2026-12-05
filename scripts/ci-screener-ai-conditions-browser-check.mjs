@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { closeAll, freePort, startLocalServer } from './lib/browser-gate.mjs';
+import { closeAll, freePort, startLocalServer, servedDataPath } from './lib/browser-gate.mjs';
 import { answerEnvelopeText } from './lib/answer-envelope-fixture.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +22,7 @@ const cors = { 'access-control-allow-origin': localBase, 'access-control-allow-h
 // v60.51 (check-fixtures): the page runs at the data's own clock (a minute after screener.json was written, then
 // flowing). On the wall clock, after a later US close and before the screener refresh, the page holds its ranks and
 // the screen holds no ranked row to narrow ("table shows 0"), so the gate failed by the hour it ran.
-const screenerAsOf = readFileSync(resolve(root, 'public-data/screener.json'), 'utf8').match(/"asOf":"([^"]+)"/)?.[1];
+const screenerAsOf = readFileSync(servedDataPath('screener.json'), 'utf8').match(/"asOf":"([^"]+)"/)?.[1];
 const DATA_CLOCK = new Date(Date.parse(screenerAsOf) + 60_000);
 if (!Number.isFinite(DATA_CLOCK.getTime())) { console.error('screener-ai-conditions: public-data/screener.json has no asOf'); process.exit(1); }
 

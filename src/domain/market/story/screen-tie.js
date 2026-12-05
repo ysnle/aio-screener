@@ -102,7 +102,7 @@ function stageState(market, fits) {
     if (!rows.length) return null;
     const leading = rows.filter((row) => row.state === 'leading').length;
     const subject = `themes:${market}`;
-    return { state: leading ? 'lead' : 'none', slots: { t: count(subject, 'themesStaged', basis, rows.length, '테마'), n: count(subject, 'themesLeading', basis, leading, '주도 단계') } };
+    return { state: leading ? 'lead' : 'none', slots: { t: count(subject, 'themesStaged', basis, rows.length, '테마'), n: count(subject, 'themesLeading', basis, leading, '선도 단계') } };
   };
 }
 

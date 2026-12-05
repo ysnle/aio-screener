@@ -1,0 +1,940 @@
+{
+  "baseline": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "scope": {
+    "filers": 795,
+    "annualRows": 4643,
+    "insurers": [
+      "ACGL",
+      "AFL",
+      "AIG",
+      "AIZ",
+      "ALL",
+      "BRK-B",
+      "CB",
+      "CI",
+      "CINF",
+      "CNC",
+      "EG",
+      "ELV",
+      "GL",
+      "HIG",
+      "HUM",
+      "L",
+      "MET",
+      "MOH",
+      "PFG",
+      "PGR",
+      "PRU",
+      "RGA",
+      "RNR",
+      "TRV",
+      "UNH",
+      "UNM",
+      "WRB"
+    ],
+    "banks": [
+      "AFRM",
+      "AXP",
+      "BAC",
+      "BAM",
+      "BN",
+      "BNY",
+      "C",
+      "CFG",
+      "COF",
+      "COIN",
+      "EWBC",
+      "FHN",
+      "FISV",
+      "FITB",
+      "GLXY",
+      "GS",
+      "HBAN",
+      "HOOD",
+      "HSBC",
+      "IBKR",
+      "JPM",
+      "KEY",
+      "MARA",
+      "MKTX",
+      "MS",
+      "MTB",
+      "NTRS",
+      "NU",
+      "PNC",
+      "PNFP",
+      "RF",
+      "RIOT",
+      "RJF",
+      "RKT",
+      "SCHW",
+      "SOFI",
+      "STT",
+      "SYF",
+      "TFC",
+      "UBS",
+      "UPST",
+      "USB",
+      "WFC",
+      "XYZ"
+    ],
+    "withoutOperatingCashSurface": [
+      "APA",
+      "BTDR",
+      "LAC",
+      "NLY",
+      "OKLO",
+      "VALE",
+      "VMRK"
+    ],
+    "changedInsurerRows": [
+      "ACGL",
+      "AFL",
+      "AIG",
+      "AIZ",
+      "BRK-B",
+      "CB",
+      "CI",
+      "CINF",
+      "CNC",
+      "ELV",
+      "GL",
+      "HIG",
+      "HUM",
+      "L",
+      "MET",
+      "MOH",
+      "PGR",
+      "RGA",
+      "RNR",
+      "TRV",
+      "UNH",
+      "UNM",
+      "WRB"
+    ]
+  },
+  "corpus": {
+    "gate": {
+      "fcf-bridge": {
+        "rows": 646,
+        "figures": 2584,
+        "compared": 1292,
+        "unlinked": 1292,
+        "unlinkedBasis": {
+          "ocfChange": 646,
+          "capexChange": 646
+        },
+        "otherIssues": []
+      },
+      "shares": {
+        "rows": 630,
+        "figures": 2520,
+        "compared": 1257,
+        "unlinked": 1263,
+        "unlinkedBasis": {
+          "sharesCagr": 630,
+          "revenuePerShareCagr": 630,
+          "sharesSplitAdjusted": 3
+        },
+        "otherIssues": []
+      },
+      "rpo": {
+        "rows": 213,
+        "figures": 621,
+        "compared": 0,
+        "unlinked": 621,
+        "unlinkedBasis": {
+          "remainingPerformanceObligation": 408,
+          "rpoToRevenue": 213
+        },
+        "otherIssues": []
+      },
+      "depreciation": {
+        "rows": 582,
+        "figures": 1099,
+        "compared": 0,
+        "unlinked": 1099,
+        "unlinkedBasis": {
+          "depreciationAmortization": 582,
+          "depreciationToCapex": 517
+        },
+        "otherIssues": []
+      },
+      "interest": {
+        "rows": 535,
+        "figures": 918,
+        "compared": 0,
+        "unlinked": 918,
+        "unlinkedBasis": {
+          "interestExpense": 535,
+          "interestCoverage": 383
+        },
+        "otherIssues": []
+      },
+      "goodwill": {
+        "rows": 614,
+        "figures": 1228,
+        "compared": 0,
+        "unlinked": 1228,
+        "unlinkedBasis": {
+          "goodwill": 614,
+          "goodwillToAssets": 614
+        },
+        "otherIssues": []
+      },
+      "runway": {
+        "rows": 54,
+        "figures": 162,
+        "compared": 0,
+        "unlinked": 162,
+        "unlinkedBasis": {
+          "cash": 31,
+          "fcfOutflow": 54,
+          "runwayYears": 54,
+          "cashAndInvestments": 23
+        },
+        "otherIssues": []
+      }
+    },
+    "screen": {
+      "fcf-bridge": {
+        "rows": 646,
+        "figures": 2584,
+        "compared": 1292,
+        "unlinked": 1292,
+        "unlinkedBasis": {
+          "ocfChange": 646,
+          "capexChange": 646
+        },
+        "otherIssues": []
+      },
+      "shares": {
+        "rows": 630,
+        "figures": 2520,
+        "compared": 1257,
+        "unlinked": 1263,
+        "unlinkedBasis": {
+          "sharesCagr": 630,
+          "revenuePerShareCagr": 630,
+          "sharesSplitAdjusted": 3
+        },
+        "otherIssues": []
+      },
+      "rpo": {
+        "rows": 213,
+        "figures": 621,
+        "compared": 0,
+        "unlinked": 621,
+        "unlinkedBasis": {
+          "remainingPerformanceObligation": 408,
+          "rpoToRevenue": 213
+        },
+        "otherIssues": []
+      },
+      "depreciation": {
+        "rows": 582,
+        "figures": 1099,
+        "compared": 0,
+        "unlinked": 1099,
+        "unlinkedBasis": {
+          "depreciationAmortization": 582,
+          "depreciationToCapex": 517
+        },
+        "otherIssues": []
+      },
+      "interest": {
+        "rows": 512,
+        "figures": 889,
+        "compared": 0,
+        "unlinked": 889,
+        "unlinkedBasis": {
+          "interestExpense": 512,
+          "interestCoverage": 377
+        },
+        "otherIssues": []
+      },
+      "goodwill": {
+        "rows": 614,
+        "figures": 1228,
+        "compared": 0,
+        "unlinked": 1228,
+        "unlinkedBasis": {
+          "goodwill": 614,
+          "goodwillToAssets": 614
+        },
+        "otherIssues": []
+      },
+      "runway": {
+        "rows": 54,
+        "figures": 162,
+        "compared": 0,
+        "unlinked": 162,
+        "unlinkedBasis": {
+          "cash": 31,
+          "fcfOutflow": 54,
+          "runwayYears": 54,
+          "cashAndInvestments": 23
+        },
+        "otherIssues": []
+      }
+    },
+    "emittedExamples": {
+      "fcf-bridge": {
+        "symbol": "A",
+        "text": "11.5억 달러(전년 13.7억 달러), 영업현금흐름 -1.9억 달러, 설비투자 +2,900만 달러",
+        "figures": [
+          {
+            "basis": "fcf",
+            "unit": "usd",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 1152000000
+          },
+          {
+            "basis": "fcf",
+            "unit": "usd",
+            "period": "FY:2024-10-31",
+            "against": null,
+            "value": 1373000000
+          },
+          {
+            "basis": "ocfChange",
+            "unit": "usdChange",
+            "period": "FY:2025-10-31",
+            "against": "FY:2024-10-31",
+            "value": -192000000
+          },
+          {
+            "basis": "capexChange",
+            "unit": "usdChange",
+            "period": "FY:2025-10-31",
+            "against": "FY:2024-10-31",
+            "value": 29000000
+          }
+        ]
+      },
+      "shares": {
+        "symbol": "A",
+        "text": "5년 동안 발행 주식 수 -7.6%(연 -1.6%), 주당 매출 연 +7.1%",
+        "figures": [
+          {
+            "basis": "spanYears",
+            "unit": "years",
+            "period": "SPAN:2020-10-31~2025-10-31",
+            "against": null,
+            "value": 5
+          },
+          {
+            "basis": "sharesSplitAdjusted",
+            "unit": "pct",
+            "period": "SPAN:2020-10-31~2025-10-31",
+            "against": null,
+            "value": -7.609907120743042
+          },
+          {
+            "basis": "sharesCagr",
+            "unit": "pct",
+            "period": "SPAN:2020-10-31~2025-10-31",
+            "against": null,
+            "value": -1.5707582597252023
+          },
+          {
+            "basis": "revenuePerShareCagr",
+            "unit": "pct",
+            "period": "SPAN:2020-10-31~2025-10-31",
+            "against": null,
+            "value": 7.092478752797016
+          }
+        ]
+      },
+      "rpo": {
+        "symbol": "A",
+        "text": "4.4억 달러, 연매출의 0.1배, 전년 대비 +6.8%",
+        "figures": [
+          {
+            "basis": "remainingPerformanceObligation",
+            "unit": "usd",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 437000000
+          },
+          {
+            "basis": "rpoToRevenue",
+            "unit": "x",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 0.0628957973517559
+          },
+          {
+            "basis": "remainingPerformanceObligation",
+            "unit": "pct",
+            "period": "FY:2025-10-31",
+            "against": "FY:2024-10-31",
+            "value": 6.8459657701711585
+          }
+        ]
+      },
+      "depreciation": {
+        "symbol": "A",
+        "text": "2.9억 달러, 설비투자의 0.71배",
+        "figures": [
+          {
+            "basis": "depreciationAmortization",
+            "unit": "usd",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 288000000
+          },
+          {
+            "basis": "depreciationToCapex",
+            "unit": "x",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 0.7076167076167076
+          }
+        ]
+      },
+      "interest": {
+        "symbol": "A",
+        "text": "1.1억 달러, 이자보상 13.2배",
+        "figures": [
+          {
+            "basis": "interestExpense",
+            "unit": "usd",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 112000000
+          },
+          {
+            "basis": "interestCoverage",
+            "unit": "x",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 13.205357142857142
+          }
+        ]
+      },
+      "goodwill": {
+        "symbol": "A",
+        "text": "44.7억 달러, 총자산의 35%",
+        "figures": [
+          {
+            "basis": "goodwill",
+            "unit": "usd",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 4473000000
+          },
+          {
+            "basis": "goodwillToAssets",
+            "unit": "share",
+            "period": "FY:2025-10-31",
+            "against": null,
+            "value": 35.14575312328122
+          }
+        ]
+      },
+      "runway": {
+        "symbol": "AAOI",
+        "text": "현금 2.1억 달러 ÷ 잉여현금 유출 3.5억 달러 = 약 0.6년",
+        "figures": [
+          {
+            "basis": "cash",
+            "unit": "usd",
+            "period": "FY:2025-12-31",
+            "against": null,
+            "value": 206140000
+          },
+          {
+            "basis": "fcfOutflow",
+            "unit": "usd",
+            "period": "FY:2025-12-31",
+            "against": null,
+            "value": 353576000
+          },
+          {
+            "basis": "runwayYears",
+            "unit": "years",
+            "period": "FY:2025-12-31",
+            "against": null,
+            "value": 0.5830146842545875
+          }
+        ]
+      }
+    },
+    "inputEdges": {
+      "zeroGoodwill": 6,
+      "zeroRpo": 3
+    },
+    "inputEdgeExamples": {
+      "zeroGoodwill": [
+        "AA",
+        "CHRD",
+        "ECHO",
+        "RUN",
+        "SRE"
+      ],
+      "zeroRpo": [
+        "FANG",
+        "OVV",
+        "ZBH"
+      ]
+    },
+    "unlinkedAdjustedShares": [
+      {
+        "symbol": "CLSK",
+        "screenPeriod": "SPAN:2021-09-30~2025-09-30",
+        "factPeriods": [
+          "SPAN:2021-09-30~2026-09-30"
+        ],
+        "nonPositiveRevenueYearsWithShares": [
+          {
+            "end": "2026-09-30",
+            "revenue": 0
+          }
+        ]
+      },
+      {
+        "symbol": "JOBY",
+        "screenPeriod": "SPAN:2023-12-31~2025-12-31",
+        "factPeriods": [
+          "SPAN:2021-12-31~2025-12-31"
+        ],
+        "nonPositiveRevenueYearsWithShares": [
+          {
+            "end": "2021-12-31",
+            "revenue": 0
+          },
+          {
+            "end": "2022-12-31",
+            "revenue": 0
+          }
+        ]
+      },
+      {
+        "symbol": "PLUG",
+        "screenPeriod": "SPAN:2021-12-31~2025-12-31",
+        "factPeriods": [
+          "SPAN:2020-12-31~2025-12-31"
+        ],
+        "nonPositiveRevenueYearsWithShares": [
+          {
+            "end": "2020-12-31",
+            "revenue": -93237000
+          }
+        ]
+      }
+    ],
+    "mismatches": [],
+    "totalUnlinked": {
+      "gate": 6583,
+      "screen": 6554
+    }
+  },
+  "ai": {
+    "tested": 71,
+    "unavailable": [],
+    "bankCashChain": [
+      "AFRM",
+      "AXP",
+      "BAC",
+      "BAM",
+      "BN",
+      "BNY",
+      "C",
+      "CFG",
+      "COF",
+      "COIN",
+      "EWBC",
+      "FHN",
+      "FISV",
+      "FITB",
+      "GLXY",
+      "GS",
+      "HBAN",
+      "HOOD",
+      "HSBC",
+      "IBKR",
+      "JPM",
+      "KEY",
+      "MARA",
+      "MKTX",
+      "MS",
+      "MTB",
+      "NTRS",
+      "NU",
+      "PNC",
+      "PNFP",
+      "RF",
+      "RIOT",
+      "RJF",
+      "RKT",
+      "SCHW",
+      "SOFI",
+      "STT",
+      "SYF",
+      "TFC",
+      "UBS",
+      "UPST",
+      "USB",
+      "WFC",
+      "XYZ"
+    ],
+    "insurerInterest": [
+      "ACGL",
+      "AFL",
+      "AIG",
+      "AIZ",
+      "BRK-B",
+      "CB",
+      "CI",
+      "CINF",
+      "CNC",
+      "ELV",
+      "GL",
+      "HIG",
+      "HUM",
+      "L",
+      "MET",
+      "MOH",
+      "PGR",
+      "RGA",
+      "RNR",
+      "TRV",
+      "UNH",
+      "UNM",
+      "WRB"
+    ],
+    "examples": {
+      "AIG": {
+        "text": "고정 공개판의 재무 요약\n【현금 사슬 · 연간 공시, 화면과 같은 규칙】\n영업현금흐름 ÷ 순이익: 1.07 — 1 이상 — 이익이 현금으로 들어옴\n희석과 성장: 5년 동안 발행 주식 수 -38.0%(연 -9.1%), 주당 매출 연 -0.3% — 주식 수 감소\n이자비용: 4억 달러 — 영업이익이 공시 수집본에 없음\n영업권: 34.4억 달러, 총자산의 2% — 인수 대가 중 장부 가치를 넘은 몫(무형자산 제외)\n약정 층 해당 태그 없음(다른 이름으로 공시했을 수 있음): 남은 수행 의무·감가상각",
+        "asOf": "SEC 공시 2026-02-12",
+        "entities": [
+          "AIG"
+        ]
+      },
+      "CB": {
+        "text": "고정 공개판의 재무 요약\n【현금 사슬 · 연간 공시, 화면과 같은 규칙】\n영업현금흐름 ÷ 순이익: 1.24 — 1 이상 — 이익이 현금으로 들어옴\n희석과 성장: 5년 동안 발행 주식 수 -13.3%(연 -2.8%), 주당 매출 연 +13.8% — 주식 수 감소\n이자비용: 7.6억 달러 — 영업이익이 공시 수집본에 없음\n영업권: 202억 달러, 총자산의 7% — 인수 대가 중 장부 가치를 넘은 몫(무형자산 제외)\n약정 층 해당 태그 없음(다른 이름으로 공시했을 수 있음): 남은 수행 의무·감가상각",
+        "asOf": "SEC 공시 2026-02-27",
+        "entities": [
+          "CB"
+        ]
+      },
+      "JPM": {
+        "text": "고정 공개판의 재무 요약\n【현금 사슬 · 연간 공시, 화면과 같은 규칙】\n영업현금흐름 ÷ 순이익: 해당 없음 — 순이익·현금흐름 중 하나가 마이너스 — 비율 해석 보류\n희석과 성장: 5년 동안 발행 주식 수 -11.6%(연 -2.4%), 주당 매출 연 +11.5% — 주식 수 감소\n영업권: 527억 달러, 총자산의 1% — 인수 대가 중 장부 가치를 넘은 몫(무형자산 제외)\n약정 층 해당 태그 없음(다른 이름으로 공시했을 수 있음): 남은 수행 의무·감가상각·이자비용",
+        "asOf": "SEC 공시 2026-02-13",
+        "entities": [
+          "JPM"
+        ]
+      }
+    }
+  },
+  "controls": {
+    "fcf-bridge": {
+      "symbol": "A",
+      "basis": "capexChange",
+      "observed": 29000000,
+      "moved": 319000001,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": []
+      }
+    },
+    "shares": {
+      "symbol": "A",
+      "basis": "sharesCagr",
+      "observed": -1.5707582597252023,
+      "moved": -18.278340856977227,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": [
+          "value"
+        ]
+      }
+    },
+    "rpo": {
+      "symbol": "A",
+      "basis": "rpoToRevenue",
+      "observed": 0.0628957973517559,
+      "moved": 1.691853770869315,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": []
+      }
+    },
+    "depreciation": {
+      "symbol": "A",
+      "basis": "depreciationToCapex",
+      "observed": 0.7076167076167076,
+      "moved": 8.783783783783782,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": []
+      }
+    },
+    "interest": {
+      "symbol": "A",
+      "basis": "interestCoverage",
+      "observed": 13.205357142857142,
+      "moved": 146.25892857142856,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": []
+      }
+    },
+    "goodwill": {
+      "symbol": "A",
+      "basis": "goodwillToAssets",
+      "observed": 35.14575312328122,
+      "moved": 387.6032843560934,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": []
+      }
+    },
+    "runway": {
+      "symbol": "AAOI",
+      "basis": "runwayYears",
+      "observed": 0.5830146842545875,
+      "moved": 7.4131615268004625,
+      "withNoFacts": [
+        "unlinked"
+      ],
+      "isolateFinalNumericMatch": {
+        "trueValue": [],
+        "changedMagnitude": [
+          "value"
+        ],
+        "reversedSign": []
+      }
+    }
+  },
+  "synthetic": {
+    "fcf": {
+      "states": [
+        "capex-cut",
+        "capex-up",
+        "flat"
+      ],
+      "includedWithGap": false,
+      "includedWithoutCapex": false,
+      "annualBoundary": {
+        "299": false,
+        "300": true,
+        "400": true,
+        "401": false
+      },
+      "cashDeltaDollarFact": -2000000,
+      "existingValidatorWithBothPeriodAmounts": [
+        {
+          "check": "value",
+          "level": "error",
+          "subject": "filer:FIXTURE",
+          "message": "filer:FIXTURE/capexChange printed -200만 달러, data -50"
+        }
+      ]
+    },
+    "shares": {
+      "exactDoubleIssuance": {
+        "splitSeen": true,
+        "shareChange": 0,
+        "state": "flat"
+      },
+      "knownSplitFixtureThreeForTwo": {
+        "splitSeen": false,
+        "shareChange": 50,
+        "state": "outpaced"
+      }
+    },
+    "runway": {
+      "cashOnly": 0.5,
+      "withInvestments": 0.7,
+      "zeroCash": 0,
+      "negativeCash": -0.1,
+      "missingCash": null,
+      "zeroIncome": null
+    },
+    "commitment": {
+      "attachedYoY": 3,
+      "zeroPriorRpo": 2,
+      "missingYear": 2,
+      "zeroAndMissingDenominator": {
+        "state": "collected",
+        "rows": [
+          {
+            "id": "depreciation",
+            "name": "감가상각",
+            "detail": "감가상각비 ÷ 설비투자",
+            "value": {
+              "text": "100만 달러, 설비투자의 0.50배",
+              "claims": [
+                {
+                  "subject": "filer:FIXTURE",
+                  "measure": "depreciation",
+                  "word": null,
+                  "asOf": "2025-12-31",
+                  "figures": [
+                    {
+                      "value": 1000000,
+                      "unit": "usd",
+                      "basis": "depreciationAmortization",
+                      "label": "감가상각",
+                      "period": "FY:2025-12-31"
+                    },
+                    {
+                      "value": 0.5,
+                      "unit": "x",
+                      "basis": "depreciationToCapex",
+                      "label": "설비투자의",
+                      "period": "FY:2025-12-31",
+                      "digits": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "interest",
+            "name": "이자비용",
+            "detail": null,
+            "value": {
+              "text": "300만 달러, 영업손실이라 배율 없음",
+              "claims": [
+                {
+                  "subject": "filer:FIXTURE",
+                  "measure": "interestCoverage",
+                  "word": null,
+                  "asOf": "2025-12-31",
+                  "figures": [
+                    {
+                      "value": 3000000,
+                      "unit": "usd",
+                      "basis": "interestExpense",
+                      "label": "이자비용",
+                      "period": "FY:2025-12-31"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "unreported": []
+      },
+      "reportedZeroBalances": {
+        "state": "collected",
+        "rows": [
+          {
+            "id": "depreciation",
+            "name": "감가상각",
+            "detail": "감가상각비 ÷ 설비투자",
+            "value": {
+              "text": "100만 달러, 설비투자의 0.50배",
+              "claims": [
+                {
+                  "subject": "filer:FIXTURE",
+                  "measure": "depreciation",
+                  "word": null,
+                  "asOf": "2025-12-31",
+                  "figures": [
+                    {
+                      "value": 1000000,
+                      "unit": "usd",
+                      "basis": "depreciationAmortization",
+                      "label": "감가상각",
+                      "period": "FY:2025-12-31"
+                    },
+                    {
+                      "value": 0.5,
+                      "unit": "x",
+                      "basis": "depreciationToCapex",
+                      "label": "설비투자의",
+                      "period": "FY:2025-12-31",
+                      "digits": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "interest",
+            "name": "이자비용",
+            "detail": "영업이익 ÷ 이자비용",
+            "value": {
+              "text": "300만 달러, 이자보상 3.3배",
+              "claims": [
+                {
+                  "subject": "filer:FIXTURE",
+                  "measure": "interestCoverage",
+                  "word": null,
+                  "asOf": "2025-12-31",
+                  "figures": [
+                    {
+                      "value": 3000000,
+                      "unit": "usd",
+                      "basis": "interestExpense",
+                      "label": "이자비용",
+                      "period": "FY:2025-12-31"
+                    },
+                    {
+                      "value": 3.3333333333333335,
+                      "unit": "x",
+                      "basis": "interestCoverage",
+                      "label": "영업이익 ÷ 이자비용",
+                      "period": "FY:2025-12-31"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "unreported": []
+      },
+      "insurerRows": [
+        "rpo",
+        "depreciation",
+        "goodwill"
+      ],
+      "bankAiLines": []
+    }
+  }
+}

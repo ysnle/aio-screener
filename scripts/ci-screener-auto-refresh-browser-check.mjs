@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { closeAll, startLocalServer, freePort } from './lib/browser-gate.mjs';
+import { closeAll, startLocalServer, freePort, servedDataPath } from './lib/browser-gate.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ let browser;
 try {
   browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  const fixtureEpoch = Date.parse(JSON.parse(readFileSync(resolve(root, 'public-data/screener.json'), 'utf8')).asOf) + 3600000;
+  const fixtureEpoch = Date.parse(JSON.parse(readFileSync(servedDataPath('screener.json'), 'utf8')).asOf) + 3600000;
   // A deterministic runtime fixture; actual artifact age remains owned by the
   // data-lineage gate. The stale state is independently exercised below.
   await page.clock.setFixedTime(new Date(fixtureEpoch));

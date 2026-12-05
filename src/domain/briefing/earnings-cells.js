@@ -1,7 +1,7 @@
 // The four cells of a report (consensus, reported, next, reaction) and the ladder of why the price took it the way it did,
 // for 브리핑's report cards, 종목 and the chat (ui/components/event-briefs.js, ai/tools/stock-tools.js). Split from
 // reaction-read.js: 오늘 and 시장 상태 print only the result and guidance words, which stay there.
-import { readNumber, signedText, directionOf, usdScaleWords, usdPerShareText } from '../shared/number.js';
+import { readNumber, signedText, directionOf, usdScaleWords, usdPerShareText, thresholdText } from '../shared/number.js';
 import { closeMoveBetween } from '../market/session/close-series.js';
 import { shortDate } from '../content/date-labels.js';
 import { kstMinute } from '../content/kst-stamp.js';
@@ -55,8 +55,8 @@ export function earningsCells(brief, { afterHours = null, calendar = null } = {}
       : null;
   if (!compared.length && !reaction) return null;
   const outlook = guidanceLabel(brief) || ((brief.guidance || []).length ? '전망 제시' : null);
-  // The outlook word is the company's own; what the market expected of the next quarter is a second line, or says it
-  // has nothing to hold the guide against.
+  // The outlook word is the company's own; what the market expected of the next quarter is a second line when there is
+  // an estimate to hold the guide against.
   const expectation = expectationSaid(nextQuarterGuide(brief, calendar), `stock:${String(brief.symbol || '').toUpperCase()}`, String(brief.eventDate || '').slice(0, 10) || null).text || null;
   // with no estimate to compare, the reported cell carries the release's own headline
   // figure (the structured figure the headline names, else the first one) rather than '없음'.
@@ -146,7 +146,8 @@ export function reactionRead(brief, { row = null, history = [] } = {}) {
     result.revenue || result.eps ? { id: 'numbers', value: resultSaid(brief).text, hit: down ? badNumbers : goodNumbers } : null,
     guide && guide !== 'given' ? { id: 'guidance', value: guidanceLabel(brief), hit: down ? guide === 'weak' : guide === 'raised' } : null,
     runUp == null ? null : { id: 'run-up', value: `발표 전 3개월 ${pctText(runUp, 0)}`, hit: down && runUp >= RUN_UP_MIN },
-    bench == null ? null : { id: 'market', value: `${benchName} ${pctText(bench)}`,
+    // The index's day on the one sign rule: a move under 0.05% keeps the decimals that show its side (-0.04%, never 0.0%).
+    bench == null ? null : { id: 'market', value: `${benchName} ${thresholdText(bench, [0], { sign: true, unit: '%' })}`,
       hit: Math.sign(bench) === Math.sign(move) && Math.abs(move - bench) <= WITH_MARKET && Math.abs(bench) >= 0.6 * Math.abs(move) },
     // The reaction day's turnover against the 20 sessions before the report — weight, not a cause, so it never picks the kind.
     readNumber(reaction.firstVolumeRatio) == null ? null : { id: 'volume', value: `거래량 평소의 ${readNumber(reaction.firstVolumeRatio).toFixed(1)}배`, hit: false }
@@ -173,7 +174,7 @@ export function reactionRead(brief, { row = null, history = [] } = {}) {
 }
 
 const KIND_TITLE = Object.freeze({
-  missed: '예상 하회', guidance: '가이던스 실망', spend: '비용·투자 부담', execution: '실행 차질', management: '경영진 신뢰 약화',
+  missed: '예상 하회', guidance: '회사 전망 실망', spend: '비용·투자 부담', execution: '실행 차질', management: '경영진 신뢰 약화',
   'with-market': '시장 동반', 'priced-in': '선반영', 'beat-fell': '호실적에도 하락', unexplained: '이유 불명확', reported: '보도된 이유',
-  'as-reported': '호실적 반영', 'guidance-up': '가이던스 상향 반영', relief: '우려 대비 선방'
+  'as-reported': '호실적 반영', 'guidance-up': '회사 전망 상향 반영', relief: '우려 대비 선방'
 });

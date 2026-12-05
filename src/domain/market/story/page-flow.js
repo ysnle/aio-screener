@@ -13,42 +13,7 @@ import { normalizeSectorKey } from '../../screener/sector-label.js';
 
 const signed = (value, digits = 1, unit = '') => signedText(Number(value), digits, unit);
 
-// 시장 상태: each burden or neutral axis points to the screen that explains it.
-const AXIS_ROUTES = Object.freeze({
-  trend: { route: 'charts', action: 'aioOpenMarketChart', arg: 'SPY', label: 'S&P 500 차트', why: (axis) => `${axisState(axis)} — 일봉과 50·200일선 위치` },
-  breadth: { route: 'breadth', label: '시장 폭', why: (axis) => `${axisState(axis)} — 참여 종목의 6개월 추이와 빠지거나 들어온 종목` },
-  volatility: { route: 'sentiment', label: '투자 심리', why: (axis) => `${axisState(axis)} — 옵션 헤지 수요·심리와 같은 쪽인지` },
-  rates: { route: 'fxbond', label: '금리와 환율', why: (axis) => `${axisState(axis)} — 실질금리와 수익률 곡선 중 어디에서 오는지` },
-  credit: { route: 'sentiment', label: '투자 심리', why: (axis) => `${axisState(axis)} — 공포 심리와 함께 움직이는지` },
-  commodities: { route: 'macro', label: '매크로', why: (axis) => `${axisState(axis)} — 물가와 금리 경로에 주는 압력` }
-});
-const axisState = (axis) => `${AXIS_LABELS[axis.id]} ${axis.stateLabel}`;
 const SIX_AXES = axisNames();
-
-// I02/I14: 시장 상태 always continues to 테마 · 섹터 with the same leader names the rotation read uses; in a narrow tape
-// (index near its high, participation burden) the item names the S&P 500 map that shows which members carry the index.
-export function regimeFlow({ regime = null, groups = {} } = {}) {
-  if (!regime?.available) return { next: [] };
-  const order = { burden: 0, neutral: 1, favorable: 2, unknown: 3 };
-  const seen = new Set();
-  const next = [];
-  for (const axis of [...regime.axes].filter((row) => AXIS_ROUTES[row.id]).sort((a, b) => order[a.state] - order[b.state])) {
-    const target = AXIS_ROUTES[axis.id];
-    if (axis.state === 'favorable' || axis.state === 'unknown' || seen.has(target.route)) continue;
-    seen.add(target.route);
-    next.push({ route: target.route, action: target.action, arg: target.arg, label: target.label, why: target.why(axis), tone: axis.state });
-  }
-  const breadth = regime.axes.find((row) => row.id === 'breadth');
-  const leaders = rotationLeaders(groups);
-  const narrow = breadth?.state === 'burden' && breadth?.narrow;
-  // While the leadership break holds, the map link says the leaders are falling too and that RRG trails price.
-  next.push(narrow && regime.leadershipBreak
-    ? { route: 'themes', label: 'S&P 500 지도, 섹터', why: `주도 영역까지 밀리는 중 — 어느 종목·섹터가 지수를 끌어내렸는지(지도 타일 넓이 = 지수 비중)${leaders ? `. 상대강도(약 50일 기준) ${leaders}는 몇 주 늦게 반영됩니다` : ''}` }
-    : narrow
-    ? { route: 'themes', label: 'S&P 500 지도, 섹터', why: `지수는 고점권인데 참여가 좁음 — 지수를 끌어올린 종목(지도 타일 넓이 = 지수 비중)${leaders ? `과 상대강도(약 50일 기준) ${leaders}` : ''}` }
-    : { route: 'themes', label: '테마와 섹터', why: leaders ? `섹터 회전의 상대강도(약 50일 기준) ${leaders} — 6개 지표의 판정이 어느 업종에서 나타나는지` : '6개 지표의 판정이 어느 섹터·테마에서 나타나는지' });
-  return { next };
-}
 
 // 브리핑 (I21): the briefing's statements and 자산별 흐름 boxes continue to the screen that explains each asset group,
 // in the order the read ranked them; 시장 상태 first because it judges the same closes on six axes.

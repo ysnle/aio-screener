@@ -1,0 +1,514 @@
+{
+  "sourceCommit": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "storeCommit": "f02e720145613b9e52a8c66bd663777c9334b2bf",
+  "dataCommit": "fff0a3f7a166899ef75255de98c877eeea391bb5",
+  "totals": {
+    "cases": 32,
+    "matched": 15,
+    "mismatched": 17
+  },
+  "results": [
+    {
+      "id": "SEC-01",
+      "unit": "sec-earnings:discreteQuarterSeries",
+      "input": "530 − 100 − 120 − 140 with contiguous periods, in USD million",
+      "expected": [
+        170000000,
+        true
+      ],
+      "actual": [
+        170000000,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "SEC-02",
+      "unit": "sec-earnings:discreteQuarterSeries",
+      "input": "Jan 11 to Mar 31, Mar 22 to Jun 30, Jul 1 to Sep 30, against calendar year",
+      "expected": null,
+      "actual": 170000000,
+      "match": false
+    },
+    {
+      "id": "SEC-03",
+      "unit": "sec-earnings:trailingFourQuarters",
+      "input": "offsetting 10-day gap and overlap, exactly 365 summed days",
+      "expected": null,
+      "actual": 4,
+      "match": false
+    },
+    {
+      "id": "SEC-04",
+      "unit": "sec-earnings:secPeEarnings",
+      "input": "same offsetting gap and overlap through Dec 31",
+      "expected": null,
+      "actual": 530000000,
+      "match": false
+    },
+    {
+      "id": "SEC-05",
+      "unit": "sec-earnings:secPeEarnings",
+      "input": "ordinary contiguous four quarters through Dec 31",
+      "expected": 530000000,
+      "actual": 530000000,
+      "match": true
+    },
+    {
+      "id": "SEC-06",
+      "unit": "sec-fiscal-history:quarterlyHistory",
+      "input": "FY consolidated ProfitLoss 570m minus three 360m NetIncomeLoss quarters",
+      "expected": [],
+      "actual": [
+        "2025-12-31::210:d"
+      ],
+      "match": false
+    },
+    {
+      "id": "SEC-07",
+      "unit": "sec-earnings:discreteQuarterSeries",
+      "input": "same filed date, later accession acceptance revises 100m to 82m; both input orders",
+      "expected": [
+        82000000,
+        82000000
+      ],
+      "actual": [
+        100000000,
+        82000000
+      ],
+      "match": false
+    },
+    {
+      "id": "SEC-08",
+      "unit": "sec-report:selectSecFundamentalsAsOf",
+      "input": "same-day accepted 16:00Z and 22:00Z, before/within/after",
+      "expected": [
+        null,
+        100,
+        82
+      ],
+      "actual": [
+        null,
+        100,
+        82
+      ],
+      "match": true
+    },
+    {
+      "id": "SEC-09",
+      "unit": "sec-report:selectSecFundamentalsAsOf",
+      "input": "filed day only, requested just after UTC midnight of filing date",
+      "expected": null,
+      "actual": "filed-date-only",
+      "match": false
+    },
+    {
+      "id": "SEC-10",
+      "unit": "sec-report:selectSecFundamentalsAsOf",
+      "input": "FY revenue and incompatible start for net income with same end date",
+      "expected": [
+        100,
+        null
+      ],
+      "actual": [
+        100,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "SEC-11",
+      "unit": "sec-projection:compactSecRecords/expandSecRecords",
+      "input": "compress common metadata; preserve independent nested values and explicit null",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "RET-01",
+      "unit": "portfolio/risk:assessAccountPerformance",
+      "input": "ordinary 100 → 110 over 365 days",
+      "expected": [
+        0.1,
+        0.1
+      ],
+      "actual": [
+        0.1,
+        0.1
+      ],
+      "match": true
+    },
+    {
+      "id": "RET-02",
+      "unit": "portfolio/risk:assessAccountPerformance",
+      "input": "cashflows −100, +360, −431, +171.6 at years 0,1,2,3",
+      "expected": {
+        "zeroNpvAt": [
+          0,
+          0,
+          0
+        ],
+        "publishedIrr": null
+      },
+      "actual": {
+        "zeroNpvAt": [
+          0,
+          0,
+          0
+        ],
+        "publishedIrr": 0.3
+      },
+      "match": false
+    },
+    {
+      "id": "RET-03",
+      "unit": "portfolio/risk:assessAccountPerformance",
+      "input": "100 → 160 with +50 midperiod deposit and no valuation then",
+      "expected": [
+        0.1,
+        false,
+        1
+      ],
+      "actual": [
+        0.1,
+        false,
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "RET-04",
+      "unit": "portfolio/risk:assessAccountPerformance",
+      "input": "invalid interior valuation date with otherwise valid endpoint days",
+      "expected": "blocked",
+      "actual": "ready",
+      "match": false
+    },
+    {
+      "id": "RET-05",
+      "unit": "portfolio/risk:assessAccountPerformance",
+      "input": "end valuation 50 after a deposit 200, from positive starting valuation 100",
+      "expected": "blocked",
+      "actual": "ready",
+      "match": false
+    },
+    {
+      "id": "RET-06",
+      "unit": "data/portfolio-ledger:normalizeLedger",
+      "input": "false June 31 deposit invalidates declared flow coverage",
+      "expected": [
+        0,
+        false
+      ],
+      "actual": [
+        0,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "RET-07",
+      "unit": "data/portfolio-ledger:appendLedgerTransaction/appendLedgerValuation",
+      "input": "same-day append two flows, replace one mark",
+      "expected": [
+        [
+          10,
+          20
+        ],
+        [
+          130
+        ]
+      ],
+      "actual": [
+        [
+          10,
+          20
+        ],
+        [
+          130
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "RET-08",
+      "unit": "portfolio-backup:parsePortfolioBackup→portfolio/risk:assessAccountPerformance",
+      "input": "v1 stored boolean deposit true, two valid valuations and full coverage",
+      "expected": [
+        1,
+        "blocked",
+        "account-input-incomplete"
+      ],
+      "actual": [
+        0,
+        "ready",
+        null
+      ],
+      "match": false
+    },
+    {
+      "id": "QT-01",
+      "unit": "quality/atomic-quote:normalizeAtomicQuote",
+      "input": "100→100.1, provider pct -0.1 within a 0.25-point tolerance",
+      "expected": [
+        0.1,
+        0.1
+      ],
+      "actual": [
+        0.1,
+        -0.1
+      ],
+      "match": false
+    },
+    {
+      "id": "QT-02",
+      "unit": "quality/atomic-quote:normalizeAtomicQuote",
+      "input": "positive rounded change, large disagreement, KOSPI quote without its prior",
+      "expected": [
+        0.09,
+        0.1,
+        null
+      ],
+      "actual": [
+        0.09,
+        0.1,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "QT-03",
+      "unit": "quality/atomic-quote:selectAtomicQuotes",
+      "input": "old high-ranked source vs newer lower-ranked; both input orders",
+      "expected": [
+        101,
+        101
+      ],
+      "actual": [
+        101,
+        101
+      ],
+      "match": true
+    },
+    {
+      "id": "QT-04",
+      "unit": "quality/atomic-quote:selectAtomicQuotes",
+      "input": "same observation, source, completeness; different collection times and prices",
+      "expected": [
+        101,
+        101
+      ],
+      "actual": [
+        101,
+        100.1
+      ],
+      "match": false
+    },
+    {
+      "id": "QT-05",
+      "unit": "quality/atomic-quote:normalizeAtomicQuote",
+      "input": "unrepresentable finite UTC epoch",
+      "expected": null,
+      "error": "RangeError: Invalid time value",
+      "match": false
+    },
+    {
+      "id": "QT-06",
+      "unit": "providers/quote-contract:evaluateQuoteContract",
+      "input": "known listing, contradictory currencies both explicitly declared",
+      "expected": [
+        false,
+        null
+      ],
+      "actual": [
+        true,
+        "JPY"
+      ],
+      "match": false
+    },
+    {
+      "id": "QT-07",
+      "unit": "providers/quote-contract:evaluateQuoteContract",
+      "input": "currency omitted, with/without explicit identity proof",
+      "expected": [
+        "USD",
+        null
+      ],
+      "actual": [
+        "USD",
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "QT-08",
+      "unit": "price-store:writeEntityQuote/setLiveData",
+      "input": "new entity quote followed by prior snapshot in separate write path",
+      "expected": [
+        101,
+        "2026-12-01T20:30:00Z"
+      ],
+      "actual": [
+        99,
+        "2026-12-01T19:00:00Z"
+      ],
+      "match": false
+    },
+    {
+      "id": "QT-09",
+      "unit": "price-store:writeEntityQuote",
+      "input": "new entity quote followed by older entity quote",
+      "expected": [
+        101,
+        "2026-12-01T20:30:00Z"
+      ],
+      "actual": [
+        101,
+        "2026-12-01T20:30:00Z"
+      ],
+      "match": true
+    },
+    {
+      "id": "BAR-01",
+      "unit": "chart-bars:completedBars",
+      "input": "day bar on NY early close with provider end; 19 vs 20 minutes after",
+      "expected": [
+        0,
+        1
+      ],
+      "actual": [
+        0,
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "BAR-02",
+      "unit": "chart-bars:completedBars",
+      "input": "same early close, missing provider end, available calendar",
+      "expected": 1,
+      "actual": 0,
+      "match": false
+    },
+    {
+      "id": "BAR-03",
+      "unit": "chart-period-bars:completedPeriodBars",
+      "input": "Thursday July 2 post-close with Friday July 3 holiday",
+      "expected": 1,
+      "actual": 0,
+      "match": false
+    },
+    {
+      "id": "BAR-04",
+      "unit": "chart-period-bars:completedPeriodBars",
+      "input": "weekly and monthly just before and after their rollover",
+      "expected": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "match": true
+    }
+  ],
+  "actualSec": {
+    "bytes": 166377338,
+    "sourceDigest": "b1081f2e9b0d111ef5c345930701f8dd2fa4ac630eb7eed17ac07f9c101b68dd",
+    "records": 846,
+    "compare": {
+      "fiscal": {
+        "count": 795,
+        "mismatches": []
+      },
+      "quarterly": {
+        "count": 795,
+        "mismatches": []
+      },
+      "debtBasis": {
+        "count": 795,
+        "mismatches": []
+      },
+      "debtCurrent": {
+        "count": 795,
+        "mismatches": []
+      }
+    },
+    "filedAtDayOnly": {
+      "issuers": 444,
+      "rows": 5571
+    },
+    "sameFiledAt": [],
+    "ttm": 689,
+    "ttmExactRuntime": 689,
+    "ttmInventoryNotCertain": 0,
+    "intervals": [
+      {
+        "symbol": "AEHR",
+        "concept": "NetIncomeLoss",
+        "published": true,
+        "through": "2026-09-25",
+        "value": 2139000,
+        "discontinuities": [
+          0,
+          0,
+          28
+        ],
+        "periods": [
+          {
+            "start": "2025-08-30",
+            "end": "2025-11-28",
+            "value": -3230000,
+            "derived": false
+          },
+          {
+            "start": "2025-11-29",
+            "end": "2026-02-27",
+            "value": -3203000,
+            "derived": false
+          },
+          {
+            "start": "2026-02-28",
+            "end": "2026-05-29",
+            "value": 1391000,
+            "derived": true
+          },
+          {
+            "start": "2026-06-27",
+            "end": "2026-09-25",
+            "value": 7181000,
+            "derived": false
+          }
+        ]
+      }
+    ],
+    "transition": {
+      "reported": -2743000,
+      "sourceAccession": "0001654954-26-009601",
+      "foundInNetIncomeQuarterFacts": [],
+      "runtimeEarnings": {
+        "basis": "ttm",
+        "through": "2026-09-25",
+        "value": 2139000
+      },
+      "screener": {
+        "price": null,
+        "pe": 828.23,
+        "pb": 7.98,
+        "fiscalPeriodEnd": null,
+        "observedAt": null
+      }
+    }
+  }
+}

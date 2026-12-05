@@ -1,0 +1,2439 @@
+{
+  "sourceRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "checks": {
+    "booleanAndBounds": {
+      "combinations": [
+        {
+          "states": [
+            "pass",
+            "pass"
+          ],
+          "and": "pass",
+          "or": "pass"
+        },
+        {
+          "states": [
+            "pass",
+            "unknown"
+          ],
+          "and": "unknown",
+          "or": "pass"
+        },
+        {
+          "states": [
+            "pass",
+            "fail"
+          ],
+          "and": "fail",
+          "or": "pass"
+        },
+        {
+          "states": [
+            "unknown",
+            "pass"
+          ],
+          "and": "unknown",
+          "or": "pass"
+        },
+        {
+          "states": [
+            "unknown",
+            "unknown"
+          ],
+          "and": "unknown",
+          "or": "unknown"
+        },
+        {
+          "states": [
+            "unknown",
+            "fail"
+          ],
+          "and": "fail",
+          "or": "unknown"
+        },
+        {
+          "states": [
+            "fail",
+            "pass"
+          ],
+          "and": "fail",
+          "or": "pass"
+        },
+        {
+          "states": [
+            "fail",
+            "unknown"
+          ],
+          "and": "fail",
+          "or": "unknown"
+        },
+        {
+          "states": [
+            "fail",
+            "fail"
+          ],
+          "and": "fail",
+          "or": "fail"
+        }
+      ],
+      "emptyGroups": [
+        "pass",
+        "unknown"
+      ],
+      "strictBoundaries": [
+        "fail",
+        "fail"
+      ]
+    },
+    "readiness": {
+      "CURRENT": {
+        "state": "passed",
+        "eligible": true
+      },
+      "DELAYED": {
+        "state": "passed",
+        "eligible": true
+      },
+      "STALE": {
+        "state": "unknown",
+        "eligible": false
+      },
+      "MISSING": {
+        "state": "unknown",
+        "eligible": false
+      },
+      "UNSUPPORTED": {
+        "state": "unknown",
+        "eligible": false
+      },
+      "BLOCKED_RIGHTS": {
+        "state": "unknown",
+        "eligible": false
+      },
+      "CONFLICT": {
+        "state": "unknown",
+        "eligible": false
+      },
+      "INFERRED": {
+        "state": "passed",
+        "eligible": true
+      },
+      "LAST_GOOD": {
+        "state": "unknown",
+        "eligible": false
+      }
+    },
+    "fieldStatusProduction": [
+      {
+        "id": "official-at-TTL",
+        "input": {},
+        "expected": "CURRENT",
+        "actual": "CURRENT"
+      },
+      {
+        "id": "delay-tier-even-when-verified",
+        "input": {
+          "sourceKind": "T3_PUBLIC_DELAYED"
+        },
+        "expected": "DELAYED",
+        "actual": "DELAYED"
+      },
+      {
+        "id": "unsupported-before-rights-and-conflict",
+        "input": {
+          "supported": false,
+          "rights": "UNKNOWN",
+          "conflict": true
+        },
+        "expected": "UNSUPPORTED",
+        "actual": "UNSUPPORTED"
+      },
+      {
+        "id": "unknown-rights-before-conflict",
+        "input": {
+          "rights": "UNKNOWN",
+          "conflict": true
+        },
+        "expected": "BLOCKED_RIGHTS",
+        "actual": "BLOCKED_RIGHTS"
+      },
+      {
+        "id": "public-review-within-budget",
+        "input": {
+          "rights": "REVIEW_REQUIRED",
+          "sourceKind": "T3_PUBLIC_DELAYED"
+        },
+        "expected": "DELAYED",
+        "actual": "DELAYED"
+      },
+      {
+        "id": "licensed-review-within-budget",
+        "input": {
+          "rights": "REVIEW_REQUIRED",
+          "sourceKind": "T2_LICENSED"
+        },
+        "expected": "BLOCKED_RIGHTS",
+        "actual": "BLOCKED_RIGHTS"
+      },
+      {
+        "id": "explicit-conflict-before-value",
+        "input": {
+          "conflict": true,
+          "value": null
+        },
+        "expected": "CONFLICT",
+        "actual": "CONFLICT"
+      },
+      {
+        "id": "numeric-zero-present",
+        "input": {
+          "value": 0
+        },
+        "expected": "CURRENT",
+        "actual": "CURRENT"
+      },
+      {
+        "id": "non-finite-value",
+        "input": {
+          "value": "Number.POSITIVE_INFINITY"
+        },
+        "expected": "MISSING",
+        "actual": "MISSING"
+      },
+      {
+        "id": "invalid-observation-clock",
+        "input": {
+          "observedAt": "invalid"
+        },
+        "expected": "STALE",
+        "actual": "STALE"
+      },
+      {
+        "id": "future-session-observation",
+        "input": {
+          "observedAt": "2026-12-03T01:11:00Z",
+          "cadence": "session/eod"
+        },
+        "expected": "STALE",
+        "actual": "STALE"
+      },
+      {
+        "id": "future-reference-without-TTL",
+        "input": {
+          "observedAt": "2026-12-04T00:00:00Z",
+          "cadence": "reference",
+          "freshnessBudgetMs": null
+        },
+        "expected": "CURRENT",
+        "actual": "CURRENT"
+      },
+      {
+        "id": "TTL-exceeded-by-1ms",
+        "input": {
+          "observedAt": "2026-12-03T00:59:59.999Z"
+        },
+        "expected": "STALE",
+        "actual": "STALE"
+      },
+      {
+        "id": "aged-retained-for-display",
+        "input": {
+          "observedAt": "2026-12-03T00:59:59.999Z",
+          "lastGood": true
+        },
+        "expected": "LAST_GOOD",
+        "actual": "LAST_GOOD"
+      },
+      {
+        "id": "negative-TTL",
+        "input": {
+          "freshnessBudgetMs": -1
+        },
+        "expected": "STALE",
+        "actual": "STALE"
+      },
+      {
+        "id": "friday-close-usable-sunday",
+        "input": {
+          "observedAt": "2026-11-27T18:00:00Z",
+          "now": 1795928400000,
+          "cadence": "session/eod",
+          "market": "US"
+        },
+        "expected": "CURRENT",
+        "actual": "CURRENT"
+      },
+      {
+        "id": "previous-US-session-on-sunday",
+        "input": {
+          "observedAt": "2026-11-25T21:00:00Z",
+          "now": 1795928400000,
+          "cadence": "session/eod",
+          "market": "US"
+        },
+        "expected": "STALE",
+        "actual": "STALE"
+      },
+      {
+        "id": "KR-session-compared-in-KST",
+        "input": {
+          "observedAt": "2026-12-02T06:30:00Z",
+          "cadence": "session/eod",
+          "market": "KR"
+        },
+        "expected": "CURRENT",
+        "actual": "CURRENT"
+      },
+      {
+        "id": "same-KR-timestamp-in-Tokyo",
+        "input": {
+          "observedAt": "2026-12-02T06:30:00Z",
+          "cadence": "session/eod",
+          "market": "INTL",
+          "timeZone": "Asia/Tokyo"
+        },
+        "expected": "CURRENT",
+        "actual": "CURRENT"
+      },
+      {
+        "id": "international-without-zone",
+        "input": {
+          "observedAt": "2026-12-02T06:30:00Z",
+          "cadence": "session/eod",
+          "market": "INTL"
+        },
+        "expected": "STALE",
+        "actual": "STALE"
+      }
+    ],
+    "purposeProjections": {
+      "CURRENT": {
+        "display": 11,
+        "calculation": 11
+      },
+      "DELAYED": {
+        "display": 11,
+        "calculation": 11
+      },
+      "STALE": {
+        "display": 11,
+        "calculation": null
+      },
+      "MISSING": {
+        "display": null,
+        "calculation": null
+      },
+      "UNSUPPORTED": {
+        "display": null,
+        "calculation": null
+      },
+      "BLOCKED_RIGHTS": {
+        "display": null,
+        "calculation": null
+      },
+      "CONFLICT": {
+        "display": 11,
+        "calculation": null
+      },
+      "INFERRED": {
+        "display": 11,
+        "calculation": 11
+      },
+      "LAST_GOOD": {
+        "display": 11,
+        "calculation": null
+      }
+    },
+    "fieldLineageProjection": {
+      "fields": [
+        {
+          "status": "CURRENT",
+          "value": 11,
+          "unit": "percent",
+          "sourceId": "screener-artifact",
+          "sourceKind": "T1_OFFICIAL",
+          "rightsId": "VERIFIED",
+          "observedAt": "2026-12-02T21:00:00.000Z",
+          "filedAt": null,
+          "fetchedAt": null,
+          "revisionId": "fixture",
+          "allowedUse": "research-relative-ranking-only",
+          "evidenceId": ""
+        },
+        {
+          "status": "CURRENT",
+          "value": 123,
+          "unit": "currency",
+          "sourceId": "runtime-quote",
+          "sourceKind": "T1_OFFICIAL",
+          "rightsId": "VERIFIED",
+          "observedAt": "2026-12-03T01:00:00.000Z",
+          "filedAt": null,
+          "fetchedAt": null,
+          "revisionId": "fixture",
+          "allowedUse": "research-relative-ranking-only",
+          "evidenceId": ""
+        },
+        {
+          "status": "CURRENT",
+          "value": 15,
+          "unit": "percent",
+          "sourceId": "fixture-filing",
+          "sourceKind": "T1_OFFICIAL",
+          "rightsId": "VERIFIED",
+          "observedAt": "2026-11-01T16:00:00.000Z",
+          "filedAt": "2026-11-01T16:01:00.000Z",
+          "fetchedAt": "2026-11-01T16:02:00.000Z",
+          "revisionId": "fixture",
+          "allowedUse": "research-relative-ranking-only",
+          "evidenceId": ""
+        }
+      ],
+      "coverage": {
+        "total": 38,
+        "usable": 3,
+        "displayable": 3,
+        "coveragePct": 7.9,
+        "displayCoveragePct": 7.9,
+        "counts": {
+          "CURRENT": 3,
+          "DELAYED": 0,
+          "STALE": 0,
+          "MISSING": 0,
+          "UNSUPPORTED": 35,
+          "BLOCKED_RIGHTS": 0,
+          "CONFLICT": 0,
+          "INFERRED": 0,
+          "LAST_GOOD": 0
+        }
+      }
+    },
+    "definitionRejections": [
+      "inverted-bounds",
+      "mutated-hash",
+      "deep-AST",
+      "shared-node"
+    ],
+    "customConditions": [
+      {
+        "id": "ma-short",
+        "pass": {
+          "pctSma5": 1,
+          "pctSma10": 2,
+          "pctSma20": 3
+        },
+        "fail": {
+          "pctSma5": 1,
+          "pctSma10": 1,
+          "pctSma20": 3
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "ma-long",
+        "pass": {
+          "pctSma50": 1,
+          "pctSma200": 3
+        },
+        "fail": {
+          "pctSma50": 0,
+          "pctSma200": 3
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "new-high",
+        "pass": {
+          "pctFromCloseHigh52w": 0
+        },
+        "fail": {
+          "pctFromCloseHigh52w": -0.01
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "near-high",
+        "pass": {
+          "pctFrom52wHigh": -5
+        },
+        "fail": {
+          "pctFrom52wHigh": -5.01
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "vcp",
+        "pass": {
+          "vcpStage": "near_pivot",
+          "vcpShrinking": true
+        },
+        "fail": {
+          "vcpStage": "near_pivot",
+          "vcpShrinking": false
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "vcp-breakout",
+        "pass": {
+          "vcpStage": "breakout"
+        },
+        "fail": {
+          "vcpStage": "near_pivot"
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "tight",
+        "pass": {
+          "adrPct": 3
+        },
+        "fail": {
+          "adrPct": 3.01
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "rvol",
+        "pass": {
+          "rvol20": 1.5
+        },
+        "fail": {
+          "rvol20": 1.49
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "adr-min",
+        "pass": {
+          "adrPct": 3
+        },
+        "fail": {
+          "adrPct": 2.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "not-extended",
+        "pass": {
+          "pctSma50": 8,
+          "adrPct": 2
+        },
+        "fail": {
+          "pctSma50": 8.12,
+          "adrPct": 2
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "down-extended",
+        "pass": {
+          "pctSma50": -8,
+          "adrPct": 2
+        },
+        "fail": {
+          "pctSma50": -7.88,
+          "adrPct": 2
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "pocket-pivot",
+        "pass": {
+          "pocketPivots10": 1
+        },
+        "fail": {
+          "pocketPivots10": 0
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "early-base",
+        "pass": {
+          "baseCount": 2
+        },
+        "fail": {
+          "baseCount": 2,
+          "baseCountLowerBound": true
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "few-heavy-down",
+        "pass": {
+          "heavyDownDays25": 4
+        },
+        "fail": {
+          "heavyDownDays25": 5
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "down-day-hold",
+        "pass": {
+          "downDayHoldPct": 60
+        },
+        "fail": {
+          "downDayHoldPct": 59.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "no-climax",
+        "pass": {
+          "climaxSigns": []
+        },
+        "fail": {
+          "climaxSigns": [
+            "spike"
+          ]
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "pe-max",
+        "pass": {
+          "pe": 20
+        },
+        "fail": {
+          "pe": 0
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "fwdpe-max",
+        "pass": {
+          "fwdPe": 25
+        },
+        "fail": {
+          "fwdPe": -1
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "pb-max",
+        "pass": {
+          "pb": 3
+        },
+        "fail": {
+          "pb": 3.01
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "dividend-yield-min",
+        "pass": {
+          "dividendYieldPct": 2
+        },
+        "fail": {
+          "dividendYieldPct": 1.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "roe-min",
+        "pass": {
+          "roe": 15
+        },
+        "fail": {
+          "roe": 14.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "margin-min",
+        "pass": {
+          "margin": 10
+        },
+        "fail": {
+          "margin": 9.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "growth-min",
+        "pass": {
+          "revGrowth": 10
+        },
+        "fail": {
+          "revGrowth": 9.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "fcf-margin-min",
+        "pass": {
+          "fcfMargin": 10
+        },
+        "fail": {
+          "fcfMargin": 9.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "capex-intensity-max",
+        "pass": {
+          "capexIntensity": 15
+        },
+        "fail": {
+          "capexIntensity": 15.01
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "liquidity-min",
+        "pass": {
+          "dollarVolume30d": 20000000
+        },
+        "fail": {
+          "dollarVolume30d": 19999999
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "rsi-max",
+        "pass": {
+          "rsi": 30
+        },
+        "fail": {
+          "rsi": 30.01
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "rsi-min",
+        "pass": {
+          "rsi": 70
+        },
+        "fail": {
+          "rsi": 69.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "ret1m-min",
+        "pass": {
+          "ret1m": 10
+        },
+        "fail": {
+          "ret1m": 9.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "ret1m-max",
+        "pass": {
+          "ret1m": -10
+        },
+        "fail": {
+          "ret1m": -9.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "ret3m-min",
+        "pass": {
+          "ret3m": 20
+        },
+        "fail": {
+          "ret3m": 19.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "ret3m-max",
+        "pass": {
+          "ret3m": -10
+        },
+        "fail": {
+          "ret3m": -9.99
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "tg-pt-raise",
+        "pass": {
+          "tgPtRaises": 1,
+          "tgPtCuts": 0
+        },
+        "fail": {
+          "tgPtRaises": 1,
+          "tgPtCuts": 1
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "tg-upgrade",
+        "pass": {
+          "tgUpgrades": 1
+        },
+        "fail": {
+          "tgUpgrades": 0
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      },
+      {
+        "id": "tg-earnings-beat",
+        "pass": {
+          "tgEarnings": "beat"
+        },
+        "fail": {
+          "tgEarnings": "mixed"
+        },
+        "missing": {},
+        "hits": [
+          true,
+          false,
+          null
+        ]
+      }
+    ],
+    "recipeAndSources": {
+      "recipes": [
+        "단기 정배열 + 신고가",
+        "VCP 수렴 + 중기 정배열",
+        "거래량 실린 신고가",
+        "이익 대비 싼 우량주",
+        "성장 + 적정 Forward PER",
+        "현금이 남는 성장",
+        "초기 베이스의 수축",
+        "지수 하락일에 버틴 추세주",
+        "포켓 피벗 + 확장 전"
+      ],
+      "sources": {
+        "fwdpe-max": "consensus-estimates",
+        "fcf-margin-min": "sec-fiscal-history",
+        "capex-intensity-max": "sec-fiscal-history"
+      },
+      "localSource": null
+    },
+    "roundedAdrRatios": [
+      {
+        "id": "not-extended",
+        "rawMultiple": 4.005,
+        "passes": true
+      },
+      {
+        "id": "down-extended",
+        "rawMultiple": -3.995,
+        "passes": true
+      }
+    ],
+    "parserPhrases": {
+      "PER 10 이하, PER 20 이하": {
+        "conditions": [
+          {
+            "id": "pe-max",
+            "value": 20
+          }
+        ],
+        "unknown": ""
+      },
+      "PER 20 이하, PER 10 이하": {
+        "conditions": [
+          {
+            "id": "pe-max",
+            "value": 10
+          }
+        ],
+        "unknown": ""
+      },
+      "PER 20 미만": {
+        "conditions": [
+          {
+            "id": "pe-max",
+            "value": 20,
+            "strict": true
+          }
+        ],
+        "unknown": ""
+      },
+      "PER 20 이상": {
+        "conditions": [],
+        "unknown": "",
+        "unsupported": [
+          "PER 20 이상"
+        ],
+        "reasons": [
+          "inverted"
+        ]
+      },
+      "PER 10 이하 또는 ROE 20 이상": {
+        "conditions": [
+          {
+            "id": "pe-max",
+            "value": 10
+          },
+          {
+            "id": "roe-min",
+            "value": 20
+          }
+        ],
+        "unknown": "",
+        "unsupported": [
+          "또는"
+        ],
+        "reasons": [
+          "or"
+        ]
+      },
+      "거래대금 50억 이상": {
+        "conditions": [],
+        "unknown": "",
+        "unsupported": [
+          "거래대금 50억"
+        ],
+        "reasons": [
+          "won"
+        ]
+      },
+      "거래대금 20백만 초과": {
+        "conditions": [
+          {
+            "id": "liquidity-min",
+            "value": 20
+          }
+        ],
+        "unknown": "초과"
+      },
+      "거래량 2배 초과": {
+        "conditions": [
+          {
+            "id": "rvol",
+            "value": 2
+          }
+        ],
+        "unknown": "초과"
+      },
+      "거래량 2배 이상": {
+        "conditions": [
+          {
+            "id": "rvol",
+            "value": 2
+          }
+        ],
+        "unknown": ""
+      },
+      "3개월 수익률 -10% 미만": {
+        "conditions": [
+          {
+            "id": "ret3m-max",
+            "value": -10,
+            "strict": true
+          }
+        ],
+        "unknown": ""
+      },
+      "ADR 3% 미만": {
+        "conditions": [
+          {
+            "id": "tight",
+            "value": 3,
+            "strict": true
+          }
+        ],
+        "unknown": ""
+      },
+      "ROE -5% 이상": {
+        "conditions": [],
+        "unknown": "ROE -5% 이상"
+      },
+      "RSI 30 이상인데 반도체": {
+        "conditions": [
+          {
+            "id": "rsi-min",
+            "value": 30
+          }
+        ],
+        "unknown": "인데 반도체"
+      }
+    },
+    "parserRuleSamples": [
+      {
+        "input": "RSI 30 이하",
+        "expected": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "RSI 70 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "rsi-min",
+              "value": 70
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "rsi-min",
+              "value": 70
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "과매도",
+        "expected": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "rsi-max",
+              "value": 30
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "과매수",
+        "expected": {
+          "conditions": [
+            {
+              "id": "rsi-min",
+              "value": 70
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "rsi-min",
+              "value": 70
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "1개월 수익률 5% 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "ret1m-min",
+              "value": 5
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "ret1m-min",
+              "value": 5
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "3개월 수익률 -10% 미만",
+        "expected": {
+          "conditions": [
+            {
+              "id": "ret3m-max",
+              "value": -10,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "ret3m-max",
+              "value": -10,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "목표주가 상향",
+        "expected": {
+          "conditions": [
+            {
+              "id": "tg-pt-raise",
+              "value": 1
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "tg-pt-raise",
+              "value": 1
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "투자의견 상향",
+        "expected": {
+          "conditions": [
+            {
+              "id": "tg-upgrade"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "tg-upgrade"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "실적 예상 상회",
+        "expected": {
+          "conditions": [
+            {
+              "id": "tg-earnings-beat"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "tg-earnings-beat"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "포켓 피벗",
+        "expected": {
+          "conditions": [
+            {
+              "id": "pocket-pivot"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "pocket-pivot"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "3번째 베이스 이하",
+        "expected": {
+          "conditions": [
+            {
+              "id": "early-base",
+              "value": 3
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "early-base",
+              "value": 3
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "초기 베이스",
+        "expected": {
+          "conditions": [
+            {
+              "id": "early-base",
+              "value": 2
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "early-base",
+              "value": 2
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "하락일에 버틴",
+        "expected": {
+          "conditions": [
+            {
+              "id": "down-day-hold",
+              "value": 60
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "down-day-hold",
+              "value": 60
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "클라이맥스 없음",
+        "expected": {
+          "conditions": [
+            {
+              "id": "no-climax"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "no-climax"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "거래량 실린 하락일 3일 미만",
+        "expected": {
+          "conditions": [
+            {
+              "id": "few-heavy-down",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "few-heavy-down",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "하락일 적은",
+        "expected": {
+          "conditions": [
+            {
+              "id": "few-heavy-down",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "few-heavy-down",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "하방 과확장",
+        "expected": {
+          "conditions": [
+            {
+              "id": "down-extended",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "down-extended",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "확장 전",
+        "expected": {
+          "conditions": [
+            {
+              "id": "not-extended",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "not-extended",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "ADR 3% 초과",
+        "expected": {
+          "conditions": [
+            {
+              "id": "adr-min",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "adr-min",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "Forward PER 25 미만",
+        "expected": {
+          "conditions": [
+            {
+              "id": "fwdpe-max",
+              "value": 25,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "fwdpe-max",
+              "value": 25,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "PER 20 이하",
+        "expected": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 20
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 20
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "저평가",
+        "expected": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 15
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "pe-max",
+              "value": 15
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "PBR 3 미만",
+        "expected": {
+          "conditions": [
+            {
+              "id": "pb-max",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "pb-max",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "ROE 15% 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "roe-min",
+              "value": 15
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "roe-min",
+              "value": 15
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "매출 성장률 10% 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "growth-min",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "growth-min",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "FCF 마진 10% 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "fcf-margin-min",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "fcf-margin-min",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "설비투자 비중 15% 미만",
+        "expected": {
+          "conditions": [
+            {
+              "id": "capex-intensity-max",
+              "value": 15,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "capex-intensity-max",
+              "value": 15,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "순이익률 10% 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "margin-min",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "margin-min",
+              "value": 10
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "거래대금 20백만 달러 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "liquidity-min",
+              "value": 20
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "liquidity-min",
+              "value": 20
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "거래량 2배 이상",
+        "expected": {
+          "conditions": [
+            {
+              "id": "rvol",
+              "value": 2
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "rvol",
+              "value": 2
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "거래량 급증",
+        "expected": {
+          "conditions": [
+            {
+              "id": "rvol",
+              "value": 1.5
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "rvol",
+              "value": 1.5
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "ADR 3% 미만",
+        "expected": {
+          "conditions": [
+            {
+              "id": "tight",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "tight",
+              "value": 3,
+              "strict": true
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "VCP 돌파",
+        "expected": {
+          "conditions": [
+            {
+              "id": "vcp-breakout"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "vcp-breakout"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "VCP 수렴",
+        "expected": {
+          "conditions": [
+            {
+              "id": "vcp"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "vcp"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "52주 고점 부근 4% 이내",
+        "expected": {
+          "conditions": [
+            {
+              "id": "near-high",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "near-high",
+              "value": 4
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "52주 고점 부근",
+        "expected": {
+          "conditions": [
+            {
+              "id": "near-high",
+              "value": 5
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "near-high",
+              "value": 5
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "52주 신고가",
+        "expected": {
+          "conditions": [
+            {
+              "id": "new-high"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "new-high"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "50/200일선 정배열",
+        "expected": {
+          "conditions": [
+            {
+              "id": "ma-long"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "ma-long"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      },
+      {
+        "input": "5/10/20 정배열",
+        "expected": {
+          "conditions": [
+            {
+              "id": "ma-short"
+            }
+          ],
+          "unknown": ""
+        },
+        "actual": {
+          "conditions": [
+            {
+              "id": "ma-short"
+            }
+          ],
+          "unknown": ""
+        },
+        "matches": true
+      }
+    ],
+    "runCaptureReplay": {
+      "ranks": [
+        [
+          "A",
+          1
+        ],
+        [
+          "B",
+          1
+        ],
+        [
+          "C",
+          3
+        ],
+        [
+          "E",
+          null
+        ]
+      ],
+      "replayV6": "51bc1b4e",
+      "replayV5": "041bb9e1",
+      "unusedPriceIdentity": [
+        "a4ef6bf9",
+        "a4ef6bf9"
+      ],
+      "consumedPriceUnderNot": [
+        {
+          "price": 8,
+          "id": "dc24b74c",
+          "passed": 1
+        },
+        {
+          "price": 12,
+          "id": "ee7c5d1d",
+          "passed": 0
+        }
+      ]
+    },
+    "defaultDefinitions": [
+      {
+        "id": "preset-balanced",
+        "ranking": {
+          "field": "rank",
+          "direction": "desc"
+        },
+        "requiredFields": [
+          "price.ret3m",
+          "price.pctSma200",
+          "price.rsi14"
+        ],
+        "ast": {
+          "type": "range",
+          "field": "rank",
+          "min": 60,
+          "nullPolicy": "unknown"
+        }
+      },
+      {
+        "id": "preset-momentum",
+        "ranking": {
+          "field": "price.ret3m",
+          "direction": "desc"
+        },
+        "requiredFields": [
+          "price.ret1m",
+          "price.ret3m",
+          "technical.kalmanVelocity"
+        ],
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "price.ret3m",
+              "min": 0,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "range",
+              "field": "rank",
+              "min": 60,
+              "nullPolicy": "unknown"
+            }
+          ]
+        }
+      },
+      {
+        "id": "preset-trend",
+        "ranking": {
+          "field": "price.pctSma200",
+          "direction": "desc"
+        },
+        "requiredFields": [
+          "price.pctSma50",
+          "price.pctSma200"
+        ],
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "price.pctSma50",
+              "min": 0,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "range",
+              "field": "price.pctSma200",
+              "min": 0,
+              "nullPolicy": "unknown"
+            }
+          ]
+        }
+      },
+      {
+        "id": "preset-lowvol",
+        "ranking": {
+          "field": "price.volatility",
+          "direction": "asc"
+        },
+        "requiredFields": [
+          "price.volatility",
+          "price.rsi14"
+        ],
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "price.volatility",
+              "max": 25,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "range",
+              "field": "rank",
+              "min": 0,
+              "nullPolicy": "reject"
+            }
+          ]
+        }
+      },
+      {
+        "id": "preset-quality",
+        "ranking": {
+          "field": "rank",
+          "direction": "desc"
+        },
+        "requiredFields": [
+          "quality.roe",
+          "quality.margin"
+        ],
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "quality.roe",
+              "min": 15,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "range",
+              "field": "quality.margin",
+              "min": 10,
+              "nullPolicy": "unknown"
+            }
+          ]
+        }
+      },
+      {
+        "id": "preset-pivot-quiet",
+        "ranking": {
+          "field": "price.rvol20",
+          "direction": "asc"
+        },
+        "requiredFields": [
+          "technical.vcpScore",
+          "price.rvol20",
+          "technical.ema8",
+          "technical.ema21"
+        ],
+        "ast": {
+          "type": "enum",
+          "field": "technical.vcpStage",
+          "values": [
+            "near_pivot"
+          ],
+          "nullPolicy": "unknown"
+        }
+      },
+      {
+        "id": "preset-breakout-volume",
+        "ranking": {
+          "field": "technical.breakoutAgo",
+          "direction": "asc"
+        },
+        "requiredFields": [
+          "technical.breakoutAgo"
+        ],
+        "ast": {
+          "type": "range",
+          "field": "technical.breakoutAgo",
+          "max": 5,
+          "nullPolicy": "unknown"
+        }
+      }
+    ],
+    "savedScreenAndArchive": {
+      "roundTrips": [
+        "schema v2",
+        "UTF-8 share",
+        "v1 migration"
+      ],
+      "collectionDedupByDefinition": true,
+      "malformedImportCases": 6,
+      "storageNegativeCases": 2
+    },
+    "orchestratorSchedule": {
+      "stages": {
+        "providerOverlap": [
+          "NEW"
+        ],
+        "calculation-chunk": [
+          "inactive"
+        ],
+        "rank-callback-before-merge": [
+          "rank",
+          "onRankingResult",
+          "inactive"
+        ],
+        "merge-chunk": [
+          "rank",
+          "onRankingResult",
+          "inactive"
+        ],
+        "before-screen": [
+          "rank",
+          "onRankingResult",
+          "inactive"
+        ]
+      },
+      "quoteOnlyProviderCalls": 6,
+      "rankingEvaluations": 5,
+      "cacheAgeBoundaryMs": 300000,
+      "historyOrigins": [
+        "pipeline-sync",
+        "pipeline-sync"
+      ],
+      "disposeSuppressesError": true,
+      "activeFailurePropagates": true
+    }
+  },
+  "findings": {
+    "groupedMissingPolicy": {
+      "observation": {
+        "unknown": {
+          "direct": "unknown",
+          "singletonAnd": "unknown",
+          "singletonOr": "unknown",
+          "tracePass": null
+        },
+        "reject": {
+          "direct": "rejected",
+          "singletonAnd": "passed",
+          "singletonOr": "passed",
+          "tracePass": true
+        },
+        "pass": {
+          "direct": "passed",
+          "singletonAnd": "rejected",
+          "singletonOr": "rejected",
+          "tracePass": false
+        }
+      },
+      "reproduced": true
+    },
+    "missingTrace": {
+      "observation": {
+        "unknown": {
+          "direct": "unknown",
+          "singletonAnd": "unknown",
+          "singletonOr": "unknown",
+          "tracePass": null
+        },
+        "reject": {
+          "direct": "rejected",
+          "singletonAnd": "passed",
+          "singletonOr": "passed",
+          "tracePass": true
+        },
+        "pass": {
+          "direct": "passed",
+          "singletonAnd": "rejected",
+          "singletonOr": "rejected",
+          "tracePass": false
+        }
+      },
+      "reproduced": true
+    },
+    "strictReasonText": {
+      "observation": {
+        "detail": "못 넘은 조건: RSI(14) 30 이하(현재 30.0, 경계까지 0.0). 경계에 가까운 조건(아슬아슬): RSI(14)(경계까지 0.0) — 다음 갱신에서 결과가 바뀔 수 있습니다.",
+        "chip": "RSI(14) 30 이하"
+      },
+      "reproduced": true
+    },
+    "invalidOperatorField": {
+      "observation": {
+        "validation": {
+          "ok": true,
+          "errors": []
+        },
+        "result": {
+          "state": "unknown",
+          "reason": "identity.name:not_numeric"
+        }
+      },
+      "reproduced": true
+    },
+    "invisibleDuplicateWeight": {
+      "observation": {
+        "total": 60,
+        "contributions": {
+          "rank": 90,
+          "score": 0
+        }
+      },
+      "reproduced": true
+    },
+    "dormantMinCoverage": {
+      "observation": [
+        {
+          "minCoverage": 0,
+          "hash": "ba6b41d1",
+          "status": "partial",
+          "coverage": 50,
+          "passed": 1,
+          "unavailable": 1
+        },
+        {
+          "minCoverage": 0.8,
+          "hash": "591bbe37",
+          "status": "partial",
+          "coverage": 50,
+          "passed": 1,
+          "unavailable": 1
+        }
+      ],
+      "reproduced": true
+    },
+    "repeatedSentenceThreshold": {
+      "observation": [
+        {
+          "input": "PER 10 이하, PER 20 이하",
+          "value": 20,
+          "passesPER15": true
+        },
+        {
+          "input": "PER 20 이하, PER 10 이하",
+          "value": 10,
+          "passesPER15": false
+        }
+      ],
+      "reproduced": true
+    },
+    "partialStrictSentence": {
+      "observation": [
+        {
+          "input": "거래량 2배 초과",
+          "parsed": {
+            "conditions": [
+              {
+                "id": "rvol",
+                "value": 2
+              }
+            ],
+            "unknown": "초과"
+          },
+          "passesEquality": true
+        },
+        {
+          "input": "거래대금 20백만 초과",
+          "parsed": {
+            "conditions": [
+              {
+                "id": "liquidity-min",
+                "value": 20
+              }
+            ],
+            "unknown": "초과"
+          },
+          "passesEquality": true
+        },
+        {
+          "input": "ADR 3% 미만",
+          "parsed": {
+            "conditions": [
+              {
+                "id": "tight",
+                "value": 3,
+                "strict": true
+              }
+            ],
+            "unknown": ""
+          },
+          "passesEquality": false
+        }
+      ],
+      "reproduced": true
+    },
+    "parserRulePrecedence": {
+      "observation": [
+        {
+          "input": "과매도 확장",
+          "actual": {
+            "conditions": [
+              {
+                "id": "rsi-max",
+                "value": 30
+              }
+            ],
+            "unknown": "확장"
+          }
+        },
+        {
+          "input": "저평가 PER 10 이하",
+          "actual": {
+            "conditions": [
+              {
+                "id": "pe-max",
+                "value": 15
+              }
+            ],
+            "unknown": ""
+          }
+        }
+      ],
+      "reproduced": true
+    },
+    "runRecordMetadataValidation": {
+      "observation": {
+        "invalidDate": {
+          "ok": true,
+          "errors": []
+        },
+        "inconsistentStatus": {
+          "ok": true,
+          "errors": []
+        }
+      },
+      "reproduced": true
+    },
+    "canceledRankingCallback": {
+      "observation": [
+        "inactive",
+        "rank",
+        "onRankingResult"
+      ],
+      "reproduced": true
+    }
+  }
+}

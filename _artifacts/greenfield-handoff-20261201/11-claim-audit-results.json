@@ -1,0 +1,142 @@
+{
+  "revision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "originalGateWarnings": {
+    "unmatched": 7214,
+    "contexts": {
+      "opening": 672,
+      "filer": 6542
+    },
+    "top": [
+      [
+        "usdkrw/change1d has no facts to compare its date and figures with",
+        87
+      ],
+      [
+        "sox:before-kr/change1d has no facts to compare its date and figures with",
+        86
+      ],
+      [
+        "rebound-quality:hy/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:dxy/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:vix/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:vix3m/atLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:breadth50/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:rsp/fromLow has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:btc/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:wti/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "rebound-quality:tnx/lowToLatest has no facts to compare its date and figures with",
+        53
+      ],
+      [
+        "sox/reboundRise: no fact for +20.8%",
+        4
+      ],
+      [
+        "ndx/reboundRise: no fact for +10.6%",
+        3
+      ],
+      [
+        "sox/reboundGivenBack: no fact for 61%",
+        2
+      ],
+      [
+        "sox/reboundGivenBack: no fact for 55%",
+        1
+      ],
+      [
+        "ndx/reboundGivenBack: no fact for 37%",
+        1
+      ],
+      [
+        "sox/reboundGivenBack: no fact for 53%",
+        1
+      ],
+      [
+        "ndx/reboundGivenBack: no fact for 35%",
+        1
+      ],
+      [
+        "sox/reboundGivenBack: no fact for 69%",
+        1
+      ],
+      [
+        "ndx/reboundGivenBack: no fact for 33%",
+        1
+      ]
+    ],
+    "summary": "[sentence-claim-replay] OK: 440 market-read sessions (1188 claims), 281 opening reads (10105 claims, 318 cross-market rows), 421 day accounts (12433 claims), 795 filers (19460 fundamental sentences, 36245 claims), 0 fact errors, 7214 not compared (a-rank 0, b-index 0, c-size 0, d-relation 0, e-label 0, f-asof 0, g-period 0, h-across 0, direction 0, same-way 0, value 0, shape 0, unlinked 7214); 11 statement ids converted; 62493 ms",
+    "byLocation": {
+      "filer/quality-fcf-bridge": 1292,
+      "filer/quality-shares": 1263,
+      "filer/quality-goodwill": 1228,
+      "filer/quality-depreciation": 1099,
+      "filer/quality-interest": 877,
+      "filer/quality-rpo": 621,
+      "opening/cross": 477,
+      "opening/korea": 173,
+      "filer/quality-runway": 162,
+      "opening/session": 22
+    }
+  },
+  "fiscalRecalculation": {
+    "total": 6542,
+    "issuers": 741,
+    "verified": 6542,
+    "byKind": {
+      "fcf-bridge": 1292,
+      "shares": 1263,
+      "rpo": 621,
+      "depreciation": 1099,
+      "interest": 877,
+      "goodwill": 1228,
+      "runway": 162
+    },
+    "missing": [],
+    "errors": [],
+    "signedMoneyGate": {
+      "claim": 10000,
+      "fact": -10000,
+      "issues": [],
+      "changedMagnitudeControl": [
+        "value"
+      ]
+    }
+  },
+  "openingRecalculation": {
+    "items": 672,
+    "dates": 123,
+    "verified": 672,
+    "figures": 1043,
+    "byKind": {
+      "korea": 173,
+      "cross": 477,
+      "session": 22
+    },
+    "missing": [],
+    "errors": []
+  }
+}

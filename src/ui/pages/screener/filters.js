@@ -9,6 +9,7 @@ import { parseConditionValue, matchesConditions, conditionCoverage, conditionLab
 import { sectorLabel } from '../../../domain/screener/screener-read.js';
 import { readUniverseScope, rememberExtendedCount, writeUniverseScope } from '../../../data/screener-extended.js';
 import { finiteNumber as finite } from '../../../domain/shared/number.js';
+import { RULES } from '../../../domain/rules/thresholds.js';
 import { openLayer } from '../../behaviors/layers.js';
 import { markRange } from '../../components/input-check.js';
 import { FILTER_LABELS, INDEX_CODE_LABELS, INDEX_LABELS, customRead, scopedRows, screenerRuntime, selectedValue } from './model.js';
@@ -206,7 +207,7 @@ function chipText(control) {
   if (control.id === 'scr-rsi-min') return `RSI ${value} 이상`;
   if (control.id === 'scr-rsi-max') return `RSI ${value} 이하`;
   if (control.id === 'scr-min-mom') return `3개월 수익률 ${value}% 이상`;
-  if (control.id === 'scr-min-rank') return `백분위 ${value} 이상`;
+  if (control.id === 'scr-min-rank') return Number(value) > 0 && Number(value) < RULES.faces.percentileTop ? `상위 ${RULES.faces.percentileTop - Number(value)}% 안(백분위 ${value} 이상)` : `백분위 ${value} 이상`;
   const option = control.selectedOptions?.[0];
   return `${label} ${option?.textContent?.trim() || value}`;
 }

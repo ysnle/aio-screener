@@ -244,6 +244,11 @@ async function main() {
       // The backtest engine loads on demand (idle warm-up); the synchronous suite reads it, so load it first.
       await window._aioLoadBacktestLab?.().catch(() => null);
       await window._aioLoadTechnicalEngine?.().catch(() => null); // The technical engine loads with 포트폴리오 and the chat
+      // The guide chapters, the 한국 테마 '더 보기' toggle and the glossary modal load with their first call
+      // (legacy-screen-bridges.js); the synchronous T869 reads what they paint, so make that first call here.
+      await window._aioOrganizeGuideChapters?.()?.catch?.(() => null);
+      await window._aioEnsureKrThemeProgressive?.()?.catch?.(() => null);
+      await window.renderGlossaryItems?.('')?.catch?.(() => null);
       await window.AIO.loadTests();
         return window.AIO.runTests({ shardIndex, shardCount, groupIds, progress: true });
       }, { shardIndex: SHARD_INDEX, shardCount: SHARD_COUNT, groupIds: GROUP_IDS });

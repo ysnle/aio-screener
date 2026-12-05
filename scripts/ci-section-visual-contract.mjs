@@ -105,7 +105,15 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
     && ['잘 안 보이는 구조', '회사가 밝힌 계획'].every((title) => faceText(business).includes(title)), order.join(','));
   // 실적과 현금 belongs to 재무 공시: the same story, drawn there with its cash bars, and absent from the overview.
   const reportHost = doc.createElement('div');
-  renderCompanyReport(doc, reportHost, { story, today: '2026-11-19' });
+  // v60.86: a page without filed statements (a KRX listing, `head`) carries the research's account and 시장 예상 on its
+  // face; beside filed statements they are the research's own text, folded as a source.
+  renderCompanyReport(doc, reportHost, { story, today: '2026-11-19', head: true });
+  {
+    const filedHost = doc.createElement('div');
+    renderCompanyReport(doc, filedHost, { story, today: '2026-11-19' });
+    const sourceFold = all(filedHost, (item) => tag(item) === 'details').find((fold) => fold.dataset?.foldKind === 'sources');
+    check('v60.86 beside filed statements 재무 공시 folds the research account and 시장 예상 as a source and keeps 현금을 쓴 곳 on the face', /현금을 쓴 곳/.test(faceText(filedHost)) && !/시장 예상|이 업종이 평가받는 숫자/.test(faceText(filedHost)) && /시장 예상/.test(sourceFold?.textContent || ''), faceText(filedHost).slice(0, 200));
+  }
   {
     // v60.75: once a report dated after the research day is out, 실적과 현금 says so and drops the pre-report consensus paragraph.
     const staleHost = doc.createElement('div');

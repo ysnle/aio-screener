@@ -1,15 +1,15 @@
 // The briefing page's native owner. It fills the report's rule-built slots — the reading that stands in for the AI
 // paragraph, the five-session points, 섹터와 자산 and 다음 확인 포인트 with the schedule — and hands the report's figures
 // (hero, headline, lines, sequence, week, fine print) to the lazily loaded briefing-report.js.
-import { releaseZoneBar } from './release-zone-bar.js';
+import { releaseZoneBar, releaseReading } from './release-zone-bar.js';
 import { releaseZones } from '../../domain/macro/release-zones.js';
 import { alignInput } from '../../domain/briefing/market-read.js';
-import { buildBriefingSchedule, eventWhen } from '../../domain/briefing/schedule.js';
+import { aheadTitle, buildBriefingSchedule, eventWhen } from '../../domain/briefing/schedule.js';
 import { ensureResearchSnapshots } from './research-snapshots.js';
 import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
 import { briefingFlow } from '../../domain/market/story/page-flow.js';
 import { renderNextSteps } from './page-flow.js';
-import { crossroadsForRoot } from './macro-crossroads.js';
+import { crossroadsForRoot } from './scenario-nav.js';
 import { el } from './dom.js';
 import { asOfChip } from './section-frame.js';
 import { moveNewsList, moveNewsRows, symbolNames } from './move-news.js';
@@ -19,6 +19,7 @@ export { collectMarketInputs } from '../../data/selectors/market-inputs.js';
 import { marketInterpretation, screenerRowsForRoot } from '../../data/selectors/interpretation.js';
 import { buildEarningsWeek } from '../../domain/briefing/event-guide.js';
 import { historyWaitText } from './data-state.js';
+import { liveBasis } from '../../domain/market/day/live-basis.js';
 import { MACRO_HISTORY, EVENT_BRIEFS, EARNINGS_CALENDAR, MARKET_DAY } from '../../data/artifact-registry.js';
 import { signedText } from '../../domain/shared/number.js';
 import { moveStrip } from './sector-moves.js';
@@ -192,17 +193,32 @@ function forkNode(doc, split) {
   const node = el(doc, 'div', null, 'briefing-check-fork__node');
   node.append(el(doc, 'span', split.when, 'briefing-check-fork__when'), el(doc, 'span', split.name, 'briefing-check-fork__name'));
   li.append(node);
-  if (split.zone?.latest) li.append(releaseZoneBar(doc, split.zone, { compact: true }));
+  // The gauge says what it measures and where the last print sits (release-zone-bar.js releaseReading, the band owner's
+  // words), so the band names and edges are not read bare.
+  if (split.zone?.latest) {
+    const reading = releaseReading(split.zone);
+    if (reading) li.append(el(doc, 'p', `지난 발표 ${reading}`, 'briefing-check-fork__reading'));
+    li.append(releaseZoneBar(doc, split.zone, { compact: true }));
+  }
   if (split.sides.length) {
     const list = el(doc, 'ul', null, 'briefing-check-fork__branches');
     list.append(...split.sides.map((side) => {
       const row = el(doc, 'li', null, 'briefing-check-fork__branch');
-      row.append(el(doc, 'strong', side.title), doc.createTextNode(` 쪽이면 ${side.text}`));
+      // Each branch is the scenario's condition, said as one ("시나리오 달러 급등 쪽이면 기준금리 인상"), never a forecast.
+      row.append(doc.createTextNode('시나리오 '), el(doc, 'strong', side.title), doc.createTextNode(` 쪽이면 ${side.text}`));
       return row;
     }));
     li.append(list);
   }
   return li;
+}
+
+const TONIGHT_HOURS = 12;
+const TONIGHT_ROWS = 2;
+/** The schedule's items still ahead within the next twelve hours ("오늘 밤"), in time order, at most two. */
+export function tonightRows(schedule, nowMs = Date.now()) {
+  return (Array.isArray(schedule) ? schedule : []).filter((row) => Number.isFinite(row?.atMs) && row.atMs >= nowMs && row.atMs - nowMs <= TONIGHT_HOURS * 3600000 && row.label)
+    .sort((a, b) => a.atMs - b.atMs).slice(0, TONIGHT_ROWS);
 }
 
 export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs = Date.now() }) {
@@ -240,6 +256,9 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   }
   // One input assembly with the chat's `week` (schedule-inputs.js).
   const schedule = withOutcomes(buildBriefingSchedule(briefingScheduleInput(root, { nowMs })), root, nowMs);
+  // The section title from the clock (schedule.js aheadTitle): '오늘 밤' only while a row is still ahead today in Korea.
+  const checksTitle = doc.getElementById('briefing-checks-title');
+  if (checksTitle) checksTitle.textContent = aheadTitle({ tonight: schedule.some((row) => row.today && !row.passed) }, '확인');
   // The strip starts the day after this week's rows end (their Friday, plus the Korean Saturday an evening release lands on).
   const friday = weekFriday(read.asOf);
   renderWeekStrip(doc, schedule, nowMs, friday ? new Date(Date.parse(`${friday}T12:00:00Z`) + 86400000).toISOString().slice(0, 10) : '');
@@ -250,7 +269,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       item.dataset.kind = row.kind;
       item.dataset.eventId = row.id;
       if (row.sourceTitle) item.title = row.sourceTitle;
-      const when = el(doc, 'span', row.outcome ? row.when : row.status === 'received' ? `${row.when}, 발표 완료` : row.status === 'time-passed' ? `${row.when}, 예정 시각 지남` : row.when, 'briefing-event-when');
+      const when = el(doc, 'span', row.outcome ? row.when : row.status === 'received' ? `${row.when}, 발표 완료` : row.status === 'time-passed' ? `${row.when}, 발표됨` : row.when, 'briefing-event-when');
       const body = el(doc, 'div', null, 'briefing-event-body');
       body.append(el(doc, 'span', row.label, 'briefing-event-label'));
       // A passed item's result line (watched-outcome.js), the same words 오늘 and 시장 상태 print.
@@ -268,12 +287,10 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   }
   renderEarningsWeek(doc, root, store, root._aioEarningsSnapshot);
 
-  // 2. The rule-built reading: the paragraph while the AI reading is absent or blocked (the CSS hides it beside a shown
-  // AI paragraph); the remaining five-session statements sit under 이번 주.
+  // 2. 해설 is the day narrative's (briefing-report.js over day-narrative.js); this read only says the history is still loading.
   const headline = doc.getElementById('briefing-read-headline');
-  if (headline) headline.textContent = read.available ? (read.headline || '눈에 띄는 신호가 없는 평범한 하루입니다.') : historyWaitText(root);
-  const headlineReading = doc.getElementById('briefing-read-reading');
-  if (headlineReading) headlineReading.replaceChildren(...(read.headlineReading ? [el(doc, 'span', '해석', 'briefing-hypothesis-tag'), doc.createTextNode(` ${read.headlineReading}`)] : []));
+  if (headline && !read.available) headline.textContent = historyWaitText(root);
+  doc.getElementById('briefing-read-reading')?.replaceChildren();
   // 이번 주's sentences under the day bars are the report chunk's (briefing-report.js weekSaid: two sentences at most).
 
   // 2b. The day's sectors as one line with a link to 테마와 섹터, then the named movers and their same-day headlines.
@@ -282,7 +299,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
 
   // 3. Drivers — one line and a link to 매크로 (bars here repeated the price rows of 오늘 and 매크로); the
   // per-asset numbers are the raw table. The axis readings left with the bars: 시장 상태 and 매크로 own them.
-  renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), [...(read.moves || []), ...liveMoves(root?.[MARKET_DAY.key])]);
+  renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), [...(read.moves || []), ...liveMoves(root?.[MARKET_DAY.key], nowMs)]);
   const drivers = doc.getElementById('briefing-driver-rows');
   const observedOn = Object.fromEntries((read.facts || []).map((fact) => {
     const alignment = fact.observedAt ? alignInput(fact.observedAt, read.asOf) : null;
@@ -327,8 +344,11 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
       const [, m, d] = String(event?.date || '').split('-').map(Number);
       if (event) split = { when: event.when || (m && d ? `${m}/${d}` : ''), name: event.name, sides, zone: releaseZones(event.id, root._aioMacroHistory || null) };
     } catch (_) { split = null; }
-    // The next release leads the section; the tape's own checks follow it.
-    const lines = [...(split ? [forkNode(doc, split)] : []), ...items.slice(0, BRIEFING_CHECKS).map((text) => el(doc, 'li', text))];
+    // Tonight first (DESIGN §4 브리핑 6): the schedule's items of the next twelve hours, then the next release's fork, then
+    // the tape's own checks. The dated rows below stay the raw table.
+    const tonight = tonightRows(schedule, nowMs).filter((row) => !(split && xr?.nextEvent?.id && String(row.id).includes(xr.nextEvent.id)));
+    const lines = [...tonight.map((row) => el(doc, 'li', `오늘 밤 ${row.when.replace(/^\d+\/\d+\([^)]*\)\s*/, '')} ${row.label}`, 'briefing-check-tonight')),
+      ...(split ? [forkNode(doc, split)] : []), ...items.slice(0, BRIEFING_CHECKS).map((text) => el(doc, 'li', text))];
     checks.replaceChildren(...(lines.length ? lines : [el(doc, 'li', '특별히 확인할 변화가 없습니다.')]));
     // v60.85 (14-1 follow-up): the branch lists of the next events and the themes each path favours are 시장 상태 ›
     // 시나리오's and 테마's; this section keeps tonight, the next release's gauge and three checks, then one link.
@@ -359,13 +379,10 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
 // strip printed "코스피 +1.2%", the 12/1 move, under "11/30 종가 1일").
 const movedName = (row, base) => `${row.label}${row.basis ? `(${row.basis})` : row.asOf && base && row.asOf !== base ? `(${shortDate(row.asOf)})` : ''}`;
 // A 24-hour asset's live move against the close, from the ledger (market-day facts.js basis 'live'): its own basis words
-// ("12/2 종가 대비 지금, 22:40 관측"), never read as a close.
-export function liveMoves(day) {
-  return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'price' && fact.basis === 'live' && Number.isFinite(fact.change)).map((fact) => {
-    const at = Date.parse(fact.observedAt || '');
-    const hm = Number.isFinite(at) ? new Date(at + 9 * 3600000).toISOString().slice(11, 16) : '';
-    return { label: fact.label, unit: '%', asOf: fact.date, d1: fact.change, d5: null, basis: `${shortDate(fact.closeDate)} 종가 대비 지금${hm ? `, ${hm} 관측` : ''}` };
-  });
+// ("12/2 종가 대비 지금, 22:40 관측"; past the "지금" age the moment's day instead, live-basis.js), never read as a close.
+export function liveMoves(day, nowMs = Date.now()) {
+  return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'price' && fact.basis === 'live' && Number.isFinite(fact.change))
+    .map((fact) => ({ label: fact.label, unit: '%', asOf: fact.date, d1: fact.change, d5: null, basis: liveBasis(fact, nowMs).text }));
 }
 export function movesLine(moves = []) {
   const base = moves[0]?.asOf || null;

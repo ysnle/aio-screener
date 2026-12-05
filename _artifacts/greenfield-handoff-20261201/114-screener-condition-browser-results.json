@@ -1,0 +1,361 @@
+{
+  "sourceRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "overlayRevision": "01f1b3dfced727fe7928f37cfafc887505246b5d",
+  "clock": "2026-12-03T01:10:00Z",
+  "observations": {
+    "operatorHiddenOnReaderEntry": true,
+    "baseline": {
+      "dom": {
+        "status": "실행 완료, 입력 로컬 보관됨, run run-1cb24765, 실행 판정 331 통과 / 96 데이터 부족 / 1157",
+        "runId": "run-1cb24765",
+        "resultHash": "cd524e32",
+        "definitionHash": null,
+        "persistence": "persisted",
+        "passes": 331,
+        "filtered": 331,
+        "tableRows": 12,
+        "chips": "조건 통과만\n×",
+        "nameQuery": "",
+        "condition": []
+      },
+      "record": {
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "rank",
+              "min": 60,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "enum",
+              "field": "identity.market",
+              "values": [
+                "US"
+              ],
+              "origin": "market-scope",
+              "nullPolicy": "unknown"
+            }
+          ]
+        },
+        "snapshotId": "screener-snapshot-ccebaa92",
+        "definitionHash": "f9d167c7",
+        "resultHash": "cd524e32",
+        "inputId": "e4135c37",
+        "passed": 331,
+        "universe": 1157,
+        "contentHash": "f839378e"
+      }
+    },
+    "presetDataset": {
+      "rows": 1157,
+      "reports": [
+        {
+          "id": "preset-balanced",
+          "counts": {
+            "US": {
+              "passed": 331,
+              "rejected": 487,
+              "unknown": 96
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 0,
+              "unknown": 4
+            },
+            "KR": {
+              "passed": 97,
+              "rejected": 142,
+              "unknown": 0
+            }
+          },
+          "mismatches": [],
+          "ranked": 428
+        },
+        {
+          "id": "preset-momentum",
+          "counts": {
+            "US": {
+              "passed": 202,
+              "rejected": 682,
+              "unknown": 30
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 3,
+              "unknown": 1
+            },
+            "KR": {
+              "passed": 35,
+              "rejected": 204,
+              "unknown": 0
+            }
+          },
+          "mismatches": [],
+          "ranked": 237
+        },
+        {
+          "id": "preset-trend",
+          "counts": {
+            "US": {
+              "passed": 368,
+              "rejected": 542,
+              "unknown": 4
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 4,
+              "unknown": 0
+            },
+            "KR": {
+              "passed": 36,
+              "rejected": 203,
+              "unknown": 0
+            }
+          },
+          "mismatches": [],
+          "ranked": 404
+        },
+        {
+          "id": "preset-lowvol",
+          "counts": {
+            "US": {
+              "passed": 168,
+              "rejected": 746,
+              "unknown": 0
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 4,
+              "unknown": 0
+            },
+            "KR": {
+              "passed": 6,
+              "rejected": 233,
+              "unknown": 0
+            }
+          },
+          "mismatches": [],
+          "ranked": 174
+        },
+        {
+          "id": "preset-quality",
+          "counts": {
+            "US": {
+              "passed": 262,
+              "rejected": 535,
+              "unknown": 117
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 0,
+              "unknown": 4
+            },
+            "KR": {
+              "passed": 0,
+              "rejected": 0,
+              "unknown": 239
+            }
+          },
+          "mismatches": [],
+          "ranked": 260
+        },
+        {
+          "id": "preset-pivot-quiet",
+          "counts": {
+            "US": {
+              "passed": 33,
+              "rejected": 879,
+              "unknown": 2
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 4,
+              "unknown": 0
+            },
+            "KR": {
+              "passed": 1,
+              "rejected": 238,
+              "unknown": 0
+            }
+          },
+          "mismatches": [],
+          "ranked": 34
+        },
+        {
+          "id": "preset-breakout-volume",
+          "counts": {
+            "US": {
+              "passed": 9,
+              "rejected": 903,
+              "unknown": 2
+            },
+            "INTL": {
+              "passed": 0,
+              "rejected": 4,
+              "unknown": 0
+            },
+            "KR": {
+              "passed": 2,
+              "rejected": 237,
+              "unknown": 0
+            }
+          },
+          "mismatches": [],
+          "ranked": 11
+        }
+      ]
+    },
+    "customBeforeRun": {
+      "status": "실행 완료, 입력 로컬 보관됨, run run-1cb24765, 실행 판정 331 통과 / 96 데이터 부족 / 1157",
+      "runId": "run-1cb24765",
+      "resultHash": "cd524e32",
+      "definitionHash": null,
+      "persistence": "persisted",
+      "passes": 331,
+      "filtered": 0,
+      "tableRows": 0,
+      "chips": "조건 통과만\n×\nRSI(14일)\n이하\n0종목\n×",
+      "nameQuery": "",
+      "condition": [
+        {
+          "id": "rsi-max",
+          "value": 1
+        }
+      ]
+    },
+    "customAfterRun": {
+      "dom": {
+        "status": "실행 완료, 입력 로컬 보관됨, run run-dfc89509, 실행 판정 331 통과 / 96 데이터 부족 / 1157",
+        "runId": "run-dfc89509",
+        "resultHash": "cd524e32",
+        "definitionHash": null,
+        "persistence": "persisted",
+        "passes": 331,
+        "filtered": 0,
+        "tableRows": 0,
+        "chips": "조건 통과만\n×\nRSI(14일)\n이하\n0종목\n×",
+        "nameQuery": "",
+        "condition": [
+          {
+            "id": "rsi-max",
+            "value": 1
+          }
+        ]
+      },
+      "record": {
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "rank",
+              "min": 60,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "enum",
+              "field": "identity.market",
+              "values": [
+                "US"
+              ],
+              "origin": "market-scope",
+              "nullPolicy": "unknown"
+            }
+          ]
+        },
+        "snapshotId": "screener-snapshot-ccebaa92",
+        "definitionHash": "f9d167c7",
+        "resultHash": "cd524e32",
+        "inputId": "e4135c37",
+        "passed": 331,
+        "universe": 1157,
+        "contentHash": "c7aa9fb2"
+      }
+    },
+    "replay": {
+      "status": "보관 실행 재현, 균형 상대 순위, 실행 2026-12-03T01:10, 자료 기준 2026-12-02 — 현재 시장이 아닌 당시 결과입니다. 지금 자료로 보려면 조건을 다시 실행합니다.",
+      "runId": "run-dfc89509",
+      "resultHash": "cd524e32",
+      "definitionHash": null,
+      "persistence": "persisted",
+      "passes": 331,
+      "filtered": 331,
+      "tableRows": 12,
+      "chips": "백분위 60 이상\n×\n조건 통과만\n×",
+      "nameQuery": "",
+      "condition": []
+    },
+    "unconsumedComparator": {
+      "status": "보관 실행 재현, 균형 상대 순위, 실행 2026-12-03T01:10, 자료 기준 2026-12-02 — 현재 시장이 아닌 당시 결과입니다. 지금 자료로 보려면 조건을 다시 실행합니다.",
+      "runId": "run-dfc89509",
+      "resultHash": "cd524e32",
+      "definitionHash": null,
+      "persistence": "persisted",
+      "passes": 331,
+      "filtered": 0,
+      "tableRows": 0,
+      "chips": "백분위 60 이상\n×\n조건 통과만\n×\n거래량 20일 평균의\n배 이상\n15종목\n×",
+      "nameQuery": "초과",
+      "condition": [
+        {
+          "id": "rvol",
+          "value": 2
+        }
+      ]
+    },
+    "builtInRsiControl": {
+      "dom": {
+        "status": "실행 완료, 입력 로컬 보관됨, run run-7bf98b2b, 실행 판정 0 통과 / 1 데이터 부족 / 1157",
+        "runId": "run-7bf98b2b",
+        "resultHash": "afe78b3e",
+        "definitionHash": null,
+        "persistence": "persisted",
+        "passes": 0,
+        "filtered": 0,
+        "tableRows": 0,
+        "chips": "RSI 1 이하\n×\n조건 통과만\n×",
+        "nameQuery": "",
+        "condition": []
+      },
+      "record": {
+        "ast": {
+          "type": "and",
+          "children": [
+            {
+              "type": "range",
+              "field": "rank",
+              "min": 60,
+              "nullPolicy": "unknown"
+            },
+            {
+              "type": "range",
+              "field": "price.rsi14",
+              "max": 1,
+              "nullPolicy": "unknown",
+              "origin": "visual-builder"
+            },
+            {
+              "type": "enum",
+              "field": "identity.market",
+              "values": [
+                "US"
+              ],
+              "origin": "market-scope",
+              "nullPolicy": "unknown"
+            }
+          ]
+        },
+        "snapshotId": "screener-snapshot-ccebaa92",
+        "definitionHash": "df3101ec",
+        "resultHash": "afe78b3e",
+        "inputId": "37511a5d",
+        "passed": 0,
+        "universe": 1157,
+        "contentHash": "7f07bed0"
+      }
+    }
+  },
+  "errors": []
+}

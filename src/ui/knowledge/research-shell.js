@@ -29,9 +29,12 @@ export function readingPicks(entries, crossroads) {
 }
 
 export const RESEARCH_PAGES = Object.freeze([
-  { route: 'principles', title: '개념·분석', summary: '쟁점별 분석 노트, 개념 정의, 원리 레슨, 참여 원칙, 칼럼' },
-  { route: 'atlas', title: '산업 지도', summary: '산업 분야별 구조와 관계, 기업 역할, AI 기초' },
-  { route: 'masters', title: '대가 보유 종목', summary: '운용 방식별 비교와 분기 보유 변화' }
+  { route: 'principles', title: '개념·분석', summary: '쟁점별 분석 노트, 개념 정의, 원리 레슨, 참여 원칙, 칼럼',
+    head: '투자 판단에 쓰는 개념을 기초부터 심화까지 정리했고, 글마다 앱의 어느 화면 숫자에 쓰였는지 함께 보여 줍니다.' },
+  { route: 'atlas', title: '산업 지도', summary: '산업 분야별 구조와 관계, 기업 역할, AI 기초',
+    head: '업종마다 돈을 버는 방식과 경기에 흔들리는 지점을 정리했고, AI 산업은 칩부터 응용까지 7개 층으로 나눠 회사를 놓았습니다.' },
+  { route: 'masters', title: '대가 보유 종목', summary: '운용 방식별 비교와 분기 보유 변화',
+    head: '유명 투자자와 운용사가 분기마다 미국 당국에 신고한 보유 종목(13F 보고서)으로, 누가 무엇을 늘리고 줄였는지 봅니다.' }
 ]);
 
 const STYLE = `
@@ -245,11 +248,12 @@ export function createResearchShell(doc, { root = globalThis, route, lead = null
   // The hub tab bar above already switches pages and the breadcrumb names the hub; the shell header
   // carries only the page title, what it answers and the search.
   void pages;
-  // v58.79 (layout over captions): the page list under the title repeated the hub tabs; it is the title's hover now, and a
-  // caller's own lead line still shows.
+  // The page list is the title's hover; under the title, one plain sentence of what the page is for (a caller's own lead
+  // line replaces it).
   const heading = el(doc, 'h1', 'rl-title', page.title);
   heading.title = page.summary;
-  titleBox.append(heading, ...(lead ? [el(doc, 'p', 'rl-sub', lead)] : []));
+  const sub = lead || page.head;
+  titleBox.append(heading, ...(sub ? [el(doc, 'p', 'rl-sub rl-head-read', sub)] : []));
   const search = el(doc, 'div', 'rl-search');
   const input = el(doc, 'input');
   input.type = 'search';

@@ -19,6 +19,12 @@ export default async function run({ load, fail }) {
   const wrongKinds = kinds.filter(([title, kind]) => headlineEventKind({ title }) !== kind).map(([title]) => `${title} → ${headlineEventKind({ title })}`);
   if (headlineEventKind({ titleKo: '아마존은 연례 콘퍼런스에서 오픈웨이트 AI 모델 에르고(Ergo)와 AI 추론용 반도체 트레이니엄3 SR(Trainium3SR)을 공개.' }) !== 'product') wrongKinds.push('ko: 을 공개.');
   if (wrongKinds.length) fail(`AI set: event kinds (${JSON.stringify(wrongKinds)})`);
+  // v60.86: a monthly sales print is no results report — no guidance kind, and on 뉴스 the chip feed's topic, not 실적.
+  const { newsTopicOf } = await load('src/domain/news/stories.js');
+  const monthly = [{ title: 'TSMC November revenue rises 25% from a year earlier', topic: 'semi' }, { title: 'TSMC Reports Higher November Sales', topic: 'semi' }, { title: 'x', ko_title: 'TSMC 11월 매출 30% 증가', topic: 'semi' }];
+  const monthlyWrong = monthly.filter((item) => newsTopicOf(item) === 'earnings' || headlineEventKind({ title: item.title, titleKo: item.ko_title }) === 'guidance').map((item) => item.ko_title || item.title);
+  if (newsTopicOf({ title: 'C3.ai revenue misses estimates, shares sink', topic: 'semi' }) !== 'earnings') monthlyWrong.push('C3.ai results stay 실적');
+  if (monthlyWrong.length) fail(`monthly sales read as results (${JSON.stringify(monthlyWrong)})`);
 
   const { aiLeadersNamedIn, AI_INDUSTRY_RE } = await load('src/domain/news/ai-leaders.js');
   const named = (text) => aiLeadersNamedIn(text).map((row) => row.id).join(',');

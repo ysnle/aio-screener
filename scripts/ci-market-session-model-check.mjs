@@ -103,6 +103,11 @@ const INSTRUMENTS = [
   { id: '^NDX', market: 'US', delay: 0, stamp: 76 },
   { id: '^SOX', market: 'US', delay: 0, stamp: 76 },
   { id: 'RSP', market: 'US', delay: 0, stamp: 0 },
+  // Stamps in history.json 11/27–12/03: Cboe 9-day VIX settles 15 minutes after the bell, ICE MOVE about 18, Cboe SKEW
+  // 60 (70 on the 11/27 half day); none prints off session.
+  { id: '^VIX9D', market: 'US', delay: 0, stamp: 15 },
+  { id: '^MOVE', market: 'US', delay: 0, stamp: 18 },
+  { id: '^SKEW', market: 'US', delay: 0, stamp: 60 },
   // Both KRX indices arrive 20 minutes late (snapshot 11-02 00:21Z held 00:01Z); the Friday 10-30 close was stamped 20:05 KST.
   { id: '^KS11', market: 'KR', delay: 20, stamp: 0 },
   { id: '^KQ11', market: 'KR', delay: 20, stamp: 275 }
@@ -127,6 +132,12 @@ const VARIANTS = [
   { label: 'SOXX 달력 확정 종가 제거', replacements: [["if (US_SESSION_FUND.test(symbol)) return 'MARKET_CLOSED';", '']] },
   // v60.85: ^NDX/^SOX/RSP were missing from the US session lists and read as continuous quotes for two hours after the close.
   { label: '미국 세션 목록 v60.85 이전(RSP 등 펀드 누락)', replacements: [["import { US_CASH_INDEX, US_SESSION_FUND, US_EXTENDED_INDEX } from '../src/domain/market/session/market-calendar.js';", 'const US_CASH_INDEX = /^\^(GSPC|IXIC|DJI|RUT)$/, US_SESSION_FUND = /^SOXX$/, US_EXTENDED_INDEX = /^\^(VIX|VIX3M|TNX|IRX)$/;']] },
+  // ^SKEW/^VIX9D/^MOVE were once missing from US_CASH_INDEX and read as quotes two hours late after their settlement.
+  // The calendar's isLatestUsRegularClose reads the same list, so the old list is modelled at its call too.
+  { label: '미국 현금 지수 목록 v60.86 이전(SKEW·VIX9D·MOVE 누락)', replacements: [
+    ["import { US_CASH_INDEX, US_SESSION_FUND, US_EXTENDED_INDEX } from '../src/domain/market/session/market-calendar.js';", "import { US_SESSION_FUND, US_EXTENDED_INDEX } from '../src/domain/market/session/market-calendar.js'; const US_CASH_INDEX = /^\\^(GSPC|IXIC|NDX|DJI|RUT|SOX)$/;"],
+    ["if (isLatestUsRegularClose({ instrumentId: symbol, observedAt, now: nowMs })) return 'MARKET_CLOSED';", "if (!/^\\^(SKEW|VIX9D|MOVE)$/.test(symbol) && isLatestUsRegularClose({ instrumentId: symbol, observedAt, now: nowMs })) return 'MARKET_CLOSED';"]
+  ] },
   { label: '개장 직후 지연 지수 종가 분기 제거', replacements: [["if (last.inSession) return 'PREVIOUS_CLOSE_EXPECTED';", '']] }
 ];
 

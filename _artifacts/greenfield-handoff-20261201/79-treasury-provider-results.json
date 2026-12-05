@@ -1,0 +1,472 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "capturedAt": "2026-12-02T12:42:25.0864214+00:00",
+  "publicGeneratedAt": "2026-12-02T11:51:04.681Z",
+  "providerManifest": {
+    "schema": 1,
+    "effective": "2026-12-01",
+    "published": "2026-12-01T20:46:43.083Z",
+    "complete": true
+  },
+  "providerSources": {
+    "legacyXmlStatus": [
+      404,
+      404
+    ],
+    "activeCsvRows": 1,
+    "annualRows": 229,
+    "officialLatest": {
+      "date": "2026-12-01",
+      "values": {
+        "dgs2": 4.84,
+        "dgs5": 4.89,
+        "dgs10": 5.06,
+        "dgs20": 5.46,
+        "dgs30": 5.41
+      }
+    },
+    "officialPrevious": {
+      "date": "2026-11-30",
+      "values": {
+        "dgs2": 4.74,
+        "dgs5": 4.76,
+        "dgs10": 4.93,
+        "dgs20": 5.35,
+        "dgs30": 5.31
+      }
+    },
+    "currentXmlParsed": "2026-12-01",
+    "htmlParsedRows": 0,
+    "digests": {
+      "treasury-202611.html": "e5861269d24dc2d7e983e31df6dd51a9bdb8de157387ab9f178bccc7988d4a71",
+      "treasury-202612.html": "e5861269d24dc2d7e983e31df6dd51a9bdb8de157387ab9f178bccc7988d4a71",
+      "treasury-current.json": "742921e8bbabceca87d5a5c0f3c65158318c508bb4172f619750f88d2e38859d",
+      "treasury-current.csv": "ebf700ad7ed707e147490cf9932372df87b0ab0e5921a560b584e27c944dcb06",
+      "treasury-2026-archive.csv": "0adfeebf6eda05852afc567b1b82486ca06110443dd4363dce7afbca3c27cd2e",
+      "treasury-current.xml": "070051cdd50957b6149908fc36b66b8796c68c7a218721d1e70b6946fb3fc319"
+    }
+  },
+  "public": {
+    "treasury": {
+      "schemaVersion": "us-treasury-curve.v1",
+      "status": "stale",
+      "source": "U.S. Treasury Daily Par Yield Curve Rates XML Feed",
+      "sourceKind": "T1_OFFICIAL",
+      "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612",
+      "observedAt": "2026-11-30",
+      "fetchedAt": "2026-12-01T16:21:11.235Z",
+      "values": {
+        "dgs2": 4.74,
+        "dgs5": 4.76,
+        "dgs10": 4.93,
+        "dgs20": 5.35,
+        "dgs30": 5.31,
+        "dgs1mo": 4.28,
+        "dgs3mo": 4.32,
+        "dgs6mo": 4.5,
+        "dgs1": 4.64,
+        "dgs3": 4.74,
+        "dgs7": 4.83,
+        "t10y2y": 0.19
+      },
+      "series": [
+        {
+          "observedAt": "2026-11-30",
+          "values": {
+            "dgs2": 4.74,
+            "dgs5": 4.76,
+            "dgs10": 4.93,
+            "dgs20": 5.35,
+            "dgs30": 5.31,
+            "dgs1mo": 4.28,
+            "dgs3mo": 4.32,
+            "dgs6mo": 4.5,
+            "dgs1": 4.64,
+            "dgs3": 4.74,
+            "dgs7": 4.83
+          }
+        },
+        {
+          "observedAt": "2026-11-27",
+          "values": {
+            "dgs2": 4.69,
+            "dgs5": 4.74,
+            "dgs10": 4.94,
+            "dgs20": 5.36,
+            "dgs30": 5.33,
+            "dgs1mo": 4.27,
+            "dgs3mo": 4.35,
+            "dgs6mo": 4.46,
+            "dgs1": 4.61,
+            "dgs3": 4.72,
+            "dgs7": 4.82
+          }
+        },
+        {
+          "observedAt": "2026-11-25",
+          "values": {
+            "dgs2": 4.61,
+            "dgs5": 4.65,
+            "dgs10": 4.85,
+            "dgs20": 5.28,
+            "dgs30": 5.24,
+            "dgs1mo": 4.27,
+            "dgs3mo": 4.34,
+            "dgs6mo": 4.44,
+            "dgs1": 4.56,
+            "dgs3": 4.64,
+            "dgs7": 4.74
+          }
+        },
+        {
+          "observedAt": "2026-11-24",
+          "values": {
+            "dgs2": 4.63,
+            "dgs5": 4.69,
+            "dgs10": 4.91,
+            "dgs20": 5.33,
+            "dgs30": 5.3,
+            "dgs1mo": 4.21,
+            "dgs3mo": 4.36,
+            "dgs6mo": 4.46,
+            "dgs1": 4.59,
+            "dgs3": 4.67,
+            "dgs7": 4.79
+          }
+        },
+        {
+          "observedAt": "2026-11-23",
+          "values": {
+            "dgs2": 4.63,
+            "dgs5": 4.74,
+            "dgs10": 4.92,
+            "dgs20": 5.33,
+            "dgs30": 5.29,
+            "dgs1mo": 4.2,
+            "dgs3mo": 4.37,
+            "dgs6mo": 4.45,
+            "dgs1": 4.57,
+            "dgs3": 4.69,
+            "dgs7": 4.81
+          }
+        },
+        {
+          "observedAt": "2026-11-20",
+          "values": {
+            "dgs2": 4.63,
+            "dgs5": 4.71,
+            "dgs10": 4.92,
+            "dgs20": 5.34,
+            "dgs30": 5.31,
+            "dgs1mo": 4.19,
+            "dgs3mo": 4.32,
+            "dgs6mo": 4.38,
+            "dgs1": 4.51,
+            "dgs3": 4.65,
+            "dgs7": 4.8
+          }
+        },
+        {
+          "observedAt": "2026-11-19",
+          "values": {
+            "dgs2": 4.76,
+            "dgs5": 4.86,
+            "dgs10": 5.04,
+            "dgs20": 5.43,
+            "dgs30": 5.4,
+            "dgs1mo": 4.2,
+            "dgs3mo": 4.34,
+            "dgs6mo": 4.42,
+            "dgs1": 4.62,
+            "dgs3": 4.81,
+            "dgs7": 4.94
+          }
+        },
+        {
+          "observedAt": "2026-11-18",
+          "values": {
+            "dgs2": 4.8,
+            "dgs5": 4.89,
+            "dgs10": 5.07,
+            "dgs20": 5.44,
+            "dgs30": 5.41,
+            "dgs1mo": 4.1,
+            "dgs3mo": 4.34,
+            "dgs6mo": 4.43,
+            "dgs1": 4.62,
+            "dgs3": 4.84,
+            "dgs7": 4.96
+          }
+        }
+      ],
+      "allowedUse": "official-observation-and-derived-same-date-spread",
+      "decisionUse": false,
+      "attemptedAt": "2026-12-02T11:51:04.743Z",
+      "cacheHit": false,
+      "failureReason": "official Treasury XML feed contained no complete five-point curve"
+    },
+    "receipt": {
+      "schemaVersion": "domain-receipt.v1",
+      "domain": "treasury-curve",
+      "runId": "fetch-data:2026-12-02T11:51:04.681Z",
+      "attemptedAt": "2026-12-02T11:51:04.681Z",
+      "sourceRevision": null,
+      "inputWatermarks": {
+        "generatedAt": "2026-12-02T11:51:04.681Z"
+      },
+      "batchLimit": null,
+      "counts": {
+        "eligible": 1,
+        "attempted": 1,
+        "updated": 0,
+        "retained": 1,
+        "pendingEligible": 0
+      },
+      "thisBatch": {
+        "updated": 0,
+        "terminalUnsupported": 0,
+        "transientFailed": 1,
+        "recorded": 1
+      },
+      "ledger": {
+        "total": 1,
+        "terminalUnsupported": 0,
+        "transientFailed": 1,
+        "legacyUnknown": 0
+      },
+      "lastSuccessfulObservation": "2026-12-01T16:51:10.729Z",
+      "publication": {
+        "status": "NO_REFRESH_RETAINED",
+        "reason": "every attempted target failed; previously stored rows stay published",
+        "allowsPartial": true,
+        "basis": "per-plane independent collection; retained eligible values stay published while a failed refresh keeps the previous artifact",
+        "terminalExcludedFromBatchFailures": true,
+        "generatedAtIsNotFreshness": true
+      }
+    },
+    "canonical": {
+      "dgs2": 4.74,
+      "_asOf_dgs2": "2026-11-30",
+      "_source_dgs2": "fred-official-primary",
+      "dgs5": 4.76,
+      "_asOf_dgs5": "2026-11-30",
+      "_source_dgs5": "fred-official-primary",
+      "dgs10": 4.93,
+      "_asOf_dgs10": "2026-11-30",
+      "_source_dgs10": "fred-official-primary",
+      "dgs20": 5.35,
+      "_asOf_dgs20": "2026-11-30",
+      "_source_dgs20": "fred-official-primary",
+      "dgs30": 5.31,
+      "_asOf_dgs30": "2026-11-30",
+      "_source_dgs30": "fred-official-primary",
+      "t10y2y": 0.19,
+      "_asOf_t10y2y": "2026-11-30",
+      "_source_t10y2y": "fred-official-primary",
+      "t10y2yDelta": -0.06,
+      "_freshness_dgs2": "observed",
+      "_freshness_dgs5": "observed",
+      "_freshness_dgs10": "observed",
+      "_freshness_dgs20": "observed",
+      "_freshness_dgs30": "observed",
+      "_freshness_t10y2y": "observed",
+      "_deltaAsOf_dgs2": "2026-11-30",
+      "_deltaAsOf_dgs5": "2026-11-30",
+      "_deltaAsOf_dgs10": "2026-11-30",
+      "_deltaAsOf_dgs20": "2026-11-30",
+      "_deltaAsOf_dgs30": "2026-11-30",
+      "dgs2Delta": 0.05,
+      "dgs5Delta": 0.02,
+      "dgs10Delta": -0.01,
+      "dgs20Delta": -0.01,
+      "dgs30Delta": -0.02,
+      "dgs2Delta5": 0.11,
+      "dgs10Delta5": 0.01,
+      "dgs5Delta5": 0.05,
+      "dgs20Delta5": 0.01,
+      "dgs30Delta5": 0
+    }
+  },
+  "archivedHistory": {
+    "matchedFields": 600,
+    "comparedFields": 600,
+    "byTenor": {
+      "dgs2": 228,
+      "dgs5": 48,
+      "dgs10": 228,
+      "dgs20": 48,
+      "dgs30": 48
+    },
+    "differences": []
+  },
+  "cases": [
+    {
+      "id": "tr-01",
+      "name": "prior monthly HTML parser on both newly served documents",
+      "expected": [
+        "2026-11-30",
+        "2026-12-01"
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "match": false
+    },
+    {
+      "id": "tr-02",
+      "name": "public December XML parses the same official values as the current CSV",
+      "expected": {
+        "dgs2": 4.84,
+        "dgs5": 4.89,
+        "dgs10": 5.06,
+        "dgs20": 5.46,
+        "dgs30": 5.41
+      },
+      "actual": {
+        "dgs2": 4.84,
+        "dgs5": 4.89,
+        "dgs10": 5.06,
+        "dgs20": 5.46,
+        "dgs30": 5.41
+      },
+      "match": true
+    },
+    {
+      "id": "tr-03",
+      "name": "official current CSV with matching annual rows",
+      "expected": [
+        {
+          "date": "2026-12-01",
+          "values": {
+            "dgs2": 4.84,
+            "dgs5": 4.89,
+            "dgs10": 5.06,
+            "dgs20": 5.46,
+            "dgs30": 5.41
+          }
+        }
+      ],
+      "actual": [
+        {
+          "date": "2026-12-01",
+          "values": {
+            "dgs2": 4.84,
+            "dgs5": 4.89,
+            "dgs10": 5.06,
+            "dgs20": 5.46,
+            "dgs30": 5.41
+          }
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "tr-04",
+      "name": "published last-known print agrees with its date in official annual data",
+      "expected": {
+        "dgs2": 4.74,
+        "dgs5": 4.76,
+        "dgs10": 4.93,
+        "dgs20": 5.35,
+        "dgs30": 5.31,
+        "t10y2y": 0.19
+      },
+      "actual": {
+        "dgs2": 4.74,
+        "dgs5": 4.76,
+        "dgs10": 4.93,
+        "dgs20": 5.35,
+        "dgs30": 5.31,
+        "t10y2y": 0.19
+      },
+      "match": true
+    },
+    {
+      "id": "tr-05",
+      "name": "published changes agree with the prior observation in official annual data",
+      "expected": {
+        "dgs2": 0.05,
+        "dgs5": 0.02,
+        "dgs10": -0.01,
+        "dgs20": -0.01,
+        "dgs30": -0.02,
+        "t10y2y": -0.06
+      },
+      "actual": {
+        "dgs2": 0.05,
+        "dgs5": 0.02,
+        "dgs10": -0.01,
+        "dgs20": -0.01,
+        "dgs30": -0.02,
+        "t10y2y": -0.06
+      },
+      "match": true
+    },
+    {
+      "id": "tr-06",
+      "name": "actual official release date visible in AIO canonical curve",
+      "expected": [
+        "2026-12-01"
+      ],
+      "actual": [
+        "2026-11-30"
+      ],
+      "match": false
+    },
+    {
+      "id": "tr-07",
+      "name": "unavailable current tenor must not become zero in a delta",
+      "expected": null,
+      "actual": -4.93,
+      "match": false
+    },
+    {
+      "id": "tr-08",
+      "name": "two sources select a newer whole cut over an older stale record",
+      "expected": [
+        "2026-12-01",
+        5.06,
+        0.22
+      ],
+      "actual": [
+        "2026-11-30",
+        4.93,
+        0.19
+      ],
+      "match": false
+    },
+    {
+      "id": "tr-09",
+      "name": "duplicate history dates do not change five-observation lookback",
+      "expected": 0.29,
+      "actual": 0.35,
+      "match": false
+    },
+    {
+      "id": "tr-10",
+      "name": "provider JSON latest published date and five tenors match the official CSV",
+      "expected": {
+        "date": "2026-12-01",
+        "values": {
+          "dgs2": 4.84,
+          "dgs5": 4.89,
+          "dgs10": 5.06,
+          "dgs20": 5.46,
+          "dgs30": 5.41
+        }
+      },
+      "actual": {
+        "date": "2026-12-01",
+        "values": {
+          "dgs2": 4.84,
+          "dgs5": 4.89,
+          "dgs10": 5.06,
+          "dgs20": 5.46,
+          "dgs30": 5.41
+        }
+      },
+      "match": true
+    }
+  ]
+}

@@ -108,6 +108,9 @@ export default async function run({ load, fail }) {
   const same = buildRatesFx({ macro: { ...macro, dgs10: 4.92 }, history: history({ spx: [100, 100], tnx: [4.9, 4.923] }) });
   ok(curveBasisNote(same.treasury, same.ten, { onPageClose: true }) === '', 'v60.85 the same printed 10-year on the page close needs no basis note');
   ok(curveBasisNote(same.treasury, same.ten, { onPageClose: false }).startsWith('공식 국채 곡선'), 'v60.85 a cut off the page close still names its date');
+  // A lagging official cut: the face part (before ' · ') is the dated basis only; why it is older is the hover's.
+  const lagging = curveBasisNote({ ...same.treasury, asOf: '2026-12-01', basisLabel: '공식 국채 곡선, 12/1 기준' }, { ...same.ten, date: '2026-12-02' }, { onPageClose: false });
+  ok(lagging.split(' · ')[0] === '공식 국채 곡선, 12/1 기준' && /늦게/.test(lagging), `v60.86 the curve's lag reason leaves the face for the hover (${lagging})`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

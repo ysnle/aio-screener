@@ -1,0 +1,29 @@
+# portfolio-folds-desktop-light route=page-portfolio hash=#portfolio docOverflowX=0 blocks=28
+[chips n=0 y=0.16] div.page-head :: 포트폴리오 종목 추가 내보내기 가져오기
+[heading n=0 y=0.22] h2#pf-hero-title.briefing-h2.pf-hero-title :: 오늘 변화
+[label n=2 y=0.27] div :: 총 손익 -$75 -5.8%
+[label n=0 y=0.27] div :: 현금 입력 안 함 통화 혼합(KRW/USD) 기준 통화 고르기 ›
+[label n=0 y=0.3] div.sh-portfolio-hero-text :: 총 자산 가치
+[label n=1 y=0.33] div#pf-total-value.sh-portfolio-total-value-stat :: $1,225
+[label n=1 y=0.37] span#pf-holding-count :: 3종목
+[number strip n=4 y=0.39] div#pf-analysis-status.sh-portfolio-analysis-status-text :: 통화별 합계, 12/2 종가 기준, 합계에서 제외 1종목: 005930.KS(가격 없음)
+[headline sentence n=8 y=0.49] div#pf-day.pf-day :: 달러 보유 종목만 보면 12/2 하루 -1.9%, 가장 크게 끌어내린 종목은 NVDA(1.2%p)입니다. NVDA는 의회 청문회·AI 칩 규제·조사 소식이 있었습니다. CRM -0.7%p (-$8) NVDA -1.2%p (-$15)
+[headline sentence n=3 y=0.68] p#pf-risk-line.pf-risk-line.is-attention :: 위험: 3종목 모두 기술 섹터라 업종이 함께 움직이면 한꺼번에 흔들립니다. 달러 보유 안에서 CRM 한 종목이 62.8%로 점검선 25%를 넘습니다.
+[table n=23 y=0.73] div#pf-holdings-table-section.aio-widget.sh-mb14 :: 보유 종목 ⟳ 시세 갱신 전체 삭제 종목 손익 (보유 통화) 수익률 하루 등락 주식 중 비중 NVDA상세 +$155.16 +51.7% -3.16% (12/2) 37.2% (달러 안) 12/2 -3.2% 의회 청문회·AI 칩 규제·조사 CRM상세 -$230.52 -23.1% -1.09% (12/2) 62.8% (달러 안) 12/2 장 마감 뒤 실적, 장전 -9.0%(12/3 22:05 체결) 005930상세 가격 없음 가격 없음 시세 대기 가격 없음
+[label n=0 y=1.1] summary :: 기록 — 매매일지, 논지, 입출금, 환율
+[heading n=0 y=1.16] h2.briefing-h2 :: 매매일지, 복기
+[label n=0 y=1.21] p.theme-strength-basis :: 끝난 거래의 손익과 내 매매 습관을, 내가 적은 기록과 원칙으로만 보여 줍니다.
+[fold n=0 y=1.24] details#pf-trade-form.pf-trade-form :: 거래 기록하기 날짜 구분 매수 매도 종목 수량 가격 수수료·세금 이유 기타 추세 추종 돌파 눌림 매수 가치·저평가 실적·이벤트 테마·뉴스 비중 조절 손절 목표가 도달 그때 마음 적지 않음 계획대로 놓칠까 봐 불안·공포 만회하려고 습관·지루함 적어 둔 손절 가격(매수 시) 목표 가격(매수 시) 근거와 깨지는 조건 기록 기록은 보유 종목과 같은 방식(PIN 설정 시 암호화)으로 이 브라우저에만 저장됩니다.
+[fold FOLDED n=0 y=1.63] details#pf-trade-rules.pf-trade-rules :: 내 원칙
+[label n=0 y=1.7] section.pf-trade-block :: 끝난 거래의 결과 아직 기록이 없습니다.
+[table n=5 y=1.8] section#pf-thesis.aio-section.pf-checklist :: 보유 종목 상태 2종목, 조건 미기록 2, 신호가 켜진 종목 2 종목 추세 논지(추정치 기준) 계획(적어 둔 손절 가격 대비 종가) 근거와 깨지는 조건 NVDA신호 2 테마 단계 약함(반도체, AI 인프라/데이터센터) 하락 추세 논지 유지 매수 기록 없음 조건 미기록 CRM신호 1 자료 없음: 이익 전망 하락 추세 자료 없음 매수 기록 없음 조건 미기록
+[reading paragraph n=0 y=2.07] section#pf-ledger-section.pf-fold-part :: 입출금 입출금(외부 현금흐름)과 기간 평가액을 선언하면 시간가중(TWR)·금액가중(MWR) 수익률을 계산합니다. 원장이나 계약이 없으면 계산하지 않고 보류합니다. 원장은 포지션과 같은 암호화 경로로 저장됩니다. 입출금 반영 시점 기간 말 (end-of-period) 기간 시작 (start-of-period) 원장 포함 범위 선언 매매 입출금 배당·분할 비용·세금 FX 기간 평가액 거래 종류 입금 출금 거래 날짜 금액 거래 추가 평가액 날짜 기간 평가액 평가액 추가 입출금 기록 없음 기간 수익률(TWR/MWR)은 입출금 기록과 반영 시점을 입력하면 자동 계산됩니다.
+[reading paragraph n=1 y=2.49] section#pf-fx-section.pf-fold-part :: 환율 기준 통화를 고르면 달러·원화는 앱의 원/달러 종가로 환산합니다. 다른 통화가 있거나 다른 환율을 쓰려면 환율과 확인 날짜를 입력하세요 — 입력한 환율을 먼저 쓰고, 72시간이 지난 환율은 쓰지 않습니다. From To 환율 관측일 환율 기록 추가 입력한 환율 없음 — 달러·원화는 앱의 원/달러 종가로 환산하고, 다른 통화는 환율을 입력해야 합계에 들어갑니다. 입력한 환율이 있으면 그 값을, 없으면 달러·원화는 앱의 원/달러 종가를 씁니다.
+[label n=0 y=2.8] summary :: 점검 — 쏠림·통화, 내 계획, 위험 계산, 과거 성과, 관심 종목
+[headline sentence n=0 y=2.86] section#pf-checks.aio-section.pf-checks :: 포트폴리오 점검 원화와 달러 종목이 섞여 있고 기준 통화를 고르지 않아 비중을 한 통화로 맞추지 않았습니다. 포트폴리오 설정에서 기준 통화를 고르면 원/달러 종가로 환산합니다.
+[headline sentence n=7 y=2.96] div.sh-portfolio-panel :: 내 계획 포지션에서 자동 입력... NVDA, 3주 @ $100.00 CRM, 4주 @ $250.00 005930, 5주 @ 50,000원 내가 정한 가격과 금액을 넣으면 위험 폭과 손실액을 계산합니다. 앱은 가격이나 금액을 제안하지 않습니다. 가정 진입가 손절 가격 목표 가격 투입 금액 전체 자본 점검
+[table n=4 y=3.26] section#pf-watchlist-risk-fold.pf-fold-part :: 관심 종목 리스트 리스트 0개 + 새 리스트 이름변경 삭제 리스트를 선택하거나 새로 만들어주세요. 관심 종목을 그룹별로 관리할 수 있습니다. 위험 계산 (예상 최대 손실·종목끼리 함께 움직이는 정도) 위험 대비 수익(Sharpe), 최대 낙폭(MDD) 포함 ⟳ 계산 보유 종목 모두에 최근 3개월 조정주가 이력이 있고 공통 거래일이 6일 이상이면 계산합니다(상관계수는 2종목 이상). 실제 계좌 성과(TWR/MWR)는 원장의 평가액·입출금과 규약을 선언하면 아래에 따로 표시됩니다. 실제 계좌 성과 미계산 — 거래·입출금 원장이 없어 계산하지 않았습니다 — 계좌 원장에 입출금과 기간 평가액을 넣으면 계산합니다. 시세 이력과 무관하게 원장만으로 계산합니다.
+[headline sentence n=3 y=3.73] section#pf-backtest-fold.pf-fold-part :: 과거 성과 과거 성과 시뮬레이션 장기 포트폴리오 백테스트 월말 종가 기준 초기 금액 시작 연도 리밸런싱 연 1회 분기 1회 월 1회 리밸런싱 없음 벤치마크 백테스트 실행 보유 종목을 추가한 뒤 실행하세요.
+[label n=0 y=4.07] div#pf-backup-reminder.sh-muted-note :: 아직 백업이 없습니다. 기록을 지우면 사라지니 '내보내기'로 저장해 두세요.
+[fold n=3 y=4.09] details#pf-settings-fold.aio-page-advanced-toggle.sh-mb14 :: 설정 — 보안, 기준 통화, 현금 이자 보안 보유 내역은 이 브라우저에만 저장됩니다. AI 분석을 누를 때만 종목명·섹터·비중·수익률이 전송되고(수량·매수가·메모 제외, 처음 한 번 동의 확인), 브라우저 기록을 지우거나 기기를 바꾸면 백업 파일로만 되살릴 수 있습니다. 저장 기록 잠금 (PIN, 직접 정하는 비밀번호) 미설정 ▼ 기준 통화와 현금 이자 계좌 기준 통화 현금 연수익률 (%) 무위험(RF) 연수익률 (%) SOFR 3.99%(12/2) 넣기 계산 방식 지금 구성 그대로 목표 비중 유지 리밸런싱 정책 선택 안 함 (목표 비중 유지 방식에서 필요) 매일 목표 비중으로 매달 목표 비중으로 분기마다 목표 비중으로 처음 비중 그대로 두기 입력한 값만 씁니다 — 비우면 추정하지 않고 표시하지 않습니다. 목표 비중 유지 방식은 종목별 목표 비중이 필요합니다.
+[fold FOLDED n=0 y=4.53] details.page-sources :: 데이터 출처

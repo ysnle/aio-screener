@@ -21,6 +21,8 @@
   padding: 0 0 0 var(--sx-card-pad-x); margin: 0 0 18px; border: 0;
 }
 .rl-shell .rl-head > div:first-child { display: flex; flex-direction: column-reverse; gap: 4px; }
+/* The page's one head sentence reads under the title (the reversed column puts a caller's kicker above it). */
+.rl-shell .rl-head .rl-head-read { order: -1; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); max-width: 62ch; }
 .rl-shell .rl-title {
   font-family: var(--font-sans); font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; color: var(--color-text-primary);
 }

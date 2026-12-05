@@ -1,0 +1,1703 @@
+{
+  "codeRevision": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "revision": "ad48bfeff405d3380ed392cdc6be1f2e5242adc9",
+  "files": {
+    "search-index.json": {
+      "bytes": 301766,
+      "sha256": "eaefa225fa9d7985d6a9c0a4a3981d0e2cb32e31504f5a686178991f4dbcc0d0"
+    },
+    "ai-retrieval-index.json": {
+      "bytes": 485555,
+      "sha256": "5b05027cc5aad83bfa3239de86c27ec10921b062d46e63bcb80076f2efc86fa4"
+    },
+    "articles.json": {
+      "bytes": 882120,
+      "sha256": "0dc1bb053d6704ca216780998e13dfcf0758eeb76e2587b14c82328382c5ae78"
+    },
+    "learning-graph.json": {
+      "bytes": 87563,
+      "sha256": "af84ab8a725488c21134e5fa2745f98add726404cdf5fbd94a1d18b2758b4faa"
+    },
+    "route-targets.json": {
+      "bytes": 106017,
+      "sha256": "8d4c342ab6b80cf996445262b0a66ac7170a6182f0015ab536710c95c680d4d4"
+    }
+  },
+  "search": {
+    "records": 476,
+    "surfaces": {
+      "frame": 111,
+      "column": 12,
+      "principles-lesson": 112,
+      "principles-node": 60,
+      "atlas-foundation": 48,
+      "atlas-node": 95,
+      "manager": 38
+    },
+    "distinctHrefs": 476,
+    "repeatedTitleGroups": [
+      {
+        "title": "첨단 패키징",
+        "ids": [
+          "principles-node:advanced-packaging",
+          "atlas-foundation:advanced-packaging"
+        ]
+      }
+    ],
+    "missedExactTitleAtEight": [],
+    "queries": [
+      {
+        "query": "HBM",
+        "staticIndex": [
+          {
+            "id": "frame:memory-cycle-lead",
+            "title": "메모리 가격 수준과 주가의 선후 — 변화율·재고·추정치 수정",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "memory-cycle-lead"
+              }
+            }
+          },
+          {
+            "id": "frame:tech-claim-stages",
+            "title": "발표·샘플·양산·수율·고객 인증·점유율과 제품 시장의 구분",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "tech-claim-stages"
+              }
+            }
+          },
+          {
+            "id": "frame:bottleneck-pricing-power",
+            "title": "AI 노출 비중보다 기존 고객의 가격민감도가 가격 인상을 정하는 구조",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "bottleneck-pricing-power"
+              }
+            }
+          },
+          {
+            "id": "frame:memory-optics",
+            "title": "HBM과 광 인터커넥트의 역할 분담",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "memory-optics"
+              }
+            }
+          },
+          {
+            "id": "atlas:memory-dram-hbm",
+            "title": "DRAM·HBM",
+            "score": 100,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "memory-dram-hbm",
+                "domain": "domain-memory-storage"
+              }
+            }
+          },
+          {
+            "id": "atlas-foundation:hbm",
+            "title": "HBM",
+            "score": 100,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "foundations",
+                "chapter": "F5",
+                "lesson": "hbm"
+              }
+            }
+          },
+          {
+            "id": "principles-node:hbm-system-bottleneck",
+            "title": "HBM 시스템 병목",
+            "score": 80,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "hbm-system-bottleneck"
+              }
+            }
+          },
+          {
+            "id": "principles-node:memory-hbm",
+            "title": "메모리·HBM",
+            "score": 60,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "memory-hbm"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "atlas-foundations:hbm",
+            "title": "HBM",
+            "score": 26,
+            "sourceCount": 1
+          },
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 8,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "atlas-foundations:bottlenecks-and-scarcity",
+            "title": "Bottlenecks and scarcity",
+            "score": 8,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:hbm",
+            "atlas-foundations:advanced-packaging",
+            "atlas-foundations:bottlenecks-and-scarcity"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "고대역폭 메모리",
+        "staticIndex": [
+          {
+            "id": "frame:memory-optics",
+            "title": "HBM과 광 인터커넥트의 역할 분담",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "memory-optics"
+              }
+            }
+          },
+          {
+            "id": "atlas:memory-dram-hbm",
+            "title": "DRAM·HBM",
+            "score": 100,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "memory-dram-hbm",
+                "domain": "domain-memory-storage"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "principles:L9",
+            "title": "메모리",
+            "score": 20,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 2,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "atlas-foundations:bottlenecks-and-scarcity",
+            "title": "Bottlenecks and scarcity",
+            "score": 2,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 2,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "principles:L9",
+            "atlas-foundations:advanced-packaging",
+            "atlas-foundations:bottlenecks-and-scarcity"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "HBM이 뭐야",
+        "staticIndex": [],
+        "model": [
+          {
+            "articleId": "atlas-foundations:hbm",
+            "title": "HBM",
+            "score": 26,
+            "sourceCount": 1
+          },
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 8,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "atlas-foundations:bottlenecks-and-scarcity",
+            "title": "Bottlenecks and scarcity",
+            "score": 8,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 2,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:hbm",
+            "atlas-foundations:advanced-packaging",
+            "atlas-foundations:bottlenecks-and-scarcity"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "ROIC",
+        "staticIndex": [
+          {
+            "id": "frame:ai-adoption-lag",
+            "title": "개인 생산성과 기업·경제 산출 사이의 조직 재설계 시차와 그 사이 투자 수요",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "ai-adoption-lag"
+              }
+            }
+          },
+          {
+            "id": "frame:ai-capex-payback",
+            "title": "설비투자 대비 매출, 자금 조달, 주문으로 이어지는 시차",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "ai-capex-payback"
+              }
+            }
+          },
+          {
+            "id": "frame:capex-roic",
+            "title": "AI 설비투자 확대기의 잉여현금흐름 감소와 ROIC",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "capex-roic"
+              }
+            }
+          },
+          {
+            "id": "frame:value-capture-cost-of-capital",
+            "title": "AI 수요 성장과 참여 기업의 이익 귀속, 투자수익률과 조달비용의 차이를 분리",
+            "score": 105,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "value-capture-cost-of-capital"
+              }
+            }
+          },
+          {
+            "id": "atlas:economics-roic",
+            "title": "ROIC·반대 시나리오",
+            "score": 100,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "economics-roic",
+                "domain": "domain-ai-economics"
+              }
+            }
+          },
+          {
+            "id": "atlas-foundation:roic-and-counter-scenario",
+            "title": "ROIC와 반대 시나리오",
+            "score": 80,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "foundations",
+                "chapter": "F6",
+                "lesson": "roic-and-counter-scenario"
+              }
+            }
+          },
+          {
+            "id": "column:ai-capex-economics",
+            "title": "기술의 혁신성과 주주의 수익성은 따로 검증해야 한다",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "story",
+                "chapter": "ai-capex-economics"
+              }
+            }
+          },
+          {
+            "id": "column:company-economic-machine",
+            "title": "기업은 자본을 투입해 현금흐름을 만드는 기계다",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "story",
+                "chapter": "company-economic-machine"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "atlas-foundations:roic-and-counter-scenario",
+            "title": "ROIC and counter-scenario",
+            "score": 14,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "integrated-frameworks:roic-cost-capital-fcf",
+            "title": "성장보다 ROIC와 현금흐름",
+            "score": 8,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 6,
+            "sourceCount": 2
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:roic-and-counter-scenario",
+            "integrated-frameworks:roic-cost-capital-fcf",
+            "atlas-foundations:advanced-packaging"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "ROIC/WACC",
+        "staticIndex": [],
+        "model": [
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 6,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "atlas-foundations:agent-loop",
+            "title": "Agent loop",
+            "score": 6,
+            "sourceCount": 1
+          },
+          {
+            "articleId": "atlas-foundations:bottlenecks-and-scarcity",
+            "title": "Bottlenecks and scarcity",
+            "score": 6,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:advanced-packaging",
+            "atlas-foundations:agent-loop",
+            "atlas-foundations:bottlenecks-and-scarcity"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "ROIC WACC",
+        "staticIndex": [],
+        "model": [
+          {
+            "articleId": "atlas-foundations:roic-and-counter-scenario",
+            "title": "ROIC and counter-scenario",
+            "score": 14,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "integrated-frameworks:roic-cost-capital-fcf",
+            "title": "성장보다 ROIC와 현금흐름",
+            "score": 11,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 6,
+            "sourceCount": 2
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 2,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:roic-and-counter-scenario",
+            "integrated-frameworks:roic-cost-capital-fcf",
+            "atlas-foundations:advanced-packaging"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "FCF",
+        "staticIndex": [
+          {
+            "id": "atlas:economics-fcf",
+            "title": "FCF·자금조달",
+            "score": 80,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "economics-fcf",
+                "domain": "domain-ai-economics"
+              }
+            }
+          },
+          {
+            "id": "atlas-foundation:fcf-and-funding",
+            "title": "FCF와 자금조달",
+            "score": 80,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "foundations",
+                "chapter": "F6",
+                "lesson": "fcf-and-funding"
+              }
+            }
+          },
+          {
+            "id": "frame:segment-sum-consolidated",
+            "title": "사업부 매출 합과 연결 매출, 매출 증가율과 이익 증가율, 회사마다 다른 FCF 정의를 같은 숫자로 읽는 문제",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "segment-sum-consolidated"
+              }
+            }
+          },
+          {
+            "id": "frame:financing-perimeter-overlap",
+            "title": "거래 관계의 중첩과 법인별 손실 책임",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "financing-perimeter-overlap"
+              }
+            }
+          },
+          {
+            "id": "column:ai-capex-economics",
+            "title": "기술의 혁신성과 주주의 수익성은 따로 검증해야 한다",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "story",
+                "chapter": "ai-capex-economics"
+              }
+            }
+          },
+          {
+            "id": "frame:backlog-funding-quality",
+            "title": "백로그는 현금이 아니라 조건부 계약 — 누가 어떤 돈으로 짓는가",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "backlog-funding-quality"
+              }
+            }
+          },
+          {
+            "id": "frame:evidence-role-conflict",
+            "title": "분석의 개수와 판단의 질을 구분하는 사고 순서",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "evidence-role-conflict"
+              }
+            }
+          },
+          {
+            "id": "frame:hyperscaler-capex-grid",
+            "title": "빅테크 실적을 ‘예상 상회’가 아니라 클라우드 성장과 설비투자 가속, 투자 뒤 현금흐름의 조합으로 판정",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "hyperscaler-capex-grid"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "atlas-foundations:fcf-and-funding",
+            "title": "FCF and funding",
+            "score": 8,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "integrated-frameworks:capex-utilization-depreciation-fcf",
+            "title": "CAPEX·가동률·감가상각·FCF 연결",
+            "score": 8,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "integrated-frameworks:ai-capex-financing-and-credit",
+            "title": "AI CAPEX와 신용시장",
+            "score": 2,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:fcf-and-funding",
+            "integrated-frameworks:capex-utilization-depreciation-fcf",
+            "integrated-frameworks:ai-capex-financing-and-credit"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "잉여현금흐름",
+        "staticIndex": [
+          {
+            "id": "frame:capex-roic",
+            "title": "AI 설비투자 확대기의 잉여현금흐름 감소와 ROIC",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "capex-roic"
+              }
+            }
+          },
+          {
+            "id": "column:company-economic-machine",
+            "title": "기업은 자본을 투입해 현금흐름을 만드는 기계다",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "story",
+                "chapter": "company-economic-machine"
+              }
+            }
+          },
+          {
+            "id": "frame:hyperscaler-capex-grid",
+            "title": "빅테크 실적을 ‘예상 상회’가 아니라 클라우드 성장과 설비투자 가속, 투자 뒤 현금흐름의 조합으로 판정",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "hyperscaler-capex-grid"
+              }
+            }
+          },
+          {
+            "id": "frame:three-statements",
+            "title": "이익 증가와 현금 부족의 공존 — 운전자본과 설비투자",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "three-statements"
+              }
+            }
+          },
+          {
+            "id": "atlas:economics-fcf",
+            "title": "FCF·자금조달",
+            "score": 50,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "economics-fcf",
+                "domain": "domain-ai-economics"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "principles:A1",
+            "title": "희소성과 선택",
+            "score": 6,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:A2",
+            "title": "생산성과 부",
+            "score": 6,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:A3",
+            "title": "자본주의의 엔진",
+            "score": 6,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "principles:A1",
+            "principles:A2",
+            "principles:A3"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "CPI",
+        "staticIndex": [
+          {
+            "id": "frame:macro-reading",
+            "title": "디스인플레이션 국면의 높은 물가 수준",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "macro-reading"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "principles:B3",
+            "title": "구매력",
+            "score": 2,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:D6",
+            "title": "중립금리와 정책 스탠스",
+            "score": 2,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 2,
+          "articleIds": [
+            "principles:B3",
+            "principles:D6"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "CPI 발표 언제야",
+        "staticIndex": [],
+        "model": [
+          {
+            "articleId": "atlas-foundations:claim-source-as-of",
+            "title": "Claim, source and as-of discipline",
+            "score": 2,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "integrated-frameworks:financial-vs-physical-capital-speed",
+            "title": "금융 자본과 물리 자본의 속도 차이",
+            "score": 2,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "integrated-frameworks:power-as-compute-input",
+            "title": "전력은 컴퓨트의 외부 조건이 아니다",
+            "score": 2,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 3,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:claim-source-as-of",
+            "integrated-frameworks:financial-vs-physical-capital-speed",
+            "integrated-frameworks:power-as-compute-input"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "분배일",
+        "staticIndex": [],
+        "model": [],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "NO_RELEVANT_MATCH",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 0,
+          "articleIds": [],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "PER",
+        "staticIndex": [
+          {
+            "id": "frame:contract-duration-multiple",
+            "title": "경기순환주의 낮은 PER을 이익 지속 기간의 할인으로 읽고, 장기 계약이 그 할인을 얼마나 줄이는지 계산",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "contract-duration-multiple"
+              }
+            }
+          },
+          {
+            "id": "frame:valuation-cycle",
+            "title": "낮은 PER과 넓은 일드갭이 상승으로 이어지지 않는 이유 — 이익 정점 의심",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "valuation-cycle"
+              }
+            }
+          },
+          {
+            "id": "manager:appaloosa-management",
+            "title": "David Tepper",
+            "score": 60,
+            "route": {
+              "page": "masters",
+              "params": {
+                "manager": "appaloosa-management"
+              }
+            }
+          },
+          {
+            "id": "frame:growth-acceleration-peak",
+            "title": "매출 증가율이 최고여도 그 증가율이 오르는 속도(가속도)가 꺾이면 주가가 먼저 꺾일 수 있고, 기저효과가 가속도를 마이너스로 만드는 구조와 첫 하락 뒤 조정과 약세장을 가르는 선",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "growth-acceleration-peak"
+              }
+            }
+          },
+          {
+            "id": "frame:cycle-top-two-clocks",
+            "title": "사이클 업종 주가 고점의 두 시계",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "cycle-top-two-clocks"
+              }
+            }
+          },
+          {
+            "id": "frame:reit",
+            "title": "순영업소득 증가와 자산가치 하락 — 자본환원율",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "reit"
+              }
+            }
+          },
+          {
+            "id": "frame:risk-weight-vs-cap-weight",
+            "title": "업종 노출을 비중 × 베타(위험 기여)로 재고, 지수 고점일을 기준점으로 하위 분야를 비교",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "risk-weight-vs-cap-weight"
+              }
+            }
+          },
+          {
+            "id": "frame:price-revision-matrix",
+            "title": "조정의 질을 낙폭이 아니라 그 사이 이익 추정치 방향으로 판정",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "price-revision-matrix"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "atlas-foundations:learning-types",
+            "title": "Supervised, unsupervised and reinforcement learning",
+            "score": 8,
+            "sourceCount": 1
+          },
+          {
+            "articleId": "atlas-foundations:kv-cache",
+            "title": "KV cache",
+            "score": 2,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "atlas-foundations:planning-and-control",
+            "title": "Planning and control",
+            "score": 2,
+            "sourceCount": 1
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:learning-types",
+            "atlas-foundations:kv-cache",
+            "atlas-foundations:planning-and-control"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "금리",
+        "staticIndex": [
+          {
+            "id": "frame:bank",
+            "title": "금리 상승기 은행 순이자이익 감소 요인",
+            "score": 85,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "bank"
+              }
+            }
+          },
+          {
+            "id": "frame:hike-cycle",
+            "title": "금리 인상기의 주가 — 왜 오르는지가 수준보다 중요하다",
+            "score": 85,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "hike-cycle"
+              }
+            }
+          },
+          {
+            "id": "column:interest-time-price",
+            "title": "금리는 기다림과 위험에 붙는 가격이다",
+            "score": 85,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "story",
+                "chapter": "interest-time-price"
+              }
+            }
+          },
+          {
+            "id": "principles-node:interest-central-bank",
+            "title": "금리와 중앙은행",
+            "score": 80,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "interest-central-bank"
+              }
+            }
+          },
+          {
+            "id": "frame:ten-year-discount-rate",
+            "title": "10년 국채 금리와 주식의 할인율 — 수준보다 속도와 오르는 이유",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "ten-year-discount-rate"
+              }
+            }
+          },
+          {
+            "id": "frame:reserve-buffer-regime",
+            "title": "같은 TGA 증가가 역레포 잔고에 따라 금리에 다르게 번지는 구조",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "reserve-buffer-regime"
+              }
+            }
+          },
+          {
+            "id": "column:bonds-dollar-trust",
+            "title": "미국채 금리는 금융시스템의 기준점이다",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "story",
+                "chapter": "bonds-dollar-trust"
+              }
+            }
+          },
+          {
+            "id": "frame:growth-inflation-balance",
+            "title": "보유 자산이 어떤 성장·물가 환경에 기대는지와 금리·달러·에너지가 함께 조이는지",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "growth-inflation-balance"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "principles:D1",
+            "title": "금리는 돈의 가격",
+            "score": 14,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:D2",
+            "title": "명목금리와 실질금리",
+            "score": 14,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:D3",
+            "title": "기준금리와 시장금리",
+            "score": 14,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "principles:D1",
+            "principles:D2",
+            "principles:D3"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "달러",
+        "staticIndex": [
+          {
+            "id": "frame:asset-roles-dollar-gold-cash",
+            "title": "달러·금·현금의 역할 — 주식과 다른 이유로 움직이는 몫",
+            "score": 85,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "asset-roles-dollar-gold-cash"
+              }
+            }
+          },
+          {
+            "id": "frame:growth-inflation-balance",
+            "title": "보유 자산이 어떤 성장·물가 환경에 기대는지와 금리·달러·에너지가 함께 조이는지",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "growth-inflation-balance"
+              }
+            }
+          },
+          {
+            "id": "frame:commodities-dollar-signals",
+            "title": "유가·금·달러와 구리·위안 — 같은 상승도 이유에 따라 다른 신호",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "commodities-dollar-signals"
+              }
+            }
+          },
+          {
+            "id": "frame:four-asset-joint",
+            "title": "주식·금·금리·달러가 함께 움직이는 방향이 알려 주는 충격의 종류",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "four-asset-joint"
+              }
+            }
+          },
+          {
+            "id": "principles-node:krw-dollar-foreign-flow",
+            "title": "원화·달러·외국인 자금",
+            "score": 60,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "krw-dollar-foreign-flow"
+              }
+            }
+          },
+          {
+            "id": "principles-node:bonds-dollar-currency",
+            "title": "채권·달러·환율",
+            "score": 60,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "bonds-dollar-currency"
+              }
+            }
+          },
+          {
+            "id": "principles-lesson:E5",
+            "title": "E5 달러 시스템",
+            "score": 60,
+            "route": {
+              "page": "principles",
+              "params": {
+                "lesson": "E5"
+              }
+            }
+          },
+          {
+            "id": "principles-lesson:O2",
+            "title": "O2 원/달러와 외국인",
+            "score": 60,
+            "route": {
+              "page": "principles",
+              "params": {
+                "lesson": "O2"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "principles:E5",
+            "title": "달러 시스템",
+            "score": 8,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:O2",
+            "title": "원/달러와 외국인",
+            "score": 8,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "nathan-frameworks:nathan-credit-stress-gates",
+            "title": "매크로 신용·자금조달 스트레스 게이트",
+            "score": 2,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "principles:E5",
+            "principles:O2",
+            "nathan-frameworks:nathan-credit-stress-gates"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "주가수익비율",
+        "staticIndex": [],
+        "model": [],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "NO_RELEVANT_MATCH",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 0,
+          "articleIds": [],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "시장 원리",
+        "staticIndex": [],
+        "model": [
+          {
+            "articleId": "principles:D3",
+            "title": "기준금리와 시장금리",
+            "score": 14,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:E6",
+            "title": "환율의 원리",
+            "score": 14,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "principles:G4",
+            "title": "1차시장과 2차시장",
+            "score": 14,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 2,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "principles:D3",
+            "principles:E6",
+            "principles:G4"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "변동성",
+        "staticIndex": [
+          {
+            "id": "frame:volatility-base-rates",
+            "title": "하루 등락·조정 폭·급락 뒤 반등을 기대 범위와 과거 빈도에 놓기",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "volatility-base-rates"
+              }
+            }
+          },
+          {
+            "id": "frame:bond-collateral",
+            "title": "국채 급변의 주식 전이 — 담보와 레버리지 축소",
+            "score": 25,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "bond-collateral"
+              }
+            }
+          },
+          {
+            "id": "frame:bottom-formation-types",
+            "title": "소진·흡수·청산 연쇄·고갈형 바닥과 각각의 확인 지점",
+            "score": 25,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "bottom-formation-types"
+              }
+            }
+          },
+          {
+            "id": "frame:risk-weight-vs-cap-weight",
+            "title": "업종 노출을 비중 × 베타(위험 기여)로 재고, 지수 고점일을 기준점으로 하위 분야를 비교",
+            "score": 25,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "risk-weight-vs-cap-weight"
+              }
+            }
+          },
+          {
+            "id": "frame:geopolitical-shock-paths",
+            "title": "제한 충격과 구조 충격을 관측 신호로 가르고, 재고가 문턱 아래로 내려가는 시점을 확인",
+            "score": 25,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "geopolitical-shock-paths"
+              }
+            }
+          },
+          {
+            "id": "frame:vix-term-structure",
+            "title": "VIX와 기간 구조 — 옵션 가격에 담긴 기대 변동 폭과 단기 불안의 역전",
+            "score": 25,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "vix-term-structure"
+              }
+            }
+          },
+          {
+            "id": "principles-lesson:G8",
+            "title": "G8 공매도·옵션·파생",
+            "score": 20,
+            "route": {
+              "page": "principles",
+              "params": {
+                "lesson": "G8"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "integrated-frameworks:cash-as-opportunity-cost",
+            "title": "현금은 대기자산이 아니라 선택권",
+            "score": 2,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "nathan-frameworks:nathan-asset-class-allocation",
+            "title": "자산군·위험프리미엄·포트폴리오 역할 분해",
+            "score": 2,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "nathan-frameworks:nathan-leverage-survival",
+            "title": "레버리지의 총비용과 생존성",
+            "score": 2,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "integrated-frameworks:cash-as-opportunity-cost",
+            "nathan-frameworks:nathan-asset-class-allocation",
+            "nathan-frameworks:nathan-leverage-survival"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "포토닉스",
+        "staticIndex": [
+          {
+            "id": "atlas:network-silicon-photonics",
+            "title": "실리콘 포토닉스",
+            "score": 60,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "network-silicon-photonics",
+                "domain": "domain-network-photonics"
+              }
+            }
+          },
+          {
+            "id": "frame:memory-optics",
+            "title": "HBM과 광 인터커넥트의 역할 분담",
+            "score": 55,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "memory-optics"
+              }
+            }
+          }
+        ],
+        "model": [],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "NO_RELEVANT_MATCH",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 0,
+          "articleIds": [],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "데이터센터",
+        "staticIndex": [
+          {
+            "id": "principles-node:data-center-lease-burden",
+            "title": "데이터센터 임차·자금 부담",
+            "score": 80,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "data-center-lease-burden"
+              }
+            }
+          },
+          {
+            "id": "principles-node:data-center-power-demand",
+            "title": "데이터센터 전력 수요",
+            "score": 80,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "tree",
+                "node": "data-center-power-demand"
+              }
+            }
+          },
+          {
+            "id": "frame:data-center-stages",
+            "title": "같은 ‘AI 데이터센터’라도 부지·건물·전력 확보·가동 단계와 조달 구조에 따라 가치가 다름",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "data-center-stages"
+              }
+            }
+          },
+          {
+            "id": "frame:interconnect-distance-time",
+            "title": "랙 안·랙 사이·데이터센터 사이 구간별로 갈리는 연결 기술",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "interconnect-distance-time"
+              }
+            }
+          },
+          {
+            "id": "frame:delay-or-demand-loss",
+            "title": "AI 데이터센터 공포가 커질 때 수요가 줄어든 것인지 가동이 밀린 것인지를 바뀐 숫자의 종류로 가르기",
+            "score": 65,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "delay-or-demand-loss"
+              }
+            }
+          },
+          {
+            "id": "atlas:memory-enterprise-ssd",
+            "title": "기업·데이터센터용 SSD",
+            "score": 60,
+            "route": {
+              "page": "atlas",
+              "params": {
+                "mode": "taxonomy",
+                "node": "memory-enterprise-ssd",
+                "domain": "domain-memory-storage"
+              }
+            }
+          },
+          {
+            "id": "principles-lesson:M8",
+            "title": "M8 데이터센터 전력",
+            "score": 60,
+            "route": {
+              "page": "principles",
+              "params": {
+                "lesson": "M8"
+              }
+            }
+          },
+          {
+            "id": "frame:ai-power-delivery",
+            "title": "그리드에서 칩까지 전압 계층과 마지막 몇 센티미터의 손실",
+            "score": 25,
+            "route": {
+              "page": "principles",
+              "params": {
+                "mode": "frames",
+                "node": "ai-power-delivery"
+              }
+            }
+          }
+        ],
+        "model": [
+          {
+            "articleId": "atlas-foundations:rack-density-and-cooling",
+            "title": "Rack density and cooling",
+            "score": 9,
+            "sourceCount": 1
+          },
+          {
+            "articleId": "principles:M8",
+            "title": "데이터센터 전력",
+            "score": 8,
+            "sourceCount": 0
+          },
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 6,
+            "sourceCount": 2
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:rack-density-and-cooling",
+            "principles:M8",
+            "atlas-foundations:advanced-packaging"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "qzxv",
+        "staticIndex": [],
+        "model": [],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "NO_RELEVANT_MATCH",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 0,
+          "articleIds": [],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      },
+      {
+        "query": "qzxvai9w",
+        "staticIndex": [],
+        "model": [
+          {
+            "articleId": "atlas-foundations:advanced-packaging",
+            "title": "Advanced packaging",
+            "score": 6,
+            "sourceCount": 2
+          },
+          {
+            "articleId": "atlas-foundations:agent-loop",
+            "title": "Agent loop",
+            "score": 6,
+            "sourceCount": 1
+          },
+          {
+            "articleId": "atlas-foundations:bottlenecks-and-scarcity",
+            "title": "Bottlenecks and scarcity",
+            "score": 6,
+            "sourceCount": 0
+          }
+        ],
+        "modelAudit": {
+          "version": "ai-knowledge-retrieval.v1",
+          "retrieverVersion": "ai-knowledge-retrieval.v1",
+          "status": "READY_REFERENCE_ONLY",
+          "queryTokenCount": 1,
+          "indexed": 217,
+          "returned": 3,
+          "articleIds": [
+            "atlas-foundations:advanced-packaging",
+            "atlas-foundations:agent-loop",
+            "atlas-foundations:bottlenecks-and-scarcity"
+          ],
+          "sourceKind": "REFERENCE",
+          "currentClaimsAllowed": false
+        }
+      }
+    ],
+    "indexLoad": {
+      "calls": 1,
+      "firstSize": 0,
+      "secondSize": 0,
+      "aiCalls": 2,
+      "aiFirst": "UNAVAILABLE",
+      "aiSecond": "READY_REFERENCE_ONLY"
+    }
+  },
+  "graph": {
+    "articles": 160,
+    "aiArticles": 217,
+    "targetRows": 227,
+    "targetCoverageOfAI": 188,
+    "withCanonicalConcepts": 105,
+    "withCandidateSources": 36,
+    "nodes": 160,
+    "paths": 16,
+    "invalidEndpoints": [],
+    "asymmetric": [],
+    "brokenPathSteps": [],
+    "outsideNamedPath": []
+  },
+  "learning": {
+    "storageKey": "aio-knowledge-learning-v1",
+    "temporaryFailure": {
+      "before": "memory-only",
+      "recovered": "saved",
+      "lostKey": "principles:A2",
+      "persistedAfterRecovery": [
+        "principles:A1",
+        "atlas-foundations:hbm"
+      ]
+    },
+    "futureSchema": {
+      "visibleFutureNotes": 0,
+      "overwrittenSchema": "knowledge-learning-state.v1"
+    },
+    "unrecognizedDocumentIdCanBeBookmarked": true
+  }
+}

@@ -15,7 +15,8 @@ export const LABOR_STAGES = Object.freeze([
   Object.freeze({ id: 'reentry', short: '재진입', label: '재진입자 증가' }),
   Object.freeze({ id: 'layoffs', short: '해고', label: '해고 급증' })
 ]);
-export const SPLIT_WORDS = Object.freeze({ entry: '참여 늘며 상승', loss: '실업자 늘며 상승', exit: '이탈하며 하락', jobs: '고용 늘며 하락', flat: '변화 없음', undivided: '가르지 않음' });
+// Each word names who moved: "이탈하며 하락" (the 12/4 labour chip) did not say who left; it is the labour force.
+export const SPLIT_WORDS = Object.freeze({ entry: '구직 참여 늘며 상승', loss: '실업자 늘며 상승', exit: '경제활동 이탈로 하락', jobs: '취업 늘며 하락', flat: '변화 없음', undivided: '가르지 않음' });
 
 // One month's value against the month before it (calendar-adjacent), or null.
 function monthStep(rows) {
@@ -68,7 +69,8 @@ export function unemploymentSplit(macroHistory) {
   const shown = Math.round(changePp * 10) / 10;
   const kind = shown === 0 ? 'flat'
     : shown > 0 ? (l.change > 0 ? (reentry ? (reentry.change > 0 ? 'entry' : 'loss') : 'undivided') : 'loss')
-      : l.change < 0 ? 'exit' : 'jobs';
+      // A fall is 이탈 when the labour force shrank by at least half the drop in the unemployed (they left rather than found work).
+      : l.change < 0 && -l.change >= -u.change / 2 ? 'exit' : 'jobs';
   return { from: u.from, date: u.date, numeratorPp, denominatorPp, changePp, publishedPp: published ? published.change : null,
     unemployedK: u.change, laborForceK: l.change, u6Pp: u6 ? u6.change : null, reentrantsK: reentry ? reentry.change : null, kind, label: SPLIT_WORDS[kind] };
 }

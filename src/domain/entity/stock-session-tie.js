@@ -10,6 +10,7 @@ import { buildCloseSeries } from '../market/session/close-series.js';
 import { countOpenSessionsBetween } from '../market/session/market-calendar.js';
 import { shortDate } from '../content/date-labels.js';
 import { readNumber } from '../shared/number.js';
+import { readRowNumber } from '../../data/contracts/screener.js';
 import { listingMarketOfSymbol } from '../market/session/session-time.js';
 import { SP500_TRACKERS } from '../portfolio/look-through.js';
 
@@ -50,6 +51,33 @@ export function themeSessionMove(theme, rows, session) {
     .map((row) => readNumber(row.ret1d)).filter((value) => value != null);
   if (values.length < TIE_MIN_MEMBERS) return null;
   return { id: theme.id, label: theme.nameKr || theme.label || theme.id, change: median(values), count: values.length };
+}
+
+/**
+ * The theme's members over about a month to `session`: the median of their 1-month returns (ret1m) at that same session,
+ * the context 종목 머리's next sentence gives a report (CRM after a −15% month of enterprise software). Same members and
+ * floor as themeSessionMove.
+ */
+export function themeMonthMove(theme, rows, session) {
+  if (!theme?.id || !session) return null;
+  const members = new Set((Array.isArray(theme.leaders) && theme.leaders.length ? theme.leaders : (theme.subThemes || []).flatMap((sub) => sub?.tickers || []))
+    .map((sym) => String(sym || '').toUpperCase()).filter(Boolean));
+  const values = (Array.isArray(rows) ? rows : []).filter((row) => members.has(String(row?.sym || '').toUpperCase()) && day(row.factorSessionDate) === session)
+    .map((row) => readRowNumber(row, 'ret1m', 'calculation')).filter((value) => value != null);
+  if (values.length < TIE_MIN_MEMBERS) return null;
+  return { id: theme.id, label: theme.nameKr || theme.label || theme.id, change: median(values), count: values.length };
+}
+
+/**
+ * The index's own latest session when it is later than the stock's `session` (a KRX row still on 12/2 at 12/3 night while
+ * 코스피 closed 12/3): { id, label, change, date } or null. The stock's head then says where its market went since.
+ */
+export function laterIndexMove(history, index, session) {
+  if (!index?.id || !session) return null;
+  const last = buildCloseSeries(history, index.id).at(-1);
+  if (!last?.date || last.date <= session) return null;
+  const move = indexSessionMove(history, index, last.date);
+  return move ? { ...move, date: last.date } : null;
 }
 
 /**
@@ -137,8 +165,10 @@ export function stockSessionTie({ symbol, row, themes = [], themeId = null, rows
   const rebound = low ? reboundFromLow(bars, low, session) : null;
   const pieces = [theme ? compareSaid(change, { ...theme, label: `${theme.label} 테마` }, `theme:${theme.id}`, 'groupChange1d', session) : null,
     index ? compareSaid(change, index, index.id, 'change1d', session) : null].filter(Boolean);
-  if (!pieces.length && !rebound) return null;
+  const primary = themeId ? (Array.isArray(themes) ? themes : []).find((item) => item?.id === themeId) : null;
+  const month = primary ? themeMonthMove(primary, rows, session) : null;
+  const later = laterIndexMove(history, tieIndexFor(sym), session);
+  if (!pieces.length && !rebound && !month && !later) return null;
   const head = pieces.length ? say('{list}습니다.', { list: sayJoin(pieces, '고 ') }) : NOTHING;
-  const said = sayJoin([head, reboundSaid(rebound, sym)], ' ');
-  return said.text ? { ...said, parts: { theme, index, rebound } } : null;
+  return { ...sayJoin([head, reboundSaid(rebound, sym)], ' '), parts: { theme, index, rebound, month, later, session } };
 }

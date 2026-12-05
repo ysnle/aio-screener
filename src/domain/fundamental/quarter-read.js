@@ -26,7 +26,34 @@ export function parseQuarterHistory(text) {
     }));
 }
 
+/**
+ * A quarter whose net income carries a gain outside the business, read by rule from the filed quarters: its net margin
+ * stands at least ONE_OFF_MARGIN.ratio times the filer's other quarters' median and ONE_OFF_MARGIN.pp above it (the
+ * median positive, at least `others` other quarters). CRM's 2026-07 quarter (an investment gain) read 31.1% against
+ * 15.7–20.3%. Its EPS and the trailing PER that sums it are marked, so the outlier is not read as the business.
+ * @returns {Array<{ periodEnd: string, label: string, margin: number, median: number }>}
+ */
+export const ONE_OFF_MARGIN = Object.freeze({ ratio: 1.5, pp: 8, others: 4 });
+export function oneOffQuarters(quarters = []) {
+  const rows = (Array.isArray(quarters) ? quarters : []).filter((q) => isIsoDay(String(q?.periodEnd || '')) && q.revenue > 0 && Number.isFinite(q.netIncome))
+    .map((q) => ({ periodEnd: q.periodEnd, margin: q.netIncome / q.revenue * 100 }));
+  // A filed quarter's own margin (not a screener row field, so no readRowNumber).
+  return rows.flatMap((quarter) => {
+    const others = rows.filter((other) => other !== quarter).map((other) => other.margin).sort((a, b) => a - b);
+    if (others.length < ONE_OFF_MARGIN.others) return [];
+    const median = others.length % 2 ? others[(others.length - 1) / 2] : (others[others.length / 2 - 1] + others[others.length / 2]) / 2;
+    return median > 0 && quarter.margin >= median * ONE_OFF_MARGIN.ratio && quarter.margin - median >= ONE_OFF_MARGIN.pp ? [{ ...quarter, label: quarterLabel(quarter.periodEnd), median }] : [];
+  });
+}
+
 const DAY = 86400000;
+/** A trailing PER through a quarter end sums the filed quarters ending within this many days before it (four quarters). */
+export const TRAILING_QUARTERS_DAYS = 360;
+/** The one-off quarter (oneOffQuarters) inside the four a trailing PER through `through` (YYYY-MM-DD) sums, else null. */
+export function oneOffInTrailing(quarters, through) {
+  if (!through) return null;
+  return oneOffQuarters(quarters).find((item) => item.periodEnd <= through && Date.parse(through) - Date.parse(item.periodEnd) < TRAILING_QUARTERS_DAYS * DAY) || null;
+}
 function yearAgo(quarters, quarter) {
   const target = Date.parse(quarter.periodEnd) - 365 * DAY;
   return quarters.find((other) => Math.abs(Date.parse(other.periodEnd) - target) <= 20 * DAY) || null;

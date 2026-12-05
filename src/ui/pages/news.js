@@ -3,7 +3,7 @@ import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { renderBriefingRead } from '../components/briefing-read.js';
 import { renderScreenReading } from '../components/screen-reading.js';
-import { crossroadsForRoot } from '../components/macro-crossroads.js';
+import { crossroadsForRoot } from '../components/scenario-nav.js';
 import { closeBasis } from '../../domain/briefing/market-read.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { selectNewsItems, selectNewsStatus } from '../../state/selectors/news.js';
@@ -20,6 +20,9 @@ import { getNewsSurfaceControls, resetNewsFeedFilter, setNewsFeedFilter } from '
 import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
 import { articleFactReader } from '../../domain/news/article-facts.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
+import { nextOf } from '../../domain/market/story/day-narrative.js';
+import { shortDate } from '../../domain/content/date-labels.js';
+import { factWhen } from '../../domain/briefing/schedule.js';
 import { koreanFaceTitle, ledgerEventTitle } from '../../domain/news/untranslated-title.js';
 import { say } from '../../domain/shared/claim.js';
 import { directionOf } from '../../domain/shared/number.js';
@@ -279,6 +282,7 @@ function createArticleReader(root, factOf, day = null) {
     const tickers = earnings?.symbols?.length ? [...earnings.symbols] : earnings?.symbol ? [earnings.symbol] : extracted;
     // One badge per company — '$$삼성전자' and '$삼성전자' were the same symbol with a doubled marker.
     const entries = root?.AIO_TICKER_NAME_REGISTRY?.entries || {};
+    // The company the text names first leads (stories.js resolveNewsIssuers): badges, the ledger event and the reporter.
     const issuers = resolveNewsIssuers(item, tickers, entries);
     // An earnings story with no ledger event reads as its company's results ("세일즈포스 실적 발표"), the original under it.
     const reporter = earnings ? entries[issuers[0]]?.kr : '';
@@ -414,14 +418,23 @@ function createNewsCard(documentRef, root, item, index, readArticle) {
   const untranslated = /[가-힣]/.test(title || '') ? null : untranslatedMark(documentRef, item);
   if (untranslated) headline.appendChild(untranslated);
   body.appendChild(headline);
-  // The original headline under a translated one, small; the same words twice are said once.
+  // The original headline under a Korean one, folded: the face reads Korean only (12/4 the English titles stood under every
+  // substitute line); the same words twice are said once.
   const original = String(read.original || '').trim();
   if (original && /[가-힣]/.test(title || '') && original !== title && !/[가-힣]/.test(original)) {
+    const fold = documentRef.createElement('details');
+    fold.className = 'news-item-original-fold';
+    fold.dataset.foldKind = 'sources'; // the source's own words, off the Korean face
+    const summaryNode = documentRef.createElement('summary');
+    summaryNode.textContent = '원문 제목';
     const originalNode = documentRef.createElement('div');
     originalNode.className = 'news-item-original';
     originalNode.lang = 'en';
     originalNode.textContent = original;
-    body.appendChild(originalNode);
+    fold.append(summaryNode, originalNode);
+    // Opening the fold is not opening the article (the card's data-open-url delegation, dispatcher.js).
+    fold.addEventListener('click', (event) => event.stopPropagation());
+    body.appendChild(fold);
   }
   const fact = factLine(documentRef, read.fact);
   if (fact) {
@@ -787,6 +800,7 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
     }
     const holder = documentRef.createElement('li');
     const fold = documentRef.createElement('details');
+    fold.dataset.foldKind = 'sources'; // untranslated reports in their own words
     const summary = documentRef.createElement('summary');
     summary.className = 'nws-intraday-link';
     const event = members.every((member) => member.read.title === row.read.title) && /[가-힣]/.test(row.read.title || '') ? row.read.title : '';
@@ -939,6 +953,18 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
     items.push(li);
   }
   list.replaceChildren(...items);
+  // The next dated item as a labelled link line to 브리핑, which owns the schedule (day-narrative.js nextOf).
+  section.querySelector('.news-events__next')?.remove();
+  const next = day?.sessions?.us ? nextOf(day, day.sessions.us, Date.now()) : null;
+  if (next?.label) {
+    const go = documentRef.createElement('button');
+    go.type = 'button';
+    go.className = 'flow-next-link news-events__next';
+    go.dataset.action = 'showPage';
+    go.dataset.arg = 'briefing';
+    go.textContent = `다음 확인: ${factWhen(next)} ${next.label} → 브리핑`;
+    list.insertAdjacentElement('afterend', go);
+  }
   return rows;
 }
 
@@ -955,7 +981,14 @@ function render({ documentRef, root, store, route }) {
   // The AI reading of the closed bundle, while the cut on screen is the one it read (its date in Korea).
   if (route === 'market-news') {
     const cut = Date.parse(root?._serverDataMeta?.newsCycleEnd || '');
-    renderScreenReading({ documentRef, root, screen: 'news', shownBasis: Number.isFinite(cut) ? new Date(cut + 9 * 3600000).toISOString().slice(0, 10) : null, basisLabel: '08:00까지 24시간 보도 기준' });
+    const reading = { documentRef, root, screen: 'news', shownBasis: Number.isFinite(cut) ? new Date(cut + 9 * 3600000).toISOString().slice(0, 10) : null, basisLabel: '08:00까지 24시간 보도 기준' };
+    // The screen's own line is the head sentence of every news view, AI reading or not (DESIGN §6.1-1); without a reading the
+    // day narrative's news clauses (why, the topics the wires ran on) stand in its place. The story module is a lazy chunk here.
+    const read = renderScreenReading(reading);
+    import('../components/story-tie.js').then(({ renderStoryTie }) => {
+      const tie = renderStoryTie({ documentRef, root, screen: 'news', context: { headBefore: 'news-status-strip' } });
+      if (!read) renderScreenReading({ ...reading, rule: tie.rule });
+    }).catch(() => {});
   }
   if (route === 'briefing') {
     renderBriefingRead({ documentRef, root, store });

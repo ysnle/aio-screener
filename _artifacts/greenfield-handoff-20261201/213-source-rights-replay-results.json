@@ -1,0 +1,2013 @@
+{
+  "revision": "f84e4a5423f38f534f2ffc7afc937d1b97433071",
+  "observedClock": "2026-12-05T06:26:04Z",
+  "hashes": {
+    "reconciliation-status": "af61e409d4985b192f76ed2629c2d7a95b08f6e43bf7ba21a7cb17d3a7648c22",
+    "operations-status": "6aaa32feae2425b7928ff921c41e882d54c37916a3274ccaea7c4cc66d788cab",
+    "market-snapshot": "4225b5fa35ad413c359eeadf358d87616864e379e74b46217381fd3ebed3dfd4",
+    "data": "fa2ce8f34e9dfdc3cbc8c1420496e84fb81230c0c6239ca13bda7b1ef16009aa",
+    "macro-history": "cca6ef5af38e2835c36eb574ea5a6d0cf114c935fd31da51e9d2b3e431f16933",
+    "history": "6b722393798f0e5e4fb8c47376ff511c1fade6f82cf98536b6a75188d4ae4ec1",
+    "screener": "2db2e4cb77f0fa68cff46b5fad4ca6fd717115422a180271179b14796b3fd1ad"
+  },
+  "reconciliation": {
+    "at": "2026-12-05T03:16:19.103Z",
+    "counts": {
+      "PARTIAL": 14,
+      "MATCH": 4,
+      "BLOCKED": 4
+    },
+    "rows": [
+      {
+        "category": "market-quotes",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "tier0-coverage-lineage-provider-diversity",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "30m",
+        "consumers": [
+          "home",
+          "signal",
+          "charts",
+          "ticker",
+          "portfolio",
+          "screener"
+        ],
+        "artifacts": [
+          "public-data/market-snapshot.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "yahoo-chart",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          },
+          {
+            "id": "twelve-data",
+            "authority": "secondary",
+            "access": "optional-key",
+            "url": "https://twelvedata.com/docs"
+          }
+        ],
+        "checks": [
+          {
+            "id": "tier0-coverage-16-of-16",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "tier0-field-lineage-complete",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "independent-provider-reconciliation",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": "providerFamilies=1"
+          }
+        ]
+      },
+      {
+        "category": "volatility",
+        "status": "MATCH",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 3,
+        "required": 3,
+        "gate": "vix-vix3m-vvix-history",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "30m",
+        "consumers": [
+          "sentiment",
+          "signal"
+        ],
+        "artifacts": [
+          "public-data/market-snapshot.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "yahoo-volatility-indexes",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "vix-vix3m-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "vvix-daily-history-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/history.json",
+            "detail": null
+          },
+          {
+            "id": "vix3m-term-structure-history",
+            "status": "PASS",
+            "sourceArtifact": "public-data/history.json",
+            "detail": null
+          }
+        ]
+      },
+      {
+        "category": "fear-greed",
+        "status": "MATCH",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 3,
+        "required": 3,
+        "gate": "current-source-history",
+        "allowedUseCeiling": "reference",
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "30m",
+        "consumers": [
+          "home",
+          "sentiment",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "cnn-fear-greed",
+            "authority": "publisher",
+            "access": "public-web",
+            "url": "https://www.cnn.com/markets/fear-and-greed"
+          }
+        ],
+        "checks": [
+          {
+            "id": "current-score-and-observation",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "source-identified",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "history-minimum-60",
+            "status": "PASS",
+            "sourceArtifact": "public-data/history.json",
+            "detail": null
+          }
+        ]
+      },
+      {
+        "category": "put-call",
+        "status": "BLOCKED",
+        "rights": "OPERATOR_REQUIRED",
+        "promotable": false,
+        "observed": 0,
+        "required": 1,
+        "gate": "retired-terms",
+        "allowedUseCeiling": null,
+        "producer": "none (retired 2026-11-04)",
+        "cadence": "daily",
+        "consumers": [
+          "sentiment"
+        ],
+        "artifacts": [
+          "public-data/reconciliation-status.json"
+        ],
+        "origins": [
+          {
+            "id": "cboe-daily-statistics",
+            "authority": "official-exchange",
+            "access": "written-consent-required",
+            "url": "https://www.cboe.com/us/options/market_statistics/daily/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "redistribution-rights",
+            "status": "FAIL",
+            "sourceArtifact": "operator/provider-contract",
+            "detail": "Cboe statistics need prior written consent to copy, store or redistribute."
+          }
+        ]
+      },
+      {
+        "category": "aaii",
+        "status": "PARTIAL",
+        "rights": "OPERATOR_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "public-web-reference-with-rights-boundary",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:fetchAaiiSentiment",
+        "cadence": "weekly",
+        "consumers": [
+          "sentiment"
+        ],
+        "artifacts": [
+          "public-data/data.json",
+          "public-data/structural-data-research.json",
+          "public-data/reconciliation-status.json"
+        ],
+        "origins": [
+          {
+            "id": "aaii-sentiment-survey",
+            "authority": "publisher",
+            "access": "public-web-terms-apply",
+            "url": "https://www.aaii.com/sentimentsurvey/sent_results?adv=yes"
+          },
+          {
+            "id": "jina-reader-relay",
+            "authority": "relay",
+            "access": "public-best-effort",
+            "url": "https://r.jina.ai/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "public-web-current-reference",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "AAII weekly public observation is retained as reference-only."
+          },
+          {
+            "id": "publisher-source-lineage",
+            "status": "PASS",
+            "sourceArtifact": "public-data/structural-data-research.json",
+            "detail": null
+          },
+          {
+            "id": "redistribution-rights-for-trading",
+            "status": "FAIL",
+            "sourceArtifact": "operator/provider-contract",
+            "detail": "Public web observation is not licensed for trading-gate promotion."
+          }
+        ]
+      },
+      {
+        "category": "naaim",
+        "status": "BLOCKED",
+        "rights": "OPERATOR_REQUIRED",
+        "promotable": false,
+        "observed": 0,
+        "required": 3,
+        "gate": "latest-public-reference-with-rights-boundary",
+        "allowedUseCeiling": null,
+        "producer": "none (retired 2026-10-13)",
+        "cadence": "weekly",
+        "consumers": [
+          "sentiment"
+        ],
+        "artifacts": [
+          "public-data/structural-data-research.json",
+          "public-data/reconciliation-status.json"
+        ],
+        "origins": [
+          {
+            "id": "naaim-exposure-index",
+            "authority": "publisher",
+            "access": "public-web-terms-apply",
+            "url": "https://naaim.org/programs/naaim-exposure-index/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "latest-public-reference",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "Last public NAAIM value is retained with its observation date."
+          },
+          {
+            "id": "current-freshness",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "The public page is stale after its subscription transition."
+          },
+          {
+            "id": "redistribution-rights-for-trading",
+            "status": "FAIL",
+            "sourceArtifact": "operator/provider-contract",
+            "detail": "NAAIM page requires subscription for current access."
+          }
+        ]
+      },
+      {
+        "category": "investors-intelligence",
+        "status": "BLOCKED",
+        "rights": "OPERATOR_REQUIRED",
+        "promotable": false,
+        "observed": 0,
+        "required": 1,
+        "gate": "subscriber-current",
+        "allowedUseCeiling": null,
+        "producer": "operator/provider-contract",
+        "cadence": "weekly",
+        "consumers": [
+          "sentiment"
+        ],
+        "artifacts": [
+          "public-data/reconciliation-status.json"
+        ],
+        "origins": [
+          {
+            "id": "investors-intelligence-advisors-sentiment",
+            "authority": "publisher",
+            "access": "subscriber",
+            "url": "https://www.investorsintelligence.com/subscribe/packages"
+          }
+        ],
+        "checks": [
+          {
+            "id": "subscriber-current",
+            "status": "FAIL",
+            "sourceArtifact": "operator/provider-contract",
+            "detail": "Subscriber value unavailable; extrapolation forbidden."
+          }
+        ]
+      },
+      {
+        "category": "us-breadth",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "aio-universe-plus-official-exchange",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:enrichScreener",
+        "cadence": "6h",
+        "consumers": [
+          "breadth",
+          "signal",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/screener.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "aio-us-universe-breadth",
+            "authority": "derived",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "aio-us-universe-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/screener.json",
+            "detail": null
+          },
+          {
+            "id": "aio-us-universe-source-labelled",
+            "status": "PASS",
+            "sourceArtifact": "public-data/screener.json",
+            "detail": null
+          },
+          {
+            "id": "official-exchange-breadth",
+            "status": "FAIL",
+            "sourceArtifact": "official-exchange-provider",
+            "detail": "AIO-universe breadth is not official exchange breadth."
+          }
+        ]
+      },
+      {
+        "category": "kr-breadth",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "aio-universe-plus-approved-kr-source",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:enrichScreener",
+        "cadence": "6h",
+        "consumers": [
+          "breadth",
+          "signal",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/screener.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "aio-kr-universe-breadth",
+            "authority": "derived",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          },
+          {
+            "id": "naver-sisejson-daily",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://api.finance.naver.com/siseJson.naver"
+          },
+          {
+            "id": "krx-market-data",
+            "authority": "official-exchange",
+            "access": "operator-rights-required",
+            "url": "https://data.krx.co.kr/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "aio-kr-universe-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/screener.json",
+            "detail": null
+          },
+          {
+            "id": "aio-kr-universe-source-labelled",
+            "status": "PASS",
+            "sourceArtifact": "public-data/screener.json",
+            "detail": null
+          },
+          {
+            "id": "official-kr-exchange-breadth",
+            "status": "FAIL",
+            "sourceArtifact": "approved-krx-provider",
+            "detail": "Approved official KR breadth source is not configured."
+          }
+        ]
+      },
+      {
+        "category": "breadth-history",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 1,
+        "required": 2,
+        "gate": "durable-daily-history",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:updateScreenerBreadthHistory",
+        "cadence": "6h",
+        "consumers": [
+          "breadth",
+          "charts"
+        ],
+        "artifacts": [
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "aio-universe-adjusted-close-history",
+            "authority": "derived",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "durable-daily-breadth-history-60",
+            "status": "PASS",
+            "sourceArtifact": "public-data/history.json",
+            "detail": "rows=272"
+          },
+          {
+            "id": "mcclellan-advance-decline-source",
+            "status": "FAIL",
+            "sourceArtifact": "official-exchange-provider",
+            "detail": "Durable exchange A/D producer is unavailable."
+          }
+        ]
+      },
+      {
+        "category": "treasury-curve",
+        "status": "MATCH",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 4,
+        "required": 4,
+        "gate": "official-five-point-curve",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:fetchFred",
+        "cadence": "daily",
+        "consumers": [
+          "macro",
+          "fxbond",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "us-treasury-daily-par-curve",
+            "authority": "official-government",
+            "access": "public-web",
+            "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"
+          },
+          {
+            "id": "fred-h15-treasury",
+            "authority": "official-government-relay",
+            "access": "api-key",
+            "url": "https://fred.stlouisfed.org/docs/api/fred/series_observations.html"
+          },
+          {
+            "id": "yahoo-treasury-indexes",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "10y-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "13w-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "five-point-official-curve-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "FRED DGS2/DGS5/DGS10/DGS20/DGS30 official observations; observation dates, not fetch time, drive freshness."
+          },
+          {
+            "id": "10y-2y-official-spread-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          }
+        ]
+      },
+      {
+        "category": "hy-oas",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "fred-current-plus-cross-check",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:fetchFred",
+        "cadence": "daily",
+        "consumers": [
+          "fxbond",
+          "signal",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json"
+        ],
+        "origins": [
+          {
+            "id": "fred-baml-hy-oas",
+            "authority": "official-government-relay",
+            "access": "api-key",
+            "rights": "owner-permission-required",
+            "owner": "ICE Data Indices",
+            "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+          },
+          {
+            "id": "fred-baml-hy-oas-public-csv",
+            "authority": "official-government-relay",
+            "access": "public-download",
+            "rights": "owner-permission-required",
+            "owner": "ICE Data Indices",
+            "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2"
+          }
+        ],
+        "checks": [
+          {
+            "id": "fred-hy-oas-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "fred-source-identified",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "independent-spread-reconciliation",
+            "status": "FAIL",
+            "sourceArtifact": "secondary-credit-spread-provider",
+            "detail": "No independent spread-level cross-check is configured."
+          }
+        ]
+      },
+      {
+        "category": "cpi-pce",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 1,
+        "required": 2,
+        "gate": "bls-bea-official-release",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "release",
+        "consumers": [
+          "macro",
+          "briefing",
+          "signal"
+        ],
+        "artifacts": [
+          "public-data/data.json"
+        ],
+        "origins": [
+          {
+            "id": "bls-public-data",
+            "authority": "official-government",
+            "access": "public-api",
+            "url": "https://www.bls.gov/bls/api_features.htm"
+          },
+          {
+            "id": "bea-nipa-api",
+            "authority": "official-government",
+            "access": "public-api",
+            "url": "https://apps.bea.gov/api/"
+          },
+          {
+            "id": "fred-macro-relay",
+            "authority": "official-government-relay",
+            "access": "api-key",
+            "url": "https://fred.stlouisfed.org/docs/api/fred/series_observations.html"
+          }
+        ],
+        "checks": [
+          {
+            "id": "bls-cpi-official-current-release",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "bea-pce-official-current-release",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          }
+        ]
+      },
+      {
+        "category": "employment-wages",
+        "status": "MATCH",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 3,
+        "required": 3,
+        "gate": "bls-employment-wages",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:fetchBlsSeries",
+        "cadence": "release",
+        "consumers": [
+          "macro",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json"
+        ],
+        "origins": [
+          {
+            "id": "bls-public-data",
+            "authority": "official-government",
+            "access": "public-api",
+            "url": "https://www.bls.gov/bls/api_features.htm"
+          }
+        ],
+        "checks": [
+          {
+            "id": "bls-unemployment",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "bls-nonfarm-payroll",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "bls-average-hourly-earnings",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          }
+        ]
+      },
+      {
+        "category": "retail-housing-ism",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "retail-housing-ism-release-aware",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:fetchFred",
+        "cadence": "release",
+        "consumers": [
+          "macro",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json"
+        ],
+        "origins": [
+          {
+            "id": "fred-retail-housing",
+            "authority": "official-government-relay",
+            "access": "api-key",
+            "url": "https://fred.stlouisfed.org/docs/api/fred/series_observations.html"
+          },
+          {
+            "id": "ism-report-on-business",
+            "authority": "publisher",
+            "access": "not-configured",
+            "url": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "fred-retail-sales",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "fred-housing-starts",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "release-aware-ism",
+            "status": "FAIL",
+            "sourceArtifact": "ism-official-provider",
+            "detail": "Release-aware ISM adapter is not configured."
+          }
+        ]
+      },
+      {
+        "category": "central-bank-policy",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 1,
+        "required": 2,
+        "gate": "multi-central-bank-current-registry",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs + official calendar registry",
+        "cadence": "daily-audit/event-refresh",
+        "consumers": [
+          "macro",
+          "fxbond",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json"
+        ],
+        "origins": [
+          {
+            "id": "fred-fedfunds",
+            "authority": "official-government-relay",
+            "access": "api-key",
+            "url": "https://fred.stlouisfed.org/series/FEDFUNDS"
+          },
+          {
+            "id": "federal-reserve-fomc",
+            "authority": "official-central-bank",
+            "access": "public-web",
+            "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+          },
+          {
+            "id": "bok-ecb-boj-boe",
+            "authority": "official-central-banks",
+            "access": "partially-configured",
+            "url": "https://www.bis.org/cbanks.htm"
+          }
+        ],
+        "checks": [
+          {
+            "id": "fed-rate-official-series",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "multi-central-bank-current-registry",
+            "status": "FAIL",
+            "sourceArtifact": "official-central-bank-registry",
+            "detail": "BOK/ECB/BOJ/BOE point-level automatic reconciliation is incomplete."
+          }
+        ]
+      },
+      {
+        "category": "macro-calendar",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 1,
+        "required": 2,
+        "gate": "multi-agency-release-calendar",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:writeMacroCalendar + scripts/lib/official-calendars.mjs + calendar registry",
+        "cadence": "daily-audit/event-refresh",
+        "consumers": [
+          "macro",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/macro-calendar.json",
+          "public-data/data.json",
+          "js/aio-data.js"
+        ],
+        "origins": [
+          {
+            "id": "fomc-calendar",
+            "authority": "official-central-bank",
+            "access": "public-web",
+            "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+          },
+          {
+            "id": "bls-release-calendar",
+            "authority": "official-government",
+            "access": "public-web",
+            "url": "https://www.bls.gov/schedule/"
+          },
+          {
+            "id": "bea-release-schedule",
+            "authority": "official-government",
+            "access": "public-web",
+            "url": "https://www.bea.gov/news/schedule"
+          },
+          {
+            "id": "ism-release-rule",
+            "authority": "publisher-rule",
+            "access": "computed-from-published-rule",
+            "url": "https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "bea-next-release",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": null
+          },
+          {
+            "id": "multi-agency-release-aware-calendar",
+            "status": "FAIL",
+            "sourceArtifact": "official-release-calendars",
+            "detail": "BLS/FOMC/BEA multi-agency release-triggered ingestion is incomplete."
+          }
+        ]
+      },
+      {
+        "category": "news",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "cycle-lineage-content-depth",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs:fetchNews",
+        "cadence": "30m",
+        "consumers": [
+          "home",
+          "briefing",
+          "market-news",
+          "ticker",
+          "screener"
+        ],
+        "artifacts": [
+          "public-data/data.json",
+          "public-data/telegram-digest.json"
+        ],
+        "origins": [
+          {
+            "id": "publisher-rss-and-google-news",
+            "authority": "publisher-aggregation",
+            "access": "public-rss",
+            "url": "https://news.google.com/rss"
+          },
+          {
+            "id": "telegram-public-web",
+            "authority": "untrusted-reference",
+            "access": "public-web",
+            "url": "https://t.me/s/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "completed-cycle-minimum-10",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "count=174"
+          },
+          {
+            "id": "article-lineage-95pct",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "coverage=100.0%"
+          },
+          {
+            "id": "full-content-evidence",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/data.json",
+            "detail": "Headline-only feeds cannot certify article-level claims."
+          }
+        ]
+      },
+      {
+        "category": "commodities-fx",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 3,
+        "required": 4,
+        "gate": "current-plus-settlement-spot-contract",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "30m",
+        "consumers": [
+          "home",
+          "fxbond",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/market-snapshot.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "yahoo-cross-asset",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          },
+          {
+            "id": "twelve-data-cross-check",
+            "authority": "secondary",
+            "access": "optional-key",
+            "url": "https://twelvedata.com/docs"
+          }
+        ],
+        "checks": [
+          {
+            "id": "tier0-wti-gold-dxy-krw-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "fx-daily-history-60",
+            "status": "PASS",
+            "sourceArtifact": "public-data/history.json",
+            "detail": null
+          },
+          {
+            "id": "fx-official-provider-reconciliation",
+            "status": "PASS",
+            "sourceArtifact": "public-data/data.json:providerCrossChecks.fx",
+            "detail": "FRED DEXKOUS(H.10)와 같은 시점의 공급자 종가가 선언 허용폭 안에서 일치한다."
+          },
+          {
+            "id": "settlement-vs-spot-contract",
+            "status": "FAIL",
+            "sourceArtifact": "market-data-field-contract",
+            "detail": "Settlement, futures, and spot bases are not fully reconciled."
+          }
+        ]
+      },
+      {
+        "category": "global-indices",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 1,
+        "required": 2,
+        "gate": "us-plus-non-us-session-history",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "30m",
+        "consumers": [
+          "home",
+          "briefing",
+          "charts"
+        ],
+        "artifacts": [
+          "public-data/market-snapshot.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "yahoo-global-indices",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "us-major-indices-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "non-us-major-indices-current",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          }
+        ]
+      },
+      {
+        "category": "crypto",
+        "status": "PARTIAL",
+        "rights": "REVIEW_REQUIRED",
+        "promotable": false,
+        "observed": 2,
+        "required": 3,
+        "gate": "current-history-provider-diversity",
+        "allowedUseCeiling": null,
+        "producer": "scripts/fetch-data.mjs",
+        "cadence": "30m",
+        "consumers": [
+          "home",
+          "briefing"
+        ],
+        "artifacts": [
+          "public-data/data.json",
+          "public-data/market-snapshot.json",
+          "public-data/history.json"
+        ],
+        "origins": [
+          {
+            "id": "yahoo-crypto",
+            "authority": "secondary",
+            "access": "public-unofficial",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/"
+          },
+          {
+            "id": "coingecko-simple-price",
+            "authority": "secondary",
+            "access": "public-best-effort",
+            "url": "https://docs.coingecko.com/reference/simple-price"
+          }
+        ],
+        "checks": [
+          {
+            "id": "btc-eth-current",
+            "status": "PASS",
+            "sourceArtifact": "public-data/market-snapshot.json",
+            "detail": null
+          },
+          {
+            "id": "btc-daily-history-60",
+            "status": "PASS",
+            "sourceArtifact": "public-data/history.json",
+            "detail": null
+          },
+          {
+            "id": "independent-24x7-provider-reconciliation",
+            "status": "FAIL",
+            "sourceArtifact": "public-data/data.json:providerCrossChecks.crypto",
+            "detail": "CoinGecko comparison requires both assets within 2% of the canonical snapshot."
+          }
+        ]
+      },
+      {
+        "category": "kr-macro-vkospi-supply",
+        "status": "BLOCKED",
+        "rights": "OPERATOR_REQUIRED",
+        "promotable": false,
+        "observed": 0,
+        "required": 1,
+        "gate": "approved-krx-provider-and-rights",
+        "allowedUseCeiling": null,
+        "producer": "scripts/refresh-web-research.mjs official references (bok.or.kr, kostat.go.kr releases) + approved-KRX adapters",
+        "cadence": "daily",
+        "consumers": [
+          "macro",
+          "briefing",
+          "themes"
+        ],
+        "artifacts": [
+          "public-data/reconciliation-status.json"
+        ],
+        "origins": [
+          {
+            "id": "bok-official-page",
+            "authority": "official-central-bank",
+            "access": "public-web",
+            "url": "https://www.bok.or.kr/portal/singl/baseRate/list.do"
+          },
+          {
+            "id": "kostat-cpi-release",
+            "authority": "official-government",
+            "access": "public-web",
+            "url": "https://kostat.go.kr/board.es?mid=a10301010000&bid=245"
+          },
+          {
+            "id": "krx-koscom",
+            "authority": "official-exchange",
+            "access": "operator-rights-required",
+            "url": "https://data.krx.co.kr/"
+          }
+        ],
+        "checks": [
+          {
+            "id": "approved-krx-koscom-rights",
+            "status": "FAIL",
+            "sourceArtifact": "operator/provider-contract",
+            "detail": "Approved KRX/Koscom provider and VKOSPI rights are unresolved."
+          }
+        ]
+      }
+    ],
+    "replayDiffs": [],
+    "criticalCount": 8
+  },
+  "operations": {
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "reconciliation": {
+      "tier0": {
+        "status": "MATCH",
+        "artifact": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "uiEvidence": "same-revision-contract",
+        "observedAtComplete": true
+      },
+      "artifact": "public-data/reconciliation-status.json",
+      "categoryCount": 22,
+      "overall": "PARTIAL",
+      "counts": {
+        "PARTIAL": 14,
+        "MATCH": 4,
+        "BLOCKED": 4
+      },
+      "closure": {
+        "complete": false,
+        "unresolvedCategories": [
+          "market-quotes",
+          "put-call",
+          "aaii",
+          "naaim",
+          "investors-intelligence",
+          "us-breadth",
+          "kr-breadth",
+          "breadth-history",
+          "hy-oas",
+          "cpi-pce",
+          "retail-housing-ism",
+          "central-bank-policy",
+          "macro-calendar",
+          "news",
+          "commodities-fx",
+          "global-indices",
+          "crypto",
+          "kr-macro-vkospi-supply"
+        ],
+        "partialCategories": [
+          "market-quotes",
+          "aaii",
+          "us-breadth",
+          "kr-breadth",
+          "breadth-history",
+          "hy-oas",
+          "cpi-pce",
+          "retail-housing-ism",
+          "central-bank-policy",
+          "macro-calendar",
+          "news",
+          "commodities-fx",
+          "global-indices",
+          "crypto"
+        ],
+        "operatorRequiredCategories": [
+          "put-call",
+          "naaim",
+          "investors-intelligence",
+          "kr-macro-vkospi-supply"
+        ],
+        "policyBlockedCategories": [
+          "put-call",
+          "naaim",
+          "investors-intelligence",
+          "kr-macro-vkospi-supply"
+        ],
+        "runtimeBlockedCategories": [],
+        "sourceRegistry": {
+          "categoryCount": 22,
+          "dailyAuditCoverage": 22,
+          "criticalDataGaps": [
+            {
+              "id": "point-in-time-fundamentals",
+              "priority": "P0",
+              "status": "PARTIAL",
+              "reason": "SEC-covered annual facts now retain append-only filing observations and can be reconstructed by accepted/filed time; coverage still converges in bounded batches and does not supply historical prices or non-SEC issuers.",
+              "requiredOrigin": "SEC companyfacts plus submissions acceptanceDateTime",
+              "allowedInterimUse": "filing-as-of research; valuation only with contemporaneous price",
+              "implementedScope": "sec-pit-facts.v1 history and deterministic as-of selector",
+              "remainingLimit": "bounded SEC coverage, older accession acceptance timestamps, historical prices and non-US issuers",
+              "validationGate": "scripts/ci-professional-data-gap-check.mjs"
+            },
+            {
+              "id": "historical-universe-and-corporate-actions",
+              "priority": "P0",
+              "status": "BLOCKED",
+              "reason": "Delisted securities, membership windows, ticker mapping and split/dividend factors are incomplete.",
+              "requiredOrigin": "PIT membership, map files and factor files",
+              "allowedInterimUse": "no predictive promotion"
+            },
+            {
+              "id": "independent-quote-reconciliation",
+              "priority": "P0",
+              "status": "BLOCKED",
+              "reason": "Tier-0 and rendered quotes lack a redistribution-approved independent comparison plane.",
+              "requiredOrigin": "licensed quote provider",
+              "allowedInterimUse": "reference with source/session labels"
+            },
+            {
+              "id": "official-exchange-breadth",
+              "priority": "P1",
+              "status": "BLOCKED",
+              "reason": "AIO-universe breadth does not replace exchange A/D and new-high/new-low data.",
+              "requiredOrigin": "NYSE/Nasdaq/KRX approved feed",
+              "allowedInterimUse": "AIO-universe participation only"
+            },
+            {
+              "id": "earnings-revisions-and-guidance",
+              "priority": "P1",
+              "status": "BLOCKED",
+              "reason": "Consensus revisions, surprise history and guidance need a licensed or explicitly permitted source.",
+              "requiredOrigin": "licensed estimates plus SEC filings",
+              "allowedInterimUse": "filed actuals and dated news only"
+            },
+            {
+              "id": "short-interest-and-options-flow",
+              "priority": "P1",
+              "status": "BLOCKED",
+              "reason": "Short interest, borrow cost, options Greeks/IV surface and flow require specialized feeds.",
+              "requiredOrigin": "FINRA/exchange/OPRA or licensed vendor",
+              "allowedInterimUse": "Cboe aggregate put/call and delayed VIX only"
+            },
+            {
+              "id": "insider-and-institutional-filings",
+              "priority": "P1",
+              "status": "PARTIAL",
+              "reason": "Seven manager 13F holdings, adjacent-quarter changes and twelve-quarter history are normalized and source-linked; Forms 3/4/5 and 13D/G are not yet normalized.",
+              "requiredOrigin": "SEC EDGAR",
+              "allowedInterimUse": "reported-period institutional reference only",
+              "implementedScope": "verified 13F metadata, holdings, changes and history",
+              "remainingLimit": "insider Forms 3/4/5, beneficial ownership 13D/G and complete CUSIP-to-ticker master",
+              "validationGate": "scripts/ci-masters-contract-check.mjs"
+            },
+            {
+              "id": "portfolio-risk-attribution",
+              "priority": "P2",
+              "status": "PARTIAL",
+              "reason": "Browser-side VaR/CVaR, drawdown, benchmark beta/alpha, correlation, stress and return/risk contribution are implemented; institutional factor models and capacity remain unavailable.",
+              "requiredOrigin": "adjusted OHLCV plus benchmark/factor series",
+              "allowedInterimUse": "historical research with survivorship and provider limitations",
+              "implementedScope": "3-month daily risk plus up-to-10-year monthly benchmark and component attribution",
+              "remainingLimit": "licensed factor returns, transaction costs, liquidity/capacity and survivorship-free histories",
+              "validationGate": "scripts/ci-professional-data-gap-check.mjs"
+            }
+          ]
+        },
+        "sourceRevision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "sourceArtifacts": [
+          "public-data/data.json",
+          "public-data/market-snapshot.json",
+          "public-data/screener.json",
+          "public-data/history.json"
+        ]
+      },
+      "rawProducerClaimGate": "not_applicable_for_quote_plane"
+    },
+    "providers": {
+      "yahoo": {
+        "rights": "REVIEW_REQUIRED",
+        "use": "reference",
+        "statusCode": "RIGHTS_REVIEW_REQUIRED"
+      },
+      "fred": {
+        "rights": "REVIEW_REQUIRED",
+        "use": "official-series",
+        "status": "CURRENT",
+        "statusCode": "RIGHTS_REVIEW_REQUIRED"
+      },
+      "sec": {
+        "rights": "REVIEW_REQUIRED",
+        "use": "filing-evidence",
+        "statusCode": "RIGHTS_REVIEW_REQUIRED"
+      }
+    }
+  },
+  "quoteRows": {
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "audit": {
+        "ok": true,
+        "measured": {
+          "required": 16,
+          "observed": 16,
+          "ratio": 1
+        },
+        "declared": {
+          "required": 16,
+          "observed": 16,
+          "tier0Required": 16,
+          "tier0Observed": 16,
+          "tier1Required": 5,
+          "tier1Observed": 5
+        },
+        "declaredMatchesMeasured": true,
+        "tier1": {
+          "required": 5,
+          "observed": 5,
+          "complete": true
+        },
+        "missing": [],
+        "duplicates": [],
+        "unknown": [],
+        "unitMismatches": [],
+        "metricMismatches": [],
+        "valueKindMismatches": [],
+        "registry": {}
+      }
+    },
+    "uses": [
+      {
+        "id": "^GSPC",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "^IXIC",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "^DJI",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "^RUT",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "^VIX",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "^VIX3M",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "^KS11",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "reference-only",
+        "normalizedUse": "reference",
+        "rightsId": null,
+        "quality": "CLOSED_CURRENT"
+      },
+      {
+        "id": "^KQ11",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "reference-only",
+        "normalizedUse": "reference",
+        "rightsId": null,
+        "quality": "CLOSED_CURRENT"
+      },
+      {
+        "id": "KRW=X",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "^TNX",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "^IRX",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "DX-Y.NYB",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "CL=F",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "GC=F",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "BTC-USD",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "ETH-USD",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "SOXX",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "CURRENT"
+      },
+      {
+        "id": "ES=F",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "NQ=F",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "current-with-session-and-delay-gate",
+        "normalizedUse": "decision",
+        "rightsId": null,
+        "quality": "DELAYED"
+      },
+      {
+        "id": "^N225",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "reference-only",
+        "normalizedUse": "reference",
+        "rightsId": null,
+        "quality": "CLOSED_CURRENT"
+      },
+      {
+        "id": "^HSI",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "rawUse": "reference-only",
+        "normalizedUse": "reference",
+        "rightsId": null,
+        "quality": "CLOSED_CURRENT"
+      }
+    ]
+  },
+  "ice": [
+    {
+      "key": "hyOas",
+      "count": 786,
+      "from": "2023-12-05",
+      "through": "2026-12-03",
+      "latest": 3.48,
+      "fields": [
+        "id",
+        "label",
+        "frequency",
+        "unit",
+        "fetchedAt",
+        "stale",
+        "observations"
+      ],
+      "rightsId": null,
+      "allowedUse": null
+    },
+    {
+      "key": "igOas",
+      "count": 785,
+      "from": "2023-12-05",
+      "through": "2026-12-03",
+      "latest": 0.93,
+      "fields": [
+        "id",
+        "label",
+        "frequency",
+        "unit",
+        "fetchedAt",
+        "stale",
+        "observations"
+      ],
+      "rightsId": null,
+      "allowedUse": null
+    },
+    {
+      "key": "bbOas",
+      "count": 786,
+      "from": "2023-12-05",
+      "through": "2026-12-03",
+      "latest": 2.04,
+      "fields": [
+        "id",
+        "label",
+        "frequency",
+        "unit",
+        "fetchedAt",
+        "stale",
+        "observations"
+      ],
+      "rightsId": null,
+      "allowedUse": null
+    },
+    {
+      "key": "bOas",
+      "count": 786,
+      "from": "2023-12-05",
+      "through": "2026-12-03",
+      "latest": 3.81,
+      "fields": [
+        "id",
+        "label",
+        "frequency",
+        "unit",
+        "fetchedAt",
+        "stale",
+        "observations"
+      ],
+      "rightsId": null,
+      "allowedUse": null
+    },
+    {
+      "key": "cccOas",
+      "count": 786,
+      "from": "2023-12-05",
+      "through": "2026-12-03",
+      "latest": 13.5,
+      "fields": [
+        "id",
+        "label",
+        "frequency",
+        "unit",
+        "fetchedAt",
+        "stale",
+        "observations"
+      ],
+      "rightsId": null,
+      "allowedUse": null
+    }
+  ],
+  "policyProbes": {
+    "probes": [
+      {
+        "rightsId": "REVIEW_REQUIRED",
+        "eligibleHelper": false,
+        "decision": false,
+        "errors": [
+          "decision_rights_ineligible"
+        ]
+      },
+      {
+        "rightsId": "UNKNOWN",
+        "eligibleHelper": false,
+        "decision": false,
+        "errors": [
+          "rights_id_invalid",
+          "decision_rights_ineligible"
+        ]
+      },
+      {
+        "rightsId": "OPERATOR_REQUIRED",
+        "eligibleHelper": true,
+        "decision": true,
+        "errors": []
+      },
+      {
+        "rightsId": "UNAVAILABLE",
+        "eligibleHelper": true,
+        "decision": true,
+        "errors": []
+      },
+      {
+        "rightsId": "DENIED",
+        "eligibleHelper": false,
+        "decision": false,
+        "errors": [
+          "decision_rights_ineligible"
+        ]
+      },
+      {
+        "rightsId": "BLOCKED",
+        "eligibleHelper": false,
+        "decision": false,
+        "errors": [
+          "decision_rights_ineligible"
+        ]
+      },
+      {
+        "rightsId": "REVOKED",
+        "eligibleHelper": false,
+        "decision": false,
+        "errors": [
+          "decision_rights_ineligible"
+        ]
+      },
+      {
+        "rightsId": "VERIFIED",
+        "eligibleHelper": true,
+        "decision": true,
+        "errors": []
+      },
+      {
+        "rightsId": "PUBLIC_REFERENCE",
+        "eligibleHelper": true,
+        "decision": true,
+        "errors": []
+      },
+      {
+        "rightsId": "fixture-unregistered",
+        "eligibleHelper": true,
+        "decision": true,
+        "errors": []
+      },
+      {
+        "rightsId": "",
+        "eligibleHelper": false,
+        "decision": false,
+        "errors": [
+          "rights_id_invalid",
+          "decision_rights_ineligible"
+        ]
+      }
+    ],
+    "displayRights": [
+      {
+        "rightsId": "DENIED",
+        "runtimeDisplay": true,
+        "runtimeDecision": false
+      },
+      {
+        "rightsId": "BLOCKED",
+        "runtimeDisplay": true,
+        "runtimeDecision": false
+      },
+      {
+        "rightsId": "REVIEW_REQUIRED",
+        "runtimeDisplay": true,
+        "runtimeDecision": false
+      },
+      {
+        "rightsId": "UNAVAILABLE",
+        "runtimeDisplay": true,
+        "runtimeDecision": false
+      },
+      {
+        "rightsId": "",
+        "runtimeDisplay": true,
+        "runtimeDecision": false
+      }
+    ],
+    "degraded": [
+      {
+        "status": "stale",
+        "now": "reference-only",
+        "original": "decision"
+      },
+      {
+        "status": "failed",
+        "now": "reference-only",
+        "original": "decision"
+      },
+      {
+        "status": "ok",
+        "now": "decision",
+        "original": null
+      },
+      {
+        "status": "retained",
+        "now": "reference-only",
+        "original": "decision"
+      },
+      {
+        "status": "missing",
+        "now": "reference-only",
+        "original": "decision"
+      },
+      {
+        "status": "blocked",
+        "now": "reference-only",
+        "original": "decision"
+      }
+    ],
+    "chronology": {
+      "initialRightsId": "VERIFIED",
+      "whenOnlyRightsEffectiveAtAdvanced": "VERIFIED",
+      "whenFetchedAtAlsoAdvanced": "REVOKED",
+      "rightsEffectiveAtSurvivedEvidenceProjection": false
+    }
+  },
+  "regimeCases": [
+    {
+      "name": "current-published-ice",
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "overall": "부담 우세",
+      "asOf": "2026-12-03",
+      "state": "neutral",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "42"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/3"
+    },
+    {
+      "name": "snapshot-removed-history-retained",
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "overall": "부담 우세",
+      "asOf": "2026-12-03",
+      "state": "neutral",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "42"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/3"
+    },
+    {
+      "name": "history-and-snapshot-removed",
+      "counts": {
+        "favorable": 1,
+        "neutral": 1,
+        "burden": 3,
+        "unknown": 1
+      },
+      "overall": "부담 우세",
+      "asOf": "2026-12-03",
+      "state": "unknown",
+      "evidence": [
+        [
+          "공포·탐욕 (참고)",
+          "42"
+        ],
+        [
+          "판정 사유",
+          "기록 없음"
+        ]
+      ],
+      "basis": "미수신"
+    },
+    {
+      "name": "mock-denied-rights-metadata-only",
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "overall": "부담 우세",
+      "asOf": "2026-12-03",
+      "state": "neutral",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "42"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/3"
+    },
+    {
+      "name": "fear-greed-low",
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "overall": "부담 우세",
+      "asOf": "2026-12-03",
+      "state": "neutral",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "1"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/3"
+    },
+    {
+      "name": "fear-greed-high",
+      "counts": {
+        "favorable": 1,
+        "neutral": 2,
+        "burden": 3,
+        "unknown": 0
+      },
+      "overall": "부담 우세",
+      "asOf": "2026-12-03",
+      "state": "neutral",
+      "evidence": [
+        [
+          "하이일드 스프레드",
+          "348bp (5거래일(11/25 → 12/3) -29bp, 20거래일(11/4 → 12/3) +16bp)"
+        ],
+        [
+          "공포·탐욕 (참고)",
+          "99"
+        ],
+        [
+          "석 달 변화 (하이일드 / CCC / 투자등급)",
+          "하이일드 +78bp(270→348bp) / CCC +280bp / 투자등급 +13bp(93bp)"
+        ],
+        [
+          "판정 사유",
+          "CCC 등급 확대로 양호 제한"
+        ]
+      ],
+      "basis": "12/3"
+    }
+  ],
+  "browserDataGate": {
+    "paired": {
+      "status": "ready",
+      "total": 22
+    },
+    "mismatched": "stale",
+    "missingReconciliation": {
+      "status": "unavailable",
+      "dataAccepted": true,
+      "hyStillInPayload": 3.48
+    },
+    "core": {
+      "generatedMs": 1796404863970,
+      "ageMs": 47100030,
+      "ageMin": 785,
+      "ageHours": 13.083341666666668,
+      "coverage": {
+        "required": 16,
+        "observed": 16,
+        "ratio": 1,
+        "tier0Required": 16,
+        "tier0Observed": 16
+      },
+      "published": true,
+      "fresh": false,
+      "eligible": false,
+      "staleReason": "market-cycle-freshness-sla-exceeded"
+    }
+  }
+}

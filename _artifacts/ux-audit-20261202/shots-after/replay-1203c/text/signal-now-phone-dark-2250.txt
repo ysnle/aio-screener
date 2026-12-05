@@ -1,0 +1,25 @@
+# signal-now-phone-dark-2250 route=page-signal hash=#signal docOverflowX=0 blocks=24
+[heading n=0 y=0.24] h1#page-signal-label.page-title :: 시장 상태
+[chips n=0 y=0.3] div.sx-seg.page-views :: 지금 시나리오와 전망 한국
+[heading n=0 y=0.38] h2#regime-overall.mk-hero__verdict :: 부담 우세
+[headline sentence n=4 y=0.43] p#regime-head-read.mk-hero__read :: 12/2 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 반등 단계는 확인 상승일(3/6) 그대로입니다.
+[number strip n=5 y=0.53] div#regime-tally.mk-tally :: 시장 상태 요인 6개 중 부담 3개 양호 1(시장 폭) 중립 2 부담 3(추세·금리·유가와 달러)
+[chips n=32 y=0.62] div#regime-board.regime-board.regime-quality-board :: 시장 폭 양호 · 빠르게 개선 ↑ 11/24 중립 50일선 위 종목 66%, 200일선 위 종목 62%중립까지 -2%p 변동성 중립 ↑ 11/24 부담 VIX 18.38양호까지 -0.4pt 신용 중립 ↑ 11/24 부담 하이일드 스프레드 351bp, 12/1부담까지 +30bp 추세 부담 S&P 500 7,401.26, 50일선 대비 -2.30%중립까지 +2.3% 금리 부담 ↓ 11/24 중립 미 10년물 5.08%중립까지 -8bp 유가와 달러 부담 ↓ 11/24 중립 달러 지수 104.84, WTI 86.99달러중립까지 -1.4%
+[number strip n=5 y=1.19] div#regime-board-watch.regime-board.regime-quality-board :: 참고 2개, 판정 합계 밖 심리 중립 공포 쪽 2/6 AI·반도체 집중 부담 SOXX(ETF) 50일선 대비 -13.2%
+[fold FOLDED n=0 y=1.41] details#regime-raw.ind-fold.ind-fold--raw-table :: 원자료 표 지표별 관측값 전체
+[table n=0 y=1.48] div#regime-leaders.leaders-line :: 주도주(AI·반도체) 이탈 돈의 방향 업종별로 엇갈림 원자료 표 주도 영역과 자금 흐름의 근거 수치
+[table n=27 y=1.65] div#regime-opening.mk-opening :: 반등 시도 7일째 11/20 저점 뒤 반등 단계 3/6: 확인 상승일 하락 랠리 시도 확인 상승일 폭 확산 재진입 조건 지속 실패 조건 나스닥 100이 11/20 종가 25,029 위를 지키는지(종가 대비 -8.5%) — 아래로 마감하면 반등 실패 지수 20일선 50일선 200일선 반도체(SOX) 위 +0.3% 아래 -12.5% 아래 -12.2% 나스닥 100 위 +0.8% 아래 -5.1% 아래 -2.7% S&P 500 위 +0.4% 아래 -2.3% 위 +0.5% 동일가중 위 +1.0% 위 +2.0% 위 +4.7% 원자료 표 세션별 등락과 반등 단계 관측값 오늘 하락 위치와 직전 세션 시나리오와 전망 조건별 대응
+[fold FOLDED n=0 y=2.21] details.ind-fold.ind-fold--method :: 계산 방법 단계·진단·반등·다른 시장을 정하는 규칙
+[table n=24 y=2.3] section.sx-card.mk-watch :: 판정을 바꿀 가격 조건 1 나스닥 100이 11/20 종가 25,029 위를 지키는지(종가 대비 -8.5%) — 아래로 마감하면 반등 실패 2 S&P 500과 나스닥 100이 200일선(7,362 · 28,138) 위로 마감하는지(종가 대비 -0.5% · +2.8%) — 50일선(7,575 · 28,832)까지 되찾으면 추세 회복 3 SOXX가 50일선(163)을 되찾는지 다음 발표 12/4(금) 22:30 KST 고용보고서 → 브리핑 지표끼리 엇갈리는 조합: 주도 영역 이탈, 매도 소진·회복 조건 원자료 표 엇갈리는 조합의 근거 수치
+[heading n=0 y=2.84] h2#regime-cross-title.sx-card__title :: 시장 폭과 신용
+[chart n=5 y=2.88] div.mk-cross__item :: 추세와 시장 폭 12/2 기준 넓은 하락 좁은 상승 좁은 조정 넓은 상승 ↑ 종목 참여 많음 50일선 위 → ← 지수 50일선 아래 좁은 조정 — 지수는 50일선 아래지만 종목 다수는 선 위에 있습니다.
+[chart n=5 y=3.22] div.mk-cross__item :: 금리와 신용 12/2 기준 완화 경기·물가 성장 걱정 긴축 부담 ↑ 스프레드 확대 금리 상승 → ← 금리 하락 금리는 올랐지만 신용은 차분해, 경기나 물가 쪽 금리 상승으로 읽힙니다. 다만 최근 5거래일에만 10년 금리가 +18bp 움직여, 변화는 이번 주에 몰려 있습니다.
+[label n=0 y=3.61] button.flow-next-link :: 시장 폭 →
+[fold FOLDED n=0 y=3.69] details.ind-fold.ind-fold--raw-table :: 원자료 표 관측값과 함께 볼 조합
+[list n=11 y=3.78] section#regime-base.sx-card.mk-base :: 비슷한 날 뒤 한 달 VIX 15~20이던 날 뒤 한 달 흐름은 평소와 구별되지 않았습니다. 한 달 안 -5% 이상 하락 VIX 15~20 구간 16% 모든 날 16% 한 달 뒤 상승 VIX 15~20 구간 61% 모든 날 63% 계산 방법 기울기의 근거와 바뀌는 조건 원자료 표 과거 빈도 — VIX가 비슷했던 날, 그 뒤 한 달
+[heading n=1 y=4.29] h2#regime-history-title.sx-card__title :: 지표 추이와 1년 중 위치
+[chart n=16 y=4.32] div#regime-history-host :: 추세 시장 폭 변동성 금리 신용 유가와 달러 S&P 500 종가 SOXX 종가 러셀 2000 종가 S&P 500 종가, 세로축 지수 pt, 2026-06-04~2026-12-02 6,000 7,000 8,000 7월 9월 11월 50일선
+[headline sentence n=3 y=4.76] p.regime-radar-lead :: 5거래일 전보다 시장 폭(+39), 변동성(+32)의 위치가 좋아졌고 크게 나빠진 지표는 없습니다.
+[list n=11 y=5.2] div.regime-radar-side :: 최근 종가 (12/2) 5거래일 전 (11/24) 20거래일 전 (11/3) 원자료 표 지표별 1년 중 위치와 5·20일 변화
+[fold FOLDED n=0 y=5.38] details#regime-method.ind-fold.ind-fold--method :: 계산 방법 지표별 학술 근거
+[fold FOLDED n=0 y=5.48] details.page-sources :: 데이터 출처

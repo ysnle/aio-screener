@@ -1,0 +1,939 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "current": "6a1bfab4f269b7dd07788dc795e876967eca9e90",
+  "totals": {
+    "cases": 26,
+    "match": 12,
+    "differing": 14
+  },
+  "checks": [
+    {
+      "id": "ANALOG-01",
+      "unit": "scenarios/analogs:analogScan",
+      "input": "WTI 100→115 is exactly the inclusive 15% change after 20 observations",
+      "expected": [
+        20
+      ],
+      "actual": [],
+      "match": false
+    },
+    {
+      "id": "ANALOG-02",
+      "unit": "scenarios/analogs:analogScan",
+      "input": "WTI 114.99, 115.01; 20 later closes available",
+      "expected": [
+        [],
+        [
+          20
+        ]
+      ],
+      "actual": [
+        [],
+        [
+          20
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "ANALOG-03",
+      "unit": "scenarios/analogs:analogScan",
+      "input": "all days hit: testable windows and separate non-overlap population",
+      "expected": [
+        10,
+        [
+          2,
+          6,
+          10
+        ]
+      ],
+      "actual": [
+        10,
+        [
+          2,
+          6,
+          10
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "ANALOG-04",
+      "unit": "scenarios/outcome-history:alignCloses",
+      "input": "one valid join; no forward fill for missing VIX",
+      "expected": [
+        {
+          "date": "2026-07-01",
+          "spx": 100
+        },
+        {
+          "date": "2026-07-02",
+          "spx": 101,
+          "vix": 22
+        }
+      ],
+      "actual": [
+        {
+          "date": "2026-07-01",
+          "spx": 100
+        },
+        {
+          "date": "2026-07-02",
+          "spx": 101,
+          "vix": 22
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "ANALOG-05",
+      "unit": "scenarios/outcome-history:attachMonthlyRate",
+      "input": "month-end period rate has no own daily availability; sourced as approximation only",
+      "expected": [
+        5,
+        null
+      ],
+      "actual": [
+        5,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "ANALOG-06",
+      "unit": "scenarios/outcome-history:windowDrawdown/summariseOutcomes",
+      "input": "recover after an exact five-percent drawdown; plus one non-drawdown case",
+      "expected": [
+        -5,
+        1,
+        50
+      ],
+      "actual": [
+        -5,
+        1,
+        50
+      ],
+      "match": true
+    },
+    {
+      "id": "STATE-MKT-01",
+      "unit": "scenarios/theme-stage:scenarioBasisCurrent",
+      "input": "latest, prior exact calendar day, old, future, malformed",
+      "expected": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "STATE-MKT-02",
+      "unit": "scenarios/theme-stage:themeStagesFor",
+      "input": "current payload with no row date and no market-basis date",
+      "expected": 0,
+      "actual": 1,
+      "match": false
+    },
+    {
+      "id": "STATE-MKT-03",
+      "unit": "scenarios/theme-stage:themeStagesFor",
+      "input": "missing or wrong model, and aligned current one",
+      "expected": [
+        0,
+        0,
+        1
+      ],
+      "actual": [
+        1,
+        0,
+        1
+      ],
+      "match": false
+    },
+    {
+      "id": "STATE-MKT-04",
+      "unit": "scripts/build-scenario-state:mergeThemeHistory",
+      "input": "prior recomputed row can be filled; originally recorded later row does not backfill unknown new group",
+      "expected": [
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "a": 1
+        }
+      ],
+      "actual": [
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "a": 1
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "MACRO-LINK-01",
+      "unit": "macro/treasury-curve:buildTreasuryCurveSpread",
+      "input": "normal same date and returned curve points",
+      "expected": [
+        true,
+        0.5
+      ],
+      "actual": [
+        true,
+        0.5
+      ],
+      "match": true
+    },
+    {
+      "id": "MACRO-LINK-02",
+      "unit": "macro/treasury-curve:buildTreasuryCurveSpread",
+      "input": "same cut string but explicit dates disagree",
+      "expected": [
+        false,
+        null
+      ],
+      "actual": [
+        true,
+        0.5
+      ],
+      "match": false
+    },
+    {
+      "id": "MACRO-LINK-03",
+      "unit": "macro/treasury-curve:buildTreasuryCurveSpread",
+      "input": "matched cut and date: official 0.20 pp while verified legs yield 0.50 pp",
+      "expected": [
+        false,
+        null
+      ],
+      "actual": [
+        true,
+        0.2
+      ],
+      "match": false
+    },
+    {
+      "id": "MACRO-LINK-04",
+      "unit": "macro/macro-signals:bandDirection/inflationDirection",
+      "input": "on boundaries; absent values; PCE reaccelerates while CPI decelerates",
+      "expected": [
+        "flat",
+        "flat",
+        null,
+        "mixed"
+      ],
+      "actual": [
+        "flat",
+        "flat",
+        null,
+        "mixed"
+      ],
+      "match": true
+    },
+    {
+      "id": "MACRO-LINK-05",
+      "unit": "macro/macro-signals:brentWtiFromSeries",
+      "input": "quoted $60/$50 final pair, Brent +20%, WTI flat, same dates",
+      "expected": [
+        10,
+        20,
+        0,
+        true
+      ],
+      "actual": [
+        10,
+        20,
+        0,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "THEME-GRAIN-01",
+      "unit": "themes/group-strength:buildGroupStrength",
+      "input": "four names, two closing days; same-day return and participation share held",
+      "expected": [
+        false,
+        null,
+        null
+      ],
+      "actual": [
+        false,
+        null,
+        50
+      ],
+      "match": false
+    },
+    {
+      "id": "THEME-GRAIN-02",
+      "unit": "themes/group-strength:buildGroupStrength",
+      "input": "same inputs with one common closing day",
+      "expected": [
+        2.5,
+        50,
+        1
+      ],
+      "actual": [
+        2.5,
+        50,
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "THEME-GRAIN-03",
+      "unit": "themes/group-strength:buildGroupStrength",
+      "input": "equal median among two distinct groups; permute group input order",
+      "expected": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "match": false
+    },
+    {
+      "id": "THEME-GRAIN-04",
+      "unit": "themes/group-revisions:groupRevisions",
+      "input": "one Berkshire listing presented in dash and dot punctuation",
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "actual": [
+        2,
+        2,
+        2
+      ],
+      "match": false
+    },
+    {
+      "id": "THEME-GRAIN-05",
+      "unit": "fundamental/consensus-limits:memberRevision",
+      "input": "upward count present and downward count missing, versus explicitly confirmed zero",
+      "expected": [
+        null,
+        "up"
+      ],
+      "actual": [
+        "up",
+        "up"
+      ],
+      "match": false
+    },
+    {
+      "id": "RRG-01",
+      "unit": "themes/rrg:relativeRotationTrail",
+      "input": "shorter asset is exactly 2× same latest 60 benchmark sessions",
+      "expected": [
+        100,
+        100
+      ],
+      "actual": [
+        92.0254,
+        96.6443
+      ],
+      "match": false
+    },
+    {
+      "id": "RRG-02",
+      "unit": "themes/rrg:computeRelativeRotation",
+      "input": "same shorter asset matching benchmark tail; single-point primitive aligns it",
+      "expected": [
+        100,
+        100
+      ],
+      "actual": [
+        100,
+        100
+      ],
+      "match": true
+    },
+    {
+      "id": "RRG-03",
+      "unit": "themes/rotation-detail:mergeRotationDetail",
+      "input": "earlier model detail contains the same listing and closing day",
+      "expected": null,
+      "actual": 20,
+      "match": false
+    },
+    {
+      "id": "RRG-04",
+      "unit": "themes/rotation-detail:mergeRotationDetail",
+      "input": "same model, shifted day for one listing",
+      "expected": [
+        null,
+        "rotation-detail.json"
+      ],
+      "actual": [
+        null,
+        "rotation-detail.json"
+      ],
+      "match": true
+    },
+    {
+      "id": "RRG-05",
+      "unit": "themes/produced-rotation:selectProducedRotation",
+      "input": "valid same-session row, then same row with missing aligned-session count",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "STATE-MKT-05",
+      "unit": "scripts/build-scenario-outcomes:skipRebuild",
+      "input": "skip fresh callable outcome; future generatedAt date must never extend the freshness window",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "match": false
+    }
+  ],
+  "reports": [
+    {
+      "rev": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+      "rotation": {
+        "summaryGeneratedAt": "2026-11-30T23:21:05.072Z",
+        "detailGeneratedAt": "2026-11-30T21:51:03.470Z",
+        "comparison": {
+          "positions": 42,
+          "points": 840,
+          "absentSource": [],
+          "errors": [],
+          "directions": 42
+        }
+      },
+      "group": {
+        "total": 99,
+        "rankEffects": [
+          {
+            "id": "ai_infra:DC 냉각/공조",
+            "publishedAlgorithm": [
+              34,
+              44,
+              "steady"
+            ],
+            "sharedTie": [
+              33,
+              43,
+              "steady"
+            ]
+          },
+          {
+            "id": "ai_infra:AI 칩/CPU",
+            "publishedAlgorithm": [
+              74,
+              67,
+              "steady"
+            ],
+            "sharedTie": [
+              73,
+              66,
+              "steady"
+            ]
+          }
+        ],
+        "mixedWithPercent": []
+      },
+      "revisions": [],
+      "scenario": {
+        "total": 44,
+        "unstamped": 0,
+        "status": "current",
+        "playbookVersion": "theme-playbook.v3"
+      },
+      "treasury": {
+        "asOf": "2026-11-30",
+        "two": 4.74,
+        "ten": 4.93,
+        "spread": 0.19,
+        "discrepancyPp": 0
+      }
+    },
+    {
+      "rev": "fff0a3f7a166899ef75255de98c877eeea391bb5",
+      "rotation": {
+        "summaryGeneratedAt": "2026-12-01T23:21:01.547Z",
+        "detailGeneratedAt": "2026-12-01T21:51:03.015Z",
+        "comparison": {
+          "positions": 42,
+          "points": 840,
+          "absentSource": [],
+          "errors": [],
+          "directions": 42
+        }
+      },
+      "group": {
+        "total": 99,
+        "rankEffects": [
+          {
+            "id": "ai_infra:DC 냉각/공조",
+            "publishedAlgorithm": [
+              32,
+              42,
+              "steady"
+            ],
+            "sharedTie": [
+              32,
+              41,
+              "steady"
+            ]
+          },
+          {
+            "id": "ai_infra:AI 칩/CPU",
+            "publishedAlgorithm": [
+              58,
+              67,
+              "steady"
+            ],
+            "sharedTie": [
+              58,
+              66,
+              "steady"
+            ]
+          }
+        ],
+        "mixedWithPercent": []
+      },
+      "revisions": [],
+      "scenario": {
+        "total": 44,
+        "unstamped": 0,
+        "status": "current",
+        "playbookVersion": "theme-playbook.v3"
+      },
+      "treasury": {
+        "asOf": "2026-11-30",
+        "two": 4.74,
+        "ten": 4.93,
+        "spread": 0.19,
+        "discrepancyPp": 0
+      }
+    },
+    {
+      "rev": "6a1bfab4f269b7dd07788dc795e876967eca9e90",
+      "rotation": {
+        "summaryGeneratedAt": "2026-12-01T23:21:01.547Z",
+        "detailGeneratedAt": "2026-12-01T21:51:03.015Z",
+        "comparison": {
+          "positions": 42,
+          "points": 840,
+          "absentSource": [],
+          "errors": [],
+          "directions": 42
+        }
+      },
+      "group": {
+        "total": 99,
+        "rankEffects": [
+          {
+            "id": "ai_infra:DC 냉각/공조",
+            "publishedAlgorithm": [
+              32,
+              42,
+              "steady"
+            ],
+            "sharedTie": [
+              32,
+              41,
+              "steady"
+            ]
+          },
+          {
+            "id": "ai_infra:AI 칩/CPU",
+            "publishedAlgorithm": [
+              58,
+              67,
+              "steady"
+            ],
+            "sharedTie": [
+              58,
+              66,
+              "steady"
+            ]
+          }
+        ],
+        "mixedWithPercent": []
+      },
+      "revisions": [],
+      "scenario": {
+        "total": 44,
+        "unstamped": 0,
+        "status": "current",
+        "playbookVersion": "theme-playbook.v3"
+      },
+      "treasury": {
+        "asOf": "2026-11-30",
+        "two": 4.74,
+        "ten": 4.93,
+        "spread": 0.19,
+        "discrepancyPp": 0
+      }
+    }
+  ],
+  "rotationWindows": [
+    {
+      "rev": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "c2bc8e4b7d3438ee5d264560fc7e3dc9e18fa6f9",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "7a9bdfd722271b07e897995f82b1cab4c573cfd9",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "e0792d747c4b995a6e7b7ef6a5469ada99746464",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "9ba71e490d6db94a69af6e7fcd126f41ed6d41f7",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "7ee79ef92ea71696d650811ba3bcaeb807afa304",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "03295b8529e1a35642c897de0e5da722a54c54d6",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "23b81d0f8b2afaba273e018076af9a174f2e18dd",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "fe41459ae37ed1b19c3df7d1214371a2ab66ac56",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "d99c715daecf7c34a8a212140900e7b835dfbd72",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "c14fdc505b699edb8aaa20029ab6556286be2ab7",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "eeb3a1b596b3ac9d66eb9cad4c2f9f164ff8ec02",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "95948c6003dc23a1259c7b719365ecfda9ffeb15",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "140fa384aae69631ccba112cff9a310347ae0dfc",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "16caeb318259df8a12669a1a1169efd033888809",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "3c5c490304b28d34e8ef4a4bb94815b47ddb6f26",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "b1317f81b3c0299963720b4518fd73b62bba48ab",
+      "boardAt": "2026-11-30T23:21:05.072Z",
+      "dataAt": "2026-11-30T21:51:03.470Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "27f3ef7bd1c46174928f86c31e2f1bf7f7417e82",
+      "boardAt": "2026-12-01T21:21:39.149Z",
+      "dataAt": "2026-12-01T21:21:39.149Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "d423adbc0dea4c50ebd9e15d2c90c69784a79a1b",
+      "boardAt": "2026-12-01T21:51:03.015Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "d897e269d59bf7d4a2de837993499b9a1a3f8c29",
+      "boardAt": "2026-12-01T22:21:12.575Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "42428d18847013200e3c086309ed6f66571674c6",
+      "boardAt": "2026-12-01T22:51:05.241Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "3b9ef2be0083f65b14b0342b00a825e2493a6062",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "813b4bed37921a94daa927fd3837efe35dde102b",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "af92da6fd6b7f70117af3819df8991463a434f71",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "40088bd7dcc3670b237ace36d8729ecb97e01003",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "3c302cd4aa0208a8a17f49e9f2608d0957b303ff",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "20a6009283ffe7a16c8ca0eaf43585fda408d94f",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "067743c5868ad9212e46df99d3e872432e24721c",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "fff0a3f7a166899ef75255de98c877eeea391bb5",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "cdda608a3e0b3a7f565eaa19723c516ef122d162",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "f6bc10ef4cf95c6a75f85cdf7000503c9fc1b6d2",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "c5f7389287b9e4de68cae267bc8a4dea10ded1ec",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "b3286a8c34f2fb95579de02cbe0398131b2f8ff2",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "13f62f436031549d0ecc0e1393864857533e82d1",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "4f132444e67d1d2586e015ab157327cbfecda42b",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    },
+    {
+      "rev": "6a1bfab4f269b7dd07788dc795e876967eca9e90",
+      "boardAt": "2026-12-01T23:21:01.547Z",
+      "dataAt": "2026-12-01T21:51:03.015Z",
+      "sameModel": true,
+      "sessionMatched": 42,
+      "detailsWithTrail": 42,
+      "differentAxis": 0
+    }
+  ]
+}

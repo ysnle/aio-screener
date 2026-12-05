@@ -1,0 +1,56 @@
+{
+  "artifactId": 15579077205,
+  "bytes": 418,
+  "sha256": "26f8228c97187c5d6ac77b1d012686cbd74bf4b835ee4381d51e33b5050027f0",
+  "repository": "ysnle/aio-screener",
+  "runId": "46828160316",
+  "testedSha": "0a3bb26223d40f08b10f2bee78f2880a647f92dd",
+  "schemaVersion": "aio-release-attestation.v1",
+  "matchesDeployedSha": true,
+  "matchesExpectedRun": true,
+  "attestation": {
+    "schemaVersion": "aio-release-attestation.v1",
+    "testedSha": "0a3bb26223d40f08b10f2bee78f2880a647f92dd",
+    "appRevision": "v60.84",
+    "origin": "refresh-data",
+    "releaseMode": "direct",
+    "runId": "46828160316",
+    "repository": "ysnle/aio-screener",
+    "workerDeploy": {
+      "dataPlane": false,
+      "aiProxy": false
+    },
+    "attestedAt": "2026-12-02T06:55:22.560Z"
+  },
+  "provenance": {
+    "ciRun": {
+      "id": 46828160316,
+      "name": "CI",
+      "head_branch": "main",
+      "head_repository": {
+        "full_name": "ysnle/aio-screener"
+      },
+      "head_sha": "0a3bb26223d40f08b10f2bee78f2880a647f92dd",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "deploymentRun": {
+      "id": 46828478116,
+      "name": "Deploy GitHub Pages",
+      "head_branch": "main",
+      "head_repository": {
+        "full_name": "ysnle/aio-screener"
+      },
+      "head_sha": "0a3bb26223d40f08b10f2bee78f2880a647f92dd",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "ci": {
+      "trusted": true,
+      "reason": "attested=0a3bb26223d40f08b10f2bee78f2880a647f92dd event=workflow_dispatch head=0a3bb26223d40f08b10f2bee78f2880a647f92dd"
+    },
+    "deployment": true
+  }
+}

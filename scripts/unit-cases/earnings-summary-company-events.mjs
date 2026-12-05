@@ -19,8 +19,8 @@ export default async function run({ load, fail }) {
   if (JSON.stringify(table) !== JSON.stringify(want)) fail(`earnings summary: the figure table (got ${JSON.stringify(table)})`);
   const lines = summary.lines.map((line) => line.text);
   if (lines[0] !== '결과 매출 예상 대비 -2.0%, EPS 예상 대비 -0.3%, 매출 전년 대비 +52%'
-    || lines[1] !== '다음 분기 매출 가이던스 39억 달러 ±5%, 이번 분기 대비 +23.6%, 시장 예상과 비교 자료 없음'
-    || lines[2] !== '주가 시간외 +0.6% · 맞춤형 AI 칩 가이던스: 자료 없음') fail(`earnings summary: the read lines (got ${JSON.stringify(lines)})`);
+    || lines[1] !== '다음 분기 매출 회사 전망 39억 달러 ±5%, 이번 분기 대비 +23.6%'
+    || lines[2] !== '주가 시간외 +0.6%' || summary.question?.subject !== '맞춤형 AI 칩 가이던스') fail(`earnings summary: the read lines, v60.86 an unanswered question off the face (got ${JSON.stringify(lines)})`);
   // Every figure of a read line is a claim (no free number).
   if (summary.said.claims.length < 5) fail(`earnings summary: the lines carry their claims (${summary.said.claims.length})`);
   if (guidanceMidpoint('$3.241 billion to $3.245 billion') !== 3.243e9 || guidanceMidpoint('$3.900 billion +/- 5%') !== 3.9e9 || guidanceMidpoint('about 5%') !== null) fail('earnings summary: guidance midpoints');
@@ -44,19 +44,25 @@ export default async function run({ load, fail }) {
   const { headlineForCompany } = await load('src/domain/briefing/news-picks.js');
   const crmSummary = earningsSummary(crm, { reports: { news, telegram: [], signals: [], name: 'Salesforce', match: headlineForCompany } });
   if (guidanceLabel(crm) !== '연간 매출 전망 중간값 상향(회사 기준)') fail(`earnings summary: a raise names what was raised and on whose basis (got ${guidanceLabel(crm)})`);
-  if (crmSummary?.gap?.said.text !== '결과와 반대 방향의 반응: 시간외 -9.0%. 다음 분기 매출 가이던스 121억~123억 달러, 시장 예상과 비교 자료 없음.'
+  if (crmSummary?.gap?.said.text !== '결과와 반대 방향의 반응: 시간외 -9.0%. 다음 분기 매출 회사 전망 121억~123억 달러.'
     || crmSummary.gap.report?.row?.title !== news[0].title) fail(`earnings summary: beat, raise and a drop carry the gap line with its report (got ${JSON.stringify(crmSummary?.gap && { said: crmSummary.gap.said.text, report: crmSummary.gap.report?.row?.title })})`);
   const outlook = (earningsCellLines(earningsCells(crm)) || []).find((cell) => cell.term === '다음 전망')?.lines.join(', ');
-  if (outlook !== '연간 매출 전망 중간값 상향(회사 기준), 시장 예상과 비교 자료 없음') fail(`earnings summary: the outlook cell says it has no expectation to hold the guide against (got ${outlook})`);
+  if (outlook !== '연간 매출 전망 중간값 상향(회사 기준)') fail(`earnings summary: the outlook cell carries no missing-expectation clause (DESIGN §6.1-8) (got ${outlook})`);
   const withEstimate = earningsSummary(crm, { calendar: { upcoming: [{ symbol: 'CRM', date: '2027-03-01', revenueEstimate: 12.4e9 }] } });
   if (!/다음 분기 컨센서스 대비 -1\.5%\.$/.test(withEstimate?.gap?.said.text || '')) fail(`earnings summary: with a next-quarter estimate the guide is held against it (got ${withEstimate?.gap?.said.text})`);
   // MRVL 12/1: revenue missed by 2.0%; the +6.0% regular session came before the after-close report, and the report's own
   // reaction (+0.6% after hours) is no gap. A miss that the first session takes up 6% is one.
   if (summary.gap !== null) fail(`earnings summary: a regular session before the report is not its reaction (got ${summary.gap?.said.text})`);
   const missRose = earningsSummary({ ...brief, reaction: { basis: 'close', baseDate: '2026-12-01', firstDate: '2026-12-02', firstPct: 6.0, latestPct: 6.0, sessions: 1 } }, { calendar });
-  if (missRose?.gap?.said.text !== '결과와 반대 방향의 반응: 첫 거래일 +6.0%. 다음 분기 매출 가이던스 39억 달러 ±5%, 시장 예상과 비교 자료 없음.') fail(`earnings summary: a miss and a 6% rise carry the gap line (got ${missRose?.gap?.said.text})`);
+  if (missRose?.gap?.said.text !== '결과와 반대 방향의 반응: 첫 거래일 +6.0%. 다음 분기 매출 회사 전망 39억 달러 ±5%.') fail(`earnings summary: a miss and a 6% rise carry the gap line (got ${missRose?.gap?.said.text})`);
   // A beat the price took up is no gap.
   if (earningsSummary({ ...crm, reaction: { basis: 'close', baseDate: '2026-12-02', firstDate: '2026-12-03', firstPct: 7.0, latestPct: 7.0, sessions: 1 } })?.gap !== null) fail('earnings summary: a beat and a rise carry no gap line');
+  // v60.86: the index step of the reaction strip keeps the one sign rule — a -0.04% day reads -0.04%, never 0.0%.
+  const { reactionRead } = await load('src/domain/briefing/earnings-cells.js');
+  const flatDay = reactionRead({ ...crm, reaction: { basis: 'close', baseDate: '2026-12-02', firstDate: '2026-12-03', firstPct: -9.0, latestPct: -9.0, sessions: 1 } },
+    { history: [{ date: '2026-12-02', spx: 6800 }, { date: '2026-12-03', spx: 6797.28 }] });
+  const marketStep = flatDay?.steps?.find((step) => step.id === 'market')?.value;
+  if (marketStep !== 'S&P 500 -0.04%') fail(`earnings summary: the index step keeps its side under 0.05% (got ${marketStep})`);
 
   const { leaderSet, companyEventFacts, companyEventKind, companyEventLine, leaderEventRows, counterpartyFor } = await load('src/domain/market/day/company-events.js');
   const leaders = leaderSet({ themes: [{ id: 'semiconductor', leaders: ['NVDA', 'AMD', 'MRVL'] }, { id: 'utilities', leaders: ['BE'] }, { id: 'staples', leaders: ['WMT'] }],

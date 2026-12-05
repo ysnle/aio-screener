@@ -210,6 +210,16 @@ if (existsSync(outPath)) {
     assert.ok(cols.sym.every((sym) => /^[A-Z]{1,5}(-[A-Z])?$/.test(sym)));
     assert.ok(statSync(outPath).size < 1_200_000, `size ${statSync(outPath).size}`);
   });
+  // AES and TECH once stayed in SCREENER_DB weeks after the directory dropped them (coreMissing), so the screener kept
+  // rows for tickers that no longer trade. An index member the directory no longer lists leaves SCREENER_DB.
+  await checkAsync('v60.86 no coreMissing (delisted index member) symbol stays in SCREENER_DB', async () => {
+    const { delistedInUniverse } = await load('scripts/build-universe-review.mjs');
+    const { readScreenerDb } = await load('scripts/lib/classic-registries.mjs');
+    const published = JSON.parse(readFileSync(outPath, 'utf8'));
+    const still = delistedInUniverse(published, readScreenerDb({ rootDir: root }));
+    assert.deepEqual(still, [], `remove from js/aio-data.js SCREENER_DB, then node scripts/sync-screener-universe.mjs: ${still.join(', ')}`);
+    assert.deepEqual(delistedInUniverse({ meta: { coverage: { coreMissing: ['AES', 'tech'] } } }, [{ sym: 'AES' }, { sym: 'TECH' }, { sym: 'AAPL' }]), ['AES', 'TECH']);
+  });
 } else {
   console.log('us-listings: public-data/us-listings.json not published yet (first refresh-screener run writes it)');
 }

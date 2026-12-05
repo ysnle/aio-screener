@@ -1,0 +1,578 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "clock": "2026-12-02T05:52:00Z",
+  "runs": [
+    {
+      "settings": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "cases": [
+        {
+          "id": "skip",
+          "observed": true,
+          "boot": {
+            "id": "page-home-label",
+            "tag": "H1",
+            "role": null,
+            "text": "오늘",
+            "outline": "none 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "first": {
+            "id": null,
+            "tag": "BUTTON",
+            "role": null,
+            "text": "시장 상태부담 우세양호 1, 중립 1, 부담 4",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "href": "#main-content",
+          "backwards": 16,
+          "reachable": true,
+          "before": {
+            "id": null,
+            "tag": "A",
+            "role": null,
+            "text": "메인 콘텐츠로 건너뛰기",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": false,
+            "centerReceivesPointer": false
+          },
+          "after": {
+            "id": "main-content",
+            "tag": "DIV",
+            "role": "main",
+            "text": "window._aioMountDisclaimer=function(force){var flow=doc",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "command-cycle-empty-and-return",
+          "observed": true,
+          "initialFocus": {
+            "id": "aio-command-input",
+            "tag": "INPUT",
+            "role": "combobox",
+            "text": "",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "focusRun": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "returned": {
+            "id": "topbar-search-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "검색Ctrl K",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "emptyText": [
+            "‘걸리지않는검색어검증’ 화면 검색 결과가 없습니다."
+          ],
+          "liveEmpty": ""
+        },
+        {
+          "id": "drawer-and-layer-order",
+          "observed": true,
+          "drawer": {
+            "opened": "true",
+            "label": "메인 네비게이션",
+            "role": null,
+            "mainInert": false,
+            "focus": {
+              "id": "page-home-label",
+              "tag": "H1",
+              "role": null,
+              "text": "오늘",
+              "outline": "none 3px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "nested": {
+            "id": "aio-command-input",
+            "tag": "INPUT",
+            "role": "combobox",
+            "text": "",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "firstEsc": {
+            "glossary": true,
+            "focus": {
+              "id": "glossary-search-open",
+              "tag": "BUTTON",
+              "role": null,
+              "text": "용어 검색",
+              "outline": "solid 2px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "secondEsc": {
+            "id": null,
+            "tag": "DIV",
+            "role": "button",
+            "text": "용어 사전",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "ai-open-type-close",
+          "observed": true,
+          "layout": {
+            "role": "complementary",
+            "modal": null,
+            "inert": false,
+            "inputFont": "12px",
+            "inputBottom": 865,
+            "viewportHeight": 900,
+            "inputTop": 833
+          },
+          "returned": {
+            "id": "topbar-ai-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "AI 도우미",
+            "outline": "solid 3px rgb(250, 249, 242)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "search-navigation-and-back",
+          "observed": true,
+          "selected": "aio-cmd-opt-0",
+          "landed": {
+            "hash": "#screener",
+            "focus": {
+              "id": "page-screener-label",
+              "tag": "H1",
+              "role": null,
+              "text": "스크리너",
+              "outline": "none 3px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "isVisible": true,
+          "slash": {
+            "id": "scr-text-search",
+            "tag": "INPUT",
+            "role": null,
+            "text": "",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "backHash": "#home"
+        }
+      ],
+      "exceptions": [],
+      "localErrors": []
+    },
+    {
+      "settings": {
+        "name": "tablet",
+        "width": 820,
+        "height": 1180,
+        "mobile": true
+      },
+      "cases": [
+        {
+          "id": "skip",
+          "observed": true,
+          "boot": {
+            "id": "page-home-label",
+            "tag": "H1",
+            "role": null,
+            "text": "오늘",
+            "outline": "none 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "first": {
+            "id": null,
+            "tag": "BUTTON",
+            "role": null,
+            "text": "시장 상태부담 우세양호 1, 중립 1, 부담 4",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "href": "#main-content",
+          "backwards": 11,
+          "reachable": true,
+          "before": {
+            "id": null,
+            "tag": "A",
+            "role": null,
+            "text": "메인 콘텐츠로 건너뛰기",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": false,
+            "centerReceivesPointer": false
+          },
+          "after": {
+            "id": "main-content",
+            "tag": "DIV",
+            "role": "main",
+            "text": "window._aioMountDisclaimer=function(force){var flow=doc",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "command-cycle-empty-and-return",
+          "observed": true,
+          "initialFocus": {
+            "id": "aio-command-input",
+            "tag": "INPUT",
+            "role": "combobox",
+            "text": "",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "focusRun": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "returned": {
+            "id": "topbar-search-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "검색Ctrl K",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "emptyText": [
+            "‘걸리지않는검색어검증’ 화면 검색 결과가 없습니다."
+          ],
+          "liveEmpty": ""
+        },
+        {
+          "id": "drawer-and-layer-order",
+          "observed": true,
+          "drawer": {
+            "opened": "true",
+            "label": "메인 네비게이션",
+            "role": "dialog",
+            "mainInert": false,
+            "focus": {
+              "id": null,
+              "tag": "BODY",
+              "role": null,
+              "text": "try{var t=localStorage.getItem('aio_theme');if(t==='dar",
+              "outline": "none 3px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "nested": {
+            "id": "aio-command-input",
+            "tag": "INPUT",
+            "role": "combobox",
+            "text": "",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "firstEsc": {
+            "glossary": true,
+            "focus": {
+              "id": "glossary-search-open",
+              "tag": "BUTTON",
+              "role": null,
+              "text": "용어 검색",
+              "outline": "solid 2px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "secondEsc": {
+            "id": "sidebar-toggle-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "☰",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "ai-open-type-close",
+          "observed": true,
+          "layout": {
+            "role": "dialog",
+            "modal": "true",
+            "inert": true,
+            "inputFont": "16px",
+            "inputBottom": 1158,
+            "viewportHeight": 1180,
+            "inputTop": 1114
+          },
+          "returned": {
+            "id": "topbar-ai-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "AI 도우미",
+            "outline": "solid 3px rgb(250, 249, 242)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "search-navigation-and-back",
+          "observed": true,
+          "selected": "aio-cmd-opt-0",
+          "landed": {
+            "hash": "#screener",
+            "focus": {
+              "id": "page-screener-label",
+              "tag": "H1",
+              "role": null,
+              "text": "스크리너",
+              "outline": "none 3px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "isVisible": true,
+          "slash": {
+            "id": "scr-text-search",
+            "tag": "INPUT",
+            "role": null,
+            "text": "",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "backHash": "#home"
+        }
+      ],
+      "exceptions": [],
+      "localErrors": []
+    },
+    {
+      "settings": {
+        "name": "phone",
+        "width": 390,
+        "height": 844,
+        "mobile": true
+      },
+      "cases": [
+        {
+          "id": "skip",
+          "observed": true,
+          "boot": {
+            "id": "page-home-label",
+            "tag": "H1",
+            "role": null,
+            "text": "오늘",
+            "outline": "none 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "first": {
+            "id": null,
+            "tag": "BUTTON",
+            "role": null,
+            "text": "시장 상태부담 우세양호 1, 중립 1, 부담 4",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "href": "#main-content",
+          "backwards": 15,
+          "reachable": true,
+          "before": {
+            "id": null,
+            "tag": "A",
+            "role": null,
+            "text": "메인 콘텐츠로 건너뛰기",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": false,
+            "centerReceivesPointer": false
+          },
+          "after": {
+            "id": "main-content",
+            "tag": "DIV",
+            "role": "main",
+            "text": "window._aioMountDisclaimer=function(force){var flow=doc",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "command-cycle-empty-and-return",
+          "observed": true,
+          "initialFocus": {
+            "id": "aio-command-input",
+            "tag": "INPUT",
+            "role": "combobox",
+            "text": "",
+            "outline": "solid 2px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "focusRun": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "returned": {
+            "id": "topbar-search-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "검색Ctrl K",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "emptyText": [
+            "‘걸리지않는검색어검증’ 화면 검색 결과가 없습니다."
+          ],
+          "liveEmpty": ""
+        },
+        {
+          "id": "drawer-and-layer-order",
+          "observed": true,
+          "drawer": {
+            "opened": "true",
+            "label": "메인 네비게이션",
+            "role": "dialog",
+            "mainInert": false,
+            "focus": {
+              "id": null,
+              "tag": "BODY",
+              "role": null,
+              "text": "try{var t=localStorage.getItem('aio_theme');if(t==='dar",
+              "outline": "none 3px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "nested": {
+            "id": "aio-command-input",
+            "tag": "INPUT",
+            "role": "combobox",
+            "text": "",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "firstEsc": {
+            "glossary": true,
+            "focus": {
+              "id": "glossary-search-open",
+              "tag": "BUTTON",
+              "role": null,
+              "text": "용어 검색",
+              "outline": "solid 2px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "secondEsc": {
+            "id": "sidebar-toggle-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "☰",
+            "outline": "solid 3px rgb(113, 98, 75)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "ai-open-type-close",
+          "observed": true,
+          "layout": {
+            "role": "dialog",
+            "modal": "true",
+            "inert": true,
+            "inputFont": "16px",
+            "inputBottom": 822,
+            "viewportHeight": 844,
+            "inputTop": 778
+          },
+          "returned": {
+            "id": "topbar-ai-btn",
+            "tag": "BUTTON",
+            "role": null,
+            "text": "AI 도우미",
+            "outline": "solid 3px rgb(250, 249, 242)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          }
+        },
+        {
+          "id": "search-navigation-and-back",
+          "observed": true,
+          "selected": "aio-cmd-opt-0",
+          "landed": {
+            "hash": "#screener",
+            "focus": {
+              "id": "page-screener-label",
+              "tag": "H1",
+              "role": null,
+              "text": "스크리너",
+              "outline": "none 3px rgb(59, 53, 43)",
+              "inViewport": true,
+              "centerReceivesPointer": true
+            }
+          },
+          "isVisible": true,
+          "slash": {
+            "id": "scr-text-search",
+            "tag": "INPUT",
+            "role": null,
+            "text": "",
+            "outline": "solid 3px rgb(59, 53, 43)",
+            "inViewport": true,
+            "centerReceivesPointer": true
+          },
+          "backHash": "#home"
+        }
+      ],
+      "exceptions": [],
+      "localErrors": []
+    }
+  ]
+}

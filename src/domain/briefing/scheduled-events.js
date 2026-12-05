@@ -17,13 +17,6 @@
 // eventCaution() turns access and basis into the one line every screen prints, so no entry writes its own warning.
 import { isIsoDay } from '../shared/session-date.js';
 export const SCHEDULED_EVENTS = Object.freeze([
-  Object.freeze({ id: 'nvda-house-interview-20261201', kind: 'hearing', access: 'closed', basis: 'report', clock: 'unknown',
-    atKst: '2026-12-01T23:30:00+09:00', label: '엔비디아 젠슨 황, 하원 3개 위원회 비공개 조사 (12/1)',
-    why: '중국향 AI 칩 수출통제 준수 조사. 12/2에는 엔비디아 법무 책임자가 같은 형식으로 출석',
-    source: 'The Hill 2026-11-23, CNBC 2026-11-17 (press reports; no committee notice for a closed interview)', reviewedAt: '2026-11-30',
-    leadDays: 4, expiresAt: '2026-12-03', major: true, topics: Object.freeze(['ai-semis', 'policy']), subjects: Object.freeze(['NVDA']),
-    checks: Object.freeze(['위원회나 엔비디아의 공식 발표', '엔비디아 8-K 공시', '엔비디아와 반도체 지수의 그날 종가']),
-    marketDate: '2026-12-01', storyTitle: '젠슨 황 하원 비공개 조사', storyWhy: '수출통제 조사의 첫 자리입니다. 새 규제나 중국 매출 제한으로 번지는지가 반도체 값에 걸려 있습니다.' }),
   Object.freeze({ id: 'nvda-senate-hearing-20261203', kind: 'hearing', access: 'public', basis: 'official',
     atKst: '2026-12-04T00:00:00+09:00', label: '엔비디아 젠슨 황, 상원 은행위 공개 청문회 (12/3 10:00 ET)',
     why: '수출통제 감독 청문회, 단독 증인. 의회에서 하는 첫 공개 증언',

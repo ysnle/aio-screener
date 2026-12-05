@@ -329,6 +329,7 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     high52,
     state,
     stateLabel: STATE_LABELS[state],
+    subject,
     evidence,
     flip: state === 'setup' ? `피벗 ${fmt(pivot)} 위(+${TECH.breakout.maxAbovePct}% 이내)로 직전 ${TECH.breakout.volumeSessions}일 평균의 ${TECH.breakout.volumeMultiple}배 이상 거래량과 함께 상승 마감하면 돌파` : state === 'breakout' ? `피벗 ${fmt(pivot)} 아래로 다시 마감하면 돌파 실패` : state === 'downtrend' ? `200일선 ${fmt(sma200[n])} 회복과 50일선 ${fmt(sma50[n])} 상향 여부 확인` : state === 'failed' ? `피벗 ${fmt(pivot)} 재돌파와 그 위 마감 여부 확인` : null
   };
@@ -364,5 +365,41 @@ export function chartReading(analysis, regime = null) {
   // No unsourced "weak markets fail more setups" claim — the market state is stated, not interpreted.
   const market = regime?.available ? `시장 상태: ${regime.overall}` : null;
   const conflict = analysis.timeframeConflict ? ` — 다만 주봉은 ${w?.stage === 4 ? 'Weinstein 4단계(하락)' : '10·30주 역배열'}이라 상위 시간대와 방향이 어긋납니다` : '';
-  return { headline: `${state}${conflict}`, why, market, flip: analysis.flip };
+  return { headline: chartConclusion(analysis), state: `${state}${conflict}`, why, market, flip: analysis.flip };
+}
+
+// The setup state in what it leaves the reader to watch (no figure; the state sentence under the head carries them).
+const STATE_NEXT = Object.freeze({
+  setup: '셋업이 만들어지는 중이라 피벗을 거래량과 함께 넘는지 지켜볼 자리입니다',
+  breakout: '피벗을 거래량과 함께 넘어, 그 위에서 버티는지가 관건입니다',
+  extended: '기준점에서 이미 멀어져, 새로 쉬어 가는 구간이 생기는지 볼 자리입니다',
+  failed: '돌파가 되돌려져, 피벗을 다시 넘는지 볼 자리입니다',
+  downtrend: '200일선을 되찾는지가 다음 확인할 것이고, 그 전까지는 셋업을 볼 단계가 아닙니다',
+  none: '아직 셋업 자리는 아니고, 변동성이 차례로 줄어드는지가 다음 확인할 것입니다'
+});
+
+/**
+ * 종목 분석's head: one conclusion that ties the indicators together — the long trend (200일선 side and the trend
+ * conditions), whether the six-month return agrees with it against the index, and what the setup state leaves to watch.
+ * No figure: the cards and the state sentence under it carry the numbers.
+ */
+export function chartConclusion(analysis) {
+  if (!analysis?.available) return '';
+  const down = analysis.state === 'downtrend';
+  const up = !down && analysis.templatePass >= 6;
+  const trend = down ? '200일선 아래의 하락 추세' : up ? '장기 상승 추세' : '장기 추세가 뚜렷하지 않은 자리';
+  const weekly = analysis.timeframeConflict ? ' 주봉으로는 상위 시간대 방향이 이와 어긋납니다.' : '';
+  // An index has no setup: its head is the trend and what would turn it, without the stock's pattern words.
+  if (analysis.subject === 'index') {
+    return `지금은 ${trend}입니다. ${down ? '200일선을 되찾기 전까지는 추세가 돌아섰다고 보기 어렵습니다' : up ? '50일선을 지키는 동안 추세가 이어지는 쪽입니다' : '50일선과 200일선 가운데 어느 쪽을 먼저 넘는지 볼 자리입니다'}.${weekly}`;
+  }
+  const rs = Number.isFinite(analysis.rs) ? analysis.rs : null;
+  // The six-month return against the index is the trend's why: it presses or backs the trend, or says the stock holds.
+  const rel = rs == null ? '입니다'
+    : down && rs < 0 ? '이고, 6개월 성적도 지수보다 약해 추세를 누르는 쪽입니다'
+      : up && rs >= 0 ? '이고, 6개월 성적도 지수보다 강해 추세를 받치는 쪽입니다'
+        : down ? '지만 6개월 성적은 지수보다 강해 버티는 쪽입니다'
+          : up ? '지만 6개월 성적은 지수보다 약해 힘이 빠지는 쪽입니다'
+            : `이고 6개월 성적은 지수보다 ${rs >= 0 ? '강합니다' : '약합니다'}`;
+  return `지금은 ${trend}${rel}. ${STATE_NEXT[analysis.state] || STATE_NEXT.none}.${weekly}`;
 }

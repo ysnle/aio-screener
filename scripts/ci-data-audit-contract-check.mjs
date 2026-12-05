@@ -335,7 +335,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   check('v59.70 매크로 credit chapter: IG, HY and CCC sit in their own recorded p10~p90 band', ranges?.ranges?.length === 3
     && ranges.ranges.every((range) => [range.p10, range.p50, range.p90, range.now].every(Number.isFinite) && range.p10 <= range.p50 && range.p50 <= range.p90)
     && hyRange?.pct >= 90 && ranges.ranges.filter((range) => range.id !== 'hyOas').every((range) => range.pct === 50)
-    && /^하이일드 3\.\d\d%, 2026년 2월 이후 기록의 \d+% 위치/.test(ranges.line) && !/150\s*bp/.test(JSON.stringify(ranges)), JSON.stringify({ line: ranges?.line, hy: hyRange?.pct }));
+    && /^하이일드 추가 금리 3\.\d\d%p는 2026년 2월 이후 기록의 \d+% 위치입니다\./.test(ranges.line) && !/150\s*bp/.test(JSON.stringify(ranges)), JSON.stringify({ line: ranges?.line, hy: hyRange?.pct }));
   const { MACRO_HISTORY_SERIES } = await import('./producer/macro-history.mjs');
   check('v59.70 macro-history keeps every OAS observation FRED serves (800 rows, not 280)', ['hyOas', 'igOas', 'cccOas'].every((id) => MACRO_HISTORY_SERIES[id]?.limit === 800));
 }

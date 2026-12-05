@@ -24,18 +24,23 @@ export function fundingChainFor(root, { request = null, nowMs = Date.now() } = {
 }
 
 /** One dated row (the chain's and the AI card's order rows): label, value, change, state word, date, 조사 mark. */
+// A face reads rate and spread moves in %p (DESIGN §6.1-5): "100bp" → "1%p", "+18bp" → "+0.18%p". The claims and the
+// raw-table fold keep basis points.
+const trimPp = (value) => String(Math.round(value * 100) / 100).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+export const bpToPp = (text) => String(text || '').replace(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s?bp(?![A-Za-z])/g, (_, sign, digits) => `${sign}${trimPp(Number(digits.replace(/,/g, '')) / 100)}%p`);
+
 export function chainRowNode(doc, row) {
   const li = el(doc, 'li', null, 'funding-chain__row');
   li.dataset.kind = row.kind;
   li.dataset.row = row.id;
   const head = [row.label, row.period, row.forecast ? RESEARCH_WORDS.forecast : null].filter(Boolean).join(' ');
-  li.append(el(doc, 'span', head, 'funding-chain__label'), doc.createTextNode(' '), el(doc, 'strong', row.value.text, 'funding-chain__value'));
-  if (row.change?.text) li.append(doc.createTextNode(' · '), el(doc, 'span', row.change.text, 'funding-chain__change'));
-  if (row.record) li.append(doc.createTextNode(' · '), el(doc, 'span', row.record, 'funding-chain__record'));
+  li.append(el(doc, 'span', head, 'funding-chain__label'), doc.createTextNode(' '), el(doc, 'strong', bpToPp(row.value.text), 'funding-chain__value'));
+  if (row.change?.text) li.append(doc.createTextNode(' · '), el(doc, 'span', bpToPp(row.change.text), 'funding-chain__change'));
+  if (row.record) li.append(doc.createTextNode(' · '), el(doc, 'span', bpToPp(row.record), 'funding-chain__record'));
   li.append(doc.createTextNode(' · '), el(doc, 'span', row.date.text, 'funding-chain__date'));
   if (row.kind === 'researched') li.append(doc.createTextNode(' '), el(doc, 'span', RESEARCH_WORDS.mark, 'funding-chain__mark'));
   if (row.stale) li.append(doc.createTextNode(' '), el(doc, 'span', RESEARCH_WORDS.stale, 'funding-chain__mark is-stale'));
-  if (row.note) li.append(doc.createTextNode(' — '), el(doc, 'span', row.note, 'funding-chain__note'));
+  if (row.note) li.append(doc.createTextNode(' — '), el(doc, 'span', bpToPp(row.note), 'funding-chain__note'));
   return li;
 }
 

@@ -19,11 +19,20 @@ export function seriesName(field) {
   return ETF_TRACKS[fund] ? fundName(fund) : '';
 }
 
-/** A theme's median move: "반도체 테마(50종목 중앙값)". */
-export const themeMedianName = (themeLabel, count) => `${themeLabel} 테마(${count}종목 중앙값)`;
+/** A theme's median move with its window: "반도체 테마 12/4 하루(50종목 중앙값)". The window-less tile read as the
+ * month beside "최근 한 달 중앙값 -6.4%" (12/4: both were -6.4%, one the session's, one the month's). */
+export const themeMedianName = (themeLabel, count, window = '') => `${themeLabel} 테마${window ? ` ${window}` : ''}(${count}종목 중앙값)`;
+/** A group's month window by its sessions' dates: "11/5~12/4 한 달" (`first`: the first session the rows' ret1m holds,
+ * market-calendar.js firstOfSessionsEndingAt with RULES.recentReturns.monthSessions). 12/4 the theme's "12/4까지 한 달
+ * -6.4%" stood beside the rotation's "11/6~12/4 20거래일 반도체 +8.4%" on one screen: the same 50 members, two windows a
+ * session apart (11/5, the chips' worst day, is only in the month). Dates, not a session count: a date is no figure. */
+export const monthWindowName = (first, last) => (first && last ? `${first}~${last} 한 달` : last ? `${last}까지 한 달` : '한 달');
 
 /** A factor tally names what was counted and the real list length: "매크로 요인 6개 중 부담 3개". */
 export const factorTallyName = (subject, total, burden) => `${subject} 요인 ${total}개 중 부담 ${burden}개`;
+/** The market verdict's factors, one name on 시장 상태 and 오늘: "판정 요인 6개 중 부담 3개". */
+export const VERDICT_FACTOR_SUBJECT = '판정';
+export const verdictTallyName = (total, burden) => factorTallyName(VERDICT_FACTOR_SUBJECT, total, burden);
 
 // The rebound has two names only: the day count and the stage. A follow-through day is "확인 상승일".
 export const reboundDayName = (days) => `반등 시도 ${days}일째`;
@@ -32,6 +41,22 @@ export const FOLLOW_THROUGH_DAY_NAME = '확인 상승일';
 
 // Every AI-written block is "AI 읽기".
 export const AI_BLOCK_NAME = 'AI 읽기';
+
+// A report's metric as the producer labels it ("희석 EPS, 비GAAP") → the face name: plain words first, the basis in brackets.
+const METRIC_FACE = Object.freeze([
+  [/^(?:희석\s?EPS,\s?비\s?GAAP|비\s?GAAP\s?희석\s?EPS|조정\s?EPS|희석\s?EPS,\s?조정)$/i, '주당순이익(일회성 항목 제외)'],
+  [/^(?:희석\s?EPS,\s?GAAP|GAAP\s?희석\s?EPS)$/i, '주당순이익(회계 기준)'],
+  [/^희석\s?EPS$/i, '주당순이익'],
+  [/^고객 유지·확장$/, '기존 고객 매출 유지율(100% 넘으면 증액)'],
+  [/^코워크(?:\(CoWork\))?$/i, 'CoWork 사용 계정'],
+  [/^잔여 수행의무$/, '계약했지만 아직 매출이 안 된 금액(잔여 수행의무)']
+]);
+/** The face name of a report metric label; any other label unchanged. */
+export function metricFaceName(label) {
+  const text = String(label ?? '').trim();
+  const hit = METRIC_FACE.find(([re]) => re.test(text));
+  return hit ? hit[1] : label;
+}
 
 const INDEX_WORDS = '반도체|필라델피아 반도체 지수|S&P ?500|나스닥 ?100|나스닥|다우|러셀 ?2000|동일가중';
 const FUND_WORDS = Object.keys(ETF_TRACKS).join('|');

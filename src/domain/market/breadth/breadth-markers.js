@@ -18,7 +18,8 @@ import { equalWeightGap } from './equal-weight-gap.js';
 export const BREADTH_MARKER_RULES = Object.freeze({ window: 20, litAtLeast: 2, b200BroadAt: 70, b200NarrowBelow: 50 });
 const R = BREADTH_MARKER_RULES;
 export const BREADTH_AXES = Object.freeze({ participation: '참여 폭', quality: '질', risk: '위험 선호' });
-export const BREADTH_MARKER_WORDS = Object.freeze({ lit: '켜짐', off: '꺼짐', weakInside: '겉은 건강, 안은 약화', some: '약화 신호 일부 켜짐', none: '약화 신호 없음',
+// Face words (src/domain/content/face-terms.js): a marker is 신호 있음 / 신호 없음, never a switch's 켜짐 / 꺼짐.
+export const BREADTH_MARKER_WORDS = Object.freeze({ lit: '신호 있음', off: '신호 없음', weakInside: '겉은 건강, 안은 약화', some: '약화 신호 일부 나타남', none: '약화 신호 없음',
   broad: '시장 전체 상승 추세', narrow: '절반 넘게 장기 하락', middle: '중간' });
 
 /** The change over the last `span` sessions of a price series, in percent; null when the series is shorter. */
@@ -34,8 +35,8 @@ function marker({ id, axis, name, lit, counted = true, waiting = '', card = null
 
 /** The condition that changes the count's word, from the rule's own line (litAtLeast); '' without a state. */
 function flipOf(state, lit) {
-  if (state === 'weak-inside') return `켜진 신호가 ${R.litAtLeast - 1}개 이하로 줄면 '${BREADTH_MARKER_WORDS.weakInside}'이 풀림 (지금 ${lit}개)`;
-  if (state === 'some' || state === 'none') return `켜진 신호가 ${R.litAtLeast}개 이상이면 '${BREADTH_MARKER_WORDS.weakInside}' (지금 ${lit}개)`;
+  if (state === 'weak-inside') return `나타난 신호가 ${R.litAtLeast - 1}개 이하로 줄면 '${BREADTH_MARKER_WORDS.weakInside}'이 풀림 (지금 ${lit}개)`;
+  if (state === 'some' || state === 'none') return `나타난 신호가 ${R.litAtLeast}개 이상이면 '${BREADTH_MARKER_WORDS.weakInside}' (지금 ${lit}개)`;
   return '';
 }
 
@@ -66,7 +67,7 @@ export function breadthMarkers(history = [], { through = null } = {}) {
   const b200 = series('breadth200').at(-1) || null;
   const index = `S&P 500 ${R.window}거래일 ${pct(spxRet)}`;
   const markers = [
-    marker({ id: 'ad-divergence', axis: 'participation', name: '지수 상승 중 A/D 라인 하락', lit: adSum == null ? null : spxUp && adSum < 0, waiting: '상승-하락 종목 수 20거래일', card: 'ad',
+    marker({ id: 'ad-divergence', axis: 'participation', name: '지수 상승 중 상승·하락 종목 누적선(A/D 라인) 하락', lit: adSum == null ? null : spxUp && adSum < 0, waiting: '상승-하락 종목 수 20거래일', card: 'ad',
       value: adSum == null ? '' : `상승-하락 종목 수 ${R.window}거래일 합 ${signedText(adSum, 0)}, ${index}` }),
     marker({ id: 'highs-shrinking', axis: 'participation', name: '지수 상승 중 52주 신고가 수 감소', lit: highsChange == null ? null : spxUp && highsChange < 0, waiting: '52주 신고가 종목 수 20거래일', card: 'hl',
       value: highsChange == null ? '' : `52주 신고가 ${count(highsThen)} → ${count(highs.at(-1).value)}개, ${index}` }),
@@ -88,8 +89,8 @@ export function breadthMarkers(history = [], { through = null } = {}) {
     returns: Object.freeze({ spx: spxRet, rut: rutRet, rsp: rspRet }) });
 }
 
-/** The head's count line: "약화 신호 4개 중 확인된 3개 가운데 2개 켜짐"; '' without a word. */
-export const breadthMarkerCount = (read) => (read?.word ? `약화 신호 ${read.total}개 중 확인된 ${read.known}개 가운데 ${read.lit}개 켜짐` : '');
+/** The head's count line: "약화 신호 4개 중 확인된 3개 가운데 2개 나타남"; '' without a word. */
+export const breadthMarkerCount = (read) => (read?.word ? `약화 신호 ${read.total}개 중 확인된 ${read.known}개 가운데 ${read.lit}개 나타남` : '');
 
 /** The count and each known marker as fact lines for the AI packet; markers waiting on data are left out. */
 export function breadthMarkerFactLines(read) {

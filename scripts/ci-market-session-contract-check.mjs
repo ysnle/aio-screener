@@ -191,9 +191,22 @@ check('temporal evidence separates event/observed/collected/published', temporal
   // briefing schedule and on 시장 상태's list; the list reads as one sequence up to the next rate decision.
   {
     const { buildBriefingSchedule } = await import('../src/domain/briefing/schedule.js');
-    const { weekFrame, weekAhead } = await import('../src/domain/market/story/market-story.js');
+    const { weekFrame, weekAhead, storyEventsOf } = await import('../src/domain/market/story/market-story.js');
     const at = Date.parse('2026-11-30T12:00:00Z');
-    const hearings = buildBriefingSchedule({ fomcDecisions: [], nowMs: at, days: 7 }).filter((row) => row.eventKind === 'hearing');
+    // The 12/1 closed interview left the registry once it expired (12/3); the fixture keeps the row as it was, so
+    // these cases keep a closed hearing beside the public one.
+    const CLOSED_HEARING = { id: 'nvda-house-interview-20261201', kind: 'hearing', access: 'closed', basis: 'report', clock: 'unknown',
+      atKst: '2026-12-01T23:30:00+09:00', label: '엔비디아 젠슨 황, 하원 3개 위원회 비공개 조사 (12/1)',
+      why: '중국향 AI 칩 수출통제 준수 조사. 12/2에는 엔비디아 법무 책임자가 같은 형식으로 출석',
+      source: 'The Hill 2026-11-23, CNBC 2026-11-17 (press reports; no committee notice for a closed interview)', reviewedAt: '2026-11-30',
+      leadDays: 4, expiresAt: '2026-12-03', major: true, topics: ['ai-semis', 'policy'], subjects: ['NVDA'],
+      checks: ['위원회나 엔비디아의 공식 발표', '엔비디아 8-K 공시', '엔비디아와 반도체 지수의 그날 종가'],
+      marketDate: '2026-12-01', storyTitle: '젠슨 황 하원 비공개 조사', storyWhy: '수출통제 조사의 첫 자리입니다. 새 규제나 중국 매출 제한으로 번지는지가 반도체 값에 걸려 있습니다.' };
+    const registry = [CLOSED_HEARING, ...eventRegistry.filter((event) => event.id !== CLOSED_HEARING.id)];
+    check('v60.86 an expired registry row is removed (the registry check warns from its expiry day)', !eventRegistry.some((event) => event.id === CLOSED_HEARING.id)
+      && !scheduledEventProblems({ nowMs: Date.parse('2026-12-04T12:00:00Z') }).some((problem) => problem.level === 'warn' && /expired/.test(problem.reason))
+      && scheduledEventProblems({ nowMs: Date.parse('2026-12-04T12:00:00Z'), registry }).some((problem) => problem.id === CLOSED_HEARING.id && /expired/.test(problem.reason)), {});
+    const hearings = buildBriefingSchedule({ fomcDecisions: [], nowMs: at, days: 7, registry }).filter((row) => row.eventKind === 'hearing');
     const closed = hearings.find((row) => /비공개/.test(row.label)), open = hearings.find((row) => /공개 청문회/.test(row.label));
     check('v60.76 a hearing row names its access, the caution that follows from it and what to check; a day-only entry prints no clock', hearings.length === 2
       && /시각 미정/.test(closed?.when) && !/KST/.test(closed.when) && /보도 기준/.test(closed.caution) && /전언/.test(closed.caution) && closed.checks.length >= 2
@@ -201,7 +214,7 @@ check('temporal evidence separates event/observed/collected/published', temporal
       && scheduledEventProblems({ nowMs: at, registry: [{ ...eventRegistry.find((event) => event.kind === 'hearing'), access: undefined }] }).some((problem) => problem.level === 'error'), { hearings });
     const story = { concentration: { kind: 'flat' }, rates: null, credit: null, moves: { ndx: { pct: 5.6 } } };
     const week = weekAhead({ story, nowMs: at, calendar: { earnings: [{ symbol: 'MRVL', date: '2026-12-01', hour: 'amc', indexWeight: 0.2, epsActual: null }] },
-      events: [{ id: 'us-nfp', name: '고용보고서', date: '2026-12-04' }, { id: 'us-fed-rate', name: 'FOMC 회의', date: '2026-12-09' }] });
+      events: [{ id: 'us-nfp', name: '고용보고서', date: '2026-12-04' }, { id: 'us-fed-rate', name: 'FOMC 회의', date: '2026-12-09' }], scheduled: storyEventsOf(registry) });
     const frame = weekFrame(week, story);
     const titles = week.map((item) => item.names || item.title);
     check('v60.76 the week-ahead list carries both hearings, the Marvell report with its own reason, the jobs report and the rate decision just past its window, as one sequence with its criteria',
@@ -253,7 +266,9 @@ check('temporal evidence separates event/observed/collected/published', temporal
       kicks.pre === ' 종가 기준 · 12/1(화) 미국 프리마켓' && kicks.regular === ' 종가 기준 · 12/1(화) 미국 정규장'
       && kicks.postSame === ' · 미국 애프터마켓' && kicks.postLag === ' 종가 기준 · 12/1(화) 미국 애프터마켓'
       && kicks.afterClose === ' · 미국 장 마감 후(선물만 거래)' && kicks.beforeOpen === ' 종가 기준 · 12/2(수) 미국 장 시작 전(선물만 거래)'
-      && kicks.weekend === ' 종가 기준 · 11/28(토) 미국 주말 휴장' && kicks.holiday === ' 종가 기준 · 11/26(목) 미국 휴장일' && kicks.noClose === ' · 미국 프리마켓', kicks);
+      // v60.86: a closed New York day keeps the title close as the dated basis (" 종가 기준") but is not itself dated by its
+      // US date — "12/6(일) 미국 주말 휴장" read on Monday morning in Korea named a day the reader had already passed.
+      && kicks.weekend === ' 종가 기준 · 미국 주말 휴장' && kicks.holiday === ' 종가 기준 · 미국 휴장일' && kicks.noClose === ' · 미국 프리마켓', kicks);
   }
   // v60.85 won link (오늘 › 한국 원인 후보, 12/1): a 21:51 KST quote "explained" the 15:30 close, and won strength with KOSPI
   // up below the 0.5% rule read "같은 방향의 압력으로 읽히지 않습니다". Every Korea side × won direction × size has a true sentence.

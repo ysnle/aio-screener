@@ -1,0 +1,154 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "clock": "2026-12-01T12:52:00Z",
+  "cases": [
+    {
+      "id": "DOM-01",
+      "unit": "normal briefing opening derives from the intended artifact and has material stories",
+      "expected": [
+        "2026-12-01T12:52:01.488Z",
+        "2026-11-30",
+        true,
+        true
+      ],
+      "actual": [
+        "2026-12-01T12:52:01.488Z",
+        "2026-11-30",
+        true,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "DOM-02",
+      "unit": "rendered story seeds resolve to published market-day IDs",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "DOM-03",
+      "unit": "shown report titles preserve an actionable source when their fact had one",
+      "expected": [],
+      "actual": [
+        "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25",
+        "headline:CBMiswFBVV95cUxOTUtqQUNmUHVQTjV1VXMweE5WYlM2Si1FOURjdzQzN3ZSWTJFdGYzNlVqOUFmZmZGQTZfb00xUUF2RTdEOTlKTjM3WHhhTDV"
+      ],
+      "match": false
+    },
+    {
+      "id": "DOM-04",
+      "unit": "opening and provider prompt carry the same catalyst text",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "DOM-05",
+      "unit": "request prompt links each cited catalyst to the frozen fact ID",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "DOM-06",
+      "unit": "actual knowledge lesson renders the source URLs named by the catalog",
+      "expected": [
+        "https://www.newyorkfed.org/research/policy/rstar",
+        "https://www.federalreserve.gov/monetarypolicy/files/fomcprojtabl20260617.pdf",
+        "https://www.federalreserve.gov/monetarypolicy.htm",
+        "https://www.bls.gov/cpi/"
+      ],
+      "actual": [
+        "https://www.newyorkfed.org/research/policy/rstar",
+        "https://www.federalreserve.gov/monetarypolicy/files/fomcprojtabl20260617.pdf",
+        "https://www.federalreserve.gov/monetarypolicy.htm",
+        "https://www.bls.gov/cpi/"
+      ],
+      "match": true
+    },
+    {
+      "id": "DOM-07",
+      "unit": "briefing and principles use their normal screens without unhandled exceptions",
+      "expected": [],
+      "actual": [],
+      "match": true
+    }
+  ],
+  "rendered": {
+    "generated": "2026-12-01T12:52:01.488Z",
+    "session": "2026-11-30",
+    "storyCount": 5,
+    "storyIds": [
+      "story:stock:GOOGL:2026-11-30",
+      "story:group:theme:photonics:2026-11-30",
+      "story:stock:GOOG:2026-11-30",
+      "story:group:theme:ai_infra:2026-11-30",
+      "story:price:vix:2026-11-30"
+    ],
+    "opening": "미국은 S&P 500 +0.6%, 나스닥100 +1.3%, 반도체(SOXX) +2.9%. 한국은 12/1 코스피 +1.2%, 코스닥 -0.7%. 동일가중 S&P 500은 -0.3%로, 지수보다 나머지 종목이 더 약했습니다.",
+    "reports": [
+      {
+        "text": "월 스트리트는 알파벳과 다른 AI 주식의 반등으로 상승",
+        "original": "Wall Street ends up, led by rebounding Alphabet, other AI stocks",
+        "hasLink": false,
+        "sourceFactIds": [
+          "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25"
+        ],
+        "ledgerHadLink": true
+      },
+      {
+        "text": "코어위브, 메타와 관련된 43억 달러 대출 매각 시작",
+        "original": "CoreWeave Kicks Off Sale of $4.3 Billion Loan Tied to Meta",
+        "hasLink": false,
+        "sourceFactIds": [
+          "headline:CBMiswFBVV95cUxOTUtqQUNmUHVQTjV1VXMweE5WYlM2Si1FOURjdzQzN3ZSWTJFdGYzNlVqOUFmZmZGQTZfb00xUUF2RTdEOTlKTjM3WHhhTDV"
+        ],
+        "ledgerHadLink": true
+      }
+    ]
+  },
+  "chat": {
+    "available": true,
+    "asOf": "2026-11-30",
+    "catalystIds": [
+      "headline:CBMinwFBVV95cUxNOUFHZWhJLVRSQlNXa19vT3FUZlRZaDlwaDJfNEhpWEMtbUZLY0xNMU83Z2pHLUliY2V2QTNCNGc2OE8tN1U3ZGlPbk15V0x",
+      "headline:CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25"
+    ],
+    "selected": "촉매(수집된 헤드라인 중 원장이 이 세션의 움직임에 연결한 것, 원인 단정 아님): 11/30 “Nvidia가 아니다. 알파벳이 아니다. 이것은 인공 지능(AI) 스톡으로서 가장 Anthropic의 성공에 노출되어 있다.” · 11/30 “월 스트리트는 알파벳과 다른 AI 주식의 반등으로 상승”",
+    "catalystLineInRequest": true,
+    "typedIdsInRequest": false,
+    "outputChars": 9249
+  },
+  "basisLinks": [
+    {
+      "text": "뉴욕 연준 자연이자율 추정",
+      "href": "https://www.newyorkfed.org/research/policy/rstar"
+    },
+    {
+      "text": "연준 경제전망 요약(2026년 6월)",
+      "href": "https://www.federalreserve.gov/monetarypolicy/files/fomcprojtabl20260617.pdf"
+    },
+    {
+      "text": "연준 통화정책",
+      "href": "https://www.federalreserve.gov/monetarypolicy.htm"
+    },
+    {
+      "text": "미국 노동통계국 소비자물가",
+      "href": "https://www.bls.gov/cpi/"
+    }
+  ],
+  "totals": {
+    "cases": 7,
+    "match": 5,
+    "differing": 2
+  }
+}

@@ -1,0 +1,935 @@
+{
+  "snapshot": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "verifiedMainAtStart": "39e1b15fa3c72483fbf0fe6a3bd56e86754ee5b1",
+  "hashes": {
+    "history.json": "6b722393798f0e5e4fb8c47376ff511c1fade6f82cf98536b6a75188d4ae4ec1",
+    "macro-history.json": "cca6ef5af38e2835c36eb574ea5a6d0cf114c935fd31da51e9d2b3e431f16933",
+    "market-day.json": "1a0bd604f6628bed3b2d56edfa20e98d1a16065e23f72ef59099d28a6e27cd89"
+  },
+  "totalHistoryRows": 420,
+  "openingDays": 283,
+  "existing": {
+    "byPart": {
+      "korea": 175,
+      "cross": 504,
+      "session": 22
+    },
+    "byReason": {
+      "usdkrw/change1d has no facts to compare its date and figures with": 88,
+      "sox:before-kr/change1d has no facts to compare its date and figures with": 87,
+      "rebound-quality:hy/lowToLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:dxy/lowToLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:vix/lowToLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:vix3m/atLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:breadth50/lowToLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:rsp/fromLow has no facts to compare its date and figures with": 56,
+      "rebound-quality:btc/lowToLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:wti/lowToLatest has no facts to compare its date and figures with": 56,
+      "rebound-quality:tnx/lowToLatest has no facts to compare its date and figures with": 56,
+      "sox/reboundRise: no fact for the printed value": 6,
+      "sox/reboundGivenBack: no fact for the printed value": 6,
+      "ndx/reboundRise: no fact for the printed value": 5,
+      "ndx/reboundGivenBack: no fact for the printed value": 5
+    },
+    "errors": []
+  },
+  "reference": {
+    "figures": {
+      "korea": 175,
+      "cross": 896,
+      "session": 22
+    },
+    "mismatches": [],
+    "examples": {
+      "hy": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 346
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 305
+        },
+        "said": "신용 확인 — 하이일드 스프레드 346bp(3/30) → 305bp(4/6)",
+        "figures": [
+          {
+            "value": 346,
+            "basis": "atLow",
+            "unit": "spread"
+          },
+          {
+            "value": 305,
+            "basis": "atLatest",
+            "unit": "spread"
+          }
+        ]
+      },
+      "dxy": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 100.51
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 99.98
+        },
+        "said": "달러 확인 — 달러 지수 100.51(3/30) → 99.98(4/6)",
+        "figures": [
+          {
+            "value": 100.51,
+            "basis": "atLow",
+            "unit": "level"
+          },
+          {
+            "value": 99.98,
+            "basis": "atLatest",
+            "unit": "level"
+          }
+        ]
+      },
+      "vix": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 30.61
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 24.17
+        },
+        "said": "변동성 확인 — VIX 30.61(3/30) → 24.17(4/6), 3개월 VIX 24.77",
+        "figures": [
+          {
+            "value": 30.61,
+            "basis": "atLow",
+            "unit": "level"
+          },
+          {
+            "value": 24.17,
+            "basis": "atLatest",
+            "unit": "level"
+          }
+        ]
+      },
+      "vix3m": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 29.13
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 24.77
+        },
+        "said": "변동성 확인 — VIX 30.61(3/30) → 24.17(4/6), 3개월 VIX 24.77",
+        "figures": [
+          {
+            "value": 24.77,
+            "basis": "atLatest",
+            "unit": "level"
+          }
+        ]
+      },
+      "breadth50": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 20.2
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 34.5
+        },
+        "said": "참여 폭 확인 — 50일선 위 종목 20%(3/30) → 35%(4/6), 동일가중 3/30 저점 뒤 +3.1%",
+        "figures": [
+          {
+            "value": 20.2,
+            "basis": "atLow",
+            "unit": "share"
+          },
+          {
+            "value": 34.5,
+            "basis": "atLatest",
+            "unit": "share"
+          }
+        ]
+      },
+      "rsp": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 188.07
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 193.92
+        },
+        "said": "참여 폭 확인 — 50일선 위 종목 20%(3/30) → 35%(4/6), 동일가중 3/30 저점 뒤 +3.1%",
+        "figures": [
+          {
+            "value": 3.1105439464029327,
+            "basis": "fromLow",
+            "unit": "pct"
+          }
+        ]
+      },
+      "btc": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 66691.45
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 68859.83
+        },
+        "said": "비트코인 확인 — 비트코인 66,691(3/30) → 68,860(4/6)",
+        "figures": [
+          {
+            "value": 66691.45,
+            "basis": "atLow",
+            "unit": "level"
+          },
+          {
+            "value": 68859.83,
+            "basis": "atLatest",
+            "unit": "level"
+          }
+        ]
+      },
+      "wti": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 102.88
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 112.41
+        },
+        "said": "유가·금리 미확인 — WTI 102.88(3/30) → 112.41(4/6), 미 10년물 4.34%(3/30) → 4.34%(4/6)",
+        "figures": [
+          {
+            "value": 102.88,
+            "basis": "atLow",
+            "unit": "level"
+          },
+          {
+            "value": 112.41,
+            "basis": "atLatest",
+            "unit": "level"
+          }
+        ]
+      },
+      "tnx": {
+        "openingDate": "2026-04-06",
+        "low": {
+          "date": "2026-03-30",
+          "value": 4.34
+        },
+        "latest": {
+          "date": "2026-04-06",
+          "value": 4.34
+        },
+        "said": "유가·금리 미확인 — WTI 102.88(3/30) → 112.41(4/6), 미 10년물 4.34%(3/30) → 4.34%(4/6)",
+        "figures": [
+          {
+            "value": 4.34,
+            "basis": "atLow",
+            "unit": "rate"
+          },
+          {
+            "value": 4.34,
+            "basis": "atLatest",
+            "unit": "rate"
+          }
+        ]
+      }
+    }
+  },
+  "cross": {
+    "days": 56,
+    "rows": 336,
+    "flags": {
+      "credit/met": 55,
+      "dollar/met": 44,
+      "volatility/met": 50,
+      "breadth/met": 24,
+      "crypto/met": 44,
+      "crossAsset/unmet": 50,
+      "volatility/unmet": 6,
+      "crossAsset/met": 6,
+      "breadth/unmet": 32,
+      "crypto/unmet": 12,
+      "dollar/unmet": 12,
+      "credit/unmet": 1
+    },
+    "laggedHyDays": [],
+    "dateMetadata": {
+      "claim": 504,
+      "perFigure": 0
+    },
+    "excludedTallies": 56,
+    "tallyStates": {
+      "confirmed": 10,
+      "mixed": 44,
+      "weak": 2
+    }
+  },
+  "korea": {
+    "claimRows": {
+      "usdkrw": 88,
+      "sox": 87
+    },
+    "uniqueClaims": {
+      "usdkrw": 86,
+      "sox": 85
+    },
+    "fxTiming": {
+      "bar-open-stamp": 68,
+      "recorded-after-kr-close": 86,
+      "recorded-after-replay-cut": 86,
+      "stamp-after-kr-close": 18
+    },
+    "fxSamples": {
+      "bar-open-stamp": {
+        "openingDate": "2025-11-10",
+        "krDate": "2025-11-10",
+        "basis": "2025-11-07",
+        "asOf": "2025-11-10",
+        "observedAt": "2025-11-10T00:00:00.000Z",
+        "value": 1454,
+        "prior": 1447.9,
+        "move": 0.42129981352302703,
+        "text": "코스피는 11/10 하루 +3.0%, 고점(11/3) 대비 -3.5%입니다. 코스피 하루 +3.0%는 기록(2025-10-13 이후) 중 가장 큰 하루 상승입니다. 원/달러 +0.4%.",
+        "meta": {
+          "source": "Yahoo chart",
+          "sourceKind": "T3_PUBLIC_DELAYED",
+          "allowedUse": "research-history",
+          "observedAt": "2025-11-10T00:00:00.000Z",
+          "observationRelation": "latest-completed-close",
+          "observedAtSource": "provider-current",
+          "sessionDate": "2025-11-10",
+          "fetchedAt": "2026-11-10T21:21:14.901Z",
+          "lastSuccessfulAt": "2026-11-10T21:21:14.901Z"
+        },
+        "closeAt": "2025-11-10T06:30:00.000Z"
+      },
+      "stamp-after-kr-close": {
+        "openingDate": "2026-10-13",
+        "krDate": "2026-10-13",
+        "basis": "2026-10-12",
+        "asOf": "2026-10-13",
+        "observedAt": "2026-10-13T23:00:00.000Z",
+        "value": 1339.88,
+        "prior": 1340.84,
+        "move": -0.07159690940006333,
+        "text": "코스피는 10/13 하루 -5.5%, 고점(6/22) 대비 -33.8%로 약세장입니다. 앞선 10/12 반도체(SOX) -2.7%, 원/달러 -0.1%.",
+        "meta": {
+          "source": "Yahoo chart",
+          "sourceKind": "T3_PUBLIC_DELAYED",
+          "allowedUse": "completed-market-series",
+          "marketSession": "COMPLETED",
+          "observedAt": "2026-10-13T23:00:00.000Z",
+          "observedMarketSession": "CURRENT_SESSION",
+          "valueBasis": "previous-completed-close",
+          "observationRelation": "previous-completed-close",
+          "observedAtSource": "provider-previous-close",
+          "fetchedAt": "2026-10-13T23:51:06.874Z",
+          "lastSuccessfulAt": "2026-10-13T23:51:06.874Z"
+        },
+        "closeAt": "2026-10-13T06:30:00.000Z"
+      }
+    },
+    "olderSemis": []
+  },
+  "session": {
+    "days": [
+      "2026-08-24",
+      "2026-08-28",
+      "2026-09-01",
+      "2026-09-14",
+      "2026-11-16",
+      "2026-11-24"
+    ],
+    "differentLow": [],
+    "matchesLow": [
+      {
+        "date": "2026-08-24",
+        "field": "sox",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 10447.49
+        },
+        "peak": {
+          "date": "2026-08-17",
+          "value": 12621
+        },
+        "close": {
+          "date": "2026-08-24",
+          "value": 11423.17
+        },
+        "rise": 20.804135730208888,
+        "giveBack": 55.1103974676905,
+        "said": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-08-24",
+        "field": "ndx",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 27192.31
+        },
+        "peak": {
+          "date": "2026-08-13",
+          "value": 30084.5
+        },
+        "close": {
+          "date": "2026-08-24",
+          "value": 29023.18
+        },
+        "rise": 10.636058503304788,
+        "giveBack": 36.69606768573296,
+        "said": "8/24 반도체(SOX) -2.7%, 나스닥 100 -1.0%, S&P 500 -0.3%, 동일가중 +0.1%. 주도주는 내렸지만 종목 다수는 올라, 시장 전체는 버틴 날입니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 55%, 나스닥 100 +10.6% 중 37%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-08-28",
+        "field": "sox",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 10447.49
+        },
+        "peak": {
+          "date": "2026-08-17",
+          "value": 12621
+        },
+        "close": {
+          "date": "2026-08-28",
+          "value": 11469.66
+        },
+        "rise": 20.804135730208888,
+        "giveBack": 52.97146090885251,
+        "said": "8/28 반도체(SOX) -3.5%, 나스닥 100 -0.7%, S&P 500 -0.2%, 동일가중 -0.3%. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 53%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-09-01",
+        "field": "sox",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 10447.49
+        },
+        "peak": {
+          "date": "2026-08-17",
+          "value": 12621
+        },
+        "close": {
+          "date": "2026-09-01",
+          "value": 11288.61
+        },
+        "rise": 20.804135730208888,
+        "giveBack": 61.301305261995545,
+        "said": "9/1 반도체(SOX) -2.1%, 나스닥 100 -1.3%, S&P 500 -0.7%, 동일가중 -0.8%. 시장 전체가 함께 내렸습니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 61%, 나스닥 100 +10.6% 중 35%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-09-01",
+        "field": "ndx",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 27192.31
+        },
+        "peak": {
+          "date": "2026-08-13",
+          "value": 30084.5
+        },
+        "close": {
+          "date": "2026-09-01",
+          "value": 29077.22
+        },
+        "rise": 10.636058503304788,
+        "giveBack": 34.82758739916808,
+        "said": "9/1 반도체(SOX) -2.1%, 나스닥 100 -1.3%, S&P 500 -0.7%, 동일가중 -0.8%. 시장 전체가 함께 내렸습니다. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 61%, 나스닥 100 +10.6% 중 35%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-09-14",
+        "field": "sox",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 10447.49
+        },
+        "peak": {
+          "date": "2026-08-17",
+          "value": 12621
+        },
+        "close": {
+          "date": "2026-09-14",
+          "value": 11131.28
+        },
+        "rise": 20.804135730208888,
+        "giveBack": 68.53982728397841,
+        "said": "9/14 반도체(SOX) -5.9%, 나스닥 100 -0.8%, S&P 500 -0.5%, 동일가중 +0.1%. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 69%, 나스닥 100 +10.6% 중 33%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-09-14",
+        "field": "ndx",
+        "namedLow": "2026-07-29",
+        "actualLow": {
+          "date": "2026-07-29",
+          "value": 27192.31
+        },
+        "peak": {
+          "date": "2026-08-13",
+          "value": 30084.5
+        },
+        "close": {
+          "date": "2026-09-14",
+          "value": 29127.16
+        },
+        "rise": 10.636058503304788,
+        "giveBack": 33.100868200221996,
+        "said": "9/14 반도체(SOX) -5.9%, 나스닥 100 -0.8%, S&P 500 -0.5%, 동일가중 +0.1%. 7/29 저점 뒤 오른 폭 가운데 반도체(SOX) +20.8% 중 69%, 나스닥 100 +10.6% 중 33%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-11-16",
+        "field": "sox",
+        "namedLow": "2026-11-05",
+        "actualLow": {
+          "date": "2026-11-05",
+          "value": 9011.14
+        },
+        "peak": {
+          "date": "2026-11-11",
+          "value": 10564.11
+        },
+        "close": {
+          "date": "2026-11-16",
+          "value": 9610.65
+        },
+        "rise": 17.233890495542198,
+        "giveBack": 61.39590590932216,
+        "said": "11/16 반도체(SOX) -5.3%, 나스닥 100 -2.7%, S&P 500 -1.9%, 동일가중 -1.0%. 주도주가 시장 전체보다 더 내렸습니다. 11/5 저점 뒤 오른 폭 가운데 반도체(SOX) +17.2% 중 61%, 나스닥 100 +6.6% 중 67%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-11-16",
+        "field": "ndx",
+        "namedLow": "2026-11-05",
+        "actualLow": {
+          "date": "2026-11-05",
+          "value": 26629.81
+        },
+        "peak": {
+          "date": "2026-11-11",
+          "value": 28374.25
+        },
+        "close": {
+          "date": "2026-11-16",
+          "value": 27197.15
+        },
+        "rise": 6.550703891616195,
+        "giveBack": 67.47724198023431,
+        "said": "11/16 반도체(SOX) -5.3%, 나스닥 100 -2.7%, S&P 500 -1.9%, 동일가중 -1.0%. 주도주가 시장 전체보다 더 내렸습니다. 11/5 저점 뒤 오른 폭 가운데 반도체(SOX) +17.2% 중 61%, 나스닥 100 +6.6% 중 67%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-11-24",
+        "field": "sox",
+        "namedLow": "2026-11-20",
+        "actualLow": {
+          "date": "2026-11-20",
+          "value": 8408.59
+        },
+        "peak": {
+          "date": "2026-11-23",
+          "value": 9588.05
+        },
+        "close": {
+          "date": "2026-11-24",
+          "value": 8832.5
+        },
+        "rise": 14.026846355928868,
+        "giveBack": 64.05897614162413,
+        "said": "11/24 반도체(SOX) -7.9%, 나스닥 100 -2.0%, S&P 500 -0.5%, 동일가중 +0.5%. 하락이 주도주에 몰린 날입니다. 11/20 저점 뒤 오른 폭 가운데 반도체(SOX) +14.0% 중 64%, 나스닥 100 +6.9% 중 31%를 되돌렸습니다."
+      },
+      {
+        "date": "2026-11-24",
+        "field": "ndx",
+        "namedLow": "2026-11-20",
+        "actualLow": {
+          "date": "2026-11-20",
+          "value": 25028.98
+        },
+        "peak": {
+          "date": "2026-11-23",
+          "value": 26746.1
+        },
+        "close": {
+          "date": "2026-11-24",
+          "value": 26214.17
+        },
+        "rise": 6.860527276780752,
+        "giveBack": 30.978032985464065,
+        "said": "11/24 반도체(SOX) -7.9%, 나스닥 100 -2.0%, S&P 500 -0.5%, 동일가중 +0.5%. 하락이 주도주에 몰린 날입니다. 11/20 저점 뒤 오른 폭 가운데 반도체(SOX) +14.0% 중 64%, 나스닥 100 +6.9% 중 31%를 되돌렸습니다."
+      }
+    ]
+  },
+  "controls": {
+    "hy": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:hy",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ],
+      "alteredBaseDate": {
+        "original": "신용 확인 — 하이일드 스프레드 346bp(3/30) → 305bp(4/6)",
+        "changedDate": "신용 확인 — 하이일드 스프레드 346bp(1/1) → 305bp(4/6)",
+        "issues": []
+      }
+    },
+    "dxy": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:dxy",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "vix": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:vix",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "vix3m": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:vix3m",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "breadth50": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:breadth50",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "rsp": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:rsp",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "btc": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:btc",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "wti": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:wti",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    },
+    "tnx": {
+      "date": "2026-04-06",
+      "subject": "rebound-quality:tnx",
+      "original": [],
+      "existingCorrupted": [
+        "unlinked"
+      ],
+      "addedFactCorrupted": [
+        "value"
+      ]
+    }
+  },
+  "boundaries": {
+    "fxAtKrClose": {
+      "text": "원/달러 +1.0%.",
+      "claims": [
+        {
+          "subject": "usdkrw",
+          "measure": "change1d",
+          "word": null,
+          "asOf": "2026-11-25",
+          "figures": [
+            {
+              "value": 1.0000000000000009,
+              "unit": "pct",
+              "basis": "change1d",
+              "label": "원/달러"
+            }
+          ]
+        }
+      ]
+    },
+    "fxAfterKrClose": {
+      "text": "원/달러 +1.0%.",
+      "claims": [
+        {
+          "subject": "usdkrw",
+          "measure": "change1d",
+          "word": null,
+          "asOf": "2026-11-25",
+          "figures": [
+            {
+              "value": 1.0000000000000009,
+              "unit": "pct",
+              "basis": "change1d",
+              "label": "원/달러"
+            }
+          ]
+        }
+      ]
+    },
+    "staleSox": {
+      "text": "앞선 11/20 반도체(SOX) +4.0%.",
+      "claims": [
+        {
+          "subject": "sox:before-kr",
+          "measure": "change1d",
+          "word": null,
+          "asOf": "2026-11-20",
+          "figures": [
+            {
+              "value": 4.0000000000000036,
+              "unit": "pct",
+              "basis": "change1d",
+              "label": "반도체(SOX)"
+            }
+          ]
+        }
+      ]
+    },
+    "koreaThreshold": {
+      "3": true,
+      "2.999": false,
+      "-3": true,
+      "-2.999": false
+    },
+    "replayExtent": {
+      "requestedUs": "2026-08-24",
+      "withFullHistoryKorea": "2026-12-04",
+      "withAsKnownHistoryKorea": "2026-08-24",
+      "withFullHistorySaid": "코스피는 12/4 하루 -5.0%, 고점(6/22) 대비 -42.5%로 약세장입니다. 앞선 12/3 반도체(SOX)는 +3.9%로 반대 방향.",
+      "withFullHistoryAi": [
+        "한국: 코스피는 12/4 하루 -5.0%, 고점(6/22) 대비 -42.5%로 약세장입니다. 앞선 12/3 반도체(SOX)는 +3.9%로 반대 방향."
+      ]
+    },
+    "incompleteAndEqual": {
+      "known": 2,
+      "met": 0,
+      "state": "thin",
+      "checks": [
+        {
+          "id": "credit",
+          "met": null,
+          "said": "신용 자료 없음 — 하이일드 스프레드 11/24 값 없음 → 11/25 값 없음"
+        },
+        {
+          "id": "dollar",
+          "met": null,
+          "said": "달러 자료 없음 — 달러 지수 100.00(11/24) → 11/25 값 없음"
+        },
+        {
+          "id": "volatility",
+          "met": false,
+          "said": "변동성 미확인 — VIX 30.00(11/24) → 20.00(11/25), 3개월 VIX 20.00"
+        },
+        {
+          "id": "breadth",
+          "met": null,
+          "said": "참여 폭 자료 없음 — 50일선 위 종목 11/24 값 없음 → 11/25 값 없음, 동일가중 11/24 값 없음"
+        },
+        {
+          "id": "crypto",
+          "met": false,
+          "said": "비트코인 미확인 — 비트코인 80(11/24) → 80(11/25)"
+        },
+        {
+          "id": "crossAsset",
+          "met": null,
+          "said": "유가·금리 자료 없음 — WTI 11/24 값 없음 → 11/25 값 없음, 미 10년물 11/24 값 없음 → 11/25 값 없음"
+        }
+      ]
+    },
+    "crossRegime": [
+      0,
+      0,
+      5
+    ],
+    "delayedHy": {
+      "text": "신용 확인 — 하이일드 스프레드 305bp(4/6) → 294bp(4/8)",
+      "claims": [
+        {
+          "subject": "rebound-quality:hy",
+          "measure": "lowToLatest",
+          "word": null,
+          "asOf": "2026-04-08",
+          "figures": [
+            {
+              "value": 305,
+              "unit": "spread",
+              "digits": 0,
+              "basis": "atLow",
+              "label": "하이일드 스프레드"
+            },
+            {
+              "value": 294,
+              "unit": "spread",
+              "digits": 0,
+              "basis": "atLatest",
+              "label": "하이일드 스프레드"
+            }
+          ]
+        }
+      ]
+    },
+    "giveBack": {
+      "differentLows": {
+        "ndxLow": "2026-11-20",
+        "soxLow": "2026-11-19",
+        "said": {
+          "text": "11/25 반도체(SOX) -1.0%, 나스닥 100 -0.4%. 11/20 저점 뒤 오른 폭 가운데 반도체(SOX) +20.0% 중 50%, 나스닥 100 +10.0% 중 25%를 되돌렸습니다.",
+          "claims": [
+            {
+              "subject": "sox",
+              "measure": "change1d",
+              "word": null,
+              "asOf": "2026-11-25",
+              "figures": [
+                {
+                  "basis": "change1d",
+                  "unit": "pct",
+                  "value": -1,
+                  "label": "반도체(SOX)"
+                }
+              ]
+            },
+            {
+              "subject": "ndx",
+              "measure": "change1d",
+              "word": null,
+              "asOf": "2026-11-25",
+              "figures": [
+                {
+                  "basis": "change1d",
+                  "unit": "pct",
+                  "value": -0.4,
+                  "label": "나스닥 100"
+                }
+              ]
+            },
+            {
+              "subject": "sox",
+              "measure": "reboundRise",
+              "word": null,
+              "asOf": "2026-11-25",
+              "figures": [
+                {
+                  "value": 19.999999999999996,
+                  "unit": "pct",
+                  "basis": "reboundRise",
+                  "label": "반도체(SOX)"
+                }
+              ]
+            },
+            {
+              "subject": "sox",
+              "measure": "reboundGivenBack",
+              "word": null,
+              "asOf": "2026-11-25",
+              "figures": [
+                {
+                  "value": 50,
+                  "unit": "share",
+                  "digits": 0,
+                  "basis": "reboundGivenBack",
+                  "label": "반도체(SOX)"
+                }
+              ]
+            },
+            {
+              "subject": "ndx",
+              "measure": "reboundRise",
+              "word": null,
+              "asOf": "2026-11-25",
+              "figures": [
+                {
+                  "value": 10.000000000000009,
+                  "unit": "pct",
+                  "basis": "reboundRise",
+                  "label": "나스닥 100"
+                }
+              ]
+            },
+            {
+              "subject": "ndx",
+              "measure": "reboundGivenBack",
+              "word": null,
+              "asOf": "2026-11-25",
+              "figures": [
+                {
+                  "value": 25,
+                  "unit": "share",
+                  "digits": 0,
+                  "basis": "reboundGivenBack",
+                  "label": "나스닥 100"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "counts": {
+        "on25and50": 2,
+        "justUnder25": 1,
+        "justUnder50": 0,
+        "justUnderOneDayMove": 0,
+        "triggerFromDifferentIndexes": 2,
+        "failed": 0
+      }
+    }
+  }
+}

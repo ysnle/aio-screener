@@ -8,7 +8,6 @@
 /* Positions table. The id outranks `.content table tbody tr` (0,1,3) and `.page table td` (0,1,2), which the inline styles beat. */
 #pf-positions-tbody td.pfp-empty { padding: 28px 16px; text-align: center; color: var(--color-text-secondary); font-size: var(--fs-base); line-height: 1.8; }
 #pf-positions-tbody .pfp-empty-title { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 6px; }
-#pf-positions-tbody .pfp-empty-after { font-size: 12px; color: var(--color-text-tertiary); }
 #pf-currency-note .pf-currency-pick { display: block; margin-top: 6px; font-size: 12px; }
 /* Screen audit 2026-10-20: on a phone the empty state was centred across the 680px table, so the button sat past the
    313px scroller ("첫 종"). Below tablet width it is pinned to the visible left edge of the scroller. */
@@ -42,7 +41,6 @@
 #pf-positions-tbody .pfp-manage-btn { background: none; border: none; cursor: pointer; font-size: 12px; padding: 2px 4px; }
 /* A held stock's 움직인 이유 sits under its row, on the face, one line that wraps. */
 #pf-positions-tbody > tr.pfp-cause > td { padding: 0 10px 8px; font-size: var(--fs-sm); line-height: 1.6; color: var(--color-text-secondary); }
-#pf-positions-tbody .pfp-cause-move { margin-right: 6px; font-family: var(--font-mono); }
 #pf-positions-tbody .pfp-cause-title { color: inherit; overflow-wrap: anywhere; }
 #pf-positions-tbody a.pfp-cause-title { color: var(--color-text-primary); }
 
@@ -175,7 +173,9 @@ input[aria-invalid="true"] { border-color: var(--color-text-error); }
 /* v59.90 layer split: the hero keeps three stat columns at every width (was an index.html important flag over .aio-responsive-card-grid). */
 #pf-hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* 오늘 변화 (2026-12-03, DESIGN §4): the hero's heading, the day sentence and one contribution bar per holding. */
-#page-portfolio #pf-hero > .pf-hero-title, #page-portfolio #pf-hero > .pf-day { grid-column: 1 / -1; margin: 0; }
+#page-portfolio #pf-hero > .pf-hero-title, #page-portfolio #pf-hero > .pf-day, #page-portfolio #pf-hero > .pf-risk-line { grid-column: 1 / -1; margin: 0; }
+.pf-risk-line { font-size: 14px; line-height: 1.6; }
+.pf-risk-line.is-attention { color: var(--color-text-warning); }
 .pf-day__lead { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
 .pf-day__bars { display: grid; gap: 6px; }
 .pf-day__row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 12px; }

@@ -6,6 +6,7 @@
 // from before the latest report (consensusView preReport) are named as such instead of read. Pure.
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { consensusView, priceVersusRevisions } from '../fundamental/consensus-read.js';
+import { buildPricedInRead, PRICED_IN_MEANING } from '../fundamental/priced-in.js';
 import { awaitingText, reportDueFor, whenText } from '../fundamental/earnings-schedule.js';
 import { shortDate } from '../content/date-labels.js';
 import { kstShortDate } from '../content/kst-stamp.js';
@@ -35,7 +36,7 @@ export function stockEarningsTie({ symbol, row, estimate, calendar = null, nowMs
   const date = due?.kind === 'next' ? say('다음 실적 {when}.', { when: whenText(due) })
     : due?.kind === 'awaiting' ? say('실적 {a}.', { a: awaitingText(due) }) : NOTHING;
   if (view.preReport) {
-    const pre = say('이익 전망: {r} 발표 전 예상치({a} 기준), 발표 반영 전.', { r: shortDate(view.reportDay), a: kstShortDate(view.fetchedAt) });
+    const pre = say('이익 전망: {r} 발표 전 예상치({a} 기준).', { r: shortDate(view.reportDay), a: kstShortDate(view.fetchedAt) });
     return { ...sayJoin([pre, date], ' '), parts: { pre, date } };
   }
   const subject = `consensus:${sym}`;
@@ -49,7 +50,10 @@ export function stockEarningsTie({ symbol, row, estimate, calendar = null, nowMs
     : NOTHING;
   const outlook = sayJoin([revisions, growth], ', ');
   const { revDir, priceDir } = priceVersusRevisions(row, view);
-  const meaning = view.revisionsKnown && MEANINGS[`${priceDir}|${revDir}`] ? say(MEANINGS[`${priceDir}|${revDir}`]) : NOTHING;
+  // A price state of priced-in.js (far below the high, estimates not cut, …) is the reading; the month's direction speaks
+  // only when that read has nothing to say, so 개요 and 쟁점과 전망 never read one move two ways.
+  const priced = PRICED_IN_MEANING[buildPricedInRead(row, estimate, { now: nowMs })?.state] || null;
+  const meaning = priced ? say(priced) : view.revisionsKnown && MEANINGS[`${priceDir}|${revDir}`] ? say(MEANINGS[`${priceDir}|${revDir}`]) : NOTHING;
   const said = sayJoin([outlook.text ? say('이익 전망: {o}.', { o: outlook }) : NOTHING, meaning, date], ' ');
   // `parts`: the same pieces apart, for a face that sets the counts as figures and the date as its own line (종목 개요).
   return said.text ? { ...said, parts: { revisions, growth, meaning, date } } : null;

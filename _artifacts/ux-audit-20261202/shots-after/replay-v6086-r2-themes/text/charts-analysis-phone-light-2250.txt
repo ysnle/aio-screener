@@ -1,0 +1,12 @@
+# charts-analysis-phone-light-2250 route=page-charts hash=#charts?view=analysis docOverflowX=0 blocks=11
+[heading n=0 y=0.18] h1#page-charts-label.page-title :: 기술적 분석
+[label n=0 y=0.23] button#charts-search-open.aio-cmd-field :: 종목 이름이나 기호
+[chips n=0 y=0.3] div.sx-seg.page-views :: 시장 지수 대표 종목 종목 분석
+[heading n=0 y=0.37] h2#stock-chart-title.briefing-h2.stock-chart-title :: NVDA 일봉
+[label n=0 y=0.41] button#stock-chart-context.aio-btn-table.stock-chart-context :: NVDA 종목 개요
+[headline sentence n=3 y=0.5] p.stock-chart-fallback__head :: NVDA는 12/2 종가에 200일선(장기 평균선) 아래라 하락 추세입니다 — 상승 추세 조건(오르는 종목이 갖춘 가격 조건)은 하나만 갖췄습니다.
+[number strip n=10 y=0.64] dl.stock-chart-fallback__checks :: 종가가 150·200일선 위 미충족 200일선이 한 달 넘게 오름 미충족 50일선이 150·200일선 위 미충족 종가가 50일선 위 미충족 52주 저점에서 충분히 올라옴 미충족 52주 고점 가까이 미충족 6개월 수익률이 지수보다 높음 미충족
+[number strip n=8 y=0.93] dl.stock-chart-fallback__cells :: 50일선 대비 -23.4% 200일선 대비 -25.0% 1개월 -24.9% 3개월 -32.3%
+[label n=2 y=1.07] p.stock-chart-fallback__foot :: 스크리너 종가 기준(12/2) 일봉 차트 다시 불러오기 종목 개요
+[chips n=5 y=1.19] div#stock-chart-intervals.stock-chart-intervals.sx-seg :: 5분 15분 30분 1시간 4시간 일 주 월
+[fold FOLDED n=0 y=1.36] details.page-sources :: 데이터 출처

@@ -62,7 +62,8 @@ const WINDOW_RES = [
 // word there has the tab's window, which the text does not say.
 const TAB_ROW = /(?:^|\s)1일\s+1주\s+1개월/;
 const COND = /(?:[가-힣]면(?=[\s,.)]|$)|는지|조건|되찾|지키|넘으면|밑돌|웃돌|목표|예상|전망|시나리오|가정|만약)/;
-const THRESHOLD_AFTER = /^\s*(?:\(|위로|아래로|위를|아래를|까지|선\b|이상|이하|미만|초과|구간|를 넘|을 넘|보다|대 )/;
+// "5,500 위에서 마감했습니다" (korea-session-link.js koreaRunSaid) names the round level crossed, not the close.
+const THRESHOLD_AFTER = /^\s*(?:\(|위로|아래로|위를|아래를|위에서|아래에서|까지|선\b|이상|이하|미만|초과|구간|를 넘|을 넘|보다|대 )/;
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 

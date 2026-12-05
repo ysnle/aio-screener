@@ -38,6 +38,35 @@ function threeTickStep(lo, hi) {
   return step;
 }
 
+// The value axis (12/4 replay: the SOXX card's price ~138 drew on a 0-400 axis, a flat line; 나스닥 100 on
+// 20,000-40,000): the domain is the drawn range — the line, its averages and its level lines — padded by AXIS_PAD of that
+// range, never stretched to a zero a price line does not reach. Ticks are the round values inside it, two or three. When
+// the round-tick domain already holds the data at AXIS_FILL of its height it is kept (a 0-100% share reads on its ticks).
+export const AXIS_PAD = 0.08;
+export const AXIS_FILL = 0.6;
+export function axisDomain(values) {
+  const list = (Array.isArray(values) ? values : []).filter(Number.isFinite);
+  if (!list.length) return null;
+  let min = Math.min(...list), max = Math.max(...list);
+  if (max === min) { max += Math.abs(max) * 0.01 || 1; min -= Math.abs(min) * 0.01 || 1; }
+  const step = threeTickStep(min, max);
+  const tickLo = Math.floor(min / step + 1e-9) * step, tickHi = Math.ceil(max / step - 1e-9) * step;
+  if ((max - min) / (tickHi - tickLo) >= AXIS_FILL) return { lo: tickLo, hi: tickHi, step, ticks: ticksOf(tickLo, tickHi, step) };
+  const pad = (max - min) * AXIS_PAD;
+  let lo = min - pad, hi = max + pad;
+  // A series that never goes below zero is not drawn below it.
+  if (min >= 0 && lo < 0) lo = 0;
+  // The largest round step that still puts at least two ticks inside the padded domain.
+  let inner = niceStep(hi - lo, 3);
+  while (ticksOf(Math.ceil(lo / inner - 1e-9) * inner, hi, inner).length > 3) inner = niceStep(inner * 1.01, 1);
+  return { lo, hi, step: inner, ticks: ticksOf(Math.ceil(lo / inner - 1e-9) * inner, hi, inner) };
+}
+function ticksOf(from, to, step) {
+  const out = [];
+  for (let tick = from; tick <= to + step / 1000; tick += step) out.push(Number(tick.toFixed(10)));
+  return out;
+}
+
 function datedShort(date) {
   const text = String(date || '').slice(0, 10);
   return isIsoDay(text) ? `${text.slice(2, 4)}.${text.slice(5, 7)}.${text.slice(8, 10)}` : '';
@@ -76,20 +105,20 @@ export function createTrendChart(doc, options = {}) {
     return wrap;
   }
   const guidePoints = (guide?.series || []).filter((point) => Number.isFinite(point?.value) && point.date >= start && point.date <= end);
+  // How many drawn points of `lines` fall inside a tag's text box centred at cx on `baseline` (x and y are set below).
+  const lineHits = (lines, cx, baseline, tagW) => lines.reduce((n, list) => n + list.reduce((m, point) => {
+    const px = xd(point.date); const py = y(point.value);
+    return m + (px > cx - tagW / 2 && px < cx + tagW / 2 && py > baseline - 14 && py < baseline + 4 ? 1 : 0);
+  }, 0), 0);
   const guideAt = new Map(guidePoints.map((point) => [point.date, point.value]));
   // A second, fainter reference line (the 200-day line); it carries no tag in the plot — the caller names it beside the chart.
   const longPoints = (longGuide?.series || []).filter((point) => Number.isFinite(point?.value) && point.date >= start && point.date <= end);
   const values = [...points.map((point) => point.value), ...guidePoints.map((point) => point.value), ...longPoints.map((point) => point.value)];
-  let lo = domain ? domain[0] : Math.min(...values, ...refLines);
-  let hi = domain ? domain[1] : Math.max(...values, ...refLines);
-  if (hi === lo) { hi += 1; lo -= 1; }
-  const step = domain ? (domain[1] - domain[0]) / 2 : threeTickStep(lo, hi);
-  lo = domain ? domain[0] : Math.floor(lo / step + 1e-9) * step;
-  hi = domain ? domain[1] : Math.ceil(hi / step - 1e-9) * step;
+  const axis = domain ? { lo: domain[0], hi: domain[1], step: (domain[1] - domain[0]) / 2, ticks: ticksOf(domain[0], domain[1], (domain[1] - domain[0]) / 2) }
+    : axisDomain([...values, ...refLines.filter(Number.isFinite)]);
+  const { lo, hi, step, ticks } = axis;
   // Y axis: gridlines + labels.
   // 2026-10-18 UI review: when every tick reads N.0 (100.0%, 25.0, 165.0엔) the decimal carries nothing — drop it.
-  const ticks = [];
-  for (let tick = lo; tick <= hi + step / 1000; tick += step) ticks.push(tick);
   const tickLabels = ticks.map((tick) => format(tick));
   const trimmed = tickLabels.every((text) => /\d\.0+(?!\d)/.test(text)) ? tickLabels.map((text) => text.replace(/(\d)\.0+(?!\d)/, '$1')) : tickLabels;
   // A long value label (a won price, "₩185,000") widens the axis column instead of running off the left edge.
@@ -195,10 +224,8 @@ export function createTrendChart(doc, options = {}) {
     // crosses its box least, on the side away from the price, nearest the end on a tie.
     const tagW = textUnits(guide.label || '') + 4;
     const priceAt = new Map(points.map((point) => [point.date, point.value]));
-    const box = (cx, baseline) => points.reduce((n, point, index) => {
-      const px = x(index); const py = y(point.value);
-      return n + (px > cx - tagW / 2 && px < cx + tagW / 2 && py > baseline - 14 && py < baseline + 4 ? 1 : 0);
-    }, 0);
+    // Every drawn line counts (the price, this guide and the long guide): a tag over the 200-day line read as overlapping.
+    const box = (cx, baseline) => lineHits([points, guidePoints, longPoints], cx, baseline, tagW);
     const half = padLeft + plotW / 2;
     let best = null;
     for (let i = guidePoints.length - 1; i >= 0; i -= 3) {
@@ -235,6 +262,15 @@ export function createTrendChart(doc, options = {}) {
     if (touches(baseline)) {
       const below = clamp(shortY + GUIDE_TAG_CLEAR); const above = clamp(shortY - GUIDE_TAG_CLEAR);
       baseline = !touches(below) && (baseline >= shortY || touches(above)) ? below : above;
+    }
+    // Off the drawn lines: of the baselines beside the long guide's end, the one whose text box the lines cross least.
+    const longW = textUnits(longGuide.label) + 4;
+    const cx = W - PAD.right - longW / 2;
+    const hits = (value) => lineHits([points, guidePoints, longPoints], cx, value, longW);
+    if (hits(baseline) > 0) {
+      const options = [ly - 5, ly + GUIDE_TAG_GAP, ly - 5 - GUIDE_TAG_GAP, ly + 2 * GUIDE_TAG_GAP, PAD.top + 12, H - PAD.bottom - 2].map(clamp).filter((value) => !touches(value));
+      const pick = options.reduce((best, value) => (best == null || hits(value) < hits(best) ? value : best), null);
+      if (pick != null) baseline = pick;
     }
     const longTag = svgEl(doc, 'text', { x: (W - PAD.right).toFixed(1), y: baseline.toFixed(1), 'text-anchor': 'end', class: 'trend-chart-ref-label is-long' });
     longTag.textContent = longGuide.label;

@@ -22,6 +22,7 @@ import { stampDay } from '../shared/session-date.js';
 import { closeSessionMarket } from '../market/session/close-series.js';
 import { shortDate, shortDate as md } from '../content/date-labels.js';
 import { withTopicParticle } from '../content/korean-particle.js';
+import { MOVER_BY_SYMBOL } from '../briefing/market-movers.js';
 
 // [field, label, the fund whose daily bars the card draws]. The Korean indexes have no fund here; their cards draw the
 // published closes.
@@ -154,6 +155,8 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
 }
 
 export const CARD_LINE_LABELS = Object.freeze({ place: '자리', confirm: '확인', invalid: '무효' });
+// The card face's one price line: the close under which the verdict weakens, shown while it is within farPct of the close.
+export const CARD_LINE_RULES = Object.freeze({ farPct: 10 });
 // A boundary state's side: a crossing up holds or is being tried; a crossing down, or a failed one, weighs.
 const BOUNDARY_TONE = Object.freeze({ attempt: 'up', accepted: 'up', 'false-break': 'up', failed: 'down', breakdown: 'down', flipped: 'down' });
 const CROSS_SIDE = Object.freeze({ above: '직전 스윙 고점 위', below: '직전 스윙 저점 아래', inside: INDEX_READ_WORDS.confirmation.inside });
@@ -205,7 +208,11 @@ function cardVerdict({ list, closes, field, positionOnly, history, leaders, mone
     leaderRead && (leaderRead.state !== 'waiting' || leaderRead.today) ? ['FTD 뒤 주도주 돌파', `${leaderRead.word}${leaderRead.breakouts != null ? ` — ${leaderRead.since}거래일 동안 돌파 ${leaderRead.breakouts}${leaderRead.failed != null ? `, 피벗 아래 복귀 ${leaderRead.failed}` : ''}` : ''}${leaderRead.today ? ` · ${md(leaderRead.today.asOf)} 스크리너 돌파 ${leaderRead.today.breakouts}/${leaderRead.today.judged}` : ''}`] : null
   ]);
   const lower = scenarios?.available ? { value: scenarios.support, basis: '아래 약화 가격' } : support ? { value: support.value, basis: `아래 스윙 저점 (${md(support.date)})` } : null;
-  const invalid = lower ? line('invalid', away(lower.value), [['기준', lower.basis]], 'down') : null;
+  const lowerLine = lower ? line('invalid', away(lower.value), [['기준', lower.basis]], 'down') : null;
+  // A weakening price further than CARD_LINE_RULES.farPct under the close is not the card's line (코스닥 −14.7% read as the
+  // next step); it stays a raw-table row (`far`).
+  const lowerPct = lower && closes.length ? (lower.value / closes.at(-1).value - 1) * 100 : null;
+  const invalid = lowerLine ? Object.freeze({ ...lowerLine, price: money(lower.value), pct: lowerPct, far: Math.abs(lowerPct ?? 0) > CARD_LINE_RULES.farPct }) : null;
   const lines = Object.freeze([place, confirm, invalid].filter(Boolean));
   return { extension: over?.multiple ?? null, overextension: over, stage, scenarios, boundary, volume, bounce, rally, leaders: leaderRead, crash, confirmation: crossRow, lines };
 }
@@ -286,7 +293,8 @@ export function stockGroupLabels(day = null) {
  * for is left out.
  */
 export function coreStockRows({ screener = null, indexWeights = [], day = null, universe = [] } = {}) {
-  const names = new Map((Array.isArray(universe) ? universe : []).map((item) => [item.sym, item.name]));
+  // A card reads by the Korean name the other screens use (market-movers.js), else the universe's name.
+  const names = new Map((Array.isArray(universe) ? universe : []).map((item) => [item.sym, MOVER_BY_SYMBOL[item.sym]?.nameKo || item.name]));
   const top = topIndexWeights(indexWeights, 10);
   // v59.70 (re-review N7): the same US → Korea order as 오늘's names, no third market.
   const movers = usThenKorea((day?.facts || []).filter((fact) => fact.kind === 'stock-move' && ['lead', 'major'].includes(fact.rank)), (fact) => String(fact.subjects?.[0] || '')).map((fact) => fact.subjects[0]);
@@ -310,6 +318,78 @@ export function coreStockRows({ screener = null, indexWeights = [], day = null, 
       session: stampDay(row?.factorSessionDate) });
   }
   return rows;
+}
+
+/**
+ * A stock card's close line when its daily bars do not arrive: market-day.json's recent daily returns (`recent.rows[sym]`,
+ * dated by `recent.dates[market]`) compounded from 100 at the day before the first. null under five sessions.
+ * @returns {null | { series: Array<{date:string, value:number}>, change: number, asOf: string, sessions: number }}
+ */
+export function recentCloseSeries(recent, sym) {
+  const returns = recent?.rows?.[sym];
+  const dates = recent?.dates?.[/\.K[SQ]$/i.test(String(sym || '')) ? 'KR' : 'US'];
+  if (!Array.isArray(returns) || !Array.isArray(dates) || returns.length !== dates.length) return null;
+  let level = 100;
+  const series = [];
+  returns.forEach((ret, i) => { if (Number.isFinite(ret)) { level *= 1 + ret / 100; series.push({ date: dates[i], value: level }); } });
+  if (series.length < 5) return null;
+  return { series, change: level - 100, asOf: series.at(-1).date, sessions: series.length };
+}
+
+/**
+ * The 대표 종목 view's head: how many of the heaviest S&P 500 weights stand under their 50-day line, and which way that
+ * leans the index (two figures). '' without the rows.
+ */
+export function stockGroupSaid(rows) {
+  const weights = (Array.isArray(rows) ? rows : []).filter((row) => row?.group === 'weight' && Number.isFinite(row.vs50));
+  if (!weights.length) return '';
+  const below = weights.filter((row) => row.vs50 < 0).length, total = weights.length;
+  if (!below) return '비중 상위 종목이 모두 50일선 위에 있어, 큰 종목이 지수를 받치는 쪽입니다.';
+  if (below === total) return '비중 상위 종목이 모두 50일선 아래에 있어, 큰 종목이 지수를 누르는 쪽입니다.';
+  const lean = below * 2 > total ? '큰 종목이 지수를 누르는 쪽입니다' : below * 2 < total ? '큰 종목은 대체로 지수를 받치는 쪽입니다' : '큰 종목 안에서도 절반씩 갈립니다';
+  // The heaviest drag by name (the two furthest under their 50-day line), so the head says who, not only how many.
+  const drag = weights.filter((row) => row.vs50 < 0).sort((a, b) => a.vs50 - b.vs50).slice(0, 2).map((row) => row.sym);
+  // The lean is the head's conclusion; the count and the names are the sentence after it.
+  return `${lean}. 비중 상위 종목 ${total}개 중 ${below}개가 50일선 아래이고, 지수를 가장 크게 끄는 쪽은 ${drag.join('·')}입니다.`;
+}
+
+// The fall and rebound tie sentences live with the story words (the home face reads them without this engine).
+export { fallDepthSaid, reboundTieSaid } from '../market/story/fall-rebound-said.js';
+
+/**
+ * One stock card's line before its chart: which side of its 50-day line the close sits on and what that does to the index
+ * (a weight) and to the stock's own trend read. No figure. '' without the distance.
+ */
+export function stockCardLine(vs50, group = 'weight') {
+  if (!Number.isFinite(vs50)) return '';
+  // No figure: the distance is the card's raw table and the screener table; the line says what the side means for the
+  // index (a weight) and for the stock's own trend read, which the stock's screen owns (the card links there).
+  const under = vs50 < 0;
+  if (group === 'weight') return under ? '50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다.' : '50일선 위라 지수를 받치고, 이 종목의 추세도 살아 있는 쪽입니다.';
+  return under ? '50일선 아래라, 이 움직임이 추세를 바꾸려면 50일선을 되찾아야 합니다.' : '50일선 위라 추세가 살아 있는 쪽입니다.';
+}
+
+/**
+ * One index card's line before its chart (DESIGN §6.1, a card's reading says what its level means for the verdict): the
+ * prior low held or lost, the side of the 50-day line, and the prior high still to clear. At most two figures besides the
+ * date. `swing` is this index's crossConfirmation row (index levels, so used only on a card drawing the index's closes);
+ * otherwise the card's own nearest swing high and low on the bars it draws. `money` writes a price on the card's scale.
+ */
+export function cardReadLine(reading, { swing = null, money = num } = {}) {
+  if (!reading) return '';
+  const own = reading.source === 'closes' && swing;
+  const high = own ? swing.swingHigh : reading.resistance;
+  const low = own ? swing.swingLow : reading.support;
+  const lost = own ? !!swing.belowLow : ['breakdown', 'flipped'].includes(reading.boundary?.state);
+  const over = own ? !!swing.aboveHigh : reading.boundary?.state === 'accepted';
+  const s50 = Number.isFinite(reading.s50) ? reading.s50 : null;
+  const ma = s50 == null ? '' : `50일선 ${s50 < 0 ? '아래' : '위'}(${signed(s50)})`;
+  if (lost && low) return `${md(low.date)} 직전 저점(${money(low.value)}) 아래로 내려가 하락 쪽에 있습니다 — 이 가격을 되찾아야 판정이 나아집니다.`;
+  if (over && high) return `직전 고점(${money(high.value)})을 넘어 반등이 추세로 바뀌는 자리입니다${s50 != null && s50 < 0 ? `. 다만 아직 ${ma}입니다` : ''}.`;
+  const first = s50 == null ? (low ? `${md(low.date)} 직전 저점을 지키고 있지만` : '')
+    : s50 < 0 ? `${low ? `${md(low.date)} 직전 저점을 지키고 있지만 ` : ''}${ma}라` : `${ma}로 올라섰지만`;
+  const tail = high ? `직전 고점(${money(high.value)})을 넘어야 추세가 돌아섭니다` : '위로 막는 직전 고점은 없습니다';
+  return `${first ? `${first}, ` : ''}${tail}.`;
 }
 
 /**
@@ -337,16 +417,20 @@ export function chartsConclusion(readings) {
 
 // The boundary states in plain words for the lead sentence (the card heads keep INDEX_READ_WORDS; their definitions are
 // the method fold's).
-const LEAD_BOUNDARY = Object.freeze({ 'false-break': '깨졌던 스윙 저점 위로 돌아왔고', attempt: '스윙 고점 돌파를 시도 중이고', accepted: '스윙 고점 위에 자리 잡았고',
-  failed: '스윙 고점 돌파에 실패했고', breakdown: '스윙 저점 아래로 내려갔고', flipped: '깨진 스윙 저점 아래에 머물고' });
+const LEAD_BOUNDARY = Object.freeze({ 'false-break': '한때 깨졌던 직전 저점을 되찾았습니다', attempt: '직전 고점을 넘보고 있습니다', accepted: '직전 고점 위에 자리 잡았습니다',
+  failed: '직전 고점을 넘다 밀려났습니다', breakdown: '직전 저점 아래로 내려갔습니다', flipped: '깨진 직전 저점 아래에 머물러 있습니다' });
 const LEAD_CONFIRM = Object.freeze({ up: '지수들이 함께 직전 고점을 넘어 상승이 확인됐습니다.', down: '지수들이 함께 직전 저점을 깨 하락이 확인됐습니다.',
-  split: '지수끼리 방향이 갈려 아직 확인되지 않았습니다.', inside: '여러 지수를 함께 보면 아직 직전 고점과 저점 사이라 추세는 확인 전입니다.' });
+  split: '지수끼리 방향이 갈려 추세는 아직 확인 전입니다.', inside: '어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다.' });
+// The market verdict (시장 상태's overall label) and what would change it, read from the charts' side.
+const LEAD_VERDICT = Object.freeze({ '부담 우세': '직전 고점을 넘는 지수가 나와야 바뀝니다', '다소 부담': '직전 고점을 넘는 지수가 나와야 바뀝니다',
+  '혼조': '직전 고점이나 저점을 먼저 넘는 쪽이 정합니다', '다소 양호': '직전 저점이 깨지면 바뀝니다', '양호 우세': '직전 저점이 깨지면 바뀝니다' });
 
 /**
- * The 지수 view's lead (12/3 replay: "지수 상호 확인: 직전 고점·저점 사이" read as a label): ONE sentence on what the US index
- * cards agree on — the line each last crossed, grouped, the biggest group first — and the cross-index confirmation.
+ * The 지수 view's lead: the cross-index confirmation (the head), then what the US index cards agree on — the line each last
+ * crossed, grouped, the biggest group first — then the market verdict (`overall`, 시장 상태's label) with what would
+ * change it from the charts' side. No figure: the cards carry them.
  */
-export function chartsLeadLine(readings, confirmation) {
+export function chartsLeadLine(readings, confirmation, overall = null) {
   const us = (Array.isArray(readings) ? readings : []).filter((r) => r && closeSessionMarket(r.field) === 'US');
   const asOf = chartsPageBasis(us);
   const groups = new Map();
@@ -354,8 +438,22 @@ export function chartsLeadLine(readings, confirmation) {
   const [state, names] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0] || [];
   const tail = confirmation?.state ? LEAD_CONFIRM[confirmation.state] : '';
   if (!asOf || (!state && !tail)) return '';
-  const head = state ? `${withTopicParticle(names.join('·'))} ${LEAD_BOUNDARY[state]}` : '';
-  return `${md(asOf)} 종가로 ${head ? `${head}, ` : ''}${tail || '추세 확인은 카드별로 다릅니다.'}`;
+  // The cross-index confirmation is the head's conclusion; the line the cards last crossed is the sentence after it.
+  const crossed = state ? ` ${withTopicParticle(names.join('·'))} ${LEAD_BOUNDARY[state]}.` : '';
+  const verdict = LEAD_VERDICT[overall] ? ` 시장 판정은 '${overall}'이고, ${LEAD_VERDICT[overall]}.` : '';
+  return `${md(asOf)} 종가로 ${tail || '추세 확인은 카드별로 다릅니다.'}${crossed}${laggardSaid(us.filter((r) => r.asOf === asOf))}${verdict}`;
+}
+
+/**
+ * The lead's why: the US index furthest under its 50-day line when it sits at least twice as far as the next one — the
+ * index pressing the rest (SOXX 12/2: -13.2% against -5.1% at most). No figure; '' when no index stands out.
+ */
+function laggardSaid(readings) {
+  const below = readings.filter((r) => Number.isFinite(r.s50) && r.s50 < 0).sort((a, b) => a.s50 - b.s50);
+  if (!below.length) return '';
+  const next = readings.filter((r) => r !== below[0] && Number.isFinite(r.s50)).sort((a, b) => a.s50 - b.s50)[0];
+  if (next && !(below[0].s50 <= next.s50 * 2 || next.s50 >= 0)) return '';
+  return ` ${withTopicParticle(below[0].label)} 50일선 아래로 가장 멀리 밀려 있어, 지수를 누르는 쪽입니다.`;
 }
 
 /**

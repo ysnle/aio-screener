@@ -63,7 +63,6 @@ export const aiDemandFactLine = (read) => (read ? `AI 공급망 주문 대 주�
 // reading as dated facts and never this rule (ai-funding-chain.js: researched figures decide no state).
 export const DRAWDOWN_FUNDING_LINKS = Object.freeze(['credit', 'rates']);
 export const DRAWDOWN_WORDS = Object.freeze({ demand: '수요 주도 하락', funding: '조달·할인율 주도 하락', price: '가격만 하락', together: '주문·주가 같은 방향' });
-export const ORDER_SIDE_WORDS = Object.freeze({ priceOnly: '주문 숫자 증가', together: '주문 숫자 증가', ordersTurn: '주문 숫자 감소' });
 
 /** { kind, word, side, tight: [link ids], judged: [link ids] } or null without the order side. */
 export function drawdownKind({ demand = null, chain = null } = {}) {
@@ -74,6 +73,36 @@ export function drawdownKind({ demand = null, chain = null } = {}) {
   const kind = demand.side === 'ordersTurn' ? 'demand' : demand.side === 'together' ? 'together' : tight.length ? 'funding' : 'price';
   return { kind, word: DRAWDOWN_WORDS[kind], side: demand.side, tight, judged };
 }
+
+// ── the day against the month's kind ─────────────────────────────────────────────────────────────────────────────────
+// The 12/4 replay: orders held and the credit link tightened, so the card said "수요가 아니라 금리와 빚 부담이 주가를
+// 누르는 하락" on the day SOX fell 6.4% under "OpenAI fourth-quarter revenue weakness" while Treasury yields fell on the
+// payrolls miss. The month's kind is a month reading; the latest session's fall is said from the day ledger's headlines
+// (the ledger's cause-topic table, market/day/cause-topics.js causeTopicOf). A large down session of the semiconductor
+// index whose headlines name a topic other than a credit one is that topic's fall, and the funding kind is not its reason.
+const AI_DAY_ASSET = 'soxx';
+const DAY_LARGE_RANKS = Object.freeze(['lead', 'major']);
+const FUNDING_DAY_TOPICS = Object.freeze(['credit-stress']);
+
+/**
+ * The AI basket's latest session from the day ledger: { date, change, rank, cause } (cause: causeTopicOf over the
+ * session's headlines, or null), or null when the ledger has no semiconductor move on `session`.
+ * @param {object|null} day the market-day ledger
+ * @param {string|null} session the US basis session (YYYY-MM-DD)
+ * @param {Function} causeOf causeTopicOf (passed in so this boot module does not load the ledger's topic table)
+ */
+export function aiDayMove(day, session, causeOf) {
+  const facts = Array.isArray(day?.facts) ? day.facts : [];
+  const move = facts.find((fact) => fact?.kind === 'price' && fact.asset === AI_DAY_ASSET && fact.date === session);
+  if (!move || !Number.isFinite(move.change)) return null;
+  const headlines = facts.filter((fact) => fact?.kind === 'headline' && fact.date === session);
+  const cause = typeof causeOf === 'function' ? causeOf(headlines, { change: move.change }) : null;
+  return { date: move.date, change: move.change, rank: move.rank || null, cause: cause ? { topic: cause.topic, word: cause.word, plainKo: cause.plainKo } : null };
+}
+
+/** Whether the latest session's fall had its own non-funding reason (then the funding kind does not name that day). */
+export const dayFallOwnCause = (kind, dayMove) => kind?.kind === 'funding' && !!dayMove?.cause && dayMove.change < 0
+  && DAY_LARGE_RANKS.includes(dayMove.rank) && !FUNDING_DAY_TOPICS.includes(dayMove.cause.topic);
 
 /**
  * The order column's dated rows (the funding chain's row shape, so one renderer prints both): Taiwan's monthly revenue

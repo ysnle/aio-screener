@@ -78,9 +78,10 @@ export function capabilityMatrix({ rows, consensus = {}, secRows = {}, fiscal = 
 /** Which capability each I9 check reads, the 종목 blocks that print it, and the text that would be a wrong fallback there. */
 export const ABSENCE_BLOCKS = Object.freeze({
   profile: { blocks: ['ticker-hero-line', 'ticker-company'], wrong: null },
-  earningsBrief: { blocks: ['ticker-hero-context'], wrong: /실적 발표:/ },
+  // 종목 머리 paints its reading and its 다음 확인 into two id'd parts inside ticker-hero-context (ticker-context.js).
+  earningsBrief: { blocks: ['ticker-hero-context', 'ticker-hero-read', 'ticker-hero-next'], wrong: /실적 발표:/ },
   consensus: { blocks: ['ticker-company', 'ticker-hero-valuation'], wrong: /Forward PER|예상 EPS|컨센서스 [\d+-]/ },
-  nextEarnings: { blocks: ['ticker-hero-context', 'ticker-company'], wrong: /다음 실적 \d{1,2}\/\d{1,2}/ },
+  nextEarnings: { blocks: ['ticker-hero-context', 'ticker-hero-read', 'ticker-hero-next', 'ticker-company'], wrong: /다음 실적 \d{1,2}\/\d{1,2}/ },
   fiscalHistory: { blocks: ['ticker-company-money', 'ticker-company'], wrong: null }
 });
 export const ABSENT_WORDS = /없음|없습니다|미확정|확인 전|자료가 없|아직|미수신|판단 보류|보류|미제공|준비 중|대상이 아닙|해당 없음|불러오지 못/;

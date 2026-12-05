@@ -27,3 +27,14 @@ export function serverInvestigation(root, { basis = null } = {}) {
   const unknowns = (Array.isArray(block.unknowns) ? block.unknowns : []).map((row) => text(row, 200)).filter(Boolean).slice(0, 4);
   return { status: 'verified', session: block.session, verdict, paragraphs, causes, unknowns, leads, generatedAt: block.generatedAt || null, retained: !!block.retained };
 }
+
+/**
+ * 오늘's "AI 읽기" line: the investigation's verdict only when it is confirmed — verified, every question answered, and a
+ * report or an official release behind it. An inference ("확인할 수 없어 추론으로 남는다") stays on 브리핑's 해설. Here
+ * beside the admission rule so 오늘 reads it without the investigation's renderer (market-investigation.js re-exports it).
+ */
+export function confirmedVerdict(root, basis) {
+  const investigation = basis ? serverInvestigation(root, { basis }) : null;
+  if (investigation?.status !== 'verified' || investigation.unknowns?.length || !investigation.causes?.some((cause) => cause.kind === 'news' || cause.kind === 'official')) return null;
+  return investigation.verdict || null;
+}

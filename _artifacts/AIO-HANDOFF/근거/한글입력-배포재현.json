@@ -1,0 +1,2578 @@
+{
+  "scope": "public-replay",
+  "revision": "ec08cf52bc70a61167526a29230957a7cced410e",
+  "date": "2026-11-20T01:20:51.904Z",
+  "emulation": {
+    "screen": "390x844",
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true,
+    "locale": "ko-KR",
+    "externalRequests": "blocked"
+  },
+  "states": [
+    {
+      "label": "상단 검색 Enter 진입",
+      "dialog": true,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "ㅎ 조합 유지 270ms",
+      "dialog": true,
+      "query": "ㅎ",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "하 조합 유지 270ms",
+      "dialog": true,
+      "query": "하",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "하이일드 조합 유지 320ms",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "조합 중 ArrowDown",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-1",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "조합 중 Home",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "조합 중 Enter",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "CDP로 조합 확정",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "ArrowDown 결과 이동",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-1",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "End 결과 이동",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "true"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-7",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "Home 결과 이동",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "상단 검색 Escape 후",
+      "dialog": false,
+      "query": "하이일드",
+      "scope": "all",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "topbar-search-btn",
+        "tag": "button",
+        "text": "",
+        "action": "_aioOpenCommandSearch"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "확정된 검색어 매크로",
+      "dialog": true,
+      "query": "매크로",
+      "scope": "all",
+      "status": "7건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "매크로",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "매크로, 금리와 환율",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "George Soros / Dawn Fitzpatrick대가 보유 종목, 글로벌 매크로·이벤트",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "Ray Dalio대가 보유 종목, 글로벌 매크로·리스크 패리티",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "Tudor Investment대가 보유 종목, 매크로·선물·멀티전략",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "도움말판정 기준표, 시장 상태·심리·매크로·금리·환율 공통 기준",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "도움말매크로 지표",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "확정된 검색어 뒤 ㅁ 조합",
+      "dialog": true,
+      "query": "매크로ㅁ",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "조합 문자열 취소 후 검색어 복귀",
+      "dialog": true,
+      "query": "매크로",
+      "scope": "all",
+      "status": "7건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "매크로",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "매크로, 금리와 환율",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "George Soros / Dawn Fitzpatrick대가 보유 종목, 글로벌 매크로·이벤트",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "Ray Dalio대가 보유 종목, 글로벌 매크로·리스크 패리티",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "Tudor Investment대가 보유 종목, 매크로·선물·멀티전략",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "도움말판정 기준표, 시장 상태·심리·매크로·금리·환율 공통 기준",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "도움말매크로 지표",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "조합 중 Escape",
+      "dialog": true,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "조합 중 Escape 후 조합 해제",
+      "dialog": true,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "검색 취소 Escape 후",
+      "dialog": false,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "topbar-search-btn",
+        "tag": "button",
+        "text": "",
+        "action": "_aioOpenCommandSearch"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "모바일 더보기 용어 사전 진입",
+      "dialog": false,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "glossary-search-open",
+        "tag": "button",
+        "text": "용어 검색 (예: 하이일드)",
+        "action": "_aioOpenCommandSearch"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 사전 검색에서 Shift+Tab",
+      "dialog": false,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "",
+        "tag": "button",
+        "text": "×",
+        "action": "_aioCloseGlossary"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 사전 첫 닫기에서 Shift+Tab",
+      "dialog": false,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "",
+        "tag": "summary",
+        "text": "CAPM (자본자산가격결정모형) 포트폴리오 자산의 기대수익률을 \"무위험 금리 + 베타 × 시장 초과수익률\"로 설명하는 모형입니다."
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 사전 끝에서 Tab",
+      "dialog": false,
+      "query": "",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "",
+        "tag": "button",
+        "text": "×",
+        "action": "_aioCloseGlossary"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 사전 위 용어 검색",
+      "dialog": true,
+      "query": "",
+      "scope": "term",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "명령 검색 처음에서 Shift+Tab",
+      "dialog": true,
+      "query": "",
+      "scope": "term",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "",
+        "tag": "button",
+        "text": "도움말"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "명령 검색 끝에서 Tab",
+      "dialog": true,
+      "query": "",
+      "scope": "term",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 검색 취소 후 사전",
+      "dialog": false,
+      "query": "",
+      "scope": "term",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "glossary-search-open",
+        "tag": "button",
+        "text": "용어 검색 (예: 하이일드)",
+        "action": "_aioOpenCommandSearch"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 범위에서 한글 조합 중",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "term",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "용어 범위에서 한글 확정",
+      "dialog": true,
+      "query": "하이일드",
+      "scope": "term",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": true,
+      "glossaryOpen": [],
+      "route": "#home"
+    },
+    {
+      "label": "확정 다음 Enter로 용어 펼침",
+      "dialog": false,
+      "query": "하이일드",
+      "scope": "term",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "",
+        "tag": "summary",
+        "text": "하이일드 스프레드 매크로"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": true,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "용어 사전 Escape 후 복귀",
+      "dialog": false,
+      "query": "하이일드",
+      "scope": "term",
+      "status": "8건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "하이일드 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "HY 스프레드신용등급이 낮은 회사채(하이일드)의 금리가 같은 만기 국채보다 얼마나 높은지를 bp로 나타낸 값입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "OAS / HY 스프레드신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)로, 넓어질수록 투자자가 돈을 떼일 위험에 더 큰 보상을 요구한다는 뜻입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "CCC − B 등급 격차하이일드 회사채 가운데 가장 낮은 등급(CCC 이하)과 바로 위 B 등급의 가산금리 차이입니다.",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "하이일드 스프레드 — 회사채 가산금리가 주식보다 먼저 말하는 것분석 노트, 시장 지표",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "신용 스트레스가 번지는 세 층분석 노트, 통화·신용·물가",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "주도주가 급락할 때 그것이 상승장의 끝인지 주도권이 다른 업종으로 넘어가는 중인지를, 미리 정한 세 조건(이익 전망·하이일드·동일가중)으로 판정하는 방법분석 노트, 가격·기대",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-7",
+          "name": "AI 클라우드 발행사의 신용 악화가 업종·전체 신용으로 번지는 단계분석 노트, 통화·신용·물가",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "sidebar-toggle-btn",
+        "tag": "button",
+        "text": "☰",
+        "action": "toggleSidebar"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "매크로 뒤 하이일드 확정",
+      "dialog": true,
+      "query": "매크로하이일드",
+      "scope": "all",
+      "status": "",
+      "options": [],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "확정 뒤 Ctrl+Z",
+      "dialog": true,
+      "query": "매크로",
+      "scope": "all",
+      "status": "7건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "매크로",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "매크로, 금리와 환율",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "George Soros / Dawn Fitzpatrick대가 보유 종목, 글로벌 매크로·이벤트",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "Ray Dalio대가 보유 종목, 글로벌 매크로·리스크 패리티",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "Tudor Investment대가 보유 종목, 매크로·선물·멀티전략",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "도움말판정 기준표, 시장 상태·심리·매크로·금리·환율 공통 기준",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "도움말매크로 지표",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "되돌리기 시험 후 검색 닫기",
+      "dialog": false,
+      "query": "매크로",
+      "scope": "all",
+      "status": "7건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "매크로",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "매크로, 금리와 환율",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-2",
+          "name": "George Soros / Dawn Fitzpatrick대가 보유 종목, 글로벌 매크로·이벤트",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-3",
+          "name": "Ray Dalio대가 보유 종목, 글로벌 매크로·리스크 패리티",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-4",
+          "name": "Tudor Investment대가 보유 종목, 매크로·선물·멀티전략",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-5",
+          "name": "도움말판정 기준표, 시장 상태·심리·매크로·금리·환율 공통 기준",
+          "selected": "false"
+        },
+        {
+          "id": "aio-cmd-opt-6",
+          "name": "도움말매크로 지표",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "topbar-search-btn",
+        "tag": "button",
+        "text": "",
+        "action": "_aioOpenCommandSearch"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "삼성전자 조합 중 검색",
+      "dialog": true,
+      "query": "삼성전자",
+      "scope": "all",
+      "status": "2건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "삼성전자005930.KS",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "KOSPI한국 종합주가지수.",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "삼성전자 명칭 확정 뒤 결과",
+      "dialog": true,
+      "query": "삼성전자",
+      "scope": "all",
+      "status": "2건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "삼성전자005930.KS",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "KOSPI한국 종합주가지수.",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "aio-command-input",
+        "tag": "input",
+        "text": ""
+      },
+      "activeDescendant": "aio-cmd-opt-0",
+      "expanded": "true",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#home"
+    },
+    {
+      "label": "삼성전자 명칭 Enter 후 화면",
+      "dialog": false,
+      "query": "삼성전자",
+      "scope": "all",
+      "status": "2건",
+      "options": [
+        {
+          "id": "aio-cmd-opt-0",
+          "name": "삼성전자005930.KS",
+          "selected": "true"
+        },
+        {
+          "id": "aio-cmd-opt-1",
+          "name": "KOSPI한국 종합주가지수.",
+          "selected": "false"
+        }
+      ],
+      "focused": {
+        "id": "ticker-hero-name",
+        "tag": "div",
+        "text": "삼성전자"
+      },
+      "activeDescendant": null,
+      "expanded": "false",
+      "glossary": false,
+      "glossaryOpen": [
+        "하이일드 스프레드매크로신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다. 하이일드(정크) 채권과 국채 간 스프레드(OAS 정의와 단순 금리차가 혼용되므로 series 확인 필요). → 대시보드에서 확인(표시 값의 출처·기준일 확인)."
+      ],
+      "route": "#ticker?sym=005930.KS"
+    }
+  ],
+  "observations": [
+    {
+      "label": "상단 검색 열림",
+      "rows": {
+        "search": [
+          {
+            "ignored": false,
+            "role": "dialog",
+            "name": "명령 검색",
+            "properties": {
+              "focusable": true,
+              "modal": true
+            }
+          }
+        ],
+        "input": [
+          {
+            "ignored": false,
+            "role": "combobox",
+            "name": "종목, 화면, 용어 검색",
+            "properties": {
+              "focusable": true,
+              "focused": true,
+              "autocomplete": "list",
+              "expanded": false,
+              "controls": [
+                "aio-command-results"
+              ]
+            }
+          }
+        ],
+        "list": [
+          {
+            "ignored": false,
+            "role": "listbox",
+            "name": "검색 결과",
+            "properties": {}
+          }
+        ],
+        "status": [
+          {
+            "ignored": false,
+            "role": "status",
+            "name": "",
+            "properties": {
+              "live": "polite",
+              "atomic": true
+            }
+          }
+        ],
+        "option": null
+      }
+    },
+    {
+      "label": "확정 전 용어 검색 결과",
+      "rows": {
+        "search": [
+          {
+            "ignored": false,
+            "role": "dialog",
+            "name": "명령 검색",
+            "properties": {
+              "focusable": true,
+              "modal": true
+            }
+          }
+        ],
+        "input": [
+          {
+            "ignored": false,
+            "role": "combobox",
+            "name": "종목, 화면, 용어 검색",
+            "value": "하이일드",
+            "properties": {
+              "focusable": true,
+              "focused": true,
+              "autocomplete": "list",
+              "expanded": true,
+              "activedescendant": [
+                "aio-cmd-opt-0"
+              ],
+              "controls": [
+                "aio-command-results"
+              ]
+            }
+          }
+        ],
+        "list": [
+          {
+            "ignored": false,
+            "role": "listbox",
+            "name": "검색 결과",
+            "properties": {}
+          }
+        ],
+        "status": [
+          {
+            "ignored": false,
+            "role": "status",
+            "name": "",
+            "properties": {
+              "live": "polite",
+              "atomic": true
+            }
+          },
+          {
+            "ignored": false,
+            "role": "StaticText",
+            "name": "8건",
+            "properties": {}
+          }
+        ],
+        "option": [
+          {
+            "ignored": false,
+            "role": "option",
+            "name": "하이일드 스프레드 신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+            "properties": {
+              "selected": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "확정 후 용어 검색 결과",
+      "rows": {
+        "search": [
+          {
+            "ignored": false,
+            "role": "dialog",
+            "name": "명령 검색",
+            "properties": {
+              "focusable": true,
+              "modal": true
+            }
+          }
+        ],
+        "input": [
+          {
+            "ignored": false,
+            "role": "combobox",
+            "name": "종목, 화면, 용어 검색",
+            "value": "하이일드",
+            "properties": {
+              "focusable": true,
+              "focused": true,
+              "autocomplete": "list",
+              "expanded": true,
+              "activedescendant": [
+                "aio-cmd-opt-0"
+              ],
+              "controls": [
+                "aio-command-results"
+              ]
+            }
+          }
+        ],
+        "list": [
+          {
+            "ignored": false,
+            "role": "listbox",
+            "name": "검색 결과",
+            "properties": {}
+          }
+        ],
+        "status": [
+          {
+            "ignored": false,
+            "role": "status",
+            "name": "",
+            "properties": {
+              "live": "polite",
+              "atomic": true
+            }
+          },
+          {
+            "ignored": false,
+            "role": "StaticText",
+            "name": "8건",
+            "properties": {}
+          }
+        ],
+        "option": [
+          {
+            "ignored": false,
+            "role": "option",
+            "name": "하이일드 스프레드 신용등급이 낮은 회사채(하이일드)가 같은 만기 국채보다 더 얹어 주는 금리(가산금리)입니다.",
+            "properties": {
+              "selected": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "용어 사전과 용어 검색 버튼",
+      "rows": {
+        "glossary": [
+          {
+            "ignored": false,
+            "role": "dialog",
+            "name": "투자 용어사전",
+            "properties": {
+              "modal": true
+            }
+          }
+        ],
+        "glossarySearch": [
+          {
+            "ignored": false,
+            "role": "button",
+            "name": "용어 검색",
+            "properties": {
+              "focusable": true,
+              "focused": true
+            }
+          }
+        ],
+        "glossaryClose": [
+          {
+            "ignored": false,
+            "role": "button",
+            "name": "용어 사전 닫기",
+            "description": "닫기",
+            "properties": {
+              "focusable": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "용어 사전 위 명령 검색과 아래 레이어",
+      "rows": {
+        "search": [
+          {
+            "ignored": false,
+            "role": "dialog",
+            "name": "명령 검색",
+            "properties": {
+              "focusable": true,
+              "modal": true
+            }
+          }
+        ],
+        "input": [
+          {
+            "ignored": false,
+            "role": "combobox",
+            "name": "종목, 화면, 용어 검색",
+            "properties": {
+              "focusable": true,
+              "focused": true,
+              "autocomplete": "list",
+              "expanded": false,
+              "controls": [
+                "aio-command-results"
+              ]
+            }
+          }
+        ],
+        "list": [
+          {
+            "ignored": false,
+            "role": "listbox",
+            "name": "검색 결과",
+            "properties": {}
+          }
+        ],
+        "status": [
+          {
+            "ignored": false,
+            "role": "status",
+            "name": "",
+            "properties": {
+              "live": "polite",
+              "atomic": true
+            }
+          }
+        ],
+        "option": null,
+        "glossary": [
+          {
+            "ignored": true,
+            "role": "none",
+            "properties": {}
+          }
+        ],
+        "underlay": [
+          {
+            "ignored": true,
+            "role": "none",
+            "properties": {}
+          }
+        ]
+      }
+    },
+    {
+      "label": "용어를 선택한 뒤 포커스와 역할",
+      "rows": {
+        "glossary": [
+          {
+            "ignored": false,
+            "role": "dialog",
+            "name": "투자 용어사전",
+            "properties": {
+              "modal": true
+            }
+          }
+        ],
+        "term": [
+          {
+            "ignored": false,
+            "role": "DisclosureTriangle",
+            "name": "하이일드 스프레드 매크로",
+            "properties": {
+              "focusable": true,
+              "focused": true,
+              "expanded": true
+            }
+          }
+        ],
+        "search": [
+          {
+            "ignored": false,
+            "role": "button",
+            "name": "용어 검색",
+            "properties": {
+              "focusable": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "browser": "157.0.8103.79",
+  "version": "v60.30",
+  "layout": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "touchPoints": 1,
+    "pixelRatio": 2
+  },
+  "events": [
+    {
+      "type": "compositionstart",
+      "data": "",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "ㅎ",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "ㅎ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "ㅎ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하",
+      "trusted": true,
+      "value": "ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하이일드",
+      "trusted": true,
+      "value": "하",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "ArrowDown",
+      "keyCode": 40,
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "ArrowDown",
+      "keyCode": 40,
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Home",
+      "keyCode": 36,
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Home",
+      "keyCode": 36,
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": null,
+      "inputType": "insertLineBreak",
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하이일드",
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "compositionend",
+      "data": "하이일드",
+      "trusted": false,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "ArrowDown",
+      "keyCode": 40,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "ArrowDown",
+      "keyCode": 40,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "End",
+      "keyCode": 35,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "End",
+      "keyCode": 35,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Home",
+      "keyCode": 36,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Home",
+      "keyCode": 36,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "keyCode": 27,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "매크로",
+      "inputType": "insertText",
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "매크로",
+      "inputType": "insertText",
+      "composing": false,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionstart",
+      "data": "",
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "ㅁ",
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "ㅁ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "ㅁ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로ㅁ",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "",
+      "trusted": true,
+      "value": "매크로ㅁ",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로ㅁ",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": null,
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionend",
+      "data": "",
+      "trusted": false,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionstart",
+      "data": "",
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "ㄱ",
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "ㄱ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "ㄱ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로ㄱ",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "keyCode": 27,
+      "composing": true,
+      "trusted": true,
+      "value": "매크로ㄱ",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "keyup",
+      "key": "Escape",
+      "keyCode": 27,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "keyCode": 27,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Shift",
+      "keyCode": 16,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Tab",
+      "keyCode": 9,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Tab",
+      "keyCode": 9,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "keyCode": 27,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "compositionstart",
+      "data": "",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "ㅎ",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "ㅎ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "ㅎ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하이일드",
+      "trusted": true,
+      "value": "ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하이일드",
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "compositionend",
+      "data": "하이일드",
+      "trusted": false,
+      "value": "하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "하이일드",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "매크로",
+      "inputType": "insertText",
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "매크로",
+      "inputType": "insertText",
+      "composing": false,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionstart",
+      "data": "",
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "ㅎ",
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "ㅎ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "ㅎ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하이일드",
+      "trusted": true,
+      "value": "매크로ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로ㅎ",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "하이일드",
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "하이일드",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "compositionend",
+      "data": "하이일드",
+      "trusted": false,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Control",
+      "keyCode": 17,
+      "composing": false,
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "z",
+      "keyCode": 90,
+      "composing": false,
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": null,
+      "inputType": "historyUndo",
+      "composing": false,
+      "trusted": true,
+      "value": "매크로하이일드",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": null,
+      "inputType": "historyUndo",
+      "composing": false,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "keyup",
+      "key": "z",
+      "keyCode": 90,
+      "composing": false,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "keyup",
+      "key": "Control",
+      "keyCode": 17,
+      "composing": false,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "keyCode": 27,
+      "composing": false,
+      "trusted": true,
+      "value": "매크로",
+      "canceled": true
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "compositionstart",
+      "data": "",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "ㅅ",
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "ㅅ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "ㅅ",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "ㅅ",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "삼성전자",
+      "trusted": true,
+      "value": "ㅅ",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "삼성전자",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "ㅅ",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "삼성전자",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "삼성전자",
+      "canceled": false
+    },
+    {
+      "type": "compositionupdate",
+      "data": "삼성전자",
+      "trusted": true,
+      "value": "삼성전자",
+      "canceled": false
+    },
+    {
+      "type": "beforeinput",
+      "data": "삼성전자",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "삼성전자",
+      "canceled": false
+    },
+    {
+      "type": "input",
+      "data": "삼성전자",
+      "inputType": "insertCompositionText",
+      "composing": true,
+      "trusted": true,
+      "value": "삼성전자",
+      "canceled": false
+    },
+    {
+      "type": "compositionend",
+      "data": "삼성전자",
+      "trusted": false,
+      "value": "삼성전자",
+      "canceled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "keyCode": 13,
+      "composing": false,
+      "trusted": true,
+      "value": "삼성전자",
+      "canceled": true
+    }
+  ]
+}

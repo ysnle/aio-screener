@@ -100,6 +100,26 @@ export function eventWhen({ atMs = null, dayOnly = null } = {}) {
   return { date: when.date, label: `${when.label} KST` };
 }
 
+/**
+ * v60.86: the face date of a dated ledger item ({ event, date, hour }, market-day.json `upcoming` facts) — the one
+ * formatter every "다음 확인" pointer, schedule row and fork sentence uses. A timed release in Korean time
+ * ("12/10(목) 04:00 KST" for the 12/9 FOMC), an earnings report on the Korean calendar ("한국 12/10(목) 아침"), anything else
+ * by its day with the weekday. "다음 확인: 12/9 FOMC 회의" (US date) stood beside "12/10(목) 04:00 KST" on the same morning.
+ */
+export function factWhen(fact) {
+  const at = releaseAtMs(fact?.event === 'us-fed-rate' ? 'us-fomc' : fact?.event, fact?.date);
+  if (Number.isFinite(at)) return `${formatKstWhen(at).label} KST`;
+  if (fact?.event === 'earnings') { const moment = earningsMoment({ date: fact.date, hour: fact.hour ?? null }); if (moment?.kstDate) return moment.kstLed.split(' (')[0]; }
+  if (!isIsoDay(String(fact?.date || ''))) return '';
+  const [, month, day] = fact.date.split('-').map(Number);
+  return `${month}/${day}(${WEEKDAYS[new Date(`${fact.date}T12:00:00Z`).getUTCDay()]})`;
+}
+
+/** The schedule block's title from the clock: '오늘 밤과 다음 일정' only when an item falls later today (KST), else '다음 일정'. */
+export function aheadTitle({ tonight = false } = {}, base = '일정') {
+  return tonight ? `오늘 밤과 다음 ${base}` : `다음 ${base}`;
+}
+
 // P1501 (owner materials 2026-10-06): the week of 10/6 carried FOMC minutes, the KRX option expiry and a
 // KRX holiday, yet the schedule read "no events" — it listed only data releases. These dates follow fixed
 // rules, so they are derived rather than collected:
@@ -193,11 +213,11 @@ export function formatUsdRevenue(value) {
 /**
  * @returns {Array<{ id, kind, atMs, when, label, why, last, today, passed, status }>} the next `days` days
  */
-export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRange = null, earnings = [], earningsMeta = {}, names = {}, nowMs = Date.now(), days = 7, maxEarnings = 8, perDay = 0, fomcDecisions = null } = {}) {
+export function buildBriefingSchedule({ releases = {}, snapshot = {}, policyRange = null, earnings = [], earningsMeta = {}, names = {}, nowMs = Date.now(), days = 7, maxEarnings = 8, perDay = 0, fomcDecisions = null, registry = undefined } = {}) {
   const rows = [];
   const today = kstParts(nowMs).date;
   if (Array.isArray(fomcDecisions)) {
-    for (const event of marketStructureEvents({ fomcDecisions, nowMs, days })) {
+    for (const event of marketStructureEvents({ fomcDecisions, nowMs, days, registry })) {
       const when = formatKstWhen(event.atMs);
       rows.push({ ...event, when: eventWhen(event).label, today: when.date === today, passed: event.atMs < nowMs, status: event.atMs < nowMs ? 'time-passed' : 'upcoming' });
     }

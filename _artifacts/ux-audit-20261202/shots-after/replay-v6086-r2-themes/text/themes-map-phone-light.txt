@@ -1,0 +1,12 @@
+# themes-map-phone-light route=page-themes hash=#themes?view=map docOverflowX=0 blocks=11
+[heading n=0 y=0.18] h1#page-themes-label.page-title :: 테마와 섹터
+[chips n=0 y=0.23] div.sx-seg.page-views :: 요약 지도 테마 순위 시나리오 AI 공급망 한국
+[chips n=5 y=0.32] div.sector-map-head.aio-frame-head :: S&P 500 지도 1일 1주 1개월 3개월
+[headline sentence n=2 y=0.42] p.sector-map-lead :: 시가총액 상위 기업 열 곳이 -0.74%로 나머지보다 약해 지수를 눌렀지만, 종목의 65%는 올랐습니다. 통신·기술이 약하고 헬스케어·유틸리티가 받쳤습니다.
+[number strip n=14 y=0.56] div.sector-map-canvas :: 기술 -0.9% 금융 +0.7% 헬스케어 +1.7% 경기소비재 0.0% 통신 -1.5% 산업재 +1.1% AAPL -0.07% NVDA -3.16% MSFT +0.23% AVGO MU AMD JPM V MA C LLY JNJ AMZN 0.00% TSLA +0.03% GOOGL -2.78% META -0.26% GOOG -2.73% GE WMT PG KO PM XOM CVX
+[number strip n=3 y=1.03] p.sector-map-detail :: 1일 가장 크게 오른 종목 SN(경기소비재) +6.50%, 가장 크게 내린 종목 ARE(부동산) -8.65%
+[number strip n=7 y=1.13] div.sector-map-legend :: -3% -1.5% -0.5% 0 +0.5% +1.5% +3%
+[number strip n=6 y=1.18] dl.sector-map-figs :: 지도 평균(지수 비중) -0.03% 종목마다 같은 비중 +0.38% 상위 기업 열 곳 -0.74% 나머지 +0.41% 가장 강한 섹터 헬스케어 +1.69% 가장 약한 섹터 통신 -1.46%
+[fold FOLDED n=0 y=1.35] details.sector-map-table :: 섹터별 숫자
+[fold FOLDED n=0 y=1.41] details.sector-map-table :: 면적과 색
+[fold FOLDED n=0 y=1.53] details.page-sources :: 데이터 출처

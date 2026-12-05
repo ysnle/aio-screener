@@ -235,6 +235,23 @@ try {
     };
   });
   if (!newsEntityRoute.text.includes('네비우스 $NBIS 한글 안전') || newsEntityRoute.imgCount || newsEntityRoute.scriptCount || newsEntityRoute.onerrorCount || newsEntityRoute.doubleDecoded || newsEntityRoute.xssExecuted) throw new Error(`news text entity/XSS contract failed: ${JSON.stringify(newsEntityRoute)}`);
+  // P2834 (checked on news.js source text only until now): the filter panel belongs to 전체 뉴스. A search that matches no
+  // article empties that list, while 중요 뉴스 keeps its story and the breaking note never says a filter is on. Before that
+  // fix the important pool read the filtered list, so the NBIS story left 중요 뉴스 with the search.
+  const importantHasNbis = () => page.evaluate(() => (document.getElementById('news-important-list')?.textContent || '').includes('네비우스'));
+  if (!(await importantHasNbis())) throw new Error('news filter fixture: the top-scored NBIS story must open in 중요 뉴스');
+  const searchFeed = (value) => page.evaluate((text) => { const input = document.getElementById('news-filter-query'); input.value = text; input.dispatchEvent(new Event('search')); }, value);
+  await searchFeed('zzqx-no-article-matches');
+  // The 전체 뉴스 status line saying 필터 적용 is the proof the search was applied and the page repainted.
+  await page.waitForFunction(() => /필터 적용/.test(document.getElementById('market-news-count')?.textContent || ''));
+  const filteredNews = await page.evaluate(() => ({
+    important: (document.getElementById('news-important-list')?.textContent || '').includes('네비우스'),
+    feedCards: document.querySelectorAll('#live-news-feed .news-item-card').length,
+    breaking: document.getElementById('news-intraday-title')?.textContent || null
+  }));
+  await searchFeed('');
+  await page.waitForFunction(() => !/필터 적용/.test(document.getElementById('market-news-count')?.textContent || ''));
+  if (!filteredNews.important || filteredNews.feedCards || /필터 적용/.test(filteredNews.breaking || '')) throw new Error(`v60.86 a 전체 뉴스 filter must not reach 중요 뉴스 or the breaking list: ${JSON.stringify(filteredNews)}`);
   // A server backstop item from an older cycle stays stale; only the latest cycle is trusted.
   const backstopCycle = await page.evaluate(() => {
     const contract = { newsCyclePolicy: 'kst-0800-completed-24h', windowHours: 24 };
@@ -328,7 +345,8 @@ try {
     if (!before) return { missing: true };
     before.click();
     // The window's summary is the view's headline sentence (the shared .rates-headline), not a caption line.
-    const summary = () => document.querySelector('#rates-assets .rates-headline')?.textContent || '';
+    // When the day's cross-asset event leads (assetsDayLine), head-rank.js moves the window's ranking into the head's lede.
+    const summary = () => { const head = document.querySelector('#rates-assets .rates-headline'); const lede = head?.nextElementSibling?.matches?.('[data-head-lede]') ? head.nextElementSibling : null; return `${head?.textContent || ''} ${lede?.textContent || ''}`.trim(); };
     const summaryBefore = summary();
     before.focus();
     const focusedBefore = document.activeElement === before;
@@ -340,7 +358,8 @@ try {
     return { focusedBefore, rebuilt: !before.isConnected, pressed: pressed?.dataset.window || null, focused: document.activeElement === pressed, active: document.activeElement?.tagName, summaryBefore, summaryAfter: summary() };
   });
   if (!assetRefresh.rebuilt || assetRefresh.pressed !== 'm1' || !assetRefresh.focused) throw new Error(`v60.19 자산군 window or focus lost on a refresh re-render: ${JSON.stringify(assetRefresh)}`);
-  if (!assetRefresh.summaryBefore.startsWith('최근 1개월') || !assetRefresh.summaryAfter.startsWith('최근 1개월')) throw new Error(`v60.21 자산군 요약이 선택 기간과 다릅니다: ${JSON.stringify(assetRefresh)}`);
+  // The head may open with the day's cross-asset event (assetsDayLine); the window's ranking follows it.
+  if (!assetRefresh.summaryBefore.includes('최근 1개월') || !assetRefresh.summaryAfter.includes('최근 1개월')) throw new Error(`v60.21 자산군 요약이 선택 기간과 다릅니다: ${JSON.stringify(assetRefresh)}`);
   await page.evaluate(() => window.AIO_ARCH.navigate('breadth'));
   await page.waitForFunction(() => document.getElementById('page-breadth')?.dataset.aioArchitectureRoute === 'breadth');
   // The breadth page is the native trend-card board (ten dated series in three groups + one judgement).
@@ -464,7 +483,7 @@ try {
     summaryText: document.getElementById('theme-detail-native-summary')?.textContent || '',
     pendingThemeId: window._aioOpenThemeDetailOnThemes || null
   }), relatedThemeId);
-  if (tickerThemeBridge.activePage !== 'page-themes' || tickerThemeBridge.panelThemeId !== relatedThemeId || tickerThemeBridge.pendingThemeId !== null || !tickerThemeBridge.summaryText.includes('지금 단계는')) throw new Error(`ticker-to-theme lazy route handoff failed: ${JSON.stringify(tickerThemeBridge)}`);
+  if (tickerThemeBridge.activePage !== 'page-themes' || tickerThemeBridge.panelThemeId !== relatedThemeId || tickerThemeBridge.pendingThemeId !== null || !/' 단계입니다|지금 단계를 매기지 않았습니다/.test(tickerThemeBridge.summaryText) /* the summary opens on the theme's stage sentence */) throw new Error(`ticker-to-theme lazy route handoff failed: ${JSON.stringify(tickerThemeBridge)}`);
   // The options route is retired; its old hash must alias to sentiment instead of a stub page.
   // QA-ROUTE-19 / R666
   const optionsRetired = await page.evaluate(() => ({ pageGone: !document.getElementById('page-options'), routeGone: !(window.AIO_ALL_ROUTE_PAGE_IDS || []).includes('options'), alias: window.AIO_ROUTE_REGISTRY?.canonical?.options || null }));
@@ -637,11 +656,14 @@ try {
     const checks = document.getElementById('briefing-check-list');
     return { native: document.getElementById('page-briefing')?.dataset.aioBriefingRenderer,
       readFirst: !!schedule && !!read && !!(read.compareDocumentPosition(schedule) & Node.DOCUMENT_POSITION_FOLLOWING),
+      // v60.86: the head is the page's first block and carries the why; no second reading block repeats it.
+      headFirst: !!read && !!document.getElementById('briefing-hero') && !!(read.compareDocumentPosition(document.getElementById('briefing-hero')) & Node.DOCUMENT_POSITION_FOLLOWING),
       headline: document.getElementById('briefing-read-headline')?.textContent || '',
+      heads: document.querySelectorAll('#page-briefing #briefing-read-headline, #page-briefing .br-hero__shape').length,
       drivers: document.querySelectorAll('#briefing-driver-rows [data-axis]').length,
       checks: checks?.textContent || '', retired: ['briefing-decision-summary', 'briefing-market-strip', 'briefing-live-news-list'].filter((id) => document.getElementById(id)) };
   });
-  if (briefingSummary.native !== 'native-read' || !briefingSummary.readFirst || !briefingSummary.headline.trim()
+  if (briefingSummary.native !== 'native-read' || !briefingSummary.readFirst || !briefingSummary.headFirst || briefingSummary.heads !== 1 || !briefingSummary.headline.trim()
     || briefingSummary.retired.length || /매수|매도|BUY|SELL/.test(briefingSummary.checks + briefingSummary.headline))
     throw new Error(`P1389 briefing read failed: ${JSON.stringify(briefingSummary)}`);
   const contentRoutes = await page.evaluate(({ market, macro, fxbond, breadth, themes, themeDetail, ticker, fundamental, portfolio, technical, signal, home }) => ({

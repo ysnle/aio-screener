@@ -1,0 +1,376 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "runtime": "Node 24.18.0",
+  "totals": {
+    "cases": 25,
+    "match": 16,
+    "differing": 9
+  },
+  "cases": [
+    {
+      "id": "CACHE-01",
+      "unit": "data/artifact-cache:loadJsonArtifact",
+      "input": "two callers; original aborts; second still needs transport",
+      "expected": {
+        "calls": 1,
+        "first": "AbortError",
+        "second": 1,
+        "wireAborted": false
+      },
+      "actual": {
+        "calls": 1,
+        "first": "AbortError",
+        "second": 1,
+        "wireAborted": false
+      },
+      "match": true
+    },
+    {
+      "id": "CACHE-02",
+      "unit": "data/artifact-cache:clearArtifactCache/loadJsonArtifact",
+      "input": "unsettled response from before cache clear; let old consumer finish; force new one",
+      "expected": {
+        "calls": 2,
+        "before": 1,
+        "after": 2,
+        "current": 2
+      },
+      "actual": {
+        "calls": 1,
+        "before": 1,
+        "after": 1,
+        "current": 1
+      },
+      "match": false
+    },
+    {
+      "id": "CACHE-03",
+      "unit": "data/artifact-cache:clearArtifactCache/loadJsonArtifact",
+      "input": "already-started transport receives cache generation abort but completes late; later release succeeds",
+      "expected": [
+        "AbortError",
+        2,
+        2,
+        2
+      ],
+      "actual": [
+        "AbortError",
+        2,
+        2,
+        2
+      ],
+      "match": true
+    },
+    {
+      "id": "CACHE-04",
+      "unit": "data/artifact-cache:loadJsonArtifact",
+      "input": "declared response length exceeds cap; rejected before consuming stream",
+      "expected": [
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        0
+      ],
+      "match": true
+    },
+    {
+      "id": "CACHE-05",
+      "unit": "data/artifact-cache:loadJsonArtifact",
+      "input": "stream with no declared length exceeds 16 bytes in its first 20-byte chunk",
+      "expected": [
+        true,
+        1
+      ],
+      "actual": [
+        true,
+        6
+      ],
+      "match": false
+    },
+    {
+      "id": "CACHE-06",
+      "unit": "data/artifact-cache:loadJsonArtifact",
+      "input": "warm loose read must not satisfy another read that declares a different digest",
+      "expected": [
+        1,
+        true,
+        2,
+        1
+      ],
+      "actual": [
+        1,
+        true,
+        2,
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "CACHE-07",
+      "unit": "data/artifact-cache:stableFetcher",
+      "input": "same root and method, two roots, then replace original method",
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "match": true
+    },
+    {
+      "id": "CACHE-08",
+      "unit": "data/artifact-cache:loadKeyed",
+      "input": "one rejected flight, back-off fallback, forced retry",
+      "expected": [
+        true,
+        null,
+        null,
+        4,
+        2
+      ],
+      "actual": [
+        true,
+        null,
+        null,
+        4,
+        2
+      ],
+      "match": true
+    },
+    {
+      "id": "HTTP-01",
+      "unit": "platform/http:createHttpClient",
+      "input": "complete-looking prefix but transfer never closes, limit 35 ms of silence",
+      "expected": "HTTP_TIMEOUT",
+      "actual": "HTTP_TIMEOUT",
+      "match": true
+    },
+    {
+      "id": "HTTP-02",
+      "unit": "platform/http:readBodyText",
+      "input": "direct helper with complete-looking prefix but no end-of-stream",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "HTTP-03",
+      "unit": "data/artifact-cache:loadJsonArtifact",
+      "input": "stalled artifact must not populate the resolved cache even if the prefix was JSON",
+      "expected": [
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        0
+      ],
+      "match": true
+    },
+    {
+      "id": "SNAP-01",
+      "unit": "data/research-snapshots:createResearchSnapshots.capture",
+      "input": "same storage across two tabs; both digest operations started before either write",
+      "expected": [
+        "AAA",
+        "BBB"
+      ],
+      "actual": [
+        "BBB"
+      ],
+      "match": false
+    },
+    {
+      "id": "SNAP-02",
+      "unit": "data/research-snapshots:createResearchSnapshots.capture",
+      "input": "in-flight capture in tab A, tab B removes previously saved evidence before A commits",
+      "expected": [
+        "BBB"
+      ],
+      "actual": [
+        "AAA",
+        "BBB"
+      ],
+      "match": false
+    },
+    {
+      "id": "SNAP-03",
+      "unit": "data/research-snapshots:createResearchSnapshots",
+      "input": "temporarily refused localStorage write, other tab saves, first tab can write again",
+      "expected": [
+        "AAA",
+        "BBB",
+        "CCC"
+      ],
+      "actual": [
+        "AAA",
+        "CCC"
+      ],
+      "match": false
+    },
+    {
+      "id": "SNAP-04",
+      "unit": "data/research-snapshots:createResearchSnapshots",
+      "input": "a corrupt serialized collection must stay untouched after a capture attempt",
+      "expected": [
+        "unreadable",
+        true,
+        "{garbled"
+      ],
+      "actual": [
+        "unreadable",
+        true,
+        "{garbled"
+      ],
+      "match": true
+    },
+    {
+      "id": "SNAP-05",
+      "unit": "data/research-snapshots:createResearchSnapshots",
+      "input": "snapshot content changes relative to its retained canonical ID",
+      "expected": true,
+      "actual": false,
+      "match": false
+    },
+    {
+      "id": "DECL-01",
+      "unit": "data/portfolio-declarations-store:createDeclarationsStore.write",
+      "input": "runtime applies, adapter rejects disk write",
+      "expected": [
+        false,
+        true,
+        "storage-write-failed",
+        12
+      ],
+      "actual": [
+        false,
+        true,
+        "storage-write-failed",
+        12
+      ],
+      "match": true
+    },
+    {
+      "id": "DECL-02",
+      "unit": "data/portfolio-declarations-store:createDeclarationsStore.write",
+      "input": "plaintext adapter acknowledges but its readback is empty",
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "DECL-03",
+      "unit": "data/portfolio-declarations-store:createDeclarationsStore.read",
+      "input": "mode opted out, payload still sealed; should not parse it",
+      "expected": null,
+      "actual": null,
+      "match": true
+    },
+    {
+      "id": "NOTE-01",
+      "unit": "storage/subject-readings:rememberSubjectReading/cachedSubjectReading",
+      "input": "portfolio only in memory, stock persisted, daily limit resets",
+      "expected": [
+        null,
+        "stock report",
+        "private report",
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "actual": [
+        null,
+        "stock report",
+        "private report",
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "VAULT-01",
+      "unit": "storage/vault-crypto",
+      "input": "small v2 envelope round trip using PBKDF2 and AES-GCM",
+      "expected": [
+        true,
+        "260주 · 한글 근거"
+      ],
+      "actual": [
+        true,
+        "260주 · 한글 근거"
+      ],
+      "match": true
+    },
+    {
+      "id": "VAULT-02",
+      "unit": "storage/vault-crypto:packVaultEnvelope",
+      "input": "a 180,000-byte synthetic local record fits Web Storage but must also round trip as an envelope",
+      "expected": 180000,
+      "error": "RangeError: Maximum call stack size exceeded",
+      "match": false
+    },
+    {
+      "id": "VAULT-03",
+      "unit": "storage/vault-crypto:parseVaultEnvelope",
+      "input": "actual v1 binary layout with legacy 100,000-iteration key",
+      "expected": [
+        false,
+        "legacy sample"
+      ],
+      "actual": [
+        false,
+        "legacy sample"
+      ],
+      "match": true
+    },
+    {
+      "id": "VAULT-04",
+      "unit": "storage/financial-security:migrateVault",
+      "input": "second section fails durably; successfully applied first section is restored",
+      "expected": [
+        true,
+        "old-one",
+        "old-two",
+        1
+      ],
+      "actual": [
+        true,
+        "old-one",
+        "old-two",
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "VAULT-05",
+      "unit": "storage/financial-security:restorePortfolioVault",
+      "input": "lock/generation change while first personal section is being decrypted",
+      "expected": [
+        true,
+        []
+      ],
+      "actual": [
+        true,
+        []
+      ],
+      "match": true
+    }
+  ]
+}

@@ -7,6 +7,8 @@ import { el } from './dom.js';
 import { asOfChip, markFrame } from './section-frame.js';
 import { sessionChipText } from './session-lag.js';
 import { signedText } from '../../domain/shared/number.js';
+import { RULES } from '../../domain/rules/thresholds.js';
+import { withSubjectParticle } from '../../domain/content/korean-particle.js';
 
 const signed = (value, digits = 2) => (value == null ? '수익률 없음' : signedText(value, digits, '%'));
 const shortDate = (date) => (date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : '');
@@ -18,6 +20,35 @@ function weightsOf(metadata) {
   const block = metadata?.indexWeights;
   if (!block || !Array.isArray(block.rows)) return null;
   return { asOf: block.asOf || null, rows: block.rows.map((row) => (Array.isArray(row) ? { sym: row[0], sector: row[1], weight: row[2], name: row[3] || '' } : row)) };
+}
+
+// 지도's head: what the picture shows today — whether the ten largest companies moved the index with the many or apart
+// from them (their weighted return against the rest), how many members rose, and which sectors pressed and which held
+// (two figures). Composed from the model's members (same start-weight rule as the model's own comparison); null when
+// the weighted map or the top-ten list is missing (the model's own lead then heads).
+export function sectorMapHead(model) {
+  if (model?.sizeBasis !== 'index-weight' || !Array.isArray(model.top10Issuers) || !model.top10Issuers.length) return null;
+  const top = new Set(model.top10Issuers.flatMap((group) => String(group).split('·')));
+  const members = (model.sectors || []).flatMap((sector) => sector.members || []).filter((item) => item.ret != null && Number.isFinite(item.startValue));
+  const weighted = (list) => { const w = list.reduce((sum, item) => sum + item.startValue, 0); return w > 0 ? list.reduce((sum, item) => sum + item.startValue * item.ret, 0) / w : null; };
+  const topRet = weighted(members.filter((item) => top.has(item.sym)));
+  const restRet = weighted(members.filter((item) => !top.has(item.sym)));
+  if (topRet == null || restRet == null || !members.length) return null;
+  const upShare = Math.round(members.filter((item) => item.ret > 0).length / members.length * 100);
+  const gap = topRet - restRet;
+  const band = Number(model.steps?.[0]) || 0.5;
+  const breadthUp = upShare >= RULES.faces.halfPct;
+  // What the largest ten did to the index is the head (HEAD_MAX_CHARS); how wide the rise was is the sentence after it.
+  const first = Math.abs(gap) < band
+    ? `큰 기업과 나머지가 비슷하게 움직였고, 종목의 ${upShare}%가 올랐습니다.`
+    : gap < 0
+      ? `시가총액 상위 기업 열 곳이 ${signed(topRet)}로 나머지보다 약해 지수를 눌렀습니다. ${breadthUp ? `그래도 종목의 ${upShare}%는 올랐습니다.` : `오른 종목도 ${upShare}%뿐이었습니다.`}`
+      : `시가총액 상위 기업 열 곳이 ${signed(topRet)}로 지수를 끌어올렸습니다. ${breadthUp ? `종목의 ${upShare}%도 올랐습니다.` : `다만 오른 종목은 ${upShare}%뿐이었습니다.`}`;
+  const ranked = (model.sectors || []).filter((sector) => sector.ret != null).sort((a, b) => b.ret - a.ret);
+  const names = (list) => list.map((sector) => sector.label).join('·');
+  const second = ranked.length >= 4 && ranked[0].ret > 0 && ranked.at(-1).ret < 0
+    ? `${withSubjectParticle(names(ranked.slice(-2).reverse()))} 약하고 ${withSubjectParticle(names(ranked.slice(0, 2)))} 받쳤습니다.` : '';
+  return { text: [first, second].filter(Boolean).join(' '), topRet, restRet };
 }
 
 function legend(doc, steps) {
@@ -82,12 +113,16 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
   // The same sector read +0.6% here and +1.46% on the XLC chip without a word on why.
   // The as-of chip is the 테마 순위 and 시나리오 tabs' own label (session-lag.js): "11/16 종가, 11/17 반영 전".
   const chip = !model.basis ? '기준일 확인 필요' : sessionChipText(model.basis, model.current ? '' : model.expectedSession || '');
-  tabs.before(asOfChip(doc, chip, `${sizeText}, 색 = ${model.periodLabel} 수익률, ${basisText}, 섹터 평균은 지도에 그린 종목의 비중 가중이라 섹터 ETF 수익률과 다를 수 있습니다`));
-  host.append(el(doc, 'p', model.head || model.lead, 'sector-map-lead'));
+  const staleNote = model.staleCount ? `, 종가 기준일이 다른 ${model.staleCount}종목은 회색으로 두고 계산에서 뺌` : '';
+  tabs.before(asOfChip(doc, chip, `${sizeText}, 색 = ${model.periodLabel} 수익률, ${basisText}, 섹터 평균은 지도에 그린 종목의 비중 가중이라 섹터 ETF 수익률과 다를 수 있습니다${staleNote}`));
+  const composed = sectorMapHead(model);
+  const lead = el(doc, 'p', composed?.text || model.head || model.lead, 'sector-map-lead');
+  lead.dataset.headline = ''; // 테마와 섹터 › 지도's head sentence (DESIGN §6.1-1)
+  host.append(lead);
 
   const canvas = el(doc, 'div', null, 'sector-map-canvas');
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `S&P 500 섹터 지도, ${model.periodLabel} 수익률. ${model.lead} 섹터별 숫자와 종목 이동은 아래 '섹터별 숫자'에서 볼 수 있습니다.`);
+  canvas.setAttribute('aria-label', `S&P 500 섹터 지도, ${model.periodLabel} 수익률. ${model.lead} 섹터별 숫자와 종목 이동은 아래 '원자료 표 — 섹터별 숫자'에서 볼 수 있습니다.`);
   host.append(canvas);
   // The line under the map opened with how-to text. Until a tile is chosen it names the period's largest
   // movers each way (current-basis returns only); a hovered or tapped tile replaces it.
@@ -101,7 +136,20 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
   detail.setAttribute('aria-live', 'polite');
   host.append(detail, legend(doc, model.steps));
   // The fallback (no index weights) keeps its missing-member note in the head's place, so only the weighted map splits.
-  if (model.head && model.more) host.append(el(doc, 'p', model.more, 'sector-map-detail sector-map-more'));
+  // Under the weighted map the figures behind the head are labelled rows, not a second paragraph.
+  if (composed) {
+    const ranked = model.sectors.filter((sector) => sector.ret != null).sort((a, b) => b.ret - a.ret);
+    const figs = el(doc, 'dl', null, 'sector-map-figs');
+    for (const [label, value] of [['지도 평균(지수 비중)', signed(model.weightedReturn)], ['종목마다 같은 비중', signed(model.equalWeightedReturn)],
+      ['상위 기업 열 곳', signed(composed.topRet)], ['나머지', signed(composed.restRet)],
+      ['가장 강한 섹터', ranked[0] ? `${ranked[0].label} ${signed(ranked[0].ret)}` : null], ['가장 약한 섹터', ranked.length > 1 ? `${ranked.at(-1).label} ${signed(ranked.at(-1).ret)}` : null]]) {
+      if (value == null) continue;
+      const cell = el(doc, 'div', null, 'sector-map-fig');
+      cell.append(el(doc, 'dt', label), el(doc, 'dd', value));
+      figs.append(cell);
+    }
+    host.append(figs);
+  } else if (model.head && model.more) host.append(el(doc, 'p', model.more, 'sector-map-detail sector-map-more'));
 
   const paint = () => {
     const width = Math.max(280, Math.floor(canvas.clientWidth || host.clientWidth || 960));
@@ -174,7 +222,8 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
   } catch (_) {}
 
   const table = el(doc, 'details', null, 'sector-map-table');
-  table.append(el(doc, 'summary', '섹터별 숫자'));
+  table.dataset.foldKind = 'raw-table';
+  table.append(el(doc, 'summary', '원자료 표 — 섹터별 숫자'));
   const dl = el(doc, 'dl', null, 'regime-evidence');
   for (const sector of [...model.sectors].sort((a, b) => (b.ret ?? -Infinity) - (a.ret ?? -Infinity))) {
     const movers = sector.members.filter((item) => item.ret != null);
@@ -195,7 +244,8 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
   }
   table.append(dl);
   const guide = el(doc, 'details', null, 'sector-map-table');
-  guide.append(el(doc, 'summary', '면적과 색'));
+  guide.dataset.foldKind = 'method';
+  guide.append(el(doc, 'summary', '계산 방법 — 면적과 색'));
   guide.append(el(doc, 'p', `큰 상자는 섹터, 그 안의 타일은 종목입니다. 타일 넓이는 지금의 지수 비중이고, 위 평균은 기간이 시작될 때의 비중(지금 비중 ÷ (1 + 그 종목 수익률))으로 가중해 지수 수익률과 같은 방식으로 셉니다. 색은 ${model.periodLabel} 수익률이며 오르면 빨강, 내리면 파랑, 진할수록 크게 움직였습니다. 기간이 길수록 색 구간도 넓혀 같은 진하기가 비슷한 정도의 움직임을 뜻합니다. 회색은 AIO가 수익률을 수집하지 않는 종목입니다.`, 'regime-read'));
   guide.append(el(doc, 'p', '지도에 빨강이 넓어도 소수 대형주만 오른 날이면 시장 폭은 좁을 수 있습니다 — 위 문장의 상위 10개 기업과 나머지, 같은 비중 평균을 시장 상태의 시장 폭과 함께 봅니다. 색은 지난 움직임입니다.', 'regime-read'));
   host.append(table, guide);

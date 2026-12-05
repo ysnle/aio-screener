@@ -1,0 +1,54 @@
+# 스크리너 조건의 입력, 판정, 설명과 재현 감사
+
+고정 소스는 v60.84 `e4a17715db36dc9db2528dcdc3b3509af013ee09`다. 브라우저에는 확인 시점의 GitHub main `01f1b3dfced727fe7928f37cfafc887505246b5d` 공개 자료를 겹치고 2026-12-03 10:10 KST에 맞췄다. 페이지 코드는 고정 소스에서 로컬로 실행했다. 운영 Pages 바이트, 공급자 실시간 값과 운영 로그는 이 검사의 증거 범위 밖이다. 변경 대상은 핸드오프와 재현 자료다. [고정 소스와 최신 자료 리비전](https://github.com/ysnle/aio-screener/compare/e4a17715db36dc9db2528dcdc3b3509af013ee09...01f1b3dfced727fe7928f37cfafc887505246b5d)
+
+## 역할과 코드의 대조
+
+| 코드 단위 | 입력, 의미와 반환 | 직접 확인과 열린 경계 |
+|---|---|---|
+| `normalizeConditions`, `parseConditionValue`, `conditionTemplate`, `conditionLabel`, `rangeInverted`, `invertedConditionPairs` | 등록 ID, 임계값과 엄격 비교를 정리한다. 같은 ID는 후행 항목을 채택하고, 잘못된 JSON은 빈 목록으로 처리한다. 반대 방향을 모두 가질 수 있는 지표는 두 경계가 모순인지 계산한다. | RSI 최소·최대가 같고 한쪽이 엄격하면 모순이다. PER 엄격 라벨과 실제 경계, 잘못된 JSON, 동일 ID 후행 적용을 실행했다. 저장된 값·외부에서 넘긴 가능한 모든 JS 타입의 상태는 열린다. [맞춤 조건](../../src/domain/screener/custom-conditions.js#L125) |
+| `evaluateCondition`, 각 registry `test`, `matchesConditions`, `conditionCoverage`, `availableConditionIds`, `conditionSource` | 필수값이 있으면 개별 조건은 통과·탈락 중 하나, 없으면 결측을 반환한다. 표는 모든 선택 조건이 통과한 행을 남긴다. 일부 조건은 필요한 별도 파일을 지연 로딩한다. | 35개 조건에 각각 통과·탈락·결측 105개, 조건별 자료 있음/통과 집계와 출력 순서를 확인했다. 9개 조합을 동일 ID 목록으로 직렬화했다. 세 별도 자료 ID의 선언을 직접 읽었다. 자료 실패·복구와 각 조건이 쓰는 원천 수치의 독립 계산은 열린다. [맞춤 조건](../../src/domain/screener/custom-conditions.js#L21) · [단위 결과](112-screener-condition-unit-results.json) |
+| `parseConditionText`의 문법 및 잔여 토큰 처리 | 정규식 순서대로 문장을 잘라 등록 조건을 반환한다. OR, 뒤집힌 방향, 원화 단위 일부를 명시적으로 거부한다. 결과가 적용될 때 읽지 못한 일부 문자열은 종목명·업종 검색으로 넘어간다. | 선언된 정규식 39개에 각각 대표 입력 39개가 일치했다. 같은 지표의 중복 범위, 어휘 우선순위 겹침, 엄격 비교 부분 적용은 별도로 재현했다. 모든 표현의 교차 조합과 AI 생성 문장 변종은 열린다. [파서](../../src/domain/screener/condition-text-parser.js#L12) · [입력 적용](../../src/ui/pages/screener/filters.js#L501) |
+| `valueAt`, `readinessAt`, `auditRequiredFields`, `nullResult`, `evaluateLeaf`, `evaluateNode`, `admitRow`, `explainAdmission` | 등록 필드와 가용성 상태를 읽는다. 범위·목록·존재와 논리 AST, 필수값을 사용해 종목 통과 상태와 설명 기록을 계산한다. | AND/OR의 3×3 입력 상태, 포함·엄격 양쪽 경계, 빈 그룹, 존재 0, US/KR 불일치, 레지스트리의 가용성 상태 전부를 실행했다. 단일 자식을 묶는 경우의 결측과 설명 충돌을 재현했다. 복수 자식의 명시적 결측 정책과 중첩 NOT 모든 조합은 열린다. [엔진](../../src/domain/screener/screen-engine.js#L28) |
+| `createScreenDefinition`, `validateScreenDefinition`, `compileScreenDefinition`, `createRankExplanation`, `createScreenRun`, `validateScreenRun` | 자료로 된 필터와 순위 정의를 고정하고 유효성을 검사한다. 판정이 남긴 설명과 실행 메타데이터에 별도 보존 계약을 둔다. | 뒤집힌 범위, 정의 해시 변조, 과도한 중첩, 공유 AST 객체를 거부했다. 필드 자료형, 순위 필드 중복, `minCoverage`, 저장 실행의 시각과 상태 검증에 빈 곳이 남았다. [정의 계약](../../src/data/contracts/screener.js#L500) · [실행 계약](../../src/data/contracts/screener.js#L617) |
+| `contributionFor`, `makeExplanation`, `collectDefinitionRowKeys`, `calculationLiveInputKeys`, `runScreen`, `summarizeScreenReadiness` | 순위 가능 여부와 통과 여부를 분리한다. 동률 순위와 표시 순서, 결측 요인, 관측·계산·결과 식별자를 계산한다. | 동점 순위 1·1·3, 통과했지만 순위 불가인 행, 읽지 않은 가격과 NOT 하위에서 읽은 가격의 ID 변화가 각각 맞았다. 시장별 과거 표본에 대한 모든 순위·자료형과 실제 라이브 변동 전체 조합은 열린다. [순위·입력 해시](../../src/domain/screener/screen-engine.js#L109) |
+| `buildVisualDefinition`, `ensurePreview`, `runDefinition`, `filterRows`, `renderFunnel`, `conditionMargins`, `conditionMarginText` | 내장 순위·RSI·3개월 수익률 입력과 시장 범위는 실행 AST에 들어간다. 별도 조건은 표에 적용한다. 설명은 AST와 강조할 거리·현재값으로 만든다. | 브라우저에서 같은 RSI 단위를 사용자 문장과 내장 입력으로 넣어 저장된 판정을 비교했다. 엄격 RSI 경계의 종목 사유는 모델 함수를 실행해 재현했다. 저장용·표 전용의 안내가 독자가 실제로 구별되는지는 별도 사용성 검증 대상이다. [실행 정의](../../src/ui/pages/screener/workbench.js#L233) · [표 범위](../../src/ui/pages/screener/filters.js#L292) · [설명](../../src/ui/pages/screener/model.js#L382) |
+| `captureScreenRun`, `replayScreenRun`, `runScreenerDefinition`, `previewScreenerDefinition`, `createScreenerRunArchive` | 실행을 누른 경우 현재 입력을 복제하고 IndexedDB에 쓴다. 미리보기는 저장 없이 같은 입력을 받는다. 재생은 보관된 바이트와 엔진 세대에 대해 검사한다. | v5·v6 재생, 입력 내용·결과 변조, 저장소 부재 및 빈 기록 거부를 실행했다. 브라우저에서 저장 레코드를 읽고 새로고침 후 화면의 재생 버튼을 조작했다. 브라우저별 할당량 초과·업그레이드 차단·동시 탭, 보존 한도는 열린다. [앱 호출자](../../src/app/bootstrap.js#L488) · [기록 저장](../../src/storage/screener-runs.js#L3) |
+| `migrateSavedScreen`, `createSavedScreen`, `createSavedScreenCollection`, `importSavedScreen`, `exportSavedScreen`, `encodeScreenSharePayload`, `decodeScreenSharePayload` | 저장 화면은 실행과 별개다. 조건 정의를 v2로 옮기고 화면 ID별로 중복을 제거한다. 공유 문자열에는 정의, 라벨, 저장 ID가 들어간다. | v1 가져오기, v2 왕복, 한글과 이모지 공유 왕복, 중복 정의, 잘못된 JSON·형식·해시·버전·공유 길이 여섯 경계를 실행했다. 기존 사용자 백업의 실제 자료와 기기 간 상호 운용은 열린다. [저장·공유](../../src/domain/screener/saved-screens.js#L9) |
+| `createScreenerOrchestrator.sync`, `dispose`, `classifyFieldStatus`, `fieldValueForPurpose`, `calculationRow`, `buildFieldReadiness` | 원천 행과 시계를 정규화하고 자료의 권리·충돌·최신성을 가용성으로 분류한다. 세대가 이미 바뀐 작업의 후속 표시를 중단한다. | 가용성 생산 경계 20개, 9개 상태의 표시·계산 투영, 수익률·시세·공시의 관측·공시·수신 시각을 확인했다. 101행에서 계산 청크·순위 이후·병합 청크·스크린 직전의 중단과 정상 작업만 발행되는 순서를 재현했다. 시세 재사용 5분 경계, 새 행 객체·프로필 전환 시 재계산, 파이프라인 실행 중복 유지 조건을 확인했다. 공급자별 정정·실운영 경합은 열린다. [오케스트레이터](../../src/data/orchestrators/screener.js#L21) · [가용성 생산](../../src/data/contracts/screener.js#L392) |
+
+## 확인한 차이와 의미
+
+| 우선 검토 | 직접 재현한 결과 | 독자 또는 재구축에 미치는 영향 |
+|---|---|---|
+| 결측과 괄호 | 결측 `reject`에서 `NOT(조건)`은 탈락, `NOT(AND([조건]))`과 `NOT(OR([조건]))`는 통과다. 결측 `pass`에서는 결과가 반대다. 엔진 주석은 NOT이 결측 정책의 결과를 뒤집지 않게 한다고 설명하지만 그룹 반환이 결측 표지를 잃는다. | 편집기가 동치인 단일 자식 그룹을 추가하면 후보 집합이 바뀐다. Boolean 중간값과 명시적 결측 허용 정책의 조합 규칙을 계약으로 확정해야 한다. [그룹·결측 판정](../../src/domain/screener/screen-engine.js#L55) |
+| 결측 설명과 판정 | 직접 NOT에서 결측 `reject`로 탈락한 행의 조건 설명은 통과로 표시될 값 `true`를, 결측 `pass`로 통과한 행은 실패를 뜻하는 `false`를 받는다. | 집계 상태·종목 설명·보관 기록이 일관되도록 계산 결과의 이유를 직접 전달해야 한다. [설명 기록](../../src/domain/screener/screen-engine.js#L78) |
+| 엄격 조건의 문장 | 현재 RSI 30에서 `RSI < 30`은 탈락한다. 카드 사유는 “못 넘은 조건: RSI(14) 30 이하(현재 30.0, 경계까지 0.0)”이고 조건 칩 모델도 “RSI(14) 30 이하”를 내보낸다. 두 렌더러의 모델 함수를 직접 실행했다. | 독자가 표에서 제외된 이유를 보고도 판정식을 재구성하기 어렵다. 설명에 사용한 연산자를 실행 AST에서 보존한다. [설명 모델](../../src/ui/pages/screener/model.js#L382) · [조건 칩](../../src/ui/pages/screener/filters.js#L268) |
+| 문장 조건과 실행의 범위 | 같은 자료에서 사용자 문장 `RSI 1 이하` 적용 후 표는 0행, 개발자 실행은 331종목 통과다. AST에 RSI가 없다. 내장 RSI 최대 입력에 1을 입력한 대조군의 AST에는 RSI가 있고 0종목이 통과한다. 새로고침 뒤 보관 실행의 해시가 일치하며 표 전용 조건은 지워진다. | 현재 맞춤 조건이 표 전용이고 개발자 실행 UI가 일반 화면에서 숨겨지는 것은 소스에 명시된 선택이다. 이번 관측은 그 경계를 확인한다. 새 앱에서는 독자 조건을 실행할 수 있도록 정의에 포함하고, 표시만 좁히는 검색은 별도의 명시적 동작으로 둔다. [브라우저 결과](114-screener-condition-browser-results.json) |
+| 복합 문장의 의미 | `PER 10 이하, PER 20 이하`는 상한 20으로 정리되어 PER 15가 통과한다. 문구 순서를 뒤집으면 상한 10, PER 15 탈락이다. `저평가 PER 10 이하`가 상한 15로 바뀌고 `과매도 확장`은 하방 과확장 대신 RSI 30 이하와 잔여 문자열 `확장`을 만든다. | 이전의 명시적 OR·방향·원화 거부는 통과했지만, 같은 필드의 제약을 교집합으로 보존하는 계약과 긴 구의 어휘 우선순위가 없다. [파서 결과](112-screener-condition-unit-results.json) |
+| 엄격 문장의 부분 적용 | `거래량 2배 초과`와 `거래대금 20백만 초과`는 초과를 남기고 이상에 해당하는 조건을 만든다. 같은 경계 값이 통과한다. 첫 문장의 잔여 `초과`는 Chromium에서 이름 검색 입력으로 확인했다. `ADR 3% 미만`은 제대로 엄격 비교한다. | 해석되지 않은 연산자는 전체 적용을 보류하고 입력 위치를 표시해야 한다. 종목명 검색은 별도로 독자의 확인을 받는다. [단위 반례](112-screener-condition-unit-results.json) · [사용자 동작](114-screener-condition-browser-results.json) |
+| 자료형과 중복 순위 | 기업명에 숫자 범위를 붙여도 검증과 컴파일을 통과하고 실행은 `not_numeric`이다. 순위 필드 `rank, rank, score`의 90·90·0은 평균 60이다. 설명에는 90·0 두 값만 남는다. | 조건 편집기와 가져오기에 등록 자료형별 연산자·단위 계약이 필요하다. 가중치를 허용하는 경우 각 항목의 가중치와 분모를 설명에 남긴다. [AST·순위 검증](../../src/data/contracts/screener.js#L552) |
+| 선언과 검증의 빈틈 | 가용률 50%에서 `minCoverage` 0과 0.8은 통과·결측·부분 실행이 같고 정의 해시만 달라진다. `validateScreenRun`은 비정상 날짜와 결측 행이 있는 `completed` 상태를 받았다. 정상 생성·재생은 확인했다. | 커버리지 필드의 역할을 표시 통계 또는 실행 정책 중 하나로 정한다. 저장·가져오기 계약의 날짜와 실행 건수·상태는 서로 검증할 수 있어야 한다. [정의·실행 계약](../../src/data/contracts/screener.js#L500) |
+| ADR 배수의 경계 | 원시 4.005배 및 -3.995배가 소수 한 자리로 정리돼 각각 상·하방 4배 조건을 통과한다. 구현의 반올림을 확인했다. | 라벨에서 정밀도가 결정되는 경계를 명세하거나 계산과 표시 정밀도를 구분한다. 과거 판정은 기존 규칙으로 재생한다. [배수 계산](../../src/domain/technical/definitions.js#L155) |
+| 취소된 계산의 순위 콜백 | 단위 경합에서 경로가 무효가 된 직후 순위 계산과 `onRankingResult`가 실행됐다. `setData`는 차단됐다. 실 앱 콜백이 전역 순위 보류 상태와 검증용 요인 가중치를 갱신하는 호출 경로를 읽었다. | 합성 스케줄은 취소와 상태 발행이 하나의 경계에 없음을 입증한다. 실제 운영 화면에서 이 순서가 사용자에게 표시된 빈도는 미확인이다. 새 앱은 동일 세대의 상태·표·보류 사유를 한 번에 반영한다. [순위 호출부](../../src/data/orchestrators/screener.js#L76) · [앱 부수효과](../../src/app/bootstrap.js#L550) |
+
+과거 P1165는 실행 전 미리보기가 선택한 정의와 자료를 다시 계산하게 했다. P1180과 R630은 자료 관측 ID, 실제 계산 입력 ID, 결과 해시를 구별했고 현행 v5/v6 호환과 소비한 가격만 입력 ID를 바꾸는 경계를 재현했다. R572는 비교와 복귀가 동일 관측과 실제 사용자 문맥을 읽도록 요구한다. 현행 소스의 표 전용 범위는 명시된 구조다. 이번 발견은 각 계약이 문장 입력, 판정, 설명과 저장에 적용되는 한계를 구체화한다. [문제 원장 P1180·P1165](../../_context/BUG-POSTMORTEM.md#L3119) · [원칙 R572](../../_context/RULES.md#L1138) · [원칙 R630](../../_context/RULES.md#L1426)
+
+## 백지 설계와 인수 순서
+
+1. **자료 정의를 처음에 고정한다.** 조건 필드마다 자료형, 단위, 원천, 기준 시각, 비교에 허용할 가용성 상태를 등록한다. 가격, 등락률, 상대 거래량, 공급자 합의치와 공시 값을 같은 타입으로 만들지 않는다. 비교 연산자는 경계마다 하나씩 둔다. `10 초과, 20 이하`는 경계 두 개로 저장한다.
+2. **조건 편집은 하나의 형식으로 수렴시킨다.** 내장 입력, 조건 목록, 문장 입력, 가져오기, 프로그램 입력이 모두 같은 검증을 거친다. 동일 필드에 대한 `AND`는 제약의 교집합을 계산하고 모순은 실행 전에 보여 준다. 지원하지 않는 어휘 또는 단위가 비교식에 남으면 적용을 멈추고 어느 구절인지 보여 준다. 처음 출시에서는 정규화할 수 있는 짧은 한국어 비교 문장만 지원 범위에 둔다.
+3. **수치 결과에서 설명을 파생한다.** 우선 `pass / fail / unknown`과 이유 노드를 계산한다. 기본 결측은 논리 평가가 끝날 때까지 미확정으로 둔다. 예외적으로 결측을 포함하는 화면은 별도의 `isMissing` 조건 또는 적용 정책을 명시한다. 모든 노드의 설명은 값, 단위, 실제 연산자, 자료 상태, 비교의 진릿값을 같은 한 번의 계산에서 받는다. 빈 그룹과 단일 자식 그룹의 의미를 명시에 고정하고, 혼합 결측을 포함한 AST 행렬로 검사한다.
+4. **미리보기와 실행에 같은 정의 및 자료 입력을 준다.** 같은 정의와 자료에서는 종목별 판정·정렬과 이유가 동일해야 한다. 표 너비·정렬 변경·텍스트 찾기 같은 화면 동작은 저장된 후보 집합에 영향을 주지 않는다. 독자가 적용했다고 보는 필터 조건에는 포함 대상을 보여 주고, 저장된 목록은 그 정의를 복원한다. 브라우저 인수 항목에는 문장과 숫자 입력의 RSI 1 결과가 같고 재현 화면이 동일 AST를 가진다는 조건을 둔다.
+5. **기록을 판정 가능한 형태로 만든다.** 정의 버전과 스냅샷·실제 계산 입력 해시, 결과 해시, 근거 참조, 판정 시각을 저장한다. 화면 상태를 따로 보존하더라도 실행 ID 정체성과 섞지 않는다. 기존 v5/v6 실행은 원본 엔진의 정의와 함께 복기하고 새 정의로의 이관은 새 기록을 만든다. 변조, 부분 저장, 할당량 초과, 두 탭, 오래된 자료와 앱 업데이트를 실제 브라우저에서 검증한다.
+6. **알고리즘·저장·화면 인수를 연결한다.** 첫 관문은 결측·엄격·정렬의 독립 기준표와 검증 스키마다. 두 번째는 발행 자료에서 정의별 모든 종목의 상태를 독립 계산한 결과다. 세 번째는 브라우저에서 조건 입력, 계산, 판정 사유 검토, 저장, 새로고침, 재생과 삭제까지 직접 수행하는 것이다. 마지막으로 과거 실데이터와 공개 배포에서 자료 시점·버전·상태·권리까지 교차 확인한다.
+
+## 증거와 후속 범위
+
+- 단위 재현을 고정 소스에서 실행했다. [실행기](111-screener-condition-unit-replay.mjs) · [기대와 관측](112-screener-condition-unit-results.json)
+- Chromium 데스크톱에서 독자 경로의 문장 적용과 개발자 경로의 실행·IndexedDB·재생을 사용했다. 개발자 영역은 기존 게이트와 같은 CSS 상태로 열었으며 일반 독자 진입 시 숨겨지는 것을 먼저 확인했다. 외부 요청과 서비스 워커는 차단했다. [실행기](113-screener-condition-browser.mjs) · [DOM과 기록](114-screener-condition-browser-results.json)
+- 보관 실행의 원본 입력 1,157행에 내장 정의 7개를 적용했다. 각 정의의 수치·범주·결측·필수값을 별도로 계산한 8,099개 종목·정의 상태가 엔진과 일치했다. 미국 균형 정의의 331개는 실행 버튼으로 저장한 수와 일치한다. 순위 숫자와 지표 자체의 원천 산식은 이 8,099건의 검산 항목과 별개다. [시장별 상태와 순위 가능 수](114-screener-condition-browser-results.json)
+- 기존 Workbench, Extended, Presentation 게이트를 고정 소스에서 확인했다. 워크벤치 계약의 관측 식별과 기존 저장 호환을 채택한 근거다. 새 반례의 현재 재현은 별도 결과에 기록했다.
+- 공유 워크스페이스 영향 검사는 통과 3개·캐시 14개·실패 2개였다. 두 실패는 재실행에서도 생성 상태 문서와 R705 아키텍처 검사를 지목했다. 고정 소스에서 각 검사 자체를 다시 실행해 통과를 확인했다. [영향 검사](../../.cache/aio-qa/runs/2026-12-03T01-54-47-727Z-25104-eqoj01.json) · [실패 재확인](../../.cache/aio-qa/runs/2026-12-03T01-55-55-655Z-7968-bjmxu1.json)
+- 남은 범위에는 데이터 상태 생성 전 분기, 오케스트레이터의 중단·경합, 목록·AI가 생성하는 모든 표현, 지연 자료의 권리·최신성, 모든 공급자·세션 원자료까지의 추적, 브라우저별 저장 오류, 실제 독자 사용성이 포함된다. 전체 프로젝트 차원의 남은 영역과 연결했다. [전체 범위](69-coverage-and-open-items.md)
+

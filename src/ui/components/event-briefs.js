@@ -7,21 +7,23 @@
 // (name, the price after the report, headline) under '그 밖의 실적'; everything else of the last 30 days sits in a fold.
 import { fillOnOpen } from './lazy-fold.js';
 import { releaseZones } from '../../domain/macro/release-zones.js';
-import { releaseZoneBar } from './release-zone-bar.js';
-import { reactionRead, earningsCells, earningsCellLines, ZERO_AMOUNT } from '../../domain/briefing/earnings-cells.js';
+import { componentText, releaseWhen } from '../../domain/macro/release-reading.js';
+import { releaseZoneBar, releaseReading } from './release-zone-bar.js';
+import { reactionRead, ZERO_AMOUNT } from '../../domain/briefing/earnings-cells.js';
 import { el } from './dom.js';
-import { kindFold } from './indicator-face.js';
+import { kindFold, rawTable } from './indicator-face.js';
 import { directionOf } from '../../domain/shared/number.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { homeBriefTiers, latestBriefFor, reactionText, reportReaction, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, MOVER_BY_SYMBOL, withoutNoAnswerPoints, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting } from '../../domain/briefing/event-briefs.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { eventAftermath, beatButFell } from '../../domain/briefing/event-aftermath.js';
+import { eventAftermath, beatButFell, beatButFellSaid } from '../../domain/briefing/event-aftermath.js';
 import { signedBar, signedScale } from './signed-bar.js';
 import { EVENT_BRIEFS, EARNINGS_CALENDAR, MARKET_DAY } from '../../data/artifact-registry.js';
 import { koreanFaceTitle } from '../../domain/news/untranslated-title.js';
 import { EVENT_WORDS } from '../../domain/market/day/company-events.js';
 import { earningsSummary, filledBrief } from '../../domain/briefing/earnings-summary.js';
 import { say } from '../../domain/shared/claim.js';
+import { metricFaceName } from '../../domain/content/display-names.js';
 import { safeUrl } from './move-news.js';
 import { headlineText, sessionReports, symbolNames } from '../../state/selectors/company-move.js';
 
@@ -71,9 +73,7 @@ function basisWord(points) {
 
 // v59.55 (flow 7): `bodyOnly` returns just the folded part — a 뉴스 row already shows the headline, reaction and reason and
 // opens this body in its own fold, so it no longer repeats them and nests a second fold.
-// v59.70 (refactor step 4, 종목): 예상 | 발표 | 다음 전망 | 주가 반응 — four short cells read from earningsCells. The reaction
-// cell replaces the reaction line; an empty cell says what is missing instead of leaving a gap.
-// v59.70 (lens plan step 1): when the compared estimate was seen before the report; a row first seen after it says so.
+// When the compared estimate was seen before the report; a row first seen after it says so.
 // A stored mark later than the release (the provider's actual came after it) is not a pre-report sighting.
 const seenText = (estimate, publishedAt) => {
   const ms = Date.parse(estimateSeenBeforeReport(estimate, publishedAt) || '');
@@ -81,26 +81,8 @@ const seenText = (estimate, publishedAt) => {
   const kst = new Date(ms + 9 * 3600000);
   return `, ${kst.getUTCMonth() + 1}/${kst.getUTCDate()} ${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')} KST 발표 전 확인`;
 };
-// the cell text (estimate and actual formats, the latest-trade reaction, the empty-cell words) is the domain's
-// earningsCellLines; this draws it.
-function cellsNode(doc, cells) {
-  const grid = el(doc, 'dl', null, 'event-brief__cells');
-  for (const { term, lines, empty, direction, title } of cells) {
-    const box = el(doc, 'div', null, 'event-brief__cell');
-    box.append(el(doc, 'dt', term));
-    const dd = el(doc, 'dd', null);
-    lines.forEach((line, i) => { if (i) dd.append(el(doc, 'br')); dd.append(doc.createTextNode(line)); });
-    if (empty) dd.classList.add('is-empty');
-    if (direction) dd.dataset.direction = direction;
-    if (title) dd.title = title;
-    box.append(dd);
-    grid.append(box);
-  }
-  return grid;
-}
-
-// `open`: the whole brief on the face (재무 공시, where only 원자료 표 · 계산 방법 · 데이터 출처 fold); its source line is the
-// one fold, a 데이터 출처. `sources`: an array the source line goes into, named for the brief, so a view of several briefs
+// `open` (재무 공시): the result reading leads the face, the release headline is the head's hover, the figure table
+// stays on the face, and the figure lists, segments, guidance and call points are the raw-table fold. `sources`: an array the source line goes into, named for the brief, so a view of several briefs
 // keeps one 데이터 출처 fold for all of them.
 // The report's one reaction (event-briefs.js reportReaction): the later of the brief's latest trade and the after-hours
 // artifact's print, a closed session's own close once there — the value 브리핑's after-hours line and 종목 머리 print.
@@ -109,18 +91,18 @@ const calendarOf = (doc) => { const root = doc?.defaultView || globalThis; retur
 
 // The summary's figure table (항목 | 값 | 전년 대비 | 전분기 대비) and its read lines; null when it has neither. 종목 머리
 // (ticker-context.js) prints the same node under its report line.
-export function summaryNode(doc, summary, { besideCells = false, reactionShown = false } = {}) {
+// `resultShown`: the caller already printed the result line above (종목 머리, 재무 공시's lead), so it is not said twice.
+export function summaryNode(doc, summary, { resultShown = false, reactionShown = false } = {}) {
   const rows = summary?.rows || [];
-  // The card prints the reaction on its own line and the four cells print result and reaction: neither is said twice.
   const result = summary.parts.result.text ? say('결과 {r}', { r: summary.parts.result }) : null;
-  const lines = [besideCells ? null : result, summary.parts.guidance, summary.parts.question].filter((line) => line?.text);
+  const lines = [resultShown ? null : result, summary.parts.guidance, summary.parts.question].filter((line) => line?.text);
   if (!rows.length && !lines.length) return null;
   const box = el(doc, 'div', null, 'event-brief__summary');
   if (rows.length) {
     // The surprise column beside the release's figures; a column every row leaves empty is dropped
     // (CRM's 전분기 대비 read "-" in all four rows).
     const cellOf = (value) => (value == null ? '' : typeof value === 'string' ? value : value.text != null && !value.figures ? value.text : say('{g}', { g: value }).text);
-    const columns = [['항목', (row) => row.label], ['발표', (row) => row.value], ['예상 대비', (row) => cellOf(row.est)], ['전년 대비', (row) => cellOf(row.yoy)], ['전분기 대비', (row) => cellOf(row.qoq)]]
+    const columns = [['항목', (row) => metricFaceName(row.label)],['발표', (row) => row.value], ['예상 대비', (row) => cellOf(row.est)], ['전년 대비', (row) => cellOf(row.yoy)], ['전분기 대비', (row) => cellOf(row.qoq)]]
       .filter(([, read], index) => index < 2 || rows.some((row) => read(row)));
     const grid = el(doc, 'table', null, 'event-brief__summary-table');
     const headRow = el(doc, 'tr', null);
@@ -153,7 +135,7 @@ export function summaryNode(doc, summary, { besideCells = false, reactionShown =
   return box;
 }
 
-export function briefNode(doc, stored, { showName = true, bodyOnly = false, cells = false, open = false, sources = null, afterHours = null, store = null } = {}) {
+export function briefNode(doc, stored, { showName = true, bodyOnly = false, open = false, sources = null, afterHours = null, store = null } = {}) {
   // A brief assembled before its calendar estimate was read is compared with it here, by the producer's rule —
   // the same fill the one-line outcome and the summary read (earnings-summary.js filledBrief).
   const brief = stored?.kind === 'earnings' ? filledBrief(stored, calendarOf(doc)) : stored;
@@ -164,17 +146,16 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, cell
   head.append(el(doc, 'span', whenText(brief), 'event-brief__when'));
   if (brief.status === 'provisional') head.append(doc.createTextNode(' '), el(doc, 'span', BRIEF_BASIS_WORDS.provider, 'event-brief__basis'));
   box.append(head);
-  if (brief.headline) box.append(el(doc, 'p', koreanReleaseText(brief.headline), 'event-brief__headline'));
-  const fourCells = cells && !bodyOnly ? earningsCells(brief, { afterHours, calendar: calendarOf(doc) }) : null;
-  if (fourCells) box.append(cellsNode(doc, earningsCellLines(fourCells)));
-  // The earnings analysis summary (earnings-summary.js) on the face — its figure table and read lines; beside the
-  // four cells (종목) only the lines the cells do not already print (guidance, the week list's question).
+  // The earnings analysis summary (earnings-summary.js): its figure table and read lines.
   const root = doc?.defaultView || globalThis;
   const summary = brief.kind === 'earnings' && !bodyOnly ? earningsSummary(brief, { afterHours, calendar: calendarOf(doc), reports: reportsFor(root, store, brief.symbol) }) : null;
-  if (summary) { const node = summaryNode(doc, summary, { besideCells: !!fourCells }); if (node) box.append(node); }
+  const lead = open && summary?.parts?.result?.text ? say('결과 {r}', { r: summary.parts.result }).text.replace(/\bEPS\b/g, '주당순이익') : '';
+  if (lead) { box.append(el(doc, 'p', lead, 'event-brief__headline')); if (brief.headline) head.title = koreanReleaseText(brief.headline); }
+  else if (brief.headline) box.append(el(doc, 'p', koreanReleaseText(brief.headline), 'event-brief__headline'));
+  if (summary) { const node = summaryNode(doc, summary, { resultShown: !!lead }); if (node) box.append(node); }
   const moved = oneReaction(brief, afterHours);
   const reaction = reactionText(moved);
-  if (reaction && !fourCells?.reaction) {
+  if (reaction) {
     const line = el(doc, 'p', reaction, 'event-brief__reaction');
     line.dataset.direction = directionOf(moved.extendedPct ?? moved.latestPct, 1) || 'flat'; // 0.0% is flat
     line.title = moved.basis === 'latest-trade' ? '발표 직전 정규장 종가 대비 가장 최근 체결가(시간외 또는 마감 전 정규장)' : `발표 직전 종가(${moved.baseDate}) 대비 종가`;
@@ -190,9 +171,10 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, cell
   if (read) box.append(reactionNode(doc, read));
   if (folded) reasons.slice(0, 2).forEach((point) => box.append(el(doc, 'p', `이유: ${point.text}`, 'event-brief__reason')));
   else if (!read && reasons.length) box.append(el(doc, 'p', `이유: ${reasons[0].text}`, 'event-brief__reason'));
-  const more = el(doc, folded ? 'details' : 'div', null, folded ? 'event-brief__more' : 'event-brief__more is-inline');
-  if (folded) more.dataset.foldKind = 'raw-table';
-  if (folded) more.append(el(doc, 'summary', brief.kind === 'fomc' ? '발표 수치·바뀐 문구·기자회견 원문 정리' : '발표 수치·부문·가이던스·콜 원문 정리'));
+  const fold = folded || open;
+  const more = el(doc, fold ? 'details' : 'div', null, fold ? 'event-brief__more' : 'event-brief__more is-inline');
+  if (fold) more.dataset.foldKind = 'raw-table';
+  if (fold) more.append(el(doc, 'summary', brief.kind === 'fomc' ? '발표 수치·바뀐 문구·기자회견 원문 정리' : '발표 수치·부문·회사 전망·콜 원문 정리'));
   if (bodyOnly && read) more.append(reactionNode(doc, read)); // the row's 왜 line, with the checks behind it
   // Three headline figures, then capex and cash flow when the release gave them (the market priced cash).
   const cashFigure = (figure) => ['capex', 'free_cash_flow', 'operating_cash_flow'].includes(figure?.metric);
@@ -207,7 +189,7 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, cell
   const section = (title, items) => { if (items.length) more.append(el(doc, 'p', title, 'event-brief__sub'), list(doc, items)); };
   section(brief.detailTitle || '세부', (brief.details || []).map(releaseLine));
   section('반대 의견', (brief.dissents || []).map((item) => item.text || item.label));
-  section('가이던스', (brief.guidance || []).map(releaseLine));
+  section('회사 전망(가이던스)', (brief.guidance || []).map(releaseLine));
   // A stored point that only says the call could not be confirmed is not printed (MRVL).
   const points = withoutNoAnswerPoints(brief.callPoints);
   if (points?.points?.length) section(`${points.title} (${basisWord(points)}${points.speaker ? `, ${points.speaker}` : ''})`, points.points.map((point) => point.text));
@@ -267,21 +249,42 @@ function ensureArtifact(root, rerender) {
 const shortDay = (iso) => { const [, m, d] = String(iso || '').slice(0, 10).split('-').map(Number); return m && d ? `${m}/${d}` : ''; };
 
 /** A monthly release as a card: what came out, for which month, and when the next one is. */
-export function macroNode(doc, release) {
+export function macroNode(doc, release, { reading: withReading = true } = {}) {
   const box = el(doc, 'article', null, 'event-brief');
   box.dataset.kind = 'macro';
   const head = el(doc, 'p', null, 'event-brief__head');
   head.append(el(doc, 'strong', `${release.title}${release.period ? ` ${Number(release.period.slice(5, 7))}월분` : ''}`, 'event-brief__name'), doc.createTextNode(' '),
     el(doc, 'span', `${shortDay(release.date)} 발표`, 'event-brief__when'));
-  if (release.pending) {
-    box.append(head, el(doc, 'p', '발표됐습니다. 공식 수치는 다음 데이터 갱신(약 30분 간격) 때 들어옵니다.', 'event-brief__headline'));
+  // The notice's age is the release owner's (release-reading.js PENDING_NOTICE_MAX_MS): past it the card names the release
+  // day and says the figures were not received.
+  if (release.pending || release.missing) {
+    box.append(head, el(doc, 'p', release.missing ? `${shortDay(release.date)} 발표분 공식 수치를 받지 못했습니다.` : '발표됐습니다. 공식 수치를 받는 중입니다.', 'event-brief__headline'));
     return box;
   }
-  box.append(head, list(doc, release.items.map((item) => [`${item.label.replace(/ \(.*\)$/, '')} ${item.valueText}`, item.deltaText, item.targetText].filter(Boolean).join(' · ')), 'event-brief__figures'));
-  // Where the number landed among the bands that are good, neutral, a burden or bad for stocks right now.
+  // Where the number landed among the bands that are good, neutral, a burden or bad for stocks right now. The release
+  // owner's reading (every headline component against forecast and previous, read together) is the card's first line; the
+  // band's own reading only when the owner has none for this release.
   const zone = releaseZones(release.id, (doc.defaultView || globalThis)._aioMacroHistory || null);
-  if (zone?.latest && String(zone.latest.period).slice(0, 7) === String(release.period || '').slice(0, 7)) box.append(releaseZoneBar(doc, zone, { compact: true }));
-  if (release.next) box.append(el(doc, 'p', `다음 발표 ${shortDay(release.next)}`, 'event-brief__when'));
+  const zoned = zone?.latest && String(zone.latest.period).slice(0, 7) === String(release.period || '').slice(0, 7);
+  const owned = release.reading || null;
+  const reading = !withReading ? '' : owned?.read ? `${owned.read}.` : zoned ? releaseReading(zone) : '';
+  // The owner's components (with forecast and previous) lead the figure list; board items they already cover are not repeated.
+  const covered = (label) => !!owned && /실업률|비농업|일자리|전월 대비/.test(label);
+  const figures = [...(owned ? owned.components.map(componentText) : []),
+    ...release.items.filter((item) => !covered(item.label)).map((item) => [`${item.label.replace(/ \(.*\)$/, '')} ${item.valueText}`, item.deltaText, item.targetText].filter(Boolean).join(' · '))];
+  box.append(head, ...(reading ? [el(doc, 'p', reading, 'event-brief__headline')] : []), list(doc, figures, 'event-brief__figures'));
+  if (zoned) box.append(releaseZoneBar(doc, zone, { compact: true }));
+  // The market on the release day (the day ledger's closes) and which way the bond market took it.
+  if (withReading && owned?.reaction) box.append(el(doc, 'p', `발표일 미국장: ${owned.reaction.text}. ${owned.reactionSaid}.`, 'event-brief__reaction'));
+  const next = owned?.next || (release.next ? { when: releaseWhen(release.id, release.next), date: release.next } : null);
+  // After the published schedule runs out the card says so (release-reading.js nextReleaseOf), never a derived date.
+  if (next?.when || next?.date) box.append(el(doc, 'p', `다음 발표 ${next.when || shortDay(next.date)}`, 'event-brief__when'));
+  else if (next?.said) box.append(el(doc, 'p', `${next.said}.`, 'event-brief__when'));
+  // The target gaps macroReleaseCards took off the figure line (`raw`: [label, text]) sit in the card's raw-table fold.
+  if (release.raw?.length) box.append(kindFold(doc, 'raw-table', '목표 대비', [rawTable(doc, release.raw, `${release.title} 목표 대비`)]));
+  // A figure's note (the CPI's missing year-ago month) is the method fold's line, not face text.
+  const notes = release.items.filter((item) => item.note).map((item) => el(doc, 'p', item.note));
+  if (notes.length) box.append(kindFold(doc, 'method', '계산 기준', notes));
   return box;
 }
 
@@ -333,7 +336,7 @@ function briefRow(doc, root, brief) {
   if (brief.kind === 'earnings') {
     const fold = el(doc, 'details', null, 'event-brief-row__fold');
     fold.dataset.foldKind = 'raw-table';
-    fold.append(el(doc, 'summary', '수치·이유·가이던스 펼치기'), briefNode(doc, brief, { showName: false, bodyOnly: true, afterHours: root?._aioAfterHours || null }));
+    fold.append(el(doc, 'summary', '수치·이유·회사 전망 펼치기'), briefNode(doc, brief, { showName: false, bodyOnly: true, afterHours: root?._aioAfterHours || null }));
     li.append(fold);
   }
   return li;
@@ -385,7 +388,15 @@ function flowsNode(doc, root, lead, briefs) {
     }
     box.append(list);
   }
-  if (beats) box.append(el(doc, 'p', beats.text, flow ? 'event-briefs__flows-text event-briefs__flows-text--next' : 'event-briefs__flows-text'));
+  // The record behind the view's head (beatButFellSaid) as two labelled rows: the beats, then every report as the base.
+  if (beats) {
+    const rows = el(doc, 'dl', null, 'event-briefs__flows-counts');
+    const rate = (n, of) => (beats.share != null ? `${of}건 중 ${n}건 (${Math.round(n / of * 100)}%)` : `${of}건 중 ${n}건`);
+    rows.append(el(doc, 'dt', '예상을 넘긴 실적, 첫 거래일 하락'), el(doc, 'dd', rate(beats.fell, beats.beats)),
+      el(doc, 'dt', '전체 실적, 첫 거래일 하락'), el(doc, 'dd', rate(beats.allFell, beats.reports)));
+    rows.title = beats.text;
+    box.append(rows);
+  }
   return box;
 }
 
@@ -400,7 +411,7 @@ function paintBriefs(doc, root, { rerender, macro, id, frame, className, limits 
   const tiers = homeBriefTiers(ensureArtifact(root, rerender), { nowMs, ...limits });
   const briefs = [...tiers.core, ...tiers.notable];
   let host = doc.getElementById(id);
-  if (!briefs.length && !macro.length && !tiers.rest.length) { if (host) host.hidden = true; return briefs; }
+  if (!briefs.length && !macro.length && !tiers.rest.length) { if (host) host.hidden = true; doc.getElementById('page-market-news')?.removeAttribute('data-releases-head'); return briefs; }
   if (!host) {
     host = el(doc, 'section', null, className);
     host.setAttribute('aria-labelledby', `${id}-title`);
@@ -415,9 +426,25 @@ function paintBriefs(doc, root, { rerender, macro, id, frame, className, limits 
   // summary on the face, not one line inside the closed list; at most LEADER_CARDS of them, the rest stay lines.
   const leaderCards = tiers.notable.filter((brief) => brief.kind === 'earnings' && MOVER_BY_SYMBOL[brief.symbol] && nowMs - (Date.parse(brief.publishedAt) || 0) <= LEADER_CARD_MS).slice(0, LEADER_CARDS);
   const lines = tiers.notable.filter((brief) => !leaderCards.includes(brief));
-  const parts = [head, ...macro.map((release) => macroNode(doc, release)), ...[...tiers.core, ...leaderCards].map((brief) => briefNode(doc, brief, { sources, afterHours: root?._aioAfterHours || null }))];
-  const flows = flowsNode(doc, root, tiers.core[0], [...tiers.core, ...tiers.notable, ...tiers.rest]);
-  if (flows) parts.push(flows);
+  // The release's reading line is 매크로 › 발표's (one sentence, one screen); 뉴스 keeps the figures and the band.
+  const parts = [head, ...macro.map((release) => macroNode(doc, release, { reading: false })),...[...tiers.core, ...leaderCards].map((brief) => briefNode(doc, brief, { sources, afterHours: root?._aioAfterHours || null }))];
+  const all = [...tiers.core, ...tiers.notable, ...tiers.rest];
+  const flows = flowsNode(doc, root, tiers.core[0], all);
+  // 뉴스 › 발표's head (DESIGN §6.1-1): what this season's reports did to their prices, over the cards; its record is the
+  // flows block's rows, right under the head so the cards read as its cases. The page's topic line stands down on this
+  // view while it is shown (page-views.css, data-releases-head).
+  const said = beatButFellSaid(beatButFell(all));
+  const page = doc.getElementById('page-market-news');
+  if (said) {
+    const lead = el(doc, 'p', said, 'opening-line event-briefs__head');
+    lead.dataset.headline = '';
+    parts.unshift(lead);
+    if (flows) parts.splice(2, 0, flows);
+    page?.setAttribute('data-releases-head', '');
+  } else {
+    page?.removeAttribute('data-releases-head');
+    if (flows) parts.push(flows);
+  }
   // The second tier is one closed line; its rows (move, headline, reason, full summary) open in place.
   if (lines.length) {
     const fold = el(doc, 'details', null, 'event-briefs__all');
@@ -471,7 +498,7 @@ export function paintTickerBrief(doc, root, symbol, anchor, rerender, store = nu
   const signature = `${brief.id}|${root?.[EVENT_BRIEFS.key]?.generatedAt || ''}|${sessionReports(root, store).news.length}|${moved ? [moved.basis, moved.firstPct, moved.latestPct, moved.extendedPct, moved.extendedAt].join(',') : ''}`;
   if (host.dataset.signature === signature && host.childElementCount) { host.hidden = false; return brief; }
   host.dataset.signature = signature;
-  host.replaceChildren(el(doc, 'h2', '최근 실적 발표 요약', 'briefing-h2'), briefNode(doc, brief, { showName: false, cells: true, open: true, afterHours: root?._aioAfterHours || null, store }));
+  host.replaceChildren(el(doc, 'h2', '최근 실적 발표 요약', 'briefing-h2'), briefNode(doc, brief, { showName: false, open: true, afterHours: root?._aioAfterHours || null, store }));
   host.hidden = false;
   return brief;
 }

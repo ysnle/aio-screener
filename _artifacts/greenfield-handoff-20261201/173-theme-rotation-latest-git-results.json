@@ -1,0 +1,1887 @@
+{
+  "codeRevision": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+  "snapshot": "45a62d2ea70f1d4c630fa652d275c96d75bda658",
+  "files": {
+    "market-day.json": {
+      "bytes": 197810,
+      "sha256": "6dc363a5ad775816bb1b885376abe3ba684644bd350ee03c042a199048d2665a"
+    },
+    "data.json": {
+      "bytes": 598042,
+      "sha256": "93e11a0b5d52cff0be9e57eb12a87e7060b85ff559e274bee73deefe76d54191"
+    },
+    "rotation-detail.json": {
+      "bytes": 266678,
+      "sha256": "b130f19f38aef869245b9c148c1318ec3b34350f9f7fe420a34fc6c2e524505e"
+    },
+    "screener.json": {
+      "bytes": 2306958,
+      "sha256": "ad9e7e946dd79ea5025ed1f17cdb2f1885270a4a983d33c20c3226e6fe3fd3e2"
+    }
+  },
+  "checks": {
+    "priceWindows": {
+      "asOf": "2026-12-03",
+      "suppliedLow": "2026-11-20",
+      "productionDateStart": "2026-11-05",
+      "sourceSessions": {
+        "us": "2026-12-03",
+        "kr": "2026-12-04"
+      },
+      "screenerRowsReplayed": 506,
+      "universe": {
+        "registered": 491,
+        "rowCount": 490,
+        "marketOutsideRegistryCount": 0,
+        "marketOutsideRegistryExamples": [],
+        "registryWithoutRow": [
+          "KVUE"
+        ]
+      },
+      "registeredGroupSizes": {
+        "market": 490,
+        "semis": 50,
+        "aiInfra": 39,
+        "security": 8,
+        "saas": 7,
+        "appSoftware": 15,
+        "softwareEx": 22,
+        "ai": 89
+      },
+      "comparisons": {
+        "cellCalculations": 32,
+        "pairCalculations": 12
+      },
+      "windows": [
+        {
+          "id": "d1",
+          "sessions": 1,
+          "first": "2026-12-03",
+          "from": "2026-12-02",
+          "trueStartClose": "2026-12-02",
+          "to": "2026-12-03",
+          "state": "semis-tilt",
+          "cells": {
+            "market": {
+              "median": 0.28,
+              "up": 56,
+              "spread": 2.66,
+              "n": 489
+            },
+            "semis": {
+              "median": 4.05,
+              "up": 94,
+              "spread": 2.5,
+              "n": 50
+            },
+            "aiInfra": {
+              "median": 1.27,
+              "up": 85,
+              "spread": 3.01,
+              "n": 39
+            },
+            "security": {
+              "median": 13.38,
+              "up": 100,
+              "spread": 3.11,
+              "n": 8
+            },
+            "saas": {
+              "median": -2.39,
+              "up": 17,
+              "spread": 1.37,
+              "n": 6
+            },
+            "appSoftware": {
+              "median": -1.62,
+              "up": 20,
+              "spread": 3.76,
+              "n": 15
+            },
+            "softwareEx": {
+              "median": -2.24,
+              "up": 19,
+              "spread": 3.68,
+              "n": 21
+            },
+            "ai": {
+              "median": 3.31,
+              "up": 90,
+              "spread": 3.78,
+              "n": 89
+            }
+          },
+          "registeredOnlyMarket": {
+            "median": 0.28,
+            "up": 56,
+            "spread": 2.66,
+            "n": 489
+          },
+          "leaders": [
+            "security",
+            "semis"
+          ],
+          "laggards": [
+            "saas",
+            "appSoftware"
+          ],
+          "pairs": [
+            {
+              "id": "security-software",
+              "a": "security",
+              "b": "softwareEx",
+              "parent": "소프트웨어",
+              "gap": 15.62,
+              "diverges": true
+            },
+            {
+              "id": "semis-software",
+              "a": "semis",
+              "b": "softwareEx",
+              "parent": "기술주",
+              "gap": 6.29,
+              "diverges": true
+            },
+            {
+              "id": "ai-market",
+              "a": "ai",
+              "b": "market",
+              "parent": "시장",
+              "gap": 3.03,
+              "diverges": true
+            }
+          ],
+          "excluded": {
+            "market": [
+              "TEAM"
+            ],
+            "semis": [],
+            "aiInfra": [],
+            "security": [],
+            "saas": [
+              "TEAM"
+            ],
+            "appSoftware": [],
+            "softwareEx": [
+              "TEAM"
+            ],
+            "ai": []
+          }
+        },
+        {
+          "id": "s5",
+          "sessions": 5,
+          "first": "2026-11-27",
+          "from": "2026-11-25",
+          "trueStartClose": "2026-11-25",
+          "to": "2026-12-03",
+          "state": "semis-tilt",
+          "cells": {
+            "market": {
+              "median": 3.29,
+              "up": 73,
+              "spread": 11.21,
+              "n": 489
+            },
+            "semis": {
+              "median": 15.37,
+              "up": 100,
+              "spread": 9.51,
+              "n": 50
+            },
+            "aiInfra": {
+              "median": 17.68,
+              "up": 100,
+              "spread": 12.71,
+              "n": 39
+            },
+            "security": {
+              "median": 25.82,
+              "up": 100,
+              "spread": 16.24,
+              "n": 8
+            },
+            "saas": {
+              "median": -5.13,
+              "up": 33,
+              "spread": 5.24,
+              "n": 6
+            },
+            "appSoftware": {
+              "median": 3.84,
+              "up": 60,
+              "spread": 9.42,
+              "n": 15
+            },
+            "softwareEx": {
+              "median": 0.31,
+              "up": 52,
+              "spread": 10.63,
+              "n": 21
+            },
+            "ai": {
+              "median": 15.91,
+              "up": 100,
+              "spread": 10.69,
+              "n": 89
+            }
+          },
+          "registeredOnlyMarket": {
+            "median": 3.29,
+            "up": 73,
+            "spread": 11.21,
+            "n": 489
+          },
+          "leaders": [
+            "security",
+            "aiInfra",
+            "semis"
+          ],
+          "laggards": [
+            "saas"
+          ],
+          "pairs": [
+            {
+              "id": "security-software",
+              "a": "security",
+              "b": "softwareEx",
+              "parent": "소프트웨어",
+              "gap": 25.51,
+              "diverges": true
+            },
+            {
+              "id": "semis-software",
+              "a": "semis",
+              "b": "softwareEx",
+              "parent": "기술주",
+              "gap": 15.06,
+              "diverges": true
+            },
+            {
+              "id": "ai-market",
+              "a": "ai",
+              "b": "market",
+              "parent": "시장",
+              "gap": 12.62,
+              "diverges": true
+            }
+          ],
+          "excluded": {
+            "market": [
+              "TEAM"
+            ],
+            "semis": [],
+            "aiInfra": [],
+            "security": [],
+            "saas": [
+              "TEAM"
+            ],
+            "appSoftware": [],
+            "softwareEx": [
+              "TEAM"
+            ],
+            "ai": []
+          }
+        },
+        {
+          "id": "s20",
+          "sessions": 20,
+          "first": "2026-11-05",
+          "from": null,
+          "trueStartClose": "2026-11-04",
+          "to": "2026-12-03",
+          "state": "security-only",
+          "cells": {
+            "market": {
+              "median": -1.27,
+              "up": 43,
+              "spread": 10.81,
+              "n": 489
+            },
+            "semis": {
+              "median": 1.15,
+              "up": 56,
+              "spread": 11.47,
+              "n": 50
+            },
+            "aiInfra": {
+              "median": 3.74,
+              "up": 67,
+              "spread": 14.09,
+              "n": 39
+            },
+            "security": {
+              "median": 24.36,
+              "up": 88,
+              "spread": 20.22,
+              "n": 8
+            },
+            "saas": {
+              "median": -17.43,
+              "up": 0,
+              "spread": 5.86,
+              "n": 6
+            },
+            "appSoftware": {
+              "median": -7.9,
+              "up": 33,
+              "spread": 17.11,
+              "n": 15
+            },
+            "softwareEx": {
+              "median": -12.21,
+              "up": 24,
+              "spread": 13.15,
+              "n": 21
+            },
+            "ai": {
+              "median": 1.41,
+              "up": 61,
+              "spread": 13.21,
+              "n": 89
+            }
+          },
+          "registeredOnlyMarket": {
+            "median": -1.27,
+            "up": 43,
+            "spread": 10.81,
+            "n": 489
+          },
+          "leaders": [
+            "security",
+            "aiInfra"
+          ],
+          "laggards": [
+            "saas",
+            "appSoftware"
+          ],
+          "pairs": [
+            {
+              "id": "security-software",
+              "a": "security",
+              "b": "softwareEx",
+              "parent": "소프트웨어",
+              "gap": 36.57,
+              "diverges": true
+            },
+            {
+              "id": "semis-software",
+              "a": "semis",
+              "b": "softwareEx",
+              "parent": "기술주",
+              "gap": 13.36,
+              "diverges": true
+            },
+            {
+              "id": "ai-market",
+              "a": "ai",
+              "b": "market",
+              "parent": "시장",
+              "gap": 2.68,
+              "diverges": false
+            }
+          ],
+          "excluded": {
+            "market": [
+              "TEAM"
+            ],
+            "semis": [],
+            "aiInfra": [],
+            "security": [],
+            "saas": [
+              "TEAM"
+            ],
+            "appSoftware": [],
+            "softwareEx": [
+              "TEAM"
+            ],
+            "ai": []
+          }
+        },
+        {
+          "id": "low",
+          "sessions": 8,
+          "first": "2026-11-23",
+          "from": "2026-11-20",
+          "trueStartClose": "2026-11-20",
+          "to": "2026-12-03",
+          "state": "semis-tilt",
+          "cells": {
+            "market": {
+              "median": 7.9,
+              "up": 91,
+              "spread": 13.25,
+              "n": 489
+            },
+            "semis": {
+              "median": 19.99,
+              "up": 98,
+              "spread": 10.04,
+              "n": 50
+            },
+            "aiInfra": {
+              "median": 20.01,
+              "up": 100,
+              "spread": 15.69,
+              "n": 39
+            },
+            "security": {
+              "median": 26.69,
+              "up": 100,
+              "spread": 17.07,
+              "n": 8
+            },
+            "saas": {
+              "median": 0.47,
+              "up": 83,
+              "spread": 1.06,
+              "n": 6
+            },
+            "appSoftware": {
+              "median": 8.73,
+              "up": 80,
+              "spread": 7.09,
+              "n": 15
+            },
+            "softwareEx": {
+              "median": 6.92,
+              "up": 81,
+              "spread": 10.29,
+              "n": 21
+            },
+            "ai": {
+              "median": 20.01,
+              "up": 99,
+              "spread": 11.42,
+              "n": 89
+            }
+          },
+          "registeredOnlyMarket": {
+            "median": 7.9,
+            "up": 91,
+            "spread": 13.25,
+            "n": 489
+          },
+          "leaders": [
+            "security",
+            "aiInfra",
+            "semis"
+          ],
+          "laggards": [
+            "saas"
+          ],
+          "pairs": [
+            {
+              "id": "security-software",
+              "a": "security",
+              "b": "softwareEx",
+              "parent": "소프트웨어",
+              "gap": 19.77,
+              "diverges": true
+            },
+            {
+              "id": "semis-software",
+              "a": "semis",
+              "b": "softwareEx",
+              "parent": "기술주",
+              "gap": 13.07,
+              "diverges": true
+            },
+            {
+              "id": "ai-market",
+              "a": "ai",
+              "b": "market",
+              "parent": "시장",
+              "gap": 12.11,
+              "diverges": true
+            }
+          ],
+          "excluded": {
+            "market": [
+              "TEAM"
+            ],
+            "semis": [],
+            "aiInfra": [],
+            "security": [],
+            "saas": [
+              "TEAM"
+            ],
+            "appSoftware": [],
+            "softwareEx": [
+              "TEAM"
+            ],
+            "ai": []
+          }
+        }
+      ],
+      "copy": {
+        "main": "12/3 하루 반도체로 쏠림 — 가장 앞선 묶음은 사이버보안 +13.4%, 가장 뒤처진 묶음은 엔터프라이즈 SaaS -2.4%입니다.",
+        "windows": "하루 반도체로 쏠림, 5거래일 반도체로 쏠림, 20거래일 보안만 강세, 11/20 저점 뒤 반도체로 쏠림. 엔터프라이즈 SaaS는 이 기간 모두 기준보다 뒤처졌습니다.",
+        "detail": {
+          "semiconductor": "20거래일 반도체 +1.1%, 엔터프라이즈 SaaS -17.4% — 기술주 안에서 갈렸습니다.",
+          "software": "20거래일 사이버보안 +24.4%, 엔터프라이즈 SaaS -17.4% — 소프트웨어 안에서 갈렸습니다.",
+          "ai_infra": "20거래일 반도체 +1.1%, 엔터프라이즈 SaaS -17.4% — 기술주 안에서 갈렸습니다."
+        },
+        "facts": [
+          "자금 쏠림 하루(1세션, 12/3~12/3 종가, 묶음 중앙값, 상태어는 규칙으로 정함): 12/3 반도체로 쏠림: 앞선 곳 사이버보안 +13.4%, 반도체 +4.0%; 뒤처진 곳 엔터프라이즈 SaaS -2.4%, 그 밖 응용 소프트웨어 -1.6%; 소프트웨어(보안 제외) -2.2%(기준 테마 종목 전체 +0.3%).",
+          "자금 쏠림 5거래일(5세션, 11/27~12/3 종가, 묶음 중앙값, 상태어는 규칙으로 정함): 5거래일 반도체로 쏠림: 앞선 곳 사이버보안 +25.8%, AI 인프라 +17.7%, 반도체 +15.4%; 뒤처진 곳 엔터프라이즈 SaaS -5.1%; 소프트웨어(보안 제외) +0.3%(기준 테마 종목 전체 +3.3%).",
+          "자금 쏠림 20거래일(20세션, 11/5~12/3 종가, 묶음 중앙값, 상태어는 규칙으로 정함): 20거래일 보안만 강세: 앞선 곳 사이버보안 +24.4%, AI 인프라 +3.7%; 뒤처진 곳 엔터프라이즈 SaaS -17.4%, 그 밖 응용 소프트웨어 -7.9%; 소프트웨어(보안 제외) -12.2%(기준 테마 종목 전체 -1.3%).",
+          "자금 쏠림 저점 뒤(8세션, 11/23~12/3 종가, 묶음 중앙값, 상태어는 규칙으로 정함): 11/20 저점 뒤 반도체로 쏠림: 앞선 곳 사이버보안 +26.7%, AI 인프라 +20.0%, 반도체 +20.0%; 뒤처진 곳 엔터프라이즈 SaaS +0.5%; 소프트웨어(보안 제외) +6.9%(기준 테마 종목 전체 +7.9%).",
+          "자금 쏠림 묶음 구성(테마 화면 분류, 종목 수): 반도체 50, AI 인프라 39, 사이버보안 8, 엔터프라이즈 SaaS 7, 그 밖 응용 소프트웨어 15; 기준 테마 종목 전체 490종목 동일가중 중앙값",
+          "소프트웨어 약세의 원인: 수집된 기사·조사 자료에 근거 없음. AI가 소프트웨어를 대체한다는 이야기는 확인되지 않은 해석이므로 원인으로 말하지 말 것"
+        ]
+      },
+      "fixtures": {
+        "missingOpenSession": {
+          "removed": "2026-12-01",
+          "dateValidatorErrors": [],
+          "reportedSessions": 5,
+          "expected": [
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03"
+          ],
+          "measured": [
+            "2026-11-25",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-02",
+            "2026-12-03"
+          ],
+          "median": 3.29
+        },
+        "centiPercentagePointBoundary": {
+          "lead": 1.5,
+          "visualPairGap": 2,
+          "classificationPairGap": 1.9999999999999998,
+          "requiredPairGap": 2,
+          "state": "none"
+        },
+        "allNegative": {
+          "medians": {
+            "market": -14.72,
+            "semis": -10.95,
+            "aiInfra": -13.73,
+            "security": -1.6199999999999992,
+            "saas": -17.39,
+            "appSoftware": -16.62,
+            "softwareEx": -17.240000000000002,
+            "ai": -11.69
+          },
+          "said": "돈은 사이버보안·반도체로 몰렸고, 엔터프라이즈 SaaS는 20거래일 -17.4%로 빠져 있습니다."
+        },
+        "headlineCounter": {
+          "inputWasSameHarmlessTitleTwice": true,
+          "result": {
+            "count": 2,
+            "examples": [
+              "SaaS prices unchanged after annual renewal",
+              "SaaS prices unchanged after annual renewal"
+            ]
+          }
+        }
+      }
+    },
+    "etfRelative": {
+      "artifactSession": "2026-12-03",
+      "summaryGeneratedAt": "2026-12-03T23:21:01.371Z",
+      "detailGeneratedAt": "2026-12-03T21:51:22.094Z",
+      "rights": "REVIEW_REQUIRED",
+      "clock": "2026-12-04T12:25:00.000Z",
+      "rows": [
+        {
+          "symbol": "XLK",
+          "count": 100,
+          "maxHeadError": 2.288473410771985e-9,
+          "maxTrailError": 0.00004909170182543221,
+          "summaryPoint": [
+            94.9163509060097,
+            102.97939261465051
+          ],
+          "detailDerivedPoint": [
+            94.91635090829817,
+            102.97939261679028
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": true,
+            "between": "개선/후행",
+            "raw": "Improving",
+            "bands": {
+              "ratio": 1.4070999999999998,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.84067776,
+          "weekly": 7.25335387
+        },
+        {
+          "symbol": "XLF",
+          "count": 100,
+          "maxHeadError": 5.374488409870537e-9,
+          "maxTrailError": 0.00004890032563764635,
+          "summaryPoint": [
+            103.09845676151798,
+            97.938911545909
+          ],
+          "detailDerivedPoint": [
+            103.09845676630815,
+            97.93891155128348
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.3382000000000005,
+              "momentum": 2.4801999999999964,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.06624716,
+          "weekly": 0.15926385
+        },
+        {
+          "symbol": "XLE",
+          "count": 100,
+          "maxHeadError": 2.8074111924070166e-9,
+          "maxTrailError": 0.000049727763538953695,
+          "summaryPoint": [
+            99.61701368693537,
+            100.92245626028107
+          ],
+          "detailDerivedPoint": [
+            99.61701368412795,
+            100.92245625975363
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": true,
+            "between": "개선/후행",
+            "raw": "Improving",
+            "bands": {
+              "ratio": 2.0910999999999973,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.27278441,
+          "weekly": 3.16912972
+        },
+        {
+          "symbol": "XLV",
+          "count": 100,
+          "maxHeadError": 2.3558897055409034e-9,
+          "maxTrailError": 0.0000483088023770506,
+          "summaryPoint": [
+            104.09619131714388,
+            96.89690030662209
+          ],
+          "detailDerivedPoint": [
+            104.09619131560682,
+            96.8969003042662
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.6953999999999922,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -0.71801567,
+          "weekly": -0.6315331
+        },
+        {
+          "symbol": "XLI",
+          "count": 100,
+          "maxHeadError": 5.919019940847647e-9,
+          "maxTrailError": 0.00004874223414219614,
+          "summaryPoint": [
+            105.01511063349076,
+            102.87405125184684
+          ],
+          "detailDerivedPoint": [
+            105.01511063503501,
+            102.87405125776586
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 0.7601999999999975,
+              "momentum": 1.4033000000000015,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.83099251,
+          "weekly": 5.73795643
+        },
+        {
+          "symbol": "XLY",
+          "count": 100,
+          "maxHeadError": 3.717417484949692e-9,
+          "maxTrailError": 0.00004947187865411706,
+          "summaryPoint": [
+            106.68003488253184,
+            97.82936392813376
+          ],
+          "detailDerivedPoint": [
+            106.68003487881442,
+            97.8293639263714
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.2152999999999992,
+              "momentum": 2.13839999999999,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -0.48615689,
+          "weekly": 2.79172696
+        },
+        {
+          "symbol": "XLP",
+          "count": 100,
+          "maxHeadError": 2.3364208345810766e-9,
+          "maxTrailError": 0.00004862465527821769,
+          "summaryPoint": [
+            106.53022342413936,
+            96.36382686181183
+          ],
+          "detailDerivedPoint": [
+            106.53022342647579,
+            96.36382686271219
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 2.8007999999999953,
+              "momentum": 2.7670999999999992,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.03272608,
+          "weekly": -0.65005417
+        },
+        {
+          "symbol": "XLRE",
+          "count": 100,
+          "maxHeadError": 4.9094381893155514e-9,
+          "maxTrailError": 0.000049144712562565473,
+          "summaryPoint": [
+            104.7373581821866,
+            97.9165957885108
+          ],
+          "detailDerivedPoint": [
+            104.73735818635689,
+            97.91659579342024
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": true,
+            "between": "선도/약화",
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.808400000000006,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.22836264,
+          "weekly": 0.06839945
+        },
+        {
+          "symbol": "XLB",
+          "count": 100,
+          "maxHeadError": 5.201286512601655e-9,
+          "maxTrailError": 0.00004796005239882106,
+          "summaryPoint": [
+            104.52726999843959,
+            100.91224357966352
+          ],
+          "detailDerivedPoint": [
+            104.52727000172209,
+            100.91224358486481
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": true,
+            "between": "선도/약화",
+            "raw": "Leading",
+            "bands": {
+              "ratio": 1.2210999999999927,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.2412723,
+          "weekly": 1.93321617
+        },
+        {
+          "symbol": "XLU",
+          "count": 100,
+          "maxHeadError": 2.742780225162278e-9,
+          "maxTrailError": 0.000047354852895864497,
+          "summaryPoint": [
+            107.4011641580147,
+            98.99694487679811
+          ],
+          "detailDerivedPoint": [
+            107.40116415873631,
+            98.99694487405533
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": true,
+            "between": "선도/약화",
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 2.059600000000003,
+              "momentum": 2.5597000000000065,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.33707865,
+          "weekly": 2.38477413
+        },
+        {
+          "symbol": "XLC",
+          "count": 100,
+          "maxHeadError": 3.1974138892110204e-9,
+          "maxTrailError": 0.00004908535146341819,
+          "summaryPoint": [
+            102.94478301856024,
+            101.80712132690661
+          ],
+          "detailDerivedPoint": [
+            102.94478302175766,
+            101.80712132587149
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 1.308800000000005,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.75454463,
+          "weekly": 3.08407667
+        },
+        {
+          "symbol": "SMH",
+          "count": 100,
+          "maxHeadError": 7.369195031969866e-9,
+          "maxTrailError": 0.00004925469659156079,
+          "summaryPoint": [
+            90.93519077588459,
+            104.7452492473274
+          ],
+          "detailDerivedPoint": [
+            90.93519077694476,
+            104.74524925469659
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 3.01919108,
+          "weekly": 11.05666809
+        },
+        {
+          "symbol": "IGV",
+          "count": 100,
+          "maxHeadError": 6.059948987058306e-9,
+          "maxTrailError": 0.000046236046415515375,
+          "summaryPoint": [
+            100.27280293686425,
+            104.77022828179464
+          ],
+          "detailDerivedPoint": [
+            100.27280293335485,
+            104.7702282757347
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 1.1060999999999979,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.84262948,
+          "weekly": 7.60892444
+        },
+        {
+          "symbol": "XBI",
+          "count": 100,
+          "maxHeadError": 2.632347673170443e-9,
+          "maxTrailError": 0.00004952384956879996,
+          "summaryPoint": [
+            109.8121549807143,
+            111.1845750519869
+          ],
+          "detailDerivedPoint": [
+            109.81215497987823,
+            111.18457504935455
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.20086433,
+          "weekly": 5.12132822
+        },
+        {
+          "symbol": "ITA",
+          "count": 100,
+          "maxHeadError": 2.97403346394276e-9,
+          "maxTrailError": 0.00004539259253988348,
+          "summaryPoint": [
+            107.85835775337857,
+            104.43359403855497
+          ],
+          "detailDerivedPoint": [
+            107.85835775040454,
+            104.43359404036927
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 1.2656000000000063,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.41658644,
+          "weekly": 7.22698851
+        },
+        {
+          "symbol": "OIH",
+          "count": 100,
+          "maxHeadError": 3.3076474892368424e-9,
+          "maxTrailError": 0.00004819673810629865,
+          "summaryPoint": [
+            98.98329450665953,
+            104.39342241780919
+          ],
+          "detailDerivedPoint": [
+            98.98329450335189,
+            104.39342241648808
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 2.4821999999999917,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.0377051,
+          "weekly": 5.03704985
+        },
+        {
+          "symbol": "AMLP",
+          "count": 100,
+          "maxHeadError": 6.34658192666393e-9,
+          "maxTrailError": 0.000049456068182962554,
+          "summaryPoint": [
+            100.23867208398534,
+            100.21232974020663
+          ],
+          "detailDerivedPoint": [
+            100.23867208035605,
+            100.21232973386005
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 1.5142999999999915,
+              "momentum": 2.299899999999994,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.61576355,
+          "weekly": 2.14811784
+        },
+        {
+          "symbol": "URA",
+          "count": 100,
+          "maxHeadError": 3.722121277860424e-9,
+          "maxTrailError": 0.00004614900899468921,
+          "summaryPoint": [
+            93.00736703628368,
+            112.40592640122667
+          ],
+          "detailDerivedPoint": [
+            93.0073670400058,
+            112.4059263987846
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 2.05479452,
+          "weekly": 12.91952364
+        },
+        {
+          "symbol": "XOP",
+          "count": 100,
+          "maxHeadError": 4.651482754525205e-9,
+          "maxTrailError": 0.000048955165937059064,
+          "summaryPoint": [
+            94.9650058154927,
+            100.27189913113894
+          ],
+          "detailDerivedPoint": [
+            94.96500581647187,
+            100.27189913579042
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": true,
+            "between": "개선/후행",
+            "raw": "Improving",
+            "bands": {
+              "ratio": 2.771799999999999,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -2.11023264,
+          "weekly": 2.48317751
+        },
+        {
+          "symbol": "HACK",
+          "count": 100,
+          "maxHeadError": 8.709250209903985e-9,
+          "maxTrailError": 0.00004961118517599061,
+          "summaryPoint": [
+            118.05040138314878,
+            114.41067612692873
+          ],
+          "detailDerivedPoint": [
+            118.05040137861057,
+            114.41067611821948
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 9.83530143,
+          "weekly": 17.42524917
+        },
+        {
+          "symbol": "GDX",
+          "count": 100,
+          "maxHeadError": 2.8034747856509057e-9,
+          "maxTrailError": 0.00004942657747619705,
+          "summaryPoint": [
+            99.73958449555946,
+            111.0691251442585
+          ],
+          "detailDerivedPoint": [
+            99.73958449493044,
+            111.06912514706198
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.87232973,
+          "weekly": 9.71714711
+        },
+        {
+          "symbol": "BOTZ",
+          "count": 100,
+          "maxHeadError": 2.8185951350678806e-9,
+          "maxTrailError": 0.0000490230843865902,
+          "summaryPoint": [
+            98.19553920608678,
+            106.8235095192199
+          ],
+          "detailDerivedPoint": [
+            98.19553920766785,
+            106.82350952203849
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 2.675200000000004,
+              "momentum": 2.882000000000005,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.86621752,
+          "weekly": 7.56072528
+        },
+        {
+          "symbol": "ICLN",
+          "count": 100,
+          "maxHeadError": 7.263182055794459e-9,
+          "maxTrailError": 0.00004627254746480958,
+          "summaryPoint": [
+            98.20644600682738,
+            106.31141237317743
+          ],
+          "detailDerivedPoint": [
+            98.20644600942649,
+            106.31141238044061
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.45602606,
+          "weekly": 8.5915493
+        },
+        {
+          "symbol": "LIT",
+          "count": 100,
+          "maxHeadError": 8.608338930571335e-9,
+          "maxTrailError": 0.00004925166932423508,
+          "summaryPoint": [
+            94.52196403693124,
+            106.23898705770736
+          ],
+          "detailDerivedPoint": [
+            94.52196403511472,
+            106.23898704909902
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 2.1979999999999933,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.57438528,
+          "weekly": 8.62656073
+        },
+        {
+          "symbol": "KRE",
+          "count": 100,
+          "maxHeadError": 4.14321732478129e-9,
+          "maxTrailError": 0.000045509354933415125,
+          "summaryPoint": [
+            96.59101072080067,
+            93.81469572889088
+          ],
+          "detailDerivedPoint": [
+            96.59101071665745,
+            93.81469572796736
+          ],
+          "summaryQuadrant": "Lagging",
+          "detailDerivedQuadrant": "Lagging",
+          "stabilized": {
+            "quadrant": "Lagging",
+            "border": false,
+            "between": null,
+            "raw": "Lagging",
+            "bands": {
+              "ratio": 1.4142999999999972,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -2.08911614,
+          "weekly": -4.02405843
+        },
+        {
+          "symbol": "ITB",
+          "count": 100,
+          "maxHeadError": 2.17765716570284e-9,
+          "maxTrailError": 0.00004940615684745353,
+          "summaryPoint": [
+            105.89846067940938,
+            98.44912693662016
+          ],
+          "detailDerivedPoint": [
+            105.89846067723172,
+            98.44912693682348
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": true,
+            "between": "선도/약화",
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.0528653,
+          "weekly": -3.77262558
+        },
+        {
+          "symbol": "XRT",
+          "count": 100,
+          "maxHeadError": 4.40421388248069e-9,
+          "maxTrailError": 0.00004982386296603636,
+          "summaryPoint": [
+            101.73331982493735,
+            93.12144982008637
+          ],
+          "detailDerivedPoint": [
+            101.73331982934157,
+            93.12144982386296
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 2.6984999999999957,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.05657805,
+          "weekly": -2.86638412
+        },
+        {
+          "symbol": "IYT",
+          "count": 100,
+          "maxHeadError": 4.27617408149672e-9,
+          "maxTrailError": 0.00004982578063561505,
+          "summaryPoint": [
+            105.95643737126532,
+            99.320360977003
+          ],
+          "detailDerivedPoint": [
+            105.95643736967513,
+            99.32036097272683
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": true,
+            "between": "선도/약화",
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.1214000000000084,
+              "momentum": 2.4428999999999945,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.38054465,
+          "weekly": 3.22856793
+        },
+        {
+          "symbol": "JETS",
+          "count": 100,
+          "maxHeadError": 5.929038593421865e-9,
+          "maxTrailError": 0.00004970587859531861,
+          "summaryPoint": [
+            105.70923085612624,
+            98.54280695263787
+          ],
+          "detailDerivedPoint": [
+            105.70923085151881,
+            98.54280694670884
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": true,
+            "between": "선도/약화",
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.7530999999999892,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.90655509,
+          "weekly": 2.87948809
+        },
+        {
+          "symbol": "COPX",
+          "count": 100,
+          "maxHeadError": 3.349981625433429e-9,
+          "maxTrailError": 0.000049633846529673065,
+          "summaryPoint": [
+            88.73188083819666,
+            110.37228444775005
+          ],
+          "detailDerivedPoint": [
+            88.73188084154664,
+            110.37228444654681
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.08320251,
+          "weekly": 9.76815547
+        },
+        {
+          "symbol": "KWEB",
+          "count": 100,
+          "maxHeadError": 2.6388988771941513e-9,
+          "maxTrailError": 0.00004686970706302418,
+          "summaryPoint": [
+            93.33282900042583,
+            98.99146148838898
+          ],
+          "detailDerivedPoint": [
+            93.33282900306473,
+            98.99146148847328
+          ],
+          "summaryQuadrant": "Lagging",
+          "detailDerivedQuadrant": "Lagging",
+          "stabilized": {
+            "quadrant": "Lagging",
+            "border": true,
+            "between": "개선/후행",
+            "raw": "Lagging",
+            "bands": {
+              "ratio": 1.4754999999999967,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.74712644,
+          "weekly": 0.94473311
+        },
+        {
+          "symbol": "SOXX",
+          "count": 100,
+          "maxHeadError": 4.40178382632439e-9,
+          "maxTrailError": 0.000049072907430058876,
+          "summaryPoint": [
+            93.14861075860554,
+            106.7198443745311
+          ],
+          "detailDerivedPoint": [
+            93.14861076300733,
+            106.71984437642227
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 4.34967413,
+          "weekly": 15.09610877
+        },
+        {
+          "symbol": "DRAM",
+          "count": 100,
+          "maxHeadError": 2.9214533014965127e-9,
+          "maxTrailError": 0.00004994186807039114,
+          "summaryPoint": [
+            94.96975347382516,
+            120.69165474528408
+          ],
+          "detailDerivedPoint": [
+            94.96975347527963,
+            120.69165474820554
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 6.22020972,
+          "weekly": 27.96439851
+        },
+        {
+          "symbol": "SKYY",
+          "count": 100,
+          "maxHeadError": 3.286800165369641e-9,
+          "maxTrailError": 0.000048371823140769266,
+          "summaryPoint": [
+            99.70898147303186,
+            105.45012839802962
+          ],
+          "detailDerivedPoint": [
+            99.70898146974505,
+            105.45012839481525
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 1.1510000000000105,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 2.7748274,
+          "weekly": 8.88248119
+        },
+        {
+          "symbol": "NCLD",
+          "count": 84,
+          "maxHeadError": 1.4404236026166473e-8,
+          "maxTrailError": 0.00004938268079968111,
+          "summaryPoint": [
+            83.15924323016725,
+            120.70550301598178
+          ],
+          "detailDerivedPoint": [
+            83.15924322724277,
+            120.70550300157754
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 3.97857689,
+          "weekly": 27.96610169
+        },
+        {
+          "symbol": "DTCR",
+          "count": 100,
+          "maxHeadError": 2.707110979827121e-9,
+          "maxTrailError": 0.00004977487333235331,
+          "summaryPoint": [
+            95.87565229455444,
+            101.24797768851593
+          ],
+          "detailDerivedPoint": [
+            95.87565229726155,
+            101.24797768760554
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Lagging",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 1.8335000000000008,
+              "momentum": 2.7683999999999997,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.83892617,
+          "weekly": 5.11587232
+        },
+        {
+          "symbol": "GRID",
+          "count": 100,
+          "maxHeadError": 4.5370853740678285e-9,
+          "maxTrailError": 0.000048744317595605935,
+          "summaryPoint": [
+            101.09287603327897,
+            106.59216720079986
+          ],
+          "detailDerivedPoint": [
+            101.0928760334846,
+            106.59216720533695
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": false,
+            "between": null,
+            "raw": "Leading",
+            "bands": {
+              "ratio": 0.8143000000000029,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.79885022,
+          "weekly": 9.7720304
+        },
+        {
+          "symbol": "NLR",
+          "count": 100,
+          "maxHeadError": 3.807798520938377e-9,
+          "maxTrailError": 0.00004909665919683448,
+          "summaryPoint": [
+            94.90951179461639,
+            107.83167271214718
+          ],
+          "detailDerivedPoint": [
+            94.9095117908086,
+            107.83167270995489
+          ],
+          "summaryQuadrant": "Improving",
+          "detailDerivedQuadrant": "Improving",
+          "stabilized": {
+            "quadrant": "Improving",
+            "border": false,
+            "between": null,
+            "raw": "Improving",
+            "bands": {
+              "ratio": 2.5263999999999953,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 1.15348399,
+          "weekly": 10.63336766
+        },
+        {
+          "symbol": "IAI",
+          "count": 100,
+          "maxHeadError": 1.2007603800157085e-9,
+          "maxTrailError": 0.000049769637683994006,
+          "summaryPoint": [
+            100.38217213305632,
+            98.80078504492855
+          ],
+          "detailDerivedPoint": [
+            100.38217213301289,
+            98.80078504372779
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 0.8183000000000078,
+              "momentum": 1.9347999999999956,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.18406889,
+          "weekly": 2.41926013
+        },
+        {
+          "symbol": "KIE",
+          "count": 100,
+          "maxHeadError": 4.901195893580734e-9,
+          "maxTrailError": 0.0000494735951548364,
+          "summaryPoint": [
+            103.87595078175075,
+            95.9381773854572
+          ],
+          "detailDerivedPoint": [
+            103.87595077702508,
+            95.938177380556
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 3,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": -1.33722717,
+          "weekly": -2.83075992
+        },
+        {
+          "symbol": "PEJ",
+          "count": 100,
+          "maxHeadError": 2.2711788005835842e-9,
+          "maxTrailError": 0.000047942746078888376,
+          "summaryPoint": [
+            107.0547676275908,
+            97.68361247995722
+          ],
+          "detailDerivedPoint": [
+            107.05476762531963,
+            97.68361248213162
+          ],
+          "summaryQuadrant": "Weakening",
+          "detailDerivedQuadrant": "Weakening",
+          "stabilized": {
+            "quadrant": "Weakening",
+            "border": false,
+            "between": null,
+            "raw": "Weakening",
+            "bands": {
+              "ratio": 1.7579000000000065,
+              "momentum": 1.7248000000000019,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 0.04356666,
+          "weekly": 2.1046391
+        },
+        {
+          "symbol": "EWY",
+          "count": 100,
+          "maxHeadError": 3.6538665426633088e-9,
+          "maxTrailError": 0.000048764161064696054,
+          "summaryPoint": [
+            101.51987662892442,
+            117.42045243790183
+          ],
+          "detailDerivedPoint": [
+            101.51987662527056,
+            117.42045243430029
+          ],
+          "summaryQuadrant": "Leading",
+          "detailDerivedQuadrant": "Leading",
+          "stabilized": {
+            "quadrant": "Leading",
+            "border": true,
+            "between": "선도/개선",
+            "raw": "Leading",
+            "bands": {
+              "ratio": 2.44489999999999,
+              "momentum": 3,
+              "basis": "own-5-session-move"
+            },
+            "hysteresis": true
+          },
+          "daily": 4.64598786,
+          "weekly": 20.1253967
+        }
+      ],
+      "pointsChecked": 42,
+      "trailPointsChecked": 840,
+      "maxHeadError": 1.4404236026166473e-8,
+      "maxTrailError": 0.00004994186807039114,
+      "differentCoordinates": [],
+      "differentQuadrants": [],
+      "wrongVersion": {
+        "summaryRatio": 94.9163509060097,
+        "attachedTrailRatio": 800,
+        "attachedRelativeStrength": 800,
+        "pending": false
+      },
+      "wrongSession": {
+        "pending": true,
+        "attached": false
+      },
+      "clockCases": {
+        "2026-12-04T21:04:59Z": {
+          "strict": "2026-12-03",
+          "oneSessionLag": false
+        },
+        "2026-12-04T21:05:00Z": {
+          "strict": null,
+          "oneSessionLag": true
+        },
+        "2026-12-07T21:05:00Z": {
+          "strict": null,
+          "oneSessionLag": null
+        }
+      }
+    }
+  }
+}

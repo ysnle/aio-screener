@@ -1,0 +1,1592 @@
+{
+  "code": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "latestRevision": "44d5d11cd9c19023491682990634365f2b80031e",
+  "previousRevision": "01f1b3dfced727fe7928f37cfafc887505246b5d",
+  "fixtureClock": "2026-12-03T04:00:00Z",
+  "unit": {
+    "completionBoundaries": [
+      {
+        "id": "US normal before",
+        "day": "2026-12-02",
+        "segment": "us",
+        "evaluatedAt": "2026-12-02T21:14:59Z",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "US normal at",
+        "day": "2026-12-02",
+        "segment": "us",
+        "evaluatedAt": "2026-12-02T21:15:00Z",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "US half-day before",
+        "day": "2026-11-27",
+        "segment": "us",
+        "evaluatedAt": "2026-11-27T18:14:59Z",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "US half-day at",
+        "day": "2026-11-27",
+        "segment": "us",
+        "evaluatedAt": "2026-11-27T18:15:00Z",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "KR before",
+        "day": "2026-12-02",
+        "segment": "kr",
+        "evaluatedAt": "2026-12-02T06:44:59Z",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "KR at",
+        "day": "2026-12-02",
+        "segment": "kr",
+        "evaluatedAt": "2026-12-02T06:45:00Z",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "JP before",
+        "day": "2026-12-02",
+        "segment": "jp",
+        "evaluatedAt": "2026-12-02T06:44:59Z",
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "TW at",
+        "day": "2026-12-02",
+        "segment": "tw",
+        "evaluatedAt": "2026-12-02T05:45:00Z",
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "future US",
+        "day": "2026-12-03",
+        "segment": "us",
+        "evaluatedAt": "2026-12-02T22:00:00Z",
+        "expected": false,
+        "actual": false
+      }
+    ],
+    "basisAndLookback": {
+      "partial": {
+        "status": "partial",
+        "priceBasis": "raw-close-partial-no-adjusted-series",
+        "eligible": false
+      },
+      "rankGate": {
+        "inputRows": 3,
+        "eligibleRows": 2,
+        "validCoreRows": 2,
+        "invalidCoreRows": 0,
+        "duplicateRows": 0,
+        "missingIdentityRows": 0,
+        "rawBasisRows": 1,
+        "reason": "fewer than five eligible rows"
+      },
+      "fullAdjustedRet1m": 13.04
+    },
+    "fxAndDividendWindows": {
+      "notional": {
+        "value": 2250,
+        "observations": 2,
+        "windowSessions": 4
+      },
+      "completeZero": {
+        "dividendTtm": 0,
+        "dividendYieldPct": 0,
+        "dividendCount12m": 0,
+        "dividendBasis": "yahoo-chart-events-ex-date"
+      },
+      "currentVolumeBasis": {
+        "latestSession": "provider-provisional-at-factorComputedAt",
+        "priorSessions": "provider-final",
+        "finalAfter": "next-session-refresh",
+        "markets": [
+          "US"
+        ],
+        "fields": [
+          "lastVolume",
+          "rvol20",
+          "dollarVolume"
+        ]
+      }
+    },
+    "krReconciliation": {
+      "fill": {
+        "source": "naver-sisejson-daily",
+        "status": "reconciled",
+        "reason": null,
+        "compared": 2,
+        "correctedCloses": 0,
+        "correctedRanges": 0,
+        "divergentCloses": 1,
+        "filledSessions": 1,
+        "filledDates": [
+          "2026-09-10"
+        ],
+        "maxDeviationPct": 0.9,
+        "providerMissingSessions": [
+          "2026-09-14"
+        ]
+      },
+      "incompatible": {
+        "source": "naver-sisejson-daily",
+        "status": "rejected",
+        "reason": "adjustment-basis-mismatch",
+        "compared": 2,
+        "correctedCloses": 0,
+        "correctedRanges": 0,
+        "divergentCloses": 0,
+        "filledSessions": 0,
+        "filledDates": [],
+        "maxDeviationPct": 101.8,
+        "providerMissingSessions": []
+      },
+      "adjustmentStep": {
+        "source": "naver-sisejson-daily",
+        "status": "reconciled",
+        "reason": null,
+        "compared": 2,
+        "correctedCloses": 0,
+        "correctedRanges": 0,
+        "divergentCloses": 1,
+        "filledSessions": 0,
+        "filledDates": [],
+        "maxDeviationPct": 0.9,
+        "providerMissingSessions": [
+          "2026-09-10",
+          "2026-09-14"
+        ]
+      }
+    }
+  },
+  "historicalProvider": [
+    {
+      "symbol": "NVDA",
+      "official": {
+        "date": "2024-06-10",
+        "ratio": 10,
+        "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000144/nvda-20240607.htm"
+      },
+      "provider": {
+        "sha256": "b262879ae479444ca2c551212a44266df9aef57a3c6727c214c83561db386fa7",
+        "barCount": 10,
+        "splits": [
+          {
+            "date": "2024-06-10",
+            "ratio": 10
+          }
+        ],
+        "dividends": [
+          {
+            "date": "2024-06-11",
+            "amount": 0.01
+          }
+        ],
+        "before": {
+          "date": "2024-06-07",
+          "observedAt": "2024-06-07T13:30:00.000Z",
+          "instrumentId": "NVDA",
+          "timeframe": "1d",
+          "currency": "USD",
+          "close": 120.89,
+          "adjClose": 120.35,
+          "high": 121.69,
+          "low": 118.02,
+          "volume": 412386000,
+          "fetchedAt": "2026-12-03T04:00:00Z"
+        },
+        "after": {
+          "date": "2024-06-10",
+          "observedAt": "2024-06-10T13:30:00.000Z",
+          "instrumentId": "NVDA",
+          "timeframe": "1d",
+          "currency": "USD",
+          "close": 121.79,
+          "adjClose": 121.25,
+          "high": 123.1,
+          "low": 117.01,
+          "volume": 313434100,
+          "fetchedAt": "2026-12-03T04:00:00Z"
+        },
+        "displayedPriceReturn": 0.74,
+        "adjustedReturn": 0.75,
+        "dividedPreviousPriceAgainReturn": 907.44,
+        "dividendRepairDates": []
+      }
+    },
+    {
+      "symbol": "WMT",
+      "official": {
+        "date": "2024-02-26",
+        "ratio": 3,
+        "source": "https://corporate.walmart.com/news/2024/01/30/walmart-announces-3-for-1-stock-split"
+      },
+      "provider": {
+        "sha256": "2efccb670a47c6974579e3339bd8fb165eed475eed94aa375801b0a125e0d7a4",
+        "barCount": 9,
+        "splits": [
+          {
+            "date": "2024-02-26",
+            "ratio": 3
+          }
+        ],
+        "dividends": [],
+        "before": {
+          "date": "2024-02-23",
+          "observedAt": "2024-02-23T14:30:00.000Z",
+          "instrumentId": "WMT",
+          "timeframe": "1d",
+          "currency": "USD",
+          "close": 58.52,
+          "adjClose": 56.92,
+          "high": 59.22,
+          "low": 58.44,
+          "volume": 74365800,
+          "fetchedAt": "2026-12-03T04:00:00Z"
+        },
+        "after": {
+          "date": "2024-02-26",
+          "observedAt": "2024-02-26T14:30:00.000Z",
+          "instrumentId": "WMT",
+          "timeframe": "1d",
+          "currency": "USD",
+          "close": 59.6,
+          "adjClose": 57.97,
+          "high": 59.84,
+          "low": 58.18,
+          "volume": 32154800,
+          "fetchedAt": "2026-12-03T04:00:00Z"
+        },
+        "displayedPriceReturn": 1.85,
+        "adjustedReturn": 1.84,
+        "dividedPreviousPriceAgainReturn": 205.54,
+        "dividendRepairDates": []
+      }
+    }
+  ],
+  "findings": {
+    "closedSessionAccepted": {
+      "reproduced": true,
+      "observations": [
+        {
+          "day": "2026-11-26",
+          "calendar": "closed",
+          "acceptsAsComplete": true
+        },
+        {
+          "day": "2026-11-28",
+          "calendar": "closed",
+          "acceptsAsComplete": true
+        },
+        {
+          "day": "2026-11-29",
+          "calendar": "closed",
+          "acceptsAsComplete": true
+        }
+      ]
+    },
+    "utcDayDiffersFromExchangeDay": {
+      "reproduced": true,
+      "observations": {
+        "domainDate": "2024-07-01",
+        "libDate": "2024-07-02",
+        "zone": "Europe/London"
+      }
+    },
+    "outOfOrderDuplicateBars": {
+      "reproduced": true,
+      "observations": {
+        "dates": [
+          "2026-12-01",
+          "2026-11-30",
+          "2026-12-01"
+        ],
+        "status": "complete",
+        "closes": [
+          10,
+          11,
+          10.5
+        ]
+      }
+    },
+    "browserParallelLengths": {
+      "reproduced": true,
+      "observations": {
+        "adjustedCloseStatus": "complete",
+        "backtestEligible": true,
+        "dates": 3,
+        "raw": 1,
+        "adjusted": 3
+      }
+    },
+    "longWindowSpansMissingDay": {
+      "reproduced": true,
+      "observations": {
+        "missing": "2026-10-16",
+        "providerGapList": [
+          "2026-10-16"
+        ],
+        "factorSessionDate": "2026-11-09",
+        "complete": {
+          "ret1d": 0.55,
+          "ret5d": 2.82,
+          "ret10d": 5.81,
+          "ret1m": 13.04,
+          "ret3m": 52.94,
+          "vol": 1.24,
+          "pctSma20": 5.51,
+          "rsi": 100
+        },
+        "knownGap": {
+          "ret1d": 0.55,
+          "ret5d": 2.82,
+          "ret10d": 5.81,
+          "ret1m": 13.75,
+          "ret3m": 54.24,
+          "vol": 1.68,
+          "pctSma20": 5.63,
+          "rsi": 100
+        },
+        "absentStamp": {
+          "ret1d": 0.55,
+          "ret5d": 2.82,
+          "ret10d": 5.81,
+          "ret1m": 13.75,
+          "ret3m": 54.24,
+          "vol": 1.68,
+          "pctSma20": 5.63,
+          "rsi": 100
+        },
+        "knownGapRetPositions": [
+          3,
+          4
+        ],
+        "recentGap": {
+          "day": "2026-11-06",
+          "ret1d": null,
+          "ret5d": null,
+          "ret10d": null,
+          "ret1m": 13.75,
+          "ret3m": 54.24,
+          "vol": 1.53,
+          "pctSma20": 6.09,
+          "rsi": 100
+        }
+      }
+    },
+    "breakoutMissingEvidenceReadsAsNone": {
+      "reproduced": true,
+      "observations": {
+        "breakout": 10,
+        "bars": 83,
+        "availableOhlv": 0,
+        "noScanUnderSixty": null
+      }
+    },
+    "dividendAppliesWithoutExactExBar": {
+      "reproduced": true,
+      "observations": {
+        "adjCloses": [
+          99,
+          101
+        ],
+        "filled": [
+          "2026-11-27"
+        ]
+      }
+    },
+    "shortDividendHistoryPublishesTtm": {
+      "reproduced": true,
+      "observations": {
+        "daysCovered": 29,
+        "dividendTtm": 1,
+        "dividendYieldPct": 1,
+        "dividendLastExDate": "2026-11-27",
+        "dividendCount12m": 1,
+        "dividendBasis": "yahoo-chart-events-ex-date"
+      }
+    },
+    "onDemandSplitUnused": {
+      "reproduced": true,
+      "observations": {
+        "knownSplit": {
+          "date": "2026-09-17",
+          "ratio": 4
+        },
+        "returnedProperties": {
+          "pe": 6.32,
+          "pb": 1.23,
+          "shares": 30000000,
+          "valuationSplitRatio": null
+        },
+        "withSplitPassed": {
+          "pe": 25.27,
+          "pb": 4.93,
+          "shares": 120000000,
+          "valuationSplitRatio": 4
+        }
+      }
+    },
+    "runtimeDropsAdjustedCloseContract": {
+      "observations": {
+        "actualRowCount": 5034,
+        "scope": "extended",
+        "symbol": "AVZO",
+        "published": {
+          "priceBasis": "raw-close-partial-no-adjusted-series",
+          "adjustedCloseStatus": "partial",
+          "backtestEligible": false,
+          "ret1m": -64.47,
+          "ret3m": -66.94,
+          "rank": null,
+          "rankingEligibility": null,
+          "populationExclusion": null
+        },
+        "provider": {
+          "priceBasis": null,
+          "adjustedCloseStatus": null,
+          "backtestEligible": null,
+          "ret1m": -64.47,
+          "ret3m": -66.94,
+          "rank": null,
+          "rankingEligibility": null,
+          "populationExclusion": null
+        },
+        "normalized": {
+          "priceBasis": null,
+          "adjustedCloseStatus": null,
+          "backtestEligible": null,
+          "ret1m": -64.47,
+          "ret3m": -66.94,
+          "rank": null,
+          "rankingEligibility": null,
+          "populationExclusion": null
+        },
+        "rankedAsShipped": {
+          "priceBasis": null,
+          "adjustedCloseStatus": null,
+          "backtestEligible": null,
+          "ret1m": null,
+          "ret3m": null,
+          "rank": null,
+          "rankingEligibility": "population-excluded",
+          "populationExclusion": "illiquid"
+        },
+        "rankedWithPublishedStatus": {
+          "priceBasis": null,
+          "adjustedCloseStatus": null,
+          "backtestEligible": null,
+          "ret1m": null,
+          "ret3m": null,
+          "rank": null,
+          "rankingEligibility": "population-excluded",
+          "populationExclusion": "illiquid"
+        },
+        "rawBasisRowsAsShipped": null,
+        "rawBasisRowsWithPublishedStatus": null,
+        "rankedAsShippedCount": 3100,
+        "rankedWithPublishedStatusCount": 3100,
+        "sharedRowsWithDifferentRank": 0,
+        "inputs": {
+          "screener.json": "435d820d6056173fd08e677841d4ec243a3de926a10fba8949ae6be24cd1d1ee",
+          "screener-extended.json": "23a2f6b65f50b590c40f15468f17825c521bb1c4bb7503431b2ee2c58bc8ceb3",
+          "screener-universe.json": "c1e6c0998e77404883f7eb24332de00eff4188f66f5a60ac65358f112be8351f",
+          "screener-extended-universe.json": "a6511c971bf5e7a8eb7daca116d808acee64a1077d3072c1a4318220e4b12ed5"
+        },
+        "sameInputsWithOnlyStatusReclassified": {
+          "exampleSymbol": "NVDA",
+          "previousRank": 70,
+          "rankWithPartial": null,
+          "rankedBefore": 3100,
+          "rankedAfter": 3099,
+          "successfulInputAuditReportsRawBasisRows": false
+        }
+      },
+      "reproduced": true
+    }
+  },
+  "snapshots": {
+    "previousCore": {
+      "name": "screener.json",
+      "sha256": "435d820d6056173fd08e677841d4ec243a3de926a10fba8949ae6be24cd1d1ee",
+      "asOf": "2026-12-02T22:31:37.176Z",
+      "computedAt": "2026-12-02T22:30:17.304Z",
+      "total": 1156,
+      "declaredUniverse": 1157,
+      "declaredOk": 1156,
+      "sessions": {
+        "US": "2026-12-02",
+        "INTL": "2026-12-02",
+        "KR": "2026-12-02"
+      },
+      "retMarkets": [
+        "US"
+      ],
+      "stats": {
+        "markets": {
+          "US": 913,
+          "INTL": 4,
+          "KR": 239
+        },
+        "basis": {
+          "adjusted-close": 1156
+        },
+        "basisAndStatus": {
+          "adjusted-close|complete|true": 1156
+        },
+        "marketWithRets": {
+          "US": 913
+        },
+        "eligible": 1156,
+        "datesConsistent": {
+          "US": 911,
+          "INTL": 4,
+          "KR": 239
+        },
+        "retainedByMarket": {
+          "US": 2
+        },
+        "rowErrorCounts": {},
+        "barsAfterFactorComputedAt": 0,
+        "publishedPriceFields": 0,
+        "retainedUnalignedRets": 0,
+        "splitEvents": [
+          {
+            "symbol": "CMCSA",
+            "factor": 1.067,
+            "day": "2026-01-05"
+          },
+          {
+            "symbol": "SNDK",
+            "factor": 8,
+            "day": "2026-11-20"
+          },
+          {
+            "symbol": "CVNA",
+            "factor": 5,
+            "day": "2026-05-08"
+          },
+          {
+            "symbol": "SCCO",
+            "factor": 1.01,
+            "day": "2026-11-03"
+          }
+        ],
+        "rawExamples": []
+      },
+      "checks": {
+        "1": {
+          "numeric": 1155,
+          "checkedAgainstVec": 912,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 912,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        },
+        "5": {
+          "numeric": 1155,
+          "checkedAgainstVec": 912,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 912,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        },
+        "10": {
+          "numeric": 1155,
+          "checkedAgainstVec": 912,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 912,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        }
+      },
+      "observed": {
+        "NVDA": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": -3.16,
+          "ret5d": -2.36,
+          "ret10d": -2.41,
+          "ret1m": -24.91,
+          "ret3m": -32.32,
+          "valuationPrice": 151.72,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 0.34,
+          "providerMissingSessions": null
+        },
+        "WMT": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": -0.56,
+          "ret5d": -4.29,
+          "ret10d": -0.69,
+          "ret1m": -0.82,
+          "ret3m": 19.37,
+          "valuationPrice": 126.64,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 0.77,
+          "providerMissingSessions": null
+        },
+        "XOM": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": 0.59,
+          "ret5d": 3.05,
+          "ret10d": -2.48,
+          "ret1m": -8.67,
+          "ret3m": -0.04,
+          "valuationPrice": 163.06,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 2.55,
+          "providerMissingSessions": null
+        },
+        "SNDK": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": null,
+          "ret5d": null,
+          "ret10d": null,
+          "ret1m": -42.86,
+          "ret3m": -51.74,
+          "valuationPrice": 90.07,
+          "valuationSplitRatio": 8,
+          "valuationSplitDate": "2026-11-20",
+          "dividendYieldPct": 0,
+          "providerMissingSessions": [
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-24",
+            "2026-11-25",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-01"
+          ]
+        },
+        "000660.KS": {
+          "listingMarket": "KR",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": 2.46,
+          "ret5d": 27.77,
+          "ret10d": 15.03,
+          "ret1m": -5.87,
+          "ret3m": -21.39,
+          "valuationPrice": null,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 1.75,
+          "providerMissingSessions": null
+        },
+        "005930.KS": {
+          "listingMarket": "KR",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": 1.19,
+          "ret5d": 14.53,
+          "ret10d": 0.41,
+          "ret1m": -10.93,
+          "ret3m": -23.5,
+          "valuationPrice": null,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 3.02,
+          "providerMissingSessions": null
+        }
+      }
+    },
+    "latestCore": {
+      "name": "screener.json",
+      "sha256": "435d820d6056173fd08e677841d4ec243a3de926a10fba8949ae6be24cd1d1ee",
+      "asOf": "2026-12-02T22:31:37.176Z",
+      "computedAt": "2026-12-02T22:30:17.304Z",
+      "total": 1156,
+      "declaredUniverse": 1157,
+      "declaredOk": 1156,
+      "sessions": {
+        "US": "2026-12-02",
+        "INTL": "2026-12-02",
+        "KR": "2026-12-02"
+      },
+      "retMarkets": [
+        "US"
+      ],
+      "stats": {
+        "markets": {
+          "US": 913,
+          "INTL": 4,
+          "KR": 239
+        },
+        "basis": {
+          "adjusted-close": 1156
+        },
+        "basisAndStatus": {
+          "adjusted-close|complete|true": 1156
+        },
+        "marketWithRets": {
+          "US": 913
+        },
+        "eligible": 1156,
+        "datesConsistent": {
+          "US": 911,
+          "INTL": 4,
+          "KR": 239
+        },
+        "retainedByMarket": {
+          "US": 2
+        },
+        "rowErrorCounts": {},
+        "barsAfterFactorComputedAt": 0,
+        "publishedPriceFields": 0,
+        "retainedUnalignedRets": 0,
+        "splitEvents": [
+          {
+            "symbol": "CMCSA",
+            "factor": 1.067,
+            "day": "2026-01-05"
+          },
+          {
+            "symbol": "SNDK",
+            "factor": 8,
+            "day": "2026-11-20"
+          },
+          {
+            "symbol": "CVNA",
+            "factor": 5,
+            "day": "2026-05-08"
+          },
+          {
+            "symbol": "SCCO",
+            "factor": 1.01,
+            "day": "2026-11-03"
+          }
+        ],
+        "rawExamples": []
+      },
+      "checks": {
+        "1": {
+          "numeric": 1155,
+          "checkedAgainstVec": 912,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 912,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        },
+        "5": {
+          "numeric": 1155,
+          "checkedAgainstVec": 912,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 912,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        },
+        "10": {
+          "numeric": 1155,
+          "checkedAgainstVec": 912,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 912,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        }
+      },
+      "observed": {
+        "NVDA": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": -3.16,
+          "ret5d": -2.36,
+          "ret10d": -2.41,
+          "ret1m": -24.91,
+          "ret3m": -32.32,
+          "valuationPrice": 151.72,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 0.34,
+          "providerMissingSessions": null
+        },
+        "WMT": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": -0.56,
+          "ret5d": -4.29,
+          "ret10d": -0.69,
+          "ret1m": -0.82,
+          "ret3m": 19.37,
+          "valuationPrice": 126.64,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 0.77,
+          "providerMissingSessions": null
+        },
+        "XOM": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": 0.59,
+          "ret5d": 3.05,
+          "ret10d": -2.48,
+          "ret1m": -8.67,
+          "ret3m": -0.04,
+          "valuationPrice": 163.06,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 2.55,
+          "providerMissingSessions": null
+        },
+        "SNDK": {
+          "listingMarket": "US",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": null,
+          "ret5d": null,
+          "ret10d": null,
+          "ret1m": -42.86,
+          "ret3m": -51.74,
+          "valuationPrice": 90.07,
+          "valuationSplitRatio": 8,
+          "valuationSplitDate": "2026-11-20",
+          "dividendYieldPct": 0,
+          "providerMissingSessions": [
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-24",
+            "2026-11-25",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-01"
+          ]
+        },
+        "000660.KS": {
+          "listingMarket": "KR",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": 2.46,
+          "ret5d": 27.77,
+          "ret10d": 15.03,
+          "ret1m": -5.87,
+          "ret3m": -21.39,
+          "valuationPrice": null,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 1.75,
+          "providerMissingSessions": null
+        },
+        "005930.KS": {
+          "listingMarket": "KR",
+          "factorSessionDate": "2026-12-02",
+          "priceBasis": "adjusted-close",
+          "adjustedCloseStatus": "complete",
+          "backtestEligible": true,
+          "ret1d": 1.19,
+          "ret5d": 14.53,
+          "ret10d": 0.41,
+          "ret1m": -10.93,
+          "ret3m": -23.5,
+          "valuationPrice": null,
+          "valuationSplitRatio": null,
+          "valuationSplitDate": null,
+          "dividendYieldPct": 3.02,
+          "providerMissingSessions": null
+        }
+      }
+    },
+    "latestExtended": {
+      "name": "screener-extended.json",
+      "sha256": "23a2f6b65f50b590c40f15468f17825c521bb1c4bb7503431b2ee2c58bc8ceb3",
+      "asOf": "2026-12-02T22:44:06.711Z",
+      "computedAt": "2026-12-02T22:37:06.149Z",
+      "total": 3634,
+      "declaredUniverse": 3877,
+      "declaredOk": 3634,
+      "sessions": {
+        "US": "2026-12-02"
+      },
+      "retMarkets": [],
+      "stats": {
+        "markets": {
+          "US": 3634
+        },
+        "basis": {
+          "adjusted-close": 3633,
+          "raw-close-partial-no-adjusted-series": 1
+        },
+        "basisAndStatus": {
+          "adjusted-close|complete|true": 3633,
+          "raw-close-partial-no-adjusted-series|partial|false": 1
+        },
+        "marketWithRets": {},
+        "eligible": 3633,
+        "datesConsistent": {
+          "US": 3519
+        },
+        "retainedByMarket": {
+          "US": 115
+        },
+        "rowErrorCounts": {},
+        "barsAfterFactorComputedAt": 0,
+        "publishedPriceFields": 0,
+        "retainedUnalignedRets": 0,
+        "splitEvents": [
+          {
+            "symbol": "ABTC",
+            "factor": 0.067,
+            "day": "2026-07-06"
+          },
+          {
+            "symbol": "AEI",
+            "factor": 0.2,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "AEMD",
+            "factor": 0.2,
+            "day": "2026-08-04"
+          },
+          {
+            "symbol": "AERT",
+            "factor": 0.125,
+            "day": "2026-06-12"
+          },
+          {
+            "symbol": "AMIX",
+            "factor": 0.048,
+            "day": "2026-06-24"
+          },
+          {
+            "symbol": "ARAY",
+            "factor": 0.025,
+            "day": "2026-11-09"
+          },
+          {
+            "symbol": "ASBP",
+            "factor": 0.001,
+            "day": "2026-05-11"
+          },
+          {
+            "symbol": "ATRO",
+            "factor": 1.253,
+            "day": "2026-06-15"
+          },
+          {
+            "symbol": "AUUD",
+            "factor": 0.009,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "AVX",
+            "factor": 0.083,
+            "day": "2026-06-15"
+          },
+          {
+            "symbol": "BFRG",
+            "factor": 0.1,
+            "day": "2026-11-30"
+          },
+          {
+            "symbol": "BIAF",
+            "factor": 0.067,
+            "day": "2026-08-24"
+          },
+          {
+            "symbol": "BOXL",
+            "factor": 0.167,
+            "day": "2026-06-22"
+          },
+          {
+            "symbol": "BRCC",
+            "factor": 0.1,
+            "day": "2026-08-24"
+          },
+          {
+            "symbol": "BRTX",
+            "factor": 0.05,
+            "day": "2026-09-08"
+          },
+          {
+            "symbol": "CALC",
+            "factor": 0.2,
+            "day": "2026-08-31"
+          },
+          {
+            "symbol": "CMCT",
+            "factor": 0.01,
+            "day": "2026-04-20"
+          },
+          {
+            "symbol": "CODX",
+            "factor": 0.04,
+            "day": "2026-11-24"
+          },
+          {
+            "symbol": "CRIS",
+            "factor": 0.004,
+            "day": "2026-12-01"
+          },
+          {
+            "symbol": "CSAI",
+            "factor": 0.033,
+            "day": "2026-07-31"
+          },
+          {
+            "symbol": "CTNT",
+            "factor": 0,
+            "day": "2026-09-28"
+          },
+          {
+            "symbol": "CYAB",
+            "factor": 0.033,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "CYCU",
+            "factor": 0.125,
+            "day": "2026-08-28"
+          },
+          {
+            "symbol": "DAIC",
+            "factor": 0.04,
+            "day": "2026-06-01"
+          },
+          {
+            "symbol": "EDBL",
+            "factor": 0,
+            "day": "2026-11-17"
+          },
+          {
+            "symbol": "ERNA",
+            "factor": 0.04,
+            "day": "2026-05-04"
+          },
+          {
+            "symbol": "FBLG",
+            "factor": 0.05,
+            "day": "2026-03-30"
+          },
+          {
+            "symbol": "FFAI",
+            "factor": 0.007,
+            "day": "2026-07-24"
+          },
+          {
+            "symbol": "FTFT",
+            "factor": 0.063,
+            "day": "2026-08-31"
+          },
+          {
+            "symbol": "GAME",
+            "factor": 0.125,
+            "day": "2026-08-24"
+          },
+          {
+            "symbol": "GOVX",
+            "factor": 0.002,
+            "day": "2026-11-11"
+          },
+          {
+            "symbol": "GTBP",
+            "factor": 0.04,
+            "day": "2026-09-08"
+          },
+          {
+            "symbol": "HCWB",
+            "factor": 0.167,
+            "day": "2026-06-30"
+          },
+          {
+            "symbol": "INHD",
+            "factor": 0.002,
+            "day": "2026-05-04"
+          },
+          {
+            "symbol": "IRLA",
+            "factor": 0.005,
+            "day": "2026-06-30"
+          },
+          {
+            "symbol": "ISPC",
+            "factor": 0.004,
+            "day": "2026-11-24"
+          },
+          {
+            "symbol": "JAGX",
+            "factor": 0,
+            "day": "2026-11-24"
+          },
+          {
+            "symbol": "KITT",
+            "factor": 0.021,
+            "day": "2026-09-25"
+          },
+          {
+            "symbol": "KUST",
+            "factor": 0.007,
+            "day": "2026-10-01"
+          },
+          {
+            "symbol": "LAB",
+            "factor": 0.029,
+            "day": "2026-11-30"
+          },
+          {
+            "symbol": "LARK",
+            "factor": 1.05,
+            "day": "2026-12-02"
+          },
+          {
+            "symbol": "LILA",
+            "factor": 1.472,
+            "day": "2026-06-17"
+          },
+          {
+            "symbol": "LILAK",
+            "factor": 1.472,
+            "day": "2026-06-17"
+          },
+          {
+            "symbol": "LSTA",
+            "factor": 0.067,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "METCB",
+            "factor": 1.024,
+            "day": "2026-06-12"
+          },
+          {
+            "symbol": "MOBX",
+            "factor": 0.014,
+            "day": "2026-11-17"
+          },
+          {
+            "symbol": "MQ",
+            "factor": 0.25,
+            "day": "2026-07-01"
+          },
+          {
+            "symbol": "MTRI",
+            "factor": 0.1,
+            "day": "2026-11-05"
+          },
+          {
+            "symbol": "MYPS",
+            "factor": 0.1,
+            "day": "2026-10-01"
+          },
+          {
+            "symbol": "MYSZ",
+            "factor": 0.125,
+            "day": "2026-08-13"
+          },
+          {
+            "symbol": "NCRA",
+            "factor": 0.033,
+            "day": "2026-07-07"
+          },
+          {
+            "symbol": "NIXX",
+            "factor": 0.05,
+            "day": "2026-11-20"
+          },
+          {
+            "symbol": "NMTC",
+            "factor": 0.167,
+            "day": "2026-04-16"
+          },
+          {
+            "symbol": "NUWE",
+            "factor": 0.003,
+            "day": "2026-10-27"
+          },
+          {
+            "symbol": "ONCO",
+            "factor": 0.002,
+            "day": "2026-11-06"
+          },
+          {
+            "symbol": "ONFO",
+            "factor": 0.02,
+            "day": "2026-08-10"
+          },
+          {
+            "symbol": "PARA",
+            "factor": 0,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "PFSA",
+            "factor": 0.125,
+            "day": "2026-11-27"
+          },
+          {
+            "symbol": "PMCB",
+            "factor": 0.053,
+            "day": "2026-11-13"
+          },
+          {
+            "symbol": "PPCB",
+            "factor": 0.1,
+            "day": "2026-10-26"
+          },
+          {
+            "symbol": "PRPL",
+            "factor": 0.04,
+            "day": "2026-07-20"
+          },
+          {
+            "symbol": "PWCM",
+            "factor": 0.04,
+            "day": "2026-07-13"
+          },
+          {
+            "symbol": "REVB",
+            "factor": 0.036,
+            "day": "2026-10-20"
+          },
+          {
+            "symbol": "RIME",
+            "factor": 0.1,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "RUSHA",
+            "factor": 1.5,
+            "day": "2026-09-01"
+          },
+          {
+            "symbol": "RUSHB",
+            "factor": 1.5,
+            "day": "2026-09-01"
+          },
+          {
+            "symbol": "SCYX",
+            "factor": 0.125,
+            "day": "2026-06-01"
+          },
+          {
+            "symbol": "SEGG",
+            "factor": 0.143,
+            "day": "2026-08-03"
+          },
+          {
+            "symbol": "SGLY",
+            "factor": 0.1,
+            "day": "2026-11-27"
+          },
+          {
+            "symbol": "SILO",
+            "factor": 0.067,
+            "day": "2026-06-03"
+          },
+          {
+            "symbol": "SMSI",
+            "factor": 0.2,
+            "day": "2026-06-05"
+          },
+          {
+            "symbol": "SMTK",
+            "factor": 0.004,
+            "day": "2026-11-23"
+          },
+          {
+            "symbol": "SNAL",
+            "factor": 0.2,
+            "day": "2026-07-06"
+          },
+          {
+            "symbol": "SNFCA",
+            "factor": 1.05,
+            "day": "2026-07-10"
+          },
+          {
+            "symbol": "SOWG",
+            "factor": 0.067,
+            "day": "2026-04-24"
+          },
+          {
+            "symbol": "SPWR",
+            "factor": 0.029,
+            "day": "2026-11-18"
+          },
+          {
+            "symbol": "TGL",
+            "factor": 0.042,
+            "day": "2026-11-16"
+          },
+          {
+            "symbol": "TOP",
+            "factor": 0.2,
+            "day": "2026-08-03"
+          },
+          {
+            "symbol": "TRUG",
+            "factor": 0.02,
+            "day": "2026-12-01"
+          },
+          {
+            "symbol": "YARW",
+            "factor": 0.02,
+            "day": "2026-07-27"
+          }
+        ],
+        "rawExamples": [
+          "AVZO"
+        ]
+      },
+      "checks": {
+        "1": {
+          "numeric": 3632,
+          "checkedAgainstVec": 0,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 0,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        },
+        "5": {
+          "numeric": 3630,
+          "checkedAgainstVec": 0,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 0,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        },
+        "10": {
+          "numeric": 3629,
+          "checkedAgainstVec": 0,
+          "valueMismatch": [],
+          "nullVecWithHorizon": [],
+          "reasonableRounding": 0,
+          "missingHorizonWithFullVec": [],
+          "invalidRets": 0
+        }
+      },
+      "observed": {}
+    }
+  },
+  "archives": {
+    "backtest-history.json": {
+      "sha256": "248a995fe7b486cf05a410aec6e3fc374c64c3e53a765082d53048a8de0992bf",
+      "count": 109,
+      "date": "2026-12-02",
+      "lastCount": 1151,
+      "fieldNames": [
+        "date",
+        "session",
+        "asOf",
+        "modelFingerprint",
+        "n",
+        "dates",
+        "ic",
+        "icBasis",
+        "icByMarket",
+        "executionLag",
+        "quantileSpread",
+        "quantileSpreadNet",
+        "transactionCostPct",
+        "hitRate",
+        "netHitRate",
+        "turnover",
+        "liquidity",
+        "executionModel",
+        "universePolicy",
+        "weightRegime"
+      ],
+      "hasPriceInput": false
+    },
+    "screener-candidate-archive.json": {
+      "sha256": "758ba5badcb9de3f538d7cec4f3c763163997a984d584e99330063c229818ac0",
+      "count": 41,
+      "date": "2026-12-02",
+      "lastCount": 1057,
+      "fieldNames": [
+        "date",
+        "sessionDates",
+        "recordedAt",
+        "identity",
+        "activeFactors",
+        "ranked",
+        "quintile",
+        "top",
+        "bottom",
+        "universe",
+        "outcome",
+        "shadow"
+      ],
+      "hasPriceInput": false
+    }
+  },
+  "providerRecheck": {
+    "SNDK": {
+      "official": {
+        "date": "2026-11-20",
+        "ratio": 8,
+        "source": "https://investor.sandisk.com/static-files/91c17135-5e20-4671-820e-736c80b4765c#page=2"
+      },
+      "nowProviderSha256": "72c55f0efa0a573f8104b6aeecbd600d659aa0b859f20f1dfd198e7babc97eaa",
+      "published": {
+        "ret1d": null,
+        "ret5d": null,
+        "ret10d": null,
+        "ret1m": -42.86,
+        "ret3m": -51.74
+      },
+      "nowProvider": {
+        "ret1d": -4.05,
+        "ret5d": 15.55,
+        "ret10d": -9.61,
+        "ret1m": -32.97,
+        "ret3m": -53.62
+      },
+      "removePublishedGaps": {
+        "ret1d": null,
+        "ret5d": null,
+        "ret10d": null,
+        "ret1m": -42.86,
+        "ret3m": -51.74
+      },
+      "knownGapDatesNowPresent": [
+        {
+          "date": "2026-11-20",
+          "close": 79.23999786376953
+        },
+        {
+          "date": "2026-11-23",
+          "close": 87.70999908447266
+        },
+        {
+          "date": "2026-11-24",
+          "close": 77.94999694824219
+        },
+        {
+          "date": "2026-11-25",
+          "close": 73.61000061035156
+        },
+        {
+          "date": "2026-11-27",
+          "close": 85.36000061035156
+        },
+        {
+          "date": "2026-11-30",
+          "close": 89.83000183105469
+        },
+        {
+          "date": "2026-12-01",
+          "close": 93.87000274658203
+        }
+      ],
+      "subsetMatchesPublished": [
+        "ret1d",
+        "ret5d",
+        "ret10d",
+        "ret1m",
+        "ret3m"
+      ],
+      "basisDates": [
+        {
+          "window": 1,
+          "dateInCurrent": "2026-12-01",
+          "dateWithPublishedGaps": "2026-11-19"
+        },
+        {
+          "window": 5,
+          "dateInCurrent": "2026-11-24",
+          "dateWithPublishedGaps": "2026-11-13"
+        },
+        {
+          "window": 10,
+          "dateInCurrent": "2026-11-17",
+          "dateWithPublishedGaps": "2026-11-06"
+        },
+        {
+          "window": 21,
+          "dateInCurrent": "2026-11-02",
+          "dateWithPublishedGaps": "2026-10-22"
+        },
+        {
+          "window": 63,
+          "dateInCurrent": "2026-09-02",
+          "dateWithPublishedGaps": "2026-08-24"
+        }
+      ]
+    },
+    "KOSPI": {
+      "nowProviderSha256": "0941a3662c2dcf313f0be3f81d2c72d338cc52641fa4872b3b1c97a8824e6ee2",
+      "originalComputedAt": "2026-12-02T22:30:17.304Z",
+      "completedDatesAtOriginalCutoff": [
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02"
+      ],
+      "parsedLastDate": "2026-12-03",
+      "publishedCalendar": [
+        "US"
+      ]
+    }
+  }
+}

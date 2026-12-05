@@ -69,6 +69,8 @@ const grouped = (value, digits) => {
 };
 const UNITS = Object.freeze({
   pct: { digits: 1, text: (value, digits) => signedText(value, digits, '%') },
+  // A percent change printed as its size where a word beside it carries the direction ("지금보다 8.5% 아래").
+  pctSize: { digits: 1, text: (value, digits) => `${Math.abs(value).toFixed(digits)}%` },
   bp: { digits: 0, text: (value, digits) => signedText(value, digits, 'bp') },
   x: { digits: 1, text: (value, digits) => `${Math.abs(value).toFixed(digits)}배` },
   share: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}%` },
@@ -83,6 +85,8 @@ const UNITS = Object.freeze({
   perShare: { digits: 2, text: (value, digits) => usdPerShareText(value, digits) },
   ratio: { digits: 2, text: (value, digits) => (Number(value.toFixed(digits)) === 0 ? 0 : value).toFixed(digits) },
   pp: { digits: 1, text: (value, digits) => `${Math.abs(value).toFixed(digits)}%p` },
+  // A signed change in percentage points where no word carries the direction: a rate's move on a chip ("+0.03%p").
+  ppChange: { digits: 2, text: (value, digits) => signedText(value, digits, '%p') },
   years: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}년` },
   months: { digits: 0, text: (value, digits) => `${value.toFixed(digits)}개월` }
 });

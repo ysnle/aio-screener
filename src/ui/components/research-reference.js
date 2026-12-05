@@ -20,7 +20,9 @@ function rowNode(doc, row) {
   if (row.change.text) li.append(doc.createTextNode(' · '), el(doc, 'span', row.change.text, 'research-ref__change'));
   if (row.record) li.append(doc.createTextNode(' · '), el(doc, 'span', row.record, 'research-ref__record'));
   li.append(doc.createTextNode(' · '), date);
-  if (row.stale) li.append(doc.createTextNode(' '), el(doc, 'span', RESEARCH_WORDS.stale, 'research-ref__tag is-stale'));
+  // The face keeps the neutral date ("11/18 기준"); that no newer figure has been published yet is the date's hover, so
+  // six rows of a section do not each print the same waiting word.
+  if (row.stale) { date.textContent = `${row.date.text} 기준`; date.classList?.add?.('is-stale'); date.title = `${RESEARCH_WORDS.stale}: ${RESEARCH_WORDS.staleHover}`; }
   if (row.note) li.append(doc.createTextNode(' — '), el(doc, 'span', row.note, 'research-ref__note'));
   return li;
 }
@@ -73,9 +75,10 @@ export function researchReferenceBlock(doc, view, { id = null, titles = view?.gr
  * A titled section of its own after `anchor` (투자 심리's fund flows and positioning), removed while no row is current.
  * The caller requests the artifact and repaints on arrival.
  */
-export function paintResearchSection(doc, root, { id, title, groups, anchor }) {
+export function paintResearchSection(doc, root, { id, title, groups, anchor, lead = null }) {
   if (!doc || !anchor) return null;
-  const block = researchReferenceBlock(doc, researchReferenceView(root, { groups }), { titles: false });
+  const view = researchReferenceView(root, { groups });
+  const block = researchReferenceBlock(doc, view, { titles: false });
   let section = doc.getElementById(id);
   if (!block) { section?.remove(); return null; }
   if (!section) {
@@ -86,7 +89,9 @@ export function paintResearchSection(doc, root, { id, title, groups, anchor }) {
   }
   const heading = el(doc, 'h2', title, 'briefing-h2');
   heading.id = `${id}-title`;
-  section.replaceChildren(heading, block);
+  // `lead(view)`: the section's so-what sentence above its rows (투자 심리's fund flows), '' for none.
+  const said = typeof lead === 'function' ? lead(view) : '';
+  section.replaceChildren(heading, ...(said ? [el(doc, 'p', said, 'regime-read research-ref__lead')] : []), block);
   return section;
 }
 

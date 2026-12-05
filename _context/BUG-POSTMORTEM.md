@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-04
+last_verified: 2026-12-05
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,966 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2937 - v60.86 - 테마 화면 접힘 제목이 종류 없이 얼굴처럼 열렸고, 동행 테마 문장이 테마마다 같았고, 휴대폰 AI 공급망 표가 카드 더미였음 (2026-12-05)
+
+- symptom/reproduction: 한국 테마 상세의 '테마 안에서 종목 고르는 법'·'장중 시세 기준 상세(지난 장)', 지도 '섹터별 숫자'·'면적과 색'이 원자료·방법·출처 종류가 없는 접힘이었다(장중 상세는 열린 채). 하드웨어·소프트웨어가 같은 '동행' 문장 두 개를 똑같이 찍었다. 휴대폰 AI 공급망 표는 층마다 이름표 쌍 다섯 칸 카드라 16층이 화면 여러 장을 차지했다. 상세 머리 목록(li)이 14px로 머리 등급(28px)을 따르지 않았다.
+- root_cause: 접힘마다 종류를 붙이는 kindFold를 거치지 않았다. 동행 문장은 단계별 고정 문구였다. 휴대폰 표 CSS가 칸마다 이름표를 붙였다.
+- fix: 네 접힘에 data-fold-kind(방법·원자료 표)와 종류 제목, 장중 상세는 닫힘. 동행 문장은 그 테마의 지수 대비 차이와 벌어져야 할 폭을 한 문장으로. 휴대폰 층 표는 한 줄 행(이름 + 가격·전망 태그, 아래 한 줄에 전망 올림·내림, 예상 넘음, PER). 상세 머리 li가 머리 글자 크기를 물려받음. 한국 상세 제목 '구성 종목 16개 중 확정 종가 기록 16개' → '한국 반도체, 구성 종목 16개'.
+- violated_rule: 얼굴은 접지 않는다 — 접힘은 원자료 표·방법·출처뿐, 종류가 제목에 보인다
+- prevention: ci-screen-structure-check.mjs badFolds 0(theme-kr, themes-map) 과 view duplicate 검사(theme-hardware + theme-software)가 변경 전 코드에서 실패한다.
+- verification/residual: node scripts/ci-screen-structure-check.mjs --routes themes,theme-detail,charts
+- files: src/ui/pages/themes/detail.js, src/ui/pages/themes/sectors.js, src/ui/components/sector-map.js, src/domain/scenarios/theme-playbook.js, src/ui/styles/themes-page.css, src/ui/styles/responsive.css
+
+## P2936 - v60.86 - 테마·차트 머리가 무슨 일만 말하고 왜·그래서·다음이 비었고, 순위 머리가 지난 기준일 안내문이었음 (2026-12-05)
+
+- symptom/reproduction: 테마 순위 머리가 '아래 순위는 12/2 미국 종가 기준(최신 거래일 … 반영 전 — 지금의 주도가 아닌 기준일 참고 순위) 기준 테마 순위입니다'였다. 요약·시나리오·AI 공급망·테마 상세·지수·종목 분석 머리에 다음에 볼 것이 없었고, 종목 분석 머리는 'VCP 셋업 조건이 성립하지 않습니다' 같은 판정 하나뿐이었다. 대표 종목 카드 줄은 50일선 거리 수치만 말했다.
+- root_cause: 머리 네 요소(C5) 검사가 시장 화면만 보아 테마·차트 보기의 머리를 재지 않았다. 순위 머리는 지난 기준일일 때 안내문으로 바뀌었다(theme-strength.js).
+- fix: 순위 머리는 언제나 순위 읽기(창 하나, 이유 문장에 수치 없음), 지난 기준일은 날짜 칩과 hover. 요약 머리: 돈이 빠진 묶음의 사건 '… 영향으로', 끝에 다음 확인. 섹터 대체 머리·시나리오 머리('이 시나리오는 X를 누르고 Y를 받치는데', 남은 조건)·AI 공급망 판정·테마 상세(첫 미충족 단계 조건 줄)·지수 머리(50일선 아래 가장 먼 지수, 시장 상태 링크)·종목 분석(chartConclusion: 추세 × 6개월 성적 × 셋업 상태, 수치 없음, 지수는 셋업 낱말 없이; 옛 상태 문장은 그 아래, 그날 종목 소식 줄)·차트 대체 화면 둘째 줄. 대표 종목 카드 줄은 수치 없이 종목 추세에 뜻하는 바 + '종목 화면 →'.
+- violated_rule: 모든 머리는 AI 없이 무슨 일—왜—그래서—다음 (DESIGN §6.2 C5)
+- prevention: ci-screen-structure-check.mjs HEAD_FOUR_VIEWS에 themes-summary·themes-scenario·themes-ai·theme-software·theme-hardware·charts-indexes·charts-analysis 추가(변경 전 코드에서 8건 실패). unit-cases chart-conclusion.mjs·theme-read.mjs·theme-faces.mjs가 문장과 headElementsMissing 0을 단정. ci-esm-core-unit-check가 지수 머리의 지수 이름과 카드 줄 무수치를 단정.
+- verification/residual: node scripts/ci-screen-structure-check.mjs --face-words --routes themes,theme-detail,charts; node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/components/theme-strength.js, src/domain/themes/theme-read.js, src/domain/themes/theme-scenario-said.js, src/ui/pages/themes/sectors.js, src/ui/pages/themes/detail.js, src/ui/components/ai-chain-flow.js, src/domain/technical/chart-analysis.js, src/domain/technical/market-charts.js, src/ui/components/stock-chart.js, src/ui/components/market-candles.js, src/ui/pages/charts.js, scripts/ci-screen-structure-check.mjs, scripts/unit-cases/chart-conclusion.mjs, scripts/unit-cases/theme-read.mjs, scripts/unit-cases/theme-faces.mjs, scripts/ci-esm-core-unit-check.mjs
+
+## P2935 - v60.86 - 테마 '왜'의 대표 사건이 회사 사건 장부만 읽어 그날 실적 반응을 놓치고 다른 사건을 골랐음 (2026-12-05)
+
+- symptom/reproduction: 12/2 반도체 상세가 '실적보다 마이크론 실적 발표가 누르는 쪽'(마이크론 -1.6%)이라고 했지만 그날 반도체를 끈 것은 엔비디아 의회 청문회(-3.2%)였다. 소프트웨어는 '알파벳 계약·제휴'(-2.8%)를 원인으로 썼지만 그날 몽고DB가 12/1 장 마감 뒤 실적으로 -19.4% 내렸다. 실적 반응을 '실적보다 …가 누른다'고 말해 문장이 스스로 어긋났다.
+- root_cause: theme-read.js leaderEventCause가 leaderEventRows(company-event 사실만)를 읽었다. 12/2 장부에서 CRM·MDB 실적은 brief·earnings·stock-move 사실로만 있어 테마 후보에 들어오지 못했다(장부 company-event 태그가 실적 반응을 빼는 것은 시장 도메인 쪽 결함). 원인 후보가 대표 종목만이라 비중 밖 종목의 큰 움직임도 빠졌다.
+- fix: themeEventCause가 오늘의 왜 행(why-rows.js whyRows: 회사 사건·예정 사건·움직임 전 실적 보고, 다음 세션 반응은 basis로 구분)을 읽는다. 후보는 구성 종목 가운데 그 세션 종가 대비 움직임(basis 없음)이 한 달 방향과 같고, 대표 종목이거나 하루 5% 이상 움직인 것. 가장 큰 움직임이 원인. 실적 반응은 '몽고DB 실적 반응'으로 이름 붙이고 '실적보다' 절에서 빼며, 왜 블록 전망 문장도 '실적 밖의 일'이라 하지 않는다. 대표 종목 소식 목록도 같은 왜 행에서 상위 3개를 읽는다. 요약 머리(돈이 빠진 묶음)와 상세 왜 블록의 하루 줄('12/2 하루 -3.1%는 … 쪽이 컸습니다')이 같은 규칙을 쓴다.
+- violated_rule: 원인은 그 움직임을 실제로 만든 사건 하나 — 한 소유자(왜 행)가 고르고 화면은 읽기만 한다
+- prevention: scripts/fixtures/theme-cause/2026-12-02.json(12/3 22:50 KST 재생의 실제 장부·브리프·캘린더)로 scripts/unit-cases/theme-read.mjs가 반도체=엔비디아 의회 청문회(-3.16), 소프트웨어=몽고DB 실적 반응, 위 방향 원인 없음, 실적 반응에 '실적보다' 없음, 요약 묶음(rotationMembers)도 같은 사건을 단정한다. 이전 leaderEventCause는 첫 두 단정에서 실패한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/theme-read.mjs)
+- files: src/domain/themes/theme-read.js, src/ui/pages/themes/detail.js, src/ui/components/themes-rotation.js, scripts/unit-cases/theme-read.mjs, scripts/fixtures/theme-cause/2026-12-02.json
+
+## P2934 - v60.86 - 돌파 대기 표에 읽기 한 줄과 종목 링크가 없고, 스크리너·포트폴리오에 영어·전문 라벨, AI 칩이 열린 화면을 따라가지 않고, 리서치 라이브러리에 머리 문장이 없음 (2026-12-05)
+
+- symptom/reproduction: 돌파 대기 후보 표는 제목 바로 아래 숫자 표뿐이고 종목 이름이 링크가 아니었다. 근거 보기에 '자료 84% 확보', '비중 20%, 기여 9.8', 순위 칸에 '반대 조건 3', 사후 검증에 '표본 판단 / 차이의 t'. 포트폴리오는 '시세 대기'·'가격 없음'·'통화 환산(선언 rate) → USD'·'가격을 아직 못 받은 1종목'. AI 패널을 연 채 종목·재무 공시·개념으로 옮기면 칩이 '오늘 시장 어땠어?'나 매크로 질문으로 남았다. 개념·분석·산업 지도·대가 보유 종목·도움말·용어 사전은 제목뿐이었다.
+- root_cause: renderSetupCards에 onOpen을 넘기지 않았다. 칩은 맥락 전환 순간에만 그렸고, 회사 id가 정해지기 전이었다. 라이브러리 셸은 요약을 제목 hover에만 두었다.
+- fix: setupCardsRead 한 줄(가장 가까운 종목과 거래 많은 곳 수), 스크리너가 종목 열기를 넘긴다. 라벨: 순위에 필요한 값 N% 있음, 순위 반영 N% · 순위 점수에 N점 더함, 주의 신호 N개, 우연과 구별되나 / 차이의 뚜렷함(t값). 포트폴리오: 가격 없는 칸 '—'(이유 hover), 부분 환산 비중 '(가격 받은 종목 안)', 하루 문장에 S&P 500 관계, 원화로 환산(앱의 달러/원 종가). AI 칩: 패널이 열려 있고 대화가 비었으면 화면 전환·회사 변경·상태 표시 변화 때 다시 그림(새 채팅 도구 없음). 라이브러리·도움말·용어 사전에 쓰임새 한 문장.
+- violated_rule: 각 화면은 무엇을 위한 곳인지 한 문장으로 연다. 행은 종목 화면으로 이어진다
+- prevention: scripts/unit-cases/stock-r3-faces.mjs가 돌파 대기 읽기 한 줄을 단정한다. scripts/ci-screener-rank-redesign-check.mjs가 '주의 신호 6개'와 '반대 조건' 부재를 단정한다(이전 코드 실패). scripts/ci-portfolio-vault-e2e.mjs가 새 환산 문구를 단정한다. node scripts/ai-chat-eval.mjs --shapes routing 91/91.
+- verification/residual: node scripts/ci-screener-rank-redesign-check.mjs; node scripts/ci-portfolio-vault-e2e.mjs; node scripts/ai-chat-eval.mjs --shapes; replay-me screener-*, portfolio-*, ai-panel-*, library-*
+- files: src/ui/components/setup-board-view.js, src/ui/pages/screener/table.js, src/ui/pages/screener/page.js, src/ui/pages/screener/inspector.js, src/ui/components/screener-validation.js, src/ui/pages/portfolio.js, src/domain/portfolio/portfolio-read.js, src/ui/chat/panel.js, src/ui/knowledge/research-shell.js, index.html, scripts/ci-screener-rank-redesign-check.mjs, scripts/ci-portfolio-vault-e2e.mjs
+
+## P2933 - v60.86 - 종목 사업·쟁점 본문에 '이번 조사에서 미확인'·'확인하지 못했다'가 남고, 삼성전자 가격 자리가 대시 (2026-12-05)
+
+- symptom/reproduction: CRM·AAPL 사업에 '단일 고객 의존 공시는 이번 조사에서 미확인', '업체명 미확인', SNOW·삼성 본문에 '확인하지 못했다'가 얼굴에 나왔다. 시세가 없는 005930.KS 머리는 '— 12/2 종가 +1.19%'로 큰 숫자가 대시였다.
+- root_cause: 조사 문서의 '찾지 못함' 메모를 그대로 렌더했다(이미 출처 접기의 '확인하지 못해 비워 둔 값'에 모여 있음). renderTickerHero가 가격 없음에도 formatMoney(null)을 찍었다.
+- fix: research-text.js withoutUnfound: 괄호 메모 → 대시 꼬리 → 쉼표 절 → 문장 순으로 뺀다. datedStory가 모든 본문에 적용(unverified·estimates는 그대로), 밸류체인 위치·관계 칩에도 적용. 가격·종가가 없으면 큰 숫자는 '12/2 종가 +1.19%', 옆 줄은 '거래소 종가 기준 하루 변화'.
+- violated_rule: 얼굴에 '못 했다/대기/수집' 문장 없음 — 사정은 hover나 방법 접기
+- prevention: scripts/unit-cases/stock-r3-faces.mjs가 세 메모 형태 제거, 목록 항목 제거, unverified 유지, 한국 종목 머리의 날짜 붙은 하루 변화를 단정한다(이전 코드는 withoutUnfound가 없고 머리가 '—'라 실패).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/stock-r3-faces.mjs); replay-me ticker-*-business
+- files: src/domain/fundamental/research-text.js, src/ui/components/company-overview.js, src/ui/pages/entity.js, scripts/unit-cases/stock-r3-faces.mjs
+
+## P2932 - v60.86 - 재무 공시 실적 요약이 영어 머리기사·EPS 네 칸·숫자 목록을 얼굴에 펼치고, 카드 이름이 현금 사슬·발생액·듀폰·역 DCF (2026-12-05)
+
+- symptom/reproduction: 재무 공시 최근 실적 요약이 '기록 경신' 머리기사, 'EPS $3.472' 네 칸, '희석 EPS, 비GAAP' 숫자 목록을 접지 않고 보였다. 카드 이름은 현금 사슬·현금흐름과 발생액·듀폰 분해·역 DCF, 페이지 머리는 '● SEC 연간 공시'/'SEC 대상 아님', 순현금 줄은 '순현금 계산 보류'라고 적었다.
+- root_cause: paintTickerBrief가 종목 머리용 cells 옵션과 open 모드의 인라인 상세 블록을 그대로 썼다. 카드 이름을 방법 이름으로 지었다.
+- fix: 재무 공시 요약은 '결과 …' 한 줄(EPS는 주당순이익)로 시작하고 머리기사는 hover, 숫자 목록·부문·가이던스·콜은 원자료 표 접기로. cells 옵션·cellsNode·.event-brief__cells CSS 삭제. 카드 이름: 이익이 현금으로 들어오나 / 순이익에서 남는 현금까지 / ROE를 만든 세 요인 / 지금 주가에 담긴 성장 가정. 머리: 미국 증권 당국(SEC) 연간 공시 기준, 한국 공시(DART)와 회사 발표 기준. 순현금을 못 셀 때는 공시된 두 값만 적고 이유는 hover. 지표 이름 고객 유지·확장/코워크/잔여 수행의무를 쉬운 말로(display-names.js).
+- violated_rule: 얼굴은 쉬운 말, 접기는 원자료·방법·출처만, 못 한 일은 hover
+- prevention: scripts/unit-cases/stock-r3-faces.mjs가 세 지표 이름의 쉬운 말을 단정한다(이전 코드는 원래 라벨을 돌려줘 실패). ci-screen-structure-check --face-words가 재무 공시 얼굴 단어를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words; replay-me fundamental-*
+- files: src/ui/components/event-briefs.js, src/ui/components/ticker-context.js, src/ui/components/fiscal-read.js, src/ui/components/fundamental-analysis-cards.js, src/ui/pages/entity.js, src/ui/styles/regime-quality.css, src/domain/content/display-names.js
+
+## P2931 - v60.86 - KO·PATH·S·BF-B 종목 머리가 한 문장에서 멈추고, PATH 다음 실적이 두 번, 동종 수가 9곳과 8개 회사로 갈림 (2026-12-05)
+
+- symptom/reproduction: 실적도 뒤이은 지수 움직임도 없는 종목은 머리가 '12/2 +0.6%, …움직였습니다.' 한 문장뿐이라 무슨 뜻인지 말하지 않았다. PATH는 다음 실적이 머리 아래와 다음 확인에 두 번 나왔고, NVDA 비싼가 판정은 '같은 업종 8 회사', 동종 카드는 '이 회사 포함 9곳'이었다.
+- root_cause: stockHead의 둘째 문장 후보가 실적 판정·결과·뒤이은 지수뿐이었다. nextCheck가 화면의 다음 실적 블록을 모르고 같은 날짜를 다시 넣었다. verdicts.js와 stock-lens.js가 동종 수를 다른 말로 적었다.
+- fix: stockHead 둘째 문장: 판정 → 결과 → 뒤이은 지수 → 발표 직후(숫자 전) → 동종 대비 배수 의미(stock-lens.js peerValuationMeaning, 숫자 없음) → 테마 한 달 흐름(±1% 이상). 쓴 것은 아래 줄에서 뺀다(usedMonth). 다음 실적 블록이 있으면 dueShown으로 다음 확인에서 뺀다. 동종 수는 '이 회사를 뺀 같은 업종 N곳'으로 한 말.
+- violated_rule: 머리는 두 문장, 숫자 둘 — 무엇·왜 다음에 그래서(DESIGN §6.2 C5)
+- prevention: scripts/unit-cases/stock-r3-faces.mjs가 여섯 경우(사유 있는 실적, 사유 없는 실적, 일정만, 실적 없음, 배수 없음, 한국 종목)에서 두 문장·숫자 둘·C5 네 요소를 단정하고 시세 없음은 머리 없음을 단정한다(이전 코드는 실적 없음·배수 없음에서 한 문장이라 실패).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/stock-r3-faces.mjs, stock-face-heads.mjs)
+- files: src/domain/entity/stock-read-lead.js, src/domain/fundamental/stock-lens.js, src/domain/fundamental/verdicts.js, src/ui/components/ticker-context.js, src/ui/components/company-analysis.js, scripts/unit-cases/stock-r3-faces.mjs
+
+## P2930 - v60.86 - NVDA 쟁점과 전망이 이미 지난 날짜의 예고 문장을 그대로 싣고, 개요와 쟁점이 주가·이익 관계를 반대로 읽음 (2026-12-05)
+
+- symptom/reproduction: 11/17 실적 뒤에도 쟁점과 전망 본문이 'Q3 FY2027 가이던스 1,080억 달러의 결과는 2026-11-17에 나온다'처럼 지난 일을 앞날로 말했다. 개요는 '내린 것은 이익이 아니라 주가에 붙는 값', 쟁점은 '이익 감소를 먼저 반영'으로 같은 주가를 반대로 읽었다.
+- root_cause: story-reconcile.js는 판가름할 것·가이던스 행만 결과로 바꾸고 조사 본문 문장은 손대지 않았다. stock-earnings-tie.js의 한 달 방향 문구와 priced-in.js 상태가 각자 의미 문장을 만들었다.
+- fix: reconciledText: 조사일 뒤·발표일 이전 날짜가 든 문장은 그 분기의 해결된 가이던스 결과 문장으로 바꾸고, 결과가 없으면 뺀다(쟁점·관전 포인트·주가 반응·가이던스 기록에 적용, 섹션에 '새 실적 발표 이전 조사' 표시). NVDA처럼 총매출이 없고 부문 두 줄만 있으면 부문 합(조사 부문 합이 총매출과 1% 안일 때)을 매출로 쓴다. priced-in.js PRICED_IN_MEANING이 의미 문장의 주인이고, stock-earnings-tie.js는 priced-in 상태가 있으면 그 문장을 쓴다.
+- violated_rule: 한 판단은 한 곳에서 만든다. 지난 예정은 결과로 바뀐다(DESIGN §6.1-9)
+- prevention: scripts/unit-cases/stock-r3-faces.mjs가 결정된 예고 문장의 결과 치환, 결정 안 된 날짜 문장의 제외, 개요 문장이 PRICED_IN_MEANING.ahead와 같음을 단정한다(이전 코드에는 reconciledText·PRICED_IN_MEANING이 없어 실패).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/stock-r3-faces.mjs); replay-me ticker-NVDA-outlook
+- files: src/domain/entity/story-reconcile.js, src/domain/fundamental/priced-in.js, src/domain/entity/stock-earnings-tie.js, src/ui/components/company-overview.js, scripts/unit-cases/stock-r3-faces.mjs
+
+## P2929 - v60.86 - 오늘 '왜' 위에 한 줄 읽기가 없고, 뉴스 사건 머리에 '그래서'와 다음 확인이 없으며, 실적 요약에 '자료 없음' 줄이 남음 (2026-12-05)
+
+- symptom/reproduction: 오늘 '왜' 블록은 회사 이름 줄로 바로 시작했고, 뉴스 사건 머리는 주제 이름만 말했다. 실적 요약에 '질문: … 자료 없음', 타임라인에 '주요 지표는 직전 회차와 같은 값이었습니다'가 얼굴에 보였다.
+- root_cause: day-narrative.js SCREEN_CLAUSES가 오늘 '왜'와 뉴스에 줄 절을 갖지 않았다. earnings-summary.js questionLine이 답이 없을 때도 줄을 만들었고, market-timeline.js slotSummaryText가 같은 값 요약을 그대로 썼다.
+- fix: day-narrative.js에 kinds(그날 큰 움직임 이유의 종류)와 tilt(모두/대부분 하락·상승이면 '부담이 된 날'/'유리하게 작용한 날', 섞이면 한쪽 부담 없음) 절, nextForkOf·nextFact. 오늘 '왜' 위에 kinds, 오늘 머리와 뉴스 사건에 '다음 확인' 단추. questionLine은 답이 있을 때만, 같은 값 요약은 빼고, 세일즈포스 줄은 전망 수치를 이유로 대신해 숫자 셋 이하.
+- violated_rule: 얼굴에 '못 함·기다림·수집' 문장 금지; 블록마다 한 줄 읽기
+- prevention: ci-day-cause-check 'v60.86 day narrative of the 12/3 night: …'(kinds, 다음 갈림길, 실적 줄 숫자 셋, 뉴스 tilt 문장)과 tiltSaid 단위 행(둘·넷·섞임·하나); unit-cases/earnings-summary-company-events.mjs lines[2]·question.subject; ci-narrative-bridges-check slotSummaryText 행.
+- verification/residual: node scripts/ci-day-cause-check.mjs; node scripts/ci-narrative-bridges-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words --routes home,briefing,market-news
+- files: src/domain/market/story/day-narrative.js, src/ui/components/home-face.js, src/ui/pages/news.js, src/ui/components/market-timeline.js, src/domain/briefing/earnings-summary.js, src/domain/market/day/why-rows.js, scripts/ci-day-cause-check.mjs, scripts/ci-narrative-bridges-check.mjs, scripts/unit-cases/earnings-summary-company-events.mjs
+
+## P2928 - v60.86 - 같은 40자 이상 문장이 두 화면에 그대로 찍히고, 시장 화면 첫 화면이 무엇·왜·그래서·다음 네 요소를 갖췄는지 검사가 없음 (2026-12-05)
+
+- symptom/reproduction: 오늘의 한국 문장이 한국 화면 머리와 같았고, 오늘 흐름 줄이 시장 폭의 축 문장을 그대로 반복했다. 첫 화면에 '다음 확인'이나 '그래서'가 없는 화면이 검사 없이 지나갔다.
+- root_cause: screen-structure 검사는 경로 사이 중복만 보았고(crossRouteDuplicates), 같은 경로 안 뷰 사이 문장과 머리 요소는 재지 않았다.
+- fix: screen-structure.mjs measureState가 sentences·firstScreen을 돌려주고, crossViewDuplicates(허용: 매크로 신용 ↔ 테마 AI 한 쌍)와 HEAD_ELEMENTS·headElementsMissing을 둔다. ci-screen-structure-check가 뷰 중복을 두 모드 모두에서, C5 머리 네 요소를 --face-words에서 실패로 본다(--verbose는 빠진 뷰의 첫 화면을 찍는다). 오늘은 bridge의 짧은 절 + 소유 화면 링크, 한국은 짧은 라벨 줄로 바꿨다.
+- violated_rule: 한 문장, 한 화면 — 다른 화면 문장은 ≤20자 라벨 링크로
+- prevention: ci-narrative-bridges-check 'v60.86 view duplicates …'가 crossViewDuplicates(같은 경로 두 뷰 포함 실패, 허용 쌍 통과)와 headElementsMissing 단위 행을 단정한다. ci-screen-structure-check --face-words가 HEAD_FOUR_VIEWS의 빠진 요소를 실패로 낸다.
+- verification/residual: node scripts/ci-narrative-bridges-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words
+- files: scripts/lib/screen-structure.mjs, scripts/ci-screen-structure-check.mjs, scripts/ci-narrative-bridges-check.mjs, src/ui/components/home-face.js, src/ui/components/rotation-block.js
+
+## P2927 - v60.86 - 브리핑 머리가 상태와 이유를 두 문장 안에 말하지 않고, 오늘 모양 문장을 되풀이하며 오늘 밤 일정이 뒤에 묻힘 (2026-12-05)
+
+- symptom/reproduction: 브리핑 첫 화면이 S&P 500 칩과 오늘 화면의 모양 문장으로 시작해 '왜'가 아래 블록에 있었고, 머리 문장이 두 곳(hero·해설)에 있었다. 확인 목록은 12/4 고용보고서부터 보여 오늘 밤 청문회·ISM이 뒤에 있었다. SOXX·S&P 500 0.0% 같은 이름·부호 표기가 화면마다 달랐다.
+- root_cause: briefing-report.js paintHero가 오늘의 모양 문장을 다시 썼고, #briefing-read가 hero 뒤에 있었다. briefing-read.js 확인 목록이 갈림길 사건만 읽었다. earnings-cells.js 지수 단계가 signedText 1자리를 써 -0.04%를 0.0%로 찍었다.
+- fix: #briefing-read를 hero 앞의 머리(br-head)로: briefingHead = '{md} 미국 정규장은 S&P 500 기준 {보합/상승/하락}이었습니다.' + 원장 why 한 문장, 그 아래 '시장 상태 판정 →'·'다음 확인 ↓' 단추. hero는 라벨·칩만. tonightRows가 12시간 안 일정 둘을 확인 목록 앞에 '오늘 밤 …'으로. 갈림길 카드에 '지난 발표' 한 줄. weekSaid가 10bp 이상 금리 변화에 금리·주가 관계 한 문장. 지수 단계는 thresholdText 부호 규칙, SOXX는 fundName, 판정 요인 이름은 verdictTallyName.
+- violated_rule: 한 화면은 자기 축 문장 하나, 머리 = 상태 + 이유 ≤2문장; 부호·소수 한 규칙
+- prevention: ci-day-cause-check 'v60.86 briefing head: …'(두 문장, 모양 문장 없음), 순서 단정 read < hero < day < sequence와 'one head line'; ci-architecture-browser-check briefingSummary headFirst·heads === 1; unit-cases/earnings-summary-company-events.mjs 'the index step keeps its side under 0.05%'(이전 코드는 'S&P 500 0.0%'로 실패).
+- verification/residual: node scripts/ci-day-cause-check.mjs; node scripts/ci-esm-core-unit-check.mjs (unit-cases/earnings-summary-company-events.mjs); node scripts/ci-architecture-browser-check.mjs
+- files: index.html, src/ui/components/briefing-report.js, src/ui/components/briefing-read.js, src/ui/styles/briefing-report.css, src/domain/briefing/market-read.js, src/domain/briefing/earnings-cells.js, src/domain/briefing/earnings-summary.js, src/domain/market/day/why-rows.js, src/ui/components/home-regime.js, scripts/ci-day-cause-check.mjs, scripts/ci-architecture-browser-check.mjs, scripts/ci-market-story-check.mjs, scripts/unit-cases/earnings-summary-company-events.mjs
+
+## P2926 - v60.86 - 12/3 밤 오늘 '왜'가 네 줄에서 한 줄(몽고DB)로 줄어 보임 — 옛 생산기가 만든 원장을 읽은 재생, 그리고 등록표에서 빠진 사건이 창 안에서 사라지는 길 (2026-12-05)
+
+- symptom/reproduction: v60.86 재생(d1203b, 12/3 22:50)에서 오늘 '왜'와 브리핑 '움직인 것'이 몽고DB 한 줄만 보였다. 같은 날 원래 화면은 비트코인 -12.3%, 몽고DB -19.4%, C3AI -18.9%, 엔비디아 -3.2% 네 줄이었다.
+- root_cause: 코드가 아니라 재생 데이터: d1203b/public-data/market-day.json은 12/3 13:44Z에 배포된 이전 생산기(v60.84)가 만든 원장이라 사실 119개, company-event 사실 0개, 비트코인 실시간 가격 사실 없음, C3AI 브리프 순위 없음이었다. 같은 입력을 현재 코드와 HEAD 코드로 다시 만들면 네 줄이 모두 나온다(scratchpad why.mjs·why-head.mjs). 별도로, 등록표 행(nvda-house-interview-20261201)이 지워지면 창 안에서 다시 만든 원장에서 그 사건 사실이 사라지는 길이 있었다.
+- fix: facts.js heldEventFacts: 직전 원장의 kind:'event' 사실 가운데 등록표에서 빠진 것을 2일 창 안에서 이어 받는다(가중치 70 이상 3, 아니면 1). build-market-day.mjs가 직전 market-day.json을 previous로 넘긴다. 12/3 밤 원장·브리프·실적 달력을 scripts/fixtures/day-why-20261203/에 고정했다.
+- violated_rule: 원장 재구성은 이미 기록한 사건을 등록표 편집으로 잃지 않는다
+- prevention: ci-day-cause-check 'v60.86 why rows of the 12/3 night: four rows …'가 고정 입력에서 네 줄(라벨·이유·변동)을 단정하고, 'v60.86 a held event of the previous ledger stays in the window …'가 12/3에는 남고 12/5에는 빠짐을 단정한다(이전 코드는 둘째 단정에서 실패).
+- verification/residual: node scripts/ci-day-cause-check.mjs
+- files: src/domain/market/day/facts.js, scripts/build-market-day.mjs, scripts/fixtures/day-why-20261203/market-day.json, scripts/fixtures/day-why-20261203/event-briefs.json, scripts/fixtures/day-why-20261203/earnings-calendar.json, scripts/ci-day-cause-check.mjs
+
+## P2925 - v60.86 - 한국 머리가 왜·그래서가 없고 코스피 5거래일 수치가 기준별로 두 번, 시나리오는 '무슨 일이 있었나'가 뒤에 오고 비용 가설·SOFR 용어가 카드 얼굴에 (2026-12-05)
+
+- symptom/reproduction: 12/3 한국 머리는 지수 움직임만 말하고 외국인 순매수나 앞선 테마를 말하지 않았다. 코스피 5거래일이 +17.1%(12/3까지)와 +13.9%(12/2까지)로 한 화면에 함께 섰고, '-39.5%'·'+120.4%'(수출)가 풀이 없이 나왔다. 시나리오 보기는 무슨 일이 있었나가 시나리오 뒤였고 카드에 '비용이 작은 쪽', 기본 확률·SOFR 용어가 얼굴에 있었다.
+- root_cause: korea-participation 머리에 이유 줄이 없었고 cross-readings korea-won face가 자기 창의 코스피 수치를 따로 찍었다. renderMarketStory가 시나리오 깊이 블록 뒤에 섹션을 붙였고 decision-frame 표가 얼굴에 있었다.
+- fix: korea-participation이 표본 5거래일 선두 테마(leader5)를 내고 paintKoreaWhy가 koreaHeadWhy(선두 테마+외국인 두 창)를 머리 아래에. korea-won face는 원/달러만, koreaPlaceSaid는 '고점보다 아직 N% 아래라 … 안의 반등'. exportChangeWords('1년 전의 약 2.2배(조업일수 차이 포함)'). 무슨 일이 있었나를 시나리오 앞으로, decision-frame 표는 원자료 접기로, '이 경우 덜 불리한 선택'·'시장 가격도 이쪽' 같은 쉬운 이름.
+- violated_rule: 머리는 무엇·왜·그래서 — 한 수치는 한 기준
+- prevention: scripts/unit-cases/market-state-face.mjs: 'v60.86 the 한국 head says why (foreign flow, leading theme) and what to check next', 'v60.86 a big export yoy reads as a multiple'; ci-market-story-check rebound 행.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-market-story-check.mjs; node scripts/ci-regime-scenarios-fixture.mjs
+- files: src/domain/market/korea/korea-participation.js, src/ui/components/korea-participation.js, src/domain/market/korea/korea-policy.js, src/domain/market/regime/cross-readings.js, src/domain/market/story/market-story.js, src/ui/components/market-story.js, src/ui/components/market-narratives.js, src/ui/components/decision-frame.js, src/ui/components/macro-crossroads.js, src/domain/content/choice-words.js
+
+## P2924 - v60.86 - 시장 폭·투자 심리 얼굴이 그날 상승 비율·연결 문장·자금 흐름 의미 없이 '갱신 전'과 부호 거리, 거래일 수로 읽힘 (2026-12-05)
+
+- symptom/reproduction: 12/3 시장 폭은 그날 오른 종목 비율을 입력으로만 쓰고 얼굴에 없었으며 '60%까지 -6%p', '판정이 바뀌는 조건: … 시장 폭 → 중립 · 중립까지 -2%p'로 방향을 독자가 풀어야 했다. 투자 심리는 자금 흐름 여섯 행마다 '11/18 갱신 전'을 찍고 무엇을 뜻하는지 말하지 않았고, '12/2 종가 0.0%'(-0.04%), '최근 164거래일 중 위치', '정크본드 수요', '3년 순위 72/100'이 풀이 없이 섰으며, 심리가 판정·시장 폭과 어떻게 이어지는지 말하는 줄이 없었다.
+- root_cause: breadth-face가 부호 거리를 만들었고 research-reference 행이 stale 태그를 행마다 찍었다. 자금 흐름 행을 묶어 읽는 함수, 심리를 판정에 잇는 함수가 없었다. 온도 타일은 고정 1자리 pct로 작은 움직임을 0.0%로 반올림했다.
+- fix: breadth-face shareGap('60% 선보다 6%p 위'), 시장 폭 판정 줄은 distanceFace, 머리 아래 sessionShareText('12/2 하루는 S&P 500 종목의 64%가 올랐습니다'). research-reference: stale 행은 '11/18 기준' 날짜와 hover. 새 fund-flow-read.js(들어온 곳·빠진 곳·기울기), sentiment-link.js(심리→판정·시장 폭, 시장 폭 링크). market-temperature dayChangeText(thresholdText 부호 규칙)·rankWords, sentiment-board sampleWords('최근 약 8개월')·'고위험 회사채 수요', cooling-range 문장 교과서 말투 제거.
+- violated_rule: 기다림·수집 문장은 hover로, 얼굴은 중립 날짜 — 숫자는 0으로 반올림되지 않는다
+- prevention: scripts/unit-cases/market-state-face.mjs: 'v60.86 시장 폭 names the day's advance share', 'v60.86 temperature tile and rank words', 'v60.86 the rank window in months, not sessions', 'v60.86 the fund flows say where money went', 'v60.86 투자 심리 ties to the verdict and 시장 폭', 'v60.86 투자 심리 says why it is 중립 and what turns it'; scripts/fixtures/threshold-text-cases.mjs 'v60.86 a share above its line reads 위'; ci-research-reference-check 'v60.86 a stale row shows … a neutral dated label'.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-research-reference-check.mjs
+- files: src/domain/market/breadth/breadth-face.js, src/ui/components/breadth-board.js, src/ui/components/research-reference.js, src/domain/research/words.js, src/domain/market/sentiment/fund-flow-read.js, src/domain/market/sentiment/sentiment-link.js, src/ui/pages/sentiment.js, src/ui/components/sentiment-board.js, src/ui/components/market-temperature.js, src/domain/market/story/bridges.js, scripts/unit-cases/market-state-face.mjs, scripts/fixtures/threshold-text-cases.mjs, scripts/ci-research-reference-check.mjs
+
+## P2923 - v60.86 - 시장 상태 얼굴이 부호 붙은 거리·bp·내부 용어로 읽혀, 같은 판정 요인 수가 화면마다 다른 이름 (2026-12-05)
+
+- symptom/reproduction: 12/3 시장 상태 요인 칸이 '부담까지 +30bp', '양호까지 -0.4pt', '중립까지 -2%p'로 방향을 독자가 풀어야 했고, 금리와 신용 짝은 '10년 금리가 +18bp', 무슨 일이 있었나는 '10년 금리 +18bp는'으로 bp를 얼굴에 찍었다. 요인 수는 시장 상태 '시장 상태 요인', 오늘 '미국 요인'으로 이름이 달랐고, 레이더 '추세 15 (+12)'는 단위가 없었으며 '주도 영역 이탈'·'매도 소진·회복 조건'·'(참고)'·'조건 충족 1/3, 아직 성립 아님'·'반증' 같은 내부어가 남았다.
+- root_cause: factor 칸과 시장 폭 판정 줄이 flipDistance.label(부호 붙은 기계 문장)을 그대로 찍었고, cross-readings·market-story lead가 bp 문자열을 face로 넘겼다. 요인 수 이름은 각 화면이 문자열로 따로 만들었다.
+- fix: src/domain/market/regime/distance-face.js distanceFace가 거리를 '0.30%p 더 오르면 부담', 'VIX 0.4 더 내리면 양호'로 말하고 시장 상태 칸과 시장 폭 판정 줄이 함께 쓴다(부호 문장은 hover·원자료). display-names.js verdictTallyName('판정 요인 n개 중 부담 m개'). cross-readings rates-credit face와 market-story lead는 faceUnits로 %p. 레이더에 단위 줄, '(5일 +12)'. 조합·흐름 이름은 쉬운 말(주도주 이탈, 바닥 확인 신호, 남은 조건, 되돌아가는 조건, 조건 3개 중 1개), 시나리오 근거는 '회사채 추가 금리'로.
+- violated_rule: 얼굴은 쉬운 말과 %p — bp와 부호 거리는 원자료 표에만
+- prevention: scripts/unit-cases/market-state-face.mjs: 'v60.86 a credit distance in %p with its side in words', 'v60.86 a VIX distance names the index, not its line', 'v60.86 the verdict tally names its factors once', 'v60.86 a flow count in words'; ci-esm-core-unit-check 'v59.97 … +11bp printed 10-year'가 lead의 '+0.11%p'를 단정; ci-market-story-check rebound 행 '(지금보다 6.5% 아래)'.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-market-story-check.mjs
+- files: src/domain/market/regime/distance-face.js, src/ui/components/market-regime.js, src/domain/content/display-names.js, src/domain/market/regime/cross-readings.js, src/domain/market/story/market-story.js, src/domain/shared/claim.js, src/ui/components/regime-radar.js, src/ui/components/market-structure.js, src/domain/market/regime/scenario-outlook.js, src/domain/market/regime/regime-scenarios.js, src/ui/components/decision-frame.js, src/domain/content/choice-words.js, scripts/unit-cases/market-state-face.mjs, scripts/ci-market-story-check.mjs, scripts/ci-screen-tasks-browser-check.mjs, scripts/ci-esm-core-unit-check.mjs
+
+## P2922 - v60.86 - 같은 연결 문장이 시나리오·한국, 오늘·시장 폭에 그대로 두 번 나오고, 외국인 수급 창이 화면마다 반대로 읽힘 (2026-12-05)
+
+- symptom/reproduction: 12/3 시나리오와 한국이 '달러는 올랐지만 원화는 강하고 외국인은 사고 있어…' 문장을 글자 그대로 함께 찍었고, 오늘과 시장 폭이 주도주·시장 폭 문장을 함께 찍었다. 환율 읽기는 '20거래일 순매도', 시나리오·한국은 '외국인은 사고 있어'라 같은 외국인 수급이 화면마다 반대였다(5거래일 +6.0조, 20거래일 -5.4조).
+- root_cause: bridges.js 충돌 쌍에 주인 화면이 없어 bridgesFor가 쌍의 모든 화면에 같은 said를 돌려줬고, 외국인 순매수를 읽는 함수가 세 곳(시나리오 입력, 한국 머리, krw-read)에 따로 있어 창(5일/20일)을 각자 골랐다.
+- fix: bridges.js 쌍마다 owner·clause·link를 둔다: 주인 화면만 전체 문장, 다른 화면은 자기 절과 20자 이하 링크 줄(market-story.js bridgeLinkButton). 외국인 수급은 src/domain/market/korea/foreign-flow-read.js foreignFlowRead 하나가 두 창을 함께 말하고(clause·turnNote·short), bridges·krw-read·한국 머리(koreaHeadWhy)가 읽는다.
+- violated_rule: 한 문장은 한 주인 화면 — 다른 화면은 링크로
+- prevention: scripts/unit-cases/market-state-face.mjs: 'v60.86 한국 owns the dollar-against-Korea sentence, without repeating the head's windows', 'v60.86 시나리오 says its own clause and links to 한국', 'v60.86 시장 폭 owns the leaders-breadth sentence; 오늘 links to it', 'v60.86 the foreign read names both windows' (이전 코드는 owner·link·foreignFlowRead가 없어 실패).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/market-state-face.mjs); node scripts/ci-narrative-bridges-check.mjs
+- files: src/domain/market/story/bridges.js, src/domain/market/korea/foreign-flow-read.js, src/ui/components/market-story.js, src/ui/components/krw-read.js, src/ui/components/korea-participation.js, src/domain/market/korea/korea-participation.js, scripts/unit-cases/market-state-face.mjs
+
+## P2921 - v60.86 - 매크로·금리와 환율 얼굴이 bp·보류·수집 대기 문구와 규칙 문단을 보여 주고, 매크로 요약 연결 문장을 자산군이 그대로 되풀이함 (2026-12-05)
+
+- symptom/reproduction: 12/3 replay: 자산군 관계 행이 매크로 요약의 금리 연결 문장을 똑같이 찍었다. 신용 카드는 '하이일드 351bp'·'하이일드 스프레드가 381bp … 자체 기록 상위 10%'를 썼고 게이지 눈금은 350/450이었다. 곡선 블록은 '공식 곡선은 시장 종가보다 늦게 나옵니다'를, 물가 장은 '방향 보류'·'기대인플레 판정 수집 대기'를, 사분면은 '속도 보류'를 얼굴에 올렸다. 열 개 주제 장은 판정 규칙 문단과 판정 기준 표를 접지 않고 보였다. 발표 카드에는 읽기 한 줄이 없었고, 매크로 머리에는 그래서 증시에 무슨 뜻인지가 빠졌다. 환율 머리에는 한국 주식에 대한 뜻이, 자산군 머리에는 그날 생긴 사건이 없었다.
+- root_cause: 얼굴 단위 변환(faceUnits)이 축 행 일부에만 걸려 있었다. 하이일드 수치에는 쉬운 이름이 하나도 정해지지 않았다. 판정 대기 행(waitingRows)과 축 원자료 표가 장의 detail에 섞여 얼굴에 나왔다. 사슬(macro-chain.js)에는 이웃 화면이 짧게 인용할 문구가 없어서, 자산군이 lead 문장을 통째로 복사했다.
+- fix: face-terms.js에 faceCreditTerms를 추가했다(하이일드 국채 대비 추가 금리 x.xx%p). macro-board.js: axisRow의 이유·조건 줄과 게이지(faceGauge)를 %p로 바꾸고, 지렛대가 없는 규칙은 hover로 보냈다. 자산군 머리는 assetsDayLine(그날 |z| 최대 자산)이 먼저 나오고, 관계 행은 사슬의 cite(20자 이하)를 링크로만 인용한다. 상관 제목에는 so-what 절이 붙고, 엔 카드에는 fxMeaning 절이 붙는다. 사분면은 '속도 경계선'이라고 쓴다. macro-read.js: regime.plain을 매크로 머리 두 번째 문장으로 쓴다. macro-chain.js: cite를 추가하고 신용 범위를 %p로 바꿨다. macro-chapters.js(domain·UI): 바뀌는 조건은 방법 폴드, 축 원자료 표와 판정 대기 행은 원자료 표 폴드로 옮겼다. 각 장은 상태 + so-what + 시각화로 구성되고, 물가 방향 '방향 보류'는 '뚜렷한 방향 없음'으로 쓴다. curve-basis.js: 늦게 공표된다는 이유는 hover로 보냈다. release-zone-bar.js: releaseReading이 밴드 소유자(release-zones.js)의 한 줄 읽기를 카드 위에 올린다(밴드가 없으면 줄도 없다). krw-read.js·krw-decomposition.js: 원인 문장에 한국 주식 so-what을 붙이고, 기간을 표시하고, 시나리오 링크를 추가했다. rate-hub.js: 조건마다 '움직이기 시작하는' 신호를 붙였다. 유가·금 카드: 사슬 절 한 줄과 주제 링크를 추가했다. index.html: '그 밖의 통화'를 원자료 표 폴드로 옮겼다.
+- violated_rule: 한 문장은 한 화면이 소유한다(이웃은 20자 이하 링크 인용). 얼굴은 %p로 쓰고, 규칙 문단과 대기 문구는 폴드에 둔다.
+- prevention: scripts/unit-cases/macro-faces.mjs가 faceCreditTerms의 %p 이름, faceGauge의 %p 눈금, assetsDayLine(이상 이동이 머리, 조용한 날은 빈 줄), fxMeaning의 한도, 사슬 cite(20자 이하, lead와 다름, 하락이면 할인율 완화), releaseReading(밴드가 없으면 줄도 없음), regime.plain(성장 방향이 없으면 빈 줄)을 단정한다. 이 함수와 필드는 변경 전 코드에 없어서 모두 실패한다. unit-cases/verdict-list.mjs는 대기 행이 얼굴 detail을 떠나는지('v60.86 the waiting row leaves the face numbers'), unit-cases/cross-asset.mjs는 곡선 지연 이유가 hover에 있는지('v60.86 the curve's lag reason leaves the face')를 단정한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/macro-faces.mjs, verdict-list.mjs, macro-chapters.mjs, cross-asset.mjs); node scripts/ci-data-audit-contract-check.mjs; node scripts/ci-fold-kind-check.mjs; replay-v6086-r3-market
+- files: src/domain/content/face-terms.js, src/ui/components/macro-board.js, src/ui/components/macro-chapters.js, src/domain/macro/macro-chapters.js, src/domain/macro/macro-chain.js, src/domain/macro/macro-read.js, src/domain/macro/curve-basis.js, src/domain/macro/krw-decomposition.js, src/ui/components/krw-read.js, src/ui/components/rate-hub.js, src/ui/components/release-zone-bar.js, src/ui/components/event-briefs.js, index.html, scripts/unit-cases/macro-faces.mjs, scripts/unit-cases/verdict-list.mjs, scripts/unit-cases/macro-chapters.mjs, scripts/unit-cases/cross-asset.mjs, scripts/ci-data-audit-contract-check.mjs, scripts/ci-architecture-browser-check.mjs, _artifacts/ux-audit-20261202/tools/replay.mjs
+
+## P2920 - v60.86 - 기술적 분석 카드가 숫자 줄로 시작하고(뜻 없음), 대표 종목 카드에 읽기가 없고, 종목 분석이 쉼표로 이은 조건 목록과 '시세 서버 응답이 없어' 문구를 얼굴에 올림 (2026-12-05)
+
+- symptom/reproduction: 12/2 재연에서 지수 카드는 차트 아래 '50일선 -5.1% · 200일선 -2.7% 직전 스윙 고점 31,224(10/6) 못 넘음 · 저점 25,029(11/20) 지킴'만 있어 그 자리가 판정에 무슨 뜻인지 말하지 않았다('스윙'은 풀이 없음). 대표 종목 카드 열 개는 숫자만 있었고 머리는 몇 개가 50일선 아래인지만 말했다. 종목 분석 머리 뒤에 '150·200일선 아래, 200일선 하락, 50일선 약함, 50일선 아래, 52주 저점 근처, 52주 고점과 멂, 지수보다 약함'이 한 문장으로 이어지고, 바닥에 '시세 서버 응답이 없어 일봉 대신 발행된 스크리너 값을 보여 줍니다.'가 있었다. 반등 추적 줄과 '지난 하락과 비교' 블록은 위 카드·머리와 잇는 말이 없었다.
+- root_cause: market-candles의 카드 문단이 barsChartReading.facts(거리 숫자)와 교차 확인 줄을 그대로 그렸고, 카드 한 줄 읽기를 만드는 소유자가 없었다. stock-chart.js 대체 화면은 setupText의 조건 낱말을 쉼표로 이어 붙였다.
+- fix: market-charts.js cardReadLine(직전 저점 지킴/잃음 · 50일선 쪽 · 넘어야 할 직전 고점, 숫자 2개 이하, 지수 종가 카드는 교차 확인 행, 일봉 카드는 자기 스윙)과 stockCardLine(50일선 위·아래 → 지수를 받치는·끄는 쪽), 카드 순서 머리 → 한 줄 → 차트 → 약화 가격. 거리·직전 고점·저점은 카드 원자료 표로, '스윙'은 얼굴에서 '직전 고점·저점'. stockGroupSaid가 지수를 가장 크게 끄는 두 종목을 이름으로. 반등 추적 줄 뒤 reboundTieSaid(카드의 '추세 확인 전'과 잇는 절), '지난 하락과 비교' 앞 fallDepthSaid(과거 하락 순위 상위 1/3이면 깊은 편 → 하락의 무게가 실린 지수). 종목 분석 대체 화면 머리는 '200일선(장기 평균선) 아래라 하락 추세입니다 — 상승 추세 조건(오르는 종목이 갖춘 가격 조건)은 하나만 갖췄습니다.', 못 갖춘 조건은 쉬운 이름의 행(dl), 바닥은 '스크리너 종가 기준(12/2)'과 '일봉 차트 다시 불러오기'(이유는 버튼 hover). ci-chart-scale-browser-check는 일봉 없는 카드의 최근 종가 선(recentCloseSeries)을 허용하도록 맞춤.
+- violated_rule: 블록마다 숫자 앞에 뜻을 말하는 한 줄; 쉼표로 이은 조건 목록 금지; 못 한다는 문장은 얼굴 밖(DESIGN §6.1-8)
+- prevention: ci-esm-core-unit-check가 카드 한 줄(안쪽·저점 잃음·고점 넘음·일봉 카드는 자기 가격 단위), 종목 카드 한 줄, 대표 종목 머리의 끄는 종목 이름, 하락 깊이 읽기, 반등 잇는 절을 단정한다('v60.86 index card line …', 'v60.86 stock card line', 'v60.86 stock group head names the drag', 'v60.86 fall depth reading', 'v60.86 rebound tie clause'). ci-screen-structure-check --face-words --routes charts 0건, 종목 분석 머리 숫자 2개 이하(hard limit) 통과.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words --routes charts; node scripts/ci-chart-scale-browser-check.mjs; 재연 replay.mjs --clock 2250 --only charts-indexes,charts-stocks,charts-analysis --out replay-v6086-r2-themes
+- files: src/domain/technical/market-charts.js, src/ui/components/market-candles.js, src/ui/components/market-story.js, src/ui/components/stock-chart.js, src/ui/pages/charts.js, src/ui/styles/chart-quality.css, scripts/ci-esm-core-unit-check.mjs, scripts/ci-chart-scale-browser-check.mjs
+
+## P2919 - v60.86 - 지도·테마 순위·AI 공급망·한국·테마 상세 머리가 상태어나 숫자 목록으로 시작하고, 블록마다 앞뒤를 잇는 한 줄 읽기가 없었으며 AI 자금 고리가 '100bp'를 그대로 찍음 (2026-12-05)
+
+- symptom/reproduction: 12/2 재연에서 지도 머리는 섹터 수익률 나열, 테마 순위 머리는 순위 이동 숫자, AI 공급망 머리는 '조달·할인율 주도 하락' 판정어로 시작했고 자금 고리에 '100bp'·'+18bp'가 풀이 없이 나왔다(--face-words 실패 2건). 같은 테마의 1개월 수치가 순위 -4.7%p, 요약 -8.5%, 상세 -6.5%로 기준 표시 없이 보였다. 한국 탭은 한국 테마 블록이 머리를 가져가 미국→한국 연결 줄이 머리가 아니었고, 한국 반도체 상세 머리는 표 첫 줄이었다.
+- root_cause: 각 블록이 자기 판정어·수치 목록으로 시작했고 머리를 만드는 소유자가 블록마다 없었다. 자금 고리는 원자료 단위(bp)를 얼굴에 그대로 썼다.
+- fix: sector-map.js sectorMapHead(상위 열 곳 대 나머지 가중 수익률, 오른 종목 비율, 강·약 섹터 둘, 두 문장 숫자 둘)와 지도 아래 이름표 줄. theme-strength.js rankHead(양 끝 이름 + 몰린 묶음 이유)와 순위 이동 읽기 줄. ai-chain-flow.js 머리를 '주문 1년 전보다 증가, 분야 n개 중 d개 하락' + 뜻 한 문장으로, 가격·주문·자금 칸과 층 표에 읽기 줄, 층 판정어를 평이한 꼬리표로. ai-funding-chain.js bpToPp로 얼굴만 %p(원자료 표는 bp 유지). evidence-table·setup-board-view·themes-rotation·sectors.js에 비교·원인 읽기 줄과 열 기준 이름('1개월, S&P 500보다(%p)', '· 1개월 수익률'). themes.js 한국 탭 머리는 미국↔한국 연결 줄. 하루 자금 흐름이 없을 때 요약 머리는 sectors.js rotationQuadrantHead(앞선 섹터·힘 빠지는 섹터 + 앞선 수가 말하는 쏠림, 숫자 둘)로, 약 50일 상대강도 전문은 산점도 아래로(픽스처에서 머리 숫자 8개였음). AI 층 표는 제목·읽기·범례·표를 한 블록으로(폰 블록 8→7 한도). detail.js 상세 머리 '<테마>는 '<단계>' 단계입니다 — <뜻>. <주가×전망 문장>', 왜 읽기 '이익 전망 올린 종목 X개, 내린 종목 Y개 — 뜻', memberHead로 한국 테마 상세 머리(이번 주 중간값 대 3개월).
+- violated_rule: 머리 하나는 상태·이유·뜻을 두 문장 숫자 둘 안에; 블록마다 원인·비교·결과 한 줄; 풀이 없는 단위 금지
+- prevention: scripts/unit-cases/theme-faces.mjs가 bp→%p, 지도 머리 두 문장 숫자 둘, 순위 머리 양 끝·이유를 단정한다. scripts/unit-cases/ai-chain.mjs가 머리 꼬리표와 층 표 꼬리표를 새 말로 단정한다. --face-words는 themes·theme-detail·charts 0건.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words --routes themes,theme-detail,charts (PASS); node scripts/ci-boot-bundle-budget-check.mjs (535,562 / 539,500); 재연 replay-v6086-r2-themes 데스크톱·폰
+- files: src/ui/components/sector-map.js, src/ui/components/theme-strength.js, src/ui/components/ai-chain-flow.js, src/ui/components/ai-funding-chain.js, src/ui/components/evidence-table.js, src/ui/components/setup-board-view.js, src/ui/components/themes-rotation.js, src/ui/pages/themes.js, src/ui/pages/themes/sectors.js, src/ui/pages/themes/detail.js, src/ui/styles/themes-page.css, index.html, scripts/unit-cases/ai-chain.mjs, scripts/unit-cases/theme-faces.mjs
+
+## P2918 - v60.86 - 시나리오·한국 테마 카드가 숫자 잇기 문장과 '긴 추세 앞섬 미충족' 같은 규칙어로 시작해 단계의 뜻·이유·과거·바뀌는 조건이 섞여 있었음 (2026-12-05)
+
+- symptom/reproduction: 12/2 재연에서 필수소비재 카드는 단계 이름 뒤에 1주·1개월·3개월·6개월 수익률과 50일선 비율을 한 줄에 이어 쓰고, '긴 추세 앞섬 충족 · 조정이 무너지지 않음 충족 · 신용 안정 미충족'과 같은 단계 기록 집계, 대응별 득실을 같은 높이에 늘어놓았다. 단계가 무엇을 뜻하는지, 왜 그 단계인지, 과거에는 어땠는지, 무엇이 바뀌면 단계가 바뀌는지가 구분되지 않았다.
+- root_cause: theme-playbook-view.js themeCard가 플레이북 행의 필드를 차례대로 문단·통계 칸으로 그렸고, 단계 이름을 평이한 말로 옮기는 소유자가 없었다(basisText 규칙어가 얼굴까지 올라옴).
+- fix: src/domain/content/theme-stage-words.js(stagePlainClause: 단계 뜻을 미국 6개월·한국 3개월로, stageConditionPlain: 단계 조건을 평이한 말로). themeCard는 결론 한 줄('<테마>는 '<단계>' 단계입니다 — <뜻>. <왜>.') 뒤에 지금 단계 / 왜 / 과거에는 / 바뀌는 조건 네 묶음의 이름표 줄로 다시 짜고, 1주·3개월·단계 정의·조건 충족·전문가 기준·같은 단계 집계·과거 빈도·틀렸을 때의 폭·기회비용·대응 넷·표본·근거 종류는 원자료 표 접힘으로 옮겼다. 상세 화면 단계 줄도 같은 조건 말을 쓴다.
+- violated_rule: 얼굴은 결론 한 줄 + 이름표 줄, 한 문장 숫자 셋 이하, 원자료는 접힘
+- prevention: scripts/unit-cases/theme-faces.mjs가 단계 뜻의 기간(미국 6개월, 한국 3개월), 보류 단계의 빈 문장, 조건 말 변환을 단정한다. ci-screen-structure-check --face-words가 테마 화면의 머리 하나·풀이 없는 용어 0을 지킨다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/theme-faces.mjs); node scripts/ci-screen-structure-check.mjs --face-words --routes themes,theme-detail,charts; 재연 _artifacts/ux-audit-20261202/shots-after/replay-v6086-r2-themes/themes-scenario-*.png
+- files: src/domain/content/theme-stage-words.js, src/ui/components/theme-playbook-view.js, src/ui/styles/themes-page.css, scripts/unit-cases/theme-faces.mjs
+
+## P2917 - v60.86 - 스크리너 머리가 팩터 용어와 계산 수를 늘어놓고, 사후 검증이 결과의 쓰임을 말하지 않으며, 빈 포트폴리오 머리가 제목보다 큼 (2026-12-05)
+
+- symptom/reproduction: 후보 머리가 팩터 이름과 출처 연구를 그대로 보였고, 표 위 문구는 계산된 종목 수를 줄줄이 이었다. 사후 검증 머리는 t값과 표본을 늘어놓을 뿐 후보 목록을 어떻게 써야 하는지 말하지 않았다. 빈 포트폴리오는 28px 머리 아래 작은 제목이 따로 있어 위계가 뒤집혔고, 종목이 있는 포트폴리오 머리는 가장 크게 움직인 종목이 왜 움직였는지 말하지 않았다. AI 질문 칩 '내 포트폴리오 한쪽에 쏠려 있어?'는 질문 틀이 판단 질문으로 읽지 못했다('쏠림'만 맞음).
+- root_cause: preset-lessons.js에 쉬운 문장이 없어 머리가 연구 요약 문장을 썼고, validationConclusion은 통계 결과만 말했다. portfolio.js 빈 상태는 머리와 제목을 따로 그렸다.
+- fix: preset-lessons.js가 조건마다 face 문장과 presetMarketTie(지금 시장 판정과 조건이 잘 통한 환경의 관계)를 갖는다. table.js 머리는 '{n}종목 순위'만, 계산 수는 title로. filters.js 백분위 칩은 '상위 n% 안(백분위 v 이상)'. validationConclusion은 2문장·수치 2개로 결과와 후보 목록의 쓰임('살 종목이 아니라 차트와 재무로 확인할 출발점')을 말한다. 빈 포트폴리오는 머리 하나(제목 크기), 종목이 있으면 머리 둘째 문장이 가장 크게 움직인 종목의 이유(holdingWhySentence). 칩은 '내 포트폴리오 비중 괜찮아?', 재무 공시·스크리너 칩은 화면에 이미 찍힌 수치 대신 그 뜻을 묻는다.
+- violated_rule: 보기마다 머리 하나, 용어 없이, 결과는 그 쓰임까지(DESIGN §6.1-1, §6.1-5)
+- prevention: scripts/unit-cases/stock-face-heads.mjs가 사후 검증 머리(후보 목록의 쓰임, 2문장·수치 2개)와 포트폴리오 이유 문장을 단정하고, ci-esm-core-unit-check의 presetHeadLine 단정이 쉬운 문장과 팩터·연구자 이름 없음을, ci-screener-presentation-check 'v60.86 the counts chain moved to the kicker title'이 머리 수를 단정한다. chat-answer-shapes가 칩이 선언한 답 모양으로 가는지 단정한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screener-presentation-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words --routes screener,portfolio,ai-panel
+- files: src/domain/screener/preset-lessons.js, src/ui/pages/screener/table.js, src/ui/pages/screener/filters.js, src/ui/components/screener-validation.js, src/ui/pages/portfolio.js, src/domain/ai/screen-questions.js, scripts/ci-esm-core-unit-check.mjs, scripts/ci-screener-presentation-check.mjs
+
+## P2916 - v60.86 - 재무 공시·개요·사업에 영어 라벨과 풀이 없는 용어가 남고, 한국 재무 공시에는 머리가 없음 (2026-12-05)
+
+- symptom/reproduction: face-words 기준선에서 fundamental-005930.KS가 머리 없음(b-head, c-rule-head), fundamental-S가 PER 풀이 없음으로 실패했다. CRM 이번 실적 표가 '희석 EPS, 비GAAP', 사업 보기가 'Agentforce Apps'·'DS' 같은 영어 부문명을 그대로 보였고, 쟁점과 전망의 배수 경로가 'Forward PER 37.4배가 동종 중앙값…'으로 시작했다. 개요는 재무 공시의 세 판정과 이어지지 않았다.
+- root_cause: 한국 재무 공시는 연간 원문이 없다는 안내만 그리고 회사 발표 실적에서 머리를 만들지 않았다. 지표 이름·부문 이름은 원자료 문자열을 그대로 칠했고, 같은 테마 비교표 머리는 약어만 썼다. 세 판정 문장(VERDICT_HEAD)은 fiscal-read.js 안에만 있어 개요가 쓸 수 없었다.
+- fix: company-overview.js(domain) storyResultHead가 한국 종목 머리를 회사 발표 실적에서 만든다('3Q26 회사 발표 기준, 매출이 1년 전 같은 분기보다 127% 늘었고 영업이익률은 55%로 흑자입니다.'). verdicts.js가 VERDICT_HEAD·verdictHead·reportCashSaid를 갖고, fiscal-read.js verdictsFor로 개요 '돈' 절이 재무 공시 판정 한 줄로 시작한다. display-names.js metricFaceName(주당순이익(일회성 항목 제외) 등)을 event-briefs.js 표가 쓰고, segment-names.js SEGMENT_BASE_KO가 부문명을 한국어로 바꾼다. 비교표 머리는 자기자본이익률(ROE)·이익 대비 주가(PER)·매출 대비 주가(PSR), 배수 경로는 '예상 이익 대비 주가(Forward PER)'로 연다. 한국 안내는 '위 실적은 회사 발표 기준입니다…'로 바꿨다. 공시가 있는 미국 종목의 '실적과 현금'은 현금을 쓴 곳만 화면에 두고, 조사 글(회사 발표 요약·업종 숫자·시장 예상, 한 문장 14개 수치와 자료처 이름 포함)을 출처 접힘으로 옮겨 AAPL 휴대폰 길이를 16.9→16.2화면으로 줄였다(세 판정 유지).
+- violated_rule: 화면 라벨은 한국어, 용어는 처음 나올 때 풀이; 머리가 없는 보기는 '못 함' 문장 대신 자료로 만든 규칙 머리
+- prevention: ci-screen-structure-check --face-words가 ticker·fundamental 경로에서 0 실패(a-term, b-head, c-rule-head)를 단정한다(이전 코드 6 실패). scripts/unit-cases/stock-face-heads.mjs가 metricFaceName, 부문 한국어 이름, 판정 없는 머리가 빈 문자열임을 단정한다.
+- verification/residual: node scripts/ci-screen-structure-check.mjs --face-words --routes ticker,fundamental; node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-company-profile-contract-check.mjs
+- files: src/domain/entity/company-overview.js, src/ui/components/company-overview.js, src/domain/fundamental/verdicts.js, src/ui/components/fiscal-read.js, src/ui/pages/entity.js, src/domain/content/display-names.js, src/ui/components/event-briefs.js, src/domain/entity/segment-names.js, src/ui/components/fundamental-analysis-cards.js, src/domain/fundamental/stock-lens.js, scripts/ci-section-visual-contract.mjs
+
+## P2915 - v60.86 - 종목 머리가 문장 없이 수치를 이어 붙이고, 밸류에이션·다음 확인이 한 줄에 섞여 '무슨 일이 왜, 그래서'가 읽히지 않음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재생에서 CRM 개요 머리가 '12/2 장 마감 뒤 실적, 장전 -9.0%'처럼 수치 조각으로 시작하고, 원인·결과·반응·시가총액·PER·다음 실적 날짜 미발표가 한 덩어리로 이어졌다. MDB는 세션 줄에서 '12/2 -19.4%'를 두 번 말했고, PATH는 '5번째로 낮아 … 무거운 편'처럼 순위와 부담이 거꾸로 읽혔다. 005930.KS 머리는 12/3 코스피 움직임을 말하지 않았다.
+- root_cause: ticker-context.js가 stockReadLead의 절(event/session/cause/meaning/next)을 차례로 이어 붙일 뿐 보기 하나의 머리(2문장·수치 2개)를 만드는 주인이 없었다. 밸류에이션 줄(keyMetricsLine)은 값과 기준 메모를 한 문자열로 만들어 의미 문장을 붙일 자리가 없었고, peerValuationWord는 중앙값 위에서도 아래부터 셌다.
+- fix: stock-read-lead.js stockHead가 보기 머리를 만든다: 장 마감 뒤 실적('…을 냈고, 장전 -9.0%입니다'), 첫 거래일 실적, 원인 장부·사건('…소식에 내렸습니다'), 그 밖엔 테마·지수 대비 문장, 둘째 문장은 실적 판정(숫자↔주가 간극과 보도 이유) 또는 이후 지수 움직임. 머리가 말한 수치·관계는 아래 줄에서 반복하지 않는다(hasMove/hasRelation). ticker-context.js는 #ticker-hero-read(머리→원인→세션→결과→월간 맥락)와 #ticker-hero-next(다음 확인 한 줄)로 나눠 칠하고, index.html이 그 사이에 #ticker-hero-valuation을 둔다. company-analysis.js keyMetrics가 라벨 붙은 칸(시가총액 / 이익 대비 주가 / 예상 이익 대비 주가 / 매출 대비 주가 / 배당, 기준은 title)과 업종 순위 의미 한 줄을 그린다. peerValuationWord는 중앙값 위에서 위부터 센다. '다음 실적 날짜 미발표'는 화면에서 내렸다.
+- violated_rule: 보기마다 머리 하나: 2문장·수치 2개, 무슨 일이 왜 그리고 그래서(DESIGN §6.1-1)
+- prevention: scripts/unit-cases/stock-face-heads.mjs가 머리 문장(움직임만 알 때 '11/23 +19.0% 올랐습니다.', 원인 장부 머리 2문장·수치 2개 이하), 중앙값 위 순위가 위부터 세고 부담을 말함을 단정한다(이전 코드는 첫 단정에서 실패). ci-day-cause-check 'v60.51 MU'가 문장 머리를 단정한다. reflection-coverage.mjs ABSENCE_BLOCKS가 새 두 부분(#ticker-hero-read/#ticker-hero-next)을 읽는다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/stock-face-heads.mjs); node scripts/ci-day-cause-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words --routes ticker; replay-me.mjs --out replay-v6086-r2-stock
+- files: src/domain/entity/stock-read-lead.js, src/domain/entity/stock-report-tie.js, src/ui/components/ticker-context.js, src/ui/components/company-analysis.js, src/domain/fundamental/stock-lens.js, src/ui/styles/company-overview.css, src/ui/styles/page-views.css, index.html, scripts/ci-day-cause-check.mjs, scripts/lib/reflection-coverage.mjs, scripts/unit-cases/stock-face-heads.mjs
+
+## P2914 - v60.86 - 시장 구조 읽기를 행으로 나눌 때 '다음 확인:'이 '다'·'음' 행과 '확인' 행으로 쪼개짐 (2026-12-05)
+
+- symptom/reproduction: 시장 폭 › 지금 시장 구조 카드의 읽기를 확인/반증/다음 확인 행으로 나누는 postureParts가 '다음 확인: 12/4 고용'을 ['다','음']과 ['확인','12/4 고용'] 두 행으로 만들었다(검사 고정 중 발견, 배포 전).
+- root_cause: 분할 정규식 /\s(?=(?:확인|반증|다음 확인): )/가 '다음'과 '확인:' 사이의 공백에서도 맞았다.
+- fix: 앞말이 '다음'인 공백에서는 나누지 않는다: /(?<!다음)\s(?=(?:확인|반증|다음 확인): )/.
+- violated_rule: 라벨 행 분할은 라벨 전체를 한 단위로 읽는다
+- prevention: scripts/ci-narrative-bridges-check.mjs 'v60.86 the structure reading's labelled parts are rows'가 '다음 확인'을 포함한 세 라벨이 정확히 세 행인지 본다.
+- verification/residual: node scripts/ci-narrative-bridges-check.mjs
+- files: src/ui/components/market-structure.js, scripts/ci-narrative-bridges-check.mjs
+
+## P2913 - v60.86 - 면에 '수집됐습니다·계산하지 않습니다·기록 대기' 문장이 섬 (2026-12-05)
+
+- symptom/reproduction: 12/3 재생: 뉴스 › 시황 회차 요약이 '…로 움직였고, 이 시간대 주요 헤드라인 6건이 수집됐습니다'로 칩과 같은 수치를 되풀이했고, 매크로 › 지표와 발표의 CPI 카드 수치 줄에 '10월분 전년 대비는 1년 전 같은 달 지수가 없어 계산하지 않습니다'가 섰다. 자산군의 빈 상태는 '자산별 종가 기록 대기', 빈 회차는 '헤드라인 수집에 실패했습니다'였다.
+- root_cause: 생산자 규칙 요약과 보드의 보류 이유 문장을 렌더러가 그대로 면에 찍었다. 무엇이 비었는지는 방법·hover의 몫인데 면 문장으로 흘렀다.
+- fix: market-timeline.js slotSummaryText가 수집 꼬리를 떼고, 칩만 되풀이하는 규칙 요약은 그리지 않는다; 빈 회차는 '이 시간대 주요 헤드라인 없음'(실패 이유는 hover). macro-releases.js는 CPI 비교 이유를 item.note로 옮기고 event-briefs.js가 카드의 '계산 기준' 방법 접기에 둔다. 자산군 빈 상태는 '기록 없음'.
+- violated_rule: 면에는 '할 수 없음·대기·수집' 문장을 두지 않는다 — 빈 이유는 접기·hover
+- prevention: scripts/ci-narrative-bridges-check.mjs 'v60.86 a rule summary that only restates the chips is not drawn', 'v60.86 the collection tail leaves the slot summary', 'v60.86 the CPI comparator note is off the figure line'; scripts/ci-codex-structure-regression-fixture.mjs 'v60.86 the comparator-gap reason is not on the figure line'
+- verification/residual: node scripts/ci-narrative-bridges-check.mjs; node scripts/ci-codex-structure-regression-fixture.mjs
+- files: src/ui/components/market-timeline.js, src/domain/briefing/macro-releases.js, src/ui/components/event-briefs.js, src/ui/components/macro-board.js, scripts/ci-narrative-bridges-check.mjs, scripts/ci-codex-structure-regression-fixture.mjs
+
+## P2912 - v60.86 - 시장·매크로 화면의 머리와 블록이 상태어와 수치 사슬로만 서고, 왜·무슨 뜻·다음이 다른 블록에 흩어짐 (2026-12-05)
+
+- symptom/reproduction: 12/3 22:50 재생: 오늘의 머리 블록이 시계에 따라 둘째로 밀렸고, 시나리오 카드의 판단 틀은 한 문단에 수치 8개 이상, 발표 탭은 '예상을 넘긴 실적…' 긴 문장이 블록 중간에 묻혔다. 시장 폭 구조 카드는 '확인: … 반증: … 다음 확인: …'을 한 문단으로 읽게 했고, 시장 상태 › 지금의 주도주 줄은 '이탈 / 엇갈림' 상태어뿐이었다. 금리 머리는 '+13bp', 자산군 머리는 강한·약한 자산 이름만, SOFR 줄은 맥락 없는 수치였다. 투자 심리 머리는 냉각 절과 공포·탐욕 절이 같은 화면에 두 번 섰다.
+- root_cause: 블록마다 상태어와 수치를 찍는 것까지가 렌더러의 몫이었고, 읽기 한 줄(원인·비교·결과)을 만드는 자리가 없었다. 단위는 claim의 bp를 그대로 찍었고, 판단 틀은 문장 합성 하나만 있었다.
+- fix: 오늘: 머리 블록은 항상 첫째, 시계가 올리는 블록은 둘째; 오늘 밤과 다음 일정이 next 절로 연다. 시나리오와 전망: 머리는 '조건이 가장 많이 맞는 시나리오 … 다음 갈림길'로, 한국 쪽 고리 다리를 머리 다음 줄로; 판단 틀은 decisionFrameRows 표(비슷한 때 / 평소·지금)와 빗나가는 조건·맞바꾸는 것 행, 긴 문장은 원자료 접기로. 뉴스 › 발표: beatButFellSaid 두 수치 머리, 실적 뒤 반응은 두 행. 시장 폭: 구조 카드 첫 문장 + 확인/반증/다음 확인/틀렸다는 신호 행, 추세 조건 블록에 읽기 줄. 투자 심리: 머리는 공포·탐욕 대 판정, 냉각 절은 가격 온도 블록의 읽기 줄. 시장 상태 › 지금: 주도주·돈의 방향 한 줄 읽기(leadershipSaid). 매크로: 사슬 값과 화면 머리의 bp는 faceUnits로 %p, 자금 배관 제목은 '단기 자금 시장'. 금리와 환율: 자산군 머리에 순위가 주식에 주는 뜻(assetsMeaning), 관계 상태어에 풀이, SOFR 줄은 같은 석 달 S&P 500과 비교. 브리핑 칩·5거래일 줄·움직인 것 수치는 %p.
+- violated_rule: 블록은 한 줄 읽기(원인·비교·결과)로 열고, 한 문장 수치는 셋까지, 수치 사슬은 이름 붙은 행으로 (DESIGN §6)
+- prevention: scripts/ci-narrative-bridges-check.mjs 'v60.86 market faces' 검사가 faceUnits·발표 머리 수치 수·주도주 읽기·자산군 뜻·구조 행 분리·next 절·판단 틀 표를 고정한다; ci-screen-structure-check --face-words가 bp 미풀이를 잡는다.
+- verification/residual: node scripts/ci-narrative-bridges-check.mjs; node scripts/ci-day-cause-check.mjs; node scripts/ci-market-story-check.mjs; node scripts/ci-codex-structure-regression-fixture.mjs; node scripts/ci-screen-structure-check.mjs --face-words; 재생 _artifacts/ux-audit-20261202/shots-after/replay-v6086-r2-market/
+- files: src/ui/components/home-face.js, src/domain/market/story/day-narrative.js, src/domain/content/face-terms.js, src/ui/components/macro-board.js, src/domain/scenarios/decision-frame.js, src/ui/components/decision-frame.js, src/ui/components/macro-crossroads.js, src/domain/scenarios/macro-crossroads.js, src/ui/components/market-story.js, src/ui/components/market-regime.js, src/domain/briefing/event-aftermath.js, src/ui/components/event-briefs.js, src/ui/components/market-structure.js, src/ui/components/setup-board-view.js, src/ui/components/story-tie.js, src/ui/components/sentiment-board.js, src/domain/market/story/bridges.js, src/ui/components/market-temperature.js, src/domain/macro/macro-chapters.js, src/ui/components/briefing-report.js, src/ui/components/briefing-day.js, src/ui/styles/regime-quality.css, src/ui/styles/page-views.css, src/ui/styles/setup-board.css, src/ui/styles/responsive.css, scripts/ci-narrative-bridges-check.mjs, scripts/ci-day-cause-check.mjs, scripts/unit-cases/verdict-list.mjs
+
+## P2911 - v60.86 - 만료된 일정 행 nvda-house-interview-20261201이 레지스트리에 남음, 검사 두 개가 그 행에 기대어 있음 (2026-12-05)
+
+- symptom/reproduction: 12/1 하원 인터뷰 행이 만료(12/3) 뒤에도 scheduled-events.js에 남아 레지스트리 검사가 경고했다. 행을 지우자 ci-market-session-contract-check의 v60.76 검사 두 개가 실제 레지스트리의 그 행을 전제로 해 실패했다.
+- root_cause: 검사가 고정 사본 대신 바뀌는 레지스트리를 읽었다.
+- fix: 행을 지웠다. buildBriefingSchedule이 registry를, weekAhead가 scheduled(storyEventsOf(registry))를 인자로 받고, 검사는 지운 행을 고정 사본(CLOSED_HEARING)으로 넣어 같은 성질을 본다.
+- violated_rule: 검사는 자기 행을 말한다 — 바뀌는 레지스트리가 검사 분기를 고르지 않는다
+- prevention: ci-market-session-contract-check 'v60.86 an expired registry row is removed (the registry check warns from its expiry day)'(HEAD 레지스트리에는 행이 있어 실패함을 확인).
+- verification/residual: node scripts/ci-market-session-contract-check.mjs
+- files: src/domain/briefing/scheduled-events.js, src/domain/briefing/schedule.js, src/domain/market/story/market-story.js, scripts/ci-market-session-contract-check.mjs
+
+## P2910 - v60.86 - 차트 화면 ResizeObserver 루프 오류와 폰·태블릿에서 값 근거 카드가 탭 직후 닫힘 (2026-12-05)
+
+- symptom/reproduction: ① #charts?view=stocks/technical에서 'ResizeObserver loop completed with undelivered notifications' 콘솔 오류가 반복됐다(반영성 스윕 charts·technical 2종목 A패스에서 24건). ② 브라우저 라이브 데이터 감시(run 47324029328)가 phone390/tablet768에서 설명된 요소를 탭한 뒤 #aio-basis-card가 숨겨졌다고 실패했다.
+- root_cause: ① market-candles의 ResizeObserver 콜백이 같은 프레임 안에서 차트를 그려 관찰 대상 크기를 다시 바꿨다. ② 값 근거 카드는 스크롤 이벤트마다 닫혔는데, 탭 뒤 늦게 그려진 블록이 스크롤 고정(scroll anchoring)으로 #main-content를 조금 옮겨도 스크롤로 잡혔다.
+- fix: ① 콜백은 그리기를 requestAnimationFrame으로 미루고 한 번만 예약한다. ② 스크롤 때 기준 요소가 아직 화면에 있으면 카드를 그 자리로 다시 놓고, 기준 요소가 화면 밖으로 나가거나 분리됐을 때만 닫는다.
+- violated_rule: 관찰 콜백은 관찰 대상을 같은 프레임에 바꾸지 않는다; 사용자 동작이 아닌 레이아웃 이동이 열린 카드를 닫지 않는다
+- prevention: ① ci-reflection-browser-sweep의 콘솔 오류 집계가 지킨다(변경 전 24건, 변경 후 0건). ② 기존 responsive 감시 단정 'a tap on an explained page element must leave #aio-basis-card visible'. 로컬 탐침: #main-content를 40px 스크롤하면 이전 코드는 카드를 닫고 새 코드는 유지, 3000px이면 둘 다 닫음. CI 감시에서 재현은 아직 확인하지 못했다.
+- verification/residual: node scripts/ci-reflection-browser-sweep.mjs --routes charts,technical --symbols 2 --passes A; Browser live-data watchdog 다음 실행
+- files: src/ui/components/market-candles.js, src/ui/components/value-basis.js
+
+## P2909 - v60.86 - 한국 스크리너 행에 종가(valuationPrice)가 없어 종가 읽기가 비어 있음 (2026-12-05)
+
+- symptom/reproduction: 한국 행은 가격 이력(closes)을 받지만 미국 행과 같은 이름의 종가 필드(valuationPrice·valuationPriceBasis)가 없어 listing-close 읽기가 한국 종목 종가를 보여 주지 못했다.
+- root_cause: 미국 행은 밸류에이션 경로가 종가를 쓰지만, 밸류에이션 원천이 없는 한국 행에는 종가를 쓰는 경로가 없었다.
+- fix: screener 생산자가 한국 행(listingMarket 'KR')에 마지막 종가를 valuationPrice로, 기준을 'session-close'로 쓴다. 읽는 쪽(listing-close.js)은 이미 factorSessionDate로 날짜를 붙여 읽어 바꾸지 않았다. PER·PBR은 받는 원천(Yahoo 차트, 네이버 일별 시세)이 가격만 주므로 쓰지 않는다 — 새 원천이 필요하다.
+- violated_rule: 같은 뜻의 필드는 시장과 무관하게 같은 이름으로 쓴다
+- prevention: 새 검사 없음. 다음 refresh-screener 실행 뒤 한국 행에 _valuationPrice가 생기는지 확인이 필요하다(로컬에서 생산자를 네트워크 없이 돌리지 않음).
+- verification/residual: 다음 refresh-screener 실행 뒤 public-data 한국 행 valuationPrice 확인
+- files: scripts/producer/screener.mjs
+
+## P2908 - v60.86 - 거래소 목록에서 빠진 지수 구성 종목 AES·TECH가 스크리너 유니버스에 남음 (2026-12-05)
+
+- symptom/reproduction: us-listings의 coreMissing(거래소 디렉터리가 더 이상 싣지 않는 지수 구성 종목)에 AES·TECH가 있었지만 SCREENER_DB와 screener-universe.json에 남아 가격 없는 행으로 순위·테마 표에 섞였다. 유니버스 검토 보고서도 coreMissing을 보여 주지 않았다.
+- root_cause: coreMissing은 계산만 되고 유니버스·검토 보고서와 연결되지 않았다.
+- fix: SCREENER_DB와 '유틸리티확장' 테마에서 AES·TECH를 지우고 sync-screener-universe로 유니버스를 다시 썼다(1155행). build-universe-review가 coreMissing과 유니버스에 남은 것을 표와 절로 보여 준다.
+- violated_rule: 거래소가 내린 종목은 유니버스에 남지 않는다
+- prevention: ci-us-listings-check 'v60.86 no coreMissing (delisted index member) symbol stays in SCREENER_DB'가 SCREENER_DB를 읽어 coreMissing과 겹치면 실패한다(HEAD 유니버스에서 ['AES','TECH']로 실패함을 확인).
+- verification/residual: node scripts/ci-us-listings-check.mjs; node scripts/sync-screener-universe.mjs --check
+- files: js/aio-data.js, public-data/screener-universe.json, scripts/build-universe-review.mjs, scripts/ci-us-listings-check.mjs
+
+## P2907 - v60.86 - 이더리움이 history.json 열이 없어 일별 비교·하루 원인에서 빠짐 (2026-12-05)
+
+- symptom/reproduction: 시장 도구 표에 ETH-USD가 있지만 history.json에는 eth 열이 없어 일별 등락·하루 원인 자산표·24시간 세션 판정이 이더리움을 다루지 못했다.
+- root_cause: history 생산자(HIST_SYMBOLS/HIST_FIELDS/타당 범위/비미국 세션 필드)와 24시간 필드 집합이 btc 하나로 쓰였다.
+- fix: history.mjs에 ETH-USD→eth, 타당 범위 10~200,000, 비미국 세션 필드를 더했다. close-series·history-session의 24시간 필드를 btc·eth로, facts.js ASSETS와 market-instruments의 field를 맞췄다. 읽는 쪽은 eth가 없는 예전 행을 빈 값으로 둔다.
+- violated_rule: 도구 표의 자산은 history 열과 24시간 필드 집합이 같은 목록을 쓴다
+- prevention: ci-history-field-time-contract-check가 24시간 필드를 'btc,eth'로 고정한다(이전 코드는 'btc'로 실패). 열 누락 규칙은 값이 한 번이라도 있는 열에만 적용해 첫 백필 전 eth를 결함으로 보지 않는다. history 세션 모델 검사 통과. unit-cases/instrument-closes는 도구 표 20개 열이 history에 있거나, 생산자 HIST_FIELDS에 있고 어느 행에도 키가 없는(첫 수집 전) 경우만 허용한다.
+- verification/residual: node scripts/ci-history-field-time-contract-check.mjs; node scripts/ci-history-session-model-check.mjs
+- files: scripts/producer/history.mjs, src/domain/market/session/close-series.js, src/domain/market/session/history-session.js, src/domain/market/day/facts.js, src/domain/instruments/market-instruments.js, scripts/ci-history-field-time-contract-check.mjs, scripts/unit-cases/instrument-closes.mjs
+
+## P2906 - v60.86 - SKEW·VIX9D·MOVE가 현금 지수 목록에 없어 정규장 종가가 늦은 시세로 읽힘 (2026-12-05)
+
+- symptom/reproduction: ^SKEW·^VIX9D·^MOVE는 장 마감 15~60분 뒤 확정치가 찍히는데 US_CASH_INDEX에 없어 isLatestUsRegularClose가 이를 정규장 종가로 인정하지 않았고, 확정 후에도 두 시간가량 늦은 시세처럼 다뤄졌다(history.json 11/27~12/03 스탬프).
+- root_cause: 현금 지수 목록이 주가 지수 여섯 개로만 쓰였고, 파생 변동성·채권 변동성 지수는 빠졌다.
+- fix: US_CASH_INDEX에 SKEW·VIX9D·MOVE를 더했다(market-calendar.js).
+- violated_rule: 정규장 종가로 확정되는 미국 지수는 모두 현금 지수 목록에 있다
+- prevention: ci-market-session-model-check에 세 지수의 실제 확정 지연(15·18·60분)을 넣고, 변이 '미국 현금 지수 목록 v60.86 이전(SKEW·VIX9D·MOVE 누락)'이 S2:^VIX9D,^MOVE,^SKEW로 깨지는 것을 단정한다(이전 목록을 되살린 사본에서 실패함을 실행으로 확인).
+- verification/residual: node scripts/ci-market-session-model-check.mjs
+- files: src/domain/market/session/market-calendar.js, scripts/ci-market-session-model-check.mjs
+
+## P2905 - v60.86 - 매크로 발표 카드가 받은 목표 대비 원자료(raw)를 그리지 않음 + 쓰지 않는 함수 두 개 (2026-12-05)
+
+- symptom/reproduction: event-briefs의 macro-releases 행은 raw(목표 대비 원자료 행)를 실어 오지만 카드는 이를 어디에도 그리지 않았다. quoteMeaningMismatch(event-briefs.js)와 plainResult(brief-read.js, event-briefs.js 재수출)는 호출하는 곳이 없었다.
+- root_cause: 생산자가 raw를 추가할 때 카드 렌더러에 접힌 원자료 표 연결이 빠졌다. 두 함수는 이전 문장 경로가 지워진 뒤 남았다.
+- fix: macroNode가 release.raw가 있으면 접힌 '목표 대비' 원자료 표(kindFold raw-table + rawTable)를 붙인다. quoteMeaningMismatch와 그 보조(SCALE_OF·SCALED_RE·scaledAmounts), plainResult와 RESULT_SUBJECT, 재수출을 지웠다.
+- violated_rule: 생산자가 싣는 필드는 화면이 읽는다; 호출 없는 코드는 남기지 않는다
+- prevention: 새 검사 없음. 접힌 표는 기존 화면 구조·원자료 접기 검사(ci-screen-structure-check)와 contracts 묶음이 지킨다; 지운 함수는 grep으로 호출 0을 확인했다.
+- verification/residual: node scripts/qa-runner.mjs contracts
+- files: src/ui/components/event-briefs.js, src/domain/briefing/event-briefs.js, src/domain/briefing/brief-read.js
+
+## P2904 - v60.86 - 공용 원시 함수 래칫 위반 6곳(행 숫자 직접 읽기·날짜 정규식·분기 계산 중복) (2026-12-05)
+
+- symptom/reproduction: ci-shared-primitive-ratchet이 6곳을 새 위반으로 잡았다: verdicts.js가 row.pe를 Number로 직접 읽음, stock-session-tie.js가 ret1m을 직접 읽음, story-reconcile.js·entity.js가 날짜 정규식을 손으로 씀, verdicts.js와 company-analysis.js가 최근 1년 일회성 분기 판정을 각자 계산.
+- root_cause: 스크리너 숫자 열은 readRowNumber가 기준(표시/계산)을 정하고, ISO 날짜는 session-date의 함수가 판정한다는 규칙을 새 코드가 우회했다. 일회성 분기 창(360일)은 두 화면에 따로 쓰여 한쪽만 바뀔 수 있었다.
+- fix: verdicts.js는 readRowNumber(row,'pe','display')만, stock-session-tie.js는 readRowNumber(row,'ret1m','calculation')를 쓴다. session-date.js에 firstIsoDay를 두고 story-reconcile.js가, entity.js는 isIsoDay를 쓴다. quarter-read.js에 TRAILING_QUARTERS_DAYS·oneOffInTrailing을 두고 두 화면이 함께 부른다.
+- violated_rule: 숫자 행 읽기·날짜 판정·분기 창은 한 곳에서 정한다
+- prevention: 기존 ci-shared-primitive-ratchet이 그대로 지킨다(변경 전 6건 실패, 변경 후 통과, 기준선은 다시 쓰지 않음).
+- verification/residual: node scripts/ci-shared-primitive-ratchet-check.mjs
+- files: src/domain/fundamental/quarter-read.js, src/domain/fundamental/verdicts.js, src/ui/components/company-analysis.js, src/domain/entity/stock-session-tie.js, src/domain/shared/session-date.js, src/domain/market/story/story-reconcile.js, src/ui/pages/entity.js
+
+## P2903 - v60.86 - 첫 화면 지연 JS가 566,851B로 예산 535,000B를 넘음 (2026-12-05)
+
+- symptom/reproduction: ci-boot-interaction-check의 lazy JS 합계가 566,851B로 예산 535,000B를 31.8KB 넘었다. 예산을 올리지 않고 첫 화면이 실제로 쓰지 않는 코드를 첫 화면에서 빼야 했다.
+- root_cause: 첫 화면 청크가 쓰지 않는 코드를 끌고 왔다. ① why-rows가 실적 한 줄(resultPlain) 하나를 위해 stock-report-tie 전체(종목 화면 전용)를 가져왔다. ② 용어집 모달, RRG 보기 전환, 한국 테마 점진 표시, 가이드 장 정리, 펀더멘털 검색, 스크리너 FMP 상태가 해당 화면이 열리지 않아도 부팅 때 설치됐다. ③ 오늘 화면의 확인 판정(confirmedVerdict)이 market-investigation 컴포넌트 전체를 통해 들어왔다. ④ 시장 상태 화면이 다음 단계 링크 목록(regimeFlow)을 계산해 은퇴한 호스트에 넘겼는데, renderNextSteps는 그 목록을 받지 않고 호스트를 비운다 — 계산과 page-flow.js 청크(13.6KB)가 쓸모없이 실렸다.
+- fix: 실적 한 줄 계산을 src/domain/entity/report-result.js로 옮겨 why-rows와 stock-report-tie가 함께 읽는다. 용어집 모달·RRG·한국 테마·가이드 장·펀더멘털 검색은 처음 쓸 때 dynamic import로 불러오고(용어집 닫기·분류·전체 보기 액션은 bridges가 위임 액션으로 한 번만 등록 — ci-action-registry-check '한 액션 한 등록 모듈' 통과), 스크리너 FMP 상태는 스크리너 화면이 보일 때만 그린다. confirmedVerdict는 데이터 층(src/data/server-investigation.js)에 두고 home-face가 그쪽을 바로 불러온다. 시장 상태 화면은 은퇴한 호스트를 비우기만 하고, 호출자가 없어진 regimeFlow·AXIS_ROUTES를 지웠다.
+- violated_rule: 첫 화면 청크는 첫 화면이 그리는 코드만 싣는다
+- prevention: 기존 예산 게이트 ci-boot-interaction-check(lazy JS ≤ 535,000B)가 그대로 지킨다. 변경 전 566,851B로 실패, 변경 후 로컬 521,304B로 통과(여유 약 13.7KB; 같은 시간 다른 스레드의 서술 면 파일 day-narrative·bridges·cause-topics가 늘고 있다). 예산 파일은 건드리지 않았다.
+- verification/residual: node scripts/ci-boot-interaction-check.mjs
+- files: src/domain/entity/report-result.js, src/domain/entity/stock-report-tie.js, src/domain/market/day/why-rows.js, src/ui/knowledge/glossary-modal.js, src/app/legacy-screen-bridges.js, src/data/server-investigation.js, src/ui/components/market-investigation.js, src/ui/components/home-face.js, src/ui/components/market-regime.js, src/domain/market/story/page-flow.js
+
+## P2902 - v60.86 - refresh-screener가 그날 자료 상태에 걸린 고정 검사 두 개로 4번 실패해 한국 12/3 가격이 하루 빠짐 (2026-12-05)
+
+- symptom/reproduction: 12/3 07:25·08:20·09:25Z 세 번은 ci-scenario-guidance-fixture 'P1743: lead and theme-stage changes are logged'에서, 21:13Z는 ci-candidate-archive-check 'a KR-only model change left the pooled identity unchanged'에서 실패했다(run 47057833279, 47065689199, 47075908314, 47204242121). 실패한 실행은 자료를 올리지 않아 한국 종목 12/3 가격이 스크리너 행에 없었다.
+- root_cause: 두 검사가 그날 자료로 만든 상태에 기대었다. ① 모든 테마의 단계가 보류된 날(미국은 RSP, 새 한국 행은 코스피 종가 반영 전) 대체 경로가 themes[0]에 단계만 주고 비교 기준(benchmark)은 주지 않아 diffSnapshots가 비교하지 않았다. ② 한국 행이 한 세션 뒤처져(①의 결과) 한국 순위가 없을 때 검사가 순위 없는 시장을 바꿔 보고 정체성이 그대로라고 실패했다(그 시장은 설계대로 정체성에서 빠진다).
+- fix: ① 대체 경로가 단계와 기준을 함께 주고, 같은 검사를 '모든 테마 보류' 사본에서도 돌린다. ② 정체성 검사는 순위가 있는 시장만 바꾸고, 고정된 두 시장 순위에서 항상 돈다. 그림자 기록 검사의 한국 변경도 순위 있는 모델로 둔다.
+- violated_rule: 검사는 자기 행을 말한다 — 그날 자료가 검사 분기를 고르지 않는다
+- prevention: ci-scenario-guidance-fixture가 'every theme withheld' 사본과 '기준 없는 단계는 이동으로 기록되지 않음'을 단정한다(이전 대체 경로는 이 사본에서 theme 이동 없음으로 실패). ci-candidate-archive-check가 고정 두 시장 순위로 정체성 성질을 보고, 12/3 21:19Z 상태(한국 행 12/2, now 21:19Z)에서 통과한다(이전 검사는 같은 상태에서 실패, 재현함).
+- verification/residual: node scripts/ci-scenario-guidance-fixture.mjs; node scripts/ci-candidate-archive-check.mjs
+- files: scripts/ci-scenario-guidance-fixture.mjs, scripts/ci-candidate-archive-check.mjs
+
+## P2901 - v60.86 - 한 문장에 숫자 네 개 이상 — 한국 수급·미국장-한국장 줄과 테마 실적 줄 (2026-12-05)
+
+- symptom/reproduction: 12/3 한국 보기의 수급 줄이 '외국인은 코스피에서 12/3 +1.0조, 한 주 합 …, 한 달 합 …입니다'로 날짜와 금액 셋을 한 문장에 담았고, 미국장-한국장 줄은 날짜 둘과 등락 둘을 한 문장에 담았다. 테마 소프트웨어 상세의 실적 줄은 세 회사 반응과 날짜를 한 문장에 늘어놓았다.
+- root_cause: korea-link-words.js 문형과 detail.js themeCatalysts가 한 문장에 모든 수치를 이어 붙였다. 문장당 수치 한도가 문형에 없었다.
+- fix: korea-link-words.js 수급을 '그날 순매수' 한 문장 + '한 주 합·한 달 합' 한 문장으로, 짝 줄을 '미국 반도체 등락' + '뒤이은 코스피' 두 문장으로 나눔(korea-session-link.js flowsSaid). themeCatalysts는 회사 하나에 한 줄인 목록.
+- violated_rule: 문장당 숫자 3개 이하, 머리는 2개 이하 — 넘으면 나누거나 표·그림으로
+- prevention: ci-market-story-check.mjs korea-link 절이 나뉜 두 문장을 그대로 단정한다(이전 한 문장 문형에서 실패).
+- verification/residual: node scripts/ci-market-story-check.mjs
+- files: src/domain/content/korea-link-words.js, src/domain/market/korea/korea-session-link.js, src/ui/pages/themes/detail.js, src/ui/styles/themes-page.css
+
+## P2900 - v60.86 - 보기 82곳(데스크톱·폰)에 머리 문장이 없거나 여럿이고, 머리 글자 크기가 화면마다 다름 (2026-12-05)
+
+- symptom/reproduction: 12/3 고정 데이터에서 시장 상태 지금·시나리오·한국, 시장 폭, 투자 심리, 기술적 분석 세 보기, 금리, 재무 공시, 테마 여섯 보기, 포트폴리오, 종목 쟁점·사업, 뉴스 네 보기, 스크리너 두 보기에 [data-headline] 머리 문장이 없었다. AI 읽기가 비면 그 자리가 비어 화면이 상태어와 숫자에서 멈췄다.
+- root_cause: 머리 문장 규칙(DESIGN 6.1-1)을 판정하는 검사가 없었고, story-tie.js가 날 서술 절을 AI 읽기 자리에만 넘겨 머리로 쓰지 않았다. 머리 글자 크기는 화면별 CSS가 따로 정했다.
+- fix: story-tie.js가 headBefore/head 문맥으로 얼굴 줄을 머리로 표시하고, 얼굴 줄이 없으면 첫 서술 절을 머리로 쓴다(나머지 절만 rule로). 시장 폭·투자 심리·뉴스·금리·시장 상태·테마 각 보기·차트·재무 공시(fiscal-read.js 판정 머리)·스크리너 순위/사후 검증·포트폴리오(빈 상태 포함)·종목 분석에 머리 하나를 표시. responsive.css가 머리를 28px(폰 18px)로, 소제목을 14px로 맞춤.
+- violated_rule: DESIGN 6.1-1 — 보기마다 머리 문장 하나, 한 단계의 글자 크기
+- prevention: ci-screen-structure-check.mjs --face-words 규칙 b(머리 문장 0개 또는 2개 이상)와 c(AI 읽기를 비운 상태에서 머리가 규칙 문장인지). 변경 전 코드(같은 고정 데이터, 54상태×2화면)에서 b-head 72건·c-rule-head 72건 실패, 변경 후 b·c 각 2건(한국 재무 공시). 등록 필요(qa-pipeline).
+- verification/residual: node scripts/ci-screen-structure-check.mjs --face-words; node scripts/ci-market-story-check.mjs
+- files: src/ui/components/story-tie.js, src/ui/pages/market.js, src/ui/components/sentiment-board.js, src/ui/pages/news.js, src/ui/components/market-story.js, src/ui/components/macro-crossroads.js, src/ui/components/theme-playbook-view.js, src/ui/pages/charts.js, src/ui/pages/themes/sectors.js, src/ui/pages/themes/detail.js, src/ui/components/themes-rotation.js, src/ui/components/sector-map.js, src/ui/components/ai-chain-flow.js, src/ui/components/theme-strength.js, src/ui/components/fiscal-read.js, src/ui/components/screener-validation.js, src/ui/pages/screener/workbench.js, src/ui/pages/portfolio.js, src/ui/components/stock-chart.js, src/ui/styles/responsive.css, src/ui/styles/page-views.css, index.html, scripts/lib/screen-structure.mjs, scripts/ci-screen-structure-check.mjs
+
+## P2899 - v60.86 - 얼굴의 전문 용어(중앙값·비GAAP·cRPO·IORB·템플릿·베이스·켜짐/꺼짐)가 풀이 없이 나오고, 테마 단계가 두 어휘(주도 지속/추세 속 조정 vs 선도/개선/약화/후행)로 갈림 (2026-12-05)
+
+- symptom/reproduction: 12/3 테마와 섹터 화면에서 같은 테마가 단계 표에선 '주도 지속', 섹터 회전 그림에선 '선도'로 불렸다. 시장 폭은 '켜짐 2/4', 스크리너·테마 순위는 '템플릿 통과', '베이스 완성'을 썼고, 표 칸의 중앙값·비GAAP·cRPO·IORB는 용어 풀이가 붙지 않았다(term-marks가 td를 건너뜀).
+- root_cause: THEME_STATES와 RRG_QUADRANT_WORDS가 따로 정해졌고, 셋업 보드·시장 폭 신호 낱말이 영어 원어 번역에서 멈췄다. term-marks.js PROSE가 'p, li, dd'라 표 칸 용어는 풀이 대상이 아니었고, 몇 용어는 용어집 항목이 없었다.
+- fix: THEME_STATES 이름을 RRG 낱말 계열로(선도 지속·선도 약화 확인 중·선도 속 조정·상대 방어·동행·개선 시도·후행 지속), 지도 모서리·열 제목·화면 연결 문장(screen-tie-words.js '선도 단계')·AI 도구 설명이 같은 이름을 읽음. setup-board-words.js '상승 추세 조건'·'바닥 다지기'·'돌파 가격', breadth-markers.js '신호 있음/없음·나타남'. term-marks.js가 보기마다 한 번 풀이하고(다른 보기에 숨은 표시는 세지 않고, data-view 전환에 다시 표시), td도 풀이하고 '비GAAP'·'non-GAAP'·'중앙값'·'cRPO'·'IORB'를 표시, deferred-screen-terms.js에 세 용어 풀이 추가. 용어 목록은 lazy 모듈 src/domain/content/face-terms.js(부트 밖).
+- violated_rule: 한 대상은 한 이름 — 화면 간 같은 단계는 같은 낱말; 얼굴 용어는 풀이와 함께
+- prevention: ci-scenario-guidance-fixture.mjs가 '선도 지속 (6개월·1개월, S&P 500 대비)'·'선도 약화 확인 중'을 단정(이전 이름에서 실패). ci-screen-structure-check.mjs --face-words 규칙 a가 풀이 없는 얼굴 용어를 센다(변경 전 코드 65건 실패, 변경 후 8건 — 데이터 문구 2종·매크로 연결도 bp).
+- verification/residual: node scripts/ci-scenario-guidance-fixture.mjs; node scripts/ci-pipeline-semantics-check.mjs; node scripts/ci-glossary-vocabulary-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words
+- files: src/domain/scenarios/analogs.js, src/ui/components/theme-playbook-view.js, src/domain/content/screen-tie-words.js, src/domain/market/story/screen-tie.js, src/domain/scenarios/theme-playbook-context.js, src/ai/tools/market-tools.js, src/ai/response/answer-modes.js, src/domain/content/setup-board-words.js, src/ui/components/setup-board-view.js, src/domain/market/breadth/breadth-markers.js, src/ui/components/breadth-board.js, src/ui/components/term-marks.js, src/domain/knowledge/deferred-screen-terms.js, src/domain/content/face-terms.js, index.html
+
+## P2898 - v60.86 - 얼굴에 '받지 못함·반영 전·합계 대기·비교 자료 없음' 같은 수집 사정과 대기 표지가 문장으로 남음 (2026-12-05)
+
+- symptom/reproduction: 12/3 삼성전자 종목 머리가 '현재 시세 받지 못함…'으로 시작했고, 관심 종목 결과 줄은 '결과 반영 전', 포트폴리오 비중 칸은 '합계 대기', 실적 요약은 '시장 예상과 비교 자료 없음', 테마 실적 줄은 '발표됨, 결과는 최근 실적 발표 요약에', 한국 수급 줄은 '{날짜} 집계 전', 교차 판정은 '(이번엔 미확인)'을 보였다. 읽는 사람에게는 화면이 고장 난 것처럼 읽혔다.
+- root_cause: 각 렌더러가 값이 없는 경우의 사정(수집 실패·아직 안 옴)을 얼굴 문장으로 직접 썼다. DESIGN 6.1-8(얼굴에는 사실, 사정은 접힘이나 기준 표지)을 판정하는 공통 규칙이 없었다.
+- fix: 값이 없으면 절을 빼거나 중립 표지('발표됨', '–', '{날짜} 기준')만 남기고 사정은 hover title로 옮김: entity.js 머리 시세, earnings-schedule.js·watched-outcome.js·briefing-read.js·story-reconcile.js 발표 대기 문구, portfolio.js 비중 칸, reaction-read.js 비교 문장, company-overview.js 순현금, stock-earnings-tie.js, cross-readings.js 기준 표지, korea-participation.js, macro-crossroads.js.
+- violated_rule: DESIGN 6.1-8 — 얼굴에는 사실만, 수집 사정·내부 표지는 접힘이나 중립 기준 표지로
+- prevention: scripts/unit-cases/watched-outcome.mjs('발표됨'로 끝남), earnings-summary-company-events.mjs('시장 예상과 비교 자료 없음' 없음), chat-week-schedule.mjs, ci-esm-core-unit-check.mjs 대기 기대값이 이전 문구에서 실패한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-chat-screen-tool-check.mjs
+- files: src/ui/pages/entity.js, src/domain/fundamental/earnings-schedule.js, src/domain/briefing/watched-outcome.js, src/ui/components/briefing-read.js, src/domain/entity/story-reconcile.js, src/ui/pages/portfolio.js, src/domain/briefing/reaction-read.js, src/domain/briefing/earnings-summary.js, src/domain/briefing/earnings-cells.js, src/domain/entity/company-overview.js, src/domain/entity/stock-earnings-tie.js, src/domain/market/regime/cross-readings.js, src/ui/components/korea-participation.js, src/domain/scenarios/macro-crossroads.js
+
+## P2897 - v60.86 - 삼성전자 종목 머리가 앱에 있는 마지막 거래일 변화 대신 '시세를 불러오지 못했습니다'를 보임 (2026-12-05)
+
+- symptom/reproduction: 12/3 재현(외부 요청 차단)에서 005930.KS 머리는 가격 '—'와 '시세를 불러오지 못했습니다, 잠시 후 종목을 다시 선택해 확인하세요'였다. 같은 화면 아래 문장은 스크리너 행의 12/2 +1.2%를 이미 읽고 있었다.
+- root_cause: 머리의 대체 경로(lastPublishedClose → listingCompletedClose)는 종가 수준만 찾는데, 한국 스크리너 행은 종가·밸류에이션 값을 싣지 않아(ret1d·이동평균 거리만) 찾을 값이 없었고, 그때는 실패 문구로 떨어졌다.
+- fix: entity.js rowSessionMove가 스크리너 행의 ret1d와 factorSessionDate로 '12/2 종가 +1.19%'를 머리 변화 칸에 그리고, 상태 줄은 '현재 시세 받지 못함, 종가 값은 앱에 없어 하루 변화만 표시'로 말한다. 요약 실패 처리기는 이 상태(session-change)를 실패 문구로 덮지 않는다. 생산자 쪽 원인(한국 행에 종가·밸류에이션 없음, 종목별 외국인 수급 없음)은 보고만 했다.
+- violated_rule: 가진 자료로 말하고, 없는 값만 없다고 말한다
+- prevention: 화면 재현(replay-me, 외부 요청 차단)에서 005930.KS 머리 문장을 확인했다. 단위 검사는 entity.js 전체 import가 무거워 두지 않았다.
+- verification/residual: node _artifacts/ux-audit-20261202/tools/replay-me.mjs --data <root> --only ticker-005930.KS-overview
+- files: src/ui/pages/entity.js
+
+## P2896 - v60.86 - 스크리너가 어떤 조건으로 왜 지금 줄을 세웠는지, 각 종목이 왜 위에 있는지, 사후 검증이 무슨 뜻인지 말하지 않고 돌파 대기 표가 영어 업종과 약어 머리글을 씀 (2026-12-05)
+
+- symptom/reproduction: 12/3 재현에서 순위 보기는 조건 칩과 숫자 표로 시작했고 행마다 이유가 없었다. 사후 검증 보기는 타일(상위−하위 +0.05%p, 5/11, 판단 불가)이 결론 없이 먼저 나왔고, 쉬운 결론은 화면 아래 '지금 순위가 말하는 것'에 있었다. 돌파 대기 표는 'TRVFinancials', '피벗까지·손절폭·RS·수축'이었다.
+- root_cause: 조건의 원리와 지금 시장과의 관계(preset-lessons.js)는 접힌 조건 편집기 안에만 있었고, 행의 요인 기여는 인스펙터에만 있었다. 검증 요약은 수치 타일만 만들었고, 돌파 대기 표는 업종 원문을 그대로 썼다.
+- fix: presetHeadLine이 적용된 조건의 원리와 지금 시장 상태를 한 문장으로 조건 칩 위에 둔다. rankReasonWord가 가중치가 있고 섹터 안 점수 70 이상인 요인을 기여 순으로 두 개까지 '저변동·퀄리티 강함'처럼 종목 이름 아래에 쓴다(없으면 '고른 점수'). validationConclusion이 검증 결과 맨 위에 쉬운 결론을 쓴다. 돌파 대기 표는 sectorLabel 한국어 업종과 '돌파 가격까지·틀렸을 때 손실 폭·시장 대비 강도·흔들림이 줄어든 정도·거래량(평소 대비)·다음 실적' 머리글을 쓴다.
+- violated_rule: 화면 머리는 무엇을 왜 지금 보는지 한 문장으로; 화면 얼굴은 한국어
+- prevention: ci-esm-core-unit-check v60.86 (N4) 블록의 screener reason word·head line 단정.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screener-presentation-check.mjs; node scripts/ci-screener-workbench-contract.mjs
+- files: src/domain/screener/row-presentation.js, src/domain/screener/preset-lessons.js, src/domain/content/setup-board-words.js, src/ui/pages/screener/table.js, src/ui/pages/screener/workbench.js, src/ui/components/screener-validation.js, src/ui/components/setup-board-view.js, src/ui/styles/v2-screener.css, scripts/ci-esm-core-unit-check.mjs
+
+## P2895 - v60.86 - 포트폴리오 첫 화면이 한 섹터 쏠림과 한 종목 비중을 말하지 않고 점검 접힘 안에만 둠 (2026-12-05)
+
+- symptom/reproduction: 12/3 재현에서 NVDA·CRM·005930 세 종목이 모두 기술 섹터이고 달러 보유 중 CRM이 62.8%였지만, 오늘 변화 아래에는 위험 문장이 없었다. 원화·달러가 섞인 책은 점검 결과가 '환산 불가'라 비중 판단이 아예 사라졌다.
+- root_cause: 쏠림 판단(holdingBand, 섹터 점검선)은 checks.js에 있었지만 얼굴 문장을 만드는 함수가 없었고, 통화가 섞이면 전체 비중을 계산하지 않아 같은 통화 안의 쏠림도 말하지 않았다.
+- fix: portfolio/checks.js portfolioRiskLine이 기존 점검선(HOLDING_LINE_PCT, SECTOR_LINE_PCT)으로 한 문장을 만든다: 모두 한 섹터면 그 사실, 한 종목이 점검선을 넘으면 그 비중(통화가 섞이면 가장 큰 통화 안에서). portfolio.js가 오늘 변화 아래 '위험:' 줄로 그린다. 쓰이지 않던 .pfp-cause-move CSS를 지웠다. 휴대폰 보유 카드의 숫자 이름표는 tableCell의 data-label로 이미 그려져 있음을 스크린샷으로 확인했다.
+- violated_rule: 판단은 얼굴에 — 점검 접힘은 표와 방법만
+- prevention: ci-esm-core-unit-check v60.86 (N4) 블록의 portfolio risk line 단정(한 섹터 문장, 한 종목 점검선 초과).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/checks.js, src/ui/pages/portfolio.js, src/ui/styles/portfolio-page.css, scripts/ci-esm-core-unit-check.mjs
+
+## P2894 - v60.86 - 새 실적 발표 뒤에도 쟁점과 전망이 지난 일정을 앞으로 볼 것으로 말하고, 사업부 막대가 조사 당시 분기와 영어 이름으로 남음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재현에서 CRM 쟁점과 전망은 12/2 실적이 나온 뒤에도 '12/2 판가름'과 Q3 매출 가이던스 114.2억~115.0억 달러를 결과 없이 보였다. NVDA 사업 막대는 11/17 발표 뒤에도 조사 당시 분기의 'Data Center 890억 달러'를 영어 이름으로 그렸다.
+- root_cause: 회사 프로필은 조사 시점의 글이고 실적 브리프는 따로 있었지만, 둘을 맞추는 단계가 없었다. 사업부 이름은 프로필 원문(영어)을 그대로 얼굴에 썼고, 계약 검사는 이름 언어를 보지 않았다.
+- fix: entity/story-reconcile.js가 조사일보다 새 실적 브리프가 있으면 지난 판가름 일정·분기 매출 가이던스·분기마다 볼 숫자에 결과(넘음/범위 안/못 미침/결과 대기, 회사가 다시 제시)를 붙이고, 브리프 사업부 행(달러 2개 이상)으로 막대를 바꾼다. entity/segment-names.js가 사업부 한국어 이름 435개를 한 곳에서 갖고(nameKo가 있으면 그것), 계약 검사가 한국어 얼굴 이름이 없는 사업부를 실패로 잡는다. 프로필은 다시 조사하지 않았다.
+- violated_rule: 조사 글은 그 날짜의 글 — 뒤에 나온 결과와 맞춰 읽는다; 화면 얼굴은 한국어
+- prevention: ci-company-profile-contract-check가 사업부마다 한국어 얼굴 이름을 요구하고(자체 검사 포함), ci-esm-core-unit-check v60.86 (N4) 블록이 가이던스 넘음·날짜 지난 판가름만 결과·브리프 사업부 교체·조사 뒤 브리프는 맞추지 않음을 단정한다.
+- verification/residual: node scripts/ci-company-profile-contract-check.mjs; node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/entity/story-reconcile.js, src/domain/entity/segment-names.js, src/domain/entity/company-story.js, src/ui/components/company-overview.js, src/ui/styles/company-overview.css, src/ui/pages/entity.js, scripts/ci-company-profile-contract-check.mjs, scripts/ci-esm-core-unit-check.mjs
+
+## P2893 - v60.86 - 재무 공시가 건전한가·비싼가·이번 실적은 좋았나를 말하지 않고, CRM 2026-07 분기의 일회성 이익을 EPS 서프라이즈 평균과 PER에 그대로 넣음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재현에서 CRM 재무 공시 첫 화면은 표와 카드만 있고 세 판단이 없었다. 예상 대비 실제 EPS 카드는 2026-07 분기($4.95, 예상 $2.35)를 다른 분기와 같이 평균해 차이 평균 +50.0%를 냈고, 최근 4개 분기 PER 16.4배도 그 분기를 포함해 싸 보였다.
+- root_cause: 판단 재료(이익률·현금 사다리, 동종 Forward PER, 실적 결과)는 각 카드의 주인에 있었지만 세 질문에 답하는 조립자가 없었다. 일회성 이익을 가르는 규칙이 없어 분기 순이익이 모두 본업 이익으로 읽혔다.
+- fix: fundamental/verdicts.js가 기존 주인(buildMarginCashRead, stockLensContext 동종 중앙값, resultPlain·resultGap·reportReason, 영업현금흐름 1년 전 대비)에서 세 판단 문장을 만들고 fiscal-read.js가 재무 공시 머리 아래에 그린다. quarter-read.js oneOffQuarters: 분기 순이익률이 다른 분기(4개 이상) 중앙값의 1.5배 이상이고 8%p 이상 높으면 일회성 포함으로 표시한다. 서프라이즈 평균은 그 분기를 빼고(CRM +29.8%), 카드와 PER 문장이 그 분기를 이름으로 말한다.
+- violated_rule: 판단은 화면 얼굴에서 한 문장으로, 근거는 기존 주인에서
+- prevention: ci-esm-core-unit-check의 v60.86 (N4) 블록이 일회성 분기 규칙(1.5배·8%p·다른 분기 4개)을 단정한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-fiscal-quality-fixture.mjs
+- files: src/domain/fundamental/verdicts.js, src/domain/fundamental/quarter-read.js, src/domain/fundamental/analysis-read.js, src/ui/components/fiscal-read.js, src/ui/components/fundamental-analysis-cards.js, src/ui/components/company-analysis.js, scripts/ci-esm-core-unit-check.mjs
+
+## P2892 - v60.86 - 두 통화 포트폴리오의 비중이 '합계 대기'로 멈추고, 종목 머리에 배수의 뜻이 없고, AI 칩이 화면 상태를 모름 (2026-12-05)
+
+- symptom/reproduction: NVDA·CRM·삼성전자를 담은 재현 포트폴리오의 비중 칸이 모두 '합계 대기'였다(환산 전에는 전체 합계가 오지 않음). 종목 머리는 Forward PER 숫자만 있고 동종 대비 위치가 없었다. 실적 14일 안의 종목에서도 AI 칩은 고정 세 질문이었다.
+- root_cause: 비중이 환산된 전체 합계만 분모로 썼다. 동종 순위(buildPeerStrengths fwdPe)는 재무 공시 카드에만 쓰였다. screenQuestions가 경로만 보고 화면 상태를 읽지 않았다.
+- fix: 통화가 섞인 책은 같은 통화 보유분 안 비중을 '(달러 안)'으로 표시한다. 종목 머리 가치 줄 끝에 peerValuationWord(동종 n곳 중 Forward PER 몇 번째로 낮음, 부담 단어; 이익 정점 경고면 부담 단어 생략). ticker-context가 data-report-read(good-down/reported)를, 포트폴리오가 오늘 변화를 그리면 screenQuestions가 'ticker-good-down'·'ticker-reported'·'portfolio-day' 질문을 고른다(새 채팅 도구 없음).
+- violated_rule: 화면이 보여 주는 것에서 질문과 뜻을 만든다
+- prevention: ai-chat-eval --shapes가 새 칩 행의 모양 경로를 확인한다(90/90).
+- verification/residual: node scripts/ai-chat-eval.mjs --shapes; node scripts/ci-ai-intelligence-contract-check.mjs
+- files: src/ui/pages/portfolio.js, src/domain/fundamental/stock-lens.js, src/ui/components/company-analysis.js, src/domain/ai/screen-questions.js, src/ui/components/ticker-context.js
+
+## P2891 - v60.86 - 종목 머리·포트폴리오 행·채팅이 같은 종목의 이유와 실적 뜻을 서로 다른 문장으로 말함 (2026-12-05)
+
+- symptom/reproduction: 12/3 재현에서 CRM 머리는 '매출·EPS 모두 예상 상회'와 반응만 말하고 왜 내렸는지 없었고, 포트폴리오 행은 NVDA 원인을 비워 두었는데 오늘의 왜 줄은 '의회 청문회·AI 칩 규제·조사'를 말했다. BF-B·DG·KR·HRL처럼 브리프 생산자 목록 밖 회사는 실적 결과 줄이 없었다.
+- root_cause: 이유·결과·반응을 고르는 순서가 ticker-context.js, portfolio-move-cause.js, stock-report-tie.js에 따로 있었고, 결과 단어는 표 옆 단어(상회/부합)와 백분율이 화면마다 섞였다. 달력의 결과 값은 결과 줄에 쓰이지 않았다.
+- fix: stock-read-lead.js 하나가 머리의 세 절(무슨 일과 이유, 실적의 뜻, 다음 확인)을 만든다: 원인은 reportCause → 원장 원인 → 원장 회사 사건 → 한국어 헤드라인 순, 결과는 resultPlain 한 문장, 숫자와 주가가 어긋나면 그 차이와 수집된 보도 이유(reactionReason, 보도 도메인 검증) 또는 반응 사다리. 포트폴리오 행과 채팅 stockReportLine이 같은 함수를 읽고, 달력 결과 값(reportedCalendarRow)이 브리프 없는 회사의 결과 줄을 만든다.
+- violated_rule: 한 값 한 주인 — 같은 종목의 이유는 한 곳에서 고른다
+- prevention: ci-esm-core-unit-check의 stock report line 사례가 새 결과 문장과 차이 문장을 단정하고, ci-day-cause-check의 보유 종목 원인 사례가 stockCauseLine 경로로 돈다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-day-cause-check.mjs
+- files: src/domain/entity/stock-read-lead.js, src/domain/entity/stock-report-tie.js, src/domain/entity/stock-session-tie.js, src/domain/fundamental/earnings-schedule.js, src/domain/briefing/event-briefs.js, scripts/fetch-event-briefs.mjs, scripts/lib/event-brief-prompts.mjs, src/ui/components/ticker-context.js, src/ui/components/portfolio-move-cause.js, src/ui/styles/company-overview.css
+
+## P2890 - v60.86 - 기술적 분석 지수 머리가 판정 없이 끝나고, 카드마다 역할이 불분명한 두 가격선과 다른 스윙 저점, 좋은 소식을 나쁘게 읽히는 '가짜 이탈' 태그 (2026-12-05)
+
+- symptom/reproduction: 12/2 지수 머리가 '깨졌던 스윙 저점 위로 돌아왔고 … 추세는 확인 전입니다'에서 끝나 시장 판정과 이어지지 않았다. 나스닥 100 카드가 '지켜야 할 선 26,630(11/5 스윙 저점), 교차 11/27'과 '깨지면 약화 27,192 (-0.6%)'를 함께 보이고, S&P 500 카드의 7/29 스윙 저점과 확인 줄의 11/20 저점이 같은 화면에서 달랐다. 코스닥 약화선은 -14.7%였다. 대표 종목은 시세가 막히면 모든 카드가 '값 없음 일봉 값 없음'이었고 묶음 문장이 없었다.
+- root_cause: chartsLeadLine이 지수 경계 상태와 교차 확인만 말하고, 카드(market-candles paintVerdict)가 경계선과 약화선을 함께 얼굴에 올렸다. 대표 종목은 일봉이 없을 때 대체 선이 없었다.
+- fix: 머리는 쉬운 말('한때 깨졌던 직전 저점을 되찾았고, 어느 지수도 직전 고점을 넘지 못해…') 뒤에 시장 판정 절('시장 판정은 '부담 우세'이고, 직전 고점을 넘는 지수가 나와야 바뀝니다'). 카드 얼굴은 '아래로 마감하면 약화: 가격(지금보다 x%)' 한 줄, 10% 넘게 먼 약화선과 경계선은 원자료 표로. 'false-break' 낱말은 '저점 회복'. 대표 종목 머리 stockGroupSaid, 일봉이 없으면 market-day recent 20거래일 종가 흐름(recentCloseSeries).
+- violated_rule: 머리는 상태어+숫자에서 멈추지 않는다 — 판정과 무엇이 바꾸는지까지; 한 화면 한 스윙 정의
+- prevention: ci-esm-core-unit-check가 머리 문장과 판정 절('v60.86 charts lead verdict'), 모르는 판정은 절 없음을 단정한다(이전 문장은 첫 단정에서 실패). 재연(고정 12/3, 작업 트리 12/4) 두 자료에서 머리 숫자 0, 대표 종목 머리 2.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 재연 replay.mjs --only charts-indexes,charts-stocks
+- files: src/domain/technical/market-charts.js, src/domain/technical/index-read.js, src/ui/components/market-candles.js, src/ui/pages/charts.js, scripts/ci-esm-core-unit-check.mjs
+
+## P2889 - v60.86 - 미국 테마 상세가 열린 채 한국 테마를 열면 미국 상세가 한국 화면을 덮고 주소에 미국 테마가 남음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재연에서 반도체(미국) 상세 다음 한국 › 반도체를 열자 주소가 #themes?view=korea&theme=semiconductor가 되고 미국 반도체 상세가 그대로 보였다. 새 창에서 한국 반도체만 열면 정상이었다.
+- root_cause: themes.js의 showKrThemeDetail 감싸개가 한국 상세만 열고, 독립 보기로 떠 있는 미국 상세(theme-detail-panel, page data-theme-detail=open)를 닫지 않았다. 재연 도구의 단계 간 격리가 약해 드러났지만 사용자도 같은 순서로 만난다.
+- fix: 한국 테마를 열 때 미국 상세가 열려 있으면 먼저 닫는다(closeThemeDetail, 닫힘 뒤 미국 목록으로의 초점 복귀는 멈춤).
+- violated_rule: 한 화면에는 한 상세 — 새 상세를 열면 앞 상세는 닫힌다
+- prevention: 재연(replay-me theme-semiconductor → theme-kr-semi)에서 한국 반도체 구성 종목 표와 주소 #themes?view=korea를 확인했다(이전 코드는 같은 순서에서 미국 상세를 보임). 브라우저 단정은 통합 때 themes 그룹에 넣을 것.
+- verification/residual: node _artifacts/ux-audit-20261202/tools/replay-me.mjs --only theme-semiconductor,theme-kr-semi
+- files: src/ui/pages/themes.js
+
+## P2888 - v60.86 - 테마 '왜'가 이익 전망 절을 주가와 거꾸로 읽고, 테마 화면마다 다른 기준의 수치와 문장을 따로 만듦 (2026-12-05)
+
+- symptom/reproduction: 12/2 반도체 상세 '왜'가 '1개월 -6.5% 움직임에는 이익 전망 상향이 함께 있습니다(상향 431건, 하향 69건)'처럼 내리는 주가와 오르는 전망을 같은 편으로 읽었다. 같은 테마가 단계 지도 -6.3%p, 순위 -4.7%p, 상세 -6.5%, 요약 표 -8.5%로 보였고, 431/69건은 애널리스트 수를 더한 값이라 섹터 표·AI 층이 쓰는 종목 수(상향 우위 종목) 규칙과 달랐다. AI 읽기가 비면 화면이 '상태어+숫자'에서 멈췄다.
+- root_cause: theme-criteria.js themeReasons가 가격 방향을 보지 않고 전망 절을 붙였고, 요약·시나리오·상세·단계 지도가 각자 문장과 수치를 만들었다. revisionCounts는 애널리스트 건수를 더해 한 종목의 많은 커버리지가 테마를 이길 수 있었다.
+- fix: src/domain/themes/theme-read.js 하나가 테마 문장을 만든다: themeReadSaid(주가 방향 × 종목 기준 전망 × 대표 종목 사건 × 금리 상태, 수치는 claim에서만, 세 개 이하), themeFlowSaid(요약 머리: 돈이 빠진 곳→간 곳), themeScenarioSaid(시나리오 머리: 가까운 시나리오, 불리·유리 테마, 한 달 성적). revisionCounts는 group-revisions.js 종목 규칙으로 센다. themeReasons·rrgMoveOf·themeHeadlines 삭제, 단계 지도 수치를 1개월 중앙값으로 통일, RRG 충돌 문장은 hover로.
+- violated_rule: 한 대상의 한 수치는 한 기준 — 문장은 typed claim에서만 수치를 찍는다
+- prevention: scripts/unit-cases/theme-read.mjs가 주가↓×전망↑ 문장('이익 전망은 오르는데 … 누르는 쪽입니다'), 원인은 주가와 같은 방향만, 머리 수치 2개·문장 3개 한도를 단정한다(이전 themeReasons 문장은 첫 단정에서 실패). ci-scenario-guidance-fixture가 전망 기준을 종목 수로 단정한다('v60.86 the revisions criterion counts members').
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/theme-read.mjs); node scripts/ci-scenario-guidance-fixture.mjs
+- files: src/domain/themes/theme-read.js, src/domain/scenarios/theme-criteria.js, src/domain/scenarios/theme-playbook.js, src/ui/pages/themes/detail.js, src/ui/components/theme-playbook-view.js, src/ui/components/themes-rotation.js, scripts/unit-cases/theme-read.mjs, scripts/ci-scenario-guidance-fixture.mjs
+
+## P2887 - v60.86 - 금리 탭 첫 화면 숫자가 25개(한도 15), 10년물 값이 세 곳에 서고, 금리 허브 조건마다 숫자 묶음이 섰으며, 환율 탭은 외국인 매매와 잇지 않았음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재연(고정 데이터): fxbond-rates 첫 화면 숫자 25. 곡선 그림에 만기마다 값 라벨, 기간 프리미엄 카드에 'DGS10 5.06% 중 단기금리 예상분', 허브 조건마다 '근원 PCE 3개월 속도 3.6%, 1년 전 대비 3.3%…'. 실질금리 카드 위에 실질금리와 기대인플레이션 중 무엇이 움직였는지 말하는 문장이 없었다. 매크로 › 발표는 요약 머리를 그대로 썼다.
+- root_cause: 얼굴의 숫자 주인이 정해지지 않아 같은 10년물이 곡선·분해·카드에 반복됐고, 허브 조건은 근거 숫자를 문장 대신 그렸다.
+- fix: 곡선 그림은 10년물 값 하나와 3개월·2년·10년·30년 축 라벨만(나머지 만기 값은 원자료 표·aria-label). 기간 프리미엄 카드의 DGS10 줄 삭제. 실질금리 카드 그리드 첫 줄에 1주 10년물 분해를 말로 읽는 문장(paintLevelsLead, 숫자 없음). 허브 조건은 상태 + 한 절, 근거 숫자는 줄의 hover. 환율 탭 원화 분해 아래에 같은 20거래일 코스피 외국인 순매수/순매도와 원화 고유 몫 방향 비교 + 시장 상태 › 한국 링크. 매크로 머리는 부담 요인 이름을 함께 말하고, 발표 보기에서는 다음 고용·물가 발표와 방향만의 결과 절로 바뀐다(컨센서스 미수집).
+- violated_rule: 첫 화면 숫자 15개 이하, 한 값은 얼굴에 한 번
+- prevention: ci-screen-structure-check --report --routes fxbond: fxbond-rates desktop 첫 화면 숫자 25→13, 전체 70→56. rebuilt 등록은 통합 몫.
+- verification/residual: node scripts/ci-screen-structure-check.mjs --report --routes macro,fxbond
+- files: src/ui/components/macro-board.js, src/ui/components/rate-hub.js, src/ui/components/krw-read.js, src/ui/styles/responsive.css
+
+## P2886 - v60.86 - 매크로 전달 경로에 '유가가 내렸는데 왜 금리가 올랐나'를 잇는 문장이 없고, 유가·금리·달러·신용 단어를 화면마다 따로 써 서로 달랐음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재연: 연결 상자는 ▲▼ 칸만 있고 잇는 문장이 없었다. 금리 허브의 유가 조건은 '진행 중', 요약 줄은 '유가와 달러' 한 묶음, 자산군은 '이름 붙은 유형 아님·묶음 아님' 같은 대기 표시를 그렸다. 요약 줄과 주제 카드는 수치만 있고 그 상태가 주가에 무엇인지 말하지 않았다. 신용은 '중립' 옆에 CCC 99% 위치와 오라클 CDS 최고가 잇는 말 없이 섰다.
+- root_cause: 전달 경로의 단어 주인이 없었다: macro-chain.js는 칸 값만, macro-chapters.js는 그리지 않는 mean 문장 여덟 개를, cross-asset-breaks.js는 대기 단어를 각자 만들었고, 상태×지표의 '주가에 무엇인가' 표가 없었다.
+- fix: src/domain/macro/macro-chain.js가 칸·가지마다 { state, plain, effectOnStocks, flipsWhen }을, 연결은 { id, from, to, plain }을, 얼굴 문장은 lead(유가 하락·금리 상승을 무엇이 밀었는지)를 낸다. creditRead({ state, macroHistory, research })가 신용 한 문장(시장 전체 판정 + CCC 자체 기록 위치 + CDS 사상 최고 이름)을 내고, creditRanges가 이 파일로 옮겼다. macro-chapters.js SO_WHAT 표(상태×주제)와 soWhatOf가 주제마다 soWhat·chip을 내며 유가·달러는 사슬에서 읽는다(유가와 달러 축 분리). 그리지 않던 mean 문장 8개(물가·금리·유가·금·달러·신용·소비·변동성)와 goldRead·wonMoveSentence, 자산군 대기 단어를 지웠다. 금리 허브 유가 조건은 사슬 유가 칸의 state·plain을 쓴다.
+- violated_rule: 한 사실은 한 주인이 한 번 말한다 — 전달 경로의 단어는 macro-chain.js 하나가 낸다
+- prevention: ci-regime-scenarios-fixture·ci-scenario-guidance-fixture·ci-metric-consistency-check·ci-esm-core-unit-check가 links[].plain·branches[].plain을 읽게 바뀌었다(이전 shape는 실패). 재연 macro-summary 텍스트에 lead와 신용 문장이 선다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-scenario-guidance-fixture.mjs; node _artifacts/ux-audit-20261202/tools/replay.mjs --clock 2250 --only macro-summary,macro-topics --out replay-v6086-n2
+- files: src/domain/macro/macro-chain.js, src/domain/macro/macro-chapters.js, src/domain/macro/volatility.js, src/domain/macro/rates-fx.js, src/domain/macro/cross-asset-breaks.js, src/ui/components/macro-board.js, src/ui/components/macro-chapters.js, src/ui/components/rate-hub.js
+
+## P2885 - v60.86 - 뉴스가 스노우플레이크 실적을 마이크로소프트로, C3.ai 실적을 반도체로 묶고, 200일선 조건·브리핑 등락 표기가 표와 어긋남 (2026-12-05)
+
+- symptom/reproduction: 12/3: 'Snowflake lifts annual product revenue forecast, deepens Microsoft partnership'이 '마이크로소프트 실적 발표'로, C3.ai 실적 기사가 반도체·AI로 분류됐다. 시장 상태의 가격 조건은 'S&P 500과 나스닥 100이 200일선 위로 마감하는지'라고 했지만 표는 S&P 500을 이미 위로 표시했다. 브리핑 히어로는 S&P 500 -0.04%, 이번 주 줄은 0.0%였다. 브리핑은 데스크톱 3.4화면.
+- root_cause: 보도 회사 선택이 등록부 순서의 첫 종목이었고, 주제 보정이 칩 피드의 실적 헤드라인을 다루지 않았다. 200일선 조건은 두 지수를 한 줄로 묶었고 priceChecks는 반등 줄을 두 개만 받았다. 등락 자릿수 규칙(sessionMoveDigits)이 이번 주 줄에 쓰이지 않았고, 실적 표가 움직인 것 줄과 같은 보고를 다시 실었다.
+- fix: news.js leadIssuer가 제목에서 먼저 나온 회사를 앞세운다. stories.js newsTopicOf가 칩 단어 없는 칩 피드 실적 헤드라인을 earnings로. market-story.js reboundChecks가 지수마다 자기 쪽(지키는지/올라서는지) 한 줄, 50일선 단계는 마지막 줄 꼬리; market-read.js priceChecks가 반등 줄 세 개를 받는다. 브리핑 이번 주 줄에 sessionMoveDigits, 실적 표에서 움직인 것이 이미 말한 종목을 뺀다.
+- violated_rule: 한 대상의 한 수치는 한 기준 — 문장과 표가 같은 상태를 말한다
+- prevention: scripts/ci-market-story-check.mjs 'v60.86 rebound 200-day row per index', 'v60.86 a rebound day: its three rows first', 'v60.86 rebound terms'가 지수별 줄과 세 줄 전달을 단정한다(이전 코드의 두 지수 한 줄에서 실패).
+- verification/residual: node scripts/ci-market-story-check.mjs; node scripts/ci-news-ranking-check.mjs; 12/3 재생의 브리핑 높이와 이번 주 줄
+- files: src/ui/pages/news.js, src/domain/news/stories.js, src/domain/market/story/market-story.js, src/domain/briefing/market-read.js, src/ui/components/briefing-report.js, src/ui/styles/v2-today.css, scripts/ci-market-story-check.mjs
+
+## P2884 - v60.86 - 움직임의 원인이 화면 문장 안 단어 표로만 있고, 지난 관측을 '지금'이라 부르며, 왜 줄에 '보도'가 두 번 붙음 (2026-12-05)
+
+- symptom/reproduction: 12/3: 비트코인 -12%의 원인(양자 암호 위험)이 why-rows.js 안의 표에서만 읽혀 브리핑·오늘이 따로 판단했고, 세일즈포스 -9%의 '다음 분기 전망 부진' 보도는 어느 화면에도 이유로 서지 않았다. 다음 날 아침에도 22:40 관측이 '지금'으로 읽혔고, 왜 줄 하나가 '… 보도 보도'로 끝났다.
+- root_cause: 원인이 원장 사실이 아니라 렌더 시점 정규식이었고(ASSET_CAUSE_TOPICS), 실시간 관측의 나이를 재는 규칙이 화면마다 달랐으며, home-face의 보도 표시가 이미 '보도'로 끝나는 이유에 다시 붙었다.
+- fix: src/domain/market/day/cause-topics.js가 원인 주제 표와 causeRecord를 갖고, buildMarketDay가 가격·종목·그룹·사건·발표 사실에 cause{topic, word, plainKo, reportId, tickers, groups}를 찍는다. why-rows.js는 causeOf로 읽고, afterCloseReports가 원장을 받으면 '보도는 X을 이유로 꼽습니다'를 붙인다(오늘 밤 블록에 day 전달). src/domain/market/day/live-basis.js LIVE_NOW_MAX_AGE_MS(6시간) 하나가 왜 줄·브리핑 자산·하루 기록의 '지금'을 정한다(지나면 날짜를 붙임). 보도 표시 정규식을 끝 단어 기준으로.
+- violated_rule: 원인은 원장 데이터다 — 화면이 원인을 다시 판단하지 않는다
+- prevention: scripts/ci-day-cause-check.mjs가 다음 날 아침 관측에 날짜가 붙는지('v60.86 why rows: the next morning dates the 22:40 observation'), 전망 부진 헤드라인이 guidance 원인인지('v60.86 cause topics'), 브리핑 해설이 이야기의 why 절인지 단정한다(이전 코드는 assetCauseTopic·readingLead로 실패).
+- verification/residual: node scripts/ci-day-cause-check.mjs; 12/3 22:50 재생의 오늘 왜 줄 '비트코인 양자 암호 위험 보도 -12.3% 12/2 종가 대비 · 22:40'
+- files: src/domain/market/day/cause-topics.js, src/domain/market/day/live-basis.js, src/domain/market/day/facts.js, src/domain/market/day/why-rows.js, src/domain/briefing/briefing-report.js, src/domain/briefing/day-account.js, src/ui/components/briefing-day.js, src/ui/components/briefing-read.js, src/ui/components/home-face.js, scripts/ci-day-cause-check.mjs
+
+## P2883 - v60.86 - 하루 이야기가 화면마다 따로 쓰이고 같은 문장이 여섯 화면에 반복되며, 서로 다르게 읽히는 판정 사이에 잇는 말이 없음 (2026-12-05)
+
+- symptom/reproduction: 12/3 재생: 세션 요약 한 문장이 오늘·시장 폭·투자 심리·매크로·금리와 환율·기술적 분석에 그대로 섰다. AI 읽기가 비면 시장 폭·투자 심리·뉴스의 읽기 자리가 비었다. '약화 신호 없음' 위에 '동반 약세 전환 확인 중', '강한 냉각' 옆에 '52주 범위 72%', '공포·탐욕 35 공포' 아래 '심리 판정 중립', 오늘의 '버틴 날' 옆에 '부담 우세'가 잇는 말 없이 놓였다. 브리핑 해설은 readingLead가 오늘 목록의 두 줄을 수치와 함께 다시 썼다.
+- root_cause: 하루의 문장 주인이 없었다: readingLead(브리핑), rotationPlainSaid(오늘), screen-story.js의 요약 대체 줄, 화면마다의 머리 문장이 각자 같은 사실을 다시 썼고, 서로 다른 축의 판정을 잇는 규칙 표가 없었다.
+- fix: src/domain/market/story/day-narrative.js 하나가 what·why·where·changed·next(와 뉴스의 topics) 절을 규칙으로 만든다. SCREEN_CLAUSES가 절마다 한 화면만 인용하게 한다(오늘 what·where, 브리핑 why, 뉴스 topics, 시장 상태 changed). src/domain/market/story/bridges.js CONFLICT_PAIRS(8쌍: leaders-breadth, day-verdict, rates-quadrant, dollar-korea, breadth-structure, cooling-range, fear-greed-verdict, ma200-split)가 두 상태가 함께 설 때 한 문장으로 잇는다. story-tie.js가 화면 문장 뒤에 다리를 그리고 절을 rule로 넘기며, screen-reading.js가 AI 읽기가 없을 때 그 자리를 태그 없는 규칙 문장으로 채운다. readingLead·rotationPlainSaid·요약 대체 줄 삭제. cross-readings.js 금리↑·신용 차분 문장을 '금리 부담이 위험자산으로 번지지는 않았습니다'로 바꿔 시나리오 카드의 '긴축 부담'과 맞춘다.
+- violated_rule: 한 사실은 한 주인이 한 번 말한다 — 화면은 인용하고 다시 쓰지 않는다
+- prevention: scripts/ci-narrative-bridges-check.mjs가 쌍마다 자기 고정 입력에서 켜지고 숫자 3개 이하인지, 쌍이 이름 붙인 화면의 렌더러가 그 입력으로 bridgesFor/renderStoryTie를 부르는지, 절이 두 화면에 인용되지 않는지, 절에 날짜 밖 숫자가 없는지, 삭제된 조립기가 돌아오지 않는지 단정한다(이전 코드는 bridges.js가 없어 첫 단정에서 실패). ci-market-story-check가 story-tie의 다리·rule 전달과 요약 대체 줄 없음('v60.86 story-tie')을 단정한다.
+- verification/residual: node scripts/ci-narrative-bridges-check.mjs; node scripts/ci-market-story-check.mjs; node scripts/ci-day-cause-check.mjs; 12/3 22:50·08:30 재생(_artifacts/ux-audit-20261202/shots-after/replay-v6086-n1, AI 읽기 비움)
+- files: src/domain/market/story/day-narrative.js, src/domain/market/story/bridges.js, src/domain/market/story/screen-story.js, src/domain/market/story/session-read.js, src/domain/market/rotation/rotation-read.js, src/domain/market/regime/cross-readings.js, src/ui/components/story-tie.js, src/ui/components/screen-reading.js, src/ui/components/home-face.js, src/ui/components/briefing-report.js, src/ui/components/briefing-read.js, src/ui/components/breadth-board.js, src/ui/components/sentiment-board.js, src/ui/components/market-temperature.js, src/ui/components/market-story.js, src/ui/pages/market.js, src/ui/pages/news.js, scripts/ci-narrative-bridges-check.mjs, scripts/ci-market-story-check.mjs
+
+## P2882 - v60.86 - N1–N3 뒤 부팅 번들이 예산(539,500 gzip)을 넘고, 쓰이지 않는 조합기와 래칫 위반이 남음 (2026-12-05)
+
+- symptom/reproduction: N1–N3 작업 트리에서 부팅 gzip 542,038 바이트(예산 539,500). rotationDaySaid는 소비자 없이 단위 테스트만 남았고, theme 상세·playbook 보기가 스크리너 행 필드를 직접 읽어 shared-primitive 래칫이, krw-read.js가 자체 재그리기 체인으로 route-inputs 래칫이 실패했다. ci-narrative-bridges-check.mjs는 qa-pipeline에 없었다.
+- root_cause: theme-playbook.js(부팅)가 theme-read.js의 themeScenarioSaid를 import해 theme-read.js·rotation-read.js 전체가 부팅에 들어왔다.
+- fix: themeScenarioSaid를 src/domain/themes/theme-scenario-said.js로 분리(theme-read.js가 재수출) — 부팅 gzip 535,484. rotationDaySaid·RELEASE_ZONE_IDS·AI_LEADER_BY_ID 삭제. theme 행 변수명을 theme로, krw-read.js는 onRouteInputs로 수급 입력을 받는다. qa-pipeline contracts(core)에 narrative-bridges 등록.
+- violated_rule: 부팅 예산은 올리지 않고 부팅 밖 로직을 옮긴다; 쓰이지 않는 수출은 지운다
+- prevention: ci-boot-bundle-budget-check(539,500); ci-shared-primitive-ratchet-check; ci-route-inputs-ratchet-check; qa-runner contracts가 narrative-bridges를 돈다.
+- verification/residual: node scripts/ci-boot-bundle-budget-check.mjs; node scripts/qa-runner.mjs contracts
+- files: src/domain/themes/theme-scenario-said.js, src/domain/themes/theme-read.js, src/domain/scenarios/theme-playbook.js, src/domain/market/rotation/rotation-pairs.js, src/domain/macro/release-zones.js, src/domain/news/ai-leaders.js, src/ui/pages/themes/detail.js, src/ui/components/theme-playbook-view.js, src/ui/components/krw-read.js, scripts/unit-cases/rotation-read.mjs, architecture/qa-pipeline.json
+
+## P2881 - v60.86 - 브리핑이 데스크톱 3.4화면·폰 4화면으로 길고, 오늘이 이미 말한 항목과 수치만 되풀이하는 줄을 실음 (2026-12-05)
+
+- symptom/reproduction: 12/3 22:50 재생: 브리핑 데스크톱 3,058px(3.40화면), 폰 3,356px(3.98화면). '오늘 밤 12/4 00:00 젠슨 황 상원 공개 청문회'는 오늘의 '오늘 밤과 다음 일정' 첫 항목과 같았고, 움직인 것의 '금리 상승 +3bp' 아래 줄은 '12/2 종가 미국 10년 금리 +3bp'로 같은 수치를 다시 말했다. 실적 표는 주가와 기준 시각을 두 줄로 찍었다.
+- root_cause: briefing-report.js가 home-face.js와 같은 tonightLead를 다시 그렸고, briefing-day.js movedRows는 사유 없는 가격 이야기의 첫 절(수치 반복)을 원인으로 썼다. 절 간격·표 행·5거래일 그림이 높았다.
+- fix: 브리핑 오늘 밤 줄과 #briefing-tonight 삭제; 사유 없는 가격 이야기에서 자기 수치를 되풀이하는 원인 줄 삭제; 실적 표 주가·기준 한 줄; 절 간격 36/28→24/20px, 머리 아래 16→12px, 5거래일 그림 150→124px, 주간 행·요점 간격 축소. 얼굴은 접지 않았다.
+- violated_rule: 한 화면은 다른 화면이 이미 말한 것을 되풀이하지 않는다; 한 줄은 새 정보를 싣는다
+- prevention: ci-day-cause-check 'v60.86 briefing-report a cause line never restates the row's own figure'·'v60.86 briefing-report no 오늘 밤 line: 오늘 already leads with that item'.
+- verification/residual: node scripts/ci-day-cause-check.mjs; node _artifacts/ux-audit-20261202/tools/replay-home.mjs --data <12/3 root> --clock 2250 --only briefing: 데스크톱 2,694px(2.99화면), 폰 3,161px(3.75화면)
+- files: src/ui/components/briefing-report.js, src/ui/components/briefing-day.js, src/ui/styles/briefing-report.css, index.html, scripts/ci-day-cause-check.mjs
+
+## P2880 - v60.86 - TSMC 월간 매출 헤드라인이 뉴스에서 '실적'으로 분류됨 (2026-12-05)
+
+- symptom/reproduction: TSMC 'November revenue'·'11월 매출' 같은 월간 매출 발표가 반도체 피드에서 칩 단어가 없으면 newsTopicOf가 '실적'으로 옮겼고, headlineEventKind는 'reports higher … sales'를 가이던스(실적 발표) 사건으로 읽었다.
+- root_cause: stories.js RESULT_WORDS와 headline-event.js GUIDANCE_EN/KO가 매출이라는 단어만 보고 분기 실적과 월간 매출을 구분하지 않았다.
+- fix: src/domain/news/monthly-sales.js isMonthlySalesHeadline(작은 모듈, 부팅 경로 stories.js가 headline-event.js를 끌어오지 않게)을 newsTopicOf와 headlineEventKind가 함께 쓴다: 월간 매출은 피드 주제 유지, 가이던스 사건 아님.
+- violated_rule: 분류 규칙은 사건의 종류를 본다 — 단어 하나로 실적을 정하지 않는다
+- prevention: scripts/unit-cases/ai-leader-events.mjs가 영문·한글 월간 매출 3건이 실적/가이던스가 아니고 C3.ai 실적은 실적임을 단정한다(이전 코드에서는 '11월 매출'과 'Reports Higher November Sales'가 실패).
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs (unit-cases/ai-leader-events.mjs)
+- files: src/domain/news/monthly-sales.js, src/domain/news/stories.js, src/domain/news/headline-event.js, scripts/unit-cases/ai-leader-events.mjs
+
+## P2879 - v60.86 - 유가 상태어가 매크로 갈림길과 매크로 체인에서 따로 정해지고, 투자 심리 '강한 냉각'이 수준처럼 읽힘 (2026-12-05)
+
+- symptom/reproduction: 12/3 매크로 갈림길 칩은 '혼재', 체인은 다른 문장으로 같은 브렌트·WTI 엇갈림을 말했다. 투자 심리의 '강한 냉각'은 가격이 1년 범위 위쪽인데도 시장이 차갑게 식은 것처럼 읽혔다(실제 뜻은 오름 속도와 변동이 평소보다 낮음).
+- root_cause: macro-crossroads.js와 macro-chain.js가 각자 유가 문구를 가졌고, market-temperature 상태어가 속도가 아닌 강도를 말했다.
+- fix: macro-signals.js OIL_PATH_WORDS(부팅 모듈, word·said)를 macro-crossroads.js·macro-chain.js·rate-hub.js가 함께 쓴다. market-temperature.js TEMPERATURE_STATE_WORDS {cold:'빠른 냉각', hot:'빠른 과열'}를 화면·bridges.js·테스트가 인용한다.
+- violated_rule: 한 상태는 한 단어 — 소유자 어휘를 인용한다
+- prevention: ci-scenario-guidance-fixture가 허브 칩·체인 유가 절을 OIL_PATH_WORDS로 단정; ci-narrative-bridges-check가 cooling-range 쌍을 TEMPERATURE_STATE_WORDS로 단정; pipeline-semantics market fixture가 temperatureStateLabel cold='빠른 냉각'.
+- verification/residual: node scripts/ci-scenario-guidance-fixture.mjs; node scripts/ci-narrative-bridges-check.mjs; replay 12/3 투자 심리 "'빠른 냉각'은 최근 오름 속도와 변동이 자기 평소보다 낮다는 뜻이고 …"
+- files: src/domain/macro/macro-signals.js, src/domain/macro/macro-chain.js, src/domain/scenarios/macro-crossroads.js, src/ui/components/rate-hub.js, src/domain/market/sentiment/market-temperature.js, src/ui/components/market-temperature.js, src/domain/market/story/bridges.js, scripts/ci-scenario-guidance-fixture.mjs, scripts/ci-esm-core-unit-check.mjs, scripts/fixtures/pipeline-semantics/market.mjs
+
+## P2878 - v60.86 - 금리 화면 연결 문장·신용 해제 조건 문장이 한 문장에 수치를 3개 넘게 싣고, 지난 시세에 '지금'을 붙임 (2026-12-05)
+
+- symptom/reproduction: 12/3 22:50 금리와 환율 연결 문장이 하루 변화·배수·20거래일 변화·10년 수준을 한 문장에 넣어 곡선이 이미 보여 주는 10년 값을 되풀이했고, 신용 해제 조건(creditFlip)은 한 문장에 수치 4~6개였다. 매크로 자산 줄과 비트코인·원/달러 실시간 줄은 몇 시간 지난 관측에도 '지금'을 붙였다. AI 테마의 신용 고리는 매크로 체인과 다른 신용 문장을 따로 만들었다.
+- root_cause: screen-tie-words.js fxbond 문형이 수치 슬롯을 모두 한 문장에 두었고, credit-reading.js가 해제 다리(leg)를 한 문장으로 이었다. macro-board.js·fx-live-line.js가 관측 시각과 무관하게 '지금'을 찍었다. ai-chain-flow.js가 macro-chain.js creditRead를 인용하지 않았다.
+- fix: fxbond day:* 문형은 수치 2개(하루 변화·평소 배수)와 20거래일 판정어, flat:* 문형은 '{날짜}까지 10년 금리는 20거래일 {r}로 …', flat:burden은 '먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다'로 끝난다. credit-read.js creditReleaseLegs가 다리를 돌려주고 credit-reading.js가 다리 하나에 한 문장(수치 3개 이하)을 쓴다. macro-board.js와 fx-live-line.js는 live-basis.js liveBasis/LIVE_NOW_MAX_AGE_MS로 신선할 때만 '지금', 아니면 '{시각} 관측'. ai-chain-flow.js는 creditRead 문장을 인용한다. 곡선 라벨은 ANCHOR_TENORS 집합으로 고른다(임계 숫자 비교 제거).
+- violated_rule: 한 문장 수치 3개 이하; '지금'은 신선한 관측에만
+- prevention: ci-market-story-check 'v60.86 screen-tie fxbond 12/1 text: two figures …'·'v60.86 screen-tie fxbond 12/2: the quiet read names its close …'; unit-cases/portfolio-hero-totals.mjs 'v60.86 fx live line: a quote past the live age limit is not "지금"'.
+- verification/residual: node scripts/ci-market-story-check.mjs; node scripts/ci-esm-core-unit-check.mjs; replay 12/3 22:50 fxbond-rates '…20거래일 +13bp로, 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다'
+- files: src/domain/content/screen-tie-words.js, src/domain/market/credit/credit-read.js, src/domain/briefing/credit-reading.js, src/ui/components/macro-board.js, src/domain/macro/fx-live-line.js, src/ui/components/ai-chain-flow.js, scripts/ci-market-story-check.mjs, scripts/unit-cases/portfolio-hero-totals.mjs
+
+## P2877 - v60.86 - 실적 결과 문구가 오늘 '왜'·브리핑 실적 표·종목 화면에서 서로 다른 함수로 만들어짐 (2026-12-05)
+
+- symptom/reproduction: 12/3 같은 몽고DB·세일즈포스 실적이 오늘 '왜' 줄과 브리핑 실적 표에서는 brief-read.js plainResult 문구로, 종목 화면에서는 stock-report-tie.js resultPlain 문구로 찍혀 같은 결과가 화면마다 다르게 읽혔다.
+- root_cause: why-rows.js와 briefing-report.js가 plainResult(brief-read.js)를 따로 불렀고, 종목 화면만 resultPlain을 썼다.
+- fix: why-rows.js reportOf와 briefing-report.js earningsTableRows가 resultPlain(stock-report-tie.js)의 첫 절을 쓴다. why-rows.js의 plainResult import·재수출과 briefing-report.js plainClauses를 지웠다.
+- violated_rule: 한 대상의 한 사실은 한 문구 — 화면은 같은 소유자 함수를 인용한다
+- prevention: ci-day-cause-check 'v60.85 why rows: one grammar …' 단정이 why-rows 출력 문법을 고정한다; briefing-report.js 실적 표는 resultPlain(brief).text만 쓴다.
+- verification/residual: node scripts/ci-day-cause-check.mjs; replay-home 12/3 22:50 오늘 '왜 움직였나' = '몽고DB 12/1 장 마감 뒤 실적: 매출이 예상보다 1.5% 높음'
+- files: src/domain/market/day/why-rows.js, src/ui/components/briefing-report.js
+
+## P2876 - v60.86 - 반도체 '한 달'이 한 화면에 -6.4%와 +8.4% 두 값으로 기준 없이 나옴 (2026-12-05)
+
+- symptom/reproduction: 12/5 반도체 테마 상세: '주가는 12/4까지 한 달 -6.4%' 아래 '11/6~12/4 20거래일 반도체 +8.4%'; NVDA 머리 '최근 한 달 가운데 종목 기준 -6.4%'. 같은 날 하루 중앙값도 -6.4%라 하루 값으로 오인됨.
+- root_cause: 버그가 아닌 두 기준: 테마 한 달은 종목 ret1m(21거래일, 11/4 종가→12/4) 중앙값 -6.36%, 회전 20거래일은 rets 20개(11/5 종가→12/4) 누적 중앙값 +8.36%. 11/5(반도체 -14%대)가 한 달에만 들어 있다. 하루 중앙값 -6.41%와 같은 -6.4%는 우연(필드 ret1m·ret1d를 따로 계산해 확인). 한 달 문장이 창의 날짜와 기준을 말하지 않았다.
+- fix: 한 달 창을 첫 세션 날짜로 이름 붙인다(display-names.js monthWindowName, market-calendar.js firstOfSessionsEndingAt, RULES.recentReturns.monthSessions=21을 price-factors ret1m과 함께 씀): '반도체 테마 11/5~12/4 한 달(50종목 중앙값)'. 테마 상세 왜 문장·종목 머리·다음 확인 줄이 같은 이름을 쓴다. 한국 머리의 비교 조사 '코스닥도 더 크게' → '코스닥은 더 크게'.
+- violated_rule: 같은 이름의 두 수치는 기준을 밝힌다
+- prevention: scripts/unit-cases/theme-read.mjs, scripts/unit-cases/stock-r3-faces.mjs (int4 month window), scripts/unit-cases/korea-session-head.mjs
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/content/display-names.js, src/domain/market/session/market-calendar.js, src/domain/rules/thresholds.js, src/domain/screener/price-factors.js, src/domain/scenarios/theme-playbook.js, src/domain/themes/theme-read.js, src/domain/entity/stock-read-lead.js, src/ui/pages/themes/detail.js, src/domain/market/korea/korea-session-link.js
+
+## P2875 - v60.86 - 테마 요약 머리가 AI 인프라 하락 원인을 오라클 신용 보도로 씀(오늘·브리핑은 오픈AI 매출 부진 보도) (2026-12-05)
+
+- symptom/reproduction: 12/5 테마와 섹터 › 요약: '12/4 오라클 신용 위험 확대 보도 영향으로 AI 인프라에서 돈이 빠지고…' — 같은 그룹을 오늘·브리핑은 오픈AI 매출 부진 보도로 설명.
+- root_cause: theme-read.js themeEventCause는 구성 종목 왜 행에서 두 종목 이상이 공유한 원인을 골랐는데, 회전 그룹 AI 인프라는 반도체를 뺀 묶음이라 공유 원인을 가진 종목이 하나뿐이었고, 가장 크게 내린 오라클의 자기 보도가 그룹 원인이 됐다. 원장의 그룹 이동(group-move theme:ai_infra)과 그 원인을 읽지 않았다.
+- fix: move-reason.js groupReason이 그룹의 하루 원인을 정한다(원장의 그 테마 그룹 이동과 같은 방향일 때 그 원인). themeEventCause는 day·group을 받으면 이를 먼저 읽고, 한 종목만 가진 원인은 member:true로 돌려 themeFlowSaid가 '오라클은 신용 위험 확대 보도에 내렸습니다'처럼 그 회사의 일로 말한다. 테마 상세의 하루 줄과 왜 문장도 같은 규칙을 쓴다. 금리와 환율 › 자산군 머리는 factReasonSaid로 원장 원인(암호화폐 보안 우려 보도)을 붙인다.
+- violated_rule: 한 사실 한 주인: 한 그룹의 하루 원인은 모든 화면에서 같은 규칙으로 정한다
+- prevention: scripts/ci-day-cause-check.mjs — v60.86 int4 a group's day cause has one owner
+- verification/residual: node scripts/ci-day-cause-check.mjs
+- files: src/domain/market/day/move-reason.js, src/domain/themes/theme-read.js, src/ui/components/themes-rotation.js, src/ui/pages/themes/detail.js, src/ui/components/macro-board.js, scripts/ci-day-cause-check.mjs
+
+## P2874 - v60.86 - 포트폴리오에 종목을 추가한 뒤 다른 화면에 갔다 돌아오면 페이지가 저절로 아래로 스크롤됨 (2026-12-05)
+
+- symptom/reproduction: 종목 세 개를 추가하고 오늘로 갔다가 포트폴리오로 돌아오면 마지막 추가 종목 행으로 화면이 내려감(main-content 0 → 417px). screen-structure 게이트의 portfolio-seeded desktop charsAbove가 실행마다 583/705로 흔들림.
+- root_cause: aio-workspace.js가 추가 직후 window._aioRevealHolding을 세우고, 그 행이 이미 그려진 뒤라 그 방문에서 소비되지 않은 표시가 다음 방문의 첫 렌더(portfolio.js renderPortfolioTable)에서 scrollIntoView를 실행했다. 게이트는 또 접힘 위 판정을 뷰포트 기준(r.top < innerHeight)으로 재서, 해시 이동 뒤 scroll-memory.js가 되돌린 위치(417px)에 따라 모든 글이 '접힘 위'로 셌다.
+- fix: 포트폴리오 페이지가 내려갈 때(unmount) 남은 행 표시를 지운다. 게이트의 접힘 위 판정은 스크롤 0 기준(요소 top + main-content scrollTop)으로 잰다.
+- violated_rule: 읽는 사람이 하지 않은 스크롤은 그 동작이 있던 방문 안에서만; 측정은 스크롤 위치와 무관해야 한다
+- prevention: scripts/ci-screen-structure-check.mjs (scripts/lib/screen-structure.mjs collectStructure scroll-independent fold)
+- verification/residual: node scripts/ci-screen-structure-check.mjs
+- files: src/ui/pages/portfolio.js, scripts/lib/screen-structure.mjs
+
+## P2873 - v60.86 - 원장 종목 이름이 한글 이름 대신 영문 법인명으로 찍힘(AMD 'Advanced Micro Devices') (2026-12-05)
+
+- symptom/reproduction: 12/4 원장 stock-move 라벨 'Advanced Micro Devices'·'Ulta Beauty', 다음 실적 'GameStop'·'Toll Brothers'가 '엔비디아'·'브로드컴' 옆에 영문 법인명으로 나옴.
+- root_cause: facts.js stockFacts·earningsFacts가 유니버스의 영문 이름(item.name)을 라벨로 썼고, 한글 이름 표(시장 동인 nameKo·티커 이름 레지스트리·AI 세트)는 company-events.js만 읽었다. 이름 없는 종목의 대체값도 영문 법인명이었다.
+- fix: company-events.js companyDisplayName이 원장 회사 이름의 한 주인: 한글 이름(동인 표 → 레지스트리 → AI 세트), 없으면 티커. stockFacts·earningsFacts·회사 이벤트가 이것을 읽는다. 레지스트리에 울타뷰티·게임스톱·톨브라더스·오토존·케이시스·캠벨·후지쯔를 더했다.
+- violated_rule: 한 이름 한 주인; 얼굴에 영어 법인명을 쓰지 않는다
+- prevention: scripts/unit-cases/company-display-name.mjs
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/company-events.js, src/domain/market/day/facts.js, js/aio-core.js, scripts/unit-cases/company-display-name.mjs
+
+## P2872 - v60.86 - 월요일 아침 오늘 원/달러가 주말 시세의 08:00 기준 변동을 종가 대비처럼 보여 줌 (2026-12-05)
+
+- symptom/reproduction: 12/7(월) 08:30 오늘 › 한국장: 원/달러 1,323 '+0.48% 지난 시세 12/5 12:30' — 같은 시각 금리·환율 카드와 시장 상태는 종가 대비 +0.39%. 금리·환율 카드의 시세 줄(fxLiveLine)은 주말에 찍힌 시세도 6시간 안이면 '지금'이라고 썼다.
+- root_cause: '지금' 판정이 두 곳에 따로 있었다: fx-live-line.js는 나이만 보고, 오늘의 원/달러 칸은 공급자 pct(08:00 기준)를 시각 상관없이 붙였다. quote-now.js quoteIsNow(나이 + 주말 휴장)가 한 주인인데 둘 다 읽지 않았다.
+- fix: fxLiveLine이 quoteIsNow로 '지금'을 정한다. 오늘 원/달러 칸은 시세가 지금일 때만 변동을 보이고 '08:00 대비'로 기준을 밝힌다; 주말·지난 시세는 수준과 관측 시각만, 종가 대비 변동은 금리·환율 카드가 갖는다(기준 하나에 변동 하나).
+- violated_rule: 한 값 한 기준: 다른 기준의 변동은 기준을 밝히고, 주말 관측은 '지금'이 아니다
+- prevention: scripts/unit-cases/portfolio-hero-totals.mjs fx live line 사례(주말 관측은 '지금' 아님)
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/macro/fx-live-line.js, src/ui/components/home-face.js, scripts/unit-cases/portfolio-hero-totals.mjs
+
+## P2871 - v60.86 - 지수 차트 값 축이 0~400·20,000~40,000으로 늘어나 선이 납작하고 50/200일선 이름표가 선과 겹침 (2026-12-05)
+
+- symptom/reproduction: 기술적 분석›시장 지수에서 SOXX(약 138)가 0~400 축, 나스닥 100이 20,000~40,000 축에 그려졌다. 50일선·200일선 이름표가 가격선 위에 놓였다.
+- root_cause: trend-chart.js가 축을 둥근 눈금 세 개 이하로 맞추려 범위를 0 또는 두 배까지 늘렸다. 이름표 자리 찾기가 가격선과 다른 이동평균선을 세지 않았다.
+- fix: axisDomain: 그려지는 범위(선·평균선·기준선)에 여백을 두고, 범위가 축 높이의 AXIS_FILL(0.6) 이상을 채우게 하며 음수가 없는 계열은 0 아래로 가지 않고, 눈금은 안쪽 둥근 값 2~3개. 이름표는 가격선·이동평균선 점이 가장 적게 겹치는 자리에 둔다.
+- violated_rule: 차트 축은 그려지는 값이 높이를 채우게 잡는다
+- prevention: scripts/unit-cases/chart-axis-domain.mjs(옛 코드는 axisDomain이 없고 0/200/400 눈금)
+- verification/residual: scripts/unit-cases/chart-axis-domain.mjs 통과; 12/4 재생 charts-indexes 데스크톱·폰
+- files: src/ui/components/trend-chart.js, scripts/unit-cases/chart-axis-domain.mjs
+
+## P2870 - v60.86 - '달러 급등' 시나리오 머리가 달러 -0.1% 날을 말하지 않고, 무슨 일이 있었나에 머리가 없음 (2026-12-05)
+
+- symptom/reproduction: 12/4 달러 지수 -0.1%인데 시나리오 머리는 "조건이 가장 많이 맞는 시나리오는 … '달러 급등'입니다"만 말했다. 시나리오와 전망의 무슨 일이 있었나는 막대와 금리 절만 있고 머리 문장이 없었다.
+- root_cause: 시나리오 판정은 20거래일 상태라 그날 게이지와 다를 수 있는데, 문장이 조건 수와 그날 게이지를 함께 말하지 않았다. 무슨 일이 있었나는 story.lead 첫 문장을 읽기로만 두었다.
+- fix: macro-crossroads.js가 앞선 시나리오의 조건 수('조건 4개 중 3개')를 말하고 scenarioDayAgainst로 그날 게이지가 시나리오 방향으로 움직이지 않았으면 '12/4 하루 달러 지수는 -0.1%로 오르지 않았습니다'를 붙인다(판정 모형은 그대로). theme-scenario-said.js도 같은 절을 claim으로 잇는다. market-story.js storyWeekHead가 미국 지수 먼저, 가장 크게 움직인 줄을 머리로 쓴다.
+- violated_rule: 판정과 그날 자료가 엇갈리면 둘 다 말한다; 블록은 머리 문장으로 연다
+- prevention: scripts/unit-cases/story-week-head.mjs; theme-scenario-said 단일 확인
+- verification/residual: scripts/unit-cases/story-week-head.mjs 통과; 12/4 재생 themes-scenario, signal-story
+- files: src/domain/scenarios/macro-crossroads.js, src/domain/themes/theme-scenario-said.js, src/ui/components/market-story.js, scripts/unit-cases/story-week-head.mjs
+
+## P2869 - v60.86 - AI 공급망이 매출 우려로 빠진 날을 '수요가 아니라 금리와 빚 부담' 하락으로 읽음 (2026-12-05)
+
+- symptom/reproduction: 12/4 반도체 -6.6%(SOXX)는 'OpenAI 4분기 매출 부진' 보도와 함께 나왔고 미국 국채 금리는 고용 부진으로 내렸는데, 테마›AI 공급망 머리는 '금리·빚 부담 하락 … 수요가 아니라 금리와 빚 부담이 주가를 누르는 하락'이라고 했다. 상세 머리는 "반도체는 '후행 지속' 단계입니다."만 보이고 뜻은 다음 문장에 있었다.
+- root_cause: drawdownKind는 한 달 상태(주문 증가 + 신용 고리 긴축)만 보고 그날의 하락을 판정했다. 날의 원인(원장 헤드라인)과 금리 고리 상태가 들어오지 않았고, 꼬리표는 긴축되지 않은 금리까지 이름 붙였다.
+- fix: ai-demand-read.js aiDayMove가 원장의 그날 SOXX 움직임과 그날 헤드라인의 원인 주제(cause-topics.js causeTopicOf, 원장 주인이 내보낸 함수 그대로)를 읽고, dayFallOwnCause가 큰 하락(lead/major)이 신용 아닌 주제로 설명되면 자금 판정을 그날의 이유로 쓰지 않는다. 꼬리표는 '오픈AI 매출 부진으로 하락' 또는 긴축된 고리만 이름 붙인 '빚 부담으로 하락'/'금리·빚 부담으로 하락'. 상세 머리는 단계 이름 앞에 뜻을 꾸밈말로 붙인다(theme-stage-words.js stagePlainModifier).
+- violated_rule: 원인은 그날 자료에서 고르고, 맞지 않는 '수요가 아니라'를 쓰지 않는다; 단계 이름은 뜻과 함께 쓴다
+- prevention: scripts/unit-cases/ai-chain.mjs(12/4 헤드라인 고정물, 작은 하루·신용 헤드라인·상승은 자금 판정 유지), theme-figure-window.mjs(단계 꾸밈말)
+- verification/residual: scripts/unit-cases/ai-chain.mjs, theme-faces.mjs 통과; 12/4 재생 themes-ai, theme-semiconductor
+- files: src/domain/briefing/ai-demand-read.js, src/ui/components/ai-chain-flow.js, src/domain/content/theme-stage-words.js, src/ui/pages/themes/detail.js, scripts/unit-cases/ai-chain.mjs
+
+## P2868 - v60.86 - 테마 머리가 큰 하루를 건너뛰고, 같은 '한 달'처럼 읽히는 두 값이 창 표시 없이 나란히 나옴 (2026-12-05)
+
+- symptom/reproduction: 12/4 한국 반도체 구성 종목이 6~8% 내린 날 상세 머리는 '이번 주 중간값 +4.1% 반등'을 먼저 말했다. 반도체 상세는 '한 달 새 -6.4%' 아래 '20거래일 반도체 +8.4%'를, NVDA는 '반도체 테마(50종목 중앙값) -6.4%'(하루) 옆 '최근 한 달 중앙값 -6.4%'를 보였다.
+- root_cause: memberHead는 5거래일 중간값만 읽었다. 값은 모두 맞았다(하루 중간값 -6.41, 1개월 중간값 -6.36, 20거래일 복리 +8.4는 11/6~12/4로 1개월(11/4부터)과 다른 창). 문제는 같은 구성 종목의 다른 창을 창 이름·날짜 없이 쓴 것.
+- fix: src/domain/themes/member-day.js memberDayMove가 구성 종목 하루 중간값을 묶음의 지난 일간 중간값 sd에 견준 등급(move-size.js)으로 매기고(일간 수익률은 클라이언트 행에 rets가 없어 원장 market-day.json recent.rows에서 읽고, 원장이 늦으면 한국 상세를 한 번 다시 그린다), dayLeadsWeek가 큰 하루 또는 주와 방향이 다른 의미 있는 하루를 머리 앞에 둔다. 종목 타일은 '반도체 테마 12/4 하루(50종목 중앙값)', 지수 타일은 '나스닥 100 12/4 하루'로 창을 붙이고(stock-session-tie.js가 session 전달), 회전 짝 문장은 '11/6~12/4 20거래일'로 날짜를 붙인다.
+- violated_rule: 한 숫자는 한 창·한 구성 종목 집합과 함께 표시한다; 머리는 그날 가장 큰 일을 먼저 말한다
+- prevention: scripts/unit-cases/theme-figure-window.mjs, rotation-read.mjs(날짜 붙은 창)
+- verification/residual: scripts/unit-cases/theme-figure-window.mjs, rotation-read.mjs, theme-faces.mjs 통과; 12/4 재생 theme-kr-005930, theme-semiconductor, ticker-NVDA-overview
+- files: src/domain/themes/member-day.js, src/ui/pages/themes/detail.js, src/ui/pages/themes/sectors.js, src/domain/content/display-names.js, src/domain/entity/stock-session-tie.js, src/ui/components/ticker-context.js, src/domain/market/rotation/rotation-pairs.js, scripts/unit-cases/theme-figure-window.mjs, scripts/unit-cases/rotation-read.mjs
+
+## P2867 - v60.86 - 주말·지난 장의 선물·환율·비트코인 시세를 '지금'으로 표시 (2026-12-05)
+
+- symptom/reproduction: 12/7(월) 08:30 KST에 금요일 '나스닥 100 선물 -2.60% · 06:59 관측'을 현재로, 토요일에 '원/달러 지금 1,322.7원'을, 시나리오와 전망 막대에 '종가 뒤 지금 -12.3% (… 관측)'을 종가 날짜 없이 보였다.
+- root_cause: '지금'의 판정이 화면마다 따로였다: session-lean.js·session-bridge.js·market-regime.js는 관측이 있으면 지금으로 썼고, 미국 정규장 마감 뒤인지·LIVE_NOW_MAX_AGE_MS 안인지·주말 휴장인지를 함께 보지 않았다. 원/달러는 두 변화(08:00 기준 대비, 직전 종가 대비)가 기준 표시 없이 섞였다.
+- fix: src/domain/market/session/quote-now.js quoteIsNow 하나로 판정한다: 나이 한도(live-basis.js), 미국 주말 휴장(관측 또는 지금), 선물은 마지막 미국 정규장 마감 뒤(afterUsClose), 24시간 자산은 나이만(allDay). 선물 칸은 지금이 아니면 숨기고, 유가·원/달러는 날짜를 붙인 종가로, 원/달러 지금은 '08:00 기준 대비'·관측 시각을, 종가는 '직전 종가 대비'를 단다. 막대의 24시간 자산 줄은 '{날짜} 종가 뒤'로 기준을 밝히고 '지금'은 한도 안에서만 쓴다.
+- violated_rule: 지금은 신선도 주인(live-basis.js)의 한도와 시장 개장 상태로만 정한다; 변화율은 기준과 함께 쓴다
+- prevention: scripts/unit-cases/story-week-head.mjs(주말 선물·환율 대 24시간 자산, 오래된 관측); session-lean 단위 사례
+- verification/residual: scripts/unit-cases/story-week-head.mjs, market-state-face.mjs; 12/4 재생 signal-now·home 월 08:30 KST, signal-story 토
+- files: src/domain/market/session/quote-now.js, src/ui/components/session-lean.js, src/domain/market/session/session-bridge.js, src/ui/components/market-regime.js, src/ui/components/market-story.js, scripts/unit-cases/story-week-head.mjs
+
+## P2866 - v60.86 - 한국 장 문장이 화면마다 따로 쓰여, 순매도 날에 '받치는'과 '여러 요인'이 나옴 (2026-12-05)
+
+- symptom/reproduction: 12/4 코스피 -5.0%, 외국인 -9,958억 순매도 날 시장 상태›한국이 5·20거래일 순매수로 '받치는' 흐름을 말하고, 원인은 '여러 요인'으로 뭉뚱그렸다. 미국 12/4 반도체 -6.4%가 아직 한국 장에 반영되지 않았다는 순서와 월요일 개장이 마주할 것은 말하지 않았다.
+- root_cause: 한국 장의 머리·수급·원인·미국 장과의 순서를 signal-korea(korea-participation.js), 홈(home-face.js), 원인 줄(foreign-flow-read.js koreaHeadWhy)이 각자 조립했다. 크기 단어는 고정 % 문턱이라 코스피 평소 변동(하루 sd 3.2%)과 무관했다.
+- fix: src/domain/market/korea/korea-session-read.js를 한국 장 한 문장의 주인으로 두고, 머리(크기 단어는 korea-session-link.js의 sd 기반 materialityRank), 그날 외국인·기관 수급 먼저 그다음 5·20거래일 합과 하루 순매도 여부, 코스피를 끌어내린 종목(koreaPull)과 연결된 원인 또는 '연결되지 않았습니다', 미국 장과의 순서와 다음 한국장 개장(krDayName/nextKrSession)을 돌려준다. signal-korea는 lede(head-lede)와 순서 줄을, 홈은 머리와 미반영 줄을 같은 주인에서 읽는다. koreaHeadWhy는 지웠다.
+- violated_rule: 한 값·한 문장은 주인 하나; 순매도 날을 '받친다'고 쓰지 않는다; 연결된 원인이 없으면 없다고 쓴다
+- prevention: scripts/unit-cases/korea-session-read.mjs(12/4 실제 값), korea-session-head.mjs(평평하지 않은 종가 고정물, 크게/소폭/무표시 세 경우), ci-market-story-check 미반영 줄 고정 문구(상승·하락 둘 다)
+- verification/residual: node scripts/ci-market-story-check.mjs; scripts/unit-cases/korea-session-read.mjs, korea-session-head.mjs, market-state-face.mjs (단일 실행 통과); 12/4 재생 signal-korea 토 19:00·월 08:30 KST, home 월 08:30
+- files: src/domain/market/korea/korea-session-read.js, src/domain/market/korea/korea-session-link.js, src/domain/content/korea-link-words.js, src/domain/market/korea/foreign-flow-read.js, src/ui/components/korea-participation.js, src/ui/components/home-face.js, src/domain/market/story/bridges.js, src/ui/components/market-story.js, scripts/unit-cases/korea-session-read.mjs, scripts/unit-cases/korea-session-head.mjs, scripts/unit-cases/market-state-face.mjs, scripts/ci-market-story-check.mjs
+
+## P2865 - v60.86 - 10년 금리 분해가 다른 날짜의 다리를 섞어 더해지지 않았다(+0.08 = +0.12 − 0.02) (2026-12-05)
+
+- symptom/reproduction: 시장 이야기 "10년 금리 +0.08%p는 실질금리 +0.12%p를 기대인플레 -0.02%p가 상쇄한 결과"(실질 12/2까지, 기대 12/3까지); 매크로 주제 10년 기대인플레 2.16%(12/2) vs 금리와 환율 2.13%(12/3); 고용 주제 '11월 실업률 이탈하며 하락'.
+- root_cause: market-story ratesOf가 각 다리를 자기 마지막 관측까지 잘랐고, 매크로 금리 주제 수준 행이 분해용 공통 절단일을 수준 날짜로 썼다. 분할 단어가 누가 움직였는지 말하지 않았다.
+- fix: ratesOf는 세 FRED 다리를 공통 날짜에서 자르고 시작·끝이 다르면 분해 문장을 쓰지 않으며, 10년 구간과 다르면 'A→B 기준으로는'으로 창을 밝힌다. 수준 행은 각 계열의 최신값과 날짜. SPLIT_WORDS exit '경제활동 이탈로 하락', 경제활동인구 감소가 실업자 감소의 절반 이상일 때만.
+- violated_rule: 분해 문장은 모든 부분이 같은 시작·끝 날짜일 때만
+- prevention: scripts/unit-cases/release-reading.mjs — decomposition: legs share their end date, parts add up
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/story/market-story.js, src/domain/macro/macro-chapters.js, src/domain/macro/labor-ladder.js
+
+## P2864 - v60.86 - 연준 경로와 10년 금리 방향을 화면마다 다르게(인상 쪽 vs 인하 속도, 창 없는 '금리는 올랐지만') 말했다 (2026-12-05)
+
+- symptom/reproduction: 매크로 "금리 경로는 인상 쪽" 옆 발표 머리 "연준이 인하 속도를 어떻게 말하느냐"; 시장 상태 "금리는 올랐지만 신용은 차분해"(창 없음); 매크로 "10년 금리는 큰 방향이 없습니다"; 같은 날 10년 -6bp; '연준 경로 (2년물) 0.99%p 높음'에 날짜 없음.
+- root_cause: 발표 이해관계 문장이 고정 문자열(인하 국면 가정)이었고, 10년 방향 문장이 창을 말하지 않았다.
+- fix: src/domain/macro/rate-direction.js: fedPathRead(2년물 자기 날짜와 기울기), releaseStakes(기울기를 따름), tenYearMove(창 이름). 매크로 발표 머리·다음 발표 문장, 매크로 사슬 2년물 날짜·10년 문장 창, cross-readings 창 이름과 반대 방향 마지막 거래일.
+- violated_rule: 모든 방향 문장은 창이나 날짜를 말하고, 같은 경로를 한 주인이 읽는다
+- prevention: scripts/unit-cases/release-reading.mjs — fed path dated, FOMC stakes follow the priced path
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/macro/rate-direction.js, src/ui/components/macro-board.js, src/domain/macro/macro-chain.js, src/domain/market/regime/cross-readings.js
+
+## P2863 - v60.86 - 같은 FOMC를 '12/9'(미국 날짜)와 '12/10(목) 04:00 KST'로, 실적을 'D-5'와 '3거래일 후'로 화면마다 다르게 적었다 (2026-12-05)
+
+- symptom/reproduction: 오늘·브리핑·뉴스 "다음 확인: 12/9 FOMC 회의" vs 시장 상태·매크로 "12/10(목) 04:00 KST"; 매크로 › 발표 머리 "12/10 FOMC 금리 결정, 경제전망 발표 발표가"; 토요일에 '오늘 밤과 다음 일정'; 월요일 아침 '12/6(일) 미국 주말 휴장'; AVGO 개요 D-5, 전망 3거래일 후.
+- root_cause: 포인터마다 shortDate(fact.date)로 미국 날짜를 찍었고, 제목은 고정 문자열, 실적 카운트다운은 두 곳에서 다른 단위로 셌다.
+- fix: schedule.js factWhen(장부 항목의 한국 시각·요일), aheadTitle(시계로 제목), earnings-moment.js countdownText(한국 날짜 D-n) 하나씩; day-narrative·오늘·브리핑·뉴스·매크로 머리·개요/전망이 인용. 휴장 단계는 미국 날짜를 붙이지 않는다.
+- violated_rule: 화면 날짜는 한국 시각과 요일, 같은 사건에 한 표현
+- prevention: scripts/unit-cases/release-reading.mjs — date: FOMC pointer in KST, schedule title, one countdown
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 재생 home/briefing 토·월
+- files: src/domain/briefing/schedule.js, src/domain/market/story/day-narrative.js, src/ui/components/home-face.js, src/ui/components/briefing-report.js, src/ui/components/briefing-read.js, src/ui/pages/news.js, src/ui/components/macro-board.js, src/domain/briefing/briefing-report.js, src/domain/fundamental/earnings-moment.js, src/domain/fundamental/earnings-schedule.js, src/domain/fundamental/analysis-read.js, src/ui/components/ticker-context.js
+
+## P2862 - v60.86 - 소매판매 '공식 수치는 다음 데이터 갱신 때 들어옵니다' 고지가 18일 동안 남았다 (2026-12-05)
+
+- symptom/reproduction: 12/5 매크로 › 발표: "소매판매 11/17 발표 — 발표됐습니다. 공식 수치는 다음 데이터 갱신(약 30분 간격) 때 들어옵니다."
+- root_cause: macro-releases.js가 35일 창의 일정 날짜를 보드에 없으면 무조건 pending으로 두었고, 고지에 나이 제한이 없었다.
+- fix: release-reading.js PENDING_NOTICE_MAX_MS(2일): 공식 계열에 그 달 수치가 있으면 카드로, 2일 안이면 '받는 중', 지나면 '11/17 발표분 공식 수치를 받지 못했습니다'.
+- violated_rule: 기다림 고지는 최대 나이가 있다(시계 이동 부류)
+- prevention: scripts/unit-cases/release-reading.mjs — 발표일 pending, 18일 뒤 missing
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-clock-shift-check.mjs
+- files: src/domain/macro/release-reading.js, src/domain/briefing/macro-releases.js, src/ui/components/event-briefs.js
+
+## P2861 - v60.86 - 12/4 고용보고서를 일자리만 보고 '급랭 — 경기 침체 경계'로 읽고, 실업률·예상치·그날 금리 반응·다음 일정은 어디에도 없었다 (2026-12-05)
+
+- symptom/reproduction: 매크로 › 발표: "비농업 일자리 증감 -0.6만, '급랭' 구간 — 증시 영향: 긴축이 끝날 수 있어도 이익 걱정이 앞섭니다(경기 침체 경계)" (실업률 4.0%, 예상 4.1%는 없음); 고용 주제 "다음 확인: 발표 일정을 확인하지 못했습니다"; 요약 "다음 발표가 갈림길입니다"; 금리와 환율에 10년 -6bp 연결 없음.
+- root_cause: 발표 읽기가 띠(release-zones.js) 하나뿐이라 한 구성요소(일자리)만 판정했고, 장부의 예상치(채널 사실)와 발표일 종가 반응을 읽는 곳이 없었다. 화면마다 다음 일정·고지를 따로 만들었다.
+- fix: src/domain/macro/release-reading.js 한 곳이 발표 읽기를 낸다: 구성요소(일자리·실업률, CPI 근원·전체 등)의 발표·예상·직전, 서로 맞춰 본 판정(엇갈림·둔화 확인·띠), 발표일 10년·달러·S&P 500(장부, 없으면 종가), 다음 일정(공식 일정만, 끝나면 그렇다고 말함). 매크로 › 발표 카드·머리, 고용 주제·요약 행, 금리와 환율 확인 줄, 오늘 다리(release-mixed)가 이것을 인용한다.
+- violated_rule: 한 사실은 한 주인이 읽고 화면은 인용한다; 판정은 같은 보고서의 구성요소를 함께 본다
+- prevention: scripts/unit-cases/release-reading.mjs (12/4 값으로 엇갈림, 예상치 포함, 장부 반응); ci-narrative-bridges-check release-mixed 쌍
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-narrative-bridges-check.mjs; 금요일 자료 재생 replay-v6086-fri-y
+- files: src/domain/macro/release-reading.js, src/domain/briefing/macro-releases.js, src/ui/components/event-briefs.js, src/ui/components/macro-board.js, src/domain/macro/macro-chapters.js, src/ui/components/macro-chapters.js, src/ui/components/rate-hub.js, src/domain/market/story/bridges.js, scripts/ci-narrative-bridges-check.mjs, scripts/unit-cases/release-reading.mjs
+
+## P2860 - v60.86 - 12/4 고용보고서가 오늘·브리핑에 없음; 브리핑 갈림길 가지가 사실처럼 읽힘 (2026-12-05)
+
+- symptom/reproduction: 12/4 11월 고용보고서(일자리 -0.6만 명, 실업률 4.0% 예상 4.1%, 10년 금리 -0.06%p)가 매크로 › 발표에만 있고 오늘·브리핑 머리에 없음; 브리핑 다음 확인 'FOMC 회의' 아래 '달러 급등 쪽이면 기준금리 인상'이 조건이 아닌 단정처럼 읽힘.
+- root_cause: release-reading.js(발표 읽기 주인)를 오늘·브리핑이 읽지 않았고, 오늘의 dayNarrative 호출에 release 다리 입력이 없어 release-mixed 짝이 켜지지 않았다. 갈림길 가지는 시나리오 이름 없이 그려졌다.
+- fix: home-face.js paintRelease: 머리 뒤에 release-reading.js를 지연 로드해 bridgesFor('home', { ...input, release })의 release-mixed 짧은 말과 매크로 › 발표 링크('11월 고용 엇갈림 →'). briefing-report.js: 같은 주인을 지연 로드해 해설에 reading.line, 이번 주 금리 문장 옆에 reading.rateLine; 해설은 head-rank가 나눈 머리가 아니라 주인의 원래 문장에서 다시 쓴다. briefing-read.js: 가지를 '시나리오 {이름} 쪽이면 …'으로.
+- violated_rule: 한 화면의 읽기는 주인의 문장을 인용하고, 시나리오는 조건으로만 말한다
+- prevention: release-mixed 짝은 ci-narrative-bridges-check가 고정; 부팅 묶음은 ci-boot-bundle-budget-check(지연 import라 부팅 세트 변화 없음)
+- verification/residual: 금요일 자료 재생(_artifacts/ux-audit-20261202/shots-after/replay-v6086-fri-x): 브리핑 해설 '11월 고용보고서: 일자리 -0.6만 명, 실업률 4.0%(예상 4.1%) — 엇갈림. 발표일 10년 금리 -0.06%p.', 오늘 '11월 고용 엇갈림 →'
+- files: src/ui/components/home-face.js, src/ui/components/briefing-report.js, src/ui/components/briefing-read.js
+
+## P2859 - v60.86 - 브리핑 실적 표에 센티넬원 빠짐, '0.0%로 내렸고', 뉴스 제목이 다른 이벤트로 바뀌고 영문 원제가 화면에 (2026-12-05)
+
+- symptom/reproduction: 12/4 브리핑: 실적 표에 유아이패스만, 움직인 것의 센티넬원 행은 결과 없이 '실적'; '12/4까지 5거래일 S&P 500은 0.0%로 내렸고'; 뉴스: 'Nvidia shares slide …' 제목이 '엔비디아 아마존 계약·제휴'로, 원제 영어가 모든 대체 제목 아래 노출; '앤트로픽 암호 보안 계약·제휴' 행.
+- root_cause: why-rows.js reportOf가 같은 날 두 브리핑 중 수치 없는 8-K 대기 건을 골랐다(센티넬원 행이 결과 없이 표에서 빼는 행이 됨). weekSaid는 부호로 동사를 골랐다. untranslated-title.js는 제목의 종류와 상관없이 그 회사의 36시간 안 아무 이벤트나 빌렸다. 회사 이벤트만 있는 비상장 연구소가 행이 됐다.
+- fix: reportOf는 같은 날이면 수치 있는 브리핑을 고른다; 실적과 반대로 움직이면 '호실적에도 하락'/'부진한 실적에도 상승'. weekSaid는 찍힌 값의 방향(directionOf)으로 '제자리였고'. ledgerEventTitle은 제목이 말하는 이벤트 종류와 같을 때만; 없으면 원장 주제 말('엔비디아 오픈AI 매출 부진 보도')이나 '주가 하락/상승 보도'. 뉴스 카드 원제는 '원문 제목' 접기 안으로. 왜 행은 움직임·실적·24시간 자산만 만든다.
+- violated_rule: 화면은 한국어; 숫자와 말은 같은 방향; 행은 자기 이벤트만 말한다
+- prevention: ci-day-cause-check 12/4 검사 (3)(10)(11); ci-esm-core-unit 마벨 행 핀
+- verification/residual: node scripts/ci-day-cause-check.mjs; node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/why-rows.js, src/ui/components/briefing-report.js, src/domain/news/untranslated-title.js, src/ui/pages/news.js, src/ui/styles/v2-today.css, scripts/ci-esm-core-unit-check.mjs
+
+## P2858 - v60.86 - 원장 원인 누락·오표기: 비트코인 -14% 원인 없음, 지수에 'AI 업계 소식', 오라클 CDS 미표기 (2026-12-05)
+
+- symptom/reproduction: 12/4 원장에서 비트코인·이더리움 원인 null, S&P 500·나스닥·금리 스프레드에 'AI 업계 소식'이 원인으로 찍힘, 미국 15종목 중 2개만 원인; FOMC가 같은 id(upcoming:us-fed-rate:2026-12-09)로 두 번; @OPENAI 실적 이벤트 2건.
+- root_cause: 주제 표(cause-topics.js)에 '암호화폐 보안'·'오픈AI 매출 보도'·'CDS' 주제가 없었고, 일반 주제(AI 업계 소식)가 원인으로 쓰였으며 주제의 방향·발행 시각을 보지 않았다. 그룹·지수는 구성 종목이나 기준 가격의 원인을 물려받지 않았다. 일정 별칭(us-fomc→us-fed-rate)이 같은 날짜를 두 번 넣었다.
+- fix: cause-topics.js: crypto-security·ai-revenue·credit-stress(종목 움직임 한정) 추가, 각 주제에 방향과 generic 표시, 방향이 반대거나 일반 주제는 원인 아님, 세션 뒤 보도는 원인 아님(causeDeadline). facts.js inheritCauses: 그룹은 기준 가격·같은 방향 구성 종목 둘 이상의 원인을, 종목은 같은 방향 테마 그룹 원인을, 지수는 같은 방향 순위 움직임의 최다 원인을 via와 함께 물려받는다; context 등급 가격은 원인을 찍지 않는다; scheduleFacts는 id·날짜당 하나. company-events.js: 비상장 연구소(@OPENAI)에 실적 이벤트를 만들지 않는다.
+- violated_rule: 원인은 보도가 말한 것만, 방향과 시간에 맞을 때만; 사실 id는 하나
+- prevention: ci-day-cause-check 12/4 검사: 비트코인 원인을 링크에서 다시 계산(옛 표는 null), 지수 원인 ai-revenue, ai-industry 원인 0건, buildMarketDay 중복 id 0
+- verification/residual: node scripts/ci-day-cause-check.mjs; 재생성 원장 원인 12→15/45, 미국 종목 2→5/15
+- files: src/domain/market/day/cause-topics.js, src/domain/market/day/facts.js, src/domain/market/day/company-events.js, src/domain/market/day/day-cause.js
+
+## P2857 - v60.86 - 오늘·브리핑 머리가 그날 무슨 일이 있었는지 말하지 않음 (2026-12-05)
+
+- symptom/reproduction: 12/4 오늘 머리 '하락이 주도주에 몰린 날입니다.', 브리핑 '12/4 미국 정규장은 S&P 500 기준 하락이었습니다.'; 오늘 왜 줄 '아마존 계약·실적·제품이 그날 큰 움직임의 이유였습니다.'
+- root_cause: 머리는 세션 모양(session-read.js)만 읽고 원장의 lead 그룹과 크기 말을 읽지 않았다. 왜 줄은 행 순서대로 이유 단어를 이어 붙여 가장 큰 원인을 고르지 않았다.
+- fix: day-narrative.js headOf: 원장의 lead 테마 그룹(지수 원인을 공유하는 것, 원인의 그룹 먼저)과 S&P 500을 원장 등급의 크기 말(move-size.js moveVerb)로 한 문장, 45자 이내 — 'AI 인프라·반도체가 급락하며 S&P 500도 내린 날입니다.' lead 그룹이 없으면 세션 모양을 유지. why/kinds는 이유 묶음을 원장 중요도 합으로 정렬해 가장 큰 원인을 먼저 말한다. 브리핑 머리는 head를 먼저, 그다음 why.
+- violated_rule: 머리는 시장을 해석한다(무엇이 일어났고 왜): 크기 말은 계산된 값일 때만
+- prevention: ci-day-cause-check 12/4 검사가 머리 문장·45자·왜 줄 첫 원인을 고정한다
+- verification/residual: node scripts/ci-day-cause-check.mjs — v60.86 why of the 12/4 session (7)
+- files: src/domain/market/story/day-narrative.js, src/ui/components/briefing-report.js, scripts/ci-day-cause-check.mjs
+
+## P2856 - v60.86 - 엔비디아 -7.8%의 이유가 일곱 화면에서 '아마존 계약·제휴'로 나옴 (2026-12-05)
+
+- symptom/reproduction: 12/4 오늘 왜·브리핑 움직인 것·뉴스 사건·종목 머리·차트 분석·테마 상세·포트폴리오가 엔비디아 -7.8%를 텔레그램 두 건이 전한 아마존 계약(company-event:NVDA:deal:AMZN:2026-12-04)으로 설명함. 같은 날 반도체가 함께 급락했고 그 원인 보도(오픈AI 매출 부진)가 원장에 있었음.
+- root_cause: 움직임의 이유를 정하는 주인이 없었다. why-rows.js는 회사 이벤트를 순서대로 골라 방향(상승 쪽 계약이 하락의 이유)도 시간도 보지 않았고, 종목 머리(stock-read-lead.js)는 그 행을 다시 읽었으며 한국 종목도 날짜가 같으면 미국 세션 행을 읽었다. 그룹이 같은 방향으로 크게 움직인 날 그룹과 그 원인을 이유로 삼는 규칙이 없었다.
+- fix: src/domain/market/day/move-reason.js를 이유의 한 주인으로 둔다: 자기 실적이 먼저, 같은 방향 그룹 움직임이 있으면 그룹과 그 원장 원인(자기 보도 원인이 그룹과 다르고 움직임이 그룹 이상일 때만 자기 원인), 그룹이 없으면 자기 보도 원인, 그다음 방향이 맞는 회사 이벤트, 없으면 이유 없음. 방향이 반대인 이벤트는 같은 날 소식(외 n건)으로만 남는다. why-rows.js·stock-read-lead.js(종목 머리·포트폴리오)·theme-read.js·themes/detail.js·stock-chart.js가 이 주인을 읽는다. 한국 종목은 원장의 한국 세션만 읽고 코스피가 같은 쪽으로 3% 넘게 움직였으면 '뚜렷한 개별 소식 없이 코스피와 함께'라고 쓴다.
+- violated_rule: 원인은 자료이고 추측이 아니다(DESIGN §6.1-3): 이유는 움직임의 방향과 시간에 맞아야 한다
+- prevention: ci-day-cause-check '12/4 session' 검사가 실제 12/4 원장 조각(scripts/fixtures/day-why-20261204)으로 NVDA·AVGO·AMD·MU 이유가 그룹 원인이고 아마존 계약이 아님, ORCL 자기 원인, 삼성전자가 미국 원인을 빌리지 않음을 확인한다
+- verification/residual: node scripts/ci-day-cause-check.mjs — v60.86 why of the 12/4 session
+- files: src/domain/market/day/move-reason.js, src/domain/market/day/why-rows.js, src/domain/entity/stock-read-lead.js, src/domain/themes/theme-read.js, src/ui/pages/themes/detail.js, src/ui/components/stock-chart.js, src/ui/components/portfolio-move-cause.js, scripts/ci-day-cause-check.mjs, scripts/fixtures/day-why-20261204/market-day.json
+
+## P2855 - v60.86 - 종목 머리가 0.0%로 찍힌 움직임을 '내렸습니다'로 말함 (2026-12-05)
+
+- symptom/reproduction: SPY 12/2 -0.03%: 머리 '12/2 0.0% 내렸습니다.'
+- root_cause: stock-read-lead.js DIRECTION이 원래 값의 부호로 방향을 정했고, 숫자는 한 자리로 0.0%로 찍혀 말과 숫자가 어긋났다.
+- fix: DIRECTION이 찍히는 값(한 자리 반올림)으로 방향을 정해 0.0%는 '보합이었습니다'가 된다.
+- violated_rule: 말과 숫자는 같은 값을 말한다(찍힌 부호 규칙)
+- prevention: scripts/unit-cases/stock-face-heads.mjs의 보합 사례
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/entity/stock-read-lead.js, scripts/unit-cases/stock-face-heads.mjs
+
+## P2854 - v60.86 - 종목 이름 아래 한 줄이 무엇을 하는 회사인지 말하지 못함('데이터센터 사업') (2026-12-05)
+
+- symptom/reproduction: NVDA 이름 아래 '데이터센터 사업' — 데이터센터를 운영하는 회사로 읽힐 수 있다.
+- root_cause: storyIdentityLine이 사업부 이름만 썼고, 업종을 말하는 단어가 없었다.
+- fix: storyIdentityLine(story, kind)이 '{업종 한 단어} · {주요 사업부 1~2개}'(24자 이하, 넘으면 둘째 사업부 그다음 업종 단어가 빠짐)를 만든다. 업종 단어는 종목의 첫 테마 이름(primary-theme.js), 없으면 섹터; 사업부가 이미 그 단어를 담으면 반복하지 않는다. ETF는 종류를 쓴다.
+- violated_rule: DESIGN §4: 종목 첫 화면은 무엇을 하는 회사인지 말한다
+- prevention: scripts/unit-cases/stock-face-heads.mjs 정체 한 줄 사례, ci-screen-tasks-browser-check NVDA 과제
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-tasks-browser-check.mjs
+- files: src/domain/entity/company-story.js, src/ui/pages/entity.js, scripts/unit-cases/stock-face-heads.mjs
+
+## P2853 - v60.86 - 헤드리스 T759·T859가 12/4 고용보고서 다음 날부터 실패 (2026-12-05)
+
+- symptom/reproduction: ci-headless-tests 702/704: G080 T759, T859 — us-nfp=null(dow=NaN).
+- root_cause: 두 테스트가 벽시계로 NFP 다음 발표일이 금요일이기를 요구했다. 일정 자료(손으로 둔 표와 FRED 산출물 모두)는 2026-12-04가 마지막 날짜이고, 앱은 설계대로(aio-core.js: 기계적 월 넘김 금지) 그 뒤를 nextRelease=null, scheduleState 'unavailable-expired'로 둔다. T759는 그 만료 상태를 허용한다면서 금요일 조건이 null을 실패로 만들어, 해마다 마지막 발표 다음 날부터 로컬과 push CI 모두에서 깨지는 시계 폭탄이었다.
+- fix: T759는 요일을 일정이 덮는 고정 시계(2026-11-20 → 12/4)로 판정하고, 벽시계에서는 금요일이거나 명시적 만료면 통과한다. T859는 nextRelease가 없는 행을 만료 상태일 때만 받아들인다.
+- violated_rule: 검사의 판정은 실행 날짜에 따라 바뀌지 않는다(시계 이동 검사 부류)
+- prevention: T759의 고정 시계 판정; 만료 상태는 따로 확인
+- verification/residual: node scripts/ci-headless-tests.mjs (벽시계, 고정 자료 덮개 모두)
+- files: js/aio-tests.js
+
+## P2852 - v60.86 - 뉴스 › 전체 뉴스 폰 화면의 블록이 8개(한도 7) (2026-12-05)
+
+- symptom/reproduction: --live-data market-news-feed phone: top-level blocks <= 7, measured 8 — 지역·주제·종목·키워드 거르기 줄이 각각 블록으로 셈됨.
+- root_cause: 폰에서 세 거르기 줄이 세로로 쌓인 44px 칩 줄 세 개였고, 묶는 요소 없이 패널의 자식으로 놓여 하나의 거르기 조작이 세 블록이 되었다.
+- fix: index.html이 세 줄을 .news-feed-filters 하나로 묶고, 폰(743px 이하)에서는 그 묶음이 라벨과 칩을 한 흐름으로 감싸 이어 쓰는 조작 하나가 된다(v2-today.css). 가로 스크롤은 없다.
+- violated_rule: DESIGN §1 블록 한도 7; rebuilt 상태는 라이브 자료에서도 한도를 지킨다
+- prevention: ci-screen-structure-check --live-data 블록 한도
+- verification/residual: node scripts/ci-screen-structure-check.mjs --live-data
+- files: index.html, src/ui/styles/v2-today.css
+
+## P2851 - v60.86 - 시장 상태 › 한국 머리가 연속·고비 수준이 없는 날 숫자 띠가 됨 (2026-12-05)
+
+- symptom/reproduction: --live-data signal-korea: headline numbers <= 2, measured 4 — 머리가 '12/4 마감, 코스피 5,241.55 (-5.0%, 5거래일 +6.6%)'.
+- root_cause: koreaRunSaid는 연속 2거래일 이상이거나 고비 수준을 넘은 날만 문장을 내고, 그 밖의 날(12/4: 5일 오른 뒤 -5.0%)은 렌더러가 지수 숫자 띠를 머리에 썼다. 문장 소유자에 그날의 평문 문장이 없었다.
+- fix: korea-session-link.js koreaQuietSaid가 코스피 방향(3% 이상이면 '크게'), 코스닥의 방향과 더 크게 움직인 쪽을 숫자 없는 한 문장으로 말하고, koreaSessionHead가 연속·고비 문장이 없을 때 그것을 쓴다. market-regime.js는 koreaSessionHead를 읽고, 숫자는 아래 지수 카드의 것이다.
+- violated_rule: DESIGN §6.1-1: 머리는 규칙 문장 하나, 숫자 둘 이하; rebuilt 상태는 고정 자료와 라이브 자료 모두에서 한도를 지킨다
+- prevention: scripts/unit-cases/korea-session-head.mjs(이전 코드에서 실패) 와 ci-screen-structure-check --live-data
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --live-data
+- files: src/domain/market/korea/korea-session-link.js, src/ui/components/market-regime.js, scripts/unit-cases/korea-session-head.mjs
+
+## P2850 - v60.86 - 종목 쟁점과 전망·사업 보기에서 오늘 머리의 이유 문장이 사라짐 (2026-12-05)
+
+- symptom/reproduction: 머리 첫 문장을 45자 이하로 나눈 뒤 쟁점과 전망·사업 보기에는 '12/2 -0.1% 내렸습니다.'만 남고, 같은 종목들·지수와 견준 이유 문장(lede)이 보이지 않음.
+- root_cause: page-views.css가 개요 밖의 보기에서 #ticker-hero-read의 [data-headline] 아닌 자식을 모두 숨겨, head-rank.js가 만든 lede도 함께 숨겨졌다.
+- fix: 숨김 선택자에서 [data-head-lede]를 뺐다: 머리 문장과 그 lede는 모든 보기에서 같은 순위로 보이고, 나머지 오늘의 이유 줄은 개요의 것이다.
+- violated_rule: DESIGN §6.1-1: 머리는 결론 한 문장과 그 이유(lede)가 함께 선다
+- prevention: ci-screen-structure-check 고정 자료 비율 기준선(ticker 보기의 첫 화면)
+- verification/residual: node scripts/ci-screen-structure-check.mjs (고정 자료)
+- files: src/ui/styles/page-views.css
+
+## P2849 - v60.86 - 화면 첫 머리 문장이 45자를 넘어 한눈에 읽히지 않음(58개 머리) (2026-12-05)
+
+- symptom/reproduction: 고정 자료 face-words: 오늘의 이야기 82자, 차트 지수 83자, 차트 분석 82자, 종목 머리 56~58자, 발표 66자, 스크리너 순위 58자 등 머리 첫 문장 58곳이 45자를 넘음.
+- root_cause: 문장 소유자들이 이유·숫자를 결론과 한 문장에 이어 붙였고(…해, …라), 머리 길이를 재는 규칙이 없었다.
+- fix: src/domain/content/head-sentence.js(HEAD_MAX_CHARS 45, fitsHead)를 두고, 각 소유자가 결론을 첫 문장으로, 이유와 숫자를 다음 문장(머리 아래 lede)으로 나눴다: stock-read-lead, macro-crossroads, korea-session-link, story/bridges, market-charts, stock-chart, macro-board, company-overview, themes/sectors, sector-map, theme-strength, ai-chain-flow, themes/detail, portfolio, event-aftermath, preset-lessons, screener-validation. scripts/lib/screen-structure.mjs faceWordFailures에 규칙 e-head-length(머리 첫 문장 45자 이하)를 더했다.
+- violated_rule: DESIGN §6.1-1: 머리 첫 문장은 한눈에 읽는 결론, 이유와 숫자는 lede
+- prevention: ci-screen-structure-check --face-words e-head-length(고친 전 코드에서 58건 실패)와 unit-cases/screen-structure.mjs의 실패 사례
+- verification/residual: node scripts/ci-screen-structure-check.mjs --face-words (고정 자료)
+- files: src/domain/content/head-sentence.js, scripts/lib/screen-structure.mjs, scripts/ci-screen-structure-check.mjs, scripts/unit-cases/screen-structure.mjs, src/domain/entity/stock-read-lead.js, src/domain/scenarios/macro-crossroads.js, src/domain/market/korea/korea-session-link.js, src/domain/market/story/bridges.js, src/domain/technical/market-charts.js, src/ui/components/stock-chart.js, src/ui/components/macro-board.js, src/domain/entity/company-overview.js, src/ui/pages/themes/sectors.js, src/ui/components/sector-map.js, src/ui/components/theme-strength.js, src/ui/components/ai-chain-flow.js, src/ui/pages/themes/detail.js, src/ui/pages/portfolio.js, src/domain/briefing/event-aftermath.js, src/domain/screener/preset-lessons.js, src/ui/components/screener-validation.js
+
+## P2848 - v60.86 - 로컬 브라우저 게이트에서 screener.rankingEpoch가 UNAVAILABLE(순위 742/1,157) (2026-12-05)
+
+- symptom/reproduction: browser-page-market-epoch·screener-auto-refresh: screener.rankingEpoch UNAVAILABLE — ranked 742 of 1157 < 926.
+- root_cause: 두 게이트가 페이지 시계를 작업 트리 public-data/screener.json(12/4)에서 정했는데, 서버는 AIO_BROWSER_DATA_ROOT 고정 자료(12/2)를 내보냈다. 12/4 시계에서는 한국 팩터가 오래돼 한국 순위가 빠지고 미국 742개만 남았다. 같은 자료를 같은 시계로 읽으면 1,057개가 순위에 든다. CI는 고정 자료를 public-data 위에 설치해 둘이 같아 초록이고, 라이브(origin/main 12/5 자료)도 1,057개로 빨강이 아니다. 화면 코드·유니버스 문제는 아니다.
+- fix: scripts/lib/browser-gate.mjs servedDataPath가 서버가 실제로 내보내는 파일(고정 자료 덮개가 있으면 그것)을 돌려주고, 시계·기준을 자료에서 읽는 게이트 다섯 곳(page-market-epoch, screener-auto-refresh, screener-ai-conditions, out-of-universe-ticker, masters)이 그것을 읽는다.
+- violated_rule: 게이트의 시계와 기대값은 서버가 내보내는 같은 자료에서 읽는다
+- prevention: servedDataPath 한 곳에서 자료 경로를 정한다
+- verification/residual: AIO_BROWSER_DATA_ROOT 고정 자료로 node scripts/ci-page-market-epoch-browser-check.mjs, node scripts/ci-screener-auto-refresh-browser-check.mjs; 덮개 없이 같은 두 게이트
+- files: scripts/lib/browser-gate.mjs, scripts/ci-page-market-epoch-browser-check.mjs, scripts/ci-screener-auto-refresh-browser-check.mjs, scripts/ci-screener-ai-conditions-browser-check.mjs, scripts/ci-out-of-universe-ticker-browser-check.mjs, scripts/ci-masters-browser-check.mjs
+
+## P2847 - v60.86 - 테마 시나리오 머리가 390px에서 길고 1개월 수익률·주도 단계를 말하지 않음 (2026-12-05)
+
+- symptom/reproduction: browser-theme-screener-review: #theme-playbook .xr-lead가 390px에서 3줄을 넘고 '1개월 수익률'과 '주도 단계'를 이름으로 말하지 않음.
+- root_cause: theme-playbook-view.js가 시나리오 연결 문장 전체를 머리에 두어 시나리오 설명이 첫 줄을 차지했고, 테마 수익률과 단계를 잇는 문장은 아래 본문에만 있었다.
+- fix: 머리는 시나리오 연결의 첫 문장과, 1개월 수익률 1위 미국 테마가 주도 단계인지 한 문장(stageReturnLine)으로 둔다. 나머지 시나리오 문장은 지도 쪽 읽기의 앞에 놓고, 회전 읽기는 머리와 같은 문장을 거른다.
+- violated_rule: DESIGN §6.1-1: 머리는 결론 한두 문장, 390px 세 줄 이내
+- prevention: ci-theme-screener-review-check의 390px 머리 줄 수·용어 검사
+- verification/residual: node scripts/ci-theme-screener-review-check.mjs
+- files: src/ui/components/theme-playbook-view.js
+
+## P2846 - v60.86 - 종목 개요 첫 화면(390px)에 무엇을 하는 회사인지가 없음 (2026-12-05)
+
+- symptom/reproduction: browser-screen-tasks: NVDA 개요 첫 화면에 'GPU|데이터센터'가 보이지 않음 — 회사 설명 줄(ticker-hero-line)이 숨겨져 있었다.
+- root_cause: 회사 한 줄 설명이 차트 아래 자리에 있어 첫 화면 밖이었고, 개요에서는 숨겨 두었다. 이름 아래에 사업을 말하는 소유자가 없었다.
+- fix: company-story.js storyIdentityLine이 사업부 매출 비중(segmentFaceName)에서 24자 이하의 한 줄('데이터센터·게이밍 사업' 꼴)을 만들고, entity.js가 이름 아래 ticker-hero-line에 쓴다; 사업부가 없으면 ETF 종류나 업종으로 대신한다. index.html은 그 줄을 이름 묶음 안으로 옮겼다.
+- violated_rule: DESIGN §4: 종목 첫 화면은 이름·무엇을 하는 회사인지·가격·머리 순
+- prevention: ci-screen-tasks-browser-check의 NVDA 개요 과제(390px 첫 화면에 GPU|데이터센터)
+- verification/residual: node scripts/ci-screen-tasks-browser-check.mjs
+- files: src/domain/entity/company-story.js, src/ui/pages/entity.js, index.html
+
+## P2845 - v60.86 - 오늘 첫 6.5초의 지연 JS가 다시 예산을 넘음(536,718 > 535,000바이트) (2026-12-05)
+
+- symptom/reproduction: browser-boot: post-boot lazy JS 536718 bytes in 6500 ms > budget 535000.
+- root_cause: 오늘의 시장 국면(market-regime.js)이 시나리오 갈림길 화면 모듈(macro-crossroads.js)을 정적으로 가져와, 첫 화면 아래 깊이 칸에서만 그리는 갈림길 렌더러와 그 의존이 오늘 청크에 실렸다. 다른 화면 8곳도 같은 모듈에서 내비게이션 함수만 읽고 있었다.
+- fix: 갈림길 이동·시나리오 갱신 함수(crossroadsForRoot, refreshScenarioArtifacts, showCrossroadsSection, openCrossroadsBranch)를 src/ui/components/scenario-nav.js로 옮기고, 읽는 쪽은 그 모듈을 가져온다. market-regime.js는 갈림길 렌더러를 깊이 칸을 그릴 때 동적 import로 부른다. 쓰지 않는 face-terms.js의 섹터 정규식 두 개를 지웠다.
+- violated_rule: 부팅 뒤 지연 JS 예산(ci-boot-interaction-check, 535,000바이트)을 올리지 않고 지킨다
+- prevention: ci-boot-interaction-check 예산은 그대로; 내비게이션 함수는 화면 렌더러와 다른 모듈이라 다음 화면이 렌더러를 끌어오지 않는다
+- verification/residual: node scripts/ci-boot-interaction-check.mjs (고정 자료) — 495,003바이트
+- files: src/ui/components/scenario-nav.js, src/ui/components/macro-crossroads.js, src/ui/components/market-regime.js, src/domain/content/face-terms.js, src/ui/components/ai-answer-visuals.js, src/ui/components/briefing-read.js, src/ui/components/macro-board.js, src/ui/components/market-guide.js, src/ui/components/market-narratives.js, src/ui/components/theme-playbook-view.js, src/ui/pages/news.js
+
+## P2844 - v60.86 - 재무 화면이 회사를 열어도 '종목 선택 전'으로 남음 (2026-12-05)
+
+- symptom/reproduction: browser-architecture: 재무 라우트 상태가 unselected; 범위 밖 종목(UFPT) 재무 공시 상태가 공시를 읽지 못함.
+- root_cause: fundamentalSearch 선택 전달을 첫 호출 때 import하도록 바꿔, import가 끝나기 전 재무 라우트가 선택 없는 상태로 그려졌다.
+- fix: legacy-screen-bridges.js가 createFundamentalSearch를 정적으로 읽어 설치 때 바로 둔다(몇 줄짜리 전달이라 같은 작업 안에서 선택을 알린다).
+- violated_rule: 선택 전달은 같은 작업 안에서 끝난다(라우트가 열린 회사를 그리기 전에)
+- prevention: ci-architecture-browser-check 재무 라우트 수명주기
+- verification/residual: node scripts/qa-runner.mjs run browser-architecture browser-out-of-universe-ticker (고정 자료)
+- files: src/app/legacy-screen-bridges.js
+
+## P2843 - v60.86 - 오늘 첫 6.5초의 지연 JS가 예산을 넘음(565,125 > 535,000바이트) (2026-12-05)
+
+- symptom/reproduction: browser-boot: post-boot lazy JS 565125 bytes in 6500 ms > budget 535000; 이번 배치 전 528,181바이트.
+- root_cause: market-story.js가 낙폭·반등 문장(fallDepthSaid, reboundTieSaid)을 차트 엔진 market-charts.js에서 가져와, 오늘 청크가 차트 엔진 전체를 끌어왔다.
+- fix: 두 문장 함수를 src/domain/market/story/fall-rebound-said.js로 옮기고 market-story.js는 그 모듈을 읽는다; market-charts.js는 같은 이름을 다시 내보내 기존 호출은 그대로다.
+- violated_rule: 부팅 뒤 지연 JS 예산(ci-boot-interaction-check, 535,000바이트)을 올리지 않고 지킨다
+- prevention: ci-boot-interaction-check 예산은 그대로; 청크 입력을 예산 실패 메시지가 이름으로 보여 준다
+- verification/residual: node scripts/qa-runner.mjs run browser-boot (고정 자료)
+- files: src/domain/market/story/fall-rebound-said.js, src/domain/technical/market-charts.js, src/ui/components/market-story.js
+
+## P2842 - v60.86 - 지수가 1% 안에서 움직인 날 오늘 머리가 규칙 문장 대신 숫자 나열이 됨 (2026-12-05)
+
+- symptom/reproduction: 실제 자료(12/3 세션: 반도체 +3.9%, 나스닥 100 +0.9%, S&P 500 +0.1%, 동일가중 +0.1%)에서 오늘의 머리가 '12/3 반도체(SOX) +3.9%, 나스닥 100 +0.9%, S&P 500 +0.1%, 동일가중 +0.1%.'였다 — 머리 숫자 4개, 숫자 셋 넘는 문장 1개(화면 구조 검사 --live-data).
+- root_cause: 세션 모양 규칙(session-read.js shapeOf)은 나스닥 100이 1% 넘게 움직였거나 반도체와 동일가중이 갈린 날에만 문장을 둔다. 조용한 날과 반도체만 움직인 날에는 shape가 비어 오늘·브리핑 머리가 숫자 줄로 대신 채워졌다. 고정 자료의 날은 모양이 있는 날이라 검사가 이 경우를 보지 못했다.
+- fix: session-read.js quietSaid: 모양이 없는 날의 머리 문장('반도체가 앞서 올랐고, 지수는 1% 안에서 움직인 날입니다.' / '뚜렷한 방향 없이 지수는 1% 안에서 움직인 날입니다.'). 숫자 줄(moves)과 shapeKey는 그대로라 다리 문장은 읽는 것이 없다.
+- violated_rule: 머리는 규칙 문장이다(DESIGN §6.2 (c)) — 모든 날의 모양에 대해
+- prevention: ci-market-story-check에 조용한 날·반도체만 움직인 날 머리 단정; 화면 구조 검사에 --live-data(고정 자료와 실제 자료 둘 다에서 rebuilt 한도)
+- verification/residual: node scripts/ci-market-story-check.mjs; node scripts/ci-screen-structure-check.mjs --live-data --routes home
+- files: src/domain/market/story/session-read.js, scripts/ci-market-story-check.mjs, scripts/ci-screen-structure-check.mjs
 
 ## P2841 - v60.85 - 버전 올림이 발행 데이터에 버전을 써 병합 충돌을 만듦 (2026-12-04)
 

@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dcetiMnmzykJ62fwJokJeX84/mE7AMa66V4AAWPO+2s=' 'sha256-hB453Fuv8kpqS6159CAc7T0dC9Cy2aoimOhilm8sMLs=' 'sha256-v3Ltt8T74qKsusaW4qOU7+fc3Vh6lZpWxT4+/spZL2A=' 'sha256-NpjyrosmstKyDNh02519yCyscsffdauXitWR/1mEhjA=' 'sha256-Pqx9Lj21xXCJShGE7g+r1MOzSdfynfaG3Cr8U8xa/GI=' 'sha256-5T+3J2ebCwrckSHsspknjhujjTwoiEl+7Um1Ypvmmo8=' 'sha256-ImXWlzWtSh6yazKz1OMP+EffcWBvE6Z+Ne9plROumRs=' 'sha256-GecPIaXBCvomoqQvFucA5R9viTMJNqv3QEwlerc7Q58=' 'sha256-A8po3dwfLSZ29mfjUFevzPTkjLayFYYunASP5NhstCw=' https://cdn.jsdelivr.net/npm/dompurify@3.4.16/ https://unpkg.com/lightweight-charts@4.2.0/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dcetiMnmzykJ62fwJokJeX84/mE7AMa66V4AAWPO+2s=' 'sha256-hB453Fuv8kpqS6159CAc7T0dC9Cy2aoimOhilm8sMLs=' 'sha256-v3Ltt8T74qKsusaW4qOU7+fc3Vh6lZpWxT4+/spZL2A=' 'sha256-NpjyrosmstKyDNh02519yCyscsffdauXitWR/1mEhjA=' 'sha256-Pqx9Lj21xXCJShGE7g+r1MOzSdfynfaG3Cr8U8xa/GI=' 'sha256-5T+3J2ebCwrckSHsspknjhujjTwoiEl+7Um1Ypvmmo8=' 'sha256-fP4SFPl/ufitwnEGuPz+cHapthOUonfINqVFkn7fCgI=' 'sha256-GecPIaXBCvomoqQvFucA5R9viTMJNqv3QEwlerc7Q58=' 'sha256-A8po3dwfLSZ29mfjUFevzPTkjLayFYYunASP5NhstCw=' https://cdn.jsdelivr.net/npm/dompurify@3.4.16/ https://unpkg.com/lightweight-charts@4.2.0/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <link rel="preload" as="style" href="src/ui/styles/responsive.css">
   <script>/* v58.80 F01: the first screens' verdict reads data.json and history.json; both start here, before any stylesheet or script, and their loaders take them once (src/data/boot-prefetch.js). */(function(){try{var m=Math.floor(Date.now()/60000),p=window.__aioBootPrefetch={},go=function(k,u){p[k]={url:u,minute:m,at:Date.now(),res:fetch(u,{cache:'no-cache',priority:'high'})};p[k].res.catch(function(){});};go('data','./public-data/data.json?t='+m);go('history','./public-data/history.json');}catch(_){}})();</script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v60.85 — 올인원 투자 터미널</title>
+  <title>AIO Screener v60.86 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -2791,7 +2791,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <!-- F01: the produced verdict (build-scenario-state, same interpretation as the screen) paints both verdicts before the
        bundles run; each screen's own render (market-regime.js) replaces every field it sets. v59.51 (run-6 #19): it runs after
        this hero is parsed — inside the 오늘 hero it resolved before #regime-overall existed, so 시장 상태 read '판정 대기'. -->
-  <script>(window._aioTodayVerdict||Promise.resolve(null)).then(function(v){var t=document.getElementById('home-hero-total'),m=/^\d{4}-(\d\d)-(\d\d)$/.exec(v&&v.asOf||'');/* a record over five days old is not painted */if(!v||!v.overall||!m||!t||t.textContent!=='판정 대기'||Date.now()-Date.parse(v.asOf+'T21:00:00Z')>432e6)return;t.textContent=v.overall;t.dataset.firstPaint=v.asOf;var d=document.getElementById('home-hero-first'),h=document.getElementById('home-hero-headline'),k=document.getElementById('home-date-label'),r=document.getElementById('regime-overall'),c=v.counts,hc=document.getElementById('home-hero-counts');var L=v.story&&v.story.asOf===v.asOf&&Array.isArray(v.story.lines)?v.story.lines:[];if(d){if(L.length)L.forEach(function(x){var p=document.createElement('p');p.className='opening-line';p.dataset.part=x.id;p.textContent=(x.label?x.label+' — ':'')+x.text;d.append(p)});else d.textContent=v.heroLine||''}if(c&&hc)hc.textContent='미국 요인 '+((c.favorable||0)+(c.neutral||0)+(c.burden||0)+(c.unknown||0))+'개 중 부담 '+c.burden+'개';if(h)h.textContent=v.holdReason||'';if(r&&r.textContent==='판정 대기')r.textContent=v.overall;if(k){try{k.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date())}catch(e){}}});</script>
+  <script>(window._aioTodayVerdict||Promise.resolve(null)).then(function(v){var t=document.getElementById('home-hero-total'),m=/^\d{4}-(\d\d)-(\d\d)$/.exec(v&&v.asOf||'');/* a record over five days old is not painted */if(!v||!v.overall||!m||!t||t.textContent!=='판정 대기'||Date.now()-Date.parse(v.asOf+'T21:00:00Z')>432e6)return;t.textContent=v.overall;t.dataset.firstPaint=v.asOf;var d=document.getElementById('home-hero-first'),h=document.getElementById('home-hero-headline'),k=document.getElementById('home-date-label'),r=document.getElementById('regime-overall'),c=v.counts,hc=document.getElementById('home-hero-counts');var L=v.story&&v.story.asOf===v.asOf&&Array.isArray(v.story.lines)?v.story.lines:[];if(d){if(L.length)L.forEach(function(x){var p=document.createElement('p');p.className='opening-line';p.dataset.part=x.id;p.textContent=(x.label?x.label+' — ':'')+x.text;d.append(p)});else d.textContent=v.heroLine||''}if(c&&hc)hc.textContent='판정 요인 '+((c.favorable||0)+(c.neutral||0)+(c.burden||0)+(c.unknown||0))+'개 중 부담 '+c.burden+'개';if(h)h.textContent=v.holdReason||'';if(r&&r.textContent==='판정 대기')r.textContent=v.overall;if(k){try{k.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date())}catch(e){}}});</script>
   <section class="sx-card mk-rebound" id="regime-rebound" aria-label="반등 단계"><div id="regime-opening" class="mk-opening" hidden></div></section>
   <section class="sx-card mk-watch" aria-labelledby="regime-watch-title">
     <h2 class="sx-card__title" id="regime-watch-title">판정을 바꿀 가격 조건</h2>
@@ -2824,7 +2824,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <section class="sx-card mk-lower mk-korea" aria-labelledby="regime-kr-title">
     <div class="mk-fold-open" id="regime-kr-fold">
       <div class="mk-lower__head"><h2 class="sx-card__title" id="regime-kr-title">한국 시장</h2></div>
-      <p class="mk-kr-head" id="regime-kr-summary"></p>
+      <p class="mk-kr-head" id="regime-kr-summary" data-headline></p>
       <div class="regime-board" id="regime-board-kr"></div>
       <div class="mk-kr-link" id="regime-kr-link"><h3 class="mk-kr-link__title">미국에서 한국으로</h3><div id="regime-kr-cross" hidden></div></div>
     </div>
@@ -2838,7 +2838,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <!-- P1395 (owner review 2026-10-02): 참여도 지표마다 6개월 추이 차트 + 5·20일 변화, 시장 상태와 같은 판정. -->
   <header class="page-head"><div><h1 class="page-title">시장 폭</h1>
   <div class="page-subtitle" id="breadth-basis">종가 기록을 불러오는 중입니다.</div></div></header>
-  <section class="sx-card sx-card--hero mk-sub-hero" aria-labelledby="breadth-state-title">
+  <section class="sx-card sx-card--hero mk-sub-hero" id="breadth-hero" aria-labelledby="breadth-state-title">
     <h2 class="mk-sub-hero__kicker" id="breadth-state-title">시장 폭 판정</h2>
     <div class="mk-sub-hero__row"><span class="regime-state is-unknown" id="breadth-state">판정 대기</span>
     <p class="mk-sub-hero__lede" id="breadth-read"></p></div>
@@ -2847,8 +2847,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   </section>
   <section class="screen-reading" id="breadth-screen-reading" aria-label="AI 읽기" hidden></section>
   <div class="trend-grid" id="breadth-chart-grid"></div>
-  <section class="bb-group setup-board" id="breadth-setup" aria-label="추세 템플릿 통과 종목 수" hidden></section>
-  <p class="bb-screener-link"><button type="button" class="flow-next-link" data-action="showPage" data-arg="screener">추세 템플릿 통과 종목 → 스크리너</button></p>
+  <section class="bb-group setup-board" id="breadth-setup" aria-label="상승 추세 조건 통과 종목 수" hidden></section>
+  <p class="bb-screener-link"><button type="button" class="flow-next-link" data-action="showPage" data-arg="screener">상승 추세 조건 통과 종목 → 스크리너</button></p>
   <nav class="flow-next" id="breadth-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
   <!-- v58.79: the population note became the subtitle's hover (breadth-board.js names S&P 500 members or the AIO universe). -->
 </div><!-- fix: page-breadth outer close -->
@@ -2860,7 +2860,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        원천 없는 SKEW·은퇴한 점수를 인용하던 복합 판단 문단을 대체. -->
   <header class="page-head"><div><h1 class="page-title">투자 심리</h1>
   <div class="page-subtitle" id="sentiment-basis">기록을 불러오는 중입니다.</div></div></header>
-  <section class="sx-card sx-card--hero mk-sub-hero mk-senti-hero" aria-labelledby="sentiment-state-title">
+  <section class="sx-card sx-card--hero mk-sub-hero mk-senti-hero" id="sentiment-hero" aria-labelledby="sentiment-state-title">
     <h2 class="mk-sub-hero__kicker" id="sentiment-state-title">심리 판정</h2>
     <div class="mk-senti-hero__main">
       <div class="mk-sub-hero__row"><span class="regime-state is-unknown" id="sentiment-state">판정 대기</span>
@@ -2912,6 +2912,14 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
           window._aioRenderBriefingDateLine();
           </script>
     </header>
+    <!-- The head: the session's state and why in two sentences at most (day-narrative.js through briefing-report.js), the
+         AI reading's first lines in its place when it is there, and 시장 상태's verdict as a labelled link line. -->
+    <section class="br-section br-prose br-head" id="briefing-read" aria-labelledby="briefing-read-title">
+      <h2 class="sr-only" id="briefing-read-title">해설</h2>
+      <div class="br-prose__ai" id="briefing-ai-analysis" data-market-analysis-sink="full" data-analysis-server-only data-analysis-lead="3" data-analysis-fold="AI 해설 이어서 — 시나리오, 다음 확인" hidden></div>
+      <div class="br-prose__rule"><p class="br-prose__text" id="briefing-read-headline" data-headline>종가 기록을 불러오는 중입니다.</p><p class="br-prose__reading" id="briefing-read-reading"></p></div>
+      <p class="br-standing" id="briefing-standing" hidden></p>
+    </section>
     <section class="br-hero" id="briefing-hero" aria-label="기준 세션 S&amp;P 500" hidden></section>
     <!-- The last session's stories from market-day.json in materiality order (src/ui/components/briefing-day.js). -->
     <section class="br-section briefing-day" id="briefing-day" aria-labelledby="briefing-day-title" hidden>
@@ -2924,17 +2932,9 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <div id="briefing-day-folds"></div>
       </details>
     </section>
-    <!-- The AI reading's first lines lead and the rest folds (the sink's data-analysis-lead); while it is absent or blocked
-         the rule-built reading stands in its place (CSS). The standing line names 시장 상태's verdict and links there. -->
-    <section class="br-section br-prose" id="briefing-read" aria-labelledby="briefing-read-title">
-      <h2 class="br-section__title br-section__head" id="briefing-read-title">해설</h2>
-      <div class="br-prose__ai" id="briefing-ai-analysis" data-market-analysis-sink="full" data-analysis-server-only data-analysis-lead="3" data-analysis-fold="AI 해설 이어서 — 시나리오, 다음 확인" hidden></div>
-      <div class="br-prose__rule"><p class="br-prose__text" id="briefing-read-headline">종가 기록을 불러오는 중입니다.</p><p class="br-prose__reading" id="briefing-read-reading"></p></div>
-      <p class="br-standing" id="briefing-standing" hidden></p>
-      <!-- v60.85: the AI market investigation's full paragraphs (market-investigation.js mode 'full'); 오늘 carries only its
-           confirmed verdict as "AI 읽기". -->
-      <section class="market-investigation br-investigation" id="briefing-investigation" aria-label="AI 읽기" hidden></section>
-    </section>
+    <!-- The AI market investigation's full paragraphs (market-investigation.js mode 'full'), under the stories they read;
+         오늘 carries only its confirmed verdict as "AI 읽기". -->
+    <section class="market-investigation br-investigation br-section" id="briefing-investigation" aria-label="AI 읽기" hidden></section>
     <!-- v60.85 (DESIGN 2026-12-02): the five-session figure and the week's rows are one section (이번 주). -->
     <section class="br-section" id="briefing-week-section" aria-labelledby="briefing-week-title">
       <h2 class="br-section__title br-section__head" id="briefing-week-title">이번 주</h2>
@@ -2965,7 +2965,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </section>
     <section class="br-section" id="briefing-checks" aria-labelledby="briefing-checks-title">
       <h2 class="br-section__title br-section__head" id="briefing-checks-title">오늘 밤과 다음 확인</h2>
-      <p class="br-tonight" id="briefing-tonight" hidden></p>
       <ul class="br-checks briefing-check-list" id="briefing-check-list"></ul>
       <!-- The 7-day strip (briefing-read.js, after the list) carries the days after this week's rows; the rows by time and the
            week's earnings open in this one fold. -->
@@ -3032,7 +3031,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <div class="sx-seg page-views" role="tablist" aria-label="기술적 분석 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="indexes">시장 지수</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="stocks">대표 종목</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="analysis">종목 분석</button></div>
   <section class="briefing-block charts-section" id="charts-indexes" aria-labelledby="charts-indexes-title">
     <h2 class="briefing-h2" id="charts-indexes-title">시장 지수</h2>
-    <p class="charts-lead" id="charts-conclusion"></p>
+    <p class="charts-lead" id="charts-conclusion" data-headline></p>
     <section class="charts-index-group" id="charts-index-cards"><h3 class="charts-group-title">지수별 차트와 확인</h3><div class="charts-index-grid" id="charts-index-grid"></div></section>
     <section class="screen-reading" id="charts-screen-reading" aria-label="AI 읽기" hidden></section>
   </section>
@@ -3108,15 +3107,15 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <div class="regime-board" id="rates-axes"></div>
     <div class="trend-grid" id="rates-fx-grid"></div>
   </section>
-  <div class="rates-guide rates-other-fold">
-    <h3 class="rates-guide__title" id="rates-other-title">그 밖의 통화 <span class="rates-other-note">시세 대기</span></h3>
+  <details class="ind-fold ind-fold--raw-table rates-other-fold" data-fold-kind="raw-table">
+    <summary class="ind-fold__summary"><span class="ind-fold__kind">원자료 표</span><span class="ind-fold__what" id="rates-other-title">그 밖의 통화 <span class="rates-other-note"></span></span></summary>
     <div class="rates-other">
       <div class="rates-other-cell"><span class="rates-yield-label">EUR/USD</span><span class="rates-yield-value" data-live-price="EURUSD=X">—</span><span class="rates-yield-change" data-live-chg="EURUSD=X">—</span></div>
       <div class="rates-other-cell"><span class="rates-yield-label">GBP/USD</span><span class="rates-yield-value" data-live-price="GBPUSD=X">—</span><span class="rates-yield-change" data-live-chg="GBPUSD=X">—</span></div>
       <div class="rates-other-cell"><span class="rates-yield-label">USD/CNY</span><span class="rates-yield-value" data-live-price="CNY=X">—</span><span class="rates-yield-change" data-live-chg="CNY=X">—</span></div>
       <div class="rates-other-cell"><span class="rates-yield-label">AUD/USD</span><span class="rates-yield-value" data-live-price="AUDUSD=X">—</span><span class="rates-yield-change" data-live-chg="AUDUSD=X">—</span></div>
     </div>
-  </div>
+  </details>
   <details class="ind-fold ind-fold--method" id="rates-method" data-fold-kind="method"><summary class="ind-fold__summary"><span class="ind-fold__kind">계산 방법</span><span class="ind-fold__what">곡선, 환율 요인, 준칙, 지표 정의, 자산군 성과</span></summary></details>
   <nav class="flow-next" id="fxbond-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
 </div><!-- fix: page-fxbond outer close -->
@@ -3202,10 +3201,10 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <div class="v2-themes-grid">
       <!-- v59.51 (content audit): the sector period bars are the verdict card's second tab (was a section of its own under it). -->
       <div class="sx-card v2-themes-rrg aio-frame" data-frame="themes.rrg" data-view="bars">
-        <div class="sx-card__head aio-frame-head"><h3 class="sx-card__title">섹터 상대강도</h3>
+        <div class="sx-card__head aio-frame-head"><h3 class="sx-card__title">섹터별 지수 대비 강도</h3>
           <div id="themes-verdict-tabs" class="aio-frame-actions" role="group" aria-label="보기">
             <button type="button" class="news-sort-btn active" data-view="bars" aria-pressed="true">등락</button>
-            <button type="button" class="news-sort-btn" data-view="rrg" aria-pressed="false">회전</button>
+            <button type="button" class="news-sort-btn" data-view="rrg" aria-pressed="false">순환 그래프</button>
           </div>
         </div>
         <!-- v59.70 (theme-sector): bars are the default view; scope (both views) and period (bars) share one row. -->
@@ -3864,6 +3863,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <div id="ticker-detail-name" class="sh-ticker-detail-name-stack">
           <div id="ticker-hero-name" class="page-title">종목</div>
           <div id="ticker-hero-fullname" class="page-subtitle"></div>
+          <p id="ticker-hero-line" class="ticker-hero-line" hidden></p>
         </div>
         <div class="sh-ticker-box">
           <div id="ticker-hero-price" class="v2-stock-price">—</div><!-- v58.53 개편 v2: hero price/change styles live in v2-stock.css -->
@@ -3876,8 +3876,9 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         </div>
       </div>
       <!-- 2026-11-20: 1년 종가 선 (ticker-year-line.js, 누르면 기술적 분석 종목 분석) · v59.51: 시총·PER 한 줄 (company-analysis.js) -->
-      <div id="ticker-hero-spark" class="ticker-year-line" hidden></div><p id="ticker-hero-valuation" class="sh-muted-note" hidden></p>
-      <p id="ticker-hero-line" class="ticker-hero-line" hidden></p><div id="ticker-hero-context" class="ticker-context" hidden></div>
+      <div id="ticker-hero-spark" class="ticker-year-line" hidden></div>
+      <!-- 종목 머리: the reading (ticker-context.js) → the valuation strip (company-analysis.js) → 다음 확인, themes, actions -->
+      <div id="ticker-hero-context" class="ticker-context"><div id="ticker-hero-read" class="ticker-context__part" hidden></div><div id="ticker-hero-valuation" class="ticker-valuation" hidden></div><div id="ticker-hero-next" class="ticker-context__part" hidden></div></div>
     </div>
     </div><!-- /aio-section 종목 머리 -->
     <section class="screen-reading" id="ticker-ai-reading" aria-label="AI 분석" hidden></section>
@@ -3903,12 +3904,15 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   <!-- v60.35: the collection counts and the last collection time moved to the 데이터 출처 fold; the story count stays. -->
   <div class="news-status-strip" id="news-status-strip"><span id="market-news-count" class="sh-news-count-text"></span></div>
   <!-- The filter panel sits on the face under the status line and narrows the important list and the full feed alike:
-       three chip rows with live counts (src/ui/pages/news.js renderFeedPanel over src/domain/news/feed-filter.js),
+       three chip rows with live counts (src/ui/pages/news.js renderFeedPanel over src/domain/news/feed-filter.js) in one
+       group that flows as one wrapped control on a phone,
        the 수치 있음 / 내 종목 toggles, search and sort. The chips are drawn by the renderer; the rows, search and sort are static. -->
     <section class="news-feed-panel" id="news-feed-panel" aria-label="뉴스 거르기">
+      <div class="news-feed-filters">
       <div class="news-feed-filter-row"><span class="news-feed-filter-label" id="news-filter-region-label">지역</span><div class="news-feed-chips" id="news-filter-region" role="group" aria-labelledby="news-filter-region-label"></div></div>
       <div class="news-feed-filter-row"><span class="news-feed-filter-label" id="news-filter-topic-label">주제</span><div class="news-feed-chips" id="news-filter-topic" role="group" aria-labelledby="news-filter-topic-label"></div></div>
       <div class="news-feed-filter-row"><span class="news-feed-filter-label" id="news-filter-entity-label">종목·키워드</span><div class="news-feed-chips" id="news-filter-entity" role="group" aria-labelledby="news-filter-entity-label"></div></div>
+      </div>
       <div class="news-feed-filter-row news-feed-tools">
         <div class="news-feed-chips" id="news-filter-toggles" role="group" aria-label="조건"></div>
         <label class="news-feed-search"><input type="search" id="news-filter-query" aria-label="기사 검색" placeholder="제목·매체·종목 검색" autocomplete="off" maxlength="80"></label>
@@ -4609,12 +4613,12 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=60.85" defer></script>
-  <script src="./js/aio-kr-data.js?v=60.85" defer></script>
-  <script src="./js/aio-pages.js?v=60.85" defer></script>
-  <script src="./js/aio-core.js?v=60.85" defer></script>
-  <script src="./js/aio-data.js?v=60.85" defer></script>
-  <script src="./js/aio-ui.js?v=60.85" defer></script>
+  <script src="./js/aio-workspace.js?v=60.86" defer></script>
+  <script src="./js/aio-kr-data.js?v=60.86" defer></script>
+  <script src="./js/aio-pages.js?v=60.86" defer></script>
+  <script src="./js/aio-core.js?v=60.86" defer></script>
+  <script src="./js/aio-data.js?v=60.86" defer></script>
+  <script src="./js/aio-ui.js?v=60.86" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -4653,6 +4657,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <h2 class="sh-shell-glossary-modal-big">용어 사전</h2>
         <button data-action="_aioCloseGlossary" aria-label="용어 사전 닫기" title="닫기" class="sh-shell-glossary-modal-btn">&times;</button>
       </div>
+      <p class="sx-meta glossary-head-read">화면에 나오는 투자 용어를 한두 문장으로 풀고, 숫자를 읽을 때 왜 중요한지 덧붙였습니다.</p>
       <button id="glossary-search-open" type="button" aria-label="용어 검색" class="aio-cmd-field sh-shell-glossary-search-field" data-action="_aioOpenCommandSearch" data-arg="term" aria-haspopup="dialog"><span class="aio-cmd-field__text">용어 검색</span></button>
       <div id="glossary-cats" class="sh-shell-glossary-cats-row"></div>
     </div>
@@ -4672,7 +4677,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v60.85</span></p>
+<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v60.86</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

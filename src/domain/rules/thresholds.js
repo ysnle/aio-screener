@@ -58,7 +58,9 @@ export const RULES = Object.freeze({
   // ledger ranks a theme group needs.
   // Per-stock daily returns the screener publishes (`rets`, oldest first) and the members a sub-theme median needs
   // before a "since the low" comparison names the group (src/domain/market/day/recent-returns.js).
-  recentReturns: Object.freeze({ sessions: 20, groupMinMembers: 3 }),
+  // `monthSessions`: the one-month return (the rows' ret1m, price-factors.js) spans one session more than `rets`, so a
+  // group's month median and its 20-session rotation figure are two windows and are named so (display-names.js).
+  recentReturns: Object.freeze({ sessions: 20, groupMinMembers: 3, monthSessions: 21 }),
   // Since a rebound's low: a theme's best and worst sub-themes are named when gapPp apart; namesMax of its most material stocks.
   reboundSpread: Object.freeze({ gapPp: 3, namesMax: 4 }),
   sessionRead: Object.freeze({ movePct: 1, leadGapPp: 1, giveBackShare: 50, giveBackMinShare: 25, groupsMax: 3, namesMax: 4, afterHoursMax: 3, afterHoursSwingPct: 3, afterHoursFadePp: 2, partGapPp: 1, splitCoverage: 95, splitGapPp: 0.2, splitAgainstPct: 0.5, splitAgainstWeight: 2, splitAgainstMax: 3, ranks: Object.freeze(['lead', 'major']) }),
@@ -93,6 +95,12 @@ export const RULES = Object.freeze({
     maxRequests: 6, monthlyBudgetUsd: 6, runReserveUsd: 0.3, providerAttempts: 3 }),
   portfolio: Object.freeze({ holdingPct: Object.freeze([10, 15, 25]),
     sectorNear: 25, sectorOver: 40, top3Over: 60, corrOver: 0.7, currencyMax: 0.5 }),
+  // Face word lines the screens apply to their own rows: halfPct (절반), streakMinSessions (연속), cushionCorr (stock–bond
+  // correlation past ±this reads 받쳐 줌 / 같이 움직임), percentileTop (the top of a 0–100 rank), a theme basket of
+  // smallBasketMax members or fewer is small and smallTopMin small ones among the top read as such, a theme week of
+  // weekMovePct or more is a rebound/fall, and a sector count nearRatio times the other side (and at least nearMin) leads.
+  faces: Object.freeze({ halfPct: 50, streakMinSessions: 2, cushionCorr: 0.3, percentileTop: 100, smallBasketMax: 6, smallTopMin: 3,
+    weekMovePct: 3, nearRatio: 3, nearMin: 20 }),
   fearGreed: Object.freeze({ extremeFearBelow: 25, fearBelow: 45, greedAbove: 55, extremeGreedAbove: 75 }),
   pricedIn: Object.freeze({ farFromHighPct: -35, nearHighPct: -10, richPe: 28, smallGrowthPct: 10 }),
   // The classic shell's quote cells (src/ui/components/live-quote-sinks.js): a price prints in cents from centsFrom

@@ -1,0 +1,86 @@
+{
+  "bundle": "2026-11-21T05:51:22.352Z",
+  "article": "2026-11-21T04:51:51.072Z",
+  "verify": "verified",
+  "retained": {
+    "at": "2026-11-21T05:51:51.717Z",
+    "from": "2026-11-21T04:51:51.072Z",
+    "reason": "move-size-word-contradicts-ledger:kospi",
+    "maxAgeHours": 12
+  },
+  "quoteSession": {
+    "us": "2026-11-20",
+    "kr": "2026-11-20"
+  },
+  "model": "gpt-6-luna",
+  "claims": [
+    {
+      "asset": "spx",
+      "field": "change",
+      "display": -3.7,
+      "raw": -3.6991,
+      "asOf": "2026-11-20",
+      "matches": true
+    },
+    {
+      "asset": "spx",
+      "field": "week",
+      "display": -8.61,
+      "raw": -8.6129,
+      "asOf": "2026-11-20",
+      "matches": true
+    },
+    {
+      "asset": "ndx",
+      "field": "change",
+      "display": -5.61,
+      "raw": -5.6117,
+      "asOf": "2026-11-20",
+      "matches": true
+    },
+    {
+      "asset": "soxx",
+      "field": "change",
+      "display": -10.55,
+      "raw": -10.5473,
+      "asOf": "2026-11-20",
+      "matches": true
+    },
+    {
+      "asset": "tnx",
+      "field": "value",
+      "display": 4.91,
+      "raw": 4.91,
+      "asOf": "2026-11-20",
+      "matches": true
+    }
+  ],
+  "textIncludes": [
+    [
+      "spx",
+      "change",
+      true
+    ],
+    [
+      "spx",
+      "week",
+      true
+    ],
+    [
+      "ndx",
+      "change",
+      true
+    ],
+    [
+      "soxx",
+      "change",
+      true
+    ],
+    [
+      "tnx",
+      "value",
+      true
+    ]
+  ],
+  "nextRelease": true
+}

@@ -342,7 +342,8 @@ export function moverCauses(day, asOf = day?.sessions?.us) {
       const [kind, sym, date] = String(id).split(':');
       if (kind !== 'stock' || date !== model.asOf || !sym || out.has(sym) || against(byId.get(row.id), byId.get(id))) continue;
       const word = causeReasonWord(row);
-      out.set(sym, { id: row.id, title: row.title, word, said: say('{w}: {t}', { w: word, t: row.title }) });
+      // `event`: the headline's event kind, so the move's reason (move-reason.js) can hold it to the move's side.
+      out.set(sym, { id: row.id, title: row.title, word, event: row.event || null, said: say('{w}: {t}', { w: word, t: row.title }) });
     }
   }
   return out;

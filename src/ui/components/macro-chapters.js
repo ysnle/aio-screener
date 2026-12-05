@@ -4,6 +4,7 @@
 // observations and the official-release cards are the chapter's raw table. The 요약 view lists every chapter head in the
 // order of the screen's question (#macro-axes); each row opens its topic.
 import { signedText } from '../../domain/shared/number.js';
+import { faceUnits, faceCreditTerms } from '../../domain/content/face-terms.js';
 import { buildMacroChapters, topicName } from '../../domain/macro/macro-chapters.js';
 import { earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
 import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
@@ -27,7 +28,7 @@ function chapterResearch(doc, chapter, research, funding = null) {
   if (chapter.yields?.length) {
     const rows = el(doc, 'dl', null, 'mx-ch__detail mx-ch__yields');
     rows.setAttribute('aria-label', '금리(수익률)');
-    for (const { label, value } of chapter.yields) rows.append(el(doc, 'dt', label), el(doc, 'dd', value));
+    for (const { label, value } of chapter.yields) rows.append(el(doc, 'dt', label), el(doc, 'dd', faceUnits(value)));
     nodes.push(el(doc, 'h4', '금리(수익률)', 'mx-ch__more-title'), rows);
   }
   const block = research ? researchReferenceBlock(doc, research, { id: `mx-ch-research-${chapter.id}` }) : null;
@@ -38,7 +39,12 @@ function chapterResearch(doc, chapter, research, funding = null) {
   return nodes;
 }
 
-function miniBars(doc, viz) {
+// The face speaks %p (DESIGN §6.1-5): a bp picture is drawn in %p, its caption renamed with it.
+const faceViz = (viz) => (viz?.unit !== 'bp' ? viz : { ...viz, unit: '%p', caption: faceUnits(String(viz.caption || '').replace('(bp)', '(%p)')),
+  lines: (viz.lines || []).map((value) => value / 100), points: viz.points.map((point) => ({ ...point, value: point.value / 100 })) });
+
+function miniBars(doc, rawViz) {
+  const viz = faceViz(rawViz);
   const box = el(doc, 'figure', null, 'mx-ch__viz');
   // A threshold line (viz.lines, positive values) is on the same scale as the bars, drawn across each column's upper half.
   const lines = (viz.lines || []).filter((value) => value > 0);
@@ -83,10 +89,10 @@ function rangeBands(doc, model) {
     const mid = el(doc, 'span', null, 'mx-ch__range-mid'); mid.style.left = at(range.p50);
     const dot = el(doc, 'span', null, 'mx-ch__range-dot'); dot.style.left = at(range.now);
     track.append(band, mid, dot);
-    row.append(el(doc, 'span', range.label, 'mx-ch__range-label'), track, el(doc, 'span', range.display || `${range.now.toFixed(2)}% · ${range.pct}%`, 'mx-ch__range-val'));
+    row.append(el(doc, 'span', range.label, 'mx-ch__range-label'), track, el(doc, 'span', range.display || `${range.now.toFixed(2)}${range.unit || '%'} · ${range.pct}%`, 'mx-ch__range-val'));
     box.append(row);
   }
-  box.append(el(doc, 'figcaption', `${model.since} 기록, 띠는 하위 10%~상위 10%, 세로선은 중앙값`, 'mx-ch__cap'));
+  box.append(el(doc, 'figcaption', `${model.since} 기록, 띠는 하위 10%~상위 10%, 세로선은 중간값`, 'mx-ch__cap'));
   return box;
 }
 
@@ -162,27 +168,39 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
   const head = el(doc, 'div', null, 'mx-ch__head');
   head.append(el(doc, 'h3', chapter.title, 'mx-ch__title'), el(doc, 'span', chapter.question, 'mx-ch__q'));
   card.append(head);
+  // What to watch next is the chapter's own next release (or 매일 for a market gauge), under its name.
+  if (chapter.next) card.append(el(doc, 'p', `다음 확인: ${chapter.next}`, 'mx-ch__watch'));
   // The factor's verdict: the axis row itself (state, reason, flip, gauge, the 시장 상태 chart and the branches it tests).
   for (const axis of chapter.heads || []) {
     const row = axisRow(doc, axis, root);
     row.classList.add('mx-ch__axis');
     card.append(row);
   }
+  // What the state means for stocks: credit's one reconciling sentence, else the chapter's clause (state word first when
+  // the chapter has no axis row of its own).
+  const said = chapter.read || chapter.soWhat;
+  if (said) {
+    const chip = !chapter.heads?.length && chapter.chip ? headWords(chapter)[0] : null;
+    const line = el(doc, 'p', null, 'mx-ch__sowhat');
+    if (chip) line.append(el(doc, 'span', chip.text, `sx-chip sx-chip--sm sx-chip--${chip.tone}`), doc.createTextNode(' '));
+    line.append(doc.createTextNode(faceCreditTerms(said)));
+    card.append(line);
+  }
   // The chapter's own rule judgements are the bridges under the head.
-  const chips = verdictChips(doc, chapter.verdicts);
+  const chips = verdictChips(doc, (chapter.verdicts || []).map((verdict) => ({ ...verdict, label: faceUnits(verdict.label) })));
   if (chips) {
-    if (chapter.heads?.length) chips.prepend(el(doc, 'span', '근거', 'mx-ch__bridge-label'));
+    if (chapter.heads?.length) chips.prepend(el(doc, 'span', '판정 이유', 'mx-ch__bridge-label'));
     card.append(chips);
   }
   const body = el(doc, 'div', null, 'mx-ch__body');
   const text = el(doc, 'div', null, 'mx-ch__text');
   // 안 A: the latest numbers, not the sentence the chapter assembles on them (chapter.mean); the condition that changes the
   // read stays below as 바뀌는 조건.
-  text.append(el(doc, 'p', chapter.now, 'mx-ch__now'));
+  text.append(el(doc, 'p', faceCreditTerms(chapter.now), 'mx-ch__now'));
   // today's move of this chapter's gauges and what moved with it (market-day ledger).
   if (chapter.today?.text) {
     const today = el(doc, 'p', null, `mx-ch__today is-${chapter.today.rank}`);
-    today.append(el(doc, 'strong', `${chapter.today.label || '최근 거래일'} `), doc.createTextNode(chapter.today.text));
+    today.append(el(doc, 'strong', `${chapter.today.label || '최근 거래일'} `), doc.createTextNode(faceCreditTerms(chapter.today.text)));
     text.append(today);
   }
   if (chapter.ladder) text.append(ladderBar(doc, chapter.ladder));
@@ -195,22 +213,33 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
   }
   body.append(miniBars(doc, chapter.viz), text);
   const next = el(doc, 'dl', null, 'mx-ch__next');
-  next.append(el(doc, 'dt', '다음 발표'), el(doc, 'dd', chapter.next));
   if (chapter.calendar) next.append(el(doc, 'dt', '겹치는 날'), el(doc, 'dd', chapter.calendar));
-  next.append(el(doc, 'dt', chapter.heads?.length ? '근거가 바뀌는 조건' : '바뀌는 조건'), el(doc, 'dd', chapter.flip));
+  // The rule that flips the chapter's judgement is a rule paragraph (DESIGN §4 매크로: "규칙 설명문은 방법 폴드"): the
+  // method fold under the next release, titled for what it holds.
+  const flipFold = chapter.flip ? kindFold(doc, 'method', chapter.heads?.length ? '근거가 바뀌는 조건' : '판정이 바뀌는 조건', () => [el(doc, 'p', chapter.flip, 'ind-method__text')]) : null;
+  if (flipFold) flipFold.classList.add('mx-ch__flip');
   // One topic shows at a time (이전/다음 and the 요약 rows pick it), so its numbers are on the face instead of behind a fold.
   const fold = el(doc, 'div', null, 'mx-ch__more');
   const rows = el(doc, 'dl', null, 'mx-ch__detail');
-  for (const [label, value] of chapter.detail) rows.append(el(doc, 'dt', label), el(doc, 'dd', value));
+  for (const [label, value] of chapter.detail) rows.append(el(doc, 'dt', label), el(doc, 'dd', faceCreditTerms(value)));
   if (chapter.today?.report) rows.append(el(doc, 'dt', '관련 보도'), el(doc, 'dd', `${chapter.today.report.title} (${chapter.today.report.date.slice(5).replace('-', '/')})`));
   fold.append(el(doc, 'h4', '숫자', 'mx-ch__more-title'));
-  if (chapter.ranges) fold.append(el(doc, 'p', chapter.ranges.line, 'mx-ch__range-line'), rangeBands(doc, chapter.ranges));
+  if (chapter.ranges) fold.append(el(doc, 'p', faceUnits(chapter.ranges.line), 'mx-ch__range-line'), rangeBands(doc, chapter.ranges));
   fold.append(rows, ...chapterResearch(doc, chapter, research, funding));
   // The head axis's whole observation table and the official cards are the chapter's raw table.
-  for (const axis of chapter.heads || []) fold.append(axisRawGroup(doc, axis, axis.id === 'commodities' && oilNote ? [['브렌트·WTI 비교', oilNote]] : []));
+  // Its 판정 기준 row is a rule paragraph, so the table is a raw-table fold, not face text.
+  for (const axis of chapter.heads || []) fold.append(kindFold(doc, 'raw-table', `${axis.title} 관측값과 판정 기준`, () => [axisRawGroup(doc, axis, axis.id === 'commodities' && oilNote ? [['브렌트·WTI 비교', oilNote]] : [])]));
+  // A judgement still waiting on its series is a raw-table row, never a face line.
+  if (chapter.waitingRows?.length) {
+    fold.append(kindFold(doc, 'raw-table', '아직 판정에 쓰지 않는 자료', () => {
+      const list = el(doc, 'dl', null, 'mx-ch__detail mx-ch__waiting');
+      for (const [label, value] of chapter.waitingRows) list.append(el(doc, 'dt', label), el(doc, 'dd', value));
+      return [list];
+    }));
+  }
   const cardFold = cardsFold(doc, chapter, cards);
   if (cardFold) fold.append(cardFold);
-  card.append(body, next, fold);
+  card.append(body, ...(chapter.calendar ? [next] : []), ...(flipFold ? [flipFold] : []), fold);
   return card;
 }
 
@@ -218,7 +247,10 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
 // owns (or its own rule judgement when it owns no axis) and why — the axis's reason row, or the chapter's latest numbers
 // when it owns no axis; a row opens its topic.
 // The chips a head row shows: its axes' states, else its own first rule judgement. The page headline counts these rows.
-const headWords = (chapter) => (chapter.heads?.length ? chapter.heads.map((axis) => ({ text: `${axis.title} ${axis.stateLabel || STATE_LABELS.unknown}`, tone: { favorable: 'good', burden: 'warn' }[axis.state] || 'neutral' }))
+const TONE = Object.freeze({ favorable: 'good', burden: 'warn' });
+// A chain word (oil, dollar) leads even where the chapter also owns an axis row, so the chip and its clause agree.
+const headWords = (chapter) => (chapter.chip ? [{ text: `${chapter.chip.label} ${STATE_LABELS[chapter.chip.state] || STATE_LABELS.unknown}`, tone: TONE[chapter.chip.state] || 'neutral' }]
+  : chapter.heads?.length ? chapter.heads.map((axis) => ({ text: `${axis.title} ${axis.stateLabel || STATE_LABELS.unknown}`, tone: TONE[axis.state] || 'neutral' }))
   : chapter.verdicts?.length ? chapter.verdicts.slice(0, 1).map((verdict) => ({ text: `${verdict.name} ${verdict.label}`, tone: verdict.tone || 'neutral' }))
     : chapter.waiting ? [{ text: '판정 수집 대기', tone: 'neutral' }] : []);
 
@@ -235,11 +267,13 @@ function headList(doc, model, open) {
       button.dataset.chapter = chapter.id;
       button.append(el(doc, 'span', topicName(chapter.title), 'mx-heads__name'));
       for (const word of headWords(chapter)) button.append(el(doc, 'span', word.text, `sx-chip sx-chip--sm sx-chip--${word.tone}`));
-      // One value clause per row (DESIGN §1.2): each head axis's headline value, or the chapter's first latest number; the
-      // rule behind the state word (its 판정 사유) is the topic view's and the method fold's (12/3 replay: parenthetical rules).
+      // State + one clause (DESIGN §1.2): what the state means for stocks; the value behind it is the row's hover and the
+      // topic view's (a figure per row put 20 numbers on the 요약 face).
       const reasons = (chapter.heads || []).map((axis) => [axis.title, axis.headline || '']).filter(([, value]) => value);
-      const why = reasons.length ? reasons.map(([title, value]) => (reasons.length > 1 ? `${title} ${value}` : value)).join(' · ') : chapter.heads?.length ? '' : String(chapter.now || '').split(' · ')[0];
+      const value = reasons.length ? reasons.map(([title, text]) => (reasons.length > 1 ? `${title} ${text}` : text)).join(' · ') : String(chapter.now || '').split(' · ')[0];
+      const why = chapter.soWhat || value;
       if (why) button.append(el(doc, 'span', why, 'mx-heads__reason'));
+      if (chapter.soWhat && value) button.title = value;
       button.addEventListener('click', () => open(chapter.id));
       item.append(button);
       list.append(item);
@@ -260,13 +294,15 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   const interpretation = root ? latestMarketInterpretation(root) : null;
   const axes = [...(interpretation?.macroRead?.axes || []), interpretation?.macroRead?.volatilityHead].filter(Boolean);
   const nowMs = Date.now();
-  const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day, axes, earnings: earningsTiltOf(interpretation?.indexEarnings), nowMs });
-  if (!model.available) { section?.remove(); return null; }
   // The funding chain's request covers the researched rows too (one joined request per artifact).
   if (root) requestFundingChain(root, () => renderMacroChapters({ documentRef: doc, root, events }));
   const funding = root ? fundingChainFor(root) : null;
   const research = Object.fromEntries(Object.entries(CHAPTER_RESEARCH).map(([id, groups]) => [id, researchReferenceView(root, { groups })]));
-  const key = [root?._aioMacroHistory?.generatedAt, day?.generatedAt, (root?._aioHistory || []).at?.(-1)?.date, events.map((event) => `${event.id}:${event.date}`).join(','),
+  // The oil and dollar words are the transmission chain's (macro-board.js builds it before the chapters).
+  const chain = root?.__aioMacroChain || null;
+  const model = buildMacroChapters({ macroHistory: root?._aioMacroHistory || null, history: root?._aioHistory || [], events, day, axes, earnings: earningsTiltOf(interpretation?.indexEarnings), nowMs, chain, research: research.credit || null, schedules: root?.AIO_MACRO_OFFICIAL_SCHEDULES || {} });
+  if (!model.available) { section?.remove(); return null; }
+  const key = [root?._aioMacroHistory?.generatedAt, chain?.lead || '', day?.generatedAt, (root?._aioHistory || []).at?.(-1)?.date, events.map((event) => `${event.id}:${event.date}`).join(','),
     ...Object.values(research).map(researchSignature), funding?.said?.text || '', axes.map((axis) => `${axis.id}:${axis.state}:${axis.asOf || ''}`).join(','),
     interpretation?.indexEarnings?.asOf || '', root?._aioServerMacro?.generatedAt || root?._aioServerMacro?._generatedAt || '',
     new Date(nowMs).toISOString().slice(0, 10)].join('|');
@@ -323,7 +359,8 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
     headsHost.classList.remove('regime-quality-board');
     headsHost.replaceChildren(...headList(doc, model, open));
     const shown = model.chapters.filter((chapter) => model.groups.some((group) => group.id === chapter.group));
-    root.__aioMacroTally = { total: shown.length, burden: shown.filter((chapter) => headWords(chapter).some((word) => word.tone === 'warn')).length };
+    const burden = shown.filter((chapter) => headWords(chapter).some((word) => word.tone === 'warn'));
+    root.__aioMacroTally = { total: shown.length, burden: burden.length, names: burden.map((chapter) => topicName(chapter.title).split(' · ')[0]) };
     const heading = doc.getElementById('macro-axes-title');
     if (heading) heading.textContent = `증시에 주는 영향 — 매크로 요인 ${shown.length}개`;
     paintMacroHead(doc, root);

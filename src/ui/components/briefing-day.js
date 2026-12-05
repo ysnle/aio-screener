@@ -10,6 +10,7 @@ import { whyRows } from '../../domain/market/day/why-rows.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
 import { say } from '../../domain/shared/claim.js';
 import { el } from './dom.js';
+import { faceUnits } from '../../domain/content/face-terms.js';
 import { repeatsPageClose } from './section-frame.js';
 import { causeRow } from './cause-board.js';
 import { leaderEventsNode } from './leader-events.js';
@@ -55,9 +56,12 @@ export function movedRows(day, account, { briefs = null, calendar = null, limit 
     const first = story.claims?.[0];
     const figure = first ? say('{c}', { c: first }).text : '';
     const why = story.report ? `${story.report.word || '관련 보도'}: ${story.report.title}` : story.why[0] || firstSentence(story.line).split(', ')[0].replace(/[.]$/, ''); // one clause: the raw table has the rest
+    // A price story with no reason of its own restates its figure as the cause ("금리 상승 +3bp" over "12/2 종가 미국 10년
+    // 금리 +3bp"): no second line then.
+    const restates = !story.report && !story.why[0] && !!figure && why.includes(figure);
     return { key: story.id, materiality: story.materiality, name: story.title, what: '',
       figure: figure && !story.title.includes(figure) ? { text: figure, dir: story.direction > 0 ? 'up' : story.direction < 0 ? 'down' : 'flat' } : null,
-      cause: why && why !== figure ? { text: why, link: story.report?.link || null } : null, action: storyRoute(story) };
+      cause: why && why !== figure && !restates ? { text: why, link: story.report?.link || null } : null, action: storyRoute(story) };
   });
   return [...companies, ...stories].sort((a, b) => b.materiality - a.materiality).slice(0, limit);
 }
@@ -76,7 +80,7 @@ function movedItem(doc, row) {
     more.type = 'button'; more.dataset.action = 'showTicker'; more.dataset.arg = row.action.ticker; more.title = row.others.join(', ');
     li.append(more);
   }
-  if (row.figure) li.append(el(doc, 'b', row.figure.text, `br-moved__figure is-${row.figure.dir || 'flat'}`));
+  if (row.figure) li.append(el(doc, 'b', faceUnits(row.figure.text), `br-moved__figure is-${row.figure.dir || 'flat'}`));
   // A report after the session's close: its own line and reaction, never the reason for the move (why-rows.js).
   if (row.after) li.append(el(doc, 'p', row.after, 'br-moved__after'));
   if (row.cause) {
@@ -103,7 +107,7 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   const longrun = root?.[INDEX_LONGRUN.key] || null;
   if (root && !longrun) refreshSharedArtifact(root, INDEX_LONGRUN).then(({ changed }) => { if (changed) renderBriefingDay({ documentRef: doc, root }); }).catch(() => {});
   const sessionDay = oneSessionDay(day, root?._aioHistory);
-  const account = buildDayAccount(sessionDay, { briefs, history: root?._aioHistory || null, longrun }); // v59.70 (re-review 7·8)
+  const account = buildDayAccount(sessionDay, { briefs, history: root?._aioHistory || null, longrun, nowMs: Date.now() }); // v59.70 (re-review 7·8)
   section.hidden = !account.available;
   if (!account.available) return;
   const key = `${day.generatedAt}|${briefs?.generatedAt || ''}|${longrun?.generatedAt || ''}|${root?._aioHistory?.at?.(-1)?.date || ''}`;

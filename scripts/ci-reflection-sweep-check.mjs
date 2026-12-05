@@ -701,7 +701,14 @@ for (const key of REPLAY_CLOCK != null ? keys.filter((k) => SAMPLE.has(k)) : key
       // I5 day words of the schedule line, against the calendar table.
       if (o.schedule?.date) {
         const s = o.schedule;
-        if (/오늘/.test(s.text)) check('I5', '"오늘" names the New York day', o.reader, s.date === today, { ...where, date: s.date, nyToday: today, text: s.text });
+        // The countdown is on the calendar the line prints (earnings-moment.js countdownText): "한국 12/8(화) 밤, 오늘" is
+        // the Korean today; a US-day-only line is "오늘" only while New York and Korea are both on that day.
+        if (/오늘/.test(s.text)) {
+          const kr = /한국 (\d{1,2})\/(\d{1,2})/.exec(s.text);
+          const krToday = zonedDate(t, ZONE.KR);
+          const ok = kr ? Number(kr[1]) === Number(krToday.slice(5, 7)) && Number(kr[2]) === Number(krToday.slice(8, 10)) : s.date === today && s.date === krToday;
+          check('I5', '"오늘" names the New York day', o.reader, ok, { ...where, date: s.date, nyToday: today, krToday, text: s.text });
+        }
         const n = num(s.text, /(\d+)거래일 후/);
         if (n != null) { const want = sessionsAfter(isOpen, 'US', today, s.date); check('I5', '"N거래일 후" counts US sessions', o.reader, n === want, { ...where, printed: n, oracle: want, date: s.date, nyToday: today }); }
       }
@@ -944,7 +951,12 @@ function olderCloseHeader(text, page) {
   const m = /(?:^|[\s,(])(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(?:미국\s*)?(?:종가\s*)?기준/.exec(text || '');
   // A header: "M/D (미국) 종가 기준" anywhere, or a bare "M/D 기준" opening the block; a per-value date inside a row
   // ("하이일드 368bp, 11/27 기준") is that value's own date, also when the row opens the block ("1일 0bp, 12/3 기준").
-  if (!m || (!/종가/.test(m[0]) && (m.index > 30 || /,\s*$/.test(text.slice(0, m.index + 1))))) return null;
+  // A research row joins its value and that value's date with "·" ("CDS 356bp · 사상 최고 · 11/25 기준"): the same per-value
+  // date, told by the figure with a unit before it in the row.
+  if (!m) return null;
+  const before = text.slice(0, m.index + 1);
+  const valueDate = /,\s*$/.test(before) || (/·\s*$/.test(before) && /\d\s*(?:bp|%p?|배)/.test(before));
+  if (!/종가/.test(m[0]) && (m.index > 30 || valueDate)) return null;
   // The pending close is the US index close: a basis of the Korean market ("한국 증시와 원화 12/1 기준") or of an official
   // fixing with its own cut ("공식 국채 곡선, 11/30 기준"; its page subtitle names the close still arriving) is not it.
   if (/한국|코스피|원화|공식/.test(text.slice(Math.max(0, m.index - 25), m.index))) return null;

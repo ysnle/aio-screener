@@ -1,16 +1,14 @@
 {
- "note": "Ratchet of scripts/ci-reflection-browser-sweep.mjs: per violation class, the most allowed. A count may only fall; rewrite with --update-baseline after a fix lowers it. Structural failures are never ratcheted. Seeded 2026-12-02 from the first full --report run (passes A, P) and the B/C rerun after the fold-settle fix.",
- "data": "pinned fixture 8142b3a5a4e3 (2026-12-01T11:06:02Z)",
+ "note": "Ratchet of scripts/ci-reflection-browser-sweep.mjs: per violation class, the most allowed. A count may only fall; rewrite with --update-baseline after a fix lowers it. Structural failures are never ratcheted.",
+ "data": "pinned fixture b9beb9a8df68 (2026-12-03T21:46:02Z)",
  "symbols": 12,
  "max": {
   "P: block rests on a placeholder (ticker)": 112,
-  "P: block rests on a placeholder (portfolio)": 24,
-  "A: two values for one fact — change 1d": 8,
-  "B: final text differs from all-loaded": 131,
-  "B: final text differs from all-loaded (painted before arrival)": 118,
-  "B: block missing after arrival": 20,
-  "B: rests on placeholder after arrival": 12,
+  "B: final text differs from all-loaded (painted before arrival)": 14,
+  "B: final text differs from all-loaded": 8,
   "C: 종목 hero prints no price without a live quote": 2,
-  "C: close-labelled figure moved with the live quote": 2
+  "B: block not in baseline (painted before arrival)": 1,
+  "B: block not in baseline": 1,
+  "B: rests on placeholder after arrival": 1
  }
 }

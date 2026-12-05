@@ -8,6 +8,17 @@ const valueText = (zone, value) => (zone.unit === '천 명'
   : signedText(value, zone.digits, zone.unit));
 const edgeText = (zone, value) => (zone.unit === '천 명' ? `${(value / 10).toFixed(1).replace(/\.0$/, '')}만` : `${value}`);
 
+/**
+ * The card's one-line reading, from the band owner (release-zones.js): where the latest print landed and what that band
+ * means for stocks — "근원 PCE 전월 대비 +0.29%, '조금 높음' 구간 — 증시 영향: 목표보다 조금 높아 금리 경로는 그대로입니다." No latest
+ * print in a band → '' (no line, never an invented one).
+ */
+export function releaseReading(zone) {
+  const latest = zone?.latest;
+  if (!latest?.label || !latest.read || !Number.isFinite(latest.value)) return '';
+  return `${zone.measure} ${valueText(zone, latest.value)}, '${latest.label}' 구간 — 증시 영향: ${latest.read}.`;
+}
+
 export function releaseZoneBar(doc, zone, { compact = false } = {}) {
   const box = el(doc, 'div', null, `zone-bar${compact ? ' is-compact' : ''}`);
   const [lo, hi] = zone.range;

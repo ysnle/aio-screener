@@ -1,0 +1,185 @@
+{
+  "clock": "2026-11-21T01:20:24.383Z",
+  "rows": [
+    {
+      "n": "version.json",
+      "status": 200,
+      "liveHash": "bc1835e42d442db75b8a28b03e7f690009540c89ccc7ed0f474fbf446f74ea2a",
+      "localHash": "bc1835e42d442db75b8a28b03e7f690009540c89ccc7ed0f474fbf446f74ea2a",
+      "same": true,
+      "live": "v60.35",
+      "local": "v60.35",
+      "seenAt": "2026-11-21T01:20:24.485Z"
+    },
+    {
+      "n": "public-data/market-snapshot.json",
+      "status": 200,
+      "liveHash": "a0ad30b26466411355eaae3d84288bbfc94567e336a71196c41bcbd9e8d84bec",
+      "localHash": "a0ad30b26466411355eaae3d84288bbfc94567e336a71196c41bcbd9e8d84bec",
+      "same": true,
+      "live": {
+        "generated": "2026-11-21T00:21:05.080Z",
+        "status": "published",
+        "quotes": {}
+      },
+      "local": {
+        "generated": "2026-11-21T00:21:05.080Z",
+        "status": "published",
+        "quotes": {}
+      },
+      "seenAt": "2026-11-21T01:20:24.509Z"
+    },
+    {
+      "n": "public-data/market-day.json",
+      "status": 200,
+      "liveHash": "9317af2f9d8d7e141d7a2cace17758c417a3767f5d5162c2bb0517e99f36e087",
+      "localHash": "9317af2f9d8d7e141d7a2cace17758c417a3767f5d5162c2bb0517e99f36e087",
+      "same": true,
+      "live": {
+        "sessions": {
+          "us": "2026-11-20",
+          "kr": "2026-11-20"
+        },
+        "records": [
+          {
+            "asset": "spx",
+            "date": "2026-11-20",
+            "value": 6910.39
+          },
+          {
+            "asset": "kospi",
+            "date": "2026-11-20",
+            "value": 4869.96
+          },
+          {
+            "asset": "kosdaq",
+            "date": "2026-11-20",
+            "value": 645.68
+          }
+        ]
+      },
+      "local": {
+        "sessions": {
+          "us": "2026-11-20",
+          "kr": "2026-11-20"
+        },
+        "records": [
+          {
+            "asset": "spx",
+            "date": "2026-11-20",
+            "value": 6910.39
+          },
+          {
+            "asset": "kospi",
+            "date": "2026-11-20",
+            "value": 4869.96
+          },
+          {
+            "asset": "kosdaq",
+            "date": "2026-11-20",
+            "value": 645.68
+          }
+        ]
+      },
+      "seenAt": "2026-11-21T01:20:24.529Z"
+    },
+    {
+      "n": "public-data/operations-status.json",
+      "status": 200,
+      "liveHash": "d05d411c093f5adac3eff30a6a2fae8ab71917d81212105fd9a059e0ea4ea72f",
+      "localHash": "55f66366cdeb4ba2f39b827ac46923b0d7d3c0070bb42b7bce7a582661c07e2f",
+      "same": false,
+      "live": [
+        "CURRENT",
+        "2026-11-21T00:21:51.211Z"
+      ],
+      "local": [
+        "CURRENT",
+        "2026-11-21T00:41:29.090Z"
+      ],
+      "seenAt": "2026-11-21T01:20:24.730Z"
+    },
+    {
+      "n": "public-data/today-verdict.json",
+      "status": 200,
+      "liveHash": "5e83fe4b9d3c24b763bd8462c50f7bad615234a8dca746d0c83b63faa29b1faa",
+      "localHash": "5e83fe4b9d3c24b763bd8462c50f7bad615234a8dca746d0c83b63faa29b1faa",
+      "same": true,
+      "live": [
+        "2026-11-20",
+        "부담 우세",
+        "2026-11-20T23:22:42.862Z"
+      ],
+      "local": [
+        "2026-11-20",
+        "부담 우세",
+        "2026-11-20T23:22:42.862Z"
+      ],
+      "seenAt": "2026-11-21T01:20:24.742Z"
+    },
+    {
+      "n": "public-data/sec-fundamentals-summary.manifest.json",
+      "status": 200,
+      "liveHash": "23852959c67736383addf942beca2d824fda926f7e19557066ef9fa8c607c4f1",
+      "localHash": "d9ba719b0ba1ebae8c0f0278b03f05a31f830221840295a3cd3886a0ab9f4b1d",
+      "same": false,
+      "live": [
+        846,
+        "2026-11-20T23:36:11.116Z",
+        "3d2e40957d7fc7e873a8c1c4a676b77162b76cbd64abcc34907c5e4e339acffe"
+      ],
+      "local": [
+        846,
+        "2026-11-21T00:35:30.392Z",
+        "60a652f767c672aa7b4adc152f9636bb235e583b4137b8a66d5ab697a497e69f"
+      ],
+      "seenAt": "2026-11-21T01:20:24.948Z"
+    },
+    {
+      "n": "public-data/tw-monthly-revenue.json",
+      "status": 200,
+      "liveHash": "258a75d344500510348cd63d2cb51b534e700cbfa21e7ac21321a14a771748bc",
+      "localHash": "258a75d344500510348cd63d2cb51b534e700cbfa21e7ac21321a14a771748bc",
+      "same": true,
+      "live": [
+        "2026-10",
+        "2026-11-17",
+        586890319
+      ],
+      "local": [
+        "2026-10",
+        "2026-11-17",
+        586890319
+      ],
+      "seenAt": "2026-11-21T01:20:25.146Z"
+    },
+    {
+      "n": "public-data/freshness/refresh-screener.json",
+      "status": 200,
+      "liveHash": "1e1f31836511b35c48b96ff7407f78f595269b9959862f9fc80b73727a6160c4",
+      "localHash": "3efc645fbd0c7f8ec5dfbe66307643897ad13510da140292b2eaa7261b4f04f9",
+      "same": false,
+      "live": "2026-11-20T23:41:25.891Z",
+      "local": "2026-11-21T00:41:28.888Z",
+      "seenAt": "2026-11-21T01:20:25.158Z"
+    },
+    {
+      "n": "public-data/masters/holdings-summary.json",
+      "status": 200,
+      "liveHash": "2844ef8e9ff585a2c9cbc7b9dc044a11dab16fbb1d2598b02f900e6667d64aca",
+      "localHash": "2844ef8e9ff585a2c9cbc7b9dc044a11dab16fbb1d2598b02f900e6667d64aca",
+      "same": true,
+      "live": [
+        "2026-11-18",
+        "2026-11-18T16:42:54.566Z",
+        "2026-09-30"
+      ],
+      "local": [
+        "2026-11-18",
+        "2026-11-18T16:42:54.566Z",
+        "2026-09-30"
+      ],
+      "seenAt": "2026-11-21T01:20:25.380Z"
+    }
+  ]
+}

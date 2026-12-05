@@ -24,7 +24,7 @@ export const INDEX_READ_RULES = Object.freeze({
 const R = INDEX_READ_RULES;
 
 export const INDEX_READ_WORDS = Object.freeze({
-  boundary: Object.freeze({ attempt: '돌파 시도', accepted: '돌파 수용', failed: '돌파 실패', breakdown: '지지 이탈', flipped: '지지→저항 전환', 'false-break': '가짜 이탈' }),
+  boundary: Object.freeze({ attempt: '돌파 시도', accepted: '돌파 수용', failed: '돌파 실패', breakdown: '지지 이탈', flipped: '지지→저항 전환', 'false-break': '저점 회복' }),
   confirmation: Object.freeze({ up: '상승 확인', down: '하락 확인', split: '미확인 괴리', inside: '직전 고점·저점 사이' }),
   bounce: Object.freeze({ oversold: '과매도 반등', pending: '반등 확인 대기' }),
   volume: Object.freeze({ distribution: '분배 우세', accumulation: '상승일 거래량 우위', even: '비슷함' }),

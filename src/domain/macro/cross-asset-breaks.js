@@ -52,19 +52,18 @@ export function ratesDollarKind(m) {
   return { ...verdict('rates-dollar', state, { tnx: m.tnx, dxy: m.dxy }), rate, dollar };
 }
 
-/** The four named shapes on one basis, each a row { id, name, named, state, legs, item } with the word it shows when not met. */
+/** The four named shapes on one basis, each a row { id, name, state, legs, word }; a shape not met has no word and is not shown. */
 export function crossAssetTypes(history = [], macroHistory = null, { through = null, earnings = null } = {}) {
   const base = crossAssetVerdicts(history, macroHistory, { through, earnings });
   const m = base.moves;
   if (!base.asOf) return [];
-  const cash = cashOrRealRate(m, anchoredFred(m, macroHistory, 'realYield10', through));
   const y = base.yen;
   return [
-    { name: '주식·금·장기채·달러', item: cash, idle: cash.bundle ? '실질금리 자료 대기' : '묶음 아님' },
-    { name: '금리와 달러', item: ratesDollarKind(m), idle: '이름 붙은 유형 아님' },
-    { name: '금리 하락의 종류', item: base.rateFall, idle: '10년물 하락 아님' },
-    { name: '엔/달러 하락의 출처', item: y, idle: y.legs.usdjpy?.value < 0 ? '하락 폭 기준 아래' : '엔/달러 하락 아님', note: y.state && y.riskFxWeak ? '호주달러 약세 동반' : '' },
-  ].map(({ name, item, idle, note }) => ({ ...item, name, named: !!item.state, word: `${item.label || idle}${note ? ` · ${note}` : ''}` }));
+    { name: '주식·금·장기채·달러', item: cashOrRealRate(m, anchoredFred(m, macroHistory, 'realYield10', through)) },
+    { name: '금리와 달러', item: ratesDollarKind(m) },
+    { name: '금리 하락의 종류', item: base.rateFall },
+    { name: '엔/달러 하락의 출처', item: y, note: y.state && y.riskFxWeak ? '호주달러 약세 동반' : '' },
+  ].map(({ name, item, note }) => ({ ...item, name, word: item.state ? `${item.label}${note ? ` · ${note}` : ''}` : null }));
 }
 
 /**

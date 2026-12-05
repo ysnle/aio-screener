@@ -11,6 +11,8 @@ import { earningsMoment } from '../../fundamental/earnings-schedule.js';
 import { policyCycle } from '../../macro/macro-signals.js';
 import { seriesOf, sahmGap, claimsTrend } from '../../macro/macro-read.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
+import { withSubjectParticle } from '../../content/korean-particle.js';
+import { faceUnits } from '../../content/face-terms.js';
 import { readIndexLongrun, risesInFalls, LONGRUN_DEFINITION } from '../indices/long-run.js';
 import { fallFrame, stageOf } from './fall-frame.js';
 import { episodeOf, reboundOf, reboundStanceSaid } from './rebound.js';
@@ -59,11 +61,13 @@ export const ratesLegsOffset = (real, be) => real.bp * be.bp < 0 && Math.max(Mat
 
 // Dated events no collected calendar carries. v59.62: read from the one registry (briefing/scheduled-events.js); this
 // file kept its own copy of the midterm, so a moved or added date had to be written twice.
-export const SCHEDULED_EVENTS = Object.freeze(REGISTRY.filter((event) => event.marketDate && event.storyWhy)
+// storyEventsOf takes a registry so a fixture can hold an entry the live registry has dropped after its expiry.
+export const storyEventsOf = (registry) => Object.freeze(registry.filter((event) => event.marketDate && event.storyWhy)
   .map((event) => Object.freeze({ date: event.marketDate, title: event.storyTitle || event.label, why: event.storyWhy,
     // The registry's KST moment, or its US day when the clock is unknown — as the briefing schedule dates the same entry.
     at: eventWhen({ atMs: Date.parse(event.atKst), dayOnly: dayOnlyOf(event) }),
     access: event.access || null, caution: eventCaution(event), ai: (event.topics || []).includes('ai-semis'), atMs: Date.parse(event.atKst), outcome: eventOutcome(event) })));
+export const SCHEDULED_EVENTS = storyEventsOf(REGISTRY);
 // A dated release in the one event dating (schedule.js eventWhen): Korean time when its clock is known, else its US day.
 const releaseWhen = (event) => eventWhen({ atMs: Number.isFinite(event.atMs) ? event.atMs : releaseAtMs(event.id, event.date) }) || { date: event.date, label: dayLabel(event.date) };
 
@@ -148,14 +152,22 @@ function tenYearSpan(history, sessions, to) {
   return { from: change.from.value, to: change.to.value, fromDate: change.from.date, toDate: change.to.date, pct: change.pct };
 }
 
-function ratesOf(macroHistory, history, from, to, sessions) {
+export function ratesOf(macroHistory, history, from, to, sessions) {
   const market = tenYearSpan(history, sessions, to);
   if (market) { from = market.fromDate; to = market.toDate; }
-  const fred = macroSpan(macroHistory, 'dgs10', from, to);
+  // The three FRED legs are cut at the last date all three have (the real yield posts a day after the others), so
+  // the split is one window: "10년 +0.08%p = 실질 +0.12%p + 기대인플레 -0.02%p" mixed a real yield to 12/2 with a breakeven
+  // to 12/3 and did not add up. `split` names that window when it is not the 10-year's own.
+  const common = ['dgs10', 'realYield10', 'breakeven10'].map((id) => macroAt(macroHistory?.series?.[id], to)?.date || '').sort()[0] || null;
+  const cut = common && common < to ? common : to;
+  const fred = macroSpan(macroHistory, 'dgs10', from, cut);
   const ten = market ? { ...market, bp: (market.to - market.from) * 100 } : fred;
-  const real = macroSpan(macroHistory, 'realYield10', from, to);
-  const be = macroSpan(macroHistory, 'breakeven10', from, to);
+  const real = macroSpan(macroHistory, 'realYield10', from, cut);
+  const be = macroSpan(macroHistory, 'breakeven10', from, cut);
   if (!ten || !fred || !real || !be) return null;
+  // The legs must share their start and end; otherwise there is no decomposition sentence.
+  if (real.fromDate !== be.fromDate || real.toDate !== be.toDate || fred.fromDate !== real.fromDate || fred.toDate !== real.toDate) return { ten, real, be, fred, kind: 'undivided', split: null };
+  const split = real.fromDate !== ten.fromDate || real.toDate !== ten.toDate ? { fromDate: real.fromDate, toDate: real.toDate, bp: fred.bp } : null;
   // Flat vs moved and the direction follow the printed ten-year span; the real/breakeven shares split the FRED total,
   // so they are read only when that total moved as far and the same way as the printed span.
   const moved = ten.bp; const d = fred.bp;
@@ -168,7 +180,7 @@ function ratesOf(macroHistory, history, from, to, sessions) {
       else kind = realShare >= 0.6 ? 'real-up' : beShare >= 0.6 ? 'inflation-fear' : 'mixed';
     }
   }
-  return { ten, real, be, kind };
+  return { ten, real, be, fred, kind, split };
 }
 
 // The spread legs are the story's own window (the observation in force at its first close → the last one on or before its
@@ -189,20 +201,24 @@ function creditOf(macroHistory, from, to, sessions) {
   return { hy, ccc, kind, judgement, cccTail };
 }
 const RATE_READ = Object.freeze({
-  'growth-fear': '대부분 실질금리 하락이라 물가 안도보다 성장 걱정에 안전자산인 국채로 돈이 옮겨 간 쪽입니다',
-  'inflation-relief': '대부분 기대인플레 하락이라 물가 안도 쪽입니다',
+  // The split names what moved the yield (real yield vs breakeven), so each read says it as the cause: "때문이라".
+  'growth-fear': '대부분 실질금리 하락 때문이라 물가 안도보다 성장 걱정에 안전자산인 국채로 돈이 옮겨 간 쪽입니다',
+  'inflation-relief': '대부분 기대인플레 하락 때문이라 물가 안도 쪽입니다',
   // The week read 기대인플레 하락 → 물가 안도 while 1년 중 위치 and 금리와 신용 on the same page called the same fall
   // a flight to safety, because high yield widened with it. A fall in yields beside widening spreads is read the way those cards read it.
   flight: '기대인플레 하락이 컸지만 하이일드 스프레드가 함께 벌어져, 물가 안도보다 경기·신용 걱정 속 국채로 피한 쪽으로 읽습니다',
-  'real-up': '대부분 실질금리 상승이라 긴축 부담 쪽입니다',
-  'inflation-fear': '대부분 기대인플레 상승이라 물가 걱정 쪽입니다',
+  'real-up': '대부분 실질금리 상승 때문이라 긴축 부담 쪽입니다',
+  'inflation-fear': '대부분 기대인플레 상승 때문이라 물가 걱정 쪽입니다',
   mixed: '실질금리와 기대인플레가 함께 움직여 한쪽으로 읽기 어렵습니다',
   undivided: '실질금리·기대인플레로 나눠 읽을 수 없습니다',
   flat:'큰 변화가 없습니다'
 });
+// A decomposition is said over its own window: when the legs end (or start) on other dates than the 10-year's span, the
+// sentence names that window ("11/4→12/2 기준으로는 …") instead of attributing the 10-year's own move to them.
+const splitSpan = (rates) => (rates.split ? `${dayLabel(rates.split.fromDate).split('(')[0]}→${dayLabel(rates.split.toDate).split('(')[0]} 기준으로는 ` : '');
 const rateRead = (rates) => (rates.kind === 'offset'
-  ? `실질금리 ${bpText(rates.real.bp)}를 기대인플레 ${bpText(rates.be.bp)}가 상쇄한 결과로, ${rates.real.bp > 0 ? '할인율 부담은 커진 쪽입니다' : '물가 기대는 오른 쪽입니다'}`
-  : RATE_READ[rates.kind]);
+  ? `${splitSpan(rates)}실질금리 ${bpText(rates.real.bp)}를 기대인플레 ${bpText(rates.be.bp)}가 상쇄한 ${rates.split ? '모양이라' : '결과로'}, ${rates.real.bp > 0 ? '할인율 부담은 커진 쪽입니다' : '물가 기대는 오른 쪽입니다'}`
+  : rates.split && !['flat', 'undivided'].includes(rates.kind) ? `${splitSpan(rates)}${RATE_READ[rates.kind]}` : RATE_READ[rates.kind]);
 
 /** One brief per reported company in the window: its first-session reaction, the reported reason and a capex line. */
 export function earningsMovers(briefs, { from, to } = {}) {
@@ -266,7 +282,10 @@ function lead({ drivers, rates, asOf = null, bigDay = null }) {
   const tail = [];
   // The split comes from FRED, a session behind the closes; the span is named when it ends earlier.
   const tenSpan = rates && asOf && rates.ten.toDate < asOf ? `(${dayLabel(rates.ten.toDate).split('(')[0]}까지) ` : '';
-  if (rates && rates.kind !== 'flat') tail.push(`10년 금리 ${tenSpan}${bpText(rates.ten.bp)}는 ${rateRead(rates)}`);
+  // The lead is face text: the 10-year move in %p (face-terms.js); the raw table's rate row keeps bp.
+  // One sentence with its reading: the card's face keeps the lead's first sentence, and the split form's bare
+  // "10년 금리는 +0.23%p입니다." stood there without what drove it (12/3 fixture).
+  if (rates && rates.kind !== 'flat') tail.push(faceUnits(rates.split ? `10년 금리는 ${tenSpan}${bpText(rates.ten.bp)} ${rates.ten.bp >= 0 ? '올랐고' : '내렸고'}, ${rateRead(rates)}` : `10년 금리 ${tenSpan}${bpText(rates.ten.bp)}는 ${rateRead(rates)}`));
   if (tail.length) parts.push(`${tail.join('. ')}.`);
   return parts.join(' ');
 }
@@ -335,7 +354,7 @@ const releaseWhy = (event, story, hiking = false) => (event.id === 'us-nfp'
 // one that decides the tied branches — that rule skipped the 11/10 CPI for the 11/17 retail sales, which fell outside the
 // eight days, and the list had no release at all. `storySymbols` (symbol → story label, from the market-day narratives)
 // lets a report the stories are about onto the list whatever its index weight (CoreWeave, outside the S&P 500).
-export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], storySymbols = null, story, nowMs, macroHistory = null, days = 8, briefs = null, afterHours = null, macroReleases = [] }) {
+export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = [], storySymbols = null, story, nowMs, macroHistory = null, days = 8, briefs = null, afterHours = null, macroReleases = [], scheduled = SCHEDULED_EVENTS }) {
   const out = [];
   // A watched item whose moment passed stays until the first session trading on it closes (watched-outcome.js), as a
   // result row — or awaiting its result — with the question it carried (`why`) kept beside the answer.
@@ -360,7 +379,7 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
   const reportAt = (row) => earningsFilterMs(row);
   const aiLed = story.concentration.kind === 'narrow-down' || story.concentration.kind === 'narrow-up';
   // An event on the AI chain says where its result lands now: on the index while the leaders carry it, else on the group.
-  for (const event of SCHEDULED_EVENTS) {
+  for (const event of scheduled) {
     const done = Number.isFinite(event.atMs) && event.atMs <= nowMs && passed(event.atMs, event.date);
     if (!done && !inside(event.date)) continue;
     if (done) { out.push({ kind: 'event', date: event.date, day: event.at?.date || event.date, when: event.at?.label || dayLabel(event.date), title: event.title, why: event.why, access: event.access, caution: event.caution, ai: event.ai, phase: event.outcome.phase, outcome: event.outcome.said }); continue; }
@@ -654,8 +673,14 @@ function standingSaid(row, { prefer = 'fall', skipDeep = false } = {}) {
 export function koreaPlaceSaid(opening) {
   const row = opening?.rows?.kospi;
   if (!row || !(row.fall?.value < 0) || !row.claims?.fall) return NOTHING;
-  const slots = { lab: row.label, topic: row.topic, fall: fallSaid(row, row.asOf), st: row.claims.fall };
-  return row.stage ? say('{lab}{topic} 아직 {fall}로 {st.word}입니다.', slots) : say('{lab}{topic} 아직 {fall}입니다.', slots);
+  // In plain words (12/3: "고점(6/22) 대비 -39.5%로 약세장" → "6/22 고점보다 아직 39.5% 아래, 약세장 안의 반등"): the size with
+  // its side, and on a rising session what the stage means for that rise.
+  const fall = row.claims.fall;
+  const size = claim({ ...fall, figures: fall.figures.map((figure) => ({ ...figure, unit: 'pctSize' })) });
+  const rising = Number.isFinite(row.moves?.[1]) && row.moves[1] > 0;
+  const slots = { lab: row.label, topic: row.topic, hd: shortDateAgainst(row.fall.high, row.asOf), size, st: fall };
+  return row.stage ? say(`{lab}{topic} {hd} 고점보다 아직 {size} 아래라, ${rising ? '{st.word} 안의 반등입니다' : '{st.word}입니다'}.`, slots)
+    : say('{lab}{topic} {hd} 고점보다 아직 {size} 아래입니다.', slots);
 }
 
 function indexSentence(row, { date = true } = {}) {
@@ -747,7 +772,11 @@ function ledeSaid(leaders, spx, d) {
 // ---- the rebound (rebound.js decides the state; these say it) ------------------------------------------------------------
 const levelClaim = (row, measure, value) => claim({ subject: row.id, measure, asOf: row.asOf, figures: [{ value, unit: 'level', digits: 0, basis: measure, label: row.label }] });
 // A line's distance from the close, signed: "종가 대비 +1.6%" is a line 1.6% over the close.
-const gapClaim = (row, measure, line) => claim({ subject: row.id, measure, asOf: row.asOf, figures: [{ value: (line / row.episode.close - 1) * 100, unit: 'pct', basis: measure, label: row.label }] });
+// The distance from the last close to a line in plain words: "지금보다 8.5% 아래" (the size; the word carries the side).
+const gapClaim = (row, measure, line) => {
+  const value = (line / row.episode.close - 1) * 100;
+  return say(`지금보다 {g} ${value < 0 ? '아래' : '위'}`, { g: claim({ subject: row.id, measure, asOf: row.asOf, figures: [{ value, unit: 'pctSize', basis: measure, label: row.label }] }) });
+};
 const hasLines = (...rows) => rows.every((row) => row?.episode?.ma50 != null && row.episode.ma200 != null);
 
 /**
@@ -816,15 +845,19 @@ function reboundChecks(rebound, { spx, ndx }) {
   const low = levelClaim(ndx, rebound.state === 'failed' ? 'reboundFrom' : 'episodeLow', rebound.low.value);
   const lowGap = gapClaim(ndx, rebound.state === 'failed' ? 'toReboundFrom' : 'toEpisodeLow', rebound.low.value);
   const out = [rebound.state === 'failed'
-    ? say('{lab}이 {d} 종가 {low} 위로 되돌아오는지(종가 대비 {g})', { lab: ndx.label, d: shortDate(rebound.low.date), low, g: lowGap })
-    : say('{lab}이 {d} 종가 {low} 위를 지키는지(종가 대비 {g}) — 아래로 마감하면 반등 실패', { lab: ndx.label, d: shortDate(rebound.low.date), low, g: lowGap })];
+    ? say('{lab}이 {d} 종가 {low} 위로 되돌아오는지({g})', { lab: ndx.label, d: shortDate(rebound.low.date), low, g: lowGap })
+    : say('{lab}이 {d} 종가 {low} 위를 지키는지({g}) — 아래로 마감하면 반등 실패', { lab: ndx.label, d: shortDate(rebound.low.date), low, g: lowGap })];
   if (hasLines(spx, ndx)) {
-    const slots = { s: levelClaim(spx, 'ma200', spx.episode.ma200), n: levelClaim(ndx, 'ma200', ndx.episode.ma200),
-      sg: gapClaim(spx, 'toMa200', spx.episode.ma200), ng: gapClaim(ndx, 'toMa200', ndx.episode.ma200),
-      s5: levelClaim(spx, 'ma50', spx.episode.ma50), n5: levelClaim(ndx, 'ma50', ndx.episode.ma50) };
-    out.push(rebound.state === 'recovered'
-      ? say('S&P 500과 나스닥 100이 200일선({s} · {n}) 위를 지키는지(종가 대비 {sg} · {ng}) — 아래로 마감하면 다시 판단', slots)
-      : say('S&P 500과 나스닥 100이 200일선({s} · {n}) 위로 마감하는지(종가 대비 {sg} · {ng}) — 50일선({s5} · {n5})까지 되찾으면 추세 회복', slots));
+    // One row per index: the table marks each index's 200-day line on its own, so a row naming both "위로 마감하는지" sat
+    // beside a table showing S&P 500 already above (12/3). An index above keeps it, one below has to close above it; the
+    // 50-day step rides on the last row (the list shows three rows: the low and the two lines).
+    [spx, ndx].forEach((row, i) => {
+      const slots = { lab: withSubjectParticle(row.label), x: levelClaim(row, 'ma200', row.episode.ma200), g: gapClaim(row, 'toMa200', row.episode.ma200) };
+      const tail = i === 1 && rebound.state !== 'recovered' ? ' — 두 지수가 50일선까지 되찾으면 추세 회복' : '';
+      out.push(row.episode.close > row.episode.ma200
+        ? say(`{lab} 200일선({x}) 위를 지키는지({g})${tail || ' — 아래로 마감하면 다시 판단'}`, slots)
+        : say(`{lab} 200일선({x}) 위로 마감하는지({g})${tail}`, slots));
+    });
   }
   return { said: out, texts: out.map((piece) => piece.text) };
 }

@@ -1,0 +1,548 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "fixtures": {
+    "A": {
+      "shellCache": "aio-shell-v60.84-46e3c0aa0e683617",
+      "stylesheet": "src/chunks/responsive-RQA7J7TZ.css",
+      "document": "13ad528443140d36288dc974ce20ca9e00b023500eda67213c713e2dca937e59",
+      "classic": "946b14ff84af83b1820c1cbc5be23fe4b787f2e443d2222d59c045ce889ed5d9",
+      "module": "c554636675b3fd911d125c2b229243a2ae3aef258f37395012ea897eda764cc1"
+    },
+    "B": {
+      "shellCache": "aio-shell-v60.84-1e9697ff49d8d59a",
+      "stylesheet": "src/chunks/responsive-CIBY5RPT.css",
+      "document": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3",
+      "classic": "1792b5741920d116c856258027f4d00afff3f646cc6fb95528dd54f565474fb9",
+      "module": "88e9ce1b8aaa8d65f20744dc7b6a3dbc1e75a59ad6e546d430c73bafe1843625"
+    }
+  },
+  "cases": [
+    {
+      "id": "SW-01",
+      "unit": "first controlled online stage",
+      "expected": {
+        "html": "A",
+        "classic": "A",
+        "module": "A",
+        "css": "A"
+      },
+      "actual": {
+        "html": "A",
+        "classic": "A",
+        "module": "A",
+        "css": "A"
+      },
+      "match": true
+    },
+    {
+      "id": "SW-02",
+      "unit": "network-first data/history warm",
+      "expected": [
+        "A",
+        "A"
+      ],
+      "actual": [
+        "A",
+        "A"
+      ],
+      "match": true
+    },
+    {
+      "id": "SW-03",
+      "unit": "warmed root alias offline returns real bound stage",
+      "expected": [
+        200,
+        {
+          "html": "A",
+          "classic": "A",
+          "module": "A",
+          "css": "A"
+        }
+      ],
+      "actual": [
+        200,
+        {
+          "html": "A",
+          "classic": "A",
+          "module": "A",
+          "css": "A"
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "SW-04",
+      "unit": "release document, classic scripts, module and CSS agree before worker takeover",
+      "expected": {
+        "html": "B",
+        "classic": "B",
+        "module": "B",
+        "css": "B"
+      },
+      "actual": {
+        "html": "B",
+        "classic": "A",
+        "module": "B",
+        "css": "B"
+      },
+      "match": false
+    },
+    {
+      "id": "SW-05",
+      "unit": "publish-series joined while its sibling upstream is unavailable",
+      "expected": [
+        "B",
+        "B"
+      ],
+      "actual": [
+        "B",
+        "A"
+      ],
+      "match": false
+    },
+    {
+      "id": "SW-06",
+      "unit": "cached fallback exposes different transport status",
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "SW-07",
+      "unit": "protect last coherent offline document inside active worker cache",
+      "expected": "13ad528443140d36288dc974ce20ca9e00b023500eda67213c713e2dca937e59",
+      "actual": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3",
+      "match": false
+    },
+    {
+      "id": "SW-08",
+      "unit": "old worker can still boot old complete release after visiting new online shell",
+      "expected": 200,
+      "actual": 503,
+      "match": false
+    },
+    {
+      "id": "SW-09",
+      "unit": "an unavailable stage serves the app recovery heading",
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    {
+      "id": "SW-11",
+      "unit": "existing document keeps transient state until intentional navigation",
+      "expected": "kept in the open document",
+      "actual": null,
+      "match": false
+    },
+    {
+      "id": "SW-12",
+      "unit": "new document after claim and classic refill",
+      "expected": {
+        "html": "B",
+        "classic": "B",
+        "module": "B",
+        "css": "B"
+      },
+      "actual": {
+        "html": "B",
+        "classic": "B",
+        "module": "B",
+        "css": "B"
+      },
+      "match": true
+    },
+    {
+      "id": "SW-13",
+      "unit": "new release warmed offline to a coherent app",
+      "expected": [
+        200,
+        {
+          "html": "B",
+          "classic": "B",
+          "module": "B",
+          "css": "B"
+        }
+      ],
+      "actual": [
+        200,
+        {
+          "html": "B",
+          "classic": "B",
+          "module": "B",
+          "css": "B"
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "SW-14",
+      "unit": "two release browser runs expose no unexpected runtime errors",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "SW-10",
+      "unit": "settled code-only update rotates shell but carries data cache",
+      "expected": [
+        false,
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        true,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "MB-01",
+      "unit": "large filing preview is paginated after shard validation",
+      "expected": [
+        25,
+        "connected"
+      ],
+      "actual": [
+        25,
+        "connected"
+      ],
+      "match": true
+    },
+    {
+      "id": "MB-02",
+      "unit": "the first six Berkshire ALLY source shares are rendered in SEC row order",
+      "expected": [
+        "12,561,737",
+        "2,803,875",
+        "4,228,200",
+        "1,707,580",
+        "4,423,608",
+        "1,275,000"
+      ],
+      "actual": [
+        "12,561,737",
+        "2,803,875",
+        "4,228,200",
+        "1,707,580",
+        "4,423,608",
+        "1,275,000"
+      ],
+      "match": true
+    },
+    {
+      "id": "MB-03",
+      "unit": "each SEC row in browser has an unambiguous evidence pointer",
+      "expected": 6,
+      "actual": 1,
+      "match": false
+    },
+    {
+      "id": "MB-04",
+      "unit": "original-filing tab links to the real SEC XML attachment",
+      "expected": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml",
+      "actual": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml",
+      "match": true
+    },
+    {
+      "id": "MB-05",
+      "unit": "actual Duquesne cover mismatch withholds total",
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    {
+      "id": "MB-07",
+      "unit": "split-hold text retains the option contract identity in each visible row",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "match": false
+    },
+    {
+      "id": "MB-06",
+      "unit": "no client runtime exception for masters user path",
+      "expected": [],
+      "actual": [],
+      "match": true
+    }
+  ],
+  "events": [
+    {
+      "pathname": "/index.html",
+      "release": "A",
+      "sha256": "13ad528443140d36288dc974ce20ca9e00b023500eda67213c713e2dca937e59"
+    },
+    {
+      "pathname": "/js/aio-core.js",
+      "release": "A",
+      "sha256": "946b14ff84af83b1820c1cbc5be23fe4b787f2e443d2222d59c045ce889ed5d9"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "A",
+      "sha256": "c554636675b3fd911d125c2b229243a2ae3aef258f37395012ea897eda764cc1"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "A",
+      "sha256": "95c84dc7cf73cd7623a686b5f75db7a3a92e11bfeada4bd40f39ab2e5dde5568"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "A",
+      "sha256": "13ad528443140d36288dc974ce20ca9e00b023500eda67213c713e2dca937e59"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "A",
+      "sha256": "13ad528443140d36288dc974ce20ca9e00b023500eda67213c713e2dca937e59"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "A",
+      "sha256": "c554636675b3fd911d125c2b229243a2ae3aef258f37395012ea897eda764cc1"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "A",
+      "sha256": "95c84dc7cf73cd7623a686b5f75db7a3a92e11bfeada4bd40f39ab2e5dde5568"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "A",
+      "sha256": "13ad528443140d36288dc974ce20ca9e00b023500eda67213c713e2dca937e59"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "A",
+      "sha256": "c554636675b3fd911d125c2b229243a2ae3aef258f37395012ea897eda764cc1"
+    },
+    {
+      "pathname": "/js/aio-core.js",
+      "release": "A",
+      "sha256": "946b14ff84af83b1820c1cbc5be23fe4b787f2e443d2222d59c045ce889ed5d9"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "A",
+      "sha256": "95c84dc7cf73cd7623a686b5f75db7a3a92e11bfeada4bd40f39ab2e5dde5568"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "A",
+      "sha256": "95c84dc7cf73cd7623a686b5f75db7a3a92e11bfeada4bd40f39ab2e5dde5568"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "B",
+      "sha256": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "B",
+      "sha256": "88e9ce1b8aaa8d65f20744dc7b6a3dbc1e75a59ad6e546d430c73bafe1843625"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "A",
+      "sha256": "95c84dc7cf73cd7623a686b5f75db7a3a92e11bfeada4bd40f39ab2e5dde5568"
+    },
+    {
+      "step": "document-in-A-cache",
+      "equalsNetworkB": true
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "B",
+      "sha256": "cc328935e99cc36259b009e9e71ac8c1818269cbf0158a802268d7b00321085a"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "B",
+      "sha256": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "B",
+      "sha256": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "B",
+      "sha256": "88e9ce1b8aaa8d65f20744dc7b6a3dbc1e75a59ad6e546d430c73bafe1843625"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "B",
+      "sha256": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "B",
+      "sha256": "88e9ce1b8aaa8d65f20744dc7b6a3dbc1e75a59ad6e546d430c73bafe1843625"
+    },
+    {
+      "pathname": "/js/aio-core.js",
+      "release": "B",
+      "sha256": "1792b5741920d116c856258027f4d00afff3f646cc6fb95528dd54f565474fb9"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "B",
+      "sha256": "cc328935e99cc36259b009e9e71ac8c1818269cbf0158a802268d7b00321085a"
+    },
+    {
+      "pathname": "/index.html",
+      "release": "B",
+      "sha256": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "B",
+      "sha256": "88e9ce1b8aaa8d65f20744dc7b6a3dbc1e75a59ad6e546d430c73bafe1843625"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "B",
+      "sha256": "cc328935e99cc36259b009e9e71ac8c1818269cbf0158a802268d7b00321085a"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "B",
+      "sha256": "cc328935e99cc36259b009e9e71ac8c1818269cbf0158a802268d7b00321085a"
+    },
+    {
+      "step": "post-claim-cache-names",
+      "atClaim": [
+        "aio-shell-v60.84-46e3c0aa0e683617",
+        "aio-chunks",
+        "aio-data-v60.84",
+        "aio-shell-v60.84-1e9697ff49d8d59a"
+      ],
+      "afterWarmOffline": [
+        "aio-chunks",
+        "aio-data-v60.84",
+        "aio-shell-v60.84-1e9697ff49d8d59a"
+      ]
+    },
+    {
+      "pathname": "/index.html",
+      "release": "B",
+      "sha256": "7dff57da786521808ea8cfc441abac140b1ca119696646a514a64b28ed25f5c3"
+    },
+    {
+      "pathname": "/src/app/bootstrap.js",
+      "release": "B",
+      "sha256": "88e9ce1b8aaa8d65f20744dc7b6a3dbc1e75a59ad6e546d430c73bafe1843625"
+    },
+    {
+      "pathname": "/sw.js",
+      "release": "B",
+      "sha256": "cc328935e99cc36259b009e9e71ac8c1818269cbf0158a802268d7b00321085a"
+    },
+    {
+      "step": "masters-visible-berkshire-rows",
+      "display": [
+        {
+          "sourcePointer": "sec.13f.0001067983.2026-09-30.02005N100, 2026-09-30",
+          "cells": [
+            "1",
+            "Ally Financial Inc. ALLY",
+            "4.7억 달러",
+            "12,561,737",
+            "—"
+          ],
+          "ticker": "ALLY"
+        },
+        {
+          "sourcePointer": "sec.13f.0001067983.2026-09-30.02005N100, 2026-09-30",
+          "cells": [
+            "2",
+            "Ally Financial Inc. ALLY",
+            "1.1억 달러",
+            "2,803,875",
+            "—"
+          ],
+          "ticker": "ALLY"
+        },
+        {
+          "sourcePointer": "sec.13f.0001067983.2026-09-30.02005N100, 2026-09-30",
+          "cells": [
+            "3",
+            "Ally Financial Inc. ALLY",
+            "1.6억 달러",
+            "4,228,200",
+            "—"
+          ],
+          "ticker": "ALLY"
+        },
+        {
+          "sourcePointer": "sec.13f.0001067983.2026-09-30.02005N100, 2026-09-30",
+          "cells": [
+            "4",
+            "Ally Financial Inc. ALLY",
+            "6,424만 달러",
+            "1,707,580",
+            "—"
+          ],
+          "ticker": "ALLY"
+        },
+        {
+          "sourcePointer": "sec.13f.0001067983.2026-09-30.02005N100, 2026-09-30",
+          "cells": [
+            "5",
+            "Ally Financial Inc. ALLY",
+            "1.7억 달러",
+            "4,423,608",
+            "—"
+          ],
+          "ticker": "ALLY"
+        },
+        {
+          "sourcePointer": "sec.13f.0001067983.2026-09-30.02005N100, 2026-09-30",
+          "cells": [
+            "6",
+            "Ally Financial Inc. ALLY",
+            "4,797만 달러",
+            "1,275,000",
+            "—"
+          ],
+          "ticker": "ALLY"
+        }
+      ]
+    },
+    {
+      "step": "masters-citadel-options",
+      "optionMatches": [
+        {
+          "option": "Call",
+          "shares": "9,383,200",
+          "label": "분할 의심, 수량 변화 보류"
+        },
+        {
+          "option": "Put",
+          "shares": "6,711,800",
+          "label": "분할 의심, 수량 변화 보류"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "cases": 21,
+    "match": 14,
+    "differing": 7
+  }
+}

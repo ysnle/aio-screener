@@ -379,6 +379,14 @@ export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns
     if (!r || r.__error || !r.closes) continue;
     // Shared with the browser's out-of-universe read (src/domain/screener/price-factors.js).
     const f = priceFactorRow(r, { computedAt, fxSeries, indexReturns, benchmarks, rsBenchmarks, sessionCalendars });
+    // A Korean row has no SEC valuation, so it carried no close at all (종목 head for 005930.KS showed none). Its completed
+    // session close (the KRX-reconciled series the factors read) goes in the field US rows use, dated by factorSessionDate.
+    // PER/PBR need a source this run does not fetch (the chart and the portal daily series are price-only).
+    const lastClose = Array.isArray(r.closes) ? r.closes.at(-1) : null;
+    if (f && f.listingMarket === 'KR' && f.valuationPrice == null && typeof lastClose === 'number' && Number.isFinite(lastClose) && lastClose > 0) {
+      f.valuationPrice = lastClose;
+      f.valuationPriceBasis = 'session-close';
+    }
     if (f) {
       data[r.sym] = f; ok++;
     }

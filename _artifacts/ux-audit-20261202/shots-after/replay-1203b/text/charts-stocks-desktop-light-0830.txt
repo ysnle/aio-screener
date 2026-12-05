@@ -1,0 +1,20 @@
+# charts-stocks-desktop-light-0830 route=page-charts hash=#charts?view=stocks docOverflowX=0 blocks=18
+! [AIO:uncaught] ResizeObserver loop completed with undelivered notifications. {src: http://127.0.0.1:51255/index.html#charts?view=stocks, line: 0, col: 0, stack: null}
+[label n=2 y=0.16] div :: 기술적 분석 12/2 종가
+[label n=0 y=0.24] button#charts-search-open.aio-cmd-field :: 종목 이름이나 기호 Ctrl K
+[chips n=0 y=0.31] div.sx-seg.page-views :: 시장 지수 대표 종목 종목 분석
+[heading n=0 y=0.36] h2#charts-stocks-title.briefing-h2 :: 대표 종목
+[heading n=1 y=0.41] h3.charts-group-title :: S&P 500 비중 상위
+[label n=2 y=0.45] section.charts-card.charts-index-card :: Apple AAPL 값 없음 12/2 종가 기준 일봉 값 없음 AAPL 분석 열기
+[label n=2 y=0.45] section.charts-card.charts-index-card :: NVIDIA NVDA 값 없음 12/2 종가 기준 일봉 값 없음 NVDA 분석 열기
+[label n=2 y=0.45] section.charts-card.charts-index-card :: Microsoft MSFT 값 없음 12/2 종가 기준 일봉 값 없음 MSFT 분석 열기
+[label n=2 y=0.7] section.charts-card.charts-index-card :: Amazon AMZN 값 없음 12/2 종가 기준 일봉 값 없음 AMZN 분석 열기
+[label n=2 y=0.7] section.charts-card.charts-index-card :: Alphabet GOOGL 값 없음 12/2 종가 기준 일봉 값 없음 GOOGL 분석 열기
+[label n=2 y=0.7] section.charts-card.charts-index-card :: Broadcom AVGO 값 없음 12/2 종가 기준 일봉 값 없음 AVGO 분석 열기
+[label n=2 y=0.95] section.charts-card.charts-index-card :: Meta Platforms META 값 없음 12/2 종가 기준 일봉 값 없음 META 분석 열기
+[label n=2 y=0.95] section.charts-card.charts-index-card :: Tesla TSLA 값 없음 12/2 종가 기준 일봉 값 없음 TSLA 분석 열기
+[label n=2 y=0.95] section.charts-card.charts-index-card :: Eli Lilly LLY 값 없음 12/2 종가 기준 일봉 값 없음 LLY 분석 열기
+[label n=2 y=1.2] section.charts-card.charts-index-card :: Berkshire Hathaway B BRK-B 값 없음 12/2 종가 기준 일봉 값 없음 BRK-B 분석 열기
+[number strip n=4 y=1.45] div#charts-stock-mover.charts-stock-group :: 12/2 크게 움직인 종목 MongoDB MDB 값 없음 12/2 종가 기준 일봉 값 없음 MDB 분석 열기
+[fold FOLDED n=0 y=1.75] details#charts-stock-raw.ind-fold.ind-fold--raw-table :: 원자료 표 종목 지표 (스크리너 기준)
+[fold FOLDED n=0 y=1.84] details.page-sources :: 데이터 출처

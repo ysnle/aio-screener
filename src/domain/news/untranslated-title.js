@@ -3,15 +3,23 @@
 // reader already knows it is about (`fallback`, e.g. "세일즈포스 실적 발표"). The original stays on the hover. The same
 // rule as 뉴스's card title (news.js ledgerEventTitle), here for the components that cannot import a page.
 import { EVENT_WORDS, COMPANY_EVENT_KIND, companyEventKind } from '../market/day/company-events.js';
+import { causeTopicOf } from '../market/day/cause-topics.js';
 
 const EVENT_REACH_MS = 36 * 3600 * 1000;
 const HANGUL = /[가-힣]/;
+const FALL = /\b(?:falls?|fell|slides?|slid|slumps?|tumbles?|sinks?|sank|drops?|dropped|plunges?|plunged|sell-?off|retreats?)\b/i;
+const RISE = /\b(?:rises?|rose|jumps?|jumped|surges?|surged|soars?|soared|rall(?:y|ies|ied)|climbs?|climbed)\b/i;
 
-/** The ledger's event title for an untranslated `item` of one of `issuers`, or ''. */
+/** The ledger's event title for an untranslated `item` of its lead issuer (`issuers[0]`, the company its title names
+ * first), or ''. A partner it also names is not the event's company (Snowflake's results read as 마이크로소프트's, 12/3). */
 export function ledgerEventTitle(day, item, issuers = []) {
   if (!day || !item?.titleKoFailed || HANGUL.test(item?.titleKo || '')) return '';
   const at = Date.parse(item.pubDate || item.publishedAt || '');
-  const fact = (Array.isArray(day.facts) ? day.facts : []).find((row) => row?.kind === COMPANY_EVENT_KIND && issuers.includes(row.subjects?.[0])
+  // Only the event the headline itself is about (its detected kind): 12/4 "Nvidia shares slide as OpenAI revenue worries
+  // hit chip stocks" printed as "엔비디아 아마존 계약·제휴", the company's other event of the day.
+  const kind = companyEventKind({ title: item.title || '' });
+  if (!kind) return '';
+  const fact = (Array.isArray(day.facts) ? day.facts : []).find((row) => row?.kind === COMPANY_EVENT_KIND && row.subjects?.[0] === issuers[0] && row.event === kind
     && (!Number.isFinite(at) || Math.abs(Date.parse(`${row.date}T21:00:00Z`) - at) <= EVENT_REACH_MS));
   if (!fact || !EVENT_WORDS[fact.event]) return '';
   return `${fact.label} ${fact.counterparty?.name ? `${fact.counterparty.name}${fact.unconfirmed ? '(미확인)' : ''} ` : ''}${EVENT_WORDS[fact.event]}`;
@@ -27,7 +35,11 @@ export function koreanFaceTitle(shown, { day = null, item = null, issuers = [], 
   const ledger = ledgerEventTitle(day, { ...item, titleKoFailed: true }, issuers) || fallback;
   if (ledger) return ledger;
   const who = issuers.map((symbol) => names?.[symbol]).filter(Boolean).slice(0, 2).join('·');
-  const kind = companyEventKind({ title: item?.title || shown });
-  if (who) return `${who} ${kind && EVENT_WORDS[kind] ? `${EVENT_WORDS[kind]} ` : '관련 해외 '}보도`;
+  const title = item?.title || shown;
+  const kind = companyEventKind({ title });
+  // What the headline reports, in the ledger's topic words (cause-topics.js: "오픈AI 매출 부진"), else the way its price went.
+  const about = causeTopicOf([{ title }])?.word || (FALL.test(title) ? '주가 하락' : RISE.test(title) ? '주가 상승' : '');
+  if (who) return `${who} ${kind && EVENT_WORDS[kind] ? `${EVENT_WORDS[kind]} ` : about ? `${about} ` : '관련 해외 '}보도`;
+  if (about) return `${topic ? `${topic} ` : ''}${about} 보도`;
   return topic ? `${topic} 해외 보도` : shown;
 }

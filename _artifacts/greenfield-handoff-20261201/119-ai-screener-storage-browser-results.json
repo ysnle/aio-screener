@@ -1,0 +1,650 @@
+{
+  "sourceRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "overlayRevision": "01f1b3dfced727fe7928f37cfafc887505246b5d",
+  "clock": "2026-12-03T01:10:00Z",
+  "ai": [
+    {
+      "id": "positive",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "RSI 45 이하 종목 찾아줘",
+      "answer": "스크리너 조건: RSI 45 이하",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개RSI(14일) 45 이하스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "applied",
+        "from": "answer",
+        "text": "스크리너 조건 1개RSI(14일) 45 이하스크리너에 적용적용했습니다. 표에 43종목.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "43",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [
+          {
+            "id": "rsi-max",
+            "value": 45
+          }
+        ],
+        "chips": [
+          "RSI(14일)  이하186종목×"
+        ],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 43
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": false,
+      "overlappingApply": {
+        "conditions": [
+          [
+            {
+              "id": "ret1m-min",
+              "value": 500
+            }
+          ],
+          [
+            {
+              "id": "rsi-max",
+              "value": 45
+            }
+          ]
+        ],
+        "returned": [
+          43,
+          43
+        ],
+        "appliedEvents": [
+          {
+            "count": 0
+          },
+          {
+            "count": 43
+          },
+          {
+            "count": 43
+          },
+          {
+            "count": 43
+          },
+          {
+            "count": 43
+          }
+        ],
+        "lastConditions": [
+          {
+            "id": "rsi-max",
+            "value": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "genuine-zero",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "조건으로 종목 찾아줘",
+      "answer": "스크리너 조건: 1개월 수익률 500% 이상",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개1개월 수익률 500% 이상스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "empty",
+        "from": "answer",
+        "text": "스크리너 조건 1개1개월 수익률 500% 이상스크리너에 적용적용했습니다. 조건에 맞는 종목이 없습니다 — 스크리너 칩에서 조건을 빼거나 바꿀 수 있습니다.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "0",
+        "state": "empty",
+        "visibleRows": 0,
+        "conditions": [
+          {
+            "id": "ret1m-min",
+            "value": 500
+          }
+        ],
+        "chips": [
+          "1개월 수익률 % 이상0종목×"
+        ],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 0
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": true,
+      "overlappingApply": null
+    },
+    {
+      "id": "unsupported",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "PER 높은 종목 찾아줘",
+      "answer": "스크리너 조건: PER 40 이상",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "unparsed",
+        "from": "answer",
+        "text": "스크리너 조건으로 읽은 것이 없습니다적용하지 않은 표현: 'PER 40 이상' — 반대 방향(예: PER 이상)은 목록에 없는 조건입니다.",
+        "button": false
+      },
+      "settled": {
+        "state": "unparsed",
+        "from": "answer",
+        "text": "스크리너 조건으로 읽은 것이 없습니다적용하지 않은 표현: 'PER 40 이상' — 반대 방향(예: PER 이상)은 목록에 없는 조건입니다.",
+        "button": false
+      },
+      "after": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 331
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": true,
+      "overlappingApply": null
+    },
+    {
+      "id": "unsupported-or-context",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "PER 10 이하 또는 RSI 30 이하 종목 찾아줘",
+      "answer": "스크리너 조건: PER 10 이하 또는 RSI 30 이하",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "unparsed",
+        "from": "answer",
+        "text": "스크리너 조건 2개RSI(14일) 30 이하PER 10배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)적용하지 않은 표현: '또는' — 조건은 모두 '그리고'로 묶입니다('또는'은 지원하지 않습니다).",
+        "button": false
+      },
+      "settled": {
+        "state": "unparsed",
+        "from": "answer",
+        "text": "스크리너 조건 2개RSI(14일) 30 이하PER 10배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)적용하지 않은 표현: '또는' — 조건은 모두 '그리고'로 묶입니다('또는'은 지원하지 않습니다).",
+        "button": false
+      },
+      "after": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 331
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": true,
+      "overlappingApply": null
+    },
+    {
+      "id": "failed-source",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "포워드 PER 기준으로 종목 찾아줘",
+      "answer": "스크리너 조건: Forward PER 25 이하",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개Forward PER 25배 이하 (컨센서스, 미국)스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "empty",
+        "from": "answer",
+        "text": "스크리너 조건 1개Forward PER 25배 이하 (컨센서스, 미국)스크리너에 적용적용했습니다. 조건에 맞는 종목이 없습니다 — 스크리너 칩에서 조건을 빼거나 바꿀 수 있습니다.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "0",
+        "state": "empty",
+        "visibleRows": 0,
+        "conditions": [
+          {
+            "id": "fwdpe-max",
+            "value": 25
+          }
+        ],
+        "chips": [
+          "Forward PER 배 이하 (컨센서스, 미국)자료 못 받음×"
+        ],
+        "sourceChip": "Forward PER 배 이하 (컨센서스, 미국)자료 못 받음×",
+        "nameQuery": "",
+        "event": {
+          "count": 0
+        },
+        "sourcePendingSeen": true
+      },
+      "sourceResponses": [
+        503
+      ],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": true,
+      "overlappingApply": null
+    },
+    {
+      "id": "korean-scope-and-existing-condition",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "한국 종목 중 RSI 45 이하 찾아줘",
+      "answer": "스크리너 조건: 한국 RSI 45 이하",
+      "before": {
+        "market": "US",
+        "status": "144",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [
+          {
+            "id": "pe-max",
+            "value": 20
+          }
+        ],
+        "chips": [
+          "PER 배 이하 (최근 4개 분기 공시 이익, 없으면 회계연도, 적자 제외, 미국)262종목×"
+        ],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 144
+        },
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개RSI(14일) 45 이하스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "applied",
+        "from": "answer",
+        "text": "스크리너 조건 1개RSI(14일) 45 이하스크리너에 적용적용했습니다. 표에 43종목.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "43",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [
+          {
+            "id": "rsi-max",
+            "value": 45
+          }
+        ],
+        "chips": [
+          "RSI(14일)  이하186종목×"
+        ],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 43
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": false,
+      "overlappingApply": null
+    },
+    {
+      "id": "strict-term-lost",
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "query": "거래량이 평소 두 배보다 큰 종목 찾아줘",
+      "answer": "스크리너 조건: 거래량 2배 초과",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개거래량 20일 평균의 2배 이상스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "applied",
+        "from": "answer",
+        "text": "스크리너 조건 1개거래량 20일 평균의 2배 이상스크리너에 적용적용했습니다. 표에 5종목.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "5",
+        "state": null,
+        "visibleRows": 5,
+        "conditions": [
+          {
+            "id": "rvol",
+            "value": 2
+          }
+        ],
+        "chips": [
+          "거래량 20일 평균의 배 이상15종목×"
+        ],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 5
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": true,
+      "overlappingApply": null
+    },
+    {
+      "id": "mobile-failed-source",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "query": "포워드 PER 기준으로 종목 찾아줘",
+      "answer": "스크리너 조건: Forward PER 25 이하",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개Forward PER 25배 이하 (컨센서스, 미국)스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "empty",
+        "from": "answer",
+        "text": "스크리너 조건 1개Forward PER 25배 이하 (컨센서스, 미국)스크리너에 적용적용했습니다. 조건에 맞는 종목이 없습니다 — 스크리너 칩에서 조건을 빼거나 바꿀 수 있습니다.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "0",
+        "state": "empty",
+        "visibleRows": 0,
+        "conditions": [
+          {
+            "id": "fwdpe-max",
+            "value": 25
+          }
+        ],
+        "chips": [
+          "Forward PER 배 이하 (컨센서스, 미국)자료 못 받음×"
+        ],
+        "sourceChip": "Forward PER 배 이하 (컨센서스, 미국)자료 못 받음×",
+        "nameQuery": "",
+        "event": {
+          "count": 0
+        },
+        "sourcePendingSeen": true
+      },
+      "sourceResponses": [
+        503
+      ],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": true,
+      "overlappingApply": null
+    },
+    {
+      "id": "mobile-korean-scope",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "query": "한국 종목 중 RSI 45 이하 찾아줘",
+      "answer": "스크리너 조건: 한국 RSI 45 이하",
+      "before": {
+        "market": "US",
+        "status": "331",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [],
+        "chips": [],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": null,
+        "sourcePendingSeen": false
+      },
+      "proposed": {
+        "state": "ready",
+        "from": "answer",
+        "text": "스크리너 조건 1개RSI(14일) 45 이하스크리너에 적용",
+        "button": true
+      },
+      "settled": {
+        "state": "applied",
+        "from": "answer",
+        "text": "스크리너 조건 1개RSI(14일) 45 이하스크리너에 적용적용했습니다. 표에 43종목.",
+        "button": true
+      },
+      "after": {
+        "market": "US",
+        "status": "43",
+        "state": null,
+        "visibleRows": 12,
+        "conditions": [
+          {
+            "id": "rsi-max",
+            "value": 45
+          }
+        ],
+        "chips": [
+          "RSI(14일)  이하186종목×"
+        ],
+        "sourceChip": null,
+        "nameQuery": "",
+        "event": {
+          "count": 43
+        },
+        "sourcePendingSeen": false
+      },
+      "sourceResponses": [],
+      "fixtureStreams": 1,
+      "comparisonSampleInRequest": false,
+      "overlappingApply": null
+    }
+  ],
+  "storage": {
+    "realIndexedDb": true,
+    "contexts": "one context, two tabs and a reopened tab",
+    "records": [
+      {
+        "symbol": "A",
+        "id": "run-f89eac72",
+        "status": "persisted"
+      },
+      {
+        "symbol": "B",
+        "id": "run-4def838d",
+        "status": "persisted"
+      },
+      {
+        "symbol": "C",
+        "id": "run-90c29a49",
+        "status": "persisted"
+      },
+      {
+        "symbol": "D",
+        "id": "run-e7decb78",
+        "status": "persisted"
+      },
+      {
+        "symbol": "E",
+        "id": "run-5263c523",
+        "status": "persisted"
+      },
+      {
+        "symbol": "F",
+        "id": "run-c8b3ef1f",
+        "status": "persisted"
+      }
+    ],
+    "retained": [
+      {
+        "id": "run-5263c523",
+        "symbol": "E"
+      },
+      {
+        "id": "run-90c29a49",
+        "symbol": "C"
+      },
+      {
+        "id": "run-c8b3ef1f",
+        "symbol": "F"
+      }
+    ],
+    "checked": {
+      "initialReplay": "F",
+      "alteredPut": "persisted",
+      "alteredReplay": "SCREEN_REPLAY_CONTENT_MISMATCH",
+      "recovered": "F",
+      "promoted": [
+        "run-c8b3ef1f",
+        "run-5263c523",
+        "run-90c29a49"
+      ],
+      "removedLookup": null,
+      "remaining": 2
+    },
+    "reloadedIds": [
+      "run-5263c523",
+      "run-90c29a49"
+    ],
+    "futureSchema": {
+      "upgraded": 2,
+      "readError": "VersionError"
+    }
+  },
+  "errors": [],
+  "findings": {
+    "failedSourceShownAsZero": true,
+    "lostMarket": true,
+    "replacedCustomCondition": true,
+    "strictCollapsed": true,
+    "rejectedOrInjectedBroadSample": true,
+    "overlappingApplyUsesLaterCount": true
+  }
+}

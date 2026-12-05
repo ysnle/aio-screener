@@ -1,0 +1,4002 @@
+{
+  "revision": "f84e4a5423f38f534f2ffc7afc937d1b97433071",
+  "hashes": {
+    "public-data/market-snapshot.json": "4225b5fa35ad413c359eeadf358d87616864e379e74b46217381fd3ebed3dfd4",
+    "public-data/market-snapshot-status.json": "a0c440cca4f3d988b71efc3668f2806c74428b253fead3f9177e1ef5ff8a6e46",
+    "public-data/history.json": "6b722393798f0e5e4fb8c47376ff511c1fade6f82cf98536b6a75188d4ae4ec1",
+    "public-data/market-day.json": "1a0bd604f6628bed3b2d56edfa20e98d1a16065e23f72ef59099d28a6e27cd89",
+    "public-config.json": "571d714b3d4101f4a2b425826fdb964349a51eeddcee87459d13571e6010ae18"
+  },
+  "afterPublish": "2026-12-04T17:22:03.970Z",
+  "capturedAt": "2026-12-05T06:26:04.000Z",
+  "snapshot": {
+    "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+    "generatedAt": "2026-12-04T17:21:03.970Z",
+    "status": {
+      "schemaVersion": "market-snapshot-status-v1",
+      "attemptedAt": "2026-12-04T17:21:03.970Z",
+      "attemptStatus": "published",
+      "coverage": {
+        "required": 16,
+        "observed": 16,
+        "tier0Required": 16,
+        "tier0Observed": 16,
+        "tier1Required": 5,
+        "tier1Observed": 5
+      },
+      "errors": [],
+      "lastSuccessfulAt": "2026-12-04T17:21:03.970Z",
+      "lastKnownGoodRevision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+      "updatedAt": "2026-12-04T17:21:23.213Z"
+    },
+    "fastCertificate": {
+      "soakRequiredDays": 0,
+      "rightsReviewed": true,
+      "certifiedAt": "2026-10-27T11:39:26.940Z"
+    }
+  },
+  "projected": {
+    "applied": 16,
+    "skipped": false,
+    "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+    "latestObservedAt": "2026-12-04T17:21:02.000Z"
+  },
+  "chartReadings": [
+    {
+      "field": "ndx",
+      "label": "나스닥 100",
+      "asOf": "2026-12-03",
+      "close": 27610.99
+    },
+    {
+      "field": "spx",
+      "label": "S&P 500",
+      "asOf": "2026-12-03",
+      "close": 7405.98
+    },
+    {
+      "field": "soxx",
+      "label": "SOXX(ETF)",
+      "asOf": "2026-12-03",
+      "close": 147.3
+    },
+    {
+      "field": "rut",
+      "label": "러셀 2000",
+      "asOf": "2026-12-03",
+      "close": 2778.7
+    },
+    {
+      "field": "kospi",
+      "label": "코스피",
+      "asOf": "2026-12-04",
+      "close": 5241.55
+    },
+    {
+      "field": "kosdaq",
+      "label": "코스닥",
+      "asOf": "2026-12-04",
+      "close": 711.39
+    }
+  ],
+  "sentiment": {
+    "vix": 19.93,
+    "vixObservedAt": "2026-12-04T17:05:46.000Z",
+    "vix3m": 21.36
+  },
+  "sessionBridge": {
+    "immediate": {
+      "schemaVersion": "session-bridge.v1",
+      "available": true,
+      "clock": {
+        "nowMs": 1796404923970,
+        "kstDate": "2026-12-05",
+        "kstTime": "02:22",
+        "us": {
+          "phase": "regular",
+          "label": "미국 정규장",
+          "closeMs": 1796418003970,
+          "closesIn": 218,
+          "sessionDate": "2026-12-04"
+        },
+        "kr": {
+          "phase": "closed",
+          "label": "한국 주말 휴장",
+          "nextOpen": "2026-12-07"
+        }
+      },
+      "clockLine": "지금 02:22 KST — 미국 정규장, 마감 06:00 KST(3시간 38분 후) · 한국 주말 휴장",
+      "koreaHead": "한국장 12/4 마감 코스피 -5.0%, 코스닥 -5.9%",
+      "koreaRead": "아시아 동반과 한국 고유 요인이 함께 맞습니다. 한 가지 원인이 아니라 여러 요인이 겹친 날입니다.",
+      "links": [
+        {
+          "id": "asia",
+          "label": "아시아 동반",
+          "verdict": "supports",
+          "evidence": "닛케이 -2.7%, 항셍 -1.2%",
+          "text": "아시아 증시가 함께 움직여 지역 공통 요인의 몫이 있습니다."
+        },
+        {
+          "id": "local",
+          "label": "한국 고유 요인",
+          "verdict": "supports",
+          "evidence": "코스피 -5.0%, 코스닥 -5.9%",
+          "text": "바깥 신호보다 3.2%p 더 움직여 국내 수급·업종·개별 소식의 몫이 큽니다."
+        }
+      ],
+      "krLeaders": null,
+      "futuresLine": "S&P 500 선물 -1.03%, 나스닥 100 선물 -2.02% (직전 정산 대비, 11분 전 관측)",
+      "futuresStale": false,
+      "next": null,
+      "oil": "유가(WTI 선물 12/5 시세, 직전 정산 대비) -1.9% — 물가·금리 부담을 덜어 주는 쪽이라 금리와 성장주 흐름을 같이 봅니다.",
+      "snapshotAgeMin": 1,
+      "readings": {
+        "es": {
+          "id": "ES=F",
+          "value": 7339.25,
+          "change": -1.0282516350886657,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 11
+        },
+        "nq": {
+          "id": "NQ=F",
+          "value": 27097.5,
+          "change": -2.0212246668956664,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 11
+        },
+        "kospi": {
+          "id": "^KS11",
+          "value": 5241.55,
+          "change": -5.014615423888878,
+          "observedAt": "2026-12-04T11:05:40.000Z",
+          "ageMin": 376
+        },
+        "kosdaq": {
+          "id": "^KQ11",
+          "value": 711.39,
+          "change": -5.916972556821953,
+          "observedAt": "2026-12-04T11:05:40.000Z",
+          "ageMin": 376
+        },
+        "nasdaq": {
+          "id": "^IXIC",
+          "value": 24273.693,
+          "change": -2.0156062551039597,
+          "observedAt": "2026-12-04T17:21:02.000Z",
+          "ageMin": 1
+        },
+        "semis": {
+          "id": "SOXX",
+          "value": 139.21,
+          "change": -5.492194761812167,
+          "observedAt": "2026-12-04T17:21:03.000Z",
+          "ageMin": 1
+        },
+        "nikkei": {
+          "id": "^N225",
+          "value": 59944.73,
+          "change": -2.702761211640728,
+          "observedAt": "2026-12-04T06:45:03.000Z",
+          "ageMin": 637
+        },
+        "hangseng": {
+          "id": "^HSI",
+          "value": 22272.52,
+          "change": -1.1718667248936585,
+          "observedAt": "2026-12-04T08:08:34.000Z",
+          "ageMin": 553
+        },
+        "usdkrw": {
+          "id": "KRW=X",
+          "value": 1316.87,
+          "change": -0.044780179663319326,
+          "observedAt": "2026-12-04T17:21:00.000Z",
+          "ageMin": 1
+        },
+        "wti": {
+          "id": "CL=F",
+          "value": 82.77,
+          "change": -1.8847802262301812,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 11
+        },
+        "vix": {
+          "id": "^VIX",
+          "value": 19.93,
+          "change": 7.963168951421087,
+          "observedAt": "2026-12-04T17:05:46.000Z",
+          "ageMin": 16
+        },
+        "spx": {
+          "id": "^GSPC",
+          "value": 7322.56,
+          "change": -1.126386794033295,
+          "observedAt": "2026-12-04T17:21:02.000Z",
+          "ageMin": 1
+        }
+      }
+    },
+    "later": {
+      "schemaVersion": "session-bridge.v1",
+      "available": true,
+      "clock": {
+        "nowMs": 1796451964000,
+        "kstDate": "2026-12-05",
+        "kstTime": "15:26",
+        "us": {
+          "phase": "closed",
+          "label": "미국 주말 휴장",
+          "futuresOpen": false,
+          "nextOpen": "2026-12-07",
+          "sessionDate": "2026-12-05"
+        },
+        "kr": {
+          "phase": "closed",
+          "label": "한국 주말 휴장",
+          "nextOpen": "2026-12-07"
+        }
+      },
+      "clockLine": "지금 15:26 KST — 미국 주말 휴장, 다음 정규장 12/7 · 한국 주말 휴장",
+      "koreaHead": "한국장 12/4 마감 코스피 -5.0%, 코스닥 -5.9%",
+      "koreaRead": "아시아 동반과 한국 고유 요인이 함께 맞습니다. 한 가지 원인이 아니라 여러 요인이 겹친 날입니다.",
+      "links": [
+        {
+          "id": "asia",
+          "label": "아시아 동반",
+          "verdict": "supports",
+          "evidence": "닛케이 -2.7%, 항셍 -1.2%",
+          "text": "아시아 증시가 함께 움직여 지역 공통 요인의 몫이 있습니다."
+        },
+        {
+          "id": "local",
+          "label": "한국 고유 요인",
+          "verdict": "supports",
+          "evidence": "코스피 -5.0%, 코스닥 -5.9%",
+          "text": "바깥 신호보다 3.2%p 더 움직여 국내 수급·업종·개별 소식의 몫이 큽니다."
+        }
+      ],
+      "krLeaders": null,
+      "futuresLine": "S&P 500 선물 -1.03%, 나스닥 100 선물 -2.02% (직전 정산 대비, 13시간 전 관측)",
+      "futuresStale": false,
+      "next": null,
+      "oil": "유가(WTI 선물 12/5 시세, 직전 정산 대비) -1.9% — 물가·금리 부담을 덜어 주는 쪽이라 금리와 성장주 흐름을 같이 봅니다.",
+      "snapshotAgeMin": 785,
+      "readings": {
+        "es": {
+          "id": "ES=F",
+          "value": 7339.25,
+          "change": -1.0282516350886657,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 795
+        },
+        "nq": {
+          "id": "NQ=F",
+          "value": 27097.5,
+          "change": -2.0212246668956664,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 795
+        },
+        "kospi": {
+          "id": "^KS11",
+          "value": 5241.55,
+          "change": -5.014615423888878,
+          "observedAt": "2026-12-04T11:05:40.000Z",
+          "ageMin": 1160
+        },
+        "kosdaq": {
+          "id": "^KQ11",
+          "value": 711.39,
+          "change": -5.916972556821953,
+          "observedAt": "2026-12-04T11:05:40.000Z",
+          "ageMin": 1160
+        },
+        "nasdaq": {
+          "id": "^IXIC",
+          "value": 24273.693,
+          "change": -2.0156062551039597,
+          "observedAt": "2026-12-04T17:21:02.000Z",
+          "ageMin": 785
+        },
+        "semis": {
+          "id": "SOXX",
+          "value": 139.21,
+          "change": -5.492194761812167,
+          "observedAt": "2026-12-04T17:21:03.000Z",
+          "ageMin": 785
+        },
+        "nikkei": {
+          "id": "^N225",
+          "value": 59944.73,
+          "change": -2.702761211640728,
+          "observedAt": "2026-12-04T06:45:03.000Z",
+          "ageMin": 1421
+        },
+        "hangseng": {
+          "id": "^HSI",
+          "value": 22272.52,
+          "change": -1.1718667248936585,
+          "observedAt": "2026-12-04T08:08:34.000Z",
+          "ageMin": 1338
+        },
+        "usdkrw": {
+          "id": "KRW=X",
+          "value": 1316.87,
+          "change": -0.044780179663319326,
+          "observedAt": "2026-12-04T17:21:00.000Z",
+          "ageMin": 785
+        },
+        "wti": {
+          "id": "CL=F",
+          "value": 82.77,
+          "change": -1.8847802262301812,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 795
+        },
+        "vix": {
+          "id": "^VIX",
+          "value": 19.93,
+          "change": 7.963168951421087,
+          "observedAt": "2026-12-04T17:05:46.000Z",
+          "ageMin": 800
+        },
+        "spx": {
+          "id": "^GSPC",
+          "value": 7322.56,
+          "change": -1.126386794033295,
+          "observedAt": "2026-12-04T17:21:02.000Z",
+          "ageMin": 785
+        }
+      }
+    },
+    "atSameClockWithoutEvidenceTier": {
+      "schemaVersion": "session-bridge.v1",
+      "available": true,
+      "clock": {
+        "nowMs": 1796451964000,
+        "kstDate": "2026-12-05",
+        "kstTime": "15:26",
+        "us": {
+          "phase": "closed",
+          "label": "미국 주말 휴장",
+          "futuresOpen": false,
+          "nextOpen": "2026-12-07",
+          "sessionDate": "2026-12-05"
+        },
+        "kr": {
+          "phase": "closed",
+          "label": "한국 주말 휴장",
+          "nextOpen": "2026-12-07"
+        }
+      },
+      "clockLine": "지금 15:26 KST — 미국 주말 휴장, 다음 정규장 12/7 · 한국 주말 휴장",
+      "koreaHead": "한국장 12/4 마감 코스피 -5.0%, 코스닥 -5.9%",
+      "koreaRead": null,
+      "links": [],
+      "krLeaders": null,
+      "futuresLine": null,
+      "futuresStale": false,
+      "next": null,
+      "oil": "유가(WTI 선물 12/5 시세, 직전 정산 대비) -1.9% — 물가·금리 부담을 덜어 주는 쪽이라 금리와 성장주 흐름을 같이 봅니다.",
+      "snapshotAgeMin": 785,
+      "readings": {
+        "es": null,
+        "nq": null,
+        "kospi": {
+          "id": "^KS11",
+          "value": 5241.55,
+          "change": -5.014615423888878,
+          "observedAt": "2026-12-04T11:05:40.000Z",
+          "ageMin": 1160
+        },
+        "kosdaq": {
+          "id": "^KQ11",
+          "value": 711.39,
+          "change": -5.916972556821953,
+          "observedAt": "2026-12-04T11:05:40.000Z",
+          "ageMin": 1160
+        },
+        "nasdaq": {
+          "id": "^IXIC",
+          "value": 24273.693,
+          "change": -2.0156062551039597,
+          "observedAt": "2026-12-04T17:21:02.000Z",
+          "ageMin": 785
+        },
+        "semis": null,
+        "nikkei": null,
+        "hangseng": null,
+        "usdkrw": {
+          "id": "KRW=X",
+          "value": 1316.87,
+          "change": -0.044780179663319326,
+          "observedAt": "2026-12-04T17:21:00.000Z",
+          "ageMin": 785
+        },
+        "wti": {
+          "id": "CL=F",
+          "value": 82.77,
+          "change": -1.8847802262301812,
+          "observedAt": "2026-12-04T17:11:03.000Z",
+          "ageMin": 795
+        },
+        "vix": {
+          "id": "^VIX",
+          "value": 19.93,
+          "change": 7.963168951421087,
+          "observedAt": "2026-12-04T17:05:46.000Z",
+          "ageMin": 800
+        },
+        "spx": {
+          "id": "^GSPC",
+          "value": 7322.56,
+          "change": -1.126386794033295,
+          "observedAt": "2026-12-04T17:21:02.000Z",
+          "ageMin": 785
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "^GSPC",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.index.spx:a45cfd2f",
+        "metricId": "market.index.spx",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^GSPC",
+        "value": 7322.56,
+        "previousValue": 7405.97998046875,
+        "changePct": -1.126386794033295,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.177Z",
+        "lastSuccessfulAt": "2026-12-04T17:21:02.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 2177,
+        "venue": "SNP"
+      },
+      "field": "spx",
+      "projected": {
+        "price": 7322.56,
+        "pct": -1.126386794033295,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404862000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.177Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "SNP",
+        "regularMarketPreviousClose": 7405.97998046875,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.index.spx",
+        "instrumentId": "^GSPC",
+        "unit": "index",
+        "value": 7322.56,
+        "pct": -1.126386794033295,
+        "directionValue": -1.126386794033295,
+        "currency": null,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.177Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": {
+        "id": "^GSPC",
+        "value": 7322.56,
+        "change": -1.126386794033295,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "ageMin": 1
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 7322.56,
+          "pct": -1.126386794033295,
+          "at": 1796404862000,
+          "session": "CURRENT_SESSION",
+          "delayed": false,
+          "basis": "장중"
+        },
+        "text": "^GSPC 지금 시세(화면과 같은 값): 장중 7,322.56, -1.13%(12/5 02:21 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 7322.56,
+          "pct": -1.126386794033295,
+          "at": 1796404862000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^GSPC 지금 시세(화면과 같은 값): 정규장 종가 7,322.56, -1.13%(12/5 02:21 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 7401.26
+        },
+        {
+          "date": "2026-12-03",
+          "value": 7405.98
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:spx:2026-12-03",
+          "kind": "price",
+          "asset": "spx",
+          "label": "S&P 500",
+          "assetKind": "index",
+          "date": "2026-12-03",
+          "value": 7405.98,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 0.0638,
+          "week": 3.1074,
+          "z": 0.05,
+          "zWeek": 1.11,
+          "weekCounts": true,
+          "topics": [
+            "equity-us"
+          ],
+          "subjects": [],
+          "weight": 28,
+          "materiality": 28,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "week"
+        },
+        "reloaded": {
+          "id": "price:spx:2026-12-03",
+          "kind": "price",
+          "asset": "spx",
+          "label": "S&P 500",
+          "assetKind": "index",
+          "date": "2026-12-03",
+          "value": 7405.98,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 0.0638,
+          "week": 3.1074,
+          "z": 0.05,
+          "zWeek": 1.11,
+          "weekCounts": true,
+          "topics": [
+            "equity-us"
+          ],
+          "subjects": [],
+          "weight": 28,
+          "materiality": 28,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "week"
+        }
+      }
+    },
+    {
+      "id": "^IXIC",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.index.nasdaq:59c53d7a",
+        "metricId": "market.index.nasdaq",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^IXIC",
+        "value": 24273.693,
+        "previousValue": 24773.01953125,
+        "changePct": -2.0156062551039597,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.145Z",
+        "lastSuccessfulAt": "2026-12-04T17:21:02.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 2145,
+        "venue": "Nasdaq GIDS"
+      },
+      "field": "nasdaq",
+      "projected": {
+        "price": 24273.693,
+        "pct": -2.0156062551039597,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404862000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.145Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "Nasdaq GIDS",
+        "regularMarketPreviousClose": 24773.01953125,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.index.nasdaq",
+        "instrumentId": "^IXIC",
+        "unit": "index",
+        "value": 24273.693,
+        "pct": -2.0156062551039597,
+        "directionValue": -2.0156062551039597,
+        "currency": null,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.145Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": {
+        "id": "^IXIC",
+        "value": 24273.693,
+        "change": -2.0156062551039597,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "ageMin": 1
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 24273.693,
+          "pct": -2.0156062551039597,
+          "at": 1796404862000,
+          "session": "CURRENT_SESSION",
+          "delayed": false,
+          "basis": "장중"
+        },
+        "text": "^IXIC 지금 시세(화면과 같은 값): 장중 24,273.69, -2.02%(12/5 02:21 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 24273.693,
+          "pct": -2.0156062551039597,
+          "at": 1796404862000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^IXIC 지금 시세(화면과 같은 값): 정규장 종가 24,273.69, -2.02%(12/5 02:21 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 24689.01
+        },
+        {
+          "date": "2026-12-03",
+          "value": 24773.02
+        }
+      ],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "^DJI",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.index.dow:e5357f71",
+        "metricId": "market.index.dow",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^DJI",
+        "value": 51050.93,
+        "previousValue": 51156.87109375,
+        "changePct": -0.20709064390559034,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.137Z",
+        "lastSuccessfulAt": "2026-12-04T17:21:02.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 2137,
+        "venue": "DJI"
+      },
+      "field": "dow",
+      "projected": {
+        "price": 51050.93,
+        "pct": -0.20709064390559034,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404862000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.137Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "DJI",
+        "regularMarketPreviousClose": 51156.87109375,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.index.dow",
+        "instrumentId": "^DJI",
+        "unit": "index",
+        "value": 51050.93,
+        "pct": -0.20709064390559034,
+        "directionValue": -0.20709064390559034,
+        "currency": null,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.137Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 51050.93,
+          "pct": -0.20709064390559034,
+          "at": 1796404862000,
+          "session": "CURRENT_SESSION",
+          "delayed": false,
+          "basis": "장중"
+        },
+        "text": "^DJI 지금 시세(화면과 같은 값): 장중 51,050.93, -0.21%(12/5 02:21 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 51050.93,
+          "pct": -0.20709064390559034,
+          "at": 1796404862000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^DJI 지금 시세(화면과 같은 값): 정규장 종가 51,050.93, -0.21%(12/5 02:21 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 51257.32
+        },
+        {
+          "date": "2026-12-03",
+          "value": 51156.9
+        }
+      ],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "^RUT",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.index.russell2000:76638b0c",
+        "metricId": "market.index.russell2000",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^RUT",
+        "value": 2788.398,
+        "previousValue": 2778.699951171875,
+        "changePct": 0.34901389133559135,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:06:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.157Z",
+        "lastSuccessfulAt": "2026-12-04T17:06:00.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 904157,
+        "venue": "Chicago Options"
+      },
+      "field": "rut",
+      "projected": {
+        "price": 2788.398,
+        "pct": 0.34901389133559135,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796403960000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:06:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.157Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "Chicago Options",
+        "regularMarketPreviousClose": 2778.699951171875,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.index.russell2000",
+        "instrumentId": "^RUT",
+        "unit": "index",
+        "value": 2788.398,
+        "pct": 0.34901389133559135,
+        "directionValue": 0.34901389133559135,
+        "currency": null,
+        "observedAt": "2026-12-04T17:06:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.157Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 2788.398,
+          "pct": 0.34901389133559135,
+          "at": 1796403960000,
+          "session": "DELAYED_IN_SESSION",
+          "delayed": true,
+          "basis": "장중"
+        },
+        "text": "^RUT 지금 시세(화면과 같은 값): 장중 2,788.4, +0.35%(12/5 02:06 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 2788.398,
+          "pct": 0.34901389133559135,
+          "at": 1796403960000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^RUT 지금 시세(화면과 같은 값): 정규장 종가 2,788.4, +0.35%(12/5 02:06 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 2781.24
+        },
+        {
+          "date": "2026-12-03",
+          "value": 2778.7
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:rut:2026-12-03",
+          "kind": "price",
+          "asset": "rut",
+          "label": "러셀2000",
+          "assetKind": "index",
+          "date": "2026-12-03",
+          "value": 2778.7,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -0.0913,
+          "week": 2.7603,
+          "z": -0.07,
+          "zWeek": 0.97,
+          "weekCounts": false,
+          "topics": [
+            "equity-us",
+            "small-caps"
+          ],
+          "subjects": [],
+          "weight": 1,
+          "materiality": 1,
+          "rank": "context",
+          "unusual": false,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:rut:2026-12-03",
+          "kind": "price",
+          "asset": "rut",
+          "label": "러셀2000",
+          "assetKind": "index",
+          "date": "2026-12-03",
+          "value": 2778.7,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -0.0913,
+          "week": 2.7603,
+          "z": -0.07,
+          "zWeek": 0.97,
+          "weekCounts": false,
+          "topics": [
+            "equity-us",
+            "small-caps"
+          ],
+          "subjects": [],
+          "weight": 1,
+          "materiality": 1,
+          "rank": "context",
+          "unusual": false,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "^VIX",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.volatility.vix:16dc6782",
+        "metricId": "market.volatility.vix",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^VIX",
+        "value": 19.93,
+        "previousValue": 18.459999084472656,
+        "changePct": 7.963168951421087,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:05:46.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.109Z",
+        "lastSuccessfulAt": "2026-12-04T17:05:46.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 918109,
+        "venue": "Cboe Indices"
+      },
+      "field": "vix",
+      "projected": {
+        "price": 19.93,
+        "pct": 7.963168951421087,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796403946000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:05:46.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.109Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "Cboe Indices",
+        "regularMarketPreviousClose": 18.459999084472656,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.volatility.vix",
+        "instrumentId": "^VIX",
+        "unit": "index",
+        "value": 19.93,
+        "pct": 7.963168951421087,
+        "directionValue": 7.963168951421087,
+        "currency": null,
+        "observedAt": "2026-12-04T17:05:46.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.109Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "^VIX",
+        "value": 19.93,
+        "change": 7.963168951421087,
+        "observedAt": "2026-12-04T17:05:46.000Z",
+        "ageMin": 16
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 19.93,
+          "pct": 7.963168951421087,
+          "at": 1796403946000,
+          "session": "DELAYED_IN_SESSION",
+          "delayed": true,
+          "basis": "장중"
+        },
+        "text": "^VIX 지금 시세(화면과 같은 값): 장중 19.93, +7.96%(12/5 02:05 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 19.93,
+          "pct": 7.963168951421087,
+          "at": 1796403946000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^VIX 지금 시세(화면과 같은 값): 정규장 종가 19.93, +7.96%(12/5 02:05 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 18.38
+        },
+        {
+          "date": "2026-12-03",
+          "value": 18.46
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:vix:2026-12-03",
+          "kind": "price",
+          "asset": "vix",
+          "label": "VIX",
+          "assetKind": "volatility",
+          "date": "2026-12-03",
+          "value": 18.46,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 0.4353,
+          "week": -34.7473,
+          "z": 0.03,
+          "zWeek": -1.2,
+          "weekCounts": false,
+          "topics": [
+            "volatility"
+          ],
+          "subjects": [],
+          "weight": 1,
+          "materiality": 1,
+          "rank": "context",
+          "unusual": false,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:vix:2026-12-03",
+          "kind": "price",
+          "asset": "vix",
+          "label": "VIX",
+          "assetKind": "volatility",
+          "date": "2026-12-03",
+          "value": 18.46,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 0.4353,
+          "week": -34.7473,
+          "z": 0.03,
+          "zWeek": -1.2,
+          "weekCounts": false,
+          "topics": [
+            "volatility"
+          ],
+          "subjects": [],
+          "weight": 1,
+          "materiality": 1,
+          "rank": "context",
+          "unusual": false,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "^VIX3M",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.volatility.vix3m:155ded68",
+        "metricId": "market.volatility.vix3m",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^VIX3M",
+        "value": 21.36,
+        "previousValue": 20.309999465942383,
+        "changePct": 5.169869826034959,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:06:01.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.198Z",
+        "lastSuccessfulAt": "2026-12-04T17:06:01.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 903198,
+        "venue": "Chicago Options"
+      },
+      "field": null,
+      "projected": {
+        "price": 21.36,
+        "pct": 5.169869826034959,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796403961000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:06:01.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.198Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "Chicago Options",
+        "regularMarketPreviousClose": 20.309999465942383,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.volatility.vix3m",
+        "instrumentId": "^VIX3M",
+        "unit": "index",
+        "value": 21.36,
+        "pct": 5.169869826034959,
+        "directionValue": 5.169869826034959,
+        "currency": null,
+        "observedAt": "2026-12-04T17:06:01.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.198Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": null,
+        "text": "^VIX3M 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 21.36,
+          "pct": 5.169869826034959,
+          "at": 1796403961000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^VIX3M 지금 시세(화면과 같은 값): 정규장 종가 $21.36, +5.17%(12/5 02:06 KST 관측)."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "^KS11",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.index.kospi:2d685fca",
+        "metricId": "market.index.kospi",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^KS11",
+        "value": 5241.55,
+        "previousValue": 5518.27001953125,
+        "changePct": -5.014615423888878,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.801Z",
+        "lastSuccessfulAt": "2026-12-04T11:05:40.000Z",
+        "session": "MARKET_CLOSED",
+        "quality": "CLOSED_CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "reference-only",
+        "delayedByMs": 22524801,
+        "venue": "KSE"
+      },
+      "field": "kospi",
+      "projected": {
+        "price": 5241.55,
+        "pct": -5.014615423888878,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796382340000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.801Z",
+        "marketState": "MARKET_CLOSED",
+        "venue": "KSE",
+        "regularMarketPreviousClose": 5518.27001953125,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.index.kospi",
+        "instrumentId": "^KS11",
+        "unit": "index",
+        "value": 5241.55,
+        "pct": -5.014615423888878,
+        "directionValue": -5.014615423888878,
+        "currency": null,
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.801Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "^KS11",
+        "value": 5241.55,
+        "change": -5.014615423888878,
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "ageMin": 376
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 5241.55,
+          "pct": -5.014615423888878,
+          "at": 1796382340000,
+          "session": "MARKET_CLOSED",
+          "delayed": false,
+          "basis": "서울 종가"
+        },
+        "text": "^KS11 지금 시세(화면과 같은 값): 서울 종가 5,241.55, -5.01%(12/4 20:05 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 5241.55,
+          "pct": -5.014615423888878,
+          "at": 1796382340000,
+          "currency": null,
+          "ext": null,
+          "basis": "서울 종가"
+        },
+        "text": "^KS11 지금 시세(화면과 같은 값): 서울 종가 5,241.55, -5.01%(12/4 20:05 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-03",
+          "value": 5518.27
+        },
+        {
+          "date": "2026-12-04",
+          "value": 5241.55
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:kospi:2026-12-04",
+          "kind": "price",
+          "asset": "kospi",
+          "label": "코스피",
+          "assetKind": "index",
+          "date": "2026-12-04",
+          "value": 5241.55,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -5.0146,
+          "week": 6.6292,
+          "z": -1.58,
+          "zWeek": 0.97,
+          "weekCounts": false,
+          "topics": [
+            "korea"
+          ],
+          "subjects": [],
+          "weight": 40,
+          "materiality": 40,
+          "rank": "major",
+          "unusual": false,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:kospi:2026-12-04",
+          "kind": "price",
+          "asset": "kospi",
+          "label": "코스피",
+          "assetKind": "index",
+          "date": "2026-12-04",
+          "value": 5241.55,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -5.0146,
+          "week": 6.6292,
+          "z": -1.58,
+          "zWeek": 0.97,
+          "weekCounts": false,
+          "topics": [
+            "korea"
+          ],
+          "subjects": [],
+          "weight": 40,
+          "materiality": 40,
+          "rank": "major",
+          "unusual": false,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "^KQ11",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.index.kosdaq:5f928b8b",
+        "metricId": "market.index.kosdaq",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^KQ11",
+        "value": 711.39,
+        "previousValue": 756.1300048828125,
+        "changePct": -5.916972556821953,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.805Z",
+        "lastSuccessfulAt": "2026-12-04T11:05:40.000Z",
+        "session": "MARKET_CLOSED",
+        "quality": "CLOSED_CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "reference-only",
+        "delayedByMs": 22524805,
+        "venue": "KOSDAQ"
+      },
+      "field": "kosdaq",
+      "projected": {
+        "price": 711.39,
+        "pct": -5.916972556821953,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796382340000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.805Z",
+        "marketState": "MARKET_CLOSED",
+        "venue": "KOSDAQ",
+        "regularMarketPreviousClose": 756.1300048828125,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.index.kosdaq",
+        "instrumentId": "^KQ11",
+        "unit": "index",
+        "value": 711.39,
+        "pct": -5.916972556821953,
+        "directionValue": -5.916972556821953,
+        "currency": null,
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.805Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "^KQ11",
+        "value": 711.39,
+        "change": -5.916972556821953,
+        "observedAt": "2026-12-04T11:05:40.000Z",
+        "ageMin": 376
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 711.39,
+          "pct": -5.916972556821953,
+          "at": 1796382340000,
+          "session": "MARKET_CLOSED",
+          "delayed": false,
+          "basis": "서울 종가"
+        },
+        "text": "^KQ11 지금 시세(화면과 같은 값): 서울 종가 711.39, -5.92%(12/4 20:05 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 711.39,
+          "pct": -5.916972556821953,
+          "at": 1796382340000,
+          "currency": null,
+          "ext": null,
+          "basis": "서울 종가"
+        },
+        "text": "^KQ11 지금 시세(화면과 같은 값): 서울 종가 711.39, -5.92%(12/4 20:05 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-03",
+          "value": 756.13
+        },
+        {
+          "date": "2026-12-04",
+          "value": 711.39
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:kosdaq:2026-12-04",
+          "kind": "price",
+          "asset": "kosdaq",
+          "label": "코스닥",
+          "assetKind": "index",
+          "date": "2026-12-04",
+          "value": 711.39,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -5.917,
+          "week": 0.3385,
+          "z": -1.92,
+          "zWeek": 0.05,
+          "weekCounts": false,
+          "topics": [
+            "korea"
+          ],
+          "subjects": [],
+          "weight": 34,
+          "materiality": 34,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:kosdaq:2026-12-04",
+          "kind": "price",
+          "asset": "kosdaq",
+          "label": "코스닥",
+          "assetKind": "index",
+          "date": "2026-12-04",
+          "value": 711.39,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -5.917,
+          "week": 0.3385,
+          "z": -1.92,
+          "zWeek": 0.05,
+          "weekCounts": false,
+          "topics": [
+            "korea"
+          ],
+          "subjects": [],
+          "weight": 34,
+          "materiality": 34,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "KRW=X",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.fx.usdkrw:147580e0",
+        "metricId": "market.fx.usdkrw",
+        "metricIdBasis": "supplied",
+        "valueKind": "fx",
+        "valueKindBasis": "supplied",
+        "instrumentId": "KRW=X",
+        "value": 1316.87,
+        "previousValue": 1317.4599609375,
+        "changePct": -0.044780179663319326,
+        "unit": "KRW/USD",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.327Z",
+        "lastSuccessfulAt": "2026-12-04T17:21:00.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 4327,
+        "venue": "CCY"
+      },
+      "field": "usdkrw",
+      "projected": {
+        "price": 1316.87,
+        "pct": -0.044780179663319326,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404860000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.327Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "CCY",
+        "regularMarketPreviousClose": 1317.4599609375,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.fx.usdkrw",
+        "instrumentId": "KRW=X",
+        "unit": "KRW/USD",
+        "value": 1316.87,
+        "pct": -0.044780179663319326,
+        "directionValue": -0.044780179663319326,
+        "currency": null,
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.327Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": {
+        "id": "KRW=X",
+        "value": 1316.87,
+        "change": -0.044780179663319326,
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "ageMin": 1
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 1316.87,
+          "pct": -0.044780179663319326,
+          "at": 1796404860000,
+          "session": "CURRENT_SESSION",
+          "delayed": false,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "KRW=X 지금 시세(화면과 같은 값): 24시간 거래 시세 1,316.87 원, -0.04%(12/5 02:21 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 1316.87,
+          "pct": -0.044780179663319326,
+          "at": 1796404860000,
+          "currency": null,
+          "ext": null,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "KRW=X 지금 시세(화면과 같은 값): 24시간 거래 시세 1,316.87 원, -0.04%(12/5 02:21 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 1327.48
+        },
+        {
+          "date": "2026-12-03",
+          "value": 1317.61
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:usdkrw:2026-12-03",
+          "kind": "price",
+          "asset": "usdkrw",
+          "label": "원/달러",
+          "assetKind": "fx",
+          "date": "2026-12-03",
+          "value": 1317.61,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -0.7435,
+          "week": -1.9387,
+          "z": -1.25,
+          "zWeek": -1.42,
+          "weekCounts": true,
+          "topics": [
+            "fx",
+            "korea"
+          ],
+          "subjects": [],
+          "weight": 25,
+          "materiality": 25,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "week"
+        },
+        "reloaded": {
+          "id": "price:usdkrw:2026-12-03",
+          "kind": "price",
+          "asset": "usdkrw",
+          "label": "원/달러",
+          "assetKind": "fx",
+          "date": "2026-12-03",
+          "value": 1317.61,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -0.7435,
+          "week": -1.9387,
+          "z": -1.25,
+          "zWeek": -1.42,
+          "weekCounts": true,
+          "topics": [
+            "fx",
+            "korea"
+          ],
+          "subjects": [],
+          "weight": 25,
+          "materiality": 25,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "week"
+        }
+      }
+    },
+    {
+      "id": "^TNX",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.rates.us10y:fefaa0df",
+        "metricId": "market.rates.us10y",
+        "metricIdBasis": "supplied",
+        "valueKind": "rate",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^TNX",
+        "value": 5.012,
+        "previousValue": 5.076000213623047,
+        "changePct": -1.2608394588180387,
+        "unit": "percent",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:05:54.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.230Z",
+        "lastSuccessfulAt": "2026-12-04T17:05:54.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 910230,
+        "venue": "Cboe Indices"
+      },
+      "field": "tnx",
+      "projected": {
+        "price": 5.012,
+        "pct": -1.2608394588180387,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796403954000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:05:54.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.230Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "Cboe Indices",
+        "regularMarketPreviousClose": 5.076000213623047,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.rates.us10y",
+        "instrumentId": "^TNX",
+        "unit": "percent",
+        "value": 5.012,
+        "pct": -1.2608394588180387,
+        "directionValue": -1.2608394588180387,
+        "currency": null,
+        "observedAt": "2026-12-04T17:05:54.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.230Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 5.012,
+          "pct": -1.2608394588180387,
+          "at": 1796403954000,
+          "session": "DELAYED_IN_SESSION",
+          "delayed": true,
+          "basis": "장중"
+        },
+        "text": "^TNX 지금 시세(화면과 같은 값): 장중 5.012%, -1.26%(12/5 02:05 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 5.012,
+          "pct": -1.2608394588180387,
+          "at": 1796403954000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^TNX 지금 시세(화면과 같은 값): 정규장 종가 5.012%, -1.26%(12/5 02:05 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 5.08
+        },
+        {
+          "date": "2026-12-03",
+          "value": 5.08
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:tnx:2026-12-03",
+          "kind": "price",
+          "asset": "tnx",
+          "label": "미국 10년 금리",
+          "assetKind": "rate",
+          "date": "2026-12-03",
+          "value": 5.08,
+          "unit": "bp",
+          "valueUnit": "%",
+          "changeUnit": "bp",
+          "change": 0,
+          "week": 23,
+          "z": 0,
+          "zWeek": 1.83,
+          "weekCounts": false,
+          "topics": [
+            "rates"
+          ],
+          "subjects": [],
+          "weight": 0,
+          "materiality": 0,
+          "rank": "context",
+          "unusual": false,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:tnx:2026-12-03",
+          "kind": "price",
+          "asset": "tnx",
+          "label": "미국 10년 금리",
+          "assetKind": "rate",
+          "date": "2026-12-03",
+          "value": 5.08,
+          "unit": "bp",
+          "valueUnit": "%",
+          "changeUnit": "bp",
+          "change": 0,
+          "week": 23,
+          "z": 0,
+          "zWeek": 1.83,
+          "weekCounts": false,
+          "topics": [
+            "rates"
+          ],
+          "subjects": [],
+          "weight": 0,
+          "materiality": 0,
+          "rank": "context",
+          "unusual": false,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "^IRX",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.rates.us13w:8a4c74b7",
+        "metricId": "market.rates.us13w",
+        "metricIdBasis": "supplied",
+        "valueKind": "rate",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^IRX",
+        "value": 4.215,
+        "previousValue": 4.2129998207092285,
+        "changePct": 0.04747636781134793,
+        "unit": "percent",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:05:54.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.276Z",
+        "lastSuccessfulAt": "2026-12-04T17:05:54.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 910276,
+        "venue": "Cboe Indices"
+      },
+      "field": null,
+      "projected": {
+        "price": 4.215,
+        "pct": 0.04747636781134793,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796403954000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:05:54.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.276Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "Cboe Indices",
+        "regularMarketPreviousClose": 4.2129998207092285,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.rates.us13w",
+        "instrumentId": "^IRX",
+        "unit": "percent",
+        "value": 4.215,
+        "pct": 0.04747636781134793,
+        "directionValue": 0.04747636781134793,
+        "currency": null,
+        "observedAt": "2026-12-04T17:05:54.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.276Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": null,
+        "text": "^IRX 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 4.215,
+          "pct": 0.04747636781134793,
+          "at": 1796403954000,
+          "currency": null,
+          "ext": null,
+          "basis": "정규장 종가"
+        },
+        "text": "^IRX 지금 시세(화면과 같은 값): 정규장 종가 $4.22, +0.05%(12/5 02:05 KST 관측)."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "DX-Y.NYB",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.fx.dxy:a7662927",
+        "metricId": "market.fx.dxy",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "DX-Y.NYB",
+        "value": 104.801,
+        "previousValue": 105.04000091552734,
+        "changePct": -0.22753323823706476,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:11:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.318Z",
+        "lastSuccessfulAt": "2026-12-04T17:11:02.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 602318,
+        "venue": "ICE Futures"
+      },
+      "field": "dxy",
+      "projected": {
+        "price": 104.801,
+        "pct": -0.22753323823706476,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404262000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:11:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.318Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "ICE Futures",
+        "regularMarketPreviousClose": 105.04000091552734,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.fx.dxy",
+        "instrumentId": "DX-Y.NYB",
+        "unit": "index",
+        "value": 104.801,
+        "pct": -0.22753323823706476,
+        "directionValue": -0.22753323823706476,
+        "currency": null,
+        "observedAt": "2026-12-04T17:11:02.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.318Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 104.801,
+          "pct": -0.22753323823706476,
+          "at": 1796404262000,
+          "session": "DELAYED_IN_SESSION",
+          "delayed": true,
+          "basis": "24시간 거래 시세(지연)"
+        },
+        "text": "DX-Y.NYB 지금 시세(화면과 같은 값): 24시간 거래 시세(지연) 104.8, -0.23%(12/5 02:11 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 104.801,
+          "pct": -0.22753323823706476,
+          "at": 1796404262000,
+          "currency": null,
+          "ext": null,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "DX-Y.NYB 지금 시세(화면과 같은 값): 24시간 거래 시세 104.8, -0.23%(12/5 02:11 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 104.84
+        },
+        {
+          "date": "2026-12-03",
+          "value": 105.04
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:dxy:2026-12-03",
+          "kind": "price",
+          "asset": "dxy",
+          "label": "달러지수",
+          "assetKind": "fx",
+          "date": "2026-12-03",
+          "value": 105.04,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 0.1908,
+          "week": 1.3215,
+          "z": 0.63,
+          "zWeek": 1.89,
+          "weekCounts": true,
+          "topics": [
+            "fx"
+          ],
+          "subjects": [],
+          "weight": 47,
+          "materiality": 47,
+          "rank": "major",
+          "unusual": false,
+          "sizedBy": "week"
+        },
+        "reloaded": {
+          "id": "price:dxy:2026-12-03",
+          "kind": "price",
+          "asset": "dxy",
+          "label": "달러지수",
+          "assetKind": "fx",
+          "date": "2026-12-03",
+          "value": 105.04,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 0.1908,
+          "week": 1.3215,
+          "z": 0.63,
+          "zWeek": 1.89,
+          "weekCounts": true,
+          "topics": [
+            "fx"
+          ],
+          "subjects": [],
+          "weight": 47,
+          "materiality": 47,
+          "rank": "major",
+          "unusual": false,
+          "sizedBy": "week"
+        }
+      }
+    },
+    {
+      "id": "CL=F",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.commodity.wti:1dc33e74",
+        "metricId": "market.commodity.wti",
+        "metricIdBasis": "supplied",
+        "valueKind": "price",
+        "valueKindBasis": "supplied",
+        "instrumentId": "CL=F",
+        "value": 82.77,
+        "previousValue": 84.36000061035156,
+        "changePct": -1.8847802262301812,
+        "unit": "USD/barrel",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.324Z",
+        "lastSuccessfulAt": "2026-12-04T17:11:03.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 601324,
+        "venue": "NY Mercantile"
+      },
+      "field": "wti",
+      "projected": {
+        "price": 82.77,
+        "pct": -1.8847802262301812,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404263000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.324Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "NY Mercantile",
+        "regularMarketPreviousClose": 84.36000061035156,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.commodity.wti",
+        "instrumentId": "CL=F",
+        "unit": "USD/barrel",
+        "value": 82.77,
+        "pct": -1.8847802262301812,
+        "directionValue": -1.8847802262301812,
+        "currency": null,
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.324Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": {
+        "id": "CL=F",
+        "value": 82.77,
+        "change": -1.8847802262301812,
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "ageMin": 11
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 82.77,
+          "pct": -1.8847802262301812,
+          "at": 1796404263000,
+          "session": "DELAYED_IN_SESSION",
+          "delayed": true,
+          "basis": "24시간 거래 시세(지연)"
+        },
+        "text": "CL=F 지금 시세(화면과 같은 값): 24시간 거래 시세(지연) $82.77, -1.88%(12/5 02:11 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 82.77,
+          "pct": -1.8847802262301812,
+          "at": 1796404263000,
+          "currency": null,
+          "ext": null,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "CL=F 지금 시세(화면과 같은 값): 24시간 거래 시세 $82.77, -1.88%(12/5 02:11 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 86.99
+        },
+        {
+          "date": "2026-12-03",
+          "value": 84.36
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:wti:2026-12-03",
+          "kind": "price",
+          "asset": "wti",
+          "label": "WTI 유가",
+          "assetKind": "commodity",
+          "date": "2026-12-03",
+          "value": 84.36,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -3.0233,
+          "week": 0.8126,
+          "z": -1.04,
+          "zWeek": 0.13,
+          "weekCounts": false,
+          "topics": [
+            "energy"
+          ],
+          "subjects": [],
+          "weight": 26,
+          "materiality": 26,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:wti:2026-12-03",
+          "kind": "price",
+          "asset": "wti",
+          "label": "WTI 유가",
+          "assetKind": "commodity",
+          "date": "2026-12-03",
+          "value": 84.36,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -3.0233,
+          "week": 0.8126,
+          "z": -1.04,
+          "zWeek": 0.13,
+          "weekCounts": false,
+          "topics": [
+            "energy"
+          ],
+          "subjects": [],
+          "weight": 26,
+          "materiality": 26,
+          "rank": "minor",
+          "unusual": false,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "GC=F",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.commodity.gold:c585af6b",
+        "metricId": "market.commodity.gold",
+        "metricIdBasis": "supplied",
+        "valueKind": "price",
+        "valueKindBasis": "supplied",
+        "instrumentId": "GC=F",
+        "value": 3790.2,
+        "previousValue": 3770.89990234375,
+        "changePct": 0.5118167587597356,
+        "unit": "USD/oz",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:10:53.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.303Z",
+        "lastSuccessfulAt": "2026-12-04T17:10:53.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 611303,
+        "venue": "COMEX"
+      },
+      "field": "gold",
+      "projected": {
+        "price": 3790.2,
+        "pct": 0.5118167587597356,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404253000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:10:53.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.303Z",
+        "marketState": "DELAYED_IN_SESSION",
+        "venue": "COMEX",
+        "regularMarketPreviousClose": 3770.89990234375,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.commodity.gold",
+        "instrumentId": "GC=F",
+        "unit": "USD/oz",
+        "value": 3790.2,
+        "pct": 0.5118167587597356,
+        "directionValue": 0.5118167587597356,
+        "currency": null,
+        "observedAt": "2026-12-04T17:10:53.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.303Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": true,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 3790.2,
+          "pct": 0.5118167587597356,
+          "at": 1796404253000,
+          "session": "DELAYED_IN_SESSION",
+          "delayed": true,
+          "basis": "24시간 거래 시세(지연)"
+        },
+        "text": "GC=F 지금 시세(화면과 같은 값): 24시간 거래 시세(지연) $3,790.20, +0.51%(12/5 02:10 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 3790.2,
+          "pct": 0.5118167587597356,
+          "at": 1796404253000,
+          "currency": null,
+          "ext": null,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "GC=F 지금 시세(화면과 같은 값): 24시간 거래 시세 $3,790.20, +0.51%(12/5 02:10 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 3679.5
+        },
+        {
+          "date": "2026-12-03",
+          "value": 3770.9
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:gold:2026-12-03",
+          "kind": "price",
+          "asset": "gold",
+          "label": "금",
+          "assetKind": "commodity",
+          "date": "2026-12-03",
+          "value": 3770.9,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 2.484,
+          "week": 6.6491,
+          "z": 1.57,
+          "zWeek": 1.91,
+          "weekCounts": true,
+          "topics": [
+            "metals"
+          ],
+          "subjects": [],
+          "weight": 48,
+          "materiality": 48,
+          "rank": "major",
+          "unusual": false,
+          "sizedBy": "week"
+        },
+        "reloaded": {
+          "id": "price:gold:2026-12-03",
+          "kind": "price",
+          "asset": "gold",
+          "label": "금",
+          "assetKind": "commodity",
+          "date": "2026-12-03",
+          "value": 3770.9,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": 2.484,
+          "week": 6.6491,
+          "z": 1.57,
+          "zWeek": 1.93,
+          "weekCounts": true,
+          "topics": [
+            "metals"
+          ],
+          "subjects": [],
+          "weight": 48,
+          "materiality": 48,
+          "rank": "major",
+          "unusual": false,
+          "sizedBy": "week"
+        }
+      }
+    },
+    {
+      "id": "BTC-USD",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.crypto.btc:e83c8262",
+        "metricId": "market.crypto.btc",
+        "metricIdBasis": "supplied",
+        "valueKind": "price",
+        "valueKindBasis": "supplied",
+        "instrumentId": "BTC-USD",
+        "value": 50541.55,
+        "previousValue": 52760.890625,
+        "changePct": -4.206412360955094,
+        "unit": "USD",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.818Z",
+        "lastSuccessfulAt": "2026-12-04T17:20:59.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 5818,
+        "venue": "CCC"
+      },
+      "field": "btc",
+      "projected": {
+        "price": 50541.55,
+        "pct": -4.206412360955094,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404859000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.818Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "CCC",
+        "regularMarketPreviousClose": 52760.890625,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.crypto.btc",
+        "instrumentId": "BTC-USD",
+        "unit": "USD",
+        "value": 50541.55,
+        "pct": -4.206412360955094,
+        "directionValue": -4.206412360955094,
+        "currency": null,
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.818Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": null,
+      "liveAtPublish": {
+        "value": 50541.55,
+        "observedAt": "2026-12-04T17:20:59.000Z",
+        "date": "2026-12-04"
+      },
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 50541.55,
+          "pct": -4.206412360955094,
+          "at": 1796404859000,
+          "session": "CURRENT_SESSION",
+          "delayed": false,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "BTC-USD 지금 시세(화면과 같은 값): 24시간 거래 시세 $50,541.55, -4.21%(12/5 02:20 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 50541.55,
+          "pct": -4.206412360955094,
+          "at": 1796404859000,
+          "currency": null,
+          "ext": null,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "BTC-USD 지금 시세(화면과 같은 값): 24시간 거래 시세 $50,541.55, -4.21%(12/5 02:20 KST 관측)."
+      },
+      "completedCloses": [
+        {
+          "date": "2026-12-02",
+          "value": 58867.99
+        },
+        {
+          "date": "2026-12-03",
+          "value": 52761.32
+        }
+      ],
+      "prices": {
+        "published": {
+          "id": "price:btc:2026-12-03",
+          "kind": "price",
+          "asset": "btc",
+          "label": "비트코인",
+          "assetKind": "crypto",
+          "date": "2026-12-03",
+          "value": 52761.32,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -10.3735,
+          "week": -11.0586,
+          "z": -5.26,
+          "zWeek": -2.5,
+          "weekCounts": true,
+          "topics": [
+            "crypto"
+          ],
+          "subjects": [],
+          "weight": 92,
+          "materiality": 92,
+          "rank": "lead",
+          "unusual": true,
+          "sizedBy": "day"
+        },
+        "reloaded": {
+          "id": "price:btc:2026-12-03",
+          "kind": "price",
+          "asset": "btc",
+          "label": "비트코인",
+          "assetKind": "crypto",
+          "date": "2026-12-03",
+          "value": 52761.32,
+          "unit": "pct",
+          "valueUnit": "level",
+          "changeUnit": "pct",
+          "change": -10.3735,
+          "week": -11.0586,
+          "z": -5.26,
+          "zWeek": -2.5,
+          "weekCounts": true,
+          "topics": [
+            "crypto"
+          ],
+          "subjects": [],
+          "weight": 92,
+          "materiality": 92,
+          "rank": "lead",
+          "unusual": true,
+          "sizedBy": "day"
+        }
+      }
+    },
+    {
+      "id": "ETH-USD",
+      "tier": 0,
+      "quote": {
+        "evidenceId": "market.crypto.eth:27e23f98",
+        "metricId": "market.crypto.eth",
+        "metricIdBasis": "supplied",
+        "valueKind": "price",
+        "valueKindBasis": "supplied",
+        "instrumentId": "ETH-USD",
+        "value": 1551.22,
+        "previousValue": 1610.9549560546875,
+        "changePct": -3.7080463255770657,
+        "unit": "USD",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.826Z",
+        "lastSuccessfulAt": "2026-12-04T17:21:00.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 4826,
+        "venue": "CCC"
+      },
+      "field": null,
+      "projected": {
+        "price": 1551.22,
+        "pct": -3.7080463255770657,
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "REFERENCE",
+        "ts": 1796404860000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.826Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "CCC",
+        "regularMarketPreviousClose": 1610.9549560546875,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "runtime": {
+        "metricId": "market.crypto.eth",
+        "instrumentId": "ETH-USD",
+        "unit": "USD",
+        "value": 1551.22,
+        "pct": -3.7080463255770657,
+        "directionValue": -3.7080463255770657,
+        "currency": null,
+        "observedAt": "2026-12-04T17:21:00.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.826Z",
+        "source": "snapshot:market-snapshot",
+        "sourceKind": "T4_REFERENCE",
+        "sourceTier": "T4_REFERENCE",
+        "allowedUse": "none",
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": false,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "provider-previous-value",
+        "directionCompatible": true,
+        "directionReason": null
+      },
+      "selectedByReadMarket": false,
+      "sessionBridge": null,
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 1551.22,
+          "pct": -3.7080463255770657,
+          "at": 1796404860000,
+          "session": "CURRENT_SESSION",
+          "delayed": false,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "ETH-USD 지금 시세(화면과 같은 값): 24시간 거래 시세 $1,551.22, -3.71%(12/5 02:21 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 1551.22,
+          "pct": -3.7080463255770657,
+          "at": 1796404860000,
+          "currency": null,
+          "ext": null,
+          "basis": "24시간 거래 시세"
+        },
+        "text": "ETH-USD 지금 시세(화면과 같은 값): 24시간 거래 시세 $1,551.22, -3.71%(12/5 02:21 KST 관측)."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "SOXX",
+      "tier": 1,
+      "quote": {
+        "evidenceId": "market.sector.semis:152df5bb",
+        "metricId": "market.sector.semis",
+        "metricIdBasis": "supplied",
+        "valueKind": "price",
+        "valueKindBasis": "supplied",
+        "instrumentId": "SOXX",
+        "value": 139.21,
+        "previousValue": 147.3000030517578,
+        "changePct": -5.492194761812167,
+        "unit": "USD",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:21:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.665Z",
+        "lastSuccessfulAt": "2026-12-04T17:21:03.000Z",
+        "session": "CURRENT_SESSION",
+        "quality": "CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 1665,
+        "venue": "NasdaqGM"
+      },
+      "field": null,
+      "projected": null,
+      "runtime": null,
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "SOXX",
+        "value": 139.21,
+        "change": -5.492194761812167,
+        "observedAt": "2026-12-04T17:21:03.000Z",
+        "ageMin": 1
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": null,
+        "text": "SOXX 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": null,
+        "text": "SOXX 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "ES=F",
+      "tier": 1,
+      "quote": {
+        "evidenceId": "market.futures.sp500:028d6f1f",
+        "metricId": "market.futures.sp500",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "ES=F",
+        "value": 7339.25,
+        "previousValue": 7415.5,
+        "changePct": -1.0282516350886657,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.487Z",
+        "lastSuccessfulAt": "2026-12-04T17:11:03.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 601487,
+        "venue": "CME"
+      },
+      "field": null,
+      "projected": null,
+      "runtime": null,
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "ES=F",
+        "value": 7339.25,
+        "change": -1.0282516350886657,
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "ageMin": 11
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": null,
+        "text": "ES=F 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": null,
+        "text": "ES=F 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "NQ=F",
+      "tier": 1,
+      "quote": {
+        "evidenceId": "market.futures.nasdaq100:3f40800e",
+        "metricId": "market.futures.nasdaq100",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "NQ=F",
+        "value": 27097.5,
+        "previousValue": 27656.5,
+        "changePct": -2.0212246668956664,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.519Z",
+        "lastSuccessfulAt": "2026-12-04T17:11:03.000Z",
+        "session": "DELAYED_IN_SESSION",
+        "quality": "DELAYED",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "current-with-session-and-delay-gate",
+        "delayedByMs": 601519,
+        "venue": "CME"
+      },
+      "field": null,
+      "projected": null,
+      "runtime": null,
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "NQ=F",
+        "value": 27097.5,
+        "change": -2.0212246668956664,
+        "observedAt": "2026-12-04T17:11:03.000Z",
+        "ageMin": 11
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": null,
+        "text": "NQ=F 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": null,
+        "text": "NQ=F 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "^N225",
+      "tier": 1,
+      "quote": {
+        "evidenceId": "market.index.nikkei225:8284a73e",
+        "metricId": "market.index.nikkei225",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^N225",
+        "value": 59944.73,
+        "previousValue": 61609.8984375,
+        "changePct": -2.702761211640728,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T06:45:03.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.254Z",
+        "lastSuccessfulAt": "2026-12-04T06:45:03.000Z",
+        "session": "MARKET_CLOSED",
+        "quality": "CLOSED_CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "reference-only",
+        "delayedByMs": 38161254,
+        "venue": "Osaka"
+      },
+      "field": null,
+      "projected": null,
+      "runtime": null,
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "^N225",
+        "value": 59944.73,
+        "change": -2.702761211640728,
+        "observedAt": "2026-12-04T06:45:03.000Z",
+        "ageMin": 637
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": {
+          "price": 59944.73,
+          "pct": -2.702761211640728,
+          "at": 1796366703000,
+          "session": "MARKET_CLOSED",
+          "delayed": false,
+          "basis": "장중"
+        },
+        "text": "^N225 지금 시세(화면과 같은 값): 장중 59,944.73, -2.70%(12/4 15:45 KST 관측)."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": {
+          "price": 59944.73,
+          "pct": -2.702761211640728,
+          "at": 1796366703000,
+          "session": "MARKET_CLOSED",
+          "delayed": false,
+          "basis": "정규장 종가"
+        },
+        "text": "^N225 지금 시세(화면과 같은 값): 정규장 종가 59,944.73, -2.70%(12/4 15:45 KST 관측)."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    },
+    {
+      "id": "^HSI",
+      "tier": 1,
+      "quote": {
+        "evidenceId": "market.index.hangseng:207e5e84",
+        "metricId": "market.index.hangseng",
+        "metricIdBasis": "supplied",
+        "valueKind": "index",
+        "valueKindBasis": "supplied",
+        "instrumentId": "^HSI",
+        "value": 22272.52,
+        "previousValue": 22536.619140625,
+        "changePct": -1.1718667248936585,
+        "unit": "index",
+        "source": "Yahoo chart",
+        "sourceKind": "T3_PUBLIC_DELAYED",
+        "observedAt": "2026-12-04T08:08:34.000Z",
+        "fetchedAt": "2026-12-04T17:21:04.212Z",
+        "lastSuccessfulAt": "2026-12-04T08:08:34.000Z",
+        "session": "MARKET_CLOSED",
+        "quality": "CLOSED_CURRENT",
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "allowedUse": "reference-only",
+        "delayedByMs": 33150212,
+        "venue": "HKSE"
+      },
+      "field": null,
+      "projected": null,
+      "runtime": null,
+      "selectedByReadMarket": false,
+      "sessionBridge": {
+        "id": "^HSI",
+        "value": 22272.52,
+        "change": -1.1718667248936585,
+        "observedAt": "2026-12-04T08:08:34.000Z",
+        "ageMin": 553
+      },
+      "liveAtPublish": null,
+      "liveAtLater": null,
+      "latestChatFromSnapshot": {
+        "quote": null,
+        "text": "^HSI 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "latestChatAfterProjectionAtClosedMarket": {
+        "quote": null,
+        "text": "^HSI 지금 시세: 앱에 지금 시세가 없습니다. 아래 완료된 종가가 가장 최근 값이며, 지금 가격으로 부르지 않고 웹에서 가격을 찾지 않는다."
+      },
+      "completedCloses": [],
+      "prices": {
+        "published": null,
+        "reloaded": null
+      }
+    }
+  ],
+  "loaderCases": [
+    {
+      "name": "disabled uses durable",
+      "requests": [
+        "durable"
+      ],
+      "ok": true,
+      "selected": "durable-snapshot",
+      "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "fallback on network failure",
+      "requests": [
+        "fast",
+        "durable"
+      ],
+      "ok": true,
+      "selected": "durable-snapshot",
+      "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "fallback on invalid published coverage",
+      "requests": [
+        "fast",
+        "durable"
+      ],
+      "ok": true,
+      "selected": "durable-snapshot",
+      "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "at ten minutes skips even newer durable",
+      "requests": [
+        "fast"
+      ],
+      "ok": true,
+      "selected": "fast-plane",
+      "revision": "fixture:10",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "past ten minutes compares and selects newer durable",
+      "requests": [
+        "fast",
+        "durable"
+      ],
+      "ok": true,
+      "selected": "durable-snapshot",
+      "revision": "fixture:1",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "at two hours tries durable and retains equal-age fast",
+      "requests": [
+        "fast",
+        "durable"
+      ],
+      "ok": true,
+      "selected": "fast-plane",
+      "revision": "fixture:120",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "past two hours drops fast even with offline durable",
+      "requests": [
+        "fast",
+        "durable"
+      ],
+      "ok": false,
+      "selected": null,
+      "revision": "unpublished",
+      "error": "fast-plane:fast_plane_snapshot_old|durable-snapshot:fixture_fetch_failed",
+      "qualities": []
+    },
+    {
+      "name": "all stale fast uses durable",
+      "requests": [
+        "fast",
+        "durable"
+      ],
+      "ok": true,
+      "selected": "durable-snapshot",
+      "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    },
+    {
+      "name": "one usable fast accepts all sixteen rows",
+      "requests": [
+        "fast"
+      ],
+      "ok": true,
+      "selected": "fast-plane",
+      "revision": "fixture:1",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE",
+        "UNAVAILABLE"
+      ]
+    },
+    {
+      "name": "future attempt wins without reading durable",
+      "requests": [
+        "fast"
+      ],
+      "ok": true,
+      "selected": "fast-plane",
+      "revision": "fixture:-60",
+      "error": null,
+      "qualities": [
+        "CURRENT",
+        "CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CLOSED_CURRENT",
+        "CLOSED_CURRENT",
+        "CURRENT",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "DELAYED",
+        "CURRENT",
+        "CURRENT"
+      ]
+    }
+  ],
+  "workerCases": [
+    {
+      "mode": "weekend ages",
+      "requested": [
+        "BTC-USD",
+        "CL=F",
+        "DX-Y.NYB",
+        "ETH-USD",
+        "GC=F",
+        "KRW=X",
+        "^DJI",
+        "^GSPC",
+        "^IRX",
+        "^IXIC",
+        "^KQ11",
+        "^KS11",
+        "^RUT",
+        "^TNX",
+        "^VIX",
+        "^VIX3M"
+      ],
+      "published": true,
+      "snapshotCurrentWritten": true,
+      "heartbeatStatus": "published",
+      "rows": [
+        {
+          "instrumentId": "^GSPC",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^IXIC",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^DJI",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^RUT",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^VIX",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^VIX3M",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^KS11",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^KQ11",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "KRW=X",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^TNX",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^IRX",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "DX-Y.NYB",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "CL=F",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "GC=F",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "BTC-USD",
+          "observedAt": "2026-12-05T06:25:54.000Z",
+          "delayedByMs": 10000,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "ETH-USD",
+          "observedAt": "2026-12-05T06:25:54.000Z",
+          "delayedByMs": 10000,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        }
+      ],
+      "evidenceQuotes": 0
+    },
+    {
+      "mode": "provider future",
+      "requested": [
+        "BTC-USD",
+        "CL=F",
+        "DX-Y.NYB",
+        "ETH-USD",
+        "GC=F",
+        "KRW=X",
+        "^DJI",
+        "^GSPC",
+        "^IRX",
+        "^IXIC",
+        "^KQ11",
+        "^KS11",
+        "^RUT",
+        "^TNX",
+        "^VIX",
+        "^VIX3M"
+      ],
+      "published": true,
+      "snapshotCurrentWritten": true,
+      "heartbeatStatus": "published",
+      "rows": [
+        {
+          "instrumentId": "^GSPC",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^IXIC",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^DJI",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^RUT",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^VIX",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^VIX3M",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^KS11",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^KQ11",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "KRW=X",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^TNX",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^IRX",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "DX-Y.NYB",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "CL=F",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "GC=F",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "BTC-USD",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "ETH-USD",
+          "observedAt": "2026-12-05T06:56:04.000Z",
+          "delayedByMs": 0,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        }
+      ],
+      "evidenceQuotes": 0
+    },
+    {
+      "mode": "missing instrument",
+      "requested": [
+        "BTC-USD",
+        "CL=F",
+        "DX-Y.NYB",
+        "ETH-USD",
+        "GC=F",
+        "KRW=X",
+        "^DJI",
+        "^GSPC",
+        "^IRX",
+        "^IXIC",
+        "^KQ11",
+        "^KS11",
+        "^RUT",
+        "^TNX",
+        "^VIX",
+        "^VIX3M"
+      ],
+      "published": false,
+      "snapshotCurrentWritten": false,
+      "heartbeatStatus": "failed",
+      "rows": [
+        {
+          "instrumentId": "^IXIC",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^DJI",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^RUT",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^VIX",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^VIX3M",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^KS11",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^KQ11",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "KRW=X",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^TNX",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "^IRX",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "DX-Y.NYB",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "CL=F",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "GC=F",
+          "observedAt": "2026-12-04T21:26:04.000Z",
+          "delayedByMs": 32400000,
+          "quality": "STALE",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "BTC-USD",
+          "observedAt": "2026-12-05T06:25:54.000Z",
+          "delayedByMs": 10000,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        },
+        {
+          "instrumentId": "ETH-USD",
+          "observedAt": "2026-12-05T06:25:54.000Z",
+          "delayedByMs": 10000,
+          "quality": "DELAYED",
+          "changePct": 9.090909090909092,
+          "previousValue": 110
+        }
+      ],
+      "evidenceQuotes": 0
+    }
+  ],
+  "advisory": {
+    "afterClose": {
+      "quote": {
+        "price": 7322.56,
+        "pct": -1.126386794033295,
+        "at": 1796404862000,
+        "session": "CURRENT_SESSION",
+        "delayed": false,
+        "basis": "정규장 종가"
+      },
+      "text": "^GSPC 지금 시세(화면과 같은 값): 정규장 종가 7,322.56, -1.13%(12/5 02:21 KST 관측)."
+    },
+    "futureCandidate": {
+      "quote": {
+        "price": 1234,
+        "pct": null,
+        "at": 1796406723970,
+        "currency": null,
+        "ext": null,
+        "basis": "장중"
+      },
+      "text": "^GSPC 지금 시세(화면과 같은 값): 장중 1,234(12/5 02:52 KST 관측)."
+    },
+    "futureLedger": [],
+    "closeWait": {
+      "pct": -1.126386794033295,
+      "observedAt": "2026-12-04T17:21:02.000Z",
+      "previousClose": 7405.97998046875,
+      "changeBasis": "provider-previous-value",
+      "observedMs": 1796404862000
+    },
+    "initiallyMarkedPublishedBasis": "provider-current-value",
+    "bridgeWriteOrder": {
+      "before": {
+        "price": 7327.56,
+        "observedAt": "2026-12-04T17:21:53.970Z",
+        "source": "fixture-newer-observation",
+        "quoteEnvelope": {
+          "price": 7327.56,
+          "observedAt": "2026-12-04T17:21:53.970Z",
+          "source": "fixture-newer-observation"
+        }
+      },
+      "rawAfter": {
+        "price": 7322.56,
+        "observedAt": "2026-12-04T17:21:02.000Z",
+        "source": "snapshot:market-snapshot",
+        "quoteEnvelope": {
+          "price": 7327.56,
+          "observedAt": "2026-12-04T17:21:53.970Z",
+          "source": "fixture-newer-observation"
+        },
+        "pct": -1.126386794033295,
+        "sourceKind": "REFERENCE",
+        "ts": 1796404862000,
+        "stale": true,
+        "allowedUse": "none",
+        "decisionUse": "none",
+        "pctMissing": false,
+        "metric": null,
+        "quality": null,
+        "fetchedAt": "2026-12-04T17:21:04.177Z",
+        "marketState": "CURRENT_SESSION",
+        "venue": "SNP",
+        "regularMarketPreviousClose": 7405.97998046875,
+        "changeBasis": "provider-previous-value",
+        "valueBasis": "provider-current-value",
+        "revision": "market-snapshot:2026-12-04T17:21:03.970Z:0fffc764",
+        "currency": null
+      },
+      "catalogAfter": {
+        "metricId": "market.index.spx",
+        "instrumentId": "^GSPC",
+        "unit": "index",
+        "value": 7327.56,
+        "pct": null,
+        "directionValue": null,
+        "currency": null,
+        "observedAt": "2026-12-04T17:21:53.970Z",
+        "fetchedAt": null,
+        "source": "fixture-newer-observation",
+        "sourceKind": null,
+        "sourceTier": null,
+        "allowedUse": null,
+        "allowedUseCeiling": null,
+        "rightsId": null,
+        "quality": null,
+        "freshnessMs": null,
+        "rawIdentityMismatch": true,
+        "envelopeComplete": false,
+        "decisionEligible": false,
+        "revisionId": null,
+        "revision": null,
+        "changeBasis": "unknown",
+        "directionCompatible": false,
+        "directionReason": "quote-change-missing"
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@
 // 12/1: "Cerebras Stock Jumps 25%. A Shock Nvidia Deal Turns Threat into Ally." reached no face while "Why You Should
 // Start Buying Microsoft Stock Now" was printed among the cause verdicts.
 import { isExplainerHeadline } from './headline-form.js';
+import { isMonthlySalesHeadline } from './monthly-sales.js';
 
 const PROMO = [/\bstocks? to buy\b/i, /\breasons? to (?:buy|sell)\b/i, /\bto buy hand over fist\b/i, /\bundervalued\b[^.]*\bstocks\b/i, /(?<![가-힣])사라고/, /(?<![가-힣])매수 추천/];
 /** A stock-pick or reason-to-buy title: promotion, not news. */
@@ -74,7 +75,7 @@ export function headlineEventKind({ title = '', titleKo = '' } = {}) {
   const en = String(title || ''), ko = String(titleKo || '');
   if (isExplainerHeadline({ title: en, titleKo: ko }) || isViewHeadline({ title: en, titleKo: ko }) || ROUNDUP_EN.test(en)) return 'opinion';
   if (REGULATORY_EN.test(en) || REGULATORY_KO.test(ko)) return 'regulatory';
-  if (GUIDANCE_EN.test(en) || GUIDANCE_KO.test(ko)) return 'guidance';
+  if (!isMonthlySalesHeadline(`${en} ${ko}`) && (GUIDANCE_EN.test(en) || GUIDANCE_KO.test(ko))) return 'guidance';
   if (CAPITAL_EN.test(en) || CAPITAL_KO.test(ko)) return 'capital';
   if (DEAL_EN.test(en) || DEAL_KO.test(ko)) return 'deal';
   if (PRODUCT_EN.test(en) || PRODUCT_KO.test(ko)) return 'product';

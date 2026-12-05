@@ -4,6 +4,7 @@
 // kills the server, even when chromium.launch() threw before a browser existed.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +18,15 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export function gateNowMs() {
   const at = Date.parse(process.env.AIO_BROWSER_CLOCK_AT || '');
   return Number.isFinite(at) ? at : Date.now();
+}
+
+// The data file the page is served (start-local-node.mjs): the AIO_BROWSER_DATA_ROOT overlay's copy when it has one, else
+// the repository's. A gate that times or counts its fixture from the repository file while the server serves the pinned
+// overlay judged the 12/2 snapshot at a 12/4 clock (v60.86: 742 of 1,157 rows ranked, the KR factors read as stale).
+// `file` is a path under public-data/ ('screener.json').
+export function servedDataPath(file) {
+  const overlay = process.env.AIO_BROWSER_DATA_ROOT ? resolve(process.env.AIO_BROWSER_DATA_ROOT, file) : null;
+  return overlay && existsSync(overlay) ? overlay : resolve(repoRoot, 'public-data', file);
 }
 
 export function freePort() {

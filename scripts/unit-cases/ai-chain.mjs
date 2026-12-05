@@ -87,11 +87,29 @@ export default async function run({ root, load, fail }) {
   const nodes = all(host);
   const cls = (name) => nodes.filter((node) => String(node.className || '').split(/\s+/).includes(name));
   const inFold = (node) => { for (let at = node.parentNode; at; at = at.parentNode) if (at.tagName?.toLowerCase?.() === 'details') return true; return false; };
-  check(/가격만 하락|조달·할인율 주도 하락/.test(cls('ai-chain__verdict')[0]?.textContent || ''), 'the card opens with which fall it is', cls('ai-chain__verdict')[0]?.textContent);
+  check(/(?:금리|빚|금리·빚) 부담으로 하락|가격만 내린 하락|수요가 꺾인 하락|주문·주가 같은 방향/.test(cls('ai-chain__verdict')[0]?.textContent || ''), 'the card opens with which fall it is', cls('ai-chain__verdict')[0]?.textContent);
+  // v60.86 (12/4): SOX -6.4% under "OpenAI fourth-quarter revenue weakness" was tagged a rates-and-debt fall ("수요가 아니라
+  // 금리와 빚 부담이 주가를 누르는 하락"). The latest session's own headlines name its fall; the funding kind is the month's.
+  const demandRead = await load('src/domain/briefing/ai-demand-read.js');
+  const { causeTopicOf } = await load('src/domain/market/day/cause-topics.js');
+  const day12 = { facts: [
+    { kind: 'price', asset: 'soxx', date: '2026-12-04', change: -6.59, rank: 'lead' },
+    { kind: 'headline', date: '2026-12-04', title: 'Neoclouds, chip stocks plunge as WSJ reports OpenAI fourth-quarter revenue weakness' },
+    { kind: 'headline', date: '2026-12-04', title: 'Futures Slip on OpenAI Revenue Worries, Looming US Jobs Report' },
+    { kind: 'headline', date: '2026-12-04', title: 'Treasuries Rise After Weak Jobs Report Pares Fed Rate-Hike Bets' }] };
+  const dayMove = demandRead.aiDayMove(day12, '2026-12-04', causeTopicOf);
+  check(dayMove?.cause?.topic === 'ai-revenue' && demandRead.dayFallOwnCause({ kind: 'funding' }, dayMove), 'v60.86 a large semiconductor fall under revenue headlines is that topic\'s fall, not the funding kind', dayMove);
+  check(!demandRead.dayFallOwnCause({ kind: 'funding' }, { ...dayMove, rank: 'minor' }) && !demandRead.dayFallOwnCause({ kind: 'funding' }, { ...dayMove, cause: { topic: 'credit-stress' } }) && !demandRead.dayFallOwnCause({ kind: 'funding' }, { ...dayMove, change: 2 }),
+    'v60.86 a small session, a credit headline or a rise leaves the funding kind');
+  const dayRoot = { ...cardRoot, [registry.MARKET_DAY.key]: { facts: day12.facts.map((fact) => ({ ...fact, date: cardRows[0].factorSessionDate })) } };
+  const dayDoc = createFakeDocument({ ids: ['themes-ai-chain'] });
+  cardModule.paintThemesAiChain(dayDoc, dayRoot);
+  const dayVerdict = all(dayDoc.getElementById('themes-ai-chain')).find((node) => String(node.className || '').includes('ai-chain__verdict'))?.textContent || '';
+  check(!/수요가 아니라/.test(dayVerdict) && (!/부담으로 하락/.test(dayVerdict) || /오픈AI 매출 부진으로 하락/.test(dayVerdict) || !/금리|빚/.test(dayVerdict.split('.')[0])), 'v60.86 the card never says "not demand" on a revenue-scare session', dayVerdict);
   check(cls('ai-chain__col').map((col) => col.children[0]?.textContent).join() === '가격,주문,자금', 'the body is three columns: price, orders, funding');
   check(cls('fall-bars').length === 0, 'v60.72 the AI card draws no leaders-against-the-rest bars');
   const table = cls('ai-chain__layers')[0];
-  check(table && !inFold(table) && /배 → /.test(table.textContent) && /배수 압축/.test(table.textContent), 'the layer table carries the estimate tags and the PER pair, outside any fold', table?.textContent?.slice(0, 200));
+  check(table && !inFold(table) && /배 → /.test(table.textContent) && /전망 오름, 주가 내림/.test(table.textContent), 'the layer table carries the estimate tags and the PER pair, outside any fold', table?.textContent?.slice(0, 200));
   check(cardModule.paintThemesLeaderFalls === undefined, 'v60.72 the 요약 tab opens on the evidence head, not a leaders-against-the-rest line');
   // Every fold summary reads its kind and its contents apart ("계산 방법 하락 판정…", never "계산 방법하락 판정…").
   const summaries = nodes.filter((node) => node.tagName?.toLowerCase?.() === 'summary').map((node) => node.textContent);

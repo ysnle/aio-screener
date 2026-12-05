@@ -137,7 +137,7 @@ export function buildScenarioOutlook({ scenarios, regime, sectors = [], themes =
       ignore: ['후행 업종의 하루 반등 — 참여 비율이 넓어지기 전에는 흐름 전환으로 읽지 않습니다.', '지수 신고가 자체 — 참여가 좁으면 시장 전체가 강하다는 뜻이 아닙니다.']
     },
     weakness: {
-      posture: '이 흐름이라면 지수와 참여도의 약화가 신용 또는 변동성 스트레스와 함께 나타나는 국면입니다. 하루 반등보다 지수의 50일선 회복과 시장 폭 개선이 함께 확인되는지가 흐름이 바뀌었는지 가르는 근거입니다. 반증: HY 확대가 멈추고 변동성이 진정되며(VIX 급등·단기 불안 비율 역전 해소) S&P 500이 50일선을 되찾으면 약화 해석을 다시 봅니다.',
+      posture: '이 흐름이라면 지수와 오르는 종목이 함께 약해지고, 회사채 추가 금리나 변동성도 함께 오르는 국면입니다. 하루 반등보다 지수의 50일선 회복과 시장 폭 개선이 함께 확인되는지가 흐름이 바뀌었는지 가르는 근거입니다. 반증: 회사채 추가 금리 상승이 멈추고 변동성이 가라앉으며(VIX 급등·단기 불안 비율 역전 해소) S&P 500이 50일선을 되찾으면 약화 해석을 다시 봅니다.',
       opportunity: defensiveHolding.length ? `상대강도로 버티는 방어 섹터(RRG·약 50일 기준, 하루 등락과 다를 수 있음): ${join(defensiveHolding)}` : `방어 섹터(헬스케어·필수소비재·유틸리티)의 상대강도를 섹터 회전에서 확인합니다${sectorNote}.`,
       opportunityLinks: [{ label: '상대강도로 버티는 방어 섹터(RRG·약 50일 기준, 하루 등락과 다를 수 있음)', links: sectorLinks(defensiveHolding) }].filter((part) => part.links.length),
       check: ['하이일드 스프레드 확대가 멈추는지', `VIX 단기 불안 비율 역전(${RULES.volatility.invertedRatioAt} 이상)이 풀리는지`, 'S&P 500이 50일선을 되찾는지(추세 판정이 바뀌는 선)'],
@@ -172,7 +172,7 @@ export function buildScenarioOutlook({ scenarios, regime, sectors = [], themes =
     const item = { id: scenario.id, title: scenario.title, likelihood: level, fit: scenario.held ? '판단 보류' : fitLabel(met, list.length), shortfall, met, total: list.length, basis, ...guide[scenario.id] };
     if (scenario.id !== 'weakness' || !transitionGuide) return item;
     return { ...item, title: transitionGuide.title, transition: true, nextCheck: transitionGuide.nextCheck, posture: transitionGuide.posture, check: transitionGuide.check, caution: transitionGuide.caution,
-      shortfall: missingNames.length ? `아직 빠진 동반 약세 조건: ${missingNames.join(', ')}` : null, basis: `${transitionGuide.leadershipBasis}, ${basis}` };
+      shortfall: missingNames.length ? `아직 빠진 동반 약세 조건: ${missingNames.join(', ')}` : null, missing: missingNames, basis: `${transitionGuide.leadershipBasis}, ${basis}` };
   });
   const order = { 높음: 3, 중간: 2, 낮음: 1, '판단 보류': 0 };
   // A flow can lead only with its defining condition — 고른 상승 needs broad breadth, 소수 종목 주도 narrow
@@ -184,7 +184,8 @@ export function buildScenarioOutlook({ scenarios, regime, sectors = [], themes =
   const lead = items.find((item) => item.transition) || [...gated].sort((a, b) => order[b.likelihood] - order[a.likelihood] || b.met / b.total - a.met / a.total)[0] || null;
   const headline = scenarios.held ? '필요한 관측이 없어 지금 어느 흐름에 가까운지 판단을 보류합니다.'
     : !lead ? '세 흐름 모두 이름을 정하는 핵심 조건(고른 상승은 넓은 시장 폭, 소수 종목 주도는 좁은 시장 폭, 동반 약세는 추세 부담)이 갖춰지지 않아 지금은 어느 흐름이라고 보기 이릅니다.'
-      : lead.transition ? `소수 종목 주도의 전제였던 주도 영역이 꺾여, 지금은 ${withDirectionParticle(`'${lead.title}'`)} 읽습니다(${lead.fit}${lead.shortfall ? `, ${lead.shortfall}` : ''}).`
+      // In plain words: what broke, what is being watched, and the count of its conditions with the ones still missing.
+      : lead.transition ? `소수 종목을 받치던 주도주(AI·반도체)가 꺾여, 이 약세가 시장 전체로 번지는지 보는 단계입니다(동반 약세 조건 ${lead.total}개 중 ${lead.met}개${lead.missing?.length ? `, 남은 것: ${lead.missing.join(', ')}` : ''}).`
         : `핵심 조건을 갖춘 흐름은 '${lead.title}'(${lead.fit}${lead.shortfall ? `, ${lead.shortfall}` : ''})입니다.`;
   // I02: the rotation names travel with the outlook so 시장 상태's "이어서 볼 곳" can quote the same leaders.
   return { available: true, version: SCENARIO_OUTLOOK_VERSION, asOf: scenarios.asOf, headline, leadId: scenarios.held ? null : lead?.id || null, items,

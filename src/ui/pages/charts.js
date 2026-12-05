@@ -9,8 +9,9 @@ import { createResourceBag } from '../../platform/lifecycle.js';
 import { refreshSharedArtifact, screenerRowsState } from '../../data/shared-artifacts.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
-import { chartsConclusion, chartsHeaderBasis, chartsLeadLine, confirmationLine, coreStockRows, indexChartReadings, stockGroupLabels, stockTableSessionBehind } from '../../domain/technical/market-charts.js';
+import { chartsConclusion, chartsHeaderBasis, chartsLeadLine, confirmationLine, coreStockRows, indexChartReadings, stockGroupLabels, stockGroupSaid, stockTableSessionBehind } from '../../domain/technical/market-charts.js';
 import { crossConfirmation } from '../../domain/technical/index-read.js';
+import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { buildSetupBoard } from '../../domain/technical/setup-board.js';
 import { sessionChipText } from '../components/session-lag.js';
 import { levelText, signedText } from '../../domain/shared/number.js';
@@ -91,7 +92,7 @@ function stockTable(doc, rows, asOf, open, current, GROUPS) {
 // The cross-confirmation table under the opening line: one row per index, the side of its prior swing high and low.
 function confirmationTable(doc, confirmation) {
   const table = el(doc, 'table', null, 'charts-table charts-confirm');
-  const names = ['지수', '직전 스윙 고점', '직전 스윙 저점', '50일선'];
+  const names = ['지수', '직전 고점', '직전 저점', '50일선'];
   const head = el(doc, 'tr');
   for (const name of names) head.append(el(doc, 'th', name));
   table.append(el(doc, 'thead'), el(doc, 'tbody'));
@@ -109,10 +110,10 @@ function confirmationTable(doc, confirmation) {
   return table;
 }
 
-// One card line: "직전 스윙 고점 7,757(10/21) 못 넘음 · 저점 6,910(11/20) 지킴" (two levels; the 50일선 distance is the card's own).
+// A card's raw-table row: "직전 고점 7,757(10/21) 못 넘음 · 저점 6,910(11/20) 지킴" (the card's reading line says what it means).
 function swingLine(row) {
   const side = (point, past, word, held, name) => (point ? `${name} ${levelText(point.value)}(${shortDate(point.date)}) ${past ? word : held}` : '');
-  return [side(row.swingHigh, row.aboveHigh, '넘음', '못 넘음', '직전 스윙 고점'), side(row.swingLow, row.belowLow, '깨짐', '지킴', '저점')].filter(Boolean).join(' · ');
+  return [side(row.swingHigh, row.aboveHigh, '넘음', '못 넘음', '직전 고점'), side(row.swingLow, row.belowLow, '깨짐', '지킴', '저점')].filter(Boolean).join(' · ');
 }
 
 const STOCK_GROUPS = Object.freeze(['weight', 'mover']);
@@ -144,15 +145,17 @@ function render(documentRef, root, store, page, cards, stockCards, basis) {
   if (table) {
     table.hidden = !confirmation;
     const wasOpen = !!table.querySelector('details')?.open;
-    const fold = confirmation ? kindFold(documentRef, 'raw-table', '지수별 직전 스윙 고점·저점 확인', [confirmationTable(documentRef, confirmation)]) : null;
+    const fold = confirmation ? kindFold(documentRef, 'raw-table', '지수별 직전 고점·저점 확인', [confirmationTable(documentRef, confirmation)]) : null;
     if (fold) fold.open = wasOpen;
     table.replaceChildren(...(fold ? [fold] : []));
   }
-  const swing = Object.fromEntries((confirmation?.rows || []).map((row) => [row.field || row.id, swingLine(row)]).filter(([key]) => key));
+  const keyed = (confirmation?.rows || []).filter((row) => row.field || row.id);
+  const swing = Object.fromEntries(keyed.map((row) => [row.field || row.id, swingLine(row)]));
+  const swingRows = Object.fromEntries(keyed.map((row) => [row.field || row.id, row]));
   const screened = screenerOf(root, store);
   // The index grid dates itself (basisOf) and reports the date to the header before the stock parts read it. The Nasdaq
   // card's leader check reads the screener's breakout count of its session.
-  cards.update(history, null, { leaders: buildSetupBoard(screened.universe).breakouts, swing });
+  cards.update(history, null, { leaders: buildSetupBoard(screened.universe).breakouts, swing, swingRows });
   // Under the index cards, one line for the rebound 시장 상태 tracks (hidden without one), then this fall among each
   // index's past falls (the long-run tables; hidden without them).
   if (grid) {
@@ -167,10 +170,18 @@ function render(documentRef, root, store, page, cards, stockCards, basis) {
   const day = root?.[MARKET_DAY.key] || null;
   const rows = coreStockRows({ ...screened, day });
   const labels = stockGroupLabels(day);
+  // The 대표 종목 view's head sentence (stockGroupSaid) sits under its title.
+  const stocksTitle = documentRef.getElementById('charts-stocks-title');
+  if (stocksTitle) {
+    let lead = documentRef.getElementById('charts-stocks-lead');
+    if (!lead) { lead = el(documentRef, 'p', '', 'charts-lead'); lead.id = 'charts-stocks-lead'; lead.dataset.headline = ''; stocksTitle.insertAdjacentElement('afterend', lead); }
+    lead.textContent = stockGroupSaid(rows);
+    lead.hidden = !lead.textContent;
+  }
   for (const group of STOCK_GROUPS) {
     const list = rows.filter((row) => row.group === group);
-    stockCards[group].setSpecs(list.map((row) => ({ key: row.sym, label: row.name, symbol: row.sym })));
-    stockCards[group].update(history, asOf);
+    stockCards[group].setSpecs(list.map((row) => ({ key: row.sym, label: row.name, symbol: row.sym, group })));
+    stockCards[group].update(history, asOf, { recent: day?.recent || null, vs50: Object.fromEntries(list.map((row) => [row.sym, row.vs50])) });
     const box = documentRef.getElementById(`charts-stock-${group}`);
     if (box) box.hidden = !list.length && (group === 'mover' || rows.length > 0);
     const title = box?.querySelector?.('.charts-group-title');
@@ -213,7 +224,18 @@ export function createChartsPage({ root = globalThis, documentRef, store, route 
         const node = documentRef.getElementById('charts-conclusion');
         // One plain sentence on what the cards agree on (chartsLeadLine); the label form stays the AI packet's.
         const confirmation = crossConfirmation(root?._aioHistory || []);
-        if (node) node.textContent = chartsLeadLine(list, confirmation) || confirmationLine(confirmation) || chartsConclusion(list);
+        let overall = null;
+        try { overall = marketInterpretation(root)?.regime?.overall || null; } catch (_) { /* the lead stands without the verdict */ }
+        if (node) {
+          node.textContent = chartsLeadLine(list, confirmation, overall) || confirmationLine(confirmation) || chartsConclusion(list);
+          // The verdict the sentence ends on is 시장 상태's: the head leads there.
+          if (overall && node.textContent) {
+            const next = el(documentRef, 'button', '시장 상태 판정 보기 →', 'flow-next-link charts-lead__next');
+            next.type = 'button';
+            Object.assign(next.dataset, { action: 'showPage', arg: 'signal' });
+            node.append(' ', next);
+          }
+        }
         paintStory();
         renderScreenReading({ documentRef, root, screen: 'charts', shownBasis: asOf || null }); // the AI reading on the cards' close
         renderBasis(documentRef, root, asOf);

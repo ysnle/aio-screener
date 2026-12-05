@@ -1,0 +1,749 @@
+{
+  "codeRevision": "26ef8ce40fb057d454fc5e9f8db15242877c725c",
+  "observedGit": "9b828d6531ff32dcb8c92f891fc5ab53887a75a2",
+  "deployment": {
+    "appRevision": "v60.85",
+    "sourceSha": "8ea50e45e7fc7920e2c064e3e18199c354e07702",
+    "deployedAt": "2026-12-04T11:55:54.791Z",
+    "deploymentRunId": 47329547157
+  },
+  "hashes": {
+    "pages-deployment": "3fab18f626ebf0051f0814a7b53c099e2e1a0f2cfb63be2293cff6cc4350baaf",
+    "pages-public-data-stress-outcomes": "09aff59a6dc45c952e781beb3b670be0dfeacf1205f39c28ba2207d1484f2b1d",
+    "pages-public-data-history": "96feea60f24ef1776a80ab7485b1dbca01ed8c2caa4681a70bf163431e24f509",
+    "stress-outcomes": "09aff59a6dc45c952e781beb3b670be0dfeacf1205f39c28ba2207d1484f2b1d",
+    "history": "96feea60f24ef1776a80ab7485b1dbca01ed8c2caa4681a70bf163431e24f509",
+    "GSPC": "18cdb3a97be74912e45a7723332ff3373a5a846e1a0e505e84730ca5c6bac173",
+    "VIX": "28c587484079f8b64834944a93ad10122ea7a5adc3471adbfca43fcde877225a"
+  },
+  "source": {
+    "spx": 9295,
+    "vix": 9298,
+    "matched": 9295,
+    "from": "1990-01-02",
+    "to": "2026-11-27",
+    "vixOnly": [
+      "2026-05-25",
+      "2026-09-07",
+      "2026-11-26"
+    ]
+  },
+  "comparisons": {
+    "all": {
+      "overlapping": {
+        "21": {
+          "n": 9274,
+          "mean": 0.8,
+          "median": 1.23,
+          "hitRate": 63.8,
+          "p10": -4.49,
+          "p90": 5.42,
+          "sd": 4.46,
+          "nEff": 441.6,
+          "se": 0.21
+        },
+        "63": {
+          "n": 9232,
+          "mean": 2.43,
+          "median": 3.16,
+          "hitRate": 70.2,
+          "p10": -6.8,
+          "p90": 10.1,
+          "sd": 7.33,
+          "nEff": 146.5,
+          "se": 0.61
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 9274,
+        "cases": 442,
+        "drawdownCases": 69,
+        "drawdownShare": 15.6,
+        "upCases": 279,
+        "upShare": 63.1,
+        "median": 1.29,
+        "p05": -6.76
+      },
+      "runs": null,
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          15,
+          19
+        ],
+        "upShare": [
+          61.3,
+          66.3
+        ],
+        "cases": [
+          441,
+          442
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1990-01-02",
+          "through": "1990-01-31",
+          "dd": -10.21,
+          "ret": -8.51
+        },
+        {
+          "from": "1990-01-31",
+          "through": "1990-03-02",
+          "dd": -1.5,
+          "ret": 1.96
+        },
+        {
+          "from": "1990-03-02",
+          "through": "1990-04-02",
+          "dd": -0.54,
+          "ret": 0.94
+        }
+      ]
+    },
+    "calm": {
+      "overlapping": {
+        "21": {
+          "n": 2962,
+          "mean": 0.65,
+          "median": 1,
+          "hitRate": 65.2,
+          "p10": -2.8,
+          "p90": 3.58,
+          "sd": 2.76,
+          "nEff": 141,
+          "se": 0.23
+        },
+        "63": {
+          "n": 2954,
+          "mean": 2.13,
+          "median": 2.72,
+          "hitRate": 73.3,
+          "p10": -3.8,
+          "p90": 7.69,
+          "sd": 4.9,
+          "nEff": 46.9,
+          "se": 0.72
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 2962,
+        "cases": 191,
+        "drawdownCases": 13,
+        "drawdownShare": 6.8,
+        "upCases": 125,
+        "upShare": 65.4,
+        "median": 0.83,
+        "p05": -3.74
+      },
+      "runs": {
+        "episodes": 221,
+        "clusters": 32,
+        "shortRuns": 121
+      },
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          6.8,
+          6.8
+        ],
+        "upShare": [
+          65.4,
+          65.8
+        ],
+        "cases": [
+          190,
+          191
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1990-06-21",
+          "through": "1990-07-23",
+          "dd": -2.33,
+          "ret": -1.43
+        },
+        {
+          "from": "1991-03-14",
+          "through": "1991-04-15",
+          "dd": -1.85,
+          "ret": 2.06
+        },
+        {
+          "from": "1991-08-13",
+          "through": "1991-09-12",
+          "dd": -3.38,
+          "ret": -0.59
+        }
+      ]
+    },
+    "normal": {
+      "overlapping": {
+        "21": {
+          "n": 2884,
+          "mean": 0.59,
+          "median": 1.17,
+          "hitRate": 63,
+          "p10": -4.51,
+          "p90": 4.74,
+          "sd": 3.91,
+          "nEff": 137.3,
+          "se": 0.33
+        },
+        "63": {
+          "n": 2850,
+          "mean": 1.77,
+          "median": 2.87,
+          "hitRate": 68.9,
+          "p10": -8.01,
+          "p90": 8.96,
+          "sd": 6.68,
+          "nEff": 45.2,
+          "se": 0.99
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 2884,
+        "cases": 236,
+        "drawdownCases": 38,
+        "drawdownShare": 16.1,
+        "upCases": 143,
+        "upShare": 60.6,
+        "median": 1.22,
+        "p05": -6
+      },
+      "runs": {
+        "episodes": 478,
+        "clusters": 72,
+        "shortRuns": 275
+      },
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          15.7,
+          16.1
+        ],
+        "upShare": [
+          60.6,
+          60.9
+        ],
+        "cases": [
+          235,
+          236
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1990-01-02",
+          "through": "1990-01-31",
+          "dd": -10.21,
+          "ret": -8.51
+        },
+        {
+          "from": "1990-02-15",
+          "through": "1990-03-19",
+          "dd": -3.21,
+          "ret": 2.58
+        },
+        {
+          "from": "1990-03-19",
+          "through": "1990-04-18",
+          "dd": -2.28,
+          "ret": -0.82
+        }
+      ]
+    },
+    "elevated": {
+      "overlapping": {
+        "21": {
+          "n": 1827,
+          "mean": 0.44,
+          "median": 1.13,
+          "hitRate": 59.7,
+          "p10": -6.11,
+          "p90": 6.04,
+          "sd": 4.97,
+          "nEff": 87,
+          "se": 0.53
+        },
+        "63": {
+          "n": 1827,
+          "mean": 1.56,
+          "median": 3.33,
+          "hitRate": 64.4,
+          "p10": -9.6,
+          "p90": 10.88,
+          "sd": 8.6,
+          "nEff": 29,
+          "se": 1.6
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 1827,
+        "cases": 189,
+        "drawdownCases": 45,
+        "drawdownShare": 23.8,
+        "upCases": 126,
+        "upShare": 66.7,
+        "median": 1.63,
+        "p05": -8.3
+      },
+      "runs": {
+        "episodes": 421,
+        "clusters": 71,
+        "shortRuns": 273
+      },
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          23.4,
+          23.9
+        ],
+        "upShare": [
+          66,
+          66.7
+        ],
+        "cases": [
+          188,
+          189
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1990-01-05",
+          "through": "1990-02-05",
+          "dd": -8.3,
+          "ret": -5.78
+        },
+        {
+          "from": "1990-02-05",
+          "through": "1990-03-07",
+          "dd": -2.32,
+          "ret": 1.54
+        },
+        {
+          "from": "1990-03-09",
+          "through": "1990-04-09",
+          "dd": -0.66,
+          "ret": 1.02
+        }
+      ]
+    },
+    "high": {
+      "overlapping": {
+        "21": {
+          "n": 865,
+          "mean": 1.3,
+          "median": 1.97,
+          "hitRate": 64.3,
+          "p10": -6.01,
+          "p90": 7.48,
+          "sd": 5.5,
+          "nEff": 41.2,
+          "se": 0.86
+        },
+        "63": {
+          "n": 865,
+          "mean": 3.69,
+          "median": 4.52,
+          "hitRate": 70.1,
+          "p10": -6.93,
+          "p90": 13.52,
+          "sd": 8.11,
+          "nEff": 13.7,
+          "se": 2.19
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 865,
+        "cases": 108,
+        "drawdownCases": 31,
+        "drawdownShare": 28.7,
+        "upCases": 68,
+        "upShare": 63,
+        "median": 1.9,
+        "p05": -9.15
+      },
+      "runs": {
+        "episodes": 256,
+        "clusters": 62,
+        "shortRuns": 174
+      },
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          28.7,
+          29
+        ],
+        "upShare": [
+          63,
+          63.9
+        ],
+        "cases": [
+          107,
+          108
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1990-01-15",
+          "through": "1990-02-13",
+          "dd": -4.16,
+          "ret": -1.77
+        },
+        {
+          "from": "1990-08-03",
+          "through": "1990-09-04",
+          "dd": -10.96,
+          "ret": -6.31
+        },
+        {
+          "from": "1990-09-04",
+          "through": "1990-10-03",
+          "dd": -6.85,
+          "ret": -3.62
+        }
+      ]
+    },
+    "stress": {
+      "overlapping": {
+        "21": {
+          "n": 528,
+          "mean": 2.48,
+          "median": 3.56,
+          "hitRate": 74.2,
+          "p10": -4.36,
+          "p90": 9.17,
+          "sd": 6.67,
+          "nEff": 25.1,
+          "se": 1.33
+        },
+        "63": {
+          "n": 528,
+          "mean": 6.64,
+          "median": 7.65,
+          "hitRate": 80.7,
+          "p10": -3.94,
+          "p90": 16.71,
+          "sd": 8.85,
+          "nEff": 8.4,
+          "se": 3.06
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 528,
+        "cases": 64,
+        "drawdownCases": 19,
+        "drawdownShare": 29.7,
+        "upCases": 44,
+        "upShare": 68.8,
+        "median": 3.11,
+        "p05": -9.71
+      },
+      "runs": {
+        "episodes": 124,
+        "clusters": 39,
+        "shortRuns": 81
+      },
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          27,
+          29.7
+        ],
+        "upShare": [
+          68.8,
+          69.8
+        ],
+        "cases": [
+          63,
+          64
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1990-08-06",
+          "through": "1990-09-05",
+          "dd": -8.18,
+          "ret": -3
+        },
+        {
+          "from": "1990-09-06",
+          "through": "1990-10-05",
+          "dd": -6.08,
+          "ret": -2.8
+        },
+        {
+          "from": "1990-10-09",
+          "through": "1990-11-07",
+          "dd": -3.16,
+          "ret": 0.3
+        }
+      ]
+    },
+    "panic": {
+      "overlapping": {
+        "21": {
+          "n": 208,
+          "mean": 2.8,
+          "median": 3.68,
+          "hitRate": 63.5,
+          "p10": -10.97,
+          "p90": 14.61,
+          "sd": 9.88,
+          "nEff": 9.9,
+          "se": 3.14
+        },
+        "63": {
+          "n": 208,
+          "mean": 7.18,
+          "median": 8.48,
+          "hitRate": 66.8,
+          "p10": -13.55,
+          "p90": 25.96,
+          "sd": 15.04,
+          "nEff": 3.3,
+          "se": 8.28
+        }
+      },
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 208,
+        "cases": 21,
+        "drawdownCases": 11,
+        "drawdownShare": 52.4,
+        "upCases": 14,
+        "upShare": 66.7,
+        "median": 5.66,
+        "p05": -15
+      },
+      "runs": {
+        "episodes": 33,
+        "clusters": 13,
+        "shortRuns": 27
+      },
+      "shiftedFirstStart": {
+        "drawdownShare": [
+          47.6,
+          55
+        ],
+        "upShare": [
+          61.9,
+          66.7
+        ],
+        "cases": [
+          20,
+          21
+        ]
+      },
+      "firstThree": [
+        {
+          "from": "1998-08-31",
+          "through": "1998-09-30",
+          "dd": 0,
+          "ret": 6.24
+        },
+        {
+          "from": "1998-09-30",
+          "through": "1998-10-29",
+          "dd": -5.66,
+          "ret": 6.78
+        },
+        {
+          "from": "2001-09-17",
+          "through": "2001-10-16",
+          "dd": -7.02,
+          "ret": 5.66
+        }
+      ]
+    }
+  },
+  "today": {
+    "date": "2026-12-03",
+    "level": {
+      "value": 18.46,
+      "date": "2026-12-03",
+      "band": "통상 범위"
+    },
+    "bandRisk": {
+      "state": "enough",
+      "text": "VIX 18.5(15~20 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 16% (겹치지 않는 사례 236개 중 38개, 평소 16%)"
+    },
+    "lede": "VIX 15~20이던 날 뒤 한 달 흐름은 평소와 구별되지 않았습니다.",
+    "frequencyLines": [
+      "VIX 18.5(2026-12-03 종가, 15~20 구간): 1990년 이후 21거래일 뒤 오른 경우 61% (겹치지 않는 사례 236번 중 143번, 평소 63%), 중앙값 1.22%, 나쁜 쪽 5% -6% 이하",
+      "VIX 18.5(2026-12-03 종가, 15~20 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 16% (겹치지 않는 사례 236번 중 38번, 평소 16%)"
+    ],
+    "scenarioTool": {
+      "text": "【과거 빈도 기록 · VIX 구간】\nVIX 18.5(2026-12-03 종가, 15~20 구간): 1990년 이후 21거래일 뒤 오른 경우 61% (겹치지 않는 사례 236번 중 143번, 평소 63%), 중앙값 1.22%, 나쁜 쪽 5% -6% 이하\nVIX 18.5(2026-12-03 종가, 15~20 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 16% (겹치지 않는 사례 236번 중 38번, 평소 16%)",
+      "asOf": "2026-11-27까지의 일봉",
+      "entities": []
+    }
+  },
+  "retests": {
+    "spxDates": 288,
+    "vixDates": 288,
+    "cutoffsWithRetest": 185,
+    "cutoffsNotCurrent": 174,
+    "missingVix": 0,
+    "v60_84To85": {
+      "count": 174,
+      "first": [
+        {
+          "date": "2026-03-20",
+          "low": "2026-03-20",
+          "old": "2026-03-12",
+          "latest": null
+        },
+        {
+          "date": "2026-03-23",
+          "low": "2026-03-20",
+          "old": "2026-03-12",
+          "latest": null
+        },
+        {
+          "date": "2026-03-24",
+          "low": "2026-03-20",
+          "old": "2026-03-12",
+          "latest": null
+        },
+        {
+          "date": "2026-03-25",
+          "low": "2026-03-20",
+          "old": "2026-03-12",
+          "latest": null
+        }
+      ],
+      "last": [
+        {
+          "date": "2026-11-30",
+          "low": "2026-11-20",
+          "old": "2026-11-17",
+          "latest": null
+        },
+        {
+          "date": "2026-12-01",
+          "low": "2026-11-20",
+          "old": "2026-11-17",
+          "latest": null
+        },
+        {
+          "date": "2026-12-02",
+          "low": "2026-11-20",
+          "old": "2026-11-17",
+          "latest": null
+        },
+        {
+          "date": "2026-12-03",
+          "low": "2026-11-20",
+          "old": "2026-11-17",
+          "latest": null
+        }
+      ]
+    },
+    "latestRaw": {
+      "date": "2026-11-17",
+      "spx": 7340.53,
+      "priorLow": {
+        "date": "2026-11-05",
+        "value": 7353.73
+      },
+      "vix": 25.46,
+      "spikeHigh": {
+        "date": "2026-11-05",
+        "value": 28.18
+      },
+      "state": "unconfirmed",
+      "word": "VIX 비확인",
+      "refuted": {
+        "date": "2026-11-19",
+        "value": 28.44,
+        "word": "고점 넘음"
+      }
+    },
+    "latestEpisodeLow": {
+      "date": "2026-11-20",
+      "value": 25028.98
+    },
+    "latestShown": null
+  },
+  "counterexamples": {
+    "missingVixRun": {
+      "day": "2026-07-27",
+      "reportedEpisodes": 1,
+      "reportedShortRuns": 0,
+      "expectedContiguousEpisodes": 2
+    },
+    "duplicateDate": {
+      "joinedDays": 2,
+      "risk": {
+        "horizon": 21,
+        "drawdownAtPct": -5,
+        "days": 2,
+        "cases": 1,
+        "drawdownCases": 0,
+        "drawdownShare": 0,
+        "upCases": 1,
+        "upShare": 100,
+        "median": 21,
+        "p05": 21
+      }
+    },
+    "missingSpx": {
+      "day": "2026-07-29",
+      "end": "2026-08-24",
+      "reportedReturn": 22,
+      "requestedSessions": 21,
+      "observedSessions": 22
+    },
+    "mismatchedStatus": {
+      "input": "unavailable",
+      "inputSchema": "unused.v0",
+      "admitted": "current"
+    },
+    "futurePublisherClock": "2026-12-27T00:00:00Z",
+    "roundedBand": {
+      "state": "enough",
+      "text": "VIX 20.0(15~20 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 16% (겹치지 않는 사례 236개 중 38개, 평소 16%)"
+    },
+    "oldVix": {
+      "indexBasis": "2026-12-03",
+      "selection": {
+        "date": "2026-11-27",
+        "value": 23.81
+      },
+      "tool": {
+        "text": "【과거 빈도 기록 · VIX 구간】\nVIX 23.8(2026-11-27 종가, 20~25 구간): 1990년 이후 21거래일 뒤 오른 경우 67% (겹치지 않는 사례 189번 중 126번, 평소 63%), 중앙값 1.63%, 나쁜 쪽 5% -8.3% 이하\nVIX 23.8(2026-11-27 종가, 20~25 구간): 1990년 이후 이런 날 뒤 21거래일 안에 -5% 이상 빠진 경우 24% (겹치지 않는 사례 189번 중 45번, 평소 16%)",
+        "asOf": "2026-11-27까지의 일봉",
+        "entities": []
+      }
+    },
+    "equalLow": {
+      "selected": {
+        "date": "2026-10-29",
+        "spx": 99,
+        "priorLow": {
+          "date": "2026-10-02",
+          "value": 100
+        },
+        "vix": 25,
+        "spikeHigh": {
+          "date": "2026-10-02",
+          "value": 30
+        },
+        "state": "unconfirmed",
+        "word": "VIX 비확인",
+        "refuted": null
+      },
+      "mostRecentEqualLow": "2026-10-28",
+      "recentGap": 1
+    }
+  }
+}

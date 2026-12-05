@@ -74,7 +74,7 @@ if (ten20 != null) {
 if (ten5 != null && storyRow('rates')) check('v59.70 6 시장 상태 story quotes the verdict table\'s 10-year 5-session change', num(storyRow('rates'), /10년(?: [\d/]+까지)? [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === ten5, `${storyRow('rates')} vs ${ten5}`);
 if (hy?.value != null) {
   const hy20 = Math.round(hy.value); const hy5 = Math.round(hy.d5);
-  check('v59.70 5 매크로 credit chapter quotes the one 20-session OAS reading', num(creditNow, /하이일드 [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === hy20, `${creditNow} vs ${hy20}`);
+  check('v59.70 5 매크로 credit chapter quotes the one 20-session OAS reading', num(creditNow, /하이일드 (?:국채 대비 추가 금리 )?[\d.]+ → [\d.]+%p? \(([+-]?\d+)bp\)/) === hy20, `${creditNow} vs ${hy20}`);
   // The pair reads through the 10-year's last close; when that close is older than the HY observation, its HY
   // change is the 20-session reading at that close.
   const pairOlder = pairRow?.asOf && pairRow.asOf < hy.date;
@@ -262,7 +262,7 @@ check('v59.74 the backfill bar replaces a carried placeholder stamped on its own
       const expected = state === 'neutral' ? 'flat' : state;
       check(`v59.84 [${tag}] 매크로 연결 상자 ${id} node colours the axis state`, node.impact === expected, `${node.impact} vs axis ${state}`);
     }
-    if (axis('rates')?.state !== 'favorable') check(`v59.84 [${tag}] 연결 상자 never says the discount rate is easing while the rates axis is not 양호`, !(chainAt?.links || []).some((line) => /할인율 부담이 줄고/.test(line)), (chainAt?.links || []).join(' / '));
+    if (axis('rates')?.state !== 'favorable') check(`v59.84 [${tag}] 연결 상자 never says the discount rate is easing while the rates axis is not 양호`, !(chainAt?.links || []).some((link) => /할인율 부담이 줄고/.test(link.plain)), (chainAt?.links || []).map((link) => link.plain).join(' / '));
     const read = buildMarketRead({ history: at, macroHistory, credit: hyAt ? { hyBp: hyAt.level * 100, hyDelta5Bp: hyAt.d5, hyAsOf: hyAt.date } : {}, now: day ? Date.parse(`${day}T23:00:00Z`) : Date.now() });
     const checks = JSON.stringify(read || {});
     if (axis('credit')?.state !== 'favorable') check(`v59.84 [${tag}] no check offers "양호 조건 상실" while credit is not 양호`, !/양호 조건 상실/.test(checks), (checks.match(/[^"]{0,60}양호 조건 상실[^"]{0,20}/) || [''])[0]);

@@ -1,0 +1,88 @@
+{
+  "source": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "controls": {
+    "enabled": [
+      "profile",
+      "trend",
+      "rsi"
+    ],
+    "flatRsi": 50,
+    "flatMacd": 0,
+    "maximumRelativeStrength": 100,
+    "profileCoverageAvailable": [
+      true,
+      false
+    ],
+    "missingSma": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "vwap": [
+      100,
+      null,
+      100,
+      150
+    ]
+  },
+  "findings": {
+    "bands": {
+      "short": {
+        "id": "bands",
+        "text": "밴드 확산",
+        "tone": "neutral",
+        "title": "최근 수렴 구간 없음"
+      },
+      "flatOverlay": [
+        {
+          "from": 145,
+          "to": 149
+        }
+      ],
+      "flatSqueezeEvents": [],
+      "comparisonWidth": 1.04,
+      "minimum": 1
+    },
+    "equalChips": [
+      {
+        "id": "ma-short",
+        "text": "단기 혼조",
+        "tone": "neutral",
+        "title": "5·10·20 이동평균 순서, 종가는 5선 아래"
+      },
+      {
+        "id": "macd",
+        "text": "MACD 0 위·축소",
+        "tone": "up",
+        "title": "막대 = MACD선 − 시그널선"
+      }
+    ],
+    "missingEma": [
+      null,
+      null,
+      66.66666666666667,
+      83.33333333333334
+    ],
+    "simultaneousFibonacci": {
+      "index": 75,
+      "direction": "down",
+      "high": 130,
+      "low": 70
+    },
+    "compareCarry": {
+      "lastPeerObservation": "2026-01-20",
+      "drawnOn": "2026-01-23",
+      "endPct": 10,
+      "dayFour": null
+    },
+    "themePeers": {
+      "theme": "테마 A",
+      "peers": [
+        "CCC",
+        "BBB",
+        "DDD"
+      ]
+    }
+  }
+}

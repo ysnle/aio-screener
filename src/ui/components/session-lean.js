@@ -11,7 +11,8 @@ import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-
 import { announceInput } from '../../data/input-landed.js';
 import { onRouteInputs } from '../route-inputs.js';
 import { selectNewsItems } from '../../state/selectors/news.js';
-import { usWeekendClosed } from '../../domain/market/session/market-calendar.js';
+import { quoteIsNow } from '../../domain/market/session/quote-now.js';
+import { shortDate } from '../../domain/content/date-labels.js';
 import { vixBandRecord, vixBandLedeSaid } from '../../domain/market/signal/vix-band-record.js';
 import { EVENT_BRIEFS, KR_INDEX_WEIGHTS, MARKET_TEMPERATURE, STRESS_OUTCOMES, loadArtifact } from '../../data/artifact-registry.js';
 
@@ -99,19 +100,32 @@ function baseBars(doc, record) {
   return [wrap];
 }
 
-const kstHm = (iso) => { const ms = Date.parse(iso || ''); return Number.isFinite(ms) ? new Date(ms + 9 * 3600000).toISOString().slice(11, 16) : ''; };
-const obsNote = (row) => (row?.observedAt ? `${kstHm(row.observedAt)} 관측` : '관측 시각 확인 안 됨');
-/** The bridge's three cells: US futures (the Nasdaq-100 contract, the S&P 500 beside it), WTI, the won — each with its time. */
-export function bridgeCells(model) {
+const kstStamp = (iso) => { const ms = Date.parse(iso || ''); if (!Number.isFinite(ms)) return null; const s = new Date(ms + 9 * 3600000).toISOString(); return { md: `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`, hm: s.slice(11, 16) }; };
+// A current quote names its time; an older one its date and time, so a Saturday print never reads as this morning's.
+const obsNote = (row, now) => { const at = kstStamp(row?.observedAt); return !at ? '관측 시각 확인 안 됨' : now ? `${at.hm} 관측` : `${at.md} ${at.hm} 관측`; };
+/**
+ * The bridge's three cells: US futures (the Nasdaq-100 contract, the S&P 500 beside it), WTI, the won — each with its time.
+ * One basis per cell (quote-now.js): the futures only while their quote is now and postdates the last US cash close
+ * (otherwise they repeat that session's move and the cell is left out); the won's observed-now change on the 08:00 cut while
+ * its quote is now, else its dated close with the close-to-close change from history (`history`: history.json rows).
+ */
+export function bridgeCells(model, { history = [], nowMs = Date.now() } = {}) {
   const r = model?.readings || {};
   const cells = [];
-  // v59.51: while CME is shut for the weekend (usWeekendClosed) there is no futures cell.
   const fut = r.nq?.change != null ? r.nq : r.es?.change != null ? r.es : null;
-  if (fut && !usWeekendClosed()) cells.push({ id: 'futures', label: fut === r.nq ? '나스닥 100 선물' : 'S&P 500 선물', value: signedText(fut.change, 2, '%'),
-    note: `${fut === r.nq && r.es?.change != null ? `S&P 500 선물 ${signedText(r.es.change, 2, '%')} · ` : ''}${obsNote(fut)}`, stale: !!model.futuresStale });
-  if (r.wti?.change != null) cells.push({ id: 'oil', label: 'WTI 유가', value: signedText(r.wti.change, 1, '%'), note: `직전 정산 대비 · ${obsNote(r.wti)}` });
-  if (Number(r.usdkrw?.value) > 0) cells.push({ id: 'krw', label: '원/달러', value: `${Number(r.usdkrw.value).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}원`,
-    note: `${r.usdkrw.change != null ? `${signedText(r.usdkrw.change, 2, '%')} · ` : ''}${obsNote(r.usdkrw)}` });
+  if (fut && quoteIsNow(fut.observedAt, { nowMs, afterUsClose: true })) cells.push({ id: 'futures', label: fut === r.nq ? '나스닥 100 선물' : 'S&P 500 선물', value: signedText(fut.change, 2, '%'),
+    note: `${fut === r.nq && r.es?.change != null ? `S&P 500 선물 ${signedText(r.es.change, 2, '%')} · ` : ''}${obsNote(fut, true)}`, stale: !!model.futuresStale });
+  if (r.wti?.change != null) { const now = quoteIsNow(r.wti.observedAt, { nowMs }); cells.push({ id: 'oil', label: 'WTI 유가', value: signedText(r.wti.change, 1, '%'), note: `직전 정산 대비 · ${obsNote(r.wti, now)}` }); }
+  const won = (value) => `${Number(value).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}원`;
+  if (Number(r.usdkrw?.value) > 0 && quoteIsNow(r.usdkrw.observedAt, { nowMs })) {
+    cells.push({ id: 'krw', label: '원/달러 지금', value: won(r.usdkrw.value),
+      note: `${r.usdkrw.change != null ? `08:00 기준 대비 ${signedText(r.usdkrw.change, 2, '%')} · ` : ''}${obsNote(r.usdkrw, true)}` });
+  } else {
+    const closes = buildCloseSeries(history, 'usdkrw').filter((point) => Number(point.value) > 0);
+    const last = closes.at(-1), prev = closes.at(-2);
+    if (last) cells.push({ id: 'krw', label: '원/달러 종가', value: won(last.value),
+      note: `${shortDate(last.date)} 종가${prev ? ` · 직전 종가 대비 ${signedText((last.value / prev.value - 1) * 100, 2, '%')}` : ''}` });
+  }
   return cells;
 }
 
@@ -128,10 +142,11 @@ export function paintSessionBridge(doc, root, store, anchor, rerender = null, { 
   // v59.51 (two layers): the bridge is the expert layer of the one Korea line — it opens inside that line's fold.
   if (!box) { box = el(doc, 'div', null, 'session-bridge'); box.id = id; anchor.append(box); }
   // 2026-12-04 (DESIGN §1): one sentence and a three-cell row (미국 선물, 유가, 원/달러), each cell with its observation
-  // time; the clock, the Korean session read and the cause checks are the fold's.
-  const sentence = model.next || (model.koreaRead ? `${model.koreaHead ? `${model.koreaHead}. ` : ''}${model.koreaRead}` : '');
+  // time; the clock, the Korean session read and the cause checks are the fold's. The day's cause on the face is the 한국
+  // lede's (korea-session-read.js), so this face carries only the futures relation (model.next) when there is one.
+  const sentence = model.next || '';
   const nodes = sentence ? [el(doc, 'p', sentence, 'session-bridge__head')] : [];
-  const cells = bridgeCells(model);
+  const cells = bridgeCells(model, { history: root?._aioHistory || [], nowMs: Date.now() });
   if (cells.length) {
     const row = el(doc, 'div', null, 'session-bridge__cells');
     for (const cell of cells) {
@@ -143,7 +158,7 @@ export function paintSessionBridge(doc, root, store, anchor, rerender = null, { 
     nodes.push(row);
   }
   const raw = [el(doc, 'p', model.clockLine, 'session-bridge__clock')];
-  if (model.koreaRead && model.next) {
+  if (model.koreaRead) {
     const head = el(doc, 'p', null, 'session-bridge__line');
     head.append(el(doc, 'strong', model.koreaHead ? `${model.koreaHead}.` : '한국장이 움직인 이유'), doc.createTextNode(` ${model.koreaRead}`));
     raw.push(head);

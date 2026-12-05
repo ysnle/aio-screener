@@ -225,10 +225,10 @@ export function buildPortfolioRead({ surface = null, rows = [], benchmark = null
   const excludedValue = total - knownValue;
   // Review (8g, beginner panel): the first line is a plain sentence that names its own denominator, not a row of chips.
   const unpriced = (Array.isArray(surface?.rows) ? surface.rows : []).filter((row) => (row?.symbol || row?.ticker) && !(finite(row?.value) > 0)).length;
-  const unpricedNote = unpriced ? `(가격을 아직 못 받은 ${unpriced}종목 제외)` : '';
+  // A holding without a price is named by its count only; why it has none is the status line's hover.
   const plainBasis = trendContainedPct >= 99.5
-    ? (unpriced ? `가격을 확인한 보유분${unpricedNote} 기준으로` : '보유 종목 전체 기준으로')
-    : `추세를 확인한 보유분(평가액의 ${trendContainedPct.toFixed(0)}%${unpriced ? `, 가격 미확인 ${unpriced}종목 제외` : ''}) 기준으로`;
+    ? (unpriced ? `평가액이 있는 보유분(${unpriced}종목 빼고) 기준으로` : '보유 종목 전체 기준으로')
+    : `추세가 계산된 보유분(평가액의 ${trendContainedPct.toFixed(0)}%${unpriced ? `, ${unpriced}종목 빼고` : ''}) 기준으로`;
   const upPct = trendMix.find((row) => row.state === 'up')?.pct;
   const downPct = trendMix.find((row) => row.state === 'down')?.pct;
   const nearPct = trendMix.find((row) => row.state === 'near')?.pct;
@@ -241,7 +241,7 @@ export function buildPortfolioRead({ surface = null, rows = [], benchmark = null
   const share = (pct) => pct > 0 && pct < 1 ? '1% 미만' : `${(pct || 0).toFixed(0)}%`;
   // With neither an up nor a down share the line leads with what the holdings are doing ("100%는 아직 방향이 뚜렷하지 않고")
   // instead of two empty clauses ("오르는 흐름에 있는 종목은 없고, 내리는 흐름인 종목은 없습니다. 100%는 …").
-  const lead = trendContainedPct >= 99.5 ? (unpriced ? `가격을 확인한 보유 금액${unpricedNote} 중` : '보유 금액 중') : `${plainBasis.replace(/ 기준으로$/, '')} 중`;
+  const lead = trendContainedPct >= 99.5 ? (unpriced ? `평가액이 있는 보유 금액(${unpriced}종목 빼고) 중` : '보유 금액 중') : `${plainBasis.replace(/ 기준으로$/, '')} 중`;
   const restLine = `${nearPct > 0 ? ` ${share(nearPct)}는 아직 방향이 뚜렷하지 않습니다.` : ''}${otherPct > 0 ? ` ${share(otherPct)}는 큰 흐름 속 조정이나 반등 중입니다.` : ''}`;
   const trendLine = !trendMix.length ? null
     : !(upPct > 0) && !(downPct > 0)

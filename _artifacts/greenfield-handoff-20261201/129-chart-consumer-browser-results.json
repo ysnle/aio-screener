@@ -1,0 +1,458 @@
+{
+  "codeRevision": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "dataRevision": "718807a9fc4dfa1966b47e108d1c999cd303ce07",
+  "simulatedClock": "2026-12-03T14:24:00Z",
+  "views": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 950
+      },
+      "chart": {
+        "title": "SNDK 일봉",
+        "status": "2026-12-02 종가 $90.07 (-4.05%)",
+        "canvas": {
+          "width": 1080,
+          "height": 440,
+          "count": 7,
+          "label": "캔들 차트와 거래량, 이동평균, 매물대, 추세 구간"
+        },
+        "asOf": "2026-12-02",
+        "close": 90.06999969482422,
+        "previous": 93.87000274658203,
+        "dayPct": -4.048154831758732
+      },
+      "ticker": {
+        "hero": "$90.07",
+        "heroDataset": {},
+        "year": "SNDK 1년 종가, 12/2 종가 $90.07 · 장중 고점 대비 -69.4% · 200일선(점선) 대비 -44.1%. 기술적 분석에서 보기",
+        "yearWidth": 640,
+        "role": "button",
+        "svg": "0 0 640 140"
+      },
+      "ai": {
+        "caption": null,
+        "toolHeader": [
+          "【SNDK 샌디스크 완료된 일봉 22거래일】",
+          "SNDK 구간 요약(2026-11-02~2026-12-02): 첫 종가 $134.38 → 끝 종가 $90.07, 변화 -33.0% · 구간 고가 $144.91(2026-11-02) · 구간 저가 $67.02(2026-11-25)"
+        ],
+        "toolError": null,
+        "asOf": "2026-12-02 종가",
+        "providerType": "function",
+        "direct": {
+          "symbol": null,
+          "stamps": 0,
+          "completed": 0,
+          "last": null
+        },
+        "shared": {
+          "symbol": "SNDK",
+          "stamps": 453,
+          "completed": 453,
+          "last": "2026-12-02"
+        },
+        "captionUsingSharedPayload": "2026-12-02 종가 90.07, 50일선 대비 -40.4%, 200일선 대비 -44.1%, 52주 장중 고점 대비 -69.4%, 차트 상태: 200일선 아래 — 셋업 해당 없음. 완료된 일봉 기준이며 장중 봉은 제외했습니다. 상태가 바뀌는 조건: 200일선 161.11 회복과 50일선 151.00 상향 여부 확인."
+      },
+      "studies": {
+        "enabled": {
+          "controls": [
+            {
+              "id": "ma",
+              "name": "이동평균",
+              "pressed": "true"
+            },
+            {
+              "id": "profile",
+              "name": "매물대",
+              "pressed": "true"
+            },
+            {
+              "id": "trend",
+              "name": "추세 구간",
+              "pressed": "true"
+            },
+            {
+              "id": "ema821",
+              "name": "EMA 8·21",
+              "pressed": "true"
+            },
+            {
+              "id": "rsi",
+              "name": "RSI",
+              "pressed": "true"
+            },
+            {
+              "id": "macd",
+              "name": "MACD",
+              "pressed": "true"
+            },
+            {
+              "id": "divergence",
+              "name": "다이버전스",
+              "pressed": "true"
+            },
+            {
+              "id": "fib",
+              "name": "피보나치",
+              "pressed": "true"
+            },
+            {
+              "id": "bands",
+              "name": "수렴·확산",
+              "pressed": "true"
+            },
+            {
+              "id": "vcp",
+              "name": "VCP",
+              "pressed": "true"
+            },
+            {
+              "id": "signals",
+              "name": "신호",
+              "pressed": "true"
+            },
+            {
+              "id": "rs",
+              "name": "상대강도",
+              "pressed": "true"
+            },
+            {
+              "id": "levels",
+              "name": "가격 레벨",
+              "pressed": "true"
+            }
+          ],
+          "facts": [
+            {
+              "id": "ma-short",
+              "text": "단기 역배열",
+              "title": "5·10·20 이동평균 순서, 종가는 5선 위"
+            },
+            {
+              "id": "ma-long",
+              "text": "중장기 역배열",
+              "title": "20·50·200 이동평균 순서"
+            },
+            {
+              "id": "trend",
+              "text": "하락 추세 4봉",
+              "title": "50일선(-40.4%)과 200일선(-44.1%) 아래 — 단기·장기 추세가 모두 아래쪽입니다"
+            },
+            {
+              "id": "profile",
+              "text": "매물대 아래",
+              "title": "POC $209.07~$218.54(거래의 10%), 가치 영역 $133.31~$237.48(70%), 최근 130봉"
+            },
+            {
+              "id": "rsi",
+              "text": "RSI 38",
+              "title": "30~70 사이"
+            },
+            {
+              "id": "macd",
+              "text": "MACD 0 위·확대",
+              "title": "막대 = MACD선 − 시그널선"
+            },
+            {
+              "id": "divergence",
+              "text": "약세 다이버전스 06/03",
+              "title": "RSI 79→74, 가격 $200.00→$232.63"
+            },
+            {
+              "id": "fib",
+              "text": "피보 78.6% 근처",
+              "title": "$81.42, 상승폭($23.46~$294.30) 기준"
+            },
+            {
+              "id": "bands",
+              "text": "밴드 확산",
+              "title": "마지막 수렴 10/02~10/08"
+            }
+          ],
+          "studyPanes": [
+            {
+              "label": "RSI 14  38.3",
+              "canvases": 7
+            },
+            {
+              "label": "MACD 12·26·9  -18.04",
+              "canvases": 7
+            },
+            {
+              "label": "상대강도 ÷ S&P 500  545.7",
+              "canvases": 7
+            }
+          ],
+          "canvases": 7
+        },
+        "rsiOffUsingMirror": true,
+        "nextFocus": "MACD"
+      },
+      "priceFixtureDeliveries": 1
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chart": {
+        "title": "SNDK 일봉",
+        "status": "2026-12-02 종가 $90.07 (-4.05%)",
+        "canvas": {
+          "width": 334,
+          "height": 440,
+          "count": 7,
+          "label": "캔들 차트와 거래량, 이동평균, 매물대, 추세 구간"
+        },
+        "asOf": "2026-12-02",
+        "close": 90.06999969482422,
+        "previous": 93.87000274658203,
+        "dayPct": -4.048154831758732
+      },
+      "ticker": {
+        "hero": "$90.07",
+        "heroDataset": {},
+        "year": "SNDK 1년 종가, 12/2 종가 $90.07 · 장중 고점 대비 -69.4% · 200일선(점선) 대비 -44.1%. 기술적 분석에서 보기",
+        "yearWidth": 342,
+        "role": "button",
+        "svg": "0 0 342 140"
+      },
+      "ai": {
+        "caption": null,
+        "toolHeader": [
+          "【SNDK 샌디스크 완료된 일봉 22거래일】",
+          "SNDK 구간 요약(2026-11-02~2026-12-02): 첫 종가 $134.38 → 끝 종가 $90.07, 변화 -33.0% · 구간 고가 $144.91(2026-11-02) · 구간 저가 $67.02(2026-11-25)"
+        ],
+        "toolError": null,
+        "asOf": "2026-12-02 종가",
+        "providerType": "function",
+        "direct": {
+          "symbol": null,
+          "stamps": 0,
+          "completed": 0,
+          "last": null
+        },
+        "shared": {
+          "symbol": "SNDK",
+          "stamps": 453,
+          "completed": 453,
+          "last": "2026-12-02"
+        },
+        "captionUsingSharedPayload": "2026-12-02 종가 90.07, 50일선 대비 -40.4%, 200일선 대비 -44.1%, 52주 장중 고점 대비 -69.4%, 차트 상태: 200일선 아래 — 셋업 해당 없음. 완료된 일봉 기준이며 장중 봉은 제외했습니다. 상태가 바뀌는 조건: 200일선 161.11 회복과 50일선 151.00 상향 여부 확인."
+      },
+      "studies": {
+        "enabled": {
+          "controls": [
+            {
+              "id": "ma",
+              "name": "이동평균",
+              "pressed": "true"
+            },
+            {
+              "id": "profile",
+              "name": "매물대",
+              "pressed": "true"
+            },
+            {
+              "id": "trend",
+              "name": "추세 구간",
+              "pressed": "true"
+            },
+            {
+              "id": "ema821",
+              "name": "EMA 8·21",
+              "pressed": "true"
+            },
+            {
+              "id": "rsi",
+              "name": "RSI",
+              "pressed": "true"
+            },
+            {
+              "id": "macd",
+              "name": "MACD",
+              "pressed": "true"
+            },
+            {
+              "id": "divergence",
+              "name": "다이버전스",
+              "pressed": "true"
+            },
+            {
+              "id": "fib",
+              "name": "피보나치",
+              "pressed": "true"
+            },
+            {
+              "id": "bands",
+              "name": "수렴·확산",
+              "pressed": "true"
+            },
+            {
+              "id": "vcp",
+              "name": "VCP",
+              "pressed": "true"
+            },
+            {
+              "id": "signals",
+              "name": "신호",
+              "pressed": "true"
+            },
+            {
+              "id": "rs",
+              "name": "상대강도",
+              "pressed": "true"
+            },
+            {
+              "id": "levels",
+              "name": "가격 레벨",
+              "pressed": "true"
+            }
+          ],
+          "facts": [
+            {
+              "id": "ma-short",
+              "text": "단기 역배열",
+              "title": "5·10·20 이동평균 순서, 종가는 5선 위"
+            },
+            {
+              "id": "ma-long",
+              "text": "중장기 역배열",
+              "title": "20·50·200 이동평균 순서"
+            },
+            {
+              "id": "trend",
+              "text": "하락 추세 4봉",
+              "title": "50일선(-40.4%)과 200일선(-44.1%) 아래 — 단기·장기 추세가 모두 아래쪽입니다"
+            },
+            {
+              "id": "profile",
+              "text": "매물대 아래",
+              "title": "POC $209.07~$218.54(거래의 10%), 가치 영역 $133.31~$237.48(70%), 최근 130봉"
+            },
+            {
+              "id": "rsi",
+              "text": "RSI 38",
+              "title": "30~70 사이"
+            },
+            {
+              "id": "macd",
+              "text": "MACD 0 위·확대",
+              "title": "막대 = MACD선 − 시그널선"
+            },
+            {
+              "id": "divergence",
+              "text": "약세 다이버전스 06/03",
+              "title": "RSI 79→74, 가격 $200.00→$232.63"
+            },
+            {
+              "id": "fib",
+              "text": "피보 78.6% 근처",
+              "title": "$81.42, 상승폭($23.46~$294.30) 기준"
+            },
+            {
+              "id": "bands",
+              "text": "밴드 확산",
+              "title": "마지막 수렴 10/02~10/08"
+            }
+          ],
+          "studyPanes": [
+            {
+              "label": "RSI 14  38.3",
+              "canvases": 7
+            },
+            {
+              "label": "MACD 12·26·9  -18.04",
+              "canvases": 7
+            },
+            {
+              "label": "상대강도 ÷ S&P 500  545.7",
+              "canvases": 7
+            }
+          ],
+          "canvases": 7
+        },
+        "rsiOffUsingMirror": true,
+        "nextFocus": "MACD"
+      },
+      "priceFixtureDeliveries": 1
+    }
+  ],
+  "componentCases": {
+    "relative": {
+      "title": "최근 62거래일 상대 수익률 (시작일 = 100)",
+      "caption": "2026-08-14~2026-11-11 완료된 일봉 종가 기준입니다. 끝 날짜가 본문 수치의 기준일과 다르면 값도 다릅니다. 통화·시장이 다르면 각 시장의 현지 가격으로 계산했습니다.",
+      "legend": [
+        "NVDA +6.2%",
+        "WMT +5.7%"
+      ],
+      "commonDates": 63,
+      "rawPair": 6.182531894013743,
+      "screenerAdjusted63": 10.61
+    },
+    "tickerRecovery": {
+      "first": {
+        "hidden": true,
+        "reads": 1
+      },
+      "retrySame": {
+        "hidden": true,
+        "reads": 1
+      },
+      "afterReset": {
+        "hidden": false,
+        "reads": 2,
+        "label": "NVDA 1년 종가, 11/11 종가 108.2. 기술적 분석에서 보기"
+      },
+      "availableCloses": 83
+    },
+    "krFallback": {
+      "nativeChartBars": 83,
+      "chartSource": "naver-fchart",
+      "aiVisualAvailable": false
+    },
+    "avwap": {
+      "missingAt": "2026-01-02",
+      "missingInDomain": null,
+      "pointsSent": [
+        {
+          "time": "2026-01-01",
+          "value": 109.33333333333331
+        },
+        {
+          "time": "2026-01-03",
+          "value": 104.66666666666666
+        }
+      ],
+      "whitespacePointSent": false
+    },
+    "compareReopen": {
+      "requests": 2,
+      "afterReads": {
+        "lines": [
+          {
+            "title": "SPY",
+            "points": 83
+          },
+          {
+            "title": "SPY",
+            "points": 83
+          }
+        ],
+        "pressed": "true",
+        "tableRows": 2
+      },
+      "afterRemove": {
+        "lines": [
+          {
+            "title": "SPY",
+            "points": 83
+          }
+        ],
+        "pressed": "false",
+        "tableRows": 0
+      }
+    }
+  },
+  "errors": []
+}

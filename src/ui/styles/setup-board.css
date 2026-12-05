@@ -2,6 +2,7 @@
    스크리너 state cells and 돌파 대기 cards. */
 .setup-board { margin-top: 16px; }
 .setup-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.setup-board__read { margin: 0 0 8px; font-size: var(--fs-reading, 14px); line-height: 1.6; color: var(--color-text-primary); }
 .setup-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-element); background: var(--color-background-card); border: 1px solid var(--color-border-muted, rgba(var(--ink-rgb), 0.08)); }
 .setup-tile__label, .setup-tile__note { font-size: 12px; color: var(--color-text-secondary); }
 .setup-tile__value { font-size: var(--fs-xl); font-weight: 600; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }

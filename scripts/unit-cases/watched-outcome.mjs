@@ -17,9 +17,9 @@ export default async function run({ load, fail }) {
     guidance: [{ label: '4분기 매출', value: '$3.900 billion +/- 5%', text: '회사는 4분기 매출 성장이 더 가속할 것으로 예상합니다.' }] };
   const calendar = { earnings: [{ symbol: 'MRVL', date: '2026-12-01', hour: 'amc', epsEstimate: 1.1133, indexWeight: 0.2, epsActual: null }] };
   const result = earningsOutcome({ symbol: 'MRVL', date: '2026-12-01', hour: 'amc' }, { briefs: { briefs: [brief] }, calendar });
-  if (outcomeLine(result) !== '결과 · EPS 예상 대비 -0.3%, 가이던스 4분기 매출 39억 달러 ±5%, 시간외 -5.1%') fail(`watched: report result line (got "${outcomeLine(result)}")`);
+  if (outcomeLine(result) !== '결과 · EPS 예상 대비 -0.3%, 회사 전망 4분기 매출 39억 달러 ±5%, 시간외 -5.1%') fail(`watched: report result line (got "${outcomeLine(result)}")`);
   const awaiting = earningsOutcome({ symbol: 'MRVL', date: '2026-12-01', hour: 'amc' }, { briefs: { briefs: [] } });
-  if (awaiting.phase !== 'awaiting' || !/결과 반영 전/.test(awaiting.said.text)) fail(`watched: awaiting wording before the brief (got ${JSON.stringify(awaiting)})`);
+  if (awaiting.phase !== 'awaiting' || !/발표됨$/.test(awaiting.said.text)) fail(`watched: awaiting wording before the brief (got ${JSON.stringify(awaiting)})`);
   if (outcomeLine(eventOutcome({ access: 'closed' })) !== '결과 · 진행됨, 발언 기록 없음(비공개)') fail('watched: a closed hearing says it happened with no record');
   const cpi = releaseOutcome({ id: 'us-cpi', date: '2026-12-10' }, [{ id: 'us-cpi', date: '2026-12-10', items: [{ label: 'CPI 전년 대비', valueText: '3.1%' }] }]);
   if (outcomeLine(cpi) !== '결과 · CPI 전년 대비 3.1%') fail(`watched: a release prints its figure (got "${outcomeLine(cpi)}")`);

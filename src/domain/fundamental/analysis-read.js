@@ -10,11 +10,12 @@ import { FUNDAMENTAL_BASIS, trailingRowFundamentals } from './trailing-year.js';
 import { fiscalMetrics as fiscalMetricsOf } from './peer-read.js';
 import { countOpenSessionsBetween, dateInTimezone } from '../market/session/market-calendar.js';
 import { consensusView, corroboratedReportDay, CONSENSUS_PRICE_MAX_AGE_DAYS } from './consensus-read.js';
-import { awaitingEarningsFor, awaitingText, nextEarningsFor, SESSION_WORDS, whenText } from './earnings-schedule.js';
+import { awaitingEarningsFor, awaitingText, countdownText, earningsMoment, nextEarningsFor, SESSION_WORDS, whenText } from './earnings-schedule.js';
 import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { formatUsdShort } from './fiscal-read.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { priceToSalesView } from './price-to-sales.js';
+import { oneOffQuarters } from './quarter-read.js';
 
 const subject = (word) => `${word}${hasFinalConsonant(word) ? '이' : '가'}`;
 // v58.74 (text audit): the DuPont sentence names the driver; one clause says what that driver's change means.
@@ -304,8 +305,10 @@ export function buildEarningsSchedule({ symbol, calendar = null, consensus = nul
     // The moment in the one earnings wording (US day and session, the Korean day when the session is known); "오늘" was
     // the US day, which in Korea is often yesterday.
     const moment = whenText(next);
+    // The countdown is the one owner's (earnings-moment.js countdownText, Korean days), as 개요 prints it; `sessions` stays data.
+    const countdown = countdownText(earningsMoment(next), nowMs);
     return { state: 'scheduled', date: next.date, hour, sessions, lastReported,
-      text: `다음 실적 ${moment}${next.date === today ? '' : `, ${sessions}거래일 후`}` };
+      text: `다음 실적 ${moment}${countdown ? `, ${countdown}` : ''}` };
   }
   // The report evening: the calendar's time passed, no result row and no brief yet. It is not "nothing scheduled".
   const awaiting = today ? awaitingEarningsFor(calendar, sym, { nowMs, reportDay: lastReported }) : null;
@@ -331,16 +334,19 @@ export function buildSurpriseRead(consensus = null, { quarters = [] } = {}) {
   const parsed = String(consensus?.hist || '').split(';').map((part) => part.split(':'))
     .filter((cells) => /^\d{4}-\d{2}$/.test(cells[0] || '') && finite(cells[1]) != null && finite(cells[2]) != null)
     .map(([month, eps, est]) => ({ month, sec: secQuarterLabel(month, quarters), actual: finite(eps), estimate: finite(est) }));
+  // A quarter whose filed net income carries a gain outside the business (quarter-read.js oneOffQuarters) is marked, and
+  // the average surprise is taken without it: CRM's 2026-07 investment gain read as an EPS beat of +110.6%.
+  const oneOff = new Map(oneOffQuarters(quarters).map((item) => [item.label, item]));
   const rows = parsed.map(({ month, sec, actual, estimate }) => {
     const quarter = sec && parsed.filter((row) => row.sec === sec).length === 1 ? sec : month;
-    return { quarter, sourceQuarter: month, actual, estimate, surprise: surprisePct(actual, estimate) };
+    return { quarter, sourceQuarter: month, actual, estimate, surprise: surprisePct(actual, estimate), oneOff: (sec && oneOff.get(sec)) || null };
   }).reverse();
   if (!rows.length) return null;
   const beats = rows.filter((row) => row.actual > row.estimate).length;
   const misses = rows.filter((row) => row.actual < row.estimate).length;
-  const surprises = rows.map((row) => row.surprise).filter((value) => value != null);
+  const surprises = rows.filter((row) => !row.oneOff).map((row) => row.surprise).filter((value) => value != null);
   const average = surprises.length ? surprises.reduce((a, b) => a + b, 0) / surprises.length : null;
-  return { rows, beats, misses, average, latest: rows.at(-1), asOf: String(consensus?.asOf || '').slice(0, 10) || null };
+  return { rows, beats, misses, average, oneOffCount: rows.filter((row) => row.oneOff).length, latest: rows.at(-1), asOf: String(consensus?.asOf || '').slice(0, 10) || null };
 }
 
 /** What a capital-return sum covers (buildMarginCashRead returnedBasis), for the cards that print it. */

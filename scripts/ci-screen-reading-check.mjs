@@ -369,7 +369,8 @@ await section('lane B: per-subject readings', async () => {
   check('v60.85 the 종목 packet takes the story line for a missing business description and the latest earnings report as a fact; the report figures are packet figures',
     storied?.lines.includes('사업: 메모리 반도체를 만드는 회사입니다. (10/28 조사 당시)') && !storied.lines.includes('사업: 사업 설명 자료 없음')
       && buildSubjectPacket('stock', { company: MEGACAP, regime, story: { oneLine: '다른 줄', researchedAt: '2026-10-28' } }).lines.some((line) => line.startsWith('사업: 스마트폰과'))
-      && reported?.lines.includes('최근 실적 발표(11/17): 매출 예상 대비 +2.5%. 발표 후 첫 거래일 -4.2%.') && reported.key !== mega.key
+      // v60.86: the result is resultPlain's one sentence, and a good result met by a fall names the gap.
+      && reported?.lines.includes('최근 실적 발표(11/17): 매출이 예상보다 2.5% 높음. 발표 후 첫 거래일 -4.2%. 숫자는 예상보다 좋았는데 주가는 내렸습니다.') && reported.key !== mega.key
       && buildSubjectPacket('stock', { company: MEGACAP, regime, report: { kind: 'fomc', eventDate: '2026-11-17' } }).lines.every((line) => !line.startsWith('최근 실적 발표'))
       && validateSubjectReading(quoted, reported).issues.length === 0, JSON.stringify([storied?.lines, reported?.lines, validateSubjectReading(quoted, reported)]));
   // v60.85: a KRX listing has no filed fiscal year; its 재무 line is 재무 한눈에's own figures (moneyGlance on the researched

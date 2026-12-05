@@ -332,7 +332,7 @@ assert.ok(!host.textContent.includes('AEHR —'), 'P1627 the earlier pending iss
   const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
   const consensus = { asOf: new Date().toISOString(), trailing: { lastReportedAt: '8/26/2026' }, hist: '2026-07:2.22:2.09;2026-04:1.87:1.7;2026-01:1.4:1.45' };
   const scheduled = read.buildEarningsSchedule({ symbol: 'CAPX', calendar: { status: 'current-reference', upcoming: { CAPX: `${day(20)}|amc` }, earnings: [] }, consensus });
-  assert.ok(scheduled.state === 'scheduled' && /거래일 후$/.test(scheduled.text) && scheduled.text.includes('장 마감 후'), 'v58.75 a dated row reads with its session count');
+  assert.ok(scheduled.state === 'scheduled' && /, D-\d+$/.test(scheduled.text) && scheduled.text.includes('장 마감 후'), 'v58.75 a dated row reads with its countdown (v60.86: the one Korean-day countdown, earnings-moment.js)');
   const unconfirmed = read.buildEarningsSchedule({ symbol: 'CAPX', calendar: { status: 'current-reference', upcoming: {}, earnings: [{ symbol: 'CAPX', date: day(-30) }], weekEnd: day(5) }, consensus });
   assert.equal(unconfirmed.text, '직전 발표 8/26, 다음 실적 일정 미확정', 'v58.75 without a dated row the last report is stated and no date is projected');
   // v60.85: an earnings brief newer than the consensus row's date is the last report; the calendar row of that day is not "next".

@@ -51,5 +51,25 @@ export function earningsMoment(next) {
   return { usDate: date, day: date, kstDate: null, slot: 1, session, atMs, text, passed: session ? text : `${us} 미국 시간`, kstLed: text };
 }
 
+/**
+ * The one countdown to a report, on the Korean calendar the moment prints ('오늘' | 'D-5'), or '' once passed. 개요
+ * said "D-5" (Korean days) and 전망 "3거래일 후" (US sessions) for the same AVGO report.
+ * A report with no known time prints only its US day ("12/5(토) 미국 시간, 시각 미정"): it is counted on the New York
+ * calendar, and called "오늘" only while Korea is on that day too — the Korean today is often the next day (sweep I5, 12/5).
+ */
+export function countdownText(moment, nowMs = Date.now()) {
+  if (!moment?.day) return '';
+  const usOnly = !moment.kstDate;
+  const today = usOnly ? nyDay(nowMs) : kstDayHour(nowMs).date;
+  const days = Math.round((Date.parse(`${moment.day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+  // "오늘" only while the Korean and New York calendars agree on that day.
+  return days === 0 ? (!usOnly || kstDayHour(nowMs).date === moment.day ? '오늘' : '') : days > 0 ? `D-${days}` : '';
+}
+let NY_FORMAT = null;
+function nyDay(ms) {
+  NY_FORMAT ||= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+  return NY_FORMAT.format(new Date(ms));
+}
+
 /** A report's moment in the one wording (earningsMoment().text): '12/1(화) 장 마감 후 · 한국 12/2(수) 아침'. */
 export const whenText = (next) => earningsMoment(next)?.text || '';

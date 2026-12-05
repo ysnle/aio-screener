@@ -32,7 +32,7 @@ export function radarSvg(doc, model, { size = 340 } = {}) {
     const [lx, ly] = point(i, 126);
     const label = node(doc, 'text', { x: lx, y: ly - 6, 'text-anchor': Math.abs(lx - center) < 8 ? 'middle' : lx > center ? 'start' : 'end', class: 'regime-radar-label' }, axis.label);
     const value = node(doc, 'text', { x: lx, y: ly + 10, 'text-anchor': Math.abs(lx - center) < 8 ? 'middle' : lx > center ? 'start' : 'end', class: 'regime-radar-value' },
-      axis.now == null ? '없음' : `${axis.now}${axis.change5 == null ? '' : ` (${signedText(axis.change5, 0)})`}`);
+      axis.now == null ? '없음' : `${axis.now}${axis.change5 == null ? '' : ` (5일 ${signedText(axis.change5, 0)})`}`);
     const basis = `${axis.label}: ${axis.note}${RAW_TEXT[axis.id] && Number.isFinite(axis.raw) ? `, 지금 ${RAW_TEXT[axis.id](axis.raw)}` : ''}. ${axis.sample ? `이 값의 최근 ${axis.sample}거래일 중 위치(0~100, 가격 자체의 위치가 아님)` : '표본 부족'} ${axis.now ?? '없음'}, 5거래일 전 ${axis.values[1] ?? '—'}, 20거래일 전 ${axis.values[2] ?? '—'}`;
     label.setAttribute('data-basis', basis); value.setAttribute('data-basis', basis); // The keyboard stop is the table's dd row; a focusable <text> inside role=img was a hidden second stop
     if (axis.observed?.[0]) { label.setAttribute('data-observed-at', axis.observed[0]); value.setAttribute('data-observed-at', axis.observed[0]); }
@@ -47,6 +47,8 @@ export function radarSvg(doc, model, { size = 340 } = {}) {
   });
   return svg;
 }
+
+export const RADAR_SCALE_FACE = '숫자는 지난 1년 중 지금 위치(0 가장 나쁨, 100 가장 좋음), 괄호는 5거래일 전보다 바뀐 크기';
 
 export function renderRegimeRadar({ documentRef: doc, root, inputs, anchor, verdicts = [] }) {
   if (!doc || !anchor) return null;
@@ -80,7 +82,8 @@ export function renderRegimeRadar({ documentRef: doc, root, inputs, anchor, verd
     const item = el(doc, 'li', null); item.append(el(doc, 'span', null, `regime-radar-swatch ${cls}`), el(doc, 'span', text)); legend.append(item);
   });
   const side = el(doc, 'div', null, 'regime-radar-side');
-  side.append(legend);
+  // The numbers' unit on the face, once: a place in the factor's own year, not a grade or a price.
+  side.append(legend, el(doc, 'p', RADAR_SCALE_FACE, 'regime-radar-scale'));
   // The axis table sits beside the drawing (it was folded, leaving the right side empty on desktop).
   const table = el(doc, 'dl', null, 'regime-evidence regime-radar-table');
   for (const axis of model.axes) {

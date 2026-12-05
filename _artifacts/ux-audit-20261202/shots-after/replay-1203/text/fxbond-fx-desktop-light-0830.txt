@@ -1,0 +1,14 @@
+# fxbond-fx-desktop-light-0830 route=page-fxbond hash=#fxbond?view=fx docOverflowX=0 blocks=13
+[number strip n=7 y=0.16] div :: 금리와 환율 12/2 미국 종가 기준 · 12/3 종가 반영 중(S&P 500·나스닥 종합·나스닥 100·다우·러셀 2000·필라델피아 반도체 지수 대기)
+[chips n=0 y=0.24] div.sx-seg.page-views :: 금리 환율 자산군
+[headline sentence n=0 y=0.3] p#rates-fx-headline.rates-headline :: 달러가 강했는데도 원화는 달러 흐름만큼 약해지지 않았습니다 — 원화 고유 요인이 달러 강세를 상쇄했을 수 있습니다.
+[heading n=1 y=0.34] h2#rates-fx-title.briefing-h2 :: 달러, 원화, 엔화 — 최근 6개월
+[number strip n=4 y=0.37] article#macro-axis-korea.ind-row.macro-axis :: 환율 (원, 엔) 중립 원/달러 20일 -1.3% 원/달러·엔/달러 중립 범위 -2% +2%
+[fold FOLDED n=0 y=0.53] details#rates-axes-raw.ind-fold.ind-fold--raw-table :: 원자료 표 원·엔 관측값
+[number strip n=12 y=0.58] article#rates-krw-read.fx-krw :: 원화가 움직인 이유 — 달러 요인과 원화 고유 요인 원/달러 전체 -1.3% 달러 흐름 몫 +1.7% 달러 밖 요인 -3.0% 오른쪽(+)이 원화 약세, 왼쪽(−)이 원화 강세 11/3→12/2 20거래일, 원/달러 -1.3%(보합권), 달러 지수 +2.9%. 코스피 20거래일 +2.5% 계산 방법과 신뢰도
+[chart n=20 y=0.84] section.trend-card :: 원/달러 1,327.5원 12/2 종가 직전 거래일 종가 대비 +0.1%, 20거래일 -1.3%(원화 강세) 지금 1,322.6원, 12/3 22:51 한국 시간 관측, 08:00 기준 대비 -0.34% 1200원 1400원 1600원 7월 9월 11월
+[chart n=20 y=0.84] section.trend-card :: 달러 지수 (DXY) 104.84 12/2 종가 직전 거래일 종가 대비 +0.1%, 20거래일 +2.9% 지금 104.99, 12/3 22:41 한국 시간 관측, 08:00 기준 대비 +0.14% 95 100 105 7월 9월 11월
+[chart n=12 y=1.26] section.trend-card :: 엔/달러 160.71엔 12/2 종가 직전 거래일 종가 대비 -0.1%, 20거래일 +1.8%(엔 약세) 150엔 160엔 170엔 7월 9월 11월
+[number strip n=14 y=1.69] div.rates-guide.rates-other-fold :: 그 밖의 통화 12/2 종가 EUR/USD 1.0858 12/2 종가 GBP/USD 1.3015 12/2 종가 USD/CNY 6.6633 12/2 종가 AUD/USD 0.6623 12/2 종가
+[fold FOLDED n=0 y=1.9] details#rates-method.ind-fold.ind-fold--method :: 계산 방법 곡선, 환율 요인, 준칙, 지표 정의, 자산군 성과
+[fold FOLDED n=0 y=1.97] details.page-sources :: 데이터 출처

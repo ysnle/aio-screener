@@ -21,7 +21,7 @@ import { signedText, directionOf } from '../../domain/shared/number.js';
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
 import { BREADTH_SPEED_METHOD, measureFace } from '../../domain/market/breadth/breadth-face.js';
-import { BREADTH_AXES, BREADTH_MARKER_RULES, BREADTH_MARKER_WORDS, breadthMarkerCount, breadthMarkers } from '../../domain/market/breadth/breadth-markers.js';
+import { BREADTH_AXES, BREADTH_MARKER_RULES, BREADTH_MARKER_WORDS, breadthMarkers } from '../../domain/market/breadth/breadth-markers.js';
 import { waitingRows } from '../../domain/shared/verdict.js';
 import { indicatorRow, kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { historyWaitText } from './data-state.js';
@@ -29,6 +29,8 @@ import { renderMarketStructure } from './market-structure.js';
 import { indexMembers, stockFalls, STOCK_FALLS_METHOD } from '../../domain/market/breadth/stock-falls.js';
 import { MOVER_RULES, MOVER_WORDS, moverCounts, moverRatioSeries, moverRatios } from '../../domain/market/breadth/movers.js';
 import { fallBars } from './fall-bars.js';
+import { distanceFace } from '../../domain/market/regime/distance-face.js';
+import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
 
 // The screener rows in the store (the page re-renders on the screener slice, so rows arriving after mount repaint the
 // line); none before the screener loads.
@@ -231,6 +233,28 @@ function methodBody(doc, root, cards) {
 // The head panel: each axis with a known marker, its markers (state chip, name, the numbers that decided it) and, on
 // participation, the 200-day share's band; then the condition that changes the count's word. Markers waiting on their
 // series are the raw table's 수집 대기 rows, so an axis without a known marker is not drawn.
+/**
+ * The verdict close's own session under the head: what share of the counted stocks rose that day ("12/3 하루는 S&P 500
+ * 종목의 64%가 올랐습니다"), so the 50-day count beside it is read against the day. No line without that close's ratio.
+ */
+export function sessionShareText(ratio, asOf, scope = {}) {
+  if (!Number.isFinite(ratio) || !asOf) return '';
+  const pct = Math.round(ratio <= 1 ? ratio * 100 : ratio);
+  return `${shortDate(asOf)} 하루는 ${scope.sp500 ? 'S&P 500 종목' : '판정 대상 종목'}의 ${pct}%가 올랐습니다${pct < RULES.faces.halfPct ? '(절반 미만)' : ''}.`;
+}
+
+function paintSessionShare(doc, ratio, asOf, scope) {
+  const head = doc.getElementById('breadth-read');
+  if (!head) return;
+  let node = doc.getElementById('breadth-session-share');
+  const text = sessionShareText(ratio, asOf, scope);
+  if (!text) { node?.remove(); return; }
+  // Its own line under the verdict row (inside the row it sat beside the marker sentence as one run-on line).
+  const row = head.closest?.('.mk-sub-hero__row') || head;
+  if (!node) { node = el(doc, 'p', null, 'mk-sub-hero__day'); node.id = 'breadth-session-share'; row.insertAdjacentElement('afterend', node); }
+  node.textContent = text;
+}
+
 function paintMarkers(doc, read) {
   const host = doc.getElementById('breadth-markers');
   if (!host) return;
@@ -240,13 +264,16 @@ function paintMarkers(doc, read) {
     box.dataset.axis = axis.key;
     const lit = axis.shown.filter((row) => row.lit).length;
     const title = el(doc, 'h3', axis.name, 'bb-markers__title');
-    title.append(el(doc, 'span', `${lit}/${axis.shown.length} 켜짐`, 'bb-markers__tally'));
+    title.append(el(doc, 'span', `신호 ${lit}/${axis.shown.length}`, 'bb-markers__tally'));
     const list = el(doc, 'ul', null, 'bb-markers__list');
     for (const row of axis.shown) {
       const item = el(doc, 'li', null, 'bb-markers__item');
       item.dataset.marker = row.id;
       item.dataset.lit = String(row.lit);
-      item.append(el(doc, 'span', row.label, `sx-chip sx-chip--sm sx-chip--${row.lit ? 'warn' : 'neutral'} bb-markers__state`), el(doc, 'span', `${row.name}${row.counted ? '' : ' (참고)'}`, 'bb-markers__name'));
+      // A marker outside the count says so on hover, not as a "(참고)" tag on the face.
+      const name = el(doc, 'span', row.name, 'bb-markers__name');
+      if (!row.counted) name.title = '신호 개수에는 넣지 않고 함께 보는 지표입니다.';
+      item.append(el(doc, 'span', row.label, `sx-chip sx-chip--sm sx-chip--${row.lit ? 'warn' : 'neutral'} bb-markers__state`), name);
       if (row.value) item.append(el(doc, 'span', row.value, 'bb-markers__value'));
       list.append(item);
     }
@@ -260,6 +287,16 @@ function paintMarkers(doc, read) {
     return box;
   }), ...(axes.length && read.flip ? [el(doc, 'p', `약화 신호가 바뀌는 조건: ${read.flip}`, 'bb-markers__flip')] : []));
   host.hidden = !axes.length;
+}
+
+/** What 시장 폭's head and its 시장 구조 block say, for their bridge clause (bridges.js breadth-structure, leaders-breadth). */
+export function breadthBridgeInput(root) {
+  const interpretation = marketInterpretation(root);
+  const { inputs, regime } = interpretation;
+  const markers = regime?.available ? breadthMarkers(inputs.history, { through: regime.asOf }) : null;
+  const outlook = interpretation?.outlook;
+  const lead = (outlook?.items || []).find((item) => item.id === outlook?.leadId);
+  return { breadthSignalsOn: markers?.word ? markers.lit : null, structureLead: lead?.title || null };
 }
 
 export function renderBreadthBoard({ documentRef: doc, root }) {
@@ -293,8 +330,10 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // The head line is the marker count (breadth-markers.js, on the verdict's close): its word and how many markers are lit;
   // the panel under it is each axis's markers with the numbers that lit them, then the condition that changes the word.
   const markers = regime.available ? breadthMarkers(inputs.history, { through: regime.asOf }) : null;
-  set('breadth-read', markers?.word ? `${markers.word} — ${breadthMarkerCount(markers)}` : '');
+  // At most two figures in the head (DESIGN §1-2): the full count line stays on the markers panel.
+  set('breadth-read', !markers?.word ? '' : markers.lit ? `${markers.word} — 확인한 신호 ${markers.known}개 중 ${markers.lit}개 나타남` : `${markers.word} — 오르는 종목 수가 줄어드는 신호는 나타나지 않았습니다`);
   paintMarkers(doc, markers);
+  paintSessionShare(doc, regime.available ? sessionAdvanceRatio(inputs.history, regime.asOf) : null, regime.asOf, scope);
   // How many stocks are in the fall and how deep (stock-falls.js, the screener rows on the verdict's close) is participation
   // evidence: the first thing of that group below.
   const members = indexMembers(root?.AIO_ARCH?.getScreenerState?.('metadata.indexWeights') || null);
@@ -302,8 +341,10 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // The condition that changes the verdict: the nearest threshold of the rule (flipDistance, the rule's own numbers) and its
   // distance; without a measured lever the rule's first sentence. The whole rule is in the raw table.
   const d = axis?.flipDistance;
-  set('breadth-flip', d ? `판정이 바뀌는 조건: ${d.condition}${(d.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('')} 시장 폭 → ${d.towardLabel} · ${d.label}`
+  // The distance in plain words ("2%p 더 내리면 중립", distance-face.js); the signed label is the hover and the raw table's.
+  const flipNode = set('breadth-flip', d ? `판정이 바뀌는 조건: ${d.condition}${(d.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('')} · ${distanceFace(d)}`
     : axis?.flip ? `판정이 바뀌는 조건: ${String(axis.flip).match(/^.+?[.](?=\s|$)/)?.[0] || axis.flip}` : '');
+  if (flipNode) flipNode.title = d?.label ? `시장 폭 → ${d.towardLabel} · ${d.label}` : '';
   // The three market flows read from breadth and leadership, after the verdict and its AI reading.
   renderMarketStructure({ documentRef: doc, root, interpretation, anchor: doc.getElementById('breadth-chart-grid') || state?.closest?.('section') || null });
   const grid = doc.getElementById('breadth-chart-grid');

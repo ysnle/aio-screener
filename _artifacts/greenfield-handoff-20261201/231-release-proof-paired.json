@@ -1,0 +1,64 @@
+{
+  "sourceSha": "84bb753048e5eb03c08058f806733ec6f0e19658",
+  "deploymentRunId": 47511617137,
+  "proof": {
+    "schemaVersion": "aio-release-attestation.v1",
+    "testedSha": "84bb753048e5eb03c08058f806733ec6f0e19658",
+    "appRevision": "v60.85",
+    "origin": "event-briefs",
+    "releaseMode": "direct",
+    "runId": "47511061599",
+    "repository": "ysnle/aio-screener",
+    "workerDeploy": {
+      "dataPlane": false,
+      "aiProxy": false
+    },
+    "attestedAt": "2026-12-05T10:48:35.372Z"
+  },
+  "zipDigest": "da6871aff3e874e78072fb8e1d4ab56ecfbec0bd87ef00ef271817fdb9a2f602",
+  "ci": {
+    "trusted": true,
+    "reason": "attested=84bb753048e5eb03c08058f806733ec6f0e19658 event=workflow_dispatch head=84bb753048e5eb03c08058f806733ec6f0e19658"
+  },
+  "pages": true,
+  "scope": {
+    "appRevision": true,
+    "releaseMode": true,
+    "codeSha": true
+  },
+  "codeBaseline": {
+    "http": [
+      200,
+      200,
+      200
+    ],
+    "rows": [
+      100,
+      100,
+      100
+    ],
+    "chainLength": 134,
+    "treesameCandidates": 121,
+    "base": "df74014933a7e814ad59af6af785367ec5391f23",
+    "chosen": {
+      "mode": "direct",
+      "codeSha": "84bb753048e5eb03c08058f806733ec6f0e19658",
+      "testedOn": "7c19097769790e53cada41bf69516a60f7c34dbf",
+      "reason": "code df74014933a7 has a successful full push CI on 7c1909776979"
+    },
+    "selected": [
+      {
+        "id": 47276981331,
+        "head_sha": "7c19097769790e53cada41bf69516a60f7c34dbf",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/ysnle/aio-screener/actions/runs/47276981331"
+      }
+    ]
+  },
+  "sameDeployment": true,
+  "bundleCount": 373,
+  "bundleMatching": 373,
+  "manifestMatchingGit": 10,
+  "manifestCount": 10
+}

@@ -9,13 +9,17 @@ import { readMarketRegime } from '../../../data/selectors/interpretation.js';
 import { marketInterpretation } from '../../../data/selectors/interpretation.js';
 import { renderNextSteps } from '../../components/page-flow.js';
 import { signedText, directionOf, finiteNumber as finite } from '../../../domain/shared/number.js';
-import { screenerRowsState } from '../../../data/shared-artifacts.js';
+import { refreshSharedArtifact, screenerRowsState } from '../../../data/shared-artifacts.js';
+import { MARKET_DAY } from '../../../data/artifact-registry.js';
+import { onRouteInputs } from '../../route-inputs.js';
 import { DATA_STATE_CHIPS } from '../../../domain/content/data-state.js';
 import { asOfChip } from '../../components/section-frame.js';
 import { legacyThemeDetailTarget } from '../../navigation/theme-detail.js';
 import { buildSectorEvidence, evidenceMethodText } from '../../../domain/themes/sector-evidence.js';
 import { evidenceTable, extremesTrack } from '../../components/evidence-table.js';
 import { el } from '../../components/dom.js';
+import { RULES } from '../../../domain/rules/thresholds.js';
+import { withSubjectParticle } from '../../../domain/content/korean-particle.js';
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../../data/consensus-estimates.js';
 import { EVIDENCE_TAB, dirColor, screenerRowMap } from './shared.js';
 import { QUADRANTS, readingOf, zoneKey, activeView, viewItems, shortSession, krCloseSession, writeSectorCardChip } from './rrg.js';
@@ -73,7 +77,17 @@ export function renderKrThemeArtifact({ documentRef, root, store }) {
   if (krClose) heading.append(asOfChip(documentRef, `${shortSession(krClose)} 종가`, `${shortSession(krClose)} 확정 종가 기준${read.usable.length > 12 ? `, 상위 6개와 하위 6개(전체 ${read.usable.length}개 중)` : ''}`));
   // One line of names, no bars (the stage list under it carries each theme's number).
   const names = (list) => list.map((theme) => theme.label).join('·');
-  host.replaceChildren(heading, el('p', read.usable.length >= 4 ? `한 달 중앙값으로 강한 쪽은 ${names(read.usable.slice(0, 3))}, 약한 쪽은 ${names(read.usable.slice(-2).reverse())}입니다.` : read.read, 'flow-lead'));
+  // The block's reading under the day (the korea-story head): which themes the month favoured, and where the Korean
+  // semiconductor theme — the one the US session above is about — sits among them.
+  const semi = read.usable.find((theme) => theme.id === 'semi');
+  const ranked = read.usable.slice(0, 3).concat(read.usable.slice(-2));
+  const half = read.usable.length / 2;
+  const semiClause = semi && !ranked.includes(semi) && Number.isFinite(semi.ret1m)
+    ? ` 위의 미국 반도체와 이어진 한국 반도체는 한 달 ${signedText(semi.ret1m, 1)}%로 테마 가운데 ${read.usable.indexOf(semi) < half ? '앞쪽' : '뒤쪽'}입니다.` : '';
+  const lead = el('p', read.usable.length >= 4 ? `테마로 보면 한 달 새 ${withSubjectParticle(names(read.usable.slice(0, 3)))} 앞서고 ${withSubjectParticle(names(read.usable.slice(-2).reverse()))} 뒤처졌습니다.${semiClause}` : read.read, 'flow-lead');
+  // 테마와 섹터 › 한국's head is the day (themes.js korea-story); this line heads only while that block is empty.
+  if (!documentRef.getElementById('korea-story')?.querySelector?.('[data-headline]')) lead.dataset.headline = '';
+  host.replaceChildren(heading, lead);
   syncKrLiveBlocks(documentRef, root); // v58.75
 }
 
@@ -131,9 +145,12 @@ export function syncKrLiveBlocks(documentRef, root) {
   const liveFold = documentRef.getElementById('kr-theme-live-detail-fold');
   if (liveFold && liveFold.dataset.aioLive !== String(live)) {
     liveFold.dataset.aioLive = String(live);
-    liveFold.open = live;
+    // The quote-basis member rows are the detail's raw table (the face is the close table above it), so the fold is
+    // closed and named as one; the closed-market case names its basis, not what is missing (DESIGN §6.1-8).
+    liveFold.dataset.foldKind = 'raw-table';
+    liveFold.open = false;
     const label = liveFold.querySelector(':scope > summary');
-    if (label) label.textContent = live ? '장중 시세 기준 상세' : '장중 시세 기준 상세 — 지금은 국내 장중 시세가 없어 위 확정 종가 표로 봅니다';
+    if (label) label.textContent = live ? '원자료 표 — 장중 시세 기준 종목별 등락' : '원자료 표 — 지난 장 시세 기준 종목별 등락';
   }
 }
 // The Korean theme detail's completed-close member table (published screener rows), above the live-quote detail.
@@ -152,11 +169,15 @@ export function renderKrCloseDetail({ documentRef, root, store, themeId }) {
   heading.className = 'thp-detail-heading';
   const covered = list.filter((member) => member.row).length;
   const krClose = krCloseSession(store?.getState?.()?.screener?.rows || []);
-  heading.textContent = `${KR_THEME_LABEL_OF(themeId)}, 구성 종목 ${list.length}개 중 확정 종가 기록 ${covered}개`;
+  heading.textContent = `한국 ${KR_THEME_LABEL_OF(themeId)}, 구성 종목 ${list.length}개${covered && covered < list.length ? `(종가 있는 종목 ${covered}개)` : ''}`;
   host.replaceChildren(heading);
   if (covered) {
+    // The head's day size reads the ledger's per-stock returns (detail.js memberHead); the ledger lands through the one
+    // input signal (shared-artifacts.js announceInput) and the open panel repaints on it.
+    if (!root?.[MARKET_DAY.key]) refreshSharedArtifact(root, MARKET_DAY).catch(() => {});
+    onRouteInputs(root, 'themes', [MARKET_DAY.key], () => { if (host.isConnected && !host.hidden) renderKrCloseDetail({ documentRef, root, store, themeId }); }, 'themes-kr-close-detail');
     const teach = themeTeachFor({ root, store, market: 'KR', themeId });
-    const table = memberTable(documentRef, root, list, { onSort: () => renderKrCloseDetail({ documentRef, root, store, themeId }), ariaLabel: `한국 ${KR_THEME_LABEL_OF(themeId)} 구성 종목 표`, basisDate: krClose ? `${shortSession(krClose)} 한국 종가 기준` : null, roles: teach?.roles || null });
+    const table = memberTable(documentRef, root, list, { onSort: () => renderKrCloseDetail({ documentRef, root, store, themeId }), ariaLabel: `한국 ${KR_THEME_LABEL_OF(themeId)} 구성 종목 표`, basisDate: krClose ? `${shortSession(krClose)} 한국 종가 기준` : null, roles: teach?.roles || null, headLead: true });
     const roleFold = memberRoleParts(documentRef, teach, list);
     host.append(table.lead, table.region, table.basis, ...(roleFold ? [roleFold] : []));
   } else {
@@ -270,6 +291,25 @@ export function sectorEvidenceOf(root, store, items) {
   return { ...evidence, labels, rotationSession: usCloseSession(root), revisionsAsOf: earnings?.available ? earnings.asOf : null };
 }
 
+/**
+ * The sector table's reading: which sectors ran ahead of and behind the index over the month (names only) and what the
+ * index-wide 52-week extremes add — many members near their highs under a pressed index means the many hold while a few
+ * large names press it. Two sentences, at most two figures. '' without the 1-month gaps.
+ */
+export function sectorEvidenceRead(evidence) {
+  const label = (row) => evidence.labels?.get?.(row.symbol) || row.label;
+  const ranked = (evidence?.sectors || []).filter((row) => row.rel1m != null).sort((a, b) => b.rel1m - a.rel1m);
+  if (ranked.length < 4) return '';
+  const first = `1개월로 보면 ${withSubjectParticle(ranked.slice(0, 2).map(label).join('·'))} 지수보다 강하고 ${withSubjectParticle(ranked.slice(-2).reverse().map(label).join('·'))} 약합니다.`;
+  const total = evidence.total || {};
+  const { nearRatio, nearMin } = RULES.faces;
+  const second = Number.isFinite(total.near) && Number.isFinite(total.low) && total.near >= total.low * nearRatio && total.near >= nearMin
+    ? `52주 고점 가까이 있는 종목이 ${total.near}개로 저점 근처(${total.low}개)보다 훨씬 많아, 지수가 눌려도 많은 종목은 버티고 있습니다.`
+    : Number.isFinite(total.near) && Number.isFinite(total.low) && total.low >= total.near * nearRatio && total.low >= nearMin
+      ? `52주 저점 가까이 있는 종목이 ${total.low}개로 고점 근처(${total.near}개)보다 훨씬 많아, 약세가 넓게 퍼져 있습니다.` : '';
+  return [first, second].filter(Boolean).join(' ');
+}
+
 // The 11 sectors × the evidence beside price, one table (components/evidence-table.js): the whole index's near-low /
 // near-high counts as one two-sided bar above it (low left, high right).
 export function renderSectorEvidence(documentRef, root, host, evidence) {
@@ -280,12 +320,13 @@ export function renderSectorEvidence(documentRef, root, host, evidence) {
   host.dataset.dates = [evidence.session && `종목 비율·1개월 ${shortSession(evidence.session)} 종가`, evidence.rotationSession && `회전 ${shortSession(evidence.rotationSession)} 종가`, evidence.revisionsAsOf && `추정 ${shortSession(evidence.revisionsAsOf)}`].filter(Boolean).join(' · ');
   const { total } = evidence;
   const head = el(documentRef, 'p', null, 'thp-perf-basis');
-  head.append(el(documentRef, 'span', `저점 근처 ${total.low} · 고점 근처 ${total.near} / ${total.measured}종목 `));
+  head.append(el(documentRef, 'span', `52주 저점 근처 ${total.low} · 고점 근처 ${total.near} / ${total.measured}종목 `));
   if (total.share != null) head.prepend(extremesTrack(documentRef, total, 100));
   const region = evidenceTable(documentRef, evidence.sectors, { quadrant: true, rowKey: (row) => row.symbol, ariaLabel: '섹터별 가격 밖의 근거 표, 가로 스크롤',
     nameOf: (row) => `${row.symbol} ${evidence.labels.get(row.symbol) || row.label}` });
   host.title = evidenceMethodText(evidence.minMeasured, 'S&P 500 구성 종목', '섹터 ETF − SPY');
-  host.append(head, region);
+  const read = sectorEvidenceRead(evidence);
+  host.append(...(read ? [el(documentRef, 'p', read, 'flow-lead thp-sector-read')] : []), head, region);
   writeSectorCardChip(documentRef, root);
 }
 
@@ -354,6 +395,26 @@ export function createChip(documentRef, item, root) {
   return chip;
 }
 
+/**
+ * The 요약 head when no day sentence leads: which sectors lead the index, which are losing pace, and what the count of
+ * leaders says (narrow or broad). '' without a leading or improving sector.
+ */
+export function rotationQuadrantHead(root, groups, total) {
+  const names = (key) => (groups.get(key) || []).filter((item) => item?.referenceOnly !== true).map((item) => themeItemLabel(root, item)).filter(Boolean);
+  const ahead = names('Leading'), catching = names('Improving');
+  if ((!ahead.length && !catching.length) || !total) return '';
+  const fading = names('Weakening').slice(0, 2);
+  if (!ahead.length) return `지수보다 앞선 섹터는 없습니다. 따라잡는 쪽은 ${catching.slice(0, 3).join('·')}이고, 그 섹터가 지수를 앞서는지가 다음 확인할 것입니다.`;
+  // The leading sectors are the head (HEAD_MAX_CHARS); the fading ones open the sentence after it.
+  const first = `지수보다 앞선 섹터는 ${ahead.slice(0, 3).join('·')}입니다.${fading.length ? ` 힘이 빠지는 쪽은 ${fading.join('·')}입니다.` : ''}`;
+  // Why (who leads the rise) and what next (whether the catching-up sectors join), without another figure.
+  const next = catching.length ? ` 따라잡는 ${withSubjectParticle(catching.slice(0, 2).join('·'))} 앞선 쪽에 합류하는지가 다음 확인할 것입니다.` : ' 앞선 섹터가 늘어나는지가 다음 확인할 것입니다.';
+  const second = ahead.length * 3 <= total
+    ? `앞선 섹터가 ${total}개 중 ${ahead.length}개뿐이라 오름세를 일부 업종이 주도하는 쪽입니다.`
+    : `${total}개 중 ${ahead.length}개가 앞서 오름세가 여러 업종에 퍼져 있습니다.`;
+  return `${first} ${second}${next}`;
+}
+
 export function renderThemes({ documentRef, root, store, route }) {
   if (route !== 'themes') return;
   const container = documentRef?.getElementById('rrg-quadrant-cards');
@@ -406,7 +467,8 @@ export function renderThemes({ documentRef, root, store, route }) {
     if (viewTabs) viewTabs.hidden = false; // The scope also drives the bars, so it stays without a judged sector
     const read = documentRef.getElementById('rrg-rotation-read');
     const close = usCloseSession(root);
-    if (read && !('headline' in read.dataset)) read.textContent = `섹터 회전은 최신 확정 종가의 상대강도 기록이 들어오면 표시합니다${close ? ` (지금 기록은 ${shortSession(close)} 종가까지)` : ''} — 그 전에는 아래 S&P 500 지도와 세부 테마 순위로 읽습니다.`;
+    // Without a judged sector the head points at the blocks that do read the day; the wait itself is no face sentence.
+    if (read && !('rotationDay' in read.dataset)) { read.textContent = `${close ? `${shortSession(close)} 종가까지 ` : ''}테마 흐름은 아래 S&P 500 지도와 세부 테마 순위에 있습니다.`; read.dataset.headline = ''; }
     return;
   }
   if (chartBlock) chartBlock.hidden = false;
@@ -447,8 +509,11 @@ export function renderThemes({ documentRef, root, store, route }) {
   const read = documentRef.getElementById('rrg-rotation-read');
   const detail = documentRef.getElementById('rrg-rotation-detail');
   // The head is the rotation block's day sentence (themes-rotation.js); this ~50-session reading heads only without it.
-  const headed = !!read && 'headline' in read.dataset;
-  if (read && !headed) read.textContent = flow.read;
-  if (detail) { detail.textContent = flow.read; detail.hidden = !headed; }
+  const headed = !!read && 'rotationDay' in read.dataset;
+  // Without the day sentence the head is the quadrants in two short sentences (two figures at most); the whole
+  // ~50-session reading with its basis and counts then sits under the scatter.
+  const quadHead = !headed ? rotationQuadrantHead(root, groups, classifiedCount) : '';
+  if (read && !headed) { read.textContent = quadHead || flow.read; read.dataset.headline = ''; }
+  if (detail) { detail.textContent = flow.read; detail.hidden = !headed && !quadHead; }
   renderNextSteps(documentRef, documentRef.getElementById('themes-next'), flow.next);
 }

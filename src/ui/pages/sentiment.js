@@ -9,6 +9,7 @@ import { renderMarketTemperature } from '../components/market-temperature.js';
 import { MACRO_HISTORY } from '../../data/artifact-registry.js';
 import { requestResearchReference } from '../../data/research-reference.js';
 import { paintResearchSection } from '../components/research-reference.js';
+import { fundFlowRead } from '../../domain/market/sentiment/fund-flow-read.js';
 
 // The page is the sentiment board (../components/sentiment-board.js): the shared 심리 verdict, indicator rows and charts.
 // P1412 (Codex structural review): the board's inputs come from one adapter, collectMarketInputs
@@ -59,7 +60,7 @@ export function createSentimentPage({ documentRef, evidenceStore, store } = {}) 
       // putting money in or taking it out, beside the survey and price readings of mood. Never part of the 심리 verdict.
       let flows = null;
       const paintFlows = () => { flows = paintResearchSection(documentRef, documentRef?.defaultView || globalThis, { id: 'sentiment-research-flows', title: '자금 흐름과 포지션', groups: ['fund-flows'],
-        anchor: documentRef?.getElementById('sentiment-chart-grid')?.closest('section') || null }); };
+        lead: (view) => fundFlowRead(view?.rows), anchor: documentRef?.getElementById('sentiment-chart-grid')?.closest('section') || null }); };
       paintFlows();
       requestResearchReference(documentRef?.defaultView || globalThis, () => { if (active) paintFlows(); });
       bag.add(() => flows?.remove());

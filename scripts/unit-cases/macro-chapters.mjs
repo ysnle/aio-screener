@@ -113,7 +113,7 @@ export default async function run({ load, fail }) {
   const { buildLiquidityGrowthGroups } = await load('src/domain/macro/liquidity-growth.js');
   const mh = mhOf({ sofr: obs(days, () => 3.95), reverseRepo: obs(days, () => 0.4, 'usd-billions'), fedBalanceSheet: obs(weeks, () => 6.7e6, 'usd-millions'), treasuryAccount: obs(weeks, () => 9e5, 'usd-millions') });
   const chapter = buildMacroChapters({ macroHistory: mh }).chapters.find((row) => row.id === 'plumbing');
-  ok(chapter && !chapter.verdicts.some((item) => item.id === 'plumbing') && chapter.detail.some(([label]) => label === 'SOFR − IORB 판정') && !buildLiquidityGrowthGroups(mh).some((group) => group.id === 'liquidity'), 'structure: 자금 배관 chapter with a verdict replaces the liquidity card group');
+  ok(chapter && !chapter.verdicts.some((item) => item.id === 'plumbing') && chapter.waitingRows?.some(([label]) => label === '단기 자금 금리 차(SOFR − IORB) 판정') && !buildLiquidityGrowthGroups(mh).some((group) => group.id === 'liquidity'), 'structure: 자금 배관 chapter with a verdict replaces the liquidity card group');
   ok(chapter.tanks?.map((tank) => tank.id).join() === 'reserves,tga,rrp' && chapter.tanks[0].text === '수집 대기' && chapter.tanks[2].low === true, 'v60.71 자금 배관 draws the three tanks; reserves unpublished wait, a reverse repo under the risk-week line is the empty buffer');
   // One factor, one chapter: the head is the axis row, the chapters run risk → hold → direction, the release cards belong to a chapter.
   const axisRows = [{ id: 'credit', title: '신용', state: 'neutral', stateLabel: '중립' }, { id: 'growth', title: '성장', state: 'favorable', stateLabel: '양호' }, { id: 'policy', title: '통화정책', state: 'neutral', stateLabel: '중립' }];
@@ -122,6 +122,11 @@ export default async function run({ load, fail }) {
   ok(order.slice(0, 3).join() === 'credit,plumbing,volatility' && order.indexOf('labor') < order.indexOf('inflation'), 'v60.71 chapters follow the question: risk (credit, plumbing, volatility), then hold, then direction');
   const headed = buildMacroChapters({ macroHistory: mh, axes: axisRows });
   ok(headed.chapters.every((row) => (row.heads || []).every((axis) => axisRows.includes(axis))) && headed.chapters.map((row) => row.id).join() === order.filter((id) => headed.chapters.some((row) => row.id === id)).join(), 'v60.71 every head is the axis row itself, chapters in question order');
+  // A chapter's 다음 확인 names a release or an event; a bare cadence word ("매일") is not a condition and is left out.
+  const hyDays = sessions('2026-08-03', 30);
+  const creditChapter = buildMacroChapters({ macroHistory: mhOf({ hyOas: obs(hyDays, (i) => 3 + i / 100) }) }).chapters.find((row) => row.id === 'credit');
+  ok(creditChapter && (creditChapter.next == null || /는지$/.test(creditChapter.next)), `v60.86 the credit chapter's next check is a condition, not a cadence word: ${creditChapter?.next}`);
+  ok(headed.chapters.every((row) => !/^(매일|매주|매월)$/.test(String(row.next || '').trim())), 'v60.86 no chapter next check is a bare cadence word');
   const allIds = Object.values(CHAPTER_INDICATORS).flat();
   ok(new Set(allIds).size === allIds.length, 'v60.71 each release card belongs to one chapter');
   ok(macroVerdictLines({ chapters: [{ title: '고용 — 둔화 단계', heads: [axisRows[1]], verdicts: [{ name: '노동', label: '1단계 전' }], now: 'x' }] })[0].includes('성장 양호 · 근거 노동 1단계 전'), 'v60.71 the AI line carries the head axis and the bridge words');

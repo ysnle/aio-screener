@@ -1,0 +1,974 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "observedDataRef": "6a1bfab4f269b7dd07788dc795e876967eca9e90",
+  "totals": {
+    "cases": 28,
+    "match": 16,
+    "differing": 12
+  },
+  "secReconciliation": [
+    {
+      "quarter": "2026-09-30",
+      "source": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/xslForm13F_X02/60471.xml",
+      "rows": 89,
+      "total": 304196581325,
+      "withVoting": 89
+    },
+    {
+      "quarter": "2025-12-31",
+      "source": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526054580/xslForm13F_X02/50240.xml",
+      "rows": 110,
+      "total": 274160086701,
+      "withVoting": 110
+    }
+  ],
+  "counts": {
+    "fileRegistry": 38,
+    "fixedDiscovery": 37,
+    "lastDiscovery": 37,
+    "fixedDiscoveryPeriod": "2026-09-30",
+    "lastDiscoveryPeriod": "2026-09-30",
+    "boundedRows": 4652,
+    "boundedComparisons": 4801,
+    "boundedOptionComparisons": 610,
+    "boundedOptionSplitLabels": 9,
+    "coverage": {
+      "EXACT": 34,
+      "MISMATCH": 1,
+      "NOT_REPORTED": 0,
+      "EXCEPTION_DISCLOSED": 2
+    },
+    "projectedDuplicateIds": 59,
+    "observationVoting": [
+      {
+        "rows": 1278,
+        "withVoting": 0
+      },
+      {
+        "rows": 13978,
+        "withVoting": 0
+      }
+    ]
+  },
+  "projectionFacts": [
+    {
+      "id": "blackrock-inc",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 50911,
+      "comparisonTotal": 6062,
+      "optionRows": 1,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "citigroup",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 12011,
+      "comparisonTotal": 6504,
+      "optionRows": 65,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "goldman-sachs-group",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 14139,
+      "comparisonTotal": 7299,
+      "optionRows": 46,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "jpmorgan-chase",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 35990,
+      "comparisonTotal": 8842,
+      "optionRows": 12,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "state-street-investment-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 4310,
+      "comparisonTotal": 4458,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "vanguard-group",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 2424,
+      "comparisonTotal": 2507,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "capital-international-investors",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 491,
+      "comparisonTotal": 523,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "fidelity-fmr",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 14644,
+      "comparisonTotal": 6084,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "t-rowe-price",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 4704,
+      "comparisonTotal": 3345,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "wellington-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 7574,
+      "comparisonTotal": 2115,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "dimensional-fund-advisors",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 13804,
+      "comparisonTotal": 3319,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "berkshire-hathaway",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 89,
+      "comparisons": 30,
+      "rowTotal": 89,
+      "comparisonTotal": 30,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "soros-fund-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 263,
+      "comparisonTotal": 364,
+      "optionRows": 16,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "bridgewater-associates",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 974,
+      "comparisonTotal": 1163,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "duquesne-family-office",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 65,
+      "comparisons": 113,
+      "rowTotal": 65,
+      "comparisonTotal": 113,
+      "optionRows": 10,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "appaloosa-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 24,
+      "comparisons": 31,
+      "rowTotal": 24,
+      "comparisonTotal": 31,
+      "optionRows": 2,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "oaktree-capital-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 145,
+      "comparisons": 187,
+      "rowTotal": 145,
+      "comparisonTotal": 187,
+      "optionRows": 9,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "citadel-advisors",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 16527,
+      "comparisonTotal": 16062,
+      "optionRows": 171,
+      "optionSplitLabels": [
+        {
+          "cusip": "22788C105",
+          "action": "INCREASED",
+          "putCall": "Call",
+          "corporateAction": "SPLIT_SUSPECT"
+        },
+        {
+          "cusip": "22788C105",
+          "action": "INCREASED",
+          "putCall": "Put",
+          "corporateAction": "SPLIT_SUSPECT"
+        },
+        {
+          "cusip": "25459W458",
+          "action": "INCREASED",
+          "putCall": "Put",
+          "corporateAction": null
+        }
+      ]
+    },
+    {
+      "id": "millennium-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 6103,
+      "comparisonTotal": 6754,
+      "optionRows": 114,
+      "optionSplitLabels": [
+        {
+          "cusip": "G0593M107",
+          "action": "INCREASED",
+          "putCall": "Put",
+          "corporateAction": null
+        },
+        {
+          "cusip": "22788C105",
+          "action": "INCREASED",
+          "putCall": "Put",
+          "corporateAction": "SPLIT_SUSPECT"
+        },
+        {
+          "cusip": "22788C105",
+          "action": "INCREASED",
+          "putCall": "Call",
+          "corporateAction": "SPLIT_SUSPECT"
+        }
+      ]
+    },
+    {
+      "id": "renaissance-technologies",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 3151,
+      "comparisonTotal": 3731,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "two-sigma-investments",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 4830,
+      "comparisonTotal": 5828,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "tudor-investment",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 3509,
+      "comparisonTotal": 4344,
+      "optionRows": 119,
+      "optionSplitLabels": [
+        {
+          "cusip": "22788C105",
+          "action": "INCREASED",
+          "putCall": "Put",
+          "corporateAction": "SPLIT_SUSPECT"
+        },
+        {
+          "cusip": "03831W108",
+          "action": "INCREASED",
+          "putCall": "Put",
+          "corporateAction": null
+        },
+        {
+          "cusip": "22788C105",
+          "action": "INCREASED",
+          "putCall": "Call",
+          "corporateAction": "SPLIT_SUSPECT"
+        }
+      ]
+    },
+    {
+      "id": "pershing-square",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 11,
+      "comparisons": 12,
+      "rowTotal": 11,
+      "comparisonTotal": 12,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "starboard-value",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 22,
+      "comparisons": 25,
+      "rowTotal": 22,
+      "comparisonTotal": 25,
+      "optionRows": 2,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "trian-fund-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 9,
+      "comparisons": 10,
+      "rowTotal": 9,
+      "comparisonTotal": 10,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "valueact-holdings",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 21,
+      "comparisons": 25,
+      "rowTotal": 21,
+      "comparisonTotal": 25,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "third-point",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 39,
+      "comparisons": 54,
+      "rowTotal": 39,
+      "comparisonTotal": 54,
+      "optionRows": 1,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "elliott-investment-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 39,
+      "comparisons": 40,
+      "rowTotal": 39,
+      "comparisonTotal": 40,
+      "optionRows": 22,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "tci-fund-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 12,
+      "comparisons": 12,
+      "rowTotal": 12,
+      "comparisonTotal": 12,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "viking-global-investors",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 79,
+      "comparisons": 115,
+      "rowTotal": 79,
+      "comparisonTotal": 115,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "tiger-global-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 45,
+      "comparisons": 49,
+      "rowTotal": 45,
+      "comparisonTotal": 49,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "ark-investment-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 182,
+      "comparisons": 200,
+      "rowTotal": 182,
+      "comparisonTotal": 200,
+      "optionRows": 1,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "harvard-management-company",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 18,
+      "comparisons": 21,
+      "rowTotal": 18,
+      "comparisonTotal": 21,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "situational-awareness",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 23,
+      "comparisons": 30,
+      "rowTotal": 23,
+      "comparisonTotal": 30,
+      "optionRows": 6,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "baupost-group",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 21,
+      "comparisons": 25,
+      "rowTotal": 21,
+      "comparisonTotal": 25,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "scion-asset-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 8,
+      "comparisons": 22,
+      "rowTotal": 8,
+      "comparisonTotal": 22,
+      "optionRows": 13,
+      "optionSplitLabels": []
+    },
+    {
+      "id": "fisher-asset-management",
+      "digest": true,
+      "bytes": true,
+      "manager": true,
+      "period": true,
+      "sameCount": true,
+      "rows": 200,
+      "comparisons": 200,
+      "rowTotal": 1060,
+      "comparisonTotal": 1158,
+      "optionRows": 0,
+      "optionSplitLabels": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "13F-01",
+      "unit": "both collectors parse namespaced scalar elements",
+      "expected": [
+        "A & B",
+        42,
+        7,
+        "SH"
+      ],
+      "actual": [
+        "A & B",
+        42,
+        7,
+        "SH"
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-02",
+      "unit": "both collectors preserve nested voting and explicit zero",
+      "expected": [
+        [
+          5,
+          0,
+          2
+        ],
+        [
+          5,
+          0,
+          2
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ]
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-03",
+      "unit": "current parsed rows and public web projection match SEC row multiset",
+      "expected": [
+        true,
+        true,
+        89,
+        304196581325
+      ],
+      "actual": [
+        true,
+        true,
+        89,
+        304196581325
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-04",
+      "unit": "history ledger matches SEC row multiset and aggregate",
+      "expected": [
+        true,
+        110,
+        274160086701
+      ],
+      "actual": [
+        true,
+        110,
+        274160086701
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-05",
+      "unit": "current and historical distinguish reported voting from null",
+      "expected": [
+        89,
+        110
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-06",
+      "unit": "raw evidence id is unique for each distinct filed row",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        59,
+        47
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-07",
+      "unit": "summary top ten aggregates each security within a filing",
+      "expected": [
+        30,
+        true
+      ],
+      "actual": [
+        30,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-08",
+      "unit": "evidence link is exact SEC document-format URL",
+      "expected": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/xslForm13F_X02/60471.xml",
+      "actual": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html",
+      "match": false
+    },
+    {
+      "id": "13F-09",
+      "unit": "raw position rows do not claim a prior share comparison",
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    {
+      "id": "13F-10",
+      "unit": "all public shard manifests point to matching bytes, entity, period and count",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "13F-11",
+      "unit": "all raw and bounded totals are independently summed",
+      "expected": [
+        198271,
+        91463,
+        37
+      ],
+      "actual": [
+        198271,
+        91463,
+        37
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-12",
+      "unit": "curated and FIGI ticker disagreement fails closed",
+      "expected": null,
+      "actual": null,
+      "match": true
+    },
+    {
+      "id": "13F-13",
+      "unit": "contradicting curated records for a single CUSIP have no selected ticker",
+      "expected": [
+        null,
+        null
+      ],
+      "actual": [
+        "BBB",
+        "AAA"
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-14",
+      "unit": "runtime ticker lookup keeps unmapped records and malformed strings clear",
+      "expected": [
+        null,
+        null
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-15",
+      "unit": "new holdings append with the previous and new accession kept separately",
+      "expected": [
+        50,
+        [
+          "original",
+          "addition"
+        ]
+      ],
+      "actual": [
+        50,
+        [
+          "original",
+          "addition"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-16",
+      "unit": "restatement replaces rows and an unknown amendment fails composition",
+      "expected": [
+        60,
+        1,
+        true
+      ],
+      "actual": [
+        60,
+        1,
+        true
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-17",
+      "unit": "duplicate accession in a replay cannot inflate the effective holding",
+      "expected": 50,
+      "actual": 80,
+      "match": false
+    },
+    {
+      "id": "13F-18",
+      "unit": "next report uses SEC due cutoff Nov 16 17:30 New York, before and after",
+      "expected": [
+        false,
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        false,
+        true
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-19",
+      "unit": "invalid reporting date is unavailable",
+      "expected": null,
+      "actual": {
+        "stale": true,
+        "reason": "NEXT_FILING_DUE",
+        "laterSubmission": null
+      },
+      "match": false
+    },
+    {
+      "id": "13F-20",
+      "unit": "13F notice is distinguishable from missing filings",
+      "expected": [
+        "NOTICE_FILED",
+        "NEXT_FILING_DUE"
+      ],
+      "actual": [
+        "NOTICE_FILED",
+        "NEXT_FILING_DUE"
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-21",
+      "unit": "known valid dollar filing with sub-dollar equity is not multiplied",
+      "expected": "USD",
+      "actual": "USD_THOUSANDS",
+      "match": false
+    },
+    {
+      "id": "13F-22",
+      "unit": "inference is numerically idempotent even when the receipt changes",
+      "expected": [
+        50000,
+        50000
+      ],
+      "actual": [
+        50000,
+        50000
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-23",
+      "unit": "scale check counts distinct prior peers and distinct securities",
+      "expected": [],
+      "actual": [
+        "target|2026-09-30"
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-24",
+      "unit": "scale-review hold covers dollar value while retaining filed shares",
+      "expected": [
+        null,
+        10
+      ],
+      "actual": [
+        null,
+        10
+      ],
+      "match": true
+    },
+    {
+      "id": "13F-25",
+      "unit": "stock split suspicion does not stamp an option under the same CUSIP",
+      "expected": [
+        null,
+        "콜 증가"
+      ],
+      "actual": [
+        "SPLIT_SUSPECT",
+        "분할 의심, 수량 변화 보류"
+      ],
+      "match": false
+    },
+    {
+      "id": "13F-26",
+      "unit": "stock split suspicion still marks a share row from agreeing distinct filers",
+      "expected": "SPLIT_SUSPECT",
+      "actual": "SPLIT_SUSPECT",
+      "match": true
+    },
+    {
+      "id": "13F-27",
+      "unit": "conflicting same-name corporate-action candidates are left unpaired",
+      "expected": 0,
+      "actual": 0,
+      "match": true
+    },
+    {
+      "id": "13F-28",
+      "unit": "row-level split inference preserves option direction as well",
+      "expected": "INCREASED",
+      "actual": "SPLIT_SUSPECT",
+      "match": false
+    }
+  ]
+}

@@ -475,7 +475,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Keep source-slice contracts independent of the checkout's CRLF/LF mode.
 // The assertion is about wiring and evidence semantics, not line endings.
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n?/g, '\n');
-const chat = (read('src/ui/chat/panel.js') + '\n' + read('src/ai/response/request-pipeline.js'));
+// The screen chips render from their own module (screen-chips.js, installed by panel.js); the chip assertions read both.
+const chat = (read('src/ui/chat/panel.js') + '\n' + read('src/ui/chat/screen-chips.js') + '\n' + read('src/ai/response/request-pipeline.js'));
 const html = read('index.html');
 
 const helperStart = chat.indexOf('function _aioBuildChatAnalysisContext(');

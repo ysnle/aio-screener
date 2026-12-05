@@ -5,6 +5,8 @@
 // like the release summaries; the rows and themes are the screener's and the 테마 screen's, already loaded.
 import { el } from './dom.js';
 import { signedText } from '../../domain/shared/number.js';
+import { withAndParticle, withDirectionParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
+import { causeTopicOf } from '../../domain/market/day/cause-topics.js';
 import { claim, say } from '../../domain/shared/claim.js';
 import { signedBar } from './signed-bar.js';
 import { frameHead, markFrame } from './section-frame.js';
@@ -20,7 +22,7 @@ import { leaderEventRowNode } from './leader-events.js';
 // The ledger's company-event groups this view reads (company-events.js companyEventGroup).
 const AI_EVENT_GROUPS = new Set(['AI 대표 기업', '반도체', 'AI 인프라']);
 import { bigtechGroupFor } from '../../data/bigtech-cashflow.js';
-import { aiDemandRead, aiOrderRows, drawdownKind, DRAWDOWN_WORDS, ORDER_SIDE_WORDS } from '../../domain/briefing/ai-demand-read.js';
+import { aiDayMove, aiDemandRead, aiOrderRows, dayFallOwnCause, drawdownKind, DRAWDOWN_WORDS } from '../../domain/briefing/ai-demand-read.js';
 import { AI_LAYER_RULES, AI_LAYER_WORDS, aiLayerRead } from '../../domain/themes/ai-layer-read.js';
 import { capexPace, hyperscalerQuarters } from '../../domain/themes/ai-capex-quarters.js';
 import { CONSENSUS_NET_REVISION_FLOOR, CONSENSUS_PRICE_MOVE_PCT } from '../../domain/fundamental/consensus-read.js';
@@ -28,10 +30,43 @@ import { FUNDING_CHAIN_WORDS as W } from '../../domain/content/funding-chain-wor
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { aiMapRouteParams } from '../../domain/knowledge/ai-map.js';
 import { chainRowNode, fundingChainBlock, fundingChainFor } from './ai-funding-chain.js';
+import { creditRead } from '../../domain/macro/macro-chain.js';
+import { creditJudgement } from '../../domain/briefing/credit-reading.js';
+import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
+import { researchReferenceView } from '../../data/research-reference.js';
+
+// 매크로 › 신용's sentence from the same inputs that chapter reads (macro-chapters.js): the 시장 상태 credit axis state, else
+// the spread judgement's, the credit history and the researched credit rows. '' before any state is known.
+function creditSentence(root) {
+  const macroHistory = root?._aioMacroHistory || null;
+  const axis = latestMarketInterpretation(root)?.macroRead?.axes?.find((row) => row?.id === 'credit');
+  const state = axis?.state || creditJudgement(macroHistory)?.state || 'unknown';
+  if (state === 'unknown') return '';
+  return creditRead({ state, macroHistory, research: researchReferenceView(root, { groups: ['credit-single-name', 'credit-market'] }) }).text;
+}
 import { onRouteInputs } from '../route-inputs.js';
 import { AI_PROFIT_SHARE, aiProfitShareMethod, aiProfitShareSaid } from '../../domain/themes/ai-profit-share.js';
 import { shortDate as monthDay } from '../../domain/content/date-labels.js';
 
+// The face words of this card: the fall's kind (ai-demand-read.js DRAWDOWN_WORDS) as a plain tag and the clause that
+// says what it means, the funding links and their states in ordinary words, and the per-layer tags of the table.
+const FACE_KIND = Object.freeze({ demand: '수요가 꺾인 하락', funding: '금리·빚 부담으로 하락', price: '가격만 내린 하락', together: '주문·주가 같은 방향' });
+// The funding kind names only the links that tightened (12/4: credit tighter, rates not — "금리와 빚 부담" named both).
+const FUNDING_BURDEN = Object.freeze({ credit: '빚', rates: '금리' });
+const fundingWords = (tight = []) => { const words = ['rates', 'credit'].filter((id) => tight.includes(id)).map((id) => FUNDING_BURDEN[id]); return words.length ? words : ['금리', '빚']; };
+const fundingTag = (tight) => `${fundingWords(tight).join('·')} 부담으로 하락`;
+// The kind's own reason (the tag says "부담으로 하락"): orders rose, so the fall is read as the burden's, and it says so.
+const fundingMeaning = (tight) => `주문은 늘었는데 주가가 내린 것은 ${fundingWords(tight).join('과 ')} 부담이 커진 탓이라, 그 부담이 덜어지는지가 다음 갈림길입니다.`;
+const HEAD_MEANING = Object.freeze({
+  // Each meaning ends on what to watch next (DESIGN §6.2 C5: what, why, so-what, next).
+  demand: '주문이 줄어드는, 수요가 꺾이는 하락이라 다음 분기 주문이 다시 느는지가 갈림길입니다.',
+  funding: '주문은 늘었는데 주가가 내린 것은 금리와 빚 부담이 커진 탓이라, 그 부담이 덜어지는지가 다음 갈림길입니다.',
+  price: '주문과 자금 쪽에 뚜렷한 부담은 없어 가격만 내린 하락이고, 주문이 이 속도를 지키는지가 다음 확인할 것입니다.',
+  together: '주문과 주가가 같은 쪽으로 움직이고 있어, 다음 분기 주문이 방향을 이어 가는지가 갈림길입니다.'
+});
+const LINK_PLAIN = Object.freeze({ capex: '투자', cash: '현금', funding: '빚 조달', credit: '회사채 가격', lending: '대출 여건', hardware: '장비 가격', rates: '금리와 유동성' });
+const LINK_STATE = Object.freeze({ tighter: '부담이 커졌습니다.', flat: '변화가 없습니다.', easier: '부담이 줄었습니다.', mixed: '신호가 엇갈립니다.' });
+const LAYER_FACE = Object.freeze({ compression: '전망 오름, 주가 내림', damage: '전망·주가 함께 내림', confirmed: '실적이 기대 넘음', expected: '기대가 실적보다 앞섬' });
 // Rounded first, so a move under 0.05% reads 0.0% and is flat, never "+0.0%" or "-0.0%".
 const tenth = (value) => (value == null ? null : Math.round(value * 10) / 10 || 0);
 const signed = (value) => (value == null ? '-' : signedText(value, 1, '%'));
@@ -89,7 +124,7 @@ function layerTable(doc, read) {
   const pers = read.layers.map((layer) => layer.per).filter(Boolean);
   const values = pers.flatMap((per) => [per.trailingPe, per.forwardPe]);
   const axis = values.length ? { lo: Math.log10(Math.max(1, Math.min(...values) * 0.85)), hi: Math.log10(Math.max(...values) * 1.15) } : null;
-  const labels = ['층', '추정치 4주(상향·하향 종목)', '주가 대 추정치', '최근 분기 추정 상회', '실적 대 기대', 'PER 지난 → 다음 4분기'];
+  const labels = ['분야', '이익 전망 4주(올린·내린 종목)', '주가와 이익 전망', '최근 분기 예상을 넘은 종목', '실적과 기대', '이익 대비 주가(PER) 지난 → 다음 4분기'];
   const table = el(doc, 'table', null, 'ai-chain__layers');
   const head = el(doc, 'thead'), hr = el(doc, 'tr');
   labels.forEach((label) => hr.append(el(doc, 'th', label)));
@@ -98,7 +133,7 @@ function layerTable(doc, read) {
   for (const layer of read.layers) {
     const tr = el(doc, 'tr');
     tr.dataset.layer = layer.id;
-    const word = (kind) => { const td = el(doc, 'td'); if (kind) td.append(tag(doc, AI_LAYER_WORDS[kind], kind)); return td; };
+    const word = (kind) => { const td = el(doc, 'td'); if (kind) td.append(Object.assign(tag(doc, LAYER_FACE[kind] || AI_LAYER_WORDS[kind], kind), { title: AI_LAYER_WORDS[kind] })); return td; };
     const rev = layer.revisions;
     const beats = layer.beats;
     tr.append(el(doc, 'td', layer.name),
@@ -114,10 +149,18 @@ function layerTable(doc, read) {
   scroll.setAttribute('aria-label', '층별 추정치·실적·PER 표, 가로 스크롤');
   scroll.tabIndex = 0;
   const quarter = read.layers.map((layer) => layer.beats.quarter).filter(Boolean).sort().at(-1);
-  const legend = el(doc, 'p', `컨센서스 ${monthDay(read.asOf)}${quarter ? ` · 최근 분기 ${Number(quarter.slice(5, 7))}월 끝까지` : ''} · PER 빈 점 지난 4분기, 찬 점 다음 4분기, 로그 축`, 'ai-chain__scale');
-  // The legend sits with its table (one block).
+  const legend = el(doc, 'p', `이익 전망 ${monthDay(read.asOf)}${quarter ? ` · 최근 분기 ${Number(quarter.slice(5, 7))}월 끝까지` : ''} · 빈 점 지난 4분기, 찬 점 다음 4분기, 로그 축`, 'ai-chain__scale');
+  // The table's reading: how many fields fell while their estimates rose, and what that did to the price per earnings.
+  const squeezed = read.layers.filter((layer) => layer.tag === 'compression');
+  const confirmed = read.layers.filter((layer) => layer.beatTag === 'confirmed').length;
+  const reading = squeezed.length
+    ? `${read.layers.length}개 분야 중 ${squeezed.length}개는 이익 전망이 오르는데 주가가 내려, 이익 대비 주가(PER)가 낮아졌습니다.${confirmed * 2 > read.layers.length ? ' 최근 분기 실적도 대부분 예상을 넘어, 실적이 아니라 값을 매기는 눈높이가 내려간 쪽입니다.' : ''}`
+    : `${read.layers.length}개 분야 중 ${read.layers.filter((layer) => layer.revisions.up > layer.revisions.down).length}개는 이익 전망을 올린 종목이 내린 종목보다 많습니다.`;
+  // The title, reading and legend sit with their table: one block.
   scroll.append(legend, table);
-  return [scroll];
+  const block = el(doc, 'section', null, 'fig ai-chain__layers-block');
+  block.append(el(doc, 'h3', '분야별 이익 전망과 주가', 'fig__title'), el(doc, 'p', reading, 'ai-chain__reading ai-chain__table-read'), scroll);
+  return [block];
 }
 
 function memberFold(doc, flow, tw) {
@@ -188,20 +231,40 @@ export function paintThemesAiChain(doc, root) {
   const head = frameHead(doc, { title: 'AI 공급망: 가격 · 주문 · 자금', titleId: 'themes-ai-chain-title', titleClass: 'briefing-h2', asOf: session ? `${monthDay(session)} 종가` : '' });
   head.classList.add('daily-card-head');
   const verdict = kind ? el(doc, 'p', null, 'briefing-read-headline ai-chain__verdict') : null;
+  const link = (id) => chain.links.find((item) => item.id === id);
+  // The credit link is said in 매크로 › 신용's own sentence (macro-chain.js creditRead), not in a second word for it.
+  const credit = creditSentence(root);
   if (verdict) {
-    // One sentence, two figures (the layers down over the month): the kind as its tag, then the order side and the
-    // judged funding links in words (was a " · " bundle of five labels).
-    verdict.append(tag(doc, kind.word, kind.kind));
-    const link = (id) => chain.links.find((item) => item.id === id);
+    verdict.dataset.headline = ''; // 테마와 섹터 › AI 공급망's head sentence (DESIGN §6.1-1)
+    // Two sentences, two figures: what orders and prices did (the fields down over the month), then which fall it is in
+    // plain words. The judged funding links and the credit sentence are the 자금 column's reading.
+    // The latest session's own fall (ai-demand-read.js dayFallOwnCause): a large semiconductor fall whose headlines name a
+    // non-credit topic is tagged and said as that topic's fall; the month's funding state follows as the month.
+    const dayMove = aiDayMove(root?.[MARKET_DAY.key] || null, session, causeTopicOf);
+    const own = dayFallOwnCause(kind, dayMove);
+    const word = own ? `${withDirectionParticle(dayMove.cause.word)} 하락` : kind.kind === 'funding' ? fundingTag(kind.tight) : FACE_KIND[kind.kind] || kind.word;
+    verdict.append(tag(doc, word, own ? 'demand' : kind.kind));
     const count = (value, label) => claim({ subject: 'group:ai-chain-layers', measure: 'layerCount', asOf: session, figures: [{ value, unit: 'level', digits: 0, basis: 'layerCount', label }] });
-    const links = kind.judged.map((id) => `${W.links[id]} 고리는 ${link(id).stateWord}`).join(', ');
-    const said = say(`{o}, 층 {n}개 중 {d}개가 한 달 새 내렸습니다${links ? `. ${links}` : ''}.`, { o: ORDER_SIDE_WORDS[kind.side], n: count(flow.groups.length, '층'), d: count(flow.down1m, '하락 층') });
-    verdict.append(doc.createTextNode(` — ${said.text}`));
+    const n = count(flow.groups.length, '분야'), d = count(flow.down1m, '하락 분야');
+    // Orders are the head (HEAD_MAX_CHARS with the tag); the price count is the sentence after it.
+    const said = kind.side === 'ordersTurn' ? say('AI 주문 숫자가 작년 같은 때보다 줄었습니다. 분야 {n}개 중 {d}개 주가가 한 달 새 내렸습니다.', { n, d })
+      : say('AI 주문은 작년 같은 때보다 늘고 있습니다. 그래도 분야 {n}개 중 {d}개 주가가 한 달 새 내렸습니다.', { n, d });
+    const dayPct = own ? claim({ subject: 'index:SOXX', measure: 'change1d', asOf: dayMove.date, figures: [{ value: dayMove.change, unit: 'pct', basis: 'change1d', label: '하루' }] }) : null;
+    const meaning = own ? say('{d.date} 반도체 {d} 하락은 {c} 함께 나왔습니다. 이날 하락에 연결된 소식은 금리나 빚이 아니라 이 보도입니다. 다음 분기 주문 숫자가 이 소식을 따라 꺾이는지가 다음 갈림길입니다.', { d: dayPct, c: withAndParticle(dayMove.cause.plainKo) }).text
+      : kind.kind === 'funding' ? fundingMeaning(kind.tight) : HEAD_MEANING[kind.kind] || '';
+    verdict.append(doc.createTextNode(` ${said.text} ${meaning}`.trimEnd()));
   }
+  // Each column opens with its reading (what the numbers under it add up to), then the figures.
+  const sorted = [...flow.groups].filter((group) => Number.isFinite(group.ret1m)).sort((a, b) => a.ret1m - b.ret1m);
+  const risers = sorted.filter((group) => group.ret1m > 0).reverse();
+  const priceRead = sorted.length >= 3 ? `${sorted.slice(0, 2).map((group) => group.name).join('·')} 쪽이 가장 많이 내렸고${risers.length ? `, ${risers.slice(0, 2).map((group) => group.name).join('·')}만 올랐습니다` : ', 오른 분야는 없습니다'}. 막대는 한 달, 숫자는 지난 거래일입니다.` : '막대는 한 달, 숫자는 지난 거래일입니다.';
   const price = column(doc, '가격', [
-    el(doc, 'p', '층별 막대 1개월 · 숫자 1일', 'ai-chain__scale'), layerBars(doc, flow, session)]);
+    el(doc, 'p', priceRead, 'ai-chain__reading'), layerBars(doc, flow, session)]);
   const orderRows = aiOrderRows({ tw, pace });
-  const orders = column(doc, '주문', orderRows.length ? [(() => { const ul = el(doc, 'ul', null, 'funding-chain__rows'); ul.append(...orderRows.map((row) => chainRowNode(doc, row))); return ul; })(),
+  const orderRead = !kind ? null : kind.side === 'ordersTurn' ? '주문 쪽 숫자 가운데 1년 전보다 줄어든 것이 있습니다 — 하락의 원인이 수요 쪽일 수 있습니다.'
+    : kind.side === 'together' ? '주문 쪽 숫자가 1년 전보다 늘었고, 주가도 같은 쪽으로 움직였습니다.'
+      : '주문 쪽 숫자는 모두 1년 전보다 늘었습니다 — 주가가 내린 이유는 수요 밖에 있습니다.';
+  const orders = column(doc, '주문', orderRows.length ? [orderRead ? el(doc, 'p', orderRead, 'ai-chain__reading') : null, (() => { const ul = el(doc, 'ul', null, 'funding-chain__rows'); ul.append(...orderRows.map((row) => chainRowNode(doc, row))); return ul; })(),
     el(doc, 'p', `빅테크 설비투자 최근 4분기 합계는 ${W.title} 1번 고리`, 'ai-chain__scale')] : [el(doc, 'p', W.none, 'funding-chain__none')]);
   // The AI set's own events of the basis session (launches, chips, deals; unlisted labs by plain name)
   // sit under the order figures — what the companies did beside what they ordered.
@@ -217,7 +280,11 @@ export function paintThemesAiChain(doc, root) {
     box.append(el(doc, 'p', 'AI 대표 기업 소식', 'leader-events__title'), list);
     orders.append(box);
   }
-  const funding = column(doc, '자금', [fundingChainBlock(doc, chain, { id: 'themes-ai-chain-funding' }) || el(doc, 'p', W.none, 'funding-chain__none')]);
+  // 자금's reading: the judged links in words, then 매크로 › 신용's own sentence (the cause the head names).
+  const judgedLinks = (kind?.judged || []).filter((id) => !(id === 'credit' && credit) && LINK_STATE[link(id)?.state])
+    .map((id) => `${withTopicParticle(LINK_PLAIN[id] || W.links[id])} ${LINK_STATE[link(id).state]}`);
+  const fundingRead = [...judgedLinks, credit].filter(Boolean).join(' ');
+  const funding = column(doc, '자금', [fundingRead ? el(doc, 'p', fundingRead, 'ai-chain__reading') : null, fundingChainBlock(doc, chain, { id: 'themes-ai-chain-funding' }) || el(doc, 'p', W.none, 'funding-chain__none')]);
   const grid = el(doc, 'div', null, 'fig-group ai-chain__grid');
   grid.append(price, orders, funding);
   const atlasMap = el(doc, 'button', 'AI 지도 보기 → 산업 지도', 'flow-next-link daily-card-more ai-chain__map-link');

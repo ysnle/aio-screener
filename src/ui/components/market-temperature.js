@@ -5,18 +5,25 @@
 // Hidden until the producer (scripts/build-market-temperature.mjs) has published.
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { readArtifactFreshness } from '../../data/freshness.js';
-import { TEMPERATURE_COMPONENTS, TEMPERATURE_MARKETS, TEMPERATURE_PATHS, TEMPERATURE_RULES, staleMarketIds } from '../../domain/market/sentiment/market-temperature.js';
+import { TEMPERATURE_COMPONENTS, TEMPERATURE_MARKETS, TEMPERATURE_PATHS, TEMPERATURE_RULES, TEMPERATURE_STATE_WORDS, staleMarketIds } from '../../domain/market/sentiment/market-temperature.js';
 import { createTrendChart } from './trend-chart.js';
 import { el } from './dom.js';
 import { kindFold, rawTable } from './indicator-face.js';
-import { withObjectParticle } from '../../domain/content/korean-particle.js';
+import { withObjectParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
+import { bridgesFor } from '../../domain/market/story/bridges.js';
 import { MARKET_TEMPERATURE } from '../../data/artifact-registry.js';
 import { evidenceStrength } from '../../domain/shared/evidence-strength.js';
+import { thresholdText } from '../../domain/shared/number.js';
+import { RULES } from '../../domain/rules/thresholds.js';
 
 // A value that rounds to zero prints without a sign ('-0.0%' read as a fall).
 const pct = (value, digits = 1) => { if (!Number.isFinite(value)) return '—'; const text = Math.abs(value).toFixed(digits); return Number(text) === 0 ? `${text}%` : `${value > 0 ? '+' : '-'}${text}%`; };
+/** A day's change beside its tile: a small move keeps the digits that keep it off zero ("+0.03%", not "0.0%"); a flat close is 보합. */
+export const dayChangeText = (value) => (!Number.isFinite(value) ? '—' : value === 0 ? '보합' : thresholdText(value, [0], { sign: true, unit: '%', digits: 1 }));
+/** A 3-year percentile rank in words: 72 → "최근 3년 중 72%의 날보다 높음" (0 → the lowest, 100 → the highest). */
+export const rankWords = (score) => { const n = Math.round(score); return n <= 0 ? '최근 3년 중 가장 낮음' : n >= RULES.faces.percentileTop ? '최근 3년 중 가장 높음' : `최근 3년 중 ${n}%의 날보다 높음`; };
 const md = (date) => (date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : '—');
-const STATE_LABEL = { cold: '강한 냉각', hot: '강한 과열' };
+const STATE_LABEL = TEMPERATURE_STATE_WORDS;
 
 // Not meeting the three-component extreme rule does not mean that every component is ordinary.
 export function temperatureStateLabel(market) {
@@ -30,8 +37,8 @@ export function temperatureStateLabel(market) {
 export function temperatureStateText(market, rules = TEMPERATURE_RULES) {
   const scores = (market.components || []).map((row) => row.score).filter(Number.isFinite);
   const total = TEMPERATURE_COMPONENTS.length;
-  if (market.state === 'cold') return `${total}개 요소 중 ${market.cold}개가 최근 3년 하위 ${rules.coldAtOrBelow}% — 강한 냉각 ${market.streak}거래일째`;
-  if (market.state === 'hot') return `${total}개 요소 중 ${market.hot}개가 최근 3년 상위 ${100 - rules.hotAtOrAbove}% — 강한 과열 ${market.streak}거래일째`;
+  if (market.state === 'cold') return `${total}개 요소 중 ${market.cold}개가 최근 3년 하위 ${rules.coldAtOrBelow}% — ${STATE_LABEL.cold} ${market.streak}거래일째`;
+  if (market.state === 'hot') return `${total}개 요소 중 ${market.hot}개가 최근 3년 상위 ${100 - rules.hotAtOrAbove}% — ${STATE_LABEL.hot} ${market.streak}거래일째`;
   return `${temperatureStateLabel(market)}${scores.length ? ` — 다섯 요소 순위 ${Math.round(Math.min(...scores))}~${Math.round(Math.max(...scores))}` : ''}${market.cold || market.hot ? `(하위 ${rules.coldAtOrBelow}% ${market.cold}개, 상위 ${100 - rules.hotAtOrAbove}% ${market.hot}개)` : ''}`;
 }
 
@@ -88,9 +95,9 @@ function componentBars(doc, market, rules) {
     fill.style.width = `${Math.max(2, Math.round(row.score || 0))}%`;
     track.append(fill);
     // v58.75 (persona review): the bar is a 3-year rank, not the reading itself — "RSI 14일 11" read as RSI 11.
-    // The value now shows today's raw reading first and the rank as "순위 n/100".
+    // The value shows today's raw reading first, then the rank in words: how many of the last three years' days sat lower.
     const raw = rawText(row);
-    item.append(el(doc, 'span', row.label, 'temp-bar-label'), track, el(doc, 'span', Number.isFinite(row.score) ? `${raw ? `${raw} · ` : ''}3년 순위 ${Math.round(row.score)}/100${tone ? (tone === ' is-cold' ? ', 하위 10% 구간' : ', 상위 10% 구간') : ''}` : '—', 'temp-bar-value'));
+    item.append(el(doc, 'span', row.label, 'temp-bar-label'), track, el(doc, 'span', Number.isFinite(row.score) ? `${raw ? `${raw} · ` : ''}${rankWords(row.score)}${tone ? (tone === ' is-cold' ? ', 하위 10% 구간' : ', 상위 10% 구간') : ''}` : '—', 'temp-bar-value'));
     if (def) item.title = `${def.label}: ${def.basis}. 앞 숫자는 오늘 값, 순위는 최근 3년(756거래일) 안에서의 위치(0 가장 낮음, 100 가장 높음)`;
     list.append(item);
   }
@@ -107,11 +114,21 @@ export function temperatureMethodNodes(doc, root) {
   box.dataset.methodMetric = 'temperature';
   box.append(el(doc, 'h3', '지수별 가격 온도', 'ind-method__title'),
     el(doc, 'p', `다섯 요소와 과열·냉각 구간: ${withObjectParticle(TEMPERATURE_COMPONENTS.map((item) => `${item.label}(${item.basis})`).join(', '))} 각각 그 지수의 최근 3년(756거래일) 안에서 순위로 바꿨습니다. 높을수록 뜨거운 쪽입니다. ${rules.extremeMinPaths
-      ? `다섯 요소 중 넷은 같은 가격에서 나와 함께 움직이므로 ${TEMPERATURE_PATHS.map((item) => item.label).join(', ')} 세 묶음으로 셉니다. 묶음 안의 요소가 모두 하위 ${rules.coldAtOrBelow}%인 묶음이 ${rules.extremeMinPaths}개 이상이면 강한 냉각, 상위 ${100 - rules.hotAtOrAbove}%면 강한 과열입니다.`
-      : `다섯 개 중 ${rules.extremeMinComponents}개 이상이 동시에 하위 ${rules.coldAtOrBelow}%면 강한 냉각, 상위 ${100 - rules.hotAtOrAbove}%면 강한 과열입니다.`} 서로 다른 쪽을 가리키는 요소를 평균해 한 점수로 만들지 않습니다 — 평균은 차가운 요소와 뜨거운 요소가 상쇄된 50을 '중립'으로 보이게 하기 때문입니다.`, 'ind-method__text'),
+      ? `다섯 요소 중 넷은 같은 가격에서 나와 함께 움직이므로 ${TEMPERATURE_PATHS.map((item) => item.label).join(', ')} 세 묶음으로 셉니다. 묶음 안의 요소가 모두 하위 ${rules.coldAtOrBelow}%인 묶음이 ${rules.extremeMinPaths}개 이상이면 ${STATE_LABEL.cold}, 상위 ${100 - rules.hotAtOrAbove}%면 ${STATE_LABEL.hot}입니다.`
+      : `다섯 개 중 ${rules.extremeMinComponents}개 이상이 동시에 하위 ${rules.coldAtOrBelow}%면 ${STATE_LABEL.cold}, 상위 ${100 - rules.hotAtOrAbove}%면 ${STATE_LABEL.hot}입니다.`} 서로 다른 쪽을 가리키는 요소를 평균해 한 점수로 만들지 않습니다 — 평균은 차가운 요소와 뜨거운 요소가 상쇄된 50을 '중립'으로 보이게 하기 때문입니다.`, 'ind-method__text'),
     el(doc, 'p', '외부 온도계와의 관계: 시장 심리 온도계를 공개하는 곳들은 계산식을 밝히지 않아 같은 값을 만들 수 없습니다. 이 표는 가격만으로 다시 만든 AIO의 계산이라 거래대금·신용잔고·수급은 들어 있지 않고, 같은 날 비교에서 방향은 대체로 비슷하지만 값은 다릅니다. 신용잔고 반대매매나 외국인 매도처럼 가격 밖의 압력은 이 표에 잡히지 않습니다.', 'ind-method__text'),
-    el(doc, 'p', `과거 결과 (가격 수익률, 배당 제외): 같은 구간 안에서 ${rules.clusterGapSessions}거래일 안에 다시 들어온 날은 하나의 구간으로 묶고, 구간이 시작된 첫날만 표본으로 셉니다. 그 첫날끼리도 석 달 안에 붙어 있으면 결과 기간이 겹치므로, 앞 표본에서 63거래일이 지난 첫날만 셉니다. ±는 표준오차의 2배입니다. 강한 냉각 뒤 평균이 높아 보여도 범위가 겹치면 '바닥 신호'로 읽을 근거는 없습니다.`, 'ind-method__text'));
+    el(doc, 'p', `과거 결과 (가격 수익률, 배당 제외): 같은 구간 안에서 ${rules.clusterGapSessions}거래일 안에 다시 들어온 날은 하나의 구간으로 묶고, 구간이 시작된 첫날만 표본으로 셉니다. 그 첫날끼리도 석 달 안에 붙어 있으면 결과 기간이 겹치므로, 앞 표본에서 63거래일이 지난 첫날만 셉니다. ±는 표준오차의 2배입니다. ${STATE_LABEL.cold} 뒤 평균이 높아 보여도 범위가 겹치면 '바닥 신호'로 읽을 근거는 없습니다.`, 'ind-method__text'));
   return [box];
+}
+
+/** The lead market's state and 52-week range position (0–100) for the 투자 심리 bridges (bridges.js cooling-range). */
+export function temperatureBridgeInput(root) {
+  const payload = root?.[MARKET_TEMPERATURE.key];
+  if (payload?.status !== 'current') return {};
+  const def = TEMPERATURE_MARKETS.find((item) => payload.markets?.[item.id]?.components);
+  const market = def ? payload.markets[def.id] : null;
+  const range = market?.components?.find((row) => row.id === 'range')?.raw;
+  return market ? { temperature: market.state, rangePosition: Number.isFinite(range) ? Math.round(range * 100) : null } : {};
 }
 
 export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
@@ -137,10 +154,13 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
     // The tiles already carry each market's state; the lead names only the markets in an extreme spell (US first).
     const stale = staleMarketIds(payload, markets, Date.now(), { producer: readArtifactFreshness('market-temperature.json', { root }).state });
     const current = markets.filter((item) => !stale.has(item.id));
-    const extreme = current.filter((item) => item.state !== 'none').map((item) => `${item.label}(${STATE_LABEL[item.state]} ${item.streak}거래일째)`);
-    // The face is the state line and the tiles; what the table measures opens with the detail fold.
+    // The block's reading: which indexes are in a spell, by state (the streaks are the tiles'), then what the cooling means
+    // against the price's place in its year (bridges.js cooling-range — this screen's head leaves it to this block).
+    const spell = (state) => current.filter((item) => item.state === state).map((item) => item.label);
+    const named = ['cold', 'hot'].filter((state) => spell(state).length).map((state) => `${withTopicParticle(spell(state).join('·'))} ${STATE_LABEL[state]}`);
+    const cooling = bridgesFor('sentiment', temperatureBridgeInput(root)).find((row) => row.id === 'cooling-range')?.said || '';
     const lead = !current.length ? '최신 종가 자료가 없어 현재 냉각·과열 여부를 판단하지 않습니다.'
-      : extreme.length ? `지금 강한 과열·냉각 구간: ${extreme.join(', ')}.${current.some((item) => item.state === 'cold') ? ' 냉각은 자기 과거 범위 안의 낮은 위치라, 반등이 진행 중이어도 이어집니다.' : ''}` : '강한 냉각·과열 기준에 해당하는 지수는 없습니다.';
+      : named.length ? `${named.join(', ')} 구간입니다.${cooling ? ` ${cooling}` : current.some((item) => item.state === 'cold') ? ' 오름 속도와 변동이 평소보다 낮은 상태로, 가격이 1년 범위 위쪽이어도 이어질 수 있습니다.' : ''}` : `${STATE_LABEL.cold}·${STATE_LABEL.hot} 기준에 해당하는 지수는 없습니다.`;
 
     // The first thing a reader sees: one tile per market (state, streak, the five component ranks as a tiny bar
     // fingerprint). A tile is the selector for the detail below.
@@ -172,7 +192,7 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
       button.append(el(doc, 'span', item.label, 'temp-tile-name'),
         el(doc, 'span', stale.has(item.id) ? '갱신 지연' : item.state === 'none' ? temperatureStateLabel(item) : `${STATE_LABEL[item.state]} ${item.streak}거래일째`, 'temp-tile-state'),
         spark,
-        el(doc, 'span', `${md(item.asOf)} 종가 ${pct(item.change1d, 1)}`, 'temp-tile-meta'));
+        el(doc, 'span', `${md(item.asOf)} 종가 ${dayChangeText(item.change1d)}`, 'temp-tile-meta'));
       button.setAttribute('aria-label', `${item.label}: ${temperatureStateText(item, rules)}`);
       // Repainting replaces the buttons, so keyboard focus moves to the new tile for the same market.
       button.addEventListener('click', () => { selected = item.id; paint(payload); section.querySelector(`.temp-tile[data-market="${item.id}"]`)?.focus(); });
@@ -208,7 +228,7 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
     const body = el(doc, 'div', null, 'temp-body');
     const plot = el(doc, 'div', null, 'temp-plot');
     const legend = el(doc, 'p', null, 'regime-chart-caption temp-legend');
-    legend.append(el(doc, 'span', `${market.label} 2년 종가`), el(doc, 'span', '강한 냉각', 'temp-swatch is-cold'), el(doc, 'span', '강한 과열', 'temp-swatch is-hot'));
+    legend.append(el(doc, 'span', `${market.label} 2년 종가`), el(doc, 'span', STATE_LABEL.cold, 'temp-swatch is-cold'), el(doc, 'span', STATE_LABEL.hot, 'temp-swatch is-hot'));
     plot.append(legend, chart);
     body.append(componentBars(doc, market, rules), plot);
     // The selected index's five ranks and two-year chart are on the face under the tiles (a tile picks the index); its

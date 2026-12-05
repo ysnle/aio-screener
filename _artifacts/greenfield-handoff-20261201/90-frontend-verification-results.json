@@ -1,0 +1,1950 @@
+{
+  "baseline": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+  "browser": "156.0.8078.4",
+  "clock": "2026-12-02T05:52:00Z",
+  "githubCompare": {
+    "head": "1769762d4b3e9e541f51609ded2ec24d5b9ab04a",
+    "ahead": 78,
+    "changedPaths": 41,
+    "nonDataPaths": 0
+  },
+  "surfaceTotals": {
+    "configurations": 7,
+    "records": 140,
+    "active": 140,
+    "pageErrors": 0,
+    "globalHorizontalOverflow": 0,
+    "textContrastSamples": 4101,
+    "belowContrastThreshold": 0,
+    "visibleChartOccurrences": 384,
+    "coarseControlsUnder44": 166,
+    "uiInventoryFiles": 255,
+    "uiInventoryFunctions": 6009
+  },
+  "verification": [
+    {
+      "run": "greenfield-frontend-20261202",
+      "viewport": "desktop",
+      "port": 8831,
+      "version": "v60.84",
+      "results": [
+        {
+          "feature": "ai-panel",
+          "ok": true,
+          "steps": "4/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "charts",
+          "ok": false,
+          "steps": "1/2",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "glossary",
+          "ok": true,
+          "steps": "4/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "learn",
+          "ok": true,
+          "steps": "9/9",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "macro",
+          "ok": true,
+          "steps": "11/11",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "market",
+          "ok": true,
+          "steps": "12/12",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "portfolio",
+          "ok": true,
+          "steps": "7/7",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "screener",
+          "ok": true,
+          "steps": "8/8",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "shell",
+          "ok": true,
+          "steps": "8/8",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "stock",
+          "ok": true,
+          "steps": "12/12",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "themes",
+          "ok": false,
+          "steps": "3/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "today",
+          "ok": true,
+          "steps": "10/10",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        }
+      ]
+    },
+    {
+      "run": "greenfield-frontend-20261202",
+      "viewport": "tablet",
+      "port": 8831,
+      "version": "v60.84",
+      "results": [
+        {
+          "feature": "ai-panel",
+          "ok": true,
+          "steps": "4/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "charts",
+          "ok": false,
+          "steps": "1/2",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "glossary",
+          "ok": true,
+          "steps": "4/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "learn",
+          "ok": true,
+          "steps": "9/9",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "macro",
+          "ok": true,
+          "steps": "11/11",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "market",
+          "ok": true,
+          "steps": "12/12",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "portfolio",
+          "ok": true,
+          "steps": "7/7",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "screener",
+          "ok": true,
+          "steps": "8/8",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "shell",
+          "ok": true,
+          "steps": "8/8",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "stock",
+          "ok": true,
+          "steps": "12/12",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "themes",
+          "ok": false,
+          "steps": "3/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "today",
+          "ok": true,
+          "steps": "10/10",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        }
+      ]
+    },
+    {
+      "run": "greenfield-frontend-20261202",
+      "viewport": "phone",
+      "port": 8831,
+      "version": "v60.84",
+      "results": [
+        {
+          "feature": "ai-panel",
+          "ok": true,
+          "steps": "4/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "charts",
+          "ok": false,
+          "steps": "1/2",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "glossary",
+          "ok": true,
+          "steps": "4/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "learn",
+          "ok": true,
+          "steps": "9/9",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "macro",
+          "ok": true,
+          "steps": "11/11",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "market",
+          "ok": true,
+          "steps": "12/12",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "portfolio",
+          "ok": true,
+          "steps": "7/7",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "screener",
+          "ok": true,
+          "steps": "8/8",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "shell",
+          "ok": true,
+          "steps": "8/8",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "stock",
+          "ok": true,
+          "steps": "12/12",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "themes",
+          "ok": false,
+          "steps": "3/4",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        },
+        {
+          "feature": "today",
+          "ok": true,
+          "steps": "10/10",
+          "uncaught": 0,
+          "unexpectedConsole": 0
+        }
+      ]
+    }
+  ],
+  "journeyFailures": [
+    {
+      "viewport": "desktop",
+      "feature": "charts",
+      "failed": [
+        {
+          "step": "종가 기준 줄",
+          "ok": false,
+          "ms": 25012,
+          "error": "page.waitForFunction: Timeout 25000ms exceeded.",
+          "activePage": "page-charts"
+        }
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "feature": "themes",
+      "failed": [
+        {
+          "step": "세부 테마 순위 기본 1주 → 1일 → 첫 테마 구성 종목 비교",
+          "ok": false,
+          "ms": 14,
+          "error": "default window differs: ranking 1주, bars 근거, hero 같은 쪽 — 가격·추정 함께 강함 통신·헬스케어·금융·유틸리티·부동산",
+          "activePage": "page-themes"
+        }
+      ]
+    },
+    {
+      "viewport": "tablet",
+      "feature": "charts",
+      "failed": [
+        {
+          "step": "종가 기준 줄",
+          "ok": false,
+          "ms": 25017,
+          "error": "page.waitForFunction: Timeout 25000ms exceeded.",
+          "activePage": "page-charts"
+        }
+      ]
+    },
+    {
+      "viewport": "tablet",
+      "feature": "themes",
+      "failed": [
+        {
+          "step": "세부 테마 순위 기본 1주 → 1일 → 첫 테마 구성 종목 비교",
+          "ok": false,
+          "ms": 15,
+          "error": "default window differs: ranking 1주, bars 근거, hero 같은 쪽 — 가격·추정 함께 강함 통신·헬스케어·금융·유틸리티·부동산",
+          "activePage": "page-themes"
+        }
+      ]
+    },
+    {
+      "viewport": "phone",
+      "feature": "charts",
+      "failed": [
+        {
+          "step": "종가 기준 줄",
+          "ok": false,
+          "ms": 25015,
+          "error": "page.waitForFunction: Timeout 25000ms exceeded.",
+          "activePage": "page-charts"
+        }
+      ]
+    },
+    {
+      "viewport": "phone",
+      "feature": "themes",
+      "failed": [
+        {
+          "step": "세부 테마 순위 기본 1주 → 1일 → 첫 테마 구성 종목 비교",
+          "ok": false,
+          "ms": 14,
+          "error": "default window differs: ranking 1주, bars 근거, hero 같은 쪽 — 가격·추정 함께 강함 통신·헬스케어·금융·유틸리티·부동산",
+          "activePage": "page-themes"
+        }
+      ]
+    }
+  ],
+  "registry": {
+    "run": "greenfield-frontend-20261202",
+    "version": "v60.84",
+    "summary": {
+      "entered": 20,
+      "routes": 20,
+      "matched": 13,
+      "undeclared": 7,
+      "drift": 0
+    },
+    "results": [
+      {
+        "route": "home",
+        "fromPage": "page-signal",
+        "expectedPage": "page-home",
+        "activePage": "page-home",
+        "entered": true,
+        "declared": 5,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "signal",
+        "fromPage": "page-home",
+        "expectedPage": "page-signal",
+        "activePage": "page-signal",
+        "entered": true,
+        "declared": 9,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "breadth",
+        "fromPage": "page-signal",
+        "expectedPage": "page-breadth",
+        "activePage": "page-breadth",
+        "entered": true,
+        "declared": 7,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "sentiment",
+        "fromPage": "page-breadth",
+        "expectedPage": "page-sentiment",
+        "activePage": "page-sentiment",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "briefing",
+        "fromPage": "page-sentiment",
+        "expectedPage": "page-briefing",
+        "activePage": "page-briefing",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "charts",
+        "fromPage": "page-briefing",
+        "expectedPage": "page-charts",
+        "activePage": "page-charts",
+        "entered": true,
+        "declared": 7,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "macro",
+        "fromPage": "page-charts",
+        "expectedPage": "page-macro",
+        "activePage": "page-macro",
+        "entered": true,
+        "declared": 5,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "fxbond",
+        "fromPage": "page-macro",
+        "expectedPage": "page-fxbond",
+        "activePage": "page-fxbond",
+        "entered": true,
+        "declared": 11,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "fundamental",
+        "fromPage": "page-fxbond",
+        "expectedPage": "page-fundamental",
+        "activePage": "page-fundamental",
+        "entered": true,
+        "declared": 6,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "themes",
+        "fromPage": "page-fundamental",
+        "expectedPage": "page-themes",
+        "activePage": "page-themes",
+        "entered": true,
+        "declared": 5,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "theme-detail",
+        "fromPage": "page-home",
+        "expectedPage": "page-themes",
+        "activePage": "page-themes",
+        "entered": true,
+        "declared": 9,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "portfolio",
+        "fromPage": "page-themes",
+        "expectedPage": "page-portfolio",
+        "activePage": "page-portfolio",
+        "entered": true,
+        "declared": 11,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "ticker",
+        "fromPage": "page-portfolio",
+        "expectedPage": "page-ticker",
+        "activePage": "page-ticker",
+        "entered": true,
+        "declared": 13,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "market-news",
+        "fromPage": "page-ticker",
+        "expectedPage": "page-market-news",
+        "activePage": "page-market-news",
+        "entered": true,
+        "declared": 7,
+        "missing": [],
+        "status": "matched"
+      },
+      {
+        "route": "principles",
+        "fromPage": "page-market-news",
+        "expectedPage": "page-principles",
+        "activePage": "page-principles",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "masters",
+        "fromPage": "page-principles",
+        "expectedPage": "page-masters",
+        "activePage": "page-masters",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "atlas",
+        "fromPage": "page-masters",
+        "expectedPage": "page-atlas",
+        "activePage": "page-atlas",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "guide",
+        "fromPage": "page-atlas",
+        "expectedPage": "page-guide",
+        "activePage": "page-guide",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "screener",
+        "fromPage": "page-guide",
+        "expectedPage": "page-screener",
+        "activePage": "page-screener",
+        "entered": true,
+        "declared": 0,
+        "missing": [],
+        "status": "undeclared"
+      },
+      {
+        "route": "technical",
+        "fromPage": "page-screener",
+        "expectedPage": "page-charts",
+        "activePage": "page-charts",
+        "entered": true,
+        "declared": 1,
+        "missing": [],
+        "status": "matched"
+      }
+    ]
+  },
+  "desktopAccessibility": {
+    "schemaVersion": "aio-accessibility-evidence.v2",
+    "observedAt": "2026-12-02T13:08:36.548Z",
+    "appRevision": "v60.84",
+    "gitHead": "e4a17715db36dc9db2528dcdc3b3509af013ee09",
+    "scope": "desktop-and-responsive",
+    "viewport": {
+      "name": "desktop1440",
+      "width": 1440,
+      "height": 1000
+    },
+    "routes": [
+      {
+        "routeId": "home",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "signal",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "breadth",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "sentiment",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 1,
+        "smallTargetExceptions": [
+          {
+            "id": "",
+            "text": "지수별 가격 온도 근거 보기",
+            "width": 1,
+            "height": 1,
+            "exception": "keyboard-focus-only"
+          }
+        ],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "briefing",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "charts",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "macro",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "fxbond",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 2,
+        "smallTargetExceptions": [
+          {
+            "id": "",
+            "text": "10년 기간 프리미엄 근거 보기",
+            "width": 1,
+            "height": 1,
+            "exception": "keyboard-focus-only"
+          },
+          {
+            "id": "",
+            "text": "채권 변동성 (MOVE) 근거 보기",
+            "width": 1,
+            "height": 1,
+            "exception": "keyboard-focus-only"
+          }
+        ],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "fundamental",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 3,
+        "smallTargetExceptions": [
+          {
+            "id": "",
+            "text": "PER",
+            "width": 21,
+            "height": 28,
+            "exception": "wcag-inline-text"
+          },
+          {
+            "id": "",
+            "text": "SEC",
+            "width": 23,
+            "height": 28,
+            "exception": "wcag-inline-text"
+          },
+          {
+            "id": "",
+            "text": "EPS",
+            "width": 22,
+            "height": 28,
+            "exception": "wcag-inline-text"
+          }
+        ],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "themes",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "theme-detail",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "portfolio",
+        "active": true,
+        "nameless": [],
+        "selectCount": 5,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "ticker",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "market-news",
+        "active": true,
+        "nameless": [],
+        "selectCount": 1,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "principles",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "masters",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 2,
+        "smallTargetExceptions": [
+          {
+            "id": "",
+            "text": "13F",
+            "width": 19,
+            "height": 28,
+            "exception": "wcag-inline-text"
+          },
+          {
+            "id": "",
+            "text": "SEC",
+            "width": 23,
+            "height": 28,
+            "exception": "wcag-inline-text"
+          }
+        ],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "atlas",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "guide",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 1,
+        "smallTargetExceptions": [
+          {
+            "id": "",
+            "text": "GitHub Issues",
+            "width": 84,
+            "height": 19,
+            "exception": "wcag-inline-text"
+          }
+        ],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "screener",
+        "active": true,
+        "nameless": [],
+        "selectCount": 3,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      },
+      {
+        "routeId": "technical",
+        "active": true,
+        "nameless": [],
+        "selectCount": 0,
+        "selectsWithoutName": [],
+        "positiveTabindex": [],
+        "canvasCount": 0,
+        "unnamedCanvas": [],
+        "fontUnder10Count": 0,
+        "fontUnder10": [],
+        "smallTargetViolationCount": 0,
+        "smallTargetViolations": [],
+        "smallTargetExceptionCount": 0,
+        "smallTargetExceptions": [],
+        "skipLink": true,
+        "modalContracts": []
+      }
+    ],
+    "manualBoundaries": [
+      {
+        "id": "screen-reader",
+        "status": "UNVERIFIED",
+        "requiredEvidence": "NVDA or equivalent screen-reader task flow"
+      },
+      {
+        "id": "contrast",
+        "status": "UNVERIFIED",
+        "requiredEvidence": "computed foreground/background contrast including state variants"
+      },
+      {
+        "id": "zoom-reflow",
+        "status": "UNVERIFIED",
+        "requiredEvidence": "200% zoom and keyboard flow at supported desktop width"
+      },
+      {
+        "id": "dialog-focus",
+        "status": "UNVERIFIED",
+        "requiredEvidence": "open/close/focus-trap/focus-return for every dialog branch"
+      }
+    ],
+    "consoleErrors": [],
+    "status": "pass",
+    "certificationStatus": "PARTIAL_AUTOMATED"
+  },
+  "responsive": {
+    "postmortem": "P1618",
+    "isolatedInjection": false,
+    "status": "PASS",
+    "observations": [
+      {
+        "viewport": "tablet1180",
+        "route": "home",
+        "active": "page-home",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 791,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "home",
+        "active": "page-home",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 791,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "home",
+        "active": "page-home",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2579,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "home",
+        "active": "page-home",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2605,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "signal",
+        "active": "page-signal",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 5507,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "signal",
+        "active": "page-signal",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 5219,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "signal",
+        "active": "page-signal",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 5507,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "signal",
+        "active": "page-signal",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 5219,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "breadth",
+        "active": "page-breadth",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 3324,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "breadth",
+        "active": "page-breadth",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 3599,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "breadth",
+        "active": "page-breadth",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 3599,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "breadth",
+        "active": "page-breadth",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 3599,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "sentiment",
+        "active": "page-sentiment",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2501,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "sentiment",
+        "active": "page-sentiment",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2501,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "sentiment",
+        "active": "page-sentiment",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2501,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "sentiment",
+        "active": "page-sentiment",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2501,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "briefing",
+        "active": "page-briefing",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 429,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "briefing",
+        "active": "page-briefing",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 429,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "briefing",
+        "active": "page-briefing",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 429,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "briefing",
+        "active": "page-briefing",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 429,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "charts",
+        "active": "page-charts",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "charts",
+        "active": "page-charts",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "charts",
+        "active": "page-charts",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "charts",
+        "active": "page-charts",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "macro",
+        "active": "page-macro",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2133,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "macro",
+        "active": "page-macro",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2133,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "macro",
+        "active": "page-macro",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2133,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "macro",
+        "active": "page-macro",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2133,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "fxbond",
+        "active": "page-fxbond",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2724,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "fxbond",
+        "active": "page-fxbond",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2724,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "fxbond",
+        "active": "page-fxbond",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2673,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "fxbond",
+        "active": "page-fxbond",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2724,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "fundamental",
+        "active": "page-fundamental",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 31,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "fundamental",
+        "active": "page-fundamental",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 31,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "fundamental",
+        "active": "page-fundamental",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 31,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "fundamental",
+        "active": "page-fundamental",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 31,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "themes",
+        "active": "page-themes",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "themes",
+        "active": "page-themes",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "themes",
+        "active": "page-themes",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "themes",
+        "active": "page-themes",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "theme-detail",
+        "active": "page-themes",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "theme-detail",
+        "active": "page-themes",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "theme-detail",
+        "active": "page-themes",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "theme-detail",
+        "active": "page-themes",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2290,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "portfolio",
+        "active": "page-portfolio",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 113,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "portfolio",
+        "active": "page-portfolio",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 113,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "portfolio",
+        "active": "page-portfolio",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 113,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "portfolio",
+        "active": "page-portfolio",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 113,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "ticker",
+        "active": "page-ticker",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 165,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "ticker",
+        "active": "page-ticker",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 165,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "ticker",
+        "active": "page-ticker",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 165,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "ticker",
+        "active": "page-ticker",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 165,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "market-news",
+        "active": "page-market-news",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2513,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "market-news",
+        "active": "page-market-news",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2513,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "market-news",
+        "active": "page-market-news",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2513,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "market-news",
+        "active": "page-market-news",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2513,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "principles",
+        "active": "page-principles",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1534,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "principles",
+        "active": "page-principles",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1534,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "principles",
+        "active": "page-principles",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1534,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "principles",
+        "active": "page-principles",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1534,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "masters",
+        "active": "page-masters",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1808,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "masters",
+        "active": "page-masters",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1808,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "masters",
+        "active": "page-masters",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1808,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "masters",
+        "active": "page-masters",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1808,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "atlas",
+        "active": "page-atlas",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1310,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "atlas",
+        "active": "page-atlas",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1310,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "atlas",
+        "active": "page-atlas",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1310,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "atlas",
+        "active": "page-atlas",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 1310,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "guide",
+        "active": "page-guide",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 149,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "guide",
+        "active": "page-guide",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 149,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "guide",
+        "active": "page-guide",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 149,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "guide",
+        "active": "page-guide",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 149,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "screener",
+        "active": "page-screener",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 156,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "screener",
+        "active": "page-screener",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 156,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "screener",
+        "active": "page-screener",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 156,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "screener",
+        "active": "page-screener",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 156,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1180",
+        "route": "technical",
+        "active": "page-charts",
+        "width": 924,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet1024",
+        "route": "technical",
+        "active": "page-charts",
+        "width": 768,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "phone390",
+        "route": "technical",
+        "active": "page-charts",
+        "width": 358,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      },
+      {
+        "viewport": "tablet768",
+        "route": "technical",
+        "active": "page-charts",
+        "width": 720,
+        "docOverflow": 0,
+        "clipped": [],
+        "textLength": 2888,
+        "indexAboveTitle": false,
+        "zeroCharts": []
+      }
+    ],
+    "failures": []
+  }
+}
