@@ -255,6 +255,16 @@ const headWords = (chapter) => (chapter.chip ? [{ text: `${chapter.chip.label} $
   : chapter.verdicts?.length ? chapter.verdicts.slice(0, 1).map((verdict) => ({ text: `${verdict.name} ${verdict.label}`, tone: verdict.tone || 'neutral' }))
     : chapter.waiting ? [{ text: '판정 수집 대기', tone: 'neutral' }] : []);
 
+// The name a burden row takes in the headline's list: the topic, or — when the row shows a neutral chip beside the
+// burden one (금리: "금리 중립" and "통화정책 부담") — the burden chip's own subject, so the list does not call a
+// neutral axis a burden ("…물가·금리·달러가 증시에 부담" above a card reading "금리 중립").
+function burdenName(chapter) {
+  const words = headWords(chapter);
+  const warn = words.filter((word) => word.tone === 'warn');
+  if (warn.length && warn.length < words.length) return warn[0].text.replace(/\s+\S+$/, '');
+  return topicName(chapter.title).split(' · ')[0];
+}
+
 function headList(doc, model, open) {
   const nodes = [];
   for (const group of model.groups) {
@@ -363,7 +373,7 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
     headsHost.replaceChildren(...headList(doc, model, open));
     const shown = model.chapters.filter((chapter) => model.groups.some((group) => group.id === chapter.group));
     const burden = shown.filter((chapter) => headWords(chapter).some((word) => word.tone === 'warn'));
-    root.__aioMacroTally = { total: shown.length, burden: burden.length, names: burden.map((chapter) => topicName(chapter.title).split(' · ')[0]) };
+    root.__aioMacroTally = { total: shown.length, burden: burden.length, names: burden.map(burdenName) };
     const heading = doc.getElementById('macro-axes-title');
     if (heading) heading.textContent = `증시에 주는 영향 — 매크로 요인 ${shown.length}개`;
     paintMacroHead(doc, root);

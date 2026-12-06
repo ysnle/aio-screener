@@ -198,7 +198,7 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   const week = read.windows.find((win) => win.id === 's5');
   const month = read.windows.find((win) => win.id === 's20');
   const name = read.labelOf(bottom);
-  const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 여전히 앞서 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
+  const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
     : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음 확인할 것입니다.', { g: withTopicParticle(name) })
       : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음 확인할 것입니다.');
   return sayJoin(own ? [head, own, tail] : [head, tail], ' ');

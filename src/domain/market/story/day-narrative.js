@@ -79,9 +79,16 @@ function whySaid(rows) {
  * kinds: the kinds of cause behind the rows, the top cause first, no names (오늘's 왜 block reads the rows themselves under
  * it): "오픈AI 매출 부진 보도·암호화폐 보안 우려 보도·실적이 그날 큰 움직임의 이유였습니다."
  */
-function kindsSaid(rows) {
-  const kinds = [...new Set(causeClusters(rows).map((cluster) => cluster.reason.split('·')[0].trim()).filter(Boolean))].slice(0, WHY_MAX);
-  return kinds.length ? say(`${withSubjectParticle(kinds.join('·'))} 그날 큰 움직임의 이유였습니다.`) : NOTHING;
+export function kindsSaid(rows) {
+  const clusters = causeClusters(rows);
+  const kinds = [...new Set(clusters.map((cluster) => cluster.reason.split('·')[0].trim()).filter(Boolean))].slice(0, WHY_MAX);
+  if (!kinds.length) return NOTHING;
+  // The sentence heads the rows under it: when most of them carry no reason ("뚜렷한 개별 소식 없이"), the kinds explain
+  // only some of the moves (12/6: "전망 상향·실적이 그날 큰 움직임의 이유였습니다" over four rows, three without a reason).
+  const explained = clusters.reduce((sum, cluster) => sum + cluster.labels.length, 0);
+  return explained * 2 < rows.length
+    ? say(`${withTopicParticle(kinds.join('·'))} 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.`)
+    : say(`${withSubjectParticle(kinds.join('·'))} 그날 큰 움직임의 이유였습니다.`);
 }
 
 // The day's head: what happened, in the ledger's own size words (move-size.js moveVerb on the facts' materiality rank) —

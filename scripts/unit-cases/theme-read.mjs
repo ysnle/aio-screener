@@ -68,7 +68,7 @@ export default async function run({ load, fail }) {
   ok(ids.includes('semis') && ids.includes('saas'), 'v60.86 the rotation groups the 요약 case names exist', ids);
   {
     const flow = tr.themeFlowSaid(read);
-    ok(/^12\/2 반도체에서 돈이 빠지고\(-2\.1%\) 소프트웨어로 갔습니다\(\+1\.4%\)\. 5거래일로 보면 반도체가 여전히 앞서 있어/.test(flow.text), 'v60.86 the 요약 head says where the money left and went', flow.text);
+    ok(/^12\/2 반도체에서 돈이 빠지고\(-2\.1%\) 소프트웨어로 갔습니다\(\+1\.4%\)\. 5거래일로 보면 반도체가 아직 테마 전체보다 위에 있어/.test(flow.text), 'v60.86 the 요약 head says where the money left and went', flow.text);
     ok(countNumbers(segmentsOf(flow.text)[0].text) <= 2, 'v60.86 the 요약 head keeps two figures', flow.text);
     // The group the money left carries its session event (the detail's cause rule), without another figure.
     const seen = [];

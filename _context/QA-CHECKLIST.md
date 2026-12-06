@@ -6,6 +6,11 @@ confidence: medium
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
 
+## v60.92 v60.92 발행 자료 완결성·화면 간 모순 (2026-12-06)
+
+- [ ] QA-PUBLISHED-COMPLETENESS-01: v60.92 배포 뒤 data-watchdog 실행 요약에 pages-published-completeness 검사가 나오고, ISM 서비스업(12/3) 결과 누락이 경고로 보인다. 발표 결과를 텔레그램 신호가 아닌 공식 자료에서 받는 경로는 아직 없다. verify_by: 다음 data-watchdog 실행 로그의 pages-published-completeness 줄과 warnings 확인
+- [ ] QA-SCREEN-CONTRADICTION-AI-TEXT-01: AI가 쓴 문장의 모순은 남아 있다: 시장 상태 해설의 "나스닥 100이 동일가중보다 12.3%p 더 내렸습니다"(하루 차이 2.5%p, 12.3은 고점 대비 낙폭 차이), 뉴스 읽기 "시장 전체로 번져"(오른 종목 57%). 검증기가 하루 수치와 누적 수치의 기준 혼용을 잡는지 확인하고 규칙을 더한다. verify_by: scripts/lib/market-analysis-validate.mjs·screen-readings 검증에 기준 혼용 사례를 넣어 차단되는지 확인
+
 ## v60.91 v60.91 라이브 감사: 원인·수집·기준선 (2026-12-06)
 
 - [ ] QA-DAY-CAUSE-WEEKEND-HOLD-01: v60.91 배포 뒤 주말(토 08:00 KST 이후) market-day.json에 금요일 세션 움직임의 cause가 금요일 밤 원장과 같은 수로 남아 있고, held 헤드라인이 다음 세션 마감 뒤 사라진다. verify_by: 12/12~12/13 public-data/market-day.json의 cause 수와 held 헤드라인 날짜 확인

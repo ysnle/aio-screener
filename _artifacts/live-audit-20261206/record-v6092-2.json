@@ -1,0 +1,34 @@
+{
+  "version": "v60.92",
+  "date": "2026-12-06",
+  "r": null,
+  "qa_section": "v60.92 발행 자료 완결성·화면 간 모순",
+  "note": "발행 자료 완결성 감시, 화면 간 모순 문장 4건",
+  "p": {
+    "title": "같은 세션을 두고 화면 문장이 서로 반대로 읽힘 (금리 부담, 테마 선두, 오늘의 이유, 매크로 부담 목록)",
+    "symptom": "매크로 \"금리 부담이 하락에 겹쳤습니다\" 대 금리와 환율 \"금리 쪽에서 더해진 부담은 없습니다\". 테마 요약 \"5거래일로 보면 AI 인프라가 여전히 앞서\" 아래 표는 사이버보안 +25.0%·AI 인프라 +5.6%. 오늘 \"전망 상향·실적이 그날 큰 움직임의 이유였습니다\" 아래 네 행 중 셋이 \"뚜렷한 개별 소식 없이\". 매크로 머리글 부담 목록에 \"금리\"가 있는데 카드는 \"금리 중립\"(부담인 것은 통화정책 칩).",
+    "root_cause": "두 금리 문장은 서로 다른 잣대(2년물 경로 한 달 변화, 10년물 20거래일)를 같은 말 \"금리 부담\"으로 불렀다. 테마 문장은 \"전체 중앙값보다 위\"를 \"앞서\"로 썼다. 이유 문장은 이유 있는 행이 소수여도 전체의 이유로 말했다. 부담 목록은 칩이 아니라 주제 이름을 썼다.",
+    "fix": "screen-tie-words.js: 매크로는 \"금리 경로(2년물)… 인상 쪽으로 옮겨 간 정책 기대가 하락에 겹쳤습니다\", 금리와 환율은 \"장기 금리 쪽에서 더해진 부담은 없습니다\". theme-read.js: \"아직 테마 전체보다 위에 있어\". day-narrative.js kindsSaid: 이유 있는 행이 절반 미만이면 \"…은 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다\". macro-chapters.js burdenName: 중립 칩과 부담 칩이 함께 있으면 부담 칩의 이름(통화정책)을 쓴다.",
+    "violated_rule": "C16",
+    "prevention": "ci-day-cause-check \"v60.91 kinds line…\" 두 단언, scripts/unit-cases/theme-read.mjs의 요약 문장 단언.",
+    "verification": "node scripts/ci-day-cause-check.mjs && node scripts/ci-esm-core-unit-check.mjs",
+    "files": [
+      "src/domain/content/screen-tie-words.js",
+      "src/domain/themes/theme-read.js",
+      "src/domain/market/story/day-narrative.js",
+      "src/ui/components/macro-chapters.js",
+      "scripts/unit-cases/theme-read.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-SCREEN-CONTRADICTION-AI-TEXT-01",
+      "text": "AI가 쓴 문장의 모순은 남아 있다: 시장 상태 해설의 \"나스닥 100이 동일가중보다 12.3%p 더 내렸습니다\"(하루 차이 2.5%p, 12.3은 고점 대비 낙폭 차이), 뉴스 읽기 \"시장 전체로 번져\"(오른 종목 57%). 검증기가 하루 수치와 누적 수치의 기준 혼용을 잡는지 확인하고 규칙을 더한다.",
+      "verify_by": "scripts/lib/market-analysis-validate.mjs·screen-readings 검증에 기준 혼용 사례를 넣어 차단되는지 확인",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**화면 간 모순 ({P}):** 같은 날을 두고 화면끼리 반대로 읽히던 문장 4곳(금리 부담, 테마 선두, 오늘의 이유, 매크로 부담 목록)을 각자의 잣대를 밝히는 문장으로 고쳤다."
+  ]
+}

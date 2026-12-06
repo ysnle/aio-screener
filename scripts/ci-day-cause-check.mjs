@@ -669,6 +669,16 @@ check('v60.91 the reports of a session stay in the ledger over the weekend and l
   assert.equal(next.length, 0, 'after the 12/7 close the 12/3 report has left');
 });
 
+// The kinds line heads the rows under it: when most rows carry no reason it says so.
+check('v60.91 kinds line: a reason only a minority of the rows carry is said as some of the moves', async () => {
+  const { kindsSaid } = await import('../src/domain/market/story/day-narrative.js');
+  const none = (label) => ({ label, materiality: 60, reason: { kind: 'none' } });
+  const report = { label: '센티넬원', materiality: 70, results: true, reason: { kind: 'report', cause: { topic: 'guidance-up', word: '전망 상향' } } };
+  const caused = (label) => ({ label, materiality: 60, reason: { kind: 'group', cause: { word: '오픈AI 매출 부진' } } });
+  assert.equal(kindsSaid([none('엔비디아'), report, none('마이크로소프트'), none('브로드컴')]).text, '전망 상향은 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.');
+  assert.equal(kindsSaid([caused('엔비디아'), report, caused('브로드컴'), none('마이크로소프트')]).text, '오픈AI 매출 부진 보도·전망 상향이 그날 큰 움직임의 이유였습니다.');
+});
+
 // Bitcoin trades every day: its Saturday close is one session from Friday's.
 check('v60.91 bitcoin keeps its price fact on a weekend', async () => {
   const { buildMarketDay } = await import('../src/domain/market/day/facts.js');
@@ -681,6 +691,25 @@ check('v60.91 bitcoin keeps its price fact on a weekend', async () => {
   const fact = buildMarketDay({ history, nowMs: Date.parse('2026-12-07T01:00:00Z') }).facts.find((row) => row.kind === 'price' && row.asset === 'btc');
   assert.equal(fact?.date, '2026-12-06', 'the Sunday close is a price fact');
   assert.ok(fact.change < -4, 'with its day move');
+});
+
+// The watchdog's reader of the published day (published-completeness.mjs): the 12/6 ledger's shape fails, Saturday's passes.
+check('v60.91 published completeness: a session without any cause, a missing price asset, a release without a result', async () => {
+  const { publishedCompleteness } = await import('./lib/published-completeness.mjs');
+  const { ASSETS } = await import('../src/domain/market/day/facts.js');
+  const price = (asset) => ({ kind: 'price', asset, date: '2026-12-04' });
+  const move = (sym, change, extra = {}) => ({ kind: 'stock-move', date: '2026-12-04', rank: 'lead', subjects: [sym], change, ...extra });
+  const prices = ASSETS.map((asset) => price(asset.field));
+  const now = Date.parse('2026-12-06T11:30:00Z');
+  const macroCalendar = { schedules: { 'us-ism-svc': ['2026-12-03'], 'us-nfp': ['2026-12-04'], 'us-cpi': ['2026-12-10'] } };
+  const sunday = publishedCompleteness({ now, macroCalendar, day: { sessions: { us: '2026-12-04' },
+    facts: [...prices.filter((fact) => !['btc', 'eth'].includes(fact.asset)), move('NVDA', -7.8), move('AVGO', -7.8), move('ORCL', -9.4), { kind: 'release', id: 'release:macro|Unemployment Rate, 11월|2026-12-04', label: '미국 실업률' }] } });
+  assert.deepEqual(sunday.failures, ['price facts missing for btc, eth', 'none of the 3 ranked moves of 2026-12-04 carries a cause']);
+  assert.deepEqual(sunday.warnings, ['large move without a reason: ORCL -9.4% (2026-12-04)', 'release without a result: us-ism-svc 2026-12-03'], 'the jobs report has its result, the ISM release does not, CPI is not due');
+  const saturday = publishedCompleteness({ now, macroCalendar: { schedules: { 'us-ism-svc': ['2026-12-03'] } }, data: { news: [{ title: 'ISM services PMI rises to 53.1 in November' }] }, day: { sessions: { us: '2026-12-04' },
+    facts: [...prices, move('NVDA', -7.8, { cause: { word: '오픈AI 매출 부진' } }), move('AVGO', -7.8), move('ORCL', -9.4, { cause: { word: '신용 위험 확대' } })] } });
+  assert.deepEqual([saturday.failures, saturday.warnings], [[], []]);
+  assert.deepEqual(saturday.counts, { assets: ASSETS.length, missingAssets: 0, rankedMoves: 3, causedMoves: 2, unexplainedLarge: 0, pastReleases: 1 });
 });
 
 await Promise.all(pending);

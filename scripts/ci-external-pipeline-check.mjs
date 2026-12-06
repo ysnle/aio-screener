@@ -3,6 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ciReleaseTrust, isTrustedDeploymentRun, readZipEntry, resolveProvenanceRun } from './deployment-provenance.mjs';
 import { telegramDigestBoundary } from './lib/telegram-channels.mjs';
+import { publishedCompleteness } from './lib/published-completeness.mjs';
 import { ARTIFACT_FRESHNESS, freshnessLedgerPath, freshnessState } from '../src/data/contracts/artifact-freshness.js';
 import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal, aiReadingOutage, workflowCadence, CADENCE_EVENTS, WATCHDOG_THRESHOLDS, operationalSummary, dataSourceWarnings, deadNewsFeeds } from './lib/operational-health.mjs';
 
@@ -94,7 +95,9 @@ async function observeOnce() {
   // screens grade the same row with the same freshnessState(), so the watchdog and the badge cannot disagree.
   const ledgerWorkflows = [...new Set(Object.values(ARTIFACT_FRESHNESS).filter((entry) => entry.ledger !== false).map((entry) => entry.workflow))];
   const freshnessPromise = Promise.allSettled(ledgerWorkflows.map((workflow) => fetchJson(`${pagesBase}/${freshnessLedgerPath(workflow)}`)));
-  const [pages, proxy, fast, github, freshness] = await Promise.allSettled([pagesPromise, proxyPromise, fastPromise, githubPromise, freshnessPromise]);
+  // The day ledger and the release calendar, for what the published day is missing (published-completeness.mjs).
+  const completenessPromise = Promise.allSettled([fetchJson(`${pagesBase}/public-data/market-day.json`), fetchJson(`${pagesBase}/public-data/macro-calendar.json`)]);
+  const [pages, proxy, fast, github, freshness, completenessInputs] = await Promise.allSettled([pagesPromise, proxyPromise, fastPromise, githubPromise, freshnessPromise, completenessPromise]);
   if (mode !== 'refresh-deploy' && freshness.status === 'fulfilled') {
     const nowMs = Date.now();
     result.freshness = {};
@@ -175,6 +178,14 @@ async function observeOnce() {
       result.warnings.push(...dataSourceWarnings(data));
       const deadFeeds = deadNewsFeeds(data);
       check('pages-news-feeds-alive (v58.29)', deadFeeds.length === 0, deadFeeds.length ? `no usable item for 72h+: ${deadFeeds.join(', ')}` : 'every news feed produced a current item within 72h', dataPlaneSeverity);
+      // What the published day itself is missing: a price asset without a fact, a session whose ranked moves carry no
+      // cause at all (failures); a large move without a reason, a past release without a result (warnings).
+      const [dayEntry, calendarEntry] = completenessInputs.status === 'fulfilled' ? completenessInputs.value : [];
+      const day = dayEntry?.status === 'fulfilled' ? dayEntry.value.body : null;
+      const completeness = publishedCompleteness({ day, macroCalendar: calendarEntry?.status === 'fulfilled' ? calendarEntry.value.body : null, data });
+      result.completeness = completeness.counts;
+      check('pages-published-completeness (v60.91)', completeness.failures.length === 0, completeness.failures.length ? completeness.failures.join('; ') : `${completeness.counts.causedMoves}/${completeness.counts.rankedMoves} ranked moves carry a cause; every ledger asset has a price fact`, dataPlaneSeverity);
+      result.warnings.push(...completeness.warnings);
     }
   } else {
     check('pages-fetch', false, pages.reason?.message || String(pages.reason));

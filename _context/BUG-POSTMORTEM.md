@@ -60,6 +60,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2954 - v60.92 - 같은 세션을 두고 화면 문장이 서로 반대로 읽힘 (금리 부담, 테마 선두, 오늘의 이유, 매크로 부담 목록) (2026-12-06)
+
+- symptom/reproduction: 매크로 "금리 부담이 하락에 겹쳤습니다" 대 금리와 환율 "금리 쪽에서 더해진 부담은 없습니다". 테마 요약 "5거래일로 보면 AI 인프라가 여전히 앞서" 아래 표는 사이버보안 +25.0%·AI 인프라 +5.6%. 오늘 "전망 상향·실적이 그날 큰 움직임의 이유였습니다" 아래 네 행 중 셋이 "뚜렷한 개별 소식 없이". 매크로 머리글 부담 목록에 "금리"가 있는데 카드는 "금리 중립"(부담인 것은 통화정책 칩).
+- root_cause: 두 금리 문장은 서로 다른 잣대(2년물 경로 한 달 변화, 10년물 20거래일)를 같은 말 "금리 부담"으로 불렀다. 테마 문장은 "전체 중앙값보다 위"를 "앞서"로 썼다. 이유 문장은 이유 있는 행이 소수여도 전체의 이유로 말했다. 부담 목록은 칩이 아니라 주제 이름을 썼다.
+- fix: screen-tie-words.js: 매크로는 "금리 경로(2년물)… 인상 쪽으로 옮겨 간 정책 기대가 하락에 겹쳤습니다", 금리와 환율은 "장기 금리 쪽에서 더해진 부담은 없습니다". theme-read.js: "아직 테마 전체보다 위에 있어". day-narrative.js kindsSaid: 이유 있는 행이 절반 미만이면 "…은 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다". macro-chapters.js burdenName: 중립 칩과 부담 칩이 함께 있으면 부담 칩의 이름(통화정책)을 쓴다.
+- violated_rule: C16
+- prevention: ci-day-cause-check "v60.91 kinds line…" 두 단언, scripts/unit-cases/theme-read.mjs의 요약 문장 단언.
+- verification/residual: node scripts/ci-day-cause-check.mjs && node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/content/screen-tie-words.js, src/domain/themes/theme-read.js, src/domain/market/story/day-narrative.js, src/ui/components/macro-chapters.js, scripts/unit-cases/theme-read.mjs
+
+## P2953 - v60.92 - 발행된 하루 자료가 빠짐없는지 보는 검사가 없어 원인 소실·자산 누락·발표 결과 누락이 경보 없이 지나감 (2026-12-06)
+
+- symptom/reproduction: 12/6 라이브 원장은 12/4 세션 순위 움직임 9건 모두 원인이 없었고 비트코인·이더리움 가격 사실이 없었으며 12/3 ISM 서비스업 결과가 없었다. 어떤 게이트도 실패하지 않았다.
+- root_cause: 기존 게이트는 구조와 고정 예시만 검사하고, 발행된 실자료가 완결한지는 읽지 않았다.
+- fix: scripts/lib/published-completeness.mjs가 market-day.json·macro-calendar.json·data.json에서 빠진 것을 센다: 가격 사실 없는 원장 자산, 순위 움직임 3건 이상인데 원인 0건(실패), ±8% 이상인데 이유 없는 종목, 발표일이 지났는데 결과 없는 일정(경고). 자료 감시(ci-external-pipeline-check)의 pages-published-completeness 검사로 연결했다. 12/6 11:22Z 원장에서는 실패 2건, 12/5 17:21Z 원장에서는 통과한다.
+- violated_rule: C16
+- prevention: ci-day-cause-check "v60.91 published completeness…"가 12/6 모양(실패 2, 경고 2)과 토요일 모양(통과)을 검사한다.
+- verification/residual: node scripts/ci-day-cause-check.mjs
+- files: scripts/lib/published-completeness.mjs, scripts/ci-external-pipeline-check.mjs, scripts/ci-day-cause-check.mjs
+
 ## P2952 - v60.91 - AI 화면 읽기가 공급자 장애 뒤 주말 내내 막힌 채 남고, 정규장 밖 시간을 "선물만 거래"로 표기 (2026-12-06)
 
 - symptom/reproduction: 공급자가 복구된 뒤에도 화면 읽기 5개(시장 폭·매크로·한국·심리·금리와 환율·차트 중)가 blocked-key-held로 남았다. 12/6 21:00 ET(12/7 11:00 KST)부터 일부 미국 거래소가 주식 야간 거래를 시작하는데 화면은 그 시간을 "선물만 거래"로 적는다.

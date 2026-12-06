@@ -1,0 +1,32 @@
+{
+  "version": "v60.92",
+  "date": "2026-12-06",
+  "r": null,
+  "qa_section": "v60.92 발행 자료 완결성·화면 간 모순",
+  "note": "발행 자료 완결성 감시, 화면 간 모순 문장 4건",
+  "p": {
+    "title": "발행된 하루 자료가 빠짐없는지 보는 검사가 없어 원인 소실·자산 누락·발표 결과 누락이 경보 없이 지나감",
+    "symptom": "12/6 라이브 원장은 12/4 세션 순위 움직임 9건 모두 원인이 없었고 비트코인·이더리움 가격 사실이 없었으며 12/3 ISM 서비스업 결과가 없었다. 어떤 게이트도 실패하지 않았다.",
+    "root_cause": "기존 게이트는 구조와 고정 예시만 검사하고, 발행된 실자료가 완결한지는 읽지 않았다.",
+    "fix": "scripts/lib/published-completeness.mjs가 market-day.json·macro-calendar.json·data.json에서 빠진 것을 센다: 가격 사실 없는 원장 자산, 순위 움직임 3건 이상인데 원인 0건(실패), ±8% 이상인데 이유 없는 종목, 발표일이 지났는데 결과 없는 일정(경고). 자료 감시(ci-external-pipeline-check)의 pages-published-completeness 검사로 연결했다. 12/6 11:22Z 원장에서는 실패 2건, 12/5 17:21Z 원장에서는 통과한다.",
+    "violated_rule": "C16",
+    "prevention": "ci-day-cause-check \"v60.91 published completeness…\"가 12/6 모양(실패 2, 경고 2)과 토요일 모양(통과)을 검사한다.",
+    "verification": "node scripts/ci-day-cause-check.mjs",
+    "files": [
+      "scripts/lib/published-completeness.mjs",
+      "scripts/ci-external-pipeline-check.mjs",
+      "scripts/ci-day-cause-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-PUBLISHED-COMPLETENESS-01",
+      "text": "v60.92 배포 뒤 data-watchdog 실행 요약에 pages-published-completeness 검사가 나오고, ISM 서비스업(12/3) 결과 누락이 경고로 보인다. 발표 결과를 텔레그램 신호가 아닌 공식 자료에서 받는 경로는 아직 없다.",
+      "verify_by": "다음 data-watchdog 실행 로그의 pages-published-completeness 줄과 warnings 확인",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**발행 자료 완결성 감시 ({P}):** 발행된 원장에 원인이 하나도 없거나, 가격 자산이 빠지거나, 지난 발표의 결과가 없으면 자료 감시가 알린다."
+  ]
+}
