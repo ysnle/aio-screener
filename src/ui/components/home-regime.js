@@ -2,6 +2,7 @@
 // module (moved out of market-regime.js) so 오늘 does not download the 시장 상태 board — the axis rows, radar,
 // crossroads, guide and deep dives — which loads with the signal route (src/app/bootstrap.js).
 import { sessionPointBack } from '../../domain/briefing/market-read.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
 import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenarios.js';
@@ -53,7 +54,8 @@ export function renderHomeRegime({ documentRef: doc, root, store = null }) {
   if (!hero) return null;
   const interpretation = marketInterpretation(root, { store });
   const { regime } = interpretation;
-  requestRegimeMacroHistory(root, doc, 'page-home', () => renderHomeRegime({ documentRef: doc, root, store }));
+  // Each render while the file loads joins it; the arrival repaints once (behaviors/coalesced-repaint.js).
+  requestRegimeMacroHistory(root, doc, 'page-home', coalescedRepaint(hero, 'home-regime', () => renderHomeRegime({ documentRef: doc, root, store })));
   const set = (id, text) => { const node = doc.getElementById(id); if (node) node.textContent = text; return node; };
   // The page kicker above the 오늘 title — today's date (KST) · the close the verdict is based on.
   // The static shell may have painted the produced verdict (index.html, today-verdict.json); an unavailable regime

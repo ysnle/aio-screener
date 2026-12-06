@@ -133,8 +133,10 @@ export function installSharedRoute(window = globalThis) {
           if (window.AIO && typeof window.AIO.updateProviderStatus === 'function') window.AIO.updateProviderStatus(WORKER_URL_KEY, { connection: ready ? 'READY' : 'NOT_READY', lastError: ready ? null : result.reason });
           return result;
         } catch (e) {
+          // A probe that failed on this side (aborted, dropped) says nothing about the Worker, so it is not cached: on a
+          // ticker deep link the page's own boot held the main thread past the 12 s bound while the Worker had answered
+          // in 0.6 s, and the cached failure refused the first question outright (chat eval 2026-12-06, 5 of 69 runs).
           var failed = { ok: false, reason: 'WORKER_NOT_READY', target: target, checkedAt: Date.now(), error: e && e.message || 'health_failed' };
-          _aioWorkerHealthCache[target.workerUrl] = failed;
           if (window.AIO && typeof window.AIO.updateProviderStatus === 'function') window.AIO.updateProviderStatus(WORKER_URL_KEY, { connection: 'NOT_READY', lastError: failed.error });
           return failed;
         } finally {
@@ -147,6 +149,8 @@ export function installSharedRoute(window = globalThis) {
     try { checked = await _aioRunChatTask(function() { return _aioWorkerHealthInFlight[target.workerUrl]; }, { signal: routeSignal, timeoutMs: _AIO_HEALTH_TIMEOUT_MS + 500 }); }
     catch (error) { if (routeSignal && routeSignal.aborted) throw _aioChatAbortError(routeSignal.reason || 'aborted'); throw error; }
     _aioThrowIfChatAborted(routeSignal);
+    // One fresh probe after a local failure: the stall that caused it is over by the time a caller is waiting here.
+    if (checked && !checked.ok && checked.error && !routeOptions.afterLocalFailure) return _aioEnsureClaudeRoute(apiKey, { signal: routeSignal, afterLocalFailure: true });
     _aioSetChatRuntimeState('_aioLastClaudeRouteState', checked);
     return checked;
   }

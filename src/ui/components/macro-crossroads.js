@@ -4,6 +4,7 @@
 // their themes, the dated triggers, the decision frame and the choices. Then the record of past judgements (raw table).
 // The shared driver (rate-hub.js) is 금리와 환율's. Reads only published artifacts already loaded for 시장 상태.
 import { CHOICES, EVENT_NAMES, fomcDecisionDate, macroTransitions } from '../../domain/scenarios/macro-crossroads.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { SCENARIO_ORDER_LABEL, orderedScenarios, scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { CHOICE_WORDS } from '../../domain/content/choice-words.js';
 import { foldSummary, kindFold, markFold, rawTable } from './indicator-face.js';
@@ -238,7 +239,8 @@ export function renderMacroCrossroads({ documentRef: doc, root, regime = null, h
   root.__aioMacroCrossroads = model;
   if (!target.dataset.aioScenarioLoad) {
     target.dataset.aioScenarioLoad = 'on';
-    const again = () => renderMacroCrossroads({ documentRef: doc, root, regime, host: target, leadHost, leadAside });
+    // Once per host, but five artifacts can land in one tick: one repaint for them.
+    const again = coalescedRepaint(target, 'macro-crossroads', () => renderMacroCrossroads({ documentRef: doc, root, regime, host: target, leadHost, leadAside }));
     refreshScenarioArtifacts(root, again);
     requestFundingChain(root, again); // the AI-capex branch's funding-chain line
   }

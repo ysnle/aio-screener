@@ -1,5 +1,6 @@
 // Theme screens: the sector and theme board — day splits, period tabs, Korea close blocks, performance bars and the sector evidence table, chips and the board render.
 import { selectThemesItems } from '../../../state/selectors/themes.js';
+import { coalescedRepaint } from '../../behaviors/coalesced-repaint.js';
 import { themeTeachFor } from '../../components/theme-playbook-view.js';
 import { rotationFlow } from '../../../domain/market/story/page-flow.js';
 import { krThemeArtifactRead, krThemeLabel } from '../../../domain/themes/kr-themes.js';
@@ -200,7 +201,7 @@ export function renderThemePerformanceBars({ documentRef, root, store, route }) 
   const allItems = selectThemesItems(store?.getState?.() || {});
   // The 11 sectors' evidence heads the screen in every scope; the table is the tab in the 11섹터 scope. Its estimates side
   // (and the rotation line's split) needs the consensus, which nothing else on this route loads before them.
-  if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => { renderThemes({ documentRef, root, store, route }); renderThemePerformanceBars({ documentRef, root, store, route }); });
+  if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, coalescedRepaint(host, 'sector-perf-bars', () => { renderThemes({ documentRef, root, store, route }); renderThemePerformanceBars({ documentRef, root, store, route }); })); // one repaint per arrival, not per render
   const evidence = sectorEvidenceOf(root, store, viewItems(allItems, 'sectors'));
   const evidenceReady = view === 'sectors' && !!evidence && evidence.sectors.some((row) => row.extremes.share != null);
   if ((root?._aioSectorPeriod ?? EVIDENCE_TAB[0]) === EVIDENCE_TAB[0] && evidenceReady) {

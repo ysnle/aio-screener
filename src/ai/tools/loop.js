@@ -27,6 +27,10 @@ export function hostedToolsOf(body) {
   return Array.isArray(body?.tools) ? body.tools.filter((tool) => tool && tool.type !== undefined) : [];
 }
 
+const PSEUDO_TOOL_CALL = /<invoke\s+name=|<function_calls>|<parameter\s+name=/;
+const PSEUDO_TOOL_CALL_NOTE = '도구는 더 호출할 수 없습니다. 도구 호출 문법을 쓰지 말고, 지금까지 받은 자료만으로 한국어로 답하세요. 확인하지 못한 내용은 확인하지 못했다고 쓰세요.';
+/** The text of a round without the tool calls it wrote out as text (from the first one to the end). */
+export const stripPseudoToolCalls = (text) => { const at = String(text || '').search(PSEUDO_TOOL_CALL); return at < 0 ? String(text || '') : String(text).slice(0, at).trimEnd(); };
 const searchToolName = (hosted) => hosted[0]?.name || 'web_search';
 
 /**
@@ -164,6 +168,17 @@ export function createToolSession(plainBody, hooks = {}, { root = globalThis, si
       if (rewrites || !['max_tokens', 'pause_turn'].includes(String(stopReason)) || String(text || '').trim()) return false;
       rewrites += 1;
       body = { ...body, output_config: { ...(body.output_config || {}), effort: 'low' }, ...(body.tools?.length ? { tool_choice: { type: 'none' } } : {}) };
+      return true;
+    },
+    // A round that may not call tools sometimes writes the calls out as text instead (chat eval 2026-12-06: 214
+    // `<invoke name="web_search">` blocks until the length limit). Such text is never shown; the round is asked once
+    // more with the instruction to answer from what it has.
+    pseudoCall: (text) => PSEUDO_TOOL_CALL.test(String(text || '')),
+    stripPseudoCalls: stripPseudoToolCalls,
+    rewritePseudoCall(text) {
+      if (rewrites || !PSEUDO_TOOL_CALL.test(String(text || ''))) return false;
+      rewrites += 1;
+      body = { ...body, messages: [...body.messages, { role: 'user', content: PSEUDO_TOOL_CALL_NOTE }], ...(body.tools?.length ? { tool_choice: { type: 'none' } } : {}) };
       return true;
     },
     // Only a refusal that is about the tools is worth one request without them; any other 400 is the caller's error.

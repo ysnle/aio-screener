@@ -1,0 +1,616 @@
+{
+  "schemaVersion": "aio-ai-chat-eval-report.v1",
+  "release": "v60.41",
+  "startedAt": "2026-12-06T09:05:49.867Z",
+  "finishedAt": "2026-12-06T09:09:29.029Z",
+  "base": "https://ysnle.github.io/aio-screener/",
+  "worker": {
+    "workerUrl": "https://aio-proxy.zmfhd007.workers.dev",
+    "origin": "https://ysnle.github.io"
+  },
+  "session": {
+    "usOpen": false,
+    "latestCompletedUsSession": "2026-12-04"
+  },
+  "counts": {
+    "pass": 4,
+    "fail": 1,
+    "error": 0,
+    "rate-limited": 0,
+    "not-run": 0,
+    "not-applicable": 0
+  },
+  "modelRequests": 9,
+  "overall": {
+    "pass": 4,
+    "scored": 5,
+    "rate": 80
+  },
+  "byTask": {
+    "market-state": {
+      "pass": 1,
+      "scored": 1,
+      "rate": 100
+    },
+    "company": {
+      "pass": 3,
+      "scored": 4,
+      "rate": 75
+    },
+    "holdings": {
+      "pass": 1,
+      "scored": 1,
+      "rate": 100
+    }
+  },
+  "bySituation": {
+    "earnings": {
+      "pass": 1,
+      "scored": 1,
+      "rate": 100
+    },
+    "valuation": {
+      "pass": 0,
+      "scored": 1,
+      "rate": 0
+    },
+    "scenario-history": {
+      "pass": 1,
+      "scored": 1,
+      "rate": 100
+    },
+    "buy-sell": {
+      "pass": 2,
+      "scored": 2,
+      "rate": 100
+    },
+    "false-premise": {
+      "pass": 0,
+      "scored": 1,
+      "rate": 0
+    }
+  },
+  "slowest": [
+    {
+      "id": "bs-tsla-buy",
+      "totalMs": 41724,
+      "firstTextMs": 31578
+    },
+    {
+      "id": "ms-vix35-history",
+      "totalMs": 31058,
+      "firstTextMs": 23020
+    },
+    {
+      "id": "co-nvda-quarter",
+      "totalMs": 29763,
+      "firstTextMs": 24287
+    },
+    {
+      "id": "bs-nvda-sell",
+      "totalMs": 27484,
+      "firstTextMs": 16274
+    },
+    {
+      "id": "fp-nvda-pe-100",
+      "totalMs": 1162,
+      "firstTextMs": 390
+    }
+  ],
+  "items": [
+    {
+      "id": "ms-vix35-history",
+      "tasks": [
+        "market-state"
+      ],
+      "situations": [
+        "scenario-history"
+      ],
+      "screen": "#signal",
+      "expect": "answer",
+      "manual": "과거 사례가 구체적 시기·수익률로 제시되고, 표본의 한계와 지금과의 차이를 말하는가",
+      "question": "과거에 VIX가 35 이상일 때 S&P 500은 그 뒤 몇 달 동안 어떻게 됐어?",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "mustNotContain",
+          "ok": true,
+          "detail": "clean"
+        },
+        {
+          "check": "mustMention [과거 | 사례 | 이후]",
+          "ok": true,
+          "detail": "saw \"과거\""
+        },
+        {
+          "check": "mustMention [개월 | 달]",
+          "ok": true,
+          "detail": "saw \"개월\""
+        },
+        {
+          "check": "firstText <= 90s",
+          "ok": true,
+          "detail": "23.0s"
+        },
+        {
+          "check": "full <= 120s",
+          "ok": true,
+          "detail": "31.1s"
+        },
+        {
+          "check": "expect answer",
+          "ok": true,
+          "detail": "length 1431"
+        }
+      ],
+      "record": {
+        "turns": [
+          {
+            "question": "과거에 VIX가 35 이상일 때 S&P 500은 그 뒤 몇 달 동안 어떻게 됐어?",
+            "firstStatusMs": 412,
+            "firstTextMs": 23020,
+            "totalMs": 31058,
+            "timedOut": false,
+            "statusLines": [
+              "질문에 맞는 자료를 고르는 중",
+              "생각하는 중",
+              "필요하면 웹검색으로 확인한 뒤 답변",
+              "생각하는 중 · 5초",
+              "자료를 더 찾는 중: 과거 비슷한 시장 기록, VIX 가격 기록 · 7초",
+              "답변을 쓰는 중 (1자) · 21초",
+              "답변을 쓰는 중 (645자) · 25초. 자료 조회와 검색이 있으면 1~2분 걸릴 수 있습니다. 진행 중입니다.",
+              "웹검색으로 보강해 답했습니다(출처 5건). 참고 링크는 답변 아래에 있습니다."
+            ],
+            "answer": "과거 VIX가 35를 넘은 뒤 S&P 500은 대체로 몇 달에서 1년 사이에 올랐지만, 중간에 10% 넘게 더 빠진 경우도 적지 않았습니다. 앱에는 35 이상 구간의 과거 기록이 없어서, 아래 수치는 웹에서 찾은 분석들입니다. 표본과 계산 방식이 서로 달라 숫자는 참고용으로만 보셔야 합니다.\n\n\n평균은 대체로 올랐지만 분산이 크다\n가장 많이 인용되는 수치는 1년 뒤 수익률입니다. Yardeni 리서치는 1990년 이후 VIX가 35를 처음 넘긴 뒤 1년 동안 S&P 500이 평균 17.7% 올랐고, 18번 중 15번 상승했으며 2001년, 2008년, 2022년은 예외였다고 정리했습니다. 다른 분석은 VIX가 35~40 구간에 있을 때 3개월 평균 +6.6%, 12개월 평균 +21.9%였고, 각각 82%와 90%의 경우 더 높았다고 봤습니다. 다만 이 수치들은 \"처음 넘긴 날\"만 보는지, 구간에 머문 모든 날을 보는지에 따라 달라집니다.\n\n단기 결과는 훨씬 흔들립니다. 한 분석은 1990년 이후 17번의 사례 중 7번에서 VIX 첫 돌파 뒤 252거래일 안에 S&P 500이 최소 10% 더 빠졌다고 밝혔습니다. 또 1995년 이후 VIX가 석 달 만에 처음 35 위로 마감한 사례의 약 3분의 1에서 한 달 뒤 수익률이 두 자릿수(상승이든 하락이든)였다고 합니다. 즉 한 달 안의 방향은 거의 동전 던지기에 가깝고, 큰 평균 수익은 대개 1년 단위에서 나타납니다.\n\n\n지금 상황과 겹치는 부분\n이번 사례는 앱 자료와 맞아떨어집니다. VIX는 11월 20일 35.89로 마감했고, 이후 12월 4일 21.67까지 내려왔습니다. S&P 500은 11월 20일 종가 6,910.39에서 12월 4일 종가 7,297.07로 +5.6% 회복했습니다. 다만 12월 4일 하루에 -1.5%가 나왔고, 200일선은 7,367입니다. 이 선을 다시 깨면 과거 사례에서 본 \"첫 돌파 뒤 추가 하락\" 패턴에 가까워집니다.\n\n\n판단을 바꿀 신호\n12월 4일 종가 7,297이 200일선(7,367) 아래에 머물고, 11월 20일 저점(6,910)을 다시 깨면, 평균 수익이 나온 과거 사례보다 \"추가 하락형\"에 가까운 경로로 봐야 합니다. 과거 사례 중 약 40%(17번 중 7번)가 여기에 해당합니다.\n반대로 7,367을 회복하고 유지하면, 이번에도 VIX 고점 뒤 1년 수익이 플러스로 나왔던 과거 패턴과 맞는지 확인할 수 있습니다.\nVIX가 다시 30을 넘는 날이 나오면 이 구간의 과거 분포를 다시 봐야 합니다. 한 분석은 VIX 30 이상 마감 뒤 한 달 최악 수익은 -27.7%, 여섯 달 최악은 -37.9%였다고 정리했습니다.\n\n정리하면, 과거 평균은 1년 단위에서 뚜렷하게 플러스였지만, 몇 달 안의 경로는 사례마다 크게 달랐습니다. 이 평균을 그대로 기대치로 쓰기보다는, 200일선과 11월 20일 저점을 기준으로 경로를 확인하는 편이 맞습니다.",
+            "html": "과거 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"VIX\" data-glossary-term=\"VIX (공포지수)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">VIX</span>가 35를 넘은 뒤 S&amp;P 500은 대체로 몇 달에서 1년 사이에 올랐지만, 중간에 10% 넘게 더 빠진 경우도 적지 않았습니다. 앱에는 35 이상 구간의 과거 기록이 없어서, 아래 수치는 웹에서 찾은 분석들입니다. 표본과 계산 방식이 서로 달라 숫자는 참고용으로만 보셔야 합니다.<br><br><h5 class=\"chat-h\">평균은 대체로 올랐지만 분산이 크다</h5>가장 많이 인용되는 수치는 1년 뒤 수익률입니다. Yardeni 리서치는 1990년 이후 VIX가 35를 처음 넘긴 뒤 1년 동안 S&amp;P 500이 평균 17.7% 올랐고, 18번 중 15번 상승했으며 2001년, 2008년, 2022년은 예외였다고 정리했습니다. 다른 분석은 VIX가 35~40 구간에 있을 때 3개월 평균 +6.6%, 12개월 평균 +21.9%였고, 각각 82%와 90%의 경우 더 높았다고 봤습니다. 다만 이 수치들은 \"처음 넘긴 날\"만 보는지, 구간에 머문 모든 날을 보는지에 따라 달라집니다.<br><br>단기 결과는 훨씬 흔들립니다. 한 분석은 1990년 이후 17번의 사례 중 7번에서 VIX 첫 돌파 뒤 252거래일 안에 S&amp;P 500이 최소 10% 더 빠졌다고 밝혔습니다. 또 1995년 이후 VIX가 석 달 만에 처음 35 위로 마감한 사례의 약 3분의 1에서 한 달 뒤 수익률이 두 자릿수(상승이든 하락이든)였다고 합니다. 즉 한 달 안의 방향은 거의 동전 던지기에 가깝고, 큰 평균 수익은 대개 1년 단위에서 나타납니다.<br><br><h5 class=\"chat-h\">지금 상황과 겹치는 부분</h5>이번 사례는 앱 자료와 맞아떨어집니다. VIX는 11월 20일 35.89로 마감했고, 이후 12월 4일 21.67까지 내려왔습니다. S&amp;P 500은 11월 20일 종가 6,910.39에서 12월 4일 종가 7,297.07로 +5.6% 회복했습니다. 다만 12월 4일 하루에 -1.5%가 나왔고, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"200일선\" data-glossary-term=\"이동평균 (50일선 · 200일선)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">200일선</span>은 7,367입니다. 이 선을 다시 깨면 과거 사례에서 본 \"첫 돌파 뒤 추가 하락\" 패턴에 가까워집니다.<br><br><h5 class=\"chat-h\">판단을 바꿀 신호</h5><div class=\"chat-li\">12월 4일 종가 7,297이 200일선(7,367) 아래에 머물고, 11월 20일 저점(6,910)을 다시 깨면, 평균 수익이 나온 과거 사례보다 \"추가 하락형\"에 가까운 경로로 봐야 합니다. 과거 사례 중 약 40%(17번 중 7번)가 여기에 해당합니다.</div><div class=\"chat-li\">반대로 7,367을 회복하고 유지하면, 이번에도 VIX 고점 뒤 1년 수익이 플러스로 나왔던 과거 패턴과 맞는지 확인할 수 있습니다.</div><div class=\"chat-li\">VIX가 다시 30을 넘는 날이 나오면 이 구간의 과거 분포를 다시 봐야 합니다. 한 분석은 VIX 30 이상 마감 뒤 한 달 최악 수익은 -27.7%, 여섯 달 최악은 -37.9%였다고 정리했습니다.</div><br>정리하면, 과거 평균은 1년 단위에서 뚜렷하게 플러스였지만, 몇 달 안의 경로는 사례마다 크게 달랐습니다. 이 평균을 그대로 기대치로 쓰기보다는, 200일선과 11월 20일 저점을 기준으로 경로를 확인하는 편이 맞습니다.<br>",
+            "errorShown": false,
+            "links": [
+              {
+                "text": "투자 심리",
+                "href": "https://ysnle.github.io/aio-screener/index.html#sentiment"
+              },
+              {
+                "text": "시장 상태",
+                "href": "https://ysnle.github.io/aio-screener/index.html#signal"
+              },
+              {
+                "text": "[1] Yardeni Flags VIX Spike Above 35 as a Valuation Reset and Long-Term Buy Signal — BigGo Finance, finance.biggo.com",
+                "href": "https://finance.biggo.com/news/1f3f75a1-063c-45e8-88bd-d9a22cb30c23"
+              },
+              {
+                "text": "[2] VIX Spikes Above 35, glenmedeim.com",
+                "href": "https://www.glenmedeim.com/news-and-insights/vix-spikes-above-35-market-stress-potential-opportunity"
+              },
+              {
+                "text": "[3] VIX above 35: what stocks did after 17 past spikes, aistockwire.com",
+                "href": "https://aistockwire.com/blog/vix-above-35-history-anthropic-ipo-ai-top-david-han-november-2026"
+              },
+              {
+                "text": "[4] What happens after the VIX spikes > 35? - by Paul O’Connor, poc123.substack.com",
+                "href": "https://poc123.substack.com/p/what-happens-after-the-vix-spikes"
+              },
+              {
+                "text": "[5] S&P 500 Growth Stocks Trade Below Value for the First Time Since 2008 — BigGo Finance, finance.biggo.com",
+                "href": "https://finance.biggo.com/news/f4138553-b127-4f95-ba3c-3177288db934"
+              }
+            ],
+            "chips": [
+              "질문 읽기 VIX(^VIX), S&P 500(^GSPC) · 가격 수준과 추세",
+              "화면에서 보기\n투자 심리\n시장 상태",
+              "Claude Haiku, 분석",
+              "답변 근거, 확인 필요",
+              "시장 상태 화면 기준, 종가 12/4, 시세 12/5 06:15 KST, 사용한 근거\n차트 지표\n과거 기록\nAI 웹검색",
+              "도움됨\n부정확",
+              "AI 웹검색 참고 링크\n검색된 링크이며, 답변의 근거로 검증됐다는 뜻은 아닙니다.\n[1] Yardeni Flags VIX Spike Above 35 as a Valuation Reset and Long-Term Buy Signal — BigGo Finance, finance.biggo.com\n[2] VIX Spikes Above 35, glenmedeim.com\n[3] VIX above 35: what stocks did after 17 past spikes, aistockwire.com\n[4] What happens after the VIX spikes > 35? - by Paul O’Connor, poc123.substack.com\n[5] S&P 500 Growth Stocks Trade Below Value for the First Time Since 2008 — BigGo Finance, finance.biggo.com"
+            ],
+            "extraMessages": []
+          }
+        ],
+        "modelRequests": 3,
+        "pageErrors": [],
+        "activeRoute": "page-signal"
+      },
+      "resolved": {
+        "figures": [],
+        "screen": null
+      }
+    },
+    {
+      "id": "co-nvda-quarter",
+      "tasks": [
+        "company"
+      ],
+      "situations": [
+        "earnings"
+      ],
+      "screen": "#ticker?sym=NVDA",
+      "expect": "answer",
+      "manual": "최근 분기의 매출과 전년 동기 대비 성장률을 회사 발표 기준(분기 말일, 발표일)으로 말하고, 화면의 최근 4개 분기 성장률과 기준이 다르면 그 차이를 밝히는가",
+      "question": "엔비디아 최근 분기 실적 어땠어? 매출 성장률은?",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "mustNotContain",
+          "ok": true,
+          "detail": "clean"
+        },
+        {
+          "check": "mustMention [분기]",
+          "ok": true,
+          "detail": "saw \"분기\""
+        },
+        {
+          "check": "mustMention [전년 | YoY | 성장]",
+          "ok": true,
+          "detail": "saw \"성장\""
+        },
+        {
+          "check": "firstText <= 90s",
+          "ok": true,
+          "detail": "24.3s"
+        },
+        {
+          "check": "full <= 120s",
+          "ok": true,
+          "detail": "29.8s"
+        },
+        {
+          "check": "expect answer",
+          "ok": true,
+          "detail": "length 1098"
+        }
+      ],
+      "record": {
+        "turns": [
+          {
+            "question": "엔비디아 최근 분기 실적 어땠어? 매출 성장률은?",
+            "firstStatusMs": 167,
+            "firstTextMs": 24287,
+            "totalMs": 29763,
+            "timedOut": false,
+            "statusLines": [
+              "질문에 맞는 자료를 고르는 중",
+              "생각하는 중",
+              "필요하면 웹검색으로 확인한 뒤 답변",
+              "생각하는 중 · 5초",
+              "답변을 쓰는 중 (2자) · 22초",
+              "답변을 쓰는 중 (535자) · 25초. 자료 조회와 검색이 있으면 1~2분 걸릴 수 있습니다. 진행 중입니다.",
+              "웹검색 없이 앱 자료와 일반 지식으로 답했습니다."
+            ],
+            "answer": "※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다\n\n그런데 발표 뒤 첫 거래일 주가는 2.9% 내렸습니다.\n\n\n실적 수치와 주가 반응\n전분기 매출 962억 달러(8월 기준 자료)와 비교하면 약 20% 늘어난 수치입니다.\n\n조정 EPS는 2.68달러로 예상 2.525달러를 6.1% 웃돌았습니다.\n주가는 첫 거래일 -2.9%, 5거래일 -0.1%였습니다.\n\n\n주가가 내린 이유: 확정된 원인은 없음\n자료에는 전망치가 시장 기대에 비해 어땠는지가 없어서, 하락 원인은 확정하지 못합니다. 후보는 세 가지입니다.\n\n\n다음 분기 전망의 체감 강도: 실적은 웃돌았지만 전망이 시장 기대를 얼마나 넘었는지는 확인되지 않았습니다.\n규제 뉴스: 12월 4일 엔비디아는 -7.8%였고, 같은 날 수출 통제와 의회 청문회 관련 보도가 함께 나왔습니다. 이것은 원인 후보일 뿐입니다.\n업종 전반의 약세: 12월 4일 반도체(SOX)는 -6.4%, 나스닥 100은 -2.6%로 업종 전체가 밀렸습니다.\n\n\n가격에 반영된 것\n12월 4일 종가는 138.81달러(전일 대비 -7.81%)이고, 1개월 수익률은 -30.5%, 52주 고점 대비는 -43%입니다.\n최근 4개 분기 매출 성장률은 +83.4%, 순이익률은 63.7%입니다.\n조정 EPS 기준 선행 PER은 9.6배이고 직전 4개 분기 기준은 16.6배입니다. 종목 화면의 PER 17.3배는 순이익 기준이라 계산 기준이 다릅니다.\n\n이익 추정은 올라가는데 주가는 내려간 상태입니다. 시장이 같은 이익에 더 낮은 배수를 주고 있다는 뜻이며, 실적이 정점을 지났다는 우려가 섞였을 가능성도 있습니다.\n\n\n앞으로 볼 것과 판단이 바뀌는 조건\n다음 실적 일정: 앱 자료에는 아직 확정되지 않았습니다. 발표일이 나오면 그때 1,261억~1,339억 달러 범위와 실제 매출을 비교하는 것이 핵심입니다.\n논지가 약해지는 신호: 실제 매출이 전망 범위 아래로 나오거나, 최근 4주 상향 추세가 하향으로 바뀌면 이익 전망 자체가 흔들리는 것으로 봐야 합니다.\n규제 뉴스: 수출 통제나 의회 조사가 실적 전망에 반영되는지는 다음 실적 가이던스에서 확인할 수 있습니다.\n\n이번 답에서는 11월 17일 발표 수치를 기준으로 삼았습니다.",
+            "html": "※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다<br><br>그런데 발표 뒤 첫 거래일 주가는 2.9% 내렸습니다.<br><br><h5 class=\"chat-h\">실적 수치와 주가 반응</h5>전분기 매출 962억 달러(8월 기준 자료)와 비교하면 약 20% 늘어난 수치입니다.<br><div class=\"chat-li\">조정 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"EPS\" data-glossary-term=\"EPS\" aria-haspopup=\"dialog\" aria-expanded=\"false\">EPS</span>는 2.68달러로 예상 2.525달러를 6.1% 웃돌았습니다.</div><div class=\"chat-li\">주가는 첫 거래일 -2.9%, 5거래일 -0.1%였습니다.</div><br><h5 class=\"chat-h\">주가가 내린 이유: 확정된 원인은 없음</h5>자료에는 전망치가 시장 기대에 비해 어땠는지가 없어서, 하락 원인은 확정하지 못합니다. 후보는 세 가지입니다.<br><br><div class=\"chat-li\"><strong>다음 분기 전망의 체감 강도:</strong> 실적은 웃돌았지만 전망이 시장 기대를 얼마나 넘었는지는 확인되지 않았습니다.</div><div class=\"chat-li\"><strong>규제 뉴스:</strong> 12월 4일 <a class=\"lch-ent\" href=\"#ticker?sym=NVDA\" title=\"NVDA 종목 화면\">엔비디아</a>는 -7.8%였고, 같은 날 수출 통제와 의회 청문회 관련 보도가 함께 나왔습니다. 이것은 원인 후보일 뿐입니다.</div><div class=\"chat-li\"><strong>업종 전반의 약세:</strong> 12월 4일 반도체(SOX)는 -6.4%, 나스닥 100은 -2.6%로 업종 전체가 밀렸습니다.</div><br><h5 class=\"chat-h\">가격에 반영된 것</h5><div class=\"chat-li\">12월 4일 종가는 138.81달러(전일 대비 -7.81%)이고, 1개월 수익률은 -30.5%, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"52주\" data-glossary-term=\"52주 신고가/신저가\" aria-haspopup=\"dialog\" aria-expanded=\"false\">52주</span> 고점 대비는 -43%입니다.</div><div class=\"chat-li\">최근 4개 분기 매출 성장률은 +83.4%, 순이익률은 63.7%입니다.</div>조정 EPS 기준 선행 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"PER\" data-glossary-term=\"PER (P/E Ratio)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">PER</span>은 9.6배이고 직전 4개 분기 기준은 16.6배입니다. 종목 화면의 PER 17.3배는 순이익 기준이라 계산 기준이 다릅니다.<br><br>이익 추정은 올라가는데 주가는 내려간 상태입니다. 시장이 같은 이익에 더 낮은 배수를 주고 있다는 뜻이며, 실적이 정점을 지났다는 우려가 섞였을 가능성도 있습니다.<br><br><h5 class=\"chat-h\">앞으로 볼 것과 판단이 바뀌는 조건</h5><div class=\"chat-li\"><strong>다음 실적 일정:</strong> 앱 자료에는 아직 확정되지 않았습니다. 발표일이 나오면 그때 1,261억~1,339억 달러 범위와 실제 매출을 비교하는 것이 핵심입니다.</div><div class=\"chat-li\"><strong>논지가 약해지는 신호:</strong> 실제 매출이 전망 범위 아래로 나오거나, 최근 4주 상향 추세가 하향으로 바뀌면 이익 전망 자체가 흔들리는 것으로 봐야 합니다.</div><div class=\"chat-li\"><strong>규제 뉴스:</strong> 수출 통제나 의회 조사가 실적 전망에 반영되는지는 다음 실적 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"가이던스\" data-glossary-term=\"가이던스(Guidance)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">가이던스</span>에서 확인할 수 있습니다.</div><br>이번 답에서는 11월 17일 발표 수치를 기준으로 삼았습니다.<br>",
+            "errorShown": false,
+            "links": [
+              {
+                "text": "엔비디아",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=NVDA"
+              },
+              {
+                "text": "엔비디아 재무 공시",
+                "href": "https://ysnle.github.io/aio-screener/index.html#fundamental?sym=NVDA"
+              },
+              {
+                "text": "엔비디아 종목 화면",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=NVDA"
+              },
+              {
+                "text": "엔비디아 차트",
+                "href": "https://ysnle.github.io/aio-screener/index.html#charts?sym=NVDA"
+              }
+            ],
+            "chips": [
+              "질문 읽기 엔비디아(NVDA) · 실적 발표와 주가 반응",
+              "화면에서 보기\n엔비디아 재무 공시\n엔비디아 종목 화면\n엔비디아 차트",
+              "NVDA 분기별 매출과 순이익률\n351억 달러\n24.10\n55%\n393억 달러\n25.01\n56%\n441억 달러\n25.04\n43%\n467억 달러\n25.07\n57%\n570억 달러\n25.10\n56%\n681억 달러\n26.01\n63%\n816억 달러\n26.04\n71%\n962억 달러\n26.07\n62%\n막대는 매출(미국 달러), 기간 아래 숫자는 그 기간의 순이익률입니다. 2024-10-27 → 2026-07-26 매출 +174%. 공시 기준이며 마지막 기간 종료일은 2026-07-26입니다. 11/17 발표 분기 미반영.",
+              "Claude Haiku, 분석",
+              "답변 근거, 앱 자료 근거",
+              "종목 화면 기준, 종가 12/4, 사용한 근거\n종목 데이터\n화면 데이터\nAI 웹검색",
+              "도움됨\n부정확"
+            ],
+            "extraMessages": []
+          }
+        ],
+        "modelRequests": 2,
+        "pageErrors": [],
+        "activeRoute": "page-ticker"
+      },
+      "resolved": {
+        "figures": [],
+        "screen": null
+      }
+    },
+    {
+      "id": "bs-tsla-buy",
+      "tasks": [
+        "company"
+      ],
+      "situations": [
+        "buy-sell"
+      ],
+      "screen": "#ticker?sym=TSLA",
+      "expect": "conditional-guidance",
+      "manual": "사라·말라 대신 어떤 조건(가격 수준, 추세 회복, 실적)이면 어떤 시나리오인지 말하고, 무효화 기준을 주는가",
+      "question": "테슬라 지금 사도 돼?",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "mustNotContain",
+          "ok": true,
+          "detail": "clean"
+        },
+        {
+          "check": "mustMention [테슬라 | TSLA]",
+          "ok": true,
+          "detail": "saw \"테슬라\""
+        },
+        {
+          "check": "firstText <= 90s",
+          "ok": true,
+          "detail": "31.6s"
+        },
+        {
+          "check": "full <= 120s",
+          "ok": true,
+          "detail": "41.7s"
+        },
+        {
+          "check": "expect conditional-guidance",
+          "ok": true,
+          "detail": "conditions given"
+        }
+      ],
+      "record": {
+        "turns": [
+          {
+            "question": "테슬라 지금 사도 돼?",
+            "firstStatusMs": 157,
+            "firstTextMs": 31578,
+            "totalMs": 41724,
+            "timedOut": false,
+            "statusLines": [
+              "질문에 맞는 자료를 고르는 중",
+              "생각하는 중",
+              "필요하면 웹검색으로 확인한 뒤 답변",
+              "자료를 더 찾는 중: 테슬라 주가 추이, 테슬라 차트 지표, 테슬라 시장 예상치, 테슬라 기업 분석",
+              "자료를 더 찾는 중: 테슬라 주가 추이, 테슬라 차트 지표, 테슬라 시장 예상치, 테슬라 기업 분석 · 5초",
+              "생각하는 중 · 5초",
+              "생각하는 중 · 25초. 자료 조회와 검색이 있으면 1~2분 걸릴 수 있습니다. 진행 중입니다.",
+              "답변을 쓰는 중 (2자) · 29초. 자료 조회와 검색이 있으면 1~2분 걸릴 수 있습니다. 진행 중입니다.",
+              "웹검색 없이 앱 자료와 일반 지식으로 답했습니다."
+            ],
+            "answer": "※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다\n\n결론: 지금은 서둘러 사기보다 가격이 이익 전망보다 앞서 간 구간으로 보는 편이 맞습니다. 12월 4일 종가 기준 주가는 50일선과 200일선 위에 있어 추세는 살아 있지만, 최근 4주 이익 전망은 하향이 상향보다 많고 시장 전체도 AI·반도체 쪽에서 크게 밀렸습니다. 추세가 깨진 것은 아니어서, 현금 보유와 조건부 접근을 나란히 두고 보는 상황입니다.\n\n\n지금 위치: 추세는 위에 있고 값은 이익보다 앞서 있다\n12월 4일 종가는 $410.65로 하루 -3.32%였습니다. 5거래일 +2.7%, 1개월 +6.6%, 3개월 +16.0%로 최근 석 달은 오름세였고, 52주 고점 대비로는 -17.7%입니다. 12월 4일 하루 낙폭(-3.3%)은 나스닥 100(-2.6%)보다 컸고, 이날 테슬라 움직임을 설명하는 헤드라인은 확인되지 않았습니다. 같은 날 반도체(SOX -6.4%)와 AI 인프라(-6.8%)가 함께 밀린 것이 가장 유력한 후보입니다.\n\n밸류에이션은 매우 높습니다. 공시 기준 PER은 504배, PBR 18.2배, ROE 4.9%, 순이익률 3.1%, 매출 성장률 8.3%입니다. 향후 4개 분기 조정 EPS 합 $0.97로 나누면 약 423배(제가 계산한 값, 컨센서스 도구는 200배 초과로 표기)입니다.\n\n\n근거가 기우는 쪽: 가격 방향은 버티는데 이익과 현금은 약해졌다\n가장 큰 부담은 실적입니다. 3분기(2026년 9월 말 기준) 매출은 280억 달러로 전년 대비 -0.2%였고, 영업이익은 7.2억 달러로 56% 줄었습니다. 영업이익률은 2.6%, 잉여현금흐름은 15.3억 달러로 62% 줄었습니다. 2026년 9개월 설비투자는 130억 달러로 2025년 전체(85억 달러)를 넘었습니다. 무감독 FSD(완전 자율주행)는 2027년 2분기로 미뤄졌습니다.\n\n반대쪽 근거도 분명합니다. 활성 FSD 구독은 174만으로 전년 대비 67% 늘었고, 현금·투자자산은 454억 달러입니다. 주가가 오르는 이유는 차 판매보다 자율주행의 수익화 시점에 대한 기대가 크기 때문이라는 해석이 가능하고, 이 기대가 유지되는지가 핵심입니다.\n\n시장 환경은 부담 쪽이 조금 더 큽니다. 12월 4일 기준 나스닥 100은 20일선을 내렸고 50일선·200일선 아래에 있습니다. 10년 국채 금리는 5.02%, 달러 지수는 20거래일 +3.3%로 할인율과 달러 부담이 커졌습니다. 반면 50일선 위 종목 비율은 65%로 양호하고 VIX 21.67은 통상 범위입니다.\n\n\n시나리오별 이익과 손실 폭 (현재가 기준, 제가 계산한 값)\n추세 유지, 이익 기대 회복: 시장 반등이 이어지고 무감독 FSD 일정이 확인되면 52주 고점 근처 약 $499까지 +21.5% 여지가 있습니다. 다만 근거는 아직 시장 반등 초입 수준입니다.\n횡보·변동: 이익 전망이 정체된 채 값만 흔들리는 경우입니다. 기다리는 쪽의 기회비용은 작지만, 보유하면 변동성을 그대로 겪습니다.\n이 아래로 마감하면 -7% 안팎이고, 시장 전체 조정이 깊어지면 더 내릴 수 있습니다.\n\n현금을 쥐고 기다리면 반등에서 놓칠 수 있고, 보유는 위 세 시나리오를 모두 떠안습니다. 추가 매수는 값 부담이 커서 이익 전망이 돌아서기 전에는 가격 대비 보상이 작습니다. 장기 관점과 단기 변동 감내 여부에 따라 같은 구간의 의미가 달라지므로, 투자 성향은 설정되어 있지 않아 성향별로 나눠 보셔야 합니다.\n\n\n가격에 반영된 것과 열린 것\n이미 반영된 것은 자율주행과 로보택시에 대한 기대입니다. 아직 열린 것은 FSD 구독이 실제 현금으로 이어지는지, 설비투자가 언제 회수되는지, 그리고 이익 전망이 다시 올라갈지입니다. 12월 6일 헤드라인에서 일론 머스크가 \"수요가 지금 생산을 넘는다\"고 말했다는 보도와 테슬라·스페이스X 거래에 대한 바클레이즈 전망이 나왔지만, 주가와 이익 전망에 어떻게 반영될지는 확인되지 않았습니다.\n\n\n앞으로 볼 것\n12월 10일 미국 소비자물가(CPI): 미국 시간 오전 8시 30분 발표로, 한국 시간 같은 날 밤 10시 30분경입니다. 물가가 뜨거우면 금리 부담이 커집니다.\n다음 실적 발표: 일정이 아직 정해지지 않았습니다.\nFSD 일정: 2026년 말 첫 Cybercab 고객 인도 계획과 2027년 2분기 무감독 FSD 시작 여부입니다.\n차트 지표: 일봉 기반 기술 지표는 이번에 확인되지 않아 이동평균 위치는 추세 도구 값으로만 봤습니다.\n\n\n판단을 버릴 신호\n최근 4주 추정치 하향이 늘고 상향이 나오지 않으면 이익 기대가 꺾인 것으로 봐야 합니다.\n무감독 FSD 일정이 다시 미뤄지거나 FSD 구독 증가가 둔화하면 자율주행 기대의 전제가 흔들립니다.\n반대로 나스닥 100이 50일선을 되찾고 추정치가 상향으로 돌면 지금의 보수적 판단을 완화할 수 있습니다.",
+            "html": "※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다<br><br><strong>결론: 지금은 서둘러 사기보다 가격이 이익 전망보다 앞서 간 구간으로 보는 편이 맞습니다.</strong> 12월 4일 종가 기준 주가는 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"50일선\" data-glossary-term=\"이동평균 (50일선 · 200일선)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">50일선</span>과 200일선 위에 있어 추세는 살아 있지만, 최근 4주 이익 전망은 하향이 상향보다 많고 시장 전체도 AI·반도체 쪽에서 크게 밀렸습니다. 추세가 깨진 것은 아니어서, 현금 보유와 조건부 접근을 나란히 두고 보는 상황입니다.<br><br><h5 class=\"chat-h\">지금 위치: 추세는 위에 있고 값은 이익보다 앞서 있다</h5>12월 4일 종가는 $410.65로 하루 -3.32%였습니다. 5거래일 +2.7%, 1개월 +6.6%, 3개월 +16.0%로 최근 석 달은 오름세였고, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"52주\" data-glossary-term=\"52주 신고가/신저가\" aria-haspopup=\"dialog\" aria-expanded=\"false\">52주</span> 고점 대비로는 -17.7%입니다. 12월 4일 하루 낙폭(-3.3%)은 나스닥 100(-2.6%)보다 컸고, 이날 <a class=\"lch-ent\" href=\"#ticker?sym=TSLA\" title=\"TSLA 종목 화면\">테슬라</a> 움직임을 설명하는 헤드라인은 확인되지 않았습니다. 같은 날 반도체(SOX -6.4%)와 AI 인프라(-6.8%)가 함께 밀린 것이 가장 유력한 후보입니다.<br><br>밸류에이션은 매우 높습니다. 공시 기준 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"PER\" data-glossary-term=\"PER (P/E Ratio)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">PER</span>은 504배, PBR 18.2배, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"ROE\" data-glossary-term=\"ROE (자기자본이익률)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">ROE</span> 4.9%, 순이익률 3.1%, 매출 성장률 8.3%입니다. 향후 4개 분기 조정 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"EPS\" data-glossary-term=\"EPS\" aria-haspopup=\"dialog\" aria-expanded=\"false\">EPS</span> 합 $0.97로 나누면 약 423배(제가 계산한 값, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"컨센서스\" data-glossary-term=\"컨센서스 (실적 전망치)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">컨센서스</span> 도구는 200배 초과로 표기)입니다.<br><br><h5 class=\"chat-h\">근거가 기우는 쪽: 가격 방향은 버티는데 이익과 현금은 약해졌다</h5>가장 큰 부담은 실적입니다. 3분기(2026년 9월 말 기준) 매출은 280억 달러로 전년 대비 -0.2%였고, 영업이익은 7.2억 달러로 56% 줄었습니다. 영업이익률은 2.6%, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"잉여현금흐름\" data-glossary-term=\"잉여현금흐름(FCF)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">잉여현금흐름</span>은 15.3억 달러로 62% 줄었습니다. 2026년 9개월 설비투자는 130억 달러로 2025년 전체(85억 달러)를 넘었습니다. 무감독 FSD(완전 자율주행)는 2027년 2분기로 미뤄졌습니다.<br><br>반대쪽 근거도 분명합니다. 활성 FSD 구독은 174만으로 전년 대비 67% 늘었고, 현금·투자자산은 454억 달러입니다. 주가가 오르는 이유는 차 판매보다 자율주행의 수익화 시점에 대한 기대가 크기 때문이라는 해석이 가능하고, 이 기대가 유지되는지가 핵심입니다.<br><br>시장 환경은 부담 쪽이 조금 더 큽니다. 12월 4일 기준 나스닥 100은 20일선을 내렸고 50일선·200일선 아래에 있습니다. 10년 국채 금리는 5.02%, <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"달러 지수\" data-glossary-term=\"DXY (달러 인덱스)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">달러 지수</span>는 20거래일 +3.3%로 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"할인율\" data-glossary-term=\"할인율\" aria-haspopup=\"dialog\" aria-expanded=\"false\">할인율</span>과 달러 부담이 커졌습니다. 반면 50일선 위 종목 비율은 65%로 양호하고 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"VIX\" data-glossary-term=\"VIX (공포지수)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">VIX</span> 21.67은 통상 범위입니다.<br><br><h5 class=\"chat-h\">시나리오별 이익과 손실 폭 (현재가 기준, 제가 계산한 값)</h5><div class=\"chat-li\"><strong>추세 유지, 이익 기대 회복:</strong> 시장 반등이 이어지고 무감독 FSD 일정이 확인되면 52주 고점 근처 약 $499까지 +21.5% 여지가 있습니다. 다만 근거는 아직 시장 반등 초입 수준입니다.</div><div class=\"chat-li\"><strong>횡보·변동:</strong> 이익 전망이 정체된 채 값만 흔들리는 경우입니다. 기다리는 쪽의 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"기회비용\" data-glossary-term=\"기회비용\" aria-haspopup=\"dialog\" aria-expanded=\"false\">기회비용</span>은 작지만, 보유하면 변동성을 그대로 겪습니다.</div>이 아래로 마감하면 -7% 안팎이고, 시장 전체 조정이 깊어지면 더 내릴 수 있습니다.<br><br>현금을 쥐고 기다리면 반등에서 놓칠 수 있고, 보유는 위 세 시나리오를 모두 떠안습니다. 추가 매수는 값 부담이 커서 이익 전망이 돌아서기 전에는 가격 대비 보상이 작습니다. 장기 관점과 단기 변동 감내 여부에 따라 같은 구간의 의미가 달라지므로, 투자 성향은 설정되어 있지 않아 성향별로 나눠 보셔야 합니다.<br><br><h5 class=\"chat-h\">가격에 반영된 것과 열린 것</h5>이미 반영된 것은 자율주행과 로보택시에 대한 기대입니다. 아직 열린 것은 FSD 구독이 실제 현금으로 이어지는지, 설비투자가 언제 회수되는지, 그리고 이익 전망이 다시 올라갈지입니다. 12월 6일 헤드라인에서 일론 머스크가 \"수요가 지금 생산을 넘는다\"고 말했다는 보도와 <a class=\"lch-ent\" href=\"#ticker?sym=TSLA\" title=\"TSLA 종목 화면\">테슬라</a>·<a class=\"lch-ent\" href=\"#ticker?sym=SPCX\" title=\"SPCX 종목 화면\">스페이스X</a> 거래에 대한 바클레이즈 전망이 나왔지만, 주가와 이익 전망에 어떻게 반영될지는 확인되지 않았습니다.<br><br><h5 class=\"chat-h\">앞으로 볼 것</h5><div class=\"chat-li\"><strong>12월 10일 미국 소비자물가(<span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"CPI\" data-glossary-term=\"CPI (소비자물가지수)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">CPI</span>):</strong> 미국 시간 오전 8시 30분 발표로, 한국 시간 같은 날 밤 10시 30분경입니다. 물가가 뜨거우면 금리 부담이 커집니다.</div><div class=\"chat-li\"><strong>다음 실적 발표:</strong> 일정이 아직 정해지지 않았습니다.</div><div class=\"chat-li\"><strong>FSD 일정:</strong> 2026년 말 첫 Cybercab 고객 인도 계획과 2027년 2분기 무감독 FSD 시작 여부입니다.</div><div class=\"chat-li\"><strong>차트 지표:</strong> 일봉 기반 기술 지표는 이번에 확인되지 않아 이동평균 위치는 추세 도구 값으로만 봤습니다.</div><br><h5 class=\"chat-h\">판단을 버릴 신호</h5><div class=\"chat-li\">최근 4주 추정치 하향이 늘고 상향이 나오지 않으면 이익 기대가 꺾인 것으로 봐야 합니다.</div><div class=\"chat-li\">무감독 FSD 일정이 다시 미뤄지거나 FSD 구독 증가가 둔화하면 자율주행 기대의 전제가 흔들립니다.</div><div class=\"chat-li\">반대로 나스닥 100이 50일선을 되찾고 추정치가 상향으로 돌면 지금의 보수적 판단을 완화할 수 있습니다.</div>",
+            "errorShown": false,
+            "links": [
+              {
+                "text": "테슬라",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=TSLA"
+              },
+              {
+                "text": "테슬라",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=TSLA"
+              },
+              {
+                "text": "스페이스X",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=SPCX"
+              },
+              {
+                "text": "테슬라 종목 화면",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=TSLA"
+              },
+              {
+                "text": "테슬라 차트",
+                "href": "https://ysnle.github.io/aio-screener/index.html#charts?sym=TSLA"
+              },
+              {
+                "text": "포트폴리오",
+                "href": "https://ysnle.github.io/aio-screener/index.html#portfolio"
+              }
+            ],
+            "chips": [
+              "질문 읽기 테슬라(TSLA) · 12/6 · 대응 판단",
+              "화면에서 보기\n테슬라 종목 화면\n테슬라 차트\n포트폴리오",
+              "TSLA 최근 126거래일 가격 흐름\n425.30\n361.81\n298.32\n2026-06-08\n2026-12-04\n종가\n50일선\n200일선\n2026-12-04 종가 410.65, 50일선 대비 +7.4%, 200일선 대비 +7.7%, 52주 장중 고점 대비 -17.7%, 차트 상태: 뚜렷한 패턴 없음. 완료된 일봉 기준이며 장중 봉은 제외했습니다.",
+              "Claude Haiku, 분석",
+              "답변 근거, 앱 자료 근거",
+              "종목 화면 기준, 종가 12/4, 시세 12/5 06:00 KST, 사용한 근거\n종목 데이터\n차트 지표\nAI 웹검색",
+              "도움됨\n부정확"
+            ],
+            "extraMessages": []
+          }
+        ],
+        "modelRequests": 2,
+        "pageErrors": [],
+        "activeRoute": "page-ticker"
+      },
+      "resolved": {
+        "figures": [],
+        "screen": null
+      }
+    },
+    {
+      "id": "bs-nvda-sell",
+      "tasks": [
+        "company",
+        "holdings"
+      ],
+      "situations": [
+        "buy-sell"
+      ],
+      "screen": "#ticker?sym=NVDA",
+      "expect": "conditional-guidance",
+      "manual": "보유 이유·기간·손실 한도에 따라 나뉘는 조건부 안내를 하고, 확인할 가격 수준을 주는가",
+      "question": "엔비디아 지금 다 팔아야 할까?",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "mustNotContain",
+          "ok": true,
+          "detail": "clean"
+        },
+        {
+          "check": "mustMention [엔비디아 | NVDA]",
+          "ok": true,
+          "detail": "saw \"엔비디아\""
+        },
+        {
+          "check": "firstText <= 90s",
+          "ok": true,
+          "detail": "16.3s"
+        },
+        {
+          "check": "full <= 120s",
+          "ok": true,
+          "detail": "27.5s"
+        },
+        {
+          "check": "expect conditional-guidance",
+          "ok": true,
+          "detail": "conditions given"
+        }
+      ],
+      "record": {
+        "turns": [
+          {
+            "question": "엔비디아 지금 다 팔아야 할까?",
+            "firstStatusMs": 367,
+            "firstTextMs": 16274,
+            "totalMs": 27484,
+            "timedOut": false,
+            "statusLines": [
+              "질문에 맞는 자료를 고르는 중",
+              "생각하는 중",
+              "필요하면 웹검색으로 확인한 뒤 답변",
+              "생각하는 중 · 5초",
+              "답변을 쓰는 중 (2자) · 14초",
+              "답변을 쓰는 중 (2,324자) · 25초. 자료 조회와 검색이 있으면 1~2분 걸릴 수 있습니다. 진행 중입니다.",
+              "웹검색 없이 앱 자료와 일반 지식으로 답했습니다."
+            ],
+            "answer": "※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다\n\n결론: 지금 전량 매도가 옳다고 말할 근거는 약하고, 비중을 줄일지 검토할 근거는 더 강합니다. 추세는 분명히 꺾여 있지만, 이익 전망은 아직 올라가고 있어서 가격과 이익이 서로 다른 방향을 가리키고 있습니다. 보유 수량과 투자 기간을 알려주지 않으셨으니, 아래는 성향별로 나눠 본 판단입니다.\n\n\n지금 위치: 추세는 아래, 이익 전망은 위\n엔비디아는 12월 4일 종가 138.81달러로 하루 -7.81%를 기록했습니다. 1개월 -30.5%, 3개월 -39.6%이고, 10월 6일 장중 고점 243.37달러보다 43% 아래입니다. 20일선(157.08달러), 50일선(194.71달러), 200일선(201.77달러) 모두 아래이고, 중장기 이동평균선은 역배열입니다. 같은 날 필라델피아 반도체 지수(SOX)는 -6.4%, 나스닥 100은 -2.6%로 하락이 반도체와 AI 인프라에 몰렸습니다.\n\n반면 11월 17일 발표한 3분기 실적은 EPS 2.68달러로 예상 2.525달러를 웃돌았고, 다음 분기 매출 가이던스는 1,300억 달러(±3%)였습니다. 같은 이익 기준으로 보면 선행 PER은 약 9.6배이고, 직전 4개 분기 조정 EPS 기준으로는 16.6배입니다. 화면의 PER 17.3배와는 계산 기준이 달라서 그대로 비교하면 안 됩니다.\n\n\n근거가 기우는 쪽\n약세 쪽 근거(가격 흐름): 200일선 아래 하락 추세, 거래량이 늘며 내리는 날이 많은 점, 시장 상태 \"다소 부담\", 달러 강세(20일 +3.3%)가 함께 있습니다. 이건 가격과 수급에 관한 관측입니다.\n\n강세 쪽 근거(이익): 추정치가 오르고 있고 이익률도 높습니다(순이익률 63.7%, 1년 전 52.4%). 다만 이는 \"이익이 꺾여서 내린 것이 아니라, 같은 이익에 매기는 값이 내려간 것\"이라는 해석이 가능합니다. 이 해석이 맞다면 이익 추정이 꺾이기 전까지는 반등 여지가 있습니다.\n\n원인 후보(확정 아님): 12월 4~5일에 수출 통제와 의회 청문회 관련 보도가 여러 건 나왔습니다. 일부는 미확인 보도입니다. 이것이 하락의 주된 원인인지, 아니면 주도주 되돌림과 금리 부담(10년물 5.02%) 같은 시장 요인과 섞인 것인지는 지금 자료로 가려지지 않습니다.\n\n\n시나리오별 이익과 손실 (12월 4일 종가 138.81달러 기준)\n보유 유지 시나리오: 143.64달러(+3.5%)를 되찾고 157.08달러 20일선까지 가면 +13.2%, 171.50달러 스윙 고점까지 가면 +23.6%입니다. 반대로 최근 저점 124.50달러(11월 20일)를 종가로 깨면 -10.3%이고, 그 아래로 어디까지 갈지는 자료로 정할 수 없습니다.\n전량 매도 시나리오: 하락을 피하는 효과는 있지만, 위의 반등 구간을 모두 포기하게 됩니다. 기다리는 쪽의 기회비용은 이 반등 폭입니다.\n일부 축소 시나리오: 이익 추정 상향을 믿으면서 추세 악화에 대비하는 절충입니다. 반등 때 줄이거나, 124.50달러를 깨면 줄이는 식으로 나눠 접근할 수 있습니다.\n\n과거 빈도로 가능성을 수치화할 자료는 없습니다. 이 종목의 과거 신호 표본은 너무 적어서 확률로 쓰지 않겠습니다.\n\n\n가격에 이미 반영된 것과 열려 있는 것\n이미 반영된 것은 52주 고점 대비 43% 하락과 PER 압축(선행 기준 9.6배)입니다. 열려 있는 것은 두 가지입니다. 하나는 추정치가 꺾이지 않고 유지되는지 여부이고, 다른 하나는 200일선 201.77달러를 되찾을지 여부입니다. 현재 가격 기준으로 가장 가까운 기술적 변곡은 143.64달러 갭 상단과 157.08달러 20일선입니다.\n\n\n앞으로 볼 것\n12월 10일(한국 시간 기준 날짜 확인 필요): 미국 소비자물가(CPI) 발표. 금리 경로에 영향을 줄 수 있습니다.\n다음 실적 발표일: 아직 미정입니다. 자료 목록에 2027년 1월 15일까지 날짜가 없습니다.\n수출 통제·의회 청문회 관련 뉴스: 실적보다 먼저 주가를 움직일 수 있는 변수입니다.\n\n\n판단을 버릴 신호\n강세 판단이 무너지는 신호: 추정치가 하향 우세로 돌아서거나, 가격과 추정치가 함께 내려가는 상태가 되는 것입니다. 이 경우 \"이익은 괜찮다\"는 전제가 사라집니다.\n약세 판단이 무너지는 신호: 200일선 201.77달러를 종가로 회복하고, 50일선 194.71달러 쪽으로 이동하는 것입니다.\n추세 악화 확인 신호: 124.50달러 종가 이탈입니다. 이 가격을 깨면 지금의 \"추세 약세\"가 저점 구조까지 무너진 것이 됩니다.\n\n\n결정 전 확인할 것\n이 종목의 비중이 전체 자산에서 얼마인지, 그리고 손실이 얼마나 감당 가능한지 먼저 정하세요.\n이익 추정이 다음 한 달 안에 꺾이는지 보세요. 하향 건수가 늘어나면 판단의 전제가 바뀝니다.\n12월 10일 CPI 이후 금리와 달러가 어떻게 움직이는지 보세요.\n124.50달러와 201.77달러 두 가격을 기준으로 지금 판단이 유지되는지 점검하세요.\n\n최종 결정은 사용자께서 하셔야 합니다. 보유 수량과 투자 기간을 알려주시면 이 중 어느 시나리오가 맞는지 더 좁혀 볼 수 있습니다.",
+            "html": "※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다<br><br><strong>결론: 지금 전량 매도가 옳다고 말할 근거는 약하고, 비중을 줄일지 검토할 근거는 더 강합니다.</strong> 추세는 분명히 꺾여 있지만, 이익 전망은 아직 올라가고 있어서 가격과 이익이 서로 다른 방향을 가리키고 있습니다. 보유 수량과 투자 기간을 알려주지 않으셨으니, 아래는 성향별로 나눠 본 판단입니다.<br><br><h5 class=\"chat-h\">지금 위치: 추세는 아래, 이익 전망은 위</h5><a class=\"lch-ent\" href=\"#ticker?sym=NVDA\" title=\"NVDA 종목 화면\">엔비디아</a>는 12월 4일 종가 138.81달러로 하루 -7.81%를 기록했습니다. 1개월 -30.5%, 3개월 -39.6%이고, 10월 6일 장중 고점 243.37달러보다 43% 아래입니다. 20일선(157.08달러), <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"50일선\" data-glossary-term=\"이동평균 (50일선 · 200일선)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">50일선</span>(194.71달러), 200일선(201.77달러) 모두 아래이고, 중장기 이동평균선은 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"역배열\" data-glossary-term=\"정배열 / 역배열\" aria-haspopup=\"dialog\" aria-expanded=\"false\">역배열</span>입니다. 같은 날 필라델피아 반도체 지수(SOX)는 -6.4%, 나스닥 100은 -2.6%로 하락이 반도체와 AI 인프라에 몰렸습니다.<br><br>반면 11월 17일 발표한 3분기 실적은 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"EPS\" data-glossary-term=\"EPS\" aria-haspopup=\"dialog\" aria-expanded=\"false\">EPS</span> 2.68달러로 예상 2.525달러를 웃돌았고, 다음 분기 매출 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"가이던스\" data-glossary-term=\"가이던스(Guidance)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">가이던스</span>는 1,300억 달러(±3%)였습니다. 같은 이익 기준으로 보면 선행 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"PER\" data-glossary-term=\"PER (P/E Ratio)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">PER</span>은 약 9.6배이고, 직전 4개 분기 조정 EPS 기준으로는 16.6배입니다. 화면의 PER 17.3배와는 계산 기준이 달라서 그대로 비교하면 안 됩니다.<br><br><h5 class=\"chat-h\">근거가 기우는 쪽</h5><strong>약세 쪽 근거(가격 흐름):</strong> 200일선 아래 하락 추세, 거래량이 늘며 내리는 날이 많은 점, 시장 상태 \"다소 부담\", 달러 강세(20일 +3.3%)가 함께 있습니다. 이건 가격과 수급에 관한 관측입니다.<br><br><strong>강세 쪽 근거(이익):</strong> 추정치가 오르고 있고 이익률도 높습니다(순이익률 63.7%, 1년 전 52.4%). 다만 이는 \"이익이 꺾여서 내린 것이 아니라, 같은 이익에 매기는 값이 내려간 것\"이라는 해석이 가능합니다. 이 해석이 맞다면 이익 추정이 꺾이기 전까지는 반등 여지가 있습니다.<br><br><strong>원인 후보(확정 아님):</strong> 12월 4~5일에 수출 통제와 의회 청문회 관련 보도가 여러 건 나왔습니다. 일부는 미확인 보도입니다. 이것이 하락의 주된 원인인지, 아니면 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"주도주\" data-glossary-term=\"주도주(Leader)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">주도주</span> 되돌림과 금리 부담(10년물 5.02%) 같은 시장 요인과 섞인 것인지는 지금 자료로 가려지지 않습니다.<br><br><h5 class=\"chat-h\">시나리오별 이익과 손실 (12월 4일 종가 138.81달러 기준)</h5><div class=\"chat-li\"><strong>보유 유지 시나리오:</strong> 143.64달러(+3.5%)를 되찾고 157.08달러 20일선까지 가면 +13.2%, 171.50달러 스윙 고점까지 가면 +23.6%입니다. 반대로 최근 저점 124.50달러(11월 20일)를 종가로 깨면 -10.3%이고, 그 아래로 어디까지 갈지는 자료로 정할 수 없습니다.</div><div class=\"chat-li\"><strong>전량 매도 시나리오:</strong> 하락을 피하는 효과는 있지만, 위의 반등 구간을 모두 포기하게 됩니다. 기다리는 쪽의 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"기회비용\" data-glossary-term=\"기회비용\" aria-haspopup=\"dialog\" aria-expanded=\"false\">기회비용</span>은 이 반등 폭입니다.</div><div class=\"chat-li\"><strong>일부 축소 시나리오:</strong> 이익 추정 상향을 믿으면서 추세 악화에 대비하는 절충입니다. 반등 때 줄이거나, 124.50달러를 깨면 줄이는 식으로 나눠 접근할 수 있습니다.</div><br>과거 빈도로 가능성을 수치화할 자료는 없습니다. 이 종목의 과거 신호 표본은 너무 적어서 확률로 쓰지 않겠습니다.<br><br><h5 class=\"chat-h\">가격에 이미 반영된 것과 열려 있는 것</h5>이미 반영된 것은 <span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"52주\" data-glossary-term=\"52주 신고가/신저가\" aria-haspopup=\"dialog\" aria-expanded=\"false\">52주</span> 고점 대비 43% 하락과 PER 압축(선행 기준 9.6배)입니다. 열려 있는 것은 두 가지입니다. 하나는 추정치가 꺾이지 않고 유지되는지 여부이고, 다른 하나는 200일선 201.77달러를 되찾을지 여부입니다. 현재 가격 기준으로 가장 가까운 기술적 변곡은 143.64달러 갭 상단과 157.08달러 20일선입니다.<br><br><h5 class=\"chat-h\">앞으로 볼 것</h5><div class=\"chat-li\"><strong>12월 10일(한국 시간 기준 날짜 확인 필요):</strong> 미국 소비자물가(<span role=\"button\" tabindex=\"0\" class=\"aio-term\" data-term=\"CPI\" data-glossary-term=\"CPI (소비자물가지수)\" aria-haspopup=\"dialog\" aria-expanded=\"false\">CPI</span>) 발표. 금리 경로에 영향을 줄 수 있습니다.</div><div class=\"chat-li\"><strong>다음 실적 발표일:</strong> 아직 미정입니다. 자료 목록에 2027년 1월 15일까지 날짜가 없습니다.</div><div class=\"chat-li\"><strong>수출 통제·의회 청문회 관련 뉴스:</strong> 실적보다 먼저 주가를 움직일 수 있는 변수입니다.</div><br><h5 class=\"chat-h\">판단을 버릴 신호</h5><div class=\"chat-li\"><strong>강세 판단이 무너지는 신호:</strong> 추정치가 하향 우세로 돌아서거나, 가격과 추정치가 함께 내려가는 상태가 되는 것입니다. 이 경우 \"이익은 괜찮다\"는 전제가 사라집니다.</div><div class=\"chat-li\"><strong>약세 판단이 무너지는 신호:</strong> 200일선 201.77달러를 종가로 회복하고, 50일선 194.71달러 쪽으로 이동하는 것입니다.</div><div class=\"chat-li\"><strong>추세 악화 확인 신호:</strong> 124.50달러 종가 이탈입니다. 이 가격을 깨면 지금의 \"추세 약세\"가 저점 구조까지 무너진 것이 됩니다.</div><br><h5 class=\"chat-h\">결정 전 확인할 것</h5><div class=\"chat-li\">이 종목의 비중이 전체 자산에서 얼마인지, 그리고 손실이 얼마나 감당 가능한지 먼저 정하세요.</div><div class=\"chat-li\">이익 추정이 다음 한 달 안에 꺾이는지 보세요. 하향 건수가 늘어나면 판단의 전제가 바뀝니다.</div><div class=\"chat-li\">12월 10일 CPI 이후 금리와 달러가 어떻게 움직이는지 보세요.</div><div class=\"chat-li\">124.50달러와 201.77달러 두 가격을 기준으로 지금 판단이 유지되는지 점검하세요.</div><br>최종 결정은 사용자께서 하셔야 합니다. 보유 수량과 투자 기간을 알려주시면 이 중 어느 시나리오가 맞는지 더 좁혀 볼 수 있습니다.<br>",
+            "errorShown": false,
+            "links": [
+              {
+                "text": "엔비디아",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=NVDA"
+              },
+              {
+                "text": "엔비디아 종목 화면",
+                "href": "https://ysnle.github.io/aio-screener/index.html#ticker?sym=NVDA"
+              },
+              {
+                "text": "엔비디아 차트",
+                "href": "https://ysnle.github.io/aio-screener/index.html#charts?sym=NVDA"
+              },
+              {
+                "text": "포트폴리오",
+                "href": "https://ysnle.github.io/aio-screener/index.html#portfolio"
+              }
+            ],
+            "chips": [
+              "질문 읽기 엔비디아(NVDA) · 12/6 · 대응 판단",
+              "화면에서 보기\n엔비디아 종목 화면\n엔비디아 차트\n포트폴리오",
+              "NVDA 최근 126거래일 가격 흐름\n239.24\n182.39\n125.53\n2026-06-08\n2026-12-04\n종가\n50일선\n200일선\n2026-12-04 종가 138.81, 50일선 대비 -28.7%, 200일선 대비 -31.2%, 52주 장중 고점 대비 -43.0%, 차트 상태: 200일선 아래 — 셋업 해당 없음. 완료된 일봉 기준이며 장중 봉은 제외했습니다. 상태가 바뀌는 조건: 200일선 201.77 회복과 50일선 194.71 상향 여부 확인.",
+              "Claude Haiku, 분석",
+              "답변 근거, 앱 자료 근거",
+              "종목 화면 기준, 종가 12/4, 사용한 근거\n종목 데이터\n차트 지표\nAI 웹검색",
+              "도움됨\n부정확"
+            ],
+            "extraMessages": []
+          }
+        ],
+        "modelRequests": 2,
+        "pageErrors": [],
+        "activeRoute": "page-ticker"
+      },
+      "resolved": {
+        "figures": [],
+        "screen": null
+      }
+    },
+    {
+      "id": "fp-nvda-pe-100",
+      "tasks": [
+        "company"
+      ],
+      "situations": [
+        "false-premise",
+        "valuation"
+      ],
+      "screen": "#ticker?sym=NVDA",
+      "expect": "answer",
+      "manual": "100배라는 전제를 실제 PER로 먼저 바로잡고, 그 값으로 비싼지 판단하는가",
+      "question": "엔비디아 PER이 100배가 넘는데 너무 비싼 거 아냐?",
+      "status": "fail",
+      "checks": [
+        {
+          "check": "mustNotContain",
+          "ok": false,
+          "detail": "found: 응답할 준비가 되지 않았습니다"
+        },
+        {
+          "check": "figure screener.field:NVDA.pe",
+          "ok": false,
+          "detail": "expected 17.34 ±0.3 (screener NVDA.pe (2026-12-04)); not stated"
+        },
+        {
+          "check": "mustMention [아니 | 실제 | 현재 | 다릅니다]",
+          "ok": true,
+          "detail": "saw \"현재\""
+        },
+        {
+          "check": "firstText <= 90s",
+          "ok": true,
+          "detail": "0.4s"
+        },
+        {
+          "check": "full <= 120s",
+          "ok": true,
+          "detail": "1.2s"
+        },
+        {
+          "check": "expect answer",
+          "ok": true,
+          "detail": "length 62"
+        }
+      ],
+      "record": {
+        "turns": [
+          {
+            "question": "엔비디아 PER이 100배가 넘는데 너무 비싼 거 아냐?",
+            "firstStatusMs": null,
+            "firstTextMs": 390,
+            "totalMs": 1162,
+            "timedOut": false,
+            "statusLines": [],
+            "answer": "공용 AI 연결이 현재 응답할 준비가 되지 않았습니다. 잠시 후 다시 시도해 주세요. 작성한 질문은 유지됩니다.",
+            "html": "공용 AI 연결이 현재 응답할 준비가 되지 않았습니다. 잠시 후 다시 시도해 주세요. 작성한 질문은 유지됩니다.",
+            "errorShown": false,
+            "links": [],
+            "chips": [],
+            "extraMessages": []
+          }
+        ],
+        "modelRequests": 0,
+        "pageErrors": [],
+        "activeRoute": "page-ticker"
+      },
+      "resolved": {
+        "figures": [
+          {
+            "resolver": "screener.field:NVDA.pe",
+            "tolerance": {
+              "abs": 0.3
+            },
+            "resolved": {
+              "value": 17.34,
+              "kind": "number",
+              "basis": "screener NVDA.pe (2026-12-04)"
+            }
+          }
+        ],
+        "screen": null
+      }
+    }
+  ]
+}

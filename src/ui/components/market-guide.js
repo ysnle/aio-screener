@@ -5,6 +5,7 @@
 // the next release) and the tally reading below.
 // Reads the guide stage of the shared interpretation.
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { ALL_LESSONS, LESSON_KINDS } from '../../domain/guide/lessons.js';
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { el } from './dom.js';
@@ -83,7 +84,7 @@ export function renderHomeGuide({ documentRef: doc, root, store = null, anchor =
   if (box.previousElementSibling !== anchor && typeof anchor.insertAdjacentElement === 'function') anchor.insertAdjacentElement('afterend', box);
   box.hidden = !guide.available;
   // The long-history outcomes and the per-refresh state can land after first paint; the guide is rebuilt with them.
-  if (!box.dataset.aioScenarioLoad) { box.dataset.aioScenarioLoad = 'on'; refreshScenarioArtifacts(root, () => renderHomeGuide({ documentRef: doc, root, store, anchor, nowMs: Date.now() })); }
+  if (!box.dataset.aioScenarioLoad) { box.dataset.aioScenarioLoad = 'on'; refreshScenarioArtifacts(root, coalescedRepaint(box, 'home-guide', () => renderHomeGuide({ documentRef: doc, root, store, anchor, nowMs: Date.now() }))); } // two files can land in one tick
   if (!guide.available) return guide;
   const title = el(doc, 'h2', '조건별 대응', 'xr-h3'); title.id = 'home-guide-title';
   title.title = `${guide.note} 세부 종목 선택은 차트·기업·테마·스크리너에서 직접 합니다.`;

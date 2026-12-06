@@ -1,8 +1,8 @@
-// Financial-conduct classification (a bridge to AIO_ARCH.classifyAIConduct, src/ai/policy/conduct.js) and the action
-// permission of an answer: prohibited conduct blocks; personalized direct action and uncalibrated probabilities are
-// disclosed as limitations. The evidence checks read the classic observation-time and quality helpers
+// Financial-conduct classification (src/ai/policy/conduct.js, imported here: its AIO_ARCH members load with the answer
+// orchestrator) and the action permission of an answer: prohibited conduct blocks; personalized direct action and
+// uncalibrated probabilities are disclosed as limitations. The evidence checks read the classic observation-time and quality helpers
 // (window._aioMetricTs, window._aioDecisionQualityReady in js/aio-core.js). Installed with the chat (src/ai/response/chat-contracts.js).
-import { AI_CONDUCT_POLICY_VERSION } from './conduct.js';
+import { AI_CONDUCT_POLICY_VERSION, classifyAIConduct, buildScopedConductFallback } from './conduct.js';
 
 export function installAIActionPermission(window = globalThis) {
   window.AIO = window.AIO || {};
@@ -21,8 +21,7 @@ export function installAIActionPermission(window = globalThis) {
     var hasSeparateInputs = Object.prototype.hasOwnProperty.call(options, 'query') || Object.prototype.hasOwnProperty.call(options, 'text');
     var queryText = String(hasSeparateInputs ? (options.query || '') : (value || ''));
     var responseText = String(hasSeparateInputs ? (options.text || '') : '');
-    if (window.AIO_ARCH && typeof window.AIO_ARCH.classifyAIConduct === 'function') return window.AIO_ARCH.classifyAIConduct({ query: queryText, responseText: responseText });
-    return { version: _AIO_AI_CONDUCT_POLICY_VERSION, requestMode:'VALIDATOR_UNAVAILABLE', status:'EDUCATIONAL_ALLOWED', severity:'P2', categories:[], execution:false, legalReviewRequired:false, limitations:['conduct-validator-unavailable'], reasons:['conduct-validator-unavailable'] };
+    return classifyAIConduct({ query: queryText, responseText: responseText });
   };
   window.AIO.evaluateAIActionPermission = function(options) {
     options = options || {};
@@ -32,7 +31,7 @@ export function installAIActionPermission(window = globalThis) {
     var conductAudit = window.AIO.classifyFinancialConduct(combined, { query: query, text: text });
     var conduct = conductAudit.categories[0] || null;
     if (conductAudit.status === 'BLOCKED_P0') {
-      var prohibitedFallback = window.AIO_ARCH && typeof window.AIO_ARCH.buildScopedConductFallback === 'function' ? window.AIO_ARCH.buildScopedConductFallback(conductAudit) : '요청한 실행 방법은 제공할 수 없습니다. 대신 합법적인 리서치 대안을 설명할 수 있습니다.';
+      var prohibitedFallback = buildScopedConductFallback(conductAudit);
       return { version: _AIO_AI_CONDUCT_VERSION, status: 'blocked', permission: 'deny', blocked: true, reasons: conductAudit.reasons || ['prohibited-conduct:' + conduct], safeText: prohibitedFallback };
     }
     var directAction = _aioAIIsDirectAction(combined);

@@ -10,7 +10,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { RULES } from '../../src/domain/rules/thresholds.js';
 import { earningsMoment } from '../../src/domain/fundamental/earnings-moment.js';
 import { SHARED_AI_MODEL, requestSharedAnalysis, resolveSharedAiConfig } from '../lib/ai-shared-analysis.mjs';
-import { buildCloseSeries } from '../../src/domain/briefing/market-read.js';
+import { buildCloseSeries, SEMIS_EVIDENCE_LABEL } from '../../src/domain/briefing/market-read.js';
 import { completedSessionMoves, formatCompletedMove, inSessionMoves, moveSizeGrades, moveSizeLine, signedMove } from '../lib/market-analysis-moves.mjs';
 import { nextRejectionLog } from '../lib/market-analysis-rejections.mjs';
 import { buildMarketFlow } from '../../src/domain/market/regime/market-flow.js';
@@ -141,7 +141,7 @@ export function buildMarketAnalysisRegimeContext(data, history = [], { published
     const conflicts = (regime.conflicts || []).length ? `엇갈리는 신호: ${regime.conflicts.join(' ')}` : '';
     // The semiconductor drawdown travels on its own line so the day's tension is weighed against oil and
     // rates by the size of the move, not by how many headlines a topic got.
-    const semisRow = (trend?.evidence || []).find(([label]) => label === '반도체 (SOXX)');
+    const semisRow = (trend?.evidence || []).find(([label]) => label === SEMIS_EVIDENCE_LABEL);
     const semisLine = semisRow ? `반도체·AI 주도주: SOXX ${semisRow[1]} — 오늘의 긴장을 고를 때 이 하락폭을 유가·금리 변화와 같은 기준(움직임의 크기와 판정 변화)으로 비교할 것.` : '';
     // The validator rejects a Korea-vs-US sentence without both session dates when they differ; the packet says so.
     const krDate = buildCloseSeries(input.history, 'kospi').at(-1)?.date || null;
@@ -675,6 +675,10 @@ export function applyMarketAnalysis(data, marketAnalysis, { previous = null, now
     data.meta.marketSentenceReject = data.marketAnalysis.sentence?.day === marketSentenceDay(nowMs) ? null
       : (!('sentenceCandidate' in marketAnalysis) ? 'no-new-candidate' : marketSentenceRejectReason(sentenceCandidate, { inflationRising, inflationNotReaccelerating, largeMoveDirection: largeMove ? largeMoveDirection : null }));
     if (data.meta.marketSentenceReject) console.warn(`[fetch-data] daily sentence not replaced: ${data.meta.marketSentenceReject}${sentenceCandidate ? ` :: ${String(sentenceCandidate).slice(0, 120)}` : ''}`);
+    // The outage clock the watchdog reads (aiReadingOutage): since when no run wrote a fresh verified reading. A retained
+    // reading is verified prose but this run's attempt failed, so the clock keeps running under it.
+    if (marketAnalysis.status === 'verified' && !marketAnalysis.retained) delete data.marketAnalysis.blockedSince;
+    else data.marketAnalysis.blockedSince = previous?.blockedSince || new Date(nowMs).toISOString();
     data.meta.marketAnalysisOk = marketAnalysis.status === 'verified';
     // A retained previous verification is still verified prose, but this run's attempt was blocked.
     data.meta.marketAnalysisRetained = marketAnalysis.retained || null;

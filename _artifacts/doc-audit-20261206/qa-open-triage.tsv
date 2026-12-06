@@ -1,0 +1,113 @@
+id	line	class	risk	verify	evidence	next_step
+QA-AI-CLAUDE-CEILING-01	11	NEEDS-TIME	high	easy	v60.89 pushed 08:25Z (CI 47627819233); newest data.json 2026-12-06T08:10:53Z predates it: market-analysis provider-response-incomplete outputTokens 4000, screen-reading 5x incomplete 7500 tokens	Read meta.aiUsage.purposes after the 08:50Z refresh-data run
+QA-HEADLINE-FREE-KEEP-01	15	CLOSABLE-NOW	low	easy	first run after v60.88 (ff90d897c, 06:21Z): headlineTranslation translated=91 provider=workers-ai while shared reason=provider-http-405; ci-headline-translation-check OK	Close
+QA-CHART-SUBJECT-LIVE-01	16	NEEDS-BROWSER	low	easy	v60.88 live (version.json v60.88); screen-only claim	Live #charts?sym=KRW=X, CL=F, ^GSPC: no setup/template/pivot/vs-S&P rows, no 종목 개요 button; trend/MA/distance rows present
+QA-AI-CLAUDE-LIVE-01	18	NEEDS-TIME	high	hard	/health: provider anthropic, model claude-haiku-5-5, ready, budgetState low; marketAnalysis and all 9 screenReadings blocked on every run since 2026-12-03T13:51Z	After CEILING-01 passes: one chat web search on live, then compare settled vs reserved in the ledger
+QA-NEWS-WEAK-6065-05	277	CLOSABLE-NOW	low	easy	newsIntradayCount 30/30 on every weekday sample 12-03..12-05, max 5 per publisher, 0 numeric entities in data.json; ci-news-ranking-check + ci-data-pipeline-contract-check OK	Close (commentary clause is covered by CEILING-01)
+QA-NEWS-WEAK-6065-07	279	NEEDS-TIME	low	easy	screenReadings.readings.news status blocked provider-response-incomplete (08:10Z); ci-screen-reading-check OK	Recheck after AI recovery (post-v60.89 run)
+QA-NEWS-REVIEW-6064-04	286	NEEDS-TIME	low	easy	12-05T22:21Z: workers-ai 3 requests ok, translated 49 of 90; 08:21 KST run 12-06 (453e44db2): workers-ai-http-503, translated 0; gates OK	Check next 08:00 KST run for multi-batch translation and 503s
+QA-NEWS-WIRES-6063-03	292	CLOSABLE-NOW	low	easy	newsCount 151 on 12-05T22:21Z, 105 on 12-06T08:10Z; elapsedMs ~20s; workers-ai requests <=3 per run; ci-news-ranking-check + codex-structure fixture OK	Close
+QA-AI-FUNDING-07	324	NEEDS-BROWSER	low	hard	manual read of real-data screens	#themes, #macro credit chapter, #signal AI overinvestment scenario; phone+desktop, ivory+dark
+QA-BRIEF-RPT-05	329	NEEDS-BROWSER	low	hard	manual read	#briefing report on phone/iPad/desktop, ivory+dark: serif heads, accent contrast, timeline column, rate row alignment
+QA-NEWS-FEED-02	345	NEEDS-BROWSER	low	easy	keyboard/roving behavior	#news chips: aria-pressed, arrow keys per group, focus kept on rerender, horizontal scroll under 480px
+QA-NEWS-FEED-04	347	NEEDS-BROWSER	low	medium	handoff behavior	#fundamental stock -> #news with chip pressed; #macro/#signal news links open topic/region chips
+QA-PROVISIONAL-04	352	NEEDS-TIME	high	medium	ci-history-field-time-contract-check OK (420 rows); weekend now, no Korean-morning weekday run to observe	Tue 12-08 KST morning run: latest US row dxy/wti/brent/gold/silver provisional; KST 10:30-13:00 run: previous-completed-close
+QA-SETUP-03	357	NEEDS-BROWSER	low	easy	screener.json 1154 rows: pctSma150 1150, sma200Rise21Pct 1149, rsBenchmarkRet6m on all US/KR rows (85 explicit US + rowDefaultsWhen fundamentalSource default -1.17; KR 239), vcpDepths/vcpVolumeRatio 278; ci-esm-core-unit-check OK	#breadth template tile, sector bars, candidate status cells switched on
+QA-RECENT-RETURNS-LIVE-01	402	CLOSABLE-NOW	low	easy	screener.json rets on 1150/1154 rows, retDatesByMarket US+KR 20 dates each; market-day.json has recent block	Close
+QA-SESSION-MOVE-BIND-LIVE-01	404	NEEDS-TIME	high	easy	marketAnalysis blocked since 12-03T13:51Z; last verified (1e23327a3, 12-02T20:21Z) first paragraph quotes NDX-vs-equal-weight gap, no daily equal-weight move	Recheck first verified MA after recovery vs history rsp 1-day move
+QA-SESSION-READ-LIVE-02	409	CLOSABLE-NOW	low	easy	weekday runs 12-01..12-04: afterHours.rows 7-8 rows all with highPct+lowPct; market-day.json group-move entries carry parts (5)	Close
+QA-SESSION-READ-06	411	NEEDS-BROWSER	low	medium	ci-market-story-check OK (13 sections)	#home/#signal on latest data: rebound split line (recovered/lagging sub-theme, KR memory dated KST)
+QA-SESSION-READ-LIVE-01	414	NEEDS-TIME	high	medium	screenReadings.signal blocked; AI outage	After AI recovery: live #home first sentence + #signal AI text carry recent-session facts
+QA-CROSS-MARKET-LIVE-01	420	NEEDS-TIME	low	medium	AI signal reading blocked; six rows are static render	Browser part now (#home/#signal six rows, one column at phone width); AI three-block part after recovery
+QA-AI-INVESTIGATION-ARTIFACTS-LIVE-01	428	NEEDS-TIME	low	easy	marketInvestigation blocked (429 credit) since 12-03; 7 verified samples 11-30..12-02 used only ledger/session_moves/screen_facts (company/market_data tools exist in scripts/lib/investigation-tools.mjs:150,155 but never called); causes all inference/price	After recovery check trail; consider rewording (tool use is model choice)
+QA-AI-FORECAST-LIVE-01	448	NEEDS-BROWSER	high	easy	chat Worker healthy	Live AI panel: ask the Fed-cut probability question; no unsupported N% in answer
+QA-TOUCH-LINK-01	617	NEEDS-BROWSER	low	easy	verify_by ci-ui-render-hygiene-check launches Playwright (not run: browser run in progress)	Run node scripts/ci-ui-render-hygiene-check.mjs when the browser slot is free
+QA-LEAN-02	676	NEEDS-OWNER	low	hard	build-validation-gates --check OK (BLOCKED/BLOCKED); research-backtest last run 2026-11-15 success	Owner decides whether to review/promote market-lean-backtest + model-validation-status
+QA-LIVE-CHG-LIVE-01	680	NEEDS-BROWSER	high	easy	weekend now; market-snapshot DX-Y.NYB changePct -0.0904 (104.945 vs 105.04)	Live #home #home-cross-assets [data-live-chg="DX-Y.NYB"] shows -0.09% today (Sun 12-06)
+QA-THEME-BENCH-LIVE-01	681	CLOSABLE-NOW	low	medium	3d6a9fad6 (12-03T22:52Z): all 19 US themes held reason benchmark-lag; 57893000a (23:22Z) transitions change US themes vs the 12-02 basis set at 13:44Z (pre-open), no same-cut reversal	Close
+QA-VERDICT-DIR-LIVE-01	683	CLOSABLE-NOW	high	easy	today-verdict heroLine '주도주와 지수 모두 추세선 아래에서 재하락 중'; history 12-04: SOXX 137.6 < SMA50 160.81, S&P 7297.07 < SMA50 7560.99, both fell on 12-04 after a bounce	Close
+QA-TEMP-BASIS-01	686	CLOSABLE-NOW	low	easy	market-temperature commits 12-01..12-05: nikkei asOf never moves back; Tokyo-morning runs 12-02T01:52Z and 12-04T02:23Z keep prior asOf with retained=[nikkei]	Close
+QA-DATA-SENTENCE-STATEMENT	714	OBSOLETE	low	easy	'오늘의 쟁점' no longer in src/js; home line is now '오늘의 한 문장' (src/ui/components/home-status-surface.js:17-40) which drops question lines and lines older than yesterday; current sentence is a statement (12-02)	Close as superseded
+QA-DATA-SEMIS-EVIDENCE-SOXX	715	CLOSABLE-NOW	low	easy	market-snapshot evidenceQuotes market.sector.semis instrumentId SOXX; last verified MA (12-02T20:21Z) and screenReadings contain 0 'SMH'	Close
+QA-DATA-HEADLINE-GLOSSARY	716	CLOSABLE-NOW	low	easy	data.json (116 titleKo) and market-day.json: 0 hits for '미묘한', '오일 가격', 'JKN'	Close
+QA-BTCF-01	750	NEEDS-OWNER	low	hard	refresh-screener 47622814315 log: 10 companies ok incl. CRWV; hyperscaler 5 sum complete capex $691.0B / OCF $723.8B	Manual reconcile AMZN/MSFT TTM OCF+capex against company cash-flow statements
+QA-OPS-ALERT-RECOVERY-01	781	OBSOLETE	high	easy	operations-alert.yml:124-128 (v60.19): the three deploy workflows close on ONE verified success; observed: issue #14 closed 07:52Z after one smoke-passing success following failures at 07:02/07:41	Close as superseded; jobs-API-failure clause is in observedWork() lines 88-92
+QA-EVENT-BRIEF-AMOUNT-01	783	CLOSABLE-NOW	low	easy	verify_by one-liner prints 2 but both are false positives ('+/- 100 bps' text, URL '...apple-100605100'); structural scan: no revenue surprisePct <= -99; only EPS FLNC -184.8, HIMS -315.7 (sign-crossing EPS, legitimate)	Close; fix the verify_by regex
+QA-NEWS-RULE-01	786	NEEDS-BROWSER	low	medium	ci-expect-output-check OK (3 suites)	Live #news: rescore window._allNewsItems RSS items with scoreItem/classifyTopic vs expect rules
+QA-NEWS-LABEL-01	787	NEEDS-BROWSER	low	easy	page-only	Live #news: getNewsSelectionAudit().marketNewsEligible > 0 and sourceKind DELAYED
+QA-VERIFY-62	789	OBSOLETE	low	easy	event-briefs.json holds 117 earnings briefs, earliest 2026-10-29: META 10/21, MSFT/GOOGL 10/28, KR DART and the 10/28 FOMC have aged out; no FOMC brief at all now	Replace with a row for the 12/10 FOMC brief + costLedger
+QA-VERIFY-63	790	NEEDS-BROWSER	low	medium	kr-index-weights generatedAt 2026-12-04T07:25Z (16:25 KST); earnings-calendar largeCapCoverage.recentlyReported (SEC 8-K 2.02) and unconfirmedReasons present	Live session bridge: KR-specific line and prior US line attach same-day news/Telegram for index movers
+QA-BOUNDARY-HUMAN-01	805	NEEDS-OWNER	low	hard	ci-product-charter-contract-check: human-validation sessions 0, certification OPERATOR_REQUIRED (standing boundary)	Keep open until recruited sessions exist
+QA-BOUNDARY-KNOWLEDGE-01	806	NEEDS-OWNER	low	hard	CURRENT-STATE Knowledge Boundary: human review complete false; 168 units research required	Keep open (standing boundary)
+QA-BOUNDARY-AI-LIVE-01	807	NEEDS-OWNER	high	hard	owner blind check required	Owner blind question set on deployed chat
+QA-BOUNDARY-DATA-RIGHTS-01	808	NEEDS-OWNER	low	hard	ci-research-model-contract-check OK	Keep open until rights acquired
+QA-OPS-11	812	NEEDS-TIME	low	easy	weekly review runs succeed (11-02..11-30); issue #141 opened with status-only rows, no dollar amounts; tokens checked (dispatch token 39 days left, CF token valid). Not yet seen closing on a normal week. Defect: budget row still says 'OpenAI 선불 잔액' (scripts/lib/operations-weekly-review.mjs:77) after the Claude move	Watch 12-07 run; fix provider wording
+QA-PORT-BACKUP-01	813	NEEDS-BROWSER	low	easy	ci-esm-core-unit-check OK	#portfolio with holdings and no/old backup: one-line reminder, gone after export
+QA-EDGE-02	820	NEEDS-BROWSER	high	medium	two-tab behavior	#portfolio in two tabs: add in one, edit in other -> not saved + reload notice
+QA-VERIFY-61	827	NEEDS-BROWSER	low	medium	needs live ETF quotes	Live #portfolio with NVDA/SPY/VOO: look-through bars, effective-count tile, unpriced ETF named
+QA-HOME-INDEX-STRIP-LIVE-01	835	NEEDS-BROWSER	low	easy	needs US session	Live #home #home-index-strip: 4 cards with rects, values move after 5 min in session
+QA-MACRO-MONTH-LIVE-01	839	NEEDS-TIME	high	easy	cpi asOf 2026-09 (source last-known-good, Oct-2025 index missing so Oct YoY not computable), pce asOf 2026-10 (BEA); narrative blocked	Next CPI release (12/10) refresh: cpiDelta base month = cpi month; narrative direction matches
+QA-AI-CHIPS-DEVICE-01	840	NEEDS-OWNER	low	easy	real iPhone/iPad needed	Owner on device
+QA-AI-LEARN-LIVE-01	841	NEEDS-OWNER	low	hard	needs days of owner use	Owner: enable, use, then turn off and confirm aio_ai_learned_v1 gone
+QA-AI-PF-CONSENT-01	848	NEEDS-BROWSER	high	easy	chat Worker healthy	Live AI panel portfolio chip: consent dialog before rows sent; decline path tells model
+QA-TG-LEAD-01	849	NEEDS-BROWSER	low	medium	telegram-digest items carry lead/tags (460 items)	#news channel feed: lead tag follows first sentence, no negation tags
+QA-HIDDEN-TOOLS-01	850	NEEDS-BROWSER	low	easy	verify-aio drive	node .claude/skills/verify-aio/scripts/verify-aio.mjs drive today
+QA-PERSONA-LIVE-01	851	NEEDS-BROWSER	low	medium	live quotes needed	Live #technical and #fundamental NVDA: level map, setup checklist, RS line, margin/surprise/earnings schedule
+QA-FX-FRIDAY-01	855	CLOSABLE-NOW	high	easy	history rows 12-05/12-06: eurusd/wti/gold/dxy MARKET_CLOSED latest-completed-close (sessionDate 12-04); history-time PASS in every refresh-data run after Fri 21Z incl. 47535650992 and 47626504681	Close
+QA-SCOPE-TNX-01	856	NEEDS-TIME	low	easy	AI commentary blocked	After recovery: #briefing AI basis line groups 10y as close
+QA-TG-KR-02	857	NEEDS-TIME	low	easy	current telegram-digest has 0 posts containing '국장'	Wait for such a post (or cover with a fixture)
+QA-FUND-ABSENT-01	858	NEEDS-BROWSER	low	easy	verify-aio drive	verify-aio drive stock
+QA-TRANSITION-01	859	NEEDS-BROWSER	low	easy	verify-aio drive	verify-aio drive today
+QA-YEAR-WINDOW-01	860	NEEDS-BROWSER	low	easy	verify-aio drive	verify-aio drive macro
+QA-ROE-WORD-01	861	NEEDS-BROWSER	low	easy	verify-aio drive	verify-aio drive stock
+QA-AI-DATES-01	862	NEEDS-TIME	high	easy	marketAnalysis blocked	After recovery read marketAnalysis dates vs earnings-calendar/headlines
+QA-DRYRUN-SESSION-01	869	CLOSABLE-NOW	low	easy	refresh-data 47626504681 log: '[qa] PASS producer-dry-run (22361ms)'; also PASS on Friday-night failing runs	Close
+QA-CURVE-CUT-01	870	NEEDS-BROWSER	low	easy	page-only	#fxbond '곡선 움직임' end date = official curve date (treasuryObservedAt 2026-12-03 now)
+QA-NARR-IDLE-01	871	NEEDS-TIME	low	easy	AI blocked	After recovery, next KR-close commentary
+QA-HEADLINE-LANG-01	872	CLOSABLE-NOW	low	easy	data.json (116 titleKo) and market-day.json: 0 accented Latin characters, 0 'bác'	Close
+QA-SCR-COLLISION-01	876	NEEDS-TIME	low	easy	event-driven	Next refresh-screener rebase collision
+QA-FRED-GAP-01	877	CLOSABLE-NOW	high	medium	12-06 (before 12/10): meta.fredFailedSeries [] fredStatus complete; Oct-2025 CPI index absent so Oct-2026 YoY not computable; cpi 3.7 and cpiDelta 0.3 both on the 2026-09 base (Sep YoY 3.72 - Aug 3.35)	Close (owner may confirm the 'not carried' reading)
+QA-MACRO-EDGE-01	878	CLOSABLE-NOW	high	medium	macro._source_dgs* us-treasury-official-primary asOf 12-03 (treasuryObservedAt 12-03); pce/corePce bea-official-primary asOf 10-01 = macro-history last PCE; none overwritten by older FRED	Close
+QA-TG-EMPTY-01	879	NEEDS-TIME	low	easy	telegram-digest 4 channels, error null	Next channel block
+QA-SEC-FILING-01	880	CLOSABLE-NOW	low	easy	refresh-screener 47622814315 log: '[sec-fundamentals:core] periodic filers in the last 7 days: 111 (5 daily indexes read)'	Close
+QA-BREADTH-SESSION-01	881	CLOSABLE-NOW	high	easy	history.json last 90 rows: 65 non-carried rows, only 09-13 and 09-27 (Sundays, legacy rows without fieldMeta) lack breadth; every session row since has breadth20/advanceRatio	Close
+QA-LANE-13F-01	882	NEEDS-TIME	low	easy	'Restore 13F files after a failed 13F lane' step success (no failure to restore)	Next 13F lane failure
+QA-13F-AGG-01	883	CLOSABLE-NOW	low	easy	public-data/masters/issuer-aggregates.json (committed, excluded from Pages by pages-deploy.yml:215): 1200 aggregates latest 2026-09-30; history-index countReconciled true 84, false 0	Close
+QA-HIST-NULLPREV-01	884	CLOSABLE-NOW	high	easy	'[qa] PASS history-time' in refresh-data 47626504681 and every Friday-night run	Close
+QA-DATA-LANE-02	888	CLOSABLE-NOW	low	easy	refresh summary '| Lane quarantine | OK | none |'; dispatched CI 47626978582: Browser skipped, Attest exact tested release success	Close
+QA-OPS-EVTIER-01	897	NEEDS-TIME	low	easy	refresh-data runs succeed but marketAnalysis blocked (no interpretation to gate)	After recovery, a verified MA citing SMH/futures
+QA-OPS-CI-01	901	NEEDS-TIME	low	hard	last 15 push CI runs: no failure in the Playwright install step (failures were 'Run all gates in shard'); retry path not exercised	Close when a timeout+retry is observed, or accept as unobservable
+QA-VERIFY-59	913	FAILS-NOW	high	easy	data.json marketAnalysis.status 'blocked' on every run since 2026-12-03T13:51Z (provider-http-429, then 429 credit-balance-exhausted, 405, now provider-response-incomplete); last verified 12-02T20:21Z	Fix AI provider path (v60.89 pushed 08:25Z); recheck attempt log
+QA-LESSONS-RECORD-01	919	NEEDS-BROWSER	low	medium	screener-candidate-archive.json published	Live #screener principle card vs archive summary
+QA-EVIDENCE-01	922	NEEDS-BROWSER	low	medium	scenario-outcomes.json method 'market-move-proxy.v2' recorded	Live #macro #home past-frequency sentences: counts+baseline only when indistinct
+QA-INTERPRETATION-01	925	NEEDS-BROWSER	high	easy	scenario-state crossroads.leadId 'dollarsurge'; guide.leadId same	Live #home #macro #briefing #themes lead scenario name = 달러 급등
+QA-MARKET-GUIDE-01	928	NEEDS-BROWSER	low	easy	scenario-state.guide present (asOf 12-04, lead dollarsurge, robust wait); code comments say 오늘의 가이드 now lives on 시장 상태	Live #signal (not #home) guide card, tallies, lean/avoid, '개념 배우기' link
+QA-SCREEN-LESSONS-01	929	NEEDS-BROWSER	low	easy	page-only	Live #signal #macro #technical #screener #portfolio: <=3 principle cards before '이어서 볼 곳'
+QA-VERIFY-41	963	NEEDS-TIME	high	easy	needs KRX session	Mon 12-07 09:30-15:30 KST: live 005930.KS stock screen shows change vs last completed close
+QA-VERIFY-35	967	CLOSABLE-NOW	low	medium	origin/data-store sec-fundamentals (12-06T00:25Z): unsupported-concept failures 7 (4 v7, 3 old ETF rows GLD/IBIT/UVXY unversioned); TFC/FITB/RF/GS/CRWD/VLO in data; MTB/HBAN/EWBC revenueConcept derived:InterestIncomeExpenseNet+NoninterestIncome, margin 29.4/27.1/45.2 not held	Close (concept set now v7; '~747 ranked' count not rechecked)
+QA-VERIFY-36	968	NEEDS-BROWSER	low	medium	rotation-detail.json 42/42 items trail 20; scenario-outcomes themes basis relative-banded 15/15; vcpStage near_pivot 44, breakout 0	Live #themes scatter/cards/bars show the same settled quadrant
+QA-VERIFY-30	980	NEEDS-TIME	high	easy	marketAnalysis blocked	After recovery read MA vs CPI direction / KOSPI 3% days
+QA-VERIFY-29	983	NEEDS-TIME	high	easy	12-04T00:21Z snapshot ^KS11 previousValue 5518.27 = history kospi 12-03 close (completed-daily-close); screen part not checked	Mon 12-07 09:00-09:30 KST: live #home KR index change uses that base
+QA-VERIFY-28	986	OBSOLETE	low	easy	/relay removed v60.39 (cloudflare-worker-proxy.js:26-27); no BOK_API_KEY/KOSIS_API_KEY in repo secrets or workflows; BOK rate is a manual reference (ci-data-refresh-audit WARN 'BOK policy: next-meeting-passed-update-needed', issue #192 open)	Close; update AIO_MANUAL_REFERENCE.bokPolicy
+QA-VERIFY-19	1016	FAILS-NOW	high	easy	data-plane /health schedulerDispatch lastObservation recent-success, refresh-data every 30 min, newsIntraday published; BUT marketAnalysis 'blocked' (not verified/retained) since 12-03T13:51Z; 005930 hero vs ret1d not checked	Same AI fix as VERIFY-59; then browser 005930 hero vs screener ret1d
+QA-VERIFY-14	1029	NEEDS-BROWSER	low	medium	needs in-session quote refresh	Live #themes in session: open 섹터별 숫자, select tile, survive quote refresh
+QA-VERIFY-15	1030	NEEDS-BROWSER	high	medium	needs window before US close lands	Live #themes + one AI theme question while US close is stale
+QA-DEEP-DIVE-02	1034	NEEDS-BROWSER	low	easy	verify-aio	#sentiment .regime-axis-deep x6 and breadth deep fold
+QA-WATCHDOG-LATCH-01	1035	CLOSABLE-NOW	low	easy	data-watchdog 47624961257 success at 07:52Z right after failures (failures were real: pages-ai-provider-account 429); data-plane /health schedulerDispatch.configured true	Close
+QA-REFRESH-LOCK-01	1036	CLOSABLE-NOW	low	easy	refresh-data.yml: only job 'refresh' holds group refresh-data (l.92-93), 'converge' uses live-convergence (l.694-695); data-watchdog runs arrive as workflow_run from Pages deploy	Close
+QA-BASIS-KEYBOARD-01	1040	NEEDS-BROWSER	low	easy	verify-aio	Tab to 근거 button -> aio-basis-card shown; hidden otherwise
+QA-SIGNAL-LENGTH-01	1041	NEEDS-BROWSER	low	easy	verify-aio	#signal regime-board: one metric row + changing conditions open, rest folded
+QA-V5731-19	1084	NEEDS-TIME	low	easy	aaiiStatus current-reference (observed 12-02)	Next run with AAII unavailable
+QA-V5731-20	1085	NEEDS-TIME	high	medium	every blocked run names its reason (provider-*), so the explanation clause holds; 10-run window currently all blocked	Re-evaluate over 10 runs after recovery
+QA-V5731-21	1086	NEEDS-BROWSER	high	easy	page-only	#sentiment composite card: 'n of available', missing shown as missing
+QA-V5731-22	1087	CLOSABLE-NOW	low	easy	screener.json PKG pe 30.66; all 10 rows with pe>300 (CRWD 2851, PANW 842, AEHR 789, GPC 556, TSLA 504...) carry valuationSharesCheck eps-consistent (635 eps-consistent, 9 turnover-plausible overall)	Close
+QA-SEMANTIC-DEPLOY-02	1109	NEEDS-OWNER	high	hard	proposal pending approval per the row	Owner approves or drops DEPLOYMENT-PROPOSAL
+QA-SEMANTIC-ROTATION-01	1110	NEEDS-BROWSER	low	medium	ci-rotation-history-check P1358 PASS; data.json rotationHistory CURRENT 42/42, latestCompletedSession 12-04	Real-data #themes screenshot
+QA-DATA-32	1186	NEEDS-TIME	low	medium	ci-data-refresh-audit OK; 'Upload failed market snapshot diagnostics' skipped on healthy runs	Next snapshot failure/stale: review the artifact
+QA-CRED-14	1235	OBSOLETE	high	medium	/relay route removed v60.39 (cloudflare-worker-proxy.js:26-27); /health has no relay block; verify_by (a)-(c) cannot run	Close; open a new row only if the data-proxy forged-client cap still matters
+QA-CRED-24	1236	NEEDS-TIME	low	easy	branch still at scripts/build-market-snapshot.mjs:181; snapshot errors total 0 (no AFTER_HOURS seen)	Wait for an observed POST/POSTPOST feed
+QA-CRED-17	1238	FAILS-NOW	low	easy	(b) window.AIO.getShellAssetIntegrityAudit still at js/aio-qa-audits.js:1155 with regex /SHELL_ASSETS\s*=\s*\[/ that only matches CRITICAL_SHELL_ASSETS by substring (sw.js:31); no callers in js/src/scripts/index.html; verify gate ci-runtime-contract-check no longer exists. (a) operations-alert is workflow_run-only	Delete the dead audit or anchor the regex; rewrite verify_by
+QA-CRED-06	1239	CLOSABLE-NOW	high	easy	gh secret list: TWELVE_DATA_API_KEY and FINNHUB_API_KEY present; ci-operator-secrets-contract-check OK	Close
+QA-EXHAUST-98	1243	CLOSABLE-NOW	low	easy	qa-runner affected --files js/aio-core.js --list and --files src/ui/chat/panel.js --list both select browser-chat-ui-state (gate now inputClass code); ci-qa-runner-behavior-check OK	Close
+QA-EXHAUST-85	1244	FAILS-NOW	low	easy	inline escHtml fallbacks remain: js/aio-core.js:1719, js/aio-qa-audits.js:3875 and :3892 (listed sites moved/gone, _escHtmlSafe gone); verify gate ci-assertion-trace-check no longer exists	Remove 3 fallbacks; repoint verify_by
+QA-EXHAUST-83	1245	FAILS-NOW	low	medium	src/ai/orchestrator/question-planner.js:97 still passes suitabilityProfile: null, evidenceComplete: false -> allowed:true unreachable	Product decision: supply a profile path or retire the limitation

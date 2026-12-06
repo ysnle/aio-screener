@@ -1,0 +1,35 @@
+{
+  "version": "v60.90",
+  "date": "2026-12-06",
+  "p": {
+    "title": "AI 시장 해석과 화면 읽기가 67시간 막혀 있었는데 경보는 잔액 소진 구간에만 울림",
+    "symptom": "2026-12-03 13:51Z부터 12-06 09:21Z까지 검증된 시장 해석이 없었다. 감시는 provider-http-429(잔액 소진) 동안만 실패했고, HTTP 405와 잘린 응답 구간은 경고 한 줄이었다.",
+    "root_cause": "감시의 오류 조건이 '공급자가 계정을 거절한 사유'뿐이었다. 사유와 무관하게 '독자가 얼마나 오래 새 해석 없이 있었나'를 재는 값이 발행 자료에 없었다.",
+    "fix": "applyMarketAnalysis가 새 검증본이 아닌 결과에 blockedSince를 남기고(유지본 포함, 장애가 이어지는 동안 고정), 화면 읽기도 막힌 시작 시각을 남긴다. ci-external-pipeline-check가 12시간 넘으면 오류(pages-ai-reading-outage), 화면 읽기 24시간은 경고로 낸다.",
+    "violated_rule": "C16",
+    "prevention": "ci-data-pipeline-contract-check가 시계의 시작·유지·해제와 12시간 판정을 단언하고, ci-narrative-lifecycle-model-check의 불변식 N9와 그것을 깨는 변형이 모든 실행 순서에서 시계를 검사한다.",
+    "verification": "node scripts/ci-data-pipeline-contract-check.mjs; node scripts/ci-narrative-lifecycle-model-check.mjs",
+    "files": [
+      "scripts/producer/market-narrative.mjs",
+      "scripts/producer/screen-readings.mjs",
+      "scripts/lib/operational-health.mjs",
+      "scripts/ci-external-pipeline-check.mjs",
+      "scripts/ci-narrative-lifecycle-model-check.mjs",
+      "scripts/ci-data-pipeline-contract-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-AI-READING-OUTAGE-01",
+      "text": "v60.90 push 뒤 Data freshness watchdog 로그에 pages-ai-reading-outage 검사가 통과로 나오고, 발행된 data.json의 막힌 화면 읽기에 blockedSince가 있다.",
+      "verify_by": "gh run view <data-watchdog run> --log에서 pages-ai-reading-outage 확인, public-data/data.json screenReadings 확인",
+      "done": false
+    }
+  ],
+  "qa_section": "v60.90 AI 읽기 장애 경보",
+  "changelog": [
+    "**AI 읽기 장애 경보 ({P}):** 시장 해석이 사유와 무관하게 12시간 넘게 새로 검증되지 않으면 감시가 오류를 낸다. 12월 3~6일 67시간 장애 중 잔액 소진 구간만 경보가 울렸다."
+  ],
+  "note": "AI 읽기 장애 경보"
+}

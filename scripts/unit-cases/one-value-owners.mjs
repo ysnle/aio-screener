@@ -10,7 +10,6 @@ const OPEN = new Set([
   'reaction-basis-word', // 시간외 (earnings-summary, reaction-read, session-read) vs 발표 후 최근 체결가 (event-briefs reactionText, stock-report-tie)
   'reaction-stale-base', // reportReaction keeps a latest-trade reaction measured from the close before an after-close report
   'fomc-chain-when', // market-story weekFrame prints a bare day, not schedule.js eventWhen's label
-  'index-labels', // label tables name SOXX's value 반도체(SOXX) and write 나스닥100 / 러셀2000 (display-names.js seriesName)
   'semis-day-ledger', // the market-day ledger has no sox row, so the opening's 반도체(SOX) move has no ledger owner
   'regime-tally-names', // 시장 상태 "부담 2" and 매크로 "부담 3개" count different factor lists without naming them
   'rates-head-day-move' // 금리와 환율 head reads only the 20-session change on a 2.3-sigma day

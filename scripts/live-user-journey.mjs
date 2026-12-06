@@ -19,7 +19,7 @@ const QUESTIONS = (process.env.AIO_JOURNEY_QUESTIONS ? JSON.parse(process.env.AI
   ['ticker/NVDA', '엔비디아 다음 실적 발표 전에 무엇을 확인해야 해?'],
   ['macro', '이번 주 CPI 발표가 금리와 주식에 어떤 영향을 줄 수 있어?'],
   ['ticker/005930', '삼성전자 지금 차트 추세는 어때?'],
-  ['technical/QQQ', 'QQQ와 SOXX 중 최근 한 달 더 약한 쪽은 어디고 이유는 뭐야?'],
+  ['charts/QQQ', 'QQQ와 SOXX 중 최근 한 달 더 약한 쪽은 어디고 이유는 뭐야?'],
 ]);
 const ROUTES = String(process.env.AIO_JOURNEY_ROUTES || 'home,briefing,signal,breadth,sentiment,macro,fxbond,charts,screener,themes,market-news,principles,masters,atlas,guide')
   .split(',').map((value) => value.trim()).filter(Boolean);

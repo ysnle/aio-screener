@@ -4,6 +4,7 @@
 // observations and the official-release cards are the chapter's raw table. The 요약 view lists every chapter head in the
 // order of the screen's question (#macro-axes); each row opens its topic.
 import { signedText } from '../../domain/shared/number.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { faceUnits, faceCreditTerms } from '../../domain/content/face-terms.js';
 import { buildMacroChapters, topicName } from '../../domain/macro/macro-chapters.js';
 import { earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
@@ -288,14 +289,16 @@ export function renderMacroChapters({ documentRef: doc, root, events = [] }) {
   if (!top) return null;
   let section = doc.getElementById('macro-chapters');
   const day = root?.[MARKET_DAY.key] || null;
-  if (root && !day) refreshSharedArtifact(root, MARKET_DAY).then(({ changed }) => { if (changed) renderMacroChapters({ documentRef: doc, root, events }); }).catch(() => {});
+  // Every render hands this to four loads; their arrivals fold into one repaint of the newest render.
+  const again = coalescedRepaint(top, 'macro-chapters', () => renderMacroChapters({ documentRef: doc, root, events }));
+  if (root && !day) refreshSharedArtifact(root, MARKET_DAY).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   // The heads read the interpretation the screen already built (macro read axes, the 시장 상태 volatility axis, the index
   // revisions); before it exists the chapters show without heads.
   const interpretation = root ? latestMarketInterpretation(root) : null;
   const axes = [...(interpretation?.macroRead?.axes || []), interpretation?.macroRead?.volatilityHead].filter(Boolean);
   const nowMs = Date.now();
   // The funding chain's request covers the researched rows too (one joined request per artifact).
-  if (root) requestFundingChain(root, () => renderMacroChapters({ documentRef: doc, root, events }));
+  if (root) requestFundingChain(root, again);
   const funding = root ? fundingChainFor(root) : null;
   const research = Object.fromEntries(Object.entries(CHAPTER_RESEARCH).map(([id, groups]) => [id, researchReferenceView(root, { groups })]));
   // The oil and dollar words are the transmission chain's (macro-board.js builds it before the chapters).

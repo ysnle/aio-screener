@@ -682,6 +682,51 @@ for (const dir of ['src', 'worker']) {
 if (missing.length) throw new Error(`[import-resolution] ${missing.length} relative import(s) name no file: ${missing.slice(0, 12).join('; ')}`);
 console.log(JSON.stringify({ ok: true, section: 'import-resolution', checked }));
 }, 'code'],
+// ── section coalesced-repaint (2026-12-06) ──
+// A render that hands a self-repaint to each pending loader on every pass repainted once per render made so far, and the
+// renders doubled with each arrival (ticker deep link: 0.8 → 8.9 s long tasks). src/ui/behaviors/coalesced-repaint.js
+// folds those calls into one repaint per tick; the scan (scripts/lib/self-repaint-scan.mjs says what it matches) refuses a
+// src/ui render that hands a direct self-repaint to a loader without it.
+['coalesced-repaint', async () => {
+const { readFileSync, readdirSync } = await import('node:fs');
+const { default: path } = await import('node:path');
+const { fileURLToPath, pathToFileURL } = await import('node:url');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const fail = (message) => { throw new Error(`[coalesced-repaint] ${message}`); };
+const { coalescedRepaint } = await import(pathToFileURL(path.join(root, 'src/ui/behaviors/coalesced-repaint.js')).href);
+const { scanSelfRepaint } = await import(pathToFileURL(path.join(root, 'scripts/lib/self-repaint-scan.mjs')).href);
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+// (a) N calls before the microtask → one run; a later batch runs again; closures of different renders share one mark and
+// the newest render's run is the one that paints.
+const host = {};
+const runs = [];
+const first = coalescedRepaint(host, 'k', () => runs.push('old'));
+const second = coalescedRepaint(host, 'k', () => runs.push('new'));
+for (let i = 0; i < 5; i += 1) { first(); second(); }
+if (runs.length) fail('the repaint ran synchronously');
+await tick();
+if (runs.join() !== 'new') fail(`ten calls from two renders gave runs [${runs}], expected one run of the newest render`);
+first();
+await tick();
+if (runs.join() !== 'new,new') fail(`a call after the microtask did not repaint again: [${runs}]`);
+const other = [];
+coalescedRepaint(host, 'other', () => other.push(1))();
+coalescedRepaint({}, 'k', () => other.push(2))();
+second();
+await tick();
+if (other.join() !== '1,2' || runs.length !== 3) fail('another key or owner shared the queued mark');
+// (b) The scan can fail: the pre-fix shapes are found.
+const pre = [
+  'function renderOverview(doc, root) {\n  const again = () => { if (root.active) renderOverview(doc, root); };\n  requestFiscalHistory(root, again, "overview");\n}',
+  'function renderX({ documentRef: doc, root }) {\n  refreshSharedArtifact(root, A).then(({ changed }) => { if (changed) renderX({ documentRef: doc, root }); }).catch(() => {});\n}'
+].map((source) => scanSelfRepaint(source).length);
+if (pre.some((count) => count !== 1)) fail(`the scan missed a pre-fix shape (hits ${pre})`);
+if (scanSelfRepaint('function renderX(root) {\n  const again = coalescedRepaint(root, "x", () => renderX(root));\n  requestY(root, again);\n  button.addEventListener("click", () => renderX(root));\n}').length) fail('the scan flagged the helper or a click handler');
+const files = readdirSync(path.join(root, 'src/ui'), { recursive: true }).filter((file) => String(file).endsWith('.js'));
+const hits = files.flatMap((file) => scanSelfRepaint(readFileSync(path.join(root, 'src/ui', String(file)), 'utf8')).map((hit) => `src/ui/${String(file).split(path.sep).join('/')}:${hit.line} ${hit.fn} (${hit.kind})`));
+if (hits.length) fail(`${hits.length} render(s) hand a self-repaint to a loader without coalescedRepaint: ${hits.join('; ')}`);
+console.log(JSON.stringify({ ok: true, section: 'coalesced-repaint', files: files.length }));
+}, 'code'],
 // ── section facade (was ci-retirement-contract.mjs) ──
 // The compatibility facade (AIO_ARCH) exposes exactly the API architecture/retirement-manifest.json lists, within its
 // expansion budget, and keeps every approved target entry.

@@ -150,7 +150,7 @@ for (const entry of Object.values(derived)) {
 }
 const withReceipts = createOperationsStatus({
   generatedAt: new Date().toISOString(),
-  appRevision: 'test', dataRevision: 'test', evidenceRevision: 'test',
+  dataRevision: 'test', evidenceRevision: 'test',
   overall: 'BLOCKED',
   planes: { durable: { status: 'BLOCKED' }, fast: { status: 'OPERATOR_REQUIRED' } },
   providers: { fred: { status: 'OPERATOR_REQUIRED' } },
@@ -160,11 +160,24 @@ const withReceipts = createOperationsStatus({
 const receiptValidation = validateOperationsStatus(withReceipts);
 if (!receiptValidation.ok) throw new Error(`[operations-status] domain receipt surface failed contract validation: ${receiptValidation.errors.join(',')}`);
 if (!withReceipts.domainReceipts['market-quotes'] || withReceipts.domainReceipts['market-quotes'].publicationStatus !== 'NO_REFRESH_RETAINED') throw new Error('[operations-status] the domain receipt surface must survive contract normalization');
-// The app version is code state. A data overlay validates new data with the last green code's contract, so this contract
-// must accept an artifact without appRevision before the producer stops writing it (HANDOFF 2026-12-01 F3 step 2).
-const { appRevision: _droppedAppRevision, ...withoutAppRevision } = withReceipts;
-const withoutAppRevisionValidation = validateOperationsStatus(withoutAppRevision);
-if (!withoutAppRevisionValidation.ok) throw new Error(`[operations-status] an artifact without appRevision must validate: ${withoutAppRevisionValidation.errors.join(',')}`);
+// The app version is code state (version.json). The writer's own output must not carry it, or every data commit rewrites a
+// code-state field and conflicts with the next release. Both artifact generations validate: one written before the
+// producer dropped the field (present) and the builder's output (absent).
+const { buildOperationsStatus } = await import('./build-operations-status.mjs');
+const builtStatus = buildOperationsStatus({
+  data: { meta: { ...durableData.meta, generatedAt: '2026-08-28T00:00:00.000Z' } },
+  marketSnapshot: { ...durableSnapshot, revision: 'snapshot-fixture' },
+  reconciliation: { categories: Array.from({ length: 22 }, (_, index) => ({ categoryId: `C${index}`, status: 'MATCH' })), overall: 'MATCH' },
+  fastEvidence: freshLkg,
+  browserRevision: 'v0.00',
+  now: '2026-08-28T01:00:00.000Z',
+  env: {}
+});
+if (Object.hasOwn(builtStatus, 'appRevision')) throw new Error('[operations-status] the operations-status writer emitted appRevision (code state) into the data artifact');
+if (Object.hasOwn(createOperationsStatus({ ...withReceipts, appRevision: 'v0.00' }), 'appRevision')) throw new Error('[operations-status] the operations contract carried an input appRevision into the artifact');
+if (!validateOperationsStatus(builtStatus).ok) throw new Error(`[operations-status] the builder output without appRevision must validate: ${validateOperationsStatus(builtStatus).errors.join(',')}`);
+const legacyValidation = validateOperationsStatus({ ...builtStatus, appRevision: 'v0.00' });
+if (!legacyValidation.ok) throw new Error(`[operations-status] an artifact written before the field was dropped must still validate: ${legacyValidation.errors.join(',')}`);
 
 console.log(JSON.stringify({ ok: true, overall: status.overall, durable: status.planes.durable.status, fast: status.planes.fast.status, blockers: status.blockers, domainReceiptFixtures: 4 }));
 }, 'data'],

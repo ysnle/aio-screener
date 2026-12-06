@@ -8,6 +8,7 @@
 // theme's detail opens (its choices, opportunity cost, evidence lines, structural hypothesis and what would break it); the
 // full stage × theme table is a raw-table fold. Stock selection stays on 테마 상세 and 스크리너.
 import { kindFold, markFold, rawTable } from './indicator-face.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { firstSentenceEnd } from '../behaviors/head-rank.js';
 import { stagePlainClause, stageConditionPlain } from '../../domain/content/theme-stage-words.js';
 import { withTopicParticle } from '../../domain/content/korean-particle.js';
@@ -545,7 +546,8 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   }
   if (!host.dataset.aioScenarioLoad) {
     host.dataset.aioScenarioLoad = 'on';
-    const repaint = () => renderThemePlaybook({ documentRef: doc, root, store });
+    // Once per host, but up to four files can land in one tick: one repaint for them.
+    const repaint = coalescedRepaint(host, 'theme-playbook', () => renderThemePlaybook({ documentRef: doc, root, store }));
     refreshScenarioArtifacts(root, repaint);
     refreshSharedArtifact(root, MACRO_HISTORY).catch(() => {}); // its landing repaints through the page's input registration
     // Criteria 3·4 (estimate revisions, earnings) — after the first paint; Repaint when the paint read other copies.

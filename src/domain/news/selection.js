@@ -7,8 +7,11 @@ import { keywordHit, keywordMatcher, matchedKeywords, countKeywords } from './ke
 import { keywordMayMatch, textPairs } from './keyword-prefilter.js';
 import { classifyNewsTextStance } from './scoring.js';
 import { reportIsUnconfirmed } from './report-verification.js';
-import { MACRO_KW, TECH_KW, MED_KW, ANALYST_KW, NEWS_BLACKLIST_KW, TOPIC_KEYWORDS, FINANCE_RELEVANCE_KW } from './selection-keywords.js';
+import { MACRO_KW, TECH_KW, MED_KW, ANALYST_KW, NEWS_BLACKLIST_KW, FINANCE_RELEVANCE_KW } from './selection-keywords.js';
+import { classifyTopic } from './topic.js';
 import { escapeRegExp } from '../shared/regexp.js';
+
+export { classifyTopic };
 
 // Verb lists keep their tenses ('surged', 'plunged'), as the news stance model does.
 const VERB_FORMS = { suffix: '(?:s|es|d|ed|ing)' };
@@ -37,26 +40,6 @@ export function isUnverifiedClaim(item) {
   if (item && String(item.verification || '').toLowerCase() === 'unconfirmed') return true;
   const text = (item.title || '') + ' ' + (item.desc || '') + ' ' + (item.summary || '') + ' ' + (item.translated || '');
   return hasUnverifiedClaim(text) || reportIsUnconfirmed(text);
-}
-
-/* ── classifyTopic(): 뉴스 토픽 분류 ── */
-export function classifyTopic(item) {
-  const text = ((item.title || '') + ' ' + (item.desc || '')).toLowerCase();
-  let bestTopic = 'general';
-  let bestScore = 0;
-  Object.entries(TOPIC_KEYWORDS).forEach(([topic, keywords]) => {
-    const hits = keywords.filter((kw) => keywordHit(text, kw)).length; // 'AI' not inside 'said', 'Meta' not inside 'metal'
-    if (hits > bestScore) {
-      bestScore = hits;
-      bestTopic = topic;
-    }
-  });
-  // 소스 제공 topics 태그는 우리 TOPIC_KEYWORDS 어휘에 실제로 있는 값이고 자체 매칭이 0건일 때만 채택한다.
-  // 그렇지 않으면 정직하게 'general'로 둔다 (SCOTUS 기사가 소스의 넓은 'AI Policy' 분류만으로 반도체·AI가 되던 문제).
-  if (bestScore === 0 && item.topics && item.topics.length > 0 && Object.prototype.hasOwnProperty.call(TOPIC_KEYWORDS, item.topics[0])) {
-    bestTopic = item.topics[0];
-  }
-  return bestTopic;
 }
 
 const IMPACT_FACTORS = [

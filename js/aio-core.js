@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.89';
+const APP_VERSION = 'v60.90';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -1716,7 +1716,7 @@ if (typeof document !== 'undefined') {
       if (!sinks.length) return;
       var syn = window.AIO.synthesizeMarketAnalysis();
       var serverLLM = (window._serverMarketAnalysis && window._serverMarketAnalysis.status === 'verified' && typeof window._serverMarketAnalysis.full === 'string' && /[가-힣]/.test(window._serverMarketAnalysis.full) && !/^#/.test(window._serverMarketAnalysis.oneLine || '') && !(Date.now() - Date.parse(window._serverMarketAnalysis.generatedAt || '') > 36 * 3600000)) ? window._serverMarketAnalysis : null; // A narrative older than 36h is yesterday's reading, not today's briefing
-      var esc = (typeof escHtml === 'function') ? escHtml : function(s){ return String(s); };
+      var esc = escHtml; // js/aio-data.js (deferred right after this file); sinks render only after data events
       sinks.forEach(function(el){
         var mode = el.getAttribute('data-market-analysis-sink') || 'one'; if (el.hasAttribute('data-analysis-server-only') && !serverLLM) { el.textContent = ''; el.hidden = true; return; } el.hidden = false; // The template synthesis printed '?' slots and an uncalibrated n/100
         var src = serverLLM || syn;

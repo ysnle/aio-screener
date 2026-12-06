@@ -33,6 +33,9 @@
 //                   interpretation-class (a likelihood grounded only on the met-condition count) publishes verified on
 //                   one model call with the finding as a warning, and that reading under 12 h is not dropped to the
 //                   plain fallback by a later blocked or unanswered run. Explored from that seed answer, at VARIANT_DEPTH.
+//   N9 outage clock — v60.90: a reading that is not a fresh verified one (blocked, or a retained verification) carries
+//                   blockedSince; it starts at the first such run, never moves while the outage lasts, and a fresh
+//                   verified reading carries none (the watchdog's 12 h outage alert reads it).
 // Model answers (events): good, bad-good, bad-bad, salvage, empty (no text, e.g. HTTP 429) and throws (AbortError).
 // Not an event here: a validator that throws (review v60.19 B6) ends the run in the plain fallback (reason
 // validator-error) with no reading kept, which no invariant above can be broken by; ci-market-reading-week-fixture
@@ -75,6 +78,10 @@ const VARIANTS = [
   // Before, a thrown provider failure skipped the retain path.
   { label: 'v60.18 이전 코드(던진 실패는 바로 지표만)', expect: ['N7'], module: 'scripts/producer/market-narrative.mjs', replacements: [
     ["return retainOrFallback(error?.name === 'AbortError' ? 'provider-timeout' : 'provider-error');", "return buildMarketAnalysisFallback(data, error?.name === 'AbortError' ? 'provider-timeout' : 'provider-error', metricEvidence, newsEvidence, keep);"],
+  ] },
+  // An outage clock restarted by every blocked run never reaches the watchdog's 12 h.
+  { label: '장애 시계를 매 실행 새로 시작', expect: ['N9'], chart: false, module: 'scripts/producer/market-narrative.mjs', replacements: [
+    ['data.marketAnalysis.blockedSince = previous?.blockedSince || new Date(nowMs).toISOString();', 'data.marketAnalysis.blockedSince = new Date(nowMs).toISOString();'],
   ] },
   // An interpretation finding made blocking again: the seed answer is retried and not published.
   { label: '해석 문장을 다시 막음', expect: ['N8'], chart: false, seed: true, module: 'scripts/producer/market-narrative.mjs', replacements: [],
@@ -193,6 +200,11 @@ async function explore({ genMarketAnalysis, applyMarketAnalysis, applyLaneQuaran
     const newDay = sentenceDay(next.nowMs) !== sentenceDay(prev.nowMs);
     if (newDay && prev.published && next.calls === 0) note('N5-new-day-without-call', trace, reading?.generatedAt);
     if (!reading) note('N0-no-reading-published', trace, next.meta);
+    if (reading) {
+      const out = reading.status !== 'verified' || Boolean(reading.retained);
+      const expected = out ? prev.published?.blockedSince || new RealDate(next.nowMs).toISOString() : undefined;
+      if (reading.blockedSince !== expected) note('N9-outage-clock', trace, { blockedSince: reading.blockedSince, expected });
+    }
     // N7: the fixture's good answer passes on every snapshot version, so a verified candidate under 12 h always revalidates.
     const candidate = prev.published?.status === 'verified' ? prev.published : prev.published?.lastVerified || null;
     if (next.calls > 0 && OUTAGE.has(event.provider) && verifiedOk(candidate, next.nowMs) && reading?.status !== 'verified') note('N7-outage-dropped-verified-reading', trace, reading?.reason);
@@ -330,5 +342,5 @@ if (dir) {
     ],
   });
 }
-console.log(JSON.stringify({ ok: true, depth: DEPTH, runs: real.runs, states: real.states, outcomes: Object.fromEntries(real.outcomes), invariants: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8'],
+console.log(JSON.stringify({ ok: true, depth: DEPTH, runs: real.runs, states: real.states, outcomes: Object.fromEntries(real.outcomes), invariants: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9'],
   seed: { runs: realSeed.runs, outcomes: Object.fromEntries(realSeed.outcomes) }, variants: variantResults.map(({ variant, broken }) => ({ variant, broken })), synced: sync, chartEdges: chart.edgeCount() }));

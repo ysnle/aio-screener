@@ -1,6 +1,7 @@
 // 포트폴리오's lead block — value share by trend state (one stacked bar), sector weights coloured
 // by rotation quadrant, and the reading that ties the book to the market.
 import { buildPortfolioRead } from '../../domain/portfolio/portfolio-read.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { renderNextSteps } from './page-flow.js';
 import { el } from './dom.js';
 import { askRow } from './ask-row.js';
@@ -341,7 +342,7 @@ export function bondCushionCard(bonds) {
 export function renderPortfolioLens({ documentRef: doc, root, surface, checks = null, sectorLabel = (name) => name }) {
   const fold = doc?.querySelector?.('#pf-checks .pf-checks-fold');
   fold?.querySelector(':scope > .pf-reading')?.remove();
-  requestSp500Weights(root, () => renderPortfolioLens({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface, checks, sectorLabel }));
+  requestSp500Weights(root, coalescedRepaint(root, 'portfolio-lens', () => renderPortfolioLens({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface, checks, sectorLabel }))); // asked once per tab; kept on the shared primitive
   const lens = portfolioLens({ surface, stressInput: root?._aioPortfolioStressInput || null, history: root?._aioHistory || [], sp500: loadedSp500Weights(), sectorLabel });
   if (!lens.available || !fold) return lens;
   const look = lens.lookThrough;

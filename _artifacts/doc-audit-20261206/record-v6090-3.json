@@ -1,0 +1,32 @@
+{
+  "version": "v60.90",
+  "date": "2026-12-06",
+  "p": {
+    "title": "시장 해석이 한도 12,000토큰에서도 다섯 번 중 두 번 잘림",
+    "symptom": "v60.89에서 한도를 12,000으로 올린 뒤 08:52Z 갱신은 12,000토큰을 다 쓰고 잘렸고 09:21Z 갱신은 7,493토큰으로 통과했다.",
+    "root_cause": "Claude Haiku가 규칙이 많은 5만 토큰 입력에서 답(약 1,000토큰)을 쓰기 전에 생각에 6,700~15,300토큰을 쓴다. 한도를 올려도 분포의 꼬리가 한도를 넘는다. '생각이 검증 통과에 도움 된다'는 주석은 이전 모델에서 잰 값이었다.",
+    "fix": "scripts/lib/ai-shared-analysis.mjs: market-analysis 목적은 생각을 끄고 한도 4,000으로 보낸다. 실제 입력 5건 재생(ai-effort-experiment 47633500002): 생각 끔 4,000은 5/5 통과·호출당 출력 0.9~1.3천, low 12,000은 3/5, low 16,000은 5/5·6.7~15.3천.",
+    "violated_rule": "C16",
+    "prevention": "ci-data-pipeline-contract-check가 market-analysis 요청의 thinking disabled와 한도, 다른 분석 요청의 adaptive를 단언한다. 실제 통과는 QA-AI-CLAUDE-CEILING-01로 다음 갱신에서 본다.",
+    "verification": "node scripts/ci-data-pipeline-contract-check.mjs",
+    "files": [
+      "scripts/lib/ai-shared-analysis.mjs",
+      "scripts/ci-data-pipeline-contract-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-AI-CLAUDE-CEILING-01",
+      "text": "v60.90 push 뒤 refresh-data에서 meta.aiUsage.purposes의 market-analysis가 verified이고 출력 토큰이 4,000보다 뚜렷이 작다(실험값 0.9~1.3천). 화면 읽기 9개 중 막힌 화면은 사유가 validation-failed뿐이다. 2026-12-06 09:21Z(v60.89): market-analysis verified 7,493토큰, 화면 읽기 signal·themes·news verified.",
+      "verify_by": "발행된 public-data/data.json의 meta.aiUsage와 screenReadings 확인",
+      "done": false,
+      "update": true
+    }
+  ],
+  "qa_section": "v60.90 Claude 시장 해석",
+  "changelog": [
+    "**시장 해석 생각 끔 ({P}):** 시장 해석이 생각에 한도를 다 써 잘리던 것을, 실제 입력 5건 실험(생각 끔 5/5, low 12,000 3/5, low 16,000 5/5) 뒤 생각 없이 보내도록 바꿨다. 출력 토큰은 약 8분의 1이다."
+  ],
+  "note": "시장 해석 생각 끔"
+}

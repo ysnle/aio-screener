@@ -27,7 +27,8 @@ export function createOperationsStatus(input = {}) {
     // unfalsifiable for a consumer that only had the artifact.
     rightsVocabulary: RIGHTS_STATUS,
     generatedAt: input.generatedAt || null,
-    appRevision: String(input.appRevision || 'unknown'),
+    // No `appRevision`: the app version is code state (version.json). A producer that wrote it into this data
+    // artifact made every data commit conflict with the next code release. An input that still carries it is dropped.
     dataRevision: String(input.dataRevision || 'unknown'),
     evidenceRevision: String(input.evidenceRevision || 'unknown'),
     overall: OPERATIONS_STATUS.includes(input.overall) ? input.overall : 'UNKNOWN',
@@ -79,8 +80,8 @@ export function validateOperationsStatus(status) {
   const errors = [];
   if (!status || typeof status !== 'object') errors.push('status_not_object');
   if (!status?.generatedAt || Number.isNaN(Date.parse(status.generatedAt))) errors.push('generatedAt_missing_or_invalid');
-  // appRevision is not required: the app version is code state, and the producer stops writing it once the code that
-  // tolerates its absence is the last green push CI (a data overlay validates new data with that older contract).
+  // appRevision is neither required nor refused: the producer no longer writes it, and an artifact written before that
+  // (field present) stays valid until the next producer run replaces it.
   for (const field of ['dataRevision', 'evidenceRevision']) if (!status?.[field] || status[field] === 'unknown') errors.push(`${field}_missing`);
   if (!OPERATIONS_STATUS.includes(status?.overall)) errors.push('overall_invalid');
   if (!status?.planes?.durable?.status) errors.push('durable_plane_missing');

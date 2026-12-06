@@ -118,7 +118,8 @@ async function checkGlossaryEntries() {
   const glossary = context.__glossary;
   const { appendScreenTerms } = await load('src/domain/knowledge/screen-term-additions.js');
   const { DEFERRED_SCREEN_TERMS } = await load('src/domain/knowledge/deferred-screen-terms.js');
-  const { mergeConceptCore, screensForEntry, normalize } = await load('src/ui/knowledge/glossary-bridge.js');
+  const { mergeConceptCore, screensForEntry } = await load('src/ui/knowledge/glossary-merge.js');
+  const { normalize } = await load('src/ui/knowledge/glossary-bridge.js');
   const { CONCEPT_SURFACES, SCREEN_TERMS, screenRoutesFor } = await load('src/domain/knowledge/concept-surfaces.js');
   const { CONCEPT_CORE } = await load('src/domain/knowledge/concept-core.js');
   // Declared names → the routes they may link (independent of the bridge's lookup, so a looser lookup fails here).

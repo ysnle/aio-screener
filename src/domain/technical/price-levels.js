@@ -55,7 +55,7 @@ function unfilledGaps(bars, from, minGapPct) {
 
 /**
  * @param {Array<{time:string,open:number,high:number,low:number,close:number,volume?:number}>} input completed daily bars
- * @param {{ pivot?: number|null, contractionLow?: number|null }} [extra] values the chart analysis already found
+ * @param {{ pivot?: number|null, contractionLow?: number|null, pattern?: boolean }} [extra] values the chart analysis already found; `pattern` is subjectReads(subject).setup
  */
 export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RULES) {
   const bars = (Array.isArray(input) ? input : []).filter((bar) => [bar?.high, bar?.low, bar?.close].every((v) => finite(v) != null && v > 0) && bar.high >= bar.low);
@@ -139,6 +139,8 @@ export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RUL
     contractionLow,
     pivot,
     base: baseDepth ? { high: vcp.baseHigh, low: baseLow, depth: baseDepth, depthPct: baseDepth / vcp.baseHigh * 100 } : null,
+    // Whether pattern readings (pivot, base, the measured move) apply to this subject at all.
+    pattern: extra.pattern !== false,
     rules
   };
 }

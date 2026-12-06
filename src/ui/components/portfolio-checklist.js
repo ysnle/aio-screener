@@ -5,6 +5,7 @@
 // F5 '보유 종목 상태' — per holding: trend, thesis on estimates and the buy plan (holding-state.js, one definition each),
 // the condition written at the buy, and the other signals on now (theme stage weak, earnings within two weeks). No instruction.
 import { el } from './dom.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { holdingTrendState, TREND_LABEL, TREND_BREAK_STATES, holdingThesis, THESIS_BASIS, holdingPlan, PLAN_STATES, PLAN_GAP_NOTE } from '../../domain/portfolio/holding-state.js';
 import { signedBar, signedScale } from './signed-bar.js';
 import { signedText, thresholdText } from '../../domain/shared/number.js';
@@ -193,7 +194,8 @@ export function renderThesisCheck({ documentRef: doc, root, surface, holdings = 
   if (!host) return null;
   if (rerender && !root.__aioThesisRequested) {
     root.__aioThesisRequested = true;
-    const again = () => rerender();
+    // Three artifacts can land in one tick: one page repaint for them.
+    const again = coalescedRepaint(root, 'portfolio-thesis', () => rerender());
     requestConsensusEstimates(root, again);
     refreshSharedArtifact(root, SCENARIO_STATE).then(({ changed }) => { if (changed) again(); }).catch(() => {});
     refreshSharedArtifact(root, EARNINGS_CALENDAR).then(({ changed }) => { if (changed) again(); }).catch(() => {});

@@ -3,6 +3,7 @@
 // Data owner: src/domain/market/indices/index-earnings.js, built once as the interpretation pipeline's indexEarnings stage so the
 // lessons and the AI read the same revision breadth. Conclusion first, then the evidence, then what it means.
 import { INDEX_EARNINGS_MIN_WEIGHT_PCT, SECTOR_MIN_MEMBERS, revisionTiltOf } from '../../domain/market/indices/index-earnings.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { GICS_KO } from '../../domain/content/sector-words.js';
 import { GROUP_REVISION_WORDS } from '../../domain/themes/group-revisions.js';
@@ -34,7 +35,7 @@ export function renderIndexEarnings({ documentRef: doc, root, store }) {
   const host = doc?.getElementById('index-earnings');
   if (!host || !root) return null;
   if (!root[CONSENSUS_KEY]) {
-    requestConsensusEstimates(root, () => renderIndexEarnings({ documentRef: doc, root, store }));
+    requestConsensusEstimates(root, coalescedRepaint(host, 'index-earnings', () => renderIndexEarnings({ documentRef: doc, root, store }))); // one repaint per arrival, not per render
   }
   const model = marketInterpretation(root, { store }).indexEarnings || { available: false, reason: '지수 이익 전망을 계산하지 못했습니다.' };
   const head = el(doc, 'h2', 'S&P 500 이익 전망과 밸류에이션', 'briefing-h2');

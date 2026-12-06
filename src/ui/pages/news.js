@@ -1,4 +1,5 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { renderBriefingRead } from '../components/briefing-read.js';
@@ -1059,7 +1060,8 @@ function render({ documentRef, root, store, route }) {
   // v59.44 (owner 2026-10-30, "each screen too"): the release summaries in the same tiers as 오늘 (a lazy chunk), with the
   // monthly releases of the last week, ahead of 중요 뉴스 — what came out and why the price moved, then the coverage.
   import('../components/event-briefs.js').then(({ paintNewsBriefs }) => {
-    const repaint = () => { if (documentRef.getElementById('page-market-news')?.classList?.contains('active')) paintNewsBriefs(documentRef, root, null, macroReleasesFor(root, { days: 7 })); };
+    // Every news render joins the pending briefs load; its arrival repaints once, not once per render made meanwhile.
+    const repaint = coalescedRepaint(documentRef, 'news-event-briefs', () => { if (documentRef.getElementById('page-market-news')?.classList?.contains('active')) paintNewsBriefs(documentRef, root, null, macroReleasesFor(root, { days: 7 })); });
     paintNewsBriefs(documentRef, root, repaint, macroReleasesFor(root, { days: 7 }));
   }).catch(() => {});
   const tgScope = documentRef?.getElementById('news-tg-scope');

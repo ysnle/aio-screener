@@ -2,6 +2,7 @@
 // 테마와 섹터's 테마 순위 tab (the theme evidence table, then the sector template bars), and the 스크리너's state cells and
 // 돌파 대기 cards. Every piece renders only from computed inputs; a host with nothing computed stays hidden.
 import { el } from './dom.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { withTopicParticle, withSubjectParticle } from '../../domain/content/korean-particle.js';
 import { buildSetupBoard, setupOf, setupText, setupCandidates, earningsAhead } from '../../domain/technical/setup-board.js';
 import { SETUP_STATE_WORDS, SETUP_REASON_WORDS, SETUP_BOARD_WORDS as W } from '../../domain/content/setup-board-words.js';
@@ -138,7 +139,7 @@ export function renderThemesSetup({ documentRef: doc, root, rows }) {
   const host = hostOf(doc, 'themes-setup-board');
   if (!host) return null;
   host.setAttribute('aria-label', `테마 근거와 ${W.sectorTitle}`);
-  if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => renderThemesSetup({ documentRef: doc, root, rows }));
+  if (root && !root[CONSENSUS_KEY]) requestConsensusEstimates(root, coalescedRepaint(host, 'themes-setup', () => renderThemesSetup({ documentRef: doc, root, rows }))); // one repaint per arrival, not per render
   const board = buildSetupBoard(rows);
   show(host, [themeEvidenceBlock(doc, root, rows), sectorBars(doc, board)].filter(Boolean));
   return board;
@@ -232,7 +233,7 @@ export function renderSetupCards({ documentRef: doc, root, rows, rsPercentiles =
   const tableEnd = doc.querySelector?.('#scr-tab-ranking .scr-split');
   if (tableEnd && host.previousElementSibling !== tableEnd) tableEnd.after(host);
   show(host, nodes);
-  if (calendar == null && ready.length) requestSetupCalendar(root, () => renderSetupCards({ documentRef: doc, root, rows, rsPercentiles, onOpen }));
+  if (calendar == null && ready.length) requestSetupCalendar(root, coalescedRepaint(host, 'setup-cards', () => renderSetupCards({ documentRef: doc, root, rows, rsPercentiles, onOpen }))); // one repaint per arrival, not per render
   return ready;
 }
 

@@ -16,6 +16,8 @@ import { fundName } from '../content/display-names.js';
 import { brentWtiFromSeries } from '../macro/macro-signals.js';
 
 const DAY_MS = 86400000;
+// The SOXX evidence row's label, shared by the trend and leadership axes and the narrative producer's lookup.
+export const SEMIS_EVIDENCE_LABEL = '반도체 (SOXX)';
 
 // v58.64 (DOMAIN #8): the close series lives in domain/market/session/close-series.js; these names stay exported from here.
 import { finite, closeSessionMarket, isCloseSessionDate, buildCloseSeries, closeBasis, alignInput, isUsable, alignmentLabel, sessionPointBack, RECORD_FULL_YEAR, recordPercentile } from '../market/session/close-series.js';
@@ -1249,7 +1251,7 @@ export function buildMarketRegime(input = {}) {
       ['나스닥 100', indexPositionText(ndx, ndx5 == null ? '' : `5거래일 ${signed(ndx5)}`), alignments.ndx],
       ['러셀 2000', indexPositionText(rut, rut ? `5거래일 ${signed(pct(rut.value, rut.d5))}` : ''), alignments.rut],
       // v59.70 (owner 11/4): SOXX is the leadership proxy the trend cap reads.
-      ['반도체 (SOXX)', indexPositionText(soxx, soxx5 == null ? '' : `5거래일 ${signed(soxx5)}`), alignments.soxx],
+      [SEMIS_EVIDENCE_LABEL, indexPositionText(soxx, soxx5 == null ? '' : `5거래일 ${signed(soxx5)}`), alignments.soxx],
       ['나스닥 종합 20일', nd20 == null ? null : signed(nd20), alignments.nasdaq],
       // P1416: O'Neil distribution days — evidence only; the trend rule is unchanged.
       ['분배일 (최근 25거래일)', s.distributionDays ? `${fmt(s.distributionDays.value, 0)}회` : null, alignments.distributionDays],
@@ -1927,7 +1929,7 @@ function sentimentAxis(input, basis, axis) {
 function leadershipAxis({ s, basis, leadership, axis, alignments, history, move = null }) {
   const semis = s.soxx;
   const ticker = 'SOXX';
-  const semisLabel = '반도체 (SOXX)';
+  const semisLabel = SEMIS_EVIDENCE_LABEL;
   const drop = RULES.leadership.proxyDrop5dPct;
   const lagPp = RULES.leadership.semisLagRsp5dPp;
   const semis5 = semis?.d5 ? pct(semis.value, semis.d5) : null;

@@ -175,7 +175,10 @@ async function askTurn(page, question, timeoutMs, state) {
   snap = await page.evaluate(snapshot, baseline);
   const answers = snap.msgs.filter((m) => m.role === 'ai' && !m.id && !m.status && m.text);
   const last = answers[answers.length - 1] || null;
+  // What the answer filters were given and published (request-pipeline.js, only under the __aioEvalTrace flag).
+  const trace = await page.evaluate(() => { const t = window.__aioAnswerTrace || null; window.__aioAnswerTrace = null; return t; }).catch(() => null);
   return {
+    trace,
     question, firstStatusMs, firstTextMs, totalMs: finished ? totalMs : null, timedOut: !finished, statusLines,
     answer: last?.text || '', html: last?.html || '', errorShown: !!last?.error, links: last?.links || [], chips: last?.chips || [],
     extraMessages: answers.slice(0, -1).map((m) => m.text.slice(0, 300))
@@ -198,6 +201,7 @@ async function askItem(browser, q, state) {
   context.on('weberror', (e) => pageErrors.push(String(e.error()?.message || e.error()).slice(0, 300)));
   try {
     const page = await context.newPage();
+    await page.addInitScript(() => { window.__aioEvalTrace = true; });
     page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
     await page.goto(new URL(`index.html${q.screen}`, base).href, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => typeof window.showPage === 'function' && document.querySelector('.page.active'), null, { timeout: 45000 });

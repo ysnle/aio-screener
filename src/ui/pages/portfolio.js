@@ -1,4 +1,5 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { heroBasisText, portfolioDayMoves, portfolioHeroTotals } from '../../domain/portfolio/hero-totals.js';
 import { claim, say } from '../../domain/shared/claim.js';
 import { otherCloseLabel, pendingClose, pendingCloseText } from '../../domain/market/session/page-close.js';
@@ -790,8 +791,10 @@ function render({ root, documentRef, store }) {
   const preview = empty && root?.__aioPortfolioPreview === true;
   // The day ledger loads on first view, for the example as for real holdings; its arrival repaints the table's 움직인 이유 lines.
   // The briefs and the calendar tell a report after the close from a reason inside the session (portfolio-move-cause.js).
+  // Every render joins the loads still pending; their arrivals fold into one page repaint per tick.
+  const later = coalescedRepaint(root, 'portfolio-page', () => rerenderPortfolio?.());
   for (const artifact of [MARKET_DAY, EVENT_BRIEFS, EARNINGS_CALENDAR]) {
-    if (root && !root[artifact.key] && (preview || surface.rows.length)) refreshSharedArtifact(root, artifact).then(({ changed } = {}) => { if (changed) rerenderPortfolio?.(); }).catch(() => {});
+    if (root && !root[artifact.key] && (preview || surface.rows.length)) refreshSharedArtifact(root, artifact).then(({ changed } = {}) => { if (changed) later(); }).catch(() => {});
   }
   if (preview) {
     const shownState = previewPortfolioState();
@@ -837,10 +840,10 @@ function render({ root, documentRef, store }) {
 // entry; the macro history is asked for when stale and the button appears once it arrives.
 function renderRiskFreeFill(documentRef, root, { request = true } = {}) {
   let cash = null;
-  try { readMarketRegime(root, () => rerenderPortfolio?.()); cash = marketInterpretation(root).crossroads?.cash || null; } catch (_) { cash = null; }
+  try { readMarketRegime(root, coalescedRepaint(root, 'portfolio-page', () => rerenderPortfolio?.())); cash = marketInterpretation(root).crossroads?.cash || null; } catch (_) { cash = null; }
   paintRiskFreeFill({ documentRef, cash, save: (id, value) => root?.savePortfolioAssumption?.(id, value) });
   // The rate comes from the macro history, which this route does not otherwise load: ask once and paint the button alone.
-  if (!cash && request) refreshSharedArtifact(root, MACRO_HISTORY).then(() => renderRiskFreeFill(documentRef, root, { request: false })).catch(() => {});
+  if (!cash && request) refreshSharedArtifact(root, MACRO_HISTORY).then(coalescedRepaint(root, 'risk-free-fill', () => renderRiskFreeFill(documentRef, root, { request: false }))).catch(() => {}); // one paint per arrival, not per render
 }
 
 // v58.75 (persona review): six large caps from different sectors of the screener universe (ETFs carry no published

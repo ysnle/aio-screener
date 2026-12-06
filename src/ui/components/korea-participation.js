@@ -1,4 +1,5 @@
 import { buildKoreaParticipation, participationLead } from '../../domain/market/korea/korea-participation.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { koreaMoveRecord } from '../../domain/briefing/market-read.js';
 import { heavyweightLine } from '../../domain/themes/group-strength.js';
 import { el } from './dom.js';
@@ -178,7 +179,7 @@ export function renderKrInvestorFlows({ documentRef: doc, root, before = null, n
     host.setAttribute('aria-labelledby', 'regime-kr-flows-title');
     if (before) before.before(host); else board.after(host);
   }
-  requestKrInvestorFlows(root, () => renderKrInvestorFlows({ documentRef: doc, root }));
+  requestKrInvestorFlows(root, coalescedRepaint(host, 'kr-flows', () => renderKrInvestorFlows({ documentRef: doc, root }))); // one repaint per arrival, not per render
   const view = krInvestorFlowView(root, nowMs);
   root.__aioKrInvestorFlowView = view;
   // v59.70 (ui-states): before the first collection the block is not drawn at all (no '수집 전' cell); the shared artifact

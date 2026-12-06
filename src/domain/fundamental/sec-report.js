@@ -1,5 +1,8 @@
 import { finiteFact as finite, sameFiscalPeriod, isPriorAnnualPeriod, FUNDAMENTAL_MAX_PERIOD_AGE_DAYS } from './period.js';
 import { reconcileSecEarningsBasis } from './sec-earnings.js';
+import { SEC_MARGIN_HOLD_ABOVE_PCT, SEC_REFERENCE_TURNOVER_BOUNDS } from './sec-bounds.js'; // the margin hold and turnover band
+
+export { SEC_MARGIN_HOLD_ABOVE_PCT, SEC_REFERENCE_TURNOVER_BOUNDS };
 
 export const SEC_REPORT_MODEL_VERSION = 'sec-report.v3';
 // 'current' follows the project's one fiscal-year-end age rule (456 days = the next 10-K's latest
@@ -176,9 +179,6 @@ export const SEC_SHARES_MAX_GAP_DAYS = 400;
 // A 20-F share count is ordinary shares while the US line is often an ADS of several (BABA 8, PDD 4,
 // JD 2, AZN 0.5), so no price ratio is built on it. A 40-F (Canadian MJDS) lists its common shares directly.
 export const FOREIGN_ORDINARY_SHARE_FORMS = /^20-F(\/A)?$/;
-// F05: a net margin above 100% means the revenue concept is a subtotal (ESS customer-contract revenue 9.4M
-// against 1.89B total revenues), not a business fact; the margin is withheld.
-export const SEC_MARGIN_HOLD_ABOVE_PCT = 100;
 // Primary revenue concepts compete on size for the same fiscal period: a customer-contract subtotal never
 // exceeds total revenues (REITs, insurers, banks report rent/premium/interest outside ASC 606). The
 // assessed-tax-inclusive concept (XOM/VLO style) is used only when no primary concept reported the period.
@@ -200,9 +200,6 @@ export const SEC_IFRS_PRIMARY_REVENUE_CONCEPTS = Object.freeze(['Revenue', 'Reve
 export const SEC_IFRS_FALLBACK_REVENUE_CONCEPTS = Object.freeze(['RevenueAndOperatingIncome']);
 const PRIMARY_REVENUE = new Set([...SEC_PRIMARY_REVENUE_CONCEPTS, ...SEC_IFRS_PRIMARY_REVENUE_CONCEPTS]);
 const KNOWN_REVENUE = new Set([...PRIMARY_REVENUE, ...SEC_FALLBACK_REVENUE_CONCEPTS, ...SEC_IFRS_FALLBACK_REVENUE_CONCEPTS]);
-// Reference market-cap plausibility: a share basis whose implied daily turnover falls outside this band is
-// a scale, ADR-ratio or share-class error, not a company size.
-export const SEC_REFERENCE_TURNOVER_BOUNDS = Object.freeze({ min: 0.0005, max: 0.2 });
 
 const rowStart = (row) => row?.periodStart ?? row?.start ?? null;
 const rowEnd = (row) => row?.periodEnd ?? row?.end ?? null;

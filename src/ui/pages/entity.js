@@ -1,4 +1,5 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { ensureResearchSnapshots } from '../components/research-snapshots.js';
 import { researchSnapshotStore } from '../../data/research-snapshots.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
@@ -264,7 +265,12 @@ function renderOverview(documentRef, root, state, store = null) {
     if (title) title.textContent = '종목';
     return;
   }
-  const again = () => { if (String(root?._currentTickerId || '').toUpperCase() === id && documentRef.getElementById('page-ticker')?.classList.contains('active')) renderOverview(documentRef, root, state, store); };
+  // Every render hands `again` to each pending artifact load, so a file that lands calls it once per render made so far.
+  // Those calls are folded into one repaint; unfolded, the renders doubled with each arrival (0.8 s, 1 s, 2.2 s, 4.3 s,
+  // 8.9 s of main thread on a ticker deep link, measured 2026-12-06; 0.65 s in all after).
+  const again = coalescedRepaint(host, `overview:${id}`, () => {
+    if (String(root?._currentTickerId || '').toUpperCase() === id && documentRef.getElementById('page-ticker')?.classList.contains('active')) renderOverview(documentRef, root, state, store);
+  });
   let rows = [];
   try { rows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { rows = []; }
   const kr = isKrSymbol(id);
@@ -813,7 +819,8 @@ function render({ root, documentRef, store, route }) {
     paintReport();
     // The latest earnings release of this company leads, then the company's own account, then the filings.
     const flow = documentRef?.getElementById('fund-company-report') || documentRef?.getElementById('fund-flow');
-    if (analysisId) paintTickerBrief(documentRef, root, analysisId, flow, () => render({ root, documentRef, store, route }), store);
+    // The whole page render rides on the briefs load; each render joins it, so the arrival repaints once.
+    if (analysisId) paintTickerBrief(documentRef, root, analysisId, flow, coalescedRepaint(documentRef, `entity-page:${route}`, () => render({ root, documentRef, store, route })), store);
     else { const brief = documentRef?.getElementById('fund-event-brief'); if (brief) brief.hidden = true; }
   }
 }

@@ -3,27 +3,12 @@
 // getDisplayTickers/getDisplayTitle, the KST 08:00 window, the shared market cut, the news cache) and keeps the old
 // window names for their remaining callers. newsCache, lastFetchTime and the display helpers stay declared in the classic
 // scripts; a module resolves those names in the shared global scope at call time.
-// src/app/compatibility-globals.js installs this before DOMContentLoaded.
+// Not in the boot set: AIO.loadNewsSelection (src/app/news-selection-loader.js) imports and installs this.
 import {
   scoreItem, classifyTopic, newsTextSentiment, calcNewsImpactVector, buildNewsSurfaceModel, newsSelectionAudit,
   normalizeNewsItem, newsDedupeKey, NEWS_SURFACE_CONTRACTS, telegramItemQueryRelevance
 } from '../domain/news/selection.js';
-import { briefingWindowKST } from '../domain/news/scoring.js';
-
-const DAY_MS = 24 * 3600000;
-
-// The briefing cycle in the legacy _getBriefingWindowKST shape (Date anchors + policy label) for its remaining callers.
-function briefingWindowLegacyShape(now = Date.now()) {
-  const { start, end } = briefingWindowKST(now);
-  return {
-    start,
-    end,
-    nextRefresh: new Date(end + DAY_MS),
-    anchorDate: new Date(start),
-    endAnchorDate: new Date(end),
-    policy: 'kst-0800-completed-24h'
-  };
-}
+import { briefingWindowLegacyShape } from './news-selection-loader.js';
 
 export function installNewsSelection(window = globalThis) {
   window.AIO = window.AIO || {};

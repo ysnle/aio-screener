@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { ciReleaseTrust, isTrustedDeploymentRun, readZipEntry, resolveProvenanceRun } from './deployment-provenance.mjs';
 import { telegramDigestBoundary } from './lib/telegram-channels.mjs';
 import { ARTIFACT_FRESHNESS, freshnessLedgerPath, freshnessState } from '../src/data/contracts/artifact-freshness.js';
-import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal, workflowCadence, CADENCE_EVENTS, WATCHDOG_THRESHOLDS, operationalSummary, dataSourceWarnings, deadNewsFeeds } from './lib/operational-health.mjs';
+import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal, aiReadingOutage, workflowCadence, CADENCE_EVENTS, WATCHDOG_THRESHOLDS, operationalSummary, dataSourceWarnings, deadNewsFeeds } from './lib/operational-health.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
@@ -167,6 +167,11 @@ async function observeOnce() {
       // A validator block (retained or salvaged reading) stays a warning.
       const providerRefusal = aiProviderRefusal(data);
       check('pages-ai-provider-account (v60.18)', !providerRefusal, providerRefusal ? `${providerRefusal}: the AI provider refused the shared account (check its billing/credit and key); the reading shows the typed fallback` : 'provider accepted the last analysis call', dataPlaneSeverity);
+      // Any cause that leaves the reading without a fresh verified run for 12 h (a refused route, a cut response, a
+      // validator that never passes) is the same outage to the reader as a refused account.
+      const outage = aiReadingOutage(data);
+      check('pages-ai-reading-outage (v60.90)', !outage.analysisOut, outage.analysisOut ? `no fresh verified market reading for ${Math.round(outage.analysisMs / 3600000)} h: ${outage.reason}` : 'the market reading was verified within 12 h');
+      if (outage.screens.length) result.warnings.push(`screen readings blocked for 24 h or more: ${outage.screens.join(', ')}`);
       result.warnings.push(...dataSourceWarnings(data));
       const deadFeeds = deadNewsFeeds(data);
       check('pages-news-feeds-alive (v58.29)', deadFeeds.length === 0, deadFeeds.length ? `no usable item for 72h+: ${deadFeeds.join(', ')}` : 'every news feed produced a current item within 72h', dataPlaneSeverity);

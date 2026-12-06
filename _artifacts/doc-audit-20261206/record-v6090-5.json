@@ -1,0 +1,33 @@
+{
+  "version": "v60.90",
+  "date": "2026-12-06",
+  "p": {
+    "title": "채팅 답에 도구 호출 문법이 글자로 214번 출력됨",
+    "symptom": "채팅 평가 co-nio-outside: 답이 '<invoke name=\"web_search\">' 블록 214개로 채워지고 길이 한도에서 끊겼다. 자동 검사는 통과로 봤다.",
+    "root_cause": "도구를 더 부를 수 없는 마지막 라운드(tool_choice none)에서 모델이 검색을 계속하려고 호출을 본문 글자로 썼다. 클라이언트는 그 글자를 답으로 보여 줬다.",
+    "fix": "src/ai/tools/loop.js: 본문에 도구 호출 문법이 보이면 그 라운드를 화면에 내지 않고, '받은 자료만으로 답하라'는 한 줄을 붙여 한 번 다시 묻는다. 또 쓰면 호출 문법 앞부분만 게시한다(src/ui/chat/panel.js).",
+    "violated_rule": "C16",
+    "prevention": "ci-ai-intelligence-contract-check가 감지·재질문(1회)·제거를 단언한다.",
+    "verification": "node scripts/ci-ai-intelligence-contract-check.mjs",
+    "files": [
+      "src/ai/tools/loop.js",
+      "src/ui/chat/panel.js",
+      "scripts/ci-ai-intelligence-contract-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-CHAT-EVAL-CLAUDE-01",
+      "text": "Claude 이전 뒤 채팅 평가(64문항, 2026-12-06): 자동 검사 90.3%(56/62, 이전 모델 86%), 다른 모델이 문항별 기준으로 채점한 통과율 61.3%(38/62). 남은 실패 유형: 수치 필터가 근거 있는 문장을 지움 15문항, 불필요한 수치 안내문 18문항, 질문의 한 갈래 누락 9문항, 종목 이름 오류 4문항, 짧은 질문에 긴 답 3문항. v60.90 배포 뒤 필터 입력·출력 기록(__aioEvalTrace)과 함께 실패 문항을 다시 돌려 필터를 원인별로 고친다.",
+      "verify_by": "node scripts/ai-chat-eval.mjs --base https://ysnle.github.io/aio-screener/ 후 _artifacts/ai-chat-eval-claude-20261206/judge-summary.md와 같은 기준으로 재채점",
+      "done": false
+    }
+  ],
+  "qa_section": "v60.90 채팅 품질 평가",
+  "changelog": [
+    "**채팅 도구 호출 글자 ({P}):** 마지막 라운드에서 모델이 검색 호출을 본문 글자로 쓰면 그 라운드를 숨기고 한 번 다시 묻는다.",
+    "**채팅 평가:** Claude Haiku로 64문항을 돌려 자동 검사 90.3%, 문항별 기준 채점 61.3%를 얻었다. 평가 실행은 필터가 받은 원문과 게시한 글을 함께 기록한다(평가 플래그가 있을 때만)."
+  ],
+  "note": "채팅 도구 호출 글자"
+}

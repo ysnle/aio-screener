@@ -7,6 +7,7 @@
 // the 시나리오 section's (macro-crossroads.js) — the story names the scenario and its status and links there; the reading
 // frame is the analysis note in 리서치 라이브러리, linked by id.
 import { el } from './dom.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { buildNarrativeCards } from '../../domain/narrative/narrative-cards.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
@@ -88,7 +89,8 @@ export function renderMarketNarratives({ documentRef: doc, root, interpretation 
     depth.insertAdjacentElement('afterend', section);
   }
   // A repaint reads the interpretation again: the one handed in was built before the artifact that triggered it arrived.
-  const again = () => renderMarketNarratives({ documentRef: doc, root, interpretation: marketInterpretation(root) });
+  // Each render while a file is pending joins its load, so its arrival repaints once, not once per render.
+  const again = coalescedRepaint(section, 'market-narratives', () => renderMarketNarratives({ documentRef: doc, root, interpretation: marketInterpretation(root) }));
   const day = root?.[MARKET_DAY.key];
   if (!day) { refreshSharedArtifact(root, MARKET_DAY).then(({ changed }) => { if (changed) again(); }).catch(() => {}); return section; }
   // The scenario statuses read the branch records, as the scenario section does: when the long record arrives, both repaint.

@@ -752,4 +752,69 @@ assert(!/_wrapUnifiedExternal\('(?:TECHNICAL_ENRICHMENT|DEEP_COMPARISON|TICKER_E
 }
 console.log('Chat resilience PASS: shared cancellation/epochs on the unified chat path (per-page retired v57.62), retry, route/quota fail-closed, modal liveness, empty+timeout search fallback, evidence objects, source spoofing, safe links, deduplication and shared knowledge retry/cancellation (offline).');
 }, 'code'],
+// ── section health-probe (2026-12-06) ──
+// A Worker health probe that failed on this side (dropped, aborted) is not cached and is asked once more; a not-ready answer
+// from the Worker is cached and not asked again. On a ticker deep link the page's boot held the main thread past the 12 s
+// bound while the Worker had answered in 0.6 s, and the cached failure refused the first chat question.
+['health-probe', async () => {
+const { default: assert } = await import('node:assert/strict');
+const { installSharedRoute } = await import('../src/data/providers/shared-ai-transport.js');
+const realFetch = globalThis.fetch, realSetTimeout = globalThis.setTimeout;
+// The quiet in-probe retry waits 1.2 s; the test runs it at once (the 12 s abort bound is left as is).
+globalThis.setTimeout = (fn, ms, ...rest) => realSetTimeout(fn, ms === 1200 ? 0 : ms, ...rest);
+const routeFor = (workerUrl, answers) => {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push(init.signal);
+    const answer = answers[calls.length - 1];
+    if (answer instanceof Error) throw answer;
+    return { ok: true, json: async () => answer };
+  };
+  const statuses = [];
+  const win = { AIO: {
+    getPublicConfig: () => ({ ai: { workerUrl, healthPath: '/health' } }),
+    describeSharedConnection: (payload) => (payload?.ready ? { ok: true, reason: 'READY' } : { ok: false, reason: 'WORKER_NOT_READY' }),
+    updateProviderStatus: (_key, status) => statuses.push(status.connection)
+  }, dispatchEvent() {} };
+  installSharedRoute(win);
+  return { win, calls, statuses, probes: () => new Set(calls).size };
+};
+try {
+  // Probe 1: the fetch and its quiet retry both drop. Probe 2 (the re-ask) reaches a healthy Worker.
+  const dropped = routeFor('https://drop.test', [new TypeError('Failed to fetch'), new TypeError('Failed to fetch'), { ready: true }]);
+  const first = await dropped.win._aioEnsureClaudeRoute('');
+  assert.equal(first.ok, true, 'a local probe failure is asked once more and the healthy answer wins');
+  assert.equal(dropped.calls.length, 3, 'fetch, quiet retry, then one fresh probe');
+  assert.equal(dropped.probes(), 2, 'two probes (one abort bound each)');
+  assert.equal(dropped.win._aioLastClaudeRouteState, first, 'the route state is the fresh probe, not the local failure');
+  assert.equal(dropped.win._aioWorkerHealthCache['https://drop.test'], first, 'only the Worker answer is cached');
+  // Both probes drop: one re-ask only, and the failure stays out of the cache so the next question probes again.
+  const down = routeFor('https://down.test', [1, 2, 3, 4].map(() => new TypeError('Failed to fetch')));
+  const failed = await down.win._aioEnsureClaudeRoute('');
+  assert.equal(failed.ok, false);
+  assert.ok(failed.error, 'a local failure carries its error');
+  assert.equal(down.calls.length, 4, 'the re-ask is bounded to one');
+  assert.equal(down.win._aioWorkerHealthCache['https://down.test'], undefined, 'a local failure is not cached');
+  // The Worker itself says not ready: cached, not re-asked, and a second question within the TTL reads the cache.
+  const notReady = routeFor('https://busy.test', [{ ready: false }, { ready: true }]);
+  const busy = await notReady.win._aioEnsureClaudeRoute('');
+  assert.equal(busy.ok, false);
+  assert.equal(busy.error, undefined);
+  assert.equal(notReady.calls.length, 1, 'a Worker-answered not-ready is not re-probed');
+  assert.equal((await notReady.win._aioEnsureClaudeRoute('')).ok, false);
+  assert.equal(notReady.calls.length, 1, 'the cached not-ready answer is read within its TTL');
+  // An aborted question stops before the re-ask.
+  const aborted = routeFor('https://abort.test', [new TypeError('Failed to fetch'), new TypeError('Failed to fetch'), { ready: true }]);
+  const controller = new AbortController();
+  const pending = aborted.win._aioEnsureClaudeRoute('', { signal: controller.signal });
+  controller.abort('user');
+  await assert.rejects(pending, { name: 'AbortError' });
+  await new Promise((resolve) => realSetTimeout(resolve, 30)); // the probe in flight settles on the stub, not the network
+  assert.equal(aborted.calls.length, 2, 'no fresh probe after the question was cancelled');
+} finally {
+  globalThis.fetch = realFetch;
+  globalThis.setTimeout = realSetTimeout;
+}
+console.log(JSON.stringify({ ok: true, section: 'health-probe' }));
+}, 'code'],
 ]);

@@ -821,7 +821,7 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
               stopReason = 'client_output_limit'; onChunk(fullText);
               void reader.cancel().catch(function() {}); break;
             }
-            if (!(_tools && _tools.hidingText())) onChunk(fullText); // a round that asks for data shows none of its text
+            if (!(_tools && (_tools.hidingText() || _tools.pseudoCall(fullText)))) onChunk(fullText); // a round that asks for data, or writes tool calls out as text, shows none of its text
           } else if (delta && delta.type === 'citations_delta' && delta.citation) {
             _pushWebCite(delta.citation.url, delta.citation.title);
           } else if (evt.type === 'message_stop') {
@@ -865,6 +865,8 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
         _unlinkChatAbort();
         return;
       }
+      if (_tools && _tools.rewritePseudoCall(fullText)) { _armConnect(); continue; }
+      if (_tools && _tools.pseudoCall(fullText)) fullText = _tools.stripPseudoCalls(fullText); // written out twice: publish what precedes the calls
       if (_tools && (await _tools.advance(message) || _tools.rewriteEmpty(stopReason, fullText))) { _armConnect(); continue; } // the round asked for data, or was cut before any text: ask again
       if (window.AIO && typeof window.AIO.recordAISLOSample === 'function') {
         var _aiEndedAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();

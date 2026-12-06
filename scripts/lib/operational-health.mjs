@@ -18,7 +18,12 @@ export const WATCHDOG_THRESHOLDS = Object.freeze({
   newsFeedStaleMs: 24 * 3600000,
   newsFeedDeadMs: 72 * 3600000,
   // A domain receipt without a success for this long is named in the warnings.
-  receiptStaleMs: 3 * 86400000
+  receiptStaleMs: 3 * 86400000,
+  // The AI market reading with no fresh verified run for this long is an operator error, whatever the reason; a screen
+  // reading blocked this long is named in the warnings. 2026-12-03..06: every reading was blocked for 67 h and only the
+  // credit-exhausted hours (aiProviderRefusal) alerted; the HTTP 405 and cut-response hours were warnings nobody read.
+  aiReadingOutageMs: 12 * 3600000,
+  screenReadingOutageMs: 24 * 3600000
 });
 
 // Passing blocking gates does not certify optional services or workflow cadence.
@@ -42,6 +47,19 @@ export function aiProviderRefusal(data) {
   const retained = data?.meta?.marketAnalysisRetained || data?.marketAnalysis?.retained;
   const reason = retained?.reason || marketAnalysisDiagnostic(data);
   return /^provider-http-(?:(?:401|402|403|429)\b|\d{3}-credit-balance-exhausted\b)/.test(reason) ? reason : null;
+}
+
+// How long the readers have gone without a fresh AI reading: the market reading's clock (marketAnalysis.blockedSince,
+// written by applyMarketAnalysis) and each screen reading's (blockedSince, else the blocked attempt's time).
+export function aiReadingOutage(data, { now = Date.now() } = {}) {
+  const since = (value) => { const at = Date.parse(value || ''); return at > 0 && at <= now ? now - at : 0; };
+  const analysis = data?.marketAnalysis;
+  const fresh = data?.meta?.marketAnalysisOk === true && !data?.meta?.marketAnalysisRetained;
+  const analysisMs = fresh ? 0 : since(analysis?.blockedSince);
+  const screens = Object.entries(data?.screenReadings?.readings || {})
+    .filter(([, reading]) => reading?.status === 'blocked' && since(reading.blockedSince || reading.generatedAt) >= WATCHDOG_THRESHOLDS.screenReadingOutageMs)
+    .map(([screen, reading]) => `${screen}(${reading.reason || 'blocked'})`);
+  return { analysisMs, analysisOut: analysisMs >= WATCHDOG_THRESHOLDS.aiReadingOutageMs, reason: fresh ? null : data?.meta?.marketAnalysisRetained?.reason || marketAnalysisDiagnostic(data), screens };
 }
 
 export function operationalSummary(result) {

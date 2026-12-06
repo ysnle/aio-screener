@@ -20,7 +20,7 @@ target_version: version.json
 
 - 채팅: 유니버스 밖 종목의 컨센서스·분석 없음, 화면 owner 사실 중 채팅 주제가 있는 수를 세는 검사 없음.
 - 차트: 브리핑 본문의 SOXX 표기, 지수·가격 계열 차트의 측정 이동폭 항목(종목 패턴용) 숨김, 시장 상태 주간 목록의 종목 이름이 등락 종목 표만 읽음(`market-story.js`, `week-schedule.js`의 이름 역매핑과 함께 레지스트리로 옮길 것).
-- 구조: 부팅 예산 여유 약 800바이트(뉴스 선별·스크리너 엔진 지연 적재), 문장 자유 서술 래칫 196건(`ci-sentence-claim-replay-check`), 모델 v10의 검증 근거가 v9, operations-status의 appRevision 2단계(이번 릴리스가 push CI를 통과한 뒤 생산자·overlay 재기록에서 제거), 코드 검사가 발행 데이터·현재 시각을 읽지 못하게 하는 검사, `live-user-journey` 스크립트의 옛 라우트 이름.
+- 구조: 부팅 예산 여유 약 800바이트(뉴스 선별·스크리너 엔진 지연 적재), 문장 자유 서술 래칫 196건(`ci-sentence-claim-replay-check`), 모델 v10의 검증 근거가 v9, operations-status의 `planes.browser.revision`(생산자가 아직 쓰는 코드 상태 필드, appRevision은 생산자에서 제거됨), 코드 검사가 발행 데이터·현재 시각을 읽지 못하게 하는 검사, `live-user-journey` 스크립트의 옛 라우트 이름.
 - 검사 부채: 규칙 원장에서 검사 없이 남은 규칙 분류표는 `_artifacts/doc-audit-20261206/rules-without-gate-classification.tsv`, 재확인 결과는 같은 폴더의 `rules-uncertain-verified.tsv`(R16·R17·R515·R739는 검사가 없어 글로 남음).
 - 데이터: 연구 참고 행 25건의 날짜가 모두 10일을 넘김(은행 대출 매각·엔비디아 CDS 값은 원문 미확인), 한국 종목 PER·PBR·ROE와 ETF 보유 종목, WSTS 월 반도체 매출, 금리선물 내재 경로, KRX 2028 휴장일.
 - 문장·화면 잔여: 휴대폰 국채 곡선 10년 라벨, 지식 글의 직접·배경 근거 표시.

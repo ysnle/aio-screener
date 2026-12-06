@@ -14,6 +14,7 @@
 // conditional sentences on either screen.
 import { AXIS_REASON_LABEL, alignInput, alignmentLabel, buildCloseSeries, closeBasis, closeSessionMarket, sessionPointBack } from '../../domain/briefing/market-read.js';
 import { observationSessionsBack } from '../../domain/market/session/close-series.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { requestConsensusEstimates, CONSENSUS_KEY } from '../../data/consensus-estimates.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { MARKET_DAY } from '../../data/artifact-registry.js';
@@ -956,8 +957,13 @@ function curveSvg(doc, yields, previous = null) {
     // v59.70 (coverage audit S9): under the point the solid line comes in from the lower neighbour (10년 4.91 and 2년 4.59
     // sat on it at 390px), so a label placed below leans to the side away from that neighbour.
     const lowerThan = (other) => other?.value != null && other.value < row.value;
+    const higherThan = (other) => other?.value != null && other.value > row.value;
+    // Above the point, the label leans away from a neighbour the line climbs to: at 390px the 10년 value sat centred on
+    // the segment rising to 20년.
+    const above = higherThan(yields[index + 1]) && !higherThan(yields[index - 1]) ? { dx: -6, anchor: 'end', dy: -8 }
+      : higherThan(yields[index - 1]) && !higherThan(yields[index + 1]) ? { dx: 6, anchor: 'start', dy: -8 } : { ...lean, dy: -8 };
     // 20년 has 30년's label to its right, so it sits level with its point on the left, above the rising line.
-    const side = !below ? { ...lean, dy: -8 } : edge === ' is-penult' && lowerThan(yields[index - 1]) ? { dx: -8, anchor: 'end', dy: 4 }
+    const side = !below ? above :edge === ' is-penult' && lowerThan(yields[index - 1]) ? { dx: -8, anchor: 'end', dy: 4 }
       : edge ? { ...lean, dy: 16 } : lowerThan(yields[index - 1]) ? { dx: 6, anchor: 'start', dy: 16 } : lowerThan(yields[index + 1]) ? { dx: -6, anchor: 'end', dy: 16 } : { ...lean, dy: 16 };
     // One face value: the 10-year's (the other tenors' values are the raw table's and the chart's aria-label).
     if (labelled.has(index) && row.id === 'dgs10') add('text', { x: x(index) + side.dx, y: y(row.value) + side.dy, 'text-anchor': side.anchor, class: 'rates-curve-label' }, row.value.toFixed(2));
@@ -1497,7 +1503,7 @@ function renderErpLine(doc, root) {
   if (!levels) return;
   let line = doc.getElementById('rates-erp');
   if (!line) { line = el(doc, 'p', null, 'rates-curve-fact'); line.id = 'rates-erp'; levels.after(line); }
-  if (!root[CONSENSUS_KEY]) requestConsensusEstimates(root, () => renderErpLine(doc, root));
+  if (!root[CONSENSUS_KEY]) requestConsensusEstimates(root, coalescedRepaint(levels, 'rates-erp', () => renderErpLine(doc, root))); // one repaint per arrival, not per render
   const model = marketInterpretation(root).indexEarnings;
   if (!model?.available || model.erp == null) { line.hidden = true; line.replaceChildren(); return; }
   const link = el(doc, 'button', 'S&P 500 이익 전망 보기', 'flow-next-link');

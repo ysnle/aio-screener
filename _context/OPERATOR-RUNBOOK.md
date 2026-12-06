@@ -30,7 +30,7 @@ auto_refresh: false
 
 읽기 전용 점검: `node scripts/check-worker-setup.mjs --github`. 두 Worker 공개 health와 GitHub Secret **이름만** 확인하며 배포·Secret 변경·유료 AI 요청을 하지 않는다.
 
-Google CSE는 기존 계정의 링크 발견용 호환 연결이다. 신규 고객 등록은 닫혔으며 2027-01-01 전환 기한이 있다([Google 공식 안내](https://developers.google.com/custom-search/v1/overview)). 소유자 2026-10-11 승인으로 공용 AI 월 $20 안에서 조건부 OpenAI 웹검색을 사용한다. 사용자의 개인 검색 API 키는 필요하지 않으며, Worker의 검색 활성 설정과 실제 배포가 필요하다. 기존 자료가 충분하면 유료 검색을 생략한다.
+Google CSE는 기존 계정의 링크 발견용 호환 연결이다. 신규 고객 등록은 닫혔으며 2027-01-01 전환 기한이 있다([Google 공식 안내](https://developers.google.com/custom-search/v1/overview)). 소유자 2026-10-11 승인으로 공용 AI 월 $20 안에서 조건부 Claude 웹검색(Worker의 `web_search` 도구)을 사용한다(v60.88 전까지 OpenAI 웹검색). 사용자의 개인 검색 API 키는 필요하지 않으며, Worker의 검색 활성 설정과 실제 배포가 필요하다. 기존 자료가 충분하면 유료 검색을 생략한다.
 
 이 문서는 **자동화가 스스로 채울 수 없는 것**의 정본이다. 어떤 시크릿·변수가 있어야 어느 레인이 도는지, 무엇이 의도적으로 수동인지, 그리고 수동 경계가 무너졌는지 어떻게 확인하는지를 기록한다.
 

@@ -205,6 +205,15 @@ check('frozenStateOwners must not keep names that are no longer dual-owned (R624
     && competingStates.length === frozenStates.size,
   `frozen=${frozenStates.size} live=${competingStates.length}`);
 
+// QA-EXHAUST-85: escHtml (js/aio-data.js) is the one classic escape and is installed before any caller renders.
+// A `typeof escHtml === 'function' ? escHtml(x) : …` guard keeps a second, weaker escape (often raw x) alive.
+const ESC_FALLBACK_RE = /typeof\s+(?:window\.)?escHtml\s*===?\s*['"]function['"]\s*\)?\s*\?/;
+const escFallbacks = [...Object.entries(RUNTIME_SCRIPT_FILES), ...listModules('src').filter((file) => !(file in RUNTIME_SCRIPT_FILES)).map((file) => [file, read(file)])]
+  .filter(([, src]) => ESC_FALLBACK_RE.test(src))
+  .map(([file]) => file);
+check(`escHtml is called directly, never behind a typeof fallback (QA-EXHAUST-85)${escFallbacks.length ? ': ' + escFallbacks.join(', ') : ''}`,
+  escFallbacks.length === 0 && ESC_FALLBACK_RE.test("var e = (typeof escHtml === 'function') ? escHtml : String;"));
+
 if (failures.length) {
   console.error('Structural regression check failed:');
   failures.forEach((failure) => console.error(' - ' + failure));

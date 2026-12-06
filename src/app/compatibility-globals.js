@@ -11,11 +11,10 @@ import { installValidationStores } from '../data/quality/validation-stores.js';
 import { installProxyTransport } from '../data/providers/proxy-transport.js';
 import { installNaverUsCollector } from '../data/providers/naver-us.js';
 import { installNaverKrCollector } from '../data/providers/naver-kr.js';
-import { installTelegramCollector } from '../data/providers/telegram-direct.js';
 import { installVaultCrypto } from '../storage/vault-crypto.js'; // Roadmap 11: the AioVault cryptography from js/aio-core.js
 import { VAULT_SALT_KEY } from '../storage/financial-security.js';
 import { installNewsCache } from '../storage/news-cache.js';
-import { installNewsSelection } from './news-selection-entry-points.js';
+import { installNewsSelectionLoader } from './news-selection-loader.js'; // the direct Telegram collector loads with it
 import { installRefreshScheduler } from './refresh-scheduler.js';
 import { requestChart } from '../ui/components/chart-request.js';
 import { selectThemeDetail } from '../ui/navigation/theme-detail.js';
@@ -34,10 +33,6 @@ import { seededArticleTickers, seededNewsIssuers } from '../domain/news/ticker-s
 import { restoreSidebar, toggleSidebar } from '../ui/components/sidebar-toggle.js';
 import { createPersonalProviderTransport } from '../data/providers/personal-transport.js';
 import { describeSharedConnection } from '../domain/ai/shared-connection.js';
-import { formatSecResearchEvidence } from '../ai/context/sec-fundamentals.js';
-import { chooseAnswerVisuals } from '../ai/response/answer-visual-choice.js';
-import { buildChatPolicyLines } from '../ai/context/policy-lines.js';
-import { resolveChatTickers } from '../ai/entity/chat-tickers.js';
 import { isKnownSymbol, resolveHoldingInput, resolveRegisteredName, searchCandidates } from '../domain/instruments/resolve-name.js';
 import { hasFinalConsonant } from '../domain/content/korean-particle.js';
 import { isListedUsSymbol, usListingSymbol } from '../data/us-listings.js';
@@ -77,9 +72,8 @@ export function installCompatibilityGlobals(root = globalThis) {
   installProxyTransport(window);
   installNaverUsCollector(window);
   installNaverKrCollector(window);
-  installTelegramCollector(window);
   installNewsCache(window);
-  installNewsSelection(window);
+  installNewsSelectionLoader(window);
   // Runs the scheduler's load-time setup, which needs js/aio-data.js's fetchers; if that script did not load, the error is
   // reported as its classic script error was and the rest of boot continues, as before the move.
   try { installRefreshScheduler(window); } catch (error) { window.reportError?.(error); }
@@ -165,15 +159,13 @@ export function installCompatibilityGlobals(root = globalThis) {
   };
   window.AIO.describeSharedConnection = describeSharedConnection;
   registerActions({ _aioOpenFeedback: () => import('../ui/components/feedback-form.js').then((m) => m.openFeedbackDialog({ documentRef: document, windowRef: window, version: typeof APP_VERSION === 'string' ? APP_VERSION : '' })).catch(() => null) }, window);
-  window.AIO.formatSecResearchEvidence = formatSecResearchEvidence;
-  // v59.48 (boot budget): buildMarketContentContext, buildQuestionDomainContext and the answer mode/principle helpers
-  // install with the chat (src/app/chat-globals.js, loaded by src/app/chat-loader.js); only src/ui/chat/panel.js reads them.
+  // v59.48 (boot budget): buildMarketContentContext, buildQuestionDomainContext, the answer mode/principle helpers, the
+  // SEC fact lines, the answer figure choice, the policy lines and the chat ticker resolver install with the chat
+  // (src/app/chat-globals.js, loaded by src/app/chat-loader.js); only the chat path reads them.
   // data-drawn figures under an AI answer. v58.80 (bundle 4): the builders load with the first answer (both are async).
   const answerVisuals = () => import('../ui/components/ai-answer-visuals.js');
   window.AIO.renderAnswerVisuals = (options) => answerVisuals().then((module) => module.renderAnswerVisuals(options));
-  window.AIO.chooseAnswerVisuals = chooseAnswerVisuals;
   window.AIO.attachAnswerVisuals = (options) => answerVisuals().then((module) => module.attachAnswerVisuals(options));
-Object.assign(window.AIO, { buildChatPolicyLines, resolveChatTickers });
   // The native web-search decisions (selectNativeSearch, attachNativeSearch, ...) install with the chat chunk
   // (chat-globals.js); only the chat panel reads them (boot budget, round 8).
   // v58.80 (boot budget): the backtest engine loads on demand, when the form is read (_aioReadBacktestInputs awaits it

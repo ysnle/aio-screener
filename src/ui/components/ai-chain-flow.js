@@ -4,6 +4,7 @@
 // beats, the PER pair. It paints into the static #themes-ai-chain slot (index.html, the page's AI view) — a lazy chunk
 // like the release summaries; the rows and themes are the screener's and the 테마 screen's, already loaded.
 import { el } from './dom.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { signedText } from '../../domain/shared/number.js';
 import { withAndParticle, withDirectionParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
 import { causeTopicOf } from '../../domain/market/day/cause-topics.js';
@@ -218,8 +219,9 @@ export function paintThemesAiChain(doc, root) {
   const themes = root?.THEME_MAP || [];
   const flow = aiChainFlow({ themes, rows, session });
   if (!flow.groups.length) { host.hidden = true; return flow; }
-  // Every late artifact (Taiwan revenue, cash flow, consensus, the chain's three) repaints the whole card once.
-  const repaint = () => paintThemesAiChain(doc, root);
+  // Every late artifact (Taiwan revenue, cash flow, consensus, the chain's three) repaints the whole card once: each
+  // paint hands `repaint` to all six loads, so their arrivals are folded into one repaint per tick.
+  const repaint = coalescedRepaint(host, 'themes-ai-chain', () => paintThemesAiChain(doc, root));
   for (const artifact of [TW_MONTHLY_REVENUE, BIGTECH_CASHFLOW]) refreshSharedArtifact(root, artifact).then(({ changed } = {}) => { if (changed) repaint(); }).catch(() => {});
   if (!root?.[CONSENSUS_KEY]) requestConsensusEstimates(root, repaint);
   const twView = buildTwRevenueView(root[TW_MONTHLY_REVENUE.key] || null, { loadState: root[TW_MONTHLY_REVENUE.key] ? 'loaded' : 'loading' });

@@ -11,7 +11,7 @@ await runSections('scenario-guidance-fixture', [
 ['scenario-guidance', async () => {
 const { default: assert } = await import('node:assert/strict');
 const { readFileSync } = await import('node:fs');
-const { buildMarketRegime, movingAverageStructure, AXIS_REASON_LABEL } = await import('../src/domain/briefing/market-read.js');
+const { buildMarketRegime, movingAverageStructure, AXIS_REASON_LABEL, SEMIS_EVIDENCE_LABEL } = await import('../src/domain/briefing/market-read.js');
 // An axis says why it holds its state in the 판정 사유 row (fixed vocabulary); it carries no sentence.
 const reasonOf = (axis) => axis?.evidence?.find(([label]) => label === AXIS_REASON_LABEL)?.[1] || '';
 const evidenceOf = (axis, label) => axis?.evidence?.find(([name]) => name === label)?.[1] || '';
@@ -89,6 +89,8 @@ const data = { macro: { hyOAS: 3.15, hyOASDelta5: -0.09 }, fearGreed: { score: 4
 const context = buildMarketAnalysisRegimeContext(data, rows);
 assert.match(context, /종합:/, 'P1635: regime summary present');
 assert.match(context, /현재 조건 충족/, 'P1635/T06: scenario condition count present');
+// The producer finds the SOXX trend row by SEMIS_EVIDENCE_LABEL: a row on the trend line without the semis line is a lost lookup.
+assert.ok(!context.includes(`; ${SEMIS_EVIDENCE_LABEL} `) || /반도체·AI 주도주: SOXX /.test(context), 'the narrative packet carries the SOXX line whenever the trend evidence has the SOXX row');
 
 // research-page observations that the site refreshes are replaced by the latest values.
 const artifact = { observations: [

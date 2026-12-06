@@ -2,6 +2,7 @@
 // paragraph, the five-session points, 섹터와 자산 and 다음 확인 포인트 with the schedule — and hands the report's figures
 // (hero, headline, lines, sequence, week, fine print) to the lazily loaded briefing-report.js.
 import { releaseZoneBar, releaseReading } from './release-zone-bar.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { releaseZones } from '../../domain/macro/release-zones.js';
 import { alignInput } from '../../domain/briefing/market-read.js';
 import { aheadTitle, buildBriefingSchedule, eventWhen } from '../../domain/briefing/schedule.js';
@@ -226,9 +227,9 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   if (!page) return;
   // The credit axis needs the 20-session HY change; load it like 시장 상태 does and redraw once it lands.
   if (sharedArtifactIsStale(root, MACRO_HISTORY.key, MACRO_HISTORY)) {
-    refreshSharedArtifact(root, MACRO_HISTORY).then(({ changed }) => {
-      if (changed && page.classList?.contains('active')) renderBriefingRead({ documentRef: doc, root, store });
-    }).catch(() => {});
+    // Each render while the file loads joins it; the arrival repaints once (behaviors/coalesced-repaint.js).
+    const again = coalescedRepaint(page, 'briefing-read', () => { if (page.classList?.contains('active')) renderBriefingRead({ documentRef: doc, root, store }); });
+    refreshSharedArtifact(root, MACRO_HISTORY).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   }
   const interpretation = marketInterpretation(root);
   const read = interpretation.marketRead || { available: false, statements: [], drivers: [] }; // The shared read

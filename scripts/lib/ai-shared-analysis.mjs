@@ -50,7 +50,13 @@ export const SHARED_AI_PROFILES = Object.freeze({
 // Every purpose prefix a producer logs (the X-AIO-Idempotency-Key label and meta.aiUsage / brief.ai rows), with its
 // profile and owner. A per-symbol purpose ("event-brief-earnings-NVT") is matched by its prefix.
 export const SHARED_AI_PURPOSES = Object.freeze({
-  'market-analysis': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs' },
+  // The market reading answers in 7-9 lines over a ~50K-token packet of rules and evidence. With adaptive thinking Claude
+  // Haiku spent the whole ceiling before the answer began (4,000 then 12,000 output tokens, both cut: refresh-data
+  // 2026-12-06 08:10Z and 08:52Z), so this purpose answers without thinking; the validator and its one retry check it.
+  // Replay of 5 production inputs on Claude Haiku 5.5 (ai-effort-experiment run 47633500002, 2026-12-06): thinking off at
+  // 4,000 verified 5/5 with 0.9-1.3K output tokens a call; low at 12,000 verified 3/5 (2 cut); low at 16,000 verified 5/5
+  // with 6.7-15.3K. The 2026-11 finding above (reasoning helped) was measured on the previous model.
+  'market-analysis': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs', maxOutputTokens: 4000, thinking: 'disabled' },
   'headline-translation': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs' },
   'slot-summary': { profile: 'analysis', owner: 'scripts/lib/market-timeline.mjs' },
   // One 130–230 character paragraph per screen. The ceiling keeps the analysis profile's room to think over a
@@ -117,12 +123,12 @@ const kstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
 const optionalSystem = (system) => (typeof system === 'string' && system.trim() ? { system } : {});
 
 /** A text (or, with `schema`, a JSON-schema) request body without tools. */
-export function buildSharedTextBody(prompt, { profile = 'analysis', maxOutputTokens, schema, system } = {}) {
+export function buildSharedTextBody(prompt, { profile = 'analysis', maxOutputTokens, schema, system, thinking = 'adaptive' } = {}) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('prompt required');
   const base = SHARED_AI_PROFILES[profile];
   if (!base || profile === 'search' || profile === 'investigation') throw new Error(`text profile required: ${profile}`);
   return { model: SHARED_AI_MODEL, max_tokens: maxOutputTokens || base.maxOutputTokens, ...optionalSystem(system), messages: [{ role: 'user', content: prompt }],
-    thinking: { type: 'adaptive' }, output_config: { effort: base.effort, ...(schema ? { format: outputFormat(schema) } : {}) }, stream: false };
+    thinking: { type: thinking === 'disabled' ? 'disabled' : 'adaptive' }, output_config: { effort: base.effort, ...(schema ? { format: outputFormat(schema) } : {}) }, stream: false };
 }
 
 // The system line of a searched request: today's date and which facts the search is for (Claude Haiku 5.5 does not know
@@ -288,8 +294,8 @@ export async function requestSharedJson(body, options = {}) {
 
 export async function requestSharedAnalysis(prompt, { purpose = 'market-analysis', ...options } = {}) {
   let body;
-  // A purpose may lower its profile's output ceiling (SHARED_AI_PURPOSES maxOutputTokens).
-  try { body = buildSharedTextBody(prompt, { profile: 'analysis', maxOutputTokens: sharedAiPurpose(purpose)?.maxOutputTokens }); } catch { return { text: null, reason: 'analysis-request-invalid' }; }
+  // A purpose may lower its profile's output ceiling and turn thinking off (SHARED_AI_PURPOSES maxOutputTokens, thinking).
+  try { body = buildSharedTextBody(prompt, { profile: 'analysis', maxOutputTokens: sharedAiPurpose(purpose)?.maxOutputTokens, thinking: sharedAiPurpose(purpose)?.thinking }); } catch { return { text: null, reason: 'analysis-request-invalid' }; }
   return requestSharedText(body, { purpose, ...options });
 }
 

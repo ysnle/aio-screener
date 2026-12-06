@@ -80,14 +80,16 @@ export async function genScreenReadings({ data = null, history = [], previous = 
   for (const screen of screens) {
     const packet = buildScreenPacket(screen, shared, context);
     const prior = held[screen] || null;
-    if (!packet) { readings[screen] = { status: 'blocked', reason: 'packet-unavailable', text: null, basis: null, key: null, generatedAt }; outcomes[screen] = 'packet-unavailable'; continue; }
+    // Since when this screen has had no verified reading (the watchdog's outage clock, aiReadingOutage).
+    const blockedSince = prior?.status === 'blocked' ? prior.blockedSince || prior.generatedAt || generatedAt : generatedAt;
+    if (!packet) { readings[screen] = { status: 'blocked', reason: 'packet-unavailable', text: null, basis: null, key: null, generatedAt, blockedSince }; outcomes[screen] = 'packet-unavailable'; continue; }
     // A screen read once per basis (뉴스: one closed bundle) keeps its verified reading while the basis stands.
     const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis);
     if (prior?.status === 'verified' && sameRead && prior.text) { readings[screen] = prior; outcomes[screen] = 'reused'; continue; }
     if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS)) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
     }
-    if (requests + 1 > maxRequests) { readings[screen] = prior || { status: 'blocked', reason: 'run-request-cap', text: null, basis: packet.basis, key: null, generatedAt }; outcomes[screen] = 'run-request-cap'; continue; }
+    if (requests + 1 > maxRequests) { readings[screen] = prior || { status: 'blocked', reason: 'run-request-cap', text: null, basis: packet.basis, key: null, generatedAt, blockedSince }; outcomes[screen] = 'run-request-cap'; continue; }
     const prompt = buildScreenReadingPrompt(packet);
     const usage = { inputTokens: 0, outputTokens: 0 };
     const add = (more) => { usage.inputTokens += more.inputTokens; usage.outputTokens += more.outputTokens; };
@@ -110,7 +112,7 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     // Blocked: no text, a reason code (and the validator's codes, never the rejected text).
     const provider = !answer.text;
     const attempts = provider ? (prior?.key === packet.key ? Number(prior.attempts) || 0 : 0) + 1 : undefined;
-    readings[screen] = { status: 'blocked', text: null, basis: packet.basis, key: packet.key, generatedAt, model: SHARED_AI_MODEL,
+    readings[screen] = { status: 'blocked', text: null, basis: packet.basis, key: packet.key, generatedAt, blockedSince, model: SHARED_AI_MODEL,
       reason: provider ? reasonCode(answer.reason, 'provider-response-incomplete') : 'validation-failed',
       ...(provider ? { attempts } : { issues: (verdict?.issues || []).map((issue) => issue.split(':')[0]).filter((code, index, all) => all.indexOf(code) === index) }),
       usage, estimatedUsd };

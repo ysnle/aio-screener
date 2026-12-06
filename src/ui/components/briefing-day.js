@@ -4,6 +4,7 @@
 // The rest of the ledger — the smaller stories, the cause verdicts, the leaders' events by theme and the after-report
 // moves — is the section's raw table (#briefing-day-more).
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { buildDayAccount } from '../../domain/briefing/day-account.js';
 import { oneSessionDay } from '../../domain/market/day/one-session.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
@@ -99,13 +100,15 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   const section = doc?.getElementById('briefing-day');
   if (!section) return;
   const day = root?.[MARKET_DAY.key] || null;
-  if (root && !day) refreshSharedArtifact(root, MARKET_DAY).then(({ changed }) => { if (changed) renderBriefingDay({ documentRef: doc, root }); }).catch(() => {});
+  // Every render joins the three loads still pending; their arrivals fold into one repaint per tick.
+  const again = coalescedRepaint(section, 'briefing-day', () => renderBriefingDay({ documentRef: doc, root }));
+  if (root && !day) refreshSharedArtifact(root, MARKET_DAY).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   // The event briefs tell which big moves were a company's own report (TEAM 11/6); they arrive on their own.
   const briefs = root?.[EVENT_BRIEFS.key] || null;
-  if (root && !briefs) refreshSharedArtifact(root, EVENT_BRIEFS).then(({ changed }) => { if (changed) renderBriefingDay({ documentRef: doc, root }); }).catch(() => {});
+  if (root && !briefs) refreshSharedArtifact(root, EVENT_BRIEFS).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   // The closes and the long-run tables rank the leading index's move in the opening line (day-account rankSaid).
   const longrun = root?.[INDEX_LONGRUN.key] || null;
-  if (root && !longrun) refreshSharedArtifact(root, INDEX_LONGRUN).then(({ changed }) => { if (changed) renderBriefingDay({ documentRef: doc, root }); }).catch(() => {});
+  if (root && !longrun) refreshSharedArtifact(root, INDEX_LONGRUN).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   const sessionDay = oneSessionDay(day, root?._aioHistory);
   const account = buildDayAccount(sessionDay, { briefs, history: root?._aioHistory || null, longrun, nowMs: Date.now() }); // v59.70 (re-review 7·8)
   section.hidden = !account.available;

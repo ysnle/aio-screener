@@ -7654,7 +7654,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       else {
         let release = null; let feedCalls = 0; let cacheClears = 0; const timers = [];
         const ctx = vm.createContext({
-          window: {}, console: { log() {}, warn() {}, error() {} }, Date, Map, Object, Array, Math, JSON, Promise, String, Number, isFinite, encodeURIComponent,
+          window: { AIO: { loadNewsSelection: () => Promise.resolve() } }, console: { log() {}, warn() {}, error() {} }, Date, Map, Object, Array, Math, JSON, Promise, String, Number, isFinite, encodeURIComponent,
           setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout() {},
           localStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
           _aioLog() {}, _aioNewsProgress() {}, _aioNotifyNewsSurfaceInvalidated() {}, _aioServerNewsFresh: () => false, _debugWarn() {},
@@ -7668,6 +7668,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
         if (!forced || forced.coalesced !== true || forced.queued !== true) fail('v60.73 a forced news refresh during an unforced fetch must report queued');
         release([]); await running;
         for (const fn of timers.splice(0)) { try { fn(); } catch { /* the follow-up's own feeds */ } }
+        await new Promise((resolve) => setImmediate(resolve)); // the run awaits the news selection load before its feeds
         if (feedCalls !== 2 || cacheClears !== 1) fail(`v60.73 the queued forced news refresh must run once after the running fetch ends (feeds ${feedCalls}, forced runs ${cacheClears})`);
         const again = await ctx.fetchAllNews(true);
         if (again.queued !== false) fail('v60.73 a forced news refresh during a forced fetch must not queue a second full run');
@@ -7679,7 +7680,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
           const FakeDate = class extends Date { constructor(...a) { super(...(a.length ? a : [clock.t])); } static now() { return clock.t; } };
           const releases = []; let staleClears = 0; const staleTimers = [];
           const stale = vm.createContext({
-            window: {}, console: { log() {}, warn() {}, error() {} }, Date: FakeDate, Map, Object, Array, Math, JSON, Promise, String, Number, isFinite, encodeURIComponent,
+            window: { AIO: { loadNewsSelection: () => Promise.resolve() } }, console: { log() {}, warn() {}, error() {} }, Date: FakeDate, Map, Object, Array, Math, JSON, Promise, String, Number, isFinite, encodeURIComponent,
             setTimeout: (fn) => { staleTimers.push(fn); return staleTimers.length; }, clearTimeout() {},
             localStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
             _aioLog() {}, _aioNewsProgress() {}, _aioNotifyNewsSurfaceInvalidated() {}, _aioServerNewsFresh: () => false, _debugWarn() {},
@@ -7692,12 +7693,14 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
           clock.t += 181000;
           const second = stale.fetchAllNews(false);
           const queuedOnSecond = await stale.fetchAllNews(true);
+          await new Promise((resolve) => setImmediate(resolve));
           if (releases.length !== 2 || queuedOnSecond.queued !== true) fail(`v60.74 the watchdog lets a second news run start and queue a forced refresh (runs ${releases.length}, queued ${queuedOnSecond.queued})`);
           releases[0]([]); await first; await new Promise((resolve) => setImmediate(resolve));
           const lockHeld = vm.runInContext('isFetching', stale);
           if (staleTimers.length !== 0 || lockHeld !== true) fail(`v60.74 a stale news run that ends late must leave the current run's lock and queue alone (timers ${staleTimers.length}, lock ${lockHeld})`);
           releases[1]([]); await second;
           for (const fn of staleTimers.splice(0)) fn();
+          await new Promise((resolve) => setImmediate(resolve));
           if (releases.length !== 3 || staleClears !== 1) fail(`v60.74 the current run drains the queued forced refresh exactly once (runs ${releases.length}, forced runs ${staleClears})`);
           releases[2]([]); await new Promise((resolve) => setImmediate(resolve));
         }

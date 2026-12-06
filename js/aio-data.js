@@ -2586,11 +2586,10 @@ function _aioStripPictographs(s) {
 }
 window._aioStripPictographs = _aioStripPictographs;
 function escHtml(s) {
-  return (typeof _aioStripPictographs === 'function' ? _aioStripPictographs(s) : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return _aioStripPictographs(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 // ── 중요도 키워드 & 티커 ────────────────────────────────────────
-// The news keyword lists, scoring, exclusion and selection live in src/domain/news/selection.js
-// (keywords: selection-keywords.js); src/app/news-selection-entry-points.js keeps the window names.
+// News scoring, exclusion and selection: src/domain/news/selection.js, installed by src/app/news-selection-loader.js.
 SCREENER_DB_META.recordCount = SCREENER_DB.length;
 SCREENER_DB_META.uniqueSymbols = new Set(SCREENER_DB.map(function(row) { return row && row.sym; }).filter(Boolean)).size;
 SCREENER_DB_META.duplicateSymbols = Math.max(0, SCREENER_DB_META.recordCount - SCREENER_DB_META.uniqueSymbols);
@@ -3256,7 +3255,7 @@ window.getDisplaySummary = getDisplaySummary;
 
 /* ── renderBriefingFeed(): 브리핑 뉴스 (24시간) ───────────── */
 // 브리핑 8AM KST 앵커 — 오전 8시 기준 24시간 윈도우
-// _getBriefingWindowKST is installed by src/app/news-selection-entry-points.js (over scoring.js briefingWindowKST).
+// _getBriefingWindowKST is installed by src/app/news-selection-loader.js (over scoring.js briefingWindowKST).
 
 
 window.renderBriefingFeed = function(items) {
@@ -3510,6 +3509,7 @@ async function fetchAllNews(forceRefresh = false) {
   // The hidden #live-dot/#live-btn-label writers left with their nodes.
   _aioNewsProgress({ phase: 'start' });
   try {
+  await window.AIO.loadNewsSelection(); // scoring, dedupe and the Telegram collector below load on demand
   // 헬스체크 — disabled 피드 자동 스킵 (dead RSS 자동 회피)
   let activeSources = (window._aioFeedHealth && typeof window._aioFeedHealth.isDisabled === 'function')
     ? AIO_NEWS_SOURCES.filter(function(s) { return !window._aioFeedHealth.isDisabled('rss:' + s.name); })

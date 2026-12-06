@@ -4,6 +4,7 @@
 // plan publication, the action gate and the disclosure. The window names are the ones the classic scripts already
 // call; installCompatibilityGlobals installs them. The disclosure box takes the lch-disc class (src/ has no inline
 // styles); its look is unchanged.
+import { evaluateResearchEvidenceFloor } from '../research/evidence.js';
 
 export function installAIRequestPipeline(window = globalThis, document = globalThis.document) {
   // v52.75/WP-AI0: public AI contract. This is intentionally shared by the
@@ -113,14 +114,7 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     // 여기서 공유 전역(`_aioActiveAIRequestId`)으로 기대값을 채우지 않는다. 그 전역은 응답
     // 파이프라인이 쓰고 수집기가 읽어 동시 요청에서 다른 요청의 id가 이 요청의 기대값으로 둔갑했다.
     // 호출자가 자기 id를 말하지 않으면 UNVERIFIABLE로 남는 것이 맞다 — 모르는 것을 아는 것처럼 채우지 않는다.
-    if (window.AIO_ARCH && typeof window.AIO_ARCH.evaluateAIResearchEvidenceFloor === 'function') {
-      return window.AIO_ARCH.evaluateAIResearchEvidenceFloor(input);
-    }
-    var decision = input.questionPlan && input.questionPlan.researchDecision || {};
-    var required = input.required === true || decision.requirement === 'REQUIRED';
-    return required
-      ? { required: true, ready: false, reason: 'research-contract-unavailable', evidenceDocuments: [], citationCount: 0, independentSourceCount: 0, primarySourceCount: 0, currentClaimsAllowed: false, source: 'none' }
-      : { required: false, ready: true, reason: 'research-not-required', evidenceDocuments: [], source: 'none' };
+    return evaluateResearchEvidenceFloor(input); // the one floor (src/ai/research/evidence.js), also AIO_ARCH.evaluateAIResearchEvidenceFloor
   }
 
   if (typeof window !== 'undefined') {
@@ -524,6 +518,10 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
       if (meta.record !== false && window.AIO && typeof window.AIO.recordAnswerQuality === 'function') window.AIO.recordAnswerQuality(result.answerQuality);
     }
     if (meta.record !== false) _aioRecordAIResponseManifest(result);
+    // The chat evaluation (scripts/ai-chat-eval.mjs sets the flag before the page loads) reads what the filters were given
+    // and what they published, to tell a figure the reference really lacked from one the filter failed to match. Kept
+    // in memory for that run only; nothing is stored or sent.
+    if (!isPartialStream && window.__aioEvalTrace === true) window.__aioAnswerTrace = { raw: raw, published: gate.text, referenceText: referenceText, filterCounts: filterCounts || null, reasons: gate.reasons || [] };
     return result;
   }
 

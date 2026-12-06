@@ -42,6 +42,10 @@ import { answerChromeModel } from '../ui/chat/answer-chrome.js';
 import { symbolLabel } from '../ai/tools/symbol.js';
 import { installChatContracts } from '../ai/response/chat-contracts.js';
 import { installChatHistoryPolicy } from './chat-history-policy.js';
+import { formatSecResearchEvidence } from '../ai/context/sec-fundamentals.js';
+import { chooseAnswerVisuals } from '../ai/response/answer-visual-choice.js';
+import { buildChatPolicyLines } from '../ai/context/policy-lines.js';
+import { resolveChatTickers } from '../ai/entity/chat-tickers.js';
 
 /** The 흐름 block (market-flow.js): the opening read, the week's confirmations and Korea's links, grouped, from what the page holds. */
 function marketOpeningContext(root, now) {
@@ -63,6 +67,9 @@ export function installChatGlobals(root = globalThis) {
   const storage = () => { try { return root.localStorage || null; } catch (_) { return null; } };
   // The native web-search decisions the panel reads (moved off the boot set from compatibility-globals.js).
   Object.assign(root.AIO, { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchStatusText, searchMustRun, nativeSearchOptions });
+  // Also moved off the boot set: the SEC fact lines (the fundamentals tool), the answer figure choice (the panel), the
+  // policy lines (chat-macro-lines.js) and the ticker resolver (the panel and js/aio-ui.js model choice, a chat-send step).
+  Object.assign(root.AIO, { formatSecResearchEvidence, chooseAnswerVisuals, buildChatPolicyLines, resolveChatTickers });
   root.AIO.recordAnswerQuality = (entry) => recordAnswerQuality(storage(), entry);
   root.AIO.answerQualitySummary = (options) => summariseAnswerQuality(storage(), options);
   root.AIO.answerReferenceText = answerReferenceText; // the injected data an answer's figures are checked against

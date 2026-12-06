@@ -29,7 +29,11 @@ export async function producerWrittenPaths(root, dataSha) {
 
 const VERSION = /^v\d+\.\d+$/;
 
-/** Rewrites the app/cache revision stamps a producer copied from the newer code to the overlay code's version. */
+/**
+ * Rewrites the app/cache revision stamps a producer copied from the newer code to the overlay code's version.
+ * The operations-status producer no longer writes appRevision; the rewrite stays for artifacts written before that and
+ * never adds the field to one that lacks it.
+ */
 export function restampOverlayRevision(file, document, version) {
   if (!VERSION.test(version)) throw new Error(`invalid overlay code version ${version}`);
   const next = structuredClone(document);

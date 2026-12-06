@@ -2,6 +2,7 @@
 // the 종목 AI reading (subject-reading.js) and the overview's AI hand-off button (companyAskButton). 재무 한눈에 is
 // company-overview.js's; a KRX listing's reading gets the same story-based figures that block shows (moneyGlance).
 import { buildCompanyAnalysis } from '../../domain/entity/company-analysis.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { businessProfileFor } from '../../domain/entity/business-profiles.js';
 import { requestFiscalHistory, issuerSic, debtBasisFor } from './fiscal-read.js';
 import { parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
@@ -115,7 +116,8 @@ export function renderCompanyAnalysis({ documentRef: doc, root = globalThis, sta
   if (!root) return null;
   root.__aioCompanyArgs = { state };
   const id = String(state?.id || root?._currentTickerId || '').trim().toUpperCase();
-  const again = () => { if (root?._currentTickerId === id && doc.getElementById('page-ticker')?.classList.contains('active')) renderCompanyAnalysis({ documentRef: doc, root, ...root.__aioCompanyArgs }); };
+  // Up to five loads receive `again` on every render; their arrivals fold into one repaint (behaviors/coalesced-repaint.js).
+  const again = coalescedRepaint(root, `company-analysis:${id}`, () => { if (root?._currentTickerId === id && doc.getElementById('page-ticker')?.classList.contains('active')) renderCompanyAnalysis({ documentRef: doc, root, ...root.__aioCompanyArgs }); });
   const valuation = doc?.getElementById('ticker-hero-valuation');
   if (valuation && valuation.dataset.symbol !== id) { valuation.dataset.symbol = id; valuation.replaceChildren(); delete valuation.dataset.renderKey; valuation.hidden = true; }
   // First-users run 4 (breaker #11): a symbol the US listing refused has no company to summarise.

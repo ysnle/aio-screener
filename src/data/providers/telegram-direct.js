@@ -1,8 +1,8 @@
 // v59.29 (roadmap 11, layer 3 providers): the direct Telegram collector moved out of js/aio-data.js unchanged — the
 // relevance filter (isTelegramMsgRelevant: stock/macro/institutional-report keywords, broad words need two matches) and
 // fetchTelegramDirect (the public t.me/s/ channel page through fetchViaProxy, parsed into feed items). The names stay
-// window globals for fetchAllNews, which uses them as the Worker fallback. src/app/compatibility-globals.js installs
-// this before DOMContentLoaded.
+// window globals for fetchAllNews, which uses them as the Worker fallback. AIO.loadNewsSelection
+// (src/app/news-selection-loader.js) installs this; fetchAllNews awaits it before the first feed.
 import { keywordMatcher, matchedKeywords } from '../../domain/news/keyword-match.js';
 import { isBlacklistedNewsText } from '../../domain/news/selection.js';
 

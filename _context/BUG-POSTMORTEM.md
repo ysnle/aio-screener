@@ -60,6 +60,56 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2948 - v60.90 - 채팅 답에 도구 호출 문법이 글자로 214번 출력됨 (2026-12-06)
+
+- symptom/reproduction: 채팅 평가 co-nio-outside: 답이 '<invoke name="web_search">' 블록 214개로 채워지고 길이 한도에서 끊겼다. 자동 검사는 통과로 봤다.
+- root_cause: 도구를 더 부를 수 없는 마지막 라운드(tool_choice none)에서 모델이 검색을 계속하려고 호출을 본문 글자로 썼다. 클라이언트는 그 글자를 답으로 보여 줬다.
+- fix: src/ai/tools/loop.js: 본문에 도구 호출 문법이 보이면 그 라운드를 화면에 내지 않고, '받은 자료만으로 답하라'는 한 줄을 붙여 한 번 다시 묻는다. 또 쓰면 호출 문법 앞부분만 게시한다(src/ui/chat/panel.js).
+- violated_rule: C16
+- prevention: ci-ai-intelligence-contract-check가 감지·재질문(1회)·제거를 단언한다.
+- verification/residual: node scripts/ci-ai-intelligence-contract-check.mjs
+- files: src/ai/tools/loop.js, src/ui/chat/panel.js, scripts/ci-ai-intelligence-contract-check.mjs
+
+## P2947 - v60.90 - AI 시장 해석과 화면 읽기가 67시간 막혀 있었는데 경보는 잔액 소진 구간에만 울림 (2026-12-06)
+
+- symptom/reproduction: 2026-12-03 13:51Z부터 12-06 09:21Z까지 검증된 시장 해석이 없었다. 감시는 provider-http-429(잔액 소진) 동안만 실패했고, HTTP 405와 잘린 응답 구간은 경고 한 줄이었다.
+- root_cause: 감시의 오류 조건이 '공급자가 계정을 거절한 사유'뿐이었다. 사유와 무관하게 '독자가 얼마나 오래 새 해석 없이 있었나'를 재는 값이 발행 자료에 없었다.
+- fix: applyMarketAnalysis가 새 검증본이 아닌 결과에 blockedSince를 남기고(유지본 포함, 장애가 이어지는 동안 고정), 화면 읽기도 막힌 시작 시각을 남긴다. ci-external-pipeline-check가 12시간 넘으면 오류(pages-ai-reading-outage), 화면 읽기 24시간은 경고로 낸다.
+- violated_rule: C16
+- prevention: ci-data-pipeline-contract-check가 시계의 시작·유지·해제와 12시간 판정을 단언하고, ci-narrative-lifecycle-model-check의 불변식 N9와 그것을 깨는 변형이 모든 실행 순서에서 시계를 검사한다.
+- verification/residual: node scripts/ci-data-pipeline-contract-check.mjs; node scripts/ci-narrative-lifecycle-model-check.mjs
+- files: scripts/producer/market-narrative.mjs, scripts/producer/screen-readings.mjs, scripts/lib/operational-health.mjs, scripts/ci-external-pipeline-check.mjs, scripts/ci-narrative-lifecycle-model-check.mjs, scripts/ci-data-pipeline-contract-check.mjs
+
+## P2946 - v60.90 - 시장 해석이 한도 12,000토큰에서도 다섯 번 중 두 번 잘림 (2026-12-06)
+
+- symptom/reproduction: v60.89에서 한도를 12,000으로 올린 뒤 08:52Z 갱신은 12,000토큰을 다 쓰고 잘렸고 09:21Z 갱신은 7,493토큰으로 통과했다.
+- root_cause: Claude Haiku가 규칙이 많은 5만 토큰 입력에서 답(약 1,000토큰)을 쓰기 전에 생각에 6,700~15,300토큰을 쓴다. 한도를 올려도 분포의 꼬리가 한도를 넘는다. '생각이 검증 통과에 도움 된다'는 주석은 이전 모델에서 잰 값이었다.
+- fix: scripts/lib/ai-shared-analysis.mjs: market-analysis 목적은 생각을 끄고 한도 4,000으로 보낸다. 실제 입력 5건 재생(ai-effort-experiment 47633500002): 생각 끔 4,000은 5/5 통과·호출당 출력 0.9~1.3천, low 12,000은 3/5, low 16,000은 5/5·6.7~15.3천.
+- violated_rule: C16
+- prevention: ci-data-pipeline-contract-check가 market-analysis 요청의 thinking disabled와 한도, 다른 분석 요청의 adaptive를 단언한다. 실제 통과는 QA-AI-CLAUDE-CEILING-01로 다음 갱신에서 본다.
+- verification/residual: node scripts/ci-data-pipeline-contract-check.mjs
+- files: scripts/lib/ai-shared-analysis.mjs, scripts/ci-data-pipeline-contract-check.mjs
+
+## P2945 - v60.90 - 채팅 연결 확인이 브라우저 쪽 실패를 5초 캐시해 첫 질문을 바로 거절 (2026-12-06)
+
+- symptom/reproduction: 채팅 평가 69회 중 5회가 모델 요청 없이 1초 만에 '공용 AI 연결이 현재 응답할 준비가 되지 않았습니다'로 끝났다. 모두 종목 화면이었다.
+- root_cause: Worker /health는 0.6초에 답했지만 종목 화면 부팅이 메인 스레드를 12초 넘게 막아 연결 확인의 12초 제한 타이머가 먼저 터졌다. 그 실패가 Worker 상태로 5초 캐시돼, 그 사이의 질문이 새 확인 없이 거절됐다.
+- fix: src/data/providers/shared-ai-transport.js: 브라우저 쪽에서 실패한 확인(중단·끊김)은 캐시하지 않고, 기다리던 호출이 한 번 새로 확인한다. Worker가 '준비 안 됨'이라고 답한 경우는 그대로 캐시한다.
+- violated_rule: C16
+- prevention: ci-ai-chat-reliability-contract-check의 health-probe 섹션이 실제 모듈로 네 장면(브라우저 쪽 실패 뒤 정상 응답, 두 번 다 실패, Worker의 준비 안 됨, 중단)을 돌린다.
+- verification/residual: node scripts/ci-ai-chat-reliability-contract-check.mjs
+- files: src/data/providers/shared-ai-transport.js, scripts/ci-ai-chat-reliability-contract-check.mjs
+
+## P2944 - v60.90 - 종목 화면 직접 진입 때 개요가 자료 도착마다 두 배씩 다시 그려져 메인 스레드를 5~18초 막음 (2026-12-06)
+
+- symptom/reproduction: #ticker?sym=NVDA로 바로 들어가면 긴 작업이 0.8초, 1초, 2.2초, 4.3초, 8.9초로 커졌다(배포 사이트·로컬 같음). 그동안 화면이 멈추고, 채팅 첫 질문이 '공용 AI 연결이 준비되지 않았습니다'로 거절됐다.
+- root_cause: renderOverview가 그릴 때마다 '다시 그리기' 콜백을 자료 9종의 로더에 새로 넘겼다. 파일 하나가 도착하면 그때까지 그린 횟수만큼 콜백이 불려 렌더 수가 도착마다 두 배가 됐다. 같은 모양이 src/ui 30곳에 있었다.
+- fix: src/ui/behaviors/coalesced-repaint.js가 같은 호스트·키의 다시 그리기 요청을 마이크로태스크 한 번으로 합치고 가장 최근 렌더의 것을 실행한다. entity.js 등 26개 렌더 지점에 적용했다. 측정: 종목 직접 진입 긴 작업 합계 9~18초 → 0.65초.
+- violated_rule: C16
+- prevention: ci-architecture-contract-check의 coalesced-repaint 섹션이 공용 함수의 동작(10회 호출 → 1회 실행)과, 로더에 자기 렌더를 직접 넘기는 클로저가 src/ui에 없는지를 검사한다. HEAD 소스에서는 30건이 걸린다.
+- verification/residual: node scripts/ci-architecture-contract-check.mjs
+- files: src/ui/behaviors/coalesced-repaint.js, src/ui/pages/entity.js, src/ui/components/company-analysis.js, scripts/lib/self-repaint-scan.mjs, scripts/ci-architecture-contract-check.mjs
+
 ## P2943 - v60.89 - Claude 이전 뒤 첫 갱신에서 시장 해석과 화면 읽기가 모두 출력 한도에서 잘려 발행되지 않음 (2026-12-06)
 
 - symptom/reproduction: 2026-12-06 08:10Z 갱신에서 market-analysis 1건(출력 4,000토큰)과 screen-reading 5건(각 1,500토큰)이 provider-response-incomplete로 막혔다. 제목 번역(20건)과 일정 브리프는 통과했다.

@@ -309,8 +309,8 @@ async function single(id, candidate, options = {}) {
 // 8. Existing shared-analysis request is unchanged (no tools, same output bound).
 {
   let sent = null;
-  await requestSharedAnalysis('fixture', { env: ENV, fetchImpl: async (url, init) => { sent = JSON.parse(init.body); return modelResponse({ ok: true }); } });
-  check('P1734 requestSharedAnalysis keeps its search-free body at the analysis profile', sent && !('tools' in sent) && sent.max_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && sent.output_config?.effort === SHARED_AI_PROFILES.analysis.effort);
+  await requestSharedAnalysis('fixture', { purpose: 'slot-summary', env: ENV, fetchImpl: async (url, init) => { sent = JSON.parse(init.body); return modelResponse({ ok: true }); } });
+  check('P1734 requestSharedAnalysis keeps its search-free body at the analysis profile', sent && !('tools' in sent) && sent.max_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && sent.thinking?.type === 'adaptive' && sent.output_config?.effort === SHARED_AI_PROFILES.analysis.effort);
 }
 
 // 9. Workflow, lineage and producer wiring.

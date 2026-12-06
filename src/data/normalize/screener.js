@@ -6,28 +6,47 @@ function cachedRow(rowCache, row, build) {
   if (!held) rowCache.set(row, held = build());
   return held;
 }
+// The provider's field readiness (buildFieldReadiness) is frozen to depth, so a frozen map or list is shared as is;
+// anything else (a JSON row from a script or fixture) is copied so the normalized row never aliases a mutable input.
+const sharedOr = (value, copy) => (Object.isFrozen(value) ? value : copy(value));
+const copyFields = (fields) => Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, { ...value }]));
+const copyObservations = (list) => list.map((observation) => ({ ...observation }));
+
 export function normalizeScreener(raw = {}, { rowCache = null } = {}) {
-  const rows = Array.isArray(raw.rows) ? raw.rows.map((row) => cachedRow(rowCache, row, () => ({
-    symbol: String(row?.symbol || row?.sym || '').toUpperCase(),
-    sym: String(row?.symbol || row?.sym || '').toUpperCase(),
-    name: row?.name || row?.company || '',
-    index: row?.index || null,
-    shareClassOf: row?.shareClassOf || null,
+  const rows = Array.isArray(raw.rows) ? raw.rows.map((row) => normalizeScreenerRow(row, rowCache)).filter((row) => row.symbol) : [];
+  return screenerEnvelope(raw, rows);
+}
+
+/** One row as normalizeScreener returns it (before the empty-symbol filter); the orchestrator maps rows in chunks. */
+export function normalizeScreenerRow(row, rowCache = null) {
+  // The optional keys are assigned between plain literals, in the same key order as before. A conditional spread inside
+  // this ~160-key literal sent every later key down V8's slow path: 1,155 rows took about 440 ms instead of about 10 ms.
+  return cachedRow(rowCache, row, () => {
+    const out = {
+      symbol: String(row?.symbol || row?.sym || '').toUpperCase(),
+      sym: String(row?.symbol || row?.sym || '').toUpperCase(),
+      name: row?.name || row?.company || '',
+      index: row?.index || null,
+      shareClassOf: row?.shareClassOf || null
+    };
     // Present only when the extended shard is loaded (core|extended, and RUSSELL2000/NASDAQ/index tags).
-    ...(row?.universeTier ? { universeTier: row.universeTier === 'extended' ? 'extended' : 'core' } : {}),
-    ...(Array.isArray(row?.membership) ? { membership: row.membership.map(String) } : {}),
+    if (row?.universeTier) out.universeTier = row.universeTier === 'extended' ? 'extended' : 'core';
+    if (Array.isArray(row?.membership)) out.membership = row.membership.map(String);
     // The filer's SEC SIC code when the extended shard carries one (blank checks 6770 leave the ranking).
-    ...(row?.sic ? { sic: String(row.sic) } : {}),
-    market: row?.market || row?.instrumentRef?.market || null,
-    currency: row?.currency || row?.instrumentRef?.currency || null,
-    signal: row?.signal || null,
-    memo: row?.memo || null,
-    score: finite(row?.score),
-    rank: finite(row?.rank),
-    sector: row?.sector || null,
+    if (row?.sic) out.sic = String(row.sic);
+    Object.assign(out, {
+      market: row?.market || row?.instrumentRef?.market || null,
+      currency: row?.currency || row?.instrumentRef?.currency || null,
+      signal: row?.signal || null,
+      memo: row?.memo || null,
+      score: finite(row?.score),
+      rank: finite(row?.rank),
+      sector: row?.sector || null
+    });
     // A sector translated from the SEC SIC code is marked, with the code as its industry text.
-    ...(row?.sectorSource === 'sec-sic' ? { sectorSource: 'sec-sic' } : {}),
-    ...(row?.industry ? { industry: String(row.industry) } : {}),
+    if (row?.sectorSource === 'sec-sic') out.sectorSource = 'sec-sic';
+    if (row?.industry) out.industry = String(row.industry);
+    return Object.assign(out, {
     source: row?.source || 'screener-artifact',
     sourceKind: row?.sourceKind || null,
     allowedUse: row?.allowedUse || null,
@@ -182,15 +201,20 @@ export function normalizeScreener(raw = {}, { rowCache = null } = {}) {
       : null,
     fieldReadiness: row?.fieldReadiness && typeof row.fieldReadiness === 'object' ? {
       instrumentRef: row.fieldReadiness.instrumentRef ? { ...row.fieldReadiness.instrumentRef } : null,
-      fields: row.fieldReadiness.fields && typeof row.fieldReadiness.fields === 'object' ? Object.fromEntries(Object.entries(row.fieldReadiness.fields).map(([key, value]) => [key, { ...value }])) : {},
+      fields: row.fieldReadiness.fields && typeof row.fieldReadiness.fields === 'object' ? sharedOr(row.fieldReadiness.fields, copyFields) : {},
       coverage: row.fieldReadiness.coverage && typeof row.fieldReadiness.coverage === 'object' ? { ...row.fieldReadiness.coverage, counts: { ...(row.fieldReadiness.coverage.counts || {}) } } : null
     } : null,
-    fieldObservations: Array.isArray(row?.fieldObservations) ? row.fieldObservations.map((observation) => ({ ...observation })) : [],
+    fieldObservations: Array.isArray(row?.fieldObservations) ? sharedOr(row.fieldObservations, copyObservations) : [],
     setupProfile: row?.setupProfile && typeof row.setupProfile === 'object' ? { ...row.setupProfile } : null,
     factorScores: row?.factorScores && typeof row.factorScores === 'object' ? { ...row.factorScores } : {},
     quantSignal: row?.quantSignal || null,
     _compositeZ: finite(row?._compositeZ)
-  }))).filter((row) => row.symbol) : [];
+    });
+  });
+}
+
+/** The frozen read normalizeScreener returns around its rows. */
+export function screenerEnvelope(raw = {}, rows = []) {
   return Object.freeze({
     rows,
     filters: raw.filters && typeof raw.filters === 'object' ? { ...raw.filters } : {},

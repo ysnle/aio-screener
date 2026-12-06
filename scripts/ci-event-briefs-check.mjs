@@ -883,6 +883,17 @@ console.log('[event-briefs] ok: fixtures');
   const onlyQualifier = qualified.filter((row) => !/[A-Za-z]{3,}/.test(row.text.replace(new RegExp(RELEASE_QUALIFIER_LEFT.source, 'gi'), '').replace(/\b(?:GAAP|EPS|RMB|US)\b/g, '')));
   if (qualified.length > onlyQualifier.length) console.warn(`[event-briefs] ${qualified.length - onlyQualifier.length} value(s) keep an English qualifier beside an untranslatable noun: ${qualified.filter((row) => !onlyQualifier.includes(row)).map((row) => `${row.id}: ${row.text}`).slice(0, 5).join(' | ')}`);
   check('v60.85 no shown release value keeps an untranslated number qualifier', () => same(onlyQualifier.map((row) => `${row.id}: ${row.text}`), []));
+  // P2147 (QA-EVENT-BRIEF-AMOUNT-01): a unitless table figure ("$1,902,418" in thousands) or "$12.1B" was read at 1/1000
+  // scale and printed revenue -99.9%/-100% against consensus. Revenue cannot miss by 99%+ or beat 100-fold; EPS can
+  // cross zero (-184.8, -315.7, +1164 are real), so only revenue is bounded.
+  const revenueScaleSlips = (briefs) => (briefs || []).flatMap((brief) => (brief.figures || [])
+    .filter((row) => row.metric === 'revenue' && Number.isFinite(row.estimate?.surprisePct) && (row.estimate.surprisePct <= -99 || row.estimate.surprisePct >= 9900))
+    .map((row) => `${brief.symbol} ${row.label} ${row.value} ${row.estimate.surprisePct}%`));
+  check('P2147 revenue-scale predicate: flags a 1/1000 or 100x revenue, keeps sign-crossing EPS', () => same(revenueScaleSlips([
+    { symbol: 'DLR', figures: [{ metric: 'revenue', label: '매출', value: '$1,902,418', estimate: { surprisePct: -99.9 } }, { metric: 'revenue', label: '매출', value: '$12.1 billion', estimate: { surprisePct: 99900 } }] },
+    { symbol: 'OK', figures: [{ metric: 'revenue', label: '매출', value: '$1.9 billion', estimate: { surprisePct: -98.9 } }, { metric: 'eps_diluted', label: 'EPS', value: '-$0.12', estimate: { surprisePct: -315.7 } }, { metric: 'eps_diluted', label: 'EPS', value: '$0.03', estimate: { surprisePct: -100 } }] },
+  ]), ['DLR 매출 $1,902,418 -99.9%', 'DLR 매출 $12.1 billion 99900%']));
+  check('P2147 no published revenue comparison is off by a unit scale (<= -99% or >= +9900%)', () => same(revenueScaleSlips(published.briefs), []));
   report();
   console.log('[event-briefs] ok: published artifact');
 }, 'data'],

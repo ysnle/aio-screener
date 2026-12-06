@@ -294,10 +294,8 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
     // published projection carries the same eligible/stored counters, so coverage never falls back to a guess.
     try { sec = JSON.parse(await readFile(SEC_FUNDAMENTALS_SUMMARY_PATH, 'utf8')); } catch (_) { sec = null; }
   }
-  const secCoverage = deriveSecCoverage(sec, data?.meta?.fundamentalCoveragePct);
   let extendedShard = null;
   try { extendedShard = JSON.parse(await readFile(SCREENER_EXTENDED_PATH, 'utf8')); } catch (_) { extendedShard = null; }
-  const fastConfig = workerEndpoints.fastQuotes || {};
   const shouldObserveWorkerHealth = process.env.AIO_OBSERVE_PROXY_HEALTH === '1';
   let previousStatus = {};
   if (!shouldObserveWorkerHealth) {
@@ -313,7 +311,21 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
   try { sloWindow = JSON.parse(await readFile(SLO_WINDOW_PATH, 'utf8')); } catch (_) {}
   const measuredSoakDays = Number(sloWindow?.windows?.['7d']?.observedDays);
   if (Number.isFinite(measuredSoakDays)) fastEvidence.fastSoakObservedDays = measuredSoakDays;
-  const fastEndpoint = String(process.env.AIO_FAST_QUOTES_URL || fastConfig.baseUrl || '').trim() || 'not-configured';
+  const status = buildOperationsStatus({ data, marketSnapshot, reconciliation, sec, extendedShard, workerEndpoints, fastEvidence, browserRevision: version.version, now });
+  // This is the producer's only output. public-config.json (the AI route and the fast-plane promotion) is
+  // release-scoped and changes only in code commits; the browser checks both Workers itself on every load. The FRED
+  // fetch result lives here as providers.fred.status, not in architecture/public-readiness.json.
+  await atomicWriteFile(OPERATIONS_STATUS_OUT, `${JSON.stringify(status, null, 2)}\n`);
+  return status;
+}
+
+// The artifact from already-read inputs, with no file or network access, so a check can call it with a fixture.
+// It carries no app version: that is code state (version.json), and a data commit that rewrote it conflicted with
+// every code release.
+export function buildOperationsStatus({ data, marketSnapshot, reconciliation, sec = null, extendedShard = null, workerEndpoints = {}, fastEvidence = {}, browserRevision = null, now = new Date().toISOString(), env = process.env } = {}) {
+  const secCoverage = deriveSecCoverage(sec, data?.meta?.fundamentalCoveragePct);
+  const fastConfig = workerEndpoints.fastQuotes || {};
+  const fastEndpoint = String(env.AIO_FAST_QUOTES_URL || fastConfig.baseUrl || '').trim() || 'not-configured';
   const snapshot = marketSnapshot || {};
   const coverage = snapshot.coverage || { tier0Required: 0, tier0Observed: 0 };
   const durableFreshness = deriveDurableFreshness({ data, marketSnapshot: snapshot, now });
@@ -346,7 +358,7 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
     && fastEvidence.proxyAuthorityReady === true
     && fastEvidence.proxyAuthorityJurisdiction === 'us';
   const fredObserved = data?.meta?.fredFetchOk === true;
-  const fredConfigured = !!(process.env.FRED_API_KEY || fredObserved);
+  const fredConfigured = !!(env.FRED_API_KEY || fredObserved);
   const fredProviderStatus = deriveFredProviderStatus({ fetchOk: data?.meta?.fredFetchOk === true, keyPresent: fredConfigured });
   const blockers = [];
   if (!durableOk) blockers.push('durable_tier0_publish_blocked');
@@ -361,7 +373,6 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
   if (secCoverage.coveragePct < 80) blockers.push('sec_fundamentals_coverage_below_80_percent');
   const status = createOperationsStatus({
     generatedAt: now,
-    appRevision: version.version,
     dataRevision: snapshot.revision || `public-data:${data?.meta?.generatedAt || 'unknown'}`,
     evidenceRevision: 'evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1',
     overall: deriveOverall({ durableOk, blockers }),
@@ -443,7 +454,7 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
         status: 'UNKNOWN',
         statusCode: deriveOperationalState({ configured: true, observed: false }),
         source: 'static-pages+service-worker',
-        revision: version.version,
+        revision: browserRevision,
         configured: true,
         observed: 'NOT_OBSERVED',
         lastAttemptAt: null,
@@ -516,10 +527,6 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
   });
   const validation = validateOperationsStatus(status);
   if (!validation.ok) throw new Error(`OPERATIONS_STATUS_INVALID:${validation.errors.join(',')}`);
-  // This is the producer's only output. public-config.json (the AI route and the fast-plane promotion) is
-  // release-scoped and changes only in code commits; the browser checks both Workers itself on every load. The FRED
-  // fetch result lives here as providers.fred.status, not in architecture/public-readiness.json.
-  await atomicWriteFile(OPERATIONS_STATUS_OUT, `${JSON.stringify(status, null, 2)}\n`);
   return status;
 }
 

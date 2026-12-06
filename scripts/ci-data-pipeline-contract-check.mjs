@@ -14,7 +14,7 @@ import { FACTOR_FRESHNESS_MS } from '../src/domain/screener/factor-ranks.js';
 import { percentileRank01, spearman } from './lib/rank-statistics.mjs';
 import { SHARED_AI_MODEL, SHARED_AI_PROFILES as ANALYSIS_PROFILES, extractMessageText, requestSharedAnalysis, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
 import { AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
-import { marketAnalysisDiagnostic, aiProviderRefusal, summarizeOperationalChecks, workflowCadence, operationalSummary, WATCHDOG_THRESHOLDS } from './lib/operational-health.mjs';
+import { marketAnalysisDiagnostic, aiProviderRefusal, aiReadingOutage, summarizeOperationalChecks, workflowCadence, operationalSummary, WATCHDOG_THRESHOLDS } from './lib/operational-health.mjs';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Core row encoding
 import { parseHoldings } from './fetch-sp500-weights.mjs';
 import { softenReaderDuty } from './lib/market-analysis-validate.mjs';
@@ -123,6 +123,31 @@ check('v60.18 a provider refusal of the shared AI account is named as an operato
   && aiProviderRefusal({ meta: { marketAnalysisOk: false }, marketAnalysis: { reason: 'provider-http-500' } }) === null
   && aiProviderRefusal({ meta: { marketAnalysisOk: true }, marketAnalysis: { reason: 'provider-http-429' } }) === null
   && /aiProviderRefusal\(data\)/.test(readFileSync(join(root, 'scripts/ci-external-pipeline-check.mjs'), 'utf8')));
+// 2026-12-03..06: 67 h without a verified reading; only the credit-exhausted hours alerted. The outage clock starts at the
+// first blocked or retained run, survives later blocked runs, and a fresh verified run clears it.
+{
+  const { applyMarketAnalysis } = await import('./producer/market-narrative.mjs');
+  const t0 = Date.parse('2026-12-03T13:51:00Z');
+  const run = (analysis, previous, nowMs) => applyMarketAnalysis({ meta: {}, macro: {} }, analysis, { previous, nowMs });
+  const first = run({ status: 'blocked', reason: 'provider-http-405' }, null, t0);
+  const later = run({ status: 'blocked', reason: 'provider-response-incomplete' }, first.marketAnalysis, t0 + 13 * 3600000);
+  const kept = run({ status: 'verified', retained: { reason: 'provider-timeout' } }, later.marketAnalysis, t0 + 14 * 3600000);
+  const healed = run({ status: 'verified' }, kept.marketAnalysis, t0 + 15 * 3600000);
+  const at = (data, hours) => aiReadingOutage(data, { now: t0 + hours * 3600000 });
+  const old = '2026-12-01T00:00:00Z';
+  const screens = at({ meta: { marketAnalysisOk: true }, screenReadings: { readings: {
+    macro: { status: 'blocked', reason: 'validation-failed', blockedSince: old, generatedAt: '2026-12-03T13:00:00Z' },
+    korea: { status: 'blocked', reason: 'provider-http-405', generatedAt: old }, themes: { status: 'verified', generatedAt: old },
+    news: { status: 'blocked', reason: 'run-request-cap', generatedAt: '2026-12-03T13:00:00Z' } } } }, 1).screens;
+  check('v60.90 a market reading with no fresh verified run for 12 h is an outage whatever the reason; screen readings blocked for a day are named',
+    first.marketAnalysis.blockedSince === new Date(t0).toISOString() && later.marketAnalysis.blockedSince === first.marketAnalysis.blockedSince
+    && kept.marketAnalysis.blockedSince === first.marketAnalysis.blockedSince && !('blockedSince' in healed.marketAnalysis)
+    && at(first, 11).analysisOut === false && at(later, 13).analysisOut === true && at(later, 13).reason === 'provider-response-incomplete'
+    && at(kept, 14).analysisOut === true && at(kept, 14).reason === 'provider-timeout' && at(healed, 40).analysisOut === false && at(healed, 40).analysisMs === 0
+    && screens.join() === 'macro(validation-failed),korea(provider-http-405)'
+    && /aiReadingOutage\(data\)/.test(readFileSync(join(root, 'scripts/ci-external-pipeline-check.mjs'), 'utf8')),
+    JSON.stringify({ first: first.marketAnalysis.blockedSince, later: at(later, 13), kept: at(kept, 14), healed: at(healed, 40), screens }));
+}
 check('P1596 operational summary preserves nonblocking failures', operationalSummary({ status: 'DEGRADED', gateStatus: 'PASS', warnings: ['analysis-unavailable'] }).includes('analysis-unavailable')
   && /aio-operational-health/.test(read('.github/workflows/data-watchdog.yml')));
 const retainedReading = reason => ({
@@ -475,8 +500,8 @@ check('P1421 refresh workflow fetches market data with official optional secrets
     && requests.every(row => row.url === `https://fixture.workers.dev${AI_ROUTE_PATH}` && row.options.redirect === 'error'
       && row.options.headers['X-AIO-Automation-Token'] === env.AIO_AUTOMATION_TOKEN && !row.options.headers.Origin)
     && requests[0].options.headers['X-AIO-Idempotency-Key'] !== requests[1].options.headers['X-AIO-Idempotency-Key']
-    && requestBody.model === SHARED_AI_MODEL && requestBody.max_tokens === ANALYSIS_PROFILES.analysis.maxOutputTokens
-    && requestBody.output_config.effort === ANALYSIS_PROFILES.analysis.effort && requestBody.thinking.type === 'adaptive' && !requestBody.tools
+    && requestBody.model === SHARED_AI_MODEL && requestBody.max_tokens === 4000
+    && requestBody.output_config.effort === ANALYSIS_PROFILES.analysis.effort && requestBody.thinking.type === 'disabled' && !requestBody.tools
     && requestBody.messages.length === 1 && requestBody.messages[0].role === 'user' && requestBody.stream === false
     && !/api\.anthropic\.com|api\.openai\.com|ANTHROPIC_API_KEY|OPENAI_API_KEY/.test(fetchData));
   // The Worker admits the producer bodies unchanged (worker/ai-budget.mjs): a text body, a schema body and a searched body.
@@ -507,7 +532,7 @@ check('P1421 refresh workflow fetches market data with official optional secrets
       && overloaded.calls === 2 && overloaded.reason === 'provider-http-529-overloaded', JSON.stringify({ credit, invalid, rate, overloaded }));
   }
   // v59.59 (AI lane refactor): one transport and one profile table; the run receipt carries token counts per step.
-  const { SHARED_AI_PROFILES, sharedAiPurpose } = await import('./lib/ai-shared-analysis.mjs');
+  const { SHARED_AI_PROFILES, sharedAiPurpose, buildSharedTextBody } = await import('./lib/ai-shared-analysis.mjs');
   const { createAiUsage } = await import('./producer/ai-usage.mjs');
   const counted = { ...complete, usage: { input_tokens: 11700, output_tokens: 640 } };
   const usage = createAiUsage({ env, fetchImpl: async () => new Response(JSON.stringify(counted), { status: 200 }) });
@@ -522,16 +547,18 @@ check('P1421 refresh workflow fetches market data with official optional secrets
     ['market-analysis', 'headline-translation', 'slot-summary', 'event-brief-earnings-NVT', 'event-brief-reasons-005930.KS', 'official-ref-kr-cpi']
       .every((purpose) => SHARED_AI_PROFILES[sharedAiPurpose(purpose)?.profile])
       && sharedAiPurpose('event-brief-fomc-presser')?.profile === 'search' && sharedAiPurpose('unregistered') === null
-      && requestBody.max_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && requestBody.output_config.effort === SHARED_AI_PROFILES.analysis.effort
+      && requestBody.max_tokens === sharedAiPurpose('market-analysis').maxOutputTokens && sharedAiPurpose('market-analysis').thinking === 'disabled'
+      && buildSharedTextBody('x').max_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && buildSharedTextBody('x').thinking.type === 'adaptive'
+      && requestBody.output_config.effort === SHARED_AI_PROFILES.analysis.effort
       && /^market-analysis-42-1-[0-9a-f-]{36}$/.test(requests[0].options.headers['X-AIO-Idempotency-Key']));
   // Invariant: the client outwaits the Worker deadline for its kind of request (60 s; 120 s searched or > 4000 tokens; 180 s
   // at medium/high effort or > 8192 tokens), so the Worker answers first and a slow answer is not abandoned while its
   // budget reservation stays held.
-  const { sharedAiTimeoutMs, buildSharedTextBody, buildSharedWebSearchBody } = await import('./lib/ai-shared-analysis.mjs');
+  const { sharedAiTimeoutMs, buildSharedWebSearchBody } = await import('./lib/ai-shared-analysis.mjs');
   const searched = buildSharedWebSearchBody('x', { allowedDomains: ['bok.or.kr'], schema: { type: 'object', additionalProperties: false, properties: {}, required: [] } });
   check('v59.97 the shared-AI client timeouts outlast the Worker deadline of each body (60 s, 120 s, 180 s)',
     sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 3000 })) > 60000 && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 3000 })) < 120000
-    && sharedAiTimeoutMs(searched) > 120000 && sharedAiTimeoutMs(searched) < 180000 && sharedAiTimeoutMs(requestBody) > 180000
+    && sharedAiTimeoutMs(searched) > 120000 && sharedAiTimeoutMs(searched) < 180000 && sharedAiTimeoutMs(buildSharedTextBody('x')) > 180000
     && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 6000 })) > 120000
     && sharedAiTimeoutMs({ ...requestBody, output_config: { effort: 'medium' } }) > 180000 && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 9000 })) > 180000);
   // The schema that is sent drops the keywords the Claude API refuses and closes every object. Every producer schema is

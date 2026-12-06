@@ -1,70 +1,18 @@
 // The glossary and the learning screens share one concept source, and a glossary search
 // also finds the frames, lessons and industry-map nodes that explain the term.
-//  1. mergeConceptCore: canonical concepts replace a legacy glossary entry of the same term/alias, or are
-//     added — one definition per concept across the product.
+//  1. The concept merge, the screen lookup and the entry parts live in glossary-merge.js with the concept data, and
+//     load when js/aio-glossary.js arrives (installGlossaryBridge below), so that data stays out of the boot set.
 //  2. installGlossaryBridge: the entry parts and screen/concept buttons of the glossary modal. v59.70: the cross-surface
 //     search moved to the command search; loadKnowledgeSearch / openKnowledgeResult (below) are what it reads, with
 //     public-data/knowledge/search-index.json and the ranker (knowledge-search.js) loaded on its first query.
-import { CONCEPT_CORE } from '../../domain/knowledge/concept-core.js';
 import { registerActions } from '../actions/registry.js';
 import { knowledgeRouteHref, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
-import { SCREEN_TERM_MARKED } from '../../domain/knowledge/screen-term-marked.js';
-import { CONCEPT_SURFACES, SCREEN_TERMS, SCREEN_ROUTE_LABELS, screenRoutesFor } from '../../domain/knowledge/concept-surfaces.js';
 
 // Shared with knowledge-search.js: one normalization for glossary merge and knowledge search.
 export const normalize = (text) => String(text || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[·/,]/g, ' ').replace(/\s+/g, ' ').trim();
 
-export function mergeConceptCore(glossary, concepts = CONCEPT_CORE) {
-  if (!Array.isArray(glossary)) return { replaced: 0, added: 0 };
-  let replaced = 0;
-  let added = 0;
-  for (const concept of concepts) {
-    const names = new Set([concept.term, ...concept.aliases, ...(concept.covers || [])].map(normalize).filter(Boolean));
-    const existing = glossary.find((entry) => entry && (names.has(normalize(entry.term)) || names.has(normalize(String(entry.term).replace(/\s*\(.*$/, '')))));
-    // Synonyms decide which legacy entry is replaced (names above); related names only help search find it.
-    const alias = [...concept.aliases, ...(concept.covers || []), ...(concept.related || [])].join(' ');
-    if (existing) {
-      existing.def = concept.def;
-      existing.alias = [existing.alias, alias].filter(Boolean).join(' ');
-      existing.conceptId = concept.id;
-      replaced += 1;
-    } else {
-      glossary.push({ term: concept.term, cat: concept.cat, def: concept.def, alias, conceptId: concept.id });
-      added += 1;
-    }
-  }
-  return { replaced, added };
-}
-
-// A term that a screen measures (HY 스프레드 → 투자 심리, RSI → 기술적 분석) also offers that screen. An entry
-// resolves by its concept id, else by one of its own whole names (the term before its bracket, its parts around '/',
-// the names inside the bracket) equal to a declared name: SCREEN_TERMS, or a canonical concept's term and aliases.
-// Never by part of a word: 프리미엄 is not 기간 프리미엄.
-const screens = (conceptId) => screenRoutesFor(conceptId).filter((route) => SCREEN_ROUTE_LABELS[route]).map((route) => ({ route, label: SCREEN_ROUTE_LABELS[route] }));
-let screenConceptByName = null;
-export function screenConceptForName(name) {
-  if (!screenConceptByName) {
-    screenConceptByName = new Map();
-    const concepts = new Map(CONCEPT_CORE.map((concept) => [concept.id, concept]));
-    for (const id of Object.keys(CONCEPT_SURFACES)) {
-      if (!screens(id).length) continue;
-      const concept = concepts.get(id);
-      for (const key of SCREEN_TERMS[id] || (concept ? [concept.term, ...concept.aliases] : [])) screenConceptByName.set(normalize(key), id);
-    }
-  }
-  return screenConceptByName.get(normalize(name)) || null;
-}
-
-export function entryNames(term) {
-  const text = String(term || '');
-  const head = text.replace(/\s*\(.*$/, '');
-  return [head, ...head.split('/'), ...[...text.matchAll(/\(([^)]*)\)/g)].flatMap((match) => match[1].split(/[·,/]/))].map(normalize).filter(Boolean);
-}
-
-// 개편 v2 (3h): a glossary entry reads as definition → formula → limits → "이 개념이 쓰이는 화면". The parts are
-// cut from the entry's own text (sentences), never written here: a sentence with "=" is the formula line, a later
-// sentence that states a limit or a caution goes under 한계, the rest is the definition. A figure-source row
-// (GLOSSARY_FIGURE_SOURCES) adds its condition to the limits and its source as the evidence line.
+// The parts of a definition are cut from the entry's own text (sentences), never written here: a sentence with "=" is
+// the formula line, a later sentence that states a limit or a caution goes under 한계, the rest is the definition.
 const LIMIT_WORDS = /않|아닙|아니|없습|없고|다를|달라|다릅|주의|한계|왜곡|민감|보장|빗나|착각|오해|과장|함께 봐|함께 봅|별도|단정/;
 export function splitDefinition(def) {
   const sentences = String(def || '').trim().split(/(?<=[.!?])\s+(?=[^\d\s])/).filter(Boolean);
@@ -76,21 +24,6 @@ export function splitDefinition(def) {
   });
   if (!parts.lead.length && parts.formulas.length) parts.lead.push(parts.formulas.shift());
   return parts;
-}
-
-export function screensForEntry(entry) {
-  if (!entry) return [];
-  const own = entry.conceptId ? screens(entry.conceptId) : [];
-  if (own.length) return own;
-  const id = entryNames(entry.term).map(screenConceptForName).find(Boolean);
-  return id ? screens(id) : [];
-}
-
-export function glossaryEntryParts(entry, figureSources = null) {
-  const parts = splitDefinition(entry?.def);
-  const figure = figureSources?.[entry?.term] || null;
-  if (figure?.cond) parts.limits.push(`수치 기준: ${figure.cond}`);
-  return { ...parts, basis: figure ? [figure.kind, figure.src].filter(Boolean).join(', ') : null, screens: screensForEntry(entry), conceptId: entry?.conceptId || null };
 }
 
 // One address builder (knowledgeRouteHref, the route's hash query). On the page already open the hash change
@@ -116,17 +49,26 @@ export function installGlossaryBridge({ root = globalThis, documentRef = root.do
     for (const entry of entries) if (!known.has(key(entry.term))) { glossary.push({ ...entry }); known.add(key(entry.term)); }
   };
   const deferred = () => import('../../domain/knowledge/deferred-screen-terms.js').then(({ DEFERRED_SCREEN_TERMS }) => DEFERRED_SCREEN_TERMS);
+  // The concept data and its merge arrive with the glossary. The glossary modal renders each entry from
+  // _aioGlossaryEntryParts synchronously, so it is installed here, before the augment settles and aio:glossaryReady fires.
+  let mergeLoad = null;
+  const merge = () => mergeLoad || (mergeLoad = import('./glossary-merge.js').then((module) => {
+    root._aioGlossaryEntryParts = (entry) => module.glossaryEntryParts(entry, root.GLOSSARY_FIGURE_SOURCES || null);
+    return module;
+  }, (error) => { mergeLoad = null; throw error; }));
   root._aioGlossaryAugment = () => {
     if (!Array.isArray(root.GLOSSARY) || root._aioGlossaryAugmented) return root._aioGlossaryAugmented || Promise.resolve();
     arrived = root.GLOSSARY.map((entry) => ({ ...entry }));
-    try { appendMarked(root.GLOSSARY, SCREEN_TERM_MARKED); mergeConceptCore(root.GLOSSARY); } catch (_) { /* legacy glossary absent */ }
-    return (root._aioGlossaryAugmented = deferred().then((terms) => { if (!root._aioGlossaryFullDone) appendMarked(root.GLOSSARY, terms); }).catch(() => {}));
+    return (root._aioGlossaryAugmented = merge().then(({ SCREEN_TERM_MARKED, mergeConceptCore }) => {
+      try { appendMarked(root.GLOSSARY, SCREEN_TERM_MARKED); mergeConceptCore(root.GLOSSARY); } catch (_) { /* legacy glossary absent */ }
+      return deferred();
+    }).then((terms) => { if (!root._aioGlossaryFullDone) appendMarked(root.GLOSSARY, terms); }).catch(() => {}));
   };
   root._aioGlossaryFull = () => {
     if (!Array.isArray(root.GLOSSARY)) return Promise.resolve();
     if (root._aioGlossaryFullLoad) return root._aioGlossaryFullLoad;
-    return (root._aioGlossaryFullLoad = Promise.all([import('../../domain/knowledge/screen-term-additions.js'), deferred(), root._aioGlossaryAugment()])
-      .then(([{ appendScreenTerms }, terms]) => {
+    return (root._aioGlossaryFullLoad = Promise.all([import('../../domain/knowledge/screen-term-additions.js'), deferred(), merge(), root._aioGlossaryAugment()])
+      .then(([{ appendScreenTerms }, terms, { mergeConceptCore }]) => {
         if (!arrived) return;
         root.GLOSSARY.splice(0, root.GLOSSARY.length, ...arrived.map((entry) => ({ ...entry })));
         appendScreenTerms(root.GLOSSARY);
@@ -136,8 +78,7 @@ export function installGlossaryBridge({ root = globalThis, documentRef = root.do
       }).catch(() => {}));
   };
   root._aioGlossaryAugment();
-  // The classic renderer (js/aio-ui.js renderGlossaryItems) lays each entry out from these parts.
-  root._aioGlossaryEntryParts = (entry) => glossaryEntryParts(entry, root.GLOSSARY_FIGURE_SOURCES || null);
+  // The classic renderer (js/aio-ui.js renderGlossaryItems) lays each entry out from _aioGlossaryEntryParts (installed by merge()).
   // Its "이 개념이 쓰이는 화면" buttons (data-action) close the glossary, then open the screen or the concept document.
   registerActions({
     _aioGlossaryOpenScreen: (route) => {

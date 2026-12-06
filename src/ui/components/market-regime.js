@@ -1,6 +1,7 @@
 // 시장 상태 = six-axis regime board (owner decision 2026-10-02: the 0-100 score and the
 // swing/day toggle are retired from user surfaces). The home card shows the same board compactly.
 import { renderHomeGuide } from './market-guide.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { fxLevelText } from '../../domain/macro/rates-fx.js';
 import { FX_QUOTE_SYMBOL, fxLiveParts } from '../../domain/macro/fx-live-line.js';
 import { krIndexUnusualClause } from '../../domain/market/korea/kr-index-record.js';
@@ -416,7 +417,7 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
   // Regime, structure flows and outlook come from the shared interpretation (one build per data change).
   const interpretation = marketInterpretation(root, { store });
   const { inputs, regime } = interpretation;
-  requestRegimeMacroHistory(root, doc, 'page-signal', () => renderRegimePage({ documentRef: doc, root, store }));
+  requestRegimeMacroHistory(root, doc, 'page-signal', coalescedRepaint(page, 'regime-page', () => renderRegimePage({ documentRef: doc, root, store }))); // one repaint per arrival, not per render
   const history = buildRegimeAxisHistory(inputs, { regime, macroHistory: root._aioMacroHistory || null });
   const previous = previousRegime({ ...inputs, macroHistory: inputs?.macroHistory || root._aioMacroHistory || null }, regime);
   const set = (id, text) => { const node = doc.getElementById(id); if (node) node.textContent = text; return node; };

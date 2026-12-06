@@ -34,9 +34,9 @@ const DAY = 24 * HOUR;
 // bp. Each price fact also carries valueUnit ('%' level, 'level' price or index) and changeUnit ('bp' or 'pct'); `unit`
 // stays for artifacts already published and their readers.
 export const ASSETS = Object.freeze([
-  ['spx', 'S&P 500', 'index', ['equity-us']], ['ndx', '나스닥100', 'index', ['equity-us', 'ai-semis']],
-  ['soxx', '반도체(SOXX)', 'index', ['ai-semis']], ['rut', '러셀2000', 'index', ['equity-us', 'small-caps']],
-  ['rsp', 'S&P 500 동일가중', 'index', ['equity-us', 'breadth']], ['kospi', '코스피', 'index', ['korea']],
+  ['spx', 'S&P 500', 'index', ['equity-us']], ['ndx', '나스닥 100', 'index', ['equity-us', 'ai-semis']],
+  ['soxx', 'SOXX(ETF)', 'index', ['ai-semis']], ['rut', '러셀 2000', 'index', ['equity-us', 'small-caps']],
+  ['rsp', '동일가중', 'index', ['equity-us', 'breadth']], ['kospi', '코스피', 'index', ['korea']],
   ['kosdaq', '코스닥', 'index', ['korea']], ['vix', 'VIX', 'volatility', ['volatility']],
   ['tnx', '미국 10년 금리', 'rate', ['rates'], 'bp'], ['dxy', '달러지수', 'fx', ['fx']], ['usdkrw', '원/달러', 'fx', ['fx', 'korea']],
   ['usdjpy', '엔/달러', 'fx', ['fx']], ['wti', 'WTI 유가', 'commodity', ['energy']], ['brent', '브렌트 유가', 'commodity', ['energy']],

@@ -3,6 +3,7 @@
 // (label, state, next release); how rates reach stocks, the proxy caveat and whether lower rates are always good are the
 // method fold; the auction rows are the raw-table fold. The scenarios themselves are 시장 상태 › 시나리오와 전망's.
 import { foldSummary, kindFold, markFold } from './indicator-face.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { auctionLine, latestByTenor, AUCTION_METHOD } from '../../domain/macro/treasury-auctions.js';
@@ -68,7 +69,8 @@ export function renderRateHub({ documentRef: doc, root }) {
     hub.id = 'rates-hub';
     hub.setAttribute('aria-labelledby', 'rates-hub-title');
     curve.insertAdjacentElement('afterend', hub);
-    refreshSharedArtifact(root, TREASURY_AUCTIONS).then(({ changed }) => { if (changed) renderRateHub({ documentRef: doc, root }); }).catch(() => {});
+    const again = coalescedRepaint(hub, 'rates-hub', () => renderRateHub({ documentRef: doc, root })); // asked once per hub; kept on the shared primitive
+    refreshSharedArtifact(root, TREASURY_AUCTIONS).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   }
   const interpretation = marketInterpretation(root);
   const model = interpretation?.crossroads;

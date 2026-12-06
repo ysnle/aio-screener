@@ -1,6 +1,7 @@
 // The page is the lifecycle; the RRG view, the sector board and the theme detail live in src/ui/pages/themes/.
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { renderThemeStrength } from '../components/theme-strength.js';
@@ -127,8 +128,10 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
         // The AI readings of 요약 (US theme stages) and 한국 (Korean theme stages), each on the close its stages are read on.
         // 한국 opens on the US semiconductor session, the KOSPI session after it and foreign net buying; the flows file is
         // lazy, so its arrival repaints that tie.
+        // Every paint joins the pending flows load, so its arrival repaints once, not once per paint made meanwhile.
+        const koreaTieLater = coalescedRepaint(root, 'themes-korea-tie', () => { try { paintKoreaTie(); } catch (_) { /* a tie never takes the themes route down */ } });
         const paintKoreaTie = () => {
-          requestKrInvestorFlows(root, () => { try { paintKoreaTie(); } catch (_) { /* a tie never takes the themes route down */ } });
+          requestKrInvestorFlows(root, koreaTieLater);
           // 한국's own tie: the US semiconductor session, the KOSPI session after it and foreign flows. The session's US index
           // sentence is 오늘's, so this block links there instead of repeating it. It is the view's head: the day's story
           // comes before the stage list and the AI reading.

@@ -2136,6 +2136,16 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     check('v60.42 a response cut before any text is asked once more at low effort and no tool calls',
       cut.rewriteEmpty('end_turn', '') === false && cut.rewriteEmpty('max_tokens', '본문') === false && cut.rewriteEmpty('max_tokens', '') === true
       && cut.body.output_config.effort === 'low' && cut.body.tool_choice.type === 'none' && cut.keySuffix() === ':w1' && cut.rewriteEmpty('pause_turn', '') === false);
+    // Chat eval 2026-12-06 (co-nio-outside): a round with tool_choice none wrote 214 web_search calls out as text.
+    const pseudo = loop.createToolSession({ ...attached, tool_choice: { type: 'auto' } }, {}, { run: fakeRun });
+    const written = '니오 자료를 찾습니다.\n\n<invoke name="web_search">\n<parameter name="query">NIO</parameter>\n</invoke>';
+    const before = pseudo.body.messages.length;
+    check('v60.90 a round that writes tool calls out as text is hidden, asked once more without tools, and stripped if it repeats',
+      pseudo.pseudoCall('엔비디아 PER은 17배입니다.') === false && pseudo.rewritePseudoCall('엔비디아 PER은 17배입니다.') === false
+      && pseudo.pseudoCall(written) === true && pseudo.rewritePseudoCall(written) === true && pseudo.body.tool_choice.type === 'none'
+      && pseudo.body.messages.length === before + 1 && pseudo.body.messages.at(-1).role === 'user' && pseudo.keySuffix() === ':w1'
+      && pseudo.rewritePseudoCall(written) === false && pseudo.stripPseudoCalls(written) === '니오 자료를 찾습니다.'
+      && loop.stripPseudoToolCalls('<function_calls>\n<invoke name="x">') === '' && loop.stripPseudoToolCalls('본문') === '본문');
     if (process.env.AIO_BUDGET_NUMBERS && mixedBudget) {
       const searchOnly = prepareAiBudget(attached, searchEnv);
       const { tools: _t, ...plain } = first;

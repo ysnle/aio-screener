@@ -1,6 +1,7 @@
 // 재무 공시's lead block — annual revenue and net income as bars, the margin under each year,
 // and the connected reading (growth → profitability → earnings vs price → price vs results).
 import { buildFiscalRead, reconcileFiscalHistory, shareSplitBreaks, financialKind, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
+import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { buildEarningsQuality, commitmentNote } from '../../domain/fundamental/earnings-quality.js';
 import { cashChainMethod, COMMITMENT_METHOD } from '../../domain/fundamental/cash-chain.js';
 import { figureText } from '../../domain/shared/claim.js';
@@ -528,8 +529,11 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   let rows = [];
   try { rows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : []; } catch (_) { rows = []; }
   const row = rows.find((item) => item?.sym === symbol) || null;
-  requestFiscalHistory(root, () => renderFiscalRead({ documentRef: doc, root, state }), 'fiscal');
-  const analysis = loadFundamentalAnalysis(() => { if (doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) renderFiscalRead({ documentRef: doc, root, state }); });
+  // Every render hands a repaint to up to five loads; their arrivals fold into one repaint of the newest render.
+  const again = coalescedRepaint(host, 'fiscal-read', () => renderFiscalRead({ documentRef: doc, root, state }));
+  const againSameSymbol = () => { if (doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) again(); };
+  requestFiscalHistory(root, again, 'fiscal');
+  const analysis = loadFundamentalAnalysis(againSameSymbol);
   const series = root?._aioSecFiscalHistory?.[symbol];
   const fundamentals = series ? { ...(state?.fundamentals || {}), fiscalHistory: parseFiscalHistory(series) } : state?.fundamentals || null;
   const quarterText = root?._aioSecQuarterHistory?.[symbol];
@@ -537,9 +541,9 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   const read = buildFiscalRead({ symbol, fundamentals, row, quarters: quarterText ? parseQuarterHistory(quarterText) : [], sic: issuerSic(root, symbol), debtBasis });
   // The forward view (consensus, reference only) follows the reported reading.
   if (!/\.K[SQ]$/.test(symbol)) {
-    requestConsensusEstimates(root, () => renderFiscalRead({ documentRef: doc, root, state }));
+    requestConsensusEstimates(root, again);
     // The earnings briefs give the schedule line its last report day before the consensus row catches up.
-    for (const artifact of [EARNINGS_CALENDAR, EVENT_BRIEFS]) refreshSharedArtifact(root, artifact).then(({ changed }) => { if (changed && doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) renderFiscalRead({ documentRef: doc, root, state }); }).catch(() => {});
+    for (const artifact of [EARNINGS_CALENDAR, EVENT_BRIEFS]) refreshSharedArtifact(root, artifact).then(({ changed }) => { if (changed) againSameSymbol(); }).catch(() => {});
   }
   const consensusPoint = buildConsensusPoint(row, consensusRowFor(root, symbol), { calendar: root?.[EARNINGS_CALENDAR.key] || null });
   renderVerdicts(doc, root, { symbol, read, row, quarters: quarterText ? parseQuarterHistory(quarterText) : [], consensus: consensusRowFor(root, symbol) });

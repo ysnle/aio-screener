@@ -210,7 +210,7 @@ async function main() {
     check('v57.61 translate error bodies carry short codes only, never model output or exception text',
       failureBodies.every((text) => !text.includes(MODEL_TEXT) && !/"detail"/.test(text) && /"error":"[a-z0-9:-]+"/.test(text))
       && JSON.parse(failureBodies[1]).error === 'workers-ai-unparsed:count-mismatch' && JSON.parse(failureBodies[2]).error === 'workers-ai-unparsed:empty-item', failureBodies);
-    // Codex audit F18: the operator kill switch stops Workers AI too (it is billed outside the OpenAI ledger).
+    // Codex audit F18: the operator kill switch stops Workers AI too (it is billed outside the shared Claude ledger).
     let killedRuns = 0;
     const killed = await worker.fetch(translate(titles(2)), { AIO_AUTOMATION_TOKEN: AUTOMATION, AI_KILL_SWITCH: '1', AI: { run: async () => { killedRuns++; return { response: '["a","b"]' }; } } });
     check('v57.83 AI_KILL_SWITCH=1 stops Workers AI translation before any AI.run', killed.status === 503 && killedRuns === 0 && (await killed.json()).error === 'kill-switch', { status: killed.status, killedRuns });

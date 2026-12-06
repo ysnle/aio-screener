@@ -1,0 +1,23 @@
+{
+  "version": "v60.90",
+  "date": "2026-12-06",
+  "p": {
+    "title": "채팅 연결 확인이 브라우저 쪽 실패를 5초 캐시해 첫 질문을 바로 거절",
+    "symptom": "채팅 평가 69회 중 5회가 모델 요청 없이 1초 만에 '공용 AI 연결이 현재 응답할 준비가 되지 않았습니다'로 끝났다. 모두 종목 화면이었다.",
+    "root_cause": "Worker /health는 0.6초에 답했지만 종목 화면 부팅이 메인 스레드를 12초 넘게 막아 연결 확인의 12초 제한 타이머가 먼저 터졌다. 그 실패가 Worker 상태로 5초 캐시돼, 그 사이의 질문이 새 확인 없이 거절됐다.",
+    "fix": "src/data/providers/shared-ai-transport.js: 브라우저 쪽에서 실패한 확인(중단·끊김)은 캐시하지 않고, 기다리던 호출이 한 번 새로 확인한다. Worker가 '준비 안 됨'이라고 답한 경우는 그대로 캐시한다.",
+    "violated_rule": "C16",
+    "prevention": "ci-ai-chat-reliability-contract-check의 health-probe 섹션이 실제 모듈로 네 장면(브라우저 쪽 실패 뒤 정상 응답, 두 번 다 실패, Worker의 준비 안 됨, 중단)을 돌린다.",
+    "verification": "node scripts/ci-ai-chat-reliability-contract-check.mjs",
+    "files": [
+      "src/data/providers/shared-ai-transport.js",
+      "scripts/ci-ai-chat-reliability-contract-check.mjs"
+    ]
+  },
+  "r": null,
+  "qa": [],
+  "changelog": [
+    "**채팅 연결 확인 ({P}):** 화면이 바빠 연결 확인이 늦게 끝난 것을 Worker 장애로 기록해 첫 질문을 거절하던 것을 고쳤다. 브라우저 쪽 실패는 캐시하지 않고 한 번 새로 확인한다."
+  ],
+  "note": "채팅 연결 확인"
+}

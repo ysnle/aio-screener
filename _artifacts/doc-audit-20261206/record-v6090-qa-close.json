@@ -1,0 +1,243 @@
+{
+  "version": "v60.90",
+  "date": "2026-12-06",
+  "r": null,
+  "qa": [
+    {
+      "id": "QA-HEADLINE-FREE-KEEP-01",
+      "text": "v60.88 push 뒤 첫 refresh-data에서 meta.headlineTranslation.translated가 0보다 크다(공용 모델 크레딧이 없어도 무료 경로가 통과시킨 제목은 발행된다). 닫음 2026-12-06: first run after v60.88 (ff90d897c, 06:21Z): headlineTranslation translated=91 provider=workers-ai while shared reason=provider-http-405; ci-headline-translation-check OK",
+      "verify_by": "node scripts/ci-headline-translation-check.mjs",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-NEWS-WEAK-6065-05",
+      "text": "v60.65 08:00 이후 장중 속보 칸은 30건이다(매체당 최대 5건, 주제 상한 유지). 화면 적재기는 건수를 따로 자르지 않고, 피드 제목의 숫자 문자 참조(&#x2019; 등)는 풀어서 싣는다. push 뒤 저녁 실행에서 속보 건수와 시장 해설 응답을 확인한다. 닫음 2026-12-06: newsIntradayCount 30/30 on every weekday sample 12-03..12-05, max 5 per publisher, 0 numeric entities in data.json; ci-news-ranking-check + ci-data-pipeline-contract-check OK",
+      "verify_by": "node scripts/ci-news-ranking-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-NEWS-WIRES-6063-03",
+      "text": "v60.63 차선 좌석은 매크로 36, 에너지·지정학 20, 해외 증시 10으로 합계 168석. 11/27 실측 발행 133건(통신사·주요 매체 97건). 로컬 화면에 새 묶음을 넣어 기사 128건과 주제 칩 분포 확인. push 뒤 첫 refresh-data 실행에서 발행 건수, 실행 시간, 제목 번역이 무료 한도 안인지 확인한다. 닫음 2026-12-06: newsCount 151 on 12-05T22:21Z, 105 on 12-06T08:10Z; elapsedMs ~20s; workers-ai requests <=3 per run; ci-news-ranking-check + codex-structure fixture OK",
+      "verify_by": "node scripts/ci-news-ranking-check.mjs; node scripts/ci-codex-structure-regression-fixture.mjs",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-RECENT-RETURNS-LIVE-01",
+      "text": "v60.55 push 뒤 다음 스크리너 수집에서 public-data/screener.json 행에 rets가, 최상위에 retDatesByMarket(US·KR)가 실리고, 이어지는 원장 빌드에서 market-day.json에 recent 블록이 실린다. 닫음 2026-12-06: screener.json rets on 1150/1154 rows, retDatesByMarket US+KR 20 dates each; market-day.json has recent block",
+      "verify_by": "push 뒤 public-data/screener.json, market-day.json",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-SESSION-READ-LIVE-02",
+      "text": "v60.55 push 뒤 다음 수집에서 data.json afterHours.rows에 highPct·lowPct가, market-day.json 테마 group-move에 parts가 실린다. 닫음 2026-12-06: weekday runs 12-01..12-04: afterHours.rows 7-8 rows all with highPct+lowPct; market-day.json group-move entries carry parts (5)",
+      "verify_by": "push 뒤 public-data/data.json, market-day.json",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-THEME-BENCH-LIVE-01",
+      "text": "v60.18 push 뒤 첫 22:5xZ refresh-data 실행의 scenario-state.json: 미국 테마 행이 held(benchmark-lag)로 직전 단계를 유지하고, 23:2xZ 실행의 transitions에 그날 테마 단계 되돌림이 없다. 닫음 2026-12-06: 3d6a9fad6 (12-03T22:52Z): all 19 US themes held reason benchmark-lag; 57893000a (23:22Z) transitions change US themes vs the 12-02 basis set at 13:44Z (pre-open), no same-cut reversal",
+      "verify_by": "git show <22:5xZ·23:2xZ 커밋>:public-data/scenario-state.json 의 themes[].held 와 transitions 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-VERDICT-DIR-LIVE-01",
+      "text": "v60.18 push 뒤 첫 refresh-data의 today-verdict.json heroLine이 그날 SOXX·S&P 500의 50일선 위치와 마지막 구간 방향(반등 중/재하락 중/멈춤)을 같은 단어로 쓴다. 닫음 2026-12-06: today-verdict heroLine '주도주와 지수 모두 추세선 아래에서 재하락 중'; history 12-04: SOXX 137.6 < SMA50 160.81, S&P 7297.07 < SMA50 7560.99, both fell on 12-04 after a bounce",
+      "verify_by": "git show <첫 refresh 커밋>:public-data/today-verdict.json 과 history.json SOXX·S&P 500 대조",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-TEMP-BASIS-01",
+      "text": "v60.18 push 뒤 도쿄 오전(00:00~06:00Z) refresh-data의 market-temperature.json 닛케이 asOf가 직전 산출물보다 과거가 아니다(그때는 retained에 nikkei). 닫음 2026-12-06: market-temperature commits 12-01..12-05: nikkei asOf never moves back; Tokyo-morning runs 12-02T01:52Z and 12-04T02:23Z keep prior asOf with retained=[nikkei]",
+      "verify_by": "git log -p public-data/market-temperature.json 의 markets.nikkei.asOf 연속 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-DATA-SENTENCE-STATEMENT",
+      "text": "v59.74: 다음 08:00 KST 시장 해석 실행 뒤 public-data의 오늘 문장이 질문이 아니고, 홈 판정 카드에 '오늘의 쟁점'으로 나온다. 대상 소멸 2026-12-06: '오늘의 쟁점' no longer in src/js; home line is now '오늘의 한 문장' (src/ui/components/home-status-surface.js:17-40) which drops question lines and lines older than yesterday; current sentence is a statement (12-02)",
+      "verify_by": "2026-11-09",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-DATA-SEMIS-EVIDENCE-SOXX",
+      "text": "v59.74: 다음 갱신 뒤 public-data/market-snapshot.json evidenceQuotes의 반도체 행이 SOXX이고, AI 시장 해석이 반도체를 SMH로 적지 않는다. 닫음 2026-12-06: market-snapshot evidenceQuotes market.sector.semis instrumentId SOXX; last verified MA (12-02T20:21Z) and screenReadings contain 0 'SMH'",
+      "verify_by": "2026-11-09",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-DATA-HEADLINE-GLOSSARY",
+      "text": "v59.74: Worker 배포 뒤 새로 번역된 뉴스 제목에 'Muted'→'미묘한', 'oil prices'→'오일 가격' 같은 직역과 ' : Finance : JKN' 같은 매체 꼬리표가 없다. 닫음 2026-12-06: data.json (116 titleKo) and market-day.json: 0 hits for '미묘한', '오일 가격', 'JKN'",
+      "verify_by": "2026-11-10",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-OPS-ALERT-RECOVERY-01",
+      "text": "push 뒤 Worker 배포 workflow가 실패 후 smoke 단계를 통과한 성공 두 번에만 운영 이슈를 닫고, jobs API 실패 실행은 이슈를 닫지 않는다. 대상 소멸 2026-12-06: operations-alert.yml:124-128 (v60.19): the three deploy workflows close on ONE verified success; observed: issue #14 closed 07:52Z after one smoke-passing success following failures at 07:02/07:41",
+      "verify_by": "GitHub Actions operations-alert 실행 로그와 열린 operations 이슈 상태 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-EVENT-BRIEF-AMOUNT-01",
+      "text": "push 뒤 첫 event-briefs 실행에서 매출 '예상 대비' -99%보다 낮은 비교가 하나도 남지 않는다(10/31 기준 DLR·ENTG·COHU·GEV·STX·V 등 8건). 닫음 2026-12-06: v60.90: 발행된 event-briefs.json에 매출 서프라이즈 -99% 이하·+9900% 이상이 0건이고 ci-event-briefs-check가 단언한다(EPS 부호 교차는 허용)",
+      "verify_by": "node scripts/ci-event-briefs-check.mjs",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-VERIFY-62",
+      "text": "event-briefs.yml의 첫 Actions 실행이 10/18 이후 무버 실적(META 10/21, MSFT·GOOGL 10/28, SK하이닉스·삼성전자 DART 잠정 실적)과 10/28 FOMC 성명·기자회견(녹취록이 있으면 녹취록(예비), 없으면 보도 기준)을 채우고, 글마다 costLedger에 비용이 남으며, 오늘 '주요 발표 요약'과 종목 화면에 보인다. 대상 소멸 2026-12-06: event-briefs.json holds 117 earnings briefs, earliest 2026-10-29: META 10/21, MSFT/GOOGL 10/28, KR DART and the 10/28 FOMC have aged out; no FOMC brief at all now",
+      "verify_by": "push 후 event-briefs.yml 실행 로그 + public-data/event-briefs.json의 briefs·costLedger·skippedFilings 확인 + node scripts/ci-event-briefs-check.mjs",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-FX-FRIDAY-01",
+      "text": "P2012: 금요일 17시(ET) 이후 환율·선물 시세가 휴장 종가로 분류된다. 닫음 2026-12-06: history rows 12-05/12-06: eurusd/wti/gold/dxy MARKET_CLOSED latest-completed-close (sessionDate 12-04); history-time PASS in every refresh-data run after Fri 21Z incl. 47535650992 and 47626504681",
+      "verify_by": "다음 금요일 21Z 이후 refresh-data history-time 단계 통과",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-DRYRUN-SESSION-01",
+      "text": "P2005: 직전 게시본의 세션이 합성 일봉보다 새로워도 dry-run 스크리너 레인이 screener.json을 다시 쓴다. 닫음 2026-12-06: refresh-data 47626504681 log: '[qa] PASS producer-dry-run (22361ms)'; also PASS on Friday-night failing runs",
+      "verify_by": "push 뒤 refresh-data의 producer-dry-run 단계 통과",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-HEADLINE-LANG-01",
+      "text": "P2010: 원문에 없는 악센트 라틴 단어가 섞인 번역 헤드라인은 게시되지 않는다. 닫음 2026-12-06: data.json (116 titleKo) and market-day.json: 0 accented Latin characters, 0 'bác'",
+      "verify_by": "push 뒤 뉴스 화면에서 'bác' 미노출 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-FRED-GAP-01",
+      "text": "P1991: CPI 비교 달 공백 기간에 fredFailedSeries가 비고 cpiDelta가 이전 값으로 남지 않는다. 닫음 2026-12-06: 12-06 (before 12/10): meta.fredFailedSeries [] fredStatus complete; Oct-2025 CPI index absent so Oct-2026 YoY not computable; cpi 3.7 and cpiDelta 0.3 both on the 2026-09 base (Sep YoY 3.72 - Aug 3.35)",
+      "verify_by": "push 뒤 12/10 이전 refresh-data 실행의 public-data/data.json meta.fredFailedSeries·macro.cpiDelta 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-MACRO-EDGE-01",
+      "text": "P1992: push 뒤 refresh-data 실행에서 국채·BEA 값이 FRED보다 오래된 관측으로 덮이지 않는다. 닫음 2026-12-06: macro._source_dgs* us-treasury-official-primary asOf 12-03 (treasuryObservedAt 12-03); pce/corePce bea-official-primary asOf 10-01 = macro-history last PCE; none overwritten by older FRED",
+      "verify_by": "public-data/data.json macro 필드의 fieldMeta 관측일과 FRED 관측일 비교",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-SEC-FILING-01",
+      "text": "P1995: push 뒤 refresh-screener 로그에 periodic filers 수가 찍히고 새 공시 발행사가 갱신된다. 닫음 2026-12-06: refresh-screener 47622814315 log: '[sec-fundamentals:core] periodic filers in the last 7 days: 111 (5 daily indexes read)'",
+      "verify_by": "gh run view (refresh-screener) 로그의 '[sec-fundamentals:core] periodic filers' 줄",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-BREADTH-SESSION-01",
+      "text": "P1998: push 뒤 history.json에 미국 breadth가 모두 빈 행이 새로 생기지 않는다. 닫음 2026-12-06: history.json last 90 rows: 65 non-carried rows, only 09-13 and 09-27 (Sundays, legacy rows without fieldMeta) lack breadth; every session row since has breadth20/advanceRatio",
+      "verify_by": "public-data/history.json 최근 행의 breadth20/advanceRatio 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-13F-AGG-01",
+      "text": "P2002: 다음 13F 전체 실행 뒤 issuer-aggregates에 직전 분기가 들어가고 이력 분기의 countReconciled가 채워진다. 닫음 2026-12-06: public-data/masters/issuer-aggregates.json (committed, excluded from Pages by pages-deploy.yml:215): 1200 aggregates latest 2026-09-30; history-index countReconciled true 84, false 0",
+      "verify_by": "public-data/masters/issuer-aggregates.json periods와 history-index.json countReconciled 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-HIST-NULLPREV-01",
+      "text": "P2004: 스냅숏 전일 종가가 비어 있어도 history-time 검사가 0과 비교하지 않는다. 닫음 2026-12-06: '[qa] PASS history-time' in refresh-data 47626504681 and every Friday-night run",
+      "verify_by": "push 뒤 refresh-data 실행의 history-time 단계 통과 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-DATA-LANE-02",
+      "text": "P1983: push 후 첫 refresh-data 실행 요약에 Lane quarantine 행이 나오고, 데이터 커밋 CI가 Browser 잡을 건너뛴 채 Attest가 성공한다. 닫음 2026-12-06: refresh summary '| Lane quarantine | OK | none |'; dispatched CI 47626978582: Browser skipped, Attest exact tested release success",
+      "verify_by": "gh run view (refresh-data, ci workflow_dispatch)",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-VERIFY-35",
+      "text": "P1873: push 뒤 refresh-screener 실행에서 sec-fundamentals failures의 required-us-gaap-annual-concepts-unavailable 행이 모두 conceptSetVersion sec-annual-concepts.v5를 갖고, TFC·FITB·RF·GS·CRWD·VLO가 data로 옮겨지며, MTB·HBAN·EWBC 재수집 뒤 revenueConcept가 derived:InterestIncomeExpenseNet+NoninterestIncome이고 margin이 보류되지 않는지 확인한다. 미국 핵심 순위 수가 747 근처인지 본다. 닫음 2026-12-06: origin/data-store sec-fundamentals (12-06T00:25Z): unsupported-concept failures 7 (4 v7, 3 old ETF rows GLD/IBIT/UVXY unversioned); TFC/FITB/RF/GS/CRWD/VLO in data; MTB/HBAN/EWBC revenueConcept derived:InterestIncomeExpenseNet+NoninterestIncome, margin 29.4/27.1/45.2 not held",
+      "verify_by": "push 뒤 refresh-screener 2~3회 실행 후 data-store 원장과 screener.json 검사",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-VERIFY-28",
+      "text": "v57.67 배포와 BOK_API_KEY·KOSIS_API_KEY Secret 등록, Deploy AI proxy 실행 후: 운영 사이트 설정에 개인 키 입력칸이 없고, 거시 화면 한국은행 기준금리·KR CPI가 운영자 중계로 채워지며, 재무 화면 실적 캘린더가 공용 수집 자료로 보인다. 대상 소멸 2026-12-06: /relay removed v60.39 (cloudflare-worker-proxy.js:26-27); no BOK_API_KEY/KOSIS_API_KEY in repo secrets or workflows; BOK rate is a manual reference (ci-data-refresh-audit WARN 'BOK policy: next-meeting-passed-update-needed', issue #192 open)",
+      "verify_by": "Secret 등록·Worker 재배포 후 운영 사이트 설정·거시·재무 화면 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-WATCHDOG-LATCH-01",
+      "text": "P1665: 감시 실행은 자기 직전 실패만으로 실패하지 않고, Worker 갱신 호출 토큰이 없으면 data-plane이 재배포된다. 닫음 2026-12-06: data-watchdog 47624961257 success at 07:52Z right after failures (failures were real: pages-ai-provider-account 429); data-plane /health schedulerDispatch.configured true",
+      "verify_by": "push 후 data-watchdog 다음 실행 + data-plane /health schedulerDispatch.configured",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-REFRESH-LOCK-01",
+      "text": "P1666: 갱신 생산 job만 refresh-data 잠금을 갖고, 수렴 대기는 converge job에서 돌며, 감시는 Pages 배포 완료를 따라 실행된다. 닫음 2026-12-06: refresh-data.yml: only job 'refresh' holds group refresh-data (l.92-93), 'converge' uses live-convergence (l.694-695); data-watchdog runs arrive as workflow_run from Pages deploy",
+      "verify_by": "push 후 Refresh market data 실행의 job 구성과 Data freshness watchdog 이벤트(workflow_run) 확인",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-V5731-22",
+      "text": "An extreme screener P/E is reconciled against the filing (shares class and scale, EPS period, units) before it is kept or held — a very high P/E from a tiny profit is legitimate, a share-scale error is not (v57.84: 'above 5,000' is not the test). 닫음 2026-12-06: screener.json PKG pe 30.66; all 10 rows with pe>300 (CRWD 2851, PANW 842, AEHR 789, GPC 556, TSLA 504...) carry valuationSharesCheck eps-consistent (635 eps-consistent, 9 turnover-plausible overall)",
+      "verify_by": "after next SEC refresh: public-data/screener.json PKG pe vs SEC companyfacts",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-CRED-14",
+      "text": "**`/relay`와 데이터 프록시의 실효 방어는 라이브에서 아직 검증되지 않았고, 위조 클라이언트 위험은 남아 있다.** Origin 강제는 비브라우저 클라이언트가 헤더를 위조하면 통과하고, `AIO_APP_TOKEN` 값은 공개 클라이언트 JS에 상수가 있으며(`_aioAppToken`), 레이트리밋 바인딩은 **로케이션별**이라 전역 상한이 아니다. 따라서 위조 클라이언트는 `/relay`로 운영자 FRED/BOK/KOSIS 쿼터를 하루 `RELAY_DAILY_CAP`(기본 2000)까지 소진시킬 수 있고, 일반 프록시에는 일일 캡이 아예 없다. 또한 대시보드 스크린샷 기준으로 라이브 `aio-proxy`는 **커밋 `6ef2561d`(2026-08-29)** 를 실행 중이고 `AIO_APP_TOKEN`·`RELAY_DAILY_CAP`·relay 키가 아직 없으며, 배포된 코드에 `/relay` 자체가 없다. 대상 소멸 2026-12-06: /relay route removed v60.39 (cloudflare-worker-proxy.js:26-27); /health has no relay block; verify_by (a)-(c) cannot run",
+      "verify_by": "`deploy-ai-proxy.yml` 재배포 후 (a) `/health`가 `relay.appTokenRequired===true`·`relay.configured.fred===true`를 보고하고 `AIO_APP_REVISION`이 v56인지, (b) 위조 Origin + 무토큰 요청이 403/429로 막히는지, (c) `RELAY_RATE_LIMITER` 계열 429가 Workers Logs에 실제로 나타나는지",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-CRED-06",
+      "text": "operator CI secrets `TWELVE_DATA_API_KEY`·`FINNHUB_API_KEY` (used only by producers in Actions: `refresh-data.yml` 2차 시세 폴백, `refresh-screener.yml` 어닝 캘린더) must exist; the personal-key UI is retired, so these secrets are the only key path. 없으면 두 레인이 조용히 비므로 존재를 확인한다. 닫음 2026-12-06: gh secret list: TWELVE_DATA_API_KEY and FINNHUB_API_KEY present; ci-operator-secrets-contract-check OK",
+      "verify_by": "`ci-operator-secrets-contract-check.mjs` + 운영자 시크릿 목록 대조(`_context/OPERATOR-RUNBOOK.md` §1)",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-EXHAUST-98",
+      "text": "**`affected` 프로파일의 skip 의미를 감사한다(P1141).** 이번 세션에서 블록 A 추출이 `browser-chat-ui-state`를 깨뜨렸는데, 그 게이트는 `affected` 실행에서 **skip**되어 통과로 보였고, 리베이스 후 skip=0이 되면서 처음 실패가 드러났다. 즉 \"affected PASS\"가 추출 안전성의 증거가 되지 못한다. 확인할 것: (a) skip이 \"그룹 미선택\"인지 \"입력 미변경\"인지, (b) `inputs`를 선언하지 않은 게이트(예: `browser-chat-ui-state`는 `timeoutMs`·`usesLocalServer`만 있고 `inputs` 없음)가 어떤 규칙으로 선택·skip되는지, (c) `js/**` 패턴이 `browser-runtime` 그룹을 실제로 포함하는데도 왜 skip됐는지. 닫음 2026-12-06: qa-runner affected --files js/aio-core.js --list and --files src/ui/chat/panel.js --list both select browser-chat-ui-state (gate now inputClass code); ci-qa-runner-behavior-check OK",
+      "verify_by": "ci-qa-runner-behavior-check + 회귀 픽스처(추출 파일만 바꿨을 때 해당 게이트가 반드시 실행되는지)",
+      "done": true,
+      "update": true
+    },
+    {
+      "id": "QA-EXHAUST-85",
+      "text": "**이스케이프 잔여 폴백 4곳을 수렴시킨다.** P1126에서 문자 집합이 동일한 재구현 2건은 위임으로 합쳤고 ui의 3-char 사본은 동작 변경으로 처리했지만, `typeof escHtml === 'function' ? escHtml(x) : <인라인 이스케이프>` 방어 폴백이 아직 남아 있다 — `aio-core.js:4139`, `aio-core.js:4189`, `aio-core.js:27162`, `aio-data.js:11630`, `index.html:14133`(`_escHtmlSafe`). core는 상한까지 1줄이라 폴백 제거로 순감을 만들어야 하고, index.html은 2단계 인라인 추출 후에 다루는 것이 안전하다. 닫음 2026-12-06: v60.90: js/aio-core.js와 js/aio-qa-audits.js의 escHtml 대체 분기를 지웠고 ci-structural-check가 같은 분기를 막는다",
+      "verify_by": "node scripts/ci-structural-check.mjs && node scripts/ci-shared-primitive-ratchet-check.mjs",
+      "done": true,
+      "update": true
+    }
+  ],
+  "qa_section": "v60.90 열린 QA 행 정리",
+  "changelog": [
+    "**열린 QA 행 정리:** 열린 112행을 증거로 분류해 33행을 닫았다(발행 자료·Actions 로그로 확인된 행과 대상이 사라진 행). 분류표는 _artifacts/doc-audit-20261206/qa-open-triage.tsv."
+  ],
+  "note": "열린 QA 행 정리"
+}

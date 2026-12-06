@@ -21,7 +21,7 @@ const SUBJECTS = [
   ['nasdaq', 'index', '나스닥 종합', '나스닥종합'],
   ['rut', 'index', '러셀 2000', '러셀2000'],
   ['dji', 'index', '다우존스', '다우'],
-  ['soxx', 'index', '반도체(SOXX)', '반도체 SOXX', 'SOXX'],
+  ['soxx', 'index', 'SOXX(ETF)', '반도체(SOXX)', '반도체 SOXX', 'SOXX'],
   ['sox', 'index', '반도체(SOX)', '필라델피아 반도체 지수', '필라델피아 반도체', 'SOX'],
   ['kospi', 'index', '코스피', 'KOSPI'], ['kosdaq', 'index', '코스닥', 'KOSDAQ'],
   ['nikkei', 'index', '닛케이 225', '닛케이'],

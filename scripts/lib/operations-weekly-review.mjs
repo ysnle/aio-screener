@@ -74,10 +74,10 @@ function aiBudgetFinding(usage) {
   // $20 is a target, not a stop — passing it keeps answers flowing, so the
   // review says so and points at the balance the owner tops up instead of promising a block.
   if (reserved > budget) {
-    return { id: 'ai-monthly-budget', label, status: 'WARN', note: `이번 달 예약액이 목표 예산을 넘었습니다. AI는 계속 동작하니, OpenAI 선불 잔액과 자동 충전 한도를 확인하세요(잔액이 바닥나면 공급자가 요청을 거절합니다).` };
+    return { id: 'ai-monthly-budget', label, status: 'WARN', note: `이번 달 예약액이 목표 예산을 넘었습니다. AI는 계속 동작하니, Anthropic Console의 선불 잔액(크레딧)과 자동 충전 한도를 확인하세요(잔액이 바닥나면 공급자가 요청을 거절합니다).` };
   }
   return reserved * 100 >= budget * WEEKLY_REVIEW_POLICY.aiMonthlyWarnPercent
-    ? { id: 'ai-monthly-budget', label, status: 'WARN', note: `이번 달 예약액이 예산의 ${WEEKLY_REVIEW_POLICY.aiMonthlyWarnPercent}% 이상입니다. OpenAI 대시보드의 실제 청구액과 선불 잔액·자동 충전 한도를 확인하세요(잔액이 바닥나면 공급자가 요청을 거절합니다).` }
+    ? { id: 'ai-monthly-budget', label, status: 'WARN', note: `이번 달 예약액이 예산의 ${WEEKLY_REVIEW_POLICY.aiMonthlyWarnPercent}% 이상입니다. Anthropic Console의 실제 청구액과 선불 잔액(크레딧)·자동 충전 한도를 확인하세요(잔액이 바닥나면 공급자가 요청을 거절합니다).` }
     : { id: 'ai-monthly-budget', label, status: 'CLEAR', note: `예산의 ${WEEKLY_REVIEW_POLICY.aiMonthlyWarnPercent}% 미만입니다.` };
 }
 

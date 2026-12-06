@@ -214,6 +214,20 @@ export default async function run({ load, fail }) {
     `B2 a stock keeps its template, pattern rows, strength rows and setup state word: ${stockRead.stateLabel}`);
   const stockFlip = (patch) => chartConclusion({ ...stockRead, state: 'none', ...patch });
   ok(stockFlip({ templatePass: 0 }) !== stockFlip({ templatePass: 8 }) && stockFlip({ templatePass: 8, longTrendUp: false }) === stockFlip({ templatePass: 8, longTrendUp: true }), 'B2 a stock\'s trend head still reads the template');
+  // The 측정 이동폭 target method is a stock-pattern read: the rendered level section lists it for a stock only.
+  const { createFakeDocument } = await load('scripts/lib/fake-dom.mjs');
+  const { priceLevelSection } = await load('src/ui/components/stock-chart-coach.js');
+  const methodTitles = (sym) => {
+    const doc = createFakeDocument();
+    const section = priceLevelSection(doc, doc.body, sym, chartLevelMap(readOf(sym)), 'USD', null, () => null);
+    const titles = [];
+    const walk = (node) => { if (node.tagName === 'H4') titles.push(node.textContent); (node.children || []).forEach(walk); };
+    walk(section);
+    return titles;
+  };
+  const measured = (sym) => methodTitles(sym).some((title) => title.startsWith('측정 이동폭'));
+  ok(measured('NVDA') && !['^GSPC', 'SPY', 'KRW=X', 'BTC-USD', '^TNX'].some(measured),
+    `B2 the measured-move target shows for a stock only: ${['NVDA', '^GSPC', 'KRW=X'].map((sym) => `${sym} ${methodTitles(sym).join('|')}`).join(' / ')}`);
 
   // 10. Weekly and monthly chart bars: the open period is drawn, not read (P2777's class beyond weeklyCloses).
   const { completedPeriodBars } = await load('src/data/chart-period-bars.js');

@@ -71,6 +71,7 @@ assert.equal(decision.mode, 'refuse', 'v59.78 a commit that changes code is neve
 
 const ops = restampOverlayRevision('public-data/operations-status.json', { appRevision: 'v59.78', planes: { browser: { revision: 'v59.78' } }, ai: { publicChat: { status: 'CURRENT' } } }, 'v59.75');
 assert.deepEqual(ops, { appRevision: 'v59.75', planes: { browser: { revision: 'v59.75' } }, ai: { publicChat: { status: 'CURRENT' } } }, 'v59.78 operations-status app and browser revisions are restamped to the overlay code');
+assert.deepEqual(restampOverlayRevision('public-data/operations-status.json', { planes: { browser: { revision: 'v59.78' } } }, 'v59.75'), { planes: { browser: { revision: 'v59.75' } } }, 'an operations-status written without appRevision gets none from the overlay restamp');
 assert.throws(() => restampOverlayRevision('public-data/operations-status.json', {}, 'latest'), 'v59.78 release-source contract');
 // v59.85: the watchdog's automatic re-pin commit (GITHUB_TOKEN push, no push CI) must not count as code, or every later
 // refresh release would ride the overlay until a human push; and every file a data publish set commits is a generated path.

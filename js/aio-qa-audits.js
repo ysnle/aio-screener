@@ -1147,48 +1147,6 @@ window.AIO.getVarHoistConflictAudit = async function() {
   };
 };
 
-// ─────────────────────────────────────────────────────────────────
-// R99 신규: getShellAssetIntegrityAudit (P310 재발 방지)
-// sw.js SHELL_ASSETS 각 자산이 실제 fetch 가능한지(200 OK) 검증.
-// GitHub UI에서 파일 삭제 시 SW install cache.add 404 발생 차단.
-// ─────────────────────────────────────────────────────────────────
-window.AIO.getShellAssetIntegrityAudit = async function() {
-  // sw.js 본문에서 SHELL_ASSETS 추출
-  var swResp;
-  try { swResp = await fetch('./sw.js', { cache: 'no-store' }); }
-  catch(e) { return { status: 'error', issueCount: 0, message: 'sw.js fetch failed: ' + (e && e.message) }; }
-  if (!swResp.ok) return { status: 'error', issueCount: 0, message: 'sw.js ' + swResp.status };
-  var swCode = await swResp.text();
-  var m = swCode.match(/SHELL_ASSETS\s*=\s*\[([\s\S]*?)\]/);
-  if (!m) return { status: 'error', issueCount: 0, message: 'SHELL_ASSETS 패턴 미발견' };
-  var assets = [];
-  var re = /['"`]([^'"`]+)['"`]/g;
-  var mm;
-  while ((mm = re.exec(m[1])) !== null) assets.push(mm[1]);
-  // 각 asset HEAD/GET fetch + status 검증 (외부 CDN은 별도)
-  var localAssets = assets.filter(function(a) { return !a.startsWith('http'); });
-  var externalAssets = assets.filter(function(a) { return a.startsWith('http'); });
-  var missing = [];
-  for (var i = 0; i < localAssets.length; i++) {
-    var url = localAssets[i];
-    try {
-      var r = await fetch(url, { cache: 'no-store', method: 'GET' });
-      if (!r.ok) missing.push({ url: url, status: r.status });
-    } catch(e) {
-      missing.push({ url: url, error: e && e.message });
-    }
-  }
-  return {
-    status: missing.length ? 'warn' : 'ok',
-    issueCount: missing.length,
-    missing: missing,
-    totalLocal: localAssets.length,
-    totalExternal: externalAssets.length,
-    note: 'sw.js SHELL_ASSETS 각 자산이 실제 200 OK 응답하는지 검증 (P310 manifest.json 삭제 같은 누락 자동 탐지). 외부 CDN은 검증 제외.',
-    generatedAt: new Date().toISOString()
-  };
-};
-
 window.AIO.getPageSequentialAuditStatus = function() {
   var reg = window.AIO_PAGE_SEQUENTIAL_AUDIT_REGISTRY;
   if (!reg) return { status: 'error', issues: ['REGISTRY undefined'] };
@@ -3872,7 +3830,7 @@ window._aioBuildSparklineSvg = async function(ticker, opts) {
       } catch(_) {}
     }
     if (closes.length < 5) {
-      return '<div style="font-size:10px;color:var(--color-text-secondary);padding:4px 6px;">' + (typeof escHtml === 'function' ? escHtml(label) : label) + ' 차트 데이터 부족 (필요: 5+ closes)</div>';
+      return '<div style="font-size:10px;color:var(--color-text-secondary);padding:4px 6px;">' + escHtml(label) + ' 차트 데이터 부족 (필요: 5+ closes)</div>';
     }
     var min = Math.min.apply(null, closes);
     var max = Math.max.apply(null, closes);
@@ -3889,7 +3847,7 @@ window._aioBuildSparklineSvg = async function(ticker, opts) {
     var pctChg = closes.length >= 2 ? ((closes[closes.length-1] - closes[0]) / closes[0]) * 100 : 0;
     var color = pctChg >= 0 ? '#3ddba5' : '#ff5b50'; // green/red
     var areaPath = path + ' L' + pts[pts.length-1][0].toFixed(1) + ',' + (height - padY).toFixed(1) + ' L' + pts[0][0].toFixed(1) + ',' + (height - padY).toFixed(1) + ' Z';
-    var safeLabel = (typeof escHtml === 'function' ? escHtml(label) : label);
+    var safeLabel = escHtml(label); // js/aio-data.js; this file loads lazily after boot
     var pctText = (pctChg >= 0 ? '+' : '') + pctChg.toFixed(2) + '%';
     var last = closes[closes.length - 1];
     var lastText = last >= 1000 ? last.toFixed(0) : last.toFixed(2);

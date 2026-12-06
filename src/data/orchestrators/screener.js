@@ -1,4 +1,4 @@
-import { normalizeScreener } from '../normalize/screener.js';
+import { normalizeScreenerRow, screenerEnvelope } from '../normalize/screener.js';
 import { yieldToMain } from '../../platform/lifecycle.js';
 import { deriveScreenerSetupProfile } from '../../domain/screener/setup-profile.js';
 import { calculationRow, createScreenDefinition, stableHash } from '../contracts/screener.js';
@@ -58,9 +58,12 @@ export function createScreenerOrchestrator({ provider, commands, getState = () =
       if (disposed || thisGeneration !== generation || scope?.signal?.aborted || error?.name === 'AbortError') return null;
       throw error;
     }
-    if (disposed || thisGeneration !== generation || (scope && !scope.isCurrent())) return null;
-    const normalized = normalizeScreener(raw, { rowCache: normalizedRowCache });
-    if (scope && !scope.isCurrent()) return null;
+    const isLive = () => !disposed && thisGeneration === generation && !(scope && !scope.isCurrent());
+    if (!isLive()) return null;
+    // The same rows normalizeScreener returns, mapped in chunks: one pass over the whole universe is a long task of its own.
+    const normalizedRows = Array.isArray(raw?.rows) ? await mapInChunks(raw.rows, (row) => normalizeScreenerRow(row, normalizedRowCache), isLive) : [];
+    if (!normalizedRows || !isLive()) return null;
+    const normalized = screenerEnvelope(raw, normalizedRows.filter((row) => row.symbol));
     const context = rankingContext?.() || {};
     const derivationKey = JSON.stringify([
       normalized.revision || null, normalized.metadata?.universeScope || null, normalized.metadata?.fundamentalCoveragePct ?? null,
@@ -71,7 +74,6 @@ export function createScreenerOrchestrator({ provider, commands, getState = () =
       && derivedAt - lastDerivation.derivedAt < DERIVATION_REUSE_MAX_MS && sameRows(lastDerivation.rows, normalized.rows)) {
       return null;
     }
-    const isLive = () => !disposed && thisGeneration === generation && !(scope && !scope.isCurrent());
     // calculationRow is pure on the normalized row, and a quotes-only read hands back unchanged rows as the same
     // objects, so only rows whose quote changed are re-gated.
     const calculationRows = await mapInChunks(normalized.rows, (row) => {

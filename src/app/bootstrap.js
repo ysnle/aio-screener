@@ -86,8 +86,8 @@ import { installTermMarks } from '../ui/components/term-marks.js';
 import { installValueBasis } from '../ui/components/value-basis.js';
 import { buildEvidenceContext } from '../ai/context-builder.js';
 import { createEvidenceRetriever } from '../ai/retrieval/evidence.js';
-// createAIAnswerOrchestrator (../ai/orchestrator/answer-orchestrator.js) loads with the AI panel (v59.70 P4, below).
-import { createEvidenceDocument, evaluateResearchEvidenceFloor, normalizeResearchExecutionResult } from '../ai/research/evidence.js';
+// createAIAnswerOrchestrator (../ai/orchestrator/answer-orchestrator.js) loads with the AI panel (v59.70 P4, below), and
+// the research evidence floor and conduct policy behind AIO_ARCH load with it.
 import { createLazyPage, createRouteRegistry, createLifecycleRouter } from './router.js';
 import { splitRouteHash } from '../platform/route-hash.js';
 import { syncKnowledgeRouteContext } from '../ui/navigation/knowledge-route-state.js';
@@ -125,6 +125,8 @@ installChatLoader(window, document, { onLoaded: () => {
   }).catch(() => { /* the panel reports the failed dispatch */ }),
   // The request/response pipeline the chat send waits for (src/app/compatibility-globals.js, loaded on first read).
   window._aioAIPipelineReady,
+  // The news impact vector the panel's news lines read (_aioGetNewsTranslation -> calcNewsImpactVector).
+  window.AIO?.loadNewsSelection?.().catch(() => { /* the news lines go without the impact vector */ }),
   // The 맞춤 profile and the touch chip fold live in the panel, outside the boot module budget. v59.70 (D1):
   // they load with the panel script, and the queued calls replay after them, so the first question carries the profile.
   import('../ui/components/ai-profile.js').then(({ installAIProfile }) => installAIProfile(window, document, { storage: (() => { try { return window.localStorage; } catch (_) { return null; } })() })).catch(() => { /* answers fall back to the unset-profile line */ }),
@@ -140,7 +142,6 @@ import { ROUTE_IDS } from './routes.js';
 import { VERTICAL_SLICE_CONTRACTS, auditVerticalSliceContracts, getVerticalSliceContract } from './vertical-slices.js';
 import { PAGE_DATA_TIMELINE_CONTRACTS, auditPageDataTimelines, evaluatePageDataTimeline } from '../data/contracts/page-timeline.js';
 import { CAPABILITY_MANIFEST_VERSION, getCapability, getCapabilityManifest, auditCapabilityClaims } from '../domain/content/capability-manifest.js';
-import { classifyAIConduct, buildScopedConductFallback, getAIConductPolicy } from '../ai/policy/conduct.js';
 import { coalesceMicrotask, createDeferredTaskQueue, yieldToMain } from '../platform/lifecycle.js';
 import { renderPageSources } from '../ui/components/page-sources.js';
 import { syncHomeQuoteRow } from '../ui/components/home-kpi-trend.js';
@@ -384,10 +385,14 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   // facades below answer null; the panel's queued calls replay only after it is ready.
   let aiOrchestrator = null;
   let aiOrchestratorPending = null;
+  let aiPolicy = null; // research/evidence.js and policy/conduct.js, read by the AIO_ARCH members below
   const loadAIOrchestrator = () => aiOrchestratorPending || (aiOrchestratorPending = Promise.all([
     import('../ai/orchestrator/answer-orchestrator.js'),
-    import('../ai/retrieval/knowledge.js')
-  ]).then(([{ createAIAnswerOrchestrator }, { createAIKnowledgeRetriever }]) => {
+    import('../ai/retrieval/knowledge.js'),
+    import('../ai/research/evidence.js'),
+    import('../ai/policy/conduct.js')
+  ]).then(([{ createAIAnswerOrchestrator }, { createAIKnowledgeRetriever }, evidence, conduct]) => {
+    aiPolicy = { ...evidence, ...conduct };
     // S5 (ADR-0003): the AI retriever reads the index through the data layer's loader (revalidated: no-cache, and force so
     // the retriever's own retry after a failed or timed-out load really asks again).
     const knowledgeFetch = (url, init) => fetchImpl(url, { ...init, cache: 'no-cache' });
@@ -602,8 +607,11 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     loader: () => import('../ui/pages/guide.js'),
     factory: ({ createGuidePage }) => createGuidePage({ documentRef })
   });
-  modules['market-news'] = createLazyPage({ route: 'market-news', loader: () => import('../ui/pages/news.js'), factory: ({ createNewsPage }) => createNewsPage({ root, documentRef, store, route: 'market-news' }) });
-  modules.briefing = createLazyPage({ route: 'briefing', loader: () => import('../ui/pages/news.js'), factory: ({ createNewsPage }) => createNewsPage({ root, documentRef, store, route: 'briefing' }) });
+  // The news surface models (AIO.buildNewsSurfaceModel) load beside the page: withNewsSelection() starts that load as the
+  // page import starts and the page resolves after both. A failed load leaves the page without them.
+  const withNewsSelection = () => { const ready = Promise.resolve(root?.AIO?.loadNewsSelection?.()).catch(() => null); return (page) => ready.then(() => page); };
+  modules['market-news'] = createLazyPage({ route: 'market-news', loader: () => import('../ui/pages/news.js').then(withNewsSelection()), factory: ({ createNewsPage }) => createNewsPage({ root, documentRef, store, route: 'market-news' }) });
+  modules.briefing = createLazyPage({ route: 'briefing', loader: () => import('../ui/pages/news.js').then(withNewsSelection()), factory: ({ createNewsPage }) => createNewsPage({ root, documentRef, store, route: 'briefing' }) });
   modules.macro = createLazyPage({ route: 'macro', loader: () => import('../ui/pages/market.js'), factory: ({ createMarketSlicePage }) => createMarketSlicePage({ documentRef, store, route: 'macro' }) });
   modules.charts = createLazyPage({ route: 'charts', loader: () => import('../ui/pages/charts.js'), factory: ({ createChartsPage }) => createChartsPage({ root, documentRef, store, route: 'charts' }) }); // 기술적 분석
   modules.fxbond = createLazyPage({ route: 'fxbond', loader: () => import('../ui/pages/market.js'), factory: ({ createMarketSlicePage }) => createMarketSlicePage({ documentRef, store, route: 'fxbond' }) });
@@ -1213,14 +1221,15 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       ,validateAIResearch: (questionPlan = null) => aiOrchestrator ? aiOrchestrator.validateResearch(questionPlan || aiOrchestrator.getLastPlan()) : null
       ,getAIResearchCapability: (input = {}) => aiOrchestrator ? aiOrchestrator.getResearchCapability(input) : null
       ,validateAIResearchCapability: (capability = null) => aiOrchestrator ? aiOrchestrator.validateResearchCapability(capability) : null
-      ,createAIResearchEvidenceDocument: (input = {}) => createEvidenceDocument(input)
-      ,normalizeAIResearchExecutionResult: (result = {}) => normalizeResearchExecutionResult(result)
-      ,evaluateAIResearchEvidenceFloor: (input = {}) => evaluateResearchEvidenceFloor(input)
+      // The research and conduct members answer once the orchestrator has loaded (null before, like planAIQuestion).
+      ,createAIResearchEvidenceDocument: (input = {}) => aiPolicy ? aiPolicy.createEvidenceDocument(input) : null
+      ,normalizeAIResearchExecutionResult: (result = {}) => aiPolicy ? aiPolicy.normalizeResearchExecutionResult(result) : null
+      ,evaluateAIResearchEvidenceFloor: (input = {}) => aiPolicy ? aiPolicy.evaluateResearchEvidenceFloor(input) : null
       ,parseAIAnswerPlan: (text, options = {}) => aiOrchestrator ? aiOrchestrator.parseAnswerPlanText(text, options) : null
        ,renderAIAnswerPlan: (plan, options = {}) => aiOrchestrator ? aiOrchestrator.renderAnswerPlan(plan, options) : ''
-      ,classifyAIConduct
-      ,buildScopedConductFallback
-      ,getAIConductPolicy
+      ,classifyAIConduct: (input) => aiPolicy ? aiPolicy.classifyAIConduct(input) : null
+      ,buildScopedConductFallback: (audit) => aiPolicy ? aiPolicy.buildScopedConductFallback(audit) : null
+      ,getAIConductPolicy: () => aiPolicy ? aiPolicy.getAIConductPolicy() : null
     ,navigate: (route, ...args) => legacy.navigate(route, ...args)
     // RM-03: single-implementation trading-score model. js/aio-core.js's computeTradingScore
     // wrapper calls this instead of keeping its own copy of the scoring formula (R352/F-03: legacy
