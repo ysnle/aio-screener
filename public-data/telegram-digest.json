@@ -1,47 +1,47 @@
 {
-  "generatedAt": "2026-12-06T22:51:42.014Z",
-  "attemptedAt": "2026-12-06T22:51:42.014Z",
-  "lastSuccessfulAt": "2026-12-06T22:51:42.014Z",
+  "generatedAt": "2026-12-06T23:22:16.448Z",
+  "attemptedAt": "2026-12-06T23:22:16.448Z",
+  "lastSuccessfulAt": "2026-12-06T23:22:16.448Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-22T22:51:36.031Z",
-  "until": "2026-12-06T22:51:36.031Z",
+  "since": "2026-11-22T23:22:09.829Z",
+  "until": "2026-12-06T23:22:09.829Z",
   "current24hWindow": {
-    "start": "2026-12-04T23:00:00.000Z",
-    "end": "2026-12-05T23:00:00.000Z",
+    "start": "2026-12-05T23:00:00.000Z",
+    "end": "2026-12-06T23:00:00.000Z",
     "policy": "kst-0800-completed-24h"
   },
   "current24hCoverage": {
-    "observedCount": 111,
-    "eligibleTextCount": 110,
+    "observedCount": 114,
+    "eligibleTextCount": 112,
     "channelCounts": {
-      "insidertracking": 64,
-      "HANAchina": 35,
-      "bornlupin": 12
+      "HANAchina": 45,
+      "bornlupin": 16,
+      "insidertracking": 53
     },
     "lastPostIds": [
-      "insidertracking/71038",
-      "insidertracking/71037",
-      "insidertracking/71036",
-      "insidertracking/71035",
-      "insidertracking/71034",
-      "insidertracking/71033",
-      "insidertracking/71032",
-      "insidertracking/71031",
-      "insidertracking/71030",
-      "insidertracking/71029",
-      "HANAchina/73418",
-      "HANAchina/73417",
-      "HANAchina/73416",
-      "HANAchina/73415",
-      "HANAchina/73414",
-      "insidertracking/71028",
-      "insidertracking/71027",
-      "HANAchina/73413",
-      "HANAchina/73412",
-      "HANAchina/73411"
+      "HANAchina/73467",
+      "HANAchina/73466",
+      "bornlupin/21455",
+      "HANAchina/73465",
+      "HANAchina/73464",
+      "HANAchina/73463",
+      "insidertracking/71097",
+      "HANAchina/73462",
+      "insidertracking/71096",
+      "insidertracking/71095",
+      "insidertracking/71094",
+      "HANAchina/73461",
+      "HANAchina/73460",
+      "HANAchina/73459",
+      "HANAchina/73458",
+      "insidertracking/71093",
+      "insidertracking/71092",
+      "insidertracking/71091",
+      "insidertracking/71090",
+      "bornlupin/21454"
     ]
   },
   "source": "telegram-public-mirror",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1041,
-      "freshCount": 36,
-      "eligibleTextCount": 1011,
+      "count": 1042,
+      "freshCount": 37,
+      "eligibleTextCount": 1012,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71097
+      "lastPostId": 71100
     },
     {
       "channel": "bornlupin",
@@ -104,20 +104,20 @@
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21455
+      "lastPostId": 21456
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 815,
-      "freshCount": 38,
-      "eligibleTextCount": 812,
+      "count": 817,
+      "freshCount": 37,
+      "eligibleTextCount": 814,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73465
+      "lastPostId": 73470
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2068,
+  "count": 2071,
   "retainedItemCount": 423,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2068,
-    "eligibleTextCount": 2034,
+    "observedCount": 2071,
+    "eligibleTextCount": 2037,
     "mediaOnlyCount": 34,
     "mediaAttachedCount": 805,
     "photoPostCount": 719,
     "documentPostCount": 2,
     "imageOnlyCount": 10,
-    "highSignalCount": 382,
-    "broadSignalCount": 884,
+    "highSignalCount": 383,
+    "broadSignalCount": 887,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 18.1,
@@ -160,33 +160,34 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 615,
-    "equity": 91,
-    "optical": 24,
-    "power": 216,
-    "macro": 338,
-    "media-only": 34,
-    "geo": 205,
+    "kr-market": 104,
+    "flows": 71,
+    "semi": 617,
+    "power": 218,
+    "earnings": 213,
     "market-note": 774,
+    "ai-policy": 158,
+    "macro": 338,
+    "equity": 90,
+    "optical": 24,
+    "media-only": 34,
+    "geo": 204,
     "credit": 81,
     "japan": 55,
-    "kr-market": 103,
-    "flows": 70,
-    "earnings": 211,
     "healthcare": 71,
-    "ai-policy": 158,
     "crypto": 3,
     "insider": 11
   },
   "tickerCounts": {
+    "TSM": 62,
+    "GOOG": 50,
+    "RL": 1,
     "NVDA": 346,
     "AAPL": 11,
     "AVGO": 14,
-    "TSM": 60,
     "C": 1,
     "BABA": 4,
     "ADBE": 7,
-    "GOOG": 49,
     "000660.KS": 32,
     "TSLA": 48,
     "AMZN": 54,
@@ -277,13 +278,13 @@
   },
   "themes": [
     "Market Notes (774 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
-    "Semiconductors/Memory (615 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
+    "Semiconductors/Memory (617 posts in 14-day research window): 노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상 (노무라증권): 최신 산업 조사 결과, TSMC는 고객사들과 2027년 중반 발효를 목표로 두 번째 파운드리 가격 인상...",
     "Macro/Rates (338 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션 상황이라고 주장하며 높은 금리로 주택시장이 침체되고 다른 산업으로도 피해가 확산될 수 있다고 경고. 금리 인하를...",
-    "AI Power/Grid (216 posts in 14-day research window): >>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을 가능성이 커지고 있음. 미국은 11월 19일부터 인도네시아 등 동남아 4개국으로 향하는 첨단 반도체에 사전...",
-    "Earnings/Corporate (211 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-    "Geopolitics (205 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
+    "AI Power/Grid (218 posts in 14-day research window): >>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을 가능성이 커지고 있음. 미국은 11월 19일부터 인도네시아 등 동남아 4개국으로 향하는 첨단 반도체에 사전...",
+    "Earnings/Corporate (213 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
+    "Geopolitics (204 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
     "AI Policy/Export Controls (158 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-    "Korea Market (103 posts in 14-day research window): >>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
+    "Korea Market (104 posts in 14-day research window): >>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
   ],
   "catalysts": [
     {
@@ -293,8 +294,8 @@
     },
     {
       "key": "TSM",
-      "count": 60,
-      "text": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신 조직 구축에 나섬. 업계에서는 Apple의 진출이 CPO 시장의 빠른 성장을 촉진할 것으로 예상, Apple..."
+      "count": 62,
+      "text": "노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상 (노무라증권): 최신 산업 조사 결과, TSMC는 고객사들과 2027년 중반 발효를 목표로 두 번째 파운드리 가격 인상..."
     },
     {
       "key": "AMZN",
@@ -303,7 +304,7 @@
     },
     {
       "key": "GOOG",
-      "count": 49,
+      "count": 50,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의..."
     },
     {
@@ -363,7 +364,7 @@
       "topics": [
         "geo"
       ],
-      "count": 205,
+      "count": 204,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고..."
     },
     {
@@ -381,8 +382,8 @@
       "topics": [
         "semi"
       ],
-      "count": 615,
-      "focus": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND..."
+      "count": 617,
+      "focus": "노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상 (노무라증권): 최신 산업 조사 결과, TSMC는 고객사들과 2027년 중반 발효를 목표로 두 번째 파운드리 가격 인상..."
     },
     {
       "id": "optical",
@@ -399,7 +400,7 @@
       "topics": [
         "power"
       ],
-      "count": 216,
+      "count": 218,
       "focus": ">>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을 가능성이 커지고 있음. 미국은 11월 19일부터 인도네시아 등 동남아 4개국으로 향하는 첨단 반도체에 사전..."
     },
     {
@@ -417,7 +418,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 103,
+      "count": 104,
       "focus": ">>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
     },
     {
@@ -426,7 +427,7 @@
       "topics": [
         "equity"
       ],
-      "count": 91,
+      "count": 90,
       "focus": "경제 지표 발표 미국 평균 시간당 임금 (Average Hourly Earnings MoM, 11월) ㆍ실제치(Actual): +0.2% ㆍ예상치(Forecast): +0.3% ㆍ이전치(Previous):..."
     },
     {
@@ -444,7 +445,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 211,
+      "count": 213,
       "focus": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     },
     {
@@ -471,7 +472,7 @@
       "topics": [
         "flows"
       ],
-      "count": 70,
+      "count": 71,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/04 (12월 누적) 1위: NVIDIA CORP (16.92%) 2위: DIREX DAI SEMI BE 3X..."
     },
     {
@@ -742,6 +743,25 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "bornlupin/21456",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21456",
+      "datetime": "2026-12-06T23:18:42.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi",
+        "power",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "TSM"
+      ],
+      "summary": "노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상..."
+    },
     {
       "id": "HANAchina/73464",
       "channel": "HANAchina",
@@ -1686,34 +1706,80 @@
       "hasText": true,
       "tickers": [],
       "summary": "AI 구축에서 AI 방어로, Y2K에 버금가는 하드웨어 교체 사이클 전망 - 시트리니 AI의 수학·암호학적 능력이 빠르게 발전하면서 시장의 관심이 ‘AI를 어떻게 구축할 것인가’에서 ‘AI로부터 어떻게 방어할..."
-    },
-    {
-      "id": "bornlupin/21444",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21444",
-      "datetime": "2026-12-06T01:59:05.000Z",
-      "localDateKst": "2026-12-06",
-      "tags": [
-        "credit",
-        "macro",
-        "semi"
-      ],
-      "lead": 1,
-      "score": 95,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "tickers": [
-        "CRWV"
-      ],
-      "summary": "코어위브(CoreWeave, CRWV) CFO 니틴 아그라왈 – 43억 달러 자금조달 관련 발언 코어위브가 성장을 위한 자금을 어떻게 조달하는지 이해하고 싶다면, 이번 주에 확정한 금융조달 조건이 좋은..."
     }
   ],
   "broadItems": [
+    {
+      "id": "bornlupin/21456",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21456",
+      "datetime": "2026-12-06T23:18:42.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi",
+        "power",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "TSM"
+      ],
+      "summary": "노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상..."
+    },
+    {
+      "id": "insidertracking/71100",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71100",
+      "datetime": "2026-12-06T23:09:07.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "ai-policy"
+      ],
+      "score": 54,
+      "hasText": true,
+      "tickers": [
+        "GOOG"
+      ],
+      "summary": "악시오스의 분석을 인용해 미국 국가안보국(NSA)이 AI 보안 분야에 비공개로 깊숙이 관여해 온 것이 트럼프 대통령이 제이 클레이튼 국가정보국장을 ‘초지능 특별태스크포스’ 수장으로 선택한 이유 중 하나일..."
+    },
+    {
+      "id": "HANAchina/73468",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73468",
+      "datetime": "2026-12-06T23:01:50.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi",
+        "power",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 74,
+      "hasText": true,
+      "tickers": [
+        "TSM"
+      ],
+      "summary": ">>노무라 : TSMC, 2027년 파운드리 가격 추가 인상 가능성 (대만공상시보) •노무라증권은 TSMC가 2027년 중반 파운드리 가격을 추가 인상하기 위해 고객사와 협상 중이라고 밝힘. AI 반도체..."
+    },
+    {
+      "id": "HANAchina/73467",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73467",
+      "datetime": "2026-12-06T22:59:05.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "earnings"
+      ],
+      "score": 61,
+      "hasText": true,
+      "tickers": [
+        "RL"
+      ],
+      "summary": ">>중국 젊은층, 가성비 중시…유럽 명품 부진 속 Coach와 Ralph Lauren 등 중가 브랜드 역주행 (대만경제일보 인용) •중국 젊은층이 명품 소비를 중단한 것이 아니라 브랜드 자체보다 디자인,..."
+    },
     {
       "id": "bornlupin/21455",
       "channel": "bornlupin",
@@ -2281,7 +2347,6 @@
         "semi",
         "power"
       ],
-      "lead": 2,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2290,10 +2355,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "지난 12월 1일 UBS 컨퍼런스에서 공개된 마이크론의 낸드 사업 재편 배경과 데이터센터용 SSD 공급 확대, AI 중심의 수익성 개선 전략을 영상으로 정리했습니다.",
       "tickers": [
         "MU"
-      ],
-      "summary": "지난 12월 1일 UBS 컨퍼런스에서 공개된 마이크론의 낸드 사업 재편 배경과 데이터센터용 SSD 공급 확대, AI 중심의 수익성 개선 전략을 영상으로 정리했습니다."
+      ]
     },
     {
       "id": "HANAchina/73442",
@@ -2554,13 +2619,12 @@
       "datetime": "2026-12-06T00:00:39.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "semi",
-        "equity",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": ">>(상세)AMD·Broadcom·Qualcomm CEO, TSMC에 생산능력 확대 요구… AI 주문 수요 강세 부각 (대만경제일보) •TSMC가 4일 미국 애리조나주 Fab21 P5 신규 공장 착공식을...",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2572,8 +2636,7 @@
         "AMZN",
         "TSM",
         "QCOM"
-      ],
-      "summary": ">>(상세)AMD·Broadcom·Qualcomm CEO, TSMC에 생산능력 확대 요구… AI 주문 수요 강세 부각 (대만경제일보) •TSMC가 4일 미국 애리조나주 Fab21 P5 신규 공장 착공식을..."
+      ]
     },
     {
       "id": "HANAchina/73425",
@@ -2582,21 +2645,19 @@
       "datetime": "2026-12-05T23:57:34.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "semi",
-        "kr-market",
-        "flows"
+        "semi"
       ],
-      "lead": 1,
       "score": 80,
       "hasText": true,
+      "summary": ">>(요약) TSMC 미국 신규 공장 착공, 트럼프 투자 규모 4,000억 달러까지 확대 언급 (대만경제일보) •TSMC 애리조나 공장이 현지시간 4일 착공식을 개최. 웨이저자 TSMC 회장은 피닉스 공장이...",
+      "lead": 1,
       "tickers": [
         "AMD",
         "AAPL",
         "AVGO",
         "TSM",
         "QCOM"
-      ],
-      "summary": ">>(요약) TSMC 미국 신규 공장 착공, 트럼프 투자 규모 4,000억 달러까지 확대 언급 (대만경제일보) •TSMC 애리조나 공장이 현지시간 4일 착공식을 개최. 웨이저자 TSMC 회장은 피닉스 공장이..."
+      ]
     },
     {
       "id": "insidertracking/71049",
@@ -4900,14 +4961,13 @@
       "localDateKst": "2026-12-04",
       "tags": [
         "earnings",
-        "macro",
         "semi"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
-      "tickers": [],
-      "summary": "난야테크 매출 급등! 13개월 연속 사상 최고치 경신… DRAM 시장 수요 지속 성장 반영 1. 11월 및 누적 실적 DRAM 대기업 난야테크는 DRAM 가격 상승과 장기계약 재계약 효과에 힘입어 올해 분기별..."
+      "summary": "난야테크 매출 급등! 13개월 연속 사상 최고치 경신… DRAM 시장 수요 지속 성장 반영 1. 11월 및 누적 실적 DRAM 대기업 난야테크는 DRAM 가격 상승과 장기계약 재계약 효과에 힘입어 올해 분기별...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/70903",
@@ -7176,65 +7236,6 @@
       ]
     },
     {
-      "id": "insidertracking/70752",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70752",
-      "datetime": "2026-12-02T07:30:19.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "macro",
-        "japan"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "미국 연방준비제도(Fed)의 매파적 기조로 달러화가 다시 강세를 보이면서 일본은행의 통화정책 부담이 확대되는 중. 시장 분석기관들은 엔화 약세를 방어하기 위해 일본은행이 더욱 명확한 정책 신호와 강도 높은...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73207",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73207",
-      "datetime": "2026-12-02T07:20:54.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 56,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>DeepSeek, Ascend 950DT 추론 성능이 B200의 약 40% 수준이라고 공개 •12월 1일, DeepSeek는 Huawei Ascend를 지원하는 추론 프레임워크 DeepInfer를...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/73205",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73205",
-      "datetime": "2026-12-02T07:15:40.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "•중국 중한 반도체 ETF(513310)의 거래대금이 4거래일 연속 400억위안(한화 8조원)을 상회 •최신 프리미엄율은 6%. 해당 ETF는 4거래일 연속 이례적으로 큰 거래량을 기록중",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21391",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21391",
@@ -8514,135 +8515,703 @@
       "tickers": [
         "GS"
       ]
-    },
-    {
-      "id": "bornlupin/21283",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21283",
-      "datetime": "2026-11-25T22:21:28.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "macro",
-        "earnings"
-      ],
-      "score": 67,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "UBS: 당사는 최근의 강한 월간 상승세에 대해 시장의 다른 시각보다 덜 우려하고 있습니다 최근 고객들과의 논의에 따르면, 헤드라인(전체) 및 근원(Core) CPI가 3개월 연속 시장 예상치(컨센서스)를...",
-      "tickers": []
     }
   ],
   "current24hItems": [
     {
-      "id": "insidertracking/71037",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71037",
-      "datetime": "2026-12-05T22:55:48.000Z",
-      "localDateKst": "2026-12-06",
+      "id": "HANAchina/73467",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73467",
+      "datetime": "2026-12-06T22:59:05.000Z",
+      "localDateKst": "2026-12-07",
       "tags": [
-        "geo"
+        "macro",
+        "earnings"
       ],
-      "score": 60,
+      "score": 61,
       "hasText": true,
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 6일 트럼프 관련 · 트럼프의 직접적인 신규 발언 없음 미국·이란 외교 · 아라그치 이란 외무장관, 미국이 이란의 요구 조건을 수용하면 외교 협상...",
-      "tickers": []
+      "tickers": [
+        "RL"
+      ],
+      "summary": ">>중국 젊은층, 가성비 중시…유럽 명품 부진 속 Coach와 Ralph Lauren 등 중가 브랜드 역주행 (대만경제일보 인용) •중국 젊은층이 명품 소비를 중단한 것이 아니라 브랜드 자체보다 디자인,..."
     },
     {
-      "id": "insidertracking/71036",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71036",
-      "datetime": "2026-12-05T22:53:47.000Z",
-      "localDateKst": "2026-12-06",
+      "id": "bornlupin/21455",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21455",
+      "datetime": "2026-12-06T22:49:52.000Z",
+      "localDateKst": "2026-12-07",
       "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "일론 머스크 “결백이 입증됐다(Vindication).” (3일 전만 해도 미국 의회에서는 젠슨 황을 감옥에 보내야 한다는 목소리가 나왔지만, 오늘 미국 법무부 장관은 미국의 대표적인 시사 프로그램에 출연해..."
+    },
+    {
+      "id": "HANAchina/73464",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73464",
+      "datetime": "2026-12-06T22:42:29.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "optical",
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AAPL",
+        "AVGO",
+        "TSM"
+      ],
+      "summary": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신..."
+    },
+    {
+      "id": "HANAchina/73463",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73463",
+      "datetime": "2026-12-06T22:35:40.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>ECB 관계자 물랭: 12월 금리 인상이 “필요할 수 있어” •유럽중앙은행 정책위원이자 프랑스 중앙은행 총재인 에마뉘엘 물랭은 ECB가 12월 회의에서 정책금리를 인상할 필요가 있을 수 있지만, 빠르게..."
+    },
+    {
+      "id": "HANAchina/73462",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73462",
+      "datetime": "2026-12-06T22:24:51.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "power",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "C",
+        "BABA"
+      ],
+      "summary": ">>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을..."
+    },
+    {
+      "id": "insidertracking/71096",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71096",
+      "datetime": "2026-12-06T22:19:28.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "미국 레딧 관심도는 엔비디아, 비트코인 집중"
+    },
+    {
+      "id": "insidertracking/71094",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71094",
+      "datetime": "2026-12-06T22:12:54.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "credit",
+        "macro",
+        "japan"
+      ],
+      "score": 82,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "뱅크오브아메리카(BofA) 마이클 하트넷: “채권이 버블을 터뜨립니다.” 미국 10년물 국채 실질금리가 2.9%에 도달. • 1990년: 실질금리 4%, 일본 자산 버블 붕괴. • 2000년: 실질금리 4%,..."
+    },
+    {
+      "id": "HANAchina/73459",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73459",
+      "datetime": "2026-12-06T21:56:52.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 56,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>NVIDIA 젠슨 황 CEO, 재차 사임할 것이라는 시장의 예상 확대…2027년 말까지 사임 확률 56% •예측시장 데이터에 따르면, 12월 4일 이후 젠슨 황이 NVIDIA CEO직에서 다시 물러날..."
+    },
+    {
+      "id": "HANAchina/73458",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73458",
+      "datetime": "2026-12-06T21:54:50.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "TSM"
+      ],
+      "summary": "~한국 주요 대기업, '연봉 상위 5위' CTO 적어 TSMC, 최상위 연봉 임원 10명이 기술 계통"
+    },
+    {
+      "id": "insidertracking/71093",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71093",
+      "datetime": "2026-12-06T21:50:00.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 71,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "미 법무부 \"엔비디아·젠슨 황 범죄 증거 없어\" 토드 블랜치 미 법무장관이 NBC 인터뷰에서 \"엔비디아나 젠슨 황이 법을 어겼다고 보지 않는다\"고 밝혔습니다. 엔비디아는 수사 대상이 아닌 증인 자격이고,..."
+    },
+    {
+      "id": "bornlupin/21454",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21454",
+      "datetime": "2026-12-06T21:33:01.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi",
+        "kr-market",
+        "flows"
+      ],
+      "lead": 1,
+      "score": 84,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "블랜치 미 법무장관: \"젠슨 황과 엔비디아의 범죄 증거 '전혀' 없어\" ABC 뉴스 엔비디아(Nvidia)의 첨단 AI 칩이 중국으로 밀반입되고 있다는 우려와 당국의 조사가 이어지는 가운데, 토드 블랜치 미국..."
+    },
+    {
+      "id": "insidertracking/71079",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71079",
+      "datetime": "2026-12-06T21:16:16.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "geo",
+        "power",
+        "earnings",
+        "healthcare"
+      ],
+      "score": 58,
+      "hasText": true,
+      "media": {
+        "kind": "video",
+        "photoCount": 0,
+        "videoCount": 1,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "이스라엘 야권 지도자 가디 아이젠코트는 새 정부 구성을 완료했으며, 네타냐후 총리를 교체하기 위해 이번 주 의회 신임투표를 추진할 것이라고 발표 가디 아이젠코트 성명: > 저는 정부 구성 권한을 부여받은 바로..."
+    },
+    {
+      "id": "insidertracking/71076",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71076",
+      "datetime": "2026-12-06T21:12:14.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "semi",
+        "earnings"
+      ],
+      "score": 72,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "AVGO",
+        "ADBE"
+      ],
+      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 7일(월) ~ 12월 11일(금) 1. 이번 주 핵심 이벤트 • FOMC 기준금리 결정 및 경제전망(SEP) 공개 • 연준 점도표 공개 및 FOMC..."
+    },
+    {
+      "id": "insidertracking/71073",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71073",
+      "datetime": "2026-12-06T21:04:30.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 78,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 7일 트럼프 금리 인하 압박 · 트럼프, 미국의 금리가 지나치게 높다며 연준 비판 · 트럼프, 미국의 무역 지원 없이는 파산할 국가들보다 높은 금리를..."
+    },
+    {
+      "id": "insidertracking/71072",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71072",
+      "datetime": "2026-12-06T21:02:45.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
         "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-      "tickers": []
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션..."
     },
     {
-      "id": "insidertracking/71032",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71032",
-      "datetime": "2026-12-05T13:05:09.000Z",
-      "localDateKst": "2026-12-05",
+      "id": "HANAchina/73457",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73457",
+      "datetime": "2026-12-06T14:38:03.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "market-note"
+        "semi"
       ],
-      "score": 64,
+      "lead": 1,
+      "score": 71,
       "hasText": true,
-      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함....",
       "tickers": [
-        "NVDA",
-        "MSFT",
-        "GOOG"
-      ]
+        "NVDA"
+      ],
+      "summary": ">>미국 법무장관: NVIDIA 또는 젠슨 황의 범죄 혐의를 입증할 증거 없어 •블랜치 법무장관은 법무부가 NVIDIA 또는 젠슨 황이 범죄를 저질렀다는 증거를 확보하지 못했다고 밝힘. 그는 법무부가 “미국..."
     },
     {
-      "id": "insidertracking/71031",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71031",
-      "datetime": "2026-12-05T13:05:08.000Z",
-      "localDateKst": "2026-12-05",
+      "id": "HANAchina/73456",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73456",
+      "datetime": "2026-12-06T13:10:45.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "market-note"
+        "semi",
+        "kr-market"
       ],
-      "score": 64,
+      "lead": 2,
+      "score": 84,
       "hasText": true,
-      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는...",
       "tickers": [
-        "NVDA",
+        "000660.KS"
+      ],
+      "summary": ">>노무라: SK hynix HBM 평균판매가격, 2026년 4분기부터 범용 DRAM 상회 전망 •노무라는 SK hynix의 HBM 평균판매가격(ASP)이 2026년 4분기 GB당 14.1달러에서 2027년..."
+    },
+    {
+      "id": "insidertracking/71071",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71071",
+      "datetime": "2026-12-06T13:09:33.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro"
+      ],
+      "score": 71,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "TSLA"
+      ],
+      "summary": "12월 4일 가상자산 시장의 하루 강제청산 규모가 36억 7,200만 달러에 달하며 역대 5번째로 큰 청산 사태를 기록. 코인글래스가 역대 가상자산 시장 10대 강제청산 사태 순위를 업데이트. 이번 급격한..."
+    },
+    {
+      "id": "HANAchina/73455",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73455",
+      "datetime": "2026-12-06T12:20:52.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "kr-market"
+      ],
+      "lead": 2,
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "000660.KS"
+      ],
+      "summary": ">>SK hynix, 내년 24GB LPDDR5X 생산 중단 예정 (중국언론) •보도에 따르면 SK hynix는 2023년 세계 최초로 양산에 성공한 24GB LPDDR5X DRAM의 생산을 내년에 중단하기로..."
+    },
+    {
+      "id": "HANAchina/73454",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73454",
+      "datetime": "2026-12-06T12:19:01.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "power",
+        "ai-policy",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 62,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "AMZN"
+      ],
+      "summary": ">>머스크: Colossus 2의 IT 전력 용량, 약 30일 내 두 배로 확대 •머스크는 소셜미디어에서 한 게시물을 공유하며 Colossus 2 데이터센터의 IT 전력 용량이 약 30일 내 현재의 두 배..."
+    },
+    {
+      "id": "HANAchina/73451",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73451",
+      "datetime": "2026-12-06T11:08:03.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "lead": 2,
+      "score": 57,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>중국 Moore Threads: 범용 GPU 제품 MTT S5000, 2만 개 납품 완료…대규모 AI 모델 학습 클러스터 가동 •Moore Threads는 공시를 통해 자사의 범용 GPU 제품 MTT..."
+    },
+    {
+      "id": "bornlupin/21453",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21453",
+      "datetime": "2026-12-06T11:00:21.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 92,
+      "hasText": true,
+      "tickers": [
+        "AMD",
         "MSFT",
+        "GOOG",
+        "AMZN",
         "MU"
-      ]
+      ],
+      "summary": "AI 시대의 Y2K 사태, 메모리 반도체 산업에 새로운 성장 기회가 열릴까? 1. 글로벌 양자내성암호(PQC) 전환 가속화 미국 국가안보국(NSA)은 AI 기술 발전에 따른 기존 암호화 시스템의 보안 취약성을..."
     },
     {
-      "id": "insidertracking/71027",
+      "id": "HANAchina/73448",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73448",
+      "datetime": "2026-12-06T10:53:49.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "power",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 69,
+      "hasText": true,
+      "tickers": [
+        "TSM"
+      ],
+      "summary": ">>모어의 법칙 한계 도달…골드만삭스가 제시한 AI 반도체 차세대 고수익 5대 분야 (대만공상시보) •골드만삭스는 2028년 이후 AI 반도체 산업의 핵심 투자 기회가 AI 자본지출의 증가 여부보다 반도체..."
+    },
+    {
+      "id": "bornlupin/21452",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21452",
+      "datetime": "2026-12-06T10:33:26.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "power",
+        "semi",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 69,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "노무라: 2027~2028년 우주 AI 데이터센터(AIDC) 전망 스타십 상단부 회수 성공으로 우주 데이터센터의 경제성이 입증되기 전에 부품 발주가 본격화될 전망 1. 우주 AI 데이터센터, 수주 추적 단계..."
+    },
+    {
+      "id": "insidertracking/71063",
       "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71027",
-      "datetime": "2026-12-05T12:01:38.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/insidertracking/71063",
+      "datetime": "2026-12-06T10:10:55.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "japan"
+      ],
+      "score": 83,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 > 오전 8시~오후 7시 기준 🇺🇸 아메리카 • 트럼프 대통령의 측근들은 엔비디아 관련 논란이 확대될 경우 트럼프 대통령에 대한 탄핵 및 직무 박탈 절차로..."
+    },
+    {
+      "id": "bornlupin/21450",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21450",
+      "datetime": "2026-12-06T09:24:31.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "geo",
+        "optical",
+        "power"
+      ],
+      "lead": 1,
+      "score": 91,
+      "hasText": true,
+      "tickers": [
+        "TSM",
+        "ASX"
+      ],
+      "summary": "골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한..."
+    },
+    {
+      "id": "HANAchina/73445",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73445",
+      "datetime": "2026-12-06T09:23:32.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro",
+        "credit",
+        "semi"
+      ],
+      "lead": 1,
+      "score": 86,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 3,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>BofA 경고: 연준의 금리 인하 재개를 위해 시장은 먼저 한 차례 고통을 겪어야 할 수도 있음 •BofA 하트넷은 8주 연속 방어적 투자 기조를 유지하며, 연준이 다시 금리 인하 기조로 돌아가려면 시장이..."
+    },
+    {
+      "id": "bornlupin/21449",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21449",
+      "datetime": "2026-12-06T09:12:21.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "power",
+        "healthcare"
+      ],
+      "score": 77,
+      "hasText": true,
+      "tickers": [
+        "AMZN"
+      ],
+      "summary": "AWS, 데이터 센터 구축 기간을 12개월로 단축 기존 인프라 최적화를 통해 연간 750MW의 추가 용량 확보도 발표 아마존 웹 서비스(AWS)는 데이터 센터를 건설해 실제 가동하기까지 걸리는 기간을 기존..."
+    },
+    {
+      "id": "bornlupin/21448",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21448",
+      "datetime": "2026-12-06T09:07:23.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "power",
+        "ai-policy",
+        "earnings"
+      ],
+      "score": 95,
+      "hasText": true,
+      "tickers": [],
+      "summary": "AI 구축에서 AI 방어로, Y2K에 버금가는 하드웨어 교체 사이클 전망 - 시트리니 AI의 수학·암호학적 능력이 빠르게 발전하면서 시장의 관심이 ‘AI를 어떻게 구축할 것인가’에서 ‘AI로부터 어떻게 방어할..."
+    },
+    {
+      "id": "insidertracking/71058",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71058",
+      "datetime": "2026-12-06T07:12:31.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
         "semi",
         "power"
       ],
-      "score": 59,
+      "score": 69,
       "hasText": true,
-      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상...",
-      "lead": 2,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "summary": "지난 12월 1일 UBS 컨퍼런스에서 공개된 마이크론의 낸드 사업 재편 배경과 데이터센터용 SSD 공급 확대, AI 중심의 수익성 개선 전략을 영상으로 정리했습니다.",
       "tickers": [
         "MU"
       ]
     },
     {
-      "id": "HANAchina/73413",
+      "id": "HANAchina/73442",
       "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73413",
-      "datetime": "2026-12-05T12:00:41.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/HANAchina/73442",
+      "datetime": "2026-12-06T06:58:28.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "japan",
+        "macro",
+        "kr-market"
+      ],
+      "lead": 1,
+      "score": 55,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>긴급 ‘SOS’ 요청에 나선 베선트, 다급해진 일본…시장은 베선트의 움직임에 주목 •노무라는 미국이 일본의 단독 외환시장 개입을 묵인할 가능성은 있지만, 공동 개입을 단행할 가능성은 낮다고 분석함. 현재..."
+    },
+    {
+      "id": "HANAchina/73441",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73441",
+      "datetime": "2026-12-06T06:38:52.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro",
+        "japan"
+      ],
+      "lead": 2,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": "•BOJ는 일본 정부에 오는 12월 17~18일 열리는 차기 금융정책결정회의에서 현재 1.25%인 정책금리를 1.5%로 인상할 계획이라고 통보 (중국언론)"
+    },
+    {
+      "id": "HANAchina/73438",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73438",
+      "datetime": "2026-12-06T05:17:29.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
         "market-note"
       ],
-      "score": 52,
+      "score": 59,
       "hasText": true,
-      "summary": ">>방향 전환! : 글로벌 대형 연기금, 미국 자산 이탈 가속화 •기관 보고서에 따르면 글로벌 대형 연기금의 약 4분의 3이 최대 10%의 자산을 미국 시장에서 회수해 유럽과 신흥시장으로 이동시킨 것으로...",
-      "tickers": []
+      "tickers": [
+        "TSLA"
+      ],
+      "summary": ">>Tesla Model Y L 출시 기념판 미국 판매 시작 가격 6만3,990달러로 인상 •현지 12월 5일, Tesla 미국 공식 홈페이지에 따르면 Model Y L 출시 기념판의 시작 가격이..."
     },
     {
-      "id": "HANAchina/73412",
+      "id": "HANAchina/73436",
       "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73412",
-      "datetime": "2026-12-05T11:56:59.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/HANAchina/73436",
+      "datetime": "2026-12-06T04:11:50.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "semi"
+        "macro",
+        "geo",
+        "semi",
+        "equity"
       ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "listTickers": [
+        "NVDA",
+        "TSLA",
+        "AVGO",
+        "TSM",
+        "ADBE",
+        "COST",
+        "SNPS",
+        "CIEN",
+        "LULU",
+        "AZO",
+        "BIDU"
+      ],
+      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
+    },
+    {
+      "id": "HANAchina/73435",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73435",
+      "datetime": "2026-12-06T04:08:59.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "equity"
+      ],
+      "lead": 1,
       "score": 76,
       "hasText": true,
       "media": {
@@ -8651,664 +9220,139 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>번스타인: DeepSeek와 Huawei의 협력, 중국 내 NVIDIA CUDA의 해자를 무너뜨림 (중국언론) •번스타인은 DeepSeek와 Huawei가 소프트웨어와 하드웨어의 공동 최적화를 통해...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/73411",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73411",
-      "datetime": "2026-12-05T11:55:43.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi",
-        "power"
       ],
-      "score": 84,
-      "hasText": true,
-      "summary": ">>(요약) 한국 최대 해외 인수합병 사례! 삼성전자, Modexus와 150억 달러 규모 인수 협상… 데이터센터 냉각 시스템 시장 진출 (중국언론) •삼성전자가 데이터센터 냉각 시스템 제조업체 Modexus...",
-      "tickers": [
-        "005930.KS"
-      ]
+      "summary": ">>엔비디아 최상위 GPU 가격 첫 전월비 하락, 수요 붕괴인가? 머스크 “컴퓨팅 시장은 현재 두 개로 분화” •SemiAnalysis, 엔비디아 최상위 칩인 B300과 GB300의 임대 가격이 11월..."
     },
     {
-      "id": "HANAchina/73410",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73410",
-      "datetime": "2026-12-05T11:53:43.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "earnings",
-        "ai-policy"
-      ],
-      "score": 92,
-      "hasText": true,
-      "summary": ">>OpenAI 광고 매출 연환산 30억 달러의 계산 방식은? 쇼핑 성수기 하루 실적을 연간으로 환산 (대만경제일보) •OpenAI CFO 사라 프라이어는 ChatGPT 광고 사업의 연환산 매출이 30억...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73409",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73409",
-      "datetime": "2026-12-05T11:44:50.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "earnings",
-        "semi",
-        "ai-policy"
-      ],
-      "score": 91,
-      "hasText": true,
-      "summary": ">>NVIDIA, 대만발 제품 출하 재조사…분기 매출 303억 달러 관련 영향 주목 (대만경제일보) •NVIDIA가 내부통제 중대 결함으로 분기보고서 제출을 연기한 가운데, 대만에서 출하된 일부 수출통제 대상...",
-      "lead": 3,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/71024",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71024",
-      "datetime": "2026-12-05T11:28:13.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 53,
-      "hasText": true,
-      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71022",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71022",
-      "datetime": "2026-12-05T11:09:30.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 65,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지...",
-      "tickers": []
-    },
-    {
-      "id": "bornlupin/21439",
+      "id": "bornlupin/21446",
       "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21439",
-      "datetime": "2026-12-05T11:06:42.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/bornlupin/21446",
+      "datetime": "2026-12-06T03:50:19.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "semi"
+        "market-note"
       ],
-      "lead": 1,
-      "score": 88,
+      "score": 72,
       "hasText": true,
       "tickers": [
-        "NVDA",
         "MSFT",
         "GOOG",
         "AMZN"
       ],
-      "summary": "엔비디아 AI 공급망 출하 전면 중단설 부인…일부 고객만 출하 중단, 나머지는 정상 대만 공급망 업체들은 엔비디아의 글로벌 AI 서버 출하 전면 중단설을 부인. 중국 우회 수출 등 규제 관련 의심이 있는 일부..."
+      "summary": "마이크로소프트 커머셜 비즈니스 CEO 저드슨 알토프(Judson Althoff) 지난 일주일 동안 고객들과의 대화에서 암호학이 지속적으로 주요 화두가 된 것은 놀라운 일이 아닙니다. 양자컴퓨팅과 AI는 우리의..."
     },
     {
-      "id": "HANAchina/73408",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73408",
-      "datetime": "2026-12-05T11:03:38.000Z",
-      "localDateKst": "2026-12-05",
+      "id": "insidertracking/71052",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71052",
+      "datetime": "2026-12-06T02:52:49.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "ai-policy",
-        "equity"
-      ],
-      "score": 70,
-      "hasText": true,
-      "summary": ">>2027년 1조 달러 넘는 ‘주주 보호예수 해제’가 미국 증시에 충격 줄 가능성 •Anthropic과 SpaceX가 올해 합산 약 1,800억 달러 규모의 초대형 IPO를 완료한 데 이어, 내년...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73405",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73405",
-      "datetime": "2026-12-05T10:22:58.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi",
-        "equity"
-      ],
-      "score": 93,
-      "hasText": true,
-      "summary": ">>SpaceX 100만기 위성 사업의 잠재력: 반도체·PCB·광통신 등 위성 1기당 5대 핵심 사업 기회 (대만공상시보) •2026년 11월 미국 FCC가 SpaceX의 최대 100만 기 위성 기반...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73404",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73404",
-      "datetime": "2026-12-05T10:10:08.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 55,
       "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>DeepSeek를 순환형 트랜스포머로 개조, GPU 4장으로 8회 반복 연산 구현 •캘리포니아대학교 샌디에이고 캠퍼스(UCSD), 칭화대, 난징대 등의 연구진이 DeepSeek V4.1-Flash를 순환형...",
-      "lead": 1,
+      "summary": "미국 상원 청문회 이후 예측시장에서는 젠슨 황의 두 번째 사임 가능성에 대한 베팅이 늘어나고 있는데요. 관련 내용을 영상으로 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프를 구간별로...",
       "tickers": []
     },
     {
-      "id": "insidertracking/71020",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71020",
-      "datetime": "2026-12-05T10:04:53.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "japan",
-        "kr-market",
-        "flows"
-      ],
-      "score": 60,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,...",
-      "lead": 3,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73403",
+      "id": "HANAchina/73431",
       "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73403",
-      "datetime": "2026-12-05T09:58:35.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/HANAchina/73431",
+      "datetime": "2026-12-06T02:43:44.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
         "macro",
-        "japan"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>노무라: BOJ의 명시적 금리인상 신호에도 엔화 약세 지속, 미국 재무부는 일본의 단독 외환시장 개입을 사실상 묵인했을 가능성 •우에다 가즈오 일본은행 총재의 이번 주 발언이 12월 금리인상을 예고한...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71018",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71018",
-      "datetime": "2026-12-05T09:35:18.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
-      "tickers": [
-        "NVDA",
-        "TSM"
-      ]
-    },
-    {
-      "id": "HANAchina/73402",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73402",
-      "datetime": "2026-12-05T09:03:11.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>‘무어의 장벽’을 넘어라 - 골드만삭스: 2028년 이후 반도체의 ‘황금 투자 분야’는 이러한 기술적 병목 (중국언론) •골드만삭스는 단일 칩의 미세화가 물리적 한계에 근접하면서 반도체 산업이 시스템...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73400",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73400",
-      "datetime": "2026-12-05T08:53:54.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 54,
-      "hasText": true,
-      "summary": ">>(요약) Morgan Stanley, CATL 목표주가 12% 하향…가격 인하로 공급과잉 해소, 2027년은 이익 저점 •Morgan Stanley는 CATL이 수요 약화 때문이 아니라 ESS 부문의 과잉...",
-      "tickers": [
-        "MS"
-      ]
-    },
-    {
-      "id": "insidertracking/71014",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71014",
-      "datetime": "2026-12-05T07:30:13.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "video",
-        "photoCount": 0,
-        "videoCount": 1,
-        "documents": []
-      },
-      "summary": "트럼프: “엔비디아는 젠슨 황이 전부다. 모든 것이 그에게 달려 있다. 그가 없다면 엔비디아는 존재하지 않을 것이라고 생각한다.” “젠슨 황이 없다면 엔비디아는 몇 년 안에 사라질 수도 있다.”",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/73399",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73399",
-      "datetime": "2026-12-05T07:14:07.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
-      "lead": 1,
-      "tickers": [
-        "AAPL",
-        "SNDK",
-        "285A.T",
-        "005930.KS",
-        "000660.KS"
-      ]
-    },
-    {
-      "id": "HANAchina/73398",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73398",
-      "datetime": "2026-12-05T07:08:22.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 70,
-      "hasText": true,
-      "summary": ">>순진한 것인가, 무지한 것인가? NYT “젠슨 황의 증언에서 드러난 대중국 인식의 허점” (대만경제일보) •엔비디아 CEO 젠슨 황은 지난 3일 상원 은행위원회의 강도 높은 질의에 답하면서 회사의 새로운...",
-      "tickers": [
-        "NVDA",
-        "TSM"
-      ]
-    },
-    {
-      "id": "HANAchina/73397",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73397",
-      "datetime": "2026-12-05T07:01:45.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "earnings",
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-      "lead": 2,
-      "tickers": [
-        "NVDA",
-        "AVGO",
-        "TSM",
-        "ORCL"
-      ]
-    },
-    {
-      "id": "insidertracking/71011",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71011",
-      "datetime": "2026-12-05T06:57:46.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "젠슨 황은 선서 증언에서 “저는 유니트리를 직접 만난 적이 없습니다”라고 발언. 그러나 젠슨 황이 2025년 1월 19일 유니트리 CEO와 회동했다며 관련 사진을 공개.",
-      "tickers": []
-    },
-    {
-      "id": "bornlupin/21437",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21437",
-      "datetime": "2026-12-05T05:30:01.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "lead": 1,
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "tickers": [
-        "NVDA"
-      ],
-      "summary": "루머) 시타델(Citadel), 엔비디아(NVDA) 콜옵션 3,300만 달러 규모 매수설 시타델이 엔비디아의 2027년 2월 만기, 행사가 150달러인 콜옵션을 3,300만 달러 규모로 매수한 주체인 것으로 알려짐."
-    },
-    {
-      "id": "bornlupin/21436",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21436",
-      "datetime": "2026-12-05T05:23:38.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "credit",
-        "semi",
-        "power"
-      ],
-      "score": 82,
-      "hasText": true,
-      "tickers": [],
-      "summary": "2026년 마이애미 G20 정상회의 및 주요 투자행사 일정 12월 12일(토) – 글로벌 국부펀드 라운드테이블 * 현지시간: 14:00~17:30 * 한국시간: 12월 13일 04:00~07:30 * 미국..."
-    },
-    {
-      "id": "insidertracking/71010",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71010",
-      "datetime": "2026-12-05T05:20:52.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": "젠슨황, 美하원 청문회서 \"모른다\" 260회…\"메시지 주기적 삭제\"(종합) | 연합뉴스 청문위원 \"기억 장애 있나\" 묻기도",
-      "tickers": []
-    },
-    {
-      "id": "bornlupin/21435",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21435",
-      "datetime": "2026-12-05T05:12:02.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "geo",
-        "semi",
-        "power",
-        "ai-policy"
-      ],
-      "score": 80,
-      "hasText": true,
-      "tickers": [],
-      "summary": "골드만삭스) 미·중 관계의 핵심으로 부상한 AI 컴퓨팅 규제 미국의 AI 칩·데이터센터 접근 규제 - 미 상무부(BIS)는 11월 19일부터 중국 기업의 첨단 칩·서버 원격 접근을 제한. - 중국 기업에..."
-    },
-    {
-      "id": "HANAchina/73394",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73394",
-      "datetime": "2026-12-05T04:36:33.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 65,
-      "hasText": true,
-      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73393",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73393",
-      "datetime": "2026-12-05T04:30:53.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 67,
-      "hasText": true,
-      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의...",
-      "tickers": [],
-      "listTickers": [
-        "AMD",
-        "AMAT",
-        "AAPL",
-        "AVGO",
-        "TSM",
-        "QCOM"
-      ]
-    },
-    {
-      "id": "bornlupin/21434",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21434",
-      "datetime": "2026-12-05T02:49:32.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "lead": 1,
-      "score": 51,
-      "hasText": true,
-      "tickers": [
-        "TSM"
-      ],
-      "summary": "\"남은 웨이퍼 없다!\" 웨이저자, 3대 장비사 지목… 고객사엔 \"TSMC 압박 말라\" 고객사 향한 메시지: 웨이저자 회장 겸 CEO는 배정할 여유 웨이퍼가 더 이상 없다며, TSMC를 압박하지 말고 장비..."
-    },
-    {
-      "id": "HANAchina/73389",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73389",
-      "datetime": "2026-12-05T02:45:36.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "earnings",
-        "power",
-        "ai-policy",
-        "equity"
-      ],
-      "score": 78,
-      "hasText": true,
-      "summary": ">>매출 예상치를 밑돌자 다급해진 OpenAI: 상장 직전 ‘신규 고객 유치’를 포기하고 매출 확대에 전력 •2027년 IPO를 준비하는 가운데 OpenAI는 직원들에게 주간 활성 사용자 수와 같은 ‘대리...",
-      "lead": 4,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73388",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73388",
-      "datetime": "2026-12-05T02:42:37.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 79,
-      "hasText": true,
-      "summary": ">>지붕 새는 집에 폭우까지 : 엔비디아 CUDA, GitHub에서 오픈소스로 공개 (중국언론) •엔비디아가 여론의 비판에 직면한 가운데 GitHub에 EwokOS 프로젝트가 등장함. 한 중국 개발자가 8년간...",
-      "lead": 1,
-      "tickers": [
-        "NVDA",
-        "AVGO",
-        "QCOM"
-      ]
-    },
-    {
-      "id": "bornlupin/21433",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21433",
-      "datetime": "2026-12-05T02:34:39.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi",
-        "ai-policy"
-      ],
-      "lead": 1,
-      "score": 94,
-      "hasText": true,
-      "tickers": [
-        "AMD",
-        "AVGO",
-        "TSM"
-      ],
-      "summary": "TSMC 피닉스 P5 신공장 착공… 애플·AMD·브로드컴 등 한목소리로 \"더 많은 생산능력\" 요청 TSMC가 미국 현지시간 4일 애리조나주 피닉스에서 팹21(Fab21) P5 신공장 착공식을 개최했다 . 이날..."
-    },
-    {
-      "id": "insidertracking/71005",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71005",
-      "datetime": "2026-12-05T01:43:06.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 71,
-      "hasText": true,
-      "summary": "엔비디아가 사내 규정 위반 가능성과 관련해 아제이 K. 푸리와 슈퍼마이크로 전 영업 책임자 간의 관계를 조사 중.",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "bornlupin/21432",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21432",
-      "datetime": "2026-12-05T01:38:25.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "healthcare"
-      ],
-      "score": 52,
-      "hasText": true,
-      "tickers": [
-        "LLY",
-        "PFE",
-        "NVO"
-      ],
-      "summary": "일라이 릴리, 중국에 경구용 비만 치료제 출시 중국 공식 출시 및 유통: 일라이 릴리(Eli Lilly)는 12월 4일(금) 성명을 통해 경구용 비만 치료제를 중국에 공식 출시했다고 발표했습니다. 초기 물량은..."
-    },
-    {
-      "id": "bornlupin/21431",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21431",
-      "datetime": "2026-12-05T01:28:17.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi",
-        "geo",
-        "ai-policy"
-      ],
-      "lead": 1,
-      "score": 96,
-      "hasText": true,
-      "tickers": [
-        "NVDA"
-      ],
-      "summary": "엔비디아(NVDA), 10-Q 제출 지연 공시 2026년 12월 4일 미국시간 / 12월 5일 한국시간 엔비디아는 2026년 10월 25일 종료된 FY2027 3분기 분기보고서(10-Q)를 법정 기한 내..."
-    },
-    {
-      "id": "HANAchina/73385",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73385",
-      "datetime": "2026-12-05T01:19:30.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "•Nvidia CEO 젠슨 황의 비공개 증언 기록에 따르면, 증언 과정에서 “기억나지 않는다”고 총 138회, “모르겠다”고 122회 답했음",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "bornlupin/21430",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21430",
-      "datetime": "2026-12-05T01:00:37.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 74,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "tickers": [
-        "GOOG"
-      ],
-      "summary": "순다르 피차이 구글 CEO 2주 전 Gemini 4 Neon을 출시한 이후 놀라운 성장 모멘텀을 확인하고 있습니다. Neon은 API 누적 처리량 100조 토큰을 돌파했으며, 이는 기존 어떤 모델보다도 50%..."
-    },
-    {
-      "id": "bornlupin/21429",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21429",
-      "datetime": "2026-12-05T00:10:01.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "equity",
+        "kr-market",
         "ai-policy",
         "earnings"
       ],
+      "lead": 2,
+      "score": 65,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>“모든 것이 AI 트레이딩에 달렸다” 골드만삭스, 주식·채권·환율·연준까지 모두 AI의 파생변수 •골드만삭스는 글로벌 자산시장이 하나의 거대한 ‘AI 트레이딩’으로 진화했다고 분석함. 미국 11월 비농업..."
+    },
+    {
+      "id": "bornlupin/21444",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21444",
+      "datetime": "2026-12-06T01:59:05.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "credit",
+        "macro",
+        "semi"
+      ],
       "lead": 1,
-      "score": 75,
+      "score": 95,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "CRWV"
+      ],
+      "summary": "코어위브(CoreWeave, CRWV) CFO 니틴 아그라왈 – 43억 달러 자금조달 관련 발언 코어위브가 성장을 위한 자금을 어떻게 조달하는지 이해하고 싶다면, 이번 주에 확정한 금융조달 조건이 좋은..."
+    },
+    {
+      "id": "bornlupin/21442",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21442",
+      "datetime": "2026-12-06T01:21:06.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "ai-policy"
+      ],
+      "score": 70,
       "hasText": true,
       "tickers": [],
-      "summary": "오픈AI, IPO 앞두고 이용자 확대보다 매출 성장을 최우선 목표로 전환 – Bloomberg 블룸버그가 확보한 12월 3일 그렉 브록먼 오픈AI 공동창업자 겸 사장의 직원 대상 내부 메모 핵심 경영 지표를..."
+      "summary": "앤스로픽·오픈AI 공동성명: 암호학 분야의 최근 기술적 진전 미공개 AI 모델을 통해 기존 암호체계의 수학적 취약점 발견 최근 수개월간 앤스로픽과 오픈AI는 미공개 AI 모델을 테스트하는 과정에서 인터넷..."
     },
     {
-      "id": "bornlupin/21428",
+      "id": "bornlupin/21441",
       "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21428",
-      "datetime": "2026-12-04T23:57:43.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/bornlupin/21441",
+      "datetime": "2026-12-06T01:17:15.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "macro",
         "semi",
-        "earnings",
-        "japan"
+        "ai-policy"
       ],
       "lead": 1,
-      "score": 76,
+      "score": 67,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "일론 머스크 스페이스X는 고품질 네트워킹을 갖춘 대규모 GPU 클러스터의 임대 가격이 상당히 상승하는 것을 목격 하고 있습니다. 반면, 약 5,000개 미만의 소규모 GPU 클러스터나 네트워크 속도가 그다지..."
+    },
+    {
+      "id": "bornlupin/21440",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21440",
+      "datetime": "2026-12-06T01:07:35.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "earnings"
+      ],
+      "score": 69,
       "hasText": true,
       "media": {
         "kind": "photo",
@@ -9317,156 +9361,65 @@
         "documents": []
       },
       "tickers": [
-        "NVDA",
-        "AVGO",
-        "TSM"
+        "TSM",
+        "005930.KS",
+        "000990.KS"
       ],
-      "summary": "다음주 일정 7일: 유로존 3분기 GDP 8일: FOMC 회의 (~9일), 미국 10월 무역수지, 일본 3분기 GDP, LULU, AVAV, SNPS 실적(장후) 9일: 연준 금리결정 ( 25bp 인상 예상,..."
+      "summary": "SemiAnalysis TSMC의 압도적인 파운드리 시장 지배력 TSMC는 2026년 3분기 전체 파운드리 산업 매출 증가분의 81%를 차지했으며, 산업 전체 매출총이익의 90%를 확보 하고 있습니다. 최첨단..."
     },
     {
-      "id": "insidertracking/70997",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70997",
-      "datetime": "2026-12-04T23:56:25.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": "12월 5일 오픈AI의 전 직원 윌 드퓨는 X를 통해 오픈AI 내부 관계자로부터 ‘오픈AI가 P=BQP를 미국 정보기관에 공개했다’는 소식은 사실이 아니며, 오픈AI는 BQP=P를 입증할 수 있는 증명을...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/70994",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70994",
-      "datetime": "2026-12-04T23:37:39.000Z",
-      "localDateKst": "2026-12-05",
+      "id": "HANAchina/73426",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73426",
+      "datetime": "2026-12-06T00:00:39.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
         "semi"
       ],
-      "score": 71,
+      "score": 92,
       "hasText": true,
-      "media": {
-        "kind": "video",
-        "photoCount": 0,
-        "videoCount": 1,
-        "documents": []
-      },
-      "summary": "트럼프 대통령은 엔비디아 CEO 젠슨 황의 증언에서 어떠한 범죄 혐의도 발견하지 못했다고 선언하며 그의 업무 복귀를 촉구했습니다. \"하지만, 아니요. 저는 아무런 문제도 보지 못했습니다.\" \"공화당 의원들도...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70990",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70990",
-      "datetime": "2026-12-04T23:31:04.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "geo"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": "악시오스에 따르면 밴스 부통령이 어제 백악관에서 카타르와 아랍에미리트(UAE) 고위 당국자들과 회동해 이란에 메시지를 전달하는 방식을 조율. 미국 당국자 2명은 현재 미국과 이란 간 실질적인 협상이 진행되지...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/70985",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70985",
-      "datetime": "2026-12-04T23:27:42.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 레딧 관심도는 엔비디아, 앤트로픽, 비트코인 집중",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70984",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70984",
-      "datetime": "2026-12-04T23:26:12.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "필라델피아 반도체 지수는 6.4% 하락 마감",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/70983",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70983",
-      "datetime": "2026-12-04T23:24:57.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "flows",
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/04 (12월 누적) 1위: NVIDIA CORP (16.92%) 2위: DIREX DAI SEMI BE 3X...",
+      "summary": ">>(상세)AMD·Broadcom·Qualcomm CEO, TSMC에 생산능력 확대 요구… AI 주문 수요 강세 부각 (대만경제일보) •TSMC가 4일 미국 애리조나주 Fab21 P5 신규 공장 착공식을...",
       "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
+        "AMD",
+        "AAPL",
+        "MSFT",
         "GOOG",
-        "META",
+        "AVGO",
         "AMZN",
-        "MU",
-        "MRVL",
-        "BE",
-        "GOOGL",
-        "MA",
-        "GS",
-        "PANW",
-        "AMGN",
-        "MRNA",
-        "CRDO",
-        "TEM",
-        "NET",
-        "NVTS",
-        "APP",
-        "CB",
-        "QQQ"
+        "TSM",
+        "QCOM"
       ]
     },
     {
-      "id": "insidertracking/70981",
+      "id": "HANAchina/73425",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73425",
+      "datetime": "2026-12-05T23:57:34.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi"
+      ],
+      "score": 80,
+      "hasText": true,
+      "summary": ">>(요약) TSMC 미국 신규 공장 착공, 트럼프 투자 규모 4,000억 달러까지 확대 언급 (대만경제일보) •TSMC 애리조나 공장이 현지시간 4일 착공식을 개최. 웨이저자 TSMC 회장은 피닉스 공장이...",
+      "lead": 1,
+      "tickers": [
+        "AMD",
+        "AAPL",
+        "AVGO",
+        "TSM",
+        "QCOM"
+      ]
+    },
+    {
+      "id": "insidertracking/71049",
       "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70981",
-      "datetime": "2026-12-04T23:20:26.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/insidertracking/71049",
+      "datetime": "2026-12-05T23:33:04.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
         "macro"
       ],
@@ -9478,134 +9431,67 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "차주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 10일 목요일 00:00 – 기존주택판매 (11월) 00:30 – 원유재고 04:00 – 금리결정 04:00 – 연방공개시장위원회 성명서...",
+      "summary": "미 육군이 텍사스주 포트후드에서 전 육군 소령 니달 하산에 대한 총살형을 집행했다고 공식 발표. 하산은 미국 중부표준시 기준 오후 1시 17분 사망 판정을 받았으며, 피해자와 유가족 등 55명이 사형 집행을...",
       "tickers": []
     },
     {
-      "id": "insidertracking/70980",
+      "id": "insidertracking/71043",
       "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70980",
-      "datetime": "2026-12-04T23:19:27.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/insidertracking/71043",
+      "datetime": "2026-12-05T23:23:57.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "earnings"
+        "semi"
       ],
-      "score": 60,
+      "score": 51,
       "hasText": true,
       "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
+        "kind": "video",
+        "photoCount": 0,
+        "videoCount": 1,
         "documents": []
       },
-      "summary": "차주 주요 기업 실적 발표 일정 > 12월 7일(월) ~ 12월 11일(금) 월요일 장전: 없음 월요일 장후: 톨 브라더스(TOL) 화요일 장전: 게임스탑(GME), 세일포인트(SAIL), 오토존(AZO)...",
-      "lead": 1,
+      "summary": "트럼프 대통령이 TSMC의 미국 애리조나 신규 반도체 생산시설 착공식에 참석.",
       "tickers": [
-        "AVGO",
-        "ADBE"
+        "TSM"
       ]
     },
     {
-      "id": "insidertracking/70977",
+      "id": "insidertracking/71041",
       "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70977",
-      "datetime": "2026-12-04T23:11:22.000Z",
-      "localDateKst": "2026-12-05",
+      "url": "https://t.me/insidertracking/71041",
+      "datetime": "2026-12-05T23:06:11.000Z",
+      "localDateKst": "2026-12-06",
       "tags": [
-        "healthcare"
+        "ai-policy"
       ],
       "score": 70,
       "hasText": true,
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amgen · Amneal Pharmaceuticals · argenx · Ascendis Pharma · AtriCure · Bausch Health...",
-      "tickers": [],
-      "listTickers": [
-        "AAPL",
-        "PG",
-        "KO",
-        "AMGN",
-        "REGN",
-        "SPOT",
-        "ADP",
-        "MSI",
-        "DD",
-        "WEC",
-        "YUM",
-        "SO",
-        "MRSH",
-        "EW",
-        "VLTO",
-        "AWK",
-        "VRSN",
-        "WTW",
-        "DGX",
-        "TFX"
-      ]
-    },
-    {
-      "id": "insidertracking/70974",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70974",
-      "datetime": "2026-12-04T23:08:50.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 57,
-      "hasText": true,
-      "summary": "미국 기업 애널리스트 평가 정리 (12월 5일) 자동차 · 전기차 · 모빌리티 포드 (F) — 모건스탠리 • 투자의견: 비중확대(Overweight) 상향 • 목표주가: $15 • 에너지저장장치(ESS) 사업...",
-      "tickers": [
-        "TSLA"
-      ]
-    },
-    {
-      "id": "insidertracking/70973",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70973",
-      "datetime": "2026-12-04T23:07:57.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi",
-        "power"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 재무보고 내부통제에서 중대한 취약점이 발견되면서 분기보고서(10-Q) 제출을 연기했으며, 연장...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "AMD",
-        "TSLA",
-        "AAPL",
-        "MSFT",
-        "GOOG",
-        "AVGO",
-        "TSM",
-        "ORCL",
-        "005930.KS"
-      ]
-    },
-    {
-      "id": "insidertracking/70972",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70972",
-      "datetime": "2026-12-04T23:05:12.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
       "media": {
         "kind": "photo",
         "photoCount": 1,
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 5일 (토요일) 1. 미국 증시 마감 현황 다우 30: 50,760.79 (-0.77%) S&P 500: 7,297.07 (-1.47%) 나스닥:...",
+      "summary": "최근 암호학 분야의 발전에 관한 앤트로픽과 오픈AI의 공동 성명 발표일: 2026년 12월 5일 최근 몇 달 동안 앤트로픽과 오픈AI의 연구진은 미공개 AI 모델을 테스트하는 과정에서 인터넷을 보호하는 일부...",
+      "tickers": []
+    },
+    {
+      "id": "insidertracking/71040",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71040",
+      "datetime": "2026-12-05T23:03:40.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro",
+        "kr-market",
+        "japan"
+      ],
+      "score": 76,
+      "hasText": true,
+      "summary": "2026년 12월 5일 주말 거래 현황 주요 지수 및 국제유가 • 나스닥 100: -1.58% • S&P 500: -1.30% • 닛케이 225: -1.07% • 코스피 200: -1.42% • 다우존스:...",
       "tickers": [
-        "NVDA",
-        "TSM",
-        "ORCL"
+        "MU"
       ]
     }
   ],
@@ -9614,7 +9500,7 @@
     "pt": 27,
     "earnings": 12,
     "macro": 2,
-    "event": 96
+    "event": 99
   },
   "signals": [
     {
@@ -10227,7 +10113,10 @@
       "unconfirmed": true,
       "date": "2026-12-07",
       "at": "2026-12-06T22:24:51.000Z",
-      "post": "HANAchina/73462"
+      "post": "HANAchina/73462",
+      "posts": [
+        "HANAchina/73462"
+      ]
     },
     {
       "kind": "event",
@@ -10240,7 +10129,49 @@
       "unconfirmed": true,
       "date": "2026-12-07",
       "at": "2026-12-06T22:42:29.000Z",
-      "post": "HANAchina/73464"
+      "post": "HANAchina/73464",
+      "posts": [
+        "HANAchina/73464"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSM|regulatory|-|2026-12-07",
+      "ticker": "TSM",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-07",
+      "at": "2026-12-06T23:18:42.000Z",
+      "post": "bornlupin/21456"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSM|product|-|2026-12-07",
+      "ticker": "TSM",
+      "event": "product",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-07",
+      "at": "2026-12-06T23:18:42.000Z",
+      "post": "bornlupin/21456"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSM|capital|-|2026-12-07",
+      "ticker": "TSM",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-07",
+      "at": "2026-12-06T23:18:42.000Z",
+      "post": "bornlupin/21456"
     },
     {
       "kind": "event",
