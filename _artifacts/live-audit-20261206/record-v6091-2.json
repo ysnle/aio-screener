@@ -1,0 +1,34 @@
+{
+  "version": "v60.91",
+  "date": "2026-12-06",
+  "r": null,
+  "p": {
+    "title": "비트코인 가격 사실이 주말마다 원장에서 빠지고, 종목 검색 뉴스 피드가 한국어 회사명으로 검색해 0건",
+    "symptom": "시장 상태 AI 해설이 \"비트코인은 자료가 없습니다\"라고 썼다(history.json에는 12/5 종가 43,020, -5.2%). Google News - Movers 피드는 21회 실행에 유지 0건, 전부 other-company로 버려졌다.",
+    "root_cause": "24시간 자산의 하루 간격을 NYSE 달력으로 세어 토·일 종가는 전날에서 0세션이 됐다. 종목 검색은 원장의 한국어 표시명(\"엔비디아\")을 en-US 검색어와 회사명 확인에 그대로 썼다.",
+    "fix": "facts.js priceFacts: 마감 시장이 없는 자산은 달력 하루를 한 세션으로 센다. news-selection.mjs newsMoversOf가 screener-universe.json의 영어 상장명을 쓰고 없으면 티커를 쓴다(fetch-data.mjs가 이름표를 넘긴다).",
+    "violated_rule": "C16",
+    "prevention": "ci-day-cause-check \"v60.91 bitcoin keeps its price fact on a weekend\", ci-news-ranking-check \"v60.91 movers\" 세 단언(한국어 표시명은 통과하지 못하고 영어명은 통과).",
+    "verification": "node scripts/ci-day-cause-check.mjs && node scripts/ci-news-ranking-check.mjs",
+    "files": [
+      "src/domain/market/day/facts.js",
+      "scripts/lib/news-selection.mjs",
+      "scripts/producer/source-planes.mjs",
+      "scripts/fetch-data.mjs",
+      "scripts/ci-news-ranking-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-NEWS-MOVERS-FEED-01",
+      "text": "v60.91 배포 뒤 data.json meta.newsFeedHealth의 Google News - Movers 행이 keptTotal > 0이다(고치기 전 21회 0건).",
+      "verify_by": "배포 뒤 첫 평일 refresh-data 실행 후 public-data/data.json meta.newsFeedHealth 확인",
+      "done": false
+    }
+  ],
+  "qa_section": "v60.91 라이브 감사: 원인·수집·기준선",
+  "changelog": [
+    "**비트코인·종목 검색 ({P}):** 비트코인 가격 사실이 주말에 빠지던 것과, 큰 움직임 종목의 뉴스 검색이 한국어 이름으로 나가 한 건도 못 건지던 것을 고쳤다."
+  ],
+  "note": "세션 원인 주말 유지, 비트코인 주말 누락, 종목 검색 피드, 차트 기준선, 정규장 표기"
+}

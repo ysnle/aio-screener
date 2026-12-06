@@ -63,12 +63,15 @@ export function marketClock(nowMs = Date.now()) {
     const open = minuteOf(usDay.open), close = minuteOf(usDay.close);
     const openMs = nowMs + (open - ny.minute) * MINUTE;
     const closeMs = nowMs + (close - ny.minute) * MINUTE;
-    if (ny.minute < 240) us = { phase: 'overnight', label: '미국 장 시작 전(선물만 거래)', openMs, opensIn: open - ny.minute };
+    // From Sunday 2026-12-06 21:00 ET some US venues trade stocks overnight (Nasdaq, NYSE Arca, Cboe EDGX; the official
+    // close stays the 16:00 ET auction), so the hours outside 04:00-20:00 ET are no longer "futures only". This app shows
+    // no overnight stock prices: the label says only where the regular session stands.
+    if (ny.minute < 240) us = { phase: 'overnight', label: '미국 정규장 시작 전', openMs, opensIn: open - ny.minute };
     else if (ny.minute < open) us = { phase: 'pre', label: '미국 프리마켓', openMs, opensIn: open - ny.minute };
     else if (ny.minute < close) us = { phase: 'regular', label: usDay.halfDay ? '미국 정규장(조기 폐장일)' : '미국 정규장', closeMs, closesIn: close - ny.minute };
     else if (ny.minute < 1200) us = { phase: 'post', label: '미국 애프터마켓', closeMs };
     // CME stops from 17:00 ET Friday to the 18:00 ET Sunday reopen (v58.74 usWeekendClosed).
-    else us = { phase: 'overnight', label: usWeekendClosed(nowMs) ? '미국 장 마감(선물 주말 휴장)' : '미국 장 마감 후(선물만 거래)' };
+    else us = { phase: 'overnight', label: usWeekendClosed(nowMs) ? '미국 장 마감(선물 주말 휴장)' : '미국 정규장 마감 후' };
   }
   // The New York day the phase belongs to (the pre-market at 22:00 KST 12/1 is the 12/1 session's), for a dated label.
   if (us.phase !== 'unknown') us.sessionDate = ny.date;

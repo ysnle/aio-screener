@@ -176,6 +176,7 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
     ['scripts/producer/history.mjs', 'data.json, rewritten every run'],
     ['scripts/producer/macro-history.mjs', 'its own previous write'],
     ['scripts/producer/market-narrative.mjs', 'the AI reading written by this producer'],
+    ['scripts/producer/screen-readings.mjs', 'the hold after its own failed attempt'],
     ['src/app/bootstrap.js', 'orders two snapshots, no age limit'],
     ['src/data/contracts/operations.js', 'validity of the field'],
     ['src/data/contracts/reconciliation.js', 'validity of the field'],

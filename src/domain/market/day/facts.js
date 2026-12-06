@@ -23,7 +23,7 @@ import { WORD_TOPICS } from './word-topics.js';
 import { leaderSet, companyEventFacts, companyDisplayName } from './company-events.js';
 import { marketInstrument } from '../../instruments/market-instruments.js';
 import { LIVE_NOW_MAX_AGE_MS } from './live-basis.js';
-import { causeRecord } from './cause-topics.js';
+import { causeRecord, causeDeadline, inTime } from './cause-topics.js';
 
 export const MARKET_DAY_VERSION = 'market-day.v1';
 const HOUR = 3600000;
@@ -146,7 +146,11 @@ function priceFacts(history, usSession = null, live = new Map()) {
     const last = series.at(-1);
     // A day move is one session. A close the producer carried forward drops out of the series,
     // and the step over the gap (WTI 10/30→11/3, 나스닥100 the same) read as that day's -7.7% / -0.7%; no fact then.
-    if (countOpenSessionsBetween(series.at(-2).date, last.date, closeSessionMarket(asset.field) || 'US') !== 1) continue;
+    // A 24-hour instrument's session is the calendar day: counted on the NYSE calendar, bitcoin's Saturday and Sunday
+    // closes were zero sessions from the day before and the fact left the ledger every weekend (12/5: -5.2%, absent).
+    const market = closeSessionMarket(asset.field);
+    const steps = market ? countOpenSessionsBetween(series.at(-2).date, last.date, market) : Math.round((Date.parse(`${last.date}T00:00:00Z`) - Date.parse(`${series.at(-2).date}T00:00:00Z`)) / DAY);
+    if (steps !== 1) continue;
     out.push({ id: `price:${asset.field}:${last.date}`, kind: 'price', asset: asset.field, label: asset.label, assetKind: asset.kind, date: last.date,
       value: round(last.value, asset.unit === 'bp' ? 3 : 2), unit: asset.unit, valueUnit: asset.unit === 'bp' ? '%' : 'level', changeUnit: asset.unit, ...move, topics: asset.topics, subjects: [], weight: priceMoveSize(move).size,
       // Futures and the dollar index settle hours after the stock close, so on the morning after session D their last
@@ -342,16 +346,38 @@ function signalFacts(signals, nowMs, channels = []) {
   return out;
 }
 
-// Headlines of the selected bundle (data.json news + newsIntraday) inside the last 36 hours. A headline names a company
+// Headlines of the selected bundle (data.json news + newsIntraday) since headlineSinceMs. A headline names a company
 // only through companyMatcher (its ticker as a word or its proper name); the topic is the feed's plus the words'.
+// The window opens with the session the ledger shows, not with the clock: 36 hours before now, or noon UTC of the day
+// before the latest closed session when that is earlier. On Sunday 12/6 a 36-hour window opened at 12/4 23:34Z, after
+// the 12/4 close, so the reports the fall was attributed to on Saturday (OpenAI revenue short of target) had left the
+// ledger and every screen read "뚜렷한 개별 소식 없이" for the same session.
+export function headlineSinceMs(nowMs, session = null) {
+  const anchor = Date.parse(`${session || ''}T00:00:00Z`) - 12 * HOUR;
+  return Number.isFinite(anchor) ? Math.min(nowMs - 36 * HOUR, anchor) : nowMs - 36 * HOUR;
+}
+// The news bundle is one 24-hour cycle, so a session's reports leave data.json a day after they ran. The previous
+// ledger's headline facts inside the window that were linked to a move (the reports a cause was read from) are held
+// until the next session closes and moves the window: at most HELD_HEADLINES, outside the fresh headlines' cap of 50.
+const HELD_HEADLINES = 30;
+function heldHeadlineFacts(previous, sinceMs, nowMs, fresh) {
+  const have = new Set(fresh.map((fact) => fact.id));
+  const titles = new Set(fresh.map((fact) => fact.title));
+  const linked = new Set((Array.isArray(previous?.links) ? previous.links : []).map((link) => link?.from));
+  return (Array.isArray(previous?.facts) ? previous.facts : [])
+    .filter((fact) => fact?.kind === 'headline' && fact.title && linked.has(fact.id) && !have.has(fact.id) && !titles.has(fact.title) && Date.parse(fact.at) >= sinceMs && Date.parse(fact.at) <= nowMs)
+    .sort((a, b) => (b.materiality || 0) - (a.materiality || 0)).slice(0, HELD_HEADLINES)
+    .map(({ materiality, rank, explains, cause, explainedBy, ...fact }) => ({ ...fact, held: true,
+      weight: fact.src?.kind === 'company-news' ? 1 : (readNumber(fact.score) || 0) / 50 }));
+}
 const matchersOf = (universe) => universe.filter((item) => !/\.K[SQ]$/.test(item.sym)).map((item) => [item.sym, companyMatcher(item.sym, item.name)]).filter(([, re]) => re);
-function headlineFacts(news, matchers, nowMs) {
+function headlineFacts(news, matchers, nowMs, sinceMs = nowMs - 36 * HOUR) {
   const seen = new Set();
   const out = [];
   for (const row of Array.isArray(news) ? news : []) {
     const at = stampOf(row);
     const key = row?.link || row?.title;
-    if (!row?.title || !Number.isFinite(at) || at < nowMs - 36 * HOUR || at > nowMs + HOUR || seen.has(key)) continue;
+    if (!row?.title || !Number.isFinite(at) || at < sinceMs || at > nowMs + HOUR || seen.has(key)) continue;
     seen.add(key);
     const subjects = matchers.filter(([, re]) => re.test(row.title)).map(([sym]) => sym).slice(0, 4);
     out.push({ id: `headline:${row.guid || row.sourceArticleId || key}`.slice(0, 120), kind: 'headline', title: row.title, titleKo: row.titleKo || null, at: new Date(at).toISOString(), date: new Date(at).toISOString().slice(0, 10),
@@ -417,6 +443,7 @@ const topicCause = (cause) => cause.kind !== 'analyst' && !(cause.kind === 'head
  *  - peer: two stock moves the same way inside one theme (one story moving a chain);
  *  - topic: a cause on the moved asset's topic (prices of indexes and assets only; weaker, never "explains" a stock).
  */
+const LINK_SEATS_IN_TIME = 12;
 function linkFacts(facts) {
   const links = [];
   const moves = facts.filter((fact) => MOVE_KINDS.has(fact.kind));
@@ -424,14 +451,23 @@ function linkFacts(facts) {
   for (const move of moves) {
     const own = move.kind === 'stock-move' ? move.subjects : move.kind === 'group-move' ? move.members : [];
     const hits = [];
+    // A report published after the move's session cannot be its cause (cause-topics.js causeDeadline), so it does not take
+    // one of the move's five link seats from one that can: on Sunday the weekend's recaps held all five of the chip
+    // index's seats and the session's own reports, still in the ledger, linked to nothing.
+    const deadline = causeDeadline(move);
+    const late = (cause) => (cause.kind === 'headline' && !inTime(cause, deadline) ? 1 : 0);
     for (const cause of causes) {
       // A group is linked through the members that led it (its three largest moves the group's way), not any of its
       // hundreds of members: a sector of 300 names would otherwise absorb every report of the day.
       const named = cause.subjects?.some((sym) => (move.kind === 'group-move' ? move.leaders.some((lead) => lead.sym === sym) : own.includes(sym)));
-      if (named) { hits.push({ from: cause.id, to: move.id, basis: move.kind === 'stock-move' ? 'subject' : 'member', w: cause.weight + 2 }); continue; }
-      if (move.kind === 'price' && topicCause(cause) && cause.topics?.some((topic) => move.topics.includes(topic))) hits.push({ from: cause.id, to: move.id, basis: 'topic', w: cause.weight });
+      if (named) { hits.push({ from: cause.id, to: move.id, basis: move.kind === 'stock-move' ? 'subject' : 'member', w: cause.weight + 2, late: late(cause) }); continue; }
+      if (move.kind === 'price' && topicCause(cause) && cause.topics?.some((topic) => move.topics.includes(topic))) hits.push({ from: cause.id, to: move.id, basis: 'topic', w: cause.weight, late: late(cause) });
     }
-    links.push(...hits.sort((a, b) => b.w - a.w).slice(0, 5).map(({ w, ...link }) => link));
+    // The cause is the topic most linked reports share (causeTopicOf), so the in-time reports are not cut to five: with
+    // five seats one crypto story tied one OpenAI story for the chip index and table order decided. Late ones only fill up to five.
+    const ranked = hits.sort((a, b) => a.late - b.late || b.w - a.w);
+    const onTime = ranked.filter((hit) => !hit.late).slice(0, LINK_SEATS_IN_TIME);
+    links.push(...[...onTime, ...ranked.filter((hit) => hit.late).slice(0, Math.max(0, 5 - onTime.length))].map(({ w, late: _late, ...link }) => link));
   }
   // driver: a group whose earnings run on one price (energy producers on crude, miners on bitcoin, chip names on the chip
   // index) moved the same way as that price, which itself moved at least one of its standard deviations.
@@ -630,13 +666,16 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   const namesBySymbol = new Map(universe.map((item) => [item.sym, companyDisplayName(item.sym, koreanNames)]));
   const weights = new Map((Array.isArray(indexWeights) ? indexWeights : []).map((row) => [String(row.sym || '').replace('.', '-'), readNumber(row.weight) || 0]));
   const matchers = matchersOf(universe);
+  // The session the headline window opens with: the screener's US session, else the one the previous ledger showed.
+  const sinceMs = headlineSinceMs(nowMs, screener?.factorSessionDateByMarket?.US || previous?.sessions?.us || null);
   const candidates = [
     ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null, liveObservations(snapshot, nowMs)), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights, namesBySymbol), ...groupFacts(screener, universe, themes),
-    ...briefFacts(briefs, nowMs, screener), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs, previous), ...headlineFacts(news, matchers, nowMs)
+    ...briefFacts(briefs, nowMs, screener), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs, previous), ...headlineFacts(news, matchers, nowMs, sinceMs)
   ];
   const moved = new Set(candidates.filter((fact) => fact.kind === 'stock-move').flatMap((fact) => fact.subjects)
     .concat(candidates.filter((fact) => fact.kind === 'group-move').flatMap((fact) => fact.leaders.map((lead) => lead.sym))));
   candidates.push(...memoFacts(screener, [...moved], nowMs, matchers));
+  candidates.push(...heldHeadlineFacts(previous, sinceMs, nowMs, candidates.filter((fact) => fact.kind === 'headline')));
   // The leaders' own events (company-events.js), one record per company, event and day across news, channels and filings.
   // The AI set's unlisted labs name the listed companies the company graph links to them (companyGraph).
   candidates.push(...companyEventFacts({ koreanNames, leaders: leaderSet({ themes, indexWeights, krWeights }), news, signals, briefs, screener, universe, graph: companyGraph, nowMs }));
@@ -659,14 +698,14 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   // Headlines: at most two per company, so four rewrites of one story do not fill the list.
   const perSubject = new Map();
   for (const [kind, cap] of Object.entries(CAPS)) {
-    facts.filter((fact) => fact.kind === kind).sort((a, b) => b.materiality - a.materiality).filter((fact) => {
+    facts.filter((fact) => fact.kind === kind && !fact.held).sort((a, b) => b.materiality - a.materiality).filter((fact) => {
       if (kind !== 'headline' || !fact.subjects.length) return true;
       if (fact.subjects.some((sym) => (perSubject.get(sym) || 0) >= 2)) return false;
       for (const sym of fact.subjects) perSubject.set(sym, (perSubject.get(sym) || 0) + 1);
       return true;
     }).slice(0, cap).forEach((fact) => kept.add(fact.id));
   }
-  facts = facts.filter((fact) => !CAPS[fact.kind] || kept.has(fact.id));
+  facts = facts.filter((fact) => !CAPS[fact.kind] || fact.held || kept.has(fact.id));
   const links = linkFacts(facts);
   scoreMateriality(facts, links, nowMs, usSession);
   // explainedBy: how a move is tied to a reason — its own news (subject/member) or the price it runs on (driver). A move
@@ -689,7 +728,7 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   return {
     schemaVersion: MARKET_DAY_VERSION, generatedAt: new Date(nowMs).toISOString(),
     ...ledgerSessions(facts, screener),
-    rules: 'materiality 0-100 (lead>=60, major>=35, minor>=15); price z = last step / sd of the 60 before, or the 5-session change / (sd x sqrt 5) while the last step goes the same way (the larger counts); stock move |1d|>=4% and >=1.5x ADR on $200M+ volume, or >=5bp of the S&P 500; group median >=2% with 70% same sign; headlines 36h; machine-written stock-page items dropped',
+    rules: 'materiality 0-100 (lead>=60, major>=35, minor>=15); price z = last step / sd of the 60 before, or the 5-session change / (sd x sqrt 5) while the last step goes the same way (the larger counts); stock move |1d|>=4% and >=1.5x ADR on $200M+ volume, or >=5bp of the S&P 500; group median >=2% with 70% same sign; headlines since the latest session (36h at least); machine-written stock-page items dropped',
     counts: Object.fromEntries([...new Set(facts.map((fact) => fact.kind))].map((kind) => [kind, facts.filter((fact) => fact.kind === kind).length])),
     dropped: { noise: noise.length },
     indexSplit: indexSplitOf(screener, indexWeights),

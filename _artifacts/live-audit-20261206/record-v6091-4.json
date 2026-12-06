@@ -1,0 +1,34 @@
+{
+  "version": "v60.91",
+  "date": "2026-12-06",
+  "r": null,
+  "p": {
+    "title": "AI 화면 읽기가 공급자 장애 뒤 주말 내내 막힌 채 남고, 정규장 밖 시간을 \"선물만 거래\"로 표기",
+    "symptom": "공급자가 복구된 뒤에도 화면 읽기 5개(시장 폭·매크로·한국·심리·금리와 환율·차트 중)가 blocked-key-held로 남았다. 12/6 21:00 ET(12/7 11:00 KST)부터 일부 미국 거래소가 주식 야간 거래를 시작하는데 화면은 그 시간을 \"선물만 거래\"로 적는다.",
+    "root_cause": "공급자 실패로 막힌 키는 입력이 바뀔 때까지 다시 묻지 않았고 주말에는 입력이 바뀌지 않는다. 세션 표기는 04:00~20:00 ET 밖을 선물 전용으로 가정했다.",
+    "fix": "screen-readings.mjs: 공급자 실패로 막힌 키는 마지막 시도 3시간 뒤 다시 묻는다(SCREEN_READING_PROVIDER_HOLD_MS). session-bridge.js 표기를 \"미국 정규장 시작 전\"·\"미국 정규장 마감 후\"로 바꿨다(야간 시세는 싣지 않으므로 정규장 위치만 말한다).",
+    "violated_rule": "C16",
+    "prevention": "ci-screen-reading-check \"v60.91 a key the provider failed on is asked again once the hold has passed\", ci-market-session-contract-check 표기 단언.",
+    "verification": "node scripts/ci-screen-reading-check.mjs && node scripts/ci-market-session-contract-check.mjs",
+    "files": [
+      "scripts/producer/screen-readings.mjs",
+      "scripts/ci-screen-reading-check.mjs",
+      "src/domain/market/session/session-bridge.js",
+      "scripts/ci-market-session-contract-check.mjs",
+      "scripts/ci-artifact-refresh-path-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-OVERNIGHT-SESSION-DATA-01",
+      "text": "12/7 11:00 KST 이후 Yahoo 응답(marketState, 야간 체결이 postMarketPrice·당일 봉에 섞이는지)을 확인하고, 종가·일봉·지표가 16:00 ET 정규장 종가 기준으로 유지되는지 본다. 세션 분류(session-phase.js futures_only, 일요일 closed)와 시간외 반응(after-hours.mjs 16~20시)은 야간 구간을 아직 모른다.",
+      "verify_by": "12/7~12/8 refresh-data 산출물의 history.json 12/7 행과 market-snapshot.json 관측 시각·세션 값 확인",
+      "done": false
+    }
+  ],
+  "qa_section": "v60.91 라이브 감사: 원인·수집·기준선",
+  "changelog": [
+    "**AI 읽기 재시도·정규장 표기 ({P}):** 공급자 장애로 막힌 화면 읽기를 3시간 뒤 다시 시도한다. 정규장 밖 시간의 \"선물만 거래\" 표기를 \"정규장 시작 전·마감 후\"로 바꿨다."
+  ],
+  "note": "세션 원인 주말 유지, 비트코인 주말 누락, 종목 검색 피드, 차트 기준선, 정규장 표기"
+}

@@ -265,7 +265,7 @@ check('temporal evidence separates event/observed/collected/published', temporal
     check('v60.85 the briefing kicker dates a US phase by its own session when it is not the title close',
       kicks.pre === ' 종가 기준 · 12/1(화) 미국 프리마켓' && kicks.regular === ' 종가 기준 · 12/1(화) 미국 정규장'
       && kicks.postSame === ' · 미국 애프터마켓' && kicks.postLag === ' 종가 기준 · 12/1(화) 미국 애프터마켓'
-      && kicks.afterClose === ' · 미국 장 마감 후(선물만 거래)' && kicks.beforeOpen === ' 종가 기준 · 12/2(수) 미국 장 시작 전(선물만 거래)'
+      && kicks.afterClose === ' · 미국 정규장 마감 후' && kicks.beforeOpen === ' 종가 기준 · 12/2(수) 미국 정규장 시작 전'
       // v60.86: a closed New York day keeps the title close as the dated basis (" 종가 기준") but is not itself dated by its
       // US date — "12/6(일) 미국 주말 휴장" read on Monday morning in Korea named a day the reader had already passed.
       && kicks.weekend === ' 종가 기준 · 미국 주말 휴장' && kicks.holiday === ' 종가 기준 · 미국 휴장일' && kicks.noClose === ' · 미국 프리마켓', kicks);

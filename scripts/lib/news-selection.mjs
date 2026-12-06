@@ -787,18 +787,26 @@ export const NEWS_KOREA_TOPIC_SEATS = 5; // the Korean lane's first seats: one h
 export const NEWS_MOVER_FEED = 'Google News - Movers';
 export const NEWS_MOVER_QUERIES = 6;
 export const NEWS_MOVER_SEATS = 4;
-/** [{ sym, name }] — the latest US session's lead and major stock moves, largest first. */
-export function newsMoversOf(day, { max = NEWS_MOVER_QUERIES } = {}) {
+// The ledger prints a company by its Korean name ("엔비디아"), and that name went into the en-US search and the issuer
+// check as it was: 21 runs, 0 kept, every parsed item dropped as other-company (12/5-12/6). The search and the check
+// use the listing's English name (screener-universe.json), else the ticker; a Korean label never leaves this function.
+const HANGUL = /[가-힣]/;
+/** [{ sym, name }] — the latest US session's lead and major stock moves, largest first. `names`: sym -> English issuer name. */
+export function newsMoversOf(day, { max = NEWS_MOVER_QUERIES, names = null } = {}) {
   const session = day?.sessions?.us;
   if (!session || !Array.isArray(day?.facts)) return [];
   return day.facts
     .filter((fact) => fact?.kind === 'stock-move' && fact.date === session && (fact.rank === 'lead' || fact.rank === 'major') && fact.subjects?.[0] && fact.label)
     .sort((a, b) => (b.materiality || 0) - (a.materiality || 0) || String(a.subjects[0]).localeCompare(String(b.subjects[0])))
-    .slice(0, max).map((fact) => ({ sym: String(fact.subjects[0]), name: String(fact.label) }));
+    .slice(0, max).map((fact) => {
+      const sym = String(fact.subjects[0]);
+      const listed = String(names?.[sym] || names?.get?.(sym) || '').trim();
+      return { sym, name: listed && !HANGUL.test(listed) ? listed : HANGUL.test(String(fact.label)) ? sym : String(fact.label) };
+    });
 }
 const moverFeeds = (movers) => (Array.isArray(movers) ? movers : []).filter((mover) => mover?.sym && mover?.name).slice(0, NEWS_MOVER_QUERIES)
   .map((mover) => ({ source: NEWS_MOVER_FEED, topic: 'equity', country: 'us', tier: 2, mover,
-    url: _googleNewsSearchUrl(`"${tickerNewsCoreName(mover.name)}" stock when:2d`, 'en-US', 'US', 'US:en') }));
+    url: _googleNewsSearchUrl(`"${mover.name === mover.sym ? mover.sym : tickerNewsCoreName(mover.name)}" stock when:2d`, 'en-US', 'US', 'US:en') }));
 // A headline that names the day's mover is about a market subject even when no topic rule knows the company.
 function countMoverSubject(item) {
   if (item.mover && item.score > 0 && !(item.topicHits > 0)) { item.topicHits = 1; item.subjectHits = 1; item.selectionReason = `${item.selectionReason} | mover-subject`; }

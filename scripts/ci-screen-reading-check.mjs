@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCREEN_READING_IDS, SCREEN_READING_RULES, SCREEN_READING_SCHEMA, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, unsupportedFigures, validateScreenReading } from './lib/screen-reading.mjs';
-import { genScreenReadings, screenReadingsOutcome, SCREEN_READING_PROVIDER_ATTEMPTS } from './producer/screen-readings.mjs';
+import { genScreenReadings, screenReadingsOutcome, SCREEN_READING_PROVIDER_ATTEMPTS, SCREEN_READING_PROVIDER_HOLD_MS } from './producer/screen-readings.mjs';
 import { SHARED_AI_PURPOSES, requestSharedAnalysis, sharedAiPurpose } from './lib/ai-shared-analysis.mjs';
 import { estimateAiCostUsd } from '../src/domain/briefing/event-briefs.js';
 import { interpretationFromArtifacts } from './lib/market-interpretation-inputs.mjs';
@@ -192,6 +192,11 @@ await section('producer', async () => {
   const after = stub([answer(GOOD)]);
   await run({ request: after.request, previous: state });
   check(`v60.31 a provider failure is retried on later runs, at most ${SCREEN_READING_PROVIDER_ATTEMPTS} times for one key`, down.prompts.length === SCREEN_READING_PROVIDER_ATTEMPTS && after.prompts.length === 0, `${down.prompts.length}/${after.prompts.length}`);
+  const healed = stub([answer(GOOD)]);
+  const healedRun = await run({ request: healed.request, previous: state, nowMs: Date.parse('2026-11-19T00:30:00Z') + SCREEN_READING_PROVIDER_HOLD_MS });
+  check('v60.91 a key the provider failed on is asked again once the hold has passed, and a verified answer clears the outage clock',
+    healed.prompts.length === 1 && healedRun.result.readings.signal.status === 'verified' && !('blockedSince' in healedRun.result.readings.signal)
+    && state.readings.signal.blockedSince === '2026-11-19T00:30:00.000Z', JSON.stringify(state.readings.signal).slice(0, 300));
   const ledgerRun = await run({ request: stub([answer(GOOD.replace('24.56', '26.1'))]).request,
     previous: { schemaVersion: SCREEN_READING_SCHEMA, readings: {}, ledger: { '2026-10': { requests: 90, inputTokens: 160000, outputTokens: 40000, estimatedUsd: 0.044 }, '2026-11': { requests: 10, inputTokens: 18000, outputTokens: 4200, estimatedUsd: 0.00478 } } } });
   const nov = ledgerRun.result.ledger['2026-11'];

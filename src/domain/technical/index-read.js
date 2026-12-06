@@ -56,6 +56,28 @@ export function swingPointsOf(closes, span = R.swingSpan) {
 }
 
 /**
+ * The swing points still standing: a high no later close has gone above, a low no later close has gone below, plus the
+ * turn too recent to have `span` sessions after it (the highest or lowest close of the last `span` sessions before the
+ * last bar, when it also tops the `span` sessions before it). A level price has since closed through is not the one
+ * being held or the one to clear: on 12/4 the KOSPI card read "3/4 직전 저점을 지키고 있지만 … 직전 고점(5,371)" from
+ * a March low three later closes had broken (11/6, 11/9, 11/20) and a February high the 12/3 close stood above.
+ */
+export function standingSwings(closes, span = R.swingSpan) {
+  const recent = (Array.isArray(closes) ? closes : []).slice(-252);
+  const { highs, lows } = swingPointsOf(recent, span);
+  const tail = recent.slice(-span - 1, -1);
+  const before = recent.slice(-2 * span - 1, -span - 1);
+  if (tail.length === span && before.length === span) {
+    const top = tail.reduce((a, b) => (b.value > a.value ? b : a));
+    const bottom = tail.reduce((a, b) => (b.value < a.value ? b : a));
+    if (top.value > Math.max(...before.map((row) => row.value)) && !highs.includes(top)) highs.push(top);
+    if (bottom.value < Math.min(...before.map((row) => row.value)) && !lows.includes(bottom)) lows.push(bottom);
+  }
+  const after = (row) => recent.filter((other) => other.date > row.date);
+  return { highs: highs.filter((row) => !after(row).some((other) => other.value > row.value)), lows: lows.filter((row) => !after(row).some((other) => other.value < row.value)) };
+}
+
+/**
  * The close against one line over the last `window` sessions. The line's role is where the close stood when the window
  * opened: under it, a resistance; over it, a support. The latest crossing decides: a resistance crossed up is a breakout
  * attempt, accepted once a down close has come and gone above it, failed when a close returns under it; a support crossed

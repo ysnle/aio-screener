@@ -1,0 +1,32 @@
+{
+  "version": "v60.91",
+  "date": "2026-12-06",
+  "r": null,
+  "p": {
+    "title": "기술적 분석 카드의 직전 고점·저점이 이미 종가로 뚫린 옛 가격을 가리킴",
+    "symptom": "12/4 코스피 카드가 \"3/4 직전 저점을 지키고 있지만 … 직전 고점(5,371)\", 지지 5,094라고 썼다. 5,094 아래로 11/6·11/9·11/20에 마감했고 12/3 종가 5,518은 5,371 위다. 코스닥(837)·러셀 2000도 같았다.",
+    "root_cause": "barsChartReading이 지난 1년 스윙 고점·저점 가운데 현재가에 가장 가까운 것을 골랐고, 그 뒤 종가가 그 가격을 지나갔는지는 보지 않았다. 최근 5거래일 안의 전환점은 양쪽 5일 조건 때문에 후보에도 없었다.",
+    "fix": "index-read.js standingSwings: 뒤의 종가가 넘지 않은 고점, 깨지 않은 저점만 남기고 최근 5거래일 안의 전환점을 더한다. 실자료 결과: 코스피 저항 12/3 5,518·지지 11/25 4,698, S&P 500 저항 12/3 7,406·지지 11/20 6,910.",
+    "violated_rule": "C16",
+    "prevention": "ci-market-reading-defects-check \"v60.91 chart levels\" 두 단언.",
+    "verification": "node scripts/ci-market-reading-defects-check.mjs",
+    "files": [
+      "src/domain/technical/index-read.js",
+      "src/domain/technical/market-charts.js",
+      "scripts/ci-market-reading-defects-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-CHART-STANDING-LEVELS-01",
+      "text": "v60.91 배포 뒤 기술적 분석의 코스피·코스닥·러셀 2000 카드가 말하는 직전 고점·저점이 그 뒤 종가로 뚫리지 않은 가격이다.",
+      "verify_by": "배포 사이트 #charts 카드 문장을 history.json 종가와 대조",
+      "done": false
+    }
+  ],
+  "qa_section": "v60.91 라이브 감사: 원인·수집·기준선",
+  "changelog": [
+    "**차트 기준선 ({P}):** 기술적 분석 카드가 이미 뚫린 9개월 전 가격을 직전 고점·저점으로 쓰던 것을 고쳤다. 아직 유효한 가격만 쓴다."
+  ],
+  "note": "세션 원인 주말 유지, 비트코인 주말 누락, 종목 검색 피드, 차트 기준선, 정규장 표기"
+}

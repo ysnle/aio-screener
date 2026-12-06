@@ -68,7 +68,7 @@ export function causeDeadline(fact) {
   // US close and its evening recaps: until the next US session's open (13:30Z the next day).
   return Date.parse(`${fact.date}T13:30:00Z`) + 24 * 3600000;
 }
-const inTime = (row, deadline) => { const at = Date.parse(row?.at || ''); return deadline == null || !Number.isFinite(at) || at <= deadline; };
+export const inTime = (row, deadline) => { const at = Date.parse(row?.at || ''); return deadline == null || !Number.isFinite(at) || at <= deadline; };
 
 /**
  * The cause record of one move fact from the ledger's headlines linked to it (`links`: { from, to }), or null. `tickers`

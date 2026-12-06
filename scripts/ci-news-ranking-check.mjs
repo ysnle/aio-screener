@@ -270,6 +270,13 @@ check('v60.62 movers: a headline naming the day\'s mover is seated first in its 
     { kind: 'group-move', date: '2026-11-20', rank: 'lead', materiality: 90, label: '반도체' }] };
   assert.deepEqual(ns.newsMoversOf(day).map((m) => m.sym), ['NVDA', 'MU'], 'v60.57 movers: the latest session\'s lead and major stock moves, largest first');
   assert.deepEqual(ns.newsMoversOf(null), [], 'v60.57 movers: no ledger, no searches');
+  // v60.91: the ledger's label is the Korean name; the search and the issuer check take the listing's English name.
+  const koDay = { sessions: { us: '2026-12-04' }, facts: [
+    { kind: 'stock-move', date: '2026-12-04', rank: 'lead', materiality: 90, subjects: ['NVDA'], label: '엔비디아' },
+    { kind: 'stock-move', date: '2026-12-04', rank: 'major', materiality: 50, subjects: ['ZZZZ'], label: '이름없음' }] };
+  assert.deepEqual(ns.newsMoversOf(koDay, { names: { NVDA: 'NVIDIA' } }), [{ sym: 'NVDA', name: 'NVIDIA' }, { sym: 'ZZZZ', name: 'ZZZZ' }], 'v60.91 movers: English listing name, else the ticker; never a Korean label');
+  assert.ok(ns.tickerNewsHeadlineNamesIssuer('Nvidia stock slides after 10-Q delay', 'NVDA', ns.newsMoversOf(koDay, { names: { NVDA: 'NVIDIA' } })[0].name), 'v60.91 movers: an English headline naming the company passes the issuer check');
+  assert.equal(ns.tickerNewsHeadlineNamesIssuer('Nvidia stock slides after 10-Q delay', 'NVDA', '엔비디아'), null, 'v60.91 movers: the Korean label is what failed before');
   const eligible = Array.from({ length: 768 }, (_, i) => `S${i}`);
   const plan = ns.planTickerNewsTargets(eligible, 0, { movers: ['S700', 'S3', 'S701', 'NOT-LISTED'] });
   assert.deepEqual([plan.targets.length, plan.movers, plan.targets.slice(-2)], [ns.TICKER_NEWS_RUN_CAP + 2, 2, ['S700', 'S701']], 'v60.57 movers: a mover outside this run\'s rotation is fetched now, on top of the cap');

@@ -60,6 +60,46 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2952 - v60.91 - AI 화면 읽기가 공급자 장애 뒤 주말 내내 막힌 채 남고, 정규장 밖 시간을 "선물만 거래"로 표기 (2026-12-06)
+
+- symptom/reproduction: 공급자가 복구된 뒤에도 화면 읽기 5개(시장 폭·매크로·한국·심리·금리와 환율·차트 중)가 blocked-key-held로 남았다. 12/6 21:00 ET(12/7 11:00 KST)부터 일부 미국 거래소가 주식 야간 거래를 시작하는데 화면은 그 시간을 "선물만 거래"로 적는다.
+- root_cause: 공급자 실패로 막힌 키는 입력이 바뀔 때까지 다시 묻지 않았고 주말에는 입력이 바뀌지 않는다. 세션 표기는 04:00~20:00 ET 밖을 선물 전용으로 가정했다.
+- fix: screen-readings.mjs: 공급자 실패로 막힌 키는 마지막 시도 3시간 뒤 다시 묻는다(SCREEN_READING_PROVIDER_HOLD_MS). session-bridge.js 표기를 "미국 정규장 시작 전"·"미국 정규장 마감 후"로 바꿨다(야간 시세는 싣지 않으므로 정규장 위치만 말한다).
+- violated_rule: C16
+- prevention: ci-screen-reading-check "v60.91 a key the provider failed on is asked again once the hold has passed", ci-market-session-contract-check 표기 단언.
+- verification/residual: node scripts/ci-screen-reading-check.mjs && node scripts/ci-market-session-contract-check.mjs
+- files: scripts/producer/screen-readings.mjs, scripts/ci-screen-reading-check.mjs, src/domain/market/session/session-bridge.js, scripts/ci-market-session-contract-check.mjs, scripts/ci-artifact-refresh-path-check.mjs
+
+## P2951 - v60.91 - 기술적 분석 카드의 직전 고점·저점이 이미 종가로 뚫린 옛 가격을 가리킴 (2026-12-06)
+
+- symptom/reproduction: 12/4 코스피 카드가 "3/4 직전 저점을 지키고 있지만 … 직전 고점(5,371)", 지지 5,094라고 썼다. 5,094 아래로 11/6·11/9·11/20에 마감했고 12/3 종가 5,518은 5,371 위다. 코스닥(837)·러셀 2000도 같았다.
+- root_cause: barsChartReading이 지난 1년 스윙 고점·저점 가운데 현재가에 가장 가까운 것을 골랐고, 그 뒤 종가가 그 가격을 지나갔는지는 보지 않았다. 최근 5거래일 안의 전환점은 양쪽 5일 조건 때문에 후보에도 없었다.
+- fix: index-read.js standingSwings: 뒤의 종가가 넘지 않은 고점, 깨지 않은 저점만 남기고 최근 5거래일 안의 전환점을 더한다. 실자료 결과: 코스피 저항 12/3 5,518·지지 11/25 4,698, S&P 500 저항 12/3 7,406·지지 11/20 6,910.
+- violated_rule: C16
+- prevention: ci-market-reading-defects-check "v60.91 chart levels" 두 단언.
+- verification/residual: node scripts/ci-market-reading-defects-check.mjs
+- files: src/domain/technical/index-read.js, src/domain/technical/market-charts.js, scripts/ci-market-reading-defects-check.mjs
+
+## P2950 - v60.91 - 비트코인 가격 사실이 주말마다 원장에서 빠지고, 종목 검색 뉴스 피드가 한국어 회사명으로 검색해 0건 (2026-12-06)
+
+- symptom/reproduction: 시장 상태 AI 해설이 "비트코인은 자료가 없습니다"라고 썼다(history.json에는 12/5 종가 43,020, -5.2%). Google News - Movers 피드는 21회 실행에 유지 0건, 전부 other-company로 버려졌다.
+- root_cause: 24시간 자산의 하루 간격을 NYSE 달력으로 세어 토·일 종가는 전날에서 0세션이 됐다. 종목 검색은 원장의 한국어 표시명("엔비디아")을 en-US 검색어와 회사명 확인에 그대로 썼다.
+- fix: facts.js priceFacts: 마감 시장이 없는 자산은 달력 하루를 한 세션으로 센다. news-selection.mjs newsMoversOf가 screener-universe.json의 영어 상장명을 쓰고 없으면 티커를 쓴다(fetch-data.mjs가 이름표를 넘긴다).
+- violated_rule: C16
+- prevention: ci-day-cause-check "v60.91 bitcoin keeps its price fact on a weekend", ci-news-ranking-check "v60.91 movers" 세 단언(한국어 표시명은 통과하지 못하고 영어명은 통과).
+- verification/residual: node scripts/ci-day-cause-check.mjs && node scripts/ci-news-ranking-check.mjs
+- files: src/domain/market/day/facts.js, scripts/lib/news-selection.mjs, scripts/producer/source-planes.mjs, scripts/fetch-data.mjs, scripts/ci-news-ranking-check.mjs
+
+## P2949 - v60.91 - 세션의 하락 원인이 주말에 원장에서 사라져 모든 화면이 "뚜렷한 개별 소식 없이"로 바뀜 (2026-12-06)
+
+- symptom/reproduction: 12/5(토) 원장은 12/4 반도체·지수 하락에 "오픈AI 매출 부진"을, 오라클에 "신용 위험 확대"를 붙였다. 12/6(일) 08:00 KST 뒤 원장에는 원인이 하나도 없었고 오늘·브리핑·뉴스·종목 화면이 같은 세션을 "뚜렷한 개별 소식 없이", "보도된 이유는 확인되지 않았고"로 읽었다.
+- root_cause: 헤드라인 창이 화면이 보여 주는 세션이 아니라 지금 시각 기준 36시간이었고, 뉴스 묶음은 24시간 주기라 세션 당일 보도가 하루 뒤 data.json에서 빠진다. 남은 보도도 세션 뒤에 나온 주말 기사들이 움직임마다 5개뿐인 연결 자리를 먼저 차지해 원인으로 읽히지 못했다.
+- fix: facts.js: 헤드라인 창이 최신 세션 전날 정오(UTC)부터 열리고(headlineSinceMs), 직전 원장에서 움직임에 연결됐던 보도는 다음 세션이 마감할 때까지 남는다(heldHeadlineFacts, 최대 30건). 연결 자리는 세션 안에 나온 보도가 먼저 차지한다(최대 12). 12/5 17:21Z 원장을 직전 원장으로 넣어 다시 만들면 원인 15건이 토요일과 같게 나온다.
+- violated_rule: C16
+- prevention: ci-day-cause-check "v60.91 the reports of a session stay in the ledger over the weekend…"가 일요일에 12/3 보도가 남고 다음 세션 마감 뒤 빠지는지 검사한다.
+- verification/residual: node scripts/ci-day-cause-check.mjs
+- files: src/domain/market/day/facts.js, src/domain/market/day/cause-topics.js, scripts/ci-day-cause-check.mjs
+
 ## P2948 - v60.90 - 채팅 답에 도구 호출 문법이 글자로 214번 출력됨 (2026-12-06)
 
 - symptom/reproduction: 채팅 평가 co-nio-outside: 답이 '<invoke name="web_search">' 블록 214개로 채워지고 길이 한도에서 끊겼다. 자동 검사는 통과로 봤다.

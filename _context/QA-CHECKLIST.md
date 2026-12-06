@@ -6,6 +6,13 @@ confidence: medium
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
 
+## v60.91 v60.91 라이브 감사: 원인·수집·기준선 (2026-12-06)
+
+- [ ] QA-DAY-CAUSE-WEEKEND-HOLD-01: v60.91 배포 뒤 주말(토 08:00 KST 이후) market-day.json에 금요일 세션 움직임의 cause가 금요일 밤 원장과 같은 수로 남아 있고, held 헤드라인이 다음 세션 마감 뒤 사라진다. verify_by: 12/12~12/13 public-data/market-day.json의 cause 수와 held 헤드라인 날짜 확인
+- [ ] QA-NEWS-MOVERS-FEED-01: v60.91 배포 뒤 data.json meta.newsFeedHealth의 Google News - Movers 행이 keptTotal > 0이다(고치기 전 21회 0건). verify_by: 배포 뒤 첫 평일 refresh-data 실행 후 public-data/data.json meta.newsFeedHealth 확인
+- [ ] QA-CHART-STANDING-LEVELS-01: v60.91 배포 뒤 기술적 분석의 코스피·코스닥·러셀 2000 카드가 말하는 직전 고점·저점이 그 뒤 종가로 뚫리지 않은 가격이다. verify_by: 배포 사이트 #charts 카드 문장을 history.json 종가와 대조
+- [ ] QA-OVERNIGHT-SESSION-DATA-01: 12/7 11:00 KST 이후 Yahoo 응답(marketState, 야간 체결이 postMarketPrice·당일 봉에 섞이는지)을 확인하고, 종가·일봉·지표가 16:00 ET 정규장 종가 기준으로 유지되는지 본다. 세션 분류(session-phase.js futures_only, 일요일 closed)와 시간외 반응(after-hours.mjs 16~20시)은 야간 구간을 아직 모른다. verify_by: 12/7~12/8 refresh-data 산출물의 history.json 12/7 행과 market-snapshot.json 관측 시각·세션 값 확인
+
 ## v60.90 v60.90 종목 화면 부팅·채팅 연결 (2026-12-06)
 
 - [ ] QA-TICKER-BOOT-LONGTASK-01: v60.90 배포 뒤 배포 사이트 #ticker?sym=NVDA 직접 진입의 긴 작업 합계가 1.5초 이하이고 300ms 넘는 작업이 없다(로컬 측정 0.65초, 고치기 전 배포 사이트 5.2~18.7초). verify_by: Playwright로 배포 사이트 #ticker?sym=NVDA를 열고 PerformanceObserver longtask 합계 측정

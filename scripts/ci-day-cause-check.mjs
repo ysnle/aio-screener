@@ -647,6 +647,42 @@ check('v60.86 a held event of the previous ledger stays in the window after its 
   assert.equal(after.length, 0, 'v60.86 the held event leaves after the two-day window');
 });
 
+// The headline window opens with the session the ledger shows. On Sunday 12/6 a 36-hour window had moved past the 12/4
+// close and the reports the fall was attributed to left the ledger; they stay until the next session closes.
+check('v60.91 the reports of a session stay in the ledger over the weekend and leave when the next session closes', async () => {
+  const { buildMarketDay, headlineSinceMs } = await import('../src/domain/market/day/facts.js');
+  const sunday = Date.parse('2026-12-06T11:00:00Z');
+  assert.equal(new Date(headlineSinceMs(sunday, '2026-12-04')).toISOString(), '2026-12-03T12:00:00.000Z', 'the window opens at noon UTC of the day before the session');
+  assert.equal(headlineSinceMs(Date.parse('2026-12-04T22:00:00Z'), '2026-12-04'), Date.parse('2026-12-03T10:00:00Z'), 'never shorter than 36 hours');
+  assert.equal(headlineSinceMs(sunday, null), sunday - 36 * 3600000, 'no session: 36 hours');
+  const report = { id: 'headline:openai-target', kind: 'headline', title: 'OpenAI revenue runs about 20% short of its fourth-quarter target, WSJ reports', titleKo: null, at: '2026-12-03T21:40:00.000Z', date: '2026-12-03',
+    subjects: [], topics: ['ai-semis'], wordTopics: [], tier: 1, score: 40, src: { kind: 'news', source: 'Reuters', link: 'https://e.test/openai' }, weight: 55, materiality: 55, rank: 'major', cause: { word: 'x' } };
+  const stale = { ...report, id: 'headline:older', title: 'An older story', at: '2026-12-02T09:00:00.000Z' };
+  const unlinked = { ...report, id: 'headline:unlinked', title: 'A report no move was linked to' };
+  const previous = { sessions: { us: '2026-12-04' }, facts: [report, stale, unlinked], links: [{ from: report.id, to: 'price:soxx:2026-12-04', basis: 'topic' }, { from: stale.id, to: 'price:soxx:2026-12-04', basis: 'topic' }] };
+  const screener = (session) => ({ factorSessionDateByMarket: { US: session }, data: {} });
+  const held = buildMarketDay({ previous, screener: screener('2026-12-04'), nowMs: sunday }).facts.filter((fact) => fact.kind === 'headline');
+  assert.deepEqual(held.map((fact) => [fact.id, fact.held, 'cause' in fact]), [['headline:openai-target', true, false]], 'the 12/3 report is held on Sunday, the one before the window and the unlinked one are not, and derived fields are rebuilt');
+  const same = buildMarketDay({ previous, screener: screener('2026-12-04'), nowMs: sunday, news: [{ title: report.title, link: 'https://e.test/openai', source: 'Reuters', publishedAt: '2026-12-05T22:00:00.000Z', topic: 'ai-semis', tier: 1, score: 40 }] }).facts.filter((fact) => fact.kind === 'headline');
+  assert.equal(same.length, 1, 'a held report the bundle still carries is one fact');
+  const next = buildMarketDay({ previous, screener: screener('2026-12-07'), nowMs: Date.parse('2026-12-07T22:00:00Z') }).facts.filter((fact) => fact.kind === 'headline');
+  assert.equal(next.length, 0, 'after the 12/7 close the 12/3 report has left');
+});
+
+// Bitcoin trades every day: its Saturday close is one session from Friday's.
+check('v60.91 bitcoin keeps its price fact on a weekend', async () => {
+  const { buildMarketDay } = await import('../src/domain/market/day/facts.js');
+  const history = [];
+  for (let i = 0; i < 80; i += 1) {
+    const date = new Date(Date.parse('2026-09-18T00:00:00Z') + i * 86400000).toISOString().slice(0, 10);
+    history.push({ date, btc: 60000 + (i % 7) * 150 - (i === 79 ? 3000 : 0) });
+  }
+  assert.equal(history.at(-1).date, '2026-12-06'); assert.equal(new Date('2026-12-06T00:00:00Z').getUTCDay(), 0);
+  const fact = buildMarketDay({ history, nowMs: Date.parse('2026-12-07T01:00:00Z') }).facts.find((row) => row.kind === 'price' && row.asset === 'btc');
+  assert.equal(fact?.date, '2026-12-06', 'the Sunday close is a price fact');
+  assert.ok(fact.change < -4, 'with its day move');
+});
+
 await Promise.all(pending);
 if (failures.length) { console.error(`day-cause: ${failures.length} failed`); process.exit(1); }
 console.log('day-cause: all checks passed');

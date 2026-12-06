@@ -17,7 +17,7 @@ import { RULES } from '../rules/thresholds.js';
 import { rsiWilder, fromYearHigh, weeklyCloses, weinsteinStage } from './definitions.js';
 import { analyzeChart } from './chart-analysis.js';
 import { buildChartScenarios } from './chart-scenarios.js';
-import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
+import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, standingSwings, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
 import { stampDay } from '../shared/session-date.js';
 import { closeSessionMarket } from '../market/session/close-series.js';
 import { shortDate, shortDate as md } from '../content/date-labels.js';
@@ -118,7 +118,8 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
   const trend = trendKey(current) || 'unknown';
   const trendWord = current?.label || TREND_WORDS.unknown;
   const rsi = rsiOf(closes);
-  const { highs, lows } = swingPointsOf(closes);
+  // The nearest swing high above and swing low below that still stand (index-read.js standingSwings).
+  const { highs, lows } = standingSwings(closes);
   const resistance = highs.filter((row) => row.value > close * 1.005).sort((a, b) => a.value - b.value)[0] || null;
   const support = lows.filter((row) => row.value < close * 0.995).sort((a, b) => b.value - a.value)[0] || null;
   const s50 = Number.isFinite(ma50) && ma50 > 0 ? (close / ma50 - 1) * 100 : null;

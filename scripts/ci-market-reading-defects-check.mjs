@@ -215,6 +215,22 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   check('v60.52 rebound terms: no 바닥 확인 in the rebound and bottom-watch text builders', said.length === 0, said.join(', '));
 }
 
+// v60.91 (live audit 12/6): the KOSPI card held a March low three later closes had broken and waited on a February high
+// the 12/3 close stood above. A card's levels are the swing points still standing.
+{
+  const { standingSwings } = await import('../src/domain/technical/index-read.js');
+  const values = [100, 101, 102, 103, 104, 110, 104, 103, 102, 101, 100, 95, 100, 101, 102, 103, 104, 105, 104, 103, 102, 101, 100, 90, 96, 97, 98, 99, 100, 108, 103];
+  const closes = values.map((value, i) => ({ date: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), value }));
+  const { highs, lows } = standingSwings(closes, 5);
+  check('v60.91 chart levels: a low a later close broke (95) and a high a later close passed (105) are not standing; the turn inside the last five sessions (108) is',
+    JSON.stringify([highs.map((row) => row.value), lows.map((row) => row.value)]) === JSON.stringify([[110, 108], [90]]), JSON.stringify([highs.map((row) => row.value), lows.map((row) => row.value)]));
+  const padded = [...Array.from({ length: 230 }, () => 100), ...values];
+  const bars = padded.map((close, i) => ({ time: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), close, open: close, high: close, low: close, volume: 1 }));
+  const card = marketCharts.barsChartReading({ bars, field: 'spx', label: 'S&P 500' });
+  check('v60.91 chart levels: the card waits on the standing high (108) and holds the standing low (90), not the broken 95 or the passed 105',
+    card?.resistance?.value === 108 && card?.support?.value === 90, JSON.stringify([card?.resistance, card?.support]));
+}
+
 if (failures.length) {
   console.error(`market reading defects: ${failures.length} failed, ${passed} passed`);
   for (const line of failures) console.error(`  FAIL ${line}`);

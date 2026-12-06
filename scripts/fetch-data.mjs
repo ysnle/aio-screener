@@ -97,7 +97,10 @@ async function main() {
   // Every source plane runs concurrently under Promise.allSettled; a failed plane publishes its declared fallback.
   // The day ledger published by the previous run names the session's largest stock moves for the news plane's company searches.
   const marketDay = await readFile(`${REPO_ROOT}/public-data/market-day.json`, 'utf8').then((text) => JSON.parse(text)).catch(() => null);
-  const planesTask = collectSourcePlanes(sourcePlanes({ prior, attemptedAt, blsReleaseSchedules, marketDay }));
+  // The listings' English names: the mover searches query and match by them (news-selection.mjs newsMoversOf).
+  const issuerNames = await readFile(`${REPO_ROOT}/public-data/screener-universe.json`, 'utf8')
+    .then((text) => Object.fromEntries((JSON.parse(text).universe || []).filter((item) => item?.sym && item?.name).map((item) => [item.sym, item.name]))).catch(() => null);
+  const planesTask = collectSourcePlanes(sourcePlanes({ prior, attemptedAt, blsReleaseSchedules, marketDay, issuerNames }));
   // monthly/weekly/daily macro observations for the 거시 direction reads (independent lane). The daily tenors end on the
   // Treasury date the macro merge promotes, so the history lane takes the same fresh Treasury plane (v60.72).
   const freshTreasury = planesTask.then(({ values }) => (planeFresh('treasury', values.treasury) ? values.treasury : null), () => null);
