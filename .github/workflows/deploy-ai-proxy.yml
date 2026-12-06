@@ -292,7 +292,15 @@ jobs:
             sleep 5
           done
           if [ "$blocked" != '403' ]; then echo "::error::ai_proxy_origin_gate_failed: HTTP $blocked"; exit 1; fi
-          upstream_status="$(curl --silent --show-error --dump-header "$RUNNER_TEMP/aio-ai-upstream-headers.txt" --output "$RUNNER_TEMP/aio-ai-upstream.json" --write-out '%{http_code}' -H 'Origin: https://ysnle.github.io' -H 'Content-Type: application/json' -H "X-AIO-Idempotency-Key: deploy-${EXPECTED_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -d "$paid_body" "$ai_url")"
+          # Right after a deploy the quota Durable Object can still run the previous code for a short while. When the request
+          # shape between Worker and object changed, that old object refuses the new payload with budget_validation_error
+          # although the new Worker already validated the same body. Wait for the object to restart instead of rolling back.
+          for smoke_try in 1 2 3 4 5 6 7 8; do
+            upstream_status="$(curl --silent --show-error --dump-header "$RUNNER_TEMP/aio-ai-upstream-headers.txt" --output "$RUNNER_TEMP/aio-ai-upstream.json" --write-out '%{http_code}' -H 'Origin: https://ysnle.github.io' -H 'Content-Type: application/json' -H "X-AIO-Idempotency-Key: deploy-${EXPECTED_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${smoke_try}" -d "$paid_body" "$ai_url")"
+            if [ "$upstream_status" != '400' ] || ! grep -q '"budget_validation_error"' "$RUNNER_TEMP/aio-ai-upstream.json"; then break; fi
+            echo "::notice::ai_proxy_authority_restarting: try $smoke_try answered budget_validation_error"
+            sleep 15
+          done
           # v57.92 (audit W02): a 429 carrying the Worker's own policy code (month budget, daily cap, rate limit) is the new
           # code enforcing the shared ledger — the previous revision reads the same ledger, so rolling back fixes nothing.
           # A used-up provider balance (400 invalid_request_error naming the credit balance) is an account state the
