@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-05T23:21:35.946Z",
-  "attemptedAt": "2026-12-05T23:21:35.946Z",
-  "lastSuccessfulAt": "2026-12-05T23:21:35.946Z",
+  "generatedAt": "2026-12-06T00:21:35.260Z",
+  "attemptedAt": "2026-12-06T00:21:35.260Z",
+  "lastSuccessfulAt": "2026-12-06T00:21:35.260Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-21T23:21:30.301Z",
-  "until": "2026-12-05T23:21:30.301Z",
+  "since": "2026-11-22T00:21:29.771Z",
+  "until": "2026-12-06T00:21:29.771Z",
   "current24hWindow": {
     "start": "2026-12-04T23:00:00.000Z",
     "end": "2026-12-05T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1042,
+      "count": 1049,
       "freshCount": 40,
-      "eligibleTextCount": 1008,
+      "eligibleTextCount": 1015,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71042
+      "lastPostId": 71050
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 809,
-      "freshCount": 20,
-      "eligibleTextCount": 806,
+      "count": 814,
+      "freshCount": 40,
+      "eligibleTextCount": 811,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73418
+      "lastPostId": 73426
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,64 +137,64 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2061,
-  "retainedItemCount": 407,
+  "count": 2073,
+  "retainedItemCount": 419,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2061,
-    "eligibleTextCount": 2023,
+    "observedCount": 2073,
+    "eligibleTextCount": 2035,
     "mediaOnlyCount": 38,
-    "mediaAttachedCount": 780,
-    "photoPostCount": 702,
+    "mediaAttachedCount": 785,
+    "photoPostCount": 704,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 367,
-    "broadSignalCount": 873,
+    "highSignalCount": 369,
+    "broadSignalCount": 877,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 18.2,
-    "selectedOfObservedPct": 17.9,
+    "selectedRawCoveragePct": 18.1,
+    "selectedOfObservedPct": 17.8,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 773,
-    "ai-policy": 149,
-    "macro": 339,
-    "semi": 610,
-    "kr-market": 101,
+    "semi": 613,
+    "equity": 92,
+    "earnings": 211,
+    "kr-market": 102,
+    "flows": 73,
+    "market-note": 780,
+    "geo": 204,
+    "ai-policy": 150,
+    "macro": 340,
     "japan": 54,
     "media-only": 38,
-    "geo": 204,
     "power": 207,
     "healthcare": 70,
-    "earnings": 210,
     "credit": 83,
-    "equity": 91,
-    "flows": 72,
     "optical": 23,
     "insider": 11,
     "crypto": 2
   },
   "tickerCounts": {
+    "AMD": 22,
+    "AAPL": 10,
+    "AVGO": 12,
+    "TSM": 57,
+    "QCOM": 2,
     "MU": 33,
     "NVDA": 351,
     "MSFT": 22,
     "GOOG": 46,
     "005930.KS": 31,
     "AMZN": 49,
-    "TSM": 55,
     "MS": 1,
-    "AAPL": 9,
     "SNDK": 7,
     "285A.T": 6,
     "000660.KS": 31,
-    "AVGO": 11,
     "ORCL": 5,
-    "QCOM": 1,
-    "AMD": 21,
     "LLY": 1,
     "PFE": 1,
     "NVO": 1,
@@ -274,14 +274,14 @@
     "IT": 1
   },
   "themes": [
-    "Market Notes (773 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 5일 (토요일) 1. 미국 증시 마감 현황 다우 30: 50,760.79 (-0.77%) S&P 500: 7,297.07 (-1.47%) 나스닥:...",
-    "Semiconductors/Memory (610 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은...",
-    "Macro/Rates (339 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로 발견했다고 발표. 관련 연구 결과를 미국 정부에 즉시 전달하고 긴밀하게 협력 중이라고 밝혀. • 오픈AI와...",
-    "Earnings/Corporate (210 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
+    "Market Notes (780 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 5일 (토요일) 1. 미국 증시 마감 현황 다우 30: 50,760.79 (-0.77%) S&P 500: 7,297.07 (-1.47%) 나스닥:...",
+    "Semiconductors/Memory (613 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은...",
+    "Macro/Rates (340 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로 발견했다고 발표. 관련 연구 결과를 미국 정부에 즉시 전달하고 긴밀하게 협력 중이라고 밝혀. • 오픈AI와...",
+    "Earnings/Corporate (211 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는 396.08포인트 하락했고, S&P500과 나스닥종합지수는 각각 1.5%, 2.4% 하락. 필라델피아...",
     "AI Power/Grid (207 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "Geopolitics (204 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
-    "AI Policy/Export Controls (149 posts in 14-day research window): >>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌...",
-    "Korea Market (101 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
+    "AI Policy/Export Controls (150 posts in 14-day research window): >>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌...",
+    "Korea Market (102 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
   ],
   "catalysts": [
     {
@@ -291,7 +291,7 @@
     },
     {
       "key": "TSM",
-      "count": 55,
+      "count": 57,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년 1월 1일부터 공식 업무를 시작할 예정이며 후임 유엔 대사는 추후 발표할 계획이라고 밝혀. • 트럼프..."
     },
     {
@@ -325,14 +325,14 @@
       "text": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은..."
     },
     {
+      "key": "AMD",
+      "count": 22,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW..."
+    },
+    {
       "key": "MSFT",
       "count": 22,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
-    },
-    {
-      "key": "AMD",
-      "count": 21,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW..."
     },
     {
       "key": "BE",
@@ -341,8 +341,8 @@
     },
     {
       "key": "AVGO",
-      "count": 11,
-      "text": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
+      "count": 12,
+      "text": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는 396.08포인트 하락했고, S&P500과 나스닥종합지수는 각각 1.5%, 2.4% 하락. 필라델피아..."
     }
   ],
   "categories": [
@@ -352,7 +352,7 @@
       "topics": [
         "macro"
       ],
-      "count": 339,
+      "count": 340,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로 발견했다고 발표. 관련 연구 결과를 미국 정부에 즉시 전달하고 긴밀하게 협력 중이라고 밝혀. • 오픈AI와..."
     },
     {
@@ -379,7 +379,7 @@
       "topics": [
         "semi"
       ],
-      "count": 610,
+      "count": 613,
       "focus": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 149,
+      "count": 150,
       "focus": ">>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌..."
     },
     {
@@ -415,7 +415,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 101,
+      "count": 102,
       "focus": "[하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
     },
     {
@@ -424,7 +424,7 @@
       "topics": [
         "equity"
       ],
-      "count": 91,
+      "count": 92,
       "focus": "경제 지표 발표 미국 평균 시간당 임금 (Average Hourly Earnings MoM, 11월) ㆍ실제치(Actual): +0.2% ㆍ예상치(Forecast): +0.3% ㆍ이전치(Previous):..."
     },
     {
@@ -442,8 +442,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 210,
-      "focus": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
+      "count": 211,
+      "focus": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는 396.08포인트 하락했고, S&P500과 나스닥종합지수는 각각 1.5%, 2.4% 하락. 필라델피아..."
     },
     {
       "id": "healthcare",
@@ -469,7 +469,7 @@
       "topics": [
         "flows"
       ],
-      "count": 72,
+      "count": 73,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/04 (12월 누적) 1위: NVIDIA CORP (16.92%) 2위: DIREX DAI SEMI BE 3X..."
     },
     {
@@ -487,7 +487,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 773,
+      "count": 780,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 5일 (토요일) 1. 미국 증시 마감 현황 다우 30: 50,760.79 (-0.77%) S&P 500: 7,297.07 (-1.47%) 나스닥:..."
     }
   ],
@@ -808,18 +808,20 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "earnings",
-        "semi"
+        "semi",
+        "macro",
+        "power"
       ],
+      "lead": 2,
       "score": 100,
       "hasText": true,
-      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-      "lead": 2,
       "tickers": [
         "NVDA",
         "AVGO",
         "TSM",
         "ORCL"
-      ]
+      ],
+      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     },
     {
       "id": "insidertracking/70983",
@@ -1702,6 +1704,99 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73426",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73426",
+      "datetime": "2026-12-06T00:00:39.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "equity",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 92,
+      "hasText": true,
+      "tickers": [],
+      "listTickers": [
+        "NVDA",
+        "AMD",
+        "AAPL",
+        "MSFT",
+        "GOOG",
+        "AVGO",
+        "AMZN",
+        "TSM",
+        "QCOM"
+      ],
+      "summary": ">>(상세)AMD·Broadcom·Qualcomm CEO, TSMC에 생산능력 확대 요구… AI 주문 수요 강세 부각 (대만경제일보) •TSMC가 4일 미국 애리조나주 Fab21 P5 신규 공장 착공식을..."
+    },
+    {
+      "id": "HANAchina/73425",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73425",
+      "datetime": "2026-12-05T23:57:34.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "kr-market",
+        "flows"
+      ],
+      "lead": 1,
+      "score": 80,
+      "hasText": true,
+      "tickers": [
+        "AMD",
+        "AAPL",
+        "AVGO",
+        "TSM",
+        "QCOM"
+      ],
+      "summary": ">>(요약) TSMC 미국 신규 공장 착공, 트럼프 투자 규모 4,000억 달러까지 확대 언급 (대만경제일보) •TSMC 애리조나 공장이 현지시간 4일 착공식을 개최. 웨이저자 TSMC 회장은 피닉스 공장이..."
+    },
+    {
+      "id": "insidertracking/71049",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71049",
+      "datetime": "2026-12-05T23:33:04.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "미 육군이 텍사스주 포트후드에서 전 육군 소령 니달 하산에 대한 총살형을 집행했다고 공식 발표. 하산은 미국 중부표준시 기준 오후 1시 17분 사망 판정을 받았으며, 피해자와 유가족 등 55명이 사형 집행을..."
+    },
+    {
+      "id": "insidertracking/71043",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71043",
+      "datetime": "2026-12-05T23:23:57.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "video",
+        "photoCount": 0,
+        "videoCount": 1,
+        "documents": []
+      },
+      "tickers": [
+        "TSM"
+      ],
+      "summary": "트럼프 대통령이 TSMC의 미국 애리조나 신규 반도체 생산시설 착공식에 참석."
+    },
+    {
       "id": "insidertracking/71041",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71041",
@@ -2192,18 +2287,20 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "earnings",
-        "semi"
+        "semi",
+        "macro",
+        "power"
       ],
+      "lead": 2,
       "score": 100,
       "hasText": true,
-      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-      "lead": 2,
       "tickers": [
         "NVDA",
         "AVGO",
         "TSM",
         "ORCL"
-      ]
+      ],
+      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     },
     {
       "id": "insidertracking/71011",
@@ -2275,8 +2372,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "젠슨황, 美하원 청문회서 \"모른다\" 260회…\"메시지 주기적 삭제\"(종합) | 연합뉴스 청문위원 \"기억 장애 있나\" 묻기도"
+      "summary": "젠슨황, 美하원 청문회서 \"모른다\" 260회…\"메시지 주기적 삭제\"(종합) | 연합뉴스 청문위원 \"기억 장애 있나\" 묻기도",
+      "tickers": []
     },
     {
       "id": "bornlupin/21435",
@@ -2306,8 +2403,8 @@
       ],
       "score": 65,
       "hasText": true,
-      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주..."
     },
     {
       "id": "HANAchina/73393",
@@ -2320,7 +2417,6 @@
       ],
       "score": 67,
       "hasText": true,
-      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의...",
       "tickers": [],
       "listTickers": [
         "AMD",
@@ -2329,7 +2425,8 @@
         "AVGO",
         "TSM",
         "QCOM"
-      ]
+      ],
+      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의..."
     },
     {
       "id": "bornlupin/21434",
@@ -2360,11 +2457,11 @@
         "ai-policy",
         "equity"
       ],
+      "lead": 3,
       "score": 78,
       "hasText": true,
-      "summary": ">>매출 예상치를 밑돌자 다급해진 OpenAI: 상장 직전 ‘신규 고객 유치’를 포기하고 매출 확대에 전력 •2027년 IPO를 준비하는 가운데 OpenAI는 직원들에게 주간 활성 사용자 수와 같은 ‘대리...",
-      "lead": 4,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>매출 예상치를 밑돌자 다급해진 OpenAI: 상장 직전 ‘신규 고객 유치’를 포기하고 매출 확대에 전력 •2027년 IPO를 준비하는 가운데 OpenAI는 직원들에게 주간 활성 사용자 수와 같은 ‘대리..."
     },
     {
       "id": "HANAchina/73388",
@@ -2375,15 +2472,15 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 79,
       "hasText": true,
-      "summary": ">>지붕 새는 집에 폭우까지 : 엔비디아 CUDA, GitHub에서 오픈소스로 공개 (중국언론) •엔비디아가 여론의 비판에 직면한 가운데 GitHub에 EwokOS 프로젝트가 등장함. 한 중국 개발자가 8년간...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "AVGO",
         "QCOM"
-      ]
+      ],
+      "summary": ">>지붕 새는 집에 폭우까지 : 엔비디아 CUDA, GitHub에서 오픈소스로 공개 (중국언론) •엔비디아가 여론의 비판에 직면한 가운데 GitHub에 EwokOS 프로젝트가 등장함. 한 중국 개발자가 8년간..."
     },
     {
       "id": "bornlupin/21433",
@@ -2414,13 +2511,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "엔비디아가 사내 규정 위반 가능성과 관련해 아제이 K. 푸리와 슈퍼마이크로 전 영업 책임자 간의 관계를 조사 중.",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아가 사내 규정 위반 가능성과 관련해 아제이 K. 푸리와 슈퍼마이크로 전 영업 책임자 간의 관계를 조사 중."
+      ]
     },
     {
       "id": "bornlupin/21432",
@@ -6752,44 +6849,6 @@
       ]
     },
     {
-      "id": "insidertracking/70722",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70722",
-      "datetime": "2026-12-02T01:23:23.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "엔비디아 오버나잇",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70719",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70719",
-      "datetime": "2026-12-02T01:05:31.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 78,
-      "hasText": true,
-      "summary": "젠슨 황 성명 > 매스트 위원장님, 믹스 민주당 간사님, 물레나르 위원장님, 칸나 민주당 간사님, 그리고 의회 관계자 여러분, 오늘 이 자리에 출석할 기회를 주셔서 감사합니다. 제 이름은 젠슨 황이며,...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "HANAchina/73180",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73180",
@@ -6976,43 +7035,6 @@
       "summary": ">>AI 내년 우주 진출! NVIDIA·SpaceX 대형 협력, 대만 공급망도 동반 비상 (대만경제일보) •NVIDIA는 1일 GTC DC에서 SpaceX와 협력해 우주 AI 사업에 진출한다고 발표했음....",
       "tickers": [
         "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/73163",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73163",
-      "datetime": "2026-12-01T22:28:26.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "earnings",
-        "power",
-        "ai-policy"
-      ],
-      "score": 53,
-      "hasText": true,
-      "summary": ">>OpenAI, 올해 현금 소진액 450억달러 전망…내년 매출 1,050억달러까지 급증 가능 •OpenAI는 Anthropic과의 치열한 경쟁으로 칩, 데이터센터 등에 대한 투자가 크게 늘면서 올해 현금...",
-      "lead": 3,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73161",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73161",
-      "datetime": "2026-12-01T22:25:37.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "earnings",
-        "semi",
-        "power"
-      ],
-      "score": 68,
-      "hasText": true,
-      "summary": ">>마벨 테크놀로지 3분기 매출 사상 최고치, 데이터센터 사업 75% 성장, 4분기 가이던스 시장 예상 상회 •Marvell의 3분기 매출은 31억5,500만달러로 전년 동기 대비 52% 증가했으며, 회사가...",
-      "lead": 3,
-      "tickers": [
-        "MRVL",
-        "LITE"
       ]
     },
     {
@@ -8866,18 +8888,20 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "earnings",
-        "semi"
+        "semi",
+        "macro",
+        "power"
       ],
+      "lead": 2,
       "score": 100,
       "hasText": true,
-      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-      "lead": 2,
       "tickers": [
         "NVDA",
         "AVGO",
         "TSM",
         "ORCL"
-      ]
+      ],
+      "summary": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     },
     {
       "id": "insidertracking/71011",
@@ -8949,8 +8973,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "젠슨황, 美하원 청문회서 \"모른다\" 260회…\"메시지 주기적 삭제\"(종합) | 연합뉴스 청문위원 \"기억 장애 있나\" 묻기도"
+      "summary": "젠슨황, 美하원 청문회서 \"모른다\" 260회…\"메시지 주기적 삭제\"(종합) | 연합뉴스 청문위원 \"기억 장애 있나\" 묻기도",
+      "tickers": []
     },
     {
       "id": "bornlupin/21435",
@@ -8980,8 +9004,8 @@
       ],
       "score": 65,
       "hasText": true,
-      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주..."
     },
     {
       "id": "HANAchina/73393",
@@ -8994,7 +9018,6 @@
       ],
       "score": 67,
       "hasText": true,
-      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의...",
       "tickers": [],
       "listTickers": [
         "AMD",
@@ -9003,7 +9026,8 @@
         "AVGO",
         "TSM",
         "QCOM"
-      ]
+      ],
+      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의..."
     },
     {
       "id": "bornlupin/21434",
@@ -9034,11 +9058,11 @@
         "ai-policy",
         "equity"
       ],
+      "lead": 3,
       "score": 78,
       "hasText": true,
-      "summary": ">>매출 예상치를 밑돌자 다급해진 OpenAI: 상장 직전 ‘신규 고객 유치’를 포기하고 매출 확대에 전력 •2027년 IPO를 준비하는 가운데 OpenAI는 직원들에게 주간 활성 사용자 수와 같은 ‘대리...",
-      "lead": 4,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>매출 예상치를 밑돌자 다급해진 OpenAI: 상장 직전 ‘신규 고객 유치’를 포기하고 매출 확대에 전력 •2027년 IPO를 준비하는 가운데 OpenAI는 직원들에게 주간 활성 사용자 수와 같은 ‘대리..."
     },
     {
       "id": "HANAchina/73388",
@@ -9049,15 +9073,15 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 79,
       "hasText": true,
-      "summary": ">>지붕 새는 집에 폭우까지 : 엔비디아 CUDA, GitHub에서 오픈소스로 공개 (중국언론) •엔비디아가 여론의 비판에 직면한 가운데 GitHub에 EwokOS 프로젝트가 등장함. 한 중국 개발자가 8년간...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "AVGO",
         "QCOM"
-      ]
+      ],
+      "summary": ">>지붕 새는 집에 폭우까지 : 엔비디아 CUDA, GitHub에서 오픈소스로 공개 (중국언론) •엔비디아가 여론의 비판에 직면한 가운데 GitHub에 EwokOS 프로젝트가 등장함. 한 중국 개발자가 8년간..."
     },
     {
       "id": "bornlupin/21433",
@@ -9088,13 +9112,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "엔비디아가 사내 규정 위반 가능성과 관련해 아제이 K. 푸리와 슈퍼마이크로 전 영업 책임자 간의 관계를 조사 중.",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아가 사내 규정 위반 가능성과 관련해 아제이 K. 푸리와 슈퍼마이크로 전 영업 책임자 간의 관계를 조사 중."
+      ]
     },
     {
       "id": "bornlupin/21432",
@@ -9508,7 +9532,7 @@
     "pt": 27,
     "earnings": 12,
     "macro": 2,
-    "event": 79
+    "event": 80
   },
   "signals": [
     {
@@ -10071,7 +10095,10 @@
       "unconfirmed": false,
       "date": "2026-12-06",
       "at": "2026-12-05T22:53:47.000Z",
-      "post": "insidertracking/71036"
+      "post": "insidertracking/71036",
+      "posts": [
+        "insidertracking/71036"
+      ]
     },
     {
       "kind": "event",
@@ -10103,7 +10130,10 @@
       "unconfirmed": false,
       "date": "2026-12-06",
       "at": "2026-12-05T23:06:11.000Z",
-      "post": "insidertracking/71041"
+      "post": "insidertracking/71041",
+      "posts": [
+        "insidertracking/71041"
+      ]
     },
     {
       "kind": "event",
@@ -10117,7 +10147,23 @@
       "unconfirmed": false,
       "date": "2026-12-06",
       "at": "2026-12-05T23:06:11.000Z",
-      "post": "insidertracking/71041"
+      "post": "insidertracking/71041",
+      "posts": [
+        "insidertracking/71041"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|deal|TSM|2026-12-06",
+      "ticker": "NVDA",
+      "event": "deal",
+      "counterparty": "TSM",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-06",
+      "at": "2026-12-06T00:00:39.000Z",
+      "post": "HANAchina/73426"
     },
     {
       "kind": "event",
@@ -10503,7 +10549,10 @@
       "unconfirmed": false,
       "date": "2026-12-05",
       "at": "2026-12-05T02:42:37.000Z",
-      "post": "HANAchina/73388"
+      "post": "HANAchina/73388",
+      "posts": [
+        "HANAchina/73388"
+      ]
     },
     {
       "kind": "event",
@@ -10517,7 +10566,10 @@
       "unconfirmed": false,
       "date": "2026-12-05",
       "at": "2026-12-05T04:36:33.000Z",
-      "post": "HANAchina/73394"
+      "post": "HANAchina/73394",
+      "posts": [
+        "HANAchina/73394"
+      ]
     },
     {
       "kind": "event",
@@ -10530,7 +10582,10 @@
       "unconfirmed": false,
       "date": "2026-12-05",
       "at": "2026-12-05T07:01:45.000Z",
-      "post": "HANAchina/73397"
+      "post": "HANAchina/73397",
+      "posts": [
+        "HANAchina/73397"
+      ]
     },
     {
       "kind": "event",
