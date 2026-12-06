@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-06T08:12:26.320Z",
-  "attemptedAt": "2026-12-06T08:12:26.320Z",
-  "lastSuccessfulAt": "2026-12-06T08:12:26.320Z",
+  "generatedAt": "2026-12-06T08:54:32.835Z",
+  "attemptedAt": "2026-12-06T08:54:32.835Z",
+  "lastSuccessfulAt": "2026-12-06T08:54:32.835Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-22T08:12:23.514Z",
-  "until": "2026-12-06T08:12:23.514Z",
+  "since": "2026-11-22T08:54:27.265Z",
+  "until": "2026-12-06T08:54:27.265Z",
   "current24hWindow": {
     "start": "2026-12-04T23:00:00.000Z",
     "end": "2026-12-05T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1042,
-      "freshCount": 20,
-      "eligibleTextCount": 1009,
+      "count": 1044,
+      "freshCount": 40,
+      "eligibleTextCount": 1011,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71058
+      "lastPostId": 71061
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 813,
-      "freshCount": 19,
-      "eligibleTextCount": 810,
+      "count": 810,
+      "freshCount": 39,
+      "eligibleTextCount": 807,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73442
+      "lastPostId": 73443
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2068,
-  "retainedItemCount": 396,
+  "count": 2067,
+  "retainedItemCount": 419,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2068,
-    "eligibleTextCount": 2031,
+    "observedCount": 2067,
+    "eligibleTextCount": 2030,
     "mediaOnlyCount": 37,
     "mediaAttachedCount": 796,
     "photoPostCount": 713,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 370,
-    "broadSignalCount": 877,
+    "highSignalCount": 369,
+    "broadSignalCount": 875,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 18.1,
@@ -160,13 +160,13 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 609,
-    "power": 209,
-    "japan": 55,
-    "macro": 338,
-    "kr-market": 102,
     "market-note": 779,
-    "geo": 204,
+    "semi": 609,
+    "power": 208,
+    "japan": 54,
+    "macro": 337,
+    "kr-market": 102,
+    "geo": 203,
     "healthcare": 69,
     "crypto": 3,
     "equity": 93,
@@ -181,7 +181,7 @@
   "tickerCounts": {
     "MU": 34,
     "TSLA": 48,
-    "NVDA": 345,
+    "NVDA": 344,
     "MSFT": 24,
     "GOOG": 47,
     "AMZN": 50,
@@ -276,17 +276,17 @@
   "themes": [
     "Market Notes (779 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
     "Semiconductors/Memory (609 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
-    "Macro/Rates (338 posts in 14-day research window): >>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년...",
-    "AI Power/Grid (209 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "Macro/Rates (337 posts in 14-day research window): >>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년...",
     "Earnings/Corporate (209 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-    "Geopolitics (204 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
-    "AI Policy/Export Controls (153 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
+    "AI Power/Grid (208 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "Geopolitics (203 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
+    "AI Policy/Export Controls (153 posts in 14-day research window): >>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌...",
     "Korea Market (102 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 345,
+      "count": 344,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     },
     {
@@ -352,7 +352,7 @@
       "topics": [
         "macro"
       ],
-      "count": 338,
+      "count": 337,
       "focus": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년..."
     },
     {
@@ -361,7 +361,7 @@
       "topics": [
         "geo"
       ],
-      "count": 204,
+      "count": 203,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고..."
     },
     {
@@ -397,7 +397,7 @@
       "topics": [
         "power"
       ],
-      "count": 209,
+      "count": 208,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -407,7 +407,7 @@
         "ai-policy"
       ],
       "count": 153,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
+      "focus": ">>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌..."
     },
     {
       "id": "kr-market",
@@ -460,8 +460,8 @@
       "topics": [
         "japan"
       ],
-      "count": 55,
-      "focus": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,..."
+      "count": 54,
+      "focus": ">>긴급 ‘SOS’ 요청에 나선 베선트, 다급해진 일본…시장은 베선트의 움직임에 주목 •노무라는 미국이 일본의 단독 외환시장 개입을 묵인할 가능성은 있지만, 공동 개입을 단행할 가능성은 낮다고 분석함. 현재 시장은 과거 미국 국채 금리 안정을 주도하고 환율에도 막강한 영향력을 행사했던 베선트 미국 재무장관의..."
     },
     {
       "id": "flows",
@@ -778,12 +778,15 @@
       "datetime": "2026-12-05T22:53:47.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "ai-policy"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-      "tickers": []
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
     },
     {
       "id": "insidertracking/71018",
@@ -2140,12 +2143,15 @@
       "datetime": "2026-12-05T22:53:47.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "ai-policy"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-      "tickers": []
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
     },
     {
       "id": "insidertracking/71032",
@@ -2154,16 +2160,16 @@
       "datetime": "2026-12-05T13:05:09.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
-      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함....",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ]
+      ],
+      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함...."
     },
     {
       "id": "insidertracking/71031",
@@ -2172,16 +2178,16 @@
       "datetime": "2026-12-05T13:05:08.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
-      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는...",
       "tickers": [
         "NVDA",
         "MSFT",
         "MU"
-      ]
+      ],
+      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는..."
     },
     {
       "id": "insidertracking/71027",
@@ -2193,13 +2199,13 @@
         "semi",
         "power"
       ],
+      "lead": 2,
       "score": 59,
       "hasText": true,
-      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상...",
-      "lead": 2,
       "tickers": [
         "MU"
-      ]
+      ],
+      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상..."
     },
     {
       "id": "HANAchina/73413",
@@ -2208,12 +2214,12 @@
       "datetime": "2026-12-05T12:00:41.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>방향 전환! : 글로벌 대형 연기금, 미국 자산 이탈 가속화 •기관 보고서에 따르면 글로벌 대형 연기금의 약 4분의 3이 최대 10%의 자산을 미국 시장에서 회수해 유럽과 신흥시장으로 이동시킨 것으로...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>방향 전환! : 글로벌 대형 연기금, 미국 자산 이탈 가속화 •기관 보고서에 따르면 글로벌 대형 연기금의 약 4분의 3이 최대 10%의 자산을 미국 시장에서 회수해 유럽과 신흥시장으로 이동시킨 것으로..."
     },
     {
       "id": "HANAchina/73412",
@@ -2222,8 +2228,10 @@
       "datetime": "2026-12-05T11:56:59.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 76,
       "hasText": true,
       "media": {
@@ -2232,11 +2240,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>번스타인: DeepSeek와 Huawei의 협력, 중국 내 NVIDIA CUDA의 해자를 무너뜨림 (중국언론) •번스타인은 DeepSeek와 Huawei가 소프트웨어와 하드웨어의 공동 최적화를 통해...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>번스타인: DeepSeek와 Huawei의 협력, 중국 내 NVIDIA CUDA의 해자를 무너뜨림 (중국언론) •번스타인은 DeepSeek와 Huawei가 소프트웨어와 하드웨어의 공동 최적화를 통해..."
     },
     {
       "id": "HANAchina/73411",
@@ -2250,10 +2257,10 @@
       ],
       "score": 84,
       "hasText": true,
-      "summary": ">>(요약) 한국 최대 해외 인수합병 사례! 삼성전자, Modexus와 150억 달러 규모 인수 협상… 데이터센터 냉각 시스템 시장 진출 (중국언론) •삼성전자가 데이터센터 냉각 시스템 제조업체 Modexus...",
       "tickers": [
         "005930.KS"
-      ]
+      ],
+      "summary": ">>(요약) 한국 최대 해외 인수합병 사례! 삼성전자, Modexus와 150억 달러 규모 인수 협상… 데이터센터 냉각 시스템 시장 진출 (중국언론) •삼성전자가 데이터센터 냉각 시스템 제조업체 Modexus..."
     },
     {
       "id": "HANAchina/73410",
@@ -2263,13 +2270,14 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "earnings",
-        "ai-policy"
+        "ai-policy",
+        "credit"
       ],
+      "lead": 2,
       "score": 92,
       "hasText": true,
-      "summary": ">>OpenAI 광고 매출 연환산 30억 달러의 계산 방식은? 쇼핑 성수기 하루 실적을 연간으로 환산 (대만경제일보) •OpenAI CFO 사라 프라이어는 ChatGPT 광고 사업의 연환산 매출이 30억...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>OpenAI 광고 매출 연환산 30억 달러의 계산 방식은? 쇼핑 성수기 하루 실적을 연간으로 환산 (대만경제일보) •OpenAI CFO 사라 프라이어는 ChatGPT 광고 사업의 연환산 매출이 30억..."
     },
     {
       "id": "HANAchina/73409",
@@ -2282,13 +2290,13 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 91,
       "hasText": true,
-      "summary": ">>NVIDIA, 대만발 제품 출하 재조사…분기 매출 303억 달러 관련 영향 주목 (대만경제일보) •NVIDIA가 내부통제 중대 결함으로 분기보고서 제출을 연기한 가운데, 대만에서 출하된 일부 수출통제 대상...",
-      "lead": 3,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA, 대만발 제품 출하 재조사…분기 매출 303억 달러 관련 영향 주목 (대만경제일보) •NVIDIA가 내부통제 중대 결함으로 분기보고서 제출을 연기한 가운데, 대만에서 출하된 일부 수출통제 대상..."
     },
     {
       "id": "insidertracking/71024",
@@ -2297,12 +2305,12 @@
       "datetime": "2026-12-05T11:28:13.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "power"
       ],
       "score": 53,
       "hasText": true,
-      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드...",
-      "tickers": []
+      "tickers": [],
+      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드..."
     },
     {
       "id": "insidertracking/71022",
@@ -2311,7 +2319,8 @@
       "datetime": "2026-12-05T11:09:30.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "macro",
+        "power"
       ],
       "score": 65,
       "hasText": true,
@@ -2321,8 +2330,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지...",
-      "tickers": []
+      "tickers": [],
+      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지..."
     },
     {
       "id": "bornlupin/21439",
@@ -2352,13 +2361,13 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "ai-policy",
-        "equity"
+        "equity",
+        "flows"
       ],
       "score": 70,
       "hasText": true,
-      "summary": ">>2027년 1조 달러 넘는 ‘주주 보호예수 해제’가 미국 증시에 충격 줄 가능성 •Anthropic과 SpaceX가 올해 합산 약 1,800억 달러 규모의 초대형 IPO를 완료한 데 이어, 내년...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>2027년 1조 달러 넘는 ‘주주 보호예수 해제’가 미국 증시에 충격 줄 가능성 •Anthropic과 SpaceX가 올해 합산 약 1,800억 달러 규모의 초대형 IPO를 완료한 데 이어, 내년..."
     },
     {
       "id": "HANAchina/73405",
@@ -2368,13 +2377,15 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "semi",
-        "equity"
+        "equity",
+        "power",
+        "kr-market"
       ],
+      "lead": 2,
       "score": 93,
       "hasText": true,
-      "summary": ">>SpaceX 100만기 위성 사업의 잠재력: 반도체·PCB·광통신 등 위성 1기당 5대 핵심 사업 기회 (대만공상시보) •2026년 11월 미국 FCC가 SpaceX의 최대 100만 기 위성 기반...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>SpaceX 100만기 위성 사업의 잠재력: 반도체·PCB·광통신 등 위성 1기당 5대 핵심 사업 기회 (대만공상시보) •2026년 11월 미국 FCC가 SpaceX의 최대 100만 기 위성 기반..."
     },
     {
       "id": "HANAchina/73404",
@@ -2383,8 +2394,10 @@
       "datetime": "2026-12-05T10:10:08.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "semi",
+        "power"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2393,9 +2406,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>DeepSeek를 순환형 트랜스포머로 개조, GPU 4장으로 8회 반복 연산 구현 •캘리포니아대학교 샌디에이고 캠퍼스(UCSD), 칭화대, 난징대 등의 연구진이 DeepSeek V4.1-Flash를 순환형...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>DeepSeek를 순환형 트랜스포머로 개조, GPU 4장으로 8회 반복 연산 구현 •캘리포니아대학교 샌디에이고 캠퍼스(UCSD), 칭화대, 난징대 등의 연구진이 DeepSeek V4.1-Flash를 순환형..."
     },
     {
       "id": "insidertracking/71020",
@@ -2404,9 +2416,10 @@
       "datetime": "2026-12-05T10:04:53.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "japan",
+        "macro",
         "kr-market",
-        "flows"
+        "flows",
+        "healthcare"
       ],
       "score": 60,
       "hasText": true,
@@ -2416,9 +2429,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,..."
     },
     {
       "id": "HANAchina/73403",
@@ -2428,13 +2440,14 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "macro",
-        "japan"
+        "japan",
+        "kr-market"
       ],
+      "lead": 2,
       "score": 55,
       "hasText": true,
-      "summary": ">>노무라: BOJ의 명시적 금리인상 신호에도 엔화 약세 지속, 미국 재무부는 일본의 단독 외환시장 개입을 사실상 묵인했을 가능성 •우에다 가즈오 일본은행 총재의 이번 주 발언이 12월 금리인상을 예고한...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>노무라: BOJ의 명시적 금리인상 신호에도 엔화 약세 지속, 미국 재무부는 일본의 단독 외환시장 개입을 사실상 묵인했을 가능성 •우에다 가즈오 일본은행 총재의 이번 주 발언이 12월 금리인상을 예고한..."
     },
     {
       "id": "insidertracking/71018",
@@ -2460,13 +2473,14 @@
       "datetime": "2026-12-05T09:03:11.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": ">>‘무어의 장벽’을 넘어라 - 골드만삭스: 2028년 이후 반도체의 ‘황금 투자 분야’는 이러한 기술적 병목 (중국언론) •골드만삭스는 단일 칩의 미세화가 물리적 한계에 근접하면서 반도체 산업이 시스템...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>‘무어의 장벽’을 넘어라 - 골드만삭스: 2028년 이후 반도체의 ‘황금 투자 분야’는 이러한 기술적 병목 (중국언론) •골드만삭스는 단일 칩의 미세화가 물리적 한계에 근접하면서 반도체 산업이 시스템..."
     },
     {
       "id": "HANAchina/73400",
@@ -8502,12 +8516,15 @@
       "datetime": "2026-12-05T22:53:47.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "ai-policy"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-      "tickers": []
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
     },
     {
       "id": "insidertracking/71032",
@@ -8516,16 +8533,16 @@
       "datetime": "2026-12-05T13:05:09.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
-      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함....",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ]
+      ],
+      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함...."
     },
     {
       "id": "insidertracking/71031",
@@ -8534,16 +8551,16 @@
       "datetime": "2026-12-05T13:05:08.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
-      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는...",
       "tickers": [
         "NVDA",
         "MSFT",
         "MU"
-      ]
+      ],
+      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는..."
     },
     {
       "id": "insidertracking/71027",
@@ -8555,13 +8572,13 @@
         "semi",
         "power"
       ],
+      "lead": 2,
       "score": 59,
       "hasText": true,
-      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상...",
-      "lead": 2,
       "tickers": [
         "MU"
-      ]
+      ],
+      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상..."
     },
     {
       "id": "HANAchina/73413",
@@ -8570,12 +8587,12 @@
       "datetime": "2026-12-05T12:00:41.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>방향 전환! : 글로벌 대형 연기금, 미국 자산 이탈 가속화 •기관 보고서에 따르면 글로벌 대형 연기금의 약 4분의 3이 최대 10%의 자산을 미국 시장에서 회수해 유럽과 신흥시장으로 이동시킨 것으로...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>방향 전환! : 글로벌 대형 연기금, 미국 자산 이탈 가속화 •기관 보고서에 따르면 글로벌 대형 연기금의 약 4분의 3이 최대 10%의 자산을 미국 시장에서 회수해 유럽과 신흥시장으로 이동시킨 것으로..."
     },
     {
       "id": "HANAchina/73412",
@@ -8584,8 +8601,10 @@
       "datetime": "2026-12-05T11:56:59.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 76,
       "hasText": true,
       "media": {
@@ -8594,11 +8613,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>번스타인: DeepSeek와 Huawei의 협력, 중국 내 NVIDIA CUDA의 해자를 무너뜨림 (중국언론) •번스타인은 DeepSeek와 Huawei가 소프트웨어와 하드웨어의 공동 최적화를 통해...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>번스타인: DeepSeek와 Huawei의 협력, 중국 내 NVIDIA CUDA의 해자를 무너뜨림 (중국언론) •번스타인은 DeepSeek와 Huawei가 소프트웨어와 하드웨어의 공동 최적화를 통해..."
     },
     {
       "id": "HANAchina/73411",
@@ -8612,10 +8630,10 @@
       ],
       "score": 84,
       "hasText": true,
-      "summary": ">>(요약) 한국 최대 해외 인수합병 사례! 삼성전자, Modexus와 150억 달러 규모 인수 협상… 데이터센터 냉각 시스템 시장 진출 (중국언론) •삼성전자가 데이터센터 냉각 시스템 제조업체 Modexus...",
       "tickers": [
         "005930.KS"
-      ]
+      ],
+      "summary": ">>(요약) 한국 최대 해외 인수합병 사례! 삼성전자, Modexus와 150억 달러 규모 인수 협상… 데이터센터 냉각 시스템 시장 진출 (중국언론) •삼성전자가 데이터센터 냉각 시스템 제조업체 Modexus..."
     },
     {
       "id": "HANAchina/73410",
@@ -8625,13 +8643,14 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "earnings",
-        "ai-policy"
+        "ai-policy",
+        "credit"
       ],
+      "lead": 2,
       "score": 92,
       "hasText": true,
-      "summary": ">>OpenAI 광고 매출 연환산 30억 달러의 계산 방식은? 쇼핑 성수기 하루 실적을 연간으로 환산 (대만경제일보) •OpenAI CFO 사라 프라이어는 ChatGPT 광고 사업의 연환산 매출이 30억...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>OpenAI 광고 매출 연환산 30억 달러의 계산 방식은? 쇼핑 성수기 하루 실적을 연간으로 환산 (대만경제일보) •OpenAI CFO 사라 프라이어는 ChatGPT 광고 사업의 연환산 매출이 30억..."
     },
     {
       "id": "HANAchina/73409",
@@ -8644,13 +8663,13 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 91,
       "hasText": true,
-      "summary": ">>NVIDIA, 대만발 제품 출하 재조사…분기 매출 303억 달러 관련 영향 주목 (대만경제일보) •NVIDIA가 내부통제 중대 결함으로 분기보고서 제출을 연기한 가운데, 대만에서 출하된 일부 수출통제 대상...",
-      "lead": 3,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA, 대만발 제품 출하 재조사…분기 매출 303억 달러 관련 영향 주목 (대만경제일보) •NVIDIA가 내부통제 중대 결함으로 분기보고서 제출을 연기한 가운데, 대만에서 출하된 일부 수출통제 대상..."
     },
     {
       "id": "insidertracking/71024",
@@ -8659,12 +8678,12 @@
       "datetime": "2026-12-05T11:28:13.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "power"
       ],
       "score": 53,
       "hasText": true,
-      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드...",
-      "tickers": []
+      "tickers": [],
+      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드..."
     },
     {
       "id": "insidertracking/71022",
@@ -8673,7 +8692,8 @@
       "datetime": "2026-12-05T11:09:30.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "market-note"
+        "macro",
+        "power"
       ],
       "score": 65,
       "hasText": true,
@@ -8683,8 +8703,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지...",
-      "tickers": []
+      "tickers": [],
+      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지..."
     },
     {
       "id": "bornlupin/21439",
@@ -8714,13 +8734,13 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "ai-policy",
-        "equity"
+        "equity",
+        "flows"
       ],
       "score": 70,
       "hasText": true,
-      "summary": ">>2027년 1조 달러 넘는 ‘주주 보호예수 해제’가 미국 증시에 충격 줄 가능성 •Anthropic과 SpaceX가 올해 합산 약 1,800억 달러 규모의 초대형 IPO를 완료한 데 이어, 내년...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>2027년 1조 달러 넘는 ‘주주 보호예수 해제’가 미국 증시에 충격 줄 가능성 •Anthropic과 SpaceX가 올해 합산 약 1,800억 달러 규모의 초대형 IPO를 완료한 데 이어, 내년..."
     },
     {
       "id": "HANAchina/73405",
@@ -8730,13 +8750,15 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "semi",
-        "equity"
+        "equity",
+        "power",
+        "kr-market"
       ],
+      "lead": 2,
       "score": 93,
       "hasText": true,
-      "summary": ">>SpaceX 100만기 위성 사업의 잠재력: 반도체·PCB·광통신 등 위성 1기당 5대 핵심 사업 기회 (대만공상시보) •2026년 11월 미국 FCC가 SpaceX의 최대 100만 기 위성 기반...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>SpaceX 100만기 위성 사업의 잠재력: 반도체·PCB·광통신 등 위성 1기당 5대 핵심 사업 기회 (대만공상시보) •2026년 11월 미국 FCC가 SpaceX의 최대 100만 기 위성 기반..."
     },
     {
       "id": "HANAchina/73404",
@@ -8745,8 +8767,10 @@
       "datetime": "2026-12-05T10:10:08.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "semi",
+        "power"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -8755,9 +8779,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>DeepSeek를 순환형 트랜스포머로 개조, GPU 4장으로 8회 반복 연산 구현 •캘리포니아대학교 샌디에이고 캠퍼스(UCSD), 칭화대, 난징대 등의 연구진이 DeepSeek V4.1-Flash를 순환형...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>DeepSeek를 순환형 트랜스포머로 개조, GPU 4장으로 8회 반복 연산 구현 •캘리포니아대학교 샌디에이고 캠퍼스(UCSD), 칭화대, 난징대 등의 연구진이 DeepSeek V4.1-Flash를 순환형..."
     },
     {
       "id": "insidertracking/71020",
@@ -8766,9 +8789,10 @@
       "datetime": "2026-12-05T10:04:53.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "japan",
+        "macro",
         "kr-market",
-        "flows"
+        "flows",
+        "healthcare"
       ],
       "score": 60,
       "hasText": true,
@@ -8778,9 +8802,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,..."
     },
     {
       "id": "HANAchina/73403",
@@ -8790,13 +8813,14 @@
       "localDateKst": "2026-12-05",
       "tags": [
         "macro",
-        "japan"
+        "japan",
+        "kr-market"
       ],
+      "lead": 2,
       "score": 55,
       "hasText": true,
-      "summary": ">>노무라: BOJ의 명시적 금리인상 신호에도 엔화 약세 지속, 미국 재무부는 일본의 단독 외환시장 개입을 사실상 묵인했을 가능성 •우에다 가즈오 일본은행 총재의 이번 주 발언이 12월 금리인상을 예고한...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>노무라: BOJ의 명시적 금리인상 신호에도 엔화 약세 지속, 미국 재무부는 일본의 단독 외환시장 개입을 사실상 묵인했을 가능성 •우에다 가즈오 일본은행 총재의 이번 주 발언이 12월 금리인상을 예고한..."
     },
     {
       "id": "insidertracking/71018",
@@ -8822,13 +8846,14 @@
       "datetime": "2026-12-05T09:03:11.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": ">>‘무어의 장벽’을 넘어라 - 골드만삭스: 2028년 이후 반도체의 ‘황금 투자 분야’는 이러한 기술적 병목 (중국언론) •골드만삭스는 단일 칩의 미세화가 물리적 한계에 근접하면서 반도체 산업이 시스템...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>‘무어의 장벽’을 넘어라 - 골드만삭스: 2028년 이후 반도체의 ‘황금 투자 분야’는 이러한 기술적 병목 (중국언론) •골드만삭스는 단일 칩의 미세화가 물리적 한계에 근접하면서 반도체 산업이 시스템..."
     },
     {
       "id": "HANAchina/73400",
